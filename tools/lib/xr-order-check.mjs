@@ -3,6 +3,7 @@
 // Every trial must pass. A control is a measurement, not necessarily a pass:
 // e.g. 8dc784b9 clears a pending drop on a session change, not within a session.
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {readFileSync as read} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
@@ -206,20 +207,58 @@ function control(r){
  }
  return {watch:a.length,release:release.step,desktopSteps:r.name==='flat'?pick(r,'flat advanced').step-pick(r,'flat').step:0};
 }
+// The follow-up holds both right-hand histories through the same 36 body
+// steps. Measured with the N3 jar, not xranchor's N16 test object. Use the
+// movement at the opening in one; in the other, the new hand, with no speed.
+function flight(r,throwing){
+ const opened=pick(r,'open between'),hand=throwing?opened:pick(r,'return');
+ const foot=hand.glove.map((v,j)=>j===1?v-hand.jar.height:v);
+ const v=throwing?opened.swing.v:[0,0,0];
+ const frames=r.history.filter(q=>q.step>hand.step);assert.equal(frames.length,36);
+ let peak=0,high=foot[1],hit=null;
+ for(const [j,q] of frames.entries()){
+  const n=j+1;
+  assert.equal(q.step,hand.step+n);assert.equal(q.reads,q.step);assert.equal(q.n,1);
+  assert(q.held<0&&!q.top&&!q.drawn&&!q.command.grab&&!q.grip&&!q.pad.grip&&!q.pulses);
+  assert.equal(q.buzz.asked,opened.buzz.asked);
+  assert.equal(!!q.command.throw,n===1);
+  vector(q.glove,hand.glove);
+  const at=foot.map((x,k)=>x+v[k]*n/60-(k===1?gravity*n*(n+1)/(2*60**2):0));
+  if(at[1]<=0){hit??=n;at[1]=0;}
+  assert.equal(q.jar.air,hit===null);assert.equal(q.jar.broken,hit!==null);
+  vector(q.jar.at,at);
+  if(q.jar.at[1]>high){peak=n;high=q.jar.at[1];}
+ }
+ assert(hit!==null&&hit>18&&hit<=36);
+ if(throwing){
+  assert(peak>1&&peak<18&&frames[peak-2].jar.at[1]<high&&frames[peak].jar.at[1]<high);
+  assert.equal(pick(r,'highest').step,hand.step+peak);
+ }else assert.equal(peak,0);
+ assert.equal(pick(r,'visible').step,hand.step+18);assert.equal(pick(r,'floor').step,hand.step+36);
+ return {first:frames[0].jar.at[1],peak,high,base:foot[1],speed:frames[0].command.throw.speed,
+    at18:frames[17].jar.at[1],hit,at36:frames.at(-1).jar.at[1]};
+}
 const reports=new Map(),dirs=process.argv.slice(2),pairs=new Map(),stats={};
-const full=dirs[0]==='--paired';if(full)dirs.shift();
+const full=dirs[0]==='--paired',follow=dirs[0]==='--merged';if(full||follow)dirs.shift();
 assert(dirs.length>0&&ix>=0);
 for(const dir of dirs){
  const bytes=read(join(dir,'report.json')),a=JSON.parse(bytes),t=a.trial;
  assert(a.complete&&!a.error&&['left','right'].includes(a.hand)&&a.i===ix&&a.gravity===gravity);
  assert.equal(a.dt,1/60);assert.equal(a.clear,18);assert.equal(a.iwer,'2.9.2');
- assert.equal(a.tree,t?'7e83268fda7b54a78fa0d09aea3055650482d5b8':'08ed9f4bbe7ad48ae04c1e560b7b84ae6cb184e1');
- assert.equal(a.raw,t?'70eddea173a80cb19fd930b16ad5e4f8b0aa89aa329a6f900a3bfcffa3a34366':'a70b28d8324ad478fc6f9b109b98f8c885ba90a327c61749657bad781da3a74c');
+ if(follow&&t){
+  assert.equal(a.rev,'a38a839179b1a832e5bb8997779c40adc91dfcba');
+  assert.equal(a.tree,'dbbdd885bba701e7b0c6719a4b98d314e744309e');
+  assert.equal(a.raw,'8af01245acb710f356ca55a401fabf6ce4d59f69b7f4f5b50e0463200a5154c4');
+ }else{
+  if(follow)assert.equal(a.rev,'db24cf9b24659143e9c8aa28b15cde62cce8d916');
+  assert.equal(a.tree,t?'7e83268fda7b54a78fa0d09aea3055650482d5b8':'08ed9f4bbe7ad48ae04c1e560b7b84ae6cb184e1');
+  assert.equal(a.raw,t?'70eddea173a80cb19fd930b16ad5e4f8b0aa89aa329a6f900a3bfcffa3a34366':'a70b28d8324ad478fc6f9b109b98f8c885ba90a327c61749657bad781da3a74c');
+ }
  assert.equal(a.light,a.hand==='left'?'right':'left');
  assert.deepEqual(a.cases,a.rows.map(q=>q.name));
  assert.deepEqual(a.failed,a.rows.flatMap(r=>r.checks.filter(c=>!c.ok).map(c=>r.name+': '+c.msg)));
  if(t)assert.equal(a.failed.length,0);
- const side=t?'trial':'current',s=stats[side]??={histories:0,observations:0,photos:0,checks:0,failed:0};
+ const side=t?(follow?'merged':'trial'):'current',s=stats[side]??={histories:0,observations:0,photos:0,checks:0,failed:0};
  s.failed+=a.failed.length;
  for(const r of a.rows){
   const id=[a.hand,r.name].join('/'),key=side+'/'+id;
@@ -242,16 +281,79 @@ for(const dir of dirs){
     head:a.head,jar:a.jar,air:a.air,pull:a.pull,reach:a.reach,
     inputs:r.history.map(q=>[q.label,q.n,q.step,q.reads,q.pad?.grip,q.pad?.trig,q.pad?.connected,q.mask])};
   if(pairs.has(id))assert.deepEqual(spec,pairs.get(id));else pairs.set(id,spec);
-  for(const v of Object.values(r.photos)){
+  if(follow){
+   assert(a.mode==='photos'&&r.checks.length>0);
+   const names={pose:['tap','missing','restore','wait','result'],waits:['pending','visible','floor'],
+     swing:['pending','highest','visible','floor']}[r.name];
+   assert.deepEqual(Object.keys(r.photos),names);
+  }
+  for(const [label,v] of Object.entries(r.photos)){
+   const early=follow&&key==='current/left/pose'&&(label==='restore'||label==='wait');
+   if(follow){
+    assert.equal(v.file,r.name+'-'+label+'.png');
+    const q=pick(r,label==='pending'?'open between':label);
+    assert.equal(q.step,v.step);assert.equal(q.pulses,v.pulses);assert.equal(q.phase,v.phase);
+    assert.equal(q.held,v.held);assert.equal(q.reads,v.reads);
+    if(early){
+     assert.equal(q.step,label==='restore'?33:53);
+     assert(q.gettingIn&&q.phase==='entering'&&q.cut===1&&!q.pulses&&!q.pad.trig);
+     assert.equal(v.cut,1);assert.equal(v.dark,1);
+    }else assert(q.cut<.001);
+    if(label!=='result')assert.equal(v.picture,q.picture);
+   }
    s.photos++;const b=read(join(dir,v.file));assert.equal(hash(b),v.hash);
    assert.equal(b.readUInt32BE(16),1280);assert.equal(b.readUInt32BE(20),640);
-   assert(r.history.some(q=>q.step===v.step&&q.reads===v.reads&&q.held===v.held&&q.phase===v.phase&&q.cut<.001));
+   if(early){
+    // The control is supposed to fail visibly. Verify the pixels instead of
+    // relying on the transition variable, and keep both frames unaltered.
+    const rgb=execFileSync('magick',['png:-','-alpha','off','-depth','8','rgb:-'],
+     {input:b,maxBuffer:1280*640*4,env:{...process.env,MAGICK_THREAD_LIMIT:'1'}});
+    assert.equal(rgb.length,1280*640*3);
+    const nonblack=[0,0];
+    for(let i=0;i<rgb.length;i+=3)if(rgb[i]||rgb[i+1]||rgb[i+2])nonblack[(i/3%1280)>=640?1:0]++;
+    console.log('Early entry',label,v.step,'nonblack left/right',nonblack.join('/'));
+    assert.deepEqual(nonblack,[0,0]);
+   }else assert(r.history.some(q=>q.step===v.step&&q.reads===v.reads&&q.held===v.held&&q.phase===v.phase&&q.cut<.001));
   }
   const result=['owed','waits'].includes(r.name)?interrupted(r,t):['fast','over'].includes(r.name)?quick(r,t):
    ['door','before','through','pose','gone'].includes(r.name)?entry(r,t):control(r);
   console.log(key,JSON.stringify(result),hash(bytes).slice(0,16));
  }
 }
+if(follow){
+ const pair=['current/left/pose','merged/left/pose','merged/right/swing','merged/right/waits'];
+ assert.deepEqual([...reports.keys()].sort(),pair);
+ const [controlPose,pose,swing,waits]=pair.map(key=>reports.get(key));
+ const questions=['missing hand cannot enter','no delayed entry on return',
+  'fresh press works on return','one entry with N3'];
+ for(const r of [controlPose,pose]){
+  assert.deepEqual(r.checks,questions.map(msg=>({ok:r===pose,msg})));
+  const tap=pick(r,'tap'),lost=pick(r,'missing');
+  assert.equal(lost.picture,tap.picture+1);assert.equal(lost.step,tap.step+1);
+ }
+ assert.equal(controlPose.photos.tap.hash,pose.photos.tap.hash);
+ assert.equal(controlPose.photos.missing.hash,pose.photos.missing.hash);
+ for(const key of ['restore','wait'])assert.notEqual(controlPose.photos[key].hash,pose.photos[key].hash);
+ assert.equal(swing.photos.pending.hash,waits.photos.pending.hash);
+ const prefix=r=>r.history.slice(0,r.history.indexOf(pick(r,'open between'))+1).map(q=>
+  [q.label,q.step,q.pad,q.glove,q.held,q.jar,q.swing,q.command]);
+ assert.deepEqual(prefix(swing),prefix(waits));
+ const thrown=flight(swing,true),dropped=flight(waits,false);
+ assert(dropped.at18<thrown.at18&&dropped.hit<thrown.hit);
+ console.log('same opening; uninterrupted',JSON.stringify(thrown),'interrupted',JSON.stringify(dropped));
+ for(const [kind,which,damage] of [
+  ['altered intermediate rise',swing,r=>pick(r,'flight 6').jar.at[1]-=.002],
+  ['second throw after the fade',waits,r=>pick(r,'flight 20').command.throw={speed:0}],
+  ['return with grip pressed',waits,r=>pick(r,'flight 16').pad.grip=true],
+  ['early break',swing,r=>pick(r,'flight 34').jar.broken=true],
+  ['lost airborne step',waits,r=>r.history.splice(r.history.indexOf(pick(r,'flight 21')),1)],
+  ['vibration on landing',swing,r=>pick(r,'floor').buzz.asked++]
+ ]){
+  const fake=structuredClone(which);damage(fake);
+  assert.throws(()=>flight(fake,which===swing),assert.AssertionError);console.log('Rejected',kind);
+ }
+ console.log('MERGED paths and negative control checked',JSON.stringify(stats));
+}else{
 for(const k of ['left/waits','right/waits','left/owed','right/owed'])assert(reports.has('trial/'+k),k);
 assert(reports.has('current/left/waits'));
 const matched=[...pairs.keys()].filter(k=>reports.has('current/'+k)&&reports.has('trial/'+k));
@@ -302,4 +404,5 @@ for(const [label,fn] of [
 ]){
  const r=structuredClone(reports.get('trial/left/waits'));fn(r);
  assert.throws(()=>interrupted(r,true),assert.AssertionError);console.log('Rejected',label);
+}
 }

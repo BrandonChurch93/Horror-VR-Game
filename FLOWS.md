@@ -838,6 +838,8 @@ The nine supplied PNGs cover four pairs and H23, not every trace. Check the actu
 
 ## Can the grip tell a real release from a quick squeeze? (R432)
 
+The following comparison records job 285 as it was run. For the later release rule, the clean merge and its additional checks, see “An opening just before the headset stops” in this section. “Current” in the original comparison always means db24cf9b.
+
 This is an isolated comparison, not a change to the live game. Use two clean inputs with the same Night 156 rule and pickup code. Current: game db24cf9b, tree 08ed9f4bbe7ad48ae04c1e560b7b84ae6cb184e1. Trial: apply only VR 230 (2ddb2f6b from 8dc784b9, including its xredge test) to records 225 d5518d7b in a separate checkout. The local rehearsal ab593e64 has tree 7e83268fda7b54a78fa0d09aea3055650482d5b8. It is not an accepted revision. No new shape or animation. The trial is held locally with its original bundle, not pushed as part of these records.
 
 ### Scripted controllers
@@ -902,6 +904,41 @@ At H16 the current game misses the squeeze, remains outside and records zero req
 The paired check compares the seed, stand, targets, active hand, view and recorded buttons, disconnection, tracking masks and body-step schedule. It keeps each game's result separate. Do not include elapsed browser time or count unobserved frames as samples. A difference in an action is not necessarily a difference in what was drawn. When the glove vanishes, compare drawn centres, not a centre with a base or a zero-step hand with its previous body reading.
 
 MEASURED in 285w: 16 matching input schedules, 266 observations and 48 checks on each side. Current: eight histories failed at least one check (27 failed checks). Trial: all 16 passed. The reader rejects 17 deliberately spoiled histories, including motion without a fresh press and a motionless jar with an upward command. In both builds, the drawn jar still jumps 0.596792 m when the left glove disappears in the two tracking tests. A correct grip decision is not a fix for that jump. This is a fixed test set, not the proportion of real grabs that fail.
+
+### An opening just before the headset stops
+
+The old test wanted zero releases after the headset came back on. That could pass with an item still suspended in an open hand. The actual rule for the game is narrower: an opening still due **on that same possession**, the same night and the very next body step must finish once. If the hand comes back open, drop at its fresh base with no push. Never replay an old swing. An ordinary carry, a closed hand, a new night, any intervening flat body step or a replacement possession is not this case. The controls in xredge and the compiled comparison above must stand separately.
+
+Use a clean checkout of a38a839179b1a832e5bb8997779c40adc91dfcba with its Git history and the normal inputs. Do not run the older controller substitution in a checkout missing its Git objects. Run the same test twice, once with the seven previous XR modules and once without substitution. A zero exit on the first command is **not** the expected control. Use fresh output tags.
+
+```
+node tools/xranchor.mjs --name=old-286 --xr=8dc784b911608fa1158e536a39be9a376a500ad0
+node tools/xranchor.mjs --name=new-286
+```
+
+From the lead checkout run the following reader, with M set to the clean checkout, not the name of a file. No game is launched by this command.
+
+```
+node tools/lib/xr-return-drop-check.mjs "$M/out/work/xranchor-old-286.json" "$M/out/work/xranchor-new-286.json"
+```
+
+Use the 6-file form only with the four additional original records, in this order: the lead's pre-change xranchor-accepted285.json and xranchor-trial285.json from rehearsal ab593e64, then VR 233's xranchor-m887-pair-before.json.gz and xranchor-m887-pair-after.json.gz. This mode pins the four decoded files. It compares each owner result with the rerun on that side except for the local merge ID, compares all unchanged groups and lines, and preserves every field the former C5 test kept. See kit/mail/lead-887-r432-drop-test.md for the decision made before the revised test arrived. Those original records are local evidence, not Git inputs or files a clean clone is meant to contain.
+
+The scripted histories are in the Armour hall at N16. Check an upward swing and a pickup with a quick opening, in each hand. No action has been taken on the opening itself. Check ownership and step counts at the handover, the fresh base, and every one of the next 12 heights against the fixed body step, object height and configured gravity. Reject missing observations, sideways motion, a residual swing, a second throw, a new grip or a vibration request. The item has not reached the ground in 12 steps. These are not photographs or the Loading dock jar.
+
+For the separate compiled check use M as above, C as the checked db24cf9b build and the fresh tags shown here. Use the ordinary Vite compilation at each revision; the runner serves matching public assets from that revision. Keep the first 16 pairs under `--paired` as a separate check. `--merged` never admits the rehearsal in place of the tested merge.
+
+```
+node tools/lib/xr-order-live.mjs "$M" 286l right swing photos
+node tools/lib/xr-order-live.mjs "$M" 286m right waits photos
+node tools/lib/xr-order-live.mjs "$M" 286n left pose photos
+node tools/lib/xr-order-live.mjs "$C" 286o2 left pose photos
+node tools/lib/xr-order-check.mjs --merged out/work/xr-order-286{l,m,n,o2}
+```
+
+In this set the old pose run should finish with behavioural failures (exit 2), not a broken run (exit 1). The two right-hand throws have the same motion through opening. Follow N3 every step for 36 steps, not just the throw command. In the left-hand comparison the trigger tap and the missing hand must be on consecutive headset pictures. Request each of those pictures together with its state, so that retrieving a screenshot never stretches a one-picture button press. Compare the action request, the guard's motion and the centre of the drawn jar separately.
+
+The first old-game capture (286o, exit 1, “restore obscured”) stopped because the old guard was already entering H16. Keep that partial run. Its tap and missing-hand PNGs must match 286o2 and 286n byte for byte. For the finished comparison, expect all four pose checks to fail on db24cf9b and pass on the merge. Only on the old left-hand pose path, at restore (33) and wait (53), require the full transition with the trigger up, no handle signal and every RGB value zero in each eye. The checker decodes those PNGs with ImageMagick. Do not skip the transition, lift the black or replace the pictures. At the same steps on the merge the guard is still outside. Press at 54 and verify a single request and the view from inside by 154. This is emulated controller input, not evidence of physical headset comfort.
 
 ## Does the hand have to keep pulling after the curtain stops? (R425)
 

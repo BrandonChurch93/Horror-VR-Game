@@ -24,12 +24,18 @@ const hash=d=>createHash('sha256').update(d).digest('hex');
 // embedded 7-character revision. Pin *every other byte*, and the tree.
 const pins={
   '08ed9f4bbe7ad48ae04c1e560b7b84ae6cb184e1':'83bdd675face1299897162a5962d1eb905c6d8a34dee4e06a413a116ed61cbd7',
-  '7e83268fda7b54a78fa0d09aea3055650482d5b8':'5a80ca406a21092931e81827383091049d8bd284310b19d5843264a219f5132a'
+  '7e83268fda7b54a78fa0d09aea3055650482d5b8':'5a80ca406a21092931e81827383091049d8bd284310b19d5843264a219f5132a',
+  'dbbdd885bba701e7b0c6719a4b98d314e744309e':'5a80ca406a21092931e81827383091049d8bd284310b19d5843264a219f5132a'
 };
 const rev=git('rev-parse','HEAD'),tree=git('rev-parse','HEAD^{tree}'),short=git('rev-parse','--short','HEAD');
 const script=read('dist/index.html').toString().match(/src="\.\/(assets\/index-[-\w]+\.js)"/)?.[1];
 assert(script&&pins[tree]&&short.length===7);
-const raw=hash(read('dist/'+script)),trial=tree.startsWith('7e83268f');
+const merged=tree==='dbbdd885bba701e7b0c6719a4b98d314e744309e';
+const raw=hash(read('dist/'+script)),trial=merged||tree.startsWith('7e83268f');
+if(merged){
+  assert.equal(rev,'a38a839179b1a832e5bb8997779c40adc91dfcba');
+  assert.equal(raw,'8af01245acb710f356ca55a401fabf6ce4d59f69b7f4f5b50e0463200a5154c4');
+}
 const files=new Set(git('ls-tree','-r','--name-only','HEAD','public').split('\n').map(f=>f.slice(7)));
 function clean(){
   assert.equal(git('rev-parse','HEAD'),rev);
@@ -91,7 +97,13 @@ async function test(name){
       const out=[];for(const m of a)out.push(await window.__act(m));return out;
     },moves);
     for(const [j,q] of result.entries()){
-      const a=moves[j];row.history.push(q);step+=a.n;reads+=a.n;
+      const a=moves[j];step+=a.n;reads+=a.n;
+      if(a.shot){
+        const {frame}=q;delete q.frame;
+        assert(frame&&frame.state.counts.pictures===q.picture);
+        savePhoto(a.shot,frame,q.picture);
+      }
+      row.history.push(q);
       assert.equal(q.step,step,a.label);assert.equal(q.reads,reads,a.label);
       assert(q.presenting&&q.eyes===2&&q.separation>0&&q.source==='VR sticks and hands'&&q.light===light);
       assert.equal(q.seed,seed);assert.equal(q.pad.side,hand);
@@ -127,14 +139,45 @@ async function test(name){
   }
   async function snap(label){
     if(!photos)return;
-    const {url,state:s}=await go(()=>window.__gameXR.picture('image/png'));
+    savePhoto(label,await go(()=>window.__gameXR.picture('image/png')));
+  }
+  function savePhoto(label,{url,state:s},picture){
     assert.equal(s.game.steps,step);assert.equal(s.asked,reads);
-    assert(s.views===2&&s.veil.cut<.001,label+' obscured');
+    assert.equal(s.views,2);
+    // The old game has already started entering H16 by the time the
+    // hand returns. Its two black transition frames ARE the failure,
+    // not a reason to wait for a different picture or remove the veil.
+    const early=rev==='db24cf9b24659143e9c8aa28b15cde62cce8d916'&&name==='pose'&&hand==='left'&&
+      ((label==='restore'&&step===33)||(label==='wait'&&step===53));
+    if(early){
+      assert(s.game.phase==='entering'&&s.way.pulses===0);
+      assert.equal(s.veil.cut,1);assert.equal(s.veil.dark,1);
+    }else assert(s.veil.cut<.001,label+' obscured');
     const b=Buffer.from(url.split(',')[1],'base64'),w=b.readUInt32BE(16),ht=b.readUInt32BE(20);
-    assert(w===2*ht&&w>0&&b.length>4000);
+    assert(w===view.width&&ht===view.height&&w===2*ht&&b.length>0);
+    if(!early)assert(b.length>4000);
     const file=name+'-'+label+'.png';fs.writeFileSync(path.join(out,file),b,{flag:'wx'});
-    row.photos[label]={file,step,reads,width:w,height:ht,hash:hash(b),held:s.game.holding,phase:s.game.phase,
-      pulses:s.way.pulses,prompt:s.game.prompt,grip:s.wish.grab};save();
+    row.photos[label]={file,step,reads,picture,width:w,height:ht,hash:hash(b),held:s.game.holding,phase:s.game.phase,
+      cut:s.veil.cut,dark:s.veil.dark,pulses:s.way.pulses,prompt:s.game.prompt,grip:s.wish.grab};save();
+  }
+  // For the merge, read every step to the floor. Pair the image request
+  // with after() on the SAME frame. A separate snapshot could add another
+  // picture while a one-picture tap or swing is still in flight.
+  async function arc(first,throwing){
+    const end=2*clear, turned=throwing?Math.floor(first[0].thrown.speed/(BODY_DT*gravity)):0;
+    const labels=new Map([[clear,'visible'],[end,'floor']]);
+    if(turned)labels.set(turned,'highest');
+    const moves=Array.from({length:end-first.length},(_,j)=>{
+      const k=j+1+first.length,label=labels.get(k);
+      return move(label||'flight '+k,1,{shot:photos&&label});
+    });
+    const frames=[...first,...await play(...moves)];
+    const impact=frames.findIndex(q=>q.jar.broken);
+    check(impact>clear&&frames.slice(0,impact).every(q=>q.jar.air)&&
+      frames.slice(impact).every(q=>q.jar.broken&&!q.jar.air&&q.jar.at[1]===0),'air, then broken on the floor');
+    check(frames.every((q,k)=>q.held<0&&!q.drawn&&!q.command.grab&&!!q.command.throw===(k===0)),
+      'one release, no pickup through the floor samples');
+    return frames;
   }
   const carrying=q=>q.held===i&&q.drawn?.carries==='N3'&&q.top&&q.shown;
   const stays=a=>a.every(q=>carrying(q)&&!q.command.throw&&!q.command.grab);
@@ -191,10 +234,11 @@ async function test(name){
         if(a.grip!==undefined)C.setButtonValueImmediate('squeeze',Number(a.grip));
         if(a.trig!==undefined)C.setButtonValueImmediate('trigger',Number(a.trig));
         X.hold(true,Math.max(1,n));if(a.enter&&!await X.enter())throw Error('session unavailable');
-        const s=await X.after(n);
+        const pendingFrame=a.shot?X.picture('image/png'):null;
+        const s=await X.after(n),frame=pendingFrame?await pendingFrame:undefined;
         if(a.enter)window.__fx.light(...face);
         const g=G.things(),m=g.makers.find(q=>q.i===i),k=body?.makers[i],night=G.night(),pad=C.inputSource.gamepad;
-        return {label,n,step:s.game.steps,reads:s.asked,picture:s.counts.pictures,seed:night.seed,rule:night.step,
+        return {label,n,frame,step:s.game.steps,reads:s.asked,picture:s.counts.pictures,seed:night.seed,rule:night.step,
           source:s.source,presenting:s.presenting,eyes:s.views,separation:s.head.eyesApart,light:s.settings.light,
           phase:s.game.phase,hidden:night.player.hidden,gettingIn:night.player.gettingIn,prompt:s.game.prompt,
           grip:s.wish.grab,trigger:s.wish.use,hands:s.wish.hands,mask,masked,cut:s.veil.cut,rig:s.rig,
@@ -237,14 +281,16 @@ async function test(name){
         assert.equal(press.picture,up.picture+1,'not a one-picture opening');
         check(!up.command.use&&press.command.use&&press.near&&press.pulses===1,'one up then down works at 53');
       }else{
-        const [,lost]=await play(move('tap',0,{at:pull,trig:true}),
-          move('missing',1,{trig:false,...(name==='pose'?{mask:true}:{connect:false})}));
+        const capture=photos&&name==='pose';
+        const [tap,lost]=await play(move('tap',0,{at:pull,trig:true,shot:capture&&'tap'}),
+          move('missing',1,{trig:false,shot:capture&&'missing',...(name==='pose'?{mask:true}:{connect:false})}));
+        assert.equal(lost.picture,tap.picture+1);
         assert(lost.hands===1&&!lost.glove&&lost.pad.connected===(name==='pose'));
         assert(name!=='pose'||lost.masked>=2);
         check(!lost.command.use&&!lost.pulses&&lost.held===i,'missing hand cannot enter');
         await tick('still missing',5);
-        const back=await tick('restore',1,{mask:false,connect:true,trig:false,at:pull,grip:true});
-        const hold=await tick('wait',20);
+        const back=await tick('restore',1,{mask:false,connect:true,trig:false,at:pull,grip:true,shot:capture&&'restore'});
+        const hold=await tick('wait',20,{shot:capture&&'wait'});
         check(!back.pulses&&hold.phase==='free'&&!hold.pulses&&hold.held===i,'no delayed entry on return');
         const press=await tick('press',1,{trig:true});
         check(press.command.use&&press.pulses===1,'fresh press works on return');
@@ -287,12 +333,13 @@ async function test(name){
         if(owed){
           [,pending]=await play(move('quick close',0,{grip:true}),move('open on pickup',1,{grip:false,at:rise(6)}));
           assert(pending.command.grab&&pending.command.want===i);
-        }else pending=await tick('open between',0,{grip:false,at:rise(6)});
+        }else pending=await tick('open between',0,{grip:false,at:rise(6),shot:merged&&photos&&'pending'});
         assert(carrying(pending)&&!pending.grip&&pending.swing.speed>.1,'no prior swing or no pending release');
-        await snap('pending');
+        if(!merged||owed)await snap('pending');
         if(name==='swing'){
           const r=await tick('release',1);
           check(r.held===-1&&r.command.throw?.speed>.1&&r.command.throw.dir[1]>.99,'a real upward throw still rises');
+          if(merged)await arc([r],true);
         }else{
           await leave(name==='flat');const back=await enter('return',name==='closed',reach);
           assert(back.held===i&&back.swing.speed===0);
@@ -306,11 +353,13 @@ async function test(name){
             fall(a,pending.buzz.asked);
             // Do not brighten the session's fade or replace the sampled steps
             // with one tick. Photograph the first clear frame after those 12.
-            const visible=await tick('visible',clear-a.length);
+            const frames=merged?await arc(a,false):null;
+            const visible=merged?frames[clear-1]:await tick('visible',clear-a.length);
             check(visible.jar.air&&!visible.top&&visible.held<0&&visible.cut<.001,'still falling as the view clears');
-            await snap('visible');
-            const end=await tick('floor',36-clear);
-            check(end.jar.broken&&end.held<0,'jar reaches floor and breaks');await snap('floor');
+            if(!merged)await snap('visible');
+            const end=merged?frames.at(-1):await tick('floor',36-clear);
+            check(end.jar.broken&&end.held<0,'jar reaches floor and breaks');
+            if(!merged)await snap('floor');
           }
         }
       }
