@@ -175,24 +175,27 @@ export function makeHands({ rig, game }) {
       Promise.resolve(p).then((ok) => { if (ok === false) k.refused++; else k.given++; }, () => { k.refused++; });
     } catch { k.refused++; }
   }
-  const far = (x, z) => (s.hand ? Math.hypot(x - s.hand[0], z - s.hand[2]) : 1e9);
+  // (R419) h: the left hand's place in the world. Not given, it is the hand as this file drew it last (s.hand): right for what
+  // is drawn and buzzed in frame(). The source asks at a body step, which comes BEFORE this picture's frame(): it gives the hand
+  // of its own step (input.js), and null there (no left hand) is no hand. The reach, the light and the buzz are as they were.
+  const far = (x, z, h = s.hand) => (h ? Math.hypot(x - h[0], z - h[2]) : 1e9);
   // from the hand to the nearest point of the line between two places on the map
-  const farFromLine = (x0, z0, x1, z1) => {
-    if (!s.hand) return 1e9;
-    const dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((s.hand[0] - x0) * dx + (s.hand[2] - z0) * dz) / l2)) : 0;
-    return far(x0 + dx * t, z0 + dz * t);
+  const farFromLine = (x0, z0, x1, z1, h = s.hand) => {
+    if (!h) return 1e9;
+    const dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((h[0] - x0) * dx + (h[2] - z0) * dz) / l2)) : 0;
+    return far(x0 + dx * t, z0 + dz * t, h);
   };
   // how far the left hand is from the thing the game has in front of the body (b.focus)
-  function focusFar(b) {
+  function focusFar(b, h = s.hand) {
     const f = b.focus; if (!f) return 1e9;
-    if (f.kind === 'job') return far(f.o.wx, f.o.wz);
-    if (f.kind === 'hide') return farFromLine(f.o.ex, f.o.ez, f.o.x, f.o.z);      // the way in, or the spot itself
-    return far(f.o.x, f.o.z);
+    if (f.kind === 'job') return far(f.o.wx, f.o.wz, h);
+    if (f.kind === 'hide') return farFromLine(f.o.ex, f.o.ez, f.o.x, f.o.z, h);      // the way in, or the spot itself
+    return far(f.o.x, f.o.z, h);
   }
-  const nearFocus = (b) => focusFar(b) <= XR.hand.reach;
+  const nearFocus = (b, h = s.hand) => focusFar(b, h) <= XR.hand.reach;
   // a thing in the middle of a wide piece of furniture is taken from the furniture's edge, as the rules let the body (numbers.js, handReach)
   const use = game.live.hand.use;
-  const nearThrowable = () => body.makers.some((m) => m.canThrow && !m.broken && far(m.x, m.z) <= handReach(m.take, use));
+  const nearThrowable = (h = s.hand) => body.makers.some((m) => m.canThrow && !m.broken && far(m.x, m.z, h) <= handReach(m.take, use));
 
   // ---- the gloves (R336) ----
   // Where the right glove stands in the right hand's frame (which starts where the pointing ray does): the torch's foot point

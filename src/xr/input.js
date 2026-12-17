@@ -209,17 +209,19 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // the spot asks, and the trigger does nothing there. A hand that carries a thing takes the edge with its trigger. With no
       // left hand in the picture the trigger does it as before.
       // (way.step answers null where it has no say: no spot in front of the body or round it, or no left hand)
+      // (R419) the left hand's place at THIS step: what the hand is near is asked of it, not of the hand drawn a picture ago
+      const at = L ? place(L.grip) : null;
       const full = b.holding >= 0, byWay = way ? way.step(b, L ? hs : null, { grab: full ? wish.use || f.use : wish.grab }) : null;
       const use = byHand ? fix.step(b, hs, { closed: f.closed, grab: wish.grab, full, closedR: f.closedR, grabR: wish.grabR })
-        : (fix?.step(b, hs, {}), byWay !== null ? byWay : (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b)));
+        : (fix?.step(b, hs, {}), byWay !== null ? byWay : (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b, at)));
       const i = {
         move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
-        use, grab: f.closed && b.holding < 0 && hands.nearThrowable() && !(byHand && fix.holds(b)) && !way?.holds(), throw: false,
+        use, grab: f.closed && b.holding < 0 && hands.nearThrowable(at) && !(byHand && fix.holds(b)) && !way?.holds(), throw: false,
         tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
         // the left hand: a thing held is drawn there and leaves from there (R26). With no left hand: beside the body, as on keys
         // (R305, the night's: this hand and the place the beam is held from are two more that push the leaves of the fire doors
         // as a walker does, and no more. A leaf is the night's (src/game/things.js); nothing here turns one)
-        hand: L ? place(L.grip) : null,
+        hand: at,
         // The flashlight is in the right hand: the beam goes where that hand points, from where it is held, and the rules test
         // the Statue against that and not against the way the body faces (R27). With no right hand: the way the view looks
         beam: R ? { dir: wayOf(R.aim), from: place(R.pos) } : null,
