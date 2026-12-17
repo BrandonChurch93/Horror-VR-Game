@@ -48,7 +48,7 @@ import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing, WALL } from './lib/play.mjs';
 import { ownThings } from '../src/game/own.js';
-import { litOption, setOption, asAsked } from './roomlight.mjs';
+import { litOption, setOption, asAsked, roomLit, outforOption, trialTag, picturesDir, plainPictures } from './roomlight.mjs';
 
 const a = args({});
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
@@ -58,11 +58,22 @@ const CODE = a.fault ?? 'J1', job = map.jobs.find((j) => j.code === CODE);
 // room's lamp); told in the record. --lit on | off: the light of the fault's room (see below). Lead mail 612 of Dec 16, 2026: a
 // --lit that is not on or off, and a --set that is not `path=number` with a number that is one, end the check before it starts.
 // What the two options mean is in tools/roomlight.mjs (checked there in Node: `node tools/roomlight.mjs`).
-let MORE = [];
-try { litOption(a.lit); MORE = setOption(a.set); } catch (e) { console.log(`HAND LIGHT FAIL: ${e.message}`); process.exit(1); }
-const dir = path.join(ROOT, 'out/work/handlight');
+let MORE = [], TRY_FOR = {};
+// Lead mail 691 of Dec 16, 2026: --outfor is read here with the others (the bare option, a number that is not finite and over
+// nought, a name twice or a name that is no part of the fault end the check), and all of it BEFORE any file is touched.
+try {
+  litOption(a.lit); MORE = setOption(a.set);
+  const own = job ? ownThings(read('data/rooms.json'), [job.room], map, rules.stage.switchAt).by.get(CODE)?.move ?? [] : [];
+  TRY_FOR = outforOption(a.outfor, own.map((p) => p.name));
+} catch (e) { console.log(`HAND LIGHT FAIL: ${e.message}`); process.exit(1); }
+// A run with a number or a light of its own (--lit, --set, --candela, --reach, --out, --outfor) is a trial: its record and its
+// pictures have a path of their own, so that it never takes the place of, nor clears, those of an ordinary run (lead mails 612
+// and 691). --tag names it.
+const TRIED = [a.lit !== undefined ? 'lit-' + a.lit : '', MORE.length ? 'set' : '', ...['candela', 'reach', 'out'].filter((k) => a[k] !== undefined), Object.keys(TRY_FOR).length ? 'outfor' : ''].filter(Boolean);
+const TAG = trialTag(TRIED, a.tag), PICS = picturesDir('out/work/handlight', TAG ? `${CODE}-${TAG}` : '');
+const dir = path.join(ROOT, PICS);
 fs.mkdirSync(dir, { recursive: true });
-for (const f of fs.readdirSync(dir)) if (f.includes(` ${CODE} `)) fs.rmSync(path.join(dir, f));
+for (const f of plainPictures(fs.readdirSync(dir), CODE)) fs.rmSync(path.join(dir, f));
 const size = { width: 960, height: 540 }, T0 = Date.now();
 // the player waits at the map's start, or, for a fault too near it to break there (jobs.minWalk), at the fault farthest from it
 const FIRST = 12, farthest = map.jobs.reduce((b, j) => (Math.hypot(j.x - job.x, j.y - job.y) > Math.hypot(b.x - job.x, b.y - job.y) ? j : b), job ?? map.jobs[0]);
@@ -77,7 +88,7 @@ const HL = { candela: num(a.candela) ?? HL0.candela, reach: num(a.reach) ?? HL0.
 const LIT = (HL0.codes ?? []).includes(CODE);          // is the fault one of those the hand's light is for (stage.tellLight.hand.codes)
 const TRIAL = ['candela', 'reach', 'out'].filter((k) => a[k] !== undefined), SPARE = num(a.spare) ?? 0;
 // R392 (lead mail 497 of Dec 16, 2026): a part named in stage.tellLight.hand.outFor has its own distance from its grip
-const OUT_FOR = HL0.outFor ?? {}, TRY_FOR = Object.fromEntries((a.outfor && a.outfor !== true ? String(a.outfor).split(',') : []).map((s) => { const i = s.lastIndexOf('='); return [s.slice(0, i), Number(s.slice(i + 1))]; }));
+const OUT_FOR = HL0.outFor ?? {};
 const outOf = (name) => TRY_FOR[name] ?? num(a.out) ?? OUT_FOR[name] ?? HL0.out;
 const SWEEP = a.sweep !== undefined ? String(a.sweep).split(',').map(Number).filter((v) => Number.isFinite(v) && v >= 0) : [];
 // Parts whose row is recorded and not counted: the row gives its numbers, and the check does not fail by it alone.
@@ -175,7 +186,7 @@ try {
     // the room's state is read from the night itself each time (lead mail 612): at the switch, at every measured step (each
     // half's `roomLit`) and at the end; nothing is taken from what was asked
     const room = map.jobs.find((j) => j.code === CODE).room, sw = (await G(() => window.__game.things().switches)).find((q) => q.room === room);
-    const litNow = async () => ((await state()).lit ?? []).includes(room);
+    const litNow = async () => roomLit((await state())?.lit, room);          // true, false, or null when the night's list could not be read (lead mail 691)
     ROOM_LIGHT = { room, asked: a.lit, switchFound: !!sw, stoodAtTheSwitch: false, wordsOfTheSwitch: false };
     if (sw && (await put(sw.node[0], sw.node[1], sw.x, sw.z))) {
       ROOM_LIGHT.stoodAtTheSwitch = true; ROOM_LIGHT.atSwitch = sw.i + 1; ROOM_LIGHT.litBefore = await litNow();
@@ -232,7 +243,7 @@ try {
         const withIt = first ?? await png(null); await show(p.name, false); await pictures(3); const without = await png(first ? `2 ${CODE} without ${p.name}, key held, flashlight off` : null); await show(p.name, true); await pictures(2);
         const ln = await light(), tellNow = (ln.tells ?? []).find((q) => q.code === CODE)?.colour ?? null;
         // the tell as it really is in this half (lead mail 616): the colour of the fault's tell-tale now, and the lamp as it stands
-        const h = { step: tt.s.step, worked: +(tt.f.worked / tt.f.secs).toFixed(3), mark: ln.marks.find((q) => q.code === CODE)?.colour ?? null, tell: { colour: tellNow, bright: tellNow === null ? null : tellNow === BRIGHT ? true : tellNow === DIM ? false : null, lampStrength: ln.strength, lampAtThePart: ln.hand }, ...(ROOM_LIGHT ? { roomLit: (tt.s.lit ?? []).includes(ROOM_LIGHT.room) } : {}), withIt, without, swept: [] };
+        const h = { step: tt.s.step, worked: +(tt.f.worked / tt.f.secs).toFixed(3), mark: ln.marks.find((q) => q.code === CODE)?.colour ?? null, tell: { colour: tellNow, bright: tellNow === null ? null : tellNow === BRIGHT ? true : tellNow === DIM ? false : null, lampStrength: ln.strength, lampAtThePart: ln.hand }, ...(ROOM_LIGHT ? { roomLit: roomLit(tt.s?.lit, ROOM_LIGHT.room) } : {}), withIt, without, swept: [] };
         for (const v of SWEEP) {
           await G((v) => window.__game.set('stage.tellLight.hand.candela', v), v); await pictures(3);
           const lv = await light(), a1 = await png(null); await show(p.name, false); await pictures(3); const a2 = await png(null); await show(p.name, true); await pictures(2);
@@ -292,7 +303,7 @@ try {
   record.rows = rows; record.keyLetGo = letGoRow; record.madeOutEveryPart = measured.length === parts.length && measured.every((r) => r.madeOut); record.madeOutEveryPartThatCounts = made; record.notCounted = aside.map((r) => r.part);
   if (ROOM_LIGHT) {
     const hs = rows.flatMap((r) => (r.halves ?? []).map((h) => ({ part: r.part, step: h.step, roomLit: h.roomLit })));
-    ROOM_LIGHT.litAtTheEnd = ((await state()).lit ?? []).includes(ROOM_LIGHT.room);
+    ROOM_LIGHT.litAtTheEnd = roomLit((await state())?.lit, ROOM_LIGHT.room);
     // a switch that is not there, a player who could not stand at it, or a room in the other state at any measured step: not a pass
     say(`--lit ${a.lit}: the room has a switch, the player stood at it and its words came; the room's light, read from the night, is ${a.lit} after the switch, at every measured step and at the end`,
       asAsked({ asked: a.lit, switchFound: ROOM_LIGHT.switchFound, stood: ROOM_LIGHT.stoodAtTheSwitch, words: ROOM_LIGHT.wordsOfTheSwitch, atTheSwitch: ROOM_LIGHT.lit, atTheMeasures: hs.map((h) => h.roomLit), atTheEnd: ROOM_LIGHT.litAtTheEnd }), { ...ROOM_LIGHT, atTheMeasuredSteps: hs });
@@ -309,12 +320,8 @@ try {
 finally { await browser.close(); await site.close(); }
 
 record.checks = checks; record.pass = pass;
-// A run with a number or a light of its own (--lit, --set, --candela, --reach, --out, --outfor) is a trial: its record has a
-// path of its own, so that it never takes the place of the record of an ordinary run (lead mail 612). --tag names it.
-const TRIED = [a.lit !== undefined ? 'lit-' + a.lit : '', MORE.length ? 'set' : '', ...TRIAL, Object.keys(TRY_FOR).length ? 'outfor' : ''].filter(Boolean);
-const TAG = String(a.tag !== undefined && a.tag !== true ? a.tag : TRIED.join('-')).replace(/[^a-z0-9-]+/gi, '-');
-const out = TRIED.length ? `out/handlight-${CODE}-trial-${TAG}.json` : CODE === 'J1' ? 'out/handlight.json' : `out/handlight-${CODE}.json`;
+const out = TAG ? `out/handlight-${CODE}-trial-${TAG}.json` : CODE === 'J1' ? 'out/handlight.json' : `out/handlight-${CODE}.json`;
 if (TRIED.length) record.trialRun = { options: TRIED, ...(MORE.length ? { set: MORE } : {}) };
 fs.writeFileSync(path.join(ROOT, out), JSON.stringify(record, null, 1));
-console.log(`HAND LIGHT ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, seed ${seed}, fault ${CODE}, ${a.tier ?? 'the page\'s own'} setting, light ${HL.candela} at ${[...new Set(parts.map((p) => outOf(p.name)))].join(' and ')} m, reach ${HL.reach}${TRIED.length ? ' (a trial)' : ''}${(record.notCounted ?? []).length ? `, recorded and not counted: ${record.notCounted.join(', ')}` : ''}, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: ${out}. Pictures: out/work/handlight/.`);
+console.log(`HAND LIGHT ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, seed ${seed}, fault ${CODE}, ${a.tier ?? 'the page\'s own'} setting, light ${HL.candela} at ${[...new Set(parts.map((p) => outOf(p.name)))].join(' and ')} m, reach ${HL.reach}${TRIED.length ? ' (a trial)' : ''}${(record.notCounted ?? []).length ? `, recorded and not counted: ${record.notCounted.join(', ')}` : ''}, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: ${out}. Pictures: ${PICS}/.`);
 process.exit(pass ? 0 : 1);

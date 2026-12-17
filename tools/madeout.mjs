@@ -70,7 +70,7 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
-import { litOption, setOption, asAsked } from './roomlight.mjs';
+import { litOption, setOption, asAsked, roomLit } from './roomlight.mjs';
 
 const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '', only: '', empty: false, leaves: '', standing: '', eyeoff: 0, lit: '' });
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
@@ -208,8 +208,8 @@ const lighter = (P, G) => { const done = new Map(); return async (room) => {
     if (LIT === 'on') await P.within((room) => window.__game.night().lit.includes(room), room, 16);
     await P.pass(2);
     // read from the night itself, for on and for off alike (lead mail 612 of Dec 16, 2026)
-    const lit = await G((room) => (window.__game.night().lit ?? []).includes(room), room);
-    out = { roomLight: !at ? `asked ${LIT}: no words for the switch at its standing place` : lit === (LIT === 'on') ? LIT : `asked ${LIT}, and the night says the room is ${lit ? 'lit' : 'not lit'}`, atSwitch: sw.i + 1, wordsAtTheSwitch: at, litAtTheSwitch: lit };
+    const lit = roomLit(await G(() => window.__game.night()?.lit ?? null), room);      // true, false, or null when the list could not be read (lead mail 691)
+    out = { roomLight: !at ? `asked ${LIT}: no words for the switch at its standing place` : lit === (LIT === 'on') ? LIT : lit === null ? `asked ${LIT}, and the night's list of lit rooms could not be read` : `asked ${LIT}, and the night says the room is ${lit ? 'lit' : 'not lit'}`, atSwitch: sw.i + 1, wordsAtTheSwitch: at, litAtTheSwitch: lit };
   }
   done.set(room, out); return out;
 }; };
@@ -217,7 +217,7 @@ const lighter = (P, G) => { const done = new Map(); return async (room) => {
 // switch said earlier). A row whose room had no switch, or was in the other state at its measure, keeps its numbers and answers
 // nothing: its answers are put aside (`measuredAnyway`) and the run ends with exit code 1.
 let lightNotAsAsked = 0;
-const litNow = (G, room) => G((room) => (window.__game.night().lit ?? []).includes(room), room);
+const litNow = async (G, room) => roomLit(await G(() => window.__game.night()?.lit ?? null), room);
 const lightAsAsked = (row, sw) => {
   if (!LIT || !row) return row;
   row.roomLightAsAsked = asAsked({ asked: LIT, switchFound: sw.atSwitch !== undefined, stood: sw.atSwitch !== undefined, words: sw.wordsAtTheSwitch, atTheSwitch: sw.litAtTheSwitch, atTheMeasures: [row.roomLitAtTheMeasure] });
