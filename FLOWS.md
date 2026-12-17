@@ -508,6 +508,30 @@ For each observation compare the list of unresolved jobs against the map, the fu
 
 Exit 2 means missing words or text beyond the edge. Exit 1 is inconclusive, including a changed drawing contract or a failed pixel comparison. Exit 0 is not by itself a readability pass. A different design with compact names or additional lines needs a check against the intended complete job and room labels. Inspect real frames at play size and in both emulated eyes separately. R416 and R426 are about warnings laid over the tablet, not this list.
 
+### Check each tablet row against the game (R429, four-line version)
+
+The earlier R429 and R416 readers test the original two-line format. Keep those checks on their original revisions. The check here uses two clean games: OLD at 5608285 and NEW at bdd79ff. Compile the two separately with the commit label each build would normally use. These commands run from the checkout that has the QA tools. Use fresh tags and one browser at a time. A recorder returning zero means the sequence finished, not that the writing fits.
+
+```sh
+node tools/lib/tablet-rows-layout.mjs "$OLD" "$NEW" layouts
+node tools/lib/tablet-rows-live.mjs "$OLD" oldpanel pa desktop panel
+node tools/lib/tablet-rows-live.mjs "$OLD" practice pa desktop practice
+node tools/lib/tablet-rows-live.mjs "$NEW" newpanel pa desktop panel
+node tools/lib/tablet-rows-live.mjs "$NEW" mended pa quest mend
+node tools/lib/tablet-rows-live.mjs "$NEW" desk office quest list
+node tools/lib/tablet-rows-live.mjs "$NEW" offline down quest card
+node tools/lib/tablet-rows-live.mjs "$NEW" fog haze quest card
+node tools/lib/tablet-warning-live.mjs "$OLD" oldnotice jobs quest samples
+node tools/lib/tablet-warning-live.mjs "$NEW" newnotice jobs quest samples
+node tools/lib/tablet-rows-check.mjs "$OLD" "$NEW" oldpanel newpanel mended desk offline fog practice oldnotice newnotice
+```
+
+1. Layout only. Compare the two unmodified tablet modules in Chromium. Use every heading with no repair, then every ordered list of up to three repairs with distinct wings. Rotate the selected camera between lists. These are 9 empty, 12 single, 102 double and 552 triple layouts, not 675 live nights or a full cross product with camera numbers. Separately remove the middle, then the first and last repairs from a list that includes both camera failures. Check for stale lines and redraws on an identical step. The file is `out/work/rows-layout-TAG.json`.
+2. What appeared. The compiled check stores its report and PNGs under `out/work/tablet-warning-TAG/`. It measures the original 1024×128 canvas and projects the four corners of its mesh into the actual window. The extended copy must agree pixel for pixel inside the original rectangle before any ink can be called missing. Repeated reads can change the browser's raster method. Check both replays against their own originals rather than treating a different PNG digest as proof of a missing letter. Check every line of a full window against both the forward and mirrored strip. This tests rendering, not human readability.
+3. What should appear. Start with the night's unfixed codes in order. Resolve the rooms and full descriptions from the map and compare them to the unabridged record. Check the agreed short labels independently against the paint calls, row numbers and actual ink. Test that even the same wrong location in every printed and reported field fails. Check the button in use, header, missing-picture reason and exact key order including releases.
+4. Seed 36. At the Lobby test position, use the keyboard to open the tablet, choose cameras 4, 9 and 6, then compare matched desktop views on 6. For the longer test, switch to 7, close, reopen and fix the Loading dock roller door before the Sculpture court PA and Paintings window. Hold E at each fixture's test position, then return to the original view. The window should move up, remain by itself and finally disappear. Check the old controls at 640×360, retaining all 14 room meshes but disabling the loose props, air effect and reflection pass. This reduced scene is not visual evidence. Do not use rooms=0: that control can fail the fixture's asset check before any input. The new sequence is at 1280×720 with Quest graphics. The positions and early breaks are staged, with wakes delayed. This is not walking the route, playing a normal night or testing a headset.
+5. On seed 1 check the Storage pipe, Antiquities case and Armour hall sensor. On seeds 5 and 8 keep the list visible over the two different missing-picture cards. Separately compare the H21 refusal before and after the change, including the last step of its timer. Do not infer that a narrow screen fits, that the ordinary XR prompt is clear or that the player can read the list in a physical headset.
+
 ## Does the next repair wait for a new grip? · R405
 
 These are three different tests: stop exactly between the parts, release partway through one, and inspect where the visible glove goes. A valid game clock does not prove any of the others. Use a clean production build in a separate checkout for each version, with its own dist folder, the public assets and development dependencies. Keep the same map and room data. Run one check at a time and preserve its output, including a negative control. Use fresh names. Do not point these tests at a deployed site.
