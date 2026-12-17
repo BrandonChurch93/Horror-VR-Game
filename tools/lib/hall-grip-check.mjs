@@ -1,5 +1,5 @@
 // R302 / H16. Read the actual GLB, then drive the active hand via IWER. Run at repo root.
-// node tools/lib/hall-grip-check.mjs <unused-tag> <left|right|mesh> [--before] [--pickup] [--root=<checkout>]
+// node tools/lib/hall-grip-check.mjs <unused-tag> <left|right|mesh> [--before] [--pickup] [--cue] [--prior-cue] [--root=<checkout>]
 // The named hand operates the door. "before" requires the air grip instead of accepting it as a fix.
 // No renderer overrides, altered night rules, mesh swaps, body state writes or simulated door travel.
 import {execFileSync} from 'node:child_process';
@@ -14,11 +14,13 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import sharp from 'sharp';
 
 const {positionals,values}=parseArgs({allowPositionals:true,options:{
-  root:{type:'string'},before:{type:'boolean'},pickup:{type:'boolean'}
+  root:{type:'string'},before:{type:'boolean'},pickup:{type:'boolean'},cue:{type:'boolean'},'prior-cue':{type:'boolean'}
 }});
 const [tag,hand]=positionals;
 assert(positionals.length===2 && /^[A-Za-z0-9-]+$/.test(tag) && ['left','right','mesh'].includes(hand));
 const before=!!values.before, pickup=!!values.pickup;
+const cue=!!values.cue, prior=!!values['prior-cue'];
+assert((!cue||(!before&&hand!=='mesh'))&&(!prior||cue),'compare the H16 cue only on trees that already have the pull');
 const root=path.resolve(values.root??'.'), dest=path.resolve('out/work','hall-'+tag);
 const file=f=>path.join(root,f);
 const read=f=>fs.readFileSync(file(f)),json=f=>JSON.parse(read(f));
@@ -32,6 +34,7 @@ const check=()=>{
 };
 check();
 const report={revision,tree,hand,before,pickup,seed:8,states:{},frames:[],checks:[],errors:[]};
+if(cue)report.cue=prior?'across':'upright';
 fs.mkdirSync(dest);
 const save=()=>fs.writeFileSync(path.join(dest,'report.json'),JSON.stringify(report,null,2)+'\n');
 function expect(ok,detail){
@@ -146,6 +149,26 @@ try {
   expect(!s.way.grips.refused.length&&s.game.phase==='free'&&s.game.focus?.i===nav.hides.indexOf(spot),
     'H16 is in focus and every supplied grip is accepted');
   await shot('door');
+  // R427: use the other controller's trigger, not a change to the scene, material or night.
+  async function torch(on){
+    await button(active,'trigger',1);await after(1);await button(active,'trigger',0);
+    const snap=await after(8);
+    expect(snap.game.torch===on&&snap.game.phase==='free'&&snap.way.pulses===pulses,
+      'flashlight '+(on?'on':'off')+' without an entry');
+  }
+  if(cue){
+    expect(!!s.way.cur.upright===!prior&&!!s.way.drawn.upright===!prior&&!s.way.near,
+      'matched reported orientation while approaching, not yet in reach');
+    await torch(false);
+    const dark=await shot('dark');
+    expect(!dark.game.torch&&dark.way.bar&&dark.way.drawn.code==='H16'&&!dark.way.near,
+      'the cue still draws before contact in the dark');
+    const short=[target[0]+.25,target[1],target[2]];
+    await move(short);await after(2);
+    const miss=await shot('short');
+    expect(distance(miss.fix.hand.grip,short)<.001&&!miss.way.near&&miss.way.pulses===pulses,
+      '25 cm short of the pull, no amber request or hidden player');
+  }
   await hold(3);
   s=await move(wrong);await squeeze(1);s=await after(6);note('wrongGrip',s);
   expect(distance(s.fix.hand?.grip,wrong)<.001&&!s.way.near&&s.way.pulses===pulses&&s.game.phase==='free'&&s.game.holding<0,
@@ -153,10 +176,19 @@ try {
   await squeeze(0);await after(3);s=await move(target);s=await after(3);
   expect(s.way.near&&distance(s.fix.hand?.grip,target)<.001&&distance(s.hands.left,target)<.001&&s.hands.leftShown,
     'the tracked and drawn hand reach the marker within one millimetre');
-  await shot('touch');
+  if(cue){
+    const dim=await shot('dimTouch');
+    expect(!dim.game.torch&&dim.way.near&&dim.way.pulses===pulses&&dim.game.holding<0,
+      'contact in darkness, no entry until the squeeze');
+    await torch(true);
+  }
+  const atPull=await shot('touch');
+  if(cue)expect(atPull.game.torch&&atPull.way.near&&distance(atPull.hands.left,target)<.001,
+    'relighting preserves contact');
   await squeeze(1);s=await after(3);note('closed',s);
   expect(s.way.pulses===pulses+1&&s.way.last?.code==='H16'&&s.way.last?.mode==='in'&&s.game.holding<0,
     'one entry request and no accidental pickup');
+  if(cue)await shot('taken');
   await squeeze(0);await hold(30);
   await xr(side=>{
     const h=window.__headset;h.quaternion.set(0,0,0,1);
@@ -172,6 +204,11 @@ try {
   await hold(30);s=await after(90);report.after=await hidden();note('returned',s);
   expect(g.did&&g.code==='H16'&&g.mode==='out'&&g.far<.001&&s.way.pulses===pulses+2&&s.game.phase==='free'&&
     !s.hide.on&&report.after!=='H16'&&Math.hypot(s.game.x-spot.ex,s.game.z-spot.ey)<.001,'one exit returns to the entry with the shell gone');
+  if(cue){
+    const back=await shot('back');
+    expect(back.way.pulses===pulses+2&&!back.hide.on&&back.game.phase==='free'&&back.game.holding<0,
+      'after leaving there is no third pulse, retained shell or held prop');
+  }
   report.hallPass=true;save();
 
   if(pickup){

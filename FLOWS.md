@@ -296,3 +296,22 @@ In the emulated headset, enter the real night on seed 8. At the mapped entry, ai
 With `--pickup`, put the guard by the bottles in the Loading dock. In separate headset pictures with no body step between them, press outside reach and move inside, then do the reverse. The next body step must reject the first and accept the second. Check the held object, then the release. The placement helper sets the test starts and moves the emulated controller, not the rule result. These checks say nothing about the comfort of the reach, real tracking or headset speed.
 
 The JSON and original stereo pictures go to `out/work/hall-<label>/`. Inspect the pictures as well: a correct centre can still leave an oversized marker, a hand through the surface or a prop that does not look like its name.
+
+### Is there one upright handle at the wolf diorama? · R427
+
+Use the game with the corrected grip in both runs. From a checkout with the new tools, run one command at a time with unused labels:
+
+    node tools/lib/hall-grip-check.mjs upright-l left --cue
+    node tools/lib/hall-grip-check.mjs upright-r right --cue
+    node tools/lib/hall-grip-check.mjs across-l left --cue --prior-cue --root="${OLD_HALL:?set OLD_HALL to the checkout of 7a88b33}"
+    node tools/lib/hall-grip-check.mjs across-r right --cue --prior-cue --root="${OLD_HALL:?set OLD_HALL to the checkout of 7a88b33}"
+
+Set `OLD_HALL` to the path of a prepared copy of the preceding build. `--prior-cue` expects the old crossbar at the corrected point. Do not use `--before`, which expects a different grip point. The operating hand is named on the command; the other controller switches the flashlight.
+
+Compare the eight original pairs of eye views per run: approach lit and dark, hand open 25 cm short, touching in darkness, still touching when relit, squeezed, inside, back out. Separately, a squeeze at the old centre about 33 cm away must fail. A touch must not hide the guard until the squeeze. Inspect both eyes for silver, amber and green in that order. Part of the upright amber marker disappears behind the glove. Compare the opening and return on matching timelines. A changed pose or a longer hold is not a pixel comparison.
+
+The following uses the actual before and after modules from local Git history with the other runtime inputs held fixed. Run on the R427 inputs, not a later game with unrelated changes. The optional second full hash defaults to HEAD.
+
+    node tools/lib/way-cue-check.mjs edge-pair 7a88b337e5791977ae0356f49ea6d5dce01fd6dd ebc03ecf5bb195d8a8c29beb84a190999aabf985
+
+Expect 368 paired cases across 23 places, normal rooms and `rooms=0`, both flashlight hands, and entry, shut, exit and approach. At 2,576 stages compare the gestures and visible objects, allowing only the verified direction flag and bar transform on the outside of H16 in the furnished museum. Check `out/work/way-cue-<label>.json`. A repeated bad hold at a missing cover can be unchanged in both versions. Use the separate cover test to check that defect. Neither the module comparison nor emulation measures real headset comfort.
