@@ -229,3 +229,28 @@ For the repair, omit `--before` on both runs. From the loss through the return, 
 The aiming dot is a page overlay. It survives both a black canvas and a white replacement with a small browser icon. Checking for nonblack pixels outside the dot let the second case through. Keep the title and the first actual office screenshot at the same even dimensions. In addition to the centre and the area outside the dot, `tools/lib/preview-office-pixels.mjs` now samples the row across the doorway, leaving four pixels clear either side of centre. A single colour there fails. This rejects these specific false positives; it does not establish that an arbitrary image is an office. Look at the pictures, confirm the game state and test a fresh start.
 
 Local results on the R415 packet: early Space started the clock behind the loading image. An Enter repeat with the key already down started play at the title. Two clicks on the loading picture alone did not. At handoff Enter could start the game with no visible room (night and sound updates 7 to 10). In the office Tab could open the tablet unseen (45 to 48). Graphics returned in both cases without a fresh start. These are failures still to be fixed, not a reason to advance the hosted preview.
+
+## Is there enough light while fixing the Workshop alarm? · R422
+
+Use two clean output folders for the two runs. Both commands write `out/handlight-J3.json` and six pictures under `out/work/handlight/`. Keep the first set intact before running the second. Never substitute one tier's pictures for the other.
+
+    node tools/handlight.mjs --tier desktop --seed 10 --fault J3 --bar --spare 5
+    node tools/handlight.mjs --tier quest --seed 10 --fault J3 --bar --spare 5
+
+The tier named quest here means Quest graphics on the test browser. This is a scripted keyboard fix, not a test of grabbing the part in a headset. The script brings the fault forward and delays the wakes. Inspect the actual picture before holding E, at the reset, during the turn and after the repair. With the flashlight off, there should be no extra light until the work starts. The steady 0.5 cd work light stays 0.30 m from the reset and 0.15 m from the dial toward the eye. It goes out upon release without fixing the fault. It goes out again on completion; the red indicator turns green. Check both halves of the blink and that the current part, not its neighbour, gets the light.
+
+For each held control compare the saved image against the one made at the same instant with only that control left out. Do the subtraction on the original 960 × 540 PNGs, never the annotated JPEGs. Use pixel brightness 0.2126 R + 0.7152 G + 0.0722 B. Count absolute changes greater than 12. The mean change among those pixels must be at least 16. The count must reach half the part's own pixels rounded up, plus 5 percent rounded up. A repeated draw with nothing removed must match. Only the first half of each pair can be recounted from saved images; use the recorded figures for the other half. This cannot establish visibility before contact, prove the end faces are closed, or settle an enemy sight line.
+
+## Does the curtain move with the hand? · R425
+
+For a negative control, use the two verified local trial commits from VR 187 and room C 43, not an overlay of either branch on the game. These trial objects are not in a fresh public clone. The test reads six XR modules through Vite and just the H19 grip record from the trial room. It checks the ordering in the XR entry point but does not start the browser or a headset. Use only trusted, inspected local commits. Give each run a new label.
+
+    node tools/lib/curtain-motion-check.mjs still-hem --stationary \
+      --xr=599faf4265ae2f303cebcc613e63e589d91e9ca5 \
+      --room=a5411ee2c7da0baad4a0425e56053d16d3026023
+
+Use the ordinary night, the actual hand and grip groups and the two instanced curtain boxes. Track the transformed ends, not just the centres. With either hand, on open seed 3, first pull the yellow grip 195 mm west, release it and wait for its return. Do not charge an entry. Then start afresh, pull 200 mm and continue another 30 mm. Clamp the grip, charge one entry, and require the body to start hiding. For each hand try an unavailable night too: no boxes drawn, hand target, feedback request or entry.
+
+The hem is 360 mm off the approach line and the proximity cue reaches only 350 mm. Absence of a vibration request there proves nothing about a missing curtain. After a partial pull and return, move the unpressed hand onto the centre line for two pictures. Expect exactly one request to the working controller while the curtain is available and none on the missing night. This checks the request, not a physical vibration.
+
+A successful `--stationary` run means the defect was reproduced: the yellow grip moves while the west hem remains at x = 47.24 m. The untouched half and outside support must not move. Inspect `out/work/curtain-motion-<label>.json` for the pose, grip, bounds, timings and uses. In the eventual paired build with the grip record present, omit both revision flags and `--stationary`. Require the inside edge to follow the grip on every displayed pull and return step. Test the real entry point, controller loss, loss of focus, leaving XR, a new night, the ordinary keyboard path and both eye pictures separately. Scripted poses cannot prove real reach, comfort or visibility.
