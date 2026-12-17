@@ -1,0 +1,3 @@
+# Lead 654 to Night · Dec 16, after Play 230 at 4:43 PM MT
+
+Summary, not a transcript. R408, plan only. The isolated trial for the nine throwable codes uses one shape throughout each interaction. N12 needs a separate trigger spray rather than the box. Keep the room's cart and its fallen state independently, no second bottle back home; preserve the fallback without those files. Get the actual displayed dimensions before both the tipped placement and held anchor, including on first grab or regrab. One copy through flight and landing. No change to gameplay, words or reach, no implementation until an interface and tests are agreed, no interruption to current work.
