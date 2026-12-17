@@ -224,6 +224,19 @@ Resize the interrupted window from 1280 × 720 to 375 × 520, press Enter at han
 
 For the repair, omit `--before` on both runs. From the loss through the return, the night, body, picture count, hands, room, sound steps, drawing share and canvas size must not advance. No new size writes, no tablet, no new night or sound on a keypress. Require the audio context closed or never started. Look for a single, readable reload instruction in front of everything, also at the narrow size. A line in the document behind the opening still does not count. There is no automatic resume. Separately check a deliberate reload to a fresh title. These are local desktop checks, not evidence of the cause of a hosted failure or of a working headset exit.
 
+### Verify the notice and a fresh start in the same frame
+
+From the checkout containing the local packet, use the short revision **in that packet**. Give every attempt a fresh name. The helper uses an opaque-origin frame at 1280 × 720, not the hosted game. Do not use a packet that links to other test folders for a deployment.
+
+    node tools/lib/preview-interrupt-check.mjs initial-stop "$rev" ready
+    node tools/lib/preview-interrupt-check.mjs office-stop "$rev" office --reload
+
+Wait for the opening image to be drawn. Click it via the child frame. The child must receive one trusted click on the image or its cover and have focus. If this is not recorded, the attempt is inconclusive. Do not click a second time to rescue a missed click. This check also applies after reload.
+
+Check a single alert at 375 × 520 and 1280 × 720. All its text lines must fit inside the viewport. Its centre and corners must receive pointer hits, and the other page elements must be inert. The alert must receive clicks both before and after graphics return. Read the pictures, not only the alert text. In particular the loading image must not hide it at picture zero.
+
+In the office case only, require the stop and both resizes first. Then reload the same child frame once. Check the browser navigation record, URL and frame identity. The new title should remain visible at Night 0 for at least twelve further pictures, with no notice, tablet, running night or retained input. Press and release Enter once. Look at the title and office pictures together. Confirm a fresh Night 1, empty hand, running audio context and increasing game and sound steps. This starts over; it does not restore a save.
+
 ### Tell a visible office from a blank page
 
 The aiming dot is a page overlay. It survives both a black canvas and a white replacement with a small browser icon. Checking for nonblack pixels outside the dot let the second case through. Keep the title and the first actual office screenshot at the same even dimensions. In addition to the centre and the area outside the dot, `tools/lib/preview-office-pixels.mjs` now samples the row across the doorway, leaving four pixels clear either side of centre. A single colour there fails. This rejects these specific false positives; it does not establish that an arbitrary image is an office. Look at the pictures, confirm the game state and test a fresh start.
@@ -288,6 +301,32 @@ Exercise another stop, rest, input, visibility and step. Count exactly one close
 The negative control is the separately received xr-55 session module, not an assertion that this version is on build. For the new module use another label, its checkout root (defaults to the repository root) and no `--before`. Create `out/work/` first. The test imports the module, records its blob, uses real three.js scene and camera objects and controls only the permission and end responses. It is not an emulated or physical headset test.
 
 A normal exit releases the camera. Concurrent Leave clicks share one request. After a refusal, a later deliberate Leave may try again on a live page. A permanent stop never retries a refused or unanswered request. Check both a stop requesting an end and a stop joining a pending Leave. In either case, before supplying any answer, the camera must already belong to the ordinary scene and the local leave must be complete once. The headset has not yet ended. Then supply a late rejection or an end event. Require no new entry, duplicate cleanup or unhandled rejection. See `out/work/xr-end-<label>.json`. Test the renderer, input, settings, notice and physical device separately.
+
+### Lose graphics while playing in stereo · R420 and R424
+
+Run against a local production build from the checkout root. The revision comes from that build, not a later documentation commit. Never hold up a real headset's exit for this check.
+
+    rev=$(git rev-parse --short HEAD)
+    npm run build
+    node tools/lib/xr-live-interruption-check.mjs office-delayed "$rev" late
+
+The test uses the IWER Quest 3 emulator. It enters VR through the page, waits for a two-eye title, then starts a night with the right trigger. Once the office, night and audio are advancing, interrupt WebGL through the browser extension. Keep the answer to the session's end request pending until after graphics return. The page must **already** have left locally, released the camera, stopped sound and hidden VR entry. There should be one end request, no end event yet, no new picture, no change of input or drawing setting, and no further play. Try the stick, trigger, keyboard, page clicks, window sizes and the old VR button.
+
+Finally allow the original answer. Require one end event, one local leave in total and no restart or new session. Inspect the four pictures and the report in `out/work/xrlost-<tag>/`. The two-eye office is simulated. The reload instruction is a browser overlay; this test does not tell us what appears in a physical headset. A module refusal test is not a live session refusal test.
+
+This is a regression test, not a passing release check. The local trial uses the unmerged page, size and headset changes as one game. A run against ordinary build without those changes is not a measurement of the candidate.
+
+With IWER 2.9.2 and Three r187, require zero canvas writes while the answer is pending. In the late-answer case, expect the two trusted resizes, followed only after end by an untrusted 800 × 400 resize. The emulator reattaches the same canvas and returns its two dimensions. Three restores pixel ratio and size. Verify exactly three width/height pairs with unchanged values, a constant drawing buffer, no focusable addition and no restart. The only extra non-inert body child at that point may be the original canvas with tab index −1. The notice must still cover all four corners and the centre. This exception is not for any game resizing.
+
+On Dec 17 the final local attempt passed those state assertions, but failed with 54 errors. The previous run had 48 and first failed on the resize comparison. Both live reports kept messages, not stacks. Neither counts as a pass. Do not repeat this same test or make its empty-error check optional.
+
+### Isolate the emulator's frame clear, without a game
+
+    node tools/lib/iwer-clear-diagnostic.mjs empty-canvas-01
+
+Use a fresh label. Only a small WebGL canvas and the installed emulator are served to the browser by interception. Compare plain WebGL, the emulator with default clearing and a separate emulator instance with its automatic clear disabled. No Three.js or game in any page. See `out/work/clear-isolation-<tag>/report.json`. The diagnostic succeeds only when it isolates the error. That is not a successful headset run.
+
+On the recorded install, all three contexts lost and restored once. The default emulator alone produced errors. Its stack pointed to `onDeviceFrame` in `iwer.min.js:1:92308`, the element access in `clearColor` (`lib/session/XRSession.js:184–193`). The colour read is null while context is lost. Do not disable clearing in the game, patch the package, or classify older messages on text alone. A differently designed future integration check needs live throw sites, loss and end timing, and a control with the original runtime. Keep every page error, console error and rejection.
 
 ## Is the wolf diorama grip on its actual handle? · R302 and R419
 
