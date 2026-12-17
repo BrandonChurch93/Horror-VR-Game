@@ -177,6 +177,9 @@ export async function makeGame(o) {
     // no more. The left hand is the intent's `hand`, the right the place its `beam` is held from (input.js); keys give neither.
     const bs = body.state, hands = phase === 'night' ? [['left hand', bs.hand], ['right hand', bs.beamFrom]].filter(([, p]) => p).map(([id, p]) => ({ id, x: p[0], z: p[2] })) : [];
     things.show(session, nt, drop, [{ id: 'player', x: v.pos[0], z: v.pos[2] }, ...hands, ...drawn.map((c, i) => ({ id: i, x: c.x, z: c.z, awake: c.awake })).filter((c) => c.awake)], t, phase === 'night' ? alpha : undefined);
+    // R416: on a flat page the timed line stands clear of the tablet held up in front of the view (screens.js, clearOf). A headset's
+    // view is left as it was: there the tablet covers nothing.
+    screens.clearOf(phase === 'night' && !renderer.xr.isPresenting ? tablet.top() : null);
     if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [], around: (on) => { creatures.onCamera(on, tablet.sight.color); o.cameraPicture?.(on); } });
     // with the tablet held up in front of a flat view the hand's words are not shown: the tablet covers what they are about (R51).
     // The hand still does what it did: the rules let a tablet be up while a switch is pressed. In a headset the tablet covers nothing.

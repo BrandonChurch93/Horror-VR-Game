@@ -169,11 +169,27 @@ export function buildTablet({ map, rules, renderer, camera }) {
     hide.forEach((o, i) => { if (o) o.visible = was[i]; }); group.visible = true;
     return true;
   }
+  // top() (R416): where the top of the tablet's slab stands in the picture now, in hundredths of the view's height from the top of
+  // the view (0 its top edge, 100 its bottom edge; it can be under 0), or null while the tablet is not drawn. From the group's own
+  // place and tilt as the last body step left them (step, above) and the lens of the view's camera: the highest of the slab's eight
+  // corners. For the words of a flat page, which stand clear of the tablet (screens.js, clearOf). It reads and keeps nothing; it is
+  // not for a headset, whose two eyes have lenses of their own.
+  const corner = new THREE.Vector3(), held = new THREE.Matrix4();
+  function top() {
+    if (!group.visible) return null;
+    held.compose(group.position, group.quaternion, group.scale);
+    const p = slab.geometry.parameters; let hi = -Infinity;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      corner.set(sx * p.width / 2, slab.position.y + sy * p.height / 2, slab.position.z + sz * p.depth / 2).applyMatrix4(held).applyMatrix4(camera.projectionMatrix);
+      if (corner.y > hi) hi = corner.y;
+    }
+    return (1 - hi) * 50;
+  }
   function reset() { up = 0; since = 1e9; due = false; shown = -1; last = -1; said = null; group.visible = false; }
   // For tests only: the camera's picture is drawn again with the next picture of the view, though no step has gone by. A held
   // night (holdAt, R199) takes no step, so nothing else would draw it again after a test leaves a creature out or sets a gain
   // (tools/feed.mjs). false with the tablet down. A player has no key for it.
   function again() { if (shown < 0) return false; due = true; lastAt = -1e9; return true; }
   // words(): null with the tablet down; else { clock, camera (1 to 9), cameras, name, sheet (the whole job sheet), lines (the two lines as drawn), noPicture (null, or the two lines of the card) }
-  return { group, sight, step, draw, reset, again, lens, aim, sees, cost, tiles, tileAt, face, words: () => (said ? { ...said } : null), get shown() { return shown; } };
+  return { group, sight, step, draw, reset, again, lens, aim, sees, cost, tiles, tileAt, face, top, words: () => (said ? { ...said } : null), get shown() { return shown; } };
 }
