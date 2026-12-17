@@ -254,3 +254,30 @@ Use the ordinary night, the actual hand and grip groups and the two instanced cu
 The hem is 360 mm off the approach line and the proximity cue reaches only 350 mm. Absence of a vibration request there proves nothing about a missing curtain. After a partial pull and return, move the unpressed hand onto the centre line for two pictures. Expect exactly one request to the working controller while the curtain is available and none on the missing night. This checks the request, not a physical vibration.
 
 A successful `--stationary` run means the defect was reproduced: the yellow grip moves while the west hem remains at x = 47.24 m. The untouched half and outside support must not move. Inspect `out/work/curtain-motion-<label>.json` for the pose, grip, bounds, timings and uses. In the eventual paired build with the grip record present, omit both revision flags and `--stationary`. Require the inside edge to follow the grip on every displayed pull and return step. Test the real entry point, controller loss, loss of focus, leaving XR, a new night, the ordinary keyboard path and both eye pictures separately. Scripted poses cannot prove real reach, comfort or visibility.
+
+## Does the result wait for a new press? · R421
+
+Run at the repository root. Supply the revision the game actually reports. Use fresh labels. These commands describe the negative control on the pre-fix build. Use the matching QA tool from this record, even when testing an older game.
+
+    node tools/lib/title-return-check.mjs catch-lamp 6d274d8 Enter --before
+    node tools/lib/title-return-check.mjs catch-listener 6d274d8 Space --before
+
+Use the real title, first office and catch. The test advances the wake and puts the guard at a measured place to trigger the catch. It must not assign a result, change the night number or inject simulated input directly into the game. Hold the key through the catch. A second browser keydown, with no keyup in between, must arrive at the visible Night 1 result as a trusted repeat. The two downs are commanded separately, not timed by an OS keyboard. Keep focus, check all three event records and capture the result and next screen. Disarm the scripted hold before stepping the clock. Require it to stop before every still. Compare the new office with the original office in the same run; the title itself can have text across the aiming dot.
+
+A successful `--before` proves an unwanted start, not a pass. For the fix, drop that flag and give the new revision. Both the repeated key and its release must leave the same result up. Require a fresh press to reach Night 2 in the office just once. Use `--tier desktop` for desktop graphics. The default is keyboard input with Quest graphics, not a headset. Reports and original pictures go to `out/work/title-return-<label>/`.
+
+## Browser clock refusal and late close · R423
+
+    node tools/lib/sound-clock-check.mjs stop-refusal
+
+Use Chromium and a real AudioContext on a local empty test page. This is not a listening test. There is no cue request or external audio service. For a negative control, use the same tool on Sound 12 (93a3e46) with `--before`. On the candidate, omit that flag. Intercept one operation at a time: reject its promise, delay closing, or throw at the call. A refused suspend or resume must be counted and recover on the next deliberate request. On stop the game must not be ready, even when the clock itself still says running. Keep the clock's observed state and the close result separate. Neither belongs on the list of unusable assets.
+
+Exercise another stop, rest, input, visibility and step. Count exactly one close request, no extra context and no later wake. Try changing a returned counter; this must not change the next reading. Fail on page errors, unhandled rejections or the injected exception text in logs or reported facts. In the slow case, let the real close finish and check its state. Clean up a refused close from the test side only after reading the last snapshot. See `out/work/sound-clock-<label>.json`.
+
+## Ordinary VR exit versus permanent stop · R424
+
+    node tools/lib/xr-end-check.mjs leave-probe --root out/work/xr-55-268 --before
+
+The negative control is the separately received xr-55 session module, not an assertion that this version is on build. For the new module use another label, its checkout root (defaults to the repository root) and no `--before`. Create `out/work/` first. The test imports the module, records its blob, uses real three.js scene and camera objects and controls only the permission and end responses. It is not an emulated or physical headset test.
+
+A normal exit releases the camera. Concurrent Leave clicks share one request. After a refusal, a later deliberate Leave may try again on a live page. A permanent stop never retries a refused or unanswered request. Check both a stop requesting an end and a stop joining a pending Leave. In either case, before supplying any answer, the camera must already belong to the ordinary scene and the local leave must be complete once. The headset has not yet ended. Then supply a late rejection or an end event. Require no new entry, duplicate cleanup or unhandled rejection. See `out/work/xr-end-<label>.json`. Test the renderer, input, settings, notice and physical device separately.
