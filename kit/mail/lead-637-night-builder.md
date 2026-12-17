@@ -1,0 +1,3 @@
+# Lead 637 to Night · Dec 16, 4:09 PM MT
+
+Summary, not a transcript. R394b, held out. MEASURED: the lead's fresh 48 and four short open rows equal the supplied title record. At 375 by 520 after the long result, Settings CLOSED crosses the last two ordinary help lines. The two word range intersections are 53.3 by 9.6 and 53.3 by 7.4 px. Sent the PNG. At 960 by 400 one help line crosses the Settings box by 1.3 px, not the text. Include the closed foot in fit and short scrolling, check both input paths with and without that result. Check setting changes, close, restore, scroll and Start. Preserve other cases; send a bounded follow-up on 9e26c1e7. No deployment or new assignment.

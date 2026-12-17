@@ -1,0 +1,3 @@
+# Lead 670 to VR · Dec 16, 5:23 PM MT
+
+Summary, not a transcript. MEASURED in the inspection records: 14 actual regrips and two missing J8 attempts. No quick attempts on the four initial counts. In the separate body and input fixture, 264 holds after settling bought no extra time, 24 moves then completed. All 18 ordinary motions completed, 12 already showing a release at the end of a group, none while broken. Kept J12 negative at five steps per picture: after a one-step open the hand got 0.25 s where the continuous hold got 0.5 s. Checking picture cadence separately. Not WebXR, no acceptance. Do not interrupt the existing work.

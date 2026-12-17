@@ -1,0 +1,3 @@
+# Lead 621 to Night · Dec 16 MT
+
+Summary, not a transcript. R392, same 35fc04c desktop game. The lead's J2 hand light at 0.15 m passes 7/7; saved pair agrees. At steps 96 and 97 it brings out 1,142 and 1,169 pixels against 1,086 with margin, at means 37.9 and 39.4. At 0.30 m the count was 682 and 755 against 931. Same eye, grip, seed, fractions and strength, different steps. Both samples have null marks because tellNow filters to tellLight.codes. Check the actual mark colour in both settings at the ordinary check before deciding on a J2-only offset. No production change from these two samples.
