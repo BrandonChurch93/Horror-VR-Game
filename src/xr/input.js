@@ -161,7 +161,8 @@ export function makeInput() {
   // a picture at which the controllers are not read (the headset is off, or its own menu is up): whatever the hand does
   // meanwhile is not a swing, so the trail starts anew at the next picture that is read (R83)
   function away() { trail.length = 0; }
-  return { wish, read, reset, away };
+  // armed (the lead's mail 827): told to the source for the edge of a hiding spot and the pieces of a fault, below
+  return { wish, read, reset, away, get armed() { return armed; } };
 }
 
 // VR's source for the game. body: the fit of the head onto the game's body (body.js); hands: hands.js.
@@ -225,8 +226,14 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // for a press at this step's own picture that is `at`; for one at a picture between two steps it is that picture's
       // hand, as it was before. A press made with no left hand in the picture is near nothing, whatever comes after.
       const at = L ? place(L.grip) : null, useAt = f.use ? (f.useAt ? place(f.useAt) : null) : at, closedAt = f.closedAt ? place(f.closedAt) : null;
-      const full = b.holding >= 0, byWay = way ? way.step(b, L ? hs : null, { grab: full ? wish.use || f.use : wish.grab }) : null;
-      const use = byHand ? fix.step(b, hs, { closed: f.closed, grab: wish.grab, full, closedR: f.closedR, grabR: wish.grabR })
+      // (the lead's mail 827) A grip that is closed when its controller comes back from being wholly gone starts no hold: not
+      // of the edge of a hiding spot (`fresh` false: way.js takes no edge at that closing), not of a piece of a fault (the
+      // closing edge is not told to fix.js), until that grip has been seen open and has closed again (`armed`, `fresh.take`:
+      // the same state that keeps it from taking up a thing). The grip's level is told as it is, so a hold that was never
+      // ended (the controller gone and back between two steps) goes on. With a thing in the hand it is the trigger that
+      // takes the edge, as before; the right grip (the wheel) is as before.
+      const full = b.holding >= 0, byWay = way ? way.step(b, L ? hs : null, { grab: full ? wish.use || f.use : wish.grab, fresh: full || input.armed }) : null;
+      const use = byHand ? fix.step(b, hs, { closed: f.closed && f.take, grab: wish.grab, full, closedR: f.closedR, grabR: wish.grabR })
         : (fix?.step(b, hs, {}), byWay !== null ? byWay : (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b, useAt)));
       const i = {
         move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
