@@ -1,0 +1,4022 @@
+{
+ "before": "d5bd4c10",
+ "seed": 1,
+ "bodyTried": "the body now",
+ "things": [
+  {
+   "number": 2,
+   "code": "N3",
+   "kind": "shatter",
+   "reach": 1.3,
+   "kindTall": 0.3
+  },
+  {
+   "number": 6,
+   "code": "N7",
+   "kind": "clatter",
+   "reach": 1.3,
+   "kindTall": 0.3377
+  },
+  {
+   "number": 9,
+   "code": "N10",
+   "kind": "shatter",
+   "reach": 1.65,
+   "kindTall": 0.3
+  },
+  {
+   "number": 11,
+   "code": "N12",
+   "kind": "clatter",
+   "reach": 1.3,
+   "kindTall": 0.3377
+  },
+  {
+   "number": 15,
+   "code": "N16",
+   "kind": "clang",
+   "reach": 1.3,
+   "kindTall": 0.3632
+  },
+  {
+   "number": 20,
+   "code": "N21",
+   "kind": "shatter",
+   "reach": 1.3,
+   "kindTall": 0.3
+  },
+  {
+   "number": 25,
+   "code": "N26",
+   "kind": "shatter",
+   "reach": 1.3,
+   "kindTall": 0.3
+  },
+  {
+   "number": 28,
+   "code": "N29",
+   "kind": "clatter",
+   "reach": 1.3,
+   "kindTall": 0.3377
+  },
+  {
+   "number": 30,
+   "code": "N31",
+   "kind": "shatter",
+   "reach": 1.3,
+   "kindTall": 0.3
+  }
+ ],
+ "thingsInTheList": 33,
+ "number0": {
+  "code": "N1",
+  "kind": "clang",
+  "canBeThrown": false
+ },
+ "still": {
+  "things": [
+   {
+    "code": "N3",
+    "number": 2,
+    "ownChoice": "N3",
+    "legacyTook": "N3",
+    "rows": [
+     {
+      "want": "its own number",
+      "took": "N3",
+      "ok": true
+     },
+     {
+      "want": "left out",
+      "took": "N3",
+      "ok": true
+     },
+     {
+      "want": "another thing that can be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a thing that cannot be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number 0 (N1, which cannot be thrown)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "null",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "not a number (NaN)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "-1",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number and a half",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number as a text",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "true",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "false",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a record",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "endless",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the length of the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "past the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "under the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a hair over the number",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "an empty text",
+      "took": "nothing",
+      "ok": true
+     }
+    ],
+    "noGrab": {
+     "took": "nothing",
+     "sameAsWithNeither": true
+    }
+   },
+   {
+    "code": "N7",
+    "number": 6,
+    "ownChoice": "N7",
+    "legacyTook": "N7",
+    "rows": [
+     {
+      "want": "its own number",
+      "took": "N7",
+      "ok": true
+     },
+     {
+      "want": "left out",
+      "took": "N7",
+      "ok": true
+     },
+     {
+      "want": "another thing that can be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a thing that cannot be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number 0 (N1, which cannot be thrown)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "null",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "not a number (NaN)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "-1",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number and a half",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number as a text",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "true",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "false",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a record",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "endless",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the length of the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "past the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "under the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a hair over the number",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "an empty text",
+      "took": "nothing",
+      "ok": true
+     }
+    ],
+    "noGrab": {
+     "took": "nothing",
+     "sameAsWithNeither": true
+    }
+   },
+   {
+    "code": "N10",
+    "number": 9,
+    "ownChoice": "N10",
+    "legacyTook": "N10",
+    "rows": [
+     {
+      "want": "its own number",
+      "took": "N10",
+      "ok": true
+     },
+     {
+      "want": "left out",
+      "took": "N10",
+      "ok": true
+     },
+     {
+      "want": "another thing that can be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a thing that cannot be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number 0 (N1, which cannot be thrown)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "null",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "not a number (NaN)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "-1",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number and a half",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number as a text",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "true",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "false",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a record",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "endless",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the length of the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "past the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "under the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a hair over the number",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "an empty text",
+      "took": "nothing",
+      "ok": true
+     }
+    ],
+    "noGrab": {
+     "took": "nothing",
+     "sameAsWithNeither": true
+    }
+   },
+   {
+    "code": "N12",
+    "number": 11,
+    "ownChoice": "N12",
+    "legacyTook": "N12",
+    "rows": [
+     {
+      "want": "its own number",
+      "took": "N12",
+      "ok": true
+     },
+     {
+      "want": "left out",
+      "took": "N12",
+      "ok": true
+     },
+     {
+      "want": "another thing that can be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a thing that cannot be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number 0 (N1, which cannot be thrown)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "null",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "not a number (NaN)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "-1",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number and a half",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number as a text",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "true",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "false",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a record",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "endless",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the length of the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "past the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "under the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a hair over the number",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "an empty text",
+      "took": "nothing",
+      "ok": true
+     }
+    ],
+    "noGrab": {
+     "took": "nothing",
+     "sameAsWithNeither": true
+    }
+   },
+   {
+    "code": "N16",
+    "number": 15,
+    "ownChoice": "N16",
+    "legacyTook": "N16",
+    "rows": [
+     {
+      "want": "its own number",
+      "took": "N16",
+      "ok": true
+     },
+     {
+      "want": "left out",
+      "took": "N16",
+      "ok": true
+     },
+     {
+      "want": "another thing that can be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a thing that cannot be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number 0 (N1, which cannot be thrown)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "null",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "not a number (NaN)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "-1",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number and a half",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number as a text",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "true",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "false",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a record",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "endless",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the length of the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "past the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "under the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a hair over the number",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "an empty text",
+      "took": "nothing",
+      "ok": true
+     }
+    ],
+    "noGrab": {
+     "took": "nothing",
+     "sameAsWithNeither": true
+    }
+   },
+   {
+    "code": "N21",
+    "number": 20,
+    "ownChoice": "N21",
+    "legacyTook": "N21",
+    "rows": [
+     {
+      "want": "its own number",
+      "took": "N21",
+      "ok": true
+     },
+     {
+      "want": "left out",
+      "took": "N21",
+      "ok": true
+     },
+     {
+      "want": "another thing that can be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a thing that cannot be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number 0 (N1, which cannot be thrown)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "null",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "not a number (NaN)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "-1",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number and a half",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number as a text",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "true",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "false",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a record",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "endless",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the length of the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "past the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "under the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a hair over the number",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "an empty text",
+      "took": "nothing",
+      "ok": true
+     }
+    ],
+    "noGrab": {
+     "took": "nothing",
+     "sameAsWithNeither": true
+    }
+   },
+   {
+    "code": "N26",
+    "number": 25,
+    "ownChoice": "N26",
+    "legacyTook": "N26",
+    "rows": [
+     {
+      "want": "its own number",
+      "took": "N26",
+      "ok": true
+     },
+     {
+      "want": "left out",
+      "took": "N26",
+      "ok": true
+     },
+     {
+      "want": "another thing that can be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a thing that cannot be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number 0 (N1, which cannot be thrown)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "null",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "not a number (NaN)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "-1",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number and a half",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number as a text",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "true",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "false",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a record",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "endless",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the length of the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "past the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "under the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a hair over the number",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "an empty text",
+      "took": "nothing",
+      "ok": true
+     }
+    ],
+    "noGrab": {
+     "took": "nothing",
+     "sameAsWithNeither": true
+    }
+   },
+   {
+    "code": "N29",
+    "number": 28,
+    "ownChoice": "N29",
+    "legacyTook": "N29",
+    "rows": [
+     {
+      "want": "its own number",
+      "took": "N29",
+      "ok": true
+     },
+     {
+      "want": "left out",
+      "took": "N29",
+      "ok": true
+     },
+     {
+      "want": "another thing that can be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a thing that cannot be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number 0 (N1, which cannot be thrown)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "null",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "not a number (NaN)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "-1",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number and a half",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number as a text",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "true",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "false",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a record",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "endless",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the length of the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "past the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "under the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a hair over the number",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "an empty text",
+      "took": "nothing",
+      "ok": true
+     }
+    ],
+    "noGrab": {
+     "took": "nothing",
+     "sameAsWithNeither": true
+    }
+   },
+   {
+    "code": "N31",
+    "number": 30,
+    "ownChoice": "N31",
+    "legacyTook": "N31",
+    "rows": [
+     {
+      "want": "its own number",
+      "took": "N31",
+      "ok": true
+     },
+     {
+      "want": "left out",
+      "took": "N31",
+      "ok": true
+     },
+     {
+      "want": "another thing that can be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a thing that cannot be thrown",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number 0 (N1, which cannot be thrown)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "null",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "not a number (NaN)",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "-1",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number and a half",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number as a text",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "true",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "false",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the number in a record",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "endless",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "the length of the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "past the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "under the list",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "a hair over the number",
+      "took": "nothing",
+      "ok": true
+     },
+     {
+      "want": "an empty text",
+      "took": "nothing",
+      "ok": true
+     }
+    ],
+    "noGrab": {
+     "took": "nothing",
+     "sameAsWithNeither": true
+    }
+   }
+  ]
+ },
+ "noChoice": {
+  "outOfReach": [
+   {
+    "code": "N3",
+    "distCm": 139.28,
+    "reachCm": 130,
+    "own": "nothing",
+    "ok": true
+   },
+   {
+    "code": "N7",
+    "distCm": 139.28,
+    "reachCm": 130,
+    "own": "nothing",
+    "ok": true
+   },
+   {
+    "code": "N10",
+    "distCm": 171.03,
+    "reachCm": 165,
+    "own": "nothing",
+    "ok": true
+   },
+   {
+    "code": "N12",
+    "distCm": 139.28,
+    "reachCm": 130,
+    "own": "nothing",
+    "ok": true
+   },
+   {
+    "code": "N16",
+    "distCm": 139.28,
+    "reachCm": 130,
+    "own": "nothing",
+    "ok": true
+   },
+   {
+    "code": "N21",
+    "distCm": 139.28,
+    "reachCm": 130,
+    "own": "nothing",
+    "ok": true
+   },
+   {
+    "code": "N26",
+    "distCm": 139.28,
+    "reachCm": 130,
+    "own": "nothing",
+    "ok": true
+   },
+   {
+    "code": "N29",
+    "distCm": 139.28,
+    "reachCm": 130,
+    "own": "nothing",
+    "ok": true
+   },
+   {
+    "code": "N31",
+    "distCm": 139.28,
+    "reachCm": 130,
+    "own": "nothing",
+    "ok": true
+   }
+  ],
+  "inTheAir": [
+   {
+    "code": "N3",
+    "stepsInTheAir": 51,
+    "takenInTheAir": 0,
+    "landed": "broken"
+   },
+   {
+    "code": "N7",
+    "stepsInTheAir": 51,
+    "takenInTheAir": 0,
+    "landed": "whole",
+    "downAgain": {
+     "stood": true,
+     "ownChoice": "N7",
+     "tookWithItsNumber": "N7"
+    }
+   },
+   {
+    "code": "N10",
+    "stepsInTheAir": 51,
+    "takenInTheAir": 0,
+    "landed": "broken"
+   },
+   {
+    "code": "N12",
+    "stepsInTheAir": 51,
+    "takenInTheAir": 0,
+    "landed": "whole",
+    "downAgain": {
+     "stood": true,
+     "ownChoice": "N12",
+     "tookWithItsNumber": "N12"
+    }
+   },
+   {
+    "code": "N16",
+    "stepsInTheAir": 51,
+    "takenInTheAir": 0,
+    "landed": "whole",
+    "downAgain": {
+     "stood": true,
+     "ownChoice": "N16",
+     "tookWithItsNumber": "N16"
+    }
+   },
+   {
+    "code": "N21",
+    "stepsInTheAir": 51,
+    "takenInTheAir": 0,
+    "landed": "broken"
+   },
+   {
+    "code": "N26",
+    "stepsInTheAir": 51,
+    "takenInTheAir": 0,
+    "landed": "broken"
+   },
+   {
+    "code": "N29",
+    "stepsInTheAir": 51,
+    "takenInTheAir": 0,
+    "landed": "whole",
+    "downAgain": {
+     "stood": true,
+     "ownChoice": "N29",
+     "tookWithItsNumber": "N29"
+    }
+   },
+   {
+    "code": "N31",
+    "stepsInTheAir": 51,
+    "takenInTheAir": 0,
+    "landed": "broken"
+   }
+  ],
+  "broken": [
+   {
+    "code": "N3",
+    "stood": true,
+    "ownChoice": "nothing",
+    "tookWithItsNumber": "nothing",
+    "tookWithNoWant": "nothing"
+   },
+   {
+    "code": "N10",
+    "stood": true,
+    "ownChoice": "nothing",
+    "tookWithItsNumber": "nothing",
+    "tookWithNoWant": "nothing"
+   },
+   {
+    "code": "N21",
+    "stood": true,
+    "ownChoice": "nothing",
+    "tookWithItsNumber": "nothing",
+    "tookWithNoWant": "nothing"
+   },
+   {
+    "code": "N26",
+    "stood": true,
+    "ownChoice": "nothing",
+    "tookWithItsNumber": "nothing",
+    "tookWithNoWant": "nothing"
+   },
+   {
+    "code": "N31",
+    "stood": true,
+    "ownChoice": "nothing",
+    "tookWithItsNumber": "nothing",
+    "tookWithNoWant": "nothing"
+   }
+  ]
+ },
+ "moving": {
+  "trials": 42552,
+  "theStepItselfKnockedTheThingOverAfterTheTake": 724,
+  "byPace": {
+   "sneak": {
+    "trials": 14184,
+    "same": 4661,
+    "intoReach": 246,
+    "outOfReach": 3,
+    "otherThing": 0,
+    "nothingBoth": 9274
+   },
+   "walk": {
+    "trials": 14184,
+    "same": 4638,
+    "intoReach": 251,
+    "outOfReach": 26,
+    "otherThing": 0,
+    "nothingBoth": 9269
+   },
+   "run": {
+    "trials": 14184,
+    "same": 4599,
+    "intoReach": 386,
+    "outOfReach": 65,
+    "otherThing": 0,
+    "nothingBoth": 9134
+   }
+  },
+  "kinds": {
+   "same": 13898,
+   "intoReach": 883,
+   "outOfReach": 94,
+   "otherThing": 0,
+   "nothingBoth": 27677
+  },
+  "bad": [],
+  "badAfter": [],
+  "legacyBad": 0,
+  "examples": {
+   "intoReach": {
+    "thing": "N3",
+    "from": [
+     10,
+     8.2
+    ],
+    "to": [
+     10.065,
+     8.215
+    ],
+    "pace": "run",
+    "way": [
+     0,
+     1
+    ],
+    "wentCm": 6.67,
+    "choiceBeforeTheStep": "nothing",
+    "choiceAfterTheFeet": "N3",
+    "withNoWantTook": "N3",
+    "withTheNumberReadBeforeTook": "nothing"
+   },
+   "outOfReach": {
+    "thing": "N3",
+    "from": [
+     10.4,
+     7.6
+    ],
+    "to": [
+     10.3764,
+     7.5764
+    ],
+    "pace": "walk",
+    "way": [
+     0,
+     -1
+    ],
+    "wentCm": 3.33,
+    "choiceBeforeTheStep": "N3",
+    "choiceAfterTheFeet": "nothing",
+    "withNoWantTook": "nothing",
+    "withTheNumberReadBeforeTook": "nothing"
+   }
+  }
+ },
+ "zero": {
+  "madeUp": true,
+  "why": "in the map as it is, number 0 is N1 (clang), which cannot be thrown",
+  "thing": "N3",
+  "ownChoice": 0,
+  "rows": [
+   {
+    "want": "0",
+    "took": 0,
+    "ok": true
+   },
+   {
+    "want": "left out",
+    "took": 0,
+    "ok": true
+   },
+   {
+    "want": "-0 (the same number as 0 in the language)",
+    "took": 0,
+    "ok": true
+   },
+   {
+    "want": "false",
+    "took": -1,
+    "ok": true
+   },
+   {
+    "want": "an empty text",
+    "took": -1,
+    "ok": true
+   },
+   {
+    "want": "the text 0",
+    "took": -1,
+    "ok": true
+   },
+   {
+    "want": "null",
+    "took": -1,
+    "ok": true
+   },
+   {
+    "want": "an empty list",
+    "took": -1,
+    "ok": true
+   },
+   {
+    "want": "1",
+    "took": -1,
+    "ok": true
+   },
+   {
+    "want": "-1",
+    "took": -1,
+    "ok": true
+   }
+  ],
+  "asTheMapIs": [
+   {
+    "at": "N3",
+    "took": "nothing"
+   },
+   {
+    "at": "N7",
+    "took": "nothing"
+   },
+   {
+    "at": "N10",
+    "took": "nothing"
+   },
+   {
+    "at": "N12",
+    "took": "nothing"
+   },
+   {
+    "at": "N16",
+    "took": "nothing"
+   },
+   {
+    "at": "N21",
+    "took": "nothing"
+   },
+   {
+    "at": "N26",
+    "took": "nothing"
+   },
+   {
+    "at": "N29",
+    "took": "nothing"
+   },
+   {
+    "at": "N31",
+    "took": "nothing"
+   }
+  ]
+ },
+ "crossing": {
+  "pairs": [
+   {
+    "carried": "N3",
+    "to": "N7",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N3",
+    "to": "N10",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N3",
+    "to": "N12",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N3",
+    "to": "N16",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N3",
+    "to": "N21",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N3",
+    "to": "N26",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N3",
+    "to": "N29",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N3",
+    "to": "N31",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N7",
+    "to": "N3",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     11.5275,
+     8.29
+    ],
+    "apartCm": 30.96,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 80,
+     "run": 169
+    }
+   },
+   {
+    "carried": "N7",
+    "to": "N10",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     45.8395,
+     6.0926
+    ],
+    "apartCm": 110.43,
+    "bothReachCm": [
+     130,
+     165
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N7",
+    "to": "N12",
+    "whole": true,
+    "sameHeightAsBuilt": true,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     16.2397,
+     11.1831
+    ],
+    "apartCm": 90,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 36,
+     "run": 80
+    }
+   },
+   {
+    "carried": "N7",
+    "to": "N16",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     11.0275,
+     28.785
+    ],
+    "apartCm": 15.32,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 140,
+     "run": 251
+    }
+   },
+   {
+    "carried": "N7",
+    "to": "N21",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     27.112,
+     28.6482
+    ],
+    "apartCm": 21.74,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 116,
+     "run": 232
+    }
+   },
+   {
+    "carried": "N7",
+    "to": "N26",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     43.3533,
+     38.8797
+    ],
+    "apartCm": 37.32,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N7",
+    "to": "N29",
+    "whole": true,
+    "sameHeightAsBuilt": true,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     25.4368,
+     34.4689
+    ],
+    "apartCm": 7.05,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 72,
+     "run": 133
+    }
+   },
+   {
+    "carried": "N7",
+    "to": "N31",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     25.2254,
+     38.8832
+    ],
+    "apartCm": 62.94,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N10",
+    "to": "N3",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N10",
+    "to": "N7",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N10",
+    "to": "N12",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N10",
+    "to": "N16",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N10",
+    "to": "N21",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N10",
+    "to": "N26",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N10",
+    "to": "N29",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N10",
+    "to": "N31",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N12",
+    "to": "N3",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     11.5275,
+     8.29
+    ],
+    "apartCm": 30.96,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 80,
+     "run": 169
+    }
+   },
+   {
+    "carried": "N12",
+    "to": "N7",
+    "whole": true,
+    "sameHeightAsBuilt": true,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     38.8275,
+     7.785
+    ],
+    "apartCm": 15.32,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 142,
+     "run": 254
+    }
+   },
+   {
+    "carried": "N12",
+    "to": "N10",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     45.8395,
+     6.0926
+    ],
+    "apartCm": 110.43,
+    "bothReachCm": [
+     130,
+     165
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N12",
+    "to": "N16",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     11.0275,
+     28.785
+    ],
+    "apartCm": 15.32,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 140,
+     "run": 251
+    }
+   },
+   {
+    "carried": "N12",
+    "to": "N21",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     27.112,
+     28.6482
+    ],
+    "apartCm": 21.74,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 116,
+     "run": 232
+    }
+   },
+   {
+    "carried": "N12",
+    "to": "N26",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     43.3533,
+     38.8797
+    ],
+    "apartCm": 37.32,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N12",
+    "to": "N29",
+    "whole": true,
+    "sameHeightAsBuilt": true,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     25.4368,
+     34.4689
+    ],
+    "apartCm": 7.05,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 72,
+     "run": 133
+    }
+   },
+   {
+    "carried": "N12",
+    "to": "N31",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     25.2254,
+     38.8832
+    ],
+    "apartCm": 62.94,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N16",
+    "to": "N3",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     11.5275,
+     8.29
+    ],
+    "apartCm": 30.96,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 80,
+     "run": 169
+    }
+   },
+   {
+    "carried": "N16",
+    "to": "N7",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     38.8275,
+     7.785
+    ],
+    "apartCm": 15.32,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 142,
+     "run": 254
+    }
+   },
+   {
+    "carried": "N16",
+    "to": "N10",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     45.8395,
+     6.0926
+    ],
+    "apartCm": 110.43,
+    "bothReachCm": [
+     130,
+     165
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N16",
+    "to": "N12",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     16.2397,
+     11.1831
+    ],
+    "apartCm": 90,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 36,
+     "run": 80
+    }
+   },
+   {
+    "carried": "N16",
+    "to": "N21",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     27.112,
+     28.6482
+    ],
+    "apartCm": 21.74,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 116,
+     "run": 232
+    }
+   },
+   {
+    "carried": "N16",
+    "to": "N26",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     43.3533,
+     38.8797
+    ],
+    "apartCm": 37.32,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N16",
+    "to": "N29",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     25.4368,
+     34.4689
+    ],
+    "apartCm": 7.05,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 72,
+     "run": 133
+    }
+   },
+   {
+    "carried": "N16",
+    "to": "N31",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     25.2254,
+     38.8832
+    ],
+    "apartCm": 62.94,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N21",
+    "to": "N3",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N21",
+    "to": "N7",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N21",
+    "to": "N10",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N21",
+    "to": "N12",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N21",
+    "to": "N16",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N21",
+    "to": "N26",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N21",
+    "to": "N29",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N21",
+    "to": "N31",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N26",
+    "to": "N3",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N26",
+    "to": "N7",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N26",
+    "to": "N10",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N26",
+    "to": "N12",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N26",
+    "to": "N16",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N26",
+    "to": "N21",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N26",
+    "to": "N29",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N26",
+    "to": "N31",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N29",
+    "to": "N3",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     11.5275,
+     8.29
+    ],
+    "apartCm": 30.96,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 80,
+     "run": 169
+    }
+   },
+   {
+    "carried": "N29",
+    "to": "N7",
+    "whole": true,
+    "sameHeightAsBuilt": true,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     38.8275,
+     7.785
+    ],
+    "apartCm": 15.32,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 142,
+     "run": 254
+    }
+   },
+   {
+    "carried": "N29",
+    "to": "N10",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     45.8395,
+     6.0926
+    ],
+    "apartCm": 110.43,
+    "bothReachCm": [
+     130,
+     165
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N29",
+    "to": "N12",
+    "whole": true,
+    "sameHeightAsBuilt": true,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     16.2397,
+     11.1831
+    ],
+    "apartCm": 90,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 36,
+     "run": 80
+    }
+   },
+   {
+    "carried": "N29",
+    "to": "N16",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     11.0275,
+     28.785
+    ],
+    "apartCm": 15.32,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 140,
+     "run": 251
+    }
+   },
+   {
+    "carried": "N29",
+    "to": "N21",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 48,
+    "crossed": 48,
+    "lies": [
+     27.112,
+     28.6482
+    ],
+    "apartCm": 21.74,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 116,
+     "run": 232
+    }
+   },
+   {
+    "carried": "N29",
+    "to": "N26",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     43.3533,
+     38.8797
+    ],
+    "apartCm": 37.32,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N29",
+    "to": "N31",
+    "whole": true,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "lies": [
+     25.2254,
+     38.8832
+    ],
+    "apartCm": 62.94,
+    "bothReachCm": [
+     130,
+     130
+    ],
+    "placesFound": {
+     "walk": 0,
+     "run": 0
+    }
+   },
+   {
+    "carried": "N31",
+    "to": "N3",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N31",
+    "to": "N7",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N31",
+    "to": "N10",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N31",
+    "to": "N12",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N31",
+    "to": "N16",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N31",
+    "to": "N21",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N31",
+    "to": "N26",
+    "whole": false,
+    "sameHeightAsBuilt": true,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   },
+   {
+    "carried": "N31",
+    "to": "N29",
+    "whole": false,
+    "sameHeightAsBuilt": false,
+    "trials": 0,
+    "crossed": 0,
+    "why": "it broke on the floor"
+   }
+  ],
+  "trials": 960,
+  "crossed": 960,
+  "bad": [],
+  "legacyBad": 0,
+  "byPace": {
+   "walk": {
+    "crossed": 480,
+    "withNoWantTookTheOther": 480,
+    "withTheNumberReadBeforeTookNothing": 480
+   },
+   "run": {
+    "crossed": 480,
+    "withNoWantTookTheOther": 480,
+    "withTheNumberReadBeforeTookNothing": 480
+   }
+  },
+  "byHeights": {
+   "the two equally tall": {
+    "crossed": 624,
+    "withNoWant_theOtherTaken": 624,
+    "withNoWant_theOtherStoodOnTheFootToldForTheOffered": 624,
+    "withTheNumberReadBefore_taken": 0,
+    "withTheNumberReadBefore_aFootKept": 0,
+    "withTheNumberReadBefore_aThingMoved": 0
+   },
+   "the two not equally tall": {
+    "crossed": 336,
+    "withNoWant_theOtherTaken": 336,
+    "withNoWant_theOtherStoodOnTheFootToldForTheOffered": 177,
+    "withTheNumberReadBefore_taken": 0,
+    "withTheNumberReadBefore_aFootKept": 0,
+    "withTheNumberReadBefore_aThingMoved": 0
+   }
+  },
+  "examples": [
+   {
+    "carried": "N7",
+    "to": "N3",
+    "heights": "box",
+    "equallyTallAsBuilt": false,
+    "pace": "walk",
+    "from": [
+     10.6637,
+     7.595
+    ],
+    "to2": [
+     10.6971,
+     7.595
+    ],
+    "wentCm": 3.33,
+    "choiceBeforeTheStep": "N3",
+    "choiceAfterTheFeet": "N7",
+    "handFromTheOfferedThingCm": 0,
+    "handFromTheOtherThingCm": 30.96,
+    "bodyFromTheOfferedThingCm": 108.74,
+    "bodyFromTheOtherThingCm": 108.29,
+    "withNoWantTook": "N7",
+    "withNoWantFootKept": true,
+    "withTheNumberReadBeforeTook": "nothing",
+    "withTheChoiceAfterTook": "N7"
+   },
+   {
+    "carried": "N7",
+    "to": "N3",
+    "heights": "box",
+    "equallyTallAsBuilt": false,
+    "pace": "run",
+    "from": [
+     10.6137,
+     7.595
+    ],
+    "to2": [
+     10.6804,
+     7.595
+    ],
+    "wentCm": 6.67,
+    "choiceBeforeTheStep": "N3",
+    "choiceAfterTheFeet": "N7",
+    "handFromTheOfferedThingCm": 0,
+    "handFromTheOtherThingCm": 30.96,
+    "bodyFromTheOfferedThingCm": 109.68,
+    "bodyFromTheOtherThingCm": 109.57,
+    "withNoWantTook": "N7",
+    "withNoWantFootKept": true,
+    "withTheNumberReadBeforeTook": "nothing",
+    "withTheChoiceAfterTook": "N7"
+   },
+   {
+    "carried": "N7",
+    "to": "N3",
+    "heights": "kind",
+    "equallyTallAsBuilt": false,
+    "pace": "walk",
+    "from": [
+     10.6637,
+     7.595
+    ],
+    "to2": [
+     10.6971,
+     7.595
+    ],
+    "wentCm": 3.33,
+    "choiceBeforeTheStep": "N3",
+    "choiceAfterTheFeet": "N7",
+    "handFromTheOfferedThingCm": 0,
+    "handFromTheOtherThingCm": 30.96,
+    "bodyFromTheOfferedThingCm": 108.74,
+    "bodyFromTheOtherThingCm": 108.29,
+    "withNoWantTook": "N7",
+    "withNoWantFootKept": true,
+    "withTheNumberReadBeforeTook": "nothing",
+    "withTheChoiceAfterTook": "N7"
+   },
+   {
+    "carried": "N7",
+    "to": "N3",
+    "heights": "kind",
+    "equallyTallAsBuilt": false,
+    "pace": "run",
+    "from": [
+     10.6137,
+     7.595
+    ],
+    "to2": [
+     10.6804,
+     7.595
+    ],
+    "wentCm": 6.67,
+    "choiceBeforeTheStep": "N3",
+    "choiceAfterTheFeet": "N7",
+    "handFromTheOfferedThingCm": 0,
+    "handFromTheOtherThingCm": 30.96,
+    "bodyFromTheOfferedThingCm": 109.68,
+    "bodyFromTheOtherThingCm": 109.57,
+    "withNoWantTook": "N7",
+    "withNoWantFootKept": true,
+    "withTheNumberReadBeforeTook": "nothing",
+    "withTheChoiceAfterTook": "N7"
+   },
+   {
+    "carried": "N7",
+    "to": "N12",
+    "heights": "box",
+    "equallyTallAsBuilt": true,
+    "pace": "walk",
+    "from": [
+     15.1198,
+     11.6665
+    ],
+    "to2": [
+     15.1198,
+     11.6999
+    ],
+    "wentCm": 3.33,
+    "choiceBeforeTheStep": "N12",
+    "choiceAfterTheFeet": "N7",
+    "handFromTheOfferedThingCm": 0,
+    "handFromTheOtherThingCm": 90,
+    "bodyFromTheOfferedThingCm": 124.61,
+    "bodyFromTheOtherThingCm": 123.33,
+    "withNoWantTook": "N7",
+    "withNoWantFootKept": true,
+    "withTheNumberReadBeforeTook": "nothing",
+    "withTheChoiceAfterTook": "N7"
+   },
+   {
+    "carried": "N7",
+    "to": "N12",
+    "heights": "box",
+    "equallyTallAsBuilt": true,
+    "pace": "run",
+    "from": [
+     15.1198,
+     11.6165
+    ],
+    "to2": [
+     15.1198,
+     11.6832
+    ],
+    "wentCm": 6.67,
+    "choiceBeforeTheStep": "N12",
+    "choiceAfterTheFeet": "N7",
+    "handFromTheOfferedThingCm": 0,
+    "handFromTheOtherThingCm": 90,
+    "bodyFromTheOfferedThingCm": 123.07,
+    "bodyFromTheOtherThingCm": 122.64,
+    "withNoWantTook": "N7",
+    "withNoWantFootKept": true,
+    "withTheNumberReadBeforeTook": "nothing",
+    "withTheChoiceAfterTook": "N7"
+   },
+   {
+    "carried": "N7",
+    "to": "N12",
+    "heights": "kind",
+    "equallyTallAsBuilt": true,
+    "pace": "walk",
+    "from": [
+     15.1198,
+     11.6665
+    ],
+    "to2": [
+     15.1198,
+     11.6999
+    ],
+    "wentCm": 3.33,
+    "choiceBeforeTheStep": "N12",
+    "choiceAfterTheFeet": "N7",
+    "handFromTheOfferedThingCm": 0,
+    "handFromTheOtherThingCm": 90,
+    "bodyFromTheOfferedThingCm": 124.61,
+    "bodyFromTheOtherThingCm": 123.33,
+    "withNoWantTook": "N7",
+    "withNoWantFootKept": true,
+    "withTheNumberReadBeforeTook": "nothing",
+    "withTheChoiceAfterTook": "N7"
+   },
+   {
+    "carried": "N7",
+    "to": "N12",
+    "heights": "kind",
+    "equallyTallAsBuilt": true,
+    "pace": "run",
+    "from": [
+     15.1198,
+     11.6165
+    ],
+    "to2": [
+     15.1198,
+     11.6832
+    ],
+    "wentCm": 6.67,
+    "choiceBeforeTheStep": "N12",
+    "choiceAfterTheFeet": "N7",
+    "handFromTheOfferedThingCm": 0,
+    "handFromTheOtherThingCm": 90,
+    "bodyFromTheOfferedThingCm": 123.07,
+    "bodyFromTheOtherThingCm": 122.64,
+    "withNoWantTook": "N7",
+    "withNoWantFootKept": true,
+    "withTheNumberReadBeforeTook": "nothing",
+    "withTheChoiceAfterTook": "N7"
+   }
+  ],
+  "wholePairs": 32,
+  "pairsWithACrossing": 20
+ },
+ "after": {
+  "runs": 32,
+  "bad": [],
+  "kinds": {
+   "stayedClosedTookNothing": 8,
+   "freshCloseWithTheNumberReadThenTook": 8,
+   "freshCloseWithTheOldNumberTookNothing": 8,
+   "freshCloseWithNoWantTook": 8
+  }
+ },
+ "legacy": {
+  "trials": 44325,
+  "differ": 0,
+  "pieces": 9,
+  "piecesDiffer": 0,
+  "readFiles": 10,
+  "linesThatWriteAWant": []
+ },
+ "checks": [
+  {
+   "check": "the body as it was before the change is read from git (d5bd4c10) and is another file than the one now",
+   "ok": true
+  },
+  {
+   "check": "feet still at each of the 9 things that can be thrown, the grab given with its own number: the thing is taken, and the body and every thing stand as after the grab with no want",
+   "ok": true
+  },
+  {
+   "check": "the same places, the grab with a want that is not that number (18 kinds at each thing: another thing that can be thrown, a thing that cannot, the number 0, null, NaN, -1, a half, a text, true, false, a list, a record, endless, the length of the list, past it, under it, a hair over, an empty text): nothing is taken, nothing is held, and the body and every thing stand as after the same step with no grab",
+   "ok": true,
+   "trials": 162
+  },
+  {
+   "check": "the same places, the number given and NO grab: nothing is taken, all as with neither",
+   "ok": true
+  },
+  {
+   "check": "a thing out of the body's reach (9 of 9 things, stood just past the reach), the grab with its number: it is not taken; what the body does take is its own choice or nothing, as with no grab",
+   "ok": true,
+   "outOfReach": [
+    {
+     "code": "N3",
+     "distCm": 139.28,
+     "reachCm": 130,
+     "own": "nothing",
+     "ok": true
+    },
+    {
+     "code": "N7",
+     "distCm": 139.28,
+     "reachCm": 130,
+     "own": "nothing",
+     "ok": true
+    },
+    {
+     "code": "N10",
+     "distCm": 171.03,
+     "reachCm": 165,
+     "own": "nothing",
+     "ok": true
+    },
+    {
+     "code": "N12",
+     "distCm": 139.28,
+     "reachCm": 130,
+     "own": "nothing",
+     "ok": true
+    },
+    {
+     "code": "N16",
+     "distCm": 139.28,
+     "reachCm": 130,
+     "own": "nothing",
+     "ok": true
+    },
+    {
+     "code": "N21",
+     "distCm": 139.28,
+     "reachCm": 130,
+     "own": "nothing",
+     "ok": true
+    },
+    {
+     "code": "N26",
+     "distCm": 139.28,
+     "reachCm": 130,
+     "own": "nothing",
+     "ok": true
+    },
+    {
+     "code": "N29",
+     "distCm": 139.28,
+     "reachCm": 130,
+     "own": "nothing",
+     "ok": true
+    },
+    {
+     "code": "N31",
+     "distCm": 139.28,
+     "reachCm": 130,
+     "own": "nothing",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "check": "a thing in the air, the grab with its number at every step of its flight (459 steps, 9 things): never taken",
+   "ok": true,
+   "inTheAir": [
+    {
+     "code": "N3",
+     "stepsInTheAir": 51,
+     "takenInTheAir": 0,
+     "landed": "broken"
+    },
+    {
+     "code": "N7",
+     "stepsInTheAir": 51,
+     "takenInTheAir": 0,
+     "landed": "whole",
+     "downAgain": {
+      "stood": true,
+      "ownChoice": "N7",
+      "tookWithItsNumber": "N7"
+     }
+    },
+    {
+     "code": "N10",
+     "stepsInTheAir": 51,
+     "takenInTheAir": 0,
+     "landed": "broken"
+    },
+    {
+     "code": "N12",
+     "stepsInTheAir": 51,
+     "takenInTheAir": 0,
+     "landed": "whole",
+     "downAgain": {
+      "stood": true,
+      "ownChoice": "N12",
+      "tookWithItsNumber": "N12"
+     }
+    },
+    {
+     "code": "N16",
+     "stepsInTheAir": 51,
+     "takenInTheAir": 0,
+     "landed": "whole",
+     "downAgain": {
+      "stood": true,
+      "ownChoice": "N16",
+      "tookWithItsNumber": "N16"
+     }
+    },
+    {
+     "code": "N21",
+     "stepsInTheAir": 51,
+     "takenInTheAir": 0,
+     "landed": "broken"
+    },
+    {
+     "code": "N26",
+     "stepsInTheAir": 51,
+     "takenInTheAir": 0,
+     "landed": "broken"
+    },
+    {
+     "code": "N29",
+     "stepsInTheAir": 51,
+     "takenInTheAir": 0,
+     "landed": "whole",
+     "downAgain": {
+      "stood": true,
+      "ownChoice": "N29",
+      "tookWithItsNumber": "N29"
+     }
+    },
+    {
+     "code": "N31",
+     "stepsInTheAir": 51,
+     "takenInTheAir": 0,
+     "landed": "broken"
+    }
+   ]
+  },
+  {
+   "check": "a thing that broke on the floor (5 things), the grab from beside it with its number and then with none: never taken",
+   "ok": true,
+   "broken": [
+    {
+     "code": "N3",
+     "stood": true,
+     "ownChoice": "nothing",
+     "tookWithItsNumber": "nothing",
+     "tookWithNoWant": "nothing"
+    },
+    {
+     "code": "N10",
+     "stood": true,
+     "ownChoice": "nothing",
+     "tookWithItsNumber": "nothing",
+     "tookWithNoWant": "nothing"
+    },
+    {
+     "code": "N21",
+     "stood": true,
+     "ownChoice": "nothing",
+     "tookWithItsNumber": "nothing",
+     "tookWithNoWant": "nothing"
+    },
+    {
+     "code": "N26",
+     "stood": true,
+     "ownChoice": "nothing",
+     "tookWithItsNumber": "nothing",
+     "tookWithNoWant": "nothing"
+    },
+    {
+     "code": "N31",
+     "stood": true,
+     "ownChoice": "nothing",
+     "tookWithItsNumber": "nothing",
+     "tookWithNoWant": "nothing"
+    }
+   ]
+  },
+  {
+   "check": "a thing that landed whole (4 things), the grab from beside it with its number: taken again",
+   "ok": true
+  },
+  {
+   "check": "the feet moving in the grab's own step (8 ways; sneak 1.67 cm, walk 3.33 cm, run 6.67 cm a step), round the nine things where the map has them, 42552 trials: with no want the body takes its choice from where the feet end (asked apart, in a night stood at that place), as before (0 otherwise); in 724 of them the feet of that same step knocked the thing over after the line that takes it up",
+   "ok": true
+  },
+  {
+   "check": "the same 42552 trials with the number read BEFORE the step: taken where the feet did not change the choice (13898); nothing taken where the feet left the reach (94), where they came into it (883: the number read was -1) and where the choice became another thing (0); each of those as the same step with no grab",
+   "ok": true,
+   "kinds": {
+    "same": 13898,
+    "intoReach": 883,
+    "outOfReach": 94,
+    "otherThing": 0,
+    "nothingBoth": 27677
+   },
+   "byPace": {
+    "sneak": {
+     "trials": 14184,
+     "same": 4661,
+     "intoReach": 246,
+     "outOfReach": 3,
+     "otherThing": 0,
+     "nothingBoth": 9274
+    },
+    "walk": {
+     "trials": 14184,
+     "same": 4638,
+     "intoReach": 251,
+     "outOfReach": 26,
+     "otherThing": 0,
+     "nothingBoth": 9269
+    },
+    "run": {
+     "trials": 14184,
+     "same": 4599,
+     "intoReach": 386,
+     "outOfReach": 65,
+     "otherThing": 0,
+     "nothingBoth": 9134
+    }
+   },
+   "bad": [],
+   "examples": {
+    "intoReach": {
+     "thing": "N3",
+     "from": [
+      10,
+      8.2
+     ],
+     "to": [
+      10.065,
+      8.215
+     ],
+     "pace": "run",
+     "way": [
+      0,
+      1
+     ],
+     "wentCm": 6.67,
+     "choiceBeforeTheStep": "nothing",
+     "choiceAfterTheFeet": "N3",
+     "withNoWantTook": "N3",
+     "withTheNumberReadBeforeTook": "nothing"
+    },
+    "outOfReach": {
+     "thing": "N3",
+     "from": [
+      10.4,
+      7.6
+     ],
+     "to": [
+      10.3764,
+      7.5764
+     ],
+     "pace": "walk",
+     "way": [
+      0,
+      -1
+     ],
+     "wentCm": 3.33,
+     "choiceBeforeTheStep": "N3",
+     "choiceAfterTheFeet": "nothing",
+     "withNoWantTook": "nothing",
+     "withTheNumberReadBeforeTook": "nothing"
+    }
+   }
+  },
+  {
+   "check": "the same trials with the number of the body's choice after the feet: taken wherever the body has a choice (14781), as with no want",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "check": "MADE-UP ORDER, N3 has the number 0: the grab with want 0 takes it (holding is 0), as with no want; so does -0, which is the number 0; false, an empty text, the text 0, null, an empty list, 1 and -1 take nothing",
+   "ok": true,
+   "rows": [
+    {
+     "want": "0",
+     "took": 0,
+     "ok": true
+    },
+    {
+     "want": "left out",
+     "took": 0,
+     "ok": true
+    },
+    {
+     "want": "-0 (the same number as 0 in the language)",
+     "took": 0,
+     "ok": true
+    },
+    {
+     "want": "false",
+     "took": -1,
+     "ok": true
+    },
+    {
+     "want": "an empty text",
+     "took": -1,
+     "ok": true
+    },
+    {
+     "want": "the text 0",
+     "took": -1,
+     "ok": true
+    },
+    {
+     "want": "null",
+     "took": -1,
+     "ok": true
+    },
+    {
+     "want": "an empty list",
+     "took": -1,
+     "ok": true
+    },
+    {
+     "want": "1",
+     "took": -1,
+     "ok": true
+    },
+    {
+     "want": "-1",
+     "took": -1,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "check": "the map as it is: 0 is N1, which cannot be thrown, so it is never the body's choice: the grab with want 0 at each of the nine things takes nothing (not counted as 0 being taken)",
+   "ok": true
+  },
+  {
+   "check": "two things in reach, the feet crossing from the one to the other in the grab's own step: 32 pairs of 72 lie whole side by side (the others broke on the floor), 960 trials at walk and run, at places found by asking the body (up to 12 for each pair and pace), with the night's box and with the built heights; in 960 the body's choice was one thing before the step and the other after (seen in 20 of the 32 pairs; in the other 12 the body named no such place on the net: not tried there, and not counted)",
+   "ok": true,
+   "pairs": [
+    {
+     "pair": "N3 to N7",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N3 to N10",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N3 to N12",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N3 to N16",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N3 to N21",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N3 to N26",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N3 to N29",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N3 to N31",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N7 to N3",
+     "whole": true,
+     "apartCm": 30.96,
+     "placesFound": {
+      "walk": 80,
+      "run": 169
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N7 to N10",
+     "whole": true,
+     "apartCm": 110.43,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N7 to N12",
+     "whole": true,
+     "apartCm": 90,
+     "placesFound": {
+      "walk": 36,
+      "run": 80
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N7 to N16",
+     "whole": true,
+     "apartCm": 15.32,
+     "placesFound": {
+      "walk": 140,
+      "run": 251
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N7 to N21",
+     "whole": true,
+     "apartCm": 21.74,
+     "placesFound": {
+      "walk": 116,
+      "run": 232
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N7 to N26",
+     "whole": true,
+     "apartCm": 37.32,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N7 to N29",
+     "whole": true,
+     "apartCm": 7.05,
+     "placesFound": {
+      "walk": 72,
+      "run": 133
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N7 to N31",
+     "whole": true,
+     "apartCm": 62.94,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N10 to N3",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N10 to N7",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N10 to N12",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N10 to N16",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N10 to N21",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N10 to N26",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N10 to N29",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N10 to N31",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N12 to N3",
+     "whole": true,
+     "apartCm": 30.96,
+     "placesFound": {
+      "walk": 80,
+      "run": 169
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N12 to N7",
+     "whole": true,
+     "apartCm": 15.32,
+     "placesFound": {
+      "walk": 142,
+      "run": 254
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N12 to N10",
+     "whole": true,
+     "apartCm": 110.43,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N12 to N16",
+     "whole": true,
+     "apartCm": 15.32,
+     "placesFound": {
+      "walk": 140,
+      "run": 251
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N12 to N21",
+     "whole": true,
+     "apartCm": 21.74,
+     "placesFound": {
+      "walk": 116,
+      "run": 232
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N12 to N26",
+     "whole": true,
+     "apartCm": 37.32,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N12 to N29",
+     "whole": true,
+     "apartCm": 7.05,
+     "placesFound": {
+      "walk": 72,
+      "run": 133
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N12 to N31",
+     "whole": true,
+     "apartCm": 62.94,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N16 to N3",
+     "whole": true,
+     "apartCm": 30.96,
+     "placesFound": {
+      "walk": 80,
+      "run": 169
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N16 to N7",
+     "whole": true,
+     "apartCm": 15.32,
+     "placesFound": {
+      "walk": 142,
+      "run": 254
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N16 to N10",
+     "whole": true,
+     "apartCm": 110.43,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N16 to N12",
+     "whole": true,
+     "apartCm": 90,
+     "placesFound": {
+      "walk": 36,
+      "run": 80
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N16 to N21",
+     "whole": true,
+     "apartCm": 21.74,
+     "placesFound": {
+      "walk": 116,
+      "run": 232
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N16 to N26",
+     "whole": true,
+     "apartCm": 37.32,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N16 to N29",
+     "whole": true,
+     "apartCm": 7.05,
+     "placesFound": {
+      "walk": 72,
+      "run": 133
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N16 to N31",
+     "whole": true,
+     "apartCm": 62.94,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N21 to N3",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N21 to N7",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N21 to N10",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N21 to N12",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N21 to N16",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N21 to N26",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N21 to N29",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N21 to N31",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N26 to N3",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N26 to N7",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N26 to N10",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N26 to N12",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N26 to N16",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N26 to N21",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N26 to N29",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N26 to N31",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N29 to N3",
+     "whole": true,
+     "apartCm": 30.96,
+     "placesFound": {
+      "walk": 80,
+      "run": 169
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N29 to N7",
+     "whole": true,
+     "apartCm": 15.32,
+     "placesFound": {
+      "walk": 142,
+      "run": 254
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N29 to N10",
+     "whole": true,
+     "apartCm": 110.43,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N29 to N12",
+     "whole": true,
+     "apartCm": 90,
+     "placesFound": {
+      "walk": 36,
+      "run": 80
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N29 to N16",
+     "whole": true,
+     "apartCm": 15.32,
+     "placesFound": {
+      "walk": 140,
+      "run": 251
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N29 to N21",
+     "whole": true,
+     "apartCm": 21.74,
+     "placesFound": {
+      "walk": 116,
+      "run": 232
+     },
+     "trials": 48,
+     "crossed": 48
+    },
+    {
+     "pair": "N29 to N26",
+     "whole": true,
+     "apartCm": 37.32,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N29 to N31",
+     "whole": true,
+     "apartCm": 62.94,
+     "placesFound": {
+      "walk": 0,
+      "run": 0
+     },
+     "trials": 0,
+     "crossed": 0
+    },
+    {
+     "pair": "N31 to N3",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N31 to N7",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N31 to N10",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N31 to N12",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N31 to N16",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N31 to N21",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N31 to N26",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    },
+    {
+     "pair": "N31 to N29",
+     "whole": false,
+     "trials": 0,
+     "crossed": 0,
+     "why": "it broke on the floor"
+    }
+   ]
+  },
+  {
+   "check": "in each of those 960 crossings: with no want the body takes the other thing, as before; with the number read before the step it takes NOTHING, holds nothing, keeps no foot, and neither thing has moved; with the number of the choice after the feet it takes that thing, as with no want",
+   "ok": true,
+   "byPace": {
+    "walk": {
+     "crossed": 480,
+     "withNoWantTookTheOther": 480,
+     "withTheNumberReadBeforeTookNothing": 480
+    },
+    "run": {
+     "crossed": 480,
+     "withNoWantTookTheOther": 480,
+     "withTheNumberReadBeforeTookNothing": 480
+    }
+   },
+   "byHeights": {
+    "the two equally tall": {
+     "crossed": 624,
+     "withNoWant_theOtherTaken": 624,
+     "withNoWant_theOtherStoodOnTheFootToldForTheOffered": 624,
+     "withTheNumberReadBefore_taken": 0,
+     "withTheNumberReadBefore_aFootKept": 0,
+     "withTheNumberReadBefore_aThingMoved": 0
+    },
+    "the two not equally tall": {
+     "crossed": 336,
+     "withNoWant_theOtherTaken": 336,
+     "withNoWant_theOtherStoodOnTheFootToldForTheOffered": 177,
+     "withTheNumberReadBefore_taken": 0,
+     "withTheNumberReadBefore_aFootKept": 0,
+     "withTheNumberReadBefore_aThingMoved": 0
+    }
+   },
+   "bad": [],
+   "examples": [
+    {
+     "carried": "N7",
+     "to": "N3",
+     "heights": "box",
+     "equallyTallAsBuilt": false,
+     "pace": "walk",
+     "from": [
+      10.6637,
+      7.595
+     ],
+     "to2": [
+      10.6971,
+      7.595
+     ],
+     "wentCm": 3.33,
+     "choiceBeforeTheStep": "N3",
+     "choiceAfterTheFeet": "N7",
+     "handFromTheOfferedThingCm": 0,
+     "handFromTheOtherThingCm": 30.96,
+     "bodyFromTheOfferedThingCm": 108.74,
+     "bodyFromTheOtherThingCm": 108.29,
+     "withNoWantTook": "N7",
+     "withNoWantFootKept": true,
+     "withTheNumberReadBeforeTook": "nothing",
+     "withTheChoiceAfterTook": "N7"
+    },
+    {
+     "carried": "N7",
+     "to": "N3",
+     "heights": "box",
+     "equallyTallAsBuilt": false,
+     "pace": "run",
+     "from": [
+      10.6137,
+      7.595
+     ],
+     "to2": [
+      10.6804,
+      7.595
+     ],
+     "wentCm": 6.67,
+     "choiceBeforeTheStep": "N3",
+     "choiceAfterTheFeet": "N7",
+     "handFromTheOfferedThingCm": 0,
+     "handFromTheOtherThingCm": 30.96,
+     "bodyFromTheOfferedThingCm": 109.68,
+     "bodyFromTheOtherThingCm": 109.57,
+     "withNoWantTook": "N7",
+     "withNoWantFootKept": true,
+     "withTheNumberReadBeforeTook": "nothing",
+     "withTheChoiceAfterTook": "N7"
+    },
+    {
+     "carried": "N7",
+     "to": "N3",
+     "heights": "kind",
+     "equallyTallAsBuilt": false,
+     "pace": "walk",
+     "from": [
+      10.6637,
+      7.595
+     ],
+     "to2": [
+      10.6971,
+      7.595
+     ],
+     "wentCm": 3.33,
+     "choiceBeforeTheStep": "N3",
+     "choiceAfterTheFeet": "N7",
+     "handFromTheOfferedThingCm": 0,
+     "handFromTheOtherThingCm": 30.96,
+     "bodyFromTheOfferedThingCm": 108.74,
+     "bodyFromTheOtherThingCm": 108.29,
+     "withNoWantTook": "N7",
+     "withNoWantFootKept": true,
+     "withTheNumberReadBeforeTook": "nothing",
+     "withTheChoiceAfterTook": "N7"
+    },
+    {
+     "carried": "N7",
+     "to": "N3",
+     "heights": "kind",
+     "equallyTallAsBuilt": false,
+     "pace": "run",
+     "from": [
+      10.6137,
+      7.595
+     ],
+     "to2": [
+      10.6804,
+      7.595
+     ],
+     "wentCm": 6.67,
+     "choiceBeforeTheStep": "N3",
+     "choiceAfterTheFeet": "N7",
+     "handFromTheOfferedThingCm": 0,
+     "handFromTheOtherThingCm": 30.96,
+     "bodyFromTheOfferedThingCm": 109.68,
+     "bodyFromTheOtherThingCm": 109.57,
+     "withNoWantTook": "N7",
+     "withNoWantFootKept": true,
+     "withTheNumberReadBeforeTook": "nothing",
+     "withTheChoiceAfterTook": "N7"
+    },
+    {
+     "carried": "N7",
+     "to": "N12",
+     "heights": "box",
+     "equallyTallAsBuilt": true,
+     "pace": "walk",
+     "from": [
+      15.1198,
+      11.6665
+     ],
+     "to2": [
+      15.1198,
+      11.6999
+     ],
+     "wentCm": 3.33,
+     "choiceBeforeTheStep": "N12",
+     "choiceAfterTheFeet": "N7",
+     "handFromTheOfferedThingCm": 0,
+     "handFromTheOtherThingCm": 90,
+     "bodyFromTheOfferedThingCm": 124.61,
+     "bodyFromTheOtherThingCm": 123.33,
+     "withNoWantTook": "N7",
+     "withNoWantFootKept": true,
+     "withTheNumberReadBeforeTook": "nothing",
+     "withTheChoiceAfterTook": "N7"
+    },
+    {
+     "carried": "N7",
+     "to": "N12",
+     "heights": "box",
+     "equallyTallAsBuilt": true,
+     "pace": "run",
+     "from": [
+      15.1198,
+      11.6165
+     ],
+     "to2": [
+      15.1198,
+      11.6832
+     ],
+     "wentCm": 6.67,
+     "choiceBeforeTheStep": "N12",
+     "choiceAfterTheFeet": "N7",
+     "handFromTheOfferedThingCm": 0,
+     "handFromTheOtherThingCm": 90,
+     "bodyFromTheOfferedThingCm": 123.07,
+     "bodyFromTheOtherThingCm": 122.64,
+     "withNoWantTook": "N7",
+     "withNoWantFootKept": true,
+     "withTheNumberReadBeforeTook": "nothing",
+     "withTheChoiceAfterTook": "N7"
+    },
+    {
+     "carried": "N7",
+     "to": "N12",
+     "heights": "kind",
+     "equallyTallAsBuilt": true,
+     "pace": "walk",
+     "from": [
+      15.1198,
+      11.6665
+     ],
+     "to2": [
+      15.1198,
+      11.6999
+     ],
+     "wentCm": 3.33,
+     "choiceBeforeTheStep": "N12",
+     "choiceAfterTheFeet": "N7",
+     "handFromTheOfferedThingCm": 0,
+     "handFromTheOtherThingCm": 90,
+     "bodyFromTheOfferedThingCm": 124.61,
+     "bodyFromTheOtherThingCm": 123.33,
+     "withNoWantTook": "N7",
+     "withNoWantFootKept": true,
+     "withTheNumberReadBeforeTook": "nothing",
+     "withTheChoiceAfterTook": "N7"
+    },
+    {
+     "carried": "N7",
+     "to": "N12",
+     "heights": "kind",
+     "equallyTallAsBuilt": true,
+     "pace": "run",
+     "from": [
+      15.1198,
+      11.6165
+     ],
+     "to2": [
+      15.1198,
+      11.6832
+     ],
+     "wentCm": 6.67,
+     "choiceBeforeTheStep": "N12",
+     "choiceAfterTheFeet": "N7",
+     "handFromTheOfferedThingCm": 0,
+     "handFromTheOtherThingCm": 90,
+     "bodyFromTheOfferedThingCm": 123.07,
+     "bodyFromTheOtherThingCm": 122.64,
+     "withNoWantTook": "N7",
+     "withNoWantFootKept": true,
+     "withTheNumberReadBeforeTook": "nothing",
+     "withTheChoiceAfterTook": "N7"
+    }
+   ]
+  },
+  {
+   "check": "crossings were seen at a walk and at a run, and with the two things equally tall",
+   "ok": true,
+   "notEquallyTall": 336
+  },
+  {
+   "check": "after a refused grab at a crossing (32 runs, walk and run): the hand kept closed takes nothing in the 30 steps after (8 runs: no grab is given, with the old number left in the intent at every second step); a fresh close with the number read at that step takes that thing (8); a fresh close with the old number takes nothing while the choice is the other thing (8); a fresh close with no want takes the body's choice (8)",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "check": "no want, the body now against the body as it was (d5bd4c10): the same thing taken and the same whole state after the step in every one of 44325 grabs (feet still, and 8 ways at sneak, walk and run, round the nine things)",
+   "ok": true,
+   "differ": 0
+  },
+  {
+   "check": "no want, a whole piece with each of the nine things (taken, carried with and without a hand told, thrown, walked away and back, taken again, thrown): the same state at every one of 150 steps and the same throws told to the rules, on both bodies (9 pieces)",
+   "ok": true,
+   "differ": 0
+  },
+  {
+   "check": "READ by the check: the empty intent has no want, and no line of the night's own sources (10 files: the keys and mouse, the scripted player, the game, the session, the film, the rules, the capture, main.js) writes one into an intent",
+   "ok": true,
+   "hits": []
+  }
+ ],
+ "pass": true,
+ "took": "102.9 s"
+}

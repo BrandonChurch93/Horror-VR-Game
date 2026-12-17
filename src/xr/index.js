@@ -118,7 +118,7 @@ export function installXR(o) {
     if (Number.isFinite(HX?.foveation)) renderer.xr.setFoveation(HX.foveation);
   });
   session.on('enter', (s) => {
-    input.reset(); hands.reset(); placed = false; phaseWas = null; wish.flashlight = !!gb.state.torch;
+    input.reset(); hands.reset(); source.reset(); placed = false; phaseWas = null; wish.flashlight = !!gb.state.torch;
     settings.begin();                                      // what the browser has kept of the player's own settings: read now, and at no other time
     s.addEventListener('visibilitychange', () => visibility(s));
     if (Number.isFinite(HX?.rate) && s.updateTargetFrameRate && [...(s.supportedFrameRates ?? [])].includes(HX.rate)) s.updateTargetFrameRate(HX.rate).catch(() => {});
@@ -130,7 +130,7 @@ export function installXR(o) {
     tierBefore = null;
     button.textContent = 'Enter VR';
     probe.stop();
-    veil.hide(); hide.hide(); fix.hide(); way.hide(); words.hide(); tune.close(); settings.end(); hands.reset(); visibility(null);
+    veil.hide(); hide.hide(); fix.hide(); way.hide(); words.hide(); tune.close(); settings.end(); hands.reset(); source.reset(); visibility(null);
     body.seat(0); seatHead = null; seatWas = 0;
     // the flat game goes on from where the body stands, facing the way the head faced: the body is the game's own
     if (mine) { G.setSource(null); mine = false; }     // the keyboard and mouse again (R28)
