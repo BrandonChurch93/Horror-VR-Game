@@ -397,6 +397,7 @@ async function boot() {
   // ==== END OF HOOKS ====
 
   renderer.setAnimationLoop(loop);                           // one loop with and without a headset
+  game.screens.open();                                       // R421: from here the title takes the player's start (src/game/screens.js); a page that could not start never comes here
   ready();
 }
 boot().catch((e) => { note.textContent = 'Could not start: ' + e.message; console.error(e); });
