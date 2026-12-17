@@ -539,6 +539,18 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   //                 it goes on from there with no jump when the work is taken up again. It falls back to `from` in
   //                 stage.move.trip seconds when the fault starts. Whose turn it is (inTurn) is told by the count itself.
   //                 Two kinds and no other (mail 303 of Dec 14): a button that is pressed is a slide.
+  //   more parts    R405 (lead mails 576 and 578 of Dec 16): a line of two parts or more, one after the other. Each part goes
+  //                 its way inside its own share of the fault's count: from the count lo x secs to the count hi x secs; only
+  //                 the LAST part of the line ends one step of the rules early (secs less one step), so that it is at `to` in
+  //                 the last picture before the step that has the fault fixed, as above. So no part moves before its own work
+  //                 begins: let go exactly where one part's share ends, the quarter second that was counted last is drawn
+  //                 out, the part it belongs to settles at its end, and the next part stands at `from` until a hand is at
+  //                 the work again and a quarter second of its own is counted. With the key held the one part ends at the
+  //                 very picture at which the next begins. A last part whose share is one step of the rules or less has no
+  //                 way to go in the pictures: it stands at `from` until the fault is fixed. Before R405 the picture's work
+  //                 was stretched over the whole fix (the count over secs less one step) and shared out after: every handoff
+  //                 came early in the picture, and a part let go at a handoff stood up to 13.6 degrees into the next part's
+  //                 way (R403). A line of ONE part is posed by the same sum as before, to the last place.
   // A picture only: no rule reads a part, and the fix is the rules' as before. grips() tells where the hand takes each part, in
   // the world (map metres, y up), as it is posed in this picture: the grip is given in the part's own space with the part at
   // `from` and moves with it. A body the page does not hold (the room not loaded, ?props=0) is asked for again each picture and
@@ -549,7 +561,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   function partsOf(by) {
     for (const m of moved) if (m.body) { m.body.position.copy(m.home.p); m.body.quaternion.copy(m.home.q); showProp(m.name, false); }
     moved.length = 0;
-    for (const f of faults) for (const p of by.get(f.code)?.move ?? []) moved.push({ ...p, code: f.code, body: null, home: null, k: null, out: { code: f.code, body: p.name, kind: p.kind, back: !!p.back, at: [0, 0, 0], value: p.from, progress: 0, lo: p.lo, hi: p.hi, inTurn: false } });
+    for (const f of faults) for (const p of by.get(f.code)?.move ?? []) moved.push({ ...p, only: by.get(f.code).move.length === 1, last: p === by.get(f.code).move[by.get(f.code).move.length - 1], code: f.code, body: null, home: null, k: null, out: { code: f.code, body: p.name, kind: p.kind, back: !!p.back, at: [0, 0, 0], value: p.from, progress: 0, lo: p.lo, hi: p.hi, inTurn: false } });
     moveT = null;
   }
   function partBody(m) {
@@ -584,8 +596,16 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
       const way = j ? j.secs - RULES_DT : 0, work = !j ? 1 : way > 0 ? Math.min(1, s.work(j, alpha) / way) : j.prog > 0 ? 1 : 0;
       m.out.inTurn = !!j && count >= m.lo && count < m.hi;    // R369: the count of the broken fault is in this part's share now
       // a part that goes back by itself (a button, a key) is in only while the hand is at the work and the work is in its share
-      const in_ = !m.back || (!!j && night.P.fixing === j.idx && work < m.hi);
-      const want = in_ ? Math.max(0, Math.min(1, (work - m.lo) / (m.hi - m.lo))) : 0;
+      let in_, want;
+      if (m.only || !j) {
+        in_ = !m.back || (!!j && night.P.fixing === j.idx && work < m.hi);
+        want = in_ ? Math.max(0, Math.min(1, (work - m.lo) / (m.hi - m.lo))) : 0;
+      } else {
+        // R405: one part of several. w: the picture's work in the rules' seconds; the part's way lies between the counts a and b
+        const w = s.work(j, alpha), a = m.lo * j.secs, b = m.last ? way : m.hi * j.secs;
+        in_ = !m.back || (night.P.fixing === j.idx && w < b);
+        want = in_ && b > a ? Math.max(0, Math.min(1, (w - a) / (b - a))) : 0;
+      }
       // A part that stays where the work leaves it is where the work of the picture is: that goes on evenly by itself, so
       // nothing is smoothed. Any other way takes stage.move.trip for the whole way: a part falls back when the fault starts,
       // and a part that goes back by itself goes in and comes out.

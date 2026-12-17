@@ -1,0 +1,432 @@
+{
+ "fault": "J7",
+ "rulesStep": 0.25,
+ "bodyStepsToAStepOfTheRules": 15,
+ "trip": 0.25,
+ "line": {
+  "roomsOwn": false,
+  "pagesOwnRecord": false,
+  "secondsOfTheFix": 3,
+  "parts": [
+   {
+    "body": "case_door@J7",
+    "kind": "turn",
+    "back": false,
+    "from": -50,
+    "to": 0,
+    "lo": 0,
+    "hi": 0.9583333333333334
+   },
+   {
+    "body": "case_key@J7",
+    "kind": "turn",
+    "back": false,
+    "from": 0,
+    "to": 90,
+    "lo": 0.9583333333333334,
+    "hi": 1
+   }
+  ]
+ },
+ "sum": {
+  "a": [
+   0,
+   2.875
+  ],
+  "b": [
+   2.875,
+   2.75
+  ],
+  "widthOfTheLastPartsWay": -0.125
+ },
+ "stops": [
+  {
+   "at": 1.5,
+   "what": "the middle of part 1",
+   "part": 0,
+   "handoff": false
+  }
+ ],
+ "seed": 5,
+ "led": {
+  "settled": [
+   {
+    "stop": "the middle of part 1",
+    "handoff": false,
+    "part": 0,
+    "worked": 1.5,
+    "asked": 1.5,
+    "stood": true,
+    "atTheHeldStepItself": [
+     0.434783,
+     0
+    ],
+    "theFourQuarters": [
+     [
+      0.521739,
+      0
+     ],
+     [
+      0.521739,
+      0
+     ],
+     [
+      0.521739,
+      0
+     ],
+     [
+      0.521739,
+      0
+     ]
+    ],
+    "got": [
+     0.521739,
+     0
+    ],
+    "want": [
+     0.521739,
+     0
+    ],
+    "beforeR405": [
+     0.56917,
+     0
+    ],
+    "value": [
+     "-23.913 degrees",
+     "0 degrees"
+    ],
+    "valueBeforeR405": [
+     "-21.5415 degrees",
+     "0 degrees"
+    ],
+    "differsFromBeforeR405": true,
+    "ok": true,
+    "laterPartsStill": true
+   }
+  ],
+  "judged": {
+   "pictures": 59,
+   "held": 59,
+   "notPlaced": 0,
+   "clockOff": 0,
+   "noAlpha": 0,
+   "stayOff": 0,
+   "worstStay": 0,
+   "nonFinite": 0,
+   "gripOff": 0,
+   "turnOff": 0,
+   "backEarly": 0,
+   "backOver": 0,
+   "backLate": 0,
+   "wentBack": 0,
+   "firstBodyStep": 53,
+   "lastBodyStep": 4,
+   "least": 0,
+   "most": 0.9999999999999944,
+   "offRows": []
+  },
+  "counted": [
+   {
+    "step": 61,
+    "t": 15,
+    "worked": 0.25
+   },
+   {
+    "step": 62,
+    "t": 15.25,
+    "worked": 0.5
+   },
+   {
+    "step": 63,
+    "t": 15.5,
+    "worked": 0.75
+   },
+   {
+    "step": 64,
+    "t": 15.75,
+    "worked": 1
+   },
+   {
+    "step": 65,
+    "t": 16,
+    "worked": 1.25
+   },
+   {
+    "step": 66,
+    "t": 16.25,
+    "worked": 1.5
+   },
+   {
+    "step": 71,
+    "t": 17.5,
+    "worked": 1.75
+   },
+   {
+    "step": 72,
+    "t": 17.75,
+    "worked": 2
+   },
+   {
+    "step": 73,
+    "t": 18,
+    "worked": 2.25
+   },
+   {
+    "step": 74,
+    "t": 18.25,
+    "worked": 2.5
+   },
+   {
+    "step": 75,
+    "t": 18.5,
+    "worked": 2.75
+   },
+   {
+    "step": 76,
+    "t": 18.75,
+    "worked": 3
+   }
+  ],
+  "fixedAt": 18.75,
+  "keys": [
+   {
+    "type": "keydown",
+    "step": 60,
+    "t": 14.75,
+    "worked": 0
+   },
+   {
+    "type": "keyup",
+    "step": 66,
+    "t": 16.25,
+    "worked": 1.5
+   },
+   {
+    "type": "keydown",
+    "step": 70,
+    "t": 17.25,
+    "worked": 1.5
+   },
+   {
+    "type": "keyup",
+    "step": 76,
+    "t": 18.75,
+    "worked": 3
+   }
+  ],
+  "words": "E, held: Swing the case door shut and turn the key (3.0 s)",
+  "clock": {
+   "S": 1006,
+   "alpha": 0,
+   "step": 60,
+   "t": 14.75
+  }
+ },
+ "checks": [
+  {
+   "check": "a made-up line: the room's own parts of J7 with the shares 23 and 1 is one the night takes, with 2 parts",
+   "ok": true,
+   "line": {
+    "code": "J7",
+    "face": [
+     -1,
+     0
+    ],
+    "move": [
+     {
+      "axis": "y",
+      "body": "case_door",
+      "from": -50,
+      "grip": [
+       0.3761,
+       0.368,
+       0.4389
+      ],
+      "kind": "turn",
+      "to": 0,
+      "share": 23
+     },
+     {
+      "axis": "z",
+      "body": "case_key",
+      "from": 0,
+      "grip": [
+       0,
+       0,
+       0.0312
+      ],
+      "kind": "turn",
+      "to": 90,
+      "share": 1
+     }
+    ],
+    "tell": [
+     59.2,
+     1.25,
+     23.545
+    ]
+   },
+   "refused": []
+  },
+  {
+   "check": "the led night, let go at 1.5 s: at each stop the work stands, each part that stays stands where the sum has it to the last place, through four counted quarter seconds with no hand at the work, and its grip is where the sum has it; a part that goes back by itself is out",
+   "ok": true,
+   "stops": [
+    {
+     "stop": "the middle of part 1",
+     "handoff": false,
+     "part": 0,
+     "worked": 1.5,
+     "asked": 1.5,
+     "stood": true,
+     "atTheHeldStepItself": [
+      0.434783,
+      0
+     ],
+     "theFourQuarters": [
+      [
+       0.521739,
+       0
+      ],
+      [
+       0.521739,
+       0
+      ],
+      [
+       0.521739,
+       0
+      ],
+      [
+       0.521739,
+       0
+      ]
+     ],
+     "got": [
+      0.521739,
+      0
+     ],
+     "want": [
+      0.521739,
+      0
+     ],
+     "beforeR405": [
+      0.56917,
+      0
+     ],
+     "value": [
+      "-23.913 degrees",
+      "0 degrees"
+     ],
+     "valueBeforeR405": [
+      "-21.5415 degrees",
+      "0 degrees"
+     ],
+     "differsFromBeforeR405": true,
+     "ok": true,
+     "laterPartsStill": true
+    }
+   ]
+  },
+  {
+   "check": "let go in the middle of a part and taken up again: the part stands, and goes on from there with no jump and never back",
+   "ok": true,
+   "middles": [
+    {
+     "at": 1.5,
+     "got": [
+      0.521739,
+      0
+     ]
+    }
+   ],
+   "wentBackAtAnyPicture": 0
+  },
+  {
+   "check": "every picture of the led night against the sum at the picture's own work (u = 0 at a held step: the count before it): 59 pictures, each part that stays to the last place, no value that is not a number, every grip where the sum has it",
+   "ok": true,
+   "pictures": 59,
+   "held": 59,
+   "notPlaced": 0,
+   "clockOff": 0,
+   "noAlpha": 0,
+   "stayOff": 0,
+   "worstStay": 0,
+   "nonFinite": 0,
+   "gripOff": 0,
+   "turnOff": 0,
+   "backEarly": 0,
+   "backOver": 0,
+   "backLate": 0,
+   "wentBack": 0,
+   "firstBodyStep": 53,
+   "lastBodyStep": 4,
+   "least": 0,
+   "most": 0.9999999999999944,
+   "offRows": []
+  },
+  {
+   "check": "whose turn it is (inTurn) is the count's own at every picture, as before: the part whose share the count is in, none once it is fixed",
+   "ok": true,
+   "picturesOff": 0
+  },
+  {
+   "check": "the clock of the fix is the rules' own: 12 counted quarter seconds with 1 pauses, 3 s of work, fixed in the step that counts the last; the key went down 2 times",
+   "ok": true,
+   "fixedAt": 18.75,
+   "countedQuarters": 12,
+   "theLastCountedAt": 18.75,
+   "keys": [
+    {
+     "type": "keydown",
+     "step": 60,
+     "t": 14.75,
+     "worked": 0
+    },
+    {
+     "type": "keyup",
+     "step": 66,
+     "t": 16.25,
+     "worked": 1.5
+    },
+    {
+     "type": "keydown",
+     "step": 70,
+     "t": 17.25,
+     "worked": 1.5
+    },
+    {
+     "type": "keyup",
+     "step": 76,
+     "t": 18.75,
+     "worked": 3
+    }
+   ]
+  },
+  {
+   "check": "the first picture that has the fault fixed has each part that stays at `to`, and the last picture before it has the last part where the sum has it for the count before the last step (its way has no width: it stands at `from` until the fault is fixed)",
+   "ok": true,
+   "theFirstPictureFixed": [
+    1,
+    1
+   ],
+   "theLastBefore": {
+    "worked": 2.75,
+    "pictureWork": 2.5,
+    "k": [
+     0.869565,
+     0
+    ],
+    "want": [
+     0.869565,
+     0
+    ]
+   }
+  },
+  {
+   "check": "the page of the led night gave no error",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "pass": true
+}

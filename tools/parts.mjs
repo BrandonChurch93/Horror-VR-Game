@@ -94,7 +94,18 @@ const wayOf = (p) => { const u = gripAt(p, p.from), v = gripAt(p, p.to); return 
 let SECS = null;
 const pic = (w) => (SECS && SECS > rules.dt ? Math.max(0, Math.min(1, (w * SECS) / (SECS - rules.dt))) : w);
 const shareOf = (p, w) => Math.max(0, Math.min(1, (w - p.lo) / (p.hi - p.lo)));
-const sumAt = (count, working = false) => parts.map((p) => { const w = pic(count), k = !p.back || (working && w < p.hi) ? shareOf(p, w) : 0; return { body: p.name, progress: +k.toFixed(6), at: r3(gripAt(p, p.from + (p.to - p.from) * k)) }; });
+// R405 (lead mails 576 and 578 of Dec 16): each part goes its way inside its own share of the count, from lo x secs to hi x secs,
+// and only the last part of a line ends one step early; a last part with no way left (a share of one step or less) stands at
+// `from` until the fault is fixed. `kOf(list, i, count)`: how far part i of the line has come with the count at `count` of the
+// fix and the last step of the rules drawn out. For a line of one part this is the sum of before, to the last place. The sum of
+// before for a line of more parts (`before405`: the count over secs less one step across the whole fix, then the share) is kept
+// and written into the record beside every sum of this check as `beforeR405`: the poses that were expected until R405.
+const endOf = (list, i) => (i === list.length - 1 ? SECS - rules.dt : list[i].hi * SECS);
+const kOf = (list, i, count) => { if (!(SECS && SECS > rules.dt)) return shareOf(list[i], count); const a = list[i].lo * SECS, b = endOf(list, i); return b > a ? Math.max(0, Math.min(1, (count * SECS - a) / (b - a))) : 0; };
+const inOf = (list, i, count) => (SECS && SECS > rules.dt ? count * SECS < endOf(list, i) : count < list[i].hi);
+const before405 = (count, working = false) => parts.map((p) => { const w = pic(count), k = !p.back || (working && w < p.hi) ? shareOf(p, w) : 0; return { body: p.name, progress: +k.toFixed(6), at: r3(gripAt(p, p.from + (p.to - p.from) * k)) }; });
+const sumAt = (count, working = false) => parts.map((p, i) => { const k = !p.back || (working && inOf(parts, i, count)) ? kOf(parts, i, count) : 0; return { body: p.name, progress: +k.toFixed(6), at: r3(gripAt(p, p.from + (p.to - p.from) * k)) }; });
+const OLD = (count, working = false) => (parts.length > 1 ? { beforeR405: before405(count, working) } : {});
 const REST = parts.map((p) => (p.back ? 0 : 1)), anyBack = parts.some((p) => p.back);
 const allAt = (g, w, working = false) => Array.isArray(g) && g.length === parts.length && sumAt(w, working).every((q, i) => g[i].body === q.body && Math.abs(g[i].progress - q.progress) < 1e-5 && near(g[i].at, q.at, Math.max(1e-3, Math.min(2e-3, wayOf(parts[i]) / 10))));
 const told = (g) => g.map((q) => ({ body: q.body, progress: +q.progress.toFixed(6), value: +q.value.toFixed(5), at: r3(q.at) }));
@@ -260,17 +271,17 @@ try {
   await P.pass(0.6);
   const s3 = await state(), all3 = await grips(), g3 = all3[0], worked3 = s3.faults[0].worked / secs;
   await P.pass(0.5);
-  const all3b = await grips(), rows3 = await watched(), work3kept = await workOf(), workOf3 = async () => work3kept, w3 = pace(rows3, 1 / ((secs - rules.dt) * (part.hi - part.lo)));
+  const all3b = await grips(), rows3 = await watched(), work3kept = await workOf(), workOf3 = async () => work3kept, w3 = pace(rows3, 1 / (endOf(parts, 0) - part.lo * secs));
   say(`held for half the fix and let go: ${anyBack ? 'a part that goes back by itself is out again, and any other stands as far along as its own share of the work has come and stays there' : parts.length === 1 ? 'the part stands as far along as the work has come and stays there, its grip moved with it' : 'each part stands as far along as its own share of the work has come, in the order of the list, and stays there, its grip moved with it'}`,
     !!words && half && worked3 >= 0.5 && worked3 < 1 && allAt(all3, worked3) && all3b.every((g, i) => g.progress === all3[i].progress) && (part.back || !near(g3.at, want2, Math.min(0.05, wayOf(part) / 2))),
-    { words, workedOfTheFix: +worked3.toFixed(3), shares: parts.map((p) => [p.lo, p.hi]), grips: told(all3), sum: sumAt(worked3), aLittleLater: all3b.map((g) => g.progress) });
+    { words, workedOfTheFix: +worked3.toFixed(3), shares: parts.map((p) => [p.lo, p.hi]), grips: told(all3), sum: sumAt(worked3), ...OLD(worked3), aLittleLater: all3b.map((g) => g.progress) });
   if (anyBack) {
     // what was seen while the key was held: the most each part was in, and the most that were in at once (more than half their way)
     const most = parts.map((p, i) => Math.max(0, ...rows3.map((r) => r[1 + i]))), atOnce = Math.max(0, ...rows3.map((r) => parts.filter((p, i) => p.back && r[1 + i] > 0.5).length));
     // judged by the pictures that fell in a part's share while the hand was at the work: the pictures of a step of the rules
     // whose two counts, the one before it and the one after, the picture's work has both inside the share (the test browser draws few pictures a
     // second, so a share of one second may have none: then nothing is said of that part, and its count is told as 0)
-    const work3 = await workOf(), inShare = parts.map((p) => rows3.map((r, k) => k).filter((k) => work3[k] && work3[k][1] && work3[k][0] - rules.dt / secs > p.lo + 1e-9 && pic(work3[k][0]) < p.hi));
+    const work3 = await workOf(), inShare = parts.map((p, i) => rows3.map((r, k) => k).filter((k) => work3[k] && work3[k][1] && work3[k][0] - rules.dt / secs > p.lo + 1e-9 && inOf(parts, i, work3[k][0])));
     const turn = parts.every((p, i) => !p.back || (inShare[i].every((k) => rows3[k][1 + i] > 0) && (p.lo >= worked3 ? most[i] === 0 : true)));
     say('while the key was held each part that goes back by itself was in at every picture that fell in its share of the work, in the order of the list; one whose share the work had not reached stayed out, and no two were in at once',
       rows3.length >= 3 && work3.length === rows3.length && turn && atOnce <= 1 && parts.some((p, i) => p.back && inShare[i].length > 0 && most[i] > 0), { secondsOfTheFix: secs, pictures: rows3.length, picturesInItsShare: inShare.map((q) => q.length), mostIn: most.map((m) => +m.toFixed(3)), shares: parts.map((p) => [p.lo, p.hi]), mostInAtOnce: atOnce });
@@ -291,8 +302,8 @@ try {
     const rows = [];
     for (const cut of [0.75, 0.25]) {
       const made = mk(cut); await lines([made]); await pictures(3);
-      const q = await grips(), w = (await state()).faults[0].worked / secs, k0 = Math.min(1, pic(w) / cut), k1 = Math.max(0, (pic(w) - cut) / (1 - cut)), a0 = gripAt(made.move[0], 0.3 * k0), b0 = gripAt(made.move[1], -0.02 * k1);
-      rows.push({ shares: cut === 0.75 ? '3 and 1' : '1 and 3', worked: +w.toFixed(3), workOfThePicture: +pic(w).toFixed(4), atTheCut: pic(w) >= 0.75, ok: q.length === 2 && Math.abs(q[0].progress - k0) < 1e-6 && Math.abs(q[1].progress - k1) < 1e-6 && near(q[0].at, a0) && near(q[1].at, b0),
+      const q = await grips(), w = (await state()).faults[0].worked / secs, k0 = kOf(made.move, 0, w), k1 = kOf(made.move, 1, w), a0 = gripAt(made.move[0], 0.3 * k0), b0 = gripAt(made.move[1], -0.02 * k1);
+      rows.push({ shares: cut === 0.75 ? '3 and 1' : '1 and 3', worked: +w.toFixed(3), atTheCut: w >= 0.75, beforeR405: { workOfThePicture: +pic(w).toFixed(4), first: +Math.min(1, pic(w) / cut).toFixed(4), second: +Math.max(0, (pic(w) - cut) / (1 - cut)).toFixed(4) }, sum: { first: +k0.toFixed(4), second: +k1.toFixed(4) }, ok: q.length === 2 && Math.abs(q[0].progress - k0) < 1e-6 && Math.abs(q[1].progress - k1) < 1e-6 && near(q[0].at, a0) && near(q[1].at, b0),
         first: q[0] && { progress: +q[0].progress.toFixed(4), value: +q[0].value.toFixed(4), at: r3(q[0].at) }, firstSum: r3(a0), second: q[1] && { progress: +q[1].progress.toFixed(4), value: +q[1].value.toFixed(4), at: r3(q[1].at) }, secondSum: r3(b0) });
     }
     say('two parts, both slides: with shares 3 and 1 the first stands as far as its three quarters of the work have come and the button is out; with shares 1 and 3 the first is at its end and the button as far in as its own three quarters have come; each grip where this check\'s own sum has it',
@@ -329,10 +340,10 @@ try {
       let held = 0, moving = 0, off = 0;
       for (const [rs, ws] of sets) rs.forEach((r, k) => {
         if (!(ws[k] && ws[k][1] && !ws[k][2])) return;
-        const c = ws[k][0], lo = shareOf(p, pic(c - rules.dt / secs)), hi = shareOf(p, pic(c)), v = r[1 + i];
+        const c = ws[k][0], lo = kOf(parts, i, c - rules.dt / secs), hi = kOf(parts, i, c), v = r[1 + i];
         held++; if (v > eps && v < 1 - eps) moving++; if (v < lo - eps || v > hi + eps) off++;
       });
-      const first = rows5.findIndex((r, k) => work5[k] && work5[k][2]), w = pace(rows5.slice(0, first < 0 ? rows5.length : first + 1), 1 / ((secs - rules.dt) * (p.hi - p.lo)), 1 + i);
+      const first = rows5.findIndex((r, k) => work5[k] && work5[k][2]), w = pace(rows5.slice(0, first < 0 ? rows5.length : first + 1), endOf(parts, i) > p.lo * secs ? 1 / (endOf(parts, i) - p.lo * secs) : Infinity, 1 + i);
       return { body: p.name, picturesWithTheHandAtTheWork: held, ofThemWithThePartOnItsWay: moving, notBetweenTheTwoCounts: off, atTheFirstPictureFixed: first < 0 ? null : rows5[first][1 + i], theOneBefore: first > 0 ? +rows5[first - 1][1 + i].toFixed(4) : null, mostOn: +w.mostOn.toFixed(4), mostBack: w.mostBack, overThePace: w.overThePace,
         ok: held >= 3 && moving >= 1 && off === 0 && first >= 0 && rows5[first][1 + i] === 1 && w.mostBack === 0 && w.overThePace === 0 };
     });

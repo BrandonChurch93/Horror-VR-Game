@@ -350,7 +350,9 @@ async function boot() {
   let speed = bot ? Math.max(1, Math.floor(Number(params.get('speed')) || 1)) : 1;
   app.speed = (k) => { if (bot && k >= 1) speed = Math.floor(k); return speed; };
   let last = 0, xr = null, pictures = 0;
-  app.clock = () => ({ steps: clock.step, pictures });       // for tests: they wait on the game's steps and count its pictures, not seconds
+  // for tests: they wait on the game's steps and count its pictures, not seconds. alpha (R405): how far the last picture was
+  // into the next body step (0 to 1; 0 while the night is held), so a test can say where between two steps of the rules it stood
+  app.clock = () => ({ steps: clock.step, pictures, alpha: clock.alpha });
   // For tests only (R199): holdAt(n) holds the night once its rules step (night().step) is n or more. No step is taken from then
   // on and the same instant is drawn picture after picture, so a test can take its pictures of one step of the night, the same
   // step in every run. holdAt() lets the night go on. It gives back the step it holds at, or null. A player has no key for it;
