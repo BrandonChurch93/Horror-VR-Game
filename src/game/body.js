@@ -31,6 +31,13 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   }
   const byCode = (list) => Object.fromEntries(list.map((o) => [o.code, o]));
   const mapHide = byCode(map.hides), mapJob = byCode(map.jobs), mapNoise = byCode(map.noise);
+  // R396 (lead mails 643 and 675 of Dec 16, 2026): what covers a hiding spot and is the night's own, not the room's. It is said
+  // once, here, by the rectangular piece of the map's furniture the spot is in (`obj`), never by the spot's words: the coats of
+  // a rail, the curtain of an alcove. On a night the spot is shut such a covering is taken away (things.js draws it only on a
+  // night the spot is open); every other spot keeps what the room built for it, locked or boarded. No rule reads it.
+  const pieceOf = (code) => map.furn.find((q) => q.id === mapHide[code]?.obj && q.shape === 'rect') ?? null;
+  const COVERS = new Map([['coats', 'coats'], ['alcove', 'curtain']]);
+  const coverOf = (code) => COVERS.get(pieceOf(code)?.id) ?? null;
   // everything a hand can act on, with its place in the rules' lists
   const switches = nav.switches.map((s, i) => ({ i, x: s.x, z: s.y, node: s.node, room: s.room }));
   const hides = nav.hides.map((h, i) => ({ i, code: h.code, x: h.x, z: h.y, ex: h.ex, ez: h.ey, node: h.node, name: h.name, posture: mapHide[h.code]?.posture ?? h.posture,
@@ -44,7 +51,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     roof: typeof mapHide[h.code]?.roof === 'number' ? mapHide[h.code].roof : null,
     // the outline of the piece the spot is in (the map's furniture, `obj`), where it is a rectangle: on the way out the eye
     // stays at the spot's height until the body is out from under or inside it (R245: a head does not rise through a van)
-    piece: map.furn.find((q) => q.id === mapHide[h.code]?.obj && q.shape === 'rect') ?? null,
+    piece: pieceOf(h.code),
+    // R396: cover: 'coats', 'curtain' or null; coverGoneWhenShut: on a night the spot is shut its covering is not there
+    cover: coverOf(h.code), coverGoneWhenShut: coverOf(h.code) !== null,
     kind: h.kind, shut: mapHide[h.code]?.blocked ?? 'shut', view: mapHide[h.code]?.view ?? '',
     // lx, lz: the point the eyes look at from inside (R116). The map's own look point for the spot (data/map.json, hides, look: [x, y])
     // where what its `view` names is not at the way in; else the way in. The way out stays ex, ez. No rule reads it.

@@ -64,6 +64,8 @@ function boxes(count, name, shadows) {
     colourOf(k) { mesh.getColorAt(k, C); return '#' + C.getHexString(); },
     glow(k, g) { if (glow.array[k] !== g) { glow.array[k] = g; glow.needsUpdate = true; } },
     get used() { return n; },
+    // R396, for tests: where copy k is drawn now, read back from the mesh: [x, y, z] of its middle, or null where it is not drawn
+    drawnAt(k) { mesh.getMatrixAt(k, M); const e = M.elements; return e[0] || e[1] || e[2] || e[4] || e[5] || e[6] || e[8] || e[9] || e[10] ? [e[12], e[13], e[14]].map((v) => +v.toFixed(4)) : null; },
   };
   return api;
 }
@@ -92,13 +94,13 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // map's `view`: "between the coats", "the gap in the curtain"): `gap` metres wide.
   const WOOL = ['#30363a', '#4a3a2c'];
   const dressOf = (h) => {
-    const m = map.hides.find((q) => q.code === h.code), f = map.furn.find((q) => q.id === m?.obj && q.shape === 'rect');
-    if (!f || (f.id !== 'coats' && f.id !== 'alcove')) return null;
+    const f = h.cover ? h.piece : null;          // R396: which spots have a covering of the night's own is said once, by the body (body.js)
+    if (!f) return null;
     const dx = h.x - h.ex, dz = h.z - h.ez, d = Math.hypot(dx, dz) || 1, ry = Math.atan2(dx, dz), ax = [Math.cos(ry), -Math.sin(ry)], az = [dx / d, dz / d];
     const corners = [[f.x0, f.y0], [f.x1, f.y0], [f.x0, f.y1], [f.x1, f.y1]].map(([x, z]) => [(x - h.x) * ax[0] + (z - h.z) * ax[1], (x - h.x) * az[0] + (z - h.z) * az[1]]);
     const x0 = Math.min(...corners.map((c) => c[0])), x1 = Math.max(...corners.map((c) => c[0])), z0 = Math.min(...corners.map((c) => c[1]));
     const list = [];
-    if (f.id === 'coats') {
+    if (h.cover === 'coats') {
       // the room's rail runs 0.2 m in from the piece's face, 0.03 m under its top, between posts 0.05 m in from its ends: coats
       // hang from it to one side of the gap, each 0.15 m along the rail and 1.15 m long. None hangs on the other side (x under
       // 0 here), which is the side of the Lobby's front window: seen from inside, a coat there stands in front of the window,
@@ -238,7 +240,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
       for (const p of worn) B.place(p.k, ...p.at, { frame: dress[i].frame, shown: isOpen });
     };
     set(true);
-    return { set, open: true, inside: false };
+    return { set, open: true, inside: false, worn };
   });
 
   // ---- noise makers: a small block where the thing stands (on its furniture, or on the floor)
@@ -711,7 +713,10 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // The same objects from one picture to the next, written again each picture; only parts whose body the page holds.
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
   // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
-  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  // covers() (R396, for tests): the covering of each hiding spot that has one of the night's own, as the mesh has it now:
+  // [{ code, cover, pieces: how many boxes it is made of, drawn: where each of them is drawn now ([x, y, z]; none on a shut night) }]
+  const coversNow = () => body.hides.flatMap((h, i) => (h.cover ? [{ code: h.code, cover: h.cover, pieces: hides[i].worn.length, drawn: hides[i].worn.map((p) => B.drawnAt(p.k)).filter(Boolean) }] : []));
+  return { group, show, before: settle, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }
       : { code: c.code, on: c.on, as: 'the night\'s light under its box', at: [c.x, +(c.y - (CAMBOX[1] + LIGHT[1]) / 2).toFixed(3), c.z], size: LIGHT })),
