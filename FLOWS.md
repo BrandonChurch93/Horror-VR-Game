@@ -897,6 +897,46 @@ The middle-stall control (287i/h) kept all 14 readings, including the top band. 
 
 The paired headset control (287k/j) had 20 readings and four 1280×640 stereo pictures per game. At the trigger press (37) the clock sets an end at 187. The last reading was at 111, not a headset expiry test. While the player still faces the rail, it is the ordinary prompt that is drawn once and the timed copy that is suppressed. The visible words touch the top row of the tablet in both eyes, both held at 84 and looking down at 87. All four corresponding stereo pictures match byte for byte. This proves the flat change leaves that problem in place. R426 needs a separate test of both display paths and of lowering before and after expiry.
 
+### Can you read the cameras after trying a blocked hiding spot? (R426)
+
+When the guard faces the empty rail, the ordinary prompt already says what is wrong. Turning away removes that prompt but not the unexpired explanation from trying the rail. Both used to cover the raised tablet. Check each separately. This is a different pair of builds from R416. Do not change that test's expected failure.
+
+From the checkout containing the QA scripts use clean, compiled game roots as in R416. For the Dec 17 comparison use bdd79ff04a9128d8acf54cc8feadea00228103ba for OLD and f6e3174c24b2ad04132f6a51cad7943d5ff51b22 for NEW. Do not substitute a newer build with different words or placement. Run serially, using fresh tags. Keep the whole recording directories, including the report and PNGs.
+
+```sh
+node tools/lib/shut-spot-live.mjs "$OLD" beforeXR
+node tools/lib/shut-spot-live.mjs "$NEW" afterXR
+node tools/lib/tablet-warning-live.mjs "$OLD" beforeFlat jobs quest samples
+node tools/lib/tablet-warning-live.mjs "$NEW" afterFlat jobs quest samples
+node tools/lib/shut-spot-live.mjs "$OLD" cameraOnly feed
+node tools/lib/shut-spot-check.mjs "$OLD" "$NEW" beforeXR afterXR beforeFlat afterFlat cameraOnly
+node tools/lib/shut-spot-live.mjs "$NEW" repairXR valve
+node tools/lib/shut-spot-check.mjs "$OLD" "$NEW" beforeXR afterXR beforeFlat afterFlat cameraOnly repairXR
+```
+
+1. Start night 1, seed 1, on the Quest graphics setting in the stereo emulator. Place the guard at the empty Lobby rail (H21) and press the left trigger. At the shut Loading dock crate (H1), squeeze the grip on its handle instead. These are staged positions, not a walk. The guard must not enter either spot.
+2. Raise the tablet with X, look down 27 degrees and come back. Turn 120 degrees away on the next lift. Lower once facing the spot and once facing away, both before and after the original deadline. The timer starts at the attempt, not at a lift or a lowering. When the tablet is down, expect one ordinary prompt if still facing the same spot. Facing away, expect only the time left, then nothing. The words return at the start of lowering, not after the slab has finished moving.
+3. While the crate message is still live, face the rail. Two different reasons should appear together. Raise the tablet, try the rail and look away. When lowering, only the newer timed reason should appear. The penalty for suppressing all text would be losing unrelated instructions, so test a real job as well.
+4. On a separate page, shorten the night to 12 seconds, postpone wakes and advance the first job. Press at H21, then take the Storage wheel with both hands. Look for the job's own instruction and changing seconds with the tablet up. On lowering, check both lines and the original end time. Trigger a fresh refusal just before dawn, start the next night from the title and check the tablet again. This does not test balance or a full-length night.
+5. On the flat page, use Enter, E and Tab with three concurrent repairs. Match event order, timings relative to start, positions, displayed words and the raised picture. The timed explanation belongs above this tablet, not hidden.
+
+Read the canvas text actually drawn on the visible prompt board. Check the same draw's headset matrices and the four corners of each relevant face in each eye separately. Count changed RGB pixels, not characters, bounding boxes or colour channels. The tablet slab uses its middle plane; the camera buttons use their own plane. A blank or repeated eye, a changed control picture or no contact with the old camera tiles at the rail invalidates the comparison.
+
+Camera 1 can also photograph the guard's prompt. Do not ignore the feed rectangle. In a separate run of OLD only, omit the prompt mesh just while the scene draws into the tablet's picture texture. Restore it on the same pass, before drawing either eye. Keep the camera matrices and require the original observations through the first lowering. Compare three full frames per run (held, nod, lower), in each eye:
+
+- OLD to camera-only control: require real changes inside the feed but outside the direct prompt. Project the board through the security camera and then through the tilted picture plane into each eye. Require a hit on that projection, and an exact match to NEW for every changed pixel, including any filtered edge.
+- Camera-only control to NEW: require zero changes outside the original prompt, and identical RGB everywhere on lowering. Apply the same strict direct test to the other 13 pictures without a camera control.
+
+The reader also tries deliberately corrupted records. A successful recording alone is not a pass. No headset fit, comfort, hardware speed or reading distance follows from this test.
+
+MEASURED Dec 17, job 289. The OLD and NEW runs each recorded 84 draws and 16 stereo pictures. Of the 51 draws with the tablet raised, 47 had the words before (including five with a timed explanation) and none after. This is a count of draws with words, not 47 observed collisions. At the rail on step 84, the changed pixels on the actual camera buttons numbered 115 left and 119 right. On the nod at 87 the counts were 129 and 132. Both eyes changed on the buttons at the crate too. The flat control matched all 13 readings, six with both the tablet and the explanation present.
+
+The trigger at 37 set the rail deadline to 187. On turning away at 162 the raised tablet was clear. On lowering at 163, the timed line was back over the moving picture. It was still there at 186, gone at 187. The grip at the crate at 329 set its deadline to 479. After expiry, lowering while facing the crate at 525 restored only the ordinary reason. Lowering facing away at 591 showed nothing. Neither raising nor lowering changed the deadlines. The separate replacement test kept the two reasons distinct and then showed only the newer one.
+
+The first comparison failed correctly. OLD had a second, tiny image of the words inside Camera 1. The camera-only run kept all 19 readings through the first lowering, omitting the board only in camera passes at 39, 51, 63, 75 and 84. Step 84 was the last such pass for all three saved views. It accounted for all 9/10 extra left/right pixels at rest, 8/8 on the nod and 15/15 on lowering. Across 16 pairs there were six with direct changes, one with a camera-only change and nine identical. Nothing outside the two projections needed a tolerance. The final check rejected all 16 corrupted controls. The mask is test instrumentation only.
+
+The first valve setup missed the stand and never obtained the job. Use the saved stand 0.75 m from the job, not an extra 0.90 m behind it. In the 29-draw retry, both grips turned the Storage wheel. The job showed 6.0, 5.5 and 5.0 seconds left. The timed refusal reappeared at 213, expired at 306 and left the job alone. A fresh refusal at 666 was still active at 688, due to expire at 816. The first dawn sample had a body count of 706. The nominal 12 seconds × 60 steps is a bound, not the observed body count. Night 2 started without the refusal. This proves one second of a six-second repair, not completion. The job instruction still crosses the raised camera picture in both eyes at 212 (R436). See pictures 582–584. Do not treat the lowering frame or repair words as a clear feed.
+
 ## Can the grip tell a real release from a quick squeeze? (R432)
 
 The following comparison records job 285 as it was run. For the later release rule, the clean merge and its additional checks, see “An opening just before the headset stops” in this section. “Current” in the original comparison always means db24cf9b.
