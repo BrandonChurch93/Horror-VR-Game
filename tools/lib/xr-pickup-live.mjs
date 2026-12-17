@@ -1,8 +1,9 @@
-// R413: the compiled games from the two lead rehearsals. Only game fixtures for
+// R413/R433: compiled games from the lead rehearsals. Only game fixtures for
 // stands (including the transfer of a carried item). No object placement,
 // state edits, forced intent or forced results. Not a continuous route.
 // node tools/lib/xr-pickup-live.mjs checkout tag left|right drop,loss,run,still photos|trace
-// For trigger cases an extra final 2 explicitly samples a second open step.
+// For trigger cases append 1 or 2 for the open steps, then 0 or 100 to stay
+// at the handle before releasing. A held button is not necessarily a use.
 import assert from 'node:assert/strict';
 import {execFileSync as exec} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -10,14 +11,15 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const [checkout,tag,hand,list,mode='photos',resetSteps='1']=process.argv.slice(2);
+const [checkout,tag,hand,list,mode='photos',resetSteps='1',dwell='0']=process.argv.slice(2);
 assert(checkout&&/^[a-zA-Z0-9-]+$/.test(tag));
 const cases=list.split(','),photos=mode==='photos';
 assert(['left','right'].includes(hand)&&['photos','trace'].includes(mode));
-const handles=['trigger-away','trigger-through','trigger-fresh','trigger-quiet','trigger-distant','trigger-far-through','trigger-stay'];
+const handles=['trigger-away','trigger-through','trigger-fresh','trigger-quiet','trigger-distant','trigger-far-through','trigger-stay','trigger-return-down'];
 assert(cases.length&&cases.every(k=>['drop','loss','back-open','run','still','walk','queued',...handles].includes(k)));
 assert(cases.every(k=>handles.includes(k)===handles.includes(cases[0])));
 assert(resetSteps==='1'||(resetSteps==='2'&&handles.includes(cases[0])));
+assert(dwell==='0'||(dwell==='100'&&handles.includes(cases[0])));
 assert.equal(cases.length,new Set(cases).size);
 const folder=resolve('out/work/xr-pickup-'+tag),root=resolve(checkout);
 const load=f=>import(pathToFileURL(join(root,f)).href);
@@ -27,9 +29,11 @@ const sha=d=>createHash('sha256').update(d).digest('hex');
 const rev=git('rev-parse','HEAD'),tree=git('rev-parse','HEAD^{tree}');
 const pins={
   '9048fc189d1a9f5b77da6712cba778f410a26488':['04c2732204fb30b30603344ec98d0e173a8a7615','072fd3653ec8356efd59833fbf634408fd0d24c330439c0b468af0278d509b22'],
-  a54876a42c32fb8689313579f80d0d90d491a5a1:['6a037aabef11871ea5a539827eaef15d0c7fef80','845a6893cab476fde317d05ef6fd2f4dce0dc72e3318a64f51a55df98402c61a']
+  a54876a42c32fb8689313579f80d0d90d491a5a1:['6a037aabef11871ea5a539827eaef15d0c7fef80','845a6893cab476fde317d05ef6fd2f4dce0dc72e3318a64f51a55df98402c61a'],
+  b5bbc23d882ef81f6530041f5d759dc711776231:['ba5b8e36f2952a1fd421936e95e88cb7eb32655a','54f15acae700720d0ff92eea608a70458dfa73aa64c99de0fd2781e56b02ab57']
 };
-const joined=tree.startsWith('a54876a4');
+const afterLoss=tree==='b5bbc23d882ef81f6530041f5d759dc711776231';
+const joined=tree.startsWith('a54876a4')||afterLoss;
 const script=read('dist/index.html').toString().match(/src="\.\/(assets\/index-[-\w]+\.js)"/)?.[1];
 assert(script&&pins[tree]);
 function clean(){
@@ -56,7 +60,8 @@ const stand=[10.513737290753268,7.4950141107441475],where=[11.527474581506537,8.
 const view=photos?{width:1280,height:640}:{width:640,height:320};
 const init=read('node_modules/iwer/build/iwer.min.js').toString()+
   '\n;{const d=new IWER.XRDevice(IWER.metaQuest3,{stereoEnabled:true});d.installRuntime({forceInstall:true});window.__headset=d;}';
-const output={rev,tree,script,joined,mode,view,hand,light,seed,cases,stand,where,bottle,tins,head,
+const output={rev,tree,script,joined,afterLoss,mode,view,hand,light,seed,cases,stand,where,bottle,tins,head,
+  resetSteps:Number(resetSteps),dwell:Number(dwell),
   gravity:rules.hand.gravity,dt:BODY_DT,iwer:json('node_modules/iwer/package.json').version,rows:[]};
 mkdirSync(folder);
 const save=()=>writeFileSync(join(folder,'report.json'),JSON.stringify(output,null,2)+'\n');
@@ -127,7 +132,14 @@ async function test(name) {
         return {i:m.i,at:[m.x,k?.y??m.y,m.z],height:m.tall,air:m.air,broken:k?.broken,
           drawn:m.drawn,code:m.code,as:m.as,knock:m.knock,take:m.take};
       });
-      return {step:s.game.steps,asks:s.asked,views:s.views,presenting:s.presenting,phase:s.phase,source:s.source,
+      // IWER's inactive pad reports both buttons false while disconnected.
+      // It is not an open sample: the game has no such input source then.
+      // We set the buttons on each side of the gap. Real levels in it are unknown.
+      const pad=C.inputSource.gamepad;
+      const device={connected:C.connected,side:C.inputSource.handedness,
+        trigger:pad.buttons[0].pressed,squeeze:pad.buttons[1].pressed,
+        position:[C.position.x,C.position.y,C.position.z]};
+      return {step:s.game.steps,asks:s.asked,views:s.views,presenting:s.presenting,phase:s.phase,source:s.source,device,
         place:[s.game.x,s.game.z],yaw:s.game.yaw,pace:s.game.pace,handCount:s.wish.hands,grip:s.hands.left,
         seen:s.hands.leftShown,canTake:s.hands.canTake,closed:s.wish.grab,holding:s.game.holding,
         top:s.hands.heldAt,drawn:t.hand,thrown:s.thrown,objects,command:n?s.intent:null,
@@ -145,7 +157,11 @@ async function test(name) {
     // An entered hiding spot has an intentional fade and its own camera.
     assert(q.eyesApart>0&&(q.cut<.001||handle&&q.bodyPhase!=='free'));assert.equal(q.step,step);assert.equal(q.asks,asks);assert.equal(q.body,step);
     if(params.grip&&!(handle&&q.bodyPhase!=='free'))assert(q.grip&&Math.hypot(...q.grip.map((v,i)=>v-params.grip[i]))<.001,'controller did not reach '+label);
-    if(handle)console.log('handle',q.label,q.bodyPhase,q.hidden,q.trigger,q.edge?.code,q.near,q.pulses,q.command?.use,
+    assert.equal(q.device.side,hand);
+    assert.equal(q.device.connected,q.handCount===2);
+    if(params.trigger!==undefined)assert.equal(q.device.trigger,params.trigger);
+    if(params.closed!==undefined)assert.equal(q.device.squeeze,params.closed);
+    if(handle)console.log('handle',q.label,q.bodyPhase,q.hidden,q.device.trigger,q.trigger,q.edge?.code,q.near,q.pulses,q.command?.use,
       'rule',q.ruleStep,'entering',q.gettingIn,'focus',q.nearFocus);
     if(q.command)assert.equal(Object.hasOwn(q.command,'want'),joined&&q.command.grab===true);
     return q;
@@ -198,9 +214,10 @@ async function test(name) {
       // the first missing step: a queued USE can bypass the handle entirely.
       const h=nav.hides.find(o=>o.code==='H16');
       const pull=json('data/rooms.json').hall.own_things.find(o=>o.code===h.code).grip;
-      const wide=name==='trigger-distant'||name==='trigger-far-through';
-      const lost=!name.endsWith('through'),pressing=name!=='trigger-quiet';
-      const returning=pressing&&name!=='trigger-fresh',stay=name==='trigger-stay';
+      const late=name==='trigger-return-down';
+      const wide=name==='trigger-distant'||name==='trigger-far-through'||late;
+      const lost=!name.endsWith('through'),pressing=name!=='trigger-quiet'&&!late;
+      const returning=late||(pressing&&name!=='trigger-fresh'),stay=name==='trigger-stay';
       const pos=[h.ex,h.ey],far=[h.ex-.15,1.22,h.ey-(wide?.55:.3)];
       row.door={code:h.code,pos,far,pull};
       const facing=await tick('diorama',3,{stand:pos,face:pull,eye:head,pitch:-20,grip:far,closed:true,trigger:false});
@@ -212,6 +229,7 @@ async function test(name) {
       const between=await tick('between',0);
       assert(between.trigger===pressing&&!between.near&&!between.pulses&&!between.gettingIn);
       const first=await tick('first interval',1,{connect:!lost});
+      if(dwell==='100'&&first.cut<.001)await picture('first');
       const missing=await tick('interval',4);
       for(const t of [first,missing]){
         assert.equal(t.handCount,lost?1:2);
@@ -221,13 +239,21 @@ async function test(name) {
       expect(!first.command.use&&!first.pulses&&!missing.command.use&&!missing.pulses,'no use in the interval');
       expect(!missing.gettingIn&&missing.bodyPhase==='free','not entering before return');
       const at=await tick('handle',1,{connect:true,closed:true,trigger:returning,grip:stay?far:pull});
-      assert.equal(at.handCount,2);assert.equal(at.trigger,returning);
+      assert.equal(at.handCount,2);assert.equal(at.device.trigger,returning);
+      assert.equal(at.trigger,returning&&!(afterLoss&&lost));
       if(at.bodyPhase==='free'&&!at.gettingIn)assert(stay?!at.near:at.near||at.last?.code===h.code);
       expect(!at.pulses&&!at.command.use&&!at.edge?.held&&!at.gettingIn&&at.bodyPhase==='free',
         'no hiding action from the earlier press away from the handle');
-      if(at.bodyPhase==='free'&&at.cut<.001)await picture('handle');
+      if(dwell==='0'&&at.bodyPhase==='free'&&at.cut<.001)await picture('handle');
       let end=await tick('wait',18);
-      const entered=end.bodyPhase!=='free'||end.gettingIn||!!end.hidden;
+      const began=end.bodyPhase!=='free'||end.gettingIn||!!end.hidden;
+      if(dwell==='100'){
+        await tick('hold',60);
+        end=await tick('kept down',40);
+        assert.equal(end.device.trigger,returning);
+        if(end.cut<.001)await picture('waited');
+      }
+      const entered=began||end.bodyPhase!=='free'||end.gettingIn||!!end.hidden;
       row.early={use:first.command.use,entering:missing.gettingIn,edge:at.pulses,entered};
       expect(!entered&&!end.pulses&&!end.command.use,'still outside before deliberate action');
       if(!entered&&!end.pulses){
@@ -247,7 +273,7 @@ async function test(name) {
       end=await tick('rest',40);
       expect(end.pulses===1&&end.hidden===h.code&&end.bodyPhase==='hidden','one handle pulse for one actual entry to the wolf diorama');
       expect(end.holding===bottle.i,'the held jar was not released');
-      if(end.cut<.001)await picture('inside');
+      if(end.cut<.001&&(!entered||dwell==='0'))await picture('inside');
     }else if(!crossing){
       let steady=await tick('steady',6,{closed:true});inHand(steady,bottle);await picture('held');
       if(name!=='drop'){

@@ -746,3 +746,44 @@ For R413, `node tools/lib/xr-joined-hands-receipt.mjs out/work/incoming282/vr-22
 Two additional controls on the trial: use the same live script and checkout, with `OPEN right back-open trace` and `GRIPS left still,queued,walk trace`. Append these two folders to the six-folder photo comparison, in that order. For the original records: `node tools/lib/xr-pickup-pairs.mjs out/work/xr-pickup-282{p,n,q,o1,s,r,w2,w3}`. The control check matches every saved field of the photographed histories up to the change in input. It rejected seven altered copies.
 
 MEASURED 282w2, w3 and y1: an open grip on return released the jar once at 47, with zero throw speed. Its first fall was from the original place, not the position shown while tracking was lost. At the same bottle offer as the running comparison, standing still and walking both took the offered item at 93. Closing between steps while running gave a picture at 92 without a command, a refusal at 93 and a successful fresh grip at 101. These stands illustrate one crossing, not a guarantee about every walk.
+
+## Holding the trigger through a disconnect · R433
+
+Use two local test checkouts. Both have Night 156 (`20a73a5e`) and start from `f64655a8`. The earlier one pairs it with VR 225 (`70729a41`, tree `a54876a4`); the new one uses VR 226 (`8dc784b9`, tree `b5bbc23d`). Neither is the hosted game. Use the new live harness in the lead checkout against each compiled copy, not the harness in the older checkout. The checks below identify the exact local receipts; a rebuild with a new Git identity needs its own receipt.
+
+For each row run `node tools/lib/xr-pickup-live.mjs CHECKOUT TAG HAND CASES MODE OPEN WAIT`. Use an unused output tag for any new run. These are the tags of the recorded originals, not instructions to overwrite them. OPEN counts body steps; WAIT adds body steps before releasing. A separate picture without a step is part of the input. The guard is placed at the test stands, not walked continuously between rooms. Nothing forces the result of a grab, throw or hide.
+
+| Tag | Pair | Hand | Cases | Mode | Open | Wait |
+| --- | --- | --- | --- | --- | --- | --- |
+| 283h | new | left | trigger-away | photos | 1 | 100 |
+| 283i | earlier | left | trigger-away | photos | 1 | 100 |
+| 283j | new | right | trigger-distant | photos | 1 | 100 |
+| 283k | earlier | right | trigger-distant | photos | 1 | 100 |
+| 283l | new | left | trigger-distant,trigger-quiet,trigger-stay,trigger-fresh | trace | 1 | 0 |
+| 283m | new | right | trigger-away,trigger-return-down | trace | 1 | 0 |
+| 283n | new | left | trigger-through,trigger-far-through | trace | 1 | 0 |
+| 283o | new | left | trigger-through,trigger-far-through | trace | 2 | 0 |
+| 283p | new | left | drop,run | trace | 1 | 0 |
+| 283q | new | right | loss,back-open | trace | 1 | 0 |
+
+Compare physical pad input, the game's reading of it, the command at the next body step, the handle signal, and the hiding state separately. A disconnected emulator pad reads false even though the controller supplied no release. A new signal must wait for a real reading of up, then down. The start of entering is not the instant the request was sent.
+
+MEASURED in the four photo runs: pressing 30 cm from the entry line (not the handle), the earlier pair asked to hide on the first missing step, 28. It was entering by 32 without a handle signal. At 55 cm, the earlier pair first signalled on the return at 33. The new pair stayed outside through 151 in both runs. Opening at 152 and pressing at 153 gave one signal. By 253 the player was inside the wolf diorama. At the same wait point the earlier pictures show the inside and the new pictures show the outside.
+
+For the jar, compare the drawn centre to the object's base plus half its height. At step 28, before either body has moved, project centre minus body onto right and forward using the recorded yaw. Both hands put it 25 cm left and 40 cm forward. This moves it 73.6 cm or 97.2 cm from the two respective poses. It is not a throw or a different trigger result. Check a continuously connected hand and a return to the same off-handle pose as controls.
+
+Read the local traces with `node tools/lib/xr-loss-pairs.mjs out/work photos` (four photo runs) or omit `photos` for all rows plus the recorded pickup controls 282n, 282o1, 282r and 282w2. An exit 2 in a completed live run marks a gameplay failure, not permission to skip comparing the row. A missing or incomplete run must never count as a failure reproduced.
+
+For the scripted controller histories, run `tools/xrheld.mjs` on the new pair three times: `--name=joined283`, `--name=before283 --xr=70729a413eb72e37aac820c5a497c88f00270bbb` and `--name=build283 --xr=f64655a8f9e2dbc21d445d863c135f4d256c4970`. The negative comparisons substitute six XR modules, **not** the body. Also run xrjoin, xrwant, xranchor, xrgone, xrback and xrenter there with the joined name. Retain the JSON compressed losslessly, without changing the originals. The receipt reader is `node tools/lib/xr-use-loss-replay.mjs out/work/incoming283/vr-226 out/work/pair283/out/work out/work/pair282/out/work out/work/incoming282/vr-225`. For 866, use the zero-based picture indices in lead 877. Do not substitute the browser's step numbers.
+
+For the independent N3 shape check, use `node tools/lib/bottle-limit-receipt.mjs out/work/incoming283/play-266` with the trial objects available locally. It reads triangles, dimensions, placement and the supplied program-key comparison. It is not a performance run, headset reading or approval to replace the jar.
+
+Use three distinct controls for the next hand change:
+
+- Disconnect the controller, including once for a picture between body steps. Keep the object, discard an unused trigger action, stay outside until an observed release and a new press. From inside, keep an intended exit possible.
+- Leave the controller connected but remove its pose on the step that would consume a tap. The button is still real. A player outside cannot reach a pull without a located hand; a player already hidden can still ask to leave. The outside case is still wrong in 283. Preserve that failing comparison.
+- Keep both controller and pose. After a continuous hold, compare one released body step with two before a new press. In 283n the first is missed at both distances; in 283o the second works. Do not turn two steps into a requirement or change the game's timestep to satisfy the test.
+
+Before the Film check in a separate checkout, compare its public file list to the prepared working copy, including the ignored `public/tex/*/*_2k.jpg` derivatives. Verify their contents and the local navigation table. Keep the result file `out/determinism.json` independent. Check the actual merge revision in the results, not the id on a rehearsal. A timeout waiting for readiness supplies no frame evidence.
+
+MEASURED on the accepted merge db24cf9b: the compiled game matched the tested pair apart from the revision and generated filename. The five court-sweep samples matched the earlier Film readings, including reverse order and a fresh page. Live start and walk, autopilot, capture, four distinct stand-in pictures and ten scripted fault cases passed. Use the earlier pair as a negative control only. Neither of the two pictures for this comparison shows a physical Quest or the hosted desktop build.
