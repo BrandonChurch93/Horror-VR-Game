@@ -1,5 +1,5 @@
 {
- "before": "beca7f33",
+ "before": "fe4589d8",
  "boxTall": 0.3,
  "things": [
   {
@@ -17667,7 +17667,7 @@
  },
  "checks": [
   {
-   "check": "the body as it was before the change is read from git (beca7f33) and is another file than the one now",
+   "check": "the body as it was before the change is read from git (fe4589d8) and is another file than the one now",
    "ok": true
   },
   {
