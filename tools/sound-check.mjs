@@ -2,7 +2,7 @@
 // The check of the sound that needs no ears. Opens a blank page of the dev server in the test browser, feeds scripted
 // steps (tools/sound-cases.js, written to the table of src/game/SOUNDS.md) through the real sound core into an
 // OfflineAudioContext, and measures what a listener would get. Prints PASS or FAIL per line; writes out/sound-check.json.
-//   --only music,sides   run some parts only (the parts of tools/sound-cases.js, and `takes`, `live`, `twin`, `night`, `others`, `cues`)
+//   --only music,sides   run some parts only (the parts of tools/sound-cases.js, and `takes`, `live`, `life`, `twin`, `night`, `others`, `cues`)
 //   --seed 16 --skill careless --slow 4   the night of the last part: which one the scripted player plays, and how many times slower
 //                                          the page's processor is made (--speed 30: many body steps a picture instead)
 import fs from 'node:fs';
@@ -301,6 +301,169 @@ const TWIN = async (ears) => {
   return { jumps: jumps.length, made: window.__echoMs ?? [], own, overran: facts.lateSteps, rate: ctx.sampleRate, steps: COUNT, seconds: COUNT * dt, late, first: given[0].n, blocksOff: (slide - (first - off)) / 128, played: facts.played['knock.N9'] ?? 0, missing: facts.missing, dropped: facts.dropped,
     whole: { live: dB(whole.live), left: dB(whole.left), top: whole.top }, rooms };
 };
+// ---- life: the whole life of the way in (src/audio/index.js): stop() ends it once and for good, and nothing after it
+// (a second stop, rest() either way, the page hidden and shown, a key, a click, a touch, steps of the game, a level)
+// may ask anything of the closed clock, start a timer or a picture, play a step, or leave a refused promise behind.
+// The page counts what is asked: every timer set and cleared, every picture asked for, every suspend(), resume() and
+// close() of the sound's clock, every refused promise nobody took and every error. Nothing here waits on seconds: the
+// waits are pictures of the page, the state of the sound's clock, and a step's quarter second on the sound's own clock.
+// "Hidden" is the page's own word made to say so, with the browser's event sent after it (the test browser has no
+// second tab to go to): STATED, not a real hidden tab.
+const LIFE = SETUP + `
+  const L = window.__life = { timers: 0, cleared: 0, rafs: 0, refused: [], errors: [], asked: { suspend: 0, resume: 0, close: 0 } };
+  const si = window.setInterval, ci = window.clearInterval, ra = window.requestAnimationFrame.bind(window), ids = new Set();
+  window.setInterval = function (...a) { const id = si.apply(window, a); L.timers++; ids.add(id); return id; };
+  window.clearInterval = function (id) { if (ids.delete(id)) L.cleared++; return ci.call(window, id); };
+  window.requestAnimationFrame = function (f) { L.rafs++; return ra(f); };
+  window.addEventListener('unhandledrejection', (e) => L.refused.push(String(e.reason)));
+  window.addEventListener('error', (e) => L.errors.push(String(e.message)));
+  for (const k of ['suspend', 'resume', 'close']) { const f = AC.prototype[k]; AC.prototype[k] = function () { L.asked[k]++; return f.call(this); }; }
+  window.__pics = (n) => new Promise((r) => { const f = () => (n-- > 0 ? ra(f) : r()); f(); });
+  window.__until = (fn, most = 1800) => new Promise((r) => { const f = () => (fn() || most-- <= 0 ? r(!!fn()) : ra(f)); f(); });
+  window.__state = (want) => window.__until(() => window.__ctx.state === want);
+  window.__steps = async (n) => {
+    for (let i = 0; i < n; i++) {
+      const c = window.__ctx, t = c && c.state === 'running' ? c.currentTime + 0.25 : -1;
+      window.__step();
+      await (t < 0 ? window.__pics(4) : window.__until(() => c.state !== 'running' || c.currentTime >= t));
+    }
+  };
+  window.__hide = (h) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+  window.__count = () => {
+    const f = window.__live.sound.facts();
+    return { made: window.__made, state: window.__ctx ? window.__ctx.state : 'none', context: f.context, stopped: f.stopped ?? null, steps: f.steps, loops: f.loops ? f.loops.length : 0,
+      played: JSON.stringify(f.played ?? {}), letGo: f.letGo, level: f.level, timers: L.timers, live: L.timers - L.cleared, rafs: L.rafs, asked: { ...L.asked }, refused: L.refused.slice(), errors: L.errors.slice() };
+  };
+  window.__top = async (n) => { let p = 0; for (let i = 0; i < n; i++) { await window.__steps(1); p = Math.max(p, window.__peak()); } return p; };
+`;
+async function life() {
+  const out = {}, err0 = errors.length;
+  const same = (x, y) => x.asked.suspend === y.asked.suspend && x.asked.resume === y.asked.resume && x.asked.close === y.asked.close;
+  const asked = (c) => `${c.asked.suspend} suspend, ${c.asked.resume} resume, ${c.asked.close} close`;
+  const clean = (...cs) => cs.every((c) => !c.refused.length && !c.errors.length);
+  const bad = (...cs) => { const b = cs.flatMap((c) => [...c.refused, ...c.errors]); return b.length ? ': ' + b.slice(0, 2).join(' | ').slice(0, 200) : ''; };
+  const started = async (p, n = 8) => {
+    await p.evaluate(ATTACH);
+    await p.waitForFunction(() => window.__live.sound.facts().made, null, { timeout: 60000 });
+    await p.keyboard.press('KeyW');
+    await p.waitForFunction(() => window.__live.sound.ready(), null, { timeout: 10000 });
+    await p.evaluate((k) => window.__steps(k), n);
+  };
+  // everything that can come after a stop: both rests twice, hidden and shown, a key, a click, a touch, steps, a level, a stop
+  const later = async (p) => {
+    await p.evaluate(() => { const s = window.__live.sound; s.rest(true); s.rest(false); s.rest(true); s.rest(false); window.__hide(true); window.__hide(false); });
+    await p.keyboard.press('KeyW'); await p.mouse.click(200, 200);
+    return p.evaluate(async () => {
+      const s = window.__live.sound; let threw = '';
+      window.dispatchEvent(new Event('touchend')); window.dispatchEvent(new Event('pointerdown'));
+      await window.__steps(4);
+      try { s.level(0.5); s.level(1); s.ready(); s.stop(); } catch (e) { threw = String(e); }
+      await window.__pics(30);
+      return { ...window.__count(), threw };
+    });
+  };
+
+  // 1. stopped before the first key or click
+  {
+    const p = await open('', LIFE); await p.evaluate(ATTACH);
+    const a = await p.evaluate(async () => { await window.__steps(4); return window.__count(); });
+    await p.evaluate(() => { const s = window.__live.sound; s.stop(); s.stop(); });
+    const b = await later(p); await p.close();
+    out.before = { a, b };
+    say({ ok: b.made === 0 && b.context === 'not started' && b.stopped === true && b.timers === a.timers && b.rafs === a.rafs && same(a, b) && b.asked.close === 0 && b.steps === 0 && !b.threw && clean(a, b),
+      name: 'life: stop() before the first key or click, twice: no sound clock is ever made, whatever comes after',
+      detail: `after two stops, then rest(true), rest(false) twice over, the page hidden and shown, a key, a click, a touch, 4 steps, a level and a third stop, 30 pictures on: ${b.made} sound contexts made (state "${b.context}"), ${b.timers - a.timers} timers and ${b.rafs - a.rafs} pictures asked for by the sound, ${asked(b)} asked of a clock, ${b.steps} steps played, ${b.refused.length} refused promises, ${b.errors.length} errors${b.threw ? ', threw ' + b.threw : ''}${bad(a, b)}` });
+  }
+  // 2. stopped while the night sounds
+  {
+    const p = await open('', LIFE); await started(p);
+    const a = await p.evaluate(() => window.__count());
+    const [mid, b] = await p.evaluate(async () => {
+      const s = window.__live.sound; s.stop(); const m = window.__count(); s.stop();
+      await window.__state('closed'); s.stop(); await window.__pics(30);
+      return [m, window.__count()];
+    });
+    const c = await later(p); await p.close();
+    out.active = { a, mid, b, c };
+    say({ ok: a.state === 'running' && a.loops > 0 && a.live === 1 && b.state === 'closed' && b.stopped === true && b.asked.close === 1 && b.asked.suspend === a.asked.suspend && b.asked.resume === a.asked.resume && b.live === 0 && b.rafs === mid.rafs && b.made === 1 && clean(a, b),
+      name: 'life: stop() while the night sounds, three times: the clock is closed once, the timer and the pictures of the sound end',
+      detail: `before: "${a.state}", ${a.loops} loops held, ${a.steps} steps played, ${a.live} timer running; after stop(), stop(), the clock closed, stop() and 30 pictures: "${b.state}", close() asked ${b.asked.close} time, ${b.live} timers running (${b.timers} set, ${b.cleared ?? b.timers - b.live} cleared), ${b.rafs - mid.rafs} pictures asked for by the sound since the first stop, ${b.refused.length} refused promises, ${b.errors.length} errors${bad(a, b)}` });
+    say({ ok: c.state === 'closed' && same(b, c) && c.made === 1 && c.timers === b.timers && c.live === 0 && c.rafs === b.rafs && c.steps === a.steps && c.played === a.played && !c.threw && clean(c),
+      name: 'life: after that stop, rest(true) and rest(false), the page hidden and shown, a key, a click, a touch and steps of the game start nothing',
+      detail: `rest(true), rest(false) twice over, hidden and shown, a key, a click, a touch, 4 steps, a level, a stop, 30 pictures on: the clock is "${c.state}" and was asked ${asked(c)} (as before: ${asked(b)}), ${c.made} context made in all, ${c.timers - b.timers} new timers, ${c.rafs - b.rafs} new pictures asked for, ${c.steps - a.steps} more steps played (${c.steps} as at the stop), no cue played again: ${c.played === a.played}, ${c.refused.length} refused promises, ${c.errors.length} errors${c.threw ? ', threw ' + c.threw : ''}${bad(c)}` });
+  }
+  // 3. stopped while resting (the headset off), and then told to wake: the case of the VR builder's note (R420)
+  {
+    const p = await open('', LIFE); await started(p, 4);
+    const [a, b] = await p.evaluate(async () => {
+      const s = window.__live.sound; s.rest(true); await window.__state('suspended'); const a = window.__count();
+      s.stop(); await window.__state('closed'); s.rest(false); s.rest(true); s.rest(false); await window.__pics(30);
+      return [a, window.__count()];
+    });
+    await p.close(); out.resting = { a, b };
+    // 4. stopped while the page is hidden, and then shown
+    const q = await open('', LIFE); await started(q, 4);
+    const [h, v] = await q.evaluate(async () => {
+      window.__hide(true); await window.__state('suspended'); const a = window.__count();
+      window.__live.sound.stop(); await window.__state('closed'); window.__hide(false); window.__hide(true); window.__hide(false); await window.__pics(30);
+      return [a, window.__count()];
+    });
+    await q.close(); out.hidden = { h, v };
+    say({ ok: a.state === 'suspended' && b.state === 'closed' && b.asked.close === 1 && b.asked.resume === a.asked.resume && b.asked.suspend === a.asked.suspend && b.live === 0 && clean(a, b)
+        && h.state === 'suspended' && v.state === 'closed' && v.asked.close === 1 && v.asked.resume === h.asked.resume && v.asked.suspend === h.asked.suspend && v.live === 0 && clean(h, v),
+      name: 'life: stopped while resting and then told rest(false); stopped while hidden and then shown: the closed clock is not woken, nothing is refused',
+      detail: `resting ("${a.state}"), stop(), then rest(false), rest(true), rest(false): "${b.state}", ${b.asked.resume - a.asked.resume} resume and ${b.asked.suspend - a.asked.suspend} suspend asked after the stop, ${b.refused.length} refused promises, ${b.errors.length} errors; hidden ("${h.state}"), stop(), then shown, hidden, shown: "${v.state}", ${v.asked.resume - h.asked.resume} resume and ${v.asked.suspend - h.asked.suspend} suspend asked after the stop, ${v.refused.length} refused promises, ${v.errors.length} errors${bad(a, b, h, v)}` });
+  }
+  // 5. stopped in the very turn of the first key: the clock is made, asked to start and closed at once
+  {
+    const p = await open('', LIFE); await p.evaluate(ATTACH);
+    await p.waitForFunction(() => window.__live.sound.facts().made, null, { timeout: 60000 });
+    await p.evaluate(() => window.addEventListener('keydown', () => window.__live.sound.stop(), { once: true }));
+    await p.keyboard.press('KeyW');
+    const a = await p.evaluate(async () => { await window.__state('closed'); await window.__pics(30); return window.__count(); });
+    const b = await later(p); await p.close();
+    out.atOnce = { a, b };
+    say({ ok: a.made === 1 && a.state === 'closed' && a.asked.close === 1 && a.live === 0 && same(a, b) && b.made === 1 && b.timers === a.timers && b.rafs === a.rafs && b.steps === 0 && !b.threw && clean(a, b),
+      name: 'life: stop() in the turn of the first key itself: the clock is made and closed once, and nothing after it',
+      detail: `the key made ${a.made} context, asked ${asked(a)}; "${a.state}", ${a.live} timers running; then both rests, hidden and shown, a key, a click, a touch, 4 steps, 30 pictures: ${asked(b)}, ${b.timers - a.timers} new timers, ${b.rafs - a.rafs} new pictures asked for, ${b.steps} steps played, ${b.refused.length + a.refused.length} refused promises, ${b.errors.length + a.errors.length} errors${bad(a, b)}` });
+  }
+  // 6. and with no stop at all, everything goes on as it did: hidden and shown, rest and wake, the two together, a lost focus
+  {
+    const p = await open('', LIFE); await started(p);
+    const r = await p.evaluate(async () => {
+      const s = window.__live.sound, C = window.__count, o = {};
+      o.top0 = await window.__top(8); o.a = C();
+      window.__hide(true); await window.__state('suspended'); window.__step(); o.hid = C();
+      window.__hide(false); await window.__state('running'); await window.__steps(4); o.shown = C();
+      s.rest(true); await window.__state('suspended'); window.__step(); o.rest = C();
+      s.rest(false); await window.__state('running'); await window.__steps(4); o.woke = C();
+      // resting and hidden at once: only when both are over does the clock go on
+      s.rest(true); await window.__state('suspended'); window.__hide(true); window.__hide(false); await window.__pics(20); o.restShown = C();
+      window.__hide(true); s.rest(false); await window.__pics(20); o.hidWoke = C();
+      window.__hide(false); await window.__state('running'); await window.__steps(4); o.both = C();
+      // the window loses its focus and has it again: the sound does not listen to that
+      window.dispatchEvent(new Event('blur')); await window.__steps(2); o.blur = C(); window.dispatchEvent(new Event('focus')); await window.__steps(2);
+      o.top1 = await window.__top(8); o.z = C();
+      return o;
+    });
+    await p.close(); out.ordinary = r;
+    const n0 = r.a.loops;
+    say({ ok: r.a.state === 'running' && n0 > 0 && r.hid.state === 'suspended' && r.hid.loops === 0 && r.hid.letGo.hidden === 1 && r.hid.steps === r.a.steps && r.shown.state === 'running' && r.shown.loops === n0
+        && r.rest.state === 'suspended' && r.rest.loops === 0 && r.rest.letGo.rest === 1 && r.rest.steps === r.shown.steps && r.woke.state === 'running' && r.woke.loops === n0
+        && r.restShown.state === 'suspended' && r.hidWoke.state === 'suspended' && r.both.state === 'running' && r.both.loops === n0
+        && r.blur.state === 'running' && r.blur.loops === n0 && same(r.both, r.z) && r.z.state === 'running' && r.z.loops === n0 && r.z.stopped === false
+        && r.z.level === r.a.level && r.top0 > 1e-3 && r.top1 > 1e-3 && r.z.made === 1 && r.z.live === 1 && r.z.asked.close === 0 && clean(r.z),
+      name: 'life: with no stop, all goes on as before: hidden and shown, rest and wake, both at once, a lost focus; the loops go and come back, the level stays',
+      detail: `${n0} loops held; hidden: "${r.hid.state}", ${r.hid.loops} loops, a step then is not played; shown: "${r.shown.state}", ${r.shown.loops} loops 4 steps on; rest(true): "${r.rest.state}", ${r.rest.loops} loops; rest(false): "${r.woke.state}", ${r.woke.loops} loops 4 steps on; resting and shown again: "${r.restShown.state}"; hidden and told to wake: "${r.hidWoke.state}"; neither: "${r.both.state}", ${r.both.loops} loops; focus lost: "${r.blur.state}", ${r.blur.loops} loops, nothing asked of the clock; in all ${asked(r.z)}, ${r.z.made} context, ${r.z.live} timer running; level ${r.a.level} then ${r.z.level}; highest sample at the way out over 8 steps ${r.top0.toFixed(3)} at first, ${r.top1.toFixed(3)} at the end; ${r.z.refused.length} refused promises, ${r.z.errors.length} errors${bad(r.z)}` });
+  }
+  const mine = errors.slice(err0);
+  say({ ok: !mine.length, name: 'life: the browser itself reports no error and no refused promise in any of these six pages', detail: mine.length ? mine.slice(0, 4).join(' | ').slice(0, 400) : 'none (the test browser\'s own list of page errors, which takes in a promise refused and not taken, and of errors written to its console)' });
+  results.life = out;
+}
 async function twin() {
   let r = null, tries = 0; const t0 = Date.now();
   do {
@@ -507,6 +670,7 @@ async function keptFile() {
 }
 if (!only || only.includes('takes')) { try { await keptFile(); } catch (e) { say({ ok: false, name: 'the kept file\'s part ran', detail: String(e).slice(0, 600) }); } }
 if (!only || only.includes('live')) { try { await live(); } catch (e) { say({ ok: false, name: 'the live part ran', detail: String(e).slice(0, 600) }); } }
+if (!only || only.includes('life')) { try { await life(); } catch (e) { say({ ok: false, name: 'the life part ran', detail: String(e).slice(0, 600) }); } }
 if (!only || only.includes('twin')) { try { await twin(); } catch (e) { say({ ok: false, name: 'the twin part ran', detail: String(e).slice(0, 600) }); } }
 if (!only || only.includes('night')) { try { await night(); } catch (e) { say({ ok: false, name: 'the night part ran', detail: String(e).slice(0, 600) }); } }
 // (`--only others` runs the two other nights alone; a night named with --seed or --skill is played alone)
