@@ -696,3 +696,53 @@ MEASURED Dec 17, 281y5–y6, R428. Different trial from the controller work. Wit
 Read the marker and hem from the recorded pictures at the ten distances. Cast rays with Three.js against the remaining east box, from 720 free foot positions at seven eye heights, two head directions and two eye offsets, to 27 points on the handle. Count foot positions separately from rays. For the use test measure from the feet to the entrance in the navigation data, not to the handle, as in `src/game/body.js`. At rest 2,394 straight and 2,226 turned rays hit the east post. All ten sets of counts match both records for that post. Across the stroke 11 foot positions had intersections. The nearest to the entrance was 1.5182 m. None was inside the 1.30 m use radius.
 
 The side view still fails. This does not mean the handle is invisible from every angle or that all in-range views are clear. The arithmetic centres the head above the feet and cannot show lean, the cloth, the glove or a change between pictures. The four supplied flat pictures show a green top bar with a free end and no VR handle. On a joined build check both eyes at the first picture, first step, on approach, on contact, during the pull, on release, at catch and after reset. Keep hand-off, keyboard, shut, inside and other-spot controls.
+
+## Can the hand pick up a different object from the one it offers?
+
+MEASURED Dec 17, job 282, R413. Separate the desktop finding (R431), the new hand in VR and the way the objects look (R408). The changes described here are local trials. No game change from this check is on build.
+
+For the rendered VR comparisons use the two compiled rehearsals. The earlier tree 9048fc18 is the tree of the accepted 96495afd merge. The later tree a54876a4 combines VR 224 (249d9614) and Night 156 (20a73a5e) on f64655a8. Joining it must keep the repair change in things.js. The lead's temporary commits 04c27322 and 6a037aab are local only. The browser check pins each revision, tree and served script, and refuses dirty game files. Load the tracked public files, not an extra cache of Film textures.
+
+With the original working directories, run `node tools/lib/xr-pickup-live.mjs out/work/pair282 NEW left run photos`, choosing a new tag for each attempt. Use out/work/entry281 for the earlier version. Compare drop with the left hand, run with the left hand, loss with the right. Enter the actual compiled game and immersive session in IWER. Record both eyes, requests, actual body steps, motions and item numbers. The game supplies the stands. It is not a walk between the rooms. After a change of stand draw one view without stepping and check the rig before positioning the controller. Exit 1 means incomplete evidence; exit 2 means a completed comparison found a failure. Do not count a setup error as a refusal.
+
+At seed 1 take the paint tins at 23, carry them to the controlled dock stand, lower and release at 55 and let them settle. Both objects must be intact. The hand is within the pickup distance of the bottles alone. Check that the bottles are also nearer to the body on 92, then that the tins are nearer on 93 after one running step. The old game takes the tins, though it offered bottles. In the trial the hand names N3, the body takes nothing and the closed hand does not retry at 98. Open it over N7. A new squeeze takes the tins at 101. A refusal is not a successful pickup.
+
+For the jar compare the height of the bottom in the last carried picture with the first fall, not the centre of the model or the position of the glove. Use the measured prop height and subtract one step of gravity from the starting position. With a steady grip, both versions show the same jar. One releases it from the grip (up 29.73 cm in the first step); the other from the bottom (down 0.27 cm). Verify where it is five steps later and that it breaks. With the right hand remove the entire controller, not just the pose, for steps 30–46. The earlier game drops the jar at 30. The trial retains it, moves it to a fallback beside the body and restores the starting view at 47. It releases on opening at 48. Check the displacement as well as the fact of possession.
+
+The six browser folders in order are `out/work/xr-pickup-282{p,n,q,o1,s,r}`. Compare with `node tools/lib/xr-pickup-pairs.mjs` followed by the expanded paths. For the scripted controls use `node tools/lib/xr-pickup-receipt.mjs out/work/incoming282/vr-222 out/work/pair282/out/work out/work/entry281/out/work`. Count earlier or later bumps separately. For the pictures and program counts in the independent shape trial use `node tools/lib/pickup-shapes-receipt.mjs out/work/incoming282/play-263/receipts out/work/grab-desktop-280h/trace.json`. The original four unlocated N7 matrices cannot be recovered by loosening a tolerance. Use a place index in the next trace. The original raw data and compiled tests are working records, not downloads in the public tree.
+
+## Does losing a controller pull the wolf door?
+
+MEASURED Dec 17, R433, seed 8, left hand holding N3. Place the feet at H16. Never set the body phase, hide flags or output. The centre line of the entry and the actual three-dimensional handle are different things. Press off the handle on step 27. Keep the trigger down for a separate picture without stepping. Remove the whole controller on the next step, keep it absent through 32, then reconnect at the pull. Read the command at 28, rule update by 32, handle at 33, body at 51 and hidden spot after the entry has finished. A later request during a fade is not another entry.
+
+- At 30 cm off the line, inside general use range but well outside the handle, the trial produces a use on 28 with no hand and starts entering by 32 with zero handle pulses. Leaving the hand away from the pull on return and releasing the trigger before return are distinct controls.
+- At 55 cm there is no use on 28. The old press instead takes the handle on return with the trigger still down. No new press occurred. In both cases compare the same button history with the controller continuously present.
+- With no earlier press, lose and reconnect the hand. Trigger at the handle at 53. Expect exactly one pulse, the same jar, and H16 by the end. Compare opening for one vs two steps after an uninterrupted hold. Count a missed new press even when there was no unwanted early one.
+
+Read `way.step` alongside the fallback in `src/xr/input.js`: a missing hand can leave the earlier trigger position available to ordinary use. A return can also look like a new down edge. This is a reason to test both paths, not permission to weaken hand reach, remove controls, change the rule clock or suppress all fresh presses. The rate on a physical headset is UNKNOWN.
+
+Use the exact recorded tree, not the name of the current branch. In the commands here, the earlier compiled game is tree 9048fc18 and the trial is a54876a4. From the repo root with those local builds available, substitute a new tag for each run. The left hand holds the jar and the right holds the light.
+
+```sh
+node tools/lib/xr-pickup-live.mjs out/work/pair282 NEAR left trigger-away,trigger-through,trigger-quiet trace
+node tools/lib/xr-pickup-live.mjs out/work/pair282 FAR left trigger-distant,trigger-far-through,trigger-stay,trigger-fresh trace
+node tools/lib/xr-pickup-live.mjs out/work/entry281 OLD left trigger-away,trigger-distant,trigger-through trace
+node tools/lib/xr-pickup-live.mjs out/work/pair282 LONG left trigger-through trace 2
+node tools/lib/xr-trigger-loss-receipt.mjs out/work/xr-pickup-{NEAR,FAR,OLD,LONG}
+```
+
+MEASURED 282u1, u2, w, w1, x1. The original folder suffixes are 282u1, 282u2, 282w and 282w1. All 11 histories completed. The first three runs exited 2 for failed gameplay checks; the fourth exited 0. The receipt checks what happened, not whether it was desirable. It compares matched prefixes, first absent step, change of rule state, return position, pulse count, next command, retained object and final hiding spot. It rejected 11 altered copies. Do not count the abandoned first attempt 282u: it assumed a handle would be present even after entry had started.
+
+| Trigger history | Earlier game | Trial |
+| --- | --- | --- |
+| 30 cm, held, controller gone at 28 | Dropped jar and started entry without the hand | Kept jar and started entry without the hand, even returning off the pull or with the trigger up |
+| 55 cm, held, controller gone at 28 | Dropped jar and stayed outside until a fresh grip at 53 | Kept jar but took the pull on return at 33 without another press |
+| 30 cm, no loss, up at 52 then down at 53 | Missed the press, outside at 153 | Same miss; the 55 cm control also missed |
+| 30 cm, no loss, up at 52 and 53, down at 54 | Not tested | One pulse, hidden at 154 |
+| No earlier trigger press, controller gone at 28 | Not tested | Fresh trigger at 53, one pulse, hidden at 153 |
+
+For R413, `node tools/lib/xr-joined-hands-receipt.mjs out/work/incoming282/vr-225 out/work/pair282/out/work` checks the original five scripted suites and a separate joined-hand sequence. Its 8,604 samples are state readings, not headset screenshots. For a drop on the earlier browser build the object's airborne flag is absent, not false. Check the flag only where present in the newer schema, and recompute both trajectories using positions and gravity in both builds.
+
+Two additional controls on the trial: use the same live script and checkout, with `OPEN right back-open trace` and `GRIPS left still,queued,walk trace`. Append these two folders to the six-folder photo comparison, in that order. For the original records: `node tools/lib/xr-pickup-pairs.mjs out/work/xr-pickup-282{p,n,q,o1,s,r,w2,w3}`. The control check matches every saved field of the photographed histories up to the change in input. It rejected seven altered copies.
+
+MEASURED 282w2, w3 and y1: an open grip on return released the jar once at 47, with zero throw speed. Its first fall was from the original place, not the position shown while tracking was lost. At the same bottle offer as the running comparison, standing still and walking both took the offered item at 93. Closing between steps while running gave a picture at 92 without a command, a refusal at 93 and a successful fresh grip at 101. These stands illustrate one crossing, not a guarantee about every walk.
