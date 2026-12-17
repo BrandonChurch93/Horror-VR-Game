@@ -21,6 +21,30 @@ Main path before integration 206: build 507d42a, local Chromium/Playwright, Dec 
 - Check Loading dock lighting from beside the packing bench, both Play tiers, and joined versus separate unlit surfaces. Keep failed visibility rows in the record.
 - Gate, room index, two-sample deterministic Film captures (all five reference hashes), balance, browser smoke, interaction flow, static production build. Do not enable a public address without approval.
 
+## Staff room phone in use · R392
+
+- Before the change: on the private beca7f3 build the framed title leads to the office with the flashlight lit. At the earlier 30 cm position the red hand light did not give enough contrast in the held-phone check. The ring, the handset before pickup, and the VR grab are separate checks.
+- Trigger the phone fault on seed 6 in a short fixture. With room lights and flashlight off, face the handset, stand still and hold E. Check that only one handset moves. Read both real colours of the fault marker in the drawing, save both pairs with and without the handset, then use F for the beam comparison. Never treat a missing room-light reading as lights off.
+- While the repair is active, the half-candela lamp should be 15 cm from the grip toward the player's eye. Let go before the repair finishes: the fault must remain broken and the hand lamp go out. Hold again: the repair should finish, the tell-tale turn green and the lamp stay off. Repeat at desktop and Quest graphics; neither is a hardware run.
+- Check the same keyboard action in the private package before promoting it. Retest startup, Settings at narrow width, movement, drag, flashlight, tablet and the prop interaction. A successful repair does not certify that the phone can be found before pickup.
+
+### Check the aisle without letting go of the phone
+
+Build and pack the game as described in the next section. Run from the repo root, one command at a time. Supply the exact short game revision reported by the package, not the revision of a later records commit. Use a new label instead of reusing a run directory.
+
+```sh
+rev=7fb104e
+node tools/lib/phone-aisle-check.mjs "$rev" unique1
+dir="out/work/QA-preview-aisle-$rev-unique1"
+node tools/lib/phone-aisle-check.mjs "$rev" --verify "$dir/result.json"
+node tools/lib/figure-contrast.mjs "$dir/03-aisle.png" "$dir/04-aisle-empty.png" "$dir/04-aisle-empty-repeat.png"
+node tools/lib/figure-contrast.mjs "$dir/05-beam.png" "$dir/06-beam-empty.png" "$dir/06-beam-empty-repeat.png"
+```
+
+The first command runs desktop graphics in a 960 × 540 restricted frame. It starts from the title, delays wakes, schedules one fault and puts the guard at [42.95, 1.60] facing the phone. The Statue at [43.65, 6.15] is posed, not hunting. E, mouse drag and F are browser inputs. Check for one handset, increasing repair time during the turn and no unexpected movement, throw or mouse lock. On release, progress must stop and the red glow on the wall must go out. The small fault marker stays red until the repair finishes, then turns green.
+
+The saved-state replay does not draw new pictures. It rejects missing light readings and mismatched poses or steps. Inspect the lossless pairs separately, including the repeated empty image. In the contrast report read `original.contrast` at the standard grid and `invalidCount` for background instability. A successful command alone is not a visibility pass. The fifteen other grid offsets measure sensitivity, not recognition. This is neither a test of finding the phone nor a headset or chase test.
+
 ## Reproduce a private desktop preview
 
 Run in the repo root. The staging directory is a disposable, private copy for the hosted frame. Only that directory should be uploaded, never the repo, the working logs, or the normal production build. Keep the resulting address out of public records. The build lead serializes each command with the single heavy job slot in `kit/TEAMS.md`.
