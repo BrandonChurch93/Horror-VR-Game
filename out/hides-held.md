@@ -22,9 +22,9 @@ Since when, by the history of this file (`git log -- out/hides-held.md`): the fi
 - A cell reads: squares that count (squares that differ at all) by their mean difference, then the answer. A square counts when it differs by more than 12 of 255. It differs at all when it differs by more than 2.
 - The line: 12 squares or more that count, and by 16 or more. "yes": made out. "NO": something of it is in the picture, under the line. "not in the picture": no square differs at all, so the stand-in is not in view from the spot at that place.
 - At the line (ruled Dec 14, 1:38 AM and 2:58 AM MT): each answer is judged by its own numbers, with the same two margins. The line is at the line where the mean of all is within 0.2 of 16, or the squares that count are within 1 of 12. The second answer is at its line where the strongest 12 is within 0.2 of 16, or the squares that count are within 1 of 12. 0.2 and 1 are the most a cell moved when 96 cells were taken a third time.
-- The tool writes the reading for step 8 itself from this bundle on (`atTheLineSecond`, `countsForStep8` in each row it measures). The rows of the table were measured before that; the record makes their reading from each row's own numbers by the same rule. Checked on every row of this record that the changed tool measured (1195 rows: the 5 of `rowsOfTheChangedToolWithItsOwnReadingForStep8` on d235f27 and the rows of night-33): the tool's own three marks and the record's agree in 1195 of 1195. The 5 of d235f27, beside the table as it stood then: H11 Sentry box, desktop, Statue at 6 m: 24 (237) by 15.8, strongest 12 18.4; the line NO (at the line), the second answer yes, for step 8 made out; the same figures as the cell of the table. H18 Gilded shrine in the tomb, desktop, Statue at 6 m: 12 (250) by 37.3, strongest 12 37.3; the line yes (at the line), the second answer yes (at its line), for step 8 not made out; the same figures as the cell of the table. H18 Gilded shrine in the tomb, quest, Statue at 6 m: 12 (281) by 36.9, strongest 12 36.9; the line yes (at the line), the second answer yes (at its line), for step 8 not made out; the same figures as the cell of the table. H20 Confessional, desktop, Statue at 3 m: 23 (1191) by 14.5, strongest 12 15.8; the line NO, the second answer NO (at its line), for step 8 not made out; the same figures as the cell of the table. H20 Confessional, quest, Statue at 3 m: 58 (1296) by 15.7, strongest 12 19.9; the line NO, the second answer yes, for step 8 made out; the same figures as the cell of the table.
+- The tool writes the reading for step 8 itself from this bundle on (`atTheLineSecond`, `countsForStep8` in each row it measures). The rows of the table were measured before that; the record makes their reading from each row's own numbers by the same rule. Checked on every row of this record that the changed tool measured (1255 rows: the 5 of `rowsOfTheChangedToolWithItsOwnReadingForStep8` on d235f27 and the rows of night-33): the tool's own three marks and the record's agree in 1255 of 1255. The 5 of d235f27, beside the table as it stood then: H11 Sentry box, desktop, Statue at 6 m: 24 (237) by 15.8, strongest 12 18.4; the line NO (at the line), the second answer yes, for step 8 made out; the same figures as the cell of the table. H18 Gilded shrine in the tomb, desktop, Statue at 6 m: 12 (250) by 37.3, strongest 12 37.3; the line yes (at the line), the second answer yes (at its line), for step 8 not made out; the same figures as the cell of the table. H18 Gilded shrine in the tomb, quest, Statue at 6 m: 12 (281) by 36.9, strongest 12 36.9; the line yes (at the line), the second answer yes (at its line), for step 8 not made out; the same figures as the cell of the table. H20 Confessional, desktop, Statue at 3 m: 23 (1191) by 14.5, strongest 12 15.8; the line NO, the second answer NO (at its line), for step 8 not made out; the same figures as the cell of the table. H20 Confessional, quest, Statue at 3 m: 58 (1296) by 15.7, strongest 12 19.9; the line NO, the second answer yes, for step 8 made out; the same figures as the cell of the table.
 - For step 8 (ruled Dec 14, 2:58 AM MT): a cell counts as made out when at least one of its two answers is yes and clear of its own line. A cell whose every yes is at the line reads as not made out until a run shows it clear (14 squares or more). The cells where this reading is other than the line are named under each table.
-- The second number (ruled Dec 14, 1:38 AM MT; the line itself is not changed): the strongest 12, the mean difference of the 12 squares that differ most, with how much the twelfth of them differs; and how many squares differ by 16 or more. The second answer: 12 squares or more that count, as the line, and the strongest 12 at 16 or more. Where the line says NO and the second answer says yes, the cell counts as made out for step 8 and is named below. Of the 2306 rows of this record, 1339 have the second number from the tool in the run of the row and 967 from the kept pair of pictures of the row, measured again after that measure gave the row's own three figures to the last one; 0 have none. Where the tool gave it and the pictures are kept, the measure from the pictures gives the tool's second number to the last figure in 1339 of 1339 rows.
+- The second number (ruled Dec 14, 1:38 AM MT; the line itself is not changed): the strongest 12, the mean difference of the 12 squares that differ most, with how much the twelfth of them differs; and how many squares differ by 16 or more. The second answer: 12 squares or more that count, as the line, and the strongest 12 at 16 or more. Where the line says NO and the second answer says yes, the cell counts as made out for step 8 and is named below. Of the 2366 rows of this record, 1399 have the second number from the tool in the run of the row and 967 from the kept pair of pictures of the row, measured again after that measure gave the row's own three figures to the last one; 0 have none. Where the tool gave it and the pictures are kept, the measure from the pictures gives the tool's second number to the last figure in 1399 of 1399 rows.
 - Both sides (ruled Dec 14, 1:38 AM MT): where the place of a cell is off the middle of the view, the tool now also asks the place as far off on the other side and measures it in the same run. The cell is the side the rule takes first (plus before minus at each step of 5 degrees); the other side stands beside it. Rows taken before the change have no other side yet; it comes when their spot is run again.
 - The tool's own places: on the middle of the view, or the nearest place to it within 40 degrees that is free floor with a clear line over free floor from the way in. Where that gives none, the same places in the same order with a clear line from the way in by the rules' sight (`data/sight.u8`); such a cell is marked "by the rules' sight". Where it finds none, or where its place is off the view, the place is given by hand and the cell is marked.
 - The builds: H5, H11, H12, H13 and H14, the spots of the three rooms that rooms-c-20, rooms-b-27 and play-36 change, on `build` 606cd11 (run on team/night 025b01a, its merge of 606cd11: the tree of 606cd11 with night-27 on it (the guard of R274 in src/sim/night.js, which changes nothing where the list is not empty; the limits of tools/bot.mjs; the two files of this record)). The eight spots of the five rooms that rooms-c-19 and rooms-b-26 change (H1, H2, H3, H4, H7, H19, H20, H21) on dd7fb4c (run on team/night 8ed1ae4, its merge of dd7fb4c: the tree of dd7fb4c and the two files of this record as they stood in night-26). H15 and H16 on b094f0d, the build that has rooms-b-25 (run on team/night 227789e, its merge of b094f0d: the tree of b094f0d and the two files of this record). The other eight (H6, H8, H9, H10, H17, H18, H22, H23) on c1d46ec. H3 at 3 m and H17 at 6 m again on 4d33d90, placed by the tool itself (run on team/night 47c366c: 4d33d90 with the tool's change and the smoke check on top; no file of the game differs between 606cd11 and 4d33d90 but the guard of R274 in src/sim/night.js). H3 and H17 at 6 m again on 042cec7, which has rooms-c-21 and rooms-b-28 in their own files (run on team/night 03d2d52, its merge of 042cec7; the first run began on 3f67705, the same merge before its message was put right, the same tree); these are kept as the rows between. H3 (all six cells) and H17 at 6 m on a7436de, the build that has the fold of Antiquities and Storage into data/rooms.json (run on team/night dcc894f, my merge of a7436de; against a7436de the tip differs in tools/madeout.mjs, tools/smoke.mjs and the two files of this record, and in no file of the game); those rows are the table's now. H2 (all six cells) on a5a9fa5, the build that has the third night light of the Loading dock in the dock's own files (run on team/night 0248568, my merge of a5a9fa5; rooms-b-29 is in the dock's own files there (data/rooms/dock.json, public/rooms/dock.glb, dock_air.exr, dock_light.exr) and not folded into data/rooms.json); these are kept as the rows between. H2 again on 8492ef8, which has the dock folded into data/rooms.json (run on team/night a62e0a5, my merge of 8492ef8: the game's files are those of 2bfaecc (8492ef8 adds the lead's records only); against 8492ef8 the tip differs in tools/madeout.mjs, tools/smoke.mjs and the two files of this record); those rows are the table's now. H13 (all six cells) and H17 at 3 m again on 8492ef8, the build that has the lamp of R276 (run on team/night a62e0a5, my merge of 8492ef8: the game's files are those of 2bfaecc (8492ef8 adds the lead's records only); against 8492ef8 the tip differs in tools/madeout.mjs, tools/smoke.mjs and the two files of this record); those rows are the table's now. H5, H8, H9 and H10 (all six cells each) again on 0f85955, the build that has rooms-c-22 (the Service corridor) with its fold and rooms-c-23 (the Workshop) (run on team/night 3f2eb3a, my merge of 0f85955; against 0f85955 the tip differs in tools/madeout.mjs alone (the --only option)); those rows are the table's now. H1, H4, H14 and H18 (all six cells each) again on 17502ad, after rooms-b-29, rooms-c-21, play-38 and rooms-b-28 (run on team/night 0ae2744, my merge of 17502ad; against 17502ad the tip differs in tools/madeout.mjs (the --only option) and the record alone); those rows are the table's now. H19 and H20 again on 394bc3a, the build that has rooms-b-30 (the Paintings gallery) in the room's own files, not yet folded into data/rooms.json; H5 again on it, with the Workshop folded; H4, H14 and H18 again on it with the tool that asks both sides of a step (run on team/night 0ca817c, my merge of build 394bc3a, with the changed tool (both sides of a step, the second number) in the working tree, committed right after as it ran); those rows are the table's now. Each row of the tables says its build. The rows as they were before are kept at the end.
@@ -230,6 +230,12 @@ The commands:
 - on bc34964: `node tools/madeout.mjs --hides all --only H12,H14,H18,H19,H21,H23 --hold --tag m-all-b --tier quest`
 - on d072ab4: `node tools/madeout.mjs --hides all --only H6 --hold --tag m-p23 --tier desktop`
 - on d072ab4: `node tools/madeout.mjs --hides all --only H6 --hold --tag m-p23 --tier quest`
+- on 495cca00: `node tools/madeout.mjs --hides all --only H1,H2,H4,H5,H6 --hold --tag m-p24 --tier desktop`
+- on 495cca00: `node tools/madeout.mjs --hides all --only H1,H2,H4,H5,H6 --hold --tag m-p24 --tier quest`
+- on 495cca00: `node tools/madeout.mjs --hides H2 --at 3 --place 6.8,4.95 --hold --tag m-H2-3 --tier desktop`
+- on 495cca00: `node tools/madeout.mjs --hides H2 --at 3 --place 6.8,4.95 --hold --tag m-H2-3 --tier quest`
+- on 495cca00: `node tools/madeout.mjs --hides H2 --at 3 --place 9.8,4.95 --hold --tag m-H2-6 --tier desktop`
+- on 495cca00: `node tools/madeout.mjs --hides H2 --at 3 --place 9.8,4.95 --hold --tag m-H2-6 --tier quest`
 - on b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr): `node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag before-H16-3 --tier desktop`
 - on b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr): `node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag before-H16-3 --tier quest`
 
@@ -237,12 +243,12 @@ The commands:
 
 | spot | made on | the night held at | Statue 3 m | Lamplighter 3 m | Listener 3 m | Statue 6 m | Lamplighter 6 m | Listener 6 m |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| H1 Crate with a loose side | afd7976 | seed 2, step 40 | 140 (1006) by 20.4, yes | 650 (1953) by 32.3, yes | 142 (392) by 25.8, yes | 4 (219) by 18.9, NO | 1254 (2620) by 29, yes | 18 (91) by 32.7, yes |
-| H2 Under the delivery van | afd7976 | seed 1, step 40 | 28 (65) by 17.1, yes (by hand) | 8209 (10556) by 29.5, yes (by hand) | 59 (186) by 17.6, yes (by hand) | 4 (10) by 19.1, NO (by hand) | 521 (3024) by 26.4, yes (by hand) | 31 (67) by 16.8, yes (by hand) |
+| H1 Crate with a loose side | 495cca00 | seed 2, step 40 | 233 (1005) by 27.5, yes | 686 (1946) by 31.9, yes | 142 (393) by 25.7, yes | 69 (218) by 34.7, yes | 1278 (2605) by 28.9, yes | 18 (90) by 32.6, yes |
+| H2 Under the delivery van | 495cca00 | seed 1, step 40 | 28 (64) by 17.2, yes (by hand) | 8208 (10555) by 29.5, yes (by hand) | 59 (184) by 17.7, yes (by hand) | 4 (10) by 19.2, NO (by hand) | 522 (3019) by 26.4, yes (by hand) | 31 (67) by 16.8, yes (by hand) |
 | H3 Wardrobe | afd7976 | seed 1, step 40 | 0 (910) by 0, NO (by the rules' sight) | 744 (3121) by 32.2, yes (by the rules' sight) | 195 (601) by 33.9, yes (by the rules' sight) | 0 (0) by 0, not in the picture (by hand) | 227 (1435) by 20.1, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
-| H4 Among the sheeted figures | afd7976 | seed 2, step 80 | 23 (537) by 19.7, yes | 150 (889) by 35.9, yes | 148 (323) by 34, yes | 4 (233) by 22, NO | 1036 (2587) by 28.8, yes | 15 (92) by 37.1, yes |
-| H5 Spray booth | afd7976 | seed 1, step 120 | 164 (1011) by 25, yes | 400 (1841) by 26.2, yes | 191 (401) by 26.9, yes | 7 (211) by 23.3, NO | 1131 (2853) by 27.4, yes | 25 (93) by 31.3, yes |
-| H6 Staff locker | d072ab4 | seed 1, step 160 | 111 (948) by 22.5, yes | 476 (1083) by 39.5, yes | 192 (394) by 25, yes | 6 (221) by 18.4, NO | 980 (2147) by 36, yes | 15 (93) by 34.5, yes |
+| H4 Among the sheeted figures | 495cca00 | seed 2, step 80 | 23 (537) by 19.7, yes | 150 (889) by 35.9, yes | 148 (323) by 34, yes | 4 (233) by 22, NO | 1036 (2587) by 28.8, yes | 15 (92) by 37.1, yes |
+| H5 Spray booth | 495cca00 | seed 1, step 120 | 164 (1011) by 25, yes | 400 (1841) by 26.2, yes | 191 (401) by 26.9, yes | 7 (211) by 23.3, NO | 1131 (2853) by 27.4, yes | 25 (93) by 31.3, yes |
+| H6 Staff locker | 495cca00 | seed 1, step 160 | 111 (948) by 22.5, yes | 476 (1083) by 39.5, yes | 192 (394) by 25, yes | 6 (221) by 18.4, NO | 980 (2147) by 36, yes | 15 (93) by 34.5, yes |
 | H7 Gap between the boilers | bc34964 | seed 1, step 200 | 309 (989) by 34.1, yes | 507 (1849) by 25, yes | 114 (353) by 37.1, yes | 164 (289) by 43.7, yes | 951 (1385) by 30.5, yes | 21 (69) by 25.4, yes |
 | H8 Cleaner's cupboard | bc34964 | seed 1, step 240 | 266 (945) by 48, yes | 631 (1896) by 53.4, yes | 151 (332) by 33.9, yes | 100 (221) by 63.1, yes | 1432 (2934) by 30, yes | 26 (97) by 35.3, yes |
 | H9 Trolley under a dust sheet | bc34964 | seed 1, step 280 | 92 (891) by 16.9, yes | 4296 (11433) by 34.4, yes | 91 (340) by 37.7, yes | 25 (170) by 21.3, yes | 1701 (4357) by 30.4, yes | 22 (88) by 27, yes |
@@ -261,19 +267,19 @@ The commands:
 | H22 Office locker | bc34964 | seed 1, step 600 | 458 (1062) by 31.9, yes | 613 (2317) by 31.3, yes | 257 (425) by 50.2, yes | 0 (49) by 0, NO | 445 (825) by 37.2, yes | 2 (37) by 13.5, NO |
 | H23 Middle stall | bc34964 | seed 1, step 40, seed 1, step 640 | 25 (1059) by 18.1, yes | 147 (684) by 50.7, yes | 161 (484) by 36.7, yes | 0 (0) by 0, not in the picture (by hand) | 307 (1718) by 24, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
 
-Of 138 cells: 138 taken, 0 not taken. Of the 138 taken: 116 made out, 16 in the picture and under the line, 6 not in the picture.
+Of 138 cells: 138 taken, 0 not taken. Of the 138 taken: 117 made out, 15 in the picture and under the line, 6 not in the picture.
 
 | | 3 m | 6 m |
 | --- | --- | --- |
-| Statue made out | 20 of 23 in the picture | 9 of 20 in the picture |
+| Statue made out | 20 of 23 in the picture | 10 of 20 in the picture |
 | Lamplighter made out | 23 of 23 in the picture | 23 of 23 in the picture |
 | Listener made out | 23 of 23 in the picture | 18 of 20 in the picture |
 
-The same 138 cells read four ways: by the line 116 made out; by the line with the cells at the line read as not made out 115; by the second answer 117; for step 8, by the rule of Dec 14, 2:58 AM MT, 116.
+The same 138 cells read four ways: by the line 117 made out; by the line with the cells at the line read as not made out 116; by the second answer 118; for step 8, by the rule of Dec 14, 2:58 AM MT, 117.
 
 | for step 8 | 3 m | 6 m |
 | --- | --- | --- |
-| Statue made out | 20 of 23 in the picture | 9 of 20 in the picture |
+| Statue made out | 20 of 23 in the picture | 10 of 20 in the picture |
 | Lamplighter made out | 23 of 23 in the picture | 23 of 23 in the picture |
 | Listener made out | 23 of 23 in the picture | 18 of 20 in the picture |
 
@@ -294,8 +300,7 @@ The two answers differ (NO by the line, yes by the second answer):
 
 In the picture and under the line:
 
-- H1 Crate with a loose side, Statue at 6 m, at (10.9, 7.1): 4 squares count, of 12; squares that differ at all: 219; strongest 12: 11.5, the twelfth 6.5; 16 or more: 3; second answer NO
-- H2 Under the delivery van, Statue at 6 m, at (9.8, 4.95), by hand: 4 squares count, of 12; squares that differ at all: 10; strongest 12: 10.8, the twelfth 1.7; 16 or more: 4; second answer NO
+- H2 Under the delivery van, Statue at 6 m, at (9.8, 4.95), by hand: 4 squares count, of 12; squares that differ at all: 10; strongest 12: 10.9, the twelfth 1.7; 16 or more: 4; second answer NO
 - H3 Wardrobe, Statue at 3 m, at (15, 5.67), -40 degrees off, by the rules sight: 0 squares count, of 12; by 0, of 16; squares that differ at all: 910; strongest 12: 6.2, the twelfth 6; 16 or more: 0; second answer NO
 - H4 Among the sheeted figures, Statue at 6 m, at (27.36, 7.41), 10 degrees off: 4 squares count, of 12; squares that differ at all: 233; strongest 12: 12.2, the twelfth 6.3; 16 or more: 3; second answer NO
 - H5 Spray booth, Statue at 6 m, at (31.3, 2.9): 7 squares count, of 12; squares that differ at all: 211; strongest 12: 17, the twelfth 7; 16 or more: 7; second answer NO
@@ -324,12 +329,12 @@ Not in the picture:
 
 | spot | made on | the night held at | Statue 3 m | Lamplighter 3 m | Listener 3 m | Statue 6 m | Lamplighter 6 m | Listener 6 m |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| H1 Crate with a loose side | afd7976 | seed 2, step 40 | 150 (1032) by 22.9, yes | 708 (1931) by 34.5, yes | 175 (401) by 25.4, yes | 5 (226) by 19.9, NO | 1336 (2801) by 30.3, yes | 25 (94) by 29, yes |
-| H2 Under the delivery van | afd7976 | seed 1, step 40 | 29 (63) by 19, yes (by hand) | 9271 (10620) by 32, yes (by hand) | 62 (186) by 19.5, yes (by hand) | 6 (11) by 18.8, NO (by hand) | 561 (3751) by 27, yes (by hand) | 37 (69) by 18.4, yes (by hand) |
+| H1 Crate with a loose side | 495cca00 | seed 2, step 40 | 245 (1016) by 29.9, yes | 744 (1926) by 34.2, yes | 173 (404) by 25.5, yes | 71 (220) by 37.5, yes | 1363 (2801) by 30.1, yes | 25 (94) by 29, yes |
+| H2 Under the delivery van | 495cca00 | seed 1, step 40 | 29 (63) by 19, yes (by hand) | 9272 (10618) by 32, yes (by hand) | 61 (184) by 19.7, yes (by hand) | 6 (11) by 18.8, NO (by hand) | 561 (3744) by 27, yes (by hand) | 37 (69) by 18.4, yes (by hand) |
 | H3 Wardrobe | afd7976 | seed 1, step 40 | 0 (1169) by 0, NO (by the rules' sight) | 1458 (3525) by 25.5, yes (by the rules' sight) | 328 (619) by 32.1, yes (by the rules' sight) | 0 (0) by 0, not in the picture (by hand) | 320 (1774) by 20.7, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
-| H4 Among the sheeted figures | afd7976 | seed 2, step 80 | 50 (546) by 17.8, yes | 186 (830) by 31.1, yes | 167 (328) by 34.5, yes | 5 (262) by 22.8, NO | 1172 (2798) by 29.7, yes | 25 (94) by 29.4, yes |
-| H5 Spray booth | afd7976 | seed 1, step 120 | 166 (1018) by 28.6, yes | 488 (1872) by 25.9, yes | 230 (410) by 26.9, yes | 7 (221) by 26.4, NO | 1225 (3010) by 28.5, yes | 40 (94) by 26, yes |
-| H6 Staff locker | d072ab4 | seed 1, step 160 | 120 (971) by 25.1, yes | 483 (1083) by 42, yes | 229 (398) by 25.2, yes | 6 (228) by 20.7, NO | 1034 (2208) by 37.3, yes | 23 (96) by 28.7, yes |
+| H4 Among the sheeted figures | 495cca00 | seed 2, step 80 | 50 (546) by 17.8, yes | 186 (830) by 31.1, yes | 167 (328) by 34.5, yes | 5 (262) by 22.8, NO | 1172 (2798) by 29.7, yes | 25 (94) by 29.4, yes |
+| H5 Spray booth | 495cca00 | seed 1, step 120 | 166 (1018) by 28.6, yes | 488 (1872) by 25.9, yes | 230 (410) by 26.9, yes | 7 (221) by 26.4, NO | 1225 (3009) by 28.5, yes | 40 (94) by 26, yes |
+| H6 Staff locker | 495cca00 | seed 1, step 160 | 120 (971) by 25.1, yes | 483 (1083) by 42, yes | 229 (398) by 25.2, yes | 6 (228) by 20.7, NO | 1034 (2208) by 37.3, yes | 23 (96) by 28.7, yes |
 | H7 Gap between the boilers | bc34964 | seed 1, step 200 | 325 (979) by 34.3, yes | 576 (1915) by 25.5, yes | 165 (370) by 31.8, yes | 175 (276) by 44.2, yes | 1003 (1396) by 32.8, yes | 25 (71) by 25.6, yes |
 | H8 Cleaner's cupboard | bc34964 | seed 1, step 240 | 281 (966) by 46.7, yes | 647 (1754) by 54.3, yes | 162 (327) by 35, yes | 100 (224) by 63.2, yes | 1603 (3000) by 30.7, yes | 34 (98) by 32.2, yes |
 | H9 Trolley under a dust sheet | bc34964 | seed 1, step 280 | 99 (894) by 17, yes | 5393 (12199) by 32.6, yes | 108 (344) by 35.4, yes | 30 (176) by 22.4, yes | 1778 (5399) by 31.8, yes | 30 (91) by 24.9, yes |
@@ -348,19 +353,19 @@ Not in the picture:
 | H22 Office locker | bc34964 | seed 1, step 600 | 478 (1049) by 33.8, yes | 813 (2439) by 29.8, yes | 276 (414) by 51.6, yes | 9 (54) by 12.8, NO | 465 (852) by 44.6, yes | 2 (47) by 17.7, NO |
 | H23 Middle stall | bc34964 | seed 1, step 40, seed 1, step 640 | 32 (1163) by 20.5, yes | 164 (683) by 46.7, yes | 182 (487) by 39.5, yes | 0 (0) by 0, not in the picture (by hand) | 346 (2342) by 23.8, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
 
-Of 138 cells: 138 taken, 0 not taken. Of the 138 taken: 117 made out, 15 in the picture and under the line, 6 not in the picture.
+Of 138 cells: 138 taken, 0 not taken. Of the 138 taken: 118 made out, 14 in the picture and under the line, 6 not in the picture.
 
 | | 3 m | 6 m |
 | --- | --- | --- |
-| Statue made out | 20 of 23 in the picture | 10 of 20 in the picture |
+| Statue made out | 20 of 23 in the picture | 11 of 20 in the picture |
 | Lamplighter made out | 23 of 23 in the picture | 23 of 23 in the picture |
 | Listener made out | 23 of 23 in the picture | 18 of 20 in the picture |
 
-The same 138 cells read four ways: by the line 117 made out; by the line with the cells at the line read as not made out 116; by the second answer 118; for step 8, by the rule of Dec 14, 2:58 AM MT, 117.
+The same 138 cells read four ways: by the line 118 made out; by the line with the cells at the line read as not made out 117; by the second answer 119; for step 8, by the rule of Dec 14, 2:58 AM MT, 118.
 
 | for step 8 | 3 m | 6 m |
 | --- | --- | --- |
-| Statue made out | 21 of 23 in the picture | 9 of 20 in the picture |
+| Statue made out | 21 of 23 in the picture | 10 of 20 in the picture |
 | Lamplighter made out | 23 of 23 in the picture | 23 of 23 in the picture |
 | Listener made out | 23 of 23 in the picture | 18 of 20 in the picture |
 
@@ -379,7 +384,6 @@ The two answers differ (NO by the line, yes by the second answer):
 
 In the picture and under the line:
 
-- H1 Crate with a loose side, Statue at 6 m, at (10.9, 7.1): 5 squares count, of 12; squares that differ at all: 226; strongest 12: 13, the twelfth 7.2; 16 or more: 3; second answer NO
 - H2 Under the delivery van, Statue at 6 m, at (9.8, 4.95), by hand: 6 squares count, of 12; squares that differ at all: 11; strongest 12: 12.3, the twelfth 2; 16 or more: 4; second answer NO
 - H3 Wardrobe, Statue at 3 m, at (15, 5.67), -40 degrees off, by the rules sight: 0 squares count, of 12; by 0, of 16; squares that differ at all: 1169; strongest 12: 9, the twelfth 8.9; 16 or more: 0; second answer NO
 - H4 Among the sheeted figures, Statue at 6 m, at (27.36, 7.41), 10 degrees off: 5 squares count, of 12; squares that differ at all: 262; strongest 12: 14, the twelfth 7.2; 16 or more: 4; second answer NO
@@ -412,8 +416,8 @@ Each cell: the strongest 12 (the twelfth); how many squares differ by 16 or more
 
 | spot | Statue 3 m | Lamplighter 3 m | Listener 3 m | Statue 6 m | Lamplighter 6 m | Listener 6 m |
 | --- | --- | --- | --- | --- | --- | --- |
-| H1 Crate with a loose side | 30.9 (27); 115; yes | 160.2 (159.3); 518; yes | 61.7 (56.7); 91; yes | 11.5 (6.5); 3; NO | 84.1 (61.8); 1056; yes | 41.9 (22.1); 13; yes |
-| H2 Under the delivery van | 20 (18.8); 19; yes | 81.6 (81); 6994; yes | 22.2 (19.4); 41; yes | 10.8 (1.7); 4; NO | 55.6 (54.5); 399; yes | 19.7 (17.7); 17; yes |
+| H1 Crate with a loose side | 77 (62.2); 197; yes | 160.1 (159.2); 548; yes | 61.7 (56.6); 90; yes | 70.8 (54.7); 65; yes | 83.9 (61.8); 1078; yes | 41.9 (22.1); 13; yes |
+| H2 Under the delivery van | 20 (18.8); 19; yes | 81.6 (81); 6993; yes | 22.4 (19.4); 41; yes | 10.9 (1.7); 4; NO | 55.6 (54.5); 399; yes | 19.7 (17.7); 17; yes |
 | H3 Wardrobe | 6.2 (6); 0; NO | 158.7 (158.4); 449; yes | 71 (69.8); 121; yes | - | 50.7 (44.8); 109; yes | - |
 | H4 Among the sheeted figures | 25.7 (15.6); 11; yes | 155.3 (145.9); 87; yes | 77.8 (74.4); 121; yes | 12.2 (6.3); 3; NO | 89.7 (75.9); 834; yes | 42.8 (17.6); 13; yes |
 | H5 Spray booth | 40.2 (36.7); 147; yes | 157.7 (146.3); 256; yes | 60.2 (55.7); 142; yes | 17 (7); 7; NO | 76.6 (57.3); 902; yes | 48.5 (26.2); 16; yes |
@@ -440,11 +444,11 @@ Each cell: the strongest 12 (the twelfth); how many squares differ by 16 or more
 
 | spot | Statue 3 m | Lamplighter 3 m | Listener 3 m | Statue 6 m | Lamplighter 6 m | Listener 6 m |
 | --- | --- | --- | --- | --- | --- | --- |
-| H1 Crate with a loose side | 35.5 (31.2); 134; yes | 161.1 (158.8); 583; yes | 65.9 (60.8); 115; yes | 13 (7.2); 3; NO | 83 (65.2); 1122; yes | 45.2 (23.8); 14; yes |
-| H2 Under the delivery van | 22.7 (22.1); 21; yes | 85.3 (84.5); 8519; yes | 24.7 (22); 52; yes | 12.3 (2); 4; NO | 59 (57.4); 415; yes | 22.7 (20.7); 24; yes |
+| H1 Crate with a loose side | 83.2 (67.6); 221; yes | 161.1 (158.8); 620; yes | 65.9 (61); 116; yes | 78.1 (61.1); 64; yes | 82.8 (65.4); 1147; yes | 45.2 (23.8); 14; yes |
+| H2 Under the delivery van | 22.8 (22.1); 21; yes | 85.3 (84.5); 8515; yes | 24.8 (22.1); 52; yes | 12.3 (2); 4; NO | 58.9 (57.4); 415; yes | 22.7 (20.7); 24; yes |
 | H3 Wardrobe | 9 (8.9); 0; NO | 166 (165.9); 677; yes | 88.5 (87.5); 212; yes | - | 56.7 (50.3); 189; yes | - |
 | H4 Among the sheeted figures | 29.5 (18.1); 17; yes | 153.3 (139.2); 95; yes | 84.1 (81); 136; yes | 14 (7.2); 4; NO | 91.1 (81.6); 930; yes | 46.3 (19.8); 13; yes |
-| H5 Spray booth | 46.3 (42.2); 155; yes | 157.5 (138.6); 334; yes | 63.9 (59.8); 160; yes | 19.3 (8.3); 7; NO | 76.3 (61); 982; yes | 52.3 (27.4); 17; yes |
+| H5 Spray booth | 46.3 (42.2); 155; yes | 157.5 (138.6); 334; yes | 63.9 (59.8); 160; yes | 19.3 (8.3); 7; NO | 76.3 (61); 983; yes | 52.3 (27.4); 17; yes |
 | H6 Staff locker | 35.6 (32.5); 106; yes | 163.2 (153.2); 378; yes | 71 (64.3); 150; yes | 14.4 (7.8); 4; NO | 104.6 (94.8); 868; yes | 43.3 (15.2); 11; yes |
 | H7 Gap between the boilers | 143.7 (114.4); 236; yes | 159.2 (155.7); 404; yes | 82.4 (79.3); 95; yes | 143.7 (114.4); 145; yes | 81.7 (70.1); 891; yes | 35.2 (24.9); 17; yes |
 | H8 Cleaner's cupboard | 82.7 (82.7); 241; yes | 160.5 (143.6); 558; yes | 74.1 (71.7); 135; yes | 82.7 (82.7); 97; yes | 97.7 (89.7); 1227; yes | 58.1 (33.7); 21; yes |
@@ -2221,6 +2225,93 @@ Of 12 cells, 7 are the same to the last figure before and after (place, seed, st
 - H6, quest, Statue at 3 m: 120 (970) by 25.1 on afd7976; 120 (971) by 25.1 on d072ab4
 
 Pixels of the picture without the creature that differ before and after (of 518400): H6, desktop, the cells at 3 m: 4972; H6, desktop, the cells at 6 m: 4972; H6, quest, the cells at 3 m: 5628; H6, quest, the cells at 6 m: 5628.
+
+The commands of the measured runs are in `commands` of the .json, each with the tip it was run on.
+
+## The part pass after night-57 (mail 446 point 3, night-58): the Workshop, the Loading dock and the rooms joined to them
+
+Mail 446 point 3 of the lead (Dec 15): a part pass covers every room whose built files changed on build since the last pass that covered it, and each room joined to such a room by an arch or a door. From 507d42a (the build the part pass of night-52 was made on) to 14928ad. Rooms whose built files changed (MEASURED, git diff of public/rooms and data/rooms between the two): the Workshop (H5) and the Loading dock (H1, H2). Joined to them by a door (MEASURED, the doors of data/map.json): the Service corridor (H8, H9, H10; doors D1 and D3), the Storage room (H3, H4; doors D6 and D7), the Staff room (H6; door D8). Not covered: every other room (H7, H11 to H23). Made on 495cca00: build 14928ad with the night builder's two commits for J3 on it. Since 507d42a, build has taken on (STATED, from the merges of build): the control box of the fault J3 in the Workshop with its reset and its dial, two loose parts, the room baked again (rooms-c-37); a night light over the packing bench of the Loading dock under a hood, the room baked again (rooms-b-45); their fold into the room list, and the rooms' unlit patches drawn as one mesh handing their colour on whole (play-74, in src/world/joined.js: a file of no one room, MEASURED by its maker at 1 to 3 pixels of a bright patch on the Quest setting); the handset of the Staff room's phone taken by the hand itself in VR (xr-45b); mouse look in embedded views (R393); Settings clear of the help text on short title screens (R394b2); the red light close to the Staff phone (R392); records of the hand-play checker and of the lead; and of the night builder night-55, the light readback, night-57, the hiding spots' ways out and coverings (R396 A, R414) and the one notice (R396 B) on build, and on the tip J3 in the hand's list with the dial's own distance. The picture without the creature was taken from inside the 9 spots covered at the seed and step of the table's rows and held against the kept picture of those rows; it is told below which are the same file on both settings. The spots of the rooms that changed (H1, H2, H5) are measured again whether their picture differs or not; a spot of a joined room is measured again where its picture differs.
+
+The commands of the pictures:
+
+- on 495cca00: `node tools/madeout.mjs --hides all --only H1,H2,H3,H4,H5,H6,H8,H9,H10 --empty --hold --tag e24 --tier desktop`
+- on 495cca00: `node tools/madeout.mjs --hides all --only H1,H2,H3,H4,H5,H6,H8,H9,H10 --empty --hold --tag e24 --tier quest`
+- on 495cca00: `node tools/madeout.mjs --hides H3 --empty --hold --tag e24-H3 --tier desktop`
+- on 495cca00: `node tools/madeout.mjs --hides H3 --empty --hold --tag e24-H3 --tier quest`
+
+| spot | room | seed, step | rows made on | desktop | Quest |
+| --- | --- | --- | --- | --- | --- |
+| H1 Crate with a loose side | Loading dock | seed 2, step 40 | afd7976 | 56415 pixels differ | 62853 pixels differ |
+| H2 Under the delivery van | Loading dock | seed 1, step 40 | afd7976 | 21267 pixels differ | 28272 pixels differ |
+| H3 Wardrobe | Storage | seed 1, step 40 | afd7976 | the same | the same |
+| H4 Among the sheeted figures | Storage | seed 2, step 80 | afd7976 | 188 pixels differ | 189 pixels differ |
+| H5 Spray booth | Workshop | seed 1, step 120 | afd7976 | 638 pixels differ | 660 pixels differ |
+| H6 Staff locker | Staff room | seed 1, step 160 | d072ab4 | the same | 1 pixels differ |
+| H8 Cleaner's cupboard | Service corridor | seed 1, step 240 | bc34964 | the same | the same |
+| H9 Trolley under a dust sheet | Service corridor | seed 1, step 280 | bc34964 | the same | the same |
+| H10 Riser cupboard | Service corridor | seed 1, step 320 | afd7976 | the same | the same |
+
+Stood by the picture alone on 495cca00 (the same file on both settings at every seed and step of its rows): H3, H8, H9, H10. The picture differs: H1, H2, H4, H5, H6. Measured again on 495cca00, below: H1, H2, H4, H5, H6.
+
+Before: the table's rows as they stood, each on the build it names. After: on 495cca00, the same tool, the same seed and step, the tool's own places, and the places given by hand where the table's cell has one (marked in the cells).
+
+| spot, setting | | made on | the night held at | Statue 3 m | Lamplighter 3 m | Listener 3 m | Statue 6 m | Lamplighter 6 m | Listener 6 m |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| H1 Crate with a loose side, desktop | before | afd7976 | seed 2, step 40 | 140 (1006) by 20.4, yes | 650 (1953) by 32.3, yes | 142 (392) by 25.8, yes | 4 (219) by 18.9, NO | 1254 (2620) by 29, yes | 18 (91) by 32.7, yes |
+| | after | 495cca00 | seed 2, step 40 | 233 (1005) by 27.5, yes | 686 (1946) by 31.9, yes | 142 (393) by 25.7, yes | 69 (218) by 34.7, yes | 1278 (2605) by 28.9, yes | 18 (90) by 32.6, yes |
+| H1 Crate with a loose side, quest | before | afd7976 | seed 2, step 40 | 150 (1032) by 22.9, yes | 708 (1931) by 34.5, yes | 175 (401) by 25.4, yes | 5 (226) by 19.9, NO | 1336 (2801) by 30.3, yes | 25 (94) by 29, yes |
+| | after | 495cca00 | seed 2, step 40 | 245 (1016) by 29.9, yes | 744 (1926) by 34.2, yes | 173 (404) by 25.5, yes | 71 (220) by 37.5, yes | 1363 (2801) by 30.1, yes | 25 (94) by 29, yes |
+| H2 Under the delivery van, desktop | before | afd7976 | seed 1, step 40 | 28 (65) by 17.1, yes (by hand) | 8209 (10556) by 29.5, yes (by hand) | 59 (186) by 17.6, yes (by hand) | 4 (10) by 19.1, NO (by hand) | 521 (3024) by 26.4, yes (by hand) | 31 (67) by 16.8, yes (by hand) |
+| | after | 495cca00 | seed 1, step 40 | 28 (64) by 17.2, yes (by hand) | 8208 (10555) by 29.5, yes (by hand) | 59 (184) by 17.7, yes (by hand) | 4 (10) by 19.2, NO (by hand) | 522 (3019) by 26.4, yes (by hand) | 31 (67) by 16.8, yes (by hand) |
+| H2 Under the delivery van, quest | before | afd7976 | seed 1, step 40 | 29 (63) by 19, yes (by hand) | 9271 (10620) by 32, yes (by hand) | 62 (186) by 19.5, yes (by hand) | 6 (11) by 18.8, NO (by hand) | 561 (3751) by 27, yes (by hand) | 37 (69) by 18.4, yes (by hand) |
+| | after | 495cca00 | seed 1, step 40 | 29 (63) by 19, yes (by hand) | 9272 (10618) by 32, yes (by hand) | 61 (184) by 19.7, yes (by hand) | 6 (11) by 18.8, NO (by hand) | 561 (3744) by 27, yes (by hand) | 37 (69) by 18.4, yes (by hand) |
+| H4 Among the sheeted figures, desktop | before | afd7976 | seed 2, step 80 | 23 (537) by 19.7, yes | 150 (889) by 35.9, yes | 148 (323) by 34, yes | 4 (233) by 22, NO | 1036 (2587) by 28.8, yes | 15 (92) by 37.1, yes |
+| | after | 495cca00 | seed 2, step 80 | 23 (537) by 19.7, yes | 150 (889) by 35.9, yes | 148 (323) by 34, yes | 4 (233) by 22, NO | 1036 (2587) by 28.8, yes | 15 (92) by 37.1, yes |
+| H4 Among the sheeted figures, quest | before | afd7976 | seed 2, step 80 | 50 (546) by 17.8, yes | 186 (830) by 31.1, yes | 167 (328) by 34.5, yes | 5 (262) by 22.8, NO | 1172 (2798) by 29.7, yes | 25 (94) by 29.4, yes |
+| | after | 495cca00 | seed 2, step 80 | 50 (546) by 17.8, yes | 186 (830) by 31.1, yes | 167 (328) by 34.5, yes | 5 (262) by 22.8, NO | 1172 (2798) by 29.7, yes | 25 (94) by 29.4, yes |
+| H5 Spray booth, desktop | before | afd7976 | seed 1, step 120 | 164 (1011) by 25, yes | 400 (1841) by 26.2, yes | 191 (401) by 26.9, yes | 7 (211) by 23.3, NO | 1131 (2853) by 27.4, yes | 25 (93) by 31.3, yes |
+| | after | 495cca00 | seed 1, step 120 | 164 (1011) by 25, yes | 400 (1841) by 26.2, yes | 191 (401) by 26.9, yes | 7 (211) by 23.3, NO | 1131 (2853) by 27.4, yes | 25 (93) by 31.3, yes |
+| H5 Spray booth, quest | before | afd7976 | seed 1, step 120 | 166 (1018) by 28.6, yes | 488 (1872) by 25.9, yes | 230 (410) by 26.9, yes | 7 (221) by 26.4, NO | 1225 (3010) by 28.5, yes | 40 (94) by 26, yes |
+| | after | 495cca00 | seed 1, step 120 | 166 (1018) by 28.6, yes | 488 (1872) by 25.9, yes | 230 (410) by 26.9, yes | 7 (221) by 26.4, NO | 1225 (3009) by 28.5, yes | 40 (94) by 26, yes |
+| H6 Staff locker, desktop | before | d072ab4 | seed 1, step 160 | 111 (948) by 22.5, yes | 476 (1083) by 39.5, yes | 192 (394) by 25, yes | 6 (221) by 18.4, NO | 980 (2147) by 36, yes | 15 (93) by 34.5, yes |
+| | after | 495cca00 | seed 1, step 160 | 111 (948) by 22.5, yes | 476 (1083) by 39.5, yes | 192 (394) by 25, yes | 6 (221) by 18.4, NO | 980 (2147) by 36, yes | 15 (93) by 34.5, yes |
+| H6 Staff locker, quest | before | d072ab4 | seed 1, step 160 | 120 (971) by 25.1, yes | 483 (1083) by 42, yes | 229 (398) by 25.2, yes | 6 (228) by 20.7, NO | 1034 (2208) by 37.3, yes | 23 (96) by 28.7, yes |
+| | after | 495cca00 | seed 1, step 160 | 120 (971) by 25.1, yes | 483 (1083) by 42, yes | 229 (398) by 25.2, yes | 6 (228) by 20.7, NO | 1034 (2208) by 37.3, yes | 23 (96) by 28.7, yes |
+
+Cells whose answer by the line changes:
+
+- H1 Crate with a loose side, desktop, Statue at 6 m: before 4 (219) by 18.9, NO on afd7976; after 69 (218) by 34.7, yes on 495cca00
+- H1 Crate with a loose side, quest, Statue at 6 m: before 5 (226) by 19.9, NO on afd7976; after 71 (220) by 37.5, yes on 495cca00
+
+Cells whose reading for step 8 changes:
+
+- H1 Crate with a loose side, desktop, Statue at 6 m: before 4 (219) by 18.9, NO, strongest 12 11.5, for step 8 not made out; after 69 (218) by 34.7, yes, strongest 12 70.8, for step 8 made out
+- H1 Crate with a loose side, quest, Statue at 6 m: before 5 (226) by 19.9, NO, strongest 12 13, for step 8 not made out; after 71 (220) by 37.5, yes, strongest 12 78.1, for step 8 made out
+
+Of 60 cells, 40 are the same to the last figure before and after (place, seed, step, squares that count, squares that differ at all, mean). Not the same:
+
+- H2, desktop, Statue at 3 m: 28 (65) by 17.1 on afd7976; 28 (64) by 17.2 on 495cca00
+- H2, desktop, Lamplighter at 3 m: 8209 (10556) by 29.5 on afd7976; 8208 (10555) by 29.5 on 495cca00
+- H2, desktop, Listener at 3 m: 59 (186) by 17.6 on afd7976; 59 (184) by 17.7 on 495cca00
+- H2, desktop, Statue at 6 m: 4 (10) by 19.1 on afd7976; 4 (10) by 19.2 on 495cca00
+- H2, desktop, Lamplighter at 6 m: 521 (3024) by 26.4 on afd7976; 522 (3019) by 26.4 on 495cca00
+- H1, desktop, Statue at 6 m: 4 (219) by 18.9 on afd7976; 69 (218) by 34.7 on 495cca00
+- H1, desktop, Lamplighter at 6 m: 1254 (2620) by 29 on afd7976; 1278 (2605) by 28.9 on 495cca00
+- H1, desktop, Listener at 6 m: 18 (91) by 32.7 on afd7976; 18 (90) by 32.6 on 495cca00
+- H1, desktop, Statue at 3 m: 140 (1006) by 20.4 on afd7976; 233 (1005) by 27.5 on 495cca00
+- H1, desktop, Lamplighter at 3 m: 650 (1953) by 32.3 on afd7976; 686 (1946) by 31.9 on 495cca00
+- H1, desktop, Listener at 3 m: 142 (392) by 25.8 on afd7976; 142 (393) by 25.7 on 495cca00
+- H2, quest, Lamplighter at 3 m: 9271 (10620) by 32 on afd7976; 9272 (10618) by 32 on 495cca00
+- H2, quest, Listener at 3 m: 62 (186) by 19.5 on afd7976; 61 (184) by 19.7 on 495cca00
+- H2, quest, Lamplighter at 6 m: 561 (3751) by 27 on afd7976; 561 (3744) by 27 on 495cca00
+- H1, quest, Statue at 6 m: 5 (226) by 19.9 on afd7976; 71 (220) by 37.5 on 495cca00
+- H1, quest, Lamplighter at 6 m: 1336 (2801) by 30.3 on afd7976; 1363 (2801) by 30.1 on 495cca00
+- H1, quest, Statue at 3 m: 150 (1032) by 22.9 on afd7976; 245 (1016) by 29.9 on 495cca00
+- H1, quest, Lamplighter at 3 m: 708 (1931) by 34.5 on afd7976; 744 (1926) by 34.2 on 495cca00
+- H1, quest, Listener at 3 m: 175 (401) by 25.4 on afd7976; 173 (404) by 25.5 on 495cca00
+- H5, quest, Lamplighter at 6 m: 1225 (3010) by 28.5 on afd7976; 1225 (3009) by 28.5 on 495cca00
+
+Pixels of the picture without the creature that differ before and after (of 518400): H1, desktop, the cells at 3 m: 56415; H1, desktop, the cells at 6 m: 56415; H1, quest, the cells at 3 m: 62853; H1, quest, the cells at 6 m: 62853; H2, desktop, the cells at 3 m: 21267; H2, desktop, the cells at 6 m: 21267; H2, quest, the cells at 3 m: 28272; H2, quest, the cells at 6 m: 28272; H4, desktop, the cells at 3 m: 188; H4, desktop, the cells at 6 m: 188; H4, quest, the cells at 3 m: 189; H4, quest, the cells at 6 m: 189; H5, desktop, the cells at 3 m: 638; H5, desktop, the cells at 6 m: 638; H5, quest, the cells at 3 m: 660; H5, quest, the cells at 6 m: 660; H6, desktop, the cells at 3 m: 0; H6, desktop, the cells at 6 m: 0; H6, quest, the cells at 3 m: 1; H6, quest, the cells at 6 m: 1.
 
 The commands of the measured runs are in `commands` of the .json, each with the tip it was run on.
 
