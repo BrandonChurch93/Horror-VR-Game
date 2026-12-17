@@ -1,6 +1,6 @@
 // The frame interface: the one way tests, stills and the film recorder talk to the game.
 // window.__game: ready, info(), setTier(), setFormat(), loadTake(), renderFrame(n), film(), filmState(n), night(),
-// screen(), start(), nights(), tuning(), things(), put(), stand(), leaveOut(), feedAgain(), holdAt(), set(), look(), mouse(), panel(), hideTurn(), hideLightOff(), byHand(), saveLog() (the game, in live
+// screen(), start(), nights(), tuning(), things(), put(), stand(), leaveOut(), feedAgain(), holdAt(), set(), look(), mouse(), titleFor(), panel(), hideTurn(), hideLightOff(), byHand(), saveLog() (the game, in live
 // and bot mode),
 // plus hash() and png() so a helper can read the picture back.
 
@@ -49,6 +49,9 @@ export function installInterface(app) {
     // for tests only (R393): the keyboard and mouse's own account of the mouse: { free (the page may not take the mouse: the view
     // is turned by a drag with the left button), can, had, refused, locked, dragging }, or null (a scripted player, capture)
     mouse: () => app.game?.mouse ?? null,
+    // for tests only (R394): at the title, puts a line of a night before on it and opens or shuts the list of the settings
+    // without a click, so that the title can be measured as it stands after a night; false where there is no title up
+    titleFor: (line, open) => { const g = app.game; if (!g || g.phase !== 'title') return false; g.screens.title(line, () => g.start()); g.screens.settingsOpen(!!open); return true; },
     panel: () => app.game?.tuning?.rows() ?? null,     // for tests only: what the tuning panel shows, read from the numbers in force
     hideTurn: (on) => app.game?.tuning?.hideTurn(on) ?? null,   // for tests only: the panel's row "Turn to the way out on hiding", set as a click sets it
     hideLightOff: (on) => app.game?.tuning?.hideLightOff(on) ?? null,   // for tests only: the panel's row "Flashlight off once hidden"
