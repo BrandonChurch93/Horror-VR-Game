@@ -204,7 +204,12 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       else if (f.kind === 'lure') acc.lures.push(f.i);
     }
     acc.fix = i.use && f?.kind === 'job' && s.pace === 'still' ? f.job : -1;
-    if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m) { s.holding = m.i; m.moved = true; } }
+    // Lead mail 816 (R413): a source may say with its grab which thing its hand was offered (`want`: the thing's number in
+    // makers, from 0). The body, its feet moved, still makes its own choice, the only one there is; `want` can only refuse it:
+    // with a `want` that is not that very number nothing is taken at this step (another thing, a thing the body has no choice
+    // of, a number out of the list, anything that is not a number). No `want` at all (keys and mouse, the players of the
+    // balance, the film): as before.
+    if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m && (i.want === undefined || i.want === m.i)) { s.holding = m.i; m.moved = true; } }
     // R413: a source may say where the FOOT of the thing in its hand is at this step (`held`: [x, y, z] in the world), and the
     // thing is then there and a throw starts there, so that what hangs from a hand is let go from where it hangs. It is taken
     // only at a step it is given, with a thing held and with the real hand given at the same step, as three numbers, and no
