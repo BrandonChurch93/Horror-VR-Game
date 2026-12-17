@@ -507,3 +507,60 @@ The compiled checks use short schedules (breaks at 2, 5 and 8 seconds), delayed 
 For each observation compare the list of unresolved jobs against the map, the full words against what the tablet sent to the canvas, and the canvas against the player's view. The tester watches only the raised tablet's text material. It replays native text calls on a detached wider canvas. Either browser raster path must reproduce every RGBA pixel of the original rectangle exactly before counting pixels lost on the right. The game texture is never widened or replaced. A prompt or cover warning invalidates this check. Keep the bad strips, switch to Camera 7, lower the tablet and raise it. Check the list again. Review trace.json, the PNG strips and the full screenshots under out/work/tablet-sheet-TAG/ROUTE/.
 
 Exit 2 means missing words or text beyond the edge. Exit 1 is inconclusive, including a changed drawing contract or a failed pixel comparison. Exit 0 is not by itself a readability pass. A different design with compact names or additional lines needs a check against the intended complete job and room labels. Inspect real frames at play size and in both emulated eyes separately. R416 and R426 are about warnings laid over the tablet, not this list.
+
+## Does the next repair wait for a new grip? · R405
+
+These are three different tests: stop exactly between the parts, release partway through one, and inspect where the visible glove goes. A valid game clock does not prove any of the others. Use a clean production build in a separate checkout for each version, with its own dist folder, the public assets and development dependencies. Keep the same map and room data. Run one check at a time and preserve its output, including a negative control. Use fresh names. Do not point these tests at a deployed site.
+
+From the checkout with the tests, with the prepared game's root in GAME:
+
+    node tools/lib/repair-hand-live.mjs "$GAME" photo J7,J8
+    node tools/lib/repair-hand-live.mjs "$GAME" scan J7,J8 --surfaces
+    node tools/lib/repair-grip-check.mjs out/work/repair-hand-scan out/work/repair-hand-photo --controls
+
+The first pictures have two 720-pixel eyes. The scan has two 320-pixel eyes, plus indexed world triangles. The observer checks the compiled script the page actually loaded. It enters a synthetic early-fault night with delayed wakes, seed 1, an emulated 1.7 m head, a flashlight in the right hand and three body steps per observation. The guard is placed at each repair. The left controller moves with the first part to the boundary, opens on the next reading, waits two seconds, grips the second part and turns it to completion. No forced possession or repair credit. The two sizes must agree on the selected grip, work, motion, possession and room state. Output: out/work/repair-hand-TAG/report.json, per-eye pairs as JPGs, and with --surfaces two compressed sets of mesh observations.
+
+The first counted boundary, first open picture and the first part coming to rest are different instants. Compare the same pair of instants on both sides. The first part may finish drawing motion it has already earned. No work, possession or turn of the next part is allowed in the idle interval. A fresh grip still owes the remaining time. Never infer fingertip contact from agreement between the room's grip point and the XR input.
+
+For the negative control **only**, put a compiled ac43bfc2727841fb4ae84d0de4a0d69542e8fb21 checkout in BEFORE:
+
+    node tools/lib/repair-hand-live.mjs "$BEFORE" oldscan J7,J8 --surfaces
+    node tools/lib/repair-grip-check.mjs out/work/repair-hand-oldscan --before --controls
+
+Expect exit 2 from the first command: both repairs turn early. Do not discard the traces or treat an exception as that failure. The second accepts only the pinned control revision and tree with those four failed assertions, verifies the previous formula and full remaining time, then checks geometry. It does not turn that control into a timing pass.
+
+### Partial release and paired recordings
+
+On the new checkout, use a clean output folder so an earlier xrfix.json will not be overwritten. The first command uses the recorded handoffs and the calculation actually selected by the tester. The next two commands exercise the three specific repairs and audit that new result.
+
+    node tools/xrsum.mjs
+    node tools/xrfix.mjs --dist dist --only J3,J7,J8 --width 640 --height 320 --tell
+    node tools/lib/repair-paused-check.mjs out/work/xrfix.json --controls
+
+The last check derives the interval boundaries in integer rule ticks from data/map.json, the room shares and config/rules.json. Compare measured angle for the Workshop dial, fraction of travel for the door and leaf. The plate and controller conventions for positive Z turns have opposite signs. Keep the other formula in the record, not as a fallback. A forced old pose, extra idle work, early transition or shortened finish must fail. The pause times here are inside an action, not the boundary test. It does not cover J10.
+
+For a single new boundary recording use tools/xrturn.mjs with --dist dist, --only J3,J7,J8, --per 3 and --name followed by a fresh name. Add --light left to work with the right hand. The original VR 214 comparison also includes J7 at one body step per observation. The receipt check below is for those six original compressed files plus the exact xrturn.mjs, not for newly recorded bytes. The hashes and names are in kit/mail/vr-builder-214-r405-b-compare.md. The separate reader check needs the isolated Night 152 revision available locally. Neither command starts a headset or publishes any data.
+
+    node tools/lib/repair-hand-receipt.mjs "$VR214" --controls
+    node tools/lib/repair-work-check.mjs 2bde95b597d5c690a134d1f55d04a0ec186897c9 --controls
+
+Keep R417 separate. The reader predicts positions from counted work and is also exercised with deliberately absent meshes. Neither its progress nor the pose where a part would settle is a guarantee that a rendered body can be taken.
+
+### Is the glove touching the outside or passing through? · R430
+
+Read the six scans per repair: first open, at rest, second grip, during the turn, completion, first open after completion. The latch grip is specified at its starting angle. Undo that angle before applying the measured world matrix, then check against the separate change in angle from the room placement. A strict crossing needs an edge to pierce the inside of a triangle with its ends on opposite sides. Exclude grazing contact. The synthetic controls exercise both orders, coplanar faces, a single touching tip, separation and which surface is nearer.
+
+Positive counts establish intersections, not their depth or relative severity. Zero pairs alone do not establish clearance. The printed distance interval uses a box lower bound and a vertex-to-face upper bound. The two ray counts compare the glove and part only at actual eye pixel centres, ignoring materials, antialiasing and other objects. Check the pictures as well. A successful geometry report can describe a failed grip. These controlled tests say nothing about comfort, reach in a physical headset or a night played by hand.
+
+## Can one walking step put the wrong thing in the hand? · R413
+
+Run from the checkout containing the observer. Point BEFORE at the isolated body d5bd4c10 and TRIAL at a4428c60 or a successor, not at the timing merge. Each needs its original package.json, src/core/time.js, src/sim, src/game/{body,input,session}.js, tools/lib/world-node.mjs, data/{map.json,nav.json,free.u8,sight.u8} and config/rules.json. The first two commands need no external recording.
+
+    node tools/lib/grab-choice-check.mjs "$BEFORE" --before
+    node tools/lib/grab-choice-check.mjs "$TRIAL"
+
+The game body starts at (25.70, 34.55) facing east. The left hand is 1 cm from the donation box and 46 cm from the tins in the horizontal plane. Compare standing still, walking and running, with the index omitted, equal, different, invalid or supplied without a grab. Each comparison includes the following 30 steps without a fresh grab. The before mode expects the unmodified choice, not a safe pickup. On a4428c60 the three explicitly undefined inputs must be reported as failures (exit 2). On a corrected trial require no failures. A fixture or input error (exit 1) is never a result.
+
+Optional: add --receipt followed by the original VR 203 xranchor-pair.json.gz path to either command. The observer verifies the uncompressed hash. It reconstructs the drop position from the destination's navigation point, then the placement grid and direction from the original loop in tools/xranchor.mjs on 745785e2. Starting at the printed decimal positions alone changes some tie breaks. The positions must print exactly as in the recording; every unnamed choice must match the original, with no skipped rows. Otherwise there is no full-set result.
+
+Only then compare the numbered grab to the original and to the same movement without grabbing. Include both objects, the held offset and bumps. The receipt has 768 grabs that should stay, 768 moving substitutions that should be refused, and 768 steps with no grab. These were deliberately chosen tests, not a probability of failure. The observer supplies the recorded number itself: it cannot prove that the current hand sends that number, that a closed grip will not send another, that an item looks right, or that a physical controller vibrated.
