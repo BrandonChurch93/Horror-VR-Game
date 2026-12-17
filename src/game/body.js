@@ -208,8 +208,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // makers, from 0). The body, its feet moved, still makes its own choice, the only one there is; `want` can only refuse it:
     // with a `want` that is not that very number nothing is taken at this step (another thing, a thing the body has no choice
     // of, a number out of the list, anything that is not a number). No `want` at all (keys and mouse, the players of the
-    // balance, the film): as before.
-    if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m && (i.want === undefined || i.want === m.i)) { s.holding = m.i; m.moved = true; } }
+    // balance, the film): as before. Lead mail 846: "no `want` at all" is an intent that has no such field. A `want` that is
+    // there and holds undefined is a `want` that is no number: it refuses, as null does.
+    if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m && (!('want' in i) || i.want === m.i)) { s.holding = m.i; m.moved = true; } }
     // R413: a source may say where the FOOT of the thing in its hand is at this step (`held`: [x, y, z] in the world), and the
     // thing is then there and a throw starts there, so that what hangs from a hand is let go from where it hangs. It is taken
     // only at a step it is given, with a thing held and with the real hand given at the same step, as three numbers, and no

@@ -16,6 +16,8 @@
 //   want        left out: the grab takes the body's own choice (body.takeable() at the place the feet end at). Or the number
 //               of the thing the hand was offered (its place in body.makers, from 0): the grab takes the body's own choice
 //               only if it is that thing, and nothing if it is not (lead mail 816). It never makes the body take a thing
+//               (it can only refuse). Left out means the intent has no such field: a `want` that is there and holds
+//               undefined is no number and refuses, as null does (lead mail 846)
 //   throw       true in the step the hand lets it fly: along the view, at the speed of config/rules.json hand.throw. Or
 //               { dir: [x, y, z], speed }: the way and the speed (m/s, cut to hand.throwMax) of the hand's own swing (R26)
 //   hand        null, or [x, y, z]: where the hand that holds a thing is, in the world. The held thing is drawn there and
