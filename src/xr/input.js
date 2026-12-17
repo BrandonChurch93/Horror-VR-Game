@@ -50,7 +50,7 @@ export function makeInput() {
     curl: { left: { index: 0, rest: 0 }, right: { index: 0, rest: 0 } },   // how far the trigger and the grip are pulled, 0..1 (the drawn fingers follow)
     swing: { v: [0, 0, 0], speed: 0, far: 0, over: 0 },   // the left hand's swing now: m/s in the headset's floor space, over `far` m in `over` s
     // what happened since the game last asked (a body step may come after several pictures, or several steps after one):
-    fresh: { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false },   // swing: the left hand's swing at the picture it opened; closedR: the right grip closed
+    fresh: { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null },   // swing: the left hand's swing at the picture it opened; closedR: the right grip closed; useAt, closedAt (R419): where the left grip was (floor space) at the picture the trigger was last down and at the picture the grip closed, null with no left hand then
     pictures: 0,               // how many times the controllers were read
   };
   const was = {};              // last frame's buttons, to find the moment of a press
@@ -127,9 +127,9 @@ export function makeInput() {
     if (edge('crouch', pressed(SR, 3))) wish.crouch = !wish.crouch;
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
     const grab = pressed(L, 1), use = !P.on && pressed(L, 0);
-    if (grab && !wish.grab) wish.fresh.closed = true;
+    if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; }
     if (!grab && wish.grab) { wish.fresh.opened = true; wish.fresh.swing = { v: [...S.v], far: S.far, over: S.over }; }
-    if (use) wish.fresh.use = true;
+    if (use) { wish.fresh.use = true; wish.fresh.useAt = hl ? hl.grip : null; }
     wish.grab = grab; wish.use = use;
     { const grabR = pressed(R, 1); if (grabR && !wish.grabR) wish.fresh.closedR = true; wish.grabR = grabR; }
     if (edge('tablet', pressed(L, 4))) wish.tablet = !wish.tablet;
@@ -144,7 +144,7 @@ export function makeInput() {
     running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
-    Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false });
+    Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null });
     trail.length = 0; wish.pads.left = wish.pads.right = null;
     for (const k in was) delete was[k];
   }
@@ -183,7 +183,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // prompt for it is then the map's own fix words and the seconds left
     byHand: fix ? (code) => fix.byHand(code) : undefined,
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
-    start(seed) { phaseWas = 'free'; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false }); onStart?.(seed); },
+    start(seed) { phaseWas = 'free'; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null }); onStart?.(seed); },
     stop() {},
     // b: the game's body state (x, z, yaw, pitch, phase, holding, focus, cam). Asked once every body step.
     read(b) {
@@ -209,14 +209,18 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // the spot asks, and the trigger does nothing there. A hand that carries a thing takes the edge with its trigger. With no
       // left hand in the picture the trigger does it as before.
       // (way.step answers null where it has no say: no spot in front of the body or round it, or no left hand)
-      // (R419) the left hand's place at THIS step: what the hand is near is asked of it, not of the hand drawn a picture ago
-      const at = L ? place(L.grip) : null;
+      // (R419) What the hand is near is asked of the hand at the picture of the press, not of the hand drawn a picture before
+      // it. at: the left hand at this step. A trigger that was down at a picture since the last step (f.use) is judged where
+      // the hand was at the last such picture, a grip that closed (f.closed) where the hand was at the picture it closed:
+      // for a press at this step's own picture that is `at`; for one at a picture between two steps it is that picture's
+      // hand, as it was before. A press made with no left hand in the picture is near nothing, whatever comes after.
+      const at = L ? place(L.grip) : null, useAt = f.use ? (f.useAt ? place(f.useAt) : null) : at, closedAt = f.closedAt ? place(f.closedAt) : null;
       const full = b.holding >= 0, byWay = way ? way.step(b, L ? hs : null, { grab: full ? wish.use || f.use : wish.grab }) : null;
       const use = byHand ? fix.step(b, hs, { closed: f.closed, grab: wish.grab, full, closedR: f.closedR, grabR: wish.grabR })
-        : (fix?.step(b, hs, {}), byWay !== null ? byWay : (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b, at)));
+        : (fix?.step(b, hs, {}), byWay !== null ? byWay : (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b, useAt)));
       const i = {
         move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
-        use, grab: f.closed && b.holding < 0 && hands.nearThrowable(at) && !(byHand && fix.holds(b)) && !way?.holds(), throw: false,
+        use, grab: f.closed && b.holding < 0 && hands.nearThrowable(closedAt) && !(byHand && fix.holds(b)) && !way?.holds(), throw: false,
         tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
         // the left hand: a thing held is drawn there and leaves from there (R26). With no left hand: beside the body, as on keys
         // (R305, the night's: this hand and the place the beam is held from are two more that push the leaves of the fire doors
@@ -236,7 +240,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
         i.throw = speed > 1e-3 ? { dir: wayOf(w.v), speed } : { dir: [0, -1, 0], speed: 0 };
         thrown = { ...i.throw, from: i.hand, far: w.far, over: w.over, thing: b.holding };
       }
-      f.use = f.closed = f.opened = f.cam = f.closedR = false; f.swing = null;
+      f.use = f.closed = f.opened = f.cam = f.closedR = false; f.swing = f.useAt = f.closedAt = null;
       asked++; last = i;
       return i;
     },

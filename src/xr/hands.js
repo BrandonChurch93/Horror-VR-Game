@@ -177,7 +177,7 @@ export function makeHands({ rig, game }) {
   }
   // (R419) h: the left hand's place in the world. Not given, it is the hand as this file drew it last (s.hand): right for what
   // is drawn and buzzed in frame(). The source asks at a body step, which comes BEFORE this picture's frame(): it gives the hand
-  // of its own step (input.js), and null there (no left hand) is no hand. The reach, the light and the buzz are as they were.
+  // of the picture of the press (input.js), and null there (no left hand) is no hand. The reach, the light and the buzz are as they were.
   const far = (x, z, h = s.hand) => (h ? Math.hypot(x - h[0], z - h[2]) : 1e9);
   // from the hand to the nearest point of the line between two places on the map
   const farFromLine = (x0, z0, x1, z1, h = s.hand) => {
