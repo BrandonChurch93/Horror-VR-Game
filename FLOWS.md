@@ -115,3 +115,78 @@ Use a fresh output name each time. Run from the root with dependencies, test bro
 - Across the map, run `node tools/lib/hide-approach-check.mjs`. It checks stationary and moving exits after walking or running up, 15 timings and all 23 spots, plus 450 refusals. The extra `node tools/hideexit.mjs --before 5d9202c332416240c3f3cf0ca579638a409828cd` comparison needs the first R396 merge in local history (a version with cover data but no exit repair) and writes `out/hideexit.json`; keep generated reports separate from tracked records. H2, H9 and H14 clear the furniture earlier on the new path. A continuous height trace alone does not settle comfort.
 
 These are targeted checks, not a manual night from title to dawn, a physical headset run or a new hosted deployment.
+
+### Can a hand grab a missing curtain? · R396, R397 and R419
+
+From the repository root with dependencies and the map distances ready, run `node tools/lib/cover-reach-check.mjs --before covers-old` on the version that still has phantom grips (game at 14928ad). This is a negative control: success here means the bug was reproduced. On a version wired to ignore an absent cover run `node tools/lib/cover-reach-check.mjs covers-new`. Choose a fresh name for each run. The JSON reports in `out/work/cover-reach-<name>.json` are never overwritten.
+
+- The optional `--xr=<full local commit id>` reads six XR modules from that commit into Vite without checking it out or overwriting the game. Only use this with a trusted revision already verified locally. The game, night, rules, rooms and map remain those of the current checkout. An unmerged trial is not part of a clean clone. The check verifies the hook in the XR entry file, supplies the callback itself and records the substituted modules. It does not launch a browser.
+- On seeds 1 through 8 try both hands at the gallery curtain (H19), the cloakroom rail (H21) and a real crate (H1). Open places must accept a grip followed by a pull. A locked but present crate keeps its grip, feedback request and refusal. With missing fabric or coats, expect no handle, hold, feedback request or entry. Focus still tells you why you cannot hide.
+- Tap the trigger at the centre line and at 349 mm and 351 mm to either side of the 350 mm limit. A timed reminder should start only in range. H19's former hem at 360 mm is a negative control, not a reason to enlarge the reach. Check the reminder after turning away as well as while focused. The recorded extra line is a prediction from the text comparison, not a readback from either eye.
+- Move the hand 2 mm across the limit in each direction and tap on that exact step. Compare `crossing.now`, `previous` and `use`. A candidate with a nonzero `outOfStep` must exit with an error even if all the stationary assertions pass. Use `--previous` instead of `--before` only to reproduce the intermediate XR49 fault: no phantom grips but the last drawn hand in all 44 crossings. These are scripted poses, with a mock haptic sink and one simulation step per picture. They do not prove real grip feel, comfort, screen placement or physics at other frame rates.
+
+### Are the round controls solid? · R401 and R418
+
+Run `node tools/lib/control-end-check.mjs` against the checkout or pass a folder containing the exported loose props. Append `--with-wheel` only when that folder also has the Storage valve wheel. Read the JSON even on exit 1: this is a defect check, not a build prerequisite.
+
+- Inspect the reset face, the face under the dial ridge, the gallery latch pin and knob, and both ends of the breaker pivot and handle. The optional wheel adds both hub ends. The intentionally open backs of the Workshop controls must stay open.
+- The check looks for a regular rim, a shared outer edge at every side, opposite interior edge pairs, correct winding, outward normals and full area. A painted ring or a different material does not close a missing face. On 14928ad only the eight-sided latch knob has its requested face. After a change retest the actual exported models, not just the generator.
+- A closed face is not proof that the controls are easy to find. Repeat the before/after one-metre and working-position pictures for both blink phases, flashlight off and on, on both graphics settings. Check the reset, turn, red-to-green signal and hand separately. Do not infer visibility from brightened inspection copies.
+
+### Does a press use the current hand? · R419
+
+Run `node tools/lib/action-reach-check.mjs old-actions --previous` on the affected build (14928ad). Repeat without `--previous` and with a fresh name on the candidate. Each command saves the controller rows under `out/work/`. The first mode must reproduce the fault, not certify a pass. The default fails on any disagreement with the hand at the press.
+
+- Reopen the same night per case. At each of 16 switches, two lures and nine pickups, test each physical hand as the action hand. Settle 1 mm either side of reach, then cross the limit in each direction on the exact step of the press. Use the pickup's own reach, including the table allowance.
+- Tap a trigger for one body step or close a grip once and keep it closed. A press inside must act once. A press outside must not act at all. Read the second rules input: the first precedes the first body step. Verify the actual room light or lure event, or that the intended object remains in hand. Do not infer an action from a prompt or a buzz.
+- This drives the game modules with simulated poses, one body step per frame. It does not measure headset timing, render the hands, play sound or test comfort. Check covers separately.
+
+Repeat as `node tools/lib/action-reach-check.mjs old-tracking --tracking --previous`. Keep both pads connected and the other hand visible. Deny the action hand both its ray and its grip on the press, then test a fresh press at the first valid reading after losing both. A null distance is not zero. Without `--previous` the new version must leave every untracked press alone and act exactly once on a fresh in-range press. Keep the grip closed on return to detect a delayed pickup. Also try loss and return out of range and a press with no previous tracked pose. Neither the physical controller's connection nor a throw is being simulated as lost.
+
+For the old game's input between body steps, use `node tools/lib/action-reach-check.mjs old-half --tracking --between --previous`. Each controller read lasts half of BODY_DT. The first latches a press with zero simulation steps, the second runs exactly one step. Release a trigger between the two, but keep a grip closed. Both reads with a pose and both without are the controls. Track the hand at the press separately from the hand when the game consumes it.
+
+Acceptance on a corrected tree: repeat with `--tracking --between` and a fresh name, without `--previous`. A short trigger tap made in reach still counts. A new grip must have been made in reach and the hand must still be tracked when the step takes it. A grip made with no pose must never take something on return. For each refusal, return still holding the grip, check there was no delayed pickup, release empty-handed and close again in range. Only that fresh close should take the object. Then lose and recover the pose with the item already held: no new grab, loss or throw.
+
+Use `--between` alone for an ordinary press on the half-step with the hand moving across the reach boundary. Keep tracking on throughout. A press in reach then movement away should count, and the reverse should not. Even the original game can get this case right. Do not add the two-read cases to the one-step crossing totals.
+
+## Can the desktop night open after a graphics interruption? · R415
+
+Use a local production copy only. Follow the existing private-preview packaging steps at the game commit, preserving any previous packet first. Run from the repository root with the short revision actually in that packet. These examples are for the original 7fb104e packet. Every name must be new. The checks do not upload anything.
+
+```sh
+node tools/lib/preview-start-check.mjs original-ok 7fb104e control
+node tools/lib/preview-start-check.mjs original-info 7fb104e viewport --before
+node tools/lib/preview-start-check.mjs original-lost 7fb104e lost --before
+node tools/lib/preview-start-check.mjs original-back 7fb104e restored --before
+```
+
+- Use the embedded desktop game with warm-up on at 960 × 540, seed 5. Inspect the PNGs and report under `out/work/start-<name>/`. Confirm the correct version, pack responses, no missing requests, the removal of the opening picture, the title and an actual start click that enters the Security office empty-handed. Do not accept the title flag or frame counter alone.
+- `viewport` makes just the maximum viewport diagnostic unavailable on a live context from the start of warm-up. `lost` asks the browser to lose the WebGL context there. `restored` also requests its return on the next animation callback. Observe the events, not just the final active state. A missing extension or missing event is not a pass.
+- In the old packet a missing reading and actual loss both leave the refresh message up while the counter advances. A quick restoration can report ready. The old cases must reproduce those behaviours. An exit of zero with `--before` is evidence of the defect, not a fix.
+- For a corrected packet repeat with its own short revision and new names, without `--before`. A missing diagnostic alone must not block the office. A loss during loading, even if restored early, must not claim readiness or start the night with incomplete graphics. Expect a clear retry message. Inspect the player-facing screen itself.
+
+### Reload the same page after an interrupted start
+
+Use `node tools/lib/preview-reload-check.mjs reload-missing 5ed8471c --missing` on that revision's local packet, substituting its real short revision if different. The first visit must lose graphics during loading and show the refresh instruction, with no game frames or claimed readiness. Reload that same embedded document once. Only this second visit gets a missing maximum viewport reading. Omit `--missing` for a normal second visit. Check the new navigation, title and first clicked view in `out/work/reload-<name>/`. Verify the version, requests, loss events, click, empty hands and absence of a second failure. Never deploy for this test.
+
+Wait for both the game and its containing page to present the shot. Different hashes cannot establish a change of scene: the view can pan behind a still-visible title. Reject a missing centre dot and also a dot on an otherwise black frame. Inspect both full images. A reload starts a fresh game, not a recovered saved night.
+
+### Interrupt an already running game
+
+To distinguish startup from a loss during a night, use the old packet and a fresh name:
+
+```sh
+node tools/lib/preview-start-check.mjs original-night 7fb104e runtime --before
+```
+
+- Start by clicking the title. Hold the Security office at rules step 40. Wait for the game and the containing page to present it. Two captures must have identical RGB pixels and the same step, body count and player state. A mismatch here invalidates the comparison: do not request a loss or infer anything from it.
+- Request WebGL loss on the game's canvas and confirm the event. After 30 animation callbacks capture the lost view. Restore that same context, wait for the return event and presentation, and compare the restored picture with its own repeat and the original. Keep the two repeats exact. Check the post-return state against the original, not just the room name. Read the report and inspect the six PNGs.
+- This diagnostic exits zero only when the old picture changes after restoration despite unchanged player state. It cannot prove recovery, why a hosted start failed, or what happens on a real headset. Do not run this mode as an acceptance test for the startup repair.
+
+For the separate running-night check (R420), use `node tools/lib/preview-start-check.mjs original-running 7fb104e running --before`. Do not hold the clock. Click into the office, request loss without restoration and wait until the picture has gone. Sample the body, rules and sound counters after that picture, then again after 60 browser animation callbacks. Capture the second lost picture. Check the pixels agree, the game stayed visible to the browser, and the graphics stayed lost. The old game must keep stepping for the reproduction to succeed. The sound counters show scheduling, not what a player heard. Do not equate browser callbacks with elapsed seconds.
+
+### Press a title key while the loading picture is still up
+
+Run `node tools/lib/preview-early-input-check.mjs early-enter 7fb104e Enter --before` against a local copy, without requesting graphics loss. Focus the embedded page with one real click on the loading image. Confirm exactly where the trusted key went, whether the cover still obscured the page at the keydown, and which screen and clocks the game reported before and after readiness. Inspect `out/work/early-<name>/`. A timeout before the key, an event sent to the wrong page or a late press proves nothing.
+
+The old-behaviour check looks specifically for the night advancing under an unchanged loading picture. It is not a passing startup test. On a corrected packet omit `--before`. Require the title to become visible, stay up until another deliberate input and then open the office. Check `Space` and `click` separately using fresh tags. Do not use an early key to explain a graphics fault.
