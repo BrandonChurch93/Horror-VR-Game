@@ -3,6 +3,13 @@
 // Nothing here is made in capture mode.
 import { WORDS, isKeys } from './input.js';
 
+// R396 B (lead mails 646 and 675 of Dec 16, 2026): the same notice is shown once. A shut hiding spot's line is the hand's prompt
+// while the spot is looked at, and for 2.5 s after a use of it the body says it again with a period; the two stood one over the
+// other. The timed line is not SHOWN while the prompt that is shown is not empty and says the same: the same letters, or the
+// same but for one period at the end of one of them. Nothing else is made alike: no case, no spaces, no second period. What
+// the body says and until when is not changed; with no prompt shown (looked away, the tablet up) the timed line shows alone.
+export const sameNotice = (said, prompt) => typeof said === 'string' && typeof prompt === 'string' && prompt !== '' && (said === prompt || said === prompt + '.' || prompt === said + '.');
+
 // hideView (config/rules.json, stage.hide): what the eyes get inside a hiding spot. dim: how much black lies over the open band
 // (0 none, 1 all); band: the band's four heights in hundredths of the view's height, from the top: black down to, clear from,
 // clear to, black from. The headset reads the same numbers.
