@@ -10,6 +10,7 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {parseArgs} from 'node:util';
 import assert from 'node:assert/strict';
 import {launch,ROOT} from './harness.mjs';
+import {officePixels} from './preview-office-pixels.mjs';
 
 const {values:{before},positionals} = parseArgs({
   options:{before:{type:'boolean',default:false}},allowPositionals:true
@@ -171,12 +172,13 @@ try {
     await page.mouse.click(viewport.width/2,viewport.height/2);
     await wait(n=>window.__game.screen().phase==='night' && window.__game.night().step>=n,
       runtime ? 40 : 2,runtime ? 120000 : 60000);
-    if (runtime) await presented();
+    await presented();
     report.office = await game.evaluate(()=>{
       const n=window.__game.night();
       return {phase:n.phase,room:n.player.room,holding:n.player.holding,step:n.step};
     });
     await shot('office');
+    report.centre=officePixels(out+'/start.png',out+'/office.png',viewport);
     assert.equal(report.office.room,'office'); assert.equal(report.office.holding,null);
     assert.deepEqual(report.errors,[]);
     if (running) {

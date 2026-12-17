@@ -145,7 +145,9 @@ Repeat as `node tools/lib/action-reach-check.mjs old-tracking --tracking --previ
 
 For the old game's input between body steps, use `node tools/lib/action-reach-check.mjs old-half --tracking --between --previous`. Each controller read lasts half of BODY_DT. The first latches a press with zero simulation steps, the second runs exactly one step. Release a trigger between the two, but keep a grip closed. Both reads with a pose and both without are the controls. Track the hand at the press separately from the hand when the game consumes it.
 
-Do not let the new game claim something solely because tracking returned after an untracked press. A valid short tap already made while tracked is different from a pickup which leaves an object in an absent hand. Keep this as a measurement of the old behaviour only. Do not add it to the one-step failure totals.
+Acceptance on a corrected tree: repeat with `--tracking --between` and a fresh name, without `--previous`. A short trigger tap made in reach still counts. A new grip must have been made in reach and the hand must still be tracked when the step takes it. A grip made with no pose must never take something on return. For each refusal, return still holding the grip, check there was no delayed pickup, release empty-handed and close again in range. Only that fresh close should take the object. Then lose and recover the pose with the item already held: no new grab, loss or throw.
+
+Use `--between` alone for an ordinary press on the half-step with the hand moving across the reach boundary. Keep tracking on throughout. A press in reach then movement away should count, and the reverse should not. Even the original game can get this case right. Do not add the two-read cases to the one-step crossing totals.
 
 ## Can the desktop night open after a graphics interruption? · R415
 
@@ -163,6 +165,14 @@ node tools/lib/preview-start-check.mjs original-back 7fb104e restored --before
 - In the old packet a missing reading and actual loss both leave the refresh message up while the counter advances. A quick restoration can report ready. The old cases must reproduce those behaviours. An exit of zero with `--before` is evidence of the defect, not a fix.
 - For a corrected packet repeat with its own short revision and new names, without `--before`. A missing diagnostic alone must not block the office. A loss during loading, even if restored early, must not claim readiness or start the night with incomplete graphics. Expect a clear retry message. Inspect the player-facing screen itself.
 
+### Reload the same page after an interrupted start
+
+Use `node tools/lib/preview-reload-check.mjs reload-missing 5ed8471c --missing` on that revision's local packet, substituting its real short revision if different. The first visit must lose graphics during loading and show the refresh instruction, with no game frames or claimed readiness. Reload that same embedded document once. Only this second visit gets a missing maximum viewport reading. Omit `--missing` for a normal second visit. Check the new navigation, title and first clicked view in `out/work/reload-<name>/`. Verify the version, requests, loss events, click, empty hands and absence of a second failure. Never deploy for this test.
+
+Wait for both the game and its containing page to present the shot. Different hashes cannot establish a change of scene: the view can pan behind a still-visible title. Reject a missing centre dot and also a dot on an otherwise black frame. Inspect both full images. A reload starts a fresh game, not a recovered saved night.
+
+### Interrupt an already running game
+
 To distinguish startup from a loss during a night, use the old packet and a fresh name:
 
 ```sh
@@ -174,3 +184,9 @@ node tools/lib/preview-start-check.mjs original-night 7fb104e runtime --before
 - This diagnostic exits zero only when the old picture changes after restoration despite unchanged player state. It cannot prove recovery, why a hosted start failed, or what happens on a real headset. Do not run this mode as an acceptance test for the startup repair.
 
 For the separate running-night check (R420), use `node tools/lib/preview-start-check.mjs original-running 7fb104e running --before`. Do not hold the clock. Click into the office, request loss without restoration and wait until the picture has gone. Sample the body, rules and sound counters after that picture, then again after 60 browser animation callbacks. Capture the second lost picture. Check the pixels agree, the game stayed visible to the browser, and the graphics stayed lost. The old game must keep stepping for the reproduction to succeed. The sound counters show scheduling, not what a player heard. Do not equate browser callbacks with elapsed seconds.
+
+### Press a title key while the loading picture is still up
+
+Run `node tools/lib/preview-early-input-check.mjs early-enter 7fb104e Enter --before` against a local copy, without requesting graphics loss. Focus the embedded page with one real click on the loading image. Confirm exactly where the trusted key went, whether the cover still obscured the page at the keydown, and which screen and clocks the game reported before and after readiness. Inspect `out/work/early-<name>/`. A timeout before the key, an event sent to the wrong page or a late press proves nothing.
+
+The old-behaviour check looks specifically for the night advancing under an unchanged loading picture. It is not a passing startup test. On a corrected packet omit `--before`. Require the title to become visible, stay up until another deliberate input and then open the office. Check `Space` and `click` separately using fresh tags. Do not use an early key to explain a graphics fault.

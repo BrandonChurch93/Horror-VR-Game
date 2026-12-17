@@ -1,0 +1,7 @@
+# Lead 720–722 · Dec 16, 10:13 PM MT · R420
+
+Three low-priority handoffs, separate from R415. STATED: choose the simple stop in Play 243. Once the browser loses the graphics after startup, it is unsafe to let the player be caught while the picture is missing or to resume with a different room. No automatic reload, recovery, or claim of a restored game.
+
+- 720 to Play. Finish R415 on the clean base first. Do not merge a rendering-only stop. No new switch, hook or pipeline work on the assumption that Night can stop before advancing the loop. Flag any independent drawing route with evidence. Do not touch capture, probe or settings.
+- 721 to Night. J3 first. Then propose the live-mode boundary in main, its own screens and inputs. Stop before counting, stepping, drawing or sending the frame to the headset. Silence sound through the existing API and test gestures and tab changes. Free the mouse. Show plain HTML independent of graphics, for example “Graphics interrupted. Reload this page to start again.” Cover the first moment between readiness and a presented title. Keep the player from starting under the notice. Wait for a separate clean base before the change.
+- 722 to VR. Current H19 and R419 first. Report any independent steps or reactivation of sound after the page stops sending frames. Identify the least disruptive safe way to avoid stranding a player in a blank headset. No edits or long test requested. Real hardware behaviour UNKNOWN.
