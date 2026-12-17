@@ -80,10 +80,16 @@ export function buildScreens(projectName, hideView, settings = null) {
   };
   // does the column stand whole in its room: from the top of its first piece to the bottom of its last, against the height of
   // the title less what is kept free under it
+  // Lead mails 637 and 639 of Dec 16, 2026: and clear of the line at the foot. That line is not of the column; with the list shut
+  // nothing held the column off it, and on a low view the last help lines lay under it. The column must end CLEAR pixels or more
+  // over the line's box, the list shut or open; else the next way is taken. (Scrolled, the line is the column's last piece.)
+  const CLEAR = 8;
   const fits = () => {
     const flow = [name, last, start, help, setList].filter((e) => e && e.style.display !== 'none');
     const c = getComputedStyle(title), room = title.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom);
-    return flow.at(-1).getBoundingClientRect().bottom - flow[0].getBoundingClientRect().top <= room + 0.5;
+    const end = flow.at(-1).getBoundingClientRect().bottom;
+    if (end - flow[0].getBoundingClientRect().top > room + 0.5) return false;
+    return !(setLine && setFor) || end + CLEAR <= setLine.getBoundingClientRect().top + 0.5;
   };
   // top: the title is shown anew, from its top. Else a scrolled title stays where it was scrolled to (as far as it still goes).
   // Said outright each time: the browser keeps the place of a scrolled piece through a turn in which it is not scrolled.

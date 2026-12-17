@@ -10,6 +10,11 @@
 //   --short 375x520,960x400      R394b: views too low for the column even with its short gaps (else these two; `none`: left out).
 //                                Beside the 48, not of them: the title scrolled, its first and last piece reached, the wheel
 //                                not starting the night, a click on Start starting it
+//                                R394b, lead mails 637 and 639: on the same views, with and without a line of a night before,
+//                                the settings SHUT (the line at the foot over no other piece), then opened by a click on
+//                                that line, a setting changed by its button and put back, the list shut from the scrolled
+//                                end, opened and shut again; at every step the first and the last piece reached, nothing
+//                                over another, the wheel not starting the night; at the end a click on Start starting it
 //   --rects                      the record holds every measured place (to lay two builds beside each other)
 //   --dist                       the built game in dist/ (else the dev server)
 // Ends `TITLE FIT PASS` or `TITLE FIT FAIL`, exit 0 or 1. Record: out/titlefit.json. Pictures: out/work/titlefit/.
@@ -37,7 +42,7 @@ const longest = map.jobs.map((j) => low(j.what)).sort((p, q) => q.length - p.len
 const LAST = `Night 12: 6 AM came with 1 of 3 faults fixed. Still broken: ${longest.join(', ')}. The doors stayed chained.`;
 
 const site = await serve({ dist: !!a.dist }), browser = await launch();
-const record = { edge: EDGE, small: SMALL, hand: HAND, lineOfTheNightBefore: LAST, rows: [], short: [], startOnTheShortView: [] };
+const record = { edge: EDGE, small: SMALL, hand: HAND, lineOfTheNightBefore: LAST, rows: [], short: [], startOnTheShortView: [], shortShut: [] };
 
 // every thing of the title that carries words, where it stands and how large its words are
 const MEASURE = () => {
@@ -134,6 +139,63 @@ try {
       const began = await page.waitForFunction(() => window.__game.screen().phase === 'night', null, { timeout: 30000 }).then(() => true, () => false);
       record.startOnTheShortView.push({ lines, startAt: at ?? null, began });
     }
+    // R394b, lead mails 637 and 639 of Dec 16, 2026: the same low views with the settings SHUT, and the list opened and shut by
+    // clicks as a player does. Each case on a page loaded anew. At every step the title is looked at twice, wheeled to its top
+    // and wheeled to its end: at the top the name whole in the view, at the end the line of the settings; at both the sides
+    // kept, no piece over another (the line at the foot against every other piece, by the place of the words themselves), no
+    // words smaller, no button lower; and the night not begun. `asLeft` is the title as the step left it, before any wheel.
+    const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const phase = () => page.evaluate(() => window.__game.screen().phase);
+    for (const [w, h] of SHORT) for (const last of ['', LAST]) {
+      await page.goto(site.url + '?mode=live&seed=1', { waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
+      await page.evaluate(() => window.__game.ready);
+      await page.setViewportSize({ width: w, height: h });
+      if (!(await page.evaluate(([last]) => window.__game.titleFor(last, false), [last]))) throw new Error('the title is not up');
+      await frames();
+      const judge = (m) => {
+        const T = m.things, pairs = [];
+        for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const p = T[i], q = T[j]; if (p.list && q.inList) continue; if (over(p.at, q.at)) pairs.push(`${p.what} over ${q.what}`); }
+        return { sides: T.filter((t) => t.at[0] < EDGE - 0.05 || t.at[2] > w - EDGE + 0.05).map((t) => t.what), over: pairs, small: T.filter((t) => t.words < SMALL).map((t) => t.what), flat: T.filter((t) => t.button && t.at[3] - t.at[1] < HAND).map((t) => t.what), things: T.length };
+      };
+      const clean = (j, need) => !j.sides.length && !j.over.length && !j.small.length && !j.flat.length && j.things >= need;
+      // the wheel over the middle of the view: three turns of 400 (the column is never 400 higher than its view), then two pictures
+      const wheel = async (dy) => { await page.mouse.move(w / 2, h / 2); for (let k = 0; k < 3; k++) await page.mouse.wheel(0, dy * 2); await frames(); };
+      const tag = `${w}x${h} ${free ? 'drag' : 'keys'} ${last ? 'with a line' : 'no line'} low`, steps = [];
+      // one step: as it was left, then at its top and at its end
+      const look = async (what, open) => {
+        const need = (open ? 12 : 4) + (last ? 1 : 0), left = await page.evaluate(MEASURE), jl = judge(left);
+        await wheel(-200); const top = await page.evaluate(MEASURE), jt = judge(top); await page.screenshot({ path: path.join(dir, `${tag} ${steps.length + 1} ${what} top.png`) });
+        await wheel(200); const end = await page.evaluate(MEASURE), je = judge(end); await page.screenshot({ path: path.join(dir, `${tag} ${steps.length + 1} ${what} end.png`) });
+        const first = top.things[0], foot = end.things.at(-1), ph = await phase();
+        const step = { step: what, settings: open ? 'open' : 'shut', fit: end.fit, column: end.scroll[1], view: end.scroll[2], scrolledBy: end.scroll[0], first: first && [first.what, ...first.at], last: foot && [foot.what, ...foot.at],
+          asLeft: { scrolledBy: left.scroll[0], ...jl }, atTheTop: jt, atTheEnd: je, phase: ph, ...(a.rects ? { rectsAsLeft: left.things.map((t) => [t.what, ...t.at]), rectsAtTheTop: top.things.map((t) => [t.what, ...t.at]), rectsAtTheEnd: end.things.map((t) => [t.what, ...t.at]) } : {}) };
+        step.ok = top.scroll[0] === 0 && Math.abs(end.scroll[0] + end.scroll[2] - end.scroll[1]) <= 1 && !!first && first.what === 'name' && first.at[1] >= 0 && first.at[3] <= h
+          && !!foot && foot.what.startsWith('foot') && foot.at[1] >= 0 && foot.at[3] <= h && clean(jl, need) && clean(jt, need) && clean(je, need) && ph === 'title' && left.things.find((t) => t.what.startsWith('foot'))?.what === (open ? 'foot: Settings (click to close)' : 'foot: Settings');
+        steps.push(step); return end;
+      };
+      // a click where a player clicks: the middle of a thing as it stands now (the title is at its end after every look)
+      const click = async (find) => { const t = (await page.evaluate(MEASURE)).things.find(find); if (!t || t.at[1] < 0 || t.at[3] > h) return false; await page.mouse.click((t.at[0] + t.at[2]) / 2, (t.at[1] + t.at[3]) / 2); await frames(); return true; };
+      const foot = (t) => t.what.startsWith('foot');
+      const rowWords = async () => (await page.evaluate(MEASURE)).things.find((t) => t.what.startsWith('row: Mouse speed'))?.what ?? null;
+      await look('shut, as first shown', false);
+      const opened = await click(foot); await look('opened by a click on the line', true);
+      // a setting changed by its button and put back
+      const was = await rowWords(), faster = await click((t) => t.what.startsWith('button: faster')), changed = await rowWords(), slower = await click((t) => t.what.startsWith('button: slower')), back = await rowWords();
+      await look('after a setting changed and put back', true);
+      const shutFromTheEnd = await click(foot); await look('shut from the scrolled end', false);
+      const reopened = await click(foot); await look('opened again', true);
+      const shutAgain = await click(foot); await look('shut again', false);
+      // back at the top, a click on Start
+      await wheel(-200);
+      const startAt = (await page.evaluate(MEASURE)).things.find((t) => t.what === 'start')?.at ?? null;
+      if (startAt) await page.mouse.click((startAt[0] + startAt[2]) / 2, (startAt[1] + startAt[3]) / 2);
+      const began = await page.waitForFunction(() => window.__game.screen().phase === 'night', null, { timeout: 30000 }).then(() => true, () => false);
+      const row = { size: [w, h], lines, lineOfTheNightBefore: !!last, steps, clicks: { opened, faster, slower, shutFromTheEnd, reopened, shutAgain }, setting: { was, changed, back }, startAt, began };
+      row.settingOk = !!was && !!changed && was !== changed && back === was && faster && slower;
+      row.ok = steps.length === 6 && steps.every((q) => q.ok) && opened && shutFromTheEnd && reopened && shutAgain;
+      record.shortShut.push(row);
+    }
     record[free ? 'pageErrorsFree' : 'pageErrors'] = errors;
     await ctx.close();
   }
@@ -146,6 +208,12 @@ try {
     say(`beside them, on views lower than the column with its short gaps (${SHORT.map((x) => x.join('x')).join(', ')}; the longest line of a night before, the settings open, two sets of lines: ${S.length}): the title is laid from its top and scrolled; at the top the name is whole in the view, at the end the line of the settings is; at both the sides are kept, no piece lies over another, no words are smaller and no button lower; the wheel does not start the night`,
       S.length === SHORT.length * 2 && badS.length === 0, { rows: S.map((r) => ({ at: r.size.join('x') + ', lines ' + r.lines, fit: r.fit, column: r.heightOfTheColumn, view: r.heightOfTheView, scrolledBy: r.scrolledBy, first: r.first, last: r.last, phaseAfterTheWheel: r.phaseAfterTheWheel, ok: r.ok, ...(r.ok ? {} : { atTheTop: r.atTheTop, atTheEnd: r.atTheEnd }) })) });
     say('on the last of those views, back at its top, a click on Start starts the night (both sets of lines)', record.startOnTheShortView.length === 2 && record.startOnTheShortView.every((r) => r.began), { rows: record.startOnTheShortView });
+  }
+  if (SHORT.length) {
+    const S = record.shortShut, where = (r) => `${r.size.join('x')}, lines ${r.lines}, ${r.lineOfTheNightBefore ? 'with a line' : 'no line'}`;
+    say(`on the same low views with the settings shut (${SHORT.map((x) => x.join('x')).join(', ')}; with and without a line of a night before, two sets of lines: ${S.length}), through six steps each (shut as first shown, opened by a click on the line at the foot, a setting changed and put back, shut from the scrolled end, opened again, shut again): as each step leaves the title, at its top and at its end the sides are kept, no piece lies over another (the line at the foot over none of the help lines), no words are smaller and no button lower; at the top the name is whole in the view, at the end the line of the settings is; the wheel never starts the night`,
+      S.length === SHORT.length * 4 && S.every((r) => r.ok), { rows: S.map((r) => ({ at: where(r), ok: r.ok, clicks: r.clicks, steps: r.steps.map((q) => ({ step: q.step, fit: q.fit, column: q.column, view: q.view, scrolledBy: q.scrolledBy, ok: q.ok, ...(q.ok ? {} : { phase: q.phase, first: q.first, last: q.last, asLeft: q.asLeft, atTheTop: q.atTheTop, atTheEnd: q.atTheEnd }) })) })) });
+    say('in each of them a setting changed by its button shows the change and, put back, what it showed before; back at the top a click on Start starts the night', S.length === SHORT.length * 4 && S.every((r) => r.settingOk && r.began), { rows: S.map((r) => ({ at: where(r), setting: r.setting, startAt: r.startAt, began: r.began })) });
   }
   say('the pages wrote no error', (record.pageErrors ?? []).length === 0 && (record.pageErrorsFree ?? []).length === 0, { pageErrors: record.pageErrors, pageErrorsFree: record.pageErrorsFree });
 } catch (e) { say('the check ran to its end', false, { error: String(e?.stack ?? e) }); }
