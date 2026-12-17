@@ -1,0 +1,3 @@
+# Lead 737 to Play, Dec 16, 11:09 PM MT
+
+Summary, not a transcript. Low priority, same queue. Sent the sizing check. On cdcf7d5 the test reproduced independent size changes and one further callback in eight cases. At immediate loss the context already reports lost but the event count is zero. A quick return before the next sizing callback does not help. Setting the presenting flag prevents the renderer changes during the flag, not the changes to the share or the next callback. Actual WebGL 2 loss, supplied frame times, not hardware or a headset measurement. Use the isolated change without --before. No new long test requested.

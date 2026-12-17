@@ -190,3 +190,42 @@ For the separate running-night check (R420), use `node tools/lib/preview-start-c
 Run `node tools/lib/preview-early-input-check.mjs early-enter 7fb104e Enter --before` against a local copy, without requesting graphics loss. Focus the embedded page with one real click on the loading image. Confirm exactly where the trusted key went, whether the cover still obscured the page at the keydown, and which screen and clocks the game reported before and after readiness. Inspect `out/work/early-<name>/`. A timeout before the key, an event sent to the wrong page or a late press proves nothing.
 
 The old-behaviour check looks specifically for the night advancing under an unchanged loading picture. It is not a passing startup test. On a corrected packet omit `--before`. Require the title to become visible, stay up until another deliberate input and then open the office. Check `Space` and `click` separately using fresh tags. Do not use an early key to explain a graphics fault.
+
+### Keep a title key down through startup · R421
+
+Use a fresh tag and the actual short revision in the local embedded packet:
+
+    node tools/lib/preview-early-input-check.mjs held-enter 5ed8471c Enter --repeat --before
+
+Start holding the key on the loading image before the title even exists. Check the recipient, focus and trusted down. Require the visible title to persist through two screenshots at least twelve game pictures apart, with no intervening release. Only then send another down without an up. It must arrive as a trusted repeat. The old-behaviour switch requires this repeat alone to open the office. It does not assert that a physical keyboard repeats at any particular rate.
+
+For acceptance omit `--before`: neither the repeat nor the release may start the night. A new deliberate press must then reach the office with the picture present, no loading cover and no held object. Repeat separately with Space. A first down that arrived after the title existed is inconclusive. Keep this case apart from a fresh press during warm-up and a click on the visible title.
+
+## Does the game stop if graphics fail after startup? · R420
+
+### Check automatic drawing size separately
+
+Run `node tools/lib/pace-loss-check.mjs pace-before --before` on a revision with R415 but no R420. Use a new tag each time. Eight rows use the real renderer, canvas, WebGL 2 loss and restoration. The test supplies slow and fast picture times, controls only the sizing callback queue and records calls to a substitute compositor. It is not a game run, a speed measurement or a headset test.
+
+On both desktop and Quest settings, first require real resizing through the direct feed, the headset's time entry and a window callback, then resize the renderer normally. Interrupt before delivery of the loss event, after it, and with a return before the next sizing callback. In a fourth case simulate the presenting flag only. Let the browser dispatch the entire loss event before requesting a return. The test feed does not go through the headset entry.
+
+The baseline requires the defect: a change in the size share and another queued callback. Omit `--before` for the repair. After interruption the share, facts, pixel ratio, canvas dimensions and compositor must all stay put, and a queued callback must not request another. Use `out/work/pace-loss-<tag>/report.json` to distinguish attempts, state changes and actual resizing calls. A ratio change may call the renderer's size setter internally; those calls are not distinct user-visible resizes.
+
+### Interrupt the actual game at handoff and in play
+
+Use two fresh tags against one unchanged local embedded packet. Supply its short revision. These are defect reproductions, not passing runs:
+
+    node tools/lib/preview-interrupt-check.mjs first-loss 5ed8471c ready --before
+    node tools/lib/preview-interrupt-check.mjs office-loss 5ed8471c office --before
+
+In the first case, lose the real WebGL 2 context as soon as the ready promise resolves. The opening still must be in front and the game must have drawn zero pictures. In the second, wait for the visible title, click into the office with nothing in hand, verify the picture and running sound, then lose graphics. The browser dispatches the events. No paused game steps, simulated time or edits to the packet.
+
+Resize the interrupted window from 1280 × 720 to 375 × 520, press Enter at handoff or Tab in play, sample again, then let graphics return. Resize back and press Space. Examine the reports and every screenshot in `out/work/interrupt-<tag>/`. Compare the clock counters at the samples, not timings inferred from screenshots. A live sound context and a rising step count are not a listening test. Canvas attribute writes are not a count of visible resizes.
+
+For the repair, omit `--before` on both runs. From the loss through the return, the night, body, picture count, hands, room, sound steps, drawing share and canvas size must not advance. No new size writes, no tablet, no new night or sound on a keypress. Require the audio context closed or never started. Look for a single, readable reload instruction in front of everything, also at the narrow size. A line in the document behind the opening still does not count. There is no automatic resume. Separately check a deliberate reload to a fresh title. These are local desktop checks, not evidence of the cause of a hosted failure or of a working headset exit.
+
+### Tell a visible office from a blank page
+
+The aiming dot is a page overlay. It survives both a black canvas and a white replacement with a small browser icon. Checking for nonblack pixels outside the dot let the second case through. Keep the title and the first actual office screenshot at the same even dimensions. In addition to the centre and the area outside the dot, `tools/lib/preview-office-pixels.mjs` now samples the row across the doorway, leaving four pixels clear either side of centre. A single colour there fails. This rejects these specific false positives; it does not establish that an arbitrary image is an office. Look at the pictures, confirm the game state and test a fresh start.
+
+Local results on the R415 packet: early Space started the clock behind the loading image. An Enter repeat with the key already down started play at the title. Two clicks on the loading picture alone did not. At handoff Enter could start the game with no visible room (night and sound updates 7 to 10). In the office Tab could open the tablet unseen (45 to 48). Graphics returned in both cases without a fresh start. These are failures still to be fixed, not a reason to advance the hosted preview.

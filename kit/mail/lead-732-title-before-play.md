@@ -1,0 +1,3 @@
+# Lead 732 to Night, Dec 16, 10:55 PM MT
+
+Summary, not a transcript. R421. Sent the early input check and its office pixel check. Do not interrupt an active job. Prepare a separate candidate on a clean build for the earliest safe live desktop start. A real click on the loading image left the game at its title; a trusted Enter while it was still loading switched it to the office before a picture had been drawn. No graphics loss. Do not accept held or buffered keys and do not start play until a real first title is available. Preserve later titles, Settings, real clicks, trigger delay, bots and capture. Tell the lead if it needs work outside your files. Do not mix this with the graphics stop.
