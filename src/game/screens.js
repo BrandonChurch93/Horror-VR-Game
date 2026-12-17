@@ -142,15 +142,50 @@ export function buildScreens(projectName, hideView, settings = null) {
   // a press that moved the scrolled title, or that lies on its scroll bar, does not start the night
   let pressedAt = null;
   title.addEventListener('pointerdown', () => { pressedAt = title.scrollTop; });
-  title.addEventListener('click', (e) => { const p = pressedAt; pressedAt = null; if ((p !== null && title.scrollTop !== p) || (e.target === title && e.offsetX >= title.clientWidth)) return; onStart?.(); });
-  addEventListener('keydown', (e) => { if (title.style.display !== 'none' && (e.code === 'Enter' || e.code === 'Space')) onStart?.(); });
+  // R421 (lead mails 732 and 736 of Dec 16, 2026): the player's own start is taken at a title that is there to be played, and
+  // not before. MEASURED by the lead before this: Enter or Space while the page was still loading started a night behind the
+  // loading picture, and a key held down from before the title started one by its repeat.
+  //   - on: the page's loop is running (open(), told once by src/main.js as it puts the loop on). Before that, and on a page
+  //     that could not start, neither a click nor a key starts a night.
+  //   - a click starts once the loop is on. The title is words of the page, not of the picture: a click reaches it only where
+  //     it is the uppermost thing under the mouse, so a click on something laid over the title was never taken.
+  //   - a key has nothing to say where the player looks, so it waits for more (armed): a picture of this title has been drawn
+  //     with nothing laid over the whole of the title, and the loop has come round again, so that picture has been shown.
+  //     pictured() is called once for each picture of the title (game.js: frame). Each title is armed anew.
+  //   - the key is a fresh press: its repeats do nothing, a key that is still down from before does nothing, and nothing is
+  //     kept: a press that came too early is gone, the player presses again.
+  // Laid over the whole of it: at the middle and at the four corners of the title's box the uppermost thing is not one of
+  // these screens. A panel at a side (the tuning panel, the button into VR) covers no corner on its far side. Whatever
+  // lies over it is found by its place, not by its name. The scripted player, the headset's trigger and a test's
+  // __game.start() do not come through here and are as they were.
+  let on = false, clear = 0, armed = false;
+  const down = new Set();
+  const covered = () => {
+    const r = title.getBoundingClientRect(), x0 = Math.max(r.left, 0), y0 = Math.max(r.top, 0), x1 = Math.min(r.right, innerWidth), y1 = Math.min(r.bottom, innerHeight);
+    if (x1 - x0 < 3 || y1 - y0 < 3) return false;              // no box to lie over
+    return [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1]].every(([u, v]) => { const e = document.elementFromPoint(x0 + 1 + u * (x1 - x0 - 2), y0 + 1 + v * (y1 - y0 - 2)); return !!e && !root.contains(e); });
+  };
+  const up = () => title.style.display !== 'none';
+  title.addEventListener('click', (e) => { const p = pressedAt; pressedAt = null; if ((p !== null && title.scrollTop !== p) || (e.target === title && e.offsetX >= title.clientWidth)) return; if (on) onStart?.(); });
+  const startKey = (e) => e.code === 'Enter' || e.code === 'Space';
+  addEventListener('keydown', (e) => {
+    if (!startKey(e)) return;
+    const fresh = !e.repeat && !down.has(e.code);
+    down.add(e.code);
+    if (fresh && on && armed && up() && !covered()) onStart?.();
+  });
+  addEventListener('keyup', (e) => { down.delete(e.code); });
+  addEventListener('blur', () => { down.clear(); });           // a key let go while the page was not listening is not held against the next press
   const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   return {
     root, source,
     // for tests and for whoever opens the list without a click: settingsOpen(true | false); answers whether it is open now
     settingsOpen(on) { if (settings && setFor && on !== undefined) { setOpen = !!on; setDraw(); } return !!settings && setFor && setOpen; },
     title(line, fn) { onStart = fn; setOpen = false; setDraw(); set(last, line ?? ''); title.style.display = 'flex'; fit(true); show(prompt, ''); show(said, ''); words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0; },
-    night() { title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; },
+    night() { title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; clear = 0; armed = false; },
+    // R421: the page's loop is on; and one picture of the title is being drawn (see above)
+    open() { on = true; },
+    pictured() { if (armed || !on || !up()) return; clear = covered() ? 0 : clear + 1; if (clear >= 2) armed = true; },
     get titleUp() { return title.style.display !== 'none'; },
     prompt(text) { show(prompt, text); }, say(text) { show(said, text); },
     black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k, kind) { lines(k, hideLook(kind)); hide.style.opacity = k; },
@@ -159,13 +194,14 @@ export function buildScreens(projectName, hideView, settings = null) {
     // night before, '' on the first); prompt, said: the two lines under the view; words: the closing words at dawn ('' when
     // they are not showing) and closing: are they showing; black: 0 to 1; hidden: 0 to 1, how dark the hiding slit is; dot: 0 to 1
     // promptAt, saidAt: where the two lines stand, top and bottom in hundredths of the view's height (null while not shown)
+    // starts (R421): what would start a night from the title now, { click, key }: both false while no title is up
     // settings (R308): null where the title has no settings (a scripted player, the Film setting) or the player holds no keyboard;
     // else { line (its words), open, rows: [{ name, words, less, more }] } (the rows of the list, shown while it is open)
     text() {
       const up = title.style.display !== 'none', closing = Number(words.style.opacity) > 0;
       return { title: up, name: name.textContent, last: last.textContent, start: start.textContent, help: help.textContent.split('\n'), prompt: prompt.textContent, said: said.textContent,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
-        promptAt: span(prompt), saidAt: span(said), settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };
+        promptAt: span(prompt), saidAt: span(said), starts: { click: up && on, key: up && on && armed }, settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };
     },
   };
 }
