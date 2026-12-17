@@ -152,10 +152,14 @@ async function open(label) {
   for (const p of places) { if (!(await put(p[0], p[1], fault.x, fault.z))) continue; if (await until((w) => new RegExp(w).test(window.__game.screen().prompt), '^E, held: ' + esc(fault.fix), 0.5)) { words = await G(() => window.__game.screen().prompt); break; } }
   if (!words) throw new Error('no place at the fault gave the words of the fix');
   if (!(await G(() => window.__game.night().player.flashlight))) await P.tap('KeyF');
-  // one whole step of the rules with no key held, then held: the clock is fixed here (the body step at which that step ran)
-  const n0 = (await state()).step + 1; await G((n) => window.__game.holdAt(n), n0);
-  if (!(await page.waitForFunction((n) => window.__game.night().step >= n, n0, { timeout: WALL }).then(() => true, () => false))) throw new Error('the night did not come to the held step');
-  await pictures(2);
+  // The night is held, then led on two whole steps of the rules with no key held, and the clock is fixed at the second (the
+  // body step at which that step of the rules ran). The first hold may catch the night some body steps into a step of the
+  // rules (the page goes on between the asking of the step and the hold); a step led on from a held night is caught at its
+  // first body step, and the two led steps must lie one step of the rules apart in body steps, else the check stops.
+  const heldAt = async (n) => { await G((n) => window.__game.holdAt(n), n); if (!(await page.waitForFunction((n) => window.__game.night().step >= n, n, { timeout: WALL }).then(() => true, () => false))) throw new Error('the night did not come to the held step'); await pictures(2); return G(() => window.__game.clock().steps); };
+  await heldAt((await state()).step + 1);
+  const s1 = await heldAt((await state()).step + 1), n0 = (await state()).step + 1, s2 = await heldAt(n0);
+  if (s2 - s1 !== BODY_PER_RULE) throw new Error(`the clock could not be fixed: two led steps of the rules lie ${s2 - s1} body steps apart`);
   const fixedClock = await G(([c]) => {
     const k = window.__game.clock(), n = window.__game.night();
     const w = window.__rec = { rows: [], keys: [], tag: 'idle', on: true };
@@ -270,8 +274,8 @@ try {
     { fixedAt: fEnd.fixedAt, countedQuarters: counted.length, theLastCountedAt: counted[counted.length - 1]?.t ?? null, keys: led.keys });
   const fx = led.rows.filter((r) => r.fixedAt >= 0), firstFixed = fx[0], lastBefore = led.rows.filter((r) => r.fixedAt < 0).pop();
   say('the first picture that has the fault fixed has each part that stays at `to`, and the last picture before it has the last part where the sum has it for the count before the last step' + (B(N - 1) > A(N - 1) ? '' : ' (its way has no width: it stands at `from` until the fault is fixed)'),
-    !!firstFixed && firstFixed.k.every((k, i) => parts[i].back || k === 1) && !!lastBefore && Math.abs(lastBefore.k[N - 1] - (parts[N - 1].back ? lastBefore.k[N - 1] : kNew(N - 1, lastBefore.w))) < 1e-9,
-    { theFirstPictureFixed: firstFixed && firstFixed.k.map(r6), theLastBefore: lastBefore && { worked: lastBefore.worked, pictureWork: r6(lastBefore.w), k: lastBefore.k.map(r6), want: lastBefore.want.map(r6) } });
+    !!firstFixed && firstFixed.k.every((k, i) => parts[i].back || k === 1) && !!lastBefore && lastBefore.w !== undefined && Math.abs(lastBefore.k[N - 1] - (parts[N - 1].back ? lastBefore.k[N - 1] : kNew(N - 1, lastBefore.w))) < 1e-9,
+    { theFirstPictureFixed: firstFixed && firstFixed.k.map(r6), theLastBefore: lastBefore && (lastBefore.w === undefined ? { worked: lastBefore.worked, notPlaced: true } : { worked: lastBefore.worked, pictureWork: r6(lastBefore.w), k: lastBefore.k.map(r6), want: lastBefore.want.map(r6) }) });
   record.led = { settled, judged: JL, counted, fixedAt: fEnd.fixedAt, keys: led.keys, words: L.words, clock: L.fixedClock };
   say('the page of the led night gave no error', L.errors.length === 0, { errors: L.errors.slice(0, 5) });
   await L.page.close();
