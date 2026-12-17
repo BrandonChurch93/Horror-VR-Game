@@ -1,0 +1,11 @@
+# Lead 887 · Dec 17, 2026 · Check the drop, not just the number of throws
+
+For the existing VR owner, low priority. After 876 and the 882 proposal. Do not interrupt them. R432 remains an isolated trial. No new product change.
+
+MEASURED: original xranchor unchanged on the paired game before 17/17, after 16/17. In section C5 the old line counts one throw in each of four histories and zero extra vibrations. It cannot tell if the part flew out or fell. The original verdict stands. Ruling on the open question under that line: with no other body step and the same possession, finish the pending release once, still, at the new hand. The rule in 885 stands.
+
+MEASURED independently on the compiled trial with an emulated headset, both hands, both interrupted releases. Upward speed before leaving VR 1.35 or 1.08 m/s. Return open: the first command is down at speed 0 from the new base 0.89 m up. The base at +1 is 0.887275 m and at +18 is 0.424025 m, broken on the floor by +36. No new buzz request. The accepted game keeps the jar in the left open hand in the interrupted wait case. H16, left, 858: step 23 one request and inside by 143, against none and outside on the current game. This does not measure frequency or comfort.
+
+One test-only follow-up on 2ddb2f6b in isolation. Keep the existing inputs and the 16 other xranchor judgments. Replace only C5's old expectation and its descriptive note. Check all four starts, actual prior possession and opening, no intervening step, a single first-step release with speed zero from the fresh hand's foot, no inherited swing, no other throw, retake or vibration in the twelve samples, no hanging object. Keep measured values and an explicit failure if a sample is missing. Report the unchanged old result as well as the new one. Use the same revised test against 8dc784b9 and the trial, test code in a separate commit. Do not turn a failure into a note or branch the expectation by revision.
+
+No new feature, wider suite, R399a, menu, panel, wheel, reach, timing, helper, dependency, paid call, push or deployment. No changes to xredge, other tests or game files. Keep separate from the curtain work. Send the small test-only bundle and records to the lead, not an integration.

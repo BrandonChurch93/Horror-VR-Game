@@ -835,3 +835,84 @@ MEASURED on db24cf9b in 284x, exit 2. Both landscape sizes fit. At 375×667 the 
 MEASURED from Night 158's supplied records on bdea84f9, not a test of the current game with the change merged. The initial control assumed there was always a picture at step 1. Seven of 64 checks failed for that reason. The revised three-run control passed 17/17; the trial passed 136/136. In twelve outside runs the warning was present for steps 11–153 inclusive, including 1,668 recorded views with the tablet. The minimum separation from the tablet top was 0.9 percentage points of view height at recorded precision. The H23 trace inside the middle stall matched the control. Its step 44 photo is mid-lift, not a settled tablet.
 
 The nine supplied PNGs cover four pairs and H23, not every trace. Check the actual notice colour (#e6c79a) rather than treating an amber lamp in the camera feed as text. On the 1280×720 pairs, solid letter pixels move from rows 541–556 to 180–195. Changes outside the two rounded notice bands plus a one-row allowance were at most one level per channel. This is not pixel equality. The trial still shows the long job line cut inside the strip (R429) and the short line cut by the narrow view (R435). Nothing here verifies an immersive warning.
+
+## Can the grip tell a real release from a quick squeeze? (R432)
+
+This is an isolated comparison, not a change to the live game. Use two clean inputs with the same Night 156 rule and pickup code. Current: game db24cf9b, tree 08ed9f4bbe7ad48ae04c1e560b7b84ae6cb184e1. Trial: apply only VR 230 (2ddb2f6b from 8dc784b9, including its xredge test) to records 225 d5518d7b in a separate checkout. The local rehearsal ab593e64 has tree 7e83268fda7b54a78fa0d09aea3055650482d5b8. It is not an accepted revision. No new shape or animation. The trial is held locally with its original bundle, not pushed as part of these records.
+
+### Scripted controllers
+
+Use the isolated trial checkout. Compare `node tools/xredge.mjs --name=base285 --xr=8dc784b911608fa1158e536a39be9a376a500ad0` against `node tools/xredge.mjs --name=order285`. For the lead replay, gzip just the result JSON bytes locally. From the lead checkout:
+
+```
+node tools/lib/xr-order-replay.mjs BEFORE.gz AFTER.gz REPLAY-BEFORE.gz REPLAY-AFTER.gz
+```
+
+BEFORE and AFTER are VR 230's xredge-before2.json.gz and xredge-after.json.gz. The reader also accepts uncompressed JSON. It pins the original decoded hashes and compares each replay with its original, not the two games to each other. Only module IDs, pairing metadata and the first note about whether the night reports an offer may differ. Read the last 30 or fewer stored observations in each history, not a fabricated start. There are 2,274 histories and 62,206 retained observations per file. A second pass re-derives 618 results per side, including both hand settings, all nine throwables, the 23 hiding places, a new night, loss of position, re-entry and a deliberate exit. Seven altered histories must fail even with unchanged published scores.
+
+MEASURED in 285d/e/m2: 55 of 81 to 81 of 81, plus 19 notes each. The same-index keyboard retake really happened in 8 of 18 cases in each of the two release histories. N7, N12, N16 and N29 with each hand. The other ten had no second possession and do not count as a retention test. With a rapid opening and closing before the first step, the current input lets go at step 2 in continuous play but **not** across an XR session change. The older 858 report used different code. The scripted deliberate opening in this Node test is step 22, not step 24 as in the browser.
+
+### Compiled game
+
+Use a separate clean build for each tree. Serve the compiled entry and assets and the matching tracked public files from that same checkout; do not edit linked files. Start each command from the lead checkout. Each tag must be unused. Example with trial path T and current path C:
+
+```
+node tools/lib/xr-order-live.mjs T h left waits photos
+node tools/lib/xr-order-live.mjs C i left waits photos
+node tools/lib/xr-order-live.mjs T k left owed trace
+node tools/lib/xr-order-live.mjs T l right waits,owed trace
+node tools/lib/xr-order-live.mjs T n left door photos
+node tools/lib/xr-order-live.mjs C o left door photos
+node tools/lib/xr-order-live.mjs T p right fast photos
+node tools/lib/xr-order-live.mjs C q right fast photos
+node tools/lib/xr-order-live.mjs T r left closed,carry,flat trace
+node tools/lib/xr-order-live.mjs T s right swing,again,over trace
+node tools/lib/xr-order-live.mjs T t left through,pose,gone trace
+node tools/lib/xr-order-live.mjs T u left before trace
+node tools/lib/xr-order-live.mjs C u1 left before,through,pose,gone trace
+node tools/lib/xr-order-live.mjs C u2 right swing,again,over trace
+node tools/lib/xr-order-live.mjs C u3 left closed,carry,flat trace
+node tools/lib/xr-order-live.mjs C u4 left owed trace
+node tools/lib/xr-order-live.mjs C u5 right waits,owed trace
+node tools/lib/xr-order-check.mjs --paired out/work/xr-order-{h,i,k,l,n,o,p,q,r,s,t,u,u1,u2,u3,u4,u5}
+```
+
+The browser command uses the game's actual flat and immersive sources, IWER 2.9.2, two eyes, the opposite flashlight hand, held game time and placed controllers. It starts a fresh page from the title per history. No XR poses or movement are simulated by changing the game source. Inputs and changes of session come from the emulator. The guard is **placed** at the stand with the existing fixture; this is not a route, free reach or headset test. A move with zero steps changes the controller between body reads. “Step” here is a body step at 60 Hz, not a captured frame, an elapsed second or a rule count. Unobserved intervals between reported endpoints are not individual samples.
+
+Exit 1 means incomplete evidence, 2 means a complete history with a behavior failure, 0 means every requested assertion passed. Keep the controls that exit 2. The independent checker reads the JSON and photo hashes, not the console. It requires all four interrupted trial releases and the current left wait. Pin both original scripts as served; the live driver also verifies the tree, all but the embedded revision in the script, and the exact loaded bytes. The historical check uses the original raw file hashes. Never silently substitute a new build or a changed schedule for that comparison.
+
+### What the player would notice
+
+- **Release before leaving VR.** In the Loading dock (seed 1, N3) raise a full hand and open between steps (`waits`), or close, open and take in one step (`owed`). Leave at step 27. Come back open, moved 65 mm sideways and to a new height, with no flat step. Inspect every one of the following twelve body reads even though the picture fades. Compare the base coordinates with the new glove minus object height and the accumulated gravity at each step. Photos use the first clear step, +18, and +36, never an artificially cleared frame.
+- **One press after returning.** At the Great Hall wolf diorama (seed 8, H16), squeeze away from the pull on step 22, leave, return open at the pull, squeeze before step 23. Read the request at 23 as well as the state at 43 and 143. No second press.
+- **Quick squeeze.** Start with the grip down, then one picture up, then down before step 1. Hold until 23. Open deliberately at 24. Compare with a session change just after pickup (`over`). Both browser builds take N3 at step 1.
+
+MEASURED: the current game hangs the jar from an open hand in all four interrupted releases, both hands and both histories. In the trial the old upward swing (1.35 or 1.08 m/s) is discarded. One release at 0 m/s on the first read, no extra vibration request or retake in those twelve reads. The new base is 0.89 m up, then 0.887275 m after one step and 0.424025 m at +18. Broken at floor level by +36. The old xranchor C5 requires no release at all: 17/17 before, 16/17 after. That failure stands. C5 has no speed check; see lead 887 for the separate test request.
+
+At H16 the current game misses the squeeze, remains outside and records zero requests. The trial requests once at 23, enters by 43 and is hidden by 143. On the uninterrupted fast right squeeze, the current game lets go at 2, the trial at the intended 24. Pictures 569–571 are from the compiled emulator, not a physical Quest. They do not fix the placeholder jar, fingers passing through it, or dark grip.
+
+### Controls for interpreting the comparison
+
+- Skip the original miss at step 22 (`before`). Both games take the fresh squeeze on 23. Keeping the grip closed across a session change immediately after rapid pickup (`over`) also works in both. Neither test is a substitute for its uninterrupted or earlier-miss partner.
+- Check a real throw (`swing`) with no interruption. Compare the first **airborne** base with the foot of the jar at the final hand position, not with the previous body sample. In both, 0.928 m becomes 0.947775 m. The independent check rejects a motionless jar even when its command still says “up”. Opening and closing a full hand between steps (`again`) drops the jar once on 23 without a new pickup.
+- Test returning closed after a pending release (`closed`), returning open without a pending release (`carry`), and advancing the flat game before returning (`flat`). Look for the old release at every one of the twelve reads, then deliberately release. The flat browser history advances four body steps; the separate Node case advances five.
+- Carry N3 to the H16 test stand with the left hand. In `through` hold the trigger while approaching the handle, release it for one picture at step 52, then press at 53. Current stays outside at 153. Trial accepts once at 53 and is inside by 153.
+- In `pose` tap at the handle between body reads, then remove only the selected controller's position and orientation from the emulator. Its buttons are still connected. In `gone` remove that controller instead. At the tap, check the glove against the open handle: the distance flag still describes the previous body step. The current game in `pose` sends use at 27 without a handle signal and is moving into cover at 32. The controller returns at 33. The guard is already entering before the fresh press at 54. In the trial, and with a full disconnect in both, the player stays still outside through 53, presses at 54 and is inside at 154 with the jar.
+
+The paired check compares the seed, stand, targets, active hand, view and recorded buttons, disconnection, tracking masks and body-step schedule. It keeps each game's result separate. Do not include elapsed browser time or count unobserved frames as samples. A difference in an action is not necessarily a difference in what was drawn. When the glove vanishes, compare drawn centres, not a centre with a base or a zero-step hand with its previous body reading.
+
+MEASURED in 285w: 16 matching input schedules, 266 observations and 48 checks on each side. Current: eight histories failed at least one check (27 failed checks). Trial: all 16 passed. The reader rejects 17 deliberately spoiled histories, including motion without a fresh press and a motionless jar with an upward command. In both builds, the drawn jar still jumps 0.596792 m when the left glove disappears in the two tracking tests. A correct grip decision is not a fix for that jump. This is a fixed test set, not the proportion of real grabs that fail.
+
+## Does the hand have to keep pulling after the curtain stops? (R425)
+
+For VR 231 only, use `node tools/lib/xr-hem-stop-check.mjs FOLDER` from the lead checkout. FOLDER holds the original xrown-before.json.gz, xrown-control.json.gz and xrown-after.json.gz. The decoded hashes and module identities must agree. The first record is the test-only child 03269a80 of the unmodified 3dc76879 game. The second substitutes 41808666. The third uses 57f9bf9d. Keep this separate from the compiled R432 pair. These are historical module traces, not a headset session or a new build.
+
+Match all 200 histories per side by group, input, hand and steps. Count only the first request in free movement. Later trigger levels are not fresh entries. Check 199, 200 and 201 mm pulls, the 72 other paths and the contact transitions during the 16 slow-arm walks. For the new design, start the distance at the most recent uninterrupted take, not at the first grab of the night. Require a positive step of the hand both in the room and in the game. Compare signed position changes from the last body sample, not from a zero-step picture. Compute both the previous cloth position and the excess at the request from the unclipped world coordinates. A hand crossing the stop on the last step is not proof the curtain was already still.
+
+MEASURED in 285x–x2: 16, 26 and 38 of 38 action checks passed. Each file has 22 additional notes. Requests without both positive movements fell from 34 to 18 to zero. Of 52 trial requests, 22 were at the stop, eight crossed the stop on that step, and 22 came after the cloth was already stopped. Six of the 30 overshoots were 1 mm. Sixteen were at least 100 mm, up to 300 mm. The two hands gave the same counts. Ten of the 16 walking cases lost the grip, against none in the first file. Seven altered records must fail independently of the printed marks. See lead 889: keep the rule under review, not in the game. This test cannot show a visible grip, real tracking noise, successful entry, or comfort.
+
+## Looking up to the window and back (R434)
+
+Use `node tools/lib/xr-prompt-angles.mjs out/work/grasp-284{i,j}/report.json` on the two original db24cf9b repair reports from the J7/J8 check. This is an independent trigonometric calculation for the emulator, not a new browser run. It uses the actual pitch and relative yaw from the two J8 approaches. The 640×640 eye model is symmetric. The centre of a layout line is not an ink measurement. Compare with the bottom-row evidence in 284m, not a brightened crop.
+
+MEASURED in 285x3: the old prompt extends from 0.882 to 1.041 of the eye height. The first board edge crosses at about 22.686 degrees up or 23.448 degrees sideways at level. These are predictions for this lens, not new constants. As a negative control, jump directly from 70 degrees up to 30 down. A board left at 70 is then completely above both eyes. The level fallback is whole but not low: 0.343 to 0.433 of eye height. Require a test of returning through level and skipping level. Do not claim the old downward view is good, or a fix works, from this arithmetic alone.
