@@ -286,6 +286,67 @@ The hem is 360 mm off the approach line and the proximity cue reaches only 350 m
 
 A successful `--stationary` run means the defect was reproduced: the yellow grip moves while the west hem remains at x = 47.24 m. The untouched half and outside support must not move. Inspect `out/work/curtain-motion-<label>.json` for the pose, grip, bounds, timings and uses. In the eventual paired build with the grip record present, omit both revision flags and `--stationary`. Require the inside edge to follow the grip on every displayed pull and return step. Test the real entry point, controller loss, loss of focus, leaving XR, a new night, the ordinary keyboard path and both eye pictures separately. Scripted poses cannot prove real reach, comfort or visibility.
 
+### Where does a pull start and when can the player take the grip again?
+
+Use a separate, inspected checkout containing the H19 room index, the hand reader and the matching night drawer. In that checkout use the current observer in `tools/lib` with that checkout's imports. Do not combine trials on the branch players get. Use a different tag each time and run one command at a time.
+
+    node tools/lib/curtain-motion-check.mjs hem-control --stationary
+    node tools/lib/curtain-motion-check.mjs hem-motion
+    node tools/lib/curtain-motion-check.mjs hem-return --edges
+    node tools/lib/curtain-motion-check.mjs hem-travel --offsets
+    node tools/lib/curtain-motion-check.mjs hem-distance --stroke
+    node tools/lib/curtain-motion-check.mjs hem-sampling --cadence
+    node tools/lib/curtain-motion-check.mjs hem-controller --take
+    node tools/lib/curtain-motion-check.mjs hem-marker --clearance
+
+The first run deliberately omits only the seventh argument to the drawer. Prove a 200 mm error at full travel. The second passes the normal pull reader to the drawer. Compare grip, inner hem, fixed support and opposite curtain, including on release. In the remaining runs a completed trace can contain failures: check the exit code and the findings, not just the line about the moving edge.
+
+For the controller comparison, run --take on the joined gallery with the actual input, curtain and room. This is a scripted controller and mesh check, not a browser or hardware result. Try both assignments of the flashlight. Swap working hands between the squeeze picture and the next step, then open the second hand and take the cloth again. Distinguish inherited distance from whether the grip was taken at all. On a first stick push, compare a stationary hand and a hand moved 20 mm. The reported hand in the step is taken before the rig moves, while the drawn glove moves with the rig. Then continue walking sideways with the grip fixed in headset floor space. Report any request to hide, including the body travel at the step and the hand held still. Do not shorten the stroke or change the walk speed.
+
+- Release at 100 mm. Try a new squeeze after 11, 12 or 13 open body steps. Refuse an early grab even if kept closed. At rest a fresh grab should work. Check 99.999 mm after 12 steps too. A zero at five decimal places is not proof the next grab worked. Record the unrounded remainder and the next 50 mm of travel.
+- Check loss, a turn, returning to the edge, pictures with zero and two body steps, a fresh start, stops and the exit from inside. Do not treat a vibration request as a felt vibration.
+- Close at the grip, 139 mm either way, above it, in depth and diagonally. Hold the hand still at first. Measure the first use from the **squeeze**, not from the unmoved curtain. Check a millimetre short as well. Verify the real hide input and the change to entering. The two out-of-range attempts should do nothing.
+- For each hand and each starting point, take the 199, 200 and 201 mm strokes in separate fresh nights. Stop, pull back, cross the starting point in reverse, then pull again. A valid squeeze should use the net forward travel. Require one entry at or past 200 mm, none just before or from either invalid start, even when the hand later crosses the grip. Count the body's hide input as well as the edge pulse. On a short pull check that release restores the same geometry.
+- Compare two sequences: give the initial squeeze one simulation step or give it a picture but no step. In each, move 0, 20 or 50 mm on the next picture. A first motion made while still squeezed should not disappear at the first simulation step. Compare the 199 and 200 mm readings and record the next successful distance if the edge did not fire. The scripted trial is not browser or headset proof.
+
+### Is the grip passing through the room or the green marker? · R428
+
+The clearance run separates the static gallery from the open marker that the night draws. Check the gallery file hash, the triangle count, `roomGeometry.crossings` and the west wall at grip height. The swept box bounds the controller point on straight pulls, not the glove, arm or a person's reach. The gap on that ray is not a distance to every surface.
+
+For each hand inspect the 21 samples from rest to 200 mm, 10 mm apart. Compare the world bounds of the real bar with the green post at each step. Positive overlap on all three axes is a failure even when the hand point is outside. In the first joint trial the entire bar fell inside the post at 30, 40 and 50 mm. Those are sampled positions, not a continuous collision test or proof of which pixels are hidden. The observer expects the original upright: if a proposal moves or replaces it, explicitly check the new cue, both eyes and the unavailable cases. A missing sample never passes.
+
+### Does it work in both eyes and with the keyboard?
+
+Use the production output of the same inspected joint checkout, with matching inputs and no server edits during a run. The commands here run from the checkout with the observers. Set JOINT and BASE to the compiled trial and the compiled last good game. The command saves the revision and the loaded script digest. See `out/work/curtain-live-<tag>/report.json` or `out/work/curtain-key-<tag>/report.json`.
+
+    node tools/lib/curtain-live-check.mjs open-l left --root="$JOINT"
+    node tools/lib/curtain-live-check.mjs open-r right --root="$JOINT"
+    node tools/lib/curtain-live-check.mjs absent-l left --root="$JOINT" --absent=open-l
+    node tools/lib/curtain-live-check.mjs absent-r right --root="$JOINT" --absent=open-r
+    node tools/lib/curtain-live-check.mjs walk-l left --root="$JOINT" --walk
+    node tools/lib/curtain-live-check.mjs walk-r right --root="$JOINT" --walk
+    node tools/lib/curtain-live-check.mjs face-l left --root="$JOINT" --walk --sight=walk-l
+    node tools/lib/curtain-live-check.mjs face-r right --root="$JOINT" --walk --sight=walk-r
+    node tools/lib/curtain-view-check.mjs "$JOINT/out/work/curtain-motion-hem-marker.json" walk-l walk-r face-l face-r
+    node tools/lib/curtain-live-check.mjs first-l left --root="$JOINT" --cadence=20
+    node tools/lib/curtain-live-check.mjs first-r right --root="$JOINT" --cadence=50
+    node tools/lib/curtain-key-check.mjs flat-original --root="$BASE"
+    node tools/lib/curtain-key-check.mjs flat-paired --root="$JOINT" --compare=flat-original
+
+The emulated headset uses the other controller for the flashlight. Check the glove, both real mesh transforms, player, grip and the stereo image on the same step. Count calibration separately. At the first turn confirm the old input orientation, new drawing orientation, a fully black image with nothing active, and agreement again on the next step. On the missing night both previously identified slots should be hidden and a single warning should remain. Exit 2 means a valid recording **showed a gameplay error**. Exit 1 needs inspection, not a waiver.
+
+In the walk test only the starting location is set. Walk up with the left stick, stop, squeeze off-centre and draw the edge aside. After exiting, wait facing away and walk on. Check the hint, body focus and active grip separately from a nearby marker still being drawn. No second entry or action should occur. On desktop start with Enter, press E to enter and again to exit. On the night without a curtain try E once. Compare the ordered body records separately from the four image digests. These checks cannot settle comfort, physical reach or whether a creature is visible in the dark.
+
+For the sight comparison, keep the straight walk, including any failures. After stopping, turn just the headset horizontally toward the midpoint of the measured hand path. Match pitch, rig, step, picture, working glove, curtain geometry and first use to the original. Stop at that first input: this is not a second exit check. A hand inside both viewports can still miss the bar or be hidden by another object. A better view never cancels an earlier clipping or contact failure.
+
+The walk starts 139 mm along the edge from the handle. The targets in `pull199`, `pull200`, `pull201`, `pull338`, `pull339` and `pull340` are millimetres from the resting handle, not distances pulled. Stop at the first use. Subtract the measured squeeze pose and keep the unrounded value. In the cadence test, instead start exactly on the grip. First take an ordinary short pull and let it return. Then put a single picture with the squeeze down between two body steps. Move the specified distance on the next picture. Keep stepping until the first edge pulse; this probe does not claim the guard actually entered.
+
+`tools/lib/curtain-contact.mjs` listens to Three's observation events before load. During the exposed grip samples it reads the visible working glove (the mirrored left mesh when the light moves to the left hand), bar, west curtain instance and both camera matrices without changing them. Check each `*-mesh.json.gz` digest against the trace. Compare the world origin to the controller and the two solids to the game readback. Check all skin triangles against each solid separately. A positive gap between world bounding boxes is a lower bound, the nearest skin vertex gives an upper bound. Overlapping bounds alone do not prove contact. The two horizontal gaps in pixels are between projected rectangles before occlusion. Inspect the corresponding images: these are not pixel masks. A hand can intersect fabric without touching the handle. A missing cover should have neither a visible bar nor nonzero curtain scale. Keep all discrepancies, including any part outside an eye's frame.
+
+The offline view check needs the clearance file and the four walks from exactly the same game revision. For each eye it compares distances along rays through pixel centres to the stationary green post and the moving grip. A zero clear count with a positive hit count means the post comes first on every sampled line of sight to the grip. Zero hits is different: there was no grip sample in that viewport. Exit 2 retains either obstruction or lack of a sample.
+
+Independently, at the same coordinates in the matching JPEG, count strong amber and mint pixels. Amber means red at least 210, green at least 160, blue at most 130, red minus blue at least 100 and green minus blue at least 60. Mint means green at least 220, red at most 180, blue at least 120 and green minus red at least 60. These counts describe the recorded colour only. They are not a pass threshold or a silhouette: light, other objects and compression can affect them. Inspect the actual images. No changed settings, new render, blanket visibility claim or hardware inference.
+
 ## Does the result wait for a new press? · R421
 
 Run at the repository root. Supply the revision the game actually reports. Use fresh labels. These commands describe the negative control on the pre-fix build. Use the matching QA tool from this record, even when testing an older game.
@@ -408,3 +469,230 @@ Press and release the trigger on consecutive headset pictures as well as consecu
     node tools/lib/cover-pair-check.mjs old-l new-l old-r new-r
 
 Run this on the four successful recordings, not on the JPEG sheets. It verifies the original hashes and the hand, light, prompt, pose and step. Compare the full 640 × 640 image in each eye before reaching and on squeeze. The missing covers should change pixels only inside the fixed close-up (320 × 207 from x 160, y 220 within each eye). The nailed crate must match everywhere. Inspect the logged bounds of any difference. This compares these exact views, not every possible pose.
+
+## Does the second part of a repair wait for the player? · R405
+
+The reset comes before the dial in the Workshop. The case door comes before the key in Antiquities. The window comes before the latch in Paintings. Release E at the exact instant the first action has counted in full. Leave it up for a second and then finish. The second part should be ready to use but still in its starting position. It should not turn early. A reset button may spring back when let go.
+
+First check the recorded sums. Use the commit with all 14 reports, not just the code change. This recounts the supplied evidence; it does not launch the game. The old J7 example should fail the original handoff check for the recorded reason; do not discard it or relax the tolerance.
+
+    node tools/lib/repair-report-check.mjs <revision-with-reports>
+
+For an independent desktop check, prepare two clean checkouts with their own compiled games, unchanged map and room data, navigation data, Playwright and Chromium. Use production builds. Keep the test tools in the checkout running the commands, and point --root to each game's own folder. Use two fresh tags in place of prior and trial. Each test writes a new directory under out/work. Run one page at a time.
+
+    for code in J3 J7 J8; do
+      node tools/lib/repair-key-check.mjs prior "$code" --root=/path/to/old --old || break
+      node tools/lib/repair-key-check.mjs trial "$code" --root=/path/to/new --compare=prior || break
+    done
+    node tools/lib/repair-view-check.mjs prior trial
+
+The page starts with Enter. The observer places a stationary guard at the job, sets a single early fault and defers the creatures. It sends actual E presses and releases. At each rules step it reads the two mesh transforms relative to their room mounts, then compares them to the earned work, grip report, prompt and known positions. It checks that one second of rest adds no work and that the final pose, credited time and key events match the control. This is a controlled input test, not a full night, a walk from the office or a measurement on a headset.
+
+The last command uses ImageMagick 7. Keep the original PNGs, including the bad case, and the two JSON traces for each room. The check compares all the RGB pixels in the first picture and after the pause, and measures the second part's angle again from its world matrix. It reports the bounding box of the changed pixels, including how many lie outside an inspection window around the projected pivot. Exit 2 means the change is absent or extends beyond that window; inspect it. Pixel differences alone cannot tell whether the player will notice the movement. Look at the full view as well as matching enlargements. A clean desktop result still needs a separate check of release, regrip and completion with the VR hand on the actual part.
+
+For every pixel that differs, take the largest absolute difference in its three 8-bit channels. The report gives the peak inside the window and a histogram of those differences outside it. For example, a count under 1 in that histogram is a one-level change, not one degree. The window is strictly less than 80 pixels either side of the pivot and 60 above or below. Do not expand it, discard a one-level difference, or treat matching at the pivot as a whole-frame pass.
+
+## Can the guard read all the outstanding repairs? · R429
+
+Read the line on the tablet itself. A full sentence in the page's test data is not evidence that a player can see it. The first check is a component test. The next two use actual Enter, Tab and number keys against a compiled desktop game. Run each separately with a fresh tag, from the repository root. The game checkout needs an unchanged production build, local dependencies and Chromium; use its own folder for --root or omit that option for the current checkout.
+
+    node tools/lib/tablet-sheet-layout.mjs labels
+    node tools/lib/tablet-sheet-check.mjs desk office --root=/path/to/built-game
+    node tools/lib/tablet-sheet-check.mjs lobby pa --root=/path/to/built-game
+
+The component check loads the unmodified tablet module and local three.js files in a browser, without starting the game. It measures the boundaries of the actual text calls, not an estimated number of characters. It checks the nine headings, the list before any fault, the twelve single labels, permutations drawn from distinct wings, two no-picture cards, removing a middle job and clearing the list. The combinations are layout tests only. The separate sample comes from the game's simulator, seeds 1–10, with the guard still at the starting desk, no repairs, ordinary job timing and delayed wakes. See out/work/tablet-layout-TAG.json. This is not ten games played to dawn.
+
+The compiled checks use short schedules (breaks at 2, 5 and 8 seconds), delayed wakes and a placed, stationary guard. The office case starts with the Storage pipe, then adds the case in Antiquities and the Armour hall sensor. The pa case starts in the Lobby with the Sculpture court announcement, then adds the Loading dock alarm and Paintings window. The optional case route starts with the Antiquities case alone. Use --tier=quest only for flat Quest graphics, not headset evidence. Use --views=open1,open3 or --views=none to limit full screenshots without omitting the six native word strips.
+
+For each observation compare the list of unresolved jobs against the map, the full words against what the tablet sent to the canvas, and the canvas against the player's view. The tester watches only the raised tablet's text material. It replays native text calls on a detached wider canvas. Either browser raster path must reproduce every RGBA pixel of the original rectangle exactly before counting pixels lost on the right. The game texture is never widened or replaced. A prompt or cover warning invalidates this check. Keep the bad strips, switch to Camera 7, lower the tablet and raise it. Check the list again. Review trace.json, the PNG strips and the full screenshots under out/work/tablet-sheet-TAG/ROUTE/.
+
+Exit 2 means missing words or text beyond the edge. Exit 1 is inconclusive, including a changed drawing contract or a failed pixel comparison. Exit 0 is not by itself a readability pass. A different design with compact names or additional lines needs a check against the intended complete job and room labels. Inspect real frames at play size and in both emulated eyes separately. R416 and R426 are about warnings laid over the tablet, not this list.
+
+## Does the next repair wait for a new grip? · R405
+
+These are three different tests: stop exactly between the parts, release partway through one, and inspect where the visible glove goes. A valid game clock does not prove any of the others. Use a clean production build in a separate checkout for each version, with its own dist folder, the public assets and development dependencies. Keep the same map and room data. Run one check at a time and preserve its output, including a negative control. Use fresh names. Do not point these tests at a deployed site.
+
+From the checkout with the tests, with the prepared game's root in GAME:
+
+    node tools/lib/repair-hand-live.mjs "$GAME" photo J7,J8
+    node tools/lib/repair-hand-live.mjs "$GAME" scan J7,J8 --surfaces
+    node tools/lib/repair-grip-check.mjs out/work/repair-hand-scan out/work/repair-hand-photo --controls
+
+The first pictures have two 720-pixel eyes. The scan has two 320-pixel eyes, plus indexed world triangles. The observer checks the compiled script the page actually loaded. It enters a synthetic early-fault night with delayed wakes, seed 1, an emulated 1.7 m head, a flashlight in the right hand and three body steps per observation. The guard is placed at each repair. The left controller moves with the first part to the boundary, opens on the next reading, waits two seconds, grips the second part and turns it to completion. No forced possession or repair credit. The two sizes must agree on the selected grip, work, motion, possession and room state. Output: out/work/repair-hand-TAG/report.json, per-eye pairs as JPGs, and with --surfaces two compressed sets of mesh observations.
+
+The first counted boundary, first open picture and the first part coming to rest are different instants. Compare the same pair of instants on both sides. The first part may finish drawing motion it has already earned. No work, possession or turn of the next part is allowed in the idle interval. A fresh grip still owes the remaining time. Never infer fingertip contact from agreement between the room's grip point and the XR input.
+
+For the negative control **only**, put a compiled ac43bfc2727841fb4ae84d0de4a0d69542e8fb21 checkout in BEFORE:
+
+    node tools/lib/repair-hand-live.mjs "$BEFORE" oldscan J7,J8 --surfaces
+    node tools/lib/repair-grip-check.mjs out/work/repair-hand-oldscan --before --controls
+
+Expect exit 2 from the first command: both repairs turn early. Do not discard the traces or treat an exception as that failure. The second accepts only the pinned control revision and tree with those four failed assertions, verifies the previous formula and full remaining time, then checks geometry. It does not turn that control into a timing pass.
+
+### Partial release and paired recordings
+
+On the new checkout, use a clean output folder so an earlier xrfix.json will not be overwritten. The first command uses the recorded handoffs and the calculation actually selected by the tester. The next two commands exercise the three specific repairs and audit that new result.
+
+    node tools/xrsum.mjs
+    node tools/xrfix.mjs --dist dist --only J3,J7,J8 --width 640 --height 320 --tell
+    node tools/lib/repair-paused-check.mjs out/work/xrfix.json --controls
+
+The last check derives the interval boundaries in integer rule ticks from data/map.json, the room shares and config/rules.json. Compare measured angle for the Workshop dial, fraction of travel for the door and leaf. The plate and controller conventions for positive Z turns have opposite signs. Keep the other formula in the record, not as a fallback. A forced old pose, extra idle work, early transition or shortened finish must fail. The pause times here are inside an action, not the boundary test. It does not cover J10.
+
+For a single new boundary recording use tools/xrturn.mjs with --dist dist, --only J3,J7,J8, --per 3 and --name followed by a fresh name. Add --light left to work with the right hand. The original VR 214 comparison also includes J7 at one body step per observation. The receipt check below is for those six original compressed files plus the exact xrturn.mjs, not for newly recorded bytes. The hashes and names are in kit/mail/vr-builder-214-r405-b-compare.md. The separate reader check needs the isolated Night 152 revision available locally. Neither command starts a headset or publishes any data.
+
+    node tools/lib/repair-hand-receipt.mjs "$VR214" --controls
+    node tools/lib/repair-work-check.mjs 2bde95b597d5c690a134d1f55d04a0ec186897c9 --controls
+
+Keep R417 separate. The reader predicts positions from counted work and is also exercised with deliberately absent meshes. Neither its progress nor the pose where a part would settle is a guarantee that a rendered body can be taken.
+
+### Is the glove touching the outside or passing through? · R430
+
+Read the six scans per repair: first open, at rest, second grip, during the turn, completion, first open after completion. The latch grip is specified at its starting angle. Undo that angle before applying the measured world matrix, then check against the separate change in angle from the room placement. A strict crossing needs an edge to pierce the inside of a triangle with its ends on opposite sides. Exclude grazing contact. The synthetic controls exercise both orders, coplanar faces, a single touching tip, separation and which surface is nearer.
+
+Positive counts establish intersections, not their depth or relative severity. Zero pairs alone do not establish clearance. The printed distance interval uses a box lower bound and a vertex-to-face upper bound. The two ray counts compare the glove and part only at actual eye pixel centres, ignoring materials, antialiasing and other objects. Check the pictures as well. A successful geometry report can describe a failed grip. These controlled tests say nothing about comfort, reach in a physical headset or a night played by hand.
+
+## Can one walking step put the wrong thing in the hand? · R413
+
+Run from the checkout containing the observer. Point BEFORE at the isolated body d5bd4c10 and TRIAL at a4428c60 or a successor, not at the timing merge. Each needs its original package.json, src/core/time.js, src/sim, src/game/{body,input,session}.js, tools/lib/world-node.mjs, data/{map.json,nav.json,free.u8,sight.u8} and config/rules.json. The first two commands need no external recording.
+
+    node tools/lib/grab-choice-check.mjs "$BEFORE" --before
+    node tools/lib/grab-choice-check.mjs "$TRIAL"
+
+The game body starts at (25.70, 34.55) facing east. The left hand is 1 cm from the donation box and 46 cm from the tins in the horizontal plane. Compare standing still, walking and running, with the index omitted, equal, different, invalid or supplied without a grab. Each comparison includes the following 30 steps without a fresh grab. The before mode expects the unmodified choice, not a safe pickup. On a4428c60 the three explicitly undefined inputs must be reported as failures (exit 2). On a corrected trial require no failures. A fixture or input error (exit 1) is never a result.
+
+Optional: add --receipt followed by the original VR 203 xranchor-pair.json.gz path to either command. The observer verifies the uncompressed hash. It reconstructs the drop position from the destination's navigation point, then the placement grid and direction from the original loop in tools/xranchor.mjs on 745785e2. Starting at the printed decimal positions alone changes some tie breaks. The positions must print exactly as in the recording; every unnamed choice must match the original, with no skipped rows. Otherwise there is no full-set result.
+
+Only then compare the numbered grab to the original and to the same movement without grabbing. Include both objects, the held offset and bumps. The receipt has 768 grabs that should stay, 768 moving substitutions that should be refused, and 768 steps with no grab. These were deliberately chosen tests, not a probability of failure. The observer supplies the recorded number itself: it cannot prove that the current hand sends that number, that a closed grip will not send another, that an item looks right, or that a physical controller vibrated.
+
+### Broken objects and neighbours · R413
+
+Use the same BEFORE tree as above. The first command reconstructs the pairs from the map, including the drop. No browser, controller or owner test code. Wakes are deferred for this isolated check. Use a new filename for each recording.
+
+    node tools/lib/grab-neighbour-check.mjs "$BEFORE" --save out/work/attempts-NEW.json.gz
+    git show f6f4becc:out/handanchor.json | node tools/lib/grab-neighbour-check.mjs "$BEFORE" --record /dev/stdin
+
+The optional second command needs the local Night 154 bundle, not just build. It checks the original pair counts, the broken-object choices, examples, the positive control and all eleven switches. It also rejects seven altered copies. In the independent positive control, temporarily treat the broken item as intact. This is not a claim that an actual player can pick up a broken item.
+
+For pairs that start intact, compare two procedures. In the original one, take a step without grabbing and put the feet back before the grab attempt. In the second, repeat the whole drop and start fresh. A bump can break the bottles on the first step and affect the next attempt. MEASURED on d5bd4c10: 1,062 combinations, 36 different offers, 32 different outcomes. Eleven switches with the first procedure, fifteen with the second. These are different initial states, not a change to the game.
+
+## Does a click take what was on the screen? · R431
+
+Run from the checkout containing the observers. GAME is an absolute path to a separate clean checkout with its own installed dependencies, built with npm run build on the revision to test. Keep the source, the public folder and the built page from that same checkout. Use a new tag each time. Each command uses one browser, one page at a time. All GET requests must stay local. The page checks the served game script against the file on disk.
+
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-full --cases still,run --photos
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-order --cases first,later --small
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-pace --cases walk,sneak --small
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-close --cases near,break --small
+
+On each fresh page, use controlled feet and gaze to find the Workshop tins, pick them up, throw them at the Loading dock, wait for the real landing and face the bottles. No direct inventory change, new input source or item placement. Check the visible prompt at the click, the next body step and the held state afterwards. Compare game data, the object's assignment to the hand, what the prompt says and, with --photos, the actual screen. The small viewport is 640 by 360, not the 1280 by 720 of the full pair.
+
+Still versus run: no key or Shift+A before the click. First: mouse first, keys before the same body step. Later: move one step, release the keys, read the new prompt and then click. Walk and sneak use A alone and Control+A. Near and break start closer to the bottles, without movement or with Shift+A+W. Record breakage separately from a simple change of nearest object.
+
+### Check that the crossing is reachable on foot
+
+    node tools/lib/grab-route-plan.mjs "$GAME"
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-route --through --cases run --small --photos
+
+The first command is a Node plan, not a browser result. From the normal spawn, run through the Lobby and Great Hall into the Service corridor. Fetch the tins in the Workshop. Return through the corridor to the Loading dock. Throw them beside the bottles. Find a whole number of running steps and mouse pixels to approach just on the bottles' side of the line. Both objects must remain within reach before and after stepping left. This is a deliberately chosen test case, not a typical route or an estimate of how often players are affected.
+
+With --through the browser uses no position or gaze setter. It receives Enter, key presses and releases, relative mouse travel and three clicks. It uses the normal night with a stepped frame clock. Check the actual clock, feet, gaze, held item, object positions and prompts against the plan. Compare each rules tick as well as the ends of the movements. Keep the offer, result and thirty more body steps. An ordinary game with a steady frame rate, a full night, a person playing and a headset are separate checks.
+
+The report is out/work/grab-desktop-TAG/trace.json. A completed comparison with a substitution exits 2. Matched choices exit 0. An incomplete trace, a refused selection on this baseline or a failed input check is not a pass. Read the actual result and compare any changed behaviour to the intended rule before using these checks on a fix.
+
+### Can a click made with no offer take the first object in reach?
+
+    node tools/lib/grab-route-plan.mjs "$GAME" --entry
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-entry --through --cases short,edge --small --photos
+
+The first command is a plan only. The second walks from the office twice by keyboard and mouse on separate pages. Check the button events against the prompt at that instant, not the words after the body moves. Compare the feet and gaze at each stop and the 48 clock readings per walk to the plan. Check the four original frames from each page and the item still held at body step 715. Times here are body steps from the start of the night, not absolute browser ticks.
+
+MEASURED, 280y on 713e0d46, seed 1. The Workshop tins have a 1.30 m reach. Neither page offered a pickup at 682 (1.428532 m) or 683 (1.364038 m). In short, clicking at 682 left the hand empty through 684 (1.299764 m), when the pickup prompt appeared. Clicking again at 684 took N7 at 685. In edge the only press and release were at 683, both with no prompt. At 684 the tins were in hand and the prompt already said to throw them. Both pages still held N7 at 715. The completed trace has no substitutions but lists edge under unoffered and exits 2. A missing offer is different from the two-object switch in the dock. Neither case measures how often it happens.
+
+### Press versus release in the preserved desktop preview
+
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-drag --preview259 --cases still,run,release --small --photos
+
+The optional local packet is out/work/play-preview, not a live address. The adapter in tools/lib/grab-preview-frame.mjs checks all 131 files, the digest of the served script and the restricted frame. It requires the original 7fb104e game and the unchanged clock and browser harness. Use that game's own title and initial click, not the newer starts.key flag. Click on the offered object, repeat with a running step, then hold the button while moving and release after the new prompt. Drag 30 pixels after each pickup. Check what is still in the hand as well as the change of direction. Do not deploy anything.
+
+MEASURED, 280n: press and release on bottles before moving gave tins on the running step. Pressing on bottles but releasing on the new tins prompt gave tins as offered at release. The drags turned the view by −0.066 radians, without a throw. This is evidence about the saved files, not a test of the online host.
+
+### December 17 desktop evidence
+
+MEASURED, seed 1, local 713e0d46, built script SHA-256 968e12afaff017e64cf615f594231eec2eaa1ceb24b23e5107965a367d83368d. In the first two runs the offer JPEG matched byte for byte. The player held the jar for N3 or the tray for N7; these are stand-ins, not the proposed R408 shapes. One step is 1/60 of a simulated second, not one frame on a measured device.
+
+| Run | What happens between the offer and the next step | Result |
+| --- | --- | --- |
+| 280h | Still or run left 6.67 cm | N3 or N7. Both intact. |
+| 280j | Office to Workshop, then dock. Press and release on N3 at 1407, run left. | N7 at 1408, still held at 1438. Both intact. |
+| 280k | Click before keys, or click only after the changed offer. | N7 in both. Wrong in the first case only. |
+| 280r | Walk left 3.33 cm or sneak left 1.67 cm. | N3 both times. |
+| 280s | Closer, still or run diagonally. | N3 intact when still. On the diagonal N3 breaks and N7 is held. |
+
+The office route used 26 commands over 1,438 body steps. The browser recorded 80 trusted button or key events, 20 mouse moves and 96 rules boundaries matching the planned steps. At 1407 the distances to N3 and N7 were 1.107 and 1.116 m. At 1408 the distances to the same ground positions were 1.109 and 1.100 m. Both are within reach. The hand had already moved the model, so do not take its position in the result picture for the original target position.
+
+Pictures 554 and 555 use the two 1280 by 720 offer and result frames per case from 280h. The strips are 426x42+427+569 crops enlarged three times. Picture 556 uses the 640 by 360 office, hall, find-tins, take-tins, west, land, offer and result frames from 280j in reading order. The last two strips are 388x40+126+268 crops resized to 640 by 66. All are ImageMagick Triangle resizes, with DejaVu Sans captions outside the frames, unchanged exposure, JPEG 4:4:4 at the configured quality. The four-times brighter and phone copies are for inspection only.
+
+## Does the repair count what the hand did? · R417 and R410
+
+Keep the Night and XR trials out of the working game. The exact ancestry, including the order of both merges, is in kit/mail/vr-builder-219-pair-history.md. The local comparison requires the six original compressed records, not a build checkout alone:
+
+    node tools/lib/repair-turn-receipt.mjs out/work/incoming280/vr-218 --controls
+
+Check every uncompressed size and SHA-256 against section 13 of kit/mail/vr-builder-218-r417-pair.md. Require exactly one row for each combination of repair, motion, start and steps per picture. The pose run is the count pair with six XR files from the pose pair. The two absent-tap controls and the trial without the reader are distinct. A rerun includes its own elapsed time and is not an original receipt.
+
+The rules run before the current body step. Do not count the squeeze itself. At every later rules boundary use the preceding step's focus and use bit, stop after completion and compare the whole award sequence. Independently check held intervals, grip edges, missed boundaries, count, finish and the recorded stop position. The 13 damaged-record controls have to fail. A zero exit authenticates and checks the records. It is not a pass for the trial.
+
+MEASURED, 280u: 4,620 rows. Of the 150 following motions per main variant, pose, count and glide dropped use while held in 0, 120 and 6. Delayed finishes: 0, 7 and 1. Missed rules boundaries: 0, 13 and 3. The delays here are all on the gallery latch, not every repair. In contrast, a still or retaken grip at start 0 on the tap and Workshop dial earns two counts rather than one on pose with five body steps per picture. Neither result justifies a merge.
+
+For the latch at five body steps per picture, start 0, glide lost use on steps 24, 29, 54, 59, 84 and 89. Only the losses just before 30, 60 and 90 cost a count. The four credits arrived in the pattern 1010101 instead of 1111. Completion moved from 60 to 105, a 0.75 second difference in simulated time. Five other starts lost use without missing a count.
+
+These are Node tests of a simulated single hand. Empty bodies stand in for room models. Earlier parts of multi-part jobs are pre-counted. No moving player, creature, rendered contact, physical headset, two-hand motion or fresh full-night test. Following the drawing is not identical to replaying a fixed controller path independently of that drawing.
+
+## A closed grip at entry, a missing controller, and two very quick squeezes
+
+MEASURED Dec 17, job 281. The player should be able to enter VR with a fist already closed, or reconnect a controller that way, without taking anything. With an empty hand, seeing an actual open grip once is enough to accept the next squeeze. An absent controller is not that open reading. Keep possession and intentional actions of a hand already full.
+
+### Recorded controller tests
+
+The paired originals are the two xrenter gzip records in the VR 220 packet, not the logs of the controller-removal suites. The input on the earlier side is be5bfd53, which already contains the controller return change. Run `node tools/lib/xr-session-receipt.mjs <folder-with-original-gz-files>`. Check the two file hashes against the originals before interpreting the results. On fresh game inputs run `node tools/xrenter.mjs`, `node tools/xrback.mjs` and `node tools/xrgone.mjs` separately. Give each new recording its own path; it is not one of the originals.
+
+The independent reader uses the samples, not the reported verdict or a rendered prompt. It checks 2,110 cases with 37,014 controller samples on each side, 95 groups, 12 damaged records rejected. Old totals: 22 of 59 scored checks passed and 37 failed, not 22 failures as the note says. New: 59 of 59. There are also 49 unscored lines. In 840 starts with the grip already closed, counts of premature actions on objects, hiding places and repairs went from 216, 460 and 72 to zero. Successful later closes went from 92 to 840. Normal controls included 420 closes, 90 carries, 18 swings, 46 trigger actions with a full hand and six ordinary repairs.
+
+On the five-file integration, the rerun matched every field of VR 220's new record except the two revision labels. Controller return: 22/22 (984 cases) and 12/12 (428 cases). The unscored observations matter: both versions still have 54 early releases and 92 missed pulls. These counts describe scripted inputs, not an estimate of how often players see the fault.
+
+### A real session boundary in the emulator
+
+Use Chromium with the pinned IWER package, a compiled clean checkout and tracked public files. `node tools/lib/xr-session-grip-live.mjs <checkout> <unused-tag> <left-or-right> <comma-separated-cases> <photos-or-trace>` saves a report under out/work/xr-session-<tag>. Each case uses a fresh page, starts at the title, puts the player at the flat test stand, enters with two eyes and advances controlled body steps. Do not move the player a second time or inject a desired action. Read the actual served script hash, grip position, connected state, source, step, number of reads, possession, request and release. A charge in the rules, a use request and a line of text are not interchangeable.
+
+Use the exact comparison builds: 713e0d46 for the earlier game and local rehearsal 04c27322 for the change. They are pinned by tree and compiled script. The latter has the same tree as 96495afd; its compiled game differs only by the embedded revision and the script filename. The earlier game does not yet have either grip fix. This is a different baseline from the isolated VR 220 module test. Do not silently repin a historical result.
+
+- Earlier: left entry (photos); right fast,over,carry,entry,loss (trace); left door,before,loss (trace).
+- Rehearsal: left entry (photos); right carry and separately fast,over (photos); left door (photos); right entry,loss (trace); left before,loss (trace).
+- `node tools/lib/xr-session-pairs.mjs out/work/xr-session-281{l1,n,o,p,q,s,t,u,v}` for the kept directories, or supply the new directories in any order. Require nine complete pairs and the 12 failing corruption controls. A live run exits 2 on a game failure and 1 on an instrument error. The paired reader returns zero only if it finds the documented successes AND the failures. Once the failure is fixed, add a different expectation rather than overwriting this comparison.
+
+With either hand, hold the grip from the start over the Loading dock bottles (N3, seed 1, currently drawn as one jar). Before: take at 1, drop at 23, attempted pickup with no object in hand at 24. After: still empty at 22, opening at 23 drops nothing, close at 24 takes N3. Disconnect and return closed: the same actions shift two steps later. Ordinary carry in the right hand: take at 22, end XR, check keyboard and mouse before entering another session, still holding it on return, intentional release at 45. No throw from the previous session.
+
+R432, still failing on both builds:
+
+- With the right grip closed, open, then closed again before the first body step, the jar is taken at 1 and dropped at zero speed at 2 while the hand remains closed. The same happens with an XR session end and restart between those two steps.
+- At the wolf diorama (H16, seed 8), close the left hand away from the handle on 22, leave, come back open at the handle and squeeze before 23. Still in reach but no use through 43. Opening at 44 and squeezing at 45 works; inside at 145. End the first session open instead: the first new squeeze works at 23.
+- The original photo run stopped in the successful control's intentional fade at 43, after completing the failed case. Exclude that partial control, check its available states against the separate full trace and never count it twice. The photo check now skips that obscured frame when a pulse was already sent. This changes no game action.
+
+No claim of normal frame rate, comfort, frequency on a headset, or a night played by hand. Session entry is independent of matching the pickup number to the correct object while moving.
+
+## The gallery curtain: what moved after the hand stopped?
+
+MEASURED Dec 17, job 281y and 281y2. Keep this separate from the merged controller fix. Original paired VR 221 files only: `node tools/lib/xr-curtain-travel-receipt.mjs <folder-with-xrown-m840-files>`. The charge for a hiding request is not the number of samples with the trigger down. Count the request in the free state only, before entering. When a player already carries something, a held trigger can give a true level on five more readings after the request. There were 20 such readings in the earlier recording; they were not 20 more attempts to hide.
+
+The reader checks the original decoded hashes, groups, hand, holding state, input sequence, motion, grip, pulse and pull history, and challenges ten altered copies. Compare 3dc76879 with 41808666, not two releases of the game. 160 matched pairs, 3,304 readings on each side, 25 scored lines and ten other observations. Before 12/25, after 20/25. Of 38 changed histories, 32 changed actions. The 72 paired runs away from H19 had no changed responses. The hand-only threshold remained: 199 mm no request, 200 and 201 mm one request. The same boundary held for an actual step represented by moving both headset and controller in the simulation.
+
+To see why the trial stays out, pull 200 mm while using the stick to move the other way by the same amount. Now freeze the controller in tracking space and walk back with the stick. Compare the hand to the rig from the preceding step: the recorded rig has already moved. The hem advances from 0 to 200 mm and gives one request at step 28 with no new movement of the controller. The gap, late reading and small smooth turn variants also give a false request. Retrace 100 mm with the arm before walking back and the hem still advances 100 mm, without a request. A slow real pull during a simulated walk and a pull during a smooth turn instead lose contact. These are recorded inputs, not footage of a player in a real room.
+
+## Does the far post block the handle where the player can use it?
+
+MEASURED Dec 17, 281y5–y6, R428. Different trial from the controller work. With the original Night 157 bundle available in git at b9e0631c, run `node tools/lib/hem-post-lines.mjs` from the repo root. This only reads git objects. It checks the three record identities, their input files and verdict counts: 30/66 on control 4f8e8ef8, 66/67 on 16ca8195, 39/39 on the separate pull control at a7c11fd9. No combined game or new browser measurement.
+
+Read the marker and hem from the recorded pictures at the ten distances. Cast rays with Three.js against the remaining east box, from 720 free foot positions at seven eye heights, two head directions and two eye offsets, to 27 points on the handle. Count foot positions separately from rays. For the use test measure from the feet to the entrance in the navigation data, not to the handle, as in `src/game/body.js`. At rest 2,394 straight and 2,226 turned rays hit the east post. All ten sets of counts match both records for that post. Across the stroke 11 foot positions had intersections. The nearest to the entrance was 1.5182 m. None was inside the 1.30 m use radius.
+
+The side view still fails. This does not mean the handle is invisible from every angle or that all in-range views are clear. The arithmetic centres the head above the feet and cannot show lean, the cloth, the glove or a change between pictures. The four supplied flat pictures show a green top bar with a free end and no VR handle. On a joined build check both eyes at the first picture, first step, on approach, on contact, during the pull, on release, at catch and after reset. Keep hand-off, keyboard, shut, inside and other-spot controls.

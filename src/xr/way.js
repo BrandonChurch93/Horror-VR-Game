@@ -155,7 +155,9 @@ export function makeWay({ scene, game, lookOut }) {
   // in the hand its trigger). It takes the edge at the step it closes, and not if it comes to the edge closed.
   let was = false;
   function step(b, hands, flags) {
-    const grab = !!flags?.grab, closed = grab && !was; was = grab;
+    // flags.fresh false (the lead's mail 827): this closing is of a grip not seen open since its controller was wholly gone;
+    // it takes no edge, now or while it stays closed (open, then closed again, takes it)
+    const grab = !!flags?.grab, closed = grab && !was && flags?.fresh !== false; was = grab;
     const c = claims(b);
     if (!c) { cur = null; near = false; return null; }
     const hand = hands?.left?.grip ?? null;

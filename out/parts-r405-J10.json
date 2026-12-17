@@ -1,0 +1,979 @@
+{
+ "fault": "J10",
+ "move": {
+  "trip": 0.25
+ },
+ "parts": {
+  "before": {
+   "title": {
+    "code": "J10",
+    "body": "fire_silence@J10",
+    "kind": "slide",
+    "back": true,
+    "at": [
+     26.23,
+     1.25,
+     39.035
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0,
+    "hi": 0.5,
+    "inTurn": false
+   },
+   "night": {
+    "code": "J10",
+    "body": "fire_silence@J10",
+    "kind": "slide",
+    "back": true,
+    "at": [
+     26.23,
+     1.25,
+     39.035
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0,
+    "hi": 0.5,
+    "inTurn": false
+   }
+  },
+  "broken": {
+   "grip": {
+    "code": "J10",
+    "body": "fire_silence@J10",
+    "kind": "slide",
+    "back": true,
+    "at": [
+     26.23,
+     1.25,
+     39.035
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0,
+    "hi": 0.5,
+    "inTurn": true
+   },
+   "watched": {
+    "pictures": 8,
+    "least": 0,
+    "most": 0,
+    "mostOn": 0,
+    "mostBack": 0,
+    "overThePace": 0,
+    "moved": 0
+   }
+  },
+  "half": {
+   "grip": {
+    "code": "J10",
+    "body": "fire_silence@J10",
+    "kind": "slide",
+    "back": true,
+    "at": [
+     26.23,
+     1.25,
+     39.035
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0,
+    "hi": 0.5,
+    "inTurn": false
+   },
+   "watched": {
+    "pictures": 33,
+    "least": 0,
+    "most": 0.9,
+    "mostOn": 0.10000000000000009,
+    "mostBack": 0.9,
+    "overThePace": 1,
+    "moved": 10
+   }
+  },
+  "two": [
+   {
+    "shares": "3 and 1",
+    "worked": 0.5,
+    "atTheCut": false,
+    "beforeR405": {
+     "workOfThePicture": 0.5263,
+     "first": 0.7018,
+     "second": 0
+    },
+    "sum": {
+     "first": 0.6667,
+     "second": 0
+    },
+    "ok": true,
+    "first": {
+     "progress": 0.6667,
+     "value": 0.2,
+     "at": [
+      26.21,
+      1.65,
+      38.935
+     ]
+    },
+    "firstSum": [
+     26.21,
+     1.65,
+     38.935
+    ],
+    "second": {
+     "progress": 0,
+     "value": 0,
+     "at": [
+      15.6,
+      1,
+      10.6
+     ]
+    },
+    "secondSum": [
+     15.6,
+     1,
+     10.6
+    ]
+   },
+   {
+    "shares": "1 and 3",
+    "worked": 0.5,
+    "atTheCut": false,
+    "beforeR405": {
+     "workOfThePicture": 0.5263,
+     "first": 1,
+     "second": 0.3684
+    },
+    "sum": {
+     "first": 1,
+     "second": 0.3571
+    },
+    "ok": true,
+    "first": {
+     "progress": 1,
+     "value": 0.3,
+     "at": [
+      26.21,
+      1.75,
+      38.935
+     ]
+    },
+    "firstSum": [
+     26.21,
+     1.75,
+     38.935
+    ],
+    "second": {
+     "progress": 0.3571,
+     "value": -0.0071,
+     "at": [
+      15.6,
+      1,
+      10.5929
+     ]
+    },
+    "secondSum": [
+     15.6,
+     1,
+     10.5929
+    ]
+   }
+  ],
+  "withTheWork": [],
+  "fixed": [
+   {
+    "code": "J10",
+    "body": "fire_silence@J10",
+    "kind": "slide",
+    "back": true,
+    "at": [
+     26.23,
+     1.25,
+     39.035
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0,
+    "hi": 0.5,
+    "inTurn": false
+   },
+   {
+    "code": "J10",
+    "body": "fire_reset@J10",
+    "kind": "slide",
+    "back": true,
+    "at": [
+     26.23,
+     1.25,
+     38.965
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0.5,
+    "hi": 1,
+    "inTurn": false
+   }
+  ]
+ },
+ "line": {
+  "roomsOwn": true,
+  "pagesOwnRecord": true,
+  "line": {
+   "code": "J10",
+   "kind": "fault",
+   "tell": [
+    26.21,
+    1.25,
+    39
+   ],
+   "face": [
+    1,
+    0
+   ],
+   "move": [
+    {
+     "name": "fire_silence@J10",
+     "kind": "slide",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "from": 0,
+     "to": -0.003,
+     "grip": [
+      0,
+      0,
+      0.02
+     ],
+     "back": true,
+     "lo": 0,
+     "hi": 0.5
+    },
+    {
+     "name": "fire_reset@J10",
+     "kind": "slide",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "from": 0,
+     "to": -0.003,
+     "grip": [
+      0,
+      0,
+      0.02
+     ],
+     "back": true,
+     "lo": 0.5,
+     "hi": 1
+    }
+   ]
+  }
+ },
+ "seed": 19,
+ "page": {
+  "leftToTheRoomsAsThePageWasMade": [
+   "H17",
+   "H18",
+   "J7",
+   "H11",
+   "H12",
+   "J6",
+   "H9",
+   "N12",
+   "N13",
+   "H1",
+   "H2",
+   "J5",
+   "H16",
+   "H21",
+   "J10",
+   "H22",
+   "J11",
+   "J8",
+   "J1",
+   "H23",
+   "J12",
+   "J2",
+   "J3"
+  ]
+ },
+ "checks": [
+  {
+   "check": "the room's own line of J10 (data/rooms/lobby.json) is one the night takes, with its parts",
+   "ok": true,
+   "line": {
+    "code": "J10",
+    "face": [
+     1,
+     0
+    ],
+    "move": [
+     {
+      "axis": "z",
+      "body": "fire_silence",
+      "from": 0,
+      "grip": [
+       0,
+       0,
+       0.02
+      ],
+      "kind": "slide",
+      "to": -0.003
+     },
+     {
+      "axis": "z",
+      "body": "fire_reset",
+      "from": 0,
+      "grip": [
+       0,
+       0,
+       0.02
+      ],
+      "kind": "slide",
+      "to": -0.003
+     }
+    ],
+    "tell": [
+     26.21,
+     1.25,
+     39
+    ]
+   },
+   "refused": []
+  },
+  {
+   "check": "the field move: two parts with shares 3 and 1 are taken in order, the first for the work from 0 to 0.75 and the second from 0.75 to 1",
+   "ok": true,
+   "parts": [
+    {
+     "name": "a@J10",
+     "kind": "slide",
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "from": 0,
+     "to": 0.1,
+     "grip": [
+      0,
+      0,
+      0
+     ],
+     "back": true,
+     "lo": 0,
+     "hi": 0.75
+    },
+    {
+     "name": "b@J10",
+     "kind": "slide",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "from": 0,
+     "to": -0.01,
+     "grip": [
+      0,
+      0,
+      0.02
+     ],
+     "back": true,
+     "lo": 0.75,
+     "hi": 1
+    }
+   ]
+  },
+  {
+   "check": "the field back: left out, a slide goes back by itself and a turn stays; a part that says true or false is taken at its word",
+   "ok": true,
+   "back": [
+    [
+     "a@J10",
+     "slide",
+     true
+    ],
+    [
+     "b@J10",
+     "turn",
+     false
+    ],
+    [
+     "c@J10",
+     "slide",
+     false
+    ],
+    [
+     "d@J10",
+     "turn",
+     true
+    ]
+   ]
+  },
+  {
+   "check": "the field move: each of nine made-up mistakes is refused with its reason, a line with a mistaken move is not taken (the box stays), and a camera cannot have one",
+   "ok": true,
+   "why": [
+    "`move` is not a list of parts",
+    "`move` is not a list of parts",
+    "`move`: a part has no body",
+    "`move`: the part a has no kind (turn or slide; a button that is pressed is a slide)",
+    "`move`: the part a has no axis (x, y or z)",
+    "`move`: the part a has no `from` and `to`",
+    "`move`: the part a has no `grip`: [x, y, z] in the part's own space",
+    "`move`: the share of the part a is not a positive number",
+    "`move`: `back` of the part a is not true or false"
+   ],
+   "refused": [
+    {
+     "room": "lobby",
+     "code": "J10",
+     "why": "`move`: the part a has no kind (turn or slide; a button that is pressed is a slide)"
+    },
+    {
+     "room": "hall",
+     "code": "C2",
+     "why": "`move` is for a fault"
+    }
+   ]
+  },
+  {
+   "check": "the page's own record (data/rooms.json) lists J10 with the parts of the room's line: the page leaves J10 to the room and tells of its grip before this check has put any record on",
+   "ok": true,
+   "leftToTheRooms": [
+    "H17",
+    "H18",
+    "J7",
+    "H11",
+    "H12",
+    "J6",
+    "H9",
+    "N12",
+    "N13",
+    "H1",
+    "H2",
+    "J5",
+    "H16",
+    "H21",
+    "J10",
+    "H22",
+    "J11",
+    "J8",
+    "J1",
+    "H23",
+    "J12",
+    "J2",
+    "J3"
+   ],
+   "grips": [
+    "fire_silence@J10",
+    "fire_reset@J10"
+   ]
+  },
+  {
+   "check": "at the title each of the 2 parts is shown and stands at `from`, out, as a part does that goes back by itself, its grip where this check's own sum has it",
+   "ok": true,
+   "taken": {
+    "things": [
+     "H17",
+     "H18",
+     "J7",
+     "H11",
+     "H12",
+     "J6",
+     "H9",
+     "N12",
+     "N13",
+     "H1",
+     "H2",
+     "J5",
+     "H16",
+     "H21",
+     "J10",
+     "H22",
+     "J11",
+     "J8",
+     "J1",
+     "H23",
+     "J12",
+     "J2",
+     "J3"
+    ],
+    "fittings": {}
+   },
+   "grips": [
+    {
+     "body": "fire_silence@J10",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      26.23,
+      1.25,
+      39.035
+     ]
+    },
+    {
+     "body": "fire_reset@J10",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      26.23,
+      1.25,
+      38.965
+     ]
+    }
+   ],
+   "sum": [
+    {
+     "body": "fire_silence@J10",
+     "progress": 0,
+     "at": [
+      26.23,
+      1.25,
+      39.035
+     ]
+    },
+    {
+     "body": "fire_reset@J10",
+     "progress": 0,
+     "at": [
+      26.23,
+      1.25,
+      38.965
+     ]
+    }
+   ]
+  },
+  {
+   "check": "in the night, before the fault, it stands at `from`, out, as a part does that goes back by itself and the night's box of the fault is left out",
+   "ok": true,
+   "stoodAt": [
+    27.45,
+    38.35
+   ],
+   "grips": [
+    {
+     "body": "fire_silence@J10",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      26.23,
+      1.25,
+      39.035
+     ]
+    },
+    {
+     "body": "fire_reset@J10",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      26.23,
+      1.25,
+      38.965
+     ]
+    }
+   ],
+   "leftToTheRooms": [
+    "H17",
+    "H18",
+    "J7",
+    "H11",
+    "H12",
+    "J6",
+    "H9",
+    "N12",
+    "N13",
+    "H1",
+    "H2",
+    "J5",
+    "H16",
+    "H21",
+    "J10",
+    "H22",
+    "J11",
+    "J8",
+    "J1",
+    "H23",
+    "J12",
+    "J2",
+    "J3"
+   ]
+  },
+  {
+   "check": "the player waits at the place of J1, the fault farthest from it before the fault breaks",
+   "ok": true,
+   "at": [
+    59.1,
+    2.6
+   ],
+   "secondsOfTheNight": 6.5,
+   "theFaultBreaksAt": 12
+  },
+  {
+   "check": "the one fault of this night is J10; when it starts every part is at `from`, and the first, which goes back by itself, was out before and did not move",
+   "ok": true,
+   "faults": [
+    "J10"
+   ],
+   "grips": [
+    {
+     "body": "fire_silence@J10",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      26.23,
+      1.25,
+      39.035
+     ]
+    },
+    {
+     "body": "fire_reset@J10",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      26.23,
+      1.25,
+      38.965
+     ]
+    }
+   ],
+   "sum": [
+    {
+     "body": "fire_silence@J10",
+     "progress": 0,
+     "at": [
+      26.23,
+      1.25,
+      39.035
+     ]
+    },
+    {
+     "body": "fire_reset@J10",
+     "progress": 0,
+     "at": [
+      26.23,
+      1.25,
+      38.965
+     ]
+    }
+   ],
+   "watched": {
+    "pictures": 8,
+    "least": 0,
+    "most": 0,
+    "mostOn": 0,
+    "mostBack": 0,
+    "overThePace": 0,
+    "moved": 0
+   }
+  },
+  {
+   "check": "held for half the fix and let go: a part that goes back by itself is out again, and any other stands as far along as its own share of the work has come and stays there",
+   "ok": true,
+   "words": "E, held: Hold silence, then reset (5.0 s)",
+   "workedOfTheFix": 0.5,
+   "shares": [
+    [
+     0,
+     0.5
+    ],
+    [
+     0.5,
+     1
+    ]
+   ],
+   "grips": [
+    {
+     "body": "fire_silence@J10",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      26.23,
+      1.25,
+      39.035
+     ]
+    },
+    {
+     "body": "fire_reset@J10",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      26.23,
+      1.25,
+      38.965
+     ]
+    }
+   ],
+   "sum": [
+    {
+     "body": "fire_silence@J10",
+     "progress": 0,
+     "at": [
+      26.23,
+      1.25,
+      39.035
+     ]
+    },
+    {
+     "body": "fire_reset@J10",
+     "progress": 0,
+     "at": [
+      26.23,
+      1.25,
+      38.965
+     ]
+    }
+   ],
+   "beforeR405": [
+    {
+     "body": "fire_silence@J10",
+     "progress": 0,
+     "at": [
+      26.23,
+      1.25,
+      39.035
+     ]
+    },
+    {
+     "body": "fire_reset@J10",
+     "progress": 0,
+     "at": [
+      26.23,
+      1.25,
+      38.965
+     ]
+    }
+   ],
+   "aLittleLater": [
+    0,
+    0
+   ]
+  },
+  {
+   "check": "while the key was held each part that goes back by itself was in at every picture that fell in its share of the work, in the order of the list; one whose share the work had not reached stayed out, and no two were in at once",
+   "ok": true,
+   "secondsOfTheFix": 5,
+   "pictures": 33,
+   "picturesInItsShare": [
+    24,
+    0
+   ],
+   "mostIn": [
+    0.9,
+    0
+   ],
+   "shares": [
+    [
+     0,
+     0.5
+    ],
+    [
+     0.5,
+     1
+    ]
+   ],
+   "mostInAtOnce": 1
+  },
+  {
+   "check": "two parts, both slides: with shares 3 and 1 the first stands as far as its three quarters of the work have come and the button is out; with shares 1 and 3 the first is at its end and the button as far in as its own three quarters have come; each grip where this check's own sum has it",
+   "ok": true,
+   "bodies": [
+    "fire_silence@J10",
+    "cart_fallen@N12"
+   ],
+   "rows": [
+    {
+     "shares": "3 and 1",
+     "worked": 0.5,
+     "atTheCut": false,
+     "beforeR405": {
+      "workOfThePicture": 0.5263,
+      "first": 0.7018,
+      "second": 0
+     },
+     "sum": {
+      "first": 0.6667,
+      "second": 0
+     },
+     "ok": true,
+     "first": {
+      "progress": 0.6667,
+      "value": 0.2,
+      "at": [
+       26.21,
+       1.65,
+       38.935
+      ]
+     },
+     "firstSum": [
+      26.21,
+      1.65,
+      38.935
+     ],
+     "second": {
+      "progress": 0,
+      "value": 0,
+      "at": [
+       15.6,
+       1,
+       10.6
+      ]
+     },
+     "secondSum": [
+      15.6,
+      1,
+      10.6
+     ]
+    },
+    {
+     "shares": "1 and 3",
+     "worked": 0.5,
+     "atTheCut": false,
+     "beforeR405": {
+      "workOfThePicture": 0.5263,
+      "first": 1,
+      "second": 0.3684
+     },
+     "sum": {
+      "first": 1,
+      "second": 0.3571
+     },
+     "ok": true,
+     "first": {
+      "progress": 1,
+      "value": 0.3,
+      "at": [
+       26.21,
+       1.75,
+       38.935
+      ]
+     },
+     "firstSum": [
+      26.21,
+      1.75,
+      38.935
+     ],
+     "second": {
+      "progress": 0.3571,
+      "value": -0.0071,
+      "at": [
+       15.6,
+       1,
+       10.5929
+      ]
+     },
+     "secondSum": [
+      15.6,
+      1,
+      10.5929
+     ]
+    }
+   ]
+  },
+  {
+   "check": "once the fault is fixed the part stands at `from`, out, as a part does that goes back by itself again",
+   "ok": true,
+   "fixed": true,
+   "grips": [
+    {
+     "body": "fire_silence@J10",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      26.23,
+      1.25,
+      39.035
+     ]
+    },
+    {
+     "body": "fire_reset@J10",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      26.23,
+      1.25,
+      38.965
+     ]
+    }
+   ],
+   "sum": [
+    {
+     "body": "fire_silence@J10",
+     "progress": 0,
+     "at": [
+      26.23,
+      1.25,
+      39.035
+     ]
+    },
+    {
+     "body": "fire_reset@J10",
+     "progress": 0,
+     "at": [
+      26.23,
+      1.25,
+      38.965
+     ]
+    }
+   ]
+  },
+  {
+   "check": "held to the end: every part of this fault goes back by itself, so none is held against the two counts",
+   "ok": true,
+   "secondsOfTheFix": 5,
+   "pictures": [
+    33,
+    31
+   ],
+   "parts": []
+  },
+  {
+   "check": "each grip tells its part's share of the fault's count (lo, hi) as the record has it; before the fault and once it is fixed the count is in no part; held for half the fix it is in the one part whose share the work is in (inTurn)",
+   "ok": true,
+   "shares": [
+    [
+     0,
+     0.5
+    ],
+    [
+     0.5,
+     1
+    ]
+   ],
+   "workedOfTheFix": 0.5,
+   "before": [
+    false,
+    false
+   ],
+   "atHalf": [
+    false,
+    true
+   ],
+   "wanted": [
+    false,
+    true
+   ],
+   "fixed": [
+    false,
+    false
+   ]
+  },
+  {
+   "check": "with the record taken off no grip is told of, the part is left out and the night's box stands again",
+   "ok": true,
+   "grips": 0,
+   "leftToTheRooms": []
+  },
+  {
+   "check": "the page gave no error",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "pass": true
+}

@@ -1,0 +1,807 @@
+{
+ "fault": "J2",
+ "move": {
+  "trip": 0.25
+ },
+ "parts": {
+  "before": {
+   "title": {
+    "code": "J2",
+    "body": "phone_handset@J2",
+    "kind": "turn",
+    "back": true,
+    "at": [
+     42.226,
+     1.3,
+     2.2
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0,
+    "hi": 1,
+    "inTurn": false
+   },
+   "night": {
+    "code": "J2",
+    "body": "phone_handset@J2",
+    "kind": "turn",
+    "back": true,
+    "at": [
+     42.226,
+     1.3,
+     2.2
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0,
+    "hi": 1,
+    "inTurn": false
+   }
+  },
+  "broken": {
+   "grip": {
+    "code": "J2",
+    "body": "phone_handset@J2",
+    "kind": "turn",
+    "back": true,
+    "at": [
+     42.226,
+     1.3,
+     2.2
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0,
+    "hi": 1,
+    "inTurn": true
+   },
+   "watched": {
+    "pictures": 7,
+    "least": 0,
+    "most": 0,
+    "mostOn": 0,
+    "mostBack": 0,
+    "overThePace": 0,
+    "moved": 0
+   }
+  },
+  "half": {
+   "grip": {
+    "code": "J2",
+    "body": "phone_handset@J2",
+    "kind": "turn",
+    "back": true,
+    "at": [
+     42.226,
+     1.3,
+     2.2
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0,
+    "hi": 1,
+    "inTurn": true
+   },
+   "watched": {
+    "pictures": 27,
+    "least": 0,
+    "most": 0.4666666666666667,
+    "mostOn": 0.06666666666666671,
+    "mostBack": 0.4666666666666667,
+    "overThePace": 1,
+    "moved": 8
+   }
+  },
+  "two": [
+   {
+    "shares": "3 and 1",
+    "worked": 0.5,
+    "atTheCut": false,
+    "beforeR405": {
+     "workOfThePicture": 0.5333,
+     "first": 0.7111,
+     "second": 0
+    },
+    "sum": {
+     "first": 0.6667,
+     "second": 0
+    },
+    "ok": true,
+    "first": {
+     "progress": 0.6667,
+     "value": 0.2,
+     "at": [
+      42.476,
+      1.6,
+      2.1
+     ]
+    },
+    "firstSum": [
+     42.476,
+     1.6,
+     2.1
+    ],
+    "second": {
+     "progress": 0,
+     "value": 0,
+     "at": [
+      15.6,
+      1,
+      10.6
+     ]
+    },
+    "secondSum": [
+     15.6,
+     1,
+     10.6
+    ]
+   },
+   {
+    "shares": "1 and 3",
+    "worked": 0.5,
+    "atTheCut": false,
+    "beforeR405": {
+     "workOfThePicture": 0.5333,
+     "first": 1,
+     "second": 0.3778
+    },
+    "sum": {
+     "first": 1,
+     "second": 0.3636
+    },
+    "ok": true,
+    "first": {
+     "progress": 1,
+     "value": 0.3,
+     "at": [
+      42.476,
+      1.7,
+      2.1
+     ]
+    },
+    "firstSum": [
+     42.476,
+     1.7,
+     2.1
+    ],
+    "second": {
+     "progress": 0.3636,
+     "value": -0.0073,
+     "at": [
+      15.6,
+      1,
+      10.5927
+     ]
+    },
+    "secondSum": [
+     15.6,
+     1,
+     10.5927
+    ]
+   }
+  ],
+  "withTheWork": [],
+  "fixed": [
+   {
+    "code": "J2",
+    "body": "phone_handset@J2",
+    "kind": "turn",
+    "back": true,
+    "at": [
+     42.226,
+     1.3,
+     2.2
+    ],
+    "value": 0,
+    "progress": 0,
+    "lo": 0,
+    "hi": 1,
+    "inTurn": false
+   }
+  ]
+ },
+ "line": {
+  "roomsOwn": true,
+  "pagesOwnRecord": true,
+  "line": {
+   "code": "J2",
+   "kind": "fault",
+   "tell": [
+    42.162,
+    1.12,
+    2.2
+   ],
+   "face": [
+    1,
+    0
+   ],
+   "move": [
+    {
+     "name": "phone_handset@J2",
+     "kind": "turn",
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "from": 0,
+     "to": 45,
+     "grip": [
+      0,
+      0.1,
+      -0.25
+     ],
+     "back": true,
+     "lo": 0,
+     "hi": 1
+    }
+   ]
+  }
+ },
+ "seed": 6,
+ "page": {
+  "leftToTheRoomsAsThePageWasMade": [
+   "H17",
+   "H18",
+   "J7",
+   "H11",
+   "H12",
+   "J6",
+   "H9",
+   "N12",
+   "N13",
+   "H1",
+   "H2",
+   "J5",
+   "H16",
+   "H21",
+   "J10",
+   "H22",
+   "J11",
+   "J8",
+   "J1",
+   "H23",
+   "J12",
+   "J2",
+   "J3"
+  ]
+ },
+ "checks": [
+  {
+   "check": "the room's own line of J2 (data/rooms/staff.json) is one the night takes, with its parts",
+   "ok": true,
+   "line": {
+    "code": "J2",
+    "face": [
+     1,
+     0
+    ],
+    "move": [
+     {
+      "axis": "x",
+      "back": true,
+      "body": "phone_handset",
+      "from": 0,
+      "grip": [
+       0,
+       0.1,
+       -0.25
+      ],
+      "kind": "turn",
+      "to": 45
+     }
+    ],
+    "tell": [
+     42.162,
+     1.12,
+     2.2
+    ]
+   },
+   "refused": []
+  },
+  {
+   "check": "the field move: two parts with shares 3 and 1 are taken in order, the first for the work from 0 to 0.75 and the second from 0.75 to 1",
+   "ok": true,
+   "parts": [
+    {
+     "name": "a@J2",
+     "kind": "slide",
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "from": 0,
+     "to": 0.1,
+     "grip": [
+      0,
+      0,
+      0
+     ],
+     "back": true,
+     "lo": 0,
+     "hi": 0.75
+    },
+    {
+     "name": "b@J2",
+     "kind": "slide",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "from": 0,
+     "to": -0.01,
+     "grip": [
+      0,
+      0,
+      0.02
+     ],
+     "back": true,
+     "lo": 0.75,
+     "hi": 1
+    }
+   ]
+  },
+  {
+   "check": "the field back: left out, a slide goes back by itself and a turn stays; a part that says true or false is taken at its word",
+   "ok": true,
+   "back": [
+    [
+     "a@J2",
+     "slide",
+     true
+    ],
+    [
+     "b@J2",
+     "turn",
+     false
+    ],
+    [
+     "c@J2",
+     "slide",
+     false
+    ],
+    [
+     "d@J2",
+     "turn",
+     true
+    ]
+   ]
+  },
+  {
+   "check": "the field move: each of nine made-up mistakes is refused with its reason, a line with a mistaken move is not taken (the box stays), and a camera cannot have one",
+   "ok": true,
+   "why": [
+    "`move` is not a list of parts",
+    "`move` is not a list of parts",
+    "`move`: a part has no body",
+    "`move`: the part a has no kind (turn or slide; a button that is pressed is a slide)",
+    "`move`: the part a has no axis (x, y or z)",
+    "`move`: the part a has no `from` and `to`",
+    "`move`: the part a has no `grip`: [x, y, z] in the part's own space",
+    "`move`: the share of the part a is not a positive number",
+    "`move`: `back` of the part a is not true or false"
+   ],
+   "refused": [
+    {
+     "room": "staff",
+     "code": "J2",
+     "why": "`move`: the part a has no kind (turn or slide; a button that is pressed is a slide)"
+    },
+    {
+     "room": "lobby",
+     "code": "C1",
+     "why": "`move` is for a fault"
+    }
+   ]
+  },
+  {
+   "check": "the page's own record (data/rooms.json) lists J2 with the parts of the room's line: the page leaves J2 to the room and tells of its grip before this check has put any record on",
+   "ok": true,
+   "leftToTheRooms": [
+    "H17",
+    "H18",
+    "J7",
+    "H11",
+    "H12",
+    "J6",
+    "H9",
+    "N12",
+    "N13",
+    "H1",
+    "H2",
+    "J5",
+    "H16",
+    "H21",
+    "J10",
+    "H22",
+    "J11",
+    "J8",
+    "J1",
+    "H23",
+    "J12",
+    "J2",
+    "J3"
+   ],
+   "grips": [
+    "phone_handset@J2"
+   ]
+  },
+  {
+   "check": "at the title the part is shown and stands at `from`, out, as a part does that goes back by itself, its grip where this check's own sum has it",
+   "ok": true,
+   "taken": {
+    "things": [
+     "H17",
+     "H18",
+     "J7",
+     "H11",
+     "H12",
+     "J6",
+     "H9",
+     "N12",
+     "N13",
+     "H1",
+     "H2",
+     "J5",
+     "H16",
+     "H21",
+     "J10",
+     "H22",
+     "J11",
+     "J8",
+     "J1",
+     "H23",
+     "J12",
+     "J2",
+     "J3"
+    ],
+    "fittings": {}
+   },
+   "grips": [
+    {
+     "body": "phone_handset@J2",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      42.226,
+      1.3,
+      2.2
+     ]
+    }
+   ],
+   "sum": [
+    {
+     "body": "phone_handset@J2",
+     "progress": 0,
+     "at": [
+      42.226,
+      1.3,
+      2.2
+     ]
+    }
+   ]
+  },
+  {
+   "check": "in the night, before the fault, it stands at `from`, out, as a part does that goes back by itself and the night's box of the fault is left out",
+   "ok": true,
+   "stoodAt": [
+    43.449999999999996,
+    1.5500000000000003
+   ],
+   "grips": [
+    {
+     "body": "phone_handset@J2",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      42.226,
+      1.3,
+      2.2
+     ]
+    }
+   ],
+   "leftToTheRooms": [
+    "H17",
+    "H18",
+    "J7",
+    "H11",
+    "H12",
+    "J6",
+    "H9",
+    "N12",
+    "N13",
+    "H1",
+    "H2",
+    "J5",
+    "H16",
+    "H21",
+    "J10",
+    "H22",
+    "J11",
+    "J8",
+    "J1",
+    "H23",
+    "J12",
+    "J2",
+    "J3"
+   ]
+  },
+  {
+   "check": "the player waits at the map's start before the fault breaks",
+   "ok": true,
+   "at": [
+    23,
+    37.4
+   ],
+   "secondsOfTheNight": 6.25,
+   "theFaultBreaksAt": 12
+  },
+  {
+   "check": "the one fault of this night is J2; when it starts every part is at `from`, and the first, which goes back by itself, was out before and did not move",
+   "ok": true,
+   "faults": [
+    "J2"
+   ],
+   "grips": [
+    {
+     "body": "phone_handset@J2",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      42.226,
+      1.3,
+      2.2
+     ]
+    }
+   ],
+   "sum": [
+    {
+     "body": "phone_handset@J2",
+     "progress": 0,
+     "at": [
+      42.226,
+      1.3,
+      2.2
+     ]
+    }
+   ],
+   "watched": {
+    "pictures": 7,
+    "least": 0,
+    "most": 0,
+    "mostOn": 0,
+    "mostBack": 0,
+    "overThePace": 0,
+    "moved": 0
+   }
+  },
+  {
+   "check": "held for half the fix and let go: a part that goes back by itself is out again, and any other stands as far along as its own share of the work has come and stays there",
+   "ok": true,
+   "words": "E, held: Lift the handset, listen, hang up (4.0 s)",
+   "workedOfTheFix": 0.5,
+   "shares": [
+    [
+     0,
+     1
+    ]
+   ],
+   "grips": [
+    {
+     "body": "phone_handset@J2",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      42.226,
+      1.3,
+      2.2
+     ]
+    }
+   ],
+   "sum": [
+    {
+     "body": "phone_handset@J2",
+     "progress": 0,
+     "at": [
+      42.226,
+      1.3,
+      2.2
+     ]
+    }
+   ],
+   "aLittleLater": [
+    0
+   ]
+  },
+  {
+   "check": "while the key was held each part that goes back by itself was in at every picture that fell in its share of the work, in the order of the list; one whose share the work had not reached stayed out, and no two were in at once",
+   "ok": true,
+   "secondsOfTheFix": 4,
+   "pictures": 27,
+   "picturesInItsShare": [
+    21
+   ],
+   "mostIn": [
+    0.467
+   ],
+   "shares": [
+    [
+     0,
+     1
+    ]
+   ],
+   "mostInAtOnce": 0
+  },
+  {
+   "check": "two parts, both slides: with shares 3 and 1 the first stands as far as its three quarters of the work have come and the button is out; with shares 1 and 3 the first is at its end and the button as far in as its own three quarters have come; each grip where this check's own sum has it",
+   "ok": true,
+   "bodies": [
+    "phone_handset@J2",
+    "cart_fallen@N12"
+   ],
+   "rows": [
+    {
+     "shares": "3 and 1",
+     "worked": 0.5,
+     "atTheCut": false,
+     "beforeR405": {
+      "workOfThePicture": 0.5333,
+      "first": 0.7111,
+      "second": 0
+     },
+     "sum": {
+      "first": 0.6667,
+      "second": 0
+     },
+     "ok": true,
+     "first": {
+      "progress": 0.6667,
+      "value": 0.2,
+      "at": [
+       42.476,
+       1.6,
+       2.1
+      ]
+     },
+     "firstSum": [
+      42.476,
+      1.6,
+      2.1
+     ],
+     "second": {
+      "progress": 0,
+      "value": 0,
+      "at": [
+       15.6,
+       1,
+       10.6
+      ]
+     },
+     "secondSum": [
+      15.6,
+      1,
+      10.6
+     ]
+    },
+    {
+     "shares": "1 and 3",
+     "worked": 0.5,
+     "atTheCut": false,
+     "beforeR405": {
+      "workOfThePicture": 0.5333,
+      "first": 1,
+      "second": 0.3778
+     },
+     "sum": {
+      "first": 1,
+      "second": 0.3636
+     },
+     "ok": true,
+     "first": {
+      "progress": 1,
+      "value": 0.3,
+      "at": [
+       42.476,
+       1.7,
+       2.1
+      ]
+     },
+     "firstSum": [
+      42.476,
+      1.7,
+      2.1
+     ],
+     "second": {
+      "progress": 0.3636,
+      "value": -0.0073,
+      "at": [
+       15.6,
+       1,
+       10.5927
+      ]
+     },
+     "secondSum": [
+      15.6,
+      1,
+      10.5927
+     ]
+    }
+   ]
+  },
+  {
+   "check": "once the fault is fixed the part stands at `from`, out, as a part does that goes back by itself again",
+   "ok": true,
+   "fixed": true,
+   "grips": [
+    {
+     "body": "phone_handset@J2",
+     "progress": 0,
+     "value": 0,
+     "at": [
+      42.226,
+      1.3,
+      2.2
+     ]
+    }
+   ],
+   "sum": [
+    {
+     "body": "phone_handset@J2",
+     "progress": 0,
+     "at": [
+      42.226,
+      1.3,
+      2.2
+     ]
+    }
+   ]
+  },
+  {
+   "check": "held to the end: every part of this fault goes back by itself, so none is held against the two counts",
+   "ok": true,
+   "secondsOfTheFix": 4,
+   "pictures": [
+    27,
+    25
+   ],
+   "parts": []
+  },
+  {
+   "check": "each grip tells its part's share of the fault's count (lo, hi) as the record has it; before the fault and once it is fixed the count is in no part; held for half the fix it is in the one part whose share the work is in (inTurn)",
+   "ok": true,
+   "shares": [
+    [
+     0,
+     1
+    ]
+   ],
+   "workedOfTheFix": 0.5,
+   "before": [
+    false
+   ],
+   "atHalf": [
+    true
+   ],
+   "wanted": [
+    true
+   ],
+   "fixed": [
+    false
+   ]
+  },
+  {
+   "check": "with the record taken off no grip is told of, the part is left out and the night's box stands again",
+   "ok": true,
+   "grips": 0,
+   "leftToTheRooms": []
+  },
+  {
+   "check": "the page gave no error",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "pass": true
+}
