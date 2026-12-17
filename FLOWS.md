@@ -836,6 +836,43 @@ MEASURED from Night 158's supplied records on bdea84f9, not a test of the curren
 
 The nine supplied PNGs cover four pairs and H23, not every trace. Check the actual notice colour (#e6c79a) rather than treating an amber lamp in the camera feed as text. On the 1280×720 pairs, solid letter pixels move from rows 541–556 to 180–195. Changes outside the two rounded notice bands plus a one-row allowance were at most one level per channel. This is not pixel equality. The trial still shows the long job line cut inside the strip (R429) and the short line cut by the narrow view (R435). Nothing here verifies an immersive warning.
 
+### Verify the warning on two compiled games (R416)
+
+The problem: the guard presses E at an empty rail. Opening the tablet hides the ordinary prompt, but the timed explanation stays. On a flat page its bottom was at 78% of the window even when that covered the repair line. The change moves that explanation only while the slab would cross it. Its ordinary low position is a limit, not a second line. In a hiding spot the black bands still place the words. An immersive prompt is a different surface (R426).
+
+Use separate clean builds of the preceding and proposed game, each compiled at its own commit with its own data and public files. From a checkout containing these QA scripts run one process at a time. OLD and NEW are paths to the game roots, not to dist. Use new alphanumeric tags for every run. The fixture refuses to overwrite evidence and serves only the local compiled page and its own files. Each recording goes under `out/work/tablet-warning-TAG/`. A recording ending with exit 0 proves capture, not a fix.
+
+```sh
+node tools/lib/tablet-warning-live.mjs "$OLD" oldwalk walk quest samples
+node tools/lib/tablet-warning-live.mjs "$NEW" newwalk walk quest samples
+node tools/lib/tablet-warning-live.mjs "$OLD" oldjobs jobs quest samples
+node tools/lib/tablet-warning-live.mjs "$NEW" newjobs jobs quest samples
+node tools/lib/tablet-warning-live.mjs "$OLD" oldhide hide quest samples
+node tools/lib/tablet-warning-live.mjs "$NEW" newhide hide quest samples
+node tools/lib/tablet-warning-xr.mjs "$OLD" oldxr
+node tools/lib/tablet-warning-xr.mjs "$NEW" newxr
+node tools/lib/tablet-warning-check.mjs "$OLD" "$NEW" oldwalk newwalk oldjobs newjobs oldhide newhide oldxr newxr
+```
+
+1. Use seed 1. Start with Enter, place the guard in the Lobby at the shut H21 rail and press E on body step 4. Verify that the ordinary line is not duplicated. Raise the tablet after 10. At 44 keep the game still and change the browser size: 1280×720, 667×375, 390×844, 375×812, back to 1280×720. These are browser windows, not phone tests. Select Camera 4 and walk backward for 40 steps, lower the tablet, raise it on Camera 9 and let the timer expire before closing again.
+2. Repeat the refusal on an accelerated job schedule. Only this case postpones wakes and changes job times. At the first lift, Storage and Antiquities are on the list. By the picture at relative step 44 the Armour hall job is also present. Read both the full sheet in the state and the pixels. The second repair runs out of room and the third cannot be seen. That is R429, even with nothing printed over the tablet.
+3. Check the middle stall separately. The test positions the guard at open H23 after the refusal, presses E and then raises the tablet during entry. Compare the view from inside at 112, not just mid-lift at 44. The original upper-band message should not move.
+4. In the headset emulator, use the left trigger at H21, release, lift with X, look down, look back and lower with X. Read the stereo buffer and the game state on the same draw. Compare each eye across builds, not one eye against the other. Two intersecting framing boxes do not establish that a letter covers a button. Look at the actual pictures.
+
+`samples` advances the real game through all intervening steps but draws and measures only the requested checkpoints. `photos` is the slower consecutive-step variant. A failed or interrupted history cannot be substituted for a completed pair. Never infer device speed from these held frames.
+
+The comparator checks the commits, entry scripts, loaded data, event order, player, timer, camera number, text, type size, window and screenshot hashes. It projects all eight slab corners and the planes from the meshes' world matrices, without asking the new placement function where it put the line. The old recording must actually fail clearance. Require a clear gap above every face on the new one. Compare projections within 0.000000001 CSS pixel, not whole rounded pixels. Compare decoded RGB outside the two notices plus one raster pixel. The only permitted fringe is a change of one level directly underneath the writing, less than four pixels below either box. Report the fringe counts. Require exact RGB equality on the unchanged pictures.
+
+MEASURED Dec 17, job 287, a38a8391 against 5608285, flat Chromium, Quest graphics. The H21 walk had 25 samples per build and five resize readings. Of 23 observations with tablet and warning drawn together, the warning used to cover the slab in 19 and the repair strip in 13. No contact on the new game. The letters remained 16 px, the guard backed up 1.333 m, and Camera 9 lost the warning on step 154 in both games. At step 44 the gap above the slab in the five sizes was 7.187, 3.735, 8.424, 8.096 and 7.187 CSS px. See pictures 576–578.
+
+At 1280×720 the foot of the notice moved from y = 561.609 to 200.953, with the tablet top at 208.140. In the old box over the strip, the count of green pixels went from 0 to 148. The fringes were 54, 24, 29, 37 and 37 pixels in the raised, short, portrait, court and dock pairs and zero after expiry. The job picture had 54. The reader rejected 17 deliberately bad inputs. The first attempt at drawing every step timed out after step 154. Only the smaller completed runs count as pairs.
+
+Two separate failures remain visible. With the compressed schedule the state at 206 lists all three repairs, but even with the notice clear, the image cuts off in “alarm” and never shows Antiquities or the Armour hall sensor (R429). Without any work outstanding, the number row at 390×844 spans x = −58.82 to 448.82. Only 2 through 8 appear and the beginning of the short status is missing (R435). Do not call either fixed by moving a warning.
+
+The middle-stall control (287i/h) kept all 14 readings, including the top band. At 112 the warning occupied y = 35.391 to 65.391, well above the slab at 208.107. Both 1280×720 pictures had SHA-256 3ef8406a5123a316feaea1f15f62996aae53fa890af117c6f0b43cbf726dcfda. The test places the guard at the stall after step 6. It does not test the walk there.
+
+The paired headset control (287k/j) had 20 readings and four 1280×640 stereo pictures per game. At the trigger press (37) the clock sets an end at 187. The last reading was at 111, not a headset expiry test. While the player still faces the rail, it is the ordinary prompt that is drawn once and the timed copy that is suppressed. The visible words touch the top row of the tablet in both eyes, both held at 84 and looking down at 87. All four corresponding stereo pictures match byte for byte. This proves the flat change leaves that problem in place. R426 needs a separate test of both display paths and of lowering before and after expiry.
+
 ## Can the grip tell a real release from a quick squeeze? (R432)
 
 The following comparison records job 285 as it was run. For the later release rule, the clean merge and its additional checks, see “An opening just before the headset stops” in this section. “Current” in the original comparison always means db24cf9b.
