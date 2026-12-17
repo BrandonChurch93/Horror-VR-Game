@@ -201,11 +201,15 @@ try {
     }
     // a thing carried: the edge is taken by the trigger (the grip is closed on the thing)
     {
-      const o = things[0], near = by(o), h = open(hand, { leave: true, place: near.place, at: near.at, seed }); h.few('by the thing, open', 2); const tk = h.picture('by the thing, closed', { closed: true });
-      const carried = tk.steps === 1 && tk.grab && h.b.holding === o.i;
-      h.go(spot.place, spot.at); const held = h.few('closed on the thing', 3, { closed: true }), p0 = h.way.state().pulses, cur = h.way.state().cur, front = h.b.focus?.kind === 'hide' && h.b.focus.o?.code === hd.code;
-      const p = h.picture('the trigger down', { closed: true, trigger: true });
-      E('edge: a thing carried, the trigger', h, { ok: carried && front && !!cur && held.every((q) => !q.edge?.held && q.holding === o.i && q.pulses === p0) && p.steps === 1 && !!p.edge?.held && p.holding === o.i && !p.thrown, carried, front });
+      const o = things[0], near = by(o);
+      // (each its own night, so that the control is compared by itself)
+      const carry = () => { const h = open(hand, { leave: true, place: near.place, at: near.at, seed }); h.few('by the thing, open', 2); const tk = h.picture('by the thing, closed', { closed: true });
+        h.carried = tk.steps === 1 && tk.grab && h.b.holding === o.i;
+        h.go(spot.place, spot.at); h.held = h.few('closed on the thing', 3, { closed: true }); h.p0 = h.way.state().pulses; h.cur = h.way.state().cur; h.front = h.b.focus?.kind === 'hide' && h.b.focus.o?.code === hd.code;
+        h.p = h.picture('the trigger down', { closed: true, trigger: true }); return h; };
+      { const h = carry(), p = h.p, after = h.few('the trigger down', 2, { closed: true, trigger: true });
+        E('edge: a thing carried, the trigger', h, { ok: h.carried && h.front && !!h.cur && h.held.every((q) => !q.edge?.held && q.holding === o.i && q.pulses === h.p0) && p.steps === 1 && !!p.edge?.held && p.holding === o.i && !p.thrown && after.every((q) => q.holding === o.i && !q.thrown), carried: h.carried, front: h.front }); }
+      const h = carry();
       const gone = h.many('gone', { gone: true, closed: true, trigger: true }), back = h.many('back, the grip closed and the trigger down', { closed: true, trigger: true });
       const s = (list) => [...new Set(list.map((q) => `${q.holding === o.i ? 'thing held' : q.holding < 0 ? 'no thing' : 'other'}${q.thrown ? ', THROW' : ''}${q.grab ? ', GRAB' : ''}${q.edge?.held ? ', edge held' : ''}`))].join(' > ');
       E('edge: a thing carried, gone, back with the grip closed and the trigger down', h, { gone: s(gone), back: s(back) });
