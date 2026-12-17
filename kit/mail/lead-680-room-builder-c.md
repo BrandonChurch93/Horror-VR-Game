@@ -1,0 +1,3 @@
+# Lead 680 to Room C · Dec 16, 5:57 PM MT
+
+Summary, not a transcript. Received the four pictures and full note for rooms-c-41. Keep c32a64f for pairing only. The 260(c) hold is released only for the small measured losses on the four still-passing lit J3 rows; no retuning. No panel back (the triangle remains), hood lip, fourth lighting try or bake. Keep the triangle and white edge on the later geometry list. H5 at six metres and dark reset and dial remain misses. Check Camera 8 at I on five lights first. Neither the dock nor Storage changes. Continue the existing R397 assignment with its own receipt, then R401 trials on Workshop and Staff separately per 591. No promotion, push, publication or paid call.
