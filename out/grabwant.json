@@ -1302,6 +1302,7 @@
    "nothingBoth": 27677
   },
   "bad": [],
+  "badAfter": [],
   "legacyBad": 0,
   "examples": {
    "intoReach": {
@@ -3044,7 +3045,8 @@
   },
   {
    "check": "the same trials with the number of the body's choice after the feet: taken wherever the body has a choice (14781), as with no want",
-   "ok": true
+   "ok": true,
+   "bad": []
   },
   {
    "check": "MADE-UP ORDER, N3 has the number 0: the grab with want 0 takes it (holding is 0), as with no want; so does -0, which is the number 0; false, an empty text, the text 0, null, an empty list, 1 and -1 take nothing",
@@ -4016,5 +4018,5 @@
   }
  ],
  "pass": true,
- "took": "129.6 s"
+ "took": "105.4 s"
 }
