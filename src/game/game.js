@@ -8,7 +8,7 @@ import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
-import { buildScreens } from './screens.js';
+import { buildScreens, sameNotice } from './screens.js';
 import { makeSettings } from './settings.js';
 import { buildTuning } from './tune.js';
 
@@ -179,7 +179,10 @@ export async function makeGame(o) {
     if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [], around: (on) => { creatures.onCamera(on, tablet.sight.color); o.cameraPicture?.(on); } });
     // with the tablet held up in front of a flat view the hand's words are not shown: the tablet covers what they are about (R51).
     // The hand still does what it did: the rules let a tablet be up while a switch is pressed. In a headset the tablet covers nothing.
-    screens.prompt(phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) ? b.prompt : ''); screens.say(phase === 'night' && b.steps < b.saidUntil ? b.said : '');
+    // R396 B: the timed line is left out of the picture while the prompt shown in it says the same (screens.js, sameNotice). The
+    // body's own prompt, said and saidUntil are as they were; with no prompt shown the timed line shows alone.
+    const promptShown = phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) ? b.prompt : '', saidNow = phase === 'night' && b.steps < b.saidUntil ? b.said : '';
+    screens.prompt(promptShown); screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow);
     screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0, b.phase !== 'free' ? body.hides[b.hidden]?.kind : undefined);
     if (phase === 'caught') {
       const c = live.stage.catch, s = secs(T) + alpha * BODY_DT, who = end.who, eye = v.pos;
@@ -250,7 +253,7 @@ export async function makeGame(o) {
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({
       switches: body.switches.map((o) => ({ i: o.i, room: o.room, x: o.x, z: o.z, node: [nav.x[o.node], nav.y[o.node]] })),
-      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, posture: o.posture, eye: o.eye, roof: o.roof, x: o.ex, z: o.ez, spot: [o.x, o.z], look: [o.lx, o.lz], node: [nav.x[o.node], nav.y[o.node]] })),
+      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, posture: o.posture, eye: o.eye, roof: o.roof, cover: o.cover, coverGoneWhenShut: o.coverGoneWhenShut, x: o.ex, z: o.ez, spot: [o.x, o.z], look: [o.lx, o.lz], node: [nav.x[o.node], nav.y[o.node]] })),
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
@@ -259,6 +262,8 @@ export async function makeGame(o) {
       // tall, air (R413): how high what is drawn for it stands, in metres; is it in the air now (the body's list of flights)
       // as: what stands for it on this page ('copy', 'body', 'shape', 'room' or 'box': things.js). hand: null, or where the thing in the hand is and the copy it carries
       hand: things.hand(),
+      // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]
+      covers: things.covers(),
       // leaves: the leaves of the fire doors as drawn now: [{ code, shown, x, z, push, degrees: [west, east] }]
       leaves: things.leaves(),
       // grips: R300, the parts of the faults that the fix moves: [{ code, body, kind, at: [x, y, z], value, progress, back, lo, hi, inTurn }] (back: the part goes out again by itself; lo, hi: its share of the fault's count; inTurn: the count is in its share now, R369)

@@ -1,0 +1,850 @@
+{
+ "byHand": {
+  "H19": "curtain",
+  "H21": "coats"
+ },
+ "hides": [
+  {
+   "code": "H1",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "nailed shut"
+  },
+  {
+   "code": "H2",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "boarded up underneath"
+  },
+  {
+   "code": "H3",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "locked"
+  },
+  {
+   "code": "H4",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "boarded off"
+  },
+  {
+   "code": "H5",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "shutter down"
+  },
+  {
+   "code": "H6",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": null
+  },
+  {
+   "code": "H7",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": null
+  },
+  {
+   "code": "H8",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": null
+  },
+  {
+   "code": "H9",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "boarded up underneath"
+  },
+  {
+   "code": "H10",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": null
+  },
+  {
+   "code": "H11",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "roped off and padlocked"
+  },
+  {
+   "code": "H12",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "laced shut"
+  },
+  {
+   "code": "H13",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "boarded up"
+  },
+  {
+   "code": "H14",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "lid screwed down"
+  },
+  {
+   "code": "H15",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": null
+  },
+  {
+   "code": "H16",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": null
+  },
+  {
+   "code": "H17",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "lid sealed"
+  },
+  {
+   "code": "H18",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "doors wired shut"
+  },
+  {
+   "code": "H19",
+   "cover": "curtain",
+   "coverGoneWhenShut": true,
+   "wanted": "curtain",
+   "wordsForShut": "curtain taken down"
+  },
+  {
+   "code": "H20",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": "door locked"
+  },
+  {
+   "code": "H21",
+   "cover": "coats",
+   "coverGoneWhenShut": true,
+   "wanted": "coats",
+   "wordsForShut": "rail empty"
+  },
+  {
+   "code": "H22",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": null
+  },
+  {
+   "code": "H23",
+   "cover": null,
+   "coverGoneWhenShut": false,
+   "wanted": null,
+   "wordsForShut": null
+  }
+ ],
+ "nights": [
+  {
+   "seed": 1,
+   "shut": [
+    "H1",
+    "H4",
+    "H12",
+    "H14",
+    "H18",
+    "H19",
+    "H21"
+   ],
+   "open": [
+    "H2",
+    "H3",
+    "H5",
+    "H6",
+    "H7",
+    "H8",
+    "H9",
+    "H10",
+    "H11",
+    "H13",
+    "H15",
+    "H16",
+    "H17",
+    "H20",
+    "H22",
+    "H23"
+   ],
+   "covers": [
+    {
+     "code": "H19",
+     "cover": "curtain",
+     "pieces": 2,
+     "drawn": []
+    },
+    {
+     "code": "H21",
+     "cover": "coats",
+     "pieces": 2,
+     "drawn": []
+    }
+   ],
+   "atTheTitle": [
+    {
+     "code": "H19",
+     "cover": "curtain",
+     "pieces": 2,
+     "drawn": [
+      [
+       46.87,
+       1.25,
+       38.84
+      ],
+      [
+       48.33,
+       1.25,
+       38.84
+      ]
+     ]
+    },
+    {
+     "code": "H21",
+     "cover": "coats",
+     "pieces": 2,
+     "drawn": [
+      [
+       33.1,
+       1.145,
+       35.52
+      ],
+      [
+       33.1,
+       1.145,
+       35.36
+      ]
+     ]
+    }
+   ],
+   "sameFields": true
+  },
+  {
+   "seed": 2,
+   "shut": [
+    "H2",
+    "H3",
+    "H5",
+    "H11",
+    "H13",
+    "H17",
+    "H19"
+   ],
+   "open": [
+    "H1",
+    "H4",
+    "H6",
+    "H7",
+    "H8",
+    "H9",
+    "H10",
+    "H12",
+    "H14",
+    "H15",
+    "H16",
+    "H18",
+    "H20",
+    "H21",
+    "H22",
+    "H23"
+   ],
+   "covers": [
+    {
+     "code": "H19",
+     "cover": "curtain",
+     "pieces": 2,
+     "drawn": []
+    },
+    {
+     "code": "H21",
+     "cover": "coats",
+     "pieces": 2,
+     "drawn": [
+      [
+       33.1,
+       1.145,
+       35.52
+      ],
+      [
+       33.1,
+       1.145,
+       35.36
+      ]
+     ]
+    }
+   ],
+   "atTheTitle": [
+    {
+     "code": "H19",
+     "cover": "curtain",
+     "pieces": 2,
+     "drawn": [
+      [
+       46.87,
+       1.25,
+       38.84
+      ],
+      [
+       48.33,
+       1.25,
+       38.84
+      ]
+     ]
+    },
+    {
+     "code": "H21",
+     "cover": "coats",
+     "pieces": 2,
+     "drawn": [
+      [
+       33.1,
+       1.145,
+       35.52
+      ],
+      [
+       33.1,
+       1.145,
+       35.36
+      ]
+     ]
+    }
+   ],
+   "sameFields": true
+  },
+  {
+   "seed": 3,
+   "shut": [
+    "H1",
+    "H4",
+    "H12",
+    "H13",
+    "H17",
+    "H20",
+    "H21"
+   ],
+   "open": [
+    "H2",
+    "H3",
+    "H5",
+    "H6",
+    "H7",
+    "H8",
+    "H9",
+    "H10",
+    "H11",
+    "H14",
+    "H15",
+    "H16",
+    "H18",
+    "H19",
+    "H22",
+    "H23"
+   ],
+   "covers": [
+    {
+     "code": "H19",
+     "cover": "curtain",
+     "pieces": 2,
+     "drawn": [
+      [
+       46.87,
+       1.25,
+       38.84
+      ],
+      [
+       48.33,
+       1.25,
+       38.84
+      ]
+     ]
+    },
+    {
+     "code": "H21",
+     "cover": "coats",
+     "pieces": 2,
+     "drawn": []
+    }
+   ],
+   "atTheTitle": [
+    {
+     "code": "H19",
+     "cover": "curtain",
+     "pieces": 2,
+     "drawn": [
+      [
+       46.87,
+       1.25,
+       38.84
+      ],
+      [
+       48.33,
+       1.25,
+       38.84
+      ]
+     ]
+    },
+    {
+     "code": "H21",
+     "cover": "coats",
+     "pieces": 2,
+     "drawn": [
+      [
+       33.1,
+       1.145,
+       35.52
+      ],
+      [
+       33.1,
+       1.145,
+       35.36
+      ]
+     ]
+    }
+   ],
+   "sameFields": true
+  }
+ ],
+ "files": [
+  {
+   "file": "data/map.json",
+   "build": "1a25cf7a01a4f2bcb915b8f908f3f654d96a5e73",
+   "here": "1a25cf7a01a4f2bcb915b8f908f3f654d96a5e73"
+  },
+  {
+   "file": "config/rules.json",
+   "build": "8537800a49c39e9cfbb487dee52cc1c0dcbeacb7",
+   "here": "8537800a49c39e9cfbb487dee52cc1c0dcbeacb7"
+  },
+  {
+   "file": "data/nav.json",
+   "build": "59e6073affe4c808668cced637bb642fa3c3d319",
+   "here": "59e6073affe4c808668cced637bb642fa3c3d319"
+  }
+ ],
+ "fieldsOfThePage": [
+  {
+   "code": "H1",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H2",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H3",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H4",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H5",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H6",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H7",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H8",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H9",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H10",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H11",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H12",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H13",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H14",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H15",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H16",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H17",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H18",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H19",
+   "cover": "curtain",
+   "coverGoneWhenShut": true
+  },
+  {
+   "code": "H20",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H21",
+   "cover": "coats",
+   "coverGoneWhenShut": true
+  },
+  {
+   "code": "H22",
+   "cover": null,
+   "coverGoneWhenShut": false
+  },
+  {
+   "code": "H23",
+   "cover": null,
+   "coverGoneWhenShut": false
+  }
+ ],
+ "seen": [
+  {
+   "seed": 1,
+   "code": "H19",
+   "cover": "curtain",
+   "shut": true,
+   "pieces": 2,
+   "drawn": 0,
+   "within": true,
+   "at": []
+  },
+  {
+   "seed": 1,
+   "code": "H21",
+   "cover": "coats",
+   "shut": true,
+   "pieces": 2,
+   "drawn": 0,
+   "within": true,
+   "at": []
+  },
+  {
+   "seed": 2,
+   "code": "H19",
+   "cover": "curtain",
+   "shut": true,
+   "pieces": 2,
+   "drawn": 0,
+   "within": true,
+   "at": []
+  },
+  {
+   "seed": 2,
+   "code": "H21",
+   "cover": "coats",
+   "shut": false,
+   "pieces": 2,
+   "drawn": 2,
+   "within": true,
+   "at": [
+    [
+     33.1,
+     1.145,
+     35.52
+    ],
+    [
+     33.1,
+     1.145,
+     35.36
+    ]
+   ]
+  },
+  {
+   "seed": 3,
+   "code": "H19",
+   "cover": "curtain",
+   "shut": false,
+   "pieces": 2,
+   "drawn": 2,
+   "within": true,
+   "at": [
+    [
+     46.87,
+     1.25,
+     38.84
+    ],
+    [
+     48.33,
+     1.25,
+     38.84
+    ]
+   ]
+  },
+  {
+   "seed": 3,
+   "code": "H21",
+   "cover": "coats",
+   "shut": true,
+   "pieces": 2,
+   "drawn": 0,
+   "within": true,
+   "at": []
+  }
+ ],
+ "checks": [
+  {
+   "check": "the body has 23 hiding spots and each carries `cover` ('coats', 'curtain' or null) and `coverGoneWhenShut` (true or false, true exactly where there is a cover)",
+   "ok": true,
+   "rows": [
+    "H1 null false",
+    "H2 null false",
+    "H3 null false",
+    "H4 null false",
+    "H5 null false",
+    "H6 null false",
+    "H7 null false",
+    "H8 null false",
+    "H9 null false",
+    "H10 null false",
+    "H11 null false",
+    "H12 null false",
+    "H13 null false",
+    "H14 null false",
+    "H15 null false",
+    "H16 null false",
+    "H17 null false",
+    "H18 null false",
+    "H19 curtain true",
+    "H20 null false",
+    "H21 coats true",
+    "H22 null false",
+    "H23 null false"
+   ]
+  },
+  {
+   "check": "each is what this check reads in the map by itself (the rectangular piece the spot is in: `coats` gives coats, `alcove` gives a curtain, any other none)",
+   "ok": true,
+   "differ": []
+  },
+  {
+   "check": "and they are the two spots named in this check by hand, no more: H19 a curtain, H21 coats; the other 21 have none",
+   "ok": true,
+   "withACover": [
+    "H19 curtain",
+    "H21 coats"
+   ]
+  },
+  {
+   "check": "the spots whose words for a shut night are a lock, boards or a seal (13 in the map) are none of them: locked, and what the room built for them is not the night's to take away",
+   "ok": true,
+   "locked": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H9",
+    "H11",
+    "H12",
+    "H13",
+    "H14",
+    "H17",
+    "H18",
+    "H20"
+   ]
+  },
+  {
+   "check": "data/map.json, config/rules.json and data/nav.json are, byte for byte, the files of origin/build",
+   "ok": true,
+   "files": [
+    {
+     "file": "data/map.json",
+     "build": "1a25cf7a01a4f2bcb915b8f908f3f654d96a5e73",
+     "here": "1a25cf7a01a4f2bcb915b8f908f3f654d96a5e73"
+    },
+    {
+     "file": "config/rules.json",
+     "build": "8537800a49c39e9cfbb487dee52cc1c0dcbeacb7",
+     "here": "8537800a49c39e9cfbb487dee52cc1c0dcbeacb7"
+    },
+    {
+     "file": "data/nav.json",
+     "build": "59e6073affe4c808668cced637bb642fa3c3d319",
+     "here": "59e6073affe4c808668cced637bb642fa3c3d319"
+    }
+   ]
+  },
+  {
+   "check": "every spot's words for a shut night are the map's own (or the one word shut where the map gives none)",
+   "ok": true
+  },
+  {
+   "check": "the page gives the same two fields for each of the 23 spots as the body made in Node (window.__game.things().hides), on every night looked at",
+   "ok": true,
+   "nights": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "check": "the nights looked at hold each of the two spots shut on one of them and open on one of them, and H1 (nailed shut) shut on one",
+   "ok": true,
+   "missing": [],
+   "nights": [
+    {
+     "seed": 1,
+     "H19": "shut",
+     "H21": "shut",
+     "H1": "shut"
+    },
+    {
+     "seed": 2,
+     "H19": "shut",
+     "H21": "open",
+     "H1": "open"
+    },
+    {
+     "seed": 3,
+     "H19": "open",
+     "H21": "shut",
+     "H1": "shut"
+    }
+   ]
+  },
+  {
+   "check": "the mesh holds a covering for exactly the two spots, of two boxes each (two coats, the two halves of the curtain)",
+   "ok": true,
+   "covers": [
+    "H19 curtain 2",
+    "H21 coats 2"
+   ]
+  },
+  {
+   "check": "on a night the spot is shut none of its covering is drawn (read from the mesh): the covering is gone, as the field says",
+   "ok": true,
+   "rows": [
+    "seed 1 H19 curtain: 0 of 2 drawn",
+    "seed 1 H21 coats: 0 of 2 drawn",
+    "seed 2 H19 curtain: 0 of 2 drawn",
+    "seed 3 H21 coats: 0 of 2 drawn"
+   ]
+  },
+  {
+   "check": "on a night the spot is open all of it is drawn, each box within the outline of the spot's own piece of furniture and between the floor and its top",
+   "ok": true,
+   "rows": [
+    {
+     "seed": 2,
+     "code": "H21",
+     "drawn": 2,
+     "within": true,
+     "at": [
+      [
+       33.1,
+       1.145,
+       35.52
+      ],
+      [
+       33.1,
+       1.145,
+       35.36
+      ]
+     ]
+    },
+    {
+     "seed": 3,
+     "code": "H19",
+     "drawn": 2,
+     "within": true,
+     "at": [
+      [
+       46.87,
+       1.25,
+       38.84
+      ],
+      [
+       48.33,
+       1.25,
+       38.84
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "check": "at the title, before any night, both coverings are drawn (a spot is open until a night says otherwise): as before this change",
+   "ok": true
+  },
+  {
+   "check": "a spot is the same place on every night it is open (the covering does not move from night to night)",
+   "ok": true
+  },
+  {
+   "check": "the pages gave no error",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "pass": true
+}

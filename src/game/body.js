@@ -1,4 +1,4 @@
-import { BODY_DT } from '../core/time.js';
+import { BODY_DT, RULES_DT, BODY_PER_RULE } from '../core/time.js';
 import { WORDS, FIX_BY_HAND, AT_EDGE } from './input.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
@@ -36,6 +36,13 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   }
   const byCode = (list) => Object.fromEntries(list.map((o) => [o.code, o]));
   const mapHide = byCode(map.hides), mapJob = byCode(map.jobs), mapNoise = byCode(map.noise);
+  // R396 (lead mails 643 and 675 of Dec 16, 2026): what covers a hiding spot and is the night's own, not the room's. It is said
+  // once, here, by the rectangular piece of the map's furniture the spot is in (`obj`), never by the spot's words: the coats of
+  // a rail, the curtain of an alcove. On a night the spot is shut such a covering is taken away (things.js draws it only on a
+  // night the spot is open); every other spot keeps what the room built for it, locked or boarded. No rule reads it.
+  const pieceOf = (code) => map.furn.find((q) => q.id === mapHide[code]?.obj && q.shape === 'rect') ?? null;
+  const COVERS = new Map([['coats', 'coats'], ['alcove', 'curtain']]);
+  const coverOf = (code) => COVERS.get(pieceOf(code)?.id) ?? null;
   // everything a hand can act on, with its place in the rules' lists
   const switches = nav.switches.map((s, i) => ({ i, x: s.x, z: s.y, node: s.node, room: s.room }));
   const hides = nav.hides.map((h, i) => ({ i, code: h.code, x: h.x, z: h.y, ex: h.ex, ez: h.ey, node: h.node, name: h.name, posture: mapHide[h.code]?.posture ?? h.posture,
@@ -49,7 +56,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     roof: typeof mapHide[h.code]?.roof === 'number' ? mapHide[h.code].roof : null,
     // the outline of the piece the spot is in (the map's furniture, `obj`), where it is a rectangle: on the way out the eye
     // stays at the spot's height until the body is out from under or inside it (R245: a head does not rise through a van)
-    piece: map.furn.find((q) => q.id === mapHide[h.code]?.obj && q.shape === 'rect') ?? null,
+    piece: pieceOf(h.code),
+    // R396: cover: 'coats', 'curtain' or null; coverGoneWhenShut: on a night the spot is shut its covering is not there
+    cover: coverOf(h.code), coverGoneWhenShut: coverOf(h.code) !== null,
     kind: h.kind, shut: mapHide[h.code]?.blocked ?? 'shut', view: mapHide[h.code]?.view ?? '',
     // lx, lz: the point the eyes look at from inside (R116). The map's own look point for the spot (data/map.json, hides, look: [x, y])
     // where what its `view` names is not at the way in; else the way in. The way out stays ex, ez. No rule reads it.
@@ -79,14 +88,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false,
     held: null,
   };
-  let acc = null, useWas = false, hideFrom = null, hideT = 0, flying = [];
+  let acc = null, useWas = false, hideFrom = null, hideT = 0, hideN = 0, flying = [];
   const freshAcc = () => ({ pace: 'still', sw: -1, hide: -1, leave: false, fix: -1, bumps: [], throws: [], lures: [] });
 
   function start() {
     Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
       crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false, held: null });
     for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = 0; m.moved = false; m.broken = false; }
-    acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; flying = [];
+    acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; hideN = 0; flying = [];
   }
   start();
 
@@ -156,12 +165,17 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     s.phase = P.entering > 0 ? 'entering' : P.exiting > 0 ? 'exiting' : P.hidden >= 0 ? 'hidden' : 'free';
     if (s.phase !== 'free') {
       const h = hides[P.hidden >= 0 ? P.hidden : P.hideIdx]; s.hidden = h.i;
-      if (s.phase !== was) { hideT = 0; hideFrom = [s.x, s.z]; }
-      hideT += BODY_DT;
+      if (s.phase !== was) { hideT = 0; hideN = 0; hideFrom = [s.x, s.z]; }
+      hideT += BODY_DT; hideN++;
       const low = h.eye;
       if (s.phase === 'entering') { const k = Math.min(1, hideT / pl.hideEnter); s.x = hideFrom[0] + (h.x - hideFrom[0]) * k; s.z = hideFrom[1] + (h.z - hideFrom[1]) * k; s.eye += (low - s.eye) * 0.2; }
       else if (s.phase === 'hidden') { s.x = h.x; s.z = h.z; s.eye += (low - s.eye) * 0.2; if (press) acc.leave = true; }
-      else { const k = Math.min(1, hideT / pl.hideExit); s.x = h.x + (h.ex - h.x) * k; s.z = h.z + (h.ez - h.z) * k; const f = h.piece, inIt = !!f && s.x >= f.x0 && s.x <= f.x1 && s.z >= f.y0 && s.z <= f.y1; s.eye += ((inIt ? low : hand.eye) - s.eye) * 0.2; }
+      // R414: the way out is walked in the steps the rules give it, so that its last step stands on the way-out place and the
+      // first free step goes on from there. The night takes the first quarter second off the time (player.hideExit) on the
+      // step that starts it (src/sim/night.js, leaveHide and the lines that count P.exiting down), so the body is 'exiting'
+      // for one rules step less than the time holds: with 0.8 s that is 45 body steps, not 48. Counted in whole steps, so
+      // the last one is the place itself and not a hair off it. The time, the place and the step it ends on are the night's.
+      else { const steps = Math.max(1, (Math.ceil(pl.hideExit / RULES_DT) - 1) * BODY_PER_RULE), k = Math.min(1, hideN / steps); s.x = h.x + (h.ex - h.x) * k; s.z = h.z + (h.ez - h.z) * k; const f = h.piece, inIt = !!f && s.x >= f.x0 && s.x <= f.x1 && s.z >= f.y0 && s.z <= f.y1; s.eye += ((inIt ? low : hand.eye) - s.eye) * 0.2; }
       s.pace = 'still'; s.focus = null; s.prompt = promptFor(night);
       return;
     }
