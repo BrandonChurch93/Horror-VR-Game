@@ -40,6 +40,21 @@ import ROOMS from '../../data/rooms.json';
 // three shapes at most, each two draw calls in a two-eye picture.
 // It decides nothing: whether the spot is open, whether the player was seen getting in, how long it takes, is the rules'.
 // Numbers: `way` in numbers.js. Keyboard and mouse know nothing of this file.
+//
+// (R396, the lead's mail 516 of Dec 16) A THING THAT IS NOT THERE HAS NO EDGE. At two spots the night takes the thing itself
+// away on a night the spot is shut: the coats of the cloakroom rail (the map: "rail empty") and the curtain of the drawings
+// alcove ("curtain taken down"); the night draws them only on the nights the spot is open (src/game/things.js, dressOf, R161).
+// There is then nothing for a hand to take, so at such a spot on such a night this file draws nothing, takes no grip and makes
+// no `use` of its own, whether the spot is only near, is the thing in front of the body, or the hand carries a thing: step()
+// answers null (no say), and what is left is what the game does by itself: its own line in the prompt ("Cloakroom rail: rail
+// empty"), its own line on a `use` by the trigger with the hand at the spot, as on the keys, and no way in. A spot that is shut
+// but whose thing still stands (a locked wardrobe, a nailed crate) is not touched by this: the hand takes its edge, it does not
+// move, and the game says its own line, as before.
+// Which spots they are is the night's to say, and it says it once, on the body's hides (src/game/body.js, R396 A; the lead's
+// mails 676 and 705 of Dec 16): `cover` ('coats', 'curtain' or null) and `coverGoneWhenShut` (true where the covering is the
+// night's own and is taken away on a night the spot is shut). This file reads those two and holds no list of its own (it
+// repeated the names of the two pieces until that field was on build). Whether a spot is open tonight is read from the
+// night's own table, `hideOpen` (the session's night, read only), as the body reads it for the thing in front (body.js).
 
 const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x5d6470;
 
@@ -76,6 +91,10 @@ export function makeWay({ scene, game, lookOut }) {
   const side = () => (XR.hands.light === 'left' ? -1 : 1);      // +1: the hand that uses is the left one, and the edge stands to its side
   const far3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   const kindOf = (h) => (h.kind === 'shut' || h.kind === 'soft' ? h.kind : 'take');
+  // (R396) is the thing a hand takes at spot h away tonight? `open`: what the game says of the spot in front of the body;
+  // given none, the night's own table (null while there is no night: nothing is drawn then)
+  const openNow = (h) => { const o = game.session?.night?.hideOpen; return o ? o[h.i] === 1 : null; };
+  const absent = (h, open = openNow(h)) => open === false && h.coverGoneWhenShut === true;
 
   // What a hand takes at spot h, getting in ('in') or out ('out'): rest [x, y, z] where the edge is at rest, way [x, y, z]
   // the unit way it is moved (null: it is only taken), need: how far, m; out2, left2: on the map, the way from the spot to
@@ -126,7 +145,7 @@ export function makeWay({ scene, game, lookOut }) {
     return cur;
   };
   const claims = (b) => (!W.on ? null
-    : b.phase === 'free' && b.focus?.kind === 'hide' ? take(b.focus.o, 'in', !!b.focus.open)
+    : b.phase === 'free' && b.focus?.kind === 'hide' ? (absent(b.focus.o, !!b.focus.open) ? null : take(b.focus.o, 'in', !!b.focus.open))
       : b.phase === 'hidden' && gb.hides[b.hidden] ? take(gb.hides[b.hidden], 'out', true) : null);
 
   // Once a body step, asked by the source (input.js) in place of the trigger: has the hand just done what the spot asks?
@@ -167,7 +186,7 @@ export function makeWay({ scene, game, lookOut }) {
     let c = cur;
     if (!c && b.phase === 'free' && head) {
       let best = null, bd = W.seen;
-      for (const h of gb.hides) { const e = edgeOf(h, 'in'), d = Math.hypot(e.mid[0] - head[0], e.mid[2] - head[1]); if (d <= bd) { bd = d; best = { i: h.i, code: h.code, mode: 'in', d: 0, held: false, spent: false, open: true, ...e }; } }
+      for (const h of gb.hides) { if (absent(h)) continue; const e = edgeOf(h, 'in'), d = Math.hypot(e.mid[0] - head[0], e.mid[2] - head[1]); if (d <= bd) { bd = d; best = { i: h.i, code: h.code, mode: 'in', d: 0, held: false, spent: false, open: true, ...e }; } }
       c = best;
     }
     if (!c || (b.phase !== 'free' && b.phase !== 'hidden')) return;
@@ -213,8 +232,11 @@ export function makeWay({ scene, game, lookOut }) {
   // grips: the spots whose place for the hand is the room's (R354): code -> [x, up, z]; refused: lines left out, and why
   const grips = () => ({ given: Object.fromEntries(gb.hides.filter((h) => gripOf(h)).map((h) => [h.code, [...gripOf(h)]])),
     refused: [...REFUSED, ...gb.hides.filter((h) => GRIPS.has(h.code) && !gripOf(h)).map((h) => ({ room: GRIPS.get(h.code).room, code: h.code, why: `further than ${W.far} m from the line between the spot and its way in` }))] });
-  const state = () => ({ on: W.on, shown: group.visible, cur: tell(cur), drawn: tell(shown), near, pulses, last, grips: grips(),
+  // absent: the spots whose thing is away tonight (R396): nothing of this file is drawn or taken there; covers: what the night's
+  // field says of each spot that has a covering of the night's own, as this page's body has it (code -> { cover, goneWhenShut })
+  const state = () => ({ on: W.on, shown: group.visible, cur: tell(cur), drawn: tell(shown), near, pulses, last, grips: grips(), absent: gb.hides.filter((h) => absent(h)).map((h) => h.code),
+    covers: Object.fromEntries(gb.hides.filter((h) => h.cover != null).map((h) => [h.code, { cover: h.cover, goneWhenShut: h.coverGoneWhenShut === true }])),
     panel: panel.visible ? { at: panel.position.toArray(), turn: (panel.rotation.y * 180) / Math.PI, wide: panel.scale.x } : null,
     bar: bar.visible ? bar.position.toArray() : null, inner: inner.visible ? inner.position.toArray() : null });
-  return { claims, step, holds, frame, hide, atEdge, edgeOf, grips, state, group };
+  return { claims, step, holds, frame, hide, atEdge, edgeOf, grips, absent, state, group };
 }
