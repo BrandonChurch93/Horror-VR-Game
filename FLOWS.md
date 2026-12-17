@@ -286,6 +286,44 @@ The hem is 360 mm off the approach line and the proximity cue reaches only 350 m
 
 A successful `--stationary` run means the defect was reproduced: the yellow grip moves while the west hem remains at x = 47.24 m. The untouched half and outside support must not move. Inspect `out/work/curtain-motion-<label>.json` for the pose, grip, bounds, timings and uses. In the eventual paired build with the grip record present, omit both revision flags and `--stationary`. Require the inside edge to follow the grip on every displayed pull and return step. Test the real entry point, controller loss, loss of focus, leaving XR, a new night, the ordinary keyboard path and both eye pictures separately. Scripted poses cannot prove real reach, comfort or visibility.
 
+### Where does a pull start and when can the player take the grip again?
+
+Use a separate, inspected checkout containing the H19 room index, the hand reader and the matching night drawer. In that checkout use the current observer in `tools/lib` with that checkout's imports. Do not combine trials on the branch players get. Use a different tag each time and run one command at a time.
+
+    node tools/lib/curtain-motion-check.mjs hem-control --stationary
+    node tools/lib/curtain-motion-check.mjs hem-motion
+    node tools/lib/curtain-motion-check.mjs hem-return --edges
+    node tools/lib/curtain-motion-check.mjs hem-travel --offsets
+    node tools/lib/curtain-motion-check.mjs hem-marker --clearance
+
+The first run deliberately omits only the seventh argument to the drawer. Prove a 200 mm error at full travel. The second passes the normal pull reader to the drawer. Compare grip, inner hem, fixed support and opposite curtain, including on release. In the last three runs a completed trace can contain failures: check the exit code and the findings, not just the line about the moving edge.
+
+- Release at 100 mm. Try a new squeeze after 11, 12 or 13 open body steps. Refuse an early grab even if kept closed. At rest a fresh grab should work. Check 99.999 mm after 12 steps too. A zero at five decimal places is not proof the next grab worked. Record the unrounded remainder and the next 50 mm of travel.
+- Check loss, a turn, returning to the edge, pictures with zero and two body steps, a fresh start, stops and the exit from inside. Do not treat a vibration request as a felt vibration.
+- Close at the grip, 139 mm either way, above it, in depth and diagonally. Hold the hand still at first. Measure the first use from the **squeeze**, not from the unmoved curtain. Check a millimetre short as well. Verify the real hide input and the change to entering. The two out-of-range attempts should do nothing.
+
+### Is the grip passing through the room or the green marker? · R428
+
+The clearance run separates the static gallery from the open marker that the night draws. Check the gallery file hash, the triangle count, `roomGeometry.crossings` and the west wall at grip height. The swept box bounds the controller point on straight pulls, not the glove, arm or a person's reach. The gap on that ray is not a distance to every surface.
+
+For each hand inspect the 21 samples from rest to 200 mm, 10 mm apart. Compare the world bounds of the real bar with the green post at each step. Positive overlap on all three axes is a failure even when the hand point is outside. In the first joint trial the entire bar fell inside the post at 30, 40 and 50 mm. Those are sampled positions, not a continuous collision test or proof of which pixels are hidden. The observer expects the original upright: if a proposal moves or replaces it, explicitly check the new cue, both eyes and the unavailable cases. A missing sample never passes.
+
+### Does it work in both eyes and with the keyboard?
+
+Use the production output of the same inspected joint checkout, with matching inputs and no server edits during a run. The commands here run from the checkout with the observers. Set JOINT and BASE to the compiled trial and the compiled last good game. The command saves the revision and the loaded script digest. See `out/work/curtain-live-<tag>/report.json` or `out/work/curtain-key-<tag>/report.json`.
+
+    node tools/lib/curtain-live-check.mjs open-l left --root="$JOINT"
+    node tools/lib/curtain-live-check.mjs open-r right --root="$JOINT"
+    node tools/lib/curtain-live-check.mjs absent-l left --root="$JOINT" --absent=open-l
+    node tools/lib/curtain-live-check.mjs absent-r right --root="$JOINT" --absent=open-r
+    node tools/lib/curtain-live-check.mjs walk-r right --root="$JOINT" --walk
+    node tools/lib/curtain-key-check.mjs flat-original --root="$BASE"
+    node tools/lib/curtain-key-check.mjs flat-paired --root="$JOINT" --compare=flat-original
+
+The emulated headset uses the other controller for the flashlight. Check the glove, both real mesh transforms, player, grip and the stereo image on the same step. Count calibration separately. At the first turn confirm the old input orientation, new drawing orientation, a fully black image with nothing active, and agreement again on the next step. On the missing night both previously identified slots should be hidden and a single warning should remain. Exit 2 means a valid recording **showed a gameplay error**. Exit 1 needs inspection, not a waiver.
+
+In the walk test only the starting location is set. Walk up with the left stick, stop, squeeze off-centre and draw the edge aside. After exiting, wait facing away and walk on. Check the hint, body focus and active grip separately from a nearby marker still being drawn. No second entry or action should occur. On desktop start with Enter, press E to enter and again to exit. On the night without a curtain try E once. Compare the ordered body records separately from the four image digests. These checks cannot settle comfort, physical reach or whether a creature is visible in the dark.
+
 ## Does the result wait for a new press? · R421
 
 Run at the repository root. Supply the revision the game actually reports. Use fresh labels. These commands describe the negative control on the pre-fix build. Use the matching QA tool from this record, even when testing an older game.
