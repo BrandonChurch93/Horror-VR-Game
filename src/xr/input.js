@@ -220,7 +220,10 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
         : (fix?.step(b, hs, {}), byWay !== null ? byWay : (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b, useAt)));
       const i = {
         move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
-        use, grab: f.closed && b.holding < 0 && hands.nearThrowable(closedAt) && !(byHand && fix.holds(b)) && !way?.holds(), throw: false,
+        // (R419, the lead's mail 723) a thing is taken up only into a hand that is in the picture at the step that takes it:
+        // a grip that closed in reach and whose hand is gone by this step is dropped with the press (cleared below), and takes
+        // nothing when the hand comes back still closed. A thing already held is not let go by that. A fresh press works.
+        use, grab: f.closed && b.holding < 0 && !!L && hands.nearThrowable(closedAt) && !(byHand && fix.holds(b)) && !way?.holds(), throw: false,
         tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
         // the left hand: a thing held is drawn there and leaves from there (R26). With no left hand: beside the body, as on keys
         // (R305, the night's: this hand and the place the beam is held from are two more that push the leaves of the fire doors
