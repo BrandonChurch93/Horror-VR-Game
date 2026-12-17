@@ -18,6 +18,7 @@
 //               only if it is that thing, and nothing if it is not (lead mail 816). It never makes the body take a thing
 //               (it can only refuse). Left out means the intent has no such field: a `want` that is there and holds
 //               undefined is no number and refuses, as null does (lead mail 846)
+//               The keyboard and mouse sends the number the last picture offered at the event of the click (R431, below)
 //   throw       true in the step the hand lets it fly: along the view, at the speed of config/rules.json hand.throw. Or
 //               { dir: [x, y, z], speed }: the way and the speed (m/s, cut to hand.throwMax) of the hand's own swing (R26)
 //   hand        null, or [x, y, z]: where the hand that holds a thing is, in the world. The held thing is drawn there and
@@ -142,13 +143,22 @@ export function blankIntent() {
 // so that the browser's own line about it is not written at every press), and is free no longer once it has the mouse.
 // changed(): called when the page becomes free or stops being so, so that the title and the prompts can say which (words).
 // hint(): called at the first press on the view in a night on a free page that has never held the mouse: the game says the line `look`.
-export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, hide = null, set = null, changed = null, hint = null } = {}) {
+export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, hide = null, set = null, changed = null, hint = null, offer = null } = {}) {
   const keys = new Set(), fresh = new Set();     // fresh: pressed since the last read, so a tap between two slow pictures is not lost
   // held: every key that is down, night or not. A night starts with the walking keys that are down already (W held through the
   // click on Start walks at once); the keys that switch something (F, Tab, C, E, 1 to 9) count only from a press in the night.
   // When the window loses the keyboard every key is let go: the page never hears a key come up while it is away.
   const held = new Set(), WALKING = /^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Control(Left|Right))$/;
   let yaw = 0, pitch = 0, flashlight = true, tablet = false, crouch = false, cam = -1, click = false, on = false;
+  // R431 (lead mails 850, 854, 856 and 883): a click that picks up says which thing the player was shown. offer(): the number of
+  // the thing the last picture offered to pick up, or -1 (game.js). It is read at the EVENT that makes the click (the press of a
+  // held mouse; the release of a short press on a free page; never a drag) and goes with the grab as its `want`, which the body
+  // can only refuse by (R413). A click made with no pick-up shown (another prompt, the tablet up, none) or with no whole number
+  // from 0 takes nothing, at that step and at every later one. A throw of what is held is as it was. With no offer() given to
+  // this source the click is as it always was: a grab with no `want`.
+  let clickWant = -1;
+  const shown = () => { let n = -1; try { n = offer(); } catch { /* a picture that cannot say is a picture that offers nothing */ } return Number.isInteger(n) && n >= 0 ? n : -1; };
+  const clicked = () => { click = true; clickWant = offer ? shown() : -1; };
   let getIn = 0;                                 // body steps left of the turn to the way out, while the body gets into a hiding spot
   let phaseWas = 'free';                         // the body's phase at the last read: the flashlight goes off in the step the body is in
   const wrap = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
@@ -187,11 +197,11 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
   };
   const press = (e) => {
     if (!on) return;
-    if (locked()) { if (e.button === 0) click = true; return; }
+    if (locked()) { if (e.button === 0) clicked(); return; }
     ask();
     if (free && e.button === 0) { drag = { moved: 0 }; if (!had && !told) { told = true; try { hint?.(); } catch { /* as above */ } } }
   };
-  const release = (e) => { if (e.button !== 0 || !drag) return; if (on && free && drag.moved <= still) click = true; drag = null; };
+  const release = (e) => { if (e.button !== 0 || !drag) return; if (on && free && drag.moved <= still) clicked(); drag = null; };
   addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', () => { keys.clear(); held.clear(); drag = null; });
   addEventListener('mousemove', move); canvas.addEventListener('mousedown', press); addEventListener('mouseup', release);
   if (can) {
@@ -204,8 +214,8 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
     // for tests: is the page free (R393), has it held the mouse, how often it was refused in a row
     get mouse() { return { free, can, had, refused: noes, locked: locked(), dragging: !!drag }; },
     // a night starts with the flashlight on, the tablet down, standing
-    start() { on = true; drag = null; told = false; ask(); keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = true; tablet = false; crouch = false; cam = -1; click = false; phaseWas = 'free'; },
-    stop() { on = false; drag = null; keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock?.(); },
+    start() { on = true; drag = null; told = false; ask(); keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = true; tablet = false; crouch = false; cam = -1; click = false; clickWant = -1; phaseWas = 'free'; },
+    stop() { on = false; drag = null; click = false; clickWant = -1; keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock?.(); },
     read(body) {
       const i = blankIntent();
       const has = (...c) => c.some((k) => keys.has(k) || fresh.has(k));
@@ -227,7 +237,7 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
       i.pace = has('ShiftLeft', 'ShiftRight') ? 'run' : has('ControlLeft', 'ControlRight') ? 'sneak' : 'walk';
       i.crouch = crouch; i.flashlight = flashlight; i.tablet = tablet; i.cam = cam; cam = -1;
       i.use = has('KeyE'); i.keep = true;
-      if (click) { if (body.holding >= 0) i.throw = true; else i.grab = true; click = false; }
+      if (click) { if (body.holding >= 0) i.throw = true; else if (!offer) i.grab = true; else if (clickWant >= 0) { i.grab = true; i.want = clickWant; } click = false; clickWant = -1; }
       fresh.clear();
       return i;
     },
