@@ -59,11 +59,18 @@ export function makeInput() {
   // the hand that uses: no button is told) says nothing of its grip, and its coming back closed is not a new squeeze: no
   // thing is taken up by that hand until its grip has been SEEN open from a controller that is there, and has closed after
   // that. armed: that open grip has been seen since the controller was last gone. there: the controller has been read since
-  // the last reset (a controller not yet seen at all, the start of a session, has not gone: as it was). `fresh.take` is the
+  // the last reset (before the trial below, a controller not yet seen at all, the start of a session, had not gone). `fresh.take` is the
   // closing edge that may take a thing up; a controller gone at any picture, with a body step or between two, unsets one
   // that waits. `fresh.closed`, what the pieces of a fault are told (fix.js), the edges (way.js), the trigger, a thing
   // already held and the keys are as they were.
-  let armed = true, there = false;
+  // (A TRIAL, the lead's mail 839; R413) The start of a session is as a controller that has been gone: `armed` starts false,
+  // here and in reset() (index.js calls it on 'enter', and nowhere else). A grip that is closed at the session's first
+  // picture, or when its controller is first there, is an old squeeze: the empty hand takes up no thing, no edge and no
+  // piece by it or by its opening, until that grip has been SEEN open from a controller that is there (one picture is
+  // enough) and has closed after that. A level told while the controller is not there is no open sample (the branch
+  // `!L` below arms nothing). A grip that is open at the first picture is armed at that picture: no delay. A thing really
+  // in the hand is the game's own: no flag here is asked for it, and the grip opening lets it go, as before.
+  let armed = false, there = false;
   const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
@@ -151,7 +158,7 @@ export function makeInput() {
     return wish;
   }
   function reset() {
-    running = false; snapArmed = true; armed = true; there = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
+    running = false; snapArmed = true; armed = false; there = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
     Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null });
