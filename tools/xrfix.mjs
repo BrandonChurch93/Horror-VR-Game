@@ -80,9 +80,34 @@ const say = (okay, name, measured, note = '') => { lines.push({ check: name, pas
 // S - STEP. So the whole way is gone in S - STEP seconds of the work as drawn. A hand that lets go after `worked` seconds:
 // the picture comes up to that count and stops there, at worked / (S - STEP) of the way, and never past its end. A part
 // with a share of the count (lo to hi, the night's word, R369) has that place within its share.
+//
+// R405 (lead mails 576, 578 and 838; the night's f7ce011f): a line of TWO PARTS OR MORE of the night's is no longer drawn by
+// that sum. Each part goes its way inside its own share of the count, the room's own lo and hi (R369): from lo x S seconds
+// of work to hi x S seconds. Only the LAST part of the line ends one step of the rules early (S - STEP), so that it is at
+// its end in the picture before the step that has the fault fixed (R391, kept for the end of the fix). A part whose way has
+// no width in the count stands at its start until the fault is fixed. So a part let go inside its share stands at
+// (worked - lo x S) / (hi x S - lo x S) of its way, and the last one at (worked - lo x S) / (S - STEP - lo x S).
+// Which sum holds a part is settled by what the part IS, before any place of it is read, and by nothing that is measured:
+// a part of the night's (`real`) in a line of two or more is held to R405; a part that is alone in its line, and a plain
+// shape of mine, are held to the sum above, to the last place, as before. The sum before R405 is kept (leftAt, unchanged)
+// and both values are written into the record and the line for every comparison R405 changes (leftOf). This file is for a
+// build that holds R405. For a build before it there is no switch here: the tool as it was is run there unchanged
+// (tools/xrfix.mjs of build ac43bfc2, git blob 15182f56b262).
 const STEP = RULES.dt;
+// ---- line 2 sums: begin (tools/xrsum.mjs reads the lines from here to the end mark as they stand, and checks them) ----
 const leftAt = (worked, S, real, lo = 0, hi = 1) => Math.min(1, Math.max(0, ((real ? Math.min(1, worked / (S - STEP)) : worked / S) - lo) / (hi - lo)));
-const leftSays = (real) => (real ? `; the night's part is left at the seconds worked over the fault's seconds less one step of the rules (${STEP} s), within its share of the count (R391)` : '');
+const leftAtR405 = (worked, S, lo, hi, last) => { const a = lo * S, b = last ? S - STEP : hi * S; return b > a ? Math.min(1, Math.max(0, (worked - a) / (b - a))) : 0; };
+// n: the parts of the line; i: this part's place in it (0 first). `at` is what the line is held to; B and beforeR405 are both kept
+const leftOf = (worked, S, real, lo, hi, n, i) => {
+  const several = !!real && n > 1, last = i === n - 1, beforeR405 = leftAt(worked, S, real, lo, hi), B = several ? leftAtR405(worked, S, lo, hi, last) : beforeR405;
+  return { sum: several ? 'R405' : 'beforeR405', worked, secs: S, step: STEP, lo, hi, parts: n, part: i, last, real: !!real, B, beforeR405, at: B };
+};
+// ---- line 2 sums: end ----
+const LINE2 = 'R405: a part of the night\'s in a line of two parts or more is held to its own share of the count, the last part ending one step of the rules early; one part alone and a plain shape of mine as before R405';
+out.line2 = { held: LINE2, step: STEP, before: "a build before R405 is checked by the tool as it was, unchanged: tools/xrfix.mjs of build ac43bfc2, git blob 15182f56b262" };
+const leftSays = (real, n = 1) => (!real ? '' : n > 1
+  ? `; the night's part of a line of several is left at the seconds worked within its own share of the fault's seconds, the room's own share (R369); only the last part's share ends one step of the rules (${STEP} s) early (R405; R391 for the end)`
+  : `; the night's part is left at the seconds worked over the fault's seconds less one step of the rules (${STEP} s), within its share of the count (R391)`);
 const tell = (text) => { if (a.tell) console.error(`  . ${Math.round((Date.now() - T0) / 1000)} s  ${text}`); };
 const measure = (text) => { measures.push(text); console.log(`MEASURE  ${text}`); };
 const emulator = path.join(ROOT, 'node_modules/iwer/build/iwer.min.js');
@@ -780,17 +805,20 @@ try {
       await fx('release', code, 'knob');
       const fin = await faultNow(code);
       stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null, late: part.late };
+      // where the rules' count leaves the dial: worked out from the count, the fault's seconds and the room's shares alone (R405; the sum before it kept beside)
+      const left = leftOf(stop.open.workedBefore, S, p0.real, p0.parts[kn - 1].to, p0.parts[kn].to, p0.parts.length, kn), angleOf = (share) => spec.parts[kn].start + share * spec.parts[kn].turn;
+      stop.open.left = { ...left, unit: 'degrees', expected: angleOf(left.at), expectedB: angleOf(left.B), expectedBeforeR405: angleOf(left.beforeR405) };
       rec.stop = stop;
       const ok = stop.back.workedAfter === stop.back.workedBefore && stop.back.use === false && stop.back.pushWhile > 0 && stop.back.pushAfter === 0 && stop.back.lit === 0
-        && stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.lit === kn && stop.open.went.length === 1 && Math.abs(stop.open.angleAfter - (spec.parts[kn].start + leftAt(stop.open.workedBefore, S, p0.real, p0.parts[kn - 1].to, p0.parts[kn].to) * spec.parts[kn].turn)) < 0.01
+        && stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.lit === kn && stop.open.went.length === 1 && Math.abs(stop.open.angleAfter - angleOf(left.at)) < 0.01
         && stop.done.workedAfter === stop.open.workedAfter && stop.done.use === false
         && stop.end.fixed && stop.end.seconds <= S - stop.end.workedBefore + 0.5;
       say(ok, `${name}: the fix stops when the hand lets go`,
         `the finger drawn back after ${stop.back.workedBefore} s of work: ${stop.back.workedAfter} s worked ${stop.back.waited} s later, the cap out again (it was ${cm(stop.back.pushWhile)} cm in under the finger); `
-        + `pushed again to the end of the button's part (${r(begin, 2)} s), the hand to the ${nm} and turning it to ${stop.open.workedBefore} s, then the grip opened: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm}'s pointer still at ${r(stop.open.angleAfter)} degrees (worked out: ${r(spec.parts[kn].start + leftAt(stop.open.workedBefore, S, p0.real, p0.parts[kn - 1].to, p0.parts[kn].to) * spec.parts[kn].turn)}); `
+        + `pushed again to the end of the button's part (${r(begin, 2)} s), the hand to the ${nm} and turning it to ${stop.open.workedBefore} s, then the grip opened: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm}'s pointer still at ${r(stop.open.angleAfter)} degrees (worked out: ${r(angleOf(left.at))}${left.sum === 'R405' ? `; by the sum before R405: ${r(angleOf(left.beforeR405))}` : ''}); `
         + `the finger pushed into the button again, its part done: ${r(stop.done.workedAfter - stop.open.workedAfter, 2)} s more worked in 1 s; `
         + `the ${nm} taken once more and turned on: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
-        `the rules keep the seconds already worked; a part that is done stays done, and the next one is lit${leftSays(p0.real)}`);
+        `the rules keep the seconds already worked; a part that is done stays done, and the next one is lit${leftSays(p0.real, p0.parts.length)}`);
     },
 
     moves: async ({ code, spec, mapJob, rec, name, s }) => {
@@ -828,17 +856,21 @@ try {
       await fx('release', code, p0.parts[n - 1].kind);
       const fin = await faultNow(code);
       stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null, went: part.took.length, late: part.late };      // late: the count ended a part in the picture between the touch and the work (xrfixdo, work)
+      // where the rules' count leaves the first thing: worked out from the count, the fault's seconds and the room's shares alone (R405; the sum before it kept beside).
+      // A thing that goes back by itself is at its start, as before, and no sum is asked
+      const left = goes ? null : leftOf(stop.open.workedBefore, S, p0.real, 0, p0.parts[0].to, n, 0);
+      if (left) stop.open.left = { ...left, unit: 'share of its way', expected: left.at, expectedB: left.B, expectedBeforeR405: left.beforeR405 };
       rec.stop = stop;
-      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.held === false && Math.abs(stop.open.local - (goes ? 0 : leftAt(stop.open.workedBefore, S, p0.real, 0, p0.parts[0].to))) < 1e-6
+      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.held === false && Math.abs(stop.open.local - (goes ? 0 : left.at)) < 1e-6
         && stop.away.workedAfter === stop.away.workedBefore && stop.away.use === false && stop.away.held === false && stop.away.grip === true
         && stop.still.workedAfter4s === stop.still.workedAfter3s && stop.still.workedAfter3s - stop.still.workedBefore <= 0.75 + 1e-9 && stop.still.use === false
         && stop.end.fixed && stop.end.seconds <= S - stop.end.workedBefore + 0.5 + 0.5 * stop.end.went;
       say(ok, `${name}: the fix stops when the hand lets go`,
-        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm(0)} ${goes ? 'back' : 'still'} at ${r(stop.open.local * 100)} % of its way${goes ? ' (it goes back by itself, the night\'s doing)' : ` (worked out: ${r(leftAt(stop.open.workedBefore, S, p0.real, 0, p0.parts[0].to) * 100)} %)`}; `
+        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm(0)} ${goes ? 'back' : 'still'} at ${r(stop.open.local * 100)} % of its way${goes ? ' (it goes back by itself, the night\'s doing)' : ` (worked out: ${r(left.at * 100)} %${left.sum === 'R405' ? `; by the sum before R405: ${r(left.beforeR405 * 100)} %` : ''})`}; `
         + `taken again, then the hand ${stop.away.by} m under the handle with the grip still closed: ${stop.away.workedBefore} s worked then, ${stop.away.workedAfter} s ${stop.away.waited} s later; `
         + `taken again and the hand kept still, grip closed: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s, ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; `
         + `taken once more and moved on: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s; the hand went on to another thing ${stop.end.went} time${stop.end.went === 1 ? '' : 's'}${stop.end.late ? '; a count of the rules ended a part in the picture between the touch and the work, and the hand let that part go for the next' : ''})` : 'NOT fixed'}`,
-        goes ? 'the rules keep the seconds already worked; a thing that goes back by itself is taken at its start again and brought to where the count is; a hand that does not move is left behind' : `the rules keep the seconds already worked; a thing stays where it was left; a hand that does not move is left behind${leftSays(p0.real)}`);
+        goes ? 'the rules keep the seconds already worked; a thing that goes back by itself is taken at its start again and brought to where the count is; a hand that does not move is left behind' : `the rules keep the seconds already worked; a thing stays where it was left; a hand that does not move is left behind${leftSays(p0.real, n)}`);
     },
     handset: async ({ code, mapJob, rec, name, s }) => {
       const stop = {}, S = mapJob.secs, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
