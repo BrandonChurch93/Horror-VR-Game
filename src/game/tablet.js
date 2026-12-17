@@ -81,13 +81,21 @@ export function buildTablet({ map, rules, renderer, camera }) {
     lens.lookAt(c.x + Math.cos(a) * 7, map.cam_target, c.y + Math.sin(a) * 7);
     lens.updateMatrixWorld(true);
   }
-  function write(s, lines, size, color = '#bfe8c8') {
+  // rows: how many rows the height is shared out into (else as many as there are lines): the strip keeps its rows whatever is
+  // on them, so that no line moves when another comes or goes (R429)
+  function write(s, lines, size, color = '#bfe8c8', rows = lines.length) {
     const text = lines.join('\n'); s.lines = lines; if (s.text === text) return; s.text = text;
     s.g.fillStyle = '#020403'; s.g.fillRect(0, 0, s.c.width, s.c.height);
     s.g.fillStyle = color; s.g.font = `${size}px ui-monospace, Menlo, Consolas, monospace`; s.g.textBaseline = 'middle';
-    lines.forEach((l, i) => s.g.fillText(l, 18, s.c.height * (i + 0.5) / lines.length));
+    lines.forEach((l, i) => s.g.fillText(l, 18, s.c.height * (i + 0.5) / rows));
     s.t.needsUpdate = true;
   }
+
+  // R429 (lead mail 836 of Dec 17, 2026): the short name of each thing that can break, as the tablet's list writes it beside its
+  // room. The map's own sentence (`what`) was too long for the strip with one broken and lost the second and third with three.
+  // A code with no name here is written with the map's sentence.
+  const NAMES = { J1: 'Breaker', J2: 'Phone', J3: 'Climate alarm', J4: 'Burst pipe', J5: 'Roller door', J6: 'Motion sensor', J7: 'Open case', J8: 'Window', J9: 'PA', J10: 'Fire panel', J11: 'Cameras', J12: 'Tap' };
+  const ROWS = 4;                                          // rows of the strip: the clock and camera, and one for each of the three the rules break in a night
 
   // What a camera can see into (kit/REQUESTS.md R15): on the plan, a straight line from the camera passes from one room to the next
   // only through a door or an arch. Furniture is not counted (the cameras hang above it) and neither is a door's height, so the
@@ -136,8 +144,16 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const night = session.night, F = night.F, c = map.cams[cam];
     const left = night.jobs.filter((j) => j.fixedAt < 0), mine = (j) => session.body.jobs.find((q) => q.code === j.code);
     const sheet = left.length ? 'Broken: ' + left.map((j) => `${mine(j).what} (${session.roomName(mine(j))})`).join('; ') : night.jobs.length ? 'Nothing broken right now.' : 'Nothing broken yet.';
-    write(strip, [`${session.clock}    Camera ${cam + 1} of ${map.cams.length}: ${c.name}`, sheet.length > 84 ? sheet.slice(0, 82) + '...' : sheet], 30);
-    said = { clock: session.clock, camera: cam + 1, cameras: map.cams.length, name: c.name, sheet, lines: strip.lines, noPicture: null };
+    // R429: the strip has ROWS rows of the same print as before. The first is the clock and the camera; under it each thing that
+    // is broken has a row of its own, in the order they broke: its short name (NAMES) and its room. One that is mended leaves its
+    // row and those under it move up one; none changes its words. More broken than there are rows (a test's night only: the
+    // rules break three): the last row says how many more. `sheet` is still the whole sentence of each, for tests.
+    const names = left.map((j) => `${NAMES[j.code] ?? mine(j).what} (${session.roomName(mine(j))})`), fit = names.length > ROWS - 1 ? ROWS - 2 : names.length;
+    const list = !names.length ? [sheet] : names.slice(0, fit).map((n, i) => (i ? '        ' : 'Broken: ') + n);
+    if (names.length > fit) list.push(`        and ${names.length - fit} more`);
+    write(strip, [`${session.clock}    Camera ${cam + 1} of ${map.cams.length}: ${c.name}`, ...list], 30, undefined, ROWS);
+    said = { clock: session.clock, camera: cam + 1, cameras: map.cams.length, name: c.name, sheet, lines: strip.lines, noPicture: null,
+      jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
     const dead = F.nocam ? ['No picture.', 'The camera server is down.'] : F.haze ? ['No picture.', 'The cameras see only haze.'] : null;
     blank.visible = !!dead; screen.visible = !dead;
     if (dead) { write(card, dead, 26, '#d0a070'); said.noPicture = dead; due = false; return; }
@@ -174,6 +190,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // night (holdAt, R199) takes no step, so nothing else would draw it again after a test leaves a creature out or sets a gain
   // (tools/feed.mjs). false with the tablet down. A player has no key for it.
   function again() { if (shown < 0) return false; due = true; lastAt = -1e9; return true; }
-  // words(): null with the tablet down; else { clock, camera (1 to 9), cameras, name, sheet (the whole job sheet), lines (the two lines as drawn), noPicture (null, or the two lines of the card) }
+  // words(): null with the tablet down; else { clock, camera (1 to 9), cameras, name, sheet (the whole job sheet, each thing's full sentence), lines (the lines as drawn: the
+  // clock and camera, then one a broken thing, two to four in all), jobs (each thing broken now, in the order they broke: { code, words (as drawn, without what
+  // stands before it on its row), row (2 to 4, or null where it has none) }), noPicture (null, or the two lines of the card) }
   return { group, sight, step, draw, reset, again, lens, aim, sees, cost, tiles, tileAt, face, words: () => (said ? { ...said } : null), get shown() { return shown; } };
 }
