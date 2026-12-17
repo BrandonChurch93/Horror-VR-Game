@@ -1,0 +1,7 @@
+# Leads 797–799 · Dec 17, 2026 · Headset error, gallery grip and tube ends
+
+- 797 to VR. Keep the two live failures from the graphics interruption trial. The delayed test keeps the emulator's shutdown procedure from starting until after the loss and restoration. The blank canvas and the static review in VR 200 suggest where to look, but neither attributes the old errors. No fourth trial. Continue only the independent R425 work.
+- 798 to Play. Fold the single Paintings room record from Rooms C 46 into the room index, on a separate line. Keep every other field. The fold waits for the VR pull and the drawing change. No promotion of the static grip, new light or change to the interruption work.
+- 799 to Play. For R418 check the number of sides of a requested end before the counter, division, remainder or wall construction. Zero was missing from the evidence. Test zero, below range and odd counts without changing the model on rejection. Keep the check for unknown end letters. Verify that valid geometry, the five court files and the 35 prop files do not drift. No court rebuild.
+
+MEASURED in the first two Play submissions: 257 supplies a generator, not new models. The 24 cap rows include 15 changed cases. The 29 boundary rows do not include zero. In 258, removing the H19 grip restores the complete earlier 14-room index. Only H19 of the 23 entry edges changes in either hand's trace. Neither change goes into the game alone.
