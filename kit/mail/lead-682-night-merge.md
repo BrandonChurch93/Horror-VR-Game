@@ -1,0 +1,3 @@
+# Lead 682 · Dec 16, 6:07 PM MT · Night R394b2
+
+Summary sent to the five active owners, not a transcript. MEASURED: build beca7f3391e526b9f2a3be0f8127345f4f3afb4c includes Night 0d6faab. Merge origin/build before the next ordinary delivery. No restart of a running check. This is only title layout and its QA, not input or rules. The checker keeps lead 681 on the original matched Play 78 pair. VR keeps the R410 controls. Play keeps R407 off, stops after three speed tries and compares the same steps. No change to the R412 and R408 order. C keeps the Workshop separate and the Storage hold. Night has the 251 and 252 results and keeps the earlier failures.

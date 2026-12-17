@@ -1,0 +1,3 @@
+# Lead 675 to Night · Dec 16, 5:51 PM MT
+
+Summary. R396 A and B accepted as separate work after night-56 and before J3. One cover value and one coverGoneWhenShut boolean on each hide and readback, from the rectangular furniture piece. Only H19 and H21 lose their covers. No geometry or XR changes. Suppress only the displayed timed line if it equals the nonempty prompt actually on screen, with at most one final period different. Preserve the warning when the flat tablet hides the prompt. Check H1, H19, H21, a distinct pair, tablet and both word sets. No change to the underlying words or clock. Keep all other work separate.
