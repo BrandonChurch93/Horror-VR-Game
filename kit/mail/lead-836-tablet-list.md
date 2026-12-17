@@ -1,0 +1,11 @@
+# Lead 836 · Dec 17, 2026 · Let the guard find the next repair
+
+R429 to the existing Night owner. Low priority. Keep the previous order, including R417, R413, the R428 proposal and previously queued work. Do not mix this into the timing, grip, prop or cover changes. The owner of the tablet is Night; the lead's two tests are observers, not a product change.
+
+MEASURED on the compiled desktop game at ac43bfc2 with the same game inputs as 47efa438. Real keys, stationary guard in the Lobby, seed 36. Delayed wakes, jobs at 2, 5 and 8 seconds. No prompt, cover warning or text over the tablet. With J9 alone, the full PA line is 63 characters. The last ink lands at column 1149 in an exact replay; the actual strip ends at 1023. The visible repair line ends at “Sculpture”. The camera heading is not the location of the repair.
+
+J9 then J5 then J8: 110 and 150 characters become the very same 85-character draw call. The end of that call is off the right side too. Neither the Loading dock roller door nor the Paintings window makes it onto the visible line. A different failure in the office: J4 then J7, a line short enough not to be abbreviated, still loses the case's room. This happens without the missing-cover warnings in R416 and R426.
+
+Give every active job an unambiguous name and room that the player can read, including all three together. Keep a stable order and remove the right entry when any one is repaired. Prefer simple short labels over smaller print, a disappearing ticker or a reminder the player must memorize. No additional controls, changes to rules, camera feeds, glow, physical reach or meaning of the clock. Keep the full descriptions available in the existing test readback. No design is approved just because a string fits.
+
+Check the short and long singles, two and three jobs, switching camera, lowering and raising, a repair out of order, and the last job disappearing. Preserve the camera-down and haze cases. Check actual desktop and flat Quest pictures and leave the two-eye check to VR. If the display contract changes, describe it so the lead can check the new labels without weakening the saved evidence. FLOWS.md gives the old reproduction steps. Keep the earlier warning failures open.
