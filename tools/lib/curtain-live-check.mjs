@@ -4,6 +4,10 @@
 // --absent=<corresponding open tag> repeats the reach with the cover taken down.
 // --walk instead visits the open spot from the stick, closes away from centre,
 // measures travel to the first use and walks away facing out after the exit.
+// --cadence=20 or 50 compares a normal grip with a close between body steps.
+// --walk --sight=<straight walk tag> turns the head only toward mid-stroke.
+// Stop this comparison at the first signal; the straight walk checks entry/exit.
+// Contact reads actual skin, solid volumes and eye matrices, not just controller centres.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -11,12 +15,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
+import {gzipSync} from 'node:zlib';
 import sharp from 'sharp';
+import {watchContact,measureContact,gloveLayout} from './curtain-contact.mjs';
 
 const {positionals,values}=parseArgs({allowPositionals:true,options:{
-  absent:{type:'string'},root:{type:'string'},walk:{type:'boolean'}
+  absent:{type:'string'},root:{type:'string'},walk:{type:'boolean'},cadence:{type:'string'},sight:{type:'string'}
 }});
 const walk=!!values.walk;
+const sight=values.sight;
+assert(sight===undefined||(walk&&/^[a-z0-9-]+$/i.test(sight)));
+const cadence=values.cadence===undefined?0:Number(values.cadence);
+assert(values.cadence===undefined||([20,50].includes(cadence)&&!walk&&!values.absent));
 assert(!(walk&&values.absent),'Walking needs the real curtain');
 const [tag,hand]=positionals;
 assert(positionals.length===2 && /^[a-z0-9-]+$/i.test(tag) && ['left','right'].includes(hand));
@@ -25,6 +35,7 @@ const file=f=>path.join(root,f),read=f=>fs.readFileSync(file(f)),json=f=>JSON.pa
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
 const load=f=>import(pathToFileURL(file(f)).href);
 const hash=buf=>createHash('sha256').update(buf).digest('hex');
+const model=json('data/hands.json').left,layout=gloveLayout(read('dist/'+model.file),model);
 const absent=values.absent,light=hand==='left'?'right':'left',side=hand==='left'?-1:1;
 const nav=json('data/nav.json'),map=json('data/map.json'),head=json('config/measure.json').probe.eye;
 const {serve,launch,openGame,ROOT}=await load('tools/lib/harness.mjs');
@@ -36,7 +47,7 @@ const entry=fs.readdirSync(file('dist/assets')).filter(n=>/^index-.*\.js$/.test(
 assert.equal(entry.length,1);
 const asset='assets/'+entry[0],bundle=hash(read('dist/'+asset));
 const report={revision:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}'),asset,bundle,
-  seed:absent?1:3,hand,light,absent,walk,iwer:json('node_modules/iwer/package.json').version,
+  seed:absent?1:3,hand,light,absent,walk,cadence,iwer:json('node_modules/iwer/package.json').version,
   trace:[],frames:[],checks:[],errors:[],network:[],stacks:[],pass:false};
 function clean(){
   assert.equal(git('rev-parse','HEAD'),report.revision);
@@ -54,6 +65,15 @@ if(absent){
   assert(!open.absent && open.hand===hand && open.bundle===bundle&&open.tree===report.tree && open.slots?.length===2);
   report.slots=open.slots;
 }
+let straight;
+if(sight){
+  const r=JSON.parse(fs.readFileSync(path.join(path.dirname(dest),'curtain-live-'+sight,'report.json')));
+  assert(r.walk&&!r.sight&&!r.absent&&r.hand===hand&&r.tree===report.tree&&r.bundle===bundle&&r.onset);
+  straight=Object.fromEntries(r.trace.map(t=>[t.key,t]));
+  const t=straight.onset,pos=t.rig,goal=t.glove.map((v,j)=>v+t.way.cur.way[j]*t.way.cur.need/2);
+  const target=Math.atan2(pos.x-goal[0],pos.z-goal[2]),delta=target-pos.yaw*Math.PI/180;
+  report.sight={tag:sight,goal,local:Math.atan2(Math.sin(delta),Math.cos(delta)),target};
+}
 const save=()=>fs.writeFileSync(path.join(dest,'report.json'),JSON.stringify(report,null,2)+'\n');
 function check(ok,detail){
   report.checks.push({ok:!!ok,detail});
@@ -67,6 +87,7 @@ try {
   const init=read('node_modules/iwer/build/iwer.min.js').toString();
   const ctx={newPage:async opts=>{
     const p=await browser.newPage(opts);
+    await p.addInitScript(watchContact);
     p.on('pageerror',e=>report.stacks.push(e.stack??String(e)));
     p.on('requestfailed',r=>report.network.push([r.url(),r.failure()?.errorText]));
     p.on('response',r=>{
@@ -113,7 +134,7 @@ try {
   const dx=h.x-h.ex,dz=h.y-h.ey,d=Math.hypot(dx,dz);
   report.pose=[h.ex-.4*dx/d,h.ey-.4*dz/d,Math.atan2(-dx,-dz)*180/Math.PI,-27];
   console.log('IWER',report.iwer,'working hand',hand,'seed',report.seed,report.bundle);
-  const results=await run(async ({hand,grip,pose,slots,absent,code,walk})=>{
+  const results=await run(async ({hand,grip,pose,slots,absent,code,walk,cadence,sight})=>{
     const X=window.__gameXR,G=window.__game,C=window.__headset.controllers[hand],fx=window.__fx;
     const trace=[];
     const squeeze=v=>C.setButtonValueImmediate('squeeze',v);
@@ -162,6 +183,11 @@ try {
         local:s.hands.inRig.left,visible:s.hands.leftShown,gloves:s.hands.gloves,
         near:s.hands.near,buzz:s.hands.buzz,canTake:s.hands.canTake,squeeze:s.wish.grab,trigger:s.wish.use,
         use:!!s.intent?.use,heldAt:s.hands.heldAt,thrown:s.thrown,cover,instances:matrices(cover),url:snap?.url};
+      if(/^(touch|closed|half|short|offset|onset|again|full|beat\d+|pull\d+)$/.test(key)){
+        row.skin=window.__curtainContact(slots[0],absent);
+        if(X.state().counts.pictures!==s.counts.pictures||window.__hemNotice().step!==b.step)
+          throw Error('Contact sample changed frame: '+key);
+      }
       trace.push(structuredClone(row));setup=null;return row;
     };
     X.hold(true,1);
@@ -172,15 +198,21 @@ try {
       // Only the first position was supplied. From here on the real controller
       // moves the player. The two grip samples straddle the squeeze with no motion.
       forward(-1);await take('stride',12);forward(0);await take('park',2,true);
+      if(sight){
+        const p=pose[3]*Math.PI/360,y=sight.local/2;
+        // Pitch stays fixed. Rotate the headset, not the player or controller.
+        window.__headset.quaternion.set(Math.cos(y)*Math.sin(p),Math.sin(y)*Math.cos(p),
+          -Math.sin(y)*Math.sin(p),Math.cos(y)*Math.cos(p));
+      }
       fx.light(grip[0]-.08,grip[1]+.06,grip[2]);
       await placeHand(at(.139));await take('offset',1,true);
       squeeze(1);let current=await take('onset',1,true);
       for(const mm of [199,200,201,338,339,340]){
         if(current.use)break;
         fx.put('grip',...at(mm/1000));
-        current=await take('pull'+mm,1,mm===199||mm===200||mm===201||mm===339||mm===340);
+        current=await take('pull'+mm,1,true);
       }
-      if(!current.use)return {trace,slots};
+      if(!current.use||sight)return {trace,slots};
     }else{
       await placeHand(grip);
       await take('touch',1,true);
@@ -190,6 +222,18 @@ try {
       squeeze(0);await take('letGo');
       await take('return',11,!absent);
       await take('rest',15,!absent);
+    }
+    if(cadence){
+      // Already back at rest after the normal 195 mm pull. Use the very same
+      // calibrated centre on a fresh hold. The first clenched picture gets no
+      // body tick; move only after that picture, with the grip still closed.
+      await placeHand(grip);await take('offset',1,true);
+      squeeze(1);let current=await take('onset',0,true);
+      for(const mm of [cadence,100,199,200,201,199+cadence,200+cadence,201+cadence]){
+        if(current.use)break;
+        fx.put('grip',...at(mm/1000));current=await take('beat'+mm,1,true);
+      }
+      return {trace,slots};
     }
     if(!absent&&!walk){
       // No movement during this grip transition. Keep the old jump visible
@@ -224,11 +268,23 @@ try {
       }
     }
     return {trace,slots};
-  },{hand,grip,pose:report.pose,slots:report.slots,absent:!!absent,code,walk});
+  },{hand,grip,pose:report.pose,slots:report.slots,absent:!!absent,code,walk,cadence,sight:report.sight});
   report.slots=results.slots;
   await page.close();
   for(const row of results.trace){
-    const {url,...r}=row;
+    const {url,skin,...r}=row;
+    if(skin){
+      const raw=gzipSync(JSON.stringify(skin)),name=r.key+'-mesh.json.gz';
+      fs.writeFileSync(path.join(dest,name),raw,{flag:'wx'});
+      r.sample={name,sha:hash(raw)};
+      try {
+        const contact=measureContact(skin,!!absent);
+        check(skin.indices.length===layout.indices.length&&skin.indices.every((v,i)=>v===layout.indices[i]),
+          r.key+': working glove index order matches the asset');
+        r.contact=contact;
+      }
+      catch(e){r.contactError=String(e.message);check(false,r.key+': '+r.contactError);}
+    }
     if(url){
       const native=Buffer.from(url.split(',')[1],'base64');
       const {width,height}=await sharp(native).metadata();
@@ -253,6 +309,19 @@ try {
     expect(r.presenting&&r.phase==='night'&&r.views===2&&r.light===light,'same-step stereo');
     expect(!r.heldAt&&r.game.holding<0&&!r.canTake&&!r.thrown&&!r.trigger,'no pickup, throw or trigger');
     expect(r.gloves==='on'&&r.visible&&Array.isArray(r.local),'working glove drawn');
+    if(r.sample){
+      const m=r.contact;
+      expect(m&&m.triangles===layout.triangles&&m.vertices===layout.vertices&&m.points===layout.points&&
+        m.mirrored===(hand==='right')&&
+        dist(m.origin,r.drawn)<.0001&&m.slot===report.slots[0],'same working skin in both eyes');
+      if(!absent&&m){
+        expect(dist(m.bar.centre,w.bar)<.0001&&dist(m.cloth.centre,a.slice(12,15))<.0001&&
+          close(m.cloth.bounds[1][0],a[12]+a[0]/2),'same bar and fabric');
+        for(const [i,e] of m.eyes.entries())expect(e.allIn,'full glove and handle in '+(i?'right':'left')+' eye');
+        console.log('skin',r.key,'bar triangles',m.bar.hits,'gap mm',m.bar.lower*1000,m.bar.upper*1000,
+          'cloth triangles',m.cloth.hits,'eye gaps px',m.eyes.map(e=>e.xGap));
+      }
+    }
     expect(r.step===r.before+r.n&&r.picture===r.prevPicture+1,'exact requested step and frame advance');
     const a0=r.setup;
     if(['touch','offset','again','insideGrip'].includes(r.key)){
@@ -312,14 +381,32 @@ try {
     check(by.short.game.phase==='free'&&!by.rest.events.length&&by.rest.game.phase==='free','195 mm did not enter');
     check(close(by.letGo.way.pull.m,by.short.way.pull.m-.5/60)&&close(by.return.way.pull.m,by.short.way.pull.m-.1)&&
       by.rest.way.pull.m===0&&equal(by.rest.instances,by.touch.instances),'return to identical geometry');
-    check(by.full.use&&by.full.way.pulses===1&&by.full.way.pull.m===.2&&
+    if(!cadence)check(by.full.use&&by.full.way.pulses===1&&by.full.way.pull.m===.2&&
       !by.over.use&&by.over.way.pull.m===.2,'one entry and clamped overpull');
   }
-  if(!absent){
+  if(cadence){
+    const a=by.offset,b=by.onset,first=by['beat'+cadence],beats=trace.filter(r=>r.key.startsWith('beat'));
+    check(!a.squeeze&&b.squeeze&&b.step===a.step&&b.picture===a.picture+1&&
+      dist(grip,a.glove)<.0005&&dist(a.glove,b.glove)<.0001&&!b.use&&!b.way.cur?.held,
+      'squeeze with no intervening motion or body step');
+    check(first.step===b.step+1&&first.way.cur?.held&&beats.every(r=>r.squeeze&&
+      close(b.glove[0]-r.glove[0],Number(r.key.slice(4))/1000)&&
+      close(b.glove[1],r.glove[1])&&close(b.glove[2],r.glove[2])),'actual travel after a zero-step squeeze');
+    const rows=report.beat=beats.map(r=>({key:r.key,step:r.step,metres:b.glove[0]-r.glove[0],
+      cloth:r.way.pull.m,use:r.use,pulses:r.way.pulses}));
+    check(beats.filter(r=>r.use).length===1&&beats.at(-1).use&&beats.at(-1).way.pulses===1&&
+      close(beats.at(-1).way.pull.m,.2),'single observed entry request');
+    if(!close(rows[0].cloth,rows[0].metres)||!close(rows.at(-1).metres,.2,.0011))
+      report.finding='Closure before a body step lost hand travel';
+    console.log('After zero-step squeeze:',rows);
+  }
+  if(!absent&&!cadence){
     const movement=dist(by.onset.glove,by.offset.glove),jump=by.offset.hem-by.onset.hem;
     report.onset={movement,jump};
     check(movement<.0001&&by.onset.way.cur?.held,'stationary onset probe engaged');
     if(jump>.001)report.finding='Cloth moved on squeeze without matching hand movement';
+  }
+  if(!absent&&!cadence&&!sight){
     const initial=walk?by.park:by.touch;
     check(by.in?.game.phase==='entering'&&by.look?.game.phase==='hidden'&&by.look.hide&&
       by.look.way.inner&&by.look.player.hidden===code&&equal(by.look.instances,initial.instances),'inside with curtain at rest');
@@ -339,6 +426,18 @@ try {
       cloth:r.way.pull.m,use:r.use,pulses:r.way.pulses});
     const first=pulls.find(r=>r.use);
     report.travel=pulls.map(get);
+    if(sight){
+      const rows=[by.offset,by.onset,...pulls];
+      check(rows.every(r=>{
+        const old=straight[r.key],delta=r.game.yaw*Math.PI/180-report.sight.target;
+        return old&&close(Math.atan2(Math.sin(delta),Math.cos(delta)),0)&&close(old.game.pitch,r.game.pitch)&&
+          old.step===r.step&&old.picture===r.picture&&equal(old.rig,r.rig)&&dist(old.glove,r.glove)<1e-6&&
+          equal(r.instances,old.instances)&&old.squeeze===r.squeeze&&old.use===r.use;
+      }),'head turned toward the path, same pitch, rig, hand, cloth, timing and use as forward');
+      check(rows.every(r=>r.contact&&straight[r.key]?.contact&&
+         close(r.contact.bar.lower,straight[r.key].contact.bar.lower,1e-6)&&
+         r.contact.cloth.hits===straight[r.key].contact.cloth.hits),'contact independent of viewing direction');
+    }
     check(first&&first===pulls.at(-1)&&first.way.pulses===1&&first.way.pull.m>=.19999&&pulls.every(r=>
       r.squeeze&&close(r.glove[0],grip[0]-Number(r.key.slice(4))/1000)&&
       close(r.glove[1],grip[1])&&close(r.glove[2],grip[2])),'first entry at measured hand travel');
@@ -362,6 +461,13 @@ try {
       }
       check(!away.at(-1).prompt&&!away.at(-1).focused&&!away.at(-1).active,'prompt and grip clear after walking away');
       console.log('Facing away:',away);
+    }
+  }
+  if(!absent){
+    const separated=trace.filter(r=>r.way.cur?.held&&r.contact?.bar.lower>0);
+    if(separated.length){
+      report.missedHandle=separated.map(r=>r.key);
+      report.finding=[report.finding,'Held with a measured air gap to the bar'].filter(Boolean).join('; ');
     }
   }
   check(!report.network.length&&!errors.length&&!report.stacks.length,'no page, console or request errors');
