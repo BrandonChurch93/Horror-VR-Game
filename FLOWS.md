@@ -371,3 +371,22 @@ Do not relax the one-file check for the wolf door. This separate test requires a
 Set CHECKS to the absolute path of tools/lib containing this check. It loads each unchanged copy of way.js from Git with the other inputs held fixed. Compare entry, refusal, exit, passing an open place and passing a shut one at all 23 places, with either flashlight hand, in furnished and plain rooms. In the 460 pairs (2,668 observed stages per version), only passing or facing a shut H19 or H21 may differ. Expect no shape to grip and no hold on an absent covering. All 20 H16 cases, including the upright cue, must still match. See out/work/cover-cue-&lt;label&gt;.json.
 
 This is not a test of headset pixels or vibration. Check both controller paths separately with cover-reach-check.mjs. Preserve the locked but present H1 grip and the refused entry. Also run xrhands with --hides and the repair regression on the candidate. Compare the actual three XR files and their integration before accepting it.
+
+### Compare the absent covers with a nailed-shut crate in both eyes · R396 and R397
+
+Use the same production game and map before and after the XR change, in two clean checkouts with `dist/` built at each revision. Keep the seed, head height, controller targets and flashlight hand fixed within a pair. Use a new tag each time. Run one browser at a time from the lead checkout:
+
+    node tools/lib/cover-live-check.mjs old-l left  --before --root="$OLD"
+    node tools/lib/cover-live-check.mjs new-l left           --root="$NEW"
+    node tools/lib/cover-live-check.mjs old-r right --before --root="$OLD"
+    node tools/lib/cover-live-check.mjs new-r right          --root="$NEW"
+
+The named hand does the work. Its opposite holds the flashlight. The script starts seed 1 with the flashlight controller, steps the body, puts the guard at each entrance through the test interface, and moves the other controller out of reach, up to the marked point, then to the centre. It does not edit the nightly selection, call the grip logic directly or set the answer. It verifies the served entry script against its on-disk hash. These are tests of interaction at a place, not the route to it or the earlier held-trigger start test.
+
+Check both the JSON and the six unretouched two-eye frames in each `out/work/cover-live-<tag>/`. At the drawings alcove (H19) and cloakroom (H21) the covers are missing. Before the change each has an edge, a proximity request and a held grip on squeeze. Afterward expect none, no use on squeeze, but still a timed refusal on a direct trigger at the bare spot. In both games H1 still has wood to take: one proximity request, one use on squeeze, no movement of the edge or entry, no repeat on hold, and a clean release. At all three there must be a single refusal in the headset and no hiding, pickup or throw. Compare exact steps and both grip positions; inspect any errors or mismatches rather than discarding them. This measures the game's haptic requests, not actual motor output, comfort or hardware performance.
+
+Press and release the trigger on consecutive headset pictures as well as consecutive body steps. The emulator can keep sampling the trigger on a picture when the test holds the body still. A round trip to the test runner with that button down is not a single-picture tap. Check that the release has no use, the notice ends on the original step plus 150, and the later sample has neither another use nor a renewed notice.
+
+    node tools/lib/cover-pair-check.mjs old-l new-l old-r new-r
+
+Run this on the four successful recordings, not on the JPEG sheets. It verifies the original hashes and the hand, light, prompt, pose and step. Compare the full 640 × 640 image in each eye before reaching and on squeeze. The missing covers should change pixels only inside the fixed close-up (320 × 207 from x 160, y 220 within each eye). The nailed crate must match everywhere. Inspect the logged bounds of any difference. This compares these exact views, not every possible pose.
