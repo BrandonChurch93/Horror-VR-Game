@@ -1,0 +1,1746 @@
+{
+ "before": "a4428c60",
+ "seed": 1,
+ "bodyTried": "the body now",
+ "linesOfCodeThatDiffer": [
+  [
+   "if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m && (i.want === undefined || i.want === m.i)) { s.holding = m.i; m.moved = true; } }",
+   "if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m && (!('want' in i) || i.want === m.i)) { s.holding = m.i; m.moved = true; } }"
+  ]
+ ],
+ "things": [
+  {
+   "number": 2,
+   "code": "N3"
+  },
+  {
+   "number": 6,
+   "code": "N7"
+  },
+  {
+   "number": 9,
+   "code": "N10"
+  },
+  {
+   "number": 11,
+   "code": "N12"
+  },
+  {
+   "number": 15,
+   "code": "N16"
+  },
+  {
+   "number": 20,
+   "code": "N21"
+  },
+  {
+   "number": 25,
+   "code": "N26"
+  },
+  {
+   "number": 28,
+   "code": "N29"
+  },
+  {
+   "number": 30,
+   "code": "N31"
+  }
+ ],
+ "still": [
+  {
+   "code": "N3",
+   "number": 2,
+   "ownChoice": "N3",
+   "rows": [
+    {
+     "row": "grab, want left out",
+     "grab": true,
+     "way": "left out",
+     "took": "N3",
+     "shouldTake": "N3",
+     "ok": true
+    },
+    {
+     "row": "grab, want written and taken out again",
+     "grab": true,
+     "way": "written and taken out again (delete)",
+     "took": "N3",
+     "shouldTake": "N3",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written with the intent",
+     "grab": true,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written after (i.want = undefined)",
+     "grab": true,
+     "way": "undefined, written after (i.want = undefined)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+     "grab": true,
+     "way": "undefined, as a field that is not listed (defineProperty)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, from a number that was not there (list[99])",
+     "grab": true,
+     "way": "undefined, from a number that was not there (list[99])",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want equal to the body's choice",
+     "grab": true,
+     "way": "the number",
+     "want": 2,
+     "took": "N3",
+     "shouldTake": "N3",
+     "ok": true
+    },
+    {
+     "row": "grab, want wrong (another thing)",
+     "grab": true,
+     "way": "the number",
+     "want": 6,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want null",
+     "grab": true,
+     "way": "null",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want left out",
+     "grab": false,
+     "way": "left out",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want undefined",
+     "grab": false,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want equal to the body's choice",
+     "grab": false,
+     "way": "the number",
+     "want": 2,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "code": "N7",
+   "number": 6,
+   "ownChoice": "N7",
+   "rows": [
+    {
+     "row": "grab, want left out",
+     "grab": true,
+     "way": "left out",
+     "took": "N7",
+     "shouldTake": "N7",
+     "ok": true
+    },
+    {
+     "row": "grab, want written and taken out again",
+     "grab": true,
+     "way": "written and taken out again (delete)",
+     "took": "N7",
+     "shouldTake": "N7",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written with the intent",
+     "grab": true,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written after (i.want = undefined)",
+     "grab": true,
+     "way": "undefined, written after (i.want = undefined)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+     "grab": true,
+     "way": "undefined, as a field that is not listed (defineProperty)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, from a number that was not there (list[99])",
+     "grab": true,
+     "way": "undefined, from a number that was not there (list[99])",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want equal to the body's choice",
+     "grab": true,
+     "way": "the number",
+     "want": 6,
+     "took": "N7",
+     "shouldTake": "N7",
+     "ok": true
+    },
+    {
+     "row": "grab, want wrong (another thing)",
+     "grab": true,
+     "way": "the number",
+     "want": 9,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want null",
+     "grab": true,
+     "way": "null",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want left out",
+     "grab": false,
+     "way": "left out",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want undefined",
+     "grab": false,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want equal to the body's choice",
+     "grab": false,
+     "way": "the number",
+     "want": 6,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "code": "N10",
+   "number": 9,
+   "ownChoice": "N10",
+   "rows": [
+    {
+     "row": "grab, want left out",
+     "grab": true,
+     "way": "left out",
+     "took": "N10",
+     "shouldTake": "N10",
+     "ok": true
+    },
+    {
+     "row": "grab, want written and taken out again",
+     "grab": true,
+     "way": "written and taken out again (delete)",
+     "took": "N10",
+     "shouldTake": "N10",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written with the intent",
+     "grab": true,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written after (i.want = undefined)",
+     "grab": true,
+     "way": "undefined, written after (i.want = undefined)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+     "grab": true,
+     "way": "undefined, as a field that is not listed (defineProperty)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, from a number that was not there (list[99])",
+     "grab": true,
+     "way": "undefined, from a number that was not there (list[99])",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want equal to the body's choice",
+     "grab": true,
+     "way": "the number",
+     "want": 9,
+     "took": "N10",
+     "shouldTake": "N10",
+     "ok": true
+    },
+    {
+     "row": "grab, want wrong (another thing)",
+     "grab": true,
+     "way": "the number",
+     "want": 11,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want null",
+     "grab": true,
+     "way": "null",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want left out",
+     "grab": false,
+     "way": "left out",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want undefined",
+     "grab": false,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want equal to the body's choice",
+     "grab": false,
+     "way": "the number",
+     "want": 9,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "code": "N12",
+   "number": 11,
+   "ownChoice": "N12",
+   "rows": [
+    {
+     "row": "grab, want left out",
+     "grab": true,
+     "way": "left out",
+     "took": "N12",
+     "shouldTake": "N12",
+     "ok": true
+    },
+    {
+     "row": "grab, want written and taken out again",
+     "grab": true,
+     "way": "written and taken out again (delete)",
+     "took": "N12",
+     "shouldTake": "N12",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written with the intent",
+     "grab": true,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written after (i.want = undefined)",
+     "grab": true,
+     "way": "undefined, written after (i.want = undefined)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+     "grab": true,
+     "way": "undefined, as a field that is not listed (defineProperty)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, from a number that was not there (list[99])",
+     "grab": true,
+     "way": "undefined, from a number that was not there (list[99])",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want equal to the body's choice",
+     "grab": true,
+     "way": "the number",
+     "want": 11,
+     "took": "N12",
+     "shouldTake": "N12",
+     "ok": true
+    },
+    {
+     "row": "grab, want wrong (another thing)",
+     "grab": true,
+     "way": "the number",
+     "want": 15,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want null",
+     "grab": true,
+     "way": "null",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want left out",
+     "grab": false,
+     "way": "left out",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want undefined",
+     "grab": false,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want equal to the body's choice",
+     "grab": false,
+     "way": "the number",
+     "want": 11,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "code": "N16",
+   "number": 15,
+   "ownChoice": "N16",
+   "rows": [
+    {
+     "row": "grab, want left out",
+     "grab": true,
+     "way": "left out",
+     "took": "N16",
+     "shouldTake": "N16",
+     "ok": true
+    },
+    {
+     "row": "grab, want written and taken out again",
+     "grab": true,
+     "way": "written and taken out again (delete)",
+     "took": "N16",
+     "shouldTake": "N16",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written with the intent",
+     "grab": true,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written after (i.want = undefined)",
+     "grab": true,
+     "way": "undefined, written after (i.want = undefined)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+     "grab": true,
+     "way": "undefined, as a field that is not listed (defineProperty)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, from a number that was not there (list[99])",
+     "grab": true,
+     "way": "undefined, from a number that was not there (list[99])",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want equal to the body's choice",
+     "grab": true,
+     "way": "the number",
+     "want": 15,
+     "took": "N16",
+     "shouldTake": "N16",
+     "ok": true
+    },
+    {
+     "row": "grab, want wrong (another thing)",
+     "grab": true,
+     "way": "the number",
+     "want": 20,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want null",
+     "grab": true,
+     "way": "null",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want left out",
+     "grab": false,
+     "way": "left out",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want undefined",
+     "grab": false,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want equal to the body's choice",
+     "grab": false,
+     "way": "the number",
+     "want": 15,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "code": "N21",
+   "number": 20,
+   "ownChoice": "N21",
+   "rows": [
+    {
+     "row": "grab, want left out",
+     "grab": true,
+     "way": "left out",
+     "took": "N21",
+     "shouldTake": "N21",
+     "ok": true
+    },
+    {
+     "row": "grab, want written and taken out again",
+     "grab": true,
+     "way": "written and taken out again (delete)",
+     "took": "N21",
+     "shouldTake": "N21",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written with the intent",
+     "grab": true,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written after (i.want = undefined)",
+     "grab": true,
+     "way": "undefined, written after (i.want = undefined)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+     "grab": true,
+     "way": "undefined, as a field that is not listed (defineProperty)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, from a number that was not there (list[99])",
+     "grab": true,
+     "way": "undefined, from a number that was not there (list[99])",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want equal to the body's choice",
+     "grab": true,
+     "way": "the number",
+     "want": 20,
+     "took": "N21",
+     "shouldTake": "N21",
+     "ok": true
+    },
+    {
+     "row": "grab, want wrong (another thing)",
+     "grab": true,
+     "way": "the number",
+     "want": 25,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want null",
+     "grab": true,
+     "way": "null",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want left out",
+     "grab": false,
+     "way": "left out",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want undefined",
+     "grab": false,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want equal to the body's choice",
+     "grab": false,
+     "way": "the number",
+     "want": 20,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "code": "N26",
+   "number": 25,
+   "ownChoice": "N26",
+   "rows": [
+    {
+     "row": "grab, want left out",
+     "grab": true,
+     "way": "left out",
+     "took": "N26",
+     "shouldTake": "N26",
+     "ok": true
+    },
+    {
+     "row": "grab, want written and taken out again",
+     "grab": true,
+     "way": "written and taken out again (delete)",
+     "took": "N26",
+     "shouldTake": "N26",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written with the intent",
+     "grab": true,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written after (i.want = undefined)",
+     "grab": true,
+     "way": "undefined, written after (i.want = undefined)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+     "grab": true,
+     "way": "undefined, as a field that is not listed (defineProperty)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, from a number that was not there (list[99])",
+     "grab": true,
+     "way": "undefined, from a number that was not there (list[99])",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want equal to the body's choice",
+     "grab": true,
+     "way": "the number",
+     "want": 25,
+     "took": "N26",
+     "shouldTake": "N26",
+     "ok": true
+    },
+    {
+     "row": "grab, want wrong (another thing)",
+     "grab": true,
+     "way": "the number",
+     "want": 28,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want null",
+     "grab": true,
+     "way": "null",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want left out",
+     "grab": false,
+     "way": "left out",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want undefined",
+     "grab": false,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want equal to the body's choice",
+     "grab": false,
+     "way": "the number",
+     "want": 25,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "code": "N29",
+   "number": 28,
+   "ownChoice": "N29",
+   "rows": [
+    {
+     "row": "grab, want left out",
+     "grab": true,
+     "way": "left out",
+     "took": "N29",
+     "shouldTake": "N29",
+     "ok": true
+    },
+    {
+     "row": "grab, want written and taken out again",
+     "grab": true,
+     "way": "written and taken out again (delete)",
+     "took": "N29",
+     "shouldTake": "N29",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written with the intent",
+     "grab": true,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written after (i.want = undefined)",
+     "grab": true,
+     "way": "undefined, written after (i.want = undefined)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+     "grab": true,
+     "way": "undefined, as a field that is not listed (defineProperty)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, from a number that was not there (list[99])",
+     "grab": true,
+     "way": "undefined, from a number that was not there (list[99])",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want equal to the body's choice",
+     "grab": true,
+     "way": "the number",
+     "want": 28,
+     "took": "N29",
+     "shouldTake": "N29",
+     "ok": true
+    },
+    {
+     "row": "grab, want wrong (another thing)",
+     "grab": true,
+     "way": "the number",
+     "want": 30,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want null",
+     "grab": true,
+     "way": "null",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want left out",
+     "grab": false,
+     "way": "left out",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want undefined",
+     "grab": false,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want equal to the body's choice",
+     "grab": false,
+     "way": "the number",
+     "want": 28,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "code": "N31",
+   "number": 30,
+   "ownChoice": "N31",
+   "rows": [
+    {
+     "row": "grab, want left out",
+     "grab": true,
+     "way": "left out",
+     "took": "N31",
+     "shouldTake": "N31",
+     "ok": true
+    },
+    {
+     "row": "grab, want written and taken out again",
+     "grab": true,
+     "way": "written and taken out again (delete)",
+     "took": "N31",
+     "shouldTake": "N31",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written with the intent",
+     "grab": true,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, written after (i.want = undefined)",
+     "grab": true,
+     "way": "undefined, written after (i.want = undefined)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+     "grab": true,
+     "way": "undefined, as a field that is not listed (defineProperty)",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want undefined, from a number that was not there (list[99])",
+     "grab": true,
+     "way": "undefined, from a number that was not there (list[99])",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want equal to the body's choice",
+     "grab": true,
+     "way": "the number",
+     "want": 30,
+     "took": "N31",
+     "shouldTake": "N31",
+     "ok": true
+    },
+    {
+     "row": "grab, want wrong (another thing)",
+     "grab": true,
+     "way": "the number",
+     "want": 2,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "grab, want null",
+     "grab": true,
+     "way": "null",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want left out",
+     "grab": false,
+     "way": "left out",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want undefined",
+     "grab": false,
+     "way": "undefined, written with the intent",
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    },
+    {
+     "row": "no grab, want equal to the body's choice",
+     "grab": false,
+     "way": "the number",
+     "want": 30,
+     "took": "nothing",
+     "shouldTake": "nothing",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "zero": {
+  "madeUp": true,
+  "why": "in the map as it is, number 0 is N1, which cannot be thrown",
+  "thing": "N3",
+  "ownChoice": 0,
+  "rows": [
+   {
+    "row": "grab, want left out",
+    "grab": true,
+    "way": "left out",
+    "took": "N3",
+    "shouldTake": "N3",
+    "ok": true
+   },
+   {
+    "row": "grab, want written and taken out again",
+    "grab": true,
+    "way": "written and taken out again (delete)",
+    "took": "N3",
+    "shouldTake": "N3",
+    "ok": true
+   },
+   {
+    "row": "grab, want undefined, written with the intent",
+    "grab": true,
+    "way": "undefined, written with the intent",
+    "took": "nothing",
+    "shouldTake": "nothing",
+    "ok": true
+   },
+   {
+    "row": "grab, want undefined, written after (i.want = undefined)",
+    "grab": true,
+    "way": "undefined, written after (i.want = undefined)",
+    "took": "nothing",
+    "shouldTake": "nothing",
+    "ok": true
+   },
+   {
+    "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+    "grab": true,
+    "way": "undefined, as a field that is not listed (defineProperty)",
+    "took": "nothing",
+    "shouldTake": "nothing",
+    "ok": true
+   },
+   {
+    "row": "grab, want undefined, from a number that was not there (list[99])",
+    "grab": true,
+    "way": "undefined, from a number that was not there (list[99])",
+    "took": "nothing",
+    "shouldTake": "nothing",
+    "ok": true
+   },
+   {
+    "row": "grab, want equal to the body's choice",
+    "grab": true,
+    "way": "the number",
+    "want": 0,
+    "took": "N3",
+    "shouldTake": "N3",
+    "ok": true
+   },
+   {
+    "row": "grab, want wrong (another thing)",
+    "grab": true,
+    "way": "the number",
+    "want": 1,
+    "took": "nothing",
+    "shouldTake": "nothing",
+    "ok": true
+   },
+   {
+    "row": "grab, want null",
+    "grab": true,
+    "way": "null",
+    "took": "nothing",
+    "shouldTake": "nothing",
+    "ok": true
+   },
+   {
+    "row": "no grab, want left out",
+    "grab": false,
+    "way": "left out",
+    "took": "nothing",
+    "shouldTake": "nothing",
+    "ok": true
+   },
+   {
+    "row": "no grab, want undefined",
+    "grab": false,
+    "way": "undefined, written with the intent",
+    "took": "nothing",
+    "shouldTake": "nothing",
+    "ok": true
+   },
+   {
+    "row": "no grab, want equal to the body's choice",
+    "grab": false,
+    "way": "the number",
+    "want": 0,
+    "took": "nothing",
+    "shouldTake": "nothing",
+    "ok": true
+   }
+  ],
+  "minusZeroTook": 0
+ },
+ "n29n7": {
+  "madeUp": "N7 is laid by hand at the printed place; the drop before it is not led",
+  "rows": [
+   {
+    "pace": "still",
+    "feetFrom": [
+     25.7,
+     34.55
+    ],
+    "feetEndAt": [
+     25.7,
+     34.55
+    ],
+    "wentCm": 0,
+    "namedBeforeTheStep": "N29",
+    "ownChoiceAfterTheFeet": "N29",
+    "afterUndefined": {
+     "took": "nothing",
+     "held": null,
+     "n7At": [
+      25.941261,
+      34.588252
+     ],
+     "n29At": [
+      25.5,
+      34.5
+     ]
+    },
+    "rows": [
+     {
+      "row": "grab, want left out",
+      "grab": true,
+      "way": "left out",
+      "took": "N29",
+      "shouldTake": "N29",
+      "ok": true
+     },
+     {
+      "row": "grab, want written and taken out again",
+      "grab": true,
+      "way": "written and taken out again (delete)",
+      "took": "N29",
+      "shouldTake": "N29",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, written with the intent",
+      "grab": true,
+      "way": "undefined, written with the intent",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, written after (i.want = undefined)",
+      "grab": true,
+      "way": "undefined, written after (i.want = undefined)",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+      "grab": true,
+      "way": "undefined, as a field that is not listed (defineProperty)",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, from a number that was not there (list[99])",
+      "grab": true,
+      "way": "undefined, from a number that was not there (list[99])",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want equal to the body's choice",
+      "grab": true,
+      "way": "the number",
+      "want": 28,
+      "took": "N29",
+      "shouldTake": "N29",
+      "ok": true
+     },
+     {
+      "row": "grab, want wrong (another thing)",
+      "grab": true,
+      "way": "the number",
+      "want": 6,
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want null",
+      "grab": true,
+      "way": "null",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "no grab, want left out",
+      "grab": false,
+      "way": "left out",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "no grab, want undefined",
+      "grab": false,
+      "way": "undefined, written with the intent",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "no grab, want equal to the body's choice",
+      "grab": false,
+      "way": "the number",
+      "want": 28,
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "pace": "walk",
+    "feetFrom": [
+     25.7,
+     34.55
+    ],
+    "feetEndAt": [
+     25.7333,
+     34.55
+    ],
+    "wentCm": 3.3333,
+    "namedBeforeTheStep": "N29",
+    "ownChoiceAfterTheFeet": "N7",
+    "afterUndefined": {
+     "took": "nothing",
+     "held": null,
+     "n7At": [
+      25.941261,
+      34.588252
+     ],
+     "n29At": [
+      25.5,
+      34.5
+     ]
+    },
+    "rows": [
+     {
+      "row": "grab, want left out",
+      "grab": true,
+      "way": "left out",
+      "took": "N7",
+      "shouldTake": "N7",
+      "ok": true
+     },
+     {
+      "row": "grab, want written and taken out again",
+      "grab": true,
+      "way": "written and taken out again (delete)",
+      "took": "N7",
+      "shouldTake": "N7",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, written with the intent",
+      "grab": true,
+      "way": "undefined, written with the intent",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, written after (i.want = undefined)",
+      "grab": true,
+      "way": "undefined, written after (i.want = undefined)",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+      "grab": true,
+      "way": "undefined, as a field that is not listed (defineProperty)",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, from a number that was not there (list[99])",
+      "grab": true,
+      "way": "undefined, from a number that was not there (list[99])",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want equal to the body's choice",
+      "grab": true,
+      "way": "the number",
+      "want": 6,
+      "took": "N7",
+      "shouldTake": "N7",
+      "ok": true
+     },
+     {
+      "row": "grab, want wrong (another thing)",
+      "grab": true,
+      "way": "the number",
+      "want": 28,
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want null",
+      "grab": true,
+      "way": "null",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "no grab, want left out",
+      "grab": false,
+      "way": "left out",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "no grab, want undefined",
+      "grab": false,
+      "way": "undefined, written with the intent",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "no grab, want equal to the body's choice",
+      "grab": false,
+      "way": "the number",
+      "want": 6,
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "pace": "run",
+    "feetFrom": [
+     25.7,
+     34.55
+    ],
+    "feetEndAt": [
+     25.7667,
+     34.55
+    ],
+    "wentCm": 6.6667,
+    "namedBeforeTheStep": "N29",
+    "ownChoiceAfterTheFeet": "N7",
+    "afterUndefined": {
+     "took": "nothing",
+     "held": null,
+     "n7At": [
+      25.941261,
+      34.588252
+     ],
+     "n29At": [
+      25.5,
+      34.5
+     ]
+    },
+    "rows": [
+     {
+      "row": "grab, want left out",
+      "grab": true,
+      "way": "left out",
+      "took": "N7",
+      "shouldTake": "N7",
+      "ok": true
+     },
+     {
+      "row": "grab, want written and taken out again",
+      "grab": true,
+      "way": "written and taken out again (delete)",
+      "took": "N7",
+      "shouldTake": "N7",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, written with the intent",
+      "grab": true,
+      "way": "undefined, written with the intent",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, written after (i.want = undefined)",
+      "grab": true,
+      "way": "undefined, written after (i.want = undefined)",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, as a field that is not listed (defineProperty)",
+      "grab": true,
+      "way": "undefined, as a field that is not listed (defineProperty)",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want undefined, from a number that was not there (list[99])",
+      "grab": true,
+      "way": "undefined, from a number that was not there (list[99])",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want equal to the body's choice",
+      "grab": true,
+      "way": "the number",
+      "want": 6,
+      "took": "N7",
+      "shouldTake": "N7",
+      "ok": true
+     },
+     {
+      "row": "grab, want wrong (another thing)",
+      "grab": true,
+      "way": "the number",
+      "want": 28,
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "grab, want null",
+      "grab": true,
+      "way": "null",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "no grab, want left out",
+      "grab": false,
+      "way": "left out",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "no grab, want undefined",
+      "grab": false,
+      "way": "undefined, written with the intent",
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     },
+     {
+      "row": "no grab, want equal to the body's choice",
+      "grab": false,
+      "way": "the number",
+      "want": 6,
+      "took": "nothing",
+      "shouldTake": "nothing",
+      "ok": true
+     }
+    ]
+   }
+  ]
+ },
+ "moving": {
+  "trials": 4505,
+  "ownChoiceSomething": 2040,
+  "ownChoiceNothing": 2465,
+  "rows": 49130,
+  "undefinedRows": 18020,
+  "undefinedRowsWhereTheBodyHadAChoice": 8160,
+  "theTwoBodies": {
+   "compared": 31535,
+   "differ": 0,
+   "undefinedCompared": 4505,
+   "undefinedDiffer": 2040
+  }
+ },
+ "after": [
+  {
+   "code": "N3",
+   "keptGivenWithUndefined": {
+    "steps": 30,
+    "taken": 0
+   },
+   "thenAFreshGrabWithNoWant": {
+    "afterTheRefusal": "nothing",
+    "after30StepsWithNoGrab": "nothing",
+    "took": "N3"
+   },
+   "thenAFreshGrabWithTheNumberReadThen": {
+    "number": 2,
+    "took": "N3"
+   }
+  },
+  {
+   "code": "N7",
+   "keptGivenWithUndefined": {
+    "steps": 30,
+    "taken": 0
+   },
+   "thenAFreshGrabWithNoWant": {
+    "afterTheRefusal": "nothing",
+    "after30StepsWithNoGrab": "nothing",
+    "took": "N7"
+   },
+   "thenAFreshGrabWithTheNumberReadThen": {
+    "number": 6,
+    "took": "N7"
+   }
+  },
+  {
+   "code": "N10",
+   "keptGivenWithUndefined": {
+    "steps": 30,
+    "taken": 0
+   },
+   "thenAFreshGrabWithNoWant": {
+    "afterTheRefusal": "nothing",
+    "after30StepsWithNoGrab": "nothing",
+    "took": "N10"
+   },
+   "thenAFreshGrabWithTheNumberReadThen": {
+    "number": 9,
+    "took": "N10"
+   }
+  },
+  {
+   "code": "N12",
+   "keptGivenWithUndefined": {
+    "steps": 30,
+    "taken": 0
+   },
+   "thenAFreshGrabWithNoWant": {
+    "afterTheRefusal": "nothing",
+    "after30StepsWithNoGrab": "nothing",
+    "took": "N12"
+   },
+   "thenAFreshGrabWithTheNumberReadThen": {
+    "number": 11,
+    "took": "N12"
+   }
+  },
+  {
+   "code": "N16",
+   "keptGivenWithUndefined": {
+    "steps": 30,
+    "taken": 0
+   },
+   "thenAFreshGrabWithNoWant": {
+    "afterTheRefusal": "nothing",
+    "after30StepsWithNoGrab": "nothing",
+    "took": "N16"
+   },
+   "thenAFreshGrabWithTheNumberReadThen": {
+    "number": 15,
+    "took": "N16"
+   }
+  },
+  {
+   "code": "N21",
+   "keptGivenWithUndefined": {
+    "steps": 30,
+    "taken": 0
+   },
+   "thenAFreshGrabWithNoWant": {
+    "afterTheRefusal": "nothing",
+    "after30StepsWithNoGrab": "nothing",
+    "took": "N21"
+   },
+   "thenAFreshGrabWithTheNumberReadThen": {
+    "number": 20,
+    "took": "N21"
+   }
+  },
+  {
+   "code": "N26",
+   "keptGivenWithUndefined": {
+    "steps": 30,
+    "taken": 0
+   },
+   "thenAFreshGrabWithNoWant": {
+    "afterTheRefusal": "nothing",
+    "after30StepsWithNoGrab": "nothing",
+    "took": "N26"
+   },
+   "thenAFreshGrabWithTheNumberReadThen": {
+    "number": 25,
+    "took": "N26"
+   }
+  },
+  {
+   "code": "N29",
+   "keptGivenWithUndefined": {
+    "steps": 30,
+    "taken": 0
+   },
+   "thenAFreshGrabWithNoWant": {
+    "afterTheRefusal": "nothing",
+    "after30StepsWithNoGrab": "nothing",
+    "took": "N29"
+   },
+   "thenAFreshGrabWithTheNumberReadThen": {
+    "number": 28,
+    "took": "N29"
+   }
+  },
+  {
+   "code": "N31",
+   "keptGivenWithUndefined": {
+    "steps": 30,
+    "taken": 0
+   },
+   "thenAFreshGrabWithNoWant": {
+    "afterTheRefusal": "nothing",
+    "after30StepsWithNoGrab": "nothing",
+    "took": "N31"
+   },
+   "thenAFreshGrabWithTheNumberReadThen": {
+    "number": 30,
+    "took": "N31"
+   }
+  }
+ ],
+ "read": {
+  "files": 10,
+  "linesThatWriteAWant": [],
+  "theEmptyIntentHasAWant": false
+ },
+ "checks": [
+  {
+   "check": "the body as it was before the change is read from git (a4428c60) and is another file than the one now",
+   "ok": true
+  },
+  {
+   "check": "the two bodies differ in ONE line of code (words after // left aside): the line that takes a thing up",
+   "ok": true,
+   "lines": [
+    [
+     "if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m && (i.want === undefined || i.want === m.i)) { s.holding = m.i; m.moved = true; } }",
+     "if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m && (!('want' in i) || i.want === m.i)) { s.holding = m.i; m.moved = true; } }"
+    ]
+   ]
+  },
+  {
+   "check": "feet still at each of the 9 things that can be thrown: with NO want in the intent the thing is taken as before (left out; and written, then taken out again with delete)",
+   "ok": true
+  },
+  {
+   "check": "the same places, the grab with a want that IS THERE and holds undefined (4 ways of writing it: with the intent, after it, as a field that is not listed, from a number that was not there): nothing is taken, nothing is held, no foot is kept, and the body and every thing stand as after the same step with no grab (36 rows)",
+   "ok": true
+  },
+  {
+   "check": "the same places: want equal to the body's choice takes it, all as with no want; a wrong number and null take nothing; with no grab nothing is taken whether want is left out, undefined or the number (12 rows at each thing)",
+   "ok": true
+  },
+  {
+   "check": "MADE-UP ORDER, N3 has the number 0: want 0 takes it (holding is 0), as with no want; a want that is there and undefined takes nothing, though 0 is the body's choice; 1 and null take nothing; no grab takes nothing with want left out, undefined or 0",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "check": "MADE-UP PLACE, N29 and N7 as in VR 203's crossing (body at 25.7, 34.55, N29 named before the step): feet still the body's choice is N29, at a walk and at a run it is N7 after the feet. In all three: no want takes that choice; want undefined (there) takes NOTHING and N7 and N29 lie where they lay; the number of the choice takes it; the other number (28 while moving) takes nothing; no grab takes nothing",
+   "ok": true,
+   "rows": [
+    {
+     "pace": "still",
+     "wentCm": 0,
+     "own": "N29"
+    },
+    {
+     "pace": "walk",
+     "wentCm": 3.3333,
+     "own": "N7"
+    },
+    {
+     "pace": "run",
+     "wentCm": 6.6667,
+     "own": "N7"
+    }
+   ]
+  },
+  {
+   "check": "the feet moving in the grab's own step (still, and 8 ways at a walk and at a run) from places round the nine things, 4505 trials, the body with a choice after its feet in 2040: a want that is there and undefined takes nothing in every one of 18020 rows (8160 of them where the body had a choice), each as the same step with no grab",
+   "ok": true
+  },
+  {
+   "check": "the same 4505 trials, every other row (31110): no want takes the body's choice; the number of that choice takes it; a wrong number and null take nothing; no grab takes nothing",
+   "ok": true
+  },
+  {
+   "check": "nothing else is changed: the body now and the body as it was (a4428c60) given the same intents end in the same whole state in every one of 31535 steps (no want; written and taken out; the number read before the step; a wrong number; null; no grab)",
+   "ok": true,
+   "differ": 0
+  },
+  {
+   "check": "the one thing that is changed: with a want that is there and undefined the two bodies differ in exactly the trials where the body had a choice (2040 of 4505; the body had a choice in 2040)",
+   "ok": true
+  },
+  {
+   "check": "after a grab refused for a want that is there and undefined, at each of the nine things: the grab kept given with undefined takes nothing at any of 30 steps; with no grab given nothing is taken in 30 steps; a fresh grab with no want then takes the thing, and so does a fresh grab with the number read then",
+   "ok": true
+  },
+  {
+   "check": "READ by the check: the empty intent has no want field, and no line of the night's own sources (10 files: the keys and mouse, the scripted player, the game, the session, the film, the rules, the capture, main.js) writes one into an intent: the keys and mouse, the players of the balance and the film are \"left out\"",
+   "ok": true,
+   "hits": []
+  }
+ ],
+ "pass": true,
+ "took": "46.6 s"
+}
