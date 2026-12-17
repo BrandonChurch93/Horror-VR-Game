@@ -271,7 +271,7 @@ export function makeHands({ rig, game }) {
       s.hand = [_v.x, _v.y, _v.z];
     } else s.hand = null;
     const f = b.focus, d = focusFar(b);
-    s.near = f && d <= XR.hand.reach ? { kind: f.kind, i: f.i, far: d } : null;
+    s.near = f && d <= XR.hand.reach && !noThing(f) ? { kind: f.kind, i: f.i, far: d } : null;      // (R396) a thing that is away tonight is no thing a hand is near: no buzz, no light
     s.canTake = b.holding < 0 && nearThrowable();
     s.holding = b.holding;
     leftSkin.emissiveIntensity = s.near || s.canTake ? 0.35 : 0.03;      // the stand-in lights a little when it can take or use something (a glove does not: wear(), above)
@@ -326,6 +326,7 @@ export function makeHands({ rig, game }) {
   // and its foot point is put `torch.up` under and `torch.ahead` behind where the pointing ray starts. h: the right hand, or
   // null to leave the copy out. Where the page has the copy the two cylinders are left out; where it has none they are drawn.
   const _tq = new THREE.Quaternion(), _rq = new THREE.Quaternion(), _te = new THREE.Euler(0, 0, 0, 'YXZ'), _tp = new THREE.Vector3();
+  let noThing = () => false;      // (R396, index.js) is the thing the game has in front of the body away tonight (way.js: the coats, the curtain)
   let noShapes = false;      // the check's door (index.js, handsOut): the hands' shapes are left out of the picture, and the model with them
   function torch(h) {
     let real = false;
@@ -339,7 +340,7 @@ export function makeHands({ rig, game }) {
     head.visible = grip.visible = !real;
   }
   function reset() { torch(null); s.hand = s.near = s.heldAt = null; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
-  return { state: s, frame, rest, under, reset, load, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
+  return { state: s, frame, rest, under, reset, load, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check
     curls: () => { const of = (h) => [h.state.index, h.state.rest]; return { left: of(gloves ? gloves.left : leftHand), right: of(gloves ? gloves.right : rightHand) }; } };
