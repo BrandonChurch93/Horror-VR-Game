@@ -190,3 +190,94 @@ For the separate running-night check (R420), use `node tools/lib/preview-start-c
 Run `node tools/lib/preview-early-input-check.mjs early-enter 7fb104e Enter --before` against a local copy, without requesting graphics loss. Focus the embedded page with one real click on the loading image. Confirm exactly where the trusted key went, whether the cover still obscured the page at the keydown, and which screen and clocks the game reported before and after readiness. Inspect `out/work/early-<name>/`. A timeout before the key, an event sent to the wrong page or a late press proves nothing.
 
 The old-behaviour check looks specifically for the night advancing under an unchanged loading picture. It is not a passing startup test. On a corrected packet omit `--before`. Require the title to become visible, stay up until another deliberate input and then open the office. Check `Space` and `click` separately using fresh tags. Do not use an early key to explain a graphics fault.
+
+### Keep a title key down through startup · R421
+
+Use a fresh tag and the actual short revision in the local embedded packet:
+
+    node tools/lib/preview-early-input-check.mjs held-enter 5ed8471c Enter --repeat --before
+
+Start holding the key on the loading image before the title even exists. Check the recipient, focus and trusted down. Require the visible title to persist through two screenshots at least twelve game pictures apart, with no intervening release. Only then send another down without an up. It must arrive as a trusted repeat. The old-behaviour switch requires this repeat alone to open the office. It does not assert that a physical keyboard repeats at any particular rate.
+
+For acceptance omit `--before`: neither the repeat nor the release may start the night. A new deliberate press must then reach the office with the picture present, no loading cover and no held object. Repeat separately with Space. A first down that arrived after the title existed is inconclusive. Keep this case apart from a fresh press during warm-up and a click on the visible title.
+
+## Does the game stop if graphics fail after startup? · R420
+
+### Check automatic drawing size separately
+
+Run `node tools/lib/pace-loss-check.mjs pace-before --before` on a revision with R415 but no R420. Use a new tag each time. Eight rows use the real renderer, canvas, WebGL 2 loss and restoration. The test supplies slow and fast picture times, controls only the sizing callback queue and records calls to a substitute compositor. It is not a game run, a speed measurement or a headset test.
+
+On both desktop and Quest settings, first require real resizing through the direct feed, the headset's time entry and a window callback, then resize the renderer normally. Interrupt before delivery of the loss event, after it, and with a return before the next sizing callback. In a fourth case simulate the presenting flag only. Let the browser dispatch the entire loss event before requesting a return. The test feed does not go through the headset entry.
+
+The baseline requires the defect: a change in the size share and another queued callback. Omit `--before` for the repair. After interruption the share, facts, pixel ratio, canvas dimensions and compositor must all stay put, and a queued callback must not request another. Use `out/work/pace-loss-<tag>/report.json` to distinguish attempts, state changes and actual resizing calls. A ratio change may call the renderer's size setter internally; those calls are not distinct user-visible resizes.
+
+### Interrupt the actual game at handoff and in play
+
+Use two fresh tags against one unchanged local embedded packet. Supply its short revision. These are defect reproductions, not passing runs:
+
+    node tools/lib/preview-interrupt-check.mjs first-loss 5ed8471c ready --before
+    node tools/lib/preview-interrupt-check.mjs office-loss 5ed8471c office --before
+
+In the first case, lose the real WebGL 2 context as soon as the ready promise resolves. The opening still must be in front and the game must have drawn zero pictures. In the second, wait for the visible title, click into the office with nothing in hand, verify the picture and running sound, then lose graphics. The browser dispatches the events. No paused game steps, simulated time or edits to the packet.
+
+Resize the interrupted window from 1280 × 720 to 375 × 520, press Enter at handoff or Tab in play, sample again, then let graphics return. Resize back and press Space. Examine the reports and every screenshot in `out/work/interrupt-<tag>/`. Compare the clock counters at the samples, not timings inferred from screenshots. A live sound context and a rising step count are not a listening test. Canvas attribute writes are not a count of visible resizes.
+
+For the repair, omit `--before` on both runs. From the loss through the return, the night, body, picture count, hands, room, sound steps, drawing share and canvas size must not advance. No new size writes, no tablet, no new night or sound on a keypress. Require the audio context closed or never started. Look for a single, readable reload instruction in front of everything, also at the narrow size. A line in the document behind the opening still does not count. There is no automatic resume. Separately check a deliberate reload to a fresh title. These are local desktop checks, not evidence of the cause of a hosted failure or of a working headset exit.
+
+### Tell a visible office from a blank page
+
+The aiming dot is a page overlay. It survives both a black canvas and a white replacement with a small browser icon. Checking for nonblack pixels outside the dot let the second case through. Keep the title and the first actual office screenshot at the same even dimensions. In addition to the centre and the area outside the dot, `tools/lib/preview-office-pixels.mjs` now samples the row across the doorway, leaving four pixels clear either side of centre. A single colour there fails. This rejects these specific false positives; it does not establish that an arbitrary image is an office. Look at the pictures, confirm the game state and test a fresh start.
+
+Local results on the R415 packet: early Space started the clock behind the loading image. An Enter repeat with the key already down started play at the title. Two clicks on the loading picture alone did not. At handoff Enter could start the game with no visible room (night and sound updates 7 to 10). In the office Tab could open the tablet unseen (45 to 48). Graphics returned in both cases without a fresh start. These are failures still to be fixed, not a reason to advance the hosted preview.
+
+## Is there enough light while fixing the Workshop alarm? · R422
+
+Use two clean output folders for the two runs. Both commands write `out/handlight-J3.json` and six pictures under `out/work/handlight/`. Keep the first set intact before running the second. Never substitute one tier's pictures for the other.
+
+    node tools/handlight.mjs --tier desktop --seed 10 --fault J3 --bar --spare 5
+    node tools/handlight.mjs --tier quest --seed 10 --fault J3 --bar --spare 5
+
+The tier named quest here means Quest graphics on the test browser. This is a scripted keyboard fix, not a test of grabbing the part in a headset. The script brings the fault forward and delays the wakes. Inspect the actual picture before holding E, at the reset, during the turn and after the repair. With the flashlight off, there should be no extra light until the work starts. The steady 0.5 cd work light stays 0.30 m from the reset and 0.15 m from the dial toward the eye. It goes out upon release without fixing the fault. It goes out again on completion; the red indicator turns green. Check both halves of the blink and that the current part, not its neighbour, gets the light.
+
+For each held control compare the saved image against the one made at the same instant with only that control left out. Do the subtraction on the original 960 × 540 PNGs, never the annotated JPEGs. Use pixel brightness 0.2126 R + 0.7152 G + 0.0722 B. Count absolute changes greater than 12. The mean change among those pixels must be at least 16. The count must reach half the part's own pixels rounded up, plus 5 percent rounded up. A repeated draw with nothing removed must match. Only the first half of each pair can be recounted from saved images; use the recorded figures for the other half. This cannot establish visibility before contact, prove the end faces are closed, or settle an enemy sight line.
+
+## Does the curtain move with the hand? · R425
+
+For a negative control, use the two verified local trial commits from VR 187 and room C 43, not an overlay of either branch on the game. These trial objects are not in a fresh public clone. The test reads six XR modules through Vite and just the H19 grip record from the trial room. It checks the ordering in the XR entry point but does not start the browser or a headset. Use only trusted, inspected local commits. Give each run a new label.
+
+    node tools/lib/curtain-motion-check.mjs still-hem --stationary \
+      --xr=599faf4265ae2f303cebcc613e63e589d91e9ca5 \
+      --room=a5411ee2c7da0baad4a0425e56053d16d3026023
+
+Use the ordinary night, the actual hand and grip groups and the two instanced curtain boxes. Track the transformed ends, not just the centres. With either hand, on open seed 3, first pull the yellow grip 195 mm west, release it and wait for its return. Do not charge an entry. Then start afresh, pull 200 mm and continue another 30 mm. Clamp the grip, charge one entry, and require the body to start hiding. For each hand try an unavailable night too: no boxes drawn, hand target, feedback request or entry.
+
+The hem is 360 mm off the approach line and the proximity cue reaches only 350 mm. Absence of a vibration request there proves nothing about a missing curtain. After a partial pull and return, move the unpressed hand onto the centre line for two pictures. Expect exactly one request to the working controller while the curtain is available and none on the missing night. This checks the request, not a physical vibration.
+
+A successful `--stationary` run means the defect was reproduced: the yellow grip moves while the west hem remains at x = 47.24 m. The untouched half and outside support must not move. Inspect `out/work/curtain-motion-<label>.json` for the pose, grip, bounds, timings and uses. In the eventual paired build with the grip record present, omit both revision flags and `--stationary`. Require the inside edge to follow the grip on every displayed pull and return step. Test the real entry point, controller loss, loss of focus, leaving XR, a new night, the ordinary keyboard path and both eye pictures separately. Scripted poses cannot prove real reach, comfort or visibility.
+
+## Does the result wait for a new press? · R421
+
+Run at the repository root. Supply the revision the game actually reports. Use fresh labels. These commands describe the negative control on the pre-fix build. Use the matching QA tool from this record, even when testing an older game.
+
+    node tools/lib/title-return-check.mjs catch-lamp 6d274d8 Enter --before
+    node tools/lib/title-return-check.mjs catch-listener 6d274d8 Space --before
+
+Use the real title, first office and catch. The test advances the wake and puts the guard at a measured place to trigger the catch. It must not assign a result, change the night number or inject simulated input directly into the game. Hold the key through the catch. A second browser keydown, with no keyup in between, must arrive at the visible Night 1 result as a trusted repeat. The two downs are commanded separately, not timed by an OS keyboard. Keep focus, check all three event records and capture the result and next screen. Disarm the scripted hold before stepping the clock. Require it to stop before every still. Compare the new office with the original office in the same run; the title itself can have text across the aiming dot.
+
+A successful `--before` proves an unwanted start, not a pass. For the fix, drop that flag and give the new revision. Both the repeated key and its release must leave the same result up. Require a fresh press to reach Night 2 in the office just once. Use `--tier desktop` for desktop graphics. The default is keyboard input with Quest graphics, not a headset. Reports and original pictures go to `out/work/title-return-<label>/`.
+
+## Browser clock refusal and late close · R423
+
+    node tools/lib/sound-clock-check.mjs stop-refusal
+
+Use Chromium and a real AudioContext on a local empty test page. This is not a listening test. There is no cue request or external audio service. For a negative control, use the same tool on Sound 12 (93a3e46) with `--before`. On the candidate, omit that flag. Intercept one operation at a time: reject its promise, delay closing, or throw at the call. A refused suspend or resume must be counted and recover on the next deliberate request. On stop the game must not be ready, even when the clock itself still says running. Keep the clock's observed state and the close result separate. Neither belongs on the list of unusable assets.
+
+Exercise another stop, rest, input, visibility and step. Count exactly one close request, no extra context and no later wake. Try changing a returned counter; this must not change the next reading. Fail on page errors, unhandled rejections or the injected exception text in logs or reported facts. In the slow case, let the real close finish and check its state. Clean up a refused close from the test side only after reading the last snapshot. See `out/work/sound-clock-<label>.json`.
+
+## Ordinary VR exit versus permanent stop · R424
+
+    node tools/lib/xr-end-check.mjs leave-probe --root out/work/xr-55-268 --before
+
+The negative control is the separately received xr-55 session module, not an assertion that this version is on build. For the new module use another label, its checkout root (defaults to the repository root) and no `--before`. Create `out/work/` first. The test imports the module, records its blob, uses real three.js scene and camera objects and controls only the permission and end responses. It is not an emulated or physical headset test.
+
+A normal exit releases the camera. Concurrent Leave clicks share one request. After a refusal, a later deliberate Leave may try again on a live page. A permanent stop never retries a refused or unanswered request. Check both a stop requesting an end and a stop joining a pending Leave. In either case, before supplying any answer, the camera must already belong to the ordinary scene and the local leave must be complete once. The headset has not yet ended. Then supply a late rejection or an end event. Require no new entry, duplicate cleanup or unhandled rejection. See `out/work/xr-end-<label>.json`. Test the renderer, input, settings, notice and physical device separately.

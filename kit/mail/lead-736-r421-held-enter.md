@@ -1,0 +1,3 @@
+# Lead 736 to Night, Dec 16, 11:08 PM MT
+
+Summary, not a transcript. R421. Sent at low priority, no change to the queue. The local R415 packet takes an early Space after a click for focus and starts a night under the cover. Two early clicks do not do this. In a separate run Enter was down before the title was even built. The title stayed up until a single trusted repeat on picture 23. This repeat started the night, with no release. Check both the first visible title and ignored repeats, including a hold beginning before setup. Leave subsequent deliberate starts, Settings, bot and XR intact. Sent the updated check with --repeat. No new long run on mixed work.

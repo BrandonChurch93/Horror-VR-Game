@@ -10,6 +10,14 @@ import { N } from './numbers.js';
 
 // game: anything with onSounds(fn), fn(sounds, told, session) after every rules step (src/game/SOUNDS.md).
 // Returns { on, ready, facts(), level(v), rest(on), stop() }; the same thing is window.__sound, for tests and for the VR code.
+// stop() ends the sound for good, once: a second stop(), and a rest(), a key, a click, a step of the game or a page shown
+// again after it, do nothing at all (the sound's clock is closed, and a closed clock refuses to be stopped or started).
+// In facts(): `stopped` says that stop() was called; from that moment ready() is false, whatever the clock still says.
+// In facts(): `context` is always the clock's own state as the browser gives it ("running" for as long as it runs, also
+// after a stop whose close is slow or was refused); `clockClose` is the close that stop() asked: "none", "asked",
+// "closed" or "refused"; `clockRefusals` counts, for `resume`, `suspend` and `close`, how often the clock refused what
+// it was asked (a refused promise, or a throw at once). A refusal is counted and nothing more: it is never an error of
+// the page, its words are not kept, and nothing is asked again because of it. (`refused` is another thing: kept files.)
 // In facts(): `takes` lists the cues that play a kept take (a .wav of src/audio/kept/) in place of their stand-in, `takesRead`
 // says that every such file has been read, `refused` names the files that could not be taken, and why.
 // In facts(): `lateSteps` counts the steps whose work ended after the time they were played at, `echoes` the echo nodes made
@@ -42,6 +50,17 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
   if (typeof game.onScreen === 'function') game.onScreen((s) => { screen = s; });
   let resting = false;      // rest(true) was called: the game has stopped in a way its state does not say (a headset taken off)
   const lead = N.live.lead;
+  // The sound's clock is stopped, started and closed here only. A closed clock is left alone. A refusal is taken here,
+  // so that it is never an error of the page, and counted by what was asked (facts().clockRefusals): nobody is told
+  // more than the count, and nothing is asked again.
+  const refusals = { resume: 0, suspend: 0, close: 0 };
+  let closing = 'none';     // the close asked by stop(): 'none', 'asked', 'closed' when the clock said so, 'refused'
+  function ask(op) {
+    const no = () => { refusals[op]++; if (op === 'close') closing = 'refused'; };
+    try { const p = ctx[op](); if (p?.then) p.then(op === 'close' ? () => { closing = 'closed'; } : undefined, no); } catch { no(); }
+  }
+  const sleep = () => { if (ctx.state !== 'closed') ask('suspend'); };
+  const wake = () => { if (ctx.state !== 'closed') ask('resume'); };
   const phaseOf = () => game.phase;                              // 'title', 'night', 'caught', 'dawn' (src/game/game.js); undefined if the game does not say
 
   function start() {
@@ -54,11 +73,11 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
       raf = target.requestAnimationFrame(frame);
       timer = target.setInterval(() => { tick(false); if (warming) warming = sound.warm(N.live.echoes, 1) > 0; }, 1000 / N.live.follow);      // in a headset the page's own pictures may stop: the ear is followed all the same
     }
-    if (ctx.state === 'suspended' && !target.document?.hidden && !resting) ctx.resume();
+    if (ctx.state === 'suspended' && !target.document?.hidden && !resting) wake();
   }
   const gestures = ['pointerdown', 'keydown', 'touchend'];
   for (const g of gestures) target.addEventListener(g, start, { capture: true, passive: true });
-  const hidden = () => { if (!ctx) return; if (target.document.hidden) { if (held) letGo('hidden', 0.05); ctx.suspend(); } else if (!resting) ctx.resume(); };
+  const hidden = () => { if (stopped || !ctx) return; if (target.document.hidden) { if (held) letGo('hidden', 0.05); sleep(); } else if (!resting) wake(); };
   target.document?.addEventListener('visibilitychange', hidden);
 
   // the state the list leaves out: the two things in the hand, the lit rooms, the standing effects of faults
@@ -74,7 +93,7 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
   // is played at once.
   game.onSounds((sounds, told, sess) => {
     session = sess ?? session;
-    if (!sound || ctx.state !== 'running') return;
+    if (stopped || !sound || ctx.state !== 'running') return;
     const now = ctx.currentTime + lead, next = head + sound.dt;
     head = next - now > sound.dt / 2 ? Math.min(next, now + N.live.behind) : now;
     pictures = 0; held = true;
@@ -112,21 +131,24 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
 
   return target.__sound = {
     on: true,
-    ready: () => !!sound && ctx.state === 'running',
-    facts: () => ({ on: true, context: ctx ? ctx.state : 'not started', rate: ctx?.sampleRate ?? null, made, cues: bank.count(), takes: bank.kept(), takesRead: read, refused: bank.refused(), steps, level, phase: phaseOf() ?? null, ahead: ctx && head >= 0 ? Math.max(0, head - ctx.currentTime) : 0, lateSteps: late, warming: !!sound && warming, letGo: { ...let_ }, earMoves: moves, earSteps: stepMoves, ...(sound ? sound.facts() : {}) }),
+    ready: () => !stopped && !!sound && ctx.state === 'running',
+    facts: () => ({ on: true, context: ctx ? ctx.state : 'not started', rate: ctx?.sampleRate ?? null, made, cues: bank.count(), takes: bank.kept(), takesRead: read, refused: bank.refused(), steps, stopped, clockClose: closing, clockRefusals: { ...refusals }, level, phase: phaseOf() ?? null, ahead: ctx && head >= 0 ? Math.max(0, head - ctx.currentTime) : 0, lateSteps: late, warming: !!sound && warming, letGo: { ...let_ }, earMoves: moves, earSteps: stepMoves, ...(sound ? sound.facts() : {}) }),
     level(v) { level = Math.min(1, Math.max(0, v)); if (sound) sound.setLevel(level); },
     // For whoever knows the game has stopped when its state does not say so (the VR code, when the headset is taken
     // off): rest(true) lets every loop go and stops the sound's clock; rest(false) starts it again.
     rest(on) {
+      if (stopped) return;                                       // after stop() there is nothing to rest or to wake
       resting = !!on;
       if (!ctx) return;
-      if (resting) { if (held) letGo('rest', 0.05); ctx.suspend(); } else if (!target.document?.hidden) ctx.resume();
+      if (resting) { if (held) letGo('rest', 0.05); sleep(); } else if (!target.document?.hidden) wake();
     },
+    // Once, and for good: before the first key or click too (then no clock is ever made), and a second call does nothing.
     stop() {
+      if (stopped) return;
       stopped = true; target.cancelAnimationFrame(raf); target.clearInterval(timer);
       for (const g of gestures) target.removeEventListener(g, start, { capture: true });
       target.document?.removeEventListener('visibilitychange', hidden);
-      if (ctx) { sound.end(ctx.currentTime, 0.05); ctx.close(); }
+      if (ctx && ctx.state !== 'closed') { sound.end(ctx.currentTime, 0.05); closing = 'asked'; ask('close'); }
     },
   };
 }
