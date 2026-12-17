@@ -86,14 +86,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const s = {
     x: 0, z: 0, px: 0, pz: 0, yaw: Math.PI, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0, crouch: false,
     holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false,
-    held: null,
+    held: null, offer: -1,
   };
   let acc = null, useWas = false, hideFrom = null, hideT = 0, hideN = 0, flying = [];
   const freshAcc = () => ({ pace: 'still', sw: -1, hide: -1, leave: false, fix: -1, bumps: [], throws: [], lures: [] });
 
   function start() {
     Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
-      crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false, held: null });
+      crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false, held: null, offer: -1 });
     for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = 0; m.moved = false; m.broken = false; }
     acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; hideN = 0; flying = [];
   }
@@ -127,8 +127,10 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   let W = WORDS.keys;                          // the words of whatever fills the intent now (game.js sets them with the source)
   let byHand = null;                           // R301: (code) => is this fault fixed by the source's hand itself; null: none is
   let atEdge = null;                           // R333: (code) => is this hiding spot one the source's hand gets into and out of at its edge; null: none is
+  // R431: `offer` is the number (in makers, from 0) of the thing the prompt offers to pick up, and -1 with any other prompt or
+  // none. It is the very thing the pick-up line names, written where the line is made, so the words and the number cannot part.
   function promptFor(night) {
-    const f = s.focus;
+    const f = s.focus; s.offer = -1;
     if (s.phase === 'hidden') { const h = hides[s.hidden]; return `${h && atEdge?.(h.code) ? AT_EDGE(W, h.kind, true, s.holding >= 0) : W.use}: get out`; }
     if (s.phase !== 'free') return '';
     if (f?.kind === 'job') {
@@ -147,7 +149,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // the words name what is in the hand and, in brackets, the thing it came from (R68)
     const of = (m) => (m.takes ? `${m.takes} (${m.name})` : `(${m.name})`);
     if (s.holding >= 0) return `${W.grab}: throw ${of(makers[s.holding])}`;
-    const t = nearestThrowable(); if (t) return `${W.grab}: pick up ${of(t)}`;
+    const t = nearestThrowable(); if (t) { s.offer = t.i; return `${W.grab}: pick up ${of(t)}`; }
     return '';
   }
 

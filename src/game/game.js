@@ -30,13 +30,17 @@ export async function makeGame(o) {
   // and none where the page says so (o.settings === false: the Film setting); then nothing is read and the game is as it was.
   let store = null; try { store = globalThis.localStorage ?? null; } catch { /* a page that may keep nothing */ }
   const settings = brain || o.settings === false || !live.stage.settings ? null : makeSettings(live.stage.settings, store);
-  const keys = brain ? null : makeKeyboardMouse(canvas, { changed: () => { if (filler === keys) setSource(keys); }, hint: () => { if (filler === keys && phase === 'night') body.say(wordsOf(keys).look ?? ''); }, set: settings ? settings.get : null, hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, lightOff: () => live.stage.hide.lightOff !== false, seconds: () => live.player.hideEnter } });     // the keyboard and mouse: game.setSource(null) gives the intent back to them
+  // R431: the number of the thing the LAST PICTURE offered to pick up (the body's `offer` where the prompt was shown), or -1: no
+  // pick-up line was in that picture (another prompt, the tablet up on a flat page, no night). The keyboard and mouse read it at
+  // the event of a click (input.js). It is put back to -1 where a night starts and where the source changes.
+  let shownOffer = -1;
+  const keys = brain ? null : makeKeyboardMouse(canvas, { changed: () => { if (filler === keys) setSource(keys); }, hint: () => { if (filler === keys && phase === 'night') body.say(wordsOf(keys).look ?? ''); }, offer: () => shownOffer, set: settings ? settings.get : null, hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, lightOff: () => live.stage.hide.lightOff !== false, seconds: () => live.player.hideEnter } });     // the keyboard and mouse: game.setSource(null) gives the intent back to them
   let filler = brain ? makeBot({ sim, nav, body, skill: SKILLS[brain], rules: live }) : keys, seedNow = seed;
   const source = { get name() { return filler.name; }, start(sd) { seedNow = sd; filler.start?.(sd); }, stop() { filler.stop?.(); }, read: (b, ses) => filler.read(b, ses) };
   function setSource(next) {
     next ??= keys;
     if (brain || !next?.read) return false;
-    if (next !== filler) { if (phase === 'night') { filler.stop?.(); next.start?.(seedNow); } filler = next; }
+    if (next !== filler) { if (phase === 'night') { filler.stop?.(); next.start?.(seedNow); } filler = next; shownOffer = -1; }
     body.words(wordsOf(filler), byHandOf(filler), atEdgeOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
     return true;
   }
@@ -57,7 +61,7 @@ export async function makeGame(o) {
     session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain });
     session.onStep((s, t, ses) => { for (const fn of soundListeners) fn(s, t, ses); });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
-    T = 0; end = null; drop = 0; show('night');
+    T = 0; end = null; drop = 0; shownOffer = -1; show('night');
   }
   // the one line on how the night went
   function lineFor(M) {
@@ -184,6 +188,7 @@ export async function makeGame(o) {
     // body's own prompt, said and saidUntil are as they were; with no prompt shown the timed line shows alone.
     const promptShown = phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) ? b.prompt : '', saidNow = phase === 'night' && b.steps < b.saidUntil ? b.said : '';
     screens.prompt(promptShown); screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow);
+    shownOffer = promptShown !== '' ? b.offer : -1;                                            // R431: what this picture offers to pick up
     screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0, b.phase !== 'free' ? body.hides[b.hidden]?.kind : undefined);
     if (phase === 'caught') {
       const c = live.stage.catch, s = secs(T) + alpha * BODY_DT, who = end.who, eye = v.pos;
@@ -249,7 +254,7 @@ export async function makeGame(o) {
     state() { return session ? { phase, night: nightNo, caught: caught(), ...session.state() } : { phase, night: 0 }; },
     caught,
     // what is on the screen in words, for tests
-    screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, tabletWords: tablet.words(), tabletTiles: tablet.group.visible ? tablet.tiles() : null, tabletFace: tablet.face(), feed: { ...tablet.cost } }; },
+    screen() { return { phase, night: nightNo, nights, offer: shownOffer, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, tabletWords: tablet.words(), tabletTiles: tablet.group.visible ? tablet.tiles() : null, tabletFace: tablet.face(), feed: { ...tablet.cost } }; },
     log: () => tuning?.log() ?? null,
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({
