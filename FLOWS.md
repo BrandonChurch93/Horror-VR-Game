@@ -165,6 +165,24 @@ node tools/lib/preview-start-check.mjs original-back 7fb104e restored --before
 - In the old packet a missing reading and actual loss both leave the refresh message up while the counter advances. A quick restoration can report ready. The old cases must reproduce those behaviours. An exit of zero with `--before` is evidence of the defect, not a fix.
 - For a corrected packet repeat with its own short revision and new names, without `--before`. A missing diagnostic alone must not block the office. A loss during loading, even if restored early, must not claim readiness or start the night with incomplete graphics. Expect a clear retry message. Inspect the player-facing screen itself.
 
+### Read the reload instruction before a night starts · R415
+
+Use separate, unchanged production builds. The control is a build with the startup guard but without the new notice, such as 89ff414. The earlier 7fb104e build does not have that guard. Use the actual short revision from each compiled entry. Run from the project root, with fresh output names. Paths point to real directories under `out/work` or the current `dist`, never to a hosted game. Set OLD and NEW to the respective revisions, BEFORE and AFTER to their dist directories, PACKET to a separate local packet of NEW made with committed controls.
+
+```sh
+node tools/lib/loading-notice-check.mjs corner "$OLD" desktop "$BEFORE" --before
+node tools/lib/loading-notice-check.mjs warm "$NEW" desktop "$AFTER"
+node tools/lib/loading-notice-check.mjs returned "$NEW" quest "$AFTER" --narrow --restore
+node tools/lib/loading-notice-check.mjs grid "$NEW" desktop "$AFTER" --early
+node tools/lib/loading-notice-check.mjs retry "$NEW" desktop "$AFTER" --reload
+node tools/lib/loading-notice-check.mjs framed "$NEW" desktop "$PACKET" --embedded
+```
+
+- Read the report and PNGs under `out/work/notice-<name>/`. The browser loses its real WebGL context before the game says it is ready. The default intervenes during warm-up. For the first guard, hold the navigation grid request after the device check, wait for the loss event, then release the same request unmodified. Assert that warm-up did not begin. This is not a test of every startup failure.
+- Before the change the centred word “Loading” stays up and the small retry line is at the foot. Afterward require one alert, the same exact instruction written once, and no stale word. Check the actual pixels, not only the computed layout: every word has ink within the window, including after each resize. A trailing space that wraps by itself is not a visible line. Inspect the six images at full size. Quest here is a graphics setting, not an XR session.
+- Even when the browser returns the graphics on the next requested frame, neither click nor Enter should start a broken game. Both game counters stay at zero and there is no automatic reload. Expect one deliberate diagnostic for the loss, no uncaught errors or failed requests. In a sandboxed frame the opening photograph has its own refresh instruction in front of the game. Inspect the picture a player actually gets; the note underneath is not the visible instruction.
+- On the plain desktop page, reload once. Require the same build, a functioning title and no old notice. Open and close Settings. Press Enter once, inspect the office image and aiming dot, raise the tablet with Tab, press 4 and verify the chosen tile, caption and live picture. Press Tab again. Wait for the mesh and text to leave, not only for the key to change the player's state. Check the office pixels again. At 1280 × 720 the start lettering can cross the exact centre. Use the actual title with Settings open as the unobscured centre comparison. Also require more distinct colours across the office doorway outside the dot than across either title, both before and after using the tablet. Use the separate same-frame test for the embedded version.
+
 ### Reload the same page after an interrupted start
 
 Use `node tools/lib/preview-reload-check.mjs reload-missing 5ed8471c --missing` on that revision's local packet, substituting its real short revision if different. The first visit must lose graphics during loading and show the refresh instruction, with no game frames or claimed readiness. Reload that same embedded document once. Only this second visit gets a missing maximum viewport reading. Omit `--missing` for a normal second visit. Check the new navigation, title and first clicked view in `out/work/reload-<name>/`. Verify the version, requests, loss events, click, empty hands and absence of a second failure. Never deploy for this test.
