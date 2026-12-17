@@ -10,6 +10,9 @@
 //   --seed N                     the night (else the first one, found in Node, whose one fault is the fault tried)
 //   --tier quest | desktop       the setting (else the page's own)
 //   --once                       the led night only, not the second page with the hold that is not led
+//   --pace 2.3 | real            the hold that is not led: how many body steps of time the page is told from picture to picture
+//                                (else 2.3: not a whole number, so the pictures fall all through the body steps and the steps of
+//                                the rules, however slow the machine draws); real: the page's own time
 //
 // THE SUM, this check's own, apart from the game's. secs: the seconds of the fix; dt: one step of the rules; part i has the
 // share lo to hi of the count (0 to 1). w: the work of the picture, in the rules' seconds.
@@ -29,8 +32,9 @@
 // pictures all through the step, up to its last body step.
 //
 // What a test may do that a player cannot, and nothing else: `put` stands the player at a place, `set` changes rules numbers
-// before the night starts (one fault, early; the three wakes put off), `holdAt` leads the rules step by step, and with
-// --made `own` puts a made-up line on. These are not balanced nights.
+// before the night starts (one fault, early; the three wakes put off), `holdAt` leads the rules step by step, with --made
+// `own` puts a made-up line on, and the page of the hold that is not led is told a made-up time by its pictures (--pace).
+// These are not balanced nights.
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
@@ -45,6 +49,8 @@ const DT = rules.dt, TRIP = rules.stage.move.trip, FIRST = 12, EPS = 1e-9;
 const CODE = a.fault ? String(a.fault) : 'J7', job = map.jobs.find((j) => j.code === CODE);
 if (!job) throw new Error('the map has no fault ' + CODE);
 const MADE = a.made ? String(a.made).split(':').map(Number) : null;
+const PACE = a.pace === undefined ? 2.3 : String(a.pace) === 'real' ? null : Number(a.pace);
+if (PACE !== null && !(PACE > 0 && PACE <= 15)) throw new Error('--pace wants a number over 0 and no more than 15, or real');
 const dir = path.join(ROOT, 'out/work/handoff');
 fs.mkdirSync(dir, { recursive: true });
 const size = { width: 960, height: 540 }, T0 = Date.now();
@@ -178,7 +184,7 @@ function judge(all, clock) {
   const steps = [...byStep.keys()].sort((x, y) => x - y);
   const before = (r) => {                                   // the count before the step of this row
     if (byStep.has(r.step - 1)) return byStep.get(r.step - 1);
-    const m = steps.filter((s) => s < r.step).pop(); if (m === undefined) return null;
+    const m = steps.filter((s) => s < r.step).pop(); if (m === undefined) return r.worked < EPS ? 0 : null;   // the first step seen: nothing is counted yet, so nothing was before (a count never goes down)
     const d = r.worked - byStep.get(m);
     return Math.abs(d) < EPS ? r.worked : Math.abs(d - (r.step - m) * DT) < EPS ? r.worked - DT : null;   // nothing counted since, or every step counted
   };
@@ -235,7 +241,7 @@ try {
     const idle = []; for (let k = 0; k < 4; k++) { await L.stepOn(); idle.push(await G(() => window.__mine().map((g) => g.progress))); }
     const g = await G(() => window.__mine()), w = await L.worked();
     const want = parts.map((p, i) => (p.back ? 0 : kNew(i, w))), old = parts.map((p, i) => (p.back ? 0 : kOld(i, w)));
-    settled.push({ stop: s.what, handoff: s.handoff, worked: w, asked: s.at, stood: Math.abs(w - s.at) < EPS, atTheHeldStepItself: first.map((x) => r6(x.k)), theFourQuarters: idle.map((q) => q.map(r6)),
+    settled.push({ stop: s.what, handoff: s.handoff, part: s.part, worked: w, asked: s.at, stood: Math.abs(w - s.at) < EPS, atTheHeldStepItself: first.map((x) => r6(x.k)), theFourQuarters: idle.map((q) => q.map(r6)),
       got: g.map((x) => r6(x.progress)), want: want.map(r6), beforeR405: old.map(r6), value: g.map((x, i) => `${+x.value.toFixed(4)} ${unit(i)}`), valueBeforeR405: old.map((k, i) => `${+valueOf(i, k).toFixed(4)} ${unit(i)}`),
       differsFromBeforeR405: old.some((k, i) => Math.abs(k - want[i]) > 1e-9),
       ok: Math.abs(w - s.at) < EPS && g.every((x, i) => Math.abs(x.progress - want[i]) < 1e-9 && near(x.at, gripAt(parts[i], valueOf(i, want[i])), Math.max(1e-3, Math.min(2e-3, wayOf(parts[i]) / 10)))) && idle.slice(1).every((q) => q.every((k, i) => Math.abs(k - want[i]) < 1e-9)),
@@ -273,6 +279,14 @@ try {
   // ================= the hold that is not led: the key down from the first quarter second to the fix, pictures all through each step
   if (!a.once && !MADE) {
     const C = await open('not led');
+    // the page's time from here on: PACE body steps from picture to picture, whatever the machine took (the game and the
+    // recorder both ask requestAnimationFrame by its name at every picture)
+    if (PACE !== null) await C.G((n) => {
+      const raf = window.requestAnimationFrame.bind(window); let t = performance.now(), real = -1;
+      window.requestAnimationFrame = (cb) => raf((now) => { if (now !== real) { real = now; t += n * 1000 / 60; } cb(t); });
+      return true;
+    }, PACE);
+    await C.pictures(3);
     await C.tag('held'); await C.P.down('KeyE'); await C.G(() => window.__game.holdAt());
     const done = await C.page.waitForFunction((c) => window.__game.night().faults.find((q) => q.code === c).fixedAt >= 0, CODE, { timeout: WALL }).then(() => true, () => false);
     await C.P.pass(0.5); await C.P.up('KeyE'); await C.tag('fixed');
@@ -281,7 +295,7 @@ try {
     // per handoff: the pictures whose work lies in the quarter second before it and in the one after it
     const round = parts.slice(0, -1).map((p, i) => { const e = p.hi * SECS, b4 = work.filter((r) => r.w > e - DT && r.w <= e), af = work.filter((r) => r.w > e && r.w <= e + DT);
       return { handoffAt: e, picturesInTheQuarterBefore: b4.length, picturesInTheQuarterAfter: af.length, theNextPartBeforeIt: [...new Set(b4.map((r) => r6(r.k[i + 1])))].slice(0, 4), mostOfTheNextPartBefore: Math.max(0, ...b4.map((r) => r.k[i + 1])) }; });
-    say(`the hold that is not led, the key down to the end: every picture against the sum at the picture's own work, each part that stays to the last place (${JC.held} pictures, from ${JC.least.toFixed(3)} to ${JC.most.toFixed(3)} of the way through a step, ${JC.firstBodyStep} in the first body step of a step of the rules and ${JC.lastBodyStep} in the last)`,
+    say(`the hold that is not led${PACE === null ? '' : ` (the page told ${PACE} body steps of time to a picture)`}, the key down to the end: every picture against the sum at the picture's own work, each part that stays to the last place (${JC.held} pictures, from ${JC.least.toFixed(3)} to ${JC.most.toFixed(3)} of the way through a step, ${JC.firstBodyStep} in the first body step of a step of the rules and ${JC.lastBodyStep} in the last)`,
       done && JC.held >= 10 && JC.stayOff === 0 && JC.nonFinite === 0 && JC.gripOff === 0 && JC.clockOff === 0 && JC.noAlpha === 0 && JC.wentBack === 0 && work.length >= 6, { ...JC, worstStay: +JC.worstStay.toExponential(2), picturesWithWorkGoingOn: work.length, picturesNotPlacedForAMissingStep: JC.notPlaced });
     say('the hold that is not led: no later part is on its way in any picture whose work has not passed the handoff to it', round.every((q) => q.mostOfTheNextPartBefore === 0), { handoffs: round });
     if (parts.some((p) => p.back)) {
@@ -292,7 +306,7 @@ try {
     const c2 = []; { let was = 0; for (const r of run.rows) if (r.worked > was + EPS) { c2.push({ step: r.step, t: r.t, worked: r.worked }); was = r.worked; } }
     const down = run.keys.find((k) => k.type === 'keydown');
     say(`the hold that is not led: fixed ${SECS} s of the rules after the step before the first counted quarter second, the work whole`, done && Math.abs(f2.worked - SECS) < EPS && c2.length > 0 && Math.abs(f2.fixedAt - (c2[0].t - (c2[0].worked - DT) + SECS - DT)) < EPS, { fixedAt: f2.fixedAt, theFirstCountSeen: c2[0] ?? null, keyDownAt: down ?? null, countedStepsSeenInPictures: c2.length });
-    record.notLed = { judged: JC, handoffs: round, fixedAt: f2.fixedAt, clock: C.fixedClock };
+    record.notLed = { bodyStepsOfTimeToAPicture: PACE ?? 'the page\'s own time', judged: JC, handoffs: round, fixedAt: f2.fixedAt, clock: C.fixedClock };
     say('the page of the hold that is not led gave no error', C.errors.length === 0, { errors: C.errors.slice(0, 5) });
     await C.page.close();
   }
