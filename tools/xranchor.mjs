@@ -1,4 +1,4 @@
-// node tools/xranchor.mjs [--name NAME]      R413, the headset's half (the lead's mails 662, 678, 685, 689, 808, 810, 813).
+// node tools/xranchor.mjs [--name NAME]      R413, the headset's half (the lead's mails 662, 678, 685, 689, 808, 810, 813, 887).
 //
 // In Node, no browser and no headset: the real rules, body and session (src/game, src/sim), and the headset's own input, source,
 // hands, rig and way (src/xr) fed with made-up controller pictures, as tools/lib/action-reach-check.mjs feeds them. Both hands.
@@ -9,7 +9,8 @@
 //   it is, at the step of the grip, at every step it is carried and at the step it is let go; it is let go from there (a
 //   still hand: no rise); a throw has the speed and the way it had; a low hand stands it on the floor; a hand that is lost
 //   throws nothing and tells no place, comes back closed and keeps the thing, comes back open and lets it fall once, still;
-//   nothing is owed across the headset going off or the hands being changed over; a grip at the edge of the body's reach, and
+//   a letting-go that was due when the headset went off is made once, still, at the fresh hand at the first step back (mail
+//   887); nothing is owed across the hands being changed over; a grip at the edge of the body's reach, and
 //   between two things that lie side by side, takes what it was offered or nothing.
 // Lines: PASS or FAIL where there is a rule to hold; NOTE where a number is only measured. Ends `XR ANCHOR PAIR PASS` or
 // `XR ANCHOR PAIR FAIL` (exit 0 or 1). On a tree without the night's half it ends `XR ANCHOR ALONE ...`: only that the hand
@@ -308,19 +309,57 @@ try {
     line(null, 'nothing in the hand, the grip closes while the controller itself is gone (it tells no button): when it is back, closed and in reach, the grip is read as closing at that picture', C4b.filter((q) => q.bad === null).map((q) => `${q.hand}: holding ${q.took.join(' ')}, grips told ${q.grabs}`).join('; '));
 
     // the headset goes off and on with a letting-go owed; the hands are changed over with a thing held
-    const C5 = report.cases.exit = [];
-    for (const hand of HANDS) for (const kind of ['opened with a swing at a picture between two steps, then off and on', 'taken and let go between two steps (owed), then off and on']) {
-      const g = open(hand); atHome(g, O); const A = [O.x, 1.2, O.z], row = { hand, kind }; C5.push(row); g.watch.add(O.i);
-      const P = handAt(O, g.b);
-      if (kind.startsWith('opened')) { take(g, O); for (let k = 1; k <= 8; k++) g.picture({ at: [P[0], 1.2 - 3 * BODY_DT * (8 - k), P[2]], closed: k < 8, steps: k === 8 ? 0 : 1 }); }
-      else { g.picture({ at: P }); g.picture({ at: P }); g.picture({ at: P, closed: true, steps: 0 }); g.picture({ at: [P[0], P[1] + 0.05, P[2]], closed: false, steps: 0 }); const p = g.picture({ at: [P[0], P[1] + 0.05, P[2]], closed: false }); row.tookAtStep = p.after.holding; }
+    // (The lead's mail 887, the ruling under mail 885.) The same pictures as before, their answers kept. What is asked of them:
+    // with no body step between and the thing still the body's, the letting-go that was due is made once, still, at the fresh
+    // hand, and nothing else comes of it. Asked the same of any modules (--xr); a sample that is not there is a FAIL.
+    const C5 = report.cases.exit = [], STARTS5 = ['opened with a swing at a picture between two steps, then off and on', 'taken and let go between two steps (owed), then off and on'];
+    for (const hand of HANDS) for (const kind of STARTS5) {
+      const g = open(hand); atHome(g, O); const A = [O.x, 1.2, O.z], row = { hand, kind, bad: [] }; C5.push(row); g.watch.add(O.i);
+      const say = (ok, what) => { if (!ok) row.bad.push(what); };
+      const P = handAt(O, g.b), pre = [], swung = kind.startsWith('opened');
+      if (swung) { take(g, O); for (let k = 1; k <= 8; k++) pre.push(g.picture({ at: [P[0], 1.2 - 3 * BODY_DT * (8 - k), P[2]], closed: k < 8, steps: k === 8 ? 0 : 1 })); }
+      else { pre.push(g.picture({ at: P })); pre.push(g.picture({ at: P })); pre.push(g.picture({ at: P, closed: true, steps: 0 })); pre.push(g.picture({ at: [P[0], P[1] + 0.05, P[2]], closed: false, steps: 0 })); const p = g.picture({ at: [P[0], P[1] + 0.05, P[2]], closed: false }); pre.push(p); row.tookAtStep = p.after.holding; }
+      // before: what the body had, what the grip did, and that the opening had no step of its own
+      const last = pre[pre.length - 1], shut = pre[pre.length - (swung ? 2 : 3)], opening = swung ? last : pre[pre.length - 2];
+      row.before = { holding: g.b.holding, gripWasClosed: shut.after.grabHeld, gripOpen: last.after.grabHeld === false, closingSteps: shut.rows.length, openingSteps: opening.rows.length, swing: r6(opening.after.swing),
+        grabsToldAtTheStep: swung ? null : last.rows.filter((q) => q.grab).length, stepsOfTheLastPicture: last.rows.length, throws: pre.flatMap((p) => p.rows).filter((q) => q.throw).length, bodySteps: g.b.steps ?? null };
+      say(row.before.holding === O.i, 'before: the thing was not in the body\'s hand');
+      say(row.before.gripWasClosed === true && row.before.gripOpen, 'before: the grip was not closed and then open');
+      say(row.before.openingSteps === 0, 'before: the opening picture had a step');
+      if (swung) say(row.before.swing > 0, 'before: the hand opened with no swing');
+      else say(row.before.closingSteps === 0 && row.before.stepsOfTheLastPicture === 1 && row.before.grabsToldAtTheStep === 1 && row.tookAtStep === O.i, 'before: not taken at the one step after the grip closed and opened between two steps');
       const pulses = g.buzz.length; g.leave(); g.enter();
+      row.across = { bodySteps: g.b.steps ?? null, holding: g.b.holding };
+      say(Number.isInteger(row.before.bodySteps) && row.across.bodySteps === row.before.bodySteps, 'off and on: a body step between (or the body counts none)');
+      say(row.across.holding === O.i, 'off and on: the thing is no longer the body\'s');
       const after = []; for (let k = 0; k < 12; k++) after.push(g.picture({ at: [P[0], 1.1, P[2]], closed: false }));
-      const R = after.flatMap((p) => p.rows);
-      Object.assign(row, { throws: R.filter((q) => q.throw).length, holding: R[R.length - 1].holding, gripClosed: after[after.length - 1].after.grabHeld, drawn: after[after.length - 1].after.drawn, buzz: g.buzz.length - pulses, heldTold: R.filter((q) => q.held).length });
+      const R = after.flatMap((p) => p.rows), f = footOf([P[0], 1.1, P[2]], BOX), T = R.map((q) => q.things.find((t) => t.i === O.i) ?? null);
+      // the numbers the line before mail 887 was read from, kept as they were
+      Object.assign(row, { throws: R.filter((q) => q.throw).length, holding: R[R.length - 1]?.holding ?? null, gripClosed: after[after.length - 1]?.after.grabHeld ?? null, drawn: after[after.length - 1]?.after.drawn ?? null, buzz: g.buzz.length - pulses, heldTold: R.filter((q) => q.held).length });
+      row.samples = { want: 12, pictures: after.length, steps: R.length, ofTheThing: T.filter(Boolean).length, bodySteps: g.b.steps ?? null };
+      const whole = after.length === 12 && after.every((p) => p.rows.length === 1) && T.every(Boolean);
+      say(whole, 'a sample is missing');
+      if (!whole) continue;
+      say(row.samples.bodySteps === row.before.bodySteps + 12, 'the 12 pictures are not 12 steps by the body\'s own count');
+      const first = R[0], fall = (k) => f[1] - G * BODY_DT * BODY_DT * k * (k + 1) / 2;     // READ in src/game/body.js: from rest, vy -= g dt, y += vy dt
+      row.release = { throw: first.throw ? { dir: r6(first.throw.dir), speed: first.throw.speed } : false, told: r6(first.held), kept: r6(first.bodyHeld), freshFoot: r6(f), holding: first.holding };
+      say(!!first.throw && first.throw.speed === 0 && same3(first.held, f) && same3(first.bodyHeld, f) && first.holding === -1, 'first step back: not a letting-go at speed 0 from the foot under the fresh hand');
+      row.swings = after.map((p) => r6(p.after.swing));
+      say(row.swings.every((v) => v === 0), 'a swing from before');
+      row.fall = { y: T.map((t) => r6(t.y)), want: T.map((_, k) => r6(fall(k + 1))), sideMm: mm(Math.max(...T.map((t) => Math.hypot(t.x - f[0], t.z - f[2])))), riseMm: mm(Math.max(...T.map((t) => t.y)) - f[1]), inTheAir: T.filter((t) => t.air).length, broken: T.filter((t) => t.broken).length };
+      say(T.every((t, k) => t.air && !t.broken && Math.abs(t.x - f[0]) < EPS && Math.abs(t.z - f[2]) < EPS && Math.abs(t.y - fall(k + 1)) < EPS), 'the thing did not fall straight down from rest at every sample');
+      say(row.throws === 1, 'not one throw in the 12');
+      row.again = { grabsTold: R.filter((q) => q.grab).length, stepsHolding: R.filter((q) => q.holding !== -1).length, picturesHolding: after.filter((p) => p.after.holding !== -1).length };
+      say(row.again.grabsTold === 0 && row.again.stepsHolding === 0 && row.again.picturesHolding === 0, 'a grip told or the thing held again');
+      say(row.buzz === 0, 'a buzz');
+      row.hanging = { drawn: after.filter((p) => p.after.drawn !== -1).length, top: after.filter((p) => p.after.top).length, foot: after.filter((p) => p.after.foot).length, heldToldAfterTheFirst: R.slice(1).filter((q) => q.held).length, keptAfterTheFirst: R.slice(1).filter((q) => q.bodyHeld).length };
+      say(row.hanging.drawn === 0 && row.hanging.top === 0 && row.hanging.foot === 0 && row.hanging.heldToldAfterTheFirst === 0, 'something left hanging from the hand');
     }
-    line(C5.every((q) => q.throws === 0 && q.buzz === 0), 'the headset goes off and on with a letting-go owed (the hand opened with a swing at a picture before the step; or a thing taken and let go between two steps): no throw and no buzz from before, in the 12 pictures after', C5.map((q) => `${q.hand}: throws ${q.throws}, buzz ${q.buzz}`).join('; '));
-    line(null, 'after that the thing is still the body\'s (holding), drawn hanging from a hand whose grip is open, until the grip closes and opens: as a thing taken up with the keys is when the headset comes on. Not changed here; a ruling of the lead\'s if it is to fall', C5.map((q) => `${q.hand}: holding ${q.holding}, grip closed ${q.gripClosed}, drawn ${q.drawn}`).join('; '));
+    const all5 = C5.length === HANDS.length * STARTS5.length && HANDS.every((h) => STARTS5.every((k) => C5.filter((q) => q.hand === h && q.kind === k).length === 1)), short5 = (q) => `${q.hand}, ${q.kind.startsWith('opened') ? 'opened with a swing' : 'taken and let go'}`;
+    line(all5 && C5.every((q) => !q.bad.length), 'the headset goes off and on with a letting-go owed (the hand opened with a swing at a picture before the step; or a thing taken and let go between two steps), both hands (mail 887): before, the thing is in the body\'s hand and the grip, closed, is open, the opening with no step of its own; no body step across off and on; at the first step back the thing is let go once, at speed 0, from the foot under the fresh hand; no swing from before; in the 12 pictures after no other throw, no grip told, nothing held again, no buzz, nothing left hanging from the hand, the thing falling straight down from rest; every sample there',
+      `${C5.length} of ${HANDS.length * STARTS5.length} starts; ` + C5.map((q) => `${short5(q)}: ${q.bad.length ? q.bad.join(', ') : 'holds'}`).join('; '));
+    line(null, 'measured in those runs (before: holding, swing at the opening, the body\'s count of steps; across off and on: the count; the first step back: the throw and where from; the thing after 1 and 12 steps; in the 12: throws, buzz, steps a held place is told; at the end: holding, drawn)',
+      C5.map((q) => `${short5(q)}: before ${q.before.holding}, ${q.before.swing} m/s, ${q.before.bodySteps}; across ${q.across.bodySteps}; first ${q.release ? `${q.release.throw ? 'speed ' + q.release.throw.speed : 'no throw'} told ${JSON.stringify(q.release.told)} kept ${JSON.stringify(q.release.kept)} fresh foot ${JSON.stringify(q.release.freshFoot)}` : 'not read'}; thing y ${q.fall ? `${q.fall.y[0]}, ${q.fall.y[11]} (from rest ${q.fall.want[0]}, ${q.fall.want[11]})` : 'not read'}; throws ${q.throws}, buzz ${q.buzz}, held told ${q.heldTold}; holding ${q.holding}, drawn ${q.drawn}`).join('; '));
     const C6 = report.cases.handChange = [];
     for (const hand of HANDS) for (const closedNew of [false, true]) {
       const g = open(hand); atHome(g, O); const t = take(g, O), P = t.P, N = [P[0] + 0.2, 1.0, P[2] + 0.1];

@@ -153,18 +153,27 @@ export function makeWay({ scene, game, lookOut }) {
   // file has no say (no spot in front of the body or round it, or no left hand: the trigger does it as before).
   // hands: { left: { grip: [x, y, z] } } in the world, or null; flags.grab: the hand is closed now (its grip; with a thing
   // in the hand its trigger). It takes the edge at the step it closes, and not if it comes to the edge closed.
+  // (A TRIAL, the lead's mails 874/875; R432) The source tells what the hand did since the last step, in its order:
+  // flags.closed: it closed (a closing that may take the edge: of a grip seen open since its controller was gone, mail 827;
+  // of the trigger, a pull); flags.opened: it opened; flags.at: where the hand was, in the world, at the picture of that
+  // closing (null: it had no place); flags.grab: the level at this step. An opening ends a hold that was on, and a closing
+  // told with it may start another (up and down again between two steps). The edge is taken by a closing made in reach of
+  // it with the hand still in reach at this step: a closing made out of reach takes nothing when the hand is here by the
+  // step, and no level takes anything, whatever it was at the step before (in this session or in one that has ended).
+  // A caller that tells the level alone (`closed` not told at all: the checks of tools/lib) is answered as before, from
+  // the level at its last step (`was`) and flags.fresh; nothing in the page asks it that way.
   let was = false;
   function step(b, hands, flags) {
-    // flags.fresh false (the lead's mail 827): this closing is of a grip not seen open since its controller was wholly gone;
-    // it takes no edge, now or while it stays closed (open, then closed again, takes it)
-    const grab = !!flags?.grab, closed = grab && !was && flags?.fresh !== false; was = grab;
+    const told = !!flags && 'closed' in flags, grab = !!flags?.grab;
+    const closed = told ? !!flags.closed && grab : grab && !was && flags?.fresh !== false, opened = told && !!flags.opened; was = grab;
     const c = claims(b);
     if (!c) { cur = null; near = false; return null; }
     const hand = hands?.left?.grip ?? null;
     if (!hand) { near = false; c.held = false; return null; }
     near = far3(hand, at(c)) <= W.grip;
     if (!grab) { c.held = false; c.spent = false; return false; }
-    if (!c.held) { if (closed && near) c.held = true; else return false; }
+    if (opened) { c.held = false; c.spent = false; }
+    if (!c.held) { if (closed && near && (!told || (!!flags.at && far3(flags.at, at(c)) <= W.grip))) c.held = true; else return false; }
     if (c.spent) return false;
     const pulse = () => { c.spent = true; pulses++; last = { code: c.code, mode: c.mode, kind: c.kind, open: c.open, step: b.steps }; return true; };
     if (!c.open || !c.way) return pulse();                 // only taken; or shut for the night: the game says its own line
