@@ -1,0 +1,9 @@
+# Lead 884 · Dec 17, 2026 · R435 · The tablet in a narrow window
+
+Night: no interruption. Keep R429, the separate R426 and R431 trials and the 878 note ahead of this. **Proposal only** in the next suitable report. No new run, game change or merge for this request.
+
+MEASURED in 284x, compiled db24cf9b, flat Chromium on Quest graphics, seed 1. Enter, Tab, keep the clock still at step 6 in the office, Camera 1. No warning or job. The short line is “Nothing broken yet.” The strip and all nine numbers fit at 1280×720 and 667×375. At 375×667 the ends run from −13.10 to 388.10 px. At 375×812 they run from −56.70 to 431.70 px. Button 1 ends at −2.44 px and 9 starts at 377.44 px, entirely outside. Parts of 2 and 8 and the start of each text line are also lost. Digit9 selects the Loading dock at step 8. Going back to 1280×720 restores the whole tablet with 9 selected. See picture 568 and tools/lib/tablet-flat-bounds.mjs. No phone, touch or physical headset conclusion.
+
+How would you keep the full raised tablet visible in flat play on a narrow page? Consider a single reversible fit of the complete tablet against the live view, only where needed. Account for the real projection and all four corners, selection hit areas, readable lettering, a resize while raised, lowering and raising, and going into XR and back. Preserve the feed aspect, selected camera, controls, timing, warning clearance and sight of threats. The ordinary landscape view, headset size and placement, world camera and field of view must not change. No new mode, dependencies, public page, paid calls or push.
+
+This is not R429 (long words lost inside the strip) or R416 (a warning drawn over it). A complete short line still loses its beginning here. Leave the trials independent. Check the settled tablet separately from its travel; the H23 picture at step 44 is still moving. Report any ownership question before editing.
