@@ -304,6 +304,8 @@ const TWIN = async (ears) => {
 // ---- life: the whole life of the way in (src/audio/index.js): stop() ends it once and for good, and nothing after it
 // (a second stop, rest() either way, the page hidden and shown, a key, a click, a touch, steps of the game, a level)
 // may ask anything of the closed clock, start a timer or a picture, play a step, or leave a refused promise behind.
+// And where the clock itself refuses (made to by the check: a resume, a suspend, a close refused, a close held back),
+// the refusal is counted in facts().clockRefusals, nothing is asked again, and the clock is shown as it is.
 // The page counts what is asked: every timer set and cleared, every picture asked for, every suspend(), resume() and
 // close() of the sound's clock, every refused promise nobody took and every error. Nothing here waits on seconds: the
 // waits are pictures of the page, the state of the sound's clock, and a step's quarter second on the sound's own clock.
@@ -317,7 +319,20 @@ const LIFE = SETUP + `
   window.requestAnimationFrame = function (f) { L.rafs++; return ra(f); };
   window.addEventListener('unhandledrejection', (e) => L.refused.push(String(e.reason)));
   window.addEventListener('error', (e) => L.errors.push(String(e.message)));
-  for (const k of ['suspend', 'resume', 'close']) { const f = AC.prototype[k]; AC.prototype[k] = function () { L.asked[k]++; return f.call(this); }; }
+  // and the check can make the clock refuse: the next \`fail[k]\` asks of that kind are refused (a promise refused, the
+  // real clock not asked), the next \`throws[k]\` throw at once, and with \`slow\` the next close waits for release()
+  L.fail = { suspend: 0, resume: 0, close: 0 }; L.throws = { suspend: 0, resume: 0, close: 0 }; L.slow = false; L.release = null; L.said = 0;
+  for (const k of ['suspend', 'resume', 'close']) {
+    const f = AC.prototype[k];
+    AC.prototype[k] = function () {
+      L.asked[k]++;
+      if (L.throws[k] > 0) { L.throws[k]--; throw new DOMException('made to throw by the check: ' + k, 'InvalidStateError'); }
+      if (L.fail[k] > 0) { L.fail[k]--; return Promise.reject(new DOMException('made to fail by the check: ' + k, 'InvalidStateError')); }
+      if (k === 'close' && L.slow) { L.slow = false; return new Promise((yes, no) => { L.release = () => f.call(this).then(yes, no); }); }
+      return f.call(this);
+    };
+  }
+  for (const k of ['log', 'info', 'warn', 'error', 'debug']) { const f = console[k]; console[k] = function (...a) { L.said++; return f.apply(console, a); }; }
   window.__pics = (n) => new Promise((r) => { const f = () => (n-- > 0 ? ra(f) : r()); f(); });
   window.__until = (fn, most = 1800) => new Promise((r) => { const f = () => (fn() || most-- <= 0 ? r(!!fn()) : ra(f)); f(); });
   window.__state = (want) => window.__until(() => window.__ctx.state === want);
@@ -335,7 +350,8 @@ const LIFE = SETUP + `
   };
   window.__count = () => {
     const f = window.__live.sound.facts();
-    return { made: window.__made, state: window.__ctx ? window.__ctx.state : 'none', context: f.context, stopped: f.stopped ?? null, steps: f.steps, loops: f.loops ? f.loops.length : 0,
+    return { made: window.__made, state: window.__ctx ? window.__ctx.state : 'none', context: f.context, stopped: f.stopped ?? null, ready: window.__live.sound.ready(), clockClose: f.clockClose ?? null,
+      no: f.clockRefusals ?? { resume: -1, suspend: -1, close: -1 }, said: L.said, peak: window.__peak(), steps: f.steps, loops: f.loops ? f.loops.length : 0,
       played: JSON.stringify(f.played ?? {}), letGo: f.letGo, level: f.level, timers: L.timers, live: L.timers - L.cleared, rafs: L.rafs, asked: { ...L.asked }, refused: L.refused.slice(), errors: L.errors.slice() };
   };
   window.__top = async (n) => { let p = 0; for (let i = 0; i < n; i++) { await window.__steps(1); p = Math.max(p, window.__peak()); } return p; };
@@ -344,6 +360,8 @@ async function life() {
   const out = {}, err0 = errors.length;
   const same = (x, y) => x.asked.suspend === y.asked.suspend && x.asked.resume === y.asked.resume && x.asked.close === y.asked.close;
   const asked = (c) => `${c.asked.suspend} suspend, ${c.asked.resume} resume, ${c.asked.close} close`;
+  const none = (c) => c.no.resume === 0 && c.no.suspend === 0 && c.no.close === 0;
+  const no = (c) => `clockRefusals: resume ${c.no.resume}, suspend ${c.no.suspend}, close ${c.no.close}`;
   const clean = (...cs) => cs.every((c) => !c.refused.length && !c.errors.length);
   const bad = (...cs) => { const b = cs.flatMap((c) => [...c.refused, ...c.errors]); return b.length ? ': ' + b.slice(0, 2).join(' | ').slice(0, 200) : ''; };
   const started = async (p, n = 8) => {
@@ -374,7 +392,7 @@ async function life() {
     await p.evaluate(() => { const s = window.__live.sound; s.stop(); s.stop(); });
     const b = await later(p); await p.close();
     out.before = { a, b };
-    say({ ok: b.made === 0 && b.context === 'not started' && b.stopped === true && b.timers === a.timers && b.rafs === a.rafs && same(a, b) && b.asked.close === 0 && b.steps === 0 && !b.threw && clean(a, b),
+    say({ ok: b.made === 0 && b.context === 'not started' && b.stopped === true && b.ready === false && b.clockClose === 'none' && none(b) && b.timers === a.timers && b.rafs === a.rafs && same(a, b) && b.asked.close === 0 && b.steps === 0 && !b.threw && clean(a, b),
       name: 'life: stop() before the first key or click, twice: no sound clock is ever made, whatever comes after',
       detail: `after two stops, then rest(true), rest(false) twice over, the page hidden and shown, a key, a click, a touch, 4 steps, a level and a third stop, 30 pictures on: ${b.made} sound contexts made (state "${b.context}"), ${b.timers - a.timers} timers and ${b.rafs - a.rafs} pictures asked for by the sound, ${asked(b)} asked of a clock, ${b.steps} steps played, ${b.refused.length} refused promises, ${b.errors.length} errors${b.threw ? ', threw ' + b.threw : ''}${bad(a, b)}` });
   }
@@ -389,9 +407,9 @@ async function life() {
     });
     const c = await later(p); await p.close();
     out.active = { a, mid, b, c };
-    say({ ok: a.state === 'running' && a.loops > 0 && a.live === 1 && b.state === 'closed' && b.stopped === true && b.asked.close === 1 && b.asked.suspend === a.asked.suspend && b.asked.resume === a.asked.resume && b.live === 0 && b.rafs === mid.rafs && b.made === 1 && clean(a, b),
+    say({ ok: a.state === 'running' && a.loops > 0 && a.live === 1 && b.state === 'closed' && b.stopped === true && mid.ready === false && b.ready === false && b.clockClose === 'closed' && none(b) && b.asked.close === 1 && b.asked.suspend === a.asked.suspend && b.asked.resume === a.asked.resume && b.live === 0 && b.rafs === mid.rafs && b.made === 1 && clean(a, b),
       name: 'life: stop() while the night sounds, three times: the clock is closed once, the timer and the pictures of the sound end',
-      detail: `before: "${a.state}", ${a.loops} loops held, ${a.steps} steps played, ${a.live} timer running; after stop(), stop(), the clock closed, stop() and 30 pictures: "${b.state}", close() asked ${b.asked.close} time, ${b.live} timers running (${b.timers} set, ${b.cleared ?? b.timers - b.live} cleared), ${b.rafs - mid.rafs} pictures asked for by the sound since the first stop, ${b.refused.length} refused promises, ${b.errors.length} errors${bad(a, b)}` });
+      detail: `before: "${a.state}", ${a.loops} loops held, ${a.steps} steps played, ${a.live} timer running; after stop(), stop(), the clock closed, stop() and 30 pictures: "${b.state}", ready() false from the first stop on: ${!mid.ready && !b.ready}, the close "${b.clockClose}", close() asked ${b.asked.close} time, ${b.live} timers running (${b.timers} set, ${b.cleared ?? b.timers - b.live} cleared), ${b.rafs - mid.rafs} pictures asked for by the sound since the first stop, ${b.refused.length} refused promises, ${b.errors.length} errors${bad(a, b)}` });
     say({ ok: c.state === 'closed' && same(b, c) && c.made === 1 && c.timers === b.timers && c.live === 0 && c.rafs === b.rafs && c.steps === a.steps && c.played === a.played && !c.threw && clean(c),
       name: 'life: after that stop, rest(true) and rest(false), the page hidden and shown, a key, a click, a touch and steps of the game start nothing',
       detail: `rest(true), rest(false) twice over, hidden and shown, a key, a click, a touch, 4 steps, a level, a stop, 30 pictures on: the clock is "${c.state}" and was asked ${asked(c)} (as before: ${asked(b)}), ${c.made} context made in all, ${c.timers - b.timers} new timers, ${c.rafs - b.rafs} new pictures asked for, ${c.steps - a.steps} more steps played (${c.steps} as at the stop), no cue played again: ${c.played === a.played}, ${c.refused.length} refused promises, ${c.errors.length} errors${c.threw ? ', threw ' + c.threw : ''}${bad(c)}` });
@@ -456,12 +474,94 @@ async function life() {
         && r.rest.state === 'suspended' && r.rest.loops === 0 && r.rest.letGo.rest === 1 && r.rest.steps === r.shown.steps && r.woke.state === 'running' && r.woke.loops === n0
         && r.restShown.state === 'suspended' && r.hidWoke.state === 'suspended' && r.both.state === 'running' && r.both.loops === n0
         && r.blur.state === 'running' && r.blur.loops === n0 && same(r.both, r.z) && r.z.state === 'running' && r.z.loops === n0 && r.z.stopped === false
-        && r.z.level === r.a.level && r.top0 > 1e-3 && r.top1 > 1e-3 && r.z.made === 1 && r.z.live === 1 && r.z.asked.close === 0 && clean(r.z),
+        && r.z.ready === true && r.z.clockClose === 'none' && none(r.z) && r.z.level === r.a.level && r.top0 > 1e-3 && r.top1 > 1e-3 && r.z.made === 1 && r.z.live === 1 && r.z.asked.close === 0 && clean(r.z),
       name: 'life: with no stop, all goes on as before: hidden and shown, rest and wake, both at once, a lost focus; the loops go and come back, the level stays',
-      detail: `${n0} loops held; hidden: "${r.hid.state}", ${r.hid.loops} loops, a step then is not played; shown: "${r.shown.state}", ${r.shown.loops} loops 4 steps on; rest(true): "${r.rest.state}", ${r.rest.loops} loops; rest(false): "${r.woke.state}", ${r.woke.loops} loops 4 steps on; resting and shown again: "${r.restShown.state}"; hidden and told to wake: "${r.hidWoke.state}"; neither: "${r.both.state}", ${r.both.loops} loops; focus lost: "${r.blur.state}", ${r.blur.loops} loops, nothing asked of the clock; in all ${asked(r.z)}, ${r.z.made} context, ${r.z.live} timer running; level ${r.a.level} then ${r.z.level}; highest sample at the way out over 8 steps ${r.top0.toFixed(3)} at first, ${r.top1.toFixed(3)} at the end; ${r.z.refused.length} refused promises, ${r.z.errors.length} errors${bad(r.z)}` });
+      detail: `${n0} loops held; hidden: "${r.hid.state}", ${r.hid.loops} loops, a step then is not played; shown: "${r.shown.state}", ${r.shown.loops} loops 4 steps on; rest(true): "${r.rest.state}", ${r.rest.loops} loops; rest(false): "${r.woke.state}", ${r.woke.loops} loops 4 steps on; resting and shown again: "${r.restShown.state}"; hidden and told to wake: "${r.hidWoke.state}"; neither: "${r.both.state}", ${r.both.loops} loops; focus lost: "${r.blur.state}", ${r.blur.loops} loops, nothing asked of the clock; in all ${asked(r.z)}, none refused (${no(r.z)}), ${r.z.made} context, ${r.z.live} timer running; level ${r.a.level} then ${r.z.level}; highest sample at the way out over 8 steps ${r.top0.toFixed(3)} at first, ${r.top1.toFixed(3)} at the end; ${r.z.refused.length} refused promises, ${r.z.errors.length} errors${bad(r.z)}` });
+  }
+  // 7. the clock refuses to start again (rest(false), and the page shown): counted, taken, not asked again; the next wake works
+  {
+    const p = await open('', LIFE); await started(p);
+    const r = await p.evaluate(async () => {
+      const s = window.__live.sound, C = window.__count, L = window.__life, o = {};
+      o.a = C();
+      s.rest(true); await window.__state('suspended'); o.rested = C();
+      L.fail.resume = 1; s.rest(false); await window.__pics(30); window.__step(); o.no1 = C();
+      s.rest(false); await window.__state('running'); await window.__steps(4); o.back = C();
+      window.__hide(true); await window.__state('suspended'); o.hid = C();
+      L.fail.resume = 1; window.__hide(false); await window.__pics(30); o.no2 = C();
+      window.__hide(true); window.__hide(false); await window.__state('running'); await window.__steps(4); o.z = C();
+      return o;
+    });
+    await p.close(); out.noResume = r;
+    const n0 = r.a.loops;
+    say({ ok: n0 > 0 && r.no1.state === 'suspended' && r.no1.context === 'suspended' && r.no1.ready === false && r.no1.no.resume === 1 && r.no1.asked.resume === r.rested.asked.resume + 1 && r.no1.asked.suspend === r.rested.asked.suspend && r.no1.steps === r.rested.steps
+        && r.back.state === 'running' && r.back.loops === n0 && r.back.asked.resume === r.no1.asked.resume + 1
+        && r.no2.state === 'suspended' && r.no2.ready === false && r.no2.no.resume === 2 && r.no2.asked.resume === r.hid.asked.resume + 1 && r.no2.asked.suspend === r.hid.asked.suspend
+        && r.z.state === 'running' && r.z.ready === true && r.z.loops === n0 && r.z.no.resume === 2 && r.z.no.suspend === 0 && r.z.no.close === 0 && r.z.clockClose === 'none' && r.z.made === 1 && r.z.live === 1 && r.z.asked.close === 0 && r.z.said === r.a.said && r.z.level === r.a.level && clean(r.z),
+      name: 'life: a clock that refuses to start again (after a rest, after the page is shown) is counted and left alone; the next wake starts it',
+      detail: `resume made to fail once at rest(false): the clock stays "${r.no1.state}" (facts say "${r.no1.context}", ready() ${r.no1.ready}), ${no(r.no1)}, resume asked ${r.no1.asked.resume - r.rested.asked.resume} time in 30 pictures and suspend ${r.no1.asked.suspend - r.rested.asked.suspend} (nothing asked again), a step then is not played; the next rest(false): "${r.back.state}", ${r.back.loops} of ${n0} loops 4 steps on; made to fail once when the page is shown: "${r.no2.state}", ${no(r.no2)}, resume asked ${r.no2.asked.resume - r.hid.asked.resume} time; shown again: "${r.z.state}", ${r.z.loops} loops; ${r.z.made} context, ${r.z.live} timer, ${r.z.said - r.a.said} lines written to the console, level ${r.z.level}, ${r.z.refused.length} refused promises nobody took, ${r.z.errors.length} errors${bad(r.z)}` });
+  }
+  // 8. the clock refuses to stop (a promise refused; a throw at once; when the page is hidden): counted, taken, not masked
+  {
+    const p = await open('', LIFE); await started(p);
+    const r = await p.evaluate(async () => {
+      const s = window.__live.sound, C = window.__count, L = window.__life, o = { threw: '' };
+      o.a = C();
+      L.fail.suspend = 1; s.rest(true); await window.__pics(30); o.no1 = C();
+      s.rest(false); await window.__steps(4); o.b = C();
+      L.throws.suspend = 1; try { s.rest(true); } catch (e) { o.threw = String(e); } await window.__pics(30); o.no2 = C();
+      s.rest(false); await window.__steps(4); o.c = C();
+      L.fail.suspend = 1; window.__hide(true); await window.__pics(30); o.no3 = C();
+      window.__hide(false); await window.__steps(4); o.z = C();
+      return o;
+    });
+    await p.close(); out.noSuspend = r;
+    const n0 = r.a.loops;
+    say({ ok: n0 > 0 && r.no1.state === 'running' && r.no1.context === 'running' && r.no1.loops === 0 && r.no1.no.suspend === 1 && r.no1.asked.suspend === r.a.asked.suspend + 1 && r.no1.asked.resume === r.a.asked.resume
+        && r.b.state === 'running' && r.b.loops === n0 && !r.threw && r.no2.state === 'running' && r.no2.context === 'running' && r.no2.no.suspend === 2 && r.no2.asked.suspend === r.b.asked.suspend + 1 && r.c.loops === n0
+        && r.no3.state === 'running' && r.no3.context === 'running' && r.no3.no.suspend === 3 && r.no3.asked.suspend === r.c.asked.suspend + 1
+        && r.z.state === 'running' && r.z.loops === n0 && r.z.no.suspend === 3 && r.z.no.resume === 0 && r.z.no.close === 0 && r.z.clockClose === 'none' && r.z.made === 1 && r.z.live === 1 && r.z.asked.close === 0 && r.z.said === r.a.said && r.z.level === r.a.level && clean(r.z),
+      name: 'life: a clock that refuses to stop (at a rest, by a throw, when the page is hidden) is counted and shown as it is, still running',
+      detail: `suspend made to fail once at rest(true): the clock is "${r.no1.state}" and the facts say "${r.no1.context}" (not masked), ${r.no1.loops} loops (let go all the same), ${no(r.no1)}, suspend asked ${r.no1.asked.suspend - r.a.asked.suspend} time in 30 pictures (not asked again); rest(false): ${r.b.loops} of ${n0} loops 4 steps on; made to throw at once: rest(true) threw nothing: ${!r.threw}, "${r.no2.context}", ${no(r.no2)}; made to fail when hidden: "${r.no3.context}", ${no(r.no3)}; shown: "${r.z.state}", ${r.z.loops} loops; ${r.z.made} context, ${r.z.live} timer, ${r.z.said - r.a.said} lines written to the console, level ${r.z.level}, ${r.z.refused.length} refused promises nobody took, ${r.z.errors.length} errors${bad(r.z)}` });
+  }
+  // 9. the clock refuses to close: stopped all the same, counted, not asked again, and shown as it is
+  {
+    const p = await open('', LIFE); await started(p);
+    const a = await p.evaluate(() => window.__count());
+    const [mid, b, still] = await p.evaluate(async () => {
+      const s = window.__live.sound; window.__life.fail.close = 1; s.stop(); const m = window.__count();
+      const q = await window.__until(() => window.__peak() < 1e-3); s.stop(); await window.__pics(30);
+      return [m, window.__count(), q];
+    });
+    const c = await later(p); await p.close();
+    out.noClose = { a, mid, b, still, c };
+    say({ ok: a.state === 'running' && a.loops > 0 && mid.ready === false && mid.stopped === true && b.state === 'running' && b.context === 'running' && b.ready === false && b.clockClose === 'refused' && b.no.close === 1 && b.no.resume === 0 && b.no.suspend === 0
+        && b.asked.close === 1 && b.live === 0 && b.rafs === mid.rafs && b.loops === 0 && still && c.asked.close === 1 && same(b, c) && c.context === 'running' && c.ready === false && c.clockClose === 'refused' && c.no.close === 1
+        && c.steps === a.steps && c.played === a.played && c.timers === b.timers && c.rafs === b.rafs && c.made === 1 && c.said === a.said && !c.threw && clean(a, b, c),
+      name: 'life: a clock that refuses to close: the sound is stopped all the same, the refusal counted, the close not asked again, the clock shown as it is',
+      detail: `close made to fail once at stop(): at once ready() ${mid.ready}; after a second stop() and 30 pictures the clock is "${b.state}" and the facts say "${b.context}" (not masked), the close "${b.clockClose}", ${no(b)}, close() asked ${b.asked.close} time, ${b.live} timers running, ${b.rafs - mid.rafs} pictures asked for by the sound, ${b.loops} loops, the way out under 0.001: ${still}; then both rests, hidden and shown, a key, a click, a touch, 4 steps, a level, a stop, 30 pictures: asked ${asked(c)} (as before: ${asked(b)}), ${c.steps - a.steps} more steps played, ${c.timers - b.timers} new timers, ready() ${c.ready}, ${c.said - a.said} lines written to the console, ${c.refused.length} refused promises nobody took, ${c.errors.length} errors${c.threw ? ', threw ' + c.threw : ''}${bad(a, b, c)}` });
+  }
+  // 10. the close is slow: from stop() on the sound is not ready and does nothing, while the clock still says that it runs
+  {
+    const p = await open('', LIFE); await started(p);
+    const r = await p.evaluate(async () => {
+      const s = window.__live.sound, C = window.__count, L = window.__life, o = {};
+      o.a = C();
+      L.slow = true; s.stop(); o.mid = C();
+      await window.__steps(4); s.rest(true); s.rest(false); window.__hide(true); window.__hide(false); s.stop();
+      window.dispatchEvent(new Event('pointerdown')); await window.__pics(30); o.held = C();
+      L.release(); await window.__state('closed'); await window.__pics(5); o.z = C();
+      return o;
+    });
+    await p.close(); out.slowClose = r;
+    say({ ok: r.a.state === 'running' && r.a.ready === true && r.mid.state === 'running' && r.mid.context === 'running' && r.mid.ready === false && r.mid.stopped === true && r.mid.clockClose === 'asked' && r.mid.asked.close === 1
+        && r.held.state === 'running' && r.held.context === 'running' && r.held.ready === false && r.held.clockClose === 'asked' && same(r.mid, r.held) && r.held.steps === r.a.steps && r.held.played === r.a.played && r.held.live === 0 && r.held.rafs === r.mid.rafs && r.held.timers === r.mid.timers && r.held.made === 1
+        && r.z.state === 'closed' && r.z.context === 'closed' && r.z.clockClose === 'closed' && r.z.ready === false && same(r.mid, r.z) && none(r.z) && r.z.said === r.a.said && clean(r.z),
+      name: 'life: a slow close: from stop() on the sound is not ready and plays nothing, the clock is shown running until it has closed',
+      detail: `the close held back by the check: at stop() ready() ${r.mid.ready} (before: ${r.a.ready}), the facts say "${r.mid.context}", the close "${r.mid.clockClose}"; 4 steps, both rests, hidden and shown, a stop, a click and 30 pictures on: still "${r.held.context}", "${r.held.clockClose}", ready() ${r.held.ready}, asked ${asked(r.held)} (as at the stop: ${asked(r.mid)}), ${r.held.steps - r.a.steps} more steps played, ${r.held.live} timers running, ${r.held.rafs - r.mid.rafs} pictures asked for by the sound; the close let through: "${r.z.context}", the close "${r.z.clockClose}", ${no(r.z)}, ${r.z.said - r.a.said} lines written to the console, ${r.z.refused.length} refused promises nobody took, ${r.z.errors.length} errors${bad(r.z)}` });
   }
   const mine = errors.slice(err0);
-  say({ ok: !mine.length, name: 'life: the browser itself reports no error and no refused promise in any of these six pages', detail: mine.length ? mine.slice(0, 4).join(' | ').slice(0, 400) : 'none (the test browser\'s own list of page errors, which takes in a promise refused and not taken, and of errors written to its console)' });
+  say({ ok: !mine.length, name: 'life: the browser itself reports no error and no refused promise in any of these ten pages', detail: mine.length ? mine.slice(0, 4).join(' | ').slice(0, 400) : 'none (the test browser\'s own list of page errors, which takes in a promise refused and not taken, and of errors written to its console)' });
   results.life = out;
 }
 async function twin() {
