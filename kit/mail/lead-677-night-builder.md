@@ -1,0 +1,3 @@
+# Lead 677 to Night · Dec 16, 5:52 PM MT
+
+Summary. R413: Night supplies the first half for paired testing, not for unilateral activation. Real height in metres (0.30 for box), air from the live flight list and optional held world position at the foot on each fixed step including release. No held means no change. Check the floor, pickup, controller loss, invalid or stale input, reset, drop, moving throw, landing, repeat and a trace without held. Report the change to range and impact time without changing velocity. No other owner's edits. R408 after Play's contract: one shape across states and the exclusive N12 copy or fallback, including a late load while held, both cart states and reset. No interruption to the agreed order.
