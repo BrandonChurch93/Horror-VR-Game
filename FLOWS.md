@@ -266,6 +266,13 @@ Use the real title, first office and catch. The test advances the wake and puts 
 
 A successful `--before` proves an unwanted start, not a pass. For the fix, drop that flag and give the new revision. Both the repeated key and its release must leave the same result up. Require a fresh press to reach Night 2 in the office just once. Use `--tier desktop` for desktop graphics. The default is keyboard input with Quest graphics, not a headset. Reports and original pictures go to `out/work/title-return-<label>/`.
 
+To check the actual production output, build it first, use the short revision embedded in the game and choose two unused labels:
+
+    node tools/lib/title-return-check.mjs return-lamp "$(git rev-parse --short HEAD)" Enter --dist
+    node tools/lib/title-return-check.mjs return-ear "$(git rev-parse --short HEAD)" Space --dist
+
+The view pans behind the result even when the night is stopped. Compare the original PNGs at the same body time: returned against repeat, then held against up. Within each pair, time, body step and image digest must agree exactly. Between those pairs advance three times, then twice after release. Throughout, require the same visible result text, night number and rule step, a clear view and no settings panel. Only a fresh press may reach the office. Require a second reading with the same new night number and a later rule step. A changed background across different times is not a reason to accept or reject a key. Preserve any incomplete run.
+
 ## Browser clock refusal and late close · R423
 
     node tools/lib/sound-clock-check.mjs stop-refusal
@@ -315,3 +322,13 @@ The following uses the actual before and after modules from local Git history wi
     node tools/lib/way-cue-check.mjs edge-pair 7a88b337e5791977ae0356f49ea6d5dce01fd6dd ebc03ecf5bb195d8a8c29beb84a190999aabf985
 
 Expect 368 paired cases across 23 places, normal rooms and `rooms=0`, both flashlight hands, and entry, shut, exit and approach. At 2,576 stages compare the gestures and visible objects, allowing only the verified direction flag and bar transform on the outside of H16 in the furnished museum. Check `out/work/way-cue-<label>.json`. A repeated bad hold at a missing cover can be unchanged in both versions. Use the separate cover test to check that defect. Neither the module comparison nor emulation measures real headset comfort.
+
+### Does a missing curtain or coat rail still give the hand something to pull? · R396 and R397
+
+Do not relax the one-file check for the wolf door. This separate test requires a clean checkout of the proposed three-file XR change, the previous revision in local Git history and the usual local dependencies and map distances. Invoke this record's checker by its full path from the candidate root if it is not in the candidate. Supply both full revisions and a new label. The unchanged inputs must match, including the room index. The tools directory may contain new tests.
+
+    node "$CHECKS/cover-cue-check.mjs" missing-pair "$BEFORE" "$CANDIDATE"
+
+Set CHECKS to the absolute path of tools/lib containing this check. It loads each unchanged copy of way.js from Git with the other inputs held fixed. Compare entry, refusal, exit, passing an open place and passing a shut one at all 23 places, with either flashlight hand, in furnished and plain rooms. In the 460 pairs (2,668 observed stages per version), only passing or facing a shut H19 or H21 may differ. Expect no shape to grip and no hold on an absent covering. All 20 H16 cases, including the upright cue, must still match. See out/work/cover-cue-&lt;label&gt;.json.
+
+This is not a test of headset pixels or vibration. Check both controller paths separately with cover-reach-check.mjs. Preserve the locked but present H1 grip and the refused entry. Also run xrhands with --hides and the repair regression on the candidate. Compare the actual three XR files and their integration before accepting it.
