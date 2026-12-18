@@ -60,14 +60,64 @@ OWN_FURNITURE = ('rack_n0', 'rack_n1', 'rack_n2', 'rack_n3', 'rack_s0', 'rack_s1
 # in its way, the game lights it from the room's air, and shown it is a draw call of its own.
 SHAPES = ('crate_listener',)
 
+# ---- THE WHEEL VALVE OF THE WATER PIPE (fault J4: 'A pipe bursts'; 'Turn the wheel valve shut with both hands'; the
+# lead's mail 455 of Dec 15, 2026: the wheel is the loose part that the fix moves, in the form of the list `move`
+# in the room's record). The branch of the pipe dropped through the night's fault box; the night leaves that box
+# out now (OWN_THINGS). On the branch, where the box stood, stands THE VALVE, part of the room (pieces(R), its last
+# lines): a body round the branch, its front 17 cm off the wall where the night's box had its own, a stem out of
+# that front, and over the body a tag plate clamped on the branch; all in the room's painted metal, no draw call
+# more. THE WHEEL (`valve_wheel`, LOOSE below) is a loose shape on the end of the stem, flat on the wall's plane:
+# the night shows it and poses it, and keeps its red tell-tale as a flat mark on the tag plate. No lamp, no glow,
+# no water: the water is the night's. Plain shapes all.
+VALVE = (16.4, 0.15)               # the valve's middle along the north wall, and the wall's face (it looks south, into the room): the map's point of J4
+V_UP = 1.25                        # the wheel's middle over the floor
+V_FRONT = 0.17                     # the front of the valve's body and of the tag plate, off the wall
+V_WHEEL = 0.24                     # the wheel's plane, off the wall
+W_R, W_TUBE = 0.16, 0.014          # the wheel: its radius to the outside of the rim; the radius of the rim's tube
+W_TURN = 120.0                     # a third of a turn shuts it
+TELL = (VALVE[0], 1.53, round(VALVE[1] + V_FRONT, 4))                          # the night's red tell-tale: a flat mark on the tag plate, clear over the wheel
+# The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J4. `tell` and `face`:
+# where the tell-tale goes and the way the wall faces there (south, into the room). `move`: the one part the hands
+# move, a turn in degrees about the wheel's own z through its origin (the stem's line, out of the wall),
+# right-handed: built shut (0); while the fault is on it stands open, W_TURN against the clock for one who looks at
+# the wall, and the fix turns it shut with the clock. `grip`: a point the hand takes, in the part's own space with
+# the part at `from`: the rim's west side, to the left of one who looks at the wall.
+OWN_THINGS = ({'code': 'J4', 'tell': list(TELL), 'face': [0, 1],
+               'move': [{'body': 'valve_wheel', 'kind': 'turn', 'axis': 'z', 'from': W_TURN, 'to': 0.0, 'grip': [round(-(W_R - W_TUBE), 4), 0.0, 0.0]}]},)
+
+
+def valve_wheel(R):
+    """The wheel of the valve (fault J4), a loose shape about the line it turns about (its own z through its origin,
+    the stem's line, out of the wall into the room), built shut, flat on its own x-y plane: a rim of sixteen
+    straight lengths of tube, 0.32 m across to its outside, four spokes from the hub to the rim, one of them
+    upright, and a hub on the stem's end. One part, the rough rooms' painted metal. It carries no light."""
+    import math
+    m, tube, rr = 'wheel__metal', R['tube'], W_R - W_TUBE
+    n = 16
+    ring = [(rr * math.cos(2 * math.pi * i / n), rr * math.sin(2 * math.pi * i / n), 0.0) for i in range(n)]
+    for i in range(n):
+        tube(m, ring[i], ring[(i + 1) % n], W_TUBE, 6, '')                         # the rim
+    for k in range(4):
+        c, sn = math.cos(math.pi / 2 * k + math.pi / 2), math.sin(math.pi / 2 * k + math.pi / 2)
+        tube(m, (0.022 * c, 0.022 * sn, 0.0), (rr * c, rr * sn, 0.0), 0.009, 6, '')   # a spoke
+    tube(m, (0.0, 0.0, -0.02), (0.0, 0.0, 0.014), 0.026, 10, 'ab')                 # the hub
+
+
+# The room's place for the wheel (README, LOOSE): the map's code of the thing, its map point, the height of its
+# origin, and its turn about the upright: 0, so that the wheel's own z points south, out of the wall into the room,
+# and its own x east, to the right of one who looks at the wall.
+WHEEL_PLACE = {'name': 'valve_wheel', 'make': valve_wheel, 'place': [{'code': 'J4', 'x': VALVE[0], 'z': round(VALVE[1] + V_WHEEL, 4), 'rot': 0.0, 'y': V_UP}], 'stand_ins': []}
+
 
 def pieces(R):
     """The water pipe of the fault J4 (the map's job: 'A pipe bursts', 'Turn the wheel valve shut with both hands'),
     on the north wall where the game stands its fault box (0.34 by 0.44 by 0.34 m, middle on the wall's face at
     1.25 m, with its tell-tale): a main along the whole wall at 3.0 m, in six lengths with a collar at each joint and
     a bracket under each length, and a branch that drops from a tee over the box, through it, to the floor. All of it
-    is the room's painted metal: no part more. The wheel valve, the tell-tale and the water stay the game's. The
-    pipe is whole: the split is there only on a night when the pipe has burst, so it is not joined into this file
+    is the room's painted metal: no part more. Since the lead's mail 455 of Dec 15, 2026 the night leaves its box
+    out (OWN_THINGS at the head of this file): the valve that stands on the branch now is the last piece of this
+    function, its wheel is a loose shape (LOOSE), and the tell-tale is the night's flat mark on the valve's tag
+    plate. The water stays the game's. The pipe is whole: the split is there only on a night when the pipe has burst, so it is not joined into this file
     (the lead's order of Dec 12, 1:48 PM MT)."""
     S, tube = R['S'], R['tube']
     job = next(j for j in R['M']['jobs'] if j['code'] == 'J4')
@@ -317,6 +367,19 @@ def pieces(R):
     # `crate` wears: nothing shaped, nothing added.
     plain_block(R, 'crate_listener', 'crate_listener')
 
+    # ---- the valve of the water pipe (fault J4; see the head of this file), on the branch where the night's fault
+    # box stood: a body round the branch, 14 cm wide and 18 cm high, from 5 cm off the wall to 17 cm; a square stem
+    # out of its front to the wheel's hub; and over the body, clear over the wheel's rim, a tag plate 14 cm wide and
+    # 10 cm high clamped on the branch, its front level with the body's. The wheel is a loose shape (LOOSE). These
+    # are the last pieces of the room, and blocks all (no tube: the builder gives every tube its place on the scan
+    # by counting them): every piece before them wears its scan where it wore it.
+    j = next(q for q in R['M']['jobs'] if q['code'] == 'J4')
+    assert abs(j['wx'] - VALVE[0]) < 1e-9 and abs(j['wy'] - VALVE[1]) < 1e-9 and j['y'] > j['wy'], 'the valve (and the loose wheel, LOOSE) is placed by the numbers at the head of this file, and the map says otherwise'
+    vx, vw = VALVE
+    S.box('metal', vx - 0.07, V_UP - 0.09, vw + 0.05, vx + 0.07, V_UP + 0.09, vw + V_FRONT)                    # the body
+    S.box('metal', vx - 0.012, V_UP - 0.012, vw + V_FRONT, vx + 0.012, V_UP + 0.012, vw + V_WHEEL - 0.02, 'zZ')  # the stem
+    S.box('metal', vx - 0.07, TELL[1] - 0.05, vw + 0.07, vx + 0.07, TELL[1] + 0.05, vw + V_FRONT)              # the tag plate
+
 
 def plain_block(R, shape, fid):
     """The map's piece of furniture `fid` as the builder's own plain block (pipeline/blender/room.py, rough_furniture:
@@ -344,4 +407,5 @@ def crate_listener_shut(R):
 
 LOOSE = [
     {'name': 'crate_listener_shut', 'make': crate_listener_shut, 'place': [{'code': 'crate_listener', 'x': 23.8, 'z': 2.0, 'rot': 0.0}]},
+    WHEEL_PLACE,
 ]

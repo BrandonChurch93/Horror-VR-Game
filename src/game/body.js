@@ -1,5 +1,5 @@
 import { BODY_DT, RULES_DT, BODY_PER_RULE } from '../core/time.js';
-import { WORDS, FIX_BY_HAND, AT_EDGE } from './input.js';
+import { WORDS, FIX_BY_HAND, AT_EDGE, fixWords } from './input.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
 // and four times a second tells the rules what it did (human(), the argument of the night's tick).
@@ -63,7 +63,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // lx, lz: the point the eyes look at from inside (R116). The map's own look point for the spot (data/map.json, hides, look: [x, y])
     // where what its `view` names is not at the way in; else the way in. The way out stays ex, ez. No rule reads it.
     lx: mapHide[h.code]?.look?.[0] ?? h.ex, lz: mapHide[h.code]?.look?.[1] ?? h.ey }));
-  const jobs = nav.jobs.map((j, i) => ({ i, code: j.code, x: j.x, z: j.y, wx: mapJob[j.code]?.wx ?? j.x, wz: mapJob[j.code]?.wy ?? j.y, node: j.node, room: j.room, secs: j.secs, what: mapJob[j.code]?.what ?? j.what, fix: mapJob[j.code]?.fix ?? 'Fix it' }));
+  const jobs = nav.jobs.map((j, i) => ({ i, code: j.code, x: j.x, z: j.y, wx: mapJob[j.code]?.wx ?? j.x, wz: mapJob[j.code]?.wy ?? j.y, node: j.node, room: j.room, secs: j.secs, what: mapJob[j.code]?.what ?? j.what, fix: fixWords(j.code, mapJob[j.code]?.fix) }));
   // R413 (lead mail 677): tall: how high what is drawn for the thing stands, in metres (things.js writes it for the shape the
   // page shows now; until it has, the night's box). air: is the thing in the air now: the list of flights itself, asked, and
   // no second count (a thing in the air cannot be taken up: nearestThrowable).

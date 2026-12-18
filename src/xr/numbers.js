@@ -133,6 +133,8 @@ export const XR = {
                        // the glove's own file with the fingers as the open hand has them (tools/xrglove.mjs: 0.0207, 0.0321, -0.1101)
     behind: 8,         // degrees: a knob or a wheel: the hand may have turned this much less than the piece has since it took it, and
                        // still be turning it (as `slack` for a lever). A hand that does not turn is left behind by this much
+                       // (the wheel, a TRIAL, the lead's mail 915: less than the fault's count is on from where the hand has paid
+                       // to, so these degrees are spent once for a fault and not once for a grip; fix.js. The number is as it was)
     wrist: 0.12,       // m: a part of the night's own that turns (a room built it; data/rooms.json, own_things, `move`), whose grip is
                        // nearer the part's own axis than this, is turned by the wrist as a knob is (the case key: on its axis; the
                        // tap handle: 0.06 m); one whose grip is this far out or further is a handle the hand goes with along its
@@ -207,9 +209,14 @@ export const XR = {
           { kind: 'knob', name: 'dial', side: 0.07, up: 0, r: 0.035, deep: 0.03, turn: -90, start: 90, to: 1 },
         ],
       },
-      J4: {            // "Turn the wheel valve shut with both hands" (Storage): a wheel 0.32 m across, flat on the wall's plane in front of
-                       // the night's box, turned a third of a turn clockwise in the fault's 6 seconds by both hands on its rim. The right
-                       // hand keeps the flashlight (the lead's mail 249): its light goes where that hand goes
+      J4: {            // The wheel valve in Storage (the map's words on Dec 18: "Turn the wheel valve shut with both hands"; the words
+                       // are the night's, R402a). A TRIAL (the lead's mail 915, R402b and R410): ONE hand turns it, the hand that
+                       // uses, on its rim, a third of a turn clockwise in the fault's 6 seconds; the flashlight's hand is free to
+                       // aim and to switch its light. Where a page holds the room's own valve wheel and the night poses it
+                       // (data/rooms.json, storage, own_things J4, `move`), the hand takes THAT wheel on its rim and nothing of mine
+                       // is drawn (fix.js, adopt): hub, rim and turn are read from the record and the body each time, not kept here.
+                       // The row below is the stand-in for a page that holds no such body: a wheel 0.32 m across, flat on the wall's
+                       // plane in front of the night's box
         kind: 'wheel', off: 0.24, height: 1.25, r: 0.16, tube: 0.014,
         stem: 0.07,    // m: the wheel's stem, from its hub back to the box's front
         turn: 120,     // degrees, clockwise as one who looks at the wall sees it

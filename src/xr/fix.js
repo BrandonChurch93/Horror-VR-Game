@@ -42,12 +42,25 @@ import { propBody } from '../world/props.js';
 //       from the knob: it has let go, and must close on it again (a wrist that cannot make the whole turn in one go lets go
 //       and takes it again: the knob stays where it was, the rules keep the seconds already worked).
 //
-//   a wheel (J4 "Turn the wheel valve shut with both hands")
-//       Both grips close, each hand within `fix.rim` of the wheel's rim: the left hand and the right, which keeps the
-//       flashlight (the lead's mail 249, ruling on J4: its light goes where that hand goes). `use` is true while both hold
-//       and each hand has gone at least as far round the hub as the wheel has since that hand took it, less `fix.behind`
-//       degrees. A hand that opens, or leaves the rim by more than `fix.rim`, has let go: the count stops until both hold
-//       again (so the hands may go round one after the other).
+//   a wheel (J4, the wheel valve in Storage; a TRIAL, the lead's mail 915 of Dec 18: R402b and R410 for this fault alone)
+//       ONE hand turns it: the hand that uses (the left; the right when the flashlight is held in the left). Its grip
+//       closes within `fix.rim` of the rim's circle, anywhere round, and the hand goes round the hub with the clock.
+//       What the hand has to match is the night's own count of the fault at this body step, laid along the wheel's whole
+//       turn (6 s: 120 degrees), and never a picture's pose. What the hand has PAID of that turn is kept for the broken
+//       fault, not for the grip (`paid`): a grip starts paying where the last one left off, so `use` is true while the
+//       hand holds and has gone round, since its grip, at least as far as the count is on from there, less `fix.behind`
+//       degrees. That allowance is spent once for a fault: a hand that does not move earns what one grip kept closed
+//       earns, however often it opens and closes, and never finishes. Nothing is kept ahead of the count (a hand that
+//       ran ahead and lets go starts at the count), and a turn the wrong way is not kept as a debt once the grip opens.
+//       A hand that opens, or leaves the rim by more than `fix.rim`, has let go: the count stops until it holds again
+//       (so a hand may take the rim again further back). What the count goes on while the hand does NOT hold is another's
+//       work (the keyboard's E, between two sessions: the lead's mail 918): at the next grip it is taken as done, once,
+//       and is not owed by the hand; what the hand owed when it let go it still owes, no less and no more.
+//       The paying is forgotten when the fault is fixed, and when the
+//       night's fault is another (a new break, a new night).
+//       The flashlight's hand is free the whole time: its trigger and its aim are its own. It may be laid on the rim and
+//       its grip closed there (told in the state, for the check): it is never needed, it earns nothing, and whether it
+//       holds, lags or lets go changes nothing of `use`.
 //
 //   several parts in turn (J3: a button, then a dial; J7, J8, J9: two things moved one after the other)
 //       A fault's seconds may be shared between parts (`to`: the share of the count at which a part ends). Only the part
@@ -111,7 +124,13 @@ import { propBody } from '../world/props.js';
 //       has come since, less `fix.behind` degrees, as with a knob of mine. The axis is the body's own, as it stands in the
 //       room (src/world/props.js, propBody: read, never written).
 //   a `slide` no longer than `fix.slack`: a button, as above.
-// A fault whose row has a wheel, and a `slide` longer than that, are not taken this way: the row stays.
+//   a `turn` where the row is one wheel (J4, the lead's mail 915: the room's own valve wheel in Storage, where a page
+//       holds it): that wheel is taken on its rim by the hand that uses, as the row's is, and my plain wheel is not drawn,
+//       so the hand takes only what is seen. The rim's circle lies round the body's own axis, in the plane the night's
+//       grip goes round in, as far from the axis as that grip is (the record's `grip`), and the hand may close anywhere
+//       round it. Taken only where that axis stands out from the wall and the grip is at least `fix.wrist` from it: any
+//       other wheel leaves the row as it is.
+// A `slide` longer than that is not taken this way: the row stays.
 //
 // The words of the prompt are the night's (R301, R326): for a fault in the table the source says `byHand(code)`, and the
 // game's line is then the map's own fix words and the seconds left, with no button's name (src/game/input.js, FIX_BY_HAND).
@@ -360,7 +379,24 @@ export function makeFix({ scene, game }) {
     state: (p, t) => ({ handle: [...t.handle], way: t.way, length: t.length, radius: t.radius, about: [...t.o], axis: [...t.a], angle: t.angle, sweep: t.m.to - t.m.from, goal: t.goal, held: t.held, far: t.far, off: t.off, ahead: t.ahead, takes: t.takes, lets: t.lets }),
   };
 
-  // ---- a wheel, turned by both hands on its rim ----
+  // ---- a wheel, turned on its rim by the hand that uses (a TRIAL, the lead's mail 915: R402b, one hand, the flashlight's
+  // hand free; R410, nothing earned by a hand that does not go round). What is kept is kept on the PIECE, for the fault that
+  // is broken now, and not on a grip:
+  //   p.job:   the night's own fault (its object in night.jobs) that the two below belong to
+  //   p.paid:  how far along the wheel's whole turn the hand that uses has paid, as a share of it (0 to 1); null: no grip
+  //            yet in this fault (the first grip starts where the count is then)
+  //   p.at:    (the lead's mail 918) the share the count was at when the hand that uses last let go while the fault was
+  //            broken; null: it holds, or has not held yet. At its next grip the count is on from there by what another
+  //            input did meanwhile (this hand tells `use` only while it holds, and the rules count a quarter second by
+  //            the last body step before their tick, so nothing of the hand's own is counted after the asking it let go
+  //            at): `paid` goes on by as much, so that work is done and not owed, and the hand owes what it owed
+  //   p.other: all of that so far in this fault, the same share (for the check)
+  //   p.marks: for the check alone (nothing in the game reads them): when the hand that uses last took the rim and last
+  //            let go ({ step: the body step the asking was for, t: the night's second, fixed: had the rules the fault
+  //            fixed by then }), how often it let go while the fault was broken (letsBroken) and how often the rim was
+  //            taken off it with the fault fixed (letsFixed: the page does that at the first asking after the fixing
+  //            step, and it is no letting go of the player's), and that first asking (fixedSeen)
+  // h.from: where a hand's grip of now started, the same share (the hand that uses: where it had paid to) ----
   const wheel = {
     build(p, t) {
       const s = t.s, turn = new THREE.Group(); turn.position.set(s.side ?? 0, s.up ?? 0, 0);
@@ -370,34 +406,101 @@ export function makeFix({ scene, game }) {
       const two = new THREE.Mesh(new THREE.BoxGeometry(s.r * 2, 0.022, 0.012), mat(0x2c2c2e, 0.03));
       const stem = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, s.stem), mat(0x2c2c2e, 0.03)); stem.position.set(s.side ?? 0, s.up ?? 0, -s.stem / 2);
       turn.add(ring, one, two); p.root.add(stem, turn); t.turn = turn;
-      const hand = () => ({ held: false, far: null, at: null, travel: 0, local0: 0, was: null, takes: 0, lets: 0 });
-      Object.assign(t, { centre: [0, 0, 0], angle: 0, L: hand(), R: hand() });
+      Object.assign(t, { centre: [0, 0, 0], angle: 0, L: wheel.hand(), R: wheel.hand() });
     },
-    place(p, t) { const s = t.s; t.angle = t.local * s.turn; t.turn.rotation.z = -rad(t.angle); t.centre = p.point(s.side ?? 0, s.up ?? 0, 0); tint(t.m, t.role === 'rest' || t.role === 'wait' ? 'rest' : t.role); },
+    hand: () => ({ held: false, far: null, at: null, travel: 0, from: 0, was: null, takes: 0, lets: 0 }),
+    // how far it turns in all, degrees clockwise for one who looks at it, and how far its rim is from its hub: the row's
+    // numbers, or the room's own wheel as the record and the body have it (adopt)
+    sweep: (t) => (t.real ? t.sweep : t.s.turn),
+    rim: (t) => (t.real ? t.radius : t.s.r),
+    place(p, t) {
+      if (t.real) { const g = t.real; t.at = [g.at[0], g.at[1], g.at[2]]; t.angle = t.cw * g.value; return; }      // the room's wheel: its hub is the body's own (adopt), its grip and its turn as the night poses them
+      const s = t.s; t.angle = t.local * s.turn; t.turn.rotation.z = -rad(t.angle); t.centre = p.point(s.side ?? 0, s.up ?? 0, 0); tint(t.m, t.role === 'rest' || t.role === 'wait' ? 'rest' : t.role);
+    },
     // a hand by the wheel: how far it is from the rim's circle (m), and where it is round the hub (degrees clockwise from the top, as one who looks at the wall sees it)
+    // (the room's wheel: the circle lies round the body's own axis; `n`: that axis, pointing at the one who turns it)
     feel(p, t, h, grip) {
       if (!grip) { h.far = h.at = null; return; }
-      const d = [grip[0] - t.centre[0], grip[1] - t.centre[1], grip[2] - t.centre[2]], out = d[0] * p.nx + d[2] * p.nz, right = d[0] * p.nz - d[2] * p.nx;
-      h.far = Math.hypot(Math.hypot(right, d[1]) - t.s.r, out); h.at = deg(Math.atan2(right, d[1]));
+      const d = [grip[0] - t.centre[0], grip[1] - t.centre[1], grip[2] - t.centre[2]];
+      const n = t.real ? t.n : [p.nx, 0, p.nz], out = d[0] * n[0] + d[1] * n[1] + d[2] * n[2], l = Math.hypot(n[0], n[2]) || 1;
+      const right = (d[0] * n[2] - d[2] * n[0]) / l, up = (d[1] - out * n[1]) / l;      // across the axis: level to the right, and the upright as it lies in the wheel's plane
+      h.far = Math.hypot(Math.hypot(right, up) - wheel.rim(t), out); h.at = deg(Math.atan2(right, up));
     },
-    one(p, t, h, grip, closed, grab, free, live) {
+    // The night's fault of this piece as the rules have it at this asking, and the share of this wheel's whole turn its
+    // count is at (null: not broken). The count is the rules' own (j.prog of j.secs) within the part's share of the fault
+    // (the row's: begin to end; the room's wheel: the night's lo to hi), read here, just before the body steps
+    count(p, t) {
+      const j = nightJob(p.code), broken = !!j && j.fixedAt < 0, lo = t.real ? t.lo : t.begin, hi = t.real ? t.upTo : t.end;
+      return { j, broken, fixed: !!j && !broken, share: broken && hi > lo ? Math.min(1, Math.max(0, (Math.min(1, j.prog / j.secs) - lo) / (hi - lo))) : null };
+    },
+    stamp: (p, c) => ({ step: asked, t: game.session?.night.t ?? null, fixed: c.fixed }),
+    // at every asking (step, drop): another fault of the night's than the one kept, or none: every hold is off and nothing
+    // is kept; a fault that is not broken: nothing paid is kept
+    sync(p, t) {
+      const c = wheel.count(p, t);
+      if (p.job !== c.j || !p.marks) {
+        for (const h of [t.L, t.R]) { h.held = false; h.was = null; }
+        p.job = c.j; p.paid = null; p.at = null; p.other = 0; p.marks = { tookAt: null, letAt: null, letsBroken: 0, letsFixed: 0, fixedSeen: null };
+      }
+      if (!c.broken) p.paid = p.at = null;
+      if (!c.fixed) p.marks.fixedSeen = null; else if (!p.marks.fixedSeen) p.marks.fixedSeen = wheel.stamp(p, c);
+      return c;
+    },
+    gone: (t, h) => sgn(wheel.sweep(t)) * h.travel,                                       // degrees a hand has gone the wheel's way since its grip
+    owed: (t, h, c) => (c.share - h.from) * Math.abs(wheel.sweep(t)),                     // degrees the count is on from where that grip started
+    // a hand lets go. The hand that uses (`pays`): it has paid as far as it went round in this grip, no further than the
+    // count is (nothing is kept ahead), and no less than where the grip started (a turn the wrong way is no debt)
+    let(p, t, h, c, pays) {
+      if (pays && c.broken) p.paid = Math.min(c.share, h.from + Math.max(0, wheel.gone(t, h)) / Math.abs(wheel.sweep(t)));
+      if (pays) p.at = c.broken ? c.share : null;
+      h.held = false; h.lets++; h.was = null;
+      if (pays) { p.marks.letAt = wheel.stamp(p, c); if (c.broken) p.marks.letsBroken++; else if (c.fixed) p.marks.letsFixed++; }
+    },
+    // one hand at the rim. `on`: the count is in this wheel and the rules have the fault broken at this asking
+    one(p, t, h, grip, closed, grab, free, on, c, pays) {
       wheel.feel(p, t, h, grip);
-      if (h.held && (!grab || !grip || h.far > F.rim || !live)) { h.held = false; h.lets++; }
-      if (!h.held && closed && grab && grip && free && live && h.far <= F.rim) { h.held = true; h.takes++; h.travel = 0; h.local0 = t.local; h.was = h.at; }
-      if (!h.held) { h.was = null; return false; }
+      if (h.held && (!grab || !grip || h.far > F.rim || !on)) wheel.let(p, t, h, c, pays);
+      if (!h.held && closed && grab && grip && free && on && h.far <= F.rim) {
+        h.held = true; h.takes++; h.travel = 0; h.was = h.at;
+        // (R410) the hand that uses starts where it had paid to (its first grip in this fault: where the count is);
+        // (918) what the count went on since this hand let go was another's work: done, once, and not owed by the hand
+        if (pays) {
+          const other = p.paid != null && p.at != null ? Math.max(0, c.share - p.at) : 0;
+          p.paid = Math.min(c.share, (p.paid ?? c.share) + other); p.at = null; p.other += other;
+          p.marks.tookAt = wheel.stamp(p, c);
+        }
+        h.from = pays ? p.paid : c.share;
+      }
+      if (!h.held) return false;
       let d = h.at - h.was; if (d > 180) d -= 360; else if (d < -180) d += 360;
       h.travel += d; h.was = h.at;
-      const g = sgn(t.s.turn);
-      return g * h.travel >= g * (t.local - h.local0) * t.s.turn - F.behind;
+      return wheel.gone(t, h) >= wheel.owed(t, h, c) - F.behind;
     },
+    // (R402b) the hand that uses does it alone. The flashlight's hand is felt at the rim too and may hold it (told in the
+    // state, for the check), but is not asked: it is never needed and earns nothing
     step(p, t, { left, right }, { closed, grab, full, closedR, grabR }, live) {
-      const l = wheel.one(p, t, t.L, left?.grip ?? null, closed, grab, !full, live), r = wheel.one(p, t, t.R, right?.grip ?? null, closedR, grabR, true, live);
-      return l && r;
+      const c = wheel.sync(p, t), on = live && c.broken;
+      const l = wheel.one(p, t, t.L, left?.grip ?? null, closed, grab, !full, on, c, true);
+      wheel.one(p, t, t.R, right?.grip ?? null, closedR, grabR, true, on, c, false);
+      return l;
     },
-    drop(p, t) { for (const h of [t.L, t.R]) { if (h.held) { h.held = false; h.lets++; } h.was = null; } },
+    drop(p, t) { const c = wheel.sync(p, t); for (const h of [t.L, t.R]) { if (h.held) wheel.let(p, t, h, c, h === t.L); h.was = null; } },
+    // for the check: the wheel, each hand, and of the hand that uses: `work`: the rules' seconds worked on the fault,
+    // `along`: degrees the count is along the wheel's whole turn (null: not broken), `paidTo`: degrees of it the hand does
+    // not owe: what it has paid, and what another input did between its grips (null: no grip yet in this fault), `lag`:
+    // degrees the hand is behind the count (a hand that holds: with what it has gone in this grip; less than 0: ahead; a
+    // hand that has let go: what it owed then), `otherTo`: degrees taken as another's work so far in this fault,
+    // `otherNow`: degrees the count has gone on since the hand let go, not taken yet, and the marks
     state: (p, t) => {
-      const hand = (h) => ({ held: h.held, far: h.far, at: h.at, travel: h.travel, wanted: (t.local - h.local0) * t.s.turn, takes: h.takes, lets: h.lets });
-      return { centre: [...t.centre], r: t.s.r, angle: t.angle, sweep: t.s.turn, left: hand(t.L), right: hand(t.R) };
+      const c = wheel.count(p, t), sw = wheel.sweep(t), all = Math.abs(sw), same = c.j === p.job;
+      const hand = (h) => ({ held: h.held, far: h.far, at: h.at, travel: h.travel, wanted: h.held && c.broken ? sgn(sw) * wheel.owed(t, h, c) : 0, takes: h.takes, lets: h.lets });
+      const paid = same && c.broken ? p.paid ?? null : null;
+      const at = same && c.broken ? p.at ?? null : null;
+      const lag = !c.broken || !same ? 0 : t.L.held ? wheel.owed(t, t.L, c) - wheel.gone(t, t.L) : paid === null ? 0 : ((at ?? c.share) - paid) * all;
+      return { centre: [...t.centre], r: wheel.rim(t), angle: t.angle, sweep: sw, ...(t.real ? { at: [...t.at], axis: [...t.n] } : {}), left: hand(t.L), right: hand(t.R),
+        work: c.j ? c.j.prog : null, along: c.broken ? c.share * all : null, paidTo: paid === null ? null : paid * all, lag,
+        otherTo: same ? (p.other ?? 0) * all : 0, otherNow: at === null ? 0 : Math.max(0, c.share - at) * all,
+        ...(same && p.marks ? p.marks : { tookAt: null, letAt: null, letsBroken: 0, letsFixed: 0, fixedSeen: null }) };
     },
   };
 
@@ -515,6 +618,10 @@ export function makeFix({ scene, game }) {
   const _o = new THREE.Vector3(), _a = new THREE.Vector3();
   const adopt = (p, list) => {
     const mv = MOVES.get(p.code); if (!mv || mv.length !== list.length) return null;
+    // (J4, the lead's mail 915) a row with a wheel is taken only as the one wheel it is, where the night has one part and
+    // that part turns: else the row stays
+    const hasWheel = p.mine.some((t) => t.kind === 'wheel'), asWheel = hasWheel && p.mine.length === 1 && list.length === 1 && mv[0]?.kind === 'turn';
+    if (hasWheel && !asWheel) return null;
     const parts = [];
     for (let i = 0; i < list.length; i++) {
       const m = mv[i], g = list[i], ax = AXES[m?.axis];
@@ -530,6 +637,15 @@ export function makeFix({ scene, game }) {
       b.updateWorldMatrix(true, false);
       const o = _o.setFromMatrixPosition(b.matrixWorld).toArray(), a = _a.set(ax[0], ax[1], ax[2]).transformDirection(b.matrixWorld).toArray();
       const v = [g.at[0] - o[0], g.at[1] - o[1], g.at[2] - o[2]], d = v[0] * a[0] + v[1] * a[1] + v[2] * a[2], radius = Math.hypot(v[0] - a[0] * d, v[1] - a[1] * d, v[2] - a[2] * d);
+      // the room's own wheel, taken on its rim as the row's is. Its hub: on the body's own axis, in the plane the night's grip
+      // goes round in; its rim: as far from that axis as the grip; `n`: the axis, pointing at the one who turns it; `cw`,
+      // `sweep`: as with a part turned by the wrist. An axis that does not stand out from the wall, or a grip nearer the
+      // axis than `fix.wrist` (no rim for a hand): the row stays
+      if (asWheel) {
+        const out = a[0] * p.nx + a[2] * p.nz, side = out < 0 ? -1 : 1; if (Math.abs(out) <= 0.3 || radius < F.wrist) return null;
+        parts.push({ kind: 'wheel', s: {}, m, n: a.map((q) => q * side), cw: -side, sweep: -side * (m.to - m.from), radius, centre: [o[0] + a[0] * d, o[1] + a[1] * d, o[2] + a[2] * d], at: [0, 0, 0], angle: 0, L: wheel.hand(), R: wheel.hand() });
+        continue;
+      }
       if (radius >= F.wrist) { parts.push({ kind: 'handle', s: {}, m, o, a, radius, length: rad(Math.abs(m.to - m.from)) * radius, handle: [0, 0, 0], mark: [0, 0, 0], way: null, angle: 0, goal: 0, back: false, lo: 0, held: false, far: null, off: null, ahead: null, takes: 0, lets: 0 }); continue; }
       // turned by the wrist. The line it is seen along points at the one who turns it: out from the wall where the axis stands
       // on the wall, else up; `cw`: what a turn the night's way round is, clockwise for one who looks along that line at it
@@ -542,6 +658,7 @@ export function makeFix({ scene, game }) {
 
   const pieces = {};
   let seen = null;                         // the hands as the source last gave them, for the check
+  let asked = 0;                           // the body step the last asking was for (the body has made one fewer), for the wheel's marks
   for (const [code, spec] of Object.entries(F.jobs)) {
     const o = gb.jobs.find((q) => q.code === code); if (!o) continue;
     const parts = partsOf(spec); if (parts.some((t) => !KINDS[t.kind])) continue;
@@ -553,7 +670,7 @@ export function makeFix({ scene, game }) {
     const point = (right, up, out) => [root.position.x + nz * right + nx * out, spec.height + up, root.position.z - nx * right + nz * out];
     // mine: the row's parts; parts: the parts the hand takes now (the row's, or the night's own of other kinds: adopt)
     const p = pieces[code] = { code, spec, parts, mine: parts, o, nx, nz, root, point, share: 1, target: 1, broken: false, use: false, turn: -1, pressed: -1, real: false,
-      night: null, nightOf: null, wide: !parts.some((t) => t.kind === 'wheel') };
+      night: null, nightOf: null };
     for (const t of parts) { KINDS[t.kind].build(p, t); KINDS[t.kind].place(p, t); }
     // (R320) a thin lit ring of mine round the night's button that the count is in: the room's buttons have no light of their
     // own, and of two or four the hand must know which. Drawn only while the fault is on and the night poses its buttons
@@ -572,7 +689,7 @@ export function makeFix({ scene, game }) {
   // closed: the left grip closed since the last step; grab: it is held now; full: the left hand already carries a thing;
   // closedR, grabR: the same of the right grip
   function step(b, hands, flags) {
-    seen = hands ?? NONE;
+    seen = hands ?? NONE; asked = (b?.steps ?? 0) + 1;
     const p = claims(b);
     for (const q of Object.values(pieces)) if (q !== p) dropAll(q);      // the body turned away from it
     if (!p) return false;
@@ -604,7 +721,7 @@ export function makeFix({ scene, game }) {
       // (R320) the night poses this fault's parts on this page: they are what the hand takes, and my shapes are not drawn
       const list = night.get(p.code); let parts = p.mine, real = !!list && list.length === parts.length && parts.every((q, i) => REAL[q.kind] === list[i].kind);
       // (J7, J12) the night poses parts of other kinds than the row has: the hand takes those as the record says they move
-      if (!real && list && p.wide) {
+      if (!real && list) {
         if (p.nightOf !== list[0]) { p.night = adopt(p, list); p.nightOf = list[0]; }
         if (p.night) { parts = p.night; real = true; }
       }
