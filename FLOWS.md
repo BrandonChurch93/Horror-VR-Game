@@ -2611,3 +2611,48 @@ node tools/lib/breaker-plates.mjs "$report" "$timer" "$press" "$idle" "$w/breake
 4. Measure elapsed game time from the callback timestamps. The first callback is at 0 s, not 0.25 s. Do not use the title's last render fraction, the screenshot duration, the alarm sounds or the game's stored deadline to decide that a timer passed. Match the same camera pose, switch band, prompts and event sequence at the photographed steps. The enlarged words come from the screen, not from a font approximation.
 
 This is an automated local check, not a physical Quest test, a real-time performance result or a human night. See [the timing and prompt handoff](kit/mail/lead-931-breaker.md).
+
+## Walking the floor and getting out of tight spots (lead 932)
+
+[QA 11](kit/09-QA-GAUNTLET.md) concerns the player, not just whether two navigation nodes connect. Use the read-only [compiled game checkout](#loading-the-compiled-night-from-a-folder-lead-929) at [8ecbec4](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61). Run from the lead repo, one job at a time with free space checked. The current scripts test that build, not an unversioned preview.
+
+### Verify existing evidence first
+
+The first command repeats the full tour twice in memory. The second starts each narrow passage trial from the Security office. The last reader checks both the saved tour and the browser record. Any failed assertion is an error. A missing sound module is a separate known failure (R449); this check expects exactly that local response, not a working sound package.
+
+```sh
+w=out/work
+GAME="$w/clean311-a"
+walk="$w/patrol314-b.json"
+visit="$w/ride314-a"
+node tools/lib/patrol-walk.mjs "$GAME" --repeat
+node tools/lib/patrol-pinches.mjs "$GAME" "$walk"
+node tools/lib/patrol-trip.mjs "$GAME"
+node tools/lib/patrol-read.mjs "$GAME" "$walk" "$visit" --controls
+```
+
+Compare the printed hashes and counts with [the handoff](kit/mail/lead-932-patrol.md). The trip planner runs in Node. Its keyboard events and calculated distances are predictions, never a substitute for a visit.
+
+### Collect fresh evidence only if needed
+
+Use new names, never a saved visit. The visit is a full browser job. Do not run it at the same time as the tour or the picture checks.
+
+```sh
+walk="$w/walk-new.json"
+visit="$w/ride-new"
+readout="$w/patrol-read-new.json"
+node tools/lib/patrol-walk.mjs "$GAME" --repeat --report "$walk"
+node tools/lib/patrol-pinches.mjs "$GAME" "$walk" --report "$w/pinches-new.json"
+node tools/lib/patrol-live.mjs "$GAME" "$visit"
+node tools/lib/patrol-read.mjs "$GAME" "$walk" "$visit" --controls --report "$readout"
+node tools/lib/patrol-plates.mjs "$walk" "$visit" "$readout" "$w/patrol-sheets-new"
+```
+
+1. Use the four corners of the actual guard footprint, the 10 cm collision grid and the indexed triangles from the 14 shipped floor meshes. Check the full square of each reachable cell against solid furniture. Count isolated pockets separately. A pocket cannot be reached by normal free movement just because its own grid bits are clear.
+   The [floor check](tools/lib/patrol-map.mjs) also tests the entire square for support, not just the centre and four corners. Pair upward-facing triangles only when they have opposite missing corners in the same rectangle. Split a cell at every panel edge that cuts it and require each resulting rectangle to fit wholly on a panel. Reject a missing triangle, a duplicate and narrow interior gaps in either direction. At every passage between rooms, allow for both the body radius and half a cell of sideways travel before reporting the remaining door clearance.
+2. Walk each directed pair of adjacent reachable cells with the real body at 60 Hz. Feed its reports to the rules at 4 Hz. Only the actors are isolated. Return to the desk before the night runs out, then walk back to the next segment from the desk. Test every blocked side under pressure, then require a successful retreat or sideways departure. Check the view halfway between steps as well as the body. Cross a room boundary only inside the actual door opening.
+3. For each cell with two opposite sides blocked, approach on foot. Move towards each wall until only 1 mm remains before the collision threshold. Demand that full-speed attempts against either side stop. Press diagonally into the wall and along each available exit. Clear an entire cell, come back off-centre, then walk home. A stopped press alone is not proof of being stuck.
+4. In Chromium start seed 1 at normal speed with the regular actors, live keyboard and mouse, pointer locked, Quest graphics on a flat screen. Run from the desk to the plinth. Reverse, turn, run past the Statue stand-in into the Armour hall and keep pressing into the mounted knight. Back out, crouch, stand up, pause during the return, walk, run and stop by the desk. No forced pose, wake or room change. The pauses for inspection are not a frame-rate test.
+5. Check the input events, callbacks, stop times, body states, actual camera and floor nodes before and after each exposure. At a held picture the interpolation fraction is zero: the camera shows the preceding body position. Measure travel between chronological browser samples and report it as a lower bound. For the map, require the reconstructed grid to match the recorded visit mask byte for byte. Plot the browser samples, not the calculated path.
+
+This test covers free locomotion. It is not a test of entry into hiding, a chase, a human playthrough or physical headset comfort. See [the route, counts, controls and limitations](kit/mail/lead-932-patrol.md).
