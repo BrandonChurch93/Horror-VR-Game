@@ -1,11 +1,15 @@
 // R426. Run against each compiled game in turn. R416's XR negative control
 // still belongs to its own two revisions; don't change it to pass here.
 // node tools/lib/shut-spot-live.mjs BUILT_ROOT FRESH_TAG [valve|feed]
+// R436 only: append one of the six sight controls after "valve". The
+// original R426 runs, photos, restart and reader do not use this option.
 import assert from 'node:assert/strict';
 import {fixture} from './tablet-warning-fixture.mjs';
 
-const [root,tag,trial]=process.argv.slice(2);
-assert(process.argv.length===4||process.argv.length===5&&['valve','feed'].includes(trial));
+const [root,tag,trial,sight]=process.argv.slice(2);
+assert(process.argv.length===4||process.argv.length===5&&['valve','feed'].includes(trial)||
+  process.argv.length===6&&trial==='valve'&&['live','camera','direct','action','seconds','notice'].includes(sight));
+const probe=sight?await import('./valve-sight-live.mjs'):null;
 const isolateFeed=trial==='feed';
 const {report:r,open,load,read,json,save,photo,close}=await fixture(root,tag,'xr');
 const {installHand}=await load('tools/xrfixdo.mjs'),{BODY_HZ:hz}=await load('src/core/time.js');
@@ -45,7 +49,7 @@ function stereo({browser}){
   }}};
 }
 
-async function begin({head,hz,tune,isolateFeed}){
+async function begin({head,hz,tune,isolateFeed,sight}){
   const X=window.__gameXR,H=window.__headset,q=window.__refusals,g=window.__game;
   const L=H.controllers.left,R=H.controllers.right;
   X.hold(true,15);
@@ -82,6 +86,7 @@ async function begin({head,hz,tune,isolateFeed}){
     if(matches.length!==1)throw Error('ambiguous face '+name);
     return [name,matches[0]];
   }));
+  if(sight)q.targets={board,faces,holder};
   // Diagnostic page on OLD only. Never suppress the user's board in either
   // eye. Just omit that one mesh from the camera rendering to this tablet's
   // picture texture. Restore on the same render and keep its exact lens.
@@ -218,7 +223,14 @@ async function valve({rail,stand,hz}){
   const H=window.__headset,X=window.__gameXR,g=window.__game,q=window.__refusals,fx=window.__fx;
   const L=H.controllers.left,R=H.controllers.right,frames=[];
   const take=async (id,n=1,pic=false)=>{
-    const res=await q.take(id,n,pic);frames.push(res);return res.row;
+    const res=await q.take(id,n,pic);frames.push(res);
+    if(q.sight&&['valve','lower'].includes(id)){
+      // Paused between requests. Preserve the completed segment even if a
+      // later callback fails. No advance, input or picture requested here.
+      await window.__saveSight(frames.splice(0));
+      if(X.state().game.steps!==res.row.step)throw Error('clock ran during checkpoint');
+    }
+    return res.row;
   };
   const tap=async (b,id,pic=false)=>{
     L.setButtonValueImmediate(b,1);const x=await take(id,1,pic);L.setButtonValueImmediate(b,0);return x;
@@ -247,6 +259,7 @@ async function valve({rail,stand,hz}){
   if(to<1)throw Error('passed last live step by '+(1-to));
   if(to>hz)await take('more',to-hz);
   await take('last',Math.min(hz,to));await take('expired');
+  if(q.sight)return {frames,passes:await q.sight()};
 
   // Leave a fresh, live refusal just before the dawn, deliberately not a
   // refusal that has already run out. Restart by trigger from the title.
@@ -269,13 +282,45 @@ async function valve({rail,stand,hz}){
   return {frames,phases};
 }
 
+async function collect(frames){
+  for(const {row,url} of frames){
+    r.rows.push(row);
+    if(url){
+      assert(url.startsWith('data:image/png;base64,'));
+      const bytes=Buffer.from(url.split(',')[1],'base64');
+      const file=probe?await probe.pack(tag,row.id,bytes,...r.size):photo(row.id,bytes,...r.size);
+      r.shots[row.id]={...file,step:row.step};
+    }
+  }
+  save();
+}
+
+async function sightRun(page,options){
+  // React to renderer errors directly. An exception inside XR's animation
+  // callback can leave the promise for the next picture pending forever.
+  let fail;
+  const broken=new Promise((_,reject)=>{fail=reject;});
+  const stop=e=>{console.error('R436 page:',e.stack??e);fail(e);};
+  const message=m=>{if(m.type()==='error')stop(new Error(m.text()));};
+  const crashed=()=>stop(new Error('page crashed'));
+  await page.exposeFunction('__saveSight',async segment=>{
+    await collect(segment);console.log('R436 checkpoint',r.rows.length,r.rows.at(-1).step);
+  });
+  page.once('pageerror',stop);page.on('console',message);page.once('crash',crashed);
+  try{
+    return await Promise.race([page.evaluate(valve,options),broken]);
+  }finally{
+    page.off('pageerror',stop);page.off('console',message);page.off('crash',crashed);
+  }
+}
+
 let done=false;
 try{
   const page=await open({tier:r.tier,xrlight:'right'},{width:r.size[0],height:r.size[1]},stereo);
   await installHand(page,head);
   await page.click('#enter-vr');
   await page.waitForFunction(()=>window.__gameXR.state().presenting,null,{timeout:120000});
-  r.start=await page.evaluate(begin,{head,hz,tune,isolateFeed});
+  r.start=await page.evaluate(begin,{head,hz,tune,isolateFeed,sight});
   assert(stands.every(s=>r.start.shut.includes(s.code)));
   for(const spot of trial?[stands[0]]:stands){
     const other=spot.code==='H1'?stands[0]:null;
@@ -286,17 +331,15 @@ try{
       const reach=json('config/rules.json').hand.use;
       assert(Math.hypot(j.x-j.wx,j.y-j.wy)<=reach);
       r.valveStand=[j.x,j.y,0,0];
-      ({frames,phases:r.phases}=await page.evaluate(valve,{rail:spot,stand:r.valveStand,hz}));
+      if(probe){
+        r.sight=sight;
+        await page.evaluate(probe.observe,sight);
+      }
+      const options={rail:spot,stand:r.valveStand,hz};
+      ({frames,phases:r.phases,passes:r.passes}=probe?await sightRun(page,options):await page.evaluate(valve,options));
     }else frames=await page.evaluate(play,{spot,other,isolateFeed});
     if(isolateFeed)r.masked=await page.evaluate(()=>window.__refusals.masked);
-    for(const {row,url} of frames){
-      r.rows.push(row);
-      if(url){
-        assert(url.startsWith('data:image/png;base64,'));
-        r.shots[row.id]={...photo(row.id,Buffer.from(url.split(',')[1],'base64'),...r.size),step:row.step};
-      }
-    }
-    save();
+    await collect(frames);
     console.log('RECORDED through',spot.code,r.rows.length,'draws and',Object.keys(r.shots).length,'stereo pictures');
   }
   done=true;

@@ -1301,3 +1301,62 @@ magick out/work/hem-post-292l0/toward61.png -gravity NorthWest -crop 160x106+252
 - 594: right hand, 292r1. For pull199, then pull200 take 320×234 at (320,324) and (960,324) side by side at 2×. Finish with look in full. These are two pulls, not consecutive frames.
 - 595: 292s1, near then lean in full. From lean take 160×106 at (234,279) and (861,279) side by side at 4×. Do not substitute the dimmed reach or heldLean.
 - 596: close at step 43 from 292l1, 292a1 and 292o1 in order. Take the full width, 548 rows from (0,58) without scaling. The 201 mm movement is checked separately, not pictured.
+
+## What covers the camera during the two-hand repair? (R436)
+
+This is a diagnostic of the unmodified game, not a placement trial. Use the same compiled Quest build in every pass, and a new emulator page and unused tag for each. Use this checkout's tools, **not** the older recorder in the game checkout. Do not share writable files between the checkouts. The existing R426 command without a control still runs through dawn and restart.
+
+### Reproduce the comparison
+
+Prepare a clean copy of e3b5d9af6204a77e497ccde9e2446c23684a304b with the pinned packages, the test browser, its public files and its own production build. The reader checks its commit, tracked inputs and served script. Sharp 0.35.4 was available to Node for QA only; if absent, install that version with `npm install --no-save --package-lock=false sharp@0.35.4` in the lead's root, not the recorded game. No image library ships to the browser for this check.
+
+Run each command separately in the single slot with a disk check and a time limit. In this example GAME points to that clean copy and `wheel1` is an unused prefix. The optional last tag on the reader is the earlier R426 valve recording from f6e3174. Omit the last tag if that original is unavailable; do not imply a historical comparison then.
+
+```sh
+for mode in live camera direct action seconds notice; do
+  node tools/lib/shut-spot-live.mjs "$GAME" "wheel1-$mode" valve "$mode" || break
+done
+SIGHT_REPORT=wheel1 node tools/lib/valve-sight-check.mjs "$GAME" \
+  wheel1-live wheel1-camera wheel1-direct wheel1-action wheel1-seconds wheel1-notice 289valve2
+```
+
+The logs and lossless pictures go in `out/work/tablet-warning-TAG/`. Never reuse a directory. Compare the decoded colours, not just the compressed files. The reader writes `out/work/valve-sight-wheel1.json` exclusively. Exit 1 means an invalid comparison. Exit 2 after the completion line means a valid comparison **with an obstruction**, not a pass. Exit 0 means that none of those direct overlaps was found in the sampled views.
+
+### What changes between passes
+
+Use the same short night as picture 584. The controller starts the night. This test postpones wakes and stages the two stands. Give the blocked cloakroom rail a trigger press, raise the tablet, then place the guard at the map's stand for J4 in Storage, 0.75 m from the job. Use the emulator's actual controllers, the physical wheel and the game's own repair accounting. Do not move the tablet, replace its feed, set repair progress or redraw the type.
+
+- `live`: record the eyes, the printed lines, the two grips and each security-camera draw. Read the actual 480×270 floating-point camera image before either eye receives it.
+- `camera`: omit the prompt only while the security camera draws its texture. Restore it before the eye views. That lens can see the previous prompt, which need not be the one the player currently sees.
+- `direct`: keep the lens unchanged. Omit only the prompt from the stereo draw for each saved picture.
+- `action`, `seconds`, `notice`: omit respectively the repair words, the time left or the timed rail warning. Split the ink on transparent rows and a clear column in the space before the timer. Keep the other strokes, line breaks, placement, glow and underlying image. No substitute font or blank overlay.
+
+For a partial omission, read the uploaded prompt through a temporary framebuffer, copy its bytes, clear only the selected boxes on the copy, and regenerate its smaller texture levels. Check the number of removed ink samples, every uploaded byte of the new base level and every byte of the unchanged original. Use the copy for that stereo draw only. Restore the original before another camera exposure. Never write into the original canvas. At steps 184 and 213 the segmented recorder saves completed work with the body clock held. A page exception fails the recording even if the promise for a later picture never resolves.
+
+### What counts as overlap
+
+Compare the real head pose, both eyes' projection and view matrices, the geometry attached to the left hand, the lens and the focus at each saved step. Measure each controller's distance and angle from the wheel rim independently of its drawn glove. At 213 the tablet is already off in the controls but still drawn. By 242 it is down. Keep the warning through the last live step, 305, and check its absence on 306.
+
+Project the picture, nine button regions, information strip and prompt into each 640×640 eye. Test pixel centres, not axis-aligned boxes. Count a pixel once when any decoded RGB channel changes. A separate stronger count uses a change greater than eight on at least one 8-bit channel. A change on a button's rectangle does not prove that the digit is illegible or that the button cannot be selected. A difference inside the feed does not by itself show that a creature was hidden.
+
+### The Storage result and how to read the pictures
+
+MEASURED Dec 17 on e3b5d9a. The six recordings used tags 293liveb, 293camera, 293direct, 293actionc, 293seconds and 293notice in that order. The earlier control was 289valve2. The comparison name was 293-auditb. All six matched at 13 recorded states. Keep the original failed comparison: a filtered sample at the space between the words and seconds can depend on both. The reader checks the location of that gap, the colour residual per channel and both individual changes. It counts each changed pixel only once for the combined prompt. The separate counts are not additive.
+
+| Recorded view | Left eye | Right eye |
+| --- | --- | --- |
+| Before taking the wheel, step 184 | Words over buttons 1–9. Timer touches 9. | Words over 1–9. Timer misses the row. |
+| Both grips, 195 | Words over 2,240 feed pixels | Words over 1,734 feed pixels |
+| Turning, 212, 5.5 seconds left | Words over 2,419 of 13,813 feed pixels | Words over 1,862 of 14,254 feed pixels |
+| First lowering frame, 213 | Repair crosses 5–9, not the rail warning | Repair crosses 6–9, not the rail warning |
+| Still holding, 242, 5.0 seconds left | Tablet out of view | Tablet out of view |
+
+At 212, hiding the countdown alone changed zero feed pixels in either eye. At 213, hiding the warning alone changed neither the feed nor the buttons. The earlier camera-only effect at 158 and 180 does not persist at the wheel. These are samples from the real eye buffers before the delivery JPEGs. No creature was staged on the feed, no button was selected and no physical headset was tested.
+
+For the contact sheets, use the original lossless 1280×640 pairs. Each crop below gives the left and right starting x in the combined picture, common y, width and height per eye. Enlarge separately, left eye first. The inner rows are controlled omissions, never proposed changes.
+
+- 597: live valve (169, 790; y 375; 320×190) at 2×. Live then action omitted on valve (223, 845; y 391; 212×135) at 3× with an 8 px gutter. Live grasp (132, 739; y 376; 320×177) at 2×.
+- 598: live turn, whole pair. Then turn without the seconds, then without the action (130, 738; y 346; 320×238) at 2×.
+- 599: lower live, without the warning, then without the action (124, 734; y 381; 320×202) at 2×. Live both (172, 787; y 378; 320×212) at 2×.
+
+Use ImageMagick resize and append, 1280-wide output, DejaVu Sans, 100 px heading, 66 px row labels and 84, 86 and 88 px footers respectively. Strip metadata, 4:4:4 JPEG at the configured status quality. Check phone-size copies and the entire image in full-width native strips. Do not estimate occlusion from the resized pictures.
