@@ -1,5 +1,6 @@
 // R402b/R410. Run from the lead checkout with the path of an exact local
 // checkout: node tools/lib/valve-turn-check.mjs ROOT control|paired [TAG [motion]].
+// For additional interruptions use paired --follow or paired --mixed.
 // With TAG, replay the fixed grips or, with motion, the free hand's two
 // half turns from valve-before-check.mjs. Reproduce the old traces first.
 // No renderer. The game's own GLB loader, prop body, part pose, input to
@@ -14,9 +15,11 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import * as T from 'three';
 
-const [dir,mode,tag,action,...rest]=process.argv.slice(2),motion=action==='motion';
+const [dir,mode,which,action,...rest]=process.argv.slice(2),motion=action==='motion';
+const more=['--follow','--mixed'].includes(which)?which:null,tag=more?null:which;
 assert(dir&&['control','paired'].includes(mode)&&!rest.length&&(!tag||/^[a-zA-Z0-9-]+$/.test(tag)));
 assert(action===undefined||tag&&motion);
+if(more)assert(mode==='paired');
 const here=resolve(dir),old=mode==='control',eq=assert.deepEqual;
 const git=(...a)=>execFileSync('git',['-C',here,...a],{encoding:'utf8'}).trim();
 const rev=git('rev-parse','HEAD'),tree=git('rev-parse','HEAD^{tree}');
@@ -38,6 +41,10 @@ const world=loadWorld(file('data'),{losTable:false,keep:1500}),sim=createSim(wor
 const code='J4',name='valve_wheel@J4',job=map.jobs.find(o=>o.code===code);
 const {secs,loud}=job,{behind,rim,jobs}=XR.fix,turn=jobs.J4.turn;
 eq([secs,loud,turn,behind,count*hz],[6,true,120,8,perRule]);eq(!!asset,!old);
+if(!old){
+  const {move}=rooms.storage.own_things.find(o=>o.code===code);
+  eq(move,[{axis:'z',body:'valve_wheel',from:turn,to:0,kind:'turn',grip:[-.146,0,0]}]);
+}
 const maxStill=Math.ceil(behind/turn*secs/count)*count;
 // Only the schedule changes. The job and the two clocks do not.
 rules.wakes=rules.wakes.map(()=>rules.night+1);
@@ -74,6 +81,15 @@ if(motion){
     if(s.step<=by.agrip.step)eq(s.hand,by.rest.hand,s.id);
   }
   eq([by.stationary.lets,by.agrip.takes,by.release.lets,by.bgrip.takes,by.finished.lets],[12,13,13,14,14]);
+  // This is the old page's *timed input*, not a "release at 3" input.
+  // There are three extra rule periods of CLOSED grip after each arc.
+  // Confirm the whole trace and the phases, not just the final position.
+  eq([by.agrip.step,by.a12.step,by.await.step,by.release.step,by.bgrip.step,by.b12.step,by.bwait.step],
+    [563,707,752,753,874,1018,1063]);
+  for(const h of ['a','b']){
+    const end=by[h+12],wait=by[h+'wait'];
+    eq([wait.held,wait.hand,wait.n,wait.step-end.step],[true,end.hand,3*perRule,3*perRule]);
+  }
   eq(by.paused.step-by.release.step,2*hz);
   for(const [h,offset] of [['a',0],['b',turn/2]])for(let i=1;i<=12;i++){
     const s=by[h+i],a=(-90+offset+i*turn/24)*Math.PI/180;
@@ -141,9 +157,17 @@ function run(real,scene,group,batch,offset,kind){
   let tick=0,elapsed=0,j,down=false,aux=false,previous=false,other=false,hand=null,lamp=null;
   let done=null,lost=null,drops=0,auto=0,first=null,early=0,press=0,events=0,lastWork=0,peak=0;
   let atRelease=null,atRest=null,paused=null,afterRetake=null,poseAtRest=null;
+  let flat=false,key=false;
   const piece=()=>fix.state().pieces[code],path=[];
   const source={read(b){
     const i=blankIntent();i.keep=true;
+    if(flat){
+      // Same intent as the keyboard, not a write to the fault. A separate
+      // compiled-page test covers real session transfer and physical E.
+      i.use=key;
+      if(i.use&&first===null)first=tick;
+      return i;
+    }
     if(j&&j.fixedAt>=0&&done===null)done=tick;
     if(j&&first!==null&&lost===null&&b.focus?.o.code!==code)lost=tick;
     const flags={closed:down&&!previous,grab:down,full:kind==='full',closedR:aux&&!other,grabR:aux};
@@ -187,15 +211,23 @@ function run(real,scene,group,batch,offset,kind){
     fix.frame({presenting:true,dt:dt*span,at:[s.x,s.z]});
     const p=piece();eq([p.real,p.drawn],[real,!real]);
     const grips=things.grips().filter(e=>e.code===code);eq(grips.length,Number(real));
+    // Compare the signed pose of the actual wheel with the mesh. Its +Z
+    // starts at +120 degrees, so the clockwise XR pose is -120..0, not
+    // the distance travelled. Only the substitute has its zero at rest.
+    const angle=real?turn+p.angle:p.angle;
     if(real){
       const [g]=grips;eq(g.body,name);assert(mesh.visible&&mesh.parent===group);
       eq(round(mesh.rotation.z*180/Math.PI),round(g.value));
-      eq(round(p.angle),round(turn-g.value));eq(round(p.r),.146);
+      eq(p.axis.map(round),[0,0,1]);eq(round(p.angle),round(-g.value));
+      eq(round(angle),round(turn-g.value));eq(round(p.r),.146);
+      eq(round(angle),round(turn*g.progress));assert(g.progress>=0&&g.progress<=1);
       const radius=Math.hypot(...g.at.map((v,k)=>v-p.centre[k]));eq(round(radius),round(p.r));
     }
-    peak=Math.max(peak,p.angle);
+    peak=Math.max(peak,angle);
     if(j.fixedAt<0&&s.focus?.o.code===code)eq(s.prompt,line());
-    return p;
+    // Return travel only to the test's follower and endpoints. Never
+    // assign a value to the game, grip record, mesh or recorded input.
+    return real?{...p,angle}:p;
   }
   // A newly built substitute starts shut and animates to its broken pose.
   // Take a whole rule step of empty-hand pictures before touching the wheel.
@@ -210,9 +242,13 @@ function run(real,scene,group,batch,offset,kind){
   if(tape){
     // Reuse the measured world coordinates even though the replacement
     // wheel is 14 mm smaller. No motion or new input at the new radius.
-    const replay=[],releases=[];
+    const replay=[],releases=[],instant=kind==='release-at-half';
+    let endArc=null,waitAt=null;
     eq(tick%perRule,tape.phase);
     for(const s of tape.rows){
+      // An additional A/B control: release on reaching 60 degrees,
+      // deleting only the 45 steps at rest. Never edit the stored tape.
+      if(instant&&s.id==='await')continue;
       const device=grip=>({grip:[...grip],tip:[...grip],rot:[0,0,0,1]});
       hand=device(s.hand);lamp=device(s.lamp);
       down=s.press[0][1];aux=s.press[1][1];
@@ -228,10 +264,33 @@ function run(real,scene,group,batch,offset,kind){
           if(atRest!==null)check(j.prog===atRest,'stationary regrip',s.id,state);
         }
         if(j.fixedAt<0)check(h.held===down&&h.takes===s.takes&&h.lets===s.lets,'lost hand',s.id,state);
-        if(['release','pause','paused','bgrip'].includes(s.id))
-          check(j.prog===secs/2,'changed halfway work',s.id,state);
+        if(s.id==='a12'){
+          endArc=tick;
+          eq([j.prog,h.held,events],[secs/2,true,secs/2/count]);
+          assert(Math.abs(h.travel-turn/2)<.001);
+        }
+        // The original hand remains squeezed at 60°. With 8° tolerance
+        // and discrete 5° counts, the first two of those three periods
+        // are eligible. None is eligible after the grip opens.
+        const releaseWork=secs/2+(instant?0:maxStill);
+        if(s.id==='await'){
+          eq([j.prog,h.held,events],[releaseWork,true,releaseWork/count]);
+          const start=endArc-endArc%perRule;
+          eq(path.filter(([t])=>t>=endArc),
+            [[start+perRule,secs/2+count],[start+2*perRule,releaseWork]]);
+          eq(tick-endArc,3*perRule);waitAt=tick;
+        }
+        if(['release','pause','paused','bgrip'].includes(s.id)){
+          eq([j.prog,h.held,events],[releaseWork,s.id==='bgrip',releaseWork/count],s.id);
+          eq(path.filter(([t])=>t>=(waitAt??endArc)),[],s.id+' work after opening');
+        }
         if(s.id==='pause')poseAtRest=pose.angle;
-        if(s.id==='paused')check(poseAtRest===pose.angle,'motion during pause',s.id,state);
+        if(s.id==='paused'){
+          eq(round(poseAtRest),round(pose.angle));
+          eq(round(pose.angle),round(turn*releaseWork/(real?secs-count:secs)));
+          console.log('Arc + dwell',keys[0],instant?0:3*perRule,'steps, arc',secs/2,
+            'at release',releaseWork,'after two open seconds',j.prog,'travel',round(pose.angle));
+        }
         if(['finish','finished'].includes(s.id))
           check(j.prog===secs&&round(pose.angle)===turn&&j.fixedAt>=0&&!h.held&&h.takes===14&&h.lets===14,
             'incomplete motion',s.id,state);
@@ -251,7 +310,7 @@ function run(real,scene,group,batch,offset,kind){
       eq([press,releases.length,events*count],[8,8,j.prog]);
       if(old)eq(releases,[.75,1.5,2.25,3,3.75,4.5,5.25,6]);
     }
-    const which=real?'room':'substitute';
+    const which=(real?'room':'substitute')+(instant?'-immediate':'');
     console.log('Releases',which,JSON.stringify(releases),'loud',events,'work',j.prog,'angle',round(peak));
     all.push([which,replay]);things.leaveTo(null);scene.remove(things.group,fix.group);
     if(mesh)eq(round(mesh.rotation.z),0);
@@ -268,6 +327,94 @@ function run(real,scene,group,batch,offset,kind){
     const span=opt.span??batch;
     for(let i=0;i<span;i++)step();
     elapsed+=span;return frame(span);
+  }
+  if(more){
+    // Probe a real stop separately from the unbroken follower, and
+    // compare routes that reach the same work by different sources.
+    // The only controls here are hand position, grip edges and use.
+    const useKeys=kind==='keys-first'||kind==='keys-between'||kind==='leave-empty';
+    const firstXR=kind!=='keys-first',interrupted=kind==='arc-follower';
+    let picture=p,a=0;
+    if(firstXR){
+      if(interrupted){
+        // Follow the actual last picture up to three paid seconds.
+        for(let n=0;j.prog<secs/2&&n<hz*secs;n+=batch){
+          a=picture.angle;picture=draw(a,true);
+        }
+        eq(j.prog,secs/2);
+      }else{
+        for(let n=0;n<hz*2;n+=batch)picture=draw(0,true);
+        eq(j.prog,maxStill);
+      }
+      picture=draw(a,false);eq(picture.left.held,false);
+    }
+    const prior=j.prog;
+    let oneSecond=null;
+    for(let n=0;n<hz;n+=batch)picture=draw(a,false);
+    eq(j.prog,prior);
+    if(useKeys){
+      // Match the handoff: release first; XR leaves, source switches to
+      // keys; XR is not read while flat. The same night and prop survive.
+      fix.hide();body.words(WORDS.keys);flat=true;
+      const keyTime=kind==='leave-empty'?0:secs/2+maxStill-prior;
+      for(const [use,n] of [[false,perRule],[true,keyTime*hz],[false,hz]]){
+        key=use;
+        for(let k=0;k<n;k++){
+          step();
+          if(k%batch===0)things.show(session,session.night.t,0,[],dt*tick,0);
+        }
+      }
+      eq(j.prog,prior+keyTime);eq(s.focus.o.code,code);
+      eq(s.prompt,WORDS.keys.hold+': '+line());
+      flat=false;body.words(WORDS.headset,o=>fix.byHand(o));
+      // The substitute only draws while in VR. Check its visible slew
+      // at each picture, including precisely one second, before asking
+      // whether the next grip gets credit. A held hand never settles it.
+      const startAngle=picture.angle,goal=turn*j.prog/(real?secs-count:secs);
+      const speed=XR.fix.lead*turn/secs,steps=Math.ceil(secs/XR.fix.lead)*hz;
+      assert(speed>0&&steps>=hz&&hz%batch===0&&steps%batch===0);
+      if(!real)eq(round(startAngle),round(turn*prior/secs));
+      for(let n=batch;n<=steps;n+=batch){
+        picture=draw(0,false);
+        eq([j.prog,picture.left.held],[prior+keyTime,false]);
+        eq(round(picture.angle),round(real?goal:Math.min(goal,startAngle+speed*n/hz)));
+        if(n===hz)oneSecond=round(picture.angle);
+      }
+      assert(oneSecond!==null);
+    }
+    const atReturn=j.prog,atAngle=picture.angle,baseAngle=atAngle;
+    eq(round(atAngle),round(turn*atReturn/(real?secs-count:secs)));
+    picture=draw(baseAngle,true);eq(picture.left.held,true);
+    const heldLag=picture.lag,paidTo=picture.paidTo;
+    const nearStart=round(heldLag),returnWork=j.prog;
+    // A passive follower has no angular motion if the wheel is stopped.
+    // The real hand then deliberately moves at the stated speed.
+    for(let n=0;n<hz;n+=batch)picture=draw(picture.angle,true);
+    const following=j.prog,holdAngle=picture.angle;
+    let firstAt=null,earliest=null,half=null;
+    for(let n=0;n<=secs*hz;n+=batch){
+      const by=Math.min(turn,n*dt*turn/secs);
+      picture=draw(holdAngle+by,true);
+      if(firstAt===null&&j.prog>following){firstAt=by;earliest=tick;}
+      if(half===null&&by>=turn/2)half=j.prog;
+    }
+    for(let n=0;n<hz;n+=batch)picture=draw(holdAngle+turn,true);
+    const row={real,batch,offset,kind,prior,atReturn,atAngle:round(atAngle),returnWork,paidTo:round(paidTo),
+      lag:nearStart,following,firstAt,earliest,half,work:j.prog,events,auto,early,takes:picture.left.takes,done};
+    if(useKeys)row.oneSecond=oneSecond;
+    // Work done using E must not become an additional debt in degrees.
+    // Nor may switching away and back award a new still-hand allowance.
+    if(firstXR&&!interrupted){
+      check(nearStart===maxStill*turn/secs,'new debt from keys',row);
+      check(following===atReturn,'renewed slack',row);
+    }
+    if(!firstXR)check(nearStart<=behind,'initial debt from keys',row);
+    check(firstAt!==null&&firstAt<=behind+2*count*turn/secs,'dead clockwise movement',row);
+    check(done!==null&&j.prog===secs&&events===secs/count&&early===0&&auto===1,'bad finish',row);
+    check(!picture.left.held&&picture.left.lets===picture.left.takes&&round(peak)===turn,'bad release',row);
+    all.push(row);things.leaveTo(null);scene.remove(things.group,fix.group);
+    if(mesh)eq(round(mesh.rotation.z),0);
+    return row;
   }
   const stationary=['still','slow','rapid','single','tracking','focus'].includes(kind);
   const n=kind==='slow'?30:kind==='rapid'?9:12;
@@ -338,7 +485,21 @@ function run(real,scene,group,batch,offset,kind){
 }
 for(const real of old?[false]:[true,false]){
   const {group}=await model(real),scene=new T.Scene();scene.add(group);
-  if(tape){run(real,scene,group,perRule,tape.phase,'replay');continue;}
+  if(tape){
+    run(real,scene,group,perRule,tape.phase,'replay');
+    if(!old&&motion)run(real,scene,group,perRule,tape.phase,'release-at-half');
+    continue;
+  }
+  if(more){
+    for(const kind of more==='--follow'?['arc-follower','still-follower']:['keys-first','leave-empty','keys-between']){
+      const rows=[];
+      for(const n of [3,4,5])for(let off=0;off<n;off++)rows.push(run(real,scene,group,n,off,kind));
+      const values=k=>[...new Set(rows.map(o=>o[k]))];
+      console.log(real?'room':'substitute',kind,rows.length,JSON.stringify(Object.fromEntries(
+        ['prior','atReturn',...(more==='--mixed'?['oneSecond','atAngle']:[]),'lag','following','firstAt','half','events','work'].map(k=>[k,values(k)]))));
+    }
+    continue;
+  }
   const list=old?['still','slow','rapid','clock']:['still','slow','rapid','single','tracking','focus','closed-return','off','light','open','full','bank','clock','pause','follow','extra'];
   for(const kind of list){
     const rows=[];

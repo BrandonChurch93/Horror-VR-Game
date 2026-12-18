@@ -23,6 +23,7 @@ const job=json('data/map.json').jobs.find(x=>x.code==='J4');
 eq([job.secs,job.loud,job.x,job.y,item.move.length,wheel.place.length],[6,true,16.4,.9,1,1]);
 const {x,y,z}=wheel.place[0],hub=[x,y,z],part=item.move[0];
 eq([x,y,z,part.from,part.to,Math.hypot(...part.grip)],[16.4,1.25,.39,120,0,.146]);
+eq([part.axis,part.kind,part.body],['z','turn','valve_wheel']);
 eq(wheel.sha256,'bce811a02becd9ae8612e33976d5894f2e24478fe3555b77691f25c3485b9908');
 eq(sha(load('public/'+wheel.file)),wheel.sha256);
 eq(git('status','--porcelain','--','src','public','config','data','tools','index.html'),'');
@@ -94,8 +95,13 @@ function check(a,hand){
     const g=s.grip;
     eq([g.body,g.code,g.kind,s.visible],['valve_wheel@J4','J4','turn',true]);
     assert(s.work>=work&&s.mesh<=mesh+1e-6,n+' reverse');
-    near(s.mesh,g.value,1e-6,n+' drawn pose');near(s.angle,120-s.mesh,1e-6,n+' XR pose');
-    near(s.angle,120*g.progress,1e-6,n+' pose fraction');
+    // The room body turns about +Z, from 120 to 0. XR reports an
+    // absolute clockwise pose, not travel from the broken position.
+    const travel=s.angle+part.from;
+    near(s.mesh,g.value,1e-6,n+' drawn pose');near(s.angle,-s.mesh,1e-6,n+' signed XR pose');
+    near(travel,120-s.mesh,1e-6,n+' clockwise travel');
+    near(travel,120*g.progress,1e-6,n+' pose fraction');
+    assert(g.progress>=0&&g.progress<=1,n+' pose range');
     const a0=deg(g.value-120),[u,v,w]=part.grip;
     const at=[x+u*Math.cos(a0)-v*Math.sin(a0),y+u*Math.sin(a0)+v*Math.cos(a0),z+w];
     const err=dist(g.at,at);maxError=Math.max(maxError,err);near(err,0,1e-6,n+' marker');
@@ -135,7 +141,11 @@ function check(a,hand){
     maxGap=Math.max(maxGap,s.step-(prev?.step??s.step));prev=s;work=s.work;mesh=s.mesh;
   }
   for(const key of ['ready','trigger','open','outside','let','lamp','clear']){
-    const s=by[key];eq([s.takes,s.work,s.held,s.use,s.mesh],[0,0,false,false,120],key);
+    // Exact broken pose on the grip and in XR. For the rendered object
+    // compare like with like: rotation.z has made a trip through radians.
+    const s=by[key];
+    eq([s.takes,s.work,s.held,s.use,s.grip.value,s.angle,s.mesh],
+      [0,0,false,false,part.from,-part.from,deg(part.from)*180/Math.PI],key);
   }
   assert(by.trigger.trigger&&by.outside.grab&&by.lamp.press[1][1]);
   const still=by.rest.work;
@@ -207,6 +217,7 @@ async function evaluate(tag,hand){
     s=>s.tablet.calls=s.tablet.calls.filter(([k,e])=>k!=='wheel'||e!==1),
     s=>s.a11.bounds[0].inside--,s=>s.checked.words.jobs=s.tablet.words.jobs,
     s=>s.b6.mesh+=2,s=>s.finish.held=true,
+    s=>s.ready.angle+=120,s=>s.a7.grip.progress+=.01,s=>s.ready.mesh-=1e-10,
   ];
   for(const change of bad){
     const copy=structuredClone(a),s=Object.fromEntries(copy.rows.map(o=>[o.id,o]));change(s,copy);

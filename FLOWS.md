@@ -1861,3 +1861,36 @@ node tools/lib/valve-key-live.mjs PAIR KEY_TAG desktop
 ```
 
 The scripted test covers the room body and the missing-part fallback at three picture schedules and every initial offset in each batch. It includes a stationary hold, several retake timings, loss of tracking or focus, a closed return, off-rim and occupied-hand controls, a pause and a timed complete turn. The emulated pages separately use the designated working hand and leave the other one on the flashlight. Check the actual mesh and both eye submissions, focus, timer, pause, tablet, sound events and final release. Look at the pictures too: projected bounds on their own do not prove that the words or a creature are readable. The keyboard page checks press, pause and completion using E. None of these staged pages is a full-night run.
+
+### Switching to E and back at the Storage valve
+
+Use the same three-owner checkout as above. Keep all report tags distinct and copy neither the joined room nor individual VR files into the ordinary game. A recording is local to a compiled revision, tree and script. Run one at a time from the lead checkout. A and B below mean the first trial and its direct comparison (the same tree except src/xr/fix.js). Use real paths instead of A and B. Supply the actual old grip and turn tags instead of GRIPS and TURN.
+
+```sh
+node tools/lib/valve-key-read.mjs A KEY_TAG
+node tools/lib/valve-turn-check.mjs A paired GRIPS
+node tools/lib/valve-turn-check.mjs A paired TURN motion
+node tools/lib/valve-turn-check.mjs A paired --follow
+node tools/lib/valve-turn-check.mjs A paired --mixed
+node tools/lib/valve-handoff-live.mjs A FIRST_A left first
+node tools/lib/valve-handoff-live.mjs A BETWEEN_A left between
+node tools/lib/valve-handoff-read.mjs A FIRST_A BETWEEN_A
+```
+
+The keys-only run checks an actual down, up, down, up on E, a one-second pause at half work, the moving room mesh, the visible countdown, loud steps and the same red-to-green pixels across five pictures. For the old turn, distinguish holding for 45 more body steps with the hand still closed from opening immediately at three seconds. Compare the exact work at release to two seconds later. The held period is not a released pause.
+
+The follower check follows the last drawn rim before and after a break. In the mixed check, try keyboard work first, an empty return and keyboard work between grips. With the fallback ring wait for its own drawing to settle with the hand open; check its path, including the one-second reading. Do not infer work from either mesh or from the attempted turn. Count the live rule events.
+
+In the browser return test, stage one repair with the creatures asleep, leave the headset, use E on the same night, then re-enter the emulated headset. In the first route use E for 3.5 seconds without a previous squeeze. In the second, hold still for the initial half-second of credited work, release, then use E for three seconds. Both return with 2.5 seconds to go. Keep the working hand, aim, position and timed 5° movements identical. Inspect both submitted eyes at the grip, 30°, 60° and the end. Do not restore a fresh allowance or charge the keyboard time as wrist motion.
+
+Repeat on B with new tags. The handoff reader exits 2 only on a fully recorded rejection, 1 for a missing or inconsistent record, 0 for both accepted. The failed live run may stop after saving the evidence; inspect it with the reader rather than treating that stop as a pass. For an A with the specific extra 60° and its corrected B, run:
+
+```sh
+node tools/lib/valve-handoff-compare.mjs A FIRST_A BETWEEN_A B FIRST_B BETWEEN_B
+```
+
+The comparison rechecks all four recordings, requires the first-route result to stay the same, and matches the key events, grip, hand positions and timing across both builds. A changed game decision about whether to count a turn is an output, not an input. These deliberate interruptions are neither a normal chase nor a measurement on a physical Quest.
+
+For the Dec 18 trials the working hand is left on both keyboard routes. Use 300first and 300between on A, 300firstB and 300back on B. For the between route the first recorded grip returns at step 573 with half a second of hand credit and three seconds from E. The owed angle is the difference of the counted and independently credited shares, times the 120° travel. Compare the shares and paid work before rounding, not a displayed number of degrees. With 5° input samples, read the first credited movement, the 30° and 60° steps, the lamp and total loud steps. Do not require a failure to end in an unfinished repair: the rejected handoff can eventually finish after repeated movement.
+
+Pictures 622–625: validate the recorded WebP bytes and decoded RGB before cropping. Use 1,280 wide, JPEG quality from config, no exposure changes. 622: 300liveL open11 uncropped, tablet and pause stereo crops from x 142 and 752 at y 134 (320 by 282), then x 174 and 784 at y 133 (320 by 265), enlarged twice. 623: 300liveR a3 uncropped, a11 and finished from x 174 and 784 at y 132 (320 by 270) enlarged twice. 624: 300desk held, pause, shut, each 1,280 by 550 from y 85. 625: 300between then 300back at take, thirty, sixty; each left eye x 174 y 131, 320 by 260 enlarged twice. Keep labels outside these views. Match the full decoded RGB of the sent copy with its original.
