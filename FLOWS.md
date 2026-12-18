@@ -3006,3 +3006,48 @@ node tools/lib/sunrise-plates.mjs "$report" "$visit" --write "$plates"
 5. Check the phase sequence and the geometry: the front-door marker alone does not prove that the chain moved. Compare each link and padlock transform against the independent falling model, then check the title resets the chain, displays the win and offers another night. At dawn the shutter can span two states. Never label an image by its first timestamp alone.
 6. Use the [earlier catches](kit/mail/lead-926-catch-sequence.md) and the [office locker loss](kit/mail/lead-928-office-locker.md) for the other two branches. Do not treat the flat Quest graphics setting as an actual headset. A valid result here does not close the separate catch-variation, hand-play, audio or hardware checks.
 7. For trailer timing, read `moments` in the report. Check both the amphora and hunt events on the same update. In a hiding place, compare the camera position with the outside navigation point before interpreting the music warning distance. This number is not a measurement of how close the creature's face came to the camera.
+
+## Can the night and a camera frame be replayed? (QA 3 and 5)
+
+See [lead 939](kit/mail/lead-939-replay.md). Use the same [clean game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61) and normal desktop win as in QA 1. Run the checks from the root containing the new tools, not inside that game. Keep the game read-only. Each command takes the single local job slot. Never reuse an output path except with `--verify`.
+
+### Check the evidence first
+
+```sh
+w=out/work
+game="$w/clean311-a"
+plan="$w/rise320-b.json"
+live="$w/sun320-a/record.json.gz"
+node tools/lib/replay-night.mjs "$game" "$plan" "$live" "$w/repeat321-a.json" --verify
+node tools/lib/replay-page.mjs "$game" "$plan" "$live" "$w/page321-a" --verify
+node tools/lib/film-repeat.mjs "$game" "$w/frame321-a" sample --verify
+node tools/lib/film-repeat.mjs "$game" "$w/frame321-b" native --verify
+node tools/lib/replay-stills.mjs "$game" "$w/frame321-b" "$w/proof231-a" --verify
+```
+
+The first command repeats only the CPU simulations. The other four read recorded evidence, not a new browser. Keep the Node and Chromium versions with the records. The run files and lossless originals are local intermediates. If they are missing, follow the collection steps. A committed JPG is not a reference for a pixel equality check.
+
+1. For balance, compare the nine tracked inputs of the original batch to the game, not the name of a checkout: `config/rules.json`, `data/nav.json`, `data/sight.u8`, `package.json`, `src/sim/{night,paths,presets}.js`, `tools/balance.mjs` and `tools/lib/world-node.mjs`. Check the settings, unrounded outcome counts, report and command exit. If there is no verified batch, use a separate, disposable game checkout without the distance table. From its root run `npm run balance -- --nights 1500 --seed 0`. It writes `out/balance.json`. Keep the results for each skill separately. Do not use a chosen winning route to estimate the win rate.
+2. In the CPU replay use the saved key changes and integer mouse deltas, not a new plan. Two independent children run the session. Require identical records, including every movement step and the unrounded samples of actors and rules. Then add one unit to the horizontal part of the first mouse movement. Read `FIRST CHANGED EVENT` as well as the end report. The callback that sends the change has already sampled the guard.
+3. For the browser pair, the title receives Enter. The two visits use the compiled desktop game in batched mode without sound, not an autonomous player. Require pointer lock, keyboard and mouse input, no brain, identical event order and a different grouping of updates into pictures. Compare the two decompressed byte sequences directly. Check both against the prior live run's input digest and every common callback. Pose components in that cross-engine comparison use the seven-decimal representation from QA 1. Do not require the two different engines to give bitwise identical trigonometry.
+4. The stock `npm run determinism -- --samples 2` compares full hashes in three orders but retains only their first 16 hex digits. In the new test, each requested shot gets its own fresh context first. A further context draws the shots in sequence and returns to the first. Compare each result, including that last one, to its own independent draw. A page's setup reflection does not count as a camera frame.
+5. Compare the complete 8-bit RGBA image, not a JPEG, an average or a short hash. Reverse row order to match WebGL readback. Require the independent camera state, full hash and zero differing pixels. The small set also checks the historical prefixes. A prefix change returns 2 even if the new frames repeat among themselves. The larger set switches cameras, goes backward in time and uses the configured Film sample count with no override. These are study views, not the recorded night.
+
+### Collect only what is missing
+
+Use the QA 1 recipe above for the plan and live record, and the QA 21 instructions for the separate game package. The Film tests additionally require the 24 local `public/tex/*/*_2k.jpg` files in the tools checkout. See [the materials record](ASSETS.md). To reconstruct in a fresh tools checkout, run `node pipeline/assets/polyhaven.mjs --res 2k` and then `npm run textures` there. Never install the extra files into the clean game or change its manifest. The local test server checks the Film files separately before serving them. This does not establish their presence in a deployed game.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+# Point these to the saved QA 1 winning plan and normal-speed browser record.
+plan="$w/rise320-b.json"
+live="$w/sun320-a/record.json.gz"
+node tools/lib/replay-night.mjs "$game" "$plan" "$live" "$w/check-night.json"
+node tools/lib/replay-page.mjs "$game" "$plan" "$live" "$w/check-draw-schedules"
+node tools/lib/film-repeat.mjs "$game" "$w/check-court-small" sample
+node tools/lib/film-repeat.mjs "$game" "$w/check-court-large" native
+node tools/lib/replay-stills.mjs "$game" "$w/check-court-large" "$w/check-court-jpgs"
+```
+
+For a new collection substitute these unused output names in the verification commands too. Never overwrite a failed comparison. The larger originals are stored as lossless WebP, decoded and checked against the original GL bytes. Only the presentation copies use lossy JPEG. The numbered exports reproduce this record; do not reuse those names in a later delivery.
