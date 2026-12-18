@@ -2472,3 +2472,47 @@ The second instantiates the module worker on an otherwise empty local page, chec
 ### What counts as a by-hand night
 
 On an ordinary desktop visit, with no holds or driver, have the person start from the title and play with mouse look and the keys described there. Record the build, seed if known, start and end screens, any restarts, the three repairs as they arise, and the outcome. Check Tab and the numbered views, movement and hiding, holding E still at a job, and getting away again. Record a catch as a catch. Keep proof of an entire human-played night through six separate from both the bot and the instrumented loss.
+
+## Loading the compiled night from a folder (lead 929)
+
+This is the local part of [QA 21](kit/09-QA-GAUNTLET.md), on the same [accepted game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61) as the locker visit. The question is whether the build contains the resources its own page requests, both at the root and in a subfolder with spaces. A playable title alone is insufficient. Keep the archive of this failure when testing a new build.
+
+### Reproduce without touching an existing build
+
+Run the commands **from the lead checkout**. Use Bash, the pinned dependencies, Chromium from the harness, one heavy job at a time and new output names. `GAME` names a separate checkout, not its `dist`. To read the saved evidence use `out/work/clean311-a` read-only. Do not build or install there: that local clone shares storage. The original local build used the existing ancestor dependencies, not a fresh installation. The compiler wrote the public files before byte-identical copies were linked to save disk.
+
+For a new independent build on a machine with space, make an isolated clean clone and check out the full game revision above. Confirm `git rev-parse --short HEAD` prints `8ecbec4`: Vite includes this string in the script. At the clone root install from the lockfile and run `npm run build`. Do not copy anything from a working game. Verify the actual file list and bytes, not a model count alone. The study programs deliberately pin the original game tree, JavaScript hash, public assets and failure signature; a different build needs new expectations. Never change these expectations to give a repaired build a pass.
+
+```sh
+GAME=out/work/clean311-a
+w=out/work
+visits=("$w/site311-rootDeskC" "$w/site311-rootQuest" "$w/site311-nestedDesk" "$w/site311-nestedQuest")
+node tools/lib/static-night-read.mjs "$GAME" "$w/site311.json" "${visits[@]}" --controls
+node tools/lib/static-night-read.mjs "$GAME" "$w/site311.json" "${visits[@]}" --strict
+node tools/lib/static-night-plates.mjs "$w/read311.json" "${visits[2]}" "${visits[3]}" "$w/review-311-new"
+```
+
+The reader does not open a browser. It checks the asset manifest against the checkout, reconciles the server, request filter and browser events including duplicates, and checks the controls, pictures and game positions. A non-strict exit 0 means the evidence matched, **not** that the package passed. With `--strict`, exit 2 reports a missing dependency. Exit 1 means an assertion or the run itself failed. The third command reads a completed report independently of the expected nonzero strict exit.
+
+### Record new evidence only if needed
+
+These commands use new names. Keep the first two root loads separate from the two longer visits. Do not count an incomplete visit as a cold load. The server listens only on loopback and never serves source files, an alternate copy or the index for a missing resource.
+
+```sh
+base=out/work/folder-new
+node tools/lib/static-night-package.mjs "$GAME" --report "$base.json"
+for mount in root nested; do
+  for tier in desktop quest; do
+    node tools/lib/static-night-live.mjs "$GAME" "$mount" "$tier" "$base-$mount-$tier" || exit 1
+  done
+done
+node tools/lib/static-night-control.mjs "$GAME" "$base-control"
+node tools/lib/static-night-read.mjs "$GAME" "$base.json" "$base"-{root,nested}-{desktop,quest} --controls --report "$base-read.json" --strict
+```
+
+- The package check compares every tracked public file by Git blob and every generated file by SHA-256. It reads HTML, JavaScript imports and relative URLs, and external image or buffer references inside glTF. It then compares bodies, types, lengths and status at both mounts, including the slash index and missing-file controls. Literal links alone cannot cover all runtime paths.
+- The flat visits start in separate browsers. The only graphics override is `?tier=quest`; it is not a headset. The browser filter records any rejected request. The server and browser each record what passed. Keep the separate, explicit glove loads out of the gameplay totals. Check for leftover cookies, local or session storage, IndexedDB and cache entries.
+- Enter starts a night. Choose Camera 3 on desktop or 6 on Quest graphics, then lower the tablet with Tab. The nested visits also hold Shift and W, release both, turn the mouse and toggle the beam twice. Existing test holds separate the events and photographs. The driver never supplies a pose, controls a creature, or changes a light directly. The two root visits instead record V8 entry counts for the worker and fallback in the actual compiled script.
+- A separate tiny Vite control uses the same base and build settings but no game code or sound. Its two inputs differ only in the constructor name. Compare the emitted worker text, the request for its sibling module and the browser reply. It is a diagnostic, not a replacement worker or a repair.
+- Keep the observed missing URL separate from the reader's hypothetical test. The latter resolves the source bank's own imports as if someone placed that file alone at the missing URL. It neither serves nor writes a file there. Also distinguish a request for steps over a movement interval from a single played footfall.
+- After a repair require a complete module graph and real worker results without fallback. Exercise the fallback separately on failure and absence. Do not infer audibility, speed on hardware, a hosted result or a night played by hand from a local load. See [the handoff for Sound](kit/mail/lead-929-static-night.md).
