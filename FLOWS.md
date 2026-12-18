@@ -1054,3 +1054,98 @@ MEASURED in 285x–x2: 16, 26 and 38 of 38 action checks passed. Each file has 2
 Use `node tools/lib/xr-prompt-angles.mjs out/work/grasp-284{i,j}/report.json` on the two original db24cf9b repair reports from the J7/J8 check. This is an independent trigonometric calculation for the emulator, not a new browser run. It uses the actual pitch and relative yaw from the two J8 approaches. The 640×640 eye model is symmetric. The centre of a layout line is not an ink measurement. Compare with the bottom-row evidence in 284m, not a brightened crop.
 
 MEASURED in 285x3: the old prompt extends from 0.882 to 1.041 of the eye height. The first board edge crosses at about 22.686 degrees up or 23.448 degrees sideways at level. These are predictions for this lens, not new constants. As a negative control, jump directly from 70 degrees up to 30 down. A board left at 70 is then completely above both eyes. The level fallback is whole but not low: 0.343 to 0.433 of eye height. Require a test of returning through level and skipping level. Do not claim the old downward view is good, or a fix works, from this arithmetic alone.
+
+### Does a whole instruction leave a view of the danger?
+
+Run `node tools/lib/xr-prompt-overlap.mjs VR234 VR236 PIXELS` on the original recordings, not the status JPEGs. The first folder has the four xrprompt-*.json.gz histories; the second has the seven k/m/n histories. PIXELS is VR 237 unpacked with MAP.md and the sixteen original paired-eye PNGs. Check the source identities, dimensions, errors, step offsets and head cues. Count a cut board if either eye loses any corner. Count a move from the actual world pose, not the turn of the head. Neither count tells how much visible print was lost.
+
+MEASURED, 290f. At either sign of 25° roll during the double nod, the old view lost the board edge in 22 of 132 pictures. Both trials kept it within both eyes. The first moved seven times, the second twice, including a 26.26 cm return in one picture. No moves on the 50 held samples. No change to the old downward or hidden failures. Both trials stay out.
+
+At the window, turn back 180°, look up 25° and stage the Statue stand-in 2.5 m ahead. Hold time, pose, camera and lighting fixed. Compare four captures for each eye: both (B), creature alone (C), neither (N), words alone (W). Define a figure pixel by a difference above 8 in any 8-bit RGB channel of C versus N. Among those pixels, count changes above 8 in B versus C and, separately, remaining differences at most 8 in B versus W. The latter need not be exactly zero.
+
+| Picture | Figure alone, left / right | Changed under text | At or below threshold | Exactly the text-only value |
+| --- | --- | --- | --- | --- |
+| Original | 3587 / 3532 | 135 / 116 | 119 / 105 | 5 / 4 |
+| First trial | 3587 / 3532 | 457 / 479 | 301 / 338 | 2 / 1 |
+| Second trial | 3587 / 3532 | 457 / 479 | 301 / 338 | 2 / 1 |
+
+Both trials gave the same pixels here. With no instruction the figure and room match across all three. No changed figure pixels in its upper fifth. This is a sampled overlap on a staged shape, not a count of lost faces. UNKNOWN: a chase, different creatures at this angle, hardware comfort and what a player can read.
+
+## A click is only for the object on screen (R431 B)
+
+Reproduce from the lead checkout. OLD and NEW are separate clean game checkouts, each with its own normal Vite build, dependencies and matching public assets. Use empty output names. None of these tools changes the game. The older positive test still requires possession: on a changed offer a refusal must not turn that test green.
+
+```sh
+node tools/lib/grab-desktop-check.mjs "$OLD" before-left --cases run --photos
+node tools/lib/grab-desktop-check.mjs "$OLD" before-bump --cases break --small --photos
+node tools/lib/grab-desktop-check.mjs "$NEW" still --cases still --small --photos
+node tools/lib/grab-offer-live.mjs "$NEW" left --cases run --photos
+node tools/lib/grab-offer-live.mjs "$NEW" bump --cases break --small --photos
+node tools/lib/grab-offer-live.mjs "$NEW" press --cases first,held,tablet --small --photos
+node tools/lib/grab-offer-live.mjs "$NEW" release --free --cases held,drag,run,tablet --small --photos
+node tools/lib/grab-offer-live.mjs "$NEW" workshop --cases edge --small --photos
+node tools/lib/grab-offer-live.mjs "$NEW" dock --cases through --small --photos
+node tools/lib/grab-offer-check.mjs "$NEW" out/work/grab-offer-{left,bump,press,release,workshop,dock}
+node tools/lib/grab-offer-pair.mjs out/work/grab-desktop-before-left out/work/grab-offer-left out/work/grab-desktop-before-bump out/work/grab-offer-bump
+```
+
+Expect exit 2 on both OLD substitutions, not exit 1. Check the locked press, the free-page release and the displayed DOM line at the event, not a forecast of where the body will stop. The free page starts without the Pointer Lock API. A drag turns without picking up. The nearest object after movement is still the body's choice. The number from the screen can veto that choice, never force a different one.
+
+At the controlled stand take N7, throw it, let it land, then approach N3. Only feet and gaze are staged; never fill an inventory or edit an object. On the diagonal require the real N3 break and its shatter event. After a refusal require an empty hand with no flight, a current visible prompt, a wait of 30 body steps and a fresh click which actually takes and keeps the offered item. Holding across the move is different on a free page: its click is on release, not press.
+
+For the two approaches, walk with trusted keyboard and mouse events from the title. No position fixture. Recalculate the route only through the last picture before the click. The old prediction after the click would encode the bug. Compare actual key edges, turns, cumulative steps, rules readings, item positions, screen state, hand and sound separately. Steps are fixed simulation steps, not display frames or a speed measurement.
+
+### What happened in the Loading dock
+
+MEASURED, seed 1, desktop. Compare the compiled game at f6e3174 (product unchanged through 7767eb32) with the isolated Night 164 merge 9098210. The old test was right to require a pickup when the player stands still: in 290control the bottles were offered at 61, taken at 62 and kept. Do not relax that test to allow an empty hand. Its original run on the changed offer in Night 162 still exits 1.
+
+| Mouse locked, one step | Prompt at 61 | Old hand at 62 | Trial at 62 and 92 | New press at 92, hand at 93 and 123 | Bottles |
+| --- | --- | --- | --- | --- | --- |
+| Shift + A, 1280×720 | Pick up bottles | Tins | Empty, pick up tins | Tins | Intact in both |
+| Shift + A + W, 640×360 | Pick up bottles | Tins | Empty, pick up tins | Tins | Broken in both |
+
+The rules still report the landing of the tins and, only on the diagonal, the shatter of the bottles. The shatter is in the next rules reading at 75, not an extra collision on the second click. These are event records, not a listening test. The jar and tray are stand-ins: the printed labels are not proof that the art reads correctly.
+
+### When does a held button count as a click?
+
+MEASURED, 290lfirst, lheld, fheld and fdrag. Reversing the order of the running keys and the click within step 61 did not change the refusal. In the held tests the mouse went down on the bottle prompt at 61, stayed down through the step and came up on the tin prompt at 62. Both hands were empty in picture 62.
+
+- Pointer locked: the click was at 61. Releasing did not take the tins at 63 or by 93. They needed a new press. At 94 they were in hand and stayed there through 124.
+- Without the Pointer Lock API: the first press may begin a turn. A release without dragging was the click at 62. It took the tins at 63 and kept them through 93. That was the item named on release, not a substitute for the bottles. In the separate drag control, moving 30 pixels turned the view without taking anything. A new click took the bottles.
+
+### No pickup line on the screen
+
+MEASURED, 290ltablet. Standing near the bottles, the body still had a choice (N3) at 91 and 92. With the camera tablet up there was no pickup line, no visible prompt box and no number at the click. Lowering the tablet restored the line at 93, not the click. Still empty at 123. A new press put the bottles in hand at 124 and they stayed there through 154.
+
+MEASURED, 290ledge. Start the night with Enter, run through the Lobby and Great Hall to the Service corridor and turn into the Workshop. Just outside reach at 683 there was no prompt. On the next running step the tins came into reach and the line appeared. The early press took nothing at 684 or through 714. A new press took the tins at 715, still held at 745. No position or inventory fixture. This is a scripted approach, not a full night by hand.
+
+### The same mistake after a walk and a throw
+
+MEASURED, 290lthrough. Follow the same route from the title and wait for the Workshop line. Take the tins at 691, run back along the corridor, enter the Loading dock at 1275 and throw at 1346. The rules reported a clatter at 1365. At 1391 the tins were on the floor by the bottles. The prompt at the press (1407) named the bottles. One running step later the tins were nearer. No pickup at 1408 or by 1438, then a fresh press took the tins at 1439 and they stayed in hand through 1469. All 82 key and button events and 20 nonzero mouse turns came from the browser. No placement. This ends before the first wake.
+
+The historical approaches are the saved 280y and 280j controls from 713e0d46. Do not confuse these with the two new stationary-start controls on f6e3174. To make the historical pair again, use a separate compiled checkout of 713e0d46 as WALK_OLD. Expect exit 2 on each old command. Use the lead's current test tools, not the older checkout's tools.
+
+```sh
+node tools/lib/grab-desktop-check.mjs "$WALK_OLD" early --through --cases short,edge --small --photos
+node tools/lib/grab-desktop-check.mjs "$WALK_OLD" carried --through --cases run --small --photos
+node tools/lib/grab-offer-pair.mjs out/work/grab-desktop-early out/work/grab-offer-workshop out/work/grab-desktop-carried out/work/grab-offer-dock
+```
+
+### Cross-check and decision
+
+MEASURED, 290frun and 290ftablet. Repeat the running click and the hidden offer without pointer lock. Both the press and release are before the step in these two cases. The running click left an empty hand at 62 and 92. A fresh click took N7 at 93 and it was still held at 123. The tablet showed no pickup at 91 or 92. It came down at 93. Still empty at 123; the fresh click took N3 at 124, still held at 154. These match the locked results. Do not generalize this to the held-through-the-step case, where the event times differ.
+
+The audit read 11 completed browser histories, checked the separate standing pickup and paired four former failures with the same approach and inputs. The two short dock comparisons and the early Workshop comparison had byte-identical pre-click screenshots. The long walk did not. At body step 1407 the camera, choices, item states, prompt string and inputs agreed. Decoding each 640×360 offer JPEG to 8-bit RGB with ImageMagick, 220,570 pixels differed, 30,829 by more than 8 in at least one channel, maximum 23. The difference spans the picture, not just the letters. Cause UNKNOWN. Compare state here, not pixel identity. Picture 588 uses only the new walk.
+
+Negative controls: import `checkOffers(page,row,map,rules)` from `grab-offer-check.mjs`. On a separate structured clone each time, require an assertion failure when changing the event's offer, prompt string, movement, held object, flight, late pickup, retry, subsequent possession, break, shatter, key order, locked release, free release, drag turn, tablet offer, a placement in the Workshop walk, a missing turn or a skipped position in the dock walk. MEASURED: all 18 corruptions rejected. Keep the genuine original files.
+
+Accepted only 9098210, the game merge of e2aeb508 and the existing 7767eb32 build. One old literal source check in the separate Night tool still fails because R426 changed the display line. Its other 49 checks and all 57 recorded rows match the isolated change. The browser tests check what was actually displayed. No change to VR, rule timing, the original positive pickup test or the route planner. No handheld or full-night conclusion.
+
+### Status 200 picture recipe
+
+Use the JPGs recorded by the commands here (desktop) and the PNGs of VR 237, not a recreation. All coordinates are x,y,width,height from the top left. No exposure or contrast change. Join panels with ImageMagick, 1280 wide, DejaVu Sans and Bold on dark label strips. Export stripped 4:4:4 JPEG, quality from `status.jpgQuality`. Local run: `node out/work/proof200.mjs make N a` for each N from 585 to 588; then `native a a a a`, `copy a a a a` and `match a a a a` in order. The copies for sending are separate from the originals. Compare decoded RGB again after sharing.
+
+- 585. New run-offer (0,154,1280,490); old and new run-result side by side (192,26,640,540), then their prompts (480,561,320,60) at 2×; run-retry (0,210,1280,430).
+- 586. New break-offer (0,111,640,208) at 2×; both break-result frames at 1× and their floor details (205,115,160,128) at 4×; break-retry (0,145,640,169) at 2×.
+- 587. VR 237, head tipped up 25°, paired eyes: n640r/23 creature only, k640/75 creature and words, n640r/23 creature and words. Each (0,80,640,240) at 2×. The original cuts the lower line in the source itself.
+- 588. Two columns in order, 640×360 as drawn: through-office, hall, find-tins, west, land, offer, result and retry. All eight from one execution.
