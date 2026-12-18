@@ -2656,3 +2656,52 @@ node tools/lib/patrol-plates.mjs "$walk" "$visit" "$readout" "$w/patrol-sheets-n
 5. Check the input events, callbacks, stop times, body states, actual camera and floor nodes before and after each exposure. At a held picture the interpolation fraction is zero: the camera shows the preceding body position. Measure travel between chronological browser samples and report it as a lower bound. For the map, require the reconstructed grid to match the recorded visit mask byte for byte. Plot the browser samples, not the calculated path.
 
 This test covers free locomotion. It is not a test of entry into hiding, a chase, a human playthrough or physical headset comfort. See [the route, counts, controls and limitations](kit/mail/lead-932-patrol.md).
+
+## Entering and leaving cover (lead 933)
+
+[QA 6](kit/09-QA-GAUNTLET.md) asks three separate questions. Can the guard get in and back out? Does concealment work under the rules, including the risk from using the tablet? Can a player tell which places are shut before the hide prompt appears? Start each route at the office desk. A marker, prompt or change of camera alone is not an entry.
+
+Use Bash from the lead checkout and the [read-only compiled game](#loading-the-compiled-night-from-a-folder-lead-929) at [8ecbec4](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61). Check free space between jobs. Run one job at a time. The following commands use the saved evidence without starting Chromium or writing a new report:
+
+```sh
+w=out/work
+GAME="$w/clean311-a"
+walk="$w/walk315-b.json"
+risk="$w/risk315-a.json"
+visits=("$w"/shelter315-{courtA,westA,centreA,centreB,eastA})
+edge="$w/watch315-edge-b"
+node tools/lib/shelter-route.mjs "$GAME"
+node tools/lib/shelter-walk.mjs "$GAME"
+node tools/lib/shelter-risk.mjs "$GAME" "$walk"
+node tools/lib/shelter-read.mjs "$GAME" "$walk" "${visits[@]}" --controls
+node tools/lib/shelter-watch.mjs "$GAME" "$risk" "$edge" read --edge
+```
+
+For new evidence, choose unused names. Do not rebuild the pinned checkout. The live commands run isolated local Chromium contexts on flat Quest graphics. The tests start an ordinary night with Enter, then supply movement commands rather than locations. The route visits hold the picture for inspection. The Storage pair supplies display times, drawing fewer intermediate pictures without skipping body inputs. Neither is a hardware or frame-rate test.
+
+```sh
+walk="$w/hide-walk-new.json"
+risk="$w/hide-risk-new.json"
+study="$w/hide-study-new.json"
+visits=("$w"/hide-new-{court,west,centre,centre12,east})
+edge="$w/hide-edge-new"
+node tools/lib/shelter-walk.mjs "$GAME" --report "$walk"
+node tools/lib/shelter-risk.mjs "$GAME" "$walk" --report "$risk"
+node tools/lib/shelter-live.mjs "$GAME" "${visits[0]}" court1 court2
+node tools/lib/shelter-live.mjs "$GAME" "${visits[1]}" west1 west2
+node tools/lib/shelter-live.mjs "$GAME" "${visits[2]}" centre1 centre2
+node tools/lib/shelter-live.mjs "$GAME" "${visits[3]}" centre12
+node tools/lib/shelter-live.mjs "$GAME" "${visits[4]}" east1 east3
+node tools/lib/shelter-read.mjs "$GAME" "$walk" "${visits[@]}" --controls --report "$study"
+node tools/lib/shelter-watch.mjs "$GAME" "$risk" "$edge" plan --edge
+node tools/lib/shelter-watch.mjs "$GAME" "$risk" "$edge" live --edge
+node tools/lib/shelter-watch.mjs "$GAME" "$risk" "$edge" read --edge
+node tools/lib/shelter-plates.mjs "$walk" "$study" "$w/hide-photos-new" "${visits[@]}" --watch "$edge"
+```
+
+1. On seeds 1, 2, 3 and 12, walk each of the 23 routes with the actual body and the normal rules. Approach outside use range, walk closer and try once. For an open spot check entry, the sound event and hidden flag, try to run out without using the exit, then use the exit and walk clear. For a shut spot check the reason, absence of entry and absence of the entry sound. Count input, acceptance, physical arrival and rule confirmation separately.
+2. In every spot replay the first open seed twice, entering unnoticed before the first wake. Keep the flashlight off and stay inside after entry. Vary only the tablet. Match the rules inputs and patrols through the first eligible sighting, using the position before the Lamplighter moves. Keep an unfinished night lost at dawn distinct from a catch.
+3. Pair the outside photographs by time, camera, pose, light and prompt. Check all 23 sets of marker transforms per photograph and the curtain and coat geometry. Project three board locations independently and compare the original 3 × 3 pixel samples there, including same-state comparisons. Inspect both states by eye. Lit frames can differ without changing the boards. A nonzero difference alone is not a visibility pass. R449 is expected in the nine ordinary visits, not with sound disabled in the Storage pair.
+4. For the shortest discovery-to-catch interval, turn outward after entering and lower the tablet one body input apart. The rules sample the previous input. The catch consumes a command but ends the night before the rules counter advances. Let display time carry on for the lunge. Check the actual browser traces against fresh sessions, including both the initial night and the change of screen. A projected point only gives a location; inspect the unbrightened picture before calling an actor visible.
+
+See [observations and scope](kit/mail/lead-933-shelter.md). No part of this check changes a rule, forces a wake, teleports the guard or tests a physical grip.
