@@ -2705,3 +2705,49 @@ node tools/lib/shelter-plates.mjs "$walk" "$study" "$w/hide-photos-new" "${visit
 4. For the shortest discovery-to-catch interval, turn outward after entering and lower the tablet one body input apart. The rules sample the previous input. The catch consumes a command but ends the night before the rules counter advances. Let display time carry on for the lunge. Check the actual browser traces against fresh sessions, including both the initial night and the change of screen. A projected point only gives a location; inspect the unbrightened picture before calling an actor visible.
 
 See [observations and scope](kit/mail/lead-933-shelter.md). No part of this check changes a rule, forces a wake, teleports the guard or tests a physical grip.
+
+## The twelve repairs and their effects (lead 934)
+
+[QA 7](kit/09-QA-GAUNTLET.md) is a test of breaking, showing the problem, changing the night and fixing it with one hand. A flag is not a visible effect. A keyboard repair is not a hand test. [What passed and what failed](kit/mail/lead-934-repairs.md).
+
+Use Bash in the lead checkout with the [read-only compiled night](#loading-the-compiled-night-from-a-folder-lead-929) at [8ecbec4](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61). Keep the full binary assets in the checkout. Use one checked job at a time and verify free space before and during every job. Start with the saved local evidence. This path needs no browser and makes no new picture:
+
+```sh
+w=out/work
+GAME="$w/clean311-a"
+pairs="$w/pairs316-a.json"
+live="$w/live316-a"
+jobs=(J1 J2 J3 J4 J5 J6 J7 J8 J9 J10 J11 J12)
+node tools/lib/fault-route.mjs "$GAME"
+node tools/lib/fault-hand.mjs "$GAME" "$pairs"
+node tools/lib/fault-patrol.mjs "$GAME"
+node tools/lib/fault-live.mjs "$GAME" "$pairs" "$live" read "${jobs[@]}"
+```
+
+Reproduce only if the records are unavailable or a new control is needed. Use fresh destinations. The browser uses the bundled JavaScript and local assets, in a separate muted context with no external requests. One job per visit saves completed visits independently. Stop if a check fails. If the visit has already been saved, inspect it in read mode before considering another render.
+
+```sh
+set -e
+pairs="$w/pairs-new.json"
+live="$w/live-new"
+node tools/lib/fault-route.mjs "$GAME" "$pairs"
+node tools/lib/fault-hand.mjs "$GAME" "$pairs" "$w/hands-new.json"
+node tools/lib/fault-patrol.mjs "$GAME" "$w/patrol-new.json"
+for code in "${jobs[@]}"; do
+  node tools/lib/fault-live.mjs "$GAME" "$pairs" "$live" live "$code"
+done
+node tools/lib/fault-live.mjs "$GAME" "$pairs" "$live" read "${jobs[@]}"
+# Optional: use a fresh output name. Requires the verified J7 and J9 visits.
+node tools/lib/fault-hand.mjs "$GAME" "$pairs" "$w/sight-new.json" "$live"
+node tools/lib/fault-plates.mjs "$pairs" "$live" "$w/fault-sheets-new"
+```
+
+1. Begin each night at the desk. Use the same seed and real inputs up to halfway in the two rules runs. On the second, release use for a full second. The work must stop, not reset, and finish exactly one second later. Record the original fault, room, warning, rule effects, door crossings, wet steps, start and stop cues and two seconds of recovery. Use chosen surviving routes only to test repairs, not to estimate survival.
+2. Repeat the walk, then switch to the actual XR repair logic. Test a closed left grip away from the target for 30 input steps. Keep the right input absent. Operate each part in order through contact, position and wrist rotation. The repair logic alone may grant work. Check the loaded prop identities, the light and water objects, the repair colour and the removal of the prompt. A substitute is still a substitute.
+3. In separate quiet nights, let the affected creature wake first. Log the next destinations it chooses after the break, not a goal already in progress. Compare ordinary cyclic choices against the room selected on the diverted route. Check forced approach choices against the allowed rooms separately. Check the Statue in the Armour hall using its location before each lighting test. Stop before another fault or wake can mix the causes.
+4. In the browser, give the page movement and look commands up to the repair. Then return to its keyboard source, hold E, release it and check the tablet with Tab. Match the camera, rules, prompts, feed visibility, tablet words and actual warning material. Compare red with green from the same pose. Use the colour actually set, not the first sample's file name. An unchanged frame may refer to the first copy of its bytes.
+5. For J3, walk to the gallery window on seed 83. Aim across the lit floor and do not move or raise the tablet from 33.25 through 37.50 s. Compare the native PNGs and decoded RGB before, at and four seconds after the break. Only then raise the tablet. Check it again after the Workshop reset and dial. A haze message with no mist in the room fails the check even if the repair succeeds. Never count this flat view as a headset result.
+6. For J7 and J9, compare three blink samples, then the repaired image, at a fixed pose. Exclude rows 256–319 when checking for a change outside the prompt. Reuse the recorded camera matrix, not a rounded reconstruction. Cast one ray through each pixel centre over the projected warning box. Count only rays hitting the box. Check the nearest opaque case frame for J7 or the fixed court oak for J9 in front of it. These are specific blockers on these approaches. A clear ray through one part does not rule out another obstruction.
+7. For running, use the normal session's change to hunt and its time of hearing. A second rules instance with tracing enabled replays the identical commands. Verify the two agree at every callback, including the sounds, creature positions, modes and hearing times. Only the trace gives the pre-movement distance and masked radius. Do not confuse either with audio volume, or the first successful response with the maximum possible distance.
+
+The commands check the integrity of evidence. A successful replay can reproduce a failed game requirement. QA 7 stays open until the floor effect, warnings and the actual PA controls are demonstrated, not just their flags.
