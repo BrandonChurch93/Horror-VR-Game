@@ -1759,3 +1759,105 @@ Keep a second, stricter test of the circle, since the earlier VR proposal can ac
 Independent check: read POSITION as 520 little-endian Float32 triples and the 780 unsigned 16-bit indices directly from the signed GLB. For each triangle containing the query in XY, interpolate depth by signed triangle areas. Require a nonpositive and a nonnegative depth. At the actual grip the span was −0.012561 to +0.012561 m (rounded). The four axial rays miss at 0.146 m and at the next larger Float32. The whole circle has no misses at the nearest Float32, 0.1459999978542328 m, nor at the preceding Float32. The radius difference is about 2.15 nanometres; this is a precision-sensitive joint test, not the size of a visible crack. Do not change contact tolerance on that evidence.
 
 Neither check proves that a gloved hand contacts the wheel, that a player can keep the flashlight free, or that repeated stationary regrips cannot pay for a turn. Those need the actual matched room, Night and VR work. No part is accepted alone.
+
+## A hand for the light at the burst pipe (R402 and R410, leads 913–915)
+
+### Which wheel is in view?
+
+Use the separate Play 275 fold, `17044fe8db2f4c0b140541ca9764b24a20f106b8`, not Play 78. Its first parent is the Storage-only merge `4b1cd63ac56bed3ea1d89f078ea201d91c63910c` of `cfec24e` and the room owner's `84fee09e`. Five lamps, one new prop. Do not load this branch as if it were the accepted game.
+
+```sh
+node tools/lib/valve-index-check.mjs 17044fe8db2f4c0b140541ca9764b24a20f106b8
+node tools/lib/valve-camera-check.mjs 17044fe8db2f4c0b140541ca9764b24a20f106b8
+```
+
+The first deliberately exits 2 with four exact-radius misses (the previous section); exit 1 is not this result. The second projects the 520 vertices over the turn, not just the centre at rest. MEASURED: the Storage count from the usual camera cannot show the wheel at all. At the J4 stand the sweep fits. This is not yet a draw.
+
+On the isolated room checkout use the normal production build with the same maps and textures. The still renderer has no night. Naming no part and naming the part off gave four identical pairs, so neither picture in such a pair shows the wheel. Play 276 and 277 instead set the state explicitly. For each TIER (quest, desktop), LIGHT (1, 0) and PRESENT (1, 0) capture one PNG. Name it TIER-light-on-wheel.png with the corresponding substitutions `off` for LIGHT 0 and `no-wheel` for PRESENT 0. Give the checker one directory per tier.
+
+```sh
+npm run still -- --take spot --eye 16.4,1.62,0.9 --aim 16.4,1.25,0.39 --fov 75 --torch LIGHT --frame 0 --tier TIER --w 1600 --h 900 --out FILENAME --things valve_wheel@J4=PRESENT
+node tools/lib/valve-picture-check.mjs QUEST_DIRECTORY DESKTOP_DIRECTORY
+```
+
+MEASURED in 299pixels2: on Quest graphics the difference with the light off spans x=651–948 and y=307–557 inclusive. 27,381 changed samples, none in the middle disc of 373. With the light on, 33,934 change inside the same box. Neither pair differs outside it. Do not turn this into a measure of how easy it is to see. A pipe behind the upper rim is nearly the same colour. Outside variation on desktop is recorded separately. Picture 619: reduce the full Quest light-on view to 1280×720. Below it use (640,297) width 320 height 271 enlarged twice, present at left and absent at right, on then off. No brightening. This does not measure an opening angle, a hand or a night.
+
+### Two different failures in the previous game
+
+Run the tests from the lead checkout. Use the full path of a clean, built game in place of OLD, with its own production code, public assets and installed dependencies, never edited test sources. A tag is a fresh name under `out/work/tablet-warning-TAG`. Use one game at a time. The tested OLD was `1a6db87a8e90c578b1eee1aadd76c94ade2fe19a`, with the same game, map, configuration, build inputs, public assets and hand driver as `68c7803`. Its compiled entry SHA-256 was `cecf6ea9d0a38e6681c437cf61b779cc3478fa6dd8af5a100094ee073fc2d747`.
+
+```sh
+node tools/lib/valve-turn-check.mjs OLD control
+node tools/lib/valve-free-live.mjs OLD TAG left control
+node tools/lib/valve-before-check.mjs OLD TAG
+```
+
+- First command: the real session and input to makeFix on the two-grip substitute, scripted grip centres. At 3 or 5 body steps per picture, sweep the initial offsets within each batch. A fresh game per case, one initial rule interval for the broken pose to settle. MEASURED on 68c7803, 299control3: the uninterrupted still grip paid 0.5 s, rapid retakes paid 4 s, and twelve spaced stationary grips finished the six-second repair at all eight timings. The controller centres did not advance on that last route. An actual turn finished as well. The check passes only if it reproduces the bad control. It is not a pass for the game.
+- Second and third commands: the opposite problem. The emulated left controller moved round the rim with no help from the right one. The right could point the flashlight away and back and switch it off and on. Both eyes received the ring and instruction. MEASURED in 299before: two 60° arcs with a two-second release between them, no movement of the spoke, no fixing sound event, zero work and 6.0 s still showing. The tablet still listed Storage. 74 sampled pictures, 148 eye submissions of the substitute, 69 rule observations from the fault, 15 lossless saved images. The independent reader rejected nine corrupted copies. No assertion about a physical controller.
+
+Picture 620 uses `rest`, `await` and `bwait` from that report, not a re-enactment. First the 1280×640 pair as submitted. Then the same 320×270 cuts in each eye enlarged twice (left at 174,153 and right at 784,153 in the stereo picture). The two spoken-for hands in the old instruction are the reason the moving left glove alone cannot finish. That is not the stationary two-hand test.
+
+### Replay just the moving hand and the two squeeze switches
+
+Use the one-hand report TAG checked by `valve-before-check.mjs` above. Keep the old grip coordinates, including their radius, and the original number of body steps per observation. Align the beginning of the replay to the same step within a rule interval as `clear`. Do not start from the title, or feed the positions from the new mesh back into this comparison.
+
+```sh
+node tools/lib/valve-turn-check.mjs OLD control TAG motion
+node tools/lib/valve-turn-check.mjs PAIR paired TAG motion
+```
+
+MEASURED in 299motionOld: 65 uninterrupted samples from `take0` to `finished`, starting after step 10 of 15. The twelve still squeezes, the first half turn, two seconds with the hand open, the second half turn and the final release reproduced every recorded grip change and wheel state. Fourteen releases, no work. On PAIR, require no new credit from the repeated stationary squeezes, a steady three seconds through the pause, one automatic release and six seconds of work at the end. Test both the room part and the substitute. This compares inputs to the hand code only. It does not reproduce the flashlight triggers, the raised tablet, or any rendered view; those require the separate live pages.
+
+### Two controllers that do not turn
+
+Use a different, unused TAG from the one-hand page. Keep this report for the replay on the isolated join (PAIR). The first two commands are a fresh emulated headset session and its independent readback. The last two use that same report at the hand input boundary in Node; they do not record a new browser session.
+
+```sh
+node tools/lib/valve-free-live.mjs OLD TAG left stationary
+node tools/lib/valve-before-check.mjs OLD TAG stationary
+node tools/lib/valve-turn-check.mjs OLD control TAG
+node tools/lib/valve-turn-check.mjs PAIR paired TAG
+```
+
+1. Place the player at the job in a deliberately shortened setup: the first alarm at 2 seconds and all wakes postponed. Put the two emulated grips at nine and three o'clock. Align to the end of a group of 15 body steps. Do not change either controller transform. Press both grips, observe after 1, 14, 15 and 15 more steps, then release both and advance 15. Repeat to completion or the test limit. This is a particular input timing, not a claim about the minimum number of squeezes, a real headset, or being able to do it during a hunt.
+2. MEASURED on the old two-hand build in 299grips: all eight groups have three paid quarter seconds. The first rules read sees the previous open grip. The read after the switches go up still credits the preceding intent. That timing is why these eight squeezes differ from the twelve in the other control. Zero angular travel in either hand, 120° of wheel motion, 24 loud fixing events. The last release completed the job at game time 11.0 s. The instruction cleared and the tablet had nine camera buttons and no job. 45 observations, 90 eye submissions, 43 rules reads from the fault, nine saved lossless pictures; eleven damaged records rejected.
+3. Require the replay to reproduce the observed grip state, work, angle, takes, releases and completion at all 40 input samples on OLD first. MEASURED in 299replayOld: work after the releases was 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25 and 6 s. Preserve the original world positions (0.16 m radius), even though the replacement wheel is 0.146 m. The script uses those positions and grip switches, not a simulated rotation. On PAIR check both the room wheel and its substitute. Neither may obtain new work from retaking a stationary grip. A missed grip or missing wheel is not a cure.
+
+Picture 621 uses `aligned`, `released6`, `final` and `checked` in that order. For the first three take 320×236 at (174,162) and (784,162) in each 1280×640 stereo image. For the tablet take 320×145 at (105,166) and (705,166). Enlarge each cut twice, no exposure change, left eye at left. The comparisons use the saved records and the original pictures; the captions sit outside the game.
+
+### Did both eyes actually show the change?
+
+After the game and frame checks above, use the two separate capture tags. Do not compare one camera path against the other, or measure a JPEG made for delivery.
+
+```sh
+node tools/lib/valve-picture-check.mjs --signal MOVING_TAG
+node tools/lib/valve-picture-check.mjs --signal STILL_TAG
+```
+
+The reader checks the files and decoded RGB digests, dimensions, head and body positions, flashlight, room and hidden tablet, then the order and outcome of the job. For each eye separately, count a pixel only when red exceeds both other channels by at least 16 in **both** early frames and green exceeds both by at least 16 at that same position in the late frame. The reported box is in 640×640 eye coordinates, inclusive, from the top left. The later tablet read is a separate check, not a frame in the colour comparison.
+
+MEASURED on the old wheel: `299before` (rest, open11, finished), zero changes on either side, J4 still listed. In `299grips` (aligned, released6, final), 6,489 left at (238,216)–(436,273) and 6,478 right at (203,216)–(401,273), J4 no longer listed. No green-qualified pixels in the two earlier frames of either run. The result is consistent with the wide warning strip visible in picture 621. It does not locate an individual material by ID, measure how easily a player can see the warning, or prove the smaller lamp on the separate room model. Inspect that lamp separately in the live paired views.
+
+### What the separate wording check covers
+
+```sh
+node tools/lib/valve-words-check.mjs 6e6c9f33cb4943f5dc3695e7d78014415c551fe1
+```
+
+Night 169 is a separate two-file child of 68c7803. Read the unmodified body, input and time modules from each commit. Check every job and compare the steps, intents and events after accounting only for the new displayed instruction. MEASURED: 12 names and 3,202 body steps per version across seven routes. The proposed words are “Turn the wheel valve shut”, with the correct key prefix where needed. 3.0 s at the pause; cleared after the final rule; 24 loud fixing events on a complete job. This uses synthetic intents, not the player's key, hand or display. The map still describes the old two-handed version. Preserve all three controls before testing a join.
+
+### One-hand acceptance checks
+
+PAIR is a clean build with only the isolated Storage room entry, new instruction and the VR owner's corresponding hand change. Do not treat a successful control or a still picture as acceptance. Check the scripted routes and both input replays first, then use one new tag per live page, one at a time.
+
+```sh
+node tools/lib/valve-turn-check.mjs PAIR paired
+node tools/lib/valve-free-live.mjs PAIR LEFT_TAG left
+node tools/lib/valve-free-live.mjs PAIR RIGHT_TAG right
+node tools/lib/valve-free-read.mjs PAIR LEFT_TAG RIGHT_TAG
+node tools/lib/valve-picture-check.mjs --signal LEFT_TAG
+node tools/lib/valve-picture-check.mjs --signal RIGHT_TAG
+node tools/lib/valve-key-live.mjs PAIR KEY_TAG desktop
+```
+
+The scripted test covers the room body and the missing-part fallback at three picture schedules and every initial offset in each batch. It includes a stationary hold, several retake timings, loss of tracking or focus, a closed return, off-rim and occupied-hand controls, a pause and a timed complete turn. The emulated pages separately use the designated working hand and leave the other one on the flashlight. Check the actual mesh and both eye submissions, focus, timer, pause, tablet, sound events and final release. Look at the pictures too: projected bounds on their own do not prove that the words or a creature are readable. The keyboard page checks press, pause and completion using E. None of these staged pages is a full-night run.
