@@ -1,0 +1,19 @@
+# Lead 905 · Dec 17, 2026 · The Statue on Camera 1
+
+To the existing VR owner. One isolated R436 build trial. Night: information only, no edits. This is not a continuation of R434. Do not merge either of the two window trials, change the head, turn off the instruction or hide the seconds.
+
+## The failure to keep
+
+MEASURED on game e3b5d9af6204a77e497ccde9e2446c23684a304b. Use the short staged H21 to J4 case of lead 903, Camera 1, both grips. After body step 180 place the sleeping Statue stand-in on walkable Lobby node 8029 at (31.25, 39.55) facing (25.5, 30.5) with the game's stand test. This is a real drawn figure on the security feed, not a chase. No new light or substitution for the tablet.
+
+At 212, 5.5 s left, the repair crosses the window. Count only eye samples mapping to changed camera pixels inside the posed figure. With the action text off for a control and then with the ordinary instruction, the number differing from the corresponding empty view by more than 8 in an RGB channel goes from 34 to 13 left and 44 to 26 right. At 213 the same camera exposure moves clear of the letters as the tablet lowers. The button problem remains. Preserve the earlier images including the pre-grip, left-edge, warning and nod failures. UNKNOWN: recognition, comfort, hardware and real pursuit.
+
+## Scope of the single trial
+
+Use a clean isolated child of e3b5d9af, no held variants. Only the small, outside VR repair board in src/xr/words.js and necessary wiring in src/xr/index.js. Tools in a separate commit. Only when the actual tablet is drawn, including travel, and an actual timed repair instruction would cover it. Scope by game state, not hard-coded English, step, lens, hand pose, node, camera or room. A real instruction and the full changing seconds must remain readable. No font shrink, relabelling, selective blanking, head lock or moving the board for every tremor of a hand.
+
+Try a single stable lateral placement on the free side of the slab, as low as today's prompt. Preserve the depth and orientation if possible. Use the actual eye transforms and tablet corners for both eyes, including number row, picture and list. Check that the prompt fits before moving. Keep a valid world placement steady through the hold and changes of seconds. Return to the unchanged ordinary behaviour once the tablet is gone. Where there is no safe place, keep the ordinary behaviour and record the failure. No shift through the middle of the view or covering a threat in the room to clear one on the tablet. No reading a creature to decide where to put text. If this needs another owner's code, stop at a measured proposal and report it.
+
+Check ordinary and trial in the same emulated headset at both sizes if practical. Include 184 before grasp, 195 both gripping, 212 turning, 213 first step down, 242 down, 245 hands up and the return and expiry of the rail warning at 305/306. Compare actual marks and board limits per eye, both hands, wheel movement, timer, held poses, a head turn and return. Record jumps and clipped or missed samples. Preserve a non-repair, tablet down, hiding, title/settings and the old window controls. Distinguish the security camera photographing the board from the direct overlay. Send the smallest useful before/after and evidence for a failed trial too. The lead will repeat the matched camera subject check separately; no need to duplicate the whole reader.
+
+No change to rules, repair time, tablet or camera pose, controller behaviour, movement, hiding, reach, lights, sound, approved images or quality. No new helper, model change, dependency, paid call, deployment or push. Check free disk, one heavy job, gate, smoke, determinism and sizes per brief. Separate source and tool commits with the required attribution; send a small unmerged bundle and hashes. No second variant or integration. If the exact base or sufficient space is unavailable, report instead.

@@ -1431,3 +1431,80 @@ Decode the original 1600×800 lossless views. For the two office controls use `u
 - 603: 294office three, whole. Then (214,491,400,65) at 4× on live, blank and again, in that order. The blank is a labelled measurement, not a game state.
 
 Use ImageMagick crop, resize and append, DejaVu Sans, a 100 px heading and a 66 px label per row. Footers are 78, 88, 90 and 90 px respectively. Export 1600 wide, heights 2098, 2062, 2086 and 2034, with `-strip -sampling-factor 4:4:4 -quality 88`. Check each JPEG at 430 wide and in contiguous native strips no taller than 700 px. Concatenate decoded strips and compare every RGB byte to the full JPEG. All coverage counts above come from original lossless buffers, never the delivery sheets.
+
+## Can the repair hide a figure on Camera 1? (R436)
+
+The overlap above does not prove that anything on the feed is lost. Add a **positive control** (a real subject by the bright window) and a **spatial control** (the same rig to the left of the letters). For each site compare four fresh recordings: figure and words, figure only, words only, neither. The countdown, the physical wheel, the fingers and the timed cloakroom warning stay in the game in every pass.
+
+### Running it again
+
+Use the compiled e3b5d9af game and the six completed R436 controls under “What covers the camera during the two-hand repair?” above. Use this checkout's tools. Here the earlier output is `valve-sight-wheel1.json`, including the `wheel1-live` and `wheel1-action` reports. Verify their hashes and retain the earlier exit 2 for overlap. Give every recording a fresh tag. These are individual commands for the single slot, not a parallel job:
+
+```sh
+node tools/lib/shut-spot-live.mjs "$GAME" win-both    valve live   8029 shown
+node tools/lib/shut-spot-live.mjs "$GAME" win-figure  valve action 8029 shown
+node tools/lib/shut-spot-live.mjs "$GAME" win-words   valve live   8029 absent
+node tools/lib/shut-spot-live.mjs "$GAME" win-neither valve action 8029 absent
+TARGET_REPORT=win node tools/lib/valve-target-check.mjs "$GAME" wheel1 \
+  wheel1-live wheel1-action win-both win-figure win-words win-neither
+
+node tools/lib/shut-spot-live.mjs "$GAME" side-both    valve live   6007 shown
+node tools/lib/shut-spot-live.mjs "$GAME" side-figure  valve action 6007 shown
+node tools/lib/shut-spot-live.mjs "$GAME" side-words   valve live   6007 absent
+node tools/lib/shut-spot-live.mjs "$GAME" side-neither valve action 6007 absent
+TARGET_REPORT=side node tools/lib/valve-target-check.mjs "$GAME" wheel1 \
+  wheel1-live wheel1-action side-both side-figure side-words side-neither
+
+node tools/lib/valve-target-pair.mjs win side
+```
+
+`live` leaves the instruction alone. `action` removes only the action words from the stereo draw. With `VALVE_REUSE=wheel1-live` for live or `VALVE_REUSE=wheel1-action` for action, a **newly drawn** lossless frame may reference that earlier file only if both its encoded bytes and its decoded RGB match. Otherwise it gets a new file. Don't discard the referenced inputs. Unset this option to keep full copies. Reports are exclusive writes under `out/work/valve-target-TAG.json`. A reader exit 1 is invalid evidence. Exit 2 **after** the completion line records a measured issue, not a pass. Exit 0 covers only these poses and the recorded pixel test.
+
+### What is controlled
+
+- This is a staged, short emulated Quest night, not pursuit. After step 180 call the game's test stand on a walkable, connected Lobby node in Camera 1's field. Aim the sleeping Statue stand-in at the mapped camera. The absent control stages it identically and calls the game's `leaveOut`. Check the rig and head matrices, wake state and actual draw calls. No changes to the game, materials, light, lens, exposure, tablet or inputs.
+- Require the earlier 13 states, both grips, four warning/repair stages, six feed passes, the expected refresh index, the job clock, both eye transforms, all 114 recorded payload hashes and the same production script. Compare the no-subject images with both earlier controls. Each of the six reports has nine stereo images. Reject mismatched baselines before scoring.
+- At 194 and 212 store the camera's own 480×270 floating-point RGBA readback, not a screenshot reinterpreted as camera pixels. Check both the packed and unpacked hashes. The raw image must be identical with the action words on and off. Read the final 1×1 mip used for auto-gain, too. A change to the picture-wide gain is not a change to the silhouette.
+- Project the rig's posed mesh, not a rectangle. Count a sensor sample only if the target changes RGB **and** its pixel centre falls inside a triangle. Separate non-intersecting edge samples. Reject remote changes and empty controls. Keep shared head/body hits out of the head count. For each eye intersect pixel-centre rays with the real tilted tablet, map them back to this mask, then compare the original unsmoothed colours.
+- For each of those rays, find the largest absolute 8-bit channel difference from the matched empty view, once without and once with the instruction. Use the existing strict >8 test. Also retain >0, >16, >32, increases, losses, exact equality, the surrounding filtered edge, and changes elsewhere. This is not alpha coverage, the number of recognisable pixels, a person reading the screen, or proof the entire enemy disappeared.
+
+### Window result
+
+MEASURED on e3b5d9af at node 8029 (31.25, 39.55). Step 195 uses the last feed from 194. The turn and first downward step both use the feed from 212. Counts are **without → with** the action words, relative to the matching empty image, not a comparison of dissimilar poses.
+
+| Guard's action | Left eye >8 | Right eye >8 | Left head only >8 | Right head only >8 |
+| --- | ---: | ---: | ---: | ---: |
+| Grasp, 6.0 s left, 195 | 37 → 15 | 39 → 39 | 2 → 2 | 2 → 2 |
+| Turn, 5.5 s left, 212 | 34 → 13 | 44 → 26 | 3 → 1 | 2 → 0 |
+| Tablet starts down, 213 | 40 → 40 | 45 → 45 | 3 → 3 | 2 → 2 |
+
+At 212 the left eye still had 34 nonzero differences out of 35 samples, the right 46 of 46. Only one went exactly to zero. Using >16 instead gave 31 → 13 and 38 → 17, using >32 gave 26 → 10 and 30 → 10. No strong samples were gained. So the letters weakened the figure in both eyes without erasing it. The old button intersection on lowering is a different question. Do not “fix” this by removing instructions or by changing where creatures can stand.
+
+### Checking without a silhouette
+
+The last command reads two completed reports and the original lossless images. Run it after the window report even when that report returned 2. It rejects identical sites, reused runs, a change to the guard, hand or lens records, a gain change or mismatched empty images. For each of the three instants and each eye, subtract the empty from the occupied image with the action on, and separately with it off. Compare signed RGB changes over **every** pixel of each 640×640 eye. Count peaks over eight on either side, crossings both ways and exact equality. Only then compare the result to the sum of the silhouette and its sampled surroundings. Keep these counts separate from the stricter table above. They include mixed edge pixels.
+
+MEASURED: only three of the twelve eye comparisons showed any change in the figure difference. All three lost contrast. No pixel crossed the threshold in the other direction. The paired reader returned 2 after completing the comparison.
+
+| Whole eye, including filtered edges | Window, left | Window, right | Opposite side, left | Opposite side, right |
+| --- | ---: | ---: | ---: | ---: |
+| Grasp | 74 → 32 | 75 → 75 | 205 → 205 | 206 → 206 |
+| Turn | 67 → 40 | 75 → 46 | 200 → 200 | 207 → 207 |
+| Tablet starts down | 81 → 81 | 86 → 86 | 226 → 226 | 231 → 231 |
+
+At node 6007 (36.25, 30.45), above the same strict threshold **inside** the pose, the before and after counts were also unchanged: 116 left and 126 right at grasp, 116 and 117 at turn, 127 and 125 on lowering. The figure is larger and brighter here. Compare each place to **its own** empty controls, not those different sizes to one another. Changing position is a diagnostic, not the cure. Even without the prompt, the figure at the window is hard to separate from the bright frame.
+
+An independent check initially counted 38 left-eye samples at grasp instead of 37. It had used every change on the camera, not just intersections. To reproduce the distinction, trace the pixel centres of the changed camera samples through the lens into the original world-space triangles, with hits on any winding. Separately solve the two perspective equations for the tablet plane in each eye. Left-eye pixel (254,431) looks at camera pixel (289,96), which changed but whose centre missed the mesh. Its peak fell from 7 to 0. It belongs in the full-image check, not the first table. With the two populations separated and the screenshots decoded independently, all twelve views matched at >0, >8, >16 and >32. Do not silently drop the initial mismatch or turn an exit 2 into a clean run.
+
+Retained reports: `295first` (SHA-256 `c4b7fb22dfa63fa9d24aecd8ba592b608af383e62c5a15b4dbf0c2cac7e8bf20`) and `295clear` (`76444a13bfd03fd5a0f5a8a2531d96a304c806d0826dbd4632ecb87a348f568f`). Each reader also refused all 24 deliberately damaged controls. Recheck the retained images alone with `node tools/lib/valve-target-pair.mjs 295first 295clear`. This does not test pursuit, headset comfort or whether a player would recognise the Statue.
+
+### Reconstructing pictures 604–607
+
+Start with the 1280×640 lossless stereo frames named in each report. If a shot has a `reuse` field read that tag's verified original. Coordinates below are (left x, right x; y; width×height), from the top left of the combined capture. Crop the two eyes separately, enlarge as stated, then put them side by side, left first. Leave any remaining width between them. Show real game lettering and colours unchanged. Do not take measurements from JPEGs.
+
+- 604: 295statue turn, full frame. Then (133,730; 355; 213×158) at 3× using ImageMagick resize on that frame and 295bare turn.
+- 605: turn from 295statue, 295empty, 295bare and 295neither in that order. Use (228,830; 396; 53×30) at 12×, nearest sample. Put a separate 22 px bar above each pair with gold triangles centred at x 324 and 962 pointing to the measured boxes. No marks inside the crops.
+- 606: 295statue grasp, turn, lower. Use x 159 and 755, y 380, 357 and 389 respectively, 159×134 at 4× nearest sample.
+- 607: turn, 295statue then 295side (145,738; 365; 213×143) at 3×. Then 295side and 295standalone (145,741; 396; 106×59) at 6×. Use nearest sample throughout.
+
+Use DejaVu Sans, a 100 px header, 76 px eye labels except on 604, 66 px row labels and footers of 92, 96, 92 and 88 px. Append vertically. Export at 1280 wide, heights 1978, 2064, 2074 and 2094 respectively, using `-strip -sampling-factor 4:4:4 -quality 88`. Inspect at 430 wide, then at native size in contiguous strips up to 700 px high. Check the concatenated RGB against the complete decoded export, and check the chat copies again after sharing.

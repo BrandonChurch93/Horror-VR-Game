@@ -7,16 +7,27 @@ import path from 'node:path';
 import sharp from 'sharp';
 import {hash} from './tablet-warning-fixture.mjs';
 
-export async function pack(tag,id,png,width,height){
+export async function pack(tag,id,png,width,height,reuse){
   assert(/^[a-z0-9-]+$/i.test(tag)&&/^[a-z]+$/.test(id));
   assert.deepEqual([png.toString('hex',0,8),png.readUInt32BE(16),png.readUInt32BE(20)],
     ['89504e470d0a1a0a',width,height]);
   const name=id+'.webp',where=path.join('out/work/tablet-warning-'+tag,name);
   const decode=b=>sharp(b).removeAlpha().toColourspace('srgb').raw().toBuffer();
   const encoded=await sharp(png).removeAlpha().webp({lossless:true,effort:3}).toBuffer();
-  fs.writeFileSync(where,encoded,{flag:'wx'});
   const raw=await decode(png);
   assert.equal(raw.length,3*width*height);
+  if(reuse){
+    assert(/^[a-z0-9-]+$/i.test(reuse)&&reuse!==tag);
+    const other=path.join('out/work/tablet-warning-'+reuse,name);
+    const original=fs.readFileSync(other);
+    // Record a by-hash reference only for a byte-identical, already archived
+    // lossless image. Never replace, edit or link to writable evidence.
+    if(original.equals(encoded)){
+      assert(raw.equals(await decode(original)));
+      return {name,width,height,png:hash(png),digest:hash(encoded),rgb:hash(raw),reuse};
+    }
+  }
+  fs.writeFileSync(where,encoded,{flag:'wx'});
   assert(raw.equals(await decode(fs.readFileSync(where))));
   return {name,width,height,png:hash(png),digest:hash(encoded),rgb:hash(raw)};
 }
@@ -170,6 +181,7 @@ export function observe(mode){
         let lit=0;
         for(let k=0;k<data.length;k+=4)if(data[k]||data[k+1]||data[k+2])lit++;
         check(lit>0,'black feed');active.lit=lit;
+        q.lensSample?.(renderer,active.step,data);
         digests.push(hash(data));cams.push(active);
       }else record=active;
       if(active.hidden)board.visible=active.visible;

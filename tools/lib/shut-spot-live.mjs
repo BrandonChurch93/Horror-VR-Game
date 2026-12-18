@@ -6,10 +6,15 @@
 import assert from 'node:assert/strict';
 import {fixture} from './tablet-warning-fixture.mjs';
 
-const [root,tag,trial,sight]=process.argv.slice(2);
+// Optional R436 subject: valve live|action LOBBY_NODE shown|absent.
+// No subject or change to the original schedule unless explicitly requested.
+const [root,tag,trial,sight,node,visibility]=process.argv.slice(2);
+const target=process.argv.length===8&&trial==='valve'&&['live','action'].includes(sight)&&
+  /^\d+$/.test(node)&&['shown','absent'].includes(visibility);
 assert(process.argv.length===4||process.argv.length===5&&['valve','feed'].includes(trial)||
-  process.argv.length===6&&trial==='valve'&&['live','camera','direct','action','seconds','notice'].includes(sight));
+  process.argv.length===6&&trial==='valve'&&['live','camera','direct','action','seconds','notice'].includes(sight)||target);
 const probe=sight?await import('./valve-sight-live.mjs'):null;
+const subject=target?await import('./valve-target-live.mjs'):null;
 const isolateFeed=trial==='feed';
 const {report:r,open,load,read,json,save,photo,close}=await fixture(root,tag,'xr');
 const {installHand}=await load('tools/xrfixdo.mjs'),{BODY_HZ:hz}=await load('src/core/time.js');
@@ -288,7 +293,7 @@ async function collect(frames){
     if(url){
       assert(url.startsWith('data:image/png;base64,'));
       const bytes=Buffer.from(url.split(',')[1],'base64');
-      const file=probe?await probe.pack(tag,row.id,bytes,...r.size):photo(row.id,bytes,...r.size);
+      const file=probe?await probe.pack(tag,row.id,bytes,...r.size,target?process.env.VALVE_REUSE:null):photo(row.id,bytes,...r.size);
       r.shots[row.id]={...file,step:row.step};
     }
   }
@@ -334,9 +339,14 @@ try{
       if(probe){
         r.sight=sight;
         await page.evaluate(probe.observe,sight);
+        if(target){
+          r.subject=subject.site(nav,map,+node,visibility);
+          await page.evaluate(subject.watch,r.subject);
+        }
       }
       const options={rail:spot,stand:r.valveStand,hz};
       ({frames,phases:r.phases,passes:r.passes}=probe?await sightRun(page,options):await page.evaluate(valve,options));
+      if(target)r.observed=await subject.record(page,tag,r.passes);
     }else frames=await page.evaluate(play,{spot,other,isolateFeed});
     if(isolateFeed)r.masked=await page.evaluate(()=>window.__refusals.masked);
     await collect(frames);
