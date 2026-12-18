@@ -2751,3 +2751,62 @@ node tools/lib/fault-plates.mjs "$pairs" "$live" "$w/fault-sheets-new"
 7. For running, use the normal session's change to hunt and its time of hearing. A second rules instance with tracing enabled replays the identical commands. Verify the two agree at every callback, including the sounds, creature positions, modes and hearing times. Only the trace gives the pre-movement distance and masked radius. Do not confuse either with audio volume, or the first successful response with the maximum possible distance.
 
 The commands check the integrity of evidence. A successful replay can reproduce a failed game requirement. QA 7 stays open until the floor effect, warnings and the actual PA controls are demonstrated, not just their flags.
+
+## What gives the guard away (lead 935)
+
+[QA 8](kit/09-QA-GAUNTLET.md) has three different observations: what the player did, what the Listener heard in the rules and what Web Audio actually started. [Results, limits and retests](kit/mail/lead-935-noise.md). No paid audio. Use the [read-only local night](#loading-the-compiled-night-from-a-folder-lead-929) at [8ecbec4](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61). Keep all binary inputs. Run as separate jobs under the single checked slot with the usual disk and time guards.
+
+### Recheck a saved run
+
+Use Bash from the lead checkout. These local paths are not part of a fresh clone. Reading the receipts needs neither a browser session nor another recording.
+
+```sh
+w=out/work
+GAME="$w/clean311-a"
+pairs="$w/heard317-a.json"
+audio="$w/audio317-a.json"
+first="$w/edge317-a.json"
+edge="$w/edge317-b.json"
+live="$w/live317-a"
+sights=(N10-throw-on N10-throw-off N27-lure-on N27-lure-off N8-lure-on N8-lure-off N18-knock-on N18-knock-off)
+node tools/lib/noise-hearing.mjs "$GAME" "$pairs" check
+node tools/lib/noise-audit.mjs "$GAME" "$pairs" "$audio"
+node tools/lib/noise-edge.mjs "$GAME" "$pairs" "$edge" check "$first"
+node tools/lib/noise-live.mjs "$GAME" "$pairs" "$audio" "$live" read "${sights[@]}"
+node tools/lib/noise-witness.mjs "$pairs" "$audio" "$live"
+```
+
+A reader can succeed at reproducing a failure. For the strict negative run `node tools/lib/noise-audit.mjs "$GAME" "$pairs" "$audio" --strict`. It reports all duplicate or missing starts, incorrect launch origins and misses of the old two-metre node test before asserting that the lists must be empty. The boundary reader also exits nonzero if any required window is absent. Do not erase negatives, change the margin or count a sampled point as proof of every possible point.
+
+### Collect a new set only when needed
+
+Give the outputs new names under `out/work`. Retain the same GAME and sights definitions. Each step writes exclusively. Do not use a failed command's output unless its complete receipt has been checked. The first boundary survey deliberately keeps incomplete rows, so a second survey can look only for missing sides. If the first has no gaps, use it alone for `check` and omit the last argument.
+
+```sh
+pairs="$w/noise-new.json"
+audio="$w/sound-new.json"
+first="$w/edge-new-first.json"
+edge="$w/edge-new-second.json"
+live="$w/visits-new"
+witness="$w/witness-new.json"
+node tools/lib/noise-route.mjs "$GAME"
+node tools/lib/noise-hearing.mjs "$GAME" "$pairs" find
+node tools/lib/noise-edge.mjs "$GAME" "$pairs" "$first" find
+# Only for missing sides:
+node tools/lib/noise-edge.mjs "$GAME" "$pairs" "$edge" find "$first"
+# Native Web Audio, no playback device. Use 'strict' instead of 'run' to assert after saving.
+node tools/lib/noise-speakers.mjs "$GAME" "$pairs" "$audio" run
+node tools/lib/noise-audit.mjs "$GAME" "$pairs" "$audio"
+# One browser job per id, not in parallel. Example for the first visit:
+node tools/lib/noise-live.mjs "$GAME" "$pairs" "$audio" "$live" live "${sights[0]}"
+# After all eight:
+node tools/lib/noise-live.mjs "$GAME" "$pairs" "$audio" "$live" read "${sights[@]}"
+node tools/lib/noise-witness.mjs "$pairs" "$audio" "$live" "$witness"
+node tools/lib/noise-plates.mjs "$witness" "$w/plates-new"
+```
+
+1. Walk continuously from the Security office. Pick positions by the room, reachable floor, line and interaction radius, not by how a creature reacts. Start the trial on an unmasked patrol with only the Listener awake. In the control, sneak on just the crossing tick at the same velocity, omit E or hold the object instead of throwing. Compare the position, previous rules inputs, last input without the object event and every ordinary footstep. Do not count the run to the room as a lure.
+2. Check the first pulse on each side of the configured range, within one patrol update of the boundary. Each distance has its own same-night control. Use the node distance before movement, not the distance at the end of the callback or through a wall. Test the continuing radio separately. Do not count a later pulse as the first.
+3. Follow both responses. Keep the last node, progress along its outgoing edge, the actual position and the catch time. A catch can interrupt an approach. A switch to search can occur on the very same update as a catch.
+4. At the second click, subtract one velocity step and undo one gravity step from the first flying point. Compare the recovered launch origin with the last held foot of the object, not the player's hand centre. Check the rest of the arc, the final prop state, the landing cue and the Listener's destination separately. Use the unchanged camera and projection for the two consecutive frames.
+5. Fingerprint the nonzero stand-in buffers. Compare real native start calls, loop stops and engine bookkeeping, including zero starts on the quiet route. Check both orders of the bell's two events and each event alone. In the compiled browser visits also verify trusted key or mouse events, the recorded steps, the sound worker request, the live context and any earlier voice drops. Never call a scheduled sound an audible one or a flat Quest graphics preset a headset test.
