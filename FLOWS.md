@@ -1616,7 +1616,7 @@ The first additional clip is at step 197 with the head turned five degrees. The 
 
 For the clear section of the **same Lobby camera**, change 8029 to 6007 and record fresh shown views with and without the instruction. Pass 295clear to the same reader, followed by those two tags and 297empty 297neither. Sharing those last controls requires the empty scenes on the two old sites to match, including the full body and exposure histories and the decoded pictures. Do not use that shortcut for a different room.
 
-For **direct sight in Storage**, $OLD is the compiled e3b5d9af game and $TRIAL is the isolated one. This pair puts the sleeping stand-in at node 12 in the repair room rather than on the Lobby feed. The pose is staged, not a navigation or pursuit test. The new room mode and reader are a test plan until a completed result is recorded.
+For **direct sight in Storage**, $OLD is the compiled e3b5d9af game and $TRIAL is the isolated one. This pair puts the sleeping stand-in at node 12 in the repair room rather than on the Lobby feed. The pose is staged, not a navigation or pursuit test. See “The repair words in the room and on the camera” for the completed comparison and its controls.
 
 ```sh
 VALVE_REUSE=293liveb node tools/lib/shut-spot-live.mjs "$OLD"   room-old valve live 12 room
@@ -1671,3 +1671,91 @@ Use the saved, checked captures, not a still generated from a description. All c
 - 615: full 1280×720 wide-open from 297newlock. For 297newlock and 297newdrag, take the bottom 375×270 of short-open at the top of the scroll and resize to 640×461 each. Below them enlarge the two movement lines only, 375×44 at (0,340) to 1280×150. Identify the prior night result as staged. These were narrow desktop viewports, not mobile device tests.
 
 Assemble vertically using ImageMagick, DejaVu Sans, navy #0e1a23 and #1c313f bands, #f6f5ef type, #efd19d and #a7dcdb labels. Title band 100 px, section bands 66 px, paired labels 76 px. Use the ungraded captures, add no art to the play view. Export 1280 wide with -strip -sampling-factor 4:4:4 -quality 88. Verify on a narrow preview and in full at the actual JPEG size. Split tall views for inspection in adjoining 700 px high PNG strips with a short last strip. Verify their joined decoded RGB against the original JPEG.
+
+## The repair words in the room and on the camera (R436, lead 911)
+
+This tests the same rejected board as lead 905. No new layout. It matters which view the figure is in. The sensor sees the Lobby. The eyes see the tablet, the glove, the room and the repair words. A change over the camera image is not a change to the sensor, and the count of words beside the tablet does not tell us whether anything was behind them.
+
+### Paired inputs
+
+Use the archived packages and tags from the preceding R436 test. Do not substitute the later Z build, different staging, a fresh crop, the one-handed wheel or a camera moved to avoid the letters. The two compiled JS hashes (ordinary, trial) are 602ebd487059875ade1f3d6a2fb5652c9d7312596643ff9d9d9b2eb5b3451f60 and f3b9a44f584d9a553db77415d1ccfdc6f543c5fcdee9c9977d2fd1aa5506eb30. The saved comparison needs the original raw packets, including the empty frames. Use new output names on any new run. Run one command at a time.
+
+```sh
+VALVE_REUSE=293liveb   node tools/lib/shut-spot-live.mjs "$TRIAL" site-live   valve live   6007 shown
+VALVE_REUSE=293actionc node tools/lib/shut-spot-live.mjs "$TRIAL" site-action valve action 6007 shown
+ASIDE_REPORT=site node tools/lib/valve-aside-check.mjs "$TRIAL" 295clear site-live site-action 297empty 297neither
+
+# After the room-old and room-new recordings above, keep the Statue present.
+VALVE_REUSE=293actionc node tools/lib/shut-spot-live.mjs "$OLD"   old-no-words valve action 12 room
+VALVE_REUSE=293actionc node tools/lib/shut-spot-live.mjs "$TRIAL" new-no-words valve action 12 room
+ROOM_REPORT=letters node tools/lib/valve-room-check.mjs 297first room-old room-new old-no-words new-no-words
+```
+
+The optional pair at the end must come together. In each occupied draw, omit just the action text for that exposure and restore it. Keep the countdown, any warning, the wheel, both grips and the same pose. Check the same omission in the corresponding empty view. The transformed hand, camera clock, camera image and posed body must not move. A completed direct readback with losses exits 2. Require the readback line, expected controls and saved digest before interpreting that code.
+
+### The other Lobby position
+
+MEASURED: node 6007 at (36.25, 30.45), facing (25.5, 30.5). The earlier comparison at the window used node 8029 in a different staging of the same camera. The figure was never in both places at once. The empty views could be shared because their complete inputs, exposures and pictures matched. Ten damaged controls were refused.
+
+At 6007, the number of eye samples changing by more than 8 in any RGB channel when the figure was present was the same in all four conditions: ordinary and sideways layout, with and without the action words. At first grip the counts were 116 left and 126 right; while turning, 116 and 117; at the first step down, 127 and 125. No newly lost or gained strong samples here. Step 184 is not a measured sensor subject. The difference previously found at 8029 was specific to its position. This does not establish that a person can identify the figure.
+
+Local receipts: 298clear / 298bare with 297empty / 297neither against 295clear. Report SHA-256 e102957edf17551ecc273c778d1b50472d89120cc740c351f1f3b6aa2741ea7a.
+
+### Direct sight in Storage
+
+Put the sleeping stand-in beside the valve just after step 180. Use the actual drawn mesh at steps 184, 195, 212 and 213, not the corners of a rectangle. Each point is a pixel centre inside a projected triangle in one 640×640 eye. A strong point differs from the same location in the empty room by more than 8 in at least one RGB channel. Count losses and gains separately. This is not a perceptual threshold.
+
+MEASURED on the first matched pair at step 212 (5.5 s left): the entire projected silhouette covered 148,966 left and 173,738 right. Strong samples in it changed from 141,360 to 138,120 left (3,518 lost and 278 gained), and from 165,924 to 162,866 right (3,712 lost and 654 gained). The figure did not disappear. The full counts include differences under the old and new boards; do not attribute all of them to the words.
+
+For the tighter test, require a changed sample under the new action only, outside the old panel and the tablet. It must be strong before and not strong after. Then remove the words with the figure still there. The RGB triplet must change in the trial and return **exactly** to that of the ordinary view with and without the words. Require the corresponding empty views to agree after omission as well. This distinguishes a letter from the relocated timer or notice. Keep one flat pixel number (640 × row + column) per confirmed loss in each eye for the diagnostic overlay.
+
+| Step | Losses under the new words, L / R | Of these, confirmed by exact restoration, L / R |
+| --- | ---: | ---: |
+| 184, at the valve | 2,598 / 2,624 | 2,598 / 2,624 |
+| 195, both grips | 2,598 / 2,624 | 2,598 / 2,624 |
+| 212, turning | 2,598 / 2,625 | 2,598 / 2,625 |
+| 213, first step down | 1,818 / 1,806 | 1,816 / 1,806 |
+
+MEASURED: omit the two unexplained points at 213 left from the confirmed subset. No gains in that subset. A different question is how many strong samples of the whole silhouette outside the tablet fall below the threshold when the action is added to each position's own control. At 212 that is 490 / 729 in the ordinary layout and 3,325 / 3,445 in the trial. The latter counts are not extra losses to add to the table.
+
+Cross-check: decode by ImageMagick instead of Sharp. With these parallel cameras the eye screen coordinate of a vertex is (320 + 320 × relative x / depth, 320 − 320 × relative y / depth). Intersect every triangle with horizontal lines at the row centres, fill spans at pixel centres, and test the eye ray against each board plane and its two local half-extents. This separate count matched the projected silhouette sizes, whole-image strong counts inside them and the exact loss masks at all eight eye poses. Using 0 and 16 instead of 8, the confirmed losses at step 212 were respectively 232 / 228 and 0 / 4. The result describes contrast at the specified cut, not invisibility. A viewer may have difficulty identifying the figure even before any change.
+
+Scope: the sleeping root was 0.5701 m away horizontally, right at the north edge of the graph. The forward-facing eyes have no yaw, share the guard's depth, and the horizontal tangents are −1 to 1. Take the outer pixel edges of the trial panel, not just its letters. For ray slope s and forward distance Z to a root on the graph, its possible horizontal offset from the guard is bounded by
+
+```text
+abs(eye offset + s × Z) + r × sqrt(1 + s²),
+```
+
+where r bounds the horizontal distance of any of the 389 posed vertices from the root. This follows by projecting the vertex offset onto (1,s). Z is at most guard depth minus the graph minimum, and at least −r for any point to be ahead. The graph minimum is 0.45 m, and interpolation along its edges cannot go north of it. The resulting distance bound is convex in each variable separately. Check all four combinations of endpoint slopes and Z. The largest bound across these eight samples is 0.964350 m (rounded up). Direct support over the actual vertex offsets at this fixed orientation also stayed inside it. This is within the 1 m distance setting, **not a catch**. The rules also test wake, grace, sight, light and path conditions. No generalization to other heads, hands, guard positions or final creature poses.
+
+Local receipts: 298old, 298new, 298before, 298after. The original six-view comparison retained its digest 3cc5b2ddd09a33bca21f28a88b4bd2ae7f559cd23a3e0bf039d7081a655bba66. With both occupied omissions: 69d353c066dd7bf0c2fdf2772a4ae8b94b0b92a877220b1e554956518891c920. The reader rejected seven damaged primary records and six more mutations per omission. Each input includes nine stereo images and thirteen recorded states. All four direct cases used the same steps, same two-handed interaction and the same Camera 1 exposure history. These are gameplay tests, not film frames.
+
+### Reconstructing pictures 616–618
+
+Use the saved `turn` pictures from step 212, 1280×640, not a new rendering. Require both grips held, Camera 1, 0.5 s worked and the (5.5 s) text still painted. Verify the sources against the two room digests and the 295clear and 298clear camera digests. Use the same ImageMagick bands, DejaVu Sans fonts and top-left pixel coordinates as 612–615. The selected local recipes are `node out/work/proof208.mjs make 616 b`, `make 617 a` and `make 618 a` in fresh directories; these are the operations:
+
+- 616: show the full stereo width from y=272 to 639 for 298old, 298new and 297empty in order. The last row is just the left eye 640×404 at (0,236) from 298new and 297empty, each multiplied by 4 for inspection. Label the empty control as **without the Statue**, not without the wheel. Export 1280×1986.
+- 617: crop the left eye at (213,342), 426×126 from 298old, 298new and 298after. Enlarge each 3×, centred. For the map alone, start with black RGB, colour the two step-212 `action.mask` lists #ffc865 using each eye's 640-wide row indices. Take 213×101 from the stereo map at (423,370) and (1046,370); nearest-neighbour 3× with 2 px between. Check all measured points are inside those crops. No mark on the gameplay images. Export 1280×2001.
+- 618: 298clear on top, both 213×131 crops at (127,355) and (730,355) enlarged 3×. Compare 295side, 298clear and 297empty with 63×36 crops at (145,408) and (743,408), nearest-neighbour 10× with 20 px between. Put the markers above each patch, aligned to the centres of the projected subject boxes, even for the empty room. Export 1280×2079.
+
+Join vertically, `-strip -sampling-factor 4:4:4 -quality 88`. Check 430-wide copies and all pixels in contiguous 700-row PNG strips, including the shorter last strip. Compare the reconstructed RGB, not just the dimensions. Keep the original JPEGs separate from the three chat copies.
+
+## Does the Storage wheel fit the current room list? (R402, lead 912)
+
+This is a read-only test of the source, not a one-hand build. Use the original objects of Room C 84fee09e56d5bfe16700d814998d4605fe869ae4 and build cfec24e739933d16b02cc4e9117a8841d2eeeaac, including its unchanged `src/game/own.js`. The lead does not run the room writer. In owner mode the candidate record is given to the game loader **in memory**. The separate Play mode requires a real isolated merge with those exact parents and a second commit changing only the index. Do not pass the mixed Play 78 history.
+
+```sh
+node tools/lib/valve-index-check.mjs --owner
+# Only after receiving and verifying Play's isolated index:
+node tools/lib/valve-index-check.mjs "$PLAY_INDEX_FULL_COMMIT"
+```
+
+MEASURED on the owner fixture: the seven source paths are isolated. The Storage mesh and two bakes match the room record, and the wheel matches the new entry in the props list. No other prop changes. The five lamps are unchanged. Loading Storage transfers J4 to exactly one moving part; leaving Storage unloaded keeps J4 on the waiting list, not among the room grips. The other loaded things match the current game. All six damaged fixture variants were rejected. The game's old wording still asks for two hands.
+
+The wheel model has 260 triangles. The 0.146 m grip radius comes from the entry, not the outside of the rim. In `src/game/things.js`, `pose` rotates the model by its current angle v but rotates the grip by v minus the open angle. For a grip written as (−0.146, 0, 0) at 120°, its coordinate in the unturned mesh is (0.073, 0.12643971, 0), rounded. The first test cast a ray at the written coordinate on the **closed** model; that is not the grip test. Undo the model rotation before checking both sides of the grip plane. The ray straddles it at all 241 half-degree samples of the declared 120° turn. They follow **one material point**, not 241 different sites or recorded controller frames.
+
+Keep a second, stricter test of the circle, since the earlier VR proposal can accept a hand anywhere round the wheel. Cast through local Z at 720 angles, one every half degree. MEASURED: 716 crossed both sides at the written radius; indices 0, 180, 360 and 540 did not. All 720 halfway between those samples and all 720 one micrometre radially inward crossed. Exit 2 after the JSON result preserves the four exact misses. Exit 1 or no result is not that finding.
+
+Independent check: read POSITION as 520 little-endian Float32 triples and the 780 unsigned 16-bit indices directly from the signed GLB. For each triangle containing the query in XY, interpolate depth by signed triangle areas. Require a nonpositive and a nonnegative depth. At the actual grip the span was −0.012561 to +0.012561 m (rounded). The four axial rays miss at 0.146 m and at the next larger Float32. The whole circle has no misses at the nearest Float32, 0.1459999978542328 m, nor at the preceding Float32. The radius difference is about 2.15 nanometres; this is a precision-sensitive joint test, not the size of a visible crack. Do not change contact tolerance on that evidence.
+
+Neither check proves that a gloved hand contacts the wheel, that a player can keep the flashlight free, or that repeated stationary regrips cannot pay for a turn. Those need the actual matched room, Night and VR work. No part is accepted alone.
