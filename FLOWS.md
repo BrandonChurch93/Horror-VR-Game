@@ -2949,3 +2949,60 @@ node tools/lib/wake-plates.mjs "$verdict" "$live" --write "$plates"
 4. Identify the actual three music buffers per creature by channel hashes. Check the native starts, positive gain targets, active loops, scheduled and observed audio times, stops, sting and scream. Check the browser audio clock on the last free step. Retain late callbacks and refused one-shots separately. Muted, batched tests measure scheduling, not real-time mixing, audibility or headset performance.
 5. On 1913 keep the Statue in the beam or switch off around the second wake. Compare the time since the attacker's own wake with the time since any wake. Keep an exact two-second boundary separate from shorter intervals. Confirm the Listener wake and the Statue catch independently in the compiled build. A short control that stays alive is not a full-night win.
 6. For the pictures use only the saved unbrightened browser frames at native pixel scale. Labels are outside the game area. Verify the report, source hashes and each crop before export. Comparing the same saved evidence is deterministic. A new browser visit has its own audio clock and must not be compared by expecting identical receipt bytes.
+
+## Reaching 6 AM with all three repairs (QA 1)
+
+Use the [compiled game under test](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61) in a clean, separate checkout. Run these lead checks at the main repo root. The tests pin the game and its actual JavaScript response, not the commit containing the checks. See [lead 938](kit/mail/lead-938-sunrise.md) for the route, controls, pictures and limits.
+
+### Recheck a recorded session
+
+The verification commands do not enter the game again. They regenerate the comparisons and display sheets from the local evidence. Use one command at a time.
+
+Keep the Node and Chromium versions with the evidence. The raw rule input contains unrounded directions. Check the Node forecast exactly, then get native `atan2`, sine and cosine values from a blank Chromium page at the headings used by the replay. The page receives no game state, expected answers or pictures. Recompute in the offline model. Require an exact match to the compiled game's raw input hash and all its held poses, and agreement between both forecasts on all sampled events. Keep both raw digests and the measured difference. A shared gameplay outcome is not a promise of bitwise equality across math libraries.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+first="$w/rise320-a.json"
+plan="$w/rise320-b.json"
+light="$w/light320-a.json"
+visit="$w/sun320-a"
+report="$w/read320-a.json"
+plates="$w/proof230-a"
+node tools/lib/sunrise-light.mjs "$game" "$first" "$plan" "$light" --verify
+node tools/lib/sunrise-read.mjs "$game" "$first" "$plan" "$visit" "$report" --verify
+node tools/lib/sunrise-plates.mjs "$report" "$visit" --verify "$plates"
+```
+
+### Collect a missing record
+
+Only if the evidence is missing, choose new names for the outputs. Keep all the failures. Do not resume a partial night, skip a quarter second or substitute a predicted result for a browser result.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+first="$w/rise-first.json"
+plan="$w/rise-dark.json"
+light="$w/rise-comparison.json"
+visit="$w/rise-game"
+report="$w/rise-review.json"
+plates="$w/rise-sheets"
+# The first pass keeps the forty losses and returns 2 (no win).
+rc=0
+node tools/lib/sunrise-route.mjs "$game" "$first" || rc=$?
+test "$rc" = 2 || exit 1
+node tools/lib/sunrise-route.mjs "$game" "$plan" --dark
+node tools/lib/sunrise-light.mjs "$game" "$first" "$plan" "$light"
+node tools/lib/sunrise-live.mjs "$game" "$plan" "$visit"
+node tools/lib/sunrise-read.mjs "$game" "$first" "$plan" "$visit" "$report"
+# Inspect the photos first, particularly at the unpaused dawn.
+node tools/lib/sunrise-plates.mjs "$report" "$visit" --write "$plates"
+```
+
+1. Look for an ordinary route from the Security office. The planner knows the map; the replay gets key transitions and integer mouse deltas only. It cannot assign a position, delay a creature, complete a repair directly or choose an ending. Keep the original three-repair loss on seed 32. The second pass leaves the flashlight off at the last repair. The other routes are not a representative sample for balance.
+2. In the rules only, restore the light for increasing multiples of a quarter second. Compare the guard's path on every common body step and confirm the original loss at full duration. Separately omit only the last E press and release on the dark route. A catch is not evidence of what happens at six.
+3. In Chromium, enter from the title with the live desktop setting, not bot or capture mode. Check real pointer lock, then deliver the saved commands through DOM events. These are scripted inputs, not QA 17. The game runs its own clock at speed 1. Existing holds for photographs and smaller intermediate viewports change wall time; do not read frame rate or comfort from the run.
+4. Check the command ledger, every quarter-second callback and each held pose. Distinguish the pose before a body step from the one displayed after it. Compare progress, work times, flashlight, hide offers, entries, exits, tablet words, alerts, wake order and sound requests. Check the last normal tick and the explicit terminal 6 AM separately. Keep R449 (missing worker import) and R450 (minute labels) apart from the outcome.
+5. Check the phase sequence and the geometry: the front-door marker alone does not prove that the chain moved. Compare each link and padlock transform against the independent falling model, then check the title resets the chain, displays the win and offers another night. At dawn the shutter can span two states. Never label an image by its first timestamp alone.
+6. Use the [earlier catches](kit/mail/lead-926-catch-sequence.md) and the [office locker loss](kit/mail/lead-928-office-locker.md) for the other two branches. Do not treat the flat Quest graphics setting as an actual headset. A valid result here does not close the separate catch-variation, hand-play, audio or hardware checks.
+7. For trailer timing, read `moments` in the report. Check both the amphora and hunt events on the same update. In a hiding place, compare the camera position with the outside navigation point before interpreting the music warning distance. This number is not a measurement of how close the creature's face came to the camera.
