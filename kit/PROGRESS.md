@@ -101,6 +101,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 17, status 201. MEASURED: accepted Night 165 in e3b5d9a. On the four narrow flat pages the entire tablet, nine camera buttons and three repair locations now fit at rest, even on the first draw after a resize. The smaller type, missing last line during the lift and obstruction of the Statue remain concerns. The left part of the row is still missing in the narrow VR emulator. Pictures 589–592 attached. Rough Phase 5 step, not a phase end. No review, stop, public release or new decision. Private desktop preview unchanged.
 
+- Dec 17, status 202. MEASURED: completed the rough Phase 5 gallery curtain comparison, not the phase. Removing the near green post exposed the handle in 24 of 24 emulated pull views. Leaning sideways still put the far post across all of the handle in one eye and part of it in the other with the hiding prompt active. No grab attempted on that approach. Holding the trial out of the game. Pictures 593–596 attached. No change to the private desktop preview, public release, decision, review, quality check or stop.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -330,6 +332,12 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - Picture 592, 1560×1994. Both eyes of the narrow emulator, then the return to the page on Camera 4 at step 183. The lost numbers and words are the actual failure, not a missing part of the sheet. Both early black pictures are reported, not used as useful views.
 - All four in game light. Checked at phone width and in full across twelve native, lossless tiles. Reviewed the warning about cut words in 592 against the original defect. Confirmed all four names in the catalog and identical decoded RGB between each sharing copy and deliver/ after sharing, despite different file hashes. No new film preview.
 
+- Dec 17, status 202, MEASURED. Four JPGs from the two isolated emulated Quest 3 rehearsals. Same lighting as drawn. No new film preview.
+- Picture 593, 1280×2094. At 61 mm toward the left glove, both eyes in the control and trial. The post covers the glove's target in the control. The left eye at 4× shows the amber beside the glove in the trial.
+- Picture 594, 1280×1958. Two separate right-handed pulls at 199 and 200 mm, then both eyes looking out from hiding. Released and returned to rest before the second pull.
+- Picture 595, 1280×2094. Same feet inside the use radius. Centred view, 30 cm lean before the fade, then the two details at 4×. Reviewed the warning about the cropped prompt. Both full stereo rows include the whole message. The intentional crops compare the handle and post, not the wording.
+- Picture 596, 1280×2024. Same left grip at step 43 with the curtain available, boarded up and set to trigger entry. No grip in the last two. All four sheets inspected at phone width and in full across twelve native tiles. Verified four names in the catalog and matching decoded RGB after sharing. No edits to the game pictures.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -408,6 +416,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 - Dec 17, status 200. MEASURED: tick 5:33:48 PM MT. Quality paused during whole-game-first work. Used 3.038 of 36 hours, shown as 3.0 used and 33.0 left (15.0 still available before the build is done). Project and lowest scored unit: Sculpture court at the builder's 4/10. One of 30 units scored, motion judged from frames, not watched. No new round, score or quality check.
 
 - Dec 17, status 201. MEASURED: tick 6:58:58 PM MT. Quality paused under addendum 01: 3.038 of 36 hours, displayed 3.0 used, 33.0 left, 15.0 still available before build work ends. Lowest and only scored unit: Sculpture court, builder's 4/10, 1 of 30 scored. Motion from frames, not watched. No quality round or check.
+
+- Dec 17, status 202. MEASURED: tick 7:41:32 PM MT. Quality paused until the whole rough game plays. Used 3.038 of 36 hours (displayed 3.0 used, 33.0 left, 15.0 available before build work ends). Project score is the builder's provisional 4/10. Sculpture court lowest and only scored unit, 1 of 30. Motion from frames, not watched. No new round or check.
 
 ## Phases
 
@@ -564,6 +574,8 @@ Where the steps stood on Dec 12 from 6:22 PM to 11:40 PM MT (17 lines): in `kit/
 
 - Dec 17, job 291. Rough Phase 5 tablet sizing accepted, not the whole tablet or a game freeze. MEASURED: both desktop and Quest graphics in a flat window, plus the return from the emulated hand. No change to movement, lighting at provisional level 3 or Phase 2 (16/17; public Quest link and instructions await permission). Private desktop preview stays at 7fb104e.
 
+- Dec 17, job 292. Rough Phase 5 check of a hiding spot by hand. R428 is not on build and this does not complete the all-spots check, the VR gauntlet, a night by hand or the freeze. Phase 2 stays at 16/17. The public Quest address and instructions still need permission. The private desktop preview stays at 7fb104e. Stick movement, creatures and provisional darkness level 3 unchanged.
+
 ## Units
 
 | Unit | State | Rounds run | Score | Lowest of the five | Commit | What ended its loop |
@@ -666,6 +678,8 @@ none yet
 
 - Dec 17, 291. MEASURED: ElevenLabs 0 of 0 credits authorized. No generation, calls, cost, mix or new audio. Existing stand-ins, no listening claim.
 
+- Dec 17, 292. MEASURED: ElevenLabs 0 credits used of 0 authorized. No calls, paid services, new mix, listening claim, film render or preview clip. The catch is a game event in the reset control.
+
 ## Workspace record
 
 MEASURED Dec 10, 2026:
@@ -734,6 +748,8 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 - 290n2 and adopt. MEASURED: 455 tracked inputs checked on the isolated merge, 453 on the prior game. Vite entry 1,349,861 to 1,350,076 bytes, four matching companion assets. The isolated out/work/accepted290, original checkouts and shared inputs are retained; do not edit through links. Space before 290tick: 2,346,228 KiB. Check again before every heavy job. Keep the six unrelated out/*.json and all failed controls.
 
 - Dec 17, 291. MEASURED: 291a verified the previous receipts before any new work. Local read-only shared assets and separate outputs for the pairs. The R428 rehearsal with one change used draw291, not the live game. R435 used accepted288, trial291, accepted290 and accepted291. Gate passed separately on the R435 game-only checkout and the candidate on build. Their production entries were 1,350,216 and 1,350,766 bytes against 1,349,566 and 1,350,076 on their controls. Four companion assets matched in each pair. The joined entry's SHA-256 was 602ebd487059875ade1f3d6a2fb5652c9d7312596643ff9d9d9b2eb5b3451f60. Only the isolated candidate's own determinism output may change. The six unrelated files under out are not ours.
+
+- Dec 17, 292a. MEASURED: 2,229,416 KiB free before the first slot. The two retained rehearsals in out/work/draw276 and draw291 have clean source paths. Control 9306ea66 (tree f615a17d, production entry 0ceb496d), trial f37fdc7e (tree 75dc78f9, entry 1ed12a3e); the latter joins 16ca8195 to the former. No changes to shared resources. Keep the original PNGs, packed lossless views, reports, 292left failure and 292pre comparison. No edit through linked inputs; leave the six unrelated out/*.json alone.
 
 ## Tool record
 
@@ -869,6 +885,8 @@ MEASURED Dec 10, 2026:
 - Dec 17, 290. MEASURED: tools/lib/grab-offer-live.mjs records the visible prompt and its object number at trusted desktop input events, positions, holds, throws and breaks. grab-offer-check.mjs checks the saved steps again, grab-offer-pair.mjs pairs the failures with the new runs. The older grab-desktop-check and grab-route-plan are unchanged. tools/lib/xr-prompt-overlap.mjs reads both outside-prompt trials, the originals and the 16 stereo PNGs. Recipes in FLOWS.md. Inputs retained under out/work; do not edit the linked assets in the isolated builds.
 
 - Dec 17, 291. Lead QA in tools/lib only. tablet-fit-live records the first actual draw at each size, real key events, geometry, timed warning, selected tile and the rendered strip with its texture. tablet-fit-check verifies the sources, reconstructs the four surfaces and nine tile bounds, searches for the largest scale independently and checks original pixels. tablet-fit-swap follows the case from the camera to the hand and back on a single page. tablet-fit-return checks both eyes, the two transfers and the actual black entry picture, separate from the later views. Commands, controls and limits in FLOWS.md. No product code by the lead.
+
+- Dec 17, 292. Lead QA only, tools/lib/hem-post-*.mjs and FLOWS.md. The live recorder checks the production script, records the actual two views of the hand, H19 instance transforms, the other scenery digest, hand and body inputs, prompt and result at each held draw. The ray reader uses the near face at each pixel centre and refuses to treat a rearward handle as visible. The checker separates bad evidence (exit 1) from a completed comparison with remaining obstruction (exit 2). The challenge edits copies in memory. Neither the game nor the old geometry check changed.
 
 ## Pinned versions
 
@@ -1094,6 +1112,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 - Dec 17, 5:32 PM MT. Take only the Night 164 merge for R431 B. The player should never get a different object from the one shown at the click. Requiring the retry preserves both the actual nearest choice and the collision. The two old stand tests, the walk and the independent no-prompt case now distinguish a correct refusal from a dead control. See lead 899. This is a build decision, not approval of the art or of a new public site.
 
 - Dec 17, 291, R435. Keep a fixed scale throughout the lift. A different scale every frame would make the case grow and shrink with the motion. Use the real lens, same type texture, no extra margin, no change to distance or field of view. One millionth of a pixel is a comparison tolerance for a settled edge, not permission to hide a visible border. Record motion separately. Accepting the fit would not settle the question of reading the small type or spotting a moving threat. Keep both of those open.
+
+- Dec 17, 292. Hold Night 157 trial A. In the straight and turned pull views it removes the obstruction by the west post, but the remaining east post still hides the resting grip in a view with the body already in range. The same body position alone cannot distinguish that view from a clear one. Keep the full headset pose, the draw before the fade and the two later dimmed examples separate. Do not remove the available cue, amend the fade or tune the pull to pass a visibility test. See lead 902.
 
 ## Notes from Brandon
 
@@ -1450,6 +1470,8 @@ none
 - Dec 17, 290. R431 B accepted on the tested desktop paths. The carried tray is very dark and does not resemble tins, and the jar and flat fragments are still stand-ins. No new R408 variant. UNKNOWN: how often players cross this boundary, behavior on real headset hardware and overall legibility. On the long walk the matching inputs and prompt do not imply matching pixels. No automatic fix to the visual difference. Keep the narrow tablet trial R435 isolated, then check rising, resizing and selection as well as actual text size.
 
 - Dec 17, 291. Do not infer readability from the fit. The last line is smaller and still off the bottom during travel. The head and shoulders of the Statue stand-in are clearer in one test, but most of the body is covered. UNKNOWN: moving threats, reading in play, phones and physical Quest. Both black stereo entries and the missing left part of the controls in the narrow emulator remain open. Do not hide R436's repair timer to solve a separate problem. Keep R434 out. Next check R428's post in both eyes, not another keyboard-only comparison.
+
+- Dec 17, 292. The gallery post still obstructs an approach. The top bar is left with a free end in the trial. UNKNOWN: how readily a player recognises the available entrance, whether a player would miss a grab while leaning, and comfort or readability on a real Quest. Keep the R425 movement failures separate. Next independent issue: R436, a live two-hand repair instruction over the raised tablet at the Storage wheel. Preserve the time left and the camera feed. Do not hide all repair prompts or reuse the R434 text shift.
 
 ## Review items not done
 
@@ -2112,6 +2134,9 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 
 - 291smoke 6:50:05–6:53:16 (4 min estimate), client 6:53:16–6:54:34, balance 6:54:35–6:55:35, neg 6:55:36–50, audit 6:55:50–6:56:31, adopt 6:56:38–44 (2 each). 291p589a–592a 6:56:44–53, native 6:56:53–59, copy and match 6:57:30–34, sent 6:58:55–57, tick 6:58:57–59 (1 each). MEASURED: all exit 0, Dec 17 PM MT. Same one-slot and disk guard. Next 291records (2 minutes estimated), then fetch, merge and push with the slot released. Retain exact times and receipts in out/work/jobs291.log, checks291-records.out and rec232.*.
 
+- Dec 17, job 292, all PM MT. Single slot, disk above 2,097,152 KiB at each start. Logs out/work/jobs292.log and checks292-TAG.out. 292a 7:06:45–49 (1 min estimate), l0 7:07:32–7:10:51 (3), l1 7:10:51–7:14:15 (4), left 7:14:16–18 (1, reader exit 1), r0 7:14:18–7:17:53 and r1 7:17:53–7:21:17 (4 each), s0 7:21:18–7:23:36 and s1 7:23:37–7:26:03 (2 each), pre 7:26:08–12 (1, obstruction exit 2), p593a and p594a 7:26:12–16 (1 each).
+- 292c0 7:26:17–7:29:06 and c1 7:29:06–7:31:58 (4 each), a0 7:31:58–7:33:33, a1 7:33:34–7:35:09, o0 7:35:10–7:36:45, o1 7:36:45–7:38:19 (2 each). 292audit 7:38:19–25 (reader exit 1), auditb 7:38:46–52 (obstruction exit 2), neg 7:38:52–54, confirm 7:38:55–7:39:01, p595a and p596a 7:39:06–10, native 7:39:11–15, copy and match 7:39:26–30, sent 7:40:27–29, tick 7:41:31–33 (1 each). MEASURED: all unmarked exits 0. No recording restarted. Next 292records (2 minute estimate), then release the slot for git. Preserve both observer failures and both comparisons.
+
 ## Running agents
 
 - The helpers' full records to Dec 11, 3:52 PM MT (every bundle, mail and message by time) are in `kit/HISTORY.md` ("Running agents") since Dec 11, 4:01 PM MT. The short lines below are kept current.
@@ -2415,6 +2440,8 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 - Dec 17, 291. Night 165, 6:22 PM MT by the owner, game only: 21e25645e156f03be619f381fbd4d96fd8d6b9e7, child of bdd79ff0. Lead 900 confirms its scope and the paired flat measurements. Night 166 at 6:44 PM sent evidence separately at 7b4aa0f985746514311bb9eda6985bf3654efd13, bundle SHA-256 f41bd8f4699995c5d170ce20454b9bed70a686aa02e8a440b3e0aa05a05752f6. Keep tools 5ca1fba7, f3df99af and 119ea64a and records 7b4aa0f9 off build. Four sheets reviewed. No other trial or request. Reply: keep the edge tolerance and a single scale for travel, preserve the first failures. No further run by Night. No new helper or quality work.
 
 - Dec 17, 291. Lead 901 accepts the exact tested Night 165 game change. Send as information only to existing Night, Play, VR and Sound owners. No new task or helper. Night 166 remains evidence only. All helpers idle at the status check.
+
+- Dec 17, 292. All helper agents idle at the status check. Lead 902 sent at low priority to the existing Night and VR owners for information only. No new assignment, helper or quality work. Preserve the two isolated inputs, the 66/67 failure and the unmodified game.
 
 ## Rounds
 
@@ -2835,6 +2862,10 @@ none
 - 291p591a. MEASURED from the two fitted source frames: omitting the Statue changes 10,902 RGB pixels, 8,471 outside the case, 8,305 above it. Of those outside, 4,970 differ by more than 8 in at least one channel. No independent recount of the original 2,766: its omitted view is not in the sheet. Do not equate pixel differences with recognition.
 - 291smoke, client, balance, neg, audit and adopt. MEASURED on e3b5d9a: desktop walk 3.97 m, autopilot, capture, stand-in controls and ten accelerated starts passed. Client reached the Security office with the flashlight on, tablet down and hand empty. Film frames 0, 45, 123, 240 and 359 matched forward, reversed and on a fresh page. 4,500 scripted nights: 4.7%, 54.7%, 71.2%, each unchanged from Round 15. Both positive controls passed and all 22 altered records were rejected. Rechecked originals and source hashes before taking the merge. Not a hand-played night, full gauntlet or real headset test.
 
+- Dec 17, 292auditb. MEASURED in IWER 2.9.2, not a physical headset. Six control/trial pairs: both gloves, side approach, headset exit and staged catch, boards, hand entry off. Compared 131 state pairs and 84 stereo picture pairs (27 PNG, 141 lossless WebP). All 24 target views at 60/61/62 mm cleared the marker in the trial, including the upper quarter. Of 46,088 samples on the handle, 34,944 met the amber test, 15,095 in the top quarter. The remaining post still obstructs the pre-fade lean. Completed comparison exits 2. Retained SHA-256 6671a9dfc50e669ed837fd02fbcc5b711c640f8e48e079f0f303ad4e761366c5.
+- Both hands, both builds: 199 mm at 51, no request. Release at 52, rest at 78, new squeeze at 80. One request at 200 mm on 81, hidden on 171, exit request at 191, outside on 271. Left VR holding a 40 mm stroke at 44. No stroke on the keyboard or on return, zero at 45. Staged Lamplighter catch at 496, title, night 2 seed 4. The drawn handle belongs to the office locker H22, not the boarded gallery. No natural catch or full-night claim.
+- 292neg and confirm. Same tracked squeeze and 201 mm motion with no grab, lock or entry on the boarded night and with pulling disabled. Each case matched all five original stereo pictures between rehearsals, including the appropriate message. Seven real reports accepted, 42 altered copies rejected. Checked originals, decoded pictures, inputs and comparison counts. See FLOWS.md, R428. No product merge or new game balance claim.
+
 ## Failed QA items
 
 - Dec 11, 1:33 PM MT, `npm run smoke` on the lead's machine at a29c921, the live walk (new with `night-03`), word for word: `{"mode":"live","tier":"desktop","commit":"a29c921","errors":[],"title":true,"step":119,"rulesStep":8,"walked":0}`. The check wants walked over 0.3 after W is held for a fixed 4,000 ms. Closed Dec 11, 3:03 PM MT: SMOKE PASS on the lead's machine at 2203afb with `night-04` (walked 2.03 m in 2 pictures and 61 steps; the check now waits on steps of the game).
@@ -3062,6 +3093,10 @@ none
 
 - 291flat and swap. At step 614 in 375×667 the tilted case still extends 16.66 px below the bottom. All 2,993 ink centres on the open-case line are now inside, but all 3,460 on the motion-sensor line are still below, starting at y 667.40. Those are projected source texels. At 390×844 the first flat draw of the separate transfer run is at 52, not 94, and extends about 0.00025047 px sideways. Do not test this tilted draw as a settled view. Both saved stereo entry images are black. In the 390×844 combined buffer the later left eye shows buttons 4–9, right 7–9 in both versions. No headset or comfort verdict.
 
+- Dec 17, 292left. The first reader stopped on the post-exit handle behind both eyes. Added an explicit depth check for outside only (−0.5275 to −0.4925 m). Excluded it from the sight-line count, not from the comparison. Retained the exit 1 log. MEASURED, 292pre: the original west post preceded the handle on 46,088/46,088 rays over the 24 target eye views. At the east pocket the remaining post blocks 246/246 left and 169/257 right rays. With the feet inside the use radius, the 30 cm lean blocks 322/322 left and 125/322 right. Failed visibility remains failed. No squeeze there, so no failed action inferred. Night 157's 66/67 stays on record.
+
+- Dec 17, 292audit. MEASURED: observer exit 1. The two centres expected to be empty on seed 1 actually located wooden supports in slots 238/239. Required those exact slots, dimensions and positions, the three angled board transforms and no cloth or green marker. Re-read the same recordings in 292auditb. The first comparison and the failed east approach were not discarded. At step 93 the eye midpoint had moved 30 cm and the last body reading was only 10 cm. Do not count the two later dimmed draws as separate approaches. No lost-grab conclusion.
+
 ## Last report block
 
 - Statuses one to nineteen (Dec 10, 11:13 PM to Dec 11, 10:56 AM MT): in `kit/HISTORY.md`.
@@ -3152,6 +3187,8 @@ none
 - Dec 17, status 200, tick 5:33:48 PM MT. Decision needed: none new. MEASURED: rough Phase 5 desktop pickup step finished, 9098210. Running at the bottles no longer takes the paint tins by mistake. The diagonal still breaks the bottles and a fresh click takes the tins. Kept both VR prompt trials out. Four pictures 585–588 attached, private preview unchanged. No new film render. Phase 0 done. 1 court comparison and six-second clip deferred; 2 at 16/17, address, pictures and Quest instructions after permission; 3 museum comparisons; 4 creature sheets, stills and catches; 5 game and full-night capture; 6 audio clips; 7 trailer preview and review stop; 8 both cuts, portfolio and review page. Earlier STATED finish estimate Dec 18–21 conditional on approvals, actual finish date UNKNOWN. Sculpture court lowest at builder's 4/10, 1/30 scored. Motion from frames. Quality paused until the whole rough game plays, 3.0 of 36 hours used, 33.0 left. ElevenLabs 0/0. Build keeps running.
 
 - Dec 17, status 201, tick 6:58:58 PM MT. Decision needed: none new. MEASURED: rough Phase 5 narrow browser tablet step complete, game e3b5d9a. All nine buttons fit at rest. Smaller lettering, a missing line during lifting and most of the Statue still hidden. Unchanged narrow emulator crop. Pictures 589–592 attached. No new film render or private preview change. Phase 0 done. 1 court comparison and six-second clip deferred; 2 at 16/17, Quest link, screenshots and instructions after permission; 3 museum comparisons; 4 creature sheets, stills and catches; 5 game and full-night capture; 6 sound clips; 7 trailer and review stop; 8 both cuts, portfolio and review page. Earlier STATED estimate Dec 18–21 conditional on approvals, actual finish UNKNOWN. Builder's 4/10, Sculpture court lowest, 1/30 scored, motion from frames. Quality paused until the whole rough game plays, 3.0 of 36 hours used, 33.0 left. ElevenLabs 0/0. Build keeps running.
+
+- Dec 17, status 202, tick 7:41:32 PM MT. Decision needed: none new. MEASURED: rough Phase 5 gallery check complete. Trial clears 24 pull views but the far post still covers the grip in a sideways lean. No game merge. Pictures 593–596 attached; private desktop preview unchanged. Phase 0 done. 1 court comparison and six-second clip deferred; 2 at 16/17, Quest link, screenshots and instructions after permission; 3 museum comparisons; 4 creature sheets, stills and catches; 5 playable game and full-night capture; 6 sound clips; 7 trailer preview and review; 8 both cuts, portfolio and review page. Earlier STATED estimate Dec 18–21 conditional on approvals; actual finish UNKNOWN. Builder's 4/10, Sculpture court lowest, 1/30 scored, motion from frames. Quality paused until the whole rough game plays, 3.0 of 36 hours used and 33.0 left. No film render. ElevenLabs 0/0. Build keeps running.
 
 ## Push log
 
@@ -3300,6 +3337,8 @@ none
 
 - Dec 17, 291adopt at 6:56:44 PM MT. MEASURED: after fetch, took e3b5d9af6204a77e497ccde9e2446c23684a304b, tree c6473082b4568aa14a1cd362a75e652e2d7a64eb, parents d1b00fdc and 21e25645. Only src/game/tablet.js changed. Records 232 to follow in the same push to build, not main. Verify against rec232.base, tree, paths and pushed with GitHub before reporting success.
 
+- Dec 17, 292a, 7:06:45–49 PM MT. MEASURED: checked the preceding receipts and GitHub for records 232, b2f4b5e72d508ae80413253d48691a6e4309d183, tree 3b2cbedf311b7bda244f1cfa424019f7b916f043, and the accepted tablet merge e3b5d9af6204a77e497ccde9e2446c23684a304b, tree c6473082b4568aa14a1cd362a75e652e2d7a64eb. Records 233 will be a single child, no trial or product merge. Fetch and merge before the normal build push; verify the receipts and remote tree.
+
 ## Session log
 
 - Runs before Dec 11, 11:05 AM MT: in `kit/HISTORY.md`.
@@ -3390,3 +3429,5 @@ none
 - Dec 17, status 200, job 290. First slot 4:56:25 PM MT. Re-reads 731–737. Approved hashes 23/23. Continued in place through the wake-ups. No new human game direction, switch of model, new helper, paid work, publication, quality round, phase end or stop. Sent 585–588 once. Next job 291, lead 900, records 232, status 201, picture 589. Check 290records, rec231.base, tree and pushed against GitHub, free space and new mail first. Keep linked assets read-only, accepted checkouts, failed controls, order285 and six unrelated out/*.json. Next: prioritize Night's R435 proposal when received, comparing against its actual bdd79ff base and then the current game. Read 895, 896, 898 and 899. Check live resize and actual print as well as fit. Otherwise check R428's paired curtain post in both eyes, not R425. Separate R436 from R434. Do not repeat the rolled trial, a fourth R399a or live coin work. Hold Play 273. No new site, sound or creature approval.
 
 - Dec 17, status 201, job 291. First slot 6:21:01 PM MT. Re-reads through 746. All 23 approved hashes matched. No new Brandon direction, model switch, new helper, paid work, public deployment, phase end, review or quality round. Pictures 589–592 attached. Next job 292, lead 902, records 233, status 202, picture 593. Verify 291records and rec232.* against GitHub; check free space and new mail before work. Retain accepted checkouts, paired sources, order285, all failed controls and six unrelated out/*.json. Do not modify linked inputs. Next: read 860 and 901, review the unrun out/work/hem-post-live291.mjs draft and compare the gallery post through both eyes on draw276/draw291. Not an R425 retune. Do not repeat R434, a fourth R399a or live coin work. Hold Play 273. Keep R436 separate. No new permission for Quest publication, creatures or sound.
+
+- Dec 17, status 202, job 292. First slot 7:06:45 PM MT. Re-reads through 752. Approved hashes 23/23. No new Brandon direction, model switch, helper, paid work, public release, phase end, review or quality round. Sent 593–596. Next job 293, lead 903, records 234, status 203, picture 597. Check 292records and rec233.base, paths, tree and pushed against GitHub. Check free space before work; keep the single slot, linked inputs read-only, isolated joins, order285, failures and unrelated out/*.json. Read new mail and leads 896, 901, 902. Next independent check: R436 on the actual Storage wheel while both hands turn it. Separate the repair action and time left from the camera image with the tablet raised, lowering and down. Use the mapped stand and compare with picture 584 at 212, 213 and 242. Do not erase repair instructions, repeat R434, retune R425 or start another R399a or live coin trial. Hold R428 and Play 273. No new permission for publishing, creatures or sound.

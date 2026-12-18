@@ -1224,3 +1224,80 @@ ImageMagick recipe for the comparison sheets, using original game light, coordin
 - 590: mq rise-14 and size-0 (375×517 at 0,150), then cam-4 and cam-9 (375×352 at 0,160), each at 2×. The top row includes the page bottom.
 - 591: Night 166 tabletfit-threat.png, four native 390×844 frames starting at x 1580, 1980, 2380 and 2780, y 30. Above these, compare the first two at 4× using 195×160 crops starting at the same x and y 213.
 - 592: cx and mx late (390×300 at 0,396) then back (390×490 at 0,204), at 2×. Use the full width for both. The partial words are in the original view, not lost by this crop.
+
+## Can both eyes see the gallery handle? (R428)
+
+Test the outside of the curtained drawings alcove, H19. Separate three questions: is the player near enough for the body to offer hiding, is the glove near enough to take the handle, and does the picture show the handle? A prompt does not prove a grip. A partly visible handle does not prove a failed action.
+
+### Rehearsals, not the game on build
+
+These checks require the retained team objects. A public checkout alone does not contain these inputs. Use two clean compiled rehearsals with the same production resources. Do not edit either one, or point the reader at the private preview. CONTROL is 9306ea66 (tree f615a17d): starting on 8a5dd91, the local merges added db03b4d, 53103bd and 978a699 in that order. TRIAL is f37fdc7e (tree 75dc78f9), whose parents are CONTROL and Night's 16ca8195. The difference is confined to game.js and things.js: a readback and the local drawing rule. This is not the later R425 movement trial. The original 66/67 failed result from Night 157 stays failed.
+
+Use the compiled folders as arguments. The recorder checks revision, clean paths, tree and the SHA-256 of the production script actually received by the browser. Use a new tag each time. The commands below are the order of the checks, not permission to rerun or overwrite the examples. Each command takes the single heavy slot separately. The optional lossless storage compares every decoded RGB byte to the original PNG before keeping the WebP.
+
+```sh
+export HEM_PACK=1
+run_pair() {
+  local packed=1
+  if [ "$1" = l ]; then packed=0; fi
+  HEM_PACK="$packed" node tools/lib/hem-post-live.mjs "$CONTROL" "292$1"0 "$2" "$3" ${4:+"$4"0} || return 1
+  node tools/lib/hem-post-live.mjs "$TRIAL"   "292$1"1 "$2" "$3" ${4:+"$4"1}
+}
+run_pair l left open
+run_pair r right open
+run_pair s left side
+run_pair c left reset
+run_pair a left absent 292l
+run_pair o left off
+node tools/lib/hem-post-check.mjs 292-auditb 292l0:292l1 292r0:292r1 292s0:292s1 292c0:292c1 292a0:292a1 292o0:292o1
+node tools/lib/hem-post-challenge.mjs 292l0 292l1 292r1 292s1 292c1 292a1 292o1
+```
+
+The reader stores reports in out/work/hem-post-TAG and the comparison at out/work/hem-post-LABEL.json. A broken check exits 1. A completed comparison with a remaining post in the way, or with a missing amber sample, exits 2. A subset is only a subset. The challenge edits in-memory copies, not the original recordings. Hold the game while reading a picture. Match simulation steps, not the total number of idle pictures a browser happened to draw.
+
+### From a stationary hand to a full pull
+
+Seed 3, live Quest setting, IWER 2.9.2. Start the test 0.40 m from the entrance. Approach on the left stick. The flashlight is in the other hand. Compare both 640×640 eye views from the actual 1280×640 buffer at 1.62 m eye height and 63 mm eye spacing. Read the live instance array, the ten H19 boxes, the handle and glove transforms, actual eye lenses and views. Compare all other instances, body, gaze, hand, prompt, torch, pull, entry and exit between runs. No marker change must mean matching RGB in every photographed control.
+
+At each pixel centre whose ray meets the 35 × 240 × 35 mm bar, check which of the three green boxes intersects **before** the first surface of the bar. Compute the upper quarter by hit height in metres, not picture rows. For the colour check, strong amber means red at least 210, green at least 160, blue at most 130, red minus blue at least 100 and green minus blue at least 60. Compare the same pixel in the matching control. A bright pixel is not a labelled silhouette. A ray missing all three boxes does not show that the hand, print or cloth is clear.
+
+MEASURED, 292pre. The glove took the stationary bar. At 60, 61 and 62 mm, straight and looking toward the moving hand, both hands and both eyes make 24 views. On all 46,088 sampled rays the control west post preceded the handle. In the trial no marker did. All 24 now had strong amber, including in the top quarter. The 199 mm stroke gave no hide request at step 51. Release on 52, rest on 78. A separate 200 mm stroke gave one request at step 81. Hidden at 171, looking out at 186, exit requested on 191, outside on 271. These were centred pulls, not a walking-pull or comfort test.
+
+The first comparison stopped at the clip check after the exit. The handle was behind both eyes, with depth from −0.5275 to −0.4925 m in each. Require that result explicitly at outside in both runs and do not count the view as clear. A straddling, clipped or unexpected rearward sample elsewhere must still fail.
+
+### Leaning beside the east post
+
+MEASURED, 292pre. At the east pocket (49.05, 38.75), 1.5182 m from the entrance, the east post covers 246 of 246 left rays and 169 of 257 right rays. Start a separate stick approach at (49.25, 38.45). After 13 steps west the feet are at (48.81667, 38.45), 1.22588 m from (47.6, 38.3), inside the 1.30 m use radius. The body offers H19. The hand is away, with no squeeze, grip or request.
+
+With the head centred, then 0.10 m across, neither eye meets the east post on a ray to the grip. Move the eyes to 0.30 m on a picture with no body step. At step 93 the eye midpoint is already 0.30 m across but the last body reading is still 0.10 m. The picture has not faded. In both versions the east post precedes the resting handle on 322/322 left rays and 125/322 right rays. Keep that picture separate from step 94 at one-third fade and 106 at full fade. The same geometry there is not three independent player observations. Returning to centre clears the post. The remaining approach obstruction is real in these pictures, not a report of a failed grab.
+
+### Leaving VR with the cloth in hand
+
+Use the left hand, night 1, seed 3. Take the edge at step 43. At step 44 move it 40 mm, leave VR while still squeezing and return without advancing the body. Keep three separate readings: the pull is unavailable on the keyboard, is still unavailable on the first stereo draw back and reads zero on step 45. The first returning picture is black. Read the instance and the source there, not the appearance. The first lit step and the settled view at 69 must not carry the 40 mm stroke or issue an entry request.
+
+For the second part use the test wake and place the body near the awake Lamplighter. Let the game make the catch, reach the title, then press and release the trigger to restart. This is not a natural encounter or a whole-night result. At step 496 in both recordings the game reported the catch. The pull stayed unavailable through the title. Night 2, seed 4, starts in the Security office at (23, 37.4). The gallery is boarded up. A handle is legitimate here: it must be H22, the office locker at (21.38, 1.02, 39.15), drawn at its own coordinate on both restart draws. Reject a missing locker, a stale H19 identity or the right identity with the old grip position.
+
+### The same squeeze with and without a working edge
+
+For the boarded alcove use seed 1. Take the ten instance indices from the completed open run with the same tree and glove. The wooden supports in slots 238 and 239 share the centres of the two green uprights in slots 232 and 233. There is no match at the top centre. A position match does not identify the piece. Check the instance slots, centres, sizes and angles: three boards, two wooden supports and no cloth or open marker. Do not look up a hidden instance by the centre of a zero-size box. For the other control use the same open seed 3 with `xrway=0`. This turns off entry by pulling, not the entrance itself. The prompt should offer the trigger instead. Do not press it.
+
+For all three conditions walk to the entrance, touch at step 42 and squeeze at 43. Compare the tracked hand, glove matrix, torch, eye positions, views and lenses. In both controls move the controller 40 mm on step 44 and 201 mm from rest on step 45. Keep the hand closed through 45, then release and check again 20 steps later. Verify this motion from the tracking and glove readings. No handle, pull, lock or request is expected. A missed input, dropped hand, early release, missing board or incorrect instruction is a broken control, not a successful refusal.
+
+### Control results for the gallery
+
+MEASURED Dec 17. The first full comparison (292audit) wrongly expected all three centre lookups to be empty on seed 1. Kept that failure. With the positive checks on the two wooden supports, 292auditb compared all six pairs of recordings without replaying them: 131 pairs of states and 84 pairs of stereo pictures (27 original PNGs and 141 losslessly packed pictures). All five pictures matched their control in each unavailable case. Neither squeeze took hold. On the 24 pull views, 34,944 of the 46,088 trial samples met the amber test, 15,095 of them in the top quarter. These counts are not a measure of human recognition.
+
+292neg accepted seven original reports and rejected all 42 altered copies. 292confirm checked the original digests, poses, counts and picture bytes. The comparison still exits 2 for the east post. SHA-256 of the retained comparison: `6671a9dfc50e669ed837fd02fbcc5b711c640f8e48e079f0f303ad4e761366c5`. Do not adopt the trial on the strength of the centred pulls.
+
+### Rebuilding the picture sheets
+
+Use ImageMagick with the original saved 1280×640 stereo frames. Each eye is 640 px wide, left first. Start crops at the top left before resizing. Keep the game brightness, put labels outside the views and use the JPEG quality in config/showcase.json, 4:4:4. For example, for the left detail of 593:
+
+```sh
+magick out/work/hem-post-292l0/toward61.png -gravity NorthWest -crop 160x106+252+342 +repage -resize '640x424!' PNG24:-
+```
+
+- 593: left hand, toward61 at step 48, control 292l0 then trial 292l1, both full. Compare their left eyes using the same 160×106 at (252,342) at 4×.
+- 594: right hand, 292r1. For pull199, then pull200 take 320×234 at (320,324) and (960,324) side by side at 2×. Finish with look in full. These are two pulls, not consecutive frames.
+- 595: 292s1, near then lean in full. From lean take 160×106 at (234,279) and (861,279) side by side at 4×. Do not substitute the dimmed reach or heldLean.
+- 596: close at step 43 from 292l1, 292a1 and 292o1 in order. Take the full width, 548 rows from (0,58) without scaling. The 201 mm movement is checked separately, not pictured.
