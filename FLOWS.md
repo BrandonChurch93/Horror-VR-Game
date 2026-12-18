@@ -3051,3 +3051,41 @@ node tools/lib/replay-stills.mjs "$game" "$w/check-court-large" "$w/check-court-
 ```
 
 For a new collection substitute these unused output names in the verification commands too. Never overwrite a failed comparison. The larger originals are stored as lossless WebP, decoded and checked against the original GL bytes. Only the presentation copies use lossy JPEG. The numbered exports reproduce this record; do not reuse those names in a later delivery.
+
+## Where are the creature features? (QA 12)
+
+See [lead 940](kit/mail/lead-940-creatures.md), pictures 706–709 and R461. From this repo root with the locked dependencies, keep the separate compiled checkout read-only. Use the approved manifest, three.js r187 and the [nine-catch archive](#nine-consecutive-catches-lead-926). Those checks explain how to collect the visits if missing. Do not substitute other seeds, a source preview, the draft sheets or a screenshot of a diagram. Run one command at a time under the local job and disk guard.
+
+### Reopen the existing record
+
+```sh
+w=out/work
+game="$w/clean311-a"
+visits="$w/catches-chain-b"
+body="$w/rig322-b.json.gz"
+pictures="$w/proof232-b"
+(cd references/approved && sha256sum --strict -c MANIFEST.sha256)
+node tools/lib/catch-review.mjs "$visits" --negatives
+node tools/lib/creature-check.mjs "$game" "$visits" "$body" --verify
+node tools/lib/creature-plates.mjs "$game" "$visits" "$body" "$pictures" --verify
+# Expected on this game: QA 12 FAIL, exit 2. An assertion error is NOT this verdict.
+node tools/lib/creature-check.mjs "$game" "$visits" "$body" --verify --shoulders --strict
+```
+
+- `creature-geometry.mjs` inventories the actual indexed meshes. It uses the skinned vertices for the Statue, reads the two rigid jaw assemblies in head space and probes the underside of the head triangles at three points. The test removes the creature's overall scale, not the local head radii. Stationary poses are controlled inputs, not idle footage.
+- `creature-camera.mjs` uses each archived camera, its clip planes, viewport and part transforms. Test the original corners for clipping separately from calculating the nearest visible surface. Compare the raster with three.js ray intersections on a grid and at a witness pixel for each observed part/occluder pair. A union counts once, not once per overlapping part. These masks omit the world, interface, light and post-processing.
+- `creature-check.mjs` verifies the game, all approved hashes and the old recording. Rebuild 14 approximate inspection views plus 14 sampled projections per creature, including the smaller samples at their native size. The two jaw traces each comprise 120 stationary, three approaching and 84 lunging poses. The strict check requires forward reach and both hand blocks exposed together at contact. `--shoulders` tests one-hand, two-hand and hidden cases plus a sign reversal on copies at seven offsets. It leaves the recording and the report unchanged.
+- `creature-plates.mjs` uses Sharp, ImageMagick 7 (`magick`) and DejaVu Sans/Serif. It resizes whole references and the six verified game pages to fit. Only the left model diagram uses a 320 × 180 crop of the 1280 × 720 projection. The side pairs share their own scale and viewing direction. Check every input hash, label bounds, output dimension, original JPEG, decoded RGB and the inventory in `record.json`. These are diagnostic pictures, not a relit game.
+
+### Rebuild only if missing
+
+Use unused names directly under `out/work`. The files are local evidence, not part of the site. In the verification commands substitute the new names too.
+
+```sh
+body="$w/check-creature-poses.json.gz"
+pictures="$w/check-creature-views"
+node tools/lib/creature-check.mjs "$game" "$visits" "$body"
+node tools/lib/creature-plates.mjs "$game" "$visits" "$body" "$pictures"
+```
+
+Exit 0 without `--strict` means the record is consistent, not that the creatures pass. Use the exact baseline for this recipe. For a new model preserve this failure, adapt the part map and game pins in a separate test, record fresh cameras and compare with the same approved originals. Do not turn the old pixel counts into targets or reuse these delivery numbers.
