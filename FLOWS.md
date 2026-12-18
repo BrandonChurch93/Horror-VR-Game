@@ -2242,3 +2242,66 @@ node tools/lib/statue-light-plates.mjs "${d[@]}" out/work/proof216-a
 The plates use the full canvas and a fixed 210 × 336 region enlarged by nearest neighbour to 420 × 672. Left and centre are the unmodified first and second poses. Right is the centre with only the specified source removed from the figure. The room-light wide shot is the later pose because of the cast in front of the plinth. Other wide shots use the earlier pose. Pairs: 3001/3061, 3001/3061, 3300/3360 and 3391/3406. Read the measured crop rectangles, pose deltas, input hashes and JPEG hashes from record.json. There is no exposure correction.
 
 For an owner retest preserve the original checkouts and output. A new game requires its own reviewed identity pins in the live and offline readers. Do not relax an input check merely to let an old recording pass on new rules. Compare the same route and times as well as the first and last genuinely lit poses if timing changes. The plates illustrate these failures, not a general pass condition for a later build.
+
+## When the Listener hears the guard (lead 925)
+
+QA 14 on the accepted 8ecbec4 game. See kit/mail/lead-925-listener-memory.md for the findings. From the lead root, use the locked dependencies and data for that same game. For the live visits use the clean, already compiled GAME checkout described in lead 920. The reader pins its commit, tree, version of three.js and the actual JS response. Use one heavy slot at a time, check space, keep the original studies and use new tags for any repeat. No need to repeat the VR, Statue or film runs.
+
+### Run the controls without a browser
+
+```sh
+node tools/lib/listener-controls.mjs
+```
+
+This uses the normal game session, not a forced outcome. Move the body from the Security office at the configured pace with a precomputed sequence of ordinary movement, look, flashlight and action inputs. No placement, jump in the clock, scripted fault, earlier wake or adjusted speed. The eight groups of cases have distinct (seed, input) pairs. Compare the last line with the matrix digest in the job 307 record. The counts include early stops on a catch.
+
+- Rebuild each body position, pace batch, entry timer, guard graph link and fault modifier. Use integer centimetres on the graph and retain the fractional partial link. Compare the hearing path **before** the creature's movement with the allowed range, rank the eligible events, and check the selected event against the recorded memory afterwards. A noise somewhere, a noise made by the guard and a personal noise selected by the Listener need not be the same.
+- Use both path and direct distance **after** movement for contact in the open. Check cover state and the remembered hiding place when inside. Compare eligibility, catch, scream and impact messages. The controls include distractions, bumps, a throw, masking, water, a very short sneak and a late press while entering. Age and distance have different units, even where both limits happen to read 2.5.
+
+### Record only if new evidence is needed
+
+Use Bash. The plan option checks the route and identity without opening a page. Each live command needs a new directory and its own time and space allowance. The historical tags are spare-b, edge-a, inside-a, h8-early and h8-late. For a repeat choose a fresh prefix starting with a lower-case letter. Do not overwrite those folders.
+
+```sh
+: "${GAME:?Set GAME to the accepted compiled checkout first}"
+prefix=repeat925
+keys=(0 1 16 early late)
+tags=(spare edge inside early late)
+d=()
+for i in "${!keys[@]}"; do
+  tag="$prefix-${tags[i]}"
+  d+=("out/work/listener-$tag")
+  node tools/lib/listener-live.mjs "$GAME" "$tag" "${keys[i]}" --plan || exit 1
+done
+for i in "${!keys[@]}"; do
+  node tools/lib/listener-live.mjs "$GAME" "$prefix-${tags[i]}" "${keys[i]}" || exit 1
+done
+```
+
+These are flat Quest-graphics Chromium visits with no sound. Verify the ready title, Enter, seed 1 and the rendered bundle. The server uses only the selected checkout and its tracked public assets. The approach and run-out may draw smaller; each saved view is 1280 × 720. The first three use canvas RGB. H8 uses the full browser page including the slit and prompts. Verify that reading the page did not advance the clock. Do not use these runs for frame rate or headset claims.
+
+### Replay the archived visits without rendering
+
+For the original studies use the array here. For new ones retain the array from the recording commands instead. All five folders must remain in the stated order.
+
+```sh
+d=(out/work/listener-{spare-b,edge-a,inside-a,h8-early,h8-late})
+node tools/lib/listener-replay.mjs "${d[@]}" --negatives
+node tools/lib/listener-cadence.mjs "${d[@]}"
+# Additional test of the nominal onset interpretation. On 8ecbec4 this exits 2.
+node tools/lib/listener-cadence.mjs "${d[@]}" --require-onset
+```
+
+The first completed recording failed its original string comparison. The original zero-offset study alone has a pinned digest permitting its stored false flag. The reader checks the known top-level key order difference, regenerates inputs, compares every value after rounding numbers to seven decimal places, preserves array order and rejects an unexpected field or flag. It rechecks both trace hashes, lossless RGB storage, poses, prompts, cover, results and title transitions. The negative controls act on copies only. No fresh recording is allowed to use that exception.
+
+The cadence reader uses the stock PLAY dispatch table and logs requested shots instead of playing them. Check the reported movement time, selected event time and nominal onset separately. The three-metre sweep and both H8 visits are followed by six mixed-pace cases. Assert paired input, movement, rule and cue equality after sprint start. Compare each onset with the independently calculated step phase. The normal run reports discrepancies. The strict run returns 2 when a caught case exceeds memory since the last nominal onset. An assertion failure is not a valid strict result. No headset audio has been measured.
+
+### Reconstruct pictures 646–649
+
+Use Sharp, ImageMagick 7 and DejaVu Sans. The last argument must be a fresh folder. These numbers are reserved for this status. Keep reproductions local, not as new exports.
+
+```sh
+node tools/lib/listener-plates.mjs "${d[@]}" out/work/proof217-replay
+```
+
+The captions surround complete frames without brightening. 646 is offset 0 at display steps 3421 and 3465. 647 compares 0 and 1 at 3481. 648 is early H8 at 3405 and 3480. 649 is early H8 at 3526 and late H8 at 3541: the first shows the hide, the second the lunge, not simultaneous pictures. Read the selection, raw RGB and study digests from record.json. Only the last two plates include page overlays. Preserve the 60 Hz display, 4 Hz rules, simulated motion, and sound clocks separately.
