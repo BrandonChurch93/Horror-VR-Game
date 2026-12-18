@@ -97,6 +97,14 @@ function headsetWords(uses, light, tablet, board) {
 // The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
 // It is the same for every source, so it is one line here and not one in each table above.
 export const FIX_BY_HAND = (fix, left) => `${fix} (${left.toFixed(1)} s)`;
+// R402a (lead mails 535 and 537 of Dec 16, 2026; lead mail 914 of Dec 18): what the screens say the fix of a fault is. For every
+// fault it is the map's own string (data/map.json, jobs, fix), but for those named here: the map still says "Turn the wheel
+// valve shut with both hands" of J4, the wheel valve in Storage, and the screens say it without the last three words. The map,
+// the six seconds, the noise, the reach and every rule stay as they are; only the words shown change, here and nowhere else: the
+// body's table of faults takes its `fix` from fixWords, and the prompt of every source (the key's line, the kept hold's line,
+// the line of a fix by hand) and window.__game.things().faults read that.
+export const FIX_WORDS = { J4: 'Turn the wheel valve shut' };
+export const fixWords = (code, ofTheMap) => FIX_WORDS[code] ?? ofTheMap ?? 'Fix it';
 // whether a source's hand fixes the fault `code` itself: a function the source carries, or nothing
 export const byHandOf = (source) => (typeof source?.byHand === 'function' ? (code) => !!source.byHand(code) : null);
 // The words at a hiding spot the source's hand gets into and out of at the edge (R333), in place of the word for `use`:
