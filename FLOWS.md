@@ -1894,3 +1894,38 @@ The comparison rechecks all four recordings, requires the first-route result to 
 For the Dec 18 trials the working hand is left on both keyboard routes. Use 300first and 300between on A, 300firstB and 300back on B. For the between route the first recorded grip returns at step 573 with half a second of hand credit and three seconds from E. The owed angle is the difference of the counted and independently credited shares, times the 120° travel. Compare the shares and paid work before rounding, not a displayed number of degrees. With 5° input samples, read the first credited movement, the 30° and 60° steps, the lamp and total loud steps. Do not require a failure to end in an unfinished repair: the rejected handoff can eventually finish after repeated movement.
 
 Pictures 622–625: validate the recorded WebP bytes and decoded RGB before cropping. Use 1,280 wide, JPEG quality from config, no exposure changes. 622: 300liveL open11 uncropped, tablet and pause stereo crops from x 142 and 752 at y 134 (320 by 282), then x 174 and 784 at y 133 (320 by 265), enlarged twice. 623: 300liveR a3 uncropped, a11 and finished from x 174 and 784 at y 132 (320 by 270) enlarged twice. 624: 300desk held, pause, shut, each 1,280 by 550 from y 85. 625: 300between then 300back at take, thirty, sixty; each left eye x 174 y 131, 320 by 260 enlarged twice. Keep labels outside these views. Match the full decoded RGB of the sent copy with its original.
+
+### Check the ordinary turns, separately from changing controls
+
+Keep the first trial A and corrected trial B in separate clean compiled checkouts. The two games must differ in src/xr/fix.js alone. Use the six distinct recording tags from the left and right free-wheel runs and the desktop E runs. Check both per-build readers and the lamp in each eye first. Do not include the mixed run: correcting it is supposed to change the result.
+
+```sh
+node tools/lib/valve-parity-read.mjs A B LEFT_A LEFT_B RIGHT_A RIGHT_B KEY_A KEY_B
+node tools/lib/valve-parity-read.mjs A B LEFT_A LEFT_B RIGHT_A RIGHT_B KEY_A KEY_B --steps
+```
+
+Keep both exits. The strict read includes the emulator display frame number. A held display frame can contain no game step. The second read reports the differences in this counter and compares the observations by the actual steps instead. It omits that counter alone, not a game step or a picture. Each read verifies the two source trees, compiled script stamps, loaded resources, report identities, full WebP bytes and decoded pixels. Exit 2 reports a difference; exit 1 is not a completed comparison. Keep the rejected first trial and its reports.
+
+### Leave VR and try the visible button again
+
+Use the compiled game under test and the compiled game before the change. Use two fresh tags. Every entry uses a trusted browser click at the measured button centre, never a call to the game’s enter method. For exits, use the test hook that ends the XR session. The emulator presents a canvas over the flat Leave button; a click there is not the test we want. Record and check the two session ends separately. Run each command separately even after exit 2.
+
+```sh
+node tools/lib/xr-return-click.mjs B NEW_BUTTON
+node tools/lib/xr-return-click.mjs BEFORE OLD_BUTTON
+node tools/lib/xr-return-read.mjs B NEW_BUTTON BEFORE OLD_BUTTON
+```
+
+At the title, enter, leave and enter again. Start with the right trigger, not a jump to a test position. Hold the night at an office step, leave VR and click the centre of Enter VR. Compare where the browser sent each press, release and click with the button location and the captured mouse. On a miss try an emulated Escape. Only if the mouse is still captured, release it through the browser API as a separate control and try the same button again. Verify the same seed, step, room and position at re-entry, then advance the night. The before and after reader compares the routes, destinations, locks and recorded state, and reports which pictures match. It can also read one checkout and tag alone.
+
+Exit 2 means the first in-night return click failed, even if the later control worked. Exit 1 means an incomplete run or inconsistent evidence; inspect the reports individually. An API release is not a player action. Do not infer physical Escape behaviour or a Quest result from this test.
+
+The regular xrtest explicitly releases pointer lock before its return click. Keep that test for the broader route, but a pass there cannot clear R439. On the original route (1a6db87, 301baseReturn) and the corrected valve route (a7a0032, 301return2), the first miss and the controlled recovery are both required evidence. The earlier incomplete 301return is a separate exit test: the emulator canvas covered the flat Leave button. Do not use that recording for the comparison.
+
+### Reproduce the pictures from the corrected trial
+
+Check the full WebP file and its decoded RGB against each recording before cropping. The recordings here are from a7a0032, not 1a6db87 and not a later hosted game. Keep exposure unchanged, labels outside the views, width 1,280 and the configured JPEG quality. Positions below are measured in source pixels, from the top left.
+
+- 626: 301liveL on the left and 301liveR on the right. For each use the left eye at x 174, y 130, width 320, height 300, doubled. Rows a7 (beam off, 4.0 s left), b6 (beam back on after a pause, 1.8 s shown), finish (0° and the signal green). Two runs, not the two eyes of one headset.
+- 627: 301liveL, Camera 1 in both rows. Enlarge 320 by 210 to four times, at 134,115 in tablet and 245,45 in checked. Show all nine camera buttons. The instruction across the feed at 5.5 s and the clear list after the repair are different moments, not a layout fix.
+- 628: 301return2, title rows 150–639, miss full size, back rows 140–569 with both eyes. For the first two show the same 120 by 58 detail at 1160,576 doubled. Keep the mouse release by the test explicit. Compare events with 301baseReturn, not the appearance of the flat frames alone.
