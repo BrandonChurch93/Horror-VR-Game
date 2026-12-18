@@ -2030,3 +2030,89 @@ Use the original 640 × 320 stereo PNGs, status JPG quality 88, 4:4:4, no exposu
 - 632: eye-hidden, eye-hidden-turned and eye-hidden-look-point, each the 640 × 272 band at (0,40) doubled. These are the spray booth facing forward, a quarter turn, then a different hiding place under the van.
 - 633: eye-holding and eye-fixing doubled. Then take 128 × 92 at (121,137) and (105,193) respectively, each enlarged five times and placed side by side. The second picture precedes the button press.
 - 634: eye-door-D11-before, eye-door-D6-before, eye-door-D1-before. Double the 640 × 288 band at (0,16). The previous bell prompt is on Camera 3 in the staged D1 frame. The room at the doorway and the one on the tablet are different.
+
+## Turning and stopping the Statue (lead 922)
+
+Keep three things separate: a picture from the compiled VR run, a projection without a room, and an unmodified simulation with an animated stand-in. The latter two read the game directly and do not launch a browser. For every command use the lead root with the locked dependencies. GAME denotes the tested 8ecbec4 checkout from lead 920. Do not change it under a running job. See kit/mail/lead-922-statue-light.md for the observations and open issues.
+
+### Complete the first part, even if a line fails
+
+Keep the original exit and report. The check compares the recorded throw with a prediction from the controller, not from the bottom of the held object. The second prediction helps diagnose the miss. It does not replace the first. Check the vertical coordinate, airborne flag and drawn state of each object separately from its horizontal travel. For the catch use the three measured head poses in the report. The saved picture has its own step and is not one of those three readings.
+
+```sh
+ONE="$GAME/out/work/xrtest-part-1-of-3.json"
+EYES="$GAME/out/work/302first"
+node tools/lib/xr-parts-read.mjs "$GAME" --reports "$ONE"
+node tools/lib/xr-hide-stereo.mjs "$EYES" "$ONE"
+node tools/lib/xr-release-read.mjs "$GAME" "$ONE"
+node tools/lib/xr-door-read.mjs "$GAME" "$ONE"
+node tools/lib/xr-edge-read.mjs --self-test
+node tools/lib/xr-edge-read.mjs "$GAME" "$EYES" "$ONE"
+node tools/lib/xr-edge-read.mjs --field
+node tools/lib/xr-edge-pair.mjs --self-test
+node tools/lib/xr-edge-live.mjs "$GAME" --plan
+```
+
+The border reader requires the snap, dark-edge and settings shots in that order. Before the final report exists only, replace its final argument with `--frames-only`. For each eye measure the first and last nonblack pixel across row 160 of the 320-pixel image, then compare the median centre across the middle quarter of the rows. A centre is halfway between the outside pixel edges. Test four possible origins, using the effective radius from the actual mesh. A dark scene can itself have black pixels. No character is needed for this measurement.
+
+Field mode moves the virtual sticks. It checks the off setting, dead zone, sneak, walk, run, smooth turn, snap alone and snap while running. It measures the annulus and validates every index in its strips. In each square simulated eye, project the moving vertices of the stand-ins at 3 m and 6 m. Compare the analytic coordinates with Three's projection and the bounds with the option off. To call a rectangle opaque, the entire rectangle must be inside the eye, fully behind the solid part of the border, with the border at full opacity. Report partial or uncertain coverage separately. This is not a framebuffer test.
+
+### Compare actual frames with and without the optional border
+
+The plan above verifies the checkout, timing, controller turn and Great Hall lane only. Run the following **later**, in the single rendering slot after the owner's three visits. Use the accepted checkout's own unmodified bundle, a fresh tag and a new output directory. Do not start a live run over an earlier one. The archived test bundle is pinned by SHA-256. The local harness reads the public files from the same checkout.
+
+```sh
+TAG=hall-a
+test ! -e "out/work/edge-$TAG" || exit 1
+node tools/lib/xr-edge-live.mjs "$GAME" "$TAG" 320
+node tools/lib/xr-edge-pair.mjs "out/work/edge-$TAG"
+```
+
+Use 800 and another fresh tag for the higher resolution check. These visits stage a stand-in and the guard on a clear line in the Great Hall, not an encounter in a natural night. First test straight ahead. Then hold the leftward turn for 28 body steps at 90°/s. At zero drawing interpolation the requested yaw is 42° and the displayed yaw 40.5°. Record both. For each setting take three pictures without advancing: shown, geometry omitted with lights retained, shown again. Compare state, two GL readings and decoded RGB. Never infer an invisible character if the ordinary view contains no signal. A finding of full loss requires every changed control position to be black in the two masked-border views, no other difference with the option on, a matching nonempty centre and exact restored frames. The reader reports each eye's result; successful file validation alone means no visibility verdict.
+
+### Check the waking figure and the skylight without a renderer
+
+```sh
+node tools/lib/statue-moon-read.mjs "$GAME"
+node tools/lib/statue-moon-read.mjs "$GAME" --require-still
+```
+
+The first command prints measurements. The second prints the same measurements but exits 1 for any stillness finding. Both validate inputs, the room mesh, controls and matching pre-input histories. An assertion before a complete report is a harness stop, not a recorded failure of stillness.
+
+- Walk from the desk through D20 on seeds 5, 8 and 9. Do not force the wake or override the rules. On one route face the plinth after five metres. Compare no flashlight, light from 48 s, and light from 53 s. On the other route face the room switch and compare no press with one press of E at 47 s. Turn back on both.
+- Check root travel and joint rotation independently. Use the actual effective switch, beam test and lit state, not just the button. At each moving beam step trace from the camera-offset light to the stand-in toward the head, check the cone core, and veto the route if the static court or a placed bound intervenes.
+- From the skinned vertex farthest toward the moon require glass, then sky, nothing else, plus no intersection with any of the placed bounds. Use a solid roof and a clear pane as controls. Sample the same walk at the six rule endpoints and all intervening body steps. Record the first and last blocked sample. Count a moving interval only when both consecutive endpoints are clear, both nodes marked moonlit, and neither beam nor room light is active. Count intervals, not claims of continuous or rendered illumination.
+
+### Read the normal-speed catches without mixing nights
+
+Use the owner's part 2 launch from lead 920. The partial log reader expects the run heading on line one to include "XRTEST part 2 of 3" and the checkout's short commit. Do not use the old unsplit out/xrtest.json, or the slowed catch from the first visit. Call the prefix reader only after an R79 pass is printed; BYTES ends after a newline. On completion read the untouched report even if the route failed.
+
+```sh
+node tools/lib/xr-catch-read.mjs --self-test
+node tools/lib/xr-parts-read.mjs "$GAME" --prefix 2 "$LOG" "$BYTES"
+node tools/lib/xr-catch-read.mjs "$GAME" --prefix "$LOG" "$BYTES"
+TWO="$GAME/out/work/xrtest-part-2-of-3.json"
+node tools/lib/xr-parts-read.mjs "$GAME" --reports "$ONE" "$TWO"
+node tools/lib/xr-catch-read.mjs "$GAME" --report "$TWO"
+node tools/lib/xr-catch-read.mjs "$GAME" --report "$TWO" --pictures
+```
+
+Do not confuse the end of the approach, the comparison shot and the first sample with the light on. Compare the same step in the same eye only. A cell is 4 × 4 pixels. A is the set of cells changing by more than eight luminance levels when the figure is left out. B is the subset of head proxy rays where leaving out the light dims the cell by more than eight. With N cells in one eye, at least max(0, |A| + |B| − N) meet both tests. The exact intersection is not saved. For a rounded percentage use the smallest and largest integer counts that print that value. Do not add the percentages directly: B's denominator is the number of head rays, not N.
+
+The log has no onset timing. In a complete report the centre-line angles and clearance are read every step; the head proxy and brightness comparisons are every fourth step. Report the first **sample** with each signal, not an onset on some unobserved step. The head proxy need not be the foremost surface. Neither the ray alone nor the bound proves a face is recognisable. Keep the owner's verdict, the three different catches, and the limits of emulation.
+
+With `--pictures`, keep the screenshots under the tested root in `out/work/302second`. Check the saved tag, phase, step and dimensions against each comparison. Use the PNG bytes, not a resaved picture. In each 320 × 320 eye take the central 80 × 80 pixels starting at (120,120). Count pixels exactly at 255 in any channel and in all three. Compute the owner's 4 × 4 square means (0.2126 red + 0.7152 green + 0.0722 blue, on the delivered 0–255 scale). Compare neighbours sharing a side within each 20 × 20 grid, 760 pairs, without crossing eyes. Report the largest absolute difference and how often that exceeds eight. This compares neighbouring areas in one picture, **not** the differences between two pictures used for R79. It finds a smooth centre, not the cause, and gives no verdict on which parts someone can recognise.
+
+### Reproduce pictures 635–637
+
+Use the first part's original 640 × 320 stereo PNGs, no exposure correction, status JPG quality 88 and 4:4:4 colour. Coordinates start at the upper left. Put captions and measurements outside the game view. Double each full stereo image or band unless specified otherwise.
+
+- 635: eye-snap-row, eye-comfort-rows, then the two 160 × 56 left-eye details at (83,114), side by side at four times size. These are settings views; the actual angles come from the turn measurements.
+- 636: eye-edge-on. On separate bars under each view mark the nonblack span of row 160 from the original pixels, the middle of the eye and the middle of the span. Do not draw over the eyes.
+- 637: eye-catch in full, the 640 × 192 title band of eye-ended at (0,95), then the 640 × 224 dawn band of eye-dawn at (0,45). Quote the outcome from the owner report. The black frame was measured between catch and title; the last image is from another, shortened night.
+
+### Reproduce picture 638
+
+Use part 2 only. Match the report's catchFills entries, shotAt and pictures to 302second/eye-catch-{statue,lamp,listener}.png, in that order. On this visit the saved steps are 53, 28 and 28. Confirm the reported catcher, the same step in all three draws, visible stand-in, successful omission and zero black fade. The upper label of each row gives 100 times atLungeEnd.left and .right, rounded to one decimal place. These are the grid shares changed by omitting the figure, not the percentages of a recognisable face.
+
+Use ImageMagick on each original 640 × 320 stereo pair, resize to 1280 × 640 with no crop or change of exposure. Prepend a 1280 × 60 strip of #0e1a23. Label the stand-in in DejaVu Sans Bold at 36, left aligned in #f6f5ef. Set “Changed without it:   L …    R …” in DejaVu Sans at 32, right aligned in #a7dcdb. Vertically centre both, with 28 px side margins. Append the three rows down the page. Strip metadata, JPEG quality 88, sampling 4:4:4. Inspect the 1280 × 2100 result, all three 700-row bands and a 430-wide copy. The measurements come from original PNGs and the report, never from the JPG.
