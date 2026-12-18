@@ -2879,3 +2879,73 @@ node tools/lib/night-plates.mjs "$n" "$t" "$l" --write "$p"
 6. On the compiled game, verify the trusted Enter, subsequent scripted inputs, every rules callback, at-rest camera comparisons, terminal update, local requests and saved frame hashes. Images are at normal scale and exposure on the flat Quest graphics setting. Intermediate display frames can be small. Do not infer headset performance, hand play, audible warning or final creature quality.
 7. For seed 1914, time the delay from the tap break to the start of the turn, not to the first running step. Start again at midnight for each trial. Test every quarter second through the standing catch. Fill each interval whose two ends differ at single body steps. Check in reverse order. Report the observed boundaries only: matching ends do not prove the same outcome between them. A tap prompt is not a repair or a win.
 8. To check for any other changes, run every whole body-step delay from zero through the standing catch, inclusive. Compare the first survey as an exact subset. At the original catch update, compare the actual player and Statue coordinates, path distance, range, grace period, light and sight with the catch event. The terminal delay reproduces the standing catch before a turn can begin. Rebuild in reverse order and require identical bytes. The result applies to this route, turn speed, seed and game only.
+
+## A wake at the guard's feet, a catch on another wake and the rear warning (QA 4)
+
+Use the [same game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61) and the verified ten-night ledger from QA 2. Run the lead tools in this checkout, never inside the pinned game. See [lead 937](kit/mail/lead-937-wakes.md) for distances, controls and limits. No change of difficulty, player or creature placement, rules clock or catch time is needed.
+
+### Verify a collected run
+
+Use Bash, one command at a time. The local evidence is not part of the distributed game. The first command rebuilds the 30 short routes, not the 30 original nights. The bank check uses a muted local browser for channel fingerprints. The other reads do not start a game in the browser.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+prior="$w/nights318-a.json"
+study="$w/wakes319-a.json"
+bank="$w/wave319-a.json"
+cross="$w/cross319-a.json"
+live="$w/live319-a"
+edge="$w/edge319-a"
+verdict="$w/verdict319-a.json"
+plates="$w/proof229-a"
+approaches=(statue-front statue-back lamp-front lamp-back listener-front listener-back statue-release-m6 statue-keep)
+boundaries=(statue-now statue-later lamp-now lamp-later listener-now listener-later)
+driver=(node tools/lib/wake-window.mjs "$game" "$prior" "$study" "$bank")
+node tools/lib/wake-study.mjs "$game" "$prior" --verify "$study"
+node tools/lib/wake-bank.mjs "$game" --verify "$bank"
+node tools/lib/wake-crossing.mjs "$game" "$prior" "$study" --verify "$cross"
+"${driver[@]}" "$live" read "${approaches[@]}"
+"${driver[@]}" "$edge" read --cross "$cross" "${boundaries[@]}"
+node tools/lib/wake-verdict.mjs "$study" "$bank" "$live" --verify "$verdict"
+node tools/lib/wake-plates.mjs "$verdict" "$live" --verify "$plates"
+```
+
+Apply the acceptance test separately. A changed report or invalid recording is a test error. Exit 2 means the evidence verified and the requirement failed. Inspect the distance, catch and warning results separately. No number of successful replays turns a failed clause into a pass.
+
+```sh
+node tools/lib/wake-verdict.mjs "$study" "$bank" "$live" --strict "$verdict"
+```
+
+### Collect with unused names
+
+Keep the same game, prior ledger and two lists. All paths must be directly under out/work. If necessary regenerate the prior ledger with night-ledger.mjs as described in QA 2. Never repeat a live visit with a saved receipt. Inspect it in read mode instead. The short and long visits use the same driver. Use a single heavy job and check free space before each invocation.
+
+```sh
+study="$w/wakes-new.json"
+bank="$w/wave-new.json"
+cross="$w/cross-new.json"
+live="$w/wake-game-new"
+edge="$w/wake-edge-new"
+verdict="$w/wake-result-new.json"
+plates="$w/wake-pictures-new"
+driver=(node tools/lib/wake-window.mjs "$game" "$prior" "$study" "$bank")
+node tools/lib/wake-study.mjs "$game" "$prior" --write "$study"
+node tools/lib/wake-bank.mjs "$game" --write "$bank"
+node tools/lib/wake-crossing.mjs "$game" "$prior" "$study" --write "$cross"
+# One visit at a time. Replace the index with each remaining index.
+"${driver[@]}" "$live" live "${approaches[0]}"
+"${driver[@]}" "$edge" live --cross "$cross" "${boundaries[0]}"
+# Read both complete groups before writing the verdict or pictures.
+"${driver[@]}" "$live" read "${approaches[@]}"
+"${driver[@]}" "$edge" read --cross "$cross" "${boundaries[@]}"
+node tools/lib/wake-verdict.mjs "$study" "$bank" "$live" --write "$verdict"
+node tools/lib/wake-plates.mjs "$verdict" "$live" --write "$plates"
+```
+
+1. Start at midnight. Choose the first seed in the existing ten that wakes each creature first. Play the same six controls for each: clear, around a bend, crossing inward, already inside, leaving and leaving late. Retain a full two seconds after each actual wake. Record the previous path distance, the incoming guard's path and direct distances to the unmoved starting node, the map origin and the distance after the creature moves. Do not use the last value as the distance that admitted the wake.
+2. Shift only idle time around each entry run. Cover every body step in one rules interval, including both ends. Compare the moving commands and endpoint, rerun in reverse order and test adjacent departures on either side of each change in the compiled game. The earlier arrival can make the creature wake later. A plated image alone cannot say whether a stationary model is awake.
+3. Face the approach and then reproduce it facing half a turn away. Match the guard, movement, light, sound events and creature positions. For the Listener, sprint across the aisle in the same world direction. Check the actual camera and every vertex on each rules sample and the last free body step. A wholly negative forward depth excludes a model from the picture. A point projecting into the picture does not rule out occlusion. Do not confuse the awareness flag with the guard's view.
+4. Identify the actual three music buffers per creature by channel hashes. Check the native starts, positive gain targets, active loops, scheduled and observed audio times, stops, sting and scream. Check the browser audio clock on the last free step. Retain late callbacks and refused one-shots separately. Muted, batched tests measure scheduling, not real-time mixing, audibility or headset performance.
+5. On 1913 keep the Statue in the beam or switch off around the second wake. Compare the time since the attacker's own wake with the time since any wake. Keep an exact two-second boundary separate from shorter intervals. Confirm the Listener wake and the Statue catch independently in the compiled build. A short control that stays alive is not a full-night win.
+6. For the pictures use only the saved unbrightened browser frames at native pixel scale. Labels are outside the game area. Verify the report, source hashes and each crop before export. Comparing the same saved evidence is deterministic. A new browser visit has its own audio clock and must not be compared by expecting identical receipt bytes.
