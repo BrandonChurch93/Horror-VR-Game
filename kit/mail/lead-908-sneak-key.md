@@ -1,0 +1,11 @@
+# Lead 908 · Dec 17, 2026 · A way to sneak forward in a browser
+
+To the existing Night owner. R438, one isolated rough Phase 5 trial. Keep the original Ctrl binding. Do not change R437's three lists or attempt another route.
+
+MEASURED: the keyboard help in src/game/input.js suggests WASD and Ctrl. The input parser also accepts the arrows and both Ctrl keys. STATED by [Chrome's shortcut list for Windows and Linux](https://support.google.com/chrome/answer/157179): Ctrl+W closes the tab. UNKNOWN on an actual player's machine with this game and pointer lock. A trusted event sent by an automated browser cannot settle whether the browser would consume a physical chord.
+
+On a clean isolated child of e3b5d9af6204a77e497ccde9e2446c23684a304b, try one additional hold key for keyboard sneak: Z (KeyZ), without Ctrl. Make Z the discoverable one in the short help on both the held-mouse and drag paths. Do not advertise pressing Ctrl+W. Preserve left and right Ctrl, arrows, running priority, quick taps, held keys through start, release and blur, and all other behaviour. No proposed shortcut blocker, keyboard grab, fullscreen, new setting, extra prompt, dependency, or change to the rules, speeds, game clock, difficulty, display styles, VR or map. Product scope only src/game/input.js. Stop at the conflict if Z is taken.
+
+Check current and candidate at the office or a similarly short controlled segment. Test W on its own, Z before and after W, release Z while moving, each Ctrl with Up, Z with Shift, crouch then stand, loss of focus, preheld movement, repeat and a fresh start. Compare actual displacement and pace against the parser and rules. Show that the regular and drag help still fit in a wide and a short window with a prior result. Record clipping or disagreement even on the original, rather than changing anything else. This is not a fourth try at the pipe.
+
+One heavy job at a time with a free-space check and the usual limits on your own machine. Keep the original build, all other trials and handoffs separate. Gate, smoke and determinism per brief. Send separate source and test commits with the required trailer, hashes, results and a small local bundle, no merge or push. No model switch, new helper, deployment, paid work, or edits to kit, approved pictures or quality. If the exact base, space or tools are unavailable, report that instead.

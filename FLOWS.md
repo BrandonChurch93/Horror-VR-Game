@@ -1508,3 +1508,63 @@ Start with the 1280×640 lossless stereo frames named in each report. If a shot 
 - 607: turn, 295statue then 295side (145,738; 365; 213×143) at 3×. Then 295side and 295standalone (145,741; 396; 106×59) at 6×. Use nearest sample throughout.
 
 Use DejaVu Sans, a 100 px header, 76 px eye labels except on 604, 66 px row labels and footers of 92, 96, 92 and 88 px. Append vertically. Export at 1280 wide, heights 1978, 2064, 2074 and 2094 respectively, using `-strip -sampling-factor 4:4:4 -quality 88`. Inspect at 430 wide, then at native size in contiguous strips up to 700 px high. Check the concatenated RGB against the complete decoded export, and check the chat copies again after sharing.
+
+## From the title to the first repair (R437)
+
+Can a guard see what broke, go there from the office and finish the job while the creatures are awake? Use the ordinary first night on seed 1. No bot, spawn edits, muted enemies, altered timers, pickup, teleport or shortcut to a work site. Keep every interruption. This is **driven desktop play**, not QA 17 (a person plays a whole night).
+
+### Inputs fixed before browser play
+
+Run was the primary attempt. Walk was the fallback. The checker added sneak after seeing the other two losses in Node. It is exploratory. The three lists differ in turn deltas and step counts as well as pace, so the change in outcome cannot be attributed to speed alone. Do not add another try to this comparison. The planner knew the map, the openings and the location of the repair; the tablet names the room, not a path.
+
+Use this checkout's tools from the repo root. Set `GAME` to a separate clean checkout of e3b5d9af6204a77e497ccde9e2446c23684a304b with the matching compiled site in `dist`, served locally. Use fresh tags. Run only one recording at a time:
+
+```sh
+node tools/lib/first-repair-live.mjs "$GAME" run   example-run   --small
+node tools/lib/first-repair-live.mjs "$GAME" walk  example-walk  --small
+node tools/lib/first-repair-live.mjs "$GAME" sneak example-sneak --small
+node tools/lib/first-repair-check.mjs "$GAME" example-run example-walk example-sneak --controls
+```
+
+The live driver uses the real title, Enter, pointer lock, Tab, whole mouse movements and held keys. Each page starts fresh. It reads the session through the game's public test hooks, checks the script bytes the page received against the local file and restricts requests to the local game. `--small` is a 640×360 desktop viewport, not the Quest graphics tier. Without it the viewport is 1280×720. The small version queues duplicate zero-time redraws between inputs and calls the queued callbacks through the original animation frame mechanism. The ordinary loop still runs all body and rule steps. This measures neither frame rate nor comfort.
+
+The on-disk data lives in `out/work/first-repair-TAG/`. An interrupted recording is not a successful test. If a full-size run was cut short after capturing both tablet states, add `--prefix=FULL_TAG` before `--controls` on the completed small run to compare every saved overlapping sample. Ignore time spent on the title. Verify relative steps, not the host clock. Verify JPEG dimensions and hashes, not equality between different resolutions.
+
+The Node replay uses the same movement parser with temporary event targets. It pins the independent input and complete per-body-step trace hashes. In Chromium, compare the ordered input stream, pose on every rule beat, command boundaries and the two consecutive poses at each crossed doorway. Distinguish the rule's nearest navigation node from a physical crossing. The sound callback sees the previous body pose and the new rule result. The screen checkpoint comes after the body step. A sound event is not a listening test. A computed body prompt is not necessarily visible on the page.
+
+On a physical keyboard, do not assume that a controller chord sent to the test browser is safe to type. [Chrome documents Ctrl+W as Close Tab on Windows and Linux](https://support.google.com/chrome/answer/157179). The current parser also accepts Ctrl with Up Arrow for moving quietly forward. Physical shortcut handling and pointer lock together are UNKNOWN. R438 is a separate controls trial, not a change to these lists.
+
+### What happened on the ordinary first night
+
+MEASURED, Dec 17, 2026, Chromium 159.0.8154.6. The three fresh pages agreed from Enter through lowering the tablet (step 2296): six input events, seven state samples and 154 rule callbacks. The Listener woke at 30 s. Camera 1 stayed on the Lobby. The tablet changed from “Nothing broken yet.” on step 2145 to “Broken: Burst pipe (Storage)” on 2146, at 35.75 s on the rules clock. No movement before the comparison ends.
+
+| Input list | Distance traveled | First hunt and matching player cue | Loss, in seconds from start | Repair time counted |
+| --- | ---: | --- | --- | ---: |
+| Run | 21 m | 41.5 s, running | 43.5 s, Great Hall | 0 s |
+| Walk | 30.5 m | 51.25 s, walking | 53.5 s, Hall side of its north door | 0 s |
+| Sneak, exploratory | 52.117 m | 90.75 s, working on the pipe | 95.25 s, Storage | 4.75 of 6 s |
+
+The run and walk crossed D21 and D16. The sneak also crossed D11 into the Service corridor and D2 into Storage. The crossing at step 4783 occurred while the nearest rule node still said corridor. The real point moved from z 10.0016 to 9.9855 across z 10. Use the two poses and the width of the actual opening.
+
+The Listener's memory updated on nine running and ten walking steps. In the third recording, 86 callbacks included wet steps but none of those updated its memory. All 19 updates coincided with the loud repair cue, beginning with the first credited quarter second. Check each update for exactly one matching action; reject a missing or ambiguous cue. The final uninterrupted music warning intervals began 1.75, 5.25 and 8 s before the respective catches. These are game events, not an assessment of how a warning sounds.
+
+At the valve, step 5423 offered the action. After a small aim adjustment, E was down for 292 body steps, with no further movement. At 5431 the game still credited zero. At 5446 it counted 0.25 s. At step 5715 the page showed 1.5 s left, with 4.5 s counted. On 5716 the rules credited one more quarter and the Listener caught the guard. The body calculated “1.3 s” but the page had already cleared the prompt. The job was still 1.25 s short. The catch, blackout and title all ran. Each result said 0 of 3 fixed. This does not establish that a repair is impossible or that a change to movement or balance is warranted.
+
+For these retained records, use:
+
+```sh
+node tools/lib/first-repair-check.mjs out/work/accepted291 296-runb 296-walk 296-sneak --prefix=296-run --controls
+```
+
+The 1280×720 recording (296-run) timed out after 17 saved samples through step 2610 and nine JPEGs through 2586. Its 17 samples matched the small repeat. Only the 640×360 repeats completed. The reader rejects 16, 16 and 18 damaged controls respectively, plus an altered full-size alert. No additional seed or approach was tried.
+
+### Reconstructing pictures 608–611
+
+Use the original JPEGs from the matching recording. Read the saved SHA-256 and confirm dimensions first. “Step” is relative to entering the night, not time spent on the title. Keep each frame's actual lighting and prompt intact. Use ImageMagick resize for the stated enlargements, no sharpening or light changes. Crops below use top-left coordinates.
+
+- 608: 296-run, steps 60 and 2146 full size, then the tablet line at 2145 and 2146. Crop 320×44 at (422,498), enlarge 4×. Use a 64 px label before the second full view and each crop.
+- 609: 296-run, steps 2470 and 2586 full size, each following a 64 px label. Below a 64 px split label place 296-runb step 2610 and face.jpg side by side.
+- 610: 296-walk. After a 64 px caption, enlarge 3076 twice. Next row: from 3076 crop 160×90 at (468,173), enlarge 4×, place beside 3210. Next row: 3211 and face.jpg. Use 76 px split labels before both pairs. After a 64 px caption crop 640×140 at (0,14) from title.jpg, enlarge 2×.
+- 611: 296-sneak. Pair 4723 with 4783. Follow a 64 px caption with 5424 enlarged twice. Pair 5715 with 5716. Use 76 px split labels before each pair. After a 64 px label, crop 640×94 at (0,228) from 5715, enlarge 2×. A 92 px footer distinguishes the last visible prompt from the final credited quarter.
+
+Append vertically under a 100 px heading. Use DejaVu Sans at 41 px bold for the heading and 31–32 px for caption lines. The background is #0e1a23 and label strips #1c313f. Export with `-strip -sampling-factor 4:4:4 -quality 88`, width 1280, heights 2084, 2092, 2100 and 2100 respectively. Inspect at 430 wide, then in adjoining full-width strips up to 700 px tall. Check the entire reassembled RGB buffer against the decoded export, then compare the independent copy after sharing.
