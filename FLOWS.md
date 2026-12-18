@@ -2305,3 +2305,60 @@ node tools/lib/listener-plates.mjs "${d[@]}" out/work/proof217-replay
 ```
 
 The captions surround complete frames without brightening. 646 is offset 0 at display steps 3421 and 3465. 647 compares 0 and 1 at 3481. 648 is early H8 at 3405 and 3480. 649 is early H8 at 3526 and late H8 at 3541: the first shows the hide, the second the lunge, not simultaneous pictures. Read the selection, raw RGB and study digests from record.json. Only the last two plates include page overlays. Preserve the 60 Hz display, 4 Hz rules, simulated motion, and sound clocks separately.
+
+## Nine consecutive catches (lead 926)
+
+QA 15, rough game. See [lead 926](kit/mail/lead-926-catch-sequence.md) for the result, framing and R447. The tools freeze the **test baseline**, not the game. Run at the lead root with the locked dependencies, the ordinary map, original approved manifest and the same game inputs as [8ecbec4](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61). Check the manifest before starting. Run one job at a time with free-space monitoring. On the lead machine use the existing slot guard for each command.
+
+### Check the routes without drawing
+
+```sh
+node tools/lib/catch-routes.mjs
+node tools/lib/catch-poses.mjs
+```
+
+- Match the nine C-frame digests to the approved manifest. Resolve the planned scream takes, actual keys and any kept samples separately. Use `openNight` to choose a route according to the first wake; do not set the wake order. Walk from the office using `listener-walk.mjs`. For the Statue face the plinth and turn off the light a second before it can act. Keep the light for the Lamplighter. Run away from the Listener through the open lane in Storage. Stop on the real loss, not on a timer.
+- Log the body inputs at 60 Hz and each 4 Hz rules batch through the loss. Check the start and end points, movement limit, seed, responsible creature, catch, scream and hit messages. Run those last two messages in order through the stock `PLAY` handlers with a logging sink and nominal time zero. No AudioContext, sample creation or audibility claim.
+- Rebuild the rigs on those inputs. Integrate each of the five dark intervals for the Statue separately. For all three species, calculate the lunge halfway through each of the 84 steps before the cut. Hash the local transforms of the entire attacking rig, head path and mouth relative to the head; include the rest transform in the jaw comparison. Compare matched approaches, not unrelated world positions.
+
+### Record only if the original archive is unavailable
+
+Use the clean, separately compiled GAME checkout from lead 920. The recorder pins its commit, tree, three.js version, bundle response and settings. It serves the built entry and the tracked public assets of that same checkout on loopback. `--plan` checks the proposed visits without opening Chromium or writing a study. Use a fresh tag. Do not overwrite either the original failed attempt or the completed study.
+
+```sh
+GAME="$PWD/out/work/accept301"
+tag=chain-replay
+node tools/lib/catch-live.mjs "$GAME" "$tag" --plan
+node tools/lib/catch-live.mjs "$GAME" "$tag"
+study="out/work/catches-$tag"
+```
+
+One compiled page, live mode, Quest graphics, flat player, sound off. A real Enter keypress begins each night. The normal source interface supplies the input sequence. The game increments its seed on each new night, 4 through 12. No placement, simulated wake, game-clock jump, reload or timing override. Record the camera actually used, submitted head geometry, transforms, light state, result and restart flags. The sampled geometry is the skinned Statue head or the rigid head of the other two, not a test of every limb.
+
+The 171 checkpoints include 66 full browser screenshots at 1280 × 720. Other steps may be drawn at 320 × 180. Flush the WebGL drawing queue before the full pictures and check the clock again after each grab. A canvas alone misses the page blackout. Save the byte hashes, counts and channel peak of every full page. Keep the nine selected page RGB buffers losslessly, as well as all nine compressed traces, transition history and digest list. The completed record is `out/work/catches-chain-b/study.json` on the lead machine.
+
+### Replay and distinguish a failed requirement from damaged evidence
+
+For the existing archive set `study` as here. Otherwise keep the value from the recording block.
+
+```sh
+study=out/work/catches-chain-b
+node tools/lib/catch-review.mjs "$study" --negatives
+node tools/lib/catch-review.mjs "$study" --centres
+# Expected on this revision: a QA 15 failure and exit 2, not an assertion error.
+node tools/lib/catch-review.mjs "$study" --negatives --require-nine
+```
+
+The reader regenerates the input traces and every CPU pose, checks the archive inventory, compares the visible samples and reads the retained pixels. It checks black at offsets 84, 85 and 179 and title readiness at 180 and 181. Offset 84 means 84 whole steps plus 0.5 for the displayed picture; it need not agree with the discrete flag at that instant. The 26 negative cases modify copies of the final night, including a missing event, a changed pose, a nonblack pixel, an early key and an invalid image record. The two runs with `--negatives` must print the same report. Default exit 0 verifies the evidence, **not** nine catches. The strict flag returns 2 for fewer than three distinct motions in a group or the fixed jaw. A corrupt study is an error, not that result. Neither route certifies the art, sound or headset.
+
+`--centres` applies the lead 922 side-neighbour check on the original 1280 × 720 page RGB, never the JPEG. Read the 80 × 80 square about (640, 360) in each of the nine views, plus the square centred on the floored head projection in the four visible close-ups. The left and top bounds are centre minus 40. Count each channel at 255, all-white pixels and all-black pixels. Compare means of adjacent 4 × 4 blocks using (2126R + 7152G + 722B) / 10000. Count absolute differences strictly over 8 on the 0–255 scale, 760 pairs per region. The retained cut and title are negative and positive controls. These are screen samples, not a head mask. The flat view and the earlier stereo view have different angular scales.
+
+### Rebuild pictures 650–653
+
+Use Sharp, ImageMagick 7 and DejaVu Sans. Choose a new local output folder. The four numbers are reserved; do not share a second set.
+
+```sh
+node tools/lib/catch-plates.mjs "$study" out/work/proof218-replay
+```
+
+650, 651 and 652 use seeds 5, 7 and 4 respectively. Scale each complete approved C-frame to 420 × 560 and place the three at the top, in number order. The approach is the full page at offset −30 scaled to 1024 × 576. Keep the lunge at its full size at +53 for the Statue, +27 for the other two. 653 uses seed 12 at +83, +84 (reduced to 704 × 396) and +181. No exposure change or overlay on the game views. Export 4:4:4 JPEG at the configured quality and check `record.json` for the original inputs, raw selections, numbers, sizes and hashes. Inspect each at 430 px and in consecutive native strips, then compare the full decoded RGB of the delivery and upload copies.
