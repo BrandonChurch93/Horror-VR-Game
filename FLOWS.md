@@ -2516,3 +2516,46 @@ node tools/lib/static-night-read.mjs "$GAME" "$base.json" "$base"-{root,nested}-
 - A separate tiny Vite control uses the same base and build settings but no game code or sound. Its two inputs differ only in the constructor name. Compare the emitted worker text, the request for its sibling module and the browser reply. It is a diagnostic, not a replacement worker or a repair.
 - Keep the observed missing URL separate from the reader's hypothetical test. The latter resolves the source bank's own imports as if someone placed that file alone at the missing URL. It neither serves nor writes a file there. Also distinguish a request for steps over a movement interval from a single played footfall.
 - After a repair require a complete module graph and real worker results without fallback. Exercise the fallback separately on failure and absence. Do not infer audibility, speed on hardware, a hosted result or a night played by hand from a local load. See [the handoff for Sound](kit/mail/lead-929-static-night.md).
+
+## Keeping the tablet up through a recorder failure (lead 930)
+
+[QA 9](kit/09-QA-GAUNTLET.md) asks two questions: do all nine cameras show their rooms, and does a failed recorder take all nine pictures away? R450 asks a separate question: does a late minute in the session make it through to the player? The [earlier locker visit](#waiting-out-the-night-in-the-office-lead-928) found the first delay with the tablet **down**. This time it needs to be up well before the minute rolls over. Do not open the tablet on the disputed step.
+
+### Read a saved run before recording another
+
+Use Bash from this checkout. Keep the [pinned local game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61) separate and read-only as in the [production-folder check](#loading-the-compiled-night-from-a-folder-lead-929). Use the single job slot and check free space first. The paths under `out/work` name local evidence, not files to expect in a fresh clone. The prior locker comparison is optional when those two files are absent.
+
+```sh
+w=out/work
+GAME="$w/clean311-a"
+visit="$w/tablet312-b"
+prior=(--locker "$w/locker310.json" "$w/locker-one/record.json.gz")
+node tools/lib/tablet-watch-plan.mjs "$GAME" --find "${prior[@]}"
+node tools/lib/tablet-watch-read.mjs "$GAME" "$visit" --controls "${prior[@]}" --strict
+```
+
+An assertion or incomplete run is **exit 1**. After validation, the strict clock check returns **exit 2** for a wrong displayed minute. Without `--strict`, exit 0 means the **evidence** is consistent, not that the displayed time is right. The local package's known missing audio dependency is checked explicitly; passing a camera check cannot clear that finding. For other names, first create a report with `--report`, which refuses to overwrite. Generating the contact sheets is separate from reading the result.
+
+```sh
+report="$w/tablet-read-new.json"
+node tools/lib/tablet-watch-read.mjs "$GAME" "$visit" --controls "${prior[@]}" --report "$report"
+node tools/lib/tablet-watch-plates.mjs "$report" "$visit" "$w/tablet-sheets-new"
+```
+
+### Reproduce with ordinary controls
+
+Only if the visit is unavailable or fresh evidence is needed, use a new directory for the driver before running the reader. The same clock reference works without the prior loss; set `prior=()` if necessary. The planner runs on Node event targets, not in Chromium. Its per-body-step trace is a prediction. Do not count it as observed motion.
+
+```sh
+visit=out/work/tablet-visit-new
+node tools/lib/tablet-watch-live.mjs "$GAME" "$visit"
+```
+
+1. Use the normal 720 s night. Look for the first seed whose **scheduled** first failure is after 28.5 s and no later than 29.75 s and whose **actual** first failure along this route is J11. The earlier correct and late minutes must fit before the outage and the first wake. Keep all trial seeds. Do not move the guard, call a break directly or change the minimum walking distance.
+2. Enter starts the local night on Quest graphics in a flat browser. After the second rules callback, turn and run with Shift and W. Steer around the Lobby settee, pass through the Great Hall and stop inside the Service corridor. Check D21, D16 and D11 against the map. Sum distances between measured positions both at the rules callbacks and immediately after the stopped body steps so a turn cannot cut off part of the path. Each stop uses the game's existing test hold. Keep body steps, events, seed, speed and pointer lock exact; compare continuous pose values to within 1e-9.
+3. Press 1, 2, 3, 5, 6, 7, 8, 9, then 4. Leave Camera 4 up. Photograph the strip on each side of 24, 26 and 28 seconds and on each boundary. Take a last full picture before J11. Do not touch a control as the recorder fails. With 4 still selected, photograph the card, then select each other camera. Lower the tablet with Tab.
+4. For each live draw, match the actual render target to the tablet mesh. Recover the camera from its origin, room bounds, forward ray, target height and horizontal field of view. Check the room name, text, number tile and inner picture independently. The renderer can draw again during a photograph; the player, clock, strip and camera must stay put. Reject a live frame that repeats another, a blank live picture, a live image during the outage and a highlight that no longer changes.
+5. During J11 require the picture hidden, the card visible, no new lens draws and the Security office repair row still present. The internal `shown` field names the last **live** feed, not necessarily the highlighted button. Read the latter from each lossless screenshot. Do not credit an outage pass for the haze card.
+6. For clock readings use elapsed rule time, not a reformatting of the game's fractional hours. Compare the expected time to the session, the strip canvas and the composited pixels separately. The off-screen alphabet is for matching only. Every digit on the comparison sheet is a crop of what the game drew. A wrong number on just the screen or just the texture must fail. For the full night retain the separate 6 AM non-catch ending and the normal time on a catch.
+
+This is a local, instrumented sample. It does not establish a human playthrough, a headset result, sound output, frame rate or a fix. See [the camera and clock handoff](kit/mail/lead-930-tablet-watch.md).
