@@ -1968,7 +1968,7 @@
  },
  "storage": {
   "air": {
-   "bytes": 23683,
+   "bytes": 23686,
    "cells": [
     18,
     4,
@@ -1980,8 +1980,8 @@
     0
    ],
    "one": "rooms/storage_air.exr",
-   "room_sha256": "eb9f58e5131f3bb39648051ecdbe953c70de59ddd1a5aeea71e8b633aed662af",
-   "sha256": "d0affd9de6f5d352bf762abe27621e9c44c61734f8eda5033c5cbacc7314ab8a",
+   "room_sha256": "c3f31d4edf7b93c977514d43734badffe5b82b11554f127938a9ca5643d58db0",
+   "sha256": "1087b778f0328efced39578b3246f478a3b72544a89fa87bd267fd68da362d40",
    "size": [
     18,
     4.13333,
@@ -2007,7 +2007,7 @@
    "sheeted4",
    "wardrobe"
   ],
-  "bytes": 267316,
+  "bytes": 270068,
   "cover": 0.3,
   "file": "rooms/storage.glb",
   "lamps": [
@@ -2065,11 +2065,11 @@
    }
   ],
   "light": {
-   "bytes": 971244,
+   "bytes": 963621,
    "one": "rooms/storage_light.exr",
-   "room_sha256": "eb9f58e5131f3bb39648051ecdbe953c70de59ddd1a5aeea71e8b633aed662af",
+   "room_sha256": "c3f31d4edf7b93c977514d43734badffe5b82b11554f127938a9ca5643d58db0",
    "samples": 64,
-   "sha256": "f1712c340d4b90ca98907f443e33afd9e40f367a8da2646cf96f670aed89abf0",
+   "sha256": "3bd8fcde537949435116ec5e622701e3b2f99657d1f611b5309d49c85f2f521f",
    "size": 512
   },
   "own": {
@@ -2096,6 +2096,34 @@
    "sheeted4",
    "wardrobe"
   ],
+  "own_things": [
+   {
+    "code": "J4",
+    "face": [
+     0,
+     1
+    ],
+    "move": [
+     {
+      "axis": "z",
+      "body": "valve_wheel",
+      "from": 120,
+      "grip": [
+       -0.146,
+       0,
+       0
+      ],
+      "kind": "turn",
+      "to": 0
+     }
+    ],
+    "tell": [
+     16.4,
+     1.53,
+     0.32
+    ]
+   }
+  ],
   "parts": [
    "crate_listener__wood",
    "floor",
@@ -2115,7 +2143,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "eb9f58e5131f3bb39648051ecdbe953c70de59ddd1a5aeea71e8b633aed662af",
+  "sha256": "c3f31d4edf7b93c977514d43734badffe5b82b11554f127938a9ca5643d58db0",
   "shape": {
    "box": [
     12.15,
