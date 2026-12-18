@@ -2810,3 +2810,72 @@ node tools/lib/noise-plates.mjs "$witness" "$w/plates-new"
 3. Follow both responses. Keep the last node, progress along its outgoing edge, the actual position and the catch time. A catch can interrupt an approach. A switch to search can occur on the very same update as a catch.
 4. At the second click, subtract one velocity step and undo one gravity step from the first flying point. Compare the recovered launch origin with the last held foot of the object, not the player's hand centre. Check the rest of the arc, the final prop state, the landing cue and the Listener's destination separately. Use the unchanged camera and projection for the two consecutive frames.
 5. Fingerprint the nonzero stand-in buffers. Compare real native start calls, loop stops and engine bookkeeping, including zero starts on the quiet route. Check both orders of the bell's two events and each event alone. In the compiled browser visits also verify trusted key or mouse events, the recorded steps, the sound worker request, the live context and any earlier voice drops. Never call a scheduled sound an audible one or a flat Quest graphics preset a headset test.
+
+## Ten nights from the same desk (QA 2) and the 25 m rule (R457)
+
+Use the lead tools on the untouched [game under test](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61). The tools check the game tree, package and input files. Run one process at a time from the lead checkout. See [lead 936](kit/mail/lead-936-nights.md) for the observations and limits. These are regression cases for this game, not a player survey.
+
+### Read the existing evidence
+
+Use Bash. The local folders are not exported. The first six commands recompute the data and input plans. The last two read the saved browser visits and pictures. None starts another browser.
+
+```sh
+w=out/work
+GAME="$w/clean311-a"
+n="$w/nights318-a.json"
+t="$w/tap318-a.json"
+o="$w/options318-a.json"
+s="$w/starts318-a.json"
+l="$w/live318-a"
+p="$w/proof228-a"
+ids=(court1912 court1913 office1912 office1913 plant1912 escape1914)
+node tools/lib/night-ledger.mjs "$GAME" --verify "$n"
+node tools/lib/night-distance.mjs "$GAME" "$n" --verify "$t"
+node tools/lib/night-options.mjs "$GAME" "$n" "$t" --verify "$o"
+node tools/lib/night-distance.mjs "$GAME" "$n" --verify-starts "$s" "$t"
+node tools/lib/night-distance.mjs "$GAME" "$n" --verify-all-starts "$w/all318-a.json" "$t" "$s"
+node tools/lib/night-window.mjs "$GAME" "$n" "$l" plan "${ids[@]}"
+node tools/lib/night-window.mjs "$GAME" "$n" "$l" read "${ids[@]}"
+node tools/lib/night-plates.mjs "$n" "$t" "$l" --verify "$p"
+```
+
+Verification means the evidence matches, not that the requirements passed. Run these two assertions separately. Each requires identical report bytes before it can return 2 for a failed requirement. A broken test, missing report or changed input is not that result.
+
+```sh
+node tools/lib/night-ledger.mjs "$GAME" --strict "$n"
+node tools/lib/night-distance.mjs "$GAME" "$n" --strict "$t"
+```
+
+### Collect from scratch
+
+Keep GAME and ids. Pick unused output names under out/work. Each write is exclusive. Do not redo a visit with an intact receipt: use read to check it. If a step fails, stop and inspect its own log before continuing.
+
+```sh
+n="$w/nights-new.json"
+t="$w/tap-new.json"
+o="$w/options-new.json"
+s="$w/starts-new.json"
+l="$w/windows-new"
+p="$w/plates-new"
+node tools/lib/night-ledger.mjs "$GAME" --write "$n"
+node tools/lib/night-ledger.mjs "$GAME" --verify "$n"
+node tools/lib/night-distance.mjs "$GAME" "$n" --write "$t"
+node tools/lib/night-options.mjs "$GAME" "$n" "$t" --write "$o"
+node tools/lib/night-distance.mjs "$GAME" "$n" --starts "$s" "$t"
+node tools/lib/night-distance.mjs "$GAME" "$n" --all-starts "$w/all-new.json" "$t" "$s"
+node tools/lib/night-distance.mjs "$GAME" "$n" --verify-all-starts "$w/all-new.json" "$t" "$s"
+# Start only one visit at a time. Repeat for each remaining id.
+node tools/lib/night-window.mjs "$GAME" "$n" "$l" live "${ids[0]}"
+# Once all six ids have passed:
+node tools/lib/night-window.mjs "$GAME" "$n" "$l" read "${ids[@]}"
+node tools/lib/night-plates.mjs "$n" "$t" "$l" --write "$p"
+```
+
+1. Use ten consecutive seeds starting at the configured seed. Hold commands constant across seeds. Enter the office locker or the gap between the boilers, check Camera 4 and leave the jobs broken until dawn. For the exposed route, look at the scaffold, then face the plinth with the flashlight off. Do not force a catch, move an actor, skip a death or extend the night.
+2. Compare predicted closures, wake order, times, random draws and actual events. The game schedules breaks at midnight but chooses the repair only at the break. Reconstruct its pool from the last player node before that rules update. Do not substitute the incoming position. Log missing events at an early catch as missing. Count complete repair sets, ordered repairs, wake orders, open lists and combined nights separately.
+3. Replay in reverse route and seed order. Compare full normalized bytes including the hashes of inputs, body motion, rules, story and ending. Three different creatures have only six complete wake orders. A varied sample can still fail literal ten-way uniqueness.
+4. For a short break, replay from midnight and fork only after it fires. Turn and run continuously through the three doors. Compare the graph distance to the recorded path and the prompt, not to a straight line through the walls. For the control, move west before the last break without changing the seed, clock or first two jobs. Keep the flashlight and tablet extension out of the distance sum.
+5. For each fixed navigation point, count the job triples in distinct wings that meet the minimum walk. Compare the enumeration with products of eligible counts by wing. On collection, independently search forward from each point and compare with the game's searches from each repair on the reciprocal graph. This is a map constraint, not the chance that a walking guard gets a short job.
+6. On the compiled game, verify the trusted Enter, subsequent scripted inputs, every rules callback, at-rest camera comparisons, terminal update, local requests and saved frame hashes. Images are at normal scale and exposure on the flat Quest graphics setting. Intermediate display frames can be small. Do not infer headset performance, hand play, audible warning or final creature quality.
+7. For seed 1914, time the delay from the tap break to the start of the turn, not to the first running step. Start again at midnight for each trial. Test every quarter second through the standing catch. Fill each interval whose two ends differ at single body steps. Check in reverse order. Report the observed boundaries only: matching ends do not prove the same outcome between them. A tap prompt is not a repair or a win.
+8. To check for any other changes, run every whole body-step delay from zero through the standing catch, inclusive. Compare the first survey as an exact subset. At the original catch update, compare the actual player and Statue coordinates, path distance, range, grace period, light and sight with the catch event. The terminal delay reproduces the standing catch before a turn can begin. Rebuild in reverse order and require identical bytes. The result applies to this route, turn speed, seed and game only.
