@@ -1988,3 +1988,45 @@ Use the 640 × 320 stereo buffers, unchanged exposure, labels outside the views,
 - 629: show eye-hands and eye-hands-closed doubled. Compare 128 × 92 at (76,180) in each left eye enlarged five times. Grip and trigger are different inputs.
 - 630: show eye-tablet doubled, then 160 × 122 at (65,145) and (357,145) enlarged four times. Finish with eye-switch doubled. This is before the close press, not a view of the hand making contact.
 - 631: at 3 m and then 6 m, show eye-hidden-statue-Nm-flashlight-off followed by eye-hidden-statue-Nm. Use the 640 × 216 band from (0,40), doubled. No added light. The four views are staged, not an approach.
+
+## From a glass decoy to a narrow escape (lead 921)
+
+Use the same compiled game and three-part path as lead 920. Do not launch another browser to run these checks. The lead checkout must match the tested game for runtime, config, data and the owner's test. Use Node from the lead root, the project's locked dependencies and the original log, report and stereo pictures. Everything in this section reads game code, never changes it. No audio is generated.
+
+### Keep three kinds of evidence separate
+
+1. The owner's compiled run is authoritative for what was tested in emulation. While it runs, read only a complete prefix as in lead 920. Once the report exists, set `ONE="$GAME/out/work/xrtest-part-1-of-3.json"` and run the following. An exit of zero means the observations are consistent, not that a failed throw passed.
+2. Body replays use the original velocities with different release reference points. They are not new recordings. Compare the observed landing to both predictions. The owner tests a strict miss under 15 cm from an unobstructed flight starting at the hand. The body can start at the object's foot instead. Preserve the original verdict. A stationary horizontal coordinate is not evidence of floor contact.
+3. Independent controller checks run the live rules, body, inputs and hand logic with synthetic poses, no rendered view. No travel is inferred from a staged picture. Do not use the synthetic checks as a replacement for a headset, controls in a real browser, or a full-night result.
+
+```sh
+node tools/lib/xr-release-read.mjs --self-test
+node tools/lib/xr-parts-read.mjs "$GAME" --reports "$ONE"
+node tools/lib/xr-release-read.mjs "$GAME" "$ONE"
+node tools/lib/xr-door-read.mjs "$GAME" "$ONE"
+```
+
+### Run the independent controls without waiting for the report
+
+```sh
+node tools/lib/xr-door-read.mjs --controls
+node tools/lib/xr-restart-light.mjs
+for mode in hands decoy reuse exit cover window escape; do
+  node tools/lib/xr-release-read.mjs "--$mode" || exit 1
+done
+```
+
+- Door: compare deliberate placements in a stopped world with one fresh step, then walk from the office to the Lobby bell, ring it, walk through D1 and back. Check the focus text every step, not just the eight stops around the door.
+- Hands: nine named objects, both glove assignments, three releases each. Use the copy height from the asset record. Check for a wall at every horizontal step, truncate horizontal motion on contact, integrate gravity through the floor crossing. Separate clear swings from obstructed ones. These pickups start at test positions. The N3 continuous walk below does not.
+- Decoy: seed 1, same stick walk and pickup, hold vs open at 32 s. Check for exactly one landing on release and none on hold. Compare the Listener's movement and whether it targets the player. The reuse mode deliberately crosses reused bodies and reused rules. The restart check separately plays stationary office sessions to actual catches on two seeds; compare the initial light and hand, first rules input, subsequent inputs and every post-step torch view. This is not a page restart.
+- Exit vs cover: leave D1 at 33 or 35.5 s. Travel 2 m south and 4.4 m east to H8 by sneak, walk or run. Release or retain the jar. Match the arrival hash for each pair before comparing no handle action with reaching, squeezing and pulling. With the jar retained, the trigger operates the handle. Count cue requests, not audible sounds.
+- Window: only the early sprint after throwing. Delay the whole head-and-hand motion 0–60 body steps after arrival. Group identical adjacent outcomes, not assumed ranges. Repeat every group boundary with the same motion but no squeeze. Compare hearing against the node distance before the Listener moves, and contact against the rules distance after movement. Do not substitute the distance in a picture for either.
+- Escape: same early sprint, no delay on entry. Start reaching for the inner handle at 37, 40, 44, 48 or 52 body seconds. Push, then stand still or go four metres west at sneak or run speed. Within each trio, verify matching history through the reach start and the same first free step. End on capture or at 3,600 body steps (last rules time 59.75 s). No assumption of a safe interval between samples.
+
+### Reproduce pictures 632–634
+
+Use the original 640 × 320 stereo PNGs, status JPG quality 88, 4:4:4, no exposure adjustment. Crop from the upper left. Stack rows in order with labels on separate bands. Preserve both eyes except in the named details.
+
+- 632: eye-hidden, eye-hidden-turned and eye-hidden-look-point, each the 640 × 272 band at (0,40) doubled. These are the spray booth facing forward, a quarter turn, then a different hiding place under the van.
+- 633: eye-holding and eye-fixing doubled. Then take 128 × 92 at (121,137) and (105,193) respectively, each enlarged five times and placed side by side. The second picture precedes the button press.
+- 634: eye-door-D11-before, eye-door-D6-before, eye-door-D1-before. Double the 640 × 288 band at (0,16). The previous bell prompt is on Camera 3 in the staged D1 frame. The room at the doorway and the one on the tablet are different.
