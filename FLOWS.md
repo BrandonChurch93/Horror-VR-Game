@@ -1360,3 +1360,74 @@ For the contact sheets, use the original lossless 1280×640 pairs. Each crop bel
 - 599: lower live, without the warning, then without the action (124, 734; y 381; 320×202) at 2×. Live both (172, 787; y 378; 320×212) at 2×.
 
 Use ImageMagick resize and append, 1280-wide output, DejaVu Sans, 100 px heading, 66 px row labels and 84, 86 and 88 px footers respectively. Strip metadata, 4:4:4 JPEG at the configured status quality. Check phone-size copies and the entire image in full-width native strips. Do not estimate occlusion from the resized pictures.
+
+## Does the last repair reach both eyes? (R429)
+
+Use the compiled **game**, not a hand-drawn tablet or the flat-page fit as a substitute. This checks the list while it is carried in VR. It does not check the repair instruction crossing the screen at the wheel (R436), a physical Quest, comfort, or reading in motion.
+
+### Four separate nights
+
+Use a clean, built checkout of e3b5d9af6204a77e497ccde9e2446c23684a304b with its own dependencies. Run these commands from the checkout with the new QA files and the same QA-only Sharp setup as the Storage comparison. Substitute a new unused alphanumeric prefix for RUN and the path of the game checkout for GAME. Use the exclusive job slot and check free space for each command. Keep all partial reports. Run the independent control after a completed result, including exit 2, not after an incomplete comparison.
+
+```sh
+node tools/lib/tablet-hand-live.mjs GAME RUNlist pa
+node tools/lib/tablet-hand-live.mjs GAME RUNdown down
+node tools/lib/tablet-hand-live.mjs GAME RUNhaze haze
+node tools/lib/tablet-hand-live.mjs GAME RUNoffice office
+node tools/lib/tablet-hand-check.mjs GAME RUNresult RUNlist RUNdown RUNhaze RUNoffice
+node tools/lib/tablet-hand-live.mjs GAME RUNplain pa feed
+node tools/lib/tablet-hand-feed.mjs RUNresult RUNplain
+```
+
+Use the Quest tier in Chromium with IWER's stereo Quest 3, a 1600×800 buffer, a level head at the configured probe height and the light in the right hand. Start with the trigger. Accelerate the three breaks to 2, 5 and 8 s, turn off jitter and defer the wakes. Nothing writes to the clock, repair credit, camera selection or job array to force a result. Positions are staged, not a player walking the route. The fixtures use X for the tablet and a separate press and release of Y per camera step.
+
+- Seed 36: in the Lobby, check no break, PA in the Sculpture court, roller door in the Loading dock, then window in Paintings. At Camera 6, move the left controller down and left and check the same four rows. Centre the hand and change to Camera 7. Lower the tablet. Position the guard at J5's mapped stand. Press its real button with the emulated fingertip. Trace each rule tick and photograph the halfway point. Reopen at the earlier stand, then select Camera 8. The window must move up under the PA. A blank row with old ink is not a pass.
+- Seed 5: no live picture. Require the camera server warning and Cameras (Security office), Breaker (Plant room) and Motion sensor (Armour hall).
+- Seed 8: the other outage. Require the haze warning and Climate alarm (Workshop), PA (Sculpture court) and Open case (Antiquities).
+- Seed 1: office starting position. Require Burst pipe (Storage), Open case (Antiquities) and Motion sensor (Armour hall). Repeat both poses in each of the last three nights.
+
+### What is and is not proof
+
+Match the loaded production script, checkout and public file digests. Read the job codes and room assignments independently of the display text. Check the expected strings, type, paint operations, original canvas and a second typesetting with clean space outside its boundary. Locate each printed surface using the actual mesh, eye pose, projection and viewport from both draw calls. Save a live draw, a draw using unlettered copies of the strip and any outage card, and a draw after restoring the originals, without advancing the simulation. Verify the same state and transforms throughout. For the button press alone, the tablet is down and the tile list is null. Keep the real view rather than manufacturing an empty tablet.
+
+Read the lossless stereo buffers, not the exported JPEGs. The first is a verified lossless WebP. The other two keep every byte of the RGB difference as compressed XOR against it. Verify all stored and decoded digests. Invert the projection at each pixel centre, compare the letter signal with both the expected and mirrored print, and report cells with no positive signal and cells over eight levels separately. A pixel touching a panel only at a corner cannot earn a letter. Check those edge pixels for exact restoration too. Do not turn a strong mark in a character cell into a legibility claim.
+
+The reader writes `out/work/tablet-hand-RUNresult.json`. Exit 2 means a measured discrepancy: keep the result and read its issues. It must still flag a different camera image even if every letter returns. Only attribute a change outside the lettering to the screen if the sample touches the projected live picture and the two later draws agree. Keep all other unexplained movement separate. The independent feed run uses only the original textures through Camera 3. Match the body steps, eyes, inputs, words and meshes, and compare its first draw with the earlier first and both later draws with the earlier restored draw. Require the game's count of camera pictures to advance as well as exact pixel agreement before reporting a refresh.
+
+### Carried-list result on the accepted game
+
+MEASURED Dec 17 on e3b5d9a. The four complete recordings are 294listb, 294down, 294haze and 294office. Each loaded the same production script and 114 assets. Use the original IDs below when comparing a new run. Each time is a body step, not a video frame.
+
+| Recording | Observation | What the guard sees |
+| --- | --- | --- |
+| 294listb | empty 75, one 195, two 375 | Cameras 1, 2 and 3. No repair, then PA, then PA and roller door. |
+| 294listb | three 555, low 557, changed 561 | All three on Camera 6 in both hand positions, then on Camera 7. The low pose draws the tablet 0.321717 m inward. |
+| 294listb | button 803 | Tablet down. Left index finger pressing the real hoist button with 3.0 s remaining. |
+| 294listb | mended 1054, next 1058 | PA followed by window on Cameras 7 and 8. No stale roller door or old fourth line. |
+| 294down and 294haze | three 555 and low 557, separately | No live feed. Each has the correct two-line reason and all three room names in both poses. |
+| 294office | three 555, low 557 | Lobby on Camera 1. The last row says Motion sensor (Armour hall) in both poses. |
+
+The tester staged the guard at the mapped stand, not at the button itself. The left fingertip first pressed at 623 before credit. The game awarded 24 quarter-second increments. At 983, completion cleared the action before another touch sample. The hand withdrew at 984. The other two faults stayed unchanged. This is a hand action, not a walk across the museum, a balance night or an input from physical hardware.
+
+294audit: 14 tablet poses, 28 eye views, 18 original lettering canvases including the four outage cards. All 114 lines matched the expected orientation. Every one of 2,556 non-space cells had positive signal above eight levels. The small job rows projected to 8.69–10.60 pixels of ink height at the three sampled positions per line. This is not the font size, a transcription test or proof somebody can read the words in pursuit. A second reader intersecting eye rays with the two planes agreed. No changed pixel remained on the lettering after restoration, including the 606 edge samples excluded from character credit. The reader rejected 44 damaged copies, including the loss of just the window in one eye with the source canvas still intact.
+
+Keep exit 2 of 294audit. Only Camera 3 at 375 changed on restoration, in the live picture, not the strip: 9,089 left and 9,052 right pixels, peak channel differences 41 and 39. No unexplained changes elsewhere. Keep the control independent of this result. The original 294list stopped on a null tile list with the tablet down. Its six earlier states match 294listb. Of 18 stereo buffers, 15 match exactly; the other three differ at (1294,482) by one level, outside the strip. The first attempt at the feed control, 294plain, failed to pass the mode into the browser. Its five rows are not control evidence. The recorder now checks the mode at entry and at every save.
+
+### Camera 3 with all lettering untouched
+
+MEASURED: 294plainb and 294refresh reproduced both eye differences, with zero unmatched comparisons. No texture was swapped in this recording. On Camera 1 at step 75, the feed counter read 2, 2, 2. On Camera 2 at 195 it read 4, 4, 4. Each set of three ordinary draws was identical in each eye.
+
+On Camera 3 at step 375, headset draws 33, 34 and 35 had feed counts 6, 7 and 7. In each eye the first draw matched the first original. Both later draws matched the restored original, byte for byte across the entire view. The first-to-second change was exactly the 9,089 and 9,052 pixels above. The last two were identical. The feed refreshed without a body step. The difference is not evidence of missing text. Do not turn the earlier exit 2 into a clean first result, or generalize this to all frames.
+
+The original four-night result SHA-256 is `7b8ac044bc4f8b0f1d5354b5ac64fcb122e244721a42ab12b8e6f91056d52a8f`. The separate ordinary-draw report is `246183ee7251899dad43743d387af6b15f7572c941ed103a3dd5f37321b15679`. With the retained files, run `node tools/lib/tablet-hand-feed.mjs 294audit 294plainb` for the comparison only. Exit 2 there means an unmatched result. The two other cameras did not change and are not counted as reproduced changes.
+
+### Building the status pictures
+
+Decode the original 1600×800 lossless views. For the two office controls use `unpack` from `tools/lib/tablet-hand-store.mjs` on the same row, never a later frame. Coordinates are (x,y,width,height) in the combined source, from its upper left. A pair gives left and right x, then y and size. Crop before resizing, left eye first, join horizontally. Do not retype or brighten any in-game lettering.
+
+- 600: 294listb three, whole. Low pair (174,887; 313; 400×309) at 2×, then low (165,536,400,76) at 4×.
+- 601: 294listb changed (221,488,400,66) at 4×. Button, whole. Mended, same crop as changed. Next pair (236,950; 422; 400×141) at 2×.
+- 602: 294down three, pair (236,950; 265; 400×296) at 2× and left (221,495,400,56) at 4×. Repeat with 294haze three.
+- 603: 294office three, whole. Then (214,491,400,65) at 4× on live, blank and again, in that order. The blank is a labelled measurement, not a game state.
+
+Use ImageMagick crop, resize and append, DejaVu Sans, a 100 px heading and a 66 px label per row. Footers are 78, 88, 90 and 90 px respectively. Export 1600 wide, heights 2098, 2062, 2086 and 2034, with `-strip -sampling-factor 4:4:4 -quality 88`. Check each JPEG at 430 wide and in contiguous native strips no taller than 700 px. Concatenate decoded strips and compare every RGB byte to the full JPEG. All coverage counts above come from original lossless buffers, never the delivery sheets.
