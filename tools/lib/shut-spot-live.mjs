@@ -7,14 +7,15 @@ import assert from 'node:assert/strict';
 import {fixture} from './tablet-warning-fixture.mjs';
 
 // Optional R436 subject: valve live|action LOBBY_NODE shown|absent.
+// Or a direct Storage sightline: valve live|action STORAGE_NODE room.
 // No subject or change to the original schedule unless explicitly requested.
 const [root,tag,trial,sight,node,visibility]=process.argv.slice(2);
 const target=process.argv.length===8&&trial==='valve'&&['live','action'].includes(sight)&&
-  /^\d+$/.test(node)&&['shown','absent'].includes(visibility);
+  /^\d+$/.test(node)&&['shown','absent','room'].includes(visibility);
 assert(process.argv.length===4||process.argv.length===5&&['valve','feed'].includes(trial)||
   process.argv.length===6&&trial==='valve'&&['live','camera','direct','action','seconds','notice'].includes(sight)||target);
 const probe=sight?await import('./valve-sight-live.mjs'):null;
-const subject=target?await import('./valve-target-live.mjs'):null;
+const subject=!target?null:visibility==='room'?await import('./valve-room-live.mjs'):await import('./valve-target-live.mjs');
 const isolateFeed=trial==='feed';
 const {report:r,open,load,read,json,save,photo,close}=await fixture(root,tag,'xr');
 const {installHand}=await load('tools/xrfixdo.mjs'),{BODY_HZ:hz}=await load('src/core/time.js');

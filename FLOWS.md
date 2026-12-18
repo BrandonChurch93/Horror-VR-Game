@@ -1568,3 +1568,106 @@ Use the original JPEGs from the matching recording. Read the saved SHA-256 and c
 - 611: 296-sneak. Pair 4723 with 4783. Follow a 64 px caption with 5424 enlarged twice. Pair 5715 with 5716. Use 76 px split labels before each pair. After a 64 px label, crop 640×94 at (0,228) from 5715, enlarge 2×. A 92 px footer distinguishes the last visible prompt from the final credited quarter.
 
 Append vertically under a 100 px heading. Use DejaVu Sans at 41 px bold for the heading and 31–32 px for caption lines. The background is #0e1a23 and label strips #1c313f. Export with `-strip -sampling-factor 4:4:4 -quality 88`, width 1280, heights 2084, 2092, 2100 and 2100 respectively. Inspect at 430 wide, then in adjoining full-width strips up to 700 px tall. Check the entire reassembled RGB buffer against the decoded export, then compare the independent copy after sharing.
+
+## Testing a position beside the tablet (R436, lead 905)
+
+This is a **rejected experiment**. Do not add it to the game to run the ordinary keyboard checks. The isolated XR code and raw observations are local to the builders. For the historical comparison use the saved 295first and 295clear packets from “Can the repair hide a figure on Camera 1?” and their exact inputs. The reader intentionally checks those packets' hashes, including their original tags. Fresh XR drawings need fresh tags.
+
+### Compare the same picture from both eyes
+
+Old game: e3b5d9af. Isolated source: 320e12d3 (XR 78). Only the two XR source files may differ in the playable inputs. Use the compiled isolated game as $TRIAL, with all original sources and lossless controls available. Run the commands one at a time. VALVE_REUSE is optional. It allows a fresh exposure identical to the earlier one to refer to the saved bytes; it does not skip a draw.
+
+```sh
+VALVE_REUSE=293liveb   node tools/lib/shut-spot-live.mjs "$TRIAL" 297statue  valve live   8029 shown
+VALVE_REUSE=293liveb   node tools/lib/shut-spot-live.mjs "$TRIAL" 297empty   valve live   8029 absent
+VALVE_REUSE=293actionc node tools/lib/shut-spot-live.mjs "$TRIAL" 297bare    valve action 8029 shown
+VALVE_REUSE=293actionc node tools/lib/shut-spot-live.mjs "$TRIAL" 297neither valve action 8029 absent
+ASIDE_REPORT=297first node tools/lib/valve-aside-check.mjs "$TRIAL" 295first \
+  297statue 297bare 297empty 297neither
+```
+
+The four inputs to the reader are live, figure only, instruction only, neither. The warning is not the instruction. Keep both grips and the warning's actual order. Require all 13 states and nine stereo images in every recording. Check 114 payloads, all six camera passes and the raw floating-point images at 194 and 212. Check hand, wheel, camera and tablet matrices, not just in-frame labels. Only the timed board's horizontal position may change in the four active poses. Off those poses, require the same decoded eye frames. Ten deliberately damaged controls must fail.
+
+MEASURED at the Lobby window. The trial moved the board 0.66025756 m right. The left and right columns in each cell refer to the two eyes. Tablet counts are changes caused by the instruction inside the slab. Strong figure counts use a difference greater than 8 in at least one RGB channel on the matched subject samples from the earlier sensor test.
+
+| Body step | Action pixels on tablet, ordinary | Trial | Strong figure, ordinary | Trial |
+| --- | --- | --- | --- | --- |
+| 184, before contact | 1,130 / 1,190 | 0 / 0 | Not sampled | Not sampled |
+| 195, both hands | 2,426 / 1,905 | 0 / 0 | 15 / 39 | 37 / 39 |
+| 212, turning | 2,524 / 1,965 | 0 / 0 | 13 / 26 | 34 / 44 |
+| 213, lowering | 1,409 / 987 | 0 / 0 | 40 / 45 | 40 / 45 |
+
+At 212 the trial equals the no-instruction control on this measure. The camera image itself did not change. It is a later draw over the tablet that obscures the figure. The move also changes 4,225 / 4,224 previously unaffected pixels outside the tablet. Do not label those as a lost enemy, or the brighter window as recognition. The separate head-turn failure in lead 909 is enough to reject this version.
+
+### Why the trial was not taken
+
+MEASURED by counting the supplied VR 238 base and trial reports independently at 640×320 and 1280×640. Pair by both step and tag. Count an observation once if either eye cuts the ink of a drawn board. For the smaller population first require both repair and tabletAt. Do not compare the full turn with that subset. The two sizes agree.
+
+| During the turn | Ordinary | Trial |
+| --- | ---: | ---: |
+| Ink clipped, all 155 observations | 84 | 94 |
+| Ink clipped, 116 with repair and tablet | 59 | 69 |
+| Seconds clipped, same 116 | 56 | 62 |
+| Text over tablet, same 116 | 60 | 32 |
+
+The first additional clip is at step 197 with the head turned five degrees. The largest movement of the board in the turn is 1.9342 m. In the separate straight-ahead hold it clears the tablet, but returns 0.6603 m at step 229 while both grips are down. At 242, 243, 305 and 306 the tablet is gone, not the words. The 136 control observations have no changed board positions. These records test geometric clipping, not whether someone could read the words in time.
+
+### Two different controls, not a claim of a fix
+
+For the clear section of the **same Lobby camera**, change 8029 to 6007 and record fresh shown views with and without the instruction. Pass 295clear to the same reader, followed by those two tags and 297empty 297neither. Sharing those last controls requires the empty scenes on the two old sites to match, including the full body and exposure histories and the decoded pictures. Do not use that shortcut for a different room.
+
+For **direct sight in Storage**, $OLD is the compiled e3b5d9af game and $TRIAL is the isolated one. This pair puts the sleeping stand-in at node 12 in the repair room rather than on the Lobby feed. The pose is staged, not a navigation or pursuit test. The new room mode and reader are a test plan until a completed result is recorded.
+
+```sh
+VALVE_REUSE=293liveb node tools/lib/shut-spot-live.mjs "$OLD"   room-old valve live 12 room
+VALVE_REUSE=293liveb node tools/lib/shut-spot-live.mjs "$TRIAL" room-new valve live 12 room
+ROOM_REPORT=direct node tools/lib/valve-room-check.mjs 297first room-old room-new
+```
+
+Project the actual posed triangles recorded at the draw for each eye. Compare the same eye with and without that figure, once per board position. Test thresholds of 0, 8 and 16 separately. Count lost and gained points separately, even if the total went up. Require unchanged camera, controls and unmodified states. Never turn a reader error into a failed sightline or a successful test.
+
+The room reader pins the 297first packet, not a report with a new name or modified bytes. Its total counts include all points in the posed silhouette. The thresholds subset counts only changed points under new instruction ink outside the tablet that were not already under the old board. A box, when present, bounds just losses past 8 in that subset. Exit 2 after a completed readback signals such a loss. Storage node 12 is (16.75, 0.45) near the guard at (16.4, 0.9). This is an intentionally close staging test without a wake or catch, not a claim that a player could survive that spacing.
+
+## A second key for sneaking forward (R438)
+
+Use two clean compiled games. $OLD is e3b5d9af. $NEW is the isolated merge of Night 167's 6e9d8c71 with d296e28d. Only src/game/input.js changes in the product. Use the lead's checkout for the following tools. The tags are historical; pick fresh ones for repeats. Do not replay the three first-repair approaches for this test.
+
+```sh
+node tools/lib/office-keys-live.mjs "$OLD" 297oldlock lock
+node tools/lib/office-keys-live.mjs "$NEW" 297newlock lock
+node tools/lib/office-keys-live.mjs "$OLD" 297olddrag drag
+node tools/lib/office-keys-live.mjs "$NEW" 297newdrag drag
+# Read the actual title step in the OLD drag report before the short check.
+STEP=$(node -p 'require("./out/work/tablet-warning-297olddrag/report.json").home.steps')
+node tools/lib/office-keys-live.mjs "$NEW" 297sync drag "$STEP"
+node tools/lib/office-keys-check.mjs "$OLD" "$NEW" 297oldlock 297newlock 297olddrag 297newdrag 297sync
+```
+
+On the title page, insert a long previous result using the title test hook. It is not evidence of a played Night 12. Measure the help's real line rectangles against Start, the settings list and the scrollable footer, at 1280×720 and 375×520 with Settings shut and open. Capture the top and check the bottom of the scroll. Then remove the result. For drag only, remove the browser's pointer lock capability before the page script loads.
+
+Start the ordinary first night from the office with Enter. In the mouse-lock pair hold Z and W through Enter; in the drag pair press W alone afterwards. No bot, warp, quest movement or repair. Hold the drawing clock between samples; let the game execute each body step and rule callback. Use trusted keyboard events for movement, a deliberate repeat, a tap between steps, each Ctrl with Up Arrow, Z plus Shift, C twice, a synthetic window blur and a fresh press. Never send Ctrl with W. A browser automation event cannot settle what happens to a physical shortcut.
+
+Read back the full key history relative to the start, the state after each of 25 segments, and every 15th body step at the rules boundary. Reconstruct the starting yaw from the office door and the expected path from the configured speeds. A rule sample describes the step before the next movement, so a screen snapshot's rule pace can be one segment behind its current body pace. Do not replace one with the other. Verify the compiled script, payloads and all seven images per page, and compare both runs' events and the unchanged W-only view.
+
+### Why a separate W-only picture check
+
+The original comparison of the drag views failed. The two complete pages started Night 1 at page steps 1,414 and 1,279. The first 150 body steps agreed in both traces, but 228,449 of 230,400 RGB pixels differed at step 60 and 227,132 differed at 75. These were decoded differences, not JPEG metadata. In src/main.js, the live loop supplies clock.step to drawView unless the test holds the night. In src/core/pipeline.js, that frame number seeds the postprocessing, including grain. Holding the drawing clock between input samples is not the same as holding the night with holdAt.
+
+Retain both originals. In the smaller control, wait on the new title until the original page step, then run just Enter, W down, 60 steps, 15 more and W up. Do not assign time or body state inside the game. Check the start state, browser, loaded files, four events, five rules callbacks, two body samples and both PNG digests against the original. A matched pair must agree exactly. Without a fifth tag, the reader requires the two full drag runs themselves to start on the same clock. A difference on a matched frame must still fail.
+
+### Outcome on the tested merge
+
+MEASURED on 1a6db87a, using the four full histories of 450 steps each. Z and W together from Start moved 1 m instead of 2 m in one second. Releasing Z returned to a walk for the next 0.5 m over 15 steps. In drag mode the initial W alone moved 2 m on both builds. Pressing Z after W changed the next 15 steps from 0.5 m to 0.25 m. Both Ctrl keys with Up, Shift priority, tap, repeat, crouch, focus loss and pressing again matched the expected path. Both help layouts fit, with scrolling in the short window. The reader rejected all 19 deliberately damaged histories.
+
+The shorter control advanced from title step 238 to 1,414. The two W-only PNGs were byte-identical to the original at the same page steps. SHA-256 at body step 60: 9f3264b2465dbd789995ab3881e5ca4502f912e4e8d33498805e4620e33d78b8. At step 75: f894a30fc28f2146e87115264b67391362ebec5411af363883bbf06f83fcca87. No change to grain, rules or simulation. The keyboard binding is in the repository, not the earlier hosted preview.
+
+### Reconstructing pictures 612–615
+
+Use the saved, checked captures, not a still generated from a description. All crop coordinates start at the top left. The VR captures are 1280×640 stereo pairs from body step 212, both hands closed, 0.5 s of the six-second task complete. Use the ordinary 295statue, trial 297statue and empty trial 297empty turn frames. The altered layout is a rejected experiment, not an update to the live game.
+
+- 612: in the ordinary and trial images retain both eyes from y=312 to the bottom. Then take the left 640×218 at (0,350) in each and enlarge 2×. Label the unchanged pose, camera and time and the position near the edge.
+- 613: enlarge each trial eye's 213×136 rectangle at (133,353) and (730,353) by 3×. For the three comparisons take 53×30 at (228,396) and (830,396) in the stereo pair, nearest-neighbour 12×, with 8 px between. Put markers above the same measured subject centres in the old, trial and empty rows, never on top of the image. No brightening.
+- 614: 297oldlock and 297newlock, in that order. In each, pair the 640×21 crop at (320,433) from wide-closed with the whole 640×360 first picture, both 2×. Report distance measured from the initial position, not a speed inferred from appearance. These are actual Night 1 steps. The result line is not in this crop.
+- 615: full 1280×720 wide-open from 297newlock. For 297newlock and 297newdrag, take the bottom 375×270 of short-open at the top of the scroll and resize to 640×461 each. Below them enlarge the two movement lines only, 375×44 at (0,340) to 1280×150. Identify the prior night result as staged. These were narrow desktop viewports, not mobile device tests.
+
+Assemble vertically using ImageMagick, DejaVu Sans, navy #0e1a23 and #1c313f bands, #f6f5ef type, #efd19d and #a7dcdb labels. Title band 100 px, section bands 66 px, paired labels 76 px. Use the ungraded captures, add no art to the play view. Export 1280 wide with -strip -sampling-factor 4:4:4 -quality 88. Verify on a narrow preview and in full at the actual JPEG size. Split tall views for inspection in adjoining 700 px high PNG strips with a short last strip. Verify their joined decoded RGB against the original JPEG.
