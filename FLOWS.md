@@ -2191,3 +2191,54 @@ node tools/lib/xr-edge-plates.mjs "$HIGH" "$GAME" out/work/proof215-a
 - 641: the normal waiting board and the separate short Quest result, both eyes doubled. Do not quote the emulated printout as a headset frame rate.
 
 Read each full JPEG, its complete vertical bands of up to 700 rows at native width and a 430-wide phone check. Require the concatenated decoded bands to match the complete decoded picture. Copy the reviewed JPGs to deliver and a separate send folder without overwriting anything. Compare decoded RGB again after sending. No relighting, retouching or dark-level change.
+
+## Does light stop the Statue? (lead 924)
+
+Reproduce QA 13 on the accepted game, not on a staged chase. See kit/mail/lead-924-light-on-stone.md for the results and the limits of this test. Use the lead 920 GAME checkout and the lead 922 prerequisites. Run in one slot, from the lead root. These are separate visits to the compiled page with seed 8. Use new tags for a repeat. Do not rerun the VR visits.
+
+```sh
+# With GAME already set, do the plan check first. It launches no browser.
+node tools/lib/statue-light-live.mjs "$GAME" beam-b beam quest --plan
+node tools/lib/statue-light-live.mjs "$GAME" beam-b beam quest
+node tools/lib/statue-light-live.mjs "$GAME" room-a room quest
+node tools/lib/statue-light-live.mjs "$GAME" moon-a moon quest
+node tools/lib/statue-light-live.mjs "$GAME" return-a beam quest --return
+```
+
+The recorder pins the game commit, tree and compiled JS, checks the response bytes, and takes public assets only from that checkout. The page uses Chromium and the Quest graphics setting, **not** an emulated or physical headset. Inspect the WebGL canvas, not a CSS overlay. Verify the direct path at 1280 × 720. The pixel test does not qualify the desktop postprocessing path. Disable sound for the capture. No change to light level, rules, pursuit speed, wake timing, model or room.
+
+### Follow the same route, then isolate a source on the figure
+
+1. Draw the two ready title frames, confirm keyboard start is available at step zero and press Enter. Supply the ordinary movement, look, use and flashlight intents through the game's source hook. Start at the Security office desk and cross D20 exactly once. Do not set the guard's position or move a creature. Keep all body and rules steps. Advance the display callback by at most 58 body steps between requested draws. The smaller drawing buffer on the approach ends 15 steps before the first sample.
+2. For the beam and skylight routes walk five metres, face the Statue and stay still. For the room-light route turn up the wall, reach the court switch, request use at 47 s while the prompt says “E: light on” and face the Statue at 48 s. The lamp event is at 47.25 s. Never enable the flashlight on the room or moon route. The beam route shines from 48 s, goes dark at 56 s and shines again at 56.5 s.
+3. At each requested step draw at interpolation 0.5. Allow the normal bind, then draw the original, the same pose without the selected light on the Statue alone, and the restored pose. Only zero the matching light colour in the Statue material's uniforms for that draw. Keep the room, other lights, shadows, bones, observer and simulation fixed. Check the actual shader values, not just the scene objects. Restore immediately after the draw. Reject a skipped draw, changed pose, changed other light, GL error or a restore that differs by even one RGB byte.
+4. Save a study.json and content-addressed lossless RGB data per visit. Each .rgbz holds a raw deflate stream. The first original is RGB. XOR later originals with that first original to recover their RGB. XOR removal and restore data with their own original. Verify the compressed, base and reconstructed SHA-256 values. Require matching original and restored PNG hashes as well. The archived data reconstruct RGB, not PNG containers.
+
+### Read the evidence without a browser
+
+```sh
+# bash, same directory and input checkout
+d=(out/work/light-{beam-b,room-a,moon-a,return-a})
+node tools/lib/statue-light-check.mjs "${d[@]}" --negatives
+node tools/lib/statue-light-check.mjs "${d[@]}" --negatives --require-still
+```
+
+Keep the output and exit code of each command. The normal read validates the capture and **does not** mean the game passed. The strict read returns the same JSON with exit 2 when at least one neighbouring pair moves under light. With no such finding, missing controls or an unverified sample give exit 3. Inspect each visit's incomplete flag even on exit 2. An assertion failure is an invalid test, not a failed game check. The damaged copies in the negative tests never replace the originals.
+
+- Replay every input independently in Node. Match recorded poses to the displayed positions, not just navigation nodes. Count translation, turning and movement of any joint. Opposite signs of one rotation quaternion are not a turn. Report long gaps separately. Two lit endpoints across a gap are not evidence for every step in between.
+- Require the same frame hashes at both shared steps of the two beam visits, 3391 and 3406. The return visit checks each body step from the visible return of the light at 3391 through 3407. Distinguish the player's torch, the beam test last read by the rules, and the Statue's freeze flag.
+- Reconstruct all eight projected parts. Pad each by two pixels. Keep head-only, receiving-body-only and overlap counts separate. A difference outside all the bounds invalidates this direct-path comparison. The head does not receive shadows. Never rely on its brightness alone.
+- For the moon also check the highest vertex toward the source against the court and the twelve placed bounds. A blocked crown is not a blocked body. Seek a separate 3 × 3 patch outside the head with a positive channel response on every pixel. Check that its centre is on a shadow-receiving piece, the corners are on the same piece, the centre is in clear sight, and the line from that point toward the moon crosses only glass then sky, without a self-hit. A blue floor of light, a marked node or a clear ray without a measured response is insufficient. These are existence tests, not estimates of coverage or human recognition.
+- Read `surface` next to `spans`. A screen position is counted as gained if the removal changed no RGB byte there in the first pose and dimmed a channel by at least eight levels in the second. Lost is the reverse. Shared is strong at both. Each difference is computed within a pose, not between two pictures of moving scenery. Exclude both padded head boxes. Keep small positives in the raw counts. These categories do not sum to the total response. Even zero gained and lost does not clear moving joints.
+
+### Make the four review pictures
+
+Use the same four directories as the check, with Sharp, ImageMagick 7 and DejaVu Sans installed. No new game launch. The destination must not exist. The numbers belong to this report. Do not resend them or overwrite a delivered file on a replay.
+
+```sh
+node tools/lib/statue-light-plates.mjs "${d[@]}" out/work/proof216-a
+```
+
+The plates use the full canvas and a fixed 210 × 336 region enlarged by nearest neighbour to 420 × 672. Left and centre are the unmodified first and second poses. Right is the centre with only the specified source removed from the figure. The room-light wide shot is the later pose because of the cast in front of the plinth. Other wide shots use the earlier pose. Pairs: 3001/3061, 3001/3061, 3300/3360 and 3391/3406. Read the measured crop rectangles, pose deltas, input hashes and JPEG hashes from record.json. There is no exposure correction.
+
+For an owner retest preserve the original checkouts and output. A new game requires its own reviewed identity pins in the live and offline readers. Do not relax an input check merely to let an old recording pass on new rules. Compare the same route and times as well as the first and last genuinely lit poses if timing changes. The plates illustrate these failures, not a general pass condition for a later build.
