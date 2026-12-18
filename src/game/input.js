@@ -62,7 +62,7 @@ import { BODY_HZ } from '../core/time.js';
 export const WORDS = {
   keys: {
     use: 'E', hold: 'E, held', keep: 'Keep E held, stand still, look anywhere', grab: 'Click', start: 'Click to start the night',
-    help: ['Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.', 'E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.'],
+    help: ['Mouse: look.  W A S D: walk.  Shift: run.  Z: sneak.  C: crouch.  F: flashlight.', 'E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.'],
     tune: 'Tuning (` hides and shows this, and frees the mouse; click the view to look around again)',
   },
   // the headset, both ways round of the hands (R332): `headset` with the flashlight in the right hand, so that the left hand
@@ -123,8 +123,13 @@ export function blankIntent() {
   return { move: [0, 0], turn: [0, 0], pace: 'walk', crouch: false, flashlight: true, use: false, keep: false, grab: false, throw: false, tablet: false, cam: -1, hand: null, beam: null };
 }
 
-// Keyboard and mouse: W A S D, mouse look, Shift runs, Ctrl sneaks, C crouches (press to go down, press to stand), F flashlight,
+// Keyboard and mouse: W A S D, mouse look, Shift runs, Z or Ctrl sneaks, C crouches (press to go down, press to stand), F flashlight,
 // Tab tablet, 1 to 9 cameras, E to use and hold, click to grab and to throw.
+// R438 (lead mail 908 of Dec 17, 2026): Z, held, sneaks as either Ctrl does and is the one the help names (both tables of
+// words above: the second is made from the first). Ctrl held with W is a browser's own chord for closing the tab (STATED by
+// Chrome's list of shortcuts; UNKNOWN for this page with the mouse taken), so the help no longer sends a player to it. Both
+// Ctrl keys and the arrows are read as they always were, Shift still wins over a sneak, and Z is one of the WALKING keys: held
+// through the click on Start it sneaks at once, as a held Ctrl does. No key is taken from the browser for this.
 // hide: { spots (the body's hiding spots: x, z, the place in front of each, ex, ez, and its look point, lx, lz), turn() (is the turn on: config/rules.json,
 // stage.hide.turn), seconds() (how long getting in takes: player.hideEnter) }. While the body gets into a spot the view is turned,
 // evenly over that time, to the spot's own look point and levelled, so that the first thing seen from inside is the room a
@@ -148,7 +153,7 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
   // held: every key that is down, night or not. A night starts with the walking keys that are down already (W held through the
   // click on Start walks at once); the keys that switch something (F, Tab, C, E, 1 to 9) count only from a press in the night.
   // When the window loses the keyboard every key is let go: the page never hears a key come up while it is away.
-  const held = new Set(), WALKING = /^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Control(Left|Right))$/;
+  const held = new Set(), WALKING = /^(Key[WASDZ]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Control(Left|Right))$/;
   let yaw = 0, pitch = 0, flashlight = true, tablet = false, crouch = false, cam = -1, click = false, on = false;
   // R431 (lead mails 850, 854, 856 and 883): a click that picks up says which thing the player was shown. offer(): the number of
   // the thing the last picture offered to pick up, or -1 (game.js). It is read at the EVENT that makes the click (the press of a
@@ -234,7 +239,7 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
           if (--getIn === 0) getIn = -1;                                                         // turned: nothing more until the body is in
         }
       }
-      i.pace = has('ShiftLeft', 'ShiftRight') ? 'run' : has('ControlLeft', 'ControlRight') ? 'sneak' : 'walk';
+      i.pace = has('ShiftLeft', 'ShiftRight') ? 'run' : has('ControlLeft', 'ControlRight', 'KeyZ') ? 'sneak' : 'walk';
       i.crouch = crouch; i.flashlight = flashlight; i.tablet = tablet; i.cam = cam; cam = -1;
       i.use = has('KeyE'); i.keep = true;
       if (click) { if (body.holding >= 0) i.throw = true; else if (!offer) i.grab = true; else if (clickWant >= 0) { i.grab = true; i.want = clickWant; } click = false; clickWant = -1; }
