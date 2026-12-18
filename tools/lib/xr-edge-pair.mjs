@@ -19,7 +19,7 @@ export const pose = { x:26, z:25, distance:6, eye:1.62, step:28, degrees:40.5, s
 
 // Check the independent GL probe: readPixels starts at the bottom, a PNG
 // at the top. The probe only hashes sums so we also check the raw RGB.
-function gl(data,n,e) {
+export function gl(data,n,e) {
   let total=0,lit=0,h=2166136261>>>0;
   for(let y=n-1;y>=0;y--) for(let x=0;x<n;x++) {
     const m=sum(data,rgbAt(n,e,x,y));

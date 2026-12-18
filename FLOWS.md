@@ -2362,3 +2362,53 @@ node tools/lib/catch-plates.mjs "$study" out/work/proof218-replay
 ```
 
 650, 651 and 652 use seeds 5, 7 and 4 respectively. Scale each complete approved C-frame to 420 × 560 and place the three at the top, in number order. The approach is the full page at offset −30 scaled to 1024 × 576. Keep the lunge at its full size at +53 for the Statue, +27 for the other two. 653 uses seed 12 at +83, +84 (reduced to 704 × 396) and +181. No exposure change or overlay on the game views. Export 4:4:4 JPEG at the configured quality and check `record.json` for the original inputs, raw selections, numbers, sizes and hashes. Inspect each at 430 px and in consecutive native strips, then compare the full decoded RGB of the delivery and upload copies.
+
+## Looking out of the Workshop spray booth in VR (lead 927)
+
+QA 16, hiding spot H5. Use the same accepted game and local dependencies as lead 920, with the lead root matching the game for all runtime inputs. Keep the owner's smaller visit separate. Results, limits and the retest request are in kit/mail/lead-927-booth-visibility.md.
+
+### Check the original reading, then the new route
+
+```sh
+GAME=out/work/accept301
+node tools/lib/xr-hide-stereo.mjs --self-test
+node tools/lib/xr-hide-stereo.mjs "$GAME/out/work/302first" "$GAME/out/work/xrtest-part-1-of-3.json"
+node tools/lib/xr-booth-meter.mjs
+node tools/lib/xr-booth-live.mjs "$GAME" --plan
+```
+
+The first reader compares seven saved stereo PNGs with the owner's report at 320 px per eye. Only two dark counts and one beam count have matching left-eye comparisons. The older visit has the Loading dock light on. The newer visit has no switched room lights on. The Workshop is dark in both. Do not subtract pictures across visits, compare their raw counts as if they used one resolution, or infer a hunter's movement from either.
+
+The plan pins the accepted checkout, compiled bundle, game and emulation inputs, clear line along the opening, controls and route. It runs the stick readers, XR rig and actual player body before a browser is opened. It does not move a player to a test point. In seed 1, start in the Security office, turn smoothly and run through the Lobby, Great Hall and Service corridor to the Workshop. Finish by facing the booth and taking the left grip. Use the owner's hand helper, not an injected command to hide. Record the H5 pulse and wait for the entry and blackout to end.
+
+### Only when new evidence is needed
+
+The recorder uses one muted local browser, iwer 2.9.2, the Quest tier, a compiled game and the tracked public assets of the same checkout. Use a fresh tag and the project's one-job guard. Keep the whole directory, including the lossless PNG and RGB-difference files. No new browser is needed for review.
+
+```sh
+node tools/lib/xr-booth-live.mjs "$GAME" replay
+study=out/work/booth-replay
+# For the original study instead: study=out/work/booth-first
+```
+
+At the hidden eye, use 800 × 800 per eye. Preserve the direction, head, hands and opening. With the trigger off, hold the same instant for the XR-only Statue placement, the same placement on the floor, then the floor placement facing the booth. Repeat at 6 m. The XR-only override sets x, z and yaw after the ordinary draw setup, not y. The floor control uses the game's stand hook first and the XR override second. Only the ordinary floor-level idle samples use two body steps apiece and no XR placement override. The rules creatures remain asleep; the stand hook postpones waking. This is not a live chase.
+
+Trigger on, then record both distances with the XR-only pose and each idle stand-in. For every sample draw the figure, omit its geometry and draw it again without advancing. Leave attached lights alone. With the trigger on, also do that triple with only the drawn beam suppressed and then restore the beam. Do not call the two trigger positions the same step. Switch the light off again and exit by hand.
+
+### Read the archive and check the pictures
+
+```sh
+node tools/lib/xr-booth-read.mjs "$study" --test
+node tools/lib/xr-booth-read.mjs "$study" --report out/work/booth-replay-result.json
+node tools/lib/xr-booth-read.mjs "$study" --strict
+# Review copies only, not a new export under the reserved names:
+node tools/lib/xr-booth-plates.mjs "$study" out/work/proof219-replay
+```
+
+Use new report and output paths. The reader checks the timeline, visit and pose records, original PNG or packed bytes, decoded RGB, per-eye GL readback and exact restores. The six static dark omissions must match one another byte for byte. The negative tests deliberately alter copies, not the archive. A broken archive or wrong state is an error. A valid archive can still fail a numeric check (strict exit 2). A zero exit does not certify QA 16.
+
+- For a pixel change, take the absolute difference of the two RGB sums, strictly greater than 9. Apply R63's figure count of at least 50 to each eye of each XR-only sample. This held-step test uses an exact repeat; it does not replace the owner's separate advancing empty-frame noise test.
+- For R99, the 3 m XR-only view must change at least 1% of the pixels per eye with the beam and raise their mean. That includes the room. Also report how many changed pixels have identical RGB at both endpoints without the meshes. In the separate `distinct` count the beam brightens the pixel, omission changes it in both beam states, and the signed beam response changes on omission, each by more than 9 in RGB sum. These are not object IDs.
+- For the rough hiding test, use both eyes of each 3 m dark idle sample. Average Rec. 709 luma in 4 × 4 squares as in tools/xrhides.mjs. Count differences over 12/255. Require at least 12 squares at an average difference of at least 16/255 rounded to one decimal. Report the other 15 grid origins for sensitivity only. Neither the other poses, a lit view nor a 6 m reading can substitute for that test.
+
+Pictures 654–657 use the original exposure and pixel scale. Show both complete approach views, then both eyes of the three 3 m static controls. Show the left eye for each of the six idle pairs with the actual trigger off and on. The latter three sheets use rows 144 through 643 inclusive; trim two side pixels per left-eye view for the centre gap on the last two. Use Sharp, ImageMagick 7 and DejaVu Sans. Check the selection rectangles, dimensions and hashes in record.json, inspect the entire JPEG at native size and at phone size, then compare delivery and upload RGB against the inspected file.
