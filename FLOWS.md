@@ -1929,3 +1929,62 @@ Check the full WebP file and its decoded RGB against each recording before cropp
 - 626: 301liveL on the left and 301liveR on the right. For each use the left eye at x 174, y 130, width 320, height 300, doubled. Rows a7 (beam off, 4.0 s left), b6 (beam back on after a pause, 1.8 s shown), finish (0° and the signal green). Two runs, not the two eyes of one headset.
 - 627: 301liveL, Camera 1 in both rows. Enlarge 320 by 210 to four times, at 134,115 in tablet and 245,45 in checked. Show all nine camera buttons. The instruction across the feed at 5.5 s and the clear list after the repair are different moments, not a layout fix.
 - 628: 301return2, title rows 150–639, miss full size, back rows 140–569 with both eyes. For the first two show the same 120 by 58 detail at 1160,576 doubled. Keep the mouse release by the test explicit. Compare events with 301baseReturn, not the appearance of the flat frames alone.
+
+## Checking the whole VR path after the valve merge (lead 920)
+
+Use the VR owner's `tools/xrtest.mjs` without changing its route. This tests actions in the compiled game, not an uninterrupted night by a player. The first night is extended to 36,000 seconds, with delayed wakes, the first fault at 2 seconds, a slower Statue, controlled steps and staged interactions. The separate dawn test is 12 seconds. The return click follows an explicit release of pointer lock. Keep R439, the Camera 1 overlap (R436) and the older two-hand J4 check separate.
+
+### Produce the three reports
+
+Run from the lead checkout. Set GAME to the absolute path of a clean test checkout at `8ecbec4b6e2a602e7b6b7004517f0bd011d29b61`, with its locked packages, browser and own production build. A regular `npm run build` there includes the public files. For the already compiled 302 trial only, Vite had omitted the public directory. Serve those six resource directories from that checkout's public tree, not a different build. Verify served bytes before testing. Do not change, clean, reinstall or rebuild beneath a live test.
+
+Use the single heavy slot. Run the following block **once per part**, in order, changing P from 1 to 2 to 3 and saving stdout and exit separately each time. Keep the shot directory and report together. Never replace a previous report, use a different clean checkout if needed.
+
+```sh
+P=1
+case "$P" in 1) tag=302first ;; 2) tag=302second ;; 3) tag=302third ;; *) exit 1 ;; esac
+test ! -e "$GAME/out/work/xrtest-part-$P-of-3.json" || exit 1
+test ! -e "$GAME/out/work/$tag" || exit 1
+mkdir -p "$GAME/out/work/$tag" || exit 1
+npm --prefix "$GAME" run -s xrtest -- --part "$P" --of 3 --width 640 --height 320 --dist --shot "out/work/$tag/eye.png"
+```
+
+The owner exits 0 for PASS, 1 for FAIL or 2 for NOT JUDGED. Preserve a failed check even when the remaining checks cannot be judged. Part 1 covers the first night and short dawn. Part 2 measures the three catches and the moving mesh. Part 3 covers pacing and the headset probe. These are separate visits, not a continuous playthrough.
+
+### Read an incomplete run without calling it a pass
+
+```sh
+node tools/lib/xr-parts-read.mjs "$GAME" --self-test
+node tools/lib/xr-parts-read.mjs "$GAME" --prefix 1 "$LOG" 15392
+# For later readings omit the byte count to use the last complete line.
+node tools/lib/xr-parts-read.mjs "$GAME" --reports "$GAME/out/work/xrtest-part-1-of-3.json"
+# Once all three owner reports exist:
+node tools/lib/xr-parts-read.mjs "$GAME" --reports "$GAME"/out/work/xrtest-part-{1,2,3}-of-3.json
+```
+
+LOG is the original captured stdout. The byte count above includes the lead wrapper's opening line for 302first. Check the prefix hash before comparing an old reading; another run has different timing. Read the list directly from the tested revision. It has 84 distinct entries but 73 + 8 + 4 observations across the parts, because both night pages must independently have no page error. ON THE WAY is not an extra pass. A line that has not run yet is pending, not NOT JUDGED. Report mode checks the recorded game, seed, window, emulator, engine, named rows and verdicts. Its successful exit means consistent records, not a successful game. Look for missing parts and read each verdict.
+
+### What can be seen from inside the hiding spot?
+
+Use the original PNGs, not the JPEGs. Sharp 0.35.4 is for QA only (if needed, `npm install --no-save --package-lock=false sharp@0.35.4` in the lead root, never in the recorded game).
+
+```sh
+node tools/lib/xr-hide-stereo.mjs --self-test
+node tools/lib/xr-hide-stereo.mjs "$GAME/out/work/302first" --frames-only
+# After part 1 has a report, also compare with its independent left-eye readings:
+node tools/lib/xr-hide-stereo.mjs "$GAME/out/work/302first" "$GAME/out/work/xrtest-part-1-of-3.json"
+```
+
+Read each eye separately. Compare hidden, hidden-turned and hidden-turned-back at 0°, 90° and 180°. Inspect the rear frame before identifying the nonblack pixels as the exit instruction. Compare those pixels with their counterparts at 90°. Do not count the light at the edge of the opening as text.
+
+Compare the dark Statue at 3 and 6 m with the earlier entry frame, and for each distance compare light on with light off, Statue present in both. Count an absolute RGB-sum change greater than 9, exactly as in the owner's apart function. Also locate all 4 × 4 luminance changes greater than 12/255 versus entry, using all 16 grid offsets. Bounds are inclusive and local to the eye, not the number of changed pixels. The report reader checks two dark comparisons and the 3 m light comparison against the owner's left-eye counts and means. Exit 2 there means disagreement, not a failed player action. The entry view precedes intervening turns and leans and is **not** the owner's in-memory control.
+
+For visibility use the separate `tools/xrhides.mjs` test: 800 × 800 per eye, same-step shown, omitted and repeat pictures, dark room and qualifying scene state. The 320 × 320 views here cannot replace it. Never infer that a player recognises a creature from the number of changed pixels.
+
+### Reproduce pictures 629–631
+
+Use the 640 × 320 stereo buffers, unchanged exposure, labels outside the views, width 1,280 and status JPG quality. Crop coordinates refer to the full source buffer, from its top left.
+
+- 629: show eye-hands and eye-hands-closed doubled. Compare 128 × 92 at (76,180) in each left eye enlarged five times. Grip and trigger are different inputs.
+- 630: show eye-tablet doubled, then 160 × 122 at (65,145) and (357,145) enlarged four times. Finish with eye-switch doubled. This is before the close press, not a view of the hand making contact.
+- 631: at 3 m and then 6 m, show eye-hidden-statue-Nm-flashlight-off followed by eye-hidden-statue-Nm. Use the 640 × 216 band from (0,40), doubled. No added light. The four views are staged, not an approach.
