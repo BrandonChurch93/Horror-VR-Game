@@ -1149,3 +1149,78 @@ Use the JPGs recorded by the commands here (desktop) and the PNGs of VR 237, not
 - 586. New break-offer (0,111,640,208) at 2×; both break-result frames at 1× and their floor details (205,115,160,128) at 4×; break-retry (0,145,640,169) at 2×.
 - 587. VR 237, head tipped up 25°, paired eyes: n640r/23 creature only, k640/75 creature and words, n640r/23 creature and words. Each (0,80,640,240) at 2×. The original cuts the lower line in the source itself.
 - 588. Two columns in order, 640×360 as drawn: through-office, hall, find-tins, west, land, offer, result and retry. All eight from one execution.
+
+## Tablet fit in a narrow flat window (R435)
+
+The camera number is not sufficient evidence. At 390×844 the old game can select Camera 1 while the picture contains only buttons 2 through 8. A new picture must keep the outside of the case as well as the letters and the selection. Do not change the flat camera's field of view to make this test pass.
+
+Use four separate, clean checkouts with their own production outputs. BASE is bdd79ff0 (the R429 game), ONLY is 21e25645 (the one tablet change), BEFORE is 9098210 (current product before the change), AFTER is the tested merge e3b5d9af with first parent d1b00fd. The intervening records commit has no product changes. Run npm ci and npm run build in each checkout. Run the current tools from the lead checkout, with the separate roots as arguments. Use unused tags; do not replace a retained control. Each command uses the one heavy slot.
+
+```sh
+node tools/lib/tablet-fit-live.mjs "$BASE"    bd desktop paired
+node tools/lib/tablet-fit-live.mjs "$ONLY"    td desktop paired
+node tools/lib/tablet-fit-live.mjs "$BEFORE"  cq quest full
+node tools/lib/tablet-fit-live.mjs "$AFTER"   mq quest full
+node tools/lib/tablet-fit-check.mjs "$BASE"   bd "$ONLY"  td
+node tools/lib/tablet-fit-check.mjs "$BEFORE" cq "$AFTER" mq
+```
+
+The compiled browser runs at one device pixel per CSS pixel. Use seed 1, the ordinary test placement at the closed H21 rail, and the same accelerated three repairs and deferred wakes as the R429 test. This is not a walk or balance test. Enter, try E, raise with Tab, change the page size six times without advancing the body, select 2 through 9 then 1, lower, and reopen on 9 after the timed reason expires. One visit to 375×667 is repeated. All four runs record 34 states. In paired mode retain four frames and their strip textures, in full mode twelve. Reports live in out/work/tablet-warning-TAG. The recorder keeps the slab's actual first draw for each size, not just a later read of the state.
+
+The reader verifies the builds, requests, browser keys and steps. It reconstructs the four parts and nine buttons using the actual lens, depth and tilt, then bisects the largest scale on the original settled case independently of the game's calculation. Compare the projected corners against the measured ones and compare the short labels against the map. For each settled PNG, check all four bands of the strip against their original texture and a reversed control; the selected tile must have the highest mean interior green. A matching label string alone cannot pass. The comparison requires identical image pixels on the paired landscapes that have photographs. These are not optical tests of reading.
+
+MEASURED, 291flat. At step 695, no overrun to 0.000001 px on any fitted view. The table gives the original excess on each side and the height in screen rows spanned by green strokes on the last line. Strokes use a green value at least 64 and greater than both other channels, assigned by pixel centre. The height is not a nominal font size. The two portrait ends at 390×844 and 375×812 were wholly beyond the frame, not just partly cut.
+
+| Flat window | Excess per side, before | Fitted scale | Last line, before → after |
+| --- | ---: | ---: | ---: |
+| 375×667 | 28.98 px | 0.865684 | 11 → 10 |
+| 390×844 | 78.93 px | 0.711081 | 14 → 10 |
+| 375×812 | 76.04 px | 0.710675 | 13 → 10 |
+| 320×568 | 24.35 px | 0.867478 | 9 → 8 |
+| 667×375 | 0 | 1 | 7 → 7 |
+| 1280×720 | 0 | 1 | 12 → 12 |
+
+At 390×844 the control loses the centres of 705 ink texels from the clock line and 870 from the broken-pipe line. No settled fitted row loses a centre. The notice clears the top of the case by 8.41 px there. It still ends on the same timer. The three repairs are Storage, Antiquities and Armour hall. A held camera and an ordinary keyboard change both keep the list.
+
+### Travel is not the settled view
+
+At step 614, 375×667, project visible texture ink through the tilted plane, not its rectangular bounding box. Before the change, none of the 2,993 ink centres on the open-case line or the 3,460 on the motion-sensor line land in view. In the trial all 2,993 of the former are in view and all 3,460 of the latter are still below the bottom edge (first centre at y 667.40). The case extends 16.66 px below the page and the strip 13.69 px. The counts describe source texels, not output pixels or letters recognized. A filtering fringe is possible. A fit at rest does not certify any tilted frame, physical device, reading distance or moving enemy.
+
+### Hand transfer and the first picture back
+
+Keep a single page open from the first key through entry to emulated VR and back. Run the following in the same checkouts as the current comparison. The old desktop pickup check remains a separate control and must still require a pickup on the final deliberate click.
+
+```sh
+node tools/lib/tablet-fit-swap.mjs "$BEFORE" cx
+node tools/lib/tablet-fit-swap.mjs "$AFTER"  mx
+node tools/lib/tablet-fit-return.mjs "$BEFORE" cx "$AFTER" mx
+node tools/lib/grab-offer-live.mjs "$AFTER" mg --free --small --cases tablet
+node tools/lib/grab-offer-check.mjs "$AFTER" out/work/grab-offer-mg
+```
+
+MEASURED in 291cx and 291mx on the Quest setting. This uses the same narrow 390×844 drawing buffer for the complete pair of eyes, not 390×844 for each eye. Start at the closed cloakroom rail with the tablet down. Press E then 4. Observe the slab after drawing it, without updating its matrix in the observation. The two pictures following 4 advance the body 42 steps apiece from step 10. The first draw is at 52, not at 94 when the screenshot is taken. The case is still tipped at 52. Its outer bound extends 0.00025047 px past the page with the new fit. Only test for the settled fit on the held view. Undo the control pose and lens on all eight corners, then project them again with the fitted pose, including on the first draw. Check the first stereo and returning flat draws separately from the screenshots.
+
+| Body step | What is drawn | What to check |
+| --- | --- | --- |
+| 94 | Held flat, then first stereo draw | Camera 4. Scale 0.711081 on the fitted flat view, 1 on the hand. The keyboard explanation is absent on the raised VR tablet. Both saved entry images are black. |
+| 96 | Source changes to the controller | The tablet starts down and the ordinary reason for the empty rail returns. |
+| 97–98 | Left X pressed and released | Camera 4 comes back up. Neither the prompt nor the timed words should cover the camera row. |
+| 128, 183 | Still on hand | Scale 1. The timer's original end is 154. The later two stereo pictures in each build show a clipped row in both eyes. |
+| 183 | First draw back on the camera | No intervening body step. Fit restored on this draw. There is no timed reason left. |
+
+The stereo entry, held and late PNGs match their respective controls byte for byte. An equal pair of black pictures is not a successful view. In the later narrow emulator images the left eye shows buttons 4–9 and the right 7–9. This test says neither that a physical headset cuts them off nor that a headset user can read them. Keep the phone-size, hardware and moving-threat questions open.
+
+MEASURED in 291mg. On the free mouse path, a release through the tablet at 91–92 with no offer did not take the item within reach. The hand was still empty after the wait. A separate click took N3. No new input rule, timing or extra click used to make a missed action pass.
+
+### Statue control and pictures 589–592
+
+Use the corrected F control from Night 166, evidence commit 7b4aa0f9, not the earlier dormant figure. At seed 5, rule step 204, the patrolling Statue stand-in is 4.43 m away. Compare the fitted image with the same instant with the stand-in omitted. For each pixel take the largest absolute difference among its 8-bit RGB channels. Outside means its centre lies outside the projected tablet bounds. Count all nonzero differences first, then those strictly greater than 8. Do not use the lowered view as the omission control: it is a step later.
+
+MEASURED from the fitted pair: 10,902 pixels differ, 8,471 outside the case, 8,305 above. Of the outside pixels, 4,970 clear the second threshold. The original outside count of 2,766 is from the saved report only. The original omitted photo is not in the sheet. The fitted view shows the head and shoulders instead of the top of the head. Much of the body is still behind the case. This is not a recognition or chase test.
+
+ImageMagick recipe for the comparison sheets, using original game light, coordinates from the upper left, before any JPEG encoding. Add captions separately. Export 4:4:4 JPEG at the configured quality. Check the complete native rows, not just the phone copy.
+
+- 589: cq and mq size-1, full 390×844 side by side at 2×.
+- 590: mq rise-14 and size-0 (375×517 at 0,150), then cam-4 and cam-9 (375×352 at 0,160), each at 2×. The top row includes the page bottom.
+- 591: Night 166 tabletfit-threat.png, four native 390×844 frames starting at x 1580, 1980, 2380 and 2780, y 30. Above these, compare the first two at 4× using 195×160 crops starting at the same x and y 213.
+- 592: cx and mx late (390×300 at 0,396) then back (390×490 at 0,204), at 2×. Use the full width for both. The partial words are in the original view, not lost by this crop.
