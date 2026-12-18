@@ -2,13 +2,12 @@
 // restore the figure. One RGB quantum counts; a grille of bright squares or
 // a person's ability to recognise the figure are different questions.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync as read } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import sharp from 'sharp';
+import { frameReader } from './xr-edge-storage.mjs';
 
-export const sha = b => createHash('sha256').update(b).digest('hex');
+export { sha } from './xr-edge-storage.mjs';
 const near = (x,y,eps=1e-4) => assert(Number.isFinite(x) && Math.abs(x-y)<eps, x+' vs '+y);
 const rgbAt = (n,e,x,y) => 3*((2*y+e)*n+x);
 const sum = (b,k) => b[k]+b[k+1]+b[k+2];
@@ -89,17 +88,20 @@ function checkState(s,index,turned,edge) {
   return { ...s, option:undefined, veil:undefined };
 }
 
-export async function readPair(dir) {
+export async function readPair(dir,visit) {
   const m=JSON.parse(read(join(dir,'study.json')));
   assert.equal(m.rev,'8ecbec4b6e2a602e7b6b7004517f0bd011d29b61');
   assert.equal(m.script,'9ea3fde9a5f0eab9fcae31549ddb1899a27aa925804a6592d36c22c253ac0232');
   assert.deepEqual(m.pose,pose); assert.deepEqual(m.actors,actors);
   assert.deepEqual(m.visits.map(v=>v.edge),[false,true]);
+  assert(['aligned','live',undefined].includes(m.title));
   const n=m.eyePixels;
   assert([320,800].includes(n));
+  const load=frameReader(dir,n,m.storage);
   for(const v of m.visits){
     assert.deepEqual(v.errors,[]); assert.deepEqual(v.network,[]);
     assert.equal(v.bundle,m.script); assert.equal(v.cases.length,actors.length*2);
+    if(m.title==='aligned')assert.equal(v.titleSteps,0);
   }
   const rows=[];
   for(const [j,p] of m.visits[0].cases.entries()){
@@ -108,6 +110,11 @@ export async function readPair(dir) {
     const data=[];
     for(const v of m.visits) {
       const c=v.cases[j], a=checkState(c.state,index,turned,v.edge);
+      if(m.title){
+        assert.equal(a.pageStep,v.titleSteps+a.steps);
+        assert.equal(a.alpha,0);
+        assert(a.beam.on && a.torch && [a.beam.pos,a.beam.aim].every(v=>v.length===3 && v.every(Number.isFinite)));
+      }
       state??=a; parts??=c.parts;
       assert.deepEqual(state,a,'Visit mismatch'); assert(parts>0 && c.parts===parts);
       if(turned) assert.equal(c.state.steps-v.cases[j-1].state.steps,pose.step);
@@ -115,11 +122,7 @@ export async function readPair(dir) {
       const triplet=[];
       for(const f of c.frames) {
         assert.equal(f.step,c.state.steps); assert.match(f.png,/^[a-f0-9]{64}$/);
-        const png=read(join(dir,f.png+'.png')); assert.equal(sha(png),f.png);
-        const im=sharp(png), {format,width,height}=await im.metadata();
-        assert.deepEqual([format,width,height],['png',2*n,n]);
-        const b=await im.removeAlpha().raw().toBuffer();
-        assert.equal(sha(b),f.rgb); assert.equal(b.length,6*n*n);
+        const b=await load(f);
         assert.deepEqual(f.gl,[gl(b,n,0),gl(b,n,1)],'Framebuffer and PNG differ');
         triplet.push(b);
       }
@@ -128,8 +131,10 @@ export async function readPair(dir) {
     if(!turned) for(let i=0;i<3;i++) assert(data[0][i].equals(data[1][i]),'Facing control differs');
     rows.push({actor:actors[index],yaw:turned?pose.degrees:0,steps:p.state.steps,
       eyes:compare(...data,n)});
+    if(visit)await visit(rows.at(-1),data,n);
   }
-  return {rev:m.rev,eyePixels:n,rows,limit:'Staged, not hunting. RGB signal, not human recognition.'};
+  return {rev:m.rev,eyePixels:n,title:m.title,titleSteps:m.visits.map(v=>v.titleSteps),rows,
+    limit:'Staged, not hunting. RGB signal, not human recognition.'};
 }
 
 function selfTest() {

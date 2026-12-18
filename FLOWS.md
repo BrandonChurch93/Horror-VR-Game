@@ -2062,9 +2062,9 @@ Field mode moves the virtual sticks. It checks the off setting, dead zone, sneak
 The plan above verifies the checkout, timing, controller turn and Great Hall lane only. Run the following **later**, in the single rendering slot after the owner's three visits. Use the accepted checkout's own unmodified bundle, a fresh tag and a new output directory. Do not start a live run over an earlier one. The archived test bundle is pinned by SHA-256. The local harness reads the public files from the same checkout.
 
 ```sh
-TAG=hall-a
+TAG=hall-match
 test ! -e "out/work/edge-$TAG" || exit 1
-node tools/lib/xr-edge-live.mjs "$GAME" "$TAG" 320
+node tools/lib/xr-edge-live.mjs "$GAME" "$TAG" 320 --align-title
 node tools/lib/xr-edge-pair.mjs "out/work/edge-$TAG"
 ```
 
@@ -2116,3 +2116,78 @@ Use the first part's original 640 × 320 stereo PNGs, no exposure correction, st
 Use part 2 only. Match the report's catchFills entries, shotAt and pictures to 302second/eye-catch-{statue,lamp,listener}.png, in that order. On this visit the saved steps are 53, 28 and 28. Confirm the reported catcher, the same step in all three draws, visible stand-in, successful omission and zero black fade. The upper label of each row gives 100 times atLungeEnd.left and .right, rounded to one decimal place. These are the grid shares changed by omitting the figure, not the percentages of a recognisable face.
 
 Use ImageMagick on each original 640 × 320 stereo pair, resize to 1280 × 640 with no crop or change of exposure. Prepend a 1280 × 60 strip of #0e1a23. Label the stand-in in DejaVu Sans Bold at 36, left aligned in #f6f5ef. Set “Changed without it:   L …    R …” in DejaVu Sans at 32, right aligned in #a7dcdb. Vertically centre both, with 28 px side margins. Append the three rows down the page. Strip metadata, JPEG quality 88, sampling 4:4:4. Inspect the 1280 × 2100 result, all three 700-row bands and a 430-wide copy. The measurements come from original PNGs and the report, never from the JPG.
+
+## The third VR visit and the optional border (lead 923)
+
+Use the same locked lead checkout and compiled GAME as lead 920. Keep three different tests separate: the owner's short diagnostic, the waiting board for the full diagnostic, and the staged views of the Great Hall. None measures comfort or speed on a real headset. Nothing here modifies the game, the test route or its thresholds.
+
+### Preserve the verdict of each part
+
+Read the owner reports only after each visit has ended and the single slot is free. Keep the original reports together with the matching shot folders.
+
+```sh
+ONE="$GAME/out/work/xrtest-part-1-of-3.json"
+TWO="$GAME/out/work/xrtest-part-2-of-3.json"
+THREE="$GAME/out/work/xrtest-part-3-of-3.json"
+node tools/lib/xr-parts-read.mjs "$GAME" --reports "$ONE" "$TWO" "$THREE"
+node tools/lib/xr-probe-read.mjs "$GAME" "$THREE" --self-test
+node tools/lib/xr-probe-read.mjs "$GAME" "$THREE"
+```
+
+Count the independent page-error checks in both visits as two observations but only one distinct line. The transit checks used to reach the next test do not earn credit. A reader exit of zero means a consistent record, not a pass for the night. The N3 throw in part 1 is still a failure.
+
+The third reader checks the requests before and after synthetic slow frames against the configured window, not a wall clock. Compare the requested share with the reported dimensions of both eyes. Reconstruct the short route twice, by picture, from the configured poses including the left camera offset. Check that the two laps match, the first cut is not confused with the initial blackout, all changes are under black, the camera stays put on both boards and the run from the desktop tier still uses the Quest tier in VR. Read the diagnostic glide separately. Only the short Quest visit has the per-picture left-eye brightness sample. Never infer the other eye from it.
+
+The two files in 302third end in .png because of the shot argument, but the owner's probe explicitly asks for JPEG. Check the bytes, dimensions and independent eyes. They show the boards, not the cut frames. The full test's start board is not a completed performance run. The self-test damages only in-memory copies: dropped sample, exposed cut, bad pose, bright blackout, reversed readings, missing pace tick.
+
+### Use paired eyes instead of comparing two unsynchronised launches
+
+The first attempt, hall-a, is retained as a failed control. Without `--align-title`, the night can start at step zero on both visits yet the page already has a different number of elapsed steps. Five pixels differed in the first facing control. Do not allow a few pixels of slack. For the matched run in lead 922 above, the harness holds the display callback timestamp only on the title, presses Enter once, requires page step zero, and restores the original callback before entering VR. It does not change the game clock or the XR draw. The fresh 320-pixel tag is hall-match. Run the larger study once, separately, in the single heavy slot, with a new tag.
+
+```sh
+LOW=out/work/edge-hall-match
+HIGH=out/work/edge-hall-large
+test ! -e "$HIGH" || exit 1
+node tools/lib/xr-edge-live.mjs "$GAME" hall-large 800 --align-title --pack-rgb
+node tools/lib/xr-edge-pair.mjs "$HIGH"
+node tools/lib/xr-edge-footprint.mjs --self-test
+node tools/lib/xr-edge-footprint.mjs "$LOW" "$HIGH"
+```
+
+Each study has two visits, three stand-ins, two poses and three pictures per pose. Save each triplet before continuing. With `--pack-rgb` the first image for the front, unmasked turn and dark turn is a PNG. Later frames can use an earlier decoded image plus a deflated bytewise XOR. The data are lossless for RGB, not a promise to reconstruct a discarded PNG container. The reader requires an already verified parent, the compressed-file hash, exact length, decoded RGB hash and separate bottom-up GL readings for each eye. It never substitutes a JPEG.
+
+The footprint reader also checks the individual triplet records against the final study, increasing capture numbers within each triplet, and equal poses, state, mask counts and held steps across the two sizes. Do not compare raw pixel coordinates across different sizes. Use the existing figure comparison independently in each eye. Because the exact repeat is of the shown figure, reverse the comparison and invert only the sign count. Report the grid at (0,0) and the other 15 offsets separately. The original counts 4 × 4 squares with a difference in mean brightness strictly above 12 of 255. Its contrast check takes at least 12 such squares with their mean difference rounded to one decimal at least 16. No part of this is proof of recognition.
+
+For the proposed centred aperture, move only the mathematical centre of the same ring to the middle of each square view. Test every changed pixel from the unmasked control. Allow half a pixel diagonal on both sides of the opaque band to enclose the entire square. A missing control cannot produce a positive result. Report contact with the frame edge separately: an on-screen signal is not a claim that a whole model fits inside the frame. Only the existing border was actually rendered.
+
+For an independent count (305otherDecoder), read each study in visit, case and capture order. Decode PNG bytes with `magick png:- -alpha off -depth 8 rgb:-` instead of Sharp. Check SHA-256 of the stored file. For a delta, inflate the raw deflate stream to exactly `6 × eyePixels²` bytes and XOR against the earlier RGB identified by `delta.from`. Require the SHA-256 of every RGB result to match `frame.rgb`. For a pixel at byte index k, compare the three bytes as a 24-bit integer. The right eye begins where `k % (6 × eyePixels)` reaches `3 × eyePixels`. Check both repeats and the facing controls for exact equality. In the turn count changed pixels by eye before applying the border, then check their coordinates in both images with the border. Report any remaining difference anywhere in the turned eye. Require lit pixels elsewhere so a fully black frame cannot count as selective loss.
+
+### Check the turn and the next visit as two separate failures
+
+Use the same aligned studies. The signal check fails even if a figure disappears in just one turned eye. It needs a positive reference in that eye. A single remaining pixel avoids a total loss but is not a visibility pass. A missing reference or a broken repeat is an invalid comparison, not a disappeared figure.
+
+```sh
+node tools/lib/xr-edge-settings.mjs
+node tools/lib/xr-edge-footprint.mjs --require-signal "$LOW" "$HIGH"
+node tools/lib/xr-edge-settings.mjs --require-truthful-save
+```
+
+Run the last two commands independently and retain each exit code. Exit 2 reports a failed condition with the same JSON as the ordinary read. On 8ecbec4 the first strict check fails on the optional border (R442) and the second on the text after a refused write (R445). Neither counts toward the owner's XR test. Do not treat exit 2 as a broken recording or silently replace it with zero.
+
+For the settings test, start a new process per visit. Carry forward only the simulated settings value. Use the game's input reader, standing title board and moving border, with synthetic controllers, a canvas that records text instead of drawing it, and an in-memory store. Use Y when the flashlight is in the right hand, B when it is in the left. Press down on the left stick three times, returning to neutral between presses. Row four is “Darkened edge while a stick moves the view”. Push left for off or right for on. Close the board with the same button. Check the moving and resting opacity separately.
+
+Compare a new visit with no settings, an ordinary on/off round trip, `?xredge=0` after saving on and `?xredge=1` after saving off. Finally allow the old on value to be read but refuse the attempt to save off. Compare the value used now, the words sent to the board and the value on a clean return. This is not a browser storage, text legibility or headset test.
+
+### Reproduce pictures 639–641
+
+For the original run use the 800-pixel study, not the smaller control or hall-a. Keep the original 302third boards and part 3 report. The plate tool pins those inputs, so a later run with different timing data must be labelled and checked separately. Run from the lead root with Sharp from the project lock, ImageMagick 7 and DejaVu Sans. Use an empty destination name.
+
+```sh
+node tools/lib/xr-edge-plates.mjs "$HIGH" "$GAME" out/work/proof215-a
+```
+
+- 639: both 800 × 800 eyes in full, Statue, held turn at step 48. Default above, optional border below.
+- 640: the three left-eye rows in game order. Crop 352 × 352 at (224,234) before the turn, then at (448,234) during the turn in each setting. Enlarge each crop to 528 × 528. No caption over the frame.
+- 641: the normal waiting board and the separate short Quest result, both eyes doubled. Do not quote the emulated printout as a headset frame rate.
+
+Read each full JPEG, its complete vertical bands of up to 700 rows at native width and a 430-wide phone check. Require the concatenated decoded bands to match the complete decoded picture. Copy the reviewed JPGs to deliver and a separate send folder without overwriting anything. Compare decoded RGB again after sending. No relighting, retouching or dark-level change.

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync as read } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { XR } from '../../src/xr/numbers.js';
 import { classify, field, profile } from './xr-edge-field.mjs';
@@ -19,7 +20,7 @@ const files = [device,manager,'node_modules/iwer/build/iwer.min.js','tools/xrtes
   'src/xr/index.js','src/xr/numbers.js','src/xr/input.js','src/xr/veil.js','src/xr/body.js',
   'src/xr/tune.js','src/creatures/standins.js','src/core/time.js','data/map.json','config/rules.json',
   'data/nav.json','data/free.u8','data/sight.u8'];
-function optics() {
+export function optics() {
   // No unstated generalisation to asymmetric headset lenses. This emulator,
   // this Three version, no override of device spacing or angular extent.
   const ver = pkg => JSON.parse(read('node_modules/'+pkg+'/package.json')).version;
@@ -44,7 +45,7 @@ function median(a) {
   return (sorted[Math.floor((a.length-1)/2)]+sorted[Math.floor(a.length/2)])/2;
 }
 const round=x=>+x.toFixed(5);
-function measure(data,n,centers,radius) {
+export function measure(data,n,centers,radius) {
   assert(n>=16 && n%2===0 && data.length===n*n*6);
   return [0,1].map(eye=>{
     let black=0,row=null,white=0,innerBlack=0;
@@ -154,8 +155,10 @@ async function inspect() {
     limit:'Nonblack extents, not visibility or depth. An already black scene also counts black.'},null,2));
 }
 
-if(root==='--self-test') controls();
-else if(root==='--field'){
-  const {eyes,tan}=optics();
-  console.log(JSON.stringify(field(eyes,tan),null,2));
-}else await inspect();
+if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
+  if(root==='--self-test') controls();
+  else if(root==='--field'){
+    const {eyes,tan}=optics();
+    console.log(JSON.stringify(field(eyes,tan),null,2));
+  }else await inspect();
+}

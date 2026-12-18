@@ -1,16 +1,18 @@
 // R442. Test-only positions in the Great Hall, nobody hunts. The option
 // comes from the game's URL. No tuning or change to the running game.
 // node tools/lib/xr-edge-live.mjs <checkout> --plan
-// node tools/lib/xr-edge-live.mjs <checkout> <new-tag> [320|800]
+// node tools/lib/xr-edge-live.mjs <checkout> <new-tag> [320|800] [--align-title] [--pack-rgb]
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import sharp from 'sharp';
+import {frameWriter, packed} from './xr-edge-storage.mjs';
 import { actors, pose, readPair, sha } from './xr-edge-pair.mjs';
 
-const [checkout,tag,count='320']=process.argv.slice(2),n=Number(count);
+const [checkout,tag,count='320',mode,storage,...extra]=process.argv.slice(2),n=Number(count);
+assert(!mode||mode==='--align-title');
+assert(!extra.length && (!storage||storage==='--pack-rgb'));
 assert(checkout && (tag==='--plan'||/^[a-z][a-z0-9-]*$/.test(tag)) && [320,800].includes(n));
 const root=realpathSync(checkout),out=resolve('out/work/edge-'+tag);
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
@@ -66,6 +68,28 @@ function preflight(){
 }
 preflight();
 
+// holdAt(0) holds the night, not the title. game.frame still uses all the
+// steps since the page started, including time on the title (e.g. dust).
+// In the paired control issue a fixed display timestamp only once the
+// title opens, and release before XR entry. Don't set a game clock or
+// change any game code. The original unaligned trial remains reproducible.
+function titleFrames(){
+  const original=window.requestAnimationFrame;
+  let opened=null,active=true;
+  const tick=fn=>original.call(window,ms=>{
+    if(active && opened===null && window.__game?.screen()?.starts.click)opened=ms;
+    fn(active && opened!==null ? opened:ms);
+  });
+  window.requestAnimationFrame=tick;
+  window.__releaseTitle=()=>{
+    if(!active || opened===null || window.requestAnimationFrame!==tick)throw Error('Title not aligned');
+    active=false;
+    window.requestAnimationFrame=original;
+    delete window.__releaseTitle;
+    return window.__game.clock().steps;
+  };
+}
+
 // Runs in a clean emulated session. The only mask is leaveOut, which skips
 // this rig's geometry and keeps its lights. Nothing advances between shots.
 async function sample({a,i,settle,turned}){
@@ -86,6 +110,7 @@ async function sample({a,i,settle,turned}){
     return {figure:G.screen().creatures[i],phase:s.phase,player:s.game.phase,seed:night.seed,rule:night.step,
       awake:night.creatures[i].awake,source:s.source,presenting:s.presenting,views:s.views,hands:s.wish.hands,
       steps:s.game.steps,asked:s.asked,head:s.head,bodyYaw:s.body.look,turn:s.wish.turn,
+      pageStep:s.step,alpha:G.clock().alpha,beam:s.torch,
       tablet:s.game.tablet,torch:s.game.torch,veil:s.veil,
       option:X.numbers.edge.on,speed:X.numbers.turn.smooth,mode:X.numbers.turn.mode};
   };
@@ -109,7 +134,9 @@ async function sample({a,i,settle,turned}){
 
 async function capture(){
   assert(!existsSync(out)); mkdirSync(out);
-  const report={rev,script,pose,actors,eyePixels:n,visits:[]};
+  const report={rev,script,pose,actors,eyePixels:n,title:mode?'aligned':'live',visits:[]};
+  if(storage)report.storage=packed;
+  const save=frameWriter(out,n,report.storage);
   const files=new Set(git('ls-tree','-r','--name-only','HEAD','public').split('\n').map(f=>f.slice(7)));
   const init=read('node_modules/iwer/build/iwer.min.js').toString()+
     '\n;{const d=new IWER.XRDevice(IWER.metaQuest3,{stereoEnabled:true});d.installRuntime({forceInstall:true});window.__headset=d;}';
@@ -123,6 +150,7 @@ async function capture(){
       const ctx={newPage:async opts=>{
         const p=await browser.newPage(opts);
         await p.addInitScript({content:init});
+        if(mode)await p.addInitScript(titleFrames);
         p.on('response',r=>{if(r.url()===site.url+path)js=r;if(r.status()>=400)v.network.push([r.url(),r.status()]);});
         p.on('requestfailed',r=>v.network.push([r.url(),r.failure()?.errorText]));
         await p.route('**/*',route=>{
@@ -140,9 +168,13 @@ async function capture(){
       const {page,info,errors}=await openGame(ctx,site.url,{mode:'live',tier:'quest',seed:pose.seed,
         ...(edge?{xredge:1}:{})},{width:2*n,height:n});
       v.errors=errors;v.bundle=sha(await js.body());assert.equal(v.bundle,script);assert(rev.startsWith(info.commit));
+      if(mode)await page.waitForFunction(()=>window.__game.clock().pictures>0 && window.__game.screen()?.starts.key);
       assert.equal(await page.evaluate(()=>window.__game.holdAt(0)),0);
       await page.keyboard.press('Enter');
       await page.waitForFunction(()=>window.__game.night()?.phase==='night');
+      v.titleSteps=await page.evaluate(aligned=>aligned?window.__releaseTitle():window.__game.clock().steps,!!mode);
+      if(mode)assert.equal(v.titleSteps,0);
+      console.log('title',report.title,'step',v.titleSteps);
       assert(await page.evaluate(async a=>{
         const X=window.__gameXR,H=window.__headset;
         if(X.state().game.steps!==0)return false;
@@ -155,14 +187,7 @@ async function capture(){
       },pose),'session start at body step zero');
       for(const [i,actor] of actors.entries())for(const turned of [false,true]){
         const r=await page.evaluate(sample,{a:pose,i,settle,turned});
-        for(const f of r.frames){
-          assert(f.url.startsWith('data:image/png;base64,'));
-          const png=Buffer.from(f.url.split(',')[1],'base64');delete f.url;
-          f.png=sha(png);f.rgb=sha(await sharp(png).removeAlpha().raw().toBuffer());
-          const file=join(out,f.png+'.png');
-          if(!existsSync(file))writeFileSync(file,png,{flag:'wx'});
-          assert.equal(sha(readFileSync(file)),f.png);
-        }
+        await save(r.frames,turned?(edge?'rim':'turn'):'front');
         v.cases.push(r);
         console.log(edge?'on':'off',actor,turned?'turn':'front',r.state.steps,r.state.head.yaw,r.state.veil);
         writeFileSync(join(out,[Number(edge),actor,Number(turned)].join('-')+'.json'),JSON.stringify(r)+'\n',{flag:'wx'});
