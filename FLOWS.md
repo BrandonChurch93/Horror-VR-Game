@@ -2412,3 +2412,63 @@ Use new report and output paths. The reader checks the timeline, visit and pose 
 - For the rough hiding test, use both eyes of each 3 m dark idle sample. Average Rec. 709 luma in 4 × 4 squares as in tools/xrhides.mjs. Count differences over 12/255. Require at least 12 squares at an average difference of at least 16/255 rounded to one decimal. Report the other 15 grid origins for sensitivity only. Neither the other poses, a lit view nor a 6 m reading can substitute for that test.
 
 Pictures 654–657 use the original exposure and pixel scale. Show both complete approach views, then both eyes of the three 3 m static controls. Show the left eye for each of the six idle pairs with the actual trigger off and on. The latter three sheets use rows 144 through 643 inclusive; trim two side pixels per left-eye view for the centre gap on the last two. Use Sharp, ImageMagick 7 and DejaVu Sans. Check the selection rectangles, dimensions and hashes in record.json, inspect the entire JPEG at native size and at phone size, then compare delivery and upload RGB against the inspected file.
+
+## Waiting out the night in the office (lead 928)
+
+A separate **loss** route for [QA 1 and 17](kit/09-QA-GAUNTLET.md). Reaching dawn without fixing anything must not win. Keep three questions apart: did the night reach the right ending, did the desktop controls get there, and did a person play a whole night?
+
+- MEASURED in the carried [play record](out/play.json): the desktop `dawn / win` row is for 9ba698e. [The older runner](tools/play-dawn.mjs) used the careful bot at 240 body steps per picture. That is evidence for a scripted win and the chain dropping, not for an uninterrupted human night on the current game.
+- The three earlier R437 trips to Storage ended in catches. Do not add another attempt or change the seed for the comparison. The test here never sets out for a repair. It checks that the player can use the cameras from cover and still lose at six.
+- A browser event with `isTrusted` can be driven by automation. A real keyboard and mouse session needs a separate record. No by-hand result, user comfort, frame rate, live-site or audio-output claim follows from the commands here.
+
+### Reproduce the instrumented loss
+
+From the lead checkout, use a separate clean checkout of [8ecbec4](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61) with its own compiled `dist`. The `GAME` variable names this checkout, not its `dist` folder. Use the existing archive first. Run one job at a time, never overwrite evidence and budget for slow software drawing.
+
+```sh
+GAME=out/work/accept301
+study=out/work/locker-one
+node tools/lib/locker-live.mjs "$GAME" --plan
+node tools/lib/locker-read.mjs "$GAME" "$study" --test
+node tools/lib/locker-read.mjs "$GAME" "$study" --report out/work/locker-replay.json
+node tools/lib/locker-read.mjs "$GAME" "$study" --strict-clock
+node tools/lib/locker-plates.mjs "$GAME" "$study" out/work/locker-review
+```
+
+Only to record a new visit, substitute a fresh tag and use its new directory as `study`:
+
+```sh
+node tools/lib/locker-live.mjs "$GAME" example
+study=out/work/locker-example
+```
+
+1. The Node prediction feeds the real input parser with test events. Pin the controls, every body pose and the rule trace separately. A slow or interrupted browser run cannot borrow the predicted end.
+2. Open the local production script, desktop tier, live mode, seed 1. Serve requested public files from the checked tree, not a remote host. Enter starts the night. Check the tablet, turn with pointer lock, hold Z and W together, release both, press E at the office locker (H22). No set-position calls, tuning, bot, replacement clock, staged enemies or changed speed.
+3. Use the existing R199 holds for input and pictures. The route uses native animation frames at speed 1; the holds and drawing cost make elapsed wall time a different number. Between the later photographs, shrink the viewport to 320 × 180, returning to 1280 × 720 for every picture. Read the tablet from inside, then close it. Number keys select cameras 8, 2 and 1 on successive checks. The room on the camera need not be the room named in the newest repair line.
+4. Compare each observed rule callback with the matching prediction, including creature states, alerts, jobs and the body pose **before** that body step. Compare the held checkpoints **after** the step. Hours one through five are sound requests, not recordings. The 720-second night has 2,880 rule samples from 0 through 719.75 seconds. The simulator returns before incrementing the counter on its terminal sample. Require counter 2,879 at both 719.50 and 719.75 seconds, fifteen body steps apart. Only the last one reports 6 AM.
+5. Release the last hold before dawn. Check the loss reason, the no-unchain dawn request and the seated transforms of the actual nine links and lock, not just the empty marker. Inspect the visible closing sentence, dimming, prior-night line and start controls on return. The ending is not held for the camera; use the recorded before/after spans, not an invented shutter instant. Keep any partial archive, never count it as complete.
+
+The plate builder uses Sharp, ImageMagick 7 and DejaVu Sans. It records the source files and crop rectangles in `record.json`. Captions are outside the screenshots. Only the tablet details are enlarged; exposure stays unchanged. Use the guard's displayed times for the photographs, not the times of the underlying fault events.
+
+### Check the clock against elapsed time, not itself
+
+The replay and the page share `clockText`, so their agreement cannot establish the right minute. On this seed a 720-second night covers 360 displayed minutes in 2,880 rule callbacks. Count eight callbacks to the minute starting at zero. Treat the terminal callback as 6:00 AM, as specified by the session. At each rollover compare the last sample before, the boundary itself and the next sample. The strict clock command returns 2 for one-step-late rollovers. It is separate from the route and loss verdicts.
+
+For example, at 521.75, 522 and 522.25 seconds, require 4:20, 4:21 and 4:21 AM. In the archived browser session the motion sensor tripped on the middle sample and the tablet was down. Track separately the times the guard raised the tablet, the clocks present on photographed tablets and the times of the faults. A session timestamp does not prove a player saw that minute painted on screen.
+
+### Check local dependencies independently
+
+An HTTP success or empty page error list is not enough. Compare every request with the compiled assets and tracked public tree. Check the actual module imported relative to the emitted worker. Run these checks separately from the night.
+
+```sh
+node tools/lib/locker-assets.mjs "$GAME" --build --report out/work/locker-build-replay.json
+node tools/lib/locker-assets.mjs "$GAME" --probe --report out/work/locker-worker-replay.json --strict
+```
+
+The first recompiles in memory without replacing the accepted directory and compares the bytes. Separately it calls the bank's own `inWorker` against controlled success, error and absent-worker cases, counting calls to the fallback instead of making sounds. This checks the branch, not whether the sound was audible.
+
+The second instantiates the module worker on an otherwise empty local page, checks a working module control, then reads the returned bytes using the observed Accept headers. It sends no seed to the real worker. A missing dependency is a reported package failure, exit 2 with `--strict`. Exit 1 means the evidence check itself failed. This is not a substitute for QA 21's clean-clone and hosted checks.
+
+### What counts as a by-hand night
+
+On an ordinary desktop visit, with no holds or driver, have the person start from the title and play with mouse look and the keys described there. Record the build, seed if known, start and end screens, any restarts, the three repairs as they arise, and the outcome. Check Tab and the numbered views, movement and hiding, holding E still at a job, and getting away again. Record a catch as a catch. Keep proof of an entire human-played night through six separate from both the bot and the instrumented loss.
