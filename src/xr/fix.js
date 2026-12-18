@@ -53,7 +53,10 @@ import { propBody } from '../world/props.js';
 //       earns, however often it opens and closes, and never finishes. Nothing is kept ahead of the count (a hand that
 //       ran ahead and lets go starts at the count), and a turn the wrong way is not kept as a debt once the grip opens.
 //       A hand that opens, or leaves the rim by more than `fix.rim`, has let go: the count stops until it holds again
-//       (so a hand may take the rim again further back). The paying is forgotten when the fault is fixed, and when the
+//       (so a hand may take the rim again further back). What the count goes on while the hand does NOT hold is another's
+//       work (the keyboard's E, between two sessions: the lead's mail 918): at the next grip it is taken as done, once,
+//       and is not owed by the hand; what the hand owed when it let go it still owes, no less and no more.
+//       The paying is forgotten when the fault is fixed, and when the
 //       night's fault is another (a new break, a new night).
 //       The flashlight's hand is free the whole time: its trigger and its aim are its own. It may be laid on the rim and
 //       its grip closed there (told in the state, for the check): it is never needed, it earns nothing, and whether it
@@ -382,6 +385,12 @@ export function makeFix({ scene, game }) {
   //   p.job:   the night's own fault (its object in night.jobs) that the two below belong to
   //   p.paid:  how far along the wheel's whole turn the hand that uses has paid, as a share of it (0 to 1); null: no grip
   //            yet in this fault (the first grip starts where the count is then)
+  //   p.at:    (the lead's mail 918) the share the count was at when the hand that uses last let go while the fault was
+  //            broken; null: it holds, or has not held yet. At its next grip the count is on from there by what another
+  //            input did meanwhile (this hand tells `use` only while it holds, and the rules count a quarter second by
+  //            the last body step before their tick, so nothing of the hand's own is counted after the asking it let go
+  //            at): `paid` goes on by as much, so that work is done and not owed, and the hand owes what it owed
+  //   p.other: all of that so far in this fault, the same share (for the check)
   //   p.marks: for the check alone (nothing in the game reads them): when the hand that uses last took the rim and last
   //            let go ({ step: the body step the asking was for, t: the night's second, fixed: had the rules the fault
   //            fixed by then }), how often it let go while the fault was broken (letsBroken) and how often the rim was
@@ -431,9 +440,9 @@ export function makeFix({ scene, game }) {
       const c = wheel.count(p, t);
       if (p.job !== c.j || !p.marks) {
         for (const h of [t.L, t.R]) { h.held = false; h.was = null; }
-        p.job = c.j; p.paid = null; p.marks = { tookAt: null, letAt: null, letsBroken: 0, letsFixed: 0, fixedSeen: null };
+        p.job = c.j; p.paid = null; p.at = null; p.other = 0; p.marks = { tookAt: null, letAt: null, letsBroken: 0, letsFixed: 0, fixedSeen: null };
       }
-      if (!c.broken) p.paid = null;
+      if (!c.broken) p.paid = p.at = null;
       if (!c.fixed) p.marks.fixedSeen = null; else if (!p.marks.fixedSeen) p.marks.fixedSeen = wheel.stamp(p, c);
       return c;
     },
@@ -443,6 +452,7 @@ export function makeFix({ scene, game }) {
     // count is (nothing is kept ahead), and no less than where the grip started (a turn the wrong way is no debt)
     let(p, t, h, c, pays) {
       if (pays && c.broken) p.paid = Math.min(c.share, h.from + Math.max(0, wheel.gone(t, h)) / Math.abs(wheel.sweep(t)));
+      if (pays) p.at = c.broken ? c.share : null;
       h.held = false; h.lets++; h.was = null;
       if (pays) { p.marks.letAt = wheel.stamp(p, c); if (c.broken) p.marks.letsBroken++; else if (c.fixed) p.marks.letsFixed++; }
     },
@@ -452,9 +462,14 @@ export function makeFix({ scene, game }) {
       if (h.held && (!grab || !grip || h.far > F.rim || !on)) wheel.let(p, t, h, c, pays);
       if (!h.held && closed && grab && grip && free && on && h.far <= F.rim) {
         h.held = true; h.takes++; h.travel = 0; h.was = h.at;
-        // (R410) the hand that uses starts where it had paid to (its first grip in this fault: where the count is)
-        h.from = pays ? (p.paid = Math.min(p.paid ?? c.share, c.share)) : c.share;
-        if (pays) p.marks.tookAt = wheel.stamp(p, c);
+        // (R410) the hand that uses starts where it had paid to (its first grip in this fault: where the count is);
+        // (918) what the count went on since this hand let go was another's work: done, once, and not owed by the hand
+        if (pays) {
+          const other = p.paid != null && p.at != null ? Math.max(0, c.share - p.at) : 0;
+          p.paid = Math.min(c.share, (p.paid ?? c.share) + other); p.at = null; p.other += other;
+          p.marks.tookAt = wheel.stamp(p, c);
+        }
+        h.from = pays ? p.paid : c.share;
       }
       if (!h.held) return false;
       let d = h.at - h.was; if (d > 180) d -= 360; else if (d < -180) d += 360;
@@ -471,16 +486,20 @@ export function makeFix({ scene, game }) {
     },
     drop(p, t) { const c = wheel.sync(p, t); for (const h of [t.L, t.R]) { if (h.held) wheel.let(p, t, h, c, h === t.L); h.was = null; } },
     // for the check: the wheel, each hand, and of the hand that uses: `work`: the rules' seconds worked on the fault,
-    // `along`: degrees the count is along the wheel's whole turn (null: not broken), `paidTo`: degrees the hand has paid
-    // (null: no grip yet in this fault), `lag`: degrees the hand is behind the count (a hand that holds: with what it has
-    // gone in this grip; less than 0: ahead), and the marks
+    // `along`: degrees the count is along the wheel's whole turn (null: not broken), `paidTo`: degrees of it the hand does
+    // not owe: what it has paid, and what another input did between its grips (null: no grip yet in this fault), `lag`:
+    // degrees the hand is behind the count (a hand that holds: with what it has gone in this grip; less than 0: ahead; a
+    // hand that has let go: what it owed then), `otherTo`: degrees taken as another's work so far in this fault,
+    // `otherNow`: degrees the count has gone on since the hand let go, not taken yet, and the marks
     state: (p, t) => {
       const c = wheel.count(p, t), sw = wheel.sweep(t), all = Math.abs(sw), same = c.j === p.job;
       const hand = (h) => ({ held: h.held, far: h.far, at: h.at, travel: h.travel, wanted: h.held && c.broken ? sgn(sw) * wheel.owed(t, h, c) : 0, takes: h.takes, lets: h.lets });
       const paid = same && c.broken ? p.paid ?? null : null;
-      const lag = !c.broken || !same ? 0 : t.L.held ? wheel.owed(t, t.L, c) - wheel.gone(t, t.L) : paid === null ? 0 : (c.share - paid) * all;
+      const at = same && c.broken ? p.at ?? null : null;
+      const lag = !c.broken || !same ? 0 : t.L.held ? wheel.owed(t, t.L, c) - wheel.gone(t, t.L) : paid === null ? 0 : ((at ?? c.share) - paid) * all;
       return { centre: [...t.centre], r: wheel.rim(t), angle: t.angle, sweep: sw, ...(t.real ? { at: [...t.at], axis: [...t.n] } : {}), left: hand(t.L), right: hand(t.R),
         work: c.j ? c.j.prog : null, along: c.broken ? c.share * all : null, paidTo: paid === null ? null : paid * all, lag,
+        otherTo: same ? (p.other ?? 0) * all : 0, otherNow: at === null ? 0 : Math.max(0, c.share - at) * all,
         ...(same && p.marks ? p.marks : { tookAt: null, letAt: null, letsBroken: 0, letsFixed: 0, fixedSeen: null }) };
     },
   };
