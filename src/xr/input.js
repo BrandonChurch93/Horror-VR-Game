@@ -15,8 +15,9 @@ import { XR } from './numbers.js';
 //   left trigger use, and hold it to fix a fault      left grip    take a thing; let go and it flies the way the hand was swinging
 //                (a fault of the table `fix.jobs` in numbers.js is not the trigger's: the left hand does what the map's words
 //                say at its piece, fix.js. A lever is gripped and lifted; a button is pushed in with the first finger and held;
-//                a tap or a dial is gripped and turned by the wrist; a wheel is gripped by both hands on its rim and turned)
-//   right grip   takes the rim of a wheel beside the left hand (fault J4); the flashlight stays in that hand. Nothing else
+//                a tap or a dial is gripped and turned by the wrist; a wheel is gripped on its rim and turned, by this hand alone:
+//                a trial, the lead's mail 915)
+//   right grip   may be closed on the rim of a wheel too (fault J4): it is never needed and earns nothing. Nothing else
 //   X            tablet up and down                     Y            the next camera, while the tablet is up
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
