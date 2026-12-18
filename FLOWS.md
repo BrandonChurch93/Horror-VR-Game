@@ -2559,3 +2559,55 @@ node tools/lib/tablet-watch-live.mjs "$GAME" "$visit"
 6. For clock readings use elapsed rule time, not a reformatting of the game's fractional hours. Compare the expected time to the session, the strip canvas and the composited pixels separately. The off-screen alphabet is for matching only. Every digit on the comparison sheet is a crop of what the game drew. A wrong number on just the screen or just the texture must fail. For the full night retain the separate 6 AM non-catch ending and the normal time on a catch.
 
 This is a local, instrumented sample. It does not establish a human playthrough, a headset result, sound output, frame rate or a fix. See [the camera and clock handoff](kit/mail/lead-930-tablet-watch.md).
+
+## Timing the office light through a power cut (lead 931)
+
+[QA 10](kit/09-QA-GAUNTLET.md) asks for 25 seconds of light and 45 seconds of rest at all sixteen switches. Test the room timer, the loss of building power and the explanation at the switch separately. The [old reading](kit/mail/night-builder-54.md) of 44.75 s is not an elapsed-time measurement: the [old checker](tools/human.mjs) counts the failed attempts, not the update on which the light comes back.
+
+### Recheck the saved inputs
+
+From Bash at the repo root, use the single job slot, check free space first and use the same read-only [production checkout](#loading-the-compiled-night-from-a-folder-lead-929). These tests are pinned to [8ecbec4](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61). Raw visits, predictions and reports live under ignored `out/work`, not in a fresh clone.
+
+```sh
+w=out/work
+GAME="$w/clean311-a"
+rules="$w/breaker313.json"
+timer="$w/light313-a"
+press="$w/trip313-a"
+idle="$w/idle313-a"
+node tools/lib/breaker-walk.mjs "$GAME" --controls
+node tools/lib/breaker-plan.mjs "$GAME"
+node tools/lib/breaker-read.mjs "$GAME" "$rules" "$timer" "$press" "$idle" --controls --strict
+```
+
+An evidence error exits 1. A valid run missing the power-loss explanation exits 2 in strict mode. Without `--strict`, zero means consistent records, not a fixed prompt. The verifier repeats the rules walk, checks each visit, and compares the two outage routes through the trip. It does not launch Chromium. Do not turn an early exit, a stale plan hash or a missing picture into a gameplay finding.
+
+### Record only when fresh evidence is needed
+
+Use new names throughout. Never overwrite a visit. Keep the three browser jobs sequential. Use the existing game harness for pointer lock, trusted mouse and keyboard events, an exact stop at each requested body step and the real render target.
+
+```sh
+rules="$w/breaker-new.json"
+timer="$w/timer-new"
+press="$w/power-press-new"
+idle="$w/power-wait-new"
+node tools/lib/breaker-walk.mjs "$GAME" --controls --report "$rules"
+node tools/lib/breaker-live.mjs "$GAME" timer "$timer"
+node tools/lib/breaker-live.mjs "$GAME" outage "$press"
+node tools/lib/breaker-live.mjs "$GAME" idle "$idle"
+```
+
+With either set of paths, build a report and its four pictures independently of the strict verdict:
+
+```sh
+report="$w/breaker-read-new.json"
+node tools/lib/breaker-read.mjs "$GAME" "$rules" "$timer" "$press" "$idle" --controls --report "$report"
+node tools/lib/breaker-plates.mjs "$report" "$timer" "$press" "$idle" "$w/breaker-sheets-new"
+```
+
+1. At the rules level, walk the navigation graph to each switch, without live creatures but with ordinary faults and distance checks. Press on every update after the automatic shutoff. Separately press on the exact cutoff, switch off by hand, cross between each ordered pair of corridor switches and try a distant switch. For a tripped supply, walk to each unlit switch, attempt to light it, fix J1 at the Plant room, then walk back. These are rules inputs, not sixteen browser visits.
+2. In the flat browser use normal actors, the 720 s night and Quest graphics. Walk from the desk for one second with the flashlight off, turn to switch 14 and press E. In the timer run, look back toward the Sculpture court through the cutoff, then turn back to the switch. Test immediately before and at the end of the rest. Switch off by hand and try again.
+3. On seed 14, turn on at 10 s and wait for the natural failure. Do not force a blackout. In one visit press E on the next two updates. In a separate visit leave the control alone and read the visible prompt at every update from the failure until one update past automatic shutoff. The switch position, available power and light actually reaching the room can differ. A red band alone is not an explanation in words.
+4. Measure elapsed game time from the callback timestamps. The first callback is at 0 s, not 0.25 s. Do not use the title's last render fraction, the screenshot duration, the alarm sounds or the game's stored deadline to decide that a timer passed. Match the same camera pose, switch band, prompts and event sequence at the photographed steps. The enlarged words come from the screen, not from a font approximation.
+
+This is an automated local check, not a physical Quest test, a real-time performance result or a human night. See [the timing and prompt handoff](kit/mail/lead-931-breaker.md).
