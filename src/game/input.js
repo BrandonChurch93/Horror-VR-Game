@@ -35,6 +35,9 @@
 // body.hidden, body.yaw, body.pitch, body.x, body.z.
 //
 // A source is { name, words, light, byHand, atEdge, start(seed), stop(), read(body, session) }: start at the start of a night, stop at its end.
+// R470: a source that takes over a night that is already on (game.setSource) is given start(seed, handoff), with
+// handoff = { flashlight, phase, phaseWas }: the body's flashlight and phase as they are, and the body's phase at the last read of
+// the source that leaves. It keeps the flashlight as it is given and does not start lit. With no handoff it is a new night.
 // `words` is optional: the names of its keys or buttons for the prompts and the title (WORDS below).
 // `light` is optional (R332): 'right' or 'left', or a function that gives one: the hand that holds the flashlight. A source whose
 // words are the bare word 'headset' gets the headset's lines for that way round of the hands (left out: the flashlight is in the
@@ -226,8 +229,10 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
     name: 'keyboard and mouse', get words() { return free ? 'keys, drag' : 'keys'; },
     // for tests: is the page free (R393), has it held the mouse, how often it was refused in a row
     get mouse() { return { free, can, had, refused: noes, locked: locked(), dragging: !!drag }; },
-    // a night starts with the flashlight on, the tablet down, standing
-    start() { on = true; drag = null; told = false; ask(); keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = true; tablet = false; crouch = false; cam = -1; click = false; clickWant = -1; phaseWas = 'free'; },
+    // a night starts with the flashlight on, the tablet down, standing. R470: a night taken over from another source (hand: the
+    // game's handoff) keeps the flashlight as the body has it, on or off, and the phase of the last read, so that the
+    // switching-off in hiding is neither missed nor made twice. F counts from the next press, as at the start of a night.
+    start(sd, hand) { on = true; drag = null; told = false; ask(); keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = hand ? !!hand.flashlight : true; tablet = false; crouch = false; cam = -1; click = false; clickWant = -1; phaseWas = hand ? hand.phaseWas ?? hand.phase ?? 'free' : 'free'; },
     stop() { on = false; drag = null; click = false; clickWant = -1; keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock?.(); },
     read(body) {
       const i = blankIntent();
