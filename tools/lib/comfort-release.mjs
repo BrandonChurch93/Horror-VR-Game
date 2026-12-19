@@ -32,8 +32,18 @@ export const measured={
   "manifest": "3723a0cc21ee2f6a04368f67c727c8169945611f31fb621a92a6cb0352f27c9e",
   "files": 130
 };
+// Lead 948. The zero-error production worker has a separate package pin.
+export const packed={
+  "game": "fc1b7bc4b97bf1951b2aa3f2de0c535c70f715cd",
+  "tree": "dd193219110ba74e57e6ec2b3e56b04541fb1e00",
+  "js": "bd54f4358c0e7884fc4ea952d61a4a25f651aad3df58298f3ef2ed8b2c448dde",
+  "asset": "assets/index-B1Vd_jU5.js",
+  "html": "7d188864566298176f263c15123fb6f9d009f7aa9d262c29d143f2a948fb9e5b",
+  "manifest": "e9d224403a12394ce3a3e4e92c931010abac833cd384e6fe4e0c3d59b2311500",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

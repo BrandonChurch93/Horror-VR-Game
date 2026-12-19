@@ -1,21 +1,27 @@
 // QA 21 only. Four independent cold loads of the same unaltered dist.
 // node tools/lib/static-night-live.mjs GAME root|nested desktop|quest NEW_DIR
 // Quest graphics on the same flat page (not a headset). Only the nested
-// visits take pictures. Only the root visits ask V8 for executed ranges.
+// visits take pictures. Only the root visits ask V8 for executed ranges
+// in the original study. Optional final argument for the R449 retest:
+// before | native | http | absent | throws. Every retest collects coverage.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {resolve,join} from 'node:path';
 import {gzipSync} from 'node:zlib';
-import {inspect,serve,admit,entry,mounts} from './static-night-package.mjs';
-import {sha,game,size} from './locker-night.mjs';
+import {inspect,serve,admit,mounts} from './static-night-package.mjs';
+import {sha,size} from './locker-night.mjs';
+import {inspectBuild} from './comfort-release.mjs';
+import {setup,observe,capture} from './packed-bank-observe.mjs';
 
-const [dir,where,tier,path,...extra]=process.argv.slice(2);
+const [dir,where,tier,path,scenario,...extra]=process.argv.slice(2);
 assert(['root','nested'].includes(where)&&['desktop','quest'].includes(tier)&&path&&!extra.length);
 const nested=where==='nested',mount=mounts[+nested],quest=tier==='quest';
-const {site,files,summary}=inspect(dir),{launch}=await site.load('tools/lib/harness.mjs');
-const dest=resolve(path),small={width:480,height:270};
-const query=quest?'?tier=quest':'',key=quest?'Digit6':'Digit3';
-const server=await serve(files,mount);
+const pkg=scenario?inspectBuild(dir):inspect(dir);
+const {site,files,summary}=pkg,{launch}=await site.load('tools/lib/harness.mjs');
+const {game}=summary,entry=site.asset,study=scenario?setup(pkg,scenario):null;
+const dest=resolve(path),small=study?{width:320,height:180}:{width:480,height:270};
+const query=quest?'?tier=quest':'',key=study?(quest?'Digit2':'Digit4'):(quest?'Digit6':'Digit3');
+const server=await serve(study?.files??files,mount);
 let browser,ctx,page,part='play';
 const record={where,tier,mount,manifest:summary.manifest,game,query,key,server:server.requests,network:[],allowed:[],
   blocked:[],sockets:[],workers:[],service:[],errors:[],console:[],samples:[],coverage:null,pictures:[],complete:false};
@@ -138,26 +144,43 @@ async function visit(){
   page.on('console',m=>{
     if(m.type()==='error')record.console.push([m.text(),local(m.location().url||'')]);
   });
-  if(!nested)await page.coverage.startJSCoverage();
+  if(study){
+    record.scenario=scenario;
+    const {makeBank}=await site.load('src/audio/bank.js');
+    await page.addInitScript(observe,{scenario,names:makeBank().names});
+  }
+  if(study||!nested)await page.coverage.startJSCoverage();
   const response=await page.goto(server.url+query,{waitUntil:'load',timeout:60000});
   assert.equal(response.status(),200);
   await deadline(()=>window.__game?.screen?.()?.starts?.key&&window.__sound?.facts().made);
   await page.evaluate(()=>window.__game.ready);
+  if(study)record.bank=await page.evaluate(()=>window.__qaReadCues());
   await page.mouse.move(small.width/2,small.height/2);
   await page.evaluate(listen);
   await sample('start');
-  if(!nested){
-    record.coverage=extractCoverage(await page.coverage.stopJSCoverage());
+  if(study||!nested){
+    const entries=await page.coverage.stopJSCoverage();
+    record.coverage=study?capture(entries,server.url+entry,files.get(entry).hash):extractCoverage(entries);
     console.log('V8 entries:',record.coverage.samples.map(f=>[f.name,f.count,f.head]));
+    if(study){
+      const {workers,events,rows,sameObjects}=record.bank;
+      console.log(scenario,'workers',workers,'stored',rows.length,'same objects',sameObjects,
+        'done',events.done,'errors',events.errors,'exceptions',events.exceptions);
+      checkpoint();
+      if(scenario!=='native'){
+        record.normalEnd={requests:server.requests.length,network:record.network.length,allowed:record.allowed.length};
+        return finish();
+      }
+    }
   }
   await page.evaluate(()=>window.__game.holdAt(0));
   await page.keyboard.press('Enter');
   await deadline(()=>window.__game.screen().phase==='night'&&window.__game.mouse().locked);
   await sample('office');
   await page.keyboard.press(key);await hold(6);
-  await sample('camera',nested);
+  await sample('camera',nested&&(!study||!quest));
   await page.keyboard.press('Tab');await hold(11);
-  await sample('lowered',nested&&!quest);
+  await sample('lowered',nested&&!quest&&!study);
   if(nested){
     // Through the west door on the initial heading. The ordinary keyboard
     // and pointer-lock handlers run. No setting a pose or changing a light.
@@ -165,9 +188,10 @@ async function visit(){
     await hold(14);await sample('threshold',!quest);await hold(17);
     await page.keyboard.up('KeyW');await page.keyboard.up('ShiftLeft');
     await sample('door');
-    await page.mouse.move(small.width/2+210,small.height/2-47);
-    await page.keyboard.press('KeyF');await hold(20);await sample('moon',true);
-    await page.keyboard.press('KeyF');await hold(23);await sample('beam',true);
+    const [dx,dy]=study?[146,-24]:[210,-47];
+    await page.mouse.move(small.width/2+dx,small.height/2+dy);
+    await page.keyboard.press('KeyF');await hold(20);await sample('moon',!study||quest);
+    await page.keyboard.press('KeyF');await hold(23);await sample('beam',!study||quest);
   }
   // End of ordinary play. The two delayed glove models do not load in a
   // flat session. Exercise the shipped loader separately and keep hidden.
@@ -180,6 +204,9 @@ async function visit(){
     return {before,left,right,after:hands.facts().loaded};
   });
   await sample('glove-check');
+  return finish();
+}
+async function finish(){
   record.storage=await ctx.storageState({indexedDB:true});
   record.stores=await page.evaluate(async()=>({
     local:localStorage.length,session:sessionStorage.length,

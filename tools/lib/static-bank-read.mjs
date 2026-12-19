@@ -12,7 +12,9 @@ import {N} from '../../src/audio/numbers.js';
 
 const eq=assert.deepEqual,hex=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
 const {names,rate}=makeBank();
-const raw=readFileSync(new URL('../../src/audio/bank-worker.js',import.meta.url));
+// This is a control from the pre-repair game, not the latest source file.
+// Keep the exact bytes pinned even when replaying it from a later checkout.
+const legacy=[632,'7b8840d67d0a49ff2165dd13fa625ccfb79bf6734639e018312c637ca6200353'];
 export function validateBank(r){
   eq([r.kind,r.game,r.manifest,r.version,r.base,r.seed,r.names,r.unbundled],
     ['isolated-bank',game,built,'8.4.2','./',N.seed,names,worker]);
@@ -30,8 +32,8 @@ export function validateBank(r){
   eq(r.inventory.toSorted(byName),r.inventory);
   for(const [key,len,hash] of r.inventory){
     assert(Number.isSafeInteger(len)&&len>0&&hex(hash));
-    if(key===worker)eq([len,hash],[raw.length,sha(raw)]);
-    if(key===r.bundled)assert(hash!==sha(raw)&&len>raw.length);
+    if(key===worker)eq([len,hash],legacy);
+    if(key===r.bundled)assert(hash!==legacy[1]&&len>legacy[0]);
   }
   const get=(key,dest)=>{
     const [,length,hash]=r.inventory.find(t=>t[0]===key);

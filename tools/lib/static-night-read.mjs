@@ -54,7 +54,7 @@ function bankOnly(p){
 
 // Do not infer the lighter downloads from a URL prefix. In particular the
 // mammoth's light copy lives beside rather than underneath its full model.
-async function rulesFor(p){
+export async function rulesFor(p){
   const load=name=>JSON.parse(p.site.read(name));
   const light=load('data/light.json'),full=load('data/statues.json');
   eq(sorted(Object.keys(light)),sorted(Object.keys(full)));
@@ -75,7 +75,7 @@ async function rulesFor(p){
   eq([time.BODY_PER_RULE,time.BODY_HZ,time.RULES_DT],[15,60,rules.dt]);
   eq(new Set(b.names).size,b.names.length);
   return {big,small,seed:show.seed,map,rules,bps:time.BODY_HZ,ratio:time.BODY_PER_RULE,
-    cues:b.names.length,rate:b.rate,source:p.files.get(entry).b.toString()};
+    cues:b.names.length,rate:b.rate,source:p.files.get(p.site.asset).b.toString()};
 }
 
 function coverage(c,{source,cues}){
@@ -102,19 +102,23 @@ function coverage(c,{source,cues}){
     yieldCount:c.samples[1].count};
 }
 
-function http(r,p,env,nested,quest){
+export function http(r,p,env,nested,quest,policy=null){
   const mount=mounts[+nested],query=quest?'?tier=quest':'';
+  const module=policy?.worker??worker,failed=policy?policy.failure:missing;
+  const sent=policy?.sent??true,lateKeys=policy?.titleOnly?[]:gloves;
   const omit=new Set([...gloves,...(quest?env.big:[])]);
-  const keys=[...p.files.keys()].filter(key=>!omit.has(key)).concat(sight,missing);
+  if(!sent)omit.add(module);
+  const keys=[...p.files.keys()].filter(key=>!omit.has(key)).concat(sight);
+  if(failed===missing)keys.push(missing);
   const url=k=>mount+(k==='index.html'?query:k);
-  const plan=keys.concat(gloves);
+  const plan=keys.concat(lateKeys);
   eq(r.normalEnd,{requests:keys.length,network:keys.length,allowed:keys.length});
   for(const name of ['blocked','errors','console','sockets','service'])eq(r[name],[],name);
-  eq(r.workers,[url(worker)]);eq(r.originCount,1);eq(r.fresh,empty);eq(r.storage,empty);
+  eq(r.workers,sent?[url(module)]:[]);eq(r.originCount,1);eq(r.fresh,empty);eq(r.storage,empty);
   eq(r.stores,{local:0,session:0,idb:0,cache:0});
-  eq(r.gloves,{before:false,left:true,right:true,after:true});
+  eq(r.gloves,policy?.titleOnly?undefined:{before:false,left:true,right:true,after:true});
   const origin='http://127.0.0.1';
-  const asset=k=>k===missing?{type:'text/plain',n:0,status:404,hash:sha(Buffer.alloc(0))}:
+  const asset=k=>k===failed?{type:'text/plain',n:0,status:404,hash:sha(Buffer.alloc(0))}:
     {type:p.files.get(k).type,n:p.files.get(k).b.length,status:200,hash:p.files.get(k).hash};
   const urls=new Map(plan.map(k=>[url(k),k]));
   for(const t of [r.server,r.allowed,r.network])eq(t.length,plan.length);
@@ -130,30 +134,34 @@ function http(r,p,env,nested,quest){
     for(const q of observed){
       const k=urls.get(q.url),a=asset(k);
       eq([q.key,q.status,q.method,q.rejected,q.type,q.hash,q.n],[k,a.status,'GET',null,a.type,a.hash,a.n]);
-      if(k===missing||k===worker)eq(q.dest,'worker');
+      if(k===missing||k===module)eq(q.dest,'worker');
     }
     for(const q of r.network.slice(start,end)){
       const k=urls.get(q.url),a=asset(k);
       eq([q.part,q.method,q.status,q.type,q.n,q.viaSW],[part,'GET',a.status,a.type,a.n,false]);
       const kind=k==='index.html'?'document':k.endsWith('.js')?'script':/\.(?:jpg|png)$/.test(k)?'image':'fetch';
       eq(q.kind,kind);
-      if(k===missing){
-        eq(q.failed,'net::ERR_ABORTED');assert(!q.finished);
+      if(k===failed){
+        // Chromium 159 distinguishes failure to fetch the worker itself
+        // from aborting an import inside a worker that already loaded.
+        eq(q.failed,k===module?'net::ERR_FAILED':'net::ERR_ABORTED');assert(!q.finished);
       }else{eq(q.finished,true);assert(!q.failed);}
     }
   }
   const play=r.server.slice(0,keys.length);
   eq(play[0].key,'index.html');
-  eq(play.filter(q=>q.status!==200).map(q=>q.key),[missing]);
+  eq(play.filter(q=>q.status!==200).map(q=>q.key),failed?[failed]:[]);
   const got=play.filter(q=>q.status===200);
   const late=r.server.slice(keys.length);
-  eq(sorted(late.map(q=>q.key)),sorted(gloves));
+  eq(sorted(late.map(q=>q.key)),sorted(lateKeys));
   return {requests:play.length,distinct:new Set(keys).size,success:got.length,
-    responseBytes:bytes(got),lateCount:late.length,lateBytes:bytes(late),failed:missing,
+    responseBytes:bytes(got),lateCount:late.length,lateBytes:bytes(late),failed,
     rejected:r.blocked.length,multiset:digest(sorted(keys))};
 }
 
-function play(r,env,nested,quest){
+// The R449 production retest supplies a fixed, independent shot plan.
+// No expectation may be taken from a recorded (potentially bad) visit.
+export function play(r,env,nested,quest,plan=null){
   const {map,rules,bps,ratio}=env,door=map.doors.find(d=>d.code==='D20'),start=map.start;
   eq([door.a,door.b],[start.room,'sculpture']);
   const yaw=Math.atan2(start.x-door.x,start.y-door.y);
@@ -163,19 +171,20 @@ function play(r,env,nested,quest){
     const d=distance(step);
     near(x,start.x-d*Math.sin(yaw),eps);near(z,start.y-d*Math.cos(yaw),eps);
   }
-  const n=quest?6:3,key='Digit'+n,last=nested?23:11;
+  const n=plan?.camera??(quest?6:3),key='Digit'+n,last=nested?23:11;
+  const look=plan?.look??[210,-47];
   const camera=map.cams[n-1];eq(r.key,key);
   const labels=['start','office','camera','lowered',...(nested?['threshold','door','moon','beam']:[]),'glove-check'];
   const boundaries=[undefined,0,6,11,...(nested?[14,17,20,23]:[]),last];
   eq(r.samples.map(s=>s.label),labels);eq(r.samples.map(s=>s.step),boundaries);
   const base=r.samples[1].page.steps;
-  const photos=nested?[...(quest?[]:['lowered','threshold']),'camera','moon','beam']:[];
+  const photos=plan?.photos??(nested?[...(quest?[]:['lowered','threshold']),'camera','moon','beam']:[]);
   eq(sorted(r.pictures.map(s=>s.label)),sorted(photos));
-  const small=[480,270,480,270],large=[size.width,size.height,size.width,size.height];
+  const small=plan?.small??[480,270,480,270],large=[size.width,size.height,size.width,size.height];
   for(const s of r.samples){
     const title=s.label==='start',tablet=s.label==='camera',after=s.label==='glove-check';
     eq([s.tier,s.mode,s.commit,s.seed,s.three,s.loc,s.lost,s.bots,s.speed,s.gloves],
-      [r.tier,'live',game.slice(0,7),env.seed,'187',r.mount+r.query,false,false,1,after]);
+      [r.tier,'live',(plan?.game??game).slice(0,7),env.seed,'187',r.mount+r.query,false,false,1,after]);
     eq(s.viewport,photos.includes(s.label)?large:small);
     eq([s.title,s.starts,s.phase,s.locked,s.night,s.tablet],[title,{click:title,key:title},title?'title':'night',!title,title?0:1,tablet]);
     const a=s.sound;
@@ -203,7 +212,7 @@ function play(r,env,nested,quest){
   const down=(v,s)=>['keydown',v,s],up=(v,s)=>['keyup',v,s],keyPair=(v,s)=>[down(v,s),up(v,s)];
   const keys=[...keyPair('Enter',0),...keyPair(key,0),...keyPair('Tab',6)];
   if(nested)keys.push(down('ShiftLeft',11),down('KeyW',11),up('KeyW',17),up('ShiftLeft',17),
-    ['mousemove',[210,-47],17],...keyPair('KeyF',17),...keyPair('KeyF',20));
+    ['mousemove',look,17],...keyPair('KeyF',17),...keyPair('KeyF',20));
   for(const e of inputs){
     assert(e.trusted&&!e.repeat);if(e.value!=='Enter')assert(e.locked&&e.phase==='night');
   }
@@ -223,7 +232,7 @@ function play(r,env,nested,quest){
     if(t.step<=17){near(t.yaw,yaw);near(t.pitch,0);}
   }
   if(nested){
-    const end=ticks.at(-1);near(end.yaw,yaw-0.0022*210);near(end.pitch,0.0022*47);
+    const end=ticks.at(-1);near(end.yaw,yaw-0.0022*look[0]);near(end.pitch,-0.0022*look[1]);
     for(const t of ticks.slice(17)){near(t.yaw,end.yaw);near(t.pitch,end.pitch);}
   }
   for(const f of r.pictures){
@@ -245,7 +254,7 @@ function test(r,index,p,env){
     play:play(r,env,nested,quest),coverage:nested?null:coverage(r.coverage,env)};
 }
 
-async function photos(folder,r){
+export async function photos(folder,r){
   const out={};
   for(const f of r.pictures){
     const data=read(join(folder,f.label+'.jpg'));

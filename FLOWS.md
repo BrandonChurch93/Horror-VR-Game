@@ -3492,3 +3492,71 @@ node tools/lib/probe-plates.mjs "$w" "$w/proof239-a" --read
 ```
 
 The sheet record gives each input digest, crop, placement, enlargement, caption band and JPEG checksum. Captions are outside game pixels. Only the title details are enlarged, using nearest neighbours. Check each JPEG at full size and phone width. New browser visits may have different timings; require consistency with each visit's own timestamps rather than rewriting a previous receipt.
+
+## Checking the sound worker in the packaged game (lead 948)
+
+This [R449 check](kit/mail/lead-948-packed-bank.md) separates successful background work from successful recovery on the page. Both paths can show a title and 216 cues. Neither proves that someone heard anything. This is a local part of [QA 21](kit/09-QA-GAUNTLET.md), not a site release, timing benchmark or headset test.
+
+### Prepare the two production directories
+
+Use the tools from this records commit, not from the older checkouts. Keep the [earlier failing audit](#loading-the-compiled-night-from-a-folder-lead-929) and [its control package](kit/mail/lead-929-static-night.md). The two builds for this comparison are the previous game at `530048b18b8f6b8569e7152b405a6eb2fdb5c905` and Sound 30 at `fc1b7bc4b97bf1951b2aa3f2de0c535c70f715cd`. Each needs its own unchanged production directory. The intermediate records commit changed no game inputs.
+
+For a new checkout use a fresh directory, no extra textures or distance table and no previous dependencies or output. Set local Git `core.abbrev` to 7 before the build: Vite embeds the short commit in the script. Check `git rev-parse --short HEAD`; an extra digit changes the script, file name, index and manifest. From each checkout root run `npm ci --offline --no-audit --no-fund` with a populated cache and `npm run build`. Do not serve from the checkout, add the missing module by hand or use a server that returns HTML for a missing script. Run one job at a time with the disk guard. Retain the old and new outputs and outputs of previous runs.
+
+```bash
+w=out/work
+old="$w/trial329"; new="$w/trial330"
+ref="$w/bank323-a.json"
+node tools/lib/comfort-release.mjs "$old"
+node tools/lib/comfort-release.mjs "$new"
+node tools/lib/static-bank-read.mjs "$ref" b4b8f26f700764c8c11263acca192a492010c6a92fd85a638456881b56cf597c --controls
+```
+
+If the last file is unavailable, recreate it using `node tools/lib/static-bank.mjs "$w/clean311-a" "$w/check-bank.json"` on the **original** `8ecbec4` control in the same browser, and set `ref` to the result. The old control must still fail as a game. Its isolated, page-only visit supplies a separate reference for every cue. Do not repoint the old failure tests at the new worker.
+
+### Collect only missing observations
+
+The following names refer to the retained run. Use unused folders for any new visits and update the reader arguments to match. Run the first command once to compare all files and exercise injected constructors, including repeated signals and a partial result followed by an error. The next four commands play the game. The last four stop at the title.
+
+```bash
+site="$w/site330"
+node tools/lib/packed-bank-package.mjs "$old" "$new" "$w/http330.json"
+node tools/lib/static-night-live.mjs "$new" root desktop "$site-root-desktop" native
+node tools/lib/static-night-live.mjs "$new" root quest "$site-root-quest" native
+node tools/lib/static-night-live.mjs "$new" nested desktop "$site-nested-desktop" native
+node tools/lib/static-night-live.mjs "$new" nested quest "$site-nested-quest" native
+node tools/lib/static-night-live.mjs "$old" nested quest "$site-before" before
+node tools/lib/static-night-live.mjs "$new" nested quest "$site-http" http
+node tools/lib/static-night-live.mjs "$new" nested quest "$site-absent" absent
+node tools/lib/static-night-live.mjs "$new" nested quest "$site-throws" throws
+```
+
+The server allows one loopback origin at either `/` or `/portfolio/Horror%20VR%20Game/`. It serves the directory index and the actual files, without a development server. Only the `http` control omits the worker from the temporary response map. The other two new controls make the constructor unavailable or refuse creation in their own disposable page. No game file changes. A worker error is expected in the first two negative tests, not if creation was impossible.
+
+`packed-bank-observe.mjs` registers listeners before forwarding the actual seed to the native worker and observes writes to the cue cache. It does not supply a cue or call the bank's lazy getter. Require one trusted reply per cue in order, the same objects in the cache, then one completion. Compare each channel's byte digest and length as well as gain, duration, loop flag and name. V8 entry counts from the pinned main script independently identify the message handler, error, fallback, page generator and ready callback. The observation changes the workload. Do not use it to estimate speed.
+
+### Read the evidence without a browser
+
+```bash
+site="$w/site330"
+visits=("$site-root-desktop" "$site-root-quest" "$site-nested-desktop" "$site-nested-quest"
+        "$site-before" "$site-http" "$site-absent" "$site-throws")
+node tools/lib/packed-bank-read.mjs "$old" "$new" "$w/http330.json" "$ref" "${visits[@]}" --controls
+```
+
+On first creation only, add `--report "$w/read330.json"`. Check the saved file against the digest printed by a second read. Require no fallback on the four clean visits, exactly one on every negative visit and a single ready callback in all eight. Match the expected GET list independently to the server, request filter and browser reports. Check status, MIME type, length, digest, storage, errors, WebSockets and the two later glove requests. The duplicate sight-table load counts twice.
+
+The nested runs use real keyboard and pointer-lock events with holds, not supplied player positions. Select Camera 4 on desktop and Camera 2 on flat Quest graphics, lower the tablet, run through D20, turn and press F twice. Verify positions and requested movement cues independently of the view. Capture the desktop camera and doorway, then the two Quest graphics views at the same pose. The test does not claim the two camera rooms are the same.
+
+```bash
+node tools/lib/packed-bank-plates.mjs "$w/read330.json" "${visits[2]}" "${visits[3]}" "$w/proof240-a"
+node tools/lib/packed-bank-plates.mjs "$w/read330.json" "${visits[2]}" "${visits[3]}" "$w/proof240-a" --verify
+```
+
+Use only the second command on existing sheets. It remakes the pictures in memory and checks the JPEGs, captions, source hashes and selection record. Only the tablet is enlarged, by doubling each pixel. Leave the three full frames at their original exposure and size. Inspect every image at full size and phone width before delivery.
+
+### Check whether a difference comes from the packaging change
+
+Run `node tools/lib/packed-bank-read.mjs --engines "$old" "$new" "$ref"` separately. In Node, regenerate the stand-ins from both releases and compare all rows and assigned levels exactly. Then compare the common result to the earlier Chromium page record. Require identical names, order, loop flags, durations and channel lengths. Report unequal gains and channel hashes, including any overlap. A different hash alone says nothing about the size or audibility of a sample difference.
+
+Use the browser for both the game's reference recording and the offline stem check. The current offline path uses `OfflineAudioContext` in a browser, even when a Node script starts the job. Keep the browser version, seeds, cue files and clock fixed. Do not substitute Node-generated samples or use a cross-runtime mismatch to excuse a same-browser change.
