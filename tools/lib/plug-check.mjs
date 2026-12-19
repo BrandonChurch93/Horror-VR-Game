@@ -9,7 +9,9 @@ import {sha,digest} from './locker-night.mjs';
 import {walker} from './shelter-route.mjs';
 import {reading} from './fault-route.mjs';
 import {sequence} from './plug-path.mjs';
-import {signalled} from './comfort-release.mjs';
+import {swing} from './arc-path.mjs';
+import {arcWork,arcContact} from './arc-check.mjs';
+import {signalled,pulled} from './comfort-release.mjs';
 import {replies,timeline,samePose} from './mist-check.mjs';
 import {decode} from './mist-save.mjs';
 import {courtSHA,verifyWood,support} from './pa-wood.mjs';
@@ -35,8 +37,9 @@ const pay={
 // inferred from the photos. The observer is not allowed to supply "use".
 export function reference(plan,test){
   const {m,row,commands}=plan,{s,b,step}=walker(m,row.seed),trace=[];
-  const before=plan.release===signalled,counts=[...opening,...pay[test][before?'old':'now']];
-  const end=test==='late'?3063:3135;
+  const hinge=test==='arc',before=plan.release===(hinge?pulled:signalled);
+  const counts=hinge?arcWork(before):[...opening,...pay[test][before?'old':'now']];
+  const end=hinge?3299:test==='late'?3063:3135;
   s.onStep(()=>trace.push(reading(s)));
   for(const c of commands.slice(0,row.shots.ready))step({...c,screen:c.tablet});
   eq(b.steps,2714);eq(b.focus.o.code,'J9');
@@ -69,7 +72,8 @@ export function controller(a,ref){
   for(let i=0;i<=16;i++){
     same(path[0].points[i],arc(i/16));same(path[1].points[i],socket(i*7.5));
   }
-  eq(a.inputs,sequence(test));
+  const hinge=test==='arc';
+  eq(a.inputs,hinge?swing():sequence(test));
   const all=h.hand,observed={};
   eq(all.slice(0,3).map(s=>[s.tag,s.k,s.n,s.asked]),[
     ['calibrate',2715,1,null],['calibrate',2716,1,null],['align',2731,15,null]]);
@@ -95,12 +99,15 @@ export function controller(a,ref){
     if(!u){eq([x.grab,x.held,x.use],[false,[false,false],false]);continue;}
     eq([tag,x.n,x.grab],[u.tag,u.steps,u.down]);
     const leaf=u.part==='leaf',at=leaf?arc(u.mm):socket(u.mm);
+    if(u.rise)at[1]+=u.rise/1000;
     same(x.asked,at);same(x.grip,at);error=Math.max(error,1000*dist(x.grip,at));
-    eq(x.held,[u.down&&leaf,u.down&&!leaf&&!done],tag+' held');
+    const miss=hinge&&(['miss','pass'].includes(tag)||(before&&tag==='swing4'));
+    eq(x.held,[u.down&&leaf&&!miss,u.down&&!leaf&&!done],tag+' held');
     if(!u.down||done)eq(x.use,false,tag);
     assert(!Object.hasOwn(observed,tag));observed[tag]=x;
   }
   eq(k,end);
+  if(hinge)return arcContact(observed,ref,all.length,error);
   const q=observed,start=snap?q.again:q.grip;
   eq([q.door.worked,q.swing4.worked,q.open.worked,q.open.held],[0,1,1,[false,false]]);
   if(snap){

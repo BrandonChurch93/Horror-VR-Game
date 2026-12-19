@@ -1,4 +1,4 @@
-// Lead 960. Only label strips are drawn here. Use the complete game
+// Leads 960 and 961. Only label strips are drawn here. Use the complete game
 // frames, never raise the exposure or paint over the image. No projection
 // of the second eye; both halves come from the recorded XR framebuffer.
 // node tools/lib/plug-plates.mjs out/work/witness342.json OUT [read]
@@ -8,7 +8,8 @@ import {readFileSync as read,writeFileSync as write,readdirSync,mkdirSync,statfs
 import {join,resolve,dirname,basename} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import sharp from 'sharp';
-import {signalled,pulled} from './comfort-release.mjs';
+import * as pins from './comfort-release.mjs';
+import {arcPlates} from './arc-plates.mjs';
 import {decode} from './mist-save.mjs';
 import {sha} from './locker-night.mjs';
 import {gl} from './xr-edge-pair.mjs';
@@ -18,8 +19,10 @@ const home=resolve('out/work'),cfg=JSON.parse(read('config/showcase.json'));
 assert(out&&!args.length&&(!mode||mode==='read'));
 for(const p of [source,out])eq(dirname(resolve(p)),home);
 const data=read(source),pair=JSON.parse(data);
-eq([pair.old,pair.game,pair.tree],[signalled.game,pulled.game,pulled.tree]);
-eq([pair.totals.sessions,Object.keys(pair.pairs).length,pair.guards.length],[10,5,48]);
+const hinge=pair.old===pins.pulled.game;
+const before=hinge?pins.pulled:pins.signalled,after=hinge?pins.swung:pins.pulled;
+eq([pair.old,pair.game,pair.tree],[before.game,after.game,after.tree]);
+eq([pair.totals.sessions,Object.keys(pair.pairs).length,pair.guards.length],hinge?[14,7,88]:[10,5,48]);
 const quality=cfg.status.jpgQuality,width=1280;
 const proofs={match:sha(data),game:pair.game,quality,records:{},pictures:[]};
 sharp.cache(false);
@@ -33,7 +36,7 @@ function store(name,b){
 const records=new Map();
 function session(key){
   if(!records.has(key)){
-    const v=pair.visits[key],pin=key.startsWith('old-')?signalled:pulled;
+    const v=pair.visits[key],pin=key.startsWith('old-')?before:after;
     eq(dirname(resolve(v.dir)),home);
     const b=read(join(v.dir,'session.json.gz'));
     eq(sha(b),v.session);proofs.records[key]=v.session;
@@ -116,6 +119,9 @@ function page(n,caption){
 }
 // One pair of eyes on each line. The paired keyboard pictures are
 // 640 x 360 each. Nothing is scaled, cropped, brightened or redrawn.
+if(hinge)await arcPlates(page);
+else await plugPlates();
+async function plugPlates(){
 const left='new-left-late',right='new-right-snap';
 {
   const p=page(770,'Still left grip before and after the fix, then a 60 mm pull in emulated VR');
@@ -146,6 +152,7 @@ const left='new-left-late',right='new-right-snap';
   p.label('Holding E   /   46.00 s','Clear tablet   /   48.50 s',{h:60,two:true});
   await p.row(['new-key','half',2761,46,1],['new-key','clear',2911,48.5,2]);
   await p.done();
+}
 }
 const proof=Buffer.from(JSON.stringify(proofs,null,2)+'\n');
 store('record.json',proof);

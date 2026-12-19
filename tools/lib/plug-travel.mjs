@@ -1,4 +1,4 @@
-// node tools/lib/plug-travel.mjs CHECKOUT inspect|verify [RECORD.json]
+// node tools/lib/plug-travel.mjs CHECKOUT inspect|verify|read [RECORD.json [arc]]
 // Independent contact-level test. The input has already been assigned
 // to the working glove. This does NOT simulate a headset or test button
 // mapping; plug-live does that separately. No placement or forced job.
@@ -12,15 +12,18 @@ import * as pins from './comfort-release.mjs';
 import {sha,digest} from './locker-night.mjs';
 import {walker} from './shelter-route.mjs';
 import {plan} from './pa-check.mjs';
+import {sweeps} from './arc-travel.mjs';
 
 const [dir,mode,file,...extra]=process.argv.slice(2),eq=assert.deepEqual;
 const root=resolve(dir);
-eq(dirname(root),resolve('out/work'));eq(extra,[]);
+const hinge=extra[0]==='arc';
+eq(dirname(root),resolve('out/work'));eq(extra,hinge?['arc']:[]);
 assert(['inspect','verify','read'].includes(mode));
 if(file)eq(dirname(resolve(file)),resolve('out/work'));
 const id=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
 const v=pins.pins(id),prior=v===pins.signalled;
-assert(prior||v===pins.pulled);
+const corrected=v===pins.swung;
+assert(hinge?(v===pins.pulled||corrected):(prior||v===pins.pulled));
 const {row,m,commands}=await plan(dir,v);
 const server=await createServer({root,configFile:false,publicDir:false,appType:'custom',logLevel:'error',
   server:{middlewareMode:true,watch:null,hmr:false},optimizeDeps:{noDiscovery:true}});
@@ -99,7 +102,7 @@ try{
     }
     function mark(name,want){
       const p=fix.state().pieces.J9;
-      const row=[name,j.prog,j.fixedAt>=0,p.parts[1].held];
+      const row=[name,j.prog,j.fixedAt>=0,p.parts[label.startsWith('arc-')?0:1].held];
       milestones.push(row);
       if(want!==null&&(want!==j.prog||(want===2)!==(j.fixedAt>=0)))failures.push([per,label,name,j.prog,want]);
     }
@@ -113,6 +116,7 @@ try{
     start();
     const api={take,pull,pause,wait,mark,stay,contact,open,start,
       key(n){fix.hide();stay(n,null,true,'keys');draw(1);},
+      grip(x){eq(fix.state().pieces.J9.parts[0].held,x,label+' door contact');},
       held(x){eq(fix.state().pieces.J9.parts[1].held,x);}};
     body(api);
     results.push({per,label,night,milestones,ticks});
@@ -120,7 +124,7 @@ try{
   }
   for(const per of [1,5]){
     exercise(per,'door-only',({stay,mark})=>{
-      stay(17,arc(0),false);stay(120,arc(0));mark('still',.25);
+      stay(17,arc(0),false);stay(120,arc(0));mark('still',corrected?0:.25);
     });
     // On the 120 mm slide there are four equal, indivisible rules
     // updates. A genuine stroke may round to the nearer update; it
@@ -169,6 +173,7 @@ try{
       open();take(0);pull(0,120,60);wait(60);mark('first',2);
       start();open();take(100);wait(120);mark('second',1);
     });
+    if(hinge)sweeps({per,exercise,arc,xyz});
   }
 }finally{await server.close();}
 m.pkg.site.clean();
@@ -182,6 +187,11 @@ if(mode!=='inspect'){
   if(prior){
     for(const key of ['distance-1','distance-91','late-100','crosswise','tremble','repeat','snap','restart']){
       for(const per of [1,5])assert(failures.some(x=>x[0]===per&&x[1]===key),key);
+    }
+  }else if(hinge&&!corrected){
+    assert(failures.every(x=>x[1].startsWith('arc-')));
+    for(const label of ['degrees-0','degrees-1','late','vertical','radial','jitter','snap','restart']){
+      for(const per of [1,5])assert(failures.some(x=>x[0]===per&&x[1]==='arc-'+label),label);
     }
   }else eq(failures,[]);
   if(mode==='verify'){

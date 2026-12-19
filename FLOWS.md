@@ -4299,3 +4299,56 @@ run_plug plug-plates "$w/witness342.json" "$w/proof252-a" read
 [The controller sequence](tools/lib/plug-path.mjs) sets the two inputs. [The reader](tools/lib/plug-check.mjs) independently reconstructs the grip path and rules times, not just the last colour. The rules consume the last completed body input before polling the next one. Step 3000 in a hand record does not mean that the callback labelled 3000 has already happened. Keep the early, incorrect timing predictions apart from the recordings.
 
 [The contact test](tools/lib/plug-travel.mjs) checks the four travel thresholds on both sides, lateral motion, repeated stretches, handoff to E and a second night. Its door-only row records a known failure on these revisions. A later change to the door must preserve this control and demonstrate the correction in a new comparison. Do not carry the expected quarter second from a stationary door squeeze into a new acceptance test.
+
+## Swinging the PA door with either glove (lead 961)
+
+Test the temporary handle, not the fixed oak behind it. Start with the [previous plug test](#testing-the-pa-plug-after-a-real-hand-swing-lead-960) and its clean production checkout `pulled`. The comparison build is `swung`. Both are pinned in [comfort-release](tools/lib/comfort-release.mjs). For each hand start a fresh night on seed 54. Reach J9 on foot from the desk by way of J4. Let the other hand carry the flashlight.
+
+Use [the recorded comparison](kit/mail/lead-961-arc.md#what-happened-in-both-eyes) to check intermediate steps. In the full swing test, both versions finish at 53.75 s. A check of the finish time alone cannot detect the two incorrect payments.
+
+1. At step 2714, face the closed cupboard. Check that the PA failed at 29 s without forcing it. Close the grip 121 mm above the handle. Keep it closed and come down to the handle. This is a miss, not a hold.
+2. Release, then take the handle. Check the grip was accepted, and keep the hand at the same point for 120 steps. At step 2882 expect the full two seconds remaining. Move up 150 mm and back without changing angle. No work.
+3. Release. Move the open hand 22.5° along the path. Close, wait one second, then return to the start. Both the wait and the return must leave the timer alone. The previous game paid once at the first grip and again at this later one.
+4. Swing to 22.5°, then 45°. Go back to 22.5° and forward to 45° again. Release, retake at 45° and hold still for one second. Expect half a second of work throughout the reversal, repeat and retake. Continue to 67.5° and 90°. Expect one second of door work, not a completed repair.
+5. Let go, take the plug at the socket, pull in four 30 mm steps, hold, release. The signal should turn green. Repeat the earlier late and interrupted plug pulls on both hands and the separate two-second E repair on flat Quest graphics. Compare the rules, not just the final light.
+
+### Reproducing the door comparison
+
+The [input sequence](tools/lib/arc-path.mjs), [independent expected times](tools/lib/arc-check.mjs), [angle and contact tests](tools/lib/arc-travel.mjs) and [picture selections](tools/lib/arc-plates.mjs) are separate. Use the same browser and IWER version as the previous visits. Supply the previous four corrected plug visits, their saved image bases and the keyboard control from lead 960. The earlier fixture for the keyboard comparison is `pa341-new-quest-b`. Use empty destination paths. Hold the single project slot. Check free space before each call. Run in order, not in parallel.
+
+```sh
+set -euo pipefail
+w=out/work; a=$w/trial342; b=$w/trial343
+run_arc() {
+  test "$(df -Pk . | awk 'END {print $4}')" -gt 2101248 || return 1
+  node "tools/lib/$1.mjs" "${@:2}"
+}
+before=$(git -C "$a" rev-parse HEAD); after=$(git -C "$b" rev-parse HEAD)
+run_arc comfort-release "$a"
+run_arc comfort-release "$b"
+for hand in left right; do
+  run_arc plug-live "$a" "$hand" arc "$w/plug343-old-$hand-arc" "$before"
+done
+old=("$w"/plug343-old-{left,right}-arc "$w"/plug342-new-{left,right}-late "$w"/plug342-new-{left,right}-snap)
+run_arc plug-audit --arc "$a" - inspect - "${old[@]}"
+run_arc plug-travel "$a" verify "$w/contact343-old.json" arc
+run_arc plug-travel "$b" verify "$w/contact343-new.json" arc
+now=()
+for motion in arc late snap; do
+  for hand in left right; do
+    path="$w/plug343-new-$hand-$motion"
+    run_arc plug-live "$b" "$hand" "$motion" "$path" "$after" "${old[${#now[@]}]}"
+    now+=("$path")
+  done
+done
+keys=("$w/plug342-new-key" "$w/plug343-new-key")
+run_arc pa-live "$b" quest "${keys[1]}" "$after" "$w/pa341-new-quest-b"
+run_arc plug-audit --arc "$a" "$b" write "$w/witness343.json" "${old[@]}" "${now[@]}" "${keys[@]}"
+run_arc plug-audit --arc "$a" "$b" read "$w/witness343.json"
+run_arc plug-plates "$w/witness343.json" "$w/proof253-a"
+run_arc plug-plates "$w/witness343.json" "$w/proof253-a" read
+```
+
+The original and new visits are recorded independently. Only after reading both eyes from the new frame may [the storage helper](tools/lib/mist-save.mjs) share identical lossless bytes. Never edit an image in place. A difference record needs its exact base. If a session stops without a complete record, retain the failed directory separately and do not use it as a control.
+
+The left and right paths test the assigned controller in an emulated headset. The one- and five-step contact tests begin after hand assignment. They check the four half-count boundaries, just below, at and just above each one. They do not measure physical tracking, clearance against wood or headset performance.

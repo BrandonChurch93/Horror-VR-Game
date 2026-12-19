@@ -170,8 +170,18 @@ export const pulled={
   "manifest": "3b43b86d5ee6751c7cef1c621136a5b453a0d8c870922c112ec6eea1baee1e46",
   "files": 130
 };
+// Lead 961. Same stand-in door, but credit follows a swing, not a squeeze.
+export const swung={
+  "game": "8bb7a60db2aa5762587d13f4ef7d20d01c2a577d",
+  "tree": "8e5c1157b45c44f9c8d7d0f292f8d410f335c007",
+  "js": "302045f987f8512e6d0618130b1420eb92cd6e887f6f6bf3313d1a9e80096030",
+  "asset": "assets/index-CeGH7U3m.js",
+  "html": "dc1e5a75ee386adf607449bf345ac39a07696b196927121f1cab98463cc10bc2",
+  "manifest": "eeaa863dd2b282608b30d32d7c15269b9178f9fb97c66509e3b706be54c2d27a",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

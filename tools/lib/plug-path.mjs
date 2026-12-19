@@ -75,6 +75,7 @@ export async function grips({hand,period}){
   d.act=async a=>{
     tag=a.tag;
     asked=a.part==='leaf'?F.wayAt(leaf,a.mm):F.wayAt(slide,a.mm/(1000*slide.length));
+    if(a.rise)asked[1]+=a.rise/1000;
     F.put('grip',...asked);C.setButtonValueImmediate('squeeze',Number(a.down));
     const s=await wrap(a.steps),q=d.hand(s);
     check(Math.hypot(...q.grip.map((x,i)=>x-asked[i]))<.0005,'grip missed '+tag);

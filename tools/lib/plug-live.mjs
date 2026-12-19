@@ -1,4 +1,4 @@
-// node tools/lib/plug-live.mjs CHECKOUT left|right late|snap OUT [REVISION [ORIGINAL_LATE]]
+// node tools/lib/plug-live.mjs CHECKOUT left|right late|snap|arc OUT [REVISION [CONTROL_DIR]]
 // R454. Live title, walk and XR input. Only read game state; drive IWER,
 // not the player's body, the job, the level, or the drawing of its pieces.
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import {resolve,dirname} from 'node:path';
 import {gzipSync,gunzipSync} from 'node:zlib';
 import {launch} from './harness.mjs';
 import {serve,admit} from './static-night-package.mjs';
-import {signalled,pins} from './comfort-release.mjs';
+import {signalled,pulled,pins} from './comfort-release.mjs';
 import {reading} from './fault-route.mjs';
 import {plan} from './pa-check.mjs';
 import {sha,digest} from './locker-night.mjs';
@@ -18,10 +18,12 @@ import {store} from './mist-save.mjs';
 import {installHand} from '../xrfixdo.mjs';
 import {paPage} from './pa-page.mjs';
 import {grips,sequence} from './plug-path.mjs';
+import {swing} from './arc-path.mjs';
 
 const [dir,hand,test,out,id=signalled.game,original,...extra]=process.argv.slice(2),eq=assert.deepEqual;
 const release=pins(id);
-assert(!extra.length&&['left','right'].includes(hand)&&['late','snap'].includes(test));
+assert(!extra.length&&['left','right'].includes(hand)&&['late','snap','arc'].includes(test));
+if(test==='arc')assert(id!==signalled.game);
 for(const path of [dir,out])eq(dirname(resolve(path)),resolve('out/work'));
 const {m,row,commands}=await plan(dir,release),{hz,pkg,period}=m,{shots}=row;
 eq([hz,period,row.seed,row.code],[60,15,54,'J9']);
@@ -33,14 +35,21 @@ eq(sha(read('tools/xrfixdo.mjs')),sha(pkg.site.read('tools/xrfixdo.mjs')));
 // For the same glove, the two earliest frames should be identical.
 // Save a second copy only of changed bytes. All frames are still read
 // from the new framebuffer, and all RGB hashes checked independently.
+let reuseIdentical=false;
 if(original){
   eq(dirname(resolve(original)),resolve('out/work'));
   const b=JSON.parse(gunzipSync(read(resolve(original,'session.json.gz'))));
-  eq([b.test,b.hand,b.release,b.errors,b.query,b.size],['late',hand,signalled,[],query,size]);
-  eq(Object.values(b.files).filter(f=>!f.from).map(f=>f.path),['swing2.webp','open.webp']);
+  if(b.release.game===pulled.game){
+    eq([b.test,b.hand,b.release,b.errors,b.query,b.size],[test,hand,pulled,[],query,size]);
+    assert(id!==pulled.game);reuseIdentical=true;
+  }else{
+    assert(test!=='arc');
+    eq([b.test,b.hand,b.release,b.errors,b.query,b.size],['late',hand,signalled,[],query,size]);
+    eq(Object.values(b.files).filter(f=>!f.from).map(f=>f.path),['swing2.webp','open.webp']);
+  }
 }
 mkdirSync(out);
-const storage=store(out,original),srv=await serve(pkg.files,'/'),errors=[],frames=[],browser=await launch();
+const storage=store(out,original,{reuseIdentical}),srv=await serve(pkg.files,'/'),errors=[],frames=[],browser=await launch();
 const record={release,hand,test,query,size,version:browser.version(),device:sha(iwer),
   row,commands:digest(commands),errors,frames,requests:srv.requests,files:storage.files};
 console.log('Plug walk',test,hand,release.game,row.seed,row.shots,row.stats.metres);
@@ -78,13 +87,14 @@ try{
   await p.evaluate(n=>window.__court.advanceXR(n),shots.ready-shots.red);
   await installHand(p,height,hand==='right');
   record.path=await p.evaluate(grips,{hand,period});
-  record.inputs=sequence(test);
+  record.inputs=test==='arc'?swing():sequence(test);
   for(const action of record.inputs){
     const move=await p.evaluate(a=>window.__court.act(a),action);
     if(!action.photo)continue;
     const {url,...obs}=await p.evaluate(eyes),prefix='data:image/png;base64,';
     assert(url.startsWith(prefix));
-    const {rgb,...im}=await storage.save(action.tag,Buffer.from(url.slice(prefix.length),'base64'),'open');
+    const {rgb,...im}=await storage.save(action.tag,Buffer.from(url.slice(prefix.length),'base64'),
+      test==='arc'?'grip':'open');
     eq([im.width,im.height],[size.width,size.height]);eq(errors,[]);
     eq(obs.gl,[gl(rgb,640,0),gl(rgb,640,1)]);
     const s=obs.state,x=s.xr;

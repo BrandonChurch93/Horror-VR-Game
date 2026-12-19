@@ -1,7 +1,9 @@
-// node tools/lib/plug-audit.mjs OLD NEW write|read FILE DIRECTORY ...
+// node tools/lib/plug-audit.mjs [--arc] OLD NEW write|read FILE DIRECTORY ...
 // Order: old late L R, old snap L R, new late L R, new snap L R,
 // then the original and new keyboard visits. "read" takes no directories.
 // A prefix is allowed only in "inspect" mode and cannot produce a receipt.
+// With --arc the control is the fixed plug build. Insert the L R arc
+// visits before each build's L R late and snap plug visits.
 import assert from 'node:assert/strict';
 import {readFileSync as read,writeFileSync as write,statfsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
@@ -11,16 +13,18 @@ import {plan,visit as keys} from './pa-check.mjs';
 import {controller,rules,reference,visit} from './plug-check.mjs';
 import {delta} from './case-meter.mjs';
 
-const [oldGame,game,mode,file,...args]=process.argv.slice(2),eq=assert.deepEqual;
+const hinge=process.argv[2]==='--arc';
+const [oldGame,game,mode,file,...args]=process.argv.slice(hinge?3:2),eq=assert.deepEqual;
+const tests=hinge?['arc','late','snap']:['late','snap'],count=tests.length*4+2;
 const survey=mode==='inspect',check=mode==='read',home=resolve('out/work');
 assert(survey||check||mode==='write');if(check)eq(args,[]);
 const inputs=check?JSON.parse(read(file)).inputs:args;
 eq(new Set(inputs.map(v=>resolve(v))).size,inputs.length);
-assert(survey?inputs.length>0&&inputs.length<=10:inputs.length===10);
+assert(survey?inputs.length>0&&inputs.length<=count:inputs.length===count);
 for(const v of [oldGame,game,file,...inputs])if(v!=='-')eq(dirname(resolve(v)),home);
-const old=await plan(oldGame,builds.signalled);
-const now=game==='-'?null:await plan(game,builds.pulled);
-if(!survey||inputs.length>4)assert(now);
+const old=await plan(oldGame,hinge?builds.pulled:builds.signalled);
+const now=game==='-'?null:await plan(game,hinge?builds.swung:builds.pulled);
+if(!survey||inputs.length>tests.length*2)assert(now);
 if(now){
   eq(now.row,old.row);eq(now.trace,old.trace);eq(now.commands,old.commands);
   eq(now.m.xr.fix,old.m.xr.fix);
@@ -37,6 +41,7 @@ const record=(key,v)=>{
 const bad=(key,fn)=>{assert.throws(fn,undefined,key);guards.push(key);};
 const measure=a=>a.history.hand.map(s=>[s.tag,s.k,s.n,s.grab,s.grip,s.xyz,s.body,s.lightAt]);
 function match(a,b){
+  const arc=a.a.test==='arc',unchanged=hinge&&!arc;
   eq(a.a.query,b.a.query);eq(a.a.inputs,b.a.inputs);eq(a.a.device,b.a.device);
   eq(a.a.entry,b.a.entry);eq(a.a.path,b.a.path);
   eq(measure(a.a),measure(b.a),'actual controllers are not matched');
@@ -44,20 +49,35 @@ function match(a,b){
     const g=b.rows[key];
     eq(f.eyes,g.eyes,key);
     for(const attr of ['pose','views','beam','torch','tablet','t','k'])eq(f.state[attr],g.state[attr],key+' '+attr);
-    if(['swing2','open','grip'].includes(key))eq(g.raw,f.raw,'changed before moving the plug at '+key);
+    if(unchanged||(arc?['grip','open','out2','end','release']:['swing2','open','grip']).includes(key))
+      eq(g.raw,f.raw,'unexplained change at '+key);
   }
   const changed={};
-  for(const tag of ['open','grip','park','end','release']){
+  for(const tag of arc?Object.keys(a.rows):['open','grip','park','end','release']){
     changed[tag]=[0,1].map(e=>delta(a.rows[tag],e,a.pixels[tag],b.pixels[tag]).changed);
-    if(tag==='park')assert(changed[tag].every(v=>v>0));
+    if(!unchanged&&(tag==='park'||(arc&&['lateStill','swing2','half'].includes(tag))))
+      assert(changed[tag].every(v=>v>0),tag);
   }
-  eq(a.observed.park.worked,2);eq(b.observed.park.worked,b.observed.grip.worked+(b.a.test==='snap'?.25:0));
+  if(unchanged){
+    eq(a.a.history.steps,b.a.history.steps);
+    eq(a.metadata.controller,b.metadata.controller);
+    eq(a.metadata.signals,b.metadata.signals);
+    eq(a.metadata.images,b.metadata.images);
+  }else if(arc){
+    const u=a.observed,v=b.observed;
+    eq([u.park.worked,v.park.worked,u.lateStill.worked,v.lateStill.worked],[.25,0,.5,0]);
+    eq([u.half.worked,v.half.worked,u.end.fixed,v.end.fixed],[.75,.5,53.75,53.75]);
+    eq(a.a.history.steps.slice(0,185),b.a.history.steps.slice(0,185));
+    assert.notDeepEqual(a.a.history.steps[185],b.a.history.steps[185]);
+  }else{
+    eq(a.observed.park.worked,2);eq(b.observed.park.worked,b.observed.grip.worked+(b.a.test==='snap'?.25:0));
+  }
   eq(a.observed.end.worked,b.observed.end.worked);eq(b.observed.end.worked,2);
   return {inputs:digest(measure(a.a)),changed,atRest:[a.observed.park.worked,b.observed.park.worked],
     fixedAt:[a.observed.end.fixed,b.observed.end.fixed]};
 }
 let index=0;
-for(const [side,p] of [['old',old],['new',now]])for(const test of ['late','snap']){
+for(const [side,p] of [['old',old],['new',now]])for(const test of tests){
   if(index>=inputs.length)break;
   const ref=reference(p,test);
   let left;
@@ -81,12 +101,20 @@ for(const [side,p] of [['old',old],['new',now]])for(const test of ['late','snap'
     tamper('released grip',h=>{h.hand.find(x=>x.tag==='second').grab=false;});
     tamper('wrong work',h=>{h.steps[191][6][0].worked+=.25;},rules);
     tamper('missing fault sound',h=>{h.steps[183][11].pop();},rules);
+    if(test==='arc'){
+      tamper('pretend miss was held',h=>{h.hand.find(x=>x.tag==='pass').held[0]=true;});
+      tamper('pretend no grip',h=>{h.hand.find(x=>x.tag==='park').held[0]=false;});
+      tamper('skip reversal',h=>{h.hand.find(x=>x.tag==='reverse').grip=h.hand.find(x=>x.tag==='repeat').grip;});
+      tamper('credit retake',h=>{h.hand.find(x=>x.tag==='half').worked+=.25;});
+    }
     if(side==='old')cache.set(id,v);
     else{
       const first=cache.get(id);
       const entry=pairs[id]=match(first,v);
       console.log('PAIR',id,entry);
-      bad(key+' old trace on new rules',()=>rules(first.a,ref));
+      if(hinge&&test!=='arc'){
+        tamper('moved repair tick',h=>{h.steps[183][6][0].worked=0;},rules);
+      }else bad(key+' old trace on new rules',()=>rules(first.a,ref));
       const changed=structuredClone(v.a);
       changed.history.hand.at(-1).xyz[2]+=.01;
       bad(key+' shifted control',()=>match(first,{...v,a:changed}));
@@ -94,7 +122,7 @@ for(const [side,p] of [['old',old],['new',now]])for(const test of ['late','snap'
   }
 }
 if(index<inputs.length){
-  assert(now&&inputs.length===10);
+  assert(now&&inputs.length===count);
   const before=await keys(inputs[index++],old,'quest'),after=await keys(inputs[index++],now,'quest');
   record('old-key',before);record('new-key',after);
   eq(before.a.history.steps,after.a.history.steps);
@@ -114,7 +142,7 @@ for(const v of Object.values(visits)){
 }
 console.log('VISITS',totals,'guards',guards.length);
 if(!survey){
-  eq([totals.sessions,Object.keys(pairs).length,guards.length],[10,5,48]);
+  eq([totals.sessions,Object.keys(pairs).length,guards.length],hinge?[14,7,88]:[10,5,48]);
   const report={old:old.release.game,game:now.release.game,tree:now.release.tree,
     version,card,inputs,visits,pairs,guards,totals};
   const b=Buffer.from(JSON.stringify(report,null,2)+'\n');

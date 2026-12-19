@@ -7,12 +7,29 @@ import {deflateRawSync,inflateRawSync,gunzipSync} from 'node:zlib';
 import {sha} from './locker-night.mjs';
 import sharp from 'sharp';
 
-export function store(dir,paired){
+export function store(dir,paired,{reuseIdentical=false}={}){
   const seen=new Map(),cache=new Map(),files={};
   // Desktop dither varies with the body step. Store a lossless delta
   // against the SAME step, not a different frame of the room. Each
   // session remains independently readable, including the base RGB.
   const match=paired?JSON.parse(gunzipSync(read(join(paired,'session.json.gz')))):null;
+  if(reuseIdentical)assert(match);
+  // Capture the new image FIRST. For exact matches only, the immutable
+  // lossless bytes can have a second directory entry. A difference image
+  // is reusable only when its full base has already been recorded here.
+  async function identical(tag,id,rgb){
+    const f=match.frames.find(x=>x.tag===tag);
+    if(f?.raw!==id||seen.has(id))return;
+    const meta=match.files[id];
+    if(meta.from&&!files[meta.from])return;
+    assert((await decode(paired,match.files,id)).equals(rgb));
+    const where=join(paired,meta.path),name='same-'+tag+(meta.from?'.rgbz':'.webp');
+    assert.equal(realpathSync(where),resolve(where));
+    assert(lstatSync(where).isFile()&&/^[a-zA-Z0-9-]+$/.test(tag));
+    linkSync(where,join(dir,name));files[id]={...meta,path:name};
+    assert((await decode(dir,files,id)).equals(rgb));
+    cache.set(tag,rgb);seen.set(id,tag);
+  }
   async function pair(tag){
     const f=match?.frames.find(x=>x.tag===tag);
     if(!f)return;
@@ -38,7 +55,9 @@ export function store(dir,paired){
   async function save(tag,png,base){
     const {data:rgb,info:{width,height,channels}}=await sharp(png).removeAlpha().raw().toBuffer({resolveWithObject:true});
     assert.equal(channels,3);
-    const id=sha(rgb),exact=await pair(tag);
+    const id=sha(rgb);
+    if(reuseIdentical)await identical(tag,id,rgb);
+    const exact=reuseIdentical?null:await pair(tag);
     if(!seen.has(id)){
       const name=tag+'.rgbz',first=exact??cache.get(base);
       let data,from=null;
