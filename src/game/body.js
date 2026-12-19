@@ -145,6 +145,8 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     if (f?.kind === 'hide') return f.open ? `${atEdge?.(f.o.code) ? AT_EDGE(W, f.o.kind, false, s.holding >= 0) : W.use}: hide in here (${f.o.name})` : `${f.o.name}: ${f.o.shut}`;
     if (f?.kind === 'switch') {
       const r = night.R[f.o.room];
+      // R451 (lead 931 and 953): a switch still set to on while the breaker is out says so, with the press that sets it off
+      if (night.roomLit[r] && night.F.dark) return `Power out · ${W.use}: switch off`;
       return night.roomLit[r] ? `${W.use}: light off` : night.F.dark ? `${W.use}: light switch (the breaker is out)` : night.t < night.coolUntil[r] ? `${W.use}: light switch (the breaker is resting)` : `${W.use}: light on`;
     }
     if (f?.kind === 'lure') return `${W.use}: set it going (${f.o.name})`;
