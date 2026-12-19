@@ -91,6 +91,10 @@ export function makeInput() {
   // picture, or that started the night at the title and is still down, is an old pull: one picture up is enough, and a
   // trigger that is up at the first picture is armed at that picture (no delay).
   let armedU = false;
+  // (R470) armedF: the flashlight's trigger has been SEEN up, from a controller that is there, since the session began
+  // (`reset`, index.js on 'enter'). Until then a trigger that is down is an old pull (it was down when the headset took the
+  // night over, or when its controller was first read) and switches nothing; letting it go switches nothing; the pull after does.
+  let armedF = false;
   const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
@@ -161,6 +165,7 @@ export function makeInput() {
       else if (Math.abs(tx) < XR.turn.snapAgain) snapArmed = true;
     } else wish.turn = tx;
     if (edge('crouch', pressed(SR, 3))) wish.crouch = !wish.crouch;
+    if (!armedF) { was.flashlight = true; if (R && !pressed(R, 0)) armedF = true; }
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
     // (R413, the lead's mail 685) A left hand that is not in this picture (no controller for it, or no place of it) does not
     // open: a grip that was closed stays closed until the hand is back, and is then what the controller says. So no opening is
@@ -190,7 +195,7 @@ export function makeInput() {
     return wish;
   }
   function reset() {
-    running = false; snapArmed = true; armed = false; there = false; armedU = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
+    running = false; snapArmed = true; armed = false; there = false; armedU = false; armedF = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
     Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
@@ -258,7 +263,10 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // (R432, a trial) The game calls this at a night's start and also when it gives this source the body in a night that is
     // on (src/game/game.js, setSource: the first picture of a session). A letting-go that waits (`hung`) is dropped with a
     // new night and kept in the same one; a trigger that is down now is an old pull (input.stale).
-    start(seed) { phaseWas = 'free'; owed = null; told = false; if (seed !== night) hung = null; night = seed; input.stale?.(); wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false }); onStart?.(seed); },
+    // (R470) In a night that is on the game gives a second value, handoff = { flashlight, phase, phaseWas }: the flashlight
+    // stays as the body has it, on or off, and phaseWas is the body's phase at the last read of the source that leaves, so the
+    // switching-off in hiding (R86, below) is neither missed nor made twice. With no handoff it is a new night: lit, 'free'.
+    start(seed, handoff) { phaseWas = handoff?.phaseWas ?? handoff?.phase ?? 'free'; owed = null; told = false; if (seed !== night) hung = null; night = seed; input.stale?.(); wish.flashlight = handoff ? !!handoff.flashlight : true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false }); onStart?.(seed); },
     stop() {},
     // (R413, the lead's mail 685) the headset comes on or goes off: no swing is owed from before.
     // (A TRIAL, the lead's mails 874/875; R432) A letting-go that was still due when the session ended is not forgotten and
