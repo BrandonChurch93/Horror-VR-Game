@@ -1,5 +1,7 @@
-// Same eye rays as the original N31 failure. Test metal and plaster
-// only, not the size, contrast, recognisability or audibility of a prop.
+// Same eye rays as the original N31 failure. Keep the original metal
+// and plaster test intact. Include the wooden table in Paintings
+// and use the Lobby's actual two opaque groups (it has no metal).
+// This is not a test of contrast, recognition or audibility.
 import assert from 'node:assert/strict';
 import {readFileSync as read,writeFileSync as write} from 'node:fs';
 import {resolve} from 'node:path';
@@ -60,8 +62,10 @@ export async function inspectVisit(lab,report,base,id,mutate=false){
   const b=site.read('public/'+file);eq(sha(b),sha256);assert(b.equals(site.read('dist/'+file)));
   const {scene}=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
   scene.updateMatrixWorld(true);
-  const walls=['metal','plaster'].map(surface=>{
-    const q=scene.getObjectByName(id+'_'+surface);assert(q.visible&&q.isMesh&&q.geometry.index);
+  const surfaces=id==='paintings'?['metal','plaster','wood']:
+    id==='lobby'?['plaster','wood']:['metal','plaster'];
+  const walls=surfaces.map(surface=>{
+    const q=scene.getObjectByName(id+'_'+surface);assert(q?.visible&&q.isMesh&&q.geometry.index,id+'_'+surface);
     q.material.side=FrontSide;return q;
   });
   const sight=[];

@@ -14,6 +14,7 @@ const eq=assert.deepEqual;
 export const scenes={
   office:visits.office,
   staff:{...visits.office,code:'N10'},
+  paintings:{...visits.office,code:'N26'},
   lobby:{code:'N29',method:'right',kind:'wall',quiet:false}
 };
 export function plan(lab,file,id){

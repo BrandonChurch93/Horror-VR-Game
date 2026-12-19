@@ -41,15 +41,22 @@ export async function setup(dir,release=null){
     const b=site.read('public/'+k);eq(b,site.read('dist/'+k));sources['public/'+k]=sha(b);return b;
   };
   if(release?.solid){
-    const b=site.read('data/solid.u8');
-    eq([sha(b),b.length],[release.solid.sha,2*m.data.nav.NX*m.data.nav.NY]);
+    const triangles=release.solid.file.endsWith('.bin');
+    const source=triangles?'data/solid.bin':'data/solid.u8',b=site.read(source);
+    eq(sha(b),release.solid.sha);
     eq(m.pkg.files.get(release.solid.file).b,b);
-    sources['data/solid.u8']=sha(b);
+    sources[source]=sha(b);
     const header=site.read('data/solid.json'),head=JSON.parse(header);
     eq([head.sha256,head.bytes],[sha(b),b.length]);
     sources['data/solid.json']=sha(header);
     sources['src/game/solid.js']=sha(site.read('src/game/solid.js'));
-    m.data.solid={head,cols:new Uint8Array(b)};
+    if(triangles){
+      eq(m.data.solid.head,head);eq(m.data.solid.bytes,new Uint8Array(b));
+      eq(Object.keys(head.things).sort(),[...codes].sort());
+    }else{
+      eq(b.length,2*m.data.nav.NX*m.data.nav.NY);
+      m.data.solid={head,cols:new Uint8Array(b)};
+    }
   }
   const server=await createServer({root:site.root,configFile:false,appType:'custom',publicDir:false,
     server:{middlewareMode:true,watch:null,hmr:false},optimizeDeps:{noDiscovery:true}});

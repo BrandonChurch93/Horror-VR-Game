@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {inspect} from './static-night-package.mjs';
-import {inspectBuild,pins} from './comfort-release.mjs';
+import {inspectBuild,pins,surfaces} from './comfort-release.mjs';
 import {game,tree,js,digest,atBody} from './locker-night.mjs';
 import {world} from './tablet-watch-plan.mjs';
 import {survey} from './patrol-map.mjs';
@@ -44,6 +44,11 @@ export async function museum(dir,release=null){
   const pkg=release?inspectBuild(dir):inspect(dir);
   if(release)eq(pins(pkg.summary.game),release);
   const data=await world(pkg.site),g=survey(pkg.site,data);
+  // In the triangle build even the route-planning body must use the
+  // actual served room data. Do this before the first makeBody call.
+  if(release?.solid?.file.endsWith('.bin')){
+    data.solid=surfaces(pkg,release);
+  }
   const time=await pkg.site.load('src/core/time.js');
   const {BODY_HZ:hz,BODY_PER_RULE:period,RULES_DT:dt}=time;
   const {player,hand}=data.rules;

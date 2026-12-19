@@ -7,7 +7,7 @@ import {sha,digest} from './locker-night.mjs';
 import {cases,key} from './throw-check.mjs';
 import {flat,sub} from './throw-line.mjs';
 import {near,distance} from './xr-shelter-stick.mjs';
-import {packed,pins,solidGame} from './comfort-release.mjs';
+import {packed,pins,solidGame,surfaceGame} from './comfort-release.mjs';
 
 const eq=assert.deepEqual;
 const [oldTrace,oldPatrol,newTrace,newPatrol,...extra]=process.argv.slice(2);
@@ -26,7 +26,9 @@ function load(name,path,ear){
     eq(p,packed);
     eq(sha(b),'f2fb2b510e5ac35d39afe1efb44fd913e63b8599dfc4fd6adee1895b8ace67f3');
   }else{
-    assert(p.solid);eq(i.sources['data/solid.u8'],p.solid.sha);
+    assert(p.solid);
+    const key=p.solid.file.endsWith('.bin')?'data/solid.bin':'data/solid.u8';
+    eq(i.sources[key],p.solid.sha);
   }
   for(const h of hear.rows){
     const q=map.get(h.id),w=h.window,z=q.event.loud;
@@ -59,14 +61,22 @@ if(newTrace){
   // A released item can draw the Listener to a physically impossible
   // landing. Keep this failed build as a negative control: compare all
   // patrols, identify same-window pairs, and still return a rejection.
-  if(b.identity.game===solidGame.game){
-    eq(after.summary.contacts,'62d774f92f913cdb471317a85111d2949b726bb26bdee5762befa85eae10100b');
+  if([solidGame.game,surfaceGame.game].includes(b.identity.game)){
+    const first=b.identity.game===solidGame.game;
+    eq(after.summary.contacts,first?'62d774f92f913cdb471317a85111d2949b726bb26bdee5762befa85eae10100b':
+      'd23dd2a104f2b6cff9dd75703fcab3986adb34250b2d730192c381e697fc17f0');
     const hits=b.rows.filter(q=>q.skin.hits).map(q=>q.id);
     const changed=b.rows.filter(q=>q.kind!=='wall'&&q.firstChange!==null).map(q=>q.id);
     const stalled=b.rows.filter(q=>q.refusedRise).map(q=>q.id);
-    eq(hits,['N26-left-wall','N26-right-wall','N26-mouse-wall','N29-mouse-wall','N31-left-wall','N31-right-wall']);
-    eq(changed,['N31-left-open','N31-right-open']);
-    eq(stalled,['N29-left-wall','N29-right-wall']);
+    eq(hits,first?['N26-left-wall','N26-right-wall','N26-mouse-wall','N29-mouse-wall','N31-left-wall','N31-right-wall']:
+      ['N29-mouse-wall']);
+    eq(changed,first?['N31-left-open','N31-right-open']:[]);
+    eq(stalled,first?['N29-left-wall','N29-right-wall']:[]);
+    if(!first){
+      for(const q of b.rows)if(q.kind!=='wall')eq(q,before.map.get(q.id),q.id);
+      const lobby=after.map.get('N29-mouse-wall');
+      eq([lobby.stop,lobby.mark,lobby.skin.stages],[254,254,['fall','rest']]);
+    }
     for(const [j,v] of after.visits.entries()){
       const u=before.visits[j],id=wallIds[j],c=before.map.get(id),q=after.map.get(id);
       eq([u.id,v.id],[id,id]);

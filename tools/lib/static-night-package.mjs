@@ -26,7 +26,7 @@ const out={
 };
 const types={
   '.html':'text/html', '.js':'text/javascript', '.json':'application/json',
-  '.u8':'application/octet-stream', '.glb':'model/gltf-binary',
+  '.u8':'application/octet-stream', '.bin':'application/octet-stream', '.glb':'model/gltf-binary',
   '.jpg':'image/jpeg', '.png':'image/png', '.exr':'image/x-exr'
 };
 export const media=name=>types[extname(name)];

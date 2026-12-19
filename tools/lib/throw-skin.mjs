@@ -92,6 +92,41 @@ export async function world(lab,reference){
   return fixed;
 }
 
+// A zero in the game's height field is not a drawing. Read the actual
+// floor faces, including the adjoining room if a throw clears a door.
+export async function floors(lab,solids=null,fittings=null){
+  const {site}=lab.m.pkg,rooms=JSON.parse(site.read('data/rooms.json')),planes=[];
+  eq(Object.keys(rooms).length,14);
+  for(const [room,{file,sha256}] of Object.entries(rooms)){
+    const b=site.read('public/'+file);
+    eq(sha(b),sha256);assert(b.equals(site.read('dist/'+file)));
+    const data=b.buffer.slice(b.byteOffset,b.byteOffset+b.length);
+    const {scene}=await new GLTFLoader().parseAsync(data,'');
+    scene.updateMatrixWorld(true);
+    const name=room+'_floor',q=scene.getObjectByName(name);
+    assert(q?.isMesh&&q.visible&&q.geometry.index,name);
+    const faces=triangles(q.geometry,q.matrixWorld,name);
+    assert(faces.some(t=>t.normal.y>1-1e-10&&Math.abs(t.box.max.y)<sole),name);
+    planes.push(...faces);
+    if(solids){
+      // Keep the flat materials from src/world/rooms.js separate from
+      // the opaque controls; do not make switchable pieces permanent.
+      const skip=['glass','sky','led','case','glow','floor'];
+      solids[room]=rooms[room].parts.flatMap(part=>{
+        if(part.includes('__')||part==='sky'||part==='floor')return [];
+        const id=room+'_'+part,mesh=scene.getObjectByName(id);
+        assert(mesh?.visible&&mesh.isMesh&&mesh.geometry.index,id);
+        if(skip.includes(part)){
+          if(fittings)fittings[id]=triangles(mesh.geometry,mesh.matrixWorld,id);
+          return [];
+        }
+        return triangles(mesh.geometry,mesh.matrixWorld,id);
+      });
+    }
+  }
+  return planes;
+}
+
 // The corridor cart uses an instance of the game's box, NOT the tray
 // placeholder. Broken crockery has its own matrix and its own footprint.
 function shape(lab,things,item,q,forms){
@@ -124,7 +159,7 @@ function shape(lab,things,item,q,forms){
 function span(box,a,b){
   return box.clone().translate(a).union(box.clone().translate(b)).expandByScalar(eps);
 }
-function hits(part,room,from,to,step,stage){
+export function hits(part,room,from,to,step,stage){
   const swept=span(part.bounds,from,to),speed=delta(to,from);
   const touched=[],soles=[];
   for(const f of room){
@@ -319,9 +354,11 @@ export function watcher(lab,test,world,diagnostic=null){
     const max=Math.max(...Object.values(forms).map(q=>Math.max(q.bounds.max.length(),q.bounds.min.length())));
     box.expandByScalar(max*2+sole);
     const room=world[item.room].filter(f=>box.intersectsBox(f.box));
+    const others=diagnostic?.nearby?.(box);
     function check(id,p,v,j,part){
       const {touched,soles}=hits(forms[id],room,p,v,j,part);
       feet+=soles;contacts.push(...touched);
+      if(others?.length)diagnostic.outside.push(...hits(forms[id],others,p,v,j,part).touched);
     }
     let prev=start;
     for(const [j,f] of frames.entries()){
@@ -336,6 +373,9 @@ export function watcher(lab,test,world,diagnostic=null){
       bounds:[q.bounds.min.toArray(),q.bounds.max.toArray()],matrix:digest(q.basis)}));
     const closest=support(forms[end.id],end.at,world[item.room]);
     if(diagnostic){
+      // Let the independent footprint test see the same *drawn* triangles
+      // and transforms, never the outline or height in the candidate bake.
+      diagnostic.footprint?.(forms[model],pieces(forms[end.id]),end.at,world[item.room]);
       if(diagnostic.mode==='--rest'&&test.code==='N26'&&test.method==='left')supportExamples(forms,frames);
       const which=diagnostic.mode==='--brake'?latestFloor:bearings;
       diagnostic.add(which(forms,frames,start,world[item.room],contacts,diagnostic.actual));

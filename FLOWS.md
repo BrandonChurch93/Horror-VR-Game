@@ -3637,3 +3637,55 @@ node tools/lib/throw-outcome.mjs "$w/contact331-old.json" "$w/hear331-old.json" 
 ```
 
 Run the lines separately. On this child, both contact tests, the offset strict test and the final comparison must return 2 **after** matching the receipts. Other lines must return 0. A release refused on its first step is not free flight: reconstruct it from the actual carry, release command and grip, record a lost rise, and keep checking the descent. A new patrol window can prove the Listener followed the prop in that run. It cannot isolate a change of destination between builds. A good distraction still fails if the landing was impossible.
+
+### Check the base of every piece
+
+See [the second landing trial](kit/mail/lead-950-landing.md). Use the same `w`, `raw`, `sweep` and `old` as above. The two rejected children have their own local builds. Do not merge either child to run these tests. A checkout without the test bundles can reproduce the original by itself. The player does not need these tools or files.
+
+The fixed and neighbouring receipts are inputs, not the judge of support. `throw-skin.mjs` recovers the moving geometry from the instances used by the game. `throw-footing.mjs` checks each release against the original vertical motion, casts the full shape across adjoining rooms, and compares each lowest point, segment or triangle with actual level tops and all 14 floor meshes. A face on the side of a prop does not count as a floor. Preserve both the contact test and the clearance below each part.
+
+```bash
+w=out/work
+raw="$w/flights326.gz"; sweep="$w/sweep326.json"
+old="$w/trial330"; a="$w/trial331"; b="$w/trial332"
+fixed="$w/contact332-new.json"; side="$w/near332-new.json"; heard="$w/hear332-new.json"
+node tools/lib/comfort-release.mjs "$b"
+node tools/lib/throw-surfaces.mjs "$old" "$sweep" --control
+node tools/lib/throw-surfaces.mjs "$b" "$sweep"
+node tools/lib/throw-surfaces.mjs "$old" "$sweep" --witness
+node tools/lib/throw-surfaces.mjs "$b" "$sweep" --witness
+node tools/lib/throw-surfaces.mjs "$old" "$sweep" --gallery
+node tools/lib/throw-surfaces.mjs "$b" "$sweep" --gallery
+```
+
+B is Night 177, `cd7f6e948b945c5389587f368fcddcc7ed338bf6`, from the single-parent bundle at `out/work/incoming332/night-r464-candidate-b.bundle`. Keep the original and its distribution read-only. The ordinary surface check compares every triangle of B with the independent room catalogue, including coincident copies, then moves one vertex of an in-memory copy and requires rejection. The witness checks are diagnostic. Two Great Hall throws and the three extra gallery throws use synthetic placements from the owner's wide test. These are separate from the routes walked from the office. The three mouse aims are from the recorded Lobby route.
+
+Run these checks individually. A deliberately rejected control returns **2 after** matching its complete receipt. An assertion, an incomplete replay or missing data is not a reproduced rejection. For a missing receipt only, run the corresponding `--make` command before using `--strict` or `--read`. Never overwrite a recording or substitute an earlier child's output.
+
+```bash
+node tools/lib/throw-contact.mjs "$b" "$raw" "$sweep" "$fixed" --strict
+node tools/lib/throw-contact.mjs "$b" "$raw" "$sweep" "$fixed" --rest
+node tools/lib/throw-near.mjs "$b" "$sweep" "$side" --strict "$w/near331-old.json"
+node tools/lib/throw-footing.mjs "$old" "$sweep" "$w/contact331-old.json" "$w/near331-old.json" "$w/foot332-old.json" --strict
+node tools/lib/throw-footing.mjs "$a" "$sweep" "$w/contact331-new.json" "$w/near331-new.json" "$w/foot332-a.json" --strict
+node tools/lib/throw-footing.mjs "$b" "$sweep" "$fixed" "$side" "$w/foot332-new.json" --strict
+node tools/lib/throw-listener.mjs "$b" "$fixed" "$heard" --read
+node tools/lib/throw-outcome.mjs "$w/contact331-old.json" "$w/hear331-old.json" "$fixed" "$heard"
+```
+
+Here the Listener replay must return 0. Each other line in this block must return 2 on the named builds. Preserve the original 81, A's 24 and B's three rejected releases in the footing test. The two original contacts with office plaster are counted separately from the Lobby contacts. The paths already fail in the Lobby. Do not add them a second time.
+
+### Compare the drinks table and Lobby in both eyes
+
+Start on the ordinary local distribution, not a Film or development build. For a missing view only, use `node tools/lib/throw-room.mjs "$dir" "$contact" "$base" "$room"` with the arguments for that visit, then make its `throw-sight.mjs` receipt. The five retained visits and the picture recipe are:
+
+```bash
+node tools/lib/throw-sight.mjs "$old" "$w/contact331-old.json" "$w/visit332-old" paintings "$w/paintings332-old.json" --read
+node tools/lib/throw-sight.mjs "$a" "$w/contact331-new.json" "$w/visit332-a" paintings "$w/paintings332-a.json" --read
+node tools/lib/throw-sight.mjs "$b" "$fixed" "$w/visit332-new" paintings "$w/paintings332-new.json" --read
+node tools/lib/throw-sight.mjs "$old" "$w/contact331-old.json" "$w/visit332-old" lobby "$w/lobby332-old.json" --read
+node tools/lib/throw-sight.mjs "$b" "$fixed" "$w/visit332-new" lobby "$w/lobby332-new.json" --read
+node tools/lib/throw-table-plates.mjs "$w" "$w/proof242-a" --read compare lobby
+```
+
+Use `--make` instead of `--read` for a new output directory. Omit `lobby` for gallery only, or both final arguments for the original and A alone. The sheet reader compares the decoded source crops, the labels, the step numbers and the final bytes. The poses, held frames and release frames must match. Before pickup, require exactly the recorded three-channel difference at (774, 258) in the right eye of B at gallery step 458. Do not allow a general tolerance. Compare the throws at the same step and the breaks at their own steps. Do not brighten, move the camera or move a break to force agreement. A good right-hand landing says nothing about the separate mouse controls.

@@ -56,10 +56,40 @@ export const solidGame={
     "sha": "574a4a525c38a213169f18eefd4e8c6669a6fd9a3b31f772bb1b5eabdb1cefa2"
   }
 };
+// Lead 950. Isolated triangle bake test target; not a public release.
+export const surfaceGame={
+  "game": "cd7f6e948b945c5389587f368fcddcc7ed338bf6",
+  "tree": "5c484efba01ccf88ddb64ccc7660dfeae8a1c6d1",
+  "js": "4f2f32273e3bce374aaa4ff28dd93ba4cc6243e11feeea25b66169870558f9f9",
+  "asset": "assets/index-OSyBFolR.js",
+  "html": "9b742b1ff04e7d4a39e010d4389e861eb938de4b93a036201d42362cca66686d",
+  "manifest": "e9cb5ec8cb267236290eaa92a792bdc1b3796c85d6871cb3c39f7dbd0c177cd7",
+  "files": 131,
+  "solid": {
+    "file": "assets/solid-PjOE6fBf.bin",
+    "sha": "56170a5952ce756e897529208c844c0fcaebe98dfee7680153cd5d70baa39d08"
+  }
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
+}
+// Read the triangle payload independently of the CLI which tests it.
+export function surfaces(pkg,release){
+  const {site,files,summary}=pkg,{solid}=release;
+  eq(summary.game,release.game);
+  assert(/^assets\/solid-[-\w]+\.bin$/.test(solid.file));
+  const body=site.read('data/solid.bin'),head=JSON.parse(site.read('data/solid.json'));
+  const {verts,tris,bytes,sha256}=head;
+  assert([verts,tris].every(n=>Number.isSafeInteger(n)&&n>0));
+  eq([body.length,bytes,sha(body),sha256],[12*(verts+tris),body.length,solid.sha,solid.sha]);
+  const served=files.get(solid.file);
+  eq([served.hash,served.type],[sha256,'application/octet-stream']);
+  assert(served.b.equals(body));
+  for(let j=0;j<12*verts;j+=4)assert(Number.isFinite(body.readFloatLE(j)));
+  for(let j=12*verts;j<bytes;j+=4)assert(body.readUInt32LE(j)<verts);
+  return {head,bytes:new Uint8Array(body)};
 }
 export function identity(i){
   const expected=pins(i.game);
