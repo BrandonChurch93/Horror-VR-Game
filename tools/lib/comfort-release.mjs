@@ -110,8 +110,18 @@ export const hinged={
   "manifest": "d1d1b7068a0b79ccc1b8537cfabaf21de5c7ff1ba221d0a7cb0e89656aadca1c",
   "files": 130
 };
+// Lead 955. The production game with one released step between trigger pulls.
+export const triggered={
+  "game": "7ff90e36bf07816a9ed96ad15d056bcc79883607",
+  "tree": "8b8458e7ce44c5451e9fb3874aa831822a98a64d",
+  "js": "f8a83430094b495d6fb70b719cc509c842cd36ff5e02d3b38911cb9f54bd0766",
+  "asset": "assets/index-DMztuIN3.js",
+  "html": "2f4faab8bf9bb219968ea61c6aecd4d22848cfd0e72113ba3ca1bb375a19305d",
+  "manifest": "c0be0538d247c770611c9de2ae8736a08a1f5aed97632a01093a483893980a5b",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

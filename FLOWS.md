@@ -3944,3 +3944,92 @@ node tools/lib/hinge-plates.mjs "$w/witness336.json" "$w/proof246-a"
 - Test each side of the 140 mm grip and 300 mm hold boundaries, 1 mm inside and out. The shorter run checks a closed follow-up only after misses. Use the paired run for the comparison: successful and missed grips get the same following pose. Compare both hands at every hinge, both directions during reversal, and all 24 steps of the return.
 - For the compiled visit, launch the unchanged production script with IWER 2.9.2 in stereo. The observer reads Three's per-eye draw callbacks. Check the mesh world matrices, both ends of the outside leaf, projection and view matrices, two distinct eye origins and the two 640 × 640 viewports. Match the command step to the held picture. The inside handle moves straight. Verify the last short pull and push (199 and 149 mm), action limits (200 and 150 mm) and final settled state after the exit.
 - The opening and exit action samples deliberately overshoot by 2 mm at the controller. The bar stops at its limit. Do not infer physical hand contact, that an exact threshold sample is needed on a headset, or that walking with a still controller is safe. R425 is a separate failing control. Keep the two image captions outside the game pixels and inspect the JPEGs at full size and phone width.
+
+## Releasing and pulling the same trigger again (lead 955)
+
+[What the player gets at the office switch](kit/mail/lead-955-trigger.md). R469 is about the second press, not the brightness of the plate. With a tripped breaker, a correct press leaves the room dark. Look for one switch command, one breaker click and one dead-switch sound request. A screenshot alone cannot prove any of these.
+
+### Controller sequence
+
+Start a fresh night on seed 14. On Quest graphics in the emulator, enter by trigger, turn off the flashlight, turn by right stick and walk two metres by left stick. Hold the action hand 10 cm from S14. Turn the room light on at 10.00 s. Check the warning when J1 trips at 27.00 s. Switch off by hand at 27.25 s. Sample the still-held trigger again without advancing the body. Release for one body step and pull again. The game should respond at 27.50 s without restoring the light or moving the 72.25 s deadline.
+
+- Use the left and right controllers in separate visits. After that first interval, try two and six steps up, then one, two and six without the extra picture. These are successive updates in the same night. Test a continuous hold, a complete short tap between updates of the body, the flashlight and a stick turn away. Do not set the player's position, inject the job or call a switch action directly in the compiled game.
+- To compare different gaps at the same time, use the fixed-position test separately. It uses the game's hand-distance test with synthetic poses. The wider set includes the original timings and straddles a rule boundary. The night reads switches before the next body step: a new press on step 1650 reaches update 111, one on 1651 reaches 112. Do not count the two sets as disjoint.
+- A tap made and released between steps can count once. A release and re-press entirely between steps after an existing hold do not provide a released body step. Do not insert an artificial release. Check missing pose and missing controller separately. Panel input, out-of-reach taps and a trigger held through entry must not turn into switch commands.
+
+### Read stored evidence
+
+Use Bash from the lead root. The old compiled checkout is `trial336` (8902406), the new one `trial337` (7ff90e3). The intervening 5bd018a contains records, not another game change. Both need their own clean tree, matching version in the production script and exact 130-file distribution. Use the original SwiftShader comparison renderer, IWER 2.9.2 and the [saved movement inputs](#catching-a-moving-locker-handle-lead-954). Use one heavy slot at a time. Check free space first.
+
+```sh
+set -euo pipefail
+w=out/work
+select_game() {
+  tag=$1
+  case "$tag" in
+    old) d=$w/trial336; want=2 ;;
+    new) d=$w/trial337; want=0 ;;
+    *) return 1 ;;
+  esac
+  id=$(git -C "$d" rev-parse HEAD)
+  node tools/lib/comfort-release.mjs "$d"
+}
+check_press() {
+  local rc=0
+  node "$@" || rc=$?
+  test "$rc" = "$want"
+}
+for v in old new; do
+  select_game "$v"
+  check_press tools/lib/press-plan.mjs "$d" "$id" --read "$w/${v}Plan337.json.gz"
+  for hand in left right; do
+    check_press tools/lib/press-audit.mjs "$d" "$id" "$hand" "$w/press337-$v-$hand"
+  done
+done
+node tools/lib/press-match.mjs "$w" "$w/witness337.json" read
+node tools/lib/press-plates.mjs "$w/witness337.json" "$w/proof247-a" read
+```
+
+Exit 2 must follow a verified old R469 miss. An exception or missing input is not a reproduced failure. A capture command only records a visit. The audit checks the controller, body, commands, job state, timers, prompts, responses, eye buffers and rejected alterations. The match checks the visits against one another, including unchanged image pixels.
+
+### Fresh comparison
+
+Use a separate workspace with fresh output paths. Keep `walk315-b.json`, `grips324-a.json`, `inputs324.gz`, `after336.json` and `afterPaired336.json` from the previous check or regenerate them by its instructions. Define the two functions above. Do not overwrite earlier evidence. The ordinary XR tools below write full JSON first, so allow space for the uncompressed reports. Only the last storage step needs gzip.
+
+```sh
+pack_report() {
+  node -e '
+    const fs=require("node:fs"),z=require("node:zlib"),a=require("node:assert/strict");
+    const b=fs.readFileSync(process.argv[1]),out=process.argv[2];
+    fs.writeFileSync(out,z.gzipSync(b,{level:7}),{flag:"wx"});
+    a(z.gunzipSync(fs.readFileSync(out)).equals(b));
+  ' "$1" "$2"
+}
+for v in old new; do
+  select_game "$v"
+  df -Pk .
+  check_press tools/lib/press-plan.mjs "$d" "$id" --save "$w/${v}Plan337.json.gz"
+  for hand in left right; do
+    dir=$w/press337-$v-$hand
+    node tools/lib/press-xr.mjs "$d" "$id" "$hand" "$dir"
+    check_press tools/lib/press-audit.mjs "$d" "$id" "$hand" "$dir"
+  done
+  for test in xrnear xrheld xredge xrjoin; do
+    args=(); suffix=
+    if [[ "$test" != xrnear ]]; then args=(--name="${v}337"); suffix="-${v}337"; fi
+    report="$d/out/work/$test$suffix.json"
+    test ! -e "$report"
+    (cd "$d" && node "tools/$test.mjs" "${args[@]}")
+    pack_report "$report" "$w/${v}337-$test.json.gz"
+  done
+done
+select_game new
+for mode in --save --read; do
+  node tools/lib/hinge-replay.mjs "$d" "$id" "$w/walk315-b.json" "$w/grips324-a.json" "$w/inputs324.gz" "$mode" "$w/hinge337.json" --strict
+  node tools/lib/hinge-path.mjs "$d" "$id" "$w/walk315-b.json" "$w/grips324-a.json" "$mode" "$w/regrip337.json" --paired --strict
+done
+node tools/lib/press-match.mjs "$w" "$w/witness337.json"
+node tools/lib/press-plates.mjs "$w/witness337.json" "$w/proof247-a"
+```
+
+Repeat the read loop. Check that the two hands agree, only the three first-release samples change intent in each walk and only the 27.50 s update gains a command. Inspect both JPEGs at full size and phone width. The coloured boxes are a replay of body input, not something the player sees in the room. Keep R425, R428 and R463 separate. This does not test audibility or physical controllers.
