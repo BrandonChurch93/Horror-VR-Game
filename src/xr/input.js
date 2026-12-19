@@ -234,6 +234,14 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
   let night = null;                              // the seed the game started this source with last
   const stepsOf = (b) => (Number.isFinite(b?.steps) ? b.steps : null);
   let phaseWas = 'free';                         // the body's phase at the last read (R86)
+  // (R469) told: the body was given `use` at the step before this one. The body takes a press only after a step with no
+  // `use` (src/game/body.js). A trigger that was held on at a picture after such a step and is UP by the next step has
+  // been let go: that step says so (no `use`), so that the next pull is a press. Before, the held picture was kept for
+  // the step (`fresh.use`) as if it were a pull of its own: the step after a letting-go still said `use`, and a pull one
+  // step later was lost. A pull made since the last step (`fresh.pull`) is told as before, also one let go again before
+  // the step; a trigger that is down at the step is told as before; and where the body was NOT given `use` at the last
+  // step (the hand was out of reach then), the held picture counts as it did.
+  let told = false;
   return {
     name: 'VR sticks and hands',
     // the title and the prompts name the triggers and the grip: the night's lines for a headset (src/game/input.js, WORDS.headset),
@@ -250,7 +258,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // (R432, a trial) The game calls this at a night's start and also when it gives this source the body in a night that is
     // on (src/game/game.js, setSource: the first picture of a session). A letting-go that waits (`hung`) is dropped with a
     // new night and kept in the same one; a trigger that is down now is an old pull (input.stale).
-    start(seed) { phaseWas = 'free'; owed = null; if (seed !== night) hung = null; night = seed; input.stale?.(); wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false }); onStart?.(seed); },
+    start(seed) { phaseWas = 'free'; owed = null; told = false; if (seed !== night) hung = null; night = seed; input.stale?.(); wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false }); onStart?.(seed); },
     stop() {},
     // (R413, the lead's mail 685) the headset comes on or goes off: no swing is owed from before.
     // (A TRIAL, the lead's mails 874/875; R432) A letting-go that was still due when the session ended is not forgotten and
@@ -324,7 +332,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       //   the last step, told for that one step, and with no left hand only a pull made while the hand had no place. A
       //   level is never told: a trigger held since before the place was lost gets the body out of nothing.
       const edge = !L && way && b.phase === 'free' ? way.claims(b) : null;
-      const plain = b.phase !== 'free' ? f.pull && (!!L || !f.pullAt) : edge?.open ? false : (wish.use || f.use) && hands.nearFocus(b, useAt);
+      const plain = b.phase !== 'free' ? f.pull && (!!L || !f.pullAt) : edge?.open ? false : (wish.use || (f.use && (f.pull || !told))) && hands.nearFocus(b, useAt);
       const use = byHand ? fix.step(b, hs, { closed: f.closed && f.take, grab: wish.grab, full, closedR: f.closedR, grabR: wish.grabR })
         : (fix?.step(b, hs, {}), byWay !== null ? byWay : plain);
       const i = {
@@ -381,7 +389,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       }
       if (!full) hung = null;
       f.use = f.closed = f.take = f.opened = f.cam = f.closedR = f.pull = f.let = false; f.swing = f.useAt = f.closedAt = f.pullAt = f.last = null;
-      asked++; last = i;
+      told = !!i.use; asked++; last = i;
       return i;
     },
     get asked() { return asked; }, get last() { return last; }, get thrown() { return thrown; },     // thrown: the last throw given to the game (for the check)
