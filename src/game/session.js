@@ -14,8 +14,11 @@ export async function loadRulesWorld(navUrl, sightUrl) {
 
 // "2:14 AM": two minutes of the night are one hour on the clocks
 export const HOURS = 6;                                        // the night's clock runs from 12 AM to 6 AM
+// R450: the whole minutes of the clock are counted first, from the seconds gone: times 360 and only then divided by the night's
+// length, floored once. Hours and minutes are cut from that whole number. (Before, the hours were cut off as a fraction and the
+// minutes floored from what was left: 12.999999999999998 gave 12, and the minute came a step of the rules late.)
 export function clockText(t, nightSeconds) {
-  const hours = (t / nightSeconds) * HOURS, h = Math.floor(hours), m = Math.floor((hours - h) * 60);
+  const minutes = Math.floor((t * HOURS * 60) / nightSeconds), h = Math.floor(minutes / 60), m = minutes % 60;
   return `${h === 0 ? 12 : h}:${String(m).padStart(2, '0')} AM`;
 }
 

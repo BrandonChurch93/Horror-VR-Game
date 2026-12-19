@@ -29,10 +29,30 @@ import { XR, asked } from './numbers.js';
 // the others, numbers.js) holds for that visit whatever is kept. The five rows the tuning board shares with this one
 // (snap turn, the step, the speed, the edge, the buzz) are kept from there as well: whatever changes one of these numbers
 // while a headset is on, it is written down.
-// A browser that keeps nothing (private browsing, storage switched off) is asked and says no: the board works for the visit.
+// A browser that keeps nothing (private browsing, storage switched off, no room left) is asked and says no: the board works
+// for the visit, and it SAYS so (R445). Three things are held apart:
+//   kept      the line the browser is known to hold: what was read when the headset came on, or what a write that did not
+//             fail has put there. A write that failed is never in it
+//   unsaved   the rows the player has set in this visit that the browser did not take. They are in force until the page
+//             is left (also when the headset goes off and comes on again), and no longer
+//   unread    the browser would not be read at all when the headset came on
+//   refused   the last write was refused (also when no row is unsaved: one put back to what the browser holds)
+// The board says "Kept in this browser for the next visit." only while nothing is unsaved, the reading worked and the last
+// write was taken. Else it says what is so under the rows (standing), at the top right (standing and seated: the seated
+// line under the rows stays as it is), and with a * before each unsaved row. Nothing is tried again by itself: the next
+// row the player really changes is written with the unsaved ones in one line, once, and if the browser takes it all of
+// them are kept.
+// A write counts as taken when the browser did not refuse it; it is not read back (the key is read once a visit).
 
 const PX = 1024, LINE = 52, TOP = 86;
 const GOLD = '#e6c79a', INK = '#e9e5d8', DIM = 'rgba(190, 186, 174, 0.8)';
+// what the board says of the keeping (R445): the line under the rows of a standing player, and the short one at the top right
+const SAVE = {
+  kept: { line: 'Kept in this browser for the next visit.', flag: '' },
+  unsaved: { line: 'Not saved: this browser refused. The rows marked * hold for this visit only.', flag: '* not saved: for this visit only' },
+  unread: { line: 'Saved settings could not be read here. What you set may hold for this visit only.', flag: 'saved settings could not be read' },
+  refused: { line: 'This browser refused the last save. What you set may hold for this visit only.', flag: 'the last save was refused' },
+};
 
 // every row that is kept: where its value lives, and what it may be
 const FIELDS = {
@@ -68,35 +88,50 @@ export function makeSettings({ scene, on, seat }) {
   mesh.name = 'xr settings'; mesh.visible = false; mesh.renderOrder = 1001; mesh.frustumCulled = false;
   scene.add(mesh);
 
-  const state = { open: false, sel: 0, changes: 0, reads: 0, writes: 0, refused: 0, kept: {}, took: [] };
+  const state = { open: false, sel: 0, changes: 0, reads: 0, writes: 0, refused: 0, kept: {}, took: [], unsaved: {}, unread: false, last: '' };
   let key = '', at = [0, 0], atY = 0, yawAt = 0, known = null;
   const rep = { y: { dir: 0, t: 0 }, x: { dir: 0, t: 0 } };
   const snapshot = () => Object.fromEntries(Object.keys(FIELDS).map((k) => [k, FIELDS[k].get()]));
+  const first = snapshot();                           // the values of the page before anything kept is put in force
+  // what a row will be at the next visit, as far as it is known: what the browser holds, else the number of today; a row
+  // the page's address names and the browser does not hold: not known (undefined)
+  const nextVisit = (k) => (k in state.kept ? state.kept[k] : asked.has(k) ? undefined : first[k]);
+  const save = () => (Object.keys(state.unsaved).length ? 'unsaved' : state.unread ? 'unread' : state.last === 'refused' ? 'refused' : 'kept');
 
   // A headset has come on: what the browser has kept is read (once a visit to the headset) and put in force, but for the
   // rows the page's address names. Answers the rows it changed.
   function begin() {
     state.took = [];
-    let kept = null;
-    try { state.reads++; kept = JSON.parse(window.localStorage.getItem(S.key) ?? 'null'); } catch { kept = null; }
+    let kept = null, line = null;
+    state.unread = false;
+    try { state.reads++; line = window.localStorage.getItem(S.key); } catch { state.unread = true; }
+    try { kept = JSON.parse(line ?? 'null'); } catch { kept = null; }
     state.kept = {};
     if (kept && typeof kept === 'object') for (const k of Object.keys(FIELDS)) {
       if (!(k in kept) || !FIELDS[k].ok(kept[k])) continue;
       state.kept[k] = kept[k];
+      if (k in state.unsaved) continue;               // set in this visit and not taken by the browser: it stays in force (R445)
       if (asked.has(k) || FIELDS[k].get() === kept[k]) continue;
       FIELDS[k].set(kept[k]); state.took.push(k);
     }
+    for (const k of Object.keys(state.unsaved)) if (state.unsaved[k] === nextVisit(k)) delete state.unsaved[k];   // (the browser holds it after all)
     known = snapshot();
     return state.took;
   }
   // whatever has changed one of the kept numbers since it was last looked at (this board or the tuning board): written down
   function keep() {
     if (!known) return;
-    const now = snapshot(); let any = false;
-    for (const k of Object.keys(FIELDS)) if (now[k] !== known[k]) { state.kept[k] = now[k]; any = true; }
+    const now = snapshot(), line = { ...state.kept, ...state.unsaved }; let any = false;
+    for (const k of Object.keys(FIELDS)) if (now[k] !== known[k]) { line[k] = now[k]; any = true; }
     known = now;
     if (!any) return;
-    try { window.localStorage.setItem(S.key, JSON.stringify(state.kept)); state.writes++; } catch { state.refused++; }
+    // one try a real change, with the rows the browser did not take before in the same line. Taken: all of it is kept.
+    // Refused: nothing of it is kept, and the rows that will not be so at the next visit are the unsaved ones
+    let taken = false;
+    try { window.localStorage.setItem(S.key, JSON.stringify(line)); taken = true; } catch { /* told on the board */ }
+    if (taken) { state.writes++; state.kept = line; state.unsaved = {}; state.unread = false; state.last = 'taken'; return; }
+    state.refused++; state.unsaved = {}; state.last = 'refused';
+    for (const k of Object.keys(line)) if (line[k] !== nextVisit(k)) state.unsaved[k] = line[k];
   }
 
   const font = (px, bold) => { g.font = `${bold ? '700' : '400'} ${px}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`; };
@@ -110,7 +145,7 @@ export function makeSettings({ scene, on, seat }) {
   function notes() {
     const st = seat?.() ?? null, lines = [`Left stick: up and down to a row, left and right to change it. A trigger changes it too. ${XR.hands.light === 'left' ? 'B' : 'Y'}: put the board away.`];
     if (XR.seat.mode === 'seated' && st && Number.isFinite(st.head)) lines.push(`Seated: your head was ${st.head.toFixed(2)} m over the floor, and the view is raised by ${st.by.toFixed(2)} m. Sit as you will play, then set this row again.`);
-    else lines.push('Kept in this browser for the next visit.');
+    else lines.push(SAVE[save()].line);
     return lines;
   }
   function draw() {
@@ -120,6 +155,8 @@ export function makeSettings({ scene, on, seat }) {
     g.strokeStyle = 'rgba(200, 196, 184, 0.35)'; g.lineWidth = 3; g.strokeRect(6, 6, W - 12, H - 12);
     g.textBaseline = 'middle';
     g.fillStyle = INK; fit('Settings', pad, 46, W - 2 * pad, 38, true);
+    const flag = SAVE[save()].flag;                    // (R445) standing and seated: what is not kept is said beside the title
+    if (flag) { g.fillStyle = GOLD; fit(flag, W - pad, 46, W - 2 * pad - 230, 24, false, 'right'); }
     ROWS.forEach((r, k) => {
       const y = TOP + k * LINE + LINE / 2, sel = k === state.sel;
       if (sel) { g.fillStyle = 'rgba(230, 199, 154, 0.2)'; g.fillRect(pad - 12, y - LINE / 2 + 2, W - 2 * pad + 24, LINE - 4); }
@@ -128,6 +165,7 @@ export function makeSettings({ scene, on, seat }) {
         g.fillStyle = sel ? '#ffffff' : INK; fit(r.label, W / 2, y, W - 2 * pad - 60, 28, sel, 'center');
         return;
       }
+      if (r.key in state.unsaved) { g.fillStyle = GOLD; fit('*', pad - 8, y, 20, 28, true); }   // set for this visit, not kept
       g.fillStyle = sel ? '#ffffff' : INK; fit(r.label, pad + 14, y, W - 2 * pad - 330, 28, false);
       g.fillStyle = sel ? GOLD : INK; fit(valueOf(r), W - pad - 38, y, 250, 28, sel, 'right');
       if (sel) { g.fillStyle = GOLD; tri(W - pad - 304, y, -1); tri(W - pad - 14, y, 1); }
@@ -138,7 +176,7 @@ export function makeSettings({ scene, on, seat }) {
     tex.needsUpdate = true;
   }
   function tri(x, y, dx) { g.beginPath(); g.moveTo(x + dx * 9, y); g.lineTo(x - dx * 6, y - 9); g.lineTo(x - dx * 6, y + 9); g.closePath(); g.fill(); }
-  const look = () => `${state.sel}|${ROWS.map(valueOf).join(',')}|${notes().join('|')}`;
+  const look = () => `${state.sel}|${ROWS.map(valueOf).join(',')}|${notes().join('|')}|${save()}|${Object.keys(state.unsaved).join(',')}`;
 
   const move = (dir) => { state.sel = Math.max(0, Math.min(ROWS.length - 1, state.sel + dir)); };
   function setTo(r, v) {
@@ -197,8 +235,9 @@ export function makeSettings({ scene, on, seat }) {
     const r = ROWS[state.sel];
     return { open: state.open, shown: mesh.visible, sel: state.sel, changes: state.changes, reads: state.reads, writes: state.writes, refused: state.refused,
       kept: { ...state.kept }, took: [...state.took], asked: [...asked],
-      row: state.open ? { key: r.key ?? null, kind: r.kind, label: r.label, value: valueOf(r) } : null,
-      rows: ROWS.map((x) => ({ key: x.key ?? null, kind: x.kind, label: x.label, value: valueOf(x) })), notes: notes(),
+      save: save(), unsaved: { ...state.unsaved }, unread: state.unread, flag: SAVE[save()].flag,   // (R445) kept, unsaved, unread or refused; the rows not kept
+      row: state.open ? { key: r.key ?? null, kind: r.kind, label: r.label, value: valueOf(r), unsaved: r.key in state.unsaved } : null,
+      rows: ROWS.map((x) => ({ key: x.key ?? null, kind: x.kind, label: x.label, value: valueOf(x), unsaved: x.key in state.unsaved })), notes: notes(),
       now: snapshot(), at: mesh.visible ? { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z } : null };
   }
   return { begin, frame, close, end, state, report, mesh };
