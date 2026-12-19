@@ -3089,3 +3089,53 @@ node tools/lib/creature-plates.mjs "$game" "$visits" "$body" "$pictures"
 ```
 
 Exit 0 without `--strict` means the record is consistent, not that the creatures pass. Use the exact baseline for this recipe. For a new model preserve this failure, adapt the part map and game pins in a separate test, record fresh cameras and compare with the same approved originals. Do not turn the old pixel counts into targets or reuse these delivery numbers.
+
+## Flat browser, headset and worker checks (lead 941)
+
+Use the [QA 21 clean package](#loading-the-compiled-night-from-a-folder-lead-929) at 8ecbec4 for this [QA 19–21 evidence](kit/mail/lead-941-probe.md). The unchanged package includes a known missing module. The tools pin that failure, the game tree, all 130 built files and the page observer. Changing the game needs a new baseline, never an edit to the old evidence. Use the lead checkout with its locked dependencies. Keep the game clone and original results read-only. Use one guarded job at a time.
+
+### Recheck without visiting a page
+
+These first commands make no browser, headset, network or GPU visit. Use the original collection receipts for the two SHA-256 arguments. The JPG comparison also needs Sharp, ImageMagick 7 and DejaVu Sans regular and bold.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+controls="$w/software323-b"
+soft=c50f44778c8f2b1e5d4351e904c3e6b5ecaf4d6de8db999ecbe2fc247dd247ec
+bank=b4b8f26f700764c8c11263acca192a492010c6a92fd85a638456881b56cf597c
+node tools/lib/probe-time.mjs
+python3 -B tools/lib/night_transfer_test.py "$game" "$w/plan323-a.json" "$controls"
+node tools/lib/probe-check.mjs "$game" "$controls" "$soft" --software --controls
+node tools/lib/probe-load.mjs "$game" "$controls" "$soft" --controls
+node tools/lib/probe-pairs.mjs "$game" "$controls" "$soft" "$w/proof233-a" 710 120,600,840,1280 --verify
+node tools/lib/static-bank-read.mjs "$w/bank323-a.json" "$bank" --controls
+```
+
+- `probe-time.mjs` independently recounts callback intervals, including the lap boundary, slow pictures and hitches. It tests the game and the counter with synthetic times, not measured rates. A gap ends at a position on the route. It does not time the model at that position.
+- `probe-check.mjs` reconciles the receipt, revision, tier, renderer, warm-up where used, callbacks, room visits, requests, files, readbacks and JPEGs. Never move a software receipt to a hardware directory. The two cases have distinct schemas. Add `--strict` to the software command to verify it returns 2 even on good data.
+- `probe-load.mjs` matches redraws by frame. It checks shadow counts and compares the remaining triangle differences with all subsets of the nine full/light indexed meshes. This is **not** a record of which objects were visible. It also measures three fixed 8 × 32 strips on each native Lobby JPEG, at (618,344), (634,344) and (650,344), top left origin. For each strip take the mean of (2126 R + 7152 G + 722 B) / 10000. Subtract the average of the two sides from the centre. Move all three strips together by every integer pair from −2 to +2 pixels in both axes. These overlapping samples check sensitivity to placement, not 25 independent observations.
+- `probe-pairs.mjs` makes a caption outside each unchanged-size image. No extra exposure or crop. It verifies both the source and the exported files. For a new set, omit `--verify`, give an unused folder in `out/work` and a new starting picture number. Recheck the exports before looking at them at full and phone size.
+- `static-bank-read.mjs` checks all channel hashes, lengths, cue metadata, first completion, exact requests and fallback counts. Add `--strict` to get 2 for the reproduced R449 failure. Rerun the four original QA 21 readers as well; the isolated worker alone can never pass the game. Assertion errors are not strict verdicts.
+
+### Recover missing local inputs only
+
+Choose unused outputs. Run the browser commands only for a missing visit. Do not overwrite a failed visit. The short control is for pictures and checks only. Its two laps of two frames are not the hardware walk. Each selected viewpoint is requested afterwards on the full 1,800-frame path.
+
+```sh
+node tools/lib/probe-plan.mjs "$game" "$w/check-walk-plan.json"
+node tools/lib/probe-local.mjs "$game" "$w/check-walk-software" --cold
+node tools/lib/static-bank.mjs "$game" "$w/check-bank.json"
+```
+
+Use the new paths and collector hashes for the readers. The plan digest covers compact JSON without the terminating newline. The other two input pins cover the actual file bytes. `static-bank.mjs` runs an in-memory Vite build with a virtual entry and the real bank. It exercises the worker constructor injection point; it does not repair or serve an altered game. Compare a bundled module at two mounts with the unbundled module, no worker and a constructor that throws. No playback or saved sound.
+
+### Real hardware is a different test
+
+The flat route uses `?mode=probe&tier=desktop&warm=1` and `?mode=probe&tier=quest&warm=1`. Only live mode installs XR in [main.js](src/main.js). The headset route is `?mode=live&probe=1`, followed by entering VR and starting the walk in the headset. Read [the headset implementation](src/xr/probe.js). Record the device report, both-eye size and actual clocks separately. An emulator, a flat Quest graphics page or a cloud GPU cannot decide QA 19.
+
+For future **authorized** managed work follow [Addendum 02](kit/addenda/02-cloud-gpu.md) and the current managed job instructions. Do not resubmit job 323, reuse its storage, retry the denied file or interpret its elapsed job time as a rate. The code in this revision is the **next transport**, tested offline only.
+
+1. Confirm the stop and return routes first. Use a new tag, one T4, no retries, no public endpoint. Provide `HORROR_GAME` (the read-only checkout), `HORROR_PLAN` (fresh verified plan), `tools/lib/night_probe.py` and its sibling `probe-browser.js`. The job sends only the verified compiled game as its site. It checks the actual WebGL2 renderer and a pilot draw before two full walks per setting. The observer never reads the canvas during a timed lap.
+2. Keep the app, function call, tag, volume and paths private. `night_wait.py` waits on that same call with `call_id`, `tag` and a new `out` under `out/work`. Always stop the application when done. A locator is not a report. `night_transfer_test.py` tests the capped report and locator paths offline without loading service decorators. It does not demonstrate a successful managed return.
+3. Only after an authorized return, run `node tools/lib/probe-check.mjs GAME RESULT_DIRECTORY RECEIPT_SHA --timing-only --controls` on a directory holding only the returned `result.json`. Timing alone is not a full receipt. Verify the report and every original JPEG together using `--controls --strict` instead of `--timing-only`. Do not substitute a computed local hash for the receipt or a software redraw for a missing JPEG. Keep the raw clocks. A flat hardware result is limited to that browser, card, resolution and build.
