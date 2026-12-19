@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {inspect} from './static-night-package.mjs';
+import {inspectBuild,pins} from './comfort-release.mjs';
 import {game,tree,js,digest,atBody} from './locker-night.mjs';
 import {world} from './tablet-watch-plan.mjs';
 import {survey} from './patrol-map.mjs';
@@ -38,8 +39,11 @@ function parents(g,source,goal){
   }
   return p;
 }
-export async function museum(dir){
-  const pkg=inspect(dir),data=await world(pkg.site),g=survey(pkg.site,data);
+export async function museum(dir,release=null){
+  // The original calls still require the exact static-night package.
+  const pkg=release?inspectBuild(dir):inspect(dir);
+  if(release)eq(pins(pkg.summary.game),release);
+  const data=await world(pkg.site),g=survey(pkg.site,data);
   const time=await pkg.site.load('src/core/time.js');
   const {BODY_HZ:hz,BODY_PER_RULE:period,RULES_DT:dt}=time;
   const {player,hand}=data.rules;
@@ -82,7 +86,8 @@ export async function museum(dir){
     paths.set(key,corners);return corners;
   }
   return {pkg,data,g,hz,period,entry,exit,faces,route,
-    pin:{game,tree,js,manifest:pkg.summary.manifest,grid:g.summary.grid}};
+    pin:{game:release?.game??game,tree:release?.tree??tree,js:release?.js??js,
+      manifest:pkg.summary.manifest,grid:g.summary.grid}};
 }
 
 // Serialized unchanged for sampling in the compiled page. At the end of a

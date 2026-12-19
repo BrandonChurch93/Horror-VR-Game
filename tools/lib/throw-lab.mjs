@@ -27,8 +27,8 @@ async function kind(id,record,bytes){
   [...box.min.toArray(),...box.max.toArray()].forEach((v,i)=>near(v,record.box.flat()[i],.00006));
   return {id,record,parts};
 }
-export async function setup(dir){
-  const m=await lab(dir),{site}=m.pkg,{hand}=m.data.rules;
+export async function setup(dir,release=null){
+  const m=await lab(dir,release),{site}=m.pkg,{hand}=m.data.rules;
   const props=JSON.parse(site.read('data/props.json')),room=JSON.parse(site.read('data/rooms.json')).corridor;
   const targets=m.cases.filter(f=>f.how==='throw');eq(targets.map(f=>f.code),codes);
   const routes=new Map(targets.map(f=>[f.code,plan(m,f)]));
@@ -40,6 +40,17 @@ export async function setup(dir){
   const bytes=k=>{
     const b=site.read('public/'+k);eq(b,site.read('dist/'+k));sources['public/'+k]=sha(b);return b;
   };
+  if(release?.solid){
+    const b=site.read('data/solid.u8');
+    eq([sha(b),b.length],[release.solid.sha,2*m.data.nav.NX*m.data.nav.NY]);
+    eq(m.pkg.files.get(release.solid.file).b,b);
+    sources['data/solid.u8']=sha(b);
+    const header=site.read('data/solid.json'),head=JSON.parse(header);
+    eq([head.sha256,head.bytes],[sha(b),b.length]);
+    sources['data/solid.json']=sha(header);
+    sources['src/game/solid.js']=sha(site.read('src/game/solid.js'));
+    m.data.solid={head,cols:new Uint8Array(b)};
+  }
   const server=await createServer({root:site.root,configFile:false,appType:'custom',publicDir:false,
     server:{middlewareMode:true,watch:null,hmr:false},optimizeDeps:{noDiscovery:true}});
   try{

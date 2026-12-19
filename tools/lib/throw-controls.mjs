@@ -97,7 +97,7 @@ function desktop({m},game){
 
 // Run in whole grid-aligned stretches. Slow to sneak before a noisy
 // crossing, not at the end of a batch. Releasing the run latch takes a step.
-export function drive(lab,test,retakeAt=null,sample=null){
+export function drive(lab,test,retakeAt=null,sample=null,airCount=null,patrol=null){
   const {m,api}=lab,{method,code,kind,quiet}=test,r=lab.routes.get(code);
   const {hz,period,g,data:{makeBody,nav,map,rules,sim,openSession}}=m;
   const {paths,i,height}=r.item,p=r.p,mouse=method==='mouse',light=mouse?'right':other(method);
@@ -110,7 +110,12 @@ export function drive(lab,test,retakeAt=null,sample=null){
   const device=mouse?desktop(lab,game):sticks(lab,game,method),{source}=device;
   try{
     body.words(words.wordsOf(source),words.byHandOf(source),words.atEdgeOf(source));
-    const s=game.session=openSession({sim,nav,map,rules,seed,body,source}),n=s.night;
+    const nightSeed=patrol?.seed??seed;
+    const s=game.session=openSession({sim,nav,map,rules,seed:nightSeed,body,source}),n=s.night;
+    if(patrol){
+      assert(kind==='wall'&&Number.isInteger(patrol.wait)&&patrol.wait>0&&Number.isInteger(patrol.after)&&patrol.after>0);
+      s.onStep(patrol.watch);
+    }
     eq([b.steps,b.x,b.z],[0,map.start.x,map.start.y]);
     const sounds=observe(lab,s,r),commands=[],path=[],states=[],rooms=['office'];
     let metres=0,run=0,slow=0,grip=false,take=null,pitch=0,pose=home,control=null;
@@ -146,7 +151,7 @@ export function drive(lab,test,retakeAt=null,sample=null){
       if(!mouse&&b.holding===i)near(distance(state.point,b.held),0);
       commands.push({...c,step:b.steps,x:b.x,z:b.z,yaw:b.yaw,hand:b.hand});
       states.push({label,...state});
-      if(sample)sample(states.at(-1));
+      if(sample)sample(states.at(-1),things,s);
       return state;
     }
     function aim(yaw){
@@ -198,6 +203,9 @@ export function drive(lab,test,retakeAt=null,sample=null){
     for(let k=1;k<=6;k++)frame('lift',1,{pose:reach(mix(takeAt,gripStart,k/6)),pitch:p.pitch+(p.tilt-p.pitch)*k/6});
     aim(command.yaw);
     frame('aim',period);
+    // Whole rule intervals only, while stationary with the same aim.
+    // Never alter a creature state, wake time, target or distance.
+    if(patrol)frame('wait',period*patrol.wait);
     for(let j=0;j<poses;j++)frame(j===poses-1?'held':'back',1,{pose:reach(mix(gripStart,end,j/poses))});
     const held=states.at(-1).point,carry=b.hand;
     eq(b.holding,i);near(b.pitch,p.tilt);
@@ -211,7 +219,11 @@ export function drive(lab,test,retakeAt=null,sample=null){
       near(thrown.over,poses/hz);near(thrown.far,kind==='drop'?0:distance(begin,end));
       velocity=scale(thrown.dir,Math.min(rules.hand.throwMax,thrown.speed)/Math.hypot(...thrown.dir));
     }
-    const {count,stop}=command.path,breaks=o.kind==='shatter';
+    const {count:freeCount,stop}=command.path,breaks=o.kind==='shatter';
+    // A landing on furniture can be earlier than the grid-only floor.
+    // Never retime the controller or camera to fit such a landing.
+    const count=airCount??freeCount;
+    assert(Number.isInteger(count)&&count>1&&count<=freeCount);
     for(let k=2;k<=count;k++){
       const label=k===count?'floor':k===count-1?'before':k===stop?'blocked':k===stop-1?'edge':
         k===5?'early':k===Math.floor(count/2)?'half':'moving';
@@ -222,7 +234,7 @@ export function drive(lab,test,retakeAt=null,sample=null){
       const aside=kind==='drop'?[method==='right'?.28:-.28,1.17,-.51]:home[method];
       const follow=mouse?null:mix(end,aside,Math.min(1,(k-1)/12));
       const q=frame(label,1,{grip:!mouse&&(quiet||extra),pose:mouse?home:reach(follow),
-        pitch:p.tilt+(angle-p.tilt)*(k-1)/(count-1)});
+        pitch:p.tilt+(angle-p.tilt)*(k-1)/(freeCount-1)});
       if(extra)eq([q.eligible,q.offered,!!control.grab],[-1,-1,false]);
       if(quiet){
         eq([q.holding,q.air,q.broken],[i,false,false]);
@@ -257,12 +269,16 @@ export function drive(lab,test,retakeAt=null,sample=null){
         if(!retakeAt)eq(again.holding,breaks?-1:i);
       }
     }else eq(s.inputs.flatMap(a=>a.throws),[]);
-    assert(!n.C.some(q=>q.awake)&&n.t<rules.wakes[0]&&!n.F.fire);
-    const row={code,method,kind,quiet,seed,i,height,model:r.item.model,radius:r.item.radius,breaks,metres,rooms,
+    if(patrol){
+      frame('listen',period*patrol.after);
+      eq(n.C.filter(q=>q.awake).map(q=>q.id),['listener']);
+      eq([sounds.events.length,sounds.voices.length],[+!quiet,+!quiet]);
+    }else assert(!n.C.some(q=>q.awake)&&n.t<rules.wakes[0]&&!n.F.fire);
+    const row={code,method,kind,quiet,seed:nightSeed,i,height,model:r.item.model,radius:r.item.radius,breaks,metres,rooms,
       steps:b.steps,run,slow,mark,floor,due,held,carry,first:launch.point,flight,point,velocity,thrown,
       take:take.step,again:again?.holding??null,events:sounds.events,voices:sounds.voices,
       physics:digest(path.slice(0,due+period*2)),beats:digest(sounds.calls),calls:sounds.calls.length};
-    const query={mode:'live',tier:'quest',seed,xrlight:light,sound:0};
+    const query={mode:'live',tier:'quest',seed:nightSeed,xrlight:light,sound:0};
     return {row,states,commands,query,command};
   }finally{device.done();}
 }

@@ -34,16 +34,17 @@ export function matrix(lab,path){
   return m;
 }
 
-function compare(lab,id,s,a,row){
+function compare(lab,id,s,a,row,room=null){
   const {rules,map}=lab.m.data,{hz,period}=lab.m;
   const {test,query,start,finish,trace,feed,requests,views,ticks}=s;
   const {code,kind,method}=test,{commands,states,row:u,command}=a;
   const {take,mark,floor,due,i}=u;
   eq([s.key,s.identity,s.plan,s.test,s.query,s.eye,s.served,s.iwer,s.errors,s.bad],
-    [id,lab.identity,digest(a),visits[id],a.query,eye,js,sha(read('node_modules/iwer/build/iwer.min.js')),[],[]]);
+    [id,lab.identity,digest(a),room?.test??visits[id],a.query,eye,room?lab.identity.js:js,sha(read('node_modules/iwer/build/iwer.min.js')),[],[]]);
   eq([row.key,row.active,query.sound],[caseName(test),s.plan,0]);
   eq(requests.filter(q=>q.dest==='document').map(q=>q.key),['index.html']);
-  eq(requests.filter(q=>q.key===entry).map(q=>q.hash),[js]);
+  eq(requests.filter(q=>q.key===(room?lab.m.pkg.site.asset:entry)).map(q=>q.hash),[room?lab.identity.js:js]);
+  if(room?.solid)eq(requests.filter(q=>q.key===room.solid.file).map(q=>q.hash),[room.solid.sha]);
   for(const q of requests){
     const f=lab.m.pkg.files.get(q.key);assert(f);
     eq([q.method,q.rejected,q.status,q.hash,q.type,q.n],['GET',null,200,f.hash,f.type,f.b.length]);
@@ -123,18 +124,30 @@ function compare(lab,id,s,a,row){
     .map(n=>Object.is(n,-0)?0:n);
   const course=trace.filter(v=>v.step>=mark&&v.step<=floor);
   eq(course.length,row.arc.steps);eq(course.map(v=>v.step),course.map((_,j)=>mark+j));
-  // Check the browser samples with the same finite-difference equation,
-  // now starting from its measured first point, not the Node coordinates.
+  // The release equation is common to both. On the original the entire
+  // course must match the old grid. For the solid-room experiment compare
+  // each sample to the separately checked controller run and find the
+  // stop again from the actual browser coordinates.
   const flight=course.map(v=>v.point),first=opened.point;
   const origin=add(sub(first,scale(velocity,1/hz)),[0,rules.hand.gravity/(hz*hz),0]);
   xyz(origin,h.foot);xyz(origin,add(held.point,sub(opened.hand,held.hand)));
   const firstGap=distance(origin,h.foot);
-  const arc=measure(lab.m,{...u,held:held.point,first,flight,velocity,point:opened.hand,carry:held.hand,
-    command:{...command,from:h.foot,v:velocity}});
-  eq([arc.steps,arc.stop,arc.within],[row.arc.steps,row.arc.stop,row.arc.within]);
-  near(arc.oldMiss,row.arc.oldMiss,tol);xyz(arc.last,row.arc.last);
+  let arc;
+  if(room){
+    eq(kind,'wall');xyz(velocity,u.velocity);
+    const stop=course.find((v,j)=>j>0&&distance(flat(v.point),flat(flight[j-1]))<tol);
+    eq(stop?.step??null,room.control.stop);
+    if(stop)for(const v of course.filter(v=>v.step>=stop.step))xyz(flat(v.point),flat(end.point));
+    xyz(end.point,room.control.last);
+    arc={steps:flight.length,stop:stop?.step??null,last:end.point,release:origin};
+  }else{
+    arc=measure(lab.m,{...u,held:held.point,first,flight,velocity,point:opened.hand,carry:held.hand,
+      command:{...command,from:h.foot,v:velocity}});
+    eq([arc.steps,arc.stop,arc.within],[row.arc.steps,row.arc.stop,row.arc.within]);
+    near(arc.oldMiss,row.arc.oldMiss,tol);xyz(arc.last,row.arc.last);
+  }
   for(const v of course)assert(!blocked(lab.m,v.point));
-  if(kind==='wall'){
+  if(!room&&kind==='wall'){
     const edge=at(s,'edge'),stop=at(s,'blocked');
     eq([edge.step,stop.step,stop.air,stop.pieces],[mark+arc.stop-2,mark+arc.stop-1,true,null]);
     eq(flat(edge.point),flat(end.point));assert(stop.point[1]>0&&arc.lost>0);
@@ -146,7 +159,7 @@ function compare(lab,id,s,a,row){
     eq([end.air,end.offer,end.pieces],[false,true,null]);
   }
   if(kind==='open')assert(!arc.stop&&!arc.within&&arc.length>0);
-  eq(views.map(q=>q.label),frames[id]);last=-1;
+  eq(views.map(q=>q.label),room?.shots??frames[id]);last=-1;
   for(const f of views){
     const q=at(s,f.label);eq(f.step,q.step);assert(f.frame>last);last=f.frame;
     near(f.head.eyesApart,.063,tol);angle(f.rig.yaw,rad(q.yaw));angle(f.head.pitch,rad(q.pitch));
@@ -158,13 +171,13 @@ function compare(lab,id,s,a,row){
     positions:views.map(f=>{const v=at(s,f.label);return [v.step,v.label,v.point,v.air,v.drawn,v.prompt];})};
 }
 
-function probes(lab,id,s,a,r){
+function probes(lab,id,s,a,r,room=null){
   const edits={
     duplicate:q=>q.events.push(q.events[0]),early:q=>{q.events[0].step--;},late:q=>{q.ticks.at(-1)[0]++;},
     echo:q=>{q.events[0].object.thing='N0';},hand:q=>{at(q,'held').hand[1]+=.01;},
     grip:q=>{at(q,'take').want=-1;},release:q=>{at(q,'release').held[2]+=.01;},
     airborne:q=>{at(q,'before').air=false;},floor:q=>{at(q,'floor').point[1]+=.01;},
-    source:q=>{q.requests.find(f=>f.key===entry).hash='';},path:q=>{q.feed.pop();},
+    source:q=>{q.requests.find(f=>f.key===(room?lab.m.pkg.site.asset:entry)).hash='';},path:q=>{q.feed.pop();},
     mono:q=>{q.views[0].head.eyesApart=0;},glove:q=>{at(q,'held').gloves='off';},
     prompt:q=>{at(q,'ready').prompt='';},rig:q=>{q.views[0].rig.z+=.01;},
     tilt:q=>{at(q,'release').pitch++;},missing:q=>q.trace.pop(),
@@ -178,24 +191,29 @@ function probes(lab,id,s,a,r){
       t.carrier.at=add(t.point,[0,t.tall/2,0]);
     };
   }
-  if(id==='lobby')edits.retake=q=>{at(q,'again').holding=-1;};
+  if(id==='lobby'&&!room)edits.retake=q=>{at(q,'again').holding=-1;};
+  if(room?.solid)edits.solid=q=>{q.requests=q.requests.filter(f=>f.key!==room.solid.file);};
   for(const [name,edit] of Object.entries(edits)){
     const clone=structuredClone(s);edit(clone);
-    assert.throws(()=>compare(lab,id,clone,a,r),assert.AssertionError,name);
+    assert.throws(()=>compare(lab,id,clone,a,r,room),assert.AssertionError,name);
   }
   return Object.keys(edits);
 }
 
 export async function recorded(lab,m,base,id,mutate=false){
   assert(Object.hasOwn(visits,id));
-  const dir=join(base,id),bytes=read(join(dir,'visit.json.gz')),s=JSON.parse(gunzipSync(bytes));
   const {quiet,...test}=visits[id];eq(quiet,false);
   const a=clean(drive(lab,visits[id])),b=clean(drive(lab,{...test,quiet:true}));
   const row=check(lab,test,a,b);
   eq(m.records.find(q=>q.row.key===caseName(test)),{row,receipt:digest({test,a,b})});
-  const result=compare(lab,id,s,a,row),pixels=new Map();
+  return tape(lab,base,id,a,row,mutate);
+}
+
+export async function tape(lab,base,id,a,row,mutate,room=null){
+  const dir=join(base,id),bytes=read(join(dir,'visit.json.gz')),s=JSON.parse(gunzipSync(bytes));
+  const result=compare(lab,id,s,a,row,room),pixels=new Map();
   result.receipt=sha(bytes);
-  eq(readdirSync(dir).sort(),['visit.json.gz',...frames[id].map(n=>n+'.webp')].sort());
+  eq(readdirSync(dir).sort(),['visit.json.gz',...(room?.shots??frames[id]).map(n=>n+'.webp')].sort());
   for(const f of s.views){
     const body=read(join(dir,f.label+'.webp'));eq(sha(body),f.stored);
     const im=sharp(body,{limitInputPixels:eye*eye*2,failOn:'warning'}),meta=await im.metadata();
@@ -208,7 +226,7 @@ export async function recorded(lab,m,base,id,mutate=false){
     eq(sum/(eye*eye)/3,f.unlike);assert(sum>0&&f.gl.every(v=>v.mean>0));
     pixels.set(f.label,b);
   }
-  if(mutate)console.log('Rejected',id,probes(lab,id,s,a,row).join(', '));
+  if(mutate)console.log('Rejected',id,probes(lab,id,s,a,row,room).join(', '));
   return {result,s,pixels};
 }
 

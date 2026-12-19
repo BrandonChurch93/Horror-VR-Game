@@ -7,8 +7,8 @@ import {pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import sharp from 'sharp';
 import {launch,openGame} from './harness.mjs';
-import {serve,admit,entry} from './static-night-package.mjs';
-import {game,js,sha,digest} from './locker-night.mjs';
+import {serve,admit} from './static-night-package.mjs';
+import {sha,digest} from './locker-night.mjs';
 import {gl} from './xr-edge-pair.mjs';
 import {home} from './xr-door-route.mjs';
 import {setup} from './throw-lab.mjs';
@@ -114,9 +114,11 @@ async function play({test,query,i,commands,height,shots,home}){
   return {start,offset,events,ticks,trace,views,feed,finish:G.night()};
 }
 
-async function run(lab,key,out){
-  const test=visits[key],route=drive(lab,test),{row,commands,query}=route;
-  const args={test,query,i:row.i,commands,height:lab.m.data.rules.hand.eye,shots:frames[key],home};
+export async function run(lab,key,out,airCount=null,shots=frames[key],test=visits[key]){
+  const {game,js}=lab.identity,entry=lab.m.pkg.site.asset;
+  const route=drive(lab,test,null,null,airCount),{row,commands,query}=route;
+  assert(shots.length&&shots.every(k=>commands.filter(c=>c.label===k).length===1));
+  const args={test,query,i:row.i,commands,height:lab.m.data.rules.hand.eye,shots,home};
   const dir=join(out,key);mkdirSync(dir,{recursive:false});
   const save=(p,b)=>write(join(dir,p),b,{flag:'wx'});
   const iwer=read('node_modules/iwer/build/iwer.min.js');
@@ -147,7 +149,7 @@ async function run(lab,key,out){
     const requests=site.requests;
     eq([bad,errors,requests.filter(v=>v.rejected||v.status!==200)],[[],[],[]]);
     const log={identity:lab.identity,eye,test,key,query,iwer:sha(iwer),served,plan:digest(route),bad,errors,requests,...result};
-    eq(result.views.map(f=>f.label),frames[key]);
+    eq(result.views.map(f=>f.label),shots);
     for(const f of result.views){
       const prefix='data:image/png;base64,';assert(f.url.startsWith(prefix));
       const png=Buffer.from(f.url.slice(prefix.length),'base64');delete f.url;f.png=sha(png);

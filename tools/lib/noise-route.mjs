@@ -15,8 +15,8 @@ export const origin=o=>[o.x,o.z],foot=o=>[o.x,o.y,o.z];
 export const keys={knock:'knocked',lure:'lure starts',throw:'landed'};
 export const name=({code,how})=>code+'-'+how;
 const point=(x,z,t,r)=>[x-Math.sin(t)*r,z-Math.cos(t)*r];
-export async function lab(dir){
-  const m=await museum(dir),{rules,map,makeBody,nav}=m.data,body=makeBody(m.data);
+export async function lab(dir,release=null){
+  const m=await museum(dir,release),{rules,map,makeBody,nav}=m.data,body=makeBody(m.data);
   const cases=[],kinds={};
   for(const o of body.makers){
     const {code,i,kind,canThrow,node}=o,r=map.noise[i];

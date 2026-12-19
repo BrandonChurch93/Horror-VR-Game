@@ -3560,3 +3560,80 @@ Use only the second command on existing sheets. It remakes the pictures in memor
 Run `node tools/lib/packed-bank-read.mjs --engines "$old" "$new" "$ref"` separately. In Node, regenerate the stand-ins from both releases and compare all rows and assigned levels exactly. Then compare the common result to the earlier Chromium page record. Require identical names, order, loop flags, durations and channel lengths. Report unequal gains and channel hashes, including any overlap. A different hash alone says nothing about the size or audibility of a sample difference.
 
 Use the browser for both the game's reference recording and the offline stem check. The current offline path uses `OfflineAudioContext` in a browser, even when a Node script starts the job. Keep the browser version, seeds, cue files and clock fixed. Do not substitute Node-generated samples or use a cross-runtime mismatch to excuse a same-browser change.
+
+## Where a whole prop stops · R464
+
+- Start: Security office. Before this change the compiled fc1b7bc game opened in the office with the torch on. The original 8ecbec4 test still fails: on 24 of 27 obstructed throws the centre crossed a room surface. Keep that control and its failure. Do not change the movement grid, the sight grid, the aim, the hand-height limit, lighting or the cue rules.
+- Take the mugs by the lockers (a jar stands in). Release with the left grip. Watch through the steps when the jar used to disappear behind the side plate. Expect the jar to stay this side of the locker, break at its landing point and create one landing cue, not a second one on wall contact. Look at the actual stereo frames as well as the geometry.
+- Repeat the same paths from the office for all nine objects, with both grips and the mouse. Include clear throws, the deliberately obstructed angles and drops. Test the full visible shape between positions, the last descent and the broken shape separately. Check still holds are silent, grips in flight do not collect the object and only intact drops can be picked up again. Compare the Listener’s target with the actual new landing, not the old grid stop.
+- Check the compiled game for startup and errors, Settings, movement, torch, tablet and camera selection, interactions, repairs, hiding, catch and dawn. Check the ordinary distribution separately from the local Film textures. Keep real-device performance, sound and comfort separate from desktop and emulated observations.
+
+### Replay the collision and distraction checks
+
+Start with [the original flight test](#throwing-dropping-and-breaking-lead-944). Keep its two failed controls: the strict centre test on `8ecbec4` and the strict full-shape test on `fc1b7bc`. Neither a missing picture nor a thrown exception is an expected failure. The strict control must finish its receipt comparison, then return 2. See [the results](kit/mail/lead-949-contact.md) for the boundaries of the test.
+
+Use the tools at this records commit. For a rebuild, use a clean distribution at the exact game commit, with the seven-character Git stamp and no local Film additions, as in [the worker check](#prepare-the-two-production-directories). The names here refer to retained working copies. The flight archive is the original `throw-check` output, and the sweep is the original `throw-sweep` output. On another machine, reproduce those from lead 944 first. Do not generate the input angles from the trial.
+
+```bash
+w=out/work
+raw="$w/flights326.gz"; sweep="$w/sweep326.json"
+old="$w/trial330"
+node tools/lib/comfort-release.mjs "$old"
+node tools/lib/throw-contact.mjs "$old" "$raw" "$sweep" "$w/contact331-old.json" --strict
+# Expected exit 2 on this control only. Run the following separately.
+node tools/lib/throw-contact.mjs "$old" "$raw" "$sweep" "$w/contact331-old.json" --brake
+node tools/lib/throw-contact.mjs "$old" "$raw" "$sweep" "$w/contact331-old.json" --rest
+node tools/lib/throw-listener.mjs "$old" "$w/contact331-old.json" "$w/hear331-old.json" --read
+node tools/lib/throw-outcome.mjs "$w/contact331-old.json" "$w/hear331-old.json"
+for room in staff office; do
+  node tools/lib/throw-sight.mjs "$old" "$w/contact331-old.json" "$w/visit331-old" "$room" "$w/${room}331-old.json" --read || break
+done
+```
+
+For missing evidence only, use fresh output paths. Run `throw-contact.mjs` with `--make` before `--strict`. Run `throw-listener.mjs` and `throw-sight.mjs` with `--make` before `--read`. Record a missing room before reading it, one at a time, with `node tools/lib/throw-room.mjs "$old" "$w/contact331-old.json" "$w/visit331-old" "$room"`. The game loads unchanged over loopback. Keep the supplied hand assignment, scene and seed. Do not inject a point of impact.
+
+- `throw-skin.mjs` reads each actual moving instance, including the cart's box, and the fixed plaster, wood, metal, wall, trim, iron and dark groups in the object's own room. It tests triangles through each straight translation, not just at the two endpoints. The final step uses the intact form in motion and the settled form at rest. A level supporting surface touched by the sole within 0.01 mm is not a crossing. An elevated landing needs its own support check. This does not certify glass, nearby rooms, switchable objects, other angles or the trajectory of a separate fragment.
+- `throw-contact.mjs` replays every release and a hold twin. It checks the lift, launch and velocity, every game and draw position from release to landing, break, availability, one rule input and one matching cue request. The first five steps of a drop include an in-air squeeze; the fresh squeeze after settling tests pickup. A positive result on contact does not excuse any movement on an open control.
+- `throw-listener.mjs` finds an actual first wake on an unmasked, quiet patrol. It waits without moving the player, then runs a release and a held control at that seed. The rules inputs must match except for the throw. A second simulation traces the same inputs. Require the heard event, approach to the landing node and search there, not just a changed creature position or a sound request. Check the original immediate run by hash, then compare every delayed position, swing duration and velocity at the existing numeric tolerance. Keep the raw hashes and report the largest differences.
+- `throw-outcome.mjs` distinguishes a new landing position from a new navigation goal and a different listening window. A new position may still have the same nearest reachable node. Never call two different patrols a matched pair.
+- `throw-sight.mjs` matches each browser trace and network reply to the compiled build, then casts from both eyes to the object's vertices and triangle centres. It tests only front faces of metal and plaster. Rays are not pixels. The browser sound setting is off. Neither this visit nor a cue in a rule trace proves audibility.
+
+### Where could the object come to rest?
+
+The two diagnostics above are **not game outcomes**. They use the first intersecting step on each of the 27 obstructed paths, then try cancelling horizontal movement one whole step earlier at a time. The origin and the vertical path up to the apex do not change. No bouncing, rolling, slipping or rotation is simulated.
+
+- `--brake` requires space through the entire descent to the floor. Each pair is the number of obstructing faces during the fall and at rest. `null` means even stopping at release would not give a clear floor landing.
+- `--rest` on the control also considers the first surface encountered on the way down. Each trial prints the brake step, height in metres, obstruction counts on the rise and at rest, maximum remaining drop and whether that stop worked. Each disconnected piece of the broken mesh is checked separately. For a tilted shard only, distinguish its original mesh lift from additional space below it. Keep the same 0.01 mm numerical tolerance, not a fraction of a collision cell.
+- On a pinned trial, `--rest` examines the recorded landing only. Require exit 0 from both `--strict` and `--rest`. Exit 2 on the trial means a contact, an altered open throw or drop, or (for `--rest`) a missing support. Read the raw gaps and the list of unresolved paths. A side collision can itself mask free fall. A clear sweep with a piece in mid-air is not a clean landing. A downward contact is not a stability calculation. The test does not judge whether an edge would tip an object or how a loose shard would roll.
+
+For pictures 739–740, use `node tools/lib/throw-room-plates.mjs out/work out/work/proof241-a --make office` once, then `--read office` against the same directory. The columns are emulated left and right eyes. Compare both versions at 324, then the individual breaks at 347 and 343. Use a different directory and omit `office` for a control-only sheet. This is not a substitute for the paired evidence. Captions, including the body step, are outside the original pixels.
+
+### A small change of aim
+
+Keep the same routes, take and swing. Run **both** neighbours of every moving release, even if the old grid now predicts no stop. The ±2.5° offsets are one angular increment in the original aim search. These are 108 new release and hold pairs, not a rescore of the original 72. The old control must reproduce exactly, including three Lobby crossings on paths the grid never stopped.
+
+```bash
+node tools/lib/throw-near.mjs "$old" "$sweep" "$w/near331-old.json" --make
+node tools/lib/throw-near.mjs "$old" "$sweep" "$w/near331-old.json" --strict
+# Expect exit 2 on the pinned control. For a separately pinned collision trial:
+node tools/lib/throw-near.mjs "$trial" "$sweep" "$w/near331-new.json" --make "$w/near331-old.json"
+node tools/lib/throw-near.mjs "$trial" "$sweep" "$w/near331-new.json" --strict "$w/near331-old.json"
+```
+
+Use `--read` instead of `--make` to check existing files. A trial must match the original aim, inputs through release and grid prediction. It must leave clear flights alone, avoid crossings and support every piece. Report a changed clear path separately, even if it still lands safely. The control's zero unsupported landings is not a pass: contact with the side of a solid can mask free fall. This test does not repeat the Listener patrols at the new angles.
+
+### Replay the rejected landing, not a repair
+
+The optional local control is Night 174, commit `4b4d5266a291de7061683cd42c56bc46127dafb1`. It is deliberately not part of the build branch. The lead kept the original bundle under `out/work/incoming331/`, the isolated build in `out/work/trial331`, and its version pin in `comfort-release.mjs`. Do not use the pin for a later trial. A clean checkout of the shipping game does not need these files.
+
+```bash
+trial="$w/trial331"
+node tools/lib/comfort-release.mjs "$trial"
+node tools/lib/throw-contact.mjs "$trial" "$raw" "$sweep" "$w/contact331-new.json" --strict
+node tools/lib/throw-contact.mjs "$trial" "$raw" "$sweep" "$w/contact331-new.json" --rest
+node tools/lib/throw-sight.mjs "$trial" "$w/contact331-new.json" "$w/visit331-new" office "$w/office331-new.json" --read
+node tools/lib/throw-listener.mjs "$trial" "$w/contact331-new.json" "$w/hear331-new.json" --read
+node tools/lib/throw-outcome.mjs "$w/contact331-old.json" "$w/hear331-old.json" "$w/contact331-new.json" "$w/hear331-new.json"
+```
+
+Run the lines separately. On this child, both contact tests, the offset strict test and the final comparison must return 2 **after** matching the receipts. Other lines must return 0. A release refused on its first step is not free flight: reconstruct it from the actual carry, release command and grip, record a lost rise, and keep checking the descent. A new patrol window can prove the Listener followed the prop in that run. It cannot isolate a change of destination between builds. A good distraction still fails if the landing was impossible.

@@ -42,8 +42,22 @@ export const packed={
   "manifest": "e9d224403a12394ce3a3e4e92c931010abac833cd384e6fe4e0c3d59b2311500",
   "files": 130
 };
+// Lead 949: an isolated test target, not a claim of acceptance or deployment.
+export const solidGame={
+  "game": "4b4d5266a291de7061683cd42c56bc46127dafb1",
+  "tree": "542a12eb80554143f82b4951a5a93dc879f97a5d",
+  "js": "f901147350aac0bc6f638491716760755d2c8591178773874cbd2ed1b82889da",
+  "asset": "assets/index-CLPrKsjP.js",
+  "html": "fd143836db7de59677db221d95da5e5b9148a10dad7aa360a657bf55e505eb22",
+  "manifest": "bd77141a89a165305a2780ddc4d88ec4b0c41010e426838f0f5ebb4115fa7e81",
+  "files": 131,
+  "solid": {
+    "file": "assets/solid-BpTmw90s.u8",
+    "sha": "574a4a525c38a213169f18eefd4e8c6669a6fd9a3b31f772bb1b5eabdb1cefa2"
+  }
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
