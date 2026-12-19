@@ -266,7 +266,7 @@ export function buildCreatures(map, rules) {
     r.root.rotation.set(0, yawToPlayer, 0);
     r.root.scale.setScalar(1 + ((C.loom?.[i] ?? 1) - 1) * e);
     st[i].yaw = yawToPlayer;
-    if (i === 0) { r.arms[0].rotation.x = -1.5 * e; r.arms[1].rotation.x = -1.5 * e; r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you
+    if (i === 0) { r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you (its arms: reachOut, once it is placed)
     if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); r.lean.rotation.x = (C.lampBack ?? 0) * e; }                     // the head turns from side to side on its neck
     if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = (-0.9 + 0.25 * Math.sin(t * 13)) * e; }               // it rears, the mouth opens and works
     // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.
@@ -296,7 +296,50 @@ export function buildCreatures(map, rules) {
     // turned, and draw from 0.05 m.) It is worked out from where the parts are in this picture and from nothing else.
     const swings = i === 1 ? r.stalk : i === 2 ? r.jaw : null;
     if (swings) { r.root.updateWorldMatrix(true, true); keepClear(swings, eye, C.clear); }
+    if (i === 0) reachOut(r, e, t);
   }
+  // R461: the Statue's reach at a catch. Its arms hung from the shoulders and swung back, behind it, as it came (they turned
+  // the wrong way), and at the face the head covered both hands. Now the hands come up and out at its sides and end one to
+  // either side of its own jaw, between its face and the player's, the fingers up and a little apart. Where the middle of
+  // each hand ends is told from the middle of its head, in metres as it is drawn: REACH.out to the side, REACH.down below
+  // and REACH.fore toward the player. The head ends stage.catch.reach from the eyes and the hands go where the head goes,
+  // weave and all, so they end where they are clear of the eyes and of its own head in every catch, at any height of eye.
+  // It is the rig it was: each sleeve still hangs from its shoulder and each hand from its sleeve's end. The shoulders end
+  // nearer the eyes than a sleeve is long (it is drawn stage.catch.loom times its size) and a sleeve has no elbow, so in
+  // the catch a sleeve is drawn as long as the way from its shoulder to its wrist (its joint is made smaller, as R162 does
+  // a jaw; never longer than it is), pointing at the player, and a hand is drawn the size a hand is, not grown with the
+  // rest, and turns on the sleeve's end. Through the lunge the wrist goes in a straight line from where it hangs to where
+  // it ends, and the hand turns outward and up, never through pointing at the eyes. The fingers work a little while the
+  // creature's own time runs (it holds as still as the rest of it while a light is on it). e: 0 to 1 through the lunge.
+  const REACH = { out: 0.31, down: 0.22, fore: 0.08, apart: 0.3, works: 0.06 };
+  const DOWN = new THREE.Vector3(0, -1, 0), ALONG = new THREE.Vector3(0, 0, 1);
+  const headIn = new THREE.Vector3(), wristAt = new THREE.Vector3(), hangs = new THREE.Vector3(), toFigure = new THREE.Matrix4(), toBody = new THREE.Matrix4();
+  const turned = new THREE.Quaternion(), ends = new THREE.Quaternion(), sleeveTurn = new THREE.Quaternion();
+  function reachOut(r, e, t) {
+    const shape = r.shapes.find((s) => s.name === 'hands 0'), long = shape.box[1], wrist = shape.at[1] + long / 2;   // wrist: where the hand starts, below the shoulder (negative)
+    r.root.updateWorldMatrix(true, true);
+    const g = r.root.scale.x;
+    r.head.getWorldPosition(headIn).applyMatrix4(toFigure.copy(r.root.matrixWorld).invert());       // the middle of its head, in the figure's own frame (its -z is toward the player)
+    toBody.copy(r.body.matrix).invert();
+    r.arms.forEach((arm, k) => {
+      const side = k ? 1 : -1, hand = arm.children[0], span = long / g;     // span: the hand's own length, in the figure's frame (the figure is drawn g times its size, the hand is not)
+      // how the hand ends, in the figure's frame: turned about the line to the player until its fingers are up and a little out
+      const turn = side * (Math.PI - REACH.apart + Math.sin(t * 11 + k * 1.7) * REACH.works);
+      ends.setFromAxisAngle(ALONG, turn);
+      // where its wrist ends: the middle of the hand is told from the head, the wrist is half a hand back down from it
+      wristAt.set(headIn.x + side * REACH.out / g - Math.sin(turn) * span / 2, headIn.y - REACH.down / g + Math.cos(turn) * span / 2, headIn.z - REACH.fore / g).applyMatrix4(toBody).sub(arm.position);
+      if (wristAt.length() > -wrist) wristAt.setLength(-wrist);                                    // no further than the sleeve reaches
+      hangs.set(0, wrist, 0); wristAt.sub(hangs).multiplyScalar(e).add(hangs);                     // from where it hangs, in a straight line
+      const far = wristAt.length(), size = far / -wrist;
+      arm.quaternion.setFromUnitVectors(DOWN, wristAt.divideScalar(far || 1)); arm.scale.setScalar(size);
+      // the hand: from as it hangs on the body to as it ends, then into the sleeve's frame, and its size
+      turned.copy(r.body.quaternion).slerp(ends, e).premultiply(sleeveTurn.copy(r.body.quaternion).invert()).premultiply(sleeveTurn.copy(arm.quaternion).invert());
+      hand.quaternion.copy(turned); hand.scale.setScalar(span / long / size);
+      hand.position.set(0, wrist, 0).applyQuaternion(turned).multiplyScalar(-hand.scale.x); hand.position.y += wrist;   // it stays on the sleeve's end
+    });
+  }
+  // the Statue's arms as they are outside a catch: the sleeves hang at their own length, each hand on its sleeve's end
+  function armsBack(r) { for (const arm of r.arms) { const hand = arm.children[0]; arm.rotation.set(0, 0, 0); arm.scale.setScalar(1); hand.position.set(0, 0, 0); hand.quaternion.identity(); hand.scale.setScalar(1); } }
   const eyeAt = new THREE.Vector3(), toPart = new THREE.Matrix4(), inPart = new THREE.Vector3(), onPart = new THREE.Vector3();
   // metres from the eyes (eyeAt) to the nearest point of the boxes and balls that hang from a joint, as they are drawn now
   function nearest(joint) {
@@ -322,7 +365,7 @@ export function buildCreatures(map, rules) {
   }
   const headAt = new THREE.Vector3(), headTrue = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.jaw?.scale.setScalar(1); r.stalk?.scale.setScalar(1); r.lean?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); dark(); }
+  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.jaw?.scale.setScalar(1); r.stalk?.scale.setScalar(1); r.lean?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); armsBack(rigs[0]); dark(); }
   // the catch is over, or the picture has gone black: the spill is put out
   function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
   // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
