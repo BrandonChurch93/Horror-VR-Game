@@ -304,14 +304,31 @@ export function buildCreatures(map, rules) {
     const grown = r.root.scale.x;
     r.root.position.set(from[0], 0, from[1]);
     r.root.scale.setScalar(1); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headTrue);
-    const short = (eye[0] - headTrue.x) * (dx / d) + (eye[2] - headTrue.z) * (dz / d), back = Math.max(0, C.reach - short) * lead * lead * (3 - 2 * lead);
-    from = [from[0] - (dx / d) * back, from[1] - (dz / d) * back]; headTrue.x -= (dx / d) * back; headTrue.z -= (dz / d) * back;
-    r.root.position.set(from[0], 0, from[1]);
-    r.root.scale.setScalar(grown); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headAt);
+    const short = (eye[0] - headTrue.x) * (dx / d) + (eye[2] - headTrue.z) * (dz / d), room = Math.max(0, C.reach - short), stood = from, hx0 = headTrue.x, hz0 = headTrue.z;
     const face = C.reach, w = (weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
     const tx = eye[0] - (dx / d) * face - (dz / d) * sx, ty = eye[1] + sy, tz = eye[2] - (dz / d) * face + (dx / d) * sx;   // where the middle of the head ends
-    const hx = headTrue.x + (tx - headTrue.x) * e - headAt.x, hy = headTrue.y + (ty - headTrue.y) * e - headAt.y, hz = headTrue.z + (tz - headTrue.z) * e - headAt.z;
-    r.root.position.set(from[0] + hx + Math.sin(t * 71) * 0.012 * e, hy + Math.sin(t * 53) * 0.012 * e, from[1] + hz);
+    // the whole creature, put where it is this far through its backing off (lead, 0 to 1)
+    const put = (lead) => {
+      const back = room * lead * lead * (3 - 2 * lead);
+      from = [stood[0] - (dx / d) * back, stood[1] - (dz / d) * back]; headTrue.x = hx0 - (dx / d) * back; headTrue.z = hz0 - (dz / d) * back;
+      r.root.position.set(from[0], 0, from[1]);
+      r.root.scale.setScalar(grown); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headAt);
+      const hx = headTrue.x + (tx - headTrue.x) * e - headAt.x, hy = headTrue.y + (ty - headTrue.y) * e - headAt.y, hz = headTrue.z + (tz - headTrue.z) * e - headAt.z;
+      r.root.position.set(from[0] + hx + Math.sin(t * 71) * 0.012 * e, hy + Math.sin(t * 53) * 0.012 * e, from[1] + hz);
+    };
+    put(lead);
+    // R475: the Lamplighter's head reaches out ahead of its body at eye height for a player who is low (crouched), and while
+    // the body backs off the head is drawn back through the place of the eyes, or stands in it. So its backing off is never
+    // behind the least that takes its body, neck and head past the eyes and stage.catch.clear from the middle of them (the
+    // lamp, the lip and the dark of the mouth are kept clear by their own joints, below): the body is put that far back at
+    // once, waits there for the ordinary backing off to come up with it, and goes on with it. Where the ordinary backing off
+    // never comes that near (a player who stands), nothing is changed. Worked out from this picture and from nothing else.
+    if (i === 1 && lead < 1) {
+      const N = 24, at = (n) => lead + (1 - lead) * n / N, near = (L) => { put(L); r.root.updateWorldMatrix(true, true); eyeAt.set(eye[0], eye[1], eye[2]); let best = Infinity; for (const m of hard(r)) best = Math.min(best, nearest(m)); return best < C.clear; };
+      let n = N; while (n >= 0 && !near(at(n))) n--;                     // the last place of the backing off that is too near
+      if (n < 0 || n === N) put(lead);
+      else { let lo = at(n), hi = at(n + 1); for (let k = 0; k < 12; k++) { const mid = (lo + hi) / 2; if (near(mid)) lo = mid; else hi = mid; } put(hi); }
+    }
     // R162: no part of it comes to the eyes. Two parts swing on a joint of their own while it is in the face, the Listener's
     // mouth on its jaw and the Lamplighter's lamp on its stalk, and either could swing through the place of the eyes. Each is
     // drawn smaller about its joint by as little as keeps it stage.catch.clear from the middle of the eyes, and at its own size
@@ -363,6 +380,11 @@ export function buildCreatures(map, rules) {
     });
   }
   // the Statue's arms as they are outside a catch: the sleeves hang at their own length, each hand on its sleeve's end
+  // R475: the boxes and balls of a creature that do not swing on a joint of their own in a catch (not its lamp, lip or mouth)
+  function hard(r) {
+    if (!r.hard) { const own = new Set(); for (const j of [r.stalk, r.jaw, r.maw]) j?.traverse((m) => own.add(m)); r.hard = []; r.root.traverse((m) => { if (m.isMesh && !own.has(m)) r.hard.push(m); }); }
+    return r.hard;
+  }
   function armsBack(r) { for (const arm of r.arms) { const hand = arm.children[0]; arm.rotation.set(0, 0, 0); arm.scale.setScalar(1); hand.position.set(0, 0, 0); hand.quaternion.identity(); hand.scale.setScalar(1); } }
   const eyeAt = new THREE.Vector3(), toPart = new THREE.Matrix4(), inPart = new THREE.Vector3(), onPart = new THREE.Vector3();
   // metres from the eyes (eyeAt) to the nearest point of the boxes and balls that hang from a joint, as they are drawn now
