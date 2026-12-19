@@ -17,6 +17,7 @@ import { loadAir } from './world/air.js';
 import { loadProps } from './world/props.js';
 import { makeMirror } from './world/mirror.js';
 import { buildDust } from './world/dust.js';
+import { makeFloorMist } from './world/mist.js';
 import { makeGame } from './game/game.js';
 import { installXR } from './xr/index.js'; // HOOK
 import { TAKES, spotTake } from './film/takes.js';
@@ -138,6 +139,9 @@ function fitMoon(rect, top) {
 fitMoon(null);
 const lights = { torch, moon };
 let dust = null;
+// R452: the floor mist of the climate fault (src/world/mist.js). mist: made by the game's first picture on a Play setting, never on
+// Film. mistNext: what the game said of it for the picture being made, kept until the flashlight of that picture is placed.
+let mist = null, mistNext = null;
 
 let tierName = null, tier = null, take = null, format = { width: 1280, height: 720 }, samplesOverride = null;
 const _dir = new THREE.Vector3(), _off = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -145,6 +149,7 @@ const _dir = new THREE.Vector3(), _off = new THREE.Vector3(), _e = new THREE.Eul
 function setTier(name) {
   if (!SHOW.tiers[name]) throw new Error('no such setting: ' + name);
   tierName = name; tier = SHOW.tiers[name];
+  if (name === 'film') { mistNext = null; mist?.frame({ on: false, t: 0, since: 0 }); }   // R452: off at the switch itself, before any picture of the Film setting
   const d = tier.draw;
   torch.shadow.mapSize.set(d.shadowSize, d.shadowSize);
   if (torch.shadow.map) { torch.shadow.map.dispose(); torch.shadow.map = null; }
@@ -202,6 +207,7 @@ function applyView(v) {
   torch.target.updateMatrixWorld(true);
   torch.visible = !!v.torch.on;
   catchSpill?.(torch.visible);            // the spill at a catch is the flashlight's: out when the flashlight drawn is out (src/creatures/standins.js)
+  if (mistNext) { mist.frame(mistNext); mistNext = null; }   // R452: the mist of this picture, now that its flashlight is placed
   if (dust) {
     const u = dust.material.uniforms;
     u.uTime.value = v.t; u.uTorchPos.value.copy(torch.position); u.uTorchDir.value.copy(_dir); u.uOn.value = v.torch.on ? 1 : 0;
@@ -328,6 +334,16 @@ async function boot() {
     // A camera's picture is small: it is drawn from the light copies of the casts where a setting keeps them beside the models
     // (R21, src/world/props.js). On a setting with no copies beside the models this does nothing.
     cameraPicture: (on) => props?.lightCopies?.(on),
+    // R452 (lead 956): the floor mist of the climate fault, said once a picture from the game's frame(). The setting is asked
+    // each picture. On a Play setting it is made at the first picture (the title's, so nothing is made when the haze comes on).
+    // Off is told at once, here: the game's frame() goes on to draw the tablet's camera picture, and a feed that is back after
+    // the repair must not have the mist in it. On is kept for applyView: the mist reads the flashlight, and the flashlight of
+    // this picture is placed there, after the game's frame(). On the Film setting none is made and a made one is told off.
+    floorMist: (m) => {
+      const film = tierName === 'film';
+      if (!film) mist ??= makeFloorMist({ scene, map: MAP, look: SHOW.look });
+      if (film || !m.on) { mistNext = null; mist?.frame({ on: false, t: m.t, since: 0 }); } else mistNext = m;
+    },
     hideFromCameras: ({ rooms, reach }) => {
       const out = [dust], box = new THREE.Box3();
       for (const room of built.group.children) if (!rooms.has(room.name)) out.push(room);

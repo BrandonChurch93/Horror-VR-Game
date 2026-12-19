@@ -1,4 +1,4 @@
-import { BODY_DT, BODY_HZ } from '../core/time.js';
+import { BODY_DT, BODY_HZ, BODY_PER_RULE } from '../core/time.js';
 import { SKILLS } from '../sim/night.js';
 import { makeBody } from './body.js';
 import { loadRulesWorld, openSession, clockText } from './session.js';
@@ -167,6 +167,13 @@ export async function makeGame(o) {
   function frame(alpha) {
     const t = secs(steps) + alpha * BODY_DT, b = body.state;
     let v = body.view(alpha, t);
+    // R452 (lead 956): the floor mist of the climate fault is told once a picture, before anything else is drawn, whatever the
+    // screen. on: the rules' own haze (J3, night.F.haze) and a night being played; off on the title, at a catch, at dawn, at the
+    // repair and in a new night, in the very next picture. t: the game's seconds at this picture. since: the seconds since the
+    // rules step that broke it, counted in body steps (T is the night's body steps; the rules step on the first of every
+    // BODY_PER_RULE) and alpha, so it starts from nothing on that step and runs on evenly whatever the display's rate. No clock.
+    const hazy = phase === 'night' && !!session.night.F.haze, j3 = hazy ? session.night.jobs.find((j) => j.code === 'J3' && j.fixedAt < 0) : null;
+    o.floorMist?.({ on: hazy, t, since: j3 ? session.night.t - j3.brokeAt + (Math.max(0, T - 1) % BODY_PER_RULE + alpha) * BODY_DT : 0 });
     if (phase === 'title') {
       screens.pictured();                                    // R421: a picture of the title is drawn (screens.js: when a key starts a night)
       v = { t, pos: [map.start.x, live.hand.eye, map.start.y], yaw: Math.PI + Math.sin(t * 0.1) * 0.5, pitch: 0, fov: live.hand.fov, torch: { on: true, yaw: 0, pitch: 0 } };
