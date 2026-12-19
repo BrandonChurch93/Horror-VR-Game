@@ -3199,3 +3199,61 @@ node tools/lib/xr-shelter-plates.mjs "$game" "$walk" "$matrix" "$inputs" "$eyes"
 Use local Playwright, IWER 2.9.2, WebGL2 and two 640-pixel square eyes. Enter starts the night. Hold at zero before XR, then advance in the game's normal body steps. The button and pose replay needs access to the XR runtime; a keyboard-only browser driver cannot supply those inputs. Sound is explicitly off. Do not infer a clean sound package, headset speed, human timing or recognition. Check the body transition and the rule event, not the edge colour. The reader compares raw poses, final player state, local response hashes and the two eye buffers. The image recipe uses Sharp and ImageMagick with DejaVu Sans, no text over game pixels. The four JPGs are reproductions of 714–717, not numbers for reuse.
 
 On the separate `curtain-turn` visit, check steps 579 to 595 and 709 to 729. At 60 body steps per second the selected 90°/s setting gives 1.5° per step. The input turns 24° into cover and 30° out. The displayed rig retains the prior step's yaw. Compare its orientation to the previous input but reproject the controller with the current input. In both intervals the physical-space pose, the head and the feet stay fixed. The guard must actually become hidden at 676 and free again at 781 for this failure to count. Inspect `out-cross` in both eyes for R463, separate from picture 717's deliberate hand exits.
+
+## Opening the fire doors by hand (lead 943)
+
+[Measured results](kit/mail/lead-943-doors.md) · [R305 and the other requests](kit/REQUESTS.md) · [What a push means, ruling 3](kit/mail/lead-249-vr-builder.md). The test is about crossing the museum at a run, not unlocking a door. Separate the start of the swing, the eye passing the hinge plane, the body changing rooms and the rules reporting a bang. Those are four different events.
+
+### Check the saved routes
+
+Use Bash from the lead root. Keep the [pinned checkout](#loading-the-compiled-night-from-a-folder-lead-929) and its compiled page separate from the lead scripts. These commands are job bodies. Run one at a time, with the project lock, time limit and free-space check before each. The readers do not start a browser or require an audio bank.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+raw="$w/approaches325.gz"
+table="$w/compared325.json"
+images="$w/doors325-a"
+rendered="$w/rendered325.json"
+paths="$w/paths325.json"
+pages="$w/proof235-a"
+rooms=(hall workshop dock antiquities)
+node tools/lib/xr-door-check.mjs "$game" replay "$raw" "$table"
+node tools/lib/xr-door-rendered.mjs "$game" "$images" read "$rendered" "${rooms[@]}"
+node tools/lib/xr-door-paths.mjs "$game" "$raw" "$table" read "$paths" "$images" "${rooms[@]}"
+node tools/lib/xr-door-plates.mjs "$game" "$images" "$rendered" "$paths" "$pages" --read
+```
+
+`read` in place of `replay` on the first line checks the retained commands, samples, controls and summary without regenerating the routes. The full replay must match each route digest, including its game inputs and path. The other readers check the browser against the modules, the sound table against the events and the crops against the original eye buffers. Use the same tool versions to reproduce encoded bytes. Output paths from the lead's workspace are not required in a fresh clone: create new ones with the next recipe.
+
+### Collect new evidence only when needed
+
+The seven `xr-door-` lead scripts below are distinct from the older `xr-door-read.mjs`. The game checkout, Vite, Sharp, IWER 2.9.2, Chromium with WebGL2, Playwright, ImageMagick and DejaVu Sans are required. The compiled night and its input hashes must match; to test a different game, review the pins, the alarm on that seed, and the assertions first. Choose absent paths. Do not overwrite an existing visit. These commands reproduce the historical pages, not new delivery numbers.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+raw="$w/door-new.gz"
+table="$w/door-new.json"
+images="$w/eyes-door-new"
+rendered="$w/door-rendered-new.json"
+paths="$w/door-paths-new.json"
+pages="$w/door-photos-new"
+rooms=(hall workshop dock antiquities)
+node tools/lib/xr-door-check.mjs "$game" make "$raw" "$table"
+for room in "${rooms[@]}"; do
+  df -Pk .
+  node tools/lib/xr-door-screen.mjs "$game" "$images" "$room" || break
+done
+node tools/lib/xr-door-rendered.mjs "$game" "$images" save "$rendered" "${rooms[@]}"
+node tools/lib/xr-door-paths.mjs "$game" "$raw" "$table" make "$paths" "$images" "${rooms[@]}"
+node tools/lib/xr-door-plates.mjs "$game" "$images" "$rendered" "$paths" "$pages" --make
+```
+
+1. `xr-door-route.mjs` drives the inputs from the desk. Use seed 425, which starts the fire alarm before the first wake. No placement in the room, time seek, edited fault, staged creature or call to swing a door. Approach each pair from both sides. First keep the feet still; independently move a controller across the depth or side limit, or keep both hands out. After the doors have shut, run 2.8 m straight through with the two controllers held back. Only the player is in range at the start of the second opening.
+2. `xr-door-check.mjs` checks the 60 Hz body steps and 4 Hz rule ticks separately. The animation is evaluated from world positions. For a reach, compare both leaves at every step of the 15-step swing and 36-step return against those of the body-led passage. Also check the actual glass and metal instance transforms. A button or the guard's feet cannot supply the first push. Check the absent copies at the 15 other openings, not invented angles for them.
+3. `xr-door-screen.mjs` serves the original local package and drives the compiled page with emulated controller positions, axes and thumbstick presses. Enter starts the night. Hold at zero before entering VR. Never set a player coordinate, angle, focus or event on the page. The two 640 × 640 eyes and the GL samples must agree on the same frame. `xr-door-rendered.mjs` checks requests, poses, the tracked hand roles, rule beats, door angles, snapshots and both decoded eyes. Corrupt copies of individual readings must fail.
+4. `xr-door-clearance.mjs` compares the drawn index end or the beam origin with all the glass and metal triangles in both panels at the recorded angle and again as if shut. The trigger instead uses the grip position or the beam origin measured from the shut hinge plane. The raw field `lens` is the flashlight model's foot, not its beam origin. These are point distances, not a collision test of every vertex of a glove or light.
+5. `xr-door-paths.mjs` checks sight each way between two fixed floor nodes, then reads the route and filter at nine stages. The alarm, not the swing, sets the audio filter. Check `fire door bangs` against the changed room on the rules clock and pass the recorded event through the existing cue table. Sound is off in the page. The check proves a cue request, not playback, audibility or what a player could see through glass.
+6. At every body step of the run, express the eye centre, free grip and beam origin in each moving panel's local frame. Measure the horizontal distance to the enclosing rectangle from the loaded glass and metal bounds. Check the same points against that rectangle kept shut as a control. Count the first fully open step, first body crossing and first eye crossing separately. These point samples are not a continuous collision test or a claim about an entire hand or headset.
+7. `xr-door-plates.mjs` places unscaled crops of the eye buffers between separate captions and checks the pixels before JPEG encoding. The source replay also identifies the selected action on the Workshop approach. Confirm its words in both eyes. The first two sheets show both eyes. The next two compare left-eye views on different visits. The Loading dock view looks into the dock from the Service corridor. No relighting or retouching. The frames do not measure a headset's speed or comfort.
