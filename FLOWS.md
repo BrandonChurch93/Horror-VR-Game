@@ -3812,3 +3812,63 @@ node tools/lib/ring-check.mjs rung "$new" "$w/heard317-a.json" "$w/audio317-a.js
 ```
 
 A fresh Chromium run may fetch the exact same modules in a different order. For the audio and order receipts only, the repeat check compares every complete network response, including duplicates. If the order changed, it restores that list to its saved order in memory and requires the full original SHA-256. It never rewrites the original receipt or changes the sequence of sound starts, positions, updates or inputs. A difference anywhere else is a failed repeat, not an expected rejection of the original game.
+
+## Switch still on when the power fails (lead 953)
+
+[R451](kit/mail/lead-953-outage.md) is about the words the guard sees, not about shortening the light timer. Keep the [lead 931 failure](#timing-the-office-light-through-a-power-cut-lead-931) on its original package. The two more recent games have a working audio worker. They are the `rung` and `outage` releases in [comfort-release.mjs](tools/lib/comfort-release.mjs), not interchangeable builds.
+
+### Read the saved visits
+
+From the records checkout, use the same directory spelling as the recorded run. All raw visits and the two compiled games are local. Check free space before each operation and run one at a time. None of the commands in this block starts a browser.
+
+```bash
+w=out/work
+old="$w/trial334"; new="$w/trial335"
+left="$w/switch335-left"; right="$w/switch335-right"
+pair="$w/witness335.json"; sheets="$w/proof245-a"
+node tools/lib/breaker-plan.mjs "$old" --stations "$new"
+node tools/lib/breaker-plan.mjs "$old" --pulses "$new"
+node tools/lib/breaker-match.mjs "$w" "$pair" read
+node tools/lib/breaker-xr.mjs "$new" left "$left" read
+node tools/lib/breaker-xr.mjs "$new" right "$right" read
+node tools/lib/outage-plates.mjs "$pair" "$left" "$right" "$sheets" read
+```
+
+The station check uses a separate, stationary player beside each switch. It compares four control labels on each game through the first fault. Check the list of jobs at least 25 m away by the walking graph, not straight-line distance. On seed 14, switches 4, 5 and 8 got J4 and switch 11 got J2. J1 was too close at all four. These positions are not walk-in or headset evidence. Only twelve positions tested the outage.
+
+Keep the one-step release separate. The first complete left-trigger visit at `$w/switch335-left-short` is a failed control. Run `node tools/lib/breaker-xr.mjs "$new" left "$w/switch335-left-short" read-short` and expect **exit 3**, not a pass. The pulse comparison uses the real controller reader, command source, body and night with a fixed, in-range hand and synthetic pad samples. Compare one, two and six steps released, with or without an extra held sample between game steps. This is an input check, not a headset speed measurement.
+
+The pair reader reruns both strict evidence checks without editing the visits. It requires the original to lack the notice and the replacement to show it. It checks the same walk, events, sounds, switch and power state on each update. The first record, before the first night draw, can retain a different title camera projection. Keep both projections in the report. Do not compare them as a game picture or drop any subsequent pose. Every unaffected exposure must match; the marker must also match when the prompt differs.
+
+### Rebuild the comparison from the two titles
+
+Use the [production build instructions](#prepare-the-two-production-directories) with the exact commits in the two release records. Use a clean workspace with the same names under `out/work`. Do not overwrite a previous run. Build the games from their own trees, but run the tools here from the records checkout. Use only the missing steps if resuming. Do not use the old control’s four-page layout to illustrate the new wording.
+
+```bash
+record_switch() {
+  local game=$1 want=$3 code=0 prefix="$w/$2"
+  node tools/lib/comfort-release.mjs "$game" || return 1
+  node tools/lib/breaker-plan.mjs "$game" || return 1
+  node tools/lib/breaker-walk.mjs "$game" --controls --report "${prefix}Walk335.json" || return 1
+  node tools/lib/breaker-live.mjs "$game" timer "${prefix}Timer335" || return 1
+  node tools/lib/breaker-live.mjs "$game" outage "${prefix}Press335" || return 1
+  node tools/lib/breaker-live.mjs "$game" idle "${prefix}Idle335" || return 1
+  node tools/lib/breaker-read.mjs "$game" "${prefix}Walk335.json" \
+    "${prefix}Timer335" "${prefix}Press335" "${prefix}Idle335" \
+    --controls --strict --report "${prefix}Read335.json" || code=$?
+  test "$code" = "$want"
+}
+record_switch "$old" old 2 &&
+record_switch "$new" new 0 &&
+node tools/lib/breaker-match.mjs "$w" "$pair" &&
+node tools/lib/breaker-xr.mjs "$new" left "$left" &&
+node tools/lib/breaker-xr.mjs "$new" right "$right" &&
+node tools/lib/outage-plates.mjs "$pair" "$left" "$right" "$sheets"
+```
+
+1. On seed 1, look back at the Sculpture court across the ordinary shutoff. A click at 71.50 seconds must still be refused. Relight at 71.75, switch off by hand at 72.00 and try again at 72.25. Check all sixteen switches in the fourteen rooms separately in the rules walk, including the shared corridor, simultaneous press, distance check and repair.
+2. On seed 14, turn off the flashlight and turn on the office light at 10.00. At 27.00 the switch is set to on, the office is unlit and the breaker has tripped. Compare the visible prompt to the actual available action. Press E at 27.25, try again at 27.50 and require the breaker refusal, not a resting click. The rest deadline is 72.25.
+3. Repeat without pressing. Check the visible element and its bounds every quarter second through 35.25. The first 32 samples must now show “Power out · E: switch off”. The last two must still describe the broken circuit but must no longer offer to turn off a switch that is off. Check the automatic shutoff at 35.00 and the new rest deadline of 80.00. These deadlines are stored values, not claims of having waited for a repair.
+4. Run both trigger layouts in the Quest 3 emulator with the flashlight in the opposite hand. Enter at the title, then check the room only after starting Night 1. Turn and walk from the desk with the sticks. No placement or forced outage. Check the actual trigger name, prompt board bounds and bright strokes separately in both eyes. After switching off by hand, release for six body steps before pulling again. Require the breaker click at the same 27.50 s update as on keyboard. Do not infer hardware fit, speed or readability from emulation.
+
+Use the read-only block again. An evidence error is exit 1, not the expected exit 2 for a verified missing warning. Check the complete sheets at native size and phone width. The large details are crops of the game, not newly typeset prompts.

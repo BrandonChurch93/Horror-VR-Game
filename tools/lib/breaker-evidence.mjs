@@ -2,15 +2,20 @@
 // positions and callbacks, but does not decide the expiry times, the action
 // at a dead switch, or what it should say. Those are checked separately.
 import assert from 'node:assert/strict';
-import {entry,missing,worker} from './static-night-package.mjs';
-import {game,js,digest,sha,atBody,size,small} from './locker-night.mjs';
+import {missing,worker} from './static-night-package.mjs';
+import {original} from './comfort-release.mjs';
+import {bundled} from './packed-bank-observe.mjs';
+import {digest,sha,atBody,size,small} from './locker-night.mjs';
 import {routes,seeds,plan as forecast} from './breaker-plan.mjs';
 import {world} from './tablet-watch-plan.mjs';
 
 const eq=assert.deepEqual,copy=v=>JSON.parse(JSON.stringify(v)),sort=a=>a.slice().sort();
 const near=(a,b,t=1e-9)=>assert(Number.isFinite(a)&&Math.abs(a-b)<t,a+' vs '+b);
 const hex={tripped:'#301010',hot:'#fff2c0',rest:'#ff8a20',ready:'#3dff7a'};
-const manifest='6b28755026bc0bbaa810c6bcad999cee946377c5c4f11fe0c6d3edd7d38f322e';
+// Keep the old error reproducible. A valid repair must say both things:
+// the light is already out, but a press will still change the switch.
+const missed='E: light off',explained='Power out · E: switch off';
+const dead='E: light switch (the breaker is out)';
 const stamps={
   timer:['ea110f7e080fe71751959fb57986c2e6d8f7425f42e3b1b49fa4bde75ec79d74',
     'bdf8c83b52d6971eb27e81aa60d6705fa8fe6add11cf545a1dc39cead157d7ba'],
@@ -20,15 +25,20 @@ const stamps={
     'ae61a891c71b025626d884bec4b05a4a3f96d1251efc9b829d879f67ef4e2142']
 };
 export function packageCheck(r,site){
+  const {game,js,manifest,asset:entry}=site.site.release,legacy=game===original.game;
   const query={mode:'live',tier:'quest',seed:seeds[r.which]};
   eq([r.complete,r.game,r.plan.which,r.query,r.script,r.info,r.fresh,r.manifest,site.summary.manifest],
     [true,game,r.which,query,js,{...query,commit:game.slice(0,7)},{cookies:[],origins:[]},manifest,manifest]);
   eq([r.problems,r.console,r.blocked,r.trace.loss,r.trace.phases],[[],[],[],0,['title','night']]);
-  eq(r.workers,['/'+worker]);eq(r.failed,[['/'+missing,'net::ERR_ABORTED']]);
+  eq(r.workers,['/'+(legacy?worker:bundled)]);
+  eq(r.failed,legacy?[['/'+missing,'net::ERR_ABORTED']]:[]);
   const keys=r.requests.map(v=>v.key);
-  eq(digest(sort(keys)),'57adc43a5db593533dc043e3b021fac027d0e979122ddf4b61bda99736d0cc88');
+  // The only varying name on the repaired worker builds is the entry.
+  // Its exact name and bytes are independently pinned by inspectBuild.
+  if(legacy)eq(digest(sort(keys)),'57adc43a5db593533dc043e3b021fac027d0e979122ddf4b61bda99736d0cc88');
+  else eq(digest(sort(keys.map(k=>k===entry?'_entry':k))),'9790c6a9880781350bc80616c4300455880a264046de434a37664b8052c8be3f');
   eq(keys[0],'index.html');eq(keys.filter(k=>k===entry).length,1);
-  eq(r.requests.filter(q=>q.status!==200).map(q=>q.key),[missing]);
+  eq(r.requests.filter(q=>q.status!==200).map(q=>q.key),legacy?[missing]:[]);
   const server=[];
   for(const q of r.requests){
     const url=q.key==='index.html'?'/?'+new URLSearchParams(query):'/'+q.key;
@@ -39,7 +49,7 @@ export function packageCheck(r,site){
     server.push([url,q.status]);
   }
   eq(sort(r.records),sort(server));
-  return {requests:keys.length,missing,manifest};
+  return {requests:keys.length,missing:legacy?missing:null,manifest};
 }
 function compare(a,b,where){
   const {pose:u,...observed}=a,{pose:v,...expected}=b;
@@ -49,7 +59,19 @@ function compare(a,b,where){
 }
 export function journey(r,plan,rules){
   const {which,base,trace:{keys,beats}}=r,stops=routes[which],seed=seeds[which];
-  eq(r.plan,plan.head);eq([plan.head.stops,plan.head.beats],stamps[which]);
+  eq(r.plan,plan.head);
+  // The callback precedes the body's prompt refresh. Only the *previous*
+  // update can have left the new words in it. Match the original signed
+  // trace after reversing precisely this one permitted text difference.
+  const baseline=plan.beats.map((b,i)=>{
+    const last=plan.beats[i-1];
+    if(b.prompt!==explained)return b;
+    assert(last?.dark&&last.latch&&!last.lit);
+    eq(last.focus,['switch',13]);
+    return {...b,prompt:missed};
+  });
+  eq(digest(plan.beats),plan.head.beats);
+  eq([plan.head.stops,digest(baseline)],stamps[which]);
   eq([rules.dt,rules.player.walk,rules.hand.eye,rules.hand.use],[.25,2,1.62,1.3]);
   assert(Number.isSafeInteger(base)&&base>=0);
   const key=(type,value,phase,locked,steps,y=0)=>({type,value,phase,locked,steps,y,repeat:false,trusted:true});
@@ -166,6 +188,14 @@ export function timing(r,rules){
     if(!a.rule)continue;
     eq([a.band.visible,a.band.glow,a.band.rgb],[true,1,hex[state]],name);
     [25.8,1.30,38.5].forEach((x,i)=>near(a.band.centre[i],x,1e-5));
+    if(a.dark){
+      eq(v.focus,['switch',13]);eq(a.dom.length,1);
+      const d=a.dom[0];
+      eq([a.prompt,d.text,v.prompt,d.visible,d.inside,a.said],[v.prompt,v.prompt,v.prompt,true,true,'']);
+      assert(d.rect[2]>0&&d.rect[3]>0);
+      if(v.latch)assert([missed,explained].includes(d.text),'incorrect outage action: '+name);
+      else eq(d.text,dead);
+    }
     if(idle&&t>=27){
       // The visible element is sampled at *every* tick, not inferred
       // from the two boundary pictures. Check its location as well.
@@ -183,7 +213,7 @@ export function timing(r,rules){
     if(a.dark&&facing&&v.latch){
       // Off is a real action, but by itself it tells us nothing about the
       // loss of power. Do not require a dead-switch cue for a live latch.
-      if(!/breaker is out|power out|power is out|no power/i.test(a.prompt))
+      if(a.prompt!==explained)
         notices.push({name,t,latched:true,shown:a.prompt,missing:'outage explanation'});
     }else eq(a.prompt,facing?command:'',name);
     views.push({name,t,rule:a.rule,state,facing,power:!a.dark,lit:l,latched:v.latch,words:a.prompt,band:a.band.rgb});
@@ -199,7 +229,7 @@ export function timing(r,rules){
       eq([h.rule,h.t,h.latch,h.cool],[109+i,27+i*rules.dt,i<32,i<32?0:80]);
       eq(h.text,i<32?held[0].text:'E: light switch (the breaker is out)');
     }
-    const first=held.findIndex(h=>/breaker is out|power out|power is out|no power/i.test(h.text));
+    const first=held.findIndex(h=>h.text===(h.latch?explained:dead));
     assert(first>=0);
     result.wait={samples:held.length,firstNotice:held[first].t,withoutNotice:first,
       seconds:held[first].t-held[0].t,coolUntil:held.at(-1).cool,trace:digest(held)};
@@ -215,7 +245,7 @@ export function timing(r,rules){
 // would change without E using the keyboard body in Node. Only the
 // separate idle browser visit provides screen evidence of the wait.
 export async function handsOff(site,original){
-  const data=await world(site),{dt,lights:{hold,cool}}=data.rules;
+  const data={...await world(site),release:site.release},{dt,lights:{hold,cool}}=data.rules;
   const a=original.frames.find(v=>v.dark),on=original.beats.find(v=>v.lit);
   eq([a.t,a.rule,on.t,a.latch,a.lit],[27,109,10,true,false]);
   const tail=(on.t+hold-a.t)/dt;
@@ -232,10 +262,10 @@ export async function handsOff(site,original){
     eq([f.t,f.rule,f.pose.slice(1),f.focus,f.sw,f.faults,f.latch,f.lit,f.dark,f.until,f.cool],
       [a.t+i*dt,a.rule+i,a.pose.slice(1),['switch',13],-1,a.faults,before,false,true,on.t+hold,before?0:on.t+hold+cool]);
     eq(later.beats[f.rule-1].events.filter(e=>lighting.includes(e.type)),i===tail?[{type:'lightout',room:'office'}]:[]);
-    if(before)eq(f.prompt,a.prompt);
-    else eq(f.prompt,'E: light switch (the breaker is out)');
+    if(before){eq(f.prompt,a.prompt);assert([missed,explained].includes(f.prompt));}
+    else eq(f.prompt,dead);
   }
-  const first=rows.find(f=>/breaker is out|power out|power is out|no power/i.test(f.prompt));
+  const first=rows.find(f=>f.prompt===(f.latch?explained:dead));
   assert(first);
   return {onlyInNode:true,trace:digest(later.beats),start:a.t,on:on.t,shutoff:rows[tail].t,
     firstNotice:first.t,wait:first.t-a.t,withoutNotice:rows.indexOf(first),coolUntil:rows.at(-1).cool};

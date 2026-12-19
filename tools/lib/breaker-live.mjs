@@ -6,13 +6,15 @@ import fs from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import sharp from 'sharp';
-import {inspect,serve,admit,entry} from './static-night-package.mjs';
-import {game,js,sha,size,small} from './locker-night.mjs';
+import {serve,admit} from './static-night-package.mjs';
+import {sha,size,small} from './locker-night.mjs';
+import {breakerBuild} from './breaker-build.mjs';
 import {routes,seeds,predictions,sample} from './breaker-plan.mjs';
 
 const [dir,which,dest,...args]=process.argv.slice(2),eq=assert.deepEqual;
 assert(Object.hasOwn(seeds,which)&&dest&&dirname(resolve(dest))===resolve('out/work')&&!args.length);
-const {site,files,summary}=inspect(dir),plan=(await predictions(site))[which];
+const {site,files,summary}=breakerBuild(dir),plan=(await predictions(site))[which];
+const {game,js,asset:entry}=site.release;
 const {launch}=await site.load('tools/lib/harness.mjs');
 const seed=seeds[which],query={mode:'live',tier:'quest',seed},stops=routes[which];
 const mount='/';
@@ -92,6 +94,24 @@ async function resize(full){
   await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok()))));
   wide=full;
 }
+// Between the two blackout photos, sample each held draw in the page.
+// No keys, resizes or photos here. Avoid several round trips per held
+// update on a software browser; still stop on, and read, every rule step.
+async function watch(rows,read){
+  const g=window.__game,states=[];
+  let prev=g.clock().pictures;
+  for(const {rule} of rows){
+    if(g.night().step!==rule-1||g.holdAt(rule)!==rule)throw Error('unexpected step before '+rule);
+    do{
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      if(g.screen().phase!=='night')throw Error('night ended at '+g.night().step);
+    }while(g.night().step<rule);
+    const a=read();
+    if(a.rule!==rule||a.clock.alpha!==0||a.clock.pictures<=prev)throw Error('no held draw at '+rule);
+    prev=a.clock.pictures;states.push(a);
+  }
+  return states;
+}
 async function expose(row){
   const {name,a}=row,raw=await page.screenshot({type:'png',timeout:120000});
   const b=row.b=await page.evaluate(snapshot);
@@ -156,9 +176,20 @@ async function visit(){
     null,{timeout:90000});
   r.base=await page.evaluate(()=>window.__game.clock().steps);
   console.log('Live',r.version,r.info,r.script,'base',r.base);
+  const held=[];
   for(const [i,stop] of stops.entries()){
     const {name,events,rule,photo,body}=stop;
-    if(i){
+    const onlyRead=which==='idle'&&/^wait\d+$/.test(name);
+    if(onlyRead){
+      assert(wide&&!photo&&!events.length);
+      if(!held.length){
+        const next=stops.slice(i,i+6);
+        assert(next.every(v=>/^wait\d+$/.test(v.name)&&!v.photo&&!v.events.length));
+        held.push(...await page.evaluate('('+watch.toString()+')('+JSON.stringify(next)+','+snapshot.toString()+')'));
+        eq(held.length,next.length);
+      }
+    }else if(i){
+      eq(held.length,0);
       const gap=rule-stops[i-1].rule;
       if(gap>8)await resize(false);
       eq(await page.evaluate(n=>window.__game.holdAt(n),rule),rule);
@@ -166,7 +197,7 @@ async function visit(){
         rule,{timeout:240000});
     }
     if(photo)await resize(true);
-    const a=await page.evaluate(snapshot),row={name,a};r.frames.push(row);
+    const a=onlyRead?held.shift():await page.evaluate(snapshot),row={name,a};r.frames.push(row);
     console.log(name,a.rule,a.time,a.point?.pose.slice(1,3).map(v=>+v.toFixed(3)),a.prompt||'-',
       a.band?.rgb,a.lit,a.events,a.ms,'ms');
     eq([a.phase,a.seed,a.rule,a.night,a.brain,a.speed,a.locked,a.clock.steps-r.base],
@@ -177,7 +208,7 @@ async function visit(){
       for(let j=1;j<=4;j++)assert(Math.abs(u[j]-v[j])<1e-9,name+' pose '+j+': '+u[j]+' vs '+v[j]);
     }
     if(photo)await expose(row);
-    r.trace=await page.evaluate(()=>window.__breaker.trace);save();
+    if(!held.length){r.trace=await page.evaluate(()=>window.__breaker.trace);save();}
     for(const [type,v,dy] of events){
       if(type==='mousemove'){x+=v;y+=dy;await page.mouse.move(x,y);}
       else if(type==='keydown')await page.keyboard.down(v);

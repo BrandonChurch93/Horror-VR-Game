@@ -8,8 +8,9 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import sharp from 'sharp';
-import {game,tree,js,sha,digest,size} from './locker-night.mjs';
-import {inspect} from './static-night-package.mjs';
+import {sha,digest,size} from './locker-night.mjs';
+import {breakerBuild} from './breaker-build.mjs';
+import {original} from './comfort-release.mjs';
 import {measure} from './breaker-walk.mjs';
 import {predictions} from './breaker-plan.mjs';
 import {packageCheck,journey,timing,handsOff} from './breaker-evidence.mjs';
@@ -119,7 +120,8 @@ const visit=(dir,which)=>{
 };
 
 export async function verify(gameDir,walkReport,timer,outage,idle,controls){
-  const site=inspect(gameDir),rules=JSON.parse(site.site.read('config/rules.json'));
+  const site=breakerBuild(gameDir),rules=JSON.parse(site.site.read('config/rules.json'));
+  const {game,tree,js}=site.site.release;
   const raw=read(walkReport),offline=JSON.parse(raw);
   const again=await measure(site.site,true);
   eq(sha(raw),sha(JSON.stringify(again)+'\n'));
@@ -167,6 +169,21 @@ export async function verify(gameDir,walkReport,timer,outage,idle,controls){
     veto('extra page failure',x=>x.failed.push(['/unexpected','error']),x=>packageCheck(x,site));
     veto('wrong colour',x=>x.frames.find(f=>f.jpg).a.band.rgb='#123456',circuit);
     veto('wrong cue',x=>x.trace.beats.at(which==='idle'?-2:-1).sounds.pop(),circuit);
+    if(game!==original.game&&which!=='timer'){
+      // Edit all accounts of the same words together. A check that only
+      // compared one of them against another would accept every mutation.
+      const change=(r,label,text)=>{
+        const {a}=r.frames.find(f=>f.name===label);
+        a.prompt=a.dom[0].text=a.point.prompt=text;
+      };
+      for(const text of ['Power out','Power out · E: switch on','Power out · Left trigger: switch off'])
+        veto('wrong first dark action: '+text,x=>change(x,'trip',text),circuit);
+      if(which==='idle'){
+        veto('wrong action between photographs',x=>change(x,'wait21','Power out · E: switch on'),circuit);
+        veto('old words for one update',x=>change(x,'wait9',
+          x.frames.find(f=>f.name==='trip').a.prompt==='E: light off'?'Power out · E: switch off':'E: light off'),circuit);
+      }
+    }
     if(which==='timer'){
       veto('latched at cutoff',x=>x.trace.beats[107].latch=true,circuit);
       veto('miscounted last click',x=>x.trace.beats[286].t+=.25,circuit);

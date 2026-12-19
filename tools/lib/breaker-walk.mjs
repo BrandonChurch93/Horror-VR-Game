@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {writeFileSync} from 'node:fs';
-import {checkout,game,tree,js,sha,digest} from './locker-night.mjs';
+import {sha,digest} from './locker-night.mjs';
+import {original} from './comfort-release.mjs';
+import {breakerBuild} from './breaker-build.mjs';
 
 const eq=assert.deepEqual,round=x=>+x.toFixed(5);
 const on=room=>({type:'light',room}),off=room=>({type:'lightout',room});
@@ -100,6 +102,7 @@ function judge(a,k,data,mode){
 }
 
 export async function measure(site,controls=false){
+  const {game,tree,js}=site.release??original;
   const data=await open(site),{start,ss,sim,r,dt,hold,cool}=data,H=hold/dt,C=cool/dt;
   eq(r.noise.sw,5);
   const cases=[],pairs=[],power=[],rejected=[];
@@ -201,7 +204,7 @@ export async function measure(site,controls=false){
       record,oldCounter,elapsed:record.restart[1]-record.cut[1]},rejected};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  const [dir,...options]=process.argv.slice(2),r=await measure(checkout(dir),options.includes('--controls'));
+  const [dir,...options]=process.argv.slice(2),r=await measure(breakerBuild(dir).site,options.includes('--controls'));
   const file=options.indexOf('--report'),bytes=Buffer.from(JSON.stringify(r)+'\n');
   if(file>=0)writeFileSync(options[file+1],bytes,{flag:'wx'});
   for(const v of r.cases.filter(c=>c.mode==='sweep'))

@@ -90,8 +90,18 @@ export const rung={
   "manifest": "c2fc4a4d312449e0daf6e4e37cca9a41355296cd92edd0dee545be2e9968d30a",
   "files": 130
 };
+// Lead 953. Identify the switch prompt change independently of its parent.
+export const outage={
+  "game": "2fd4c79078e0a83704704945744f1a975fceef2e",
+  "tree": "0beab15d0c6aa3f3d3155c765e6b1ec4fa76d14b",
+  "js": "e4903e6f8a23fd6318f22b41d17d45d5fbcf21945b179deac8c409564678c724",
+  "asset": "assets/index-G_hScpnh.js",
+  "html": "3434bdce1e70fdf09c8323cfff106d5647eeb8d6dd7c0e034a4adf04941e56e7",
+  "manifest": "c8cb5050807598090880ac610b2d20ddeb652ee9a0d340925bf3663643a33279",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
