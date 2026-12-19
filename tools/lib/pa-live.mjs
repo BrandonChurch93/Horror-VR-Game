@@ -21,13 +21,15 @@ import {grips} from './plug-path.mjs';
 import {swing,arcShots} from './arc-path.mjs';
 import {observeSleeves} from './inset-skin.mjs';
 import {attachHatch,hatchCode} from './inset-page.mjs';
+import {dip,lowShots,observeHold} from './inset-dip.mjs';
 
 const [dir,view,out,id=relayed.game,peer,...extra]=process.argv.slice(2),eq=assert.deepEqual;
 const wide=peer==='--wide',paired=wide?null:peer;
 const stereo=['left','right'].includes(view),hand=stereo?view:null,release=pins(id);
-const trial=extra[0]==='--hatch',skin=extra[0]==='--gloves'||(trial&&stereo);
+const trial=extra[0]==='--hatch',low=extra[0]==='--dip';
+const skin=low||extra[0]==='--gloves'||(trial&&stereo);
 if(trial){eq(extra.length,3);eq(release,mounted);}
-else if(skin){eq(extra,['--gloves']);eq([release,stereo],[mounted,true]);}
+else if(skin){eq(extra,[low?'--dip':'--gloves']);eq([release,stereo],[mounted,true]);}
 else eq(extra,[]);
 assert(['desktop','quest','left','right'].includes(view));
 const arc=stereo&&[swung,mounted].includes(release);
@@ -98,7 +100,7 @@ try{
     }
     const action=arc&&Object.keys(arcShots).find(name=>arcShots[name]===tag);
     const name=reuse&&action?action:tag;
-    const base=action?(reuse?'park':'take'):(view==='desktop'?null:'red');
+    const base=low?'low':action?(reuse?'park':'take'):(view==='desktop'?null:'red');
     const {rgb,...im}=await storage.save(name,png,base);
     eq([im.width,im.height],[width,size.height]);eq(errors,[]);
     if(stereo)eq(obs.gl,[gl(rgb,size.height,0),gl(rgb,size.height,1)]);
@@ -128,25 +130,30 @@ try{
   for(const tag of ['red','dim','ready']){
     if(!stereo)await stop(shots[tag]);
     else if(tag!=='red')await step(m.period);
-    const f=await photo(tag);eq(f.state.k,shots[tag]);
+    if(low)eq(await p.evaluate(()=>window.__game.clock().steps),shots[tag]);
+    else{const f=await photo(tag);eq(f.state.k,shots[tag]);}
   }
   if(arc){
     // Keep the full miss, still grip, reversal and retake sequence from
     // the motion check. Sample the blink BEFORE either hand arrives.
-    record.hand=hand;record.test='arc';
+    record.hand=hand;record.test=low?'dip':'arc';
     if(skin)await p.evaluate(observeSleeves);
+    if(low)await p.evaluate(observeHold);
     record.path=await p.evaluate(grips,{hand,period:m.period});
-    record.inputs=swing();
+    record.inputs=low?dip():swing();
+    const targets=low?lowShots:arcShots;
     for(const action of record.inputs){
       const move=await p.evaluate(a=>window.__court.act(a),action);
-      if(!Object.hasOwn(arcShots,action.tag))continue;
-      const {state:s}=await photo(arcShots[action.tag]);
+      if(!Object.hasOwn(targets,action.tag))continue;
+      const {state:s}=await photo(targets[action.tag]);
       eq([s.k,s.xr.worked,s.xr.grip],[move.k,move.worked,move.grip]);
+      if(low)console.log('MEASURED GRIP',move.k,move.grip,move.held,move.grab,move.use,move.travel,move.worked);
       assert(s.calls<195);
     }
     if(skin){
       record.skin=await p.evaluate(()=>window.__court.skin);
-      eq(record.skin.rows.length,37);
+      eq(record.skin.rows.length,low?65:37);
+      if(low)record.counters=await p.evaluate(()=>window.__court.counters);
       console.log('CONTROLLERS',record.skin.rows.length,'samples,',record.skin.shapes.length,'distinct world meshes');
     }
   }else if(stereo){

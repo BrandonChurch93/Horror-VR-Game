@@ -31,9 +31,11 @@ export function envelope(mesh,ref){
     return [Math.min(...values),Math.max(...values)].map(mm);
   });
 }
-export function gloves(a,plan,{trial=false}={}){
+export function gloves(a,plan,{trial=false,dip=false}={}){
   const {skin,history,view}=a,{models,rows,shapes}=skin;
-  eq([rows.length,history.hand.length],[37,37]);
+  const count=dip?65:37;
+  eq([rows.length,history.hand.length],[count,count]);
+  if(dip)eq([a.test,trial],['dip',false]);
   eq(rows.map(t=>t.k),history.hand.map(t=>t.k));
   const facts=JSON.parse(plan.m.pkg.site.read('data/hands.json'));
   for(const id of ['left','right']){

@@ -4481,3 +4481,77 @@ pa inset-fit "$b" "$report" "$w/skin345" "$candidate" "$candidate_sha" opposite
 ```
 
 The first call should exit 0 for recorded wood clearance only. The second should exit 1 with a crossing on both sides. Verify the actual diagnostics against [the two separate results](kit/mail/lead-963-hatch.md#the-second-hatch-is-not-pictured); a crash or missing input is not a reproduction.
+
+## Sliding a closed glove below the PA pull (lead 964)
+
+[The grip and sightline checks](kit/mail/lead-964-return.md) use the compiled wall game, not a running copy of either proposed door. Use the inputs from [the hatch comparison](#checking-the-pa-hatch-against-both-gloves-lead-963) including the second test piece, `inset345.json`, both `skin345` visits and their original and overlay counterparts. The addresses in those local reports are relative to the checkout. Run in the lead slot, one job at a time. Keep all scratch outputs directly under `out/work` and use fresh paths for new measurements.
+
+```bash
+set -euo pipefail
+w=out/work; b=$w/trial344
+game=41001a61fbd406ff32f126883db3976af1794fba
+test "$(git -C "$b" rev-parse HEAD)" = "$game"
+pa() {
+  test "$(df -Pk . | awk 'END {print $4}')" -gt 2101248 || return 1
+  node "tools/lib/$1.mjs" "${@:2}"
+}
+inputs=("$b" "$w/inset345.json" "$w/skin345" "$w/hatch345.js" "$w/hatch345-291.js")
+for action in write read; do
+  pa inset-lines "${inputs[@]}" "$action" "$w/lines346.json"
+done
+for hand in left right; do
+  pa pa-live "$b" "$hand" "$w/dip346-$hand" "$game" "$w/frame344-new-$hand" --dip
+done
+pa inset-dip-check "${inputs[@]}" "$w/dip346" write "$w/hold346.json" regression
+rc=0
+pa inset-dip-check "${inputs[@]}" "$w/dip346" read "$w/hold346.json" || rc=$?
+test "$rc" = 1
+```
+
+The [ray check](tools/lib/inset-depth.mjs) keeps the eye, plug, socket plate and hands from the same instant. It counts first hits and, separately, lists all blockers on a ray. Read `loss.alone` for what took an originally clear ray away; do not sum overlapping cover counts. Case and glove hits are two-sided geometry tests, not shader results. The second piece is a geometric substitution only.
+
+The [new path](tools/lib/inset-dip.mjs) replaces the raised grip and return with 30 single-step controller positions below centre and back, keeping the remaining walk, normal swing, re-grip, pull and night. Inspect `takes`, `lets`, the part's own `held`, travel and work as well as the physical button command. The test checks the transformed glove vertices, not just a point at the wrist. Each new stereo frame is read back before any lossless deduplication. No new model is installed.
+
+The first fit invocation specifically requires the known failure. The second is the real gate and must print the **same** `HELD GRIPS` digest and a hold on 22 observations before exiting 1. An exception without that receipt is not evidence. On saved sessions omit the live visits and replace `write` with `read`. These commands do not approve the grip, the fixture or a further attempt at that door.
+
+## Returning to a flashlight without another press (lead 964)
+
+R472 is one continuous emulated session. Keep this apart from [entry into VR](#taking-a-dark-flashlight-into-vr-lead-958), taking an object and the other trigger. Use two clean production builds with the pinned inputs in [comfort-release](tools/lib/comfort-release.mjs): `mounted` and `restored`. Do not build the records commit in their place. Use the same dependencies, tracked public files only, and the same Chromium, IWER, fonts and renderer. Start from the records checkout with the `pa` function above, the same job guard and empty destinations.
+
+```bash
+w=out/work; old=$w/trial344; new=$w/trial346
+before=41001a61fbd406ff32f126883db3976af1794fba
+after=97e8350f4292b7a5378063f8831a10f7f4d901a0
+for side in old new; do
+  dir=$old; id=$before
+  if [[ "$side" = new ]]; then dir=$new; id=$after; fi
+  test "$(git -C "$dir" rev-parse HEAD)" = "$id"
+  pa comfort-release "$dir"
+  for hand in right left; do
+    pa torch-live "$dir" "$id" "$hand" "$w/torch346-$side-$hand"
+  done
+  if [[ "$side" = old ]]; then
+    pa torch-audit "$old" - "$w/torch346" write "$w/base346.json"
+    for hand in right left; do
+      pa torch-live "$old" "$before" "$hand" "$w/torch346-steady-$hand" --steady
+    done
+  fi
+done
+for action in write read; do
+  pa torch-audit "$old" "$new" "$w/torch346" "$action" "$w/return346.json"
+  pa torch-edges "$old" "$new" "$action" "$w/edges346.json"
+done
+for hand in right left; do
+  pa relay-title "$new" "$after" "$hand" "$w/title346-$hand.json.gz"
+done
+pa relay-hide "$new" "$after" enter "$w/edge346-enter.json.gz"
+pa return-plates "$w/hold346.json" "$w/return346.json" "$w/proof256-a"
+pa return-plates "$w/hold346.json" "$w/return346.json" "$w/proof256-a" read
+```
+
+- [Browser sequence](tools/lib/torch-return.mjs): enter the Security office on seed 83. Take one deliberate pull to go dark. Remove the assigned source, return with its trigger down and wait for the rules. Release and pull again. Include returns with the trigger newly down, still down and already released. Suppress the pose only with the pad still available, and separately open the system menu. A command during a missing sample does not measure the button.
+- [Reader](tools/lib/torch-check.mjs): compare the input, body, beam and last rules observation at each stop. The rules sample precedes the body read at a boundary; do not shift it to make all four agree. Check the same player, controls, aim and other rule fields. For saved visits run the two-tree `torch-audit` in `read` mode. The one-tree run can only certify the control failure.
+- [Uninterrupted controls](tools/lib/torch-return.mjs): on the old game keep the controller connected, release at step 106 and keep the next pull down. Match both eyes, lossless image bytes, game and rules with the interrupted new build at body steps 76, 106, 121 and 181. Compare at the same instant, not to a frozen picture of the beam at 106. The display ordinal and steps between displays differ. All dark pictures must also match the first dark picture for that hand.
+- [Input test](tools/lib/torch-edges.mjs): both assigned hands, light initially on or off, all length-five sequences of released or pulled with and without a pose, absent source, source without a gamepad and controls not read. Expect a change only on a reported pull immediately after a reported release. Compare other outputs on every observation. This is a finite test of `makeInput`, not an estimate of real-world failure frequency.
+- Keep the title pull through the first night read. From the Paintings confessional switch to VR after entering cover but before the first hidden read. Both checks use the trial itself and their own saved traces. They are not more samples of the reconnect test.
+- The four JPGs are explanatory, not the basis of a pixel test. The first two show the actual temporary grip. Only the marked crops use 2× enlargement and 4× RGB gain. The last two use the original stereo frames, not a simulated beam.

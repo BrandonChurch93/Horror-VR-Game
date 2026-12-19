@@ -190,8 +190,19 @@ export const mounted={
   "manifest": "95ed068c391a7bd8030ddbfc138c16353568f3b526dcaa7e81f981885e19cb0d",
   "files": 130
 };
+// Lead 964. The flashlight trigger has to be released after losing the
+// controller or returning from the system menu, in the same session.
+export const restored={
+  "game": "97e8350f4292b7a5378063f8831a10f7f4d901a0",
+  "tree": "39e0f50eadf05e79034cc106a9fdfbca24fdce43",
+  "js": "958f2d57edc8ee826727416de4a2ab39e634aae4fdeb9e3e554ac6707f638412",
+  "asset": "assets/index-DnGPE0tU.js",
+  "html": "2cacb2ff57248243e083b29086413d643fd2b4dadedf69b6d3bd336ee3fe17cf",
+  "manifest": "7cabf60061e5cd8028902bef2de889d693412b1315d9e4983476222cb2f8de82",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
