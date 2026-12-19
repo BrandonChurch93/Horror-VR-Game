@@ -22,8 +22,18 @@ export const corrected={
   "manifest": "5e0820e38f352f83b81f6ec6c3bdc92f22f4557e3eebe293018687437f8be5a1",
   "files": 130
 };
+// Lead 947, matched stop, rate and movement-border build only.
+export const measured={
+  "game": "530048b18b8f6b8569e7152b405a6eb2fdb5c905",
+  "tree": "70e3f8f9d90a686983ead5fbcccd7831ed057ee0",
+  "js": "1afa66a55feaea7c25aad01c6c06c421691db2ddb62ba4c855b6997e4d4c57a6",
+  "asset": "assets/index-VO5d60Cf.js",
+  "html": "fa964fe595680c14d03edd854ca98d41db7aee8cedda006b846aa9be05d10400",
+  "manifest": "3723a0cc21ee2f6a04368f67c727c8169945611f31fb621a92a6cb0352f27c9e",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

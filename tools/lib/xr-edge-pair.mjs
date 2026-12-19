@@ -6,6 +6,7 @@ import { readFileSync as read } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { frameReader } from './xr-edge-storage.mjs';
+import { original, measured } from './comfort-release.mjs';
 
 export { sha } from './xr-edge-storage.mjs';
 const near = (x,y,eps=1e-4) => assert(Number.isFinite(x) && Math.abs(x-y)<eps, x+' vs '+y);
@@ -88,10 +89,18 @@ function checkState(s,index,turned,edge) {
   return { ...s, option:undefined, veil:undefined };
 }
 
+// A trial and its precise failing control, not arbitrary saved runs.
+export function turnBuild(rev) {
+  const found=[original,measured].find(x=>x.game===rev);
+  assert(found,'Not a pinned movement-border run');
+  return found;
+}
 export async function readPair(dir,visit) {
   const m=JSON.parse(read(join(dir,'study.json')));
-  assert.equal(m.rev,'8ecbec4b6e2a602e7b6b7004517f0bd011d29b61');
-  assert.equal(m.script,'9ea3fde9a5f0eab9fcae31549ddb1899a27aa925804a6592d36c22c253ac0232');
+  const pin=turnBuild(m.rev);
+  assert.equal(m.script,pin.js);
+  if(pin===measured)assert.equal(m.tree,pin.tree);
+  else if(m.tree!==undefined)assert.equal(m.tree,pin.tree);
   assert.deepEqual(m.pose,pose); assert.deepEqual(m.actors,actors);
   assert.deepEqual(m.visits.map(v=>v.edge),[false,true]);
   assert(['aligned','live',undefined].includes(m.title));

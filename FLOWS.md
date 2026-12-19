@@ -3424,3 +3424,71 @@ node tools/lib/comfort-plates.mjs "$w" "$w/proof238-a" --make board dial edge
 ```
 
 For the paired checks repeat the reader commands with `--read` instead of `--make`. Omit `edge` from the last command until that visit is verified. For a separate stereo catch use `report-xr.mjs` with the new build and visit folder, then the same time reader with `xr` instead of `edge`. Only include a verified visit in a comparison. The plates record their exact selection, uncompressed pixels and JPEG hashes. They are a recipe for these retained captures, not an expectation of identical archive hashes from new browser profiles. Playback is disabled in these controls.
+
+## Seeing a threat while turning and reading the speed test (lead 947)
+
+The [results](kit/mail/lead-947-probe.md) distinguish a missing picture, a missing figure within a picture and a misleading number on the screen. Test these separately. This is a local comparison, not a request to visit a public site, start a GPU job or run a real headset at a synthetic speed.
+
+Use the tools from this record. Keep three separate clean production builds with their own commit stamps and no extra files in `dist`. The original Great Hall turn is from `8ecbec4b6e2a602e7b6b7004517f0bd011d29b61`; the old speed test and corrected night clock are from `b0c02c40e28e507917801d1e70f5a5d059040382`; the new turn and speed test are from `530048b18b8f6b8569e7152b405a6eb2fdb5c905`. Use one job at a time. Do not regenerate a retained visit in place. Check space before each command. For saved evidence skip capture and creation commands, not the readers.
+
+```bash
+w=out/work
+hall="$w/clean311-a"; clock="$w/trial328"; testgame="$w/trial329"
+for game in "$hall" "$clock" "$testgame"; do
+  node tools/lib/comfort-release.mjs "$game" || break
+done
+for check in probe-laps probe-stops; do
+  node "tools/lib/$check.mjs" "$clock" --baseline || break
+  node "tools/lib/$check.mjs" "$testgame" || break
+done
+```
+
+`probe-laps.mjs` checks synthetic timestamps, including zero, empty laps and a long gap between laps. A lap's rate is its number of usable intervals divided by their total seconds. Do not invert the median frame time. `probe-stops.mjs` reads the pure selector from the specified checkout. Ask for the highest triangle count and highest call count in every possible order, including a repeated index. Require both indices in the nine distinct places. In the old control expect the first request to be lost only when it already opens the same hold as the second, different request. These are planning tests, not millions of rendered views.
+
+### Repeat the held turn
+
+Reuse the two aligned controls from [lead 923](#the-third-vr-visit-and-the-optional-border-lead-923). If absent, run the same capture on `"$hall"` at 320 with tag `hall-match` and at 800 with tag `hall-large`. The output tag becomes the folder name with `edge-` in front. Do not use a control recorded with a free-running title.
+
+```bash
+node tools/lib/xr-edge-live.mjs "$testgame" --plan
+node tools/lib/xr-edge-pair.mjs --self-test
+node tools/lib/xr-edge-live.mjs "$testgame" hall-329-low 320 --align-title --pack-rgb
+node tools/lib/xr-edge-live.mjs "$testgame" hall-329-high 800 --align-title --pack-rgb
+for mode in --make --read --strict; do
+  node tools/lib/xr-edge-return.mjs "$w/edge-hall-match" "$w/edge-hall-large" \
+    "$w/edge-hall-329-low" "$w/edge-hall-329-high" "$w/turn329.json" "$mode" || break
+done
+```
+
+Use the original light, six-metre sightline, held drawing angle of 40.5° and right-stick input. For each of the three stand-ins compare present, removed and restored at a single simulation step. Match the held states across versions. At each size require all 27 non-moving-border controls to match byte for byte and only nine turning frames with the border on to change. Check both eyes separately, not a crop of the combined image.
+
+The old border must erase a real signal, not cover an empty view. On the new one check all 16 offsets of the figure grid and an unchanged clear centre. For each eye compare the falloff against a smooth fade between radii 0.55 and 1, taking at most 45% of the encoded channel value. Test all three channels per pixel (tolerance two levels) and six distance bands (absolute ratio error at most 0.01). `--strict` rejects a missing signal or a failed fade check. The comparison does not test dark-adapted human recognition, tracking comfort or the final creatures.
+
+### Separate a target from an observation
+
+```bash
+for tag in 328 329; do
+  g="$w/trial$tag"; dest="$w/walk$tag-a"; report="$w/walk$tag.json"
+  node tools/lib/probe-headset.mjs "$g" "$dest" || break
+  node tools/lib/probe-headset-read.mjs "$g" "$dest" "$report" --make || break
+  node tools/lib/probe-headset-read.mjs "$g" "$dest" "$report" --read || break
+done
+```
+
+The observer records callbacks on a flat page, then on entering emulated VR. Keep the trigger held at entry, release it to arm the board and make a fresh press. Finish both laps before collecting result pictures. The short test uses 12 frames per lap, four per place, with a black frame and a rise frame per place. It has five changes across both laps. Do not substitute that timing for the normal 1,800 frames per lap, 200 per place, 12 black and 22 rising. These changes of viewpoint are for this test only. The game still moves with the sticks.
+
+Recount times for each lap, check both selected workload peaks and compare the recorded left-eye path with the planned stops. Check the actual board text, line bounds and the selectable report after leaving VR. A flat Quest graphics pass estimates two eyes; the headset path counts both. The browser's nominal display interval, the setting's target, observed callback rate and a player's experience are different things. Do not claim hardware results from SwiftShader.
+
+### Catch and picture receipts
+
+For the separate R450 check, use the previous stereo run from [lead 945](#what-the-title-says-after-a-night-lead-945) and the **clock** build, not the later border build. Keep the same seed, release the light at 60.50 seconds and match the inputs through the next start. Check the board and the stored history, not the time of the screenshot. The last two commands use the verified visits for all four sheets.
+
+```bash
+node tools/lib/report-xr.mjs "$clock" "$w/title329-a"
+node tools/lib/comfort-time.mjs "$clock" "$w/title327-b" "$w/title329-a" xr "$w/xr329.json" --make
+node tools/lib/comfort-time.mjs "$clock" "$w/title327-b" "$w/title329-a" xr "$w/xr329.json" --read
+node tools/lib/probe-plates.mjs "$w" "$w/proof239-a" --make
+node tools/lib/probe-plates.mjs "$w" "$w/proof239-a" --read
+```
+
+The sheet record gives each input digest, crop, placement, enlargement, caption band and JPEG checksum. Captions are outside game pixels. Only the title details are enlarged, using nearest neighbours. Check each JPEG at full size and phone width. New browser visits may have different timings; require consistency with each visit's own timestamps rather than rewriting a previous receipt.

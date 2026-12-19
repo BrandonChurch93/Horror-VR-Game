@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {frameWriter, packed} from './xr-edge-storage.mjs';
-import { actors, pose, readPair, sha } from './xr-edge-pair.mjs';
+import { actors, pose, readPair, sha, turnBuild } from './xr-edge-pair.mjs';
 
 const [checkout,tag,count='320',mode,storage,...extra]=process.argv.slice(2),n=Number(count);
 assert(!mode||mode==='--align-title');
@@ -18,11 +18,14 @@ const root=realpathSync(checkout),out=resolve('out/work/edge-'+tag);
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
 const load=name=>import(pathToFileURL(join(root,name)).href);
 const read=name=>readFileSync(join(root,name)),json=name=>JSON.parse(read(name));
-const rev='8ecbec4b6e2a602e7b6b7004517f0bd011d29b61',script='9ea3fde9a5f0eab9fcae31549ddb1899a27aa925804a6592d36c22c253ac0232';
+const pin=turnBuild(git('rev-parse','HEAD'));
+const {game:rev,tree,js:script}=pin;
 const path=read('dist/index.html').toString().match(/src="\.\/(assets\/index-[-\w]+\.js)"/)[1];
 function clean(){
   assert.equal(git('rev-parse','HEAD'),rev);
-  assert.equal(git('rev-parse','HEAD^{tree}'),'3aa3576d63b7b85a195005d554a0fd75bded0d73');
+  assert.equal(git('rev-parse','HEAD^{tree}'),tree);
+  assert.equal(sha(read('dist/index.html')),pin.html);
+  assert.equal(path,pin.asset);
   assert.equal(git('status','--porcelain','--','src','data','config','public','tools','package*.json','index.html','vite.config.js'),'');
   assert.equal(sha(read('dist/'+path)),script);
   assert.equal(json('node_modules/iwer/package.json').version,'2.9.2');
@@ -134,7 +137,7 @@ async function sample({a,i,settle,turned}){
 
 async function capture(){
   assert(!existsSync(out)); mkdirSync(out);
-  const report={rev,script,pose,actors,eyePixels:n,title:mode?'aligned':'live',visits:[]};
+  const report={rev,tree,script,pose,actors,eyePixels:n,title:mode?'aligned':'live',visits:[]};
   if(storage)report.storage=packed;
   const save=frameWriter(out,n,report.storage);
   const files=new Set(git('ls-tree','-r','--name-only','HEAD','public').split('\n').map(f=>f.slice(7)));
