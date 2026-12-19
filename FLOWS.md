@@ -3872,3 +3872,75 @@ node tools/lib/outage-plates.mjs "$pair" "$left" "$right" "$sheets"
 4. Run both trigger layouts in the Quest 3 emulator with the flashlight in the opposite hand. Enter at the title, then check the room only after starting Night 1. Turn and walk from the desk with the sticks. No placement or forced outage. Check the actual trigger name, prompt board bounds and bright strokes separately in both eyes. After switching off by hand, release for six body steps before pulling again. Require the breaker click at the same 27.50 s update as on keyboard. Do not infer hardware fit, speed or readability from emulation.
 
 Use the read-only block again. An evidence error is exit 1, not the expected exit 2 for a verified missing warning. Check the complete sheets at native size and phone width. The large details are crops of the game, not newly typeset prompts.
+
+## Catching a moving locker handle (lead 954)
+
+[What moved and which failure is still open](kit/mail/lead-954-hinge.md). For R462 the question is whether the hand can take the bar that is actually drawn. A coloured handle alone is not a successful grip. The old office locker could turn amber on the very next step after a miss.
+
+### Read the two builds
+
+Use the [original walks and hand inputs](#hiding-with-a-tracked-grip-lead-942) and two clean checkouts with their own compiled pages. Old is the 2fd4c79 game, not its later records commit. New is the 8902406 game. A development server, a renamed bundle or an untracked Film texture in either distribution is not equivalent. `comfort-release.mjs` checks the full game, tree, script, page and inventory, not just a prefix. Work in Bash from the lead root. Check free space before each job and run them one at a time.
+
+```sh
+set -euo pipefail
+w=out/work
+walk=$w/walk315-b.json
+matrix=$w/grips324-a.json
+inputs=$w/inputs324.gz
+set_build() {
+  case "$1" in
+    old) d=$w/trial335; label=before; want=2 ;;
+    new) d=$w/trial336; label=after; want=0 ;;
+    *) return 1 ;;
+  esac
+  tag=$1
+  id=$(git -C "$d" rev-parse HEAD)
+  eyes=$w/${tag}Eyes336
+  node tools/lib/comfort-release.mjs "$d"
+}
+strict() {
+  local rc=0
+  df -Pk .
+  node "$@" --strict || rc=$?
+  test "$rc" = "$want"
+}
+paths() {
+  strict tools/lib/hinge-replay.mjs "$d" "$id" "$walk" "$matrix" "$inputs" "$1" "$w/${label}336.json"
+  strict tools/lib/hinge-path.mjs "$d" "$id" "$walk" "$matrix" "$1" "$w/${label}Reach336.json"
+  strict tools/lib/hinge-path.mjs "$d" "$id" "$walk" "$matrix" "$1" "$w/${label}Paired336.json" --paired
+}
+check_hand() {
+  strict tools/lib/hinge-audit.mjs "$d" "$id" "$walk" "$eyes" "$1" "$2" "$w/$tag${1^}336.json"
+}
+for v in old new; do
+  set_build "$v"
+  paths --read
+  for hand in left right; do check_hand "$hand" --read; done
+done
+node tools/lib/hinge-match.mjs "$w" "$w/witness336.json" read
+node tools/lib/hinge-plates.mjs "$w/witness336.json" "$w/proof246-a" read
+```
+
+Exit 2 must be the specific R462 separation, reach failure or missed grip after validating the old evidence. An exception, a missing capture or a missing build is not the control. For a clean reconstruction use a separate working copy with fresh output paths. Keep the historical walk, matrix and compressed inputs unchanged. Define the functions above and replace the read loop with this one, then run the read loop. Never overwrite an existing failed visit.
+
+```sh
+for v in old new; do
+  set_build "$v"
+  paths --save
+  for hand in left right; do
+    df -Pk .
+    node tools/lib/hinge-live.mjs "$d" "$id" "$walk" "$eyes" "$hand"
+    check_hand "$hand" --save
+  done
+done
+node tools/lib/hinge-match.mjs "$w" "$w/witness336.json"
+node tools/lib/hinge-plates.mjs "$w/witness336.json" "$w/proof246-a"
+```
+
+### What must agree
+
+- Start at the desk. Walk by stick to each assigned place. Replay the saved controller commands, including rejected grips, shutters, slides, squeeze-only spots, exits and the stationary-hand walks. Check the mesh against a radius and fixed pivot reconstructed from rest, not a second copy of the game's angle formula. Verify the added pivot and width before comparing to the older descriptor.
+- Pull out, reverse, pull again to 190 mm, let go for one body step and close the grip 120 mm from the moving bar. Bring the controller back to the 80 mm position. Let go and let the door close fully. A fresh grip must still be required. A later deliberate pull, not the regrip, requests entry. Check the actual handle travel, not the distance between the controller and its starting point.
+- Test each side of the 140 mm grip and 300 mm hold boundaries, 1 mm inside and out. The shorter run checks a closed follow-up only after misses. Use the paired run for the comparison: successful and missed grips get the same following pose. Compare both hands at every hinge, both directions during reversal, and all 24 steps of the return.
+- For the compiled visit, launch the unchanged production script with IWER 2.9.2 in stereo. The observer reads Three's per-eye draw callbacks. Check the mesh world matrices, both ends of the outside leaf, projection and view matrices, two distinct eye origins and the two 640 × 640 viewports. Match the command step to the held picture. The inside handle moves straight. Verify the last short pull and push (199 and 149 mm), action limits (200 and 150 mm) and final settled state after the exit.
+- The opening and exit action samples deliberately overshoot by 2 mm at the controller. The bar stops at its limit. Do not infer physical hand contact, that an exact threshold sample is needed on a headset, or that walking with a still controller is safe. R425 is a separate failing control. Keep the two image captions outside the game pixels and inspect the JPEGs at full size and phone width.

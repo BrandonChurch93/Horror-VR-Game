@@ -100,8 +100,18 @@ export const outage={
   "manifest": "c8cb5050807598090880ac610b2d20ddeb652ee9a0d340925bf3663643a33279",
   "files": 130
 };
+// Lead 954. The production build with a shared hinge and grip target.
+export const hinged={
+  "game": "890240682146ac16fc2625bb1637702005da1895",
+  "tree": "00751cbfd8ded8e65c847c9b16be6b6cb67ebd38",
+  "js": "106f9cb2fece2602ccc5df22b2fb53a706c968b8b1f2b342a33c5dd20da988ce",
+  "asset": "assets/index-DkgX9Km-.js",
+  "html": "07a24df33a88b775daf2c7f7d11a8549e5ef3e8a13dade59247bce9d770c43b0",
+  "manifest": "d1d1b7068a0b79ccc1b8537cfabaf21de5c7ff1ba221d0a7cb0e89656aadca1c",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

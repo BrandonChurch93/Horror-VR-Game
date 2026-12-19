@@ -66,7 +66,7 @@ export function plan(lab,key){
 // This whole function runs in the page. Even on a slow renderer only
 // requested steps advance the clock. Pitch and beam point at the edge;
 // neither sets the player's position, heading or focus.
-async function play({test,query,shots,commands,target,home}){
+async function play({test,query,shots,commands,target,home,watch}){
   const G=window.__game,X=window.__gameXR,H=window.__headset;
   const check=(ok,why)=>{if(!ok)throw Error(why);};
   const {left:L,right:R}=H.controllers,C=H.controllers[test.hand],T=H.controllers[query.xrlight];
@@ -124,6 +124,10 @@ async function play({test,query,shots,commands,target,home}){
       v.padRotation=[C.quaternion.x,C.quaternion.y,C.quaternion.z,C.quaternion.w];
       v.head=[...vec(H.position),H.quaternion.x,H.quaternion.y,H.quaternion.z,H.quaternion.w];
     }
+    if(watch?.includes(label)){
+      v.render=window.__hinge.read(s);
+      v.near=w.near;
+    }
     trace.push(v);return v;
   }
   async function capture(v){
@@ -131,8 +135,10 @@ async function play({test,query,shots,commands,target,home}){
     check(f.state.counts.pictures===p.state.counts.pictures&&p.state.game.steps===v.step&&
       f.state.game.steps===v.step&&f.state.way.pulses===v.pulses&&f.state.game.phase===v.phase&&
       gap(f.state.hands.inRig.left,v.raw)<1e-5,'not the same picture '+v.label);
-    views.push({label:v.label,step:v.step,url:f.url,gl:p.eyes,unlike:p.unlike,
-      frame:f.state.counts.pictures,head:f.state.head,rig:f.state.rig,prompt:f.state.game.prompt});
+    const view={label:v.label,step:v.step,url:f.url,gl:p.eyes,unlike:p.unlike,
+      frame:f.state.counts.pictures,head:f.state.head,rig:f.state.rig,prompt:f.state.game.prompt};
+    if(watch?.includes(v.label))view.render=window.__hinge.read(f.state);
+    views.push(view);
   }
   for(const k of commands){
     const l=k.label;
@@ -150,6 +156,7 @@ async function play({test,query,shots,commands,target,home}){
     const duration=k.count-(l==='in-accept'?margin:0);
     check(duration>0,'bad duration');
     s=await advance(duration);
+    if(watch&&l==='offer')window.__hinge.attach();
     const v=sample(l,s);
     if(shots.includes(l))await capture(v);
     // Precision control. If the quantised grip is just below 200 mm at
@@ -172,8 +179,10 @@ async function play({test,query,shots,commands,target,home}){
   return {start,offset,trace,views,margin,finish:G.night().player};
 }
 
-async function run(lab,key,out){
-  const a=plan(lab,key),name=join(out,key);
+export async function run(lab,key,out,options=null){
+  const a=options?.plan??plan(lab,key),name=join(out,key);
+  const release=options?.release??{asset:entry,js,game};
+  eq([a.key,lab.identity.game,lab.identity.js,lab.m.pkg.site.asset],[key,release.game,release.js,release.asset]);
   mkdirSync(name);
   const write=(p,b)=>writeFileSync(join(name,p),b,{flag:'wx'});
   const iwer=read('node_modules/iwer/build/iwer.min.js');
@@ -185,9 +194,10 @@ async function run(lab,key,out){
     browser=await launch();
     const ctx={newPage:async opts=>{
       const p=await browser.newPage(opts);
-      p.on('response',r=>{if(r.url()===site.url+entry)response=r;});
+      p.on('response',r=>{if(r.url()===site.url+release.asset)response=r;});
       p.on('requestfailed',r=>bad.push([r.url(),r.failure()?.errorText]));
       await p.addInitScript({content:init});
+      if(options?.observer)await p.addInitScript(options.observer);
       await p.route('**/*',route=>{
         const req=route.request(),why=admit(req.url(),site.origin,'/',req.method());
         if(why){bad.push([req.url(),why]);return route.abort();}
@@ -196,7 +206,7 @@ async function run(lab,key,out){
       return p;
     }};
     const {page,info,errors}=await openGame(ctx,site.url,a.query,{width:2*eye,height:eye});
-    const served=sha(await response.body());eq(served,js);assert(game.startsWith(info.commit));
+    const served=sha(await response.body());eq(served,release.js);eq(info.commit,release.game.slice(0,7));
     eq(await page.evaluate(()=>window.__game.holdAt(0)),0);
     await page.keyboard.press('Enter');await page.waitForFunction(()=>window.__game.night()?.phase==='night');
     const result=await page.evaluate(play,a);

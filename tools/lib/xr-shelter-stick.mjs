@@ -8,6 +8,7 @@ import {readFileSync} from 'node:fs';
 import {museum} from './shelter-route.mjs';
 import {validate} from './shelter-walk.mjs';
 import {sha,digest} from './locker-night.mjs';
+import {original} from './comfort-release.mjs';
 
 const eq=assert.deepEqual;
 export const near=(a,b,eps=1e-7)=>assert(Number.isFinite(a)&&Math.abs(a-b)<eps,a+' vs '+b);
@@ -18,11 +19,17 @@ export const home={left:[-.2,1,-.1],right:[.2,1.3,-.25]};
 const xyz=(x,z)=>[x,z];
 const btn=on=>({pressed:!!on,value:Number(!!on)});
 
-export async function loadNight(dir,walk){
-  const m=await museum(dir),site=m.pkg.site;
+export async function loadNight(dir,walk,release=null){
+  const m=await museum(dir,release),site=m.pkg.site;
   const bytes=readFileSync(walk),flat=JSON.parse(bytes);
   eq(sha(bytes),'11664ec6816929371662aab3d5642fb1335bc0962006476c478cdfa0e3c30432');
-  eq(flat.pin,m.pin);eq(flat.faces,m.faces);
+  // Keep the historical walk pinned. A separately verified release may
+  // reuse the route, never the original game identity or its outcome.
+  if(release){
+    const {game,tree,js,manifest}=original;
+    eq(flat.pin,{game,tree,js,manifest,grid:m.pin.grid});
+  }else eq(flat.pin,m.pin);
+  eq(flat.faces,m.faces);
   eq(validate(m,flat.nights,flat.rows),flat.summary);
   const words=await site.load('src/game/input.js');
   const files=['numbers','way','hands','input','body','fix','hide'].map(s=>'src/xr/'+s+'.js');
@@ -143,8 +150,8 @@ export function start(lab,seed,code,hand){
     const c={label,count,from,step:b.steps,axes,turn,click,head,raw:point.toArray(),grab,trigger,fresh,
       x:b.x,z:b.z,look:r.look,pace:b.pace,phase:b.phase,held:!!w.cur?.held,d:w.cur?.d??null,
       pulses:w.pulses,hidden:p.hidden,lit:b.torch};
-    // Read the actual mesh separately from the straight pull path returned
-    // as drawn.handle. Neither the observer nor the mesh drives the input.
+    // Read the mesh separately from drawn.handle (straight in lead 942).
+    // Neither the observer nor the mesh drives the input.
     if(lab.onBar&&w.cur&&w.cur.held&&w.cur.open&&
       /^(?:(?:in|out)-(?:squeeze|travel-[1-4]|short-by-mm|cross)|fixed-(?:grip|stop))$/.test(label)){
       const inner=w.cur.mode==='out',bar=way.group.getObjectByName(inner?'way edge inside':'way edge');
