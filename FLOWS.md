@@ -3139,3 +3139,63 @@ For future **authorized** managed work follow [Addendum 02](kit/addenda/02-cloud
 1. Confirm the stop and return routes first. Use a new tag, one T4, no retries, no public endpoint. Provide `HORROR_GAME` (the read-only checkout), `HORROR_PLAN` (fresh verified plan), `tools/lib/night_probe.py` and its sibling `probe-browser.js`. The job sends only the verified compiled game as its site. It checks the actual WebGL2 renderer and a pilot draw before two full walks per setting. The observer never reads the canvas during a timed lap.
 2. Keep the app, function call, tag, volume and paths private. `night_wait.py` waits on that same call with `call_id`, `tag` and a new `out` under `out/work`. Always stop the application when done. A locator is not a report. `night_transfer_test.py` tests the capped report and locator paths offline without loading service decorators. It does not demonstrate a successful managed return.
 3. Only after an authorized return, run `node tools/lib/probe-check.mjs GAME RESULT_DIRECTORY RECEIPT_SHA --timing-only --controls` on a directory holding only the returned `result.json`. Timing alone is not a full receipt. Verify the report and every original JPEG together using `--controls --strict` instead of `--timing-only`. Do not substitute a computed local hash for the receipt or a software redraw for a missing JPEG. Keep the raw clocks. A flat hardware result is limited to that browser, card, resolution and build.
+
+## Hiding with a tracked grip (lead 942)
+
+[Findings by hiding spot](kit/mail/lead-942-hands.md). The [earlier flat walks](#entering-and-leaving-cover-lead-933) prove that the use action works. They are not evidence of how it was earned. These tests distinguish a moving controller from a stationary one carried by a stick walk or turn. They use the [pinned game](#loading-the-compiled-night-from-a-folder-lead-929) and its actual XR input, rig, hands, interaction and night modules. The browser checks use its compiled page unchanged.
+
+### Read the saved evidence first
+
+Run in Bash at the lead root, one job at a time. Use the clean comparison checkout and unmodified reports, not the lead's current dist. Check free space before each job. None of these readers needs a running site or a new hardware job.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+walk="$w/walk315-b.json"
+matrix="$w/grips324-a.json"
+inputs="$w/inputs324.gz"
+turns="$w/turns324.gz"
+eyes="$w/eyes324-a"
+stereo="$w/rendered324.json"
+xr="$w/accept301/out/work/xrtest-part-1-of-3.json"
+booth="$w/booth-first/study.json"
+pages="$w/proof234-a"
+node tools/lib/xr-shelter-check.mjs "$game" "$walk" "$matrix" --mutate
+node tools/lib/xr-shelter-inputs.mjs "$game" "$walk" "$matrix" "$inputs" --read
+node tools/lib/xr-shelter-turn.mjs "$game" "$walk" "$matrix" "$turns" --read
+node tools/lib/xr-shelter-rendered.mjs "$game" "$walk" "$eyes" --read "$stereo" "$xr" "$booth"
+node tools/lib/xr-shelter-rendered.mjs "$game" "$walk" "$eyes" curtain-turn
+node tools/lib/xr-shelter-plates.mjs "$game" "$walk" "$matrix" "$inputs" "$eyes" "$stereo" "$pages" --read
+```
+
+On this revision add `--strict` to each of the first three reader commands separately to ask the gameplay questions. They return 2 for R425 (walking alone), R462 (hinged handle separation) and R425 (artificial turning), respectively. A reader that reproduces a defect is not a game pass. Other failures need investigation. The stored four-visit report and the additional turn check are separate. The turn check pins this particular reproduction, not a proposed repair. Adapt the reproduction deliberately for a later revision. Do not move the target or weaken the negative controls to get a pass.
+
+### Collect only what is missing
+
+For a new run, choose absent paths. Keep the old walk, XR part and booth record. For a different checkout the historical pins need review. The four-seed matrix itself uses no browser. `xr-shelter-stick.mjs` starts every route at the desk, follows the walkable floor, approaches the grip and records body steps. `xr-shelter-trials.mjs` sends controller positions, axes and button levels. It never assigns the player, focus, open state or result. Distinct control routes are not extra successful hand visits.
+
+```sh
+matrix="$w/grips-new.json"
+inputs="$w/grips-inputs-new.gz"
+turns="$w/grips-turns-new.gz"
+eyes="$w/grips-eyes-new"
+stereo="$w/grips-stereo-new.json"
+pages="$w/grips-pages-new"
+node tools/lib/xr-shelter-trials.mjs "$game" "$walk" --report "$matrix"
+node tools/lib/xr-shelter-check.mjs "$game" "$walk" "$matrix" --mutate --save "$w/grips-check-new.json"
+node tools/lib/xr-shelter-inputs.mjs "$game" "$walk" "$matrix" "$inputs" --reconstruct
+node tools/lib/xr-shelter-turn.mjs "$game" "$walk" "$matrix" "$turns" --save
+node tools/lib/xr-shelter-screen.mjs "$game" "$walk" --plan locker-picture locker-stick curtain-picture curtain-stick curtain-turn
+mkdir "$eyes"
+for visit in locker-picture locker-stick curtain-picture curtain-stick curtain-turn; do
+  df -Pk .
+  node tools/lib/xr-shelter-screen.mjs "$game" "$walk" "$eyes" "$visit" || break
+done
+node tools/lib/xr-shelter-rendered.mjs "$game" "$walk" "$eyes" --save "$stereo" "$xr" "$booth"
+node tools/lib/xr-shelter-rendered.mjs "$game" "$walk" "$eyes" curtain-turn
+node tools/lib/xr-shelter-plates.mjs "$game" "$walk" "$matrix" "$inputs" "$eyes" "$stereo" "$pages" --make
+```
+
+Use local Playwright, IWER 2.9.2, WebGL2 and two 640-pixel square eyes. Enter starts the night. Hold at zero before XR, then advance in the game's normal body steps. The button and pose replay needs access to the XR runtime; a keyboard-only browser driver cannot supply those inputs. Sound is explicitly off. Do not infer a clean sound package, headset speed, human timing or recognition. Check the body transition and the rule event, not the edge colour. The reader compares raw poses, final player state, local response hashes and the two eye buffers. The image recipe uses Sharp and ImageMagick with DejaVu Sans, no text over game pixels. The four JPGs are reproductions of 714–717, not numbers for reuse.
+
+On the separate `curtain-turn` visit, check steps 579 to 595 and 709 to 729. At 60 body steps per second the selected 90°/s setting gives 1.5° per step. The input turns 24° into cover and 30° out. The displayed rig retains the prior step's yaw. Compare its orientation to the previous input but reproject the controller with the current input. In both intervals the physical-space pose, the head and the feet stay fixed. The guard must actually become hidden at 676 and free again at 781 for this failure to count. Inspect `out-cross` in both eyes for R463, separate from picture 717's deliberate hand exits.
