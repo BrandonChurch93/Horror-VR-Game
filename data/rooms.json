@@ -1792,6 +1792,20 @@
    "sha256": "11b2d4c61d7dd80bbd105209de6d0e92909ed6fe8cdb650d8ce1fc7640888d80",
    "size": 1024
   },
+  "own_things": [
+   {
+    "code": "J9",
+    "face": [
+     1,
+     0
+    ],
+    "tell": [
+     0.421,
+     1.83,
+     36.742
+    ]
+   }
+  ],
   "parts": [
    "boards",
    "brass",

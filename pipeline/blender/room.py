@@ -1597,6 +1597,42 @@ def obox(mat, c, ax, ay, az, hx, hy, hz, skip=''):
 AX, AY, AZ = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
 
 
+# The fault at the amplifier cupboard, J9: the court's own line of the night's things (`own_things`, src/game/own.js),
+# for the WARNING ALONE (request R454, lead 959 of Dec 19, 2026). The night stood its plain box and band at the map's
+# wall point, inside the cupboard's solid oak, where no eye sees it. With this line the night leaves that box out and
+# draws its flat mark (red, blinking, green when the fault is fixed) at `tell`, looking out along `face`: on the front
+# of the shut door's first full sunk board on the lock side, high on the board, backed by oak under all of it.
+# Nothing is built for it and nothing moves: this file builds the same room with the line and without it. The cupboard
+# stays the stand-in it is: no door, plug or amplifier of the night's is said here, and this line is no claim of one.
+# TO BE MOVED before any moving door: the place is ON THE DOOR and holds only while the court's door is fixed. A build
+# that gives the night a door to turn must first move `tell` to a part that stays, or have the mark ride with the door
+# by the game's own means; it must not be left on a leaf that swings away from it.
+AMP_MARK = (0.12, 0.05, 0.012)   # the night's flat mark of a listed fault: along the wall, upright, off the wall (metres). The game's own numbers (src/game/things.js, MARK.fault), read Dec 19, 2026
+AMP_MARK_UNDER = 0.037           # the middle of the mark stands this far under the top of the board it is on (metres): its top edge 1.2 cm under
+
+
+def amp_board(x0, zc, y0=1.16, w=0.60, h=0.78, d=0.26):
+    """The lock-side board of the cupboard door's sunk panel, as amp_cupboard builds it (the same sums, letter for
+    letter; amp_cupboard holds itself to them): its front (x), its foot and its top (up), its two sides (z)."""
+    za, zb, y1, xf = zc - w / 2, zc + w / 2, y0 + h, x0 + d
+    gap = 0.003
+    da, db, dy0, dy1 = za + gap, zb - gap, y0 + gap, y1 - gap
+    stile, rail = 0.06, 0.07
+    bw = (db - da - 2 * stile) / 3
+    return (xf + 0.011, dy0 + rail, dy1 - rail, da + stile, da + stile + bw)
+
+
+def amp_warning(code, x0, zc):
+    """The court's own line of the fault at the amplifier cupboard: where the night's mark goes and the way it looks
+    (see above). The mark's back lies inside the flat of the board, clear of the 2 mm the board's edges are cut away."""
+    x, lo, hi, a, b = amp_board(x0, zc)
+    edge = 0.002
+    tell = [round(x, 4), round(hi - AMP_MARK_UNDER, 4), round((a + b) / 2, 4)]
+    assert a + edge <= tell[2] - AMP_MARK[0] / 2 and tell[2] + AMP_MARK[0] / 2 <= b - edge and lo + edge <= tell[1] - AMP_MARK[1] / 2 and tell[1] + AMP_MARK[1] / 2 <= hi - edge, \
+        'the night\'s mark of fault %s lies inside the flat front of the door\'s lock-side board' % code
+    return {'code': code, 'tell': tell, 'face': [1, 0]}
+
+
 def amp_cupboard(x0, zc, y0=1.16, w=0.60, h=0.78, d=0.26):
     """The amplifier cupboard on the west wall (its back on the wall face x0, its middle at zc): a dark oak carcass
     under a cap board, a frame-and-panel door laid over its front, a brass knob and keyhole on the lock side and two
@@ -1617,6 +1653,8 @@ def amp_cupboard(x0, zc, y0=1.16, w=0.60, h=0.78, d=0.26):
     bw = (db - da - 2 * stile) / 3
     for i in range(3):                                                                      # the panel: three boards set back
         plank('oak', xf, dy0 + rail, da + stile + i * bw, xf + 0.011, dy1 - rail, da + stile + (i + 1) * bw, 0.002, 'x')
+    assert amp_board(x0, zc, y0, w, h, d) == (xf + 0.011, dy0 + rail, dy1 - rail, da + stile, da + stile + bw), \
+        'the lock-side board stands where the fault\'s own line takes it to stand (amp_board, amp_warning)'
     zk, yk = da + stile / 2, (y0 + y1) / 2
     lathe('brass', (xf + t, yk, zk), AX, [(0.017, 0.0), (0.017, 0.003), (0.008, 0.007), (0.007, 0.020), (0.015, 0.027), (0.019, 0.034), (0.017, 0.041), (0.009, 0.046), (0.0, 0.047)])
     lathe('brass', (xf + t, yk - 0.085, zk), AX, [(0.012, 0.0), (0.012, 0.0015), (0.0105, 0.0026), (0.0, 0.0026)], 10)
@@ -2023,9 +2061,11 @@ def lantern(l):
 LANTERNS = [lantern(l) for l in LAMPS]
 
 PROPS = []      # the fixed fittings this file holds, for the report
+COURT_THINGS = []   # the court's own lines of the night's things (own_things): the warning of the fault at the amplifier cupboard (R454)
 if RID == 'sculpture':
     job = next(j for j in M['jobs'] if j['room'] == RID)
     amp_cupboard(job['wx'], job['wy'])
+    COURT_THINGS.append(amp_warning(job['code'], job['wx'], job['wy']))
     PROPS.append('amp cupboard, conduit and horn (' + job['code'] + ')')
     for sw in M['switches']:
         if sw['room'] == RID:
@@ -2843,6 +2883,8 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
             entry['shapes'] = SHAPE_PARTS
         if OWN_THINGS:      # the night's things the room's file shapes itself (requests R286, R297): records, by their codes
             entry['own_things'] = sorted(OWN_THINGS, key=lambda t: t['code'])
+    if COURT_THINGS:    # the court's own lines of the night's things, in the night's form (request R454): records, by their codes
+        entry['own_things'] = sorted(COURT_THINGS, key=lambda t: t['code'])
     if OWN_SAYS:    # what the room's own pieces are, as its file says it (request R170)
         entry['own'] = OWN_SAYS
     for kept in ('light', 'air', 'wear'):                                # baked light and wear that still fit this file
