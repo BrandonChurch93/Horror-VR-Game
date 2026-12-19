@@ -4352,3 +4352,50 @@ run_arc plug-plates "$w/witness343.json" "$w/proof253-a" read
 The original and new visits are recorded independently. Only after reading both eyes from the new frame may [the storage helper](tools/lib/mist-save.mjs) share identical lossless bytes. Never edit an image in place. A difference record needs its exact base. If a session stops without a complete record, retain the failed directory separately and do not use it as a control.
 
 The left and right paths test the assigned controller in an emulated headset. The one- and five-step contact tests begin after hand assignment. They check the four half-count boundaries, just below, at and just above each one. They do not measure physical tracking, clearance against wood or headset performance.
+
+## Moving the PA warning off the door (lead 962)
+
+Use the [same route](#finding-the-pa-fault-on-the-oak-cupboard-lead-959) and [same controller movements](#swinging-the-pa-door-with-either-glove-lead-961). The thing to compare is the light, not a new cupboard. The oak of the room is still fixed. A small temporary door swings in front of it. The [recorded comparison](kit/mail/lead-962-wall.md) separates the surface supporting the lamp, the sightline from each eye and the colour in the game picture.
+
+1. On seed 54 walk from the office to J9. Record red, dim and red again at 44.50, 44.75 and 45.00 s before starting the repair. Verify that the broken PA, body path, head, eyes, torch and input history agree between games. In each VR visit miss the handle, take it, hold still, reverse, retake and finish the swing before pulling the plug. Check the paid steps, not just the time at the end.
+2. Check the back of the lamp against the indexed room geometry and the mesh loaded in play. Exclude the connected oak boards of the door, not the whole cupboard. The old position must lose its support. The new position must still have the plaster behind it. Do not substitute the directions in the map for triangles in the asset.
+3. At native size compare the recorded pixels inside the projection of the lamp in each view. Exclude any part hidden by the oak. For a keyboard visit measure the instruction box at that step and count the coloured pixels outside it. Compare the held E instruction at 640 × 360 to a new 1280 × 720 visit, not an enlarged picture. Do not treat a DOM box as the location of text in VR. Check the two eyes separately and keep the tablet frame separate from the view after lowering it.
+4. At the actual J9 angle and four other court views, compare the full program keys, shadow passes and draw totals with the ordinary scene and with all 25 named parts shown. Count a shadow pass once in the two-eye calculation. Stop at 195 Quest calls. This short test does not measure sustained frame rate.
+
+### Repeating the wall comparison
+
+Use two clean, compiled game checkouts with the exact [swung and mounted pins](tools/lib/comfort-release.mjs). Run the tools from the records checkout. Use empty output names. Keep one heavy job at a time, in the project slot, with the usual timeout and space checks. This example records fresh parent images; an older immutable image can also serve as a lossless storage base after independent capture. The session hashes then depend on the storage layout, not just the game pixels.
+
+```bash
+set -euo pipefail
+w=out/work; a=$w/trial343; b=$w/trial344
+wall() {
+  test "$(df -Pk . | awk 'END {print $4}')" -gt 2101248 || return 1
+  node "tools/lib/$1.mjs" "${@:2}"
+}
+before=$(git -C "$a" rev-parse HEAD); after=$(git -C "$b" rev-parse HEAD)
+wall comfort-release "$a"
+wall comfort-release "$b"
+for view in quest desktop left right; do
+  wall pa-live "$a" "$view" "$w/frame344-old-$view" "$before"
+done
+wall pa-audit frame "$a" - inspect - "$w"/frame344-old-{quest,desktop,left,right}
+for tier in quest desktop; do
+  wall pa-cost draw "$tier" "$a" "$w/cost344-old-$tier.gz"
+  wall pa-cost draw "$tier" "$b" "$w/cost344-new-$tier.gz"
+  wall pa-cost compare "$w/cost344-old-$tier.gz" "$w/cost344-new-$tier.gz"
+done
+for view in quest desktop left right; do
+  wall pa-live "$b" "$view" "$w/frame344-new-$view" "$after" "$w/frame344-old-$view"
+done
+wall pa-live "$b" quest "$w/frame344-new-wide" "$after" --wide
+wall pa-audit frame "$a" "$b" write "$w/witness344.json" "$w"/frame344-{old,new}-{quest,desktop,left,right} "$w/frame344-new-wide"
+wall pa-audit frame "$a" "$b" read "$w/witness344.json"
+wall pa-sweep "$b" "$w/witness344.json"
+wall pa-plates "$w/witness344.json" "$w/proof254-a"
+wall pa-plates "$w/witness344.json" "$w/proof254-a" read
+```
+
+The [sweep calculation](tools/lib/pa-sweep.mjs) rotates only the door's oak triangles about a proposed hinge. At zero it must reproduce the measured closed projection for each camera. Compare the lamp rays every five degrees. For eye clearance, also test between the quarter steps. The largest horizontal radius of any vertex sets an outer bound on the whole moving surface. Find an actual edge at eye height that reaches that radius, rotate it towards the eye, and check its distance against all the triangles. If no edge proves the bound, do not report an exact minimum.
+
+This predicts a close pass for a fixed viewpoint. It cannot substitute for a moving model, a hand-clearance check, a render of the brass fittings, a test on a headset or a timing result. Do not draw a lamp through a physical obstruction to improve the count.

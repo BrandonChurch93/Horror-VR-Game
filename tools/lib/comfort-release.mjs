@@ -180,8 +180,18 @@ export const swung={
   "manifest": "eeaa863dd2b282608b30d32d7c15269b9178f9fb97c66509e3b706be54c2d27a",
   "files": 130
 };
+// Lead 962. Same repair, now with a permanent wall mount for its warning.
+export const mounted={
+  "game": "41001a61fbd406ff32f126883db3976af1794fba",
+  "tree": "b0b446cebd39023f9c5c8218fa85887f3978411d",
+  "js": "97b4a10614adb8efeae51f22b8c8910860dde8481f1ca98caef0c33160faaeb9",
+  "asset": "assets/index-d2HmtKmt.js",
+  "html": "e3c00ae7ffa576046deab589ed050acf67e893b9d67d193077a12b1be9e6aab1",
+  "manifest": "95ed068c391a7bd8030ddbfc138c16353568f3b526dcaa7e81f981885e19cb0d",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

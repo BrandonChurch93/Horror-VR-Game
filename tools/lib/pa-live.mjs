@@ -1,4 +1,4 @@
-// node tools/lib/pa-live.mjs CHECKOUT quest|desktop|left|right OUT [GAME PAIRED_VISIT]
+// node tools/lib/pa-live.mjs CHECKOUT quest|desktop|left|right OUT [GAME PAIRED_VISIT|--wide]
 // Compare the actual J9 repair to the tablet and the solid cupboard.
 // A controller name is the working hand, not the flashlight hand.
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import {resolve,dirname} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {launch} from './harness.mjs';
 import {serve,admit} from './static-night-package.mjs';
-import {relayed,pins} from './comfort-release.mjs';
+import {relayed,swung,mounted,pins} from './comfort-release.mjs';
 import {reading,run,visits} from './fault-route.mjs';
 import {museum} from './shelter-route.mjs';
 import {sha,digest} from './locker-night.mjs';
@@ -17,11 +17,16 @@ import {watch,eyes,enterEyes} from './mist-page.mjs';
 import {store} from './mist-save.mjs';
 import {installHand} from '../xrfixdo.mjs';
 import {paPage,operate} from './pa-page.mjs';
+import {grips} from './plug-path.mjs';
+import {swing,arcShots} from './arc-path.mjs';
 
-const [dir,view,out,id=relayed.game,paired,...extra]=process.argv.slice(2),eq=assert.deepEqual;
+const [dir,view,out,id=relayed.game,peer,...extra]=process.argv.slice(2),eq=assert.deepEqual;
+const wide=peer==='--wide',paired=wide?null:peer;
 const stereo=['left','right'].includes(view),hand=stereo?view:null,release=pins(id);
 assert(!extra.length&&['desktop','quest','left','right'].includes(view));
-eq(!!paired,id!==relayed.game);
+const arc=stereo&&[swung,mounted].includes(release);
+if(wide)eq([view,release],['quest',mounted]);
+else if(release!==swung)eq(!!paired,id!==relayed.game);
 for(const path of [dir,out,paired].filter(Boolean))eq(dirname(resolve(path)),resolve('out/work'));
 const m=await museum(dir,release),{hz,pkg}=m;
 m.xr=(await pkg.site.load('src/xr/numbers.js')).XR;
@@ -29,7 +34,7 @@ const {commands,row}=run(m,visits.find(v=>v.code==='J9')),{shots}=row;
 eq(digest(row),'69e727c774c0fb76fcda9797440c88c8a38d8df535ceca427ed01005f839c6b5');
 eq(digest(commands),'ae4510163f521d53a74b8a7419191b292e1405c09b7d39b88960de9e44bb6506');
 const query={mode:'live',tier:stereo?'quest':view,seed:row.seed,sound:0,...(hand==='right'?{xrlight:'left'}:{})};
-const width=stereo?1280:640,size={width,height:stereo?640:360};
+const width=stereo||wide?1280:640,size={width,height:stereo?640:wide?720:360};
 const iwer=read('node_modules/iwer/build/iwer.min.js');
 eq(JSON.parse(read('node_modules/iwer/package.json')).version,'2.9.2');
 eq(sha(read('tools/xrfixdo.mjs')),sha(pkg.site.read('tools/xrfixdo.mjs')));
@@ -37,7 +42,11 @@ mkdirSync(out);
 // Pair the grainy desktop frames to their originals. For the other views
 // keep this visit's red frame as the self-contained, single-hop base.
 // An already compressed difference must not itself back another one.
-const storage=store(out,view==='desktop'?paired:null),srv=await serve(pkg.files,'/'),errors=[],frames=[],browser=await launch();
+// Optional: on the unchanged control, deduplicate lossless RGB against
+// the earlier arc run. A fresh readback and exact byte match are required.
+const reuse=!!(arc&&release===swung&&paired);
+const storage=store(out,view==='desktop'||reuse?paired:null,{reuseIdentical:reuse});
+const srv=await serve(pkg.files,'/'),errors=[],frames=[],browser=await launch();
 const record={release,view,query,size,version:browser.version(),device:stereo?sha(iwer):null,
   row,commands:digest(commands),errors,frames,requests:srv.requests,files:storage.files};
 console.log('PA walk',view,release.game,row.seed,row.shots,row.stats.metres);
@@ -65,7 +74,7 @@ try{
   record.title=await p.evaluate(title);eq(record.title,[true,'statue',true,0]);
   await p.keyboard.press('Enter');await p.waitForFunction(()=>window.__game.night()?.phase==='night');
   await p.evaluate('window.__reading=('+reading+');void 0');
-  await p.evaluate(paPage,{commands:commands.slice(0,shots.ready),hz,size,seed:row.seed,stereo,hand});
+  await p.evaluate(paPage,{commands:commands.slice(0,shots.ready),hz,size,seed:row.seed,stereo,hand,wall:release===mounted});
   const stop=k=>p.evaluate(k=>window.__court.stop(k),k);
   const step=n=>p.evaluate(n=>window.__court.advanceXR(n),n);
   async function photo(tag){
@@ -79,7 +88,10 @@ try{
       png=await p.screenshot({type:'png',timeout:90000});
       eq(await p.evaluate(()=>window.__court.state()),obs.state);
     }
-    const {rgb,...im}=await storage.save(tag,png,view==='desktop'?null:'red');
+    const action=arc&&Object.keys(arcShots).find(name=>arcShots[name]===tag);
+    const name=reuse&&action?action:tag;
+    const base=action?(reuse?'park':'take'):(view==='desktop'?null:'red');
+    const {rgb,...im}=await storage.save(name,png,base);
     eq([im.width,im.height],[width,size.height]);eq(errors,[]);
     if(stereo)eq(obs.gl,[gl(rgb,size.height,0),gl(rgb,size.height,1)]);
     const f={tag,...obs,...im},s=f.state;
@@ -103,7 +115,20 @@ try{
     else if(tag!=='red')await step(m.period);
     const f=await photo(tag);eq(f.state.k,shots[tag]);
   }
-  if(stereo){
+  if(arc){
+    // Keep the full miss, still grip, reversal and retake sequence from
+    // the motion check. Sample the blink BEFORE either hand arrives.
+    record.hand=hand;record.test='arc';
+    record.path=await p.evaluate(grips,{hand,period:m.period});
+    record.inputs=swing();
+    for(const action of record.inputs){
+      const move=await p.evaluate(a=>window.__court.act(a),action);
+      if(!Object.hasOwn(arcShots,action.tag))continue;
+      const {state:s}=await photo(arcShots[action.tag]);
+      eq([s.k,s.xr.worked,s.xr.grip],[move.k,move.worked,move.grip]);
+      assert(s.calls<195);
+    }
+  }else if(stereo){
     await p.evaluate(operate,{per:3,hand});
     record.rest=await p.evaluate(()=>window.__court.retake());
     await photo('take');

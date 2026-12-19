@@ -1,6 +1,11 @@
 // R454. Positions on the J9 quarter circle are fractions of a swing,
 // not straight-line distances. A vertical offset tests contact range
 // without changing the angle. The two controls never share a grip.
+// The visibility check uses the same actions but takes six of the
+// controller pictures after its three pre-grip blink observations.
+export const arcShots=Object.freeze({
+  park:'take',swing2:'swing',open:'half',out2:'pull',end:'fixed',release:'green'
+});
 export function swing(){
   const path=[];
   function move(tag,steps,down,mm,photo=false,rise=0,part='leaf'){

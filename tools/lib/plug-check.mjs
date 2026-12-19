@@ -60,11 +60,15 @@ export function reference(plan,test){
   return {trace,end,counts,before,rate:m.xr.fix.lead/m.hz};
 }
 
-export function controller(a,ref){
+export function controller(a,ref,{sampleBlink=false}={}){
   const {history:h,hand,path,test,entry}=a,{end,trace,before}=ref;
   const snap=test==='snap',light=hand==='left'?'right':'left';
   eq([h.moves,h.keys,entry.device,entry.from,entry.to],[2664,[],'Meta Quest 3',2664,2684]);
-  eq(h.poses.map(q=>q.slice(0,2)),[[2664,0],[2684,20],[2714,30]]);
+  // Only the additional dim frame of the visibility run splits the
+  // 30-step interval. Both paths end before the first hand input.
+  if(sampleBlink)eq(test,'arc');
+  eq(h.poses.map(q=>q.slice(0,2)),[[2664,0],[2684,20],
+    ...sampleBlink?[[2699,15],[2714,15]]:[[2714,30]]]);
   for(const pose of h.poses)eq(pose.slice(2),[entry.pose.x,entry.pose.z,entry.pose.yaw,entry.pose.pitch,true]);
   eq(digest(path),'9a959d281ffe43654dea4655b36d9b9eafd07fe4460e1dbaee8ce96e26b2dfb5');
   eq(path.map(x=>[x.kind,x.points.length]),[['leaf',17],['slide',17]]);

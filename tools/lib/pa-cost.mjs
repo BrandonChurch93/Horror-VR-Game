@@ -9,7 +9,7 @@ import {dirname,resolve} from 'node:path';
 import {gunzipSync,gzipSync} from 'node:zlib';
 import {launch} from './harness.mjs';
 import {serve,admit} from './static-night-package.mjs';
-import {inspectBuild,relayed,signalled} from './comfort-release.mjs';
+import {inspectBuild,relayed,signalled,swung,mounted} from './comfort-release.mjs';
 import {sha,digest} from './locker-night.mjs';
 const [mode,a,b,c,...more]=process.argv.slice(2),eq=assert.deepEqual;
 assert(!more.length&&['draw','compare'].includes(mode));
@@ -81,7 +81,7 @@ function logBudget(d){
 if(mode==='draw'){
   const tier=a;assert(['quest','desktop'].includes(tier));
   const {site,files,summary}=inspectBuild(b),{game}=summary;
-  const release=[relayed,signalled].find(o=>o.game===game);assert(release);
+  const release=[relayed,signalled,swung,mounted].find(o=>o.game===game);assert(release);
   const json=p=>JSON.parse(site.read(p));
   const cfg=setup(json('config/measure.json'),json('data/props.json'),json('config/showcase.json'),tier);
   const query={mode:'probe',tier,warm:'0',frames:'2'},width=320,height=180;
@@ -164,9 +164,11 @@ if(mode==='draw'){
   write(c,bytes,{flag:'wx'});console.log('INVENTORY',c,sha(bytes),bytes.length);
 }else{
   assert(!c);
+  let pair;
   const reports=[a,b].map((f,i)=>{
     const bytes=read(f),d=JSON.parse(gunzipSync(bytes,{maxOutputLength:12e6}));
-    eq(d.game,[relayed,signalled][i].game);checkReport(d);logBudget(d);
+    pair??=d.game===swung.game?[swung,mounted]:[relayed,signalled];
+    eq(d.game,pair[i].game);checkReport(d);logBudget(d);
     console.log('INVENTORY',f,sha(bytes),bytes.length);
     const {game,stage,...rest}=d;
     return rest;
@@ -175,6 +177,7 @@ if(mode==='draw'){
   for(const [i,g] of x.groups.entries()){
     const n=y.groups[i],label=x.tier+' '+(i?'25':'plain');
     eq(n.bodies,g.bodies);eq(n.programs,g.programs,label+' different program keys');
+    if(pair[1]===mounted)eq(n.rows,g.rows,label+' changed draw accounting');
     eq(n.rows.length,g.rows.length);
     for(const [j,t] of n.rows.entries()){
       const u=g.rows[j];

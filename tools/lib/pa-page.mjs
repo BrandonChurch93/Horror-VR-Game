@@ -1,6 +1,6 @@
 // R454. Inspect the actual triangles on the live page. An image-space
 // comparison alone is unreliable on desktop because the grain moves.
-export function paPage({commands,hz,size,seed,stereo,hand}){
+export function paPage({commands,hz,size,seed,stereo,hand,wall=false}){
   const d=window.__court,g=window.__game,r=d.renderers[0],scene=d.scene;
   const check=d.check=(ok,msg)=>{if(!ok)throw Error(msg);};
   const camera=scene.children.find(c=>c.isCamera&&c.getObjectByName('tablet'));
@@ -67,6 +67,14 @@ export function paPage({commands,hz,size,seed,stereo,hand}){
       check(h.geometry[0].geom.vertices.length>0,'no cupboard triangles');
     }
     check(h.oak.every((v,i)=>v===oak.matrixWorld.elements[i]),'room moved');
+    if(wall){
+      const plaster=scene.getObjectByName('sculpture_wall');
+      check(plaster?.isMesh&&plaster.visible&&plaster.material.visible&&plaster.material.depthTest&&
+        plaster.material.depthWrite&&!plaster.material.transparent&&plaster.material.opacity===1,'wall material');
+      if(!h.wall)h.wall={geometry:[nearby(plaster)],world:plaster.matrixWorld.toArray(),side:plaster.material.side};
+      check(h.wall.world.every((v,i)=>v===plaster.matrixWorld.elements[i])&&h.wall.side===plaster.material.side,
+        'wall moved or changed sides');
+    }
     const wood=[{id:oak.name,world:m.identity().toArray(),side:oak.material.side}];
     const actual=['amp_door','amp_face','amp_plug'].map(key=>{
       const part=scene.getObjectByName(key+'@J9');

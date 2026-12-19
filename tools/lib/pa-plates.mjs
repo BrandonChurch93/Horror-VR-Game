@@ -1,14 +1,14 @@
-// Lead 959. Only label strips are drawn here. Use the complete game
+// Leads 959 and 962. Only label strips are drawn here. Use the complete game
 // frames, never raise the exposure or paint over the image. No projection
 // of the second eye; both halves come from the recorded XR framebuffer.
-// node tools/lib/pa-plates.mjs out/work/witness341.json OUT [read]
+// node tools/lib/pa-plates.mjs out/work/witness344.json OUT [read]
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync as read,writeFileSync as write,readdirSync,mkdirSync,statfsSync} from 'node:fs';
 import {join,resolve,dirname,basename} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import sharp from 'sharp';
-import {relayed,signalled} from './comfort-release.mjs';
+import {relayed,signalled,swung,mounted} from './comfort-release.mjs';
 import {decode} from './mist-save.mjs';
 import {sha} from './locker-night.mjs';
 import {gl} from './xr-edge-pair.mjs';
@@ -18,8 +18,10 @@ const home=resolve('out/work'),cfg=JSON.parse(read('config/showcase.json'));
 assert(out&&!args.length&&(!mode||mode==='read'));
 for(const p of [source,out])eq(dirname(resolve(p)),home);
 const data=read(source),pair=JSON.parse(data);
-eq([pair.old,pair.game,pair.tree],[relayed.game,signalled.game,signalled.tree]);
-eq([pair.totals.sessions,pair.totals.pictures,pair.guards.length],[8,6,30]);
+const framePair=pair.game===mounted.game;
+const [prior,current]=framePair?[swung,mounted]:[relayed,signalled];
+eq([pair.old,pair.game,pair.tree],[prior.game,current.game,current.tree]);
+eq([pair.totals.sessions,pair.totals.pictures,pair.guards.length],framePair?[9,7,38]:[8,6,30]);
 const quality=cfg.status.jpgQuality,width=1280;
 const proofs={match:sha(data),game:pair.game,quality,records:{},pictures:[]};
 sharp.cache(false);
@@ -33,12 +35,13 @@ function store(name,b){
 const records=new Map();
 function session(key){
   if(!records.has(key)){
-    const v=pair.visits[key],pin=key.startsWith('old-')?relayed:signalled;
+    const v=pair.visits[key],pin=key.startsWith('old-')?prior:current;
     eq(dirname(resolve(v.dir)),home);
     const b=read(join(v.dir,'session.json.gz'));
     eq(sha(b),v.session);proofs.records[key]=v.session;
     const a=JSON.parse(gunzipSync(b,{maxOutputLength:8e6}));
-    eq([a.release,a.served,a.view,a.errors],[pin,pin.js,key.split('-')[1],[]]);
+    eq([a.release,a.served,a.view,a.errors],[pin,pin.js,key==='new-wide'?'quest':key.split('-')[1],[]]);
+    if(key==='new-wide')eq([framePair,a.size],[true,{width:1280,height:720}]);
     records.set(key,{a,v,cache:new Map()});
   }
   return records.get(key);
@@ -79,12 +82,29 @@ function page(n,caption){
       eq([f.width,f.height,raw],[a.size.width,a.size.height,v.images[tag]]);
       const rgb=await decode(v.dir,a.files,raw,cache);eq(sha(rgb),raw);
       eq([s.t,s.room,s.job.code,s.torch,s.tablet],[t,'sculpture','J9',true,tag==='clear']);
-      eq(s.piece.matrix[12]>.4,key.startsWith('new-'));
+      const onOak=framePair?key.startsWith('old-'):key.startsWith('new-');
+      eq(s.piece.matrix[12]>.4,onOak);
+      if(framePair){
+        eq(v.seat[onOak?'afterExcludingLeaf':'noLeaf'],onOak?0:45);
+        eq(f.width,w,'native comparison only');
+        if(s.xr){
+          eq([a.test,s.xr.hand,s.xr.real],['arc',a.view,false]);
+          eq([s.job.worked,s.xr.held],({
+            swing:[.5,[true,false]],half:[1,[false,false]],
+            pull:[1.5,[false,true]],green:[2,[false,false]]
+          })[tag]);
+        }else if(tag==='half'){
+          eq(s.job.worked,1);assert(s.message.startsWith('Keep E held'));
+          const {prompt}=pair.comparisons[key==='new-wide'?'wide':a.view].current[tag];
+          assert(prompt.strongRed>0);
+          eq(prompt.inBox>0,f.width===640);
+        }
+      }
       eq([s.piece.actual,s.piece.grips],[[null,null,null],[]]);
       if(s.xr)eq(f.gl,[gl(rgb,f.height,0),gl(rgb,f.height,1)]);
       if(tag==='green'||tag==='clear')eq([s.piece.colour,s.job.worked],['#30d060',2]);
       else eq(s.job.fixedAt,-1);
-      if(tag==='take')eq([s.xr.real,s.job.worked,a.rest.count],[false,.25,25]);
+      if(!framePair&&tag==='take')eq([s.xr.real,s.job.worked,a.rest.count],[false,.25,25]);
       if(tag==='pull')eq([s.xr.real,s.xr.held,s.job.worked],[false,[false,true],1.5]);
       if(tag==='clear')eq(s.words.sheet,'Nothing broken right now.');
       const rawSize={...a.size,channels:3};
@@ -112,7 +132,7 @@ function page(n,caption){
   return {row,label,done};
 }
 const desk='new-desktop',quest='new-quest',left='new-left',right='new-right';
-{
+if(!framePair){
   const p=page(767,'PA warning on the oak cupboard before and after, then the clear tablet');
   const both={two:true,h:80};
   p.label('Desktop   /   Before','Now   /   44.50 s',both);
@@ -125,7 +145,7 @@ const desk='new-desktop',quest='new-quest',left='new-left',right='new-right';
   await p.row([desk,'green',48],[desk,'clear',48.5]);
   await p.done();
 }
-{
+if(!framePair){
   const p=page(768,'PA warning before and after, then a still left grip in both emulated eyes');
   p.label('Before: hidden by the wood','Quest 3 emulator   /   44.50 s',{h:60});
   await p.row(['old-left','red',44.5]);
@@ -135,7 +155,7 @@ const desk='new-desktop',quest='new-quest',left='new-left',right='new-right';
   await p.row([left,'take',46.5]);
   await p.done();
 }
-{
+if(!framePair){
   const p=page(769,'Right glove at the stand-in plug and the green signal in both emulated eyes');
   p.label('Before: no warning in view','Quest 3 emulator   /   45.00 s',{h:60});
   await p.row(['old-right','ready',45]);
@@ -145,6 +165,40 @@ const desk='new-desktop',quest='new-quest',left='new-left',right='new-right';
   await p.row([right,'green',49.25]);
   await p.done();
 }
+if(framePair){
+  const p=page(776,'PA warning on the door and on the wall, with E held at two screen sizes');
+  const two={two:true,h:72};
+  p.label('Desktop   /   On the door','On the wall   /   44.50 s',two);
+  await p.row(['old-desktop','red',44.5],[desk,'red',44.5]);
+  p.label('Quest graphics   /   Before','On the wall   /   44.50 s',two);
+  await p.row(['old-quest','red',44.5],[quest,'red',44.5]);
+  p.label('E held   /   Desktop   640 × 360','Quest graphics   /   640 × 360',two);
+  await p.row([desk,'half',46],[quest,'half',46]);
+  p.label('E held   /   Quest graphics','1280 × 720   /   46.00 s',{h:72});
+  await p.row(['new-wide','half',46]);
+  await p.done();
+}
+if(framePair){
+  const p=page(777,'Left glove swinging the PA door before and after the warning moved in emulated VR');
+  p.label('Before: light on the door','Quest 3 emulator   /   50.50 s',{h:60});
+  await p.row(['old-left','swing',50.5]);
+  p.label('Now: light on the wall','Same swing   /   50.50 s',{h:60});
+  await p.row([left,'swing',50.5]);
+  p.label('Door open, light dim','Left glove   /   52.75 s',{h:60});
+  await p.row([left,'half',52.75]);
+  await p.done();
+}
+if(framePair){
+  const p=page(778,'Right glove at the PA plug and the green signal after repair in emulated VR');
+  p.label('Before: green on the door','Quest 3 emulator   /   54.75 s',{h:60});
+  await p.row(['old-right','green',54.75]);
+  p.label('Pulling the stand-in plug','Right glove   /   53.25 s',{h:60});
+  await p.row([right,'pull',53.25]);
+  p.label('Now: green on the wall','Both eyes   /   54.75 s',{h:60});
+  await p.row([right,'green',54.75]);
+  await p.done();
+}
+eq(Object.keys(proofs.records).sort(),Object.keys(pair.visits).sort());
 const proof=Buffer.from(JSON.stringify(proofs,null,2)+'\n');
 store('record.json',proof);
 eq(readdirSync(out).sort(),[...proofs.pictures.map(p=>p.name),'record.json'].sort());
