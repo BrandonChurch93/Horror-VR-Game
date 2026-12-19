@@ -4399,3 +4399,85 @@ wall pa-plates "$w/witness344.json" "$w/proof254-a" read
 The [sweep calculation](tools/lib/pa-sweep.mjs) rotates only the door's oak triangles about a proposed hinge. At zero it must reproduce the measured closed projection for each camera. Compare the lamp rays every five degrees. For eye clearance, also test between the quarter steps. The largest horizontal radius of any vertex sets an outer bound on the whole moving surface. Find an actual edge at eye height that reaches that radius, rotate it towards the eye, and check its distance against all the triangles. If no edge proves the bound, do not report an exact minimum.
 
 This predicts a close pass for a fixed viewpoint. It cannot substitute for a moving model, a hand-clearance check, a render of the brass fittings, a test on a headset or a timing result. Do not draw a lamp through a physical obstruction to improve the count.
+
+## Checking the PA hatch against both gloves (lead 963)
+
+First reproduce [the wall comparison](#moving-the-pa-warning-off-the-door-lead-962) including its two cost inventories. The [290d test piece](tools/lib/fixtures/pa-290d/hatch.js) is a known failure, not part of the game. [Results and limits](kit/mail/lead-963-hatch.md) distinguish the played input, the reconstructed surfaces and the pictures. A successful reproduction of a failure must never turn the failure into a pass.
+
+1. Record the actual working glove and flashlight hand during the seed 54 approach and repair. Re-run the untouched wall game with the additional reader. Match every old pixel, job, input and viewpoint. Check the index buffers against the two loaded hand files. Gather world vertices after the skeletal deformation, not a hand at rest.
+2. Open the compiled court file separately in Node. Fit only the proposed geometry. Compare the complete in-scope geometry with the browser. Check that unrelated triangles survive, and that restoring the room restores the input. Test the moving surfaces against the case, pin, plug, plate, eye points and actual hands. The knuckles on the pin and the hand on the pull are separate contacts: list them, never hide them in a general pass.
+3. At a still grip raise the active hand 150 mm, not sideways, keeping the hatch shut. Then do the normal swing. At halfway reverse the wrist position to the quarter-turn position with the hatch still halfway open. Test both hands. Report which boards each hand crosses, not just distances to a handle centre. Use the observed endpoints and separately bound the interpolated paths. Do not substitute the interpolations for tracked samples. A missing or unresolved bound is not a clearance.
+4. Separately pull the plug with the hatch open. Keep the unsupported closing-over-a-pulled-plug stress test distinct from the ordinary repair. No timeout, blink, flashlight, re-grip or E behaviour may change. Inspect the completed green signal, held instructions, socket and the view of the plug from each eye.
+5. For the picture test only, exchange the fixed front for the test piece in memory, keep the original room material and lights, and hide the temporary VR pane and pull only. Drive the candidate by the measured angle, not elapsed wall time. Verify the camera, lamp, draw submissions, complete shader keys including depth, and both images and rules against the unaltered wall visit. Do not publish this overlay.
+
+### Reproducing the known failure
+
+Use the same compiled wall game and settings as lead 962, fresh output paths in `out/work`, the project slot and the free-space guard. Here the file names match the original run. The recalculated triangle and glove report is the test: the prism check on its own does not exercise an upward grip or reversal.
+
+```bash
+set -euo pipefail
+w=out/work; b=$w/trial344; report=$w/witness344.json
+pin=eff99f02277df9078e0985b5486c79b14d9a0629e2af6c89e2004bcc2e8e7505
+model=$w/hatch345.js
+game=$(git -C "$b" rev-parse HEAD)
+pa() {
+  test "$(df -Pk . | awk 'END {print $4}')" -gt 2101248 || return 1
+  node "tools/lib/$1.mjs" "${@:2}"
+}
+test ! -e "$model"
+cp -n tools/lib/fixtures/pa-290d/hatch.js "$model"
+test "$(sha256sum "$model" | cut -c1-64)" = "$pin"
+pa fixtures/pa-290d/hatch-check
+for view in left right; do
+  pa pa-live "$b" "$view" "$w/skin345-$view" "$game" "$w/frame344-new-$view" --gloves
+done
+pa inset-control "$b" "$report" "$w/skin345-left" "$w/skin345-right"
+pa inset-fit "$b" "$report" "$w/skin345" "$model" "$pin" fixture
+```
+
+For a new, inspected submission supply its own file name and SHA-256, with no `fixture` argument. The expected-failure mode above accepts only the pinned model. The recorded movement raises the glove. The next recorded movement returns it to the grip centre, not below it. The separate `opposite` test first reproduces the raised endpoint from the parked mesh, then translates the same vertices down by the measured distance and tests that path against the hatch and frame. This is a synthetic movement, not another controller sample.
+
+```bash
+pa inset-fit "$b" "$report" "$w/skin345" "$candidate" "$candidate_sha"
+pa inset-fit "$b" "$report" "$w/skin345" "$candidate" "$candidate_sha" opposite
+```
+
+Stop on a wood failure. A zero exit clears only the paths in that mode; inspect other contacts as well. The following deliberately reproduces the known failure for visual comparison. Keep different proposals in distinct outputs.
+
+```bash
+for tier in quest desktop; do
+  pa pa-cost draw "$tier" "$b" "$w/cost345-new-$tier.gz" --hatch "$model" "$pin"
+  pa pa-cost compare "$w/cost344-new-$tier.gz" "$w/cost345-new-$tier.gz" --hatch
+done
+for key in left right quest wide desktop; do
+  view=$key; peer="$w/frame344-new-$key"
+  if test "$key" = wide; then view=quest; peer=--wide; fi
+  pa pa-live "$b" "$view" "$w/frame345-new-$key" "$game" "$peer" --hatch "$model" "$pin"
+done
+for action in write read; do
+  pa inset-audit "$b" "$report" "$model" "$pin" "$action" "$w/inset345.json" \
+    "$w/frame345-new" "$w/skin345" "$w/cost344-new" "$w/cost345-new"
+done
+pa pa-plates "$w/inset345.json" "$w/proof255-a"
+pa pa-plates "$w/inset345.json" "$w/proof255-a" read
+```
+
+The audit checks the contents and repeatability of the evidence. Always read `woodScreen.held`, `woodScreen.other`, `clearance`, `corners`, the per-eye results and `totals.problems`. The triangles do not measure skin pressure, comfort, a real controller, hardware frame rate or arbitrary wrist and head motion.
+
+### Rebuilding the second test piece
+
+Play 291 is not the pictured model. To check just its measured geometry, use the variables from the reproduction above and a new scratch destination. Extract the single model delta from the test record and check the result byte for byte before passing it to the two `inset-fit` modes. Never use this procedure to replace a game file.
+
+```bash
+candidate=$w/hatch345-291.js
+candidate_sha=5801ccfde57edb54e25b3ebd7eee71b6d62f231ec04e1bf33a913074b5b9ebcb
+test ! -e "$candidate"
+test "$(sha256sum "$model" | cut -c1-64)" = "$pin"
+awk '/^```diff$/{copy=1; next} /^```$/{copy=0} copy' kit/mail/lead-963-hatch.md |
+  patch --silent --posix --output="$candidate" "$model"
+test "$(sha256sum "$candidate" | cut -c1-64)" = "$candidate_sha"
+pa inset-fit "$b" "$report" "$w/skin345" "$candidate" "$candidate_sha"
+pa inset-fit "$b" "$report" "$w/skin345" "$candidate" "$candidate_sha" opposite
+```
+
+The first call should exit 0 for recorded wood clearance only. The second should exit 1 with a crossing on both sides. Verify the actual diagnostics against [the two separate results](kit/mail/lead-963-hatch.md#the-second-hatch-is-not-pictured); a crash or missing input is not a reproduction.

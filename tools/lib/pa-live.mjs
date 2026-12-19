@@ -19,16 +19,23 @@ import {installHand} from '../xrfixdo.mjs';
 import {paPage,operate} from './pa-page.mjs';
 import {grips} from './plug-path.mjs';
 import {swing,arcShots} from './arc-path.mjs';
+import {observeSleeves} from './inset-skin.mjs';
+import {attachHatch,hatchCode} from './inset-page.mjs';
 
 const [dir,view,out,id=relayed.game,peer,...extra]=process.argv.slice(2),eq=assert.deepEqual;
 const wide=peer==='--wide',paired=wide?null:peer;
 const stereo=['left','right'].includes(view),hand=stereo?view:null,release=pins(id);
-assert(!extra.length&&['desktop','quest','left','right'].includes(view));
+const trial=extra[0]==='--hatch',skin=extra[0]==='--gloves'||(trial&&stereo);
+if(trial){eq(extra.length,3);eq(release,mounted);}
+else if(skin){eq(extra,['--gloves']);eq([release,stereo],[mounted,true]);}
+else eq(extra,[]);
+assert(['desktop','quest','left','right'].includes(view));
 const arc=stereo&&[swung,mounted].includes(release);
 if(wide)eq([view,release],['quest',mounted]);
 else if(release!==swung)eq(!!paired,id!==relayed.game);
 for(const path of [dir,out,paired].filter(Boolean))eq(dirname(resolve(path)),resolve('out/work'));
 const m=await museum(dir,release),{hz,pkg}=m;
+const script=trial?await hatchCode(...extra.slice(1)):null;
 m.xr=(await pkg.site.load('src/xr/numbers.js')).XR;
 const {commands,row}=run(m,visits.find(v=>v.code==='J9')),{shots}=row;
 eq(digest(row),'69e727c774c0fb76fcda9797440c88c8a38d8df535ceca427ed01005f839c6b5');
@@ -45,7 +52,7 @@ mkdirSync(out);
 // Optional: on the unchanged control, deduplicate lossless RGB against
 // the earlier arc run. A fresh readback and exact byte match are required.
 const reuse=!!(arc&&release===swung&&paired);
-const storage=store(out,view==='desktop'||reuse?paired:null,{reuseIdentical:reuse});
+const storage=store(out,view==='desktop'||reuse||skin?paired:null,{reuseIdentical:reuse||skin});
 const srv=await serve(pkg.files,'/'),errors=[],frames=[],browser=await launch();
 const record={release,view,query,size,version:browser.version(),device:stereo?sha(iwer):null,
   row,commands:digest(commands),errors,frames,requests:srv.requests,files:storage.files};
@@ -75,6 +82,7 @@ try{
   await p.keyboard.press('Enter');await p.waitForFunction(()=>window.__game.night()?.phase==='night');
   await p.evaluate('window.__reading=('+reading+');void 0');
   await p.evaluate(paPage,{commands:commands.slice(0,shots.ready),hz,size,seed:row.seed,stereo,hand,wall:release===mounted});
+  if(trial)await attachHatch(p,script);
   const stop=k=>p.evaluate(k=>window.__court.stop(k),k);
   const step=n=>p.evaluate(n=>window.__court.advanceXR(n),n);
   async function photo(tag){
@@ -97,6 +105,13 @@ try{
     const f={tag,...obs,...im},s=f.state;
     eq([s.room,s.torch,s.tablet,s.job.code,s.views.length],['sculpture',true,tag==='clear','J9',stereo?2:1]);
     frames.push(f);
+    if(trial){
+      const u=await p.evaluate(tag=>window.__inset.sample(tag),tag);
+      const angle=90*(s.xr?s.xr.travel[0]:Math.min(1,s.job.worked));
+      assert(Math.abs(u.deg-angle)<.00001,'visible swing '+u.deg+' expected '+angle);
+      eq([u.old,u.seen],[stereo?false:null,true]);
+      console.log('HATCH',tag,u.deg,u.draws);
+    }
     console.log(tag,s.k,s.t,s.job.worked,s.piece.colour,s.message,s.xr?.kinds??'flat',
       s.calls,'calls',s.programs,'programs',im.raw.slice(0,16));
     if(!stereo&&view==='quest')assert(s.calls<195,'Quest cost at '+tag);
@@ -119,6 +134,7 @@ try{
     // Keep the full miss, still grip, reversal and retake sequence from
     // the motion check. Sample the blink BEFORE either hand arrives.
     record.hand=hand;record.test='arc';
+    if(skin)await p.evaluate(observeSleeves);
     record.path=await p.evaluate(grips,{hand,period:m.period});
     record.inputs=swing();
     for(const action of record.inputs){
@@ -127,6 +143,11 @@ try{
       const {state:s}=await photo(arcShots[action.tag]);
       eq([s.k,s.xr.worked,s.xr.grip],[move.k,move.worked,move.grip]);
       assert(s.calls<195);
+    }
+    if(skin){
+      record.skin=await p.evaluate(()=>window.__court.skin);
+      eq(record.skin.rows.length,37);
+      console.log('CONTROLLERS',record.skin.rows.length,'samples,',record.skin.shapes.length,'distinct world meshes');
     }
   }else if(stereo){
     await p.evaluate(operate,{per:3,hand});
@@ -148,6 +169,7 @@ try{
     await p.keyboard.press('Tab');await stop(shots.end);await photo('end');
   }
   record.history=await p.evaluate(()=>window.__court.history);
+  if(trial)record.hatch=await p.evaluate(()=>window.__inset.trial);
   await ctx.close();
 }finally{await browser.close();await srv.close();}
 pkg.site.clean();eq(errors,[]);

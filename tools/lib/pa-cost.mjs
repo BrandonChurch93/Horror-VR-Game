@@ -11,8 +11,13 @@ import {launch} from './harness.mjs';
 import {serve,admit} from './static-night-package.mjs';
 import {inspectBuild,relayed,signalled,swung,mounted} from './comfort-release.mjs';
 import {sha,digest} from './locker-night.mjs';
+import {attachHatch,hatchCode} from './inset-page.mjs';
 const [mode,a,b,c,...more]=process.argv.slice(2),eq=assert.deepEqual;
-assert(!more.length&&['draw','compare'].includes(mode));
+const trial=mode==='draw'?more[0]==='--hatch':c==='--hatch';
+const script=trial&&mode==='draw'?await hatchCode(...more.slice(1)):null;
+eq(more.length,script?3:0);
+assert(['draw','compare'].includes(mode));
+const turns=[0,45,90,135,180]; // twice degrees
 for(const p of mode==='draw'?[b,c]:[a,b])eq(dirname(resolve(p)),resolve('out/work'));
 const limit=195;
 const ignored=['clang','clatter','shatter','shatter_broken','leaf','bust_broken','torch'];
@@ -64,7 +69,18 @@ function checkReport(d){
   for(const [i,g] of groups.entries()){
     eq(g.loose,!!i);eq(g.bodies.map(b=>b.name),names);
     if(g.loose)assert(g.bodies.every(t=>t.shown&&t.night&&t.held));
-    eq(g.rows.map(r=>r.id),cfg.points.map(p=>p.id));
+    eq(g.rows.map(r=>r.id),cfg.points.flatMap(p=>d.hatch?turns.map(()=>p.id):[p.id]));
+    if(d.hatch){
+      eq(d.game,mounted.game);
+      eq(g.rows.map(t=>t.twice),cfg.points.flatMap(()=>turns));
+      eq(g.poses.length,g.rows.length);
+      for(const [j,t] of g.poses.entries()){
+        const row=g.rows[j];
+        eq([t.deg*2,t.old,t.seen],[row.twice,null,true]);
+        assert(t.world.every(Number.isFinite));
+        if(row.id==='J9')assert(row.painted>0,'leaf invisible at J9');
+      }
+    }
     assert(g.programs.length&&g.programs.every(p=>typeof p[1]==='string'&&p[1].length));
     eq(g.programs.length,g.rows.at(-1).programs);
     for(const r of g.rows)checkCost(tier,r,cfg.eyes);
@@ -74,7 +90,7 @@ function logBudget(d){
   for(const g of d.groups){
     const label=d.tier+' '+(g.loose?'25':'plain');
     console.log('KEYS',label,g.programs.length,digest(g.programs),'shown',g.bodies.filter(t=>t.shown).length);
-    for(const r of g.rows)console.log(label,r.id,'flat calls',r.calls,'shadow',r.shadowCalls,
+    for(const r of g.rows)console.log(label,r.id,r.twice===undefined?'':r.twice/2,'flat calls',r.calls,'shadow',r.shadowCalls,
       'frame calls',r.frameCalls,'frame triangles',r.frameTriangles,'keys',r.programs);
   }
 }
@@ -118,6 +134,13 @@ if(mode==='draw'){
     Object.assign(d,first);
     console.log('PROBE',game,d.stage,d.size,d.probeCalls);
     if(tier==='quest')assert(d.probeCalls>0&&d.probeCalls<limit,'STOP: '+d.probeCalls);
+    if(trial){
+      eq(release,mounted);
+      await attachHatch(p,script,true);
+      d.hatch=await p.evaluate(()=>{
+        const {source,library,actual}=window.__inset.trial;return {source,library,actual};
+      });
+    }
     for(const loose of [false,true]){
       const bodies=await p.evaluate(({loose,names})=>{
         const props=window.__play.props;
@@ -133,8 +156,11 @@ if(mode==='draw'){
           return {...t,held:!!obj.userData.held};
         });
       },{loose,names});
-      const rows=[];
-      for(const pt of cfg.points){
+      const rows=[],poses=[];
+      for(const pt of cfg.points)for(const twice of trial?turns:[null]){
+        const before=trial?await p.evaluate(a=>{
+          const h=window.__inset;h.angle=a/2;return h.draws;
+        },twice):null;
         const row=await p.evaluate(({pt,loose,eyes,fov})=>{
           const {id,...pose}=pt;
           const v={...pose,fov,t:0,torch:{on:true,pitch:0,yaw:0}};
@@ -145,14 +171,18 @@ if(mode==='draw'){
             frameTriangles:r.shadowTriangles+eyes*(r.triangles-r.shadowTriangles),
             programs:window.__cost.renderers[0].info.programs.length};
         },{pt,loose,eyes:cfg.eyes,fov:cfg.fov});
-        console.log('SAMPLE',loose,pt.id,row.calls,row.shadowCalls,row.frameCalls,row.frameTriangles,row.programs);
+        if(trial){
+          const pose=await p.evaluate(id=>window.__inset.sample(id),pt.id);
+          row.twice=twice;row.painted=pose.draws-before;poses.push(pose);
+        }
+        console.log('SAMPLE',loose,pt.id,twice===null?'':twice/2,row.calls,row.shadowCalls,row.frameCalls,row.frameTriangles,row.programs);
         checkCost(tier,row,cfg.eyes);rows.push(row);
       }
       // Keep duplicates and depth programs. Browser object IDs may differ,
       // so compare the sorted list of complete name and cacheKey pairs.
       const programs=await p.evaluate(()=>window.__cost.renderers[0].info.programs.map(x=>[x.name,x.cacheKey]));
       programs.sort((a,b)=>{const l=JSON.stringify(a),r=JSON.stringify(b);return l===r?0:l<r?-1:1;});
-      groups.push({loose,bodies,rows,programs});
+      groups.push({loose,bodies,rows,programs,...(trial?{poses}:{})});
     }
     await ctx.close();
   }finally{await browser.close();await srv.close();}
@@ -163,11 +193,12 @@ if(mode==='draw'){
   assert(free.bavail*free.bsize>2101248*1024+bytes.length+65536);
   write(c,bytes,{flag:'wx'});console.log('INVENTORY',c,sha(bytes),bytes.length);
 }else{
-  assert(!c);
+  assert(!c||trial);
   let pair;
   const reports=[a,b].map((f,i)=>{
     const bytes=read(f),d=JSON.parse(gunzipSync(bytes,{maxOutputLength:12e6}));
-    pair??=d.game===swung.game?[swung,mounted]:[relayed,signalled];
+    pair??=trial?[mounted,mounted]:d.game===swung.game?[swung,mounted]:[relayed,signalled];
+    eq(!!d.hatch,trial&&i===1);
     eq(d.game,pair[i].game);checkReport(d);logBudget(d);
     console.log('INVENTORY',f,sha(bytes),bytes.length);
     const {game,stage,...rest}=d;
@@ -177,17 +208,24 @@ if(mode==='draw'){
   for(const [i,g] of x.groups.entries()){
     const n=y.groups[i],label=x.tier+' '+(i?'25':'plain');
     eq(n.bodies,g.bodies);eq(n.programs,g.programs,label+' different program keys');
-    if(pair[1]===mounted)eq(n.rows,g.rows,label+' changed draw accounting');
-    eq(n.rows.length,g.rows.length);
+    if(!trial&&pair[1]===mounted)eq(n.rows,g.rows,label+' changed draw accounting');
+    eq(n.rows.length,g.rows.length*(trial?turns.length:1));
     for(const [j,t] of n.rows.entries()){
-      const u=g.rows[j];
+      const u=g.rows[trial?Math.floor(j/turns.length):j];
+      if(trial){
+        eq([t.id,t.programs],[u.id,u.programs]);
+        assert(t.shadowCalls>=u.shadowCalls&&t.shadowCalls<=u.shadowCalls+1);
+        eq(t.calls-t.shadowCalls,u.calls-u.shadowCalls+t.painted);
+        assert(t.frameCalls<=u.frameCalls+2*y.cfg.eyes+1);
+        continue;
+      }
       eq([t.id,t.calls,t.shadowCalls,t.programs],[u.id,u.calls,u.shadowCalls,u.programs]);
       assert(t.frameTriangles<=u.frameTriangles,label+' increased triangles');
     }
     console.log('MATCHED',label,'keys',g.programs.length,'added 0 missing 0',
       'peak frame calls',Math.max(...n.rows.map(r=>r.frameCalls)));
   }
-  const strip=({groups,...rest})=>rest;
+  const strip=({groups,hatch,...rest})=>rest;
   eq(strip(x),strip(y));
-  console.log('PA COST PASS',x.tier,digest(reports));
+  console.log(trial?'HATCH PROBE PASS':'PA COST PASS',x.tier,digest(reports));
 }

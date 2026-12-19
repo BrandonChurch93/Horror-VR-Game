@@ -100,9 +100,13 @@ function swingHands(a,plan){
   return {...stats,...work};
 }
 
-export async function visit(dir,plan,view,wide=false){
+export async function visit(dir,plan,view,wide=false,trialWood=null){
   const bytes=read(join(dir,'session.json.gz')),a=JSON.parse(gunzipSync(bytes,{maxOutputLength:8e6}));
   const {history:h,frames,size,release}=a,{row}=plan,stereo=['left','right'].includes(view),old=plan.release===relayed;
+  // A local model substitution is never a release capture. The caller
+  // must independently rebuild and supply the altered triangle sample.
+  eq(!!a.hatch,!!trialWood,'wrong PA visit type');
+  if(trialWood)eq(release,mounted);
   if(wide)eq([view,release],['quest',mounted]);
   const width=stereo||wide?1280:640,height=stereo?640:wide?720:360;
   eq(size,{width,height});eq(a.row,row);eq(a.commands,row.stats.commands);
@@ -125,7 +129,7 @@ export async function visit(dir,plan,view,wide=false){
   eq(h.steps.length,Math.ceil(frames.at(-1).state.k/plan.m.period));
   const common=stereo?Math.ceil(shots.ready/plan.m.period):h.steps.length;
   const units=timeline(h.steps.slice(0,common),plan.trace);
-  const wood=verifyWood(a,plan.wood);
+  const wood=verifyWood(a,trialWood??plan.wood);
   const keys=Object.keys(a.files),cache=new Map(),pixels={},rows={};
   eq(readdirSync(dir).sort(),['session.json.gz',...keys.map(k=>a.files[k].path)].sort());
   for(const id of keys)await decode(dir,a.files,id,cache);
@@ -178,9 +182,9 @@ export async function visit(dir,plan,view,wide=false){
     eq(s.views,first.views,'view moved: '+tag);eq(s.pose,first.pose,'guard moved: '+tag);
     rows[tag]=f;pixels[tag]=p;
   }
-  const seat=fixedSeat?plaster(h,first.piece.matrix,plan.wall,plan.wood):undefined;
+  const seat=fixedSeat&&!trialWood?plaster(h,first.piece.matrix,plan.wall,plan.wood):undefined;
   if(!fixedSeat)eq(h.wall,undefined);
-  const backing=old?null:seat?.backing??support(first.piece.matrix,plan.wood.triangles);
+  const backing=old?null:seat?.backing??support(first.piece.matrix,(trialWood?plan.wall:plan.wood).triangles);
   const metadata={dir,view,game:release.game,session:sha(bytes),size,rules:h.steps.length,
     common,trace:digest(h.steps),units,requests:a.requests.length,draws:frames.length,files:keys.length,
     images:Object.fromEntries(frames.map(f=>[f.tag,f.raw])),card:a.card,version:a.version,hand,wood,backing,seat};
