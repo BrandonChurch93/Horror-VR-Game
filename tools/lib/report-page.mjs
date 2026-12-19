@@ -6,13 +6,15 @@ import {gzipSync} from 'node:zlib';
 import {join} from 'node:path';
 import sharp from 'sharp';
 import {launch,openGame} from './harness.mjs';
-import {inspect,serve,admit,entry} from './static-night-package.mjs';
-import {game,js,sha,digest} from './locker-night.mjs';
+import {serve,admit} from './static-night-package.mjs';
+import {sha,digest} from './locker-night.mjs';
+import {inspectBuild} from './comfort-release.mjs';
 import {beat} from './report-route.mjs';
 
 const eq=assert.deepEqual;
 export async function visit({dir,out,key,query,size,init,run}){
-  const target=join(out,key),pkg=inspect(dir),{site,summary}=pkg;
+  const target=join(out,key),pkg=inspectBuild(dir),{site,summary}=pkg;
+  const {game}=summary,entry=site.asset,js=pkg.files.get(entry).hash;
   mkdirSync(out,{recursive:true});mkdirSync(target);
   const bad=[],scripts=[],photos=[];
   const save=(name,buf)=>write(join(target,name),buf,{flag:'wx'});

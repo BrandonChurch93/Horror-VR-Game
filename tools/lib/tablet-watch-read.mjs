@@ -306,7 +306,7 @@ function correlation(left,right){
 // Integrate an independent glyph over each screen pixel's projected
 // source footprint. No text, rule number or expected minute is passed
 // into this classifier. Use the final digit *only* to rank 0 through 9.
-function classify(im,alphabet){
+export function classify(im,alphabet){
   const {x,y,w,h}=rect(im.row,2),sx=w/1024,sy=h/128;
   near(sx,sy,1e-6);
   const cell=(start,end)=>Array.from({length:Math.ceil(end)-Math.floor(start)},(_,j)=>{
@@ -337,7 +337,7 @@ function classify(im,alphabet){
 // one or two green codes at an antialiased edge even for the same
 // letters. Check all 5,888 samples, not a thresholded silhouette.
 // A rival must miss by at least 200 codes somewhere in its glyph.
-function inkDigit(ink,alphabet){
+export function inkDigit(ink,alphabet){
   const pixels=Buffer.from(ink,'base64');
   eq(pixels.toString('base64'),ink);eq(pixels.length,184*32);
   const scores=alphabet.map((ref,i)=>{

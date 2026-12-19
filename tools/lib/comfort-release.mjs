@@ -1,0 +1,78 @@
+// Lead 946: a second allow-list, separate from the static package audit.
+// Do not substitute the development server, a different revision bearing
+// the same short prefix, or even one byte of a served file.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync,readdirSync,realpathSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {game,tree,js,sha,digest} from './locker-night.mjs';
+import {entry,media,inspect} from './static-night-package.mjs';
+
+const eq=assert.deepEqual;
+export const original={game,tree,js,asset:entry,files:130,
+  html:'0190ebb589895ced5fc99d470c8df0a51dda743b956d5ca5d2e4f23ed42595c8',
+  manifest:'6b28755026bc0bbaa810c6bcad999cee946377c5c4f11fe0c6d3edd7d38f322e'};
+export const corrected={
+  "game": "b0c02c40e28e507917801d1e70f5a5d059040382",
+  "tree": "01db22a7023958dc58b8f9cccd386646a2479730",
+  "js": "7b244285a708f0880c3f7f39e87979a728ac6b8679af08c23dd46957e18f54b0",
+  "asset": "assets/index-DG7s8pzG.js",
+  "html": "a73bf93ed7cce9eab959bba89884df24101d9cec63bd272778519e6683775a0a",
+  "manifest": "5e0820e38f352f83b81f6ec6c3bdc92f22f4557e3eebe293018687437f8be5a1",
+  "files": 130
+};
+export function pins(id){
+  const expected=[original,corrected].find(p=>p&&p.game===id);
+  assert(expected,'Unknown control build: '+id);
+  return expected;
+}
+export function identity(i){
+  const expected=pins(i.game);
+  for(const k of ['game','tree','js','asset','manifest','files'])eq(i[k],expected[k],k);
+  assert(i.version&&i.card);
+}
+export function inspectBuild(dir){
+  const root=realpathSync(dir),dist=join(root,'dist');
+  const read=p=>readFileSync(join(root,p));
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:8e6}).trim();
+  const v=pins(git('rev-parse','HEAD'));
+  if(v===original){
+    const pkg=inspect(dir);
+    eq([pkg.summary.manifest,pkg.summary.files,pkg.site.asset],[v.manifest,v.files,v.asset]);
+    return pkg;
+  }
+  const clean=()=>{
+    eq(git('rev-parse','HEAD'),v.game);eq(git('rev-parse','HEAD^{tree}'),v.tree);
+    eq(git('status','--porcelain','-uall'),'');
+    eq(realpathSync(dist),dist);
+    const html=read('dist/index.html'),script=read('dist/'+v.asset);
+    eq([sha(html),sha(script)],[v.html,v.js]);
+    eq(html.toString().match(/src="\.\/(assets\/index-[-\w]+\.js)"/)[1],v.asset);
+    eq(script.toString().split(v.game.slice(0,7)).length,2);
+  };
+  clean();
+  const site={root,git,read,asset:v.asset,clean,load:p=>import(pathToFileURL(join(root,p)).href)};
+  const files=new Map(),list=[];
+  function visit(name=''){
+    for(const item of readdirSync(join(dist,name),{withFileTypes:true})){
+      const key=name+item.name;
+      if(item.isDirectory())visit(key+'/');
+      else{
+        assert(item.isFile()&&media(key));
+        const b=read('dist/'+key),hash=sha(b),type=media(key);
+        files.set(key,{b,hash,type});list.push([key,b.length,hash,type]);
+      }
+    }
+  }
+  visit();list.sort(([a],[b])=>a<b?-1:a>b?1:0);
+  eq([files.size,digest(list)],[v.files,v.manifest]);
+  const summary={game:v.game,tree:v.tree,manifest:v.manifest,files:files.size};
+  return {site,summary,files,list};
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+  const [dir,...args]=process.argv.slice(2);
+  assert(dir&&!args.length);
+  const pkg=inspectBuild(dir);pkg.site.clean();
+  console.log('Pinned controls build',pkg.summary);
+}

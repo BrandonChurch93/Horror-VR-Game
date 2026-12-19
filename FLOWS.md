@@ -3381,3 +3381,46 @@ node tools/lib/report-plates.mjs "$visits" "$loss" "$win" "$nine" "$report" "$pi
 3. `report-fit.mjs` puts the empty line and eleven retained lines on a clean title with Settings shut. `report-layout.mjs` checks individual line rectangles, frontmost elements and actual wheel travel. A layout named “scrolled” can fit without needing to scroll. These are presentation controls with no played nights or history.
 4. `report-xr.mjs` uses the left stick and the right trigger. `report-helmet.mjs` checks the held trigger through five seconds on the returned title, then a release and fresh press. The extra visit stops at the return. Compare identical rule rows and inputs up to the boundary, excluding the number of drawings. The old tag `black` is step 84, not a promise about colour: the desktop draws half a step later, held XR at the step. Test both eyes at 84, 85 and 179 and the title state at 180. The board texture, the submitted eyes and comfort in a real headset are three different things.
 5. In the two dawn archives, check the shutter on both sides of each photograph. `doors` stays in the closing scene. `words` crosses the transition and cannot establish the last visible frame. `back` stays on the title. The sheets use the first and third only. Captions sit outside the crops, with no replacement of the reported time, relighting or sharpening.
+
+## What survives a reload and when the minute turns (lead 946)
+
+The [play notes and findings](kit/mail/lead-946-comfort.md) separate two problems. R445 is whether a preference survived a refused write. R442 is losing a creature inside the optional dark border. The first can pass while the second still fails. R450 follows the time from the same session into the tablet, title and stored history.
+
+Use the checked-out lead tools for this record. Keep two clean, separate working copies with their own compiled packages: the previous game at `8ecbec4b6e2a602e7b6b7004517f0bd011d29b61` and the tested merge at `b0c02c40e28e507917801d1e70f5a5d059040382`. Neither the development server nor building a later records commit gives the same script stamp. `comfort-release.mjs` checks the revision, clean tree, HTML, JS and manifest for each. Do not leave local Film-only files in the web package. Run one command at a time with space checked, a new output folder per capture, and the original reports kept for comparison. In the lead workspace the input names are as follows:
+
+```bash
+w=out/work
+old="$w/clean311-a"
+new="$w/trial328"
+a="$w/comfort328-a"
+b="$w/comfort328-b"
+node tools/lib/comfort-release.mjs "$old"
+node tools/lib/comfort-release.mjs "$new"
+node tools/lib/comfort-xr.mjs "$old" "$a" right 640
+node tools/lib/comfort-flat.mjs "$old" "$a"
+node tools/lib/comfort-xr.mjs "$new" "$b" left 320 --align-title
+for id in right flat left; do
+  dir="$a"; game="$old"
+  if [ "$id" = left ]; then dir="$b"; game="$new"; fi
+  node tools/lib/comfort-read.mjs "$dir" "$id" "$w/${id}328.json" --make "$game" || break
+  node tools/lib/comfort-read.mjs "$dir" "$id" "$w/${id}328.json" --read "$game" || break
+done
+node tools/lib/comfort-read.mjs "$a" right "$w/right328.json" --strict "$old"
+node tools/lib/comfort-read.mjs "$b" left "$w/left328.json" --strict "$new"
+```
+
+1. `comfort-page.mjs` opens a disposable, isolated Chromium origin. Never use a player's profile. Each case is one initial navigation and four real reloads. Change options using the controls. Fill a separate test key until one more ASCII character triggers a quota error. Do not inject a settings value, replace the storage methods or mistake a successful read for a write. Compare the choice in force and the stored string, free the test space, reload, change the row again, then reload again. A rejected save is not a request to keep retrying in the background.
+2. In the old standing case, expect exit 2 only from the strict warning check. The turn is a staged visibility control, not a natural chase: keep the camera, light and step fixed, remove only the Statue body, then put it back. Check each eye and exact restoration. In the seated case hold the loading title's time, release it at zero before VR gameplay and keep the calibration text. Test both what the board draws and what reaches the submitted stereo image. A matching pixel or an emulator is not a comfort judgement. On desktop check the actual click labels and locked mouse motion; do not infer audible gain from the number shown.
+3. Run `node tools/lib/report-books.mjs --clock` and `node tools/lib/xr-edge-settings.mjs --require-truthful-save` from the candidate for the fast checks. `comfort-nights.mjs` needs the loss from lead 928, win route, engine comparison and visit from lead 938, and the three old desktop catches from lead 945. Match each engine to its own recorded inputs, then compare the same paths, cues, outcomes and every tick across builds. Compute the expected minute from the integer tick, separately from the game. The final non-catch is dawn; a catch there still uses elapsed time.
+4. `comfort-dial.mjs` samples Camera 4 before, at and after 24, 26 and 28 seconds. Compare the clock string, the drawn numerals and the actual projection, not a whole room from different viewpoints. The event at body step 1320 takes effect after the observer at 22 seconds. `comfort-time.mjs` reopens the controls from lead 930 or 945 and the revised visits. The catch reader checks the same route, stored clock, report, key handling and digit mask. No clock, catch or outcome is injected.
+
+```bash
+node tools/lib/comfort-nights.mjs "$new" "$w" "$w/nights328.json" --make
+node tools/lib/comfort-dial.mjs "$new" "$w/dial328-a"
+node tools/lib/comfort-time.mjs "$new" "$w/tablet312-b" "$w/dial328-a" dial "$w/dial328.json" --make
+node tools/lib/report-flat.mjs "$new" "$w/title328-a" edge
+node tools/lib/comfort-time.mjs "$new" "$w/title327-b" "$w/title328-a" edge "$w/edge328.json" --make
+node tools/lib/comfort-plates.mjs "$w" "$w/proof238-a" --make board dial edge
+```
+
+For the paired checks repeat the reader commands with `--read` instead of `--make`. Omit `edge` from the last command until that visit is verified. For a separate stereo catch use `report-xr.mjs` with the new build and visit folder, then the same time reader with `xr` instead of `edge`. Only include a verified visit in a comparison. The plates record their exact selection, uncompressed pixels and JPEG hashes. They are a recipe for these retained captures, not an expectation of identical archive hashes from new browser profiles. Playback is disabled in these controls.

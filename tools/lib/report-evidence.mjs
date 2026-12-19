@@ -6,14 +6,15 @@ import {readFileSync as read,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import sharp from 'sharp';
-import {game,js,sha,digest} from './locker-night.mjs';
-import {entry,sight} from './static-night-package.mjs';
+import {sha,digest} from './locker-night.mjs';
+import {sight} from './static-night-package.mjs';
 import {expected,hz,rate,per,route,seed,wide,keySteps,forecast} from './report-route.mjs';
 
 const eq=assert.deepEqual;
 const project='Horror VR Game';
 const query={mode:'live',tier:'desktop',seed,sound:0};
-export function page(r,key,{summary,files}){
+export function page(r,key,{summary,files,site}){
+  const {game}=summary,entry=site.asset,js=files.get(entry).hash;
   const xr=key==='xr'||key==='cut',size=xr?{width:1280,height:640}:key==='fit'?{width:390,height:844}:wide;
   const {identity:i,requests}=r;
   eq([r.key,r.query,r.size,r.errors,r.bad],[key,xr?{...query,tier:'quest',xrlight:'right'}:query,size,[],[]]);
