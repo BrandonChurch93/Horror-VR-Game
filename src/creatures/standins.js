@@ -104,6 +104,24 @@ function statue(H, S) {
   return { root, body, neck, head, arms, legs, cloth: [{ color: cloth.value }], metal: [{ color: metal.value }], shapes: shapes.map(({ name, on, box, ball, at }) => ({ name, joint: on.name, on, box, ball, at })), mat, stride: 1.5 };
 }
 
+// R447: the Lamplighter's mouth. Its head hangs from the end of the neck with its face along the neck's last link (+y of that
+// link, n3) and its chin down (-z of it). At a catch the head ends level with the player's eyes and so near that only the
+// middle of the face is in the picture, so the mouth is in the middle of the face, not under it. The lower jaw is a lip on a
+// hinge inside the front of the head (`jaw`), its tip proud of the face: with no turn the mouth hangs a little open (M47-A;
+// rest: how far the lip's tip is tilted up, radians), and at a catch the lip swings down by scream, works to and fro by works
+// and the mouth widens by wide of its width (C6). The dark of the mouth is a thin skin on the face, hung from a joint under
+// the skin (`maw`) and drawn down to the lip as the lip is now (gape): the head is above it and beside it, the lip is its
+// lower edge. dark: the dark's length as it is made; to: how far along the lip from its hinge the dark ends (m).
+// Both joints are inside the head, so a part made smaller about its joint to stay clear of the eyes (R162) goes into the head.
+const JAW = { rest: 0.14, scream: 0.31, works: 0.04, wide: 0.15, dark: 0.1, to: 0.073 }, ACROSS = new THREE.Vector3(1, 0, 0), jawAt = new THREE.Vector3();
+function gape(r, wide = 0) {
+  const dark = r.maw.children[0], lip = r.jaw.children[0];
+  r.jaw.updateMatrix();
+  jawAt.set(0, JAW.to, 0).applyAxisAngle(ACROSS, JAW.rest).applyMatrix4(r.jaw.matrix).sub(r.maw.position);   // a place on the top of the lip as it is now, from the maw's joint
+  const long = Math.max(0.004, jawAt.length());
+  r.maw.rotation.x = Math.atan2(jawAt.z, jawAt.y);
+  dark.scale.set(1 + wide, long / JAW.dark, 1); dark.position.y = long / 2; lip.scale.x = 1 + wide;
+}
 // 1.7 m, pale and hunched; the neck leads, the bulb sways in front
 function lamplighter(H, lampR, L) {
   const root = new THREE.Group(), pale = '#c9c6c0', hip = H * 0.5;
@@ -116,7 +134,11 @@ function lamplighter(H, lampR, L) {
   const s2 = part(0.12, 0.3, 0.12, pale, 0.07); s2.position.y = 0.15; n2.add(s2);
   const n3 = new THREE.Group(); n3.position.y = 0.3; n2.add(n3);
   const head = ball(0.1, 0.11, 0.13, pale, 0.1); head.position.set(0, 0.06, -0.08); n3.add(head);
-  const jaw = part(0.11, 0.05, 0.14, '#8f8a86', 0.05); jaw.position.set(0, -0.06, -0.1); jaw.rotation.x = 0.35; n3.add(jaw);   // the mouth hangs open
+  const jaw = new THREE.Group(); jaw.position.set(0, 0.1, -0.075); n3.add(jaw);                     // the mouth hangs open (R447, above)
+  const lip = part(0.055, 0.08, 0.01, '#8f8a86', 0.05); lip.name = 'lower jaw'; lip.rotation.x = JAW.rest; lip.position.set(0, 0.04, -0.005).applyAxisAngle(ACROSS, JAW.rest); jaw.add(lip);
+  const maw = new THREE.Group(); maw.position.set(0, 0.1687, -0.044); n3.add(maw);
+  const dark = part(0.04, JAW.dark, 0.012, '#2a0b0d', 0); dark.name = 'mouth'; dark.position.z = -0.006; maw.add(dark);
+  gape({ jaw, maw });
   // lean: the joint the stalk swings on hangs from this one, which a catch turns to hold the lamp back from the player's face (R162)
   const lean = new THREE.Group(); lean.position.set(0, 0.15, -0.1); n3.add(lean);
   const stalk = new THREE.Group(); lean.add(stalk);
@@ -127,7 +149,7 @@ function lamplighter(H, lampR, L) {
   glow.target.position.set(0, 0, -L.ahead); root.add(glow.target);          // aimed at the floor ahead of its feet, wherever the neck swings
   const arms = [-1, 1].map((sx) => { const a = limb(0.06, H * 0.42, 0.06, pale, 0.07); a.position.set(sx * 0.22, H * 0.24, -0.1); body.add(a); return a; });
   const legs = [-1, 1].map((sx) => { const l = limb(0.1, hip, 0.11, pale, 0.07); l.position.set(sx * 0.1, hip, 0); root.add(l); return l; });
-  return { root, body, neck: n1, n2, n3, head, lean, stalk, arms, legs, glow, stride: 0.95 };
+  return { root, body, neck: n1, n2, n3, head, jaw, maw, lean, stalk, arms, legs, glow, stride: 0.95 };
 }
 // 1.0 m to the tips of the ears, on all fours, no eyes
 function listener(H) {
@@ -197,6 +219,7 @@ export function buildCreatures(map, rules) {
         r.n2.rotation.x = -0.55 + Math.sin(t * 0.9 + 0.8) * 0.12; r.n2.rotation.y = Math.sin(t * 0.55 + 0.7) * 0.3;
         r.n3.rotation.x = -0.35 + Math.sin(t * 1.4) * 0.12; r.stalk.rotation.x = Math.sin(t * 2.1) * 0.25 + w2 * 0.1 * m; r.stalk.rotation.z = Math.sin(t * 1.7) * 0.2;
         r.glow.intensity = rules.stage.lantern.candela * (1 + Math.sin(t * 5.3) * 0.11 + Math.sin(t * 13.1) * 0.055);
+        r.jaw.rotation.x = 0; r.jaw.scale.setScalar(1); r.maw.scale.setScalar(1); gape(r);          // the mouth hangs open, no more (R447): a catch's scream is the lunge's alone
       } else {
         const a = 0.7 * m;
         r.legs[0].rotation.x = w * a; r.legs[3].rotation.x = w * a; r.legs[1].rotation.x = -w * a; r.legs[2].rotation.x = -w * a;
@@ -267,7 +290,7 @@ export function buildCreatures(map, rules) {
     r.root.scale.setScalar(1 + ((C.loom?.[i] ?? 1) - 1) * e);
     st[i].yaw = yawToPlayer;
     if (i === 0) { r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you (its arms: reachOut, once it is placed)
-    if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); r.lean.rotation.x = (C.lampBack ?? 0) * e; }                     // the head turns from side to side on its neck
+    if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); r.lean.rotation.x = (C.lampBack ?? 0) * e; r.jaw.rotation.x = -(JAW.scream + Math.sin(t * 13) * JAW.works) * e; }                     // the head turns from side to side on its neck
     if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = (-0.9 + 0.25 * Math.sin(t * 13)) * e; }               // it rears, the mouth opens and works
     // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.
     // The head goes in a straight line from where it is at its true size to its end place (R126): the creature grows as it
@@ -296,6 +319,7 @@ export function buildCreatures(map, rules) {
     // turned, and draw from 0.05 m.) It is worked out from where the parts are in this picture and from nothing else.
     const swings = i === 1 ? r.stalk : i === 2 ? r.jaw : null;
     if (swings) { r.root.updateWorldMatrix(true, true); keepClear(swings, eye, C.clear); }
+    if (i === 1) { keepClear(r.jaw, eye, C.clear); gape(r, JAW.wide * e); keepClear(r.maw, eye, C.clear); }       // R447: its lip and the dark of its mouth, the same
     if (i === 0) reachOut(r, e, t);
   }
   // R461: the Statue's reach at a catch. Its arms hung from the shoulders and swung back, behind it, as it came (they turned
@@ -365,7 +389,7 @@ export function buildCreatures(map, rules) {
   }
   const headAt = new THREE.Vector3(), headTrue = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.jaw?.scale.setScalar(1); r.stalk?.scale.setScalar(1); r.lean?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); armsBack(rigs[0]); dark(); }
+  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.jaw?.scale.setScalar(1); r.stalk?.scale.setScalar(1); r.lean?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); armsBack(rigs[0]); rigs[1].maw.scale.setScalar(1); gape(rigs[1]); dark(); }
   // the catch is over, or the picture has gone black: the spill is put out
   function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
   // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
