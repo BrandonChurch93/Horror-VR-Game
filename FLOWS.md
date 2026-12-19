@@ -4864,3 +4864,45 @@ Use `strict` instead of `read` on the **check** command to test the reset itself
 - Compare the [recorded views](tools/lib/statue-restart-page.mjs) at the same guard position, lens and lighting. These are flat pictures with Quest graphics, not a headset. Large frames are 1280 × 720. Intermediate 320 × 180 frames are not full-size video. Separate the player's flashlight, the beam test and the rule that stops the Statue. On this route the Listener wakes first.
 - Compare the neck, arm and hand vertices, legs, projected head centre and visible colour separately. For every joint different on step 1, compare its local transform to the previous catch at +83, +84 and +179. Only the neck is sampled on the title itself. Compare the silhouette changes to the actual changed pixels and use both head bounds together when counting changes. The projected surface mask contains the creature only, not the room. It cannot prove the guard recognised a shape.
 - The [torch pattern and dust](src/main.js) depend on the starting page seed. Their values need not match when the simulation seed does. Check the dark view at step 544 and both dark moving views independently. Do not count all differences in a lit picture as a moving head. The [comparison sheet](tools/lib/statue-restart-pictures.mjs) keeps one crop and enlargement for both heads. It does not centre each one independently.
+
+## Checking the Statue reset in both releases
+
+R474, [lead 971](kit/mail/lead-971-reset.md). A restored pose on the CPU is not proof of a restored picture. Keep the two starts on the old game as a negative control. Use the [same procedure](#the-statue-after-a-restart) on the other build. Check each release independently, then compare matching visits across releases. A change to the night rules, camera, reach, loss screen or first catch fails even if the new sleeper matches a fresh game.
+
+These are **read** commands on the saved work folders, not paths in Git. Use one job at a time with the project disk guard. The names `old` and `new` below mean the pinned production packages from 5568c0b and 5937b41, not two names for the current branch.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial349
+new=$w/trial353
+before=$w/probe352
+after=$w/probe353
+cross=$w/cross353.json
+pages=$w/proof263
+node tools/lib/comfort-release.mjs "$old"
+node tools/lib/comfort-release.mjs "$new"
+node tools/lib/statue-restart-check.mjs read "$old" "$before" "$w/replay352.json"
+node tools/lib/statue-restart-check.mjs strict "$new" "$after" "$w/replay353.json"
+node tools/lib/statue-reset-release.mjs read "$old" "$new" "$before" "$after" "$cross"
+node tools/lib/statue-reset-pictures.mjs read "$old" "$new" "$before" "$after" "$cross" "$pages"
+```
+
+- To record new evidence, get each exact commit into its own clean checkout. Rebuild the corresponding 130-file distribution using the same release inputs. Check the HTML, script, manifest, tree and companions against [the pins](tools/lib/comfort-release.mjs). Do not replace a mismatched file with a saved one. For new visits, use empty names under `out/work`. Run the two live routes and store their separate replay files as in [the earlier test](#the-statue-after-a-restart). On a new comparison and a new picture folder use `store` once instead of `read` on the final two commands, then verify using `read`. Do not write to the previous folders.
+- The [cross-check](tools/lib/statue-reset-release.mjs) requires the original failure, all five new checks and all fresh-page screens. Match every sampled camera, action, light state, input, report and submitted pose after waking. Compare the entire unlit screen against the old fresh start and the new fresh start. A change in the head rectangle alone does not account for the whole actor. The [two sheets](tools/lib/statue-reset-pictures.mjs) show actual restarted nights: same head rectangle at eight times scale, no exposure adjustment, then two half-width views of the release, the last approach and contact at native size.
+- Rebuild the 96 arm and hand vertices on each visible catch step. Check clearance against the real lens, relative motion of both hands, and their visible area separately at every sampled full reach. Samples do not establish rendered speed or what someone could recognise in a headset.
+- Check the [return to title](src/game/game.js) separately. It already calls reset. The recorder has no full pose there but reads the neck. On each title sample require the old neck to equal the last turn at blackout and the new neck to be neutral. Match every other title field, including the report, and every saved title pixel. This is not a leg measurement on the title.
+
+### Keeping the other catches intact
+
+Repeat the [standing walk](#replaying-the-standing-catch), [sparse crouch](#a-separate-last-second-crouch) and [two other crouches](#crouching-as-the-lamplighter-catches-the-guard) on the new game. Do not replace the one-photo flat Quest run with a denser route that happens to end at the same place. For the eye sweeps use `node tools/eyeclear.mjs --eye 1.2,1.62,1.7,1.95 --far 0.4,0.7,1.0,1.5 --fine 2 --warm 0,37,173,409,911` in the isolated checkout, then repeat with `--eye 1.62,1.7`. Preserve each `out/eyeclear.json` separately before running another sweep.
+
+```bash
+control=tools/lib/statue-reset-control.mjs
+node "$control" grid "$old" "$new" "$w/clear349.json" "$w/clear353.json" "$w/clear349-standing.json" "$w/clear353-standing.json"
+node "$control" motion "$old" "$new"
+node "$control" standing "$old" "$new" "$w/jaw349" "$w/jaw353"
+node "$control" crouch "$old" "$new" "$w/duck349" "$w/crouch349-new" "$w/duck353" "$w/crouch353"
+```
+
+Read the [controls](tools/lib/statue-reset-control.mjs) as equality tests between releases. Preserve the earlier missing head samples before contact and the interrupted Lamplighter neck tests; neither is fixed by the Statue reset. A passing lens sweep is not a full approach check. Before adoption also run the balance, Film order, player and browser smoke checks and the project gate. Never deploy a trial to run this comparison.

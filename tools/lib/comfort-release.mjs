@@ -261,8 +261,18 @@ export const approachC={
   "manifest": "2d02ba48baf1c10154cb7acc52b227815ba973fe9b9d372e25b49bd50b607ec2",
   "files": 130
 };
+// R474. The reset candidate is pinned separately from the failing control.
+export const statueReset={
+  "game": "5937b417e4769abcd874ab5172afaf8dadc2c922",
+  "tree": "f69cef54f98645c468e5553d86c10ed6a377eaab",
+  "js": "b65e85eb102238feffb98973b67de5ce91180f32a1c0d60ef7194a1e22ed126a",
+  "asset": "assets/index-CSyqPJ-Z.js",
+  "html": "0b81ae77e843a8c3eb2eb4141f2449785b9747e13e17d8bded93f000e23ecee0",
+  "manifest": "14165de840b517131c2a48c35e746b72ca90ae973239f739d56c6f21815514e3",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
