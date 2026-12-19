@@ -10,6 +10,14 @@
 // The times are the ones the browser (or a headset) hands to each picture: no clock is read here.
 // Holding the pace is not started while the probe runs, so the size drawn is the size named.
 //
+// What the words say and do not say (R465):
+//   TARGET pace    the setting's own aim (config/showcase.json, targetFps). It is not measured and says nothing of the device.
+//   MEASURED       on each lap: how many pictures a second the device really handed out, the count of the lap's
+//                  intervals between pictures divided by the time they took together (not one over the rounded middle
+//                  time). A dash where there is no usable time: nothing is guessed. A first time of 0 is a time.
+//   BUDGET         says which it is: COUNTED where the counts given were a headset's whole frame of two eyes,
+//                  ESTIMATED from one flat view where one view was drawn and counted twice (the shadow maps once).
+//
 // makeProbe is the walk and its sums with nothing of the page in them, so that a headset's code can drive the same
 // walk: stand the head at view(n), draw, call took(ms, triangles, calls) with the time the headset gives that frame,
 // and when `done` is true show `text` on a panel. runProbe is the flat page's way of doing that.
@@ -35,14 +43,18 @@ export function probeView(cfg, n, frames = cfg.frames) {
 
 const q = (s, p) => s[Math.floor(p * (s.length - 1))];
 const num = (n) => Math.round(n).toLocaleString('en-US');
+const ms1 = (v) => (v === null ? '-' : `${v} ms`);
 function lap(times, counts, goal, cfg) {
-  const s = [...times].sort((a, b) => a - b), mid = q(s, 0.5);
+  const s = [...times].sort((a, b) => a - b), some = s.length > 0, mid = some ? q(s, 0.5) : null;
+  // the measured rate: the intervals inside this lap, counted, over the time they took together (ms); null if there is none
+  const took = times.reduce((a, t) => a + t, 0), fps = some && took > 0 && Number.isFinite(took) ? times.length / (took / 1000) : null;
   let most = { triangles: 0, calls: 0, at: 0 }, busy = { triangles: 0, calls: 0, at: 0 };
   for (const c of counts) { if (c.triangles > most.triangles) most = c; if (c.calls > busy.calls) busy = c; }
   return {
-    pictures: times.length, medianMs: +mid.toFixed(1), p95Ms: +q(s, 0.95).toFixed(1), worstMs: +q(s, 1).toFixed(1),
-    slow: times.filter((t) => t > goal * cfg.slow).length,       // pictures that missed the pace by more than the share `slow`
-    hitches: times.filter((t) => t > mid * cfg.hitch).length,    // pictures that took over `hitch` times the middle one
+    pictures: times.length, medianMs: some ? +mid.toFixed(1) : null, p95Ms: some ? +q(s, 0.95).toFixed(1) : null, worstMs: some ? +q(s, 1).toFixed(1) : null,
+    fps, tookMs: took,                                           // measured pictures a second (not rounded; null if unknown) and the time its intervals took
+    slow: times.filter((t) => t > goal * cfg.slow).length,       // pictures that missed the target pace by more than the share `slow`
+    hitches: some ? times.filter((t) => t > mid * cfg.hitch).length : 0,    // pictures that took over `hitch` times the middle one
     mostTriangles: most.triangles, callsThere: most.calls, atPicture: most.at, mostCalls: busy.calls, trianglesThere: busy.triangles, callsAtPicture: busy.at,
   };
 }
@@ -53,7 +65,7 @@ function lap(times, counts, goal, cfg) {
 export function makeProbe({ cfg, tier, name, commit = '', card = '', display = null, loaded = null, frames = cfg.frames }) {
   const goal = tier.targetFps ? 1000 / tier.targetFps : 1000 / 60, laps = [[], []], counts = [[], []];
   const facts = { done: false, text: '', setting: name };
-  let n = 0, last = 0;
+  let n = 0, last = null;      // last: the time given to the picture before; null while there is none (0 is a time)
   const probe = {
     frames, total: frames * 2, facts,
     get n() { return n; },
@@ -64,8 +76,9 @@ export function makeProbe({ cfg, tier, name, commit = '', card = '', display = n
     took(ms, triangles, calls) {
       if (facts.done) return true;
       const k = n < frames ? 0 : 1;
-      if (last && n % frames !== 0) laps[k].push(ms - last);   // the first picture of each lap has no time of its own
-      last = ms;
+      const ok = typeof ms === 'number' && Number.isFinite(ms) && ms >= 0;      // a time that can be used; one that cannot is not guessed
+      if (ok && last !== null && n % frames !== 0 && ms >= last) laps[k].push(ms - last);   // the first picture of each lap has no time of its own
+      last = ok ? ms : null;
       counts[k].push({ triangles, calls, at: n % frames });
       n++;
       return n >= frames * 2;
@@ -75,19 +88,22 @@ export function makeProbe({ cfg, tier, name, commit = '', card = '', display = n
     // could be read; eyesDrawn: 2 where the counts given to took() were already a headset's whole frame.
     finish({ size, programs = null, shadowTriangles = 0, shadowCalls = 0, eyesDrawn = 1 }) {
       const a = lap(laps[0], counts[0], goal, cfg), b = lap(laps[1], counts[1], goal, cfg), budget = tier.budget ?? null;
-      const line = (t, l) => `${t}   middle ${l.medianMs} ms   95 in 100 under ${l.p95Ms} ms   worst ${l.worstMs} ms\n        slower than the pace: ${l.slow} of ${l.pictures}   hitches: ${l.hitches}`;
+      const line = (t, l) => `${t}   MEASURED ${l.fps === null ? '-' : l.fps.toFixed(1)} a second   middle ${ms1(l.medianMs)}   95 in 100 under ${ms1(l.p95Ms)}   worst ${ms1(l.worstMs)}\n        slower than the pace: ${l.slow} of ${l.pictures}   hitches: ${l.hitches}`;
       // the budget is for a whole frame: where it says eyes: 2 and one flat view was drawn, the view is counted twice and the shadow maps once
       let held = null;
       if (budget) {
         const eyes = eyesDrawn > 1 ? 1 : budget.eyes ?? 1, st = shadowTriangles, sc = shadowCalls;
         const tri = st + eyes * (b.mostTriangles - st), calls = sc + eyes * (b.mostCalls - sc);
         const say = (v, most) => `${num(v)} of ${num(most)} ${v > most ? 'OVER' : 'under'}`;
-        held = { eyes: budget.eyes ?? 1, triangles: tri, calls, overTriangles: tri > budget.triangles, overCalls: calls > budget.calls,
-          text: `BUDGET  ${(budget.eyes ?? 1) > 1 ? 'a frame for two eyes: ' : ''}triangles ${say(tri, budget.triangles)}   draw calls ${say(calls, budget.calls)}` };
+        // which it is: both eyes were drawn and counted, or one flat view was drawn and counted twice, or the budget is for one view
+        const basis = eyesDrawn > 1 ? 'counted' : (budget.eyes ?? 1) > 1 ? 'estimated' : 'one view';
+        const whose = basis === 'counted' ? 'a frame for two eyes, COUNTED: ' : basis === 'estimated' ? 'a frame for two eyes, ESTIMATED from one flat view: ' : '';
+        held = { eyes: budget.eyes ?? 1, basis, triangles: tri, calls, overTriangles: tri > budget.triangles, overCalls: calls > budget.calls,
+          text: `BUDGET  ${whose}triangles ${say(tri, budget.triangles)}   draw calls ${say(calls, budget.calls)}` };
       }
-      Object.assign(facts, { done: true, displayMs: display, drew: size, pace: tier.targetFps ?? null, paceMs: +goal.toFixed(1), first: a, second: b, programs, budget: held, loaded, card, commit });
+      Object.assign(facts, { done: true, displayMs: display, drew: size, pace: tier.targetFps ?? null, paceMs: +goal.toFixed(1), paceIs: 'target', first: a, second: b, programs, budget: held, loaded, card, commit });
       facts.text = [
-        `PROBE   setting ${name}   ${size[0]} x ${size[1]} drawn   pace ${tier.targetFps ?? '-'} a second (${goal.toFixed(1)} ms)   display ${display ? display.toFixed(1) + ' ms' : '-'}`,
+        `PROBE   setting ${name}   ${size[0]} x ${size[1]} drawn   TARGET pace ${tier.targetFps ?? '-'} a second (${goal.toFixed(1)} ms)   display ${display ? display.toFixed(1) + ' ms' : '-'}`,
         line('LAP 1', a), line('LAP 2', b),
         `MOST    ${num(b.mostTriangles)} triangles (with ${num(b.callsThere)} draw calls) at picture ${b.atPicture}   ${num(b.mostCalls)} draw calls at picture ${b.callsAtPicture}`,
         ...(held ? [held.text] : []),
