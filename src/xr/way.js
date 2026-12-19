@@ -113,10 +113,11 @@ export function makeWay({ scene, game, lookOut }) {
         const off = (g[0] - px) * lx + (g[2] - pz) * lz, on = Math.abs(off) <= W.onLine, sd = on ? s : kind === 'soft' ? -Math.sign(off) : Math.sign(off), rest = [g[0], g[1], g[2]];
         const mid = kind === 'shut' ? [g[0] - lx * sd * W.aside, g[1], g[2] - lz * sd * W.aside] : kind === 'soft' ? [g[0] + lx * sd * W.aside, g[1], g[2] + lz * sd * W.aside] : rest;
         return { kind, rest, way: kind === 'shut' ? [ox, 0, oz] : kind === 'soft' ? [lx * sd, 0, lz * sd] : null, need: kind === 'take' ? 0 : W.pull, mid, out2: [ox, oz], left2: [lx * sd, lz * sd], given: true,
+          ...(kind === 'shut' ? hingeOf(mid, [lx * sd, lz * sd]) : null),
           upright: kind === 'take' && h.kind === 'among' };      // (R427) the room's own pull on a thing one hides among: the bar stands on it
       }
       const y = kind === 'take' && h.posture !== 'stand' ? Math.max(W.least, Math.min(W.high, (h.roof ?? h.eye - W.hem))) : W.high;
-      if (kind === 'shut') return { kind, rest: [px + lx * s * W.aside, y, pz + lz * s * W.aside], way: [ox, 0, oz], need: W.pull, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s] };
+      if (kind === 'shut') return { kind, rest: [px + lx * s * W.aside, y, pz + lz * s * W.aside], way: [ox, 0, oz], need: W.pull, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s], ...hingeOf([px, y, pz], [lx * s, lz * s]) };
       if (kind === 'soft') return { kind, rest: [px - lx * s * W.aside, y, pz - lz * s * W.aside], way: [lx * s, 0, lz * s], need: W.pull, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s] };
       return { kind, rest: [px, y, pz], way: null, need: 0, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s] };
     }
@@ -134,7 +135,23 @@ export function makeWay({ scene, game, lookOut }) {
     const dx = h.ex - h.x, dz = h.ez - h.z, l2 = dx * dx + dz * dz, u = l2 > 0 ? Math.max(0, Math.min(1, ((g.at[0] - h.x) * dx + (g.at[2] - h.z) * dz) / l2)) : 0;
     return Math.hypot(g.at[0] - h.x - dx * u, g.at[2] - h.z - dz * u) <= W.far ? g.at : null;
   };
-  const at = (c, d = c.d) => (c.way ? [c.rest[0] + c.way[0] * d, c.rest[1], c.rest[2] + c.way[2] * d] : c.rest);
+  // (R462) A leaf pulled open from outside turns on an upright hinge: the fixed pivot stands at the other side of the middle
+  // line, a leaf's width (twice `way.aside`) from the free end at rest. The free end is ONE point, worked out in one place
+  // (at(), below) from that pivot and from how far the hand has brought it OUT (d, measured along the first outward line as
+  // before, so the pull is still `way.pull` of that): the leaf has turned by asin(d / wide), and its end stands a width
+  // from the pivot at that turn. That point is the bar that is drawn, the end of the leaf that is drawn, and what the hand
+  // is measured against when it takes the edge, while it holds it, when it goes back, lets go, and while the leaf falls
+  // shut. (Before, the hand was measured against a point that went straight out while the drawn leaf swung: 60.7 mm apart
+  // at the full pull.) Only the outside edge of a 'shut' spot has it: slides, things only taken and every edge inside go
+  // straight as they did.
+  const hingeOf = (mid, left2) => ({ pivot: [mid[0] - left2[0] * W.aside, mid[2] - left2[1] * W.aside], wide: 2 * W.aside });
+  function at(c, d = c.d) {
+    if (!c.way) return c.rest;
+    if (!c.pivot) return [c.rest[0] + c.way[0] * d, c.rest[1], c.rest[2] + c.way[2] * d];
+    // pivot + left * wide * cos(turn) + out * d, written from the end at rest (pivot + left * wide) so that at d = 0 it IS the rest
+    const k = c.wide * (1 - Math.cos(Math.asin(Math.min(1, d / c.wide))));
+    return [c.rest[0] - c.left2[0] * k + c.way[0] * d, c.rest[1], c.rest[2] - c.left2[1] * k + c.way[2] * d];
+  }
 
   // the edge in play: of the spot the game has in front of the body (in), or of the spot the body is in (out)
   let cur = null, shown = null, near = false, pulses = 0, last = null;
@@ -220,11 +237,10 @@ export function makeWay({ scene, game, lookOut }) {
     if (c.kind === 'take') return;
     panel.visible = true;
     if (c.kind === 'shut') {
-      // a leaf on an upright hinge at the other side of the middle line: its free edge comes out with the hand
-      const wide = 2 * W.aside, a = Math.asin(Math.min(1, c.d / wide)), hx = c.mid[0] - c.left2[0] * W.aside, hz = c.mid[2] - c.left2[1] * W.aside;
-      const ux = c.left2[0] * Math.cos(a) + c.out2[0] * Math.sin(a), uz = c.left2[1] * Math.cos(a) + c.out2[1] * Math.sin(a);
-      panel.position.set(hx + ux * wide / 2, c.rest[1], hz + uz * wide / 2); panel.scale.set(wide, W.leaf.tall, W.leaf.thick); panel.rotation.set(0, Math.atan2(-uz, ux), 0);
-      bar.position.set(hx + ux * wide, c.rest[1], hz + uz * wide);
+      // a leaf on an upright hinge at the other side of the middle line: it reaches from the pivot to its free end, which is
+      // the bar's own place p (R462: the one point of at(), the same the hand is measured against)
+      const ux = (p[0] - c.pivot[0]) / c.wide, uz = (p[2] - c.pivot[1]) / c.wide;
+      panel.position.set((c.pivot[0] + p[0]) / 2, c.rest[1], (c.pivot[1] + p[2]) / 2); panel.scale.set(c.wide, W.leaf.tall, W.leaf.thick); panel.rotation.set(0, Math.atan2(-uz, ux), 0);
     } else {
       // a cloth that hangs from the player's side of the opening to its free edge, which the hand draws over
       const wide = Math.max(0.02, 2 * W.aside - c.d), ax = c.mid[0] + c.left2[0] * W.aside, az = c.mid[2] + c.left2[1] * W.aside;
