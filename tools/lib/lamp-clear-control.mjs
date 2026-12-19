@@ -10,19 +10,21 @@ import {analyse} from './lamp-jaw-shape.mjs';
 import {replay} from './lamp-jaw-reset.mjs';
 import {hit,modes} from './lamp-jaw-route.mjs';
 import {releases} from './lamp-clear-check.mjs';
+import {builds} from './lamp-approach-check.mjs';
 
 const eq=assert.deepEqual;
-const [task,base,trial,...args]=process.argv.slice(2);
-assert(['grid','other','standing','starts'].includes(task)&&trial);
-const {a,b}=releases(base,trial);
+const approach=process.argv[2]==='--approach';
+const [task,base,trial,...args]=process.argv.slice(approach?3:2);
+assert((['grid','other','standing','starts'].includes(task)||approach&&task==='placed')&&trial);
+const {a,b}=approach?builds(base,trial):releases(base,trial);
 
 const id=r=>r.who+' '+r.part;
 const bad=r=>!!(r.stepsNearer||r.stepsInside||r.stepsCut||r.nearest<.05||r.deep!==null&&r.deep<.05);
 function sweep(file,low,old){
   const bytes=read(file),{rows,smaller,...grid}=JSON.parse(bytes);
-  if(old)eq(sha(bytes),low?'dc84fbb159fcbe8ddeae4212b7b8f853d47e6d9084b9bd57c04c737d01aafcfa'
+  if(old&&!approach)eq(sha(bytes),low?'dc84fbb159fcbe8ddeae4212b7b8f853d47e6d9084b9bd57c04c737d01aafcfa'
     :'8f54c2a990b98619441ed7b9bc116de3ee297d4282fd20289e96d9b0aa3bd1bd');
-  else eq(sha(bytes),low?'f5757b48df763c6159c56973c4766c5c3055217af8d874d835c1c0f242a6a868'
+  else if(!approach||old)eq(sha(bytes),low?'f5757b48df763c6159c56973c4766c5c3055217af8d874d835c1c0f242a6a868'
     :'a81a8c29b5f517a22e055f72778af11c432740a67918a2359dc1c69877394e23');
   eq(grid,{least:.05,far:'0.4,0.7,1.0,1.5',eye:low?'1.2,1.62,1.7,1.95':'1.62,1.7',
     view:55,fine:2,stepsASecond:hz,lastStep:keySteps.cut});
@@ -41,7 +43,7 @@ function sweep(file,low,old){
     'lamp minimum distance and forward depth',min(lamp,'nearest'),min(lamp,'deep'));
   for(const r of lamp.filter(r=>['head','body','neck','mouth','maw'].includes(r.part)))
     console.log('Lamp',r.part,r.nearest,r.deep,'cut',r.stepsCut||'none','inside',r.stepsInside||'none');
-  eq(failures.map(id).sort(),old&&low?['lamp body','lamp head','lamp neck']:[]);
+  eq(failures.map(id).sort(),old&&low&&!approach?['lamp body','lamp head','lamp neck']:[]);
   for(const r of failures)eq([r.at.eye,r.deepAt.eye],[1.2,1.2]);
   return {hash:sha(bytes),others,names:rows.map(id).sort(),smaller,lamp};
 }
@@ -52,6 +54,18 @@ if(task==='grid'){
   for(const [i,low] of [true,false].entries()){
     const l=sweep(args[2*i],low,true),r=sweep(args[2*i+1],low,false);
     eq(l.names,r.names);eq(l.others,r.others);
+    if(approach){
+      // R476. The four ranges are synthetic starts, not the run at
+      // the dock. Keep both tables and print every changed minimum.
+      for(const u of l.lamp){
+        const v=r.lamp.find(q=>q.part===u.part);
+        if(digest(u)!==digest(v))console.log('Changed part',low?'four':'standing',u.part,
+          u.nearest,v.nearest,u.deep,v.deep);
+      }
+      eq(l.smaller.filter(s=>!s.part.startsWith('lamp ')),r.smaller.filter(s=>!s.part.startsWith('lamp ')));
+      console.log('Grid pair',l.hash,r.hash,JSON.stringify(r.smaller));
+      continue;
+    }
     // Keeping the body back also leaves the low player's lamp less
     // contracted. It must be the only change to the joint-scale table.
     if(low){
@@ -79,7 +93,24 @@ if(task==='grid'){
 // A standing sweep is not an equality test on a standing walk. Identify
 // exactly which synthetic starts change. Never infer this from the nearest
 // point in a table: the minimizing frame need not be the same frame.
-if(task==='starts'){
+if(task==='starts'&&approach){
+  eq(args.length,0);
+  const {starts}=await import('./lamp-approach-starts.mjs');
+  await starts(a,b);
+}
+if(task==='placed'){
+  eq(args.length,0);
+  const {placed}=await import('./lamp-approach-starts.mjs');
+  const prev=await placed(a),now=await placed(b);
+  eq(prev.rows.length,now.rows.length);
+  const sameInputs=t=>t.rows.map(({warm,h,far,view,k,side})=>[warm,h,far,view,k,side]);
+  eq(sameInputs(prev),sameInputs(now));
+  eq(prev.flags.length,0);eq(prev.again.length,0);
+  eq(now.flags.length,0,'new intersection on a placed start');
+  eq(now.again.length,0,'unstable when redrawn');
+  console.log('PLACEMENT VERIFIED',digest([prev,now]));
+}
+if(task==='starts'&&!approach){
   eq(args.length,0);
   const pair=[];
   for(const pkg of [a,b]){

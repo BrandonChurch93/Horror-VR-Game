@@ -48,7 +48,26 @@ function clip(poly,z,less){
   }
   return result;
 }
-function raster(parts,cam,width,height,accent=[],mask=false){
+// When looking for a lost surface one micron in front of the eye a
+// triangle can project millions of pixels past the image. Bound the
+// polygon *before* dividing by w. This leaves the sample positions and
+// depth tolerance unchanged, including the pixels at the four corners.
+function sides(poly,m){
+  for(const axis of [0,1])for(const sign of [-1,1]){
+    if(!poly.length)return poly;
+    const d=p=>(m[3]+sign*m[axis])*p.x+(m[7]+sign*m[axis+4])*p.y+
+      (m[11]+sign*m[axis+8])*p.z+m[15]+sign*m[axis+12];
+    const result=[];
+    for(let i=0;i<poly.length;i++){
+      const a=poly[i],b=poly[(i+1)%poly.length],u=d(a),v=d(b);
+      if(u>=0)result.push(a);
+      if((u<0)!==(v<0))result.push(a.clone().lerp(b,u/(u-v)));
+    }
+    poly=result;
+  }
+  return poly;
+}
+function raster(parts,cam,width,height,accent=[],mask=false,bound=false){
   const size=width*height;
   const depth=new Float64Array(size).fill(Infinity),front=new Int8Array(size).fill(-1);
   const cover=new Uint16Array(size),rgb=Buffer.alloc(size*3);
@@ -89,7 +108,8 @@ function raster(parts,cam,width,height,accent=[],mask=false){
     for(const [i,j,k] of tri){
       const [a,b,c]=[eyes[i],eyes[j],eyes[k]];
       const norm=b.clone().sub(a).cross(c.clone().sub(a)).normalize();
-      const poly=clip(clip([a,b,c],-cam.near,true),-cam.far,false).map(screen);
+      const kept=clip(clip([a,b,c],-cam.near,true),-cam.far,false);
+      const poly=(bound?sides(kept,cam.projectionMatrix.elements):kept).map(screen);
       const tint=light(norm,base);
       for(let q=1;q<poly.length-1;q++)triangle(poly[0],poly[q],poly[q+1],tint,id);
     }
@@ -99,9 +119,20 @@ function raster(parts,cam,width,height,accent=[],mask=false){
 
 // Verify independently with Three's triangle ray tests. Compare *all*
 // covered parts as well as the first hit, including the joined skin.
-function rays(a,cam,{front,cover,depth,width:w,height:h},witness){
+function rays(a,cam,{front,cover,depth,width:w,height:h},witness,approach=false){
   const ray=new Raycaster(),sample=new Set(witness);
   for(let y=15;y<h;y+=30)for(let x=16;x<w;x+=32)sample.add(y*w+x);
+  // A run past the lens can leave only one part in view. Instead of
+  // assuming the sparse grid must include a layered pixel, find one in
+  // the complete mask and independently intersect it if it exists.
+  // The approach test separately requires the head itself to be visible.
+  let first=-1,layer=-1;
+  if(approach){
+    first=cover.findIndex(v=>v!==0);
+    layer=cover.findIndex(v=>(v&(v-1))!==0);
+    if(first>=0)sample.add(first);
+    if(layer>=0)sample.add(layer);
+  }
   let fg=0,overlap=0;
   for(const n of sample){
     const x=n%w,y=Math.floor(n/w);
@@ -114,12 +145,16 @@ function rays(a,cam,{front,cover,depth,width:w,height:h},witness){
     assert.equal(cover[n],want,label+' coverage');
     assert.equal(front[n],hits[0]?.id??-1,label+' nearest');
     if(hits.length){
-      assert(Math.abs(transform(hits[0].point,cam.projectionMatrix).z-depth[n])<eps,label+' depth');
+      const expected=transform(hits[0].point,cam.projectionMatrix).z;
+      assert(Math.abs(expected-depth[n])<eps,label+' depth '+depth[n]+' vs '+expected);
       fg++;
     }
     if(want&(want-1))overlap++;
   }
-  assert(fg>0&&overlap>0);
+  if(approach){
+    assert.equal(fg>0,first>=0);
+    assert.equal(overlap>0,layer>=0);
+  }else assert(fg>0&&overlap>0);
   return {samples:sample.size,fg,overlap};
 }
 
@@ -191,7 +226,7 @@ export function cameraView(a,f){
 // R475. Count only surfaces along actual in-frame rays, never points
 // behind the viewer. Both passes use the recorded projection. The second
 // pass changes only the CPU clipping threshold, not the player's lens.
-export function nearLoss(a,lens,xr=false){
+export function nearLoss(a,lens,xr=false,approach=false){
   const {camera,view,near,viewport:[x,y,w,h]}=lens,cam=new PerspectiveCamera();
   // A submitted eye has its own projection. Coordinates, mask and
   // witnesses below are local to that viewport, even in the right eye.
@@ -202,7 +237,7 @@ export function nearLoss(a,lens,xr=false){
   cam.far=view[14]/(view[10]+1);cam.near=near;
   const parts=a.geometry(),actual=raster(parts,cam,w,h);
   cam.near=1e-6;
-  const all=raster(parts,cam,w,h);
+  const all=raster(parts,cam,w,h,[],false,approach);
   const counts={},witness=new Set(),removed=Buffer.alloc(w*h);
   const name=k=>parts[k]?.name??'none';
   // A zero near-loss count does not imply that the head is in frame.
@@ -225,8 +260,8 @@ export function nearLoss(a,lens,xr=false){
     left=Math.min(left,u);right=Math.max(right,u);
     top=Math.min(top,v);bottom=Math.max(bottom,v);
   }
-  const unclipped=rays(a,cam,all,witness);cam.near=near;
-  const clipped=rays(a,cam,actual,witness);
+  const unclipped=rays(a,cam,all,witness,approach);cam.near=near;
+  const clipped=rays(a,cam,actual,witness,approach);
   const at=(u,v)=>{
     const k=u+w*v;
     return [name(all.front[k]),name(actual.front[k]),all.depth[k]<-1];

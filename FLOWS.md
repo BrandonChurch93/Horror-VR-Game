@@ -4735,3 +4735,65 @@ qa lamp-clear-plates "${replay[@]}" "$w/replay349-sheets" read
 - Check the last approach separately. A missing head can have **zero** lost positions if it is entirely behind the eye. Read the projected and foremost head counts, the actual draw submissions and the number of vertices behind the plane. Compare the change in head, body and eye position from −1 to 0, not just the difference between builds at 0. The single original flat photograph cannot supply a −1 measurement.
 - For the corrected catch itself, require the head to be submitted once in each sampled view before black and no vertex behind the plane. At each depth check require at least one sample with the head in front of the other parts in that particular eye. This is a guard against a missing head, not a test for a readable face. The old stereo control must still reproduce its losses separately in each eye.
 - [The controls](tools/lib/lamp-clear-control.mjs) keep four tests independent: a sweep for clearance, the change at short standing starts, nine model replays with reset checks, and the ordinary standing walk in three players. A clear sweep does not imply a smooth approach. A normal standing walk does not represent every possible distance.
+
+## The Lamplighter's last steps
+
+R476 extends [the crouch test](#crouching-as-the-lamplighter-catches-the-guard) into the run. It tests an isolated change, not the live address. See [the comparison](kit/mail/lead-968-approach.md) for the two builds, the trial that failed before this one, and the limits of the pictures.
+
+### Inspecting the comparison
+
+Use the unchanged builds and six saved local visits. The two commits are the exact inputs named `clearance` and `approach` in [the inventory](tools/lib/comfort-release.mjs). The second is a candidate from Night, not a claim that `build` contains it. The paths here are for the build workspace, not files shipped with the game.
+
+```bash
+set -euo pipefail
+w=out/work; old=$w/trial349; new=$w/trial350
+qa(){ node "tools/lib/$1.mjs" "${@:2}"; }
+test "$(git -C "$old" rev-parse HEAD)" = 5568c0b692f4104e4556a1ac4d800694263bf40c
+test "$(git -C "$new" rev-parse HEAD)" = 85627279ca6e18f70961e8fbc9c7e8755fa37c83
+qa comfort-release "$old"
+qa comfort-release "$new"
+l=("$old" "$w/run350-old")
+r=("$new" "$w/run350-new")
+pair=("${l[@]}" "${r[@]}" "$w/run350.json")
+qa lamp-approach-check control "${l[@]}"
+qa lamp-approach-check require "${pair[@]}"
+inspect(){
+  qa lamp-approach-check features "$@"
+  qa lamp-approach-check lenses "$@"
+  qa lamp-approach-routes "$@" --lenses
+  qa lamp-approach-routes "$@" --lenses --at-step
+}
+inspect "${l[@]}"
+inspect "${r[@]}"
+qa lamp-clear-control --approach grid "$old" "$new" \
+  "$w/clear349.json" "$w/clear350.json" \
+  "$w/clear349-standing.json" "$w/clear350-standing.json"
+for what in starts placed other; do
+  qa lamp-clear-control --approach "$what" "$old" "$new"
+done
+qa lamp-approach-plates "${pair[@]}" "$w/proof260-a" read
+```
+
+The [live test](tools/lib/lamp-clear-live.mjs) records both flat players and an emulated Quest 3. The flat settings use the same body input sequence, not a replay of headset movement. For a new recording choose **unused** destinations and run serially. Do not recapture either run merely to read it.
+
+```bash
+for side in old new; do
+  game=$old; test "$side" = old || game=$new
+  for mode in flat desktop stereo; do
+    qa lamp-clear-live "$game" "$w/replay350-$side" "$mode" --approach
+  done
+done
+fresh=("$old" "$w/replay350-old" "$new" "$w/replay350-new" "$w/replay350.json")
+qa lamp-approach-check write "${fresh[@]}"
+qa lamp-approach-check require "${fresh[@]}"
+qa lamp-approach-plates "${fresh[@]}" "$w/replay350-sheets"
+qa lamp-approach-plates "${fresh[@]}" "$w/replay350-sheets" read
+```
+
+### What to check at the Loading dock
+
+- Start at the title with seed 7. Follow the same walk, then [run eight steps, stop four and crouch four](tools/lib/lamp-clear-plan.mjs). On the controller, hold the left stick to run, release it, then click the right stick once. The rules decide the loss. The first catch sample is 0. The hit is later.
+- At every offset from −16 through +12, then at the hit, count head submissions, vertices behind the plane, front head samples and lost surface positions **separately in each eye**. The [pair check](tools/lib/lamp-approach-check.mjs) compares like-sized views, not a reduced buffer against a full screen. Its `require` action also checks that the movement at 0 and the largest movements through +6 fell, with the player and lens unchanged. Inspect the entire path: a smaller jump at 0 can hide a larger one earlier or later.
+- [The independent triangle test](tools/lib/lamp-approach-starts.mjs) uses the camera of that eye. A vertex less than 50 mm ahead is not necessarily less than 50 mm away. Check radial distance to the mesh, whether the eye is inside it and whether a front face intrudes into the part of the lens that would actually be drawn. Keep a part outside the field of view in the depth record. Do not count it as a missing pixel.
+- [Neighbouring timings](tools/lib/lamp-approach-routes.mjs) are model runs at 320 × 180, not extra browser visits. The default reconstruction must reproduce the recorded flat control's camera and poses. The additional `--at-step` run uses the same flat lens with no interpolation. It is not either recorded headset eye. `Angle` reports the surface test; `Route` also flags any head vertex behind the plane, even outside the picture. A successful read can report faults.
+- Recheck the [earlier crouch](#reading-the-saved-runs), four-height and standing sweeps, short standing starts, nine model replays and interrupted resets. They do not replace the unmodified standing walk. Before any adoption, record that walk with `lamp-jaw-live` on all three players as in [the standing catch](#replaying-the-standing-catch), then use `qa lamp-clear-control --approach standing "$old" "$new" "$w/jaw349" "$w/jaw350"`. Require every saved pose, lens, cue and picture to match. Test Film determinism, balance and the browser smoke paths on the same isolated tree before taking any game change.

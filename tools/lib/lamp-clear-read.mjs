@@ -59,8 +59,8 @@ function sticks(r,oracle){
     if(j<3)continue;
     const move=p.moves.find(m=>start>=m.from&&start<m.to);
     if(move)assert(start+f.n<=move.to);
-    const sprint=start===stop+run;
-    if(sprint)eq(f.n,release-run);
+    const sprint=start>=stop+run&&start<stop+release;
+    if(sprint)assert(f.n>0&&start+f.n<=stop+release);
     eq(f.axes,sprint?[0,-1]:move?.axes??[0,0]);eq(f.down,false);
     eq(f.body,Math.min(steps-wait,stop));
     point(f.x,f.z,feet[Math.min(f.body,stop-1)]);
@@ -79,9 +79,11 @@ function sticks(r,oracle){
   close(top,rules.hand.eye);
   const travel=top*(1-rules.hand.crouch/rules.hand.eye);
   const drop=k=>-travel*Math.max(0,Math.min(1,(k-lower)/(hz*XR.crouch.time)));
-  for(const {offset:k,controls:b,pose} of frames){
-    eq(b.buttons,[k===release,k===-1]);
-    if(k<0)eq([b.pace,b.crouch,b.asked],[k===release?'run':'still',k===-1,k===-1]);
+  for(const [i,{offset:k,controls:b,pose}] of frames.entries()){
+    const previous=frames[i-1]?.offset;
+    const held=k>run&&k<=release;
+    eq(b.buttons,[held,previous===lower]);
+    if(k<0)eq([b.pace,b.crouch,b.asked],[held?'run':'still',k>lower,k>lower]);
     if(k<keySteps.return){
       close(b.eye,top+drop(k));close(b.rig,drop(k-1));
     }
@@ -91,8 +93,8 @@ function sticks(r,oracle){
     point((l[0]+r[0])/2,(l[2]+r[2])/2,feet[Math.min(stop+k-1,stop-1)]);
     close(Math.hypot(...l.map((v,i)=>v-r[i])),.063,1e-6);
   }
-  const heights=frames.map(f=>f.controls.eye);
-  assert(heights[2]>heights[3]&&heights[3]>heights[4]);
+  const height=k=>frames.find(f=>f.offset===k).controls.eye;
+  assert(height(lower)>height(-1)&&height(-1)>height(0));
   close(frames.find(f=>f.offset===hit).controls.eye,rules.hand.crouch);
   return rows;
 }
@@ -131,10 +133,11 @@ async function images(path,r,shots,cut,xr,original){
   return photos;
 }
 
-export async function readVisit(pkg,dir,key,oracle){
+export async function readVisit(pkg,dir,key,oracle,dense=false){
   const path=join(dir,key),bin=read(join(path,'visit.json.gz')),r=JSON.parse(gunzipSync(bin));
   const original=key==='duck',xr=key==='stereo',wait=xr?XR.words.startAfter*hz:0;
-  const plan=schedule(xr),cut=plan.cut,shots=original?[2]:plan.shots;
+  assert(!dense||!original);
+  const plan=schedule(xr,dense),cut=plan.cut,shots=original?[2]:plan.shots;
   const offsets=original?[run,0,1,2,3,6,hit,cut,keySteps.return]:plan.offsets;
   traffic(r,key,pkg);
   const {site,summary}=pkg,{frames,parts,end}=r;
@@ -191,8 +194,8 @@ export async function readVisit(pkg,dir,key,oracle){
         // A frame from the approach cannot be certified by a catch
         // sweep. Check the last running, stopped and lowering samples
         // in their own poses, before the lunge has moved anything.
-        if(k!==run){
-          const {removed,surface,summary:s}=nearLoss(a,c,xr);
+        if(dense||k!==run){
+          const {removed,surface,summary:s}=nearLoss(a,c,xr,dense);
           approach.push({k,eye,dimensions:c.viewport.slice(2),sha:sha(removed),
             draws:c.draws[head],clipped:c.clipped,near:c.near,minDepth:c.minDepth,
             surface,lost:s.lost,counts:s.counts});
@@ -200,7 +203,7 @@ export async function readVisit(pkg,dir,key,oracle){
         continue;
       }
       if(k>12&&k!==hit)continue;
-      const {removed,at,surface,summary:s}=nearLoss(a,c,xr);
+      const {removed,at,surface,summary:s}=nearLoss(a,c,xr,dense);
       eq(removed.reduce((a,k)=>a+k,0),s.lost);
       masks.push({k,eye,dimensions:c.viewport.slice(2),sha:sha(removed),surface,...s});
       if(k===2&&!xr){

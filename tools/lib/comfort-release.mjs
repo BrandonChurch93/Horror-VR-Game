@@ -241,8 +241,18 @@ export const clearance={
   "manifest": "90eaa70260b25accf38452624a3f414a97b2d04f71d76d86f364d49d2841cabd",
   "files": 130
 };
+// Night 199. Test the approach with exactly the release used in the replay.
+export const approach={
+  "game": "85627279ca6e18f70961e8fbc9c7e8755fa37c83",
+  "tree": "fd529ed7af6acb91f8cd58a95ee17c7371d772b0",
+  "js": "7721583de683aa71b8b5d4eaf539383a661e67f68afb6d80e7d951f74cc62526",
+  "asset": "assets/index-BC2Mcntf.js",
+  "html": "fc6a44fef63c7fad76c72e92a7a4c470ffcbb988fbb7294cc0b5b842f80e06d1",
+  "manifest": "13702f15dc4d0e09e7eb1562ce6d195365051a753e17243b70478d15bc597acd",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

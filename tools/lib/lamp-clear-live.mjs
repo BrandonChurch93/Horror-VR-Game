@@ -1,4 +1,4 @@
-// node tools/lib/lamp-clear-live.mjs GAME OUT desktop|stereo|flat
+// node tools/lib/lamp-clear-live.mjs GAME OUT desktop|stereo|flat [--approach]
 // R475. The same production loaders, headset, renderer observers and seeds
 // as the unchanged standing walk. No stand, forced catch or pose injection.
 import assert from 'node:assert/strict';
@@ -19,11 +19,12 @@ import {digest} from './locker-night.mjs';
 import {input,run,release,lower,schedule,drive} from './lamp-clear-plan.mjs';
 
 const [dir,out,key,...extra]=process.argv.slice(2),eq=assert.deepEqual;
-assert(!extra.length&&modes.includes(key));
+const dense=extra.length===1&&extra[0]==='--approach';
+assert((!extra.length||dense)&&modes.includes(key));
 for(const path of [out,dir])eq(dirname(resolve(path)),resolve('out/work'));
 const xr=key==='stereo',size=xr?{width:1280,height:640}:wide;
 const query={mode:'live',tier:key==='desktop'?'desktop':'quest',seed,sound:0,...(xr?{xrlight:'right'}:{})};
-const {cut,shots,offsets}=schedule(xr),wait=XR.words.startAfter*hz;
+const {cut,shots,offsets}=schedule(xr,dense),wait=XR.words.startAfter*hz;
 const iwer=read('node_modules/iwer/build/iwer.min.js');
 eq(JSON.parse(read('node_modules/iwer/package.json')).version,'2.9.2');
 const init=xr?{content:'('+watch.toString()+')();\n'+iwer.toString()+

@@ -84,7 +84,9 @@ export function motionOf(make,seed){
   for(let offset=0;offset<keySteps.cut;offset++){
     if(offset!==0)creatures.step(at.map((a,j)=>({ ...a,vx:0,vz:0,
       lit:j===i?i===0&&progress(i,offset/hz).lit:a.lit })),null);
-    creatures.place(at);
+    // Use the same eye as game.frame() for pre-lunge placement. Earlier
+    // builds ignore that argument. The loss still comes from the rules.
+    creatures.place(at,eye);
     const t=(offset+.5)/hz,{u,lit,shake}=progress(i,t);
     creatures.lunge(i,from,eye,yaw,u,shake,lit,C.weave,clamp(t/(C.turn*.5)));
     r.root.updateWorldMatrix(true,true);
