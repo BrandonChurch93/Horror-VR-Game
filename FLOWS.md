@@ -4241,3 +4241,61 @@ run_one pa-plates "$w/witness341.json" "$w/proof251-a" read
 [Check the wood](tools/lib/pa-wood.mjs) against the GLB the page actually received. Require support behind the mark, a clear sight line and a measured red, dim and red sequence at the same pixels. [Compare the pixels](tools/lib/pa-audit.mjs) with those at each corresponding time in the old game. Desktop grain makes a subtraction between two different times unreliable. Check for green in the repaired view. Do not look for it through a raised tablet. Inspect the [full frames](tools/lib/pa-plates.mjs) at native and phone size.
 
 [The supplemental cost test](tools/lib/pa-cost.mjs) records two short probe laps, four court views and the J9 approach, first normally and then with the earlier 24 loose objects plus the Storage wheel enabled. Check the whole program keys including depth passes. Charge shadows once for the two-eye estimate. Stop at 195 Quest calls. This is neither the warmed route nor a measurement on a headset. Recheck the mount and drawing costs before adding a moving door.
+
+## Testing the PA plug after a real hand swing (lead 960)
+
+[The plug comparison](kit/mail/lead-960-plug.md) starts with the same walk and the same signal as [the previous test](#finding-the-pa-fault-on-the-oak-cupboard-lead-959). It tests the stand-in slide, not the woodwork. Use both hands in separate nights. The other hand carries the light.
+
+1. Start seed 54 from the office and reach the Sculpture court by way of J4. Do not place the player there or create a fault. At step 2714 the guard must be facing J9, the PA must have failed at 29 seconds and the timer must still show two seconds.
+2. Close the grip just after a rules update. Move around the quarter circle of the temporary door handle. The first four paid updates must follow motion along the arc. Release it, move to the socket with the hand open and check that one second is left. Never use E to skip the door in these visits.
+3. Late grip: move 100 mm out with the hand open. Squeeze and stay in exactly the same place for 120 body steps. Check both eyes and the time remaining. Release, go back to the socket, take the plug and pull out in four 30 mm steps.
+4. Interrupted grip: take the plug at the socket. Pull to 40, 80 and 120 mm, five body steps at each point. Release at step 2819, wait a second and squeeze at the same position. Verify that the plug was actually taken. Hold still for two seconds. With the same grip, return to the socket and pull the full length. Check the light and timer at rest and after letting go.
+5. On flat Quest graphics, repeat the keyboard run from the previous test. Compare every rules callback and saved frame, including the clear tablet. This is a separate control, not a substitute for either controller.
+
+### Replaying the grip comparison
+
+Use a records checkout containing the scripts and the two exact clean production builds pinned as `signalled` and `pulled` in [comfort-release](tools/lib/comfort-release.mjs). Each must have its original Git identity, locked modules and only the tracked public files in its distribution. Keep IWER, Chromium and the renderer the same. Retain the earlier `pa341-new-quest-b` keyboard visit. To recreate just that control from scratch, run the two `quest` calls from [the earlier pair](#repeating-the-two-builds) with the original relayed and signalled builds.
+
+In Bash, use empty capture paths under `out/work`. Get the single project slot and check free space before each expensive command. Never run the two browser visits at once. Keep the bases with the saved differences and do not overwrite previous evidence.
+
+```sh
+set -euo pipefail
+w=out/work; old=$w/trial341; now=$w/trial342
+run_plug() {
+  test "$(df -Pk . | awk 'END {print $4}')" -gt 2101248 || return 1
+  node "tools/lib/$1.mjs" "${@:2}"
+}
+a=$(git -C "$old" rev-parse HEAD); b=$(git -C "$now" rev-parse HEAD)
+run_plug comfort-release "$old"
+run_plug comfort-release "$now"
+before=(); after=()
+for motion in late snap; do
+  for hand in left right; do
+    path="$w/plug342-old-$hand-$motion"
+    args=()
+    if [[ $motion == snap ]]; then args=("$w/plug342-old-$hand-late"); fi
+    run_plug plug-live "$old" "$hand" "$motion" "$path" "$a" "${args[@]}"
+    before+=("$path")
+  done
+done
+run_plug plug-audit "$old" - inspect - "${before[@]}"
+run_plug plug-travel "$old" verify "$w/contact342-old.json"
+run_plug plug-travel "$now" verify "$w/contact342-new.json"
+for motion in late snap; do
+  for hand in left right; do
+    path="$w/plug342-new-$hand-$motion"
+    run_plug plug-live "$now" "$hand" "$motion" "$path" "$b" "$w/plug342-old-$hand-late"
+    after+=("$path")
+  done
+done
+keys=("$w/pa341-new-quest-b" "$w/plug342-new-key")
+run_plug pa-live "$now" quest "${keys[1]}" "$b" "${keys[0]}"
+run_plug plug-audit "$old" "$now" write "$w/witness342.json" "${before[@]}" "${after[@]}" "${keys[@]}"
+run_plug plug-audit "$old" "$now" read "$w/witness342.json"
+run_plug plug-plates "$w/witness342.json" "$w/proof252-a"
+run_plug plug-plates "$w/witness342.json" "$w/proof252-a" read
+```
+
+[The controller sequence](tools/lib/plug-path.mjs) sets the two inputs. [The reader](tools/lib/plug-check.mjs) independently reconstructs the grip path and rules times, not just the last colour. The rules consume the last completed body input before polling the next one. Step 3000 in a hand record does not mean that the callback labelled 3000 has already happened. Keep the early, incorrect timing predictions apart from the recordings.
+
+[The contact test](tools/lib/plug-travel.mjs) checks the four travel thresholds on both sides, lateral motion, repeated stretches, handoff to E and a second night. Its door-only row records a known failure on these revisions. A later change to the door must preserve this control and demonstrate the correction in a new comparison. Do not carry the expected quarter second from a stationary door squeeze into a new acceptance test.

@@ -160,8 +160,18 @@ export const signalled={
   "manifest": "47db3621615294c6ffc333b33c06680d6504eb3438eab71bd531bdcbe81f88aa",
   "files": 130
 };
+// Lead 960. Same cupboard signal; measured travel on the stand-in slide only.
+export const pulled={
+  "game": "f8b1b3c198aaf3322c7b0ae2f8acaa670aeff416",
+  "tree": "de6817788cea9c0f9cdeb4de8d5e1b001540a1a9",
+  "js": "402b64c9d396167b3f65c0e3027c21ded47c6dac33783382a8afd9d4899da821",
+  "asset": "assets/index-Dk2uwsFU.js",
+  "html": "71ce20ad23b4bfd4ed5d648b4bc48985df27a9f431e53d944521faf41ab4b09a",
+  "manifest": "3b43b86d5ee6751c7cef1c621136a5b453a0d8c870922c112ec6eea1baee1e46",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
