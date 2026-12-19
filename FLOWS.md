@@ -4828,3 +4828,39 @@ qa lamp-approach-routes "$w/trial351" "$w/run351-new" --lenses --at-step
 - For the decision, replace `read` with `require` in an **opening** command. It must stop on any lost opening, then on a failed head or motion condition, then on a missing standing visit. An early rejection may use `--crouch-only`; it cannot pass. For a candidate that survives, the separate original-versus-trial standing comparison, wider coverage and browser checks are still mandatory.
 - Count columns where the front surface runs from head through the dark interior to lower lip without a gap. Work in the local viewport for each eye. An interior off screen is not the same as one hidden behind another surface. A projected opening does not establish contrast or recognition. Only saved full-size frames have a colour comparison. The smaller intervening views establish a sampled pose, not a recorded full-size screen.
 - Offset 0 starts the catch; +27 is the impact view. Compare horizontal retreat to motion in three dimensions and the changing distance from head to eye. A crouching guard can move even while the creature retreats. Keep the original inputs, lens, near plane, exposure, light and sound schedule.
+
+## The Statue after a restart
+
+R474. Does the guard see the last catch in the Statue's pose when starting the next night? Run the [ordinary Sculpture court loss](tools/lib/statue-reach-live.mjs) on seed 5. Let the game cut to black and show the report. Release and press Enter anew on the armed title. The game [adds one to the starting seed](src/game/game.js), so the comparison is **Night 2 against a fresh seed 6**, not seed 5 twice.
+
+Use the [pinned playable build](kit/mail/lead-970-restart.md) with its original production files. The paths here are local, not part of a fresh checkout. Run one command at a time with the project disk guard. Preserve existing visits: only the read commands belong on an existing set.
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial349
+visits=$w/probe352
+result=$w/replay352.json
+pics=$w/proof262
+node tools/lib/comfort-release.mjs "$game"
+node tools/lib/statue-restart-read.mjs "$game" "$visits" restart fresh
+node tools/lib/statue-restart-check.mjs read "$game" "$visits" "$result"
+node tools/lib/statue-restart-pictures.mjs read "$game" "$visits" "$result" "$pics"
+```
+
+For new evidence, give the visits, result and pictures unused names directly under `out/work`. Run these instead, followed by the read commands on the new paths:
+
+```bash
+node tools/lib/statue-restart-live.mjs "$game" "$visits" restart
+node tools/lib/statue-restart-live.mjs "$game" "$visits" fresh
+node tools/lib/statue-restart-read.mjs "$game" "$visits" restart fresh
+node tools/lib/statue-restart-check.mjs store "$game" "$visits" "$result"
+node tools/lib/statue-restart-pictures.mjs store "$game" "$visits" "$result" "$pics"
+```
+
+Use `strict` instead of `read` on the **check** command to test the reset itself. A reproducible record of a defect passes the byte comparison and fails the reset test. A new game build needs its own inspected release pin. Never substitute another script in the old release or copy a reference frame forward.
+
+- The [route](tools/lib/statue-restart-route.mjs) supplies one normal input per body step. No creature placement, altered wake order, forced catch or time jump. The cold control draws the same initial displays with its title up. Check the initial Enter presses, absolute clock, fraction of a step, canvas changes and actual traffic. On each request with a long gap the intermediate draws retain the preceding canvas size.
+- Compare the [recorded views](tools/lib/statue-restart-page.mjs) at the same guard position, lens and lighting. These are flat pictures with Quest graphics, not a headset. Large frames are 1280 × 720. Intermediate 320 × 180 frames are not full-size video. Separate the player's flashlight, the beam test and the rule that stops the Statue. On this route the Listener wakes first.
+- Compare the neck, arm and hand vertices, legs, projected head centre and visible colour separately. For every joint different on step 1, compare its local transform to the previous catch at +83, +84 and +179. Only the neck is sampled on the title itself. Compare the silhouette changes to the actual changed pixels and use both head bounds together when counting changes. The projected surface mask contains the creature only, not the room. It cannot prove the guard recognised a shape.
+- The [torch pattern and dust](src/main.js) depend on the starting page seed. Their values need not match when the simulation seed does. Check the dark view at step 544 and both dark moving views independently. Do not count all differences in a lit picture as a moving head. The [comparison sheet](tools/lib/statue-restart-pictures.mjs) keeps one crop and enlargement for both heads. It does not centre each one independently.
