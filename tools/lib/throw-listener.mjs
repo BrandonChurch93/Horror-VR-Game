@@ -4,6 +4,8 @@
 // a heard signal, a chase of a person and a search at the object differ.
 import assert from 'node:assert/strict';
 import {readFileSync as read,writeFileSync as write} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {drive} from './throw-controls.mjs';
 import {releaseLab} from './throw-contact.mjs';
 import {cases,key} from './throw-check.mjs';
@@ -15,7 +17,7 @@ import {digest,sha} from './locker-night.mjs';
 const eq=assert.deepEqual,listener=n=>n.C.find(q=>q.id==='listener');
 const snapshot=n=>[n.step,n.t,n.P.node,n.sounds,n.C.map(patrol)];
 const clear=n=>clean(n)&&!n.F.fire&&!n.done;
-function choose(lab,row,inputs){
+export function choose(lab,row,inputs){
   const {sim,rules}=lab.m.data,{dt,wakes,listener:ear}=rules;
   const {node,r}=row.event.loud,idle=inputs.at(-1);
   eq([idle.pace,idle.throws,idle.bumps,idle.lures],['still',[],[],[]]);
@@ -123,22 +125,28 @@ function probe(lab,test,row){
     inputs:a.inputs.length,active:digest(a),quiet:digest(b)};
 }
 
-const [dir,contact,out,mode,...only]=process.argv.slice(2);
-assert(out&&['--test','--make','--read'].includes(mode)&&(!only.length||mode==='--test'));
-const lab=await releaseLab(dir);
-try{
-  const data=JSON.parse(read(contact)),rows=[];
-  eq(data.identity,lab.identity);
-  for(const t of cases.filter(t=>t.kind==='wall'&&(!only.length||only.includes(key(t))))){
-    const row=data.rows.find(r=>r.id===key(t)),r=probe(lab,t,row);
-    console.log(r.id,r.window.seed,r.heard[0].join(' '),'to',r.goal,'search',r.arrived,'separation',r.split,'snap',r.snap.toFixed(3));
-    rows.push(r);
-  }
-  eq(rows.length,only.length||27);
-  const report={contact:sha(read(contact)),rows};
-  if(mode==='--make')write(out,JSON.stringify(report)+'\n',{flag:'wx'});
-  if(mode!=='--test'){
-    eq(JSON.parse(read(out)),report);
-    console.log('Listener receipt SHA-256',sha(read(out)));
-  }
-}finally{await lab.close();}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+  const [dir,contact,out,mode,...only]=process.argv.slice(2);
+  const release=only[0]==='--release';
+  if(release)only.shift();
+  assert(out&&['--test','--make','--read'].includes(mode)&&(!only.length||mode==='--test'));
+  const lab=await releaseLab(dir);
+  try{
+    const data=JSON.parse(read(contact)),rows=[];
+    eq(data.identity,lab.identity);
+    const targets=cases.filter(t=>t.kind==='wall'||release&&t.method==='mouse'&&t.kind==='open');
+    eq(targets.length,release?36:27);
+    for(const t of targets.filter(t=>!only.length||only.includes(key(t)))){
+      const row=data.rows.find(r=>r.id===key(t)),r=probe(lab,t,row);
+      console.log(r.id,r.window.seed,r.heard[0].join(' '),'to',r.goal,'search',r.arrived,'separation',r.split,'snap',r.snap.toFixed(3));
+      rows.push(r);
+    }
+    eq(rows.length,only.length||targets.length);
+    const report={contact:sha(read(contact)),rows};
+    if(mode==='--make')write(out,JSON.stringify(report)+'\n',{flag:'wx'});
+    if(mode!=='--test'){
+      eq(JSON.parse(read(out)),report);
+      console.log('Listener receipt SHA-256',sha(read(out)));
+    }
+  }finally{await lab.close();}
+}

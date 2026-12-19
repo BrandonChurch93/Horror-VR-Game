@@ -78,7 +78,8 @@ function desktop({m},game){
     const source={...reader,read:(...args)=>(last=reader.read(...args))};
     return {
       source,
-      feed({axes,pace,turn,pitch,press}){
+      feed({axes,pace,turn,pitch,press,crouchKey}){
+        if(crouchKey){hooks.keydown({code:'KeyC',repeat:false});hooks.keyup({code:'KeyC'});}
         const want=axes[0]?[axes[0]>0?'KeyD':'KeyA']:axes[1]?[axes[1]>0?'KeyS':'KeyW']:[];
         if(pace==='run')want.push('ShiftLeft');if(pace==='sneak')want.push('KeyZ');
         for(const code of keys)if(!want.includes(code)){hooks.keyup({code});keys.delete(code);}
@@ -97,7 +98,7 @@ function desktop({m},game){
 
 // Run in whole grid-aligned stretches. Slow to sneak before a noisy
 // crossing, not at the end of a batch. Releasing the run latch takes a step.
-export function drive(lab,test,retakeAt=null,sample=null,airCount=null,patrol=null){
+export function drive(lab,test,retakeAt=null,sample=null,airCount=null,patrol=null,audit=null){
   const {m,api}=lab,{method,code,kind,quiet}=test,r=lab.routes.get(code);
   const {hz,period,g,data:{makeBody,nav,map,rules,sim,openSession}}=m;
   const {paths,i,height}=r.item,p=r.p,mouse=method==='mouse',light=mouse?'right':other(method);
@@ -113,7 +114,7 @@ export function drive(lab,test,retakeAt=null,sample=null,airCount=null,patrol=nu
     const nightSeed=patrol?.seed??seed;
     const s=game.session=openSession({sim,nav,map,rules,seed:nightSeed,body,source}),n=s.night;
     if(patrol){
-      assert(kind==='wall'&&Number.isInteger(patrol.wait)&&patrol.wait>0&&Number.isInteger(patrol.after)&&patrol.after>0);
+      assert((kind==='wall'||mouse&&kind==='open')&&Number.isInteger(patrol.wait)&&patrol.wait>0&&Number.isInteger(patrol.after)&&patrol.after>0);
       s.onStep(patrol.watch);
     }
     eq([b.steps,b.x,b.z],[0,map.start.x,map.start.y]);
@@ -126,10 +127,12 @@ export function drive(lab,test,retakeAt=null,sample=null,airCount=null,patrol=nu
       const {turn=0,click=false,press=false,axes=[0,0],pace='still'}=opts;
       assert(Number.isInteger(count)&&count>=1&&(!turn||!mouse||count===1));
       const c={label,count,turn,axes,pace,pose,grip,click,press,pitch};
+      if(opts.crouchKey){assert(mouse&&count===1);c.crouchKey=true;}
       device.feed(c);
       for(let j=0;j<count;j++){
         const {x,z}=b;
-        control=device.step();
+        control=label==='release'&&audit?.launch?audit.launch(()=>device.step()):device.step();
+        audit?.input?.(control,b,s);
         const d=Math.hypot(b.x-x,b.z-z);
         near(d,(rules.player[pace]??0)/hz);
         eq(b.pace,pace);
@@ -209,9 +212,14 @@ export function drive(lab,test,retakeAt=null,sample=null,airCount=null,patrol=nu
     for(let j=0;j<poses;j++)frame(j===poses-1?'held':'back',1,{pose:reach(mix(gripStart,end,j/poses))});
     const held=states.at(-1).point,carry=b.hand;
     eq(b.holding,i);near(b.pitch,p.tilt);
-    const launch=frame('release',1,{pose:reach(end),grip:!mouse&&quiet,press:mouse&&!quiet});
+    if(audit?.motion)assert(mouse&&!patrol);
+    const launch=frame('release',1,{...audit?.motion,pose:reach(end),grip:!mouse&&quiet,press:mouse&&!quiet});
     const mark=b.steps,point=b.hand,flight=[launch.point],thrown=source.thrown??null;
     eq([!!control.throw,launch.air,launch.holding],[!quiet,!quiet,quiet?i:-1]);
+    // A one-step input probe, not a completed flight. Never issue a
+    // flight receipt, change the chosen aim or skip a landing assertion
+    // for any of the unmodified release/hold pairs.
+    if(audit?.motion)return {commands,states,control,mark,held,launch};
     let velocity=command.v;
     if(!mouse&&!quiet){
       eq([thrown.thing,thrown.from,thrown.foot],[i,point,control.held]);

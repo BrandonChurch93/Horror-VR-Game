@@ -70,8 +70,18 @@ export const surfaceGame={
     "sha": "56170a5952ce756e897529208c844c0fcaebe98dfee7680153cd5d70baa39d08"
   }
 };
+// Lead 951: only this isolated build moves mouse launch to the held base.
+export const carried={
+  "game": "0d5fd1743536554fe29cf4f837bf0a2f90eedbaf",
+  "tree": "eb531b9f724021079a0eaf1ae5ba3ca12a7074bd",
+  "js": "50456dd405cf8e86c430fd3d872ec69cbc4f3c3c79c627aca4e9f72eb149e2c4",
+  "asset": "assets/index-Bsyj-iy6.js",
+  "html": "2bb2f1be3fc81a0cbb2de65902c9d5d84afd4cc28281b168db1f6a927c0a5c5e",
+  "manifest": "5571afbd0705b173d8e0d26eb43f635fa31483925d1059dda1c00c1bb2fc891d",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

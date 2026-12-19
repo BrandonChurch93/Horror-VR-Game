@@ -10,7 +10,7 @@ import {setup} from './throw-lab.mjs';
 import {drive} from './throw-controls.mjs';
 import {key,cases} from './throw-check.mjs';
 import {world,examples,watcher} from './throw-skin.mjs';
-import {packed,inspectBuild,pins} from './comfort-release.mjs';
+import {packed,carried,inspectBuild,pins} from './comfort-release.mjs';
 import {near,distance} from './xr-shelter-stick.mjs';
 import {add,sub,scale,flat,blocked} from './throw-line.mjs';
 
@@ -20,7 +20,7 @@ const previous='2e6febca3fb7de2c6e389f4581d2ad58621f35ce532cf65453194d4932756a22
 const xyz=(a,b)=>near(distance(a,b),0,1e-7);
 export async function releaseLab(dir){
   const release=pins(inspectBuild(dir).summary.game);
-  assert(release===packed||release.solid);
+  assert(release===packed||release===carried||release.solid);
   return setup(dir,release);
 }
 

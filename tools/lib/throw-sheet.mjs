@@ -1,4 +1,4 @@
-// Caption each pair of emulated views outside the unaltered game pixels.
+// Caption each pair of views outside the unaltered game pixels.
 // Check the exact source rectangles before encoding and every byte on replay.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -8,9 +8,10 @@ import sharp from 'sharp';
 import {sha,digest} from './locker-night.mjs';
 import {eye} from './throw-screen.mjs';
 
-const eq=assert.deepEqual,W=eye*2;
-export function album(config,pages,book,first){
+const eq=assert.deepEqual;
+export function album(config,pages,book,first,comparison=false){
   const {status}=config;
+  const W=comparison?1600:eye*2,source=eye*2;
   assert(Number.isInteger(first)&&first>0);
   const ink='#0e1922',band='#1a2d38',white='#faf6eb',mint='#9ee1d5',gold='#ffcc88',muted='#c6d7df';
   const font='/usr/share/fonts/truetype/dejavu/DejaVuSans';
@@ -45,21 +46,37 @@ export function album(config,pages,book,first){
     function area(key,tag,x,top,width,height,left){
       const {pixels,s}=pages[key],b=pixels.get(tag),f=s.views.find(v=>v.label===tag);
       eq(sha(b),f.rgb);
-      assert(x>=0&&x+width<=W&&top>=0&&top+height<=eye);
+      const rows=comparison?720:eye;
+      eq(b.length,source*rows*3);
+      assert(x>=0&&x+width<=source&&top>=0&&top+height<=rows);
       const buf=Buffer.alloc(width*height*3);
       for(let j=0;j<height;j++){
-        const offset=3*((top+j)*W+x);
+        const offset=3*((top+j)*source+x);
         eq(b.copy(buf,j*width*3,offset,offset+3*width),3*width);
       }
-      regions.push({key,tag,step:f.step,rgb:f.rgb,webp:f.stored,crop:[x,top,width,height],
+      regions.push({key,tag,step:f.step,rgb:f.rgb,[comparison?'jpeg':'webp']:f.stored,crop:[x,top,width,height],
         place:[left,y],scale:1,placed:sha(buf)});
       layer(buf,width,height,left);
     }
     function sample(key,tag,top,title,tone=mint){
+      assert(!comparison);
       const f=pages[key].s.views.find(q=>q.label===tag);
       assert(f&&!regions.some(v=>v.key===key&&v.tag===tag));
       row(title,'Step '+f.step,tone);
       area(key,tag,0,top,W,400,0);y+=400;
+    }
+    function columns(){
+      assert(comparison&&!regions.length&&y===102);
+      line(74,ink,[['Original',38,mint,.25],['Trial   /   Not kept',38,gold,.75]]);
+    }
+    function pair(a,b,tag,x,top,height,title){
+      assert(comparison&&a!==b&&y>=176);
+      const [first,second]=[a,b].map(k=>pages[k].s.views.find(f=>f.label===tag));
+      eq([first.step,first.camera,first.projection],[second.step,second.camera,second.projection]);
+      row(title,'Step '+first.step,muted);
+      area(a,tag,x,top,780,height,16);
+      area(b,tag,x,top,780,height,804);
+      y+=height;
     }
     async function finish(subject,description){
       const n=first+files.size,[min,max]=status.pictureWidth;
@@ -80,7 +97,7 @@ export function album(config,pages,book,first){
       book.pictures.push({n,name,width:W,height:y,description,sha:sha(b),rgb:sha(rgb),bytes:b.length,regions,captions});
       files.set(name,b);
     }
-    return {header,sample,note,finish};
+    return {header,sample,columns,pair,note,finish};
   }
 
   function save(out,mode,expected){

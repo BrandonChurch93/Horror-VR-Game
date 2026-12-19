@@ -3689,3 +3689,62 @@ node tools/lib/throw-table-plates.mjs "$w" "$w/proof242-a" --read compare lobby
 ```
 
 Use `--make` instead of `--read` for a new output directory. Omit `lobby` for gallery only, or both final arguments for the original and A alone. The sheet reader compares the decoded source crops, the labels, the step numbers and the final bytes. The poses, held frames and release frames must match. Before pickup, require exactly the recorded three-channel difference at (774, 258) in the right eye of B at gallery step 458. Do not allow a general tolerance. Compare the throws at the same step and the breaks at their own steps. Do not brighten, move the camera or move a break to force agreement. A good right-hand landing says nothing about the separate mouse controls.
+
+## Lead 951 · Phase 5, R456 · Mouse pickup to release
+
+Before changing the body, hold each mouse throw against a second run that keeps the same object on that same step. Keep the angles, pickup, pace, camera, impulse and grids. Record the launch at insertion, before gravity or a sight-cell refusal can move it. Reject a launch from the eye, from the previous step, or from a guessed inverse of a blocked movement. Include simultaneous walking, turning, looking vertically and changing crouch. Reconstruct the full standing flight from the held base and the original velocity. Keep failures on the old build as negative controls.
+
+Reject changed tracked-hand paths and drop outcomes, missed or repeated pickup, premature break, wrong last position, duplicate or misplaced landing noises, a reaction on a quiet hold or a missed Listener search. Compare actual mouse clicks on the compiled game, including the first visible step, against the independent paths. Keep the 15 cm hand test and the solid room and settled-piece tests separate. Neither a stationary grip nor an unseen prop may be used as evidence for a clean mouse release.
+
+### Run the same-step and landing controls
+
+This is a comparison of two pinned local distributions, not an installer. The first is the game on `build` at fc1b7bc. The second is Night 179, an unmerged child of 692fbc2. Keep it separate from both R464 attempts. The refused bundle and the raw sessions are retained locally, not fetched by the game. Use the original flight record and room inventory from lead 944 and the stand-in buffer inventory from lead 935. The paths here read existing records. In an empty destination use `--make` in place of `--strict` or `--read` once, then run the checks as shown. Use a single slot and check disk first.
+
+```sh
+w=out/work
+old=$w/trial330
+trial=$w/trial333
+raw=$w/flights326.gz
+sweep=$w/sweep326.json
+a=$w/launch333-base.json
+b=$w/launch333-trial.json
+node tools/lib/comfort-release.mjs "$old"
+node tools/lib/comfort-release.mjs "$trial"
+node tools/lib/throw-release.mjs "$old" "$raw" "$sweep" "$a" --strict
+node tools/lib/throw-release.mjs "$trial" "$raw" "$sweep" "$b" --strict
+node tools/lib/throw-listener.mjs "$old" "$w/contact331-old.json" "$w/ears333-before.json" --read --release
+node tools/lib/throw-listener.mjs "$trial" "$b" "$w/ears333-trial.json" --read --release
+node tools/lib/throw-release-crossing.mjs "$old" "$trial" "$a" "$b" "$w/cuts333.json" --strict
+```
+
+Run each line separately. The original Listener record uses the contact file from lead 949. Its 72 flight, release, hold and landing records agree with the new baseline, but the file hashes differ: the latter adds the launch measurements. Do not swap the two files under a signed-off trace. Each `--strict` line here must match its receipt before returning 2 on these versions. An assertion, missing file or timeout is not that refusal.
+
+The original fails all 72 mouse comparisons. The trial eliminates that gap but adds N31 on the open aim. Check the jar's actual edges against the interior of the plaster triangle, then the paths of its vertices between samples. Require opposite sides of the plane, an interior intersection and the same contact in the recorded flight. An overlap in a screenshot alone proves none of this.
+
+### Check which distractions can be lost in play
+
+For the wider set, run the same Night 179 `tools/carrycheck.mjs` on each original tree in a separate scratch directory. Provide the matching tree's `src`, `data`, `config`, `package.json` and `tools/lib/world-node.mjs`. The unmodified control tool on the original game returns 1 (two mouse checks fail). On the trial it returns 0, but its last check **counts without refusing** lost cues and failed pickups. Retain each raw `out/carrycheck.json` as gzip in the respective directory. Compare each input by index and pose, not by the totals.
+
+```sh
+x=$w/compare333-base/out/carrycheck.json.gz
+y=$w/compare333-trial/out/carrycheck.json.gz
+delta=$w/loss333.json
+node tools/lib/throw-release-loss.mjs "$x" "$y" "$delta" --strict
+node tools/lib/throw-release-walk.mjs "$old" "$trial" "$x" "$y" "$delta" "$w/walk333.json" --strict
+node tools/lib/throw-release-ear.mjs "$old" "$trial" "$delta" "$w/awake333.json" --strict
+```
+
+On the walk, keep the 21 original cases in the report, but distinguish a disconnected start cell from a walk with the item. Do not put the guard at a test position. Use `--test 915` on the walk line instead of `--strict` for a single office check. Compare a release with a hold. Require every body landing, then check the rules input, the existence of a reachable sound location, the room cue and the Listener separately. For the awake check, choose a time using only a silent patrol. Insert the same stationary wait before the click in all four full sessions; do not alter any rules or move the Listener.
+
+The crossing and walk diagnostics also try eight **predicted** starting positions. Bit 1 changes forward reach, bit 2 lowers the base and bit 4 shifts it left. Only 0 and 7 are observed releases. On the wall, require the indices of the intersecting edges and travelling vertices to match both observed endpoints. At the dock, require both endpoints' positions and cue results. Do not count the other six predictions as game runs.
+
+### Check the actual clicks and the four pictures
+
+```sh
+shots='N10-on N10-off N29-on N29-off N31-on N31-off N31edge-on N31edge-off'
+node tools/lib/throw-release-page.mjs "$old" "$a" "$w/audio317-a.json" "$w/visit333-old" read $shots
+node tools/lib/throw-release-page.mjs "$trial" "$b" "$w/audio317-a.json" "$w/visit333-new" read $shots
+node tools/lib/throw-release-plates.mjs "$w" "$w/proof243-a" --read 4
+```
+
+For a new route, use `plan`, then `live` with only the missing name, then `read`. Keep the original and trial directories distinct. Use fresh contexts on loopback with no outside calls. These are mouse clicks on a flat screen with Quest graphics. They are not headset tests. Compare the held image with the first step of the no-click run. Match the camera, clicks, release and view in each pair. Count the actual starts of the expected sound buffer, not every Web Audio call. A played buffer does not establish audibility. The browser boundary test happens early, while the Listener is asleep. The separate four-session test is the evidence for its behaviour when awake.
