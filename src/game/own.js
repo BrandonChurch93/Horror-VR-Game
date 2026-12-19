@@ -41,6 +41,15 @@
 //     wants it elsewhere, so that it falls on the part the hand takes: where it stands, in map metres as `tell` is written.
 //     On the line of a fault that is not named there it is kept and not used. A `light` that is not three numbers is refused
 //     with its line; on the line of a switch or a camera it is refused, on a hiding spot's or a noise maker's it is not read.
+//   { "code": "J7", "tell": [x, up, z], "face": [dx, dz], ..., "lens": [x, up, z] }
+//     a fault that has a second, smaller mark (R453, lead mail 957e of Dec 19: the open door of the case of Antiquities stood
+//     before the tell-tale; the lens is on the stile the door hangs on, so that the leaf cannot stand before both). `lens` is
+//     where it goes, in map metres as `tell` is written. It is on the same wall as the tell-tale and faces as `face` says, has
+//     the tell-tale's colour in every state (blinking red while the fault is on, green when it is fixed), glows as it does and
+//     throws no light. Its size is the night's (src/game/things.js, MARK.lens). The tell-tale stays where it is. A `lens` that
+//     is not three numbers, that is on a line with no `tell` and `face`, or that does not stand in the plane of the tell-tale's
+//     wall (LENS_OFF) is refused with its line; on the line of a switch or a camera it is refused, on a hiding spot's or a
+//     noise maker's it is not read.
 //   { "code": "H7", "grip": [x, up, z] }
 //     a hiding spot whose room built what the hand takes at its edge (R353, R359: mail 392 of Dec 15). `grip` is where the hand
 //     takes it, in map metres as `tell` is written: x east, up from the floor, z south. The night keeps it as written in what
@@ -100,6 +109,7 @@ const WHY = {
 };
 const PLAIN = new Set(['still noise maker', 'noise maker', 'hide']);       // named by the code alone: no tell-tale to place
 const three = (v) => Array.isArray(v) && v.length === 3 && v.every((x) => Number.isFinite(x));
+const LENS_OFF = 1e-6;        // metres: how far a `lens` may stand off the plane of its tell-tale's wall (R453); a number of this check, not of the kit
 const KINDS = new Set(['turn', 'slide']), AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 
 // The parts of a fault that move (the field `move` of a line): null when the line has none, a string that says what is wrong, or
@@ -171,12 +181,17 @@ export function ownThings(rooms, loaded, map, switchAt) {
           // where the small light of the fault stands (R356), when the room wants it elsewhere than before its mark: a fault's only
           if (line.light !== undefined && k.kind !== 'fault') { no('`light` is for a fault'); continue; }
           if (line.light !== undefined && !three(line.light)) { no('`light` is not three numbers: [x, up, z], where the small light of the fault stands, in map metres'); continue; }
-          const more = { ...(move ? { move } : {}), ...(boot ? { boot } : {}), ...(line.light ? { light: line.light.slice() } : {}) };
+          // the second, smaller mark of a fault (R453): a fault's only, three numbers, with a tell-tale, on the tell-tale's wall
+          if (line.lens !== undefined && k.kind !== 'fault') { no('`lens` is for a fault'); continue; }
+          if (line.lens !== undefined && !three(line.lens)) { no('`lens` is not three numbers: [x, up, z], where the second mark of the fault goes, in map metres'); continue; }
+          if (line.lens !== undefined && line.tell === undefined && line.face === undefined) { no('`lens` goes with `tell` and `face`: a fault named by its code alone has no tell-tale to stand beside'); continue; }
+          const more = { ...(move ? { move } : {}), ...(boot ? { boot } : {}), ...(line.light ? { light: line.light.slice() } : {}), ...(line.lens ? { lens: line.lens.slice() } : {}) };
           // by the code alone: the room shows the state of the thing itself (the dome of J5); the night draws no box and no tell-tale
           if (line.tell === undefined && line.face === undefined) { take = () => by.set(code, { code, kind: k.kind, tell: null, face: null, ...more }); if (loaded.includes(room)) take(); else waiting.push({ room, code }); continue; }
           if (!three(line.tell)) { no('`tell` is missing: [x, up, z], where the tell-tale goes'); continue; }
           const f = line.face, len = Array.isArray(f) && f.length === 2 && f.every((x) => Number.isFinite(x)) ? Math.hypot(f[0], f[1]) : 0;
           if (!(len > 0)) { no('`face` is missing: [dx, dz], the way the wall faces there'); continue; }
+          if (line.lens !== undefined && !(Math.abs(((line.lens[0] - line.tell[0]) * f[0] + (line.lens[2] - line.tell[2]) * f[1]) / len) <= LENS_OFF)) { no('`lens` does not stand on the wall of the tell-tale: it is off the plane through `tell` that `face` looks out of'); continue; }
           take = () => by.set(code, { code, kind: k.kind, tell: line.tell.slice(), face: [f[0] / len, f[1] / len], ...more });
         }
       }

@@ -63,6 +63,8 @@ function boxes(count, name, shadows) {
     tint(k, color) { mesh.setColorAt(k, C.set(color)); mesh.instanceColor.needsUpdate = true; },
     // for tests: the colour copy k has in the drawing now, read back from the mesh itself
     colourOf(k) { mesh.getColorAt(k, C); return '#' + C.getHexString(); },
+    // copy k as the mesh has it now (for tests, R453): drawn or not, its middle, its size, its turn about the upright, its glow
+    boxOf(k) { mesh.getMatrixAt(k, M); M.decompose(P, Q, S); E.setFromQuaternion(Q, 'YXZ'); const r = (v) => +v.toFixed(5); return { shown: S.x * S.y * S.z !== 0, at: [r(P.x), r(P.y), r(P.z)], size: [r(S.x), r(S.y), r(S.z)], turn: r(E.y * 180 / Math.PI), glow: glow.array[k] }; },
     glow(k, g) { if (glow.array[k] !== g) { glow.array[k] = g; glow.needsUpdate = true; } },
     get used() { return n; },
     // R396, for tests: where copy k is drawn now, read back from the mesh: [x, y, z] of its middle, or null where it is not drawn
@@ -127,7 +129,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // ---- light switches: a plate on the wall with a small green tell-tale, so it can be found in the dark.
   // The tell-tale is a band round all four sides of the plate, so it shows whichever way the switch's wall runs (R198).
   // The sizes of the boxes and of the flat marks that stand for them where a room draws the thing: a stand-in's size, not a number of the kit.
-  const BAND = { switch: [0.16, 0.045, 0.16], fault: [0.36, 0.1, 0.36] }, MARK = { switch: [0.05, 0.03, 0.012], fault: [0.12, 0.05, 0.012], camera: [0.05, 0.05, 0.012] }, FIT = [0.9, 0.06, 0.25], STRIP = [0.8, 0.012, 0.18];
+  const BAND = { switch: [0.16, 0.045, 0.16], fault: [0.36, 0.1, 0.36] }, MARK = { switch: [0.05, 0.03, 0.012], fault: [0.12, 0.05, 0.012], lens: [0.03, 0.05, 0.012], camera: [0.05, 0.05, 0.012] }, FIT = [0.9, 0.06, 0.25], STRIP = [0.8, 0.012, 0.18];
   const nth = {};
   const switches = nav.switches.map((s) => {
     const plate = B.add([0.14, 0.2, 0.14], '#8d8a82', 0.04), dot = B.add(BAND.switch, '#3dff7a', 1);
@@ -141,10 +143,14 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
 
   // ---- faults: a box where the hand works; red and blinking while broken. Two faults are lights of their own.
   // The tell-tale is a band round all four sides of the box, so it shows whichever way the fault's wall runs (R186).
+  // R453 (lead mail 957e of Dec 19): a fault whose room's line names a `lens` has a second, smaller mark there (MARK.lens), drawn
+  // with the fault's own body box, which is left out for a fault the room draws: no box more in the batch. It has the
+  // tell-tale's colour and glow in every state and throws no light (f.lens: whether the body box is the lens now).
+  const BODY = { size: [0.34, 0.44, 0.34], colour: '#4a4640', glow: 0.03 };
   const faults = nav.jobs.map((j) => {
     const q = map.jobs.find((m) => m.code === j.code), x = q.wx ?? j.x, z = q.wy ?? j.y;
-    const b = B.add([0.34, 0.44, 0.34], '#4a4640', 0.03), tell = B.add(BAND.fault, '#200000', 1);
-    return { code: j.code, b, tell, x, z, was: '#200000' };
+    const b = B.add(BODY.size, BODY.colour, BODY.glow), tell = B.add(BAND.fault, '#200000', 1);
+    return { code: j.code, b, tell, x, z, was: '#200000', lens: false };
   });
   const beacon = new THREE.PointLight('#ff9a1f', 0, 16, 2), strobe = new THREE.PointLight('#e8f0ff', 0, 24, 2);
   { const d = nav.jobs.find((j) => j.code === 'J5'); beacon.position.set(d.x, 2.6, d.y); const a = roomOf.armour.rects[0]; strobe.position.set((a[0] + a[2]) / 2, roomOf.armour.ceil - 0.6, (a[1] + a[3]) / 2); }
@@ -187,7 +193,11 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     // for tests (lead mails 616 and 621 of Dec 16, 2026): the colour of the tell-tale of EVERY fault as it is in the drawing now,
     // read back from the mesh (bright red in one half of the blink, dark red in the other, while broken), also of a fault
     // that has no light of its own (not in `marks`). A reading only: nothing is lit or drawn by it.
-    tells: faults.map((f) => ({ code: f.code, colour: B.colourOf(f.tell), set: f.was })) });
+    tells: faults.map((f) => ({ code: f.code, colour: B.colourOf(f.tell), set: f.was })),
+    // R453, for tests: the second mark (`lens`) of every fault that has one, read back from the mesh: its colour, whether it is
+    // drawn, the middle of the box and its size as the box's own matrix has them (metres: along the wall, upright, off the
+    // wall), the way it is turned (degrees about the upright) and its glow. A reading only.
+    lenses: faults.filter((f) => f.lens).map((f) => ({ code: f.code, colour: B.colourOf(f.b), set: f.was, ...B.boxOf(f.b) })) });
   // R292 (mails 225 and 230 of Dec 14): the dome of the roller door alarm is a body of the Loading dock's (beacon_dome@J5, a thing of
   // the night, so it starts left out). The night shows it and makes it glow in step with the light of the fault (J5); with no fault
   // it is as built. The glow is set on the dock's own material object, found through the body and its mesh and never by the
@@ -350,7 +360,9 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     }
     for (const f of faults) {
       const l = left.by.get(f.code);
-      if (l) { B.place(f.b, 0, 0, 0, { shown: false }); flat(f.tell, MARK.fault, l); }
+      if (f.lens && !l?.lens) { f.lens = false; B.size[f.b] = BODY.size; B.tint(f.b, BODY.colour); B.glow(f.b, BODY.glow); }     // the body box is a body box again
+      if (l?.lens) { f.lens = true; B.tint(f.b, f.was); B.glow(f.b, 1); flat(f.b, MARK.lens, { tell: l.lens, face: l.face }); flat(f.tell, MARK.fault, l); }   // R453
+      else if (l) { B.place(f.b, 0, 0, 0, { shown: false }); flat(f.tell, MARK.fault, l); }
       else { B.size[f.tell] = BAND.fault; B.place(f.b, f.x, 1.25, f.z); B.place(f.tell, f.x, 1.37, f.z); }
     }
     partsOf(left.by);
@@ -690,7 +702,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     pool.forEach((p, i) => { if (i < lit.length) { const q = lit[i][1]; p.position.set(q[0], q[1], q[2]); p.intensity = st.lamp.candelaOf?.[q[4]] ?? st.lamp.candela; } else if (p.intensity) { p.intensity = 0; p.position.set(0, -50, 0); } });
     for (const f of fittings) { const on = !!night.roomLitEff(R[f.room]); if (f.on !== on) { f.on = on; B.tint(f.k, on ? '#ffe9c4' : '#3a3835'); B.glow(f.k, on ? 1 : 0); } }
     const broken = new Set(night.jobs.filter((j) => j.fixedAt < 0).map((j) => j.code)), fixed = new Set(night.jobs.filter((j) => j.fixedAt >= 0).map((j) => j.code));
-    for (const f of faults) { const col = broken.has(f.code) ? (blink ? '#ff2a1a' : '#400000') : fixed.has(f.code) ? '#30d060' : '#200000'; if (f.was !== col) { f.was = col; B.tint(f.tell, col); } }
+    for (const f of faults) { const col = broken.has(f.code) ? (blink ? '#ff2a1a' : '#400000') : fixed.has(f.code) ? '#30d060' : '#200000'; if (f.was !== col) { f.was = col; B.tint(f.tell, col); if (f.lens) B.tint(f.b, col); } }
     { const pulse = broken.has('J5') ? 0.55 + 0.45 * Math.sin(t * 6.3) : 0; beacon.intensity = 10 * pulse; domeGlow(pulse); }      // the dome glows in step with its light (R292)
     strobe.intensity = F.strobe && (t % 1.2) < 0.6 ? 90 : 0;         // the rules light the Armour hall for the same 0.6 s of every 1.2
     for (const r of map.rooms) water[r.id].visible = !!(F.water && F.water.includes(R[r.id]));
