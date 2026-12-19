@@ -37,7 +37,7 @@ export function makeSound(ctx, { map, rules, level = 1, stems = false, beds = tr
   // listener: { x, z, yaw } (map metres; yaw 0 looks along -z, left is positive). state: see table.js, `standing`.
   function step(sounds, { n = c.n + 1, when = ctx.currentTime, listener, state } = {}) {
     if (n <= c.n || c.over) newNight(when);
-    c.n = n; c.when = when; c.nearest = null; c.playing = {};
+    c.n = n; c.when = when; c.nearest = null; c.playing = {}; c.sounds = sounds;       // the step's whole list: an entry may ask what else the step holds
     if (listener) hear(listener, when);
     // the creatures first: a creature's voice in the same step comes from where its entry puts it
     for (const s of sounds) if (s.what === 'creature') PLAY.creature(c, s);

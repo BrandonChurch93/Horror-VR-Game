@@ -131,10 +131,13 @@ export const PLAY = {
     c.e.shot(own, { at: { x: s.x, z: s.z }, when: c.when, level: own.startsWith('land.') ? 1 : N.landed });
   },
   'lure starts'(c, s) { c.e.shot(`lure.${s.thing}.start`, { at: { x: s.x, z: s.z }, when: c.when }); c.mem.lure = { thing: s.thing, n: c.n }; },
-  // a lure while it sounds: the radio plays; the desk bell's one ring is its start (rung here if no start was given)
+  // a lure while it sounds: the radio plays; the desk bell's one ring is its start (rung here if no start was given).
+  // A step that holds the bell's own start, before this entry or after it, has given it: that start is the one ring, at
+  // the bell, and nothing is rung here (R455: the game lists `lure` first, at the walking point, then `lure starts`).
   lure(c, s) {
     const thing = c.lureAt(s.x, s.z);
     if (c.e.has(`lure.${thing}`)) c.e.loop(`lure ${thing}`, `lure.${thing}`, { at: { x: s.x, z: s.z }, when: c.when });
+    else if (c.sounds.some((q) => q.what === 'lure starts' && q.thing === thing)) return;
     else if (!(c.mem.lure && c.mem.lure.thing === thing && c.n - c.mem.lure.n <= 12)) { c.e.shot(`lure.${thing}.start`, { at: { x: s.x, z: s.z }, when: c.when }); c.mem.lure = { thing, n: c.n }; }
   },
   'fire door bangs'(c, s) { c.e.shot('door.bang', { at: { x: s.x, z: s.z }, when: c.when }); },

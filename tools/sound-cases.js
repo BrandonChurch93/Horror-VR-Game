@@ -689,7 +689,43 @@ async function takes() {
   return { ...data, lines, file: { cue: HIT, seconds: cut[0].length / plain.rate, standIn: plain.stand(HIT).seconds, bytes: bytes.length, base64: btoa(text) } };
 }
 
-export const PARTS = { bank, takes, everyWhat, loops, music, covered, creatures, sides, placing, echo, shatter, state, six, heard, clips, same };
+// The lures set going by hand (R455). In the step of a press the game lists a bare `lure` at a walking point and then
+// `lure starts` at the thing itself. The desk bell has no loop: its start is its one ring, and the bare entry rings it
+// only when no start is there. Counted here: how often each cue was started, and whether the samples are those of the
+// start alone (so the ring is the one at the bell, not one at the walking point).
+async function lures() {
+  const bell = MAP.noise.find((n) => n.code === 'N27'), radio = MAP.noise.find((n) => n.code === 'N8');
+  const start = (t) => ({ what: 'lure starts', thing: t.code, name: t.name, seconds: RULES.hand.lure[t.code], x: t.x, z: t.y });
+  const bare = (t) => ({ what: 'lure', x: t.x + 0.6, z: t.y - 0.65 });                    // a point 0.88 m from the thing, as a walking point is
+  const ear = { x: bell.x + 2, z: bell.y - 1.5, yaw: 0 }, again = Math.ceil((RULES.hand.lure.N27 + RULES.hand.lureRest) / RULES.dt) + 1;
+  const run = async (at, len = 8, listener = ear) => { const steps = []; for (let i = 0; i < len; i++) steps.push({ sounds: at[i] ?? [] });
+    const r = await A.render({ steps, beds: false, tail: 2, listener }); return { played: r.facts.played, hash: await A.hash(r), top: r.top, ch: r.ch }; };
+  const B = 'lure.N27.start', S = 'lure.N8.start', L = 'lure.N8', n = (r, k) => r.played[k] ?? 0;
+  const alone = await run({ 2: [start(bell)] }), first = await run({ 2: [bare(bell), start(bell)] }), last = await run({ 2: [start(bell), bare(bell)] });
+  const lone = await run({ 2: [bare(bell)] }), twice = await run({ 2: [bare(bell), start(bell)], [2 + again]: [bare(bell), start(bell)] }, again + 8);
+  const after = await run({ 2: [bare(bell), start(bell)], 16: [bare(bell)] }, 24);
+  const rEar = { x: (bell.x + radio.x) / 2, z: (bell.y + radio.y) / 2, yaw: 0 };
+  const wireless = await run({ 2: [bare(radio), start(radio)], 3: [bare(radio)], 4: [bare(radio)] }, 8, rEar);
+  const both = await run({ 2: [bare(bell), bare(radio), start(radio), start(bell)], 3: [bare(radio)] }, 8, rEar), bothBack = await run({ 2: [start(bell), start(radio), bare(radio), bare(bell)], 3: [bare(radio)] }, 8, rEar);
+  let apart = 0; both.ch.forEach((x, k) => { const y = bothBack.ch[k]; for (let i = 0; i < x.length; i++) { const d = Math.abs(x[i] - y[i]); if (d > apart) apart = d; } });
+  const data = { again, apart }; for (const [k, r] of Object.entries({ alone, first, last, lone, twice, after, wireless, both, bothBack })) data[k] = { played: r.played, hash: r.hash, top: r.top };
+  return { ...data, lines: [
+    line(n(first, B) === 1 && n(last, B) === 1 && n(alone, B) === 1 && first.hash === alone.hash && last.hash === alone.hash,
+      'lures: a press of the desk bell rings it once, at the bell, whichever of its two entries comes first',
+      `\`lure\` at a point 0.88 m off, then \`lure starts\` at the bell, in one step: \`${B}\` started ${n(first, B)} time${n(first, B) === 1 ? '' : 's'}; the other way round: ${n(last, B)}; \`lure starts\` alone: ${n(alone, B)}. `
+      + `The eight channels of the three renders: SHA-256 ${first.hash.slice(0, 16)}, ${last.hash.slice(0, 16)}, ${alone.hash.slice(0, 16)} (${first.hash === alone.hash && last.hash === alone.hash ? 'the same samples: the ring is the start\'s, at the bell' : 'NOT the same'})`),
+    line(n(lone, B) === 1 && lone.top > 0 && lone.hash !== alone.hash && n(twice, B) === 2 && n(after, B) === 2,
+      'lures: a bare `lure` with no start still rings the bell, and a later press rings it again',
+      `\`lure\` alone: ${n(lone, B)} start, highest sample ${lone.top.toFixed(3)}, at its own point (samples ${lone.hash === alone.hash ? 'THE SAME as' : 'other than'} the start's); a second press ${again} steps after the first (${(again * RULES.dt).toFixed(2)} s: the bell's ${RULES.hand.lure.N27} s and the rest of ${RULES.hand.lureRest} s): ${n(twice, B)} starts in all; `
+      + `a bare \`lure\` 14 steps after a press: ${n(after, B)} starts in all`),
+    line(n(wireless, S) === 1 && n(wireless, L) === 1 && n(wireless, B) === 0 && [both, bothBack].every((r) => n(r, B) === 1 && n(r, S) === 1 && n(r, L) === 1),
+      'lures: the radio keeps its switch and its loop, alone and in the step of a bell press',
+      `the radio alone, three steps: \`${S}\` ${n(wireless, S)}, the loop \`${L}\` begun ${n(wireless, L)} time, the bell ${n(wireless, B)}; the radio and the bell pressed in one step, the bare entries first: bell ${n(both, B)}, switch ${n(both, S)}, loop ${n(both, L)}; `
+      + `the starts first: bell ${n(bothBack, B)}, switch ${n(bothBack, S)}, loop ${n(bothBack, L)}; the two renders (the same entries in another order) differ by ${apart.toExponential(2)} at most (highest sample ${both.top.toFixed(3)})`),
+  ] };
+}
+
+export const PARTS = { bank, takes, everyWhat, loops, music, covered, creatures, sides, placing, echo, shatter, state, six, heard, clips, lures, same };
 // Full scale: the highest sample of every render this page has made, part by part.
 const tops = {};
 async function top() {
