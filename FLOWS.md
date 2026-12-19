@@ -4097,3 +4097,46 @@ run_one mist-plates "$report" "$sheets" read
 ```
 
 The first control deliberately exits 2 only after saving the unchanged floor. The full comparison also uses 2 for a failed visibility check; that one must not be accepted. A saved report fixes the input order, directories, releases and frame digests. To check existing work use just the two `read` commands with those same paths. The reader reconstructs the raw pixels from lossless images and deltas. The desktop base files can be immutable hard links. Never edit them. Check the ungraded JPEGs at full size as well as at phone width.
+
+## Seeing the warning on the open case (lead 957)
+
+[R453 in Antiquities](kit/mail/lead-957-case.md) tests the warning the guard needs before touching the door. Keep the [original QA 7 failure](kit/mail/lead-934-repairs.md#what-a-guard-sees) and the original key light. The new indicator must stay on the post without shining through wood. Do not change the key, hinge, grip, reach, lighting or viewing angle to get a better result.
+
+### Walk to the case
+
+Start an ordinary night from the title on seed 97. Follow the [J7 route](tools/lib/fault-route.mjs) to the case, flashlight on, tablet down. The fault starts at 28.75 s. Stop at x = 58.55 m, z = 23.15 m, eye 1.62 m. The flat prompt should say “E, held: Swing the case door shut and turn the key (3.0 s)”. Keep the door at −50° until after the samples at 42.50, 42.75 and 43.00 s. They should show a bright, dim and bright red warning on the left post. The right post's light is behind the door in this view.
+
+- On desktop and flat Quest graphics, press E at body step 2594, hold through step 2761 and release. Check the swing, the halfway prompt, the shut door while the key turns, the first fixed state and the view at step 2821. Look for the second green mark behind the key, not just a changed prompt.
+- For stereo enter IWER at step 2544. The two cameras are ready at 2564. Use the actual left controller grip, follow the handle around the hinge, release it, take the key, twist and release. Do not use E, fix the state from outside or hide the hand. Check both eyes separately before, during and after the turn. The XR grip takes longer to engage. Match it to the old XR visit, not to keyboard timestamps.
+
+### Make or read a matched pair
+
+In Bash from the records checkout, use clean production builds of the **game commits** f645196 and 230b292 under `out/work`, not the records commits. Each needs its locked dependencies and only the tracked public assets. Check the manifests with [comfort-release](tools/lib/comfort-release.mjs). Use the same browser, driver and IWER version on both. Run one job at a time inside the project's disk and time guards. Never overwrite a visit. To inspect existing evidence, set the same names and run only the two commands ending in read mode.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial338; new=$w/trial339; base=$w/repro339
+pair=$w/witness339.json; sheets=$w/proof249-a
+run_one() {
+  test "$(df -Pk . | awk 'END {print $4}')" -gt 2101248 || return 1
+  node "tools/lib/$1.mjs" "${@:2}"
+}
+for d in "$old" "$new"; do run_one comfort-release "$d"; done
+rc=0; run_one case-control "$old" "$base" || rc=$?
+test "$rc" -eq 2 && test -s "$base/visit.json" || exit 1
+for view in stereo quest desktop; do
+  run_one case-live "$old" "$(git -C "$old" rev-parse HEAD)" "$view" "$w/old339-$view"
+done
+for view in quest desktop stereo; do
+  run_one case-live "$new" "$(git -C "$new" rev-parse HEAD)" "$view" "$w/new339-$view" "$w/old339-$view"
+done
+run_one case-audit "$old" "$new" "$base" write "$pair" "$w"/{old,new}339-{quest,desktop,stereo}
+run_one case-audit "$old" "$new" "$base" read "$pair"
+run_one case-plates "$pair" "$sheets"
+run_one case-plates "$pair" "$sheets" read
+```
+
+Only the original control is expected to exit 2. [The reader](tools/lib/case-check.mjs) checks the two production packages, original game inputs, simulated rules, lighting, loaded records, controllers and each viewport. The camera and the guard must stay still while the door moves. Use the recorded mesh matrices, not a guessed hinge or centre eye. Check the wood's continuous swing separately from [sampled rays](tools/lib/case-rays.mjs).
+
+[The comparison](tools/lib/case-audit.mjs) uses lossless RGB, not the reduced JPGs. Measure the [blink](tools/lib/case-meter.mjs) on matching pixel centres at all three steps. Desktop grain changes at different times, so compare each step to that same step in the original game. Require the repaired light to show green. Reject a frozen red patch, the original pixels or an empty set of clear rays. Some original RGB bases are hard links. Treat every base as immutable. Review the sheets at full size and phone width. These tests do not measure recognition, headset comfort or a real Quest's speed.

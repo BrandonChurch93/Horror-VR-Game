@@ -130,8 +130,18 @@ export const misty={
   "manifest": "84dfc3e7f68e8f22a408a913f6e92a20246c0e15cc55c21f380f65ad26d4fd03",
   "files": 130
 };
+// Lead 957. The open Antiquities case with a second mark on the hinge post.
+export const cased={
+  "game": "230b292915adb82e2f3bd4e1f44e543485788bf6",
+  "tree": "6a0042acb4f531bf96329f1dc7190f055ddd7a24",
+  "js": "cc985a717300967de8eb96ef8b937606c7cbedcf82736fe02539d1f588799b55",
+  "asset": "assets/index-3CfDVV3m.js",
+  "html": "9f6ad9425aa2b1c9168d76696972dde0e6d432858b3d585f64dd42f331c4cefe",
+  "manifest": "8719c6688ab7d85d85332cc9c1377d9998a92ba8fdd6c4e4e547e5e22a0bf0f1",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
