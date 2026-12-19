@@ -36,9 +36,12 @@ export const probing = (params) => params.get('probe') === '1' || params.get('mo
 
 // The places of one lap: `hold` pictures from each, the last hold taking what is left over. heavy: pictures of the lap
 // that must be among them (the screen's heaviest and busiest), each in place of its hold's first picture.
+// One of them that is a hold's first picture already keeps that hold, whichever of the two is named first: the other is
+// never put in its place (R466: with 1800 pictures in holds of 200, [0, 1] lost 0, [200, 201] lost 200, [1600, 1799] lost 1600).
 export function probePlaces(frames, hold, heavy = []) {
   const count = Math.max(1, Math.floor(frames / hold)), at = Array.from({ length: count }, (_, h) => h * hold), taken = new Set();
   const holdOf = (i) => Math.min(count - 1, Math.floor(i / hold));
+  for (const m of heavy) { const h = Number.isInteger(m) ? at.indexOf(m) : -1; if (h >= 0) taken.add(h); }
   for (const m of heavy) {
     if (!Number.isInteger(m) || m < 0 || m >= frames || at.includes(m)) continue;
     // its own hold, or where that is taken by the other one, the nearest hold that is free
