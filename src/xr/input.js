@@ -94,6 +94,12 @@ export function makeInput() {
   // (R470) armedF: the flashlight's trigger has been SEEN up, from a controller that is there, since the session began
   // (`reset`, index.js on 'enter'). Until then a trigger that is down is an old pull (it was down when the headset took the
   // night over, or when its controller was first read) and switches nothing; letting it go switches nothing; the pull after does.
+  // (R472, the lead's mail 964) The same when its controller is wholly gone within a session (no gamepad of it among the
+  // input sources) and is back: a trigger that is down then is an old pull, as the trigger of the hand that uses is (armedU).
+  // A controller that is there with its place not told is not gone: its trigger is read as before.
+  // And the same after a picture at which the controllers are not read (`away`: the headset off, or its own menu up, where
+  // the hands are the menu's): a trigger that is down at the first picture read after it, held since before or pulled
+  // meanwhile, switches nothing, and the pull after its letting-go does. One that is up then is read at once.
   let armedF = false;
   const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
@@ -165,6 +171,7 @@ export function makeInput() {
       else if (Math.abs(tx) < XR.turn.snapAgain) snapArmed = true;
     } else wish.turn = tx;
     if (edge('crouch', pressed(SR, 3))) wish.crouch = !wish.crouch;
+    if (!R) armedF = false;
     if (!armedF) { was.flashlight = true; if (R && !pressed(R, 0)) armedF = true; }
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
     // (R413, the lead's mail 685) A left hand that is not in this picture (no controller for it, or no place of it) does not
@@ -204,7 +211,8 @@ export function makeInput() {
   }
   // a picture at which the controllers are not read (the headset is off, or its own menu is up): whatever the hand does
   // meanwhile is not a swing, so the trail starts anew at the next picture that is read (R83)
-  function away() { trail.length = 0; }
+  // (R472) and the flashlight's trigger has to be seen up again (armedF, above); nothing else is unset here
+  function away() { trail.length = 0; armedF = false; }
   // (R432, a trial) the game starts the source: a trigger that is down now is an old pull (see armedU, above)
   function stale() { armedU = false; wish.use = false; }
   // armed (the lead's mail 827): told to the source for the edge of a hiding spot and the pieces of a fault, below
