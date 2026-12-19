@@ -201,8 +201,18 @@ export const restored={
   "manifest": "7cabf60061e5cd8028902bef2de889d693412b1315d9e4983476222cb2f8de82",
   "files": 130
 };
+// Lead 965. Use these exact assets for the Statue's two-handed catch.
+export const reaching={
+  "game": "9e492bd9616638ce1704d097a876b38f23947b68",
+  "tree": "6ff0cb339c79e4cc53d8801ef1703758e67ff182",
+  "js": "a31f8cc4b3c28f8eea97f4c9c7bd88175d45c04dd4cda863cdf8d970803b5e39",
+  "asset": "assets/index-CrNf1bH6.js",
+  "html": "f8a2b845ca870fcb571425b331514cb3711c03da94beee3964457847187a1ef0",
+  "manifest": "0217938d89f1acc0e002d174051466ebafe72a17a4620088e05d90fa9d1a3d5c",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

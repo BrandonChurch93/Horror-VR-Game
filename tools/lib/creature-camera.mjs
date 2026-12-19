@@ -128,6 +128,11 @@ export function cameraView(a,f){
   const cam=new PerspectiveCamera();
   cam.matrixAutoUpdate=false;
   cam.matrix.fromArray(camera);cam.updateMatrixWorld(true);
+  // WebXRManager.updateCamera in r187 inverts the submitted world matrix
+  // directly. Camera.updateMatrixWorld instead removes scale, including
+  // tiny Float32 round-off. The ray unprojects with the unmodified matrix,
+  // so match XR's inverse rather than widening the depth tolerance.
+  if(f.xr)cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   cam.projectionMatrix.fromArray(view);
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   cam.near=near;cam.far=view[14]/(view[10]+1);

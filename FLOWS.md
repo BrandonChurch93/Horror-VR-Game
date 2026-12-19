@@ -4555,3 +4555,40 @@ pa return-plates "$w/hold346.json" "$w/return346.json" "$w/proof256-a" read
 - [Input test](tools/lib/torch-edges.mjs): both assigned hands, light initially on or off, all length-five sequences of released or pulled with and without a pose, absent source, source without a gamepad and controls not read. Expect a change only on a reported pull immediately after a reported release. Compare other outputs on every observation. This is a finite test of `makeInput`, not an estimate of real-world failure frequency.
 - Keep the title pull through the first night read. From the Paintings confessional switch to VR after entering cover but before the first hidden read. Both checks use the trial itself and their own saved traces. They are not more samples of the reconnect test.
 - The four JPGs are explanatory, not the basis of a pixel test. The first two show the actual temporary grip. Only the marked crops use 2× enlargement and 4× RGB gain. The last two use the original stereo frames, not a simulated beam.
+
+## The Statue reaches for the guard
+
+[R461, lead 965](kit/mail/lead-965-reach.md) tests the direction, visibility and clearance of **both** hands. It does not test the finished Statue or certify three different catches. Keep the seed 5 walk from [the catch routes](tools/lib/catch-routes.mjs), not the later flashlight release from the night-report test.
+
+Use the clean game checkouts at `restored` and `reaching` from [comfort-release](tools/lib/comfort-release.mjs), built from the pinned dependencies with only tracked public files. The intervening records commit is not a game build. Run from the records checkout containing the reader. Use the same browser and graphics backend for both games. As in the preceding section, use the `pa` function and one lead slot at a time. Keep any existing visits, report and picture directory; use fresh names directly under `out/work` if recording again.
+
+```bash
+set -euo pipefail
+w=out/work; old=$w/trial346; new=$w/trial347
+test "$(git -C "$old" rev-parse HEAD)" = 97e8350f4292b7a5378063f8831a10f7f4d901a0
+test "$(git -C "$new" rev-parse HEAD)" = 9e492bd9616638ce1704d097a876b38f23947b68
+for side in old new; do
+  dir=$old; if [[ $side = new ]]; then dir=$new; fi
+  pa comfort-release "$dir"
+  for mode in flat stereo desktop; do
+    pa statue-reach-live "$dir" "$w/reach347-$side" "$mode"
+  done
+done
+pair=("$old" "$w/reach347-old" "$new" "$w/reach347-new" "$w/reach347.json")
+pa statue-reach-reset "$old" "$new"
+pa statue-reach-check baseline "$old" "$w/reach347-old" flat desktop stereo
+pa statue-reach-check write "${pair[@]}"
+pa statue-reach-check read "${pair[@]}"
+pa statue-reach-plates "${pair[@]}" "$w/proof257-a"
+pa statue-reach-plates "${pair[@]}" "$w/proof257-a" read
+```
+
+- [Walk](tools/lib/statue-reach-live.mjs): start at the Security office. Enter on the keyboard or pull the emulated trigger. Walk to the court by step 378, stop, turn off the light at 3240. Require the Statue to catch the guard at 3376 and the game to return to the title. Do not move the camera or trigger a loss in the test. Audio output is off.
+- [Observe](tools/lib/statue-reach-page.mjs): read the actual head, skin and lenses in the render callback. On a flat screen the full photographs are 1280 × 720 and the intervening poses use 320 × 180. In stereo use two 640 × 640 eyes, with the pair and the pixel probes from the same display. A half step on flat and a whole step in stereo give different last visible offsets. Compare like with like.
+- [Read](tools/lib/statue-reach-read.mjs): each visit contains nine lossless screens, a compressed log and no other files. Verify served bytes, input history, game result, pose timing, all picture hashes, the completely black frame and the transition to title. With existing visits skip capture. With existing reports or sheets run only the corresponding read commands.
+- [Measure](tools/lib/statue-reach-skin.mjs): transform all 96 limb vertices, check the shared wrist point, and compare the hand ends in the actor frame and with each actual eye. Use the manager's direct inverse for an XR eye and the ordinary camera calculation otherwise. Keep the ray tolerance unchanged. Test depth on every visible pose, not just the lit photographs. Compute self-occlusion at each full-extension pose, then compare lossless screen values under each separate mask at step 53.
+- [Controls](tools/lib/statue-reach-check.mjs): require identical input, rules result, lenses, head path, spill, other joints, first picture, pre-catch picture and blackout. Report individual retreats as well as net travel. The [reset check](tools/lib/statue-reach-reset.mjs) plays nine paths on the CPU and interrupts the reach at seven points with each weave. Compare the arm transforms asleep, lit and moving against a fresh night. Measure the neck separately.
+- [Clearance](tools/eyeclear.mjs): in **each** clean checkout with a fresh output path run `node tools/eyeclear.mjs --eye 1.2,1.62,1.7,1.95 --far 0.4,0.7,1.0,1.5 --fine 2 --warm 0,37,173,409,911`. Save each exit code, log and `out/eyeclear.json` outside that checkout, even on exit 1. The full sweep fails on both revisions at low eye height for the Lamplighter. Do not narrow it or report a pass.
+- [Change detector](tools/lib/statue-reach-clearance.mjs): `pa statue-reach-clearance "$w/clear347-old.json" "$w/clear347.json"` compares the two reports. This specific pair must match on all 23 parts other than the Statue's four arm and hand blocks. Reject any contact for the Statue, any change to the other records, or a different set of failed parts. Check event flags as well as rounded distances. For a separate positive control run the candidate with `--eye 1.62,1.7` and all other switches unchanged. Neither exercise measures actual hardware or proves that the short start occurs in play.
+- [Pictures](tools/lib/statue-reach-plates.mjs): the first three pages use game pixels without a brightness adjustment. Only the last page uses an approved reference, separate model views and false-colour depth masks. The masks identify the Statue's own obstruction, not recognition by a human player.
+- For a separate verification of the six 640 × 360 game panels, decode the original WebP to full-size RGB before resizing, or use `fastShrinkOnLoad: false` and check both against the recorded panel bytes. Shrinking on decode gives a different result on the five non-black frames. Keep the full-size screen digest and reduced panel digest separate.
