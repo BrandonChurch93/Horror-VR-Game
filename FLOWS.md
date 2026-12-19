@@ -4033,3 +4033,67 @@ node tools/lib/press-plates.mjs "$w/witness337.json" "$w/proof247-a"
 ```
 
 Repeat the read loop. Check that the two hands agree, only the three first-release samples change intent in each walk and only the 27.50 s update gains a command. Inspect both JPEGs at full size and phone width. The coloured boxes are a replay of body input, not something the player sees in the room. Keep R425, R428 and R463 separate. This does not test audibility or physical controllers.
+
+## Seeing the climate alarm on the gallery floor (lead 956)
+
+[R452, the view from Paintings](kit/mail/lead-956-mist.md). Watch the floor, not just the tablet. A warning about haze with an unchanged gallery was the original failure. Do not change the exposure or the room lights to make the difference easier to see.
+
+### Ordinary night
+
+Start at the title, seed 83. Replay the [J3 walk](tools/lib/fault-route.mjs) with the flashlight on. Stand by the Paintings window and hold the view across the gallery. Check the last clear view at 33.25 s, the break at 33.50 s, and the same floor one, three and four seconds later. In the corrected game redraw each active sample at the same instant with only the mist mesh excluded, then restore it. The clear control must agree with the old game at that step and the restoration must reproduce the original active pixels. Desktop grain changes between steps: do not count a different moment as an alarm effect.
+
+Read the tablet at 38 s. The picture should be obscured but the climate alarm and Workshop must still be named. Go to the Workshop, hold E from step 3239 to 3526, check progress halfway and immediately before completion, then release. Check the green light, the return of the camera feed and the cleared list. Walk back to the window without setting the player's location. Compare the camera and pose with the first visit. Require both the haze flag and the mist drawing to be off. Do not require different times to have identical pixels.
+
+The flat visits use browser keys for the repair and tablet on the compiled page. The stereo comparisons enter the emulator 30 steps before the first view, with the return recorded in a separate visit. They test the two images and the right wrist, not a hand repair or an uninterrupted headset play-through. At step 2251 turn the wrist and put it back without advancing the night. Check the beam direction on each immediately following draw.
+
+### Separate visibility check
+
+Use the ordinary J3 alarm, but postpone the wakes for these visits only. Switch the flashlight off. Compare each stand-in separately at three metres in the open and from inside the H20 confessional. The point straight out of H20 lands on a partition. Use the clear ray 25 degrees right, checking the floor and the line from the opening first. Enter by the normal hiding action. Do not remove the confessional, brighten the actors, or turn off the Lamplighter's light.
+
+On f645196, entering XR in the middle of the night turns a previously dark flashlight back on (R470). The first two stereo visits caught that problem. They are **not** flashlight-off measurements. On the repeat, record the first XR step with the trigger up, use one right-trigger press on the next step, then release it. Check that both the player and the drawn light are off before the next rule update and throughout all 19 pictures. The repeat visits have the suffix B. This is a player action in the test, not a game fix.
+
+At each mark record the figure, remove only its meshes and restore them without advancing the game. Repeat with the mist mesh masked. Check both restored images against their first draws. Split the eyes before counting 4 by 4 pixel cells. Use the [booth test](tools/lib/xr-booth-meter.mjs): absolute difference of cell means above 12, at least 12 such cells with mean difference at least 16. Record cells gained and lost, not just the net count. This measures contrast, not whether someone can identify a monster.
+
+### Repeating the comparison
+
+Run Bash from the records checkout. Use the original 7ff90e3 and corrected f645196 game checkouts directly under `out/work`, not the later records commits. Each needs the locked dependencies and a clean production build with only tracked public assets. Confirm both distributions with `comfort-release` before starting. Keep the same Chromium, SwiftShader and IWER 2.9.2 for the comparison. Use one heavy job at a time, check space before each and use fresh output names. Do not replace a previous visit. The old Quest control is separate from the twelve recordings.
+
+```sh
+set -euo pipefail
+w=out/work
+old=$w/trial337; new=$w/trial338
+base=$w/repro338; report=$w/witness338.json; sheets=$w/proof248-a
+run_one() {
+  test "$(df -Pk . | awk 'END {print $4}')" -gt 2101248 || return 1
+  node "tools/lib/$1.mjs" "${@:2}"
+}
+for d in "$old" "$new"; do run_one comfort-release "$d"; done
+run_one mist-meter
+rc=0; run_one mist-control "$old" "$base" || rc=$?
+test "$rc" -eq 2 && test -s "$base/visit.json" || exit 1
+dirs=()
+record_view() {
+  local d=$1 view=$2 kind=$3 out=$w/mist338-$4
+  test ! -e "$out"
+  run_one mist-live "$d" "$(git -C "$d" rev-parse HEAD)" "$view" "$kind" "$out" "${@:5}"
+  dirs+=("$out")
+}
+record_view "$old" desktop main old-desk
+record_view "$old" stereo main old-xrB
+record_view "$new" quest main new-quest
+record_view "$new" stereo main new-xr
+record_view "$new" desktop main new-desk "$w/mist338-old-desk"
+record_view "$new" stereo return new-xr-return
+for surface in quest stereo desktop; do
+  case "$surface" in quest) id=quest;; stereo) id=xr;; desktop) id=desk;; esac
+  suffix=
+  if [[ "$surface" == stereo ]]; then suffix=B; fi
+  for mode in open hide; do record_view "$new" "$surface" "$mode" "new-$id-$mode$suffix"; done
+done
+run_one mist-audit "$old" "$new" "$base" write "$report" "${dirs[@]}"
+run_one mist-audit "$old" "$new" "$base" read "$report"
+run_one mist-plates "$report" "$sheets"
+run_one mist-plates "$report" "$sheets" read
+```
+
+The first control deliberately exits 2 only after saving the unchanged floor. The full comparison also uses 2 for a failed visibility check; that one must not be accepted. A saved report fixes the input order, directories, releases and frame digests. To check existing work use just the two `read` commands with those same paths. The reader reconstructs the raw pixels from lossless images and deltas. The desktop base files can be immutable hard links. Never edit them. Check the ungraded JPEGs at full size as well as at phone width.

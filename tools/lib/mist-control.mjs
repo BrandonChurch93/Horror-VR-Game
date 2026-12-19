@@ -1,0 +1,79 @@
+// node tools/lib/mist-control.mjs OLD OUT. Exit 2 is the original failure.
+// The original QA 7 view. No changes to the game, night, or player poses.
+import {strict as q} from 'node:assert';
+import fs from 'node:fs';
+import {launch} from './harness.mjs';
+import {serve,admit} from './static-night-package.mjs';
+import {triggered} from './comfort-release.mjs';
+import {observePage,title} from './statue-light-frame.mjs';
+import {museum,size} from './shelter-route.mjs';
+import {run,visits} from './fault-route.mjs';
+import {sha,digest} from './locker-night.mjs';
+import sharp from 'sharp';
+import {dirname,resolve} from 'node:path';
+const [game,out,...extra]=process.argv.slice(2),eq=q.deepEqual;
+q(!extra.length&&game&&out&&!fs.existsSync(out));
+for(const path of [game,out])eq(dirname(resolve(path)),resolve('out/work'));
+const m=await museum(game,triggered);
+m.xr=(await m.pkg.site.load('src/xr/numbers.js')).XR;
+const {commands,row}=run(m,visits.find(v=>v.code==='J3'));
+// The earlier QA 7 record, including the alarm and repair steps.
+eq(digest(row),'0de9babc894f72d5beef2f46ab6e636eb5e39de1657a5d0172b55086dbe2a985');
+eq(row.trace,'13970f27e14ddc61e327fd3efa0cc1cf96aa8475c43ff25b1251d07307323ae7');
+console.log('Route',row.seed,row.shots,row.trace,digest(commands));
+const browser=await launch(),srv=await serve(m.pkg.files,'/'),errors=[],seen=[];
+try{
+ const ctx=await browser.newContext({viewport:size,deviceScaleFactor:1,serviceWorkers:'block'});
+ await ctx.route('**/*',a=>{const r=a.request(),why=admit(r.url(),srv.origin,'/',r.method());
+   if(why){errors.push(why);return a.abort();}return a.continue();});
+ await ctx.routeWebSocket('**/*',s=>{errors.push('socket');return s.close();});
+ const p=await ctx.newPage();await p.addInitScript(observePage);
+ p.on('pageerror',e=>errors.push(String(e)));p.on('console',e=>{if(e.type()==='error')errors.push(e.text());});
+ const req=p.waitForResponse(srv.url+triggered.asset);
+ await p.goto(srv.url+'?mode=live&tier=quest&seed=83&sound=0');
+ eq(sha(await(await req).body()),triggered.js);
+ await p.waitForFunction(()=>!!window.__game);await p.evaluate(()=>window.__game.ready);
+ eq(await p.evaluate(title),[true,'statue',true,0]);
+ await p.keyboard.press('Enter');await p.waitForFunction(()=>window.__game.night()?.phase==='night');
+ await p.evaluate(({commands,hz})=>{
+   const d=window.__court,g=window.__game;let i=0;
+   g.onSounds((a,b,s)=>d.session=s);
+   if(!g.source({words:'keys',read(b,s){
+     if(s!==d.session||b.steps!==i||!commands[i])throw Error('step '+i);
+     return commands[i++];
+   }}))throw Error('source');
+   d.take=k=>{
+     function to(j){d.loops[0](d.now=1000+(j+.5)*1000/hz);
+       if(g.clock().steps!==j||j!==i)throw Error('clock');}
+     const advance=end=>{while(end-i>58)to(i+58);to(end);};
+     if(k-i>120){g.setFormat({width:320,height:180});advance(k-30);g.setFormat({width:640,height:360});}
+     advance(k);
+     const n=g.night(),b=d.session.body.state;
+     const camera=d.scene.children.find(c=>c.isCamera&&c.getObjectByName('tablet'));
+     return {k,t:n.t,flag:n.effects.haze,job:n.faults,room:n.player.room,eye:camera.matrixWorld.toArray(),
+       pose:[b.x,b.z,b.yaw,b.pitch,b.eye],torch:b.torch,tablet:b.tablet};
+   };
+ },{commands:commands.slice(0,row.shots.floor),hz:m.hz});
+ for(const name of ['before','break','floor']){
+   const state=await p.evaluate(k=>window.__court.take(k),row.shots[name]);
+   const bytes=await p.screenshot({type:'png'}),rgb=await sharp(bytes).removeAlpha().raw().toBuffer();
+   eq([state.room,state.torch,state.tablet,rgb.length],['paintings',true,false,640*360*3]);
+   const hash=sha(bytes);let changed=0;
+   if(seen.length){eq(state.eye,seen[0].state.eye);eq(state.pose,seen[0].state.pose);
+     for(let i=0;i<rgb.length;i+=3)if(rgb.readUIntBE(i,3)!==seen[0].rgb.readUIntBE(i,3))changed++;}
+   seen.push({name,state,hash,bytes,rgb,changed});
+   console.log(name,state.t,state.flag,hash,changed,'of',rgb.length/3);
+ }
+ eq(errors,[]);eq(seen.map(r=>[r.state.t,r.state.flag]),[[33.25,false],[33.5,true],[37.5,true]]);
+ await ctx.close();
+}finally{await browser.close();await srv.close();}
+m.pkg.site.clean();eq(errors,[]);
+const drive=fs.statfsSync('.');
+q(drive.bavail*drive.bsize>2101248*1024+seen.reduce((s,r)=>s+r.bytes.length,1048576));
+fs.mkdirSync(out);
+for(const r of seen)fs.writeFileSync(out+'/'+r.name+'.png',r.bytes,{flag:'wx'});
+fs.writeFileSync(out+'/visit.json',JSON.stringify({release:triggered,row,inputs:digest(commands),
+ requests:srv.requests,records:seen.map(({bytes,rgb,...a})=>a)}),{flag:'wx'});
+eq(seen.map(s=>s.changed),[0,0,0]);
+console.log('R452: gallery floor did not change on 7ff90e3.');
+process.exitCode=2;

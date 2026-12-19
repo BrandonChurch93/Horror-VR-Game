@@ -120,8 +120,18 @@ export const triggered={
   "manifest": "c0be0538d247c770611c9de2ae8736a08a1f5aed97632a01093a483893980a5b",
   "files": 130
 };
+// Lead 956. Play's gallery mist and Night's picture-time hookup, in order.
+export const misty={
+  "game": "f64519601b3e7afa9841b8d2fc17d38a7c310006",
+  "tree": "baa4d5fba1273d8cf6b8c2501bbfaf75782893ea",
+  "js": "866e85641aae015104b600467a9b3cf58c72f1a68e1c536a7557167dae07feda",
+  "asset": "assets/index-rPUsL_yA.js",
+  "html": "f42969b84c06fd6da9184cb9b39566e20d39da259a93f79eb3a38ecc938bcb92",
+  "manifest": "84dfc3e7f68e8f22a408a913f6e92a20246c0e15cc55c21f380f65ad26d4fd03",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
