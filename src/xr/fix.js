@@ -504,6 +504,65 @@ export function makeFix({ scene, game }) {
     },
   };
 
+  // ---- (the lead's mails 959 and 960; R454) a straight pull is paid for by the hand's own travel. Asked of ONE stand-in
+  // slide, the amp cupboard's plug (J9); every other part on a way of its own (J9's door, J8's window and latch) is as it
+  // was: paid by where the hand is. A hand at the plug still has to hold it and be no more than `fix.slack` behind it as
+  // drawn (that tolerance is of the hand's place, as before). And now the rules count a quarter second for it only if
+  // the hand has pulled all that was counted for it so far and at least HALF of the count asked for: the tolerance of
+  // the travel is half of one count of the rules along the line (J9: 15 mm of 30), so no count is had for no travel and
+  // none can be skipped. Kept on the part for the fault as it is broken now, not for a grip:
+  //   t.job:  the night's own fault (its object in night.jobs) the rest belongs to
+  //   t.from: m along the line the count was at when the hand first took the plug in this fault, and on by what another
+  //           input counted while the hand had let go (the lead's mail 918: done, and not owed by the hand; this hand
+  //           tells `use` only while it holds); null: no grip yet. The count less this: what was counted for the hand
+  //   t.done: the stretches of the line, [from, to] in m from where the plug sits, that the hand has gone along toward
+  //           the line's end while it held; t.pull: m, all of them together. A stretch counts once: standing still,
+  //           trembling, going back, going across, a grip closed further on and the same stretch again add nothing
+  //   t.was:  m along the line the hand was at, at the asking before (null: it did not hold)
+  //   t.let:  m the count was at when the hand last let go (null: it holds, or has not held yet)
+  // When the hand lets go, the counts it was paid stay (they are the rules'), and what it pulled beyond them is dropped,
+  // from the far end of what it pulled: nothing is kept ahead for a later grip, and that stretch can be pulled again.
+  // J9: a pull of less than 15 mm earns nothing; the fault is fixed by 105 mm of pull or more, held to the end.
+  const PULLED = { J9: 'plug' };
+  const pulled = (p, t) => PULLED[p.code] === t.s.name;
+  const pull = {
+    clear(t, j) { t.job = j; t.from = null; t.done = []; t.pull = 0; t.was = null; t.let = null; },
+    // at every asking: another fault of the night's than the one kept, or one that is not broken: nothing is kept. Gives
+    // where the rules' own count (j.prog of j.secs, within the part's share of the fault) is along the line, m, and the
+    // m one count of theirs is
+    sync(t, j, length) {
+      const broken = !!j && j.fixedAt < 0, share = t.end - t.begin;
+      if (t.job !== j || (!broken && (t.from !== null || t.pull > 0))) pull.clear(t, j);
+      if (!broken || !(share > 0)) return { goal: 0, tick: 0 };
+      return { goal: Math.min(1, Math.max(0, (Math.min(1, j.prog / j.secs) - t.begin) / share)) * length, tick: (game.live.dt / (j.secs * share)) * length };
+    },
+    // what the hand pulled beyond what was counted for it is dropped, the furthest stretches first
+    trim(t, c) {
+      let over = t.pull - Math.max(0, c.goal - (t.from ?? c.goal));
+      if (!(over > 0)) return;
+      t.pull -= over; t.done.sort((a, b) => a[0] - b[0]);
+      while (over > 0 && t.done.length) { const s = t.done[t.done.length - 1], l = s[1] - s[0]; if (l <= over) { t.done.pop(); over -= l; } else { s[1] -= over; over = 0; } }
+    },
+    // the hand takes the plug: it owes from where the count is now less what was counted for it before; nothing is ahead
+    take(t, c, at) { if (t.from === null) t.from = c.goal; else if (t.let !== null) t.from += Math.max(0, c.goal - t.let); pull.trim(t, c); t.let = null; t.was = at; },
+    // the hand lets go
+    let(t, c) { pull.trim(t, c); t.let = c.goal; t.was = null; },
+    // the hand, holding, is at `at` m of the line: what it went toward the end since the asking before is pulled, where no
+    // stretch of it was pulled already
+    go(t, at) {
+      const a0 = t.was, b0 = at; t.was = at;
+      if (a0 === null || !(b0 > a0)) return;
+      let a = a0, b = b0, more = b0 - a0;
+      for (let i = t.done.length - 1; i >= 0; i--) {
+        const [x, y] = t.done[i]; if (y < a0 || x > b0) continue;
+        more -= Math.max(0, Math.min(y, b0) - Math.max(x, a0)); a = Math.min(a, x); b = Math.max(b, y); t.done.splice(i, 1);
+      }
+      t.done.push([a, b]); t.pull += Math.max(0, more);
+    },
+    // m the hand has still to pull before the rules may count once more for it (0 or less: they may)
+    owed: (t, c) => c.goal - (t.from ?? c.goal) + c.tick / 2 - t.pull,
+  };
+
   // ---- a thing on a way of its own: the hand grips its handle and takes it along. `way`: build (its shapes), place, at
   // (where the handle is at a share of the way), share (how far along the way a hand is, 0 to 1), length (m), more (for the check)
   const mover = (way) => {
@@ -514,18 +573,26 @@ export function makeFix({ scene, game }) {
         t.m = mat(GREY, 0.03); way.build(p, t);
         t.way = []; for (let k = 0; k <= 16; k++) t.way.push(way.at(p, t, k / 16));           // the handle's whole way, for the check
         Object.assign(t, { handle: [0, 0, 0], held: false, far: null, off: null, ahead: null, takes: 0, lets: 0 });
+        if (pulled(p, t)) pull.clear(t, null);
       },
       place(p, t) { way.place(p, t); t.handle = way.at(p, t, t.local); tint(t.m, t.role); },
       step(p, t, { left }, { closed, grab, full }, live) {
         const hand = left?.grip ?? null;
         t.far = hand ? far3(hand, t.handle) : null; t.off = hand ? fromWay(p, t, hand) : null;
         t.ahead = hand ? (way.share(p, t, hand) - t.local) * way.length(t) : null;             // m the hand is ahead of the handle along the way (less than 0: behind it)
-        if (t.held && (!grab || !hand || t.off > F.hold || !live)) { t.held = false; t.lets++; }
-        if (!t.held && closed && grab && hand && !full && live && t.far <= F.grip) { t.held = true; t.takes++; }
-        return t.held && t.ahead >= -F.slack;
+        // (959, 960) the plug: the rules' count along its line at this asking, and where the hand is along it, m
+        const c = pulled(p, t) ? pull.sync(t, nightJob(p.code), way.length(t)) : null, at = c && hand ? way.share(p, t, hand) * way.length(t) : null;
+        if (t.held && (!grab || !hand || t.off > F.hold || !live)) { t.held = false; t.lets++; if (c) pull.let(t, c); }
+        if (!t.held && closed && grab && hand && !full && live && t.far <= F.grip) { t.held = true; t.takes++; if (c) pull.take(t, c, at); }
+        if (c && t.held) pull.go(t, at);
+        return t.held && t.ahead >= -F.slack && (!c || pull.owed(t, c) <= 1e-9);
       },
-      drop(p, t) { if (t.held) { t.held = false; t.lets++; } },
-      state: (p, t) => ({ name: t.s.name ?? 'handle', handle: [...t.handle], way: t.way, length: way.length(t), held: t.held, far: t.far, off: t.off, ahead: t.ahead, takes: t.takes, lets: t.lets, ...way.more(p, t) }),
+      drop(p, t) { if (t.held) { t.held = false; t.lets++; if (pulled(p, t)) pull.let(t, pull.sync(t, nightJob(p.code), way.length(t))); } },
+      // (959, 960) the plug alone, for the check: `pull`: m the hand has pulled in this fault and has kept; `from`: m the
+      // count was at where the hand owes from (null: no grip yet); `owed`: m it has still to pull before the rules may count
+      // once more for it (0 or less: they may)
+      state: (p, t) => ({ name: t.s.name ?? 'handle', handle: [...t.handle], way: t.way, length: way.length(t), held: t.held, far: t.far, off: t.off, ahead: t.ahead, takes: t.takes, lets: t.lets, ...way.more(p, t),
+        ...(pulled(p, t) ? { pull: t.pull, from: t.from, owed: pull.owed(t, pull.sync(t, nightJob(p.code), way.length(t))) } : {}) }),
     };
   };
   // a leaf on an upright hinge: `hinge` m to the right of the piece's middle, lying to the right of it (`dir` 1) or to the left
