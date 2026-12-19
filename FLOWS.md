@@ -3321,3 +3321,63 @@ node tools/lib/throw-plates.mjs "$game" "$raw" "$images" "$stereo" "$solid" "$re
 5. `throw-reach.mjs` repeats each stationary drop with a fresh squeeze at five poses, including just inside and outside horizontal reach. Check the still hand before and at the squeeze. Compare the broken shapes with the intact controls. Do not infer 3D contact from the horizontal distance.
 6. `throw-blockers.mjs` tests the office throw against the actual locker and wall. Cast from each eye to distinct vertices and triangle centres of the whole and broken forms. These are geometric samples, not rendered pixel counts. `throw-sweep.mjs` checks centre segments against selected fixed surfaces of each launch room, verifies each front-face intersection and keeps a shorter ray as a control. This is not a volume sweep of the object or a test of every moving prop.
 7. `throw-plates.mjs` puts captions outside four unscaled stereo crops per page. It checks the source pixel hashes and the crops before compression, then checks the decoded JPG dimensions and bytes on replay. No relighting or cleanup of the game's prompts.
+
+## What the title says after a night (lead 945)
+
+Start with [the report comparison](kit/mail/lead-945-reports.md). These are two different tests. The clock check runs against the current source with no browser. The replay checks the exact evidence for the [pinned game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8ecbec4b6e2a602e7b6b7004517f0bd011d29b61). A match to the old run is not a pass on R450.
+
+### Check a candidate clock first
+
+```sh
+node tools/lib/report-books.mjs --clock
+```
+
+At 4 Hz the 720-second night has 2,880 possible rule times before dawn. Compute whole minutes from the integer tick number and the configured duration, not by calling the game's formatter twice. Check the last possible catch at 719.75 s separately from the 6 AM exception for a non-catch. The extra 12-second sweep is an arithmetic control for the short test, not a played night. Exit 2 on the old formatter means a wrong minute. An assertion, missing file or exception is not that result.
+
+### Reopen the saved nights
+
+Use a clean, separate checkout with the production package intact for `game`. Run at the lead checkout's root, with one heavy process at a time. To recover missing inputs, follow the sections on [nine catches](#nine-consecutive-catches-lead-926), [the office locker](#waiting-out-the-night-in-the-office-lead-928) and [the win at dawn](#reaching-6-am-with-all-three-repairs-qa-1). Keep each folder complete. Do not splice a title from one run onto the doors of another.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+loss="$w/locker-one"
+win="$w/sun320-a"
+nine="$w/catches-chain-b"
+visits="$w/title327-b"
+report="$w/reports327.json"
+pictures="$w/proof237-a"
+node tools/lib/report-read.mjs "$game" "$visits" "$loss" "$win" "$nine" "$report" --read
+node tools/lib/report-plates.mjs "$visits" "$loss" "$win" "$nine" "$report" "$pictures" --read
+node tools/lib/report-read.mjs "$game" "$visits" "$loss" "$win" "$nine" "$report" --strict
+```
+
+The reader checks the package identity, response log, local-only requests, game state, event order, report text, history and original lossless pixels. It must reject changes to copies of the evidence before accepting a receipt. Both reader modes must recompute the exact same file. Exit 0 from `--read` means that the evidence is intact. Expect exit 2 and R450 from `--strict` on the pinned game. Never change a historical receipt to make a candidate pass.
+
+### Record only what is missing
+
+Set the first five variables above. Use fresh paths for a new collection. Keep the browser, fonts, IWER 2.9.2, Sharp, ImageMagick and DejaVu Sans versions with the measurements. Use the disk guard, one command at a time, and check each exit before continuing. The picture numbers in this reproduction are historical, not numbers to send again.
+
+```sh
+base="$w/report-new"
+mkdir "$base" || exit 1
+visits="$base/visits"
+report="$base/check.json"
+pictures="$base/pictures"
+node tools/lib/report-route.mjs
+for key in edge early late; do
+  df -Pk .
+  node tools/lib/report-flat.mjs "$game" "$visits" "$key" || break
+done
+node tools/lib/report-fit.mjs "$game" "$visits" "$loss" "$win" "$nine"
+node tools/lib/report-xr.mjs "$game" "$visits"
+node tools/lib/report-xr.mjs "$game" "$visits" --cut
+node tools/lib/report-read.mjs "$game" "$visits" "$loss" "$win" "$nine" "$report" --make
+node tools/lib/report-plates.mjs "$visits" "$loss" "$win" "$nine" "$report" "$pictures" --make
+```
+
+1. `report-route.mjs` predicts a walk on seed 5. `report-page.mjs` serves the inspected files. `report-flat.mjs` sends browser input, not a position, outcome or replacement clock. The display loop is stepped. Preserve every body step and rules update even when intermediate drawings are small or skipped. The event times are game times, not real-time performance. A trusted browser event driven by a script is not a person completing QA 17.
+2. `report-evidence.mjs` compares each desktop callback with the forecast and checks a key repeat or a mouse release across the cut. Count fully coloured glyph pixels separately from antialiasing and the room visible through the title. Treat the sampled text-to-neighbour brightness ratios as descriptions of this picture, not accessibility ratings. A matching wrong time in both the report and the saved history is still wrong.
+3. `report-fit.mjs` puts the empty line and eleven retained lines on a clean title with Settings shut. `report-layout.mjs` checks individual line rectangles, frontmost elements and actual wheel travel. A layout named “scrolled” can fit without needing to scroll. These are presentation controls with no played nights or history.
+4. `report-xr.mjs` uses the left stick and the right trigger. `report-helmet.mjs` checks the held trigger through five seconds on the returned title, then a release and fresh press. The extra visit stops at the return. Compare identical rule rows and inputs up to the boundary, excluding the number of drawings. The old tag `black` is step 84, not a promise about colour: the desktop draws half a step later, held XR at the step. Test both eyes at 84, 85 and 179 and the title state at 180. The board texture, the submitted eyes and comfort in a real headset are three different things.
+5. In the two dawn archives, check the shutter on both sides of each photograph. `doors` stays in the closing scene. `words` crosses the transition and cannot establish the last visible frame. `back` stays on the title. The sheets use the first and third only. Captions sit outside the crops, with no replacement of the reported time, relighting or sharpening.
