@@ -3748,3 +3748,67 @@ node tools/lib/throw-release-plates.mjs "$w" "$w/proof243-a" --read 4
 ```
 
 For a new route, use `plan`, then `live` with only the missing name, then `read`. Keep the original and trial directories distinct. Use fresh contexts on loopback with no outside calls. These are mouse clicks on a flat screen with Quest graphics. They are not headset tests. Compare the held image with the first step of the no-click run. Match the camera, clicks, release and view in each pair. Count the actual starts of the expected sound buffer, not every Web Audio call. A played buffer does not establish audibility. The browser boundary test happens early, while the Listener is asleep. The separate four-session test is the evidence for its behaviour when awake.
+
+## One press at the ticket desk (lead 952)
+
+This is the [R455 comparison](kit/mail/lead-952-bell.md). Test three different things: what the Listener responds to, what the guard's browser schedules, and where the game places that sound. Do not count the simulation pulse as another bell strike. Do not infer loudness, headset performance or a change to the public site.
+
+### Replay the saved visits
+
+Use Bash from the lead checkout. Keep the [earlier QA 8 failure](#what-gives-the-guard-away-lead-935) and its original audio and route records. These paths are local, not files in a fresh clone. The following checks read the saved visits and rebuild the comparisons in memory. Run one check at a time.
+
+```bash
+w=out/work
+old="$w/trial330"; new="$w/trial334"
+a="$w/bell334-old"; b="$w/bell334-new"
+u="$w/live334-old"; v="$w/live334-new"
+summary="$w/witness334.json"
+ids=(N27-lure-on N27-lure-off N8-lure-on N8-lure-off N27-repeat)
+node tools/lib/comfort-release.mjs "$old"
+node tools/lib/comfort-release.mjs "$new"
+node tools/lib/noise-live.mjs "$old" "$a-route.json" "$a-audio.json" "$u" read "${ids[@]}"
+node tools/lib/noise-live.mjs "$new" "$b-route.json" "$b-audio.json" "$v" read "${ids[@]}"
+node tools/lib/ring-witness.mjs "$a" "$b" "$u" "$v" "$summary" read
+node tools/lib/noise-plates.mjs "$summary" "$w/proof244-a" bell read
+```
+
+### Collect a new comparison
+
+Use the [production build instructions](#checking-the-sound-worker-in-the-packaged-game-lead-948) with the two clean game commits named in [comfort-release](tools/lib/comfort-release.mjs): `packed` at fc1b7bc and `rung` at 74c8f2e. Check the full commits and trees. No untracked Film textures, distance table or stale output in either package. The two builds must have the same worker and assets apart from the index and game script. Use the lead tools, not the copy of the tools inside either game.
+
+Set fresh values for `a`, `b`, `u`, `v`, `summary` and `sheets` directly under `out/work`. The two pinned inputs are the exact unmodified controls from lead 935. Check available storage and the single-job slot before each test. The schedule test uses a suspended Web Audio context and does not render a mix.
+
+```bash
+check_bell() {
+  local release=$1 dir=$2 prefix=$3 visits=$4 test_id op
+  local args=("$release" "$dir" "$w/heard317-a.json" "$w/audio317-a.json" "$prefix")
+  for op in route audio order; do
+    node tools/lib/ring-check.mjs "${args[@]}" "$op" || return 1
+  done
+  for test_id in "${ids[@]}"; do
+    node tools/lib/noise-live.mjs "$dir" "$prefix-route.json" "$prefix-audio.json" "$visits" live "$test_id" || return 1
+  done
+  node tools/lib/noise-live.mjs "$dir" "$prefix-route.json" "$prefix-audio.json" "$visits" read "${ids[@]}"
+}
+check_bell packed "$old" "$a" "$u" &&
+check_bell rung "$new" "$b" "$v" &&
+node tools/lib/ring-witness.mjs "$a" "$b" "$u" "$v" "$summary" &&
+node tools/lib/noise-plates.mjs "$summary" "$sheets" bell
+```
+
+On interruption use `read` on the existing receipts first. Run `live` only for a missing visit. The older side must reproduce the duplicate start in the listed order; reproducing the failure is not a pass for that game. The repaired side must keep the desk position in both orders, let a lone pulse work, and preserve the separate radio switch and loop. The two games must agree on the command stream, rules, Listener, player view and saved screenshot pixels for the same input.
+
+Check the early repeat separately. On seed 2 the Listener has not woken yet. A press just before the bell resets must give no pulse and no new strike. Press again on the very next rules update: require both. Use the paired seed 4 visits, not the repeat visit, to check the Listener's response. In each pair the guard makes the same turn with or without E. For the radio, continue until the first update after the loop ends. Count native starts by buffer fingerprint; report late updates and any prior dropped voices separately from the test interval.
+
+The audio clock continues while the test driver holds the picture. For the long wait between bell presses and the tail of the radio test, the driver gives each reduced-size batch at least its duration in wall time. It retains the same update numbers, input and final full-size frames. The witness checks each wait and requires the dropped-voice counter to stay flat from the moment the guard is ready at the object through the final update. The original radio-on recording predates the pacing change and passed this same counter check.
+
+Keep a failed visit outside the accepted set. In this run the first radio-off control is in `out/work/live334-burst-old`. The counter rose by four after the comparison view. Compare the entire trace and the non-audio fields of every frame with the paced recording in `live334-old`, including the original PNG hashes. This distinguishes a test under an accelerated clock from a claim about what a player would hear.
+
+Test the negative control as well. These two commands independently repeat the eleven spatial cases, checking native starts, their buffers and points against the saved order records. Run them separately. Exit 2 is the expected rejection of the first game, not a successful sound check. Require exit 0 for the second.
+
+```bash
+node tools/lib/ring-check.mjs packed "$old" "$w/heard317-a.json" "$w/audio317-a.json" "$a" order strict
+node tools/lib/ring-check.mjs rung "$new" "$w/heard317-a.json" "$w/audio317-a.json" "$b" order strict
+```
+
+A fresh Chromium run may fetch the exact same modules in a different order. For the audio and order receipts only, the repeat check compares every complete network response, including duplicates. If the order changed, it restores that list to its saved order in memory and requires the full original SHA-256. It never rewrites the original receipt or changes the sequence of sound starts, positions, updates or inputs. A difference anywhere else is a failed repeat, not an expected rejection of the original game.

@@ -8,17 +8,20 @@ import {gzipSync,gunzipSync} from 'node:zlib';
 import {chromium} from 'playwright-core';
 import sharp from 'sharp';
 import {observePage,title} from './statue-light-frame.mjs';
-import {serve,admit,entry,worker,missing} from './static-night-package.mjs';
-import {js,sha,digest} from './locker-night.mjs';
-import {lab,name,plan,sample,calibrate,close} from './noise-route.mjs';
+import {serve,admit,entry as firstEntry,worker as firstWorker,missing} from './static-night-package.mjs';
+import {bundled} from './packed-bank-observe.mjs';
+import {js as firstScript,sha,digest} from './locker-night.mjs';
+import {lab,name,plan,sample,calibrate,close,player} from './noise-route.mjs';
 import {paired} from './noise-hearing.mjs';
-import {tap,checkPCM,chrome,flags,relevant} from './noise-speakers.mjs';
+import {tap,checkPCM,chrome,flags,relevant,installed} from './noise-speakers.mjs';
 import {attach,collect} from './noise-page.mjs';
 
 const eq=assert.deepEqual,plain=x=>JSON.parse(JSON.stringify(x)),wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
 const [dir,pairs,audio,out,op,...names]=process.argv.slice(2);
 eq(dirname(resolve(out)),resolve('out/work'));assert(['live','read'].includes(op));
-const m=await lab(dir),{hz,period,pkg}=m,source=JSON.parse(read(pairs)),speakers=JSON.parse(read(audio));
+const source=JSON.parse(read(pairs)),speakers=JSON.parse(read(audio)),release=installed(source.pin);
+const m=await lab(dir,release),{hz,period,pkg}=m;
+const entry=release?.asset??firstEntry,js=release?.js??firstScript,worker=release?bundled:firstWorker;
 const pins={pin:m.pin,pairs:sha(read(pairs)),audio:sha(read(audio))};
 eq([m.pin,m.pin,pins.pairs],[source.pin,speakers.pin,speakers.pairs]);eq(source.rows.map(x=>x.f),m.cases);
 const size={width:1280,height:720}, watch=[...new Set(Object.values(speakers.index).map(p=>p.n))];
@@ -26,10 +29,43 @@ const work=new Map();
 for(const row of source.rows){
   if(!['N8-lure','N27-lure','N10-throw','N7-throw','N18-knock','N31-knock'].includes(name(row.f)))continue;
   for(const on of [true,false])work.set(name(row.f)+(on?'-on':'-off'),{row,on});
+  if(release&&name(row.f)==='N27-lure')work.set('N27-repeat',{row,on:true});
 }
 assert(names.length&&names.every(v=>work.has(v))&&new Set(names).size===names.length);
 
+// Reach the ticket desk *before* the Listener wakes. Use actual E presses
+// at the desk, including the two neighbouring ticks at the end of rest.
+// No change of seed within a visit, game clock, cooldown, or input state.
+function repeated(id,row){
+  const {f,cal}=row,a=plan(m,f),query={mode:'live',tier:'quest',seed:2};
+  eq(calibrate(m,a),cal);
+  const t=player(m,f,query.seed,true),{dt,hand}=m.data.rules;
+  assert(t.c.wakeAt>cal.time+hand.lure.N27+hand.lureRest);
+  t.reach(a);
+  const base=t.b.steps,hit=base+period,rest=(hand.lure.N27+hand.lureRest)/dt;
+  const arrive=hit+rest*period;
+  assert(Number.isInteger(rest)&&rest>2);
+  for(let n=0;n<=rest;n++){
+    const use=n===0||n>=rest-1,accepted=n===0||n===rest;
+    for(const cmd of use?a.action:a.control)t.step(cmd);
+    eq(t.n.sounds.filter(e=>e.what==='lure'),accepted?[cal.event]:[]);
+    eq(t.c.awake,false);
+  }
+  eq(t.commands.length,arrive);
+  const frames=[];
+  const at=(label,k,next=null,picture=false)=>frames.push({label,k,next,picture});
+  at('keys',base-period,'keys');
+  at('ready',base,'down',true);at('pressed',base+1,'up');
+  at('first',hit);
+  at('early',arrive-period*2,'down');at('earlyDown',arrive-period*2+1,'up');
+  at('refused',arrive-period,'down');at('againDown',arrive-period+1,'up');
+  at('again',arrive,null,true);
+  const header={id,...pins,query,size,frames,watch,base,hit,arrive,index:f.i,
+    commands:digest(t.commands),trace:digest(t.trace)};
+  return {id,t,on:true,row,header,frames,a};
+}
 function route(id){
+  if(id==='N27-repeat')return repeated(id,work.get(id).row);
   const {row,on}=work.get(id),{f,window:w,cal}=row,a=plan(m,f);
   const toss=f.how==='throw',knock=f.how==='knock',radio=f.code==='N8';
   eq(calibrate(m,a),cal);
@@ -73,7 +109,7 @@ function route(id){
   at('sound',hit,'route');
   at('turn',hit+period,null,false);
   at('incoming',arrive-2*period,null,true);
-  at('near',arrive-period);
+  at('near',arrive-period,null,on||!!release&&f.how==='lure');
   at('answer',arrive,null,true);
   if(radio){at('last',hit+after-period,null,false);at('over',hit+after,null,false);}
   assert(frames.every((v,i)=>!i||v.k>frames[i-1].k));
@@ -119,6 +155,34 @@ async function visit(browser,p){
     await page.evaluate(attach,{...size,index,commands:t.commands,watch,hz});
     console.log('walk',id,'seed',query.seed,'base',header.base,'hit',header.hit);
     for(const {label,k,next,picture} of frames){
+      // In a long wait, sending a dozen seconds in one browser task can
+      // fill the real-time voice pool even in the no-press control. Keep
+      // stopAt's drawing sizes, frame times and step batches. Give the
+      // audio clock at least as much time as those simulated steps take.
+      if(release&&(label==='last'||label==='early')){
+        r.wait=await page.evaluate(async ({k,hz,size})=>{
+          const g=window.__game,d=window.__court,first=g.clock().steps;
+          const end=k-30,at=performance.now();
+          if(k-first<=120)throw Error('not a long wait');
+          g.setFormat({width:256,height:144});
+          let prev=first;
+          while(prev<end){
+            const goal=Math.min(end,prev+58);
+            const until=performance.now()+1000*(goal-prev)/hz;
+            const ms=1000+(goal+.5)*1000/hz;
+            if(ms<=d.now)throw Error('wait out of sequence');
+            d.loops[0](d.now=ms);
+            if(g.clock().steps!==goal)throw Error('missed step during wait');
+            while(performance.now()<until)
+              await new Promise(done=>setTimeout(done,Math.ceil(until-performance.now())));
+            prev=goal;
+          }
+          g.setFormat(size);
+          return {first,end,ms:performance.now()-at};
+        },{k,hz,size});
+        assert(r.wait.ms>=(r.wait.end-r.wait.first)*1000/hz);
+        console.log('Paced wait',id,r.wait);
+      }
       const state=await page.evaluate(k=>window.__court.stopAt(k),k);
       const f={label,state};r.frames.push(f);
       if(picture){
@@ -165,20 +229,69 @@ function sameRule(actual,expected){
   }
   eq(q,expected);return count;
 }
+async function verifyRepeated(p,z,raw){
+  const {header:h,row,frames,id}=p,{trace:tr,native:nat,facts}=z;
+  const key='lure.N27.start',k=key=>Math.ceil(key/period);
+  const target=digest(speakers.index[key]);
+  const per=speakers.rows.find(x=>x.on&&x.id==='N27-lure').played[key];
+  assert([1,2].includes(per));
+  eq(tr.screens,['night']);
+  eq(tr.changes,[[0,'route',-1],[h.base-period,'keys',-1]]);
+  eq(tr.inputs,Array.from({length:h.base-period},(_,i)=>i));
+  const downs=[h.base,h.arrive-2*period,h.arrive-period];
+  eq(tr.events.map(v=>v.slice(0,4)),downs.flatMap(i=>[['keydown','KeyE',true,i],['keyup','KeyE',true,i+1]]));
+  const steps=[h.hit,h.arrive].map(k);
+  eq(tr.signal,steps.map(i=>({t:(i-1)*m.data.rules.dt,events:[row.cal.event]})));
+  eq(tr.pulses.filter(v=>v.cues.length).map(v=>[v.k,v.cues]),steps.map(i=>[i,row.route.cues]));
+  const matched=nat.starts.filter(v=>digest(nat.buffers[v.buffer])===target);
+  eq(matched.map(v=>v.step),steps.flatMap(i=>Array(per).fill(i)));
+  eq(new Set(matched.map(v=>v.id)).size,2*per);
+  for(const v of matched){
+    checkPCM(nat.buffers[v.buffer]);eq([v.loop,v.rate,v.state],[false,1,'running']);
+  }
+  eq(relevant(facts.played),{[key]:per*2});
+  eq([facts.on,facts.made,facts.context,facts.missing,facts.unknown,facts.steps,facts.earSteps],
+    [true,true,'running',[],[],tr.rules.length,tr.rules.length]);
+  eq(z.frames.length,frames.length);
+  const readAt=l=>z.frames.find(f=>f.label===l).state;
+  for(const [i,stamp] of frames.entries()){
+    const f=z.frames[i],s=f.state;
+    eq([f.label,s.k,s.clock.steps,s.phase,s.item.code,s.torch,s.brain,s.audio.steps],
+      [stamp.label,stamp.k,stamp.k,'night','N27',true,false,k(stamp.k)]);
+    eq(s.t,tr.rules[k(stamp.k)-1][1]);
+    eq(s.audio.played,s.k<h.hit?{}:{[key]:per*(s.k===h.arrive?2:1)});
+    if(downs.includes(s.k)){eq(s.prompt,row.cal.offer);eq(s.print.length,1);}
+    if(stamp.picture){
+      eq(f.path,id+'-'+stamp.label+'.jpg');
+      const bytes=read(join(out,f.path));eq(sha(bytes),f.hash);
+      const info=await sharp(bytes).metadata();eq([info.width,info.height,info.format],[1280,720,'jpeg']);
+    }else assert(!f.path);
+  }
+  const results=['first','refused','again'].map(l=>[readAt(l).t,readAt(l).audio.played[key]]);
+  eq(results.map(a=>a[0]),[row.cal.time,row.cal.time+m.data.rules.hand.lureRest,
+    row.cal.time+m.data.rules.hand.lureRest+m.data.rules.hand.lure.N27]);
+  eq(readAt('first').audio.dropped,readAt('ready').audio.dropped);
+  eq(readAt('again').audio.dropped,readAt('early').audio.dropped);
+  console.log('verified',id,'callbacks',tr.rules.length,'press results',JSON.stringify(results),
+    'signals',tr.signal.length,'voice IDs',matched.map(v=>v.id),'prior and total drops',
+    [readAt('ready').audio.dropped,facts.dropped],'receipt',sha(raw));
+}
 async function verify(p){
   const {header,id,t,on,row,frames,a}=p,{f}=row,raw=read(file(id)),z=JSON.parse(gunzipSync(raw));
   const {trace:tr,native:nat,facts}=z,tx=f.how==='throw',use=f.how==='lure';
   eq(z.header,plain(header));eq(z.title,[true,'statue',true,0]);eq(z.script,js);
   eq(z.info,{...header.query,commit:m.pin.game.slice(0,7)});eq(z.errors,[]);
-  eq(z.workers,[worker]);eq(z.failed,[[missing,'net::ERR_ABORTED']]);
-  eq(z.requests.filter(q=>q.status!==200).map(q=>q.key),[missing]);
+  eq(z.workers,[worker]);eq(z.failed,release?[]:[[missing,'net::ERR_ABORTED']]);
+  eq(z.requests.filter(q=>q.status!==200).map(q=>q.key),release?[]:[missing]);
+  if(release)eq(z.requests.filter(q=>q.key===worker).map(q=>q.hash),[pkg.files.get(worker).hash]);
   eq(z.requests.filter(q=>q.key===entry).map(q=>q.hash),[js]);
   for(const q of z.requests){
     eq([q.method,q.rejected],['GET',null]);
-    if(q.key!==missing)eq(q.hash,pkg.files.get(q.key).hash);
+    if(release||q.key!==missing)eq(q.hash,pkg.files.get(q.key).hash);
   }
   eq(tr.rules.length,t.trace.length);let floats=0;
   for(const [i,rule] of tr.rules.entries())floats+=sameRule(rule,plain(t.trace[i]));
+  if(id==='N27-repeat')return verifyRepeated(p,z,raw);
   const expected=speakers.rows.find(x=>x.on===on&&x.id===name(f));
   // The rushed walk and real-time Web Audio clock are not in lockstep.
   // Retain prior voice-cap drops. Require no new drops on the trigger or

@@ -80,8 +80,18 @@ export const carried={
   "manifest": "5571afbd0705b173d8e0d26eb43f635fa31483925d1059dda1c00c1bb2fc891d",
   "files": 130
 };
+// Lead 952. A single bell strike. No alteration to the previous controls.
+export const rung={
+  "game": "74c8f2e67c3cc9c91c602ac287be085a415629a6",
+  "tree": "47be43566c4b93babf8cbd4d274d8f431a3ac2e2",
+  "js": "c2805800fa3dc1a9fb3f27750ba675771a6b13807c5c29ff52360f3898b71565",
+  "asset": "assets/index-D6d9gfNO.js",
+  "html": "95c40a13ba2f1b31677863399c7137eaac5a446606df24e3048d5137fa6069ba",
+  "manifest": "c2fc4a4d312449e0daf6e4e37cca9a41355296cd92edd0dee545be2e9968d30a",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

@@ -11,7 +11,11 @@ import {sha,digest} from './locker-night.mjs';
 import {serve,admit,media} from './static-night-package.mjs';
 import {lab,name,plan,calibrate} from './noise-route.mjs';
 import {paired} from './noise-hearing.mjs';
+import {packed,rung} from './comfort-release.mjs';
 const eq=assert.deepEqual;
+// The earlier recording still uses the strict original-package reader.
+// Do not accept arbitrary directories or build identifiers in the new path.
+export const installed=pin=>[packed,rung].find(v=>v.game===pin.game)??null;
 export const chrome=process.env.CHROME||join(homedir(),'.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 export const flags=['--hide-scrollbars','--mute-audio','--disable-background-timer-throttling',
   '--disable-renderer-backgrounding','--disable-gpu-shader-disk-cache','--disk-cache-size=1','--media-cache-size=1'];
@@ -101,9 +105,19 @@ async function browserTest({map,rules,inputs}){
   const bank=makeBank(),t=window.__tap;
   t.names=new Map(bank.names.filter(n=>/^(knock|land|lure)\./.test(n)).map(n=>[bank.get(n),n]));
   const results=[];
-  for(const {id,on,frames} of inputs){
+  for(const {id,on,frames,placement=false} of inputs){
     const ctx=new OfflineAudioContext(2,1,bank.rate);
-    const core=makeSound(ctx,{map,rules,bank});
+    const core=makeSound(ctx,{map,rules,bank,beds:!placement});
+    // Dedicated order trials only. A single stationary ear; no environmental
+    // beds or other moving voices. Observe each actual spatial calculation.
+    const points=[];
+    if(placement){
+      const hear=core.places.hear;
+      core.places.hear=function(ear,x,z,shut){
+        const value=hear.call(this,ear,x,z,shut);
+        points.push([t.step,x,z]);return value;
+      };
+    }
     const first=t.starts.length,loop=[];
     for(const frame of frames){
       t.step=frame.n;core.step(frame.list,frame);
@@ -111,17 +125,19 @@ async function browserTest({map,rules,inputs}){
     }
     const {played,missing,dropped,unknown}=core.facts();
     results.push({id,on,first,last:t.starts.length,played,missing,dropped,unknown,loop});
+    if(placement)results.at(-1).points=points;
     // Intentionally never call startRendering(). This check is of the
     // schedule, not of loudness, the mix or what comes out of a headset.
   }
   return {results,...await t.result()};
 }
-async function probe(m,inputs){
+export async function probe(m,inputs){
   const files=new Map();
   const add=(p,b)=>files.set(p,{b,hash:sha(b),type:media(p)});
   add('index.html',Buffer.from('<!doctype html><link rel="icon" href="data:,"><title>Museum QA</title>'));
   const mods=['core','synth','bank','engine','place','numbers','wav','table',
     'cues/player','cues/rooms','cues/world','cues/music','cues/creatures'];
+  if(installed(m.pin))mods.push('bank-make');
   for(const p of ['src/core/random.js',...mods.map(k=>'src/audio/'+k+'.js')])add(p,m.pkg.site.read(p));
   const server=await serve(files,'/'),errors=[];let browser;
   try{
@@ -141,7 +157,7 @@ async function probe(m,inputs){
   }finally{await browser?.close();await server.close();}
 }
 export async function speakers(dir,pairs){
-  const bytes=readFileSync(pairs),saved=JSON.parse(bytes),m=await lab(dir);
+  const bytes=readFileSync(pairs),saved=JSON.parse(bytes),m=await lab(dir,installed(saved.pin));
   eq(saved.pin,m.pin);eq(saved.rows.map(r=>r.f),m.cases);
   const inputs=saved.rows.flatMap(r=>[feed(m,r,true),feed(m,r,false)]);
   const {results,buffers,starts,stops,...meta}=await probe(m,inputs);
