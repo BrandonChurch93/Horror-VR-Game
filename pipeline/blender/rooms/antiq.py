@@ -114,6 +114,17 @@ KEYW, KEYH = 0.009, 0.015          # half the width and half the height of the k
 LOW, HIGH = 0.020, 0.0425          # how far the bottom edge and the top edge of the key's leaning face stand before the post's front (metres)
 MARK = (0.12, 0.05, 0.012)         # the night's flat mark of a listed fault: along the wall, upright, off the wall (metres). The game's own numbers, read from src/game/things.js (MARK.fault) on Dec 15, 2026; wall_cases() holds the key to them
 TELL = (FRONT, KEY_AT[1], KEY_AT[2])   # the night's red tell-tale: a flat mark on the post's front, behind the key (R363)
+# A second, fixed tell-tale of fault J7 (request R453: the lead's mail 957c of Dec 19, on finding 283 of the Play
+# settings builder). From the place where the hand works the door, the free stile of the open leaf stands between the
+# eye and the mark behind the key. So the night draws that mark once more, small, on the front of the stile at the
+# doorway's NORTH side, the hinge side (wall_cases, "S": the front 3 cm of a board 4 cm wide), at the key's height.
+# The leaf hangs on that side and never comes north of its hinge line, so its wood cannot stand before both marks.
+# The room gives the place only (`lens` in the fault's line of OWN_THINGS: [x, up, z] in map metres as `tell`, the
+# middle of the mark on the stile's front, facing as `face` says): nothing is built for it, no piece and no built
+# file changes, and it gives no light. The mark behind the key and the key stay as they are.
+STILE = 0.04                       # the width of the stile at the doorway's north side: the carcass's board (wall_cases checks it)
+LENS_MARK = (0.03, MARK[1], MARK[2])   # the second mark as the lead gave it: along the wall, upright, off the wall (metres); the last two are MARK's
+LENS = (FRONT, KEY_AT[1], J7Z - HALF - STILE / 2)   # its middle: on the stile's front, half way across the stile, at the key's height
 # The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J7. `tell` and `face`:
 # where the tell-tale goes and the way the case's front faces there (west, into the room). `move`: the two parts
 # the hand moves, in the order of the job ("Swing the case door shut and turn the key"). Each is a turn in degrees
@@ -124,7 +135,7 @@ TELL = (FRONT, KEY_AT[1], KEY_AT[2])   # the night's red tell-tale: a flat mark 
 # 1.25 m over the floor (given in the built, shut frame and turned by `from`), for the key the middle of its face.
 _g = (PLAY + LEAF_W - 0.02, 1.25 - HINGE[1], -PIN)
 _c, _s = math.cos(math.radians(-SWING)), math.sin(math.radians(-SWING))
-OWN_THINGS = ({'code': 'J7', 'tell': list(TELL), 'face': [-1, 0],
+OWN_THINGS = ({'code': 'J7', 'tell': list(TELL), 'face': [-1, 0], 'lens': list(LENS),
                'move': [{'body': 'case_door', 'kind': 'turn', 'axis': 'y', 'from': -SWING, 'to': 0.0,
                          'grip': [round(_g[0] * _c + _g[2] * _s, 4), round(_g[1], 4), round(-_g[0] * _s + _g[2] * _c, 4)]},
                         {'body': 'case_key', 'kind': 'turn', 'axis': 'z', 'from': 0.0, 'to': 90.0, 'grip': [0.0, 0.0, round((LOW + HIGH) / 2, 4)]}]},)
@@ -534,6 +545,10 @@ def wall_cases(R, f):
         'the key (LOOSE) and the tell-tale (OWN_THINGS) lie on the front of the post beside the doorway, the tell-tale behind the key'
     assert KEYW + 0.002 <= MARK[0] / 2 and KEYH + 0.004 <= MARK[1] / 2 and LOW > MARK[2] + 0.004 and LOW < HIGH, \
         'the key (LOOSE), upright, lies inside the outline of the tell-tale behind it and its face stands 8 mm or more before the mark\'s face'
+    assert abs(STILE - board) < 1e-9 and abs(LENS[0] - x0) < 1e-9 and abs(LENS[1] - KEY_AT[1]) < 1e-9 and LENS_MARK[2] <= MARK[2] \
+        and da - board + LENS_MARK[0] / 2 <= LENS[2] <= da - LENS_MARK[0] / 2 and LENS[2] + LENS_MARK[0] / 2 < HINGE[2] \
+        and base < LENS[1] - LENS_MARK[1] / 2 and LENS[1] + LENS_MARK[1] / 2 < top - 0.06, \
+        'the second tell-tale of fault J7 (OWN_THINGS, `lens`) lies on the front of the stile at the doorway\'s north side, at the key\'s height, north of the hinge line'
     assert LEAF <= 0.03 and LEAF_W < db - da and LEAF_H < top - 0.06 - base, 'the door (LOOSE), shut, lies in the doorway, in the front of the case'
     # along z: B a board or upright (full), G a glazed bay, S a stile (the front 3 cm only), D the doorway (a bay with no glass)
     zs = [z0, z0 + board, da - board, da, db, z0 + board + bay, z0 + 2 * board + bay, z1 - 2 * board - bay, z1 - board - bay, z1 - board, z1]
