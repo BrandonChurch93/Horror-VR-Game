@@ -251,8 +251,18 @@ export const approach={
   "manifest": "13702f15dc4d0e09e7eb1562ce6d195365051a753e17243b70478d15bc597acd",
   "files": 130
 };
+// Night 200. The last isolated neck trial, never a replacement for B's walk.
+export const approachC={
+  "game": "cb4daa3d17283a49e7b1e6254dd0c1cdd398a62c",
+  "tree": "1307993616cf87f268f5edc9e25bbf89ad2b3098",
+  "js": "0e16e945fa43da223c696d7c5fd3f0e70c8e42208a6e5a8e26c608d654501481",
+  "asset": "assets/index-Bq1u7Kri.js",
+  "html": "18a695669af024bdcc14216ee663bbfdc51970faec325db3f4884fb8349a0df3",
+  "manifest": "2d02ba48baf1c10154cb7acc52b227815ba973fe9b9d372e25b49bd50b607ec2",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

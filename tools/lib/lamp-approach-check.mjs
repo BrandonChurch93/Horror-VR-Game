@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync as read,writeFileSync as write} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {approach,clearance,inspectBuild} from './comfort-release.mjs';
+import {approach,approachC,clearance,inspectBuild} from './comfort-release.mjs';
 import {readVisit} from './lamp-clear-read.mjs';
 import {run,schedule} from './lamp-clear-plan.mjs';
 import {hit,modes} from './lamp-jaw-route.mjs';
@@ -20,11 +20,16 @@ export function builds(old,trial){
   const a=inspectBuild(old),b=trial?inspectBuild(trial):null;
   eq(a.summary.game,clearance.game);
   if(b){
-    eq(b.summary.game,approach.game);
+    // C starts one records commit later. Each trial has its own parent,
+    // but both must differ from the same playable game in just two files.
+    const c=b.summary.game===approachC.game;
+    if(!c)eq(b.summary.game,approach.game);
+    const baseline=c?'HEAD^^^':'HEAD^^';
     const {git,read:bytes}=b.site;
-    eq(git('rev-parse','HEAD^^'),a.summary.game);
+    eq(git('log','-1','--format=%P'),c?'248c960d71b5c85c693cbad73fa02bac858a4a0a':'d599d1ac20d29f90b4df5171cb8bef23ba7c2d3c');
+    eq(git('rev-parse',baseline),a.summary.game);
     eq(git('diff','--name-only','HEAD^','HEAD').split('\n'),files);
-    eq(git('diff','--name-only','HEAD^^','HEAD','--','data','src','public','pipeline',
+    eq(git('diff','--name-only',baseline,'HEAD','--','data','src','public','pipeline',
       'config','package.json','package-lock.json','index.html','vite.config.js').split('\n'),files);
     const game=a.site.read(files[1]).toString();
     eq(game.split('creatures.place(drawn);').length,2);

@@ -226,7 +226,7 @@ export function cameraView(a,f){
 // R475. Count only surfaces along actual in-frame rays, never points
 // behind the viewer. Both passes use the recorded projection. The second
 // pass changes only the CPU clipping threshold, not the player's lens.
-export function nearLoss(a,lens,xr=false,approach=false){
+export function nearLoss(a,lens,xr=false,approach=false,observe){
   const {camera,view,near,viewport:[x,y,w,h]}=lens,cam=new PerspectiveCamera();
   // A submitted eye has its own projection. Coordinates, mask and
   // witnesses below are local to that viewport, even in the right eye.
@@ -268,6 +268,10 @@ export function nearLoss(a,lens,xr=false,approach=false){
   };
   // Equal totals or bounding rectangles can conceal a different hole.
   assert(surface.front<=surface.projected);
+  // Some approach poses have no in-frame head at all. Expose the same
+  // ray-checked, clipped, eye-local mask to the mouth test. No change
+  // to the stored clearance report or the second, unclipped projection.
+  if(observe)observe(actual,parts.map(p=>p.name),parts.map(p=>framing(p.values,cam)));
   return {at,removed,surface,summary:{lost,counts,extent:lost?[left,top,right,bottom]:null,unclipped,clipped}};
 }
 

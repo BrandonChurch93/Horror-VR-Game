@@ -4797,3 +4797,34 @@ qa lamp-approach-plates "${fresh[@]}" "$w/replay350-sheets" read
 - [The independent triangle test](tools/lib/lamp-approach-starts.mjs) uses the camera of that eye. A vertex less than 50 mm ahead is not necessarily less than 50 mm away. Check radial distance to the mesh, whether the eye is inside it and whether a front face intrudes into the part of the lens that would actually be drawn. Keep a part outside the field of view in the depth record. Do not count it as a missing pixel.
 - [Neighbouring timings](tools/lib/lamp-approach-routes.mjs) are model runs at 320 × 180, not extra browser visits. The default reconstruction must reproduce the recorded flat control's camera and poses. The additional `--at-step` run uses the same flat lens with no interpolation. It is not either recorded headset eye. `Angle` reports the surface test; `Route` also flags any head vertex behind the plane, even outside the picture. A successful read can report faults.
 - Recheck the [earlier crouch](#reading-the-saved-runs), four-height and standing sweeps, short standing starts, nine model replays and interrupted resets. They do not replace the unmodified standing walk. Before any adoption, record that walk with `lamp-jaw-live` on all three players as in [the standing catch](#replaying-the-standing-catch), then use `qa lamp-clear-control --approach standing "$old" "$new" "$w/jaw349" "$w/jaw350"`. Require every saved pose, lens, cue and picture to match. Test Film determinism, balance and the browser smoke paths on the same isolated tree before taking any game change.
+
+## The first open mouth in each eye
+
+Use [the original run and the two isolated trials](kit/mail/lead-969-onset.md), not an arbitrary new checkout. The [previous comparison](#the-lamplighters-last-steps) asks whether a head is still in the picture. The [opening check](tools/lib/lamp-approach-onset.mjs) asks whether an opening that was there is still there, in that same eye at that same step. A pass on the first question does not answer the second.
+
+From the repository root, with the saved local visits and their original builds, read rather than recapture:
+
+```bash
+set -euo pipefail
+w=out/work
+qa(){ node "tools/lib/$1.mjs" "${@:2}"; }
+base=("$w/trial349" "$w/run350-old")
+b=("${base[@]}" "$w/trial350" "$w/run350-new")
+c=("${base[@]}" "$w/trial351" "$w/run351-new")
+for tree in trial349 trial350 trial351; do qa comfort-release "$w/$tree"; done
+qa lamp-clear-control --approach standing "$w/trial349" "$w/trial350" "$w/jaw349" "$w/jaw350"
+qa lamp-approach-onset read "${b[@]}" "$w/run350.json" "$w/jaw350" "$w/onset351.json"
+qa lamp-approach-sequence read "$w/proof261-a" "${b[@]}" "$w/jaw350" "$w/onset351.json"
+qa lamp-approach-check read "${c[@]}" "$w/run351.json"
+qa lamp-approach-onset read "${c[@]}" "$w/run351.json" --crouch-only "$w/onset351C.json"
+qa lamp-approach-sequence read "$w/proof261-c" "${c[@]}" --crouch-only "$w/onset351C.json"
+qa lamp-approach-check lenses "$w/trial351" "$w/run351-new"
+qa lamp-approach-routes "$w/trial351" "$w/run351-new" --lenses
+qa lamp-approach-routes "$w/trial351" "$w/run351-new" --lenses --at-step
+```
+
+- The two releases are pinned separately. Each changes the same two game files relative to the playable control. Neither is a successor to the other. Never use the standing run from B as a standing run from C.
+- `read` reconstructs the report from recorded views and compares every byte. A successful read may reproduce a fault. For new evidence use `write` in the pair check, then `store` instead of `read` in the opening and picture tools, with unused names directly under `out/work`. Work in sequence. Never overwrite the inputs.
+- For the decision, replace `read` with `require` in an **opening** command. It must stop on any lost opening, then on a failed head or motion condition, then on a missing standing visit. An early rejection may use `--crouch-only`; it cannot pass. For a candidate that survives, the separate original-versus-trial standing comparison, wider coverage and browser checks are still mandatory.
+- Count columns where the front surface runs from head through the dark interior to lower lip without a gap. Work in the local viewport for each eye. An interior off screen is not the same as one hidden behind another surface. A projected opening does not establish contrast or recognition. Only saved full-size frames have a colour comparison. The smaller intervening views establish a sampled pose, not a recorded full-size screen.
+- Offset 0 starts the catch; +27 is the impact view. Compare horizontal retreat to motion in three dimensions and the changing distance from head to eye. A crouching guard can move even while the creature retreats. Keep the original inputs, lens, near plane, exposure, light and sound schedule.
