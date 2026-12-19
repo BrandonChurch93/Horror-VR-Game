@@ -523,8 +523,12 @@ export function makeFix({ scene, game }) {
   // When the hand lets go, the counts it was paid stay (they are the rules'), and what it pulled beyond them is dropped,
   // from the far end of what it pulled: nothing is kept ahead for a later grip, and that stretch can be pulled again.
   // J9: a pull of less than 15 mm earns nothing; the fault is fixed by 105 mm of pull or more, held to the end.
-  const PULLED = { J9: 'plug' };
-  const pulled = (p, t) => PULLED[p.code] === t.s.name;
+  // (the lead's mail 961; R454) the same is asked of the amp cupboard's stand-in door: the hand's own swing around the
+  // hinge. Its line is the arc of its handle: m along it are the angle around the hinge times the handle's arm, so going
+  // toward the hinge or away from it, up or down adds nothing; one count of the rules is 22.5 degrees of its 90, the
+  // tolerance 11.25 (half a count, as for the plug). Where "the plug" is said below, the door is meant as well.
+  const PULLED = { J9: ['plug', 'cupboard door'] };
+  const pulled = (p, t) => PULLED[p.code]?.includes(t.s.name) ?? false;
   const pull = {
     clear(t, j) { t.job = j; t.from = null; t.done = []; t.pull = 0; t.was = null; t.let = null; },
     // at every asking: another fault of the night's than the one kept, or one that is not broken: nothing is kept. Gives
