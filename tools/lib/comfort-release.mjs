@@ -150,8 +150,18 @@ export const relayed={
   "manifest": "200cd76705a8f7cb5191f0c0eaf72381e3808ff527528b250481cb7f0c2b308a",
   "files": 130
 };
+// Lead 959. Fixed oak and one J9 signal; no moving cupboard parts.
+export const signalled={
+  "game": "2adadf393dde83daa604604ae7c12bb6dd8f4571",
+  "tree": "aa310828871b3c1ba496dce495b2c41761a6fb85",
+  "js": "353b7de4fb2df672e207b69ff7db33050a395b58d5676bda9050d6fd330724bf",
+  "asset": "assets/index-CGLlVRBt.js",
+  "html": "473603b396cae3d65abba6ea3558784d6c6d0ded13fbaa483b98036df3ebcf60",
+  "manifest": "47db3621615294c6ffc333b33c06680d6504eb3438eab71bd531bdcbe81f88aa",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

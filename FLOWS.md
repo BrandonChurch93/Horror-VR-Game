@@ -4191,3 +4191,53 @@ The [reader](tools/lib/relay-check.mjs) checks the requested light, body, visibl
 In the earlier one-pull comparison the light was briefly on. While off, [the mist](src/world/mist.js#L93) keeps the last active beam position and direction. A successful dark entry must instead keep the initial vectors `[0,0,0]` and `[0,0,-1]` for all five samples. The right-hand views must match the manual correction in every other state field and in every RGB byte. Check both complete histories separately. Do not replace the earlier state digest with the new one or discard those vectors.
 
 For the full local record only, keep the four lead 956 stereo sessions (`open`, `hide` and both `B` repeats) and lead 955's `newPlan337.json.gz`. Replace `replay` with `write` once to a fresh witness path. Pass `read` and the same path to recompute it. The two uncorrected visits are evidence of failure, not flashlight-off views. The first old hidden image still has the black cut. Compare the settled images at 37.50 seconds, not the cut or the reduced JPEGs. No physical headset timing or comfort is inferred.
+
+## Finding the PA fault on the oak cupboard (lead 959)
+
+[R454](kit/mail/lead-959-pa.md) has three different signals: the job prompt, the actual light on the cupboard and the tablet after the repair. A fourth question is whether the right piece moves in the player's hand. Do not count the placeholder handles as the oak door or the plug of a working amplifier.
+
+Start the [ordinary J9 walk](tools/lib/fault-route.mjs) on seed 54 from the Security office. Use the same 117.9 m path in both builds. Leave the flashlight on. Stop in the Sculpture court at (0.95, 36.85) m with the eye at 1.62 m, facing the cupboard. Do not put the player at the fault's map point. Compare the bright, dim and bright views at 44.50, 44.75 and 45.00 seconds. Hold E until 47.00 seconds. Check the light again at 48.00 seconds. Raise the tablet, read it, and lower it.
+
+For the two stereo runs, enter the emulator twenty body steps before the first sample. The named glove does the work and the other hand holds the flashlight. Keep the working controller still for the first squeeze, release and two retakes. Then swing the stand-in door and pull the stand-in plug. Compare the actual light in the left and right viewports, not the centre camera. [The reader](tools/lib/pa-check.mjs) requires the known erroneous quarter second on the first squeeze to reproduce this particular pair of builds. It must not become the acceptance criterion for a later hand fix.
+
+### Repeating the two builds
+
+Use a fresh records checkout and two clean, tracked-only production builds of the exact [relayed and signalled revisions](tools/lib/comfort-release.mjs) directly under `out/work`. Keep the Git history, locked dependencies, Chromium, IWER and SwiftShader versions. Use empty output names. In Bash, run each call in sequence in the lead's slot, verifying free space before every one. Keep every RGB base with its differences.
+
+```sh
+set -euo pipefail
+w=out/work; old=$w/trial340; new=$w/trial341
+run_one() {
+  test "$(df -Pk . | awk 'END {print $4}')" -gt 2101248 || return 1
+  node "tools/lib/$1.mjs" "${@:2}"
+}
+run_one comfort-release "$old"
+run_one comfort-release "$new"
+id=$(git -C "$new" rev-parse HEAD)
+before=(); after=()
+for view in quest desktop left right; do
+  path="$w/pa341-$view"
+  run_one pa-live "$old" "$view" "$path"
+  before+=("$path")
+done
+run_one pa-audit "$old" - inspect - "${before[@]}"
+for view in quest desktop left right; do
+  path="$w/pa341-new-$view"
+  if [[ $view == quest ]]; then path="$path-b"; fi
+  run_one pa-live "$new" "$view" "$path" "$id" "$w/pa341-$view"
+  after+=("$path")
+done
+run_one pa-audit "$old" "$new" write "$w/witness341.json" "${before[@]}" "${after[@]}"
+run_one pa-audit "$old" "$new" read "$w/witness341.json"
+for tier in quest desktop; do
+  run_one pa-cost draw "$tier" "$old" "$w/cost341-old-$tier.gz"
+  run_one pa-cost draw "$tier" "$new" "$w/cost341-new-$tier.gz"
+  run_one pa-cost compare "$w/cost341-old-$tier.gz" "$w/cost341-new-$tier.gz"
+done
+run_one pa-plates "$w/witness341.json" "$w/proof251-a"
+run_one pa-plates "$w/witness341.json" "$w/proof251-a" read
+```
+
+[Check the wood](tools/lib/pa-wood.mjs) against the GLB the page actually received. Require support behind the mark, a clear sight line and a measured red, dim and red sequence at the same pixels. [Compare the pixels](tools/lib/pa-audit.mjs) with those at each corresponding time in the old game. Desktop grain makes a subtraction between two different times unreliable. Check for green in the repaired view. Do not look for it through a raised tablet. Inspect the [full frames](tools/lib/pa-plates.mjs) at native and phone size.
+
+[The supplemental cost test](tools/lib/pa-cost.mjs) records two short probe laps, four court views and the J9 approach, first normally and then with the earlier 24 loose objects plus the Storage wheel enabled. Check the whole program keys including depth passes. Charge shadows once for the two-eye estimate. Stop at 195 Quest calls. This is neither the warmed route nor a measurement on a headset. Recheck the mount and drawing costs before adding a moving door.
