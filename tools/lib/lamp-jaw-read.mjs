@@ -18,7 +18,7 @@ import {gl} from './xr-edge-pair.mjs';
 const eq=assert.deepEqual;
 const {arrive,at,stop}=pathPlan;
 
-function traffic(r,key,pkg){
+export function traffic(r,key,pkg){
   const {game}=pkg.summary,b=pins(game),i=r.identity;
   const xr=key==='stereo',size=xr?{width:1280,height:640}:wide;
   const query={mode:'live',tier:key==='desktop'?'desktop':'quest',seed,sound:0,...(xr?{xrlight:'right'}:{})};

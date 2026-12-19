@@ -231,8 +231,18 @@ export const recessed={
   "manifest": "62af0052323cbd2e05cdc58f2729e5c2308d618ce51b403eab72d6e735dd5bb5",
   "files": 130
 };
+// Night 196. Compare the low-eye correction only to its immediate game predecessor.
+export const clearance={
+  "game": "5568c0b692f4104e4556a1ac4d800694263bf40c",
+  "tree": "8db0ed0cc9b866e264ea22f5149dcfbb9b089311",
+  "js": "2da479fe337c018255ce39c1a80906f44e1fe4d6009d3a615df1b609612fb8e9",
+  "asset": "assets/index-6smvGLlP.js",
+  "html": "e2a0c9161c5a302f779a378fa7a67785e09d188d8d8db95876b9f295a50c0947",
+  "manifest": "90eaa70260b25accf38452624a3f414a97b2d04f71d76d86f364d49d2841cabd",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

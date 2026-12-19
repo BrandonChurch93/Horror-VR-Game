@@ -191,10 +191,13 @@ export function cameraView(a,f){
 // R475. Count only surfaces along actual in-frame rays, never points
 // behind the viewer. Both passes use the recorded projection. The second
 // pass changes only the CPU clipping threshold, not the player's lens.
-export function nearLoss(a,lens){
+export function nearLoss(a,lens,xr=false){
   const {camera,view,near,viewport:[x,y,w,h]}=lens,cam=new PerspectiveCamera();
-  assert(x===0&&y===0&&near>1e-6&&Math.abs(view[14]/(view[10]-1)-near)<eps);
+  // A submitted eye has its own projection. Coordinates, mask and
+  // witnesses below are local to that viewport, even in the right eye.
+  assert((x===0||xr&&x===w)&&y===0&&near>1e-6&&Math.abs(view[14]/(view[10]-1)-near)<eps);
   cam.matrixAutoUpdate=false;cam.matrix.fromArray(camera);cam.updateMatrixWorld(true);
+  if(xr)cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   cam.projectionMatrix.fromArray(view);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   cam.far=view[14]/(view[10]+1);cam.near=near;
   const parts=a.geometry(),actual=raster(parts,cam,w,h);
@@ -202,8 +205,15 @@ export function nearLoss(a,lens){
   const all=raster(parts,cam,w,h);
   const counts={},witness=new Set(),removed=Buffer.alloc(w*h);
   const name=k=>parts[k]?.name??'none';
+  // A zero near-loss count does not imply that the head is in frame.
+  // Count it within this actor, not through other actors or scenery.
+  const head=parts.findIndex(p=>p.name==='head');
+  assert(head>=0&&head<31);
+  const surface={projected:0,front:0};
   let lost=0,left=w,right=-1,top=h,bottom=-1;
   for(let k=0;k<w*h;k++){
+    if(actual.cover[k]&(1<<head))surface.projected++;
+    if(actual.front[k]===head)surface.front++;
     // The real near plane maps to z = -1. The sample must also
     // precede the clipped surface, which may be another face.
     if(all.depth[k]>=-1)continue;
@@ -222,7 +232,8 @@ export function nearLoss(a,lens){
     return [name(all.front[k]),name(actual.front[k]),all.depth[k]<-1];
   };
   // Equal totals or bounding rectangles can conceal a different hole.
-  return {at,removed,summary:{lost,counts,extent:lost?[left,top,right,bottom]:null,unclipped,clipped}};
+  assert(surface.front<=surface.projected);
+  return {at,removed,surface,summary:{lost,counts,extent:lost?[left,top,right,bottom]:null,unclipped,clipped}};
 }
 
 // yaw +90 places the creature's forward direction on the right. A view

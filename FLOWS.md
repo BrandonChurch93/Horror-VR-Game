@@ -4672,3 +4672,66 @@ check_cut "$new" "$w/duck348-new"
 ```
 
 Check the route hash before comparing the mask. The original path is `e5947db4693e056b97f05a1a2f68ba087454c6666db130e0b9718f6eafdd69f0`; its lost positions hash to `8fa75d1b20a95b110ed8b22a64762cca788e77a7489d9ed7b03b49a872aa61b2`. Compare the first surface **and** its replacement. A different colour behind a cut does not fix the cut. Preserve both the native screen and the unrounded lens; the body path alone cannot recreate that ray.
+
+## Crouching as the Lamplighter catches the guard
+
+Use [the same last 16 inputs](#a-separate-last-second-crouch) for the flat views. In [the emulated headset](tools/lib/lamp-clear-plan.mjs), push the left stick forwards and click it for the run. Let go, then click the right stick to lower the guard. Read the game’s response to each controller change. Do not set the player height, put the creature in position, force a loss or aim the camera again.
+
+Use separate production builds of `recessed` and `clearance` from [the build inventory](tools/lib/comfort-release.mjs). The records commit between them changes no game input. Use the same browser, renderer and IWER version in each pair. The data here are from local software rendering, not a physical Quest. See [the test record](kit/mail/lead-967-clearance.md) for the limits.
+
+### Reading the saved runs
+
+The following commands only read the existing visits, tables, paired report and comparison pictures. Keep their exit statuses. The four height files are the complete outputs of [the sweep](tools/eyeclear.mjs) with the arguments under [the standing catch](#replaying-the-standing-catch), first all four heights, then just 1.62 and 1.70 m. The old four-height command failed. The reader requires that failure.
+
+```bash
+set -euo pipefail
+w=out/work; old=$w/trial348B; new=$w/trial349
+qa(){ node "tools/lib/$1.mjs" "${@:2}"; }
+test "$(git -C "$old" rev-parse HEAD)" = 81e0e7a7dfbbbfe2423a55802de8e199b9561948
+test "$(git -C "$new" rev-parse HEAD)" = 5568c0b692f4104e4556a1ac4d800694263bf40c
+qa comfort-release "$old"
+qa comfort-release "$new"
+controls=("$old" "$w/duck348-new" "$w/crouch349-old")
+pair=("${controls[@]}" "$new" "$w/duck349" "$w/crouch349-new" "$w/crouch349.json")
+qa lamp-clear-check control "${controls[@]}" desktop stereo
+qa lamp-clear-check read "${pair[@]}"
+qa lamp-clear-control grid "$old" "$new" \
+  "$w/clear348B.json" "$w/clear349.json" \
+  "$w/clear348-standing.json" "$w/clear349-standing.json"
+qa lamp-clear-control starts "$old" "$new"
+qa lamp-clear-control other "$old" "$new"
+qa lamp-clear-control standing "$old" "$new" "$w/jaw348-newB" "$w/jaw349"
+qa lamp-clear-plates "${pair[@]}" "$w/proof259-a" read
+```
+
+### Recording new runs
+
+Choose fresh paths directly under `out/work`. Never write over an earlier failure. Keep the original Quest-graphics flat control: its archive is pinned. Run the original standing tests only when the original files are missing. Record one visit at a time. The game uses the same rules to decide whether a catch happens in both builds.
+
+```bash
+for side in old new; do
+  game=$old; test "$side" = old || game=$new
+  for mode in desktop stereo; do
+    qa lamp-clear-live "$game" "$w/replay349-$side" "$mode"
+  done
+done
+qa lamp-jaw-duck play "$new" "$w/replay349-flat"
+for mode in flat stereo desktop; do
+  qa lamp-jaw-live "$new" "$w/replay349-walk" "$mode"
+done
+replay=("$old" "$w/duck348-new" "$w/replay349-old" "$new" "$w/replay349-flat" "$w/replay349-new" "$w/replay349.json")
+qa lamp-clear-check write "${replay[@]}"
+qa lamp-clear-check read "${replay[@]}"
+qa lamp-clear-control standing "$old" "$new" "$w/jaw348-newB" "$w/replay349-walk"
+qa lamp-clear-plates "${replay[@]}" "$w/replay349-sheets"
+qa lamp-clear-plates "${replay[@]}" "$w/replay349-sheets" read
+```
+
+### Reading the result
+
+- [The route reader](tools/lib/lamp-clear-read.mjs) verifies the submitted views as well as the inputs. On the stick crouch, check body height and the interpolated view separately. The rig is not the latest body position. Keep the native viewport of each sample. Only compare the same player and step before and after.
+- [The pair check](tools/lib/lamp-clear-check.mjs) requires identical controls, lens matrices, player motion, loss, cues, blackout and return before and after. Across the two different flat sampling schedules only, allow up to 1e-13 in the fractional clock and 1e-14 in pose numbers. Never use that allowance to change a mask, camera within a pair, or test result.
+- The first visible triangle, the fraction behind the lens, and the part actually in front are different measures. At (452, 16), compare the head and its replacement at the same native sample. Then compare all 24,202 old positions and look for new losses elsewhere. Use the right eye's own projection and local coordinates. These are CPU intersections with the recorded creature, not colour thresholds, GPU readbacks of depth or measurements of the whole room.
+- Check the last approach separately. A missing head can have **zero** lost positions if it is entirely behind the eye. Read the projected and foremost head counts, the actual draw submissions and the number of vertices behind the plane. Compare the change in head, body and eye position from −1 to 0, not just the difference between builds at 0. The single original flat photograph cannot supply a −1 measurement.
+- For the corrected catch itself, require the head to be submitted once in each sampled view before black and no vertex behind the plane. At each depth check require at least one sample with the head in front of the other parts in that particular eye. This is a guard against a missing head, not a test for a readable face. The old stereo control must still reproduce its losses separately in each eye.
+- [The controls](tools/lib/lamp-clear-control.mjs) keep four tests independent: a sweep for clearance, the change at short standing starts, nine model replays with reset checks, and the ordinary standing walk in three players. A clear sweep does not imply a smooth approach. A normal standing walk does not represent every possible distance.
