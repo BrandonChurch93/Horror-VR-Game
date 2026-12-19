@@ -3257,3 +3257,67 @@ node tools/lib/xr-door-plates.mjs "$game" "$images" "$rendered" "$paths" "$pages
 5. `xr-door-paths.mjs` checks sight each way between two fixed floor nodes, then reads the route and filter at nine stages. The alarm, not the swing, sets the audio filter. Check `fire door bangs` against the changed room on the rules clock and pass the recorded event through the existing cue table. Sound is off in the page. The check proves a cue request, not playback, audibility or what a player could see through glass.
 6. At every body step of the run, express the eye centre, free grip and beam origin in each moving panel's local frame. Measure the horizontal distance to the enclosing rectangle from the loaded glass and metal bounds. Check the same points against that rectangle kept shut as a control. Count the first fully open step, first body crossing and first eye crossing separately. These point samples are not a continuous collision test or a claim about an entire hand or headset.
 7. `xr-door-plates.mjs` places unscaled crops of the eye buffers between separate captions and checks the pixels before JPEG encoding. The source replay also identifies the selected action on the Workshop approach. Confirm its words in both eyes. The first two sheets show both eyes. The next two compare left-eye views on different visits. The Loading dock view looks into the dock from the Service corridor. No relighting or retouching. The frames do not measure a headset's speed or comfort.
+
+## Throwing, dropping and breaking (lead 944)
+
+[What failed and what the pictures show](kit/mail/lead-944-throws.md). These are lead checks of the rough game at 8ecbec4. They do not change the game or replace the original XR test. Reproducing a failed check is not a gameplay pass.
+
+### Replay the saved evidence
+
+Run at the checkout root with its installed packages and a clean, compiled copy of the pinned game. Verify the game inputs and leave the original output paths alone. The reports, source images and captures are local. If one is unavailable, follow the collection recipe instead of writing to an old directory.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+raw="$w/flights326.gz"
+images="$w/casts326-a"
+stereo="$w/rendered326.json"
+reach="$w/retake326.json"
+solid="$w/solids326.json"
+sweep="$w/sweep326.json"
+pages="$w/proof236-a"
+node tools/lib/throw-check.mjs "$game" "$raw" --read
+node tools/lib/throw-rendered.mjs "$game" "$raw" "$images" "$stereo" --read office lobby hall
+node tools/lib/throw-reach.mjs "$game" "$raw" "$reach" --read
+node tools/lib/throw-blockers.mjs "$game" "$raw" "$images" "$solid" --read
+node tools/lib/throw-sweep.mjs "$game" "$raw" "$solid" "$sweep" --read
+node tools/lib/throw-plates.mjs "$game" "$raw" "$images" "$stereo" "$solid" "$reach" "$pages" --read
+```
+
+Use `--strict` instead of `--read` on the reach, blockers and sweep lines for the failing checks. Status 2 means the reader matched the historical failure. An assertion or a missing file is not that result. Several assertions intentionally pin the old defect. Keep the original record and compare a repaired build separately. Do not suppress a changed observation by relaxing a limit.
+
+### Collect a new set if the local reports are absent
+
+Use the same game, Three, Vite, Playwright, WebGL2 Chromium, IWER 2.9.2, Sharp, ImageMagick and DejaVu Sans. Use one job at a time with the disk guard. Start with an unused path. Each visit writes its own directory. These commands reproduce the sheets with their original numbers. Do not reuse a number to send a new picture.
+
+```sh
+w=out/work
+game="$w/clean311-a"
+base="$w/throw-new"
+mkdir "$base" || exit 1
+raw="$base/flight.gz"
+images="$base/eyes"
+stereo="$base/screen.json"
+reach="$base/grips.json"
+solid="$base/office.json"
+sweep="$base/rooms.json"
+pages="$base/photos"
+node tools/lib/throw-check.mjs "$game" "$raw" --make
+for room in office lobby hall; do
+  df -Pk .
+  node tools/lib/throw-screen.mjs "$game" "$images" "$room" || break
+done
+node tools/lib/throw-rendered.mjs "$game" "$raw" "$images" "$stereo" --make office lobby hall
+node tools/lib/throw-reach.mjs "$game" "$raw" "$reach" --make
+node tools/lib/throw-blockers.mjs "$game" "$raw" "$images" "$solid" --make
+node tools/lib/throw-sweep.mjs "$game" "$raw" "$solid" "$sweep" --make
+node tools/lib/throw-plates.mjs "$game" "$raw" "$images" "$stereo" "$solid" "$reach" "$pages" --make
+```
+
+1. `throw-lab.mjs` hashes the source modules and loads the real models and the corridor cart. `throw-controls.mjs` starts at the desk on seed 425. Follow the existing walk to each item, turn in place, then aim and release. Use both hand assignments and an ordinary mouse. The desktop events run through the game's parser on Node event targets, not a physical mouse. No teleport, placed prop, altered simulation or forced catch.
+2. `throw-line.mjs` predicts a discrete 60 Hz arc and checks each proposed horizontal step against the sight grid. Reconstruct the release by undoing the first free step, including gravity. Account for the last interval of hand movement. Compare the object's base and the grip separately. A path called `open` passed the grid test only.
+3. `throw-check.mjs` runs a matched hold for each release. Check the two clocks, real instance transforms, event position and landing cue. An object can say “where it landed” while still in flight. Check the air flag, height and first broken or settled step. A cue request is not proof of playback or of the Listener's response. See [lead 935](kit/mail/lead-935-noise.md) for the separate chase comparisons.
+4. `throw-screen.mjs` captures two eyes of an emulated Quest 3 in the compiled game. `throw-rendered.mjs` matches the controls, prior display yaw during a turn, current input yaw, offer, object transforms, samples, events, network replies and decoded eyes. Its negative controls alter copies of the record. Sound is off. No headset speed, playback, comfort or visibility score follows from a picture.
+5. `throw-reach.mjs` repeats each stationary drop with a fresh squeeze at five poses, including just inside and outside horizontal reach. Check the still hand before and at the squeeze. Compare the broken shapes with the intact controls. Do not infer 3D contact from the horizontal distance.
+6. `throw-blockers.mjs` tests the office throw against the actual locker and wall. Cast from each eye to distinct vertices and triangle centres of the whole and broken forms. These are geometric samples, not rendered pixel counts. `throw-sweep.mjs` checks centre segments against selected fixed surfaces of each launch room, verifies each front-face intersection and keeps a shorter ray as a control. This is not a volume sweep of the object or a test of every moving prop.
+7. `throw-plates.mjs` puts captions outside four unscaled stereo crops per page. It checks the source pixel hashes and the crops before compression, then checks the decoded JPG dimensions and bytes on replay. No relighting or cleanup of the game's prompts.
