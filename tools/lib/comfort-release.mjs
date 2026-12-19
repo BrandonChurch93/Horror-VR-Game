@@ -140,8 +140,18 @@ export const cased={
   "manifest": "8719c6688ab7d85d85332cc9c1377d9998a92ba8fdd6c4e4e547e5e22a0bf0f1",
   "files": 130
 };
+// Lead 958. The gallery and H20 walks use the same three input changes.
+export const relayed={
+  "game": "34e79529af0da260b5b82ff4fbd41d862267cb56",
+  "tree": "5e49e2b4e9cd2cbab7d68386edcc686ac66c8d95",
+  "js": "70d64236f76e362e91323992b7420da0e3081f1bf90c156fbef1fa3a1a377575",
+  "asset": "assets/index-BOdWTsOQ.js",
+  "html": "5bc13205b511cc91cb0e60b80191a513864659adb4a65511306e1c7a912500dc",
+  "manifest": "200cd76705a8f7cb5191f0c0eaf72381e3808ff527528b250481cb7f0c2b308a",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

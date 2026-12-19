@@ -10,14 +10,23 @@ import {createServer} from 'vite';
 import {Group} from 'three';
 import {world} from './tablet-watch-plan.mjs';
 import {atBody,sha,digest} from './locker-night.mjs';
-import {inspectBuild,hinged} from './comfort-release.mjs';
+import {inspectBuild,hinged,triggered,cased,relayed} from './comfort-release.mjs';
 
 const [dir,id,op,file,...extras]=process.argv.slice(2),eq=assert.deepEqual;
 assert(['--save','--read'].includes(op)&&!extras.length);
 eq(dirname(resolve(file)),resolve('out/work'));
 const {site,summary}=inspectBuild(dir),prior=id===hinged.game;
 eq(id,summary.game);
-if(!prior){
+if(id===relayed.game){
+  eq(site.git('rev-parse','HEAD^'),'f0f9fdde87bc03a0dfdcbfccb29eaf8a94fe0875');
+  eq(site.git('rev-parse','HEAD^^'),'1fb837acd76a7646f37f95d27914aac15cd82f05');
+  eq(site.git('rev-parse','HEAD^^^'),cased.game);
+  eq(site.git('diff','--name-only','HEAD^',id),'src/xr/input.js');
+  eq(site.git('diff','--name-only','HEAD^^','HEAD^'),'src/game/game.js\nsrc/game/input.js');
+  eq(site.git('diff','--name-only',cased.game,id,'--','src','config','data','public'),
+    'src/game/game.js\nsrc/game/input.js\nsrc/xr/input.js');
+}else if(!prior){
+  eq(id,triggered.game);
   eq(site.git('rev-parse','HEAD^'),'5bd018aa01a484534bec757076b9c2e91f0b8e8c');
   eq(site.git('diff','--name-only',hinged.game,id,'--','src','config','data','public'),'src/xr/input.js');
 }
@@ -177,6 +186,7 @@ try{
   const hash=digest(cases.map(c=>c.row)),fail=cases.filter(c=>c.row.missed).map(c=>c.row.hand);
   eq(fail,prior?['left','right']:[]);
   if(prior)eq(hash,'2415272ec8abae2e3834936e3ee003a570c93b81469db90c966ab02222048ee6');
+  else eq(hash,'1b7889195001f441d6ba7fc2c77db29d503c36340c9f0be0cfc626c6630e091a');
   const outcome={summary,pin,cases,hash,boundary,guards};
   const raw=JSON.stringify(outcome)+'\n';
   if(op==='--save')write(file,gzipSync(raw,{level:9}),{flag:'wx'});

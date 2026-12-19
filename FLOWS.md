@@ -4140,3 +4140,54 @@ run_one case-plates "$pair" "$sheets" read
 Only the original control is expected to exit 2. [The reader](tools/lib/case-check.mjs) checks the two production packages, original game inputs, simulated rules, lighting, loaded records, controllers and each viewport. The camera and the guard must stay still while the door moves. Use the recorded mesh matrices, not a guessed hinge or centre eye. Check the wood's continuous swing separately from [sampled rays](tools/lib/case-rays.mjs).
 
 [The comparison](tools/lib/case-audit.mjs) uses lossless RGB, not the reduced JPGs. Measure the [blink](tools/lib/case-meter.mjs) on matching pixel centres at all three steps. Desktop grain changes at different times, so compare each step to that same step in the original game. Require the repaired light to show green. Reject a frozen red patch, the original pixels or an empty set of clear rays. Some original RGB bases are hard links. Treat every base as immutable. Review the sheets at full size and phone width. These tests do not measure recognition, headset comfort or a real Quest's speed.
+
+## Taking a dark flashlight into VR (lead 958)
+
+[R470](kit/mail/lead-958-relay.md) is a change of controls during a running night, not a request to start another night. In Paintings, enter VR without touching either trigger. The light should stay as the guard left it. Release a held trigger and pull again to change it. Repeat with the flashlight assigned to the other hand. The movement stick does not swap sides.
+
+### Three moments to keep apart
+
+- Start at the title with a trigger. The new night must start lit, even when the trigger stays down. Release it and press again to turn the flashlight off. Repeat to turn it back on.
+- Use the [walk to Paintings](tools/lib/mist-route.mjs) on seed 83, in the open and from the confessional (H20). Reuse the controlled visibility walk, not the ordinary J3 repair: postpone wakes and leave the sight line empty. Stop at body step 2221 with the flashlight off. In the [emulator](tools/lib/relay-page.mjs) draw the first pose with no body step, then one step each to 2222 and 2223. Inspect 2236 and 2251 for the next two rules updates. Do not press a trigger to correct the light. Wait for the entry cut to lift before comparing pictures. Only then pull, hold, leave, return with the trigger down, release and press. Go through that sequence from both on and off. Try the same stick movement in the open and hidden. Finish on the keyboard with two F presses.
+- On the [shorter walk](tools/lib/relay-hide.mjs) leave the flashlight on. Switch to keyboard at 1290 while still getting in. At 1291 the body reaches cover but the controls have not read that change yet. Stay on keys, enter VR, or enter and leave it without advancing a step. Check the automatic shutoff at 1292 and the rules at 21.75 and 22 seconds. Simply restoring the current light without the last phase the controls saw misses this case.
+
+IWER 2.9.2 releases all buttons on session end. A down trigger in the old session does not put it down in the next one. For each of the two returns, restore the held input on the emulated pad before allowing the first game pose. Log it separately as `held-at-entry`. Check the value reported by the session on the first pose and the next 15-step draw, then require an actual release before the deliberate new pull. Do not count the ordinary reset as holding a trigger through entry.
+
+### Repeating the test from a clean checkout
+
+Use Bash from the records checkout with empty output paths. Keep two clean production builds directly under `out/work`, with the locked dependencies, Git history and tracked public assets only. [The releases](tools/lib/comfort-release.mjs) are `cased` and `relayed`, not the records commits. Use the same Chromium, IWER, SwiftShader, fonts and image tools as the recorded run for pixel comparisons. Run sequentially in the lead's job slot.
+
+```sh
+set -euo pipefail
+w=out/work; old=$w/trial339; new=$w/trial340
+run_one() {
+  test "$(df -Pk . | awk 'END {print $4}')" -gt 2101248 || return 1
+  node "tools/lib/$1.mjs" "${@:2}"
+}
+for n in 339 340; do
+  d=$w/trial$n; id=$(git -C "$d" rev-parse HEAD)
+  run_one comfort-release "$d"
+  for hand in right left; do
+    run_one relay-title "$d" "$id" "$hand" "$w/title$n-$hand.json.gz"
+    if [[ $n == 339 && $hand == left ]]; then continue; fi
+    for where in open hide; do
+      dest=$w/relay340-$hand-$where
+      if [[ $n == 339 ]]; then dest=$w/base340-$where; fi
+      run_one relay-live "$d" "$id" "$where" "$hand" "$dest"
+    done
+  done
+  for way in keys enter bounce; do
+    run_one relay-hide "$d" "$id" "$way" "$w/edge$n-$way.json.gz"
+  done
+done
+for op in save read; do run_one press-plan "$new" "$id" "--$op" "$w/press340.json.gz"; done
+run_one relay-audit "$old" "$new" replay "$w/replay340.json"
+run_one relay-plates "$w/replay340.json" "$w/replay340-pictures"
+run_one relay-plates "$w/replay340.json" "$w/replay340-pictures" read
+```
+
+The [reader](tools/lib/relay-check.mjs) checks the requested light, body, visible spotlight, mist shader and last rules reading separately. The [audit](tools/lib/relay-audit.mjs) also checks the original failure, new-night trigger, hiding boundary and S14 switch regression. The replay uses fixed reference digests. Its archive is empty, and it cannot certify that the old scratch recordings still exist.
+
+In the earlier one-pull comparison the light was briefly on. While off, [the mist](src/world/mist.js#L93) keeps the last active beam position and direction. A successful dark entry must instead keep the initial vectors `[0,0,0]` and `[0,0,-1]` for all five samples. The right-hand views must match the manual correction in every other state field and in every RGB byte. Check both complete histories separately. Do not replace the earlier state digest with the new one or discard those vectors.
+
+For the full local record only, keep the four lead 956 stereo sessions (`open`, `hide` and both `B` repeats) and lead 955's `newPlan337.json.gz`. Replace `replay` with `write` once to a fresh witness path. Pass `read` and the same path to recompute it. The two uncorrected visits are evidence of failure, not flashlight-off views. The first old hidden image still has the black cut. Compare the settled images at 37.50 seconds, not the cut or the reduced JPEGs. No physical headset timing or comfort is inferred.
