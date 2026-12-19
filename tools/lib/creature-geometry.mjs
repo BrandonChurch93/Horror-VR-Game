@@ -18,7 +18,11 @@ const transform=o=>[...o.position,...o.quaternion,...o.scale];
 // Only this exact assembly. A new model must supply a new part map rather
 // than inferring, e.g., the presence of eyes from two unnamed spheres.
 export function actor(i){
-  const c=buildCreatures(map,rules),r=c.rigs[i],nodes=[],parts=[],meshIds=new Map();
+  return actorOf(buildCreatures,i);
+}
+// Paired tests use the rig factory from the same build as each photograph.
+export function actorOf(make,i){
+  const c=make(map,rules),r=c.rigs[i],nodes=[],parts=[],meshIds=new Map();
   c.reset();
   r.root.traverse(o=>nodes.push(o));
   const ids=nodes.map(o=>[o.type,o.name,nodes.indexOf(o.parent),o.geometry?.type??null]);
@@ -27,6 +31,15 @@ export function actor(i){
     'arm 0','arm 1','leg 0','leg 1'],['body','head','jaw','ear 0','ear 1',
     'front 0','front 1','rear 0','rear 1']][i];
   const meshes=nodes.filter(o=>o.isMesh);
+  if(i===1&&r.maw){
+    // Night 194: the dark interior and the lower jaw are different
+    // surfaces. Verify the hinge and both children by identity.
+    eq(r.maw.parent,r.n3);eq(r.jaw.parent,r.n3);
+    eq(r.maw.children.length,1);eq(r.jaw.children.length,1);
+    const slot=meshes.indexOf(r.maw.children[0]);assert(slot>0);
+    names.splice(slot,0,'maw');
+    eq(meshes[names.indexOf('jaw')],r.jaw.children[0]);
+  }
   eq(meshes.length,names?.length??1);
   for(const [k,m] of meshes.entries()){
     const g=m.geometry,{position,skinWeight,skinIndex,part}=g.attributes;
@@ -60,11 +73,13 @@ export function actor(i){
     }
   }
   const piece=name=>parts.find(p=>p.name===name);
-  eq(parts.length,[8,11,9][i]);eq(new Set(parts.map(p=>p.name)).size,parts.length);
+  eq(parts.length,[8,r.maw?12:11,9][i]);eq(new Set(parts.map(p=>p.name)).size,parts.length);
   eq(piece('head').kind,'SphereGeometry');eq(piece('head').vertices.length,221);
   if(!i)eq(parts.map(p=>p.name),r.shapes.map(s=>s.name));
   if(i===1){
-    eq(piece('jaw').mesh.parent,r.n3);eq(piece('head').mesh.parent,r.n3);
+    const j=piece('jaw').mesh;
+    assert(j.parent===r.n3||j.parent===r.jaw&&r.jaw.parent===r.n3);
+    eq(piece('head').mesh.parent,r.n3);
     eq(piece('bulb').mesh.parent,r.stalk);
   }
   if(i===2)eq(piece('jaw').mesh.parent,r.jaw);
@@ -98,6 +113,12 @@ export function actor(i){
     if(frame==='world')return new Matrix4();
     const inv=r.root.matrixWorld.clone().invert();
     if(frame==='root')return inv;
+    // The arched neck puts the Lamplighter's local +Y out in front
+    // and +Z up. Let both rig revisions share this profile frame.
+    if(frame==='face'){
+      eq(i,1);
+      return new Matrix4().makeRotationX(-Math.PI/2).multiply(space('head'));
+    }
     // Remove overall loom in root space. Remove translation and rotation
     // of the head, NOT the head's three different ellipsoid radii.
     eq(frame,'head');
@@ -141,11 +162,13 @@ function underside({pts,tri},p){
 }
 
 export function jaw(a){
-  const [head,block]=a.geometry('head',[a.piece('head'),a.piece('jaw')]);
+  const hinged=Boolean(a.r.maw),frame=hinged?'face':'head';
+  const [head,block]=a.geometry(frame,[a.piece('head'),a.piece('jaw')]);
   const {height,depth}=block.mesh.geometry.parameters;
-  const m=a.space('head').multiply(block.mesh.matrixWorld);
+  const m=a.space(frame).multiply(block.mesh.matrixWorld);
   // Front/middle/back refer to the box's own upper face even if it tilts.
-  const probes=[-1,0,1].map(k=>new Vector3(0,height/2,k*depth/2).applyMatrix4(m));
+  const probes=[-1,0,1].map(k=>(hinged?new Vector3(0,-k*height/2,depth/2):
+    new Vector3(0,height/2,k*depth/2)).applyMatrix4(m));
   const dir=probes[0].clone().sub(probes[2]);
   const points=block.values.map(p=>p.toArray().map(round));
   return {tilt:round(Math.atan2(dir.y,-dir.z)*180/Math.PI),shape:hash(points),

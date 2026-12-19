@@ -36,18 +36,30 @@ const different=arr=>new Set(arr.map(p=>hash(plain(p)))).size;
 function mouthOf(r,i){
   if(i===0)return null; // skinned sphere on the head bone, no mouth
   if(i===2)return r.jaw.children[0];
-  const boxes=r.n3.children.filter(o=>o.isMesh&&o.geometry.type==='BoxGeometry');
+  // Keep the original in the paired control: its lower jaw was just
+  // a child of n3. If it has a hinge, read the mesh, not that hinge.
+  const boxes=[];
+  const joint=r.jaw??r.n3;
+  for(const o of joint.isMesh?[joint]:joint.children){
+    if(o.isMesh&&o.geometry.type==='BoxGeometry')boxes.push(o);
+  }
   assert.equal(boxes.length,1);
-  assert.equal(boxes[0].parent,r.head.parent);
-  assert.equal(boxes[0].rotation.x,.35); // this version's local tilt; not a requirement for final art
+  assert.equal(r.head.parent,r.n3);
+  assert(boxes[0].parent===r.n3||boxes[0].parent===r.jaw&&r.jaw.parent===r.n3);
   return boxes[0];
 }
 
 export function motion(seed){
+  return motionOf(buildCreatures,seed);
+}
+
+// Reuse exactly the same route and clock with a pinned actor module.
+// A separate entry keeps seeds.map(motion) from passing an index as a rig.
+export function motionOf(make,seed){
   const {plan,who,i,seq}=script(seed);
   const body=makeBody({nav,sight:world.sight,map,rules,free});
   const session=openSession({map,nav,sim,body,rules,seed,source:{read:b=>seq[b.steps]}});
-  const creatures=buildCreatures(map,rules),r=creatures.rigs[i],parts=[];
+  const creatures=make(map,rules),r=creatures.rigs[i],parts=[];
   r.root.traverse(o=>parts.push(o));
   const ids=parts.map(o=>[o.type,o.name,parts.indexOf(o.parent),o.geometry?.type??null]);
   const jaw=mouthOf(r,i),v=new Vector3(),q=new Quaternion();

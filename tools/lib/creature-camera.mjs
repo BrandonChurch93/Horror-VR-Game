@@ -185,7 +185,44 @@ export function cameraView(a,f){
   }
   const extent=right<0?null:[left,top,right,bottom];
   assert.equal(Object.values(blockers).reduce((x,y)=>x+y,0),area.behind);
-  return {marked,data:{check,stats,targets,area,blockers,extent,mask:sha(draw.front),rgb:sha(draw.rgb),marked:sha(marked)}};
+  return {marked,front:draw.front,data:{check,stats,targets,area,blockers,extent,mask:sha(draw.front),rgb:sha(draw.rgb),marked:sha(marked)}};
+}
+
+// R475. Count only surfaces along actual in-frame rays, never points
+// behind the viewer. Both passes use the recorded projection. The second
+// pass changes only the CPU clipping threshold, not the player's lens.
+export function nearLoss(a,lens){
+  const {camera,view,near,viewport:[x,y,w,h]}=lens,cam=new PerspectiveCamera();
+  assert(x===0&&y===0&&near>1e-6&&Math.abs(view[14]/(view[10]-1)-near)<eps);
+  cam.matrixAutoUpdate=false;cam.matrix.fromArray(camera);cam.updateMatrixWorld(true);
+  cam.projectionMatrix.fromArray(view);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  cam.far=view[14]/(view[10]+1);cam.near=near;
+  const parts=a.geometry(),actual=raster(parts,cam,w,h);
+  cam.near=1e-6;
+  const all=raster(parts,cam,w,h);
+  const counts={},witness=new Set(),removed=Buffer.alloc(w*h);
+  const name=k=>parts[k]?.name??'none';
+  let lost=0,left=w,right=-1,top=h,bottom=-1;
+  for(let k=0;k<w*h;k++){
+    // The real near plane maps to z = -1. The sample must also
+    // precede the clipped surface, which may be another face.
+    if(all.depth[k]>=-1)continue;
+    assert(actual.depth[k]>=-1-eps&&all.front[k]!==-1);
+    const label=name(all.front[k])+' -> '+name(actual.front[k]);
+    if(!counts[label])witness.add(k);
+    counts[label]=(counts[label]??0)+1;lost++;removed[k]=1;
+    const u=k%w,v=(k-u)/w;
+    left=Math.min(left,u);right=Math.max(right,u);
+    top=Math.min(top,v);bottom=Math.max(bottom,v);
+  }
+  const unclipped=rays(a,cam,all,witness);cam.near=near;
+  const clipped=rays(a,cam,actual,witness);
+  const at=(u,v)=>{
+    const k=u+w*v;
+    return [name(all.front[k]),name(actual.front[k]),all.depth[k]<-1];
+  };
+  // Equal totals or bounding rectangles can conceal a different hole.
+  return {at,removed,summary:{lost,counts,extent:lost?[left,top,right,bottom]:null,unclipped,clipped}};
 }
 
 // yaw +90 places the creature's forward direction on the right. A view

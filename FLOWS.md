@@ -4592,3 +4592,83 @@ pa statue-reach-plates "${pair[@]}" "$w/proof257-a" read
 - [Change detector](tools/lib/statue-reach-clearance.mjs): `pa statue-reach-clearance "$w/clear347-old.json" "$w/clear347.json"` compares the two reports. This specific pair must match on all 23 parts other than the Statue's four arm and hand blocks. Reject any contact for the Statue, any change to the other records, or a different set of failed parts. Check event flags as well as rounded distances. For a separate positive control run the candidate with `--eye 1.62,1.7` and all other switches unchanged. Neither exercise measures actual hardware or proves that the short start occurs in play.
 - [Pictures](tools/lib/statue-reach-plates.mjs): the first three pages use game pixels without a brightness adjustment. Only the last page uses an approved reference, separate model views and false-colour depth masks. The masks identify the Statue's own obstruction, not recognition by a human player.
 - For a separate verification of the six 640 × 360 game panels, decode the original WebP to full-size RGB before resizing, or use `fastShrinkOnLoad: false` and check both against the recorded panel bytes. Shrinking on decode gives a different result on the five non-black frames. Keep the full-size screen digest and reduced panel digest separate.
+
+## Can the guard see the Lamplighter's mouth?
+
+[Lead 966](kit/mail/lead-966-jaw.md) separates a moving lower jaw from a turning head. Use the [seed 7 route](tools/lib/lamp-jaw-route.mjs) for QA 12 and 15. Do not put either character into position, change the light, force a catch or point the camera at the jaw. Use the same backend on both sides. The browser is local and muted. The callbacks measure cue requests, not what a player hears.
+
+Use clean game checkouts directly under `out/work`, built with the pinned packages and tracked public assets only. Use the records checkout for the readers. Keep the existing visits: use a new output directory for any new recording. The examples name the original shelves. Run just one job at a time. As in the preceding checks, allow room for the job and its output above the disk guard.
+
+1. [Play](tools/lib/lamp-jaw-live.mjs) from the office to the Loading dock. Walk 55.2 m to (9, 3.2) at body step 1656, turn, leave the flashlight on and wait. Use Enter and the ordinary input source on the two flat settings. Use the title trigger, left stick, head and right flashlight in IWER. Keep the loss at 56.5 s, 3391 body reads and 227 batches. On the flat screen the draw is half a step past the clock, in stereo it is on the step.
+2. [Observe](tools/lib/lamp-jaw-page.mjs) the submitted meshes, their world matrices, the lamps, camera and actual per-eye projection without altering the rig. [Read](tools/lib/lamp-jaw-read.mjs) the request hashes, input trace, result, title and the six lossless screen captures per visit: −30, −15, 16, 27, 60 and the first black frame (84 flat, 85 stereo). The rule cue is at step 24. Step 27 is the selected comparison, not the cue. Title returns at 180.
+3. [Measure](tools/lib/lamp-jaw-shape.mjs) in the same head frame with root growth removed. The arched neck puts local +Y forward and +Z up. A space at the hinge or a turn of the whole head is not an opening at the lip. Project each submitted triangle into its own viewport and depth-test against the whole actor. Verify the masks with independent rays. Count a straight column through head, interior and jaw separately from a mouth cut by the frame edge.
+4. [Compare](tools/lib/lamp-jaw-check.mjs) the unchanged joints, body, head path, lenses, lamps, rule events, result and cut before attributing a change to the mouth. Count changed native RGB pixels under the separate jaw and throat masks. Check both eyes on the same draw. The masks are not photographs. The intervening flat views use 320 × 180, the full flat captures 1280 × 720, each eye 640 × 640. Do not add up the different resolutions as though they were equivalent. These are samples, not an uninterrupted recording.
+
+### Replaying the standing catch
+
+Use `reaching` and `recessed` in [the build inventory](tools/lib/comfort-release.mjs). Do not use the rejected `gaping` build in place of either. The records commit between the two games changes no running code. To **read** existing visits use only the inspection, reset and read commands. The live, write and first plates commands are for empty destinations. Keep the test browser, IWER version and renderer fixed for a pair.
+
+```bash
+set -euo pipefail
+w=out/work; old=$w/trial347; new=$w/trial348B
+test "$(git -C "$old" rev-parse HEAD)" = 9e492bd9616638ce1704d097a876b38f23947b68
+test "$(git -C "$new" rev-parse HEAD)" = 81e0e7a7dfbbbfe2423a55802de8e199b9561948
+qa(){ node "tools/lib/$1.mjs" "${@:2}"; }
+for game in "$old" "$new"; do
+  qa comfort-release "$game"
+  shelf=$w/jaw348-old; if [[ "$game" = "$new" ]]; then shelf=$w/jaw348-newB; fi
+  for mode in flat stereo desktop; do qa lamp-jaw-live "$game" "$shelf" "$mode"; done
+  qa lamp-jaw-read "$game" "$shelf" flat desktop stereo
+done
+pair=("$old" "$w/jaw348-old" "$new" "$w/jaw348-newB" "$w/jaw348.json")
+qa lamp-jaw-check baseline "$old" "$w/jaw348-old" flat desktop stereo
+qa lamp-jaw-reset "$old" "$new"
+qa lamp-jaw-check write "${pair[@]}"
+qa lamp-jaw-check read "${pair[@]}"
+qa lamp-jaw-plates "${pair[@]}" "$w/proof258-a"
+qa lamp-jaw-plates "${pair[@]}" "$w/proof258-a" read
+```
+
+At the start of the lunge read `onset` separately from the full hold. A lip projected behind the head, a lip below the frame and a front surface removed by the near plane are three different problems. For each eye, read the projected triangles, nearest part, vertical limits in pixels from the top, actual drawing limit and clearance. If every corner of a box is within the depth interval and even the top is below the bottom of the image, no widening of the jaw inside the same vertical limits can put it in the shot. Do not count a missed view as a closed mouth.
+
+The [model check](tools/lib/lamp-jaw-reset.mjs) replays all nine control losses, not just this walk. Compare shoulder, arm and head paths, all non-mouth joints and the other two complete rigs. Count distinct motions per creature, not per random seed. Interrupt the Lamplighter at offsets 0, 6, 16, 24, 27, 60 and 83, on both weave settings. Compare the bare reset and the next 60 patrol steps to fresh placement. A clean jaw does not prove a clean neck. This does not play a second night.
+
+Run [the height sweep](tools/eyeclear.mjs) on both game checkouts with `--eye 1.2,1.62,1.7,1.95 --far 0.4,0.7,1.0,1.5 --fine 2 --warm 0,37,173,409,911`. Keep each complete `out/eyeclear.json` and exit status before changing the heights. Run the same command with `--eye 1.62,1.7` as a separate control. A failing sweep is useful evidence, never a pass. Compare all four files in this order:
+
+```bash
+node tools/lib/lamp-jaw-clearance.mjs "$old" "$new" \
+  "$w/clear347.json" "$w/clear348B.json" \
+  "$w/clear347-standing.json" "$w/clear348-standing.json"
+```
+
+Map part names by mesh identity. The old sweep calls the jaw `n3`, not the upper neck. The new jaw is `mouth`, the dark panel is `maw`, and the upper neck is still `n2`. Preserve the older failing dump for [the Statue check](#the-statue-reaches-for-the-guard) too.
+
+### A separate last-second crouch
+
+[R475](kit/mail/lead-966-jaw.md#last-second-crouch) uses the same office start. Change **only** the last 16 inputs on the flat Quest-graphics walk. The following are zero-based body input indices. The first read is 0. These are not rule batches or display frames.
+
+- 3375–3382: run forwards for eight inputs without turning.
+- 3383–3386: release movement, standing still.
+- 3387–3390: hold crouch, still without moving.
+
+[The check](tools/lib/lamp-jaw-duck.mjs) logs the full input prefix, all rule batches, the last footsteps, eye and lens. It stores one complete 1280 × 720 screen two steps after the loss. Read out the actual drawing plane from the projection. On the CPU only, intersect the front-facing triangles along the native pixel centres before and after rejecting surfaces too close to the lens. Exclude everything behind the eye. The independent single-pixel ray at (452, 16) uses top-left origin and sample centre (452.5, 16.5). Count the nearest actor part that replaces the rejected one, or none. This measures a missing surface, not a count of differently coloured pixels.
+
+Run `node tools/lib/lamp-jaw-duck.mjs play GAME SHELF` on a fresh shelf and `node tools/lib/lamp-jaw-duck.mjs read GAME SHELF` to verify the saved evidence. A complete recording with a reproduced drawing failure exits **2**. A broken capture or assertion is not a reproduction. Exit 0 clears only this sample, not the full height sweep or a physical headset. Do not repeat the walk to recover from a reader error if the archive and screenshot already exist.
+
+To verify the recorded failure rather than aiming for it by eye, start from the same `old`, `new` and `w` paths as the standing test. Do not put a pipe after `node` unless the exit status is retained.
+
+```bash
+check_cut(){
+  local rc=0
+  node tools/lib/lamp-jaw-duck.mjs read "$1" "$2" || rc=$?
+  case $rc in
+    2) printf 'Clipping reproduced on %s\n' "$1";;
+    0) printf 'No cut on this view of %s\n' "$1";;
+    *) return "$rc";;
+  esac
+}
+check_cut "$old" "$w/duck348-old"
+check_cut "$new" "$w/duck348-new"
+```
+
+Check the route hash before comparing the mask. The original path is `e5947db4693e056b97f05a1a2f68ba087454c6666db130e0b9718f6eafdd69f0`; its lost positions hash to `8fa75d1b20a95b110ed8b22a64762cca788e77a7489d9ed7b03b49a872aa61b2`. Compare the first surface **and** its replacement. A different colour behind a cut does not fix the cut. Preserve both the native screen and the unrounded lens; the body path alone cannot recreate that ray.

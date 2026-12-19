@@ -211,8 +211,28 @@ export const reaching={
   "manifest": "0217938d89f1acc0e002d174051466ebafe72a17a4620088e05d90fa9d1a3d5c",
   "files": 130
 };
+// Lead 966. Pinned only for the isolated jaw comparison.
+export const gaping={
+  "game": "aa695e6c64ad9425106363fa096d7acb003f9873",
+  "tree": "da54994d9ad3c77d3b3e87340c0e080147cdb60b",
+  "js": "9c5c6f2f3539c9085eec8dd9aad59a5adfdfffec2a7416365bdfecec243b0503",
+  "asset": "assets/index-DU-nOYZL.js",
+  "html": "ac929f20b439e919db8c8f97ff1f375b2a8425b2dbcb9462a4106d74a2efaee5",
+  "manifest": "b6404c775565f468e1ac710db8af2ca561b07d454f755db1334e531386f090de",
+  "files": 130
+};
+// Night 195 is a direct child of records 288. It does not include gaping.
+export const recessed={
+  "game": "81e0e7a7dfbbbfe2423a55802de8e199b9561948",
+  "tree": "dedbdad5c43283694c5fb51201ce2c45f9f32dde",
+  "js": "01105bf6515cd49c40ea9fd6034691284fb7642729b0c17839a1c17e2d1024cf",
+  "asset": "assets/index-D2bhTnkN.js",
+  "html": "3d5d42c534ce3daf776e7e68202fea4b804c8bd55cc01a209e3140878af9f56d",
+  "manifest": "62af0052323cbd2e05cdc58f2729e5c2308d618ce51b403eab72d6e735dd5bb5",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
