@@ -6123,3 +6123,63 @@ plates read
 - Check the actual head and bulb draw calls and the original RGB patch while facing the pursuer. After turning away, check where the head projects rather than treating a creature behind the player as invisible. Check the tent offer on the last step **before** pressing E. Check the enter movement all the way to the first hidden step, then the search, chain, report and title controls.
 - The movie is a second run, not a sequence of stills. The [observer](tools/lib/last-beam-page.mjs) records every body step, even between pictures. It batches the rest of the night after the last movie frame. Compare complete traces and both endings, not just the part in the movie.
 - Video frames are numbered from zero. Compare the source RGB hashes and small images before encoding; compressed frames in two different movies need not be byte-identical. Verify each movie's own presentation times and decoded pictures separately. Preview 04 sets BT.709 at encode time. Do not use the Preview 03 header repair on it or compare a provenance-marked attachment by file size alone.
+
+## Can the guard round the corner in one continuous turn?
+
+[Lead 990, R480](kit/mail/lead-990-arc.md) compares two escapes and a catch. Use the compiled package, environment and directory variables in [the last repair](#what-happens-if-the-last-repair-stays-lit) and [the sprint](#can-the-guard-still-reach-the-tent-after-looking-back). Preserve those two visits as read-only controls. No preloaded game state or camera keyframes.
+
+```bash
+arc_run=$w/beam372
+arc_report=$w/arc372.json
+arc_clip=$w/motion372
+arc_decode=$w/decode372.json
+arc_stills=$w/proof282
+arc_index=$w/night372.json
+arc_check() { node tools/lib/last-beam-arc-check.mjs "$game" "$visits" "$glance" "$run" "$escape" "$arc_run" "$arc_report" "$@"; }
+arc_negatives() { node tools/lib/last-beam-escape-test.mjs "$game" "$visits" "$glance" "$arc_run" "$arc_report" --arc "$run" "$escape"; }
+arc_playback() { node tools/lib/last-beam-decode.mjs "$arc_run" "$arc_report" "$arc_clip" "$arc_decode" --arc "$@"; }
+arc_compare() { node tools/lib/last-beam-split.mjs "$clip" "$arc_clip" "$arc_run" "$arc_report" "$arc_decode" --arc "$run"; }
+arc_plates() { node tools/lib/last-beam-sheets.mjs "$arc_run" "$escape" "$arc_report" "$1" "$arc_stills" --arc; }
+arc_night() { node tools/lib/last-beam-night.mjs "$arc_run" "$arc_report" "$arc_clip" "$arc_decode" "$arc_index" "$@"; }
+```
+
+For saved evidence, run each check once in its own slot. The check of the route uses a blank tab for arithmetic, not another playthrough. The negative tests restore each altered field before the next test. The recordings must still pass afterwards.
+
+```bash
+route --verify
+reject
+read_clip --verify
+fork
+plates read
+arc_check --verify
+arc_negatives
+arc_playback --verify
+arc_compare
+arc_plates read
+arc_night --verify
+```
+
+For a new reproduction only, select unused output names under `out/work` and make sure there is no Preview 05 delivery in that checkout. Keep the one-job, space and time limits. The [forecast](tools/lib/last-beam-arc.mjs) does not count as a playthrough. Inspect the actual visit and retain a loss or missed prompt if one occurs. The audit, recording and captions below check the observed winning route; they cannot make the game win.
+
+```bash
+node tools/lib/last-beam-arc.mjs "$game"
+node tools/lib/last-beam-live.mjs "$game" "$arc_run" arc
+arc_check
+arc_check --verify
+arc_negatives
+node tools/lib/last-beam-motion.mjs "$game" "$arc_run" "$arc_report" "$arc_clip" --arc
+arc_playback
+arc_playback --verify
+arc_compare
+arc_plates write
+arc_plates read
+arc_night
+arc_night --verify
+```
+
+- Reproduce seed 32 from Enter using the normal keyboard and mouse handlers. A command stamped with step K is consumed on K+1. The [observer](tools/lib/last-beam-page.mjs) sends groups on rule boundaries after the rule has sampled, and other groups after the preceding movement has returned. The [model](tools/lib/sunrise-route.mjs) applies the latter just before the next step. Neither changes the rule cadence.
+- Require the same events, 34,560 movements and 2,305 rules readings as both saved visits. Verify the bulb against original pixels before the turn and on the first running step. Compare the guard's view, the pursuer's detection, its hunt and the nearby warning separately.
+- Measure each turn from the trace. Verify all intervening steps with no mouse input too. Check the approach on foot, the on-screen offer before E, the single entry request, the search and the complete night report. The game turns the player to face out when entering cover. That part is not mouse travel.
+- Compare Preview 05 with Preview 04 using source RGB hashes before encoding. Check each free-movement display matrix against the independent walk, including the preceding position used at zero interpolation. Count mouse events and displayed frames separately. Check all presentation times, decoded images and the remainder of the night through the title. No output from this test is a physical-headset measurement.
+- The [night index](tools/lib/last-beam-night.mjs) checks the planned short capture against both visits. It does not draw pictures. Times are rule labels. A shot begins with the first step after the indicated rule. The source range `from` through `until` includes both ends, stepping by two. Add the page's `base` to get the game clock step. At dawn the body stops and only the clock advances. In the proposed edit, `output` is the first zero-based frame and `count` is its length. A marker between two frames maps to the first sample at or after the event. Preserve the 180-frame chase, including its colour tags and timing. The other windows are selections, not recorded footage.
+- For capture, import `nightFrames` from that module and filter `nightFrames(index).filter(f => f.reuse === null)`. Compare the list's `digest` from `tools/lib/locker-night.mjs` with `index.captureList`. The remaining rows, including reuse index zero, point into the original Preview 05. A target is an absolute game clock reading to wait for, never a state to assign. Run the inputs through all gaps. Each night window also records how many scheduled poses have the tablet and flashlight on and the largest free turn between neighbouring samples. These are checks of the route, not of the appearance of uncaptured frames.

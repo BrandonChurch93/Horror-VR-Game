@@ -1,6 +1,6 @@
-// R478/479. One fresh compiled page per invocation. Choose an input
+// R478/479/480. One fresh compiled page per invocation. Choose an input
 // recording, never an ending. Use a new directory for the sprint.
-// node tools/lib/last-beam-live.mjs GAME OUT 34245|34260|glance|sprint [PREPARED_INPUTS_GZ]
+// node tools/lib/last-beam-live.mjs GAME OUT 34245|34260|glance|sprint|arc [PREPARED_INPUTS_GZ]
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
@@ -15,13 +15,14 @@ import {query,schedules,sense,hz,period,seed,speed} from './last-beam-plan.mjs';
 import {observeBeam,collectBeam} from './last-beam-page.mjs';
 import {glance} from './last-beam-glance.mjs';
 import {sprint} from './last-beam-sprint.mjs';
+import {arc} from './last-beam-arc.mjs';
 
 const [dir,out,id,prepared,...more]=process.argv.slice(2),eq=assert.deepEqual;
 eq(more,[]);eq(dirname(resolve(out)),resolve('out/work'));
-const running=id==='sprint',turned=id==='glance'||running;
-const tape=running?sprint(576):turned?glance(prepared):schedules(prepared).find(x=>String(x.off)===id);assert(tape);
-if(running){
-  eq(prepared,undefined);
+const rolling=id==='arc',running=id==='sprint'||rolling,turned=id==='glance'||running;
+const tape=rolling?arc():running?sprint(576):turned?glance(prepared):schedules(prepared).find(x=>String(x.off)===id);assert(tape);
+if(running)eq(prepared,undefined);
+if(id==='sprint'){
   eq([tape.begin,tape.commands.length,digest(tape.commands)],
     [34560,192,'4af2880c5ef13c2fac7fcbe0b3d46f52d96590c05eaf5e0b86c27a61de2c86da']);
 }
@@ -125,8 +126,10 @@ try{
     ...(turned?[[575.25,'corner'],[576.25,'approach'],[576.75,'near'],[577,'reach']]:[])]);
   let f;
   if(running){
-    names.set(576,'break');names.set(576.25,'forward');
-    names.delete(576.75);names.set(577,'run');
+    names.set(576,'break');names.set(576.25,rolling?'sweep':'forward');
+    if(rolling)names.set(576.5,'reverse');
+    else names.delete(576.75);
+    names.set(577,'run');
   }
   for(let i=0;i<=24;i++){
     const t=571+i/4;
@@ -142,7 +145,7 @@ try{
   }
   if(running){
     for(const [t,name,full=true] of [
-      [577.5,'lost'],[577.75,'straight',false],[578,'lane',false],[578.25,'toward',false],
+      [577.5,'lost'],[577.75,'straight',false],[578,'lane',false],[578.25,'toward',rolling],
       [578.5,'walk'],[578.75,'press'],[579,'enter'],[579.5,'cross'],[580,'flap',false],
       [580.25,'tent'],[580.5,'shelter',false],[588.5,'search',false],[588.75,'quit'],
       [589,'quiet',false],[719.5,'final',false],[719.75,'doors']

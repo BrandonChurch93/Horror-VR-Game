@@ -1,5 +1,5 @@
-// R478/479. Reduced-resolution GAMEPLAY proof, not a film take.
-// node tools/lib/last-beam-motion.mjs GAME VISITS REPORT NEW_DIR [--sprint]
+// R478/479/480. Reduced-resolution GAMEPLAY proof, not a film take.
+// node tools/lib/last-beam-motion.mjs GAME VISITS REPORT NEW_DIR [--sprint|--arc]
 // Play only the keys. Compare with the audited visit AFTER the last frame.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -15,22 +15,23 @@ import {stamp} from './sunrise-route.mjs';
 import {query,sense,seed,hz,period,speed} from './last-beam-plan.mjs';
 import {glance} from './last-beam-glance.mjs';
 import {sprint} from './last-beam-sprint.mjs';
+import {arc,arcLabel} from './last-beam-arc.mjs';
 import {observeBeam,collectBeam} from './last-beam-page.mjs';
 import {load,pageCheck} from './last-beam-read.mjs';
 
 const eq=assert.deepEqual,[dir,visits,report,out,option,...rest]=process.argv.slice(2);
-const running=option==='--sprint';assert(!option||running);
+const rolling=option==='--arc',running=option==='--sprint'||rolling;assert(!option||running);
 eq(rest,[]);eq(dirname(resolve(out)),resolve('out/work'));assert(!existsSync(out));
 const cfg=JSON.parse(readFileSync('config/showcase.json')),width=cfg.film.previewWidth,height=width*size.height/size.width;
 const step=2,fps=hz/step,start=575.25,from=hz*start+1,count=(running?6:4)*fps;
 const until=from+step*(count-1);
 eq([width,height,fps,from],[960,540,30,34516]);
-const name=cfg.export.preview.replace('NN',running?'04':'03').replace('<what it shows>',
-  running?'Outrunning the Lamplighter stand-in to the campaign tent':'Looking back at the Lamplighter stand-in in the Armour hall')
+const name=cfg.export.preview.replace('NN',rolling?'05':running?'04':'03').replace('<what it shows>',
+  rolling?arcLabel:running?'Outrunning the Lamplighter stand-in to the campaign tent':'Looking back at the Lamplighter stand-in in the Armour hall')
   .replace('<width>',width).replace('<height>',height);
 assert(!existsSync(join('deliver',name)));
-const tape=running?sprint(576):glance(),pkg=inspectBuild(dir);eq(pkg.summary.game,pin.game);
-const id=running?'sprint':'glance',prior=load(visits,id),b=readFileSync(report),tested=JSON.parse(b);
+const tape=rolling?arc():running?sprint(576):glance(),pkg=inspectBuild(dir);eq(pkg.summary.game,pin.game);
+const id=rolling?'arc':running?'sprint':'glance',prior=load(visits,id),b=readFileSync(report),tested=JSON.parse(b);
 const expectedVisit=running?tested.measured:tested.turned;
 eq([prior.page,prior.views,digest(tape.commands)],[expectedVisit.page,expectedVisit.views,tested.commands]);
 if(running)eq([tested.prefix.firstDifferent,tested.tent.night.win],[34561,true]);
@@ -67,7 +68,8 @@ try{
   eq(identity,prior.v.identity);eq(info.gl.webgl2,true);
   eq(await page.evaluate(title),[true,'statue',true,12]);
   await page.mouse.move(width/2,height/2);
-  const entry=await page.evaluate(observeBeam,{commands:tape.commands,hz,period,seed,speed,width,height,cadence:{from,step,until}});
+  const entry=await page.evaluate(observeBeam,{commands:tape.commands,hz,period,seed,speed,width,height,
+    cadence:{from,step,until},lookUntil:rolling?578.75:577.25});
   await page.keyboard.press('Enter');
   await page.waitForFunction(()=>window.__game.screen().phase==='night'&&window.__game.mouse().locked);
   const initial=await page.evaluate(()=>{
@@ -94,8 +96,17 @@ try{
     eq(!rgb.some(x=>x!==0),black);
     const thumb=await sharp(rgb,{raw:{width,height,channels:3}}).resize(64,36).raw().toBuffer();
     images.push(png);
+    // Preserve the observed mesh transforms and render calls. The movie
+    // reader can then locate the actual last in-frame pursuit sample
+    // between two rules readings, without approximating an actor pose.
+    const observed={};
+    if(rolling&&f.view){
+      const {eye,view,...lamp}=f.view;
+      Object.assign(observed,{eye,view,lamp});
+    }
     frames.push({i,clock,phase,body,t,torch,black,age:caught?.since??null,rgb:sha(rgb),thumb:thumb.toString('base64'),
-      ...(running?{cover:screen.hidden,spot:f.player.hidden,prompt:screen.prompt,dom:f.dom}:{})});
+      ...(running?{cover:screen.hidden,spot:f.player.hidden,prompt:screen.prompt,dom:f.dom}:{}),
+      ...observed});
     if(i%10===0||i===count-1)console.log('Frame',i,clock.steps,t,phase,body,screen.black,sha(rgb));
   }
   if(running){

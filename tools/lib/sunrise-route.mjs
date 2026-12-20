@@ -91,6 +91,9 @@ export function visit(m,seed,tape,tail=null,{untilCaught=false}={}){
     });
     function advance(){
       const before=b.phase,x=b.x,z=b.z,k=b.steps;
+      // A recorded mouse gesture may cross many movement steps. A rule
+      // boundary still belongs to onStep above, AFTER that rule sampled.
+      if(k%period!==0&&fixed.has(k))issue(fixed.get(k));
       s.step();
       eq(b.steps,k+1);
       if(b.phase!==before)changes.push([k+1,b.phase,n.t,n.P.hidden]);

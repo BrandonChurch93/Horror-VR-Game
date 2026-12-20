@@ -60,6 +60,15 @@ export function observeBeam({commands,hz,period,seed,speed,width,height,patchBul
     const command=type==='mousemove'?[type,e.movementX,e.movementY]:[type,e.code??e.button];
     o.keys.push([d.s?.body.state.steps??null,command,e.isTrusted,!!e.repeat,locked()]);
   },true);
+  function send(k){
+    const group=plan.get(k);
+    if(!group)return;
+    check(locked()&&d.s.body.state.steps===k,'input step or pointer lock');
+    for(const [type,value,y] of group){
+      window.dispatchEvent(type==='mousemove'?new MouseEvent(type,{movementX:value,movementY:y,buttons:0}):
+        new KeyboardEvent(type,{code:value,cancelable:true,repeat:false}));
+    }
+  }
   g.onScreen(phase=>o.phases.push([phase,g.clock().steps,g.clock().pictures]));
   g.onSounds((sounds,told,s)=>{
     if(!d.s){
@@ -71,6 +80,10 @@ export function observeBeam({commands,hz,period,seed,speed,width,height,patchBul
         const result=original.apply(this,args),b=this.state;
         check(b.steps===o.traces.length+1,'lost movement');
         o.traces.push([b.steps,b.x,b.z,b.eye,b.yaw,b.pitch,b.phase,b.torch,b.tablet,b.hidden]);
+        // Between rule readings, queue events only after the real step
+        // and its trace. The next source.read consumes them, even when
+        // a single display callback advances many movements.
+        if(b.steps%period!==0&&!s.over)send(b.steps);
         return result;
       };
     }
@@ -86,10 +99,7 @@ export function observeBeam({commands,hz,period,seed,speed,width,height,patchBul
     o.senses.push(window.__sense(s,sounds));
     // These are the keys due AFTER the rule sampler and BEFORE this
     // movement. The next sampler, not this one, can see the new beam.
-    for(const [type,value,y] of plan.get(k)??[]){
-      window.dispatchEvent(type==='mousemove'?new MouseEvent(type,{movementX:value,movementY:y,buttons:0}):
-        new KeyboardEvent(type,{code:value,cancelable:true,repeat:false}));
-    }
+    send(k);
   });
   function draw(full){
     const w=full?width:width/4,h=full?height:height/4;

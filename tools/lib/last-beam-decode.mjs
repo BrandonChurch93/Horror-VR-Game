@@ -1,6 +1,6 @@
-// R478/479. Read back the actual encoded pictures in presentation order.
+// R478/479/480. Read back the actual encoded pictures in presentation order.
 // node tools/lib/last-beam-decode.mjs VISITS GLANCE MOTION REPORT [--verify|--label]
-// node tools/lib/last-beam-decode.mjs VISITS ESCAPE MOTION REPORT --sprint [--verify]
+// node tools/lib/last-beam-decode.mjs VISITS ESCAPE MOTION REPORT --sprint|--arc [--verify]
 import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
 import {once} from 'node:events';
@@ -9,27 +9,29 @@ import {readFileSync as read,readdirSync,writeFileSync,renameSync,statfsSync,
 import {join,resolve,basename} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import sharp from 'sharp';
-import {sha,digest} from './locker-night.mjs';
+import {sha,digest,size} from './locker-night.mjs';
 import {load} from './last-beam-read.mjs';
 import {local,receipt} from './inset-saved.mjs';
 import {hz,period,speed} from './last-beam-plan.mjs';
+import {arcLabel,arc} from './last-beam-arc.mjs';
+import {project} from './last-beam-view.mjs';
 
 const [folder,report,dir,file,...args]=process.argv.slice(2),eq=assert.deepEqual;
-const running=args[0]==='--sprint';
+const rolling=args[0]==='--arc',running=args[0]==='--sprint'||rolling;
 if(running)args.shift();
 const [option,...extra]=args;
 eq(extra,[]);assert(!option||option==='--verify'||(!running&&option==='--label'));local(folder,report,dir,file);
-const bytes=read(report),q=JSON.parse(bytes),visit=load(folder,running?'sprint':'glance');
+const bytes=read(report),q=JSON.parse(bytes),visit=load(folder,rolling?'arc':running?'sprint':'glance');
 const proof=running?q.measured:q.turned;
 eq([visit.page,visit.views],[proof.page,proof.views]);
 const z=read(join(dir,'frames.json.gz')),m=JSON.parse(gunzipSync(z));
-const cfg=JSON.parse(read('config/showcase.json')),c=JSON.parse(read('config/rules.json')).stage.catch;
+const cfg=JSON.parse(read('config/showcase.json')),rules=JSON.parse(read('config/rules.json')),c=rules.stage.catch;
 const {width,height,step,fps,count,start,from,name,frames}=m;
 eq([width,height,step,fps,count,start,from,frames.length,m.silent],
    [cfg.film.previewWidth,540,2,30,running?180:120,575.25,34516,count,true]);
 eq(start*hz+1,from);eq(hz/step,fps);
-eq(name,cfg.export.preview.replace('NN',running?'04':'03').replace('<what it shows>',
-  running?'Outrunning the Lamplighter stand-in to the campaign tent':'Looking back at the Lamplighter stand-in in the Armour hall')
+eq(name,cfg.export.preview.replace('NN',rolling?'05':running?'04':'03').replace('<what it shows>',
+  rolling?arcLabel:running?'Outrunning the Lamplighter stand-in to the campaign tent':'Looking back at the Lamplighter stand-in in the Armour hall')
   .replace('<width>',width).replace('<height>',height));
 const video=join(dir,name),label=join(dir,'colour.json');
 eq([sha(bytes),m.commands],[m.compared,q.commands]);
@@ -42,7 +44,7 @@ const hit=running?count:(m.result.endT-start)*fps,black=running?count:hit+Math.f
 if(!running){eq(hit,60);assert(black>hit&&black<count);}
 const bodyEnd=visit.r.traces.length,base=visit.v.entry.base;
 const at=frames[0].clock.pictures-3,slots=m.draws.slice(at,at+count),seen=new Set(),allBlack=sha(Buffer.alloc(3*width*height));
-const transitions={};
+const transitions={},pursuit=[];
 if(running){
   const {clip}=m;
   eq([clip.draw,clip.until,clip.dawn.steps,clip.continuedTo.steps,clip.report],
@@ -67,7 +69,14 @@ if(running){
     eq([t.yaw,t.pitch],[(b[4]-a[4])*180/Math.PI,(b[5]-a[5])*180/Math.PI]);
     return index(t.step);
   });
-  eq(turns,[23,30,38,45,105]);
+  if(rolling){
+    // One video frame may contain two successive mouse movements.
+    const tape=arc();
+    eq(digest(tape.commands),m.commands);
+    eq(turns,tape.commands.flatMap(([k,g])=>k<tape.begin?[]:
+      g.filter(e=>e[0]==='mousemove').map(()=>index(k+1))));
+    eq(turns.length,78);
+  }else eq(turns,[23,30,38,45,105]);
   const oldCatch=index(q.prefix.oldHit),press=index(34726),enter=index(34741),hide=index(34816);
   eq([oldCatch,press,enter,hide],[60,105,113,150]);
   eq(frames[oldCatch].phase,'night');
@@ -146,6 +155,26 @@ for(const [i,f] of frames.entries()){
   if(running){
     const phase=visit.r.traces[body-1][6];
     eq(f.cover,{free:0,entering:.6,hidden:1}[phase]);
+    if(rolling){
+      // Compare the actual display camera against the independently
+      // recorded walk. Zero alpha draws the preceding position and the
+      // current look. Entry has its own game-controlled pose, not this one.
+      eq([!!f.view,!!f.eye,!!f.lamp],Array(3).fill(phase==='free'));
+      if(phase==='free'){
+        const a=visit.r.traces[body-2];
+        eq(f.eye,[a[1],a[3],a[2]]);
+        const p=project({name:'frame'+i,body,phase,t:f.t,torch:f.torch,screen:{black:Number(f.black)},
+          view:{...f.lamp,eye:f.eye,view:f.view}},visit.r,rules.hand);
+        eq(i,pursuit.length);
+        assert(p.shown&&(!p.head.inside||p.head.calls)&&(!p.bulb.inside||p.bulb.calls),'missing draw at '+i);
+        // project() expresses the optical centre in the full still grid.
+        // Both buffers are 16:9. Scale to the actual movie before sampling.
+        eq(width*size.height,height*size.width);
+        const xy=p.bulb.xy?.map(x=>Math.round(x*width/size.width))??null;
+        pursuit.push({i,body,head:p.head.inside,bulb:p.bulb.inside,parts:p.calls,
+          inside:p.inside,excluded:p.excluded,bearing:p.head.bearing,xy,amber:null});
+      }
+    }
     eq(f.spot,phase==='hidden'?'H12':null);
     if(phase==='hidden')eq(f.prompt,q.tent.hidden.text);
     if(phase==='entering')eq(f.prompt,'');
@@ -174,6 +203,20 @@ try{
       const n=chunk.copy(rgb,offset,pos,Math.min(chunk.length,pos+rgb.length-offset));assert(n>0);
       pos+=n;offset+=n;if(offset<rgb.length)continue;
       const i=hashes.length,f=frames[i],ref=Buffer.from(f.thumb,'base64');
+      // A decoded colour sample supports the projected location. It
+      // does not establish that a person recognises the whole creature.
+      const item=pursuit[i];
+      if(item?.bulb&&item.xy){
+        const [x,y]=item.xy;
+        if(x>=3&&x<width-3&&y>=3&&y<height-3){
+          let amber=0;
+          for(let v=y-3;v<=y+3;v++)for(let u=x-3;u<=x+3;u++){
+            const k=3*(v*width+u),r=rgb[k],g=rgb[k+1],b=rgb[k+2];
+            if(r>180&&r-g>20&&g-b>25&&g>100)amber++;
+          }
+          item.amber=amber;
+        }
+      }
       eq(ref.length,64*36*3);eq(f.thumb,ref.toString('base64'));
       const sample=await sharp(rgb,{raw}).resize(64,36).raw().toBuffer();
       eq(sample.length,ref.length);
@@ -188,8 +231,17 @@ try{
   eq(await done,[0,null]);
 }finally{if(decoder.exitCode===null)decoder.kill();}
 eq([offset,hashes.length,distinct.size],[0,count,black]);
+if(rolling){
+  eq(pursuit.length,transitions.enter);
+  const last=fn=>pursuit.findLast(fn)?.i??null;
+  transitions.sight={lastAmber:last(p=>p.amber>0),lastBulb:last(p=>p.bulb>0),
+    lastHead:last(p=>p.head>0),lastVertex:last(p=>p.inside>0),lastPossible:last(p=>!p.excluded)};
+  console.log('Native view samples',pursuit.length,'end of visible pursuit',transitions.sight);
+  assert(pursuit[0].amber>0&&pursuit[22].amber>0&&pursuit[23].amber>0);
+  assert(transitions.sight.lastPossible<transitions.oldCatch);
+}
 const summary={name,width,height,fps,count,...(running?{transitions}:{hit,black}),video:sha(mp4),bytes:mp4.length,source:sha(z),input:m.commands,
   raw:m.sha,label:tagged?sha(read(label)):null,
   recording:m.compared,frames:digest(hashes),mean:errors.reduce((a,b)=>a+b,0)/count,max:Math.max(...errors)};
 console.log('Decoded',summary);
-receipt(option==='--verify'?'read':'write',file,{summary,hashes,errors},(running?'R479':'R478')+' decoded gameplay');
+receipt(option==='--verify'?'read':'write',file,{summary,hashes,errors,...(rolling?{pursuit}:{})},(rolling?'R480':running?'R479':'R478')+' decoded gameplay');

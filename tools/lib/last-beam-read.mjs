@@ -1,4 +1,4 @@
-// R478/479: analyse, do not resume or re-record, complete visits.
+// R478/479/480: analyse, do not resume or re-record, complete visits.
 // node tools/lib/last-beam-read.mjs GAME FOLDER REPORT [--verify]
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
@@ -64,7 +64,7 @@ export function controls({r,v},s){
   eq([ticks.length,r.traces.length,body],[step(t)+1,body,t*hz+1]);
   // Each tail draws only the 14 remaining movements. It must NOT
   // advance to the rules callback that sends the next input group.
-  const tails=v.id==='sprint'?[575.75,577,578.5]:[577];
+  const tails=['sprint','arc'].includes(v.id)?[575.75,577,578.5]:[577];
   let count=0,cursor=base;
   for(const [i,d] of r.draws.entries()){
     const [picture,from,to,cap,width,name]=d;
@@ -227,7 +227,7 @@ export async function measure(m,x,tape,browser){
   const close=projections.filter(f=>f.body>=571*hz+1&&f.body<34636);
   const expected=[...Array.from({length:25},(_,i)=>571*hz+i*period+1),34635];
   // The sprint also stops immediately BEFORE the 576 s callback.
-  if(v.id==='sprint')expected.splice(20,0,576*hz);
+  if(['sprint','arc'].includes(v.id))expected.splice(20,0,576*hz);
   eq(close.map(f=>f.body),expected);
   const record={page:x.page,views:x.views,identity:v.identity,replies,walked,math,order,ending,
     photos,rig:digest(r.rig),projections,story:s.summary.story,metres:s.summary.metres,rooms:s.summary.rooms};
