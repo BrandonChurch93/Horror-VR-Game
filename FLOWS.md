@@ -6183,3 +6183,51 @@ arc_night --verify
 - Compare Preview 05 with Preview 04 using source RGB hashes before encoding. Check each free-movement display matrix against the independent walk, including the preceding position used at zero interpolation. Count mouse events and displayed frames separately. Check all presentation times, decoded images and the remainder of the night through the title. No output from this test is a physical-headset measurement.
 - The [night index](tools/lib/last-beam-night.mjs) checks the planned short capture against both visits. It does not draw pictures. Times are rule labels. A shot begins with the first step after the indicated rule. The source range `from` through `until` includes both ends, stepping by two. Add the page's `base` to get the game clock step. At dawn the body stops and only the clock advances. In the proposed edit, `output` is the first zero-based frame and `count` is its length. A marker between two frames maps to the first sample at or after the event. Preserve the 180-frame chase, including its colour tags and timing. The other windows are selections, not recorded footage.
 - For capture, import `nightFrames` from that module and filter `nightFrames(index).filter(f => f.reuse === null)`. Compare the list's `digest` from `tools/lib/locker-night.mjs` with `index.captureList`. The remaining rows, including reuse index zero, point into the original Preview 05. A target is an absolute game clock reading to wait for, never a state to assign. Run the inputs through all gaps. Each night window also records how many scheduled poses have the tablet and flashlight on and the largest free turn between neighbouring samples. These are checks of the route, not of the appearance of uncaptured frames.
+
+## Can the guard get from the first alarm to dawn?
+
+[Lead 991, R481](kit/mail/lead-991-night.md) is a short gameplay capture, not the trailer or a real-time hand-play test. Run these commands from the repo root with the package and variables in [the last repair](#what-happens-if-the-last-repair-stays-lit) and [the continuous turn](#can-the-guard-round-the-corner-in-one-continuous-turn). Keep the same renderer, the checked input groups and the unmodified Preview 05. Do not use its signed sharing copy. One operation per slot, with the time and free-space guards.
+
+```bash
+take=$w/take373
+observed=$w/audit373.json
+night_clip=$w/motion373
+night_decode=$w/decode373.json
+night_stills=$w/proof283
+night_source=("$game" "$arc_run" "$arc_report" "$arc_clip" "$arc_decode" "$arc_index" "$take")
+night_record() { node tools/lib/last-beam-record.mjs "${night_source[@]}" "$@"; }
+night_check() { node tools/lib/last-beam-night-check.mjs "${night_source[@]}" "$observed" "$@"; }
+night_edit() { node tools/lib/last-beam-night-edit.mjs "$take" "$arc_clip" "$arc_decode" "$arc_index" "$observed" "$night_clip" "$night_decode" "$@"; }
+night_test() { node tools/lib/last-beam-night-test.mjs "${night_source[@]}" "$observed" "$night_clip" "$night_decode"; }
+night_plates() { node tools/lib/last-beam-night-stills.mjs "$night_clip" "$night_decode" "$observed" "$take" "$1" "$night_stills"; }
+```
+
+For saved evidence use the checks only. The two new source clips need not occupy separate files after verification. The edit stores their original media bytes; the decode record holds their exact headers, payload ranges and digests. When a new clip is absent, the verifier reconstructs it in memory and checks it against the original receipt. The original Preview 05 must still exist.
+
+```bash
+arc_night --verify
+arc_playback --verify
+night_check --verify
+night_edit --verify
+night_test
+night_plates read
+```
+
+For a new reproduction only, first choose unused names under `out/work`, then define the array and functions with those names. Keep the previously verified inputs read-only. Check headroom for the capture, metadata, edit and any delivery copies before beginning. A failed or partial night is evidence, not a licence to stitch in a different result.
+
+```bash
+night_record --plan
+night_record
+night_check
+night_check --verify
+night_edit
+night_edit --verify
+night_test
+night_plates write
+night_plates read
+```
+
+- [Record](tools/lib/last-beam-record.mjs): start at the title. The [observer](tools/lib/last-beam-page.mjs) sends the same ordinary inputs through the gaps, advances two movement steps between adjacent exported frames and records every rule callback. The first shot of dawn uses the last night callback; the body then stops and the display clock continues. Record the subsequent title and report separately, not as extra footage.
+- [Read the game](tools/lib/last-beam-night-check.mjs): check the compiled responses, button presses, lock, movement, views, prompts, tablet rows and camera tiles, hiding state, chain transforms and return to the title. Check the amphora and shards separately against the recorded camera. An event does not promise a visible object, and a point in the frustum does not prove an unobstructed view.
+- [Join](tools/lib/last-beam-night-edit.mjs): frames 0–434 and 615–779 come from this visit. The middle 180 are the original chase. Concatenate the silent, compatible streams without re-encoding. Compare the entire media payload, packet order and times, colour tags, every decoded picture and each independent pre-encode thumbnail. Use the frame hashes, not thumbnails, for exact decoded equality.
+- [Test the checks](tools/lib/last-beam-night-test.mjs): alter one field or byte in memory, require refusal, restore, and verify the original again. [Make the pictures](tools/lib/last-beam-night-stills.mjs) from presentation indices in the checked edit, never by a nearest-keyframe seek. Inspect the sequence and the native frames around each transition. Only the status sheets have labels outside the image.

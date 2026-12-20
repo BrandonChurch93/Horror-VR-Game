@@ -91,7 +91,10 @@ export function observeBeam({commands,hz,period,seed,speed,width,height,patchBul
     check(s===d.s&&k===period*o.beats.length&&clock.steps===base+k,'session or clock');
     // Only a motion proof changes stride. Resume normal batching after
     // the last exported step to verify the rest of a surviving night.
-    const stride=cadence&&k>=cadence.from&&k<(cadence.until??Infinity)?cadence.step:speed;
+    const rolling=cadence?.ranges
+      ?cadence.ranges.some(([from,until])=>k>=from&&k<until)
+      :cadence&&k>=cadence.from&&k<(cadence.until??Infinity);
+    const stride=rolling?cadence.step:speed;
     check(s.seed===seed&&s.brain===null&&s.source.name==='keyboard and mouse'&&locked()&&
       g.speed()===stride&&s.cfg.night===720&&s.cfg.dt===period/hz,'unexpected input or rules');
     o.ticks.push([clock.steps,clock.pictures,k,s.seed,s.brain,s.source.name,locked(),g.speed()]);
