@@ -5449,3 +5449,68 @@ done
 ```
 
 Check the two images in each visit. At `release`, the guard has let go of C and is still crouching with Shift held. At `sneak`, the guard is upright and Z is held. Each must match the other build, not the other posture. The check also tests the fresh C press to stand, running with either Shift key, walking, reversing and stopping at the original mark. The rules report the previous interval's pace, not the current feet. These observations do not test a physical headset.
+
+## Checking the other controls after the stick fix
+
+[Release decision and visit IDs](kit/mail/lead-980-release.md). First run the [paired stick and keyboard checks](#paired-stick-return-check) against their original games. They are separate from the 15 comparison visits here. The control is the good VR 261 release, not the game with the older trigger fault.
+
+### Verify the saved release
+
+Use Bash at the repository root, in the project job slot. These commands read the archived visits without starting a browser. Keep the two compiled checkouts and their manifests under `out/work`, as well as all frame dependencies for the [previous controls](#controller-return-release-checks). Identical lossless frames can share storage, but session records must be distinct.
+
+```bash
+set -euo pipefail
+w=out/work
+control=$w/trial358
+game=$w/trial361
+id=$(git -C "$game" rev-parse HEAD)
+test "$id" = 1ab14c94985096b6dee5687749739d462f3de04c
+test "$(git -C "$control" rev-parse HEAD)" = b3425757d19f58f2aea04aa80298b4999976ed7f
+for v in "$control" "$game"; do node tools/lib/comfort-release.mjs "$v"; done
+node tools/lib/stick-equivalence.mjs baseline
+node tools/lib/held-audit.mjs "$game" "$w/held362-262" read "$w/held362-262.json"
+node tools/lib/stick-equivalence.mjs read 362 "$w/unchanged362.json"
+node tools/lib/stick-release-sheets.mjs read 362 "$w/unchanged362.json" "$w/proof272"
+```
+
+The baseline checks only VR 261. The paired reader authenticates the local responses against each package, compares the 128 companion files, then compares recorded actions and display state. It checks complete pixels for the Settings, title-through-menu, tablet and flashlight captures. For carry and cover it checks each stored sample's digest and measurements. A screenshot alone cannot prove a fresh press. Do not use `--witness` on either of these releases.
+
+### Record a new regression test only when necessary
+
+Keep the preceding variables. Supply an unused numeric `RUN`, check headroom before each launch and run one process at a time. Do not recapture a successful visit to rebuild a picture. The command suffix names the flashlight hand. The other hand takes the jar or uses the trigger to leave hiding. The separate change to VR during entry uses the default hand setting.
+
+```bash
+run=${RUN:?Use an unused numeric suffix}
+[[ "$run" =~ ^[0-9]+$ && ! "$run" =~ ^(358|359|360|361|362)$ ]]
+for name in held torch title carry cover hide unchanged; do
+  if compgen -G "$w/$name$run*" >/dev/null; then exit 1; fi
+done
+prefix=$w/held$run-262
+report=$w/unchanged$run.json
+for mode in play double opposite; do
+  suffix=-$mode
+  if [[ "$mode" = play ]]; then suffix=''; fi
+  for light in right left; do
+    tag=$light$suffix
+    node tools/lib/held-live.mjs "$game" "$id" "$light" "$prefix-$tag" "$mode" "$w/held358-261-$tag"
+  done
+done
+for op in write read; do
+  node tools/lib/held-audit.mjs "$game" "$prefix" "$op" "$prefix.json"
+done
+for light in right left; do
+  tag=$run-262-$light
+  node tools/lib/torch-live.mjs "$game" "$id" "$light" "$w/torch$tag"
+  node tools/lib/relay-title.mjs "$game" "$id" "$light" "$w/title$tag.json.gz"
+  node tools/lib/held-fallback.mjs "$game" "$id" "$light" "$w/carry$tag.json.gz"
+  node tools/lib/held-fallback.mjs "$game" "$id" "$light" "$w/cover$tag.json.gz" --cover
+done
+node tools/lib/relay-hide.mjs "$game" "$id" enter "$w/hide$run-262.json.gz"
+for op in write read; do
+  node tools/lib/stick-equivalence.mjs "$op" "$run" "$report"
+done
+```
+
+To reconstruct the original layouts, use `stick-release-sheets.mjs store` with the run, its report and an unused local folder. Follow with `read`. The script reproduces the numbered sheets for inspection. Do not deliver a second set under existing names.
+
+For a release also run the separate balance test, repeated Film frames, browser smoke tests and kit checks. The Film tests used the same local 2K textures as [the prior release](#controller-return-release-checks), not a different Play package. Check that the proposed merge changes only the reviewed file and keeps the newer records. Compare the actual merge tree to the proposal before accepting the game.

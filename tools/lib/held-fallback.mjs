@@ -9,7 +9,7 @@ import {gzipSync,gunzipSync} from 'node:zlib';
 import sharp from 'sharp';
 import {launch} from './harness.mjs';
 import {admit,serve} from './static-night-package.mjs';
-import {listenerReset,heldReturn,pins} from './comfort-release.mjs';
+import {listenerReset,heldReturn,stickReturn,pins} from './comfort-release.mjs';
 import {local} from './inset-saved.mjs';
 import {sha,digest} from './locker-night.mjs';
 import {setup} from './throw-lab.mjs';
@@ -182,7 +182,7 @@ export function checkFallback(a,release,light,cover,pkg){
 async function main(){
   const [dir,id,light,out,opt,...more]=process.argv.slice(2),cover=opt==='--cover';
   assert(!more.length&&(cover||opt===undefined)&&sides.includes(light));local(dir,out);
-  const release=pins(id);assert([listenerReset,heldReturn].includes(release));
+  const release=pins(id);assert([listenerReset,heldReturn,stickReturn].includes(release));
   const lab=cover?await route(dir,id):await setup(dir,release);
   const {m}=lab,{pkg,hz}=m,side=other(light),height=m.data.rules.hand.eye;
   const seed=cover?83:425,query={mode:'live',tier:'quest',seed,xrlight:light,sound:0};

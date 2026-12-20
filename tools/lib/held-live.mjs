@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync as read} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {gzipSync,gunzipSync} from 'node:zlib';
-import {inspectBuild,pins,listenerReset} from './comfort-release.mjs';
+import {inspectBuild,pins,listenerReset,heldReturn,stickReturn} from './comfort-release.mjs';
 import {serve,admit} from './static-night-package.mjs';
 import {sha} from './locker-night.mjs';
 import {launch} from './harness.mjs';
@@ -30,10 +30,13 @@ eq(JSON.parse(read('node_modules/iwer/package.json')).version,'2.9.2');
 // captured and byte-identical images may share space after verification.
 if(control){
   eq(dirname(resolve(control)),resolve('out/work'));
-  assert.notEqual(id,listenerReset.game);
+  // R477 is a regression check against the working R473 controls. Don't
+  // treat the earlier broken trigger release as a suitable comparison.
+  const expected=release===stickReturn?heldReturn:listenerReset;
+  assert.notEqual(id,expected.game);
   const a=JSON.parse(gunzipSync(read(control+'/session.json.gz'),{maxOutputLength:2e6}));
-  eq([a.release,a.hand,a.mode,a.query,a.size,a.actions,a.errors],
-     [listenerReset,hand,mode,query,size,controls(hand,wait,mode),[]]);
+  eq([a.release,a.served,a.hand,a.mode,a.query,a.size,a.actions,a.errors],
+     [expected,expected.js,hand,mode,query,size,controls(hand,wait,mode),[]]);
 }
 mkdirSync(out);
 const storage=store(out,control,{reuseIdentical:!!control}),srv=await serve(pkg.files,'/'),browser=await launch();
