@@ -11,13 +11,26 @@ import {digest,sha} from './locker-night.mjs';
 
 const eq=assert.deepEqual;
 export const modes=['swing','hold','drop','late'];
+// R491 uses the other two original items, not the N3 timing controls.
+// Keep modes and the four R490 plans byte-for-byte reproducible.
+export const drops=['tins','tins-held','cart','cart-held'];
+export function target(mode){
+  assert([...modes,...drops].includes(mode));
+  if(mode.startsWith('tins'))return {i:6,code:'N7',choice:0};
+  if(mode.startsWith('cart'))return {i:11,code:'N12',choice:2};
+  return {i:index,code:mid,choice:4};
+}
 export const query={mode:'live',tier:'quest',seed:1,xrlight:'right',sound:0};
 export const eye=320; // 640 x 320, the original part-one viewport
 export const photos={
   swing:['approach','offer','taken','turned','at-3','at-12','at-25','at-40','at-41','at-45'],
   hold:['at-3','at-12','at-25','at-40','at-41','at-45'],
   drop:['at-3','at-12','at-25','at-28','at-29','at-45'],
-  late:['at-12','at-29','at-45']
+  late:['at-12','at-29','at-45'],
+  tins:['approach','offer','taken','aim-3','at-3','at-12','at-23','at-25','at-26','at-45'],
+  'tins-held':['at-3','at-23','at-25','at-26','at-45'],
+  cart:['approach','offer','taken','aim-1','at-12','at-23','at-28','at-29','at-45'],
+  'cart-held':['at-12','at-23','at-28','at-29','at-45']
 };
 export const start=[-.15,1.25,.3],delta=[0,.18,.52],end=add(start,delta);
 export const hmd=1.7;
@@ -46,14 +59,14 @@ export async function open(dir){
 }
 
 export function plan(lab,mode){
-  assert(modes.includes(mode));
+  const pick=target(mode),dock=pick.code===mid,cart=pick.code==='N12';
   const {m,api:{XR}}=lab,{body,hz,period,g,data:{map,rules}}=m;
-  const o=body.makers[index],ring=Array.from({length:8},(_,i)=>{
+  const o=body.makers[pick.i],ring=Array.from({length:8},(_,i)=>{
     const a=i*Math.PI/4,x=o.x+.7*Math.cos(a),z=o.z+.7*Math.sin(a);
     return {x,z,k:g.cell(x,z),ok:body.ok(x,z)};
   });
   const choice=ring.findIndex(v=>v.ok);
-  eq(choice,4);
+  eq([o.code,o.canThrow,choice],[pick.code,true,pick.choice]);
   const mark=ring[choice];
   assert(g.parent[mark.k]>=0&&body.clearLine(mark.x,mark.z,o.x,o.z));
   const stations=[],commands=[],rooms=[],paceSteps={run:0,walk:0,sneak:0};
@@ -107,27 +120,37 @@ export function plan(lab,mode){
   // Sample the first free step through the real rules callback. It runs
   // BEFORE the second body step in the release frame. No change to the
   // .05 s frame cadence or the motion history to get a one-step reading.
-  const approach=period+(period-1-(steps+9*per+3*fine)%period);
+  const lead=(dock?9:8)*per+(cart?late:3*fine);
+  const approach=period+(period-1-(steps+lead)%period);
   frame('approach',approach);
   look=pose(0,0);frame('mark',per);
   const reach=d=>[0,1,-(.7-d)];
   left=reach(XR.hand.reach+.3);frame('far',per);
   closed=true;frame('far-grip',per);closed=false;frame('far-open',per);frame('refused',per);
   left=reach(.1);frame('offer',per);closed=true;frame('taken',per);
-  look=pose(180,-42);left=[-.12,1.2,.45];
-  right=[-.51,1.28,.13];ray=pose(152,-20);frame('turned',per);
+  if(dock){
+    look=pose(180,-42);left=[-.12,1.2,.45];
+    right=[-.51,1.28,.13];ray=pose(152,-20);frame('turned',per);
+  }else right=[-.51,1.28,.13];
   look=pose(180,0);ray=pose(173,-12);frame('level',per);
   // xrtest asks after(8) with per=3: ceil(8/3) frames, NOT eight frames.
   left=mode==='drop'?end:start;
-  for(let k=1;k<=Math.ceil(8/fine);k++)frame('aim-'+k,fine);
+  if(cart)frame('aim-1',late);
+  else for(let k=1;k<=Math.ceil(8/fine);k++)frame('aim-'+k,fine);
   const before=steps;eq((before+1)%period,0);
-  left=end;closed=mode==='hold';
-  const first=mode==='late'?late:fine;
+  left=pick.code==='N7'?start:end;closed=mode==='hold'||mode.endsWith('-held');
+  const first=mode==='late'||cart?late:fine;
   frame('at-'+first,first);
   // Identical gaze and light for the matched hold and throw. Look down
   // after release for the two drops. Never infer contact from still x/z.
   for(let i=first+1;i<=46;i++){
-    if(i>12){
+    if(!dock){
+      // Only the head and right light follow the fall. Both stay put
+      // from step 20 onward, including the old airborne observation.
+      const f=Math.min(1,i/20);
+      look=pose(180,-(cart?54:71)*f);
+      ray=pose(180+(cart?24:52)*f,-12-(cart?44:55)*f);
+    }else if(i>12){
       const f=Math.min(1,(i-12)/14),drop=mode==='drop'||mode==='late';
       look=pose(180,-(drop?52:19)*f);ray=pose(drop?155:174,-12-(drop?45:6)*f);
     }

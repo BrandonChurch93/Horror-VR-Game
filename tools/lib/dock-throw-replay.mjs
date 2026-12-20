@@ -56,8 +56,9 @@ export function decode(tape,k){
 
 // Use actual loaded copies: the fallback boxes need not have the jar's
 // height. Texture decoding is omitted here, not in the two-eye recording.
-async function models(loadProps){
-  const {shatter,shatter_broken}=json('data/props.json'),index={shatter,shatter_broken};
+async function models(loadProps,loadRooms){
+  const {shatter,shatter_broken,clatter}=json('data/props.json'),index={shatter,shatter_broken};
+  if(loadRooms)index.clatter=clatter;
   const base='https://fixture.invalid/',files=new Map(Object.values(index).map(p=>[base+p.file,p]));
   const {fetch,ProgressEvent}=globalThis,proto=T.TextureLoader.prototype,load=proto.loadAsync;
   try{
@@ -68,6 +69,15 @@ async function models(loadProps){
     globalThis.ProgressEvent??=class{constructor(type,o){Object.assign(this,o);}};
     proto.loadAsync=async()=>new T.Texture();
     const props=await loadProps(index,base);eq(files.size,0);eq(props.standIns,[]);
+    if(loadRooms){
+      // N12 draws the room's cart, not a loose clatter model. Its box
+      // stays with the hand when the spray bottles are removed.
+      const {corridor}=json('data/rooms.json');
+      files.set(base+corridor.file,corridor);
+      const room=await loadRooms({corridor},base,{plain:true,baked:false});
+      eq(files.size,0);
+      assert(room.shapes().some(s=>s.room==='corridor'&&s.shape==='cart'&&s.shown));
+    }
     return props;
   }finally{
     globalThis.fetch=fetch;globalThis.ProgressEvent=ProgressEvent;proto.loadAsync=load;
@@ -82,15 +92,20 @@ function pad(handedness,o,calibration){
     gamepad:{axes:o.axes,buttons:o.buttons.map(value=>({value,pressed:value===1}))}};
 }
 
-function play(tape,k,api,props,v){
-  const rows=decode(tape,k),{seed}=tape;
+// The optional R491 case only selects what to observe and assert.
+// As for the earlier four runs, rows are controller inputs, not poses
+// for the player, predicted landings or scripted steps for an object.
+export function play(tape,k,api,props,v,extra=null){
+  const rows=extra?extra.rows:decode(tape,k),{seed}=tape;
+  const code=extra?.code??'N3',spec=extra?.spec??{i:2,kind:'shatter',height:.3,take:1071,
+    before:1109,hold:'hold',flight:k==='swing'?41:29};
   if(v)eq(rows,input(v));
   const {buildThings,makeHands,makeWay,makeFix,makeHide,copyAt}=api;
   const free=new Uint8Array(read('data/free.u8')),sight=world.sight;
   const scene=new T.Scene(),rig=new T.Group(),tablet={group:new T.Group()};
-  const body=makeBody({map,nav,rules,sight,free}),b=body.state,i=body.makers.findIndex(m=>m.code==='N3');
+  const body=makeBody({map,nav,rules,sight,free}),b=body.state,i=body.makers.findIndex(m=>m.code===code);
   const o=body.makers[i],things=buildThings({body,map,nav,rules}),game={body,live:rules,things,tablet};
-  eq([i,o.kind,o.canThrow],[2,'shatter',true]);
+  eq([i,o.kind,o.canThrow],[spec.i,spec.kind,true]);
   scene.add(rig,tablet.group,things.group,props.group);
   const r=makeRig({grid:nav,free,sight,speeds:rules.player,share:rules.hand.crouch/rules.hand.eye});
   const inputPad=makeInput(),hands=makeHands({game,rig}),fix=makeFix({game,scene});
@@ -100,7 +115,7 @@ function play(tape,k,api,props,v){
   const source=makeSource({input:inputPad,body:r,hands:{...hands,tip:()=>XR.fix.tipGlove},fix,way,
     onStart:()=>r.place(b.x,b.z,b.yaw),lightOff:()=>rules.stage.hide.lightOff!==false});
   body.words(wordsOf(source),byHandOf(source),atEdgeOf(source));
-  const events=[],calls=[],flight=[],pose=[],landings=[];
+  const events=[],calls=[],flight=[],pose=[],landings=[],observed=[];
   let session,ticks=0,previous=false,title=0,grab=null,release=null,anchor=null;
   try{
     for(const [at,row] of rows.entries()){
@@ -140,10 +155,14 @@ function play(tape,k,api,props,v){
           assert(!release&&source.last.throw&&b.held&&o.air);
           release=b.steps;anchor=[...b.held];
         }
-        if(o.air||o.broken&&!landings.length){
+        if(release){
+          const {x,y,z,air}=o;
+          observed.push({step:b.steps,holding:b.holding,item:{code:o.code,i:o.i,x,y,z,air}});
+        }
+        if(o.air||release&&!landings.length){
           flight.push(point(o));
-          if(o.broken){
-            eq([o.y,o.air],[0,false]);landings.push(b.steps);
+          if(!o.air){
+            eq([o.y,o.air,o.broken],[0,false,spec.kind==='shatter']);landings.push(b.steps);
           }
         }
         pose.push([b.steps,b.x,b.z,b.pace,b.holding,o.air,o.broken,...point(o)]);
@@ -153,9 +172,21 @@ function play(tape,k,api,props,v){
       things.show(session,session.night.t,0,[{id:'player',x:b.x,z:b.z}],b.steps/hz,0);
       fix.frame({presenting:true,dt,at:[hs.hx,hs.hz]});
       way.frame({presenting:true,dt,head:[hs.hx,hs.hz],b});
-      eq([o.tall,things.as(i),copyAt('N3').shown,copyAt('N3/broken').shown],
-        [.3,'copy',!o.broken,o.broken]);
-      if(o.moved)near(copyAt(o.broken?'N3/broken':'N3').at,point(o));
+      eq([o.tall,things.as(i)],[spec.height,code==='N12'?'shape':'copy']);
+      if(code==='N12'){
+        if(b.holding===i){
+          eq(things.hand().carries,null);
+          near(things.hand().at,[o.x,o.y+o.tall/2,o.z]);
+        }else{
+          const mat=new T.Matrix4();things.boxes.makers.getMatrixAt(i,mat);
+          assert(Math.abs(mat.determinant())>1e-10);
+          near(mat.elements.slice(12,15),[o.x,(o.moved?o.y:things.on(i).stands)+o.tall/2,o.z]);
+        }
+      }else{
+        eq(copyAt(code).shown,!o.broken);
+        if(code==='N3')eq(copyAt(code+'/broken').shown,o.broken);
+        if(o.moved)near(copyAt(o.broken?code+'/broken':code).at,point(o));
+      }
       if(v&&at>=3){
         const u=v.rows[at-3],g=u.game,a=u.item;
         eq([b.steps,b.pace,b.holding,o.air,things.drawn(i)],[g.steps,g.pace,g.holding,a.air,a.drawn]);
@@ -163,17 +194,19 @@ function play(tape,k,api,props,v){
         if(b.holding===i)near(b.held,point(a));
       }
     }
-    eq([ticks,b.steps,grab],[79,1185,1071]);eq(per,15);
-    if(k==='hold'){
+    eq(per,15);
+    eq([ticks,b.steps,grab],[(spec.before+76)/per,spec.before+76,spec.take]);
+    if(k===spec.hold){
       eq([release,flight,b.holding,landings,calls,events],[null,[],i,[],[],[]]);
       anchor=point(o);
     }else{
-      const steps=k==='swing'?41:29;
-      eq([release,b.holding,flight.length,landings,events.length,calls.length],[1110,-1,steps,[1109+steps],1,1]);
+      const steps=spec.flight;
+      eq([release,b.holding,flight.length,landings,events.length,calls.length],
+        [spec.before+1,-1,steps,[spec.before+steps],1,1]);
       assert(flight.at(-2)[1]>0&&flight.at(-1)[1]===0);
       const [step,t,e]=events[0],sound=calls[0];
       eq([step,t,e.type,e.what,sound[0],sound[1],sound[2].what,sound[2].thing],
-        [Math.ceil(landings[0]/per)*per,step/hz,'thrown','N3',step,t,'landed','N3']);
+        [Math.ceil(landings[0]/per)*per,step/hz,'thrown',code,step,t,'landed',code]);
       near([e.x,e.y],[sound[2].x,sound[2].z]);
       near(point(o),flight.at(-1));
       const velocity=source.thrown.dir.map(d=>d*source.thrown.speed/Math.hypot(...source.thrown.dir));
@@ -186,15 +219,20 @@ function play(tape,k,api,props,v){
     const summary={mode:k,frames:rows.length-3,steps:b.steps,ticks,grab,release,base:round(anchor),
       first:flight.length?round(flight[0]):null,contact:landings[0]??null,at:round(point(o)),
       cue:calls[0]?.[0]??null,held:b.holding===i,track:hash(pose)};
-    return {summary,anchor,flight};
+    return {summary,anchor,flight,observed,throw:clean(source.thrown??null)};
   }finally{source.stop?.();scene.remove(props.group);}
 }
 
-export async function replay(tape,all=null){
+export async function engine(drops=false){
   register('data:text/javascript,'+encodeURIComponent('export async function load(u,c,next){return next(u,u.endsWith(".json")?{...c,importAttributes:{type:"json"}}:c)}'));
-  const libs=await Promise.all(['world/props','world/copies','game/things','xr/fix','xr/way','xr/hide','xr/hands']
+  const libs=await Promise.all(['world/props','world/copies','game/things','xr/fix','xr/way','xr/hide','xr/hands','world/rooms']
     .map(k=>import('../../src/'+k+'.js')));
-  const api=Object.assign({},...libs),props=await models(api.loadProps);
+  const api=Object.assign({},...libs),props=await models(api.loadProps,drops?api.loadRooms:null);
+  return {api,props};
+}
+export {input,format};
+export async function replay(tape,all=null){
+  const {api,props}=await engine();
   const out=pairs(k=>play(tape,k,api,props,all?.[k]));
   for(const k of modes)near(out[k].anchor,out.hold.anchor);
   eq(out.drop.flight,out.late.flight);

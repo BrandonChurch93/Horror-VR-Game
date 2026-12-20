@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import sharp from 'sharp';
 import {sha,digest} from './locker-night.mjs';
 import {gl} from './xr-edge-pair.mjs';
-import {eye,photos} from './dock-throw-route.mjs';
+import {eye,photos,target} from './dock-throw-route.mjs';
 
 const eq=assert.deepEqual,width=2*eye;
 export function separate(rgb,f){
@@ -77,13 +77,22 @@ export async function difference(root,a,b){
 export async function contact(root,v,k,carried=false){
   const row=i=>v.rows.find(r=>r.label==='at-'+i);
   const [a,b,c]=[row(k-1),row(k),row(45)];
-  const pin=r=>[r.head,r.rig,r.controls,r.light,r.left,r.intent,r.prompt,r.wish,r.room];
+  const pin=r=>[r.head,r.rig,r.controls,r.light,r.left,r.intent,r.wish,r.room];
   eq(pin(a),pin(b));eq(pin(b),pin(c));eq(a.rule,b.rule);
+  // A reachable intact object is offered again the instant it lands.
+  // Keep the old unchanged-prompt requirement on every other pair.
+  if(carried||target(v.mode).code==='N3')eq(a.prompt,b.prompt);
+  else{
+    eq([a.canTake,a.prompt,b.canTake,b.prompt],[false,[],true,v.rows.find(r=>r.label==='offer').prompt]);
+    eq(c.canTake,true);
+  }
+  eq(b.prompt,c.prompt);
   eq(b.game.steps,a.game.steps+1);
   if(carried){
     eq([a.item,b.item],[c.item,c.item]);eq(a.item.drawn,'in the hand');
   }else{
-    eq([a.item.air,b.item.air,b.item.y,b.item.drawn],[true,false,0,'broken']);
+    const drawn=target(v.mode).code==='N3'?'broken':'where it landed';
+    eq([a.item.air,b.item.air,b.item.y,b.item.drawn],[true,false,0,drawn]);
     eq(b.item,c.item);
   }
   const samples=[];
@@ -94,9 +103,9 @@ export async function contact(root,v,k,carried=false){
   }
   const [old,now,then]=samples;
   eq(sha(now),sha(then));
-  const boxes=[0,1].map(side=>{
+  const changed=(top,bottom)=>[0,1].map(side=>{
     let count=0,x0=eye,y0=eye,x1=-1,y1=-1,maximum=0;
-    for(let y=0;y<eye;y++)for(let x=0;x<eye;x++){
+    for(let y=top;y<bottom;y++)for(let x=0;x<eye;x++){
       const p=(y*width+side*eye+x)*3;
       const d=Math.max(...[0,1,2].map(j=>Math.abs(old[p+j]-now[p+j])));
       if(!d)continue;
@@ -106,5 +115,13 @@ export async function contact(root,v,k,carried=false){
     if(carried)eq(count,0);
     return {count,maximum,box:count?[x0,y0,x1,y1]:null};
   });
-  return {steps:[a,b,c].map(r=>r.game.steps),boxes,stable:sha(then)};
+  const boxes=changed(0,eye),result={steps:[a,b,c].map(r=>r.game.steps),boxes,stable:sha(then)};
+  if(target(v.mode).code!=='N3'){
+    // N12's pickup text comes back above the beam. Count both regions
+    // and the full frame; do not count a prompt as movement on the floor.
+    const split=Math.floor(eye/3),upper=changed(0,split),lower=changed(split,eye);
+    for(const [j,b] of boxes.entries())eq(b.count,upper[j].count+lower[j].count);
+    result.bands={split,upper,lower};
+  }
+  return result;
 }

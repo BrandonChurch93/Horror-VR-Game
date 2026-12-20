@@ -6739,3 +6739,48 @@ node tools/lib/dock-throw-stills.mjs "$game" "$visits" "$report" read "$pictures
 ```
 
 The optional `--encode` in place of `--match` prints the input file to standard output. The read commands regenerate and compare without replacing anything. [The pixel check](tools/lib/dock-throw-pixels.mjs) reads the native views before JPEG compression. It counts every pixel that changed, including shadows, not a mask of the thrown model. The close-ups in picture 903 repeat the same two frames. They are not extra camera angles. This check does not replace `npm run xrtest` or establish physical Quest play.
+
+## When does a dropped object reach the floor?
+
+[Lead 1001](kit/mail/lead-1001-floor.md) checks the original three objects, not three versions of the same jar. The Loading dock jar breaks, the Workshop tins fall from a still hand and the cleaning cart bottles drop after a gap between poses. These test paths start at the title, use the sticks and never set the guard's position. They do not replace the full VR check.
+
+### Replay three releases and three holds
+
+With the locked dependencies installed, run this from the repo root:
+
+```bash
+node tools/lib/floor-replay.mjs
+```
+
+The [replay](tools/lib/floor-replay.mjs) reads the [jar inputs](tools/lib/dock-throw-inputs.json) and the [Workshop and cart inputs](tools/lib/floor-inputs.json). It needs the game source and local models, not a page, saved results, network or eye captures. Each pair shares the approach. The two recorded endings have identical head and hand motion but differ on the left grip. In the closed run the object must stay put in the hand, with no landing event.
+
+1. Reach from too far away, squeeze and verify nothing was taken. Move closer and check the prompt, hand and identity of the pickup. For the jar, finish the swing as the glove opens. For the tins, open without moving. For the bottles, let the next pose arrive after 0.20 s.
+2. Compare the base at release to the same item held at the end of the motion. Cross-check by reversing the first free step. Keep the controller-height prediction for comparison, not as the bottom of the jar. Do not change the game's velocity or gravity.
+3. Require [floor contact](tools/lib/floor-contact.mjs) for the correct, released object. It must be in flight first, then out of flight at height zero and at the same point on a later step. An unmoving horizontal position at a wall is not enough. Neither is a prompt or a display label.
+4. Check the jar's break and both other objects becoming available again. Check each noise and landing request at the next rules update, not at the previous picture. Throw distance must exceed 0.10 m and miss must be under 0.15 m. Each drop must land less than 0.05 m horizontally from the hand.
+
+### Recheck both eyes and the failure cases
+
+Use the pinned compiled game and matching sources from [the jar check](#where-does-the-loading-dock-jar-leave-the-glove). The names below are the retained evidence on the lead's machine. For a new recording, choose fresh empty output locations under `out/work` and repeat the swing and hold there first. Run in a single job slot. With existing recordings, omit the two capture loops and both write commands.
+
+```bash
+game=out/work/trial375
+dock=out/work/dock382-match
+drops=out/work/floor383
+report=out/work/audit383.json
+pictures=out/work/proof293
+for mode in swing hold; do
+  node tools/lib/dock-throw-live.mjs "$game" "$dock" "$mode" || exit 1
+done
+for mode in tins tins-held cart cart-held; do
+  node tools/lib/dock-throw-live.mjs "$game" "$drops" "$mode" || exit 1
+done
+node tools/lib/floor-replay.mjs --match "$dock" "$drops"
+node tools/lib/floor-check.mjs "$game" "$dock" "$drops" "$report" write
+node tools/lib/floor-check.mjs "$game" "$dock" "$drops" "$report" read
+node tools/lib/floor-test.mjs "$game" "$dock" "$drops" "$report"
+node tools/lib/floor-stills.mjs "$game" "$dock" "$drops" "$report" write "$pictures"
+node tools/lib/floor-stills.mjs "$game" "$dock" "$drops" "$report" read "$pictures"
+```
+
+The optional `node tools/lib/floor-replay.mjs --encode "$drops"` prints the four new controller sequences. The [comparison](tools/lib/floor-check.mjs) checks both members of each pair and the first free step separately. The [adverse cases](tools/lib/floor-test.mjs) include a separate wall throw, a stale grip, a premature pickup, a duplicated eye, an exact-limit miss and the old false landing. The [picture assembly](tools/lib/floor-stills.mjs) keeps the exposure fixed. Compare the two lower regions in picture 907 without moving the crop. [Pixel counts](tools/lib/dock-throw-pixels.mjs) include shadows and are not measures of whether someone can recognize the objects.

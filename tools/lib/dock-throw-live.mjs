@@ -1,4 +1,4 @@
-// node tools/lib/dock-throw-live.mjs GAME OUT swing|hold|drop|late
+// node tools/lib/dock-throw-live.mjs GAME OUT swing|hold|drop|late|tins|tins-held|cart|cart-held
 // One clean page per experiment. Only IWER poses, axes and buttons
 // drive the game. Save stopped visits, never rewind or substitute a win.
 import assert from 'node:assert/strict';
@@ -11,16 +11,17 @@ import {serve,admit} from './static-night-package.mjs';
 import {local} from './inset-saved.mjs';
 import {sha,digest} from './locker-night.mjs';
 import {gl} from './xr-edge-pair.mjs';
-import {open,plan,eye,query,photos,modes,index,hmd} from './dock-throw-route.mjs';
+import {open,plan,eye,query,photos,target as select,hmd} from './dock-throw-route.mjs';
 
 const [game,out,mode,...rest]=process.argv.slice(2),eq=assert.deepEqual;
-assert(modes.includes(mode)&&!rest.length);local(game,out);
+const {i:index,code}=select(mode);
+eq(rest,[]);local(game,out);
 const target=join(out,mode),iwer=read('node_modules/iwer/build/iwer.min.js');
 eq(sha(iwer),'954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844');
 eq(JSON.parse(read('node_modules/iwer/package.json')).version,'2.9.2');
 const lab=await open(game),route=plan(lab,mode),{identity}=lab,{site,files}=lab.m.pkg;
-const payload={commands:route.commands,marks:photos[mode],hmd,index,seed:query.seed};
-async function visit({commands,marks,hmd,index,seed}){
+const payload={commands:route.commands,marks:photos[mode],hmd,index,code,seed:query.seed};
+async function visit({commands,marks,hmd,index,code,seed}){
   const X=window.__gameXR,G=window.__game,H=window.__headset,L=H.controllers.left,R=H.controllers.right;
   const initial=G.night(),rows=[],beats=[],views=[],menu=[];
   let first=null,stop=null;
@@ -85,17 +86,17 @@ async function visit({commands,marks,hmd,index,seed}){
       rows.push(row);
       if(marks.includes(label))await picture(row);
       if(marks.includes(label)||['office','far','refused','level','aim-3','settled'].includes(label))
-        console.log('N3',label,g.steps,room,g.x.toFixed(5),g.z.toFixed(5),g.holding,
+        console.log(code,label,g.steps,room,g.x.toFixed(5),g.z.toFixed(5),g.holding,
           item.drawn,item.air,[item.x,item.y,item.z].map(v=>v.toFixed(6)).join(' '));
       check(g.steps===a.step&&t.presenting&&t.views===2&&t.wish.hands===2&&t.phase==='night'&&
-        g.phase==='free'&&item.code==='N3','interrupted '+label);
+        g.phase==='free'&&item.code===code,'interrupted '+label);
       check(Math.hypot(g.x-a.x,g.z-a.z)<.0001&&g.pace===a.pace,
         'route deviation '+JSON.stringify([label,a.step,g.x,g.z,g.yaw,g.pace,a.x,a.z,a.yaw,a.pace]));
       if(label==='taken')check(g.holding===index,'target not taken');
     }
   }catch(e){
     stop={reason:String(e),rows:rows.length,step:X.state().game.steps};
-    console.log('N3 STOP',JSON.stringify(stop));
+    console.log(code+' STOP',JSON.stringify(stop));
   }
   return {device:H.name,initial,menu,first,rows,beats,views,stop,final:G.night()};
 }
@@ -112,7 +113,7 @@ try{
     const p=await browser.newPage({...opts,serviceWorkers:'block'});
     p.on('requestfailed',r=>failed.push([r.url(),r.failure()?.errorText]));
     p.on('response',r=>{if(r.url()===server.url+site.asset)scripts.push(r);});
-    p.on('console',m=>{if(m.text().startsWith('N3'))console.log(m.text());});
+    p.on('console',m=>{if(m.text().startsWith(code+' '))console.log(m.text());});
     p.on('pageerror',e=>console.log('page error',String(e)));
     await p.addInitScript({content:iwer.toString()+'\n;{const h=new IWER.XRDevice(IWER.metaQuest3,{stereoEnabled:true});h.installRuntime({forceInstall:true});window.__headset=h;}'});
     await p.route('**/*',route=>{
