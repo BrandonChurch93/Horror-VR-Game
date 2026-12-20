@@ -641,7 +641,7 @@ try {
   // ---- the left hand: the tablet, a switch, a hiding spot, a throw, a fault ----
   const things = await G(() => window.__game.things());
   const prompts = [];                                           // what the page said and what the board in the headset said, each time
-  const sayPrompt = async (what) => { const s = await state(), pg = await G(() => window.__game.screen()); prompts.push({ what, page: pg.prompt, headset: s.words.promptLines.at(-1) ?? '', said: pg.said, board: s.words.at.prompt, off: s.words.at.prompt ? inView(s, [s.words.at.prompt.x, s.words.at.prompt.y, s.words.at.prompt.z]) : null }); return s; };
+  const sayPrompt = async (what) => { const s = await state(), pg = await G(() => window.__game.screen()); prompts.push({ what, light: s.settings?.light ?? null, page: pg.prompt, headset: s.words.promptLines.at(-1) ?? '', said: pg.said, board: s.words.at.prompt, off: s.words.at.prompt ? inView(s, [s.words.at.prompt.x, s.words.at.prompt.y, s.words.at.prompt.z]) : null }); return s; };
   // stand where the game takes a thing as the one in front: the thing's own standing point first, then a ring about it
   const standFor = async (kind, i, node, x, z) => {
     const tries = [node, ...[0.6, 0.9, 1.2].flatMap((d) => [...Array(8)].map((_, k) => [x + Math.cos((k * Math.PI) / 4) * d, z + Math.sin((k * Math.PI) / 4) * d]))];
@@ -1123,15 +1123,20 @@ try {
   //   a button   the night's own word and a colon (WORDS.use, WORDS.hold, WORDS.grab)
   //   an edge    at a hiding spot and inside one, with the hand's way in on (numbers `way.on`): the hand at the edge and what it
   //              does there (the night's own line since night-43, R333: the source says which spots with `atEdge`)
-  //   by hand    at a fault the hand fixes itself: the map's own fix words and the seconds left, no button's name (R301, R326)
+  //   by hand    at a fault the hand fixes itself: the map's own fix words and the seconds left, no button's name (R301, R326).
+  //              (R483) At J1, the Plant room's breaker, not the map's words but the night's own line for a headset, which names
+  //              the hand that lifts: the one that does not hold the flashlight, as the page said it was at that prompt
+  //              (`settings.light` of window.__gameXR.state()). Exactly that sentence: the map's old words do not pass there.
   const EDGE = /^Left (grip on|trigger at) the edge(, (drawn aside|pulled open|pushed open))?: /;
   const fixWords = fault ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')).jobs.find((j) => j.code === fault.code)?.fix ?? null : null;
+  const LIFT = { right: 'Lift the lever with your left hand', left: 'Lift the lever with your right hand' };      // by the flashlight's hand
+  const handWords = (p) => (fault?.code === 'J1' ? LIFT[p.light] ?? null : fixWords);
   const how = (p) => ([WORDS.use, WORDS.hold, WORDS.grab].some((w) => p.headset.startsWith(w + ':')) ? 'a button'
     : N.way?.on && /hiding spot/.test(p.what) && EDGE.test(p.headset) ? 'an edge'
-    : ownHand && p.what === 'at a fault' && fixWords && p.headset.startsWith(`${fixWords} (`) && /^\(\d+\.\d s\)$/.test(p.headset.slice(fixWords.length + 1)) ? 'by hand' : null);
+    : ownHand && p.what === 'at a fault' && handWords(p) && p.headset.startsWith(`${handWords(p)} (`) && /^\(\d+\.\d s\)$/.test(p.headset.slice(handWords(p).length + 1)) ? 'by hand' : null);
   const named = prompts.filter(how).length, keyed = prompts.filter((p) => [KEYS.use, KEYS.hold, KEYS.grab].some((w) => p.headset.startsWith(w + ':'))).length;
   check('the prompts are seen in the headset', prompts.length >= 5 && same && named === prompts.length && keyed === 0, prompts.map((p) => `${p.what} (${how(p) ?? 'NO HAND OR BUTTON NAMED'}): "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),
-    `the words are the game's own, and with the headset on they name the headset's buttons: "${WORDS.use}", "${WORDS.hold}", "${WORDS.grab}" (src/game/input.js); at a hiding spot the line names the hand at its edge (the night's line, R333; the source says atEdge), and at a fault the hand fixes itself it is the map's fix words and the seconds left (R326)`);
+    `the words are the game's own, and with the headset on they name the headset's buttons: "${WORDS.use}", "${WORDS.hold}", "${WORDS.grab}" (src/game/input.js); at a hiding spot the line names the hand at its edge (the night's line, R333; the source says atEdge), and at a fault the hand fixes itself it is the map's fix words and the seconds left (R326), but at the Plant room's breaker (J1) "${LIFT.right} (3.0 s)" with the flashlight in the right hand and "${LIFT.left} (3.0 s)" with it in the left, the seconds counting down (R483)`);
 
 
   // ---- at a doorway (play-04): what the Play setting leaves out is never a thing an eye would have seen ----
