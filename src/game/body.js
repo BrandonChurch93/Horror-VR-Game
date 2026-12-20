@@ -1,5 +1,5 @@
 import { BODY_DT, RULES_DT, BODY_PER_RULE } from '../core/time.js';
-import { WORDS, FIX_BY_HAND, AT_EDGE, fixWords } from './input.js';
+import { WORDS, FIX_BY_HAND, byHandWords, AT_EDGE, fixWords } from './input.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
 // and four times a second tells the rules what it did (human(), the argument of the night's tick).
@@ -137,7 +137,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     if (s.phase !== 'free') return '';
     if (f?.kind === 'job') {
       // R301: a fault the source's hand fixes itself has the map's own fix words and the seconds left, and names no button
-      if (byHand?.(f.o.code)) return FIX_BY_HAND(f.o.fix, f.left);
+      if (byHand?.(f.o.code)) return FIX_BY_HAND(byHandWords(W, f.o.code, f.o.fix), f.left);      // R483: the table's own words for that fault, if it has them
       // while a kept hold is on, the words say what keeps it: the key down and the feet still; the view is free (W.keep, input.js)
       if (keeping && held === f.i && W.keep) return `${W.keep}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
       return `${W.hold}: ${f.o.fix} (${f.left.toFixed(1)} s)`;

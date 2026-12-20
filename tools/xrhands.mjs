@@ -68,6 +68,11 @@ const nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8')
 const u8 = (name) => { const b = fs.readFileSync(path.join(ROOT, 'data', name)); return new Uint8Array(b.buffer, b.byteOffset, b.length); };
 const { XR, handReach } = await import('../src/xr/numbers.js');
 const WORDS = (await import('../src/game/input.js')).WORDS.headset;
+// (R483) At J1, the Plant room's breaker, the board does not say the fix in the words `things()` gives (the map's) but in the
+// night's own line for a headset, which names the hand that lifts: the one that does not hold the flashlight, as the page says
+// it is (`settings.light` of its state). Exactly that sentence and the seconds left to one decimal: the old words do not pass.
+const LIFT = { right: 'Lift the lever with your left hand', left: 'Lift the lever with your right hand' };      // by the flashlight's hand
+const liftLine = (said, light) => typeof said === 'string' && typeof LIFT[light] === 'string' && said.startsWith(`${LIFT[light]} (`) && /^\(\d+\.\d s\)$/.test(said.slice(LIFT[light].length + 1));
 
 // ---- before a page is opened: where to stand for each thing, and which hiding spots each night shuts ----
 // the standing places, from the reach table (tools/xrreach.mjs), made afresh so that it is of this tree
@@ -321,7 +326,7 @@ try {
       // the breaker first: with it out, the building is dark and no switch lights a room
       for (const f of [...T.faults].sort((p, q) => (q.code === 'J1') - (p.code === 'J1'))) {
         if (!broke.includes(f.code)) { done.job.push({ code: f.code, what: f.what, ok: false, why: 'it did not break in this night' }); continue; }
-        const s = await standFor(placesFor('job', f.code, f.x, f.z, f.node), f.x, f.z, (q) => q.game.focus?.kind === 'job' && q.game.prompt.includes(f.fix));
+        const s = await standFor(placesFor('job', f.code, f.x, f.z, f.node), f.x, f.z, (q) => q.game.focus?.kind === 'job' && (f.code === 'J1' && N.fix?.jobs?.J1 ? liftLine(q.game.prompt, q.settings?.light) : q.game.prompt.includes(f.fix)));
         if (!s) { done.job.push({ code: f.code, what: f.what, ok: false, why: 'no place found from which the game takes it as the thing in front' }); continue; }
         if (N.fix?.jobs?.[f.code]) {
           // A fault the hand does itself (src/xr/fix.js): no trigger. The left hand goes to the piece as it is drawn and does what the
@@ -337,7 +342,7 @@ try {
             return { ...g, told: (await window.__t.waitHeard(from, { what: ['fault fixed'], key: 'job', val: code }, 60)).got };
           }, [f.code, 20, PER, from]);
           tell(`${f.code} fixed by the hand itself: ${got.fixed}`);
-          done.job.push({ code: f.code, what: f.what, secs: got.secs, ok: got.fixed && !!got.told && Math.hypot(got.end.game.x - s.game.x, got.end.game.z - s.game.z) < 1e-6 && said.includes(f.fix) && got.end.game.holding < 0, board: said, fixed: got.fixed, told: !!got.told,
+          done.job.push({ code: f.code, what: f.what, secs: got.secs, ok: got.fixed && !!got.told && Math.hypot(got.end.game.x - s.game.x, got.end.game.z - s.game.z) < 1e-6 && (f.code === 'J1' ? liftLine(said, s.settings?.light) : said.includes(f.fix)) && got.end.game.holding < 0, board: said, fixed: got.fixed, told: !!got.told,
             byHand: N.fix.jobs[f.code].kind, took: got.took, out: got.out, far: got.far, nth: 1, bodyFar: Math.hypot(f.x - s.game.x, f.z - s.game.z), stood: [r(s.game.x), r(s.game.z)] });
           continue;
         }
