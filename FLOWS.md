@@ -6005,3 +6005,70 @@ show_intro read
 - On the [normal visit](tools/lib/probe-intro.mjs), hold both triggers, release just the right one, then release both. Stop at the instructions. The [reader](tools/lib/probe-intro-check.mjs) separately exercises the production selector and fade calculation on all 3,600 scheduled frames from each source. This is not a full browser or hardware run.
 - In the two shorter visual visits, pull the left trigger deliberately. Check the controller values, every recorded pose, both eye buffers, the rise from black, the result screen and the text on the page. The timed visit uses the right trigger. Do not compare elapsed times from blocking pixel reads with the timed visit.
 - Compare decoded pixels, not the compressed files. For the normal view show complete eyes; for the detail keep the full changed area of each eye and double it without smoothing. The labels in the [sheets](tools/lib/probe-intro-sheets.mjs) sit outside the game. The optional zero-black override and physical headset comfort are not tested here.
+
+## What happens if the last repair stays lit?
+
+[Lead 988, R478](kit/mail/lead-988-beam.md) tests the same night twice from the title. On the second run only the last F tap is later. The [base inputs](tools/lib/last-beam-inputs.json) come from the earlier [full night](kit/mail/lead-938-sunrise.md). They contain key and mouse commands, not desired movements, actor positions or an ending. The new comparison does not depend on that run's archived files.
+
+Use the tools from this revision with the compiled [VR 265 game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/2c933e753ff86414a99db8c0cdd0d94e9ebc8b7d). Use the locked dependencies, tracked public files, the ordinary build without extra local Film assets and the exact embedded commit. A merge with the same tree is not the same package. Keep the existing [package check](tools/lib/comfort-release.mjs) and normal project job limits. Run one operation at a time from the repository root.
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial369
+visits=$w/beam370
+pair=$w/read370.json
+glance=$w/glance370.json
+sheets=$w/proof280
+motion=$w/motion370
+check=$w/decode370.json
+test "$(git -C "$game" rev-parse HEAD)" = 2c933e753ff86414a99db8c0cdd0d94e9ebc8b7d
+node tools/lib/comfort-release.mjs "$game"
+audit_pair() { node tools/lib/last-beam-read.mjs "$game" "$visits" "$pair" "$@"; }
+audit_turn() { node tools/lib/last-beam-review.mjs "$game" "$visits" "$pair" "$glance" "$@"; }
+compare() { node tools/lib/last-beam-challenge.mjs "$game" "$visits" "$pair" "$glance"; }
+pictures() { node tools/lib/last-beam-sheets.mjs "$visits" "$pair" "$glance" "$1" "$sheets"; }
+playback() { node tools/lib/last-beam-decode.mjs "$visits" "$glance" "$motion" "$check" "$@"; }
+```
+
+With saved evidence, check it in place. The package, browser version and game settings matter. The [replay reader](tools/lib/last-beam-read.mjs) uses a blank Chromium page for arithmetic only. It does not load another game or take new pictures. The [refusal tests](tools/lib/last-beam-challenge.mjs) damage disposable copies, never the files. Picture checks need Sharp, ImageMagick and DejaVu Sans. Playback also needs FFmpeg and ffprobe.
+
+```bash
+audit_pair --verify
+audit_turn --verify
+compare
+pictures read
+playback --verify
+```
+
+Only for a new reproduction, point the output variables at new, unused names directly under `out/work`. Do not overwrite or rerender saved work. The [plan](tools/lib/last-beam-plan.mjs) and [turn](tools/lib/last-beam-glance.mjs) forecast what should happen. Only the [browser visit](tools/lib/last-beam-live.mjs) and the [motion capture](tools/lib/last-beam-motion.mjs) actually run the compiled game. The latter is a separate lower-resolution recording of the turned route, not interpolated stills.
+
+```bash
+node tools/lib/last-beam-plan.mjs "$game"
+for key in 34245 34260; do
+  node tools/lib/last-beam-live.mjs "$game" "$visits" "$key"
+done
+audit_pair
+audit_pair --verify
+node tools/lib/last-beam-glance.mjs "$game"
+node tools/lib/last-beam-live.mjs "$game" "$visits" glance
+audit_turn
+audit_turn --verify
+compare
+pictures write
+pictures read
+# Only on a clean reproduction without an existing Preview 03 delivery.
+node tools/lib/last-beam-motion.mjs "$game" "$visits" "$glance" "$motion"
+playback --label
+playback --verify
+```
+
+The first encode here left the H.264 transfer and primaries unspecified. On a fresh recording only, `playback --label` uses stream copy to set the BT.709 tags. It compares the compressed media and decoded RGB frame hashes, timestamps and durations before replacing the file. `colour.json` keeps the original prefix, both file hashes and the media hash. The verifier reconstructs the original in memory from that prefix and the unchanged bytes beginning with the four letters `mdat`. Keep it with `frames.json.gz` and the tagged MP4. Never apply the copy step to the shared, provenance-marked attachment.
+
+- Start seed 32 with Enter on the muted desktop setting in the fixed-step harness. The input source must be keyboard and mouse, no brain. Enter is a browser key press. The following keys and mouse deltas are synthetic events dispatched to the game under pointer lock. This is not QA 17 by hand.
+- Send each group after the rules callback and before the corresponding body step. At step 34,005 tap F on top of the original inputs. The second F tap comes at step 34,245 or 34,260. Those are input boundaries at 60 Hz, not render frame numbers. A group due after a catch must never run.
+- Compare the two whole paths up to the catch, not the number of frames or the distance between the players at one instant. Keep the first off/on image pair from 570.75 s. At 571 s the last input already turned both pictures dark but the rules just saw two different beams.
+- For the separate look back, keep Z down and turn with the mouse while changing W through W+D, D and S+D to S. Compare the new path and every detection with the later switch-off run. Check the actual amber pixels, not just the location of an object in memory. Camera-space exclusion, a draw call and a visible pixel are different things.
+- The [movie check](tools/lib/last-beam-decode.mjs) compares the recorded path and game events with the turned visit, verifies timestamps, checks the blackout and compares every decoded frame with its own small RGB reference. The movie ends during the game's blackout. The still visits check the return to the title separately. No audio or device speed is measured.
+
+For [R479](kit/mail/lead-988-beam.md#next-check), `node tools/lib/last-beam-sprint.mjs "$game"` computes three forecasts only. It does not drive the browser. Use the 576 s plan for a new visit from the title. Compare its first 34,560 steps to the saved look back, then check the sprint, tent entry, end of the hunt and final report. An input is sent at a boundary, so the first changed movement should be 34,561. Do not replay or replace the original catch to test a new escape.
