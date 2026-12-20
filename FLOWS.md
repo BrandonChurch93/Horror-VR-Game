@@ -5257,3 +5257,66 @@ In [the tape](tools/lib/held-controls.mjs), `play` changes the turn setting with
 The final office view is not evidence of when the game started. After the free-hand pull, both games show the same stationary office even though they are at steps 120 and 60. After the flashlight-hand pull, the earlier start leaves the light off and the new start leaves it on. The comparison checks the states and pictures separately on each side.
 
 Before release, also repeat [the flashlight check](#returning-to-a-flashlight-without-another-press-lead-964) in the candidate, including a normal trigger start with the flashlight hand. Passing the Settings and camera tapes alone is not a release decision.
+
+## Controller return release checks
+
+The [held-button comparison](#holding-a-vr-button-through-a-controller-interruption) tests the player's Settings, tablet and title. The release check adds the rest of the controls on the same two compiled games. It must pass on both. Do not use a missing camera tile, an input event or the office at a later time as a substitute for a specific pair of pictures. See [the decision and exact releases](kit/mail/lead-977-release.md).
+
+### Read the held-button pictures and the separate controls
+
+Use Bash at the repository root. Keep the production packages, the original twelve game visits with their frame dependencies, and the extra eighteen release visits under `out/work`. The build folders are separate checkouts with their own recorded commits, not a Vite development server. Use the project job slot, one process at a time. The following checks do not start a browser.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial356
+new=$w/trial358
+before=$w/held358-203
+after=$w/held358-261
+first=$w/held358.json
+second=$w/held358-261.json
+cross=$w/paired358.json
+plates=$w/proof269
+args=("$old" "$before" "$first" "$new" "$after" "$second")
+for game in "$old" "$new"; do node tools/lib/comfort-release.mjs "$game"; done
+node tools/lib/held-pair.mjs "${args[@]}" read "$cross"
+node tools/lib/held-plates.mjs read "${args[@]}" "$cross" "$plates"
+node tools/lib/held-release.mjs "$old" "$new" 359 read "$w/release359.json"
+```
+
+To reconstruct the comparison sheets in an unused directory, change only `read` to `store` on the plates line and pass that directory instead of `$plates`. It recreates the numbered receipts, not a new export for delivery. All image pixels come from the existing lossless visits. The first sheet repeats each pixel in a 4 by 4 block for the enlarged value. The other game panels show both 640 by 640 eyes, side by side and at original exposure.
+
+### Record another release check
+
+Keep the preceding variables. Supply an unused numeric suffix as `RUN`. Check disk first and stop on any error. A check writes no game state: the local test page receives controller samples, recorded movement and menu events. Run each command with the normal time and disk guards, never against the public site. Do not repeat an existing visit to get another screenshot. Keep all of a visit's files together.
+
+```bash
+run=${RUN:?Choose an unused numeric suffix}
+[[ "$run" =~ ^[0-9]+$ ]]
+for name in torch title cover carry hide release; do
+  if compgen -G "$w/$name$run-*" >/dev/null; then exit 1; fi
+done
+report=$w/release$run.json
+test ! -e "$report"
+for tag in 203 261; do
+  if [[ "$tag" = 203 ]]; then game=$old; else game=$new; fi
+  id=$(git -C "$game" rev-parse HEAD)
+  for light in right left; do
+    suffix=$run-$tag-$light
+    node tools/lib/torch-live.mjs "$game" "$id" "$light" "$w/torch$suffix"
+    node tools/lib/relay-title.mjs "$game" "$id" "$light" "$w/title$suffix.json.gz"
+    node tools/lib/held-fallback.mjs "$game" "$id" "$light" "$w/carry$suffix.json.gz"
+    node tools/lib/held-fallback.mjs "$game" "$id" "$light" "$w/cover$suffix.json.gz" --cover
+  done
+  node tools/lib/relay-hide.mjs "$game" "$id" enter "$w/hide$run-$tag.json.gz"
+done
+for pass in write read; do
+  node tools/lib/held-release.mjs "$old" "$new" "$run" "$pass" "$report"
+done
+```
+
+The suffix names the flashlight hand. The other hand carries the jar and uses the fallback trigger. The work-hand trigger also starts the shelf visit. Its start is separate from the normal flashlight-hand title test. Keep the events on the very first display after returning, including releases without a body step. Keep the held button distinct from both a disconnected device and a connected controller whose location is missing.
+
+The [reader](tools/lib/held-release.mjs) pins every game response before comparing the traces. The entry file and index can differ between packages. The other delivery hashes, commands, game states, rule readings, eye measurements and image digests must agree. It compares the decoded full flashlight images too. The carry and cover checks retain the measurements and RGB digests, not a second archive of the images. Deliberately corrupted copies must fail. The older [flashlight failure witness](#returning-to-a-flashlight-without-another-press-lead-964) remains a separate check against its original game.
+
+Before accepting a controller change, also exercise the desktop client, compare the three balance profiles, run Film determinism and the smoke tests on the isolated game and check the proposed merge. For Film and smoke, supply the same 24 local 2K textures as the control, not an expanded Play package. Remove only those test links afterwards. Keep every existing build record, check the game inputs against the compiled revision, run the kit gate, then verify the exact tree and parents after merging.
