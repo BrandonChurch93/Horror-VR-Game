@@ -6336,3 +6336,54 @@ lever_pictures read
 - Check [emulated controller inputs](tools/lib/lever-prompt-live.mjs) before comparing roles. The sticks stay put. The grip, tablet button and flashlight move to their respective sides. Compare a stationary grip with a release, a new squeeze and a moving hand. Require one instruction with the exact countdown, the actual repair, a cleared tablet and a new request to hide. The instruction may wrap on the board. Check entry only after the rules accept it.
 - Use [replay](tools/lib/lever-prompt-check.mjs) to match the night tick by tick. Allow a different beam direction only when the light changes sides. For the default assignment also measure changes inside and outside the projected instruction in each eye. A projection check is not a reading test on a headset.
 - [Test the reader](tools/lib/lever-prompt-test.mjs) by changing one fact at a time in memory and rechecking the originals. Inspect both complete eyes in the [pictures](tools/lib/lever-prompt-stills.mjs) at their recorded size. Only the headings outside the image are added.
+
+## Can the guard leave the boilers and shut the tap in VR?
+
+[Lead 994, R484](kit/mail/lead-994-tap.md) follows the default [breaker visit](#which-hand-lifts-the-breaker-in-vr) out of H7. The [recorder](tools/lib/second-xr-live.mjs) takes only head and controller inputs, labels and durations from the first trip. The game starts at its own title, not with an imported player or alarm. It can interrupt the route. Keep an interruption intact, including its last image. Do not use the completed-trip checks to turn it into a win.
+
+Use the same locked dependencies and package as the right-flashlight run in R483. From a checkout with these tools, point `game` at a separate, clean production build of the exact commit shown. Keep the seven-character stamp, tracked assets, Chromium, SwiftShader, Quest 3 profile, IWER 2.9.2, Sharp, ImageMagick and DejaVu Sans unchanged. Use Bash and the usual disk and time limits, one job at a time.
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial375
+test "$(git -C "$game" rev-parse HEAD)" = 30e34b47af0a4e04c843f08e938734beffccd640
+node tools/lib/comfort-release.mjs "$game"
+inspect_second() { node tools/lib/second-xr-check.mjs "$game" "$first" "$visit" "$audit" "$1"; }
+test_second() { node tools/lib/second-xr-test.mjs "$game" "$first" "$visit" "$audit"; }
+pictures_second() { node tools/lib/second-xr-stills.mjs "$game" "$first" "$visit" "$audit" "$1" "$album"; }
+```
+
+For this saved visit only, use the 128 px replay alongside the pinned console and 640 px images. The original run stopped writing after its last image, before its visit file. Keep `out/work/second376/`, `saved376.sha`, `original376.mjs` and `checks376-live.out` intact. Read the report, change one fact at a time in memory to test the checks, and compare a fresh assembly of the pictures to the retained bytes. The four JPGs use eleven original stereo pairs plus one replay pair: the labelled middle row of 880 uses the 381 s view enlarged 5× by nearest neighbour. No browser or recapture for this path.
+
+```bash
+first=$w/right375
+visit=$w/trace376
+audit=$w/audit376.json
+album=$w/proof286
+inspect_second read
+test_second
+pictures_second read
+```
+
+For an independent reproduction without the recordings, use new names. The corrected recorder writes a telemetry backup before processing any images. In its default full-size mode it needs no original-run files. It includes two additional views on the turn. The checks describe the observed loss, not every possible playthrough. If you already have the matching right-hand flashlight recording, point `first` there and omit its creation. Neither visit uses a saved player state. A different game build is a new comparison, not a replacement for either record.
+
+```bash
+first=$w/second-repro-first
+visit=$w/second-repro-long
+audit=$w/second-repro.json
+album=$w/second-repro-pictures
+for name in "$first" "$visit" "$audit" "$album"; do test ! -e "$name"; done
+node tools/lib/lever-prompt-live.mjs "$game" "$first" right
+node tools/lib/second-xr-live.mjs "$game" "$first" "$visit"
+inspect_second write
+inspect_second read
+test_second
+pictures_second write
+pictures_second read
+```
+
+- [Replay](tools/lib/second-xr-replay.mjs) matches the recorded opening to the control, excluding absolute page time and idle draw counts. Then it feeds the pads back through a separate rig, input reader, body and night. Contact decisions come from the recorded part sensors. Check the rules, events, intended and displayed positions and moving figures separately. A projected head and a clear line on the 2D sight grid are different observations. Neither is an image of a creature.
+- [Check the hands](tools/lib/second-xr-check.mjs) against the room parts. A grip request, the rules accepting it, the end of an exit and the first stick movement need not be the same step. Check that the middle stall is offered but no grip, hide request or entry follows. Separate the last movement steps from the catch animation. Check the tap's grip, controller angle, handle pose, credited work, water and tablet. The distance from the tracked head to the grip is **not** an arm length or a comfort measurement.
+- `floorOnly` takes the recorded grip at the start of the tap turn, not the tap's map pin. It tests straight forward increments against the body footprint on the free grid. It reports the first rejected increment and compares standing and crouched distances at the last unblocked point. This is geometry only. It neither changes nor plays the visit and does not check that the grip still works, the wrist clears the rim or a person can reach it.
+- [Negative cases](tools/lib/second-xr-test.mjs) must fail an assertion for the changed observation, not just fail to read a file. Recheck the original after the changes. [Picture assembly](tools/lib/second-xr-stills.mjs) uses full stereo rows, left eye first, with a separate band above each. Inspect the JPGs at full size and phone width. Do not brighten the night or read a sound event as proof of audible playback.
