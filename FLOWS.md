@@ -6231,3 +6231,51 @@ night_plates read
 - [Read the game](tools/lib/last-beam-night-check.mjs): check the compiled responses, button presses, lock, movement, views, prompts, tablet rows and camera tiles, hiding state, chain transforms and return to the title. Check the amphora and shards separately against the recorded camera. An event does not promise a visible object, and a point in the frustum does not prove an unobstructed view.
 - [Join](tools/lib/last-beam-night-edit.mjs): frames 0–434 and 615–779 come from this visit. The middle 180 are the original chase. Concatenate the silent, compatible streams without re-encoding. Compare the entire media payload, packet order and times, colour tags, every decoded picture and each independent pre-encode thumbnail. Use the frame hashes, not thumbnails, for exact decoded equality.
 - [Test the checks](tools/lib/last-beam-night-test.mjs): alter one field or byte in memory, require refusal, restore, and verify the original again. [Make the pictures](tools/lib/last-beam-night-stills.mjs) from presentation indices in the checked edit, never by a nearest-keyframe seek. Inspect the sequence and the native frames around each transition. Only the status sheets have labels outside the image.
+
+## Can the guard restore power and hide between the boilers in VR?
+
+[Lead 992, R482](kit/mail/lead-992-plant.md) starts at the title. Neither an E press nor a picture of a hiding prompt is evidence of getting in by hand. The test takes the room's moving lever, then slides the edge of the opening. It checks the request, the later rules decision and the final view separately.
+
+Use this revision of the tools and the [compiled VR 265 package](#what-happens-if-the-last-repair-stays-lit). Keep the same game files in the working tree. The replay checks the source of the night and controls as well as the served files. Use the locked dependencies, Chromium with SwiftShader for this comparison, IWER 2.9.2, Sharp, ImageMagick and DejaVu Sans. Work serially under the project's usual time and disk guards. Set the following in Bash from the repo root:
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial369
+test "$(git -C "$game" rev-parse HEAD)" = 2c933e753ff86414a99db8c0cdd0d94e9ebc8b7d
+node tools/lib/comfort-release.mjs "$game"
+node tools/lib/plant-xr-steps.mjs
+plant_check() { node tools/lib/plant-xr-check.mjs "$game" "$1" "$report" "${visits[@]}"; }
+plant_test() { node tools/lib/plant-xr-test.mjs "$game" "$report" "${visits[@]}"; }
+plant_pictures() { node tools/lib/plant-xr-stills.mjs "$game" "$report" "$1" "$sheets" "${visits[@]}"; }
+```
+
+For the recorded run, use the local files in place. Do not restart the game. The first directory holds the uninterrupted visit. Only three approach pictures come from the second directory. The [reader](tools/lib/plant-xr-replay.mjs) accepts that particular interrupted visit only if its hash, reason for stopping, controls, states, elapsed clocks and all the rules through arrival agree. It never resumes a saved player.
+
+```bash
+report=$w/audit374.json
+sheets=$w/proof284
+visits=("$w/lever374" "$w/plant374")
+plant_check read
+plant_test
+plant_pictures read
+```
+
+For a fresh reproduction on a machine without those files, capture all eleven pairs on one visit. Use empty names directly under `out/work`. Do not copy earlier frames into a failed visit. If the recorder stops, keep its reason and inspect the evidence rather than claiming a repair or entry.
+
+```bash
+report=$w/plant-repro.json
+sheets=$w/plant-repro-pictures
+visits=("$w/plant-repro")
+for name in "$report" "$sheets" "${visits[0]}"; do test ! -e "$name"; done
+node tools/lib/plant-xr-live.mjs "$game" "${visits[0]}"
+plant_check write
+plant_check read
+plant_test
+plant_pictures write
+plant_pictures read
+```
+
+- The [route model](tools/lib/plant-xr-steps.mjs) compares rushing to the wall, waiting in the office and stopping in the Service corridor. Only the stick, turn and button sequence goes to the [recorder](tools/lib/plant-xr-live.mjs). Start by trigger, not from a prepared game state. Keep the right flashlight and the left working hand.
+- The [checks](tools/lib/plant-xr-check.mjs) compare a stationary hold with a new grip following the moving handle. Check actual work and the repair event, not the indicator alone. At the boilers compare controller, grip, moving edge and feet on each sample. A request must not grant instant cover. Check the view again after the automatic turn, entry fade and flashlight transition.
+- The [negative tests](tools/lib/plant-xr-test.mjs) change one observation at a time in memory and require rejection. The three tests for a second approach apply only to the archived pair of visits. The [picture recipe](tools/lib/plant-xr-stills.mjs) uses the complete left and right colour buffers, unbrightened, with headings outside the captured image. Examine both eyes at full size. This is a scripted route, not a test of unassisted play, headset comfort or frame rate.
