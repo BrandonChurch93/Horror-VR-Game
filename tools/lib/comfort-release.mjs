@@ -321,8 +321,18 @@ export const stickReturn={
   "manifest": "69b12c338b02a543702401721f5152281e168ebe78fa665792465c960590cb1c",
   "files": 130
 };
+// Lead 982. Isolated VR 263 text layout, never the accepted control.
+export const exitTrial={
+  "game": "46313b6356efb7ab8d3129eceba9d547960ea42b",
+  "tree": "fbba97b901868aa76e10d22512e98c5a2c72deb5",
+  "js": "552ca1a3340214889015c123d0a7d5f5203745d1874e8d8040c36d2bffebe1ff",
+  "asset": "assets/index-BsYcI_IF.js",
+  "html": "821dd5016e05a2a9898de40801c1d8473bb6abb31fbcd16e67a6e700ba07ab4e",
+  "manifest": "55fcdf2a3bf14357f043ebc6f76ed1cfe5d953c9b822654b6faea1c9314443ac",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn,exitTrial].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

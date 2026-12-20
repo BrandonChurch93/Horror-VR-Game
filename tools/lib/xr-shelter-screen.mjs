@@ -75,9 +75,16 @@ async function play({test,query,shots,commands,target,home,watch}){
   const first=G.night();
   check(X.state().game.steps===0&&first.seed===test.seed&&first.player.room==='office'&&
     first.hides.open.includes(test.code),'not a fresh open night');
-  const head=(height,deg)=>{
+  const head=(height,deg,gaze=0)=>{
     const a=deg*Math.PI/360;
-    H.position.set(0,height,0);H.quaternion.set(Math.sin(a),0,0,Math.cos(a));
+    H.position.set(0,height,0);
+    // A physical look, not a stick turn. Keep every previous plan's
+    // pitch-only transform exactly as before. Yaw first, then local pitch.
+    if(!gaze)H.quaternion.set(Math.sin(a),0,0,Math.cos(a));
+    else{
+      const b=gaze*Math.PI/360,c=Math.cos(a),s=Math.sin(a);
+      H.quaternion.set(Math.cos(b)*s,Math.sin(b)*c,-Math.sin(b)*s,Math.cos(b)*c);
+    }
   };
   head(commands[0].head,0);
   for(const k of ['left','right']){
@@ -144,7 +151,7 @@ async function play({test,query,shots,commands,target,home,watch}){
     const l=k.label;
     if(l==='offer'){show=true;pointLight();}
     const pitch=!show?0:l.startsWith('out-')?-20:l==='in-settle'||l==='in-end'?0:-40;
-    head(k.head,pitch);
+    head(k.head,pitch,k.gaze);
     L.updateAxes('thumbstick',...k.axes);L.setButtonValueImmediate('thumbstick',Number(k.click));
     R.updateAxes('thumbstick',k.turn,0);
     if(test.method==='turn'&&l.endsWith('-release'))locked=false;

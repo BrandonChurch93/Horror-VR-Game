@@ -5570,3 +5570,91 @@ done
 ```
 
 Those commands reproduce only the recorded VR 262 failure and the original sheet layout. Do not send another set under these numbers. For a candidate, verify its pins separately and run the ordinary audit without `--witness` on its own visits and a fresh report path. The test requires both lines in each eye and a clear gap below the opening. It counts only pixels wholly inside the handle. Also inspect the silhouette and the rest of the view. A zero interior count alone cannot establish that the whole prompt, hand, handle and outside view are clear through a turn.
+
+## Does the locker prompt stay put when the player turns?
+
+Use the [straight-ahead failure](#does-the-exit-text-cover-the-office-locker-handle) and the [turn comparison](kit/mail/lead-982-glance.md) together. This uses the archived VR 262 package and a separate VR 263 trial, not a fresh build of today's branch. The second commit is a local, unmerged owner bundle. The scratch recordings are not in Git. In a restored workspace check both compiled manifests and the walk before analysing any image.
+
+### Check the saved visits without opening a browser
+
+In Bash at the repo root, use one job slot at a time. `pass364.json` is a result for the straight push only. A pass on that route cannot stand for the head turns. The ordinary sweep must either return 0 and write a new result or reject the trial with code 2 and write nothing. Unexpected errors are not evidence of a jump.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial361
+new=$w/trial364
+a=1ab14c94985096b6dee5687749739d462f3de04c
+b=46313b6356efb7ab8d3129eceba9d547960ea42b
+walk=$w/walk315-b.json
+base=$w/exit363
+fail=$w/witness363.json
+push=$w/exit364
+pass=$w/pass364.json
+pair=$w/pair364.json
+first=$w/look364-control
+second=$w/look364-trial
+out=$w/steady364.json
+bad=$w/jump364.json
+pics=$w/proof274
+test "$(git -C "$old" rev-parse HEAD)" = "$a"
+test "$(git -C "$new" rev-parse HEAD)" = "$b"
+node tools/lib/comfort-release.mjs "$old"
+node tools/lib/comfort-release.mjs "$new"
+check() { node tools/lib/escape-audit.mjs "$new" "$b" "$walk" "$push" "$1" "$pass"; }
+match() { node tools/lib/escape-pair.mjs "$old" "$new" "$walk" "$base" "$push" "$fail" "$pass" "$1" "$pair"; }
+sweep() { node tools/lib/escape-sweep.mjs "$old" "$new" "$walk" "$base" "$push" "$first" "$second" "$pair" "$@"; }
+sheets() { node tools/lib/escape-glance-sheets.mjs "$base" "$push" "$first" "$second" "$pair" "$bad" "$1" "$pics"; }
+node tools/lib/escape-audit.mjs "$old" "$a" "$walk" "$base" read "$fail" --witness
+check read
+match read
+test ! -e "$out"
+rc=0
+sweep write "$out" || rc=$?
+test "$rc" = 2
+test ! -e "$out"
+sweep read "$bad" --witness
+sheets read
+```
+
+The pair check compares the game before the words are drawn, then tests the whole board and every pixel changed by the words against the handle outline. For the turn check each grip repeats the original walk to step 441. After that, keep the controller still at 149 mm. Change only the headset orientation, not the stick. Positive angles in the report are toward the grip, so the two hands turn in opposite directions. For the threshold test use only adjacent one-degree steps. A displacement wider than the entire board between steps fails this check. Smaller differences are not a general comfort pass.
+
+### Capture a missing comparison
+
+Reuse the original control and its failure record. Keep the functions and variables from the previous block. Supply an unused number for `RUN` and check available space before each launch. Use the project's Chromium and IWER with the same software renderer as the original. This recipe reproduces the isolated trial only. For a new source revision, first verify the new package independently and add a separate release identity. Do not change the archived identities or send these picture numbers again.
+
+```bash
+n=${RUN:?Supply an unused number}
+[[ "$n" =~ ^[0-9]+$ ]]
+push=$w/exit$n
+pass=$w/pass$n.json
+pair=$w/pair$n.json
+first=$w/look$n-control
+second=$w/look$n-trial
+out=$w/steady$n.json
+bad=$w/jump$n.json
+pics=$w/glanceProof$n
+for f in "$push" "$pass" "$pair" "$first" "$second" "$out" "$bad" "$pics"; do test ! -e "$f"; done
+for h in left right; do
+  node tools/lib/escape-live.mjs "$new" "$b" "$walk" --plan "$h"
+  node tools/lib/escape-look.mjs "$old" "$a" "$walk" --plan "$h"
+  node tools/lib/escape-look.mjs "$new" "$b" "$walk" --plan "$h"
+done
+for h in left right; do
+  node tools/lib/escape-live.mjs "$new" "$b" "$walk" "$push" "$h"
+done
+for mode in write read; do check "$mode"; done
+for mode in write read; do match "$mode"; done
+for h in left right; do
+  node tools/lib/escape-look.mjs "$new" "$b" "$walk" "$second" "$h"
+  node tools/lib/escape-look.mjs "$old" "$a" "$walk" "$first" "$h"
+done
+rc=0
+sweep write "$out" || rc=$?
+test "$rc" = 2
+test ! -e "$out"
+for mode in write read; do sweep "$mode" "$bad" --witness; done
+for mode in write read; do sheets "$mode"; done
+```
+
+Use the failure-record option only after the ordinary check has rejected the turn. The picture recipe additionally requires photographs of both ends of each observed change of side, with the same hands, steps and angles. Never rerun a successful visit to repair an analysis or layout error.
