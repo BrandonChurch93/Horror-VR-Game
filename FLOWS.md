@@ -5375,3 +5375,77 @@ The [picture recipe](tools/lib/stick-plates.mjs) uses full unmodified stereo vie
 ### Check a proposed correction
 
 Inspect the source diff, commit, parent and tree first. Pass the isolated checkout and full commit as the last two arguments of `stick-replay.mjs`, after the original receipt. Only after that passes, compile and pin the candidate separately. Repeat the [live capture](tools/lib/stick-live.mjs) using its checkout, ID and two unused directories. The optional final argument is the corresponding original hand directory for storage reuse only after a complete pixel match. Require the ordinary audit, with no witness flag, on the candidate. Compare each return and the following genuine click against the original, including inputs that occur between steps. Keep the trigger, grip, tablet, keyboard, balance and Film checks separate.
+
+## Paired stick return check
+
+The [R477 comparison](kit/mail/lead-979-return.md) needs two different games and four separate recordings. Do not reuse the original data as the trial or treat the original failure as a pass. VR 261 is the [control](#crouch-and-sprint-when-a-controller-returns). VR 262 is its isolated stick trial on the same game code, with only the controller reader changed. This comparison does not install the trial.
+
+### Verify the recordings
+
+Run from the repository root in Bash, one command at a time with the usual space and time guards. The two pinned builds and the lossless recordings are local test inputs. Keep all files and links inside each visit together. The first replay reads the controller module from each validated checkout. No browser or audio playback is needed to verify saved observations.
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial358
+testGame=$w/trial361
+id=1ab14c94985096b6dee5687749739d462f3de04c
+parent=b144e91f233368f17e16102ab5fa207cc29d025c
+test "$(git -C "$game" rev-parse HEAD)" = b3425757d19f58f2aea04aa80298b4999976ed7f
+test "$(git -C "$testGame" rev-parse HEAD)" = "$id"
+test "$(git -C "$testGame" log -1 --format=%P)" = "$parent"
+test "$(git -C "$testGame" diff --name-only "$parent" "$id")" = src/xr/input.js
+for dir in "$game" "$testGame"; do node tools/lib/comfort-release.mjs "$dir"; done
+before=("$game" "$w/stick360-261" "$w/stick360.json")
+trial=("$testGame" "$w/stick361-262" "$w/stick361.json")
+pair=$w/pair361.json
+node tools/lib/stick-replay.mjs "${before[@]}" "$testGame" "$id"
+node tools/lib/stick-audit.mjs "${trial[0]}" "${trial[1]}" read "${trial[2]}"
+node tools/lib/stick-pair.mjs "${before[@]}" "${trial[@]}" read "$pair"
+node tools/lib/stick-sheets.mjs read "${before[@]}" "${trial[@]}" "$pair" "$w/proof271"
+node tools/lib/stick-keys.mjs read "$game" "$testGame" "$w/keys361" "$w/keys361.json"
+```
+
+The [paired check](tools/lib/stick-pair.mjs) authenticates both reports against the recordings. It uses fault-witness mode only for the original. It compares the exact controller inputs, step counts, commands unrelated to stance or pace, and the observed state of both hands. It checks stance, foot and camera positions and travel during the uninterrupted, pose-only, held-through-menu and released-return stretches. It also checks which stereo images must change and which must be identical before JPEG compression. The sound check compares requests at the same rule steps, not audio.
+
+### Capture a new trial
+
+Keep the original controls and variables. Choose a new numeric suffix and run locally on the same browser and renderer as the original. Stop on any failure. Do not restart a completed visit just to get another picture. The last argument of the recorder can share a lossless file only after an independently rendered frame matches byte for byte.
+
+```bash
+run=${RUN:?Choose an unused numeric suffix}
+[[ "$run" =~ ^[0-9]+$ ]]
+prefix=$w/stick$run-262
+strict=$w/stick$run.json
+paired=$w/pair$run.json
+out=$w/stick$run-sheets
+for path in "$prefix-right" "$prefix-left" "$strict" "$paired" "$out"; do test ! -e "$path"; done
+for light in right left; do
+  node tools/lib/stick-live.mjs "$testGame" "$id" "$light" "$prefix-$light" "${before[1]}-$light"
+done
+for op in write read; do
+  node tools/lib/stick-audit.mjs "$testGame" "$prefix" "$op" "$strict"
+done
+both=("${before[@]}" "$testGame" "$prefix" "$strict")
+for op in write read; do node tools/lib/stick-pair.mjs "${both[@]}" "$op" "$paired"; done
+for op in store read; do node tools/lib/stick-sheets.mjs "$op" "${both[@]}" "$paired" "$out"; done
+```
+
+The [four-sheet layout](tools/lib/stick-sheets.mjs) keeps each complete 1280 × 640 stereo view intact. It adds separate 60-pixel strips with the game version and measured height, speed or distance. It uses the configured JPEG quality. These commands reproduce the numbered comparison, not a new set of delivery names. For acceptance, check the [independent controls](#controller-return-release-checks) and proposed merge separately.
+
+### Check keyboard movement alongside VR
+
+Keep the same two compiled games and the unused suffix chosen for this run. Use the [keyboard check](tools/lib/stick-keys.mjs) separately from the XR recorder. This visit runs on desktop graphics with real browser key events, not a replacement movement source.
+
+```bash
+keys=$w/keys$run
+test ! -e "$keys" && test ! -e "$keys.json" || exit 1
+for dir in "$game" "$testGame"; do
+  node tools/lib/stick-keys.mjs record "$dir" "$keys"
+done
+for op in write read; do
+  node tools/lib/stick-keys.mjs "$op" "$game" "$testGame" "$keys" "$keys.json"
+done
+```
+
+Check the two images in each visit. At `release`, the guard has let go of C and is still crouching with Shift held. At `sneak`, the guard is upright and Z is held. Each must match the other build, not the other posture. The check also tests the fresh C press to stand, running with either Shift key, walking, reversing and stopping at the original mark. The rules report the previous interval's pace, not the current feet. These observations do not test a physical headset.

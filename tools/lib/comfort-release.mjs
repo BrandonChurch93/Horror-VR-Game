@@ -311,8 +311,18 @@ export const heldReturn={
   "manifest": "7853bec8362f72d015514439de47beea69ff982de0155f30ac97d87092ee1e8b",
   "files": 130
 };
+// Lead 979. R477 stick return trial, isolated from the VR 261 witness.
+export const stickReturn={
+  "game": "1ab14c94985096b6dee5687749739d462f3de04c",
+  "tree": "26944676d2d6adf24b28585d9bc836f2c22ccc0d",
+  "js": "11b7c62cd581dce88541902dc49385dd5d4a8fe677e97b8ef3c9ec3763d75407",
+  "asset": "assets/index-D26bEknd.js",
+  "html": "2024559e64b53e8f914c51c11719c10bc65f35c6aec812d99b379286f232cc68",
+  "manifest": "69b12c338b02a543702401721f5152281e168ebe78fa665792465c960590cb1c",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
