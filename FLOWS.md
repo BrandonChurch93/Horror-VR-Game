@@ -6279,3 +6279,60 @@ plant_pictures read
 - The [route model](tools/lib/plant-xr-steps.mjs) compares rushing to the wall, waiting in the office and stopping in the Service corridor. Only the stick, turn and button sequence goes to the [recorder](tools/lib/plant-xr-live.mjs). Start by trigger, not from a prepared game state. Keep the right flashlight and the left working hand.
 - The [checks](tools/lib/plant-xr-check.mjs) compare a stationary hold with a new grip following the moving handle. Check actual work and the repair event, not the indicator alone. At the boilers compare controller, grip, moving edge and feet on each sample. A request must not grant instant cover. Check the view again after the automatic turn, entry fade and flashlight transition.
 - The [negative tests](tools/lib/plant-xr-test.mjs) change one observation at a time in memory and require rejection. The three tests for a second approach apply only to the archived pair of visits. The [picture recipe](tools/lib/plant-xr-stills.mjs) uses the complete left and right colour buffers, unbrightened, with headings outside the captured image. Examine both eyes at full size. This is a scripted route, not a test of unassisted play, headset comfort or frame rate.
+
+## Which hand lifts the breaker in VR?
+
+[Lead 993, R483](kit/mail/lead-993-lever.md) compares two complete visits with the [R482 control](#can-the-guard-restore-power-and-hide-between-the-boilers-in-vr). The labels `right` and `left` name the hand holding the flashlight. The other hand does the work. Neither the word on the board nor a change to a URL proves that the other glove took the lever.
+
+Use Bash from the checkout containing these tools. Build two separate clean packages in `out/work` at the exact commits below, with the locked dependencies, a seven-character Git abbreviation and only tracked public assets. Run the ordinary production build from each package root. Do not build a later merge or records commit: the stamp in the script matters. Keep Chromium, SwiftShader, the Quest 3 profile, IWER 2.9.2, Sharp, ImageMagick and DejaVu Sans the same as for R482. Use the usual time and disk checks and run one job at a time.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial369
+new=$w/trial375
+test "$(git -C "$old" rev-parse HEAD)" = 2c933e753ff86414a99db8c0cdd0d94e9ebc8b7d
+test "$(git -C "$new" rev-parse HEAD)" = 30e34b47af0a4e04c843f08e938734beffccd640
+for game in "$old" "$new"; do node tools/lib/comfort-release.mjs "$game"; done
+node tools/lib/lever-prompt-cases.mjs "$old" "$new"
+lever_read() { node tools/lib/lever-prompt-check.mjs "$old" "$new" "$audit" "$1" "${visits[@]}"; }
+lever_test() { node tools/lib/lever-prompt-test.mjs "$old" "$new" "$audit" "${visits[@]}"; }
+lever_pictures() { node tools/lib/lever-prompt-stills.mjs "$old" "$new" "$audit" "$1" "$album" "${visits[@]}"; }
+```
+
+For the recorded comparison, use the existing folders. This path needs no new browser visit. It compares the saved lossless colour buffers, the per-eye WebGL samples and the corresponding frames of the night. It also rebuilds the annotated JPGs in memory and compares their bytes.
+
+```bash
+audit=$w/audit375.json
+album=$w/proof285
+visits=("$w/lever374" "$w/right375" "$w/left375")
+lever_read read
+lever_test
+lever_pictures read
+```
+
+For a new reproduction on a machine without the recordings, make the **control** in a separate checkout at `08eedfbc32b34a7cac9163d68bc14c98f91ecb3a`. Its original recorder requires the unchanged game source in its working directory. Set `control_root` to that checkout's absolute path. Use `--hands` for the eight control pairs; it skips only the approach photographs. Both visits to the new build start at the title with the flashlight on the right. For the second one the recorder opens Settings with Y, moves down five rows, changes the hand with the trigger and closes with B. Do not set the hand in storage or skip to the cabinet.
+
+```bash
+audit=$w/lever-repro.json
+album=$w/lever-repro-pictures
+visits=("$w/lever-repro-control" "$w/lever-repro-right" "$w/lever-repro-left")
+for name in "$audit" "$album" "${visits[@]}"; do test ! -e "$name"; done
+test "$(git -C "${control_root:?}" rev-parse HEAD)" = 08eedfbc32b34a7cac9163d68bc14c98f91ecb3a
+original=$(realpath "$old")
+(cd "$control_root" && mkdir -p out/work && test ! -e "${visits[0]}" &&
+  node tools/lib/plant-xr-live.mjs "$original" "${visits[0]}" --hands)
+cp -a "$control_root/${visits[0]}" "${visits[0]}"
+node tools/lib/lever-prompt-live.mjs "$new" "${visits[1]}" right
+node tools/lib/lever-prompt-live.mjs "$new" "${visits[2]}" left
+lever_read write
+lever_read read
+lever_test
+lever_pictures write
+lever_pictures read
+```
+
+- Check the [wording matrix](tools/lib/lever-prompt-cases.mjs) separately from live play. The only changed cases should be the two by-hand headset assignments for J1, sampled at three progress values. A generic hand input has no named side. The historical [QA 7 module test](tools/lib/fault-hand.mjs) still targets the older static night, not this build.
+- Check [emulated controller inputs](tools/lib/lever-prompt-live.mjs) before comparing roles. The sticks stay put. The grip, tablet button and flashlight move to their respective sides. Compare a stationary grip with a release, a new squeeze and a moving hand. Require one instruction with the exact countdown, the actual repair, a cleared tablet and a new request to hide. The instruction may wrap on the board. Check entry only after the rules accept it.
+- Use [replay](tools/lib/lever-prompt-check.mjs) to match the night tick by tick. Allow a different beam direction only when the light changes sides. For the default assignment also measure changes inside and outside the projected instruction in each eye. A projection check is not a reading test on a headset.
+- [Test the reader](tools/lib/lever-prompt-test.mjs) by changing one fact at a time in memory and rechecking the originals. Inspect both complete eyes in the [pictures](tools/lib/lever-prompt-stills.mjs) at their recorded size. Only the headings outside the image are added.

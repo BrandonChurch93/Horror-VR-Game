@@ -351,8 +351,18 @@ export const introGame={
   "manifest": "f1b1775111d01fc4f5476daaee4d08978d259dac8189f6d2dbf808ce968c6986",
   "files": 130
 };
+// Lead 993. R483: headset-only breaker wording, separate from the R482 control.
+export const breakerGame={
+  "game": "30e34b47af0a4e04c843f08e938734beffccd640",
+  "tree": "a93ee2cbf9bde540cfe57e1861fb7ec9e7b8bfef",
+  "js": "5171d361f32d2ce0bba680981a7db603b3f80995f582eaea6c5c602572f055c3",
+  "asset": "assets/index-DN1zRzeQ.js",
+  "html": "7cd5c0cca54c4145cfb8fa43b855b7e984c335b600da05f2e8e5e6bf1515fa89",
+  "manifest": "f6c29c648841cb99c1305c72304ae98eed2953b2910f13752e635297732c3ade",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn,exitTrial,exitPair,introGame].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn,exitTrial,exitPair,introGame,breakerGame].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
