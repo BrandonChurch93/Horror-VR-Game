@@ -6698,3 +6698,44 @@ node tools/lib/early-xr-stills.mjs "$game" "$loss" "$win" "$visit" "$report" rea
 ```
 
 The read commands reconstruct and compare. [The two-source sheet builder](tools/lib/stall-xr-stills.mjs) keeps the control catch separate. The held draws show the complete picture, omit the Statue only, then restore it. Compare RGB and the two readbacks at the same step. Only the complete pictures are used in the JPGs. Pixel changes, a projected head and a person spotting a creature are different observations. This is neither the unaided play check nor a substitute for a physical Quest.
+
+## Where does the Loading dock jar leave the glove?
+
+[Lead 1000](kit/mail/lead-1000-dock.md) compares the throw that failed [the original VR check](kit/mail/lead-922-statue-light.md#the-first-vr-route-ended-with-one-failed-throw) with keeping the grip shut, opening a still hand and opening after a gap between poses. The game's name for N3 is “Crate of empty bottles”. The pickup mesh is one jar. This check keeps the old name, model, motion and strict 15 cm limit.
+
+### Replay the four controller sequences
+
+From the repo root with the locked dependencies installed, run:
+
+```bash
+node tools/lib/dock-throw-replay.mjs
+```
+
+The [input file](tools/lib/dock-throw-inputs.json) keeps only headset and pad readings, step counts, calibration, the seed and integrity checks. It uses the [same input format](tools/lib/night-xr-tape.mjs) as the night replays. The command reads the two jar models locally, not their textures. It needs no browser, prebuilt page, capture directory or network. Compare the reported grip, release, first position, contact and cue steps. The held control must still be in the glove. This is a check of the input, meshes, body and rules, not another headset recording.
+
+1. Start Night 1 with the right trigger, seed 1. Move from the Security office to the Loading dock by stick. Do not place the guard or change the state to get past a failed pickup. [The route](tools/lib/dock-throw-route.mjs) approaches the same point as the old test. Check that the first, distant squeeze takes nothing. Bring the glove closer and squeeze again.
+2. Keep the right flashlight and both eyes pointed the same way in the swing and the closed-grip run. Read the base of the jar from the closed grip at the end of the swing. A comparison with the previous pose would include hand motion.
+3. [Calculate both paths](tools/lib/dock-throw-flight.mjs) with the recorded velocity, the same speed cap, gravity before movement and the existing sight grid. Back up one step from the first free body sample. The first drawing after the hand opens is later than that sample.
+4. Check the last airborne step, the first floor step and the next rules event separately. Fixed horizontal coordinates are not ground contact. In the two drops, verify that the motion history produces zero speed. In the held run, there must be no flight, break or sound request.
+
+### Check the recorded views
+
+Use the compiled game from [the pinned commit](https://github.com/BrandonChurch93/Horror-VR-Game/commit/30e34b47af0a4e04c843f08e938734beffccd640) with its matched source tree, installed dependencies and the same capture environment. Run these comparisons in the project's single job slot. Paths here name the retained local evidence. When making a new recording use empty output paths under `out/work`. Do not overwrite a visit. With existing recordings, skip the capture loop and both write commands.
+
+```bash
+game=out/work/trial375
+visits=out/work/dock382-match
+report=out/work/audit382.json
+pictures=out/work/proof292
+for mode in swing hold drop late; do
+  node tools/lib/dock-throw-live.mjs "$game" "$visits" "$mode" || exit 1
+done
+node tools/lib/dock-throw-replay.mjs --match "$visits"
+node tools/lib/dock-throw-check.mjs "$game" "$visits" "$report" write
+node tools/lib/dock-throw-check.mjs "$game" "$visits" "$report" read
+node tools/lib/dock-throw-test.mjs "$game" "$visits" "$report"
+node tools/lib/dock-throw-stills.mjs "$game" "$visits" "$report" write "$pictures"
+node tools/lib/dock-throw-stills.mjs "$game" "$visits" "$report" read "$pictures"
+```
+
+The optional `--encode` in place of `--match` prints the input file to standard output. The read commands regenerate and compare without replacing anything. [The pixel check](tools/lib/dock-throw-pixels.mjs) reads the native views before JPEG compression. It counts every pixel that changed, including shadows, not a mask of the thrown model. The close-ups in picture 903 repeat the same two frames. They are not extra camera angles. This check does not replace `npm run xrtest` or establish physical Quest play.
