@@ -6974,3 +6974,39 @@ node tools/lib/xr-suite-test.mjs "$game" "$jobs" 1 2 3
 ```
 
 Only the invocation with no part number can produce a combined verdict. It requires the two separate page-error checks. The normal speed board awaiting a trigger is not the result of the short diagnostic laps. Neither measures a physical headset.
+
+## Read both chases at the van
+
+Start with the [two original controller visits](#record-the-run-to-the-van), not the separate [sightline model](kit/mail/lead-1005-opening.md#the-moving-listener). Each must have released its own slot and saved both archives with exit 0. Keep the recording and the reader's exit codes separate.
+
+```sh
+game=out/work/trial375
+sprint=out/work/van-sprint
+walk=out/work/van-walk
+pairs=out/work/checks384-vanFlight.out
+node tools/lib/van-xr-read.mjs "$game" "$sprint" sprint
+node tools/lib/van-xr-read.mjs "$game" "$walk" run-walk
+node tools/lib/van-xr-pair.mjs "$game" "$sprint" "$walk" "$pairs"
+node tools/lib/van-xr-pair-test.mjs "$game" "$sprint" "$walk" "$pairs"
+node tools/lib/van-xr-plates.mjs "$game" "$sprint" "$walk" "$pairs" read out/work/proof299b
+```
+
+The first two commands validate controller samples, time, tracking, assets, raw stereo pixels and restoration without an older run. Add `"$pairs"` to each to ask a stricter question: are the derived inputs byte-identical to the earlier module recording? Preserve its JSON **and** the exit code. A mismatch returns 2, not a crash or a reason to rerun the browser.
+
+The [paired reader](tools/lib/van-xr-pair.mjs) reruns the original modules locally and checks their exact archived identifiers first. It lists differing fields and maximum deviations without changing the result of the exact check. Only the beam direction and horizontal landing point can differ, with the same strict vector bound as the earlier [throw comparison](tools/lib/dock-throw-replay.mjs). A discrepancy in the guard position, item identity, interaction, time, outcome or the Listener's recorded decisions fails the comparison. Changing a reference value to match the recording invalidates the check.
+
+For the [measured outcome](kit/mail/lead-1007-van-chase.md), use rule updates for event times and the actual picture indices for visibility. A projected head, a changed pixel and a readable threat are different findings. The actor can be omitted temporarily for comparison, but only the original views go on the picture sheets. Each silent rerender must restore the original pixels and change no game state. The catch ends controller input. Never extrapolate an earlier impact or treat a view sampled after the catch as an image from the escape.
+
+## Verify the finished emulator check
+
+Use the [three closed reports](#check-the-three-normal-catches) from the same isolated test revision, then read the [two speed boards](kit/mail/lead-1007-van-chase.md#what-the-vr-test-passed). All commands read existing evidence. In either picture command use `write` only for a fresh output directory.
+
+```sh
+candidate=out/work/trial384
+node tools/lib/xr-suite-read.mjs "$candidate" out/work
+node tools/lib/xr-suite-test.mjs "$candidate" out/work 1 2 3
+node tools/lib/xr-pace-read.mjs "$candidate"
+node tools/lib/xr-board-plates.mjs "$candidate" read out/work/proof299a
+```
+
+Count each owned observation, including both page-error checks, but no transit rows. The first part 2 attempt has no report and supplies nothing to the verdict. The short diagnostic is not completion of the full speed run and neither board establishes the frame rate on a Quest.
