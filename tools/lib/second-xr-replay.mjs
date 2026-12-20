@@ -9,6 +9,7 @@ import {gl} from './xr-edge-pair.mjs';
 import {local} from './inset-saved.mjs';
 import {inspectBuild,breakerGame} from './comfort-release.mjs';
 import {makeInput} from '../../src/xr/input.js';
+import {XR} from '../../src/xr/numbers.js';
 import {makeBody as makeRig} from '../../src/xr/body.js';
 import {makeBody} from '../../src/game/body.js';
 import {openSession,clockText} from '../../src/game/session.js';
@@ -88,6 +89,29 @@ function pose(r,offset,state){
   point(hand,r.raw);
   return {hand:place(hand),beam:{from:place(r.right.pos),dir:way(orient(r.right.rot,[0,0,-1]))}};
 }
+// R487: the open finger, not the controller origin, earns a key.
+// The hand acts BEFORE the next draw. Test the faces and active key
+// of the preceding draw for all body steps in this controller batch.
+// Never consume a reported pressed/use flag as an input.
+function contact(r,hand,yaw,previous,focus){
+  const [x,y,z]=orient(r.left.rot,XR.fix.tipGlove),c=Math.cos(yaw),s=Math.sin(yaw);
+  const tip=[hand[0]+c*x+s*z,hand[1]+y,hand[2]-s*x+c*z];
+  let pressed=-1,nearest=Infinity;
+  const felt=[];
+  if(focus?.kind==='job'&&focus.o.code==='J6'){
+    const {parts}=previous.pad;
+    for(const [i,key] of parts.entries()){
+      const d=tip.map((v,j)=>v-key.face[j]),axis=key.looks;
+      const depth=-d.reduce((w,v,j)=>w+v*axis[j],0);
+      const side=Math.hypot(...d.map((v,j)=>v+axis[j]*depth));
+      felt.push({depth,side});
+      if(depth>=XR.fix.in&&depth<=XR.fix.through&&side<=XR.fix.press&&side<nearest){
+        nearest=side;pressed=i;
+      }
+    }
+  }
+  return {tip,felt,pressed,use:pressed>=0&&pressed===previous.pad.turn};
+}
 function gamepad(handedness,{axes,buttons,pos,rot}){
   eq(axes.slice(0,2),[null,null]);
   assert(axes.length===4&&axes.slice(2).every(x=>Number.isFinite(x)&&Math.abs(x)<=1));
@@ -111,8 +135,10 @@ function ruleInput(actual,recorded,t){
 // R485 also revisits the tap, but with a measured right-stick crouch,
 // a walking exit, or a catch split on the exact last body step. These
 // are opt-ins. Keep the R484 replay and its receipts strict by default.
-export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,caughtInCover=false,from=v.opening.samples,sightStep,entryStep}={}){
+export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,caughtInCover=false,
+  reset=false,from=v.opening.samples,sightStep,entryStep,floorStep}={}){
   assert(Number.isSafeInteger(from)&&from>0&&from<v.rows.length);
+  if(reset)eq([v.mode,from,cameras,walk,split,caughtInCover],['reset',v.opening.samples,true,true,false,false]);
   if(caughtInCover)eq([v.mode,split,v.stop?.phase],['near',false,'caught']);
   let walked=0;
   const free=read('data/free.u8'),sight=world.sight;
@@ -120,7 +146,7 @@ export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,cau
   const rig=makeRig({grid:nav,free,sight,speeds:rules.player,share:h.crouch/h.eye});
   body.words(WORDS.headset,()=>true,()=>true);
   const input=makeInput();
-  let row,wish,was='free',last,readings=0,ran=0,sneaked=0,previous=0;
+  let row,wish,was='free',last,readings=0,ran=0,sneaked=0,previous=0,prior,touch;
   const source={read(){
     if(b.phase==='hidden'&&was==='entering'&&rules.stage.hide.lightOff!==false)wish.flashlight=false;
     was=b.phase;
@@ -129,8 +155,12 @@ export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,cau
     // or leave command copied from the rules. The edge only pulses
     // on its crossing frame (a single body step).
     const pulse=row.pulses>previous;
-    const use=pulse||row.piece.use||row.tap?.use||false;
-    if(use)assert(wish.grab,'use without grip');
+    const tracked=pose(row,v.offset,rig.state);
+    touch=prior?contact(row,tracked.hand,rig.state.yaw,prior,b.focus):null;
+    const held=pulse||row.piece.use||row.tap?.use||false;
+    if(held)assert(wish.grab,'use without grip');
+    if(touch?.use)assert(!held&&!wish.grab&&!wish.use,'gripping or pulling on a reset key');
+    const use=held||!!touch?.use;
     if(pulse)eq([row.n,row.pulses-previous],[1,1]);
     // R486: consume a camera edge exactly once, even in a long hold.
     // Use the independently replayed button reader and previous camera,
@@ -138,7 +168,7 @@ export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,cau
     const cam=wish.fresh.cam&&wish.tablet?(b.cam+1)%map.cams.length:-1;
     if(cam!==-1)assert(cameras,'unexpected camera advance');
     wish.fresh.cam=false;
-    last={...blank,...motion,...pose(row,v.offset,rig.state),use,cam,tablet:wish.tablet,flashlight:wish.flashlight};
+    last={...blank,...motion,...tracked,use,cam,tablet:wish.tablet,flashlight:wish.flashlight};
     return last;
   }};
   const session=openSession({sim,nav,map,rules,seed:query.seed,body,source});
@@ -169,6 +199,7 @@ export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,cau
   const start=sample(v,'start');
   for(const [i,r] of v.rows.entries()){
     const g=r.game;row=r;
+    prior=reset&&i>=from?v.rows[i-1]:null;
     eq([r.present,r.eyes,r.wish.hands,r.seen,r.source,r.light,r.mirrored],
       [true,2,2,'visible','VR sticks and hands','right',[1,1]]);
     if(i)assert(r.count>v.rows[i-1].count);
@@ -206,6 +237,7 @@ export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,cau
       rig.after(b,crouch&&wish.crouch,spot&&{phase:b.phase,eye:spot.eye,roof:spot.roof});
       if(b.phase==='free'){
         assert(body.ok(b.x,b.z),'off the floor at '+b.steps);
+        if(i>=from&&floorStep)floorStep({step:b.steps,t:n.t,x:b.x,z:b.z,pace:b.pace});
         // A batch of stick input can span a second. Check the sight
         // grid between the recorded endpoints as well. This replays a
         // line to the figure's root, NOT rendered eyes or pixel tests.
@@ -240,7 +272,26 @@ export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,cau
     const a=rig.rig(0),state=session.state(),tag=r.label+' step '+b.steps;
     eq([r.player,r.actors,r.faults,r.water,r.dark],clean([state.player,state.creatures,state.faults,
       state.effects.water,state.effects.dark]),tag);
+    if(prior){
+      point(r.tip,touch.tip);
+      eq([r.pad.pressed,r.pad.use,r.strobe,r.clockText,r.result],
+        [touch.pressed,touch.use,state.effects.strobe,state.clock,clean(state.result)],tag);
+      for(const [j,d] of touch.felt.entries()){
+        const part=r.pad.parts[j];
+        point([part.depth,part.side],[d.depth,d.side]);
+      }
+    }
     if(session.over){
+      if(reset){
+        // A closing shot has its own camera. Only the guard and night
+        // freeze here; check the post-night pictures separately.
+        const caught=n.result.reason==='caught';
+        eq([r.phase,r.asked,g.steps,r.rule,r.t,r.clock-start.clock],
+          [caught?'caught':'dawn',b.steps,b.steps,n.step,n.t,initial+r.n],tag);
+        eq(caught?r.catch.steps:0,initial+r.n-b.steps);
+        point([g.x,g.z,g.shownX,g.shownZ],[b.x,b.z,b.px,b.pz]);
+        break;
+      }
       if(caughtInCover){
         // The last neutral second straddles a witnessed entry loss.
         // Body and rules stop together. The XR rig continues at the
@@ -327,13 +378,13 @@ export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,cau
 
 // A decoded colour buffer and two independent per-eye digests. When
 // checking the new recording retain the original readPixels comparison.
-export async function stereo(bytes,size,shot){
+export async function stereo(bytes,size,shot,black=false){
   const {data,info}=await sharp(bytes).removeAlpha().raw().toBuffer({resolveWithObject:true});
   eq([info.width,info.height,info.channels],[size*2,size,3]);
   const probes=[0,1].map(i=>gl(data,size,i)),rgb=sha(data),webp=sha(bytes);
   if(shot)eq([webp,rgb,probes],[shot.image.webp,shot.image.rgb,shot.gl],shot.label);
   const eyes=probes.map((p,i)=>{
-    assert(p.mean>0&&p.lit>0);
+    if(black)eq([p.mean,p.lit],[0,0]);else assert(p.mean>0&&p.lit>0);
     const b=Buffer.alloc(3*size*size);
     for(let y=0;y<size;y++){
       const x=(2*y+i)*3*size;
@@ -341,7 +392,7 @@ export async function stereo(bytes,size,shot){
     }
     return sha(b);
   });
-  assert.notEqual(...eyes);
+  if(black)eq(...eyes);else assert.notEqual(...eyes);
   return {gl:probes,eyes,rgb,webp};
 }
 export async function photos(v,dir){

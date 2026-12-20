@@ -6500,3 +6500,99 @@ pictures_watch read
 - [Decode](tools/lib/stall-xr-pixels.mjs) each stereo view, its same-step comparison with just the Statue omitted, and the restored view. Require identical complete draws before attributing any change to the Statue. Measure changes at native size before scaling or JPEG compression. The 4 × 4 brightness check from [the staged hiding test](tools/xrhides.mjs) is diagnostic on these moving, smaller images. It cannot establish recognition or a headset pass.
 - Keep the three raised-tablet views (`third-alert`, `hall-feed`, `armour-feed`) out of that calculation. Verify all their buffers, the recorded screen bounds and the two identical repeats. Show only the original unmasked draw. Reject a changed restoration anywhere else, including all 49 patrol steps, the preceding alarm with the screen down, and the lowered tablet.
 - [Altered-record tests](tools/lib/watch-xr-test.mjs) must reject bad observations and accept the originals again. [Picture selection](tools/lib/watch-xr-stills.mjs) and [assembly](tools/lib/stall-xr-stills.mjs) use the full unmasked stereo pairs. Inspect the complete JPG at full size and phone width. No crop, exposure change or added creature.
+
+## Can the guard reset the motion sensor and reach dawn in VR?
+
+[Lead 997, R487](kit/mail/lead-997-reset.md) continues the [standing route](#what-can-the-guard-see-from-the-middle-stall). The guard repaired all three faults but the Statue caught the guard outside the campaign tent at 5:13 AM. Start on the title. Feed the browser the 799 earlier batches of controller and headset inputs, not a save of the night at the third alarm. Keep the original R486 visit as a control. The input tape supplies no player placement, pursuit, repair credit, clock override or camera selection override.
+
+From the repo root use the same built game, dependencies, Chromium, SwiftShader and fonts as R486. Use one guarded job at a time. The retained visit can be checked without running a new browser:
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial375
+base=$w/watch378-watch
+run=$w/reset379
+audit=$w/audit379.json
+album=$w/proof289
+test "$(git -C "$game" rev-parse HEAD)" = 30e34b47af0a4e04c843f08e938734beffccd640
+node tools/lib/comfort-release.mjs "$game"
+echo "2338d3fdc5ad947d0f2a58a1f5804d4f920ed0c0130de25144eeaeceb392aeff  $base/visit.json.gz" | sha256sum -c -
+measure_reset() { node tools/lib/reset-xr-check.mjs "$game" "$base" "$run" "$audit" "$1"; }
+test_reset() { node tools/lib/reset-xr-test.mjs "$game" "$base" "$run" "$audit"; }
+pictures_reset() { node tools/lib/reset-xr-stills.mjs "$game" "$base" "$run" "$audit" "$1" "$album"; }
+measure_reset read
+test_reset
+pictures_reset read
+```
+
+A fresh visit needs that exact R486 control, not the crouching loss or the earlier R485 escape. Do not overwrite any of them. Only run this part to record a new comparison:
+
+```bash
+run=$w/repro-reset
+audit=$w/repro-reset.json
+album=$w/repro-reset-pictures
+for name in "$run" "$audit" "$album"; do test ! -e "$name"; done
+node tools/lib/reset-xr-live.mjs "$game" "$base" "$run"
+measure_reset write
+measure_reset read
+test_reset
+pictures_reset write
+pictures_reset read
+```
+
+- The [recorder](tools/lib/reset-xr-live.mjs) steers with the sticks, using a single click to start each sprint. Wait with the tablet down, push out of the stall, cross the Lobby and the Sculpture court, slow down past the horse and stop at the real reset panel. Continue the normal night, including the strobe and any actual pursuit. Keep a different outcome. A successful process exit alone is not proof of a win.
+- The [input replay](tools/lib/second-xr-replay.mjs) checks the saved pad states, movement, room order, sounds and rules. At the sensor it reconstructs the open fingertip from the controller, glove and rig. Evaluate contact against the preceding drawn faces, not the next draw or the recorded use bit. The [door check](tools/lib/second-xr-check.mjs) checks the inside push, the delay to the rule decision and every exit step.
+- The [visit check](tools/lib/reset-xr-check.mjs) verifies the opening, floor movement, independent panel dimensions, ordered presses, work timer, pursuit, interrupted walk and title report. The last 60-step request here is 47 steps on foot followed by 13 of the catch. The body still points at an available hiding place. Check the displayed words, grip, slide distance, hide request and actual entry separately. None occurred. The tablet stayed down after the earlier recording.
+- Compare the two eye buffers at native resolution. Count changed pixels separately for each eye, without inferring creature visibility from a moving joint or a difference between times. Check the black state after the flash in the event record, not by reusing either black image from the stall exit. A different outcome in a new recording requires its own checks, not a change to this loss.
+- The [negative cases](tools/lib/reset-xr-test.mjs) change one observation at a time in memory. Require an assertion, restore the value and recheck the original. The [selection](tools/lib/reset-xr-stills.mjs) and [assembly](tools/lib/stall-xr-stills.mjs) use both whole eyes, enlarged twice. No crop or relighting. Check the complete JPGs at full size and phone width. This is scripted emulation, not speed, comfort or unaided play on a headset.
+
+### Planning the next attempt
+
+This optional comparison measures only the existing [rules](src/sim/night.js), not the eyes or hands. Run from the repository root after verifying the retained R487 recording. Start a fresh simulation for each whole-second delay. Repeat the first stationary input after the reset release, before the turn. Stop at the last recorded rule input, even if the guard is alive. Do not manufacture a hide request or a win.
+
+```bash
+node --input-type=module <<'JS'
+// Planning only. Repeat the recorded night from the beginning, adding
+// neutral time at the keypad, never a hide or a change to game state.
+import {readFileSync as read} from 'node:fs';
+import assert from 'node:assert/strict';
+import {gunzipSync} from 'node:zlib';
+import {sim,rules,dt} from './tools/lib/listener-walk.mjs';
+import {digest,sha} from './tools/lib/locker-night.mjs';
+const buf=read('out/work/reset379/visit.json.gz'),raw=JSON.parse(gunzipSync(buf));
+const {reset:r}=JSON.parse(read('out/work/audit379.json'));
+const eq=assert.deepEqual,seq=raw.beats.map(b=>b.input),start=r.sensor.released.t;
+eq(sha(buf),r.record);eq(digest(seq),r.run.input);
+const split=raw.beats.findIndex(b=>b.t>start),stay=seq[split];
+eq([raw.beats[split].t,stay.pace,stay.flash,stay.tablet,stay.fix,stay.hide],[619.25,'still',false,false,-1,-1]);
+console.log('Hold at panel, rules only',stay);
+// All body coordinates, including the last one before capture,
+// come from the captured rule requests. Stop at the last such request.
+const choices=[];
+for(let seconds=0;seconds<=30;seconds++){
+  const n=sim.openNight(structuredClone(rules),null,raw.first.seed,{tell:true,wish:false});
+  const tape=[...seq.slice(0,split),...Array(seconds/dt).fill(stay),...seq.slice(split)];
+  const events=[],closest=n.C.map(()=>Infinity);
+  for(const [i,h] of tape.entries()){
+    n.tick(h);
+    if(i<split||!seconds)eq(n.told,raw.beats[i].events);
+    if(i>=split){
+      n.C.forEach((c,j)=>closest[j]=Math.min(c.eP,closest[j]));
+      for(const ev of n.told)if(['hunt','found','caught'].includes(ev.type))events.push([n.t,ev.type,ev.who]);
+    }
+    if(n.done)break;
+  }
+  eq(n.jobs.map(j=>[j.code,j.fixedAt]),[['J1',46],['J12',376],['J6',618.75]]);
+  eq(n.result.hides,2);
+  if(!seconds)eq([n.t,n.result.reason,n.result.caughtBy],[626,'caught','statue']);
+  if(!n.done)eq(n.t,626+seconds);
+  const d=closest.map(x=>+x.toFixed(6)),row={seconds,until:n.t,stopped:n.done,events,closest:d};
+  if(!n.done&&!events.length)choices.push(row);
+  console.log('Window',JSON.stringify(row));
+}
+eq(digest(seq),r.run.input);
+console.log('No subsequent hunt by the last recorded input',choices.length,choices[0]??null);
+eq(choices,[{seconds:30,until:656,stopped:false,events:[],closest:[8.675437,9.779997,18.353338]}]);
+JS
+```

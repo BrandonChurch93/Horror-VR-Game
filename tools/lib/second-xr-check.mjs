@@ -114,23 +114,30 @@ export function alarm(v){
   return {start:b.t,step:b.step+1,walk:b.jobs[1].walk,waits:wait.length,observed:stamp(wait.at(-1)),page};
 }
 
-// H7's exit is a straight slide from inside. H23's outside leaf
-// moves in an arc. Its displacement along the normal is NOT the
-// hand's displacement. Keep the distance between the endpoints
-// separate from the sum of the sampled moves and the leaf's arc.
-export function edge(v,tag,torch=tag!=='exit'){
-  const out=tag==='exit';assert(out||tag==='pull');
-  const code=out?'H7':'H23',h=spot(code),id=number(code),kind=out?'soft':'shut',mode=out?'out':'in';
-  const need=out?W.inside.push:W.pull,k=mm(need),pulses=out?1:2;
+// The stall leaf swings on the way in, but its inside edge is pushed
+// straight out. Both the boilers and the tent use a straight slide.
+// Test against the map, not the handle's own reported position.
+const edges={
+  exit:['H7','out','soft','exit-offer',1],
+  pull:['H23','in','shut','stall',2],
+  push:['H23','out','shut','push-offer',3],
+  flap:['H12','in','soft','tent',4],
+};
+export function edge(v,tag,torch=tag==='pull'){
+  assert(Object.hasOwn(edges,tag));
+  const [code,mode,kind,label,pulses]=edges[tag],h=spot(code),id=number(code);
+  const out=mode==='out',swing=tag==='pull',need=out?W.inside.push:W.pull,k=mm(need);
   eq([h.kind,h.posture,h.entry,k],[kind,'stand','quiet',out?150:200]);
   assert(v.first.hides.open.includes(code));
-  const hand=out?[h.x+W.inside.aside,H.eye-W.inside.under,h.y+W.inside.far]:item(code).grip;
-  const way=out?[1,0,0]:[0,0,-1],width=W.aside*2;
-  const path=d=>out?[hand[0]+d,hand[1],hand[2]]:
+  const z=Math.sign(h.ey-h.y);
+  const hand=out?[h.x+z*W.inside.aside,H.eye-W.inside.under,h.y+z*W.inside.far]:
+    swing?item(code).grip:JSON.parse(read('data/rooms/armour.json')).own_things.find(o=>o.code===code).grip;
+  const way=tag==='exit'?[1,0,0]:[0,0,-1],width=W.aside*2;
+  const path=d=>!swing?hand.map((x,j)=>x+d*way[j]):
     [hand[0]-width+Math.sqrt(width**2-d**2),hand[1],hand[2]-d];
-  const line=out?'Left grip on the edge, drawn aside: get out':
-    'Left grip on the edge, pulled open: hide in here ('+h.name+')';
-  const offer=at(v,out?'exit-offer':'stall'),touch=at(v,tag+'-contact'),grip=at(v,tag+'-grip'),
+  const action=kind==='soft'?'drawn aside':out?'pushed open':'pulled open';
+  const line='Left grip on the edge, '+action+': '+(out?'get out':'hide in here ('+h.name+')');
+  const offer=at(v,label),touch=at(v,tag+'-contact'),grip=at(v,tag+'-grip'),
     short=at(v,tag+'-short'),sent=at(v,tag+'-request'),yes=at(v,tag+'-accepted');
   eq([touch.n,grip.n,touch.edge.held,grip.edge.held],[3,1,false,true]);
   point(touch.grip,hand);point(grip.grip,hand);
@@ -153,13 +160,13 @@ export function edge(v,tag,torch=tag!=='exit'){
     const bound=Math.min(need,d),prev=i?steps[i-1]/1000:0;
     const target=path(prev).map((x,j)=>x+(d-prev)*way[j]);
     point(r.grip,target);point(edge.handle,path(bound));near(edge.d,bound);
-    if(!out)near(gap(edge.handle,[hand[0]-width,hand[1],hand[2]]),width);
+    if(swing)near(gap(edge.handle,[hand[0]-width,hand[1],hand[2]]),width);
     eq([r.n,r.left.buttons[1],r.wish.grab,edge.held,edge.spent],[!i||accepted?1:4,1,true,true,accepted]);
     return {...stamp(r),along:steps[i],edge:mm(edge.d),chord:mm(gap(r.grip,hand)),handle:edge.handle,pulses:r.pulses};
   });
   const last={code,kind,open:true,mode,step:short.game.steps};
   eq(sent.game.steps,last.step+1);
-  const inputs=v.beats.filter(b=>out?b.input.leave:b.input.hide===id);
+  const inputs=v.beats.filter(b=>out?b.input.leave&&(tag==='exit'||b.hideIdx===id):b.input.hide===id);
   eq(inputs.length,1);
   const b=inputs[0],accept=b.step+1;
   eq([b.prev,b.input.fix,b.input.tablet,b.input.pace,b.input.flash,b.hidden,b.hideIdx],
@@ -174,34 +181,40 @@ export function edge(v,tag,torch=tag!=='exit'){
   const sum=held.slice(1).reduce((d,r,i)=>d+gap(r.grip,held[i].grip),0);
   return {code,mode,kind,need:k,offer:stamp(offer),line,hand,way,moves,reach:reach(held),request:stamp(sent),accepted:stamp(yes),
     pending:accept-sent.game.steps-1,gripChord:mm(gap(sent.grip,hand)),gripSegments:mm(sum),
-    handleSideways:out?0:mm(hand[0]-path(need)[0]),handleTravel:out?k:mm(width*Math.asin(need/width))};
+    handleSideways:swing?mm(hand[0]-path(need)[0]):0,handleTravel:swing?mm(width*Math.asin(need/width)):k};
 }
 
-export function exit(v){
-  const a=edge(v,'exit'),h=spot(a.code);
+export function exit(v,tag='exit'){
+  const stall=tag==='push';assert(stall||tag==='exit');
+  const a=edge(v,tag),h=spot(a.code),sign=Math.sign(h.ey-h.y);
   const n=(Math.ceil(pl.hideExit/dt)-1)*per;
-  const track=span(v,'exit-accepted','first-free'),clear=at(v,'outside-clear'),free=track.at(-1),step=at(v,'first-step');
+  const track=span(v,tag+'-accepted',stall?'free':'first-free'),free=track.at(-1);
+  // The first leg also has an 'outside' sample. A later exit must
+  // have exactly one matching view after this door clears.
+  const after={rows:v.rows.slice(v.rows.indexOf(free)+1)};
+  const clear=at(after,stall?'outside':'outside-clear'),step=at(after,stall?'step-out':'first-step');
   eq(track.length,n+1);
   const out=[[h.x,h.y],[h.ex,h.ey]],dist=gap(...out);
   for(const [i,r] of track.entries()){
     const leaving=i<n,k=Math.min(1,(i+1)/n),old=Math.min(1,i/n);
     eq([r.n,r.game.steps,r.game.phase,r.player.hidden,r.player.gettingOut,r.game.torch,r.pulses],
-      [1,a.accepted.step+i,leaving?'exiting':'free',leaving?h.code:null,leaving,false,2]);
-    point(feet(r),[h.x,h.y+dist*k]);point(shown(r),[h.x,h.y+dist*old]);
+      [1,a.accepted.step+i,leaving?'exiting':'free',leaving?h.code:null,leaving,false,stall?4:2]);
+    point(feet(r),[h.x,h.y+sign*dist*k]);point(shown(r),[h.x,h.y+sign*dist*old]);
     point([r.rig.x,r.rig.z],shown(r));
     near(r.game.speed,leaving?dist*hz/n:0);
     if(leaving)eq(r.veil.cut,1);
     eq(r.intent.use,false);
   }
-  const last=at(v,'last-exit');
+  const last=at(v,stall?'last-out':'last-exit');
   eq(last.game.steps+1,free.game.steps);point(feet(last),feet(free));
-  eq(events(v,'unhide'),[[free.t,null]]);eq(heard(v,'out of hiding'),events(v,'unhide'));
+  eq(events(v,'unhide'),stall?[[at(v,'first-free').t,null],[free.t,null]]:[[free.t,null]]);
+  eq(heard(v,'out of hiding'),events(v,'unhide'));
   eq([clear.n,clear.game.phase,clear.shell,clear.game.torch,clear.player.flashlight,clear.torch.on,
     clear.veil.dark,clear.veil.cut],[2*per,'free',false,false,false,false,0,0]);
   point(feet(clear),feet(free));point(shown(clear),feet(clear));
   eq([step.n,step.game.steps,step.game.pace,step.wish.turn,step.game.torch,step.player.gettingOut],
     [1,clear.game.steps+1,'sneak',0,false,false]);
-  point(step.left.axes.slice(2),[0,-.5]);point(feet(step),[h.ex,h.ey+pl.sneak/hz]);
+  point(step.left.axes.slice(2),[0,-.5]);point(feet(step),[h.ex,h.ey+sign*pl.sneak/hz]);
   near(step.game.speed,pl.sneak);point(shown(step),feet(clear));
   return {...a,steps:n,metres:dist,perStep:dist/n,last:stamp(last),free:stamp(free),
     discontinuity:gap(feet(last),feet(free)),cutAtFree:free.veil.cut,clear:stamp(clear),firstMove:stamp(step)};
