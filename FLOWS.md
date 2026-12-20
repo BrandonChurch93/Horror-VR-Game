@@ -5514,3 +5514,59 @@ done
 To reconstruct the original layouts, use `stick-release-sheets.mjs store` with the run, its report and an unused local folder. Follow with `read`. The script reproduces the numbered sheets for inspection. Do not deliver a second set under existing names.
 
 For a release also run the separate balance test, repeated Film frames, browser smoke tests and kit checks. The Film tests used the same local 2K textures as [the prior release](#controller-return-release-checks), not a different Play package. Check that the proposed merge changes only the reviewed file and keeps the newer records. Compare the actual merge tree to the proposal before accepting the game.
+
+## Does the exit text cover the office locker handle?
+
+Use [the H22 measurements and pictures](kit/mail/lead-981-escape.md) with the [original stick walk](#catching-a-moving-locker-handle-lead-954). This is a failing case in the accepted VR 262 game. It is not a test of human reading speed or a change to the game.
+
+### Read the saved visits
+
+From the repo root in Bash, use the original compiled checkout, its 130-file manifest and the pinned walk. Use one job slot at a time. This check does not launch Chromium. The first invocation should exit 2 without creating a passing file. Other nonzero returns mean the recording or test failed to verify. The second invocation explicitly verifies a record of the overlap. The third reconstructs the pictures and compares them with the saved exports.
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial361
+id=1ab14c94985096b6dee5687749739d462f3de04c
+walk=$w/walk315-b.json
+views=$w/exit363
+report=$w/witness363.json
+passing=$w/pass363.json
+test "$(git -C "$game" rev-parse HEAD)" = "$id"
+node tools/lib/comfort-release.mjs "$game"
+audit() { node tools/lib/escape-audit.mjs "$game" "$id" "$walk" "$views" "$@"; }
+test ! -e "$passing"
+rc=0
+audit write "$passing" || rc=$?
+test "$rc" = 2
+test ! -e "$passing"
+audit read "$report" --witness
+node tools/lib/escape-sheets.mjs "$game" "$walk" "$views" "$report" read "$w/proof273"
+```
+
+The hand named in a visit is the grip hand. The other hand carries the flashlight. The two runs begin at the ordinary seed 1 office start. Only the names of four intermediate reach pictures differ from the original commands. The recorder reads the active eye before and after the handle draw and again before and after the prompt draw. It records the real text texture, eye matrices and previous RGB bytes at every pixel changed by the prompt. Do not substitute a second game frame for that control.
+
+### Make a new recording only if needed
+
+Keep the preceding variables and supply an unused numeric `RUN`. Use the project browser and IWER. Check free space before each launch. The walk, not a headset recording, supplies the original inputs. The two planning calls should return the same input digests as the [lead report](kit/mail/lead-981-escape.md#reproduction-record). Never overwrite or recapture a successful hand to repeat an analysis.
+
+```bash
+run=${RUN:?Supply an unused number}
+[[ "$run" =~ ^[0-9]+$ && "$run" != 363 ]]
+views=$w/exit$run
+report=$w/witness$run.json
+proof=$w/escapeProof$run
+for item in "$views" "$report" "$proof"; do test ! -e "$item"; done
+for grip in left right; do
+  node tools/lib/escape-live.mjs "$game" "$id" "$walk" --plan "$grip"
+done
+for grip in left right; do
+  node tools/lib/escape-live.mjs "$game" "$id" "$walk" "$views" "$grip"
+done
+for mode in write read; do audit "$mode" "$report" --witness; done
+for mode in write read; do
+  node tools/lib/escape-sheets.mjs "$game" "$walk" "$views" "$report" "$mode" "$proof"
+done
+```
+
+Those commands reproduce only the recorded VR 262 failure and the original sheet layout. Do not send another set under these numbers. For a candidate, verify its pins separately and run the ordinary audit without `--witness` on its own visits and a fresh report path. The test requires both lines in each eye and a clear gap below the opening. It counts only pixels wholly inside the handle. Also inspect the silhouette and the rest of the view. A zero interior count alone cannot establish that the whole prompt, hand, handle and outside view are clear through a turn.
