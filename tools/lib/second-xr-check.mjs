@@ -32,12 +32,12 @@ const round=x=>+x.toFixed(6);
 // The emulator has no arm-length limit. Report the distance to the
 // actual tracked grip, not the distance to the map pin, the controller
 // ray or the end of the animation. These samples all have still feet.
-export function reach(rows){
+export function reach(rows,expected=H.eye){
   assert(rows.length);
   const samples=rows.map(r=>{
     const q=r.rig,eye=[q.x,q.y+r.head[1],q.z],p=r.grip;
     point(r.head.slice(0,3),[0,H.eye,0]);
-    near(eye[1],H.eye);near(r.game.speed,0);
+    near(eye[1],expected);near(r.game.speed,0);
     point([q.x,q.z],feet(r));point(r.intent.hand,p);
     point([r.body.hx,r.body.eye,r.body.hz],eye);
     const side=Math.hypot(p[0]-q.x,p[2]-q.z),down=eye[1]-p[1];
@@ -118,7 +118,7 @@ export function alarm(v){
 // moves in an arc. Its displacement along the normal is NOT the
 // hand's displacement. Keep the distance between the endpoints
 // separate from the sum of the sampled moves and the leaf's arc.
-export function edge(v,tag){
+export function edge(v,tag,torch=tag!=='exit'){
   const out=tag==='exit';assert(out||tag==='pull');
   const code=out?'H7':'H23',h=spot(code),id=number(code),kind=out?'soft':'shut',mode=out?'out':'in';
   const need=out?W.inside.push:W.pull,k=mm(need),pulses=out?1:2;
@@ -143,7 +143,7 @@ export function edge(v,tag){
       [code,mode,true,!out,kind,need]);
     point(r.edge.rest,hand);point(r.edge.way,way);
     eq([r.player.hidden,r.game.phase,r.game.focus,r.shell,r.game.torch,r.intent.use,r.pulses],
-      [out?code:null,before,out?null:{kind:'hide',i:id},out,!out,r===sent,pulses+ +(r===sent)]);
+      [out?code:null,before,out?null:{kind:'hide',i:id},out,torch,r===sent,pulses+ +(r===sent)]);
     point(feet(r),out?[h.x,h.y]:[h.ex,h.ey]);
   }
   const held=span(v,grip.label,sent.label),steps=[0,40,80,120,...(out?[]:[160]),k-1,k+2];
@@ -163,7 +163,7 @@ export function edge(v,tag){
   eq(inputs.length,1);
   const b=inputs[0],accept=b.step+1;
   eq([b.prev,b.input.fix,b.input.tablet,b.input.pace,b.input.flash,b.hidden,b.hideIdx],
-    [before,-1,false,'still',!out,out?id:-1,id]);
+    [before,-1,false,'still',torch,out?id:-1,id]);
   eq(accept,Math.ceil(sent.game.steps/per)*per+1);
   eq([yes.game.steps,yes.n,yes.t,yes.game.phase,yes.player.gettingIn,yes.player.gettingOut],
     [accept,1,b.t,after,!out,out]);
@@ -309,7 +309,7 @@ export function water(v){
   return {from:broken.t,until:fixed.t,wet:brief(steps.wet),dryAfter:brief(steps.dryAfter)};
 }
 
-export function repair(v){
+export function repair(v,nearer=0){
   const hub=prop.place.find(p=>p.code===tap.code),[m]=item(tap.code).move;
   eq([hub.rot,m.kind,m.axis,m.body,m.from,m.to,tap.secs],[0,'turn','y','tap_handle',0,-90,2]);
   eq(v.requests.find(r=>r.key===prop.file).hash,prop.sha256);
@@ -327,7 +327,7 @@ export function repair(v){
     const j=job(r),q=r.tap,a=q.part,start=j.fixedAt<0;
     eq([r.player.room,r.game.phase,r.game.tablet,j.code,j.secs,q.real,q.drawn,q.broken,a.kind,a.body,a.back],
       ['rest','free',false,'J12',tap.secs,true,false,start,'knob',m.body+'@J12',false]);
-    point(feet(r),[tap.x,tap.y]);point(a.axis,[0,1,0]);near(a.radius,arm);near(a.sweep,sweep);
+    point(feet(r),[tap.x,tap.y-nearer]);point(a.axis,[0,1,0]);near(a.radius,arm);near(a.sweep,sweep);
     near(q.target,j.worked/tap.secs);assert(a.local>=0&&a.local<=1);
     point(a.at,handle(a.local));near(a.value,-a.local*sweep);near(a.angle,-a.value);
     if(i)assert(a.local>=rows[i-1].tap.part.local);
@@ -365,7 +365,8 @@ export function repair(v){
   return {body:done.tap.part.body,axis:m.axis,from:m.from,to:m.to,handAtStart:handle(0),handAtEnd:handle(1),
     dark:stamp(dark),lit:stamp(lit),grip:stamp(grip),half:stamp(half),release:stamp(release),
     done:stamp(done),credited:job(done).worked,work:work.map(b=>b.t),fixed:fixed.t,cleared,
-    turns,reach:reach(span(v,'tap-grip','tap-release').slice(0,-1)),floorOnly:approach(grip),prompts:[...wordsSeen]};
+    turns,reach:reach(span(v,'tap-grip','tap-release').slice(0,-1),nearer?H.crouch:H.eye),
+    floorOnly:nearer?null:approach(grip),prompts:[...wordsSeen]};
 }
 
 // There is an offer, not an entry. Separate the encounter on the

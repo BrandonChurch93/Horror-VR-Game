@@ -13,7 +13,7 @@ import {eye} from './plant-xr-steps.mjs';
 
 const eq=assert.deepEqual,band=60,width=eye*2;
 const style='/usr/share/fonts/truetype/dejavu/DejaVuSans';
-function heading(left,right,alarm){
+export function heading(left,right,alarm){
   const mag=args=>run('magick',args,{env:{...process.env,MAGICK_THREAD_LIMIT:'1'},maxBuffer:1000000});
   const font=b=>['-font',style+(b?'-Bold':'')+'.ttf','-pointsize',b?'35':'32'];
   const measure=(s,b)=>{

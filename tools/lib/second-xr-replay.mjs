@@ -108,7 +108,12 @@ function ruleInput(actual,recorded,t){
   eq(a.flags,b.flags,'rule input at '+t);
   point(a.values,b.values);
 }
-export function runPads(v){
+// R485 also revisits the tap, but with a measured right-stick crouch,
+// a walking exit, or a catch split on the exact last body step. These
+// are opt-ins. Keep the R484 replay and its receipts strict by default.
+export function runPads(v,{walk=false,crouch=false,split=false,from=v.opening.samples,sightStep}={}){
+  assert(Number.isSafeInteger(from)&&from>0&&from<v.rows.length);
+  let walked=0;
   const free=read('data/free.u8'),sight=world.sight;
   const body=makeBody({map,nav,free,sight,rules}),b=body.state,h=rules.hand;
   const rig=makeRig({grid:nav,free,sight,speeds:rules.player,share:h.crouch/h.eye});
@@ -150,7 +155,7 @@ export function runPads(v){
       const a=f.awake[i];
       eq([c.id,c.mode],[a.id,a.mode]);point(n.posOf(c),a.pos);point([c.eP,c.dP],[a.direct,a.path]);
       (modes[c.id]??=new Set()).add(c.mode);
-      if(n.t>v.rows[v.opening.samples-1].t&&c.eP<(nearest[c.id]?.m??Infinity))
+      if(n.t>v.rows[from-1].t&&c.eP<(nearest[c.id]?.m??Infinity))
         nearest[c.id]={m:c.eP,t:n.t,room:f.room,mode:c.mode,phase:b.phase};
     }
   });
@@ -183,13 +188,13 @@ export function runPads(v){
       const {x,z}=b;
       session.step();
       const spot=b.phase==='free'?null:body.hides[b.hidden];
-      rig.after(b,false,spot&&{phase:b.phase,eye:spot.eye,roof:spot.roof});
+      rig.after(b,crouch&&wish.crouch,spot&&{phase:b.phase,eye:spot.eye,roof:spot.roof});
       if(b.phase==='free'){
         assert(body.ok(b.x,b.z),'off the floor at '+b.steps);
         // A batch of stick input can span a second. Check the sight
         // grid between the recorded endpoints as well. This replays a
         // line to the figure's root, NOT rendered eyes or pixel tests.
-        if(i>=v.opening.samples&&!session.over){
+        if(i>=from&&!session.over){
           const here=rig.rig(0);
           for(const [id,actor] of n.C.entries()){
             if(!actor.awake)continue;
@@ -197,6 +202,7 @@ export function runPads(v){
             const l=lines[c.id]??={steps:0,clear:0,first:null,closest:null};
             const m=Math.hypot(c.x-here.x,c.z-here.z),clear=body.clearLine(here.x,here.z,c.x,c.z);
             const stamp={step:b.steps,t:n.t,mode:c.mode,metres:m,clear};
+            if(id===0&&sightStep)sightStep({...stamp,x:here.x,z:here.z,yaw:degrees(here.yaw),root:[c.x,c.z]});
             l.steps++;
             if(clear){l.clear++;l.first??=stamp;}
             if(!l.closest||m<l.closest.metres)l.closest=stamp;
@@ -206,7 +212,9 @@ export function runPads(v){
         near(Math.hypot(b.x-x,b.z-z),moved?rules.player[wish.pace]/hz:0);
         if(moved){
           eq(b.pace,wish.pace);
-          if(b.pace==='run')ran++;else{eq(b.pace,'sneak');sneaked++;}
+          if(b.pace==='run')ran++;
+          else if(walk&&b.pace==='walk')walked++;
+          else{eq(b.pace,'sneak');sneaked++;}
         }
       }
     }
@@ -218,6 +226,13 @@ export function runPads(v){
     eq([r.player,r.actors,r.faults,r.water,r.dark],clean([state.player,state.creatures,state.faults,
       state.effects.water,state.effects.dark]),tag);
     if(session.over){
+      if(split){
+        eq([r.phase,r.asked,g.steps,r.rule,r.t,r.clock-start.clock,g.steps-initial,r.catch.steps],
+          ['caught',b.steps,b.steps,n.step,n.t,b.steps,1,0],tag);
+        point([g.x,g.z,g.shownX,g.shownZ],[b.x,b.z,b.px,b.pz]);
+        point([r.rig.x,r.rig.y,r.rig.z,r.rig.yaw],[a.x,a.y,a.z,degrees(a.yaw)]);
+        break; // the separately checked animation has no rules or body steps
+      }
       eq([i,r.phase,sample(v,'near-stall').game.steps,r.asked,g.steps,r.rule,r.t],
         [v.rows.length-1,'caught',b.steps,b.steps,b.steps,n.step,n.t],tag);
       eq([r.clock-start.clock,g.steps-initial,r.catch.steps],[initial+r.n,4,r.n-4]);
@@ -234,7 +249,7 @@ export function runPads(v){
       [b.x,b.z,b.px,b.pz,degrees(b.yaw),degrees(b.pitch),b.eye,Math.hypot(b.px-b.x,b.pz-b.z)*hz,degrees(rig.state.look)]);
     eq([r.phase,r.clock-start.clock,r.asked,g.steps,g.phase,g.hidden,g.holding,g.pace,g.crouch,g.cam,
       g.tablet,g.torch,r.rule,r.t,g.focus,g.prompt],
-      ['night',b.steps,b.steps,b.steps,b.phase,b.hidden,-1,b.pace,false,b.cam,b.tablet,b.torch,
+      ['night',b.steps,b.steps,b.steps,b.phase,b.hidden,-1,b.pace,crouch&&b.crouch,b.cam,b.tablet,b.torch,
         Math.ceil(b.steps/per),(n.step-1)*dt,b.focus?{kind:b.focus.kind,i:b.focus.i}:null,b.prompt],tag);
     // Compare the *drawn* positions too. They follow the rules with
     // interpolation, so a distance to a rules node isn't a sighting.
@@ -244,7 +259,7 @@ export function runPads(v){
       const c=session.creature(j,0),hit=r.rays[j];
       eq([f.shown,f.at[0],f.at[2]],[c.awake||j===0,+c.x.toFixed(2),+c.z.toFixed(2)],tag);
       if(!c.awake){eq(hit,null);continue;}
-      if(i<v.opening.samples||b.phase!=='free')continue;
+      if(i<from||b.phase!=='free')continue;
       const counter=sightings[c.id]??={frames:0,measured:0,projected:0,clear:0,both:0,first:null};
       counter.frames++;
       if(hit!==null){
@@ -259,10 +274,10 @@ export function runPads(v){
       }
     }
     eq([r.wish.pace,r.wish.turn,r.wish.flashlight,r.wish.grab,r.wish.tablet,r.wish.use,r.wish.crouch,r.body.following],
-      [wish.pace,wish.turn,wish.flashlight,wish.grab,wish.tablet,false,false,false],tag);
+      [wish.pace,wish.turn,wish.flashlight,wish.grab,wish.tablet,false,crouch&&wish.crouch,false],tag);
     eq([r.intent.use,r.intent.tablet,r.intent.flashlight,r.intent.grab,r.intent.throw,r.intent.pace,
       r.intent.cam,r.intent.crouch,r.intent.held],
-      [last.use,last.tablet,last.flashlight,false,false,last.pace,-1,false,null],tag);
+      [last.use,last.tablet,last.flashlight,false,false,last.pace,-1,crouch&&last.crouch,null],tag);
     point(r.intent.move,last.move);point(r.intent.turn,last.turn);
     point(r.intent.beam.dir,last.beam.dir);point(r.intent.beam.from,last.beam.from);
     point(r.intent.hand,last.hand);point(r.grip,last.hand);
@@ -275,7 +290,8 @@ export function runPads(v){
   return {steps:b.steps,ticks:readings,t:n.t,rooms,events,actions,ran,sneaked,runMetres:ran*rules.player.run/hz,
     sneakMetres:sneaked*rules.player.sneak/hz,wet,dryCount:dry.length,nearest,lines,sightings,
     modes:Object.fromEntries(Object.entries(modes).map(([id,v])=>[id,[...v]])),
-    input:digest(v.beats.map(b=>b.input)),poses:digest(v.rows.map(r=>r.game))};
+    input:digest(v.beats.map(b=>b.input)),poses:digest(v.rows.map(r=>r.game)),
+    ...(walk?{walked,walkMetres:walked*rules.player.walk/hz}:{})};
 }
 
 // A decoded colour buffer and two independent per-eye digests. When

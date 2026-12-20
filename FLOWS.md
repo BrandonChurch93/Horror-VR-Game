@@ -6387,3 +6387,57 @@ pictures_second read
 - [Check the hands](tools/lib/second-xr-check.mjs) against the room parts. A grip request, the rules accepting it, the end of an exit and the first stick movement need not be the same step. Check that the middle stall is offered but no grip, hide request or entry follows. Separate the last movement steps from the catch animation. Check the tap's grip, controller angle, handle pose, credited work, water and tablet. The distance from the tracked head to the grip is **not** an arm length or a comfort measurement.
 - `floorOnly` takes the recorded grip at the start of the tap turn, not the tap's map pin. It tests straight forward increments against the body footprint on the free grid. It reports the first rejected increment and compares standing and crouched distances at the last unblocked point. This is geometry only. It neither changes nor plays the visit and does not check that the grip still works, the wrist clears the rim or a person can reach it.
 - [Negative cases](tools/lib/second-xr-test.mjs) must fail an assertion for the changed observation, not just fail to read a file. Recheck the original after the changes. [Picture assembly](tools/lib/second-xr-stills.mjs) uses full stereo rows, left eye first, with a separate band above each. Inspect the JPGs at full size and phone width. Do not brighten the night or read a sound event as proof of audible playback.
+
+## Can the guard reach the middle stall before the Statue?
+
+[Lead 995, R485](kit/mail/lead-995-stall.md) keeps [the original loss](#can-the-guard-leave-the-boilers-and-shut-the-tap-in-vr) and tests two alternatives, all from the actual title. The first alternative moves sooner and switches the flashlight off. The second changes only the approach to the handle and stops after reading the tablet. Do not splice these visits together. None is a saved game.
+
+Use the same Bash shell, locked dependencies, fonts, Chromium, SwiftShader and production build as R484. Run one job at a time under the time and disk guards. The production checkout must be at the game commit shown here, not the tip containing the new checks. All capture and report destinations are direct children of `out/work`.
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial375
+test "$(git -C "$game" rev-parse HEAD)" = 30e34b47af0a4e04c843f08e938734beffccd640
+node tools/lib/comfort-release.mjs "$game"
+measure_stall() { node tools/lib/stall-xr-check.mjs "$game" "$control" "$run" "$audit" "$1"; }
+test_stall() { node tools/lib/stall-xr-test.mjs "$game" "$control" "$run" "$audit"; }
+pictures_stall() { node tools/lib/stall-xr-stills.mjs "$game" "$control" "$run" "$audit" "$1" "$album"; }
+```
+
+With the retained files, reconstruct the comparisons and the JPGs without opening a browser. The recorder keeps lossless RGB, the original PNG hash and the per-eye WebGL readings. The report checks the restored RGB and readings, not the encoding of a discarded PNG. No archive needs expanding.
+
+```bash
+control=$w/trace376
+run=$w/stall377
+audit=$w/audit377.json
+album=$w/proof287
+measure_stall read
+test_stall
+pictures_stall read
+```
+
+For independent reproduction, first make the matching [right-flashlight recording and second visit](#can-the-guard-leave-the-boilers-and-shut-the-tap-in-vr) if not retained. Set `control` to that second visit, not to the report. The [recorder](tools/lib/stall-xr-live.mjs) checks the ordered input and rules digests. It imports no player positions, enemies, repairs or night state. Use fresh names. If any visit is interrupted, inspect the last observation and keep that outcome. Do not run an expected-result assertion as a substitute for finishing a visit.
+
+```bash
+run=$w/repro-stall
+audit=$w/repro-stall.json
+album=$w/repro-stall-pictures
+for name in "$run"-{dark,low,late} "$audit" "$album"; do test ! -e "$name"; done
+for kind in dark low late; do
+  node tools/lib/stall-xr-live.mjs "$game" "$control" "$run-$kind" "$kind"
+done
+measure_stall write
+measure_stall read
+test_stall
+pictures_stall write
+pictures_stall read
+```
+
+- `dark`: through the tap release, use the same inputs. Switch off, skip the tablet, walk back and across, rotate with the right stick, sneak up and pull the middle stall open with the left grip. Retain the failed short pull, the request, acceptance and the game’s own fade. Distinguish the later patrol projections from the three saved views from cover.
+- `low`: through arrival at the sink, use the same inputs. Spend 15 of the previously idle steps sneaking forward with one right stick click. Aim the light and turn the same tap with the left wrist. Compare both grip paths in world space, not the length of the controller ray. A nearer tap and a successful stall entry are separate results.
+- `late`: split the original holds, without moving input edges. Check both sides of the first clear floor line, the turn at five-step intervals, the last four free movement steps and the catch. Keep recording the headset after the rules stop. A dark interval in the lunge is not the cut to black. Check the night report after the cut.
+- [Replay](tools/lib/second-xr-replay.mjs) checks the body and game rules independently from the recorded controls and contact sensors. The [hand checks](tools/lib/second-xr-check.mjs) still use the original standing defaults for R484. [Encounter checks](tools/lib/stall-xr-check.mjs) keep rules time, body step and animation step separate.
+- [Eye checks](tools/lib/stall-xr-pixels.mjs) compare whole, omitted and restored draws on the same step, with lights untouched. Reconstruct lossless differences before counting any changed RGB triplet and changes larger than three levels in mean RGB. Report both counts inside the projected head too. Intersecting a head ray does not prove visibility through a door, and changed pixels do not prove a person could identify a face.
+- Compare `dark/turn-90` with `late/toward-stalls` only after checking the same rig, head pose and two controllers. The earlier input changes affect the time, speed and light together. This is a comparison of routes, not a test of the flashlight alone. Keep the gap in body steps separate from the difference between reported rule times.
+- [Refusal tests](tools/lib/stall-xr-test.mjs) require assertion failures for altered observations, then restore and compare the unmodified measurements. [Picture assembly](tools/lib/stall-xr-stills.mjs) uses only the unmasked draws in time order within each visit. Check the complete JPGs at full size and phone width. Do not crop, brighten or hide a weak result.
