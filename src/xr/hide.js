@@ -30,6 +30,13 @@ import { XR } from './numbers.js';
 //          1.0 m for a shut spot and 1.2 m for the others, 45 and 50 degrees to each side, and a creature the page shows at 45
 //          degrees off the middle stood half behind the shell's edge). The page's camera takes its window's own shape
 //          (src/main.js), so a wider window shows more than this and a narrower one less: 16 by 9 is the shape taken here.
+//
+// (R494, the lead, Dec 20) One spot has a second pane, in the shell's RIGHT wall: the one numbers.js names (`hide.side.spots`, by
+// the map's code: H2, under the delivery van, whose view in the map is "feet, between the wheels"). There the van is open under
+// its sill between the wheels toward the way out and the lane a search comes by, and the black wall stood in front of that. The
+// pane is worked out once, when the shell is put up, from what stands still (sideOf): it does not follow the head, and asks for
+// no creature, node or route. It is as dim as the front's pane and only lets the eye through: the van, its wheels and the floor
+// are the world's own and hide what they hide. Every other spot, and every other wall of this one, is as it was.
 
 const ACROSS = 16 / 9;                              // the page's view is taken as this many times as wide as it is high
 
@@ -39,6 +46,7 @@ export function makeHide({ scene, view }) {
   mesh.name = 'xr hide'; mesh.renderOrder = 997; mesh.frustumCulled = false; mesh.visible = false;
   scene.add(mesh);
   let built = '';
+  const roomOf = (w) => Math.max(XR.hide.room, -w.x[0] + w.soft.x[0], w.x[1] + w.soft.x[1]);   // m from the spot's place to the shell's sides and back
 
   // The opening of a spot of this kind, in the shell's own space (m from the point straight in front of the eyes):
   // x: [left, right], y: [under, over] of its clear part; soft: over how many metres the black comes in outside each edge.
@@ -53,7 +61,7 @@ export function makeHide({ scene, view }) {
 
   // The shell in its own space: the spot's place at the height of the eyes is 0 0 0, the opening faces -z.
   function build(w) {
-    const H = XR.hide, black = w.black, R = Math.max(H.room, -w.x[0] + w.soft.x[0], w.x[1] + w.soft.x[1]), pos = [], col = [], idx = [];
+    const H = XR.hide, black = w.black, R = roomOf(w), pos = [], col = [], idx = [];
     // the front: a grid of 6 by 6 corners. The four in the middle are the opening (the pane), all others black;
     // between the pane and the next ring the black comes in over the soft edge.
     const xs = [-R, w.x[0] - w.soft.x[0], w.x[0], w.x[1], w.x[1] + w.soft.x[1], R], ys = [Math.min(-3, w.y[0] - w.soft.y[0]), w.y[0] - w.soft.y[0], w.y[0], w.y[1], w.y[1] + w.soft.y[1], Math.max(3, w.y[1] + w.soft.y[1])];
@@ -65,7 +73,14 @@ export function makeHide({ scene, view }) {
     // the two sides, the back, the top and the floor: black
     const quad = (p) => { const a = pos.length / 3; for (const q of p) { pos.push(...q); col.push(0, 0, 0, 1); } idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); };
     quad([[-R, -3, -H.far], [-R, -3, R], [-R, 3, -H.far], [-R, 3, R]]);
-    quad([[R, -3, -H.far], [R, -3, R], [R, 3, -H.far], [R, 3, R]]);
+    if (!w.side) quad([[R, -3, -H.far], [R, -3, R], [R, 3, -H.far], [R, 3, R]]);
+    else {
+      // (R494) the right side of a spot with a pane in it (sideOf): the same wall as a grid of 6 by 6 corners, as the front's. The four
+      // in the middle are the pane, all others black; from the front corner (first) to the back corner, from under to over
+      const S = w.side, a = pos.length / 3, zs = [-H.far, -(S.fwd[1] + S.soft.front), -S.fwd[1], -S.fwd[0], -(S.fwd[0] - S.soft.back), R], hs = [-3, S.y[0] - S.soft.under, S.y[0], S.y[1], S.y[1] + S.soft.over, 3];
+      for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { pos.push(R, hs[j], zs[i]); col.push(0, 0, 0, (i === 2 || i === 3) && (j === 2 || j === 3) ? black : 1); }
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const p = a + j * 6 + i, q = p + 1, c = p + 6, d = c + 1; idx.push(p, q, c, q, d, c); }
+    }
     quad([[-R, -3, R], [R, -3, R], [-R, 3, R], [R, 3, R]]);
     quad([[-R, 3, -H.far], [R, 3, -H.far], [-R, 3, R], [R, 3, R]]);
     quad([[-R, -3, -H.far], [R, -3, -H.far], [-R, -3, R], [R, -3, R]]);
@@ -90,6 +105,7 @@ export function makeHide({ scene, view }) {
     byBand: false,         // true when its height is the game's band (`stage.hide.band`), false when it is numbers.js's own
     dim: 0,                // how black its pane is (0 clear, 1 black)
     place: null,           // the spot's place at the height of the eyes, on the map [x, y, z]: the middle of the shell
+    side: null,            // (R494) the pane in the shell's right wall where the spot has one (sideOf), else null
   };
   // the way out of a spot, as a turn of the head (where the body goes when it gets out: the game's own, not changed here)
   const wayOut = (h) => Math.atan2(-(h.ex - h.x), -(h.ez - h.z));
@@ -99,12 +115,39 @@ export function makeHide({ scene, view }) {
   // point on the spot's own place says no direction, and is not used.
   const aim = (h) => (Number.isFinite(h.lx) && Number.isFinite(h.lz) && Math.hypot(h.lx - h.x, h.lz - h.z) > 1e-6 && Math.hypot(h.lx - h.ex, h.lz - h.ez) > 1e-6 ? [h.lx, h.lz, true] : [h.ex, h.ez, false]);
   const lookOut = (h) => { const [ax, az] = aim(h); return Math.atan2(-(ax - h.x), -(az - h.z)); };
+  // (R494) The pane in the RIGHT wall of a spot that numbers.js names (`hide.side.spots`), or null: every other spot, and this one
+  // too where its numbers give no strip past that wall. Worked out once, when the shell is put up, from what stands still: the
+  // spot's place, look, roof and eye height, the two ends of the strip on the map and the shell's size (w: its front opening). A
+  // head at the middle of the shell that looks square at the wall has its two eyes `eyes` apart along the wall; the pane is what
+  // the lines from both eyes to the strip, from the floor to the roof between its two ends, cut out of the wall.
+  // fwd: [from, to] m along the wall toward the front of the shell (the wall runs from -room at the back to `far` at the front);
+  // y: [under, over] m from the level of the shell's middle; soft: m over which the black comes in outside each edge. The soft
+  // edge stops at the wall's two ends and, below, `gap` over the top of the prompt: that lies low on this wall when the head is
+  // turned to it (words.js, putInSpot: its middle at `up`, `height` high, both smaller by room / far), and stays in solid black.
+  function sideOf(spot, eye, w) {
+    const H = XR.hide, S = H.side, q = S?.spots?.[spot.code], ok = Number.isFinite;
+    if (!q || !ok(eye) || !ok(spot.roof) || !(eye > 0) || !(spot.roof > eye)) return null;
+    const R = roomOf(w), a = lookOut(spot), e = ok(S.eyes) && S.eyes > 0 ? S.eyes / 2 : 0, P = XR.words.prompt;
+    // an end of the strip from the spot's place: f m toward the shell's front, d m toward its right
+    const end = (p) => (Array.isArray(p) && ok(p[0]) && ok(p[1]) ? { f: -(p[0] - spot.x) * Math.sin(a) - (p[1] - spot.z) * Math.cos(a), d: (p[0] - spot.x) * Math.cos(a) - (p[1] - spot.z) * Math.sin(a) } : null);
+    const ends = [end(q.from), end(q.to)];
+    if (!ok(R) || !ok(a) || ends.some((p) => !p || !(p.d > R))) return null;                 // the strip lies past the RIGHT wall, or there is no pane
+    const cut = ends.flatMap((p) => [-e, e].map((c) => c + (p.f - c) * (R / p.d))), near = Math.max(...ends.map((p) => R / p.d));
+    const f = [Math.min(...cut), Math.max(...cut)], y = [-eye * near, (spot.roof - eye) * near];
+    const floor = (P.up + P.height / 2) * (R / P.far) + XR.words.inSpot.gap;                 // no pane and no soft edge under this
+    const out = { f: [Math.max(-R, f[0] - H.soft), Math.min(H.far, f[1] + H.soft)], y: [Math.max(floor, y[0] - H.soft), Math.min(3, y[1] + H.soft)] };
+    const fwd = [Math.max(f[0], out.f[0]), Math.min(f[1], out.f[1])], high = [Math.max(y[0], out.y[0]), Math.min(y[1], out.y[1])];
+    if (![...fwd, ...high, ...out.f, ...out.y].every(ok) || !(fwd[1] > fwd[0]) || !(high[1] > high[0])) return null;
+    return { wall: 'right', fwd, y: high, soft: { back: fwd[0] - out.f[0], front: out.f[1] - fwd[1], under: high[0] - out.y[0], over: out.y[1] - high[1] } };
+  }
   // once a picture. spot: the game's hiding spot (src/game/body.js, hides[i]) while the body is in it, else null;
   // eye: how high the eyes are over the floor now
   function frame({ spot, eye }) {
     if (!spot) { if (s.on) hide(); return; }
     if (s.on && s.i === spot.i) return;                       // it stands where it was put: nothing follows the head
-    const w = opening(spot.kind), key = JSON.stringify(w);
+    const w = opening(spot.kind), side = sideOf(spot, eye, w);
+    if (side) w.side = side;                                    // (R494) only then: every other spot's shell and its key are as they were
+    const key = JSON.stringify(w);
     if (built !== key) { build(w); built = key; }
     const [ax, az, aimed] = aim(spot), look = lookOut(spot), d = Math.hypot(ax - spot.x, az - spot.z) || 1;
     mesh.position.set(spot.x, eye, spot.z); mesh.rotation.set(0, look, 0); mesh.visible = true;
@@ -112,7 +155,8 @@ export function makeHide({ scene, view }) {
     s.left = -w.x[0]; s.right = w.x[1]; s.soft = { over: w.soft.y[1], under: w.soft.y[0], left: w.soft.x[0], right: w.soft.x[1] };
     s.room = Math.max(XR.hide.room, s.left + s.soft.left, s.right + s.soft.right); s.place = [spot.x, eye, spot.z];
     s.at = [spot.x + ((ax - spot.x) / d) * XR.hide.far, eye, spot.z + ((az - spot.z) / d) * XR.hide.far];
+    s.side = side;
   }
-  function hide() { s.on = false; s.i = -1; s.at = null; s.place = null; s.aimed = false; mesh.visible = false; }
+  function hide() { s.on = false; s.i = -1; s.at = null; s.place = null; s.side = null; s.aimed = false; mesh.visible = false; }
   return { frame, hide, wayOut, lookOut, aim, state: s, mesh };
 }

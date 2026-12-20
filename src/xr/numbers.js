@@ -320,6 +320,21 @@ export const XR = {
     byBand: true,      // false: the opening is the `wide` and `tall` above whatever the rules say, as it was before xr-23. For a before-and-after
                        // picture only (tools/xrhides.mjs --slot sets it on its own page); a player's night never has it false
     soft: 0.05,        // m: round the opening the black comes in over this
+    side: {            // (R494, the lead, Dec 20) one more pane, in the shell's RIGHT wall, at a spot named here and at no other. A stand-in
+                       // until Phase 5 draws each spot from inside. H2 (under the delivery van; the map's word for its view: "feet, between
+                       // the wheels") looks along the van, and its way out and the lane a search comes by lie to its right, where the van
+                       // is open under its sill between the wheels. The shell's right wall stood black in front of that strip (the lead
+                       // MEASURED it: 11,289 of 11,342 lines from the two eyes, and nothing of the dock itself in their way)
+      spots: {         // by the map's code of the spot
+        H2: { from: [2.75, 6.45], to: [4.75, 6.45] },   // map m [x, z]: the two ends, on the floor, of the strip that is to be seen (STATED by
+                       // the lead: z 6.45 is the line of the spot's way out, x 2.75 to 4.75 lies between the wheels). Its height is the spot's
+                       // own: from the floor to its `roof` (H2: 0.5 m, the van's sill). hide.js works the pane out from these, the spot's
+                       // place and look, and the shell's size: a hole that stands still in the wall. No head, creature or route is asked
+      },
+      eyes: 0.063,     // m between the two eyes the pane is worked out for, for a head at the spot's middle that looks square at the wall: the
+                       // emulated headset's (tools/xrtest.mjs) and the lead's figures. A player's own is UNKNOWN: 10 mm more widens the
+                       // strip's picture on the wall by 2.6 mm at each end (WORKED OUT), less than the soft edge
+    },
     dim: 0.25,         // only where config/rules.json has no `stage.hide.dim` (it comes with night-07): how black the pane in the opening is (0 clear, 1 black)
     leanFrom: 0.2,     // m from the body to the head in there: the picture starts to darken (there is no room to lean)
     leanTo: 0.35,      // m: black, before the head could reach the shell
