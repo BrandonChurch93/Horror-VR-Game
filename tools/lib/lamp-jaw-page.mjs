@@ -1,13 +1,14 @@
-// R447. Observe the production Lamplighter as the renderer received it.
+// R447. Observe the Lamplighter or Listener as the renderer received it.
 // No change to materials, the player, the camera or creature transforms.
-export function watchMouth(xr){
+export function watchMouth(options){
+  const listener=options?.who==='listener',xr=listener?options.xr:options;
   const d=window.__court,r=d.renderers[0],g=window.__game;
   const check=d.check=(ok,why)=>{if(!ok)throw Error(why);};
-  const root=d.scene.getObjectByName('night creatures').getObjectByName('lamp');
+  const root=d.scene.getObjectByName('night creatures').getObjectByName(listener?'listener':'lamp');
   const parts=[],meshes=[];
   root.traverse(o=>{parts.push(o);if(o.isMesh)meshes.push(o);});
   const heads=meshes.filter(m=>m.geometry.type==='SphereGeometry'&&m.material.isMeshStandardMaterial);
-  check(heads.length===1&&d.renderers.length===1,'not the Lamplighter');
+  check(heads.length===1&&d.renderers.length===1,'ambiguous head');
   const head=heads[0],vertices=head.geometry.attributes.position.count;
   const point=head.position.clone();
   d.draws=[];
@@ -21,7 +22,10 @@ export function watchMouth(xr){
   const spill=d.scene.getObjectByName('flashlight spill at a catch');
   const bulb=meshes.find(o=>o.material.isMeshBasicMaterial);
   const fire=parts.find(o=>o.isSpotLight);
-  check(vertices===221&&bulb&&fire,'no head, bulb or glow');
+  check(vertices===221,'unexpected head');
+  if(listener)check(!bulb&&!fire&&meshes.length===9&&meshes.slice(3,5).every(m=>
+    m.material.color.getHexString()==='d9a7a7'),'unexpected Listener');
+  else check(bulb&&fire,'no bulb or glow');
   d.snapshot=()=>{
     const eyes=xr?r.xr.getCamera().cameras:[d.cam];
     check(!!r.xr.isPresenting===xr&&eyes.length===(xr?2:1)&&!r.getContext().isContextLost(),'presentation');
@@ -44,7 +48,7 @@ export function watchMouth(xr){
         bounds:clipped===vertices?null:bounds,
         draws:meshes.map(m=>d.draws.filter(([cam,o])=>cam===c&&o===m).length)};
     });
-    return {lenses,spill:spill.intensity,glow:fire.intensity,bulb:bulb.matrixWorld.toArray(),
+    return {lenses,spill:spill.intensity,...(listener?{}:{glow:fire.intensity,bulb:bulb.matrixWorld.toArray()}),
       head:point.setFromMatrixPosition(head.matrixWorld).toArray(),
       transforms:parts.map(o=>[...o.position,...o.quaternion,...o.scale]),
       worlds:meshes.map(m=>m.matrixWorld.toArray())};
@@ -96,6 +100,7 @@ export async function enter({p,home,tall,hz,wait}){
         url=pic.url;gl=probe.eyes;
       }
       log.feed.push({n,down:R.inputSource.gamepad.buttons[0].pressed,axes:[...L.inputSource.gamepad.axes].slice(2,4),
+        ...(p.sprint?{click:L.inputSource.gamepad.buttons[3].pressed,pace:s.game.pace}:{}),
         phase:s.phase,steps:s.counts.steps,pic:s.counts.pictures,body:s.game.steps,x:s.game.x,z:s.game.z,torch:s.game.torch});
       count-=n;
     }while(count>0);
@@ -116,10 +121,18 @@ export async function enter({p,home,tall,hz,wait}){
   turn(h,face,p.pitch);turn(R,face,p.pitch);
   let at=p.arrive-p.stop;
   d.reach=async({offset,full})=>{
+    const dash=p.sprint,run=dash&&at+p.stop>=dash.from&&at+p.stop<dash.to;
+    if(dash){
+      check(![dash.from,dash.to].some(k=>at+p.stop<k&&offset+p.stop>k),'missed stick edge');
+      turn(h,run?Math.PI/2-rig:face,p.pitch);
+      stick(...(run?dash.axes:[0,0]));
+      L.setButtonValueImmediate('thumbstick',Number(run));
+    }
     const {s,url,gl}=await advance(offset-at,full);at=offset;
+    if(run)check(s.wish.pace==='run'&&s.game.pace==='run','sprint not accepted');
     const {seed,phase,t,caught}=g.night(),black=g.screen().black;
     const steps=s.counts.steps,body=s.game.steps;
-    if(phase==='caught')check(s.catch?.who===1&&s.catch.steps===offset,'wrong catch '+JSON.stringify(s.catch));
+    if(phase==='caught')check(s.catch?.who===(dash?2:1)&&s.catch.steps===offset,'wrong catch '+JSON.stringify(s.catch));
     check(steps===p.stop+wait+offset,'time jump '+[steps,p.stop,wait,offset]);
     return {offset,seed,phase,t,caught,black,body,steps,alpha:0,gl,url,
       pose:phase==='caught'&&!black||phase==='night'?d.snapshot():null};

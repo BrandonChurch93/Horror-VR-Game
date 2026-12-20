@@ -291,8 +291,18 @@ export const listenerReset={
   "manifest": "e4f53e092845ad3c97a300c7955742d1742a51c118dbc573e7782e4eda857e5a",
   "files": 130
 };
+// R447. Lunge and reset of the two Listener ear hinges only.
+export const listenerEars={
+  "game": "76fa0c7b8e40d530f0b9c0949167750f13c927ea",
+  "tree": "3afffee2f82990bec77241b13808b9193cbf24a3",
+  "js": "07aabdb2a4829a44f9014261f18ee6504f85df1a956bf10e22b297e8bc961ca1",
+  "asset": "assets/index-DdAVoTn_.js",
+  "html": "5c720b16a54f3e6bdf74cc9c5e91fdbae9ce0822908cc6729ddbcf61e599558f",
+  "manifest": "9d49ee7b1f3d37fc9c3f9fd34200787bfdbbc94d5324e1ee31dcc7116ebc6e35",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

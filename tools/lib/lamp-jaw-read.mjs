@@ -10,15 +10,15 @@ import {XR} from '../../src/xr/numbers.js';
 import {inspectBuild,pins} from './comfort-release.mjs';
 import {sight} from './static-night-package.mjs';
 import {per,hz,keySteps,plain} from './catch-routes.mjs';
-import {modes,seed,p as pathPlan,meta,trace,hit,schedule} from './lamp-jaw-route.mjs';
+import * as lamp from './lamp-jaw-route.mjs';
 import {wide,expected} from './report-route.mjs';
 import {digest,sha} from './locker-night.mjs';
 import {gl} from './xr-edge-pair.mjs';
 
 const eq=assert.deepEqual;
-const {arrive,at,stop}=pathPlan;
+const {modes}=lamp;
 
-export function traffic(r,key,pkg){
+export function traffic(r,key,pkg,seed=lamp.seed){
   const {game}=pkg.summary,b=pins(game),i=r.identity;
   const xr=key==='stereo',size=xr?{width:1280,height:640}:wide;
   const query={mode:'live',tier:key==='desktop'?'desktop':'quest',seed,sound:0,...(xr?{xrlight:'right'}:{})};
@@ -35,8 +35,9 @@ export function traffic(r,key,pkg){
   }
 }
 
-function sticks(r,wait){
+function sticks(r,wait,{meta,trace}){
   const {entry,end,device,p}=r,{rows,feed}=end;
+  const {arrive,at,stop,sprint}=p;
   eq(device,sha(read('node_modules/iwer/build/iwer.min.js')));
   eq([entry.arrive,entry.torch],[arrive,true]);
   eq(end.changes,['title','night','caught','title']);
@@ -58,7 +59,13 @@ function sticks(r,wait){
     assert(Number.isInteger(v.n)&&v.n>=0&&v.n<=hz);steps+=v.n;
     eq(v.steps,steps);if(j)eq(v.pic,feed[j-1].pic+1);
     if(j<3)continue;
-    const move=p.moves.find(m=>start>=m.from&&start<m.to);
+    const run=sprint&&start>=sprint.from&&start<sprint.to;
+    const move=run?sprint:p.moves.find(m=>start>=m.from&&start<m.to);
+    if(sprint){
+      eq(v.click,run);
+      if(run)eq(v.pace,'run');
+      else assert(start>=sprint.to||start+v.n<=sprint.from);
+    }
     if(move)assert(start+v.n<=move.to);
     eq(v.axes,move?.axes??[0,0]);eq(v.down,false);
     const expectedSteps=Math.min(steps-wait,stop);
@@ -67,12 +74,14 @@ function sticks(r,wait){
     assert(Math.hypot(v.x-xy[1],v.z-xy[2])<.001,'stick endpoint at '+expectedSteps);
   }
   eq(steps,wait+stop+keySteps.return);
+  if(sprint)eq(feed.filter(f=>f.click).reduce((a,f)=>a+f.n,0),sprint.to-sprint.from);
 }
 
-function walk(r,xr,cut){
+function walk(r,xr,cut,route){
+  const {p:pathPlan,meta,trace,seed,schedule,hit}=route,{stop,sprint}=pathPlan;
   const {end,frames}=r,wait=xr?XR.words.startAfter*hz:0;
   eq(r.p,pathPlan);
-  if(xr)sticks(r,wait);
+  if(xr)sticks(r,wait,route);
   else{
     eq([r.entry,r.device,end.start,end.stopped],[{base:0,number:1,history:0},null,seed,true]);
     eq(end.transitions,[['night',1,0],['caught',1,stop],['title',1,stop]]);
@@ -97,7 +106,7 @@ function walk(r,xr,cut){
       eq(c.viewport,xr?[eye*640,0,640,640]:photo?[0,0,1280,720]:[0,0,320,180]);
       const items=r.parts.geometry;
       const head=items.findIndex(o=>o.type==='SphereGeometry'&&o.position.length===221*3);
-      const mouth=items.findIndex(o=>o.color==='8f8a86');
+      const mouth=items.findIndex(o=>o.color===(sprint?'3a1012':'8f8a86'));
       assert(head>=0&&mouth>=0&&head!==mouth);
       eq(c.draws.length,items.length);
       assert(c.draws.every(n=>Number.isInteger(n)&&n>=0));
@@ -110,11 +119,12 @@ function walk(r,xr,cut){
   }
 }
 
-export async function visit(pkg,dir,key){
+export async function visit(pkg,dir,key,route=lamp){
+  const {schedule,seed,hit,meta,p:{stop}}=route;
   assert(modes.includes(key));
   const path=join(dir,key),bin=read(join(path,'visit.json.gz')),r=JSON.parse(gunzipSync(bin));
   const xr=key==='stereo',cut=keySteps.cut+Number(xr);
-  traffic(r,key,pkg);walk(r,xr,cut);
+  traffic(r,key,pkg,seed);walk(r,xr,cut,route);
   const {shots}=schedule(xr);
   eq(r.photos.map(p=>p.name),shots.map(k=>'step'+k));
   eq(readdirSync(path).sort(),['visit.json.gz',...r.photos.map(p=>p.name+'.webp')].sort());

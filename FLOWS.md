@@ -5085,3 +5085,93 @@ node "$control" grid "$old" "$new" "$w/clear354.json" "$w/clear356.json" "$w/cle
 ```
 
 Run balance, the office client, Film determinism and production smoke separately on the corrected package. Keep the [ear visibility check](kit/mail/lead-974-listener.md#next-check) separate from R474. Passing an eye-distance threshold says nothing about a head hiding the ears, or about comfort on a physical headset.
+
+## The Listener's ears during the Storage catch
+
+[Lead 975](kit/mail/lead-975-ears.md) compares the same player and sprint on two builds. MEASURED: the outward lean improved the two flat views but failed in stereo. Night 203 (`5400bff`) remains the playable control. Night 204 (`76fa0c7`) is a rejected local experiment, not a revision on the remote branch. Use the QA scripts in this checkout and clean compiled packages at the two [pinned revisions](tools/lib/comfort-release.mjs). The HTML points to different scripts; the other 128 served files have to match.
+
+The second package requires the preserved `out/work/incoming357-night/night-204.bundle` and its parent `ca65389`, not just a fresh clone. Verify the [bundle and package identifiers](kit/mail/lead-975-ears.md#reproduction-record) before using it. Do not merge it, serve a development build, or substitute a different revision with a different stamp. The control can be measured on its own without the trial.
+
+### Recheck the saved catch
+
+Run each command from the repository root, with the free-space check and one job at a time. The paths in this example name the preserved run. `read` recomputes and compares without replacing the record. Each strict check must reject its input for the recorded reason, not a wrong script, broken route, mismatched archive or absent image. This is a way to verify a failure, not a relaxation of the acceptance test.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial356
+new=$w/trial357
+before=$w/ears357
+after=$w/earsTrial357
+first=$before.json.gz
+second=$after.json.gz
+cross=$w/cross357.json
+plates=$w/proof267
+gaps=$w/earsGaps357
+check=tools/lib/listener-ear-check.mjs
+pair=tools/lib/listener-ear-pair.mjs
+rig=tools/lib/listener-ear-rig.mjs
+reject() {
+  local lens=$1 count=$2 reason code
+  shift 2
+  if reason=$("$@" 2>&1); then
+    echo 'Unexpectedly passed the visibility requirement' >&2
+    return 1
+  else
+    code=$?
+  fi
+  test "$code" = 1
+  grep -Fxq "AssertionError [ERR_ASSERTION]: $lens missing ears" <<<"$reason"
+  grep -Fxq "$count" <<<"$reason"
+}
+for game in "$old" "$new"; do node tools/lib/comfort-release.mjs "$game"; done
+node "$check" read "$old" "$before" "$first"
+node "$check" read "$new" "$after" "$second"
+node "$pair" read "$old" "$new" "$before" "$after" "$first" "$second" "$cross"
+reject flat '21 !== 84' node "$check" strict "$old" "$before" "$first"
+reject left '78 !== 85' node "$check" strict "$new" "$after" "$second"
+reject left '78 !== 85' node "$pair" strict "$old" "$new" "$before" "$after" "$first" "$second" "$cross"
+node "$rig" motion "$old" "$new"
+node tools/lib/listener-ear-pictures.mjs read "$old" "$new" "$before" "$after" "$cross" "$plates" "$gaps" "$second"
+```
+
+### Capture a new pair
+
+Keep `old`, `new`, `check`, `pair` and the function `reject` as above. Choose unused names directly under `out/work` instead of reusing any preserved path. The recorder refuses to overwrite an existing visit. These are QA comparisons, not a film render or new status numbers.
+
+```bash
+before=$w/earControlRepeat
+after=$w/earChangeRepeat
+first=$before.json.gz
+second=$after.json.gz
+cross=$w/earPairRepeat.json
+plates=$w/earSheetsRepeat
+gaps=$w/earGapsRepeat
+for where in "$before" "$after" "$first" "$second" "$cross" "$plates" "$gaps"; do test ! -e "$where"; done
+for dir in "$before" "$after"; do
+  game=$old
+  if [[ $dir == "$after" ]]; then game=$new; fi
+  for lens in stereo flat desktop; do
+    node tools/lib/lamp-jaw-live.mjs "$game" "$dir" "$lens" --listener
+  done
+  node "$check" store "$game" "$dir" "$dir.json.gz"
+done
+node tools/lib/lamp-jaw-live.mjs "$new" "$gaps" stereo --listener-gaps
+node "$pair" store "$old" "$new" "$before" "$after" "$first" "$second" "$cross"
+reject flat '21 !== 84' node "$check" strict "$old" "$before" "$first"
+reject left '78 !== 85' node "$check" strict "$new" "$after" "$second"
+reject left '78 !== 85' node "$pair" strict "$old" "$new" "$before" "$after" "$first" "$second" "$cross"
+node tools/lib/listener-ear-pictures.mjs store "$old" "$new" "$before" "$after" "$cross" "$plates" "$gaps" "$second"
+```
+
+The optional `--listener` selects the [seed 4 route](tools/lib/listener-ear-route.mjs). Without it the recorder still follows the Lamplighter. The ordinary title start, walk to Storage, noisy backward sprint and stop lead to a loss without positioning the creature or forcing a catch. The emulated headset uses the stick and its click. A missing or extra step, extra button event, different eye matrix, changed report or lost draw invalidates the comparison. The sound is off. Compare cue requests, not audio output.
+
+### Read the evidence
+
+Step 0 is the first caught pose. The lunge reaches full extension at +24; +27 is the standard close-up, not the start of the impact. Flat captures use half-step interpolation; emulated eyes use zero. Check the last picture and the first black one separately for each route. Do not advance one eye to match a different clock.
+
+The [projection check](tools/lib/listener-ear-check.mjs) uses actual submitted pose and view matrices. It asks whether each ear is drawn, inside the depth range, and nearer than the other parts of the same creature at any pixel centre. It records the obstruction, the side of the face and the largest filled square, not just the bounding rectangle. It does not read scene colour. The two flat diagrams use 1280 by 720 for comparison even between native pictures, when the game renders at 320 by 180. The emulated viewports are 640 by 640 each.
+
+The [second check](tools/lib/listener-ear-pair.mjs) reads the lossless pictures. At each sampled ear location it counts changed RGB triplets and the largest square with a difference in RGB sums greater than nine. It also compares the complete approach frame and black frame byte for byte. A projected sliver does not prove that a player can recognise an ear.
+
+The [extra stereo run](tools/lib/listener-ear-gaps.mjs) changes only the capture schedule. Match all 91 records apart from framebuffer readbacks. Require the same pixels at +27 and black, then check the inner edges at +28, +33, +65, +66 and +67. This check is specific to the rejected trial; it must not become a condition that a future correction also fails. Inspect the full [picture sheets](tools/lib/listener-ear-pictures.mjs). Keep the [interruption and motion checks](tools/lib/listener-ear-rig.mjs) separate from the [earlier restart test](#the-listener-after-a-restart). Night 204 failed before release testing. No lead clearance grid, balance, office client, Film or smoke result is claimed for it.

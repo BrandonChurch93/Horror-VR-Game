@@ -1,4 +1,4 @@
-// node tools/lib/lamp-jaw-live.mjs GAME OUT flat|desktop|stereo
+// node tools/lib/lamp-jaw-live.mjs GAME OUT flat|desktop|stereo [--listener|--listener-gaps]
 // Paired production players, no stand, put, force-catch or lamp shortcut.
 import assert from 'node:assert/strict';
 import {readFileSync as read} from 'node:fs';
@@ -12,11 +12,14 @@ import {XR} from '../../src/xr/numbers.js';
 import {home} from './xr-door-route.mjs';
 import {gl} from './xr-edge-pair.mjs';
 import {wide} from './report-route.mjs';
-import {seed,p,meta,seq,trace,schedule} from './lamp-jaw-route.mjs';
 import {cast,foot,listen,hz,sha,rules,plain} from './catch-routes.mjs';
 
 const [dir,out,key,...rest]=process.argv.slice(2),eq=assert.deepEqual;
-assert(!rest.length&&['flat','desktop','stereo'].includes(key));
+const gaps=rest.length===1&&rest[0]==='--listener-gaps'&&key==='stereo';
+const listener=gaps||(rest.length===1&&rest[0]==='--listener');
+assert((!rest.length||listener)&&['flat','desktop','stereo'].includes(key));
+const route=listener?await import('./listener-ear-route.mjs'):await import('./lamp-jaw-route.mjs');
+const {seed,p,meta,seq,trace}=route,schedule=gaps?route.gaps:route.schedule;
 for(const p of [out,dir])eq(dirname(resolve(p)),resolve('out/work'));
 const xr=key==='stereo',size=xr?{width:1280,height:640}:wide;
 const query={mode:'live',tier:key==='desktop'?'desktop':'quest',seed,sound:0,...(xr?{xrlight:'right'}:{})};
@@ -29,7 +32,7 @@ async function run(page,store){
   eq(await page.evaluate(title),[true,'statue',true,0]);
   await page.evaluate('window.__foot=('+foot+');window.__listen=('+listen+');void 0');
   if(!xr)await page.evaluate(mount,{hz,cast,...size});
-  const parts=await page.evaluate(watchMouth,xr);
+  const parts=await page.evaluate(watchMouth,listener?{xr,who:meta.who}:xr);
   const entry=xr?await page.evaluate(enter,{p,home,tall:rules.hand.eye,hz,wait:XR.words.startAfter*hz})
     :await page.evaluate(a=>window.__court.prepare(a),{seed,who:meta.who,seq});
   if(!xr)await page.keyboard.press('Enter');
@@ -39,7 +42,7 @@ async function run(page,store){
     const full=shots.includes(offset);
     const {url,...f}=await page.evaluate(a=>a.xr?window.__court.reach(a):window.__court.single(a),{xr,offset,full});
     if(offset>=0&&offset<cut){
-      eq([f.phase,f.black,f.caught?.who,f.body,f.t],['caught',0,'lamp',stop,meta.caught]);
+      eq([f.phase,f.black,f.caught?.who,f.body,f.t],['caught',0,meta.who,stop,meta.caught]);
       eq(f.pose.lenses.length,xr?2:1);
     }
     if(full){
@@ -57,7 +60,7 @@ async function run(page,store){
   }
   const end=await page.evaluate(xr=>xr?{...window.__court.log,result:window.__game.nights().at(-1)}:window.__court.end(),xr);
   if(!xr)eq(plain(end.trace),trace);
-  eq([frames.at(-1).phase,end.result.reason,end.result.caughtBy],['title','caught','lamp']);
+  eq([frames.at(-1).phase,end.result.reason,end.result.caughtBy],['title','caught',meta.who]);
   return {p,parts,entry,device:xr?sha(iwer):null,frames,end};
 }
 await visit({dir,out,key,query,size,init,run});
