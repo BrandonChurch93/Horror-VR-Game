@@ -97,16 +97,19 @@ export function makeHeadsetProbe(o) {
     // the heaviest picture of the screen's second lap and its busiest, if this page's own walk ended
     const heavy = !glide && flat?.done && flat.second ? [flat.second.atPicture, flat.second.callsAtPicture] : [];
     plan = probePlaces(frames, hold, heavy);
-    const rate = s.frameRate || tier.targetFps || 72, secs = Math.max(1, Math.round(frames * 2 / rate)), each = Math.max(1, Math.round(hold / rate));
+    const rate = s.frameRate || tier.targetFps || 72, secs = Math.max(1, Math.round(frames * 2 / rate));
     Object.assign(state, { on: true, phase: 'board', done: false, n: 0, text: '', lines: [], glide, hold, black: glide ? 0 : Math.max(0, Math.round(P.black)), rise: glide ? 0 : Math.max(0, Math.round(P.rise)),
       places: glide ? [] : plan.at.slice(), heavy: heavy.filter((m, i) => heavy.indexOf(m) === i && plan.at.includes(m)), cuts: 0, seconds: secs, entered: programs(), started: 0, armed: false, dark: 0, trail: [] });
     const say = (text, size = 0.058, gap = 0.7) => ({ text, size, gap });       // on the larger board (words.js): a share of its height
+    // (R467) No time is promised here: how long it takes, and how long a view stands, depend on how fast the headset draws.
+    // `rate` is a setting or a target, not a time that was seen (MEASURED by the lead, lead 947: the short run's board said
+    // "about 1 seconds"; first to last picture took 87.558 s on software graphics). state.seconds stays as it was; no board shows it.
     state.startLines = [
       say('This page measures what the building costs to draw in this headset.', 0.07, 0.9),
       say('Keep your head still while it runs.'),
       glide ? say('The view is moved through the building by itself the whole time.')
-        : say(`The view changes place about every ${each === 1 ? 'second' : each + ' seconds'}. The picture goes black for a moment each time.`),
-      say(`It takes about ${secs} seconds. The result is shown at the end.`, 0.058, 1.0),
+        : say('You see one still view after another. The screen goes black between them.'),
+      say('How long it takes depends on the drawing speed. The result follows.', 0.058, 1.0),
       say('Pull a trigger to start.', 0.07),
     ];
     base = null; xrs = s; t0 = 0; lastPlace = -1;
