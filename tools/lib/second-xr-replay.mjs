@@ -111,8 +111,9 @@ function ruleInput(actual,recorded,t){
 // R485 also revisits the tap, but with a measured right-stick crouch,
 // a walking exit, or a catch split on the exact last body step. These
 // are opt-ins. Keep the R484 replay and its receipts strict by default.
-export function runPads(v,{walk=false,crouch=false,split=false,from=v.opening.samples,sightStep}={}){
+export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,caughtInCover=false,from=v.opening.samples,sightStep,entryStep}={}){
   assert(Number.isSafeInteger(from)&&from>0&&from<v.rows.length);
+  if(caughtInCover)eq([v.mode,split,v.stop?.phase],['near',false,'caught']);
   let walked=0;
   const free=read('data/free.u8'),sight=world.sight;
   const body=makeBody({map,nav,free,sight,rules}),b=body.state,h=rules.hand;
@@ -131,7 +132,13 @@ export function runPads(v,{walk=false,crouch=false,split=false,from=v.opening.sa
     const use=pulse||row.piece.use||row.tap?.use||false;
     if(use)assert(wish.grab,'use without grip');
     if(pulse)eq([row.n,row.pulses-previous],[1,1]);
-    last={...blank,...motion,...pose(row,v.offset,rig.state),use,tablet:wish.tablet,flashlight:wish.flashlight};
+    // R486: consume a camera edge exactly once, even in a long hold.
+    // Use the independently replayed button reader and previous camera,
+    // not the feed number reported by the recorded tablet.
+    const cam=wish.fresh.cam&&wish.tablet?(b.cam+1)%map.cams.length:-1;
+    if(cam!==-1)assert(cameras,'unexpected camera advance');
+    wish.fresh.cam=false;
+    last={...blank,...motion,...pose(row,v.offset,rig.state),use,cam,tablet:wish.tablet,flashlight:wish.flashlight};
     return last;
   }};
   const session=openSession({sim,nav,map,rules,seed:query.seed,body,source});
@@ -186,6 +193,14 @@ export function runPads(v,{walk=false,crouch=false,split=false,from=v.opening.sa
     // advances the catch animation but no longer steps the guard.
     for(let j=0;j<r.n&&!session.over;j++){
       const {x,z}=b;
+      // finishEnter checks the Statue node BEFORE its movement this
+      // tick. Capture only scalar observations in the isolated replay.
+      // The interpolated root in a later draw is not a substitute.
+      if(entryStep&&b.steps%per===0&&n.P.entering>0&&n.P.entering<=rules.dt){
+        const c=n.C[0],h=nav.hides[n.P.hideIdx];
+        entryStep({step:b.steps+1,code:h.code,at:n.step*rules.dt,awake:c.awake,
+          actor:c.node,stall:h.node,lit:n.playerLit(),mode:c.mode});
+      }
       session.step();
       const spot=b.phase==='free'?null:body.hides[b.hidden];
       rig.after(b,crouch&&wish.crouch,spot&&{phase:b.phase,eye:spot.eye,roof:spot.roof});
@@ -226,6 +241,22 @@ export function runPads(v,{walk=false,crouch=false,split=false,from=v.opening.sa
     eq([r.player,r.actors,r.faults,r.water,r.dark],clean([state.player,state.creatures,state.faults,
       state.effects.water,state.effects.dark]),tag);
     if(session.over){
+      if(caughtInCover){
+        // The last neutral second straddles a witnessed entry loss.
+        // Body and rules stop together. The XR rig continues at the
+        // height of the stall while the catch plays, not in free mode.
+        const spot=body.hides[b.hidden],rest=initial+r.n-b.steps;
+        eq([i,r.phase,r.label,g.steps,r.asked,g.phase,b.phase,g.hidden,b.hidden],
+          [v.rows.length-1,'caught','interruption',b.steps,b.steps,'hidden','hidden',22,22]);
+        eq([r.clock-start.clock,r.n,r.catch.steps,r.t,r.rule,r.game.crouch,rest],
+          [initial+r.n,hz,rest,n.t,n.step,false,hz/2]);
+        eq([wish.grab,wish.tablet,wish.flashlight,r.intent.use],[false,false,false,false]);
+        point([g.x,g.z,g.shownX,g.shownZ],[b.x,b.z,b.px,b.pz]);
+        for(let k=0;k<rest;k++)rig.idle(wish,false,{phase:'hidden',eye:spot.eye,roof:spot.roof});
+        const finalRig=rig.rig(0);
+        point([r.rig.x,r.rig.y,r.rig.z,r.rig.yaw],[finalRig.x,finalRig.y,finalRig.z,degrees(finalRig.yaw)]);
+        break;
+      }
       if(split){
         eq([r.phase,r.asked,g.steps,r.rule,r.t,r.clock-start.clock,g.steps-initial,r.catch.steps],
           ['caught',b.steps,b.steps,n.step,n.t,b.steps,1,0],tag);
@@ -277,7 +308,7 @@ export function runPads(v,{walk=false,crouch=false,split=false,from=v.opening.sa
       [wish.pace,wish.turn,wish.flashlight,wish.grab,wish.tablet,false,crouch&&wish.crouch,false],tag);
     eq([r.intent.use,r.intent.tablet,r.intent.flashlight,r.intent.grab,r.intent.throw,r.intent.pace,
       r.intent.cam,r.intent.crouch,r.intent.held],
-      [last.use,last.tablet,last.flashlight,false,false,last.pace,-1,crouch&&last.crouch,null],tag);
+      [last.use,last.tablet,last.flashlight,false,false,last.pace,last.cam,crouch&&last.crouch,null],tag);
     point(r.intent.move,last.move);point(r.intent.turn,last.turn);
     point(r.intent.beam.dir,last.beam.dir);point(r.intent.beam.from,last.beam.from);
     point(r.intent.hand,last.hand);point(r.grip,last.hand);

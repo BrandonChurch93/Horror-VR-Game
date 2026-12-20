@@ -6441,3 +6441,62 @@ pictures_stall read
 - [Eye checks](tools/lib/stall-xr-pixels.mjs) compare whole, omitted and restored draws on the same step, with lights untouched. Reconstruct lossless differences before counting any changed RGB triplet and changes larger than three levels in mean RGB. Report both counts inside the projected head too. Intersecting a head ray does not prove visibility through a door, and changed pixels do not prove a person could identify a face.
 - Compare `dark/turn-90` with `late/toward-stalls` only after checking the same rig, head pose and two controllers. The earlier input changes affect the time, speed and light together. This is a comparison of routes, not a test of the flashlight alone. Keep the gap in body steps separate from the difference between reported rule times.
 - [Refusal tests](tools/lib/stall-xr-test.mjs) require assertion failures for altered observations, then restore and compare the unmodified measurements. [Picture assembly](tools/lib/stall-xr-stills.mjs) uses only the unmasked draws in time order within each visit. Check the complete JPGs at full size and phone width. Do not crop, brighten or hide a weak result.
+
+## What can the guard see from the middle stall?
+
+[Lead 996, R486](kit/mail/lead-996-watch.md) follows two different visits from the title. The short visit combines the crouched repair and the escape. The long visit repeats the standing escape and watches the Statue through the third alarm. The check imports controller inputs, not players, alarms, creatures or game state.
+
+Use the same checkout, locked dependencies, Chromium, SwiftShader and fonts as [the first stall test](#can-the-guard-reach-the-middle-stall-before-the-statue). Work from the repo root. Use one job at a time with time and disk guards. To check the retained results without running a browser:
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial375
+base=$w/trace376
+stall=$w/stall377
+run=$w/watch378
+audit=$w/audit378.json
+album=$w/proof288
+test "$(git -C "$game" rev-parse HEAD)" = 30e34b47af0a4e04c843f08e938734beffccd640
+node tools/lib/comfort-release.mjs "$game"
+measure_watch() { node tools/lib/watch-xr-check.mjs "$game" "$base" "$stall" "$run" "$audit" "$1"; }
+test_watch() { node tools/lib/watch-xr-test.mjs "$game" "$base" "$stall" "$run" "$audit"; }
+pictures_watch() { node tools/lib/watch-xr-stills.mjs "$game" "$base" "$stall" "$run" "$audit" "$1" "$album"; }
+measure_watch read
+test_watch
+pictures_watch read
+```
+
+For new observations, make or retain the matching R484 and R485 controls first. Use fresh names and keep both visits separate. The [recorder](tools/lib/watch-xr-live.mjs) requires exact matching input tapes. It records interruptions as interruptions. Never substitute the desired outcome or import the end of a previous night.
+
+```bash
+run=$w/repro-watch
+audit=$w/repro-watch.json
+album=$w/repro-watch-pictures
+for name in "$run"-{near,watch} "$audit" "$album"; do test ! -e "$name"; done
+rc=0
+node tools/lib/watch-xr-live.mjs "$game" "$base" "$stall" "$run-near" near || rc=$?
+test "$rc" = 2
+node --input-type=module -e '
+  import fs from "node:fs"; import {gunzipSync} from "node:zlib";
+  import assert from "node:assert/strict";
+  const v=JSON.parse(gunzipSync(fs.readFileSync(process.argv[1])));
+  assert.deepEqual([v.errors,v.failed,v.blocked],[[],[],[]]);
+  assert.deepEqual([v.stop.phase,v.stop.t,v.stop.result.caughtBy,v.stop.player.hidden],
+    ["caught",384,"statue","H23"]);
+  console.log(v.stop);
+' "$run-near/visit.json.gz"
+node tools/lib/watch-xr-live.mjs "$game" "$base" "$stall" "$run-watch" watch
+measure_watch write
+measure_watch read
+test_watch
+pictures_watch write
+pictures_watch read
+```
+
+- In `near`, replay the shorter tap reach to release. Switch off, stand by clicking the right stick and step back with the left. Check the path against the original standing escape, including the turn, the moving door handle, the last short pull and the delay between request and entry. Exit 2 means the recorder stopped early. Accept only the specific verified loss above, not a missing recording, a network failure or any other stop. Retain the last catch image. The checks must still reconstruct the entry, discovery, hunt and catch from the controllers and live door sensor.
+- In `watch`, replay the standing escape. Split only neutral holds for stereo samples on steps 23176 through 23416, every five body steps. Match the original endpoints and rules. Wait for an actual fault and check the alert, X to raise the tablet, two separate Y presses if the sensor breaks, and X to put it away.
+- [Input replay](tools/lib/second-xr-replay.mjs) checks each button edge and reconstructs camera changes from the previous selection. [Door checks](tools/lib/second-xr-check.mjs) and [prior visits](tools/lib/stall-xr-check.mjs) supply the independent controls. [Watch checks](tools/lib/watch-xr-check.mjs) keep a head projection separate from actual differences in each eye.
+- [Decode](tools/lib/stall-xr-pixels.mjs) each stereo view, its same-step comparison with just the Statue omitted, and the restored view. Require identical complete draws before attributing any change to the Statue. Measure changes at native size before scaling or JPEG compression. The 4 × 4 brightness check from [the staged hiding test](tools/xrhides.mjs) is diagnostic on these moving, smaller images. It cannot establish recognition or a headset pass.
+- Keep the three raised-tablet views (`third-alert`, `hall-feed`, `armour-feed`) out of that calculation. Verify all their buffers, the recorded screen bounds and the two identical repeats. Show only the original unmasked draw. Reject a changed restoration anywhere else, including all 49 patrol steps, the preceding alarm with the screen down, and the lowered tablet.
+- [Altered-record tests](tools/lib/watch-xr-test.mjs) must reject bad observations and accept the originals again. [Picture selection](tools/lib/watch-xr-stills.mjs) and [assembly](tools/lib/stall-xr-stills.mjs) use the full unmasked stereo pairs. Inspect the complete JPG at full size and phone width. No crop, exposure change or added creature.

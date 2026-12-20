@@ -42,8 +42,14 @@ export async function make(game,control,dir,report,mode,out){
   sharp.cache(false);sharp.concurrency(1);
   const r=await inspect(game,control,dir);
   receipt('read',report,r,'Stall VR audit');
+  return makePlates(r,layout(r),['dark','late','low'],dir,report,mode,out,'Stall VR pictures');
+}
+// R486 uses the same full-eye layout and integrity checks, with a
+// different set of visits. Never substitute an omission or a crop.
+export async function makePlates(r,plates,keys,dir,report,mode,out,caption){
+  assert(['write','read'].includes(mode));local(dir,report,out);
   const cfg=JSON.parse(read('config/showcase.json')),st=cfg.status,quality=st.jpgQuality;
-  const plates=layout(r),sources=Object.fromEntries(['dark','late','low'].map(k=>[k,r[k].record]));
+  const sources=Object.fromEntries(keys.map(k=>[k,r[k].record]));
   const rows=plates.flatMap(q=>q[2]),labels=rows.map(([k,l])=>k+':'+l);
   eq(new Set(labels).size,labels.length);
   for(const k of Object.keys(sources)){
@@ -96,7 +102,7 @@ export async function make(game,control,dir,report,mode,out){
   const body=Buffer.from(JSON.stringify(record,null,2)+'\n');
   keep('record.json',body);
   eq(readdirSync(out).sort(),[...record.pictures.map(p=>p.name),'record.json'].sort());
-  console.log('Stall VR pictures',sha(body));
+  console.log(caption,sha(body));
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
   const args=process.argv.slice(2);eq(args.length,6);

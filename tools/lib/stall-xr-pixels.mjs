@@ -16,7 +16,7 @@ import {local} from './inset-saved.mjs';
 import {eye as full,query,walk} from './plant-xr-steps.mjs';
 
 const eq=assert.deepEqual;
-export function loadVisit(game,control,dir,mode){
+export function loadVisit(game,control,dir,mode,{caughtInCover=false}={}){
   local(dir);
   const {site,summary,files}=inspectBuild(game);
   try{
@@ -24,8 +24,16 @@ export function loadVisit(game,control,dir,mode){
     const bytes=grab('visit'),copy=grab('observations'),v=unpack(bytes);
     const strip=({frames,...s})=>({...s,frames:frames.map(({image,...f})=>f)});
     eq(digest(unpack(copy)),digest({...v,shots:v.shots.map(strip)}),'different pre-pixel record');
-    eq([v.summary,v.summary.game,v.script,v.plan,v.query,v.mode,v.eye,v.stop],
-      [summary,breakerGame.game,breakerGame.js,digest(walk()),query,mode,full/2,null]);
+    eq([v.summary,v.summary.game,v.script,v.plan,v.query,v.mode,v.eye],
+      [summary,breakerGame.game,breakerGame.js,digest(walk()),query,mode,full/2]);
+    if(caughtInCover){
+      // Only the R486 crouched visit ends in a catch at the stall.
+      // A different interruption (even a different loss) is not it.
+      eq([mode,v.final.phase,v.final.over,v.final.result.caughtBy,v.final.player.hidden],
+        ['near','caught',true,'statue','H23']);
+      eq(v.stop,{reason:'night ended during ',phase:'caught',step:v.rows.at(-1).game.steps,
+        t:v.final.t,result:v.final.result,player:v.final.player});
+    }else eq(v.stop,null);
     const prev=control.v;
     for(const k of ['device','version','card','before','first','light','menu','offset','iwer'])
       eq(v[k],prev[k],mode+' '+k);
@@ -101,7 +109,7 @@ async function decode(f,s,i,n,dir,base,names){
   eq(f.gl,[0,1].map(k=>gl(rgb,n,k)),name);
   return rgb;
 }
-export async function measure(v,dir){
+export async function measure(v,dir,observe,screenOnly){
   const names=new Set(['observations.json.gz','visit.json.gz']);
   const photos=[],n=v.eye;
   let last=-1,parts;
@@ -109,9 +117,9 @@ export async function measure(v,dir){
     assert(Number.isInteger(s.index)&&s.index>last);last=s.index;
     const r=v.rows[s.index];
     eq(sample(v,s.label),r);eq([s.clock,s.step],[r.clock,r.game.steps]);
-    const compare=r.phase==='night'||(r.phase==='caught'&&!r.caught.black);
-    eq(s.frames.map(f=>f.mask),compare?[false,true,false]:[false]);
-    if(compare){
+    const triple=r.phase==='night'||(r.phase==='caught'&&!r.caught.black);
+    eq(s.frames.map(f=>f.mask),triple?[false,true,false]:[false]);
+    if(triple){
       assert(s.parts>0);parts??=s.parts;eq(s.parts,parts);
       eq(s.head?.length,2);
     }else eq([s.head,s.parts],[undefined,undefined]);
@@ -129,13 +137,28 @@ export async function measure(v,dir){
       near(Math.cos((h.yaw-r.rig.yaw)*Math.PI/180),1);
       images.push(await decode(f,s,i,n,dir,images[0],names));
     }
-    if(compare){
+    // A live camera can change between draws even at a held body step.
+    // Only the caller's explicitly named tablet samples can be excluded.
+    // Verify all three buffers but never attribute that drift to the rig.
+    const screen=screenOnly?.(s,r)===true,compare=triple&&!screen;
+    if(screen){
+      eq([triple,r.phase,r.game.tablet,r.tablet,r.attached], [true,'night',true,true,true]);
+      assert(!images[2].equals(images[0]),'expected live feed difference '+s.label);
+      assert(images[2].equals(images[1]),'different tablet repeats '+s.label);
+      eq(s.frames[2].gl,s.frames[1].gl);
+      eq(s.frames[2].image,s.frames[1].image);
+    }else if(compare){
       assert(images[2].equals(images[0]),'restored frame '+s.label);
       eq(s.frames[2].gl,normal.gl);
     }
     if(v.rows[s.index+1])eq(v.rows[s.index+1].count,s.frames.at(-1).frame+1);
     const [whole,omitted=whole]=images;
-    const eyes=[0,1].map(i=>compareEye(whole,omitted,n,i,s.head?.[i]??[]));
+    const stats=[0,1].map(i=>compareEye(whole,omitted,n,i,s.head?.[i]??[]));
+    const eyes=screen?stats.map(({rgb})=>({rgb})):stats;
+    const drift=screen?{screenChange:stats.map(({changed,box})=>({changed,box}))}:{};
+    // Additional diagnostics can read the already-verified, unscaled
+    // buffers here. No second decode or lossy derivative is needed.
+    if(compare&&observe)observe(s,whole,omitted,n);
     if(compare&&r.rays[0]){
       eq(n,5*64);eq(eyes.map(e=>e.coarse),r.rays[0],s.label+' projected head centres');
     }
@@ -145,7 +168,7 @@ export async function measure(v,dir){
     const pos=r.figures[0].at,yaw=r.rig.yaw*Math.PI/180,dx=pos[0]-r.rig.x,dz=pos[2]-r.rig.z;
     const round=x=>+x.toFixed(6);
     photos.push({label:s.label,step:s.step,t:r.t,phase:r.phase,pose:r.game.phase,
-      catchStep:r.catch?.steps??null,torch:normal.torch.on,black,compare,eyes,
+      catchStep:r.catch?.steps??null,torch:normal.torch.on,black,compare,eyes,...drift,
       yaw:round(r.rig.yaw),front:round(-dx*Math.sin(yaw)-dz*Math.cos(yaw)),
       horizontal:round(Math.hypot(dx,dz)),rgb:normal.image.rgb,gl:normal.gl,
       webp:normal.image.webp,controls:digest(s.frames.map(f=>f.image))});
