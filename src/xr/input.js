@@ -101,6 +101,18 @@ export function makeInput() {
   // the hands are the menu's): a trigger that is down at the first picture read after it, held since before or pulled
   // meanwhile, switches nothing, and the pull after its letting-go does. One that is up then is read at once.
   let armedF = false;
+  // (R473, a trial) THE BOARDS' TRIGGERS, THE TITLE'S TRIGGER AND THE KEYS X AND Y. A button that is down when its controller is
+  // back (it was wholly gone: not in the input sources, or with no gamepad) is an old press and not a new one, as the
+  // triggers above: before, the picture with no controller read as the button let go, and its coming back down as a press
+  // (the settings board wrote its row again, the tablet was put down, the title's trigger started the night after the
+  // menu). And the same after a picture at which the controllers are not read (`away`).
+  // up[hand][i]: button i (0 the trigger, 4 and 5 the keys) of the controller HELD in that hand, whichever hand uses, has
+  // been seen up, from a controller that is there, since that controller was last gone, the controllers were last not read,
+  // or the session began. One picture with it up arms it, each button of each controller by itself; no step of the body is
+  // waited for and no time is counted. A controller that is gone says nothing: no "up" is made of it. A controller that is
+  // there with its place not told is not gone. `live`: down AND armed; asked below where `pressed` was, for these only.
+  // The sticks' clicks (run, crouch), the held pair of the tuning panel, the grips, `use` and the flashlight are as they were.
+  const up = { left: [], right: [] };
   const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
@@ -130,6 +142,9 @@ export function makeInput() {
     }
     const L = over ? SR : SL, R = over ? SL : SR;
     wish.pads.left = L; wish.pads.right = R;
+    // (R473) see `up`, above
+    for (const [h, pad] of [['left', SL], ['right', SR]]) { if (!pad) up[h].length = 0; else for (const i of [0, 4, 5]) if (!pressed(pad, i)) up[h][i] = true; }
+    const live = (pad, i) => pressed(pad, i) && !!up[pad === SL ? 'left' : 'right'][i];
     // the hands were changed over at this picture (the settings board): a button that is held now is not a fresh press for the
     // hand it has just become, and nothing that was held goes on being held
     if (XR.hands.light !== lightWas) { lightWas = XR.hands.light; for (const k of ['panel', 'any', 'flashlight', 'tablet', 'cam', 'settings']) was[k] = true; trail.length = 0; }
@@ -155,8 +170,8 @@ export function makeInput() {
     const mx = dead(SL?.axes[2] ?? 0), my = dead(-(SL?.axes[3] ?? 0)), tilt = Math.min(1, Math.hypot(mx, my));
     // while the tuning panel is up the left hand is the panel's: the body stands still and uses nothing
     const P = wish.panel;
-    P.x = mx; P.y = my; { const pulled = edge('panel', pressed(L, 0)); P.press = P.on && pulled; }   // a trigger already held when the panel comes up is not a press
-    { const pulled = edge('any', pressed(L, 0) || pressed(R, 0)); P.any = P.on && pulled; }
+    P.x = mx; P.y = my; { const pulled = edge('panel', live(L, 0)); P.press = P.on && pulled; }   // a trigger already held when the panel comes up is not a press
+    { const pulled = edge('any', live(L, 0) || live(R, 0)); P.any = P.on && pulled; }
     wish.move.x = P.on ? 0 : mx; wish.move.y = P.on ? 0 : my;
     if (P.on || !tilt) { running = false; was.run = pressed(SL, 3); } else if (edge('run', pressed(SL, 3))) running = true;
     wish.pace = P.on || !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
@@ -193,11 +208,11 @@ export function makeInput() {
     if (!use && wish.use) wish.fresh.let = true;
     wish.grab = grab; wish.use = use;
     { const grabR = pressed(R, 1); if (grabR && !wish.grabR) wish.fresh.closedR = true; wish.grabR = grabR; }
-    if (edge('tablet', pressed(L, 4))) wish.tablet = !wish.tablet;
-    if (edge('cam', pressed(L, 5)) && wish.tablet) wish.fresh.cam = true;
+    if (edge('tablet', live(L, 4))) wish.tablet = !wish.tablet;
+    if (edge('cam', live(L, 5)) && wish.tablet) wish.fresh.cam = true;
     wish.tune = pressed(R, 4) && pressed(R, 5);
-    wish.settings = edge('settings', pressed(L, 5));
-    wish.trigger = !P.on && (pressed(L, 0) || pressed(R, 0));
+    wish.settings = edge('settings', live(L, 5));
+    wish.trigger = !P.on && (live(L, 0) || live(R, 0));
     wish.pictures++;
     return wish;
   }
@@ -206,13 +221,14 @@ export function makeInput() {
     wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
     Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
-    trail.length = 0; wish.pads.left = wish.pads.right = null;
+    trail.length = 0; wish.pads.left = wish.pads.right = null; up.left.length = up.right.length = 0;
     for (const k in was) delete was[k];
   }
   // a picture at which the controllers are not read (the headset is off, or its own menu is up): whatever the hand does
   // meanwhile is not a swing, so the trail starts anew at the next picture that is read (R83)
-  // (R472) and the flashlight's trigger has to be seen up again (armedF, above); nothing else is unset here
-  function away() { trail.length = 0; armedF = false; }
+  // (R472) and the flashlight's trigger has to be seen up again (armedF, above)
+  // (R473) and so have the boards' triggers, the title's and the keys X and Y (`up`, above); nothing else is unset here
+  function away() { trail.length = 0; armedF = false; up.left.length = up.right.length = 0; }
   // (R432, a trial) the game starts the source: a trigger that is down now is an old pull (see armedU, above)
   function stale() { armedU = false; wish.use = false; }
   // armed (the lead's mail 827): told to the source for the edge of a hiding spot and the pieces of a fault, below
