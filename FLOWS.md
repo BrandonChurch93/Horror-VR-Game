@@ -5658,3 +5658,77 @@ for mode in write read; do sheets "$mode"; done
 ```
 
 Use the failure-record option only after the ordinary check has rejected the turn. The picture recipe additionally requires photographs of both ends of each observed change of side, with the same hands, steps and angles. Never rerun a successful visit to repair an analysis or layout error.
+
+## Can either eye read the locker instruction when the player leans?
+
+This is the [test of the repeated instruction](kit/mail/lead-983-repeat.md), not another build of the game. It uses the archived game, the separate VR 264 package, the original push and the control half of the earlier turn comparison. The older failed layout does not supply any of the new photographs. The trial revision came from an unmerged source bundle. Its files and the raw recordings are local, not in the public clone.
+
+### Read the four visits
+
+Use Bash in the repository root with the build slot reserved. Keep the original release identities, the walk, IWER and the two earlier failure records. If an earlier record is missing, use [the push check](#does-the-exit-text-cover-the-office-locker-handle) and [the turn check](#does-the-locker-prompt-stay-put-when-the-player-turns) to identify what must be recovered. Do not manufacture matching receipts.
+
+```bash
+set -euo pipefail
+w=out/work
+a=1ab14c94985096b6dee5687749739d462f3de04c
+b=c2e7deb38f4fc4608679d3f32b2d353a3ca5a257
+old=$w/trial361
+new=$w/trial365
+walk=$w/walk315-b.json
+first=$w/dual365-control
+second=$w/dual365-trial
+out=$w/single365.json
+bad=$w/dual365.json
+pics=$w/proof275
+test "$(git -C "$old" rev-parse HEAD)" = "$a"
+test "$(git -C "$new" rev-parse HEAD)" = "$b"
+node tools/lib/comfort-release.mjs "$old"
+node tools/lib/comfort-release.mjs "$new"
+dual() {
+  node tools/lib/escape-dual-check.mjs "$old" "$new" "$walk" "$w/exit363" \
+    "$w/look364-control" "$first" "$second" "$w/witness363.json" "$w/jump364.json" "$@"
+}
+sheets() {
+  node tools/lib/escape-dual-sheets.mjs "$first" "$second" "$bad" "$1" "$pics"
+}
+refusal() {
+  local rc=0
+  test ! -e "$out"
+  dual write "$out" || rc=$?
+  test "$rc" = 2
+  test ! -e "$out"
+}
+refusal
+dual read "$bad" --witness
+sheets read
+```
+
+An assertion, missing file or browser error is not a confirmed rejection. The ordinary check must return 2 without writing a success. The explicit witness additionally requires fill from two copies in all four straight views at 149 mm and a photographed view with letters cut from both copies. Count a copy as whole only if the entire nontransparent lettering fits. Count a hard cut only if a filled source pixel lies completely beyond a picture edge by more than two output pixels. The two categories are not complements.
+
+### Record only a missing comparison
+
+Use the setup and functions above. Reserve a new run number and enough storage for four visits. Run one job at a time, observing the normal time and space limits. If only the analysis changes, read the intact recordings instead. Do not overwrite an earlier result.
+
+```bash
+n=${RUN:?Supply an unused number}
+[[ "$n" =~ ^[0-9]+$ ]]
+first=$w/dual$n-control
+second=$w/dual$n-trial
+out=$w/single$n.json
+bad=$w/dual$n.json
+pics=$w/dualProof$n
+for f in "$first" "$second" "$out" "$bad" "$pics"; do test ! -e "$f"; done
+for h in left right; do
+  node tools/lib/escape-dual.mjs "$new" "$b" "$walk" --plan "$h"
+  node tools/lib/escape-dual.mjs "$old" "$a" "$walk" --plan "$h"
+done
+for h in left right; do
+  node tools/lib/escape-dual.mjs "$new" "$b" "$walk" "$second" "$h"
+  node tools/lib/escape-dual.mjs "$old" "$a" "$walk" "$first" "$h"
+done
+refusal
+for mode in write read; do dual "$mode" "$bad" --witness; done
+for mode in write read; do sheets "$mode"; done
+```
+
+The extra 60 body steps occur after the original 149 mm stop. The head rotates and translates in tracking space. The controller stays at the same tracking position, then finishes the push after the head returns. Check release and the return to free movement. These are not stick-turn trials, headset performance tests or permission to republish the numbered pictures.

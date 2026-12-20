@@ -331,8 +331,18 @@ export const exitTrial={
   "manifest": "55fcdf2a3bf14357f043ebc6f76ed1cfe5d953c9b822654b6faea1c9314443ac",
   "files": 130
 };
+// Lead 983. VR 264: two placements share the same lettering. Trial only.
+export const exitPair={
+  "game": "c2e7deb38f4fc4608679d3f32b2d353a3ca5a257",
+  "tree": "e2d86a202ed6ab6c6e97859b465bbd749bba13a1",
+  "js": "9c92f8ef6948dbeec7a41e95f777a346f926948c629f41965cdfa186698dc371",
+  "asset": "assets/index-BXXWIKsr.js",
+  "html": "d8d42af5185fc14f95eb752969d3034c97a7e2537d59c1921b9286b98ad2eba4",
+  "manifest": "40ed1d0d45c88bdf1f79ac24ad07e34162952034cc82c27de0064b449d0489b4",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn,exitTrial].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn,exitTrial,exitPair].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

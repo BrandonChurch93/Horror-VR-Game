@@ -75,9 +75,11 @@ async function play({test,query,shots,commands,target,home,watch}){
   const first=G.night();
   check(X.state().game.steps===0&&first.seed===test.seed&&first.player.room==='office'&&
     first.hides.open.includes(test.code),'not a fresh open night');
-  const head=(height,deg,gaze=0)=>{
+  const head=(height,deg,gaze=0,forward=0)=>{
     const a=deg*Math.PI/360;
-    H.position.set(0,height,0);
+    // Translation in tracking space, not along a turned viewing ray.
+    // Never move the stick, controller, rig, or game to simulate a lean.
+    H.position.set(0,height,forward?-forward:0);
     // A physical look, not a stick turn. Keep every previous plan's
     // pitch-only transform exactly as before. Yaw first, then local pitch.
     if(!gaze)H.quaternion.set(Math.sin(a),0,0,Math.cos(a));
@@ -151,7 +153,7 @@ async function play({test,query,shots,commands,target,home,watch}){
     const l=k.label;
     if(l==='offer'){show=true;pointLight();}
     const pitch=!show?0:l.startsWith('out-')?-20:l==='in-settle'||l==='in-end'?0:-40;
-    head(k.head,pitch,k.gaze);
+    head(k.head,k.headPitch??pitch,k.gaze,k.headForward);
     L.updateAxes('thumbstick',...k.axes);L.setButtonValueImmediate('thumbstick',Number(k.click));
     R.updateAxes('thumbstick',k.turn,0);
     if(test.method==='turn'&&l.endsWith('-release'))locked=false;

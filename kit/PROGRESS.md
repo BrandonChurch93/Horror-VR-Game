@@ -246,6 +246,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 20, status 274, job 364. MEASURED: rough Phase 5, [Security office locker exit test](mail/lead-982-glance.md). In the trial, the instructions cleared the handle on both straight pushes but jumped from one side to the other on a one-degree glance. Rejected VR 263. Kept VR 262 playable. Phase 0 done, 1 deferred, 2 at 16/17 pending permission for a Quest address. Rough 3–5 continuing. No phase end, new decision, review, quality check or blocker. Build continues.
 
+- Dec 20, status 275, job 365. MEASURED: rough Phase 5, [office locker exit while turning and leaning](mail/lead-983-repeat.md). The new layout shows the same instructions twice. Leaning forward can cut both copies. Rejected VR 264, kept VR 262. Phase 0 done, 1 deferred, 2 at 16/17 pending permission for the Quest address. Rough 3–5 continuing. No phase end, decision, review, quality check or blocker. Build continues.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -956,6 +958,11 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - `deliver/Horror VR Game - 843 - Right grip turning back from 11 to 10 degrees in the current game and VR trial - 1280x1920.jpg` · 175362 bytes · SHA-256 ea17abb7780f391838be8747cb22894fbf47025da26c5c6f0a2046fc15a80033.
 - MEASURED: [841–843](mail/lead-982-glance.md#reading-the-pictures). Current game and separate trial. Both grips at 149 mm, a turn toward the left hand and a return with the right grip held. [Recipe](../tools/lib/escape-glance-sheets.mjs), JPG quality 88. All twelve rows inspected at full size and each layout at 390 px before sharing. Checked the source crops and decoded pictures again after sharing. No new finished preview video.
 
+- `deliver/Horror VR Game - 844 - Office locker with one exit instruction in the game and two in the VR trial - 1280x1920.jpg` · 184487 bytes · SHA-256 e1c17b1ac6f78dfd8eed04b7c37445d6d67faa268275a7c405df0b09aa4c25af.
+- `deliver/Horror VR Game - 845 - Left grip held in the locker at 14 and 15 degrees then turning back and farther left - 1280x1920.jpg` · 191653 bytes · SHA-256 d9832850646a6844c238e1f96dea32f8b3f0465ae9ac51e5c7dbfab09a0403d1.
+- `deliver/Horror VR Game - 846 - Leaning up to 100 mm toward the locker door while looking 10 degrees right - 1280x1920.jpg` · 243929 bytes · SHA-256 3c6d7b9a4f8efc0077b15242fc520f2452af0dd35c31d4fc0e27b44e86e31769.
+- MEASURED: [844–846](mail/lead-983-repeat.md#reading-the-pictures). Both grips at 149 mm in the current game and trial, a left turn and return, then a right-hand lean to 100 mm. [Recipe](../tools/lib/escape-dual-sheets.mjs), JPG quality 88. All twelve rows inspected at full resolution and the three layouts at 390 px before sharing. Decoded pictures rechecked after sharing. No new finished preview video.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -1180,6 +1187,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 
 - Dec 20, status 274, 364mark. MEASURED: tick 12:13:42 AM MT. Quality paused at 3.038/36 hours, displayed 3.0 used and 33.0 left. Sculpture court 4/10, lowest and only score among 30 units. No new round or quality check. Quality work remains set aside until the whole rough game plays.
 
+- Dec 20, status 275, 365mark. MEASURED: tick 1:04:13 AM MT. Quality paused at 3.038/36 hours, displayed 3.0 used and 33.0 left. Sculpture court 4/10, lowest and only score of 30. Quality waits for the whole rough game. No new round or quality check.
+
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
@@ -1215,6 +1224,8 @@ Dec 19, rough Phase 5, update after job 362: [stick return accepted](mail/lead-9
 Dec 19, rough Phase 5, job 363: [the H22 exit prompt](mail/lead-981-escape.md). The failure is verified on the accepted game. Test a placement change separately. No phase gate, freeze or deployment.
 
 Dec 20, rough Phase 5, job 364: [a slow glance with the locker grip held](mail/lead-982-glance.md#head-turn-with-the-grip-held). The first layout clears the handle but changes sides during the turn. Trial not accepted. No phase gate, freeze or deployment.
+
+Dec 20, rough Phase 5, job 365: [the two-copy layout](mail/lead-983-repeat.md) avoids crossing the locker handle, but neither copy is whole in some views. Trial not accepted. No phase gate, freeze or deployment.
 
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
@@ -1467,6 +1478,8 @@ none yet
 
 ## Sound
 
+- Dec 20, job 365. MEASURED: ElevenLabs 0 of 0 credits. Four emulated visits and the supplementary flat startup check had sound off. No generation, mix, listening claim or film render.
+
 - Dec 20, job 364. MEASURED: ElevenLabs 0 of 0 credits. Six emulated headset visits and the separate flat client used sound off. No generation, mix, listening claim or film take.
 
 - Dec 19, job 363. MEASURED: ElevenLabs 0 of 0 credits. Both local visits ran with sound off. No generated sound, mix, film take or listening result.
@@ -1665,6 +1678,9 @@ none yet
 - Dec 18, 298. MEASURED: ElevenLabs 0 credits used of 0 authorized. No call, generation, mixing, film render or claim of hearing. The six-second J4 job still has loud=true; that is data, not a listening test.
 
 ## Workspace record
+
+- Dec 20, job 365. MEASURED: 2,132,276 KiB free at 365history. Lowest sampled free 2,110,416 KiB through mark. Kept one heavy job, above 2,101,248 KiB for a slot, 2,117,632 before each dual visit, floor 2,097,152. Used the same software renderer to compare with the original recordings. No new GPU job or transfer retry.
+- MEASURED: sparse checkout of trial364 omits only the three unused, duplicated logs. Original blobs in both object stores. Verified plan sparse364-candidate.json e7a17270a2322368213c371a6ec4884b8a7b544391241d4eba5027ad0a631a96 with candidate364.mjs. The same three documents in trial365 are recoverable with candidate365.mjs, plan sparse365-candidate.json 20c2867bbe193ebbf4a52af91a5601610ccaca728fa8539a527d1e8b333ff67b. Local inspection copies only, 823–837: 30 archived losslessly against unchanged tracked JPEGs with prints365.mjs and prints365.json.gz 8f61d173b02bcf1e15efbe8adf52cb394ee26504772fa3da25ceaf3e6d2ea1f0. Reconstructed and verified all 9,285,001 bytes. No change to delivery originals, past records, game files, receipts or approved pictures.
 
 - Dec 20, job 364. MEASURED: 2,112,984 KiB free at 364prior. Lowest sampled free 2,111,548 KiB through mark. One heavy job at a time. Preserved 2,101,248 KiB job guard, 2,117,632 KiB browser check for the headset recorder and 2,097,152 KiB floor. Kept linked source trees and archive dependencies. No GPU job or transfer retry; the matched control uses SwiftShader.
 - MEASURED: packed 42 redundant Git objects and verified both hashes and all refs, 3,420,160 bytes recovered in the store pass. Preserved 227 inactive WebP files as lossless differences against intact base images, 60,813,740 bytes saved. Verified exact bitstreams before replacement and again from the restore data. Keep out/work/pairs364.mjs, pairs364/catalog.json 011a5eab26562b3d031ad30ed9f16a7601c71688abdd7f3eda624d2b9da566bf, its base images and every delta together. Restore a needed entry by index with the script's restore mode after checking space. Do not remove originals needed by earlier stores.
@@ -1975,6 +1991,8 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 - Dec 18, 300. MEASURED: reserve strictly above 2,097,152 KiB at each slot start (out/work/jobs300.log). 300detach separated writable checks from the earlier trial. 300cold shared 77 byte-identical inactive local QA/data copies only, 41 groups of 118 files, 34,805,116 duplicate bytes. Rechecked every hash, size and inode. Never edit a linked copy in place. Preserve out/work/dormant300.json SHA-256 21a418271c10fee7f67429535bce340012f893ef9c6a9297928b255d02df239f and dormant300.mjs check/split. 300recover preserved 15 inactive inspection strips from five source sets, 5,187,979 original bytes, checked recovery; keep cacheviews209.mjs and cacheviews209/index.json SHA-256 98b51c5052d7993f2f84b7896367aec4e7b5c479fa62da346c32f6583966f7dd. Retain originals, git trees and all earlier recovery records.
 
 ## Tool record
+
+- Dec 20, job 365. MEASURED: [replay commands](../FLOWS.md#can-either-eye-read-the-locker-instruction-when-the-player-leans) and [identities](mail/lead-983-repeat.md#reproduction-record). Two 130-file packages. HTML and script differ, 128 companion files unchanged. No browser substitutions in the four XR visits. Pristine copies of the two previous recorder files preserve the checks in pinned364at365 and verified364-finalat365. Final QA list verified365-final.qa 8b2cba6e46ab21fc7c3490685749f7d53b5df4cd7d7c83f5d57f0c1a03620fda. All paths under out/work unless noted.
 
 - Dec 20, job 364. MEASURED: [replay commands](../FLOWS.md#does-the-locker-prompt-stay-put-when-the-player-turns) and [verified identities](mail/lead-982-glance.md#reproduction-record). Isolated VR 263 as trial364. Its compiled script and HTML differ, 128 companion files matched. Both packages have 130 entries. Kept trial361 and the historical code bytes separately for the earlier checksum lists. For this test use [the push comparison](../tools/lib/escape-pair.mjs), [head replay](../tools/lib/escape-look.mjs), [turn check](../tools/lib/escape-sweep.mjs) and verified364-final.qa 52518bb4e1893d14d18e619bae3eb9f1969b2f84d364de28bac0b8efc453096c. The neutral headset path keeps its original pitch-only calculation.
 
@@ -2309,6 +2327,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 20, job 365. Do not merge [VR 264](mail/lead-983-repeat.md). At a held grip the exit should tell the player what to do once. A second copy clipped at an edge still draws letters and the two copies together do not guarantee a complete instruction. Keep the existing input and full-size text. Set aside the H22 placement trials and move to a separate gallery case.
 
 - Dec 20, job 364. Keep [VR 263](mail/lead-982-glance.md) out of the game. Moving the text across the handle in one degree makes the player find the instruction again. Measure in wall coordinates as well as both images so normal changes of view do not count as a jump. Do not cure it by shrinking the type, obscuring the opening, hiding the handle or changing the grip or camera. The straight push pass covers that route only.
 
@@ -2706,6 +2726,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 none
 
 ## Open items
+
+- Dec 20, job 365. [R463](mail/lead-983-repeat.md#next-check) open. The office locker still has its original overlap. Next compare H19 exit words on a turn versus a deliberate pull. Keep movement R425, the post R428, the bright desk, tablet, Workshop, switch text and R447 distinct. No further curtain or locker product trial now. UNKNOWN: headset legibility, performance, comfort and finish date.
 
 - Dec 20, job 364. [R463](mail/lead-982-glance.md#next-check) remains open. Check the next isolated layout with either hand, both eyes and wider turns. Keep the bright desk, gallery turn, Workshop and switch text as distinct cases. R425 fixed-grip movement, R428 gallery post and R447 creature work are separate. No fourth Lamplighter approach. Darkness 3 provisional. Physical Quest comfort and speed UNKNOWN. No new permission to publish, spend, switch models, freeze, restart quality or render a final.
 
@@ -3256,6 +3278,18 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 - Asked Dec 14 in the hundred-and-sixth status (headed 7:47 AM MT), new, and waiting on him: whether the picture sets of the Statue and the Lamplighter for their 3D models (pictures 277 and 278; drafts under `references/drafts/phase4/`, made in the build from his approved pictures, not approved) are right for making the meshes, yes or what to change. The set of the Listener follows as picture 279 with the hundred-and-seventh status, and one question of its maker goes with it: which approved picture is the mouth of the Listener at rest, A, L7-C, as the set has it, or B, L7-A; A stands unless he says B. Decided by the lead and told, not asked (the mail numbered 224 to the creature builder, Dec 14): the sets stay in portrait format; the item L14 of the Listener stays open in its back view and is checked on the mesh; one retake of the side view of the Statue and of the Lamplighter, so that the three views of a set agree in how the arms are held, after which their sheets are sent again; the two retakes came at 8:06 AM MT, Dec 14, as creatures-04, which waits for the next chain: by the builder, STATED, the retake of the Statue agrees and is kept, and its sheet, made again as v2, goes to him as picture 281 in place of picture 277 with the hundred-and-seventh status, while the retake of the Lamplighter does not agree, so its first take and its sheet, picture 278, stay. No mesh, no download and no paid call is made before his word on the sets. Standing beside it, unchanged: Tripo Studio or the fallback for the meshes; his yes to a public address for the game, which holds step 17, the last of Phase 2; the ElevenLabs cap. (Written 8:10 AM MT, Dec 14, with the records rec159.)
 
 ## Running jobs
+
+- Dec 20, job 365, Mountain Time. MEASURED: 36 sequential slots through 365mark. Estimates in parentheses, limit twice each. Lowest sampled free 2110416 KiB. Exit 0 unless shown. See out/work/jobs365.log and corresponding checks files.
+- 365history 12:29:23–12:29:30 AM (2 min); 365receive 12:29:30–12:29:32 AM (1 min); 365inventory 12:29:41–12:29:43 AM (1 min); 365checkout 12:29:50–12:30:04 AM (2 min).
+- 365compile 12:30:04–12:30:08 AM (2 min); 365sparsePlan 12:30:19–12:30:23 AM (1 min); 365jpgPlan 12:30:23–12:30:25 AM (1 min); 365sparseStore 12:30:28–12:30:30 AM (1 min).
+- 365sparseCheck 12:30:30–12:30:32 AM (1 min); 365jpgStore 12:30:33–12:30:37 AM (1 min); 365jpgCheck 12:30:37–12:30:39 AM (1 min); 365isolate 12:31:17–12:31:19 AM (1 min).
+- 365plan 12:31:48–12:32:12 AM (2 min); 365trialLeft 12:32:13–12:39:16 AM (8 min); 365controlLeft 12:39:16–12:46:27 AM (8 min); 365leftCheck 12:46:28–12:46:42 AM (2 min).
+- 365candidatePlan 12:46:45–12:46:47 AM (1 min); 365candidateStore 12:46:47–12:46:49 AM (1 min); 365candidateCheck 12:46:49–12:46:51 AM (1 min); 365trialRight 12:46:52–12:53:49 AM (8 min).
+- 365controlRight 12:53:49–01:00:44 AM (8 min); 365client 01:00:44–01:01:58 AM (2 min); 365strict 01:01:59–01:02:16 AM (2 min); 365write 01:02:16–01:02:32 AM (2 min).
+- 365read 01:02:32–01:02:49 AM (2 min); 365plates 01:02:49–01:02:53 AM (2 min); 365rebuild 01:02:53–01:02:59 AM (2 min); 365copy 01:02:59–01:03:03 AM (2 min).
+- 365review844 01:03:04–01:03:08 AM (2 min); 365verify844 01:03:11–01:03:15 AM (2 min); 365review845 01:03:15–01:03:19 AM (2 min); 365verify845 01:03:32–01:03:36 AM (2 min).
+- 365review846 01:03:36–01:03:40 AM (2 min); 365verify846 01:03:43–01:03:47 AM (2 min); 365sent 01:04:09–01:04:13 AM (2 min); 365mark 01:04:13–01:04:15 AM (1 min).
+- No overrun through mark. Subsequent estimates: 365records 2 minutes, 365commit 1 and 365push 3. Check their measured rows in out/work/jobs365.log and checks365-{records,commit,push}.out at the next start.
 
 - Dec 19–20, job 364, Mountain Time. MEASURED: 38 sequential slots through 364mark. Estimates in parentheses, limit twice each. Lowest sampled free 2111548 KiB. Exit 0 unless shown. See out/work/jobs364.log and corresponding checks files.
 - 364prior 11:32:05–11:32:07 PM (2 min), exit 127; 364history 11:32:10–11:32:16 PM (2 min); 364packPlan 11:32:16–11:32:18 PM (1 min); 364packStore 11:32:23–11:32:29 PM (1 min).
@@ -4871,6 +4905,8 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 
 ## Running agents
 
+- Dec 20, job 365. No new helper. Five files from the existing VR owner, revision c2e7deb38f4fc4608679d3f32b2d353a3ca5a257, based on records 304. Source and geometry study retained. The owner reported duplication and a risk on forward leans. The lead checked the actual draw calls and both views in the two compiled packages. No new assignment, product trial, merge or push by the owner.
+
 - Dec 20, job 364. No new helper. Five files received from the existing VR owner for isolated revision 46313b6356efb7ab8d3129eceba9d547960ea42b on records 303. The owner flagged the change of side in the geometry study. The lead checked both compiled builds separately and sent [the measured result and one follow-up](REQUESTS.md#L959) back to that owner. Source only in a separate sandbox. No merge or push by the owner.
 
 - Dec 19, job 363. No new helper. The existing VR owner received the two-hand R463 measurements and an isolated [placement request](REQUESTS.md#L957) against ebc72d7f. Separate sandbox, source bundle only, no push or merge by the owner. Lead owns the comparison and acceptance. No candidate is part of this milestone.
@@ -5308,6 +5344,10 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 none
 
 ## QA results
+
+- Dec 20, job 365. MEASURED: [H22](mail/lead-983-repeat.md#what-stayed-the-same), seed 1 with each grip in the trial and VR 262. Each visit had 119 commands, 75 watched poses, 12 stereo photographs and 16 rejected alterations. All 48 paired eye images identical with the text draws undone. Same exit: held at 149 mm through 501, one request at 502 when the handle reached 150 mm, exiting at 511 and free at 556. The separate flat client started in the office. Picture record 87d015397d3d4d9886d1554095aa91081cb350e0e1785ede11c3494ff4d3f3ae. No smoke, determinism or release claim for rejected game code.
+- MEASURED: smallest trial clearance from the handle 5.20 px to a board and 28.97 px to a changed pixel square in the stored photographs. The soft edge of the opening stayed clear. Maximum lateral motion 0.16 mm over the measured one-degree head turns. The control and trial used the same hand positions, texture for each grip, size, eye matrices and room.
+- MEASURED: [H19 record inventory](mail/lead-983-repeat.md#next-check) at eyes324-a, 8ecbec4 only. The turn photograph is at the exit request, 729. The no-turn photograph is at 726, before the request at 727. Not comparable as two photographed exits. The two visits and their four late screenshots checked against their digests. No new H19 recording or product trial.
 
 - Dec 20, job 364. MEASURED: [straight push](mail/lead-982-glance.md#straight-push), two hands and both eyes in IWER. On VR 262 the text touched 20 of 60 handle interiors. On VR 263 zero of 60. The closest projected gap was 5.36 pixels to the full board, 30.23 pixels to a changed pixel square. The two-line textures, pre-text pictures, all six outside frames and command responses matched the control. One exit each at the push across 150 mm, no exit at 149 mm, free at 496. Ordinary trial pass a9fe2241840ac9b7bc14c86db4553f30c036400058e8c30019ccce028029ef7c. Comparison b8c23d86710094794d6504f18ef009b9ca4d91f0d84fd803679a8b72fc6fcca8.
 - MEASURED: [slow turns](mail/lead-982-glance.md#head-turn-with-the-grip-held) with the hand still at 149 mm. Both hands on both builds, each visit 23 measured poses and 11 stereo photographs. No changed pixels outside the two text rectangles in 44 matched eye images. The flat client entered the office with the flashlight on. Picture record b224c929d954d22a307b34a0a0d343aa464059e585d83bfdfd9a880c36484fd7. No smoke, determinism or release claim for the rejected game code.
@@ -6145,6 +6185,8 @@ none
 
 ## Failed QA items
 
+- Dec 20, job 365. MEASURED: [R463, repeated and cut letters](mail/lead-983-repeat.md#lean-toward-the-door). Both copies contributed pale pixels to 48/48 trial eye photographs, including all four at the straight 149 mm stop. Definite cuts in both copies in 6/48, including 4/4 looking 10° toward the grip with a 100 mm forward lean. Ordinary check returned 2 and wrote no pass. Explicit failure record dual365.json 92ffa4fd6cc53a874c62f75eb1fae7c64992f7d5e96bb1a48174519c084178c3 reproduced on readback. Not a gameplay pass.
+
 - Dec 20, job 364. MEASURED: [R463](mail/lead-982-glance.md#head-turn-with-the-grip-held), VR 263 switches sides at 14° to 15° toward the grip and 11° to 10° on return with either hand. The instruction moved 541–541.5 mm along the wall in one degree, more than its 375 mm width. The guard stayed hidden. The ordinary check exited 2 and wrote no pass. Explicit failure record jump364.json 0bc7b84370a58d87f62aa3536ceb3a6b1a58f43ccd598d602c99b58a6cc79736 matched on readback. Not a headset comfort score.
 - MEASURED: 364prior exited 127 on a stray copied line number in common364.sh. Corrected the wrapper. 364history verified the preceding records, GitHub and compiled control, original walk and approved hashes. No successful visit repeated.
 
@@ -6841,7 +6883,11 @@ none
 
 - Dec 20, status 274, tick 12:13:42 AM MT. Decision needed: none. MEASURED: rough Phase 5 locker layout comparison complete. Text cleared the handle but jumped when the player turned their head. Trial kept out. Pictures 841–843. Phase 0 done. Left: 1 deferred court comparison and six-second clip; 2 at 16/17, Quest address after permission, three pictures and instructions; 3 room comparisons; 4 creature sheets, two game views and three catches each; 5 playable game and full-night capture; 6 sound clips; 7 trailer preview and review; 8 both cuts, portfolio files and review page. Estimated finish and physical Quest performance UNKNOWN. Quality paused at 3.0/36 hours, 33.0 left. Sculpture court 4/10, only score of 30. ElevenLabs 0 of 0 credits. Build keeps running.
 
+- Dec 20, status 275, tick 1:04:13 AM MT. Decision needed: none. MEASURED: rough Phase 5 locker lean comparison complete. Two instructions in view, both cut on a lean. Trial rejected. Pictures 844–846. Phase 0 done. Left: 1 deferred court comparison and six-second clip; 2 at 16/17, Quest address after permission, three pictures and instructions; 3 room comparisons; 4 creature sheets, two game views and three catches each; 5 playable game and full-night capture; 6 sound clips; 7 trailer preview and review; 8 both cuts, portfolio files and review page. Estimated finish and physical Quest performance UNKNOWN. Quality paused at 3.0/36 hours, 33.0 left. Sculpture court 4/10, only score of 30. ElevenLabs 0/0 credits. Build keeps running.
+
 ## Push log
+
+- Dec 20, job 365. MEASURED: verified [records 304](https://github.com/BrandonChurch93/Horror-VR-Game/commit/6b6c8b51254a806ecb7f6154dfaa5c794887cf13) and [records 305](https://github.com/BrandonChurch93/Horror-VR-Game/commit/2030fd8fe04b995e45913d521420b199b4b39e4e) on GitHub including paths, parents, trees, messages and trailers. Records 305 tree 67bfbd990504ea4c54f9dc53e259184ff12e4db2. Records 306 to follow on build, replay tools, pictures, clock and notes only. Verify the push receipt separately.
 
 - Dec 20, job 364. MEASURED: verified [records 303](https://github.com/BrandonChurch93/Horror-VR-Game/commit/ebc72d7fa79aeba20939e8e8cb983b16c91a6d59) and [records 304](https://github.com/BrandonChurch93/Horror-VR-Game/commit/6b6c8b51254a806ecb7f6154dfaa5c794887cf13) on GitHub including paths, parents, trees, messages and trailers. Records 304 tree 52422f6658dddc0eac6c899c8c2fa4ee14eee6a5. Records 305 to follow on build, replay tools, pictures, clock and notes only. Verify its own push receipt separately.
 
@@ -7551,3 +7597,8 @@ none
 - Next job 365, lead 983, records 306, status 275, first unused picture 844. Check approved hashes, full ledger, addenda, flags, slot and disk. Verify 364records, commit, push, rec305.{base,tree,paths,pushed}, fourteen paths, parent, tree, exact message and trailer on GitHub. Keep the six unrelated out/*.json unstaged. No repeat of a completed capture, check-in, upload or push.
 - Preserve the dependencies in jobs 359–363 including the original VR 262 trial361 package, accepted362, installed362, walk315-b.json, exit363, witness363.json, verified363-final.qa and legacy paths. Keep pairs364.mjs, its catalog, deltas and base files, packdocs364.json, incoming364-vr, refs/incoming/lead-364-vr, trial364, old364, legacy361at364.qa, pinned364.qa, exit364, both look364-* folders, pass364.json, pair364.json, jump364.json, verified364-final.qa, proof274 and send274. Check disk before another isolated checkout or recording.
 - Next rough Phase 5 step: [R463 stable placement](REQUESTS.md#L959) per [lead 982](mail/lead-982-glance.md#next-check). Inspect the existing VR owner's reply and any new isolated source against the accepted game. Reuse the saved controls, not the rejected source. Verify both hands, both eyes, straight push, held glance, return and wider turns. If pending, prepare the separate turned gallery comparison. Keep other cases separate. No release without controls, gate, smoke and determinism; no fourth Lamplighter try, GPU transfer retry, quality restart, paid call, deployment or final.
+
+- Dec 20, job 365, lead 983, status 275. First slot 12:29:23 AM MT, tick 1:04:13 AM MT. Re-reads 1345–1350. Approved 23/23. No new creative instruction. MEASURED: [the repeated H22 instruction rejected](mail/lead-983-repeat.md). Pictures 844–846 inspected, shared and rechecked. No change to playable files, private preview or model. No new helper, deployment, GPU call, paid sound, quality work, final, decision, phase gate, review, quality check or blocker.
+- Next job 366, lead 984, records 307, status 276, first unused picture 847. Check approved hashes, full ledger, addenda, flags, slot and free space. Verify 365records, commit, push, rec306.{base,tree,paths,pushed}, fourteen paths, parent, tree, exact message and trailer on GitHub. Keep six unrelated out/*.json unstaged. No repeat of completed visits, deliveries, commits, merges or pushes.
+- Preserve all previous dependencies in jobs 359–364, particularly trial361, installed362, accepted362, walk315-b.json, exit363, witness363.json, look364-control, jump364.json and their records. Keep incoming365-vr, refs/incoming/lead-365-vr, trial365 and pins, pristine365, legacy mappings, pinned364at365, verified364-finalat365, pinned365, prints365 and sparse plans with their scripts, both dual365-* folders, dual365.json, verified365-final.qa, proof275 and send275 under out/work. There should be no single365.json. Check space before recording. One heavy job. No edit of links in place.
+- Next rough Phase 5 step: [R463 at the gallery exit](REQUESTS.md#L961) per [lead 983](mail/lead-983-repeat.md#next-check). Inspect the saved H19 turned visit and compare with VR 262, seed 3, right grip, and an intentional pull. Keep the player facing, input yaw and displayed rig apart. No new layout, curtain trial or threshold change, fourth Lamplighter try, quality restart, failed GPU transfer retry, paid call, deployment or final.
