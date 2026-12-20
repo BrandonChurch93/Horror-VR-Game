@@ -6656,3 +6656,45 @@ pictures_tent read
 - The [browser audit](tools/lib/tent-xr-check.mjs) checks the build, request log, input, shared opening and rule replies. The [reset checks](tools/lib/reset-xr-check.mjs) still require the stall exit and all four keypad presses. The [floor and patrol replay](tools/lib/second-xr-replay.mjs) checks the extra wait, hand-off from a nearby object to the tent and the same floor position at the old catch. A batch of 60 steps can include both walking and the start of a catch.
 - Check the [hand threshold](tools/lib/second-xr-check.mjs), actual game request, rule acceptance, entry, creature knowledge and the view from cover separately. Check the tablet state and both eyes. At dawn check the door assembly, the nine chain links and lock, the report and the return to the title. World distances and line-of-sight samples do not establish player visibility.
 - The [negative tests](tools/lib/tent-xr-test.mjs) change one observation at a time in memory. Recheck the original. The [shot list](tools/lib/tent-xr-stills.mjs) and [sheet builder](tools/lib/stall-xr-stills.mjs) use complete left and right views. Check every full-size row and each phone-width copy. No relighting or crop.
+
+## Does a closer tap repair leave time to hide?
+
+[Lead 999](kit/mail/lead-999-early.md) follows the guard from the title, not from a save at the basin. Play seed 32 with the game bot off. Use the right trigger at the title and the left glove for the three repairs and the three hiding places. Compare the closer, crouched repair on the [earlier loss](kit/mail/lead-996-watch.md) with the [standing win](kit/mail/lead-998-tent.md). Change when the left stick reaches full tilt, not when the right stick clicks.
+
+### Run the timing comparison from the repo
+
+With the locked dependencies installed, run these from the repo root:
+
+```bash
+node tools/lib/night-xr-tape.mjs
+node tools/lib/early-xr-replay.mjs
+```
+
+The [standing replay](tools/lib/night-xr-tape.mjs) checks the last sprint with and without the 30-second wait. The second prints one standing control and eight crouched routes. [The input reader](tools/lib/early-xr-route.mjs) uses [the original controls](tools/lib/night-xr-inputs.json) and [the changed interval](tools/lib/early-xr-inputs.json). It requires no previous visit, generated picture, saved state or network. The grip offset is calibration. The contacts come from the game's six real repair meshes. These two commands use the game's input, body and rule logic without drawing. They do not launch a headset or measure frame rate.
+
+1. Let go once the two-second tap repair is complete. Switch off the flashlight. Click the right stick to stand on the first backward step. Hold half tilt for an odd number of steps from 1 to 15. Compensate with full tilt to back up exactly 1.45 m.
+2. Strafe to the middle stall, turn by stick, approach and squeeze. Keep the same grip targets through the last short pull. Release after the first request. A shorter neutral hold reaches the next rule read. When already at the boundary there is no extra hold.
+3. Follow the request, acceptance, movement and hidden flag separately. Test the Statue's actual position before it moves on the entry tick. Follow the discovery, pursuit and result, including an interrupted run. Never paste the final position into the test.
+4. Compare all eight timings to the two outcomes. Only the two end cases and the separate standing control were recorded in the browser. For this seed, seven half-speed steps just make the earlier read and nine miss it.
+
+### Recheck the captured game
+
+The browser comparison also needs the pinned compiled game and the original R486 and R488 recordings under the local work folder. Do not replace or edit any recording. The following variables are examples for fresh output names. Use the project slot, an empty destination and the same browser as the controls. Skip the capture command if the visit already exists.
+
+```bash
+game=out/work/trial375
+loss=out/work/watch378-near
+win=out/work/tent380
+visit=out/work/early381
+report=out/work/audit381.json
+pictures=out/work/proof291
+node tools/lib/early-xr-live.mjs "$game" "$loss" "$win" "$visit"
+node tools/lib/early-xr-replay.mjs --match "$loss" "$win" "$visit"
+node tools/lib/early-xr-check.mjs "$game" "$loss" "$win" "$visit" "$report" write
+node tools/lib/early-xr-check.mjs "$game" "$loss" "$win" "$visit" "$report" read
+node tools/lib/early-xr-test.mjs "$game" "$loss" "$win" "$visit" "$report"
+node tools/lib/early-xr-stills.mjs "$game" "$loss" "$win" "$visit" "$report" write "$pictures"
+node tools/lib/early-xr-stills.mjs "$game" "$loss" "$win" "$visit" "$report" read "$pictures"
+```
+
+The read commands reconstruct and compare. [The two-source sheet builder](tools/lib/stall-xr-stills.mjs) keeps the control catch separate. The held draws show the complete picture, omit the Statue only, then restore it. Compare RGB and the two readbacks at the same step. Only the complete pictures are used in the JPGs. Pixel changes, a projected head and a person spotting a creature are different observations. This is neither the unaided play check nor a substitute for a physical Quest.

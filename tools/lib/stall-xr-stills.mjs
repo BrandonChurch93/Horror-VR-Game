@@ -46,9 +46,15 @@ export async function make(game,control,dir,report,mode,out){
 }
 // R486 uses the same full-eye layout and integrity checks, with a
 // different set of visits. Never substitute an omission or a crop.
-export async function makePlates(r,plates,keys,dir,report,mode,out,caption,single=false){
+export async function makePlates(r,plates,keys,dir,report,mode,out,caption,single=false,roots=null){
   assert(['write','read'].includes(mode));local(dir,report,out);
   if(single)eq(keys.length,1);
+  // R489 compares two visits stored independently, not under a
+  // common filename prefix. Use the same original-file checks.
+  if(roots){
+    assert(!single);eq(Object.keys(roots).sort(),[...keys].sort());
+    local(...Object.values(roots));
+  }
   const cfg=JSON.parse(read('config/showcase.json')),st=cfg.status,quality=st.jpgQuality;
   const sources=Object.fromEntries(keys.map(k=>[k,r[k].record]));
   const rows=plates.flatMap(q=>q[2]),labels=rows.map(([k,l])=>k+':'+l);
@@ -77,7 +83,8 @@ export async function makePlates(r,plates,keys,dir,report,mode,out,caption,singl
       const {n:size,photos}=r[source].pixels;
       const f=photos.find(i=>i.label===label);
       assert(f&&!f.black&&right.endsWith('2×'),label);
-      const img=read(join(single?dir:dir+'-'+source,label+'.webp'));
+      const base=roots?roots[source]:single?dir:dir+'-'+source;
+      const img=read(join(base,label+'.webp'));
       eq(sha(img),f.webp);
       const raw=await sharp(img).removeAlpha().raw().toBuffer();
       eq([size*2,raw.length,sha(raw)],[eye,6*size*size,f.rgb]);
