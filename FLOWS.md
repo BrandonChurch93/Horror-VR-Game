@@ -4977,3 +4977,41 @@ node "$control" --lamp crouch "$old" "$new" "$w/duck353" "$w/crouch353" "$w/duck
 ```
 
 Keep the old failures reproducible too. The original motion comparison must still find the two neck turns carried into 12 of 14 interrupted starts. The earlier [Statue comparison](#checking-the-statue-reset-in-both-releases) must still find its original unlit difference and its correction. Neither relies on the new release. Follow the player, balance, Film and smoke checks separately. A scripted flat comparison cannot certify a physical headset.
+
+## Confirming the Lamplighter change
+
+[Lead 973](kit/mail/lead-973-controls.md) checks a specific distinction: the old neck angles must disappear on the second night, but an ordinary first-night loss must not change. Use the two compiled packages and the four saved visits from [the restart test](#the-lamplighter-after-a-restart). Run its strict checks first. The original must fail for the carried angles, not a missing file. Require a clean candidate and the [other catch controls](#guarding-the-other-catches-after-a-lamp-change).
+
+For an independent run, use new directories directly under `out/work`. The seed 7 routes use ordinary play, not a forced catch. Run one browser at a time. Keep the sparse flat crouch as well as the two longer crouches. The following names are for a fresh set on the corrected release, not the stored evidence.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial353
+new=$w/trial354
+walk=$w/check-reset-walk
+duck=$w/check-reset-duck
+low=$w/check-reset-low
+for path in "$walk" "$duck" "$low"; do test ! -e "$path"; done
+for mode in flat desktop stereo; do
+  node tools/lib/lamp-jaw-live.mjs "$new" "$walk" "$mode"
+done
+node tools/lib/statue-reset-control.mjs --lamp standing "$old" "$new" "$w/jaw353" "$walk"
+node tools/lib/lamp-jaw-duck.mjs play "$new" "$duck"
+for mode in desktop stereo; do
+  node tools/lib/lamp-clear-live.mjs "$new" "$low" "$mode"
+done
+node tools/lib/statue-reset-control.mjs --lamp crouch "$old" "$new" "$w/duck353" "$w/crouch353" "$duck" "$low"
+```
+
+For the recorded comparison, read the original folders. The [picture recipe](tools/lib/lamp-reset-pictures.mjs) checks both game identities, the saved four-visit result and each input picture. It does not play the game. With the original paths `read` rebuilds both exports in memory and requires the same JPG and record bytes. To make new sheets, use `store` once with a new output directory, then `read` on that directory. The recipe uses Sharp, ImageMagick and DejaVu Sans regular and bold.
+
+```bash
+w=out/work
+node tools/lib/lamp-reset-pictures.mjs read "$w/trial353" "$w/trial354" \
+  "$w/lamp354" "$w/lampTrial354" "$w/cross354.json" \
+  "$w/jaw354" "$w/duck354" "$w/crouch354" "$w/proof265"
+```
+
+- 811 shows two real second nights on the same walk, flashlight off. At body steps 3,346 and 3,375, crop from (402, 338) at 320 × 210 and (344, 340) at 320 × 320 respectively. Each pair uses the same rectangle at twice size, nearest neighbour. The baseline is on the left, the correction on the right. Measure differences at native resolution against the matching fresh start, not on the JPG.
+- 812 has three complete stereo submissions, left eye first. The standing approach at −15 is from a different play than the crouch at +2 and +27. Do not treat these as consecutive frames. A complete mouth at contact and a clear near plane during the catch do not prove a continuous approach. Record the absent head at −4 and −1 separately.
