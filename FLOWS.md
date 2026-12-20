@@ -6816,3 +6816,58 @@ node tools/lib/release-pairs.mjs "$dock" "$drops" "$audit" read "$pair"
 ### Keep the new VR test separate
 
 The [reviewed candidate](kit/mail/lead-1002-diversion.md#which-test-to-run) is local and unmerged. It is not the copy of `tools/xrtest.mjs` on this branch. For a fresh check use its verified source bundle, exact tree, locked dependencies and production build in isolation. Follow [the three-part procedure](#produce-the-three-reports) on that one checkout, substituting its revision, fresh shot paths and output directories. Do not mix reports. In this run the lead's checkout is `out/work/trial384`. The locked launcher checks `out/work/ready384.qa`, validates the sparse index and the served build, and refuses to overwrite reports or pictures. Keep each exit and use [the parts reader](tools/lib/xr-parts-read.mjs) against that checkout. A prefix can report progress only. [The older probe reader](tools/lib/xr-probe-read.mjs) is pinned to a different revision. Check the new probe on its own merits before any verdict.
+
+## Read the replacement VR test
+
+Use the [isolated R492 checkout](kit/mail/lead-1003-booth.md#which-results-belong-to-this-run), not this branch's owner test. Run from the lead root. Do not start a new browser for any of these reads. The earlier QA 18 failure and the [original three reports](#produce-the-three-reports) stay with their own revision. Keep the original order of parts and one heavy job at a time.
+
+```sh
+game=out/work/trial384
+shots=out/work/384first
+previous=out/work/accept301/out/work/302first
+node tools/lib/xr-parts-read.mjs "$game" --prefix 1 out/work/checks384-first.out 17596
+node tools/lib/xr-opening-read.mjs "$game" "$shots" "$previous"
+node tools/lib/xr-opening-plates.mjs "$game" "$shots" "$previous" read out/work/proof295
+```
+
+The first line of output to trust is a complete log line, not a partially written verdict. Omit the length for the latest prefix. Wait for all five complete stereo PNGs before reading the opening. To make the same two sheets for the first time, replace `read out/work/proof295` with `write` and a new output directory. The [comparison](kit/mail/lead-1003-booth.md#look-from-cover) uses the unlit empty frame only for the two dark comparisons. The beam comparison changes the light with the figure present. It is not a lit figure-removal test.
+
+Run each of the next commands **only after its owner part has closed**. Retain the original exit, stdout and report, including any failure or incomplete judgement. The [identity check](tools/lib/xr-split-evidence.mjs) binds the sparse game inputs, owner test, report settings and shot paths to the replacement. The last visit stores JPEG bytes with PNG names. Do not transcode them or use another run to replace a missing observation.
+
+```sh
+# Part 1: a calculation of first contact and two observed resting samples
+node tools/lib/xr-landing-read.mjs "$game"
+node tools/lib/xr-opening-read.mjs "$game" "$shots" "$previous" --complete
+# Part 2: normal-speed catches and a separate control for near-plane cuts
+node tools/lib/xr-impact-read.mjs "$game"
+# Part 3: the short laps and the still-armed normal board
+node tools/lib/xr-pace-read.mjs "$game"
+# Full suite only: 84 distinct checks; require both page-error observations
+node tools/lib/xr-parts-read.mjs "$game" --reports "$game"/out/work/xrtest-part-{1,2,3}-of-3.json
+```
+
+For reader controls only, run each of `node tools/lib/xr-landing-test.mjs`, `node tools/lib/xr-impact-test.mjs` and `node tools/lib/xr-pace-test.mjs`. Append `--archives` only with the preserved recordings from jobs 302, 369, 382, 383 and 384 and the saved catch metrics. Constructed inputs and earlier pictures never count toward the new pass total.
+
+## Record the run to the van
+
+Use the two [R493 input lists](kit/mail/lead-1003-booth.md#the-next-chase). The first two commands below check the inputs and test the recorder. The optional archived comparison reads the original six [throw and hold pairs](#can-the-guard-break-the-jar-and-get-under-the-van) and older captures, not an attempt on the van.
+
+```sh
+pairs=out/work/checks384-vanFlight.out
+node tools/lib/van-xr-route.mjs "$pairs"
+node tools/lib/van-xr-test.mjs --archives
+```
+
+After the three R492 visits, take one exclusive renderer slot at a time. The compiled game in `out/work/trial375` is the checked game at 30e34b47, not the VR owner's test checkout. Set the slot suffix to `vanSprint` for the sprint or `vanWalk` for the slower finish. Use fresh nonexistent output directories directly inside `out/work`. The recorder requires the numbered lead slot lock and checks disk, IWER, source, build and game identity. It has no command for moving the player to the dock.
+
+```sh
+# First, inside the vanSprint slot:
+node tools/lib/van-xr-live.mjs out/work/trial375 out/work/van-sprint sprint
+# Read when closed. Pass the original log to test the comparison:
+node tools/lib/van-xr-read.mjs out/work/trial375 out/work/van-sprint sprint "$pairs"
+# Separately, inside the vanWalk slot:
+node tools/lib/van-xr-live.mjs out/work/trial375 out/work/van-walk run-walk
+node tools/lib/van-xr-read.mjs out/work/trial375 out/work/van-walk run-walk "$pairs"
+```
+
+Read the actual controller samples and rules times first. A catch interrupts the packet list. Do not read a later prompt into an earlier step, resume the route or fabricate a first lunge view. Preserve `observations.json.gz`, `visit.json.gz`, all lossless eye data and the exit. The [pixel reader](tools/lib/van-xr-pixels.mjs) distinguishes head projection from changes after omitting the Listener. Require exact image restoration. Report tracking, request, timing, image or prior-result mismatches; the older comparison is optional and does not set the outcome.
