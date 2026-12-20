@@ -6904,3 +6904,44 @@ node tools/lib/xr-cover-test.mjs --archives
 ```
 
 Use `views` for the front centre line at the two pitches. Use `side` for the nine points at eye height, `gap` for the right-turn pixel centres, `rim` for the stationary clearance and `lean` for the tracking limits. These are bounds on rays, not creature dimensions. The [fixed-opening proposal](kit/mail/lead-1004-van.md#a-fixed-side-opening-to-test) is not enabled by these commands. Keep the [compiled run to the van](#record-the-run-to-the-van) independent: do not put the pitch-only copy or the level quarter turn into either original visit.
+
+## Check both eyes at the doors and on the turn
+
+Use the [isolated part 1 checkout](#read-the-replacement-vr-test). The first command checks the completed doorway and settings PNGs without requiring the closing report. The next two check the reader on constructed data, then the original failed recording and the newest closed frames. None of those commands supplies a verdict on the replacement.
+
+```sh
+game=out/work/trial384
+shots=out/work/384first
+previous=out/work/accept301/out/work/302first
+node tools/lib/xr-threshold-read.mjs "$game" "$shots" "$previous"
+node tools/lib/xr-threshold-test.mjs
+node tools/lib/xr-threshold-test.mjs --archives "$game" "$shots" "$previous"
+```
+
+Only after the first part closes, keep the exit and check the report, image paths, door offsets and room sets, settings changes, beam hold, extended catch and separate dawn. Compare the pictures to the recorded pixels. Use `write` instead of `read` with a fresh directory for a new copy of the [three sheets](kit/mail/lead-1005-opening.md#what-the-pictures-show).
+
+```sh
+node tools/lib/xr-threshold-read.mjs "$game" "$shots" "$previous" --complete
+node tools/lib/xr-threshold-plates.mjs "$game" "$shots" "$previous" read out/work/proof297
+```
+
+The doorway views are held placements, not a walk. Compare each eye to the same eye on the other side, not the left side to the right eye. Do not use a turn toward a wall to judge enemy visibility. The Statue catch here uses extended timing; only the second part measures all three catches at normal speed.
+
+## Check the fixed side opening under the van
+
+This is a [proposal for H2](kit/mail/lead-1005-opening.md#the-gap-between-the-wheels), not part of the game on this branch. Use the original VR owner bundles and the verified local ref `refs/incoming/lead-387-h2-note` at ed6da38aa9c5b9eb2f81d8f14c4065003a038a15, with parent 683a93cbe33613f29a41ccac5d88951a06a9d21b. The local folder below has just `base/{hide,numbers}.js` from 1594064f27d89ff594438ed7c7235a6ddb646250 and `pane/{hide,numbers}.js` from the comment-only child. Neither pair is linked into the app. The reader checks both pairs before importing either. Do not extract these modules over the originals.
+
+```sh
+modules=out/work/words387
+pairs=out/work/checks384-vanFlight.out
+node tools/lib/van-xr-pane-test.mjs
+node tools/lib/van-xr-pane-test.mjs "$modules"
+node tools/lib/van-xr-pane.mjs "$modules" "$pairs"
+node tools/lib/van-xr-motion-test.mjs
+# In a free, exclusive work slot only:
+node tools/lib/van-xr-motion.mjs "$modules" "$pairs"
+```
+
+The second and third commands need the exact modules. The last two tests of the proposal using `"$pairs"` need the six original controller comparisons. The uniform samples on the plane are not eye pixels. Use the separate count of projected pixel centres for the square 320 × 320 eye, and keep soft edges separate from the central pane.
+
+The [moving check](kit/mail/lead-1005-opening.md#the-moving-listener) steps the normal controller route. It takes the first front-facing stand-in triangle along each candidate ray and tests the static dock in front of it, then both versions of the hiding interior. Do not splice either optical control into the [two original compiled visits](#record-the-run-to-the-van). Require those first, before a separate look to the right in the original and proposed game. Only actual eye images and a check without the stand-in can settle what was drawn. Keep hand overlap, floor leaks, prompts, lean limits, fading, getting out and neighbouring hides in that comparison.
