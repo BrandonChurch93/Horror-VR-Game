@@ -1,6 +1,6 @@
-// R478. One fresh compiled page per invocation. The switch-off step
-// selects the input file, never the ending. Use a new directory per pair.
-// node tools/lib/last-beam-live.mjs GAME OUT 34245|34260|glance [PREPARED_INPUTS_GZ]
+// R478/479. One fresh compiled page per invocation. Choose an input
+// recording, never an ending. Use a new directory for the sprint.
+// node tools/lib/last-beam-live.mjs GAME OUT 34245|34260|glance|sprint [PREPARED_INPUTS_GZ]
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
@@ -14,11 +14,17 @@ import {stamp} from './sunrise-route.mjs';
 import {query,schedules,sense,hz,period,seed,speed} from './last-beam-plan.mjs';
 import {observeBeam,collectBeam} from './last-beam-page.mjs';
 import {glance} from './last-beam-glance.mjs';
+import {sprint} from './last-beam-sprint.mjs';
 
 const [dir,out,id,prepared,...more]=process.argv.slice(2),eq=assert.deepEqual;
 eq(more,[]);eq(dirname(resolve(out)),resolve('out/work'));
-const turned=id==='glance';
-const tape=turned?glance(prepared):schedules(prepared).find(x=>String(x.off)===id);assert(tape);
+const running=id==='sprint',turned=id==='glance'||running;
+const tape=running?sprint(576):turned?glance(prepared):schedules(prepared).find(x=>String(x.off)===id);assert(tape);
+if(running){
+  eq(prepared,undefined);
+  eq([tape.begin,tape.commands.length,digest(tape.commands)],
+    [34560,192,'4af2880c5ef13c2fac7fcbe0b3d46f52d96590c05eaf5e0b86c27a61de2c86da']);
+}
 const pkg=inspectBuild(dir);
 eq(pkg.summary.game,pin.game);
 const {launch,openGame}=await pkg.site.load('tools/lib/harness.mjs');
@@ -59,7 +65,8 @@ try{
   console.log('Loaded',identity,'input',id,digest(tape.commands));
   eq(await page.evaluate(title),[true,'statue',true,12]);
   await page.mouse.move(size.width/2,size.height/2);
-  const entry=await page.evaluate(observeBeam,{commands:tape.commands,hz,period,seed,speed,...size,patchBulb:turned});
+  const entry=await page.evaluate(observeBeam,{commands:tape.commands,hz,period,seed,speed,...size,
+    patchBulb:turned,allowEarlyEnd:running,lookUntil:running?578.75:577.25});
   await page.keyboard.press('Enter');
   await page.waitForFunction(()=>window.__game.screen().phase==='night'&&window.__game.mouse().locked);
   const start=await page.evaluate(()=>{
@@ -71,7 +78,7 @@ try{
   async function shot(name,options={},full=true){
     const f=await page.evaluate(x=>window.__court.inspect(x),{name,...options,full});
     frames.push(f);
-    if(full){
+    if(full&&!f.small){
       const png=await page.screenshot({type:'png',timeout:60000});
       eq(await page.evaluate(()=>window.__game.clock()),f.clock);
       const im=sharp(png).removeAlpha(),{data:rgb,info:m}=await im.raw().toBuffer({resolveWithObject:true});
@@ -85,7 +92,7 @@ try{
       store.set(filename,b);
       const nonzero=rgb.reduce((n,x)=>n+(x!==0),0);
       const p={name,filename,png:sha(png),rgb:sha(rgb),nonzero,bytes:b.length,stored:sha(b)};
-      if(turned&&f.phase==='night'){
+      if(turned&&f.phase==='night'&&f.view){
         // Save the exact pre-JPEG pixels at the projected bulb. No paint,
         // visibility, light, camera or draw state is changed for this.
         const {Matrix4,Vector3}=await import('three');
@@ -116,13 +123,35 @@ try{
   await shot('switch',{t:570.75},!turned);
   const names=new Map([[571,'decision'],[571.5,'fixed'],[575.5,'aisle'],
     ...(turned?[[575.25,'corner'],[576.25,'approach'],[576.75,'near'],[577,'reach']]:[])]);
+  let f;
+  if(running){
+    names.set(576,'break');names.set(576.25,'forward');
+    names.delete(576.75);names.set(577,'run');
+  }
   for(let i=0;i<=24;i++){
     const t=571+i/4;
-    await shot(names.get(t)??'sample'+i,{t},names.has(t)&&(!turned||t>=575.25));
+    f=await shot(names.get(t)??'sample'+i,{t},names.has(t)&&(!turned||t>=575.25));
+    if(f.phase!=='night')break;
+    // Finish the current group before the next rules callback sends a
+    // single key. These are pictures of the last pose *before* an action.
+    if(running&&t===575.75)await shot('before',{tail:true});
   }
-  await shot('last',{tail:true});
-  let f=await shot('next',{t:577.25},!turned);
   if(f.phase==='night'){
+    await shot('last',{tail:true},!running);
+    f=await shot('next',{t:577.25},running||!turned);
+  }
+  if(running){
+    for(const [t,name,full=true] of [
+      [577.5,'lost'],[577.75,'straight',false],[578,'lane',false],[578.25,'toward',false],
+      [578.5,'walk'],[578.75,'press'],[579,'enter'],[579.5,'cross'],[580,'flap',false],
+      [580.25,'tent'],[580.5,'shelter',false],[588.5,'search',false],[588.75,'quit'],
+      [589,'quiet',false],[719.5,'final',false],[719.75,'doors']
+    ]){
+      if(f.phase!=='night')break;
+      f=await shot(name,{t},full);
+      if(t===578.5&&f.phase==='night')await shot('offer',{tail:true});
+    }
+  }else if(f.phase==='night'){
     await shot('offer',{t:586.25});
     await shot('tent',{t:588.5});
     f=await shot('doors',{t:719.75});
@@ -132,7 +161,7 @@ try{
   const views=new Map(branch==='dawn'?[[108,'fall'],[180,'down']]:[[12,'turn'],[24,'impact'],[90,'black']]);
   while(f.phase===branch&&f.clock.steps-last<600){
     const k=f.clock.steps-last+6;
-    f=await shot(views.get(k)??'end'+k,{},views.has(k)&&(!turned||k===90));
+    f=await shot(views.get(k)??'end'+k,{},views.has(k)&&(!turned||running||k===90));
   }
   eq(f.phase,'title');
   const report=await shot('report');

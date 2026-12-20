@@ -1,7 +1,8 @@
 // R478. Observers installed AFTER the two title pictures, before Enter.
 // The original display loop, keyboard, body, rules and renderer do all the
 // work. No developer pose, replacement source, timer or result assignment.
-export function observeBeam({commands,hz,period,seed,speed,width,height,patchBulb=false,cadence=null}){
+export function observeBeam({commands,hz,period,seed,speed,width,height,patchBulb=false,cadence=null,
+  allowEarlyEnd=false,lookUntil=577.25}){
   const d=window.__court,g=window.__game,r=d.renderers[0],v=r.domElement;
   const check=(ok,why)=>{if(!ok)throw Error(why);};
   const o=d.record={phases:[],keys:[],ticks:[],beats:[],senses:[],traces:[],draws:[]};
@@ -75,9 +76,9 @@ export function observeBeam({commands,hz,period,seed,speed,width,height,patchBul
     }
     const b=s.body.state,k=b.steps,clock=g.clock();
     check(s===d.s&&k===period*o.beats.length&&clock.steps===base+k,'session or clock');
-    // Only the separate motion proof changes stride, after the first
-    // saved frame. Regular visits keep the original batching throughout.
-    const stride=cadence&&k>=cadence.from?cadence.step:speed;
+    // Only a motion proof changes stride. Resume normal batching after
+    // the last exported step to verify the rest of a surviving night.
+    const stride=cadence&&k>=cadence.from&&k<(cadence.until??Infinity)?cadence.step:speed;
     check(s.seed===seed&&s.brain===null&&s.source.name==='keyboard and mouse'&&locked()&&
       g.speed()===stride&&s.cfg.night===720&&s.cfg.dt===period/hz,'unexpected input or rules');
     o.ticks.push([clock.steps,clock.pictures,k,s.seed,s.brain,s.source.name,locked(),g.speed()]);
@@ -108,7 +109,10 @@ export function observeBeam({commands,hz,period,seed,speed,width,height,patchBul
       g.holdAt(t*hz/period+1);
       while(base+stop-g.clock().steps>speed&&g.screen().phase==='night')draw(false);
       if(g.screen().phase==='night')draw(full);
-      check(g.clock().steps===base+stop,'missed stop at '+t);
+      // Keep an earlier real ending, including a catch on a small draw.
+      // Never advance to a predicted win after the game has ended.
+      check(g.clock().steps===base+stop||
+        (allowEarlyEnd&&g.screen().phase!=='night'&&g.clock().steps<base+stop),'missed stop at '+t);
     }else if(tail){
       // The 14 body steps remaining in the group contain NO rules
       // callback. Photograph the final free step, not just its sampler.
@@ -127,7 +131,8 @@ export function observeBeam({commands,hz,period,seed,speed,width,height,patchBul
         words:u.words,last:u.last,starts:u.starts,tablet:u.tablet,dot:u.dot},
       dom:dom(u.prompt||u.words||(u.title?u.last:'')),torch:torch.visible,player:n.player,
       lamp:n.creatures[1],caught:n.caught,links:ending?links():null,
-      view:n.phase==='caught'||(n.phase==='night'&&n.t>=566.75&&n.t<=577.25)?geom():null};
+      ...(allowEarlyEnd&&full&&v.width!==width?{small:true}:{}),
+      view:n.phase==='caught'||(n.phase==='night'&&n.t>=566.75&&n.t<=lookUntil)?geom():null};
   };
   g.holdAt(0);
   return {base,clock:g.clock(),keys:g.screen().starts,title:g.screen().title,links:links(),

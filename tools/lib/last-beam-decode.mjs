@@ -1,5 +1,6 @@
-// R478. Read back the actual encoded pictures in presentation order.
+// R478/479. Read back the actual encoded pictures in presentation order.
 // node tools/lib/last-beam-decode.mjs VISITS GLANCE MOTION REPORT [--verify|--label]
+// node tools/lib/last-beam-decode.mjs VISITS ESCAPE MOTION REPORT --sprint [--verify]
 import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
 import {once} from 'node:events';
@@ -13,27 +14,69 @@ import {load} from './last-beam-read.mjs';
 import {local,receipt} from './inset-saved.mjs';
 import {hz,period,speed} from './last-beam-plan.mjs';
 
-const [folder,glance,dir,file,option,...extra]=process.argv.slice(2),eq=assert.deepEqual;
-eq(extra,[]);assert(!option||['--verify','--label'].includes(option));local(folder,glance,dir,file);
-const bytes=read(glance),q=JSON.parse(bytes),visit=load(folder,'glance');
-eq([visit.page,visit.views],[q.turned.page,q.turned.views]);
+const [folder,report,dir,file,...args]=process.argv.slice(2),eq=assert.deepEqual;
+const running=args[0]==='--sprint';
+if(running)args.shift();
+const [option,...extra]=args;
+eq(extra,[]);assert(!option||option==='--verify'||(!running&&option==='--label'));local(folder,report,dir,file);
+const bytes=read(report),q=JSON.parse(bytes),visit=load(folder,running?'sprint':'glance');
+const proof=running?q.measured:q.turned;
+eq([visit.page,visit.views],[proof.page,proof.views]);
 const z=read(join(dir,'frames.json.gz')),m=JSON.parse(gunzipSync(z));
 const cfg=JSON.parse(read('config/showcase.json')),c=JSON.parse(read('config/rules.json')).stage.catch;
 const {width,height,step,fps,count,start,from,name,frames}=m;
-eq([width,height,step,fps,count,start,from,frames.length,m.silent],[cfg.film.previewWidth,540,2,30,120,575.25,34516,120,true]);
+eq([width,height,step,fps,count,start,from,frames.length,m.silent],
+   [cfg.film.previewWidth,540,2,30,running?180:120,575.25,34516,count,true]);
 eq(start*hz+1,from);eq(hz/step,fps);
-eq(name,cfg.export.preview.replace('NN','03').replace('<what it shows>','Looking back at the Lamplighter stand-in in the Armour hall')
+eq(name,cfg.export.preview.replace('NN',running?'04':'03').replace('<what it shows>',
+  running?'Outrunning the Lamplighter stand-in to the campaign tent':'Looking back at the Lamplighter stand-in in the Armour hall')
   .replace('<width>',width).replace('<height>',height));
 const video=join(dir,name),label=join(dir,'colour.json');
 eq([sha(bytes),m.commands],[m.compared,q.commands]);
-eq(m.identity,q.turned.identity);
-eq([m.poses,m.controls,m.updates,m.requests],[visit.r.traces.length,visit.r.keys.length,visit.r.beats.length,q.turned.replies.files]);
-eq(m.result,visit.r.history[0]);eq(m.story,visit.r.story);eq(m.result.caughtBy,'lamp');
+eq(m.identity,proof.identity);
+eq([m.poses,m.controls,m.updates,m.requests],[visit.r.traces.length,visit.r.keys.length,visit.r.beats.length,proof.replies.files]);
+eq(m.result,visit.r.history[0]);eq(m.story,visit.r.story);eq(m.result.caughtBy,running?null:'lamp');
 for(const k of ['traces','beats','senses','inputs','story','history','final'])eq(m.same[k],digest(visit.r[k]),k);
-const hit=(m.result.endT-start)*fps,black=hit+Math.floor((c.turn+c.face)*fps)+1;
-eq(hit,60);assert(black>hit&&black<count);
+// A one-past-end sentinel keeps all frames of the escape in the night.
+const hit=running?count:(m.result.endT-start)*fps,black=running?count:hit+Math.floor((c.turn+c.face)*fps)+1;
+if(!running){eq(hit,60);assert(black>hit&&black<count);}
 const bodyEnd=visit.r.traces.length,base=visit.v.entry.base;
-const slots=m.draws.slice(-count),seen=new Set(),allBlack=sha(Buffer.alloc(3*width*height));
+const at=frames[0].clock.pictures-3,slots=m.draws.slice(at,at+count),seen=new Set(),allBlack=sha(Buffer.alloc(3*width*height));
+const transitions={};
+if(running){
+  const {clip}=m;
+  eq([clip.draw,clip.until,clip.dawn.steps,clip.continuedTo.steps,clip.report],
+    [at,from+step*(count-1),base+bodyEnd,visit.r.ending.steps,q.tent.night.line]);
+  eq([m.result.win,m.result.jobsFixed,m.result.clock,m.result.endT],[true,3,'6:00 AM',719.75]);
+  eq([q.prefix.firstDifferent,q.prefix.oldHit,bodyEnd],[34561,34636,43186]);
+  // Verify the complete non-exported continuation, including the first
+  // and last display at the title, against the original phase changes.
+  let cursor=base+clip.until;
+  for(const [i,d] of m.draws.slice(at+count).entries()){
+    const [pic,start,stop,cap,w,phase]=d;
+    eq([pic,start,cap,w],[at+count+i+3,cursor,speed,width/4]);
+    eq(stop,cursor<base+bodyEnd?Math.min(cursor+speed,base+bodyEnd):cursor+6);
+    const name=stop<clip.dawn.steps?'night':stop<clip.continuedTo.steps-6?'dawn':'title';
+    eq(phase,name);if(stop===clip.dawn.steps)eq(pic,clip.dawn.pictures);
+    cursor=stop;
+  }
+  eq([cursor,m.draws.length+2,clip.continuedTo.alpha],[clip.continuedTo.steps,clip.continuedTo.pictures,0]);
+  const index=k=>Math.ceil((k-from)/step);
+  const turns=q.vision.turns.map(t=>{
+    const a=visit.r.traces[t.step-2],b=visit.r.traces[t.step-1];
+    eq([t.yaw,t.pitch],[(b[4]-a[4])*180/Math.PI,(b[5]-a[5])*180/Math.PI]);
+    return index(t.step);
+  });
+  eq(turns,[23,30,38,45,105]);
+  const oldCatch=index(q.prefix.oldHit),press=index(34726),enter=index(34741),hide=index(34816);
+  eq([oldCatch,press,enter,hide],[60,105,113,150]);
+  eq(frames[oldCatch].phase,'night');
+  eq([frames[press-1].prompt,frames[press].prompt],[q.tent.offer.text,q.tent.press.text]);
+  eq(frames.find(f=>f.cover===.6).i,enter);eq(frames.find(f=>f.cover===1).i,hide);
+  const offer=frames.find(f=>f.prompt===q.tent.offer.text).i;
+  assert(offer<press);
+  Object.assign(transitions,{turns,oldCatch,offer,press,enter,hide});
+}else eq(at+count,m.draws.length);
 // FFmpeg 8 can leave two H.264 colour fields unspecified on PNG input
 // despite the output flags. Fix the headers without another encode. The
 // receipt and the original MP4 are recoverable byte for byte: the payload
@@ -100,6 +143,18 @@ for(const [i,f] of frames.entries()){
   eq(slots[i].slice(2),[f.clock.steps,i?step:speed,width,phase]);
   eq(slots[i][0],f.clock.pictures);if(i)eq(slots[i][1],frames[i-1].clock.steps);
   eq(f.rgb===allBlack,i>=black);
+  if(running){
+    const phase=visit.r.traces[body-1][6];
+    eq(f.cover,{free:0,entering:.6,hidden:1}[phase]);
+    eq(f.spot,phase==='hidden'?'H12':null);
+    if(phase==='hidden')eq(f.prompt,q.tent.hidden.text);
+    if(phase==='entering')eq(f.prompt,'');
+    if(f.prompt){
+      eq([f.dom?.text,f.dom?.visible],[f.prompt,true]);
+      const [x,y,u,v]=f.dom.rect;
+      assert(x>=0&&y>=0&&u>x&&v>y&&u<=width&&v<=height);
+    }
+  }
   if(i<hit)eq(f.torch,false);
   if(i<black){assert(!seen.has(f.rgb));seen.add(f.rgb);}
   const p=probe.frames[i];eq([p.width,p.height],[width,height]);
@@ -133,8 +188,8 @@ try{
   eq(await done,[0,null]);
 }finally{if(decoder.exitCode===null)decoder.kill();}
 eq([offset,hashes.length,distinct.size],[0,count,black]);
-const summary={name,width,height,fps,count,hit,black,video:sha(mp4),bytes:mp4.length,source:sha(z),input:m.commands,
+const summary={name,width,height,fps,count,...(running?{transitions}:{hit,black}),video:sha(mp4),bytes:mp4.length,source:sha(z),input:m.commands,
   raw:m.sha,label:tagged?sha(read(label)):null,
   recording:m.compared,frames:digest(hashes),mean:errors.reduce((a,b)=>a+b,0)/count,max:Math.max(...errors)};
 console.log('Decoded',summary);
-receipt(option==='--verify'?'read':'write',file,{summary,hashes,errors},'R478 decoded gameplay');
+receipt(option==='--verify'?'read':'write',file,{summary,hashes,errors},(running?'R479':'R478')+' decoded gameplay');

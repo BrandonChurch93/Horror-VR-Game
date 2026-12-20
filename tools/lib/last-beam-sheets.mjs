@@ -1,6 +1,7 @@
-// R478. The complete desktop views at their original display dimensions.
+// R478/479. Complete desktop views at their original display dimensions.
 // Nothing drawn over the game; no exposure change or copied-out prompts.
 // node tools/lib/last-beam-sheets.mjs VISITS PAIR GLANCE write|read OUT
+// node tools/lib/last-beam-sheets.mjs VISITS GLANCE ESCAPE write|read OUT --sprint
 import assert from 'node:assert/strict';
 import {readFileSync as read,writeFileSync as write,statfsSync,readdirSync,mkdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -10,18 +11,26 @@ import {local} from './inset-saved.mjs';
 import {size,sha} from './locker-night.mjs';
 import {load,paired} from './last-beam-read.mjs';
 import {turnChecks} from './last-beam-review.mjs';
-const [folder,pair,glance,mode,out,...extra]=process.argv.slice(2),eq=assert.deepEqual;
-eq(extra,[]);local(folder,pair,glance,out);assert(['write','read'].includes(mode));
-const b=read(pair),c=read(glance),p=JSON.parse(b),q=JSON.parse(c);
-eq(q.pair,sha(b));
-const v=[...p.views,q.turned],a=[34245,34260,'glance'].map(id=>load(folder,id));
+const [folder,prior,current,mode,out,option,...extra]=process.argv.slice(2),eq=assert.deepEqual;
+const running=option==='--sprint';assert(!option||running);
+eq(extra,[]);local(folder,prior,current,out);assert(['write','read'].includes(mode));
+const b=read(prior),c=read(current),p=JSON.parse(b),q=JSON.parse(c);
+const v=running?[q.measured]:[...p.views,q.turned];
+const a=(running?['sprint']:[34245,34260,'glance']).map(id=>load(folder,id));
 eq(v.map(t=>[t.page,t.views]),a.map(t=>[t.page,t.views]));
-eq(paired(a[0],a[1],p.views),p.proof);
-eq(turnChecks(a[1],a[2],v[1],v[2]),{variation:q.variation,pass:q.pass});
+if(running){
+  eq([q.control,p.turned.order.result.caughtBy,q.prefix.oldHit,q.prefix.remaining],[sha(b),'lamp',34636,1.25]);
+  eq([q.tent.night.win,q.tent.night.jobsFixed,q.tent.night.clock],[true,3,'6:00 AM']);
+  eq(q.measured.identity,p.turned.identity);
+}else{
+  eq(q.pair,sha(b));
+  eq(paired(a[0],a[1],p.views),p.proof);
+  eq(turnChecks(a[1],a[2],v[1],v[2]),{variation:q.variation,pass:q.pass});
+}
 const cfg=JSON.parse(read('config/showcase.json')),s=cfg.status,quality=s.jpgQuality;
 const width=size.width,h=size.height,band=80,height=2*(band+h);
 assert(width>=s.pictureWidth[0]&&width<=s.pictureWidth[1]&&height<=s.pictureMaxHeight);
-const record={pair:sha(b),glance:sha(c),quality,band,pictures:[]};
+const record={...(running?{glance:sha(b),escape:sha(c)}:{pair:sha(b),glance:sha(c)}),quality,band,pictures:[]};
 sharp.concurrency(1);sharp.cache(false);
 if(mode==='write')mkdirSync(out);
 function keep(name,bytes){
@@ -66,6 +75,17 @@ async function sheet(n,description,shots){
     }
     if(key==='tent')eq([f.player.hidden,f.screen.prompt],['H12','E: get out']);
     if(key==='down')eq([f.screen.words,v[visit].order.result.jobsFixed],['6 AM. The chain drops from the front doors.',3]);
+    if(running){
+      if(key==='before'){
+        eq(body+1,q.prefix.firstDifferent);
+        assert(q.vision.visible.find(v=>v.body===body).region.inner>0);
+      }
+      if(key==='next')eq([body,src.r.senses[at*4].mode],[q.prefix.oldHit,'chase']);
+      if(key==='offer')eq(f.dom,q.tent.offer);
+      if(key==='cross')eq([f.screen.hidden,src.r.traces[body-1][6]],[.6,'entering']);
+      if(key==='cross'||key==='tent')eq(src.r.senses[at*4].mode,'search');
+      if(key==='report')eq([f.screen.last,src.r.history[0]],[q.tent.night.line,q.tent.night]);
+    }
     pieces.push(heading(labels,amber),panel);
     used.push({visit,id:src.v.id,key,body,at,beam,phase,labels,y:band+used.length*(band+h),height:h,source:proof.sha,panel:sha(panel)});
   }
@@ -78,6 +98,20 @@ async function sheet(n,description,shots){
   record.pictures.push({n,name,width,height,bytes:jpg.length,before:sha(raw),sha:sha(jpg),rgb:sha(rgb),used});
   console.log(name,jpg.length,sha(jpg));
 }
+if(running){
+  await sheet(860,'Lamplighter in pursuit and the sprint through the Armour hall',[
+    [0,'before',575.75,34560,'night',false,['Just before turning','Lamplighter in sight'],true],
+    [0,'next',577.25,34636,'night',false,['Running for the tent','1.25 s into the sprint'],false]
+  ]);
+  await sheet(861,'Campaign tent prompt and the view on the way inside',[
+    [0,'offer',578.5,34725,'night',false,['At the tent','Before pressing E'],false],
+    [0,'cross',579.5,34771,'night',false,['Slipping inside','Still being hunted'],true]
+  ]);
+  await sheet(862,'Hiding from the Lamplighter and the night report at dawn',[
+    [0,'tent',580.25,34816,'night',false,['Inside the tent','The search continues'],true],
+    [0,'report',719.75,43186,'title',true,['Back at the title','6 AM  /  All three fixed'],false]
+  ]);
+}else{
 await sheet(857,'Flashlight timing at the last repair',[
   [0,'switch',570.75,34246,'night',false,['Off after 4.00 s','No Lamplighter hunt'],false],
   [1,'switch',570.75,34246,'night',true,['Still on at 4.00 s','Hunt starts at 4.25 s'],true]
@@ -90,6 +124,7 @@ await sheet(859,'From the campaign tent to dawn',[
   [0,'tent',588.5,35311,'night',false,['Inside the campaign tent','Flashlight off'],false],
   [0,'down',719.75,43186,'dawn',true,['The chain drops','6 AM  /  All three fixed'],false]
 ]);
+}
 const meta=Buffer.from(JSON.stringify(record,null,2)+'\n');keep('record.json',meta);
 eq(readdirSync(out).sort(),['record.json',...record.pictures.map(p=>p.name)].sort());
 console.log('Sheet record SHA-256',sha(meta));

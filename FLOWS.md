@@ -6072,3 +6072,54 @@ The first encode here left the H.264 transfer and primaries unspecified. On a fr
 - The [movie check](tools/lib/last-beam-decode.mjs) compares the recorded path and game events with the turned visit, verifies timestamps, checks the blackout and compares every decoded frame with its own small RGB reference. The movie ends during the game's blackout. The still visits check the return to the title separately. No audio or device speed is measured.
 
 For [R479](kit/mail/lead-988-beam.md#next-check), `node tools/lib/last-beam-sprint.mjs "$game"` computes three forecasts only. It does not drive the browser. Use the 576 s plan for a new visit from the title. Compare its first 34,560 steps to the saved look back, then check the sprint, tent entry, end of the hunt and final report. An input is sent at a boundary, so the first changed movement should be 34,561. Do not replay or replace the original catch to test a new escape.
+
+## Can the guard still reach the tent after looking back?
+
+[Lead 989, R479](kit/mail/lead-989-escape.md) compares a new sprint with the saved catch. Start with the package, environment and variables in [the last repair](#what-happens-if-the-last-repair-stays-lit). Keep the R478 turn, its original visit, the original movie directory and its colour record together. The two new visits start on the title screen. Neither loads game state from the old one.
+
+```bash
+run=$w/beam371
+escape=$w/escape371.json
+clip=$w/motion371
+decoded=$w/decode371.json
+stills=$w/proof281
+route() { node tools/lib/last-beam-escape.mjs "$game" "$visits" "$glance" "$run" "$escape" "$@"; }
+reject() { node tools/lib/last-beam-escape-test.mjs "$game" "$visits" "$glance" "$run" "$escape"; }
+read_clip() { node tools/lib/last-beam-decode.mjs "$run" "$escape" "$clip" "$decoded" --sprint "$@"; }
+fork() { node tools/lib/last-beam-split.mjs "$motion" "$clip" "$run" "$escape" "$decoded"; }
+plates() { node tools/lib/last-beam-sheets.mjs "$run" "$glance" "$escape" "$1" "$stills" --sprint; }
+```
+
+For the saved evidence, check in place. The escape reader recomputes the night with browser arithmetic; it does not visit the museum. The refusal checks change single fields in memory, restore them and check both original records again.
+
+```bash
+audit_pair --verify
+audit_turn --verify
+route --verify
+reject
+playback --verify
+pictures read
+read_clip --verify
+fork
+plates read
+```
+
+Only for a clean reproduction with no existing Preview 04 delivery, choose unused names for the five new outputs directly under `out/work`. Keep the normal disk, one-job and timeout limits. Verify the saved R478 control first. A different ending is a result: keep the visit and investigate it before making any movie or caption.
+
+```bash
+node tools/lib/last-beam-live.mjs "$game" "$run" sprint
+route
+route --verify
+reject
+node tools/lib/last-beam-motion.mjs "$game" "$run" "$escape" "$clip" --sprint
+read_clip
+read_clip --verify
+fork
+plates write
+plates read
+```
+
+- Use the [576 s input plan](tools/lib/last-beam-sprint.mjs), not the earlier two forecasts. The guard has already looked back. The rules read the old pose first. The new keys and mouse motion affect movement 34,561. Compare all common steps, inputs, detections and the final common rules reading before comparing the outcomes.
+- Check the actual head and bulb draw calls and the original RGB patch while facing the pursuer. After turning away, check where the head projects rather than treating a creature behind the player as invisible. Check the tent offer on the last step **before** pressing E. Check the enter movement all the way to the first hidden step, then the search, chain, report and title controls.
+- The movie is a second run, not a sequence of stills. The [observer](tools/lib/last-beam-page.mjs) records every body step, even between pictures. It batches the rest of the night after the last movie frame. Compare complete traces and both endings, not just the part in the movie.
+- Video frames are numbered from zero. Compare the source RGB hashes and small images before encoding; compressed frames in two different movies need not be byte-identical. Verify each movie's own presentation times and decoded pictures separately. Preview 04 sets BT.709 at encode time. Do not use the Preview 03 header repair on it or compare a provenance-marked attachment by file size alone.

@@ -32,6 +32,22 @@ export function patch(p,g){
   return {x,y,centre,amber,inner,hash:sha(b)};
 }
 
+// Reuse the exact pre-JPEG sample for both branches. The JPEG is for
+// viewing: check its registration without treating it as lossless RGB.
+export async function sampleBulb(visit,projection){
+  const {name,body,head,calls}=projection;
+  const p=visit.v.photos.find(p=>p.name===name);
+  const region=p.bulb?patch(p,projection):null;
+  if(region){
+    const rgb=await sharp(readFileSync(join(visit.dir,p.filename))).removeAlpha()
+      .extract({left:region.x-16,top:region.y-16,width:32,height:32}).raw().toBuffer();
+    const original=Buffer.from(p.bulb.data,'base64');eq(rgb.length,original.length);
+    const mae=rgb.reduce((s,n,i)=>s+Math.abs(n-original[i]),0)/rgb.length;
+    assert(mae<10);region.jpegMAE=mae;
+  }
+  return {name,body,head:head.xy,parts:calls,region};
+}
+
 export function turnChecks(late,sample,forward,turned){
   eq(sample.v.id,'glance');
   eq(turned.identity,forward.identity);eq(turned.rig,forward.rig);
@@ -63,16 +79,7 @@ export async function inspect(m,late,sample,forward,browser){
   const patches=[];
   for(const name of nightPhotos){
     const v=turned.projections.find(o=>o.name===name);
-    const p=sample.v.photos.find(p=>p.name===name);
-    const region=p.bulb?patch(p,v):null;
-    if(region){
-      const rgb=await sharp(readFileSync(join(sample.dir,p.filename))).removeAlpha()
-        .extract({left:region.x-16,top:region.y-16,width:32,height:32}).raw().toBuffer();
-      const original=Buffer.from(p.bulb.data,'base64');eq(rgb.length,original.length);
-      const mae=rgb.reduce((s,n,i)=>s+Math.abs(n-original[i]),0)/rgb.length;
-      assert(mae<10);region.jpegMAE=mae;
-    }
-    patches.push({name,body:v.body,head:v.head.xy,parts:v.calls,region});
+    patches.push(await sampleBulb(sample,v));
   }
   console.log('Turned with W+D, D, S+D and S',variation);
   console.log('Motion',JSON.stringify(pass));
