@@ -18,9 +18,9 @@ import {marks,hit,base,photos,samples,leadPhotos} from './statue-restart-route.m
 
 const eq=assert.deepEqual,src='src/creatures/standins.js';
 const serialize=x=>Buffer.from(JSON.stringify(x,null,2)+'\n');
-export function releases(old,trial){
+export function releases(old,trial,from=clearance,to=statueReset){
   const a=inspectBuild(old),b=inspectBuild(trial);
-  eq([a.summary.game,b.summary.game],[clearance.game,statueReset.game]);
+  eq([a.summary.game,b.summary.game],[from.game,to.game]);
   const {git}=b.site;
   eq(git('diff','--name-only','HEAD^','HEAD'),src);
   eq(git('diff','--name-only',a.summary.game,'HEAD','--','src','data','public','config',
@@ -34,7 +34,7 @@ export function releases(old,trial){
 // Each visit reader first validates individual requests against its own
 // package. The script URL and the HTML that names it necessarily change.
 // Network scheduling isn't gameplay: compare sorted sets with multiplicity.
-export function traffic(x,y){
+export function traffic(x,y,from=clearance,to=statueReset){
   const keys=(r,b)=>{
     const {game,served,manifest,files,version,card}=r.identity;
     eq([game,served,manifest,files],[b.game,b.js,b.manifest,b.files]);
@@ -47,9 +47,9 @@ export function traffic(x,y){
       return JSON.stringify(q);
     }).sort()];
   };
-  eq(keys(x,clearance),keys(y,statueReset));
+  eq(keys(x,from),keys(y,to));
 }
-function count(a,b){
+export function count(a,b){
   eq(a.length,1280*720*3);eq(a.length,b.length);
   let n=0,peak=0,x0=1280,x1=-1,y0=720,y1=-1;
   for(let i=0;i<a.length;i+=3){
@@ -63,7 +63,7 @@ function count(a,b){
 }
 // Check both tips relative to the shoulder and their distances from the
 // real camera. Rebuild all sleeve and hand corners on every visible step.
-async function reach(pkg,frames,first){
+export async function reach(pkg,frames,first){
   const a=actorOf((await pkg.site.load(src)).buildCreatures,0);
   const arm=a.parts.filter(p=>/^(hands|arms) [01]$/.test(p.name));
   const indices=arm.flatMap(p=>p.vertices);eq(indices.length,96);

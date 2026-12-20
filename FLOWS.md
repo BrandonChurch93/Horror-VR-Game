@@ -4906,3 +4906,74 @@ node "$control" crouch "$old" "$new" "$w/duck349" "$w/crouch349-new" "$w/duck353
 ```
 
 Read the [controls](tools/lib/statue-reset-control.mjs) as equality tests between releases. Preserve the earlier missing head samples before contact and the interrupted Lamplighter neck tests; neither is fixed by the Statue reset. A passing lens sweep is not a full approach check. Before adoption also run the balance, Film order, player and browser smoke checks and the project gate. Never deploy a trial to run this comparison.
+
+## The Lamplighter after a restart
+
+The [Loading dock check](kit/mail/lead-972-lamp.md) follows a real loss, a return to the title and a new press. The two columns of pictures 808 and 809 are both from the same production game. They compare a second night with a fresh start, not two versions of the code.
+
+The first [walk](tools/lib/lamp-restart-route.mjs) uses seed 11 with the flashlight on. The game chooses seed 12 on the second Enter. A separate page uses seed 12 from load, stays on its title for the first set of display updates and starts at the same absolute time. Seed 11 and seed 12 differ in later wake order. They have the same walk and Lamplighter-first loss. Do not set a new seed on a running night or move either character for the picture.
+
+Use two clean, separately compiled production packages. Check the [release identifiers](tools/lib/comfort-release.mjs) and all 130 files before serving either. The paths here read the original local evidence. For a new run, use empty visit directories and unused output filenames directly under `out/work`. Run one process at a time.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial353
+new=$w/trial354
+before=$w/lamp354
+after=$w/lampTrial354
+first=$w/replay354.json
+second=$w/replayTrial354.json
+cross=$w/cross354.json
+plots=$w/proof264
+node tools/lib/lamp-restart-route.mjs
+node tools/lib/comfort-release.mjs "$old"
+node tools/lib/comfort-release.mjs "$new"
+node tools/lib/lamp-restart-read.mjs "$old" "$before" restart fresh
+node tools/lib/lamp-restart-read.mjs "$new" "$after" restart fresh
+node tools/lib/lamp-restart-check.mjs read "$old" "$before" "$first"
+node tools/lib/lamp-restart-check.mjs strict "$new" "$after" "$second"
+node tools/lib/lamp-reset-release.mjs read "$old" "$new" "$before" "$after" "$first" "$second" "$cross"
+node tools/lib/lamp-restart-pictures.mjs read "$old" "$before" "$first" "$plots"
+```
+
+For new evidence, run this function first, once for each package. Then use `store` once in place of `read` on the release and picture commands above, and recheck every result with the read commands. The stored files are exclusive writes. Do not reuse an old path or regenerate pictures to fix a failed comparison.
+
+```bash
+record_approach() {
+  local package=$1 visits=$2 replay=$3
+  node tools/lib/comfort-release.mjs "$package"
+  node tools/lib/lamp-restart-live.mjs "$package" "$visits" restart
+  node tools/lib/lamp-restart-live.mjs "$package" "$visits" fresh
+  node tools/lib/lamp-restart-read.mjs "$package" "$visits" restart fresh
+  node tools/lib/lamp-restart-check.mjs store "$package" "$visits" "$replay"
+}
+```
+
+- `read` verifies the measurement, including a recorded failure. `strict` tests the game. On the original version it must fail specifically with “Lamplighter restart differs from clean night”. Require all nine checks on the candidate. Do not replace a failed `strict` comparison with `read`.
+- The [page observer](tools/lib/lamp-restart-page.mjs) reads two local angles even while the actor is hidden. It reads submitted world matrices only on actual draws. The title event precedes the reset in the game. Check the rendered title too. Require a real key release and a fresh press, not a repeated keydown. Body inputs count from zero. Samples come after a step. The game rules update less often, so several distinct samples can have the same displayed time.
+- At both seed 12 starts turn off the flashlight on input intervals [2970, 3090) and [3330, 3375). The [reader](tools/lib/lamp-restart-read.mjs) checks 3,391 inputs, 227 rule updates, body and creature traces, actual light states, report, Enter events, requests and full RGB pictures. Compare the 401 scheduled displays, including the changes in image size. There are two earlier startup pictures. These are samples in a flat browser with Quest graphics, not a video, stereo pair or speed test.
+- For each visit, rebuild the page's own beam texture and dust from its opening seed. They do not change when a second night starts. Compare the complete 1280 × 720 pictures across pages with the flashlight **off**. With it on, require exact pixels only between matching page seeds across releases. Never explain a changed pose by the dust or equate a projected mask with actual lighting.
+- The [pose and image comparison](tools/lib/lamp-restart-check.mjs) separates the skull, lower jaw in skull coordinates, bulb, light target, light direction and screen colours. The [release comparison](tools/lib/lamp-reset-release.mjs) also replays each rotation separately on a copy of the original model. That is a geometry test only. The actual changed pixels come from the independently compiled games. Preserve every fresh-page picture, the first loss and the second lunge through black.
+- [Pictures 808–810](tools/lib/lamp-restart-pictures.mjs) use native-width views and identical rectangles on both sides. The enlargements are nearest-neighbour, with no change to exposure. The last picture shows the flashlight returning and contact. It is not a restart comparison.
+
+### Guarding the other catches after a lamp change
+
+The optional `--lamp` flag on the [earlier controls](tools/lib/statue-reset-control.mjs) selects the two Lamplighter releases. Without it, the older Statue comparison must still detect the 12 carried neck turns. With it, require those 12 to clear, keep the two already neutral controls and match all nine catch motions, jaw shapes and clean starts. Run the same eye sweeps, standing walk and three crouches as in [the previous release](#keeping-the-other-catches-intact). Keep the original sparse flat view and the missing head samples separate from the near-plane checks.
+
+For `--lamp statue`, record a new [Statue restart and fresh start](#the-statue-after-a-restart) using the candidate. Compare the full pair to the previous good pair. This mode allows no pose or pixel changes, including those before waking. Do not substitute the earlier negative control for either good run.
+
+Read the checks individually, after their inputs exist. A missing input is an unfinished test, not a pass. Here `old` is the accepted Statue reset and `new` is the isolated Lamplighter reset, as defined in the Loading dock check.
+
+```bash
+control=tools/lib/statue-reset-control.mjs
+node "$control" --lamp motion "$old" "$new"
+node "$control" --lamp grid "$old" "$new" "$w/clear353.json" "$w/clear354.json" "$w/clear353-standing.json" "$w/clear354-standing.json"
+node tools/lib/statue-restart-read.mjs "$new" "$w/probe354" restart fresh
+node tools/lib/statue-restart-check.mjs strict "$new" "$w/probe354" "$w/statue354.json"
+node "$control" --lamp statue "$old" "$new" "$w/probe353" "$w/probe354"
+node "$control" --lamp standing "$old" "$new" "$w/jaw353" "$w/jaw354"
+node "$control" --lamp crouch "$old" "$new" "$w/duck353" "$w/crouch353" "$w/duck354" "$w/crouch354"
+```
+
+Keep the old failures reproducible too. The original motion comparison must still find the two neck turns carried into 12 of 14 interrupted starts. The earlier [Statue comparison](#checking-the-statue-reset-in-both-releases) must still find its original unlit difference and its correction. Neither relies on the new release. Follow the player, balance, Film and smoke checks separately. A scripted flat comparison cannot certify a physical headset.

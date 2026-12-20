@@ -271,8 +271,18 @@ export const statueReset={
   "manifest": "14165de840b517131c2a48c35e746b72ca90ae973239f739d56c6f21815514e3",
   "files": 130
 };
+// R474. A separate trial for the two Lamplighter neck turns left by a catch.
+export const lampReset={
+  "game": "0cf0e573647b6b3b2fb67d141708b6f7a016b5af",
+  "tree": "703b3d5dfea170b218a4f70c751a8f2d21b143ca",
+  "js": "cf016b525e34c81cfe79a131fa50408e0fd0374010ae6fa144cf6b2e0323e65f",
+  "asset": "assets/index-C8LIHvnr.js",
+  "html": "fef9bbd80ef453ebf94ee0d8fc992800c286801d5298648a372523265e6f55be",
+  "manifest": "ce282e7051338a0036165b38f8371af15a2b173c443376d676ac9d29c35b727a",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

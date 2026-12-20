@@ -1,10 +1,12 @@
 // R474. Keep earlier creature corrections under test without applying
 // their original approval logic to a different change.
-// node tools/lib/statue-reset-control.mjs grid|motion|standing|crouch OLD NEW ...
+// node tools/lib/statue-reset-control.mjs [--lamp] grid|motion|standing|crouch|statue OLD NEW ...
 import assert from 'node:assert/strict';
 import {readFileSync as read} from 'node:fs';
 import {dirname,resolve} from 'node:path';
-import {releases,traffic} from './statue-reset-release.mjs';
+import {releases,traffic,reach} from './statue-reset-release.mjs';
+import {statueReset,lampReset} from './comfort-release.mjs';
+import {comparison as statueVisits} from './statue-restart-check.mjs';
 import {sha,digest} from './locker-night.mjs';
 import {cast,hz,keySteps} from './catch-routes.mjs';
 import {visit} from './lamp-jaw-read.mjs';
@@ -13,15 +15,17 @@ import {replay} from './lamp-jaw-reset.mjs';
 import {hit,modes} from './lamp-jaw-route.mjs';
 import {readSet,keys} from './lamp-clear-check.mjs';
 
-const [mode,old,trial,...args]=process.argv.slice(2),eq=assert.deepEqual;
+const lamp=process.argv[2]==='--lamp',pair=lamp?[statueReset,lampReset]:[];
+const [mode,old,trial,...args]=process.argv.slice(lamp?3:2),eq=assert.deepEqual;
 const counts={grid:4,motion:0,standing:2,crouch:4};
+if(lamp)counts.statue=2;
 assert(Object.hasOwn(counts,mode));eq(args.length,counts[mode]);
 for(const p of [old,trial,...args])eq(dirname(resolve(p)),resolve('out/work'));
-const {a,b}=releases(old,trial);
+const {a,b}=releases(old,trial,...pair);
 const report=[];
 function matching(x,y){
   const {key}=x.r;
-  traffic(x.r,y.r);
+  traffic(x.r,y.r,...pair);
   const model=({identity,requests,photos,...facts})=>facts;
   eq(digest(model(x.r)),digest(model(y.r)),key+' route or pose');
   const strip=({archive,identity,game,...rest})=>rest;
@@ -55,7 +59,21 @@ if(mode==='grid'){
 }
 if(mode==='motion'){
   const x=await replay(a),y=await replay(b);
-  eq(x,y);eq(y.cases.length,9);
+  // Only the two turns retained by the *older* rig may change, and
+  // only after reset. This includes the unmodified jaw at every lunge.
+  const stale=x.after.filter(t=>t.changed);
+  eq(stale.length,12);assert(stale.every(t=>t.changed===hz&&t.carried&&!t.other));
+  if(lamp){
+    const after=x.after.map(t=>{
+      if(!t.changed){eq(t.k,0);return t;}
+      assert(t.turns.some(v=>v!==0)&&t.mm>0&&t.last>0);
+      return {...t,changed:0,last:0,carried:false,other:true,mm:0};
+    });
+    eq(y,{...x,after});
+    assert(y.after.every(t=>t.other&&t.changed===0));
+    console.log('Changed reset only',digest(x),digest(y),'stale neck',stale.length,'to',0);
+  }else eq(x,y);
+  eq(y.cases.length,9);
   for(const who of cast){
     const set=y.cases.filter(c=>c.who===who);
     eq(set.length,3);
@@ -64,12 +82,38 @@ if(mode==='motion'){
   const jaw=y.cases.find(c=>c.seed===7);
   eq(jaw.frames.shapes,66);assert(y.idle.opening[0]>0);
   eq(y.after.length,14);assert(y.after.every(t=>t.reset&&t.shape));
-  // The Lamplighter neck is a separate defect. Preserve the negative
-  // result for this revision; never report that jaw reset solves it.
-  const stale=y.after.filter(t=>t.changed);
-  eq(stale.length,12);assert(stale.every(t=>t.changed===hz&&t.carried));
-  console.log('Unchanged model replays',digest(y),'interruptions',y.after.length,'stale neck',stale.length);
+  console.log('Unchanged model replays',digest(y),'interruptions',y.after.length,'stale neck',y.after.filter(t=>t.changed).length);
+  if(lamp)report.push(digest(x));
   report.push(digest(y));
+}
+if(mode==='statue'){
+  // A Lamp change is not allowed the differences which were required
+  // to fix the Statue. Compare two already-correct runs with no waivers
+  // for hidden joints, the title, or any subsequent movement.
+  const l=await statueVisits(a,args[0]),r=await statueVisits(b,args[1]);
+  const facts=({identity,records,...rest})=>rest;
+  eq(facts(l.result),facts(r.result));
+  eq(r.result.checks,{arms:true,asleep:true,moving:true,moonlight:true,unlitMotion:true});
+  eq(r.result.carry,[]);
+  for(const key of ['restart','fresh']){
+    const before=l[key],after=r[key];
+    traffic(before.r,after.r,...pair);
+    const state=({identity,requests,photos,...v})=>digest(v);
+    eq(state(before.r),state(after.r),key+' Statue observations');
+    const record=({archive,...rest})=>rest;
+    eq(record(before.record),record(after.record));
+    const images=Object.keys(before.images);
+    eq(images.length,key==='restart'?13:10);eq(images,Object.keys(after.images));
+    for(const id of images)assert(before.images[id].equals(after.images[id]),key+' '+id);
+    const row={key,archives:[before.record.archive,after.record.archive],screens:images.length,
+      state:state(after.r),record:digest(record(after.record))};
+    console.log('Unchanged Statue night',JSON.stringify(row));report.push(row);
+  }
+  const arms=async(pkg,{restart:{r}})=>[
+    await reach(pkg,r.prior.frames,true),await reach(pkg,r.frames,false)
+  ];
+  const measures=await arms(a,l);eq(measures,await arms(b,r));
+  console.log('Unchanged Statue reach',JSON.stringify(measures));report.push(measures);
 }
 if(mode==='standing'){
   for(const key of modes){
