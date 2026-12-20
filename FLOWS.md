@@ -5940,3 +5940,68 @@ pictures read
 Without the earlier walks, leave the last argument to `read_eyes` absent on **both** calls. [The reader](tools/lib/grip-relay-eyes.mjs) still checks the route, game identity, rules history, button values, body and beam separately, the held and released images and the two F presses. To include the earlier walks, pass `"$w/edge340"` on both calls. The archived result and the portable result for the same visits differ only in the three archive identifiers.
 
 [The picture builder](tools/lib/grip-relay-sheets.mjs) compares the signed change of each RGB channel in both hand assignments before cropping or JPEG compression. It requires the native held and released frames to match, not the full views from different hands. The grip marker and the grip name move with the free hand. These labels are not a signal from the flashlight.
+
+## What does the headset speed test promise?
+
+[Lead 987, R467](kit/mail/lead-987-intro.md) checks the words before the test starts. A target rate is not a measurement. The ordinary test cuts from one fixed view to the next under black. The developer comparison moves the view automatically and needs its own warning. Neither route is the player's way of moving through the game.
+
+Run from the repository root in Bash, one operation at a time with the normal job and free-space limits. Use the tools in this revision against two separate clean checkouts under `out/work`. Build the actual VR commits, not a later records or merge commit with a different embedded stamp. Use the locked dependencies and only tracked public files. Neither package has the optional local Film textures or the all-pairs distance table. Do not regenerate evidence in place.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial361
+new=$w/trial369
+test "$(git -C "$old" rev-parse HEAD)" = 1ab14c94985096b6dee5687749739d462f3de04c
+test "$(git -C "$new" rev-parse HEAD)" = 2c933e753ff86414a99db8c0cdd0d94e9ebc8b7d
+for game in "$old" "$new"; do
+  node tools/lib/comfort-release.mjs "$game"
+  node tools/lib/probe-laps.mjs "$game"
+  node tools/lib/probe-stops.mjs "$game"
+done
+before=$w/board369-control
+after=$w/board369-test
+first=$w/short369-control.json
+second=$w/short369-test.json
+report=$w/intro369.json
+sheets=$w/proof279
+compare_intro() {
+  node tools/lib/probe-intro-check.mjs "$old" "$new" "$before" "$after" "$first" "$second" "$report" "$1"
+}
+show_intro() {
+  node tools/lib/probe-intro-sheets.mjs "$before" "$after" "$report" "$1" "$sheets"
+}
+```
+
+With the saved visits, check both independent timing records first. The [timing reader](tools/lib/probe-headset-read.mjs) recomputes lap intervals and checks that the text after leaving VR is the headset result. The pictures also require Sharp, ImageMagick and DejaVu Sans.
+
+```bash
+node tools/lib/probe-headset-read.mjs "$old" "$before" "$first" --read
+node tools/lib/probe-headset-read.mjs "$new" "$after" "$second" --read
+compare_intro read
+show_intro read
+```
+
+To collect missing evidence, choose unused output names for the affected visits and derived reports. Use Chromium with the locked IWER emulator and the loopback harness. Keep existing recordings intact. Run the timed test without reading pixels during either lap. Then collect the opening at normal length, the moving comparison and a different short visit with blocking reads in both eyes.
+
+```bash
+record_intro() {
+  node tools/lib/probe-headset.mjs "$1" "$2"
+  node tools/lib/probe-headset-read.mjs "$1" "$2" "$3" --make
+  node tools/lib/probe-headset-read.mjs "$1" "$2" "$3" --read
+  for part in normal glide cuts; do
+    node tools/lib/probe-intro.mjs "$1" "$2" "$part"
+  done
+}
+# Use only for absent visits, after choosing fresh output paths.
+record_intro "$old" "$before" "$first"
+record_intro "$new" "$after" "$second"
+compare_intro write
+compare_intro read
+show_intro write
+show_intro read
+```
+
+- On the [normal visit](tools/lib/probe-intro.mjs), hold both triggers, release just the right one, then release both. Stop at the instructions. The [reader](tools/lib/probe-intro-check.mjs) separately exercises the production selector and fade calculation on all 3,600 scheduled frames from each source. This is not a full browser or hardware run.
+- In the two shorter visual visits, pull the left trigger deliberately. Check the controller values, every recorded pose, both eye buffers, the rise from black, the result screen and the text on the page. The timed visit uses the right trigger. Do not compare elapsed times from blocking pixel reads with the timed visit.
+- Compare decoded pixels, not the compressed files. For the normal view show complete eyes; for the detail keep the full changed area of each eye and double it without smoothing. The labels in the [sheets](tools/lib/probe-intro-sheets.mjs) sit outside the game. The optional zero-black override and physical headset comfort are not tested here.

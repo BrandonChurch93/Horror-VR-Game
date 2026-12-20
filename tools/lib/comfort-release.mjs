@@ -341,8 +341,18 @@ export const exitPair={
   "manifest": "40ed1d0d45c88bdf1f79ac24ad07e34162952034cc82c27de0064b449d0489b4",
   "files": 130
 };
+// Lead 987. R467: speed test instructions only; keep the older board as a control.
+export const introGame={
+  "game": "2c933e753ff86414a99db8c0cdd0d94e9ebc8b7d",
+  "tree": "de2d0d124f377889e7bf4cbf436533475ab5aa27",
+  "js": "e10ca170e327df5cdeaeb3f96534cd82b963af5495f2ed0b92414cf19dca5e77",
+  "asset": "assets/index-B96SBDFc.js",
+  "html": "f34f4dbc046b7233d92d94694390e8f755c79eb3673c307f5f18505dc47304b1",
+  "manifest": "f1b1775111d01fc4f5476daaee4d08978d259dac8189f6d2dbf808ce968c6986",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn,exitTrial,exitPair].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn,exitTrial,exitPair,introGame].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
