@@ -6784,3 +6784,35 @@ node tools/lib/floor-stills.mjs "$game" "$dock" "$drops" "$report" read "$pictur
 ```
 
 The optional `node tools/lib/floor-replay.mjs --encode "$drops"` prints the four new controller sequences. The [comparison](tools/lib/floor-check.mjs) checks both members of each pair and the first free step separately. The [adverse cases](tools/lib/floor-test.mjs) include a separate wall throw, a stale grip, a premature pickup, a duplicated eye, an exact-limit miss and the old false landing. The [picture assembly](tools/lib/floor-stills.mjs) keeps the exposure fixed. Compare the two lower regions in picture 907 without moving the crop. [Pixel counts](tools/lib/dock-throw-pixels.mjs) include shadows and are not measures of whether someone can recognize the objects.
+
+## Can the guard break the jar and get under the van?
+
+MEASURED: [the Loading dock comparison](kit/mail/lead-1002-diversion.md#the-race-to-the-van) runs in Node against this revision's game modules. It does not draw the chase. Use the locked dependencies in the lead checkout. Run the commands one at a time.
+
+```sh
+node tools/lib/dock-diversion.mjs
+node tools/lib/dock-diversion.mjs
+```
+
+Both runs must end with `Paired controller routes 6 50a5311e5e18e6b8e997dfca506ff6fe7db8179664b05e74f17d4c083f6ad9ac` on the tested sources. Inspect each `Dock Listener` row. A null outcome means the route reached its time limit without a catch, not a win. Times in the event lists are seconds since midnight in the game. The first two entries of `walk` give the number of sprint and full-tilt walking steps. The rest of the same 7.1 m line is at sneak speed. A null walk means no attempt to move or hide.
+
+The [runner](tools/lib/dock-diversion.mjs) starts with the [recorded swing or closed grip](tools/lib/dock-throw-inputs.json). It repeats the still controller reading at step 1080 for 36 seconds. It does not set the clock. The head lowers and the left hand reaches for the van after the last stick input. A free hand squeezes the grip. An occupied hand presses the trigger. Check the game prompt and the single entry request, not just the guard's final coordinates. The comparison ends at the first catch or the end of the common interval. The guard's track must agree throughout. The only allowed change at the rules input is one throw at index 221. A second night simulation replays the same inputs to report what the Listener heard. It must match the game's patrol state on every rules read.
+
+### Compare the hands and impacts
+
+Use the six checked [visits and audit](#recheck-both-eyes-and-the-failure-cases). These are from the earlier, undelayed approaches. They do not show the Listener. Keep the original exposure. Run `write` only for a new empty destination. To verify a retained pair, use just `read`.
+
+```sh
+dock=out/work/dock382-match
+drops=out/work/floor383
+audit=out/work/audit383.json
+pair=out/work/proof294
+node tools/lib/release-pairs.mjs "$dock" "$drops" "$audit" write "$pair"
+node tools/lib/release-pairs.mjs "$dock" "$drops" "$audit" read "$pair"
+```
+
+[Picture 908](kit/mail/lead-1002-diversion.md#what-the-pictures-show) compares matching hand positions. Picture 909 compares the same crop at a sampled airborne height and at first contact. Only the jar views in 909 are consecutive steps. Do not equate a sampled floor reading with the first contact step.
+
+### Keep the new VR test separate
+
+The [reviewed candidate](kit/mail/lead-1002-diversion.md#which-test-to-run) is local and unmerged. It is not the copy of `tools/xrtest.mjs` on this branch. For a fresh check use its verified source bundle, exact tree, locked dependencies and production build in isolation. Follow [the three-part procedure](#produce-the-three-reports) on that one checkout, substituting its revision, fresh shot paths and output directories. Do not mix reports. In this run the lead's checkout is `out/work/trial384`. The locked launcher checks `out/work/ready384.qa`, validates the sparse index and the served build, and refuses to overwrite reports or pictures. Keep each exit and use [the parts reader](tools/lib/xr-parts-read.mjs) against that checkout. A prefix can report progress only. [The older probe reader](tools/lib/xr-probe-read.mjs) is pinned to a different revision. Check the new probe on its own merits before any verdict.
