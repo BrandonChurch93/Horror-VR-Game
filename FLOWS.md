@@ -5175,3 +5175,85 @@ The [projection check](tools/lib/listener-ear-check.mjs) uses actual submitted p
 The [second check](tools/lib/listener-ear-pair.mjs) reads the lossless pictures. At each sampled ear location it counts changed RGB triplets and the largest square with a difference in RGB sums greater than nine. It also compares the complete approach frame and black frame byte for byte. A projected sliver does not prove that a player can recognise an ear.
 
 The [extra stereo run](tools/lib/listener-ear-gaps.mjs) changes only the capture schedule. Match all 91 records apart from framebuffer readbacks. Require the same pixels at +27 and black, then check the inner edges at +28, +33, +65, +66 and +67. This check is specific to the rejected trial; it must not become a condition that a future correction also fails. Inspect the full [picture sheets](tools/lib/listener-ear-pictures.mjs). Keep the [interruption and motion checks](tools/lib/listener-ear-rig.mjs) separate from the [earlier restart test](#the-listener-after-a-restart). Night 204 failed before release testing. No lead clearance grid, balance, office client, Film or smoke result is claimed for it.
+
+## Holding a VR button through a controller interruption
+
+[Lead 976](kit/mail/lead-976-controls.md) checks R473 from the game's actual Settings board, a night in the Security office and separate title visits. The controls are sent to the headset emulator, never straight to the game. The test is not a headset speed or comfort measurement. Use the [pinned production packages](tools/lib/comfort-release.mjs), not a development server. Night 203 is the playable build. The correction, VR 261, is a local trial with parent `abbffa38`. Only that trial needs the preserved `out/work/incoming358-vr/xr-92-held-return-source.bundle`. Its [identifiers](kit/mail/lead-976-controls.md#reproduction-record) are not instructions to merge it.
+
+### Check the preserved sessions
+
+Run from the repository root in Bash, one job at a time, with the free-space and time checks for this build. The script paths below are relative to the root, not the two isolated production checkouts. Keep the two sets of archives together, including every lossless base and difference file. The shared image bytes are read-only. No need for a browser to recheck the records.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial356
+new=$w/trial358
+before=$w/held358-203
+after=$w/held358-261
+first=$w/held358.json
+second=$w/held358-261.json
+cross=$w/paired358.json
+plates=$w/proof268
+audit=tools/lib/held-audit.mjs
+pair=tools/lib/held-pair.mjs
+pictures=tools/lib/held-pictures.mjs
+for game in "$old" "$new"; do node tools/lib/comfort-release.mjs "$game"; done
+node "$audit" "$old" "$before" read "$first" --witness
+if reason=$(node "$audit" "$old" "$before" read "$first" 2>&1); then
+  echo "The faulty build passed the correction test" >&2
+  exit 1
+else
+  test "$?" = 1
+  grep -Fxq 'AssertionError [ERR_ASSERTION]: left-gone-back row' <<<"$reason"
+fi
+node "$audit" "$new" "$after" read "$second"
+node "$pair" "$old" "$before" "$first" "$new" "$after" "$second" read "$cross"
+node "$pictures" read "$old" "$before" "$first" "$plates"
+```
+
+The default requires no extra selection, no lost camera feed and no unrequested start. Only the exact old release can use `--witness`, which requires all three observed faults. A different failure is not confirmation. The [reader](tools/lib/held-read.mjs) checks the entry script, every local request, controller list, menu focus, physical buttons and poses, clock and eye readbacks. The [behaviour check](tools/lib/held-check.mjs) separately follows the active value, saved value, painted words, tablet motion, chosen feed and whether a night really began. The pair check matches the command, side and display before comparing the two sets of pixels.
+
+### Record another comparison
+
+Keep the checkouts, tools and shell settings above. Use unused names directly under `out/work`. Do not overwrite or patch an old visit. These checks run in local Chromium with IWER installed, using a new context per visit, seed 83, Quest graphics, sound off, and two 640 × 640 eyes. Run the tape without changing the poses, dither, display count or clock. To measure only the control, stop after writing its witness.
+
+```bash
+before=$w/heldControlRepeat
+after=$w/heldTrialRepeat
+first=$before.json
+second=$after.json
+cross=$w/heldPairRepeat.json
+plates=$w/heldPicturesRepeat
+live=tools/lib/held-live.mjs
+for path in "$first" "$second" "$cross" "$plates"; do test ! -e "$path"; done
+tape() {
+  local game=$1 prefix=$2 control=${3-} id hand mode suffix
+  local -a args
+  id=$(git -C "$game" rev-parse HEAD)
+  for hand in right left; do
+    for mode in play double opposite; do
+      suffix=-$hand
+      if [[ "$mode" != play ]]; then suffix=$suffix-$mode; fi
+      test ! -e "$prefix$suffix"
+      args=()
+      if [[ -n "$control" ]]; then args+=("$control$suffix"); fi
+      node "$live" "$game" "$id" "$hand" "$prefix$suffix" "$mode" "${args[@]}"
+    done
+  done
+}
+tape "$old" "$before"
+node "$audit" "$old" "$before" write "$first" --witness
+tape "$new" "$after" "$before"
+node "$audit" "$new" "$after" write "$second"
+node "$pair" "$old" "$before" "$first" "$new" "$after" "$second" write "$cross"
+node "$pictures" store "$old" "$before" "$first" "$plates"
+```
+
+The picture command rebuilds the four original comparisons in an unused proof directory. It does not allocate new status numbers. Check those outputs again using the read commands with the new variables. A trial image is captured independently before a byte-identical copy can share storage. When the trigger causes an early night, the two visits no longer represent the same moment of play. Compare their common input and the first step of each night separately.
+
+In [the tape](tools/lib/held-controls.mjs), `play` changes the turn setting with each physical trigger, then raises the tablet with X or A, advances to Camera 4 using Y or B and repeats the comparisons with the tablet button. The gap can be an ordinary hold, a missing pose with live buttons, a missing controller returning released or held, or menu focus. `double` repeats the Settings selection with the free hand and keeps it down through two blurred displays. `opposite` uses the flashlight hand. Both paused displays have zero body steps. Check for a full 60 steps of continued hold before releasing once and pulling again. A single released sample must suffice even when there is no body step.
+
+The final office view is not evidence of when the game started. After the free-hand pull, both games show the same stationary office even though they are at steps 120 and 60. After the flashlight-hand pull, the earlier start leaves the light off and the new start leaves it on. The comparison checks the states and pictures separately on each side.
+
+Before release, also repeat [the flashlight check](#returning-to-a-flashlight-without-another-press-lead-964) in the candidate, including a normal trigger start with the flashlight hand. Passing the Settings and camera tapes alone is not a release decision.

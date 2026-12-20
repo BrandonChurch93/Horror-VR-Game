@@ -301,8 +301,18 @@ export const listenerEars={
   "manifest": "9d49ee7b1f3d37fc9c3f9fd34200787bfdbbc94d5324e1ee31dcc7116ebc6e35",
   "files": 130
 };
+// R473. Only the input sampler differs from the playable game.
+export const heldReturn={
+  "game": "b3425757d19f58f2aea04aa80298b4999976ed7f",
+  "tree": "10056c7316196d64e7664ae345ac1ac82cd7d8c6",
+  "js": "c3f921f5add3f56ddb4411f12ad1486ebb4353544997b433396585ce6601ce14",
+  "asset": "assets/index-Uj9Yucr9.js",
+  "html": "8d13ba51bd66c43cd400654d7b92c8588a7d25fa9e377d3ec94f37c9000f9649",
+  "manifest": "7853bec8362f72d015514439de47beea69ff982de0155f30ac97d87092ee1e8b",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }
