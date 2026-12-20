@@ -5732,3 +5732,70 @@ for mode in write read; do sheets "$mode"; done
 ```
 
 The extra 60 body steps occur after the original 149 mm stop. The head rotates and translates in tracking space. The controller stays at the same tracking position, then finishes the push after the head returns. Check release and the return to free movement. These are not stick-turn trials, headset performance tests or permission to republish the numbered pictures.
+
+## Did a real pull or a stick turn open the gallery curtain?
+
+[Lead 984](kit/mail/lead-984-curtain.md) checks the accepted VR 262 game, not a curtain or lettering trial. Start with the two [lead 942 visits](#hiding-with-a-tracked-grip-lead-942) under `eyes324-a`, the recorded walk and the accepted [stick fix](#checking-the-other-controls-after-the-stick-fix). The historical pictures do not cover the same events. In the original deliberate visit, `out-short-by-mm` is a near miss, not the successful pull. In the original turn, `out-cross` is the request. Keep both archives untouched.
+
+From the project root, run one job at a time. Use the normal free-space check, clock and job limit before each command. These are local workspace paths. The source in `tools/lib` contains the recorded identities. The controls use the original game in `clean311-a`, and the fresh visits use the VR 262 game in `trial361`. Do not rebuild either with a different script, edit their hard links, take over a partial recording or replace a missing receipt with a file of the same name.
+
+```bash
+set -euo pipefail
+w=out/work
+prior=$w/clean311-a
+game=$w/trial361
+walk=$w/walk315-b.json
+bank=$w/eyes324-a
+root=$w/curtain366
+witness=$w/curtain366.json
+pass=$w/pass366.json
+sheets=$w/proof276
+recorder=tools/lib/curtain-exit.mjs
+test "$(git -C "$game" rev-parse HEAD)" = 1ab14c94985096b6dee5687749739d462f3de04c
+node "$recorder" "$prior" "$walk" --history "$bank"
+node "$recorder" "$game" "$walk" --plan
+check() {
+  node tools/lib/curtain-read.mjs "$prior" "$game" "$walk" "$bank" "$root" "$@"
+}
+pictures() {
+  node tools/lib/curtain-sheets.mjs "$root" "$witness" "$1" "$sheets"
+}
+strict() {
+  local rc=0
+  test ! -e "$pass"
+  check write "$pass" || rc=$?
+  test "$rc" = 2
+  test ! -e "$pass"
+}
+```
+
+Read existing evidence first. The ordinary check must print both R425 and R463, exit 2 and leave no pass on this version. Any other error, including an assertion about a camera, test command, old release or image, is a replay error, not evidence of either defect. Only `--witness` can store the known failure. Reading it compares a full reconstruction, byte for byte.
+
+```bash
+strict
+check read "$witness" --witness
+pictures read
+```
+
+If an entire fresh pair must be collected elsewhere, start with the same historical records and two pinned packages. Set new, absent destinations directly under `out/work`. Record each missing visit once. The CWD must be the project root. The browser needs XR emulation, the existing IWER, WebGL2 and the original software renderer for comparisons. The game starts muted, with the Quest graphics setting, left flashlight, right free hand, seed 3 and normal stick movement. It walks from the desk; the player, night, hands, visibility and target are not teleported or rewritten. The extra observer records the meshes at draw time, not a modified game.
+
+```bash
+root=$w/curtain-fresh
+witness=$w/curtain-fresh.json
+pass=$w/curtain-fresh-pass.json
+sheets=$w/curtain-fresh-pictures
+for f in "$root" "$witness" "$pass" "$sheets"; do test ! -e "$f"; done
+for kind in picture turn; do
+  test "$(df -Pk . | awk 'END{print $4}')" -gt 2117632
+  node "$recorder" "$game" "$walk" "$root" "$kind"
+done
+strict
+check write "$witness" --witness
+check read "$witness" --witness
+pictures write
+pictures read
+```
+
+`curtain-actions.mjs` checks the controller in tracking space, moves it through the current input rotation and independently checks the prior rotation used to draw the view. It follows the request, rule update, first free step and later clear view separately. `curtain-read.mjs` checks each eye's actual camera, projected handle, instruction draw, two text lines, clearance below the opening and contact with the handle. Only changed squares wholly inside the handle count toward contact. Pale text is a subset of those squares. A bounding box alone is not evidence of either. A monitor start check is not a substitute for this replay.
+
+The JPGs use ImageMagick with DejaVu Sans for the headings, and Sharp for assembly. They reproduce the contents of 847–850. Do not issue those numbers again. Compare the saved view in each eye, not just the printed measurements. A changed build needs its own controls; the witness is specific to these two visits, not a pass condition for a correction.
