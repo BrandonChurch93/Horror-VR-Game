@@ -5799,3 +5799,69 @@ pictures read
 `curtain-actions.mjs` checks the controller in tracking space, moves it through the current input rotation and independently checks the prior rotation used to draw the view. It follows the request, rule update, first free step and later clear view separately. `curtain-read.mjs` checks each eye's actual camera, projected handle, instruction draw, two text lines, clearance below the opening and contact with the handle. Only changed squares wholly inside the handle count toward contact. Pale text is a subset of those squares. A bounding box alone is not evidence of either. A monitor start check is not a substitute for this replay.
 
 The JPGs use ImageMagick with DejaVu Sans for the headings, and Sharp for assembly. They reproduce the contents of 847–850. Do not issue those numbers again. Compare the saved view in each eye, not just the printed measurements. A changed build needs its own controls; the witness is specific to these two visits, not a pass condition for a correction.
+
+## Which locker words cross the desk light?
+
+[Lead 985](kit/mail/lead-985-desk.md) checks the invitation that appears after the guard has left the Security office locker. This is not the [push to get out](#does-the-exit-text-cover-the-office-locker-handle). The exit363 hand paths include releasing and taking the edge again. On that path step 496 is free, but the fade is still at 17/18. Compare the two settled views at 526. The shorter, earlier left-hand route was already clear at 496.
+
+Use the same [VR 262 package](#checking-the-other-controls-after-the-stick-fix), original walk and both exit363 archives. Run from the project root under the normal job and space guards, one operation at a time. Existing paths are local working records, not a request to overwrite them. Do not rebuild a differently named entry script, edit a shared image or change a hash to fit a new file.
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial361
+walk=$w/walk315-b.json
+bank=$w/exit363
+root=$w/desk367
+witness=$w/desk367.json
+pass=$w/pass367.json
+sheets=$w/proof277
+recorder=tools/lib/desk-live.mjs
+test "$(git -C "$game" rev-parse HEAD)" = 1ab14c94985096b6dee5687749739d462f3de04c
+node "$recorder" "$game" "$walk" --plan
+check() {
+  node tools/lib/desk-read.mjs "$game" "$walk" "$bank" "$root" "$@"
+}
+pictures() {
+  node tools/lib/desk-sheets.mjs "$root" "$witness" "$1" "$sheets"
+}
+strict() {
+  local rc=0
+  test ! -e "$pass"
+  check write "$pass" || rc=$?
+  test "$rc" = 2
+  test ! -e "$pass"
+}
+```
+
+Read existing evidence first. On this package the ordinary check must say “R463: desk and prompt are not separated. No pass written.” and return 2. A validation error, a missing file or an unexpected exit is not that result. The explicit witness path stores contact without making a judgement about the legibility of words in a headset.
+
+```bash
+strict
+check read "$witness" --witness
+pictures read
+```
+
+Only for a new pair, keep both old archives and use unused, single-level names under `out/work`. The local game starts on seed 1 with Quest graphics, sound off and the flashlight assigned to the hand opposite the grip. Keep the original IWER Quest 3 profile and software renderer for the exact pixel comparison. Complete one hand before starting the other. Do not repeat a completed visit if a later step fails.
+
+```bash
+root=$w/desk-fresh
+witness=$w/desk-fresh.json
+pass=$w/desk-fresh-pass.json
+sheets=$w/desk-fresh-pictures
+for f in "$root" "$witness" "$pass" "$sheets"; do test ! -e "$f"; done
+for hand in left right; do
+  test "$(df -Pk . | awk 'END{print $4}')" -gt 2117632
+  node "$recorder" "$game" "$walk" "$root" "$hand"
+  cmp "$bank/escape-$hand/out-settle.png" "$root/desk-$hand/out-settle.png"
+done
+strict
+check write "$witness" --witness
+check read "$witness" --witness
+pictures write
+pictures read
+```
+
+[The recorder](tools/lib/desk-live.mjs) observes the two active desk triangles in the joined unlit mesh and the actual prompt canvas. [The pixel check](tools/lib/desk-pixels.mjs) uses the camera for each eye, the corners in the served room and colour changes at the two draws. Count only changed prompt pixels whose whole square is inside the strip, that changed at the joined draw and still had that same RGB just before the prompt. Report edge squares separately. Neither the size of a text box nor the colour of the final pixel alone proves this sequence.
+
+[The reader](tools/lib/desk-read.mjs) compares each walk with its archived input and output, checks both draws again while holding the same step, and tries altered copies of the evidence. Removing the desk's contribution or overwriting it before the text draw must take contact to zero without moving the strip or the words. [The sheet maker](tools/lib/desk-sheets.mjs) reconstructs only the recorded pre-prompt pixels. It requires the two grips to have identical backgrounds in each crop before showing one shared background for that eye. Do not count from the JPEGs.
