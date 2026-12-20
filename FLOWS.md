@@ -6945,3 +6945,32 @@ node tools/lib/van-xr-motion.mjs "$modules" "$pairs"
 The second and third commands need the exact modules. The last two tests of the proposal using `"$pairs"` need the six original controller comparisons. The uniform samples on the plane are not eye pixels. Use the separate count of projected pixel centres for the square 320 × 320 eye, and keep soft edges separate from the central pane.
 
 The [moving check](kit/mail/lead-1005-opening.md#the-moving-listener) steps the normal controller route. It takes the first front-facing stand-in triangle along each candidate ray and tests the static dock in front of it, then both versions of the hiding interior. Do not splice either optical control into the [two original compiled visits](#record-the-run-to-the-van). Require those first, before a separate look to the right in the original and proposed game. Only actual eye images and a check without the stand-in can settle what was drawn. Keep hand overlap, floor leaks, prompts, lean limits, fading, getting out and neighbouring hides in that comparison.
+
+## Check the three normal catches
+
+Use the isolated [R492 test](kit/mail/lead-1006-catches.md#which-run-counts). Its first report is from the original part 1 visit. The first part 2 visit stopped at the disk guard, with pictures but **no report**. Keep it in `384second` for diagnosis. Only the replacement in `384secondAgain` can supply the second report. Borrow neither results nor pictures. Compare finished recordings on the renderer that made them.
+
+```sh
+game=out/work/trial384
+jobs=out/work
+# One closed report at a time. The transcript and the corresponding launch and exit must agree.
+node tools/lib/xr-suite-read.mjs "$game" "$jobs" 1
+node tools/lib/xr-suite-read.mjs "$game" "$jobs" 2
+node tools/lib/xr-impact-read.mjs "$game"
+node tools/lib/xr-strike-read.mjs "$game"
+node tools/lib/xr-suite-test.mjs "$game" "$jobs" 1 2
+# Read the existing comparison sheets. Use "write" only with a different, new directory.
+node tools/lib/xr-strike-plates.mjs "$game" read out/work/proof298
+```
+
+The [upper strip](kit/mail/lead-1006-catches.md#approved-art-and-the-current-game) holds three entire approved targets. The two lower views are a single game moment in stereo, enlarged without brightening or smoothing. The recorded step is relative to the catch, not to the start of the night. Compare the same step in both eyes. The actor-removal count, head test and central contrast measure different things. Do not turn them into a score or a claim of recognition.
+
+After the third part closes successfully, first read the [board and full report list](#read-the-replacement-vr-test), then:
+
+```sh
+node tools/lib/xr-suite-read.mjs "$game" "$jobs" 3
+node tools/lib/xr-suite-read.mjs "$game" "$jobs"
+node tools/lib/xr-suite-test.mjs "$game" "$jobs" 1 2 3
+```
+
+Only the invocation with no part number can produce a combined verdict. It requires the two separate page-error checks. The normal speed board awaiting a trigger is not the result of the short diagnostic laps. Neither measures a physical headset.
