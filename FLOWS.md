@@ -5320,3 +5320,58 @@ The suffix names the flashlight hand. The other hand carries the jar and uses th
 The [reader](tools/lib/held-release.mjs) pins every game response before comparing the traces. The entry file and index can differ between packages. The other delivery hashes, commands, game states, rule readings, eye measurements and image digests must agree. It compares the decoded full flashlight images too. The carry and cover checks retain the measurements and RGB digests, not a second archive of the images. Deliberately corrupted copies must fail. The older [flashlight failure witness](#returning-to-a-flashlight-without-another-press-lead-964) remains a separate check against its original game.
 
 Before accepting a controller change, also exercise the desktop client, compare the three balance profiles, run Film determinism and the smoke tests on the isolated game and check the proposed merge. For Film and smoke, supply the same 24 local 2K textures as the control, not an expanded Play package. Remove only those test links afterwards. Keep every existing build record, check the game inputs against the compiled revision, run the kit gate, then verify the exact tree and parents after merging.
+
+## Crouch and sprint when a controller returns
+
+[R477 in the Sculpture court](kit/mail/lead-978-sticks.md) separates a stick click from a tilt. The player starts from the title and walks from the Security office to the same stretch of court floor with each flashlight assignment. This check never sets the player position or replaces the game input. It uses the accepted [VR 261 package](tools/lib/comfort-release.mjs) from the [previous release checks](#controller-return-release-checks). The fault in VR 261 is the control, not the required behaviour.
+
+### Verify the saved visits
+
+Use Bash from the repository root. Keep the clean, compiled checkout, both original visit directories with their lossless images and the receipt together. These are local test files, not game assets. Keep each job in the project slot with its disk and time checks. No browser is needed to verify the recordings.
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial358
+id=b3425757d19f58f2aea04aa80298b4999976ed7f
+test "$(git -C "$game" rev-parse HEAD)" = "$id"
+node tools/lib/comfort-release.mjs "$game"
+tape=$w/stick360-261
+audit=$w/stick360.json
+node tools/lib/stick-audit.mjs "$game" "$tape" read "$audit" --witness
+node tools/lib/stick-replay.mjs "$game" "$tape" "$audit"
+node tools/lib/stick-plates.mjs read "$game" "$tape" "$audit" "$w/proof270"
+```
+
+Omit `--witness` to require deliberate clicks alone. The original must fail at `kneel-gone-back command in game`, not on a packaging, input or network error. Only the pinned VR 261 game may use the witness flag. That mode checks each observed failure and all the unaffected controls. It never approves a release.
+
+The [reader](tools/lib/stick-read.mjs) checks the served build, title, input sources, reported axes and buttons, glove visibility, menu events, body clock and both eye transforms. The [movement check](tools/lib/stick-check.mjs) derives new clicks from the reported button history. Neither an absent controller nor a covered menu reports a release. A missing pose can still report a button. The movement check integrates the route from the map and the game's configured speeds; it checks the player's feet separately from the interpolated camera. The rules use the fastest pace in their sample window. The [audit](tools/lib/stick-audit.mjs) compares the two visits and requires the deliberately damaged copies to fail.
+
+The [source replay](tools/lib/stick-replay.mjs) takes the reported samples through the exact checked-out controller reader. It repeats each source loss with an input source still present but its gamepad null. That second case and the separate simultaneous-hand and tuning checks are synthetic. They are not additional headset visits.
+
+### Record on a clean checkout
+
+Retain the variables above. Use an unused numeric `RUN` and a clean, pinned production checkout. A capture is one uninterrupted title-to-court trip per hand, on local Chromium with IWER, Quest graphics, seed 83, sound off, two 640 × 640 eyes. The [route](tools/lib/stick-route.mjs) includes ordinary holds, tracking loss, blurred focus, a button already released on return, actual controller loss and the first new click. A separate three-step loss occurs during a sprint. Do not use a camera jump to line up the starts.
+
+```bash
+run=${RUN:?Choose an unused numeric suffix}
+[[ "$run" =~ ^[0-9]+$ ]]
+prefix=$w/stick$run-261
+result=$w/stick$run.json
+out=$w/stick$run-sheets
+for path in "$prefix-right" "$prefix-left" "$result" "$out"; do test ! -e "$path"; done
+for light in right left; do
+  node tools/lib/stick-live.mjs "$game" "$id" "$light" "$prefix-$light"
+done
+node tools/lib/stick-audit.mjs "$game" "$prefix" write "$result" --witness
+node tools/lib/stick-audit.mjs "$game" "$prefix" read "$result" --witness
+node tools/lib/stick-replay.mjs "$game" "$prefix" "$result"
+node tools/lib/stick-plates.mjs store "$game" "$prefix" "$result" "$out"
+node tools/lib/stick-plates.mjs read "$game" "$prefix" "$result" "$out"
+```
+
+The [picture recipe](tools/lib/stick-plates.mjs) uses full unmodified stereo views. It inserts separate label rows, then encodes the JPEGs at the quality in the project config. This recreates the evidence sheets, not a fresh set of delivery numbers.
+
+### Check a proposed correction
+
+Inspect the source diff, commit, parent and tree first. Pass the isolated checkout and full commit as the last two arguments of `stick-replay.mjs`, after the original receipt. Only after that passes, compile and pin the candidate separately. Repeat the [live capture](tools/lib/stick-live.mjs) using its checkout, ID and two unused directories. The optional final argument is the corresponding original hand directory for storage reuse only after a complete pixel match. Require the ordinary audit, with no witness flag, on the candidate. Compare each return and the following genuine click against the original, including inputs that occur between steps. Keep the trigger, grip, tablet, keyboard, balance and Film checks separate.
