@@ -281,8 +281,18 @@ export const lampReset={
   "manifest": "ce282e7051338a0036165b38f8371af15a2b173c443376d676ac9d29c35b727a",
   "files": 130
 };
+// R474. Only the Listener neck reset differs from the previous playable tree.
+export const listenerReset={
+  "game": "5400bff508825e806e128087062881f463700d89",
+  "tree": "07340cd7206740cbf1334209f83360150491316d",
+  "js": "d6813bfe19b848b2538f9effb36ca9a87cf69e589cc6b469511ffaa7517a8df5",
+  "asset": "assets/index--cucNYig.js",
+  "html": "49eca1da14d618855eac0561cd1523aa2a3c43cfe3774ca07756b092c4230126",
+  "manifest": "e4f53e092845ad3c97a300c7955742d1742a51c118dbc573e7782e4eda857e5a",
+  "files": 130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

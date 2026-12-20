@@ -5015,3 +5015,73 @@ node tools/lib/lamp-reset-pictures.mjs read "$w/trial353" "$w/trial354" \
 
 - 811 shows two real second nights on the same walk, flashlight off. At body steps 3,346 and 3,375, crop from (402, 338) at 320 × 210 and (344, 340) at 320 × 320 respectively. Each pair uses the same rectangle at twice size, nearest neighbour. The baseline is on the left, the correction on the right. Measure differences at native resolution against the matching fresh start, not on the JPG.
 - 812 has three complete stereo submissions, left eye first. The standing approach at −15 is from a different play than the crouch at +2 and +27. Do not treat these as consecutive frames. A complete mouth at contact and a clear near plane during the catch do not prove a continuous approach. Record the absent head at −4 and −1 separately.
+
+## The Listener after a restart
+
+[Lead 974](kit/mail/lead-974-listener.md) tests whether a loss leaves the Listener's head tilted on the next night. Compare the second night with a clean page running the same seed. Then compare the two releases at the same point on the same page type. Only the second comparison holds the flashlight pattern and dust fixed while the beam is on.
+
+Use the lead checkout for the readers. Supply two separate, clean production builds at the exact [pinned commits](tools/lib/comfort-release.mjs): Night 202 (`0cf0e57`, before) and Night 203 (`5400bff`, after). A later merge can have the same tree but a different build stamp. Check each package's 130 files. The following Bash commands read the original evidence without writing over it. Run one process at a time from the repository root, with the disk check and time limit for each job.
+
+```bash
+set -euo pipefail
+w=out/work
+old=$w/trial354
+new=$w/trial356
+before=$w/listener356
+after=$w/listenerTrial356
+first=$w/replay356.json
+second=$w/replayTrial356.json
+cross=$w/cross356.json
+plots=$w/proof266
+node tools/lib/listener-restart-route.mjs
+for pkg in "$old" "$new"; do node tools/lib/comfort-release.mjs "$pkg"; done
+node tools/lib/listener-restart-read.mjs "$old" "$before" restart fresh
+node tools/lib/listener-restart-read.mjs "$new" "$after" restart fresh
+check=tools/lib/listener-restart-check.mjs
+node "$check" read "$old" "$before" "$first"
+if reason=$(node "$check" strict "$old" "$before" "$first" 2>&1); then
+  echo 'The original failure was not reproduced' >&2
+  exit 1
+else
+  test "$?" -eq 1
+  grep -Fxq 'AssertionError [ERR_ASSERTION]: Listener restart differs from clean night' <<<"$reason"
+fi
+node "$check" strict "$new" "$after" "$second"
+node tools/lib/listener-reset-release.mjs read "$old" "$new" "$before" "$after" "$first" "$second" "$cross"
+node tools/lib/listener-reset-pictures.mjs read "$old" "$new" "$before" "$after" "$cross" "$plots"
+```
+
+For another recording, assign unused paths directly under `out/work` to all six outputs. Define and run this function on both releases after verifying the packages. Then run the release and picture commands once with `store` in place of `read`, in that order. Verify with the read and strict checks above, using those same new paths. Do not write into saved visits, even if the same frame exists under another name.
+
+```bash
+record_listener() {
+  local pkg=$1 visits=$2 replay=$3
+  test ! -e "$visits" && test ! -e "$replay" || return 1
+  node tools/lib/listener-restart-live.mjs "$pkg" "$visits" restart
+  node tools/lib/listener-restart-live.mjs "$pkg" "$visits" fresh
+  node tools/lib/listener-restart-read.mjs "$pkg" "$visits" restart fresh
+  node tools/lib/listener-restart-check.mjs store "$pkg" "$visits" "$replay"
+}
+record_listener "$old" "$before" "$first"
+record_listener "$new" "$after" "$second"
+```
+
+### Distinguishing a tilted head from moving ears
+
+- The [route](tools/lib/listener-restart-route.mjs) finds consecutive Listener-first seeds from the ordinary rules. The first walk starts in the office on 3. After the loss and return to title, press and release Enter again. Let the game choose 4. On the clean seed 4 page stay at the title through the first display schedule. Neither run places the player in Storage or forces a wake, sound target or loss.
+- On seed 4 the flashlight is off for zero-based input ranges [2970, 3090) and [3270, 3330). Images are labelled by completed body steps. The beam is on at 3,270, off at 3,330 and on at 3,331. The rules consume footsteps on their own ticks. Read the exact movement, hearing and cue histories, not just the last input.
+- The [observer](tools/lib/listener-restart-page.mjs) separates the title event before reset from the displayed title after reset. It records local angles while the figure sleeps, and world matrices only for surfaces submitted to the player's camera. The [comparison](tools/lib/listener-restart-check.mjs) checks the neck separately from both ear hinges and the jaw. Projected first-hit masks identify changed edges. They are not screenshots. A submitted mesh can still be hidden behind the head.
+- The [four-visit check](tools/lib/listener-reset-release.mjs) requires the old failure, unchanged fresh pictures, the same first loss and second catch, and exact RGB agreement against both clean controls with the flashlight off. The first two unlit images do not show a head. Count them as empty controls, not sightings. Never compare a lit second night against a lit clean page as if they shared the same dust and lens pattern.
+- The [picture recipe](tools/lib/listener-reset-pictures.mjs) uses Sharp, ImageMagick and DejaVu Sans. Original 1280 × 720 frames sit above paired crops. For 813 use step 3,270 full, then (818,360) and (818,348) at 320 × 260 on steps 3,061 and 3,270. For 814 use 3,331 full, then (580,334) at 160 × 154 on 3,316 and (530,418) at 320 × 272 on 3,330. The same rectangles on each release are enlarged to 640 pixels wide by nearest neighbour. Read the lossless originals for counts, never a JPG.
+
+### Keeping the other two resets
+
+The [motion check](tools/lib/listener-reset-control.mjs) compares the full nine model catches, 14 Lamplighter interruptions and eight further interruptions per creature. For each of the latter, test 180 steps against a newly made rig. A single camera match cannot establish that the underlying pose reset. Run both clearance sweeps in each isolated build with `node tools/eyeclear.mjs --eye HEIGHTS --far 0.4,0.7,1.0,1.5 --fine 2 --warm 0,37,173,409,911`. Set HEIGHTS to `1.2,1.62,1.7,1.95` and then `1.62,1.7`. Save `out/eyeclear.json` separately after each run. These commands compare the archived results:
+
+```bash
+control=tools/lib/listener-reset-control.mjs
+node "$control" motion "$old" "$new"
+node "$control" grid "$old" "$new" "$w/clear354.json" "$w/clear356.json" "$w/clear354-standing.json" "$w/clear356-standing.json"
+```
+
+Run balance, the office client, Film determinism and production smoke separately on the corrected package. Keep the [ear visibility check](kit/mail/lead-974-listener.md#next-check) separate from R474. Passing an eye-distance threshold says nothing about a head hiding the ears, or about comfort on a physical headset.
