@@ -106,12 +106,18 @@ export function makeInput() {
   // triggers above: before, the picture with no controller read as the button let go, and its coming back down as a press
   // (the settings board wrote its row again, the tablet was put down, the title's trigger started the night after the
   // menu). And the same after a picture at which the controllers are not read (`away`).
-  // up[hand][i]: button i (0 the trigger, 4 and 5 the keys) of the controller HELD in that hand, whichever hand uses, has
+  // up[hand][i]: button i (0 the trigger, 4 and 5 the keys; 3 the stick's click, R477 below) of the controller HELD in that hand, whichever hand uses, has
   // been seen up, from a controller that is there, since that controller was last gone, the controllers were last not read,
   // or the session began. One picture with it up arms it, each button of each controller by itself; no step of the body is
   // waited for and no time is counted. A controller that is gone says nothing: no "up" is made of it. A controller that is
   // there with its place not told is not gone. `live`: down AND armed; asked below where `pressed` was, for these only.
-  // The sticks' clicks (run, crouch), the held pair of the tuning panel, the grips, `use` and the flashlight are as they were.
+  // The held pair of the tuning panel, the grips, `use` and the flashlight are as they were.
+  // (R477, a trial) AND THE STICKS' CLICKS (button 3: run on the left stick, crouch on the right, each on the controller HELD
+  // in that hand, whichever hand has the flashlight). Before, a stick held down at its controller's return, or clicked while
+  // the headset's menu was up, read as a new click: the crouch was toggled (the player stood up) and a walk became a run.
+  // Now each stick's click is armed as the buttons above, by itself: one picture with it up, from a controller that is
+  // there. What is already so is kept: the crouch stays as it was, and a run that was on stays on through the menu until
+  // the stick is centred (nothing here ends it). The sticks' tilt (move, turn, snap) is not asked of this and never held back.
   const up = { left: [], right: [] };
   const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
@@ -143,7 +149,7 @@ export function makeInput() {
     const L = over ? SR : SL, R = over ? SL : SR;
     wish.pads.left = L; wish.pads.right = R;
     // (R473) see `up`, above
-    for (const [h, pad] of [['left', SL], ['right', SR]]) { if (!pad) up[h].length = 0; else for (const i of [0, 4, 5]) if (!pressed(pad, i)) up[h][i] = true; }
+    for (const [h, pad] of [['left', SL], ['right', SR]]) { if (!pad) up[h].length = 0; else for (const i of [0, 3, 4, 5]) if (!pressed(pad, i)) up[h][i] = true; }
     const live = (pad, i) => pressed(pad, i) && !!up[pad === SL ? 'left' : 'right'][i];
     // the hands were changed over at this picture (the settings board): a button that is held now is not a fresh press for the
     // hand it has just become, and nothing that was held goes on being held
@@ -173,7 +179,7 @@ export function makeInput() {
     P.x = mx; P.y = my; { const pulled = edge('panel', live(L, 0)); P.press = P.on && pulled; }   // a trigger already held when the panel comes up is not a press
     { const pulled = edge('any', live(L, 0) || live(R, 0)); P.any = P.on && pulled; }
     wish.move.x = P.on ? 0 : mx; wish.move.y = P.on ? 0 : my;
-    if (P.on || !tilt) { running = false; was.run = pressed(SL, 3); } else if (edge('run', pressed(SL, 3))) running = true;
+    if (P.on || !tilt) { running = false; was.run = live(SL, 3); } else if (edge('run', live(SL, 3))) running = true;
     wish.pace = P.on || !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
     // right stick: turn
     const tx = dead(SR?.axes[2] ?? 0);
@@ -185,7 +191,7 @@ export function makeInput() {
       if (snapArmed && Math.abs(tx) >= XR.turn.snapAt) { wish.snaps += Math.sign(tx); snapArmed = false; }
       else if (Math.abs(tx) < XR.turn.snapAgain) snapArmed = true;
     } else wish.turn = tx;
-    if (edge('crouch', pressed(SR, 3))) wish.crouch = !wish.crouch;
+    if (edge('crouch', live(SR, 3))) wish.crouch = !wish.crouch;
     if (!R) armedF = false;
     if (!armedF) { was.flashlight = true; if (R && !pressed(R, 0)) armedF = true; }
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
@@ -227,7 +233,8 @@ export function makeInput() {
   // a picture at which the controllers are not read (the headset is off, or its own menu is up): whatever the hand does
   // meanwhile is not a swing, so the trail starts anew at the next picture that is read (R83)
   // (R472) and the flashlight's trigger has to be seen up again (armedF, above)
-  // (R473) and so have the boards' triggers, the title's and the keys X and Y (`up`, above); nothing else is unset here
+  // (R473) and so have the boards' triggers, the title's and the keys X and Y (`up`, above), (R477) and the sticks' clicks;
+  // nothing else is unset here (the crouch and a run that is on stay as they are)
   function away() { trail.length = 0; armedF = false; up.left.length = up.right.length = 0; }
   // (R432, a trial) the game starts the source: a trigger that is down now is an old pull (see armedU, above)
   function stale() { armedU = false; wish.use = false; }
