@@ -6871,3 +6871,36 @@ node tools/lib/van-xr-read.mjs out/work/trial375 out/work/van-walk run-walk "$pa
 ```
 
 Read the actual controller samples and rules times first. A catch interrupts the packet list. Do not read a later prompt into an earlier step, resume the route or fabricate a first lunge view. Preserve `observations.json.gz`, `visit.json.gz`, all lossless eye data and the exit. The [pixel reader](tools/lib/van-xr-pixels.mjs) distinguishes head projection from changes after omitting the Listener. Require exact image restoration. Report tracking, request, timing, image or prior-result mismatches; the older comparison is optional and does not set the outcome.
+
+## Check the view under the van
+
+Use the [R492 checkout and first visit](#read-the-replacement-vr-test). These reads need no browser. Read only closed stereo pictures with their final PNG markers. Do not open an incomplete report or infer a verdict from the image checks.
+
+```sh
+game=out/work/trial384
+shots=out/work/384first
+previous=out/work/accept301/out/work/302first
+node tools/lib/xr-cover-read.mjs "$game" "$shots" "$previous"
+node tools/lib/xr-cover-plates.mjs "$game" "$shots" "$previous" actions
+node tools/lib/xr-cover-plates.mjs "$game" "$shots" "$previous" read out/work/proof296
+```
+
+For a fresh reconstruction use `write` instead of `read` and a new directory. The [three sheets](kit/mail/lead-1004-van.md#screens-from-the-current-test) use the original exposure except the labelled left-eye detail in 912. The [field model](tools/lib/xr-cover-field.mjs) projects the opening, its edge, the exit grip and the instruction rectangle independently for each eye. Compare the original PNG pixels, not the JPEGs. The switch, jar and hoist pictures are not a recording of the chase.
+
+Only after part 1 closes, retain the actual exit and run both commands with `--complete` as well as the existing landing and opening readers. These commands check the report's shot paths, order, digests, board positions and actions. The three full reports still decide the VR result.
+
+```sh
+node tools/lib/xr-cover-read.mjs "$game" "$shots" "$previous" --complete
+node tools/lib/xr-cover-plates.mjs "$game" "$shots" "$previous" actions --complete
+```
+
+For the [separate van sightlines](kit/mail/lead-1004-van.md#looking-up-is-not-enough), use the original game and its dock mesh, not a candidate with a changed interior. The first two commands run without prior recordings. The last two also use the earlier game-logic routes, and the archive test needs the earlier failed report and pictures.
+
+```sh
+node tools/lib/van-xr-gaze.mjs
+node tools/lib/xr-cover-test.mjs
+node tools/lib/van-xr-gaze.mjs out/work/checks384-vanFlight.out
+node tools/lib/xr-cover-test.mjs --archives
+```
+
+Use `views` for the front centre line at the two pitches. Use `side` for the nine points at eye height, `gap` for the right-turn pixel centres, `rim` for the stationary clearance and `lean` for the tracking limits. These are bounds on rays, not creature dimensions. The [fixed-opening proposal](kit/mail/lead-1004-van.md#a-fixed-side-opening-to-test) is not enabled by these commands. Keep the [compiled run to the van](#record-the-run-to-the-van) independent: do not put the pitch-only copy or the level quarter turn into either original visit.
