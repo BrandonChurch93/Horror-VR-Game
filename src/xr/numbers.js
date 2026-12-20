@@ -324,7 +324,8 @@ export const XR = {
                        // until Phase 5 draws each spot from inside. H2 (under the delivery van; the map's word for its view: "feet, between
                        // the wheels") looks along the van, and its way out and the lane a search comes by lie to its right, where the van
                        // is open under its sill between the wheels. The shell's right wall stood black in front of that strip (the lead
-                       // MEASURED it: 11,289 of 11,342 lines from the two eyes, and nothing of the dock itself in their way)
+                       // MEASURED it in the emulated headset, level, a quarter turn to the right: 11,289 pixel centres of the left eye and
+                       // 11,342 of the right, all blocked by the shell, none by the static dock)
       spots: {         // by the map's code of the spot
         H2: { from: [2.75, 6.45], to: [4.75, 6.45] },   // map m [x, z]: the two ends, on the floor, of the strip that is to be seen (STATED by
                        // the lead: z 6.45 is the line of the spot's way out, x 2.75 to 4.75 lies between the wheels). Its height is the spot's
