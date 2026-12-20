@@ -6596,3 +6596,63 @@ console.log('No subsequent hunt by the last recorded input',choices.length,choic
 eq(choices,[{seconds:30,until:656,stopped:false,events:[],closest:[8.675437,9.779997,18.353338]}]);
 JS
 ```
+
+## Does waiting after the last repair change the night in VR?
+
+[Lead 998, R488](kit/mail/lead-998-tent.md) tests one change to the [run that ended in a Statue catch](#can-the-guard-reset-the-motion-sensor-and-reach-dawn-in-vr). After withdrawing the hand from the reset panel, hold still in the dark for 30 more seconds. Do not pause the game or move a creature. Match the controls right through the input that straddled the earlier catch. Keep what the game does next.
+
+### Replay both timings from a checkout
+
+From the repo root with the locked dependencies installed, run:
+
+```bash
+node tools/lib/night-xr-tape.mjs
+```
+
+The [input file](tools/lib/night-xr-inputs.json) contains the startup seed, controller calibration, batch boundaries, head and pad poses, axes and button values, plus identifiers and checksums. It contains no player path, saved night, job progress, interaction requests or patrol state. The [replay](tools/lib/night-xr-tape.mjs) expands the input changes, runs from the title trigger twice and prints two `Controller replay` lines. For the immediate departure it removes only the extra stationary samples. It stops each trial when the rules end the night. The tape does not contain the closing sequence.
+
+This is a CPU check of the game controls, not a substitute for the browser. It runs the XR input reader, rig, hand and hide interactions, six hashed repair meshes, collisions and night session. It uses the glove fingertip calibration, no skin or texture decoding. It does not render, emulate tracking loss, measure headset performance or test whether a human can make these reaches.
+
+### Check the recorded views and events
+
+The commands here require the retained browser files. They do not run the browser again. Use the same game build, dependencies and a single guarded job as for R487. Never overwrite an existing visit or album.
+
+```bash
+set -euo pipefail
+w=out/work
+game=$w/trial375
+base=$w/reset379
+run=$w/tent380
+audit=$w/audit380.json
+album=$w/proof290
+test "$(git -C "$game" rev-parse HEAD)" = 30e34b47af0a4e04c843f08e938734beffccd640
+node tools/lib/comfort-release.mjs "$game"
+echo "aa9d3f0ea3582c9a7bacfa9754874ca045886cee5e8feed7a6768a91c92317a1  $base/visit.json.gz" | sha256sum -c -
+measure_tent() { node tools/lib/tent-xr-check.mjs "$game" "$base" "$run" "$audit" "$1"; }
+test_tent() { node tools/lib/tent-xr-test.mjs "$game" "$base" "$run" "$audit"; }
+pictures_tent() { node tools/lib/tent-xr-stills.mjs "$game" "$base" "$run" "$audit" "$1" "$album"; }
+node tools/lib/night-xr-tape.mjs --encode "$base" "$run" | cmp - tools/lib/night-xr-inputs.json
+node tools/lib/night-xr-tape.mjs --match "$base" "$run"
+measure_tent read
+test_tent
+pictures_tent read
+```
+
+For a new recording only, set new output names and leave the control intact. Use Chromium and IWER as in R487. The [recorder](tools/lib/tent-xr-live.mjs) takes only timed input and labels from the first 1,013 batches, never starting the game at the panel. If a recording differs, preserve its observations and investigate rather than changing the control or substituting a successful outcome.
+
+```bash
+run=$w/repro-tent
+audit=$w/repro-tent.json
+album=$w/repro-tent-pictures
+for name in "$run" "$audit" "$album"; do test ! -e "$name"; done
+node tools/lib/tent-xr-live.mjs "$game" "$base" "$run"
+measure_tent write
+measure_tent read
+test_tent
+pictures_tent write
+pictures_tent read
+```
+
+- The [browser audit](tools/lib/tent-xr-check.mjs) checks the build, request log, input, shared opening and rule replies. The [reset checks](tools/lib/reset-xr-check.mjs) still require the stall exit and all four keypad presses. The [floor and patrol replay](tools/lib/second-xr-replay.mjs) checks the extra wait, hand-off from a nearby object to the tent and the same floor position at the old catch. A batch of 60 steps can include both walking and the start of a catch.
+- Check the [hand threshold](tools/lib/second-xr-check.mjs), actual game request, rule acceptance, entry, creature knowledge and the view from cover separately. Check the tablet state and both eyes. At dawn check the door assembly, the nine chain links and lock, the report and the return to the title. World distances and line-of-sight samples do not establish player visibility.
+- The [negative tests](tools/lib/tent-xr-test.mjs) change one observation at a time in memory. Recheck the original. The [shot list](tools/lib/tent-xr-stills.mjs) and [sheet builder](tools/lib/stall-xr-stills.mjs) use complete left and right views. Check every full-size row and each phone-width copy. No relighting or crop.

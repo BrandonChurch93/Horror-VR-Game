@@ -136,9 +136,13 @@ function ruleInput(actual,recorded,t){
 // a walking exit, or a catch split on the exact last body step. These
 // are opt-ins. Keep the R484 replay and its receipts strict by default.
 export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,caughtInCover=false,
-  reset=false,from=v.opening.samples,sightStep,entryStep,floorStep}={}){
+  reset=false,tent=false,from=v.opening.samples,sightStep,entryStep,floorStep,knowledgeStep}={}){
   assert(Number.isSafeInteger(from)&&from>0&&from<v.rows.length);
-  if(reset)eq([v.mode,from,cameras,walk,split,caughtInCover],['reset',v.opening.samples,true,true,false,false]);
+  // R488 shares R487 through withdrawal, not just through the stall.
+  // Still reconstruct J6 contact from the first sensor sample at 799.
+  if(tent)eq([v.mode,from,v.opening.samples,reset,cameras,walk,crouch,split,caughtInCover,typeof knowledgeStep],
+    ['tent',799,1013,true,true,true,false,false,false,'function']);
+  else if(reset)eq([v.mode,from,cameras,walk,split,caughtInCover],['reset',v.opening.samples,true,true,false,false]);
   if(caughtInCover)eq([v.mode,split,v.stop?.phase],['near',false,'caught']);
   let walked=0;
   const free=read('data/free.u8'),sight=world.sight;
@@ -181,6 +185,9 @@ export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,cau
     point([f.x,f.z],[b.x,b.z]);ruleInput(s.inputs.at(-1),f.input,n.t);
     eq([f.fixing,f.enter,f.hideIdx,f.hidden,f.exit],[p.fixing,p.entering,p.hideIdx,p.hidden,p.exiting]);
     eq([f.dark,f.water,f.jobs,f.events,f.sounds],clean([n.F.dark,n.F.water,n.jobs,told,sounds]),'rules at '+n.t);
+    if(tent&&b.steps>=v.rows[v.opening.samples-1].game.steps)
+      knowledgeStep({t:n.t,step:b.steps+1,
+        actors:n.C.map(c=>[c.id,c.knowsHide,c.heardHide,c.heardAt,c.sees,c.node])});
     if(rooms.at(-1)!==f.room)rooms.push(f.room);
     for(const e of told)events.push({t:n.t,step:b.steps+1,...e});
     for(const e of sounds)if(e.what==='steps')(e.wet?wet:dry).push({t:n.t,pace:e.pace,room:f.room});
@@ -230,7 +237,8 @@ export function runPads(v,{walk=false,crouch=false,split=false,cameras=false,cau
       if(entryStep&&b.steps%per===0&&n.P.entering>0&&n.P.entering<=rules.dt){
         const c=n.C[0],h=nav.hides[n.P.hideIdx];
         entryStep({step:b.steps+1,code:h.code,at:n.step*rules.dt,awake:c.awake,
-          actor:c.node,stall:h.node,lit:n.playerLit(),mode:c.mode});
+          actor:c.node,stall:h.node,lit:n.playerLit(),mode:c.mode,
+          ...(tent?{lampSaw:n.C[1].awake&&n.C[1].sees}:{})});
       }
       session.step();
       const spot=b.phase==='free'?null:body.hides[b.hidden];
