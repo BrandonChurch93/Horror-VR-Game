@@ -5865,3 +5865,78 @@ pictures read
 [The recorder](tools/lib/desk-live.mjs) observes the two active desk triangles in the joined unlit mesh and the actual prompt canvas. [The pixel check](tools/lib/desk-pixels.mjs) uses the camera for each eye, the corners in the served room and colour changes at the two draws. Count only changed prompt pixels whose whole square is inside the strip, that changed at the joined draw and still had that same RGB just before the prompt. Report edge squares separately. Neither the size of a text box nor the colour of the final pixel alone proves this sequence.
 
 [The reader](tools/lib/desk-read.mjs) compares each walk with its archived input and output, checks both draws again while holding the same step, and tries altered copies of the evidence. Removing the desk's contribution or overwriting it before the text draw must take contact to zero without moving the strip or the words. [The sheet maker](tools/lib/desk-sheets.mjs) reconstructs only the recorded pre-prompt pixels. It requires the two grips to have identical backgrounds in each crop before showing one shared background for that eye. Do not count from the JPEGs.
+
+## Does a held trigger give away the hiding place?
+
+[Lead 986, R471](kit/mail/lead-986-relay.md) compares an old grip test to the real change between keyboard and VR. It separately checks the first hidden read on the [compiled game](#checking-the-other-controls-after-the-stick-fix). Neither the original grip reports nor a screenshot during the black entry fade can establish whether the lamp switched off.
+
+Use Bash at the repository root, one job at a time with the usual time and space guards. The Node test needs the pinned game sources, package dependencies and the map, navigation, free and sight data, not the all-pairs distance table. Use the accepted VR 262 package for the browser walks. Keep the original driver, saved reports and images intact. Do not rerun a completed walk to read a result.
+
+```bash
+set -euo pipefail
+w=out/work
+bench=$w/grip368
+edge=$w/edge368
+held=$w/held368
+reading=$w/readings368.json
+sheets=$w/proof278
+read_eyes() {
+  node tools/lib/grip-relay-eyes.mjs "$edge" "$held" "$bench" "$1" "$reading" "${@:2}"
+}
+pictures() {
+  node tools/lib/grip-relay-sheets.mjs "$held" "$reading" "$1" "$sheets"
+}
+```
+
+With the original local evidence, including the two older compressed grip reports and the earlier [H20 walks](#taking-a-dark-flashlight-into-vr-lead-958), read only. The pictures command also checks that every changed pixel is inside the enlarged crop. It requires Sharp, ImageMagick and the original DejaVu Sans fonts.
+
+```bash
+node tools/lib/grip-relay-check.mjs "$bench" "$w/old337-xredge.json.gz" "$w/new337-xredge.json.gz"
+read_eyes read "$w/edge340"
+pictures read
+```
+
+For a fresh comparison, start with unused names directly under `out/work`. [The driver](tools/lib/grip-relay.mjs) checks the full hashes of the old test and both source interfaces before substituting the current readers in memory. A mismatch requires reviewing the interface, not silently changing a pin. Run it in a clean tree for `src`, `config`, `data` and `tools/xredge.mjs`. The four reports are written compressed from the start. The first two contain the original cases without extra observation. The second pair uses [separate light and carry tests](tools/lib/grip-relay-cases.mjs).
+
+```bash
+bench=$w/grip-fresh
+edge=$w/edge-fresh
+held=$w/held-fresh
+reading=$w/grip-fresh.json
+sheets=$w/grip-fresh-pictures
+room() { test "$(df -Pk . | awk 'END{print $4}')" -gt "$1"; }
+for mode in old current old-light current-light; do
+  room 2101248
+  node tools/lib/grip-relay.mjs "$mode" "$bench-$mode.json.gz"
+done
+node tools/lib/grip-relay-check.mjs "$bench"
+```
+
+The [reader](tools/lib/grip-relay-check.mjs) allows the two earlier files only as an optional pair. It compares the entire original result after the two revision values, then reconstructs each handoff from the last actual read. It checks the complete matrix of hands, objects, grips, delays and lights. The stand names the **grip** hand, while [the running game test](tools/lib/grip-relay-live.mjs) names the **flashlight** hand. They are opposite.
+
+For new browser visits use the same Chromium, SwiftShader and IWER 2.9.2 with the stereo Quest 3 profile. Use the saved, clean compiled checkout or an equivalent pinned build. The keyboard control never enters VR. The second control enters with triggers up. The third enters and leaves before the next body step. In the last two visits press the chosen trigger before the first pose, hold it until the cut clears, let it up for one picture without stepping, pull again, go back to the keyboard and use F twice. The recorder drives those actions.
+
+```bash
+game=$w/trial361
+id=1ab14c94985096b6dee5687749739d462f3de04c
+test "$(git -C "$game" rev-parse HEAD)" = "$id"
+node tools/lib/comfort-release.mjs "$game"
+for mode in keys enter bounce; do
+  room 2117632
+  test ! -e "$edge-$mode.json.gz"
+  node tools/lib/relay-hide.mjs "$game" "$id" "$mode" "$edge-$mode.json.gz"
+done
+for hand in left right; do
+  room 2117632
+  test ! -e "$held-$hand"
+  node tools/lib/grip-relay-live.mjs "$game" "$id" "$hand" "$held-$hand"
+done
+read_eyes write
+read_eyes read
+pictures write
+pictures read
+```
+
+Without the earlier walks, leave the last argument to `read_eyes` absent on **both** calls. [The reader](tools/lib/grip-relay-eyes.mjs) still checks the route, game identity, rules history, button values, body and beam separately, the held and released images and the two F presses. To include the earlier walks, pass `"$w/edge340"` on both calls. The archived result and the portable result for the same visits differ only in the three archive identifiers.
+
+[The picture builder](tools/lib/grip-relay-sheets.mjs) compares the signed change of each RGB channel in both hand assignments before cropping or JPEG compression. It requires the native held and released frames to match, not the full views from different hands. The grip marker and the grip name move with the free hand. These labels are not a signal from the flashlight.
