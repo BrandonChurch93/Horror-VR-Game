@@ -977,7 +977,89 @@ try {
   // where a thing lands that leaves `from` at `v`, by the game's own fixed steps with nothing in its way
   const landing = (from, v) => { let [x, y, z] = from, vy = v[1], n = 0; while (y > 0 && n < 6000) { vy -= G0 * DT; x += v[0] * DT; z += v[2] * DT; y += vy * DT; n++; } return [x, z, n]; };
   const handFarFrom = (a, b) => (a?.hands?.left && b?.hands?.left ? Math.hypot(...a.hands.left.map((v, k) => v - b.hands.left[k])) : null);
-  const restOf = async (i) => { let land = null, was = null; for (let k = 0; k < 40 && !land; k++) { const q = (await G(() => window.__game.things())).makers[i]; if (was && q.x === was.x && q.z === was.z) land = q; was = q; await after(15); } return land; };
+  // ---- (R492) where a thing that was let go is, and when it has landed ----
+  // Before R492 a thing counted as landed when two readings 15 steps apart had the same x and z. A thing that falls straight
+  // down has that in the air (the lead's R490, R491: read 0.144 m over the floor), and so has one stopped by a wall. And the
+  // throw was foretold from the controller, though the game lets a thing go from its FOOT, its own height under the hand
+  // (R413: src/xr/hands.js footAt, src/game/body.js anchor): 0.30 m lower, four steps less in the air.
+  // One reading of thing i, in one answer of the page: the body's own count of its steps (it moves a thing in the air once
+  // in each), what the body holds, the body's own place for the thing and whether it has it in the air. No step is asked for.
+  const readThing = (i) => xr((i) => { const s = window.__gameXR.state(), m = window.__game.things().makers[i]; return { step: s.game?.steps, holding: s.game?.holding, m: m ? { i: m.i, x: m.x, y: m.y, z: m.z, air: m.air, tall: m.tall } : null }; }, i);
+  const num3 = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
+  const apart3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  // a reading that can be used: of this thing, at a step of the body, numbers, the air said as true or false, the hold as a number
+  const goodRead = (q, i) => !!q && Number.isInteger(q.step) && Number.isInteger(q.holding) && !!q.m && q.m.i === i && [q.m.x, q.m.y, q.m.z].every(Number.isFinite) && typeof q.m.air === 'boolean';
+  // How fast the game sends off a thing thrown as T, [x, y, z] in m/s: the way told, at the speed told or the rules' most
+  // (src/game/body.js: a way shorter than 1e-6 is no way to it, and it throws as the view looks). null: T tells no way of
+  // three numbers that long, or no speed that is a number and not under 0. Nothing here throws an error for what T is.
+  const velOf = (T) => { if (!T || !num3(T.dir) || !Number.isFinite(T.speed) || T.speed < 0) return null; const l = Math.hypot(...T.dir); return l > 1e-6 ? T.dir.map((d) => (d / l) * Math.min(RULES.hand.throwMax, T.speed)) : null; };
+  // Was the thing let go as the source told the game (T)? Not by the source's own word, and not by foretelling twice from
+  // the same place. `hung` is a reading of the thing while it was still held, at the picture `then`: the body's own place for
+  // it, the body holding it, out of the air, no step of the body since. `now` is the picture of the letting go. Asked:
+  //   T is of this thing, with a foot and a hand of three numbers each, and a way and a speed the game can use (velOf);
+  //   at `then` the body holds the thing, at `now` it holds nothing, `now` is later, and both pictures have the hand;
+  //   the hand told (T.from) is where the page has the controller at `now` (hands.left), to a thousandth of a millimetre;
+  //   the thing hung clear of the floor, and so does the foot told;
+  //   the foot told (T.foot) is the place the thing hung, moved as the hand moved from `then` to `now`, as near.
+  const FOOT_NEAR = 1e-6;
+  const letGoOf = (T, i, hung, then, now) => {
+    const bad = (why, more = {}) => ({ ok: false, why, off: null, handOff: null, at: null, held: null, ...more });
+    if (!T || T.thing !== i || !num3(T.foot) || !num3(T.from)) return bad('the source told no foot, no hand or another thing');
+    if (!velOf(T)) return bad('the source told no way and speed the game can use');
+    if (!goodRead(hung, i) || hung.holding !== i || hung.m.air !== false) return bad('no reading of the thing while it was held');
+    if (!then?.game || !now?.game || then.game.holding !== i || now.game.holding !== -1 || hung.step !== then.game.steps || !Number.isInteger(now.game.steps) || !(then.game.steps < now.game.steps) || !num3(then.hands?.left) || !num3(now.hands?.left))
+      return bad('the picture before the letting go is not the one of the held reading with the thing held, the picture of the letting go has a thing held or is not later, or a hand is missing');
+    const handOff = apart3(T.from, now.hands.left);
+    if (!(handOff < FOOT_NEAR)) return bad('the hand told is not where the controller is', { handOff });
+    if (!(hung.m.y > 0 && T.foot[1] > 0)) return bad('the thing did not hang clear of the floor', { handOff });
+    const at = [hung.m.x, hung.m.y, hung.m.z].map((v, k) => v + now.hands.left[k] - then.hands.left[k]), off = apart3(T.foot, at);
+    if (!(off < FOOT_NEAR)) return bad('the foot told is not where the thing hung', { handOff, off, at });
+    return { ok: true, why: '', off, handOff, at, held: hung.step, under: T.from[1] - T.foot[1], tall: hung.m.tall };
+  };
+  // Has thing i landed, by the readings `seen`, taken one after another from the step `from` of the picture it was let go in?
+  //   Landed: it was read in the air (air === true, y > 0); then a reading has it out of the air and on the floor
+  //   (air === false, y === 0); and the next reading, at a later step, has it there still: out of the air, y === 0, the same
+  //   x and z. In every one of them the body holds nothing (holding === -1).
+  //   Not landed, and no later reading mends it (done): a reading that is missing, not numbers or of another thing; one at a
+  //   step not later than the one before it, or older than the letting go; one in which the body holds a thing; one in the
+  //   air at the floor or under it; one out of the air and not on the floor; one on the floor with none in the air before
+  //   it; one that has it moved after it touched the floor.
+  //   And, of a thing thrown along the floor (`fly`: the step `held` at which it was last held, the `foot` it was let go
+  //   at, how far it `go`es in a step [x, z], and after how many steps it is foretold to `fall` to the floor): one that is
+  //   not where its steps in the air take it from the reading before (the first: from the foot), by half a step's way or
+  //   more. The steps in the air are the body's steps since it was held, and never more than the foretold fall: a step on
+  //   the floor is no step of the way. That holds for a reading in the air and for the one on the floor alike, so a thing
+  //   a wall stopped, even for its last step alone, has not landed, however near the foretold place it lies.
+  // `at`: where it was first read on the floor, whether that counts as a landing or not (null: nowhere).
+  const landedOf = (seen, i, from, fly) => {
+    let touch = null, was = null, air = 0, n0 = 0, p0 = fly ? [fly.foot[0], fly.foot[2]] : null;
+    const at = () => (touch ? { ...touch.m, step: touch.step } : null), no = (why) => ({ land: null, at: at(), why, done: true });
+    for (const q of seen) {
+      if (!goodRead(q, i)) return no('a reading was missing, not numbers or of another thing');
+      if (!Number.isInteger(from) || q.step < from || (was && q.step <= was.step)) return no('a reading was not later than the one before it, or older than the letting go');
+      if (q.holding !== -1) return no('the body held a thing');
+      const down = q.m.air === false && q.m.y === 0;
+      if (q.m.air ? !(q.m.y > 0) : !down) return no(q.m.air ? 'in the air at the floor or under it' : 'out of the air and not on the floor');
+      if (touch) return down && q.m.x === touch.m.x && q.m.z === touch.m.z ? { land: { ...touch.m, step: touch.step, stillAt: q.step }, at: at(), why: '', done: true } : no('it moved after it touched the floor');
+      if (down) touch = q;
+      if (down && !air) return no('it was not read in the air before it was on the floor');
+      if (fly) {
+        const n = Math.min(q.step - fly.held, fly.fall);
+        if (Math.hypot(q.m.x - p0[0] - fly.go[0] * (n - n0), q.m.z - p0[1] - fly.go[1] * (n - n0)) >= 0.5 * Math.hypot(...fly.go)) return no('it is not where its steps in the air take it, by half a step\'s way or more, as when a wall is in its way');
+        n0 = n; p0 = [q.m.x, q.m.z];
+      }
+      if (!down) air++;
+      was = q;
+    }
+    return { land: null, at: at(), why: touch ? 'on the floor in the last reading only' : 'not on the floor in any reading', done: false };
+  };
+  // the readings of thing i, after(15) apart (15 steps or more, by --per), until it has landed or cannot have: no more than
+  // 40, as before
+  const restOf = async (i, from, fly) => {
+    const seen = []; let got = { land: null, at: null, why: 'not read', done: false };
+    for (let k = 0; k < 40 && !got.done; k++) { seen.push(await readThing(i)); got = landedOf(seen, i, from, fly); await after(15); }
+    return { ok: !!got.land, land: got.land, at: got.at, why: got.why, from, fly, seen: seen.map((q) => (q?.m ? [q.step, q.m.x, q.m.y, q.m.z, q.m.air, q.holding] : [q?.step ?? null])) };
+  };
   for (const m of things.makers.filter((q) => q.canThrow)) {
     if (thr && drop && late) break;
     let s = null;
@@ -1002,43 +1084,54 @@ try {
       // hold the hand out in front, and let go at the end of a swing forward and up
       await headTo(0, 1.7, 0, 180, 0); await after(2);
       const A = [-0.15, 1.25, 0.3], SW = [0, 0.18, 0.52];                // the head looks along +z of the headset's floor now
-      await holdAt(FINE); const aim = await handThen(A, false, 8);
+      await holdAt(FINE); const aim = await handThen(A, false, 8), hung = await readThing(m.i);
       // the swing and the opening of the hand reach the page between the same two pictures
-      const let1 = await handThen([A[0] + SW[0], A[1] + SW[1], A[2] + SW[2]], true, 2), T = let1.thrown; await holdAt(PER); const land = await restOf(m.i);
+      const let1 = await handThen([A[0] + SW[0], A[1] + SW[1], A[2] + SW[2]], true, 2), T = let1.thrown; await holdAt(PER);
+      // (R492) foretold from the foot, where the game lets the thing go, once the letting go is found as the source told it
+      // (letGoOf). From the controller (wantHand, missHand), as it was foretold before: kept beside it to be read, and
+      // judged by nothing. `land`: where it was first read on the floor; whether that counts as a landing: `counted`.
+      const F = letGoOf(T, m.i, hung, aim, let1), vel = velOf(T), want = F.ok ? landing(T.foot, vel) : null, wantHand = num3(T?.from) && vel ? landing(T.from, vel) : null;
+      const L = await restOf(m.i, let1.game.steps, want && Math.hypot(vel[0], vel[2]) > 0 ? { held: F.held, foot: T.foot, go: [vel[0] * DT, vel[2] * DT], fall: want[2] } : null), land = L.at;
       const ry = rad(aim.rig.yaw), c = Math.cos(ry), sn = Math.sin(ry), wantDir = [c * SW[0] + sn * SW[2], SW[1], -sn * SW[0] + c * SW[2]], wl = Math.hypot(...SW);
-      const dirOff = T?.dir && T.speed > 0 ? degOf(Math.acos(Math.max(-1, Math.min(1, T.dir.reduce((t, v, i) => t + v * wantDir[i], 0) / (Math.hypot(...T.dir) * wl))))) : 999;
-      const cut = Math.min(RULES.hand.throwMax, T?.speed ?? 0), tl = T?.dir ? Math.hypot(...T.dir) || 1 : 1, want = T?.from ? landing(T.from, T.dir.map((v) => (v / tl) * cut)) : null;
+      const dirOff = num3(T?.dir) && T.speed > 0 ? degOf(Math.acos(Math.max(-1, Math.min(1, T.dir.reduce((t, v, i) => t + v * wantDir[i], 0) / (Math.hypot(...T.dir) * wl))))) : 999;
+      const cut = Math.min(RULES.hand.throwMax, T?.speed ?? 0);
       thr = { name: m.name, i: m.i, farCan: far.hands.canTake, notHeld: notHeld.game.holding, nearCan: near.hands.canTake, held: held.game.holding, handFar, prompt: pr.words.promptLines.at(-1), promptHeld: prHeld.words.promptLines.at(-1),
         after: let1.game.holding, swung: wl, thrown: T, dirOff, cut, landed: land, want, miss: land && want ? Math.hypot(land.x - want[0], land.z - want[1]) : 999,
+        wantHand, missHand: land && wantHand ? Math.hypot(land.x - wantHand[0], land.z - wantHand[1]) : null, foot: F, landing: L, counted: F.ok && L.ok,
         flew: land && T?.from ? Math.hypot(land.x - T.from[0], land.z - T.from[2]) : 0 };
     } else {
       // a second thing: the hand is held out and opens without moving
       await headTo(0, 1.7, 0, 180, 0); await after(2);
       const A = [-0.15, 1.25, 0.3];
       if (!drop) {
-        await holdAt(FINE); const st0 = await handThen(A, false, 8);
-        const let1 = await handThen(A, true, 2), T = let1.thrown; await holdAt(PER); const land = await restOf(m.i);
-        drop = { name: m.name, i: m.i, held: held.game.holding, after: let1.game.holding, thrown: T, hand: st0.hands.left, moved: handFarFrom(held, st0), swing: st0.swing, landed: land, off: land && st0.hands.left ? Math.hypot(land.x - st0.hands.left[0], land.z - st0.hands.left[2]) : 999 };
+        await holdAt(FINE); const st0 = await handThen(A, false, 8), hung = await readThing(m.i);
+        const let1 = await handThen(A, true, 2), T = let1.thrown; await holdAt(PER); const F = letGoOf(T, m.i, hung, st0, let1), L = await restOf(m.i, let1.game.steps, null), land = L.at;
+        drop = { name: m.name, i: m.i, held: held.game.holding, after: let1.game.holding, thrown: T, hand: st0.hands.left, moved: handFarFrom(held, st0), swing: st0.swing, landed: land, off: land && st0.hands.left ? Math.hypot(land.x - st0.hands.left[0], land.z - st0.hands.left[2]) : 999, foot: F, landing: L, counted: F.ok && L.ok };
       } else {
         // a third thing (R83): the hand is at rest for one picture, then one late picture finds it somewhere else, and open
         const SW = [0, 0.18, 0.52];
-        await holdAt(LATE); const st0 = await handThen(A, false, 1);
-        const let1 = await handThen([A[0] + SW[0], A[1] + SW[1], A[2] + SW[2]], true, 1), T = let1.thrown; await holdAt(PER); const land = await restOf(m.i);
-        late = { name: m.name, i: m.i, held: held.game.holding, after: let1.game.holding, thrown: T, hand: let1.hands.left, moved: handFarFrom(st0, let1), apart: (let1.step - st0.step) / 60, landed: land, off: land && let1.hands.left ? Math.hypot(land.x - let1.hands.left[0], land.z - let1.hands.left[2]) : 999 };
+        await holdAt(LATE); const st0 = await handThen(A, false, 1), hung = await readThing(m.i);
+        const let1 = await handThen([A[0] + SW[0], A[1] + SW[1], A[2] + SW[2]], true, 1), T = let1.thrown; await holdAt(PER); const F = letGoOf(T, m.i, hung, st0, let1), L = await restOf(m.i, let1.game.steps, null), land = L.at;
+        late = { name: m.name, i: m.i, held: held.game.holding, after: let1.game.holding, thrown: T, hand: let1.hands.left, moved: handFarFrom(st0, let1), apart: (let1.step - st0.step) / 60, landed: land, off: land && let1.hands.left ? Math.hypot(land.x - let1.hands.left[0], land.z - let1.hands.left[2]) : 999, foot: F, landing: L, counted: F.ok && L.ok };
       }
     }
   }
   out.throw = thr; out.drop = drop; out.late = late;
+  // (R492) Each of the three asks one thing more, `counted`: the thing was let go as the source told (letGoOf) and its
+  // readings are a landing (landedOf). The distances are measured to where it was first read on the floor, counted or not,
+  // and their limits are as they were: a thing a wall stopped one step short fails by `counted`, not by a nearer limit.
+  const landWords = (o) => (o.counted ? ` (read in the air, then on the floor at step ${o.landing.land.step} of the body and there still at step ${o.landing.land.stillAt}, held last at step ${o.foot.held}; its foot was let go ${r(o.foot.under, 3)} m under the hand, ${r(o.foot.off * 1e6, 3)} thousandths of a millimetre from where the thing hung, and the hand told is ${r(o.foot.handOff * 1e6, 3)} thousandths of a millimetre from the controller)`
+    : ` (NOT counted as a landing: ${o.foot.ok ? o.landing.why : o.foot.why}; it is this that fails the check${o.landed ? ', whatever the distance' : ''})`);
   check('the left grip takes a thing within reach, and letting go throws it', !!thr && !thr.farCan && thr.notHeld === -1 && thr.nearCan && thr.held === thr.i && thr.handFar < 0.01 && thr.after === -1
-    && !!thr.thrown && thr.thrown.thing === thr.i && Math.abs(thr.thrown.far - thr.swung) < 0.002 && thr.thrown.over > 0 && Math.abs(thr.thrown.speed - (thr.swung / thr.thrown.over) * N.swing.gain) < 0.01 && thr.dirOff < 0.5 && thr.miss < 0.15 && thr.flew > 0.1,
+    && !!thr.thrown && thr.thrown.thing === thr.i && Math.abs(thr.thrown.far - thr.swung) < 0.002 && thr.thrown.over > 0 && Math.abs(thr.thrown.speed - (thr.swung / thr.thrown.over) * N.swing.gain) < 0.01 && thr.dirOff < 0.5 && thr.miss < 0.15 && thr.flew > 0.1 && thr.counted,
     thr ? `${thr.name}: grip with the hand ${r(N.hand.reach + 0.3, 2)} m from it: holds ${thr.notHeld === -1 ? 'nothing' : 'it'}; with the hand at it: holds ${thr.held === thr.i ? 'it' : 'nothing'}, its foot drawn ${r(thr.handFar * 1000, 1)} mm from the left controller; the board said "${thr.prompt}" then "${thr.promptHeld}"; `
-      + (thr.thrown ? `the hand swung ${r(thr.swung, 3)} m forward and up and opened: the source read a swing of ${r(thr.thrown.far, 3)} m in ${r(thr.thrown.over, 3)} s of the game's clock, ${r(thr.thrown.speed, 2)} m/s, ${r(thr.dirOff, 2)} degrees from the way the hand moved, and gave the game that as the throw${thr.thrown.speed > RULES.hand.throwMax ? ` (the game cuts it to ${RULES.hand.throwMax} m/s)` : ''}; it landed ${r(thr.flew, 2)} m from the hand, ${r(thr.miss * 100, 1)} cm from where a thing leaving the hand that way at ${r(thr.cut, 2)} m/s comes down` : 'no throw reached the game') : 'no thing that can be thrown could be stood at',
+      + (thr.thrown ? `the hand swung ${r(thr.swung, 3)} m forward and up and opened: the source read a swing of ${r(thr.thrown.far, 3)} m in ${r(thr.thrown.over, 3)} s of the game's clock, ${r(thr.thrown.speed, 2)} m/s, ${r(thr.dirOff, 2)} degrees from the way the hand moved, and gave the game that as the throw${thr.thrown.speed > RULES.hand.throwMax ? ` (the game cuts it to ${RULES.hand.throwMax} m/s)` : ''}; it landed ${r(thr.flew, 2)} m from the hand, ${r(thr.miss * 100, 1)} cm from where a thing let go at its foot that way at ${r(thr.cut, 2)} m/s comes down${thr.want ? ` after ${thr.want[2]} steps` : ''}${landWords(thr)}${thr.wantHand ? `; let go at the controller it would come down after ${thr.wantHand[2]} steps, ${thr.missHand === null ? '?' : r(thr.missHand * 100, 1)} cm from where it is (read only, judged by nothing)` : ''}` : 'no throw reached the game') : 'no thing that can be thrown could be stood at',
     `the throw is the hand's own swing (R26): its speed is taken over the last ${N.swing.over} s before the hand opens, from the last picture that is at least that old (here pictures of ${FINE} ${FINE === 1 ? 'step' : 'steps'}: ${r(FINE / 60, 3)} s each); the most it may be is the rules' own (hand.throwMax ${RULES.hand.throwMax} m/s). How a real swing feels is UNKNOWN`);
-  check('a thing let go with a still hand falls where the hand is', !!drop && drop.held === drop.i && drop.after === -1 && !!drop.thrown && drop.thrown.speed === 0 && drop.off < 0.05,
-    drop ? `${drop.name}: held, the hand still for ${drop.thrown ? r(drop.thrown.over, 3) : '?'} s, then opened: the throw given to the game had a speed of ${drop.thrown ? r(drop.thrown.speed, 3) : '?'} m/s; it came down ${r(drop.off * 100, 1)} cm from under the hand` : 'no second thing that can be thrown could be stood at',
+  check('a thing let go with a still hand falls where the hand is', !!drop && drop.held === drop.i && drop.after === -1 && !!drop.thrown && drop.thrown.speed === 0 && drop.off < 0.05 && drop.counted,
+    drop ? `${drop.name}: held, the hand still for ${drop.thrown ? r(drop.thrown.over, 3) : '?'} s, then opened: the throw given to the game had a speed of ${drop.thrown ? r(drop.thrown.speed, 3) : '?'} m/s; it came down ${r(drop.off * 100, 1)} cm from under the hand${landWords(drop)}` : 'no second thing that can be thrown could be stood at',
     'on keys a click throws the way the view looks; in a headset an open hand that does not move throws nothing');
-  check('a hand that moved between two pictures far apart throws nothing (R83)', !!late && late.held === late.i && late.after === -1 && !!late.thrown && late.thrown.thing === late.i && late.thrown.speed === 0 && late.off < 0.05 && late.apart > (N.swing.late ?? 99),
-    late ? `${late.name}: held, the hand at rest for one picture; the next picture came ${r(late.apart, 3)} s of the game's clock later and found the hand ${r(late.moved, 3)} m away and open: the throw given to the game had a speed of ${late.thrown ? r(late.thrown.speed, 3) : '?'} m/s; it came down ${r(late.off * 100, 1)} cm from under the hand` : 'no third thing that can be thrown could be stood at',
+  check('a hand that moved between two pictures far apart throws nothing (R83)', !!late && late.held === late.i && late.after === -1 && !!late.thrown && late.thrown.thing === late.i && late.thrown.speed === 0 && late.off < 0.05 && late.apart > (N.swing.late ?? 99) && late.counted,
+    late ? `${late.name}: held, the hand at rest for one picture; the next picture came ${r(late.apart, 3)} s of the game's clock later and found the hand ${r(late.moved, 3)} m away and open: the throw given to the game had a speed of ${late.thrown ? r(late.thrown.speed, 3) : '?'} m/s; it came down ${r(late.off * 100, 1)} cm from under the hand${landWords(late)}` : 'no third thing that can be thrown could be stood at',
     `a picture that comes more than ${N.swing.late ?? '(no number)'} s after the one before says where the hand is and not how fast it moves (it may have moved and be at rest again), so a thing let go at it falls (swing.late in src/xr/numbers.js). For that the throw and the still hand above are given pictures of ${FINE} ${FINE === 1 ? 'step' : 'steps'} each, and this one a picture of ${LATE} steps, whatever --per is. A headset that draws fewer than ${N.swing.late ? r(1 / N.swing.late, 0) : '?'} pictures a second cannot throw`);
 
   // a fault: fixed by the left hand at it, with still feet. One the hand does itself (the table `fix.jobs` of src/xr/numbers.js,
