@@ -6,7 +6,7 @@ import {readFileSync as read,realpathSync,lstatSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
-import {inspectBuild,breakerGame} from './comfort-release.mjs';
+import {inspectBuild,breakerGame,vanProposal} from './comfort-release.mjs';
 import {sha,digest} from './locker-night.mjs';
 import {schedule,query,eye,original} from './van-xr-route.mjs';
 import {examine} from './van-xr-pixels.mjs';
@@ -18,9 +18,11 @@ const pair=v=>[v?.phase,v?.steps];
 const source='VR sticks and hands';
 const start={phase:'title',night:0};
 
-export function assets(v,{site,files}){
+export function assets(v,{site,files,summary}){
+  const expected=v.mode==='right-new'?vanProposal:breakerGame;
+  eq(summary.game,expected.game);
   eq([v.errors,v.failed,v.blocked],[[],[],[]]);
-  eq([v.query,v.eye,v.served??v.script],[query,eye,breakerGame.js]);
+  eq([v.query,v.eye,v.served??v.script],[query,eye,expected.js]);
   eq(v.requests.filter(r=>r.dest==='document').map(r=>r.key),['index.html']);
   const count=new Map();
   for(const r of v.requests){
@@ -33,7 +35,7 @@ export function assets(v,{site,files}){
   }
   const quest=k=>(!k.startsWith('statues/')||k==='statues/mammoth_play.glb')&&!k.startsWith('assets/bank-worker-');
   eq([...count.keys()].sort(),[...files.keys()].filter(quest).sort());
-  eq(v.requests.filter(r=>r.key===site.asset).map(r=>r.hash),[breakerGame.js]);
+  eq(v.requests.filter(r=>r.key===site.asset).map(r=>r.hash),[expected.js]);
   return {responses:v.requests.length,distinct:count.size,twice:[...count].filter(([,n])=>n===2).map(([k])=>k)};
 }
 

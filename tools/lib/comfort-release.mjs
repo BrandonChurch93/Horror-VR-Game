@@ -361,8 +361,18 @@ export const breakerGame={
   "manifest": "f6c29c648841cb99c1305c72304ae98eed2953b2910f13752e635297732c3ade",
   "files": 130
 };
+// R494: isolated VR owner's comment-corrected H2 proposal, not a release.
+export const vanProposal={
+  game:'ed6da38aa9c5b9eb2f81d8f14c4065003a038a15',
+  tree:'26921d63dd0051522c5b6c6c47f4438f4162e9cb',
+  js:'742bb05cccb13e096aedffcb1aec263e1f18aa37d8cb6b41c6c091a4e7007f4e',
+  asset:'assets/index-Dqw-QyLo.js',
+  html:'e646fc64bf083b1716b49e2aa17cf99aa15be6bb0262b39d819b0928e60b81b2',
+  manifest:'c24e7cb36ad2f663f4ed7a5c1e080550c0186ae602816d6e427234d4fd5e629a',
+  files:130
+};
 export function pins(id){
-  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn,exitTrial,exitPair,introGame,breakerGame].find(p=>p&&p.game===id);
+  const expected=[original,corrected,measured,packed,solidGame,surfaceGame,carried,rung,outage,hinged,triggered,misty,cased,relayed,signalled,pulled,swung,mounted,restored,reaching,gaping,recessed,clearance,approach,approachC,statueReset,lampReset,listenerReset,listenerEars,heldReturn,stickReturn,exitTrial,exitPair,introGame,breakerGame,vanProposal].find(p=>p&&p.game===id);
   assert(expected,'Unknown control build: '+id);
   return expected;
 }

@@ -7010,3 +7010,47 @@ node tools/lib/xr-board-plates.mjs "$candidate" read out/work/proof299a
 ```
 
 Count each owned observation, including both page-error checks, but no transit rows. The first part 2 attempt has no report and supplies nothing to the verdict. The short diagnostic is not completion of the full speed run and neither board establishes the frame rate on a Quest.
+
+## Compare the two VR views from under the van
+
+The [earlier geometry check](#check-the-fixed-side-opening-under-the-van) describes the pre-merge checkout. The [paired VR record](kit/mail/lead-1008-van-view.md) distinguishes a projected ray from the effect of a moving Listener on the picture. This is not a test of recognition or comfort on a physical headset. The later R495 check is about the instruction on the way in, not the exit prompt inside.
+
+Use two clean, isolated packages with local dependencies and no publishing credentials. Both are compiled with their own revision stamp, not a development server or a build of the latest branch. The hashes in `tools/lib/comfort-release.mjs` select 30e34b47af0a4e04c843f08e938734beffccd640 for the original and ed6da38aa9c5b9eb2f81d8f14c4065003a038a15 for the proposal. Require the 130-file packages, matching renderer and matching IWER. The versions below are the recorded ones. Keep all outputs local. Use the verified [original sprint](#record-the-run-to-the-van) as the downward control.
+
+```sh
+game=out/work/trial375
+trial=out/work/trial390
+sprint=out/work/van-sprint
+old=out/work/right-old
+new=out/work/right-new
+# Input check only. No headset launched.
+node tools/lib/van-right-route.mjs
+# Historical captures only, NOT part of the readback. Never repeat a closed visit.
+# Use a fresh destination and one numbered lead slot at a time for any new comparison.
+# rightOld: node tools/lib/van-xr-live.mjs "$game" "$old" right-old
+# rightNew: node tools/lib/van-xr-live.mjs "$trial" "$new" right-new
+```
+
+Both visits use the same head and controller packets. Keep the sprint through the squeeze, release and first entry packet. The extra head turn is a tracked input, not a change to the camera code or the guard's position. After the search, lean toward the sill, return, look toward the grip, move the left hand, squeeze once and release. Do not drive the enemy, trigger a scripted catch, move the light or extend the search. Each picture is a normal / omit the Listener / restore the Listener triplet while the game clock is stopped.
+
+### Read the closed van visits
+
+The first strict comparison failed at title packet 0. The old visit drew fallback blocks while the other already had gloves. The two recordings differ there in the glove identifier, the left glove minimum and two right finger values. The separate paired reader pins both visit hashes and all four original values in each. It checks every other field at packet 0, the complete next title packet, every night observation and all rule updates. It does not accept a later glove mismatch. Night begins at packet 2 and the first photograph is packet 165. To reproduce the original failure on these same archives, pass `{strictTitle:true}` to `together` in `tools/lib/van-right-pair.mjs` with the two inspected visits. Do not replace or retry a recording to make its title drawing match.
+
+```sh
+node tools/lib/van-xr-read.mjs "$game" "$sprint" sprint
+node tools/lib/van-right-read.mjs "$game" "$old" right-old
+node tools/lib/van-right-read.mjs "$trial" "$new" right-new
+node tools/lib/van-right-pair.mjs "$game" "$trial" "$sprint" "$old" "$new"
+node tools/lib/van-right-test.mjs "$game" "$trial" "$sprint" "$old" "$new"
+node tools/lib/van-right-edges.mjs "$old" "$new"
+node tools/lib/van-right-plates.mjs "$game" "$trial" "$sprint" "$old" "$new" read out/work/proof300
+```
+
+Use `write` only with a new empty path that does not yet exist. The proof reader regenerates the original rows from lossless data and requires every byte to match. Do not reuse the numbered filenames for another export. No adjusted exposure, interpolation or labels over a game frame. The omission is a measurement only. It must be named in the caption.
+
+Keep `observations.json.gz`, `visit.json.gz`, the lossless WebP pictures, their difference files and the unedited logs. Read the measurements before looking at the JPEGs. `tools/lib/van-right-field.mjs` projects the board corners into both square eyes. It checks the footprint of every changed pixel against the soft border and the top of the prompt on the level search views. Test the other hiding spots with the separate geometry reader in the original checkout, not by loading newer owner files over its expected inputs.
+
+Report the two-eye difference separately from contrast. Count a 4 × 4 cell only if the absolute difference in average luminance is greater than 12. The existing screen check requires at least 12 such cells with mean difference at least 16, per eye. Count a stereo pass only when both pass at the same sample. Do not infer continuous visibility between samples. Compare board crossings with the actual photographs: a missing corner is not necessarily a missing letter.
+
+For the outside instruction, use the 21 poses from `van-right-edges.mjs`. From the placement at 3417, compare the current head with the head at the last placement, not with the previous packet. Reposition the board only when the absolute wrapped yaw difference exceeds 35° or the horizontal distance exceeds 0.4 m. The resets on the recorded turn are 3438 and 3453. The inclusive range 3423–3462 contains 15 saved poses, not 40 rendered frames. The VR loop can advance several rule steps before drawing one board. Treat any interpolation or denser schedule as a separate experiment. Compare the recorded strokes as well as the projected corners in each eye.

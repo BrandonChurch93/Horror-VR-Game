@@ -13,13 +13,14 @@ import {openGame,launch} from './harness.mjs';
 import {sha} from './locker-night.mjs';
 import {schedule,query,eye} from './van-xr-route.mjs';
 import {store} from './van-xr-pixels.mjs';
+import {right,versions,changed} from './van-right-route.mjs';
 
 const eq=assert.deepEqual;
 export const driver='954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844';
 
 // Self-contained for page.evaluate. The only non-input intervention is
 // to omit and restore rig 2 for comparison while NO time is passing.
-export async function visit({rows,marks,after,eye}){
+export async function visit({rows,marks,after,eye,handsAndFloor=false}){
   const X=window.__gameXR,G=window.__game,H=window.__headset;
   const L=H.controllers.left,R=H.controllers.right;
   const before=G.night(),log=[],beats=[],shots=[];
@@ -99,6 +100,10 @@ export async function visit({rows,marks,after,eye}){
       inside:t.words.prompt?X.promptIn():null,title:t.words.screenLines,
       jar:a.player?G.things().makers[2]:null,
       rays:a.player&&t.phase!=='title'?X.headIn(2,64,64)?.map(v=>v.length)??null:null});
+    if(handsAndFloor){
+      const {inRig,rightAt,leftShown,rightShown,lowest,floor,rest,curls}=t.hands;
+      r.fit=structuredClone({inRig,rightAt,leftShown,rightShown,lowest,floor,rest,curls,body:t.body});
+    }
     log.push(r);
     check(r.present&&r.seen==='visible'&&r.views===2&&r.source==='VR sticks and hands'&&
       r.wish.hands===2&&r.tier==='quest'&&r.light==='right','lost headset at packet '+i);
@@ -149,22 +154,27 @@ export function space(bytes=0){
   assert(f.bsize*f.bavail>2101248*1024+bytes+65536,'low disk space');
 }
 async function record(game,out,mode){
-  const route=schedule(mode);
+  const turn=Object.hasOwn(versions,mode),route=turn?right(mode):schedule(mode);
+  const expected=turn?versions[mode]:breakerGame;
   for(const p of [game,out])eq(dirname(resolve(p)),resolve('out/work'));
   eq(realpathSync(game),resolve(game));eq(realpathSync(dirname(out)),resolve('out/work'));
   const owner=read('out/work/slot.lock/who.txt','utf8');
-  const pid=new RegExp('lead pid ([1-9][0-9]*); [0-9]+van'+(mode==='sprint'?'Sprint':'Walk')+' ').exec(owner)?.[1];
-  assert(pid,'Run under the exclusive vanSprint or vanWalk renderer slot');
+  const slot=turn?(mode==='right-old'?'rightOld':'rightNew'):'van'+(mode==='sprint'?'Sprint':'Walk');
+  const pid=new RegExp('lead pid ([1-9][0-9]*); [0-9]+'+slot+' ').exec(owner)?.[1];
+  assert(pid,'Run under the exclusive '+slot+' renderer slot');
   process.kill(+pid,0);
   space(16*1024*1024);
   const iwer=read('node_modules/iwer/build/iwer.min.js');
   eq(sha(iwer),driver);eq(JSON.parse(read('node_modules/iwer/package.json')).version,'2.9.2');
   const {site,files,summary}=inspectBuild(game);
-  eq(summary.game,breakerGame.game);
+  eq(summary.game,expected.game);
   for(const file of ['config/rules.json','data/map.json','data/nav.json','data/free.u8','data/sight.u8',
     'src/xr/body.js','src/xr/input.js','src/xr/way.js','src/xr/hide.js','src/xr/numbers.js',
     'src/xr/index.js','src/xr/hands.js','src/xr/words.js','src/xr/veil.js','src/game/game.js',
-    'src/game/body.js','src/game/session.js','src/sim/night.js'])assert(read(file).equals(site.read(file)),file);
+    'src/game/body.js','src/game/session.js','src/sim/night.js']){
+    if(mode==='right-new'&&Object.hasOwn(changed,file))eq(sha(site.read(file)),changed[file],file);
+    else assert(read(file).equals(site.read(file)),file);
+  }
   mkdirSync(out);
   const save=(p,b)=>{space(b.length);writeFileSync(join(out,p),b,{flag:'wx'});};
   const pack=data=>gzipSync(JSON.stringify(data)+'\n',{level:9});
@@ -189,7 +199,7 @@ async function record(game,out,mode){
     const {page,info,errors}=await openGame(ctx,server.url,query,{width:2*eye,height:eye});
     eq(scripts.length,1);
     const script=sha(await scripts[0].body());
-    eq([script,info.commit],[breakerGame.js,breakerGame.game.slice(0,7)]);
+    eq([script,info.commit],[expected.js,expected.game.slice(0,7)]);
     const data=await page.evaluate(visit,route.payload);
     const version=browser.version();
     await browser.close();browser=null;
