@@ -274,7 +274,7 @@ export function makeFix({ scene, game }) {
       t.cap.rotation.x = Math.PI / 2;                       // its round faces look out from the wall and into it
       const seat = new THREE.Mesh(new THREE.BoxGeometry(s.r * 2 + 0.016, s.r * 2 + 0.016, 0.006), mat(0x1c1c1e, 0.02)); seat.position.set(s.side, s.up, -s.deep + 0.003);
       p.root.add(seat, t.cap);
-      Object.assign(t, { push: 0, face: [0, 0, 0], side: null, depth: null, on: false });
+      Object.assign(t, { push: 0, face: [0, 0, 0], side: null, depth: null, fromRest: null, on: false });
     },
     place(p, t) {
       if (t.real) {      // the night's button: the middle of its face as posed. It goes in as the night counts, not under the finger
@@ -288,6 +288,10 @@ export function makeFix({ scene, game }) {
         // the face the finger meets: the front of the room's body where that stands out in front of the night's point (shapeOf)
         const sh = shapeOf(p, t, g), n = sh.lift > 0 ? button.out(p, t) : null;
         t.face = n ? [at[0] + n[0] * sh.lift, at[1] + n[1] * sh.lift, at[2] + n[2] * sh.lift] : at;
+        // (R522) how far in from its place at rest the night has it, along the button's own line (never less than 0; not
+        // yet seen at rest: 0): the finger's press is asked from the face at rest (feel)
+        const o = button.out(p, t), e = t.ends[0];
+        t.sunk = e ? Math.max(0, (e[0] - at[0]) * o[0] + (e[1] - at[1]) * o[1] + (e[2] - at[2]) * o[2]) : 0;
         return;
       }
       const s = t.s, push = t.role === 'done' ? F.travel : t.on ? Math.min(F.travel, Math.max(0, t.depth)) : 0;
@@ -297,15 +301,22 @@ export function makeFix({ scene, game }) {
     },
     // where the finger's tip is by this button: is it on it (the cap goes in under it)?
     feel(p, t, tip) {
-      if (!tip) { t.side = t.depth = null; t.on = false; return; }
+      if (!tip) { t.side = t.depth = t.fromRest = null; t.on = false; return; }
       const n = button.out(p, t), d = [tip[0] - t.face[0], tip[1] - t.face[1], tip[2] - t.face[2]], out = d[0] * n[0] + d[1] * n[1] + d[2] * n[2];
       t.depth = -out; t.side = Math.hypot(d[0] - out * n[0], d[1] - out * n[1], d[2] - out * n[2]);
-      t.on = t.side <= F.press && t.depth >= 0 && t.depth <= F.through;
+      // (R522, the lead's mail of Dec 21, 2026) A button of the night's that goes back by itself goes in as the night counts,
+      // not under the finger. While the count is in it, the finger is asked from its face AT REST: a tip held still keeps
+      // the press it has while the cap goes in under the count. (Asked from the moving cap, a tip 6 to 11 mm past the rest
+      // face of J5's button lost its press once the cap had gone in far enough, the cap sprang back out, and every other
+      // quarter second was lost: MEASURED by the lead, seed 9, a tip 8 mm in.) `depth` stays what it was, the way past the
+      // cap as it is posed now; `fromRest` is what the press is asked of. Any other button: the two are one number.
+      t.fromRest = t.depth + (t.real?.back && p.parts[p.turn] === t ? t.sunk ?? 0 : 0);
+      t.on = t.side <= F.press && t.fromRest >= 0 && t.fromRest <= F.through;
     },
     // the way the button looks out, in the world: the night's button's own, once seen; else out from the wall
     out: (p, t) => (t.real && (t.shape?.n || t.out)) || [p.nx, 0, p.nz],
     drop(p, t) { t.on = false; },
-    state: (p, t) => ({ face: [...t.face], push: t.push, side: t.side, depth: t.depth, ...(t.real ? { looks: [...button.out(p, t)], ring: !!p.ring?.visible && p.parts[p.turn] === t, lift: t.shape?.lift ?? 0, across: t.shape?.across ?? null, measured: !!t.shape?.n } : {}) }),
+    state: (p, t) => ({ face: [...t.face], push: t.push, side: t.side, depth: t.depth, fromRest: t.fromRest ?? null, ...(t.real ? { looks: [...button.out(p, t)], ring: !!p.ring?.visible && p.parts[p.turn] === t, lift: t.shape?.lift ?? 0, across: t.shape?.across ?? null, measured: !!t.shape?.n } : {}) }),
   };
 
   // ---- a knob, turned by the wrist ----
@@ -860,7 +871,7 @@ export function makeFix({ scene, game }) {
     if (!p) return false;
     // the buttons see the finger together: of two keys under one finger, the one it is nearer the middle of
     p.pressed = -1; let least = Infinity;
-    p.parts.forEach((t, i) => { if (t.kind !== 'button') return; button.feel(p, t, seen.left?.tip ?? null); if (t.on && t.depth >= F.in && t.side < least) { least = t.side; p.pressed = i; } });
+    p.parts.forEach((t, i) => { if (t.kind !== 'button') return; button.feel(p, t, seen.left?.tip ?? null); if (t.on && t.fromRest >= F.in && t.side < least) { least = t.side; p.pressed = i; } });
     let use = false;
     p.parts.forEach((t, i) => { if (t.kind === 'button') return; const did = KINDS[t.kind].step(p, t, seen, flags, i === p.turn); if (i === p.turn) use = did; });
     if (p.parts[p.turn]?.kind === 'button') use = p.pressed === p.turn;
