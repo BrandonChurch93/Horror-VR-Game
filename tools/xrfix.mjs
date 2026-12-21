@@ -58,7 +58,11 @@ const byHandLine = (prompt, fix) => typeof prompt === 'string' && prompt.startsW
 // map's last three words out (R402a: FIX_WORDS in src/game/input.js). At every other fault: the map's own words, as before.
 // Exactly one sentence for each: at J1 the map's old words do not pass, nor the other hand's sentence.
 const LIFT = { right: 'Lift the lever with your left hand', left: 'Lift the lever with your right hand' };      // by the flashlight's hand
-const saysOf = (job) => (job.code === 'J1' ? LIFT[OVER ? 'left' : 'right'] : job.code === 'J4' ? 'Turn the wheel valve shut' : job.fix);
+// (R524, the lead's mail of Dec 21, 2026) At J5, the Loading dock's hoist button, the night's own line since R523, for every
+// input: the sentence below (the map's line still ends "until the door is down"; no door moves in the game). It is written
+// here, not read off the game or the map: the map's words do not pass at J5.
+const HOIST = 'Hold the hoist button until the alarm stops';
+const saysOf = (job) => (job.code === 'J1' ? LIFT[OVER ? 'left' : 'right'] : job.code === 'J4' ? 'Turn the wheel valve shut' : job.code === 'J5' ? HOIST : job.fix);
 const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
 const nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
 const MAP = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
