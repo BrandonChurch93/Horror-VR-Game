@@ -58,7 +58,7 @@ const controls = {name:'private-controls-rehearsal',enforce:'pre',load(id) {
 // The normal game can remember control preferences in a normal browser. In a
 // private preview those same settings last until the tab is reloaded, only.
 await build({ logLevel:'warn', plugins:[controls], build:{ outDir:out, copyPublicDir:false, emptyOutDir:true },
-  define:{ 'globalThis.localStorage':'globalThis.__previewPreferences', 'window.localStorage':'globalThis.__previewPreferences' } });
+  define:{ __HVG_PLAYTEST_TAB__:'true', 'globalThis.localStorage':'globalThis.__previewPreferences', 'window.localStorage':'globalThis.__previewPreferences' } });
 assert.equal(used.size,overrides.size);
 const entryText = read(entry(out));
 assert(entryText.includes(rev) && entryText.includes('Drag with the left mouse button'));

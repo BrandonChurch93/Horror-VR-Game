@@ -633,6 +633,16 @@ export function makeFix({ scene, game }) {
   // tolerance 11.25 (half a count, as for the plug). Where "the plug" is said below, the door is meant as well.
   const PULLED = { J9: ['plug', 'cupboard door'] };
   const pulled = (p, t) => PULLED[p.code]?.includes(t.s.name) ?? false;
+  // (the lead's mail 1036; R535) the amp cupboard's stand-in door alone: a hand that holds it and goes more than `fix.grip`
+  // over or under the height of its handle has let go of it. The hand takes the handle within `fix.grip` of it, so it is
+  // never further than that over or under it when it takes it; and it held it until it was `fix.hold` from the way the
+  // handle still has to go. Between the two a closed hand well under the handle (to 199 mm, the lead's mail 964) still held
+  // the door, and swung around the hinge down there it was paid for all of it: over and under add nothing to the swing and
+  // took nothing from it. Now the hold ends where the take does, upward and downward. Along the arc, toward the hinge and
+  // away from it, and going back, the hold is `fix.hold` from the way as before; the take is as before; and a hand that
+  // has let go takes the handle again only when its grip opens and closes at it, as before. No other part is asked this.
+  const LEVEL = { J9: ['cupboard door'] };
+  const level = (p, t) => LEVEL[p.code]?.includes(t.s.name) ?? false;
   const pull = {
     clear(t, j) { t.job = j; t.from = null; t.done = []; t.pull = 0; t.was = null; t.let = null; },
     // at every asking: another fault of the night's than the one kept, or one that is not broken: nothing is kept. Gives
@@ -690,7 +700,8 @@ export function makeFix({ scene, game }) {
         t.ahead = hand ? (way.share(p, t, hand) - t.local) * way.length(t) : null;             // m the hand is ahead of the handle along the way (less than 0: behind it)
         // (959, 960) the plug: the rules' count along its line at this asking, and where the hand is along it, m
         const c = pulled(p, t) ? pull.sync(t, nightJob(p.code), way.length(t)) : null, at = c && hand ? way.share(p, t, hand) * way.length(t) : null;
-        if (t.held && (!grab || !hand || t.off > F.hold || !live)) { t.held = false; t.lets++; if (c) pull.let(t, c); }
+        const high = hand && level(p, t) ? Math.abs(hand[1] - t.handle[1]) : 0;                // (R535) m the hand is over or under the handle's height
+        if (t.held && (!grab || !hand || t.off > F.hold || high > F.grip || !live)) { t.held = false; t.lets++; if (c) pull.let(t, c); }
         if (!t.held && closed && grab && hand && !full && live && t.far <= F.grip) { t.held = true; t.takes++; if (c) pull.take(t, c, at); }
         if (c && t.held) pull.go(t, at);
         return t.held && t.ahead >= -F.slack && (!c || pull.owed(t, c) <= 1e-9);
