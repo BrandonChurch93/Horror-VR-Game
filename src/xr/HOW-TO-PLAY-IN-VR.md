@@ -1,6 +1,6 @@
 # How to play Horror VR Game in VR
 
-For the Meta Quest 3 with its two Touch controllers. Written by the VR builder on Dec 11, 2026.
+For the Meta Quest 3 with its two Touch controllers. Written by the VR builder on Dec 11, 2026; the way in for the public playtest added on Dec 21, 2026.
 
 Nobody on the build has worn a headset for this. The game was driven through an emulated Quest 3 (`npm run xrtest`), which proves that the path works. Whether it is comfortable, whether the rooms feel the right size and whether the speeds feel right is UNKNOWN until you play. Every number can be changed in one table: `src/xr/numbers.js`.
 
@@ -8,17 +8,25 @@ For the very first try there is a card: fifteen things to try in order, each wit
 
 ## Open the game on the headset
 
+This is a playtest of the game alone, on the Quest. Use the playtest link you were given; no address is written here. Without a link, see "From your own PC" below.
+
 1. Put the headset on and open the Meta Quest Browser.
-2. Go to the game's address. (There is no public address yet: it needs your yes. Until then, see "From your own PC" below.)
-3. The title screen shows on the flat browser window. Press the button **Enter VR** at the bottom right of the page.
-4. The first time, the browser asks whether the page may use VR. Say yes.
-5. You stand in the museum. The title is on a board in front of you. Pull either trigger to start the night.
+2. Open the link there as a tab of its own. If the link reaches you inside another page or app (an embedded preview), do not play in the preview: open the link in the Quest Browser itself. VR may not start from inside a preview. (STATED, from how browsers work: not tried.)
+3. The title screen shows on the flat browser window, with the line "Click to start the night". Do not start the night yet. FIRST press the button **Enter VR** at the bottom right of the page.
+4. The first time, the browser asks whether the page may use VR. Say yes. If VR cannot start, the page says "Could not enter VR: " and why.
+5. You stand in the museum. Wait for the board in front of you: the title is on it, and its line now reads "Pull a trigger to start the night". Then pull either trigger.
+
+What to know on this first walk:
+
+- Temporary models. The three creatures are drawn as jointed boxes at their true size. They move and catch as in the game, but that is not their final look. Your hands are a pair of gloves: they load after the page has found the headset, and until they have come, or if they do not come, plain block hands are drawn in their place.
+- Nothing is measured on a real headset. The game was only driven through an emulated Quest 3. Comfort, sizes, speeds and reach are UNKNOWN until you play; "Tell the builder" at the end lists what to look for.
+- Settings. On the test page, reloading or closing the tab loses your settings, even if the Settings board says "Kept in this browser for the next visit." (READ in the test page's own script: not tried on a headset.) The normal build can keep them for your next visit if the browser allows; there the board says which it is: "Kept in this browser for the next visit." or "Not saved: this browser refused. The rows marked * hold for this visit only."
 
 To leave: press the Meta button on the right controller and leave the page, or take the headset off and press **Leave VR** on the page. The flat game goes on from where you stood.
 
 ### From your own PC (not tried on a real headset: STATED, from how the Quest Browser works)
 
-A headset only allows VR on a page that is either on `https` or on `localhost`. The simplest way without a public address:
+A headset only allows VR on a page that is either on `https` or on `localhost`. The simplest way without the public link:
 
 1. On the PC, in the project folder: `npm run dev`. The game is at `http://localhost:5173`.
 2. Connect the Quest 3 to the PC with a USB cable, with developer mode on, and run `adb reverse tcp:5173 tcp:5173`.
@@ -60,7 +68,7 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 
 The words on the boards are the game's own. With the headset on they name the headset's buttons: "Pull a trigger to start the night", "Left trigger: light on", "Left grip: pick up" and "Left grip: throw". At a fault the board names no button: it says what to do in the map's own words, with the seconds left, as "Turn the tap off (2.0 s)" in the Restrooms. At the case in Antiquities the line changes once the door is shut, to "Turn the key until the light is green" with the seconds left. At the Plant room's breaker it names the hand that lifts, the one that does not hold the flashlight: "Lift the lever with your left hand (3.0 s)", and "Lift the lever with your right hand (3.0 s)" with the flashlight in the left hand. What the hand does at each is in the table of the controls above. Back on the flat page the words name the keys again.
 
-Your hands are plain shapes for now: a palm, four fingers, a thumb and a stub of wrist, and in the right hand a flashlight with its lens at a right angle to its grip. The first finger closes as you pull the trigger and the other three as you pull the grip. The left hand lights a little when it is near enough to something to take it or use it, and the left controller gives one short buzz at that moment, so that you know it without looking at the hand. They are stand-ins and will be replaced. Whether they sit where your own hands are is UNKNOWN until you look.
+Your hands are drawn as a pair of worn cotton gloves, and in the right hand is a flashlight with its lens at a right angle to its grip. Until the gloves' files have come, and if they do not come, plain shapes stand in for them: a palm, four fingers, a thumb and a stub of wrist. The first finger closes as you pull the trigger and the other three as you pull the grip. The left controller gives one short buzz when the left hand is near enough to something to take it or use it, so that you know it without looking at the hand; the plain stand-in also lights a little then, a glove does not. Whether the hands sit where your own hands are is UNKNOWN until you look.
 
 ## Your settings
 
