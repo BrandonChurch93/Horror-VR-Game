@@ -7257,3 +7257,43 @@ Do not repeat a completed visit. For recovery only, use the project Chromium wit
 ```
 
 Read new observations as a separate run. A different request order can change a compressed visit hash without changing an image. Do not change the original hashes or pass a replacement off as the original. The clear visit uses the same recorder and a different input plan. No new deployment, game edit, mixer call or final render is needed.
+
+## From the cupboard to the open case
+
+R498, [record and limits](kit/mail/lead-1014-egress.md). An input-only continuation of R497. Start at the title on the same night. No save state, writes to the simulation, route following in the game or external site. Test code only.
+
+Run the non-graphical checks first. They use the game body, the night, simulated controller poses and the real jar, door and key geometry. The loader reads only the four named local GLBs, verifies their hashes and substitutes blank textures. It draws nothing. A clean checkout also needs the standard generated navigation files.
+
+```sh
+node tools/lib/egress-controls.mjs
+node tools/lib/egress-controls.mjs --still
+```
+
+- [Controller sequence](tools/lib/egress-route.mjs) uses the R497 approach, X to read the broken job inside the cupboard, a reach and a push. Stay uses the same hand motion with the grip open. The two exits keep the same input through the first free step. Look back while moving, with ordinary tilt or a sprint click.
+- [Case grip and wrist](tools/lib/egress-case.mjs) sends only poses and buttons. Check the angle and identity of each actual body, credited work on the night's first broken job, the single completion event and the return to the list. Map index six is not the repair input.
+- [Controls](tools/lib/egress-controls.mjs) also tests four metres west at both paces, stopping outside, closing without squeezing, and holding a still wrist at the lock. These are not five more headset visits.
+- The separate `--still` test matches controller position, orientation, total time at the key and time squeezed. It compares one grip with six at three and five movement updates per pose. It observes the key after each real frame handler. Read the per-run work and completion events, not just the exit code: the checker reports the defect without requiring future versions to have it.
+
+If the three recordings and the R497 starting visit are available, read them in place. One command at a time. Substitute paths if using a separate worktree. The last two commands generate a new review directory from the recorded pixels, then check it without writing. Do not overwrite the original review.
+
+```sh
+w=out/work
+set -- "$w/egress396-stay" "$w/egress396-run" "$w/egress396-sneak"
+base="$w/doorway395-clear"
+node tools/lib/egress-read.mjs run "$2" "$base"
+node tools/lib/egress-check.mjs "$base" "$@"
+node tools/lib/egress-controls.mjs "$@"
+node tools/lib/egress-plates.mjs "$base" "$@" write "$w/check-egress"
+node tools/lib/egress-plates.mjs "$base" "$@" read "$w/check-egress"
+```
+
+The [reader](tools/lib/egress-read.mjs) verifies the commands against the recorder, the local responses against the pinned build, the prefix against R497, and the moving views against the saved RGB. The [checker](tools/lib/egress-check.mjs) rejects altered copies. The [plate builder](tools/lib/egress-plates.mjs) uses only unmasked game frames. These commands neither launch a browser nor change stored recordings.
+
+[Recording](tools/lib/egress-live.mjs) is for recovery only. Do not redraw a completed visit. In a separate empty directory under out/work, use just the missing mode, under a single xrStay, xrRun or xrSneak slot with that runner's live PID. Use the project Chromium, IWER 2.9.2, SwiftShader, the same 130-file game, and at least the documented reserve: more than 2,117,696 KiB free before launch and more than 2,101,248 throughout. The recorder rejects existing directories. A new recording can have different byte order, browser metadata and hashes; keep it separate and verify the inputs, rules and pictures instead of overwriting a historical digest.
+
+```sh
+# Historical patterns, not a batch.
+# node tools/lib/egress-live.mjs stay out/work/recovered-stay
+# node tools/lib/egress-live.mjs run out/work/recovered-run
+# node tools/lib/egress-live.mjs sneak out/work/recovered-sneak
+```
