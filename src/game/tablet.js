@@ -190,7 +190,12 @@ export function buildTablet({ map, rules, renderer, camera }) {
     // R527: no picture is drawn while the card is up, and the last one drawn is from before it. So the count to the next picture
     // does not stand still under the card but is put where it is with the tablet down: the first step the card is gone asks for
     // a picture at once, and the picture plane never comes back with the old one on it. The pace from then on is as before.
-    if (dead) { write(card, dead, 26, '#d0a070'); said.noPicture = dead; due = false; since = 1e9; return; }
+    // R527, second candidate: draw() draws a camera's picture of the same camera at most once in `feed.pictures` pictures of the
+    // view, counted from this camera's last picture. That picture is from before the card as well, so under the card the count is
+    // put back to where it is before any picture: the first picture after the card is drawn however few pictures of the view were
+    // made under it (a bot or a check that runs many steps to a picture). From that picture on the rule counts as before, and a
+    // change of camera is drawn at once as before.
+    if (dead) { write(card, dead, 26, '#d0a070'); said.noPicture = dead; due = false; since = 1e9; lastAt = -1e9; return; }
     if (++since >= feed.every || cam !== shown) { since = 0; due = true; shown = cam; }
   }
   // Once a picture, before the view is drawn: draws the camera's picture if one is due, and at most once in `feed.pictures`
