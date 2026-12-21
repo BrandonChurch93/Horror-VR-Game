@@ -1,0 +1,112 @@
+// tools/xrboard.mjs: R507 (lead 1022). The headset's prompt board must not stand in the scene while the game's frame() runs,
+// because the tablet's camera picture is drawn in there (src/game/tablet.js), and it must be back, exactly as it was, before
+// words.frame() reads it and before the eyes are drawn. Node only: no page, no browser, no emulator, no renderer, no picture.
+//
+//   node tools/xrboard.mjs          lines, the record out/xrboard.json; exit 1 if a line fails
+//
+// What it is and is not. It runs the real src/xr/words.js on a three.js scene with a page canvas that draws nothing, and reads
+// the real text of src/xr/index.js. "What a drawing of the scene would take up" is stood in for by scene.traverseVisible():
+// three's renderer leaves out an object whose `visible` is false, and so does that walk (STATED, three r187; not drawn here).
+// So this proves the switch, its order and that nothing else of the board changes. It proves no pixel.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const lines = [], out = { when: new Date().toISOString(), lines };
+const say = (ok, name, measured) => { lines.push({ check: name, pass: !!ok, measured }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${measured}`); };
+
+// a page canvas that draws nothing (words.js measures its lines with it and writes them on it)
+const pen = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (s) => ({ width: String(s).length * 11 }) : (k in t ? t[k] : () => {})), set: (t, k, v) => { t[k] = v; return true; } });
+globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => pen }) };
+
+const THREE = await import('three');
+const { makeWords } = await import(path.join(ROOT, 'src/xr/words.js'));
+
+const NAME = 'xr words prompt', SCREEN = 'xr words screen';
+const taken = (scene) => { const seen = []; scene.traverseVisible((o) => { if (o.isMesh) seen.push(o.name); }); return seen; };
+const snap = (w) => JSON.stringify({
+  boards: Object.fromEntries(Object.entries(w.boards).map(([k, b]) => [k, { visible: b.mesh.visible, p: b.mesh.position.toArray(), q: b.mesh.quaternion.toArray(), s: b.mesh.scale.toArray(), layers: b.mesh.layers.mask, order: b.mesh.renderOrder, parent: b.mesh.parent?.type ?? null, tex: b.tex.version, key: b.key, placed: b.placed, yaw: b.yaw, at: b.at, fits: b.fits, small: b.small, wall: b.wall, spot: b.spot, size: b.size }])),
+  state: w.state, where: w.where(),
+});
+const make = () => { const scene = new THREE.Scene(); return { scene, w: makeWords({ scene }) }; };
+const PROMPT = { lines: [{ text: 'Turn the key until the light is green', size: 0.28 }, { text: '0.3 s', size: 0.28 }] };
+const TITLE = { key: 'title', lines: [{ text: 'Horror VR Game', size: 0.2 }] };
+
+// ---- 1. a prompt is up: out for the game's frame, back after it, nothing else changed ----
+{
+  const { scene, w } = make();
+  w.frame({ screen: null, prompt: PROMPT, head: [1, 1.6, 2], yaw: 0.3 });
+  const before = snap(w), plain = taken(scene);
+  say(plain.includes(NAME), 'without the change the camera would take the prompt up', `in the scene's drawing before: ${JSON.stringify(plain)}`);
+  let calls = 0, inside = null, mid = null; const answer = { pos: [0, 0, 0] };
+  const got = w.offCamera(() => { calls++; inside = taken(scene); mid = w.boards.small.mesh.visible; return answer; });
+  say(calls === 1 && got === answer, 'the game\'s frame is asked once and its answer is handed on', `calls ${calls}, the same object ${got === answer}`);
+  say(mid === false && !inside.includes(NAME), 'the prompt is out of the drawing while the game\'s frame runs', `visible ${mid}, taken up inside: ${JSON.stringify(inside)}`);
+  say(w.boards.small.mesh.visible === true && snap(w) === before, 'the prompt is back exactly as it was', `visible ${w.boards.small.mesh.visible}, every read field the same ${snap(w) === before}`);
+  say(taken(scene).includes(NAME), 'the eyes\' drawing takes the prompt up', JSON.stringify(taken(scene)));
+  // ---- 2. the game's frame throws ----
+  let caught = null; const boom = new Error('thrown by the stand-in frame');
+  try { w.offCamera(() => { mid = w.boards.small.mesh.visible; throw boom; }); } catch (e) { caught = e; }
+  say(caught === boom && mid === false && w.boards.small.mesh.visible === true && snap(w) === before, 'a throw in the game\'s frame leaves the prompt as it was', `the same error handed on ${caught === boom}, out inside ${mid === false}, visible after ${w.boards.small.mesh.visible}, fields the same ${snap(w) === before}`);
+}
+// ---- 3. no prompt, a hidden prompt, the screen board: nothing is touched ----
+{
+  const { scene, w } = make();
+  let before = snap(w), sets = 0, calls = 0;
+  const m = w.boards.small.mesh; let v = m.visible;
+  Object.defineProperty(m, 'visible', { get: () => v, set: (x) => { sets++; v = x; }, configurable: true });
+  let got = w.offCamera(() => { calls++; return 7; });
+  say(got === 7 && calls === 1 && sets === 0 && snap(w) === before, 'no prompt yet: nothing is written', `answer ${got}, calls ${calls}, writes to the switch ${sets}, fields the same ${snap(w) === before}`);
+  let err = null; try { w.offCamera(() => { throw new Error('x'); }); } catch (e) { err = e; }
+  say(!!err && sets === 0 && v === false && snap(w) === before, 'no prompt and a throw: nothing is written', `error handed on ${!!err}, writes ${sets}, visible ${v}`);
+  w.frame({ screen: null, prompt: PROMPT, head: [0, 1.6, 0], yaw: 0 }); w.hide();
+  before = snap(w); sets = 0;
+  got = w.offCamera(() => 8);
+  say(got === 8 && sets === 0 && v === false && snap(w) === before, 'a prompt put away by hide(): nothing is written', `answer ${got}, writes ${sets}, visible ${v}, fields the same ${snap(w) === before}`);
+  w.frame({ screen: TITLE, prompt: PROMPT, head: [0, 1.6, 0], yaw: 0 });
+  before = snap(w); sets = 0; let inside = null;
+  w.offCamera(() => { inside = taken(scene); });
+  say(sets === 0 && inside.includes(SCREEN) && !inside.includes(NAME) && snap(w) === before, 'the screen board (title, catch, dawn) is not this change\'s: left as it is', `writes to the prompt's switch ${sets}, taken up inside: ${JSON.stringify(inside)}`);
+}
+// ---- 4. a run of pictures beside a twin without the change: the same board at every picture, the camera never has it ----
+const run = (wrap) => {
+  const { scene, w } = make(), rows = []; let cam = 0;
+  for (let i = 0; i < 240; i++) {
+    const head = [0.02 * i, 1.6 - (i > 150 ? 0.4 : 0), 0.5 * Math.sin(i / 17)], yaw = (i / 40) * (i % 90 < 45 ? 1 : -0.6);
+    const game = () => { if (taken(scene).includes(NAME)) cam++; return i; };
+    wrap(w, game);
+    const up = i % 60 < 44 && i > 3, title = i >= 200 && i < 215;
+    w.frame({ screen: title ? TITLE : null, prompt: up ? { lines: [{ text: i % 7 ? PROMPT.lines[0].text : 'Hold the grip', size: 0.28 }, { text: `${(i % 12) / 4} s`, size: 0.28 }] } : null, head, yaw });
+    rows.push(snap(w) + '|' + JSON.stringify(taken(scene)));
+  }
+  return { rows, cam };
+};
+const base = run((w, g) => g()), now = run((w, g) => w.offCamera(g));
+const differ = (a, b) => a.rows.reduce((n, r, i) => n + (r !== b.rows[i] ? 1 : 0), 0);
+say(base.cam > 0 && now.cam === 0, 'over 240 pictures the camera pass never has the prompt', `pictures whose game frame had the prompt in the scene: ${base.cam} without the change, ${now.cam} with it`);
+say(differ(base, now) === 0, 'over 240 pictures the board, its words, its state and the eyes\' drawing are the same as without the change', `${differ(base, now)} of ${now.rows.length} pictures differ`);
+// two WRONG ways, on purpose: each must be caught, or the line above proves nothing
+const lost = run((w, g) => { const m = w.boards.small.mesh; m.visible = false; g(); });                    // never put back
+const late = (() => { let undo = null; const r = run((w, g) => { undo?.(); const m = w.boards.small.mesh, was = m.visible; m.visible = false; g(); undo = () => { m.visible = was; }; }); return r; })();   // put back a picture late
+say(differ(base, lost) > 0, 'WRONG on purpose (never put back) is caught', `${differ(base, lost)} of ${lost.rows.length} pictures differ`);
+say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is caught', `${differ(base, late)} of ${late.rows.length} pictures differ`);
+// ---- 5. the text of the source ----
+{
+  const idx = fs.readFileSync(path.join(ROOT, 'src/xr/index.js'), 'utf8'), wj = fs.readFileSync(path.join(ROOT, 'src/xr/words.js'), 'utf8');
+  const all = fs.readdirSync(path.join(ROOT, 'src/xr')).filter((f) => f.endsWith('.js')).map((f) => [f, fs.readFileSync(path.join(ROOT, 'src/xr', f), 'utf8')]);
+  const count = (s, t) => s.split(t).length - 1;
+  const frames = all.map(([f, s]) => [f, count(s, 'G.frame(')]).filter(([, n]) => n);
+  const call = 'words.offCamera(() => G.frame(clock.alpha))';
+  say(frames.length === 1 && frames[0][0] === 'index.js' && frames[0][1] === 1 && count(idx, call) === 1, 'the only call of the game\'s frame in src/xr/ is inside the cover', `${JSON.stringify(frames)}, the covered call ${count(idx, call)} time(s)`);
+  const a = idx.indexOf(call), b = idx.indexOf('words.frame({', a), c = idx.indexOf('renderer.render(scene, camera)', a), d = idx.indexOf('hands.frame(wish, true', a);
+  say(a > 0 && a < d && d < b && b < c, 'in a picture the cover ends before the hands, before words.frame() and before the eyes are drawn', `at characters ${a} < ${d} < ${b} < ${c}`);
+  const body = wj.slice(wj.indexOf('function offCamera(run) {'), wj.indexOf('function hide()'));
+  say(count(wj, 'function offCamera(run) {') === 1 && /try \{ return run\(\); \} finally \{ small\.mesh\.visible = was; \}/.test(body) && !/big|wide|state|getObjectByName|traverse|layers|position|key/.test(body.replace(/^\s*\/\/.*$/gm, '')), 'the cover is a try and a finally on the one switch of the one board, found by no name', `${body.split('\n').filter((l) => l.trim() && !l.trim().startsWith('//')).length} lines of code`);
+  say(count(idx, 'getObjectByName') === 0 && count(wj, 'getObjectByName') === 0, 'no board is looked up by its name', `getObjectByName in index.js ${count(idx, 'getObjectByName')}, in words.js ${count(wj, 'getObjectByName')}`);
+}
+const failed = lines.filter((l) => !l.pass).length;
+out.failed = failed;
+fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'out/xrboard.json'), JSON.stringify(out, null, 1));
+console.log(`${lines.length} lines, FAILED: ${failed}`);
+process.exit(failed ? 1 : 0);

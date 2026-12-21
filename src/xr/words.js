@@ -166,6 +166,17 @@ export function makeWords({ scene }) {
     if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, head, yaw);
     else { if (small.spot >= 0) small.placed = false; keep(small, W.prompt, head, yaw); }      // out of the spot: in front of the head again
   }
+  // R507: the tablet's camera picture is drawn inside the game's frame() (src/game/tablet.js), of the whole scene, and the prompt
+  // of the picture before is still up then: the camera photographed it. `run` is asked with the prompt's board left out of
+  // any drawing, and the board is put back as it was whatever `run` does (also when it throws): before words.frame() reads
+  // it and before the eyes are drawn. Only the one switch is touched: not the board's place, words, key or state. With no
+  // prompt up nothing is touched at all.
+  function offCamera(run) {
+    const was = small.mesh.visible;
+    if (!was) return run();
+    small.mesh.visible = false;
+    try { return run(); } finally { small.mesh.visible = was; }
+  }
   function hide() { big.mesh.visible = small.mesh.visible = false; big.key = small.key = null; if (wide) { wide.mesh.visible = false; wide.key = null; } state.screen = state.prompt = null; state.screenLines = []; state.promptLines = []; }
   // for the check: where a board is and how much of it is in front of the head
   function where() {
@@ -174,5 +185,5 @@ export function makeWords({ scene }) {
     const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw, fits: b.fits, small: b.small, wall: b.wall < 0 ? null : WALLS[b.wall], wide: b.size[0], high: b.size[1] } : null);
     return { screen: one(wide?.mesh.visible ? wide : big), prompt: one(small) };
   }
-  return { frame, hide, state, where, boards: { big, small } };
+  return { frame, hide, offCamera, state, where, boards: { big, small } };
 }
