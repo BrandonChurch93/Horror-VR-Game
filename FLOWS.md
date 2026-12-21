@@ -8010,3 +8010,40 @@ node tools/lib/hoist-live.mjs evidence shallow out/work/hoist-new-full-shallow -
 ```
 
 For the old control use the product at `e4151fdda66267d20ca90406c178357555b6011c`, the same hoist tools and QA readers, and no `--candidate`. Run `node tools/lib/hoist-replay.mjs --original` and `node tools/lib/hoist-check.mjs --samples --original` with only the three original folders for the latter. Expect the old 8 mm hold to miss work. Do not use the original wording to judge the current game.
+
+## Security office recorder by hand
+
+If the tablet says “No picture. The camera server is down.”, read the repair line under the camera number. Head back to the Security office. With the tablet down, look at the recorder rack and press the ringed button with your free index finger. Hold it for eight seconds of work. On a keyboard, hold E. Lifting the finger or letting go of E pauses the timer. Press again to finish from the time you saved. The panel turns green when you are done. Raise the tablet to check the picture and switch to the next camera.
+
+### Replaying the recorder
+
+[Lead 1032](kit/mail/lead-1032-recorder.md) used seed 132. These checks refer to game `b0adaf0ec11196af0052a6a0e4bfe8443d33d86a` or an identical game tree. Use the pinned lockfile, game assets and `tools/lib/recorder-target.mjs`. The original game was `941b6284a23ceddfbfe5a76eee5d4e13493eaba3`, pinned by `tools/lib/hoist-target.mjs`. Keep each product in its own checkout and run the same QA tools in both. For the older product, add `--original` to the input and replay commands. No edit to the map or an old recording is needed.
+
+```sh
+node tools/handpart.mjs
+node tools/xrpart.mjs
+node tools/xrspring.mjs
+node tools/xrrest.mjs
+node tools/lib/recorder-live.mjs plan
+node tools/lib/recorder-input.mjs
+node tools/lib/recorder-replay.mjs
+node tools/lib/hoist-replay.mjs
+node tools/lib/phone-replay.mjs
+node tools/lib/alarm-replay.mjs
+```
+
+`tools/lib/recorder-route.mjs` defines two identical walks except for the left finger in five packets. The left hand lifts for one second in the second visit. `tools/lib/night-xr-tape.mjs` uses the loaded recorder button and lamp. The replay checks controller packets, then expands them to single steps. The input controls are separate walks. Their times need not match the VR route.
+
+Use the saved visits first. Here each directory has the observations and visit as compressed JSON plus the samples listed in `tools/lib/recorder-pins.mjs`. Each corresponding `.evidence` file sits beside its directory. In the original checkout, check both original visits with the first command. In the new checkout, run the last two checks with all four directories in the order shown. Use absolute paths if the visits are in a separate checkout.
+
+```bash
+w=out/work
+visits=("$w"/recorder414-{hold,lift,new-hold,new-lift})
+node tools/lib/recorder-check.mjs --samples --original "${visits[@]:0:2}"
+node tools/lib/recorder-check.mjs --samples "${visits[@]}"
+node tools/lib/recorder-plates.mjs --samples "${visits[@]}" read "$w/proof324"
+```
+
+For a new independent test only, use the same Chromium 159.0.8154.6, IWER 2.9.2 and SwiftShader with 640 × 640 per eye. Use the project's `xrHold` or `xrLift` slot, one browser at a time. Run `node tools/lib/recorder-live.mjs record hold out/work/NEW_HOLD --candidate` and then `node tools/lib/recorder-live.mjs evidence hold out/work/NEW_HOLD --candidate`. Repeat for `lift` with a different unused name. Omit `--candidate` on the original product. For complete visits use the checks without `--samples`; for fresh sheets use `write` and a new destination. `tools/lib/recorder-pixels.mjs` checks the old and new instructions, the tell and the displayed tablet separately in each eye. No brightness correction is applied.
+
+These are automated tests of ordinary controls, not tests of a physical headset or recorded audio. The separate always-raised tablet case still needs a check for a fresh camera frame on the first draw after a repair.

@@ -119,10 +119,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
 // Load the repair meshes from the checkout, with the same placements
 // and moving grip surfaces as in the page. No texture decoding or live
 // requests. No fallback to test shapes on missing geometry.
-async function geometry(loadProps,alarm,phone,hoist){
+async function geometry(loadProps,alarm,phone,hoist,recorder){
   const index=Object.fromEntries(Object.entries(json('data/props.json'))
-    .filter(([,v])=>v.place?.some(p=>hoist?p.code==='J5':phone?p.code==='J2':alarm?p.code==='J10':['J1','J12','J6'].includes(p.code))));
-  if(hoist)eq(Object.keys(index).sort(),['beacon_dome','hoist_button']);
+    .filter(([,v])=>v.place?.some(p=>recorder?p.code==='J11':hoist?p.code==='J5':phone?p.code==='J2':alarm?p.code==='J10':['J1','J12','J6'].includes(p.code))));
+  if(recorder)eq(Object.keys(index).sort(),['recorder_lamp','recorder_restart']);
+  else if(hoist)eq(Object.keys(index).sort(),['beacon_dome','hoist_button']);
   else if(phone)eq(Object.keys(index),['phone_handset']);
   else if(alarm)eq(Object.keys(index).sort(),['fire_reset','fire_silence']);
   else eq(Object.keys(index).length,6);
@@ -171,7 +172,11 @@ export async function playNight(tape,list,v,observe){
   // A catch may end a proposed visit; never extend it past the catch.
   const hoist=typeof observe?.hoist==='function';
   if(hoist){eq([alarm,phone],[false,false]);assert([9,10].includes(seed));}
-  const models=await geometry(loadProps,alarm,phone&&!fallback,hoist);
+  // R525: use both parts of the office recorder. A dead feed is a rule
+  // output; never force the camera or lamp to match a predicted result.
+  const recorder=typeof observe?.recorder==='function';
+  if(recorder)eq([alarm,phone,hoist,seed],[false,false,false,132]);
+  const models=await geometry(loadProps,alarm,phone&&!fallback,hoist,recorder);
   const scene=new T.Scene(),rig=new T.Group(),tablet={group:new T.Group()};
   const body=makeBody({map,nav,rules,sight,free}),b=body.state;
   const things=buildThings({body,map,nav,rules,own,finished}),game={body,live:rules,things,tablet};
@@ -225,9 +230,10 @@ export async function playNight(tape,list,v,observe){
         }
         if(observe){
           const n=s.night;
-          if(alarm||phone||hoist)observe.boundary?.(clean({t:time,rule:n.step,step:b.steps,prev:b.phase,x:b.x,z:b.z,
+          if(alarm||phone||hoist||recorder)observe.boundary?.(clean({t:time,rule:n.step,step:b.steps,prev:b.phase,x:b.x,z:b.z,
             input:s.inputs.at(-1),sounds,events:told,room:s.state().player.room,node:n.P.node,
             fixing:n.P.fixing,fire:n.F.fire,jobs:n.jobs,
+            ...(recorder?{out:n.F.nocam,lure:n.F.lure}:{}),
             ...(hoist?{lure:n.F.lure,listener:n.C[2].last,loud:n.C[2].loud}:{}),
             actors:n.C.map(c=>[c.id,c.awake,c.mode,c.node,c.knowsHide,c.heardHide,c.heardAt,c.sees])}));
           observe.tick?.(clean({time,step:b.steps+1,input:s.inputs.at(-1),events:told,sounds,
@@ -260,12 +266,14 @@ export async function playNight(tape,list,v,observe){
     fix.frame({presenting:true,dt,at:[hs.hx,hs.hz]});
     way.frame({presenting:!session.over,dt,head:[hs.hx,hs.hz],b});
     if(i===2&&phone)eq(fix.state().pieces.J2.real,!fallback);
-    if(i===2&&!phone)for(const code of hoist?['J5']:alarm?['J10']:['J1','J12','J6'])assert(fix.state().pieces[code].real,code);
-    if(alarm||phone||hoist){
+    if(i===2&&!phone)for(const code of recorder?['J11']:hoist?['J5']:alarm?['J10']:['J1','J12','J6'])assert(fix.state().pieces[code].real,code);
+    if(alarm||phone||hoist||recorder){
       const {pieces,hand}=fix.state();
-      const id=hoist?'J5':phone?'J2':'J10',readout=hoist?observe.hoist:phone?observe.phone:observe.alarm;
+      const id=recorder?'J11':hoist?'J5':phone?'J2':'J10';
+      const readout=recorder?observe.recorder:hoist?observe.hoist:phone?observe.phone:observe.alarm;
       readout(clean({i,step:b.steps,x:b.x,z:b.z,yaw:b.yaw,
         ...(hoist?{dome:things.dome()}:{}),
+        ...(recorder?{boot:things.boots().find(r=>r.code===id),tell:things.tellLight()}:{}),
         rig:{x:p.x,y:p.y,z:p.z,yaw:p.yaw*180/Math.PI},hand,panel:pieces[id],
         grips:things.grips().filter(g=>g.code===id),prompt:b.prompt,night:session.state()}));
     }
@@ -284,8 +292,8 @@ export async function playNight(tape,list,v,observe){
   }
   const end=session.state(),result=end.result;
   if(phone&&tape.lit===true)eq([session.over,result?.caughtBy,result?.endT],[true,'statue',53]);
-  else if(hoist&&session.over)assert(result?.caughtBy);
-  else if(alarm||phone||hoist)eq([session.over,result,used],[false,null,list.length]);
+  else if((hoist||recorder)&&session.over)assert(result?.caughtBy);
+  else if(alarm||phone||hoist||recorder)eq([session.over,result,used],[false,null,list.length]);
   else assert(session.over&&result);
   const fixed=events.filter(e=>e[1]==='fixed'),covers=events.filter(e=>e[1]==='hide');
   if(v){
