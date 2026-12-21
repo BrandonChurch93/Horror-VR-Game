@@ -7297,3 +7297,48 @@ The [reader](tools/lib/egress-read.mjs) verifies the commands against the record
 # node tools/lib/egress-live.mjs run out/work/recovered-run
 # node tools/lib/egress-live.mjs sneak out/work/recovered-sneak
 ```
+
+## The Antiquities key after a second grip
+
+[R499 and the new-night control](kit/mail/lead-1015-key.md). The route starts at the title. The guard leaves the Service corridor cupboard, sneaks to Antiquities and closes the case as in R498. Play the same six squeezes without turning, take the key again, rotate the wrist and check the tablet. This tests one repair, not a whole-night win or the feel of the real controller.
+
+### Without a renderer
+
+Run one at a time from the repo root. The checked game is **07d79ea88cc83de3125b38fb27ede7410f67080b**. These commands run the real hand, body, moving parts and night code. The controller records and E presses are synthetic. To check the older behaviour in a separate checkout of **92a08c042bda38ec3f40d6728d2c34857ef65dac**, supply these same support files and use `before` in place of `after` for the first three commands. Do not use `trial` on either: it describes a rejected revision only.
+
+```sh
+node tools/lib/case-key-controls.mjs after
+node tools/lib/case-key-threshold.mjs after
+node tools/lib/case-key-layout.mjs after
+node tools/lib/case-key-last.mjs
+node tools/lib/case-key-cadence.mjs observe
+node tools/lib/restart-beam.mjs original
+```
+
+- [Controls](tools/lib/case-key-controls.mjs): check the unmodified full turn, equal time on and off, ninety short squeezes, reverse and partial turns, retaking, loss and return, following the picture, the keyboard and a new night. Compare the old and new genuine turns, not just the number of jobs left.
+- [Wrist fixture](tools/lib/case-key-hands.mjs): rotate around the grip point, not the ray origin. Start the same body again without transplanting an old job. [Boundary](tools/lib/case-key-threshold.mjs): compare the extra work with the grip held, released or interrupted by E. Check the separate first-grip allowance and all five batches of unchanged poses. The cold-clock and half-step cases are intentionally different.
+- [Both gloves](tools/lib/case-key-layout.mjs): leave the handed cupboard route unchanged and switch the controller roles with both grips open at the key. Compare the whole key input and motion histories, not the effort required to reach the grip.
+- [Last count](tools/lib/case-key-last.mjs), corrected game only: after one still squeeze, hold E for either four or five rules updates. Compare the actual fix event with the key’s fully turned appearance. Test six more stationary squeezes before trying a real turn where work remains.
+- [One late picture](tools/lib/case-key-cadence.mjs), corrected game only: vary the start of a single 30-step display gap across one rules interval. Compare a held grip with five releases at the same total time, then check the ordinary six five-step packets. The command above reports offsets that behave differently; use `clean` to require none, without mistaking a successful observation for a pass of that requirement.
+- [New night](tools/lib/restart-beam.mjs): `original` asserts the specific open R500 fault, rather than approving it. Run `clean` to require fresh first inputs after a normal end. On this tree that assertion is expected to fail. Use a synthetic hand light with a real session here, not a forced catch. Neither mode establishes what the headset displays.
+
+### With the saved visits
+
+Use the already completed recordings. The reader checks both games against their own package, against each other, and against the prior uninterrupted turn. The next command checks the reader by damaging copies in memory. Make any replacement proof in a new directory. The commands do not draw a new game.
+
+```sh
+w=out/work
+set -- "$w/egress396-sneak" "$w/key397-before" "$w/key397-after"
+node tools/lib/case-key-read.mjs "$@"
+node tools/lib/case-key-negative.mjs "$@"
+node tools/lib/case-key-plates.mjs "$@" write "$w/check-case-key"
+node tools/lib/case-key-plates.mjs "$@" read "$w/check-case-key"
+```
+
+For recovery of a missing recording only, see [the fixed commands](tools/lib/case-key-route.mjs) and [recorder](tools/lib/case-key-live.mjs). Use the matching game tree and the approved local Chromium, IWER 2.9.2 and SwiftShader. Under a single live `xrKeyBefore` or `xrKeyAfter` slot, supply a nonexistent direct child of `out/work`. Require more than 2,117,696 KiB free before launching and more than 2,101,248 throughout. Do not run both or redraw an intact recording. The visit records include browser metadata. Compare the input, rule, event and picture checks, not just the file size or one digest.
+
+```sh
+# Historical commands. Each belongs to its own checkout and matching slot.
+# node tools/lib/case-key-live.mjs before 5a361b7c0e15edb5725749595380cab385f6b748 578780cb7fd2340a0c6a064c8352b0f2829f4577 264f612200902feb332ab14fa58ef7e53231409811a2934a5025a8f89be3389f out/work/recovered-key-before
+# node tools/lib/case-key-live.mjs after 07d79ea88cc83de3125b38fb27ede7410f67080b 34e9ae10c3f55b9ded783c4ef8cc75f2df5f0084 12c12764c584463f81165d6fce2aec99c43634d33b6596bf9203bdd44f6fb522 out/work/recovered-key-after
+```
