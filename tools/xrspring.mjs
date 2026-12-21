@@ -128,7 +128,9 @@ for (const hand of ['right', 'left']) {                    // which hand holds t
   { const w = world({ parts: [part(), button(0), button(1), { code: 'J1', body: 'x@J1', kind: 'turn', back: true, at: [0, 1, 0], value: 0, progress: 0, lo: 0, hi: 1 }] });
     ok(H + 'J2 beside other faults\' parts', w.fix.handPart('J2', 0.5), 0);
     ok(H + 'J10 as before: every quarter of its 5 s', sweep(w.fix, 'J10'), Array.from({ length: 20 }, (_, k) => (k * 0.25 < 2.5 - 1e-9 ? 0 : 1)));
-    for (const code of jobs.map((j) => j.code).filter((c) => c !== 'J2' && c !== 'J10')) ok(H + `no part as before: ${code}`, w.fix.handPart(code, 0.5), null);
+    for (const code of jobs.map((j) => j.code).filter((c) => c !== 'J2' && c !== 'J10' && c !== 'J3')) ok(H + `no part as before: ${code}`, w.fix.handPart(code, 0.5), null);
+    // (R530) J3 is a button and then a dial and has an answer of its own (tools/xrdial.mjs); this page poses no part of it: the row's 0.6
+    ok(H + 'J3, a button and then a dial: its own answer (R530)', [w.fix.handPart('J3', 0.5), w.fix.handPart('J3', 0.6)], [0, 1]);
     ok(H + 'no such fault, no code', [w.fix.handPart('J99', 0.5), w.fix.handPart(undefined, 0.5)], [null, null]);
     ok(H + 'byHand as before', ['J1', 'J2', 'J10', 'J99'].map((c) => w.fix.byHand(c)), [true, true, true, false]); }
   { const w = world({ parts: [] });
