@@ -62,7 +62,11 @@ const LIFT = { right: 'Lift the lever with your left hand', left: 'Lift the leve
 // input: the sentence below (the map's line still ends "until the door is down"; no door moves in the game). It is written
 // here, not read off the game or the map: the map's words do not pass at J5.
 const HOIST = 'Hold the hoist button until the alarm stops';
-const saysOf = (job) => (job.code === 'J1' ? LIFT[OVER ? 'left' : 'right'] : job.code === 'J4' ? 'Turn the wheel valve shut' : job.code === 'J5' ? HOIST : job.fix);
+// (R526, the lead's mail of Dec 21, 2026) At J11, the Security office's recorder, the night's own line for every input: the
+// sentence below (the map's line says "Restart the recorder and wait for it to boot"). Written here, not read off the game or
+// the map: the map's words do not pass at J11.
+const RECORDER = 'Hold the recorder button until the timer ends';
+const saysOf = (job) => (job.code === 'J1' ? LIFT[OVER ? 'left' : 'right'] : job.code === 'J4' ? 'Turn the wheel valve shut' : job.code === 'J5' ? HOIST : job.code === 'J11' ? RECORDER : job.fix);
 const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
 const nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
 const MAP = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));

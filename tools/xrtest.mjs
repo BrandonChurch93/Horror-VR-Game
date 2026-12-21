@@ -1227,7 +1227,11 @@ try {
   // input: the sentence below, written here and not read off the game or the map (the map's line still ends "until the door
   // is down"): the map's words do not pass at J5.
   const HOIST = 'Hold the hoist button until the alarm stops';
-  const handWords = (p) => (fault?.code === 'J1' ? LIFT[p.light] ?? null : fault?.code === 'J5' ? HOIST : fixWords);
+  // (R526, the lead's mail of Dec 21, 2026) At J11, the Security office's recorder: the sentence below, written here and not
+  // read off the game or the map (the map's line says "Restart the recorder and wait for it to boot"): the map's words do not
+  // pass at J11.
+  const RECORDER = 'Hold the recorder button until the timer ends';
+  const handWords = (p) => (fault?.code === 'J1' ? LIFT[p.light] ?? null : fault?.code === 'J5' ? HOIST : fault?.code === 'J11' ? RECORDER : fixWords);
   const how = (p) => ([WORDS.use, WORDS.hold, WORDS.grab].some((w) => p.headset.startsWith(w + ':')) ? 'a button'
     : N.way?.on && /hiding spot/.test(p.what) && EDGE.test(p.headset) ? 'an edge'
     : ownHand && p.what === 'at a fault' && handWords(p) && p.headset.startsWith(`${handWords(p)} (`) && /^\(\d+\.\d s\)$/.test(p.headset.slice(handWords(p).length + 1)) ? 'by hand' : null);
