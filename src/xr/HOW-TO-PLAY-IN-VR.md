@@ -8,19 +8,19 @@ For the very first try there is a card: fifteen things to try in order, each wit
 
 ## Open the game on the headset
 
-A public playtest of the game alone, on the Quest, is approved (Dec 21, 2026). Its link is not chosen yet and none is written here: you get it from the builder. Until it is live, see "From your own PC" below.
+This is a playtest of the game alone, on the Quest. Use the playtest link you were given; no address is written here. Without a link, see "From your own PC" below.
 
 1. Put the headset on and open the Meta Quest Browser.
-2. Open the link there as a tab of its own. If the link reaches you inside another page or app (an embedded preview), do not play in the preview: open the link in the Quest Browser itself. A page shown inside another page may not be let into VR, and then the button of step 3 does not show. (STATED, from how browsers work: not tried.)
+2. Open the link there as a tab of its own. If the link reaches you inside another page or app (an embedded preview), do not play in the preview: open the link in the Quest Browser itself. VR may not start from inside a preview. (STATED, from how browsers work: not tried.)
 3. The title screen shows on the flat browser window, with the line "Click to start the night". Do not click the title. FIRST press the button **Enter VR** at the bottom right of the page. A click anywhere else on the title starts the night on the flat window.
 4. The first time, the browser asks whether the page may use VR. Say yes. If VR cannot start, the page says "Could not enter VR: " and why.
 5. You stand in the museum. The title is on a board in front of you, and its line now reads "Pull a trigger to start the night". Pull either trigger.
 
 What to know on this first walk:
 
-- Stand-ins. Where a page holds no part of the room's own, a plain shape of the build's stands in for it. The same holds for your hands until their gloves have come. A stand-in says what the hand does, not how the thing will look.
+- Temporary models. The three creatures are drawn as jointed boxes at their true size. They move and catch as in the game, but that is not their final look. Your hands are a pair of gloves: they load after the page has found the headset, and until they have come, or if they do not come, plain block hands are drawn in their place.
 - Nothing is measured on a real headset. The game was only driven through an emulated Quest 3. Comfort, sizes, speeds and reach are UNKNOWN until you play; "Tell the builder" at the end lists what to look for.
-- Settings on the test address. Expect what you set to hold for this visit only (STATED for the test host: not measured). The Settings board says which it is: "Kept in this browser for the next visit." or "Not saved: this browser refused. The rows marked * hold for this visit only."
+- Settings. In the normal build, what you set is kept in this browser for your next visit. In this test tab, expect it to hold only until you close the tab (STATED for the test host: not measured). The Settings board says which it is: "Kept in this browser for the next visit." or "Not saved: this browser refused. The rows marked * hold for this visit only."
 
 To leave: press the Meta button on the right controller and leave the page, or take the headset off and press **Leave VR** on the page. The flat game goes on from where you stood.
 
