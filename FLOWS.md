@@ -8288,3 +8288,45 @@ Start at the title in the compiled game, sound off, Quest graphics. Feed ordinar
 The intended stick path is 10.4 m east, 1.8 m south and 1.6 m east. Click the left stick once at full tilt for the run or use half tilt without clicking for the sneak. A catch can interrupt a leg. If the guard arrives, turn north and squeeze the left grip among the sheeted figures. The pulse precedes acceptance by the rules. Wait for actual entry, the hidden state and the end of the fade. On the quiet Listener run keep the grip closed, hold at the exit for four seconds, release, then squeeze again to leave.
 
 Expect two opposite pairs: the Lamplighter catches the sneak but loses the sprint; the Listener catches the sprint but loses the sneak. Check that the Listener is behind the head at contact, that the prompt fits before contact, and that the head appears in both eyes by lunge sample 10. The rack sightline experiment runs only in a separate Node simulation. No output of that experiment is substituted for browser footage.
+
+## Looking back during the Storage chase
+
+R542–545. The [test report](kit/mail/lead-1039-turn.md) distinguishes a change in where you look from a different escape route. The [VR guide](src/xr/HOW-TO-PLAY-IN-VR.md#L42) explains how to steer without losing the run. Only the guide, test tools and evidence changed. No rule or control was added to make either outcome happen.
+
+### Replay inputs
+
+For an exact comparison start from game `351966c327fef760e57dac79214752362a14ee46`, tree `d7c5733a93896f4e1a4e22f95bde148f14ea9ed2`, in a separate build checkout with locked packages and generated navigation. Take the `tools/lib/storage-*.mjs` QA files from records 362. The packager compares the full product tree including the guide. On a later checkout, use the earlier product in that isolated copy rather than weakening the check or changing a shared file. Keep Chromium 159.0.8154.6, SwiftShader, Quest graphics and stereo emulation for the matched set. These are game steps at 60 Hz and rules updates at 4 Hz, not measured headset frames per second.
+
+Reuse the existing [forward sprint and quiet escape](FLOWS.md#storage-escape-after-the-pipe-repair). The following commands assume the original visit directories. Choose unused report names and run one job at a time with the project disk and time guards. Reports and originals never overwrite.
+
+```sh
+D=out/work
+A=$D/cover420-listener-run
+B=$D/cover420-listener-sneak
+C=$D/cover421-glance
+E=$D/cover421-retry
+T=$D/compare-turn.json
+R=$D/compare-rack.json
+P=$D/compare-escape.json
+node tools/lib/storage-turn-guidance.mjs &&
+node tools/lib/storage-turn-check.mjs "$T" "$A" "$B" "$C" &&
+node tools/lib/storage-turn-rack.mjs "$R" "$T" "$C" &&
+node tools/lib/storage-paced-check.mjs "$P" "$T" "$C" "$E" &&
+node tools/lib/storage-turn-stills.mjs check "$P" "$D/proof331" "$C" "$E"
+```
+
+Use the original reports for the original recordings only. The SHA-256 values for T, R and P are `f4965609811a426dab185e25a4333b6c8bcff15db5e0889eb300e9f123ad1e96`, `416b5241e2b3fa53322e68b3ad70a96ec5ddc5b5f249b1f682bc608fd637e740` and `4821cb2c8a10d5ad175271f40e488c55ac7af030f27009e203d7af6fed966d0d`. If stills are missing, use `write` with an unused folder, then `check` with the same folder. These steps need no new browser session. A clean clone does not contain the local visit archives. If the two new visits are missing, use the prior instructions for A and B, then run only the missing commands with new C and E directories directly under `out/work`, in separate managed slots:
+
+```sh
+node tools/lib/storage-cover-live.mjs listener look "$C"
+node tools/lib/storage-cover-live.mjs listener ease "$E"
+```
+
+Use the real browser and the same pack manifest `17f4244e75f2c6e877d071809705ee53b2139dea1abe6fcad278564ffef8e567`. Do not reuse a partial visit or require a newly compressed archive to match an earlier transport hash. Recheck the assets, input prefixes, poses, rules and visible changes instead.
+
+### Expectations
+
+- Both recordings start at the title on seed 666. The guard reaches the broken pipe under normal movement and takes the wheel in emulated VR. The fix ends at 125.75 s. Keep the flashlight off after the repair and the tablet down. The recordings agree through the fix, not through departure.
+- In C, repeat the forward sprint from step 7699. Use the same full stick tilt with one click. Turn the head left in 10° increments every six body steps to 150° and countersteer around both corners. Check both eyes with and without the actor at the same instant. Separately suppress and restore only the prompt at the three recorded pre-contact moments when it is shown. Do not count a projection behind the rack as visible or a displayed instruction as an accepted grip. Expect contact at 7906 like the forward sprint.
+- In E, leave earlier, at 7624. Walk for 160 steps, ease to a 0.65 tilt for 508, look right by 150° and face forward again. Do not click. Check the walking sound carried through the first sneak step, the two detections during travel and the switch from hunting to searching to patrol. Reach the figures, squeeze the left grip, wait until actually hidden, hold it closed at the exit for 12 s, release, and squeeze again. Check the first clear view outside. This short route is not a dawn test.
+- Keep the separate measurement at the existing H4 grip. Do not move it to the fourth figure to reproduce the test. The proposed fold changed reach, not the grip threshold. No physical arm span, headset comfort or live-host result follows from these emulated inputs.

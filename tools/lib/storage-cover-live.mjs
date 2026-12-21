@@ -1,5 +1,6 @@
 // R539. One visit, one renderer slot. See FLOWS.md for the paired runs.
 // node tools/lib/storage-cover-live.mjs lamp|listener run|sneak out/work/NEW
+// Listener also accepts look (R542) and ease (R545).
 import assert from 'node:assert/strict';
 import {readFileSync as read,mkdirSync,existsSync,statfsSync,writeFileSync} from 'node:fs';
 import {join,dirname,resolve} from 'node:path';
@@ -14,9 +15,13 @@ import {watch,enterEyes} from './mist-page.mjs';
 import {installHand} from '../xrfixdo.mjs';
 import {driver} from './van-xr-live.mjs';
 import {store} from './van-xr-pixels.mjs';
+import {steer,samples,controls} from './storage-turn-input.mjs';
+import * as mix from './storage-paced-input.mjs';
 
-const eq=assert.deepEqual,[name,pace,out,...extra]=process.argv.slice(2);
-assert(Object.hasOwn(nights,name)&&['run','sneak'].includes(pace)&&!extra.length);
+const eq=assert.deepEqual,[name,mode,out,...extra]=process.argv.slice(2);
+const lookBack=mode==='look',paced=mode==='ease',pace=lookBack?'run':mode;
+if(lookBack||paced)eq(name,'listener');
+assert(Object.hasOwn(nights,name)&&['run','sneak','ease'].includes(pace)&&!extra.length);
 eq(dirname(resolve(out)),resolve('out/work'));
 assert(existsSync('out/work/slot.lock/who.txt')&&!existsSync(out));
 const pack=await prepare(),{files,summary}=pack,{keys,plan}=approach(pack,name);
@@ -30,15 +35,28 @@ const save=(file,b)=>{
 const srv=await serve(files,'/');
 const errors=[],shots=[],actions=[];
 const log={summary,driver,plan,query,size,pace,errors,shots,actions,requests:srv.requests};
+if(lookBack){log.lookBack=true;eq(pack.m.xr.stick.dead,.15);}
+if(paced)eq([pack.m.xr.stick.dead,pack.m.xr.stick.walkAt],[.15,.7]);
 let browser,page,row;
 const stopped={};
 async function picture(label,checkActor=false){
   const s={label,step:row.game.steps,clock:row.clock,index:null,frames:[]};
-  for(const mask of checkActor?[false,true,false]:[false]){
-    const {probe:gl,...f}=await page.evaluate(m=>window.__court.photo(m),mask);
-    s.index??=f.index;eq([f.index,f.clock],[s.index,s.clock]);s.frames.push({...f,gl});
+  if((lookBack||paced)&&checkActor)s.headPixels=await page.evaluate(n=>window.__court.headPixels(n),size.height);
+  async function group(dst,words){
+    for(const [i,mask] of (checkActor?[false,true,false]:[false]).entries()){
+      const {probe:gl,...f}=await page.evaluate(a=>window.__court.photo(...a),[mask,words&&i<2]);
+      s.index??=f.index;eq([f.index,f.clock],[s.index,s.clock]);dst.frames.push({...f,gl});
+    }
+    await store(dst,save,size.height);
   }
-  await store(s,save,size.height);
+  await group(s,false);
+  if((lookBack||paced)&&checkActor&&row.prompt){
+    // Complete the four-way comparison. No words / neither / ordinary.
+    // Keep both triplets independently decodable and restore twice.
+    s.text={label:label+'-text',frames:[]};
+    await group(s.text,true);
+    eq(s.text.frames[2].image.rgb,s.frames[0].image.rgb);
+  }
   shots.push(s);
   console.log('STEREO',label,s.clock,row.t,row.game.phase,row.phase,
     row.actor?.mode,row.actor?.far,JSON.stringify(s.frames[0].eyes),row.prompt);
@@ -63,7 +81,7 @@ async function wheel(){
   const a=i=>-90+Math.sign(log.wheel.sweep)*plan.arc*i;
   await act('reach',1,{wheel:a(0),reach:true,grip:0,aim:true});
   await act('take',1,{wheel:a(0),grip:1});
-  for(let i=1;i<=24;i++){
+  for(let i=1;i<=(paced?22:24);i++){
     await act('arc-'+i,period,{wheel:a(i)});
     if(i===12){
       await act('release',period,{wheel:a(i),grip:0});
@@ -72,8 +90,9 @@ async function wheel(){
       await picture('half');
     }
   }
-  await act('end-turn',2*period,{wheel:a(24)});
-  await act('green',2*period,{grip:0});
+  if(!paced)await act('end-turn',2*period,{wheel:a(24)});
+  else eq(row.job.fixedAt,125.75);
+  await act('green',paced?period:2*period,{grip:0});
   await picture('green');
   eq([row.job.code,row.job.worked,row.game.torch,row.game.tablet],['J4',row.job.secs,true,false]);
   assert(row.job.fixedAt>=0&&!row.water.length);
@@ -86,25 +105,28 @@ async function leave(){
   await act('east',hz-1,{trigger:0});
   assert(!row.game.torch&&Math.abs(row.game.yaw+90)<.0001);
   log.depart=row.game.steps;
+  if(paced)eq(log.depart,mix.depart);
   const fast=pace==='run',tilt=fast?1:.5;
   // Photography instants chosen from the *flat* pilot. They do not drive
   // the actor. Never assume it saw the guard because the pilot did.
   // A rules callback labelled k observes the body BEFORE step k+1.
   // Include k+1 explicitly so the first catch is not skipped by a long batch.
-  const times=name==='lamp'?
+  const times=paced?mix.marks:lookBack?[...samples,7906]:name==='lamp'?
     (fast?[6480,6495,6504,6510,6525]:[6480,6555,6570,6585,6600,6614,6615,6616]):
     (fast?[7710,7800,7845,7860,7875,7890,7904,7905,7906]:[7710,7800,7890,7920,7980,8040,8220,8460]);
-  const masks=name==='lamp'?(fast?[6480,6495,6510]:[6555,6585,6600,6614]):(fast?[7860,7904]:[7890,7980]);
+  const masks=paced?mix.masks:lookBack?controls:name==='lamp'?(fast?[6480,6495,6510]:[6555,6585,6600,6614]):(fast?[7860,7904]:[7890,7980]);
   for(const [j,leg] of plan.routes.entries()){
-    const target=row.game.steps+leg.counts[pace],move=j===1?[tilt,0]:[0,-tilt];
+    const target=paced?mix.stops[j]:row.game.steps+leg.counts[pace],move=j===1?[tilt,0]:[0,-tilt];
     if(!j){
-      await act('first',1,{move,turn:0,run:+fast});
-      eq(row.game.pace,pace);
+      await act('first',1,{move:paced?mix.control(row.game.steps,j).move:move,turn:0,run:+fast});
+      eq(row.game.pace,paced?'walk':pace);
     }
     while(row.game.steps<target){
-      const at=row.game.steps,k=Math.min(at+hz,target,...times.filter(t=>t>at));
-      await act('leg-'+j+'-'+k,k-at,{move,run:0});
-      eq(row.game.pace,pace);
+      const at=row.game.steps,cmd=paced?mix.control(at,j):lookBack?steer(at,j):null;
+      const k=Math.min(at+hz,target,cmd?.next??Infinity,...times.filter(t=>t>at));
+      const input=cmd?{move:cmd.move,look:cmd.look}:{move};
+      await act('leg-'+j+'-'+k,k-at,{...input,run:0});
+      eq(row.game.pace,cmd?.pace??pace);
       if(times.includes(k))await picture('step-'+k,masks.includes(k));
     }
     const b=row.game;
@@ -147,12 +169,12 @@ async function leave(){
     await act('at-out',1,{edge:'out'});
     eq([row.way.cur.mode,row.way.pulses,row.game.phase],['out',1,'hidden']);
   }
-  const end=row.game.steps+(name==='lamp'?10:4)*hz;
-  const look=name==='lamp'?[6960,7020,7065,7080,7110,7140,7185,7200,7245]:[];
+  const end=row.game.steps+(paced?mix.watch:name==='lamp'?10:4)*hz;
+  const look=paced?mix.peeks:name==='lamp'?[6960,7020,7065,7080,7110,7140,7185,7200,7245]:[];
   for(const k of [...look,end]){
     if(k> end||k<=row.game.steps)continue;
     while(row.game.steps<k)await act('watch-'+row.game.steps,Math.min(hz,k-row.game.steps));
-    if(look.includes(k))await picture('step-'+k,[7020,7080,7140,7185,7200].includes(k));
+    if(look.includes(k))await picture('step-'+k,(paced?mix.masks:[7020,7080,7140,7185,7200]).includes(k));
   }
   await picture('held');
   if(hold){

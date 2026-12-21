@@ -357,6 +357,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 21, 1:24:51 PM MT, status 330, job 420. MEASURED: [Storage after the wheel](mail/lead-1038-storage.md), rough Phase 5 step done. The escape changed with pace and with which creature was awake. New playable-route tests, not new chase rules. Work left: signed-out Quest delivery, game mechanics and art through the rough night, then quality, sound, trailer and portfolio. PREDICTED finish UNKNOWN. No decision, phase end or stop.
 
+- Dec 21, 2:14:05 PM MT, status 331, job 421. MEASURED: [Storage chase and escape](mail/lead-1039-turn.md), rough Phase 5 step done. The Listener appeared in both eyes during a sprint. A separate walk and sneak reached cover and exited by hand. Added steering instructions, not a gameplay change. Left: signed-out Quest play, rough game, art and quality, audio, trailer and portfolio. PREDICTED finish UNKNOWN. No decision, phase end or stop.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -1406,6 +1408,12 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - MEASURED: [1020–1023](mail/lead-1038-storage.md#the-run-to-cover) use 12 stereo moments, no exposure change. Inspected the full-size images and all 12 strips. Both eyes, same decoded pixels in each transmitted copy as in the corresponding delivery JPEG. Manifest 3b7584ab835fdf0acdbb2fbaab6b1acbe2b982aa01768f9a81e9cf1be64a9804. The second row of 1022 shows the lunge, not the moment of detection.
 - MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) unchanged, attached once. Silent desktop edit of an earlier night, not these VR visits. 26 s, 960 × 540, 30 fps. Flashing lights at 13–14.5 s. Signed c3d31d7fa858fdb834df018f6d455160afa004f588204bfe5458dec290a1716c, recovery 8e325510f01ddfed8bcc935841e6060ddb032169d8ee8fe63fb6a27bd11fc8d5.
 
+- Dec 21, job 421. MEASURED: [Horror VR Game - 1024 - Looking back as the Listener stand-in runs behind a Storage rack in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201024%20-%20Looking%20back%20as%20the%20Listener%20stand-in%20runs%20behind%20a%20Storage%20rack%20in%20emulated%20VR%20-%201280x2100.jpg). 112,086 bytes. SHA-256 3ac679489d88cc57bc18e0c8d996cc164e360eda5445643d47a65388e9228fe9.
+- Dec 21, job 421. MEASURED: [Horror VR Game - 1025 - The hiding prompt and the Listener lunge on the turn in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201025%20-%20The%20hiding%20prompt%20and%20the%20Listener%20lunge%20on%20the%20turn%20in%20emulated%20VR%20-%201280x2100.jpg). 189,780 bytes. SHA-256 7be274c747ef88ec3d8b6e12f3f4af3a540c0153c78f0668d9e41a7cfdbe841c.
+- Dec 21, job 421. MEASURED: [Horror VR Game - 1026 - Slowing to a sneak and hiding among the sheeted figures in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201026%20-%20Slowing%20to%20a%20sneak%20and%20hiding%20among%20the%20sheeted%20figures%20in%20emulated%20VR%20-%201280x2100.jpg). 163,655 bytes. SHA-256 9d838ef9a16e422790d118c8d2a7b26e916a7e5bb51c218cedebf343846a7539.
+- MEASURED: [1024–1026](mail/lead-1039-turn.md#what-the-pictures-show) use nine full stereo views at the original exposure. Inspected each complete JPEG before sharing. Independent strip checks and matching decoded pixels in the detached copies. Index 99d7cc93dd626ca49e6de5eafe870d9c934cc4cb80d7da3b6bac151cc12d8927. The third picture is a separate visit, not a continuation of the catch.
+- MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) attached once, unchanged. Earlier silent desktop night, 26 s, 960 × 540 at 30 fps. Flashing lights at 13–14.5 s. Confirmed 780 packets, signed 664f2146d7eb8643d2b82f9453d5b74dc7bb4a91f391aaa945994fcb0a50be9d, recovery 04c0d82fb85a6947011d75ddb08114e0f540e813261b17e5283c311a67d67dad. Not these visits, a new film or a review stop.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -1742,6 +1750,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 
 - Dec 21, status 330. MEASURED: 420markStatus 1:24:51 PM MT. Quality remains paused until the whole game plays. 3.038 of 36 hours used, 32.962 left. Sculpture court 4/10, the only unit scored of 30. No score, round, extension or quality check change.
 
+- Dec 21, status 331. MEASURED: 421markStatus 2:14:05 PM MT. Quality paused for the whole playable game first. 3.038 of 36 hours used, 32.962 left. Sculpture court 4/10, the only score among 30 units. No new score, quality round, extension or check.
+
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
@@ -1889,6 +1899,8 @@ Dec 21, job 418. Phase 0 done. Phase 1 deferred. Phase 2 at 16/17. [R534](mail/l
 Dec 21, job 419. Phase 0 complete. Phase 1 set aside. Phase 2 at 16/17; a private preview is not signed-out Quest access. Rough Phases 3–5 before quality. [R536–538](mail/lead-1037-plug.md): PA plug and instruction in the game, Storage control checked without a change. Darkness 3 provisional, single player, no freeze.
 
 Dec 21, job 420. Phase 0 done, Phase 1 set aside. Phase 2 at 16/17 pending public Quest delivery and the signed-out test. [R539–541](mail/lead-1038-storage.md) verify rough Phase 5 stick escapes, grip and sightlines on 351966c3, without a product change. Rough Phases 3–5 before quality. Level 3 provisional, single player, no freeze.
+
+Dec 21, job 421. Phase 0 done, 1 set aside, 2 at 16/17 until signed-out Quest delivery. [R542–545](mail/lead-1039-turn.md) check a natural pursuit, the reachable grip and the escape during rough Phase 5. Guide updated on 3bae3310ee910500565e737d27bf7f1ef04c1910; runtime stays 351966c3. Rough Phases 3–5 before quality. Level 3 provisional. Single player; no freeze.
 
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
@@ -2140,6 +2152,8 @@ Dec 17, 294. The quality passes for hands, tablet and title have not begun. Roug
 none yet
 
 ## Sound
+
+- Dec 21, job 421. MEASURED: actual rules heard 14 running updates in the look-back chase and two walking updates after the earlier departure. The second one reports walking even though the first sneak step had completed. Muted browser, no listening test, new audio or mix. ElevenLabs 0/0; VR Poker budget not applicable. QA 14 and physical playback UNKNOWN.
 
 - Dec 21, job 420. MEASURED: muted game, not a listening test. [Listener](mail/lead-1038-storage.md#the-run-to-cover) detected both repairs, then all 14 sprint updates and none of the 56 sneak updates. No generated or mixed audio, ElevenLabs 0 of 0. No VR Poker allocation used here. Hardware playback and QA 14 UNKNOWN.
 
@@ -2451,6 +2465,13 @@ none yet
 - Dec 18, 298. MEASURED: ElevenLabs 0 credits used of 0 authorized. No call, generation, mixing, film render or claim of hearing. The six-second J4 job still has loud=true; that is data, not a listening test.
 
 ## Workspace record
+
+- Dec 21, job 421. MEASURED: jobs421.log minimum 1,994,904 KiB through the tick, including the reserve interruption. Separate maintenance minimum 1,636,824 KiB. Keep the 2,101,248 KiB running guard and 2,117,696 KiB browser start guard. Verify headroom again before large jobs. Preserve untouched JSONs, all earlier stores, shared inodes, source recordings and signed evidence.
+- MEASURED: 2,169,812 KiB after 421copyRows, later 1,852,476 KiB after picture transfer. Cause UNKNOWN. Two preflight refusals before 421signedEyes; no entry, running check or render below the guard. The status passed its 45-minute target of 2:09:51 PM MT during recovery. No quality time charged.
+- MEASURED: stow421.log 62a2550625166fb24e0476af3e4495900bfa3642e70014a8ac63d59c8d713f08. park 02:12:48 PM–02:13:11 PM; roundtrip 02:13:11 PM–02:13:21 PM; park 02:13:21 PM–02:13:31 PM; check 02:13:32 PM–02:13:39 PM MT. Exclusive offline maintenance only, each estimated two minutes and exited 0. The idle project Blender 4.5.3 executable and ten local libraries are cold, stored alongside their normal paths as .421.gz. 504,254,368 original bytes, 220,746,340 packed, two independent decoders, a full restore on disk and matching native version before packing again. No system installation or linked file changed. Kept 276,844 KiB more free across this recovery. Do not launch this local copy while cold.
+- Before any local Blender or aux421 probe, retain all compressed members and check with `bash out/work/stow421.sh check`. With the reserve plus space for all restored bytes use `bash out/work/stow421.sh warm`, which verifies files before retiring their matching archives. Run from the repo root with the slot free. Use a separate full Blender installation for room work if space is tight, not a reduced guard. Repack with `bash out/work/stow421.sh park` only when idle. Keep both stow421 scripts and both intake catalogs. No staging of local tools.
+- MEASURED: rescue421.log records six separate steps before and after the reserve stop, all with two-minute estimates and zero exits. 1:36:55–1:36:59 PM MT: 10 duplicate groups, 20 paths, 7,925,760 bytes recovered. 1:57:30–1:58:41 PM: 203 identical old helper copies verified and linked, observed free-space increase 162,672,640 bytes. No new game inputs or delivery files linked. Never mutate a shared file. With enough room and a slot, split paths before independent writes: `node out/work/twins421.mjs split e35249c8ba650eb0e2cf5fe8b896d17dc9624e1fb0d933cd7675c115b42a6883`, `node out/work/hold421.mjs split ec3b23fa9539f0328e785d8c4ce3813b401541ff5a59bfcafeab73529b305b98`. Keep the corresponding catalogs.
+- MEASURED: 421coldStore and 421coldVerify. Saved only inactive local Blender tooling, independently decoded 69,698,547 bytes, restored the extras at once, normal Cycles probe unchanged. Alternative software GL launcher remains in aux421; measured free-space change 36,265,984 bytes. Before that launch path is used restore in a slot with `node out/work/aux421.mjs restore 79b16a901d2c2801c2e54fe63c69db750f6f0944b89c4894f51c4e4e9a8a7b03 fallback`. Prior optional USD and HIP recovery instructions still apply.
 
 - Dec 21, job 420. MEASURED: lowest sampled free through the tick 2,105,236 KiB. Preserve the 2,101,248 KiB running floor and 2,117,696 KiB browser start threshold. Regain headroom before another browser visit, using only verified lossless or reproducible material. Leave all six unrelated untracked JSONs, signed evidence, shared inodes and older recovery stores intact.
 - MEASURED: 420coldStore and 420coldVerify. Two inactive AMD-only plug-ins of the local project Blender stored losslessly: 30,576,904 bytes as 1,008,148, recovered 29,569,024 bytes on disk. Cycles probe unchanged, HIP not selected. Keep hip420, its script and index. Before using HIP on this copy, in the job slot with adequate headroom run `node out/work/hip420.mjs restore d6992f233f7758027872cbfd9a591ff8105cec57d827ffe4e3630a1ce6739124`. Prior optional USD modules still need their own restore before custom USD work.
@@ -2944,6 +2965,9 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 - Dec 18, 300. MEASURED: reserve strictly above 2,097,152 KiB at each slot start (out/work/jobs300.log). 300detach separated writable checks from the earlier trial. 300cold shared 77 byte-identical inactive local QA/data copies only, 41 groups of 118 files, 34,805,116 duplicate bytes. Rechecked every hash, size and inode. Never edit a linked copy in place. Preserve out/work/dormant300.json SHA-256 21a418271c10fee7f67429535bce340012f893ef9c6a9297928b255d02df239f and dormant300.mjs check/split. 300recover preserved 15 inactive inspection strips from five source sets, 5,187,979 original bytes, checked recovery; keep cacheviews209.mjs and cacheviews209/index.json SHA-256 98b51c5052d7993f2f84b7896367aec4e7b5c479fa62da346c32f6583966f7dd. Retain originals, git trees and all earlier recovery records.
 
 ## Tool record
+
+- Dec 21, job 421. MEASURED: [replay and recording](../FLOWS.md#looking-back-during-the-storage-chase). Same Chromium 159.0.8154.6, SwiftShader and emulated stereo views. Two completed visits with 242 checked replies. Four existing route reports reproduced together, and the new turn report reproduced separately, before the guide change. No failed renderer, GPU speed, final render or physical headset result inferred. [GPU policy](addenda/02-cloud-gpu.md) retained.
+- MEASURED: original control report unchanged. Turn f4965609811a426dab185e25a4333b6c8bcff15db5e0889eb300e9f123ad1e96, rack 416b5241e2b3fa53322e68b3ad70a96ec5ddc5b5f249b1f682bc608fd637e740, paced escape 4821cb2c8a10d5ad175271f40e488c55ac7af030f27009e203d7af6fed966d0d. 249 inputs checked on the isolated guide revision, Film determinism and smoke passed. QA manifest 6e0c2cb8de558aa5e8d6aaa210fd7e18ee28ae72b1319ccb5cb9baf461d6d872. Do not include a later guide in the exact product comparison against 351966c3.
 
 - Dec 21, job 420. MEASURED: [Storage reproduction guide](../FLOWS.md#storage-escape-after-the-pipe-repair), Chromium 159.0.8154.6 on matching SwiftShader. Four compiled visits, 62 moments, 20 mesh-off draws with 20 restorations, 102 eye pairs. No failed render, new film or physical-device speed claim. Use [GPU instructions](addenda/02-cloud-gpu.md) for failed rendering jobs or work needing acceleration, not to change half a matched comparison.
 - MEASURED: 420paired and 420rearChecks returned the same report 940346eb2865ec1cffc669c7f86a2183affe7be799660845401ee3661a36074f from the saved visits, including the stronger rear bearing and two-eye prompt checks in the latter. Keep preview330.json and its original intact and private. QA seal bdf513cd590540020b8ed3d591a0eef5bade412e535d2ef53d3d3d5bd9098c5e.
@@ -3473,6 +3497,9 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 21, job 421. Keep the [sprint and slower escape](mail/lead-1039-turn.md) without changing the Listener, cover, stick thresholds or darkness. The rack physically blocks the stand-in briefly. A new instruction warns that travel follows the head and centering ends the run. The proposed folded-sheet grip is rejected: it takes the target farther from the hand and breaks the existing squeeze.
+- Dec 21, job 421. Keep the [Quest address](mail/lead-1035-window.md#quest-playtest) choice and first publication in the main chat. No repeated request, scheduled site release, change to the private package, score or model.
 
 - Dec 21, job 420. Keep the different escapes as controls. No player or creature relocation, weakening hearing, changing cover, removing darkness or altering the Lamplighter from a single rack result. H4 is a grip at an edge, not a wardrobe pull. Keep [the unshipped line test](mail/lead-1038-storage.md#what-the-lamplighter-sensed) off the product. Next check the view during a natural head turn.
 - Dec 21, job 420. [Quest address](mail/lead-1035-window.md#quest-playtest) remains with the main chat. No repeated question, scheduled site release, new model, quality restart or change to the private package.
@@ -4033,6 +4060,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 none
 
 ## Open items
+
+- Dec 21, job 421. [Next playable step](mail/lead-1039-turn.md#next-playable-step): give the hand something to take at the existing reachable point without moving H4 or covering the sightline. Keep R302 and the separate R541 sightline discrepancy open. Physical reach, comfort, detection by a human, live delivery and finish date UNKNOWN. Retain the [previous issues](mail/lead-1035-window.md#visibility-and-sound), R389/R506, R410, R413, jar landing index 131, R434, R447, R448, R454, R495, R499, R501, R503, R510–515 and QA 14, 16 and 17.
 
 - Dec 21, job 420. [Next playable step](mail/lead-1038-storage.md#next-playable-step): glance back during the Listener sprint with normal controls and check steering, timing, occlusion and both eyes. Keep the forward sprint, quiet escape and wardrobe results. R541 shelf disagreement and R302 floating grip still open. UNKNOWN physical Quest visibility, speed, comfort, signed-out play and finish date. Retain the [previous issues](mail/lead-1035-window.md#visibility-and-sound), R389/R506, R410, R413, jar landing index 131, R434, R447, R448, R454, R495, R499, R501, R503, R510–515 and QA 14, 16 and 17.
 
@@ -4627,6 +4656,8 @@ none
 
 ## Review items not done
 
+- Dec 21, job 421. MEASURED: [eye checks](mail/lead-1039-turn.md#sprinting-and-looking-back) distinguish the metal shelf from an invisible creature. They measure pixel changes, not recognition or comfort. Temporary Listener and grip. No physical Quest check, independent artwork review, full gauntlet, quality check, phase gate or film review.
+
 - Dec 21, job 420. [Listener head behind the player](mail/lead-1038-storage.md#what-was-visible-at-contact) is different from an invisible creature in front. Recognition before contact during the turn untested. Still temporary creatures, grip and edge. No headset review, fresh artwork review, full gauntlet, quality check, phase gate or film review.
 
 - Dec 21, job 419. The plug and door are [temporary](mail/lead-1036-grip.md#which-repairs-have-been-played). Glove visibility and prompt placement open. No physical headset review, full gauntlet, fresh art review, phase gate, film review or quality restart.
@@ -4768,6 +4799,23 @@ The Quest playtest is approved. The first public address still needs its name. L
 - Asked Dec 14 in the hundred-and-sixth status (headed 7:47 AM MT), new, and waiting on him: whether the picture sets of the Statue and the Lamplighter for their 3D models (pictures 277 and 278; drafts under `references/drafts/phase4/`, made in the build from his approved pictures, not approved) are right for making the meshes, yes or what to change. The set of the Listener follows as picture 279 with the hundred-and-seventh status, and one question of its maker goes with it: which approved picture is the mouth of the Listener at rest, A, L7-C, as the set has it, or B, L7-A; A stands unless he says B. Decided by the lead and told, not asked (the mail numbered 224 to the creature builder, Dec 14): the sets stay in portrait format; the item L14 of the Listener stays open in its back view and is checked on the mesh; one retake of the side view of the Statue and of the Lamplighter, so that the three views of a set agree in how the arms are held, after which their sheets are sent again; the two retakes came at 8:06 AM MT, Dec 14, as creatures-04, which waits for the next chain: by the builder, STATED, the retake of the Statue agrees and is kept, and its sheet, made again as v2, goes to him as picture 281 in place of picture 277 with the hundred-and-seventh status, while the retake of the Lamplighter does not agree, so its first take and its sheet, picture 278, stay. No mesh, no download and no paid call is made before his word on the sets. Standing beside it, unchanged: Tripo Studio or the fallback for the meshes; his yes to a public address for the game, which holds step 17, the last of Phase 2; the ElevenLabs cap. (Written 8:10 AM MT, Dec 14, with the records rec159.)
 
 ## Running jobs
+
+- Dec 21, job 421, Mountain Time. MEASURED: 54 starts (54 timed exits) through 421markStatus. Paired by ID in jobs421.log. Estimates in parentheses, limit twice each. Lowest sampled free 1,994,904 KiB. Exit 0 unless shown. Only one renderer at a time.
+- 421prior Dec 21 01:36:59 PM–01:37:07 PM (2 min); 421survey Dec 21 01:37:14 PM–01:37:16 PM (1 min); 421headroom Dec 21 01:37:21 PM–01:37:23 PM (1 min), exit 1; 421reserve Dec 21 01:37:29 PM–01:37:53 PM (1 min).
+- 421scratch Dec 21 01:37:56 PM–01:38:01 PM (1 min); 421coldSurvey Dec 21 01:38:15 PM–01:38:17 PM (1 min); 421tracked Dec 21 01:38:26 PM–01:38:28 PM (1 min); 421coldPNG Dec 21 01:38:54 PM–01:38:58 PM (1 min).
+- 421dormant Dec 21 01:39:02 PM–01:39:04 PM (1 min); 421gather Dec 21 01:39:14 PM–01:39:16 PM (1 min); 421kind Dec 21 01:39:21 PM–01:39:35 PM (1 min); 421histories Dec 21 01:39:41 PM–01:39:44 PM (1 min).
+- 421playground Dec 21 01:39:48 PM–01:39:50 PM (1 min); 421auxiliary Dec 21 01:39:57 PM–01:39:59 PM (1 min), exit 1; 421auxList Dec 21 01:40:04 PM–01:40:09 PM (1 min); 421coldPlan Dec 21 01:40:44 PM–01:40:46 PM (2 min), exit 1.
+- 421auxPlan Dec 21 01:40:55 PM–01:41:23 PM (2 min); 421coldStore Dec 21 01:41:25 PM–01:42:00 PM (3 min); 421coldVerify Dec 21 01:42:00 PM–01:42:04 PM (1 min); 421controls Dec 21 01:42:16 PM–01:42:24 PM (1 min).
+- 421steer Dec 21 01:43:21 PM–01:43:23 PM (1 min); 421xrGlance Dec 21 01:43:25 PM–01:48:40 PM (7 min); 421guideIntake Dec 21 01:43:56 PM–01:43:58 PM (1 min); 421guideInputs Dec 21 01:44:59 PM–01:45:03 PM (1 min).
+- 421readGuide Dec 21 01:45:52 PM–01:45:56 PM (1 min); 421turnMeasure Dec 21 01:48:42 PM–01:48:54 PM (2 min), exit 1; 421turnMeter Dec 21 01:49:17 PM–01:49:27 PM (1 min); 421stageLab Dec 21 01:49:28 PM–01:49:32 PM (1 min).
+- 421film Dec 21 01:49:34 PM–01:51:25 PM (3 min); 421paceInputs Dec 21 01:50:35 PM–01:50:39 PM (1 min); 421smoke Dec 21 01:51:26 PM–01:54:47 PM (5 min); 421readResumeC Dec 21 01:51:44 PM–01:51:50 PM (1 min).
+- 421xrBrake Dec 21 01:54:49 PM–01:55:21 PM (8 min), exit 3; 421previewReady Dec 21 01:55:10 PM–01:55:15 PM (1 min); 421previewVerified Dec 21 01:58:41 PM–01:58:46 PM (1 min); 421previewReceipt Dec 21 01:58:46 PM–01:58:48 PM (1 min).
+- 421xrBack Dec 21 01:58:49 PM–02:06:36 PM (8 min); 421oldProof Dec 21 02:00:10 PM–02:00:18 PM (1 min); 421rack Dec 21 02:06:36 PM–02:06:40 PM (2 min); 421ease Dec 21 02:06:40 PM–02:06:51 PM (2 min).
+- 421hands Dec 21 02:06:51 PM–02:06:53 PM (1 min); 421night Dec 21 02:06:53 PM–02:07:03 PM (2 min); 421audit Dec 21 02:07:04 PM–02:07:06 PM (1 min); 421fourBack Dec 21 02:07:06 PM–02:07:16 PM (2 min).
+- 421turnAgain Dec 21 02:07:16 PM–02:07:26 PM (2 min); 421mergeGuide Dec 21 02:07:27 PM–02:07:33 PM (2 min); 421eyes Dec 21 02:07:36 PM–02:07:40 PM (1 min); 421verifiedPlates Dec 21 02:07:40 PM–02:07:44 PM (1 min).
+- 421fullRows Dec 21 02:07:45 PM–02:07:47 PM (1 min); 421promote Dec 21 02:07:47 PM–02:07:49 PM (1 min); 421copyRows Dec 21 02:07:49 PM–02:07:51 PM (1 min); 421signedEyes Dec 21 02:13:41 PM–02:13:45 PM (1 min).
+- 421seal Dec 21 02:13:56 PM–02:14:04 PM (1 min); 421markStatus Dec 21 02:14:04 PM–02:14:06 PM (1 min).
+- Dec 21, job 421. Separate recovery times under Workspace record. STATED by Night on its own machine, MT: control 1:40:36–1:40:40 PM, grids 1:41:11–1:46:46 PM. Not additional browser runs here. Preserve jobs421.log and checks421-*.out including recordsVerified, commit and push after this tick.
 
 - Dec 21, job 420, Mountain Time. MEASURED: 72 starts (72 timed exits) through 420markStatus. Paired by ID in jobs420.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,105,236 KiB. Exit 0 unless shown. Only one renderer at a time.
 - 420prior Dec 21 12:51:28 PM–12:51:37 PM (2 min); 420readState Dec 21 12:51:37 PM–12:51:39 PM (1 min); 420survey Dec 21 12:51:42 PM–12:51:50 PM (1 min); 420inactive Dec 21 12:52:09 PM–12:52:15 PM (1 min).
@@ -7385,6 +7433,8 @@ The Quest playtest is approved. The first public address still needs its name. L
 
 ## Running agents
 
+- Dec 21, job 421. VR supplied the steering guide, H4 hand grid and paired hand checks. Rooms C supplied the cloth position and reach findings. Night supplied flat pursuit timing and an earlier, quieter departure. No submitted product change except the guide. All parked. Preserve grips421 with the receipts. No new helper or model change.
+
 - Dec 21, job 420. Hand-play supplied R539's three wardrobe controls, VR supplied R540's two hand tests and Night supplied R541's independent rack and rules investigation. All parked. Keep handoff420b.tgz, hands420 and the preserved test-only variant. No new helper or model change.
 
 - Dec 21, job 419. VR supplied R536 plug and tests, then the separate R538 no-browser rules comparison. Night supplied R537 wording and tests. Hand-play supplied two compiled R538 visits. All three parked. No new helper, no model change. Keep owner418-plug and all owner419-* handoffs and indexes.
@@ -7937,6 +7987,8 @@ The Quest playtest is approved. The first public address still needs its name. L
 none
 
 ## QA results
+
+- Dec 21, job 421. MEASURED: [R542](mail/lead-1039-turn.md#sprinting-and-looking-back) on 351966c3. Turn and forward sprint both caught at 131.75 s. First sampled head in both eyes 61 body steps before contact. Metal rack covers both at 7875. Head partly clear by 7882. No overlap with the instruction at 7902, 7904 or 7905. [R543](mail/lead-1039-turn.md#the-hand-at-the-figures): 12 checks per grip placement. R544: 56 movement requests, guide-only merge. [R545](mail/lead-1039-turn.md#escaping-on-foot): walked, eased to a sneak, hid at 140.75 s, held at exit 12 s, then left on a new squeeze. 1,148 rules updates reproduced across the two new recordings.
 
 - Dec 21, job 420. MEASURED: [R539](mail/lead-1038-storage.md#the-run-to-cover) on 351966c3. All 484 replies verified and 2,064 rules updates reproduced. Both complete routes 13.8 m. Lamplighter: sprint hidden 112.25 s and still safe at 122.50 s, sneak caught at 110.25 s. Listener: sprint caught from behind at 131.75 s before a squeeze, sneak hidden 144.50 s and outside by 150.50 s. Not a full-night or hardware verdict.
 - MEASURED: [R540](mail/lead-1038-storage.md#keeping-the-grip-closed), no exit during a four-second hold, two pulses total including the deliberate exit. 56 separate hand checks. [R541](mail/lead-1038-storage.md#what-the-lamplighter-sensed), 38 matched draw samples. The alternate ray delayed first sight 0.25 s without changing the two outcomes. No change to the shipped code.
@@ -8983,6 +9035,9 @@ none
 
 ## Failed QA items
 
+- Dec 21, job 421. An untimed records draft compared a floating-point travel sum (13.799999999999883 m) with 13.8 m by exact equality. The corrected report requires agreement within 0.0000000001 m. No recording, game threshold or test result changed. The signed pictures passed all nine rows.
+- Dec 21, job 421. Keep 421headroom (1), 421auxiliary (1), 421coldPlan (1), 421turnMeasure (1), 421xrBrake (3). [Limits and recovery](mail/lead-1039-turn.md#evidence-and-limitations): discovery path, optional module, link target, input versus drawn edge and low disk. Exclude the interrupted 421xrBrake. The reserve guard recovered; no renderer fault. Keep R302 open, do not take the displaced grip. The caught run is an expected outcome.
+
 - Dec 21, job 420. Keep 420candidates (1), 420controls (1), 420xrSprint (1), 420quietFrames (1), 420wardrobeAudit (1), 420wardrobeAfter (1), 420previewAgain (1). [Causes and scope](mail/lead-1038-storage.md#evidence-and-limitations): two setup assumptions, queued entry, terminal count, two wardrobe assumptions and a wrong lock. The interrupted pilot is preserved and excluded. No failed rendering job. The two natural catches are test outcomes, not harness failures.
 
 - Dec 21, job 419. MEASURED: the old plug and wording faults reproduced. Retain 419xrNewA (1), 419wheelRule (1) and [the reasons](mail/lead-1037-plug.md#one-frame-is-not-a-rule-update). Both test comparisons corrected without redrawing intact game visits. Graphics, temporary geometry and overlaps not scored. No new pass for the signed-out game.
@@ -9943,7 +9998,11 @@ none
 
 - Dec 21, 1:24:51 PM MT, status 330. MEASURED: rough Phase 5 Storage pursuit step done, pictures 1020–1023 and unchanged Preview 06. No decision. Work left: Quest delivery, remaining mechanics, art, quality, sound, trailer and portfolio. PREDICTED finish UNKNOWN. ElevenLabs 0/0. No phase end or pause. The build keeps running.
 
+- Dec 21, 2:14:05 PM MT, status 331. MEASURED: rough Phase 5 look-back and escape check finished. Pictures 1024–1026, unchanged Preview 06. No decision. Left: Quest, rough game, quality, audio, trailer and portfolio. PREDICTED finish UNKNOWN. ElevenLabs 0/0. Not a phase end. Build keeps running.
+
 ## Push log
+
+- Dec 21, job 421. MEASURED: previous records e349698d37f811b405e75ee1108cea79e588e9e3, runtime 351966c327fef760e57dac79214752362a14ee46, tree d7c5733a93896f4e1a4e22f95bde148f14ea9ed2. Steering guide 3bae3310ee910500565e737d27bf7f1ef04c1910, tree 6c627a0e39d0444134a7726247e30ee0f98cd560. Records 362 add regression checks, three pictures and notes. Require fresh fetch, merge, normal push to build, then verify GitHub branch, game, guide, records, trees, parents, paths and trailers before reporting success. Receipt rec362.pushed.
 
 - Dec 21, job 420. MEASURED: previous records 158194af9b4cd88d37d6851867200df0c501229a, game 351966c327fef760e57dac79214752362a14ee46, tree d7c5733a93896f4e1a4e22f95bde148f14ea9ed2. Records 361 add QA, four pictures and notes only. Require a fresh fetch and merge before a normal push to build, then rec361.pushed and GitHub verification of branch, game, records, trees, parents, changed paths and trailers before reporting success.
 
@@ -11055,3 +11114,9 @@ none
 - Next job 421, lead 1039, records 362, status 331, first unused picture 1024. Check approved hashes, ledger, addenda, job slots and reserve. Confirm 72 starts through 420markStatus plus recordsVerified, commit and push by ID against jobs420.log. Check ready420.qa, ready419.qa, accepted419.qa, accepted419.pushed, rec360.pushed and rec361.base, rec361.tree, rec361.paths, rec361.pushed. Verify GitHub build, trees, paths, parents and trailers. Same game 351966c3.
 - Keep pilot420, cover420-*, tested420.json, hands420, wardrobe420.json, handoff420b.tgz, proof330, send330, preview330.json, prints420.json.gz, twins420.json, rows420.json, hip420, the recovery scripts and all earlier originals and recovery stores. Do not edit shared inodes. Regain verified browser headroom first. No repeats of intact recordings.
 - Next: [Look back on the Listener run](mail/lead-1038-storage.md#next-playable-step) using a natural turn while steering. Keep earlier R513–514 approaches, no fourth wood or third R434 trial, forced enemy, public release by the scheduled job, sound spend, quality round, freeze or final.
+
+- Dec 21, storage handoff: leave stow421.log intact and keep the four maintenance receipts separate from jobs421.log and rescue421.log. This machine's Blender is packed; see Workspace record before a local bake. No effect on the playable build or the room builder's separate installation.
+- Dec 21, job 421, lead 1039, status 331. First timed check 1:36:59 PM MT following three disk recovery receipts. Tick 2:14:05 PM MT. Re-reads through 1938. Approved 23/23. [Looking back on the run](mail/lead-1039-turn.md). No new personal instruction, phase end, review stop, quality restart or decision. Main-chat Quest choice separate.
+- Next job 422, lead 1040, records 363, status 332, first unused picture 1027. Check approved hashes, ledger, addenda, job slots and reserve. Confirm 54 starts through 421markStatus plus recordsVerified, commit and push by ID against jobs421.log; six separate rescue receipts. Verify ready421.qa, accepted419.pushed, rec361.pushed, rec362.base, rec362.tree, rec362.paths, rec362.pushed, guide 3bae3310ee910500565e737d27bf7f1ef04c1910 and GitHub history with trailers. ready420.qa needs its four replaced QA scripts checked against e349698d37f811b405e75ee1108cea79e588e9e3 as in merge421.sh. Runtime 351966c3 unchanged.
+- Keep the old stores, recovery scripts and original controls plus twins421, hold421, aux421, cover421-*, tested421.json, rack421.json, ease421.json, grips421, trial421, proof331, send331, preview331.json and receipts. Never edit a linked inode or rerender intact visits. Use a separate exact tree for the controls as [documented](../FLOWS.md#looking-back-during-the-storage-chase).
+- Next: [Give the hand a real edge](mail/lead-1039-turn.md#next-playable-step) at H4. Do not move the grip onto sheeted4, force enemies, push a room in isolation, repeat R513–514, make a fourth wood or third R434 trial, publish from the schedule, spend on sound, start quality, freeze or render a final.

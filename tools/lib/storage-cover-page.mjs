@@ -85,6 +85,10 @@ export function headset(plan){
       await F.hand('grip',...cur.rest);
     }
     if(a.home)home();
+    if(a.look!==undefined){
+      const y=a.look*Math.PI/360;
+      H.quaternion.set(0,Math.sin(y),0,Math.cos(y));
+    }
     if(a.grip!==undefined)L.setButtonValueImmediate('squeeze',a.grip);
     if(a.move)L.updateAxes('thumbstick',...a.move);
     if(a.run!==undefined)L.setButtonValueImmediate('thumbstick',a.run);
@@ -93,22 +97,43 @@ export function headset(plan){
     await X.after(a.n,a.tag);
     return d.history.packets.at(-1);
   };
-  d.photo=async mask=>{
+  d.headPixels=n=>{
+    const rays=X.headIn(plan.who,n,n);
+    check(rays?.length===2,'missing left or right head projection');
+    return rays.map(eye=>{
+      const runs=[];
+      for(const i of eye){
+        const last=runs.at(-1);
+        if(last&&last[0]+last[1]===i)last[1]++;
+        else runs.push([i,1]);
+      }
+      return runs;
+    });
+  };
+  d.photo=async (mask,omitWords=false)=>{
     const s=X.state(),who=plan.who,before=g.night(),actor=d.scene.getObjectByName('night creatures').children[who];
     const rays=X.headIn(who,128,128);
+    const board=omitWords?d.scene.getObjectByName('xr words prompt'):null,prior=board?.layers.mask;
+    if(omitWords)check(s.words.prompt&&board?.isMesh&&board.visible&&prior!==2**31,'no prompt to isolate');
     let parts=0;
-    if(mask)parts=X.leaveOut(who,true);
     try{
+      if(mask)parts=X.leaveOut(who,true);
+      if(omitWords)board.layers.set(31);
       d.calls++;
       const [f,p]=await Promise.all([X.picture('image/png'),X.probe()]);
       for(const v of [f.state,p.state])check(v.step===s.step&&v.game.steps===s.game.steps&&v.phase===s.phase&&
         v.counts.pictures===p.state.counts.pictures&&v.game.phase===s.game.phase&&v.views===2&&
         v.words.prompt===s.words.prompt&&v.way.pulses===s.way.pulses,'stereo drift');
       check(JSON.stringify(g.night())===JSON.stringify(before),'time passed in a control draw');
+      if(omitWords)check(board.layers.mask===2**31,'prompt mask changed');
       return {url:f.url,mask,parts,probe:p.eyes,frame:f.state.counts.pictures,clock:s.step,
+        ...(omitWords?{wordsOut:[board.name,prior,board.layers.mask]}:{}),
         index:d.history.packets.length-1,head:s.head,veil:s.veil,rig:s.rig,eyes:rays?.map(r=>r.length),
         actor:[actor.name,actor.visible,...actor.position.toArray()]};
-    }finally{if(mask)check(X.leaveOut(who,false)===parts&&parts>0,'mesh restore');}
+    }finally{
+      if(omitWords)board.layers.mask=prior;
+      if(mask)check(X.leaveOut(who,false)===parts&&parts>0,'mesh restore');
+    }
   };
   const s=X.state(),j=F.piece('J4',s),t=F.part(j);
   check(t.kind==='wheel'&&s.game.steps===plan.ready,'not at valve');

@@ -13,6 +13,9 @@ import {apart,contrast} from './xr-booth-meter.mjs';
 import {driver} from './van-xr-live.mjs';
 import {replay} from './storage-cover-rules.mjs';
 import {lineTest} from './storage-cover-sight.mjs';
+import {steer} from './storage-turn-input.mjs';
+import {inspect} from './storage-turn-meter.mjs';
+import * as mix from './storage-paced-input.mjs';
 
 const eq=assert.deepEqual,near=(x,y)=>assert(Math.abs(x-y)<1e-5,x+' != '+y);
 const xy=(v,w)=>{near(v.x,w.x);near(v.z,w.z);};
@@ -50,7 +53,7 @@ async function pictures(v,dir){
       if(f.mask){parts??=f.parts;assert(parts>0);eq(f.parts,parts);}
       else eq(f.parts,0);
     }
-    const [seen,removed,restored]=await unpack(s,get,n);
+    const rgb=await unpack(s,get,n),[seen,removed,restored]=rgb;
     const o={label,index,clock,step,t:q.t,phase:q.phase,body:q.game.phase,mode:q.actor.mode,
       headGrid:a.eyes,shown:q.drawn?.at,rgb:a.image.rgb,count:s.frames.length};
     if(triple){
@@ -60,7 +63,13 @@ async function pictures(v,dir){
       // nor head projection alone prove a readable face.
       o.pixels=apart(seen,removed,n).map(e=>e.changed);
       o.cells=contrast(seen,removed,n).map(({changed,meanDifference,bounds,clears})=>({changed,meanDifference,bounds,clears}));
+      if(v.lookBack||v.pace==='ease'){
+        o.view=await inspect(s,q,rgb,get,n);
+        o.count+=s.text?.frames.length??0;
+        eq(o.pixels,o.view.eyes.map(a=>a.strong));
+      }
     }
+    if(!(v.lookBack||v.pace==='ease')||!triple)eq([s.text,s.headPixels],[undefined,undefined]);
     frames.push(o);
   }
   eq(readdirSync(dir).sort(),[...files].sort());return frames;
@@ -77,7 +86,8 @@ function clocks(v){
     else eq([r.phase,r.game.steps],['caught',v.interruption.step]);
     if(!i){eq([r.tag,r.n],['ready',0]);continue;}
     if(r.tag!=='align')commands.push([r.tag,r.n]);
-    eq(r.frame,packets[i-1].frame+1+(v.shots.find(s=>s.index===i-1)?.frames.length??0));
+    const shot=v.shots.find(s=>s.index===i-1);
+    eq(r.frame,packets[i-1].frame+1+(shot?.frames.length??0)+(shot?.text?.frames.length??0));
   }
   eq(commands,v.actions.map(a=>[a.tag,a.n]));
   eq(rules.length,Math.ceil(packets.at(-1).game.steps/p.period));
@@ -119,20 +129,62 @@ function wheel(v){
   eq([at(v,'extinguish').raw.right.buttons[0],start.raw.right.buttons[0]],[1,0]);
   return {on:b.job.brokeAt,fixed:last.job.fixedAt,depart:v.depart};
 }
+function changing(v){
+  const p=v.plan,first=at(v,'east'),moving=v.history.packets.filter(a=>a.tag==='first'||a.tag.startsWith('leg-'));
+  let x=first.game.x,z=first.game.z,k=v.depart,metres=0;
+  const by=[0,0,0],beats={walk:0,sneak:0};
+  eq([p.name,k,v.lookBack],['listener',mix.depart,undefined]);
+  for(const q of moving){
+    const j=mix.stops.findIndex(s=>s>k);
+    const cmd=mix.control(k,j);
+    eq(q.tag,k===v.depart?'first':'leg-'+j+'-'+q.clock);
+    eq([q.phase,q.game.pace,q.wish.pace,q.wish.crouch,q.wish.turn,q.clock],
+       ['night',cmd.pace,cmd.pace,false,0,k+q.n]);
+    eq([q.raw.left.buttons,q.raw.right.buttons],[Array(7).fill(0),Array(7).fill(0)]);
+    eq(q.raw.right.axes.slice(2),[0,0]);
+    const [right,down]=q.raw.left.axes.slice(2),h=q.raw.head;
+    near(right,cmd.move[0]);near(down,cmd.move[1]);
+    near(h[4],Math.sin(cmd.look*Math.PI/360));near(h[6],Math.cos(cmd.look*Math.PI/360));
+    near(q.head.pitch,0);near(q.rig.yaw,-90);
+    const yaw=q.head.yaw*Math.PI/180,expect=(cmd.look-90)*Math.PI/180;
+    near(Math.sin(yaw),Math.sin(expect));near(Math.cos(yaw),Math.cos(expect));
+    near(q.game.speed,p.speed[cmd.pace]);
+    const d=q.n*q.game.speed/p.hz,len=Math.hypot(right,down);
+    x+=d*(Math.sin(yaw)*down+Math.cos(yaw)*right)/len;
+    z+=d*(Math.cos(yaw)*down-Math.sin(yaw)*right)/len;
+    metres+=d;beats[cmd.pace]+=q.n;k+=q.n;by[j]+=q.n;
+    assert(k<=Math.min(cmd.next,mix.stops[j]));
+    xy(q.game,{x,z});
+    if(k===mix.stops[j])xy(q.game,p.routes[j]);
+    eq([q.game.torch,q.game.tablet,q.way.pulses],[false,false,0]);
+  }
+  eq(by,[464,108,96]);eq(beats,{walk:160,sneak:508});near(metres,13.8);
+  return {requested:by,beats,walked:k-v.depart,metres};
+}
 function travel(v){
+  if(v.pace==='ease')return changing(v);
   const p=v.plan,run=v.pace==='run',tilt=run?1:.5;
   const moving=v.history.packets.filter(a=>a.tag==='first'||a.tag.startsWith('leg-'));
   let walked=0;const by=[0,0,0];let k=v.depart;
   for(const q of moving){
     const j=q.tag==='first'?0:Number(q.tag.split('-')[1]);
-    eq([q.clock,q.raw.left.axes.slice(2),q.raw.left.buttons[3],q.raw.right.axes.slice(2)],
-      [k+q.n,j===1?[tilt,0]:[0,-tilt],Number(run&&q.tag==='first'),[0,0]]);
+    const turn=v.lookBack?steer(k,j):null;
+    eq([q.clock,q.raw.left.buttons[3],q.raw.right.axes.slice(2)],
+      [k+q.n,Number(run&&q.tag==='first'),[0,0]]);
+    if(turn){
+      eq([p.name,run],['listener',true]);assert(k+q.n<=turn.next);
+      const [x,y]=q.raw.left.axes.slice(2);
+      near(x,turn.move[0]);near(y,turn.move[1]);near(Math.hypot(x,y),1);
+      near(q.raw.head[4],Math.sin(turn.look*Math.PI/360));
+      near(q.raw.head[6],Math.cos(turn.look*Math.PI/360));
+      near(q.head.yaw,turn.look-90);near(q.head.pitch,0);near(q.rig.yaw,-90);
+    }else eq(q.raw.left.axes.slice(2),j===1?[tilt,0]:[0,-tilt]);
     k+=q.n;by[j]+=q.n;
     eq([q.game.torch,q.game.tablet,q.way.pulses],[false,false,0]);
     // The session samples the rules and then advances the body. Keep
     // the final request separate from distance *at* the catch decision.
     if(q.phase!=='night'){eq([q.tag,q.n],[v.interruption.tag,1]);continue;}
-    eq(q.game.pace,v.pace);near(q.game.speed,p.speed[v.pace]);near(q.game.yaw,-90);
+    eq(q.game.pace,v.pace);near(q.game.speed,p.speed[v.pace]);near(q.game.yaw,(turn?.look??0)-90);
     const end=p.routes[j],left=end.length-by[j]*p.speed[v.pace]/p.hz;
     xy(q.game,{x:end.x-(j===1?0:left),z:end.z-(j===1?left:0)});
     walked+=q.n;
@@ -155,7 +207,7 @@ function observations(v){
 }
 export async function measure(dir,pack=null,partial=false){
   const {id,v}=open(dir),{name,seed}=v.plan;
-  assert(Object.hasOwn(nights,name)&&['run','sneak'].includes(v.pace));
+  assert(Object.hasOwn(nights,name)&&['run','sneak','ease'].includes(v.pace));
   eq([v.summary.game,v.summary.tree,v.driver,v.query,v.size,v.title,v.errors],
     [game,tree,driver,{mode:'live',tier:'quest',seed,sound:0},{width:1280,height:640},[true,'statue',true,0],[]]);
   if(pack){
@@ -217,7 +269,7 @@ function capture(v){
   return {step,t,who:last.end,place:last.pos,straight:last.gap,path:last.path,
     lastHeard:last.heard>=0?last.heard:null,seen:last.sees};
 }
-function refuge(v){
+export function refuge(v){
   const {plan:p,history:h}=v,held=p.name==='listener';
   eq(v.interruption,undefined);eq(h.phases,[['night',0]]);
   const [offer,edge,squeeze,pending,cut,inside]=['offer','at-edge','squeeze','pending','inside-cut','inside'].map(k=>at(v,k));
@@ -254,7 +306,7 @@ function refuge(v){
     const [out,letGo,fresh,black,back,free]=['at-out','release-edge','fresh','out-cut','back','back-clear'].map(k=>at(v,k));
     const closed=h.packets.slice(h.packets.indexOf(squeeze),h.packets.indexOf(letGo));
     assert(closed.every(q=>q.raw.left.buttons[1]===1&&q.way.pulses===1));
-    eq([out.way.cur.mode,out.way.near,watch.clock-out.clock],['out',true,4*p.hz]);
+    eq([out.way.cur.mode,out.way.near,watch.clock-out.clock],['out',true,(v.pace==='ease'?mix.watch:4)*p.hz]);
     for(const q of [out,watch,letGo,fresh])eq(q.raw.left.pos,out.raw.left.pos);
     eq([letGo.way.pulses,letGo.raw.left.buttons[1],fresh.way.pulses,fresh.raw.left.buttons[1]],[1,0,2,1]);
     eq([letGo.game.phase,fresh.game.phase,black.game.phase,black.veil.cut,back.game.phase,free.game.phase,free.veil.dark],
@@ -357,6 +409,7 @@ export async function compare(dirs){
   let previous;
   for(const [i,dir] of dirs.entries()){
     const visit=await measure(dir,pack),{v}=visit;
+    eq(v.lookBack,undefined); // A turned chase is not the R539 control.
     const r=outcome(visit);required(r);pursuitView(v,r);
     eq([r.name,r.pace],[i<2?'lamp':'listener',i%2?'sneak':'run']);
     if(r.name==='lamp')lamps.push(v);

@@ -56,9 +56,10 @@ export function replay(v,data){
     eq([q.input.flash,q.input.tablet],[false,false]);
     const sounds=q.noise.filter(e=>e.byPlayer);
     if(heard)ears.push([t,sounds.map(e=>e.what??e.hide)]);
-    const step=sounds.find(e=>e.self&&e.what===v.pace);
+    const pace=v.pace==='ease'?q.input.pace:v.pace;
+    const step=sounds.find(e=>e.self&&e.what===pace);
     if(step){
-      eq(step.r,v.pace==='run'?rules.listener.hearRun:rules.listener.hearSneak);
+      eq(step.r,{run:rules.listener.hearRun,walk:rules.listener.hearWalk,sneak:rules.listener.hearSneak}[pace]);
       flee.push([t,step.r,heard]);
     }
     const before=distance(a,guard);
@@ -91,6 +92,11 @@ export function replay(v,data){
   if(name==='listener'){
     assert(valve.at(-1)[1]);
     if(v.pace==='run')assert(flee.every(a=>a[2]));
+    else if(v.pace==='ease'){
+      eq(ears,[[129.5,['walk']],[129.75,['walk']]]);
+      assert(flee.some(a=>a[1]===rules.listener.hearSneak));
+      assert(flee.filter(a=>a[1]===rules.listener.hearSneak).every(a=>!a[2]));
+    }
     else eq(ears,[]);
   }else eq(ears,[]);
   return {rules:tape.length,played:digest(tape),valve,light,ears,flee,final};
