@@ -7136,3 +7136,45 @@ visit=$(sha256sum out/work/delay-search/visit.json.gz | cut -c1-64)
 node tools/lib/dock-handoff-delay-plates.mjs out/work/right-new out/work/side-35 out/work/delay-search "$visit" write out/work/rebuilt302
 node tools/lib/dock-handoff-delay-plates.mjs out/work/right-new out/work/side-35 out/work/delay-search "$visit" read out/work/rebuilt302
 ```
+
+## Check the last footfall before a Listener catch
+
+Use the [R446 report and exact game tree](kit/mail/lead-1011-stride.md). For these checks, a sound is an event selected by the rules. A strike is a requested footfall. The time on that request is neither the time the browser plays it nor proof that someone can hear it.
+
+### Game and cue checks
+
+Use the locked dependencies in the repository root. The [route generator](tools/lib/stride-route.mjs) walks from the office. A letter is one rules interval: `w` for walk, `s` for sneak, `r` for run, `_` for no movement. Change the beginning of the walk to add a pause without moving the start of the sprint. The four seeds use the ordinary job, flood and wake schedule. These checks do not make a waveform or change a game value.
+
+```sh
+node tools/lib/stride-window.mjs --require-onset
+node tools/lib/stride-edges.mjs --require-onset
+node tools/lib/stride-grid.mjs
+node tools/lib/listener-controls.mjs
+node tools/lib/dock-handoff-test.mjs
+```
+
+The first check compares selection, place, warning, contact and the independent 40-part stride calculation. The second tests all twelve combinations of preceding pace and remainder that leave the last sprint update without a strike of its own. To count distinct runs, combine `all` with `out` on the pair of seed and **entire command hash**, not the route name. Compare trace hashes at the four overlaps. The third check is a dispatch test with dry, wet and alternating layers. Do not count those synthetic patterns as gameplay.
+
+To test the old failure independently, use an isolated checkout of `4e538f9e7d4b2ce3ae690c3d436fc78ea8ef0272` with the four new stride route, window, edges and grid files only. Add `--before` to the first three commands. The first and second should report 16 and 24 late cases respectively and return 2, not 0. Do not replace the original [mixed-pace test](tools/lib/listener-cadence.mjs) in the old checkout. When the earlier visits are available, compare that test on both revisions. It must retain the original batch times and pass the stricter onset check on the new version. Check six saved dock visits separately.
+
+```bash
+node tools/lib/listener-cadence.mjs out/work/listener-{spare-b,edge-a,inside-a,h8-early,h8-late} --require-onset
+node tools/lib/dock-handoff-test.mjs --records out/work
+```
+
+### Matched flat views of the corridor
+
+These are not stereo or physical Quest recordings. Use the [compiled game recorder](tools/lib/stride-live.mjs), with the game revision, tree and package manifest in the report. Keep the game files untouched. The following commands read existing recordings, reject ten altered copies in memory, then rebuild and check the three sheets in a new folder. They do not open the browser. Do not regenerate a closed visit.
+
+```bash
+game=5a361b7c0e15edb5725749595380cab385f6b748
+tree=578780cb7fd2340a0c6a064c8352b0f2829f4577
+manifest=264f612200902feb332ab14fa58ef7e53231409811a2934a5025a8f89be3389f
+w=out/work
+node tools/lib/stride-live.mjs plan "$game" "$tree"
+node tools/lib/stride-read.mjs "$game" "$tree" "$manifest" "$w" --negatives
+node tools/lib/stride-plates.mjs "$game" "$tree" "$manifest" "$w" write "$w/rebuilt303"
+node tools/lib/stride-plates.mjs "$game" "$tree" "$manifest" "$w" read "$w/rebuilt303"
+```
+
+Only for a missing recording: check the plan and package manifest against the report first. With the matching Chromium and SwiftShader on loopback, an exclusive live lead slot named `browserPause`, `browserDry`, `browserEarly` or `browserWet` and its PID in `out/work/slot.lock/who.txt`, use `node tools/lib/stride-live.mjs record "$game" "$tree" "$name" "$manifest" "$w/stride-$name"` for the corresponding lowercase name. Run one at a time. Require more than 2,117,696 KiB free before launch and more than 2,101,248 KiB throughout. Save the recordings in a fresh directory. The recorder uses Enter and a programmed input source. It lowers only the display resolution for the approach and after the measured frames, not the number of input or simulation steps. Verify frame hashes against the individual visit. The reader compares the whole movement sequence, not just the final room or a file name.

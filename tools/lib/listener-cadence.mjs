@@ -125,7 +125,9 @@ function changePace(d,pause){
   assert.equal(steps.length,1+count);
   for(const [i,s] of steps.slice(1).entries()){
     const time=run+(i+1-pause-prior)/rate;
-    near(s.when,time,'phase across the pace change');
+    // In this uninterrupted walk-to-sprint pattern only the final strike
+    // moves to the next boundary. Its emitting batch must not move with it.
+    near(s.when,!pause&&i===count-1?h.heard:time,'phase across the pace change');
     assert.equal(s.tick,Math.floor(time/dt)*dt);
   }
   const last=steps.at(-1),since=h.at-last.when;
