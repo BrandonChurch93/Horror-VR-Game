@@ -7505,3 +7505,44 @@ Keep the original rules and both controller histories. Start with the saved norm
 ### If a recording is missing
 
 The [recorder](tools/lib/stall-dash-live.mjs) checks game `7a089a16c0e757d29a39eb2f8df902109ee341c2`, tree `0bc1631a963eab7b72b0033f3c5aec4b1aa43ccb`, manifest `3c754cf641f01f39f820662708889a363dd4b06b80409726c59ea8774bbac95c`. The page driver can be checked offline with `node tools/lib/stall-dash-live.mjs check`. Run `node tools/lib/stall-dash-live.mjs sprint out/work/NEW_SPRINT` or `node tools/lib/stall-dash-live.mjs beam out/work/NEW_BEAM` only for a missing visit, under the lead's single logged slot `xrSprint` or `xrBeam` respectively. Use an unused direct child of `out/work`. Match Chromium 159.0.8154.6, SwiftShader, IWER 2.9.2 and 320 × 320 per eye. Require more than 2,117,696 KiB free before the browser and more than 2,101,248 throughout. No second game, new renderer, skipped approach, exposure change or creature override. The separate omission never runs a gameplay step.
+
+## The last turn of the Antiquities key
+
+[R504: what tells the player the case is locked](kit/mail/lead-1020-case-signal.md). From the title on seed 1, use the sticks and hands, throw the jar, escape into the cupboard, push out and sneak into Antiquities. Swing the case door shut. Begin turning the key with the left glove. Keep the flashlight in the right hand.
+
+- Early release: open the glove just after the fifth paid key count. Move the open hand the rest of the way. Take the tablet out and check the fault list.
+- Full turn: keep the grip down during the same last 14° of wrist travel. Release on the next count. Make every other movement, including the first X press, exactly the same.
+- Both: lower the tablet, return to the same wrist pose as at the fifth count, squeeze and hold still for 0.75 s. Turn those 14° again, release and check the tablet a second time. Do not award credit by waiting or taking hold again.
+
+### Check the controls without rendering
+
+Use the running game sources from `7a089a16c0e757d29a39eb2f8df902109ee341c2`, the locked dependencies, data and the QA files here. These commands verify the plan and run [the controller fixture](tools/lib/case-finish-match.mjs) without stored browser files. It uses the actual model parts, title, input, physics of the hand actions and night rules. It stops at step 7,351 before the final flashlight change. It cannot show whether the light is visible.
+
+```sh
+node tools/lib/case-finish-route.mjs
+node tools/lib/case-finish-match.mjs early
+node tools/lib/case-finish-match.mjs full
+```
+
+### Read both visits without playing again
+
+Local recordings, not part of a fresh checkout. Check [the two event histories](tools/lib/case-finish-check.mjs), including the completion sound request. [Match](tools/lib/case-finish-pair.mjs) the earlier sneak route, then compare all positions, control fields, paid counts, door and key angles. [Check the light](tools/lib/case-finish-signal.mjs) in each uncompressed eye. The two red intensities are phases of one blink. Check the camera tablet independently. [Failure controls](tools/lib/case-finish-faults.mjs) change copies only.
+
+```sh
+w=out/work
+s="$w/egress396-sneak"; a="$w/key402-early"; b="$w/key402-full"
+node tools/lib/case-finish-check.mjs early "$a"
+node tools/lib/case-finish-check.mjs full "$b"
+node tools/lib/case-finish-match.mjs early "$a"
+node tools/lib/case-finish-match.mjs full "$b"
+node tools/lib/case-finish-pair.mjs "$s" "$a" "$b"
+node tools/lib/case-finish-signal.mjs "$s" "$a" "$b"
+node tools/lib/case-finish-faults.mjs "$s" "$a" "$b"
+node tools/lib/case-finish-plates.mjs "$s" "$a" "$b" read "$w/proof312"
+```
+
+The [picture builder](tools/lib/case-finish-plates.mjs) uses the first moving pair of eyes at each selected step, not a later stationary redraw. Repeat pixels to double the size, without exposure changes, crops or captions inside the game. Write only to a fresh evidence folder. Do not reuse picture numbers for a new delivery.
+
+### If a visit is missing
+
+Keep every intact recording. For missing R504 evidence only, use the [recorder](tools/lib/case-finish-live.mjs) with the original game and the two arguments `early NEW_DIRECTORY` or `full NEW_DIRECTORY`. Run the game from the repo root. Use its single renderer lock with the lead PID and job number followed by `xrEarly` or `xrFull` as appropriate. The new directory must be a direct child of `out/work`. Check the reserve before starting. The earlier [sneak recording](tools/lib/egress-live.mjs) is an independent input for comparison, not a substitute for either visit. Check [the game and package pins](tools/lib/case-finish-read.mjs) before comparing. Keep any wording trial separate from those pins and from the late-display cases in [R499](kit/mail/lead-1015-key.md#one-late-picture).
