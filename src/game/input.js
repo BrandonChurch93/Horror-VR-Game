@@ -96,7 +96,7 @@ function headsetWords(uses, light, tablet, board) {
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'] },
-    byPart: { J10: [null, 'Hold Reset until the light is green'], J2: ['Tilt the handset up until green'] },
+    byPart: { J10: [null, 'Hold Reset until the light is green'], J2: ['Tilt the handset up until green'], J3: [null, 'Turn the dial until the light is green'] },
   };
 }
 // The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
@@ -124,6 +124,11 @@ export const byHandWords = (W, code, fix, done = 0) => {
 // tilts up and holds; the map's "Lift the handset, listen, hang up" would have a player carry it to the ear, and the handle is
 // then let go. The hand says 0 only where that handset is the one in the room; at the plain stand-in it says nothing and the
 // map's words stay.
+// R530 (lead 1034 of Dec 21, 2026): J3, the climate alarm in the Workshop, is a reset button and then a dial. The map's "Hold
+// the reset, then turn the dial back" stood for all five seconds, also once the hand was at the dial, and said nothing of
+// when the dial is done. Its second part has words of its own; the first part has no entry, so it keeps the map's words, as
+// does a hand that says no part, any other part, or nothing. Which part is due is the hand's to say (no share is assumed
+// here); the key and the trigger have the map's words as before.
 export const byPartWords = (W, code, part) => {
   const w = W?.byPart?.[code];
   return Array.isArray(w) && Number.isInteger(part) && part >= 0 && part < w.length ? w[part] ?? null : null;
