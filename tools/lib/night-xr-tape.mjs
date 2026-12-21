@@ -119,10 +119,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
 // Load the repair meshes from the checkout, with the same placements
 // and moving grip surfaces as in the page. No texture decoding or live
 // requests. No fallback to test shapes on missing geometry.
-async function geometry(loadProps,alarm,phone,hoist,recorder){
+async function geometry(loadProps,alarm,phone,hoist,recorder,climate){
   const index=Object.fromEntries(Object.entries(json('data/props.json'))
-    .filter(([,v])=>v.place?.some(p=>recorder?p.code==='J11':hoist?p.code==='J5':phone?p.code==='J2':alarm?p.code==='J10':['J1','J12','J6'].includes(p.code))));
-  if(recorder)eq(Object.keys(index).sort(),['recorder_lamp','recorder_restart']);
+    .filter(([,v])=>v.place?.some(p=>climate?p.code==='J3':recorder?p.code==='J11':hoist?p.code==='J5':phone?p.code==='J2':alarm?p.code==='J10':['J1','J12','J6'].includes(p.code))));
+  if(climate)eq(Object.keys(index).sort(),['climate_dial','climate_reset']);
+  else if(recorder)eq(Object.keys(index).sort(),['recorder_lamp','recorder_restart']);
   else if(hoist)eq(Object.keys(index).sort(),['beacon_dome','hoist_button']);
   else if(phone)eq(Object.keys(index),['phone_handset']);
   else if(alarm)eq(Object.keys(index).sort(),['fire_reset','fire_silence']);
@@ -176,7 +177,16 @@ export async function playNight(tape,list,v,observe){
   // output; never force the camera or lamp to match a predicted result.
   const recorder=typeof observe?.recorder==='function';
   if(recorder)eq([alarm,phone,hoist,seed],[false,false,false,132]);
-  const models=await geometry(loadProps,alarm,phone&&!fallback,hoist,recorder);
+  // R529: each play begins with the chosen light hand. Use both
+  // measured controller origins and the corresponding glove tip.
+  const climate=typeof observe?.climate==='function';
+  if(climate){
+    eq([alarm,phone,hoist,recorder,seed],[false,false,false,false,83]);
+    assert(['left','right'].includes(tape.light));
+  }
+  const mirrored=v=>[-v[0],v[1],v[2]];
+  const shortVisit=alarm||phone||hoist||recorder||climate;
+  const models=await geometry(loadProps,alarm,phone&&!fallback,hoist,recorder,climate);
   const scene=new T.Scene(),rig=new T.Group(),tablet={group:new T.Group()};
   const body=makeBody({map,nav,rules,sight,free}),b=body.state;
   const things=buildThings({body,map,nav,rules,own,finished}),game={body,live:rules,things,tablet};
@@ -187,8 +197,9 @@ export async function playNight(tape,list,v,observe){
   hands.noThingAt(f=>f.kind==='hide'&&way.absent(f.o,!!f.open));
   // The browser uses the loaded glove's measured tip. Here no hand
   // skin is drawn; supply that calibration, not a contact or use bit.
-  eq(XR.hands.light,'right');
-  const source=makeSource({input,body:r,hands:{...hands,tip:()=>XR.fix.tipGlove},fix,way,
+  eq(XR.hands.light,climate?tape.light:'right');
+  const tip=()=>climate&&tape.light==='left'?mirrored(XR.fix.tipGlove):XR.fix.tipGlove;
+  const source=makeSource({input,body:r,hands:{...hands,tip},fix,way,
     onStart:()=>r.place(b.x,b.z,b.yaw),lightOff:()=>rules.stage.hide.lightOff!==false});
   body.words(wordsOf(source),byHandOf(source),atEdgeOf(source));
   const rest=wish=>{
@@ -201,7 +212,7 @@ export async function playNight(tape,list,v,observe){
     const {head,n}=row,dt=n/hz;
     const pitch=2*Math.atan2(head[3],head[6]);
     eq(head.slice(4,6),[0,0]);r.setHead(...head.slice(0,3),0,pitch);
-    const pads=names.map(k=>controller(k,row[k],offset));
+    const pads=names.map(k=>controller(k,row[k],climate&&k==='right'?mirrored(offset):offset));
     const loss=phone?row.loss:undefined;
     assert(loss===undefined||loss==='pose'||loss==='absent');
     const inputSources=loss==='absent'?pads.slice(1):pads;
@@ -230,10 +241,11 @@ export async function playNight(tape,list,v,observe){
         }
         if(observe){
           const n=s.night;
-          if(alarm||phone||hoist||recorder)observe.boundary?.(clean({t:time,rule:n.step,step:b.steps,prev:b.phase,x:b.x,z:b.z,
+          if(shortVisit)observe.boundary?.(clean({t:time,rule:n.step,step:b.steps,prev:b.phase,x:b.x,z:b.z,
             input:s.inputs.at(-1),sounds,events:told,room:s.state().player.room,node:n.P.node,
             fixing:n.P.fixing,fire:n.F.fire,jobs:n.jobs,
             ...(recorder?{out:n.F.nocam,lure:n.F.lure}:{}),
+            ...(climate?{out:n.F.nocam,haze:n.F.haze,lure:n.F.lure}:{}),
             ...(hoist?{lure:n.F.lure,listener:n.C[2].last,loud:n.C[2].loud}:{}),
             actors:n.C.map(c=>[c.id,c.awake,c.mode,c.node,c.knowsHide,c.heardHide,c.heardAt,c.sees])}));
           observe.tick?.(clean({time,step:b.steps+1,input:s.inputs.at(-1),events:told,sounds,
@@ -266,12 +278,13 @@ export async function playNight(tape,list,v,observe){
     fix.frame({presenting:true,dt,at:[hs.hx,hs.hz]});
     way.frame({presenting:!session.over,dt,head:[hs.hx,hs.hz],b});
     if(i===2&&phone)eq(fix.state().pieces.J2.real,!fallback);
-    if(i===2&&!phone)for(const code of recorder?['J11']:hoist?['J5']:alarm?['J10']:['J1','J12','J6'])assert(fix.state().pieces[code].real,code);
-    if(alarm||phone||hoist||recorder){
+    if(i===2&&!phone)for(const code of climate?['J3']:recorder?['J11']:hoist?['J5']:alarm?['J10']:['J1','J12','J6'])assert(fix.state().pieces[code].real,code);
+    if(shortVisit){
       const {pieces,hand}=fix.state();
-      const id=recorder?'J11':hoist?'J5':phone?'J2':'J10';
-      const readout=recorder?observe.recorder:hoist?observe.hoist:phone?observe.phone:observe.alarm;
+      const id=climate?'J3':recorder?'J11':hoist?'J5':phone?'J2':'J10';
+      const readout=climate?observe.climate:recorder?observe.recorder:hoist?observe.hoist:phone?observe.phone:observe.alarm;
       readout(clean({i,step:b.steps,x:b.x,z:b.z,yaw:b.yaw,
+        ...(climate?{tell:things.tellLight()}:{}),
         ...(hoist?{dome:things.dome()}:{}),
         ...(recorder?{boot:things.boots().find(r=>r.code===id),tell:things.tellLight()}:{}),
         rig:{x:p.x,y:p.y,z:p.z,yaw:p.yaw*180/Math.PI},hand,panel:pieces[id],
@@ -293,7 +306,7 @@ export async function playNight(tape,list,v,observe){
   const end=session.state(),result=end.result;
   if(phone&&tape.lit===true)eq([session.over,result?.caughtBy,result?.endT],[true,'statue',53]);
   else if((hoist||recorder)&&session.over)assert(result?.caughtBy);
-  else if(alarm||phone||hoist||recorder)eq([session.over,result,used],[false,null,list.length]);
+  else if(shortVisit)eq([session.over,result,used],[false,null,list.length]);
   else assert(session.over&&result);
   const fixed=events.filter(e=>e[1]==='fixed'),covers=events.filter(e=>e[1]==='hide');
   if(v){

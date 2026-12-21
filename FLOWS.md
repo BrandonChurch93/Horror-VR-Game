@@ -8081,3 +8081,41 @@ node tools/lib/tablet-outage-plates.mjs "$pair/old" "$pair/new" read "$w/proof32
 To record independent evidence in a clean workspace, use the game's live `xrFeed` slot with just one renderer, Chromium 159.0.8154.6, IWER 2.9.2 and SwiftShader. Check out each pinned game separately, adding the same QA-only scripts as needed. In the old checkout run `node tools/lib/tablet-outage-record.mjs record out/work/OLD_FEED b0adaf0ec11196af0052a6a0e4bfe8443d33d86a 248 again`. In the updated checkout use `node tools/lib/tablet-outage-record.mjs record out/work/NEW_FEED f38de66e7a0f1bc9124cf11b4bfd20aa5c65b3e1 248 again`. Each output folder must be new. Use those folders as the old and new arguments to the eyes and plates checks. For new pictures change the plates operation to `write` and supply a new folder.
 
 The route leaves Camera 4 up. The recorder fails while the Statue is in the Sculpture court. The camera does not update while the message covers it. The guard returns and presses the button. After the first clear view is saved, two diagnostic draws use the same game step and no new input. The first view must already match both draws on the updated game. On the original game only, the old view must still differ. The two diagnostic draws themselves must always agree. Do not use this part of the visit to infer the natural frame cadence.
+
+## Workshop reset and dial
+
+R529 and R530, [test record](kit/mail/lead-1034-climate.md). This is a controller route through a live night, not a jump to the Workshop. Start at the title on seed 83, sound off, Quest tier. Raise the tablet, select Camera 4 and wait for haze. Lower it. Take the left stick past the mammoth, press Reset with the free index finger, lift it and take the dial. Squeeze and release twice without a turn. Turn on a third grip, let go, raise the tablet and switch to Camera 5. Do not replace the controller work with a use key or force the alarm to end.
+
+### Repeat without a browser
+
+On the tested game `5570f10d6836769bd7c989a2483bce42280c70b8` with these QA files installed, or on its records commit, run:
+
+```sh
+node tools/lib/climate-live.mjs plan
+node tools/lib/climate-replay.mjs
+node tools/lib/wrist-controls.mjs after J3
+```
+
+The replay checks the default and exchanged flashlight hands with both grouped samples and one sample per body step. It checks the work, not just the prompt. In particular, the second stationary grip must not buy another quarter second. The separate historical control uses seed 127. Do not compare that clock to seed 83.
+
+### Check saved pictures
+
+Use the archived visits first. In the original game `f38de66e7a0f1bc9124cf11b4bfd20aa5c65b3e1`, with just the seven QA files from these records, run `node tools/lib/climate-replay.mjs --original` and `node tools/lib/climate-check.mjs --original /absolute/path/to/baseline/visit.json.gz`. The old instruction must persist there. In the current records checkout:
+
+```sh
+w=out/work
+before="$w/climate416-baseline/visit.json.gz"
+left="$w/trial416/out/work/climate416-default/visit.json.gz"
+right="$w/climate416-swap/visit.json.gz"
+node tools/lib/climate-check.mjs "$left" "$right"
+node tools/lib/climate-frames.mjs "$before" "$left" "$right"
+node tools/lib/climate-plates.mjs "$before" "$left" "$right" read "$w/proof326"
+```
+
+The six `tools/lib/climate-*.mjs` files and `tools/lib/night-xr-tape.mjs` are QA only. The check compiles the pinned game in memory and checks every recorded browser request against its bytes. It replays inputs and tests deliberate errors in copies. The frame check separately decodes the lossless images, repeats the GL readout, compares the old and new instruction areas and compares the first returning Camera 4 draw to a diagnostic redraw at the same step, before the tablet finishes rising. No brightness change. Use `write` with a new directory instead of `read` to make new presentation copies.
+
+The frame check also measures which pixels inside the status light differ between the old and new versions. It identifies green pixels in the caption-free completion frame, then checks the head and both view transforms before using their locations on the earlier red panel. A different pose invalidates this comparison. The result is not a percentage of the light hidden by the text.
+
+### Record only if evidence is missing
+
+In separate clean checkouts of the two games with the same QA scripts, prepare a JSON package pin from the appropriate named export of `tools/lib/climate-check.mjs`: `previous` in the old checkout or `target` in the current one. Use the matching managed renderer slot (`xrBaseline`, `xrDefault`, `xrSwap`), one at a time, with Chromium 159.0.8154.6, SwiftShader and IWER 2.9.2. Use an unused directory directly inside `out/work`. Run `node tools/lib/climate-live.mjs record baseline out/work/new-baseline PACKAGE_JSON` in the old checkout. Use mode `default`, then `swap`, each with a separate new directory and the current pin, in the new checkout. Pass the resulting three `visit.json.gz` paths in that order. Different controller cadence, renderer or game build is a different test.
