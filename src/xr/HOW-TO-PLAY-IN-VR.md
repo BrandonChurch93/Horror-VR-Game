@@ -72,7 +72,7 @@ Your hands are drawn as a pair of worn cotton gloves, and in the right hand is a
 
 ## Your settings
 
-At the title, press Y on the left controller and a board called Settings comes up in front of you. It is the place for what you set for yourself, and it is kept in this browser for your next visit. Nothing on it changes a rule of the night, and there is no teleport on it or anywhere else.
+At the title, press Y on the left controller and a board called Settings comes up in front of you. It is the place for what you set for yourself. The normal build can keep it in this browser for your next visit, if the browser allows. On the test page it is lost when you reload or close the tab, and the board says so: "Settings reset when you reload or close this tab." Nothing on it changes a rule of the night, and there is no teleport on it or anywhere else.
 
 | Row | What it does |
 |---|---|
@@ -91,7 +91,7 @@ At the title, press Y on the left controller and a board called Settings comes u
 | The row's other value; a number down or up | Left stick left or right. Either trigger changes a row of two values as well. |
 | Away with it | Y again (B with the flashlight in the left hand), or a trigger on "Done". A trigger pulled while the board is up starts no night. |
 
-Whether the height of "seated" feels right, and whether a left-handed player finds everything where he wants it, is UNKNOWN: nobody on the build has a headset. A browser that keeps nothing (private browsing) forgets the settings when the page is closed.
+Whether the height of "seated" feels right, and whether a left-handed player finds everything where he wants it, is UNKNOWN: nobody on the build has a headset. A browser that keeps nothing (private browsing) forgets the settings when the page is closed, and so does the test page in any browser.
 
 ## The tuning panel
 
@@ -107,7 +107,7 @@ Five rows are the headset's own and are not on the flat page. They stand under t
 | "Darkened edge while a stick moves the view" | A switch. On, the edge of the view goes dark while a stick walks or turns you, and clears when you stop; the middle stays clear. Some people feel less ill with it. |
 | "Buzz in the left hand when it reaches a thing" | A switch, on at the start. The left controller gives one short buzz when your left hand comes near enough to something to take it or use it, and none while the hand stays there. Off, it never buzzes; the hand still lights. |
 
-They are the same five numbers as the first five rows of "Your settings", and a change made here is kept in the browser in the same way. A browser that has kept nothing starts with smooth turn at 90 degrees a second, steps of 30 degrees, no darkened edge and the buzz on. They are not rules of the game, so they are not written in the night's log. Which values are comfortable is UNKNOWN until you try them.
+They are the same five numbers as the first five rows of "Your settings", and a change made here is kept in the same way: by the normal build if the browser allows, and on the test page only until you reload or close the tab. A browser that has kept nothing starts with smooth turn at 90 degrees a second, steps of 30 degrees, no darkened edge and the buzz on. They are not rules of the game, so they are not written in the night's log. Which values are comfortable is UNKNOWN until you try them.
 
 | What | How |
 |---|---|
