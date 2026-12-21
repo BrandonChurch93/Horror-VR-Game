@@ -7663,3 +7663,48 @@ The folders, logs and renderer lock are local, not part of a clone. Use the lock
 | xrThrow | `node tools/lib/tablet-guard-throw.mjs record out/work/guard405-throw` |
 
 The last visit deliberately raises an exception at the shutter. Require exactly one catch of the same error and the exact warning state restored before the callback exits. It yields a state record, not a picture or evidence that a crashed browser can recover. The four regular visits must finish without an injected failure.
+
+## Sprint or sneak from the locked case
+
+[R508, the two outcomes](kit/mail/lead-1024-sarcophagus.md). On the first night, leave the repaired Antiquities case with the key released and the tablet and flashlight down. Use a half tilt on the left stick, keep moving toward the upright sarcophagus and turn back to look for the Listener. Try it once with a sprint click and once without. If you reach the door, take the grip with the left glove and pull it toward you. Keep looking after you get in. The entry makes noise even if you sneaked there.
+
+### Check the route and both eyes
+
+Use the recorded evidence if present. The folders are local; the JPEGs are not enough to perform these checks. From the repo root, run the commands separately, one at a time. The route and the controller replay also work without any recordings: omit both directory arguments on the replay command in that case.
+
+```sh
+prior=out/work/trial405/out/work/guard405-early
+dash=out/work/sarcophagus406-dash
+hush=out/work/sarcophagus406-hush
+node tools/lib/sarcophagus-route.mjs
+node tools/lib/sarcophagus-check.mjs "$prior" "$dash" "$hush"
+node tools/lib/sarcophagus-sight.mjs "$prior" "$dash" "$hush"
+node tools/lib/sarcophagus-faults.mjs "$prior" "$dash" "$hush"
+node tools/lib/sarcophagus-replay.mjs "$dash" "$hush"
+node tools/lib/sarcophagus-occlusion.mjs "$hush"
+node tools/lib/sarcophagus-plates.mjs "$prior" "$dash" "$hush" read out/work/proof316
+```
+
+The [route](tools/lib/sarcophagus-route.mjs) changes one click at step 7,445. The head and both controller poses must otherwise match through the sprint's interruption. Do not match body positions after the click: one guard is running. Check the unscripted outcome against the original rule inputs, including the measured positions and footsteps. The separate controller replay starts five fresh sessions, including a pull without a squeeze, a stationary squeeze and a 199 mm pull. It does not draw pictures.
+
+Require the original moving display and a lossless restored comparison in both eyes. A head ray can hit something behind an exhibit. Check the actual pixel difference with and without the Listener on the paused redraw, then check the head against the edges separately. Report a weak first view and a head reaching the edge even when later views pass. Do not count an intentionally black transition as a missing enemy. The JPEGs use the normal picture only, not the omission, a brighter redraw or an overlay.
+
+The [wall check](tools/lib/sarcophagus-occlusion.mjs) rebuilds the Listener from controller inputs. It matches the recorded head masks and traces each eye to all nine meshes first without, then with, the fixed opaque Antiquities triangles. At 7,684 the in-room crossing must be clear of that geometry. At the six sampled views inside H17, nonempty projections must be completely behind plaster. This says nothing about intervening instants or the visibility of a Listener standing immediately outside the slit.
+
+### Record a missing visit
+
+Use the same versions as [the camera test](#keeping-headset-instructions-out-of-the-security-camera), with this QA code and the game files from `a0bdaf5e1c4c3d09959a642442c97397a31e004d`, tree `4a6f70cbb41c52139d0683a9ef43a0492699db2c`. Install the locked dependencies and keep the original Chromium 159.0.8154.6, IWER 2.9.2 and SwiftShader together. The live reader verifies package `1add07a775eeb3cc7a0de432f3518ac96ea5805d3c8a7f617ecaff184a5c2ea7` and reserves space before starting each visit. Use the existing exclusive lead renderer slot named for that visit and an unused direct child of `out/work`. Never run two visits together or reuse a recording directory.
+
+| Slot | Command if the recording is missing |
+| --- | --- |
+| xrEarly | `node tools/lib/tablet-guard-live.mjs early out/work/r507-control` |
+| xrDash | `node tools/lib/sarcophagus-live.mjs dash out/work/r508-sprint` |
+| xrHush | `node tools/lib/sarcophagus-live.mjs hush out/work/r508-sneak` |
+
+Set the variables in the checks to the new paths. A bare prior path requires the exact original R507 archive. For a newly recorded control, use `prior=replay:out/work/r507-control`. That form still checks the build, observer, requests, all 596 controller samples and eye readings, game state at the original relative times and all 497 rule decisions. It does not demand an identical absolute browser clock. Never replace the old archive with a new control. To make new proof sheets, change `read` to `write` and use a new directory. Do not export the same picture numbers again.
+
+### Approach the amphora on foot
+
+The next experiment is [R509](kit/mail/lead-1024-sarcophagus.md#the-next-playable-scene). Run `node tools/lib/amphora-inputs.mjs` to rehearse the four input sequences only. Start from the title, go around the exhibits, pass beside N22 from the north and head for H17. There is no hand pickup on this pot. The program does not render a break, prove a sight line or certify that anyone was safe. Check those claims in the compiled game.
+
+Run `node tools/lib/amphora-inputs.mjs --grip` to inspect the three approaches that reach the handle, then compare two copies of the fast approach. Only the last held position changes. `pullPlan('fast',204)` and `pullPlan('fast',205)` return those inputs for a later browser run. Keep the original 201 mm miss. Compare the distance to the door's resting plane with the distance travelled by the hand. They are different when the grip starts off centre.
