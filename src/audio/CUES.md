@@ -69,7 +69,7 @@ fault's place), the moment it starts, the sound of working on it (a loop while t
 | **J5** The roller door alarm goes off (dock) | | | | | | | |
 | `fault.J5` | 2 | loop | -4 | `fault` with job J5, every step it is broken | a square-wave siren sweeping 800 to 1100 Hz through a horn band, over a low motor hum: the alarm and its beacon (a loud fault) | `fault.J5` | stand-in |
 | `fault.J5.start` | 0.50 | hit | -4 | `fault starts` with job J5 | a short harsh buzz | left out | stand-in |
-| `fix.J5` | 2 | loop | -8 | `fixing` with job J5 (hold the hoist button until the door is down); quieter when `loud` is false | a motor hum with fast clicks, shaking 11 times a second: the hoist running | `fix.J5` | stand-in |
+| `fix.J5` | 2 | loop | -8 | `fixing` with job J5 (hold the hoist button until the alarm stops); quieter when `loud` is false | a motor hum with fast clicks, shaking 11 times a second: the hoist running | `fix.J5` | stand-in |
 | `fault.J5.fixed` | 1.3 | hit | -4 | `fault fixed` with job J5 | a heavy thud, a long clank and a few clicks: the door down | cut from `fix.J5` | stand-in |
 | **J6** The motion sensor keeps tripping (armour) | | | | | | | |
 | `fault.J6` | 2.4 | loop | -9 | `fault` with job J6, every step it is broken | every 1.2 s a sharp crack and a rising whistle: the strobe firing and charging again | `fault.J6` | stand-in |
