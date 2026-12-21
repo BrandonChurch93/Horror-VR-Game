@@ -7708,3 +7708,70 @@ Set the variables in the checks to the new paths. A bare prior path requires the
 The next experiment is [R509](kit/mail/lead-1024-sarcophagus.md#the-next-playable-scene). Run `node tools/lib/amphora-inputs.mjs` to rehearse the four input sequences only. Start from the title, go around the exhibits, pass beside N22 from the north and head for H17. There is no hand pickup on this pot. The program does not render a break, prove a sight line or certify that anyone was safe. Check those claims in the compiled game.
 
 Run `node tools/lib/amphora-inputs.mjs --grip` to inspect the three approaches that reach the handle, then compare two copies of the fast approach. Only the last held position changes. `pullPlan('fast',204)` and `pullPlan('fast',205)` return those inputs for a later browser run. Keep the original 201 mm miss. Compare the distance to the door's resting plane with the distance travelled by the hand. They are different when the grip starts off centre.
+
+## Breaking the amphora and hiding in Antiquities
+
+[R509 and the view from cover](kit/mail/lead-1025-amphora.md) extend [the case repair](#sprint-or-sneak-from-the-locked-case) in the first night. Do not start from inside the room. Lock the case, release the key, lower the tablet and leave the light off. Wait a minute, then walk west past the colossal head and between the cases. Brush the stand with the amphora on it. Do not pick it up. Get to the upright sarcophagus, grip the edge with the left hand, pull and look out while the Listener searches.
+
+Try sneaking just past the pot instead. Then try walking into it and sprinting the length of the aisle to the sarcophagus. A pull that gets you inside after the walk can miss after the sprint. The game tests where the glove ends relative to the resting edge, not how far the glove moved.
+
+### Read the five recorded routes
+
+Use the original observations when available. These local folders are not part of the published game. Run each command separately from the repo root, with one job at a time. The five approach names are positional. The short sprint is not a shortened playthrough: it is the original 201 mm pull.
+
+```sh
+prior=out/work/trial405/out/work/guard405-early
+walk=out/work/amphora407-slow
+quiet=out/work/amphora407-soft
+short=out/work/owner407-fast
+middle=out/work/owner407-fast204
+long=out/work/owner407-fast205
+node tools/lib/amphora-live.mjs
+node tools/lib/amphora-check.mjs "$prior" "$walk" "$quiet"
+node tools/lib/amphora-sight.mjs "$prior" "$walk" "$quiet"
+node tools/lib/amphora-faults.mjs "$prior" "$walk" "$quiet"
+node tools/lib/amphora-pair.mjs "$prior" "$walk" "$quiet" "$short" "$middle" "$long"
+node tools/lib/amphora-replay.mjs "$walk" "$quiet" "$short" "$middle" "$long"
+node tools/lib/amphora-window.mjs --opening "$prior" "$walk"
+node tools/lib/amphora-layout.mjs "$prior" "$walk"
+node tools/lib/amphora-window.mjs "$prior" "$walk" "$quiet"
+node tools/lib/amphora-plates.mjs "$prior" "$walk" "$quiet" "$short" "$middle" "$long" read out/work/proof317
+```
+
+The first command only checks the controller streams and the observer. The other commands check the bytes requested by the browser, the initial case repair, every recorded controller position, the visit before and after image extraction, and the night decisions. Compare walking and sneaking at matching positions, not matching seconds. The slower crossing takes two body steps to cover one walking step. Check feet separately from eyes: the displayed head follows the preceding position. For the four saved, matched views use the sneaking image one step before the floor match. The final view still pairs even though the final floor position does not. Compare the sprint grips at the same step instead. The one allowed difference is the last left hand position before release. Check the button, the H17 request on the next decision and whether the guard actually gets inside. A hand moving without a squeeze is a separate offline control.
+
+For the two full recordings, keep the normal picture, the identical view without the Listener and the normal picture again. Compare both normal pictures before counting any change. The three sprint hand images are checked against the live eye readings, not treated as three additional sets of decoded scenes. To make the sheets again, change `read` to `write` and give a new folder. Do not use the JPEGs as input to a pixel test.
+
+The window check follows all 1,201 body steps from first hidden to the end of each watch. Only the saved views have pixel counts. Trace the animated model, the opaque room and the hiding mask separately. Compare the full head projection to the bottom edge of the opening and the prompt rectangle. The rectangle is not a mask of the actual letters. A route distance of zero means a shared navigation node, not contact. A few changes outside the head are not proof the player can see a threat.
+
+### Reproduce a missing recording
+
+Use the locked dependencies, game `a0bdaf5e1c4c3d09959a642442c97397a31e004d`, tree `4a6f70cbb41c52139d0683a9ef43a0492699db2c`, and these QA scripts. Use the same Chromium 159.0.8154.6, SwiftShader and IWER 2.9.2 as the control. The compiled package must match `1add07a775eeb3cc7a0de432f3518ac96ea5805d3c8a7f617ecaff184a5c2ea7`. From the lead's exclusive renderer slot, choose an unused direct child of `out/work`. No two launches share a slot. Keep the prior folder if present. For an absent prior, use [the earlier capture instructions](#sprint-or-sneak-from-the-locked-case) and pass `replay:` followed by the new path.
+
+| Slot | Command only for a missing visit |
+| --- | --- |
+| xrSlow | `node tools/lib/amphora-live.mjs slow out/work/r509-walk` |
+| xrSoft | `node tools/lib/amphora-live.mjs soft out/work/r509-quiet` |
+| xrFast | `node tools/lib/amphora-live.mjs fast out/work/r509-201` |
+| xrFast204 | `node tools/lib/amphora-live.mjs fast204 out/work/r509-204` |
+| xrFast205 | `node tools/lib/amphora-live.mjs fast205 out/work/r509-205` |
+
+### Continue to the burst pipe
+
+[R511](kit/mail/lead-1025-amphora.md#leaving-cover-for-the-next-repair) starts with the walking inputs, not a saved pose. The first two commands below work without a browser or recordings. The third reads the boundary in the existing walking visit. All three continuations start at the title, but request only one previously saved view: the last frame of the walk. The remaining saves are new.
+
+```sh
+node tools/lib/amphora-after.mjs
+node tools/lib/amphora-pipe.mjs
+node tools/lib/amphora-return.mjs "$walk"
+```
+
+If a continuation is missing, the command is `node tools/lib/amphora-pipe.mjs push out/work/r511-pipe-push` in an exclusive xrSlow slot. For the other two substitute `short` or `open` for both occurrences of `push`. First check for recordings from the three owners. Do not repeat an intact visit. When all are present, supply the three actual directories, in order:
+
+```sh
+node tools/lib/amphora-return.mjs "$walk" out/work/record407-pipe-short out/work/record407-pipe-push out/work/record407-pipe-open
+```
+
+The short push differs only at the last held position. The open hand differs from the full push only at the grip button. Verify the new fault on the real tablet, the edge, the exit and both eyes before crediting this continuation. After leaving, one second of forward input should stop short of a metre at the mummy case. Check the floor grid, not a distance inferred from the stick setting.
+
+The three recorded approaches from the mummy case to Storage can be verified without drawing with `node tools/lib/amphora-aisle.mjs`. It rebuilds the planner's controller packets from the same nine floor cells and matches the saved plan hashes before testing outcomes. All three guards were caught. Keep these controls; they are not a solution, footage or a request for another attempt. [R513](kit/mail/lead-1025-amphora.md#the-route-to-storage) records the results.
