@@ -7824,3 +7824,34 @@ The first two commands require no recordings. `amphora-poses.json` stores the th
 `amphora-beam.mjs` uses the place at the start of each rule decision. `amphora-motion.mjs` independently traces the session at every body step, including what happens to a part-traversed link on a reversal. `amphora-duel.mjs` reads the two compiled-game recordings. It checks inputs, control timing, saved displays, an independent replay, the Statue in and out of the image at the same instant, black and the title. The drawing position is compared before the catch, not against the hand-animated lunge after it. Compare the two Visibility rows by hold, using only actual saved views. Never infer that the Statue was visible because the beam stopped it. The challenge changes copies in memory only.
 
 Only if missing, create a new visit through `node tools/lib/amphora-defend.mjs ward out/work/r514-statue-ward` inside an exclusive `xrWard` slot; use `dark`, `r514-statue-dark` and `xrDark` together for its control. Supply those new directories to the reader. The capture uses `amphora-live.mjs` with the original fixed browser, IWER and renderer. Never compare a new renderer against an old picture as if it were a matched test. Do not use the isolated H17 or navigation experiments as the game.
+
+## The Statue turn, tablet and Listener
+
+[R515, R506 and R510 findings](kit/mail/lead-1027-reversal.md). Run from the root, one command at a time in the recorded job slot. Use the game's dependencies and map data, including the original sight table. The simulation checks do not need the VR recordings. Use the game and controls pinned in the report. A changed hash is a different test.
+
+```sh
+node tools/lib/amphora-reversal.mjs
+node tools/lib/amphora-balance.mjs --cold --audit-rows
+node tools/lib/amphora-follow.mjs game
+node tools/lib/amphora-follow.mjs return
+node tools/lib/amphora-handoff.mjs game
+node tools/lib/amphora-handoff.mjs return
+```
+
+The first command rebuilds the two controller tapes from the committed R514 controls. It compares plain and instrumented sessions and tests partial, exact, same-edge and whole returns separately. The QA loader `amphora-variant.mjs` reads `amphora-reversal.fixture.patch` as pinned data in a fresh process. Do not apply the diff to the game. The balance command requires the original balance reports. Without the lossless local `out/work/nav338.br` use the normal `data/dist.u16` and omit `--cold`. Without the two 1,500-row R515b inventories in `out/work/owner408-seeds`, omit `--audit-rows` and report only the 600 live comparisons. The other commands redirect the R89 summary to memory and compare every completed interval with the first step of each lunge. Keep the prior `out/follow.json` intact. The alternative drawing in the handoff test is an endpoint model, not an additional game run.
+
+```sh
+w=out/work
+node tools/lib/tablet-return-areas.mjs "$w/poses405"
+dash="$w/sarcophagus406-dash"
+storage="$w/ears357/stereo"
+report="$w/ears357.json.gz"
+node tools/lib/listener-catch-eyes.mjs "$dash" "$storage" "$report"
+node tools/lib/listener-catch-replay.mjs "$dash" --marks
+node tools/lib/listener-catch-replay.mjs "$dash"
+node tools/lib/listener-catch-clearance.mjs "$dash" "$storage" "$report"
+. out/work/sources408.sh
+node tools/lib/amphora-turn-plates.mjs "$push" "$ward" "$dark" read "$w/proof319"
+```
+
+Use the four original `poses-*.json.gz` files. The tablet test measures intersections of projected bounds, not text visibility. For the two Listener captures preserve the original poses, lenses, saved masks and paired images. The dash reconstruction fills gaps only for analysis. Do not report +24 in Antiquities as a submitted frame. The last command reads the unchanged complete R514 archives and successful R511 push as in [the preceding flow](#reproduce-the-flashlight-test). On another machine provide those three paths instead of the private path list. Use `write` with an empty destination only to replace a missing sheet. The last three rows are a separate no-light control, not a continuation of the first six.

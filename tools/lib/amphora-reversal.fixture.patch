@@ -1,0 +1,22 @@
+--- a/src/sim/night.js
++++ b/src/sim/night.js
+@@ -84,9 +84,18 @@
+     return best;
+   }
+   function advance(ag, target, speed, dt) {
++    let step = speed * dt;
++    // (R515, a candidate) Part way along an old link, and the way to the new target does not begin along that link (or the
++    // target is the point it left): it walks back along the link first, out of this step. Not back yet: it keeps the old
++    // target and stays part way, nearer. Back: what is left of the step goes toward the new target. The same first link
++    // keeps what it had walked, as before.
++    if (ag.budget > 0 && ag.tgt !== undefined && ag.tgt !== target && ag.tgt !== ag.node) {
++      const was = nextHop(ag.node, ag.tgt), now = target === ag.node ? -1 : nextHop(ag.node, target);
++      if (was !== now) { if (step < ag.budget) { ag.budget -= step; return false; } step -= ag.budget; ag.budget = 0; }
++    }
+     ag.tgt = target;
+     if (ag.node === target) { ag.budget = 0; return true; }
+-    ag.budget += speed * dt; let guard = 0;
++    ag.budget += step; let guard = 0;
+     while (ag.node !== target && guard++ < 24) { const nh = nextHop(ag.node, target); if (ag.budget < hopW) break; ag.budget -= hopW; ag.prev = ag.node; ag.node = nh; }
+     if (ag.node === target) { ag.budget = 0; return true; }
+     return false;
