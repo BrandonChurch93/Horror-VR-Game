@@ -325,6 +325,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 21, status 314, job 404. MEASURED: rough Phase 5 [tablet motion and camera check](mail/lead-1022-tablet-motion.md). The direct instruction crosses the tablet. A separate test shows the security feed can contain traces of an earlier prompt. Five measured visits. VR 281 held unmerged. No phase end, decision, freeze or deployment.
 
+- Dec 21, status 315, job 405. MEASURED: rough Phase 5 [security camera fix](mail/lead-1023-camera.md) accepted. The old prompt no longer enters the four tested camera sequences. Instructions in the eyes still cross the tablet. Next follow the guard after locking the case. No phase end, decision, freeze or deployment.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -1273,6 +1275,12 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - MEASURED: [967–970](mail/lead-1022-tablet-motion.md#what-the-pictures-show). Ten whole stereo rows at 2× and two matching crops at 4×. One labelled test redraw in 967 retains the countdown. Captions outside the eye images. Full adjoining bands and phone copy inspected for each sheet, decoded pixels matched again after sending. Record 71524322fe17d6136349abbd4cb77da2819e3caaf6153e74447a3d45274f7722.
 - MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) attached unchanged. Silent desktop cut, 26 s, 960 × 540, 30 fps; flashing light at 13–14.5 s. Sent copy e2f991d65221f38746cc254a99cc72dd5f152bc6d6ad01a1f15f6402740054a2, recovery 6bc1d5d3a1fdcc83059b3454854c4f62ac70cb83da823e624bb5e9e2f3f6592c. No new film render.
 
+- Dec 21, job 405. MEASURED: [Horror VR Game - 971 - Cloakroom prompt and Camera 1 with a map of the changed pixels in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%20971%20-%20Cloakroom%20prompt%20and%20Camera%201%20with%20a%20map%20of%20the%20changed%20pixels%20in%20emulated%20VR%20-%201280x2100.jpg). 219,781 bytes. SHA-256 33735792f8ada5dd7506db7f169e0199bb544455d7a56a46c80e1ca2128b15c5.
+- Dec 21, job 405. MEASURED: [Horror VR Game - 972 - Key countdown crossing the camera buttons and the green signal after repair in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%20972%20-%20Key%20countdown%20crossing%20the%20camera%20buttons%20and%20the%20green%20signal%20after%20repair%20in%20emulated%20VR%20-%201280x2100.jpg). 214,547 bytes. SHA-256 cda1bb9a062489b9f0681d4a3da91ac9bb5e6ff23930c6066ee1838bb5e60316.
+- Dec 21, job 405. MEASURED: [Horror VR Game - 973 - Turning the Storage valve with the right glove from the first turn to the green signal in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%20973%20-%20Turning%20the%20Storage%20valve%20with%20the%20right%20glove%20from%20the%20first%20turn%20to%20the%20green%20signal%20in%20emulated%20VR%20-%201280x2100.jpg). 249,323 bytes. SHA-256 e46c9f6b0aa9b58a9c103e5d66b646593a0f482e118340e253ca817cec37f279.
+- MEASURED: [971–973](mail/lead-1023-camera.md#pictures-from-play) show eight moving stereo views and a separate 16× map of the changed pixels. Full adjoining bands and phone view inspected for each, delivered pixels matched after sending. Record 430cd0a06bb74dc7ecaca24280f70262490a70e37d25cf29acfe5e1b298ab98e.
+- MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) attached unchanged. Silent desktop cut, 26 s, 960 × 540, 30 fps. Flashing light at 13–14.5 s. Sent copy db9be3b59688c3605d4a5573f9a68b176f809158850542a666ff4f40a6f74398, recovery 9affc80a16261a1b167800baaba18ca91ead6a819afe46f908afd36c3b3e1bdd. No new film render.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -1577,6 +1585,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 
 - Dec 21, status 314. MEASURED: 404markStatus at 2:09:31 AM MT. Quality paused until the whole rough game is in place. 3.038 of 36 hours used, 32.962 left. Builder 4/10, Sculpture court, lowest and only scored unit of 30. No round or score change.
 
+- Dec 21, status 315. MEASURED: 405markStatus at 2:55:22 AM MT. Quality paused until the whole rough game is in place. 3.038 of 36 hours used, 32.962 left. Builder 4/10 on Sculpture court, lowest and only scored unit of 30. No new round or score.
+
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
@@ -1692,6 +1702,8 @@ Dec 21, job 402. MEASURED: [R504](mail/lead-1020-case-signal.md) on 7a089a16 in 
 Dec 21, job 403. MEASURED: [R505](mail/lead-1021-case-words.md#what-to-do) on b1be9705, rough Phase 5. Phase 0 done. Phase 1 set aside. Phase 2 at 16/17; a public Quest address needs approval. Rough Phases 3–5 before quality. Single player. Darkness level 3 provisional.
 
 Dec 21, job 404. MEASURED: [R506 and R507](mail/lead-1022-tablet-motion.md) on b1be9705, rough Phase 5. Phase 0 complete. Phase 1 set aside. Phase 2 at 16/17, public Quest address still needs approval. Rough Phases 3–5 before quality. Single player. Provisional darkness level 3.
+
+Dec 21, job 405. MEASURED: [R507](mail/lead-1023-camera.md) on a0bdaf5e is a rough Phase 5 step, not a phase end. Phase 0 complete. Phase 1 set aside. Phase 2 at 16/17, public Quest address still needs approval. Rough Phases 3–5 before quality. Single player, level 3 provisional.
 
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
@@ -1943,6 +1955,8 @@ Dec 17, 294. The quality passes for hands, tablet and title have not begun. Roug
 none yet
 
 ## Sound
+
+- Dec 21, job 405. MEASURED: ElevenLabs 0 of 0. All five camera guard tests ran with sound off. No generation, mix, hearing claim or QA 14 closure.
 
 - Dec 21, job 404. MEASURED: ElevenLabs 0 of 0. Audio off on all five visits. At each Storage stand the rules requested one fixed sound at 9.5 s. No generation, mix, hearing claim or QA 14 closure.
 
@@ -2222,6 +2236,9 @@ none yet
 - Dec 18, 298. MEASURED: ElevenLabs 0 credits used of 0 authorized. No call, generation, mixing, film render or claim of hearing. The six-second J4 job still has loud=true; that is data, not a listening test.
 
 ## Workspace record
+
+- Dec 21, job 405. MEASURED: [serial renderer checks](mail/lead-1023-camera.md#verification-and-recovery). Launch free KiB: xrEarly 2,137,656; xrLeft 2,132,516; xrRight 2,131,192; xrRail 2,129,916; xrThrow 2,127,316; film 2,127,264; smoke 2,127,128; browserClient 2,126,412. Low samples: xrEarly 2,123,500; xrLeft 2,125,888; xrRight 2,124,600; xrRail 2,123,308; xrThrow 2,125,020; film 2,115,372; smoke 2,114,380; browserClient 2,123,316. Lowest through tick 2,109,984 KiB. Require more than 2,117,696 KiB before browser work and more than 2,101,248 throughout.
+- MEASURED: 484 detached retired JPEGs checked byte for byte, four unchanged, 30,158,848 bytes gained. Preserve inspectJpeg405, catalog c62ec4b8aa7063eae174db74817b43f55a2b294be3130249288a0dd5f9c798bc, recovery script and streams. Previous ready404.qa 20e7457db3686e21c3ca22cef02aac7b55ec3e6cb9b40b2e981f4983900a88a0. Accepted game inputs 00f3e2e8a6bfe9e22156d817cedb830e45de5fb692c48d2ac46da05c3e893d65. Lead ready405.qa f80021b0ff04363e674aa8341f913098f0980b1b433e17ca9eaca4014cdcf109.
 
 - Dec 21, job 404. MEASURED: [serial renderer checks](mail/lead-1022-tablet-motion.md#verification-and-recovery). Free KiB before launches xrEarly 2,122,464; xrLeft 2,122,348; xrRight 2,121,024; xrRail 2,119,712; xrClose 2,119,276. Low samples xrEarly 2,108,304; xrLeft 2,115,724; xrRight 2,114,368; xrRail 2,113,116; xrClose 2,108,172. Lowest through tick 2,108,160 KiB. Require more than 2,117,696 KiB before browser work and more than 2,101,248 throughout.
 - MEASURED: retained native Git pack evidence for 36 objects and lossless recovery for five scratch scripts, 12 image copies, 975 older receipts and 357 further outputs. Restored four needed for rereads. Keep archives, rebuild scripts and pins. Previous ready403.qa 442e35906eaf863b372a22af70d2df981eca67f67f587d3261dba6d97896aea6. New ready404.qa 20e7457db3686e21c3ca22cef02aac7b55ec3e6cb9b40b2e981f4983900a88a0.
@@ -2661,6 +2678,9 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 - Dec 18, 300. MEASURED: reserve strictly above 2,097,152 KiB at each slot start (out/work/jobs300.log). 300detach separated writable checks from the earlier trial. 300cold shared 77 byte-identical inactive local QA/data copies only, 41 groups of 118 files, 34,805,116 duplicate bytes. Rechecked every hash, size and inode. Never edit a linked copy in place. Preserve out/work/dormant300.json SHA-256 21a418271c10fee7f67429535bce340012f893ef9c6a9297928b255d02df239f and dormant300.mjs check/split. 300recover preserved 15 inactive inspection strips from five source sets, 5,187,979 original bytes, checked recovery; keep cacheviews209.mjs and cacheviews209/index.json SHA-256 98b51c5052d7993f2f84b7896367aec4e7b5c479fa62da346c32f6583966f7dd. Retain originals, git trees and all earlier recovery records.
 
 ## Tool record
+
+- Dec 21, job 405. MEASURED: [camera guard recordings and replay](../FLOWS.md#keeping-headset-instructions-out-of-the-security-camera). Chromium 159.0.8154.6, SwiftShader, IWER 2.9.2, 320 × 320 per emulated eye. Compiled 130 files, manifest 1add07a775eeb3cc7a0de432f3518ac96ea5805d3c8a7f617ecaff184a5c2ea7 before and after merge. Series d6b53100495d60d337d4be770633254ba40b3fa8789b29f77595cab10f926f83. No change of renderer, GPU transfer or claim about physical speed.
+- MEASURED: [logged checks and recovery](mail/lead-1023-camera.md#verification-and-recovery). Re-read job 404's 79 receipts by ID including the six first failures. The new series independently checks old and new clock origins, moving and held images, original instructions and restoration. Preserve reported exceptions and all successful evidence.
 
 - Dec 21, job 404. MEASURED: [replay and comparison](../FLOWS.md#reading-the-vr-tablet-in-motion) on Chromium 159.0.8154.6, SwiftShader, IWER 2.9.2, 320 × 320 per emulated eye, compiled 130-file package 1c7bbaea0dda45f7d0e2fe73bda310708cf4197eaf3e370af3881bac77e3fa85. No claim about physical Quest, PC or cloud speed. Kept the renderer for comparisons. No new GPU transfer.
 - MEASURED: retained [six first-check failures](mail/lead-1022-tablet-motion.md#preserved-first-checks): earlyRead, leftRead, leftProof, sheets, plates, cameraRead. Reconstructed swing history at each cadence, used the recorded job, matched shutters by display, corrected work and light captions and verified each clock origin. Also checked the owner’s failed identity test and corrected version. The record builder distinguishes ten detailed example rows from the complete 98-step case measurement.
@@ -3149,6 +3169,9 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 21, job 405. Accept [VR 281](mail/lead-1023-camera.md#the-camera-fix) only for the security feed. R507 closed for the tested paths. Keep R506 open. No placement change: the above-tablet trial crosses the grip, the others clip, and there was no close threat. Keep the live warning and countdown, R426, the R436 rejection and the original field of view.
+- Dec 21, job 405. Take [R508](REQUESTS.md#L1056) next, a playable continuation of the case route. Follow the player's sprint or sneak, not a teleported setup. Distinguish a rules trace from visible pursuit in both eyes. No multiplayer or change to the quality order.
 
 - Dec 21, job 404. Keep [R506](REQUESTS.md#L1052) and [R507](REQUESTS.md#L1053) separate. Leaving the previous prompt out of the security camera cannot fix the instruction now crossing the player’s view. Do not move it to one fixed height, remove all prompts, move a creature, change the view or hide a countdown. Keep the R426 refusal and R436 rejection.
 - Dec 21, job 404. Hold VR 281 outside the game until the [compiled comparison](mail/lead-1022-tablet-motion.md#next-playable-check). The existing game's camera-only control and the source replay are not proof of the new game's pixels. Preserve the late moving displays, not just held redraws.
@@ -3658,6 +3681,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 none
 
 ## Open items
+
+- Dec 21, job 405. MEASURED: [direct obstruction](mail/lead-1023-camera.md#what-still-crosses-the-tablet) still present. Keep R410, R448, R495, the jar at 131, R499, R501, R503, R506, R508, QA 14, QA 16 and QA 17 open. UNKNOWN: physical play and speed, recognition in motion, hosted revision and finish date.
 
 - Dec 21, job 404. MEASURED: [direct overlap](mail/lead-1022-tablet-motion.md#following-the-key-and-the-tablet) in both eyes on release and [the previous prompt in Camera 1](mail/lead-1022-tablet-motion.md#a-previous-prompt-in-the-feed). Keep R410, R448, R495, the jar at 131, R499, R501, R503, R506, R507, QA 14, QA 16 and QA 17 open. UNKNOWN: physical headset play and speed, recognition during turns, hosted revision and finish date.
 
@@ -4220,6 +4245,8 @@ none
 
 ## Review items not done
 
+- Dec 21, job 405. [Compiled checks and placements](mail/lead-1023-camera.md) are not a human playthrough, a fresh quality review, the quality check, a Phase 7 review or approval. No public deployment, paid call, freeze or final.
+
 - Dec 21, job 404. [The recorded motion and shutter tests](mail/lead-1022-tablet-motion.md) are not a human playthrough, fresh review, quality check, Phase 7 review or approval. No new public site, freeze, paid service or final.
 
 - Dec 21, job 403. [The lock instruction](mail/lead-1021-case-words.md) is a rough build step, not human play, sign-off, a quality check or a film review. No freeze, new public site, paid service or final.
@@ -4329,6 +4356,23 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 - Asked Dec 14 in the hundred-and-sixth status (headed 7:47 AM MT), new, and waiting on him: whether the picture sets of the Statue and the Lamplighter for their 3D models (pictures 277 and 278; drafts under `references/drafts/phase4/`, made in the build from his approved pictures, not approved) are right for making the meshes, yes or what to change. The set of the Listener follows as picture 279 with the hundred-and-seventh status, and one question of its maker goes with it: which approved picture is the mouth of the Listener at rest, A, L7-C, as the set has it, or B, L7-A; A stands unless he says B. Decided by the lead and told, not asked (the mail numbered 224 to the creature builder, Dec 14): the sets stay in portrait format; the item L14 of the Listener stays open in its back view and is checked on the mesh; one retake of the side view of the Statue and of the Lamplighter, so that the three views of a set agree in how the arms are held, after which their sheets are sent again; the two retakes came at 8:06 AM MT, Dec 14, as creatures-04, which waits for the next chain: by the builder, STATED, the retake of the Statue agrees and is kept, and its sheet, made again as v2, goes to him as picture 281 in place of picture 277 with the hundred-and-seventh status, while the retake of the Lamplighter does not agree, so its first take and its sheet, picture 278, stay. No mesh, no download and no paid call is made before his word on the sets. Standing beside it, unchanged: Tripo Studio or the fallback for the meshes; his yes to a public address for the game, which holds step 17, the last of Phase 2; the ElevenLabs cap. (Written 8:10 AM MT, Dec 14, with the records rec159.)
 
 ## Running jobs
+
+- Dec 21, job 405, Mountain Time. MEASURED: 53 tasks through 405markStatus. Paired by ID in jobs405.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,109,984 KiB. Exit 0 unless shown. Only one renderer at a time.
+- 405prior Dec 21 02:21:47 AM–02:21:57 AM (3 min); 405catalog Dec 21 02:23:53 AM–02:24:01 AM (2 min); 405archive Dec 21 02:24:11 AM–02:25:48 AM (4 min); 405packCheck Dec 21 02:25:48 AM–02:26:06 AM (2 min).
+- 405stage Dec 21 02:26:07 AM–02:26:13 AM (2 min); 405lab Dec 21 02:26:13 AM–02:26:19 AM (2 min); 405plan Dec 21 02:26:20 AM–02:26:26 AM (2 min); 405inputs Dec 21 02:26:32 AM–02:26:34 AM (1 min).
+- 405xrEarly Dec 21 02:26:35 AM–02:37:26 AM (13 min); 405originals Dec 21 02:26:47 AM–02:26:53 AM (2 min); 405previewMake Dec 21 02:27:00 AM–02:27:05 AM (1 min); 405previewBack Dec 21 02:27:15 AM–02:27:17 AM (1 min).
+- 405previewCheck Dec 21 02:27:17 AM–02:27:19 AM (1 min); 405readPins Dec 21 02:28:35 AM–02:28:40 AM (2 min); 405poses Dec 21 02:28:53 AM–02:28:55 AM (1 min); 405sampleIds Dec 21 02:29:41 AM–02:29:43 AM (1 min).
+- 405framing Dec 21 02:29:59 AM–02:30:13 AM (1 min); 405xrLeft Dec 21 02:37:27 AM–02:39:38 AM (4 min); 405caseRead Dec 21 02:37:29 AM–02:38:04 AM (2 min); 405framesRead Dec 21 02:38:08 AM–02:38:12 AM (1 min).
+- 405captions Dec 21 02:38:16 AM–02:38:22 AM (1 min); 405vrReport Dec 21 02:38:27 AM–02:38:31 AM (1 min); 405vrGeometry Dec 21 02:38:32 AM–02:38:41 AM (2 min); 405xrRight Dec 21 02:39:38 AM–02:41:39 AM (4 min).
+- 405leftRead Dec 21 02:39:45 AM–02:39:59 AM (2 min); 405xrRail Dec 21 02:41:39 AM–02:44:13 AM (4 min); 405rightRead Dec 21 02:41:46 AM–02:42:01 AM (2 min); 405railRead Dec 21 02:44:13 AM–02:44:23 AM (2 min).
+- 405xrThrow Dec 21 02:44:24 AM–02:46:05 AM (3 min); 405throwRead Dec 21 02:46:06 AM–02:46:12 AM (2 min); 405film Dec 21 02:46:12 AM–02:48:22 AM (5 min); 405series Dec 21 02:46:13 AM–02:47:12 AM (2 min).
+- 405nightReport Dec 21 02:47:13 AM–02:47:17 AM (2 min); 405caseEnd Dec 21 02:47:17 AM–02:47:19 AM (2 min); 405nightReplay Dec 21 02:47:21 AM–02:47:38 AM (2 min), exit 1; 405smoke Dec 21 02:48:22 AM–02:52:13 AM (5 min).
+- 405sheets Dec 21 02:48:29 AM–02:49:16 AM (2 min); 405rebuild Dec 21 02:49:16 AM–02:49:51 AM (2 min); 405pointRuns Dec 21 02:49:52 AM–02:50:43 AM (2 min); 405browserClient Dec 21 02:52:13 AM–02:53:33 AM (3 min).
+- 405joined Dec 21 02:53:33 AM–02:53:35 AM (2 min); 405promote Dec 21 02:53:39 AM–02:54:01 AM (3 min); 405copyChecked Dec 21 02:54:01 AM–02:54:07 AM (2 min); 405view971 Dec 21 02:54:07 AM–02:54:09 AM (2 min).
+- 405seen971 Dec 21 02:54:12 AM–02:54:14 AM (2 min); 405view972 Dec 21 02:54:14 AM–02:54:16 AM (2 min); 405seen972 Dec 21 02:54:19 AM–02:54:21 AM (2 min); 405view973 Dec 21 02:54:21 AM–02:54:23 AM (2 min).
+- 405seen973 Dec 21 02:54:27 AM–02:54:29 AM (2 min); 405delivered Dec 21 02:54:37 AM–02:54:43 AM (2 min); 405sameOrigin Dec 21 02:54:59 AM–02:55:05 AM (2 min); 405seal Dec 21 02:55:11 AM–02:55:21 AM (2 min).
+- 405markStatus Dec 21 02:55:21 AM–02:55:23 AM (2 min).
+- Dec 21, job 405. MEASURED: no renderer active at tick. Preserve jobs405.log and checks405-*.out. Records check, commit and push each estimated 2 min, limit twice each. Verify their receipts after the tick next run.
 
 - Dec 21, job 404, Mountain Time. MEASURED: 76 tasks through 404markStatus. Paired by ID in jobs404.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,108,160 KiB. Exit 0 unless shown. Only one renderer at a time.
 - 404prior Dec 21 01:36:41 AM–01:36:58 AM (3 min); 404catalog Dec 21 01:37:23 AM–01:37:25 AM (1 min); 404recordsPlan Dec 21 01:37:51 AM–01:37:53 AM (1 min); 404recordsStore Dec 21 01:37:55 AM–01:38:01 AM (2 min).
@@ -6637,6 +6681,9 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 
 ## Running agents
 
+- Dec 21, job 405. MEASURED: [VR 281](mail/lead-1023-camera.md#the-camera-fix) b45566c4c095676138fdf5a17f200783388279bd, tree 4ae8134ecc5b197ad56c599c556252796ba6d039, parent 08dfa8690656309016420bc7a1b21499dea07e96, bundle 7c96bb34014239ae14d65015624df087b55693801e09b5ea1954504af12b828e. Verified owner work and integrated the exact three files. [VR 282](mail/lead-1023-camera.md#what-still-crosses-the-tablet) offline study reproduced; manifest 7e9a115652f5239332e8a3c24c5270715b9290f035fecbb91211095e934c489f. No positioning patch. VR parked.
+- Dec 21, job 405. [Night owner, R508](mail/lead-1023-camera.md#the-next-playable-scene). MEASURED: preserved nine files. The rules replay matched all 497 decisions. Plan, sweep and fine outputs reproduced including their exit codes. Point paths only. No patch. Night parked. No new helper or quality reviewer.
+
 - Dec 21, job 404. STATED by VR: [VR 281](mail/lead-1022-tablet-motion.md#unmerged-camera-trial) guards the prompt during the game frame, not the eyes. MEASURED: unmerged b45566c4c095676138fdf5a17f200783388279bd, tree 4ae8134ecc5b197ad56c599c556252796ba6d039, parent 08dfa8690656309016420bc7a1b21499dea07e96, bundle 7c96bb34014239ae14d65015624df087b55693801e09b5ea1954504af12b828e. Retained the owner’s failed check. All 18 corrected checks reproduced on the detached copy. Owner parked. No new owner or quality review.
 
 - Dec 21, job 403. [Owner submissions](mail/lead-1021-case-words.md#where-the-words-changed): Night b6fad0d611135fbf919bd44a519ff3181f1271d3, VR guide b7d89daf323940c7c7cfaf6c443af747410e4b86, both from 69f450cf7de924c4b02e6fea7e49b4a15c00d0fd. STATED by Night: checks covered hand and controller tables, with a separate staged repair. STATED by VR: guide and existing checks read, no headset pass claimed. MEASURED: both submissions checked together, exact paths and merge b1be97053a753ba9d32fc46be25fbeccf928e597. No quality team or new owner.
@@ -7155,6 +7202,9 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 none
 
 ## QA results
+
+- Dec 21, job 405. MEASURED: [R507](mail/lead-1023-camera.md#the-camera-fix). 757 packets, 607 recorded rules decisions, 182 moving checkpoints, 671 stereo pairs. Prior prompt submitted on 26 of 46 exposures before, none after. Exactly three camera images and ten pairs differed, all in the Lobby, all equal to the independent camera-only omission. Six moving and four held changes. No changes outside the feed. Rejected 100 altered copies.
+- MEASURED: [original gameplay retained](mail/lead-1023-camera.md#keeping-the-players-view). Case locked at 122 s, both valve grips earned six seconds at 120°, refusal returned at 163 and expired at 187. Compiled shutter interruption at 39 restored the board before the same error reached the caller once. Verified the source's 18 checks, five paired Film controls, smoke, Playwright start and repo gate.
 
 - Dec 21, job 404. MEASURED: [key and tablet](mail/lead-1022-tablet-motion.md#following-the-key-and-the-tablet). 596 packets, 7,444 steps, 497 rule decisions and 516 common checkpoints. Reconstructed 12 empty-hand history differences. Two common displays differed at 7,204 and 7,207. Locked at 122 s. All 98 moving case images matched their corresponding held images. Model still drawn 16 steps after each close. All 98 altered route copies and five altered camera comparisons rejected.
 - MEASURED: [two Storage grips and the rail](mail/lead-1022-tablet-motion.md#storage-and-the-empty-rail). Each free hand turned through 120° in 24 moves and earned six seconds of work, fixed at 9.5 s in the controlled start. No direct warning on 23 raised rail checkpoints. Looking away, warning returned at 163, expired at 187.
@@ -8133,6 +8183,8 @@ none
 
 ## Failed QA items
 
+- Dec 21, job 405. MEASURED: [R506](mail/lead-1023-camera.md#what-still-crosses-the-tablet). The current instruction and timer still cover parts of Camera 1 and its buttons. Whole-board projection overlaps in 108 of 168 draws. Placing it above the tablet crossed the grip point ten times. Not a visibility pass. Keep QA 14, QA 16 and QA 17 open.
+
 - Dec 21, job 404. MEASURED: [R506](mail/lead-1022-tablet-motion.md#following-the-key-and-the-tablet), first step down. Case instruction changed 765 / 1,060 picture pixels and timer 235 / 232. Both cross tiles one step later. No single offset of 241 tested cleared the full board. At 5.5 s remaining the left valve grip crossed 411 / 324 picture pixels, right grip 189 / 217 plus 94 / 135 over tiles. The returning rail warning crossed 583 / 754 picture pixels. Projected areas, not letter counts.
 - MEASURED: [R507](mail/lead-1022-tablet-motion.md#a-previous-prompt-in-the-feed). Three of 13 rail exposures changed when the previous board was omitted only for the camera. Ten of 82 stereo pairs changed, including six moving samples at 39, 43, 112, 152, 254 and 298. Only 7–11 changed pixels per eye on those samples with no direct warning. Not a readable second message claim. Keep QA 14, QA 16 and QA 17 open.
 
@@ -9021,7 +9073,11 @@ none
 
 - Dec 21, 2:09:31 AM MT, status 314. MEASURED: rough Phase 5 [tablet and security camera checks](mail/lead-1022-tablet-motion.md), pictures 967–970 and Preview 06. No decision, phase end or stop. Quality paused at 3.038 of 36 hours, 32.962 left. Builder 4/10 on Sculpture court, only scored unit of 30. ElevenLabs 0 of 0. Finish estimate UNKNOWN. Build keeps running.
 
+- Dec 21, 2:55:22 AM MT, status 315. MEASURED: rough Phase 5 [old prompt removed from the security camera](mail/lead-1023-camera.md), pictures 971–973 and Preview 06. No new decision, phase end or stop. Quality paused at 3.038 of 36 hours, 32.962 left. Builder 4/10 on Sculpture court, only scored unit of 30. ElevenLabs 0 of 0. Finish estimate UNKNOWN. Build keeps running.
+
 ## Push log
+
+- Dec 21, job 405. MEASURED: verified [records 345](https://github.com/BrandonChurch93/Horror-VR-Game/commit/a4325ddd03b9c1b29c986855731f87beb5df5be4) and [the prior game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/b1be97053a753ba9d32fc46be25fbeccf928e597). Locally accepted [the camera guard](https://github.com/BrandonChurch93/Horror-VR-Game/commit/a0bdaf5e1c4c3d09959a642442c97397a31e004d), tree 4a6f70cbb41c52139d0683a9ef43a0492699db2c, parents a4325ddd03b9c1b29c986855731f87beb5df5be4 and b45566c4c095676138fdf5a17f200783388279bd. Send owner, game and records 346 to build only. Verify the remote and both push records.
 
 - Dec 21, job 404. MEASURED: verified [records 344](https://github.com/BrandonChurch93/Horror-VR-Game/commit/08dfa8690656309016420bc7a1b21499dea07e96) and [the game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/b1be97053a753ba9d32fc46be25fbeccf928e597) on build. Game tree cd1297cef965642c455139a42060e31db1d864c0 unchanged. Push records 345 only to build; verify rec345.base, rec345.paths, rec345.tree, rec345.pushed and GitHub. Do not push the incoming VR trial.
 
@@ -10018,3 +10074,8 @@ none
 - Next job 405, lead 1023, records 346, status 315, first unused picture 971. Verify approved pictures, ledger, both addenda, stops, reserve and one renderer. Verify 76 receipts through 404markStatus by ID, the six preserved exceptions, then recordsVerified, commit and push. Verify GitHub build, game, records and incoming owner separately: trees, parents, paths, messages, attribution, accepted403.sha, accepted403.pushed, rec345.base, rec345.paths, rec345.tree and rec345.pushed.
 - Keep ready404.qa, [archives and reconstruction](mail/lead-1022-tablet-motion.md#verification-and-recovery), lift404-{early,left,right,rail,omit}, proof314, send314, preview314.json, trial403, owner507-404-vr with its manifest, refs/incoming/lead-404-vr and switch404. Preserve previous evidence, six unrelated untracked JSONs and all recovery scripts. Do not rerun an intact visit or edit through shared links.
 - Next rough Phase 5 step: [R507](REQUESTS.md#L1053), [independent compiled comparison](mail/lead-1022-tablet-motion.md#next-playable-check) of the held change. Reserve space first. Keep controls separate and compare eyes, feed and exceptions, smoke, Film determinism and gate before any merge. Keep R506 open for the direct obstruction. No forced outcome, paid sound, publication, freeze, GPU transfer loop or final.
+
+- Dec 21, job 405, lead 1023, status 315. First logged check Dec 21, 2:21:47 AM MT, tick 2:55:22 AM MT. Re-reads 1730–1739. Approved 23/23. [Security feed](mail/lead-1023-camera.md). No new personal instruction, phase end or stop.
+- Next job 406, lead 1024, records 347, status 316, first unused picture 974. Verify approved pictures, full ledger, both addenda, stops, reserve and single renderer. Verify 53 receipts through 405markStatus by ID, then recordsVerified, commit and push. Verify GitHub build, owner, merge and records including parents, trees, changed paths, messages, trailers, accepted405.sha, accepted405.pushed, rec346.base, rec346.paths, rec346.tree and rec346.pushed.
+- Keep ready405.qa, accepted405.qa, trial405 with guard405-*, original lift404-*, VR 281 and VR 282, poses405, owner508-405-night if present, inspectJpeg405 and older recovery archives, all prior evidence and six unrelated untracked JSONs. Do not edit through shared links, rerun intact evidence or make a GPU transfer loop.
+- Next rough Phase 5 step: [R508](REQUESTS.md#L1056), [from the case to cover](mail/lead-1023-camera.md#the-next-playable-scene). Reserve space, keep the real sequence through step 7,444 and compare a sprint with sneaking toward cover. Preserve the player's look back, both eyes, hand, pursuit, hiding or catch. No forced outcome. R506 remains open. No paid sound, publication, freeze or final.

@@ -7623,3 +7623,43 @@ To build the four plates into an empty destination use `write` instead of `read`
 ### Test the proposed camera change separately
 
 The VR owner submission `b45566c4c095676138fdf5a17f200783388279bd` is not in this records commit. With the verified detached trial available under `out/work/switch404` and the original game at the repo root, run `node tools/lib/tablet-motion-switch.mjs . out/work/switch404 "$l" "$r" "$h"` after the variable assignments above. Compare returned state and scene visibility even if a simulated game frame throws. This uses an instrumented canvas without browser fonts. The [next compiled comparison](kit/mail/lead-1022-tablet-motion.md#next-playable-check) must check the actual eye pixels. Do not relax the old game's assertions to make the candidate pass.
+
+## Keeping headset instructions out of the security camera
+
+[R507, the camera pass](kit/mail/lead-1023-camera.md). In the Lobby, try the empty cloakroom rail, look away and bring up Camera 1. Keep watching the camera picture while the warning comes and goes. The instruction belongs in the player's eyes, not in the recorded view of the Lobby. A different problem, [R506](kit/mail/lead-1023-camera.md#what-still-crosses-the-tablet), is that a current instruction can overlap the tablet itself. Check both while lowering the tablet at the Antiquities key and with either hand at the Storage valve.
+
+### Compare a moving view and a paused redraw
+
+Use the [recording recipe](#reading-the-vr-tablet-in-motion) for the prior game and its separate camera-only omission. Preserve both. In particular, do not use a held redraw as the reference for a moving display at step 152 or 298. At those steps the security camera takes a new picture on the first held draw. A screenshot taken after the refresh can miss the earlier problem.
+
+From the lead checkout, read the recorded inputs without launching a browser:
+
+```sh
+w=out/work
+key="$w/trial403/out/work/green403-early"
+old="$w/lift404"
+now="$w/trial405/out/work/guard405"
+node tools/lib/tablet-guard-read.mjs early "$old-early" "$now-early" "$key"
+node tools/lib/tablet-guard-read.mjs left "$old-left" "$now-left"
+node tools/lib/tablet-guard-read.mjs right "$old-right" "$now-right"
+node tools/lib/tablet-guard-read.mjs rail "$old-rail" "$now-rail" "$old-omit"
+node tools/lib/tablet-guard-read.mjs throw "$old-rail" "$now-throw"
+node tools/lib/tablet-guard-series.mjs "$key" "$old" "$now"
+node tools/lib/tablet-guard-plates.mjs "$key" "$old" "$now" read "$w/proof315"
+```
+
+The [cross-check](tools/lib/tablet-guard-check.mjs) binds the before and after visits to one time origin each. It checks the input, game state, board, shutter and raw pixels, not the final JPEG. Substitute `tablet-guard-faults.mjs` for `tablet-guard-read.mjs` with the same arguments to challenge one visit using disposable copies. The series performs those checks across all five tests. For new plates use `write` with a new directory. The yellow marks in 971 are an enlarged difference map, not a game overlay.
+
+### Reconstruct only missing evidence
+
+The folders, logs and renderer lock are local, not part of a clone. Use the locked dependencies, [pinned builds and inputs](tools/lib/tablet-guard-target.mjs) and a clean build with the application paths from game `a0bdaf5e1c4c3d09959a642442c97397a31e004d`, tree `4a6f70cbb41c52139d0683a9ef43a0492699db2c`. On that source run `node tools/xrboard.mjs` for the board check. For a missing recording use the new QA tools, Chromium 159.0.8154.6, SwiftShader and IWER 2.9.2. Take the single lead renderer slot shown for each command and a new direct child of `out/work`. Do not change the renderer in an existing comparison.
+
+| Slot | Command in the test checkout |
+| --- | --- |
+| xrEarly | `node tools/lib/tablet-guard-live.mjs early out/work/guard405-early` |
+| xrLeft | `node tools/lib/tablet-guard-live.mjs left out/work/guard405-left` |
+| xrRight | `node tools/lib/tablet-guard-live.mjs right out/work/guard405-right` |
+| xrRail | `node tools/lib/tablet-guard-live.mjs rail out/work/guard405-rail` |
+| xrThrow | `node tools/lib/tablet-guard-throw.mjs record out/work/guard405-throw` |
+
+The last visit deliberately raises an exception at the shutter. Require exactly one catch of the same error and the exact warning state restored before the callback exits. It yields a state record, not a picture or evidence that a crashed browser can recover. The four regular visits must finish without an injected failure.
