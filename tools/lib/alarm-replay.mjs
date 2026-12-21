@@ -219,7 +219,21 @@ export async function eachStep({p,a,frames,report}){
     eq(fixed(r.panel),fixed(f.panel),'target and press at '+f.step);
     for(const [j,b] of r.panel.buttons.entries()){
       const old=f.panel.buttons[j],g=r.grips[j],before=f.grips[j];
-      const stationary=({value,local,face,push,depth,side,...button})=>button;
+      // R522: fromRest, like depth, is an input sample, not part of
+      // the fixed mount. Inactive keys read the last drawn face; the
+      // active key reads from rest even as it transfers to its neighbour.
+      const stationary=({value,local,face,push,depth,fromRest,side,...button})=>button;
+      const checkDepth=(button,prev)=>{
+        if(!Object.hasOwn(button,'fromRest'))return; // pre-R522 replay
+        if(button.depth===null){eq(button.fromRest,null);return;}
+        const sunk=prev?.panel.turn===j?-prev.grips[j].value:0;
+        near(button.fromRest,button.depth+sunk,'input depth at '+f.step+' key '+j);
+      };
+      // Values freeze when the job loses focus. Test the last contact
+      // on the actual award step, not after the inactive cap springs out.
+      if(f.panel.broken||f.panel.use){
+        checkDepth(b,fine[f.step-1]);checkDepth(old,frames[f.i-3]);
+      }
       const mount=({progress,at,value,...grip})=>grip;
       eq(stationary(b),stationary(old));eq(mount(g),mount(before));
       near(g.at[1],before.at[1]);near(g.at[2],before.at[2]);

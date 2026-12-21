@@ -7970,3 +7970,43 @@ The original three captures use `780d0aae13bc7d6fe042b05f775e306348791653` game 
 ### Repair sound requests
 
 Correction to the `fixing` row in [the sound guide](src/game/SOUNDS.md#L46) for hand play: count quarters of work, not wall time. A quiet job sends `fault fixed` instead of `fixing` on its final quarter. The phone gives 15 `fixing` requests for 16 quarters; the Lobby panel gives 19 for 20. The loud Storage valve and Loading dock hoist each give 24 for 24, with both requests on the final quarter. Neither a release nor continuing to hold a fixed job issues a new `fixing` request. These counts come from [session events](src/game/session.js#L80), not a listening test.
+
+## Loading dock hoist by hand
+
+Use the lower, ringed button beside the roller door. Press and hold until the alarm stops. The cap moves under a steady finger. Lifting the finger pauses the six seconds of work, not the alarm. The job is loud: watch the lane before starting. The roller door itself stays down. Check the tablet for any other faults.
+
+### Replaying the hoist
+
+[Lead 1031](kit/mail/lead-1031-hoist.md) used game `941b6284a23ceddfbfe5a76eee5d4e13493eaba3` or its records-only child with identical game files. Use the lockfile versions and the same local assets. Match `tools/lib/hoist-target.mjs`, Chromium 159.0.8154.6, IWER, SwiftShader and a 640 × 640 buffer per eye. The game is muted; these checks read requests to the sound system, not the sound.
+
+```sh
+node tools/handpart.mjs
+node tools/xrpart.mjs
+node tools/xrspring.mjs
+node tools/lib/alarm-replay.mjs
+node tools/lib/phone-replay.mjs
+node tools/lib/hoist-live.mjs plan
+node tools/lib/hoist-replay.mjs
+```
+
+`tools/lib/hoist-route.mjs` sets the same controller and head positions on each build. Seed 9 has three visits in order: hold at 12 mm, lift for one second midway at 12 mm, hold at 8 mm. Each first tries 5 mm. The hoist replay uses `tools/lib/night-xr-tape.mjs` to try three approaches on seed 10 with the Listener awake. These three are rule and input checks, not captured pictures.
+
+Use the saved visits first. Each contains `visit.json.gz`, `observations.json.gz` and exactly the WebPs selected by `tools/lib/hoist-pins.mjs` in sample mode. The producer's exact evidence line with its newline sits beside each directory as `DIR.evidence`.
+
+```bash
+w=out/work
+visits=("$w"/hoist413-{hold,lift,shallow,new-hold,new-lift,new-shallow})
+node tools/lib/hoist-check.mjs --samples "${visits[@]}"
+node tools/lib/hoist-plates.mjs --samples "${visits[@]}" read "$w/proof323"
+```
+
+The sample audit gives `791f6ba1a1a78e1400d6adff84513705d338c70ef59ce7eb92b33b062dd17b40`. `tools/lib/hoist-pixels.mjs` checks both eyes and measures how the instruction crosses the target. With all six full directories, omit `--samples` from both commands to decode every draw. The audit differs; use `write` with a fresh destination for missing sheets, never overwrite a prior proof.
+
+Only if a recording is missing, use an isolated checkout and a fresh direct child of `out/work`. The live one-renderer wrapper must own `out/work/slot.lock/who.txt` with its PID and a job number followed by `xrHold`, `xrLift` or `xrShallow`. For example:
+
+```sh
+node tools/lib/hoist-live.mjs record shallow out/work/hoist-new-full-shallow --candidate
+node tools/lib/hoist-live.mjs evidence shallow out/work/hoist-new-full-shallow --candidate
+```
+
+For the old control use the product at `e4151fdda66267d20ca90406c178357555b6011c`, the same hoist tools and QA readers, and no `--candidate`. Run `node tools/lib/hoist-replay.mjs --original` and `node tools/lib/hoist-check.mjs --samples --original` with only the three original folders for the latter. Expect the old 8 mm hold to miss work. Do not use the original wording to judge the current game.
