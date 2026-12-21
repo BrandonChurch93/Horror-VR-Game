@@ -8389,3 +8389,50 @@ node tools/lib/storage-seam-stills.mjs check "$D/new-plates" "$D/new-live.json" 
 The chase check compares actual visitor commands, events, requested resources and unmasked/masked/unmasked pictures. The aperture report projects the previously visible pixels onto the new triangles and measures which pixels survive. It distinguishes blocking part of the body from losing the head region, not whether someone playing on a physical headset would spot the enemy. Five Film samples in both orders and on a new page check reproducibility, not an updated trailer or headset performance.
 
 For [the separate room-light check](kit/mail/lead-1040-seam.md#looking-out-in-the-dark), use the complete `keys2/hidden.webp` in each set of approaches. Check step 1126, 18.75 s, H4, torch off and a level 1.62 m eye before comparing. Convert losslessly to PNG in memory and pass each to `roomShare` in [play-lib](tools/play-lib.mjs#L263). Compare `withTheGrainAveragedAway.withoutTheBarsAndTheWords`. For a breakdown by thirds, sum the same mask separately for rows 0–239, 240–479 and 480–719 after applying the filter to the entire image. Do not crop first or use the captioned JPEGs. A drop ending under twice the bar needs a separate ruling, not a change in the bar.
+
+## The first pipe alarm
+
+R550–552. [Start a night](README.md#start-a-night-on-your-computer) and [try both routes](README.md#try-the-same-first-alarm-twice). The [record of the five visits](kit/mail/lead-1041-pipe.md) distinguishes keyboard play with Quest graphics from headset input. The controls are at 60 body steps per second. The rules sample every 15 steps. A difference of one input step can put a press on the other side of a rules update.
+
+Use the product files at `c78ae0f1c8d836d2df1fe1da9e394ca7d6f44651` (tree `a144035236a794623077fb1ce7fc8e633657109e`) with the QA tools in records 364. The compiler checks the working product against that Git object. Use a separate checkout if the game has since moved on. Install locked packages and regenerate the navigation table for the local checks as in the README. The browser itself does not need the distance table. Run each command separately, inside the project's job and space limits, from the game root.
+
+### Replay without a browser
+
+```sh
+node tools/lib/first-fault-keys-plan.mjs --check
+node tools/lib/first-alarm-audio.mjs
+node tools/lib/pipe-window-replay.mjs alarm quiet flee late return
+node tools/lib/pipe-window-steps.mjs
+node tools/lib/pipe-window-steps.mjs --edge
+```
+
+The first command replays the walker's recorded decisions without replanning. The second is a separate, uninterrupted walking control with a silent call recorder. It does not use the mouse turns in the other tests. The third runs the production keyboard parser against the browser plans. The fourth changes only E at the tree or adds a step after the repair. The last tries each delay from zero to one second in single body steps. Do not infer a headset reaction time from those results.
+
+### Record only missing visits
+
+Match Chromium 159.0.8154.6, SwiftShader and the locked build manifest `a50dbce497c2829b607b04f28b0897a423917cb30256f6c3228ef82a6da5598c`. The QA tool refuses a different game, renderer family or existing destination. Use a new prefix immediately inside `out/work`. Launch at most one browser at a time under the existing slot owner. Do not change lights, place creatures or jump the player to a mark. The command for each plan is shown separately so intact captures can be skipped.
+
+```sh
+P=out/work/pipe-new
+node tools/lib/pipe-window-live.mjs alarm "$P-alarm"
+node tools/lib/pipe-window-live.mjs quiet "$P-quiet"
+node tools/lib/pipe-window-live.mjs flee "$P-flee"
+node tools/lib/pipe-window-live.mjs late "$P-late"
+node tools/lib/pipe-window-live.mjs return "$P-return"
+```
+
+### Read saved visits
+
+Set P to the actual prefix. On the lead machine it is `out/work/pipe423`. These commands do not launch a new browser. The two stills commands write once to a new directory, then check every file there.
+
+```sh
+P=out/work/pipe423
+node tools/lib/pipe-window-read.mjs alarm "$P-alarm" quiet "$P-quiet" flee "$P-flee" late "$P-late" return "$P-return"
+node tools/lib/pipe-window-check.mjs "$P" --return
+node tools/lib/pipe-window-sight.mjs "$P-quiet"
+node tools/lib/pipe-window-voices.mjs "$P" --return
+node tools/lib/pipe-window-stills.mjs "$P" write out/work/pipe-new-plates
+node tools/lib/pipe-window-stills.mjs "$P" read out/work/pipe-new-plates
+```
+
+The check compares inputs, poses, events, requests, prompts and display samples. The fifth visit must replay the escape from the title before leaving cover. The sight test traces the saved camera rays against opaque pieces of the Great Hall. It does not brighten an image or treat a draw call as a visible creature. The last audio check compares the actual source starts to a silent, evenly paced replay using the recorded buffer lengths. Capture timing and audio counters may change between machines. Neither the silent control nor the muted browser measures audibility.

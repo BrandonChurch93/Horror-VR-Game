@@ -2,20 +2,46 @@
 
 A night-guard horror game for the web, and the showcase film made from it. You are locked in an old museum from midnight to six. Three things wake during the night. Fix what breaks, hide, watch the cameras, and live until dawn.
 
-Built with three.js for the Quest 3 browser (stick movement) and for keyboard and mouse. The film is recorded frame by frame from the game itself.
+The `build` branch is playable with a keyboard and mouse. It also has a WebXR mode with stick movement, not teleporting. The creatures and sound are temporary. The showcase film will be recorded from the game itself.
 
-- The plan in one file: `MASTER-BUILD-PLAN.md`
-- The kit the build follows: `kit/`
-- Where the build is: `kit/PROGRESS.md`
-- Rules of work: `AGENTS.md`
+## Start a night on your computer
 
-## Run
+In a fresh checkout of `build`, use Node.js 20.19 or newer in the 20.x line, or 22.12 and above. From the game folder:
 
-```
-npm install
-npm run balance     # 1,500 scripted nights through the rules; needs data/dist.u16, rebuilt by a tool in Phase 0
+```sh
+npm ci
+npm run dev
 ```
 
-The game itself arrives in Phase 2 of `kit/08-BUILD-ORDER.md`.
+Open the local address Vite prints in a WebGL 2 browser. Click to start or press Enter. You begin at the Security office. Fix all three faults and survive until 6 AM. Reaching dawn with an unfinished job leaves the doors chained.
 
-Work in progress on the `build` branch.
+| Action | Controls |
+| --- | --- |
+| Move and look | W A S D and mouse. If the page cannot hold the pointer, drag with the left button. |
+| Run or sneak | Hold Shift to run or Z to sneak. C toggles crouching. |
+| Check the museum | Tab raises or lowers the tablet. Keys 1–9 switch cameras. F switches the flashlight. |
+| Use or hide | Press E at a prompt. Press it again to leave a hiding spot. |
+| Repair a fault | Stop at the prompt and hold E. You can look around while you work. |
+| Distract a creature | Click to pick up an object, then click to throw it. |
+
+For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Then use a trigger at the title. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
+
+## Try the same first alarm twice
+
+Open the local site at `/?mode=live&tier=quest&seed=666`. This selects the lighter graphics on a normal browser; it does not put you into VR. Stay in the office and watch the tablet until the burst pipe appears in Storage. Lower it, head through the Lobby and turn north into the Great Hall.
+
+Try two routes. **Reload the page** before each attempt: starting another night at the title without reloading advances the seed.
+
+- Sneak toward the Service corridor and into Storage. Hold E at the valve. If the Listener comes close, you can turn to watch it without moving your feet. Even sneaking makes noise at close range.
+- Run for the hollow tree in the Great Hall and press E as soon as the hiding prompt appears. Wait for the search to pass, then press E again to get out. The flashlight switches off when you hide; press F outside if you want it back. The pipe still needs fixing.
+
+## Rebuild the balance test
+
+The browser does not need the distance table. To run the separate rules simulation, regenerate that local file first:
+
+```sh
+npm run nav -- --rebuild
+npm run balance
+```
+
+See the [build plan](MASTER-BUILD-PLAN.md), [current progress](kit/PROGRESS.md), [replay instructions](FLOWS.md) and [builder rules](AGENTS.md). Do not commit `data/dist.u16`.
