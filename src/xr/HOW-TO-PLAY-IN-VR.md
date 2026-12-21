@@ -39,6 +39,7 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Walk | Left stick. Forward is the way you are looking; pull it back to walk backward, push it to a side to step sideways. Walking any way does not turn the view. |
 | Sneak | Tilt the left stick a little. |
 | Run | Click the left stick while moving. You run until you let the stick go. |
+| Look round while you run | The left stick follows your head: with it held forward you run wherever you look. To keep running straight, tilt the left stick right as you look left, and left as you look right. If you turn all the way round, pull it straight back. Keep the stick tilted as you turn. If you let it return to the middle, click it again to run. |
 | Turn | Right stick, left and right. Smooth by default. To turn in steps of 30 degrees instead, switch on the row "Snap turn" of the tuning panel (below); the speed of the smooth turn and the size of a step are rows there as well. |
 | Crouch | Click the right stick (click again to stand), or really crouch. |
 | Flashlight on and off | Right trigger. The light is in your right hand and shines where the hand points. The Statue is held by the light of your hand: point the hand at it and it stands still, point the hand away and it comes, wherever you look. |
