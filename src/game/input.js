@@ -95,7 +95,8 @@ function headsetWords(uses, light, tablet, board) {
       `${board}: settings (turning, which hand holds the flashlight, seated or standing).`],
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
-    byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'] },
+    byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'],
+      J9: [null, 'Take the plug and pull it straight out'] },
     byPart: { J10: [null, 'Hold Reset until the light is green'], J2: ['Tilt the handset up until green'], J3: [null, 'Turn the dial until the light is green'],
       J8: [null, 'Turn the latch until the light is green'] },
   };
@@ -110,6 +111,12 @@ export const FIX_BY_HAND = (fix, left) => `${fix} (${left.toFixed(1)} s)`;
 // of the fault's work in turn, and a part with no entry keeps the fix words. The headset's J7 is two parts, the case door and
 // then the key: from the half of the work the rules have paid (the map's seconds of the fault, through the body's `left`) it
 // says to turn the key. `done` is the share of the work that is paid, 0 to 1; a caller that gives none reads the first part.
+// R537 (lead 1037 of Dec 21, 2026; words only, no motion and no rule): J9, the amp cupboard in the Sculpture court, is a door
+// swung open and then a plug pulled out, one second of its two each (the headset's own parts end at 0.5 and at 1: src/xr/numbers.js).
+// The map's "Open the amp cupboard and pull the plug" stood for both seconds, also with the door open and the plug in the hand.
+// Its hand says no part (handPart answers for two buttons, a button and a dial, two turns: not for a door and a pull), so the
+// second half has its words here, by the work the rules have paid, as J7's has: the door is open when its second is paid and
+// not before. The first half, the key and the trigger keep the map's words.
 export const byHandWords = (W, code, fix, done = 0) => {
   const w = W?.byHand?.[code];
   return (Array.isArray(w) ? w[Math.min(w.length - 1, Math.floor(done * w.length))] : w) ?? fix;
