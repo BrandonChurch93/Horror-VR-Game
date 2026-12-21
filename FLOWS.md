@@ -7342,3 +7342,44 @@ For recovery of a missing recording only, see [the fixed commands](tools/lib/cas
 # node tools/lib/case-key-live.mjs before 5a361b7c0e15edb5725749595380cab385f6b748 578780cb7fd2340a0c6a064c8352b0f2829f4577 264f612200902feb332ab14fa58ef7e53231409811a2934a5025a8f89be3389f out/work/recovered-key-before
 # node tools/lib/case-key-live.mjs after 07d79ea88cc83de3125b38fb27ede7410f67080b 34e9ae10c3f55b9ded783c4ef8cc75f2df5f0084 12c12764c584463f81165d6fce2aec99c43634d33b6596bf9203bdd44f6fb522 out/work/recovered-key-after
 ```
+
+## First flashlight after a catch
+
+[R500: the first beam in the Security office](kit/mail/lead-1016-beam.md). Start in the office, walk into the Sculpture court and hold the Statue in the light. Turn the wrist away, let the Statue catch the guard, wait for the report and leave VR. With the title still up, press Enter. The next night should open with the light in the office, not five metres back in the court. Repeat without leaving VR, then repeat with the left hand and the previous light switched off. Do not restart the page between nights in these tests.
+
+### Quick check without drawing
+
+The older command in [the key investigation](#the-antiquities-key-after-a-second-grip) belongs to the earlier tree. On the corrected game, run:
+
+```sh
+node tools/lib/restart-beam.mjs clean
+```
+
+This [session check](tools/lib/restart-beam.mjs) drives the normal night until it ends. Four previous directions or light states, each followed by keyboard or hand input. It uses synthetic poses and compares a reused body to a fresh one before movement, after step one and through the first three rules inputs. Use `original` only for the original version: it requires the specific old fault, not a pass of the corrected behaviour.
+
+### Compare existing recordings
+
+Keep the original and corrected visits separate. Use the pinned game and package, not the record commit following the merge. Run the [lossless reader](tools/lib/restart-beam-read.mjs) without launching another browser. The [picture maker](tools/lib/restart-beam-plates.mjs) takes a new output directory in write mode and compares the same JPEGs in read mode. Use one local job at a time. The saved visits are working files, not assets included with a fresh clone.
+
+```sh
+w=out/work
+set -- "$w/beam398-old" "$w/beam398-hands" "$w/beam398-new" 06c7a543af1f1e006b6d9faf4119502c331e39dc b282b297cc523b4ab1e8764d25bb491936085e28 547d2feb06475c5b9e342dc61aeef606e9ff27ea5ac547522fc3ddb0ef53b239
+node tools/lib/restart-beam-read.mjs original "$1" "$2"
+node tools/lib/restart-beam-read.mjs clean "$@"
+node tools/lib/restart-beam-plates.mjs "$@" write "$w/recheck-first-light"
+node tools/lib/restart-beam-plates.mjs "$@" read "$w/recheck-first-light"
+```
+
+The [controller and keyboard script](tools/lib/restart-beam-page.mjs) chooses inputs and display times, not an outcome. It records the game's screen changes, rules, selected sound requests, body, actual spot, controller poses, pixels and GL probes. It does not move a creature, write a position into the player or call the start routine. Flat captures are the game canvas, not an image of browser controls or DOM text. The headset uses a simulated Quest 3, both eyes. Different page histories can produce different pixels at the same aim. Use the fresh starts for state comparisons. Use identical timing and actions on the two builds for pixel comparisons.
+
+### If a recording is missing
+
+Only then, in a separate matching checkout, use [the recorder](tools/lib/restart-beam-live.mjs) with the same QA modules, installed Chromium, IWER 2.9.2 and SwiftShader. The original game predates these QA modules; supply them without replacing game files. Use a live lead `xrBeam` slot, more than 2,117,696 KiB free before a browser starts, and more than 2,101,248 KiB throughout. Supply a nonexistent directory directly under `out/work`. Do not write into a sealed visit. The three historical commands are for two different builds and must not run together.
+
+```sh
+# Original checkout, two groups
+# node tools/lib/restart-beam-live.mjs 07d79ea88cc83de3125b38fb27ede7410f67080b 34e9ae10c3f55b9ded783c4ef8cc75f2df5f0084 12c12764c584463f81165d6fce2aec99c43634d33b6596bf9203bdd44f6fb522 out/work/recovered-flat switch flat
+# node tools/lib/restart-beam-live.mjs 07d79ea88cc83de3125b38fb27ede7410f67080b 34e9ae10c3f55b9ded783c4ef8cc75f2df5f0084 12c12764c584463f81165d6fce2aec99c43634d33b6596bf9203bdd44f6fb522 out/work/recovered-hands right glove left other keys
+# Corrected checkout
+# node tools/lib/restart-beam-live.mjs 06c7a543af1f1e006b6d9faf4119502c331e39dc b282b297cc523b4ab1e8764d25bb491936085e28 547d2feb06475c5b9e342dc61aeef606e9ff27ea5ac547522fc3ddb0ef53b239 out/work/recovered-next switch flat right glove left other keys
+```
