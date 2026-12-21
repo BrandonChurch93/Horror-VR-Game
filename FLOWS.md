@@ -8119,3 +8119,33 @@ The frame check also measures which pixels inside the status light differ betwee
 ### Record only if evidence is missing
 
 In separate clean checkouts of the two games with the same QA scripts, prepare a JSON package pin from the appropriate named export of `tools/lib/climate-check.mjs`: `previous` in the old checkout or `target` in the current one. Use the matching managed renderer slot (`xrBaseline`, `xrDefault`, `xrSwap`), one at a time, with Chromium 159.0.8154.6, SwiftShader and IWER 2.9.2. Use an unused directory directly inside `out/work`. Run `node tools/lib/climate-live.mjs record baseline out/work/new-baseline PACKAGE_JSON` in the old checkout. Use mode `default`, then `swap`, each with a separate new directory and the current pin, in the new checkout. Pass the resulting three `visit.json.gz` paths in that order. Different controller cadence, renderer or game build is a different test.
+
+## The window in Paintings
+
+R531–532. [Measurements, controller paths and limits](kit/mail/lead-1035-window.md). Drive seed 38 from the title using the sticks. Select Camera 6, wait for the natural window alarm and lower the tablet. Keep both the caught sprint and the walking repair. In the walk, pull the east leaf, open the grip, look up and level, take the latch twice without a turn, then turn with the wrist and check the tablet. No moved player, forced state, hidden threat or direct call to complete a repair.
+
+Run `node tools/lib/casement-live.mjs plan` to check the four programs. For the scripted controls run `node tools/lib/casement-replay.mjs` and `node tools/lib/wrist-controls.mjs after J8` on the corrected game. These are not browser recordings. Do not treat the separate seed 61 control as the route on 38.
+
+### Check the four visits
+
+Use separate, clean trees for 5570f10d6836769bd7c989a2483bce42280c70b8 and c61be2803b33afff7da183d275ba736f3f374616. Install only the six `tools/lib/casement-*.mjs` files and `tools/lib/night-xr-tape.mjs` from records 358 in each, with matching dependencies and required generated navigation data. The compiled check requires the exact source tree, including the older guide under src. Do not change the production checkout to satisfy it. The guide was updated separately after the tested game. Use absolute paths to the saved files, with W set to the archive root (the lead checkout's out/work):
+
+```sh
+base="$W/casement417-baseline/visit.json.gz"
+left="$W/trial417/out/work/casement417-default/visit.json.gz"
+right="$W/casement417-swap/visit.json.gz"
+dash="$W/casement417-dash/visit.json.gz"
+# Earlier game, old words
+node tools/lib/casement-replay.mjs --original
+node tools/lib/casement-check.mjs --original "$base" "$dash"
+# New game, in its own checkout
+node tools/lib/casement-check.mjs "$left" "$right"
+node tools/lib/casement-frames.mjs "$base" "$left" "$right" "$dash"
+node tools/lib/casement-plates.mjs "$base" "$left" "$right" "$dash" read "$W/proof327"
+```
+
+Each checker compiles the specified game in memory and checks recorded responses against it. The frame reader separately checks both eyes, stable comparisons and the held tablet redraws. Use `write` and a new directory in place of `read` and the proof path to reconstruct the four JPGs. The 2× details use the original pixels.
+
+### Record only missing evidence
+
+Use Chromium 159.0.8154.6, SwiftShader and IWER 2.9.2 with the managed slot, one browser at a time. In the earlier tree export the JSON value of `previous` from `tools/lib/casement-check.mjs`; in the new tree use `target`. In each run `node tools/lib/casement-live.mjs record MODE NEW_DIR PACKAGE_JSON` with an unused direct child of out/work and the corresponding JSON file. Modes `baseline` and `dash` use the old package; `default` and `swap` use the new one. Retain the serialized visit, its complete output and its hashes before replay. Never pass the sprint off as a new browser capture. Do not rerun existing footage just to change the renderer.
