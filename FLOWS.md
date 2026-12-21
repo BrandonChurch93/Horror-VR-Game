@@ -8190,3 +8190,56 @@ Use the real paths to the earlier and later visit directories. Preserve the PA r
 ```sh
 node tools/lib/pa-tab-stills.mjs check 1627d50ad687c403fc32c94c283d03b860a97338 "$OLD_LEFT" "$LEFT" "$RIGHT" "$OLD_TAB" "$TAB" out/work/proof328
 ```
+
+## PA plug slip and straight pull
+
+R536 and R537. [Player view, timing and recording identifiers](kit/mail/lead-1037-plug.md). Compare the earlier game 1627d50ad687c403fc32c94c283d03b860a97338, which already has the door correction, against 351966c327fef760e57dac79214752362a14ee46. Do not use the earlier door defect as the plug control. These are different parts of the same job.
+
+Use two isolated checkouts with their matching lockfile dependencies, generated navigation data and Play files. Add just the three `tools/lib/plug-slip-*.mjs` from records 360 to each. In the earlier checkout also use the candidate's `tools/handpart.mjs` and `tools/xrgrip.mjs`, not its game code. Keep an ordinary managed job slot in the working checkout, including `out/work/slot.lock/who.txt` for recordings and picture checks. Run only one browser at a time. Never replace existing evidence. Start with the recordings if present.
+
+### Rules and words
+
+W is an absolute, new evidence directory. Before: `node tools/xrgrip.mjs --parent --out "$W/before.json"` (104 checks; this expects the bad plug). Run `node tools/handpart.mjs` in that same disposable checkout; expect exit 1 with 26 failed checks out of 287. Save that report separately. In the new checkout:
+
+```sh
+node tools/xrgrip.mjs --same "$W/before.json" --out "$W/after.json"
+node tools/handpart.mjs
+node tools/xrtab.mjs
+node tools/lib/xr-edge-settings.mjs --require-truthful-save
+node tools/xrlatch.mjs
+node tools/xrdial.mjs
+node tools/xrpart.mjs
+node tools/xrspring.mjs
+node tools/xrrest.mjs
+```
+
+The first two now report 148 and 287 passes respectively. Do not use `--original`: that expects both the door and the plug to misbehave. Compare the 24 unaffected histories step by step, not just the end of the repair.
+
+### Record from the title only when needed
+
+Run the following in each checkout with the matching values. In the old checkout set `REV=1627d50ad687c403fc32c94c283d03b860a97338` and `MODE=old`. In the candidate set `REV=351966c327fef760e57dac79214752362a14ee46` and `MODE=fixed`. The packager compares the game's tracked files with REV and compiles in memory. Use Chromium 159.0.8154.6 and the same emulator and renderer on both sides. The hand argument is the working glove, not the light hand.
+
+```sh
+TREE=$(git rev-parse "$REV^{tree}")
+for case in below side axial; do
+  hand=left
+  if test "$case" = side; then hand=right; fi
+  node tools/lib/plug-slip-live.mjs "$REV" "$TREE" "$MODE" "$hand" "$case" "out/work/plug419-$MODE-$case" || exit 1
+done
+```
+
+Match seed 54, title start, 2,664 flat movement steps, the transition into emulation, the cupboard swing, the two slip paths and the straight overrun. The left slip precedes any plug work. The right slip follows 60 mm of valid pulling. Do not clip the requested 270 mm straight pull to the 120 mm endpoint. Check the visual state and the rules timeline separately. At `p-proper4` the pose has been read and only 1.75 s credited. The rule at that count consumes the last held input before release. Require exactly one fixed event, then an empty prompt and no PA effect.
+
+### Compare the saved pairs
+
+Use real paths, not symbolic links. OLD and NEW are directory name prefixes, not the directories themselves. Supply the paths used for the two recordings. For the original lead layout:
+
+```sh
+OLD=out/work/plug419-old
+NEW=out/work/trial419/out/work/plug419-fixed
+GAME=351966c327fef760e57dac79214752362a14ee46
+node tools/lib/plug-slip-stills.mjs pairs "$GAME" "$OLD" "$NEW" out/work/proof329
+node tools/lib/plug-slip-stills.mjs check "$GAME" "$OLD" "$NEW" out/work/proof329
+```
+
+For a new destination only, run `write` between `pairs` and `check`. All three commands are offline. Keep each recording, its JPEGs and the composition manifest together. The historical left recording is checked by exact archive digest plus a full rules replay, not by accepting an arbitrary file without a success flag. The [Storage observations](kit/mail/lead-1037-plug.md#storage-valve) are independent of these six runs.
