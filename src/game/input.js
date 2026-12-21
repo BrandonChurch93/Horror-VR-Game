@@ -95,7 +95,7 @@ function headsetWords(uses, light, tablet, board) {
       `${board}: settings (turning, which hand holds the flashlight, seated or standing).`],
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
-    byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand` },
+    byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'] },
   };
 }
 // The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
@@ -104,7 +104,14 @@ export const FIX_BY_HAND = (fix, left) => `${fix} (${left.toFixed(1)} s)`;
 // R483 (lead 993 of Dec 20, 2026): what that line says the hand does. A table may carry `byHand`, its own words for a fault by
 // its code: the headset's say which hand lifts the breaker's lever (J1), the hand that does not hold the flashlight. Any other
 // fault, and any table without the line (the keyboard's, a source's own), keeps the fix words it is given.
-export const byHandWords = (W, code, fix) => W?.byHand?.[code] ?? fix;
+// R505 (lead 1020 of Dec 21, 2026; words only, no motion and no rule): a line may also be a list, one entry for each equal part
+// of the fault's work in turn, and a part with no entry keeps the fix words. The headset's J7 is two parts, the case door and
+// then the key: from the half of the work the rules have paid (the map's seconds of the fault, through the body's `left`) it
+// says to turn the key. `done` is the share of the work that is paid, 0 to 1; a caller that gives none reads the first part.
+export const byHandWords = (W, code, fix, done = 0) => {
+  const w = W?.byHand?.[code];
+  return (Array.isArray(w) ? w[Math.min(w.length - 1, Math.floor(done * w.length))] : w) ?? fix;
+};
 // R402a (lead mails 535 and 537 of Dec 16, 2026; lead mail 914 of Dec 18): what the screens say the fix of a fault is. For every
 // fault it is the map's own string (data/map.json, jobs, fix), but for those named here: the map still says "Turn the wheel
 // valve shut with both hands" of J4, the wheel valve in Storage, and the screens say it without the last three words. The map,
