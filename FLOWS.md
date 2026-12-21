@@ -7928,3 +7928,45 @@ node tools/lib/alarm-reset-live.mjs evidence mirror out/work/reset-full-mirror
 ```
 
 For separate merge checks run `npm run smoke` and `npm run determinism -- --samples 2` only on a clean isolated checkout with the ignored high-resolution texture inputs and adequate room. Do not treat a successful capture as a physical Quest or human play test.
+
+## Staff room phone by hand
+
+On the real wall phone, squeeze the grip on the receiver, tilt it upward and keep it up until the light turns green. The handset springs back if released. The timer keeps the work already done. After tracking returns with the grip closed, open your hand before squeezing again. Tilt through the saved point to restart the countdown. Carrying the phone to an ear is only the fallback action when the room handset is absent.
+
+### Replaying the phone
+
+[Lead 1030](kit/mail/lead-1030-phone.md) checked seed 44 on the desktop build in Quest emulation. Use the game at `e4151fdda66267d20ca90406c178357555b6011c` or its records-only child with the same product tree. Use the lockfile versions, the same local assets, Chromium 159.0.8154.6 and SwiftShader. Match the package to `tools/lib/phone-target.mjs`. Keep `tools/lib/night-xr-tape.mjs` with the phone tools. Use a separate checkout for older controls.
+
+```sh
+node tools/handpart.mjs
+node tools/xrpart.mjs
+node tools/xrspring.mjs
+node tools/lib/phone-live.mjs --new plan
+node tools/lib/phone-replay.mjs
+```
+
+`tools/lib/phone-route.mjs` drives both sticks, the flashlight, the tablet and the left grip from the title, without reading back positions to steer. The three recordings use a normal release, a controller reporting a squeeze with neither pose, and a disconnected controller. Keep their order. The replay also tries a lit route, the separate ear fallback, a still grip and two tilt speeds. These are not extra browser recordings.
+
+Use intact recordings first. Each sample folder must hold `visit.json.gz`, `observations.json.gz` and the seven WebPs listed in `tools/lib/phone-pins.mjs`. Beside it keep the full decoder line including the newline as `DIR.evidence`. The pictures are side by side, not alternate views of one eye.
+
+```bash
+w=out/work
+visits=("$w"/phone412-{release,pose,absent,new-release,new-pose,new-absent})
+node tools/lib/phone-check.mjs --samples "${visits[@]}"
+node tools/lib/phone-plates.mjs --samples "${visits[@]}" read "$w/proof322"
+```
+
+The sample audit should give `5c4f8f9f7df4976eb3d1bbc9fed2173846ab0f3670eb185ec8f271765fd4f5af`. `tools/lib/phone-pixels.mjs` checks the red and green indicator in each eye and bounds the changed pixels on the matched samples. All six recordings have matching controller programs in pairs. With six complete directories omit `--samples` on both commands. That decodes all 24 stereo pairs per recording instead of relying on the recording machines for the unsent frames. It produces a different audit record. Use `write` and a fresh directory only when generating missing sheets.
+
+For missing captures only, run a single recording at a time. The lock in `out/work/slot.lock/who.txt` must name the live wrapper PID and the actual job followed by `xrRelease`, `xrPose` or `xrAbsent`, respectively. Use a fresh direct child of `out/work` and preserve the evidence command's exact stdout. These commands show one example, not a request to rerender.
+
+```sh
+node tools/lib/phone-live.mjs --new record pose out/work/phone-new-full-pose
+node tools/lib/phone-live.mjs --new evidence pose out/work/phone-new-full-pose
+```
+
+The original three captures use `780d0aae13bc7d6fe042b05f775e306348791653` game files and the new QA reader and phone tools in an isolated checkout. Leave off `--new` when recording or obtaining evidence there. For that checkout only, use `node tools/lib/phone-replay.mjs --original` and `node tools/lib/phone-check.mjs --samples --original` followed by the first three directories. Keep the old instruction for that check. Do not run the earlier fire-panel audit against changed game files.
+
+### Repair sound requests
+
+Correction to the `fixing` row in [the sound guide](src/game/SOUNDS.md#L46) for hand play: count quarters of work, not wall time. A quiet job sends `fault fixed` instead of `fixing` on its final quarter. The phone gives 15 `fixing` requests for 16 quarters; the Lobby panel gives 19 for 20. The loud Storage valve and Loading dock hoist each give 24 for 24, with both requests on the final quarter. Neither a release nor continuing to hold a fixed job issues a new `fixing` request. These counts come from [session events](src/game/session.js#L80), not a listening test.
