@@ -8436,3 +8436,59 @@ node tools/lib/pipe-window-stills.mjs "$P" read out/work/pipe-new-plates
 ```
 
 The check compares inputs, poses, events, requests, prompts and display samples. The fifth visit must replay the escape from the title before leaving cover. The sight test traces the saved camera rays against opaque pieces of the Great Hall. It does not brighten an image or treat a draw call as a visible creature. The last audio check compares the actual source starts to a silent, evenly paced replay using the recorded buffer lengths. Capture timing and audio counters may change between machines. Neither the silent control nor the muted browser measures audibility.
+
+## The hollow tree with controllers
+
+R553–555. See the [playing instructions](README.md#try-the-hollow-tree-with-controllers), the [headset walk](src/xr/FIRST-WALK-IN-VR.md#L26) and the [record of the chase](kit/mail/lead-1042-tree.md). These checks use a local game. They do not measure a physical headset or the version served by a live address.
+
+### Match the game and the tests
+
+Use the tests from records 365 and the product from `c78ae0f1c8d836d2df1fe1da9e394ca7d6f44651` (tree `a144035236a794623077fb1ce7fc8e633657109e`). The compiler checks every tracked source file, including the VR guide. Records 365 already include the new instructions via `5e6480f178f2bef71461def082afe1aabd910008`. For historical comparisons only, use a fresh, disposable checkout of records 365 with that **one document** restored from the test pin before installing the locked packages. Do not change it back in an active checkout.
+
+```sh
+# In the separate checkout only. Check the single difference before restoring.
+GAME=c78ae0f1c8d836d2df1fe1da9e394ca7d6f44651
+git diff --name-only "$GAME" HEAD -- src config data public index.html package.json package-lock.json vite.config.js
+# Expected: src/xr/FIRST-WALK-IN-VR.md and nothing else.
+git restore --source="$GAME" --worktree -- src/xr/FIRST-WALK-IN-VR.md
+git diff --exit-code "$GAME" -- src config data public index.html package.json package-lock.json vite.config.js
+npm ci
+```
+
+No all-pairs distance table is needed. Use the renderer from the recording (Chromium 159.0.8154.6, SwiftShader) and IWER 2.9.2. The compiled manifest is `a50dbce497c2829b607b04f28b0897a423917cb30256f6c3228ef82a6da5598c`. A different renderer is a separate test. Run one job at a time inside the space and time limits.
+
+### Check the controls without a browser
+
+```sh
+node tools/lib/tree-xr-replay.mjs both 2535 2536
+node tools/lib/tree-xr-guards.mjs
+```
+
+The first command runs the two adjacent finishes for both hands. The second runs the regular route and eight changes per hand through the game’s input reader. It tests the empty-hand trigger, a grip taken too early, no movement, movement the wrong way, a short slide, never letting go, the exit trigger and a short exit. Do not turn these into eighteen browser visits. The hands are specified in tracking space. Nothing sets the player’s world position after the ordinary night start.
+
+### Record only missing controller visits
+
+Use a fresh prefix inside `out/work`, the existing exclusive slot (`xrTree` followed by a distinct job name) and a separate command for each missing visit. The recorder requires the local owner PID in the live slot. Retain the visit, observation and original WebP files together. Do not run over a saved visit. Here left and right name the free hand, not the eye. Each visit records both eyes.
+
+```sh
+P=out/work/tree-new
+node tools/lib/tree-xr-live.mjs left "$P-left"
+node tools/lib/tree-xr-live.mjs later "$P-later"
+node tools/lib/tree-xr-live.mjs right "$P-right"
+node tools/lib/tree-xr-live.mjs right-later "$P-right-later"
+```
+
+### Read the saved controller visits
+
+Use the prefix of the actual recordings. These commands read the data without a headset recording. The first compiles in memory but does not launch a browser. It checks the entire request log, replays the night’s rules from the controller plan and compares every marked eye pair with the saved readouts. The second checks the geometry against the recorded index fingertip. To check the other hand add `right "$P-right"` to both commands and, when recorded, `right-later "$P-right-later"`. The picture writer uses just the first two visits. Give it a new destination once, then switch to read mode.
+
+```sh
+P=out/work/tree424
+node tools/lib/tree-xr-check.mjs left "$P-left" later "$P-later"
+node tools/lib/tree-xr-surfaces.mjs left "$P-left" later "$P-later"
+node tools/lib/tree-xr-surfaces.mjs --approach left "$P-left"
+node tools/lib/tree-xr-stills.mjs "$P" write out/work/tree-plates-new
+node tools/lib/tree-xr-stills.mjs "$P" read out/work/tree-plates-new
+```
+
+The approach command needs only the longer visit. It uses the emulator's square eye projection, the saved camera midpoint and the pixels that project onto the Listener's head. It compares the opaque north display and wall with a bound on how far the head can extend from the drawn root, not the next simulation position. It also checks an unobstructed sample. This is not a full depth buffer. A change when the Listener is omitted measures its effect on the image. It does not show whether a person can recognize the creature in motion. The hand test reconstructs sampled poses, not an uninterrupted sweep or a collision response. Check both before considering a change to the tree.

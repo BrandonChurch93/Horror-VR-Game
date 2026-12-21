@@ -35,6 +35,16 @@ Try two routes. **Reload the page** before each attempt: starting another night 
 - Sneak toward the Service corridor and into Storage. Hold E at the valve. If the Listener comes close, you can turn to watch it without moving your feet. Even sneaking makes noise at close range.
 - Run for the hollow tree in the Great Hall and press E as soon as the hiding prompt appears. Wait for the search to pass, then press E again to get out. The flashlight switches off when you hide; press F outside if you want it back. The pipe still needs fixing.
 
+### Try the hollow tree with controllers
+
+Use the same address and choose **Enter VR** at the title. Start with either trigger. The left stick moves you; click it while moving to sprint, and let it return to centre to stop running. Turn with the right stick. These sticks stay the same when you swap the flashlight hand.
+
+1. Press X to check the tablet (A if the flashlight is in your left hand). Lower it with the same button. Walk through the Lobby into the Great Hall. When the Listener closes in, back away, run around the pier and face the split in the hollow tree.
+2. Look down at the cloth. With the flashlight in your right hand, reach across to the upright bar on the **right** of the cloth with your empty **left** hand. Squeeze the side grip there and slide the bar **20 cm left**. With your right hand free, start on the left and slide right. Squeezing alone won't hide you.
+3. Once inside, let go. Wait for the search to pass. Find the new bar just below eye level, squeeze again and slide **15 cm** toward that hand's side. Keeping the original grip squeezed won't get you out. The pipe is still broken.
+
+Other hiding places use the **side grip** too. Pull a door toward you to enter and push it away to leave. Slide a cloth across its opening. For a bare bar, a fresh squeeze is enough. If you’re carrying an object, use that hand’s trigger on the edge instead of the grip. The movement stays the same.
+
 ## Rebuild the balance test
 
 The browser does not need the distance table. To run the separate rules simulation, regenerate that local file first:
