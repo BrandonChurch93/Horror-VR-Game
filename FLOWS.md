@@ -8243,3 +8243,48 @@ node tools/lib/plug-slip-stills.mjs check "$GAME" "$OLD" "$NEW" out/work/proof32
 ```
 
 For a new destination only, run `write` between `pairs` and `check`. All three commands are offline. Keep each recording, its JPEGs and the composition manifest together. The historical left recording is checked by exact archive digest plus a full rules replay, not by accepting an arbitrary file without a success flag. The [Storage observations](kit/mail/lead-1037-plug.md#storage-valve) are independent of these six runs.
+
+## Storage escape after the pipe repair
+
+R539–541. [What happened and what the two eyes saw](kit/mail/lead-1038-storage.md). This is a regression test, not a change to the game. The two pace choices are paired within each night. The two nights have different starts and must not be treated as a single pursuit.
+
+Use the game at `351966c327fef760e57dac79214752362a14ee46`, tree `d7c5733a93896f4e1a4e22f95bde148f14ea9ed2`, with the seven `tools/lib/storage-cover-*.mjs` files from records 361. Use its locked packages, generated navigation data and tracked Play assets. The packager checks for game changes, labels the executable with the game revision and builds in memory. Use Chromium 159.0.8154.6 with the same SwiftShader and emulator for the whole set. These draws are not Quest performance measurements.
+
+### Replay the evidence first
+
+From the repository root, use a single managed job slot. Set these four directories to the existing recordings. Supply a new JSON destination directly in `out/work` for the result. Do not overwrite the existing report. With the original paths:
+
+```sh
+D=out/work
+L1=$D/cover420-lamp-full
+L2=$D/cover420-lamp-sneak
+E1=$D/cover420-listener-run
+E2=$D/cover420-listener-sneak
+A=$D/recheck-storage.json
+node tools/lib/storage-cover-check.mjs "$A" "$L1" "$L2" "$E1" "$E2" &&
+node tools/lib/storage-cover-stills.mjs check "$A" "$D/proof330" "$L1" "$L2" "$E1" "$E2"
+```
+
+These checks use no browser. The original four archives produce report SHA-256 `940346eb2865ec1cffc669c7f86a2183affe7be799660845401ee3661a36074f`. The image check rebuilds the four sheets in memory and compares them with the existing JPEGs and index. If the sheets are missing, use `write` once with a new directory in place of `check` and its destination, then `check` that directory. The abandoned early run called `cover420-lamp-run` stops with a queued entry. It cannot substitute for `cover420-lamp-full`.
+
+### Record only missing visits
+
+For a clean reproduction choose unused real paths directly under `out/work`, not links. Run the planning command and only the missing visits, in order, one at a time, under the project's limits with `out/work/slot.lock/who.txt` present. Allow space for each folder and the report. Never recreate an intact visit to make a prettier outcome.
+
+```sh
+node tools/lib/storage-cover-plan.mjs
+node tools/lib/storage-cover-live.mjs lamp run "$L1"
+node tools/lib/storage-cover-live.mjs lamp sneak "$L2"
+node tools/lib/storage-cover-live.mjs listener run "$E1"
+node tools/lib/storage-cover-live.mjs listener sneak "$E2"
+```
+
+Use the same order for the comparison. Fresh transport files need not have the original compressed bytes. Require the game manifest `17f4244e75f2c6e877d071809705ee53b2139dea1abe6fcad278564ffef8e567`, the game code, request hashes, common input histories, rules replays, eye controls and catch or cover outcomes, not just similar pictures.
+
+### Controls and expected results
+
+Start at the title in the compiled game, sound off, Quest graphics. Feed ordinary flat movement commands to the wheel and enter emulated VR there. Keep the pause after lowering the tablet at 24 s on seed 2 and 66 s on seed 666. Keep the half-turn release, the still grip after retaking the wheel, the light switch-off and the smooth turn to face east. Do not set player or creature positions, skip the repair or force a chase.
+
+The intended stick path is 10.4 m east, 1.8 m south and 1.6 m east. Click the left stick once at full tilt for the run or use half tilt without clicking for the sneak. A catch can interrupt a leg. If the guard arrives, turn north and squeeze the left grip among the sheeted figures. The pulse precedes acceptance by the rules. Wait for actual entry, the hidden state and the end of the fade. On the quiet Listener run keep the grip closed, hold at the exit for four seconds, release, then squeeze again to leave.
+
+Expect two opposite pairs: the Lamplighter catches the sneak but loses the sprint; the Listener catches the sprint but loses the sneak. Check that the Listener is behind the head at contact, that the prompt fits before contact, and that the head appears in both eyes by lunge sample 10. The rack sightline experiment runs only in a separate Node simulation. No output of that experiment is substituted for browser footage.
