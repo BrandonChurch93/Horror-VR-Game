@@ -99,7 +99,7 @@ fault's place), the moment it starts, the sound of working on it (a loop while t
 | **J11** The cameras drop out (office) | | | | | | | |
 | `fault.J11` | 3 | loop | -14 | `fault` with job J11, every step it is broken | a quiet hiss, two falling beeps and a run of ticks every 3 s: the recorder complaining | `fault.J11` | stand-in |
 | `fault.J11.start` | 0.80 | hit | -14 | `fault starts` with job J11 | a burst of hiss and a falling square-wave sweep | left out | stand-in |
-| `fix.J11` | 2 | loop | -14 | `fixing` with job J11 (restart the recorder and wait for it to boot); quieter when `loud` is false | a band of noise, a faint hum and ticks: the recorder starting again | `fix.J11` | stand-in |
+| `fix.J11` | 2 | loop | -14 | `fixing` with job J11 (hold the recorder button until the timer ends); quieter when `loud` is false | a band of noise, a faint hum and ticks: the recorder starting again | `fix.J11` | stand-in |
 | `fault.J11.fixed` | 0.80 | hit | -14 | `fault fixed` with job J11 | three rising beeps | cut from `fix.J11` | stand-in |
 | **J12** A tap is left running (rest) | | | | | | | |
 | `fault.J12` | 3 | loop | -10 | `fault` with job J12, every step it is broken | two bands of noise and 26 small rising blips: water running into a basin | `fault.J12` | stand-in |
