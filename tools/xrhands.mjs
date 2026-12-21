@@ -324,9 +324,15 @@ try {
       const broke = (await night()).faults.map((f) => f.code);
       info.broke = broke;
       // the breaker first: with it out, the building is dark and no switch lights a room
+      // (R526, the lead's mail of Dec 21, 2026) What the board must say the fix is: the game's own table (things().faults), but
+      // at J11, the Security office's recorder, the sentence below, written here and not read off the game: no other words
+      // pass at J11, and a board that also has the map's old sentence does not pass.
+      const RECORDER = 'Hold the recorder button until the timer ends', RECORDER_WAS = 'Restart the recorder and wait for it to boot';
+      const fixSays = (f) => (f.code === 'J11' ? RECORDER : f.fix);
+      const fixSaid = (text, f) => text.includes(fixSays(f)) && !(f.code === 'J11' && text.includes(RECORDER_WAS));
       for (const f of [...T.faults].sort((p, q) => (q.code === 'J1') - (p.code === 'J1'))) {
         if (!broke.includes(f.code)) { done.job.push({ code: f.code, what: f.what, ok: false, why: 'it did not break in this night' }); continue; }
-        const s = await standFor(placesFor('job', f.code, f.x, f.z, f.node), f.x, f.z, (q) => q.game.focus?.kind === 'job' && (f.code === 'J1' && N.fix?.jobs?.J1 ? liftLine(q.game.prompt, q.settings?.light) : q.game.prompt.includes(f.fix)));
+        const s = await standFor(placesFor('job', f.code, f.x, f.z, f.node), f.x, f.z, (q) => q.game.focus?.kind === 'job' && (f.code === 'J1' && N.fix?.jobs?.J1 ? liftLine(q.game.prompt, q.settings?.light) : fixSaid(q.game.prompt, f)));
         if (!s) { done.job.push({ code: f.code, what: f.what, ok: false, why: 'no place found from which the game takes it as the thing in front' }); continue; }
         if (N.fix?.jobs?.[f.code]) {
           // A fault the hand does itself (src/xr/fix.js): no trigger. The left hand goes to the piece as it is drawn and does what the
@@ -342,7 +348,7 @@ try {
             return { ...g, told: (await window.__t.waitHeard(from, { what: ['fault fixed'], key: 'job', val: code }, 60)).got };
           }, [f.code, 20, PER, from]);
           tell(`${f.code} fixed by the hand itself: ${got.fixed}`);
-          done.job.push({ code: f.code, what: f.what, secs: got.secs, ok: got.fixed && !!got.told && Math.hypot(got.end.game.x - s.game.x, got.end.game.z - s.game.z) < 1e-6 && (f.code === 'J1' ? liftLine(said, s.settings?.light) : said.includes(f.fix)) && got.end.game.holding < 0, board: said, fixed: got.fixed, told: !!got.told,
+          done.job.push({ code: f.code, what: f.what, secs: got.secs, ok: got.fixed && !!got.told && Math.hypot(got.end.game.x - s.game.x, got.end.game.z - s.game.z) < 1e-6 && (f.code === 'J1' ? liftLine(said, s.settings?.light) : fixSaid(said, f)) && got.end.game.holding < 0, board: said, fixed: got.fixed, told: !!got.told,
             byHand: N.fix.jobs[f.code].kind, took: got.took, out: got.out, far: got.far, nth: 1, bodyFar: Math.hypot(f.x - s.game.x, f.z - s.game.z), stood: [r(s.game.x), r(s.game.z)] });
           continue;
         }
@@ -361,7 +367,7 @@ try {
           return { secs, fixed, end, told: (await window.__t.waitHeard(from, { what: ['fault fixed'], key: 'job', val: code }, 60)).got };
         }, [f.code, 20, Math.max(PER, 30), PER, from]);
         tell(`${f.code} fixed: ${fixed}`);
-        done.job.push({ code: f.code, what: f.what, secs, ok: fixed && !!told && Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z) < 1e-6 && said.includes(f.fix), board: said, fixed, told: !!told, out: hand.out, far: hand.far, nth: hand.nth, bodyFar: hand.bodyFar, stood: [r(s.game.x), r(s.game.z)] });
+        done.job.push({ code: f.code, what: f.what, secs, ok: fixed && !!told && Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z) < 1e-6 && fixSaid(said, f), board: said, fixed, told: !!told, out: hand.out, far: hand.far, nth: hand.nth, bodyFar: hand.bodyFar, stood: [r(s.game.x), r(s.game.z)] });
       }
 
       // ---- the light switches: the left trigger with the hand at it. What the board promises is what the rules must then do ----
