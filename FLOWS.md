@@ -7054,3 +7054,48 @@ Keep `observations.json.gz`, `visit.json.gz`, the lossless WebP pictures, their 
 Report the two-eye difference separately from contrast. Count a 4 × 4 cell only if the absolute difference in average luminance is greater than 12. The existing screen check requires at least 12 such cells with mean difference at least 16, per eye. Count a stereo pass only when both pass at the same sample. Do not infer continuous visibility between samples. Compare board crossings with the actual photographs: a missing corner is not necessarily a missing letter.
 
 For the outside instruction, use the 21 poses from `van-right-edges.mjs`. From the placement at 3417, compare the current head with the head at the last placement, not with the previous packet. Reposition the board only when the absolute wrapped yaw difference exceeds 35° or the horizontal distance exceeds 0.4 m. The resets on the recorded turn are 3438 and 3453. The inclusive range 3423–3462 contains 15 saved poses, not 40 rendered frames. The VR loop can advance several rule steps before drawing one board. Treat any interpolation or denser schedule as a separate experiment. Compare the recorded strokes as well as the projected corners in each eye.
+
+## Check the van instruction while approaching on foot
+
+Use the [R495 comparison](kit/mail/lead-1009-van-entry.md) to distinguish a missing corner, a bright stroke at an edge and an actually cut word. It concerns the outside instruction, not the fixed viewing gap or the exit board under the van. The accepted game remains on the original outside threshold. These are emulated views and do not settle readability on a headset.
+
+The two tests use different controller histories. Compare within each pair only. The sprint reuses the [closed right glance](#read-the-closed-van-visits) rather than a new control. The sidestep requires two separate visits. The [stick and head inputs](tools/lib/van-side-route.mjs) reproduce the first 219 controller packets, look down, run sideways for five single steps, stop for one and turn right in 2.5° increments. They contain no extra squeeze. If the Listener catches the player, keep the actual interruption, subsequent catch, blackout and title. The list of requested photographs is not a count of successful photographs.
+
+```sh
+game=out/work/trial390
+original=out/work/right-new
+trial=out/work/entry12
+side=out/work/side-35
+changed=out/work/side-12
+node tools/lib/van-side-route.mjs
+# Rebuild check only, with the pinned inputs, before any new visit:
+node tools/lib/van-entry-build.mjs "$game"
+# Historical commands, NOT instructions to repeat a finished visit.
+# van12:   node tools/lib/van-entry-live.mjs "$game" "$original" "$trial"
+# sweep35: node tools/lib/van-entry-live.mjs --side 35 "$game" "$original" "$side"
+# sweep12: node tools/lib/van-entry-live.mjs --side 12 "$game" "$original" "$changed"
+```
+
+Use the same isolated 130-file package as R494 and the same browser, headset driver and software renderer. The [in-memory build](tools/lib/van-entry-build.mjs) verifies the public files, the two exact source versions, the unchanged build stamp and that only the threshold in the executable and its filename in the HTML differ. The optional fourth argument to the sprint recorder is the VR owner's uncommitted source file for a byte check. It is not needed to reconstruct the test. Do not edit the running game, publish the trial or substitute a new release.
+
+Only use a fresh output directory for a new test under the numbered, exclusive lead slot. Require more than 2,117,696 KiB free at launch and more than 2,101,248 throughout. Keep the original observations, visit, WebP images, XOR files and all exits. Never use JPEG pixels for geometry, colour or exposure tests.
+
+### Read both van approaches
+
+```sh
+node tools/lib/van-entry-read.mjs "$game" "$original" "$trial"
+node tools/lib/van-entry-pair.mjs "$game" "$original" "$trial"
+node tools/lib/van-side-read.mjs "$game" "$original" "$side" 35
+node tools/lib/van-side-read.mjs "$game" "$original" "$changed" 12
+node tools/lib/van-side-pair.mjs "$game" "$original" "$side" "$changed"
+node tools/lib/van-entry-test.mjs "$game" "$original" "$trial" "$side" "$changed"
+node tools/lib/van-entry-plates.mjs "$original" "$trial" "$side" "$changed" read out/work/proof301
+```
+
+The [field reader](tools/lib/van-entry-field.mjs) projects the four corners for each eye at each saved pose. It checks resets against the last placement, not the preceding draw. It projects the old and new centres at the same new head pose to measure a jump without counting head motion. Its bright-pixel test looks for all three channels at 109 or higher inside the projected bounds. This is neither OCR nor a glove silhouette. Inspect the original rasters. Only compare a grip point where that point is inside the eye.
+
+For the Listener, subtract the omitted view from the normal view separately for every pixel and colour channel in each eye. Require a byte-identical restoration. The [paired reader](tools/lib/van-side-pair.mjs) compares the signed differences, both across the entire picture and inside the saved head rays, then checks the projected bounds of the moving text separately. A changed board with no Listener contribution does not test obstruction. Report shared steps, not an inference about the rest of the night.
+
+The last sound the rules select is not a measurement of audio output. The side reader also feeds only the recorded step events into the [normal cue table](src/audio/table.js), with a log in place of the sound engine. Compare the nominal strike time to the rules contact, not to the first photographed lunge. Count the terminal batch once even though [the night stops](src/sim/night.js) before advancing its counter. Keep the separate [mixed-pace failure](kit/mail/lead-925-listener-memory.md) open.
+
+Use the [negative controls](tools/lib/van-entry-test.mjs) on disposable copies only. Keep the sprint's failed strict comparison: packet zero used different drawing states for the gloves at the title. The bounded comparison checks the hashes of both recordings and both normalized first packets, permits only those drawing values and requires the next title pose and all gameplay to agree outside the measured board change. Do not discard a packet or transfer that exception to another recording. Use the sheet generator in `read` mode for existing pictures. The original `write` operation used a new directory for the whole set. Never reuse a delivery name.
