@@ -290,6 +290,9 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // R326 (R301): a fault of the table `fix.jobs` is one the hand fixes itself, at the piece, with no button held. The night's
     // prompt for it is then the map's own fix words and the seconds left
     byHand: fix ? (code) => fix.byHand(code) : undefined,
+    // R517: of a fault with two buttons in turn (J10), which one the count is in at the count the night gives (`done`: the
+    // share of the fault's seconds that is paid): 0 or 1, as the ring shows it. null: not known, and nothing is guessed
+    handPart: fix ? (code, done) => fix.handPart(code, done) : undefined,
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
     // (R432, a trial) The game calls this at a night's start and also when it gives this source the body in a night that is
     // on (src/game/game.js, setSource: the first picture of a session). A letting-go that waits (`hung`) is dropped with a
