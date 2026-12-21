@@ -284,7 +284,8 @@ export function installXR(o) {
       else if (!held) clock.feed(dt, step1);
       // the game's own picture of this instant: the creatures, the things, the tablet's camera picture, the page's words.
       // (The tablet draws a camera's picture in there: the game itself keeps the headset's eyes out of that one drawing, R29.)
-      const v = G.frame(clock.alpha);
+      // (R507: nor the headset's prompt of the picture before: words.js leaves its board out of that drawing and puts it back at once)
+      const v = words.offCamera(() => G.frame(clock.alpha));
       flatView = v;
       if (stoodAt) { const c = G.creatures.rigs[stoodAt.who].root; c.position.x = stoodAt.x; c.position.z = stoodAt.z; c.rotation.y = stoodAt.yaw; c.visible = true; }   // the check's door `stand`
       const ph = G.phase;
