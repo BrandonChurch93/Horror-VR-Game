@@ -31,7 +31,7 @@ eq([hz,per,walk.end,ruleCount,h.code,h.kind,XR.way.inside.push],[60,15,13186,880
 // Re-running fewer marked views changes draw indices and the global
 // clock origin. It must not change the game, the relative time, the
 // previously accepted inputs, AI, or what was drawn for the guard.
-function prefix(v,through){
+export function prefix(v,through){
   const rows=v.log.slice(0,through).map((r,j)=>{
     const d=v.displays[j];
     return [r.clock-v.log[2].clock,r.i,r.controls,r.game,r.rule,r.phase,r.player,r.faults,
@@ -67,7 +67,7 @@ async function replay(v,p){
 
 // Check the player-facing paper against the actual job, not a camera
 // image that might have been made earlier. Geometry is not legibility.
-function paper(v,p){
+export function paper(v,p){
   const tail=v.log.slice(walk.timeline.length),lift=tail.filter(r=>r.game.tablet);
   const jobs=v.beats.flatMap(b=>b.events.filter(e=>e.type==='break').map(e=>[b.step,b.witness.t,e.job]));
   eq(jobs,[[2145,35.75,'J7'],[17025,283.75,'J4']]);
@@ -119,7 +119,7 @@ function paper(v,p){
   return {jobs,wake,readings,lowering,sounds};
 }
 
-function gripAndFeet(v,p){
+export function gripAndFeet(v,p){
   const {mode,press,push,leave,ready,release,end}=p,opens=mode==='push',holds=mode!=='open';
   const kicks=[],samples=[],floor=stopAtCase();
   const at=k=>pick(v,k),start=at(press).cur;

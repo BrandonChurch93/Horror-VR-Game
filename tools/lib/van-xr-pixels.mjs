@@ -79,10 +79,14 @@ export function score(normal,removed,repeated,n,head,rays){
   });
 }
 
-export async function examine(v,dir){
+export async function examine(v,dir,subject='listener',source){
+  assert(subject==='statue'||subject==='listener');
+  assert(source===undefined||source instanceof Map);
+  const index=subject==='statue'?0:2;
   const n=v.eye,files=new Set(['observations.json.gz','visit.json.gz']);
   const get=f=>{
     assert(!files.has(f));files.add(f);
+    if(source){assert(source.has(f));return source.get(f);}
     const path=join(dir,f);eq(realpathSync(path),resolve(path));
     assert(lstatSync(path).isFile());return read(path);
   };
@@ -105,12 +109,12 @@ export async function examine(v,dir){
     const black=normal.every(v=>v===0);
     if(r.caught?.black)assert(black,'a lit frame after the catch cut');
     const eyes=compare?score(normal,removed,repeat,n,s.head,r.rays):null;
-    const a=r.actors?.[2],p=r.figures?.[2];
-    if(compare)eq(a.id,'listener');
+    const a=r.actors?.[index],p=r.figures?.[index];
+    if(compare)eq(a.id,subject);
     out.push({label:s.label,phase:r.phase,body:r.game.phase,clock:r.clock,step:r.game.steps,
       catchStep:r.catch?.steps,t:r.t,offered:r.cur?.code,words:r.lines,hidden:r.player?.hidden,
       actor:a?.mode,drawn:p?.shown,at:p?.at,cut:r.veil.cut,black,eyes,rgb:s.frames[0].image.rgb});
   }
-  eq([...files].sort(),readdirSync(dir).sort());
+  eq([...files].sort(),(source?[...source.keys()]:readdirSync(dir)).sort());
   return out;
 }

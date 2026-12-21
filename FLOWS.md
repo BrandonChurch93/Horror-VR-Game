@@ -7775,3 +7775,52 @@ node tools/lib/amphora-return.mjs "$walk" out/work/record407-pipe-short out/work
 The short push differs only at the last held position. The open hand differs from the full push only at the grip button. Verify the new fault on the real tablet, the edge, the exit and both eyes before crediting this continuation. After leaving, one second of forward input should stop short of a metre at the mummy case. Check the floor grid, not a distance inferred from the stick setting.
 
 The three recorded approaches from the mummy case to Storage can be verified without drawing with `node tools/lib/amphora-aisle.mjs`. It rebuilds the planner's controller packets from the same nine floor cells and matches the saved plan hashes before testing outcomes. All three guards were caught. Keep these controls; they are not a solution, footage or a request for another attempt. [R513](kit/mail/lead-1025-amphora.md#the-route-to-storage) records the results.
+
+## Getting out of the sarcophagus and holding the Statue in the beam
+
+[Lead 1026](kit/mail/lead-1026-beam.md) separates three questions. Can the guard see the alert and get out? Does a lower viewing slot help? Can the guard buy enough time with the flashlight to get past the Statue? No game settings change. Use the accepted game a0bdaf5e1c4c3d09959a642442c97397a31e004d and its dependencies. The outputs below are local evidence, not files needed to play. Work in the repo root. Each expensive command gets its own timed slot. Read the saved runs before considering a new recording.
+
+### Read the three hand exits
+
+```sh
+w=out/work
+walk="$w/amphora407-slow"
+short="$w/record407-pipe-short"
+push="$w/record407-pipe-push"
+open="$w/record407-pipe-open"
+node tools/lib/amphora-return.mjs "$walk" "$short" "$push" "$open"
+node tools/lib/amphora-strip.mjs "$push"
+node tools/lib/amphora-grip.mjs "$short" "$push" "$open"
+node tools/lib/amphora-exit.mjs "$walk" "$short" "$push" "$open"
+node tools/lib/amphora-exit-negatives.mjs "$walk" "$short" "$push" "$open"
+node tools/lib/amphora-exit-plates.mjs "$walk" "$short" "$push" "$open" read "$w/proof318"
+```
+
+The preceding recipe gives the title-to-cover walk and the three continued visits. If recreating the sheets, substitute `write` and a new empty destination for `read` and the existing destination. Never replace a master or a linked file. Step 17,056 is deliberately in the sheet: the tablet is on, but the alert is still behind the lower edge of the opening. Do not turn a count of green pixels into a reading test. At step 17,245 check the bar against the actual open hand, not a mask painted over the picture. Keep the three attempted advances against the case in the movement check.
+
+### Check the rejected H17 layouts
+
+```sh
+node tools/lib/amphora-lip.mjs "$walk" "$push"
+node tools/lib/amphora-lip.mjs "$walk" "$push" "$w/owner408-lip" "$w/owner408-liprgb"
+```
+
+The first command projects an upper board at every recorded hidden pose. The second also reads the three preserved stereo captures of the lower edge trial. The last two arguments must come from the rejected trial, not from the game or a recreated head pose. The comparison fails on different control packets, rules, head runs, or restoration bytes. Neither layout is selected.
+
+### Reproduce the flashlight test
+
+```sh
+node tools/lib/amphora-defend.mjs
+node tools/lib/amphora-motion.mjs
+. out/work/sources408.sh
+node tools/lib/amphora-duel.mjs "$push" "$ward" "$dark" --challenge
+node tools/lib/amphora-exit-plates.mjs --defence "$push" "$ward" "$dark" "$w/proof318" read "$w/proof318beam"
+```
+
+On the recording machine the private path list verifies both original archives. Elsewhere, instead of sourcing it, set `ward` and `dark` to the complete `hand408-statue-ward.tar.gz` and `sound408-statue-dark.tar.gz` from the [inventory](kit/mail/lead-1026-beam.md#verification-and-recovery) or their complete recording directories. Keep `w` and `push` as above. The small `record408-statue-*` caches omit unselected frames and are not sufficient. The last command requires the three original pictures and their record. Use `write` and a new empty folder only to make a missing sheet. The fourth picture shows one shared instant, then the catch in the beam run.
+
+The first two commands require no recordings. `amphora-poses.json` stores the three fixed controller suffixes from the night builder, compressed by repeated pose. `amphora-defend.mjs` restores the original floats and requires exact packet hashes after the 1,057-packet R511 prefix. `ward` and `dark` differ only at two right-trigger samples, the second after the dark guard is caught. `withdraw` is an existing offline control only. Never add an extra route to replace a loss.
+
+`amphora-beam.mjs` uses the place at the start of each rule decision. `amphora-motion.mjs` independently traces the session at every body step, including what happens to a part-traversed link on a reversal. `amphora-duel.mjs` reads the two compiled-game recordings. It checks inputs, control timing, saved displays, an independent replay, the Statue in and out of the image at the same instant, black and the title. The drawing position is compared before the catch, not against the hand-animated lunge after it. Compare the two Visibility rows by hold, using only actual saved views. Never infer that the Statue was visible because the beam stopped it. The challenge changes copies in memory only.
+
+Only if missing, create a new visit through `node tools/lib/amphora-defend.mjs ward out/work/r514-statue-ward` inside an exclusive `xrWard` slot; use `dark`, `r514-statue-dark` and `xrDark` together for its control. Supply those new directories to the reader. The capture uses `amphora-live.mjs` with the original fixed browser, IWER and renderer. Never compare a new renderer against an old picture as if it were a matched test. Do not use the isolated H17 or navigation experiments as the game.

@@ -30,12 +30,19 @@ eq([h.code,h.entry,h.ex,h.ey,a.code,b.code,a.shards,XR.way.pull],
   ['H17','noisy',...goal,'N22','N23',0,.2]);
 
 export function delivery(v,p){
+  eq(v.interruption,null);
+  return transport(v,p);
+}
+
+// R514 may end in a real catch. Packets() verifies that interruption
+// and the whole return to the title; retain the no-catch rule for R509.
+export function transport(v,p){
   eq([v.summary,v.mode,v.script,v.query,v.eye],[target,p.mode,target.js,p.query,320]);
   eq([v.version,v.device,v.iwer],['159.0.8154.6','Meta Quest 3',driver]);
   eq(sha(read('node_modules/iwer/build/iwer.min.js')),driver);
   eq(JSON.parse(read('node_modules/iwer/package.json')).version,'2.9.2');
   assert(v.card.includes('SwiftShader'));
-  eq([v.errors,v.failed,v.blocked,v.stop,v.interruption],[[],[],[],null,null]);
+  eq([v.errors,v.failed,v.blocked,v.stop],[[],[],[],null]);
   eq([hash(p.payload.rows),v.commands,v.program],[p.commands,p.commands,sha(scriptFor(p.payload))]);
   const seen=new Map();
   for(const r of v.requests){
