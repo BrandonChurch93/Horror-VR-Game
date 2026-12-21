@@ -72,6 +72,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     // the clock strikes at 1, 2, 3, 4 and 5 AM (6 AM is `dawn`)
     const hour = Math.floor(t / (cfg.night / HOURS)); if (hour > hourSeen && hour < HOURS) { hourSeen = hour; out.push({ what: 'hour', hour }); }
     night.C.forEach((c, i) => { const u = night.stingUntil[i]; if (u > t && u !== stingSeen[i]) { stingSeen[i] = u; out.push({ what: 'sting', who: c.id }); } });
+    for (const e of told) if (e.type === 'sting') out.push({ what: 'sting', who: e.who });      // R441: the sting of a hunt that began as a search for some other sound, told once by the rules (night.js, listenerStep)
     for (const c of night.C) if (c.awake) { const [x, z] = night.posOf(c); out.push({ what: 'creature', who: c.id, mode: c.mode, still: c.i === 0 && c.lit, x: +x.toFixed(2), z: +z.toFixed(2), far: +c.eP.toFixed(2) }); }
     for (const e of night.sounds) {
       if (e.self && (e.what === 'sneak' || e.what === 'walk' || e.what === 'run')) out.push({ what: 'steps', pace: e.what, x: +b.x.toFixed(2), z: +b.z.toFixed(2), wet: !!(night.F.water && night.F.water.includes(nav.room[P.node])) });

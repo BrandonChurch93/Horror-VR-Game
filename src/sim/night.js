@@ -296,7 +296,12 @@ function createSim(W) {
       if (best) {
         if (best.byPlayer) { c.heardAt = st.t; c.heardHide = best.hide; }
         if (events && (!c.lastHeardLog || st.t - c.lastHeardLog >= 1)) { c.lastHeardLog = st.t; log('heard', { what: best.what || (best.loud ? 'loud' : 'faint'), r: +(best.r * hk).toFixed(1), from: +(best.self ? c.dP : dist(c.node, best.node)).toFixed(1) }); }
-        if (!HUNT[c.mode]) startEp(c, best.byPlayer); else if (best.byPlayer && c.ep && !c.ep.player) { c.ep.player = true; M.chases[c.i]++; }
+        if (!HUNT[c.mode]) startEp(c, best.byPlayer); else if (best.byPlayer && c.ep && !c.ep.player) { c.ep.player = true; M.chases[c.i]++;
+          // R441 (the lead, Dec 20, 2026): a search for some other sound (a thrown thing) that turns to the guard is a hunt of the
+          // guard from here on, and the game is told so once, as it is of a hunt that starts from patrol: the hunt, and the sting if
+          // the guard is within the sting's range (startEp's own test, before this step's move). For the game only (tell): the
+          // night's record, the scripted player's senses (bs.sting), the episode and every clock are as they were.
+          tell('hunt', { who: c.id }); if (cfg.sting > 0 && c.dP <= cfg.sting * (F.pa ? cfg.noise.paMusic : 1)) tell('sting', { who: c.id }); }
         const wasLoud = c.mode === 'hunt' && c.loud;
         c.mode = 'hunt'; c.loud = (best.loud && !best.steady) || wasLoud;
         c.last = best.loud ? best.node : randomNear(best.node, Math.min(3, 0.15 * dist(c.node, best.node)));
