@@ -7428,3 +7428,41 @@ node tools/lib/wrist-live.mjs after J12 7a089a16c0e757d29a39eb2f8df902109ee341c2
 ```
 
 For a missing original use `before` with game `06c7a543af1f1e006b6d9faf4119502c331e39dc`, tree `b282b297cc523b4ab1e8764d25bb491936085e28`, manifest `547d2feb06475c5b9e342dc61aeef606e9ff27ea5ac547522fc3ddb0ef53b239` and a different new directory. The executable asserts this identity. Preserve failed visits. Do not relabel an old game as a new visit, regenerate a finished recording, set a creature position, force a repair or create a second renderer. No sound playback or physical hardware timing is tested.
+
+## From the tap to the middle stall
+
+[R502: why the later entry was seen](kit/mail/lead-1018-tap-cover.md). This completes the compiled tap comparison left open by the preceding entry. The previous recovery example is not a request to record it again.
+
+In the Restrooms, crouch by the basin. Grab the handle with the left hand. Squeezing eight times without turning should leave the tap running. Turn the wrist to finish. On another visit, turn continuously, switch the flashlight off, stand and back away. Step sideways, turn toward the middle stall, reach for the pull and draw it 20 cm toward you. The view closes briefly while you move into cover. Do not treat a pull as proof of safety. On a separate run, open the hand halfway through the turn at the tap and take it again at the same angle. Watch for the Statue on the way to cover. This is a timing comparison on one patrol, not a general rule that releasing the grip attracts a creature.
+
+### Replay from a checkout
+
+Use the locked dependencies and the product in `7a089a16c0e757d29a39eb2f8df902109ee341c2` or identical product files with these QA tools. No browser or prior recording is needed for the two commands here. The [controller route](tools/lib/tap-cover-route.mjs) uses seed 32 and starts at the title. [The replay](tools/lib/tap-cover-replay.mjs) uses the actual room models, controls, movement and rules. Compare the two turns with a hold of the same duration and with a retake followed by a one-metre sprint. These runs compute outcomes, not pixels, player perception, headset speed or comfort.
+
+```sh
+node tools/lib/tap-cover-route.mjs
+node tools/lib/tap-cover-replay.mjs
+```
+
+### Check the recorded eyes
+
+These are local evidence paths. Complete visits are not in a fresh checkout. Read them without opening a browser. The [reader](tools/lib/tap-cover-read.mjs) checks the planned and actual input, interrupted rows, network, displays, stereo samples, grip, pull, passage into cover and knowledge of the Statue. The [comparison](tools/lib/tap-cover-pair.mjs) separates the original and corrected stationary attempts from the two escape attempts on the correction.
+
+```sh
+w=out/work
+old="$w/wrist399-J12-before"; new="$w/wrist400-J12-after"
+fast="$w/cover400-turn"; late="$w/cover400-retake"
+node tools/lib/wrist-read.mjs J12 "$old" "$new"
+node tools/lib/wrist-match.mjs J12 "$new"
+node tools/lib/tap-cover-read.mjs turn "$fast" "$w/early381"
+node tools/lib/tap-cover-read.mjs retake "$late"
+node tools/lib/tap-cover-replay.mjs "$fast" "$late"
+node tools/lib/tap-cover-pair.mjs "$old" "$new" "$fast" "$late" "$w/early381"
+node tools/lib/tap-cover-plates.mjs read "$w/proof310" 955 "$old" "$new" "$fast" "$late"
+```
+
+The last argument to the pair check and to the single turn check is optional. Omit it if the earlier control pictures are missing. That removes the old normal, Statue-omitted and restored comparison. It does not turn the current head projection into a visibility result. Require the original input, renderer, camera, step, actor states and both full RGB buffers to agree before carrying over a difference measurement. Do not transfer it to the later route. [The picture builder](tools/lib/tap-cover-plates.mjs) uses only unmasked pictures and writes captions outside both eye images. Use `write` instead of `read` only to make a new set at a new path with unused numbers.
+
+### Missing recordings only
+
+The [two-route recorder](tools/lib/tap-cover-live.mjs) checks game `7a089a16c0e757d29a39eb2f8df902109ee341c2`, tree `0bc1631a963eab7b72b0033f3c5aec4b1aa43ccb`, package `3c754cf641f01f39f820662708889a363dd4b06b80409726c59ea8774bbac95c`. For an absent turn or retake, run `node tools/lib/tap-cover-live.mjs turn out/work/NEW_TURN` or `node tools/lib/tap-cover-live.mjs retake out/work/NEW_RETAKE`, respectively, under the lead's single recorded slot called `xrCoverTurn` or `xrCoverRetake`. Use a new direct child of `out/work`. For the missing stationary control only, use the preceding section: original manifest `547d2feb06475c5b9e342dc61aeef606e9ff27ea5ac547522fc3ddb0ef53b239`, corrected manifest `3c754cf641f01f39f820662708889a363dd4b06b80409726c59ea8774bbac95c`. Use Chromium 159.0.8154.6, SwiftShader and IWER 2.9.2 for the matched comparison. Require more than 2,117,696 KiB free before starting a browser, more than 2,101,248 throughout. Keep failed observations and all working recordings intact. No state injection, skipped alarms, replacement patrol or new sound.

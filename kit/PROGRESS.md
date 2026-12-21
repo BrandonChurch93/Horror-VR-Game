@@ -315,6 +315,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 20, status 309, job 399. MEASURED: rough Phase 5, [turning the gallery latch, Workshop dial and Restrooms tap](mail/lead-1017-wrists.md). The original game accepted four, eight and eight squeezes without turning. In 7a089a16 repeated still grips can start but cannot finish these three scripted repairs. Confirmed in compiled emulated VR for the latch and dial. Corrected compiled tap next. No phase end, freeze or publication.
 
+- Dec 20, status 310, job 400. MEASURED: rough Phase 5 [turn the tap and reach the stall](mail/lead-1018-tap-cover.md). Eight repeated squeezes of the still controller no longer finish the tap. The guard got into cover unseen after an uninterrupted turn. Taking the handle again halfway through cost a quarter second on this route. The Statue saw the later entry and caught the guard inside. No game change, phase end, freeze or publication.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -1232,6 +1234,12 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - MEASURED: [952–954](mail/lead-1017-wrists.md#what-the-pictures-show). Both eyes, complete, enlarged twice. Before and after at the Gallery window and the Workshop panel. The third is explicitly the original tap. All nine full-width bands, phone reductions and the signed copies checked. In 952 the latch sits diagonally after the four grips. The instruction is low and tilted against the blue window. In 953 the words cross the red panel light and disappear as it turns green. In 954 the red warning floods the basin at the first squeeze. The beam is below the sink and the tap is hard to see in front of the green light. At phone size the lights are easier to read than the small in-game prompts.
 - MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) attached again unchanged. Silent, 26 s, 960 × 540 at 30 fps, flashing light at 13–14.5 s. Signed b02feb039a95ebc21be4eed5d355a1c75818f4e077695d059ba774420f016818, recovery fd1dded419deffdc5b964ae157f7eb7cd96db673d4db3696f545caa47bcc1448. No new film.
 
+- Dec 20, job 400. MEASURED: [Horror VR Game - 955 - Eight still grips at the tap before and after the fix and a real turn in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%20955%20-%20Eight%20still%20grips%20at%20the%20tap%20before%20and%20after%20the%20fix%20and%20a%20real%20turn%20in%20emulated%20VR%20-%201280x2100.jpg). 156,059 bytes. SHA-256 f78bacf8ca36563603e30fd49b4d97d7a5f442ba8bd0dcd6cbe71ed3441e861a.
+- Dec 20, job 400. MEASURED: [Horror VR Game - 956 - Taking the tap again then turning toward the middle stall and pulling the door in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%20956%20-%20Taking%20the%20tap%20again%20then%20turning%20toward%20the%20middle%20stall%20and%20pulling%20the%20door%20in%20emulated%20VR%20-%201280x2100.jpg). 172,718 bytes. SHA-256 33e87b1b0dfb08493e4c8842f4b78a682fa1b3e40efec808aaa17470c8a5b4aa.
+- Dec 20, job 400. MEASURED: [Horror VR Game - 957 - The Statue stand-in passing the stall and catching the guard after a later entry in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%20957%20-%20The%20Statue%20stand-in%20passing%20the%20stall%20and%20catching%20the%20guard%20after%20a%20later%20entry%20in%20emulated%20VR%20-%201280x2100.jpg). 198,323 bytes. SHA-256 9ecfa264bc07629346fcc7be46d7100dd9b83be1aa88ce9c76e7570a40b27afc.
+- MEASURED: [955–957](mail/lead-1018-tap-cover.md#what-the-pictures-show). Unaltered exposure. Full stereo pairs at 2×. Reconstructed all nine bands. Inspected each complete image in three full-size pieces and at phone size. Checked the delivered files independently. In 955 the small orange and green signals are easier to see than the handle. In 956 the glove hides much of the tap. The Statue is a thin, dark figure in the doorway to the left of the stall instruction. The door looks like a plain grey slab. In 957 the passing body crosses the left edge of both views. At the catch a bright blank head fills most of each eye. The in-game words are tiny on a phone. This is not finished creature or room art.
+- MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) attached unchanged. Silent desktop, 26 s, 960 × 540 at 30 fps, flashing at 13–14.5 s. Delivered e31a41424b6e1fe333554a8713e5a75f24a0a31161574014a84eea73b4dc5468, recovery ebff73ca971f09461bc223d14e84e24b2fd502d831856799a0954a12f8f7b60a. Not the new VR run.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -1526,6 +1534,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 
 - Dec 20, status 309. MEASURED: 399markStatus at 11:14:10 PM MT. Quality paused until the whole rough game plays. 3.038 of 36 hours used, 32.962 left. Builder 4/10, Sculpture court, lowest and only scored unit of 30. No new quality round or score.
 
+- Dec 20, status 310. MEASURED: 400markStatus at 11:54:25 PM MT. Quality paused until the whole rough game plays. 3.038 of 36 hours used, 32.962 left. Builder 4/10, Sculpture court, lowest and only scored unit of 30. No new quality score.
+
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
@@ -1631,6 +1641,8 @@ Dec 20, job 397. MEASURED: rough Phase 5 [the key after regripping](mail/lead-10
 Dec 20, job 398. MEASURED: rough Phase 5 [restart from the night report](mail/lead-1016-beam.md#restart-results) corrected on 06c7a543. Phase 0 complete. Phase 1 deferred. Phase 2 at 16/17, Quest address still needs permission. Rough work in Phases 3–5 before quality. Single player. Darkness 3 provisional. No new public game address.
 
 Dec 20, job 399. MEASURED: rough Phase 5 [turns across grips](mail/lead-1017-wrists.md#the-game-change) on 7a089a16. Phase 0 complete. Phase 1 deferred. Phase 2 at 16/17, Quest address needs permission. Rough Phases 3–5 before quality. Darkness 3 provisional. Single player.
+
+Dec 20, job 400. MEASURED: rough Phase 5 [tap, escape and catch](mail/lead-1018-tap-cover.md#from-repair-to-cover) on 7a089a16. Phase 0 done. Phase 1 set aside. Phase 2 at 16/17, permission needed for a Quest address. Rough Phases 3–5 continue before quality. Provisional darkness 3. Single player.
 
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
@@ -1882,6 +1894,8 @@ Dec 17, 294. The quality passes for hands, tablet and title have not begun. Roug
 none yet
 
 ## Sound
+
+- Dec 20, job 400. MEASURED: ElevenLabs 0 of 0. No generation or mix. Each of four compiled observations requested a repair-complete sound when J12 cleared. No sound playback. The separate scripted sprint requested two run steps. Not a listen or closure of QA 14.
 
 - Dec 20, job 399. MEASURED: ElevenLabs 0 of 0. No generation or mix. The repaired alarm sent a fault-fixed request on the completion count in each of the five compiled visits. Playback disabled. This is not a listen or QA 14 closure.
 
@@ -2151,6 +2165,9 @@ none yet
 - Dec 18, 298. MEASURED: ElevenLabs 0 credits used of 0 authorized. No call, generation, mixing, film render or claim of hearing. The six-second J4 job still has loud=true; that is data, not a listening test.
 
 ## Workspace record
+
+- Dec 20, job 400. MEASURED: three browsers in order, corrected tap, continuous turn, retake. Free KiB at launch 2,122,096; 2,120,676; 2,118,112. Low samples 2,115,268; 2,113,836; 2,111,372. Minimum through tick 2,108,796 KiB. Require more than 2,117,696 KiB before a browser and more than 2,101,248 throughout.
+- MEASURED: [recovery](mail/lead-1018-tap-cover.md#verification-and-recovery). Verified 152 scratch JPEGs, 9 sets of identical immutable lossless WebP files and 426 retired scratch text records. Keep inspectJpeg400b/catalog.gz 02341bbcd28b22a06cdbab113addc8697d9973ed1b41145e242a6d943907ef23, share400.json 17320d38cc70aaa2120a00b3fc792b1fc8789380f71e06631c09346fdfa0f0ed, coldlog400.json.gz 7a77302f736aa62003f6744d8b69027e5268c5ea28f2dd97eed42059a3cfb9b8, their contents, codecs and tools. packdocs400.json ab06e5773271fbedaf305fa8085cf7da5181344540ff2f2c3e8a4c6ddbd6c622 only measured a plan. Check ready399.qa bf6cb470cfbd95b84f67d330ede18cbc7a824c79d8d84e73a8fe458ae6871474 and ready400.qa 4b811327d0d675ac14db7fea98ec2c719b890a7c6b6dfccc21da6dee73f771ec. No editing through links.
 
 - Dec 20, job 399. MEASURED: one renderer at a time: J8, J3 and J12 before, Film, smoke, browser client, J8 and J3 after. Free KiB at launch 2,127,472; 2,126,264; 2,125,164; 2,121,904; 2,121,896; 2,121,868; 2,121,124; 2,119,860. Low samples 2,121,072; 2,119,844; 2,106,524; 2,110,144; 2,109,844; 2,118,752; 2,114,716; 2,113,472. Minimum through tick 2,106,508 KiB. Require more than 2,117,696 at browser launch and more than 2,101,248 throughout.
 - MEASURED: [recovery](mail/lead-1017-wrists.md#verification-and-recovery). Checked 55 packed objects without changing refs. Only identical immutable scratch image data shared across paths. Preserved original bytes and decoded pixels. Keep packdocs399.json 3b2f33863a54735f14dc554285b339b581feb00a118bedacdf9d47b6fcdf66cf, share399.json fc9941089c7261296b0afc1af1331c356c0ad334c361ea1fa52b850ce3d49595, pairs399.json 22c4fbdade2e558df0c2ed59f27ddb659ddb75b6c9e9a1153259618d533f7924, ready398.qa a1b1c539fa23b77d2b0f3252da0c609d88cf7777a8c96e7e54a9dd7262f0cba4, accepted399.qa eea69eba0a38950e8f475740fbbe14df22291d3c0721ba16d5363ccf4559f9dc, ready399.qa bf6cb470cfbd95b84f67d330ede18cbc7a824c79d8d84e73a8fe458ae6871474 and earlier recovery notes. Do not edit through links.
@@ -2575,6 +2592,12 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 - Dec 18, 300. MEASURED: reserve strictly above 2,097,152 KiB at each slot start (out/work/jobs300.log). 300detach separated writable checks from the earlier trial. 300cold shared 77 byte-identical inactive local QA/data copies only, 41 groups of 118 files, 34,805,116 duplicate bytes. Rechecked every hash, size and inode. Never edit a linked copy in place. Preserve out/work/dormant300.json SHA-256 21a418271c10fee7f67429535bce340012f893ef9c6a9297928b255d02df239f and dormant300.mjs check/split. 300recover preserved 15 inactive inspection strips from five source sets, 5,187,979 original bytes, checked recovery; keep cacheviews209.mjs and cacheviews209/index.json SHA-256 98b51c5052d7993f2f84b7896367aec4e7b5c479fa62da346c32f6583966f7dd. Retain originals, git trees and all earlier recovery records.
 
 ## Tool record
+
+- Dec 20, job 400. MEASURED: Chromium 159.0.8154.6, IWER 2.9.2, SwiftShader. 130 files per recorded package. Before 547d2feb06475c5b9e342dc61aeef606e9ff27ea5ac547522fc3ddb0ef53b239, corrected 3c754cf641f01f39f820662708889a363dd4b06b80409726c59ea8774bbac95c. [Reproduction](../FLOWS.md#from-the-tap-to-the-middle-stall). Same renderer for the controlled comparison. No new GPU transfer attempt. Retain the following failed receipts.
+- Dec 20, job 400. MEASURED: 400equalPlan exit 1 (6d3383e212d2c6811bf0a801f2edfbedc5f3050f78ef8289b9cec2885c2b7608). Rejected active-looking timestamps on a plan for five old visits. No change from that attempt. Bounded the finished inputs by the verified job 399 tick, then checked stored hashes, lossless pixels and metadata before and after joining identical bytes.
+- Dec 20, job 400. MEASURED: 400snapshot exit 1 (c0ff09c0949a151fbca280dbdb8c81e8765773cb2ae2d16d2360c896341b587f). The older observation stores a different set of edge fields. The query tried to slice the absent cur field. Inspected its actual structure and kept that comparison separate from the new grip recorder.
+- Dec 20, job 400. MEASURED: 400previousRows exit 1 (fe2e8657ad3f9d562a350de1806b37974aec5a0014b880737cc15afc2d27b908). The new repair state has five additional grip fields on both the job and its part. Rechecked all 551 rows with the original fields required absent and new values required neutral before comparing common state and both eyes.
+- Dec 20, job 400. MEASURED: 400retakeProbe exit 1 (677fd735ae9f958cc6ed4823e2c06f6599498da5f6702032fd5c4dddca388998). The first reader required an exactly zero angle relative to the same grip. The observed residual was −7.951386691168162e−16 degrees. Required a finite magnitude below 1e−12 degrees for that relative angle only. The two hand positions, controller rotations, handle values and work counts still have to match exactly. Re-read the closed visit. No new game run.
 
 - Dec 20, job 399. MEASURED: Chromium 159.0.8154.6, IWER 2.9.2, SwiftShader. 130 files in each package. Before 547d2feb06475c5b9e342dc61aeef606e9ff27ea5ac547522fc3ddb0ef53b239, after 3c754cf641f01f39f820662708889a363dd4b06b80409726c59ea8774bbac95c. [Replay](../FLOWS.md#turning-the-tap-dial-and-latch). No comparison across different renderers or new GPU transfer attempt. Retained these failed checks:
 - Dec 20, job 399. MEASURED: 399inactiveStore exit 1 (ff1a6bf13d375678610e426c370e3d8e42bc88e50c3a8aef8399f2777d577f81). An inactive PNG archive listed its own working files. Kept the originals and checked a narrower input set.
@@ -3042,6 +3065,9 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 20, job 400. MEASURED: [two timing controls](mail/lead-1018-tap-cover.md#what-changed-the-outcome). In a replay, waiting without opening the hand for the same time also lost. Running the last metre after retaking the handle won. No adjustment to grip, chase, sound, sight, teleport, weather or balance. Keep this test separate from the last-count feedback.
+- Dec 20, job 400. MEASURED: visibility for the guard is a different question from the Statue's line of sight. Require the same commands, eye poses, actor state, step and full normal and restored RGB before carrying an earlier omission comparison forward. Never assign the earlier view to a different patrol or the retake.
 
 - Dec 20, job 399. MEASURED: all three [real models](mail/lead-1017-wrists.md#the-game-change) reproduced unearned progress before integration. Accept the VR owner's one-file change. Preserve the earlier key and wheel checks. Allow the same wrist rule on substitute tap and dial knobs. Do not apply a turn rule to a slide. Do not change reach, alarms, stick movement or turn rates.
 - Dec 20, job 399. MEASURED: a finished tap is no longer held even when the squeeze remains down. Compare input and ownership separately. A return from keyboard to VR restored standing height. Use an actual right-stick crouch again, not a forced pose or longer reach. Keep the two original rejected assertions.
@@ -3536,6 +3562,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 none
 
 ## Open items
+
+- Dec 20, job 400. [R502](REQUESTS.md#L1041) checked on the [R501 game](mail/lead-1017-wrists.md). [R503](REQUESTS.md#L1042) next. Keep R410, R499 final-count feedback and late displays, the jar at 131, R495, R448 and QA 14, QA 16 and QA 17 open. UNKNOWN: recognition during motion, physical headset behaviour, current hosted revision and finish date.
 
 - Dec 20, job 399. [R501](REQUESTS.md#L1039) in the game. [R502](REQUESTS.md#L1040) next. Keep R499 end-of-turn feedback and late displays, R410, jar index 131, R495 prompt, R448 visibility and QA 14, QA 16, QA 17 open. UNKNOWN: corrected compiled J12 hand result, physical headset behaviour, current hosted revision and finish date.
 
@@ -4088,6 +4116,8 @@ none
 
 ## Review items not done
 
+- Dec 20, job 400. The [recorded hands and eyes](mail/lead-1018-tap-cover.md) are not a human playthrough, recognition test, signed-off creature or quality score. No public Quest page, review, freeze, new model, paid service or final.
+
 - Dec 20, job 399. [Five compiled visits](mail/lead-1017-wrists.md#compiled-visits) are not physical headset play, a visibility ruling or new quality scores. No new model, GPU transfer, paid service, freeze, review gate or public game.
 
 - Dec 20, job 398. [Paired restart tests](mail/lead-1016-beam.md) are not a physical Quest test, a full night played by a person, a visibility pass or a quality review. No new publication, paid service, freeze, change of model, quality restart or film review.
@@ -4187,6 +4217,27 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 - Asked Dec 14 in the hundred-and-sixth status (headed 7:47 AM MT), new, and waiting on him: whether the picture sets of the Statue and the Lamplighter for their 3D models (pictures 277 and 278; drafts under `references/drafts/phase4/`, made in the build from his approved pictures, not approved) are right for making the meshes, yes or what to change. The set of the Listener follows as picture 279 with the hundred-and-seventh status, and one question of its maker goes with it: which approved picture is the mouth of the Listener at rest, A, L7-C, as the set has it, or B, L7-A; A stands unless he says B. Decided by the lead and told, not asked (the mail numbered 224 to the creature builder, Dec 14): the sets stay in portrait format; the item L14 of the Listener stays open in its back view and is checked on the mesh; one retake of the side view of the Statue and of the Lamplighter, so that the three views of a set agree in how the arms are held, after which their sheets are sent again; the two retakes came at 8:06 AM MT, Dec 14, as creatures-04, which waits for the next chain: by the builder, STATED, the retake of the Statue agrees and is kept, and its sheet, made again as v2, goes to him as picture 281 in place of picture 277 with the hundred-and-seventh status, while the retake of the Lamplighter does not agree, so its first take and its sheet, picture 278, stay. No mesh, no download and no paid call is made before his word on the sets. Standing beside it, unchanged: Tripo Studio or the fallback for the meshes; his yes to a public address for the game, which holds step 17, the last of Phase 2; the ElevenLabs cap. (Written 8:10 AM MT, Dec 14, with the records rec159.)
 
 ## Running jobs
+
+- Dec 20, job 400, Mountain Time. MEASURED: 69 tasks through 400markStatus. Paired by ID in jobs400.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,108,796 KiB. Exit 0 unless shown. Only one renderer at a time.
+- 400prior Dec 20 11:21:52 PM–11:21:58 PM (2 min); 400inventory Dec 20 11:22:12 PM–11:22:24 PM (1 min); 400size Dec 20 11:22:39 PM–11:22:43 PM (1 min); 400jpegPlan Dec 20 11:23:42 PM–11:23:57 PM (1 min).
+- 400jpegList Dec 20 11:24:07 PM–11:24:11 PM (1 min); 400jpegStore Dec 20 11:24:16 PM–11:24:39 PM (2 min); 400jpegCheck Dec 20 11:24:39 PM–11:24:43 PM (1 min); 400equalPlan Dec 20 11:24:43 PM–11:24:45 PM (1 min), exit 1.
+- 400equalList Dec 20 11:24:50 PM–11:24:52 PM (1 min); 400equalJoin Dec 20 11:24:56 PM–11:24:58 PM (1 min); 400equalCheck Dec 20 11:24:58 PM–11:25:00 PM (1 min); 400retiredList Dec 20 11:25:07 PM–11:25:11 PM (1 min).
+- 400recordsPlan Dec 20 11:25:19 PM–11:25:21 PM (1 min); 400coldList Dec 20 11:25:35 PM–11:25:37 PM (1 min); 400coldStore Dec 20 11:25:43 PM–11:25:47 PM (1 min); 400coldCheck Dec 20 11:25:47 PM–11:25:49 PM (1 min).
+- 400xrJ12After Dec 20 11:25:50 PM–11:34:24 PM (10 min); 400taps Dec 20 11:25:57 PM–11:26:00 PM (1 min); 400middle Dec 20 11:26:22 PM–11:26:30 PM (1 min); 400plans Dec 20 11:27:34 PM–11:27:38 PM (1 min).
+- 400snapshot Dec 20 11:27:46 PM–11:27:50 PM (1 min), exit 1; 400oldPull Dec 20 11:27:53 PM–11:27:58 PM (1 min); 400endpoints Dec 20 11:28:43 PM–11:28:49 PM (1 min); 400anatomy Dec 20 11:29:53 PM–11:29:59 PM (1 min).
+- 400wristPath Dec 20 11:30:08 PM–11:30:13 PM (1 min); 400calibrate Dec 20 11:30:34 PM–11:30:40 PM (1 min); 400doorwayFields Dec 20 11:30:58 PM–11:31:02 PM (1 min); 400pageMap Dec 20 11:31:45 PM–11:31:49 PM (1 min).
+- 400labels Dec 20 11:32:51 PM–11:32:56 PM (1 min); 400tapPaired Dec 20 11:34:26 PM–11:34:32 PM (1 min); 400replay Dec 20 11:34:34 PM–11:34:40 PM (1 min); 400previewCopy Dec 20 11:34:42 PM–11:34:44 PM (1 min).
+- 400previewSent Dec 20 11:34:52 PM–11:34:54 PM (1 min); 400previewProof Dec 20 11:34:54 PM–11:34:56 PM (1 min); 400xrCoverTurn Dec 20 11:34:56 PM–11:43:50 PM (10 min); 400archiveSight Dec 20 11:36:00 PM–11:36:06 PM (1 min).
+- 400sprintPlan Dec 20 11:36:58 PM–11:37:00 PM (1 min); 400previousRows Dec 20 11:37:07 PM–11:37:11 PM (1 min), exit 1; 400changedFields Dec 20 11:37:16 PM–11:37:20 PM (1 min); 400compareStart Dec 20 11:37:43 PM–11:37:45 PM (1 min).
+- 400pairedSchema Dec 20 11:38:09 PM–11:38:20 PM (1 min); 400previousControl Dec 20 11:38:24 PM–11:38:28 PM (1 min); 400xrCoverRetake Dec 20 11:43:51 PM–11:52:27 PM (10 min); 400turnProbe Dec 20 11:43:54 PM–11:43:58 PM (1 min).
+- 400firstCross Dec 20 11:44:12 PM–11:44:25 PM (1 min); 400eyeRegions Dec 20 11:44:43 PM–11:44:46 PM (1 min); 400turnRead Dec 20 11:45:14 PM–11:45:23 PM (1 min); 400checksSyntax Dec 20 11:46:20 PM–11:46:22 PM (1 min).
+- 400tapBounds Dec 20 11:46:40 PM–11:46:42 PM (1 min); 400coarseWatch Dec 20 11:46:50 PM–11:46:56 PM (1 min); 400bandsChecked Dec 20 11:47:35 PM–11:47:41 PM (1 min); 400retakeProbe Dec 20 11:52:29 PM–11:52:31 PM (1 min), exit 1.
+- 400retakeNotes Dec 20 11:52:35 PM–11:52:37 PM (1 min); 400retakeRead Dec 20 11:52:46 PM–11:52:48 PM (1 min); 400aligned Dec 20 11:52:48 PM–11:52:54 PM (2 min); 400paired Dec 20 11:52:56 PM–11:53:02 PM (2 min).
+- 400sheets Dec 20 11:53:07 PM–11:53:13 PM (2 min); 400rebuild Dec 20 11:53:14 PM–11:53:20 PM (2 min); 400copyChecked Dec 20 11:53:20 PM–11:53:22 PM (1 min); 400view955 Dec 20 11:53:24 PM–11:53:26 PM (1 min).
+- 400seen955 Dec 20 11:53:28 PM–11:53:30 PM (1 min); 400view956 Dec 20 11:53:30 PM–11:53:32 PM (1 min); 400seen956 Dec 20 11:53:35 PM–11:53:37 PM (1 min); 400view957 Dec 20 11:53:37 PM–11:53:39 PM (1 min).
+- 400seen957 Dec 20 11:53:43 PM–11:53:45 PM (1 min); 400sent Dec 20 11:53:45 PM–11:53:47 PM (1 min); 400delivered Dec 20 11:53:57 PM–11:53:59 PM (1 min); 400seal Dec 20 11:54:19 PM–11:54:25 PM (2 min).
+- 400markStatus Dec 20 11:54:25 PM–11:54:27 PM (1 min).
+- Dec 20, job 400. MEASURED: no active renderer at tick. Keep jobs400.log and checks400-*.out. Records, commit and push each have an estimate of 2 min and a limit of twice that. Check those receipts before the next job.
 
 - Dec 20, job 399, Mountain Time. MEASURED: 86 tasks through 399markStatus. Paired by ID in jobs399.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,106,508 KiB. Exit 0 unless shown. Only one renderer at a time.
 - 399prior 10:36:15–10:36:22 PM (1 min); 399recordsPlan 10:36:26–10:36:29 PM (1 min); 399recordsStore 10:36:29–10:36:35 PM (1 min); 399recordsCheck 10:36:35–10:36:37 PM (1 min).
@@ -6392,6 +6443,8 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 
 ## Running agents
 
+- Dec 20, job 400. MEASURED: lead comparison of the accepted VR owner's correction. No new helper, quality work or model change. The earlier VR owner work is retained in job 399.
+
 - Dec 20, job 399. STATED: already authorised VR owner cast_builder delivered VR 278 and clarification 279, then parked. MEASURED: checked the bundle, rejected variant, earlier check failure, exact parent, one-file scope and tree. Lead verified real parts, isolated and merged results. No new helper, model change or quality assignment.
 
 - Dec 20, job 398. STATED: existing authorised night_builder sent a one-file start correction, reported its partial reading and stopped. MEASURED: owner gate failed for 0.9 GB free and the team branch. The lead read the project records, verified parent and isolated tree and repeated the tests locally. Lead owns verification, merge and records. No new agent, no review assignment and no model change.
@@ -6900,6 +6953,9 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 none
 
 ## QA results
+
+- Dec 20, job 400. MEASURED: [paired compiled tap](mail/lead-1018-tap-cover.md#what-the-tap-did). Original and corrected: 644 controller packets, 22,932 body steps, 1,529 rules per visit. First different repair decision 374.75 s. Eight still grips gave 2 s before and 0.25 s after. The later wrist turn cleared the corrected tap at 381 s.
+- Dec 20, job 400. MEASURED: [compiled escapes](mail/lead-1018-tap-cover.md#from-repair-to-cover). Unbroken grip: fixed 376 s, hidden 381.75 s, 8.321658 m from the Statue at the check. Retake at 45°: fixed 376.25 s, hidden 382 s, 7.823042 m at the check. The unlit sight limit is 8 m. The first patrol continued past cover, the second caught the guard inside at 384 s. 68 saved stereo pairs over four compiled visits. The two browser segments agree with the corresponding portions of the replay. Dawn at 719.75 s for the unbroken and sprint routes is a replay result, not a new full recording.
 
 - Dec 20, job 399. MEASURED: [original compiled night](mail/lead-1017-wrists.md#compiled-visits). J12 seed 32, J3 seed 127 and J8 seed 61. Respectively 644, 222 and 149 controller packets. The original credited all 8, 8 and 4 stationary squeezes. Faults cleared at 377.75, 71.25 and 52 s. All had a later turn on the input, after the alarm was already clear.
 - Dec 20, job 399. MEASURED: [scripted hands](mail/lead-1017-wrists.md#scripted-hands). 21 cases per control on each version. Corrected retakes added only 0.25 s per job on these tapes. Continuous deliberate turns unchanged at 376, 69.5 and 51.25 s. Delayed turn after retakes completed at 381, 74.25 and 54.25 s in the fixture. The earlier J4 wheel, J7 key and fresh-light reports matched. Owner isolation and merged reports matched.
@@ -7862,6 +7918,8 @@ none
 
 ## Failed QA items
 
+- Dec 20, job 400. MEASURED: [the guard's view of the turn](mail/lead-1018-tap-cover.md#what-the-guard-could-see) is not a visibility pass. The attacker's knowledge is not the same as the player's warning. Keep QA 14, QA 16, QA 17 and real-device testing open.
+
 - Dec 20, job 399. MEASURED: [three stationary-grip faults](mail/lead-1017-wrists.md#what-remains-open) in the predecessor. R501 does not eliminate the first allowance or prove the final-count feedback clear. Isolated and merged tap checks do not replace a compiled headset replay. Keep QA 14, QA 16 and QA 17 open. No claim about a real Quest.
 
 - Dec 20, job 398. MEASURED: [original R500](mail/lead-1016-beam.md#the-first-view) reproduced. Both in-headset starts had the wrong initial command, not a mismatched picture. The right view was black at restart, the left already included the first step. The different keyboard image is a real game-canvas difference at a chosen display time. Frequency and perceptibility on hardware UNKNOWN. Keep QA 14, QA 16 and QA 17 open.
@@ -8728,7 +8786,11 @@ none
 
 - Dec 20, 11:14:10 PM MT, status 309. MEASURED: rough Phase 5 [turn controls](mail/lead-1017-wrists.md), pictures 952–954 and Preview 06. No decision, gate or phase end. Quality paused at 3.038 of 36 hours, 32.962 left. Builder 4/10, Sculpture court. ElevenLabs 0 of 0. Estimated finish UNKNOWN. Build continues with R502.
 
+- Dec 20, 11:54:25 PM MT, status 310. MEASURED: rough Phase 5 [tap to cover](mail/lead-1018-tap-cover.md), pictures 955–957 and Preview 06. No decision, gate or phase end. Quality paused at 3.038 of 36 hours, 32.962 left. Builder 4/10, Sculpture court. ElevenLabs 0 of 0. Estimated finish UNKNOWN. Build continues with R503.
+
 ## Push log
+
+- Dec 20, job 400. MEASURED: verified [records 340](https://github.com/BrandonChurch93/Horror-VR-Game/commit/54b84d69d6fe00f4ba558fa2bcf6a698c796d5bf), tree 2024de63f093b7655c26fe585c7eb3a84c9e458e. Product unchanged at [R501](https://github.com/BrandonChurch93/Horror-VR-Game/commit/7a089a16c0e757d29a39eb2f8df902109ee341c2), tree 0bc1631a963eab7b72b0033f3c5aec4b1aa43ccb. At tick no remote claim about records 341. Check 400push on build only, no force.
 
 - Dec 20, job 399. MEASURED: verified [records 339](https://github.com/BrandonChurch93/Horror-VR-Game/commit/a2d77892c9a07fcfaf41edf55ecbc69f4d42b541), tree 039a6b40cd2fe3b325b53c0617619bd7629db4f1. VR owner 79a41fa41c08ae959682e977ee090694adef2ed7, local [merge](https://github.com/BrandonChurch93/Horror-VR-Game/commit/7a089a16c0e757d29a39eb2f8df902109ee341c2) tree 0bc1631a963eab7b72b0033f3c5aec4b1aa43ccb. Only src/xr/fix.js. At the tick no remote claim about the new commits. Records 340 next. Verify 399push on build. Never main or force.
 
@@ -9690,3 +9752,8 @@ none
 - Next job 400, lead 1018, records 341, status 310, first unused picture 955. Check approved hashes, ledger, addenda, stops, reserve and one renderer. Verify 399prior, recordsCheck, equalCheck, sameProof, fixedTape, realPairs, xrJ8Before, xrJ3Before, xrJ12Before, originalTick, replayTick, controls, boundsSeat, owner, lab, handsReady, edges, guards, guardLive, paired, merge, mergedControls, compile, film, smoke, browserClient, xrJ8After, xrJ3After, full, sheets, rebuild, copyChecked, view952, seen952, view953, seen953, view954, seen954, sent, delivered, previewProof, seal, markStatus, recordsVerified, commit and push. Keep all 12 failed checks. Match GitHub build, parents, paths, trees and trailers with local and verify rec340.base, rec340.tree, rec340.paths, rec340.pushed and accepted399.sha and accepted399.pushed.
 - Keep ready399.qa and [recovery notes](mail/lead-1017-wrists.md#verification-and-recovery). Retain prior materials, the six unrelated JSON files, owner and bundle, trials, packdocs399, share399 and pairs399 manifests, all five wrist399 visits, proof309, send309 and preview309.json. No edits through links or rerendering intact visits.
 - Next rough Phase 5 step: [R502](REQUESTS.md#L1040), [the tap to the middle stall](mail/lead-1017-wrists.md#next-playable-check). Pair the corrected J12 browser game on 7a089a16 with the saved original. Check timing and sight of the Statue on an escape to hiding. Keep the original first 551 controller rows, reach, the previous wheel and key results and restart light. No forced encounter, skip, paid sound, public release, transfer loop, freeze or final.
+
+- Dec 20, job 400, lead 1018, status 310. First logged check Dec 20, 11:21:52 PM MT, tick 11:54:25 PM MT. Re-reads 1680–1691. Approved 23/23. No new human instruction. MEASURED: checked [R502](mail/lead-1018-tap-cover.md) on 7a089a16 without a game change. Kept all 4 failed checks. No new cut, public release, blocker, quality check, freeze or review stop.
+- Next job 401, lead 1019, records 342, status 311, first unused picture 958. Check approved hashes, ledger, addenda, stops, reserve and one renderer. Verify 400prior, jpegCheck, equalCheck, coldCheck, recordsPlan, middle, plans, calibrate, labels, xrJ12After, tapPaired, replay, previewCopy, previewSent, previewProof, archiveSight, compareStart, previousControl, xrCoverTurn, xrCoverRetake, turnRead, retakeRead, aligned, paired, sheets, rebuild, copyChecked, view955, seen955, view956, seen956, view957, seen957, sent, delivered, seal, markStatus, recordsVerified, commit and push. Keep all 4 failed receipts. Match GitHub build, parents, paths, trees, messages and trailers with local and verify rec341.base, rec341.tree, rec341.paths, rec341.pushed and the unchanged accepted399.sha and accepted399.pushed.
+- Keep ready400.qa and [recovery notes](mail/lead-1018-tap-cover.md#verification-and-recovery). Retain earlier evidence, six unrelated JSONs, original wrist399-J12-before, wrist400-J12-after, cover400-turn, cover400-retake, early381, watch378-near, proof310, send310, preview310.json, catalogues, compressed files and recovery scripts. No edits through links or rerunning complete recordings.
+- Next rough Phase 5 step: [R503](REQUESTS.md#L1042), [a moving warning and a sprint to the door](mail/lead-1018-tap-cover.md#next-playable-check). Take the real 45° retake, recover the time with a one-metre sprint, compare an earlier moving glance or brief directed flashlight sweep. Measure what the player can see in both eyes on the way to cover without disturbing the real patrol. No forced outcomes, public release, paid sound, GPU transfer loop, freeze or final.
