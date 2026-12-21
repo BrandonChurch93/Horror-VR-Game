@@ -93,7 +93,8 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
 
   function start() {
     Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
-      crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false, held: null, offer: -1 });
+      crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false, held: null, offer: -1,
+      beam: null, beamFrom: null, hand: null });      // R500: the last night's hand light and hand are not this night's; the first step's own pose sets them, as it always did
     for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = 0; m.moved = false; m.broken = false; }
     acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; hideN = 0; flying = [];
   }
