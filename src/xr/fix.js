@@ -643,6 +643,16 @@ export function makeFix({ scene, game }) {
   // has let go takes the handle again only when its grip opens and closes at it, as before. No other part is asked this.
   const LEVEL = { J9: ['cupboard door'] };
   const level = (p, t) => LEVEL[p.code]?.includes(t.s.name) ?? false;
+  // (the lead's mail 1036; R536) the amp cupboard's stand-in plug alone: a hand that holds it and goes more than `fix.grip`
+  // off its straight line, across it (over it, under it, to either side: how far along it the hand is adds nothing), has
+  // let go of it. The hand takes the plug within `fix.grip` of it, so it is never further than that off the line when it
+  // takes it; and it held it until it was `fix.hold` from the way the plug still has to go, so a closed hand 150 mm under
+  // the line still held it and was paid for pulling down there. Now the hold ends where the take does, across the line.
+  // Along the line (ahead of the plug, beyond its end) the hold is `fix.hold` as before; the take, the travel asked (R454),
+  // what is kept when the hand lets go, and the retake only by a grip that opens and closes at the plug are as before.
+  // No other part is asked this (the door has its own, above).
+  const ACROSS = { J9: ['plug'] };
+  const across = (p, t) => ACROSS[p.code]?.includes(t.s.name) ?? false;
   const pull = {
     clear(t, j) { t.job = j; t.from = null; t.done = []; t.pull = 0; t.was = null; t.let = null; },
     // at every asking: another fault of the night's than the one kept, or one that is not broken: nothing is kept. Gives
@@ -701,7 +711,8 @@ export function makeFix({ scene, game }) {
         // (959, 960) the plug: the rules' count along its line at this asking, and where the hand is along it, m
         const c = pulled(p, t) ? pull.sync(t, nightJob(p.code), way.length(t)) : null, at = c && hand ? way.share(p, t, hand) * way.length(t) : null;
         const high = hand && level(p, t) ? Math.abs(hand[1] - t.handle[1]) : 0;                // (R535) m the hand is over or under the handle's height
-        if (t.held && (!grab || !hand || t.off > F.hold || high > F.grip || !live)) { t.held = false; t.lets++; if (c) pull.let(t, c); }
+        const wide = hand && way.beside && across(p, t) ? way.beside(p, t, hand) : 0;          // (R536) m the hand is off the plug's line, across it
+        if (t.held && (!grab || !hand || t.off > F.hold || high > F.grip || wide > F.grip || !live)) { t.held = false; t.lets++; if (c) pull.let(t, c); }
         if (!t.held && closed && grab && hand && !full && live && t.far <= F.grip) { t.held = true; t.takes++; if (c) pull.take(t, c, at); }
         if (c && t.held) pull.go(t, at);
         return t.held && t.ahead >= -F.slack && (!c || pull.owed(t, c) <= 1e-9);
@@ -747,6 +758,12 @@ export function makeFix({ scene, game }) {
     share(p, t, hand) {
       const A = slideWay.at(p, t, 0), B = slideWay.at(p, t, 1), d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
       return Math.min(1, Math.max(0, ((hand[0] - A[0]) * d[0] + (hand[1] - A[1]) * d[1] + (hand[2] - A[2]) * d[2]) / (d[0] * d[0] + d[1] * d[1] + d[2] * d[2])));
+    },
+    // (R536) m a hand is off the line itself, across it: the line is taken as long as need be, so along it adds nothing
+    beside(p, t, hand) {
+      const A = slideWay.at(p, t, 0), B = slideWay.at(p, t, 1), d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = [hand[0] - A[0], hand[1] - A[1], hand[2] - A[2]];
+      const k = (w[0] * d[0] + w[1] * d[1] + w[2] * d[2]) / (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+      return Math.hypot(w[0] - d[0] * k, w[1] - d[1] * k, w[2] - d[2] * k);
     },
     length: (t) => far3(t.s.a, t.s.b),
     more: () => ({}),
