@@ -7580,3 +7580,46 @@ node tools/lib/case-green-plates.mjs "$s" "$a" "$b" "$c" "$e" read "$w/proof313"
 ```
 
 [Motion and image checks](tools/lib/case-green-read.mjs) compare the two games without changing the R504 expectations. [Replay](tools/lib/case-green-replay.mjs) reads the game modules from the current working directory. It observes each step of a separate controller fixture through the last look at the lens, not every frame of a human playthrough. [Negative controls](tools/lib/case-green-faults.mjs) alter copies, not recordings. The [picture builder](tools/lib/case-green-plates.mjs) doubles the original stereo pixels and places captions outside the picture. Keep the tablet overlap in [R506](kit/REQUESTS.md#L1049) separate from both the wording check and the late-display case.
+
+## Reading the VR tablet in motion
+
+[R506 and R507: two different paths to Camera 1](kit/mail/lead-1022-tablet-motion.md). Use the [accepted key route](#when-to-stop-turning-the-antiquities-key-in-vr) with the early release. Do not turn the key all the way the first time. Check the tablet with X, let it fall, turn again until the lens is green and check the tablet once more. The first view should still say Open case (Antiquities). Watch the picture as well as the camera numbers, header, job and timer, especially just after tapping X to lower the tablet.
+
+For the short controls, use both flashlight assignments at the Storage wheel. In the Lobby try the empty rail, raise the tablet, turn away and lower it before the warning expires. Repeat after expiry. These two stands use controlled starts, not a journey from the office. The Storage test gives the burst pipe an earlier start and holds back the creatures. The rail test uses a closed spot. Neither is a played night, a difficulty result or a headset timing.
+
+### Recovering the measurements
+
+Use the locked dependencies. The [observer](tools/lib/tablet-motion-observer.mjs) records real moving displays, then separate controls with no intervening simulation step. The [lossless reader](tools/lib/tablet-motion-store.mjs) restores RGB deltas. The [two-eye measurement](tools/lib/tablet-motion-pixels.mjs) follows the shutter on each display and projects the actual meshes. It does not equate hiding the tablet data with the screen leaving the view. Never use the JPEGs to calculate coverage.
+
+In the lead checkout the preserved folders are local, not part of a clone. Verify the hashes in the record first. To reconstruct only a missing visit, use the R505 application files from `b1be97053a753ba9d32fc46be25fbeccf928e597` and tree `cd1297cef965642c455139a42060e31db1d864c0` with the new QA tools available. From this checkout the application paths still match that revision. Use Chromium 159.0.8154.6, SwiftShader and IWER 2.9.2. Take one live lead render lock at a time with the corresponding job name; the recorder checks its owner and space. Write to a new direct child of `out/work`, never over an existing folder.
+
+| Visit | Slot | Command for a missing visit only |
+| --- | --- | --- |
+| Case | xrEarly | `node tools/lib/tablet-motion-live.mjs early out/work/lift404-early` |
+| Left glove | xrLeft | `node tools/lib/tablet-motion-stand.mjs left out/work/lift404-left` |
+| Right glove | xrRight | `node tools/lib/tablet-motion-stand.mjs right out/work/lift404-right` |
+| Rail | xrRail | `node tools/lib/tablet-motion-stand.mjs rail out/work/lift404-rail` |
+| Camera control | xrClose | `node tools/lib/tablet-motion-camera.mjs record out/work/lift404-omit` |
+
+The last command runs the same rail controls with the prompt board left out of the security lens only. It is a diagnostic on the unchanged game, not a compiled trial of VR 281. For the earlier R505 recording see the preceding recipe. Read the retained evidence without a browser:
+
+```sh
+w=out/work
+old="$w/trial403/out/work/green403-early"
+a="$w/lift404-early"; l="$w/lift404-left"; r="$w/lift404-right"
+h="$w/lift404-rail"; c="$w/lift404-omit"
+node tools/lib/tablet-motion-read.mjs early "$old" "$a"
+node tools/lib/tablet-motion-control.mjs left "$l"
+node tools/lib/tablet-motion-control.mjs right "$r"
+node tools/lib/tablet-motion-control.mjs rail "$h"
+node tools/lib/tablet-motion-faults.mjs "$old" "$a" "$l" "$r" "$h"
+node tools/lib/tablet-motion-height.mjs "$old" "$a" "$l" "$r"
+node tools/lib/tablet-motion-camera.mjs read "$h" "$c"
+node tools/lib/tablet-motion-plates.mjs "$old" "$a" "$l" "$r" "$h" read "$w/proof314"
+```
+
+To build the four plates into an empty destination use `write` instead of `read` and a fresh directory. One row in 967 is a labelled test redraw; all other rows use the moving images. The height sweep compares projected bounds including transparent margins, not letters or enemy visibility.
+
+### Test the proposed camera change separately
+
+The VR owner submission `b45566c4c095676138fdf5a17f200783388279bd` is not in this records commit. With the verified detached trial available under `out/work/switch404` and the original game at the repo root, run `node tools/lib/tablet-motion-switch.mjs . out/work/switch404 "$l" "$r" "$h"` after the variable assignments above. Compare returned state and scene visibility even if a simulated game frame throws. This uses an instrumented canvas without browser fonts. The [next compiled comparison](kit/mail/lead-1022-tablet-motion.md#next-playable-check) must check the actual eye pixels. Do not relax the old game's assertions to make the candidate pass.
