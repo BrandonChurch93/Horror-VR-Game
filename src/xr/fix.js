@@ -943,5 +943,24 @@ export function makeFix({ scene, game }) {
       }];
     })),
   });
-  return { claims, step, holds, frame, hide, state, group, byHand: (code) => !!pieces[code] };
+  // (R517, the lead's mail 1029 of Dec 21, 2026) Which of a fault's two buttons the count is in, for the night's prompt: 0 or
+  // 1, at the count the caller has NOW (`done`: the share of the fault's seconds that is paid, 0 to 1). It is not read off
+  // what a picture left behind (`turn`, a part's `inTurn`, how far a button is in, where a finger is), and the handoff is no
+  // fixed share: it is asked of the same ends frame() goes by. Where the night poses the two buttons: each part's `hi` as the
+  // night says it, and for a night that does not say it the record's shares (endOf). Where it poses none: the row's `to`.
+  // null: not a fault of two buttons in turn, the fault not on in this night, no count, or parts posed here that are not
+  // the row's two buttons (nothing is guessed). It draws nothing, moves nothing and keeps nothing.
+  const handPart = (code, done) => {
+    const p = pieces[code]; if (!p || p.mine.length !== 2 || p.mine.some((q) => q.kind !== 'button')) return null;
+    if (!Number.isFinite(done) || done < 0) return null;
+    const j = nightJob(code); if (!j || !(j.fixedAt < 0)) return null;
+    let list = null; for (const g of game.things?.grips?.() ?? []) if (g?.code === code) (list ??= []).push(g);
+    if (list && (list.length !== 2 || list.some((g) => g.kind !== REAL.button))) return null;
+    const told = !!list && list.every((g) => Number.isFinite(g.lo) && Number.isFinite(g.hi));
+    const ends = list ? list.map((g, i) => (told ? g.hi : endOf(p, i, 2))) : p.mine.map((q) => q.end);
+    if (!ends.every((e) => Number.isFinite(e))) return null;
+    const i = ends.findIndex((e) => done < e - 1e-9);
+    return i < 0 ? ends.length - 1 : i;
+  };
+  return { claims, step, holds, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart };
 }
