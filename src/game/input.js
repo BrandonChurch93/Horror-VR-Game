@@ -96,6 +96,7 @@ function headsetWords(uses, light, tablet, board) {
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'] },
+    byPart: { J10: [null, 'Hold Reset until the light is green'] },
   };
 }
 // The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
@@ -112,6 +113,17 @@ export const byHandWords = (W, code, fix, done = 0) => {
   const w = W?.byHand?.[code];
   return (Array.isArray(w) ? w[Math.min(w.length - 1, Math.floor(done * w.length))] : w) ?? fix;
 };
+// R517 (lead 1029 of Dec 21, 2026; words only, no motion and no rule): a table may also carry `byPart`, its own words for a
+// fault by its code and by the part of it that is due NOW, as the source's hand itself says it (byHandOf below: `part`, 0 for
+// the first part). The headset's J10 is two buttons, silence and then reset, and how the fault's seconds are shared between
+// them is the page's (the room's own buttons share them equally; the plain stand-ins four seconds and one), so the paid share
+// alone cannot say which is due and no half is assumed here. A part with no entry, a fault with no line, a table without
+// `byPart` (the keyboard's, a source's own) and a part that is not a whole number of the list give nothing: the caller then
+// keeps the words it had (byHandWords above).
+export const byPartWords = (W, code, part) => {
+  const w = W?.byPart?.[code];
+  return Array.isArray(w) && Number.isInteger(part) && part >= 0 && part < w.length ? w[part] ?? null : null;
+};
 // R402a (lead mails 535 and 537 of Dec 16, 2026; lead mail 914 of Dec 18): what the screens say the fix of a fault is. For every
 // fault it is the map's own string (data/map.json, jobs, fix), but for those named here: the map still says "Turn the wheel
 // valve shut with both hands" of J4, the wheel valve in Storage, and the screens say it without the last three words. The map,
@@ -121,7 +133,17 @@ export const byHandWords = (W, code, fix, done = 0) => {
 export const FIX_WORDS = { J4: 'Turn the wheel valve shut' };
 export const fixWords = (code, ofTheMap) => FIX_WORDS[code] ?? ofTheMap ?? 'Fix it';
 // whether a source's hand fixes the fault `code` itself: a function the source carries, or nothing
-export const byHandOf = (source) => (typeof source?.byHand === 'function' ? (code) => !!source.byHand(code) : null);
+// R517: a source may also carry handPart(code, done): which part of that fault its hand is to do now (0: the first), for the
+// share of the work that is paid (`done`, 0 to 1, as the caller has it at that body step); null or nothing when it does not
+// know. It is asked each time the words are made and nothing of an earlier picture is kept. It rides on the function given
+// here as `part`, so that the body is told of it by the same door (body.words) and a source without it is as it was. A
+// handPart that throws is one that does not know: the words are not worth a night.
+export const byHandOf = (source) => {
+  if (typeof source?.byHand !== 'function') return null;
+  const by = (code) => !!source.byHand(code);
+  if (typeof source.handPart === 'function') by.part = (code, done) => { try { return source.handPart(code, done); } catch { return null; } };
+  return by;
+};
 // The words at a hiding spot the source's hand gets into and out of at the edge (R333), in place of the word for `use`:
 // which hand and how it closes are the table's (edge; edgeFull when that hand carries a thing, so that its grip is closed
 // already and its first finger hooks the edge), what it then does is the kind of spot's, the same for every source: a spot
