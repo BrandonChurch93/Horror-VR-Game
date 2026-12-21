@@ -8330,3 +8330,62 @@ Use the real browser and the same pack manifest `17f4244e75f2c6e877d071809705ee5
 - In C, repeat the forward sprint from step 7699. Use the same full stick tilt with one click. Turn the head left in 10° increments every six body steps to 150° and countersteer around both corners. Check both eyes with and without the actor at the same instant. Separately suppress and restore only the prompt at the three recorded pre-contact moments when it is shown. Do not count a projection behind the rack as visible or a displayed instruction as an accepted grip. Expect contact at 7906 like the forward sprint.
 - In E, leave earlier, at 7624. Walk for 160 steps, ease to a 0.65 tilt for 508, look right by 150° and face forward again. Do not click. Check the walking sound carried through the first sneak step, the two detections during travel and the switch from hunting to searching to patrol. Reach the figures, squeeze the left grip, wait until actually hidden, hold it closed at the exit for 12 s, release, and squeeze again. Check the first clear view outside. This short route is not a dawn test.
 - Keep the separate measurement at the existing H4 grip. Do not move it to the fourth figure to reproduce the test. The proposed fold changed reach, not the grip threshold. No physical arm span, headset comfort or live-host result follows from these emulated inputs.
+
+## Taking the cloth in Storage
+
+R546–549. [Play and evidence](kit/mail/lead-1040-seam.md). The reach did not move: the new geometry comes to the same point. On an open night go north to the pale fold between the figures. With the flashlight in the other hand, close the free grip once at the upright edge. In flat play press E. Wait for the transition to finish. Holding through the transition should not bring you back out. Release, then squeeze the inside edge or press E again to leave. A boarded entrance must leave you outside with the warning. The test fixtures use first nights with different seeds, not a switch that opens a blocked hiding place.
+
+### Checks without a browser
+
+The room and its index are a pair. Use game `c78ae0f1c8d836d2df1fe1da9e394ca7d6f44651`, tree `a144035236a794623077fb1ce7fc8e633657109e` with the QA tools from records 363. Keep the old commit `45adddf105b1fa1a037d0211114463d0f7a7c04b` in the local object database. Install locked packages and generate navigation as in the README. The following commands run from the game root in separate guarded slots. Use new output names. The geometry test reads the exported model against the old Git objects, not an image or the Blender recipe.
+
+```sh
+node pipeline/rooms.mjs --check
+node tools/ownthings.mjs
+node tools/lib/storage-seam-geometry.mjs out/work/measure-fold.json
+node tools/lib/storage-seam-geometry.mjs boards out/work/check-planks.json
+node tools/lib/storage-seam-grips.mjs
+node tools/lib/storage-seam-keys.mjs
+node tools/lib/first-fault-pace.mjs 666 --response
+```
+
+The board report describes intersections; it is **not** a demand for zero contacts. Expect the visual problem at the middle slat. The hand probe uses isolated real modules with artificial hand positions and both definitions of the marker. The keyboard walker uses normal rules and a planned path to the wheel. The final command is a separate straight-from-start probe: 22 routes, then 20 responses to the first request for Listener music on the walking route. It adds no sound, camera controls or state to the game. A signal in the session does not prove a person can hear it. It does not attempt the wheel repair.
+
+### Matched recordings
+
+Use separate checkouts for the old and paired builds. Keep Chromium 159.0.8154.6, SwiftShader, the pinned IWER driver and the same browser size. Run only one heavy job on each machine. The recording tools require the active job lock in the checkout at `out/work/slot.lock/who.txt`. Use the project slot owner, not a made-up lock. Untracked QA modules can be run from a separate checkout by absolute path. Keep the eight JSON fixtures in `tools/lib`. Pin the paired build summary in this checkout as follows, with a new name:
+
+```sh
+node --input-type=module -e '
+  import {compile} from "./tools/lib/stride-live.mjs";
+  import {writeFileSync} from "node:fs";
+  const {summary}=await compile("c78ae0f1c8d836d2df1fe1da9e394ca7d6f44651","a144035236a794623077fb1ce7fc8e633657109e");
+  writeFileSync("out/work/seam-build.json",JSON.stringify(summary)+"\n",{flag:"wx"});
+'
+```
+
+Require manifest `a50dbce497c2829b607b04f28b0897a423917cb30256f6c3228ef82a6da5598c`. The controls are the six approaches on the old build and the [signed sprint and walk](FLOWS.md#looking-back-during-the-storage-chase). Keep them. Fresh direct recordings, only if missing, use `node tools/lib/storage-seam-live.mjs original out/work/approach left:2 keys:2 right:2 left:1 right:1 keys:1` on the old checkout. On the paired checkout substitute the path to the summary JSON for `original`. A batch may be split into separate new folders; do not repeat a finished visit. The original chase records are pinned in `storage-seam-plan.mjs`. A different compressed recording is not that evidence. Local archives are deliberately not in Git.
+
+For the commands here, set OLD to the absolute path to the old checkout's `out/work`. Use the two named prior chase folders there. In this example the six originals are under `$OLD/approach` and the six new ones under `out/work/approach`. The measured run kept the first two originals under `old422a`, the other four under `old422b`, and all six paired ones under `direct`. Point the arguments at the retained records rather than moving them. Run each command once in its own slot, in order. Skip both replay commands if the corresponding records already exist.
+
+```sh
+D=out/work
+V=$D/seam-build.json
+A=$OLD/approach
+B=$D/approach
+S=$OLD/cover421-glance
+E=$OLD/cover421-retry
+node tools/lib/storage-seam-check.mjs live "$V" "$D/new-live.json" \
+  "$A/left2" "$B/left2" "$A/keys2" "$B/keys2" "$A/right2" "$B/right2" \
+  "$A/left1" "$B/left1" "$A/right1" "$B/right1" "$A/keys1" "$B/keys1"
+node tools/lib/storage-seam-replay.mjs "$V" "$S" "$D/new-run"
+node tools/lib/storage-seam-replay.mjs "$V" "$E" "$D/new-ease"
+node tools/lib/storage-seam-check.mjs chase "$V" "$D/new-chase.json" "$S" "$D/new-run" "$E" "$D/new-ease"
+node tools/lib/storage-seam-geometry.mjs aperture "$D/new-rays.json" "$E" "$D/new-ease"
+node tools/lib/storage-seam-stills.mjs write "$D/new-plates" "$D/new-live.json" "$A" "$B" "$D/new-chase.json" "$D/new-ease"
+node tools/lib/storage-seam-stills.mjs check "$D/new-plates" "$D/new-live.json" "$A" "$B" "$D/new-chase.json" "$D/new-ease"
+```
+
+The chase check compares actual visitor commands, events, requested resources and unmasked/masked/unmasked pictures. The aperture report projects the previously visible pixels onto the new triangles and measures which pixels survive. It distinguishes blocking part of the body from losing the head region, not whether someone playing on a physical headset would spot the enemy. Five Film samples in both orders and on a new page check reproducibility, not an updated trailer or headset performance.
+
+For [the separate room-light check](kit/mail/lead-1040-seam.md#looking-out-in-the-dark), use the complete `keys2/hidden.webp` in each set of approaches. Check step 1126, 18.75 s, H4, torch off and a level 1.62 m eye before comparing. Convert losslessly to PNG in memory and pass each to `roomShare` in [play-lib](tools/play-lib.mjs#L263). Compare `withTheGrainAveragedAway.withoutTheBarsAndTheWords`. For a breakdown by thirds, sum the same mask separately for rows 0–239, 240–479 and 480–719 after applying the filter to the entire image. Do not crop first or use the captioned JPEGs. A drop ending under twice the bar needs a separate ruling, not a change in the bar.
