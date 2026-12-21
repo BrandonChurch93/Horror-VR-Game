@@ -150,6 +150,15 @@ for (const hand of ['right', 'left']) {                    // which hand holds t
   { const far = grip(1); far.at = [far.at[0] + nz * 0.2, far.at[1], far.at[2] - nx * 0.2];      // a grip 0.2 m off the axis: a handle, not a knob
     const w = posed('a dial the hand takes as a handle', { parts: [grip(0), far] });
     ok(H + 'unknown: (that one is a handle)', w.fix.state().pieces.J3.parts.map((t) => t.kind), ['button', 'handle']); }
+  // the night's list changes after a picture took it (the same first object): only what is asked NOW can tell
+  { const w = world({ parts: both() }); w.picture(); w.list[1].body = 'fire_reset@J3';
+    ok(H + 'unknown: the dial\'s body is another since the picture', [w.fix.handPart('J3', 0.2), w.fix.handPart('J3', 0.7)], [null, null]); }
+  { const w = world({ parts: both() }); w.picture(); w.list[1].kind = 'slide';
+    ok(H + 'unknown: the dial\'s kind is another since the picture', [w.fix.handPart('J3', 0.2), w.fix.handPart('J3', 0.7)], [null, null]); }
+  { const w = world({ parts: both() }); w.picture(); w.list = both();
+    ok(H + 'unknown: other objects of the same shape since the picture', [w.fix.handPart('J3', 0.2), w.fix.handPart('J3', 0.7)], [null, null]);
+    w.picture();
+    ok(H + 'and after the next picture: theirs', [w.fix.handPart('J3', 0.2), w.fix.handPart('J3', 0.7)], [0, 1]); }
   { const w = world({ parts: both() }); w.picture(); w.list = null;                             // the night's parts go
     ok(H + 'unknown: the parts are gone and no picture since', [w.fix.handPart('J3', 0.2), w.fix.handPart('J3', 0.7)], [null, null]);
     w.picture();
