@@ -134,7 +134,12 @@ export const byPartWords = (W, code, part) => {
 // the six seconds, the noise, the reach and every rule stay as they are; only the words shown change, here and nowhere else: the
 // body's table of faults takes its `fix` from fixWords, and the prompt of every source (the key's line, the kept hold's line,
 // the line of a fix by hand) and window.__game.things().faults read that.
-export const FIX_WORDS = { J4: 'Turn the wheel valve shut' };
+// R523 (lead mail of Dec 21, 2026, after R521): the map says of J5, the roller door alarm in the Loading dock, "Hold the hoist
+// button until the door is down", and no door comes down: the roller door is a fixed slab of the wall, down all night. What
+// does end in the step the fault is fixed is the alarm (the siren's request and the night's own amber light over the button),
+// so the screens say that, for the key, the trigger and the hand alike. As with J4: the map, the six seconds, the noise and
+// every rule stay; no other fault's words change.
+export const FIX_WORDS = { J4: 'Turn the wheel valve shut', J5: 'Hold the hoist button until the alarm stops' };
 export const fixWords = (code, ofTheMap) => FIX_WORDS[code] ?? ofTheMap ?? 'Fix it';
 // whether a source's hand fixes the fault `code` itself: a function the source carries, or nothing
 // R517: a source may also carry handPart(code, done): which part of that fault its hand is to do now (0: the first), for the
