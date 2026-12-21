@@ -103,17 +103,23 @@ export const PLAY = {
     c.mem.hushed = true; c.over = true;
     c.e.shot(`creature.${s.who}.scream`, { bus: 'creatures', when: c.when + N.scream.clear });
   },
+  // The feet fall fewer times a second than the game steps, so some steps of a walk hold no footfall. Where the next
+  // step can hold none whatever its pace (not even at the fastest: `bare`), this step's last footfall lands with that
+  // step's start instead of shortly before it (R446). It is the same footfall: asked for here, from this step's place,
+  // with the take and the foot it had; the count of the feet is not touched, so they keep their beat through any
+  // change of pace. Nothing is added, nothing is left out, and no footfall comes sooner than it did.
   steps(c, s) {
     const P = N.steps[s.pace] ?? N.steps.walk, room = c.places.roomAt(c.ear.x, c.ear.z), floor = FLOORS.includes(room?.floor) ? room.floor : 'concrete';
     const m = c.mem.feet; if (m.n !== c.n - 1) m.acc = 1;       // the first footfall of a walk lands at once
     m.n = c.n;
-    const rx = Math.cos(c.ear.yaw), rz = -Math.sin(c.ear.yaw);
-    for (const f of beats(m, P.rate * c.dt)) {
+    const rx = Math.cos(c.ear.yaw), rz = -Math.sin(c.ear.yaw), falls = beats(m, P.rate * c.dt);
+    const last = falls.length - 1, bare = m.acc + P_FAST * c.dt < 1 - 1e-9;
+    falls.forEach((f, i) => {
       m.foot = -(m.foot || 1);
-      const p = { x: c.ear.x + rx * P_SIDE * m.foot, z: c.ear.z + rz * P_SIDE * m.foot }, when = c.when + f * c.dt;
+      const p = { x: c.ear.x + rx * P_SIDE * m.foot, z: c.ear.z + rz * P_SIDE * m.foot }, when = c.when + (i === last && bare ? 1 : f) * c.dt;
       c.e.shot(take(c, `step.${floor}`, 4, f * 97), { at: p, when, level: P.level });
       if (s.wet) c.e.shot(take(c, 'step.wet', 4, f * 89), { at: p, when, level: P.level * N.steps.wet });
-    }
+    });
   },
   // (in the step a loud job is fixed the list can hold a `fixing` with no job: the work is over, nothing is played for it)
   fixing(c, s) { if (s.job == null) return; c.e.loop(`fix ${s.job}`, `fix.${s.job}`, { at: { x: s.x, z: s.z }, when: c.when, level: s.loud ? N.fix.loud : N.fix.quiet }); },
@@ -200,7 +206,7 @@ export const PLAY = {
 };
 PLAY.catch = PLAY['catch hit'];       // the names this table listened for before the list gave its own
 PLAY.hour = PLAY['hour chime'];
-const P_SIDE = N.steps.side;
+const P_SIDE = N.steps.side, P_FAST = Math.max(N.steps.sneak.rate, N.steps.walk.rate, N.steps.run.rate);       // footfalls a second at the fastest pace of the feet
 
 // a creature's voice at its own place (its `creature` entry of the same step), or at the ear if it has none
 function voice(c, who, which) {
