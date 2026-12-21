@@ -336,7 +336,12 @@ export function makeFix({ scene, game }) {
   //             over half a second: a hand at rest would else be given a count for every step of the rules in it). With a
   //             picture in every 14 body steps or fewer this never is
   // t.from: where the grip of now started, the same share (null: a grip that carries nothing)
-  const CARRY = ['J7'], carries = (p) => CARRY.includes(p.code);
+  // (R501, a TRIAL) The same for the three other knobs of the night's that a room built: J12's tap, J3's dial, J8's latch
+  // (the lead's mails 1016 and of 10:40 PM, Dec 20: grips taken again and again with a wrist that does not turn had each
+  // of them fixed). The dial and the latch are the last of two parts, as the key is. The tap is the ONE part of its line,
+  // and the night draws such a part over the whole count less one step of the rules (knob.count): 90 degrees in the counts
+  // to 1.75 s of its 2 s, 7 counts and not 8. No other fault's knob carries, and no part of another kind
+  const CARRY = ['J7', 'J12', 'J3', 'J8'], carries = (p) => CARRY.includes(p.code);
   const knob = {
     build(p, t) {
       // `rides`: the knob sits on a leaf (the part of that number) and swings with it; it is where its numbers say once the leaf is flat on the piece's plane
@@ -361,7 +366,10 @@ export function makeFix({ scene, game }) {
     // the night's count of the fault as a share of this knob's turn, the way the part is drawn for it (see above)
     count(p, t) {
       const c = wheel.count(p, t), j = c.j;
-      if (c.share === null || !t.real || p.parts.length < 2) return c;
+      if (c.share === null || !t.real) return c;
+      // (R501) the one part of a line: the whole count over the fix's seconds less one step, then its own share of that
+      // (src/game/things.js moveParts, a line of one part)
+      if (p.parts.length < 2) { const way = j.secs - RULES_DT; return way > 0 ? { ...c, share: Math.min(1, Math.max(0, (Math.min(1, j.prog / way) - t.lo) / (t.upTo - t.lo))) } : c; }
       const a = t.lo * j.secs, b = t === p.parts[p.parts.length - 1] ? j.secs - RULES_DT : t.upTo * j.secs;
       return b > a ? { ...c, share: Math.min(1, Math.max(0, (j.prog - a) / (b - a))) } : c;
     },
