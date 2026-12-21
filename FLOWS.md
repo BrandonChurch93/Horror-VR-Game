@@ -7178,3 +7178,35 @@ node tools/lib/stride-plates.mjs "$game" "$tree" "$manifest" "$w" read "$w/rebui
 ```
 
 Only for a missing recording: check the plan and package manifest against the report first. With the matching Chromium and SwiftShader on loopback, an exclusive live lead slot named `browserPause`, `browserDry`, `browserEarly` or `browserWet` and its PID in `out/work/slot.lock/who.txt`, use `node tools/lib/stride-live.mjs record "$game" "$tree" "$name" "$manifest" "$w/stride-$name"` for the corresponding lowercase name. Run one at a time. Require more than 2,117,696 KiB free before launch and more than 2,101,248 KiB throughout. Save the recordings in a fresh directory. The recorder uses Enter and a programmed input source. It lowers only the display resolution for the approach and after the measured frames, not the number of input or simulation steps. Verify frame hashes against the individual visit. The reader compares the whole movement sequence, not just the final room or a file name.
+
+## Test the cupboard escape in emulated VR
+
+See the [R496 comparison and its limits](kit/mail/lead-1012-cupboard.md). Work from the repo root on the locked dependencies. Keep the game files at `5a361b7c0e15edb5725749595380cab385f6b748`, tree `578780cb7fd2340a0c6a064c8352b0f2829f4577`. The recorder pins the in-memory package to `264f612200902feb332ab14fa58ef7e53231409811a2934a5025a8f89be3389f`. Use the [matching controller inputs](tools/lib/cupboard-route.mjs) rather than putting the guard or the creature at an end point.
+
+### Check the input boundary
+
+```sh
+node tools/lib/cupboard-test.mjs
+node tools/lib/cupboard-live.mjs
+```
+
+The test runs 130 fresh title starts, including open-hand, kept-jar, later departure and nominal reach controls. With no arguments the second command checks both plans without launching a browser. Only the wait changes before the reach. Later still poses are grouped to hit the required observation times. The two pulls should be at 2130 and 2131 and their hiding requests at 35.50 and 35.75 seconds.
+
+### Read the two saved visits
+
+Use the original local folders. The [view checks](tools/lib/cupboard-view.mjs) distinguish black frames, the board, whole-figure pixel changes and measured head contrast. The sight check loads the three room meshes and replays the pose, not the renderer. The control test mutates copies only. Run the checks one at a time.
+
+```sh
+a=out/work/cupboard394-early
+b=out/work/cupboard394-late
+node tools/lib/cupboard-read.mjs "$a" "$b" --sealed
+node tools/lib/cupboard-controls.mjs "$a" "$b"
+node tools/lib/cupboard-sight.mjs "$a" "$b"
+node tools/lib/cupboard-plates.mjs "$a" "$b" read out/work/proof304
+```
+
+The reader compiles the pinned game in memory but never opens a browser. Preserve the old dock-reader rejection and both distinct traces. Expect 74 rejected changes and no clear line to the moving figure in the 20 awake approach samples. Step 2206 of the earlier run is the positive control. The aimed comparison does not count as play. To rebuild just the sheets in an absent directory, use `write out/work/rebuilt304` instead of `read out/work/proof304`, then read back the new directory.
+
+### Only if a visit is missing
+
+The game recorder needs the project's Chromium with SwiftShader, IWER 2.9.2, the local loopback server, sufficient disk reserve and the lead's exclusive job slot. The running owner must hold the corresponding `xrEarly` or `xrLate` slot, including its live PID. In separate slots, for a missing run only, call `node tools/lib/cupboard-live.mjs early out/work/recovered-early` or `node tools/lib/cupboard-live.mjs late out/work/recovered-late`. The output folder must not exist. Never replace an original. Compare new recordings with the reader without `--sealed` first: the order of responses can affect a gzip digest without changing the rules trace. The original sight and picture checks only accept their pinned recordings. Do not relax the pins or call a new recording the original.
