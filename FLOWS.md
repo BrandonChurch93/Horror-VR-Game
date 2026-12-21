@@ -7099,3 +7099,40 @@ For the Listener, subtract the omitted view from the normal view separately for 
 The last sound the rules select is not a measurement of audio output. The side reader also feeds only the recorded step events into the [normal cue table](src/audio/table.js), with a log in place of the sound engine. Compare the nominal strike time to the rules contact, not to the first photographed lunge. Count the terminal batch once even though [the night stops](src/sim/night.js) before advancing its counter. Keep the separate [mixed-pace failure](kit/mail/lead-925-listener-memory.md) open.
 
 Use the [negative controls](tools/lib/van-entry-test.mjs) on disposable copies only. Keep the sprint's failed strict comparison: packet zero used different drawing states for the gloves at the title. The bounded comparison checks the hashes of both recordings and both normalized first packets, permits only those drawing values and requires the next title pose and all gameplay to agree outside the measured board change. Do not discard a packet or transfer that exception to another recording. Use the sheet generator in `read` mode for existing pictures. The original `write` operation used a new directory for the whole set. Never reuse a delivery name.
+
+## Check the Listener warning after a distraction
+
+Use the [R441 results and game revision](kit/mail/lead-1010-listener.md). These are checks on gameplay and cue requests, not listening tests. Use the locked dependencies from the repository root. For current gameplay, the four commands below require neither a renderer nor an archived visit. Do not use the earlier control mode as a release test.
+
+```sh
+node tools/lib/dock-handoff-test.mjs
+node tools/lib/dock-handoff-limits.mjs
+node tools/lib/dock-handoff-cupboard.mjs
+node tools/lib/listener-controls.mjs
+```
+
+The [route driver](tools/lib/dock-handoff.mjs) feeds head, hands, stick and elapsed steps from the title. The [parent seals](tools/lib/dock-handoff-records.mjs) cover those commands, rule inputs, movement, rule state and requests. The test strips precisely two game notices and two cue requests at a proved conversion. Its [dispatcher](tools/lib/dock-handoff-dispatch.mjs) uses the unmodified cue table and a logging sink. Check the earlier warning music separately. For the original omission, use the same readers with the parent game (1e0ea44) in an isolated tree and add `--before` to the test and cupboard commands. To compare six existing visits in either version, append `--records out/work` to the test command. Never feed observations into the player.
+
+### Delayed sprint on the compiled game
+
+Use the matching worktree and game files, not the current public address. [The input plan](tools/lib/dock-handoff-delay-live.mjs) adds only four one-second holds to the sprint. For already recorded evidence use the offline reader, not the recorder. The reader checks the script and resource hashes against an in-memory build of the tracked game and checks the full headset input, rule and cue sequences. It also decodes the stereo images, including the omitted and restored views at fixed times. It renders nothing.
+
+```sh
+node tools/lib/dock-handoff-delay-live.mjs
+manifest=$(node --input-type=module -e 'import {compile} from "./tools/lib/dock-handoff-delay-live.mjs"; console.log((await compile()).summary.manifest)')
+node tools/lib/dock-handoff-delay-read.mjs out/work/delay-search "$manifest"
+```
+
+If the delayed visit is not present, run the following once in a new directory, before the reader. The lead's exclusive renderer slot must be named `xrDelay`, with its live PID in `out/work/slot.lock/who.txt`. Require more than 2,117,696 KiB free at launch and more than 2,101,248 KiB throughout. Stop on a failed build or manifest check. Use Chromium, SwiftShader and IWER 2.9.2 in stereo, as in the closed comparison. No external requests. The recording uses the ordinary game URL on loopback with the Quest graphics setting, seed 1, right-hand light and sound output off. A contact at the end of a controller packet need not be the first frame drawn after the cut.
+
+```sh
+node tools/lib/dock-handoff-delay-live.mjs --record out/work/delay-search "$manifest"
+```
+
+Rebuild the pictures without starting a browser. The [first two sheets](tools/lib/dock-handoff-plates.mjs) use two earlier unaltered visits. The [three-sheet check](tools/lib/dock-handoff-delay-plates.mjs) also uses the new visit. Verify its hash against the recorded one, not just a name. Use a new output directory and repeat with `read` instead of `write` to require the same bytes. Keep the two van approaches, the delayed run and the separate desktop preview distinct.
+
+```sh
+visit=$(sha256sum out/work/delay-search/visit.json.gz | cut -c1-64)
+node tools/lib/dock-handoff-delay-plates.mjs out/work/right-new out/work/side-35 out/work/delay-search "$visit" write out/work/rebuilt302
+node tools/lib/dock-handoff-delay-plates.mjs out/work/right-new out/work/side-35 out/work/delay-search "$visit" read out/work/rebuilt302
+```
