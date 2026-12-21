@@ -96,7 +96,8 @@ function headsetWords(uses, light, tablet, board) {
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'] },
-    byPart: { J10: [null, 'Hold Reset until the light is green'], J2: ['Tilt the handset up until green'], J3: [null, 'Turn the dial until the light is green'] },
+    byPart: { J10: [null, 'Hold Reset until the light is green'], J2: ['Tilt the handset up until green'], J3: [null, 'Turn the dial until the light is green'],
+      J8: [null, 'Turn the latch until the light is green'] },
   };
 }
 // The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
@@ -129,6 +130,10 @@ export const byHandWords = (W, code, fix, done = 0) => {
 // when the dial is done. Its second part has words of its own; the first part has no entry, so it keeps the map's words, as
 // does a hand that says no part, any other part, or nothing. Which part is due is the hand's to say (no share is assumed
 // here); the key and the trigger have the map's words as before.
+// R532 (lead 1035 of Dec 21, 2026): J8, the window in Paintings, is a leaf pulled shut and then a latch turned by the wrist. The
+// map's "Reach up, pull it shut, drop the latch" stood for all three seconds, also with the leaf shut and the hand at the
+// latch. Its second part has words of its own, as J3's has; the first part, a hand that says no part (the plain rail and
+// latch that stand in where a page holds no room say none) and the key and the trigger keep the map's words.
 export const byPartWords = (W, code, part) => {
   const w = W?.byPart?.[code];
   return Array.isArray(w) && Number.isInteger(part) && part >= 0 && part < w.length ? w[part] ?? null : null;
