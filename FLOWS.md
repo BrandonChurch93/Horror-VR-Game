@@ -7466,3 +7466,42 @@ The last argument to the pair check and to the single turn check is optional. Om
 ### Missing recordings only
 
 The [two-route recorder](tools/lib/tap-cover-live.mjs) checks game `7a089a16c0e757d29a39eb2f8df902109ee341c2`, tree `0bc1631a963eab7b72b0033f3c5aec4b1aa43ccb`, package `3c754cf641f01f39f820662708889a363dd4b06b80409726c59ea8774bbac95c`. For an absent turn or retake, run `node tools/lib/tap-cover-live.mjs turn out/work/NEW_TURN` or `node tools/lib/tap-cover-live.mjs retake out/work/NEW_RETAKE`, respectively, under the lead's single recorded slot called `xrCoverTurn` or `xrCoverRetake`. Use a new direct child of `out/work`. For the missing stationary control only, use the preceding section: original manifest `547d2feb06475c5b9e342dc61aeef606e9ff27ea5ac547522fc3ddb0ef53b239`, corrected manifest `3c754cf641f01f39f820662708889a363dd4b06b80409726c59ea8774bbac95c`. Use Chromium 159.0.8154.6, SwiftShader and IWER 2.9.2 for the matched comparison. Require more than 2,117,696 KiB free before starting a browser, more than 2,101,248 throughout. Keep failed observations and all working recordings intact. No state injection, skipped alarms, replacement patrol or new sound.
+
+## A sprint and a flashlight sweep
+
+[R503: what gives the guard away](kit/mail/lead-1019-stall-dash.md). Take the tap twice as in the previous check. Let go at 45°, take it again and finish turning. Switch off the flashlight. Stand, back away, then move left. Walk the first 40 cm and sprint the last metre on the stick. While turning toward the middle stall, look for the Statue. Pull the door 20 cm with the left grip. Watch from inside. Repeat on the same patrol. This time, click the right trigger as the doorway comes into view, release it and click again to put the light out. The light can hold the Statue still and reveal you at the same time.
+
+### Reproduce the two nights without a browser
+
+Use the locked dependencies and the game files from `7a089a16c0e757d29a39eb2f8df902109ee341c2` with these checks. [The controller plan](tools/lib/stall-dash-route.mjs) verifies the common seed, route, 45° regrip, identical movement, two trigger changes and their releases. [The replay](tools/lib/stall-dash-replay.mjs) uses the real body, hand contacts, rooms, enemies and rules to a win or a catch. It does not render, grant a repair, arrange the enemies or decide the outcome for the player.
+
+```sh
+node tools/lib/stall-dash-route.mjs
+node tools/lib/stall-dash-replay.mjs
+```
+
+### Read the existing stereo recordings
+
+Local evidence only. Full recordings are not in a clean checkout. Do not repeat finished visits. [The reader](tools/lib/stall-dash-read.mjs) reconciles the moving display with the ordinary held redraw, a separate redraw without the Statue's meshes and a restored redraw. It measures the change in each eye on the source RGB, not on status JPEGs. [The comparison](tools/lib/stall-dash-pair.mjs) checks both sight lines, the timing of the door pull and what the Statue knew at entry. Its third and fourth arguments check the earlier walk without and with a regrip, respectively. Omit the last path if the regrip control is absent. Omit both older paths if the one-grip control is absent. These checks are separate from the sweep.
+
+```sh
+w=out/work
+a="$w/dash401-sprint"; b="$w/dash401-beam"
+node tools/lib/stall-dash-read.mjs sprint "$a"
+node tools/lib/stall-dash-read.mjs beam "$b"
+node tools/lib/stall-dash-pair.mjs "$a" "$b" "$w/cover400-turn" "$w/cover400-retake"
+node tools/lib/stall-dash-replay.mjs "$a" "$b"
+node tools/lib/stall-dash-plates.mjs read "$w/proof311" 958 "$a" "$b"
+```
+
+[The picture builder](tools/lib/stall-dash-plates.mjs) uses only unmodified normal views. It doubles each pixel in both directions and puts labels outside the images. Use `write` only with a new path and unused numbers. Rule times label the latest decision, not the exact end of the displayed controller packet. A catch stops the body even if time remains in that packet.
+
+For the two flashlight pictures the comparison also reports the [drawn light](src/xr/index.js#L357) separately from the [beam used by the rules](src/sim/night.js#L195). In each eye, check how many pixels changed between runs but had exactly the same RGB values in their respective views without the Statue. The guard and lamp poses match; the Statue need not. Judge contrast only against a separate, same-instant omission, never from the room getting brighter or from the total change between routes.
+
+### Check a future visibility change
+
+Keep the original rules and both controller histories. Start with the saved normal views of step 22,709 before the stall prompt and step 22,724 with the prompt. Compare the figure in each eye to its own omission at the same instant. Report both eyes on the fixed grid, even on a miss. The earlier count of 7 cells left and 10 right with the light on is below the required 12 per eye. The running step and light switch should still change the outcome as recorded. A brighter wall or a different patrol is not a visibility fix.
+
+### If a recording is missing
+
+The [recorder](tools/lib/stall-dash-live.mjs) checks game `7a089a16c0e757d29a39eb2f8df902109ee341c2`, tree `0bc1631a963eab7b72b0033f3c5aec4b1aa43ccb`, manifest `3c754cf641f01f39f820662708889a363dd4b06b80409726c59ea8774bbac95c`. The page driver can be checked offline with `node tools/lib/stall-dash-live.mjs check`. Run `node tools/lib/stall-dash-live.mjs sprint out/work/NEW_SPRINT` or `node tools/lib/stall-dash-live.mjs beam out/work/NEW_BEAM` only for a missing visit, under the lead's single logged slot `xrSprint` or `xrBeam` respectively. Use an unused direct child of `out/work`. Match Chromium 159.0.8154.6, SwiftShader, IWER 2.9.2 and 320 × 320 per eye. Require more than 2,117,696 KiB free before the browser and more than 2,101,248 throughout. No second game, new renderer, skipped approach, exposure change or creature override. The separate omission never runs a gameplay step.
