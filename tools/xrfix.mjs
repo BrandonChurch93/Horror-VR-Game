@@ -318,15 +318,46 @@ try {
       const n = spec.list.length, p0 = s.fix.pieces[code], b0 = litOf(p0), aside = asideOf(p0), np = await nightParts(code, p0), ends = endsOf(p0, spec);
       rec.night = np;
       rec.down = { turn: p0.turn, face: b0.face.map(r3), push: b0.push, broken: p0.broken, shown: s.fix.shown, buttons: n, real: p0.real, drawn: p0.drawn, ...(p0.real ? { looks: b0.looks.map(r3), wall: p0.out.map(r3), ring: b0.ring, faces: p0.buttons.map((b) => b.face.map(r3)) } : {}) };
+      // (R524, lead 1032) J5 only: the setup of this test, not the game and not a check that was here. The hand's helper
+      // (tools/xrfixdo.mjs, hand) learns how far the finger's end is from the controller by putting the controller once and
+      // reading the game back: its first picture is uncorrected. Asked 2 cm in front of the button, that first picture had the
+      // finger's end inside the button, and the rules counted a quarter second before this test had pressed anything
+      // (kit/mail/lead-1031-hoist.md, Test follow-up). So at J5 the finger's end is first learned 20 cm in front of the face,
+      // clear of it, and every picture of the setup is read: where the game has the finger's end, measured from the face at
+      // rest (the face as the page had it before any hand came near), and the seconds the rules have worked. Nothing is taken
+      // off a count: the rules must have worked 0 s at every one of these pictures, and the uncorrected picture and the first
+      // picture near the button must both be in front of the face. Every other fault's buttons: as before, not touched.
+      const setup = code === 'J5' ? [] : null;
+      const seen = async (what, asked) => {
+        if (!setup) return;
+        const st = await state(), f = await faultNow(code), tip = st.fix.hand?.tip ?? null, bt = litOf(st.fix.pieces[code]);
+        const d = tip ? tip.map((v, i) => v - b0.face[i]) : null, deep = d ? -(d[0] * p0.out[0] + d[2] * p0.out[1]) : null;
+        setup.push({ what, step: st.step, askedMm: asked, tip: tip ? tip.map((v) => r(v, 5)) : null, inMm: d ? r(deep * 1000, 3) : null,
+          offMm: d ? r(Math.hypot(d[0] + deep * p0.out[0], d[1], d[2] + deep * p0.out[1]) * 1000, 3) : null, worked: f.worked, use: st.intent?.use ?? null,
+          pressed: st.fix.pieces[code].pressed, capDepthMm: typeof bt.depth === 'number' ? r(bt.depth * 1000, 3) : null, push: bt.push ?? null });
+      };
+      if (setup) {
+        const far = inFrom(p0, b0, -0.2);
+        await seen('before the hand is put', null);
+        await fx('put', 'tip', ...far); await after(1);
+        await seen('asked 200 mm in front, the first picture, uncorrected', [-200, 0]);
+        await fx('hand', 'tip', ...far);
+        await seen('asked 200 mm in front, put right', [-200, 0]);
+        await fx('put', 'tip', ...inFrom(p0, b0, -0.02)); await after(1);
+        await seen('asked 20 mm in front, the first picture', [-20, 0]);
+      }
       // the finger 2 cm in front of the lit button: nothing. Then the trigger held there for a second: nothing (it was the fix before)
       let q = await fx('hand', 'tip', ...inFrom(p0, b0, -0.02));
       rec.tipAt = q.fix.hand?.tip.map(r3);
+      await seen('asked 20 mm in front, put right', [-20, 0]);
       await button('left', 'trigger', 1); const tr = await wait(1); await button('left', 'trigger', 0); await after(1);
       rec.trigger = { held: 1, worked: (await faultNow(code)).worked, use: tr.st.intent?.use ?? null, depth: litOf(tr.st.fix.pieces[code]).depth };
+      await seen('after the left trigger held 1 s there and let go', [-20, 0]);
       // the finger pushed 1 cm in, 10 cm beside the middle of the button: it presses nothing
       await fx('put', 'tip', ...inFrom(p0, b0, 0.01, aside));
       const beside = await wait(0.5);
       rec.beside = { worked: (await faultNow(code)).worked, use: beside.st.intent?.use ?? null, side: litOf(beside.st.fix.pieces[code]).side, pressed: beside.st.fix.pieces[code].pressed };
+      await seen('after 0.5 s pushed 10 mm in, 100 mm beside the button', [10, r(aside * 1000, 1)]);
       // more than one button: the finger pushed into one that is not lit (the last): it goes in, and counts nothing
       if (n > 1) {
         await fx('put', 'tip', ...inFrom(p0, p0.buttons[n - 1], 0.01));
@@ -334,6 +365,10 @@ try {
         rec.notLit = { worked: (await faultNow(code)).worked, use: other.st.intent?.use ?? null, pressed: po.pressed, lit: po.turn, push: po.buttons[n - 1].push };
       }
       await fx('put', 'tip', ...inFrom(p0, b0, -0.05)); await after(1);
+      await seen('asked 50 mm in front, the last picture before the push', [-50, 0]);
+      // (R524) J5: 0 s worked at each of the 8 pictures of the setup; the uncorrected one and the first near one in front of the face
+      const calm = !setup || (setup.length === 8 && setup.every((k) => k.worked === 0) && setup[1].inMm !== null && setup[1].inMm < 0 && setup[3].inMm !== null && setup[3].inMm < 0);
+      if (setup) rec.setup = setup;
       // the finger pushes the lit button in and holds it, each in its turn, until the rules have it fixed
       const tPress = await nightT();
       // the picture: at half of the count, or, when a button's part ends just there, in the middle of the next one's part (so
@@ -351,7 +386,7 @@ try {
       // out again where they go back by themselves (night-43), and in where they do not
       const asReal = !p0.real || (b0.ring === true && p0.buttons.filter((b) => b.ring).length === 1 && pu.buttons.every((b) => !b.ring));
       const backs = goesBack(p0), caps = p0.real ? (n === 1 || rec.notLit.push === 0) && rec.up.pushes.every((v) => (backs ? v < 1e-9 : v > 0)) && w.inMost.length === n && w.inMost.every((v) => v > 0) : (n === 1 || rec.notLit.push > 0) && rec.up.pushes.every((v) => v === 0);
-      const ok = realOk(p0, np) && asReal && caps && took !== null && took >= mapJob.secs - 1e-6 && took <= most && rec.trigger.worked === 0 && rec.trigger.use === false && rec.beside.worked === 0 && rec.beside.pressed < 0
+      const ok = calm && realOk(p0, np) && asReal && caps && took !== null && took >= mapJob.secs - 1e-6 && took <= most && rec.trigger.worked === 0 && rec.trigger.use === false && rec.beside.worked === 0 && rec.beside.pressed < 0
         && (n === 1 || (rec.notLit.worked === 0 && rec.notLit.pressed === n - 1)) && w.lits.length === n && w.lits.every((v, i) => v === i) && rec.press.moved < 1e-6
         && byHandLine(rec.prompt, saysOf(mapJob));
       say(ok, `${name}: the left hand's first finger pushes ${n > 1 ? `the ${n} buttons in, each in its turn, and holds them` : 'the button in and holds it'}, and the rules have it fixed`,
@@ -359,7 +394,7 @@ try {
         + `before the push, the left trigger held 1 s with the finger ${cm(-rec.trigger.depth)} cm in front of the button: ${rec.trigger.worked} s worked; the finger pushed in ${cm(rec.beside.side)} cm beside the button's middle: ${rec.beside.worked} s worked`
         + `${n > 1 ? `; the finger pushed into button ${n}, not ${p0.real ? 'the one with the ring' : 'lit'}: ${p0.real ? `the night has it ${r(rec.notLit.push * 1000, 2)} mm in` : `it went in ${cm(rec.notLit.push)} cm`}, ${rec.notLit.worked} s worked` : ''}; the body moved ${r(rec.press.moved * 1000, 2)} mm; after the fix ${p0.real ? `the night has the button${n > 1 ? 's' : ''} ${rec.up.pushes.map((v) => r(v * 1000, 2)).join(', ')} mm in${backs ? ` (out again: the night's button goes back by itself; under the finger ${n > 1 ? 'they were' : 'it was'} seen ${w.inMost.map((v) => r(v * 1000, 2)).join(', ')} mm in at most)` : ''}, and no ring is drawn` : `the cap${n > 1 ? 's are' : ' is'} out again`}; the game's prompt, shown on the board: "${rec.prompt}"`
         + `${realSays(p0, np)}${p0.real ? `; my lit ring is round the button in turn and no other; the button looks out along ${b0.looks.map((v) => r(v, 3)).join(', ')} (the wall on the map: ${r(p0.out[0], 3)}, 0, ${r(p0.out[1], 3)})` : ''}`,
-        `${p0.real ? `the night's button goes in as the night counts, not under the finger; my ring is ${cm((p0.ringR ?? spec.ring ?? spec.r) * 2)} cm across${b0.measured ? ` round a body that reaches ${r(b0.across * 1000, 1)} mm from its middle line` : ''}` : `the button's cap is ${cm(spec.r * 2)} cm across and goes in ${cm(XR.fix.travel)} cm`}; the finger counts within ${cm(XR.fix.press)} cm of its middle line; emulated hand, ${PER} steps of the game a picture`);
+        `${setup ? `(R524) the setup, picture by picture: where the game has the finger's end from the button's face at rest (mm in; under 0 is in front; mm off its line) and the seconds the rules had worked: ${setup.map((k) => `${k.what} (step ${k.step}): ${k.inMm} mm in, ${k.offMm} mm off, ${k.worked} s`).join('; ')}; wanted: 0 s at each, the uncorrected and the first near picture in front of the face; ` : ''}${p0.real ? `the night's button goes in as the night counts, not under the finger; my ring is ${cm((p0.ringR ?? spec.ring ?? spec.r) * 2)} cm across${b0.measured ? ` round a body that reaches ${r(b0.across * 1000, 1)} mm from its middle line` : ''}` : `the button's cap is ${cm(spec.r * 2)} cm across and goes in ${cm(XR.fix.travel)} cm`}; the finger counts within ${cm(XR.fix.press)} cm of its middle line; emulated hand, ${PER} steps of the game a picture`);
       return took;
     },
 
