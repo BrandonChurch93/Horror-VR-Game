@@ -4,7 +4,9 @@
 //                                answers handPart(code, done) as the test tells it.
 //                                R519: the same for J2, the handset on its spring (seed 44). R523: the words at the hoist button
 //                                of the Loading dock (J5, seed 3) for the key, the trigger and the hand, and the counts of
-//                                `fixing` that src/game/SOUNDS.md gives (R520).
+//                                `fixing` that src/game/SOUNDS.md gives (R520). R526: the words at the recorder of the
+//                                Security office (J11, seed 132) for the key, the trigger and the hand, the countdown, a
+//                                hold let go, and the other eleven faults' words.
 // Ends `HANDPART PASS` or `HANDPART FAIL`, exit 0 or 1. Record: out/handpart.json.
 //
 // What a test may do that a player cannot, and nothing else: `put` stands the player at a place (far from the panel at the
@@ -30,6 +32,9 @@ const phone = map.jobs.find((j) => j.code === 'J2'), LIFT = phone.fix, TILT = 'T
 // R523: the hoist button of the Loading dock (J5). No door comes down there, so the screens say when the hold ends by what does
 // end: the alarm. For every source; the map's own string stays. Also the counts of `fixing` that src/game/SOUNDS.md gives (R520).
 const hoist = map.jobs.find((j) => j.code === 'J5'), DOOR = hoist.fix, ALARM = 'Hold the hoist button until the alarm stops', SEED5 = 3;
+// R526: the recorder of the Security office (J11). The map's words read as a press and a wait; the rules want the hold for all
+// eight seconds. The screens say to hold until the seconds after the words run out. The map's own string stays.
+const rec = map.jobs.find((j) => j.code === 'J11'), BOOT = rec.fix, TIMER = 'Hold the recorder button until the timer ends', SEED11 = 132;
 
 // ---- the tables and the two small functions
 say('the map says of J10 what it said', MAP === 'Hold silence, then reset' && job.secs === 5, { fix: MAP, secs: job.secs });
@@ -181,12 +186,12 @@ const never = (v) => broken(v).length > 0 && broken(v).every((r) => !r.words.inc
 // ---- R523: J5, the hoist button in the Loading dock, seed 3 (the guard waits in the Lobby until the rules break it, 47.5 s)
 {
   const at = { seed: SEED5, job: hoist, wait: [26.8, 39, 26.8, 37], stand: [hoist.x, hoist.y] }, HOLD = [['hold', hoist.secs]], OFF = [['hold', 1], ['off', hz], ['hold', hoist.secs]];
-  const jobs = makeBody({ nav, sight, rules, map, free }).jobs, others = map.jobs.filter((j) => j.code !== 'J4' && j.code !== 'J5');
+  const jobs = makeBody({ nav, sight, rules, map, free }).jobs, others = map.jobs.filter((j) => j.code !== 'J4' && j.code !== 'J5' && j.code !== 'J11');
   say('the map says of J5 what it said, and it is loud', DOOR === 'Hold the hoist button until the door is down' && hoist.secs === 6 && hoist.loud === true
     && hoist.what === 'The roller door alarm goes off', { fix: DOOR, secs: hoist.secs });
-  say('the screens\' own words: J4 as it was, J5 the alarm, and no third', JSON.stringify(FIX_WORDS) === JSON.stringify({ J4: 'Turn the wheel valve shut', J5: ALARM })
+  say('the screens\' own words: J4 as it was, J5 the alarm, J11 the timer (R526), and no fourth', JSON.stringify(FIX_WORDS) === JSON.stringify({ J4: 'Turn the wheel valve shut', J5: ALARM, J11: TIMER })
     && fixWords('J5', DOOR) === ALARM && fixWords('J5', undefined) === ALARM && fixWords('J4', 'x') === 'Turn the wheel valve shut' && !/[.]$/.test(ALARM) && ALARM.length <= DOOR.length, { letters: [ALARM.length, DOOR.length] });
-  say('the other ten faults: the map\'s own words, in the function and in the body\'s table; J5 there the alarm, with the map\'s seconds', others.length === 10
+  say('the other nine faults: the map\'s own words, in the function and in the body\'s table; J5 there the alarm, with the map\'s seconds', others.length === 9
     && others.every((m) => fixWords(m.code, m.fix) === m.fix && jobs.find((j) => j.code === m.code).fix === m.fix && !/alarm stops/.test(m.fix))
     && jobs.find((j) => j.code === 'J5').fix === ALARM && jobs.find((j) => j.code === 'J5').secs === 6 && jobs.find((j) => j.code === 'J4').fix === 'Turn the wheel valve shut' && fixWords('J13', undefined) === 'Fix it');
   say('no line of J5 in a headset table: the hand at J5 has the same words as the key', [R, L].every((W) => W.byHand.J5 === undefined && W.byPart.J5 === undefined
@@ -240,6 +245,81 @@ const never = (v) => broken(v).length > 0 && broken(v).every((r) => !r.words.inc
   const o5 = night('J5, by hand, off for a second, counted', hand('right'), OFF, at), offRows = o5.rows.filter((r) => r.what === 'off' && r.cues), c5o = count(o5);
   say('SOUNDS.md: no `fixing` in a step the hand is off the fault, the siren goes on, and the whole is still 24', offRows.length >= 3 && offRows.slice(1).every((r) => !r.cues.some((c) => c.startsWith('fixing')) && r.cues.includes('fault'))
     && c5o.fixing === 24 && c5o.after === 0, { offSteps: offRows.length, fixing: c5o.fixing });
+}
+// ---- R526: J11, the recorder in the Security office, seed 132 (the guard waits at the wheel valve in Storage until the rules
+// break it, 25.5 s, as a guard who walked there by the game's own way-finder found it in the check of R525)
+{
+  const S = rec.secs, valve = map.jobs.find((j) => j.code === 'J4');
+  const at = { seed: SEED11, job: rec, wait: [valve.x, valve.y, valve.wx, valve.wy], stand: [rec.x, rec.y] }, HOLD = [['hold', S]], OFF = [['hold', S / 2], ['off', hz], ['hold', S]], WAIT = [['hold', 1], ['off', 12 * hz]];
+  const jobs = makeBody({ nav, sight, rules, map, free }).jobs, mine = jobs.find((j) => j.code === 'J11');
+  say('the map says of J11 what it said: eight seconds, quiet', BOOT === 'Restart the recorder and wait for it to boot' && S === 8 && rec.loud === false && rec.what === 'The cameras drop out'
+    && rec.until === 'The tablet shows no cameras.', { fix: BOOT, secs: S });
+  say('J11: the screens say the timer, in the function and in the body\'s table, with the map\'s seconds; no full stop', fixWords('J11', BOOT) === TIMER && fixWords('J11', undefined) === TIMER
+    && mine.fix === TIMER && mine.secs === 8 && !/[.]$/.test(TIMER), { letters: [TIMER.length, BOOT.length] });
+  // the other eleven prompts: what the screens said of each before R526, word for word, written out here and not read from the map
+  const WAS = { J1: 'Open the panel and throw the big lever back up', J2: 'Lift the handset, listen, hang up', J3: 'Hold the reset, then turn the dial back', J4: 'Turn the wheel valve shut', J5: ALARM,
+    J6: 'Key in the reset on the wall panel', J7: 'Swing the case door shut and turn the key', J8: 'Reach up, pull it shut, drop the latch', J9: 'Open the amp cupboard and pull the plug', J10: 'Hold silence, then reset',
+    J12: 'Turn the tap off' };
+  say('the other eleven faults: every one says what it said, in the function and in the body\'s table, with the map\'s seconds; none says timer or recorder', map.jobs.length === 12 && Object.keys(WAS).length === 11
+    && map.jobs.filter((m) => m.code !== 'J11').every((m) => { const j = jobs.find((q) => q.code === m.code); return WAS[m.code] === fixWords(m.code, m.fix) && j.fix === WAS[m.code] && j.secs === m.secs && !/timer|recorder/i.test(j.fix); }),
+    { said: map.jobs.filter((m) => m.code !== 'J11').map((m) => `${m.code}: ${jobs.find((q) => q.code === m.code).fix}`) });
+  say('the headset\'s own lines as they were: J1 and J7 by hand, J10 and J2 by part; none for J11, whose hand has the same words as the key', [R, L].every((W) => Object.keys(W.byHand).join() === 'J1,J7'
+    && Object.keys(W.byPart).join() === 'J10,J2' && [0, 1, 2, null, undefined].every((p) => byPartWords(W, 'J11', p) === null) && [0, 0.5, 1].every((d) => byHandWords(W, 'J11', TIMER, d) === TIMER)));
+  const fixed = [], all = (v, f) => broken(v).length > 0 && broken(v).every((r) => r.words === f(r)), clean = (v) => v.rows.every((r) => !/wait|boot|Restart/.test(r.words));
+  const gone = (v) => v.after.length === hz && v.after.every((r) => r.fixed && r.words === '' && r.asked.length === 0) && v.rows.every((r) => !r.fixed || r.words === '');
+  // the countdown: under a hold the seconds after the words go from 8.0 down by a quarter each step of the rules, 32 lines, each
+  // shown for the 15 body steps of its step of the rules, and they are the seconds still to pay
+  const down = (v) => { const held = broken(v).filter((r) => r.use), lefts = [...new Set(held.map((r) => line(r)?.left))];
+    return lefts.length === 4 * S && lefts[0] === S.toFixed(1) && lefts.at(-1) === '0.3' && lefts.every((l, i) => Number(l) === +(S - i / 4).toFixed(1))
+      && held.every((r) => Number(line(r).left) === +r.left.toFixed(1)); };
+  const run = (name, src, want, plan = HOLD, more = {}) => {
+    const v = night(name, src, plan, { ...at, ...more }), rows = broken(v);
+    out[name] = { broke: v.broke, brokeAt: v.brokeAt, fixedAt: v.fixedAt, steps: v.rows.length, asked: v.calls.length, first: rows[0]?.words, last: rows.at(-1)?.words };
+    say(`${name}: J11 broke at 25.5 s; the timer words and the countdown from 8.0 s to 0.3 s, 32 lines, never the map's wait; gone at completion`, v.broke === 'J11' && v.brokeAt === 25.5 && v.fixedAt > 0
+      && all(v, want) && clean(v) && rows[0].words === want({ left: S }) && down(v) && gone(v), { first: rows[0]?.words, last: rows.at(-1)?.words, fixedAt: v.fixedAt });
+    if (plan === HOLD) fixed.push(v.fixedAt);
+    return v;
+  };
+  const key = (W) => (r) => `${W.hold}: ${TIMER} (${r.left.toFixed(1)} s)`, byHand = (r) => FIX_BY_HAND(TIMER, r.left), hand = (light, more = {}) => ({ words: 'headset', light, byHand: (c) => c === 'J11', ...more });
+  const k = run('J11, keyboard', {}, key(WORDS.keys));
+  say('J11, keyboard: the line begins "E, held: Hold the recorder button until the timer ends (8.0 s)" and ends "(0.3 s)"', broken(k)[0].words === 'E, held: Hold the recorder button until the timer ends (8.0 s)'
+    && broken(k).at(-1).words === 'E, held: Hold the recorder button until the timer ends (0.3 s)');
+  run('J11, keyboard, mouse drag', { words: 'keys, drag' }, key(WORDS['keys, drag']));
+  const kept = run('J11, keyboard, the hold kept', {}, (r) => (r.use ? `${WORDS.keys.keep}: ${TIMER} (${r.left.toFixed(1)} s)` : key(WORDS.keys)(r)), HOLD, { keep: true });
+  say('J11, keyboard, the hold kept: the kept line was shown', broken(kept).some((r) => r.words.startsWith(WORDS.keys.keep + ': ' + TIMER)));
+  const bad = [null, undefined, NaN, 0, 1, 2, -1, '0', true, false, 0.5, Infinity, [0], {}, 'J11'], lines = {};
+  for (const light of ['right', 'left']) {
+    const T = light === 'left' ? L : R;
+    const t = run(`J11, flashlight ${light}, trigger only`, { words: 'headset', light }, key(T));
+    run(`J11, flashlight ${light}, trigger only, byHand says no and a handPart that says 0`, { words: 'headset', light, byHand: () => false, handPart: () => 0 }, key(T));
+    const h = run(`J11, flashlight ${light}, by hand, no handPart`, hand(light), byHand);
+    lines[light] = [broken(t)[0].words, broken(h)[0].words];
+    run(`J11, flashlight ${light}, by hand, handPart says nothing (null)`, hand(light, { handPart: () => null }), byHand);
+    const f = run(`J11, flashlight ${light}, by hand, made-up answers (null, nothing, not a number, 0, 1, 2, -1, "0", true, false, 0.5 and others)`, hand(light, { handPart: (c, d, n) => bad[n % bad.length] }), byHand);
+    say(`J11, flashlight ${light}: every made-up answer was given`, f.calls.length >= bad.length && f.calls.every((q) => q.code === 'J11'), { asked: f.calls.length });
+    run(`J11, flashlight ${light}, by hand, a handPart that throws`, hand(light, { handPart: () => { throw new Error('no part'); } }), byHand);
+    const q = run(`J11, flashlight ${light}, by hand, hand off for a second halfway and back`, hand(light), byHand, OFF), off = q.rows.filter((r) => r.what === 'off');
+    say(`J11, flashlight ${light}: with the hand off the count and the words hold (4.0 s), and it is fixed one second later than an unbroken hold`, off.length === hz
+      && off.every((r) => r.prog === S / 2 && r.words === `${TIMER} (4.0 s)`) && q.fixedAt === h.fixedAt + 1, { fixedAt: [h.fixedAt, q.fixedAt] });
+  }
+  say('J11, the trigger names the hand that does not hold the flashlight; by hand the words stand alone', lines.right[0] === 'Left trigger, held: Hold the recorder button until the timer ends (8.0 s)'
+    && lines.left[0] === 'Right trigger, held: Hold the recorder button until the timer ends (8.0 s)' && lines.right[1] === 'Hold the recorder button until the timer ends (8.0 s)' && lines.left[1] === lines.right[1], lines);
+  run('J11, keyboard table, a hand that fixes it', { byHand: () => true, handPart: () => 1 }, byHand);
+  say('J11: an unbroken hold is fixed at the same second whatever the source and the words', new Set(fixed).size === 1 && fixed.length === 16 && fixed[0] > 25.5 + S - 0.25, { fixedAt: fixed[0], nights: fixed.length });
+  const ko = run('J11, keyboard, key up for a second halfway and back', {}, key(WORDS.keys), OFF), koff = ko.rows.filter((r) => r.what === 'off');
+  say('J11, keyboard: with the key up the count and the words hold (4.0 s), and it is fixed one second later', koff.length === hz && koff.every((r) => r.prog === S / 2 && r.words === `E, held: ${TIMER} (4.0 s)`)
+    && ko.fixedAt === k.fixedAt + 1, { fixedAt: [k.fixedAt, ko.fixedAt] });
+  // why the words changed: a press of one second and a wait of twelve, as the map's words read, is never done; the timer stands
+  for (const [name, src, want] of [['J11, keyboard, a second held and twelve waited', {}, key(WORDS.keys)], ['J11, by hand, a second held and twelve waited', hand('right'), byHand]]) {
+    const v = night(name, src, WAIT, at), off = v.rows.filter((r) => r.what === 'off' || r.what === 'after');
+    out[name] = { broke: v.broke, brokeAt: v.brokeAt, fixedAt: v.fixedAt, steps: v.rows.length, last: v.rows.at(-1)?.words };
+    say(`${name}: not fixed; one second of eight paid; the timer stands at 7.0 s for all 13 seconds`, v.broke === 'J11' && v.fixedAt < 0 && off.length === 13 * hz
+      && off.every((r) => r.prog === 1 && !r.fixed && r.words === want({ left: S - 1 })), { fixedAt: v.fixedAt, last: v.rows.at(-1)?.words });
+  }
+  // the rules and the sound are as they were: the same counts of `fixing` that SOUNDS.md gives for a quiet fault of 8 s
+  const h = k.rows.filter((r) => r.cues), e = h.findIndex((r) => r.cues.includes('fault fixed')), n = h.reduce((a, r) => a + r.cues.filter((c) => c.startsWith('fixing')).length, 0);
+  say('J11, 8 s, quiet: 31 `fixing`, none loud, `fault fixed` alone in the step it is fixed in, `fault` every step it is broken', n === 31 && e > 0 && JSON.stringify(h[e].cues) === '["fault fixed"]'
+    && h.every((r) => !r.cues.includes('fixing, loud')) && h.slice(0, e).every((r) => r.cues.filter((c) => c === 'fault').length === 1) && h.slice(e).every((r) => !r.cues.includes('fault')), { fixing: n, stepsBroken: e });
 }
 fs.mkdirSync('out', { recursive: true });
 fs.writeFileSync('out/handpart.json', JSON.stringify({ pass, seed: SEED, checks, nights: out }, null, 1));

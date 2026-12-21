@@ -139,7 +139,13 @@ export const byPartWords = (W, code, part) => {
 // does end in the step the fault is fixed is the alarm (the siren's request and the night's own amber light over the button),
 // so the screens say that, for the key, the trigger and the hand alike. As with J4: the map, the six seconds, the noise and
 // every rule stay; no other fault's words change.
-export const FIX_WORDS = { J4: 'Turn the wheel valve shut', J5: 'Hold the hoist button until the alarm stops' };
+// R526 (lead mail of Dec 21, 2026, after R525): the map says of J11, the recorder in the Security office, "Restart the recorder
+// and wait for it to boot", which reads as a press and a wait; the rules pay a second of the eight only while the button is
+// held, and a player who lets go to wait is never done. So the screens say to hold, and until when: the seconds that stand
+// after these words in every source's line (the key's, the trigger's, the hand's) count down while it is held, stand still
+// while it is not, and go with the words in the step the fault is fixed. As with J4 and J5: the map, the eight seconds, the
+// quiet and every rule stay; no other fault's words change.
+export const FIX_WORDS = { J4: 'Turn the wheel valve shut', J5: 'Hold the hoist button until the alarm stops', J11: 'Hold the recorder button until the timer ends' };
 export const fixWords = (code, ofTheMap) => FIX_WORDS[code] ?? ofTheMap ?? 'Fix it';
 // whether a source's hand fixes the fault `code` itself: a function the source carries, or nothing
 // R517: a source may also carry handPart(code, done): which part of that fault its hand is to do now (0: the first), for the
