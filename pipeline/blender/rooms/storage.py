@@ -82,8 +82,18 @@ TELL = (VALVE[0], 1.53, round(VALVE[1] + V_FRONT, 4))                          #
 # right-handed: built shut (0); while the fault is on it stands open, W_TURN against the clock for one who looks at
 # the wall, and the fix turns it shut with the clock. `grip`: a point the hand takes, in the part's own space with
 # the part at `from`: the rim's west side, to the left of one who looks at the wall.
+# (R546, the lead's mail 1040 of Dec 21, 2026; A TRIAL, isolated) What the hand takes to get in among the sheeted
+# figures (H4): one point, the field `grip`: [x, up, z] in map metres, in the spot's line of OWN_THINGS
+# (src/xr/way.js reads it). It is the place the headset's stand-in edge has had from the first (0.45 m from the
+# spot's way in toward the spot, 1.05 m up), not moved: the cloth is brought to the hand. The upright crease of the
+# loose end of dust sheet that hangs between the two front figures (pieces(), below) stands at the north face of
+# the bar the headset draws there (35 mm thick about the point, 0.93 to 1.17 m up), so the bar stands in front of
+# the cloth for one who comes from the south.
+GRIP_H4 = (28.4, 1.05, 2.3)
+H4_BAR = 0.0175                                             # m: half the thickness of the headset's bar (way.bar.thick)
 OWN_THINGS = ({'code': 'J4', 'tell': list(TELL), 'face': [0, 1],
-               'move': [{'body': 'valve_wheel', 'kind': 'turn', 'axis': 'z', 'from': W_TURN, 'to': 0.0, 'grip': [round(-(W_R - W_TUBE), 4), 0.0, 0.0]}]},)
+               'move': [{'body': 'valve_wheel', 'kind': 'turn', 'axis': 'z', 'from': W_TURN, 'to': 0.0, 'grip': [round(-(W_R - W_TUBE), 4), 0.0, 0.0]}]},
+              {'code': 'H4', 'grip': list(GRIP_H4)})
 
 
 def valve_wheel(R):
@@ -283,6 +293,51 @@ def pieces(R):
               [(0.0, r, r, 0.0), (0.88, r, r, 0.0), (1.76, r, r, 0.0), (1.76 + top * 0.34, r * 0.62, r * 0.62, 0.0),
                (1.76 + top * 0.67, r * 0.36, r * 0.36, 0.0), (1.76 + top * 0.94, r * 0.17, r * 0.17, 0.0),
                (h, 0.0, 0.0, 0.0)], 16, 4, 1.0)
+
+    # ---- (R546, A TRIAL) the loose end of dust sheet between the two front figures, what a hand takes at H4: a
+    # narrow band of the same cloth, gathered out of the sheets of `sheeted3` and `sheeted4` at 1.58 m, under the eye of one who stands in the spot (it starts
+    # 2 cm inside each drum's cloth, on the line from the figure to the hem), hanging as a swag to its low point
+    # over the middle of the way in (1.30 m up), and from there a narrow gathered tail straight down to 0.76 m: two
+    # wings 7.6 cm wide that meet in an upright crease. The crease is the handhold: it stands at x 28.4, at the
+    # north face of the headset's bar (GRIP_H4, above), from 0.76 to 1.30 m up. All of it is cloth with two sides
+    # and no thickness, in one patch of the baked light; nothing of it is solid, the five figures are as they were,
+    # and the map, the walking grid and the rules know nothing of it (a body walks through it, as through a cloth
+    # that parts). SAID PLAINLY: a cloth carried by the figures alone would hang on the straight line between its
+    # two ends (z 1.83 there); the low point stands 0.45 m south of that line and 0.28 m under its ends: it leans.
+    fig = {f['id']: f for f in R['M']['furn'] if f['room'] == 'storage' and f['kind'] == 'sheet'}
+    hx, hz = GRIP_H4[0], GRIP_H4[2] - H4_BAR                # the crease, on the map
+    HIGH, LOW, DEEP, FOOT, WING, BACK, SEG = 1.58, 1.30, 0.14, 0.76, 0.07, 0.03, 6
+    assert FOOT < GRIP_H4[1] - 0.12 and LOW > GRIP_H4[1] + 0.12, 'the crease spans the headset\'s bar at H4'
+    S.patch()
+    lay0 = [0.0]
+
+    def cloth(top, low):
+        """A strip of cloth with two sides: top and low are its two edges, point for point; it lies unrolled in
+        the patch, each side beside the other."""
+        run = [0.0]
+        for i in range(1, len(top)):
+            run.append(run[-1] + math.dist(top[i], top[i - 1]))
+        for i in range(len(top) - 1):
+            pts = [low[i], low[i + 1], top[i + 1], top[i]]
+            u, v = [pts[1][k] - pts[0][k] for k in range(3)], [pts[3][k] - pts[0][k] for k in range(3)]
+            want = unit((u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]))
+            tall = [math.dist(low[i], top[i]), math.dist(low[i + 1], top[i + 1])]
+            for side in (1, -1):
+                o = lay0[0] + (0.0 if side == 1 else run[-1] + 0.04)
+                lay = [(o + run[i], 0.0), (o + run[i + 1], 0.0), (o + run[i + 1], tall[1]), (o + run[i], tall[0])]
+                S.quad('plaster', pts, [(a + hx, b + hz) for a, b in lay], tuple(side * q for q in want), lay=lay)
+        lay0[0] += 2 * run[-1] + 0.08
+
+    for fid in ('sheeted3', 'sheeted4'):                    # a leg of the swag from each figure to the low point
+        f = fig[fid]
+        d = math.hypot(hx - f['cx'], hz - f['cy'])
+        ax, az = f['cx'] + (f['r'] - 0.02) * (hx - f['cx']) / d, f['cy'] + (f['r'] - 0.02) * (hz - f['cy']) / d
+        top = [(hx + (ax - hx) * q, LOW + (HIGH - LOW) * q * q, hz + (az - hz) * q) for q in [1 - k / SEG for k in range(SEG + 1)]]
+        cloth(top, [(x, y - DEEP, z) for x, y, z in top])
+    for sx in (-1, 1):                                      # the tail: two wings back from the crease
+        ys = [FOOT + (LOW - FOOT) * k / 3 for k in range(4)]
+        cloth([(hx, y, hz) for y in ys], [(hx + sx * WING, y + (0.06 if k == 0 else 0.0), hz - BACK) for k, y in enumerate(ys)])
+    S.done()
 
     # ---- the wardrobe (the map's `wardrobe`: 1.0 m deep, 1.6 m wide, 2.2 m high, its back to the west wall), in
     # the oak: no part more. It is the hiding spot H3 ('the crack between the doors') and it stops sight in the
