@@ -96,7 +96,7 @@ function headsetWords(uses, light, tablet, board) {
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'] },
-    byPart: { J10: [null, 'Hold Reset until the light is green'] },
+    byPart: { J10: [null, 'Hold Reset until the light is green'], J2: ['Tilt the handset up until green'] },
   };
 }
 // The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
@@ -120,6 +120,10 @@ export const byHandWords = (W, code, fix, done = 0) => {
 // alone cannot say which is due and no half is assumed here. A part with no entry, a fault with no line, a table without
 // `byPart` (the keyboard's, a source's own) and a part that is not a whole number of the list give nothing: the caller then
 // keeps the words it had (byHandWords above).
+// R519 (lead 1030 of Dec 21, 2026): J2 has one part with words of its own, the room's own handset on its spring, which the hand
+// tilts up and holds; the map's "Lift the handset, listen, hang up" would have a player carry it to the ear, and the handle is
+// then let go. The hand says 0 only where that handset is the one in the room; at the plain stand-in it says nothing and the
+// map's words stay.
 export const byPartWords = (W, code, part) => {
   const w = W?.byPart?.[code];
   return Array.isArray(w) && Number.isInteger(part) && part >= 0 && part < w.length ? w[part] ?? null : null;

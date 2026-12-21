@@ -22,10 +22,12 @@ const world = loadWorld('data', { losTable: false, keep: 1500 }), { nav, sight }
 const map = read('data/map.json'), rules = read('config/rules.json'), free = new Uint8Array(fs.readFileSync('data/free.u8'));
 const job = map.jobs.find((j) => j.code === 'J10'), MAP = job.fix, RESET = 'Hold Reset until the light is green', SEED = 425;
 const R = WORDS.headset, L = WORDS['headset, flashlight left'];
+// R519: the room's own handset of J2 on its spring (the hand says part 0 there, nothing at the plain stand-in)
+const phone = map.jobs.find((j) => j.code === 'J2'), LIFT = phone.fix, TILT = 'Tilt the handset up until green', SEED2 = 44;
 
 // ---- the tables and the two small functions
 say('the map says of J10 what it said', MAP === 'Hold silence, then reset' && job.secs === 5, { fix: MAP, secs: job.secs });
-say('both headset tables: J10, the second part, the exact words', [R, L].every((W) => JSON.stringify(W.byPart) === JSON.stringify({ J10: [null, RESET] })));
+say('both headset tables: J10, the second part, and J2, its one part, the exact words and no other line', [R, L].every((W) => JSON.stringify(W.byPart) === JSON.stringify({ J10: [null, RESET], J2: [TILT] })));
 say('the keyboard\'s two tables have no such line', WORDS.keys.byPart === undefined && WORDS['keys, drag'].byPart === undefined && WORDS.keys.byHand === undefined);
 say('J1 and J7 as they were, both hands', R.byHand.J1 === 'Lift the lever with your left hand' && L.byHand.J1 === 'Lift the lever with your right hand'
   && [R, L].every((W) => JSON.stringify(W.byHand.J7) === JSON.stringify([null, 'Turn the key until the light is green']) && Object.keys(W.byHand).join() === 'J1,J7'
@@ -44,19 +46,20 @@ say('byPartWords: only J10, only part 1', [R, L].every((W) => byPartWords(W, 'J1
 
 // ---- the night: seed 425, the guard far from the panel at the first break, then at the panel
 // plan: [['hold', paid seconds to reach] | ['off', body steps]] in turn; returns every body step's words at the panel
-function night(name, src, plan) {
+function night(name, src, plan, o = {}) {
+  const job = o.job ?? map.jobs.find((j) => j.code === 'J10'), code = job.code, stand = o.stand ?? [26.8, 39];
   const body = makeBody({ nav, sight, rules, map, free }), b = body.state, calls = [];
   let intent = blankIntent();
   const source = { name, read: () => intent, ...src };
   if (src.handPart) source.handPart = (code, done) => { const part = src.handPart(code, done, calls.length); calls.push({ code, done, part }); return part; };
   const W = wordsOf(source);
   body.words(W, byHandOf(source), atEdgeOf(source));
-  const s = openSession({ sim, map, nav, rules, seed: SEED, body, source }), n = s.night;
-  body.put(30, 14.8, 30, 13);
+  const s = openSession({ sim, map, nav, rules, seed: o.seed ?? SEED, body, source }), n = s.night;
+  body.put(...(o.wait ?? [30, 14.8, 30, 13]));
   while (!n.jobs.length && !s.over) s.step();
   const j = n.jobs[0], rows = [];
-  if (!j || j.code !== 'J10' || s.over) return { name, W, broke: j?.code ?? null, rows, calls, after: [] };
-  body.put(26.8, 39, job.wx, job.wy, 1.25);
+  if (!j || j.code !== code || s.over) return { name, W, broke: j?.code ?? null, rows, calls, after: [] };
+  body.put(stand[0], stand[1], job.wx, job.wy, 1.25);
   const one = (use, what) => {
     const before = calls.length;
     intent = { ...blankIntent(), use }; s.step();
@@ -125,6 +128,47 @@ const never = (v) => broken(v).length > 0 && broken(v).every((r) => !r.words.inc
   say('a source\'s own table without the line: the map\'s words', own.fixedAt > 0 && never(own) && broken(own).every((r) => r.words === FIX_BY_HAND(MAP, r.left)));
   const same = [t, u, k, h, own, v, w, x].map((q) => q.fixedAt);
   say('the same night every time: fixed at the same second whatever the words', new Set(same).size === 1 && same[0] === out['flashlight right, shares 2.5 + 2.5'].fixedAt, { fixedAt: same[0] });
+}
+// ---- R519: J2, the phone in the Staff room, seed 44 (the guard waits in the Lobby until the rules break it, 26.25 s)
+{
+  const at = { seed: SEED2, job: phone, wait: [26.8, 39, 26.8, 37], stand: [phone.x, phone.y] }, HOLD = [['hold', phone.secs]], OFF = [['hold', 1], ['off', hz], ['hold', phone.secs]];
+  const src = (light, handPart, more = {}) => ({ words: 'headset', light, byHand: (c) => c === 'J2', ...(handPart ? { handPart } : {}), ...more });
+  const all = (v, text) => broken(v).length > 0 && broken(v).every((r) => r.words === FIX_BY_HAND(text, r.left));
+  const gone = (v) => v.after.length === hz && v.after.every((r) => r.fixed && r.words === '' && r.asked.length === 0) && v.rows.every((r) => !r.fixed || !r.words.includes('Tilt'));
+  say('the map says of J2 what it said; the table has no by-hand line of J2', LIFT === 'Lift the handset, listen, hang up' && phone.secs === 4 && [R, L].every((W) => W.byHand.J2 === undefined
+    && byPartWords(W, 'J2', 0) === TILT && [1, 2, -1, null, undefined, NaN, '0', false, 0.5, [0], {}].every((p) => byPartWords(W, 'J2', p) === null))
+    && byPartWords(WORDS.keys, 'J2', 0) === null && byPartWords(WORDS['keys, drag'], 'J2', 0) === null && !/[.]$/.test(TILT));
+  const fixed = [];
+  for (const light of ['right', 'left']) {
+    const v = night(`J2, flashlight ${light}, the room's handset (part 0)`, src(light, (c) => (c === 'J2' ? 0 : null)), HOLD, at), rows = broken(v);
+    out[v.name] = { broke: v.broke, brokeAt: v.brokeAt, fixedAt: v.fixedAt, steps: v.rows.length, asked: v.calls.length, lines: [...new Set(rows.map((r) => r.words))] };
+    say(`${v.name}: J2 broke at 26.25 s and was fixed`, v.broke === 'J2' && v.brokeAt === 26.25 && v.fixedAt > 0, { fixedAt: v.fixedAt });
+    say(`${v.name}: "${TILT}" and the same countdown from the first step to the last, asked once each step for the share paid then`, all(v, TILT) && rows[0].words === `${TILT} (4.0 s)`
+      && new Set(rows.map((r) => r.words)).size === 16 && rows.every((r) => r.asked.length === 1 && r.asked[0].code === 'J2' && Math.abs(r.asked[0].done - (1 - r.left / v.secs)) < 1e-12), { first: rows[0]?.words, last: rows.at(-1)?.words });
+    say(`${v.name}: the words go at completion`, gone(v));
+    const w = night(`J2, flashlight ${light}, the stand-in (no answer)`, src(light, () => null), HOLD, at);
+    say(`${w.name}: the map's words to the end`, w.fixedAt > 0 && all(w, LIFT) && broken(w)[0].words === `${LIFT} (4.0 s)` && gone(w), { first: broken(w)[0]?.words });
+    const q = night(`J2, flashlight ${light}, hand off for a second and back`, src(light, () => 0), OFF, at), off = q.rows.filter((r) => r.what === 'off');
+    say(`${q.name}: the count and the words hold (3.0 s)`, q.fixedAt > 0 && all(q, TILT) && off.length === hz && off.every((r) => r.prog === 1 && r.words === `${TILT} (3.0 s)`) && gone(q));
+    const t = night(`J2, flashlight ${light}, trigger only`, { words: 'headset', light, byHand: () => false, handPart: () => 0 }, HOLD, at), T = light === 'left' ? L : R;
+    say(`${t.name}: the trigger's line, never asked`, t.fixedAt > 0 && t.calls.length === 0 && broken(t).every((r) => r.words === `${T.hold}: ${LIFT} (${r.left.toFixed(1)} s)`), { line: broken(t)[0]?.words });
+    fixed.push(v.fixedAt, w.fixedAt, t.fixedAt);
+  }
+  const bad = [null, undefined, NaN, 1, 2, -1, '0', false, 0.5, -0.5, Infinity, [0], {}];
+  const b = night('J2, answers that are no part 0', src('right', (c, d, k) => bad[k % bad.length]), HOLD, at);
+  say('J2: an answer that is no part 0 (null, nothing, not a number, 1, 2, -1, "0", false, 0.5 and others): the map\'s words', b.fixedAt > 0 && all(b, LIFT) && b.calls.length >= bad.length, { asked: b.calls.length });
+  const x = night('J2, a handPart that throws', src('left', () => { throw new Error('no part'); }), HOLD, at);
+  say('J2: a handPart that throws: the map\'s words', x.fixedAt > 0 && all(x, LIFT));
+  const n = night('J2, no selector', src('right', null), HOLD, at);
+  say('J2: a hand without handPart: the map\'s words', n.fixedAt > 0 && all(n, LIFT) && n.calls.length === 0);
+  const k = night('J2, keyboard', {}, HOLD, at);
+  say('J2: the keyboard: its own line', k.fixedAt > 0 && broken(k).every((r) => r.words === `${WORDS.keys.hold}: ${LIFT} (${r.left.toFixed(1)} s)`), { line: broken(k)[0]?.words });
+  const h = night('J2, keyboard table, a hand that says 0', { byHand: () => true, handPart: () => 0 }, HOLD, at);
+  say('J2: a table without byPart (the keyboard\'s) and a hand that says 0: the map\'s words', h.fixedAt > 0 && all(h, LIFT));
+  const ten = night('J10, a hand that says 0 throughout', headset('right', () => 0), FULL);
+  say('J10 with part 0 throughout (as J2\'s hand says): the map\'s words, as before', ten.fixedAt > 0 && never(ten) && broken(ten).every((r) => r.words === FIX_BY_HAND(MAP, r.left) && !r.words.includes('Tilt')));
+  fixed.push(b.fixedAt, x.fixedAt, n.fixedAt, k.fixedAt, h.fixedAt);
+  say('J2: fixed at the same second whatever the words', new Set(fixed).size === 1, { fixedAt: fixed[0] });
 }
 fs.mkdirSync('out', { recursive: true });
 fs.writeFileSync('out/handpart.json', JSON.stringify({ pass, seed: SEED, checks, nights: out }, null, 1));
