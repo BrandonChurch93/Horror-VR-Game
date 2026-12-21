@@ -6,9 +6,13 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+// R527: --before-feed is the pre-fix game with R526 wording. --original
+// keeps both the pre-R526 prompt and the pre-R527 timing as a control.
+// With no flags the first draw on the raised tablet must be fresh.
 const G = process.cwd(), old = process.argv[2] === '--original';
+const before = process.argv[2] === '--before-feed';
 const eq=assert.deepEqual;
-eq(process.argv.slice(2),old?['--original']:[]);
+eq(process.argv.slice(2),old?['--original']:before?['--before-feed']:[]);
 const sum=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const THREE = await import(G + '/node_modules/three/build/three.module.js');      // the file the package's own `import` names, so the tablet's three.js and this one are one
 const ctx = () => new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => undefined), set: (o, k, v) => { o[k] = v; return true; } });
@@ -120,7 +124,7 @@ const corrected='Hold the recorder button until the timer ends';
 const shown=old?original:corrected;
 eq([J11.secs,J11.fix,fixWords('J11',J11.fix)],[8,original,shown]);
 eq([hz,rules.dt,rules.stage.feed.every],[60,.25,6]);
-const result=[];
+const result=[], nonVisual=[];
 for(const [i,r] of runs.entries()){
   const prefix=i<6?'E, held: ':i===6?'Left trigger, held: ':i===7?'Right trigger, held: ':'';
   const fixed=[48.5,49.5,-1,48.5,49,48,48.5,48.5,48.5,49.5,-1][i];
@@ -150,15 +154,22 @@ for(const [i,r] of runs.entries()){
     eq([f.out,f.cues,f.step],[false,['fault fixed'],fixed*hz+1]);
     const d=r.drawn.find(q=>q.step>=f.step);
     first=[d.camera,d.step-f.step];
-    // This measures render requests only. When the tablet is never
-    // lowered on Camera 4, record the two-step gap rather than certifying
-    // what a player can see in it. A later fix should revisit that case.
-    eq(first,i===4?[5,0]:i===5?[4,2]:[4,61]);
+    // Request timing only. Matched eye-buffer tests verify what was visible.
+    eq(first,i===4?[5,0]:i===5?[4,(old||before)?2:0]:[4,61]);
+    if(i===5){
+      const {every}=rules.stage.feed;
+      const resumed=r.drawn.filter(x=>x.step>=f.step&&x.camera===4);
+      assert(resumed.length>2);
+      for(const [k,x] of resumed.entries())eq(x.step,d.step+k*every,r.name);
+    }
     assert(r.said.some(q=>q.step>=f.step&&q.tablet?.lines.at(-1)==='Nothing broken right now.'));
   }
   const clean=JSON.parse(JSON.stringify(r).replaceAll(shown,original));
+  const {drawn,...unchanged}=clean;
+  nonVisual.push(sum(unchanged));
   result.push({i,name:r.name,first:prefix+shown,fixed,worked:r.prog,count:names.length,
     feed:first,normalised:sum(clean)});
 }
 console.log('Recorder inputs',JSON.stringify(result));
 console.log('Without wording',sum(result.map(r=>r.normalised)));
+console.log('Without drawing requests or wording',sum(nonVisual));

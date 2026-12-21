@@ -8047,3 +8047,37 @@ node tools/lib/recorder-plates.mjs --samples "${visits[@]}" read "$w/proof324"
 For a new independent test only, use the same Chromium 159.0.8154.6, IWER 2.9.2 and SwiftShader with 640 × 640 per eye. Use the project's `xrHold` or `xrLift` slot, one browser at a time. Run `node tools/lib/recorder-live.mjs record hold out/work/NEW_HOLD --candidate` and then `node tools/lib/recorder-live.mjs evidence hold out/work/NEW_HOLD --candidate`. Repeat for `lift` with a different unused name. Omit `--candidate` on the original product. For complete visits use the checks without `--samples`; for fresh sheets use `write` and a new destination. `tools/lib/recorder-pixels.mjs` checks the old and new instructions, the tell and the displayed tablet separately in each eye. No brightness correction is applied.
 
 These are automated tests of ordinary controls, not tests of a physical headset or recorded audio. The separate always-raised tablet case still needs a check for a fresh camera frame on the first draw after a repair.
+
+## First camera view after an outage
+
+After the recorder repair, Camera 4 should show the Sculpture court as it is now, even if you never lowered the tablet. To see the physical completion light, lower the tablet before pressing. [Lead 1033](kit/mail/lead-1033-feed.md) records the remaining overlap with the camera buttons.
+
+### Checking the timing
+
+Use the new tests from records 356 with the pinned dependencies and built world data. From the root of the tested game, run:
+
+```sh
+node tools/lib/recorder-input.mjs
+node tools/lib/tablet-outage-night.mjs
+node tools/lib/tablet-outage-pace.mjs
+node tools/lib/tablet-outage-record.mjs plan 248 again
+```
+
+The first command checks input and the ordinary refresh interval. The next two observe the tablet's render requests with numbered tags, not pixels. In a separate checkout of the pre-feed game `b0adaf0ec11196af0052a6a0e4bfe8443d33d86a`, bring over the same tests only. Use `--before-feed` on recorder-input and `--measure` on the night and pace tests to retain failing observations. The older `--original` option on recorder-input is reserved for the game before the recorder instruction changed.
+
+### Checking the eyes
+
+Use the archived visits first. In this workspace the following commands read the paired recordings and compare the decoded pictures without running a browser:
+
+```sh
+w=out/work
+pair="$w/owner415-stereo"
+node tools/lib/tablet-outage-record.mjs read "$pair/old"
+node tools/lib/tablet-outage-record.mjs read "$pair/new"
+node tools/lib/tablet-outage-eyes.mjs "$pair/old" "$pair/new"
+node tools/lib/tablet-outage-plates.mjs "$pair/old" "$pair/new" read "$w/proof325"
+```
+
+To record independent evidence in a clean workspace, use the game's live `xrFeed` slot with just one renderer, Chromium 159.0.8154.6, IWER 2.9.2 and SwiftShader. Check out each pinned game separately, adding the same QA-only scripts as needed. In the old checkout run `node tools/lib/tablet-outage-record.mjs record out/work/OLD_FEED b0adaf0ec11196af0052a6a0e4bfe8443d33d86a 248 again`. In the updated checkout use `node tools/lib/tablet-outage-record.mjs record out/work/NEW_FEED f38de66e7a0f1bc9124cf11b4bfd20aa5c65b3e1 248 again`. Each output folder must be new. Use those folders as the old and new arguments to the eyes and plates checks. For new pictures change the plates operation to `write` and supply a new folder.
+
+The route leaves Camera 4 up. The recorder fails while the Statue is in the Sculpture court. The camera does not update while the message covers it. The guard returns and presses the button. After the first clear view is saved, two diagnostic draws use the same game step and no new input. The first view must already match both draws on the updated game. On the original game only, the old view must still differ. The two diagnostic draws themselves must always agree. Do not use this part of the visit to infer the natural frame cadence.
