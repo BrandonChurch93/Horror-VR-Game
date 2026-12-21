@@ -1014,9 +1014,42 @@ export function makeFix({ scene, game }) {
     const i = ends.findIndex((e) => done < e - 1e-9);
     return i < 0 ? ends.length - 1 : i;
   };
+  // (R532, the lead's mail 1035 of Dec 21, 2026) A fault whose row is two plain slides of mine and whose own parts, where a
+  // room built them, are two that turn one after the other, the first held by the grip and the second turned by the wrist
+  // (J8, "Reach up, pull it shut, drop the latch": the window's leaf, then the latch): 0 while the count is in the leaf's
+  // share, 1 from the count at which the leaf is shut and the hand must turn the latch, for the night's words about the
+  // latch alone. The handoff is where frame() has it and nowhere else: each part's `hi` as the night says it, and for a
+  // night that does not say it the record's shares (endOf; the record's are 2 and 1). It is asked of the count the caller
+  // has NOW, so a count that has gone back under it says 0 again. An answer is given only where all of this holds NOW:
+  //   the row is exactly two slides;
+  //   the count is a number, the fault is on in this night and not fixed;
+  //   the record has two parts for the fault, both a `turn` that stays, and the night poses exactly those two, in that
+  //   order, of the record's own bodies;
+  //   and the page has THOSE two in the hand's place of the row, the first as a handle and the second as a knob (adopt,
+  //   frame: real, the same objects, the record's own lines).
+  // Anything else: null, nothing is guessed, and what was said before stays (for this row: null). That is so above all on a
+  // page that holds no such bodies: the two slides of mine that stand in there (a rail pulled down, a latch pushed down) are
+  // never answered for, their `ends` are not asked. It draws nothing, moves nothing and keeps nothing; no other row is two
+  // slides, so no other fault's answer changes.
+  const latchPart = (code, done) => {
+    const p = pieces[code]; if (!p || p.mine.length !== 2 || p.mine.some((q) => q.kind !== 'slide')) return null;
+    if (!Number.isFinite(done) || done < 0) return null;
+    const j = nightJob(code); if (!j || !(j.fixedAt < 0)) return null;
+    let list = null; for (const g of game.things?.grips?.() ?? []) if (g?.code === code) (list ??= []).push(g);
+    const mv = MOVES.get(code), t = p.night;
+    if (!list || !mv || mv.length !== 2 || list.length !== 2) return null;
+    if (list.some((g, i) => mv[i]?.kind !== 'turn' || mv[i].back === true || g?.kind !== 'turn' || g.back === true || g.body !== `${mv[i].body}@${code}`)) return null;
+    if (p.real !== true || !t || p.parts !== t || p.nightOf !== list[0] || t.length !== 2 || t[0].kind !== 'handle' || t[1].kind !== 'knob' || t[0].m !== mv[0] || t[1].m !== mv[1]) return null;
+    const told = list.every((g) => Number.isFinite(g.lo) && Number.isFinite(g.hi));
+    const ends = list.map((g, i) => (told ? g.hi : endOf(p, i, 2)));
+    if (!ends.every((e) => Number.isFinite(e))) return null;
+    const i = ends.findIndex((e) => done < e - 1e-9);
+    return i < 0 ? ends.length - 1 : i;
+  };
   const handPart = (code, done) => {
     if (Number.isFinite(done) && done >= 0 && springPart(code)) return 0;
     const dial = dialPart(code, done); if (dial !== null) return dial;
+    const latch = latchPart(code, done); if (latch !== null) return latch;
     const p = pieces[code]; if (!p || p.mine.length !== 2 || p.mine.some((q) => q.kind !== 'button')) return null;
     if (!Number.isFinite(done) || done < 0) return null;
     const j = nightJob(code); if (!j || !(j.fixedAt < 0)) return null;
