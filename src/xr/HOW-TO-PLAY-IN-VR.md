@@ -20,7 +20,7 @@ What to know on this first walk:
 
 - Temporary models. The three creatures are drawn as jointed boxes at their true size. They move and catch as in the game, but that is not their final look. Your hands are a pair of gloves: they load after the page has found the headset, and until they have come, or if they do not come, plain block hands are drawn in their place.
 - Nothing is measured on a real headset. The game was only driven through an emulated Quest 3. Comfort, sizes, speeds and reach are UNKNOWN until you play; "Tell the builder" at the end lists what to look for.
-- Settings. On the test page, reloading or closing the tab loses your settings, even if the Settings board says "Kept in this browser for the next visit." (READ in the test page's own script: not tried on a headset.) The normal build can keep them for your next visit if the browser allows; there the board says which it is: "Kept in this browser for the next visit." or "Not saved: this browser refused. The rows marked * hold for this visit only."
+- Settings. On the test page, reloading or closing the tab loses your settings. The Settings board says so there: "Settings reset when you reload or close this tab." (READ in the test page's own script and the board's: not tried on a headset.) The normal build can keep them for your next visit if the browser allows; there the board says which it is: "Kept in this browser for the next visit." or "Not saved: this browser refused. The rows marked * hold for this visit only."
 
 To leave: press the Meta button on the right controller and leave the page, or take the headset off and press **Leave VR** on the page. The flat game goes on from where you stood.
 

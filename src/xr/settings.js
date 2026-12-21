@@ -43,6 +43,15 @@ import { XR, asked } from './numbers.js';
 // row the player really changes is written with the unsaved ones in one line, once, and if the browser takes it all of
 // them are kept.
 // A write counts as taken when the browser did not refuse it; it is not read back (the key is read once a visit).
+//
+// THE PLAYTEST TAB (R534). The packaged test page gives this file a store of its own in the place of the browser's: it takes
+// every write and is made anew at every load of the page (tools/lib/private-preview.mjs, the lead's). A write that was
+// taken there is gone at a reload or when the tab is closed, so "Kept in this browser for the next visit." would be false.
+// That page is compiled with `__HVG_PLAYTEST_TAB__` put in as true; every other build leaves the name unknown, and is as
+// above. On that page, where the normal build would say kept, the board says "Settings reset when you reload or close this
+// tab." under the rows (standing) and at the top right (standing and seated: the seated line stays), and the report says
+// save 'tab', never 'kept'. Nothing else differs: the same key, the same reads and writes, and a refusal, a failed reading
+// and the * of a row are said as in the normal build.
 
 const PX = 1024, LINE = 52, TOP = 86;
 const GOLD = '#e6c79a', INK = '#e9e5d8', DIM = 'rgba(190, 186, 174, 0.8)';
@@ -52,6 +61,8 @@ const SAVE = {
   unsaved: { line: 'Not saved: this browser refused. The rows marked * hold for this visit only.', flag: '* not saved: for this visit only' },
   unread: { line: 'Saved settings could not be read here. What you set may hold for this visit only.', flag: 'saved settings could not be read' },
   refused: { line: 'This browser refused the last save. What you set may hold for this visit only.', flag: 'the last save was refused' },
+  // (R534) the playtest tab, where the normal build would say kept: its store is gone at a reload
+  tab: { line: 'Settings reset when you reload or close this tab.', flag: 'Settings reset when you reload or close this tab.' },
 };
 
 // every row that is kept: where its value lives, and what it may be
@@ -96,7 +107,9 @@ export function makeSettings({ scene, on, seat }) {
   // what a row will be at the next visit, as far as it is known: what the browser holds, else the number of today; a row
   // the page's address names and the browser does not hold: not known (undefined)
   const nextVisit = (k) => (k in state.kept ? state.kept[k] : asked.has(k) ? undefined : first[k]);
-  const save = () => (Object.keys(state.unsaved).length ? 'unsaved' : state.unread ? 'unread' : state.last === 'refused' ? 'refused' : 'kept');
+  // (R534) is this the packaged playtest tab? Known at compile time only; any other build: no
+  const tab = typeof __HVG_PLAYTEST_TAB__ !== 'undefined' && __HVG_PLAYTEST_TAB__ === true;
+  const save = () => (Object.keys(state.unsaved).length ? 'unsaved' : state.unread ? 'unread' : state.last === 'refused' ? 'refused' : tab ? 'tab' : 'kept');
 
   // A headset has come on: what the browser has kept is read (once a visit to the headset) and put in force, but for the
   // rows the page's address names. Answers the rows it changed.
@@ -155,7 +168,7 @@ export function makeSettings({ scene, on, seat }) {
     g.strokeStyle = 'rgba(200, 196, 184, 0.35)'; g.lineWidth = 3; g.strokeRect(6, 6, W - 12, H - 12);
     g.textBaseline = 'middle';
     g.fillStyle = INK; fit('Settings', pad, 46, W - 2 * pad, 38, true);
-    const flag = SAVE[save()].flag;                    // (R445) standing and seated: what is not kept is said beside the title
+    const flag = SAVE[save()].flag;                    // (R445, R534) standing and seated: what is not kept is said beside the title
     if (flag) { g.fillStyle = GOLD; fit(flag, W - pad, 46, W - 2 * pad - 230, 24, false, 'right'); }
     ROWS.forEach((r, k) => {
       const y = TOP + k * LINE + LINE / 2, sel = k === state.sel;
@@ -236,6 +249,7 @@ export function makeSettings({ scene, on, seat }) {
     return { open: state.open, shown: mesh.visible, sel: state.sel, changes: state.changes, reads: state.reads, writes: state.writes, refused: state.refused,
       kept: { ...state.kept }, took: [...state.took], asked: [...asked],
       save: save(), unsaved: { ...state.unsaved }, unread: state.unread, flag: SAVE[save()].flag,   // (R445) kept, unsaved, unread or refused; the rows not kept
+      tab,                                            // (R534) the playtest tab: save is 'tab' where it would be 'kept', and `kept` is what the tab's own store holds until a reload
       row: state.open ? { key: r.key ?? null, kind: r.kind, label: r.label, value: valueOf(r), unsaved: r.key in state.unsaved } : null,
       rows: ROWS.map((x) => ({ key: x.key ?? null, kind: x.kind, label: x.label, value: valueOf(x), unsaved: x.key in state.unsaved })), notes: notes(),
       now: snapshot(), at: mesh.visible ? { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z } : null };
