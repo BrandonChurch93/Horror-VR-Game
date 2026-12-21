@@ -7,7 +7,11 @@
 // (src/game/), seed 54 with the guard waiting at J1's place, where J9 breaks at 29 s. The hand is made up: where its grip is
 // and whether it is closed, one body step at a time; `use` is what fix.step answers. No browser, no page, no headset, no
 // picture: nothing here is drawn, and how a real hand finds the handle is UNKNOWN. STATED, not seen.
+// R536 (the lead's mail of 11:40 AM, Dec 21): the same of the stand-in plug. A closed hand off the plug's straight line
+// (150 mm under it, say) still held it and was paid for pulling out there. The candidate lets go when the hand is more
+// than `fix.grip` off the line, across it (over, under, to either side; along it adds nothing).
 //   node tools/xrgrip.mjs                     the candidate: exit 0 when every line passed
+//   --parent          what is expected of the plug is the parent's behaviour (a69c841e: the door's fix, not the plug's)
 //   --fix <file>      that file is read in the place of src/xr/fix.js (the build's own, for the comparison)
 //   --original        what is expected is the build's own behaviour: the ghost grip is paid (the exploit is there)
 //   --out <file>      the observations are written there;  --same <file>: the walks that must not change are compared with it
@@ -17,7 +21,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const arg = (name) => { const i = process.argv.indexOf(name); return i < 0 ? null : process.argv[i + 1] ?? null; };
-const ORIGINAL = process.argv.includes('--original'), FIX = arg('--fix'), OUT = arg('--out'), SAME = arg('--same');
+const ORIGINAL = process.argv.includes('--original'), PARENT = process.argv.includes('--parent'), PLUGOLD = ORIGINAL || PARENT, FIX = arg('--fix'), OUT = arg('--out'), SAME = arg('--same');
 register('data:text/javascript,' + encodeURIComponent(`
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +47,7 @@ const MAP = read('data/map.json'), RULES = read('config/rules.json'), FREE = new
 const world = loadWorld('data', { losTable: false, keep: 1500 }), { nav, sight } = world, sim = createSim(world);
 const JOB = MAP.jobs.find((j) => j.code === 'J9'), WAIT = MAP.jobs.find((j) => j.code === 'J1'), SEED = 54, F = XR.fix;
 const found = []; (function walk(o) { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (typeof o.code === 'string' && /^J\d+$/.test(o.code) && Number.isFinite(o.wx)) found.push(o); else Object.values(o).forEach(walk); } })(MAP);
+const JOBPLUG = (XR.fix.jobs ?? XR.jobs)?.J9?.parts?.find((q) => q.name === 'plug') ?? null, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const jobs = found.map((j, i) => ({ i, code: j.code, x: j.x, z: j.y, wx: j.wx, wz: j.wy, secs: j.secs }));
 
 let passed = 0; const failed = [];
@@ -141,6 +146,49 @@ function dip(dy) {
   go(N, Math.max(1, Math.round((90 - a0) / 2)), (k) => N.at(a0 + (90 - a0) * k), true, 'door swung'); until(N, () => N.at(90), true, 'door held open', () => N.j.prog >= 1); go(N, 20, () => N.at(90), false, 'after');
   return sum(N, { dy, away, back, swung, lets, again });
 }
+// ---- (R536) the plug. The door is done as it is meant; then the open hand goes to the plug.
+// on(k, d, dir): where a hand is at `k` of the plug's line (more than 1: beyond its end), `d` m off it toward `dir`
+// ([to the side, up]); wide(hand): m a hand is off the line, across it (worked out here, not by the source); share(): where the plug is drawn
+const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+function plugNight() {
+  const N = night(); if (!N) return null;
+  go(N, 3, () => N.at(0), true, 'door taken'); go(N, 45, (k) => N.at(90 * k), true, 'door swung'); until(N, () => N.at(90), true, 'door held open', () => N.j.prog >= 1); go(N, 3, () => N.at(90), false, 'door let go');
+  const g = N.plug(), A = g.way[0], B = g.way[16], L = Math.hypot(...sub(B, A)), ax = sub(B, A).map((v) => v / L), side = [ax[2], 0, -ax[0]];
+  N.level = Math.abs(ax[1]) < 1e-9; N.L = L;                                                   // the line is level: `side` is level and across it
+  N.on = (k, d = 0, dir = [0, 0]) => A.map((v, i) => v + ax[i] * L * k + side[i] * d * dir[0] + (i === 1 ? d * dir[1] : 0));
+  N.wide = (hand) => { const w = sub(hand, A), k = dot(w, ax); return Math.hypot(...w.map((v, i) => v - ax[i] * k)); };
+  N.share = () => r3(dot(sub(N.plug().handle, A), ax) / L);
+  const one = N.one; N.one = (hand, grab, what) => { const r = one(hand, grab, what); r.wide = hand ? r6(N.wide(hand)) : null; return r; };
+  go(N, 10, (k) => mix(N.at(90), N.on(0), k), false, 'to the plug');
+  return N;
+}
+const pm = (N) => { const r = N.rows[N.rows.length - 1]; return [r.plug[0], r.plug[1], r.plug[2], r.prog]; };
+// how often the plug was let go before the fault was fixed; how many counts were paid to a hand more than `fix.grip` off the line
+const plugEarly = (N) => { const R = N.rows.filter((r) => !r.fixed); return R.length ? R[R.length - 1].plug[2] : 0; };
+const paidOff = (N) => N.rows.filter((r, i) => i > 0 && r.prog > N.rows[i - 1].prog && r.wide > F.grip + 1e-9).length;
+// PE. the grip closed on the plug, the hand `d` m off its line toward `dir`, pulled all along out there (`jitter` m of
+// trembling across), held; `past` m: pulled on that far beyond the line's end (along it)
+function plugEdge(dir, d, { jitter = 0, past = 0 } = {}) {
+  const N = plugNight(); if (!N) return null; const end = 1 + past / N.L;
+  go(N, 3, () => N.on(0), true, 'plug taken'); if (d) go(N, 12, (k) => N.on(0, d * k, dir), true, 'across');
+  go(N, Math.round(36 * end), (k) => N.on(end * k, d + jitter * Math.sin(k * 40), dir), true, 'plug pulled there'); until(N, () => N.on(end, d, dir), true, 'plug held there', () => N.j.fixedAt >= 0, 60);
+  const there = pm(N), lets = plugEarly(N), off = paidOff(N); go(N, 10, () => N.on(end, d, dir), false, 'after');
+  return sum(N, { d, there, lets, off, level: N.level });
+}
+// PG. the ghost grip at the plug: the grip closed on it, `d` m off its line, pulled all along out there, held, back to
+// the plug itself still squeezed, pulled along the line still squeezed, let go, taken again on purpose and pulled
+function plugGhost(dir, d = 0.199, half = false) {
+  const N = plugNight(); if (!N) return null; let s0 = 0;
+  go(N, 3, () => N.on(0), true, 'plug taken'); const taken = pm(N);
+  if (half) { go(N, 18, (k) => N.on(0.5 * k), true, 'pulled half, on the line'); go(N, 40, () => N.on(0.5), true, 'held at half'); s0 = 0.5; } const before = pm(N);
+  go(N, 20, (k) => N.on(s0, d * k, dir), true, 'across'); const away = pm(N), letAt = N.rows.find((r) => r.what === 'across' && !r.plug[0]);
+  go(N, 36, (k) => N.on(s0 + (1 - s0) * k, d, dir), true, 'pulled out there'); go(N, 60, () => N.on(1, d, dir), true, 'held out there'); const out = pm(N), off = paidOff(N), outAt = N.share(), early = plugEarly(N);
+  const s1 = N.share(); go(N, 20, (k) => mix(N.on(1, d, dir), N.on(s1), k), true, 'back to the plug, still squeezed'); go(N, 20, () => N.on(s1), true, 'at the plug, still squeezed'); const back = pm(N);
+  go(N, 36, (k) => N.on(s1 + (1 - s1) * k), true, 'pulled on the line, still squeezed'); go(N, 30, () => N.on(1), true, 'held at the end, still squeezed'); const pulled = pm(N);
+  go(N, 5, () => N.on(1), false, 'let go'); const s2 = N.share(); go(N, 5, () => N.on(s2), false, 'the open hand at the plug'); go(N, 3, () => N.on(s2), true, 'taken again'); const again = pm(N);
+  go(N, 36, (k) => N.on(s2 + (1 - s2) * k), true, 'plug pulled'); until(N, () => N.on(1), true, 'plug held', () => N.j.fixedAt >= 0); go(N, 10, () => N.on(1), false, 'after');
+  return sum(N, { taken, before, away, letWide: letAt ? letAt.wide : null, out, off, outAt, early, back, pulled, again });
+}
 // T. around the edge: the grip closed on the handle, the hand `dy` m over it, a quarter turn there, held
 function edge(dy) {
   const N = night(); if (!N) return null;
@@ -149,13 +197,18 @@ function edge(dy) {
   const r = N.rows[N.rows.length - 1]; return sum(N, { dy, held: r.door[0], lets: early(N), angle: r.door[3] });
 }
 
+const Q = Math.SQRT1_2, DIRS = { under: [0, -1], over: [0, 1], 'to one side': [1, 0], 'to the other side': [-1, 0], 'under and to one side': [Q, -Q], 'over and to the other side': [-Q, Q] };
 const t0 = Date.now(), obs = {};
 ok('the numbers: the take 120 mm, the hold 200 mm, the fault 2 s, 15 body steps a count', [F.grip, F.hold, JOB.secs, BODY_PER_RULE], [0.12, 0.2, 2, 15]);
 // the walks that must be the same in the build's own source and in the candidate
 const SAMES = { 'normal': () => normal(), 'normal, fast (6 degrees a step)': () => normal({ v: 6 }), 'normal, slow (1.6 degrees a step)': () => normal({ v: 1.6 }),
   'normal, there and back (0, 50, 25, 90)': () => normal({ path: [0, 50, 25, 90] }), 'normal, the hand rising to 110 mm over': () => normal({ dy: (k) => 0.11 * k }),
   'normal, the hand sinking to 110 mm under': () => normal({ dy: (k) => -0.11 * k }), 'normal, the hand weaving 60 mm': () => normal({ dy: (k) => 0.06 * Math.sin(k * 12) }),
-  'the door held and not moved': () => normal({ still: true }), 'the plug pulled 150 mm under its line': () => normal({ low: -0.15 }),
+  'the door held and not moved': () => normal({ still: true }), 'the plug pulled 110 mm under its line': () => normal({ low: -0.11 }),
+  // (R536) the plug, not as it is meant, and not to change: within the band every way across, trembling at the band's edge, beyond the line's end
+  ...Object.fromEntries(Object.entries(DIRS).map(([w, dir]) => [`plug 119 mm ${w}`, () => plugEdge(dir, 0.119)])),
+  'plug 60 mm under': () => plugEdge(DIRS.under, 0.06), 'plug 115 mm under, trembling 4 mm': () => plugEdge(DIRS.under, 0.115, { jitter: 0.004 }), 'plug 115 mm to one side, trembling 4 mm': () => plugEdge(DIRS['to one side'], 0.115, { jitter: 0.004 }),
+  'plug pulled 150 mm beyond its end, on the line': () => plugEdge([0, 0], 0, { past: 0.15 }), 'plug pulled 150 mm beyond its end, 100 mm under': () => plugEdge(DIRS.under, 0.1, { past: 0.15 }),
   'edge +119.9 mm': () => edge(0.1199), 'edge -119.9 mm': () => edge(-0.1199), 'edge +60 mm': () => edge(0.06), 'edge -60 mm': () => edge(-0.06) };
 for (const [name, f] of Object.entries(SAMES)) obs[name] = f();
 const n0 = obs.normal;
@@ -163,7 +216,28 @@ ok('seed 54, the guard at J1\'s place: J9 breaks and is the fault in front of th
 ok('normal: one take and one let of the door, one of the plug; the door is paid 1 s, the fault is fixed', [n0.door, n0.plug, n0.doorProg, n0.prog, n0.fixed], [[false, 1, 1], [false, 1, 1], 1, 2, true]);
 for (const name of Object.keys(SAMES).filter((k) => k.startsWith('normal,'))) ok(`${name}: the door paid 1 s in one grip, the fault fixed`, [obs[name].door, obs[name].doorProg, obs[name].fixed], [[false, 1, 1], 1, true]);
 ok('the door held and not moved is paid nothing (R454)', [obs['the door held and not moved'].doorProg, obs['the door held and not moved'].door], [0, [true, 1, 0]]);
-ok('the plug is as it was: pulled 150 mm under its line it is held and paid (not asked to change)', [obs['the plug pulled 150 mm under its line'].plug, obs['the plug pulled 150 mm under its line'].fixed], [[false, 1, 1], true]);
+ok('the plug pulled 110 mm under its line (within the band) is held and paid', [obs['the plug pulled 110 mm under its line'].plug, obs['the plug pulled 110 mm under its line'].fixed], [[false, 1, 1], true]);
+// ---- (R536) the plug
+ok('the plug\'s line is level, 120 mm long', [obs['plug 60 mm under'].level, r3(far(JOBPLUG.a, JOBPLUG.b))], [true, 0.12]);
+for (const name of Object.keys(SAMES).filter((k) => k.startsWith('plug '))) ok(`${name}: paid, the fault fixed in the one grip, never let go before that`, [obs[name].there[1], obs[name].there[3], obs[name].lets, obs[name].fixed, obs[name].plug], [1, 2, 0, true, [false, 1, 1]]);
+{ const o = obs['the plug pulled 150 mm under its line'] = normal({ low: -0.15 });
+  if (PLUGOLD) ok('PARENT: the plug pulled 150 mm under its line is held and paid (the lead\'s control of VR 322)', [o.plug, o.fixed, o.prog], [[false, 1, 1], true, 2]);
+  else ok('the plug pulled 150 mm under its line: let go, nothing paid for it, the fault not fixed', [o.plug, o.fixed, o.prog], [[false, 1, 1], false, 1]); }
+for (const [w, dir] of Object.entries(DIRS)) for (const d of w.includes(' and ') ? [0.121] : [0.121, 0.16, 0.19]) { const o = obs[`plug ${d * 1000} mm ${w}`] = plugEdge(dir, d);
+  if (PLUGOLD) ok(`PARENT plug ${d * 1000} mm ${w}: held out there and paid for all of it, never let go before the fault was fixed`, [o.there[1], o.there[3], o.lets, o.off, o.fixed], [1, 2, 0, 4, true]);
+  else ok(`plug ${d * 1000} mm ${w}: let go, nothing paid, the fault not fixed`, [o.there, o.off, o.fixed], [[false, 1, 1, 1], 0, false]); }
+for (const [w, dir] of Object.entries(DIRS).slice(0, 4)) { const o = obs[`plug 200.1 mm ${w}`] = plugEdge(dir, 0.2001); ok(`plug 200.1 mm ${w}, beyond the hold: let go, nothing paid`, [o.there, o.off, o.fixed], [[false, 1, 1, 1], 0, false]); }
+for (const [w, dir] of Object.entries(DIRS)) for (const half of w.includes(' and ') ? [false] : [false, true]) { const d = half ? 0.16 : 0.199, at = half ? 1.5 : 1, name = `plug ghost ${d * 1000} mm ${w}${half ? ', after half its pull on the line' : ''}`, g = obs[name] = plugGhost(dir, d, half);
+  ok(`${name}: the grip on the plug takes it${half ? ', half its pull is paid' : ''}`, [g.taken, g.before], [[true, 1, 0, 1], [true, 1, 0, at]]);
+  if (PLUGOLD) {
+    ok(`PARENT ${name}: out there it is still held`, [g.away, g.letWide], [[true, 1, 0, at], null]);
+    ok(`PARENT ${name}: pulled out there it is paid the rest in the one grip, the fault fixed, never let go before that`, [g.out[1], g.out[3], g.early, g.off], [1, 2, 0, half ? 2 : 4]);
+  } else {
+    ok(`${name}: let go at the first step more than 120 mm off the line; what was paid stays`, [g.away, g.letWide > 0.12 && g.letWide <= 0.12 + d / 20 + 1e-9], [[false, 1, 1, at], true]);
+    ok(`${name}: pulled and held out there: nothing paid, the plug where it was`, [g.out, g.off, g.outAt], [[false, 1, 1, at], 0, half ? 0.5 : 0]);
+    ok(`${name}: back at the plug, still squeezed: not taken; pulled along the line still squeezed: nothing paid`, [g.back, g.pulled], [[false, 1, 1, at], [false, 1, 1, at]]);
+    ok(`${name}: let go and squeezed again at the plug: taken, pulled, the fault fixed`, [g.again, g.prog, g.fixed, g.plug], [[true, 2, 1, at], 2, true, [false, 2, 2]]);
+  } }
 for (const dy of [0.1199, -0.1199, 0.06, -0.06]) { const o = obs[`edge ${dy > 0 ? '+' : '-'}${Math.abs(dy) * 1000} mm`]; ok(`within the band (${dy * 1000} mm): never let go before the door is paid its 1 s`, [o.lets, o.prog, o.angle], [0, 1, 90]); }
 // beyond the hold both let go and pay nothing (the candidate lets go sooner on the way there, so the steps are not the same)
 for (const dy of [0.2001, -0.2001]) { const o = obs[`edge ${dy > 0 ? '+' : '-'}${Math.abs(dy) * 1000} mm`] = edge(dy); ok(`beyond the hold (${dy * 1000} mm): let go, nothing paid`, [o.held, o.lets, o.prog, o.angle], [false, 1, 0, 0]); }
@@ -194,5 +268,5 @@ for (const dy of [0.06, -0.06]) { const o = obs[`dip ${dy > 0 ? '+' : '-'}${Math
 if (SAME) { const before = JSON.parse(readFileSync(SAME, 'utf8')); for (const name of Object.keys(SAMES)) ok(`as the build's own source, step for step: ${name}`, [obs[name].sha, obs[name].steps], [before[name]?.sha, before[name]?.steps]); }
 if (OUT) writeFileSync(OUT, JSON.stringify(obs, null, 1));
 for (const f of failed) console.log('FAIL  ' + f);
-console.log(`${failed.length ? 'XRGRIP FAIL' : 'XRGRIP PASS'}  ${passed} passed, ${failed.length} failed${ORIGINAL ? ' (the build\'s own behaviour expected)' : ''}${FIX ? ' (fix.js read from ' + FIX + ')' : ''}  ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+console.log(`${failed.length ? 'XRGRIP FAIL' : 'XRGRIP PASS'}  ${passed} passed, ${failed.length} failed${ORIGINAL ? ' (the build\'s own behaviour expected)' : PARENT ? ' (the parent\'s plug expected)' : ''}${FIX ? ' (fix.js read from ' + FIX + ')' : ''}  ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 process.exit(failed.length ? 1 : 0);
