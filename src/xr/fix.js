@@ -950,7 +950,28 @@ export function makeFix({ scene, game }) {
   // night says it, and for a night that does not say it the record's shares (endOf). Where it poses none: the row's `to`.
   // null: not a fault of two buttons in turn, the fault not on in this night, no count, or parts posed here that are not
   // the row's two buttons (nothing is guessed). It draws nothing, moves nothing and keeps nothing.
+  // (R519, the lead's mail of Dec 21, 2026, job 412) The room's own handset that goes back by itself (J2 as the page holds
+  // it now) is ONE part and the whole count is its own: part 0, for the night's words about that one part (the map's
+  // "Lift the handset, listen, hang up" is three things in turn, and the hand does one: it lifts). 0 is said only where all
+  // of this holds NOW, each asked here and not taken from another answer:
+  //   the row is my handset (the fault a handset is carried to the ear for where the page holds no phone);
+  //   the record has one part for the fault, a `turn` that goes `back`;
+  //   the fault is on in this night and not fixed, and the count is a number;
+  //   the night poses exactly one part for it, a `turn` that goes `back`, of the record's own body;
+  //   and the page has THAT part in the hand's place of the row (adopt, frame: real, the same object, a handle).
+  // Anything else (no part posed, two posed, another kind, one that stays, another body, not adopted yet or adopted from
+  // another part, fixed, no night, the plain handset of the fallback): what was said before, which for this row is null.
+  const springPart = (code) => {
+    const p = pieces[code]; if (!p || p.mine.length !== 1 || p.mine[0].kind !== 'handset') return false;
+    const mv = MOVES.get(code); if (!mv || mv.length !== 1 || mv[0]?.kind !== 'turn' || mv[0].back !== true) return false;
+    const j = nightJob(code); if (!j || !(j.fixedAt < 0)) return false;
+    let list = null; for (const g of game.things?.grips?.() ?? []) if (g?.code === code) (list ??= []).push(g);
+    if (!list || list.length !== 1 || list[0]?.kind !== 'turn' || list[0].back !== true || list[0].body !== `${mv[0].body}@${code}`) return false;
+    const t = p.night?.length === 1 ? p.night[0] : null;
+    return !!t && p.real === true && p.parts === p.night && p.nightOf === list[0] && t.kind === 'handle' && t.m === mv[0];
+  };
   const handPart = (code, done) => {
+    if (Number.isFinite(done) && done >= 0 && springPart(code)) return 0;
     const p = pieces[code]; if (!p || p.mine.length !== 2 || p.mine.some((q) => q.kind !== 'button')) return null;
     if (!Number.isFinite(done) || done < 0) return null;
     const j = nightJob(code); if (!j || !(j.fixedAt < 0)) return null;
