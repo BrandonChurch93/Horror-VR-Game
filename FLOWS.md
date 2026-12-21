@@ -7383,3 +7383,48 @@ Only then, in a separate matching checkout, use [the recorder](tools/lib/restart
 # Corrected checkout
 # node tools/lib/restart-beam-live.mjs 06c7a543af1f1e006b6d9faf4119502c331e39dc b282b297cc523b4ab1e8764d25bb491936085e28 547d2feb06475c5b9e342dc61aeef606e9ff27ea5ac547522fc3ddb0ef53b239 out/work/recovered-next switch flat right glove left other keys
 ```
+
+## Turning the tap, dial and latch
+
+[R501: what changed and what did not](kit/mail/lead-1017-wrists.md). Start at the title. Use the sticks to approach a broken fixture. At the Gallery window first pull the leaf shut. In the Workshop hold the reset before touching the dial. For the tap, crouch and reach toward the handle. Keep the wrist still and squeeze and release repeatedly. In the old game the last squeeze alone could clear the alarm. In the corrected game a stationary grip can start the turn but repeated squeezes should not finish it. Let go, turn the wrist on the next grip and check for a cleared alarm. Also try a single continuous turn.
+
+### Scripted hands without a browser
+
+Use the same version of the QA files and dependencies for both games. Run on the clean game sources and their real room models, not on a bare substitute knob. The [routes](tools/lib/wrist-route.mjs) rejoin the previously recorded tap input, or walk from the office to the dial or window. No player, alarm or enemy state is inserted into the night. [Visit timing](tools/lib/wrist-visit.mjs) fixes the controller packets and stereo sample steps before either run. [The fixture](tools/lib/wrist-parts.mjs) uses the normal session, hand controls and room parts but does not render the room.
+
+```sh
+node tools/lib/wrist-visit.mjs
+node tools/lib/wrist-controls.mjs after
+node tools/lib/wrist-edges.mjs after
+```
+
+Use `before` on the predecessor. Keep each complete controls and edges log, in that order for each version. Pass the four paths to `node tools/lib/wrist-compare.mjs`. The [control cases](tools/lib/wrist-controls.mjs) include either glove, one stationary grip, short and rapid retakes, reversed and partial turns, a second fault and tracking loss. [Edge cases](tools/lib/wrist-edges.mjs) compare a second grip with a continuous one, with keyboard time added before or between them and at different intervals between displays. [The comparison](tools/lib/wrist-compare.mjs) checks reported actions, completion and progress. It does not use file length or a screenshot as a proxy for progress.
+
+### Read a compiled repair
+
+Use one renderer or heavy read at a time. Inspect saved visits instead of replaying a working one. In this workspace the two paired rooms are J8 and J3. The J12 tap has its original browser visit and corrected scripted check only. The visit files are local evidence, not in a fresh clone.
+
+```sh
+w=out/work
+for id in J8 J3; do
+  a="$w/wrist399-$id-before"; b="$w/wrist399-$id-after"
+  node tools/lib/wrist-read.mjs "$id" "$a" "$b"
+  # Match the corrected game here. Check the earlier one separately on its own version.
+  node tools/lib/wrist-match.mjs "$id" "$b"
+done
+node tools/lib/wrist-read.mjs J12 "$w/wrist399-J12-before"
+set -- "$w/wrist399-J8-before" "$w/wrist399-J8-after" "$w/wrist399-J3-before" "$w/wrist399-J3-after" "$w/wrist399-J12-before" -
+node tools/lib/wrist-plates.mjs read "$w/proof309" 952 "$@"
+```
+
+Run [wrist-match](tools/lib/wrist-match.mjs) for each visit **on the matching version** of the product code. When checking both on one checkout, use separate worktrees for those two calls. [The reader](tools/lib/wrist-read.mjs) can read both visits on the newer tree. It checks button samples separately from the game's grip: finishing the repair can release the handle before the player opens the hand. [The pictures](tools/lib/wrist-plates.mjs) use only saved eye pairs. Use `write` only for a new set with a new directory and unused numbers. A dash in place of an after directory means original only.
+
+### Recover only a missing visit
+
+Use the [compiled recorder](tools/lib/wrist-live.mjs) on the specified game tree. A records commit with identical game inputs is fine. Restore the same QA files for old product sources without changing the product. Use Chromium 159.0.8154.6, IWER 2.9.2 and the same SwiftShader renderer and dependency lock. Require more than 2,117,696 KiB free before launch and more than 2,101,248 throughout. A live lead slot `xrJ12After`, `xrJ3After` or `xrJ8After` is required for the corrected visit. The older tag ends in `Before`. Use a new directory directly under `out/work`. For example, for the outstanding J12 pair, first check that no completed recording exists.
+
+```sh
+node tools/lib/wrist-live.mjs after J12 7a089a16c0e757d29a39eb2f8df902109ee341c2 0bc1631a963eab7b72b0033f3c5aec4b1aa43ccb 3c754cf641f01f39f820662708889a363dd4b06b80409726c59ea8774bbac95c out/work/wrist400-J12-after
+```
+
+For a missing original use `before` with game `06c7a543af1f1e006b6d9faf4119502c331e39dc`, tree `b282b297cc523b4ab1e8764d25bb491936085e28`, manifest `547d2feb06475c5b9e342dc61aeef606e9ff27ea5ac547522fc3ddb0ef53b239` and a different new directory. The executable asserts this identity. Preserve failed visits. Do not relabel an old game as a new visit, regenerate a finished recording, set a creature position, force a repair or create a second renderer. No sound playback or physical hardware timing is tested.
