@@ -7891,3 +7891,40 @@ node tools/lib/alarm-plates.mjs --samples "$w/alarm410-hold" "$w/alarm410-retake
 ```
 
 The plates run checks the original RGB with `alarm-pixels.mjs` before cropping. It then checks all three sheets and the record. Use `write` with a new path only for missing outputs. Do not replace an intact reference or report a partial decode as a full local recording. For a changed build compare its independent evidence against the baseline rather than changing the hashes or expected prompts in R516.
+
+## Reset instruction in VR
+
+[R517, the two-button Lobby job](kit/mail/lead-1029-reset.md) compares the old game with the tested merge `780d0aae13bc7d6fe042b05f775e306348791653`. Run from the project root with the map and build inputs prepared, from the records revision containing these checks. It needs the merge object and its unchanged product paths. The pinned package is in `tools/lib/alarm-reset-target.mjs`. Start without a browser:
+
+```sh
+node tools/handpart.mjs
+node tools/xrpart.mjs
+node tools/lib/alarm-reset-live.mjs plan
+node tools/lib/alarm-reset-cues.mjs
+```
+
+The first two are isolated game and VR controls, including the different fallback timing. The last command replays both routes at the recording cadence and on every body step. It does not launch a browser. The current instructions differ from R516, so do not use the old verifier on the current game or replace any old expected words.
+
+Use the intact R516 and R517 records first. The following Bash commands are for the five pinned sample folders here. Each contains both compressed logs and six lossless stereo images. The exact, full recording-machine evidence line including its final newline sits next to each directory at `DIR.evidence`. The required files and receipt hashes are in `tools/lib/alarm-reset-pins.mjs`. The order matters.
+
+```bash
+w=out/work
+visits=("$w"/reset411-{old-hold,old-retake,hold,retake,mirror})
+node tools/lib/alarm-reset-check.mjs --samples "${visits[@]}"
+node tools/lib/alarm-reset-plates.mjs --samples "${visits[@]}" read "$w/proof321"
+```
+
+With all five full folders instead, omit `--samples`. Use the full R516 hold and retake recordings from [the previous flow](#fire-panel-by-hand) for the first two paths and the complete R517 hold, retake and mirror for the last three. Full mode decodes every original rather than relying on the producer receipts. The full audit has a different digest because it records what was decoded. For missing sheets only, use `write` instead of `read` and a new output directory. Never overwrite a reference.
+
+For a missing R517 capture only, use its own live renderer slot with the actual wrapper PID, `xrHold`, `xrRetake` or `xrMirror`, respectively. Keep one renderer per machine. Run only the corresponding pair of commands, the first with a fresh direct child of `out/work`. Keep the output of the second command intact. The mirrored control swaps the hands, not the movement sticks. Run prior captures only on the original R516 product and its own flow.
+
+```sh
+node tools/lib/alarm-reset-live.mjs record hold out/work/reset-full-hold
+node tools/lib/alarm-reset-live.mjs evidence hold out/work/reset-full-hold
+node tools/lib/alarm-reset-live.mjs record retake out/work/reset-full-retake
+node tools/lib/alarm-reset-live.mjs evidence retake out/work/reset-full-retake
+node tools/lib/alarm-reset-live.mjs record mirror out/work/reset-full-mirror
+node tools/lib/alarm-reset-live.mjs evidence mirror out/work/reset-full-mirror
+```
+
+For separate merge checks run `npm run smoke` and `npm run determinism -- --samples 2` only on a clean isolated checkout with the ignored high-resolution texture inputs and adequate room. Do not treat a successful capture as a physical Quest or human play test.
