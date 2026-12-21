@@ -7546,3 +7546,37 @@ The [picture builder](tools/lib/case-finish-plates.mjs) uses the first moving pa
 ### If a visit is missing
 
 Keep every intact recording. For missing R504 evidence only, use the [recorder](tools/lib/case-finish-live.mjs) with the original game and the two arguments `early NEW_DIRECTORY` or `full NEW_DIRECTORY`. Run the game from the repo root. Use its single renderer lock with the lead PID and job number followed by `xrEarly` or `xrFull` as appropriate. The new directory must be a direct child of `out/work`. Check the reserve before starting. The earlier [sneak recording](tools/lib/egress-live.mjs) is an independent input for comparison, not a substitute for either visit. Check [the game and package pins](tools/lib/case-finish-read.mjs) before comparing. Keep any wording trial separate from those pins and from the late-display cases in [R499](kit/mail/lead-1015-key.md#one-late-picture).
+
+## When to stop turning the Antiquities key in VR
+
+[R505: tell the player to look for green](kit/mail/lead-1021-case-words.md). Follow the [two routes in R504](#the-last-turn-of-the-antiquities-key). Do not move the player to the case in the browser or change a rule to force a result. Start with the left glove free and the flashlight in the right. Complete the door first. Watch the instruction, the remaining work, the hand and the small alarm lens. Do not confuse the work light or the end of the key's travel with a finished repair.
+
+- Before the sixth door count, expect “Swing the case door shut and turn the key”. From that count, expect “Turn the key until the light is green”. The seconds belong to the whole repair.
+- On an early release, use X to check the list, then lower the tablet, take hold and pause before turning farther. The pause should earn no work. On a full turn, follow the same motions, but keep gripping through the last count. Check the tablet at the same two instants.
+- Keep the old recordings. Compare old early to new early and old full to new full. Comparing only early with full mixes up work credit and text.
+- On closing the tablet, test its switch and live list separately from the visible model. On the first lowering step the switch is off and the list empty, but all four corners still project into both eyes. A missing list is not a clear view. The two saved, fully raised views alone cannot prove that the instruction stays clear during the transition.
+- The separate Node component check uses the recorded on/off intervals and a canvas call recorder, not a headset. At these intervals the last label stays on the texture through 16 lowering steps. Compare the last enabled and first hidden steps (7,219 / 7,220 and 7,414 / 7,415) separately from the first sampled browser absences (7,230 and 7,444).
+
+### Check the two input tables
+
+Use the actual old sources at `7a089a16c0e757d29a39eb2f8df902109ee341c2` and the changed game at `b1be97053a753ba9d32fc46be25fbeccf928e597` with the dependencies installed. From the checkout containing the new tests, pass the two source roots to `node tools/lib/case-green-inputs.mjs OLD_TREE NEW_TREE`. This [unit test](tools/lib/case-green-inputs.mjs) stands at each job, reads both glove assignments, keyboard, drag, trigger and custom controls, and checks every quarter second before completion. It does not prove that either hand reached a repair in a headset.
+
+### Check the compiled prompt
+
+These local visits are not part of a fresh clone. The [recorder](tools/lib/case-green-live.mjs) uses the original R504 controller program and new build identity. Recover only a missing visit, never overwrite a directory. Use the locked dependencies, the same Chromium, IWER and SwiftShader, the single renderer slot and the free-space checks. Start it from the new game tree, with `early NEW_DIRECTORY` or `full NEW_DIRECTORY` and the lead lock for `xrEarly` or `xrFull`. The directory must be directly under its own `out/work`.
+
+```sh
+# From the checkout with the tests. Paths refer to the local evidence tree.
+w=out/work
+s="$w/egress396-sneak"; a="$w/key402-early"; b="$w/key402-full"
+d="$w/trial403"
+c="$d/$w/green403-early"; e="$d/$w/green403-full"
+node tools/lib/case-green-read.mjs "$s" "$a" "$b" "$c" "$e"
+node tools/lib/case-green-faults.mjs "$s" "$a" "$b" "$c" "$e"
+replay="$PWD/tools/lib/case-green-replay.mjs"
+(cd "$d" && node "$replay" early out/work/green403-early)
+(cd "$d" && node "$replay" full out/work/green403-full)
+node tools/lib/case-green-plates.mjs "$s" "$a" "$b" "$c" "$e" read "$w/proof313"
+```
+
+[Motion and image checks](tools/lib/case-green-read.mjs) compare the two games without changing the R504 expectations. [Replay](tools/lib/case-green-replay.mjs) reads the game modules from the current working directory. It observes each step of a separate controller fixture through the last look at the lens, not every frame of a human playthrough. [Negative controls](tools/lib/case-green-faults.mjs) alter copies, not recordings. The [picture builder](tools/lib/case-green-plates.mjs) doubles the original stereo pixels and places captions outside the picture. Keep the tablet overlap in [R506](kit/REQUESTS.md#L1049) separate from both the wording check and the late-display case.
