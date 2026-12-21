@@ -305,6 +305,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 20, status 304, job 394. MEASURED: rough Phase 5, [R496, hiding from the Listener](mail/lead-1012-cupboard.md). Same throw, sprint and left-hand pull. A one-step delay moved the end of entry from 36.75 s to 37 s. The Listener searched outside in the earlier run and caught the guard inside in the later run. Two emulated Quest 3 visits, no game change. Build running. No new decision, phase end, review, quality check or blocker.
 
+- Dec 20, status 305, job 395. MEASURED: rough Phase 5, [R497, a sight line before reaching](mail/lead-1013-doorway.md). The guard ran, backed up at half tilt and used the same left-hand pull to hide. The Listener stand-in passed the two-eye contrast test 77 movement steps (about 1.28 s) before the reach. The hiding prompt then crossed its ears. All four emulated entries covered the turn in black. No change to the game, art, controls or difficulty. Build running. No new decision, phase end, review, quality check or blocker.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -1192,6 +1194,12 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - MEASURED: [937–939](mail/lead-1012-cupboard.md#what-the-guard-sees) show the throw and sprint, the early pull and search, then the late pull and catch. Three whole pairs of 320 × 320 eyes per sheet enlarged twice without relighting. Labels above the game. Inspected the full sheets, full-width rows and phone copies, rebuilt the masters and matched the sent pixels. Record 5ce4e39125bd5fb2753b46ad9c95350fe8fb19a8ec7518b83c1bcabeeca5c536, sent check 1709bf28506691d73344d3a8246e95d439894d0cdf36a8c7d4c93dc8eb6cf774.
 - MEASURED: existing silent [Preview 06](mail/lead-991-night.md#preview-06) attached, a different desktop night. 26 s, 960 × 540 at 30 fps, 780 frames. Flashes at 13–14.5 s. Transport 1802327823165950854be708e8dba2bb86758ae8f3cf77e5cdaddcb33a6dedd9, recovery 2e646477f38c62d89bb1596b6783041db5644eb6a94c32224314889baa8b32b6. No new film or audio.
 
+- `deliver/Horror VR Game - 940 - Listener stand-in rounding the corner before the cupboard pull in emulated VR - 1280x2100.jpg` · 261426 bytes · SHA-256 dae51ee603e73607febb04c047d1c57801546b3c73bca6184ad19d45df596882.
+- `deliver/Horror VR Game - 941 - Hiding prompt over the Listener stand-in, left-hand pull and view from cover in emulated VR - 1280x2100.jpg` · 232655 bytes · SHA-256 40bec5578732f5bb07be555c120196370c6bf349e9d5672a9880ce9e090134a2.
+- `deliver/Horror VR Game - 942 - Two escapes and a catch at the first clear view from the cupboard in emulated VR - 1280x2100.jpg` · 206654 bytes · SHA-256 c2714843e2cf5216210338e145224878e36cd521a8b8b553241b80905b00aec1.
+- MEASURED: [940–942](mail/lead-1013-doorway.md#what-the-guard-could-see) show the approaching Listener, the left-hand escape, then three fully open views after the sprint. Whole 320 × 320 views in both eyes, enlarged twice. No visual change except size and headings outside the frame. Checked the JPGs, full-size rows and phone copies. Independent reconstruction and matched sent pixels. Record f57504c944487ea0d2bd69466bf475753ca7253cbd53c797f1f9841bcfbffea6, sent check 818d615438afc891da50dd9048fc796187ddee8c4146c2ecaf27b781ce6ab0fa.
+- MEASURED: existing silent [Preview 06](mail/lead-991-night.md#preview-06) attached, a separate desktop night. 26 s, 960 × 540 at 30 fps, 780 frames. Flashes at 13–14.5 s. Transport 5f491742601a431d0b22f9fd32f91e433e314f396e2aa95496d1f424dfd432c7, recovery 9b83919f50b0a33f559e21f5422eddcbc7376e8b3fb8bec720f53dad264d3135. No new movie or sound.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -1476,6 +1484,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 
 - Dec 20, status 304. MEASURED: 394markStatus, 7:33:01 PM MT. Quality clock paused at 3.038 of 36 hours; 32.962 left. Builder score 4/10, Sculpture court, lowest and only scored unit of 30. Whole rough game before quality rounds.
 
+- Dec 20, status 305. MEASURED: 395markStatus, 8:09:30 PM MT. Quality clock paused at 3.038 of 36 hours; 32.962 left. Builder score 4/10, Sculpture court, lowest and only scored unit of 30. Whole rough game before quality rounds.
+
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
@@ -1571,6 +1581,8 @@ Dec 20, job 392, rough Phase 5. MEASURED: [Listener warning](mail/lead-1010-list
 Dec 20, job 393, rough Phase 5. MEASURED: [Listener sprint and search](mail/lead-1011-stride.md). Phase 0 finished, 1 deferred, 2 at 16/17 pending permission for a public Quest address, rough 3–5 continuing. Single player, smooth sticks and working darkness level 3 unchanged. No freeze, release or new address.
 
 Dec 20, job 394, rough Phase 5. MEASURED: [jar to cupboard by hand](mail/lead-1012-cupboard.md). Phase 0 done, 1 set aside, 2 at 16/17 pending permission for a public Quest address, rough 3–5 continuing. Single player, smooth sticks and working darkness level 3 unchanged. No freeze or publication.
+
+Dec 20, job 395, rough Phase 5. MEASURED: [sprint, quieter approach, grip and catch](mail/lead-1013-doorway.md). Phase 0 done, 1 set aside, 2 at 16/17 pending approval of a public Quest address, rough 3–5 continuing. Single player, sticks, working darkness level 3. No game freeze or publication.
 
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
@@ -1822,6 +1834,8 @@ Dec 17, 294. The quality passes for hands, tablet and title have not begun. Roug
 none yet
 
 ## Sound
+
+- Dec 20, job 395. MEASURED: ElevenLabs 0 of 0. No generation or mix. [Warning](mail/lead-1013-doorway.md#the-turn-and-the-warning): nearby music at 33 s, sting and hunt start each requested once at 33.25. Body 1996, first display of the group at 1999. The late pull followed a reach that started 108 steps after that display. Browser muted. UNKNOWN: audible timing and player response.
 
 - Dec 20, job 394. MEASURED: ElevenLabs 0 of 0. No generation or mix. [R496](mail/lead-1012-cupboard.md#what-changed-the-outcome): both runs requested nearby music at 33 s and one sting and hunt start at 33.25 s. The late catch followed 3.75 s after those two cues. Both browsers muted. UNKNOWN: output timing, audibility and how much warning a person gets.
 
@@ -2081,6 +2095,9 @@ none yet
 - Dec 18, 298. MEASURED: ElevenLabs 0 credits used of 0 authorized. No call, generation, mixing, film render or claim of hearing. The six-second J4 job still has loud=true; that is data, not a listening test.
 
 ## Workspace record
+
+- Dec 20, job 395. MEASURED: early, late, control and quieter visits launched in order with 2,150,804, 2,148,756, 2,143,160, 2,141,116 KiB free, sampled minima 2,132,352, 2,142,248, 2,136,548, 2,131,556 KiB. Minimum through tick 2,124,892 KiB. Maintain more than 2,117,696 KiB before a browser launch and more than 2,101,248 throughout.
+- MEASURED: ready394.qa 8f3b7df7bec698e689d6c23746e1e11590087b006c1b9d956d331d90dffe8e63, accepted393.qa f7ceb016cdfb44dc91fe25639defae2cc441d3e3a4af0d17ef30fc81ee98f4d1, ready395.qa a7457563c90ee2227924516d75b9abd47a7267ffabc4eb01b19214056a764d03. Preserve those lists, their dependencies and prior recovery files. Four recordings are closed. No repeat for another angle.
 
 - Dec 20, job 394. MEASURED: serial early and late visits launched with 2,162,772, 2,159,848 KiB free, sampled minima 2,156,264, 2,153,356 KiB. Minimum through tick 2,113,160 KiB. Maintain more than 2,117,696 KiB before a browser and more than 2,101,248 throughout.
 - MEASURED: 22 retired layout PNGs, 7,990,739 bytes, lossless storage saved 2,342,190 bytes before overhead. Reconstructed and checked against the originals. Preserve layout394, its dependencies, catalog c8b3b05e7a504a09cbd438a2753f5105cd7c5249ec12d06cd13b9ecc005275a9 and layout394.mjs. The project-local Blender Python static linker archive (56,920,574 bytes, two names for one file) is stored as 8,204,648 bytes of xz, d39190491470c3b53fe9d1d57bfd995fcc56321d448f2d102b796f93fd874cf2. Verified reconstruction of 146 members and startup of Blender 4.5.3 and its Python. Keep offline394.mjs and both names. Use its restore operation with the tool idle and space checked only if static linking is needed.
@@ -2490,6 +2507,8 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 - Dec 18, 300. MEASURED: reserve strictly above 2,097,152 KiB at each slot start (out/work/jobs300.log). 300detach separated writable checks from the earlier trial. 300cold shared 77 byte-identical inactive local QA/data copies only, 41 groups of 118 files, 34,805,116 duplicate bytes. Rechecked every hash, size and inode. Never edit a linked copy in place. Preserve out/work/dormant300.json SHA-256 21a418271c10fee7f67429535bce340012f893ef9c6a9297928b255d02df239f and dormant300.mjs check/split. 300recover preserved 15 inactive inspection strips from five source sets, 5,187,979 original bytes, checked recovery; keep cacheviews209.mjs and cacheviews209/index.json SHA-256 98b51c5052d7993f2f84b7896367aec4e7b5c479fa62da346c32f6583966f7dd. Retain originals, git trees and all earlier recovery records.
 
 ## Tool record
+
+- Dec 20, job 395. MEASURED: Chromium 159.0.8154.6, IWER 2.9.2, SwiftShader, Quest graphics on the same 130-file package, manifest 264f612200902feb332ab14fa58ef7e53231409811a2934a5025a8f89be3389f, script 5f6d697a0515f39cc3515c2c3ff8a1033ca71431fe8ad2a1935a7b65a9aec2c1. [Checks and reproduction](../FLOWS.md#measure-the-cupboard-cut-and-the-approach-on-foot). Original comparison renderer. No managed GPU transfer retry. Verification 383ba99ac79b2f078cd02ac59f0154a0ec7b7233ff2c386aaf0252b3b08a4b41.
 
 - Dec 20, job 394. MEASURED: Chromium 159.0.8154.6, IWER 2.9.2, SwiftShader on the same 130-file package, manifest 264f612200902feb332ab14fa58ef7e53231409811a2934a5025a8f89be3389f, script 5f6d697a0515f39cc3515c2c3ff8a1033ca71431fe8ad2a1935a7b65a9aec2c1. [Checks and reproduction](../FLOWS.md#test-the-cupboard-escape-in-emulated-vr). Keep this comparison on its own renderer. No managed GPU transfer retry. Verification 6c247bc75f334c8c44e848166b3cea8396360a394ce6d8aa53be308284e71f09.
 - Dec 20, job 394. MEASURED: 394controls exit 1 (cd49ad1ee8abaef4056ff5f9b1306ab10f3ba6bca6b2d6bc678bf21c01488e93). The first check expected a separate sting event on a patrol start as well as on the decoy handoff. Patrol uses its regular timer. Check the two sound requests and the different event lists separately. The corrected 394sweep passed.
@@ -2915,6 +2934,10 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 20, job 395. Keep the safety cut. [The turn](mail/lead-1013-doorway.md#the-turn-and-the-warning) stayed covered in both eyes. Do not show the view from a catch as a warning the player could have acted on. Keep the three openings at the same fade offset, including the failed contrast reading.
+- Dec 20, job 395. [Back up past the corner](mail/lead-1013-doorway.md#backing-down-the-corridor) with ordinary controls, not a forced look or extra light. The same door closed unheard at 39.25 s. A separate run with no squeeze was not caught either. Keep the uncertainty, move on to the exit and an actual job.
+- Dec 20, job 395. Record the [prompt overlap](mail/lead-1013-doorway.md#where-the-instructions-cross-the-ears) separately from contrast. Screen position alone cannot establish recognition or quantify obstruction. Keep this route as a comparison for any later prompt placement change.
 
 - Dec 20, job 394. Keep the game unchanged. A last sample 1 mm farther along the pull, identical in both visits, tests the existing 200 mm threshold. Keep the nominal miss as a separate control. Keep the dock reader's rejection and compare only the eleven measured fields within bounds, pin both full traces and match all other values exactly.
 - Dec 20, job 394. [Aiming at the Listener](mail/lead-1012-cupboard.md#what-the-guard-sees) would still leave a wall or wood between the guard and the creature. Try a path around the cupboard edge, not a forced camera move, brighter room, see-through cover or longer escape window. Measure the cut at ordinary input spacing before deciding on a fix.
@@ -3389,6 +3412,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 none
 
 ## Open items
+
+- Dec 20, job 395. [R497](REQUESTS.md#L1031) timing and sight check complete. [R498](REQUESTS.md#L1032) next: push out after the search and continue to an actual fault. R495 van prompt, R448 visibility and QA 16, remaining QA 14 sound cases, QA 17 full keyboard and mouse night by hand, earlier owner and review holds still open. UNKNOWN: headset performance, human visibility, actual sound, private desktop revision and project finish date.
 
 - Dec 20, job 394. [R496](REQUESTS.md#L1029) matched check complete. [R497](REQUESTS.md#L1030) next: what the guard sees as control passes to hiding or the catch. R495 van prompt, R448 visibility and QA 16, remaining QA 14 sound cases, QA 17 full keyboard and mouse night by hand, earlier owner and review holds still open. UNKNOWN: headset performance and comfort, actual sound, private desktop revision and finish date.
 
@@ -3931,6 +3956,8 @@ none
 
 ## Review items not done
 
+- Dec 20, job 395. [The four approaches](mail/lead-1013-doorway.md#controls-and-limits) used scripted sticks and hands. Not a human test, physical Quest measurement, audio judgement, final creature, independent score or Phase 7 review.
+
 - Dec 20, job 394. [The cupboard runs](mail/lead-1012-cupboard.md#controls-and-limits) use scripted sticks and hands. Not a human playthrough, an audible test, a physical Quest result, finished creature art, a fresh reviewer score or a Phase 7 cut.
 
 - Dec 20, job 393. [Muted corridor visits](mail/lead-1011-stride.md#what-the-guard-sees) are programmed checks, not a human playthrough, a listening judgement, approved creature art, a fresh quality review or the Phase 7 film. No scoring change.
@@ -4020,6 +4047,25 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 - Asked Dec 14 in the hundred-and-sixth status (headed 7:47 AM MT), new, and waiting on him: whether the picture sets of the Statue and the Lamplighter for their 3D models (pictures 277 and 278; drafts under `references/drafts/phase4/`, made in the build from his approved pictures, not approved) are right for making the meshes, yes or what to change. The set of the Listener follows as picture 279 with the hundred-and-seventh status, and one question of its maker goes with it: which approved picture is the mouth of the Listener at rest, A, L7-C, as the set has it, or B, L7-A; A stands unless he says B. Decided by the lead and told, not asked (the mail numbered 224 to the creature builder, Dec 14): the sets stay in portrait format; the item L14 of the Listener stays open in its back view and is checked on the mesh; one retake of the side view of the Statue and of the Lamplighter, so that the three views of a set agree in how the arms are held, after which their sheets are sent again; the two retakes came at 8:06 AM MT, Dec 14, as creatures-04, which waits for the next chain: by the builder, STATED, the retake of the Statue agrees and is kept, and its sheet, made again as v2, goes to him as picture 281 in place of picture 277 with the hundred-and-seventh status, while the retake of the Lamplighter does not agree, so its first take and its sheet, picture 278, stay. No mesh, no download and no paid call is made before his word on the sets. Standing beside it, unchanged: Tripo Studio or the fallback for the meshes; his yes to a public address for the game, which holds step 17, the last of Phase 2; the ElevenLabs cap. (Written 8:10 AM MT, Dec 14, with the records rec159.)
 
 ## Running jobs
+
+- Dec 20, job 395, Mountain Time. MEASURED: 63 tasks through 395markStatus. Paired by ID in jobs395.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,124,892 KiB. Exit 0 unless shown. Only one renderer at a time.
+- 395prior 07:35:56–07:36:00 PM (1 min); 395plan 07:37:15–07:37:17 PM (1 min); 395reference 07:37:21–07:37:25 PM (1 min); 395xrEarly 07:37:41–07:43:33 PM (8 min).
+- 395bearing 07:37:54–07:37:56 PM (1 min); 395inputs 07:38:53–07:38:57 PM (1 min); 395fields 07:40:23–07:40:27 PM (1 min); 395preview 07:41:09–07:41:14 PM (1 min).
+- 395previewVerify 07:41:22–07:41:24 PM (1 min); 395previewProof 07:41:24–07:41:26 PM (1 min); 395chain 07:41:39–07:41:41 PM (1 min); 395study 07:43:37–07:43:55 PM (2 min).
+- 395peekTiming 07:43:55–07:43:58 PM (1 min); 395xrLate 07:43:59–07:50:28 PM (8 min); 395eyeEarly 07:44:04–07:44:09 PM (1 min); 395watchEarly 07:44:09–07:44:15 PM (1 min).
+- 395offset 07:44:51–07:44:53 PM (1 min); 395entry 07:45:32–07:45:41 PM (1 min); 395glancePlan 07:46:31–07:46:35 PM (1 min); 395resume 07:47:18–07:47:20 PM (1 min).
+- 395checkShade 07:48:20–07:48:31 PM (1 min); 395resumeAgain 07:49:17–07:49:19 PM (1 min); 395stops 07:50:29–07:50:43 PM (2 min); 395window 07:50:43–07:50:45 PM (1 min).
+- 395variant 07:50:46–07:50:48 PM (1 min); 395xrControl 07:50:50–07:56:46 PM (8 min); 395eyeLate 07:50:54–07:50:58 PM (1 min); 395watchLate 07:50:58–07:51:04 PM (1 min).
+- 395checkCatch 07:51:20–07:51:28 PM (1 min); 395marks 07:51:33–07:51:37 PM (1 min); 395gripPair 07:51:59–07:52:01 PM (1 min); 395controlsRead 07:52:26–07:52:31 PM (1 min).
+- 395nextRead 07:53:03–07:53:05 PM (1 min); 395xrClear 07:56:46–08:05:28 PM (10 min); 395eyeControl 07:56:50–07:56:55 PM (1 min); 395watchControl 07:56:55–07:57:01 PM (1 min).
+- 395revealed 07:57:10–07:57:12 PM (1 min); 395restoreRead 07:57:37–07:57:39 PM (1 min); 395fastWindow 07:59:54–07:59:58 PM (1 min); 395sameTime 08:00:27–08:00:29 PM (1 min).
+- 395contract 08:00:57–08:01:03 PM (1 min); 395restoredAgain 08:03:49–08:03:51 PM (1 min); 395eyeClear 08:05:32–08:05:36 PM (1 min); 395aligned 08:05:37–08:05:45 PM (2 min).
+- 395rays 08:05:45–08:05:51 PM (2 min); 395falsify 08:05:52–08:06:00 PM (2 min); 395escape 08:06:00–08:06:10 PM (2 min); 395sheets 08:06:23–08:06:27 PM (1 min).
+- 395rebuild 08:06:27–08:06:31 PM (1 min); 395copy 08:06:34–08:06:36 PM (1 min); 395view940 08:06:37–08:06:39 PM (1 min); 395view941 08:06:39–08:06:41 PM (1 min).
+- 395view942 08:06:41–08:06:43 PM (1 min); 395seen940 08:06:56–08:06:58 PM (1 min); 395seen941 08:06:58–08:07:00 PM (1 min); 395seen942 08:07:01–08:07:03 PM (1 min).
+- 395words 08:07:50–08:07:54 PM (1 min); 395escapeAgain 08:07:55–08:08:05 PM (1 min); 395stillMatch 08:08:05–08:08:07 PM (1 min); 395restoredOnceMore 08:08:11–08:08:13 PM (1 min).
+- 395sent 08:08:13–08:08:15 PM (1 min); 395seal 08:09:13–08:09:20 PM (2 min); 395markStatus 08:09:30–08:09:32 PM (1 min).
+- Dec 20, job 395. MEASURED: no open renderer at tick. Keep jobs395.log and checks395-*.out. Allow 2 min each, twice that at most, for 395recordsVerified, 395commit and 395push. Check precise paths, sizes, references, gate, fetch and merge, remote SHA, parents, trees, file lists and trailers.
 
 - Dec 20, job 394, Mountain Time. MEASURED: 48 tasks through 394markStatus. Paired by ID in jobs394.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,113,160 KiB. Exit 0 unless shown. Only one renderer at a time.
 - 394prior 07:07:12–07:07:18 PM (2 min); 394reference 07:07:23–07:07:44 PM (3 min); 394layoutPlan 07:08:17–07:08:21 PM (1 min); 394store 07:08:27–07:09:43 PM (4 min).
@@ -6120,6 +6166,8 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 
 ## Running agents
 
+- Dec 20, job 395. STATED: existing Sound owner parked after [Sound 34](mail/lead-1011-stride.md#verification-and-recovery). No new helper, owner change, quality work, model change or new owner submission. VR 274 stays out.
+
 - Dec 20, job 394. STATED: existing Sound owner parked after [Sound 34](mail/lead-1011-stride.md#verification-and-recovery). No new helper, quality work, model change or new owner submission. VR 274 stays out.
 
 - Dec 20, job 393. STATED: the existing Sound owner supplied Sound 34 and parked. MEASURED: [the one-file submission](mail/lead-1011-stride.md#verification-and-recovery), bundle ccf14c4b9883cf617ecb435b6f5e7b290d3ece10444411b2124be860a25883e5, note f31875a7f1a6b19b6db47b73fa5ddd067dd8d1d14f4d4b585296be11ab9c6d87. Kept owner446-393, verified its base and candidate separately. No new helper, model change or quality work. VR 274 stays out.
@@ -6617,6 +6665,10 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 none
 
 ## QA results
+
+- Dec 20, job 395. MEASURED: [the R496 comparison at finer spacing](mail/lead-1013-doorway.md#the-turn-and-the-warning), three full-speed finishes and one quieter approach. The same 75 black steps covered the 97.125° turn in every case. The last slide preceded the first lit frame by three steps. The first full view followed 17 steps later. In each escape the light went off one step into the fade. On the late pull the catch took control at step 2221, one step before the first two-eye contrast result.
+- MEASURED: [sight and controls](mail/lead-1013-doorway.md#what-the-guard-could-see), 165 fast outside steps and 117,378 blocked ray hits. At half tilt the first joint head and contrast sample came at 2179, before reach 2256, grip 2268 and pull 2280. Search 36.75 s, door shut 39.25, still hidden 43.75. Both simulated squeeze choices survived. Across four separate browser visits: 1,276 displays, 169 stereo checkpoints, 499 frames, 165 restored pairs, 484 local responses and 102 rejected changes. The two input studies used 120 and 90 starts, with 80 and 42 catches respectively.
+- MEASURED: the first unobstructed rays reached the figure at 2173 in the left eye and 2174 in the right. Both images first changed at 2173, one step before the first clear ray in the right eye. Both changed over the projected head at 2174, distinct from the contrast result. The independent prompt check left the approach and warning results identical.
 
 - Dec 20, job 394. MEASURED: [130 simulations](mail/lead-1012-cupboard.md#controls-and-limits), 301,225 movement steps, 20,175 rules updates, 100 catches. The 61 open-hand controls were caught outside. Two separate compiled visits agreed with the predicted outcomes. The same first 129 input records apart from picture counters, 141 rule updates and 25 hand samples. Pulls 2130 and 2131 became requests at 35.50 and 35.75 s. At completion the path to the cupboard measured 3.91 m and 1.61 m against a 2.50 m hearing range. Early still hidden at 43.75 s. Late caught hidden at 37 s.
 - MEASURED: 55 stereo checkpoints, 157 frames, 51 exact pixel restorations and 242 verified local responses. Rejected 74 altered copies. [Sight test](mail/lead-1012-cupboard.md#what-the-guard-sees): 11,240 opaque triangles, 42 eye projections. Of 20 awake approach samples, seven outside both eyes, five behind plaster, eight behind wood. No clear ray among 15,082 recorded and 13,957 centred rays. From inside at step 2206, 1,924 left and 1,961 right cleared the walls. Not a general visibility pass.
@@ -7555,6 +7607,9 @@ none
 
 ## Failed QA items
 
+- Dec 20, job 395. [No advance visual warning on the sprint finish](mail/lead-1013-doorway.md#the-turn-and-the-warning). Wood or plaster blocked the outside sight lines that reached the stand-in. None of the 22 first opening samples after the 36.75 s closure passed the two-eye test. A pass later in the search does not cover the gap. The controls neither establish human recognition nor clear the open general visibility work.
+- MEASURED: [the cupboard prompt crosses the Listener's ears](mail/lead-1013-doorway.md#where-the-instructions-cross-the-ears) at 2255 in picture 941. Of 47 stationary samples, adding the Listener changed pixels at persistent bright locations within the prompt area in both eyes in 28. Not a count of lost letters. UNKNOWN: human legibility and recognition. QA 16 remains open.
+
 - Dec 20, job 394. [The entry cut](mail/lead-1012-cupboard.md#the-entry-cut) was black at all nine sampled entry instants. First lit view after each used 15 steps at once with the light still on. The late sighting came at catch step 0. Two off-screen board readings per turn do not establish lost words. Preserve failed QA assumptions, no gauntlet or phase pass.
 
 - Dec 20, job 393. The [parent timing failure](mail/lead-925-listener-memory.md) is fixed for the sprint. The phase sweep still shows strikes before the final walk or sneak event. A synthetic gap need not be a selected sound or a catch. Preserve the failed parent logs. Keep QA 14, QA 16 and QA 17 open.
@@ -8398,7 +8453,11 @@ none
 
 - Dec 20, status 304, tick 7:33:01 PM MT. Decision needed: none. Rough Phase 5 step finished, R496 cupboard chase. Pictures 937–939 and existing silent Preview 06 with flashes. Phases 1–8 remain. Estimate UNKNOWN. Builder score 4/10, Sculpture court, only scored unit of 30. Quality paused at 3.038 of 36 hours, 32.962 left. ElevenLabs 0 of 0. Build continues.
 
+- Dec 20, status 305, tick 8:09:30 PM MT. Decision needed: none. Rough Phase 5 step finished, R497 seeing the Listener before hiding. Pictures 940–942 and existing silent Preview 06 with flashes. Phases 1–8 remain. Estimate UNKNOWN. Builder score 4/10, Sculpture court, only scored unit of 30. Quality paused at 3.038 of 36 hours, 32.962 left. ElevenLabs 0 of 0. Build continues.
+
 ## Push log
+
+- Dec 20, job 395. MEASURED: verified [records 335](https://github.com/BrandonChurch93/Horror-VR-Game/commit/8d44e0360673cdd6eeae08bd33ad655e9e2297b0), tree 980a77c3db5a38c17bce7ef8a603d4cb3ad13245, and [game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/5a361b7c0e15edb5725749595380cab385f6b748), tree 578780cb7fd2340a0c6a064c8352b0f2829f4577, against GitHub. Stage records 336: nine doorway QA files, three JPGs, clock, progress, requests, report and commands. Verify rec336 receipts and remote build. Leave six unrelated out/*.json unstaged.
 
 - Dec 20, job 394. MEASURED: verified [records 334](https://github.com/BrandonChurch93/Horror-VR-Game/commit/e9dd4eca12f2a3175c87a70d492b18791649a825), tree c414a11affee15a101042f073b2acb2fb6d5e1fc, and [game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/5a361b7c0e15edb5725749595380cab385f6b748), tree 578780cb7fd2340a0c6a064c8352b0f2829f4577, against GitHub. Stage records 335: eight cupboard QA files, three JPGs, clock, progress, requests, report and commands. Verify rec335 receipts and remote build. Leave the six unrelated out/*.json unstaged.
 
@@ -9325,3 +9384,8 @@ none
 - Next job 395, lead 1013, records 336, status 305, first unused picture 940. Check approved hashes, ledger, addenda, stops, single renderer and reserve. Verify 394prior, reference, storageCheck, archive, buildTool, sweep, plan, xrEarly, xrLate, paired, controlsFinal, front, rebuild, sent, previewProof, seal, markStatus, recordsVerified, commit, push and rec335.{base,paths,tree,pushed} against GitHub build. Preserve exceptions and six unrelated out/*.json.
 - Keep ready394.qa and the [preceding list](mail/lead-1011-stride.md#verification-and-recovery). Preserve all earlier packs, proof inputs, owners, sparse checkouts, trials, visits, stride-{pause,dry,early,wet}, proof303, send303 and preview303.json. Keep the reversible stores, layout394 and its bases, offline394.mjs and link archive, both cupboard394-{early,late}, proof304, send304 and preview304.json. Never rerender a closed visit. Require more than 2,117,696 KiB free for a new launch and more than 2,101,248 throughout.
 - Next rough Phase 5 step: [R497](REQUESTS.md#L1030), [entry cut and a clear approach](mail/lead-1012-cupboard.md#next-playable-check). Use new one-step display inputs around the door, compare earlier and later pulls and the no-catch control. Separate the rig cut, change of facing, flashlight, first visible figure and transfer of control. Then test an actual playable line around the cupboard edge. No forced motion, exposed rig jump, changed rules, sound generation, public release, transfer retry, freeze or final.
+
+- Dec 20, job 395, lead 1013, status 305. First logged check 7:35:56 PM MT, tick 8:09:30 PM MT. Re-reads 1622–1631. Approved 23/23. No new user instruction. MEASURED: [R497](mail/lead-1013-doorway.md), one-step entry and alternative approach. Pictures 940–942 and Preview 06 inspected and attached. No game or art change, new agent, model change, public release, GPU transfer, paid call, phase end, review, quality restart, blocker or final.
+- Next job 396, lead 1014, records 337, status 306, first unused picture 943. Check approved hashes, ledger, addenda, stops, single renderer and reserve. Verify 395prior, plan, reference, xrEarly, xrLate, xrControl, xrClear, study, stops, window, variant, marks, aligned, rays, falsify, escape, words, escapeAgain, stillMatch, rebuild, sent, previewProof, seal, markStatus, recordsVerified, commit, push and rec336.{base,paths,tree,pushed} against GitHub build. Preserve exceptions and six unrelated out/*.json.
+- Keep ready395.qa and the [preceding list](mail/lead-1012-cupboard.md#verification-and-recovery). Preserve all earlier packs, proof inputs, owner bundles, sparse checkouts, trials and visits. Keep the reversible stores, layout394 and its bases, offline394.mjs and link archive, cupboard394-{early,late}, proof304, send304, preview304.json and all four doorway395-{early,late,control,clear}, proof305, send305 and preview305.json. Never rerender a closed visit. Require more than 2,117,696 KiB free for a new launch and more than 2,101,248 throughout.
+- Next rough Phase 5 step: [R498](REQUESTS.md#L1032), [leave the cupboard and get to a job](mail/lead-1013-doorway.md#next-playable-sequence). Take the quieter route through 43.75 s as a fixed start. Use ordinary stick movement, a real push from inside and the actual night. Compare sneaking, running and staying hidden. Use the [earlier exit](mail/lead-921-jar-escape.md) as a control. No forced movement, monster or fault placement, changed rules, sound generation, public release, transfer retry, freeze or final.

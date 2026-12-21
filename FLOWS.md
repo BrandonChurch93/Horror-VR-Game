@@ -7210,3 +7210,50 @@ The reader compiles the pinned game in memory but never opens a browser. Preserv
 ### Only if a visit is missing
 
 The game recorder needs the project's Chromium with SwiftShader, IWER 2.9.2, the local loopback server, sufficient disk reserve and the lead's exclusive job slot. The running owner must hold the corresponding `xrEarly` or `xrLate` slot, including its live PID. In separate slots, for a missing run only, call `node tools/lib/cupboard-live.mjs early out/work/recovered-early` or `node tools/lib/cupboard-live.mjs late out/work/recovered-late`. The output folder must not exist. Never replace an original. Compare new recordings with the reader without `--sealed` first: the order of responses can affect a gzip digest without changing the rules trace. The original sight and picture checks only accept their pinned recordings. Do not relax the pins or call a new recording the original.
+
+## Measure the cupboard cut and the approach on foot
+
+[R497: the turn and the playable sight line](kit/mail/lead-1013-doorway.md) uses the unchanged game at `5a361b7c0e15edb5725749595380cab385f6b748`, tree `578780cb7fd2340a0c6a064c8352b0f2829f4577`, local package `264f612200902feb332ab14fa58ef7e53231409811a2934a5025a8f89be3389f`. See [the earlier grip comparison](kit/mail/lead-1012-cupboard.md). Run at the repository root with the pinned dependencies. The four save directories are local evidence, not web assets. Use only one heavy process at a time.
+
+### Check the inputs without a browser
+
+```sh
+node tools/lib/doorway-route.mjs
+node tools/lib/doorway-peek.mjs study
+node tools/lib/doorway-peek.mjs stops
+node tools/lib/doorway-peek.mjs plan 2048 2280
+```
+
+The first command splits display intervals without changing the expanded head and pad inputs. The second tries three paces after a fixed sprint with and without the squeeze. The third maps six earlier braking points at half tilt. The last checks the selected half-tilt route and its no-squeeze control. The numbers are movement step indices at 60 steps per second, not a claim about the browser's frame rate. The night reads controls every 15 steps.
+
+### Check existing recordings
+
+```sh
+base=out/work/doorway395
+set -- "$base-early" "$base-late" "$base-control"
+node tools/lib/doorway-observe.mjs early "$1"
+node tools/lib/doorway-check.mjs "$@"
+node tools/lib/doorway-sight.mjs "$@"
+node tools/lib/doorway-guards.mjs "$@"
+node tools/lib/doorway-escape.mjs "$base-clear" "$1"
+node tools/lib/doorway-escape.mjs words "$base-clear"
+node tools/lib/doorway-plates.mjs "$@" "$base-clear" read out/work/proof305
+```
+
+The observer compares held and moving views, then checks for uncovered head movement. The next three commands compare the same sprint and pull, check obstructions in both eyes and reject altered copies. The escape check compares the quieter approach against the shared start and left-hand pull. It reports geometry separately from actual changes to the image and a two-eye contrast test. Only the four original visits count as the recorded evidence. To reconstruct the three JPGs to a new, absent folder, replace `read out/work/proof305` with `write out/work/rebuilt305`, then check it with `read`.
+
+The `words` check uses only the stationary pre-reach samples in the quieter run. It checks the original, omitted and restored images. For each eye, it keeps pixels within the prompt bounds with every RGB channel at least 109 in every omission, then counts which locations differ when the figure returns. The rows are [movement step, left count, right count]. This reports overlap, not missing letters, recognition, or the result of removing the prompt.
+
+### Recover only missing evidence
+
+Do not repeat a completed visit. For recovery only, use the project Chromium with SwiftShader and IWER 2.9.2. The local runner must hold the single launch slot with its actual live PID and the correct job name. Keep more than 2,117,696 KiB free before launching and more than 2,101,248 KiB free throughout. The capture refuses an existing directory. One missing run per job, in the corresponding xrEarly, xrLate, xrControl or xrClear slot:
+
+```sh
+# Historical invocation patterns, not a batch to run.
+# node tools/lib/doorway-live.mjs early out/work/recovered-early
+# node tools/lib/doorway-live.mjs late out/work/recovered-late
+# node tools/lib/doorway-live.mjs control out/work/recovered-control
+# node tools/lib/doorway-peek.mjs clear 2048 2280 out/work/recovered-clear
+```
+
+Read new observations as a separate run. A different request order can change a compressed visit hash without changing an image. Do not change the original hashes or pass a replacement off as the original. The clear visit uses the same recorder and a different input plan. No new deployment, game edit, mixer call or final render is needed.
