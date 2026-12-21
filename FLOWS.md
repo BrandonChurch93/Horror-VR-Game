@@ -7855,3 +7855,39 @@ node tools/lib/amphora-turn-plates.mjs "$push" "$ward" "$dark" read "$w/proof319
 ```
 
 Use the four original `poses-*.json.gz` files. The tablet test measures intersections of projected bounds, not text visibility. For the two Listener captures preserve the original poses, lenses, saved masks and paired images. The dash reconstruction fills gaps only for analysis. Do not report +24 in Antiquities as a submitted frame. The last command reads the unchanged complete R514 archives and successful R511 push as in [the preceding flow](#reproduce-the-flashlight-test). On another machine provide those three paths instead of the private path list. Use `write` with an empty destination only to replace a missing sheet. The last three rows are a separate no-light control, not a continuation of the first six.
+
+## Fire panel by hand
+
+[R516 results, limitations and evidence](kit/mail/lead-1028-alarm.md). Run at the repo root with this revision's tools, built map data and pinned game files. In fresh clones prepare the walking and sight tables as for the existing controller replay. Use the job limits and one slot at a time. These commands need no browser recordings:
+
+```sh
+node tools/lib/alarm-live.mjs
+node tools/lib/alarm-replay.mjs
+node tools/lib/night-xr-tape.mjs
+```
+
+The dry run prints the exact command and browser program hashes for both inputs from `alarm-route.mjs`. Replay tests seed 425 from the title twice per input, checks the desk control separately and samples again on every body step. The last command runs both legacy seed 32 controls without the optional fire observer. An end of input is not a win.
+
+Use the original saved visits if available. For a missing capture only, use a fresh direct child of `out/work` and the matching live `xrHold` or `xrRetake` slot with the real process ID. Run the following inside those slots, never concurrently on one machine. The pinned SwiftShader comparison is not a headset test.
+
+```sh
+node tools/lib/alarm-live.mjs hold out/work/alarm-full-hold
+node tools/lib/alarm-live.mjs retake out/work/alarm-full-retake
+```
+
+For complete folders pass the two paths in that order. The archive reader in `alarm-evidence.mjs` also accepts a gzip-compressed ordinary tar of the direct members, not an uncompressed tar. Preserve the originals. Read the checks separately from making a missing picture set:
+
+```sh
+node tools/lib/alarm-check.mjs out/work/alarm-full-hold out/work/alarm-full-retake
+node tools/lib/alarm-plates.mjs out/work/alarm-full-hold out/work/alarm-full-retake write out/work/alarm-full-pictures
+```
+
+For the original two-machine job the recording hosts checked the complete folders. The lead has the two untouched compressed logs per visit, eleven WebPs and the two exact adjacent `.evidence` receipts. The `--samples` mode in `alarm-samples.mjs` checks these specific bytes, the full manifest, the executable, each response, the observation pair, every rules callback and each in-night display. The output separates original and locally decoded counts. The forty negative controls mutate private copies only.
+
+```sh
+w=out/work
+node tools/lib/alarm-check.mjs --samples "$w/alarm410-hold" "$w/alarm410-retake"
+node tools/lib/alarm-plates.mjs --samples "$w/alarm410-hold" "$w/alarm410-retake" read "$w/proof320"
+```
+
+The plates run checks the original RGB with `alarm-pixels.mjs` before cropping. It then checks all three sheets and the record. Use `write` with a new path only for missing outputs. Do not replace an intact reference or report a partial decode as a full local recording. For a changed build compare its independent evidence against the baseline rather than changing the hashes or expected prompts in R516.

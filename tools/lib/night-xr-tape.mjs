@@ -119,10 +119,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
 // Load the repair meshes from the checkout, with the same placements
 // and moving grip surfaces as in the page. No texture decoding or live
 // requests. No fallback to test shapes on missing geometry.
-async function geometry(loadProps){
+async function geometry(loadProps,alarm){
   const index=Object.fromEntries(Object.entries(json('data/props.json'))
-    .filter(([,v])=>v.place?.some(p=>['J1','J12','J6'].includes(p.code))));
-  eq(Object.keys(index).length,6);
+    .filter(([,v])=>v.place?.some(p=>alarm?p.code==='J10':['J1','J12','J6'].includes(p.code))));
+  if(alarm)eq(Object.keys(index).sort(),['fire_reset','fire_silence']);
+  else eq(Object.keys(index).length,6);
   const base='https://fixture.invalid/',files=new Map(Object.values(index).map(p=>[base+p.file,p]));
   const {fetch,ProgressEvent}=globalThis,proto=T.TextureLoader.prototype,load=proto.loadAsync;
   try{
@@ -157,7 +158,10 @@ export async function playNight(tape,list,v,observe){
   const finished=map.rooms.map(r=>r.id),own=ownThings(json('data/rooms.json'),finished,map,rules.stage.switchAt);
   eq(own.refused,[]);
   const free=new Uint8Array(read('data/free.u8')),sight=world.sight;
-  const models=await geometry(loadProps);
+  // R516 is a prefix of an ongoing night, not a shortened win test.
+  const alarm=typeof observe?.alarm==='function';
+  if(alarm)eq(seed,425);
+  const models=await geometry(loadProps,alarm);
   const scene=new T.Scene(),rig=new T.Group(),tablet={group:new T.Group()};
   const body=makeBody({map,nav,rules,sight,free}),b=body.state;
   const things=buildThings({body,map,nav,rules,own,finished}),game={body,live:rules,things,tablet};
@@ -207,6 +211,10 @@ export async function playNight(tape,list,v,observe){
         }
         if(observe){
           const n=s.night;
+          if(alarm)observe.boundary?.(clean({t:time,rule:n.step,step:b.steps,prev:b.phase,x:b.x,z:b.z,
+            input:s.inputs.at(-1),sounds,events:told,room:s.state().player.room,node:n.P.node,
+            fixing:n.P.fixing,fire:n.F.fire,jobs:n.jobs,
+            actors:n.C.map(c=>[c.id,c.awake,c.mode,c.node,c.knowsHide,c.heardHide,c.heardAt,c.sees])}));
           observe.tick?.(clean({time,step:b.steps+1,input:s.inputs.at(-1),events:told,sounds,
             actors:n.C.map(c=>[c.id,c.awake,c.mode,c.node,c.knowsHide,c.heardHide,c.heardAt,c.sees])}));
         }
@@ -236,7 +244,13 @@ export async function playNight(tape,list,v,observe){
     things.show(session,session.night.t,0,[{id:'player',x:b.x,z:b.z}],b.steps/hz,0);
     fix.frame({presenting:true,dt,at:[hs.hx,hs.hz]});
     way.frame({presenting:!session.over,dt,head:[hs.hx,hs.hz],b});
-    if(i===2)for(const code of ['J1','J12','J6'])assert(fix.state().pieces[code].real,code);
+    if(i===2)for(const code of alarm?['J10']:['J1','J12','J6'])assert(fix.state().pieces[code].real,code);
+    if(alarm){
+      const {pieces,hand}=fix.state();
+      observe.alarm(clean({i,step:b.steps,x:b.x,z:b.z,yaw:b.yaw,
+        rig:{x:p.x,y:p.y,z:p.z,yaw:p.yaw*180/Math.PI},hand,panel:pieces.J10,
+        grips:things.grips().filter(g=>g.code==='J10'),prompt:b.prompt,night:session.state()}));
+    }
     if(v){
       const a=v.rows[i],g=a.game;
       eq([b.steps,b.hidden,b.phase,b.pace,b.cam,b.torch,b.tablet,way.state().pulses],
@@ -251,7 +265,8 @@ export async function playNight(tape,list,v,observe){
     if(session.over)break;
   }
   const end=session.state(),result=end.result;
-  assert(session.over&&result);
+  if(alarm)eq([session.over,result,used],[false,null,list.length]);
+  else assert(session.over&&result);
   const fixed=events.filter(e=>e[1]==='fixed'),covers=events.filter(e=>e[1]==='hide');
   if(v){
     eq(v.beats.length,ticks);eq(end.result,v.final.result);
