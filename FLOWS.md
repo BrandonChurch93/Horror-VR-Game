@@ -8149,3 +8149,44 @@ Each checker compiles the specified game in memory and checks recorded responses
 ### Record only missing evidence
 
 Use Chromium 159.0.8154.6, SwiftShader and IWER 2.9.2 with the managed slot, one browser at a time. In the earlier tree export the JSON value of `previous` from `tools/lib/casement-check.mjs`; in the new tree use `target`. In each run `node tools/lib/casement-live.mjs record MODE NEW_DIR PACKAGE_JSON` with an unused direct child of out/work and the corresponding JSON file. Modes `baseline` and `dash` use the old package; `default` and `swap` use the new one. Retain the serialized visit, its complete output and its hashes before replay. Never pass the sprint off as a new browser capture. Do not rerun existing footage just to change the renderer.
+
+## PA cupboard and the life of a setting
+
+R534 and R535. [Reproduction and limits](kit/mail/lead-1036-grip.md). These checks distinguish a button still being pressed from a hand actually holding the part. They also distinguish another night from another page load. Do not call either a headset test.
+
+Use clean, separate checkouts of c61be2803b33afff7da183d275ba736f3f374616 (before) and 1627d50ad687c403fc32c94c283d03b860a97338 (after). Use the dependency lock, generated navigation data and Play assets from the same build. Add just the three lead tools `tools/lib/pa-slip-live.mjs`, `tools/lib/visit-settings.mjs` and `tools/lib/pa-tab-stills.mjs` from records 359 in both. For the Node comparisons, also place the candidate's `tools/xrtab.mjs` and `tools/xrgrip.mjs` in the older checkout. Never change the production checkout for this. The earlier guide in the pinned source is significant. Keep a managed `out/work/slot.lock` while recording. Run one browser at a time. W below is the absolute path of an independent evidence directory. Inspect the saved recordings first and make new ones only if missing or the source has changed.
+
+### No browser
+
+Run `node tools/xrgrip.mjs --original --out "$W/before.json"` in the earlier tree. An original pass demonstrates the bad grip. Run `node tools/xrgrip.mjs --same "$W/before.json" --out "$W/after.json"` in the changed tree. The thirteen unchanged comparisons include the bad off-axis plug: they are not thirteen accepted behaviours. See R536. Run `node tools/xrtab.mjs` in each tree. Expect 27 failed assertions before and none after. Also run `node tools/lib/xr-edge-settings.mjs --require-truthful-save` in the new tree.
+
+### Controller checks
+
+Use Chromium 159.0.8154.6, IWER 2.9.2 and stereo output. Set REV to the corresponding full game ID above. Specify the hand that does the work, not the one holding the light. Give the program a new output path directly under out/work. Never re-use an output path. The runner compiles the game in memory, checks what was served and records the poses from the game. For example, for the new left-hand visit:
+
+```sh
+REV=1627d50ad687c403fc32c94c283d03b860a97338
+node tools/lib/pa-slip-live.mjs "$REV" "$(git rev-parse "$REV^{tree}")" fixed left out/work/slip418-fixed-left
+```
+
+Use `fixed right` on the same build. Use `old left` and `old right` in the earlier checkout with its own REV. The plan mode stops after verifying the approach. Do not change the player position to shorten it. Compare the two motion records up to `miss4`: the exact body and hand inputs match for the same hand. A still-squeezed return must not take the door. After a fresh grip, the first hold and the halfway hold must leave work unchanged. A straight pull finishes the turn-and-pull job; it does not cover the separate off-axis case.
+
+### Page lifetime
+
+Build with `npm run build` and `node tools/lib/private-preview.mjs` only in disposable, isolated trees with fresh output directories. Do not run the packager on the working preview or on archived directories. Set REV to that checkout's full game ID. In the older package run `node tools/lib/visit-settings.mjs old out/work/play-preview "$REV" out/work/visit418-old`. In the changed checkout:
+
+```sh
+node tools/lib/visit-settings.mjs test out/work/play-preview "$REV" out/work/visit418-test
+node tools/lib/visit-settings.mjs saved dist "$REV" out/work/visit418-saved
+node tools/lib/visit-settings.mjs retry dist "$REV" out/work/visit418-retry
+```
+
+The first two package runs shorten the first night only. Leave the second night at normal length. Compare the board text, both views and actual selected hand on entry, after the change, during Night 2 and on reload. Only retry mode refuses a write. The initial flat page reports the default before Enter VR. Compare the reloaded values after session entry, when `settings.begin()` has run.
+
+### Reassemble the pictures
+
+Use the real paths to the earlier and later visit directories. Preserve the PA record.json.gz, the settings report.json, their images and the composition manifest. The image test reads the Settings canvas, not a typeset imitation. The following runs without a browser; only use write mode in a new destination.
+
+```sh
+node tools/lib/pa-tab-stills.mjs check 1627d50ad687c403fc32c94c283d03b860a97338 "$OLD_LEFT" "$LEFT" "$RIGHT" "$OLD_TAB" "$TAB" out/work/proof328
+```
