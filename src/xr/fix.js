@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { XR } from './numbers.js';
 import ROOMS from '../../data/rooms.json';
 import { propBody } from '../world/props.js';
+import { BODY_PER_RULE, RULES_DT } from '../core/time.js';      // (R499) read only: how many body steps a step of the rules is, and its seconds
 
 // A fix done by the hand itself (the lead's mails 248 and 249 of Dec 14, the rough pass of Phase 5).
 //
@@ -41,6 +42,15 @@ import { propBody } from '../world/props.js';
 //       or turns the other way, is left behind and the count stops. The grip opened, or the hand further than `fix.hold`
 //       from the knob: it has let go, and must close on it again (a wrist that cannot make the whole turn in one go lets go
 //       and takes it again: the knob stays where it was, the rules keep the seconds already worked).
+//       J7's key alone (a TRIAL, the lead's mail 1015 of Dec 20: R499, R410 for this fault): what the hand has turned is
+//       kept for the broken fault and not for the grip, as the wheel's is. Its first grip in a fault starts as every
+//       knob's does. A later grip starts where the hand had paid to: it is asked exactly what ONE grip kept closed all the
+//       while would be asked, so a hand that does not turn earns what one grip earns (one count: a quarter second, 18
+//       degrees of the room's key), however often it opens and closes, and never finishes. Nothing is kept ahead
+//       of the count, a turn the wrong way is no debt once the grip opens, and what the count goes on while the hand does
+//       NOT hold is another's work (the keyboard's E): done, once, and not owed. A wrist that turned on while the grip was
+//       open or the hand not seen has paid as far as the drawn key went on meanwhile. Forgotten when the fault is fixed and
+//       when the night's fault is another. Every other knob is as above.
 //
 //   a wheel (J4, the wheel valve in Storage; a TRIAL, the lead's mail 915 of Dec 18: R402b and R410 for this fault alone)
 //       ONE hand turns it: the hand that uses (the left; the right when the flashlight is held in the left). Its grip
@@ -299,6 +309,34 @@ export function makeFix({ scene, game }) {
   };
 
   // ---- a knob, turned by the wrist ----
+  // (R499, a TRIAL: the knobs of the faults in CARRY, J7's key alone) What the hand has not turned is kept across its grips,
+  // on the PIECE and for the fault that is broken now, as the wheel keeps it. All of it is reckoned by the night's own count
+  // at this asking, as a share of the knob's whole turn the way the part is DRAWN for that count (knob.count: the row's own
+  // knob by j.prog of j.secs within its share of the fault; the night's own part as src/game/things.js moveParts poses it:
+  // the last of several parts has gone its whole way one step of the rules before the fault is fixed, so J7's key turns its
+  // 90 degrees in the counts from 1.5 s to 2.75 s, 18 degrees a count, and not 15):
+  //   p.kjob:   the night's own fault (its object in night.jobs) that the three below belong to
+  //   p.kpaid:  how far along the knob's whole turn the hand has paid, as a share of it (0 to 1); null: no grip yet in this
+  //             fault (the first grip starts where the part is drawn then, as every knob's grip does, and no further on
+  //             than the count)
+  //   p.kat:    the share the count was at when the hand last let go while the fault was broken; null: it holds, or has not
+  //             held yet. What the count is on from there at the next grip was another's work (the keyboard's E; the hand
+  //             tells `use` only while it holds, and the rules count by the last body step before their tick): `kpaid` goes
+  //             on by as much, so that work is done and not owed, and the hand owes what it owed
+  //   p.kother: all of that so far in this fault, the same share (for the check)
+  //   p.krot, p.klocal: the hand's turn (a quaternion) at the last step it held, and how far the part was drawn then (t.wasAt); null:
+  //             it holds, or has not held. A wrist that went on turning the right way while the grip was open or the hand
+  //             not seen (a quick retake, a pose lost for a moment) has paid that too, but no more of it than the drawn part
+  //             itself went on meanwhile: a hand that follows the key it sees is not stopped by a debt it cannot see, and
+  //             a hand that does not turn is given nothing
+  //   p.koff:   all of that so far in this fault, the same share (for the check)
+  //   p.kc, p.kp, p.kn: the count (j.prog) as last seen, and the pictures drawn (`pics`) and the body step (`asked`) when it
+  //             was first seen so. No picture since, a whole step of the rules on (c.stale): the part as drawn is not where
+  //             the night has it, and the count stands in for it in what is asked of the hand (a frozen page, one picture
+  //             over half a second: a hand at rest would else be given a count for every step of the rules in it). With a
+  //             picture in every 14 body steps or fewer this never is
+  // t.from: where the grip of now started, the same share (null: a grip that carries nothing)
+  const CARRY = ['J7'], carries = (p) => CARRY.includes(p.code);
   const knob = {
     build(p, t) {
       // `rides`: the knob sits on a leaf (the part of that number) and swings with it; it is where its numbers say once the leaf is flat on the piece's plane
@@ -307,7 +345,7 @@ export function makeFix({ scene, game }) {
       const body = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r, s.deep, 14), t.m); body.rotation.x = Math.PI / 2; body.position.z = s.deep / 2;
       const bar = new THREE.Mesh(new THREE.BoxGeometry(s.r * 0.5, s.r * 2 * (s.long ?? 1), 0.014), mat(0xd8d2c4, 0.12)); bar.position.z = s.deep + 0.007;   // the pointer: it shows the turn
       dial.add(body, bar); (host ? host.swing : p.root).add(dial); t.dial = dial;
-      Object.assign(t, { at: [0, 0, 0], angle: 0, held: false, far: null, turned: 0, wanted: 0, local0: 0, was: null, takes: 0, lets: 0 });
+      Object.assign(t, { at: [0, 0, 0], angle: 0, held: false, far: null, turned: 0, wanted: 0, local0: 0, from: null, was: null, takes: 0, lets: 0 });
     },
     // the line a knob turns about, pointing at the one who turns it: out from the wall; the night's part: its own axis
     axis: (p, t) => t.n ?? [p.nx, 0, p.nz],
@@ -318,18 +356,65 @@ export function makeFix({ scene, game }) {
       const s = t.s; t.angle = (s.start ?? 0) + t.local * s.turn; t.dial.rotation.z = -rad(t.angle);       // clockwise for one who looks at the wall
       t.at = p.point(s.side ?? 0, s.up ?? 0, s.deep); tint(t.m, t.role === 'rest' || t.role === 'wait' ? 'rest' : t.role);
     },
+    // (R499) at every asking of a knob that carries: another fault of the night's than the one kept, or none: nothing is kept;
+    // a fault that is not broken: nothing paid is kept
+    // the night's count of the fault as a share of this knob's turn, the way the part is drawn for it (see above)
+    count(p, t) {
+      const c = wheel.count(p, t), j = c.j;
+      if (c.share === null || !t.real || p.parts.length < 2) return c;
+      const a = t.lo * j.secs, b = t === p.parts[p.parts.length - 1] ? j.secs - RULES_DT : t.upTo * j.secs;
+      return b > a ? { ...c, share: Math.min(1, Math.max(0, (j.prog - a) / (b - a))) } : c;
+    },
+    sync(p, t) {
+      const c = knob.count(p, t);
+      if (p.kjob !== c.j) { p.kjob = c.j; p.kpaid = p.kat = p.krot = p.klocal = p.kc = null; p.kother = p.koff = 0; }
+      if (!c.broken) p.kpaid = p.kat = p.krot = p.klocal = null;
+      if (c.j && c.j.prog !== p.kc) { p.kc = c.j.prog; p.kp = pics; p.kn = asked; }
+      c.stale = c.share !== null && pics === p.kp && asked - p.kn >= BODY_PER_RULE - 1;
+      return c;
+    },
+    // how far the part is drawn, for what is asked of the hand: the count where no picture has come (c.stale)
+    drawn: (t, c) => (c?.stale ? Math.max(t.local, c.share) : t.local),
+    // the hand lets go (the grip opened, the hand or its turn not there, too far, the count elsewhere, the body turned away).
+    // (R499) It has paid as far as it turned in this grip: no further than the count is (nothing is kept ahead), and no less
+    // than where the grip started (a turn the wrong way is no debt)
+    let(p, t, c = carries(p) ? knob.sync(p, t) : null) {
+      if (c && c.share !== null && t.from !== null) {
+        const sw = knob.sweep(t);
+        p.kpaid = Math.min(c.share, t.from + Math.max(0, sgn(sw) * t.turned) / (Math.abs(sw) || 1)); p.kat = c.share;
+        p.krot = t.was ? [...t.was] : null; p.klocal = t.wasAt ?? t.local;
+      }
+      t.held = false; t.lets++; t.from = null;
+    },
     step(p, t, { left }, { closed, grab, full }, live) {
-      const hand = left?.grip ?? null, rot = left?.rot ?? null;
+      const hand = left?.grip ?? null, rot = left?.rot ?? null, c = carries(p) ? knob.sync(p, t) : null;
       t.far = hand ? far3(hand, t.at) : null;
-      if (t.held && (!grab || !hand || !rot || t.far > F.hold || !live)) { t.held = false; t.lets++; }
-      if (!t.held && closed && grab && hand && rot && !full && live && t.far <= F.grip) { t.held = true; t.takes++; t.turned = 0; t.local0 = t.local; t.was = rot; }
+      if (t.held && (!grab || !hand || !rot || t.far > F.hold || !live)) knob.let(p, t, c);
+      if (!t.held && closed && grab && hand && rot && !full && live && t.far <= F.grip) {
+        t.held = true; t.takes++; t.turned = 0; t.local0 = t.local; t.was = rot; t.from = null; if (c) t.wasAt = t.local;
+        // (R499) the grip starts where the hand had paid to (its first grip in this fault: where the part is drawn, as every
+        // knob's; no further on than the count), and what the count went on since the hand let go was another's work: done,
+        // once, and not owed. So a later grip is asked what ONE grip kept closed since the first would be asked: the part as
+        // drawn may go `fix.behind` past what the hand has paid, and no further (a drawing ahead of the count is not owed)
+        if (c && c.share !== null) {
+          const eff = knob.drawn(t, c);
+          const other = p.kpaid !== null && p.kat !== null ? Math.max(0, c.share - p.kat) : 0, sw = knob.sweep(t), all = Math.abs(sw) || 1;
+          // the wrist's own turn since the last step it held, the right way, and no more than the drawn part went on since
+          const off = p.kpaid !== null && p.krot ? Math.min(Math.max(0, sgn(sw) * rolled(rot, p.krot, knob.axis(p, t))) / all, Math.max(0, t.local - p.klocal)) : 0;
+          p.kpaid = Math.min(c.share, (p.kpaid ?? eff) + other + off); p.kat = p.krot = p.klocal = null; p.kother += other; p.koff += off;
+          t.from = p.kpaid;
+          t.local0 = t.from + Math.max(0, eff - c.share);
+        }
+      }
       if (!t.held) { t.was = null; return false; }
-      t.turned += rolled(rot, t.was, knob.axis(p, t)); t.was = rot;
-      const sw = knob.sweep(t), g = sgn(sw); t.wanted = (t.local - t.local0) * sw;
+      t.turned += rolled(rot, t.was, knob.axis(p, t)); t.was = rot; if (c) t.wasAt = t.local;      // (R499) wasAt: how far the part was drawn when `was` was the hand's turn
+      const sw = knob.sweep(t), g = sgn(sw); t.wanted = (knob.drawn(t, c) - t.local0) * sw;
       return g * t.turned >= g * t.wanted - F.behind;
     },
-    drop(p, t) { if (t.held) { t.held = false; t.lets++; } t.was = null; },
-    state: (p, t) => ({ at: [...t.at], angle: t.angle, sweep: knob.sweep(t), axis: [...knob.axis(p, t)], ...(t.real ? { radius: t.radius } : {}), held: t.held, far: t.far, turned: t.turned, wanted: t.wanted, takes: t.takes, lets: t.lets }),
+    drop(p, t) { if (t.held) knob.let(p, t); t.was = null; },
+    // (R499) a knob that carries also says, for the check: `paid`, `letAt`, `other`, `off` (p.kpaid, p.kat, p.kother, p.koff) and `from`
+    state: (p, t) => ({ at: [...t.at], angle: t.angle, sweep: knob.sweep(t), axis: [...knob.axis(p, t)], ...(t.real ? { radius: t.radius } : {}), held: t.held, far: t.far, turned: t.turned, wanted: t.wanted, takes: t.takes, lets: t.lets,
+      ...(carries(p) ? { paid: p.kpaid ?? null, letAt: p.kat ?? null, other: p.kother ?? 0, off: p.koff ?? 0, from: t.from ?? null } : {}) }),
   };
 
   // ---- a handle of the night's that goes round its part's own axis (the room's case door): the hand takes it and goes with
@@ -721,7 +806,7 @@ export function makeFix({ scene, game }) {
       // turned by the wrist. The line it is seen along points at the one who turns it: out from the wall where the axis stands
       // on the wall, else up; `cw`: what a turn the night's way round is, clockwise for one who looks along that line at it
       const out = a[0] * p.nx + a[2] * p.nz, side = out < -0.3 ? -1 : out > 0.3 ? 1 : a[1] < 0 ? -1 : 1;
-      parts.push({ kind: 'knob', s: {}, m, n: a.map((q) => q * side), cw: -side, sweep: -side * (m.to - m.from), radius, at: [0, 0, 0], angle: 0, held: false, far: null, turned: 0, wanted: 0, local0: 0, was: null, takes: 0, lets: 0 });
+      parts.push({ kind: 'knob', s: {}, m, n: a.map((q) => q * side), cw: -side, sweep: -side * (m.to - m.from), radius, at: [0, 0, 0], angle: 0, held: false, far: null, turned: 0, wanted: 0, local0: 0, from: null, was: null, takes: 0, lets: 0 });
     }
     parts.forEach((t, i) => { t.end = endOf(p, i, parts.length); t.begin = i ? parts[i - 1].end : 0; t.local = 1; t.role = 'rest'; });
     return parts;
@@ -729,6 +814,7 @@ export function makeFix({ scene, game }) {
 
   const pieces = {};
   let seen = null;                         // the hands as the source last gave them, for the check
+  let pics = 0;                            // (R499) the pictures drawn so far (frame), for J7's key: has one come since the count went on?
   let asked = 0;                           // the body step the last asking was for (the body has made one fewer), for the wheel's marks
   for (const [code, spec] of Object.entries(F.jobs)) {
     const o = gb.jobs.find((q) => q.code === code); if (!o) continue;
@@ -781,6 +867,7 @@ export function makeFix({ scene, game }) {
     if (presenting && !added) { scene.add(group); added = true; }
     group.visible = !!presenting;
     if (!presenting) return;
+    pics++;
     const night = nightParts();
     for (const p of Object.values(pieces)) {
       const j = nightJob(p.code);
