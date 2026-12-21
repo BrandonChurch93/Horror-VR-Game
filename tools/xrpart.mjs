@@ -118,7 +118,9 @@ for (const hand of ['right', 'left']) {                    // which hand holds t
     for (const [name, v] of [['no count', undefined], ['null', null], ['not a number', NaN], ['a string', '0.5'], ['less than nothing', -0.01], ['endless', Infinity]]) ok(H + `unknown: count ${name}`, w.fix.handPart('J10', v), null);
     ok(H + 'unknown: no such fault', w.fix.handPart('J99', 0.5), null);
     ok(H + 'unknown: no code', w.fix.handPart(undefined, 0.5), null);
-    for (const code of ['J1', 'J7', 'J3', 'J5', 'J6', 'J11', 'J12', 'J2', 'J4', 'J8', 'J9']) ok(H + `not two buttons in turn: ${code}`, w.fix.handPart(code, 0.5), null); }
+    for (const code of ['J1', 'J7', 'J5', 'J6', 'J11', 'J12', 'J2', 'J4', 'J8', 'J9']) ok(H + `not two buttons in turn: ${code}`, w.fix.handPart(code, 0.5), null);
+    // (R530) J3 is a button and then a dial and has an answer of its own (tools/xrdial.mjs); this page poses no part of it: the row's 0.6
+    ok(H + 'J3, a button and then a dial: its own answer (R530)', [w.fix.handPart('J3', 0.5), w.fix.handPart('J3', 0.6)], [0, 1]); }
   ok(H + 'unknown: the fault is fixed', world({ prog: 5, fixedAt: 12, parts: [grip(0), grip(1)] }).fix.handPart('J10', 1), null);
   ok(H + 'unknown: fixed, fallback', world({ prog: 5, fixedAt: 12 }).fix.handPart('J10', 0.9), null);
   ok(H + 'unknown: no night', world({ night: false, parts: [grip(0), grip(1)] }).fix.handPart('J10', 0.5), null);
