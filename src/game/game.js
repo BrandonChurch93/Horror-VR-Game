@@ -124,7 +124,7 @@ export async function makeGame(o) {
       session.step();
       at = [0, 1, 2].map((i) => standing(session.creature(i, 1), i));
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
-      creatures.step(at, h);
+      creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
       const b = body.state;
       tablet.step({ on: b.tablet, cam: b.cam, session });
       if (session.over) endNight();

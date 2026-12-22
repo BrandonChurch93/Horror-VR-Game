@@ -194,8 +194,32 @@ export function buildCreatures(map, rules) {
   const shares = rigs.map((r) => { const l = []; r.root.traverse((o) => { if (o.material?.emissiveIntensity > 0) l.push([o.material, o.material.emissiveIntensity]); }); return l; });
   const glow = () => rigs.forEach((r, i) => { const k = rules.stage.glow[r.root.name]; for (const [m, share] of shares[i]) m.emissiveIntensity = share * k; });
 
+  // R586 (lead 1061, a trial; the stand-in's own pose, no number of the kit): the Statue as it closes on the player in the dark.
+  // It ran on leant forward, and inside a metre its head went over the player's own: from the eyes it was nearly straight
+  // overhead, and what they saw of it was its coat. Now, while it chases or hunts and the line from the eyes up to the middle
+  // of its head would be steeper than REAR.look (rad), it rears: it leans back from the hips by the least that brings that
+  // line down to REAR.look, and never further back than REAR.most (rad), so its feet come on as they did and its head stays
+  // where the eyes can find it. Each sleeve is turned forward by as much as the hips lean back, so it points where it pointed.
+  // It is told from where the figure is at this body step and where the eyes are (eye: [x, y, z], from whoever steps the
+  // creatures), not from the rules' range; with no eye given, or anything but three numbers, or the eyes not ahead of it,
+  // nothing is changed. Not while a light is on it (it holds still: step() never comes here), not on patrol, at a search or
+  // at a hiding spot's door, and not in a catch (the lunge sets the hips, the neck and the sleeves itself). Nothing is kept:
+  // the lean is worked out again at every step, after the lean the figure had without it (r.body.rotation.x as step() set it).
+  const REAR = { look: 1.13, most: 0.45 };
+  function rear(r, s, c, eye) {
+    if (!Array.isArray(eye) || eye.length !== 3 || !eye.every(Number.isFinite)) return;
+    const ex = eye[0] - c.x, ez = eye[2] - c.z, fore = -ex * Math.sin(s.yaw) - ez * Math.cos(s.yaw), side = ex * Math.cos(s.yaw) - ez * Math.sin(s.yaw);   // the eyes from its feet: ahead of it, and to its side
+    const hip = r.body.position.y, torso = r.neck.position.y, crown = r.head.position.y, nod = r.neck.rotation.x, now = r.body.rotation.x;
+    // how steeply the eyes look up at the middle of its head with the hips turned a (rad, back is positive)
+    const steep = (a) => Math.atan2(hip + torso * Math.cos(a) + crown * Math.cos(a + nod) - eye[1], Math.hypot(fore + torso * Math.sin(a) + crown * Math.sin(a + nod), side));
+    if (!(fore > 0) || steep(now) <= REAR.look) return;
+    let lo = now, hi = Math.max(now, REAR.most);
+    if (steep(hi) > REAR.look) { if (steep(hi) >= steep(now)) return; }             // as far back as it goes, where that is still too steep
+    else for (let n = 0; n < 20; n++) { const mid = (lo + hi) / 2; if (steep(mid) > REAR.look) lo = mid; else hi = mid; }
+    r.body.rotation.x = hi; for (const arm of r.arms) arm.rotation.x -= hi - now;
+  }
   // One body step. `at` is the three creatures as the night gives them: { awake, mode, lit, x, z, vx, vz }; hear: where the Listener's ears turn (x, z) or null.
-  function step(at, hear) {
+  function step(at, hear, eye = null) {
     at.forEach((c, i) => {
       const r = rigs[i], s = st[i], speed = Math.hypot(c.vx, c.vz);
       if (!s.has) { s.has = true; s.yaw = faces0(i); }                // read again at the first step, so the tuning panel's number holds
@@ -210,6 +234,7 @@ export function buildCreatures(map, rules) {
         r.arms[0].rotation.x = -w * 0.3 * m + Math.sin(t * 0.9) * 0.05 * idle - hunting * 0.9 * m; r.arms[1].rotation.x = w * 0.3 * m + Math.sin(t * 0.9 + 1.3) * 0.05 * idle - hunting * 0.9 * m;
         r.body.rotation.x = -0.08 * m - hunting * 0.12 + Math.sin(t * 0.7) * 0.025 * idle; r.body.rotation.z = Math.sin(t * 0.45) * 0.03 * idle + w * 0.03 * m;
         r.neck.rotation.y = Math.sin(t * 0.6) * 0.5 * idle; r.neck.rotation.z = Math.sin(t * 0.37 + 0.6) * 0.16 * idle + 0.1 * hunting; r.neck.rotation.x = 0.1 + w2 * 0.03 * m;
+        if (eye && (c.mode === 'chase' || c.mode === 'hunt')) rear(r, s, c, eye);                 // R586: it rears as it closes
       } else if (i === 1) {
         r.legs[0].rotation.x = w * 0.6 * m; r.legs[1].rotation.x = -w * 0.6 * m;
         r.arms[0].rotation.x = -w * 0.4 * m - 0.2 + Math.sin(t * 1.3) * 0.08; r.arms[1].rotation.x = w * 0.4 * m - 0.2 + Math.sin(t * 1.3 + 2) * 0.08;
