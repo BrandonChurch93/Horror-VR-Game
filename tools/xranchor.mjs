@@ -16,6 +16,8 @@
 // `XR ANCHOR PAIR FAIL` (exit 0 or 1). On a tree without the night's half it ends `XR ANCHOR ALONE ...`: only that the hand
 // tells no `held`, is offered and takes what it did, and lets go from the hand as before.
 //   --xr COMMIT   the same script with the headset's modules (src/xr) as that commit has them: what it was before the change.
+//   --legacy-carry   the lost-hand line as it was before R575 (the thing beside the body, 0.45 m under the eye, while the
+//   hand is lost): to replay a game from before the carry. Without it: the thing at the foot under the last real grip, each step.
 // Record: out/work/xranchor-NAME.json (never written over).
 //
 // What it does not show: the picture. The mesh 'held thing' is stood here as src/game/things.js stands it (READ there: at the
@@ -27,7 +29,7 @@ import { makeBody } from '../src/game/body.js'; import { byHandOf, atEdgeOf, wor
 import { openSession } from '../src/game/session.js'; import { createSim } from '../src/sim/night.js';
 import { BODY_DT } from '../src/core/time.js'; import { loadWorld } from './lib/world-node.mjs';
 
-const { values: { name, xr } } = parseArgs({ options: { name: { type: 'string' }, xr: { type: 'string' } } });
+const { values: { name, xr, 'legacy-carry': legacyCarry } } = parseArgs({ options: { name: { type: 'string' }, xr: { type: 'string' }, 'legacy-carry': { type: 'boolean' } } });
 if (xr !== undefined && !/^[0-9a-f]{40}$/.test(xr)) throw new Error('--xr wants a whole commit hash');
 const ROOT = process.cwd(), J = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trimEnd();
@@ -277,7 +279,10 @@ try {
       else gone(5, { ...seenNo, closed: !kind.includes('opened while lost') });
       const L = lostRows.flatMap((p) => p.rows), th = L[L.length - 1].things[0];
       row.lost = { steps: L.length, throws: L.filter((q) => q.throw).length, heldTold: L.filter((q) => q.held).length, handTold: L.filter((q) => q.hand).length, kept: L.filter((q) => q.bodyHeld).length, holding: L[L.length - 1].holding, thingAt: r6([th.x, th.y, th.z]), besideBody: r6(Math.hypot(th.x - g.b.x, th.z - g.b.z)), swing: lostRows[lostRows.length - 1].after.swing, drawnFoot: lostRows[lostRows.length - 1].after.foot, buzz: g.buzz.length - pulses };
-      say(row.lost.throws === 0 && row.lost.heldTold === 0 && row.lost.handTold === 0 && row.lost.kept === 0 && row.lost.holding === O.i && row.lost.swing === 0 && row.lost.buzz === 0 && Math.abs(th.y - (g.b.eye - 0.45)) < 1e-6, 'while lost: a throw, a place told, or the thing not beside the body');
+      // (R575) at every step of the missing pictures the thing is at the foot under the last real grip (A); --legacy-carry: beside the body
+      const footA = footOf(A, BOX), offA = Math.max(...L.map((q) => { const t = q.things[0]; return Math.hypot(t.x - footA[0], t.y - footA[1], t.z - footA[2]); }));
+      if (!legacyCarry) { row.lost.footA = r6(footA); row.lost.offFootAMm = mm(offA); }
+      say(row.lost.throws === 0 && row.lost.heldTold === 0 && row.lost.handTold === 0 && row.lost.kept === 0 && row.lost.holding === O.i && row.lost.swing === 0 && row.lost.buzz === 0 && (legacyCarry ? Math.abs(th.y - (g.b.eye - 0.45)) < 1e-6 : offA < EPS), legacyCarry ? 'while lost: a throw, a place told, or the thing not beside the body' : 'while lost: a throw, a place told, or the thing not at the foot under the last real grip at every step');
       // back, at another place than it was lost at
       const B = [P[0], 0.9, P[2]], closedBack = kind.endsWith('back closed'), back = [];
       for (let k = 0; k < 3; k++) back.push(g.picture({ at: B, closed: closedBack }));
@@ -296,7 +301,7 @@ try {
       if (!(what.includes('opened') && how === 'no controller' && false)) KINDS.push(`${how}: ${what}; ${end}`);
     for (const hand of HANDS) for (const kind of KINDS) lossRun(hand, kind);
     const bad4 = C4.filter((q) => q.bad.length);
-    line(bad4.length === 0, `a hand that is lost with a thing in it (no place of the hand, or no controller; the grip closed, opened meanwhile, in the middle of a swing of 3 m/s, or opened with that swing at a picture before the step that would throw; ${C4.length} runs, both hands): while it is lost no throw, no place told, no hand told, the swing 0, no buzz, the thing beside the body as the rules hold it; back closed it is kept at the fresh foot; back open it is let fall once, at speed 0, straight down from the fresh foot`, bad4.length ? bad4.slice(0, 5).map((q) => `${q.hand} ${q.kind}: ${q.bad.join(', ')}`) : `${C4.length} of ${C4.length}; throws while lost ${C4.reduce((n, q) => n + q.lost.throws, 0)}; drops on the way back ${C4.filter((q) => !q.back.closed).length}, speeds ${[...new Set(C4.filter((q) => !q.back.closed).map((q) => q.back.speed))].join(', ')}`);
+    line(bad4.length === 0, `a hand that is lost with a thing in it (no place of the hand, or no controller; the grip closed, opened meanwhile, in the middle of a swing of 3 m/s, or opened with that swing at a picture before the step that would throw; ${C4.length} runs, both hands): while it is lost no throw, no place told, no hand told, the swing 0, no buzz, ${legacyCarry ? 'the thing beside the body as the rules hold it' : 'the thing at the foot under the last real grip at every step'}; back closed it is kept at the fresh foot; back open it is let fall once, at speed 0, straight down from the fresh foot`, bad4.length ? bad4.slice(0, 5).map((q) => `${q.hand} ${q.kind}: ${q.bad.join(', ')}`) : `${C4.length} of ${C4.length}; throws while lost ${C4.reduce((n, q) => n + q.lost.throws, 0)}; drops on the way back ${C4.filter((q) => !q.back.closed).length}, speeds ${[...new Set(C4.filter((q) => !q.back.closed).map((q) => q.back.speed))].join(', ')}`);
     // nothing in the hand: a grip that closes while the hand is lost takes nothing, then or when the hand is back; a fresh one does (R419 kept)
     const C4b = report.cases.lostGrip = [];
     for (const hand of HANDS) for (const how of [{ seen: false }, { pad: false }]) {

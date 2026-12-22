@@ -9033,3 +9033,75 @@ node "$Q/carry-swing-live.mjs" trial "$FIX" "$W/new-fixed-drop"
 ```
 
 Use the exclusive xrCarry runner with the active owner PID in the game root's out/work/slot.lock/who.txt and space for the visit above reserve. Use one browser at a time and the original comparison renderer. The plan command does not launch a browser. Do not rerender an intact visit. A new revision or renderer needs its own comparison; keep the existing verifiers pinned.
+
+## Holding one jar through a gap in tracking
+
+R575, before the comparison. Start at the title with the flashlight in the other hand, miss one squeeze out of reach, walk to the Loading dock, take the bottles and lift the jar. Compare with R574, not the earlier rejected R573 picture-only trial. The earlier tapes and checks remain pinned.
+
+- With the grip held shut, lose both poses, just the ray, just the grip or the controller. Look aside, look back, walk, turn the stick, stop and recover at the same place. The jar should keep the last real grip in headset floor space. Measure its foot separately in the stepped game and the rendered view. Use the rig after the stick turn but before the walk for the movement step, and the picture's own interpolation for drawing. Neither point should follow the gaze or sink through the floor.
+- While missing only the grip, open a stationary hand. The game must still see exactly one release. Measure any jump before applying gravity, check the first fall, follow the flight to floor contact and check the break and its one noise. No swing, but preserve a real swing already recorded before the gap. No fake tracking, button, reach or vibration. A controller with no grip space is different from a missing reading.
+- While both poses are missing, move the hand and open it. When the real grip returns, release there, not at the remembered place. Report the distance rather than hiding it. Repeat with either working hand, near, far and close to the floor. Try a handoff, leaving and returning to VR, a new night and another pickup.
+- Preserve ordinary throws, the repaired interruption cases, the desktop night and the five Film samples. Only the two owners' tested change may enter build. If unsafe, keep R574 and move on. No physical headset result follows from emulation.
+
+## Replaying the shared grip check
+
+R575. Use the [same two movements](#holding-one-jar-through-a-gap-in-tracking) and the [measured results](kit/mail/lead-1051-carry.md#one-position-for-the-picture-and-the-game). Hold the jar still, look aside and move with the stick. Then open the grip in a separate run. A grip that comes back elsewhere must take precedence over the last known place. One trace with a stationary grip cannot establish that.
+
+### Reproduce a check without the original recordings
+
+Run from the records 374 checkout with the project's pinned Node dependencies, map and test inputs. Read the runtime and the check scripts from the indicated revisions. Do not run in a tree with uncommitted game, asset or configuration changes. Bash notation:
+
+```sh
+Q="$PWD/tools/lib"
+W="$PWD/out/work"
+OLD=4e69c095ac7ce2bc8989786e81263ad2d3f5a7af
+BASE=b10c4a61680d8b322c72a2170cdbfa401cfa7231
+FIX=5c354f8b51512ca46b83d0f863e8bcfc5b71bdab
+git diff --exit-code "$FIX" -- src config public data index.html package.json package-lock.json vite.config.js
+node "$Q/carry-shared-cases.mjs" "$FIX"
+node "$Q/carry-shared-edges.mjs" "$FIX"
+node "$Q/dock-throw-replay.mjs"
+```
+
+Expect 79 histories with both hands and 32 input cases, 20 release routes, two denied pickups and 27 invalid messages. Four ordinary throws and drops must still match. For the control, use a separate root at BASE with its original runtime (identical to OLD). Keep Q and W pointed to records 374. Change FIX to OLD in the two carry commands. The old drawing-only trial is not the control. Both versions must have the same input signature `5b831ed64d70f2df96bd482a7c21ab7c32d48e9d797b0a4304fbb3eb864a3467`.
+
+In the records root, check the new default and reproduce the old error using separate unused names. The test reads the body from disk. Supplying an XR commit is not a substitute for matching the rest of the runtime.
+
+```sh
+node tools/xranchor.mjs --name=carry-position --xr="$FIX"
+rc=0
+node tools/xranchor.mjs --name=carry-legacy --xr="$FIX" --legacy-carry || rc=$?
+test "$rc" -eq 1
+```
+
+MEASURED: the default checks all three coordinates through the gap. In 40 cases, the last real grip is 1.20 m above the floor. The test box is 0.30 m high, so its foot stays at 0.90 m until the grip comes back. Twenty hands return closed and twenty open. Expect 17 passes, no failure and nine notes. The legacy command should have just one failure, the old height rule. Inspect the failure and the 40 records rather than accepting an arbitrary nonzero code.
+
+The original side-by-side comparison ran with HEAD at FIX, using the two versions of the test separately. The raw report includes HEAD, so another commit changes the report hash even with identical game files. The XR results in [the report](kit/mail/lead-1051-carry.md#the-old-position-check) refer to that original comparison. Do not overwrite an existing record.
+
+### Replay the saved visits
+
+Local evidence only. In the BASE game root set REV to OLD, HOLD to "$W/hold433a" and DROP to "$W/spill432b". In the fixed game root use FIX, "$W/hold433b" and "$W/spill433b". Run in each root, keeping Q and W as above:
+
+```sh
+node "$Q/carry-shared-live.mjs" plan "$REV"
+node "$Q/carry-shared-check.mjs" hold "$HOLD" "$REV"
+node "$Q/carry-shared-check.mjs" drop "$DROP" "$REV"
+```
+
+Hold commands: `0696b7309215e02fa54ecd612e7bd7b98501da32853bbdd58788811c79eb2681`. Drop commands: `76a7810a56e3905a832f05557310c5e335222453ddaf090c60ca312892c22654`. The hold records include a turn, a same-place recovery and a separate release at a new grip. Check the position of the foot in the rendered rig and the movement step independently. Do not require that a picture partway through a turn have the final angle. On the still drop, measure at release, before adding the first fall of 2.725 mm. A slow or stopped launch is not sufficient if it starts at the wrong point.
+
+In the records root, use four visits followed by eight text reports, each with the original JSON and its digest. The archived body and XR checks use the other order: all four control reports first, then all four R575 reports. Use the unchanged legacy failure as the second R575 report, not the corrected default.
+
+```sh
+D=("$W"/{hold433a,hold433b,spill432b,spill433b})
+node "$Q/carry-shared-pair.mjs" "${D[@]}" \
+  "$W"/checks433-{holdControl,holdJoined,dropControl,dropJoined,gridControl,gridCandidate,edgeControl,edgeJoined}.out
+node "$Q/carry-shared-contract.mjs" \
+  "$W"/{handanchor,xranchor,xrjoin,xredge}-433before.json.gz \
+  "$W"/{handanchor,xranchor,xrjoin,xredge}-433joined.json.gz
+node "$Q/carry-shared-stills.mjs" "${D[@]}" read "$W/proof343"
+```
+
+Expect `Shared pair 0fc6b2f953a2eb9855c7101c2fb505ef63a1e39e848f27622c7713f466a70926 ACCEPT`, `Loss contract 9966a739f4e81ca1d6859e54736e6209b0e4b544a4f6feaf07ec598253c6c0be MATCH` and `record.json read c6ad5f473b0d94d73d4dd1fa0715a7af35ccce993290533c7aba93200028869d`. The comparisons must reject 20 and eight changes respectively. To check the prior repairs, run the four commands under [the interrupted carry](#checking-an-interrupted-carry) for tree-xr-split-cases, tree-xr-grip-timing and tree-xr-gap-keys in the fixed game root.
+
+Only if a recording is missing, replace plan with hold or drop, passing the same revision and a new, unused directory directly under W. Use the real exclusive xrCarry job with its active PID in the game root's out/work/slot.lock/who.txt. Allow space for the recording above reserve. Keep the original comparison renderer and one browser at a time. To recreate the pictures only, replace read with write and use a fresh output directory directly under W. Do not rerender an intact visit or publish these local test roots.
