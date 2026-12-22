@@ -9577,3 +9577,44 @@ node "$ROOT/tools/lib/statue-stride-live.mjs" "$M" "$NEW" "$G" "$T"
 ```
 
 The [recorder](tools/lib/statue-stride-live.mjs) refuses to overwrite an existing run. A different startup clock can change a file digest. Compare the inputs and relative timings, not only the hash. Do not substitute an intact earlier run for a new comparison. Use [the GPU procedure](kit/addenda/02-cloud-gpu.md) for a failed render or work needing hardware while keeping this baseline intact.
+
+## Running past the Statue with the flashlight
+
+In [R587](kit/mail/lead-1063-running-light.md) the guard leaves the sentry box as soon as the recorder fails. The lamp follows the **hand**, not the direction the player looks. The first two runs compare where the light points on the same stride. They use the [existing game](#last-running-step-before-the-statue-catch), not a new power or an easier hunt.
+
+### Try the turn
+
+1. Use [Night 1, seed 19](#from-the-sentry-box-to-the-security-office). Clear the Workshop alarm and the motion sensor. In the Armour hall sentry box, check the broken recorder on the tablet and lower it. Push out with the left grip. Release it as the door opens.
+2. With the flashlight on the right, click the left stick to sprint and pull the right trigger to light the approaching Statue. Compare looking up at the head with actually aiming the flashlight at it. If the light goes past the Statue onto the wall, the Statue can move again.
+3. Keep travelling down the lane. With smooth turning selected, turn the view with the right stick and steer with the left as the guard passes the Statue. The direction that keeps you moving toward the court changes from forward to sideways to backward. Keep the lamp in front of you. Do not try to twist a controller behind your back. The extreme wrist angle in the second recorded test was an emulator comparison only.
+4. Compare switching off just after passing with keeping the beam on farther down the hall. Turn toward the office and run for the recorder. A press and a red light do not mean a repair. Check for green, the return of the cameras, the job list and the night report. For the separate successful route see [waiting in the sentry box](#from-the-sentry-box-to-the-security-office) and [the locker at dawn](#from-the-security-office-recorder-to-dawn).
+
+### Check the two flashlight runs
+
+Use the tools at the R587 records commit and the unmodified game faadefd76f702defd7490e94d78a4597e0e08298, tree 1cc49ae25b6097446038d932c7a670598897c3b9, with its dependencies, map data and Git history. The records commit has the same game files. Run from the root. Use one exclusive job at a time. The commands here read the saved pair without launching a browser. Keep both beam445-away and beam445-follow under out/work. Use an unused directory for P.
+
+```sh
+A=out/work/beam445
+P=out/work/new-running-light-pictures
+node tools/lib/hand-beam-route.mjs
+node tools/lib/hand-beam-turn.mjs
+node tools/lib/hand-beam-check.mjs "$A"
+node tools/lib/hand-beam-stills.mjs "$A" write "$P"
+node tools/lib/hand-beam-stills.mjs "$A" read "$P"
+```
+
+- The [input tapes](tools/lib/hand-beam-route.mjs) share trigger pulls. The orientations first differ on step 32776. The [two-stick tapes](tools/lib/hand-beam-turn.mjs) instead share the turn and differ only in the second trigger pull. Their 551.75 and 558.5 s catches are engine replays, not additional recorded headset views. The second reaches Restart and earns 0.25 s, but does not fix J11. The check must reject eight false repair records.
+- The [pair check](tools/lib/hand-beam-check.mjs) compiles in memory. It checks the [stick path and game rules](tools/lib/hand-beam-trace.mjs), the [actual flashlight cone and moving mesh](tools/lib/hand-beam-light.mjs) and [both eyes](tools/lib/hand-beam-pixels.mjs) separately. It also checks four other input replays and rejects 30 damaged copies. At 32790 the light hits no triangles in A and 382 in B. Neither eye sees the Statue in either view. On the next update A loses in the hall while B keeps running and reaches the court.
+- The [picture writer](tools/lib/hand-beam-stills.mjs) takes the ordinary frames only. Picture 1110 combines the common approach, 1111 compares the two directions before showing the early catch, and 1112 follows the later loss. The omission tests are not player views. For the title at +180 use the recorded game state, not a screenshot. There is a saved stereo sample at +240.
+
+### Rebuild only a missing flashlight run
+
+The [recorder](tools/lib/hand-beam-live.mjs) needs an exclusive xrHand job for a live visit, the same Chromium and SwiftShader renderer, and room for the visit above the disk reserve. Supply a new prefix immediately under out/work. Plan first. Set M to away or follow and run only the missing visit. If both are missing, record away first. To replace just follow under a new prefix, supply a verified independent copy of the intact away directory under that prefix with the -away suffix.
+
+```sh
+node tools/lib/hand-beam-live.mjs plan "$NEW"
+node tools/lib/hand-beam-live.mjs "$M" "$NEW"
+node tools/lib/hand-beam-check.mjs "$NEW" "$M"
+```
+
+Never overwrite or repeat an intact visit. Follow can refer to identical files in away. A restored-light image can refer to its own original step. Verify the decoded RGB after resolving these references. Compare the relative clocks and input sequences rather than assuming identical browser start times. Keep the original renderer for these comparisons and use [the GPU procedure](kit/addenda/02-cloud-gpu.md) for a failed render or a new job needing hardware.
