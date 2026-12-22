@@ -9702,3 +9702,44 @@ node tools/lib/desk-ward-live.mjs plan "$NEW"
 node tools/lib/desk-ward-live.mjs guard "$NEW"
 node tools/lib/desk-ward-check.mjs "$NEW" "$B"
 ```
+
+## Racing the Listener to the office locker
+
+The guard can [finish the recorder repair](#defending-the-recorder-with-the-other-hand) and still lose the night. In this [emulated VR run](kit/mail/lead-1066-locker-dash.md) the guard tries to keep the Statue still while running from the Listener. The approach uses both sticks. The right hand aims the flashlight while the left reaches for the middle locker.
+
+### Try the sprint
+
+1. In the seed 19 route, finish Restart and check Cameras 4 and 5. Lower the tablet. Keep the flashlight aimed back toward the Sculpture court doorway even as you turn toward the lockers.
+2. Click the left stick and steer across the Security office while turning with the right stick. The green frame marks the locker. The first line of instructions can appear when the left hand is still too far away.
+3. Bring the open left hand to the edge. Squeeze when the handle turns amber, then pull toward you. If you squeezed from too far away, let go and squeeze again within reach. Reaching the handle, starting entry and getting behind the door are three different moments.
+4. Check the night report. In the recorded run the Listener caught the guard just before the squeeze. A separate replay accepted an earlier pull, but the same Listener caught the guard before entry finished.
+
+For a different route that actually reached dawn from inside the locker in emulated VR, see [the longer wait in the sentry box](#from-the-security-office-recorder-to-dawn). This time the guard also survived by staying outside with the flashlight trained on the Statue, but only in a rules replay.
+
+### Replay the locker decision
+
+Use the game and renderer in the [reproduction record](kit/mail/lead-1066-locker-dash.md#reproduction-record), one job at a time. `A` is the path prefix of the sprint recording and `B` is the prefix of the earlier two-handed repair. Use a new folder name for `P`. The first command plays the fixed controls through the rules. The next reads both recordings, checks the two eyes and compares all 14 input sequences from the title. Neither launches a browser.
+
+```sh
+A=out/work/escape448
+B=out/work/desk447
+P=out/work/new-locker-sprint-pictures
+node tools/lib/locker-dash-route.mjs dash wait take
+node tools/lib/locker-dash-check.mjs "$A" "$B"
+node tools/lib/locker-dash-stills.mjs "$A" write "$P"
+node tools/lib/locker-dash-stills.mjs "$A" read "$P"
+```
+
+- [Check the common approach](tools/lib/locker-dash-trace.mjs) through step 34196. Require identical poses and room RGB there. Use [the captured geometry](tools/lib/locker-dash-door.mjs) for the actual lines through the doorway. A successful light check is not evidence that the face is visible.
+- [Check the grip and the alternative inputs](tools/lib/locker-dash-choice.mjs). In the fast test, close at 34266, 34267 or 34268. In the slow pair, use the same stop and right wrist. The 199 mm pull stays outside. The 201 mm pull starts the turn. Do not change the position, catch radius, sight or light rules.
+- [Check the images](tools/lib/locker-dash-pixels.mjs). Do not count a post-contact frame as warning. Run the [full audit](tools/lib/locker-dash-check.mjs) including 45 altered copies. The first sampled whole head in both eyes was after contact.
+
+### Recovering the sprint recording
+
+Recover stored frames first. Only if the sprint recording is irrecoverable, set `NEW` to an unused path prefix directly under `out/work`, keep the previous recorder visit and use the original comparison renderer. Never overwrite or repeat an intact visit.
+
+```sh
+node tools/lib/locker-dash-live.mjs plan "$NEW"
+node tools/lib/locker-dash-live.mjs dash "$NEW"
+node tools/lib/locker-dash-check.mjs "$NEW" "$B"
+```
