@@ -9660,3 +9660,45 @@ node tools/lib/turn-run-check.mjs "$NEW" "$M"
 ```
 
 Never overwrite or repeat an intact visit. Long can refer back to exact files from short. A restoration with zero difference can refer to its own original image. Resolve those references before checking RGB. Preserve this renderer for the pair; follow the [GPU procedure](kit/addenda/02-cloud-gpu.md) for failed rendering or new work that needs hardware.
+
+## Defending the recorder with the other hand
+
+The recorder is the last repair in [this night](kit/mail/lead-1065-restart.md). The right hand can keep the Statue still while the left index finger holds Restart. Getting the cameras back is not a win. The guard still has to survive until six.
+
+### Try both hands
+
+1. Use the [running turn](#turning-past-the-statue-with-both-sticks) on seed 19 with the right flashlight. Switch off by the arch on the way to the Sculpture court. Keep running into the Security office.
+2. Just through the doorway, turn left with the right stick. Steer with the left stick so the run continues across the office while the view swings back toward the entrance. Take the right side of the recorder instead of facing it squarely.
+3. Switch the flashlight back on before stopping. Aim the right hand back through the doorway. Keep it steady when looking down at the button. In the recorded run the beam held the Statue even though its head was hidden. Do not use a visible head as the cue to press.
+4. Press Restart with the left index finger. Leave the grip and trigger alone. Keep pressing when the timer says “0.3 s”. Wait for the green light before lifting your finger.
+5. Pull back the left hand, lift the tablet with X and change cameras with Y. Look for two live pictures and “Nothing broken right now.” Lower it with X.
+
+The recording ends in a deliberate loss. The guard looks up, switches off the flashlight and stands beside the recorder. To try a route that reached dawn, see [the office locker](#from-the-security-office-recorder-to-dawn). That route starts with a longer wait back in the sentry box.
+
+### Replay the repair check
+
+Use the pinned game and browser from the [reproduction record](kit/mail/lead-1065-restart.md#reproduction-record). Work in an exclusive slot with space for the outputs. The first command rehearses controller input. The second reads the stored emulated visit and the previous office loss, replays the game rules independently and compares the early release. It does not launch another browser.
+
+```sh
+A=out/work/desk447
+B=out/work/turn446
+P=out/work/new-recorder-pictures
+node tools/lib/desk-ward-route.mjs
+node tools/lib/desk-ward-check.mjs "$A" "$B"
+node tools/lib/desk-ward-stills.mjs "$A" write "$P"
+node tools/lib/desk-ward-stills.mjs "$A" read "$P"
+```
+
+- The [input](tools/lib/desk-ward-route.mjs) is fixed before opening the game. [Compare the approaches](tools/lib/desk-ward-trace.mjs) through step 33324. After that point several inputs change. Do not assign the time difference to a single gesture.
+- Check [both hands](tools/lib/desk-ward-panel.mjs) and [the actual beam](tools/lib/desk-ward-light.mjs). Distinguish contact at 33466, first work at 33481 and completion at 33946. The short control changes only the left controller position in the final 15 steps. It is a game replay, not another VR capture.
+- Use the [eye check](tools/lib/desk-ward-pixels.mjs) to separate a held Statue from a visible head. Compare the Statue and the ring separately and recover the original RGB after each omission. The two tablet samples are ordinary views, not visibility tests. [The audit](tools/lib/desk-ward-check.mjs) must reject 40 damaged copies.
+
+### If the desk recording is missing
+
+Recover any archived frames first. Keep both R588 controls together. Only if recovery is impossible, use a fresh unused prefix under out/work for NEW, with the same renderer. Never replace or repeat an intact recording.
+
+```sh
+node tools/lib/desk-ward-live.mjs plan "$NEW"
+node tools/lib/desk-ward-live.mjs guard "$NEW"
+node tools/lib/desk-ward-check.mjs "$NEW" "$B"
+```
