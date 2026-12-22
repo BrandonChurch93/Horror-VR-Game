@@ -55,6 +55,31 @@ def shatter(R):
                 (0.062, 0.252), (0.060, 0.276), (0.070, 0.288), (0.072, 0.296), (0.066, 0.300), (0.054, 0.298), (0.050, 0.270), (0.0, 0.270)], 16)
 
 
+def mugs(R):
+    """A TRIAL, candidate B (request R596; the lead's mails 1071 and 1072 of Dec 22): the mugs on the Security office's
+    shelf (N31), a kind of its own with that one place. Four plain mugs standing in one another, each rim 6.5 cm over
+    the rim below, 0.300 m high in all. Every mug is the same closed shape (under its foot, up the outside, over the
+    rim, down the inside, across its floor), so none is open anywhere; a mug hangs 3 mm clear inside the one it stands in
+    and 53 mm over that one's floor, so no face lies in the plane of another. Each has one loop handle, turned a quarter
+    further than the mug under it, and each handle reaches 0.110 m from the middle; both ends of an arm lie inside
+    something closed (the mug's wall, the upright). So the shape fills the jar's own box, [-0.11, 0, -0.11] to
+    [0.11, 0.3, 0.11], on all six sides, and the night's numbers for the thing (its side, its half height, where the
+    hand takes it) are the jar's. One part, the jar's surface (crock): no new surface. The shape is this file's own;
+    nothing is copied from a model."""
+    lathe, tube = R['lathe'], R['tube']
+    m = 'mugs__crock'
+    STEP, TALL = 0.065, 0.105
+    MUG = [(0.0, 0.0), (0.055, 0.0), (0.070, 0.103), (0.068, TALL), (0.064, 0.103), (0.050, 0.012), (0.0, 0.012)]
+    for k, (dx, dz) in enumerate(((1, 0), (0, 1), (-1, 0), (0, -1))):
+        y0 = k * STEP
+        lathe(m, (0.0, y0, 0.0), AY, MUG, 12)                              # one mug, closed, the same four times
+        at = lambda r, y: (dx * r, y0 + y, dz * r)
+        tube(m, at(0.0640, 0.09000), at(0.102, 0.086), 0.007, 6, '')       # the handle: its upper arm; it starts inside the wall, 1.6 mm from both faces
+        tube(m, at(0.0583, 0.04784), at(0.102, 0.052), 0.007, 6, '')       # its lower arm, the same by 1.2 mm; 2 mm over the rim of the mug below
+        tube(m, at(0.102, 0.044), at(0.102, 0.094), 0.008, 8, 'ab')        # its upright, closed, each end 1 mm past the arm: 0.102 + 0.008 is the box's side
+    assert abs(3 * STEP + TALL - 0.300) < 1e-9
+
+
 def clang(R):
     """What clangs when it is knocked: a galvanised pail, 0.26 m across the rim and 0.26 m high, with one pressed rib
     and its wire handle standing. One surface, the rough rooms' painted metal (the mop bucket's galvanised steel is
@@ -280,6 +305,12 @@ def _stand(kind):
     return out
 
 
+# A TRIAL (request R596; mail 1071): the things of the kind shatter that are the mugs, a kind of their own, and no jar.
+# The mugs stand where the jar stood, turned as it was; what is left when they break is the jar's shards still
+# (shatter_broken below keeps every place of _stand('shatter')), so 'N31/broken' is as it was.
+_MUGS = ('N31',)
+
+
 def _one(code, rot):
     """The one place of a thing that is one of a kind: where the map has that noise maker, on what it stands on."""
     n = next(q for q in MAP['noise'] if q['code'] == code)
@@ -320,7 +351,7 @@ def _hang():
 
 LOOSE = [
     {'name': 'clatter', 'make': clatter, 'copies': True, 'place': _stand('clatter')},
-    {'name': 'shatter', 'make': shatter, 'copies': True, 'place': _stand('shatter')},
+    {'name': 'shatter', 'make': shatter, 'copies': True, 'place': [pl for pl in _stand('shatter') if pl['code'] not in _MUGS]},
     {'name': 'clang', 'make': clang, 'copies': True, 'place': _stand('clang')},
     {'name': 'leaf', 'make': leaf, 'copies': True, 'foot': 'hinge', 'place': _hang()},
     # the two lures, each a body by name; both stand against a north wall with their front to the room (+z)
@@ -338,4 +369,14 @@ LOOSE = [
     # and turned as the pedestal is (pipeline/blender/room.py, LOOSE, bust_pedestal). The court's own bodies stay in
     # the court's list; this is here because it is drawn as a copy and shown by its code, as the jar's shards are
     {'name': 'bust_broken', 'make': bust_broken, 'copies': True, 'place': [{'code': 'N19/broken', 'room': 'sculpture', 'x': 18.4, 'z': 34.8, 'y': 0.0, 'rot': -90.0}]},
+    # A TRIAL (R596; mail 1071): the mugs, a kind of its own with one place. It is the last of the list so that every
+    # shape above keeps its number, and with it its file byte for byte (a shape's place on the scan comes from its number)
+    {'name': 'mugs', 'make': mugs, 'copies': True, 'place': [pl for pl in _stand('shatter') if pl['code'] in _MUGS]},
 ]
+
+# one owner a code (R596): a thing stands in one kind only, and what is left of it in one kind only. A door's two
+# leaves share their door's code, so the leaf is left out of the count.
+_codes = [pl['code'] for e in LOOSE if e['name'] != 'leaf' for pl in e['place']]
+if len(_codes) != len(set(_codes)) or sorted(pl['code'] for e in LOOSE if e['name'] in ('shatter', 'mugs') for pl in e['place']) != sorted(pl['code'] for pl in _stand('shatter')) \
+        or [pl['code'] for e in LOOSE if e['name'] == 'mugs' for pl in e['place']] != list(_MUGS):
+    raise SystemExit('loose.py: a code stands in two kinds, or the jar and the mugs do not share out the things that shatter')

@@ -1173,6 +1173,51 @@
   "sha256": "baa73d3174b23c6350ec97e3f84282dad20312d4d9e85a7736217e657f82df18",
   "stand_ins": []
  },
+ "mugs": {
+  "box": [
+   [
+    -0.11,
+    0.0,
+    -0.11
+   ],
+   [
+    0.11,
+    0.3,
+    0.11
+   ]
+  ],
+  "bytes": 56112,
+  "copies": true,
+  "file": "props/mugs.glb",
+  "night": true,
+  "parts": [
+   "mugs__crock"
+  ],
+  "pieces": [
+   "mugs"
+  ],
+  "place": [
+   {
+    "code": "N31",
+    "room": "office",
+    "rot": 17.0,
+    "x": 25.1,
+    "y": 0.9,
+    "z": 39.5
+   }
+  ],
+  "quads": 392,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "72b6ddb857d9f4d6cd75a9d9e390ec61ce481e55c60cd24ef2b1785c5e4434e3",
+  "stand_ins": []
+ },
  "phone_handset": {
   "box": [
    [
@@ -1633,14 +1678,6 @@
     "x": 43.4,
     "y": 0.9,
     "z": 39.25
-   },
-   {
-    "code": "N31",
-    "room": "office",
-    "rot": 17.0,
-    "x": 25.1,
-    "y": 0.9,
-    "z": 39.5
    }
   ],
   "quads": 240,
