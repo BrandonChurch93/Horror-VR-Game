@@ -9817,3 +9817,34 @@ node tools/lib/locker-turn-stills.mjs "$A" read "$P"
 - [Endings](tools/lib/locker-turn-check.mjs): keep the observed entry, later catch, surviving patrol, dawn and both night reports. Verify altered copies fail without changing the originals.
 
 Only to recover a missing visit, use the [recorder](tools/lib/locker-turn-live.mjs) in the original guarded browser slot with an ID starting with `xrLocker`. Use an unused absolute prefix `NEW` directly under the project’s `out/work` directory. Run `node tools/lib/locker-turn-live.mjs plan "$NEW" "$G" "$T"` first, then replace `plan` with `take` for the witnessed pull or `locker` for the win. Do not replace an intact recording.
+
+## Keeping control when a grip drops out
+
+The [turn toward the opening](#keeping-the-flashlight-steady-while-entering-cover) still waits until you are inside. The [VR grip fix](kit/mail/lead-1069-cover-grip.md) keeps an interrupted pull from dragging you into or out of cover. This applies when the controller can still point but the game can no longer locate your grip.
+
+### Try the locker
+
+1. Walk to the middle locker in the Security office with the stick. Keep the flashlight in one hand and use the other hand on the amber handle. Open the door by squeezing the grip and pulling toward you.
+2. If the grip loses tracking halfway, keep squeezing as it comes back. The handle should swing back. To start again, let go, reach the handle, squeeze again and finish the pull. Do not deliberately block your view or step into a real wall to reproduce a tracking failure.
+3. From inside, use the grip to push out. An interrupted push should leave you hidden. Release it and push again to step out. Being hidden does not protect you if a creature saw you enter.
+4. Try the wolf diorama in the Great Hall. The keeper door takes a squeeze rather than a long pull. A squeeze with no tracked grip should not put you inside or let you out. Change flashlight hands in Settings to check the other grip.
+
+### Check a recorded interruption
+
+These are two different tests. The [WebXR test](tools/lib/cover-page.mjs) starts each case at a legal place near a handle. The [stick test](tools/lib/cover-walk.mjs) starts every route in the office and runs the game modules without drawing the eyes. It uses the [test harness](tools/lib/xr-shelter-stick.mjs) with an opt-in frame callback. Older harness calls do not use it.
+
+From the project root, use the [recorded revision and its test files](kit/mail/lead-1069-cover-grip.md#reproduction-record) and one exclusive job slot. The paths in the example are local recordings. In Bash:
+
+```sh
+G=bdf9071b23d39777adc978c337cf8a876a94fab0
+T=ad2345e2878c757f73b5df31ee4e8187f0dc5573
+W=out/work
+L=("$W/cover451-before/loss-left-1" "$W/cover451-right/loss-right-1" "$W/cover451-after/loss-left-1" "$W/cover451-after/loss-right-1")
+node tools/lib/cover-walk.mjs "$G" "$T"
+node tools/lib/cover-check.mjs "$G" "$T" "$W/routes451/routes.json.gz" "${L[@]}"
+node tools/lib/cover-stills.mjs read "$W/proof361" "${L[@]}"
+```
+
+The first command builds in memory and should match the saved route digest. The second checks the original and corrected visits, eye readouts, actions, route summaries and altered controls. The third reconstructs the three picture sheets and compares them byte for byte. Use `write` with a new output directory only if a picture set is missing.
+
+To recover missing evidence, keep the [recording conditions](kit/mail/lead-1069-cover-grip.md#reproduction-record). Run `node tools/lib/cover-live.mjs plan` to list the page names. In a guarded `xrCover` slot, run `node tools/lib/cover-live.mjs SUITE NEW_DIR REV TREE PAGE` from the matching game checkout, using the test files in this revision. Choose `original` only for the previous left hand, `loss` otherwise. Use a different unused directory under the test files’ `out/work` for each batch. The page names are `loss-left-1` and `loss-right-1`. The optional third argument to `cover-walk.mjs` saves a missing route set to a new directory. Never overwrite an intact recording.

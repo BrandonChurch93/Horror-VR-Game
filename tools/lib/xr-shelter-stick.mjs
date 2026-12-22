@@ -73,6 +73,10 @@ export function start(lab,seed,code,hand){
   hands.noThingAt(f=>f.kind==='hide'&&way.absent(f.o,!!f.open));
   const h=body.hides.find(q=>q.code===code),face=m.faces[code];
   const pad={left:controller('left'),right:controller('right')},pads={inputSources:Object.values(pad)};
+  // R593 only: the ray can survive a lost grip reading. Give them
+  // distinct spaces without moving either hand in the older replays.
+  const picture=lab.cover?.(body,rig,shell);
+  if(picture)pad[hand].targetRaySpace={...pad[hand].gripSpace};
   const point=pad[hand].gripSpace.transform.position;
   rig.setHead(0,rules.hand.eye,0,0,0);
   // Exactly one rig initialization: at the game's own start, never at cover.
@@ -100,14 +104,15 @@ export function start(lab,seed,code,hand){
   const floor=()=>r.hideEye!==null&&r.lift<0?XR.hide.handFloor-r.ry:null;
   function frame(label,count=1,opts={}){
     const {axes=[0,0],turn=0,click=false,grab=false,trigger=false,head=r.head.y,at}=opts;
-    assert(Number.isInteger(count)&&count>0&&Math.hypot(...axes)<=1+1e-9&&Math.abs(turn)<=1+1e-9);
+    assert(Number.isInteger(count)&&(count>0||picture&&count===0)&&Math.hypot(...axes)<=1+1e-9&&Math.abs(turn)<=1+1e-9);
     if(at)point.set(...local(at));
     rig.setHead(0,head,0,0,0);
     pad.left.gamepad.axes=[0,0,...axes];pad.right.gamepad.axes=[0,0,turn,0];
     pad.left.gamepad.buttons[3]=btn(click);
     pad[hand].gamepad.buttons[0]=btn(trigger);pad[hand].gamepad.buttons[1]=btn(grab);
     const dt=count/hz,prior=b.phase,from=b.steps;
-    const wish=input.read(pads,{getPose:q=>q},{},dt);
+    const wish=input.read(pads,{getPose:q=>picture&&opts.noGrip&&q===pad[hand].gripSpace?null:q},{},dt);
+    if(picture)eq(wish.hands.left.gripLost,!!opts.noGrip);
     const fresh=wish.fresh.closed&&wish.fresh.take;
     eq([wish.grab,wish.use],[grab,trigger]);
     for(let j=0;j<count;j++){
@@ -140,7 +145,8 @@ export function start(lab,seed,code,hand){
       path.push([b.steps,b.x,b.z,b.yaw,b.pace,b.phase,p.hidden,b.torch,source.last.use]);
     }
     const q=spot();
-    if(q&&prior==='free'&&XR.hide.turn&&rules.stage.hide.turn!==false)rig.face(shell.lookOut(q));
+    if(picture)picture(dt);
+    else if(q&&prior==='free'&&XR.hide.turn&&rules.stage.hide.turn!==false)rig.face(shell.lookOut(q));
     group.position.set(r.rx,r.ry,r.rz);group.rotation.y=r.yaw;group.updateMatrixWorld(true);
     hands.rest(wish,floor());hands.frame(wish,true,null);
     way.frame({presenting:true,dt,head:[r.hx,r.hz],b});
