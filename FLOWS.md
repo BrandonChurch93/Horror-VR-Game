@@ -9991,3 +9991,46 @@ For an isolated hand change, run the offline pose reader at the project root. Se
 To capture new evidence, use a clean isolated checkout of the named game and the absolute paths to the records tools. Keep the exclusive browser slot. Use `node "$TOOLS/rim-live.mjs" pin "$GAME" "$TREE"` for the bundle, then replace `pin` with `tilt`, `carry`, `toss`, `low` or `high` and append a fresh absolute output folder per command. Run the old tilt control in the old checkout. For the other old visits use the [original recorded controls](#check-the-shelf-and-both-grips). The comparison checks their exact hashes, not just the seed. The offline reconstruction alone cannot approve a change.
 
 Expected [seven-visit result](kit/mail/lead-1073-mug-grip.md#reproduction-record): e3422d4e9380b21412b5964195520f418e0925141dc1f4c17437ef765bdc03a3. Expected picture record: af40222bb9aeec50fe19b74becb6d53cf24e8ce0eeb4bc959e631eb73b910345. A count of zero intersections is not sufficient. For each visible hold the checker also finds the closest points on an outward face, rim or handle within 0.1 mm of a finger or palm, excluding the cuff. This is a geometry tolerance, not headset precision. The comparison checks recorded steps, not motion between them.
+
+## Breaking the mugs beside the office locker
+
+Start a night with the middle locker available. Pick up the four mugs from the low shelf. Throw them into the room, get inside the locker and push back out. Look along the floor toward the desk. There should be only one pile, with a broken rim and curved handles. Nothing should have waited in midair for you to leave the locker. Repeat from a fresh night by letting go with a still hand just in front of the locker. Crouch and look along the bottom of the door with the flashlight on and off. Check both hands. Try the ordinary jars elsewhere: they should not leave handles.
+
+The [two throws during a hunt](kit/mail/lead-1074-broken-mugs.md#the-same-chase) hit the same spot. The low throw led to a catch in hiding. On the high throw the Listener went to the crash instead. These are timed examples, not a guaranteed escape. A separate [right-hand swing](kit/mail/lead-1074-broken-mugs.md#one-throw-still-crosses-the-glove) has a problem on release, before the break.
+
+### Replay the broken mug checks
+
+Game b5a5e928f063b2daa6e6589fae36414254b95c16, tree cfe559186edae013f736064551095ed2a9834d31. Use the tools from the following records commit at the project root. These checks need the original local controller recordings and a full Git history. They do not change the game, generate sound or use a physical headset. Keep the archived recordings intact. Work on one job at a time.
+
+```sh
+W=out/work
+L=tools/lib
+GAME=b5a5e928f063b2daa6e6589fae36414254b95c16
+TREE=cfe559186edae013f736064551095ed2a9834d31
+PACKAGE=$(sed -n 's/^Pinned package //p' "$W/checks456-sharedB.out")
+test -n "$PACKAGE"
+node "$L/shard-model.mjs"
+node "$L/shard-swap.mjs" new
+node "$L/shard-check.mjs" "$PACKAGE" - \
+  flight "$W/flight454/flight-right" "$W/flight456B/flight-right" \
+  toss "$W/toss455/toss-left" "$W/toss456B/toss-left" \
+  left "$W/carry455/carry-left" "$W/carry456B/carry-left" \
+  right "$W/carry455/carry-right" "$W/carry456B/carry-right" \
+  low "$W/arc455Low/low" "$W/arc456BLow/low" \
+  high "$W/arc455High/high" "$W/arc456BHigh/high" \
+  tilt-left "$W/tilt455/tilt-left" "$W/tilt456B/tilt-left" \
+  tilt-right "$W/tilt455/tilt-right" "$W/tilt456B/tilt-right"
+node "$L/shard-near.mjs" check "$PACKAGE" - "$W/tilt456B" "$W/near456B"
+node "$L/shard-grip.mjs" baseline "$W/shared455" "$GAME" "$TREE" \
+  "$W/flight456B/flight-right" "$W/toss456B/toss-left" \
+  "$W/carry456B/carry-left" "$W/carry456B/carry-right" \
+  "$W/arc456BLow/low" "$W/arc456BHigh/high" \
+  "$W/tilt456B/tilt-left" "$W/tilt456B/tilt-right"
+node "$L/shard-stills.mjs" read "$W/proof366" \
+  "$W/flight456B/flight-right" "$W/toss456B/toss-left" "$W/flight454/flight-right" \
+  "$W/near456B/closer-left" "$W/near456B/closer-right"
+```
+
+The flight control predates the rim grip. Use it for the controller tape and impact pixels, not for finger contact. The other seven comparisons use the rim grip. The grip reader checks the whole mugs and glove bytes against the earlier checkout so the original contact test can still check its own registry. The word `baseline` means the three failed poses are required to reproduce the defect. Use `strict` on a proposed correction with its own game, tree and recordings. Never accept the baseline as a clean release.
+
+For a fresh recording, keep the original game inputs and the locked 159.0.8154.6 software renderer in the isolated checkout. Run `node tools/lib/shard-live.mjs pin "$GAME" "$TREE"` to identify the package. Replace `pin` with one of `flight`, `toss`, `carry`, `low`, `high` or `tilt` and append a new output directory for each. Run `node tools/lib/shard-near.mjs run "$GAME" "$TREE" NEW_DIRECTORY` for the lower look. Use the resulting package and paths for the readers. For the jar control run the same swap reader with `old` from a checkout of 9e66da0cf1b5fa1e9407ccdf0039286593749f28. Use `write` only in a fresh picture directory directly under out/work. The full frames are unchanged, except for JPEG encoding. Picture 1148 uses the same 80 × 80 pixels in each eye in both views, enlarged eight times without smoothing.
