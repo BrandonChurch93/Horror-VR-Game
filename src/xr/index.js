@@ -327,7 +327,9 @@ export function installXR(o) {
       wish.panel.on = settings.frame({ wish, dt, head: [b.hx, b.eye, b.hz], yaw: b.look, title: ph === 'title' && !tuneOn && !held }) || tuneOn;
       // the dark shell of a hiding spot first: inside one the prompt lies on the shell, outside its opening (words.js)
       hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.hideEye ?? b.eye });   // (R250) at the spot's own eye height, not where the head happens to be
-      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: gb.state.focus?.kind === 'job' ? gb.state.focus.o?.code ?? null : null });
+      // (R583) what the prompt is about, for words.sooner: a fault (R566), or the way into an open hiding spot, only from outside, the hand empty, no timed line, and while the line shown is the body's own
+      const fNow = gb.state.focus, aboutNow = fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && gb.state.phase === 'free' && gb.state.holding < 0 && !wish.panel.on && !w.said && !!w.prompt && w.prompt === gb.state.prompt ? fNow.o?.code ?? null : null;
+      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }

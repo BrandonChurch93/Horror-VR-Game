@@ -432,7 +432,7 @@ export const XR = {
                        // and slides along its wall under the middle of the view (xr-32):
                        // gap: m of black between the opening's soft edge and the board;
                        // edge: m the middle of the view goes past a corner of the shell before the board moves to the next wall
-    sooner: { J11: 22 },   // degrees (R566): while the prompt is about this fault (the game's own code of what is in front of the hand), it is put down again after this much turn, not prompt.turnAway
+    sooner: { J11: 22, H22: 22 },   // degrees (R566; H22, the way into an open hiding spot: R583): while the prompt is about this fault (the game's own code of what is in front of the hand), it is put down again after this much turn, not prompt.turnAway
     startAfter: 1.0,   // s: the title must have been up this long before a trigger starts the night (a trigger held through a catch starts nothing)
     // far: metres in front of the head; up: metres above the eyes (negative is below);
     // a board is put down again in front of the head after the head has turned `turnAway` degrees from it or gone `walkAway` metres
