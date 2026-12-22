@@ -221,10 +221,14 @@ export function makeInput() {
     // picture, or one came after it, and is never told to a fault. A controller with no grip space has no gap while its ray is told.
     const lost = !hl || !!hl.gripLost;
     if (lost) wish.fresh.gap = wish.fresh.blind = true;
-    if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; wish.fresh.take = armed; wish.fresh.blind = lost; wish.fresh.last = 'closed'; }
+    // (R593) For the edge of a hiding spot only (the source, below): the same of gripLost alone, so that a picture with no
+    // controller at all is read as before. fresh.gripGap: a gripLost picture since the last step. closedLost, pullLost: the
+    // last closing, the last pull, was at such a picture, or one came after it.
+    if (hl?.gripLost) wish.fresh.gripGap = wish.fresh.closedLost = wish.fresh.pullLost = true;
+    if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; wish.fresh.closedLost = !!hl?.gripLost; wish.fresh.take = armed; wish.fresh.blind = lost; wish.fresh.last = 'closed'; }
     if (!grab && wish.grab) { wish.fresh.opened = true; wish.fresh.swing = { v: [...S.v], far: S.far, over: S.over }; wish.fresh.last = 'opened'; }
     if (use) { wish.fresh.use = true; wish.fresh.useAt = hl ? hl.grip : null; }
-    if (use && !wish.use) { wish.fresh.pull = true; wish.fresh.pullAt = hl ? hl.grip : null; }
+    if (use && !wish.use) { wish.fresh.pull = true; wish.fresh.pullAt = hl ? hl.grip : null; wish.fresh.pullLost = !!hl?.gripLost; }
     if (!use && wish.use) wish.fresh.let = true;
     wish.grab = grab; wish.use = use;
     { const grabR = pressed(R, 1); if (grabR && !wish.grabR) wish.fresh.closedR = true; wish.grabR = grabR; }
@@ -379,8 +383,12 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // the edge down, went up and came down again between two steps takes it; one that went up at the picture of the step
       // has let go; a level left from a session that ended closed is nothing; and a closing made out of reach takes
       // nothing when the hand is at the edge by the step.
+      // (R593) lost: at a picture since the last step the grip had no place of its own (gripLost: the place kept is the
+      // ray's); a hold that was on is let go. A closing or a pull made at such a picture, or before one, is told with no
+      // place and takes nothing; one made after it, with the place told, takes as before. A controller with no grip space
+      // is never gripLost, and a picture with no controller at all is no such picture: both as before.
       const pullAt = f.pullAt ? place(f.pullAt) : null;
-      const full = b.holding >= 0, byWay = way ? way.step(b, L ? hs : null, { grab: full ? wish.use || f.pull : wish.grab, closed: full ? f.pull : f.closed && f.take, opened: full ? f.let : f.opened, at: full ? pullAt : closedAt }) : null;
+      const full = b.holding >= 0, byWay = way ? way.step(b, L ? hs : null, { grab: full ? wish.use || f.pull : wish.grab, closed: full ? f.pull : f.closed && f.take, opened: full ? f.let : f.opened, at: full ? (f.pullLost ? null : pullAt) : f.closedLost ? null : closedAt, lost: !!f.gripGap }) : null;
       // Where the edge has no say (way.step: null), the trigger, as before, but for these (R432, a trial):
       //   the body outside, an OPEN hiding spot in front of it that the hand gets into at its edge, no left hand at this
       //   step: nothing. A trigger pulled while the hand had its place is not a way in once the place is lost (it was
@@ -460,7 +468,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
         thrown = { ...i.throw, from: i.hand, foot: i.held, ...(i.carry ? { carry: i.carry.foot } : null), far: w.far, over: w.over, thing: b.holding };
       }
       if (!full) hung = null;
-      f.use = f.closed = f.take = f.opened = f.cam = f.closedR = f.pull = f.let = f.gap = false; f.swing = f.useAt = f.closedAt = f.pullAt = f.last = null;
+      f.use = f.closed = f.take = f.opened = f.cam = f.closedR = f.pull = f.let = f.gap = f.gripGap = false; f.swing = f.useAt = f.closedAt = f.pullAt = f.last = null;
       told = !!i.use; asked++; last = i;
       return i;
     },
