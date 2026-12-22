@@ -80,6 +80,25 @@ export function makeWay({ scene, game, lookOut }) {
   let added = false;
   const lit = (color, glow) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.1, emissive: color, emissiveIntensity: glow });
   const box = new THREE.BoxGeometry(1, 1, 1);
+  const RET = { code: 'H15', back: 0.16, thick: 0.02 };
+  const ell = (sg) => {
+    const zs = RET.back / W.leaf.thick, lo = 0.5 - RET.thick / W.leaf.tall / 2, hi = 1 - lo;
+    const L = [[0.5, lo], [0.5 + zs, lo], [0.5 + zs, hi], [-0.5, hi], [-0.5, -0.5], [0.5, -0.5]];
+    const pos = [], nor = [], idx = [];
+    const face = (pts, n) => {
+      const o = pos.length / 3, [a, b, c] = pts, e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const flip = (e[1] * f[2] - e[2] * f[1]) * n[0] + (e[2] * f[0] - e[0] * f[2]) * n[1] + (e[0] * f[1] - e[1] * f[0]) * n[2] < 0;
+      for (const p of pts) { pos.push(...p); nor.push(...n); }
+      for (let i = 1; i + 1 < pts.length; i++) idx.push(o, o + (flip ? i + 1 : i), o + (flip ? i : i + 1));
+    };
+    const at = (x, [u, y]) => [x, y, sg * u];
+    for (const x of [-0.5, 0.5]) face(L.map((q) => at(x, q)), [2 * x, 0, 0]);
+    L.forEach((q, i) => { const r = L[(i + 1) % 6], du = r[0] - q[0], dy = r[1] - q[1], h = Math.hypot(du, dy); face([at(-0.5, q), at(0.5, q), at(0.5, r), at(-0.5, r)], [0, -du / h, (sg * dy) / h]); });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
+    return g;
+  };
+  const ELL = { 1: ell(1), '-1': ell(-1) };
   const panel = new THREE.Mesh(box, lit(CLOTH, 0.12)); panel.name = 'way panel';
   const bar = new THREE.Mesh(box, lit(GREY, 0.3)); bar.name = 'way edge';
   // the edge inside a spot: over the spot's dark shell (hide.js draws that over everything at 997), under the black of a cut (999)
@@ -236,6 +255,7 @@ export function makeWay({ scene, game, lookOut }) {
     bar.scale.set(W.bar.thick, W.bar.long, W.bar.thick);
     if (c.kind === 'take') return;
     panel.visible = true;
+    panel.geometry = box;
     if (c.kind === 'shut') {
       // a leaf on an upright hinge at the other side of the middle line: it reaches from the pivot to its free end, which is
       // the bar's own place p (R462: the one point of at(), the same the hand is measured against)
@@ -245,6 +265,7 @@ export function makeWay({ scene, game, lookOut }) {
       // a cloth that hangs from the player's side of the opening to its free edge, which the hand draws over
       const wide = Math.max(0.02, 2 * W.aside - c.d), ax = c.mid[0] + c.left2[0] * W.aside, az = c.mid[2] + c.left2[1] * W.aside;
       panel.position.set(ax - c.left2[0] * wide / 2, c.rest[1], az - c.left2[1] * wide / 2); panel.scale.set(wide, W.leaf.tall, W.leaf.thick); panel.rotation.set(0, across, 0);
+      if (c.code === RET.code) panel.geometry = ELL[Math.sin(across) * c.out2[0] + Math.cos(across) * c.out2[1] < 0 ? 1 : -1];
     }
   }
   function hide() { group.visible = false; cur = null; near = false; }
