@@ -208,8 +208,9 @@ export function makeWay({ scene, game, lookOut }) {
     if (!hand) { near = false; c.held = false; return null; }
     // (R593) a left hand whose controller has a grip space with no place told at this step (gripLost, input.js: `grip` is
     // the ray's place) is at no place of the edge: it takes nothing, moves nothing and ends nothing, and a hold that was on
-    // is let go. The answer is false and not null, so the trigger gets no say by it. flags.lost: the same at a picture
-    // since the last step: the hold is let go, and only a closing made after it, with the place told, takes the edge again.
+    // is let go. The answer is false and not null, so the trigger gets no say by it. flags.lost: at a picture since the
+    // last step the place of the grip was not told (R594: gripLost, no place at all, or no controller): the hold is let
+    // go, and only a closing told at this step takes the edge again.
     if (hands.left.gripLost) { near = false; c.held = false; return false; }
     near = far3(hand, at(c)) <= W.grip;
     if (!grab) { c.held = false; c.spent = false; return false; }
