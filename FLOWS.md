@@ -9228,3 +9228,46 @@ node tools/lib/trolley-xr-check.mjs out/work/new-trolley quiet
 ```
 
 Keep every new receipt separately. Run the checker with just the prefix to compare both routes. In this replay only the main canvas draws for repeated packets 3 through 381 are omitted. All inputs, body and rules updates, camera targets, the end of the repair, both new routes and every saved eye pair retain their original order. The pictures are samples, not a continuous video or a physical Quest test.
+
+## From the trolley to the Armour hall
+
+R579. [Leaving cover, getting caught or resetting the motion sensor](kit/mail/lead-1055-armour.md). Continue [the quiet approach to the trolley](#from-the-workshop-to-the-trolley) with the two original patrols and the Workshop already fixed. Each run starts at the title, not in hiding. The fixed seed and game tree matter. Do not force a fault, a creature, a hiding place or the clock.
+
+### Compare five departures
+
+Use the lockfile dependencies and the original game history. The [controller itinerary](tools/lib/armour-xr-route.mjs) plays the movement, hands, props and simulation without launching a browser. The same first 501 input packets must take the guard to step 17192 on every route.
+
+```sh
+git diff --exit-code 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab -- src config data public index.html package.json package-lock.json vite.config.js
+node tools/lib/armour-xr-route.mjs
+```
+
+1. From under the dust sheet, squeeze with the left hand 160 mm from the grip and move the closed hand onto it. Release and squeeze again. Check the single exit, the black transition, the first free step and the later offer to hide again. Stand with a stick click and turn west. Leave the right flashlight off.
+2. For `run`, `walk` and `sneak`, leave immediately. Take the same corridor line at full tilt with a click, full tilt without a click or half tilt. For `glance`, repeat the sprint and also look back as the stick turns at the north door. Compare the last two saved views before contact with the lunge, blackout, return to title and night report.
+3. For `pass`, wait another 18 seconds under the sheet before reaching out. Walk down the corridor and through the north door. Stop beside the cannon, wait for the patrol and sprint in two legs. Ease off on the approach. Keep each hand open. Bring the left index finger to 1, 5, 9 and Enter, lifting between presses. Check Camera 1, then lower it. These changes act together. This is not a test of the delay alone.
+
+### Check the two Armour hall visits
+
+Use one exclusive job at a time. Set V to the common prefix of the two original folders, with `-glance` and `-pass` omitted. Use a new output folder for the first JPG command and the same folder for its exact reread.
+
+```sh
+V="$PWD/out/work/armour437"
+node tools/lib/armour-xr-check.mjs "$V"
+node tools/lib/armour-xr-stills.mjs "$V" write out/work/new-armour-sheets
+node tools/lib/armour-xr-stills.mjs "$V" read out/work/new-armour-sheets
+```
+
+Expected from this archive: `Verified Armour XR d782baeae9bc35472113eee729bf381d9185aef79414f8e719b0eb9b0036d476`. The [checker](tools/lib/armour-xr-check.mjs) rebuilds the package and compares the inputs, two controllers, game, cue requests, four real keys, tablet and outcome. The [movement check](tools/lib/armour-xr-trace.mjs) compares every running step with every other walking step along the common path. Check hearing before movement, contact after movement and the displayed position between updates separately.
+
+For the [stereo check](tools/lib/armour-xr-sight.mjs), compare the normal frame with the same instant without that creature's meshes, then check the restored frame. Room light alone does not count as seeing its head. Use the Listener on the sprint and the Lamplighter on the delayed route. The [stills](tools/lib/armour-xr-stills.mjs) use only the first ordinary view. These are samples, not a video, a physical headset test or a reaction-time measurement.
+
+### Record a missing Armour hall visit
+
+The [recorder](tools/lib/armour-xr-live.mjs) needs the original comparison Chromium and renderer, a fresh directory and an exclusive xrArmour job owning `out/work/slot.lock/who.txt`. Run one browser at a time. Example only for a missing `pass` visit:
+
+```sh
+node tools/lib/armour-xr-live.mjs pass out/work/new-armour-pass
+node tools/lib/armour-xr-check.mjs out/work/new-armour pass
+```
+
+Keep both outputs. Do not overwrite an existing visit. Repeated packets 3 through 499 skip only the main canvas draws. The game still processes every input, body step, rule update and offscreen target. The continuation keeps all its draws.
