@@ -255,6 +255,37 @@ def bust_broken(R):
         _bit(R, c, x, z, turn, tilt, roll, hx, hy, hz)
 
 
+def mugs_broken(R):
+    """A TRIAL (request R598; the lead's mail 1073 of Dec 22): what is left of the mugs of N31 when they have shattered,
+    in place of the jar's foot and shards, under 'N31/broken'. The foot of the bottom mug, standing where the mugs
+    stood, broken off 4 cm up; the top 3 cm of a mug with its rim, lying level; three handles, each a loop broken off
+    its mug, lying flat; four thin bits of wall. All of it lies within 0.21 m of the foot point and within the box of
+    the jar's shards, on one level (the floor, or the top the mugs stood on), every part clear of the next. Turned
+    17 degrees as N31 stands, no point lies more than 0.117 m south of the foot point (R598 B, the lead's mail of
+    2:41 PM, Dec 22: the limit is 0.138 m, so that nothing reaches into the lockers where the hand lets go before
+    them; cos 17 * z - sin 17 * x is how far south a point lies). ROUGH: the bits are flat plates 5 mm
+    thick. One part, the jar's surface (crock): no new surface. The shapes are this file's own."""
+    lathe, tube = R['lathe'], R['tube']
+    c = 'mug_shards__crock'
+    # the foot: the bottom mug's own wall up to 4 cm, with its inside and its floor
+    lathe(c, (0.0, 0.0, 0.0), AY, [(0.0, 0.0), (0.055, 0.0), (0.0608, 0.040), (0.0543, 0.040), (0.050, 0.012), (0.0, 0.012)], 12)
+    # the top of a mug: its wall from 7.5 cm up, over the rim and down again, closed underneath where it broke
+    lathe(c, (0.133, 0.0005, -0.036), AY, [(0.0659, 0.0), (0.070, 0.028), (0.068, 0.030), (0.064, 0.028), (0.0597, 0.0), (0.0659, 0.0)], 12)
+    # the handles: [x, z of the middle of the upright, the turn about the upright line (degrees)]. The upright lies on
+    # the level; the two arms run 3 cm from it, closed where they broke, their other ends inside the upright
+    for x, z, turn in ((-0.135, -0.030, 30.0), (-0.075, -0.130, 140.0), (0.055, -0.140, 250.0)):
+        a = math.radians(turn)
+        d, n = (math.cos(a), 0.0, -math.sin(a)), (math.sin(a), 0.0, math.cos(a))
+        at = lambda s, t: (x + d[0] * s + n[0] * t, 0.0085, z + d[2] * s + n[2] * t)
+        tube(c, at(-0.025, 0.0), at(0.025, 0.0), 0.008, 8, 'ab')
+        for s in (-0.017, 0.017):
+            tube(c, at(s, 0.030), at(s, 0.0), 0.007, 8, 'a')
+    # the bits: [x, z of the middle, the turn about the upright (degrees), the tilt (degrees), half length, half width]
+    for x, z, turn, tilt, hl, hw in ((-0.105, 0.045, 75.0, 10.0, 0.030, 0.014), (0.055, 0.075, 200.0, 8.0, 0.026, 0.012),
+                                     (-0.005, -0.095, 320.0, 12.0, 0.022, 0.010), (-0.035, 0.088, 15.0, 9.0, 0.024, 0.011)):
+        _bit(R, c, x, z, turn, tilt, 0.0, hl, 0.0025, hw)
+
+
 def leaf(R):
     """One leaf of a pair of fire doors, 0.675 m wide, 2.10 m high and 4.4 cm thick, the same on both faces: a frame
     of dark steel (two stiles of 8 cm, a head rail of 10 cm, a foot rail of 14 cm) round one sheet of glass that
@@ -306,8 +337,8 @@ def _stand(kind):
 
 
 # A TRIAL (request R596; mail 1071): the things of the kind shatter that are the mugs, a kind of their own, and no jar.
-# The mugs stand where the jar stood, turned as it was; what is left when they break is the jar's shards still
-# (shatter_broken below keeps every place of _stand('shatter')), so 'N31/broken' is as it was.
+# The mugs stand where the jar stood, turned as it was. Since R598 (mail 1073) what is left when they break is their
+# own as well (mugs_broken below): shatter_broken leaves out the places of _MUGS, so 'N31/broken' is the mugs' debris.
 _MUGS = ('N31',)
 
 
@@ -364,19 +395,26 @@ LOOSE = [
     # what is left of a thing that shatters (R303 b), a copy for each place a jar stands, under '<code>/broken': a code
     # of its own, so that the jar's code speaks to the jar alone (src/world/copies.js). The night puts it where the thing
     # broke; its place here is where the jar stands
-    {'name': 'shatter_broken', 'make': shatter_broken, 'copies': True, 'place': [dict(pl, code=pl['code'] + '/broken') for pl in _stand('shatter')]},
+    {'name': 'shatter_broken', 'make': shatter_broken, 'copies': True, 'place': [dict(pl, code=pl['code'] + '/broken') for pl in _stand('shatter') if pl['code'] not in _MUGS]},
     # what is left of the court's plaster bust (R303 b): one copy under 'N19/broken', at the foot point of its pedestal
     # and turned as the pedestal is (pipeline/blender/room.py, LOOSE, bust_pedestal). The court's own bodies stay in
     # the court's list; this is here because it is drawn as a copy and shown by its code, as the jar's shards are
     {'name': 'bust_broken', 'make': bust_broken, 'copies': True, 'place': [{'code': 'N19/broken', 'room': 'sculpture', 'x': 18.4, 'z': 34.8, 'y': 0.0, 'rot': -90.0}]},
-    # A TRIAL (R596; mail 1071): the mugs, a kind of its own with one place. It is the last of the list so that every
-    # shape above keeps its number, and with it its file byte for byte (a shape's place on the scan comes from its number)
+    # A TRIAL (R596; mail 1071): the mugs, a kind of its own with one place. It comes after every shape that was here
+    # before the trial, so that each of those keeps its number, and with it its file byte for byte (a shape's place on
+    # the scan comes from its number); and it comes before its own debris, added after it by R598, so that the mugs keep
+    # the number they had as the last of the list
     {'name': 'mugs', 'make': mugs, 'copies': True, 'place': [pl for pl in _stand('shatter') if pl['code'] in _MUGS]},
+    # A TRIAL (R598; mail 1073): what is left of the mugs, under '<code>/broken' as the jar's shards are; after the mugs,
+    # so that every shape above keeps its number
+    {'name': 'mugs_broken', 'make': mugs_broken, 'copies': True, 'place': [dict(pl, code=pl['code'] + '/broken') for pl in _stand('shatter') if pl['code'] in _MUGS]},
 ]
 
 # one owner a code (R596): a thing stands in one kind only, and what is left of it in one kind only. A door's two
 # leaves share their door's code, so the leaf is left out of the count.
 _codes = [pl['code'] for e in LOOSE if e['name'] != 'leaf' for pl in e['place']]
 if len(_codes) != len(set(_codes)) or sorted(pl['code'] for e in LOOSE if e['name'] in ('shatter', 'mugs') for pl in e['place']) != sorted(pl['code'] for pl in _stand('shatter')) \
-        or [pl['code'] for e in LOOSE if e['name'] == 'mugs' for pl in e['place']] != list(_MUGS):
+        or [pl['code'] for e in LOOSE if e['name'] == 'mugs' for pl in e['place']] != list(_MUGS) \
+        or [pl['code'] for e in LOOSE if e['name'] == 'mugs_broken' for pl in e['place']] != [q + '/broken' for q in _MUGS] \
+        or sorted(pl['code'] for e in LOOSE if e['name'] in ('shatter_broken', 'mugs_broken') for pl in e['place']) != sorted(pl['code'] + '/broken' for pl in _stand('shatter')):
     raise SystemExit('loose.py: a code stands in two kinds, or the jar and the mugs do not share out the things that shatter')
