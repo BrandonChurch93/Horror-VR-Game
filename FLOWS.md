@@ -9892,3 +9892,29 @@ Use the [office distraction regression](tools/lib/locker-distraction.mjs) from t
 On seed 3 the six endings repeat the [reported delays](kit/mail/lead-1070-locker-gaps.md#throwing-before-diving-into-cover). For 18 more landing times, the test repeats each throw outside, through a quick visit to cover and through a stay inside. It compares every step of the object's flight, the position passed to the night, the event, the landing cue and the noise. The guard must still take the same time to enter and leave. The corrected build must report a single impact even on the update that announces hiding or leaving.
 
 On seed 1 the test waits 64 game seconds from the office start, then follows the same walk under a normal patrol. Carry once, then throw on relative step 282 or 283 at each of two angles. Use the locker at 284 in all five cases. Expect the [same guard route but different Listener decisions](kit/mail/lead-1070-locker-gaps.md#what-the-listener-heard). An escape here means the Listener gave up before the test ended, not that the player reached dawn. The test checks simulated hearing, not the volume a player hears.
+
+## Throwing before the locker shuts
+
+Start at the Security office desk. Sneak up to the shelf when the pickup prompt appears, squeeze the grip on the hand without the flashlight and walk to the middle locker. Keep holding the grip and use the trigger at the handle to pull the door open. Push out again. The object should stay with you. The name says mugs but the current model is one jar.
+
+Repeat on a fresh night and release the grip in a throwing motion across the office just before pulling the handle. The jar should break on the floor even while you are going into hiding. Try a short throw and then a higher one. The Listener can hear the locker after the first impact. If both noises reach it together it may go to the louder landing instead. Do not treat a high throw as guaranteed protection. See [the matched chase and floor views](kit/mail/lead-1071-throw-and-hide.md#what-the-player-sees).
+
+### Replay the office chase
+
+The [rules test](tools/lib/locker-distraction.mjs) needs only the game and its usual dependencies. Run `node tools/lib/locker-distraction.mjs --corrected` at 17746868d24a2a05cd4ab08765e1429b439e9e01. Expect timing 7982ff29eb49b191b26d188614a17a310179725470558954e8ae4c3e93e717d5 and distraction 4f7e10a564aa69f761bdb79bc3a08fd277d25cc02044713bf59f05badbe38eea. To see the failure at 3d2447ede1b231378d92ad3fb608f03c1ddaab49 instead, use `--before` from a separate checkout of that revision. Do not run both modes on one revision.
+
+The following read-only checks use the original local recordings, not files shipped with the game. Run in Bash, one at a time in the exclusive slot. The older game modules are in shared452. Check the working game against tree 13c4212750522bc626f5cfc764f6d38604ff9679 for game inputs, with the six R595 test modules from the records commit. Do not point a writer at an existing recording.
+
+```sh
+W=out/work
+D=("$W"/carry453/carry-{left,right} "$W"/old453/toss-left "$W"/toss453/toss-left "$W"/outside453/outside-left)
+P=("$W"/arc453LowB/low "$W"/arc453High/high)
+node tools/lib/locker-carry-check.mjs "${D[@]}"
+node tools/lib/locker-carry-route.mjs "$W/shared452" . "${D[2]}" "${D[3]}"
+node tools/lib/locker-arc-check.mjs . "${D[3]}" "${P[@]}"
+node tools/lib/locker-carry-stills.mjs read "$W/proof363" "${D[@]}" "${P[@]}"
+```
+
+The [carry sampler](tools/lib/locker-carry-live.mjs) uses carry, toss and outside modes. The [pursuit sampler](tools/lib/locker-arc-live.mjs) uses low and high. Each needs the corresponding built game, a new destination and the exact game revision and tree recorded with that build. Capture in the original software browser for a matched comparison. Use separate destinations for the previous game and the corrected one. The first low run stopped before saving a complete record. Only LowB is part of the comparison.
+
+The [recording table](kit/mail/lead-1071-throw-and-hide.md#reproduction-record) lists the seven input hashes. Expected carry, sweep, pursuit and picture records respectively: f8c32530990cecb8c3eb696be3b244ba079c353d3edcd391c98f47277c5bd883, f28dd17c3f89b7c8012142c1080a3552c7cd04307e5cd3fa878456775e8da28a, 3bfc140b81e9578de58cf21adda5c7940d786fdd36fc1dd614537ed73ff764af, 3b0a2eb1b8c29560c3b3240b8695eb1ec9130fb545d96d7df69de92a6822e47e. The sweep replays rules only. The two swings are separate live emulated visits. Neither is a physical headset test.
