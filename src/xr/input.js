@@ -142,7 +142,9 @@ export function makeInput() {
           // the way the controller points: -z turned by its orientation
           const ax = -2 * (q.x * q.z + q.w * q.y), ay = -2 * (q.y * q.z - q.w * q.x), az = -(1 - 2 * (q.x * q.x + q.y * q.y));
           const g = grip ? grip.transform.position : p, o = grip ? grip.transform.orientation : q;
-          wish.hands[roleOf(src.handedness)] = { pos: [p.x, p.y, p.z], aim: [ax, ay, az], turn: [q.x, q.y, q.z, q.w], grip: [g.x, g.y, g.z], rot: [o.x, o.y, o.z, o.w] };
+          // (R568) gripLost: the controller has a grip space and no place of it is told at this picture, so `grip` above is the
+          // ray's place. A controller with no grip space: false, read as before. Asked only by a fault's buttons (fix.js, step).
+          wish.hands[roleOf(src.handedness)] = { pos: [p.x, p.y, p.z], aim: [ax, ay, az], turn: [q.x, q.y, q.z, q.w], grip: [g.x, g.y, g.z], rot: [o.x, o.y, o.z, o.w], gripLost: !!src.gripSpace && !grip };
         }
       }
     }
@@ -337,7 +339,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // a hand's turn in the world: the body's turn about the upright, then the grip's own
       const hy = Math.sin(s.yaw / 2), hw = Math.cos(s.yaw / 2), turned = (q) => [hw * q[0] + hy * q[2], hw * q[1] + hy * q[3], hw * q[2] - hy * q[0], hw * q[3] - hy * q[1]];
       // the hands in the world: the middle of each grip and its turn, and of the left the end of its first finger; and the head (a handset is held to the ear)
-      const hs = fix ? { left: L ? { grip: place(L.grip), tip: place(tipOf(L, hands.tip())), rot: turned(L.rot) } : null, right: R ? { grip: place(R.grip), rot: turned(R.rot) } : null, head: place([s.head.x, s.head.y, s.head.z]) } : null;
+      const hs = fix ? { left: L ? { grip: place(L.grip), tip: place(tipOf(L, hands.tip())), rot: turned(L.rot), gripLost: !!L.gripLost } : null, right: R ? { grip: place(R.grip), rot: turned(R.rot) } : null, head: place([s.head.x, s.head.y, s.head.z]) } : null;
       // A hiding spot is got into and out of by the hand on its edge (way.js): the game's one `use` is the hand having done what
       // the spot asks, and the trigger does nothing there. A hand that carries a thing takes the edge with its trigger. With no
       // left hand in the picture the trigger does it as before.

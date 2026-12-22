@@ -899,7 +899,10 @@ export function makeFix({ scene, game }) {
     if (!p) return false;
     // the buttons see the finger together: of two keys under one finger, the one it is nearer the middle of
     p.pressed = -1; let least = Infinity;
-    p.parts.forEach((t, i) => { if (t.kind !== 'button') return; button.feel(p, t, seen.left?.tip ?? null); if (t.on && t.fromRest >= F.in && t.side < least) { least = t.side; p.pressed = i; } });
+    // (R568) a left hand whose controller has a grip space with no place told (gripLost, input.js) presses no button: its
+    // tip is worked out from the ray's place, not the hand's (the lead, Dec 21, 2026: held 30 mm clear, read as 11 mm in,
+    // paid a quarter second). As with no hand: the count stops, the seconds worked are kept. All buttons: J5, J10, J11, J6, and J3's reset.
+    p.parts.forEach((t, i) => { if (t.kind !== 'button') return; button.feel(p, t, seen.left && !seen.left.gripLost ? seen.left.tip ?? null : null); if (t.on && t.fromRest >= F.in && t.side < least) { least = t.side; p.pressed = i; } });
     let use = false;
     p.parts.forEach((t, i) => { if (t.kind === 'button') return; const did = KINDS[t.kind].step(p, t, seen, flags, i === p.turn); if (i === p.turn) use = did; });
     if (p.parts[p.turn]?.kind === 'button') use = p.pressed === p.turn;
