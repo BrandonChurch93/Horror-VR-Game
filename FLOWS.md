@@ -9493,3 +9493,44 @@ node "$ROOT/tools/lib/sentry-exit-live.mjs" "$M" after "$A-$M" "$NEW-$M" "$G" "$
 ```
 
 Compare the recorded poses and outcomes, not only a digest: the absolute display clock can differ between sessions. Follow the [cloud GPU rule](kit/addenda/02-cloud-gpu.md) on a render failure. A change of renderer is a different comparison, not a substitute for the saved pixels.
+
+## Statue catch after the sentry box sprint
+
+R585 keeps the VR camera under the player's control. When the player looks up, the Statue now takes on that upward tilt as it lunges, instead of lifting its head a second time during the initial turn. Compare the [two-eye results](kit/mail/lead-1061-statue-return.md), [the previous push and release](#sentry-box-exit-in-both-eyes) and [the controller route](#from-the-sentry-box-to-the-security-office). The last warning and the catch are separate checks.
+
+### Play the two exits
+
+1. Follow the Night 1, seed 19 route with the flashlight in the right hand. Fix the Workshop controls and Armour hall keypad. In the sentry box, check the failed recorder on the tablet and lower it. Keep the flashlight off.
+2. Push the inner handle with the left grip, moving from 149 to 151 mm. Let go and sprint past the armour. On the recorded path the Statue hunts at 544.5 s and catches the guard at 545.5 s. Watch the top of each eye on the last stride and the first flash. Do not count a flash after contact as advance warning.
+3. Look for movement as the beam cuts out and a close head when it returns. The hit cue belongs to the end of the lunge. Check the cut to black and the report on the title screen. The two earlier repairs should still count.
+4. In a separate run, spend 36 more seconds inside the sentry box before the same push. Run past the cannon and across the court. Hold the recorder button until the light turns green. Check the restored view on Camera 4 and switch to Camera 5. This check ends in the office, not at dawn.
+
+### Verify the stored catch and escape
+
+Use the R585 game tree with its dependencies. ROOT contains the checks from the records commit and the retained, private recordings. The [reader](tools/lib/statue-return-live.mjs) follows exact file references from `lunge443` to `after442` and then `return439`. Keep the `-rush` and `-wait` folders for all three. Work from the game root with only one heavy check at a time. Choose a new output folder for P.
+
+```sh
+G=56f06c8e38633a698564ca41e527f3b6e8b6d6dc
+T=6ca0c8e9e959bb674f1bdc925e681e35252c1800
+A="$ROOT/out/work/lunge443"
+P="$ROOT/out/work/new-statue-plates"
+node "$ROOT/tools/lib/statue-return-check.mjs" "$A" "$G" "$T"
+# From ROOT, where the older recordings are kept:
+node tools/lib/statue-return-contrast.mjs "$A"
+node tools/lib/statue-return-stills.mjs "$A" write "$P"
+node tools/lib/statue-return-stills.mjs "$A" read "$P"
+node tools/lib/statue-return-sweep.mjs
+```
+
+The [route comparison](tools/lib/statue-return-check.mjs) produced `Verified Statue return both 4f2eac4b8e2509f3ab8cd7aff8bc7724748ab0261ae7e3bbd1939ba2cd526802`. It checks the traces against the original controls, the six simulated outcomes, both eyes and the game tree. The [pixel check](tools/lib/statue-return-pixels.mjs) keeps a missing head distinct from a weak signal or the tablet's refresh. The [independent count](tools/lib/statue-return-contrast.mjs) produced `Independent head contrast 519be6c3fe66310f7e6a11d0c409b0a6da16f036e8c0def5c0e1b5b6ca2dbd19`. It counts complete four-pixel squares inside the projected head without using the first reader. The [tilt sweep](tools/lib/statue-return-sweep.mjs) uses a rigid test object. The [picture writer](tools/lib/statue-return-stills.mjs) uses the normal eye images, not the omission tests.
+
+### If a Statue visit is lost
+
+Do not rerun an intact visit. From the original game tree, use the same comparison renderer, an exclusive `xrLunge` slot and an unused prefix NEW under `$ROOT/out/work`. Set M to `rush` or `wait`. Keep both earlier versions available for comparison.
+
+```sh
+node "$ROOT/tools/lib/statue-return-live.mjs" plan "$NEW" "$G" "$T"
+node "$ROOT/tools/lib/statue-return-live.mjs" "$M" "$NEW" "$G" "$T"
+```
+
+Do not overwrite an existing record or use a redraw with the creature removed as a gameplay view. Compare recorded actions and relative timings rather than relying on a new file hash. A different display clock at startup can change that hash. Use the [cloud GPU rule](kit/addenda/02-cloud-gpu.md) for a failed render or work needing a card, without replacing the software baseline.
