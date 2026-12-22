@@ -9185,3 +9185,46 @@ node tools/lib/scaffold-xr-check.mjs out/work/new-scaffold mixed
 ```
 
 Select quiet, rush or mixed. Run a single visit at a time. A new visit has its own receipt. Check all three together for the matched start and patrol. The repeated recording omits only the main canvas draws of packets 3 through 207; the original arrival, the live exit and all saved pictures remain available. No hardware speed, real tracking or full-rate video claim follows from those samples.
+
+## From the Workshop to the trolley
+
+R578. [Sprinting and sneaking to the same hiding place](kit/mail/lead-1054-trolley.md). This continues the mixed route in [the Workshop test](#from-the-scaffold-to-the-workshop). Start from the title each time. Do not load a position, set a patrol target or unlock a hiding place. The closed spray booth is part of this night.
+
+### Take the same path at two speeds
+
+Use the original game history, installed lockfile dependencies, the comparison Chromium and its original renderer. This first command checks the game tree. The next runs just the [controller plan](tools/lib/trolley-xr-route.mjs) through the [independent movement model](tools/lib/trolley-xr-play.mjs), without pictures.
+
+```sh
+git diff --exit-code 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab -- src config data public index.html package.json package-lock.json vite.config.js
+node tools/lib/trolley-xr-route.mjs
+```
+
+1. Repeat the first 383 input packets from the Workshop success. Lower Camera 1. Keep the flashlight on in the right hand. Turn with the stick, clear the worktable and the paint tins, and leave through the Workshop door into the Service corridor.
+2. Turn west and aim for the trolley under the dust sheet. For rush, push the stick fully, click to sprint and click again after the stationary turn. For quiet, keep the tilt at half without clicking. Neither route steers from the current position of a creature.
+3. If still alive, centre the stick, turn toward the trolley, crouch and look down. Close the left glove 160 mm short and move it to the grip without releasing. Let go, then squeeze in place. With the guard hidden, check Camera 1 before and after the next fault. Lower the tablet.
+
+### Verify the two trolley visits
+
+Use a single exclusive slot. V is the common prefix of two local recording folders. Supply an unused output directory for the first picture pass and that same directory for the second.
+
+```sh
+V="$PWD/out/work/trolley436"
+node tools/lib/trolley-xr-check.mjs "$V"
+node tools/lib/trolley-xr-stills.mjs "$V" write out/work/new-trolley-sheets
+node tools/lib/trolley-xr-stills.mjs "$V" read out/work/new-trolley-sheets
+```
+
+Expected from this archive: `Verified trolley XR 7c92370899dea5428bc3b81214eb8a3c1c489eccc1be57ab218dcb8e308fc42a`. The [checker](tools/lib/trolley-xr-check.mjs) rebuilds the game package, replays the original controller stream, checks the previous repair, compares the two paths at equal distances and checks the guard, hands and three creatures against the recordings. Separate the earlier pass of the trolley on the way to the Workshop from its focus on the return. Check three independent signals: the movement step with focus, the first saved prompt, and a fresh grip. Only the last can request entry.
+
+Hearing uses the previous position of the Listener. Contact uses its position after movement. The picture uses a separate interpolated position. The shortest direct distance while hidden and the shortest walkable path occur on different updates. For tablet range, use the hiding node and the Lamplighter's position before it moves. Compare both eyes with the ordinary view restored before treating a difference as visible. A projected head, a music request, a black frame or a lunge is not proof of a visible warning. The [JPGs](tools/lib/trolley-xr-stills.mjs) use the original view only.
+
+### Record only if a trolley visit is missing
+
+Run [the recorder](tools/lib/trolley-xr-live.mjs) once per missing visit, one browser at a time. An exclusive xrTrolley job must own `out/work/slot.lock/who.txt`. Select rush or quiet. Example for a missing quiet visit, not an instruction to overwrite the archive:
+
+```sh
+node tools/lib/trolley-xr-live.mjs quiet out/work/new-trolley-quiet
+node tools/lib/trolley-xr-check.mjs out/work/new-trolley quiet
+```
+
+Keep every new receipt separately. Run the checker with just the prefix to compare both routes. In this replay only the main canvas draws for repeated packets 3 through 381 are omitted. All inputs, body and rules updates, camera targets, the end of the repair, both new routes and every saved eye pair retain their original order. The pictures are samples, not a continuous video or a physical Quest test.

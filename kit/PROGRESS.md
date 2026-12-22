@@ -387,6 +387,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 22, 12:24:00 AM MT, status 345, job 435. Left: signed-out Quest access, museum and creatures, hands, hiding and visibility, quality, sound, trailer and portfolio. PREDICTED finish UNKNOWN. MEASURED: [from the scaffold to the Workshop](mail/lead-1053-scaffold.md). The Listener caught the sprint at 149.75 s and the sneak at 191.50 s. Walking to the mounted knight before sneaking got the guard past the patrol. A left-hand reset and wrist turn cleared the climate fault at 222.75 s. Alive at 224.75 s, not dawn. Same game, emulated Quest only.
 
+- Dec 22, 12:56:19 AM MT, status 346, job 436. Left: signed-out Quest access, museum, creatures, hands and visibility, quality, sound, trailer and portfolio. PREDICTED finish UNKNOWN. MEASURED: [from the Workshop to the trolley](mail/lead-1054-trolley.md). After the first repair the Listener caught the sprint at 232.25 s. The sneak got past its patrol, into hiding at 249 s and to the Armour hall warning at 285.25 s. Alive under the trolley at 286.50 s. Emulated VR, same game. Not a dawn or hardware result.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -1535,6 +1537,13 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - Dec 22, job 435. MEASURED: [1074–1077](mail/lead-1053-scaffold.md#what-the-player-sees), four 1280 × 2100 JPGs. Camera 1 and the grip to get out, the sprint and the lunge, the quiet crossing and catch, the reset and the return of Camera 1. Original 640 × 640 eyes side by side, no exposure change. Checked all twelve rows at full size before sending. Verified the decoded copies after attachment. Assembly e7ee28426e9c453e43a1aa62a8bcf0572658cf3f55361f78c484384a02fca6ea.
 - MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) attached and verified. Previous silent desktop night, not these routes. 26 s, 780 frames, 960 × 540, 30 fps. Flashing lights 13–14.5 s. Signed copy ea3218f264c5ea8b8a2c265d866ba4c863ec58350a9c56241ae23c49498864a5, receipt 845284c2b3883bd9181dc7614158f15cce3d126f5ffde5944d0b5b996cfd936e.
 
+- Dec 22, job 436. MEASURED: [Horror VR Game - 1078 - Listener stand-in closing in on the sprint to the trolley in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201078%20-%20Listener%20stand-in%20closing%20in%20on%20the%20sprint%20to%20the%20trolley%20in%20emulated%20VR%20-%201280x2100.jpg). 244,077 bytes. SHA-256 a325edf2fbd5e61bca76c514d2adfbc5b963d88f85edfca89c8f038eb568635b.
+- Dec 22, job 436. MEASURED: [Horror VR Game - 1079 - Sneaking past the Listener stand-in at the Workshop doorway in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201079%20-%20Sneaking%20past%20the%20Listener%20stand-in%20at%20the%20Workshop%20doorway%20in%20emulated%20VR%20-%201280x2100.jpg). 221,144 bytes. SHA-256 445751f3e5ae65fab2f60e88d55aefa14099489555c3bd1f3bf4054fe82d63f3.
+- Dec 22, job 436. MEASURED: [Horror VR Game - 1080 - Missing the trolley grip and squeezing again with the left glove in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201080%20-%20Missing%20the%20trolley%20grip%20and%20squeezing%20again%20with%20the%20left%20glove%20in%20emulated%20VR%20-%201280x2100.jpg). 224,804 bytes. SHA-256 db53dee5e54c7d19b9c37e3b05bf6c26b29d19aaa57d1a3ce1ecbcb51e8b6197.
+- Dec 22, job 436. MEASURED: [Horror VR Game - 1081 - View from under the trolley and the Armour hall motion sensor alert in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201081%20-%20View%20from%20under%20the%20trolley%20and%20the%20Armour%20hall%20motion%20sensor%20alert%20in%20emulated%20VR%20-%201280x2100.jpg). 231,843 bytes. SHA-256 6df1b1dd68b0d3880336b3fa0d2b077895c3389ce0ff71cf0ba4de8786772358.
+- Dec 22, job 436. MEASURED: [1078–1081](mail/lead-1054-trolley.md#what-the-player-sees), four 1280 × 2100 JPGs. Sprint, Workshop doorway, trolley grip and motion sensor warning. Twelve original pairs at 640 × 640 per eye with labels outside. Viewed each full JPG before attachment and verified the decoded copies afterwards. Assembly 6ecbde6e2099376ecf52b4157548e05e50c598d8504659b77a63ca8d16c5f7c3.
+- MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) attached and verified. Previous silent desktop night, not the trolley run. 26 s, 780 frames, 960 × 540, 30 fps. Flashing lights 13–14.5 s. Signed copy 8e163165e68eae33f9a46101f8782d12786b6cd9e56362c83f14cdd656a7e227, receipt c17a6ae3877c88265855124385e2a77ce936cc0809b7b6abed823350b592f65c.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -1901,6 +1910,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 
 - Dec 22, status 345. MEASURED: 435markStatus at 12:24:00 AM MT. Round 3 set aside. Quality paused while building the playable game. 3.038 of 36 hours used, 32.962 left. Sculpture court 4/10, lowest and only scored unit of 30. No new score, extension or quality check.
 
+- Dec 22, status 346. MEASURED: 436markStatus at 12:56:19 AM MT. Quality paused for the playable build. Round 3 set aside. Used 3.038 of 36 hours, 32.962 left. Sculpture court 4/10, lowest and only scored unit of 30. No new score or review due.
+
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
@@ -2078,6 +2089,8 @@ Dec 21, job 433. Phase 0 complete. Phase 1 deferred, darkness level 3 provisiona
 Dec 21, job 434. Phase 0 done. Phase 1 set aside with level 3 provisional. Phase 2 remains 16/17 pending signed-out Quest access. Rough Phases 3–5 continue. [R576](mail/lead-1052-court.md#what-made-the-difference) is a Phase 5 check of stick movement, the Listener and the sheeted scaffold grip, not a new runtime. R577 next. No gate, freeze, deployment or review.
 
 Dec 22, job 435. Phase 0 done. Phase 1 set aside with darkness level 3 provisional. Phase 2 remains 16/17 pending signed-out Quest access. Rough Phases 3–5 continue. [R577](mail/lead-1053-scaffold.md#the-three-routes) checks a continuous Phase 5 route from the office through hiding to a repair. Same game. No phase gate, quality restart, deployment or freeze.
+
+Dec 22, job 436. Phase 0 done. Phase 1 set aside with darkness 3 provisional. Phase 2 at 16/17 pending a signed-out Quest link. Rough Phases 3–5 continue. [R578](mail/lead-1054-trolley.md#one-path-two-outcomes) verifies a continuous Phase 5 route to a second hiding place and the next fault. No phase gate, quality restart, deployment or freeze.
 
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
@@ -2329,6 +2342,8 @@ Dec 17, 294. The quality passes for hands, tablet and title have not begun. Roug
 none yet
 
 ## Sound
+
+- Dec 22, job 436. MEASURED: both recordings had sound output off. [Checked the requests for steps, music, breathing, pursuit, impact, the Lamplighter wake and J6](mail/lead-1054-trolley.md#what-the-listener-heard), not their audibility. [R551](mail/lead-1041-pipe.md#what-the-audio-engine-scheduled) and QA 14 stay open. Horror ElevenLabs 0/0. No Poker allowance transferred.
 
 - Dec 22, job 435. MEASURED: all three visits ran with sound output disabled. [Checked near-music requests, hunt, catch and repair cues](mail/lead-1053-scaffold.md#the-three-routes), not actual audibility. [R551](mail/lead-1041-pipe.md#what-the-audio-engine-scheduled) and QA 14 remain open. Horror ElevenLabs 0/0. No Poker allowance transferred.
 
@@ -2670,6 +2685,10 @@ none yet
 - Dec 18, 298. MEASURED: ElevenLabs 0 credits used of 0 authorized. No call, generation, mixing, film render or claim of hearing. The six-second J4 job still has loud=true; that is data, not a listening test.
 
 ## Workspace record
+
+- Dec 22, job 436. MEASURED: checked 435's 56 starts through the status tick plus records, commit and push, then GitHub history and all 23 approved references. Lowest sample through 436markStatus 2,119,776 KiB. Keep above 2,101,248 KiB during work and above 2,117,696 KiB before a browser with room for all new output. Preserve the six unrelated JSONs, original evidence, shared inodes, controls, accept301, clean311-a, vault423, frozen432/434/435 and recovery catalogues. Never write through a shared file.
+- MEASURED: 436recordsPlan/Store/Check packed 30 pushed document and tree objects. Verified the loose and packed versions and read all objects back after releasing only duplicate loose storage. Observed change +2,527,232 bytes. Receipt packdocs436.json e94bd6c3eddd0f008cb8d8ef16e967261f4d8825b671a05bd996bb593df33169. No change to refs or history.
+- MEASURED: 436dryPlan/Store/Check saved 13 obsolete standalone staging indexes, 9,234,189 original bytes as 185,744 bytes. Recovered 9,020 KiB at storage. Verified every file and path list. No active Git index in this set. Archive out/work/dry436/staging.xz 1996fd5b8f55173dcebdffbfa50d3415b4fa030aa8c582fd7ab3aac8cd6b2646, catalogue 032ae0c780c384f2e727ed1d35879dd229eac8c1b38dcbccebb43233409ec77f. If needed, under the exclusive slot restore only a listed missing index with node out/work/dry436.mjs restore 032ae0c780c384f2e727ed1d35879dd229eac8c1b38dcbccebb43233409ec77f out/work/NAME.index. Keep the script, catalogue and archive together.
 
 - Dec 22, job 435. MEASURED: rechecked the previous build, paths and receipts, the game and all 23 approved references. Lowest sample through 435markStatus 2,120,288 KiB. Guard above 2,101,248 KiB throughout, above 2,117,696 KiB before a browser, plus room for new output. Keep all six unrelated out/*.json files alone. Preserve earlier evidence, shared copies and recovery catalogues. No writes through shared inodes.
 - MEASURED: frozen435.json.gz aa33d235da6b0aea4ae14bceee8c244e42f62ecf43568053997c0806bb5970f3. In the inactive QA trees pin425, trial425, lab426, trial428 and trial429, verified 5,065 files in 1,024 sets against their own pushed blobs. Kept the paths and shared 4,041 identical copies, 47,556 KiB of duplicate allocation. Rechecked hashes and links. To reuse one for writes first restore it under the exclusive slot with node out/work/retired435.mjs restore aa33d235da6b0aea4ae14bceee8c244e42f62ecf43568053997c0806bb5970f3 NAME. Restore any earlier shared files separately by their own catalogue. Do not detach or delete the original recordings.
@@ -3218,6 +3237,8 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 - Dec 18, 300. MEASURED: reserve strictly above 2,097,152 KiB at each slot start (out/work/jobs300.log). 300detach separated writable checks from the earlier trial. 300cold shared 77 byte-identical inactive local QA/data copies only, 41 groups of 118 files, 34,805,116 duplicate bytes. Rechecked every hash, size and inode. Never edit a linked copy in place. Preserve out/work/dormant300.json SHA-256 21a418271c10fee7f67429535bce340012f893ef9c6a9297928b255d02df239f and dormant300.mjs check/split. 300recover preserved 15 inactive inspection strips from five source sets, 5,187,979 original bytes, checked recovery; keep cacheviews209.mjs and cacheviews209/index.json SHA-256 98b51c5052d7993f2f84b7896367aec4e7b5c479fa62da346c32f6583966f7dd. Retain originals, git trees and all earlier recovery records.
 
 ## Tool record
+
+- Dec 22, job 436. MEASURED: [replay](../FLOWS.md#from-the-workshop-to-the-trolley) and [record](mail/lead-1054-trolley.md#reproduction-record). Chromium 159.0.8154.6, ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver). Game script d9e7c13cc37b75ce38cc4ad680a2f07c0ca56df86a8dd2978486629effd92fce, package manifest 0b561d0489e38446cbd69f6a09d8fd7f279d87ddc7684caa58ae767e8c9f9cb2. Matched visits 7c92370899dea5428bc3b81214eb8a3c1c489eccc1be57ab218dcb8e308fc42a. Separate movement and pixel read ed368b2ebbb30a893871571bba1b621675e9162071c49d11d837b67e787a32c5. Evidence 82d39eb41346970db773f35dd12216cf5146ed13f24a20505c9fb5fe9a269b1d. Preserved original comparison renderer. No rendering failure. Use [cloud GPU for failed rendering and new work that needs it](addenda/02-cloud-gpu.md). UNKNOWN: physical Quest performance and comfort.
 
 - Dec 22, job 435. MEASURED: [replay](../FLOWS.md#from-the-scaffold-to-the-workshop) and [record](mail/lead-1053-scaffold.md#reproduction-record). Chromium 159.0.8154.6, ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver). Game script d9e7c13cc37b75ce38cc4ad680a2f07c0ca56df86a8dd2978486629effd92fce, package manifest 0b561d0489e38446cbd69f6a09d8fd7f279d87ddc7684caa58ae767e8c9f9cb2, three-route check ed44834b08b8244d05f9a2ce4cea0087fc124ad3f3e67354ca8261c403ebbc91, evidence 8d0b5286afb3f74c122f46545b38f4b8f92bb9fc542fc72c93bf377f4b7a3135. One original software renderer at a time, no rendering failure. Keep [cloud GPU for failed rendering and new work that needs it](addenda/02-cloud-gpu.md). UNKNOWN: physical Quest performance and comfort.
 
@@ -3779,6 +3800,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 22, job 436. Keep the catch, missed grip, one successful entry, blackout and alarm. Check both paths at equal distance. Distinguish the rules position, the smoothed figure in the image, and how many pixels of its projected head actually change in each eye. Count the return to H9 separately from the inbound pass. No new light, pose, patrol, door, speed, timing, control or rule. Focus, a recorded prompt and a successful grip are three different events.
 
 - Dec 22, job 435. Keep both catches and the successful repair from the same controller history. Record hearing before creature movement and contact after. Count a single hide exit separately from continuous hand contact at the repair. Do not call the sprint a visible warning on the strength of a whole-body grid or the lunge. No changes to the light, enemy, spawn, navigation, clock, hands or rules.
 
@@ -4384,6 +4407,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 none
 
 ## Open items
+
+- Dec 22, job 436. [R579](mail/lead-1054-trolley.md#next-playable-step) uses this survivor. Keep the [earlier sprint without a demonstrated warning](mail/lead-1053-scaffold.md#both-eyes), [entry fade and bucket](mail/lead-1052-court.md#both-eyes), hand and visibility issues open. The new sprint is a different crossing. Not a fix for the earlier one.
 
 - Dec 22, job 435. [R578](mail/lead-1053-scaffold.md#next-playable-step). Keep the missed warning on the sprint, the [sheet and entry fade](mail/lead-1052-court.md#both-eyes), N18 path check, earlier visibility and hand issues open. No new publication, quality restart or added scope.
 
@@ -5017,6 +5042,8 @@ none
 
 ## Review items not done
 
+- Dec 22, job 436. No fresh reviewer or physical headset run. UNKNOWN: reaction time, comfort during the cut, controller feel, live sound and real Quest performance. Signed-out Quest access remains separate main-chat work. No Phase 7 or quality review due.
+
 - Dec 22, job 435. MEASURED: no fresh reviewer or hardware check this run. UNKNOWN: whether a person spots the Listener in time, hand feel, comfort, player sound and real Quest performance. Signed-out Quest access stays a separate main-chat task. No Phase 7 or quality review due.
 
 - Dec 21, job 434. [Recorded emulation](mail/lead-1052-court.md#both-eyes) is not human play, an art judgement or hardware testing. The Listener and the sliding sheet still use stand-ins. No fresh review, acceptance of a creature, quality check, full gauntlet, deployment or film review.
@@ -5188,6 +5215,20 @@ The Quest playtest is approved. The first public address still needs its name. L
 - Asked Dec 14 in the hundred-and-sixth status (headed 7:47 AM MT), new, and waiting on him: whether the picture sets of the Statue and the Lamplighter for their 3D models (pictures 277 and 278; drafts under `references/drafts/phase4/`, made in the build from his approved pictures, not approved) are right for making the meshes, yes or what to change. The set of the Listener follows as picture 279 with the hundred-and-seventh status, and one question of its maker goes with it: which approved picture is the mouth of the Listener at rest, A, L7-C, as the set has it, or B, L7-A; A stands unless he says B. Decided by the lead and told, not asked (the mail numbered 224 to the creature builder, Dec 14): the sets stay in portrait format; the item L14 of the Listener stays open in its back view and is checked on the mesh; one retake of the side view of the Statue and of the Lamplighter, so that the three views of a set agree in how the arms are held, after which their sheets are sent again; the two retakes came at 8:06 AM MT, Dec 14, as creatures-04, which waits for the next chain: by the builder, STATED, the retake of the Statue agrees and is kept, and its sheet, made again as v2, goes to him as picture 281 in place of picture 277 with the hundred-and-seventh status, while the retake of the Lamplighter does not agree, so its first take and its sheet, picture 278, stay. No mesh, no download and no paid call is made before his word on the sets. Standing beside it, unchanged: Tripo Studio or the fallback for the meshes; his yes to a public address for the game, which holds step 17, the last of Phase 2; the ElevenLabs cap. (Written 8:10 AM MT, Dec 14, with the records rec159.)
 
 ## Running jobs
+
+- Dec 22, job 436, Mountain Time. MEASURED: 43 timed jobs through 436markStatus. Paired by ID in jobs436.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,119,776 KiB. Exit 0 unless shown. Only one renderer at a time.
+- 436prior Dec 22 12:36:33 AM–12:36:37 AM (1 min); 436recordsPlan Dec 22 12:36:40 AM–12:36:42 AM (1 min); 436recordsStore Dec 22 12:36:46 AM–12:36:50 AM (1 min); 436recordsCheck Dec 22 12:36:51 AM–12:36:53 AM (1 min).
+- 436handPlan Dec 22 12:37:18 AM–12:37:20 AM (1 min), exit 1; 436coverPlan Dec 22 12:37:26 AM–12:37:30 AM (1 min); 436sightPlan Dec 22 12:37:36 AM–12:37:40 AM (1 min); 436markPlan Dec 22 12:38:02 AM–12:38:06 AM (1 min).
+- 436platePlan Dec 22 12:38:12 AM–12:38:14 AM (1 min); 436xrTrolleyRush Dec 22 12:38:14 AM–12:42:59 AM (11 min); 436copies Dec 22 12:38:27 AM–12:38:29 AM (1 min), exit 1; 436trialScope Dec 22 12:38:33 AM–12:38:39 AM (1 min).
+- 436previewReady Dec 22 12:39:22 AM–12:39:28 AM (1 min); 436previewSigned Dec 22 12:39:36 AM–12:39:40 AM (1 min); 436prefixKey Dec 22 12:39:47 AM–12:39:54 AM (1 min); 436dryPlan Dec 22 12:43:00 AM–12:43:04 AM (1 min).
+- 436dryStore Dec 22 12:43:06 AM–12:43:08 AM (1 min); 436dryCheck Dec 22 12:43:08 AM–12:43:10 AM (1 min); 436xrTrolleyQuiet Dec 22 12:43:12 AM–12:52:24 AM (13 min); 436rushRead Dec 22 12:43:15 AM–12:43:19 AM (1 min).
+- 436beforeHit Dec 22 12:43:26 AM–12:43:35 AM (1 min); 436sprintGrip Dec 22 12:44:10 AM–12:44:17 AM (1 min); 436sprintView Dec 22 12:45:57 AM–12:46:03 AM (1 min); 436labels Dec 22 12:46:54 AM–12:47:00 AM (1 min).
+- 436runInput Dec 22 12:48:31 AM–12:48:33 AM (1 min); 436sprintContract Dec 22 12:51:11 AM–12:51:15 AM (1 min); 436quietRead Dec 22 12:52:25 AM–12:52:27 AM (1 min); 436matchedTrolley Dec 22 12:52:29 AM–12:52:35 AM (2 min), exit 1.
+- 436arrivalTimes Dec 22 12:52:43 AM–12:52:51 AM (2 min); 436protection Dec 22 12:53:04 AM–12:53:06 AM (1 min); 436hiddenRange Dec 22 12:53:15 AM–12:53:18 AM (1 min); 436departure Dec 22 12:53:50 AM–12:53:54 AM (1 min).
+- 436matchedFinal Dec 22 12:53:58 AM–12:54:08 AM (2 min); 436separationCheck Dec 22 12:54:12 AM–12:54:14 AM (2 min); 436textFit Dec 22 12:54:18 AM–12:54:20 AM (1 min); 436eyes Dec 22 12:54:24 AM–12:54:28 AM (2 min).
+- 436verifiedPlates Dec 22 12:54:28 AM–12:54:32 AM (2 min); 436rows Dec 22 12:54:35 AM–12:54:39 AM (1 min); 436copy Dec 22 12:54:40 AM–12:54:44 AM (1 min); 436signedEyes Dec 22 12:55:21 AM–12:55:25 AM (1 min).
+- 436recordPlan Dec 22 12:55:58 AM–12:56:00 AM (1 min); 436seal Dec 22 12:56:07 AM–12:56:15 AM (2 min); 436markStatus Dec 22 12:56:19 AM–12:56:21 AM (1 min).
+- MEASURED: renderer jobs 436xrTrolleyRush 278 s, 436xrTrolleyQuiet 538 s. No overlapping renderer. Later receipts are in jobs436.log. Check them next run.
 
 - Dec 22, job 435, Mountain Time. MEASURED: 56 timed jobs through 435markStatus. Paired by ID in jobs435.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,120,288 KiB. Exit 0 unless shown. Only one renderer at a time.
 - 435prior Dec 21 11:51:39 PM–11:51:43 PM (1 min); 435manifest Dec 21 11:51:43 PM–11:51:45 PM (1 min); 435inventory Dec 21 11:51:50 PM–11:51:52 PM (1 min); 435frozenPlan Dec 21 11:52:07 PM–11:52:22 PM (2 min).
@@ -8067,6 +8108,8 @@ The Quest playtest is approved. The first public address still needs its name. L
 
 ## Running agents
 
+- Dec 22, job 436. No active helper. The cast and night builders stayed parked. Lead ran the two-route integration, evidence checks and handoff. Model and reasoning settings untouched.
+
 - Dec 22, job 435. No active helper. Kept the cast and night builders parked. Lead ran the route integration, checks and handoff. No change to model or reasoning settings.
 
 - Dec 21, job 434. Lead only for this QA step. No helper, quality team or fresh reviewer started. No owner game files changed.
@@ -8651,6 +8694,11 @@ The Quest playtest is approved. The first public address still needs its name. L
 none
 
 ## QA results
+
+- Dec 22, job 436. MEASURED: [one path, two outcomes](mail/lead-1054-trolley.md#one-path-two-outcomes). Both title starts matched all 383 prior input packets and 900 callbacks through 224.75 s. Same guard, same Workshop repair at 222.75, same torch and initial patrol. Matched 268 running positions to every fourth sneaking step. The Listener heard the sprint at 229.75 and caught the guard on step 13936 at 232.25. On the return, H9 got focus 12 steps before contact, first recorded prompt one step before, no grip taken. The first recorded lunge was six steps later. Black at 85 and 120, title at 180 and 240.
+- MEASURED: [the other approach](mail/lead-1054-trolley.md#what-the-listener-heard). Nearest sneaking noise at 240.25 s was 2.562 m along the walkable path before the Listener moved. Hearing limit 2.5 m. No new hunt. [One deliberate squeeze](mail/lead-1054-trolley.md#taking-the-edge) at 14861, entry at 247.75, hidden at 249, Lamplighter awake at 270. [Camera 1](mail/lead-1054-trolley.md#from-under-the-trolley) clear at 285, J6 Armour hall motion sensor at 285.25. Tablet lowered, still hidden and alive at 286.50. J6 not fixed.
+- MEASURED: first hidden step 14941 still lit, automatic shutoff on the next input, visible state off at 14955 and rules off at 249.25 s. Shortest direct Listener distance to the hiding node 2.941 m at 274.25 s, shortest path 3.114 m at 274.5 s. Lamplighter at least 15.945 m away on 8 tablet updates, outside the 14 m range.
+- MEASURED: [both eyes](mail/lead-1054-trolley.md#both-eyes). On the sprint no Listener pixels at 13906 despite head projection. A head change and grid pass in each eye 15 steps and one step before contact. No continuous warning claim. [Two recordings](mail/lead-1054-trolley.md#reproduction-record): 922 packets, 31,128 movement steps, 2,077 rule callbacks, 36 stereo samples, 100 picture draws, 32 comparisons, 242 local replies. No failed or blocked requests or page errors. 59 altered copies rejected.
 
 - Dec 22, job 435. MEASURED: [H13 exit](mail/lead-1053-scaffold.md#one-exit). Matched the prior 209 packets and 583 rule callbacks. Read the Workshop alarm at 146.25 s. A 149 mm slide did not issue a request; a 151 mm pull reached the 150 mm stop and issued one. Held for another step without a repeat. Left cover by 147.75. All three visits matched through 242 packets and 595 callbacks at 148.50.
 - MEASURED: [three stick routes](mail/lead-1053-scaffold.md#the-three-routes). The Listener heard the run at 148.75 s and the sneak at 191.25 s. Caught at 149.75 and 191.50. The first saved lunges were 3 and 37 steps after contact, not contact itself. Black at sampled steps 85 and 120, title at 180 and 240. Walking the first 13.2 m before sneaking reached the same lane 6.6 s sooner. The Listener heard none of the footsteps on this continuation.
@@ -9753,6 +9801,9 @@ none
 
 ## Failed QA items
 
+- Dec 22, job 436. MEASURED: [the doorway](mail/lead-1054-trolley.md#both-eyes). At 13906 the rules had the Listener just inside the corridor, but the drawn base was still behind the Great Hall wall. The sight line to that base missed the opening by 1.014 m. No response to removing the figure in either eye. The light-switch text crossed the patrol in 1079. Keep the narrow warning and the black entry views at 14866, 14901 and 14940 open for a real player. On the quiet approach the H9 prompt board exceeded both eye bounds at 14784 and 14814, not at the grip. Bounds alone cannot establish missing letters.
+- MEASURED: nonzero receipts 436handPlan (1), 436copies (1), 436matchedTrolley (1). The first control plan reused a label, corrected before the visits. A general inactive checkout census expected a push URL. Restricted the scan to the intended trial trees and left those checkouts alone. The first comparison used H9 focus on the inbound trip, 11765–11862. The corrected checker requires a distinct return focus after the repair, at 13924 or 14689. No rendering retry or replacement recording.
+
 - Dec 22, job 435. MEASURED: [sprint at 149.50 s](mail/lead-1053-scaffold.md#both-eyes). The figure changed 52 left and 40 right grid squares at the edge, with no projected head pixels in either eye. The first saved catch picture came later. No proven warning. Keep the failure, not just the lunge.
 - MEASURED: 435edgePlan (1), 435planTrace (1), 435mixedRead (1), 435mixedPanel (1), 435audibleTrace (1), 435quietControls (1), 435matchedCross (1). Keep the first plans, raw visits and reader failures. The early planner repeated a label and the first pose check treated the torch ray as the hand grip. Arrival at step 13007 was a sneak, not a stop. The stick centred by 13020. Camera 1 refreshed between held pictures at step 13457. Verified the refresh separately and excluded that sample from Listener counts. The first cover reader assumed a single list. 435exitsOpen read the actual open and shut lists. No replacement recording or change to the game.
 - MEASURED: the re-entry prompt board extended past an eye edge at steps 8899, 8911 and 8912. This bounds test does not tell whether any letters were cut. The two saved sprint views at 8911 and 8912 show all the words. No verdict for unsaved pictures.
@@ -10792,7 +10843,11 @@ none
 
 - Dec 22, 12:24:00 AM MT, status 345. Left: signed-out Quest, museum, creatures, visibility and hands, quality, sound, trailer and portfolio. PREDICTED finish UNKNOWN. MEASURED: two catches, one successful Workshop repair after hiding. Emulated VR, pictures 1074–1077. Unchanged desktop Preview 06. Game unchanged. ElevenLabs 0/0. No new decision, phase end or blocker. Build keeps running.
 
+- Dec 22, 12:56:19 AM MT, status 346. Left: signed-out Quest, museum, creatures, hands and visibility, quality, sound, trailer and portfolio. PREDICTED finish UNKNOWN. MEASURED: sprint caught before the grip, quiet route under the trolley to the next alert. Emulated VR pictures 1078–1081, unchanged desktop Preview 06. Game unchanged. Horror ElevenLabs 0/0. No new decision, phase end or blocker. Build keeps running.
+
 ## Push log
+
+- Dec 22, job 436. MEASURED: base fdf6355a4158d12b2e82d73c13dfbb55be282420, unchanged game 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab, tree f9e332d4102893298fee460a1eabf8be7ea01058. Records 377: five QA scripts, four JPGs, report, replay guide, ledger, requests and clock. Verify 14 staged paths, sizes and gate. Fetch, merge fast-forward only and push build only. Verify GitHub parents, messages, trailers, paths and trees against rec377.base, rec377.tree, rec377.paths and rec377.pushed.
 
 - Dec 22, job 435. MEASURED: base f037cc0fcf7d48475dfcb80456f0ff1c64eca8bf, unchanged game 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab, tree f9e332d4102893298fee460a1eabf8be7ea01058. Records 376: four QA scripts, four JPGs, report, replay guide, ledger, requests and clock. Check 13 paths, sizes and gate. Fetch and fast-forward only, push build only. Check GitHub parents, messages, trailers, paths and trees against rec376.base, rec376.tree, rec376.paths and rec376.pushed.
 
@@ -12007,3 +12062,7 @@ none
 - Dec 22, job 435, lead 1053, status 345. First timed receipt Dec 21 at 11:51:39 PM MT. Status tick Dec 22 at 12:24:00 AM MT. Re-reads through 2109 at tick. Approved 23/23. [The scaffold exit and Workshop alarm](mail/lead-1053-scaffold.md). No new personal instruction, decision, phase end or stop.
 - Next job 436, lead 1054, records 377, status 346, first unused picture 1078. Check references first, ledger, addenda, disk, locks and GitHub. Verify 56 starts through 435markStatus plus records, commit and push. Keep ready435.qa 8d0b5286afb3f74c122f46545b38f4b8f92bb9fc542fc72c93bf377f4b7a3135, rec376.base/tree/paths/pushed, cross435-rush, cross435-quiet, cross435-mixed, court434-early, proof345, send345, preview345.json and all earlier controls, archives and logs. Check matchedGrip, signedEyes and frozenCheck. No repeats. Game 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab. Preserve the comparison renderer and [use the cloud GPU for failed rendering](addenda/02-cloud-gpu.md).
 - Next: [R578](mail/lead-1053-scaffold.md#next-playable-step). Keep the actual grip and stick history. No R513–514, fourth wood, third R434, shirt retry, lamp bake, changed rules, scheduled publication, quality restart, paid sound, freeze or final.
+
+- Dec 22, job 436, lead 1054, status 346. First timed receipt at 12:36:33 AM MT. Status tick 12:56:19 AM MT. Re-reads through 2117 at tick. Approved 23/23. [The trolley and the motion sensor](mail/lead-1054-trolley.md). No new personal instruction, decision, phase end or stop.
+- Next job 437, lead 1055, records 378, status 347, first unused picture 1082. Check references first, ledger, addenda, disk, locks and GitHub. Verify 43 starts through 436markStatus plus records, commit and push. Keep ready436.qa 82d39eb41346970db773f35dd12216cf5146ed13f24a20505c9fb5fe9a269b1d, rec377.base/tree/paths/pushed, trolley436-rush, trolley436-quiet, cross435-mixed, proof346, send346, preview346.json, packdocs436.json, dry436 and all earlier controls, receipts and archives. Check matchedFinal, separationCheck and signedEyes. Preserve the original comparison renderer and [use the cloud GPU for failed rendering](addenda/02-cloud-gpu.md). No repeats. Game 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab.
+- Next: [R579](mail/lead-1054-trolley.md#next-playable-step). Keep all 501 input packets through step 17192 and both patrols. No R513–514, fourth wood, third R434, shirt retry, lamp bake, changed rules, scheduled publication, quality restart, paid sound, freeze or final.
