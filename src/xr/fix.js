@@ -893,7 +893,10 @@ export function makeFix({ scene, game }) {
   // closed: the left grip closed since the last step; grab: it is held now; full: the left hand already carries a thing;
   // closedR, grabR: the same of the right grip
   function step(b, hands, flags) {
-    seen = hands ?? NONE; asked = (b?.steps ?? 0) + 1;
+    // (R570) a left hand whose controller has a grip space with no place told at this step (gripLost, input.js) is no hand at
+    // a fault: its grip and its turn are the ray's, guessed. Every part lets go as with no hand: what is paid is kept, the
+    // count stops, and a grip still closed when the place is told again takes nothing (a fresh closing does, as always).
+    seen = hands?.left?.gripLost ? { ...hands, left: null } : hands ?? NONE; asked = (b?.steps ?? 0) + 1;
     const p = claims(b);
     for (const q of Object.values(pieces)) if (q !== p) dropAll(q);      // the body turned away from it
     if (!p) return false;
