@@ -79,6 +79,8 @@ export function makeWords({ scene }) {
   let wide = null;
   const wideBoard = () => (wide ??= makeBoard(scene, { width: W.long.width, height: W.long.height, name: 'xr words long', px: 2048 }));
   const state = { screen: null, prompt: null, screenLines: [], promptLines: [] };   // what is up now, for the check
+  let asideM = 0;       // (R584) m along the front wall's own right that index.js asks the prompt to keep from the opening's middle inside a spot (0: none)
+  const aside = (m) => { asideM = +m || 0; };
 
   function put(board, n, head, yaw) {
     // in front of the head, level, facing it
@@ -125,7 +127,11 @@ export function makeWords({ scene }) {
     if (!w || !on(w, I.edge)) w = [0, 1, 2, 3].map(wall).find((q) => on(q, 0)) ?? w ?? wall(((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4);
     const s = w.dist / n.far, wide = n.width * s, high = n.height * s;
     const v = w.k === 0 ? -(sh.under + sh.soft.under + I.gap + high / 2) : n.up * s;   // under the opening, its top edge `gap` under the end of the soft edge; on another wall: low in the view
-    const c = Math.min(w.ends[1] - wide / 2, Math.max(w.ends[0] + wide / 2, w.u ?? 0));  // under the middle of the view, as far as the wall goes
+    const c0 = Math.min(w.ends[1] - wide / 2, Math.max(w.ends[0] + wide / 2, w.u ?? 0));  // under the middle of the view, as far as the wall goes
+    // (R584) on the wall with the opening, while a side is asked: the middle is held at least `asideM` to that side of the opening's middle with the head turned less than
+    // clearTurn[0] degrees from the opening; from there to clearTurn[1] the hold lets go smoothly, and past it the board slides as before (xr-32)
+    const T = I.clearTurn, t = w.k === 0 && asideM && T ? Math.min(1, Math.max(0, (T[1] - Math.abs(turnOf(yaw - w.a)) * 180 / Math.PI) / (T[1] - T[0]))) : 0;
+    const c = c0 + t * t * (3 - 2 * t) * ((asideM > 0 ? Math.max(c0, asideM) : Math.min(c0, asideM)) - c0);
     board.mesh.position.set(sh.place[0] + w.fx * w.dist + w.rx * c, sh.place[1] + v, sh.place[2] + w.fz * w.dist + w.rz * c);
     board.mesh.rotation.set(0, w.a, 0); board.mesh.scale.set(s, s, 1);
     board.yaw = w.a; board.at = [sh.place[0], sh.place[2]]; board.placed = true; board.wall = w.k; board.spot = sh.i; board.size = [wide, high]; board.along = c;
@@ -185,5 +191,5 @@ export function makeWords({ scene }) {
     const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw, fits: b.fits, small: b.small, wall: b.wall < 0 ? null : WALLS[b.wall], wide: b.size[0], high: b.size[1] } : null);
     return { screen: one(wide?.mesh.visible ? wide : big), prompt: one(small) };
   }
-  return { frame, hide, offCamera, state, where, boards: { big, small } };
+  return { frame, hide, offCamera, state, where, aside, boards: { big, small } };
 }

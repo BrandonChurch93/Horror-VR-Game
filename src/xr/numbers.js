@@ -428,10 +428,13 @@ export const XR = {
     screen: { width: 1.6, height: 0.9, far: 2.0, up: -0.05, turnAway: 50, walkAway: 0.8 },   // m; the title, the ending line
     prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
     long: { width: 2.4, height: 1.6, far: 2.2, up: 0, turnAway: 60, walkAway: 1.0 },         // m; a long text: the probe's result (probe.js)
-    inSpot: { gap: 0.01, edge: 0.03 },     // inside a hiding spot the prompt lies flat on the dark shell, under its opening (always under: xr-27),
+    inSpot: { gap: 0.01, edge: 0.03, clear: { H11: 0.06 }, clearTurn: [12, 35] },     // inside a hiding spot the prompt lies flat on the dark shell, under its opening (always under: xr-27),
                        // and slides along its wall under the middle of the view (xr-32):
                        // gap: m of black between the opening's soft edge and the board;
                        // edge: m the middle of the view goes past a corner of the shell before the board moves to the next wall
+                       // clear (R584; the lead's range 55 to 70 mm, Dec 22): inside a spot named here, the tablet down, while the night's line for the hand at the edge is shown, the board on the
+                       // wall with the opening keeps its middle at least this many m from the opening's middle, on the side away from the hand that uses;
+                       // clearTurn: degrees of the head's turn from the opening: held in full under the first, let go smoothly up to the second, past it the board slides as before
     sooner: { J11: 22, H22: 22 },   // degrees (R566; H22, the way into an open hiding spot: R583): while the prompt is about this fault (the game's own code of what is in front of the hand), it is put down again after this much turn, not prompt.turnAway
     startAfter: 1.0,   // s: the title must have been up this long before a trigger starts the night (a trigger held through a catch starts nothing)
     // far: metres in front of the head; up: metres above the eyes (negative is below);
