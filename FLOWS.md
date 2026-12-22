@@ -9315,3 +9315,50 @@ node tools/lib/sentry-xr-check.mjs out/work/new-sentry dash
 ```
 
 Do not replace any existing visit. The recorder omits main-canvas draws only for unphotographed packets 3 through 662 and selected one-second waits at rest before the third wake. It preserves every game step, controller input, rules callback and offscreen target. No clock jumps, checkpoint loads, forced hiding, forced alarms or actor placement.
+
+## From the sentry box to the Security office
+
+R581. [Two ways out of the sentry box](kit/mail/lead-1057-return.md). Start from the title and keep every input of [the survivor in H11](#from-the-armour-hall-keypad-to-the-sentry-box). Compare leaving now with staying inside another 36 seconds. Neither route resets the clock, teleports the guard, moves a creature or sets a repair flag.
+
+### Repeat the office routes
+
+Use the locked dependencies and the same game files. Run the six [controller sequences](tools/lib/return-xr-route.mjs) with the unchanged [input driver](tools/lib/sentry-xr-play.mjs). These are game steps and rules callbacks, not pictures or a headset benchmark.
+
+```sh
+git diff --exit-code 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab -- src config data public index.html package.json package-lock.json vite.config.js
+node tools/lib/return-xr-route.mjs
+```
+
+1. Start Night 1 with seed 19. Keep all 914 packets through step 32521 at 542 s. The guard is hidden in H11, the Workshop and Armour hall repairs are complete, the office recorder is down and all three creatures are patrolling.
+2. On `rush`, reach down for the inside edge with the left glove. Squeeze, push 149 mm, hold, then push to 151 mm and let go. As the exit finishes, step sideways and sprint with the light off. Follow the Statue with the head. Keep the catch, blackout and title.
+3. On `wait`, stay still for 36 s before the identical inputs. Keep running past the suits and cannon, through D15 into the Sculpture court and D20 to the Security office. Turn to the recorder at the end of the desk. Use the left index finger, not the grip or trigger. Try a 5 mm press first, then hold 8 mm for eight seconds. Lift the finger. Raise the tablet with X. Check Camera 4, change to Camera 5 with Y, then lower the tablet with X.
+4. Check three input-only controls. On `beam`, press the right trigger on the first moving step of `rush`. On `sooner`, shorten the rest to 24 seconds. On `short`, keep the 36-second rest but press just 5 mm throughout. Do not change anything else to make an attempt succeed.
+5. For the last input-only control, `stay`, copy all 1,069 packets of `wait` and hold the last neutral pose until dawn or contact. Confirm the repair persists. This is not a third VR recording.
+
+### Check both office visits
+
+Use the common prefix of the saved `-rush` and `-wait` directories, one job at a time. Use a new output directory for the JPGs, then read it back.
+
+```sh
+V="$PWD/out/work/return439"
+node tools/lib/return-xr-check.mjs "$V"
+node tools/lib/return-xr-stills.mjs "$V" write out/work/new-office-sheets
+node tools/lib/return-xr-stills.mjs "$V" read out/work/new-office-sheets
+```
+
+Expected for the archived pair: `Verified Return XR 65d25f7a58fd5c5a79446f9f7660c5be45257a26e97be502b261f81de94434f7`. The [route check](tools/lib/return-xr-trace.mjs) reconstructs individual strides on the walkable grid and checks both doorway margins. The [hand and camera check](tools/lib/return-xr-check.mjs) compares the hand with the moving grip, then the fingertip with the unpressed button. Check the work ticks, status light, alarm, tablet text and fresh render of each camera separately. A green signal alone is not a working picture.
+
+The [sight check](tools/lib/return-xr-sight.mjs) compares the original eye pair, a redraw without the Statue and a restored pair. A projected head alone is not advance warning. Keep the last stride even though it misses the contrast target. The [four JPGs](tools/lib/return-xr-stills.mjs) use only first draws, not the diagnostic redraws.
+
+Check the tablet refresh separately. At step 36266 the Camera 4 feed count goes 8, 8, 9, 9 and all three RGB images match. At 36327 Camera 5 goes 10, 10, 11, 11. The masked redraw updates the feed; restoring the Statue does not redraw the feed again. The last two images match each other, not the first. Keep the first picture for the player, verify the 763 / 705 changed pixels on the left / right tablet images, and exclude only this night sample from direct sight. Reject any other mismatch. Do not count a figure on a remote camera as visible in the office.
+
+### Record a missing office visit
+
+Keep existing visits intact. The [recorder](tools/lib/return-xr-live.mjs) requires the same comparison Chromium and renderer and an exclusive xrReturn job owning `out/work/slot.lock/who.txt`. For example, if only the waiting visit is missing:
+
+```sh
+node tools/lib/return-xr-live.mjs wait out/work/new-office-wait
+node tools/lib/return-xr-check.mjs out/work/new-office wait
+```
+
+The recorder skips main-canvas draws for unphotographed packets indexed 3 through 912 of the shared history and the first 35 one-second rests on the waiting route. The original controls, offscreen targets, movement, patrols, clock and rules still run. This is an instrumented replay, not a frame-rate test or a continuous movie.
