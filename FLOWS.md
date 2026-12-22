@@ -9743,3 +9743,44 @@ node tools/lib/locker-dash-live.mjs plan "$NEW"
 node tools/lib/locker-dash-live.mjs dash "$NEW"
 node tools/lib/locker-dash-check.mjs "$NEW" "$B"
 ```
+
+## A short pull and a full pull at the office locker
+
+In the [sprint](#racing-the-listener-to-the-office-locker) the Listener catches the guard before the planned squeeze. Here the guard sneaks across the Security office instead. In [two local Quest 3 emulations](kit/mail/lead-1067-locker-pair.md), the same right wrist angle keeps the Statue still until the last pull. The difference is what the left hand does at the end of the arc.
+
+### Try the two pulls
+
+1. On the seed 19 route, finish Restart with the left hand and confirm Cameras 4 and 5 work. Lower the tablet. Keep the right flashlight trained back toward the Sculpture court doorway as you turn toward the middle locker.
+2. Steer with the left stick at a sneak without clicking it. Turn with the right stick. Continue toward the panel until the open left hand is in reach of the amber handle. The instruction can appear sooner.
+3. Close the left grip on the handle. Pull it toward you along its hinge, then release. If the pull stops short, the door swings back. You are still outside. In the short test the guard stayed there with the Statue held in the light and reached 6 AM.
+4. For the other route, pull far enough to enter. In this build the view goes black and the game turns the guard to face out. That turn also moves the beam even with a steady wrist. The Statue can catch the guard before the door closes. Check the result on the title screen.
+
+The [199 mm and 201 mm inputs](kit/mail/lead-1067-locker-pair.md#the-door) bracket the same 200 mm threshold for testing. They are not an instruction to judge millimetres by hand. This is a controlled comparison of one night, not a guarantee of a win. The [other office locker win](#from-the-security-office-recorder-to-dawn) started from a longer wait in the sentry box.
+
+### Replay both visits
+
+Use a checkout with the [recorded game and comparison renderer](kit/mail/lead-1067-locker-pair.md#reproduction-record). Use the project’s guarded job slot for each command. In the example, `A` is the shared prefix of the intact pair, `B` is the recorded sprint prefix, and `P` is a new directory. These commands check the recordings and make the three picture sheets without starting a browser.
+
+```sh
+A=out/work/pull449
+B=out/work/escape448
+P=out/work/new-locker-pair-pictures
+node tools/lib/locker-pair-check.mjs "$A" "$B"
+node tools/lib/locker-pair-stills.mjs "$A" write "$P"
+node tools/lib/locker-pair-stills.mjs "$A" read "$P"
+```
+
+- [Controller check](tools/lib/locker-pair-trace.mjs): match the sprint through step 34196 and the two slower runs through 34505. Require identical inputs except the left position on the last pull and return. Keep grip travel, the entry request, the start of movement and confirmed cover separate.
+- [Rules and endings](tools/lib/locker-pair-check.mjs): start each controller replay at the title. Derive the path to the guard and the flashlight direction before the Statue moves, then check the catch distance after it moves. Require the right result, final words and title. The first saved catch picture is two steps after contact.
+- [View check](tools/lib/locker-pair-pixels.mjs): test the original left and right views separately. At a held pose, omit just the Statue, then restore it and require the original RGB. A black transition, a flashlight hold and a clear view of the head are different observations.
+
+### Rebuilding lost locker recordings
+
+Use existing recordings if available. The full pull can reference files in the short pull only after drawing and matching the bytes itself. Keep both folders. If recovery fails, use the same game, start at the title and give `NEW` an unused prefix directly under `out/work`. In the original guarded browser slot use an ID beginning with `xrLocker`. Rebuild in this order only for a lost pair. If only the full pull was lost, retain the verified short pull as the base and run only the missing visit.
+
+```sh
+node tools/lib/locker-pair-live.mjs plan "$NEW"
+node tools/lib/locker-pair-live.mjs wait "$NEW"
+node tools/lib/locker-pair-live.mjs take "$NEW"
+node tools/lib/locker-pair-check.mjs "$NEW" "$B"
+```
