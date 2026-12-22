@@ -9952,3 +9952,42 @@ To rebuild the prop, use Blender 4.5.3 in a clean, separate checkout: `blender -
 The fit check tests the saved glove vertices, not a new hand pose in play. It must detect [both clipping and floating](kit/mail/lead-1072-office-mugs.md#why-lifting-the-glove-fails). Check the fingers against the outside of the object before accepting a new grip.
 
 MEASURED: Quest graphics a4a31b054ffb234a5cf21941a71389a849610409051d0ad70005efa17f9e2729, desktop 6c5af9d6af8585854358c19d824a9f4300d5be05148ba947fbd61b9720366165, matched replays 88cc59ed3e99e2bcadd93ce6013cb46a491af4af982faf8bde03392c2518ad09, separate throw 7f0dd483b84a1117b8e5d1684a5ed657b8707937b1937bd148f0252968d4fdc7, grip separation 1fa21b0eadbd0331e2b2fcc6377345128ad24bc0d278879bfad274e98fab1e4c, pictures ff4acc81eefb764ffb5d0a6fd78c9d9fa2c8661cc39eb003cc3d21ad543a630a. See the [test record](kit/mail/lead-1072-office-mugs.md#reproduction-record) for the exact inputs and the limits of each check.
+
+## Holding and releasing the office mugs
+
+Try this on the night with the office locker open. Keep the flashlight in your right hand, walk to the low shelf and squeeze the left grip. Bring the stack to eye level. Tip your wrist forward, roll it out, then turn it sideways. Watch the top rim rather than the bottom of the stack. The glove should meet the rim, not come through the wall of the cup. Repeat after switching the flashlight to the left. This is a pose for the mugs only. Other throwable jars are separate work.
+
+Carry the mugs to the locker, pull it open with the trigger and push back out. Keep the grip down. Now hold still with the wrist tilted and release. The stack should fall without moving sideways. On a fresh night, swing up and release. An early crash can give the Listener time to hear the locker. A later crash on the same tile can draw it away. These are [two recorded outcomes](kit/mail/lead-1073-mug-grip.md#what-the-listener-heard), not a promise of safety. The broken pieces are still the jar's.
+
+### Replay the grip comparison
+
+Use the checks in the records commit after game 9e66da0cf1b5fa1e9407ccdf0039286593749f28, tree e167af8f19cc4e44f7ecf28c0cd1fb2f87292ab1. The prior game is 89c523203152dbb042401def3fbed9366f995a5b. The two builds used the same 159.0.8154.6 browser and IWER 2.9.2. Keep the comparison on that renderer. Original recordings, WebP buffers and pictures are held locally, not fetched by the game. Do not recapture over them. With the verified inputs at the project root, run one command at a time:
+
+```sh
+W=out/work
+L=tools/lib
+node "$L/rim-surface.mjs" "$W/carry454/carry-left" "$W/carry454/carry-right"
+node "$L/rim-poses.mjs" proposed "$W/tilt455Old/tilt-left" "$W/tilt455Old/tilt-right" \
+  "$W/toss454/toss-left" "$W/arc454Low/low" "$W/arc454High/high"
+PACKAGE=$(sed -n 's/^Pinned package //p' "$W/checks455-sharedTree.out")
+test -n "$PACKAGE"
+node "$L/rim-check.mjs" "$PACKAGE" \
+  tilt-left "$W/tilt455Old/tilt-left" "$W/tilt455/tilt-left" \
+  tilt-right "$W/tilt455Old/tilt-right" "$W/tilt455/tilt-right" \
+  left "$W/carry454/carry-left" "$W/carry455/carry-left" \
+  right "$W/carry454/carry-right" "$W/carry455/carry-right" \
+  toss "$W/toss454/toss-left" "$W/toss455/toss-left" \
+  low "$W/arc454Low/low" "$W/arc455Low/low" \
+  high "$W/arc454High/high" "$W/arc455High/high"
+node "$L/rim-poses.mjs" settle "$W/tilt455/tilt-left" "$W/tilt455/tilt-right" \
+  "$W/toss455/toss-left" "$W/arc455Low/low" "$W/arc455High/high"
+node "$L/rim-stills.mjs" read "$W/proof365" \
+  "$W/tilt455Old/tilt-left" "$W/tilt455Old/tilt-right" \
+  "$W/tilt455/tilt-left" "$W/tilt455/tilt-right" "$W/carry455/carry-left"
+```
+
+For an isolated hand change, run the offline pose reader at the project root. Set `RIM_XR` to the trial's `src/xr` folder. That way the unchanged inputs in `tools/lib` still load. The settle check compares the last hold and first twelve free poses to the capture. It then uses the same controller inputs to reconstruct the rest of the return, not to claim more live frames. Expected return record: 834bd24dbc52d4dabd7ed774b41c1cd1db470c27dc33aaedaa2aa1886e24ae68.
+
+To capture new evidence, use a clean isolated checkout of the named game and the absolute paths to the records tools. Keep the exclusive browser slot. Use `node "$TOOLS/rim-live.mjs" pin "$GAME" "$TREE"` for the bundle, then replace `pin` with `tilt`, `carry`, `toss`, `low` or `high` and append a fresh absolute output folder per command. Run the old tilt control in the old checkout. For the other old visits use the [original recorded controls](#check-the-shelf-and-both-grips). The comparison checks their exact hashes, not just the seed. The offline reconstruction alone cannot approve a change.
+
+Expected [seven-visit result](kit/mail/lead-1073-mug-grip.md#reproduction-record): e3422d4e9380b21412b5964195520f418e0925141dc1f4c17437ef765bdc03a3. Expected picture record: af40222bb9aeec50fe19b74becb6d53cf24e8ce0eeb4bc959e631eb73b910345. A count of zero intersections is not sufficient. For each visible hold the checker also finds the closest points on an outward face, rim or handle within 0.1 mm of a finger or palm, excluding the cuff. This is a geometry tolerance, not headset precision. The comparison checks recorded steps, not motion between them.
