@@ -303,6 +303,9 @@ export function installXR(o) {
       // the same for the rise of a seated player: the board sets it late in a picture (below), when the rig of that picture is
       // already placed, so the rig takes it in the picture after. That picture is black too, and not a step lighter.
       const sat = body.state.seat !== seatWas; seatWas = body.state.seat;
+      // (R592) getting into a spot in the ordinary way: the rig keeps the player's own turn all through the body's `entering`, and is turned to look out (as told below, by the same
+      // switches) in the first picture that finds the body `hidden`, here, before the cut of getting in is let down from 1: the picture before was black, and body.face blends nothing
+      if (ph === 'night' && gb.state.phase === 'hidden' && hidWas === 'entering' && gb.hides[gb.state.hidden] && XR.hide.turn && live.stage?.hide?.turn !== false) body.face(hide.lookOut(gb.hides[gb.state.hidden]));
       if (hiding || lifted || sat) cut = 1; else cut = Math.max(0, cut - dt / XR.dark.cut);
       // Getting into a hiding spot: under the black of that cut the head is turned to where the eye looks from inside (the
       // spot's look point where the map gives one, R141; else the way out), as a person turns round getting into a cupboard.
@@ -310,7 +313,8 @@ export function installXR(o) {
       const spot = ph === 'night' && gb.state.phase !== 'free' ? gb.hides[gb.state.hidden] : null;
       // The switch is the game's own field `stage.hide.turn` (config/rules.json; the row "Turn to the way out on hiding" of the tuning
       // panel; R66, R73), which the page reads too; ?xrhideturn=0 (XR.hide.turn) turns it off for a visit. Getting out turns nothing back.
-      if (spot && hidWas === 'free') { if (XR.hide.turn && live.stage?.hide?.turn !== false) body.face(hide.lookOut(spot)); if (!hiding) cutNow(); }
+      // (R592) here only a body found inside at once; getting in that ends outside again, in a catch or at dawn turns nothing
+      if (spot && hidWas === 'free' && gb.state.phase === 'hidden') { if (XR.hide.turn && live.stage?.hide?.turn !== false) body.face(hide.lookOut(spot)); if (!hiding) cutNow(); }
       hidWas = spot ? gb.state.phase : 'free';
       const r = body.rig(clock.alpha);
       session.rig.position.set(r.x, r.y, r.z);
