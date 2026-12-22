@@ -9144,3 +9144,44 @@ node tools/lib/court-xr-live.mjs sneak out/work/new-court-sneak
 ```
 
 The other mode names are `clatter`, `dash` and `early`. Use the appropriate directory in the checker. No browser is needed for an intact set. The clatter comparison draws every packet. The other three suppress only the canvas draws of complete motionless, unsaved one-second packets on the way to the patrol. All movement steps, offscreen draws, rules, hand poses, contact and recorded samples remain. The checker rejects a skipped draw at a saved picture. Its altered-input tests operate only on separate in-memory copies after the visit. The [original distance failure](kit/mail/lead-935-noise.md#what-the-rules-established) is still a failure; never replace path length from the last node with distance from the moving figure.
+
+## From the scaffold to the Workshop
+
+R577. [Results and capture details](kit/mail/lead-1053-scaffold.md). This is a continuation of [the early escape](#replaying-the-sculpture-court-chase), not a save at the scaffold. Use the checkout with the game history, locked dependencies, matching Chromium, original comparison renderer and enough disk for an unused output directory. The game tree and hearing rules must stay put.
+
+### Try the controls without a renderer
+
+```sh
+git diff --exit-code 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab -- src config data public index.html package.json package-lock.json vite.config.js
+node tools/lib/scaffold-xr-route.mjs quiet rush mixed
+```
+
+The [fixed controller inputs](tools/lib/scaffold-xr-route.mjs) repeat the earlier night from its title. No step reads the Listener to steer. A rules-only replay supplies predictions, not a picture.
+
+1. From cover check Camera 1, lower the tablet and take the edge with the left grip. Slide it 151 mm to the left, then release. Wait until the guard is free. Pull the right trigger once and turn east with the right stick.
+2. Set out at the same time and turn at the same corners. For quiet, use half tilt throughout. For rush, use full tilt and click to run. For mixed, use full tilt without a click, then half tilt from the mounted knight. The mixed route passes the knight 6.6 seconds earlier than quiet.
+3. When the guard reaches the Workshop, centre the stick and keep the torch in the right hand. Press the reset with the left index finger until the dial instruction appears. Move to the dial, squeeze the left grip and turn the wrist through −90° until the light goes green. Let go and check Camera 1 again. The two caught runs never reach these controls.
+
+### Check the three archived visits
+
+Use a single slot. Set V to the common prefix, not a visit directory. Use a new output folder for the sheets. A second read must match the first byte for byte.
+
+```sh
+V="$PWD/out/work/cross435"
+node tools/lib/scaffold-xr-check.mjs "$V"
+node tools/lib/scaffold-xr-stills.mjs "$V" write out/work/new-scaffold-sheets
+node tools/lib/scaffold-xr-stills.mjs "$V" read out/work/new-scaffold-sheets
+```
+
+Expect `Verified scaffold XR ed44834b08b8244d05f9a2ce4cea0087fc124ad3f3e67354ca8261c403ebbc91` on this archive. The [checker](tools/lib/scaffold-xr-check.mjs) rebuilds the pinned package and replays the inputs independently, without launching a browser. It checks the prior run, each hand, the one exit, stick timing, the alarm, hearing before movement, contact after movement, reset, dial, green signal, feed, black frames, title reports and negative controls. Never infer the time of a catch from the first recorded lunge. The two eyes are separate. A change on the whole-figure grid does not prove that a face is visible. The [sheets](tools/lib/scaffold-xr-stills.mjs) contain the ordinary first view only.
+
+### Record only a missing route
+
+Keep the existing evidence intact. The [live recorder](tools/lib/scaffold-xr-live.mjs) requires an exclusive xrCross job with its live owner in `out/work/slot.lock/who.txt`. Example for a missing mixed route only, using a new directory:
+
+```sh
+node tools/lib/scaffold-xr-live.mjs mixed out/work/new-scaffold-mixed
+node tools/lib/scaffold-xr-check.mjs out/work/new-scaffold mixed
+```
+
+Select quiet, rush or mixed. Run a single visit at a time. A new visit has its own receipt. Check all three together for the matched start and patrol. The repeated recording omits only the main canvas draws of packets 3 through 207; the original arrival, the live exit and all saved pictures remain available. No hardware speed, real tracking or full-rate video claim follows from those samples.
