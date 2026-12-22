@@ -9271,3 +9271,47 @@ node tools/lib/armour-xr-check.mjs out/work/new-armour pass
 ```
 
 Keep both outputs. Do not overwrite an existing visit. Repeated packets 3 through 499 skip only the main canvas draws. The game still processes every input, body step, rule update and offscreen target. The continuation keeps all its draws.
+
+## From the Armour hall keypad to the sentry box
+
+R580. [Sprinting to the sentry box or waiting outside](kit/mail/lead-1056-sentry.md). Continue [the successful keypad visit](#from-the-trolley-to-the-armour-hall) from the original title input. Keep the Workshop and motion sensor repairs, the two patrols, the light switches and the night clock. The sentry box is available on this night. The campaign tent is not.
+
+### Compare the approaches
+
+Use the locked dependencies, original game history and [controller sequences](tools/lib/sentry-xr-route.mjs). The [input driver](tools/lib/sentry-xr-play.mjs) uses the actual body, hands, grips and night logic. It does not draw pictures or measure hardware.
+
+```sh
+git diff --exit-code 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab -- src config data public index.html package.json package-lock.json vite.config.js
+node tools/lib/sentry-xr-route.mjs
+```
+
+1. Start Night 1 with seed 19 from the title using the same 664 input packets through movement step 20827. Turn north after lowering the tablet. Leave the right flashlight off.
+2. On `wall`, run straight ahead. Keep pressing forward after meeting the armour, then make the left-hand movements without correcting the approach. Wait outside. Raise the tablet with X, lower it with a second press and look back. Check the Statue's first sight, pursuit, catch and report. Compare with `dark`, the same controls minus those two presses.
+3. On `dash`, step right before the run and step left again after passing all three suits. Look down and squeeze on the edge. Pull halfway, release and wait for it to return. Grip again and follow the arc through the 200 mm threshold. Check the single use, the fade, the view through the slit and the exit grip. Compare with `quiet`, the same path at half tilt without the run click.
+4. From cover, raise the tablet before the next fault. Select Camera 3, watch it fail, then select Camera 4. Check the fault location, not just the camera number. Lower the tablet and keep both sticks neutral through the last sample. Leave the recorder broken.
+
+### Check both sentry visits
+
+Use one job at a time. Set V to the common prefix of the two original recording directories, omitting `-wall` and `-dash`. Use a fresh output folder for the first JPG command and the same folder for the reread.
+
+```sh
+V="$PWD/out/work/sentry438"
+node tools/lib/sentry-xr-check.mjs "$V"
+node tools/lib/sentry-xr-stills.mjs "$V" write out/work/new-sentry-sheets
+node tools/lib/sentry-xr-stills.mjs "$V" read out/work/new-sentry-sheets
+```
+
+Expected from the archived pair: `Verified Sentry XR d1ecbec4b7691d7c6c0608e2b415749df67b1ac26fc1eecff270372f6a3f8856`. The [checker](tools/lib/sentry-xr-check.mjs) compares the local package, controls, hands, door, tablet, cue requests and night. [Reintegrate the sticks](tools/lib/sentry-xr-trace.mjs) on the walkable grid, including the commands that made no forward progress. Check the doorway against the hinge, not just the command sent by the hand.
+
+The [eye check](tools/lib/sentry-xr-sight.mjs) uses an ordinary frame, a redraw with the Statue meshes left out and a restored frame. Camera 3 refreshed during the redraw at step 31894. Verify the changed area and retain all three frames, but exclude that comparison. Projection is not a sighting. No comparison proves a player had time to react. The [four JPGs](tools/lib/sentry-xr-stills.mjs) use only ordinary frames. They are not a video.
+
+### Record a missing sentry visit
+
+The [recorder](tools/lib/sentry-xr-live.mjs) requires the original comparison Chromium and renderer and an exclusive xrSentry job owning `out/work/slot.lock/who.txt`. Example for a missing `dash` visit only:
+
+```sh
+node tools/lib/sentry-xr-live.mjs dash out/work/new-sentry-dash
+node tools/lib/sentry-xr-check.mjs out/work/new-sentry dash
+```
+
+Do not replace any existing visit. The recorder omits main-canvas draws only for unphotographed packets 3 through 662 and selected one-second waits at rest before the third wake. It preserves every game step, controller input, rules callback and offscreen target. No clock jumps, checkpoint loads, forced hiding, forced alarms or actor placement.
