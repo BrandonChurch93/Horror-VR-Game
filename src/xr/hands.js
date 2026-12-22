@@ -145,6 +145,7 @@ export function makeHands({ rig, game }) {
     canTake: false,             // the left hand is near a thing that can be thrown
     offer: -1,                  // (R413) which one: its number in the body's `makers` (the one the body would take up), or -1
     heldFootAt: null,           // (R413) where the foot of the thing held is drawn [x, y, z] (footAt), or null
+    heldKept: null,             // (R575) where its foot is drawn from the kept grip while the left grip is not told [x, y, z], or null
     holding: -1,
     heldAt: null,               // where the top of the thing held is drawn [x, y, z]: at the left hand, which carries it from above
     heldFoot: 0,                // m from its middle to its top
@@ -340,7 +341,13 @@ export function makeHands({ rig, game }) {
       if (s.floor !== null && _c.y < s.floor + slabSize.height / 2) { _c.y = s.floor + slabSize.height / 2; standAt(_c); }
     }
     // a thing held: the game shows its block beside the body; in a headset it is in the left hand
-    if (presenting && L && b.holding >= 0) {
+    // (R575, a TRIAL) While the left grip has no place of its own (no left hand, or gripLost: `grip` is then the ray's) the
+    // thing is drawn from the grip the source kept for it (wish.kept, input.js: the same point it tells the body as `carry`),
+    // through the rig of this picture: it goes with the sticks and not with the head. Only for the thing held now and with no
+    // body step since that the source was not asked for. No hand is drawn; heldAt and heldFootAt are null, as with no hand.
+    const keep = presenting && b.holding >= 0 && wish.kept && wish.kept.thing === b.holding && wish.kept.steps === b.steps && (!L || L.gripLost) ? wish.kept : null;
+    s.heldKept = null;
+    if (presenting && L && b.holding >= 0 && !keep) {
       const mesh = heldThing ?? (heldThing = game.things.group.getObjectByName('held thing'));
       // The game stands the thing on the hand it was told of at the last step (its foot at the hand). Here it hangs from the
       // hand as it is now, its top at the hand, as a crate is carried: stood on the hand it is a block 0.3 m high between the
@@ -353,7 +360,17 @@ export function makeHands({ rig, game }) {
       else if (mesh?.visible) mesh.position.set(s.hand[0], Math.max(s.hand[1] - foot, s.floor !== null ? XR.hide.handFloor + foot : -1e9), s.hand[2]);      // (in a spot that lowered the rig it stands on the floor)
       s.heldAt = mesh?.visible ? [s.hand[0], mesh.position.y + foot, s.hand[2]] : null; s.heldFoot = foot;
       s.heldFootAt = mesh?.visible ? at : null;
-    } else s.heldAt = s.heldFootAt = null;
+    } else {
+      s.heldAt = s.heldFootAt = null;
+      const mesh = keep ? heldThing ?? (heldThing = game.things.group.getObjectByName('held thing')) : null;
+      if (mesh?.visible) {
+        _v.set(keep.grip[0], keep.grip[1], keep.grip[2]).applyMatrix4(rig.matrixWorld);
+        const foot = mesh.position.y - body.makers[b.holding].y, at = footAt([_v.x, _v.y, _v.z], b.holding);
+        if (at) mesh.position.set(at[0], at[1] + foot, at[2]);
+        else mesh.position.set(_v.x, Math.max(_v.y - foot, s.floor !== null ? XR.hide.handFloor + foot : -1e9), _v.z);
+        s.heldKept = [mesh.position.x, mesh.position.y - foot, mesh.position.z];
+      }
+    }
   }
   // (R325) The model of the flashlight in the right hand: the copy 'torch' stands upright on its tail cap and its lens looks
   // along -z, as the right hand's own frame does, so it is turned as the controller is (and as the rig is turned in the world)
@@ -373,7 +390,7 @@ export function makeHands({ rig, game }) {
     } else { if (s.torch) showCopy('torch', false); s.torch = null; }
     head.visible = grip.visible = !real;
   }
-  function reset() { torch(null); s.hand = s.near = s.heldAt = s.heldFootAt = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  function reset() { torch(null); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, rest, under, reset, load, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check

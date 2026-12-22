@@ -49,6 +49,9 @@ export function makeInput() {
     pads: { left: null, right: null },    // the two controllers' own gamepads at this picture (hands.js asks the left one for its buzz)
     hands: { left: null, right: null },   // each: { pos, aim (a unit vector), turn (the pointing ray's turn, x y z w), grip, rot (the grip's turn) } in the headset's floor space
     curl: { left: { index: 0, rest: 0 }, right: { index: 0, rest: 0 } },   // how far the trigger and the grip are pulled, 0..1 (the drawn fingers follow)
+    // (R575, a TRIAL) the left grip as last really told (the headset's floor space) for the thing the body holds, or null:
+    // { thing, steps, grip }. Made by the source at a body step (makeSource, read), moved on at a picture here, drawn by hands.js.
+    kept: null,
     swing: { v: [0, 0, 0], speed: 0, far: 0, over: 0 },   // the left hand's swing now: m/s in the headset's floor space, over `far` m in `over` s
     // what happened since the game last asked (a body step may come after several pictures, or several steps after one):
     fresh: { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false },   // swing: the left hand's swing at the picture it opened; closedR: the right grip closed; useAt, closedAt (R419): where the left grip was (floor space) at the picture the trigger was last down and at the picture the grip closed, null with no left hand then; take: that closing may take up a thing (below, `armed`)
@@ -155,7 +158,7 @@ export function makeInput() {
     const live = (pad, i) => pressed(pad, i) && !!up[pad === SL ? 'left' : 'right'][i];
     // the hands were changed over at this picture (the settings board): a button that is held now is not a fresh press for the
     // hand it has just become, and nothing that was held goes on being held
-    if (XR.hands.light !== lightWas) { lightWas = XR.hands.light; for (const k of ['panel', 'any', 'flashlight', 'tablet', 'cam', 'settings']) was[k] = true; trail.length = 0; }
+    if (XR.hands.light !== lightWas) { lightWas = XR.hands.light; for (const k of ['panel', 'any', 'flashlight', 'tablet', 'cam', 'settings']) was[k] = true; trail.length = 0; wish.kept = null; }
     for (const [name, pad] of [['left', L], ['right', R]]) { wish.curl[name].index = pad?.buttons[0]?.value ?? 0; wish.curl[name].rest = pad?.buttons[1]?.value ?? 0; }
     // The left hand's swing: from where it was `swing.over` seconds ago to where it is now. Read at every picture; kept at the
     // picture the hand opens, for the throw.
@@ -168,6 +171,7 @@ export function makeInput() {
     // again. A controller with no grip space is never gripLost: as before.
     const S = wish.swing, hl = wish.hands.left;
     if (hl && !hl.gripLost) {
+      if (wish.kept) wish.kept.grip = hl.grip;      // (R575) where the grip really is at this picture
       const end = trail[trail.length - 1];
       if (end && now - end.t > XR.swing.late + 1e-6) trail.length = 0;
       if (trail.length && now - trail[trail.length - 1].t < 1e-9) trail[trail.length - 1].p = hl.grip; else trail.push({ t: now, p: hl.grip });
@@ -233,7 +237,7 @@ export function makeInput() {
     return wish;
   }
   function reset() {
-    running = false; snapArmed = true; armed = false; there = false; armedU = false; armedF = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
+    wish.kept = null; running = false; snapArmed = true; armed = false; there = false; armedU = false; armedF = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = wish.fresh.gap = wish.fresh.blind = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
     Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
@@ -247,7 +251,7 @@ export function makeInput() {
   // nothing else is unset here (the crouch and a run that is on stay as they are)
   function away() { trail.length = 0; armedF = false; up.left.length = up.right.length = 0; }
   // (R432, a trial) the game starts the source: a trigger that is down now is an old pull (see armedU, above)
-  function stale() { armedU = false; wish.use = false; wish.fresh.gap = wish.fresh.blind = false; }
+  function stale() { armedU = false; wish.use = false; wish.fresh.gap = wish.fresh.blind = false; wish.kept = null; }
   // armed (the lead's mail 827): told to the source for the edge of a hiding spot and the pieces of a fault, below
   // armedUse (R433, a trial): for the checks; nothing in the page asks it
   return { wish, read, reset, away, stale, get armed() { return armed; }, get armedUse() { return armedU; } };
@@ -323,7 +327,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       const held = seen && seen.holding >= 0 ? seen.holding : -1, steps = stepsOf(seen);
       if (hung) { if (hung.thing !== held) hung = null; }
       else if (held >= 0 && steps !== null && (owed || wish.fresh.opened)) hung = { thing: held, steps };
-      owed = null;
+      owed = null; wish.kept = null;
     },
     // b: the game's body state (x, z, yaw, pitch, phase, holding, focus, cam). Asked once every body step.
     read(b) {
@@ -335,6 +339,8 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // (R432, a trial) a letting-go that waits is good for the thing it was written for, at the step it was written for
       seen = b;
       { const n = stepsOf(b); if (hung && (b.holding !== hung.thing || n === null || n !== hung.steps)) hung = null; }
+      // (R575, a TRIAL) and so is the kept grip: for that thing, at the step this source is asked next, and no other
+      { const n = stepsOf(b), k = wish.kept; if (k && (b.holding !== k.thing || n === null || n !== k.steps)) wish.kept = null; }
       const f = wish.fresh, a = body.ask(wish, b);
       // the left hand acts only on what it is near; in a hiding spot the trigger alone gets out
       // the headset's floor space to the world (map metres, y up): a place, and a way
@@ -432,12 +438,26 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // (the rules hold it beside the body), the swing is forgotten, and no place is told. When the hand is back: closed, the
       // thing is kept; open, it is let fall once, still, from where it hangs then.
       const next = stepsOf(b) === null ? null : b.steps + 1;      // the body's count when this source is asked next
+      // (R575, a TRIAL; the lead's job 433) `carry`: a thing ALREADY held, at a step the left grip has no place of its own (no
+      // left hand, or gripLost): where its foot is by the grip as it was last really told in this possession (wish.kept),
+      // through the rig of this step (hands.footAt, as `held`). { thing, steps: the body's count before this step, foot }.
+      // `held` is then null; `hand` is as it was (none, or the ray's place). A grip that is told: no `carry`, and it is kept
+      // for the next step. Never for a thing taken up since, after a step this source was not asked for, or from before a
+      // start, a reset or a change of hands. Left out (not undefined) where there is none.
+      // (the lead's mail after VR 407) A grab told at this step with a grip that is told seeds it for the thing the hand is offered:
+      // good at the next step only if the body then holds that very thing. No `carry` at the step of the grab.
+      if ((full || taking >= 0) && L && !L.gripLost && next !== null) wish.kept = { thing: full ? b.holding : taking, steps: next, grip: L.grip };
+      else if (wish.kept) {
+        wish.kept.steps = next;
+        const foot = hands.footAt(place(wish.kept.grip), b.holding);
+        if (foot) { i.carry = { thing: b.holding, steps: b.steps, foot }; i.held = null; }
+      }
       if (!at) { if ((open || hung) && full) hung = { thing: b.holding, steps: next }; owed = null; }
-      else if (hung && full) { if (!wish.grab) i.throw = { dir: [0, -1, 0], speed: 0 }; hung = null; if (i.throw) thrown = { ...i.throw, from: i.hand, foot: i.held, far: 0, over: 0, thing: b.holding }; }
+      else if (hung && full) { if (!wish.grab) i.throw = { dir: [0, -1, 0], speed: 0 }; hung = null; if (i.throw) thrown = { ...i.throw, from: i.hand, foot: i.held, ...(i.carry ? { carry: i.carry.foot } : null), far: 0, over: 0, thing: b.holding }; }
       else if (open && full) {
         const w = open, speed = Math.hypot(w.v[0], w.v[1], w.v[2]) * XR.swing.gain;
         i.throw = speed > 1e-3 ? { dir: wayOf(w.v), speed } : { dir: [0, -1, 0], speed: 0 };
-        thrown = { ...i.throw, from: i.hand, foot: i.held, far: w.far, over: w.over, thing: b.holding };
+        thrown = { ...i.throw, from: i.hand, foot: i.held, ...(i.carry ? { carry: i.carry.foot } : null), far: w.far, over: w.over, thing: b.holding };
       }
       if (!full) hung = null;
       f.use = f.closed = f.take = f.opened = f.cam = f.closedR = f.pull = f.let = f.gap = false; f.swing = f.useAt = f.closedAt = f.pullAt = f.last = null;

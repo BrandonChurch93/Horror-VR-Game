@@ -223,6 +223,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // of, a number out of the list, anything that is not a number). No `want` at all (keys and mouse, the players of the
     // balance, the film): as before. Lead mail 846: "no `want` at all" is an intent that has no such field. A `want` that is
     // there and holds undefined is a `want` that is no number: it refuses, as null does.
+    const had = s.holding;                                      // R575: what the hand held before this step could take anything up
     if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m && (!('want' in i) || i.want === m.i)) { s.holding = m.i; m.moved = true; } }
     // R413: a source may say where the FOOT of the thing in its hand is at this step (`held`: [x, y, z] in the world), and the
     // thing is then there and a throw starts there, so that what hangs from a hand is let go from where it hangs. It is taken
@@ -237,9 +238,28 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       return [a[0], Math.max(0, a[1]), a[2]];
     };
     s.held = anchor();
+    // R575 (lead 1050, a trial): a source whose real grip is not tracked at this step may say where the foot of the thing ALREADY
+    // in the hand is carried (`carry`: { thing, steps, foot: [x, y, z] in the world }; thing: its number in makers; steps: the
+    // body's count before this step). It is used at this step only, for that thing only, as its foot and as where a throw of it
+    // starts, and for nothing else: `hand` stays what the source gave (or null), nothing is taken, let go, reached or sped by
+    // it, and the body keeps nothing of it: no state, nothing for the next step. It is not used: with a `held` in the intent (a
+    // real one is never moved by it, a refused one is not replaced by it), with nothing held before this step (a thing taken
+    // up at this step), for another thing, for another count of steps, or where it is not exactly that shape with three
+    // finite numbers; then all is as it is without one. Never under the floor (0).
+    const carried = () => {
+      try {
+        const c = i.carry;
+        if (s.held || i.held != null || c === null || typeof c !== 'object' || had < 0 || s.holding !== had) return null;
+        const thing = c.thing, steps = c.steps, f = c.foot;
+        if (thing !== had || steps !== s.steps - 1 || !Array.isArray(f) || f.length !== 3) return null;
+        const x = f[0], y = f[1], z = f[2];
+        return Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z) ? [x, Math.max(0, y), z] : null;
+      } catch { return null; }
+    };
+    const carry = carried();
     if (i.throw && s.holding >= 0) {
       const cp = Math.cos(s.pitch), d = [-sin * cp, Math.sin(s.pitch), -cos * cp];
-      const from = s.held ?? s.hand ?? [s.x + d[0] * 0.3, s.eye - 0.15, s.z + d[2] * 0.3], w = i.throw.dir, wl = w ? Math.hypot(w[0], w[1], w[2]) : 0;
+      const from = s.held ?? carry ?? s.hand ?? [s.x + d[0] * 0.3, s.eye - 0.15, s.z + d[2] * 0.3], w = i.throw.dir, wl = w ? Math.hypot(w[0], w[1], w[2]) : 0;
       if (wl > 1e-6) { const v = Math.min(hand.throwMax, Math.max(0, i.throw.speed ?? hand.throw)) / wl; flying.push({ i: s.holding, x: from[0], y: from[1], z: from[2], vx: w[0] * v, vy: w[1] * v, vz: w[2] * v }); }   // the hand's own swing
       else flying.push({ i: s.holding, x: from[0], y: from[1], z: from[2], vx: d[0] * hand.throw, vy: d[1] * hand.throw + 1.5, vz: d[2] * hand.throw });
       s.holding = -1;
@@ -247,6 +267,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     if (s.holding >= 0) {
       const m = makers[s.holding];
       if (s.held) { m.x = s.held[0]; m.y = s.held[1]; m.z = s.held[2]; }                                    // where the source says its foot is (R413)
+      else if (carry) { m.x = carry[0]; m.y = carry[1]; m.z = carry[2]; }                                   // where the source says it is carried, its grip not tracked (R575)
       else if (s.hand) { m.x = s.hand[0]; m.y = Math.max(0, s.hand[1]); m.z = s.hand[2]; }                        // in the hand the source tells of
       else { m.x = s.x - cos * 0.25 - sin * 0.4; m.z = s.z + sin * 0.25 - cos * 0.4; m.y = s.eye - 0.45; }   // in the left hand
     }
