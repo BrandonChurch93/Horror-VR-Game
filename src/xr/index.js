@@ -186,7 +186,9 @@ export function installXR(o) {
     if (!caughtFrom) caughtFrom = k.from;
     const root = G.creatures.rigs[who].root, b = body.state, w = Math.min(1, t / c.turn);
     const face = Math.atan2(-(caughtFrom[0] - v.pos[0]), -(caughtFrom[1] - v.pos[2]));       // the way the flat view turns to
-    const yaw = turnTo(face, b.look, w), pitch = b.head.pitch * w;
+    // (R585) the Statue, to a head that looks up: its head is high above the eyes when it catches, and the turn's share of the head's pitch lifted it higher still, out of
+    // the view, in the light. So that pitch comes in with its own lunge instead (the game's word, caught().k: 0 to 1, and it moves only in the dark), all of it at the end
+    const yaw = turnTo(face, b.look, w), pitch = b.head.pitch * (who === 0 && b.head.pitch > 0 ? k.k * k.k : w);
     root.updateMatrix();
     _f0.makeRotationY(face).setPosition(v.pos[0], v.pos[1], v.pos[2]);
     _f1.makeRotationFromEuler(_e.set(pitch, yaw, 0)).setPosition(b.hx, b.eye, b.hz);
