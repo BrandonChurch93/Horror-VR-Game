@@ -9105,3 +9105,42 @@ node "$Q/carry-shared-stills.mjs" "${D[@]}" read "$W/proof343"
 Expect `Shared pair 0fc6b2f953a2eb9855c7101c2fb505ef63a1e39e848f27622c7713f466a70926 ACCEPT`, `Loss contract 9966a739f4e81ca1d6859e54736e6209b0e4b544a4f6feaf07ec598253c6c0be MATCH` and `record.json read c6ad5f473b0d94d73d4dd1fa0715a7af35ccce993290533c7aba93200028869d`. The comparisons must reject 20 and eight changes respectively. To check the prior repairs, run the four commands under [the interrupted carry](#checking-an-interrupted-carry) for tree-xr-split-cases, tree-xr-grip-timing and tree-xr-gap-keys in the fixed game root.
 
 Only if a recording is missing, replace plan with hold or drop, passing the same revision and a new, unused directory directly under W. Use the real exclusive xrCarry job with its active PID in the game root's out/work/slot.lock/who.txt. Allow space for the recording above reserve. Keep the original comparison renderer and one browser at a time. To recreate the pictures only, replace read with write and use a fresh output directory directly under W. Do not rerender an intact visit or publish these local test roots.
+
+## Replaying the Sculpture court chase
+
+R576, records 375. See the [bucket, the turn and the scaffold](kit/mail/lead-1052-court.md). These are mechanical checks in emulated VR, not a Quest speed or comfort test. Use a separate checkout of these records with the game history, the locked root dependencies and the matching Chromium. Keep the clock, hearing, room, cover, view and spawn settings as shipped in the comparison game.
+
+### Controller route from the title
+
+```sh
+git diff --exit-code 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab -- src config data public index.html package.json package-lock.json vite.config.js
+node tools/lib/court-xr-play.mjs sneak clatter dash early
+```
+
+[The route](tools/lib/court-xr-route.mjs) sends only head and Touch Plus controller inputs. It starts the first night with the right trigger and runs west from the Security office. In the last two movement steps at N18, use one walking step and a stop or two short steps with half the stick tilt. The second option still has a walk cue in the quarter-second rules window. Do not mute the footsteps to build the control. For both sprints take the left grip on H13 and move it across the sheet. The early route removes 75 stationary steps before looking down. It does not change speed or jump the clock.
+
+The [separate replay](tools/lib/court-xr-play.mjs) uses the game's input, body, grip, cover, room objects, navigation and night rules. It supplies predictions, not pixels. Neither those predictions nor enemy positions drive the recorder. In this run the quiet crossing ended the sample still alive, stopping after the knock led to a catch, the later sprint ended in a catch on entry, and starting sooner got the guard into cover. Surviving a sample is not winning the night.
+
+### Read the saved visits first
+
+Set V to the common path prefix of the four existing visit directories. Use one slot at a time, keep the disk reserve and use a fresh sheet directory. The first command rebuilds the pinned package, checks the requests, replays the controller tapes and checks the lossless original, omission and restoration at each live sample. The second and third commands write the four sheets once and verify them without overwriting. They use only the first, ordinary view. The last command is optional and needs the two recorded flat Quest-preset controls, not a new browser run.
+
+```sh
+V="$PWD/out/work/court434"
+node tools/lib/court-xr-check.mjs clatter "$V-clatter" early "$V-early" sneak "$V-sneak" dash "$V-dash"
+node tools/lib/court-xr-stills.mjs "$V" write out/work/new-court-sheets
+node tools/lib/court-xr-stills.mjs "$V" read out/work/new-court-sheets
+node tools/lib/court-xr-flat.mjs out/work/live317-a "$V-clatter" "$V-sneak"
+```
+
+Expect `Verified court XR 8996e9214fa089278e8d3661b6c7a34c03902b0dd5acfe37e2e2140ecf03dcbd` on the archived inputs and `Compared flat and stereo d6a6234b077d51bcfd4067124353545d5641cd018302ec4c009df105df4479ae` with the old pair. A different environment or an archive mismatch is a reason to investigate, not to replace a saved recording. Inspect both eyes independently. Movement ticks, rule callbacks and rendered packets are different clocks. Do not infer a catch time from the first picture of the lunge.
+
+### Capture only a missing visit
+
+Use the exclusive xrCourt job runner with a live owner in `out/work/slot.lock/who.txt`, the same renderer and a new, unused destination directly under `out/work`. For example, for a missing quiet control only:
+
+```sh
+node tools/lib/court-xr-live.mjs sneak out/work/new-court-sneak
+```
+
+The other mode names are `clatter`, `dash` and `early`. Use the appropriate directory in the checker. No browser is needed for an intact set. The clatter comparison draws every packet. The other three suppress only the canvas draws of complete motionless, unsaved one-second packets on the way to the patrol. All movement steps, offscreen draws, rules, hand poses, contact and recorded samples remain. The checker rejects a skipped draw at a saved picture. Its altered-input tests operate only on separate in-memory copies after the visit. The [original distance failure](kit/mail/lead-935-noise.md#what-the-rules-established) is still a failure; never replace path length from the last node with distance from the moving figure.
