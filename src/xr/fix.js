@@ -900,6 +900,11 @@ export function makeFix({ scene, game }) {
     const p = claims(b);
     for (const q of Object.values(pieces)) if (q !== p) dropAll(q);      // the body turned away from it
     if (!p) return false;
+    // (R571) flags.gap: at a picture since the last step the place of the left grip was not told (input.js). What the left
+    // hand held is let go first, by its own rule (what is paid is kept; where the hand was is forgotten, so a hand that
+    // comes back somewhere else has turned nothing). A closing told at this same step takes anew, below. Not the buttons,
+    // not the right hand at a wheel.
+    if (flags.gap) for (const t of p.parts) { if (t.kind === 'wheel') { if (t.L.held) wheel.let(p, t, t.L, wheel.sync(p, t), true); t.L.was = null; } else if (t.kind !== 'button') KINDS[t.kind].drop(p, t); }
     // the buttons see the finger together: of two keys under one finger, the one it is nearer the middle of
     p.pressed = -1; let least = Infinity;
     // (R568) a left hand whose controller has a grip space with no place told (gripLost, input.js) presses no button: its

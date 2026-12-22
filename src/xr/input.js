@@ -209,7 +209,12 @@ export function makeInput() {
     if (!L) { if (there) { armed = false; wish.fresh.take = false; armedU = false; wish.fresh.use = false; wish.fresh.useAt = null; wish.fresh.pull = false; wish.fresh.pullAt = null; } }
     else { there = true; if (!level) armed = true; if (!trig) armedU = true; }
     const use = !P.on && trig && armedU;
-    if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; wish.fresh.take = armed; wish.fresh.last = 'closed'; }
+    // (R571) For a fault only (the source, below). A picture at which the place of the grip is not told (no controller, no
+    // place at all, or gripLost above) is a gap: fresh.gap, until the next step. fresh.blind: the last closing was at such a
+    // picture, or one came after it, and is never told to a fault. A controller with no grip space has no gap while its ray is told.
+    const lost = !hl || !!hl.gripLost;
+    if (lost) wish.fresh.gap = wish.fresh.blind = true;
+    if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; wish.fresh.take = armed; wish.fresh.blind = lost; wish.fresh.last = 'closed'; }
     if (!grab && wish.grab) { wish.fresh.opened = true; wish.fresh.swing = { v: [...S.v], far: S.far, over: S.over }; wish.fresh.last = 'opened'; }
     if (use) { wish.fresh.use = true; wish.fresh.useAt = hl ? hl.grip : null; }
     if (use && !wish.use) { wish.fresh.pull = true; wish.fresh.pullAt = hl ? hl.grip : null; }
@@ -226,7 +231,7 @@ export function makeInput() {
   }
   function reset() {
     running = false; snapArmed = true; armed = false; there = false; armedU = false; armedF = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
-    wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = false;
+    wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = wish.fresh.gap = wish.fresh.blind = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
     Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
     trail.length = 0; wish.pads.left = wish.pads.right = null; up.left.length = up.right.length = 0;
@@ -239,7 +244,7 @@ export function makeInput() {
   // nothing else is unset here (the crouch and a run that is on stay as they are)
   function away() { trail.length = 0; armedF = false; up.left.length = up.right.length = 0; }
   // (R432, a trial) the game starts the source: a trigger that is down now is an old pull (see armedU, above)
-  function stale() { armedU = false; wish.use = false; }
+  function stale() { armedU = false; wish.use = false; wish.fresh.gap = wish.fresh.blind = false; }
   // armed (the lead's mail 827): told to the source for the edge of a hiding spot and the pieces of a fault, below
   // armedUse (R433, a trial): for the checks; nothing in the page asks it
   return { wish, read, reset, away, stale, get armed() { return armed; }, get armedUse() { return armedU; } };
@@ -377,7 +382,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       //   level is never told: a trigger held since before the place was lost gets the body out of nothing.
       const edge = !L && way && b.phase === 'free' ? way.claims(b) : null;
       const plain = b.phase !== 'free' ? f.pull && (!!L || !f.pullAt) : edge?.open ? false : (wish.use || (f.use && (f.pull || !told))) && hands.nearFocus(b, useAt);
-      const use = byHand ? fix.step(b, hs, { closed: f.closed && f.take, grab: wish.grab, full, closedR: f.closedR, grabR: wish.grabR })
+      const use = byHand ? fix.step(b, hs, { closed: f.closed && f.take && !f.blind, grab: wish.grab, gap: !!f.gap, full, closedR: f.closedR, grabR: wish.grabR })
         : (fix?.step(b, hs, {}), byWay !== null ? byWay : plain);
       const i = {
         move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
@@ -432,7 +437,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
         thrown = { ...i.throw, from: i.hand, foot: i.held, far: w.far, over: w.over, thing: b.holding };
       }
       if (!full) hung = null;
-      f.use = f.closed = f.take = f.opened = f.cam = f.closedR = f.pull = f.let = false; f.swing = f.useAt = f.closedAt = f.pullAt = f.last = null;
+      f.use = f.closed = f.take = f.opened = f.cam = f.closedR = f.pull = f.let = f.gap = false; f.swing = f.useAt = f.closedAt = f.pullAt = f.last = null;
       told = !!i.use; asked++; last = i;
       return i;
     },
