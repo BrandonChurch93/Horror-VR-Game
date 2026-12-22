@@ -163,8 +163,11 @@ export function makeInput() {
     // before says where the hand is and not how it came there (it may have moved and be at rest again): the trail starts anew
     // with it, the swing is none, and a thing let go at that picture falls. A picture of no time (the check's held night,
     // between two pictures it asked for) moves the trail's last place and adds none.
+    // (R574) A picture at which the grip has no place of its own (gripLost: `grip` is the ray's) is no place of the trail: the
+    // trail ends there as with no hand and the swing is none, and it starts anew with the first picture that tells the grip
+    // again. A controller with no grip space is never gripLost: as before.
     const S = wish.swing, hl = wish.hands.left;
-    if (hl) {
+    if (hl && !hl.gripLost) {
       const end = trail[trail.length - 1];
       if (end && now - end.t > XR.swing.late + 1e-6) trail.length = 0;
       if (trail.length && now - trail[trail.length - 1].t < 1e-9) trail[trail.length - 1].p = hl.grip; else trail.push({ t: now, p: hl.grip });
