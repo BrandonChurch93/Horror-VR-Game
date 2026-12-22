@@ -72,6 +72,13 @@ export const XR = {
     crest: { r: 0.068, sides: 12 },   // the top mug's rim: straight sides, a corner at 0 of the mugs' own frame (MEASURED, mugs.glb)
     clear: { away: 0.3, drop: 0.2, steps: 240 },   // let go: the gesture stays until the stack is this far off (m, level; m, under) or this long (body steps)
     ease: 24,                // pictures from the gesture back to the hand as it is
+    lead: {                  // (R599, a TRIAL, B) a fast swing toward the glove: the contact slides round the crest, out of the way the stack will leave by
+      on: true,
+      speed: 0.065, most: 0.2,   // m a body step, of the carried stack: slower is no swing (walking, a wind-up); faster is no hand (the rig turned, the tracking jumped)
+      clear: 135, over: 5,   // degrees round the crest from the way of the swing: from `clear` to `over` past straight behind, the contact stays where it is
+      turn: 45,              // degrees a body step, at most, that the contact slides
+      twist: 0,              // how much of the slide the glove turns about itself as well (0: it is only moved; 1: it goes round the stack as one)
+    },
   },
   hands: {             // which hand does what (the settings board of the title, settings.js; the lead's mail 249)
     light: 'right',    // 'right' or 'left': the hand that holds the flashlight. The other hand takes, throws, uses and fixes, and

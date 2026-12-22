@@ -285,7 +285,7 @@ export function makeHands({ rig, game }) {
   // the crest of the top mug, so no point of it is under the crest's plane. `left`, the thing, the source and the state are not
   // touched: only the glove's own group inside `left`. The anchor is the stack as it is drawn (also from a kept grip). Let go, the
   // gesture stays about the grip until the stack is clear of it, then eases back to the hand as it is. The blocks are not fitted.
-  const cup = { on: false, u: 0, i: -1, ry: 0, off: [0, 0, 0], yaw: 0, steps: 0, low: null, key: '' }, RAD = Math.PI / 180;
+  const cup = { on: false, u: 0, i: -1, ry: 0, off: [0, 0, 0], yaw: 0, steps: 0, low: null, key: '', side: 0, vs: -1, px: 0, py: 0, pz: 0 }, RAD = Math.PI / 180;
   const _cm = new THREE.Matrix4(), _cn = new THREE.Matrix4(), _cq = new THREE.Quaternion(), _cs = new THREE.Vector3(), _cp = new THREE.Vector3(), _ce = new THREE.Euler();
   function cupRest() { if (gloves) { gloves.left.group.position.set(0, 0, 0); gloves.left.group.quaternion.identity(); } cup.on = false; cup.u = 0; }
   function cupFit(wish, L, b) {
@@ -293,6 +293,7 @@ export function makeHands({ rig, game }) {
     if (!g || !L || !C.on || !s.hand) return cupRest();
     const m = b.holding >= 0 ? body.makers[b.holding] : null, fact = m && m.code === C.code && heldThing?.visible ? copyAt(C.code) : null;
     if (fact) {
+      if (!cup.on) { cup.side = 0; cup.vs = -1; }
       cup.on = true; cup.u = 1; cup.i = b.holding; cup.ry = fact.turn[0]; cup.steps = b.steps;
       cup.off = [heldThing.position.x - s.hand[0], heldThing.position.y + m.tall / 2 - s.hand[1], heldThing.position.z - s.hand[2]];
     } else if (cup.on) {
@@ -313,10 +314,29 @@ export function makeHands({ rig, game }) {
     left.updateWorldMatrix(true, false);
     const e = left.matrixWorld.elements, mx = left.scale.x < 0 ? -1 : 1;
     if (Math.hypot(e[8], e[10]) > 0.3) cup.yaw = Math.atan2(e[8], e[10]);      // the ray's yaw; kept while it points steeply up or down
+    // (R599, a TRIAL, B) A fast swing toward the glove (XR.cups.lead). Let go in a swing, the stack leaves the way the hand goes:
+    // a glove ahead of it is gone through. So while the carried stack travels as fast as a swing, and the contact is not yet round
+    // the crest by lead.clear from the way it travels, the contact slides round the crest, the shorter way, lead.turn a body step at
+    // most. The glove is moved, not turned (lead.twist). No swing, or the contact behind already: nothing moves. Let go: it stays.
+    if (fact && C.lead.on) {
+      const r = rig.matrixWorld.elements, ax = s.hand[0] + cup.off[0] - r[12], ay = s.hand[1] + cup.off[1] - r[13], az = s.hand[2] + cup.off[2] - r[14], n = b.steps - cup.vs;   // (C) against the rig: running is no swing
+      if (cup.vs < 0 || n < 0) { cup.vs = b.steps; cup.px = ax; cup.py = ay; cup.pz = az; }
+      else if (n > 0) {
+        const dx = ax - cup.px, dy = ay - cup.py, dz = az - cup.pz, pace = Math.hypot(dx, dy, dz) / n;
+        if (pace >= C.lead.speed && pace <= C.lead.most && Math.hypot(dx, dz) > 0.001 * n) {
+          // h: how far round the crest the contact is from the way of the swing, counted the way that clears (0: ahead; half a turn: behind)
+          const al = Math.atan2(Math.sin(C.at * RAD), mx * Math.cos(C.at * RAD)) - cup.yaw - cup.side - Math.atan2(dz, dx), h0 = mx * Math.atan2(Math.sin(al), Math.cos(al));
+          const h = h0 < C.lead.over * RAD - Math.PI ? h0 + 2 * Math.PI : h0, G = C.lead.clear * RAD, cap = C.lead.turn * RAD * n;
+          if (h < G) cup.side -= mx * (G - h <= h + Math.PI ? Math.min(cap, G - h) : -Math.min(cap, h + Math.PI));
+        }
+        cup.vs = b.steps; cup.px = ax; cup.py = ay; cup.pz = az;
+      }
+    }
+    const yw = cup.yaw + cup.side, yt = cup.yaw + cup.side * C.lead.twist;
     // where on the crest, in the world; how far out the crest is on that line (the mugs are turned ry about their middle)
-    const cy = Math.cos(cup.yaw), sy = Math.sin(cup.yaw), lx = mx * Math.cos(C.at * RAD), lz = Math.sin(C.at * RAD), wx = lx * cy + lz * sy, wz = lz * cy - lx * sy;
+    const cy = Math.cos(yw), sy = Math.sin(yw), lx = mx * Math.cos(C.at * RAD), lz = Math.sin(C.at * RAD), wx = lx * cy + lz * sy, wz = lz * cy - lx * sy;
     const side = 2 * Math.PI / C.crest.sides, ph = (((Math.atan2(wz, wx) + cup.ry) % side) + side) % side - side / 2, far = C.crest.r * Math.cos(side / 2) / Math.cos(ph);
-    const yawG = cup.yaw + mx * C.yaw * RAD, cg = Math.cos(yawG), sg = Math.sin(yawG), p = cup.low, px = mx * p[0];
+    const yawG = yt + mx * C.yaw * RAD, cg = Math.cos(yawG), sg = Math.sin(yawG), p = cup.low, px = mx * p[0];
     _cm.makeRotationY(yawG); if (mx < 0) _cm.scale(_cs.set(-1, 1, 1));
     _cm.multiply(_cn.makeRotationFromEuler(_ce.set(C.pitch * RAD, 0, C.roll * RAD, 'XYZ')));
     _cm.setPosition(s.hand[0] + cup.off[0] + far * wx - (px * cg + p[2] * sg), s.hand[1] + cup.off[1] + C.gap - p[1], s.hand[2] + cup.off[2] + far * wz - (p[2] * cg - px * sg));
