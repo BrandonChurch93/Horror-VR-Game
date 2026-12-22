@@ -9848,3 +9848,47 @@ node tools/lib/cover-stills.mjs read "$W/proof361" "${L[@]}"
 The first command builds in memory and should match the saved route digest. The second checks the original and corrected visits, eye readouts, actions, route summaries and altered controls. The third reconstructs the three picture sheets and compares them byte for byte. Use `write` with a new output directory only if a picture set is missing.
 
 To recover missing evidence, keep the [recording conditions](kit/mail/lead-1069-cover-grip.md#reproduction-record). Run `node tools/lib/cover-live.mjs plan` to list the page names. In a guarded `xrCover` slot, run `node tools/lib/cover-live.mjs SUITE NEW_DIR REV TREE PAGE` from the matching game checkout, using the test files in this revision. Choose `original` only for the previous left hand, `loss` otherwise. Use a different unused directory under the test files’ `out/work` for each batch. The page names are `loss-left-1` and `loss-right-1`. The optional third argument to `cover-walk.mjs` saves a missing route set to a new directory. Never overwrite an intact recording.
+
+## Keeping the locker closed on reconnect
+
+If you lose tracking with the locker half open, a controller that comes back with the grip down should not finish the pull. You stay outside. If it happens while pushing out, you stay hidden. Let go, reach for the handle, take it again and finish the movement. This extends [the earlier grip correction](#keeping-control-when-a-grip-drops-out) to the controller disappearing between steps. Do not deliberately interfere with headset tracking to try it.
+
+With an empty hand, try a short pull and release. The handle should swing back. A full pull should take you inside. Push the handle away to come back out. Change flashlight hands in Settings to try the other grip. The [comparison pictures](kit/mail/lead-1070-locker-gaps.md#what-the-player-sees) show the difference between a rejected return and a fresh pull.
+
+### Check the recorded controls and views
+
+The [office locker comparison](tools/lib/locker-gap-check.mjs) tests an interrupted action at the door. The [stick routes](tools/lib/cover-walk.mjs) begin at the office start and do not draw the eyes. The [first views](tools/lib/hiding-first.mjs) use controlled placements on the earlier game. Only the [office close-ups](tools/lib/locker-layers-check.mjs) compare the same first view on both revisions. A contrast count is not a claim that a player identified a creature during a chase.
+
+From the project root, with the recorded game revision and the test files from these records, use one exclusive slot. Paths below refer to the original local captures. Run these checks one at a time in Bash:
+
+```sh
+G=d70c37a91a4fbaaad08e9a291e220a14e017d4e3
+T=c701a0101e1e74a7d668eaac812c81ec9f63361f
+W=out/work
+D=("$W"/gap452-{old,after}/gap-{left,right})
+L=("$W"/layers452/layers-{left,right})
+M=("$W"/first452-*/matrix-*)
+A=("$W"/first452-{L,R}1/matrix-*-1)
+node tools/lib/locker-gap-check.mjs "${D[@]}"
+node tools/lib/cover-walk.mjs "$G" "$T"
+node tools/lib/locker-gap-proof.mjs "$G" "$T" "$W/routes451/routes.json.gz" "$W/routes452/routes.json.gz" "${D[@]}"
+node tools/lib/hiding-first.mjs --all "${M[@]}"
+node tools/lib/hiding-aperture.mjs "${M[@]}"
+node tools/lib/locker-layers-check.mjs "$G" "$T" "${L[@]}" "${A[@]}"
+node tools/lib/locker-gap-stills.mjs read "$W/proof362" "${D[@]}" "${L[0]}"
+```
+
+See [the reproduction record](kit/mail/lead-1070-locker-gaps.md#reproduction-record) for exact inputs and hashes. Keep intact captures. If a recording is missing, use a new direct child of the test checkout's `out/work` as NEW_DIR. From the matching game checkout with the recorder files available, in a guarded `xrCover` slot, run `node tools/lib/locker-gap-live.mjs pair NEW_DIR REV TREE` once per needed revision. Choose just `left` or `right` instead of `pair` if only one is missing. Use `node tools/lib/cover-live.mjs matrix NEW_DIR REV TREE PAGE` for individual earlier-game pages, with PAGE from `node tools/lib/cover-live.mjs plan`. Use `node tools/lib/locker-layers.mjs pair NEW_DIR REV TREE` for the new locker views. The two seed-one pages are the comparison for those views. Use the optional output argument of `cover-walk.mjs` to save a missing route set. Use `write` and a new directory only to replace missing pictures. Never use a material probe or an omission as a player view.
+
+### Reproduce the delay when throwing before hiding
+
+This is a separate game test, not a recording from the headset. From the office start, sneak up to the mugs, take them, walk to the locker and throw. Change only whether and when the player uses the locker. The final control holds the mugs instead. Compare the step when the mugs break, the noise the night can hear and the sound cue the game sends. No audio device or renderer is used.
+
+Use the [office distraction regression](tools/lib/locker-distraction.mjs) from the project root. No saved pictures or local recordings are required. Both modes use the checkout's own modules. The option changes the expectations, not the game.
+
+- For the bug on the controller-recovery build, run `node tools/lib/locker-distraction.mjs --before`. This succeeds only if it reproduces the fault.
+- For a checkout with the separate flight and noise change, run `node tools/lib/locker-distraction.mjs --corrected`. Do not run it on the old checkout and call a failure a test of the new code.
+
+On seed 3 the six endings repeat the [reported delays](kit/mail/lead-1070-locker-gaps.md#throwing-before-diving-into-cover). For 18 more landing times, the test repeats each throw outside, through a quick visit to cover and through a stay inside. It compares every step of the object's flight, the position passed to the night, the event, the landing cue and the noise. The guard must still take the same time to enter and leave. The corrected build must report a single impact even on the update that announces hiding or leaving.
+
+On seed 1 the test waits 64 game seconds from the office start, then follows the same walk under a normal patrol. Carry once, then throw on relative step 282 or 283 at each of two angles. Use the locker at 284 in all five cases. Expect the [same guard route but different Listener decisions](kit/mail/lead-1070-locker-gaps.md#what-the-listener-heard). An escape here means the Listener gave up before the test ended, not that the player reached dawn. The test checks simulated hearing, not the volume a player hears.
