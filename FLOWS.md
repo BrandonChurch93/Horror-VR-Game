@@ -9618,3 +9618,45 @@ node tools/lib/hand-beam-check.mjs "$NEW" "$M"
 ```
 
 Never overwrite or repeat an intact visit. Follow can refer to identical files in away. A restored-light image can refer to its own original step. Verify the decoded RGB after resolving these references. Compare the relative clocks and input sequences rather than assuming identical browser start times. Keep the original renderer for these comparisons and use [the GPU procedure](kit/addenda/02-cloud-gpu.md) for a failed render or a new job needing hardware.
+
+## Turning past the Statue with both sticks
+
+In [R588](kit/mail/lead-1064-running-turn.md), the guard runs past the Statue without turning a wrist behind the body. Both runs end in a catch in the test build. For a separate escape with three repairs, use [the delayed exit](#from-the-sentry-box-to-the-security-office) and [the office locker](#from-the-security-office-recorder-to-dawn).
+
+### Try the sprint
+
+1. Play Night 1, seed 19, with smooth turning and the flashlight in the right hand. Repair the Workshop controls and the Armour hall keypad. Hide in the sentry box and check the tablet when the camera recorder fails. Lower it, take the handle in the left hand, push out and let go.
+2. Click the left stick to sprint. Switch on the right flashlight. Keep the light on the Statue while looking up at its head. As you run past, steer with the left stick and turn the view with the right. The left stick moves from forward through sideways to backward so you keep going toward the Sculpture court.
+3. On one run switch off while passing. On the other keep aiming the hand light until the arch. The recorded runs use the same head movement, hand paths and sticks. Their second right trigger pulls differ. The game does not turn the light for you.
+4. Continue into the court and turn for the Security office. At the desk use the left index finger, not the trigger, on Restart. Watch the countdown, the light on the rack and the camera status. The later catch in this comparison still leaves the recorder broken. The [contact record](kit/mail/lead-1064-running-turn.md#touching-restart) shows why.
+
+### Verify the running turn
+
+Use the tools in the R588 records commit, game faadefd76f702defd7490e94d78a4597e0e08298, tree 1cc49ae25b6097446038d932c7a670598897c3b9, dependencies, map data and Git history. Run from the repo root, one exclusive job at a time. No new browser is needed for these commands. The first command replays both controller streams and compares them to the unsplit originals. The others require both saved recordings under out/work. Use an unused folder for P.
+
+```sh
+A=out/work/turn446
+P=out/work/new-running-turn-pictures
+node tools/lib/turn-run-route.mjs
+node tools/lib/turn-run-check.mjs "$A"
+node tools/lib/turn-run-stills.mjs "$A" write "$P"
+node tools/lib/turn-run-stills.mjs "$A" read "$P"
+```
+
+- The [input check](tools/lib/turn-run-route.mjs) splits only existing packets at the office door, first press, last free step and catch. The five extra boundaries must not alter a single movement update, patrol trace, rule, event or outcome. The [route check](tools/lib/turn-run-trace.mjs) rebuilds movement on the walkable grid and matches the music requests against the Statue's path distance. See [the original engine comparison](#running-past-the-statue-with-the-flashlight).
+- The [light check](tools/lib/turn-run-light.mjs) compares the right controller, drawn lamp, posed mesh, rule ray and stationary joints. The [eye check](tools/lib/turn-run-pixels.mjs) looks for a head in each lens at every step of the half turn, then checks actual contrast at six sampled poses per run. A held enemy is not necessarily a visible one.
+- The [recorder check](tools/lib/turn-run-panel.mjs) compares the left fingertip, the cap at rest, its moving face and its linked model. Check the prompt against the button ring in each eye. In the long run, at 33506 the finger presses; at 33510 the job still shows no progress. The next update counts 0.25 s of eight, then the Statue catches the player. Both title reports must show two of three faults fixed.
+- At 33505, 33506 and 33510, compare the smallest possible angle between the head and ring with the diagonal of the emulator's square lens. Allow for both target sizes and the offset of either eye. At this one desk position, no head turn can fit both. Changing the approach is a different test.
+- The [paired audit](tools/lib/turn-run-check.mjs) rejects 61 altered copies. The [pictures](tools/lib/turn-run-stills.mjs) use nine ordinary stereo views, not the diagnostic ones. Check the two rows for step 32845 at the same pose, the doorway at 33324, the last free view at 33510 and both lunges 50 steps after contact.
+
+### Replace a missing recording only
+
+The [live recorder](tools/lib/turn-run-live.mjs) needs a new prefix directly in out/work and the original Chromium and SwiftShader comparison setup. Check space first. Use the exclusive xrStrafe slot. Set M to short or long. Run short first if both are missing. To recreate only long, supply a verified independent copy of the intact short recording with the new prefix and the -short suffix. If only short is missing, verify every file referenced by the surviving long recording before pairing the two.
+
+```sh
+node tools/lib/turn-run-live.mjs plan "$NEW"
+node tools/lib/turn-run-live.mjs "$M" "$NEW"
+node tools/lib/turn-run-check.mjs "$NEW" "$M"
+```
+
+Never overwrite or repeat an intact visit. Long can refer back to exact files from short. A restoration with zero difference can refer to its own original image. Resolve those references before checking RGB. Preserve this renderer for the pair; follow the [GPU procedure](kit/addenda/02-cloud-gpu.md) for failed rendering or new work that needs hardware.
