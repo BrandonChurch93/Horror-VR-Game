@@ -9784,3 +9784,36 @@ node tools/lib/locker-pair-live.mjs wait "$NEW"
 node tools/lib/locker-pair-live.mjs take "$NEW"
 node tools/lib/locker-pair-check.mjs "$NEW" "$B"
 ```
+
+## Keeping the flashlight steady while entering cover
+
+The [short and full pulls](#a-short-pull-and-a-full-pull-at-the-office-locker) describe the previous build. In the [new VR build](kit/mail/lead-1068-locker-turn.md), the game turns you toward the opening when you reach cover. It no longer turns the flashlight away from the doorway as soon as you start to get in.
+
+### Try the change
+
+1. After repairing the office recorder, lower the tablet. Aim the right flashlight back at the Statue by the doorway. Sneak toward the middle locker with the left stick, turning with the right stick to keep the light on target.
+2. When the amber handle is in reach, squeeze the left grip, pull the door open and let go. Keep the right wrist steady and leave the sticks centred. A short pull can still leave you outside.
+3. During the blackout you can still turn the wrist, turn with the stick or switch the light off. If you get inside, the first view faces the slat. Turning your head changes where you look, not where the opening is.
+4. Check the night report on the title screen. If the Statue saw you enter, it can still catch you inside. In the separate winning run the guard waited longer in the sentry box, approached with the light off, hid unseen and reached dawn. Turning off the light alone does not reproduce that route.
+
+### Verify the two nights
+
+Use the [recorded game and renderer](kit/mail/lead-1068-locker-turn.md#reproduction-record) and the project’s exclusive job slot. The prefixes point to intact local recordings, not save states. The check needs the two new visits, both old pull records and the earlier locker win. It starts each simulation at the title. The pictures use only original, unmasked game frames.
+
+```sh
+G=47845cc430865f956dabb5ab373125a9a4661544
+T=508d16c0d708115a00a6beb2531a13fe862d6d4b
+A=out/work/turn450
+B=out/work/pull449
+C=out/work/watch440
+P=out/work/new-locker-turn-pictures
+node tools/lib/locker-turn-check.mjs "$A" "$B" "$C" "$G" "$T"
+node tools/lib/locker-turn-stills.mjs "$A" write "$P"
+node tools/lib/locker-turn-stills.mjs "$A" read "$P"
+```
+
+- [Hand and movement check](tools/lib/locker-turn-trace.mjs): compare old and new inputs, reconstruct the handle arc and beam direction, and check the last blackout and first view out at each of the four hiding places. Check the movement step separately from the end of its controller packet: at the scaffold the packet ends one step later, both on entry and on reaching cover.
+- [Sight lines](tools/lib/locker-turn-pixels.mjs): trace each eye to the locker front. Count changed pixels in each projected head using restored RGB. Separate a black wall, dim opening, blocked head, clipped head and camera inside the mesh.
+- [Endings](tools/lib/locker-turn-check.mjs): keep the observed entry, later catch, surviving patrol, dawn and both night reports. Verify altered copies fail without changing the originals.
+
+Only to recover a missing visit, use the [recorder](tools/lib/locker-turn-live.mjs) in the original guarded browser slot with an ID starting with `xrLocker`. Use an unused absolute prefix `NEW` directly under the project’s `out/work` directory. Run `node tools/lib/locker-turn-live.mjs plan "$NEW" "$G" "$T"` first, then replace `plan` with `take` for the witnessed pull or `locker` for the win. Do not replace an intact recording.
