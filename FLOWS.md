@@ -8853,3 +8853,89 @@ node "$Q/lobby-pane-live.mjs" base desktop 22 "$W/new-fire-22.gz"
 ```
 
 For the next controller revision, add a new comparison input instead of changing any receipt for the old and accepted roots. A synthetic timing check or a software browser visit does not measure a physical headset.
+
+## A grip lost between two movement steps
+
+[Job 431: what passed and what did not](kit/mail/lead-1049-grip.md). The game uses 60 movement steps per second. A controller sample can change the input without advancing that clock. This is a different test from [missing a position at a movement step](#repair-grips-and-the-front-panes). The Statue trial is a separate checkout. Do not combine it with the VR change.
+
+### Reproduce a short loss
+
+Use the locked dependencies and two independent game roots. Point Q at the QA tools in records 372. Set W to that checkout's local evidence directory. The old game is `0d3350d7a002d8086687b072c8b1958b36276cd8` and the new one is `da59d968669581718a0afdad4e5338fae0230054`, whose only runtime changes from records 371 are in src/xr/input.js and src/xr/fix.js. Run one command at a time. The controller tests load the changing game modules from the working directory.
+
+```sh
+Q=/home/user/workspace/horror-vr-game/tools/lib
+W=/home/user/workspace/horror-vr-game/out/work
+MODE=original; REV=0d3350d7a002d8086687b072c8b1958b36276cd8; D="$W/splitOriginal431"
+# In the second root instead:
+# MODE=trial; REV=da59d968669581718a0afdad4e5338fae0230054; D="$W/splitTrial431"
+git diff --exit-code "$REV" -- src config public data index.html package.json package-lock.json vite.config.js
+node "$Q/tree-xr-split-live.mjs" plan "$REV"
+node "$Q/tree-xr-split.mjs"
+node "$Q/tree-xr-gap-keys.mjs" trial
+node "$Q/tree-xr-rim.mjs"
+node "$Q/tree-xr-split-cases.mjs" "$MODE"
+node "$Q/tree-xr-split-cases.mjs" transitions
+node "$Q/tree-xr-grip-timing.mjs" trial
+```
+
+Both earlier tests take `trial` in both roots: the previous button and direct-grip guards are already in the old game. Do not replace the timing data from R570. The last command should report 66 queued closures and 66 retained holds on the original, zero of both after the change. On the new game the two sets of valid controls still give 66 each. These are synthetic samples, not measured refresh rates. Compare the matrices separately: `3e02a812becf11d4d0e6e7d5eaed8aca528c3ab8ab62cac39927f69cb360793f, 75fb418e63f8601b8ab3382ef87e748aff6169b522ea7fb8270b1cfbb59e4365` in old, new order.
+
+The first controller replay prints twenty rows. Use `node "$Q/tree-xr-split.mjs" displaced` for the two working hands on the exact interruption pattern used in the browser. At inputs 225 and 241, compare movement step, grip and credited work with the preceding sample. Then examine inputs 226 and 242, not just the two missing samples. A valid rapid open and close after the interruption must still work at the first eligible step.
+
+### Compare the recorded visits
+
+In each game root, run this with its own MODE, D and REV. The checker compiles the matching package, reads the full observations and eleven lossless stereo images, and replays the controller sequence without opening a browser.
+
+```sh
+node "$Q/tree-xr-split-check.mjs" "$MODE" "$D" "$REV"
+```
+
+Expect `6bb8367a412bfae7e620603b0b87710d00cbf792b00ef6109826664668cfc46c` and `a556c7e764ed558e19586e483af5e4536d0e84d18fe51fb2dd64c07b0a553cb1` respectively. The walking route is `0e202b16260c0ceffeced884206af39d6984e5d1cf24dc883e966449a932ffb0`. Each recording ends on the clear tablet, not at dawn. The checker must reject all fifteen altered copies. Run the paired check from the QA root in Bash. The arguments are fourteen text reports containing the raw JSON lines, one old/new pair per test, in the order shown. These are the original filenames on the evidence machine:
+
+```sh
+node "$Q/tree-xr-split-pair.mjs" "$W"/checks431-{splitBase,splitTrial,inspectionBase,inspectionTrial,keyControls,keyCandidate,directBefore,directAfter,baseCases,newCases,oldSources,newSources,timingBase,timingTrial}.out
+```
+
+Expect `Paired split checks 9feab0161e7b71ad9f43bb9a1d996c5254d17f59cc02e28f17681695fbefe4fe` and sixteen rejected changes. The two-hand comparisons check inputs, work intervals and valve angles, not identical hardware response. The four clean stereo controls are the hand before the squeeze, the first missing sample, the end of the turn and the last tablet view.
+
+### Inspect the isolated Statue comparison
+
+The separate trial uses local commit `9fe12d7bbcb56e89d338d2e0ec86dcaac7f5ff9b`, tree `ccdd058a40170e6cb41a2c68863800d3c25bb881`. Its only change from records 371 is the stand-in. Keep the original renderer, original R569 observer and checker, all eight controller tables from tools/lib and tools/xrtest.mjs. Use the matching game root and its original dependencies. The local recordings and rejected trial are not required to run the game and are not in a clean clone.
+
+```sh
+(cd "$W/trial431" && node "$Q/tree-xr-shirt.mjs" plan)
+(cd "$W/trial431" && node "$Q/tree-xr-shirt.mjs" compare \
+  "$W/dawn427" "$W/center428" "$W/fixed428" "$W/shirtCenter431" "$W/shirtFixed431")
+```
+
+The strict comparison must stop on `report control RGB`. Preserve its failure. The report on the fixed-wrist route differs in 13 left-eye and 14 right-eye pixels. Do not change the checker, substitute a report from another visit or use a tolerance. For the separate analysis of this rejected trial only:
+
+```sh
+(cd "$W/trial431" && node "$Q/tree-xr-shirt.mjs" diagnose \
+  "$W/dawn427" "$W/center428" "$W/fixed428" "$W/shirtCenter431" "$W/shirtFixed431")
+```
+
+Expect `Complete comparison 922920551571a783e5c58f4b3f69adab388c75ad6de4e1c44f07c8499bec4558` with `eligible:false`. The analysis requires both exact report hashes and the measured differences, as well as exact equality on all four other controls. Completion means all eleven gameplay comparisons ran. It does not mean that both eyes passed. Inspect the veto list and the omitted-actor backgrounds. A qualifying change in one eye cannot compensate for a miss in the other. A different background cannot prove the clothing caused a gain. The beam-off redraw at input 880 is not a second walking route.
+
+### Recover the three comparisons
+
+Use the records checkout with access to both local trial objects. Use `read` for the existing files. Only use `write` with a new, unused directory directly under W.
+
+```sh
+node "$Q/tree-xr-split-stills.mjs" "$W"/{splitOriginal431,splitTrial431,shirtCenter431,shirtFixed431} \
+  read "$W/proof341" 9fe12d7bbcb56e89d338d2e0ec86dcaac7f5ff9b
+```
+
+Expect `record.json read e129c7192e51e7d1d4dee6ade5acac596b00b4027615b178b2d6133aee7fddfe`. The nine pairs use the original 640 × 640 eyes, left then right. Captions are separate. Pictures 1061 and 1062 show the valve. Picture 1063 shows only the material test and must not be used to claim the accepted game has a new costume.
+
+### Only for missing recordings
+
+Use the exclusive job runner, an active PID in out/work/slot.lock/who.txt and a fresh destination directly under W. Reserve room for the full capture in addition to the disk floor. Keep the same Chromium, SwiftShader, IWER build and game. For `xrSplit` use the appropriate old or new game root. For `xrBriefShirt` use the isolated material checkout. These are alternative commands, not a batch. Do not recreate an intact visit.
+
+```sh
+node "$Q/tree-xr-split-live.mjs" "$MODE" "$REV" "$W/new-valve-$MODE"
+# In the local shirt trial only, ANGLE=center or fixed:
+node "$Q/tree-xr-shirt.mjs" "$ANGLE" "$W/new-shirt-$ANGLE"
+```
+
+Never add a passing game revision to the comparator just to bypass a mismatch. For a different build, make a new pair and retain the earlier results.
