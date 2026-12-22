@@ -58,6 +58,21 @@ export const XR = {
                        // First values. Whether it is felt at all, or is too much, is UNKNOWN: nobody on the build has a headset, and the
                        // emulated controller only says that it was asked
   },
+  cups: {              // (R597, a TRIAL) the mugs of the office shelf in the glove of the hand that takes (hands.js, cupFit). The glove is
+                       // drawn level, palm down, in one gesture, and the lowest point of that gesture stands `gap` over the crest of the
+                       // top mug; the rest of it is over the crest's plane, beside the stack. The controller's frame, the thing and the
+                       // source are as they were: only the glove's own shape is moved, and only for this thing
+    on: true,
+    code: 'N31',
+    curl: [0.45, 0.45, 0],   // the gesture: the first finger, the other three, the thumb (0 open to 1 closed)
+    roll: -90, pitch: 0,     // degrees: the glove's own frame about its z (-90: palm down), then about x
+    yaw: 80,                 // degrees: the glove's turn from the ray's (the other way with the hands changed over)
+    at: 313,                 // degrees, atan2(z, x) in the frame of the ray's yaw: where on the crest the lowest point stands
+    gap: 0.00005,            // m over the crest
+    crest: { r: 0.068, sides: 12 },   // the top mug's rim: straight sides, a corner at 0 of the mugs' own frame (MEASURED, mugs.glb)
+    clear: { away: 0.3, drop: 0.2, steps: 240 },   // let go: the gesture stays until the stack is this far off (m, level; m, under) or this long (body steps)
+    ease: 24,                // pictures from the gesture back to the hand as it is
+  },
   hands: {             // which hand does what (the settings board of the title, settings.js; the lead's mail 249)
     light: 'right',    // 'right' or 'left': the hand that holds the flashlight. The other hand takes, throws, uses and fixes, and
                        // carries the tablet. Everywhere else in src/xr/ "the right hand" is the hand of the flashlight and "the

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { XR, handReach } from './numbers.js';
-import { showCopy, placeCopy, turnCopy } from '../world/copies.js';
+import { showCopy, placeCopy, turnCopy, copyAt } from '../world/copies.js';
 import { loadHands } from '../world/hands.js';
 
 // The hands in VR. The fingers point the way the controller points and the palm faces inward, as a hand on a controller
@@ -280,6 +280,49 @@ export function makeHands({ rig, game }) {
   }
 
   // once a picture, after the game has placed its things: put the shapes where the controllers are
+  // (R597, a TRIAL) The mugs of the office shelf (XR.cups) in the left glove. Held as every thing is (their top at the grip), the
+  // glove stood in the top mug. Here the glove alone is drawn in one level gesture whose lowest point stands XR.cups.gap over
+  // the crest of the top mug, so no point of it is under the crest's plane. `left`, the thing, the source and the state are not
+  // touched: only the glove's own group inside `left`. The anchor is the stack as it is drawn (also from a kept grip). Let go, the
+  // gesture stays about the grip until the stack is clear of it, then eases back to the hand as it is. The blocks are not fitted.
+  const cup = { on: false, u: 0, i: -1, ry: 0, off: [0, 0, 0], yaw: 0, steps: 0, low: null, key: '' }, RAD = Math.PI / 180;
+  const _cm = new THREE.Matrix4(), _cn = new THREE.Matrix4(), _cq = new THREE.Quaternion(), _cs = new THREE.Vector3(), _cp = new THREE.Vector3(), _ce = new THREE.Euler();
+  function cupRest() { if (gloves) { gloves.left.group.position.set(0, 0, 0); gloves.left.group.quaternion.identity(); } cup.on = false; cup.u = 0; }
+  function cupFit(wish, L, b) {
+    const C = XR.cups, g = gloves?.left;
+    if (!g || !L || !C.on || !s.hand) return cupRest();
+    const m = b.holding >= 0 ? body.makers[b.holding] : null, fact = m && m.code === C.code && heldThing?.visible ? copyAt(C.code) : null;
+    if (fact) {
+      cup.on = true; cup.u = 1; cup.i = b.holding; cup.ry = fact.turn[0]; cup.steps = b.steps;
+      cup.off = [heldThing.position.x - s.hand[0], heldThing.position.y + m.tall / 2 - s.hand[1], heldThing.position.z - s.hand[2]];
+    } else if (cup.on) {
+      const t = body.makers[cup.i], away = Math.hypot(t.x - s.hand[0] - cup.off[0], t.z - s.hand[2] - cup.off[2]), drop = s.hand[1] + cup.off[1] - t.y - t.tall;
+      if (b.holding >= 0 || t.broken || away >= C.clear.away || drop >= C.clear.drop || b.steps - cup.steps > C.clear.steps) cup.on = false;
+    }
+    if (!cup.on) { cup.u = Math.max(0, cup.u - 1 / C.ease); if (cup.u <= 0) return cupRest(); }
+    const o = g.group, key = [C.curl, C.roll, C.pitch].join();
+    if (cup.key !== key) {      // the lowest point of the whole gesture, once, in the gesture's level frame
+      g.curl(C.curl[0], C.curl[1], C.curl[2]); o.position.set(0, 0, 0); o.quaternion.identity(); left.updateMatrixWorld(true); g.mesh.skeleton.update();
+      _cn.makeRotationFromEuler(_ce.set(C.pitch * RAD, 0, C.roll * RAD, 'XYZ')).multiply(_cm.copy(o.matrixWorld).invert()).multiply(g.mesh.matrixWorld);
+      let low = null;
+      for (let k = g.mesh.geometry.attributes.position.count - 1; k >= 0; k--) { g.mesh.getVertexPosition(k, _cp).applyMatrix4(_cn); if (!low || _cp.y < low[1]) low = [_cp.x, _cp.y, _cp.z]; }
+      cup.low = low; cup.key = key;
+    }
+    const w = cup.u * cup.u * (3 - 2 * cup.u), ci = wish.curl.left.index, cr = Math.max(wish.curl.left.rest, b.holding >= 0 ? 0.6 : 0);
+    g.curl(ci + (C.curl[0] - ci) * w, cr + (C.curl[1] - cr) * w, cr + (C.curl[2] - cr) * w);
+    left.updateWorldMatrix(true, false);
+    const e = left.matrixWorld.elements, mx = left.scale.x < 0 ? -1 : 1;
+    if (Math.hypot(e[8], e[10]) > 0.3) cup.yaw = Math.atan2(e[8], e[10]);      // the ray's yaw; kept while it points steeply up or down
+    // where on the crest, in the world; how far out the crest is on that line (the mugs are turned ry about their middle)
+    const cy = Math.cos(cup.yaw), sy = Math.sin(cup.yaw), lx = mx * Math.cos(C.at * RAD), lz = Math.sin(C.at * RAD), wx = lx * cy + lz * sy, wz = lz * cy - lx * sy;
+    const side = 2 * Math.PI / C.crest.sides, ph = (((Math.atan2(wz, wx) + cup.ry) % side) + side) % side - side / 2, far = C.crest.r * Math.cos(side / 2) / Math.cos(ph);
+    const yawG = cup.yaw + mx * C.yaw * RAD, cg = Math.cos(yawG), sg = Math.sin(yawG), p = cup.low, px = mx * p[0];
+    _cm.makeRotationY(yawG); if (mx < 0) _cm.scale(_cs.set(-1, 1, 1));
+    _cm.multiply(_cn.makeRotationFromEuler(_ce.set(C.pitch * RAD, 0, C.roll * RAD, 'XYZ')));
+    _cm.setPosition(s.hand[0] + cup.off[0] + far * wx - (px * cg + p[2] * sg), s.hand[1] + cup.off[1] + C.gap - p[1], s.hand[2] + cup.off[2] + far * wz - (p[2] * cg - px * sg));
+    _cn.copy(left.matrixWorld).invert().multiply(_cm).decompose(_cp, _cq, _cs);
+    o.position.copy(_cp).multiplyScalar(w); o.quaternion.identity().slerp(_cq, w);
+  }
   // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }
   function frame(wish, presenting, head) {
     const L = wish.hands.left, Rr = wish.hands.right, b = body.state;
@@ -371,6 +414,7 @@ export function makeHands({ rig, game }) {
         s.heldKept = [mesh.position.x, mesh.position.y - foot, mesh.position.z];
       }
     }
+    cupFit(wish, presenting ? L : null, b);
   }
   // (R325) The model of the flashlight in the right hand: the copy 'torch' stands upright on its tail cap and its lens looks
   // along -z, as the right hand's own frame does, so it is turned as the controller is (and as the rig is turned in the world)
@@ -390,7 +434,7 @@ export function makeHands({ rig, game }) {
     } else { if (s.torch) showCopy('torch', false); s.torch = null; }
     head.visible = grip.visible = !real;
   }
-  function reset() { torch(null); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  function reset() { torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, rest, under, reset, load, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check
