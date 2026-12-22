@@ -164,6 +164,22 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     return '';
   }
 
+  // Things in the air, one body step of them: a fixed-step arc; whatever blocks sight (a wall, a tall cabinet) stops them and they
+  // drop. One that comes down is kept for the rules (acc.throws; human() hands it over once). step() calls this once at every
+  // body step, whatever the body is doing: a thing thrown flies on and comes down while the body is in a hiding spot or on its
+  // way into or out of one, as it does while the body is free (R595). Before, it hung in the air until the body was out.
+  function advanceFlying() {
+    for (const p of flying) {
+      p.vy -= hand.gravity * BODY_DT;
+      const nx = p.x + p.vx * BODY_DT, nz = p.z + p.vz * BODY_DT;
+      if (blocked(nx, nz)) { p.vx = 0; p.vz = 0; } else { p.x = nx; p.z = nz; }
+      p.y += p.vy * BODY_DT;
+      const m = makers[p.i]; m.x = p.x; m.z = p.z; m.y = Math.max(0, p.y);
+      if (p.y <= 0) { p.done = true; m.y = 0; if (m.kind === 'shatter') m.broken = true; acc.throws.push({ i: p.i, x: p.x, y: p.z }); }
+    }
+    if (flying.some((p) => p.done)) flying = flying.filter((p) => !p.done);
+  }
+
   // one body step. `i` is the intent, `night` the rules' night (read only here)
   function step(i, night) {
     s.steps++; s.px = s.x; s.pz = s.z; s.peye = s.eye;
@@ -190,6 +206,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       // the last one is the place itself and not a hair off it. The time, the place and the step it ends on are the night's.
       else { const steps = Math.max(1, (Math.ceil(pl.hideExit / RULES_DT) - 1) * BODY_PER_RULE), k = Math.min(1, hideN / steps); s.x = h.x + (h.ex - h.x) * k; s.z = h.z + (h.ez - h.z) * k; const f = h.piece, inIt = !!f && s.x >= f.x0 && s.x <= f.x1 && s.z >= f.y0 && s.z <= f.y1; s.eye += ((inIt ? low : hand.eye) - s.eye) * 0.2; }
       s.pace = 'still'; s.focus = null; s.prompt = promptFor(night);
+      advanceFlying();
       return;
     }
     if (was !== 'free') { const h = hides[s.hidden]; s.x = h.ex; s.z = h.ez; if (!ok(s.x, s.z)) { s.x = nav.x[h.node]; s.z = nav.y[h.node]; } s.px = s.x; s.pz = s.z; s.hidden = -1; }
@@ -271,16 +288,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       else if (s.hand) { m.x = s.hand[0]; m.y = Math.max(0, s.hand[1]); m.z = s.hand[2]; }                        // in the hand the source tells of
       else { m.x = s.x - cos * 0.25 - sin * 0.4; m.z = s.z + sin * 0.25 - cos * 0.4; m.y = s.eye - 0.45; }   // in the left hand
     }
-    // things in the air: a fixed-step arc; whatever blocks sight (a wall, a tall cabinet) stops them and they drop
-    for (const p of flying) {
-      p.vy -= hand.gravity * BODY_DT;
-      const nx = p.x + p.vx * BODY_DT, nz = p.z + p.vz * BODY_DT;
-      if (blocked(nx, nz)) { p.vx = 0; p.vz = 0; } else { p.x = nx; p.z = nz; }
-      p.y += p.vy * BODY_DT;
-      const m = makers[p.i]; m.x = p.x; m.z = p.z; m.y = Math.max(0, p.y);
-      if (p.y <= 0) { p.done = true; m.y = 0; if (m.kind === 'shatter') m.broken = true; acc.throws.push({ i: p.i, x: p.x, y: p.z }); }
-    }
-    if (flying.some((p) => p.done)) flying = flying.filter((p) => !p.done);
+    advanceFlying();
     // knocked by the body: only at a walk or a run, never at a sneak or a crouch
     if (s.pace === 'walk' || s.pace === 'run') for (const m of makers) {
       if (m.kind === 'lure' || m.moved || m.broken || night.nmDone[m.i] > night.t || acc.bumps.includes(m.i)) continue;

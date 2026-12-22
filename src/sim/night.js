@@ -397,6 +397,13 @@ function createSim(W) {
       }
       return best < 0 ? from : best;
     }
+    // What the body threw that has come down since the last step (throws: [{ i, x, y }], or none): the noise where it came down
+    // and the night's line of it. humanStep() tells each one once, at the step it is given, whatever the body is doing: free,
+    // in a hiding spot, or on its way into or out of one (R595). Before, one given while the body was not free was never told.
+    function landed(throws) {
+      if (throws) for (const th of throws) { const m = noises[th.i]; if (!m || !m.throwable) continue; const tn = nodeNear(th.x, th.y, -1); if (tn < 0) continue;
+        ev.push({ node: tn, r: cfg.noise[m.reach], loud: true, byPlayer: false, hide: -1, what: 'thrown' }); log('thrown', { what: m.code, x: +th.x.toFixed(2), y: +th.y.toFixed(2) }); }
+    }
     function humanStep(h) {
       const scripted = h.node >= 0, inReach = (x, y, n) => scripted || (Math.hypot(X[n] - x, Y[n] - y) <= cfg.hand.reach && clearLine(x, y, X[n], Y[n]));
       P.human = true; P.moved = false; P.aim = -1; P.wantHide = -1; P.wantFix = -1;
@@ -405,6 +412,7 @@ function createSim(W) {
       P.fup = h.fup ?? null; P.fh = h.fh ?? 0; P.ftall = h.ftall ?? null;
       // things set going earlier keep sounding whatever the body is doing
       for (let i = 0; i < noises.length; i++) if (lureUntil[i] > st.t) ev.push({ node: noises[i].node, r: cfg.noise[noises[i].reach], loud: true, steady: true, byPlayer: false, hide: -1, what: 'lure' });
+      if (P.entering > 0 || P.exiting > 0 || P.hidden >= 0) landed(h.throws);   // in a hiding spot, or on the way into or out of one: each of the lines below returns
       if (P.entering > 0) { P.mode = 'still'; bs.act = 'hide'; P.entering -= dt; if (P.entering <= 0) finishEnter(); return; }
       if (P.hidden >= 0 && P.exiting <= 0 && h.leave) leaveHide();
       if (P.exiting > 0) { P.mode = 'still'; bs.act = 'hide'; P.exiting -= dt; if (P.exiting <= 0) { P.hidden = -1; log('unhide', {}); } return; }
@@ -434,8 +442,7 @@ function createSim(W) {
       }
       // knocked over, thrown, set going
       if (h.bumps) for (const mi of h.bumps) { const m = noises[mi]; if (!m || m.kind === 'lure' || nmDone[mi] > st.t || (!scripted && Math.hypot(m.x - h.x, m.y - h.y) > cfg.hand.reach)) continue; nmDone[mi] = st.t + (m.kind === 'shatter' ? 1e9 : 6); knock(m); }
-      if (h.throws) for (const th of h.throws) { const m = noises[th.i]; if (!m || !m.throwable) continue; const tn = nodeNear(th.x, th.y, -1); if (tn < 0) continue;
-        ev.push({ node: tn, r: cfg.noise[m.reach], loud: true, byPlayer: false, hide: -1, what: 'thrown' }); log('thrown', { what: m.code, x: +th.x.toFixed(2), y: +th.y.toFixed(2) }); }
+      landed(h.throws);
       if (h.lures) for (const mi of h.lures) { const m = noises[mi]; if (!m || m.kind !== 'lure' || st.t < lureRest[mi] || Math.hypot(m.x - h.x, m.y - h.y) > cfg.hand.reach) continue;
         const secs = cfg.hand.lure[m.code]; lureUntil[mi] = st.t + secs; lureRest[mi] = st.t + secs + cfg.hand.lureRest;
         ev.push({ node: m.node, r: cfg.noise[m.reach], loud: true, steady: secs > dt, byPlayer: false, hide: -1, what: 'lure' }); log('lure', { what: m.code, secs }); }
