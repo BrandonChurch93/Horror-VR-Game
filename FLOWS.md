@@ -8492,3 +8492,46 @@ node tools/lib/tree-xr-stills.mjs "$P" read out/work/tree-plates-new
 ```
 
 The approach command needs only the longer visit. It uses the emulator's square eye projection, the saved camera midpoint and the pixels that project onto the Listener's head. It compares the opaque north display and wall with a bound on how far the head can extend from the drawn root, not the next simulation position. It also checks an unobstructed sample. This is not a full depth buffer. A change when the Listener is omitted measures its effect on the image. It does not show whether a person can recognize the creature in motion. The hand test reconstructs sampled poses, not an uninterrupted sweep or a collision response. Check both before considering a change to the tree.
+
+## From the hollow tree back to the valve
+
+R556–559. [What happened in play](kit/mail/lead-1043-fold.md). The recordings are evidence from the original renderer, not predictions of Quest performance. Reuse the checked left-hand and earlier-step controls. Do not replace a historical visit, re-encode its images or alter a hash to make a different package pass.
+
+### Compare the two hand assignments
+
+The commands use two separate disposable directories. In the original-game directory follow [Match the game and the tests](#match-the-game-and-the-tests) on records 365 (`47c63ed0442bb280ebc15f5f0b2ccb11970df1df`), including the historical guide. The game pin is `c78ae0f1c8d836d2df1fe1da9e394ca7d6f44651`, compiled manifest `a50dbce497c2829b607b04f28b0897a423917cb30256f6c3228ef82a6da5598c`. Use the corresponding test files from records 366 in tools/lib without changing game inputs. Install only from the root of that directory. A and B are absolute prefixes, not directories. A-left and A-later are the original R553 visits. Run a record command only for a missing visit, into an unused path, one job at a time with the space, time and renderer checks.
+
+```sh
+A="$PWD/out/work/tree424"
+B="$PWD/out/work/tree425"
+node tools/lib/tree-xr-live.mjs right "$B-right"
+node tools/lib/tree-xr-live.mjs right-later "$B-right-later"
+node tools/lib/tree-xr-device.mjs "$A" "$B"
+node tools/lib/tree-xr-pair.mjs "$A" "$B"
+node tools/lib/tree-xr-surfaces.mjs left "$A-left" later "$A-later" right "$B-right" right-later "$B-right-later"
+node tools/lib/tree-xr-surfaces.mjs --approach left "$A-left" right "$B-right"
+node tools/lib/tree-xr-reach.mjs left "$A-left" later "$A-later" right "$B-right" right-later "$B-right-later"
+```
+
+The upright grip centre comes from the physical controller profile for that hand, rounded to Float32. This is a test of these inputs only. The light switches hands. Compare mirrored directions and the image with the Listener removed and restored in the same eye, not two entire frames with different flashlight positions. The negative controls change a copy of a single input or observation. They never modify saved play.
+
+### Check the fold and the return journey
+
+Change to the second directory with the R558 game (`d9d7629dde5a469fff0023dd55ec667279d313fd`, tree `450e5adc7669e662aced7388a6092aabd4035a42`) and records 366 tests. Keep A and B pointing at the original visits. Check the game files against that commit first. Run the two browser commands with Chromium 159.0.8154.6 and SwiftShader. The second one reads the saved candidate and control. The original right-hand visit must match its recorded digest, including metadata. For new visits keep separate receipts. Do not substitute different recordings for these controls.
+
+```sh
+git diff --exit-code d9d7629dde5a469fff0023dd55ec667279d313fd -- src config data public index.html package.json package-lock.json vite.config.js
+node tools/lib/tree-xr-fold.mjs
+node tools/lib/tree-xr-guards.mjs
+node tools/lib/tree-xr-reach.mjs --meet left "$A-left" later "$A-later" right "$B-right" right-later "$B-right-later"
+C="$PWD/out/work/cloth-right"
+node tools/lib/tree-xr-fold-live.mjs record "$C"
+node tools/lib/tree-xr-fold-live.mjs compare "$C" "$B-right"
+node tools/lib/tree-xr-right-stills.mjs "$B" write out/work/tree-plates-335 "$C"
+node tools/lib/tree-xr-right-stills.mjs "$B" read out/work/tree-plates-335 "$C"
+node tools/lib/tree-xr-pipe.mjs both sneak dash still reverse open retake
+PIPE_PATH=corners node tools/lib/tree-xr-pipe.mjs both quiet sneak still reverse open retake
+node tools/lib/tree-xr-pipe-check.mjs
+```
+
+The last three commands do not draw pictures. They play controller packets from the title, not a saved player position. The exploratory commands use the original planning model. The last check uses the per-hand device offsets, the actual GLB wheel and fixed steps on the H15 to J4 route. A quiet visit to the valve is not a completed repair. Test a real turn, the repair signal, the noise it makes and the outcome separately. A successful turn is not the same as surviving the night.
