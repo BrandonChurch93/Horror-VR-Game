@@ -130,11 +130,11 @@ export function makeWords({ scene }) {
     board.mesh.rotation.set(0, w.a, 0); board.mesh.scale.set(s, s, 1);
     board.yaw = w.a; board.at = [sh.place[0], sh.place[2]]; board.placed = true; board.wall = w.k; board.spot = sh.i; board.size = [wide, high]; board.along = c;
   }
-  function keep(board, n, head, yaw) {
+  function keep(board, n, head, yaw, turn = n.turnAway) {
     if (!board.mesh.visible) return;
     let d = yaw - board.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     const moved = Math.hypot(head[0] - board.at[0], head[2] - board.at[1]);
-    if (!board.placed || Math.abs(d) > n.turnAway * Math.PI / 180 || moved > n.walkAway) put(board, n, head, yaw);
+    if (!board.placed || Math.abs(d) > turn * Math.PI / 180 || moved > n.walkAway) put(board, n, head, yaw);
   }
   function show(board, key, lines, back) {
     const text = JSON.stringify(lines);
@@ -147,7 +147,7 @@ export function makeWords({ scene }) {
 
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -164,7 +164,7 @@ export function makeWords({ scene }) {
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
     keep(on, screen?.long ? W.long : W.screen, head, yaw);
     if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, head, yaw);
-    else { if (small.spot >= 0) small.placed = false; keep(small, W.prompt, head, yaw); }      // out of the spot: in front of the head again
+    else { if (small.spot >= 0) small.placed = false; keep(small, W.prompt, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway); }      // out of the spot: in front of the head again
   }
   // R507: the tablet's camera picture is drawn inside the game's frame() (src/game/tablet.js), of the whole scene, and the prompt
   // of the picture before is still up then: the camera photographed it. `run` is asked with the prompt's board left out of
