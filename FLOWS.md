@@ -9534,3 +9534,46 @@ node "$ROOT/tools/lib/statue-return-live.mjs" "$M" "$NEW" "$G" "$T"
 ```
 
 Do not overwrite an existing record or use a redraw with the creature removed as a gameplay view. Compare recorded actions and relative timings rather than relying on a new file hash. A different display clock at startup can change that hash. Use the [cloud GPU rule](kit/addenda/02-cloud-gpu.md) for a failed render or work needing a card, without replacing the software baseline.
+
+## Last running step before the Statue catch
+
+In [R586](kit/mail/lead-1062-statue-stride.md), the Statue changes its posture as it closes in. It does not pull the player's view up. This is the stride before the [existing catch](#statue-catch-after-the-sentry-box-sprint), not a new light or a longer time to escape. The two departures still lead to different outcomes.
+
+### Try the sprint and the wait
+
+1. Follow [the sentry-box route](#from-the-sentry-box-to-the-security-office) on Night 1, seed 19. Repair the Workshop and then the Armour hall keypad. From inside the sentry box, check the recorder failure. Lower the tablet. Leave the flashlight in the right glove and keep it off.
+2. Push the inside handle with the left grip. Stop at 149 mm, then pass 151 mm. Release and sprint past the armour. Look up as the Statue closes in. Check whether its head stays clear of the top edge in each eye before the light comes on. Do not use the catch light as evidence of a warning.
+3. Compare the last two sampled running views at steps 32726 and 32730. In this replay the guard looks up from 27° to 32° but the flashlight still points 7° down. The latter sample is one movement step before the loss, not a new reaction window. At contact the old catch takes over. Check the flicker, reach, blackout and one report on the title screen, with two repairs credited.
+4. On a separate run, stay in the box 36 seconds longer before the same push. Run to the Security office and press the recorder button. Look for the green signal, Camera 4 coming back and the switch to Camera 5. This check ends at the recorder, not at dawn. See [the later choice](#from-the-security-office-recorder-to-dawn) for how to finish the night.
+
+### Recheck the stride
+
+Use the R586 game tree with dependencies. ROOT holds the records version of the tools, Git history and saved visits. Preserve both -rush and -wait folders for each of stride444, lunge443, after442 and return439 in ROOT/out/work. Later folders refer to exact earlier image files. Choose an unused output directory P. Use one exclusive check at a time.
+
+```sh
+G=faadefd76f702defd7490e94d78a4597e0e08298
+T=1cc49ae25b6097446038d932c7a670598897c3b9
+A="$ROOT/out/work/stride444"
+P="$ROOT/out/work/new-stride-pictures"
+node "$ROOT/tools/lib/statue-stride-check.mjs" "$A" "$G" "$T"
+node "$ROOT/tools/lib/statue-stride-sweep.mjs" --rig
+node "$ROOT/tools/lib/statue-stride-sweep.mjs"
+node "$ROOT/tools/lib/statue-stride-sweep.mjs" --surface "$A"
+cd "$ROOT"
+node tools/lib/statue-stride-contrast.mjs "$A"
+node tools/lib/statue-stride-stills.mjs "$A" write "$P"
+node tools/lib/statue-stride-stills.mjs "$A" read "$P"
+```
+
+The [route comparison](tools/lib/statue-stride-check.mjs) checks controller inputs, steps, camera poses, events, the complete recorded loss and the repair. The [joint sweep](tools/lib/statue-stride-sweep.mjs) runs without a browser. Its --rig mode needs no recorded night. Its --surface mode distinguishes the head from the coat inside the projected outline. The [independent count](tools/lib/statue-stride-contrast.mjs) decodes the saved pixels and moves the four-pixel grid through all sixteen alignments. The [picture writer](tools/lib/statue-stride-stills.mjs) uses only ordinary game views. The omission frames are for measurements, not pictures.
+
+### Rebuild only a missing stride recording
+
+Keep the earlier records and their exact renderer. In a fresh exclusive xrStride slot, work from the R586 game checkout with the original ROOT. Supply a new prefix NEW directly under ROOT/out/work and set M to rush or wait.
+
+```sh
+node "$ROOT/tools/lib/statue-stride-live.mjs" plan "$NEW" "$G" "$T"
+node "$ROOT/tools/lib/statue-stride-live.mjs" "$M" "$NEW" "$G" "$T"
+```
+
+The [recorder](tools/lib/statue-stride-live.mjs) refuses to overwrite an existing run. A different startup clock can change a file digest. Compare the inputs and relative timings, not only the hash. Do not substitute an intact earlier run for a new comparison. Use [the GPU procedure](kit/addenda/02-cloud-gpu.md) for a failed render or work needing hardware while keeping this baseline intact.
