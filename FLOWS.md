@@ -8939,3 +8939,97 @@ node "$Q/tree-xr-shirt.mjs" "$ANGLE" "$W/new-shirt-$ANGLE"
 ```
 
 Never add a passing game revision to the comparator just to bypass a mismatch. For a different build, make a new pair and retain the earlier results.
+
+## A carried jar when tracking drops
+
+R573 test plan, before the comparison. From the first title play the recorded Loading dock walk, miss a squeeze out of reach, get the offer and take N3. Keep the real hand, the visible model and the body's point for the base of the jar separate. Sample the headset's floor coordinates and apply the **rendered rig**, not the gaze, to predict a remembered point. The simulated foot is the maker's position, not the optional hand anchor. The visible foot is the held mesh centre less half the actual height. At release compare the last visible foot to the launch point, then account separately for gravity on the first step. Do not call all movement of the tracked hand a defect.
+
+- Try no pose, no ray, no grip with live ray, and a disconnected pad. Stand, glance, walk, turn smoothly, reconnect closed and return open. Test both hand assignments, near, far and low holds, a late pose, a deliberate release, a second possession, a hand change, a session transition and a new night. Count a new squeeze, false hand, reach, swing, throw or buzz as a defect. Preserve pre-existing failures separately.
+- Compare an isolated hands-only drawing proposal with the unchanged game. Reject if it splits drawing from simulation during loss, moves a jump to release, keeps a stale anchor, changes tracked controls or changes gameplay. Do not change the body, input, release, landing, haptics, controller rules or thresholds to get a passing picture. Keep the desktop body check, XR anchor, edge and join tests, and all four normal Dock replays.
+- Use the same browser, cold Vite build and emulated headset for each visit. Keep complete input and event records, request hashes, lossless eye pairs and independent GL readbacks. Compare each pair at the same step. This does not test a physical headset or how quickly a person sees a change.
+
+## Opening a still hand on the first missing grip
+
+R574, separate input-only test plan. The R573 comparison found a launch even though the controller was still. Repeat the real approach to the Loading dock and take N3. Wait twelve movement steps, then open on the exact sample when the grip pose is missing but pointing is tracked. Compare both eyes, input, first velocity, launch position, flight, landing and the sound event in both games. The same opening must produce one release, this time with no invented force. Do not repair the location by moving the model or body.
+
+Test either controller as the working hand. Check the first sample back, a gap between steps, an opening already recorded before a gap, an ordinary moving release and a real swing after reacquisition. Keep input for devices without a grip space and for the other hand. Replay the original pickup, hold, drop, throw, hiding and contact checks. Reject changes outside the swing estimate and its real consequences. Keep the rejected R573 drawing out of this comparison.
+
+## Checking an interrupted carry
+
+[Job 432: opening a still hand and the rejected drawing](kit/mail/lead-1050-throw.md). Two different trials share the same parent. R573 keeps a jar still in the picture but loses agreement with the simulation. R574 changes only the swing estimate. The original is the game before either trial. Do not use the drawing trial as the baseline for the drop.
+
+### Select the game and the test tools
+
+Use Bash, the pinned dependencies and an independent root for each game. The test scripts come from records 373. They read the game, the controller fixtures and some supporting test modules from the current directory. Include the records 373 tools/lib/carry-loss-input.mjs and carry-loss-steps.mjs in each test root along with the original supporting modules and JSON inputs. Do not substitute a different runtime, production assets or a mocked body.
+
+```sh
+Q=/home/user/workspace/horror-vr-game/tools/lib
+W=/home/user/workspace/horror-vr-game/out/work
+OLD=da59d968669581718a0afdad4e5338fae0230054
+FIX=4e69c095ac7ce2bc8989786e81263ad2d3f5a7af
+DRAW=591eb48a0808e201f478fef3192128b34d490380
+# Choose REV for this root, then verify its runtime files:
+git diff --exit-code "$REV" -- src config public data index.html package.json package-lock.json vite.config.js
+node "$Q/carry-loss-cases.mjs"
+```
+
+Run that matrix for OLD, FIX and the local DRAW in separate roots. Expect 72 carry paths and seven reset controls in addition to the Dock route. The original and drawing trial have the same 80 gameplay histories (`9fc3557cabd37dd31cd38bbd10952ee551bdd7448388f5815a8524751b14ba67`). The input-only change has 61 identical histories. Each reader also checks the relevant source blob. The tests do not require a headset.
+
+### Reproduce the release
+
+In the original game root set REV to OLD and D to "$W/spill432a". In the fixed root use FIX and "$W/spill432b". Use the actual hashes, not a branch name. With the recorded visits present:
+
+```sh
+node "$Q/carry-swing-live.mjs" plan "$REV"
+node "$Q/carry-swing-cases.mjs" "$REV"
+node "$Q/carry-swing-check.mjs" "$D" "$REV"
+```
+
+The command digest is `76a7810a56e3905a832f05557310c5e335222453ddaf090c60ca312892c22654`. Expect 32 input cases, 20 throws or drops and 20 negative checks per visit. The release is at movement step 1093, not at the photographed step 1097. The old and new visit verifications are `28b435464c67895c2e61b1d117133066e969690438e21a2370c11b4afe49e1d6` and `dbcab3dadef17ba5298258aa1c03c0f8245bca2e990120f368ac8a2f1dc5858d`. For the paired check, use the two visits followed by six matching text reports in original/new order: visit checks, input and flight cases, carry matrices. Each report must contain its JSON line and its matching digest line. These are the retained paths on the test machine:
+
+```sh
+node "$Q/carry-swing-pair.mjs" "$W/spill432a" "$W/spill432b" \
+  "$W"/checks432-{spillAudit,spillChecked,gestureBase,gestureTrial,gridBase,gridSwing}.out
+```
+
+Expect `Swing pair f286a14eb033ca68863c8fd35c3f7477931b9cbf520417612a92e1ef53cdf945 ACCEPT` and 22 negative checks. Opening after the hand moves is a separate control. Do not declare success by disabling all throws or by moving the launch point. Also check the undisturbed runs and [the four earlier repair reports](#a-grip-lost-between-two-movement-steps) on the fixed game:
+
+```sh
+node "$Q/dock-throw-replay.mjs"
+node "$Q/tree-xr-split-cases.mjs" trial
+node "$Q/tree-xr-split-cases.mjs" transitions
+node "$Q/tree-xr-grip-timing.mjs" trial
+node "$Q/tree-xr-gap-keys.mjs" trial
+```
+
+### Reproduce the rejected alternative
+
+Use the original game root for MODE=original, REV=$OLD and D="$W/carry432a". Use the separate drawing root for MODE=trial, REV=$DRAW and D="$W/carry432b". It changes only hands.js, not input.js. [The drawing patch](kit/mail/lead-1050-throw.md#rejected-drawing-patch) was tested against records 372, `428e9d5219bed58f44537b5c35bec8f5f545357a`. The rejected object and saved observations are local evidence, not part of a clean clone.
+
+```sh
+node "$Q/carry-loss-live.mjs" plan "$REV"
+node "$Q/carry-loss-check.mjs" "$MODE" "$D" "$REV"
+# Once both visits and the original and drawing matrix reports are present:
+node "$Q/carry-loss-pair.mjs" "$W/carry432a" "$W/carry432b" \
+  "$W"/checks432-{auditBase,auditTrial,gridBase,gridTrial}.out
+```
+
+Expect commands `0696b7309215e02fa54ecd612e7bd7b98501da32853bbdd58788811c79eb2681` and `Carry verdict 84a427f48bd66efa0364fb3f91cabb0e39e04bdc0bd49561990fda478b892785 REJECT`. The drawing reader checks 16 bad records per visit. The comparison rejects 15 more. A successful execution of this diagnostic is not a passing game change. It must still report a split between picture and simulation. Do not change the trial or change the comparison to force a pass.
+
+### Read the stills or recover a lost visit
+
+In the records root with the four saved visits and access to both local objects, verify the three pictures without overwriting them:
+
+```sh
+node "$Q/carry-swing-stills.mjs" "$W"/{spill432a,spill432b,carry432a,carry432b} read "$W/proof342"
+```
+
+Expect `record.json read 9d6c0740b77f3827c54392586add0397995a3c7921d42272851c5202b5ecf8b4`. For recovery only, replace read with write and choose a new, unused directory directly under W. The stills are the two drop routes first, then the separate drawing comparison. Never label the drawing trial as the fix.
+
+Only for a missing recording, run the appropriate live script in the corresponding game root, changing plan to original or trial and adding a fresh output directory directly under W. For example, for the fixed game:
+
+```sh
+node "$Q/carry-swing-live.mjs" trial "$FIX" "$W/new-fixed-drop"
+```
+
+Use the exclusive xrCarry runner with the active owner PID in the game root's out/work/slot.lock/who.txt and space for the visit above reserve. Use one browser at a time and the original comparison renderer. The plan command does not launch a browser. Do not rerender an intact visit. A new revision or renderer needs its own comparison; keep the existing verifiers pinned.
