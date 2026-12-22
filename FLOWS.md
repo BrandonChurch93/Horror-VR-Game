@@ -8576,3 +8576,53 @@ node tools/lib/tree-xr-valve-live.mjs short out/work/valve-short
 The optional `now` mode tests an immediate return. Add `now "$V-now"` to the checker only if that recording exists. It is not one of the two visits in records 367. The original 137 packets end outside the tree. The hands settle for 15 movement steps. Compare zero, 450 or 600 additional stationary steps before going back. No skip to a saved room, no change of seed, no repeated capture for a clearer view.
 
 The checker rebuilds in memory, validates requests against the compiled files, replays the game, checks the wheel and tablet and rejects six altered observations per visit. It decodes the original, the difference without the Listener and the restoration before reporting contrast. Only the original frames go into the JPEGs.
+
+## Three repairs and the last flashlight turn
+
+R564–565, records 368. The [route and measured results](kit/mail/lead-1045-dawn.md) cover a full controller night in the browser and a catch after the third repair. Use a separate checkout of records 368 with the game history and locked packages. The tested game is `d9d7629dde5a469fff0023dd55ec667279d313fd`. The checker pins the game, build files, IWER 2.9.2 and controller inputs. Do not change a pin to make a different game pass.
+
+### Check the controller inputs
+
+```sh
+git diff --exit-code d9d7629dde5a469fff0023dd55ec667279d313fd -- src config data public index.html package.json package-lock.json vite.config.js
+node tools/lib/tree-xr-face.mjs
+node tools/lib/tree-xr-dawn-live.mjs plan
+```
+
+The first Node command compares the three endings from the title. Expect `Verified last turn ea298fc10ef1bcac11eacbb9299b6d7aebf04f8379a4419b6621397c9e81be29`. The second compiles and plans without a browser. The original `press` list has 1,100 inputs. The alternate `center` and `fixed` lists each plan 1,110. The first 1,006 are identical. In `fixed` the catch interrupts the list at index 1,011. The flashlight never switches off during the final turn. These are simulated hands, not directions to twist a real wrist that far.
+
+### Read the stored visits
+
+Use the fully drawn ten-second control from [the Storage test](#a-search-or-a-catch-at-the-storage-valve) for TEN. Set P, C and F to the existing press, center and fixed recordings. The original recording directories are local work files, not checked-in game assets. The commands read them without adding files. Run in order with the usual single-job lock and disk checks.
+
+```sh
+TEN="$PWD/out/work/lab426/out/work/valve-ten"
+P="$PWD/out/work/dawn427"
+C="$PWD/out/work/center427"
+F="$PWD/out/work/fixed427"
+node tools/lib/tree-xr-dawn-check.mjs "$P" "$TEN"
+node tools/lib/tree-xr-turn-check.mjs "$P" "$C" "$F"
+```
+
+The first checks the fully drawn opening, game steps, raw controller poses, both later jobs, the restored camera, the falling chain and the report. The second compares the three recordings, validates the hand and beam on the turn, reads the recorder instruction at both eye edges and checks the two endings. It also feeds deliberately damaged copies to the checkers. The originals are never changed. Expect `Verified dawn visit 592d9db45a32b0998175c743fa07503b9633e539937de390667245966f32565d` and `Verified turns 9892eb267b070b86aa1c2188cedd41d9a74b5f69da1a9cf425c37ff04f3bb1ca` on the recorded visits.
+
+### Reproduce only a missing capture
+
+Use the original Chromium and SwiftShader for comparisons. Use the exclusive `xrDawn` runner, with a live owner PID in `out/work/slot.lock/who.txt`, the reserve plus space for a new visit, and a new directory directly under `out/work`. The runner is required; do not fake a lock. Run only the command for the missing recording and point the check at its actual output. For a missing TEN, follow the earlier `xrPipe` procedure.
+
+```sh
+node tools/lib/tree-xr-dawn-live.mjs press out/work/new-press
+node tools/lib/tree-xr-dawn-live.mjs center out/work/new-center
+node tools/lib/tree-xr-dawn-live.mjs fixed out/work/new-fixed
+```
+
+These are scheduled eye samples. All rules callbacks, camera feeds and shadow passes still run. No unsaved canvas draw is used as a photograph. No frame-rate claim, headset test or continuous movie follows from this command.
+
+### Rebuild the four comparisons
+
+Choose a new destination for `write`. Use `read` alone if the plates already exist. These commands select the original draw, not a diagnostic redraw. The numbered pictures in the repository are the reference copies. Do not overwrite them.
+
+```sh
+node tools/lib/tree-xr-dawn-stills.mjs "$P" "$C" "$F" write out/work/new-plates-337
+node tools/lib/tree-xr-dawn-stills.mjs "$P" "$C" "$F" read out/work/new-plates-337
+```
