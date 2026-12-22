@@ -8626,3 +8626,65 @@ Choose a new destination for `write`. Use `read` alone if the plates already exi
 node tools/lib/tree-xr-dawn-stills.mjs "$P" "$C" "$F" write out/work/new-plates-337
 node tools/lib/tree-xr-dawn-stills.mjs "$P" "$C" "$F" read out/work/new-plates-337
 ```
+
+## Keeping the recorder instruction in view
+
+R566–567, records 369. The [measurements and pictures](kit/mail/lead-1046-cue.md) compare the same two stick and wrist sequences before and after the change. Use the checkout at records 369, including the game commit `15b5f9892f469546638dbfee107a8e7b3bfb232f`, Git history and locked dependencies. Keep the three previous visits from [the last flashlight turn](#three-repairs-and-the-last-flashlight-turn). They are local check data, not runtime assets.
+
+### Check placement without drawing
+
+```sh
+git diff --exit-code 15b5f9892f469546638dbfee107a8e7b3bfb232f -- src config public data index.html package.json package-lock.json vite.config.js
+node tools/lib/tree-xr-cue-board.mjs
+node tools/lib/tree-xr-cue-live.mjs plan
+```
+
+The board check uses the actual prompt code with a substitute pen. It tests placement, not legibility. Expect 60 cases, a 22° limit for J11, the normal 35° limit for other prompts, and 0.4 m for walking. The plan builds in memory, checks IWER 2.9.2 and lists the two input and observer digests. It does not play the game.
+
+### Compare saved nights
+
+Use an exclusive job and check free space. The first three arguments are the original press, center and fixed visits on the previous game. The last two are the new center and fixed visits on the tested game. These directories contain compressed readings and full-size lossless eye pairs. Do not use the status JPGs as inputs.
+
+```sh
+W="$PWD/out/work"
+P="$W/dawn427"
+C="$W/center427"
+F="$W/fixed427"
+A="$W/center428"
+B="$W/fixed428"
+node tools/lib/tree-xr-cue-check.mjs "$P" "$C" "$F" "$A" "$B"
+```
+
+The check rebuilds the tested game in memory. It compares the saved player state, rules, inputs, original pictures and ending of each visit, then checks the new eye masks independently. It also tests altered copies without touching the originals. Expect `Verified recorder and light 123e898618d44f28dfb858dca968f5edfd0d165a748dfa5307f72bf79c0bf4d6` for the stored files. A new capture can have a different launch clock. Compare normalized observations, not the time at which Chromium opened.
+
+### If an input is missing
+
+Recover previous inputs from the original evidence first. The three old visits have pinned byte digests. Repeating a night with a different clock does not recover those bytes. Do not relax a pin to admit a replacement. Only to make a new recording on this game, run one command at a time through the exclusive `xrCue` runner with its live process in `out/work/slot.lock/who.txt`. Keep the comparison renderer and enough room for a complete visit above the reserve. Each destination must be new. Point A or B at the actual new directory when checking it.
+
+```sh
+node tools/lib/tree-xr-cue-live.mjs center out/work/new-center
+node tools/lib/tree-xr-cue-live.mjs fixed out/work/new-fixed
+```
+
+The observer takes extra pictures at existing movement steps. At 880 it suppresses only the drawn beam, removes the Statue stand-in, restores it, then restores the beam. At 952, 953, 954, 963 and 979 it removes the prompt, gloves and Statue separately and in pairs. All temporary switches must be restored. The diagnostic draws are not extra inputs, flashlight actions, rules updates or movie frames.
+
+### Rebuild the four pictures
+
+Choose a new folder for `write`. Use `read` alone to verify an existing set. Picture 1050 starts with the prior game. The top of 1052 shows the diagnostic dim view. All other rows are ordinary views from the new game.
+
+```sh
+node tools/lib/tree-xr-cue-stills.mjs "$C" "$A" "$B" write out/work/new-plates-338
+node tools/lib/tree-xr-cue-stills.mjs "$C" "$A" "$B" read out/work/new-plates-338
+```
+
+### Recheck the two rejected lights locally
+
+Only on the evidence machine, with the original `out/work/lobby428` packages, `center428` and the job 428 checks still present. These are read-only comparisons. A clean Git checkout does not contain either rejected lamp or the local measurement scripts. Do not install the trials into the game, change the room list or run Blender.
+
+```sh
+node out/work/lobby428.mjs check bare ae3999d7f8a6b98f3c5f5f47289d3ba9db0997faa72590a8d1df0f772afb5cf7
+node out/work/lobby428.mjs check shade 81b1fc144583617f3537c9d7b677195ec2d1fbdec0a40e1e8d451d90ac93150f
+node out/work/wall428.mjs game bare shade
+```
+
+Expect `Compared identical Lobby points 87667818492fc1da229ff334e336726e30b0116de24075c289ee3ecf59bac8d5`. The last check samples the same 638 plaster positions across all three versions, plus light at fixed positions in the room. It measures light, not the Statue's visibility. Use the original eye pairs from the recorder visits for that comparison.
