@@ -8535,3 +8535,44 @@ node tools/lib/tree-xr-pipe-check.mjs
 ```
 
 The last three commands do not draw pictures. They play controller packets from the title, not a saved player position. The exploratory commands use the original planning model. The last check uses the per-hand device offsets, the actual GLB wheel and fixed steps on the H15 to J4 route. A quiet visit to the valve is not a completed repair. Test a real turn, the repair signal, the noise it makes and the outcome separately. A successful turn is not the same as surviving the night.
+
+## A search or a catch at the Storage valve
+
+R560–563, records 367. See the [two browser visits and the controller route to dawn](kit/mail/lead-1044-valve.md). These checks test the playable mechanics, not hardware frame rate. They use the game at `d9d7629dde5a469fff0023dd55ec667279d313fd`, including the fold on the tree. Use a separate checkout of records 367 with its game history. Install the locked dependencies at the root and use the matching Chromium build. Do not change the current game files to run a historical comparison.
+
+### Start with the input checks
+
+```sh
+git diff --exit-code d9d7629dde5a469fff0023dd55ec667279d313fd -- src config data public index.html package.json package-lock.json vite.config.js
+node tools/lib/tree-xr-withdraw.mjs
+node tools/lib/tree-xr-armour.mjs
+node tools/lib/tree-xr-chairs.mjs
+node tools/lib/tree-xr-warning.mjs
+node tools/lib/tree-xr-office.mjs
+```
+
+These commands start fresh nights in Node. The first compares continuing the turn with keeping the hand still, letting go, and letting go to run. The second keeps the first 282 inputs, waits for the next fault, then tests the approach and the reset keys against the room models. For one of the two repairs, use `node tools/lib/tree-xr-armour.mjs fast` (walk) or `keys` (sneak). A tablet toggle in these replays is not a reading of the screen.
+
+The third crosses the stacked chairs at full stick, after an equal delay, and at half stick. The fourth slows down after the Great Hall warning. The last command plays through the resulting encounter with the Statue four ways. In order: caught near the donation box; alive with the recorder still down; a three-repair win; caught at the recorder after the last repair. Expect `Verified office approaches f2d4684ec1ffb30b117ae4b6acc4a6a5925862dad0198fdb07dea84863360228`. The untouched winning packet list is returned by `restart('press')` in [tree-xr-office.mjs](tools/lib/tree-xr-office.mjs). Its SHA-256 over JSON is 20394590a1eb91bd827c25b977504a51740a7f5d580a6f78e4b5c74b361f8e1a. The `off` version differs by one right-trigger value after lowering the tablet. Use the packets as planned, not the replay positions as input.
+
+### Reuse existing browser visits first
+
+Point V at the common path prefix of the saved `-ten` and `-short` directories. Do not put new files into either recording. Run one task at a time in the lead's slot and keep its reserve. Use a new, empty destination for the sheets. Only their second command reads the newly made set.
+
+```sh
+V="$PWD/out/work/valve"
+node tools/lib/tree-xr-valve-check.mjs ten "$V-ten" short "$V-short"
+node tools/lib/tree-xr-valve-stills.mjs "$V" write out/work/valve-plates-336
+node tools/lib/tree-xr-valve-stills.mjs "$V" read out/work/valve-plates-336
+```
+
+For a genuinely missing visit, start the scheduled `xrPipe` job with an exclusive, live PID in `out/work/slot.lock/who.txt`. Use the same SwiftShader setup. Do not fabricate the lock or run a second browser. The individual commands for that runner are:
+
+```sh
+node tools/lib/tree-xr-valve-live.mjs ten out/work/valve-ten
+node tools/lib/tree-xr-valve-live.mjs short out/work/valve-short
+```
+
+The optional `now` mode tests an immediate return. Add `now "$V-now"` to the checker only if that recording exists. It is not one of the two visits in records 367. The original 137 packets end outside the tree. The hands settle for 15 movement steps. Compare zero, 450 or 600 additional stationary steps before going back. No skip to a saved room, no change of seed, no repeated capture for a clearer view.
+
+The checker rebuilds in memory, validates requests against the compiled files, replays the game, checks the wheel and tablet and rejects six altered observations per visit. It decodes the original, the difference without the Listener and the restoration before reporting contrast. Only the original frames go into the JPEGs.
