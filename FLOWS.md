@@ -9449,3 +9449,47 @@ node tools/lib/locker-cue-live.mjs stay "$A-stay" "$PWD/out/work/new-cue-stay"
 ```
 
 Run the checks with a common prefix for both completed directories. Keep the comparison browser for these matched tests. Follow the [GPU rule](kit/addenda/02-cloud-gpu.md) on a render failure, recording the change of renderer rather than treating its pixels as the same control.
+
+## Sentry box exit in both eyes
+
+R584 moves the exit instruction away from the hand inside the Armour hall sentry box. The player still has to push. See [the measurements](kit/mail/lead-1060-sentry-exit.md), [the original run](#from-the-sentry-box-to-the-security-office) and [how to play](README.md).
+
+### Reproduce the two departures
+
+1. Start Night 1 with seed 19 and the flashlight assigned to the right hand. Repeat the route through the Workshop repair, trolley, keypad and sentry box. After the recorder fails, lower the tablet. Stay in the box with the light off. Do not move the guard, place the Statue or skip the patrol.
+2. In the first visit, grip the inside edge with the left controller. Push 149 mm. The grip and lettering should be separate in both eyes. Continue to 151 mm. The edge stops at 150 mm and the exit request count should increase by one, not two. Check the last held picture separately from the first picture with the grip open.
+3. Leave, turn and run past the armour. Keep the last steps before the Statue catches the guard, then the lunge, blackout and night report. Do not count the lunge as a warning.
+4. In the second visit stay put for another 36 seconds before the same push. Leave the box, pass the cannon and cross the Sculpture court. Hold Restart in the office until the light turns green. Check Cameras 4 and 5. The test ends in the office, not at dawn.
+
+### Check the saved sentry visits
+
+Use the R584 game tree with dependencies and the private recordings. A, B and C are folder prefixes, each with a `-rush` and a `-wait` directory. Use a new directory for P. Run from the repository root, one command at a time.
+
+```sh
+A="$PWD/out/work/return439"
+B="$PWD/out/work/before442"
+C="$PWD/out/work/after442"
+P="$PWD/out/work/new-sentry-plates"
+G=d24ced50f1f61cb9a9dac3b7a2dbeb77af1e3d15
+T=b573f303743e5ccb7161dc06b2cd4bc1a98f8afd
+node tools/lib/sentry-exit-board.mjs "$B-rush"
+node tools/lib/sentry-exit-check.mjs "$A" "$B" "$C" "$G" "$T"
+node tools/lib/sentry-exit-clearance.mjs "$A" "$B" "$C"
+node tools/lib/sentry-exit-stills.mjs "$A" "$B" "$C" write "$P"
+node tools/lib/sentry-exit-stills.mjs "$A" "$B" "$C" read "$P"
+```
+
+Saved results: `Verified sentry exit after 249be38d5f558fb16dad34cbbfad71fe597884f97ba2cb9446d68a15229ca6eb` and `Independent sentry clearance 4bf058ba7ba76f9cce1fc8defe69adc8aac0b2d88ccbfe5aaa9c5062d18b1037`. The [placement test](tools/lib/sentry-exit-board.mjs) covers both hand assignments. The [route comparison](tools/lib/sentry-exit-check.mjs) checks the actual left-hand controller inputs, simulation, timing and all the previously saved pictures. The [pixel reader](tools/lib/sentry-exit-pixels.mjs) and [independent check](tools/lib/sentry-exit-clearance.mjs) separate the words, grip, gloves and Statue. An absent subject has no distance measurement. The [picture writer](tools/lib/sentry-exit-stills.mjs) uses the original player view, never an omission test.
+
+### If a sentry recording is missing
+
+Keep the originals. Matching files are referenced by name and digest in A; they are not missing from B or C. Only rerun a missing visit. Use the same comparison browser, an exclusive `xrDoor` slot, an unused output directory under `out/work` and the [recorder](tools/lib/sentry-exit-live.mjs) from this revision. For a baseline, run from a checkout of game b810b1dfedf69a58e569bda02010f95368753e95 with its assets. For the changed visit, run from d24ced50f1f61cb9a9dac3b7a2dbeb77af1e3d15. Set ROOT to the checkout containing these tools and use absolute paths for all the prefixes. Set M to `rush` or `wait` and NEW to the new prefix.
+
+```sh
+# Baseline only, stops just outside the box:
+node "$ROOT/tools/lib/sentry-exit-live.mjs" "$M" before "$A-$M" "$NEW-$M"
+# Changed game only, through the visit's original ending:
+node "$ROOT/tools/lib/sentry-exit-live.mjs" "$M" after "$A-$M" "$NEW-$M" "$G" "$T"
+```
+
+Compare the recorded poses and outcomes, not only a digest: the absolute display clock can differ between sessions. Follow the [cloud GPU rule](kit/addenda/02-cloud-gpu.md) on a render failure. A change of renderer is a different comparison, not a substitute for the saved pixels.
