@@ -9918,3 +9918,37 @@ node tools/lib/locker-carry-stills.mjs read "$W/proof363" "${D[@]}" "${P[@]}"
 The [carry sampler](tools/lib/locker-carry-live.mjs) uses carry, toss and outside modes. The [pursuit sampler](tools/lib/locker-arc-live.mjs) uses low and high. Each needs the corresponding built game, a new destination and the exact game revision and tree recorded with that build. Capture in the original software browser for a matched comparison. Use separate destinations for the previous game and the corrected one. The first low run stopped before saving a complete record. Only LowB is part of the comparison.
 
 The [recording table](kit/mail/lead-1071-throw-and-hide.md#reproduction-record) lists the seven input hashes. Expected carry, sweep, pursuit and picture records respectively: f8c32530990cecb8c3eb696be3b244ba079c353d3edcd391c98f47277c5bd883, f28dd17c3f89b7c8012142c1080a3552c7cd04307e5cd3fa878456775e8da28a, 3bfc140b81e9578de58cf21adda5c7940d786fdd36fc1dd614537ed73ff764af, 3b0a2eb1b8c29560c3b3240b8695eb1ec9130fb545d96d7df69de92a6822e47e. The sweep replays rules only. The two swings are separate live emulated visits. Neither is a physical headset test.
+
+## Four mugs on the office shelf
+
+This supersedes the jar description in [the previous test](#throwing-before-the-locker-shuts), not its rules. Start at the desk, walk over to the shelf and sneak into pickup range. With the beam on, look for a stack of four mugs. Pick them up with the hand that is not holding the flashlight. The shelf must empty, not leave a second stack. Carry them to the locker, keep squeezing and use the trigger to get in and back out. Repeat with the opposite hand. The mugs should stay with the guard, even if the exterior disappears behind the locker door.
+
+In another night, turn to face the open floor with the stick and release the grip during the swing. Follow the stack to the floor. The whole stack should disappear once and the pieces should stay where the crash happened. The pieces still use the jar debris. This is not four independent throws. In a separate attempt, throw toward that tile and go straight into cover. The Listener can catch you in the locker. The [two outcomes](kit/mail/lead-1072-office-mugs.md#what-the-listener-heard) depend on what it hears, not on which prop model the browser drew.
+
+### Check the shelf and both grips
+
+The game is 89c523203152dbb042401def3fbed9366f995a5b, tree 6c39d5d62a7141969831899b7a6dfd99790c9d23. The jar control is 17746868d24a2a05cd4ab08765e1429b439e9e01. Use the checks from the next records commit, not a new build labelled with an old revision. These Bash commands read local records, not assets shipped with the game. Run one at a time at the root with the R596 game inputs and the required parent revisions in Git.
+
+```sh
+W=out/work
+L=tools/lib
+node "$L/office-model.mjs"
+node "$L/office-compare.mjs" light "$W/light454-beforeQuest" "$W/light454-afterQuest" quest
+node "$L/office-compare.mjs" light "$W/light454-beforeDesk" "$W/light454-afterDesk" desktop
+node "$L/office-compare.mjs" replay \
+  left "$W/carry453/carry-left" "$W/carry454/carry-left" \
+  right "$W/carry453/carry-right" "$W/carry454/carry-right" \
+  toss "$W/toss453/toss-left" "$W/toss454/toss-left" \
+  low "$W/arc453LowB/low" "$W/arc454Low/low" \
+  high "$W/arc453High/high" "$W/arc454High/high"
+node "$L/office-compare.mjs" fit "$W/carry454/carry-left" "$W/carry454/carry-right"
+node "$L/office-flight.mjs" read "$W/flight454/flight-right" "$W/toss453/toss-left"
+node "$L/office-stills.mjs" read "$W/proof364" "$W/light454-beforeQuest" "$W/light454-afterQuest" \
+  "$W/carry454/carry-left" "$W/carry454/carry-right" "$W/flight454/flight-right" "$W/toss453/toss-left"
+```
+
+To rebuild the prop, use Blender 4.5.3 in a clean, separate checkout: `blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1`. Verify all ten loose models and the prop list. The [graphics sampler](tools/lib/office-light.mjs) takes the exact game commit, tree, tier and a new directory. For the [controller sampler](tools/lib/office-crockery.mjs) use carry, toss, low or high followed by commit, tree and a new directory. For the [separate right-hand throw](tools/lib/office-flight.mjs) use live followed by the same three arguments. Use the exclusive browser slot, the original software renderer and a fresh destination under the tools checkout's out/work for every recording. Do not run a new visit over a saved one. The first two graphics comparisons are flat views, not headset measurements.
+
+The fit check tests the saved glove vertices, not a new hand pose in play. It must detect [both clipping and floating](kit/mail/lead-1072-office-mugs.md#why-lifting-the-glove-fails). Check the fingers against the outside of the object before accepting a new grip.
+
+MEASURED: Quest graphics a4a31b054ffb234a5cf21941a71389a849610409051d0ad70005efa17f9e2729, desktop 6c5af9d6af8585854358c19d824a9f4300d5be05148ba947fbd61b9720366165, matched replays 88cc59ed3e99e2bcadd93ce6013cb46a491af4af982faf8bde03392c2518ad09, separate throw 7f0dd483b84a1117b8e5d1684a5ed657b8707937b1937bd148f0252968d4fdc7, grip separation 1fa21b0eadbd0331e2b2fcc6377345128ad24bc0d278879bfad274e98fab1e4c, pictures ff4acc81eefb764ffb5d0a6fd78c9d9fa2c8661cc39eb003cc3d21ad543a630a. See the [test record](kit/mail/lead-1072-office-mugs.md#reproduction-record) for the exact inputs and the limits of each check.
