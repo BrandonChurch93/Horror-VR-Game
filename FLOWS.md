@@ -9362,3 +9362,48 @@ node tools/lib/return-xr-check.mjs out/work/new-office wait
 ```
 
 The recorder skips main-canvas draws for unphotographed packets indexed 3 through 912 of the shared history and the first 35 one-second rests on the waiting route. The original controls, offscreen targets, movement, patrols, clock and rules still run. This is an instrumented replay, not a frame-rate test or a continuous movie.
+
+## From the Security office recorder to dawn
+
+R582. [Play this night with controllers](README.md) using the spoiler walkthrough, or [inspect both endings](kit/mail/lead-1058-vigil.md). The same guard finishes the Workshop reset and dial, the Armour hall keypad and the Security office restart. The question is where to spend the last hour on the tablet clock.
+
+### Replay the last choice
+
+Keep the locked dependencies and the same game. These three [controller tapes](tools/lib/vigil-xr-route.mjs) run from the title, not a checkpoint. The separate [input replay](tools/lib/vigil-xr-play.mjs) runs the game rules and movement, not WebXR or a display benchmark.
+
+```sh
+git diff --exit-code 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab -- src config data public pipeline index.html package.json package-lock.json vite.config.js
+node tools/lib/vigil-xr-route.mjs locker short stay
+```
+
+1. Start Night 1 on seed 19 with the right trigger. Keep [the delayed return to the recorder](#from-the-sentry-box-to-the-security-office) through the first 1,069 packets and 2,426 rules callbacks. The guard is free, with the tablet down, light off, all three faults fixed and six earlier uses of hiding places (three entries and three exits).
+2. On `locker`, back away from the rack. Turn left and sneak west across the office. Turn left again and approach the middle locker. Squeeze 141 mm from the handle, bring the closed hand to it, then open and squeeze again. Follow the hinge to 199 mm. Wait through a rules check. Pull to 201 mm and let go. Look through the slat, turn the head 80° to the right at 685.5 s and look ahead again. Keep the last minute, dawn, front doors and report.
+3. On `short`, stop at 199 mm instead. Keep every other input, including the head turn, on the same schedule. Compare the earlier body steps, the three patrols through the end, the hide count and the report. This is an input replay only. It is not a third captured visit.
+4. On `stay`, do not leave the recorder. Keep the old neutral inputs, even their original packet lengths. Identify the start of pursuit and contact in the rules, not from the first catch image. Check the flicker, blackout, title and night report.
+
+### Check the two endings
+
+Use the common prefix of the saved `-locker` and `-stay` directories. Run one command at a time and choose a **new** empty output path for the JPGs. The writer creates the directory. The reader then reconstructs and compares its contents.
+
+```sh
+V="$PWD/out/work/watch440"
+node tools/lib/vigil-xr-check.mjs "$V"
+node tools/lib/vigil-xr-stills.mjs "$V" write out/work/new-vigil-sheets
+node tools/lib/vigil-xr-stills.mjs "$V" read out/work/new-vigil-sheets
+```
+
+Expected on the original pair: `Verified Vigil XR 1eccf0eddc8e7887b114051bd164820a7708aefb611d08ce6503eb618b851145`. The [movement check](tools/lib/vigil-xr-trace.mjs) integrates every step on the walkable grid. The [locker check](tools/lib/vigil-xr-locker.mjs) follows the glove, moving handle, input request, entry and sight line from cover. It also checks the door chain and return to title. The [ending check](tools/lib/vigil-xr-check.mjs) verifies the lost night separately and rejects altered copies of the evidence.
+
+The [sight check](tools/lib/vigil-xr-sight.mjs) compares the original draw, a redraw with the Statue removed and a restored draw in each eye. Count only a paired, contrasting head in night play as a two-eye warning. A patrol coordinate, an actor behind a wall or a lunge after contact is not a warning. The [four picture sheets](tools/lib/vigil-xr-stills.mjs) use first draws only.
+
+### Record a missing ending
+
+Never overwrite an intact visit. The [local recorder](tools/lib/vigil-xr-live.mjs) requires the original comparison browser, renderer and an exclusive `xrWatch` job with its live owner in `out/work/slot.lock/who.txt`. On a fresh pair, use one unused prefix and run sequentially. For a missing branch, run just its recording command with a fresh path. Give the checker a common prefix with both visits present.
+
+```sh
+node tools/lib/vigil-xr-live.mjs locker out/work/new-vigil-locker
+node tools/lib/vigil-xr-live.mjs stay out/work/new-vigil-stay
+node tools/lib/vigil-xr-check.mjs out/work/new-vigil
+```
+
+The recorder omits main-canvas draws for packets 3 through 1067 of the already checked route and selected unsampled still poses during the wait. The player inputs, rules, offscreen targets and movement still run. The first draw in each interrupted packet can already be partway into the ending. Keep its actual age. This is not continuous footage, an audio recording or a physical headset result.

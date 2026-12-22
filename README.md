@@ -45,6 +45,25 @@ Use the same address and choose **Enter VR** at the title. Start with either tri
 
 Other hiding places use the **side grip** too. Pull a door toward you to enter and push it away to leave. Slide a cloth across its opening. For a bare bar, a fresh squeeze is enough. If you’re carrying an object, use that hand’s trigger on the edge instead of the grip. The movement stays the same.
 
+<details>
+<summary>Walkthrough with spoilers: one VR route from midnight to 6 AM</summary>
+
+Start at `/?mode=live&tier=quest&seed=19&xrlight=right` and choose **Enter VR** before pulling a trigger. Reload the page for each new attempt. This is a different night from the pipe alarm. The Armour hall alarm flashes, and catches include flickering light.
+
+Use the tablet clock as a guide, not a guarantee. The times come from [one controller replay](kit/mail/lead-1058-vigil.md), not a person wearing a headset. Leave the flashlight in your right hand. Tap X to raise or lower the tablet and Y to advance a camera. Lower it before reaching for a handle. Full left-stick tilt walks, half tilt sneaks. Click the left stick while moving to sprint and centre it to stop sprinting. Turn with the right stick.
+
+1. **Midnight · Sculpture court.** Run west from the Security office into the court. Stop just short of the mop bucket near the wet-floor sign. The Workshop alarm comes in at 12:15. Around 1:04, knock the bucket and run straight for the sheeted scaffold on the west side. Don't turn back to watch the Listener. Grip the edge with your left hand and slide it 20 cm left.
+2. **1:13 · Leave for the Workshop.** Grip the inside edge and slide it 15 cm left. Switch the flashlight back on with the right trigger. Walk east, then north into the Armour hall. At the mounted knight, slow to a sneak. Take the Service corridor east to the Workshop. Press Reset with your left index finger for three seconds, until the instruction changes. Grip the dial and turn your wrist a quarter turn counterclockwise over two seconds. Look for the green light.
+3. **1:51 to 2:04 · Trolley.** Sneak out of the Workshop and head west to the trolley under a dust sheet. Click the right stick to crouch. Look down and squeeze the grip on the bar. The flashlight goes out in cover. Leave it off for the rest of this route.
+4. **2:33 · Leave for the Armour hall.** Wait past the 2:22 motion sensor alert. Squeeze the bar again, stand and walk west to the Armour hall. Pause by the cannon. Around 2:47, sprint south and then west to the keypad. Press **1, 5, 9, Enter** in order with your index finger. Hold each for one second and lift between keys.
+5. **2:53 to 2:57 · Sentry box.** Lower the tablet and turn north. Start sprinting by 2:54. Move right first to clear the suits of armour, then straight up the aisle. Step left to line up with the sentry box. Grip the door and pull it toward you about 20 cm. Aim to be inside by 2:57. When the cameras go dark at 4:26, stay put. Leaving too early put the Statue in the guard's path.
+6. **4:49 · Return to the Security office.** Grip the inside handle and push it away about 15 cm. Sprint past the cannon, south into the Sculpture court and east into the office. At the end of the desk, press Restart on the recorder with your index finger. Hold for eight seconds, until the light turns green. Check Cameras 4 and 5, then lower the tablet.
+7. **5:03 · Last hiding place.** Back away from the recorder. Sneak west past the desk and turn south to the middle locker. Bring the open glove to the edge, squeeze and pull about 20 cm toward you. If you missed the handle, release and squeeze again on the edge. Wait inside for the chain to drop from the front doors at six.
+
+For a different ending, repeat the night but stay by the recorder after the last repair. The Statue caught the guard there at 5:39, with all three repairs finished.
+
+</details>
+
 ## Rebuild the balance test
 
 The browser does not need the distance table. To run the separate rules simulation, regenerate that local file first:
