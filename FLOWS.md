@@ -9407,3 +9407,45 @@ node tools/lib/vigil-xr-check.mjs out/work/new-vigil
 ```
 
 The recorder omits main-canvas draws for packets 3 through 1067 of the already checked route and selected unsampled still poses during the wait. The player inputs, rules, offscreen targets and movement still run. The first draw in each interrupted packet can already be partway into the ending. Keep its actual age. This is not continuous footage, an audio recording or a physical headset result.
+
+## Office locker turn in both eyes
+
+R583 changes where the entry instruction sits, not how the guard opens the door. See [what changed and what remains untested](kit/mail/lead-1059-locker.md) and [the original two endings](kit/mail/lead-1058-vigil.md). The playable controller route is in the [walkthrough](README.md). These checks use the earlier unmodified visits plus new captures of the same inputs. They are not a timed headset benchmark.
+
+### Reproduce the turn
+
+1. Use Night 1, seed 19. Follow the [original route](#from-the-security-office-recorder-to-dawn) through the third repair. Put the tablet and flashlight down. Back away from the recorder, sneak across the office, then turn toward the middle locker. Keep the turn and grip inputs even if the instruction moves.
+2. Check the prompt during the turn at steps 36782, 36792, 36802 and 36812. Keep the approach at 36842. Compare the full edges of each eye separately. Do not treat the edge of a transparent board as a clipped word.
+3. Miss the handle with the first squeeze. Hold the grip closed as the hand moves to the handle, then release and squeeze again. Pull the door toward you. Check the handle at 100 mm, the pause at 199 mm and the actual 201 mm pull. Keep the hide, fade, view from cover and report. The short pull is a separate controller-only test.
+4. In the other visit leave the guard at the recorder. Keep pursuit, lunge, blackout and title. A visible lunge does not establish that the guard saw a threat before contact.
+
+### Check saved visits
+
+Run from the repository with the R583 game sources, installed dependencies and the private test directories. The two prefixes identify pairs of folders with `-locker` and `-stay` suffixes, not individual files. Use an unused output directory for the sheets. Run the commands one at a time.
+
+```sh
+A="$PWD/out/work/watch440"
+B="$PWD/out/work/cue441"
+P="$PWD/out/work/new-locker-plates"
+node tools/lib/locker-cue-board.mjs
+node tools/lib/locker-cue-check.mjs "$A" "$B"
+node tools/lib/locker-cue-clearance.mjs "$A" "$B"
+node tools/lib/locker-cue-stills.mjs "$A" "$B" write "$P"
+node tools/lib/locker-cue-stills.mjs "$A" "$B" read "$P"
+```
+
+Expected for the saved pair: `Verified Locker Cue dc952104f9360dfc9e7a5c5008a02e5cb028bb5d890eaa87cf14005e6e82ecfa` and `Independent locker clearance ea2a86ee7911fabb647794d65b64105f423320be9a309e1a99eef0496f9971a4`. A fresh capture can have a different absolute display clock. Keep the old visits and compare the step sequence, inputs, results and pixels, not just a report hash.
+
+The [placement test](tools/lib/locker-cue-board.mjs) drives the real prompt logic through turns in both directions and across wraparound. The [route comparison](tools/lib/locker-cue-check.mjs) validates the original picture counters before subtracting the cost of additional draws. The [pixel check](tools/lib/locker-cue-pixels.mjs) compares text and three sets of objects with each layer drawn and omitted. The [independent reader](tools/lib/locker-cue-clearance.mjs) measures distances using separate masks per eye. A missing subject has no distance, not a passing score. The [sheet writer](tools/lib/locker-cue-stills.mjs) never shows a diagnostic redraw in place of the player's view.
+
+### Rebuild a missing candidate recording
+
+The [recorder](tools/lib/locker-cue-live.mjs) requires the original saved visits and their exact hashes. It also requires a live, exclusive `xrCue` owner in `out/work/slot.lock/who.txt`. Start with a fresh prefix under `out/work`. Run only a missing visit. Never repeat an intact recording. Preserve the matching R582 directory: the new capture references exact matching WebPs there by name, never by appearance.
+
+```sh
+node tools/lib/locker-cue-live.mjs plan
+node tools/lib/locker-cue-live.mjs locker "$A-locker" "$PWD/out/work/new-cue-locker"
+node tools/lib/locker-cue-live.mjs stay "$A-stay" "$PWD/out/work/new-cue-stay"
+```
+
+Run the checks with a common prefix for both completed directories. Keep the comparison browser for these matched tests. Follow the [GPU rule](kit/addenda/02-cloud-gpu.md) on a render failure, recording the change of renderer rather than treating its pixels as the same control.

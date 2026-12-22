@@ -397,6 +397,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 22, 3:10:41 AM MT, status 350, job 440. Left: signed-out Quest access, museum, creatures and catches, hands and visibility, quality, sound, trailer and portfolio. PREDICTED finish UNKNOWN. MEASURED: [R582](mail/lead-1058-vigil.md), one whole emulated VR night from title to victory after three repairs and four hiding places, and a loss at 5:39 AM after the same repairs. Added a [controller walkthrough with spoilers](../README.md). No gameplay change, public release or physical headset result.
 
+- Dec 22, 3:57:48 AM MT, status 351, job 441. Left: signed-out Quest access, museum, creatures and catches, hands and visibility, quality, sound, trailer and portfolio. PREDICTED finish UNKNOWN. MEASURED: [R583](mail/lead-1059-locker.md). The office locker instruction stays inside both emulated eyes during the recorded turn. The same controller inputs still get the guard to dawn, or caught by the Statue if the guard waits at the recorder. No deployment or physical headset result.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -1580,6 +1582,12 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - Dec 22, job 440. MEASURED: [1094–1097](mail/lead-1058-vigil.md#what-the-player-sees). The stationary Statue catch, the turn and left grip, the view through the slat and the chain at dawn. Four 1280 × 2100 JPGs from twelve original eye pairs. Captions outside the 640 × 640 eye views. Reviewed all four at full size, checked each row and verified decoded pixels after sharing. Assembly 6d531f2cd1b27cc73751a5a83ce7f2a88ba031c59430da849be70127f20e61d8.
 - MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) attached and verified. An earlier silent desktop night, not this VR route. 26 s, 780 frames, 960 × 540 at 30 fps. Flashing lights at 13–14.5 s. Signed copy 593ce8cba8e974a8653969016a0ec06ff7c99a2e2853fbe30aae7dcf1667939a, receipt 8606db3599f1096460048f61ba9b27ec4acadc9ea6d519039fa954871fa73b45.
 
+- Dec 22, job 441. MEASURED: [Horror VR Game - 1098 - Office locker instruction halfway through the turn before and now in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201098%20-%20Office%20locker%20instruction%20halfway%20through%20the%20turn%20before%20and%20now%20in%20emulated%20VR%20-%201280x2100.jpg). 197,237 bytes. SHA-256 96f7718c8b16714d41a5e572ab26a8959c253e3af1757cd657259ec150c2c3a0.
+- Dec 22, job 441. MEASURED: [Horror VR Game - 1099 - Office locker instruction at the end of the turn and a step closer in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201099%20-%20Office%20locker%20instruction%20at%20the%20end%20of%20the%20turn%20and%20a%20step%20closer%20in%20emulated%20VR%20-%201280x2100.jpg). 185,716 bytes. SHA-256 81c0a66b4d3dff5952ca4365883f039d062c3d1e9c3e7dbb04d736c346f458ab.
+- Dec 22, job 441. MEASURED: [Horror VR Game - 1100 - Missing the grip, opening the locker and looking out in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201100%20-%20Missing%20the%20grip%2C%20opening%20the%20locker%20and%20looking%20out%20in%20emulated%20VR%20-%201280x2100.jpg). 217,103 bytes. SHA-256 b7de610862b2688f84e8c8910314dbbf672c752fdcf7868978eb65d757a5af50.
+- Dec 22, job 441. MEASURED: [1098–1100](mail/lead-1059-locker.md#what-the-player-sees). Matched office turns, missed squeeze, left grip on the door and view from cover. Three 1280 × 2100 JPGs. Nine rows of 640 × 640 pairs from ordinary gameplay. No diagnostic omissions, gain, scaling or cropping. Reviewed in full, checked again after sharing. Assembly b897e04a6f31b41bcd67bd93788ee1c183e5bc33fec602cbeccbfa3dc8c100fe.
+- MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) attached. Earlier silent desktop route, not the new VR test. 26 s, 780 frames, 960 × 540 at 30 fps. Flashing lights at 13–14.5 s. Signed copy 042337824ef88d50f701c3d8052836c7c0030f94ddacca121084eba4bf57c228. Reconstruction record 64e40d6f467bf06df92558fc416b93289a9a4079e03ceed7441b0ba76f949694.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -1956,6 +1964,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 
 - Dec 22, status 350. MEASURED: 440markStatus at 3:10:41 AM MT. Whole-game work. Quality paused at 3.038 of 36 hours, 32.962 left. Sculpture court 4/10 is the only score of 30. Round 3 set aside. No new score or quality check.
 
+- Dec 22, status 351. MEASURED: 441markStatus at 3:57:48 AM MT. Whole-game work, quality paused at 3.038/36 hours with 32.962 left. Sculpture court 4/10 is the only score of 30. Round 3 set aside, no change of score.
+
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
@@ -2143,6 +2153,8 @@ Dec 22, job 438. Phase 0 done. Phase 1 set aside with darkness 3 provisional. Ph
 Dec 22, job 439. Phase 0 done. Darkness 3 still provisional in Phase 1. Phase 2 at 16/17 pending signed-out Quest access. Rough Phases 3–5 continue. [R581](mail/lead-1057-return.md#the-recorder) brings the guard from the sentry box through the third repair. No gate, deployment, quality restart or freeze.
 
 Dec 22, job 440. Phase 0 done. Phase 1 darkness 3 still provisional. Phase 2 at 16/17 pending signed-out Quest access. Rough Phases 3–5 continue. [R582](mail/lead-1058-vigil.md#one-night-three-endings) takes the controller route from midnight through the recorder, locker, dawn and title. No gate, deployment, quality restart or freeze.
+
+Dec 22, job 441. Phase 0 done. Phase 1 darkness 3 provisional. Phase 2 at 16/17, signed-out Quest access still open. Rough Phases 3–5 continue. [R583](mail/lead-1059-locker.md#the-turn) changes the outside office locker instruction only. No phase end, game freeze, quality restart or film review.
 
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
@@ -2394,6 +2406,8 @@ Dec 17, 294. The quality passes for hands, tablet and title have not begun. Roug
 none yet
 
 ## Sound
+
+- Dec 22, job 441. MEASURED: full rules callbacks including sound requests matched [the earlier visits](mail/lead-1058-vigil.md#patrols-and-sound). Sound off for both VR visits, so playback UNKNOWN. [R551](mail/lead-1041-pipe.md#what-the-audio-engine-scheduled) and QA 14 remain open. Horror ElevenLabs 0/0. No borrowing from Poker.
 
 - Dec 22, job 440. MEASURED: [night cues](mail/lead-1058-vigil.md#patrols-and-sound). Checked step and locker noise, music ranges, heartbeat, breath, pursuit, scream, impact and dawn requests. Audio off in both visits. Audible result UNKNOWN. [R551](mail/lead-1041-pipe.md#what-the-audio-engine-scheduled) and QA 14 still open. Horror ElevenLabs 0/0, no Poker credits transferred.
 
@@ -2745,6 +2759,9 @@ none yet
 - Dec 18, 298. MEASURED: ElevenLabs 0 credits used of 0 authorized. No call, generation, mixing, film render or claim of hearing. The six-second J4 job still has loud=true; that is data, not a listening test.
 
 ## Workspace record
+
+- Dec 22, job 441. MEASURED: checked 23 approved images, GitHub parent, base, game, 36 timed starts through 440markStatus plus records, commit and push. Minimum sampled free through 441markStatus: 2,109,356 KiB. Keep above 2,101,248 KiB, and above 2,117,696 KiB before a browser launch with room for the output. Protect the six unrelated JSON files, accept301, clean311-a, vault423, frozen432/434/435, all older seals, original visits, restore scripts and archive bases. Never write through the shared links.
+- MEASURED: [lossless recovery](mail/lead-1059-locker.md#reproduction-record). Checked exact restoration of 35 and 70 earlier WebPs before and after reclaiming space. Catalogs views441 775e69d088ff558b06878ae5cb450e3ade5acff3a45c22f771026ad906044d3e and shelf441 8825d8991db084dc694496254620d8a8b7974e9a460757344a83491ad5db819b. With room and the exclusive slot, use node out/work/views441.mjs restore 775e69d088ff558b06878ae5cb450e3ade5acff3a45c22f771026ad906044d3e RELATIVE_ID_FROM_CATALOG or node out/work/shelf441.mjs restore 8825d8991db084dc694496254620d8a8b7974e9a460757344a83491ad5db819b RELATIVE_ID_FROM_CATALOG. Keep the original reference files, both catalogs and their differences. Never record again to recover an intact view.
 
 - Dec 22, job 440. MEASURED: checked 51 starts through 439markStatus plus records, commit and push, approved references 23/23, GitHub parent, base and game. Lowest sampled free through 440markStatus 2,107,720 KiB. Stay above 2,101,248 KiB, and above 2,117,696 KiB before browser work with room for every output. Preserve the six unrelated JSONs, accept301, clean311-a, vault423, frozen432/434/435, all previous seals, original visits, archives and restore tools. No writes through hardlinks.
 - MEASURED: 440planLossless, coldStereo and checkArchive. Verified exact reconstruction of 193 earlier retired stereo WebPs (47,866,210 bytes). Free-space gain measured during storage: 34,643,968 bytes. Keep views440/ including its retained bases in their original locations, scripts, differences, hashes and catalog 398458a0eeb3309e4aeee39e8987092d154b649cfed92ce54c64c6d8e14cb014. To recover one with room and the exclusive slot: node out/work/views440.mjs restore 398458a0eeb3309e4aeee39e8987092d154b649cfed92ce54c64c6d8e14cb014 RELATIVE_ID_FROM_CATALOG. No new recording needed.
@@ -3312,6 +3329,8 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 - Dec 18, 300. MEASURED: reserve strictly above 2,097,152 KiB at each slot start (out/work/jobs300.log). 300detach separated writable checks from the earlier trial. 300cold shared 77 byte-identical inactive local QA/data copies only, 41 groups of 118 files, 34,805,116 duplicate bytes. Rechecked every hash, size and inode. Never edit a linked copy in place. Preserve out/work/dormant300.json SHA-256 21a418271c10fee7f67429535bce340012f893ef9c6a9297928b255d02df239f and dormant300.mjs check/split. 300recover preserved 15 inactive inspection strips from five source sets, 5,187,979 original bytes, checked recovery; keep cacheviews209.mjs and cacheviews209/index.json SHA-256 98b51c5052d7993f2f84b7896367aec4e7b5c479fa62da346c32f6583966f7dd. Retain originals, git trees and all earlier recovery records.
 
 ## Tool record
+
+- Dec 22, job 441. MEASURED: [instructions](../FLOWS.md#office-locker-turn-in-both-eyes), [test record](mail/lead-1059-locker.md#reproduction-record). Chromium 159.0.8154.6, ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver). Compiled 40a425aa74e2edca447cbddfe5d49343c07f12edf8c604c1bdf74c0d83e85e6a, script 7844a08741756d0a5168ffd80a34f8c80d293b1e000462a1aafc5f7c29e7426e. Isolated and installed comparisons dc952104f9360dfc9e7a5c5008a02e5cb028bb5d890eaa87cf14005e6e82ecfa. Independent clearance ea2a86ee7911fabb647794d65b64105f423320be9a309e1a99eef0496f9971a4. Accepted 8a6626bfe670e733adb569c1973d2fceed1ef0c1cbb79d65ebe829949cffdaf9, seal d70d596e777f6ebfe72d15ae06440815cc45eb38bb3e118a96b48526dbc1b90b. Keep this renderer for comparison, use the [managed GPU](addenda/02-cloud-gpu.md) on failed rendering or work needing a card. No physical headset measurement.
 
 - Dec 22, job 440. MEASURED: [R582 replay instructions](../FLOWS.md#from-the-security-office-recorder-to-dawn), [evidence](mail/lead-1058-vigil.md#reproduction-record). Chromium 159.0.8154.6, ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver). Manifest 0b561d0489e38446cbd69f6a09d8fd7f279d87ddc7684caa58ae767e8c9f9cb2, script d9e7c13cc37b75ce38cc4ad680a2f07c0ca56df86a8dd2978486629effd92fce. Matched check 1eccf0eddc8e7887b114051bd164820a7708aefb611d08ce6503eb618b851145, separate motion and pixel check a7ecccabdb828af9212a21a36bbd987fc004c398cfff124a67afa75944249114, seal c898db2eff4b788e56c229d6eb3a730e23dedae52491f5047bc6cb626b873ae5. Both recordings finished on the original comparison renderer. Keep it for controls. Use the [managed GPU](addenda/02-cloud-gpu.md) for failed rendering and work needing a card. Physical Quest performance UNKNOWN.
 
@@ -3883,6 +3902,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 22, job 441. Use a smaller turn threshold only for the actual entry instruction of the available middle locker. Leave blocked hides, notices, occupied hands, exit text and all rules alone. Do not pin text to the face or move the world. Compare the identical turn and both endings before accepting. [Draw the words, glove, handle and actors independently](mail/lead-1059-locker.md#checking-what-the-words-cover), and report an empty mask as no evidence of visibility. Keep the 199 mm counterexample to the claim that hiding caused the win.
 
 - Dec 22, job 440. Keep both [endings](mail/lead-1058-vigil.md#one-night-three-endings) and the 199 mm pull as a counterexample. Do not credit survival to hiding alone. Preserve the same inputs before the choice and check the game clock, last repairs, all three patrols, moving handle, fade, door chain and title. Distinguish the camera light at dawn from the guard's flashlight. Preserve the measured edge contact before trying any layout change. No change to the rules, patrols, visibility limits, lighting or controls.
 
@@ -4498,6 +4519,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 none
 
 ## Open items
+
+- Dec 22, job 441. [R584](mail/lead-1059-locker.md#next-playable-step): at 149 mm the sentry box exit instruction appears to cross the grip in both eyes. Keep [the last stride](mail/lead-1057-return.md#both-eyes), [sentry slit](mail/lead-1056-sentry.md#both-eyes), [Listener warning](mail/lead-1055-armour.md#both-eyes), [Workshop doorway](mail/lead-1054-trolley.md#both-eyes), [scaffold sprint](mail/lead-1053-scaffold.md#both-eyes), [locker sight lines](mail/lead-1058-vigil.md#both-eyes), transitions, hand and creature work open.
 
 - Dec 22, job 440. [R583](mail/lead-1058-vigil.md#next-playable-step): the office locker entry instruction reaches the edge during the turn. Keep the [sentry grip overlap and last stride](mail/lead-1057-return.md#both-eyes), [sentry slit](mail/lead-1056-sentry.md#both-eyes), [Listener warning](mail/lead-1055-armour.md#both-eyes), [Workshop doorway](mail/lead-1054-trolley.md#both-eyes), [scaffold sprint](mail/lead-1053-scaffold.md#both-eyes), fades and unfinished hand and creature work open. No visibility pass.
 
@@ -5141,6 +5164,8 @@ none
 
 ## Review items not done
 
+- Dec 22, job 441. No physical headset or human review. Legibility in motion, comfort, real reach, visibility between samples, physical Quest performance, audio and signed-out access UNKNOWN. Main chat handles release separately. No quality check or film review due.
+
 - Dec 22, job 440. No physical headset or independent human review. Real reach, ability to follow the route, legibility, visibility while moving, comfort, audible cues and physical Quest performance UNKNOWN. Signed-out Quest delivery is separate main-chat work. No quality check or film review due.
 
 - Dec 22, job 439. No physical headset or independent human review. Real reach, player reaction, visibility while moving, legibility, comfort, audible cues and physical Quest performance UNKNOWN. Signed-out Quest delivery is separate main-chat work. No quality check or film review due.
@@ -5322,6 +5347,18 @@ The Quest playtest is approved. The first public address still needs its name. L
 - Asked Dec 14 in the hundred-and-sixth status (headed 7:47 AM MT), new, and waiting on him: whether the picture sets of the Statue and the Lamplighter for their 3D models (pictures 277 and 278; drafts under `references/drafts/phase4/`, made in the build from his approved pictures, not approved) are right for making the meshes, yes or what to change. The set of the Listener follows as picture 279 with the hundred-and-seventh status, and one question of its maker goes with it: which approved picture is the mouth of the Listener at rest, A, L7-C, as the set has it, or B, L7-A; A stands unless he says B. Decided by the lead and told, not asked (the mail numbered 224 to the creature builder, Dec 14): the sets stay in portrait format; the item L14 of the Listener stays open in its back view and is checked on the mesh; one retake of the side view of the Statue and of the Lamplighter, so that the three views of a set agree in how the arms are held, after which their sheets are sent again; the two retakes came at 8:06 AM MT, Dec 14, as creatures-04, which waits for the next chain: by the builder, STATED, the retake of the Statue agrees and is kept, and its sheet, made again as v2, goes to him as picture 281 in place of picture 277 with the hundred-and-seventh status, while the retake of the Lamplighter does not agree, so its first take and its sheet, picture 278, stay. No mesh, no download and no paid call is made before his word on the sets. Standing beside it, unchanged: Tripo Studio or the fallback for the meshes; his yes to a public address for the game, which holds step 17, the last of Phase 2; the ElevenLabs cap. (Written 8:10 AM MT, Dec 14, with the records rec159.)
 
 ## Running jobs
+
+- Dec 22, job 441, Mountain Time. MEASURED: 35 timed jobs through 441markStatus. Paired by ID in jobs441.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,109,356 KiB. Exit 0 unless shown. Only one renderer at a time.
+- 441prior Dec 22 03:22:02 AM–03:22:08 AM (2 min); 441planStereo Dec 22 03:22:08 AM–03:22:14 AM (2 min); 441packStereo Dec 22 03:22:27 AM–03:24:31 AM (3 min); 441shelfPlan Dec 22 03:24:43 AM–03:24:51 AM (1 min).
+- 441shelfStore Dec 22 03:24:53 AM–03:28:58 AM (5 min); 441sharedTree Dec 22 03:28:59 AM–03:29:05 AM (1 min); 441newPlan Dec 22 03:29:14 AM–03:29:20 AM (1 min); 441xrCueLocker Dec 22 03:29:23 AM–03:41:49 AM (12 min).
+- 441oldBoards Dec 22 03:29:39 AM–03:29:41 AM (1 min); 441oldSteps Dec 22 03:30:36 AM–03:30:38 AM (1 min); 441anchorOld Dec 22 03:31:25 AM–03:31:32 AM (1 min); 441existingPreview Dec 22 03:32:14 AM–03:32:18 AM (1 min).
+- 441signedPreview Dec 22 03:32:27 AM–03:32:33 AM (1 min); 441proofPreview Dec 22 03:32:33 AM–03:32:36 AM (1 min); 441eyeModel Dec 22 03:33:47 AM–03:33:51 AM (1 min); 441xrCueStay Dec 22 03:41:49 AM–03:47:21 AM (7 min).
+- 441readLocker Dec 22 03:42:27 AM–03:42:46 AM (1 min); 441exitReference Dec 22 03:43:30 AM–03:43:36 AM (1 min); 441film Dec 22 03:47:22 AM–03:49:01 AM (2 min); 441smoke Dec 22 03:49:01 AM–03:52:10 AM (4 min).
+- 441webClient Dec 22 03:52:10 AM–03:53:22 AM (2 min); 441matchedFinal Dec 22 03:53:23 AM–03:53:53 AM (2 min); 441separationCheck Dec 22 03:53:53 AM–03:53:59 AM (1 min); 441checkStereo Dec 22 03:54:00 AM–03:54:36 AM (1 min).
+- 441checkShelf Dec 22 03:54:36 AM–03:55:45 AM (2 min); 441eyes Dec 22 03:55:46 AM–03:55:52 AM (1 min); 441verifiedPlates Dec 22 03:55:52 AM–03:55:58 AM (1 min); 441rows Dec 22 03:55:58 AM–03:56:02 AM (1 min).
+- 441copy Dec 22 03:56:03 AM–03:56:07 AM (1 min); 441signedEyes Dec 22 03:56:35 AM–03:56:40 AM (1 min); 441readyCue Dec 22 03:56:40 AM–03:56:44 AM (1 min); 441mergeCue Dec 22 03:56:44 AM–03:56:52 AM (1 min).
+- 441installedCue Dec 22 03:56:53 AM–03:57:23 AM (2 min); 441seal Dec 22 03:57:36 AM–03:57:48 AM (2 min); 441markStatus Dec 22 03:57:48 AM–03:57:50 AM (1 min).
+- MEASURED: browser jobs 441xrCueLocker 724 s, 441xrCueStay 324 s, 441film 96 s, 441smoke 184 s, 441webClient 70 s, one at a time. Verify later receipts in jobs441.log next run.
 
 - Dec 22, job 440, Mountain Time. MEASURED: 36 timed jobs through 440markStatus. Paired by ID in jobs440.log. Estimates in parentheses, limit twice each. Lowest sampled free 2,107,720 KiB. Exit 0 unless shown. Only one renderer at a time.
 - 440prior Dec 22 02:36:25 AM–02:36:27 AM (1 min), exit 1; 440priorProof Dec 22 02:36:43 AM–02:36:47 AM (1 min); 440overlap Dec 22 02:36:51 AM–02:36:59 AM (1 min); 440retiredView Dec 22 02:37:35 AM–02:37:41 AM (1 min).
@@ -8279,6 +8316,8 @@ The Quest playtest is approved. The first public address still needs its name. L
 
 ## Running agents
 
+- Dec 22, job 441. VR owner 418–420 supplied the two-file change as text and parked. Lead prepared the isolated version, checked the change, accepted it after staged comparisons and kept the evidence. No helper running at handoff. No change to the model or reasoning settings.
+
 - Dec 22, job 440. No active helper. Cast and night builders remained parked. Lead checked the controller route, two recorded visits, control, pictures, route guide and handoff. Model and reasoning settings unchanged.
 
 - Dec 22, job 439. No active helper. Cast and night builders remained parked. Lead checked the controller routes, paired recordings, replay and handoff. Model and reasoning settings unchanged.
@@ -8873,6 +8912,10 @@ The Quest playtest is approved. The first public address still needs its name. L
 none
 
 ## QA results
+
+- Dec 22, job 441. MEASURED: [turn](mail/lead-1059-locker.md#the-turn). 18/18 board checks, 148 signed turn cases and 15 excluded contexts. Old board outside at 1083 and 1086. New board inside both eyes at all 31 H22 entry samples. Four board placements changed in the recorded packets. In the two comparisons, right margin after the warm letters: 225 and 128 px left eye, 241 and 146 px right eye. No change to the wording or type size.
+- MEASURED: [replays](mail/lead-1059-locker.md#the-same-two-nights). 2,395 controller packets including tails, 5,598 callbacks, 83,942 movement steps, 58 ordinary samples and 64 extra diagnostic draws across two recorded VR nights. At 141 mm the first grip missed. A 199 mm hold stayed outside, 201 mm gave one request at 616 s, hidden at 617.25 s. Three repairs, four hides, 6 AM. Control: standing at the recorder ended with a Statue catch at 5:39 AM. All patrols, inputs and reports matched the respective original. The 199 mm input-only control also won, with three hides.
+- MEASURED: [checks](mail/lead-1059-locker.md#reproduction-record). 132 identical original draws, 6 with new text placement, two added turn poses. Additional layer tests at eight steps. 21 altered copies rejected. Matched five Film frame tests against ten previous records. Browser smoke and automated desktop click passed. No repeat recording.
 
 - Dec 22, job 440. MEASURED: [the last choice](mail/lead-1058-vigil.md#one-night-three-endings). Both visits matched 1069 packets, 2,426 rules callbacks, all three patrols and the earlier route through step 36388. J3, J6 and J11 fixed at 222.75, 343.5 and 602.5 s. Standing at the recorder led to pursuit at 677.25 s and contact at 679.25 s with all three repairs done. Title: 5:39 AM.
 - MEASURED: [office locker](mail/lead-1058-vigil.md#the-office-locker). Sneaked 6.067 m with the flashlight off. Squeezing 141 mm from the edge missed. No latch on closed arrival. A fresh squeeze and pull through 199 to 201 mm yielded one request at 616 s. Hidden at 617.25 s. Four hides, one bump, all three repairs and a win at 6 AM. The 199 mm input-only control reached dawn outside the locker with the same patrols and three hides.
@@ -10000,6 +10043,9 @@ none
 
 ## Failed QA items
 
+- Dec 22, job 441. MEASURED: [limits](mail/lead-1059-locker.md#checking-what-the-words-cover). No actor pixels in the eight locker checks. This cannot show that a threat in view would stay visible. No overlap with the grip, hands or actors in these samples. The Statue lunge is a positive control after contact, not a pre-contact warning. Earlier board boundary excursions at packets 240, 241, 242, 427, 430 were not the H22 turn. Do not count R583 as a general visibility pass. The separate [sentry exit check](mail/lead-1059-locker.md#next-playable-step) puts visible amber and pale pixels 2 px apart on the same row at 149 mm in both eyes on both departures. It cannot see through an outline.
+- MEASURED: nonzero timed exits through 441markStatus: none. [Record](mail/lead-1059-locker.md#reproduction-record).
+
 - Dec 22, job 440. MEASURED: [outside the office locker](mail/lead-1058-vigil.md#the-edge-of-the-instruction). In two left-eye images, warm pixels of the instruction reach x=639 on seven rows. The right eye has 19 px to spare. Not proof of a missing word. Kept the original views and the settled one.
 - MEASURED: [two-eye test](mail/lead-1058-vigil.md#both-eyes). Paired Statue warning steps at the recorder: none. On the route to cover: none. The Statue was 100.5° right at pursuit and 101.7° right at the last free sample. Its head only projected onto black pixels in the two locker views with a projection. The five visible lunge views came after contact. No conclusion about the gaps between samples.
 - MEASURED: nonzero timed exits through 440markStatus: 440prior (1), 440chosenPaths (1), 440lockerWords (1), 440doorNotes (1), 440afterLocker (1). [Review of the checks](mail/lead-1058-vigil.md#reproduction-record). Neither original XR visit repeated.
@@ -11066,7 +11112,11 @@ none
 
 - Dec 22, 3:10:41 AM MT, status 350. Left: signed-out Quest, museum, creatures, hands and visibility, quality, sound, trailer and portfolio. PREDICTED finish UNKNOWN. MEASURED: 6 AM with three repairs and four hides. The Statue caught the guard standing by the repaired recorder at 5:39 AM. Moving to the locker without entering also worked in a separate input replay. Entry text touches one eye edge. Added a controller walkthrough. Emulated VR 1094–1097 and previous desktop Preview 06. Same game. Horror ElevenLabs 0/0. No decision, phase end or new blocker. Build keeps running.
 
+- Dec 22, 3:57:48 AM MT, status 351. Left: signed-out Quest, museum, creatures and catches, hands and visibility, quality, sound, trailer and portfolio. PREDICTED finish UNKNOWN. MEASURED: the office locker entry instruction fits both emulated eyes on the same turn. No change to the hand interaction, patrols or endings. Next: sentry exit grip. Emulated VR pictures 1098–1100 and earlier desktop Preview 06. Horror ElevenLabs 0/0. No decision, phase end or new blocker. Build keeps running.
+
 ## Push log
+
+- Dec 22, job 441. MEASURED: base c447a16a3767e8916bdb0799aca05971a7f8085a. R583 b810b1dfedf69a58e569bda02010f95368753e95, tree f25b27124fe08b0b337d6a2a73395a494eeafec6, only src/xr/index.js and src/xr/numbers.js. Records 382: six QA scripts, three JPGs, report, replay guide, ledger, requests and clock. Check 14 paths, sizes and gate. Fetch, fast-forward only, push build only. Verify parents, messages, trailers, paths and trees against GitHub and rec382.base/tree/paths/pushed.
 
 - Dec 22, job 440. MEASURED: base 5ad3f66fdc75185eb43467e78b864ffb52419e34. Unchanged game 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab, tree f9e332d4102893298fee460a1eabf8be7ea01058. Records 381: eight QA scripts, four JPGs, controller walkthrough, report, replay guide, ledger, requests and clock. Check 18 paths, sizes and gate. Fetch, fast-forward only, push build only. Verify GitHub parents, messages, trailers, paths and trees with rec381.base, rec381.tree, rec381.paths and rec381.pushed.
 
@@ -12311,3 +12361,7 @@ none
 - Dec 22, job 440, lead 1058, status 350. First timed receipt 2:36:25 AM MT. Status at 3:10:41 AM MT, re-reads through 2166 at tick. Approved 23/23. [From the office to dawn](mail/lead-1058-vigil.md). No new personal instruction, decision, phase end or stop.
 - Next job 441, lead 1059, records 382, status 351, first unused picture 1098. Check references first, ledger, addenda, disk, locks and GitHub. Verify 36 starts through 440markStatus plus records, commit and push. Keep ready440.qa c898db2eff4b788e56c229d6eb3a730e23dedae52491f5047bc6cb626b873ae5, rec381.base/tree/paths/pushed, watch440-locker, watch440-stay, return439-wait, proof350, send350, preview350.json, views440/ and all previous seals, archives, bases and restore scripts. Check matchedFinal, separationCheck and signedEyes. Preserve the comparison renderer and use [the cloud GPU for failed rendering](addenda/02-cloud-gpu.md). Do not repeat intact visits. Game 5c354f8b51512ca46b83d0f863e8bcfc5b71bdab.
 - Next: [R583](mail/lead-1058-vigil.md#next-playable-step). Test the office locker entry instruction in isolation. Retain the exact turn, stereo originals and all mechanics. No R513–514, fourth wood, third R434, shirt retry, lamp bake, changed rules, scheduled publication, quality restart, paid sound, freeze or final.
+
+- Dec 22, job 441, lead 1059, status 351. First timed receipt 3:22:02 AM MT, tick 3:57:48 AM MT, re-reads through 2180 at tick. Approved 23/23. [Office locker turn](mail/lead-1059-locker.md). No new personal instruction, decision, phase end or stop.
+- Next job 442, lead 1060, records 383, status 352, first unused picture 1101. References first. Check ledger, addenda, disk, locks, GitHub, 35 starts through 441markStatus plus records, commit and push. Keep ready441.qa d70d596e777f6ebfe72d15ae06440815cc45eb38bb3e118a96b48526dbc1b90b, accepted441.qa 8a6626bfe670e733adb569c1973d2fceed1ef0c1cbb79d65ebe829949cffdaf9, accepted441.pushed, rec382.base/tree/paths/pushed, shared441/, cue441-locker, cue441-stay, BOTH watch440 originals which supply reused frames, return439-wait, proof351, send351, preview351.json, views441/, shelf441/ and all previous seals, archives, bases and restore tools. Check matchedFinal, separationCheck, signedEyes, installedCue. Preserve the comparison renderer. Use the [cloud GPU for failed rendering](addenda/02-cloud-gpu.md). Do not repeat intact visits. Game b810b1dfedf69a58e569bda02010f95368753e95.
+- Next: [R584](mail/lead-1059-locker.md#next-playable-step). Separate the words from the sentry box exit grip at 149 mm. Preserve actual movement, the slit, both eyes and the immediate and delayed exits. No R513–514, fourth wood, third R434, shirt retry, lamp bake, changed rules, scheduled publication, quality restart, paid sound, freeze or final.
