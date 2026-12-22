@@ -8688,3 +8688,82 @@ node out/work/wall428.mjs game bare shade
 ```
 
 Expect `Compared identical Lobby points 87667818492fc1da229ff334e336726e30b0116de24075c289ee3ecf59bac8d5`. The last check samples the same 638 plaster positions across all three versions, plus light at fixed positions in the room. It measures light, not the Statue's visibility. Use the original eye pairs from the recorder visits for that comparison.
+
+## Repair buttons and the dark Lobby
+
+R567–569, records 370. The [measured results and pictures](kit/mail/lead-1047-grip.md) cover two different questions. Does a missing controller grip position award work? Does each eye get usable contrast when the Statue is in view? The controller change does not change the lighting.
+
+### Prepare the two game versions
+
+Use separate, disposable game roots with their locked dependencies and Git history. The original game is `15b5f9892f469546638dbfee107a8e7b3bfb232f`. The corrected game is `508d5ce01f6937d57ec4cc018c102684fd459fd2`, whose parent is the original game's records commit `904a6509be1e5e98f13bd3224f0dc3a12f0b0ee2`. The only two changed game files are `src/xr/input.js` and `src/xr/fix.js`. Make the records 370 QA tools available under `tools/lib` in each root. In particular, keep the new scripts next to the version of `src` they test: some modules import by relative path. Do not change a retained checkout in place. Use an exclusive slot for heavy checks.
+
+Run the following in the original root with the first assignment and then in the corrected root with the second. Set just one pair in each shell.
+
+```sh
+MODE=original; REV=15b5f9892f469546638dbfee107a8e7b3bfb232f
+# In the other root instead:
+# MODE=trial; REV=508d5ce01f6937d57ec4cc018c102684fd459fd2
+git diff --exit-code "$REV" -- src public config data package.json package-lock.json index.html vite.config.js
+node tools/lib/tree-xr-gap-live.mjs plan "$REV"
+node tools/lib/tree-xr-gap-keys.mjs "$MODE"
+node tools/lib/tree-xr-gap-check.mjs "$MODE"
+```
+
+The plan checks the package in memory, not in a browser. Expect 130 files, controller sequence `173acb1cedd56e2d5e02aa7e7bd7f9fcff18ab514b531085b163536ca7de3eb4`, observer `59a3d0b25a0998e5e7ea009968f5cef454655454d0dddeab1a61c7717c94595b`. The bench uses the room models and the actual input and repair code with the job stage held fixed. It covers 252 readings in each version. The night check plays 23 input sequences against the simulator and game objects. Use `node tools/lib/tree-xr-gap.mjs free edge repair` to read just the two false wins and the interrupted repair. The first two should lose in the new game. The third should finish the restart at 625.25 s and win.
+
+### Check an interrupted night
+
+Use the retained full-resolution data, not pictures 1054–1057. In both shells point W to the same absolute evidence directory. The names here are those on the lead's machine. The earlier [uninterrupted visit](#keeping-the-recorder-instruction-in-view) is the reference, not the old interrupted visit.
+
+```sh
+W=/home/user/workspace/horror-vr-game/out/work
+C="$W/center428"
+if [ "$MODE" = original ]; then D="$W/gapOld429"; else D="$W/gapNew429"; fi
+node tools/lib/tree-xr-gap-verify.mjs "$MODE" "$C" "$D" "$REV"
+```
+
+Expected checked visits: `3586fea9d9c805c150f9904950424dc4b2326bd775e9ef1ee93bc3351bf7c1e2` and `f1d42382453ec380137a9510e67cbcb972cf01d2f1404fba2b8e0c405324fcc2`, respectively. The verifier compares all inputs with the tape, rebuilds the matching package and checks every rules update against replay, including the old version's early completion. It also tests altered observations without editing the stored records. The most useful samples are 963 (30 mm clear), 980 (lost reading halfway), 981 (return), 996 (completion) and 1004 (restored feed).
+
+For a paired read on the evidence machine, from the records 370 root:
+
+```sh
+node out/work/compare429.mjs keysOld keysNew focusRead focusNew
+```
+
+Expect `Paired and checked on separate game roots a567dd326976fdcc640525214db198a2d1f75237532d90a96d8536ac7ac21010`. That local reader uses the stored logs of the two exact roots. For new evidence, use the exported `compare(original, trial)` in each of the keys, check and verify modules on its two JSON reports. Compare raw controls and the player route before interpreting the timer or pictures.
+
+### Check the approach, turn and catch
+
+Use the original recorder game root with the records 370 tools and the same W as before. The approach comes from the earlier press visit, the successful turn from center and the catch from fixed. The latter two include drawings with and without the figure. They are pinned by compressed-file digest. Restore lost evidence from its archive rather than weakening a pin.
+
+```sh
+P="$W/dawn427"; C="$W/center428"; F="$W/fixed428"
+node tools/lib/tree-xr-bay-poses.mjs "$P" "$C" "$F"
+node tools/lib/tree-xr-bay-check.mjs "$P" "$C" "$F"
+```
+
+Expect pose record `319bd8d11e2ef29d83c92ae417b092d6d99df7901f657531d8309448476a5883` and stereo record `6afbbfc068426f0e433cc0d1177b38e9102b64e382915291e2c9a996fc29bbfe`. At 880 the normal and omitted beam use the same pose. At 1010 the two wrists use the same head and simulation step. At 1014 the simulation has stopped but the lunge has continued for 18 steps. Keep the initial 4 × 4 grid and the requirement that both eyes pass. The separate architecture trace is explanatory; it does not replace the saved RGB.
+
+### Recover the status pictures
+
+Only use independent, new output folders directly under the current root's `out/work`. Run from the original game root with the QA tools, locked picture dependencies and both game commits in its Git history. To check a set already present, use only the read command with that set's actual directory. No browser needed.
+
+```sh
+A="$W/gapOld429"; B="$W/gapNew429"
+node tools/lib/tree-xr-bay-stills.mjs "$P" "$C" "$F" write out/work/new-bay-339
+node tools/lib/tree-xr-bay-stills.mjs "$P" "$C" "$F" read out/work/new-bay-339
+node tools/lib/tree-xr-gap-stills.mjs "$A" "$B" write out/work/new-grip-339
+node tools/lib/tree-xr-gap-stills.mjs "$A" "$B" read out/work/new-grip-339
+```
+
+The three maps are labeled separately from the nine original game views. The grip picture starts with the old version. The display JPGs are compressed, so all measurements use the originals.
+
+### Only for a new browser comparison
+
+A fresh checkout does not contain the locally saved visits, the joint reader or private testing data. To create a new interrupted visit rather than verify an old one, run this in each matching game root with the correct MODE and REV. Use a new directory, the exclusive `xrBay` runner with its live process in `out/work/slot.lock/who.txt`, sufficient space for the complete result above reserve, and the same renderer for both versions.
+
+```sh
+node tools/lib/tree-xr-gap-live.mjs "$MODE" "$REV" "out/work/new-gap-$MODE"
+```
+
+The driver omits the reported left grip pose twice. It changes neither the presence of the controller nor the other tracked spaces. Input 996 holds the press for one more quarter-second. A later browser launch may have a different clock; do not treat new bytes as the archived run. Neither this procedure nor the architecture trace is a physical headset test.
