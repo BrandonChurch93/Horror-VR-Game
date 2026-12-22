@@ -33,13 +33,13 @@ function pad(hand,grip,q){
 }
 const blend=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 
-export function route(){
-  const mode='walk';
-  const hand='left',light='right';
+// Common title, left-hand reach, short pull, full pull and release.
+// Both the hinged crate and the sliding sheet are driven in rig space;
+// neither reads the player's position back to correct the next packet.
+export function tape(seed){
+  const hand='left',light='right',mode='walk';
   eq([hz,per,XR.stick.dead,XR.stick.walkAt,XR.turn.smooth,rules.player.walk,rules.player.run,rules.player.sneak,rules.hand.eye],
     [60,15,.15,.7,90,2,4,1,1.62]);
-  eq([map.start.x,map.start.y,H.kind,H.ex,H.ey,W.in,W.aside,W.high,W.pull,W.inside.push],
-    [23,37.4,'shut',16.2,37.65,.45,.18,1.05,.2,.15]);
   const rows=[],timeline=[],labels={},query={mode:'live',tier:'quest',seed,sound:0,xrlight:light};
   const rest=[-.2,1.21,-.24],lamp=[.24,1.31,-.30],lampQ=turn(-7,6);
   const headset=(p,y)=>[0,f(rules.hand.eye),0,...floats(turn(p,y).toArray())];
@@ -61,14 +61,31 @@ export function route(){
   }
   const to=(end,label,ctrl)=>send(end-k,label,ctrl);
   send(0,'enter');send(hz,'title');send(0,'start',{trigger:true});
+  send(1,'ready');send(1,'dark',{trigger:true});
+  function pull(grip){
+    for(let j=1;j<=6;j++)send(3,j===6?'reach':'',{grip:blend(rest,grip(0),j/6),pitch:-7*j});
+    for(const mm of [0,20,40,60,80,100,120,140,160,180,199,201]){
+      send(1,({0:'take',100:'half',199:'under',201:'pull'})[mm],{grip:grip(mm),grab:true,pitch:-42});
+    }
+    const slide=k;
+    send(1,'let',{grip:grip(201),pitch:-42});
+    for(let j=1;j<=6;j++)send(4,'',{grip:blend(grip(201),rest,j/6),pitch:-42+7*j});
+    send(60,'inside');
+    return slide;
+  }
+  return {hand,seed,mode,eye,query,rows,timeline,labels,send,to,pull};
+}
+
+export function route(){
+  const {send,to,pull,...p}=tape(seed);
+  eq([map.start.x,map.start.y,H.kind,H.ex,H.ey,W.in,W.aside,W.high,W.pull,W.inside.push],
+    [23,37.4,'shut',16.2,37.65,.45,.18,1.05,.2,.15]);
   const door=map.doors.find(p=>p.code==='D20');
   const yaw=Math.atan2(map.start.x-door.x,map.start.y-door.y);
   const rate=d*XR.turn.smooth/hz;
   // Predict where the fixed level walk ends; never feed back position
   // from the simulation. The left grip follows the edge's hinge arc.
   const stand=[map.start.x-204*rules.player.walk/hz*Math.sin(yaw),map.start.y-204*rules.player.walk/hz*Math.cos(yaw)];
-  send(1,'ready');
-  send(1,'dark',{trigger:true});
   send(204,'west',{axes:[0,-1]});
   const stick=(yaw-Math.PI)/(60*rate);
   assert(stick>=-1&&stick<-XR.stick.dead);
@@ -77,16 +94,9 @@ export function route(){
     const r=2*W.aside,dist=mm/1000,arc=r-Math.sqrt(r*r-dist*dist);
     return [stand[0]-(H.ex+W.aside-arc),W.high,stand[1]-(H.ey+W.in-dist)];
   };
-  for(let j=1;j<=6;j++)send(3,j===6?'reach':'',{grip:blend(rest,grip(0),j/6),pitch:-7*j});
-  for(const mm of [0,20,40,60,80,100,120,140,160,180,199,201]){
-    send(1,({0:'take',100:'half',199:'under',201:'pull'})[mm],{grip:grip(mm),grab:true,pitch:-42});
-  }
-  const slide=k;
-  send(1,'let',{grip:grip(201),pitch:-42});
-  for(let j=1;j<=6;j++)send(4,'',{grip:blend(grip(201),rest,j/6),pitch:-42+7*j});
-  send(60,'inside');
+  const slide=pull(grip);
   to(10455,'east');to(10800,'approach');to(10815,'pass');to(11190,'westEnd');to(11205,'shelter');
-  return {hand,seed,mode,eye,query,rows,timeline,labels,slide,commands:hash(rows)};
+  return {...p,slide,commands:hash(p.rows)};
 }
 
 const rooms=JSON.parse(read('data/rooms.json')),finished=map.rooms.map(r=>r.id);
@@ -107,9 +117,12 @@ function controller(handedness,p){
     gamepad:{axes:p.axes,buttons:p.buttons.map(value=>({value,pressed:value===1}))}};
 }
 // A separate observation from each rules callback, not frame times.
-export function run(api,plan){
+export function run(api,plan,{legacyTurn=false}={}){
   const {buildThings,makeHands,makeWay,makeFix,makeHide}=api;
-  const {hand,query,rows,timeline}=plan,previous=XR.hands.light;
+  const {hand,query,rows,timeline,seed,cover='H14'}=plan,previous=XR.hands.light;
+  const sheet=cover==='H13';
+  assert(sheet?[24,21].includes(seed):cover==='H14'&&seed===29);
+  if(legacyTurn)assert(!sheet);
   try{
     readOptions('?xrlight='+query.xrlight);
     eq([XR.hands.light,query.seed],[hand==='left'?'right':'left',seed]);
@@ -129,7 +142,7 @@ export function run(api,plan){
     body.words(wordsOf(source),byHandOf(source),atEdgeOf(source));
     const bucket=body.makers[17];
     eq([bucket.code,bucket.x,bucket.z,bucket.knock,bucket.node],['N18',10.9,31.1,.45,6184]);
-    const h=body.hides.find(h=>h.code==='H14');
+    const h=body.hides.find(h=>h.code===cover);
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
     const changes=[],beats=[],frames=[],uses=[],steps=[],events=[],offers=[];
     let title=0,held=false,session;
@@ -145,17 +158,18 @@ export function run(api,plan){
         eq([i,n],[2,0]);
         session=game.session=openSession({sim:createSim(world),nav,map,rules,body,source,seed});
         const night=session.night;
-        eq(h.i,13);
+        eq(h.i,sheet?12:13);
         eq([night.hideOpen[h.i],b.steps,b.x,b.z],[1,0,map.start.x,map.start.y]);
         session.onStep((sounds,told,s)=>{
           const c=night.C[0];eq(c.id,'statue');
           const t=night.t;
           beats.push(clean({step:b.steps,rule:night.step,t,phase:b.phase,guard:[b.x,b.z],
-            hidden:night.P.hidden,entering:night.P.entering,mode:c.mode,at:night.posOf(c),dist:c.dP,
+            hidden:night.P.hidden,entering:night.P.entering,...(sheet?{awake:c.awake}:{}),mode:c.mode,at:night.posOf(c),dist:c.dP,
             heard:c.heardAt,noise:night.sounds,goal:c.last,node:c.node,by:c.ep?.player??false,
-            hide:c.heardHide,direct:c.eP,guardNode:night.P.node,events:told,sounds,input:s.inputs.at(-1),
-            bucket:{code:bucket.code,at:[bucket.x,bucket.z],trigger:bucket.knock,node:bucket.node,
-              until:night.nmDone[bucket.i],broken:bucket.broken},open:[night.hideOpen[12],night.hideOpen[13]],
+            hide:c.heardHide,...(sheet?{knows:c.knowsHide}:{}),direct:c.eP,guardNode:night.P.node,events:told,sounds,input:s.inputs.at(-1),
+            ...(sheet?{others:night.C.slice(1).map(q=>[q.id,q.awake])}:
+              {bucket:{code:bucket.code,at:[bucket.x,bucket.z],trigger:bucket.knock,node:bucket.node,
+                until:night.nmDone[bucket.i],broken:bucket.broken}}),open:[night.hideOpen[12],night.hideOpen[13]],
             jobs:night.jobs.map(j=>[j.code,j.fixedAt])}));
           for(const e of told)events.push({step:b.steps,t,...e});
         });
@@ -168,13 +182,18 @@ export function run(api,plan){
         const hide=b.phase==='free'?null:body.hides[b.hidden];
         r.after(b,wish.crouch,hide&&{phase:b.phase,eye:hide.eye,roof:hide.roof});
         if(b.phase==='free')assert(body.ok(b.x,b.z));
-        else eq(hide.code,'H14');
+        else eq(hide.code,cover);
         if(source.last.use)uses.push([b.steps,phase]);
         if(b.phase!==phase)changes.push([b.steps,session.night.t,b.phase]);
-        if(b.focus?.o.code==='H14'&&b.focus.open&&b.phase==='free')offers.push(b.steps);
+        if(b.focus?.o.code===cover&&b.focus.open&&b.phase==='free')offers.push(b.steps);
         steps.push([b.x,b.z,b.yaw,b.pitch,b.pace,b.phase,b.hidden,b.torch,b.tablet,source.last.use]);
       }
-      if(was==='free'&&b.phase!=='free'&&XR.hide.turn&&rules.stage.hide.turn!==false)r.face(lookOut(h));
+      // index.js R592 turns after the first packet that finds the player
+      // hidden, not as soon as the hand opens the entrance. Retain the
+      // earlier rehearsal only to reproduce the recorded R599 digest.
+      const turnNow=legacyTurn?was==='free'&&b.phase!=='free':
+        (was==='entering'||was==='free')&&b.phase==='hidden';
+      if(turnNow&&XR.hide.turn&&rules.stage.hide.turn!==false)r.face(lookOut(h));
       const p=r.rig(0),hs=r.state;
       rig.position.set(p.x,p.y,p.z);rig.rotation.y=p.yaw;rig.updateMatrixWorld(true);
       things.show(session,session.night.t,0,[{id:'player',x:b.x,z:b.z}],b.steps/hz,0);
@@ -201,7 +220,7 @@ export function run(api,plan){
 // A pressed grip, a short-of-threshold sample and a use one step later.
 // Compare the actual body and the Statue's rule events, not just a pose.
 export async function check(){
-  const plan=route(),{api}=await engine(),v=run(api,plan);
+  const plan=route(),{api}=await engine(),v=run(api,plan,{legacyTurn:true});
   const {frames,summary:s,beats}=v;
   const at=label=>frames.find(r=>r.label===label);
   const samples=beats.filter(q=>[174,179.75,180,186.25].includes(q.t))

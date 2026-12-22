@@ -10086,3 +10086,39 @@ node "$L/court-crate.mjs"
 For a fresh recording, work from an isolated checkout of the game commit with the records tools available. Use Chromium 159.0.8154.6, IWER 2.9.2 and the same software renderer as the originals. Run `node tools/lib/swing-live.mjs pin "$GAME" "$TREE"` to identify the package. Replace `pin` with `flight`, `detail`, `reverse`, `toss`, `carry`, `low`, `high` or `tilt` and add a fresh output directory for each. Use the new paths only on the candidate side. The baseline must reproduce the old intersections, not pass as a fix. Only use `write` in a new picture directory directly under out/work. The brighter row in 1152 is an inspection aid, not the game's lighting.
 
 The last two commands do not draw pictures. The first uses the original body, night rules and a walking input tape to find [Statue patrols outside two hiding places](kit/mail/lead-1075-follow-throw.md#next-playable-step). The second walks to the crate from the title with a fixed emulated Touch Plus input tape, using the actual grip reader, rig, body and night. A 199 mm pull is short of entry. A further 2 mm triggers entry. Neither run establishes what is visible through the boards.
+
+## Watching a Statue patrol from cover
+
+MEASURED in emulated VR on the [recorded Sculpture court visits](kit/mail/lead-1076-sightlines.md). This check starts at the title, not with a creature placed outside a hiding spot. It follows the player's own route with the flashlight off, the tablet down and the night still running. It checks the moving stand-in, not the final model or a person's ability to recognize it.
+
+- Crate (H14, seed 29). Start the night, release the right trigger and pull it once more to turn the flashlight off. Walk west from the office and turn with the stick. Squeeze the left grip at the edge and pull. A 199 mm command is not enough. At 201 mm the game registers one use and caps the reading at 200 mm. Stay inside while the Statue passes. Compare the ordinary view with the same night bending 190 mm down and 185 mm forward over one second from 174 s. Neither pose passed the two-eye contrast check at 179.75 or 180 s.
+- Sheeted scaffold (H13, seeds 24 and 21). Walk through the office door, cross the court diagonally, go west along the clear lane, then north and west to face the cloth. Slide the edge aside with the left grip. Stay inside, first through 66 s, then in a separate night through 135 s. Do not combine the good eye of one sample with the other eye of another, or infer a head in view from the character's distance to the player.
+
+### Replay the court patrols
+
+Use the project dependencies, full Git history and the game files at 5f2dfc410eb895698785cab0af681222b18d7a36 (tree 785846fe7d07575a5c4e857e0f3fdd9358be4b86) with these records tools. The rehearsals below use the real body, controller reader and rules. They need no browser. The crate command also preserves the older rehearsal digest used in R599. The current reader turns the rig at the first hidden packet, not during the pull. The last two commands operate on in-memory copies of the pinned room and do not install them.
+
+```sh
+L=tools/lib
+node "$L/court-crate.mjs"
+node "$L/passage-lean.mjs"
+node "$L/court-scaffold.mjs"
+node "$L/board10-skip.mjs" public/rooms/sculpture.glb
+node "$L/board9-slat.mjs" public/rooms/sculpture.glb
+```
+
+The next readers require the four original local captures, not the status JPGs. Keep the input directories read-only. Run one at a time with the project's free-space guard. The first command verifies the package with a fresh in-memory build and does not open a browser. The room readers compare the original stereo head projections with fixed boards, steel and cloth. A line that misses these triangles can still be blocked by something else.
+
+```sh
+P=out/work/passage458
+set -- crate "$P-crate" lean "$P-lean" cross "$P-cross" stay "$P-stay"
+node "$L/passage-check.mjs" "$@"
+node "$L/passage-rays.mjs" "$@"
+node "$L/passage-window.mjs" "$P-crate" "$P-lean"
+node "$L/passage-slat.mjs" "$P-crate" "$P-lean"
+node "$L/passage-stills.mjs" "$P" read out/work/proof368
+```
+
+For a new recording, use the exclusive renderer slot with an active lead PID and an xrPass job ID. Run `node tools/lib/passage-live.mjs MODE out/work/NEW-MODE` once per mode in the order crate, lean, cross, stay. Use a fresh prefix each time a set is recorded. Keep Chromium 159.0.8154.6, IWER 2.9.2 and the same renderer for comparisons. Read the saved RGB and controls back before using `write` with a new picture directory. Only the first draw at each sample is player-facing. The omission and restoration at the same instant are tests, not footage. Do not compare JPEG blocks, substitute other camera positions or report a change to lighting from this check.
+
+The [next playable step](kit/mail/lead-1076-sightlines.md#next-playable-step) needs a new, isolated comparison. Neither geometry probe renders a changed frame. Keep the game and its original room hash intact.
