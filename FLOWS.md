@@ -8767,3 +8767,89 @@ node tools/lib/tree-xr-gap-live.mjs "$MODE" "$REV" "out/work/new-gap-$MODE"
 ```
 
 The driver omits the reported left grip pose twice. It changes neither the presence of the controller nor the other tracked spaces. Input 996 holds the press for one more quarter-second. A later browser launch may have a different clock; do not treat new bytes as the archived run. Neither this procedure nor the architecture trace is a physical headset test.
+
+## Repair grips and the front panes
+
+[Job 430 with the measurements](kit/mail/lead-1048-valve.md). R570 affects the repair hand only. The tests here distinguish a missing grip position from a missing controller, a lost ray and a device that never had a grip space. R569 is a rejected lighting trial, not a second part of the repair fix.
+
+### Run both hand assignments
+
+Use two independent roots with locked dependencies and the same room data. In the old root use game `508d5ce01f6937d57ec4cc018c102684fd459fd2` with these QA files available. In the new root use game `0d3350d7a002d8086687b072c8b1958b36276cd8` or records 371 with the same runtime files. For the checkout printed in the report the game change must be the only change from records 370. Point Q to the absolute directory containing the records 371 QA tools. All game imports that vary between versions come from the working directory.
+
+```sh
+Q=/home/user/workspace/horror-vr-game/tools/lib
+W=/home/user/workspace/horror-vr-game/out/work
+MODE=original; REV=508d5ce01f6937d57ec4cc018c102684fd459fd2; D="$W/wheelOriginal430"
+# In the other game root instead:
+# MODE=trial; REV=0d3350d7a002d8086687b072c8b1958b36276cd8; D="$W/wheelTrial430"
+git diff --exit-code "$REV" -- src config public data index.html package.json package-lock.json vite.config.js
+node "$Q/tree-xr-rim-live.mjs" plan "$REV"
+node "$Q/tree-xr-rim.mjs"
+node "$Q/tree-xr-grip-timing.mjs" "$MODE"
+node "$Q/tree-xr-gap-keys.mjs" trial
+```
+
+The last command is intentionally `trial` on **both** roots. Both already contain the previous repair-button guard. The new change drops the whole repair hand instead of just invalidating the fingertip. Compare actions separately from diagnostic hashes containing hand coordinates. The valve command prints twenty JSON lines, one per pattern and working hand. To inspect the interrupted route alone, use `node "$Q/tree-xr-rim.mjs" resume`.
+
+The timing check uses the actual input reader, fixed-step clock, repair code and prop locations. It fixes the body position and repair stage rather than playing a complete night. The direct sample is one movement interval. The split sample uses two shorter display updates around the next movement step. Check both a new squeeze and a previously acquired hold. Timing records for these versions: `8ef859319d6d5d765bb3cd425ac88ccd1eb71dcf7e0d1c780fdae70dc4c2d48b` and `f99015af56ea79cc10d33208d9b2b19593e5c9c09cb07a1c5aeedcf42c616257`. The two gaps between steps in R571 are **failures**, not intended behavior to preserve.
+
+### Recheck the browser evidence
+
+Use the same MODE, REV and D in each root. The plan and recheck do not start a browser. The recheck builds that root's package in memory and reads the corresponding saved controller visit, complete observations and ten lossless stereo views. It verifies the entire route against a separate run of the game logic. It does not set the player at the valve.
+
+```sh
+node "$Q/tree-xr-rim-check.mjs" "$MODE" "$D" "$REV"
+```
+
+Expect `920a16372add105eab74184d8773a2d852175371c93ec62e520ac53e71c5c79a` on the old and `668943147d41f48e8e8ea96ddeb0aaa3401dd7c9fdc06fd23ac5e7930f2204e5` on the new game. The check deliberately corrupts thirteen separate readings in memory to test rejection. The route common to both versions is `c9a7d5b8633e75d429396824337a790e235c3113cdf3159e1cbdb61619dc0c8a`. Keep the raw full reports from the valve, buttons and browser in that order. The local copies for the paired check are:
+
+```sh
+node "$Q/tree-xr-rim-pair.mjs" "$W"/checks430-{rimBase,rimCandidate,keyControls,keyCandidate,inspectionBase,inspectionTrial}.out
+```
+
+Use Bash for the list expansion. Each pair is old then new. The comparison rejects twelve altered inputs, including a fabricated completion, changed tablet and lost right hand. Expect `Paired valve checks 39977bdad323a9899a57a77178f71e4c451c03ccc1f9cd9bb7df8174290c7542`. The snapshots at the first squeeze and halfway are inputs 225 and 241. The tablet is input 266, not the end of the night.
+
+### Verify the rejected light without installing it
+
+The local, isolated material trial has tree `123669635eb2041f5142fa90d09e8f6aa3289888`. It is not on the game branch. This check requires that exact tree, the pinned tools and all five archived visits on the evidence machine. Do not switch the active checkout or recreate this result from a JPG. Keep the original renderer, observer, compiled runtime, eye order, omitted-figure backgrounds and 4 × 4 grid.
+
+```sh
+(cd "$W/trial430" && node "$Q/tree-xr-pane-check.mjs" \
+  "$W/dawn427" "$W/center428" "$W/fixed428" "$W/paneCenter430" "$W/paneFixed430")
+```
+
+Expect `Complete comparison bcbc39222fb4257888f8728e52c2f5a573c23fc4f60de91b72dc37cfe9fedef9`, four failed views and two non-identical empty backgrounds. The control at input 880 omits only the flashlight at the same pose. The two ending paths preserve the turn and the fixed wrist. No rendering of the discarded material on additional flat settings is required to reject it.
+
+The desktop baseline records `lobby430-base-desktop-{0,5,22}.gz` are separate. Each stores the source frame hashes, photometry, controller or keyboard state and selected lossless crops, not a full second set of room images. Read the measurements without re-running the browser:
+
+```sh
+for s in 0 5 22; do
+  gzip -dc "$W/lobby430-base-desktop-$s.gz" | jq -c '.rows[] | [.id,.state.t,.state.player.room,.state.torch,.stat.cell,.stat.strong,.stat.mean,.stat.scene]'
+done
+```
+
+Seed 0 enters H21 with E. Seed 5 compares the seam and board, then turns on S13 with E. Seed 22 waits for J10, enters the Lobby before the measured rules update, and checks Silence and Reset at both distances, beam states and blink halves. Here the figures are placed controls, not a played pursuit. Never compare the one-pixel button counts with the 4 × 4 figure counts.
+
+### Recover the status views
+
+From the records root with the archived evidence and its Git objects, verify the original delivery set. Use `write` only with a new folder directly under out/work. A routine repeat uses `read`:
+
+```sh
+node "$Q/tree-xr-rim-stills.mjs" "$W/wheelOriginal430" "$W/wheelTrial430" "$W/paneCenter430" read "$W/proof340"
+```
+
+Expected record `2f1ad6ee202efb23281c7ed6776508ddb40deb4135674c1655c84ac58c203947`. Every unscaled pair of eyes is 1280 × 640, with captions outside the game. The third comparison is explicitly rejected. The recordings are retained locally, not in a clean Git clone. Use archived inputs for recovery, not a second run at another brightness.
+
+### Only when new browser evidence is needed
+
+Use a new empty destination name directly under W. Use the live exclusive runner with the matching job prefix in out/work/slot.lock/who.txt: `xrWheel` for the valve, `xrPane` for the isolated light, `browserPane` for flat controls. Use one renderer at a time. Reserve space for full results above the disk floor and never write to a previous sample directory. Run each command separately in the matching game root.
+
+```sh
+node "$Q/tree-xr-rim-live.mjs" "$MODE" "$REV" "$W/new-wheel-$MODE"
+# Only in the separate light trial: ANGLE=center or fixed.
+node "$Q/tree-xr-pane-live.mjs" "$ANGLE" "$W/new-door-$ANGLE"
+# Flat baseline example, in the old game with the tools in Q.
+node "$Q/lobby-pane-live.mjs" base desktop 22 "$W/new-fire-22.gz"
+```
+
+For the next controller revision, add a new comparison input instead of changing any receipt for the old and accepted roots. A synthetic timing check or a software browser visit does not measure a physical headset.
