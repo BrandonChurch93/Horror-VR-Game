@@ -10034,3 +10034,55 @@ node "$L/shard-stills.mjs" read "$W/proof366" \
 The flight control predates the rim grip. Use it for the controller tape and impact pixels, not for finger contact. The other seven comparisons use the rim grip. The grip reader checks the whole mugs and glove bytes against the earlier checkout so the original contact test can still check its own registry. The word `baseline` means the three failed poses are required to reproduce the defect. Use `strict` on a proposed correction with its own game, tree and recordings. Never accept the baseline as a clean release.
 
 For a fresh recording, keep the original game inputs and the locked 159.0.8154.6 software renderer in the isolated checkout. Run `node tools/lib/shard-live.mjs pin "$GAME" "$TREE"` to identify the package. Replace `pin` with one of `flight`, `toss`, `carry`, `low`, `high` or `tilt` and append a new output directory for each. Run `node tools/lib/shard-near.mjs run "$GAME" "$TREE" NEW_DIRECTORY` for the lower look. Use the resulting package and paths for the readers. For the jar control run the same swap reader with `old` from a checkout of 9e66da0cf1b5fa1e9407ccdf0039286593749f28. Use `write` only in a fresh picture directory directly under out/work. The full frames are unchanged, except for JPEG encoding. Picture 1148 uses the same 80 × 80 pixels in each eye in both views, enlarged eight times without smoothing.
+
+## Getting the throwing hand clear
+
+In VR, switch the flashlight to the left hand and pick up the office mugs with the right. Look down, keep the wrist angle steady and swing up and across the body as you open the grip. The moving glove should stay in contact until release, not snap to an unrelated angle or trail through the rim and handle. Repeat after turning the other way. Watch the stack break at the same spot. Then try the other hand, a still drop and carrying the mugs into and out of the middle locker. On a hunt, listen for the crash. A throw does not guarantee a safe hiding place.
+
+See [both directions and the two hunt outcomes](kit/mail/lead-1075-follow-throw.md#what-the-player-sees). These are two separate input recordings, not mirror images. The reverse pivot takes one fewer step. Compare each against its own earlier visit, not the other direction shifted in time.
+
+### Carry without throwing
+
+From a checkout with the R599 game and records, run `node tools/lib/swing-carry.mjs` after installing the project dependencies. No private files or saved browser sessions are needed. Hold each wrist fixed relative to the player while the rig translates at sneak, walk and sprint speeds along each of four axes. Then make the same swing while moving. Each hand and turn must give the same glove pose relative to the controller as it did without the translation. The right hand must respond on the first turn and stay put on the opposite turn. The test exercises the actual glove and mug models and hand-placement code, not a browser, headset, collision test or test of changing yaw during a sprint.
+
+### Replay the swing checks
+
+Run from the project root with the tools in the records commit, a full Git history and the original local recordings. These readers need no browser. They do not create another run, change the controls or regenerate the evidence. Run one at a time. The older checkout is used to read the same verified whole mug and glove bytes with the original contact reader.
+
+```sh
+W=out/work
+L=tools/lib
+GAME=5f2dfc410eb895698785cab0af681222b18d7a36
+TREE=785846fe7d07575a5c4e857e0f3fdd9358be4b86
+PACKAGE=$(sed -n 's/^Pinned package //p' "$W/checks457-verifiedTreeC.out")
+test -n "$PACKAGE"
+node "$L/swing-check.mjs" "$PACKAGE" \
+  flight "$W/flight456B/flight-right" "$W/flight457C/flight-right" \
+  toss "$W/toss456B/toss-left" "$W/toss457/toss-left" \
+  left "$W/carry456B/carry-left" "$W/carry457/carry-left" \
+  right "$W/carry456B/carry-right" "$W/carry457/carry-right" \
+  low "$W/arc456BLow/low" "$W/arc457Low/low" \
+  high "$W/arc456BHigh/high" "$W/arc457High/high" \
+  tilt-left "$W/tilt456B/tilt-left" "$W/tilt457/tilt-left" \
+  tilt-right "$W/tilt456B/tilt-right" "$W/tilt457/tilt-right" \
+  detail "$W/detail457old/detail-right" "$W/detail457/detail-right" \
+  reverse "$W/reverse457old/reverse-right" "$W/reverse457/reverse-right"
+node "$L/shard-grip.mjs" strict "$W/shared455" "$GAME" "$TREE" \
+  "$W/flight457C/flight-right" "$W/toss457/toss-left" \
+  "$W/carry457/carry-left" "$W/carry457/carry-right" \
+  "$W/arc457Low/low" "$W/arc457High/high" \
+  "$W/tilt457/tilt-left" "$W/tilt457/tilt-right"
+node "$L/swing-contact.mjs" strict "$W/shared455" "$GAME" "$TREE" \
+  "$W/detail457/detail-right" "$W/reverse457/reverse-right"
+node "$L/swing-contact.mjs" baseline "$W/shared455" b5a5e928f063b2daa6e6589fae36414254b95c16 cfe559186edae013f736064551095ed2a9834d31 \
+  "$W/detail457old/detail-right" "$W/reverse457old/reverse-right"
+node "$L/swing-stills.mjs" read "$W/proof367" "$GAME" "$TREE" \
+  "$W/detail457old/detail-right" "$W/detail457/detail-right" \
+  "$W/reverse457/reverse-right" "$W/arc457Low/low" "$W/arc457High/high"
+node "$L/court-pass-scout.mjs"
+node "$L/court-crate.mjs"
+```
+
+For a fresh recording, work from an isolated checkout of the game commit with the records tools available. Use Chromium 159.0.8154.6, IWER 2.9.2 and the same software renderer as the originals. Run `node tools/lib/swing-live.mjs pin "$GAME" "$TREE"` to identify the package. Replace `pin` with `flight`, `detail`, `reverse`, `toss`, `carry`, `low`, `high` or `tilt` and add a fresh output directory for each. Use the new paths only on the candidate side. The baseline must reproduce the old intersections, not pass as a fix. Only use `write` in a new picture directory directly under out/work. The brighter row in 1152 is an inspection aid, not the game's lighting.
+
+The last two commands do not draw pictures. The first uses the original body, night rules and a walking input tape to find [Statue patrols outside two hiding places](kit/mail/lead-1075-follow-throw.md#next-playable-step). The second walks to the crate from the title with a fixed emulated Touch Plus input tape, using the actual grip reader, rig, body and night. A 199 mm pull is short of entry. A further 2 mm triggers entry. Neither run establishes what is visible through the boards.
