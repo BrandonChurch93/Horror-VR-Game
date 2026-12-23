@@ -10600,3 +10600,55 @@ node tools/lib/glance-ink.mjs check "$w/trolley-words" "$w/run-turn"
 The short recording starts at the title and follows the first 121 original input packets through step 4,802. It draws eleven views normally skipped on this part of the long test. Compare the actual head, board, hand, rule and game state to the long recording. Match the two eye buffers to the original draw before measuring the text. Read Three's source canvas without replacing the material. Map the centres of the nontransparent source texels to the two eyes separately. Report both the full ink including the dark outline and the light fill (alpha and each RGB channel at least 128). An empty margin outside the view is not a lost letter. Use the live pictures to check the consequence. This cannot establish readability on a physical headset.
 
 Use the start of the night in each visit as the time origin. The wait at the title can vary. Compare every interval, not just the end time. Do not require a world on the two title packets. These tests pin the original scene, lines and losses; use separate expectations for a repair rather than weakening the original check.
+
+## Check the light switch on the turn for cover
+
+R614. Compare the old warning with the one that repositions at 22° on this switch. Keep level 3 and the same software renderer. The [test report](kit/mail/lead-1087-service-turn.md) distinguishes letters from transparent margins, a trigger request from a switch action and a grip request from entry.
+
+Use separate checkouts under the workspace. Run this recipe from the original checkout at b419ed5b89eeda746e71823043f18c2f5c591add, with only the six new `tools/lib/service-*.mjs` checks copied there. Its running inputs must match 0329b06f159e291c17c8ebcc8d8a8c6a845f1753. Set FIXED to the absolute path of a second clean checkout of 9d2caa9b20aa6c71c167d696d1d42a7a837d1bb1. Install the locked dependencies in both, including the same Chromium and IWER as for the previous check. Do not rely on whatever is deployed. Use empty output directories, each a new child of `out/work`.
+
+```bash
+REV=9d2caa9b20aa6c71c167d696d1d42a7a837d1bb1
+node tools/lib/service-scope.mjs "$FIXED"
+node tools/lib/service-build.mjs "$FIXED" "$REV" compare
+node tools/lib/service-turn.mjs plan right
+node tools/lib/service-turn.mjs plan left
+```
+
+Run each record line in its own logged exclusive xrPass slot with a live lead PID and a measured free-space check. Never run the two browsers together. The night starts at the title on seed 20. For each recording the guard uses only the controller sequence. The program does not move a pursuer, change the lighting or place the guard in a room.
+
+```bash
+node tools/lib/service-turn.mjs record prefix out/work/service-old
+node tools/lib/service-turn.mjs record prefix out/work/service-new "$FIXED" "$REV"
+node tools/lib/service-turn.mjs record right out/work/service-old-r
+node tools/lib/service-turn.mjs record right out/work/service-new-r "$FIXED" "$REV"
+node tools/lib/service-turn.mjs record left out/work/service-old-l
+node tools/lib/service-turn.mjs record left out/work/service-new-l "$FIXED" "$REV"
+```
+
+The acceptance run reused the exact [earlier first approach](#check-clipped-instructions-on-the-approach-to-the-trolley). Use `pair prefix` if you have that archive. For a new capture, `repeat prefix` allows a different wait at the title, not a different route, texture, rule history or set of photographs. The proof checks the real deployed-file format on loopback, including both script hashes and every recorded request. It does not test public hosting.
+
+```bash
+node tools/lib/service-proof.mjs repeat prefix out/work/service-old out/work/service-new "$FIXED" "$REV"
+node tools/lib/service-proof.mjs pair right out/work/service-old-r out/work/service-new-r "$FIXED" "$REV"
+node tools/lib/service-proof.mjs pair left out/work/service-old-l out/work/service-new-l "$FIXED" "$REV"
+node tools/lib/service-stills.mjs write out/work/service-plates out/work/service-old out/work/service-new out/work/service-new-r out/work/service-old-l out/work/service-new-l
+node tools/lib/service-stills.mjs read out/work/service-plates out/work/service-old out/work/service-new out/work/service-new-r out/work/service-old-l out/work/service-new-l
+```
+
+Right and left name the flashlight hand. The free hand uses the other trigger. The first 95 control packets lead to the switch. The two longer recordings sample all 78 displays at steps 4,544–4,621, including the last approaching stride. The guard turns, returns, turns again, pulls the free trigger and releases. For the second run swap button roles, not hand positions. The player then walks to the sheeted trolley. The right glove is deliberately out of reach. Do not count that control as a test of a correctly placed right grip.
+
+For every marked stereo photograph compare actual color before and after, not just a letter count. In the longer runs compare the RGB contribution of the hands and the three stand-ins separately. Replay the same instant with each layer suppressed and then restored, with no clock advance. Reject a changed pixel outside the old and new prompt bounds, any change in those layer contributions, an unexpected board move or a difference in controls, game state, night rules or sound requests. The switch follows current game yaw. Use the interpolated eye matrices, not that yaw, to test actual clipping. The hidden-spot board is a different surface.
+
+## Check a right-hand trolley reach before recording the chase
+
+Use the checkout containing the R614 game and these tests. Run from its root, with locked dependencies. The second line runs an offline session and needs the exclusive slot. It does not record any frames.
+
+```bash
+node tools/lib/trolley-right.mjs plan
+node tools/lib/trolley-right.mjs replay
+```
+
+The plan checks Touch Plus offsets, grip travel, trigger assignment, sticks, the six kneeling poses and the unchanged display schedule. The rehearsal compares two walks against the [left-glove control](tools/lib/trolley-pass-play.mjs). Each has a clean squeeze, a miss followed by a release and retry, and a continuous hold after a miss. Test the edge seen by the game, not just the raw button. Verify the pulse count, movement, events, player and pursuer states and sound requests. Compare all six records with [the rehearsal results](kit/mail/lead-1087-service-turn.md#the-right-glove-at-the-trolley). This is not evidence about either rendered eye.
+
+For the next browser run import `plans()` from `tools/lib/trolley-right.mjs`. Each set includes `a`, the original left-hand control with the preserved frame windows, and `list`, the three right-hand controller sequences. Truncate the held control after the release at `labels.take + 2`. Do not put an extra display at the first hidden simulation step. That would turn the rig earlier and invalidate the comparison.
