@@ -10652,3 +10652,34 @@ node tools/lib/trolley-right.mjs replay
 The plan checks Touch Plus offsets, grip travel, trigger assignment, sticks, the six kneeling poses and the unchanged display schedule. The rehearsal compares two walks against the [left-glove control](tools/lib/trolley-pass-play.mjs). Each has a clean squeeze, a miss followed by a release and retry, and a continuous hold after a miss. Test the edge seen by the game, not just the raw button. Verify the pulse count, movement, events, player and pursuer states and sound requests. Compare all six records with [the rehearsal results](kit/mail/lead-1087-service-turn.md#the-right-glove-at-the-trolley). This is not evidence about either rendered eye.
 
 For the next browser run import `plans()` from `tools/lib/trolley-right.mjs`. Each set includes `a`, the original left-hand control with the preserved frame windows, and `list`, the three right-hand controller sequences. Truncate the held control after the release at `labels.take + 2`. Do not put an extra display at the first hidden simulation step. That would turn the rig earlier and invalidate the comparison.
+
+## Check the right glove at the trolley in both eyes
+
+R615 follows [the controller rehearsal](#check-a-right-hand-trolley-reach-before-recording-the-chase). Use the checkout containing the tests and the R614 game. Install the locked dependencies at the repo root. Keep the existing software renderer for the matched controls. All six visits use the same compiled script. Each starts at the title, on seed 20 with the flashlight in the left glove, and moves by sticks and tracked poses. No saved position, primed hiding spot, forced catch or camera intervention.
+
+Run the planner, then keep the complete output from the offline replay as a text file. The checker reads the six `Trolley check` lines. Use the team's exclusive slot for the replay. For each of the six record lines, use its own logged exclusive `xrPass` slot with a live lead PID as required by [the recorder](tools/lib/trolley-right-live.mjs). Use new destinations, one at a time. These examples use the prefix `out/work/visit` and assume the rehearsal output was saved as `out/work/reach.log`.
+
+```bash
+node tools/lib/trolley-right-live.mjs plan
+node tools/lib/trolley-right.mjs replay
+node tools/lib/trolley-right-live.mjs record early-retry out/work/visit-early-retry
+node tools/lib/trolley-right-live.mjs record late-retry out/work/visit-late-retry
+node tools/lib/trolley-right-live.mjs record early-clean out/work/visit-early-clean
+node tools/lib/trolley-right-live.mjs record late-clean out/work/visit-late-clean
+node tools/lib/trolley-right-live.mjs record early-held out/work/visit-early-held
+node tools/lib/trolley-right-live.mjs record late-held out/work/visit-late-held
+node tools/lib/trolley-right-check.mjs out/work/visit out/work/reach.log
+node tools/lib/trolley-right-eyes.mjs out/work/visit
+node tools/lib/trolley-right-stills.mjs out/work/visit write out/work/new-stills
+node tools/lib/trolley-right-stills.mjs out/work/visit read out/work/new-stills
+```
+
+Check the grip, not just the prompt. Each retry closes outside the radius, stays closed on the way in, releases, then closes again at the grip. A clean approach never closes early. The held control closes early and stays closed until the final release. It stops two movement steps after the comparison squeeze, not at the end of the night. Main visits suppress only the unphotographed stationary office waits. Short controls skip extra canvas draws but keep the controller packets, game steps and offscreen work. Do not split the three-step packet that carries the player into cover. Distinguish a hide request, the start of movement, the hidden rule, the first display from the hiding spot and the end of the fade.
+
+The [state check](tools/lib/trolley-right-check.mjs) measures the physical grip and compares every rules update, with separate checks for reflected aim and the controller profile. The [picture check](tools/lib/trolley-right-eyes.mjs) checks the stereo display against the frame readback. Remove the stand-in for a frozen comparison, not its light. At the grip, restore the figure and separately remove the hands. Restore the full image and check exact equality. Compare each sampled display on the clean runs to the corresponding retry, and compare the view with and without the hands on the held runs. If the frozen image differs from the live display, preserve both. Never treat a redraw as the player's view in that case.
+
+An optional [cross-hand comparison](tools/lib/trolley-right-pair.mjs) requires the original R603 pass and catch recordings, not new captures relabeled with the earlier commit. With those preserved as `out/work/trolley461-pass` and `out/work/trolley461-caught`, run `node tools/lib/trolley-right-pair.mjs out/work/visit out/work/trolley461`. That reader pins the old inputs, game, program and recorded bytes. It compares the common instants in each eye, including the signed difference between the image with the figure and the one without. It does not attribute all changes between two game revisions to the choice of hand.
+
+The optional lettering check uses a different control. Run `node tools/lib/trolley-right-pair.mjs out/work/visit out/work/service469-after-left --letters` with the saved R614 right-grip texture and its original recording. Compare the compiled script, browser, text, board and both eye projections before measuring any letter. The rectangular margin is partly outside the display. Test the fill and the entire nontransparent outline separately. These are repeated observations of one shared pose, not a sweep of different head positions.
+
+See [the measured entry and catch](kit/mail/lead-1088-right-trolley.md) for the player views and the limits of this test. A pass in both images measures contrast, not recognition by a player or performance on a headset.
