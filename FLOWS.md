@@ -10547,3 +10547,56 @@ Where heading changes, split the original packet into pieces of at most three mo
 | Sneak | 1,148 | 64b4673f43bf3df0326ae46e0f80df886f6c389368e156e848ed17530e7d8c6a | 341e697c0a2482ef51758d0044374037ddaf65c1a10c59288d25dda21e89946c |
 
 Verify the hashes of the input arrays with the existing listener-walk.mjs hash function. The local rehearsal was node out/work/glance467.mjs check, using schedules(true), engine() from dock-throw-replay.mjs and replay() from trolley-return-check.mjs. Rehearsal SHA-256 617544671b764a22868bb89007869447055d721365be434bd9b6dbfe8c996451. Result log 312f26529bbc5d7786aa114840a478b1aa383b80c7071fb498d6631c6079e5f7. The two unsplit originals are controls, not two more shots to render. Compare the [logic results](kit/mail/lead-1085-ringed-key.md#looking-back-without-changing-the-path) separately from the first player-visible motion in the compiled game.
+
+## Check the two chases before contact in VR
+
+R613. Use a checkout with the eight glance tools and exactly the game inputs from 0329b06f159e291c17c8ebcc8d8a8c6a845f1753. These checks run the compiled game from loopback. They do not modify its HTML, install a player turn, aim at an enemy or replay a saved game state. Use the Chromium and IWER settings from [the ringed key check](#follow-the-ring-in-the-armour-hall). Use SwiftShader for this comparison, not a different renderer for one leg. These are scripted samples, not a speed test.
+
+Start at the title each time. Stay on seed 20, right flashlight hand and the original light level. After the breaker and recorder, sprint or sneak from Security toward the Armour hall. Straight means the recorded head direction, not a fixed facing. Turned combines a preset headset turn with the compensating left stick. No creature position enters either input sequence. These are synthetic views, not instructions to twist around while running in a headset.
+
+Use the normal job lock and log the time and disk samples for each command. Run one capture at a time on each machine with a fresh child of out/work and an xrPass job name. The capture refuses a missing or stale lock. The example names must not already exist. For separate machines start with the same pinned game, dependencies and tools, and keep each capture and its unedited eye report together.
+
+```bash
+w=out/work
+node tools/lib/glance-route.mjs check
+node tools/lib/glance-live.mjs plan
+node tools/lib/glance-proof.mjs logic
+# The four calls here are separate jobs with their own xrPass locks.
+node tools/lib/glance-live.mjs run straight "$w/run-front"
+node tools/lib/glance-live.mjs run turned "$w/run-turn"
+node tools/lib/glance-live.mjs sneak straight "$w/sneak-front"
+node tools/lib/glance-live.mjs sneak turned "$w/sneak-turn"
+# Save stdout for each, in this order, as the four logs named in the arrays.
+node tools/lib/glance-eyes.mjs run straight "$w/run-front"
+node tools/lib/glance-eyes.mjs run turned "$w/run-turn"
+node tools/lib/glance-eyes.mjs sneak straight "$w/sneak-front"
+node tools/lib/glance-eyes.mjs sneak turned "$w/sneak-turn"
+sprint=("$w/run-front" "$w/run-front.log" "$w/run-turn" "$w/run-turn.log")
+sneak=("$w/sneak-front" "$w/sneak-front.log" "$w/sneak-turn" "$w/sneak-turn.log")
+node tools/lib/glance-pair.mjs run "${sprint[@]}"
+node tools/lib/glance-pair.mjs sneak "${sneak[@]}"
+node tools/lib/glance-frame.mjs "${sprint[@]}" "${sneak[@]}"
+node tools/lib/glance-stills.mjs "${sprint[@]}" "${sneak[@]}" write "$w/two-pursuits"
+node tools/lib/glance-stills.mjs "${sprint[@]}" "${sneak[@]}" read "$w/two-pursuits"
+```
+
+The single-visit checks use the full lossless image directory. The pair check uses both compressed visit and observation files and both single-visit reports. It independently replays the inputs, checks the report against each step, the rule and sound logs and the player frame hashes, and compares the two routes. It does not redo the full pixel census from a text log. The plate commands additionally need the lossless images for the selected steps, including any omission differences. They decode the originals again, check each eye against the player framebuffer, repeat the omission, restoration and contrast tests, and refuse to use a different picture. Labels go outside the eyes.
+
+Count only the night before the catch. At 60 body steps per second the selected gaps are 90, 75, 60, 45, 30, 15, 8, 4, 2 and 1. Also check the earlier approach. A projected head, a coarse ray, a shadow or an image from the lunge does not count. Require, in both eyes, a strong change in the head projection and at least 12 changed four-by-four blocks with a mean luminance difference of 16 or more at each of 16 grid offsets. Record weak samples, one-eye results, obstructions and missing samples separately. Report the first and last qualifying samples, not a continuous duration or an estimate of human reaction time. See [the four results](kit/mail/lead-1086-two-pursuits.md).
+
+The framing check independently expands each eye's projected head pixels. A zero margin means the projection meets an edge on either axis. A null margin means no projected pixels. Count a sample as headIn only if it passes contrast and both head margins are positive. Count changeIn only when all changed pixels from removing the stand-in are also clear of all four edges in both eyes. These changes can include a shadow. This does not establish that every surface is visible, or that a player can identify the creature. Do not replace the contrast results with the framing counts.
+
+## Check clipped instructions on the approach to the trolley
+
+R614 baseline, using the same checkout. Keep the turned sprint as the reference. Run the record step once under a fresh xrPass lock with a new directory. Read back the saved evidence separately. Do not overwrite a failed run or change the original game to fit a test.
+
+```bash
+w=out/work
+node tools/lib/glance-ink.mjs plan
+node tools/lib/glance-ink.mjs record "$w/trolley-words" "$w/run-turn"
+node tools/lib/glance-ink.mjs check "$w/trolley-words" "$w/run-turn"
+```
+
+The short recording starts at the title and follows the first 121 original input packets through step 4,802. It draws eleven views normally skipped on this part of the long test. Compare the actual head, board, hand, rule and game state to the long recording. Match the two eye buffers to the original draw before measuring the text. Read Three's source canvas without replacing the material. Map the centres of the nontransparent source texels to the two eyes separately. Report both the full ink including the dark outline and the light fill (alpha and each RGB channel at least 128). An empty margin outside the view is not a lost letter. Use the live pictures to check the consequence. This cannot establish readability on a physical headset.
+
+Use the start of the night in each visit as the time origin. The wait at the title can vary. Compare every interval, not just the end time. Do not require a world on the two title packets. These tests pin the original scene, lines and losses; use separate expectations for a repair rather than weakening the original check.
