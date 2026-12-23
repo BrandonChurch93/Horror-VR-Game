@@ -11520,3 +11520,49 @@ The [per-cell check](tools/lib/repair-line-ink.mjs) projects pixel centres back 
 The first two checks distinguish the order in which the two whole named hand records were reported from changes to the records themselves. Only the staged wheel visits allow a fixed difference in the two pre-recording counters. All other input, night, camera and non-prompt drawing comparisons remain exact. A moved prompt when the tablet has gone is reported separately and counts against the trial. The overall motion verdict for C is false. A clear board test alone cannot override a failing per-letter size test.
 
 The pictures use the GPU pairs and the local software control for 1257. To reconstruct the sheets from the source captures in a clean workspace, use write before read. The enlarged rows are nearest-neighbour copies, not a second camera or a brighter render. The same 400 × 400 crop starting at (72, 124) in each eye preserves both lines and the full camera row in 1256. See [the measured result and limits](kit/mail/lead-1104-repair-line.md#results).
+
+## Replay the repair instruction above the tablet
+
+R640 is the accepted follow-up to [R639](#replay-the-repair-line-on-the-moving-tablet). The [five comparisons](kit/mail/lead-1105-pulse.md#results) use the same input tapes, observers, job timings, camera press and rendering settings as that experiment. Only the VR owner's three source files differ in the playable application. Leave the rejected versions out of both packages.
+
+Use separate clean checkouts with the locked dependencies and the held Film maps. In a fresh workspace call them out/work/trial485 at aaa0d36ef818790cbf2021077a472ed272863aca and out/work/trial487 at 0de50e2f4146bc9889087a33e6ab9949e6e84f25. These are game commits, not the later evidence commits. Use the checkout containing these test files as the working directory. Under the normal lead lock, check the packages and record the JSON after “Pinned package” for each in the corresponding out/work/trial485.package or out/work/trial487.package file. The [package verifier](tools/lib/pulse-build.mjs) compares the records parent, game tree, served manifest, entry script and static resources.
+
+```sh
+W=out/work
+node tools/lib/corner-build.mjs package "$W/trial485" aaa0d36ef818790cbf2021077a472ed272863aca
+node tools/lib/pulse-build.mjs package "$W/trial487" 0de50e2f4146bc9889087a33e6ab9949e6e84f25 compare "$W/trial485"
+node tools/lib/pulse-setup.mjs prepare
+node tools/lib/pulse-setup.mjs check
+node "$W/pulse-stage.mjs" "$W/trial485" "$W/trial487" "$W/line487-stage"
+```
+
+The [setup](tools/lib/pulse-setup.mjs) checks the four R639 source hashes before making isolated copies of the stager, receiver, cloud probe and result reader. It does not start a cloud job. Preserve the [original call and verified volume](kit/mail/lead-1105-pulse.md#cloud-run). The mounted output folder is named by the full game ID. Keep its contents, including receipt.json and the ten visit directories, under out/work/line487-cloud for verification. Do not resubmit completed work. Each visit contains its own input log, letter textures and saved stereo frames. Recheck the first left-hand readback and all subsequent receipts before analysing a view.
+
+```sh
+W=out/work
+node "$W/pulse-cloud.mjs" "$W/line487-stage" "$W/line487-cloud"
+node tools/lib/repair-line-audit.mjs "$W/line487-cloud" release full key left right
+node tools/lib/repair-line-ink.mjs "$W/line487-cloud" release full key left right
+node tools/lib/pulse-proof.mjs gate "$W/line487-cloud"
+node tools/lib/pulse-signal.mjs "$W/line487-cloud"
+```
+
+Compare the drawn tablet, not the state of its button. The release and full controls traverse the same route on seed 425, change cameras at 22509 and end at 22597. Use the original Antiquities walk for the key and the two fixed Storage hand setups for the wheel. The [route definitions](tools/lib/repair-line-route.mjs) control which steps are drawn or saved. A full release recording contains 696 input packets, not 696 consecutive video frames. Do not infer a frame rate from the packet or image count.
+
+The [projection check](tools/lib/pulse-proof.mjs) uses the real ink regions and both projection matrices. For each part compare all four edge lengths to the original. Require every part at its original size or larger, all four board corners inside each eye, and positive separation from the submitted camera buttons, video, repair list, case, gloved hands, repair part and any submitted creature bounds. The minimum positive axis separation is a lower bound in original eye pixels. Measure the old overlap once per eye and step, not per surface. In the rows returned by [inspect](tools/lib/repair-line-pair.mjs), count a tablet hit if any hit is tiles, picture, strip or slab. Count a hand-only hit only when none of those surfaces was hit. This separates step 7173 from the rest of the key run. The [ink test](tools/lib/repair-line-ink.mjs) separately samples letter opacity on the nine input cells. Neither measure tests human reading.
+
+Reject any changed prompt placement after lowering, even if it moves no button. Compare the first draw without the tablet and every other off-tablet matrix. Compare RGB only where the recording includes it. Keep the complete repair as the negative control. To check sensitivity, run the same projection program in report mode on the retained R639 cloud folder. It should identify the shortened edges and fail the combined requirement. A match on the font name is not a pass.
+
+Keep the [red-light observation](tools/lib/pulse-signal.mjs) separate. It works on original 320-pixel eyes, not the doubled JPEG rows. For pixels with red at least 128 and at least twice each other channel in the original, test for changed RGB under action or timer ink with opacity at least 128/255 in the new view. This is a colour sample, not a mask of the model or a visibility score. There was no submitted enemy box in the active comparison. A future enemy-view test must actually include one.
+
+For the software control, supply the unchanged R638 SwiftShader release from R639 or recreate it with its [original recording procedure](#replay-the-repair-line-on-the-moving-tablet). The new recording requires an unused directory and the lead’s active XR lock. Use the same browser and emulator. The final two commands reproduce the four sheets in a clean workspace, then read the inputs and recompose them independently. If the sheets exist, use read only.
+
+```sh
+W=out/work
+node tools/lib/pulse-software.mjs record "$W/trial487" "$W/line487-trial-release"
+node tools/lib/pulse-software.mjs check "$W/line486-base-release" "$W/line487-trial-release"
+node tools/lib/pulse-stills.mjs write
+node tools/lib/pulse-stills.mjs read
+```
+
+The hardware and software pairs must each stand on their own. Do not subtract images across renderers. The [picture recipe](tools/lib/pulse-stills.mjs) keeps both complete eyes and prints labels outside them. Steps 22509, 7204 and 242 compare like-for-like views. Step 7220 has no tablet. The final row in 1263 belongs to the separate completed lift, not a second attempt on the interrupted tape.
