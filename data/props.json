@@ -470,14 +470,6 @@
     "z": 10.6
    },
    {
-    "code": "N15",
-    "room": "armour",
-    "rot": 345.0,
-    "x": 10.7,
-    "y": 0.0,
-    "z": 24.3
-   },
-   {
     "code": "N33",
     "room": "rest",
     "rot": 111.0,
@@ -1338,6 +1330,54 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "sha256": "62d95c75fc3e761f29748d401b2c052d96ed3fc892f56a4899d55069fb225440",
+  "stand_ins": []
+ },
+ "rack": {
+  "box": [
+   [
+    -0.16,
+    0.0,
+    -0.32
+   ],
+   [
+    0.16,
+    2.22,
+    0.32
+   ]
+  ],
+  "bytes": 42772,
+  "copies": true,
+  "file": "props/rack.glb",
+  "night": true,
+  "parts": [
+   "halberds__metal",
+   "halberds__turned",
+   "rack__wood"
+  ],
+  "pieces": [
+   "halberds",
+   "rack"
+  ],
+  "place": [
+   {
+    "code": "N15",
+    "room": "armour",
+    "rot": 273.0,
+    "x": 10.7,
+    "y": 0.0,
+    "z": 24.3
+   }
+  ],
+  "quads": 282,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "1f1fc073fa02620ec9faf1ff6d57ed2f10f9082afd5184efa1e95ac2bad68cf7",
   "stand_ins": []
  },
  "radio": {

@@ -495,6 +495,126 @@ def _shield_fits(R):
                          % (min(lie)[0], sorted({(round(q[1], 2), round(q[2], 2)) for q in on})))
 
 
+RACK_SIDE = 0.16           # half the depth of the rack of halberds: its feet and its two top arms reach this far on both sides
+RACK_TURN = 273.0          # how the rack stands (degrees, as a place's rot): its row east and west, and it falls to the north
+RACK_REACH = 0.40          # standing, all of it is within this of its foot point (the night's 0.45 m less a guard and a margin)
+RACK_SOUTH = 0.35          # standing and fallen, nothing of it is farther south (+z) of its foot point than this (z 24.65)
+RACK_WOOD = 1.10           # no wood of the stand is above this (asked: 1.11 or less); above it stand the shafts alone
+RACK_BARE = 1.36           # and no steel is below this: between the two there is nothing but the three thin shafts
+RACK_HEFT = {'rack__wood': 700.0, 'halberds__turned': 700.0, 'halberds__metal': 7850.0}     # kilograms a cubic metre: oak, ash, steel
+
+
+def rack(R):
+    """A ROUGH shape, alternate C (request R642; the lead's mails of Dec 23, 3:05, 3:11 and 3:20 PM): the rack of
+    halberds of the Armour hall (N15), which stood there as a pail. A kind of its own with that one place; it is not
+    thrown.
+    A museum's free-standing rack, small and LOW: 0.64 m long and 0.32 m deep, with three long halberds standing in
+    it in a row. At either end a trestle (a foot on the floor, a post, an arm across its top, as long as the foot),
+    the arm's top at RACK_WOOD; between the feet a stout beam on the floor that the butts stand on; and two thin
+    rails between the posts at 0.98 m that hold the shafts between them. No wood is above RACK_WOOD and no steel
+    below RACK_BARE: where a hand or a torch is carried there is nothing of it but the three thin shafts.
+    A halberd is 2.12 m, the middle one 2.22 m: a dark turned shaft, an iron sleeve under the head, an axe blade
+    that widens to its edge, a hook behind it and a long spike on top; the heads are turned half way between the
+    row and the front (the edges toward -x and -z), each clear of the next shaft and the next head. The shafts, the
+    heads and the feet are those of alternate B. The row runs along z.
+    It is slender, on purpose: posts, rails and shafts, no panel and nothing shut, so that it hides nobody, and all
+    of it, the blades too, is inside the feet's own footprint and within RACK_REACH of its foot point.
+    It is TURNED by RACK_TURN, not by the turn the pail had from its code (345): the row then runs east and west,
+    it reaches no farther south than RACK_SOUTH, where the night's miss passes, and it falls to the north, between
+    the horse and the suit of armour.
+    Standing, the two feet and the beam lie on the floor. Fallen, the night turns a copy a quarter turn about its
+    own depth z and lifts it by half its width (src/game/things.js): the rack then lies on its face, on the -x ends
+    of its two feet and of its two top arms, four points, the blades 6 cm clear of the floor, and its foot where it
+    stood. Its weight lies between those points: the beam is stout so that it does, reckoned with every piece solid
+    as it is built (the sleeves too, which makes the heads heavier than a real head). The foot of this function
+    stops the build if it does not stand and lie so, if its weight is not between its four points, if wood or steel
+    is where the shafts alone should be, if standing or fallen it reaches a piece of the map's furniture or a wall,
+    or if it is outside its reach or too far south.
+    Three parts, all surfaces that are here already: wood (the stand), turned (the shafts) and metal (the heads). No
+    new surface, no new picture. The shape is this file's own; nothing is copied from a model."""
+    lathe, tube, obox = R['lathe'], R['tube'], R['obox']
+    k, t, m = 'rack__wood', 'halberds__turned', 'halberds__metal'
+    s, ze, top = RACK_SIDE, 0.295, RACK_WOOD                               # half the depth; where the two trestles stand along the row; the top of the wood
+    BL = (math.sqrt(0.5), 0.0, math.sqrt(0.5))                             # the way a head's plates run: the edge at its far end the other way (-x, -z)
+    heft = []                                                              # (kilograms, how far up its middle is) of every piece, solid as built
+
+    def block(mat, c, ax, az, hx, hy, hz):
+        obox(mat, c, ax, AY, az, hx, hy, hz)
+        heft.append((RACK_HEFT[mat] * 8.0 * hx * hy * hz, c[1]))
+
+    def rod(mat, y0, y1, z, r):
+        tube(mat, (0.0, y0, z), (0.0, y1, z), r, 8)
+        heft.append((RACK_HEFT[mat] * 4.0 * math.sin(math.pi / 4.0) * r * r * (y1 - y0), 0.5 * (y0 + y1)))
+
+    for sz in (-1, 1):
+        block(k, (0.0, 0.03, sz * ze), AX, AZ, s, 0.03, 0.025)             # the foot
+        block(k, (0.0, 0.5 * (top + 0.01), sz * ze), AX, AZ, 0.022, 0.5 * (top - 0.11), 0.022)     # the post, from the foot (0.06) to under the arm
+        block(k, (0.0, top - 0.025, sz * ze), AX, AZ, s, 0.025, 0.025)     # the arm across its top
+    block(k, (0.0, 0.07, 0.0), AX, AZ, 0.075, 0.07, ze - 0.025)            # the stout beam between the feet that the butts stand on
+    for sx in (-1, 1):
+        block(k, (sx * 0.034, 0.98, 0.0), AX, AZ, 0.014, 0.018, ze - 0.022)        # the two rails that hold the shafts between them
+    spike = [(0.020, 0.0), (0.014, 0.02), (0.009, 0.06), (0.0, 0.22)]
+    for z, up in ((-0.18, 0.0), (0.0, 0.10), (0.18, 0.0)):                 # the middle one is 10 cm longer
+        rod(t, 0.14, 1.70 + up, z, 0.016)                                  # the shaft, its butt on the beam
+        rod(m, 1.66 + up, 1.90 + up, z, 0.020)                             # the iron sleeve under the head
+        lathe(m, (0.0, 1.90 + up, z), AY, spike, 6)                        # the spike on top
+        for (r0, h0), (r1, h1) in zip(spike, spike[1:]):                   # its heft, cone by cone
+            q = r0 * r0 + r0 * r1 + r1 * r1
+            heft.append((RACK_HEFT[m] * 3.0 * math.sin(math.pi / 3.0) * (h1 - h0) * q / 3.0,
+                         1.90 + up + h0 + (h1 - h0) * (r0 * r0 + 2.0 * r0 * r1 + 3.0 * r1 * r1) / (4.0 * q)))
+        # the axe blade, widening to its edge in three steps, and the hook behind it: thin plates, turned half way between
+        # the row and the front, so that they are seen as blades from in front of the rack and from its end
+        for d, hd, y, hy in ((-0.040, 0.022, 1.800, 0.035), (-0.082, 0.020, 1.800, 0.070), (-0.120, 0.018, 1.800, 0.105), (0.040, 0.022, 1.815, 0.020), (0.074, 0.012, 1.795, 0.034)):
+            block(m, (d * BL[0], y + up, z + d * BL[2]), BL, (-BL[2], 0.0, BL[0]), hd, hy, 0.003)
+    _rack_fits(R, heft)
+
+
+def _rack_fits(R, heft):
+    """Stops the build unless the rack stands and lies as its notes say, measured on the points that were built and with
+    the game's own turns (src/world/copies.js: a copy is turned about y by its place's turn, then about its own depth
+    z; src/game/things.js: fallen, a quarter turn and half its width up)."""
+    parts = R['S'].parts
+    every = [q for p in parts.values() for q in p['v']]
+    pl = [dict(q, rot=RACK_TURN) for q in _stand('clang') if q['code'] in _RACK][0]
+    lo, hi = [min(q[i] for q in every) for i in range(3)], [max(q[i] for q in every) for i in range(3)]
+    corners = lambda pts: {(q[0] > 0, q[2] > 0) for q in pts}
+    if abs(lo[1]) > 5e-5 or pl['y'] != 0.0 or abs(lo[0] + RACK_SIDE) > 5e-5 or abs(hi[0] - RACK_SIDE) > 5e-5 \
+            or len(corners([q for q in every if q[1] < 0.0005 and abs(q[0]) > 0.15])) != 4:
+        raise SystemExit('loose.py: the rack of halberds does not stand on its two feet on the floor: its box is %r, %r' % (lo, hi))
+    # the stand is low: no wood above RACK_WOOD, no steel below RACK_BARE, and between them no point but the shafts' own run
+    of = lambda end: [q for n, p in parts.items() if n.endswith(end) for q in p['v']]
+    wood, steel = max(q[1] for q in of('wood')), min(q[1] for q in of('metal'))
+    if wood > RACK_WOOD + 5e-5 or steel < RACK_BARE - 5e-5 or [q for q in of('turned') if RACK_WOOD < q[1] < RACK_BARE] \
+            or max(math.hypot(q[0], q[2] - z) for z in (-0.18, 0.0, 0.18) for q in of('turned') if abs(q[2] - z) < 0.05) > 0.0165:
+        raise SystemExit('loose.py: the rack of halberds has wood up to %.4f m (over %.2f) or steel from %.4f m (under %.2f), or a shaft is thick' % (wood, RACK_WOOD, steel, RACK_BARE))
+    side = max(-lo[0], hi[0])                                              # as the night reckons it
+    on = [q for q in every if q[0] + side < 0.0005]                        # fallen: what lies on the floor
+    if not ({q[2] > 0 for q in on if q[1] < 0.1} == {q[2] > 0 for q in on if q[1] > RACK_WOOD - 0.06} == {True, False}) \
+            or [q for q in on if 0.1 <= q[1] <= RACK_WOOD - 0.06] or min(q[0] + side for q in every if q not in on) < 0.05:
+        raise SystemExit('loose.py: the fallen rack of halberds does not lie on its two feet and its two arms alone')
+    # fallen, its weight is between the feet's ends and the arms' ends, 5 cm or more inside both, every piece solid as built
+    mid = sum(kg * y for kg, y in heft) / sum(kg for kg, y in heft)
+    if not 0.06 + 0.05 <= mid <= RACK_WOOD - 0.05 - 0.05:
+        raise SystemExit('loose.py: the weight of the fallen rack of halberds is %.4f m along it, not between its feet and its arms' % mid)
+    print('RACK %.3f kg in all, its middle %.4f m up; wood up to %.4f m, steel from %.4f m' % (sum(kg for kg, y in heft), mid, wood, steel))
+    # where it is in the room, standing and fallen, against the map's furniture and the room's own walls
+    c, s = math.cos(math.radians(pl['rot'])), math.sin(math.radians(pl['rot']))
+    room = [r for r in MAP['rooms'] if r['id'] == pl['room']][0]['rects'][0]
+    for name, pts in (('standing', every), ('fallen', [(-q[1], q[0] + side, q[2]) for q in every])):
+        for x, y, z in pts:
+            wx, wz = pl['x'] + x * c + z * s, pl['z'] - x * s + z * c
+            if not (room[0] + MAP['wall'] + 0.3 < wx < room[2] - MAP['wall'] - 0.3 and room[1] + MAP['wall'] + 0.3 < wz < room[3] - MAP['wall'] - 0.3):
+                raise SystemExit('loose.py: the rack of halberds, %s, is within 0.3 m of a wall' % name)
+            if name == 'standing' and math.hypot(x, z) > RACK_REACH:
+                raise SystemExit('loose.py: the rack of halberds reaches %.4f m from its foot point, over %.2f' % (math.hypot(x, z), RACK_REACH))
+            if wz - pl['z'] > RACK_SOUTH:
+                raise SystemExit('loose.py: the rack of halberds, %s, reaches %.4f m south of its foot point, over %.2f' % (name, wz - pl['z'], RACK_SOUTH))
+            for f in MAP['furn']:
+                near = max(f['x0'] - wx, 0.0, wx - f['x1'], f['y0'] - wz, wz - f['y1']) if f['shape'] == 'rect' else math.hypot(wx - f['cx'], wz - f['cy']) - f['r']
+                if near < 0.15 and y < f['h']:
+                    raise SystemExit('loose.py: the rack of halberds, %s, is within 0.15 m of %s' % (name, f['id']))
+
+
 def leaf(R):
     """One leaf of a pair of fire doors, 0.675 m wide, 2.10 m high and 4.4 cm thick, the same on both faces: a frame
     of dark steel (two stiles of 8 cm, a head rail of 10 cm, a foot rail of 14 cm) round one sheet of glass that
@@ -558,6 +678,10 @@ _GAUNTLET = ('N16',)
 # and no pail. It stands where the pail stood, turned as it was, and leans on the wall there.
 _SHIELD = ('N17',)
 
+# A ROUGH shape, alternate C (R642; mails of Dec 23, 3:05, 3:11 and 3:20 PM): the thing of the kind clang that is the rack of
+# halberds, a kind of its own, and no pail. It stands where the pail stood, on the same foot point, turned by RACK_TURN.
+_RACK = ('N15',)
+
 
 def _one(code, rot):
     """The one place of a thing that is one of a kind: where the map has that noise maker, on what it stands on."""
@@ -600,7 +724,7 @@ def _hang():
 LOOSE = [
     {'name': 'clatter', 'make': clatter, 'copies': True, 'place': _stand('clatter')},
     {'name': 'shatter', 'make': shatter, 'copies': True, 'place': [pl for pl in _stand('shatter') if pl['code'] not in _MUGS]},
-    {'name': 'clang', 'make': clang, 'copies': True, 'place': [pl for pl in _stand('clang') if pl['code'] not in _GAUNTLET + _SHIELD]},
+    {'name': 'clang', 'make': clang, 'copies': True, 'place': [pl for pl in _stand('clang') if pl['code'] not in _GAUNTLET + _SHIELD + _RACK]},
     {'name': 'leaf', 'make': leaf, 'copies': True, 'foot': 'hinge', 'place': _hang()},
     # the two lures, each a body by name; both stand against a north wall with their front to the room (+z)
     {'name': 'radio', 'make': radio, 'place': _one('N8', 0.0)},
@@ -631,6 +755,9 @@ LOOSE = [
     # A ROUGH shape (R636; mails 1101 and 11:13 of Dec 23): the shield, a kind of its own with one place. Last of the
     # list, so that every shape above keeps its number, and with it its file byte for byte
     {'name': 'shield', 'make': shield, 'copies': True, 'place': [pl for pl in _stand('clang') if pl['code'] in _SHIELD]},
+    # A ROUGH shape, alternate C (R642; mails of Dec 23, 3:05, 3:11 and 3:20 PM): the rack of halberds, a kind of its own with
+    # one place, turned by RACK_TURN. Last of the list, so that every shape above keeps its number, and with it its file
+    {'name': 'rack', 'make': rack, 'copies': True, 'place': [dict(pl, rot=RACK_TURN) for pl in _stand('clang') if pl['code'] in _RACK]},
 ]
 
 # one owner a code (R596): a thing stands in one kind only, and what is left of it in one kind only. A door's two
@@ -641,7 +768,8 @@ if len(_codes) != len(set(_codes)) or sorted(pl['code'] for e in LOOSE if e['nam
         or [pl['code'] for e in LOOSE if e['name'] == 'mugs_broken' for pl in e['place']] != [q + '/broken' for q in _MUGS] \
         or sorted(pl['code'] for e in LOOSE if e['name'] in ('shatter_broken', 'mugs_broken') for pl in e['place']) != sorted(pl['code'] + '/broken' for pl in _stand('shatter')):
     raise SystemExit('loose.py: a code stands in two kinds, or the jar and the mugs do not share out the things that shatter')
-if sorted(pl['code'] for e in LOOSE if e['name'] in ('clang', 'gauntlet', 'shield') for pl in e['place']) != sorted(pl['code'] for pl in _stand('clang')) \
+if sorted(pl['code'] for e in LOOSE if e['name'] in ('clang', 'gauntlet', 'shield', 'rack') for pl in e['place']) != sorted(pl['code'] for pl in _stand('clang')) \
         or [pl['code'] for e in LOOSE if e['name'] == 'gauntlet' for pl in e['place']] != list(_GAUNTLET) \
-        or [pl['code'] for e in LOOSE if e['name'] == 'shield' for pl in e['place']] != list(_SHIELD):
-    raise SystemExit('loose.py: the pail, the gauntlet and the shield do not share out the things that clang')
+        or [pl['code'] for e in LOOSE if e['name'] == 'shield' for pl in e['place']] != list(_SHIELD) \
+        or [pl['code'] for e in LOOSE if e['name'] == 'rack' for pl in e['place']] != list(_RACK):
+    raise SystemExit('loose.py: the pail, the gauntlet, the shield and the rack do not share out the things that clang')
