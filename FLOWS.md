@@ -11566,3 +11566,43 @@ node tools/lib/pulse-stills.mjs read
 ```
 
 The hardware and software pairs must each stand on their own. Do not subtract images across renderers. The [picture recipe](tools/lib/pulse-stills.mjs) keeps both complete eyes and prints labels outside them. Steps 22509, 7204 and 242 compare like-for-like views. Step 7220 has no tablet. The final row in 1263 belongs to the separate completed lift, not a second attempt on the interrupted tape.
+
+## Replay the falling Armour hall shield
+
+R641 changes how the [N17 shield](kit/mail/lead-1101-shield.md#contact-with-the-wall-and-floor) goes over. See [the running comparison](kit/mail/lead-1106-fall.md#the-run) for the timing and controls. This is a game check, not a film render, headset benchmark or device test.
+
+Use the locked dependencies in separate clean checkouts with the held Film inputs. Run these tools from the checkout containing the QA. Point out/work/trial487 at 0de50e2f4146bc9889087a33e6ab9949e6e84f25 and out/work/trial488 at f55724f95555513ba1c508f62981f6d17125ea05. The intervening records commit 3ecf32dc65f0506c7b29387c6bc9afd4d10f4f54 has the same game inputs as the former. Use the original game commits, not a later records hash, for compilation. Preserve previous captures. One graphics or build process at a time.
+
+```sh
+W=out/work
+node tools/lib/fall-build.mjs package "$W/trial488" f55724f95555513ba1c508f62981f6d17125ea05 compare "$W/trial487"
+node tools/lib/fall-sweep.mjs "$W/trial487" base
+node tools/lib/fall-sweep.mjs "$W/trial488" trial
+```
+
+Check the 132 common files and candidate manifest f5a6c10fad762ae137ead6e0f4a331b3941d98238092e23ba7e413b3bd7726c1. Save each entire Sweep output separately. The following comparison takes those text files, not the media folders. In a fresh workspace choose unused file names. The two extra logs are optional extensions of the same check.
+
+```sh
+node tools/lib/fall-proof.mjs "$W/checks488-sweepBase.out" "$W/checks488-sweepTrial.out"
+node tools/lib/fall-live.mjs plan
+```
+
+The [sweep](tools/lib/fall-sweep.mjs) loads the actual mesh and reads the instanced transforms. In each version run knock, miss and both again. The story, hand, player, controls, hearing and threat are compared independently of the pose. Repeated and out-of-order draws must not advance the game. Check the leading and trailing poses, every body step and eight subdivisions of each moving interval against the hall. The nearest distance to the player is measured on projected faces, including edges and interiors, not just vertices. It is separate from the 45 cm rule distance to the map point.
+
+The historical check needs the original local R636 package and both original shield483-trial recordings. With those present, run `node tools/lib/fall-live.mjs anchor`. It splits control packets on the way to the sentry box but requires exactly the original control value at each body step. Never substitute one route for the other. The two package summaries live in trial487.package and trial488.package. The [stager](tools/lib/fall-stage.mjs) reads those summaries and builds the allowlisted site, the Gamepad and headset programs and a pinned emulator file in a new folder.
+
+For this recorded cloud check, reuse the returned files and saved manifests. Do not submit the old job again. [Cloud receipt and checks](kit/mail/lead-1106-fall.md#cloud-run). The [probe](tools/cloud/fall_probe.py) checks WebGL2, a pixel pattern and the live two-eye impact view before full visits. The [reader](tools/cloud/fall_result.py) accepts the original call ID and verifies each returned payload before writing to a new directory. It is not needed for an offline replay.
+
+```sh
+W=out/work
+node tools/lib/fall-pair.mjs "$W"
+node tools/lib/fall-cloud.mjs "$W/fall488-stage" "$W/fall488-cloud"
+node tools/lib/fall-proof.mjs "$W/checks488-sweepBase.out" "$W/checks488-sweepTrial.out" "$W/checks488-softwareCompare.out" "$W/checks488-gpuVerify.out"
+node tools/lib/fall-stills.mjs read
+```
+
+The first comparison uses the retained five-frame SwiftShader knock controls in fall488-base-knock and fall488-trial-knock. Only the latter has the extra per-step observer. The T4 sessions have that observer on both versions and both routes. Compare RGB only within one renderer. For the last two commands save complete outputs as indicated, with the four proof398 sheets and record in place. In a fresh copy use `write` once before `read`. Both operations recheck the source frames, left and right eye hashes, pose and grip before rebuilding the rows. The row labels sit outside each image. No crop, enlargement or exposure change.
+
+Keep the paired logs in the parent directory of each corresponding capture set. The motion check reopens all six visit.json.gz files and verifies both the compressed file and its 38-pose sequence against the recorded hashes. It compares each field to the geometry sweep. Positions at rest, rotation angles, every original pose and all miss controls must match exactly. Between the endpoints only, the lifting foot height or a nominally zero component of the rotation matrix may differ by at most Number.EPSILON in absolute value. The output records every difference with its step, field index, both values and absolute difference. No tolerance applies to inputs, event timing or within-renderer unchanged pixels.
+
+The T4 comparison requires exact old and new body records on each route. Separately, compare the 3,510 revised knock steps between browser versions. Verify each original hash first. Check raw controller rows, positions, events, rule beats, grip distances, hearing and both pose sequences exactly. The only permitted differences are in yaw, pitch, the rotated move and turn pairs, the horizontal beam coordinates and the first hand coordinate. For those fields alone the limit is two times Number.EPSILON times the larger absolute value, with a minimum scale of one. The report retains counts, first and last steps, maxima and a digest of every difference. This does not relax the old-versus-new test on either renderer.
