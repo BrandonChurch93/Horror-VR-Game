@@ -96,7 +96,8 @@ function headsetWords(uses, light, tablet, board) {
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'],
-      J9: [null, 'Take the plug and pull it straight out'] },
+      J9: [null, 'Take the plug and pull it straight out'],
+      J6: ['Hold the ringed key: 1 of 4', 'Hold the ringed key: 2 of 4', 'Hold the ringed key: 3 of 4', 'Hold the ringed key: 4 of 4'] },
     byPart: { J10: [null, 'Hold Reset until the light is green'], J2: ['Tilt the handset up until green'], J3: [null, 'Turn the dial until the light is green'],
       J8: [null, 'Turn the latch until the light is green'] },
   };
@@ -117,6 +118,13 @@ export const FIX_BY_HAND = (fix, left) => `${fix} (${left.toFixed(1)} s)`;
 // Its hand says no part (handPart answers for two buttons, a button and a dial, two turns: not for a door and a pull), so the
 // second half has its words here, by the work the rules have paid, as J7's has: the door is open when its second is paid and
 // not before. The first half, the key and the trigger keep the map's words.
+// R612 (lead 1084 of Dec 22, 2026; words only, no motion and no rule): J6, the motion sensor's panel in the Armour hall, is four
+// keys pressed in turn, a quarter of its four seconds each (the room's four parts carry no `share`, so src/game/own.js shares
+// them alike; the headset's own stand-ins end at 0.25, 0.5, 0.75 and 1: src/xr/numbers.js), and a key counts only while it is
+// held in. The map's "Key in the reset on the wall panel" stood for all four seconds and said neither to hold nor which key is
+// due. The key that is due has the lit ring round it, so each quarter says to hold the ringed key and which of the four it
+// is, by the work the rules have paid, as J7's and J9's halves do; the seconds after the words count down as before. Its hand
+// says no part (handPart answers for two buttons, not four). The key and the trigger keep the map's words.
 export const byHandWords = (W, code, fix, done = 0) => {
   const w = W?.byHand?.[code];
   return (Array.isArray(w) ? w[Math.min(w.length - 1, Math.floor(done * w.length))] : w) ?? fix;
