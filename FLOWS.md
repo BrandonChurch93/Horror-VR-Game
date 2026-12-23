@@ -11482,3 +11482,41 @@ node "$T-stills.mjs" "$W" read "$W/proof395"
 ```
 
 Omit stage and write if those outputs already exist. The four JPGs have eleven labelled stereo rows. Ten show complete normal eyes, one enlarges a lower-right detail at 2×. No exposure change, scene substitution or synthetic camera.
+
+## Replay the repair line on the moving tablet
+
+R639 is a paired test of a rendered instruction, not a check of the X button alone. Use [the exact two packages](kit/mail/lead-1104-repair-line.md#builds) and [the input program](tools/lib/repair-line-route.mjs). The first visit walks the guard from the office on seed 425. One version lets go of the breaker halfway. The other holds it through the full lift. Both continue to step 22597. They use the original stick, head and grip samples. Expanding the last packets and adding a one-step Y press at 22509 changes the camera, not the route. Every step from 22447 through 22597 is drawn. Earlier travel can skip an eye draw, never a simulation step. This is not a speed test.
+
+The two versions are the installed R638 game aaa0d36ef818790cbf2021077a472ed272863aca and a rejected candidate 6730e4f5391620a6a6c88f2a55a5642c295dc6db. The latter is deliberately not a branch. In a fresh clone with the history through c55ea83bac7cdfbef2c983af1eb8de5950e0c82c, run `node tools/lib/repair-line-fixture.mjs`. The [fixture](tools/lib/repair-line-fixture.mjs) reconstitutes the three-file difference under a scratch index, checks every blob, the tree and both original commit IDs, and writes no reference. It does not change the working tree. Keep the two objects reachable locally for the duration of the replay. Do not publish a candidate branch.
+
+Use two independent clean checkouts at those exact IDs, with the locked dependencies and 24 held Film maps. Use trial485 and trial486 as the checkout names in a new workspace, not on top of any prior run. From the checkout containing the tools, save each package record as the JSON following “Pinned package” from its own build command. Run each recording in sequence under the lead's active xrPass lock with a new destination. Actual game files, compiled scripts and browser inputs must pass the checks in [the package reader](tools/lib/repair-line-build.mjs).
+
+```sh
+W=out/work
+node tools/lib/corner-build.mjs package "$W/trial485" aaa0d36ef818790cbf2021077a472ed272863aca
+node tools/lib/repair-line-build.mjs package "$W/trial486" 6730e4f5391620a6a6c88f2a55a5642c295dc6db compare "$W/trial485"
+node tools/lib/repair-line-live.mjs "$W/trial485" "$W/trial485.package" release "$W/line486-base-release"
+node tools/lib/repair-line-live.mjs "$W/trial486" "$W/trial486.package" release "$W/line486-trial-release"
+node tools/lib/repair-line-audit.mjs "$W/line486-" release
+node tools/lib/repair-line-ink.mjs "$W/line486-" release
+```
+
+Use full, key, left or right instead of release in both the mode and the directory suffix for each further pair. The key uses the earlier Antiquities route. The Storage grips use the controlled wheel setup, not the seed 425 walk. Compare only two runs on the same renderer. The [motion reader](tools/lib/repair-line-pair.mjs) decodes each saved eye pair and verifies the glyph masks. It compares both eyes' projected action and timer separately against the drawn camera controls, picture, jobs, case, hands, repair part and any selected creature meshes actually drawn. Contact between bounds is a possible overlap, not evidence that every letter is unreadable. An absent subject cannot establish visibility. The reader compares all control packets, events, camera frames, the normal non-prompt draws and final state as well as the number of visible prompts. It also checks the first frame with no tablet and the completed-repair control.
+
+The hardware run uses the [two-package stager](tools/lib/repair-line-stage.mjs), [single private T4 launcher](tools/cloud/repair_line_probe.py) and [waiter](tools/cloud/repair_line_result.py). Keep both stage hashes with the call ID. The first complete wheel view must pass two-eye readback before the other visits. Retrieve by the original ID, never by submitting again. The input directory contains the two scripts and indices for the game, 132 common assets, the fixed emulator and replay programs. No deploy, credentials, source checkout, audio or external asset request is needed by the replay.
+
+With the recorded hardware inputs and outputs already present, check them without another render:
+
+```sh
+W=out/work
+node tools/lib/repair-line-cloud.mjs "$W/line486-stage" "$W/line486-cloud"
+node tools/lib/repair-line-audit.mjs "$W/line486-cloud" release full key left right
+node tools/lib/repair-line-ink.mjs "$W/line486-cloud" release full key left right
+node tools/lib/repair-line-stills.mjs read gpu
+```
+
+The [per-cell check](tools/lib/repair-line-ink.mjs) projects pixel centres back into the letter texture and tablet row. It uses the same nine equal cells in tablet space as [the picking code](src/game/tablet.js). An alpha sample of at least 128 out of 255 is counted separately from the conservative letter bounds. This is a nearest-sample diagnostic, not a claim about antialiasing or the legibility of a particular numeral. For saved pairs the tool also compares actual RGB in those cells, the picture and the list. It reports the shortest relative length at each of the four edges of every ink part. An unchanged font setting alone cannot prove that the projected text stayed large enough.
+
+The first two checks distinguish the order in which the two whole named hand records were reported from changes to the records themselves. Only the staged wheel visits allow a fixed difference in the two pre-recording counters. All other input, night, camera and non-prompt drawing comparisons remain exact. A moved prompt when the tablet has gone is reported separately and counts against the trial. The overall motion verdict for C is false. A clear board test alone cannot override a failing per-letter size test.
+
+The pictures use the GPU pairs and the local software control for 1257. To reconstruct the sheets from the source captures in a clean workspace, use write before read. The enlarged rows are nearest-neighbour copies, not a second camera or a brighter render. The same 400 × 400 crop starting at (72, 124) in each eye preserves both lines and the full camera row in 1256. See [the measured result and limits](kit/mail/lead-1104-repair-line.md#results).
