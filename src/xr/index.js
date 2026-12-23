@@ -336,7 +336,9 @@ export function installXR(o) {
       // (R584) inside a spot named in words.inSpot.clear, the tablet down, while the body's own line for the hand at the edge is shown: how far the line keeps to the side away from the hand that uses (way.js's own side of the edge, by the role), along the front wall's own right; else 0
       words.aside(spot && gb.state.phase === 'hidden' && hide.state.on && !gb.state.tablet && XR.words.inSpot.clear?.[spot.code] > 0 && way.atEdge(spot.code) && !!w.prompt && w.prompt === gb.state.prompt ? (([lx, lz]) => -Math.sign(lx * Math.cos(hide.state.look) - lz * Math.sin(hide.state.look)) * XR.words.inSpot.clear[spot.code])(way.edgeOf(spot, 'out').left2) : 0);
       // (R583) what the prompt is about, for words.sooner: a fault (R566), or the way into an open hiding spot, only from outside, the hand empty, no timed line, and while the line shown is the body's own
-      const fNow = gb.state.focus, aboutNow = fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && gb.state.phase === 'free' && gb.state.holding < 0 && !wish.panel.on && !w.said && !!w.prompt && w.prompt === gb.state.prompt ? fNow.o?.code ?? null : null;
+      // (R614) or one light switch, named in words.sooner by its room and its place in the map's list of switches (corridor#6): on the same terms as the open hiding spot
+      const fNow = gb.state.focus, ownLine = gb.state.phase === 'free' && gb.state.holding < 0 && !wish.panel.on && !w.said && !!w.prompt && w.prompt === gb.state.prompt;
+      const aboutNow = fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && ownLine ? fNow.o?.code ?? null : fNow?.kind === 'switch' && ownLine ? fNow.o.room + '#' + fNow.o.i : null;
       words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
