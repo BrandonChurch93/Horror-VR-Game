@@ -69,11 +69,24 @@ export function makeHide({ scene, view }) {
       pos.push(xs[i], ys[j], -H.far);
       col.push(0, 0, 0, (i === 2 || i === 3) && (j === 2 || j === 3) ? black : 1);
     }
-    for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const a = j * 6 + i, b = a + 1, c = a + 6, d = c + 1; idx.push(a, b, c, b, d, c); }
+    for (let j = w.corner ? 1 : 0; j < 5; j++) for (let i = 0; i < 5; i++) { const a = j * 6 + i, b = a + 1, c = a + 6, d = c + 1; idx.push(a, b, c, b, d, c); }   // (R638) with a pane round the corner the band under the opening is laid further down
     // the two sides, the back, the top and the floor: black
     const quad = (p) => { const a = pos.length / 3; for (const q of p) { pos.push(...q); col.push(0, 0, 0, 1); } idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); };
     quad([[-R, -3, -H.far], [-R, -3, R], [-R, 3, -H.far], [-R, 3, R]]);
-    if (!w.side) quad([[R, -3, -H.far], [R, -3, R], [R, 3, -H.far], [R, 3, R]]);
+    if (w.corner) {
+      // (R638) the spot numbers.js names (cornerOf): one pane round the right front corner, low. The band of the front under the opening (left out above) and the right wall are laid anew
+      // round a block of corners on each wall: the pane, and its soft edge on the sides that are not the corner. The two blocks share their corners on the corner's own line, so no black
+      // stands between them. All between a block and the old corners is whole black; no old corner is moved, and none is added on a line shared with another wall but the corner's
+      const C = w.corner, X = [C.x[0] - C.soft, C.x[0], R], Z = [-H.far, -C.fwd[0], -(C.fwd[0] - C.soft)], Y = [C.y[1] + C.soft, C.y[1], C.y[0], C.y[0] - C.soft];
+      const at = (p, a) => { pos.push(...p); col.push(0, 0, 0, a); return pos.length / 3 - 1; }, pane = (i, j) => (i && (j === 1 || j === 2) ? black : 1);
+      const strip = (A, B) => { for (let i = 0; i + 1 < A.length; i++) idx.push(A[i], B[0], A[i + 1]); for (let j = 0; j + 1 < B.length; j++) idx.push(A.at(-1), B[j], B[j + 1]); };
+      const cells = (g) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) idx.push(g[j][i], g[j][i + 1], g[j + 1][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]); };
+      const fr = Y.map((y, j) => X.map((x, i) => at([x, y, -H.far], pane(i, j))));                    // the front's block: rows from the top, corners from the left
+      const sd = Y.map((y, j) => Z.map((z, i) => (i ? at([R, y, z], pane(2 - i, j)) : fr[j][2])));   // the right wall's: corners from the corner backward
+      const o = [[R, 3, -H.far], [R, 3, R], [R, -3, R], [R, -3, -H.far]].map((p) => at(p, 1));        // the right wall's own four corners
+      cells(fr); strip([6, 7, 8, 9, 10, 11], fr[0]); strip([6, 0], fr.map((r) => r[0])); strip([0, 1, 2, 3, 4, 5], fr[3]);
+      cells(sd); strip([o[0], o[1]], sd[0]); strip([o[1], o[2]], sd.map((r) => r[2])); strip([o[3], o[2]], sd[3]);
+    } else if (!w.side) quad([[R, -3, -H.far], [R, -3, R], [R, 3, -H.far], [R, 3, R]]);
     else {
       // (R494) the right side of a spot with a pane in it (sideOf): the same wall as a grid of 6 by 6 corners, as the front's. The four
       // in the middle are the pane, all others black; from the front corner (first) to the back corner, from under to over
@@ -106,6 +119,7 @@ export function makeHide({ scene, view }) {
     dim: 0,                // how black its pane is (0 clear, 1 black)
     place: null,           // the spot's place at the height of the eyes, on the map [x, y, z]: the middle of the shell
     side: null,            // (R494) the pane in the shell's right wall where the spot has one (sideOf), else null
+    corner: null,          // (R638) the pane round the shell's right front corner where the spot has one (cornerOf), else null
   };
   // the way out of a spot, as a turn of the head (where the body goes when it gets out: the game's own, not changed here)
   const wayOut = (h) => Math.atan2(-(h.ex - h.x), -(h.ez - h.z));
@@ -140,6 +154,17 @@ export function makeHide({ scene, view }) {
     if (![...fwd, ...high, ...out.f, ...out.y].every(ok) || !(fwd[1] > fwd[0]) || !(high[1] > high[0])) return null;
     return { wall: 'right', fwd, y: high, soft: { back: fwd[0] - out.f[0], front: out.f[1] - fwd[1], under: high[0] - out.y[0], over: out.y[1] - high[1] } };
   }
+  // (R638) The pane round the RIGHT FRONT corner of a spot that numbers.js names (`hide.corner`), or null: every other spot, a spot with a pane in its side (R494), and this one too
+  // where its numbers give no pane that lies whole under the prompt's board on both walls (words.js, putInSpot) and inside the walls. Worked out once, when the shell is put up, from
+  // the shell's size alone. x: [from, to] m along the front wall (to: the corner); fwd: [from, to] m along the right wall toward the front (to: the corner); y: [under, over] m from
+  // the level of the shell's middle; soft: m over which the black comes in outside the edges that are not the corner
+  function cornerOf(spot, w) {
+    const H = XR.hide, q = H.corner?.[spot.code], ok = Number.isFinite, R = roomOf(w), P = XR.words.prompt, G = XR.words.inSpot.gap, s = H.soft;
+    if (!q || w.side || ![q.front, q.side, q.over, q.under, R, s, G].every(ok)) return null;
+    const words = Math.max(-w.y[0] + w.soft.y[0] + G + P.height * (H.far / P.far), (P.height / 2 - P.up) * (R / P.far)) + G;   // m under the eyes: the foot of the board on the front wall, or on the right wall, and the gap under it
+    if (!(q.front > 0 && q.side > 0 && s >= 0 && q.under > q.over && q.over - s >= words && q.under + s < 3 && R - q.front - s > -R && H.far - q.side - s > -R)) return null;
+    return { x: [R - q.front, R], fwd: [H.far - q.side, H.far], y: [-q.under, -q.over], soft: s };
+  }
   // once a picture. spot: the game's hiding spot (src/game/body.js, hides[i]) while the body is in it, else null;
   // eye: how high the eyes are over the floor now
   function frame({ spot, eye }) {
@@ -150,6 +175,7 @@ export function makeHide({ scene, view }) {
     if (low && Number.isFinite(low.edge) && low.edge > -w.y[0]) { w.y[0] = -low.edge; if (Number.isFinite(low.soft) && low.soft >= 0 && low.soft < w.soft.y[0]) w.soft.y[0] = low.soft; }
     const side = sideOf(spot, eye, w);
     if (side) w.side = side;                                    // (R494) only then: every other spot's shell and its key are as they were
+    const corner = cornerOf(spot, w); if (corner) w.corner = corner;   // (R638) only then, as with the side
     const key = JSON.stringify(w);
     if (built !== key) { build(w); built = key; }
     const [ax, az, aimed] = aim(spot), look = lookOut(spot), d = Math.hypot(ax - spot.x, az - spot.z) || 1;
@@ -158,8 +184,8 @@ export function makeHide({ scene, view }) {
     s.left = -w.x[0]; s.right = w.x[1]; s.soft = { over: w.soft.y[1], under: w.soft.y[0], left: w.soft.x[0], right: w.soft.x[1] };
     s.room = Math.max(XR.hide.room, s.left + s.soft.left, s.right + s.soft.right); s.place = [spot.x, eye, spot.z];
     s.at = [spot.x + ((ax - spot.x) / d) * XR.hide.far, eye, spot.z + ((az - spot.z) / d) * XR.hide.far];
-    s.side = side;
+    s.side = side; s.corner = corner;
   }
-  function hide() { s.on = false; s.i = -1; s.at = null; s.place = null; s.side = null; s.aimed = false; mesh.visible = false; }
+  function hide() { s.on = false; s.i = -1; s.at = null; s.place = null; s.side = null; s.corner = null; s.aimed = false; mesh.visible = false; }
   return { frame, hide, wayOut, lookOut, aim, state: s, mesh };
 }
