@@ -11390,3 +11390,39 @@ node "$T-stills.mjs" "$W" read "$W/shield-rebuilt"
 ```
 
 The stills use eight complete unmasked software frames plus one independent hardware frame. Its enlargement repeats pixels from a 320 × 320 area in each eye at twice the size. Captions sit outside the eyes. Do not measure the JPEG, infer speed from the hardware image or substitute a diagnostic render for a normal gameplay frame.
+
+## Replay the sentry box search
+
+Job 484, rough Phase 5, [R637](kit/mail/lead-1102-sentry.md). These tests preserve a visibility failure in the unmodified game. Use records 425 tools, the locked IWER, Chromium and a clean NEW_ROOT at 6a0ad0c927c1725b3c53740dfbc6bdd35db3e224 in the environment in [the shield replay](#replay-the-armour-hall-shield). Run in a fresh out/work, not over stored visits. The shield knock references are shield483-trial-knock and desk483-trial-knock from that replay. The desktop frame with the label near is step 2805, not the later closest pose.
+
+Run the commands separately. Check space first and use one logged, exclusive xrPass slot for the record command. The renderer checks the slot and the game package, 616ad9f76bb15e29f804f71509da652981449523e778e6286c487aeeb061701b. It sends title-start controls, steps the real night and records selected frames, not a real-time FPS trace. No reset, specimen placement or forced win. The two keys select when to push out of H11.
+
+```sh
+set -eu
+test -n "$NEW_ROOT"
+T=tools/lib/box
+W=out/work
+node "$T-search.mjs"
+node "$T-live.mjs" plan
+node "$T-live.mjs" record "$NEW_ROOT" "$W" search patrol
+```
+
+For completed visits use only the following checks. The report decodes the full stereo frames and XOR differences. It compares the actual Listener contribution with the shell, grip or words removed separately. It requires exact restoration, identical actions on departure, the search catch and the later five-metre walk. The projection check uses the recorded eye spacing, turns and shell plane, tests the light boundary and prints nonblack exceptions as well as right-wall hits. Do not use the JPEGs for pixel counts.
+
+```sh
+node "$T-live.mjs" read "$NEW_ROOT" "$W" search patrol
+node "$T-report.mjs" "$W"
+node "$T-sill.mjs" "$W" search patrol
+```
+
+On this baseline, the nearest game callback is 2820 and the matching drawn pose is 2836. The 2821 drawing is one position earlier. The expected counts in [the report](tools/lib/box-report.mjs) and [the geometry check](tools/lib/box-sill.mjs) describe this failure, not the acceptance criterion for a future correction. Retain the baseline and compare any new opening separately, keeping the same paths.
+
+To reconstruct the four stills, use the existing [T4 receipt and image](kit/mail/lead-1102-sentry.md#cloud-frame) under out/work/box484-cloud. The [probe](tools/cloud/box_probe.py) used the unchanged shield483-stage site, one program from the stage operation of [box-cloud](tools/lib/box-cloud.mjs) and no scene observer. The [result reader](tools/cloud/box_result.py) retrieved the existing call. Do not submit it twice. The hardware frame is a check of normal play only. Use the software pair for layer comparisons.
+
+```sh
+node "$T-cloud.mjs" verify
+node "$T-stills.mjs" "$W" write "$W/box-rebuilt"
+node "$T-stills.mjs" "$W" read "$W/box-rebuilt"
+```
+
+MEASURED: each JPEG has three 1280 × 640 eye pairs at native size with 60 pixels of caption per pair. The mask-off and mask-plus-Listener-off rows are labelled tests. No gain, crop, simulated camera or change to the player's controls was applied to the captured views.
