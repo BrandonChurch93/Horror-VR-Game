@@ -343,6 +343,8 @@ export function installXR(o) {
       const atNow = gb.state.phase === 'free' && fNow?.kind === 'hide' && fNow.open ? fNow.o?.code ?? null : null;
       // (R628) for words.over: the highest angle over level that the eye still sees (the head's own pitch and the top of the left eye's picture), as its tan; none when that is straight up or past it
       const eye0 = renderer.xr.getCamera().cameras[0], topNow = eye0 ? b.head.pitch + Math.atan((1 + eye0.projectionMatrix.elements[9]) / eye0.projectionMatrix.elements[5]) : 2;
+      // (R639) for words.dock: the game's tablet as this picture draws it, while the focus is an open fault and the line shown is the body's own (its words and the seconds left); else none
+      words.dockAt(XR.words.dock && fNow?.kind === 'job' && fNow.left > 0 && !!w.prompt && w.prompt === gb.state.prompt ? tabletDock() : null);
       words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
@@ -434,6 +436,21 @@ export function installXR(o) {
     return { x: _pp.x, y: _pp.y, z: _pp.z, yaw: THREE.MathUtils.radToDeg(_pe.y), pitch: THREE.MathUtils.radToDeg(_pe.x), roll: THREE.MathUtils.radToDeg(_pe.z), eyesApart: _a.distanceTo(_b), behind: camera.getWorldPosition(_c).distanceTo(_pp) };
   }
   const deg = THREE.MathUtils.radToDeg;
+  // (R639) The game's tablet for the prompt's dock (words.js), or null where it is not drawn or there are not two eyes. slab: the eight corners of its slab in the world, WHERE IT IS WHEN WHOLLY RAISED in what holds it now (words.dock.raised), so that the lowering carries no words down over a hand or a lever;
+  // moving: the same eight as this picture draws them; head: the middle of the two eyes; see: for each eye, m: the world to its picture (-1 to 1 each way), x and y: the picture's half width and height as tans (R640, for lengths in a picture); whole(points, lim): is each of these points of the world in front of both eyes and within `lim` of the middle of each one's picture (1 is the picture's edge)?
+  // The eyes are this picture's own: the session's views (three.js has their place in the floor space by now) under the rig as it was just stood. Read only: nothing of the game's is moved
+  const _dk = new THREE.Vector3(), _dh = new THREE.Vector3(), _dv = [new THREE.Matrix4(), new THREE.Matrix4()], _dp = [new THREE.Matrix4(), new THREE.Matrix4()], _dm = new THREE.Matrix4(), _dq = new THREE.Quaternion();
+  function tabletDock() {
+    const t = G.tablet.group, slab = t.children[0], q = slab?.geometry?.parameters, cams = renderer.xr.getCamera().cameras;
+    if (!q || !t.visible || !t.parent || cams.length !== 2) return null;
+    t.updateWorldMatrix(true, true); _dm.compose(_dk.fromArray(XR.words.dock.raised), _dq.identity(), t.scale).premultiply(t.parent.matrixWorld);
+    const corners = [], moving = [];
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) { corners.push(_dk.set((sx * q.width) / 2, (sy * q.height) / 2, (sz * q.depth) / 2).applyMatrix4(slab.matrix).applyMatrix4(_dm).toArray()); moving.push(slab.localToWorld(_dk.set((sx * q.width) / 2, (sy * q.height) / 2, (sz * q.depth) / 2)).toArray()); }
+    _dh.set(0, 0, 0);
+    cams.forEach((c, i) => { _dv[i].multiplyMatrices(session.rig.matrixWorld, c.matrix); _dh.add(_dk.setFromMatrixPosition(_dv[i])); _dv[i].invert(); _dp[i].multiplyMatrices(c.projectionMatrix, _dv[i]); });
+    const whole = (points, lim) => points.every((p) => cams.every((c, i) => { _dk.fromArray(p).applyMatrix4(_dv[i]); if (!(_dk.z < 0)) return false; _dk.applyMatrix4(c.projectionMatrix); return Math.abs(_dk.x) <= lim && Math.abs(_dk.y) <= lim; }));
+    return { slab: corners, moving, head: _dh.multiplyScalar(0.5).toArray(), whole, see: cams.map((c, i) => ({ m: _dp[i], x: 1 / c.projectionMatrix.elements[0], y: 1 / c.projectionMatrix.elements[5] })) };
+  }
   // Is the whole tablet inside each eye's picture? For each eye: the corner furthest out (1 is the picture's edge, less
   // is inside), whether all four are in front of the eye, and how far the tablet's face is turned away from that eye.
   const _tt = new THREE.Vector3(), _tn = new THREE.Vector3(), _te = new THREE.Vector3();
