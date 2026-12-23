@@ -11298,3 +11298,51 @@ node "$T-stills.mjs" "$P" "$P.pin" read "$P-proof"
 ```
 
 The seven stereo rows use unmasked draws at the recorded steps, including the non-input catch frame end-8. The cloud image uses the separate flat renderer and is not an eye. Inspect the actual output at full size. The checks guard this specific control and A; for a different candidate make independent pins and positive visibility and text tests rather than relaxing these assertions.
+
+## Replay the revised campaign tent
+
+Job 482. [R635, what the player sees](kit/mail/lead-1100-tent-opening.md). Start in the records 423 root with clean, separate roots for OLD_ROOT at 0fe7027ddb402b59319026cbae620dfb37071670 and NEW_ROOT at 46d67550277a7f33e9eecbebb8d0db305c8731e0. The old root is the installed gauntlet game, not the rejected tent. Use the [original replay environment](#replay-the-view-out-of-the-campaign-tent) and one logged slot at a time. The commands here are the payloads inside those wrappers. All output paths must be new, not aliases of previous work.
+
+```sh
+set -euo pipefail
+test -n "$OLD_ROOT" && test -n "$NEW_ROOT"
+T=tools/lib/tent
+P=out/work/tent-new
+node "$T-lower-shell.mjs" "$OLD_ROOT" "$NEW_ROOT"
+node "$T-lower-build.mjs" package "$NEW_ROOT" 46d67550277a7f33e9eecbebb8d0db305c8731e0 compare "$OLD_ROOT" | tee "$P.log"
+sed -n 's/^Pinned package //p' "$P.log" > "$P.pin"
+node "$T-lower-detail.mjs" plan
+```
+
+Keep the entire package log. The verifier checks both lists of 133 files, the script and the game identity. K runs through brief, down, lean, ahead, short, quiet, before, after, soon and late. Use one separate browser run per game and key. The control recorder for brief takes turn as its input. The revised recorder selects the right input by key. Do not render a shortened night or move a creature to the camera.
+
+```sh
+case "$K" in
+  brief) node "$T-sight.mjs" brief "$OLD_ROOT" turn "$P-stock-brief" ;;
+  before|after|soon|late) node "$T-pull.mjs" record "$OLD_ROOT" "$K" "$P-stock-$K" ;;
+  *) node "$T-sight.mjs" record "$OLD_ROOT" "$K" "$P-stock-$K" ;;
+esac
+node "$T-lower-build.mjs" record "$NEW_ROOT" "$P.pin" "$K" "$P-trial-$K"
+```
+
+Repeat only the observation layer for ahead, soon and late, setting K to one key per run. The supplemental captures must reproduce the ordinary input, screen draws, events and outcomes. They are not three new routes. Then check the upward glance separately, compare all ten pairs and inspect the letters, hand, grip and actor in the actual eye buffers. The glance checks the lower edge of a 640-pixel eye, not just the layout flag.
+
+```sh
+node "$T-lower-detail.mjs" record "$NEW_ROOT" "$P.pin" "$K" "$P-detail-$K"
+node "$T-glance.mjs" record "$OLD_ROOT" stock "$P-stock-glance"
+node "$T-lower-build.mjs" record "$NEW_ROOT" "$P.pin" glance "$P-trial-glance"
+node "$T-lower-headroom.mjs" "$P" "$P.log"
+node "$T-lower-pair.mjs" "$P" "$P.log"
+node "$T-lower-eyes.mjs" "$P" "$P.log"
+```
+
+For the exact pictures, use the original sealed recordings under out/work/tent482, the archived rejected glance under out/work/tent481 and the existing T4 result in out/work/tent482-cloud. The latter is one hardware readback, not the software comparison. [The probe](tools/cloud/tent_probe.py) used the pinned site and the two scripts from [the staging tool](tools/lib/tent-lower-cloud.mjs). [The retrieval tool](tools/cloud/tent_result.py) only accepts an existing call. No cloud submission or running service is required to check these files. Do not overwrite or resubmit them. Use fresh destinations and [cloud-only rules](kit/addenda/03-cloud-only.md) for future GPU work.
+
+```sh
+P=out/work/tent482
+node "$T-lower-cloud.mjs" verify
+node "$T-lower-stills.mjs" "$P" out/work/trial482.package write "$P-new-proof" out/work/tent481
+node "$T-lower-stills.mjs" "$P" out/work/trial482.package read "$P-new-proof" out/work/tent481
+```
+
+The first three sheets contain seven complete, unmasked stereo draws. The fourth uses a single 1280 × 640 T4 frame. It includes a 160 × 160 crop from each eye, enlarged by repeating each pixel four times in each direction. The caption strips are outside the eye images. Use the uncompressed RGB and the original lossless drawings for measurements, not the JPEGs. The [measurements and limits](kit/mail/lead-1100-tent-opening.md#the-lean) apply only to the tested poses and this build.
