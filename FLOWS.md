@@ -10501,3 +10501,49 @@ node tools/lib/trolley-ring-guide.mjs replay "$w/armour466-walk" "$w/word466"
 Require the instruction to follow the ring rather than the previous depressed key. The last paid quarter second of each key can be on a different display from the release. Compare every step of the independent body and rule replay. Before taking a new prompt, test the compiled candidate in both eyes against this unchanged control.
 
 Keep the recorded reader pinned to the original game. For a new candidate, check its own revision, compiled script, returned files and dependency hashes separately. In particular, do not call the R599 compiler with a different revision label: it checks the parent tree and allows only the two XR paths from that change. Compare the ordinary frames before the keypad and after the prompt disappears, not only the rendered text.
+
+## Follow the ring in the Armour hall
+
+R612. On seed 20, walk from Security after the recorder repair. Use the left index finger on the panel, not the trigger. The instruction counts holds, not key labels. Start at 1. Once the amber ring moves, follow it to 5, then 9, then Enter. Hold each key until the ring advances or the signal turns green. Lifting early pauses the countdown. No new press is needed to dismiss the words after green. See [the three changes under the glove](kit/mail/lead-1085-ringed-key.md#which-key-comes-next).
+
+For the comparison, preserve the original [walk to dawn](#from-security-to-the-armour-hall-and-dawn) and the two losses. Use the lead tools in this record, a clean tree at the tested game 0329b06f159e291c17c8ebcc8d8a8c6a845f1753, the locked dependencies and the same Chromium and IWER. The original R610 walk is f0ed288feabfd0e20f51fd584d8f7aec940fc17a11a185248a1d3fadc3c7759d. Its observer and controller hashes must match. The original compiler still checks the original game. Do not relabel a capture, install one build under another or put QA into the game bundle.
+
+Use one exclusive job at a time. Log the estimate, disk and result before starting the next. The live capture needs the xrPass slot with a live lead PID. For a repeat use a new empty destination under out/work for every capture and still set. The pin command compares to the previous compiled game; run it in the original source tree with the lead tools available, before accepting the change. Use its checked package JSON, not the console label, as the pin. The game revision and the package must match the values already checked in ringed-proof.mjs.
+
+```sh
+w=out/work
+old="$w/armour466-walk"
+new="$w/ring467-walk"
+game=0329b06f159e291c17c8ebcc8d8a8c6a845f1753
+trial="$w/trial467"
+node tools/lib/ringed-live.mjs pin "$trial" "$game" "$old"
+node tools/lib/ringed-live.mjs walk "$trial" "$game" "$old" "$new" "$trial.package"
+node tools/lib/ringed-proof.mjs "$old" "$new"
+node tools/lib/ringed-eyes.mjs "$old" "$new"
+node tools/lib/ringed-stills.mjs "$old" "$new" write "$w/proof377"
+node tools/lib/ringed-stills.mjs "$old" "$new" read "$w/proof377"
+```
+
+The last four commands also work on the two saved recordings after installation; use a fresh destination for write. Check the report first with the original hand rules and again with the installed hand words. Require the same route report. The launch clock and initial title glove load can differ. During play compare every packet, permitting only the three verified prompt fields to differ at the 49 J6 displays. Count the work credited before a display, not the finger position. Before continuing, test stale instructions, a wrong ring, a leftover prompt after green, an extra tablet lift and a spurious sound event on private copies. The check must refuse each one.
+
+For each eye compare uncompressed RGB to the player display. Verify both strobe levels on each key and compare all changed pixels with the projected instruction board. A changed pixel outside the board fails the check. A board within the lens does not prove comfortable reading. Compare the green signal both before and after release, and require the old pictures outside the instruction to remain identical. The pictures in the record are player views, not diagnostics.
+
+In the isolated game run the gate, XR board and hand checks, the three balance profiles, the frozen simulator, human input replay, browser rules, Film determinism, smoke and the stock Playwright web game client. Supply the frozen distance table through a verified pipe in the isolated tree only. Check the [regression results](kit/mail/lead-1085-ringed-key.md#checks-outside-the-keypad) and installed browser replies. Do not assume these checks replace testing on a physical Quest.
+
+### Looking back on the two losing routes
+
+R613. Check both eyes in the compiled R612 game on the sprint and the sneak from Security, looking ahead and looking back. Use the four fixed controller sequences from the six logic tests. Start at the title on seed 20. Keep each route and its own timing. Compare the last ten selected steps before contact, as well as the earlier pursuit. Find the first and last clear player views of each stand-in, not just its bearing or the lunge. No camera assist, steering from enemy data, teleport, patrol change or extra light. Keep level 3.
+
+MEASURED: the input-only rehearsal at this game used the original [approaches](#from-security-to-the-armour-hall-and-dawn). For each pace take the unchanged output of repaired() and onward() from tools/lib/trolley-third.mjs. Pair every original packet end with its step and preserve all existing labels. Use the following fixed headset yaw offsets in degrees, interpolated linearly by movement step. Start at zero and keep the last offset to the end. Do not derive an angle from the creature.
+
+- Sprint: (30863, 0), (30888, −45), (30939, −80), (30947, −100), (31008, −150).
+- Sneak: (31675, 0), (31688, 20), (31748, 74), (31922, 74), (31949, 110), (32009, 135).
+
+Where heading changes, split the original packet into pieces of at most three movement steps. On both routes also mark the steps 90, 75, 60, 45, 30, 15, 8, 4, 2 and 1 before the original contact at 31111 or 32191. Split only where necessary, preserving each packet's total duration. The straight controls use the same split points. For a turn use the offset d at each packet end in radians. Set head orientation to (0, sin(d/2), 0, cos(d/2)), and left axes 2 and 3 to (tilt × sin(d), −tilt × cos(d)), with tilt the original negated axis 3. Round those components to float32. Keep the tracked position, controllers, other axes, grips, clicks and turn stick. Do not add actions at the splits.
+
+| Route | Packets | Straight SHA-256 | Turned SHA-256 |
+| --- | ---: | --- | --- |
+| Sprint | 1,135 | df7a2c5f8bbf440ab3b0bc407c30cfa41bda133e9661737501839143d3e7c230 | 387d097db09e3fac4c6deac5e1c183581bb4cf33e4cd2f65a3fac042148ccd2e |
+| Sneak | 1,148 | 64b4673f43bf3df0326ae46e0f80df886f6c389368e156e848ed17530e7d8c6a | 341e697c0a2482ef51758d0044374037ddaf65c1a10c59288d25dda21e89946c |
+
+Verify the hashes of the input arrays with the existing listener-walk.mjs hash function. The local rehearsal was node out/work/glance467.mjs check, using schedules(true), engine() from dock-throw-replay.mjs and replay() from trolley-return-check.mjs. Rehearsal SHA-256 617544671b764a22868bb89007869447055d721365be434bd9b6dbfe8c996451. Result log 312f26529bbc5d7786aa114840a478b1aa383b80c7071fb498d6631c6079e5f7. The two unsplit originals are controls, not two more shots to render. Compare the [logic results](kit/mail/lead-1085-ringed-key.md#looking-back-without-changing-the-path) separately from the first player-visible motion in the compiled game.
