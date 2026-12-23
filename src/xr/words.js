@@ -82,6 +82,8 @@ export function makeWords({ scene }) {
   const wideBoard = () => (wide ??= makeBoard(scene, { width: W.long.width, height: W.long.height, name: 'xr words long', px: 2048 }));
   const state = { screen: null, prompt: null, screenLines: [], promptLines: [] };   // what is up now, for the check
   let asideM = 0;       // (R584) m along the front wall's own right that index.js asks the prompt to keep from the opening's middle inside a spot (0: none)
+  let dockIs = null;    // (R639) the game's tablet for the prompt, as index.js finds it in this picture: { slab: its eight corners, head: the middle of the eyes (both in the world), whole(points, lim) }, or null
+  const dockAt = (d) => { dockIs = W.dock && d ? d : null; };
   const aside = (m) => { asideM = +m || 0; };
 
   function put(board, n, head, yaw) {
@@ -138,6 +140,73 @@ export function makeWords({ scene }) {
     board.mesh.rotation.set(0, w.a, 0); board.mesh.scale.set(s, s, 1);
     board.yaw = w.a; board.at = [sh.place[0], sh.place[2]]; board.placed = true; board.wall = w.k; board.spot = sh.i; board.size = [wide, high]; board.along = c;
   }
+  // (R639) The prompt by the tablet: the board stands with its foot W.dock.gap over the highest point of the slab as the head sees it (the higher of the raised slab's, d.slab, and this picture's, d.moving),
+  // at the raised one's range, square to the line from the head, over the slab's middle; where it is not whole in both eyes there (d.whole: within W.dock.inside to take a place, W.dock.out to keep it), at the
+  // head's own heading instead, as high, and there it stays in the world until it is not whole. High and low are told about the head's upright line, so at no heading is the board's foot under the slab's top.
+  // (R640) Only the mesh is moved, for this picture: what the usual rules keep of the board (its place, yaw, at, placed, size) is not touched, and frame() gives the mesh its own place back before they run again.
+  // Its size: smaller by as much as it is nearer than `far`, then larger until nowhere on it is a short stretch across or up shorter in either eye's picture than the same stretch of the board in its own place
+  // (sights, shorter), W.dock.spare times over; never smaller than it was in the picture before (held); false where that wants more than W.dock.most. Answers false, and moves nothing, where no place is whole
+  const _r = new THREE.Vector3(), _u = new THREE.Vector3(), _g = new THREE.Vector3(), _c = new THREE.Vector3(), _p = new THREE.Vector3(), _n = new THREE.Vector3(), _s = new THREE.Vector3(), _q = new THREE.Quaternion(), _b = new THREE.Matrix4(), _m = new THREE.Matrix4();
+  const ALONG = [0, 0.25, 0.5, 0.75], NX = 8, NY = 4, EPS = 0.001, _was = new Float64Array(6 * (NX + 1) * (NY + 1)), _now = new Float64Array(_was.length);
+  // (R640) How long each eye sees a short stretch (EPS m of the board's own, across and then up) at each point of a grid over the board whose matrix is M: into `to`, three numbers a point: the two lengths in
+  // that eye's picture (as tans: d.see gives the world to the picture, and the picture's half width and height), and 1 where the point is in front of the eye and inside its picture
+  function sights(to, M, n, d) {
+    let o = 0;
+    for (const eye of d.see) {
+      const e = eye.m.elements;
+      const see = (x, y) => { _p.set(x, y, 0).applyMatrix4(M); const w = e[3] * _p.x + e[7] * _p.y + e[11] * _p.z + e[15]; _p.set((e[0] * _p.x + e[4] * _p.y + e[8] * _p.z + e[12]) / w, (e[1] * _p.x + e[5] * _p.y + e[9] * _p.z + e[13]) / w, w); };
+      for (let i = 0; i <= NX; i++) for (let j = 0; j <= NY; j++) {
+        const x = (i / NX - 0.5) * n.width, y = (j / NY - 0.5) * n.height;
+        see(x, y); const X = _p.x, Y = _p.y, ok = _p.z > 0 && Math.abs(X) <= 1 && Math.abs(Y) <= 1;
+        see(x + (i < NX / 2 ? EPS : -EPS), y); to[o++] = Math.hypot((_p.x - X) * eye.x, (_p.y - Y) * eye.y);
+        see(x, y + (j < NY / 2 ? EPS : -EPS)); to[o++] = Math.hypot((_p.x - X) * eye.x, (_p.y - Y) * eye.y);
+        to[o++] = ok ? 1 : 0;
+      }
+    }
+  }
+  // (R640) By how much is the board in _now shorter than the one in _was, at the worst of the points an eye sees of the one in _was (1 or under: nowhere shorter)
+  function shorter() {
+    let worst = 0;
+    for (let a = 0; a < _was.length; a += 3) if (_was[a + 2]) worst = Math.max(worst, _was[a] / _now[a], _was[a + 1] / _now[a + 1]);
+    return worst;
+  }
+  function putAtDock(board, n, d, yaw, held) {
+    const D = W.dock, h = d.head, N = n.far, rise = (x, y, z) => Math.atan2(y - h[1], Math.hypot(x - h[0], z - h[2]));
+    let top = -Infinity, range = 0;
+    for (const p of d.slab) { const e = rise(p[0], p[1], p[2]); if (e > top) { top = e; range = Math.hypot(p[0] - h[0], p[1] - h[1], p[2] - h[2]); } }
+    // a level edge over the eyes is highest to the head in its middle, not at its ends: so along every line between two corners as well
+    for (const P of [d.slab, d.moving]) for (const a of P) for (const b of P) for (const t of ALONG) top = Math.max(top, rise(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t));
+    if (!(range > 0)) return false;
+    if (!held) { board.dockK = 1; board.dockOver = false; }
+    sights(_was, _m.compose(board.mesh.position, board.mesh.quaternion, board.mesh.scale), n, d);          // the board in its own place, as the usual rules have just left it
+    const low = top + D.gap / range;
+    let k = 1, s = 1;
+    const stand = (to) => {                                                                  // the board at this heading from the head, k times its size, into _c, _q, _m: false where it would lean past upright
+      s = (k * range) / N; const wide = n.width * s, half = Math.atan((n.height * s) / (2 * range));
+      const tilt = half + (low <= 0 ? low : Math.asin(Math.min(1, Math.sin(low) * Math.hypot(1, (wide * Math.cos(half)) / (2 * range)))));   // above the eyes the ends of the foot are its lowest
+      if (!(tilt < 1.5)) return false;
+      _g.set(Math.sin(to) * Math.cos(tilt), Math.sin(tilt), Math.cos(to) * Math.cos(tilt)); _r.set(-Math.cos(to), 0, Math.sin(to)); _u.crossVectors(_r, _g); _c.set(h[0], h[1], h[2]).addScaledVector(_g, range);
+      _m.compose(_c, _q.setFromRotationMatrix(_b.makeBasis(_r, _u, _n.copy(_g).negate())), _s.set(s, s, 1));
+      return true;
+    };
+    const corner = (sx, sy) => _p.set((sx * n.width) / 2, (sy * n.height) / 2, 0).applyMatrix4(_m).toArray();
+    const at = (to, lim) => {                                                                // large enough at this heading, and whole there?
+      k = board.dockK;
+      for (let pass = 0; pass < 4; pass++) {
+        if (!stand(to)) return false;
+        sights(_now, _m, n, d); const less = shorter();
+        if (!(less > 1)) return d.whole([corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)], lim);
+        k *= less * D.spare; if (!(k <= D.most)) return false;
+      }
+      return false;
+    };
+    const mid = [0, 2].map((k) => d.slab.reduce((t, p) => t + p[k], 0) / d.slab.length - h[k]);
+    const over = at(Math.atan2(mid[0], mid[1]), held && board.dockOver ? D.out : D.inside);
+    if (!over && !(held && !board.dockOver && at(board.dockYaw, D.out)) && !at(yaw + Math.PI, D.inside)) return false;
+    board.dockOver = over; board.dockYaw = Math.atan2(_g.x, _g.z); board.dockK = k;
+    board.mesh.position.copy(_c); board.mesh.quaternion.copy(_q); board.mesh.scale.set(s, s, 1);
+    return true;
+  }
   function keep(board, n, head, yaw, turn = n.turnAway, level = 0, lens = null) {
     if (!board.mesh.visible) return;
     let d = yaw - board.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -175,8 +244,11 @@ export function makeWords({ scene }) {
       state.prompt = prompt.lines.map((l) => l.text).join(' | '); state.promptLines = prompt.lines.map((l) => l.text);
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
     keep(on, screen?.long ? W.long : W.screen, head, yaw);
+    // (R640) under the dock the board's own place goes on as ever: what was kept of it (small.was) is given back before the usual rules run, so they go on from the very place they left, and the dock is laid over it afterwards, for this picture only. Undocked, the board is where it would have been with no dock at all. small.docked says which, for the check
+    const held = !!small.docked; if (held) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
     if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, head, yaw);
     else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? W.prompt; if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens); }      // out of the spot: in front of the head again
+    if (!shell && dockIs && small.mesh.visible) { const w = (small.was ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }); w.p.copy(small.mesh.position); w.q.copy(small.mesh.quaternion); w.s.copy(small.mesh.scale); small.docked = putAtDock(small, W.prompt, dockIs, yaw, held); }
   }
   // R507: the tablet's camera picture is drawn inside the game's frame() (src/game/tablet.js), of the whole scene, and the prompt
   // of the picture before is still up then: the camera photographed it. `run` is asked with the prompt's board left out of
@@ -197,5 +269,5 @@ export function makeWords({ scene }) {
     const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw, fits: b.fits, small: b.small, wall: b.wall < 0 ? null : WALLS[b.wall], wide: b.size[0], high: b.size[1] } : null);
     return { screen: one(wide?.mesh.visible ? wide : big), prompt: one(small) };
   }
-  return { frame, hide, offCamera, state, where, aside, boards: { big, small } };
+  return { frame, hide, offCamera, state, where, aside, dockAt, boards: { big, small } };
 }
