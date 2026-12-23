@@ -60,7 +60,10 @@ export async function compileDelivery(root,game,{records,owner,paths,blobs,exist
     eq(git('rev-parse',records+':'+gauntlet,game+':'+gauntlet).split('\n'),[existingGlove,existingGlove]);
   }
   const glove=paths.includes(gauntlet)||!!existingGlove;
-  eq(files.has('props/gauntlet.glb'),glove);eq(files.size,glove?133:132);
+  const shield=paths.includes('public/props/shield.glb');
+  if(shield)assert(existingGlove);
+  eq(files.has('props/shield.glb'),shield);
+  eq(files.has('props/gauntlet.glb'),glove);eq(files.size,shield?134:glove?133:132);
   eq(js.split(game.slice(0,7)).length,2);assert(js.includes('corridor#6'));
   for(const k of [1,2,3,4])eq(js.split('Hold the ringed key: '+k+' of 4').length,2);
   const manifest=hash([...files].sort(byName).map(([name,f])=>[name,f.b.length,f.hash,f.type]));

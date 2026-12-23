@@ -52,7 +52,7 @@ export function waitIndices(p){
   return list.map(o=>o.i);
 }
 
-function canvasCounter(){
+export function canvasCounter(){
   const gl=document.getElementById('view').getContext('webgl2');
   let bound=gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING),draws;
   const begin=omit=>{draws={omit,canvas:0,other:0,skipped:0};};

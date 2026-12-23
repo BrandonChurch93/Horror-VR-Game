@@ -11346,3 +11346,47 @@ node "$T-lower-stills.mjs" "$P" out/work/trial482.package read "$P-new-proof" ou
 ```
 
 The first three sheets contain seven complete, unmasked stereo draws. The fourth uses a single 1280 × 640 T4 frame. It includes a 160 × 160 crop from each eye, enlarged by repeating each pixel four times in each direction. The caption strips are outside the eye images. Use the uncompressed RGB and the original lossless drawings for measurements, not the JPEGs. The [measurements and limits](kit/mail/lead-1100-tent-opening.md#the-lean) apply only to the tested poses and this build.
+
+## Replay the Armour hall shield
+
+Job 483. [R636, the two passes](kit/mail/lead-1101-shield.md#the-run). Use the records 424 tools in a clean workspace with separate clean OLD_ROOT at 46d67550277a7f33e9eecbebb8d0db305c8731e0 and NEW_ROOT at 6a0ad0c927c1725b3c53740dfbc6bdd35db3e224. Keep the original Git histories, package lock, Chromium and IWER environment from [the tent replay](#replay-the-revised-campaign-tent). Run these payloads one at a time inside the logged slots with a free-disk check. Never reuse, clean or write through an earlier output directory. The pair check expects the exact stems shown here under a fresh out/work.
+
+```sh
+set -euo pipefail
+test -n "$OLD_ROOT" && test -n "$NEW_ROOT"
+T=tools/lib/shield
+W=out/work
+node "$T-route.mjs"
+node "$T-live.mjs" plan
+node "$T-build.mjs" package "$OLD_ROOT" 46d67550277a7f33e9eecbebb8d0db305c8731e0 | tee "$W/shield-stock.log"
+node "$T-build.mjs" package "$NEW_ROOT" 6a0ad0c927c1725b3c53740dfbc6bdd35db3e224 compare "$OLD_ROOT" | tee "$W/shield-new.log"
+sed -n 's/^Pinned package //p' "$W/shield-stock.log" > "$W/shield-stock.pin"
+sed -n 's/^Pinned package //p' "$W/shield-new.log" > "$W/shield-new.pin"
+```
+
+The 131 unchanged entries must match in full. The new script and the page referencing it replace the old ones. Only props/shield.glb is added. Both packages must still have the gauntlet. The two paths differ by a single step toward or away from N17, then the opposing correction. Start each path at the title. Set K to knock and then miss. Each command that records eyes requires its own exclusive xrPass slot. Each desktop command requires its own testDesk slot. The stock knock directory uses the name paced because the slow waits replaced an earlier accelerated diagnostic, not a different game.
+
+```sh
+case "$K" in knock) D=paced ;; miss) D=miss ;; *) exit 2 ;; esac
+node "$T-build.mjs" record "$OLD_ROOT" "$W/shield-stock.pin" "$K" "$W/shield483-stock-$K"
+node "$T-build.mjs" record "$NEW_ROOT" "$W/shield-new.pin" "$K" "$W/shield483-trial-$K"
+node "$T-build.mjs" desktop "$OLD_ROOT" "$W/shield-stock.pin" "$K" "$W/desk483-stock-$D"
+node "$T-build.mjs" desktop "$NEW_ROOT" "$W/shield-new.pin" "$K" "$W/desk483-trial-$K"
+```
+
+After both paths, compare each version on the same input and renderer. The [pair check](tools/lib/shield-pair.mjs) verifies the sound request and hearing target, reopens the saved frames and [checks wall and floor contact](tools/lib/shield-contact.mjs) with the four actual component matrices. The XR-only option does not need desktop records. The full check also requires the desktop Web Audio counter. Voice-slot drops depend on wall pacing. A later recording must satisfy the event assertions, not reproduce the earlier dropped-slot count or the compressed file hashes.
+
+```sh
+node "$T-pair.mjs" "$NEW_ROOT" "$W" xr
+node "$T-pair.mjs" "$NEW_ROOT" "$W"
+```
+
+Only for the original picture evidence: the hardware frame and receipt must already be in out/work/shield483-cloud. Use the saved result of [the private T4 probe](tools/cloud/shield_probe.py) and [its reader](tools/cloud/shield_result.py) as described in [the hardware record](kit/mail/lead-1101-shield.md#cloud-frame). Verification does not need a running app. Do not submit the same job again. Keep [cloud-only recording](kit/addenda/03-cloud-only.md) for future work.
+
+```sh
+node "$T-cloud.mjs" verify
+node "$T-stills.mjs" "$W" write "$W/shield-rebuilt"
+node "$T-stills.mjs" "$W" read "$W/shield-rebuilt"
+```
+
+The stills use eight complete unmasked software frames plus one independent hardware frame. Its enlargement repeats pixels from a 320 × 320 area in each eye at twice the size. Captions sit outside the eyes. Do not measure the JPEG, infer speed from the hardware image or substitute a diagnostic render for a normal gameplay frame.
