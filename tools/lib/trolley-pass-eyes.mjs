@@ -115,7 +115,7 @@ export async function pictures(v,p,dir){
       const c=v.beats[r.t/dt].track[1];eq(c.id,'lamp');
       record.distance=c.fromCover;record.route=c.path;
       record.origins=sensitivity(a,b,n,eyes.map(q=>q.grid));
-      for(const part of Object.keys(layers)){
+      for(const part of Object.keys(p.payload.layers)){
         const u=shots[i++];eq(u.part,part);
         extra.push(oneLayer(u,s,r,a,b,await getFrames(u),n,eyes));
       }
@@ -123,7 +123,7 @@ export async function pictures(v,p,dir){
     views.push(record);
   }
   eq(views.length,plan.photos);
-  eq(extra.length,p.payload.inspect.length*Object.keys(layers).length);
+  eq(extra.length,p.payload.inspect.length*Object.keys(p.payload.layers).length);
   eq([...files].sort(),readdirSync(dir).sort());
   const player=views.filter(q=>q.matches&&q.both),night=player.filter(q=>q.phase==='night');
   const caught=player.filter(q=>q.phase==='caught');

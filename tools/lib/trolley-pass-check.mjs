@@ -13,6 +13,7 @@ import {candidate} from './passage-live.mjs';
 import {load,layers} from './trolley-pass-live.mjs';
 import {run,compare} from './trolley-pass-play.mjs';
 import {waitIndices} from './court-xr-live.mjs';
+import {angle} from './trolley-look.mjs';
 const eq=assert.deepStrictEqual,deg=180/Math.PI,copy=x=>JSON.parse(JSON.stringify(x));
 const h=map.hides[8],ids=['statue','lamp','listener'];
 const near=(a,b,t,id)=>assert(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t,id+': '+a+' vs '+b);
@@ -69,6 +70,10 @@ export function bearings(v,p,ref){
 // omission tests are not additional steps and must not become inputs.
 export function packets(v,p){
   const {log,interruption:hit,first:f}=v,{rows,timeline,after,payload:{marks,inspect}}=p;
+  // The look test takes out only the opaque shell. The original test
+  // still requires all four sets of independent omission pictures.
+  const surfaces=p.turn?{shell:layers.shell}:layers;
+  eq(p.payload.layers,surfaces);
   const last=hit?.i??rows.length-1,origin=log[2].clock,idle=new Set(waitIndices(p));
   const c=rules.stage.catch,dark=Math.round((c.turn+c.face)*hz),title=Math.round((c.turn+c.face+c.black)*hz);
   eq([hz,per,dt,dark,title,h.code,h.kind],[60,15,.25,84,180,'H9','under']);
@@ -141,7 +146,7 @@ export function packets(v,p){
            [i,'live-'+name,'live',1,r.count,r.draws]);
       }
       if(inspect.includes(step)){
-        for(const [part,obj] of Object.entries(layers)){
+        for(const [part,obj] of Object.entries(surfaces)){
           const u=v.shots[offset++];
           eq([u.index,u.label,u.clock,u.step,u.part,u.object.name,u.frames.length],
             [i,part+'-'+step,r.clock,step,part,obj,3],id+' layer');
@@ -292,7 +297,9 @@ export function entry(v,p,ref){
     if(!going){
       eq([r.prompt,r.cur.code,r.cur.mode,r.cur.kind,r.cur.held,r.player.hidden],
         ['Left grip on the edge: get out','H9','out','take',false,'H9']);
-      near(r.head.yaw,bearing,2e-5,k+' outward');near(r.head.y,p.low,3e-7,k+' height');
+      const want=bearing+(p.turn?angle(k,p.turn):0);
+      near(Math.atan2(Math.sin((r.head.yaw-want)/deg),Math.cos((r.head.yaw-want)/deg))*deg,0,2e-5,k+' outward');
+      near(r.head.y,p.low,3e-7,k+' height');
     }
     if(!fade.length||fade.at(-1)[2]!==r.veil.cut)fade.push([k,r.t,r.veil.cut]);
   }

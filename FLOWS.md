@@ -10249,3 +10249,57 @@ Match the actual controller readings, actor positions, events, warning requests,
 Measure the fade using the interval between headset displays. The walks issue a display one step before the guard is hidden. The sprint does not. The guard can reach the same rule state but have a different first display. Do not split that packet to manufacture a matching view. The look test only rehearses the input. The pane test projects one vertical line at the original heading and after a quarter turn. Neither test records a turned head in game.
 
 At 85.5, 86.25 and 87.25 seconds compare both eyes at the same instant with the Lamplighter meshes present and absent, leaving the lights in place. Repeat separately without the trolley mesh, the inside grip, the prompt or the hiding mask. Compare the figure's contribution, not just the change in the background. Require exact restoration. Count complete 4 × 4 blocks with a luma difference above 12. Each eye needs at least 12 such blocks and a mean difference of at least 16. Keep the original grid even if a shifted grid fares better. That threshold is a contrast check, not a recognition test.
+
+## Replay the turn under the trolley
+
+R604. [What a left turn reveals](kit/mail/lead-1080-trolley-turn.md). Use the same seed, early walk and grip as in [the trolley entry](#replay-the-trolley-entry-and-catch). Wait until hidden and the entry cut has cleared. From step 4,936 turn the tracked head left over 90 body steps, stay at 90 degrees left until 5,178, and ease back over 90 steps. Keep the head centre, hand positions, stick, flashlight, tablet, enemy path, room and level 3 as they were. Do not rotate the body, step into the wall, teleport, aim at an actor or alter detection.
+
+Use the game at 5f2dfc410eb895698785cab0af681222b18d7a36 with these QA tools, the same IWER and Chromium builds, the matching navigation inputs and the same software renderer. From the root, run each command under its own job guard. Use the saved visits for readback. For a fresh recording first choose unused paths directly in out/work. No game files are replaced by these commands.
+
+```sh
+L=tools/lib
+P=out/work/trolley461-pass
+T=out/work/trolley462
+node "$L/trolley-turn-live.mjs" plan
+node "$L/trolley-turn-pane.mjs"
+```
+
+Record the installed turn first, only if it is not already saved. The stock and capture commands each need their own exclusive xrPass slot. Read the first run before deciding on the second.
+
+```sh
+node "$L/trolley-turn-live.mjs" stock "$T-look"
+node "$L/trolley-turn-check.mjs" "$P" "$T-look"
+```
+
+Look at 85.5, 85.75 and 86.25 seconds. First compare the guard looking ahead and looking left in the actual game. Check the projected position in each eye, then the difference between the two images with the Lamplighter present and omitted. In separate stopped redraws take out only the hiding shell and repeat the comparison. The room, grip, lettering and lights stay. Require exact restoration before moving on. This tells an out-of-frame base from an in-frame figure hidden by the shell. A visible fragment need not include the head.
+
+If the installed wall blocks the figure at the closest pass, test one low opening fixed to H9 in memory. The pin command builds the installed and trial sites and verifies the two changed source files, the application script, the HTML and all other responses. Do not accept the result as a game edit.
+
+```sh
+node "$L/trolley-turn-trial.mjs" pin
+node "$L/trolley-turn-trial.mjs" capture "$T-slot"
+node "$L/trolley-turn-match.mjs" "$T-look" "$T-slot"
+node "$L/trolley-turn-guide.mjs" "$P" "$T-look" "$T-slot"
+node "$L/trolley-turn-stills.mjs" "$P" "$T-look" "$T-slot" read out/work/proof372
+```
+
+For new stills use write with a new output folder, then read it back. The three rows in each comparison are the forward control, the installed left turn and the trial left turn, in that order. The fourth sheet follows the trial turn back. Do not brighten a dark view or substitute the shell-off picture.
+
+Compare the same 326 input packets and 401 rules updates. Check the same actor and no-actor drawings with the shell gone. Count complete 4 × 4 blocks as in the early walk, without shifting the grid to rescue a failure. Check changes against the indexed triangles including the soft edges, not a rectangle. Keep the word panel and the hand target separate. Check return to the original grip even if it goes outside the field of view while looking left. Geometry and contrast do not establish recognition or comfort on a headset.
+
+The [departure plan](tools/lib/trolley-leave.mjs) extends the identical early turn from step 6,015. Run `node "$L/trolley-leave.mjs"` separately. Try one fresh squeeze with the left hand and the same reach without squeezing. Rise and walk one metre on the stick. This is a body and rules check. A plan is not a headset recording.
+
+To follow the guard to Plant, keep the first 350 controller packets through step 6,240. Run the following one at a time. They do not start a browser.
+
+```sh
+node "$L/trolley-breaker.mjs"
+node "$L/trolley-breaker-sight.mjs"
+node "$L/trolley-repair.mjs"
+node "$L/trolley-repair-check.mjs"
+node "$L/trolley-repair-check.mjs" starts
+node "$L/trolley-repair-check.mjs" side
+```
+
+The first pair tests two speeds while looking back. Compare first sight at the previous patrol position against contact after movement. The second pair turns the guard with the right stick and walks forward with the left. At the lever, replay the same hand motion with and without a squeeze. The planner alone exercises a substitute control. The repair checker loads the game's actual lever, checks the asset digest, and distinguishes the grip staying on from the hand lifting high enough for work. Compare the last input of each 15-step group to the rules, not the number of squeezes or rendered frames.
+
+R605. The starts check compares the 450-packet forward sprint to the 448-packet version with 150 fewer idle steps after looking back. Match all 845 steps of travel. Both should repair J1, at 119 and 116.5 seconds respectively. The side check uses the shorter wait twice. Split the 30 steps at the panel into 1, 1 and 28. Hold the stick right on the first step and vary only the second, step 6,712. Check matching patrol positions and guard cells at the sight test. With a single step right expect 4.51255 m and a repair at 116.5 seconds. With two expect 4.44589 m, first sight at 112.25 seconds and contact at 113.25. Keep both full input sequences, even though contact stops normal play early. These are offline results, not recordings or a headset test.

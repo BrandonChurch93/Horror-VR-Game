@@ -172,8 +172,9 @@ export function observer(plan){
 
 // R560 local-only transport. Keep an observations-only receipt as
 // well as the full record with hashes for the separate lossless eyes.
-export async function capture(mode,out,build){
-  const plan=itinerary(mode),{query,commands,seed}=plan,code=observer(plan);
+export async function capture(mode,out,build,plan=itinerary(mode)){
+  eq(plan.mode,mode);
+  const {query,commands,seed}=plan,code=observer(plan);
   eq(mode==='fold',!!build.summary.copy);
   eq(commands,hash(plan.payload.rows));eq(dirname(resolve(out)),resolve('out/work'));
   eq(realpathSync(dirname(out)),resolve('out/work'));
@@ -233,10 +234,10 @@ export async function capture(mode,out,build){
   }finally{await browser?.close();await srv.close();}
 }
 
-export function load(dir,mode){
+export function load(dir,mode,plan=itinerary(mode)){
+  eq(plan.mode,mode);
   const get=f=>{const a=join(dir,f);eq(realpathSync(a),resolve(a));return read(a);};
   const bytes=get('visit.json.gz'),plain=get('observations.json.gz'),v=JSON.parse(gunzipSync(bytes));
-  const plan=itinerary(mode);
   eq([v.mode,v.query,v.iwer,v.eye,v.program,v.commands,v.errors,v.blocked,v.failed,v.stop],
     [mode,plan.query,driver,eye,sha(observer(plan)),plan.commands,[],[],[],null]);
   eq(v.locator,sha(locate.toString()));
