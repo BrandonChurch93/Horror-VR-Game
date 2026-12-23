@@ -10465,3 +10465,39 @@ The quiet approach uses a 0.6 stick tilt and an open left index finger. The two 
 For the tablet conflict compare the white prompt strokes at 24,921 with both 24,982 and 25,042 in the same eye. The ink test uses the same white pixels with the tablet down and up, on rows occupied by the amber warning, within two pixels horizontally and vertically of an amber stroke. It reports proximity, not the number of covered letters. The successful repair is the no-prompt control. Preserve the full images at their original exposure.
 
 For the next route use the original press controls ending at step 24,921, not the appended X check. The press input hash is b46fb58c49dcb8ddf214e57b195a7e801b3f9bf759e229fb8b8afe3f86b93c15. Keep the same physical game controls and real geometry. Simulation of the third repair or the dawn outcome is not browser evidence.
+
+## From Security to the Armour hall and dawn
+
+R609–611, seed 20. [What the guard sees](kit/mail/lead-1084-trolley-armour.md). These are three complete visits from the first title. They use the same pinned Chromium, software renderer, installed rooms, game, dependencies and two 640 × 640 eyes as [the recorder run](#return-to-the-office-after-the-boiler-escape). Preserve that press recording (92c30484afa9654c4eb959d77497aace866352b73b5fe4b96821a750ffe3e7c9) before starting. The old camera check after step 24,921 is not a checkpoint and is not part of the route.
+
+Use one exclusive renderer slot with the live lead PID, time limit, job log and free-space guard. Pick an unused output name for every recording. Run each command within the guard, in order:
+
+```sh
+w=out/work
+old="$w/return465-press"
+node tools/lib/trolley-armour-live.mjs plan
+for m in walk run sneak; do
+  node tools/lib/trolley-armour-live.mjs "$m" "$old" "$w/armour466-$m"
+done
+set -- "$w/armour466-walk" "$w/armour466-run" "$w/armour466-sneak"
+node tools/lib/trolley-armour-proof.mjs "$old" "$@"
+node tools/lib/trolley-armour-eyes.mjs "$@"
+node tools/lib/trolley-armour-stills.mjs "$@" write "$w/proof376"
+node tools/lib/trolley-armour-stills.mjs "$@" read "$w/proof376"
+```
+
+Require identical controls across the original 916 packets and keep the two hand models on the title distinct from any fallback during play. Compare the first 1,012 packets of the three new visits, including the fault. All controls are stick, grip and headset inputs. Never set the guard position, steer toward a creature from a rule event, change the light, skip a body step or supply a repair. The new code skips only repeated canvas work. The game clock still runs. Count a pre-contact view only if the normal redraw matches the player frame in both eyes. Preserve the unedited player picture even when it fails a visibility check.
+
+For a loss, record the contact rule and the first picture separately. The body stops when the rule catches the guard. The lunge runs through any steps left in the issued input. Check its age, the black cut and the title without loading another night. For a win, follow all four cap positions, the ring and work already counted through each release. Measure the pull with the controller, not the hinge limit. Verify the sentry box, last night display, actual front-door chain and the report on the title.
+
+For R612, keep the proposed input module, core time module and hand test dependencies in a separate folder at the reviewed revision. Do not install them under the recordings. Run the checks against the original source at 98a799d055256243b99058245fb0321697c1fe4f, plus the five lead scripts in this record. The isolated proposal is 25cf626c431b3803394bcb46a1f66823b2e9649b. The following checks read the old visit or exercise the isolated hand modules; they do not establish what a new browser draws:
+
+```sh
+node tools/lib/trolley-ring-guide.mjs words "$w/armour466-walk" "$w/word466"
+node tools/lib/trolley-ring-guide.mjs replay "$w/armour466-walk" "$w/word466"
+(cd "$w/word466" && node tools/handpart.mjs)
+```
+
+Require the instruction to follow the ring rather than the previous depressed key. The last paid quarter second of each key can be on a different display from the release. Compare every step of the independent body and rule replay. Before taking a new prompt, test the compiled candidate in both eyes against this unchanged control.
+
+Keep the recorded reader pinned to the original game. For a new candidate, check its own revision, compiled script, returned files and dependency hashes separately. In particular, do not call the R599 compiler with a different revision label: it checks the parent tree and allows only the two XR paths from that change. Compare the ordinary frames before the keypad and after the prompt disappears, not only the rendered text.
