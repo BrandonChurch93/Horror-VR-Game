@@ -349,6 +349,13 @@ export const XR = {
                        // degrees under level and the black was whole from 23.4, across the Listener's lower face (the lead's picture 1235); now 24.0 and 25.8
                        // (WORKED OUT). At 0.33 m with the band's soft edge the prompt lost letters with the head 3 degrees up (the lead's visit); here the letters'
                        // foot leaves a view that sees 45 degrees down at 5.1 degrees up, looking straight out (WORKED OUT). A real headset's is UNKNOWN. A stand-in until Phase 5
+    corner: { H11: { front: 0.2, side: 0.3, over: 0.62, under: 1.15 } },   // (R638, the lead, Dec 23; a trial) by the map's code of the spot: there, and at no other spot, one more pane,
+                       // low at the shell's RIGHT FRONT corner: in the front wall and in the right wall, one opening round the corner with no black between. It stands
+                       // still: no head, creature or route is asked. `front`, `side`: m along each wall from the corner; `over`, `under`: its clear part's top and foot, m
+                       // under the level of the eyes. The black comes in over `soft` on the sides that are not the corner; it is as dim as the opening. H11, the sentry box:
+                       // at the Listener's closest drawn pose no pixel of it was seen; its rays met the right wall 0.254 to 0.500 m forward of the spot's place and 0.667 to
+                       // 1.100 m under the eye, and the front beside and under the opening (the lead MEASURED, mail 1102). The pane holds those with 0.05 m to spare and lies
+                       // under the prompt's board on both walls (hide.js gives no pane where it would not). What the box shows of itself there is UNKNOWN here
     side: {            // (R494, the lead, Dec 20) one more pane, in the shell's RIGHT wall, at a spot named here and at no other. A stand-in
                        // until Phase 5 draws each spot from inside. H2 (under the delivery van; the map's word for its view: "feet, between
                        // the wheels") looks along the van, and its way out and the lane a search comes by lie to its right, where the van
