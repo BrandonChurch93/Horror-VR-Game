@@ -35,7 +35,13 @@ export function inputs(mode){
 }
 
 export function schedule(mode){
-  const p=inputs(mode),L=p.labels;
+  const p=inputs(mode);
+  return compose(mode,p,p.contact===null?null:mode==='late'||p.opts.hide?'listener':'lamp');
+}
+// A continuation supplies its own recorded input plan and expected
+// interruption. Keep the twelve R624 schedules and their pins unchanged.
+export function compose(mode,p,who){
+  const L=p.labels;
   const plan=planFor(mode,p,p.marks,L.dark,L.waits),{timeline,rows,commands,payload}=plan;
   const idle=waitIndices(plan),liveAt=timeline.filter(t=>p.marks.includes(t.k)).map(q=>q.i);
   eq([p.seed,p.cover,p.hand,p.query.xrlight,hz,L.dark,L.waits],[425,'H9','left','right',60,2,15000]);
@@ -49,7 +55,7 @@ export function schedule(mode){
   const c=rules.stage.catch,turn=Math.round(hz*c.turn),black=Math.round(hz*(c.turn+c.face));
   const title=black+Math.round(hz*c.black);
   eq([turn,black,title],[12,84,180]);
-  const who=p.contact===null?null:mode==='late'||p.opts.hide?'listener':'lamp';
+  eq(who===null,p.contact===null);
   // Read each step of the initial turn even when the threat starts behind.
   // The player does not turn here: it is the game's own catch presentation.
   const after=who?[...Array.from({length:turn},(_,i)=>i+1),18,24,36,72,
@@ -102,6 +108,9 @@ export function schedule(mode){
 // R615 transport with either pursuer allowed, checked against the
 // corresponding independent tape. Each recording owns its full receipt.
 export async function record(out,p,b){
+  return recordPinned(out,p,b,{game,manifest});
+}
+export async function recordPinned(out,p,b,{game,manifest}){
   const {mode,code,commands,query,seed,payload:{eye}}=p,{files,site,summary,iwer}=b;
   eq([summary.game,summary.manifest,sha(iwer),eye],[game,manifest,driver,640]);
   eq(dirname(resolve(out)),resolve('out/work'));eq(realpathSync(dirname(out)),resolve('out/work'));
@@ -161,7 +170,10 @@ export async function record(out,p,b){
   }finally{await browser?.close();await srv.close();}
 }
 export function load(dir,mode){
-  const p=schedule(mode);
+  return readPinned(dir,schedule(mode),{game,manifest});
+}
+export function readPinned(dir,p,{game,manifest}){
+  const {mode}=p;
   const get=f=>{const a=join(dir,f);eq(realpathSync(a),resolve(a));return read(a);};
   const bytes=get('visit.json.gz'),v=JSON.parse(gunzipSync(bytes)),plain=packed(strip(v));
   eq([v.mode,v.query,v.iwer,v.eye,v.program,v.commands,v.errors,v.blocked,v.failed,v.stop],

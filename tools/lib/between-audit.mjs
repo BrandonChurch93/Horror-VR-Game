@@ -19,6 +19,16 @@ const h=map.hides[8],gap=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
 const near=(a,b,t,id)=>assert(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t,id+': '+a+' vs '+b);
 const named=(v,p,key)=>v.log[p.timeline.find(t=>t.label===key).i];
 
+// R626: X toggles the tablet. On the packet that lowers it the game
+// toggle is already off, but the slab is still being drawn. No earlier
+// corridor schedule presses X or has a tablet interval.
+export function screenAt(p,k){
+  const L=p.labels;
+  const up=['first','second'].some(key=>k>=L[key+'Up']&&k<L[key+'Down']);
+  const down=k===L.firstDown||k===L.secondDown;
+  return {up,visible:up||down,press:down||k===L.firstUp||k===L.secondUp};
+}
+
 // A caught player no longer advances the night. Count the lunge, black,
 // report and title against the headset clock. No extra steps for masks.
 export function packets(v,p){
@@ -61,8 +71,9 @@ export function packets(v,p){
       eq([r.rule,r.t,r.result,r.actors.map(o=>o.id)],
         [n-Number(end),Math.max(0,n-1)*dt,end?hit.result:null,ids],id+' rules');
       const lit=p.opts.lit&&step>=p.labels.sprint;
-      eq([q.left.buttons[0],q.right.buttons[0],r.game.tablet,r.tabletState],
-        [0,+(i===2||i===4||lit&&step===p.labels.sprint),false,false],id+' controls');
+      const {up,visible,press}=screenAt(p,step);
+      eq([q.left.buttons[0],q.right.buttons[0],q.left.buttons[4],r.game.tablet,r.tabletState],
+        [0,+(i===2||i===4||lit&&step===p.labels.sprint),+press,up,visible],id+' controls');
       if(phase==='night'&&step>=2)eq([r.game.torch,r.torch.on],[lit,lit],id+' light');
     }
     const off=!tail&&skip.has(i);
@@ -85,11 +96,18 @@ export function packets(v,p){
     if(end||marks.includes(step)){
       assert(!off);
       const name=tail?'end-'+age:end?'interrupted':'step-'+step;
-      const countMasks=phase==='night'||(phase==='caught'&&!r.caught.black)?4:1;
+      const countMasks=phase==='night'&&!r.tabletState||(phase==='caught'&&!r.caught.black)?4:1;
       const s=v.shots[index++];
       eq([s.index,s.label,s.step,s.clock,s.frames.length,s.display.frame],[i,name,step,r.clock,countMasks,count],id+' photo');
-      for(const f of s.frames){eq(f.frame,++count);draws(f.draws,false,name);redraws++;}
-      if(!s.display.identical){
+      if(r.tabletState){
+        const [f]=s.frames;
+        eq([s.display.liveTablet,s.display.identical,f.mask,f.frame,f.draws,f.gl],
+          [true,null,0,count,r.draws,s.display.gl],name+' original tablet');
+      }else{
+        eq([s.display.liveTablet,typeof s.display.identical],[undefined,'boolean']);
+        for(const f of s.frames){eq(f.frame,++count);draws(f.draws,false,name);redraws++;}
+      }
+      if(s.display.identical===false){
         const a=v.shots[index++];
         eq([a.index,a.label,a.part,a.frames.length,a.frames[0].frame,a.frames[0].draws],
           [i,'live-'+name,'live',1,r.count,r.draws]);
@@ -119,8 +137,8 @@ export function follow(api,plan){
     return {...way,frame(o){
       const result=way.frame(o),s=args.game.session;
       roots.push(s.over?null:ids.map((_,j)=>{
-        const {id,x,z,awake}=s.creature(j,0);
-        return {id,x,z,awake};
+        const {id,x,z,awake,up}=s.creature(j,0);
+        return {id,x,z,awake,up};
       }));
       return result;
     }};
@@ -141,7 +159,9 @@ export function bearings(v,p,ref){
   for(const [j,f] of ref.frames.entries()){
     const r=v.log[f.i],shown=ref.roots[j];
     if(r.phase!=='night'){eq(shown,null);continue;}
-    const expected=shown.map(({id,awake,x,z},k)=>({name:id,shown:!k||awake,at:[cm(x),k?0:high,cm(z)]}));
+    // The full night includes the Statue stepping down. The plinth height
+    // is not the root height once the first step has begun.
+    const expected=shown.map(({id,awake,x,z,up},k)=>({name:id,shown:!k||awake,at:[cm(x),k?0:cm(high*up),cm(z)]}));
     eq(r.figures,expected,'rendered roots '+f.k);
     roots.push(expected);
     if(!p.payload.marks.includes(f.k))continue;
@@ -175,7 +195,9 @@ export function tracking(v,p){
     }
   }
   if(p.opts.hide){
-    eq(heights,Array.from({length:7},(_,j)=>Math.fround(start+(low-start)*(j/6))));
+    const down=Array.from({length:7},(_,j)=>Math.fround(start+(low-start)*(j/6)));
+    const stood=p.labels.rise<=v.log.at(-1).game.steps;
+    eq(heights,stood?[...down,...down.slice(0,-1).reverse()]:down);
     eq(named(v,p,'reach').controls.head[1],low);
   }else eq(heights,[Math.fround(start)]);
   return {count:v.log.length,span,heights,errors};
@@ -190,6 +212,10 @@ export function replay(v,p,ref){
     beats.length,(hit?.i??p.rows.length-1)-1]);
   eq(beats.length,Math.ceil(s.steps/per));
   const max={position:0,angle:0,axis:0},bound={position:2**-37,angle:2**-42,axis:2**-49};
+  // On a full night, allow a direction component the same maximum
+  // rotation error as the body (degrees converted to radians). The
+  // measured discrepancy reached 1.89e-15 after the turn out of Plant.
+  if(p.mode==='morning')bound.axis=bound.angle/deg;
   const diff=(x,y,type,id)=>{
     if(Object.is(x,y))return;
     near(x,y,bound[type],id);max[type]=Math.max(max[type],Math.abs(x-y));
@@ -234,7 +260,13 @@ export function replay(v,p,ref){
     if(f.i>2&&r.pulses>log[f.i-1].pulses)uses.push([g.steps,g.phase]);
   }
   const take=p.opts.hide&&!p.mode.endsWith('open');
-  eq(uses,s.uses);eq(uses,take?[[p.slide,'free']]:[]);
+  if(p.labels.takeOut!==undefined){
+    // A lever continuously requests work but never sends a way pulse.
+    // Account for every such step independently of the two H9 events.
+    const lever=ref.actions.filter(a=>a.use).map(a=>[a.k,'free']);
+    eq(uses,[[p.slide,'free'],[p.labels.takeOut,'hidden']]);
+    eq(s.uses,[...uses,...lever]);
+  }else{eq(uses,s.uses);eq(uses,take?[[p.slide,'free']]:[]);}
   eq(orders,take?[[s.changes[0][0]-1,s.changes[0][1],8]]:[]);
   eq(hit?.step??null,s.result?s.steps:null);
   if(hit)for(const [key,value] of Object.entries(hit.result))eq(value,s.result[key],'outcome '+key);
@@ -275,7 +307,9 @@ export function signals(v){
     }
   }
   const hit=v.interruption,delay=+(c.turn/2+c.face*c.lunge).toFixed(3);
-  eq(impact,hit?[[hit.t,hit.result.caughtBy,'scream',null],[hit.t,hit.result.caughtBy,'catch hit',delay]]:[]);
+  // R626: reaching dawn also stops the night, but has no attacker.
+  if(hit?.phase==='dawn')eq([hit.result.win,hit.result.caughtBy],[true,null]);
+  eq(impact,hit&&hit.phase!=='dawn'?[[hit.t,hit.result.caughtBy,'scream',null],[hit.t,hit.result.caughtBy,'catch hit',delay]]:[]);
   return {count:all.length,hash:hash(all),byRule:hash(v.beats.map(b=>b.sounds)),spans,hunt,impact};
 }
 

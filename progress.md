@@ -95,3 +95,7 @@ Dec 23, job 475. MEASURED in [The last stride](kit/mail/lead-1093-last-stride.md
 ## Job 476: look back without stopping
 
 MEASURED: [R624 and R625B](kit/mail/lead-1094-look-back.md), [how to replay the tests](FLOWS.md#replay-the-look-back-and-the-trolley). Standing guard, level camera: the Lamplighter stand-in lifts its neck on approach and releases the lift in the lunge. The shoulder sample has head pixels in both eyes on the last stride, with the right edge still touching the frame. The unlit flank and late rear catch remain open. At the trolley, a last footfall can change the outcome even without using the grip. Next is the escape toward the tripped breaker, not another framing variant. No real Quest, perception or public access claim.
+
+## Job 477: five seconds under the sheet
+
+MEASURED: [R626](kit/mail/lead-1095-five-seconds.md), [replay instructions](FLOWS.md#replay-the-escape-from-the-trolley). In the same seed 425 night, using the tablet too early drew the Lamplighter. The Listener caught the immediate sprint after a later check. Sneaking worked, and waiting five more seconds before sprinting led to a complete win with the breaker, motion sensor and recorder fixed. The full run started at the title, hid once and returned to the title after dawn. Emulation only. No production change. Next: the upper edge of the left-grip panel on the trolley approach, not another timing sweep.

@@ -40,7 +40,7 @@ async function load(api){
   }finally{globalThis.fetch=fetch;globalThis.ProgressEvent=ProgressEvent;proto.loadAsync=restore;}
 }
 
-export async function reference(api,p,walk=follow){
+export async function traceLever(api,p,walk){
   const models=await load(api),poses=[],actions=[],events=[];
   const ref=walk({...api,buildThings(o){
     const things=api.buildThings(o);
@@ -79,9 +79,13 @@ export async function reference(api,p,walk=follow){
       return value;
     }};
   }},p);
-  const {steps,beats,frames,summary:s}=ref;
+  eq(poses.map(x=>x.k),ref.frames.map(x=>x.k));eq(events.length,ref.frames.length);
+  return {...ref,poses,actions,atDisplay:events};
+}
+export async function reference(api,p,walk=follow){
+  const ref=await traceLever(api,p,walk);
+  const {steps,beats,actions,summary:s}=ref;
   if(originals[p.mode])eq([s.body,s.rules],originals[p.mode],p.mode+' R605 offline hashes');
-  eq(poses.map(x=>x.k),frames.map(x=>x.k));eq(events.length,frames.length);
   if(p.mode==='open'){
     eq(actions,[]);eq(s.changes.at(-1)[2],'hidden');eq(s.steps,6090);
   }else{
@@ -92,7 +96,7 @@ export async function reference(api,p,walk=follow){
     for(const a of actions)eq(steps[a.k-1][9],a.use);
     for(const b of beats.filter(b=>b.step>=start))eq(b.input.fix,steps[b.step-1][9]?0:-1);
   }
-  return {...ref,poses,actions,atDisplay:events};
+  return ref;
 }
 export function status(ref){
   const {plan:p,summary:s,steps,events,poses,actions,beats}=ref;

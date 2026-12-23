@@ -222,7 +222,7 @@ export async function sightlines(v,views){
   return {files,rows};
 }
 
-async function pixels(item,step){
+export async function pixels(item,step){
   const {v,dir,views}=item,q=views.find(q=>q.step===step&&q.phase==='night');
   assert(q);
   const frame=v.shots.find(t=>t.label===q.shown).frames[0];
@@ -236,7 +236,7 @@ async function pixels(item,step){
 // Two dim samples one second apart are the control for the room pulse.
 // Measure the image actually displayed through each eye, rather than
 // copying the light's power or comparing pictures at different poses.
-function energy(a,b,n,e){
+export function energy(a,b,n,e){
   const vals=[0,0,0],bounds=[n,n,-1,-1],totals=[0,0];
   let peak=0;
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
@@ -253,7 +253,7 @@ function energy(a,b,n,e){
   }
   return {changed:vals[0],brighter:vals[1],darker:vals[2],peak,totals,bounds:peak>36?bounds:null};
 }
-function colour(img,n,e){
+export function colour(img,n,e){
   let red=0,green=0;const rb=[n,n,-1,-1],gb=[n,n,-1,-1];
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
     const j=3*((2*y+e)*n+x),r=img[j],g=img[j+1],b=img[j+2];

@@ -109,7 +109,9 @@ export async function pictures({v,p,dir,visit}){
   let readings=0,i=0,parts;
   while(i<shots.length){
     const s=shots[i++],r=v.log[s.index],id=s.label;
-    const compare=r.phase==='night'||(r.phase==='caught'&&!r.caught.black);
+    const liveTablet=s.display.liveTablet===true;
+    eq(liveTablet,r.tabletState,id+' live screen');
+    const compare=r.phase==='night'&&!liveTablet||(r.phase==='caught'&&!r.caught.black);
     eq([s.part,s.clock,s.step,s.display.frame],[undefined,r.clock,r.game.steps,r.count]);
     eq(s.frames.map(q=>q.mask),compare?[0,1,2,0]:[0]);
     for(const f of s.frames)state(f,r,id);
@@ -122,13 +124,14 @@ export async function pictures({v,p,dir,visit}){
     if(compare)assert(a.equals(restored),id+' restored RGB');
     readings+=s.frames.length;
     let live=a,shown=id;
-    if(!s.display.identical){
+    if(s.display.identical===false){
       const q=shots[i++];eq([q.part,q.step,q.clock,q.frames[0].mask],['live',s.step,s.clock,false]);
       state(q.frames[0],r,q.label);[live]=await unpack(q,get,n);shown=q.label;readings++;
       assert(q.frames[0].image.raw!==s.frames[0].image.raw);
     }
     eq([0,1].map(j=>gl(live,n,j)),s.display.gl,id+' packet GL');
-    const matches=live.equals(a),black=live.every(x=>x===0);
+    // Do not count an unmodified live CCTV read as a successful restore.
+    const matches=liveTablet?null:live.equals(a),black=live.every(x=>x===0);
     if(r.caught?.black||(r.phase!=='title'&&r.veil.cut===1))assert(black,id+' black cut');
     if(r.phase==='title'){
       const age=r.clock-v.interruption.step-v.log[2].clock,last=age===240;
@@ -140,6 +143,7 @@ export async function pictures({v,p,dir,visit}){
       body:r.game.phase,room:r.player?.room,hidden:r.player?.hidden,torch:r.torch.on,cut:r.veil.cut,
       dark:r.veil.dark,black,words:r.prompt,whole:r.inside?.map(q=>q.whole),yaw:r.head.yaw,
       grip:r.controls.left.buttons[1],pulses:r.pulses,liveRGB:sha(live),matches};
+    if(liveTablet)view.liveTablet=true;
     if(compare){
       view.lamp=actor(a,u,restored,n,s.head[0],r,1,matches);
       view.listener=actor(a,w,restored,n,s.head[1],r,2,matches);

@@ -11022,3 +11022,55 @@ node "$L/between-crane.mjs" "$P" "$R" "$W/crane476" read "$W/proof386B"
 ```
 
 The comparison checks packet order, input, observer pose, rule events, sound requests, result and each saved image signature. It independently decodes six original stereo pairs from the changed game and a matching earlier pair. A frame touching an edge is not fully inside it. Off-camera is not occlusion. The script checks the original JPEG bytes, not a delivery copy with added provenance. Never republish an old picture number.
+
+## Replay the escape from the trolley
+
+Job 477, [R626](kit/mail/lead-1095-five-seconds.md). Run from a clean checkout of this records commit, with full Git history and the locked dependencies. The game is eba1dbeda718f15ee782dd6705612d5aa6355940. The compiler checks runtime files against the game commit and pins its stamp. It expects 132 package entries and manifest 26be88b01e9b0c8a9be33d45c35907cfdb9a79d557fdaf835a8360e9a3e85431. No public host or third-party audio is needed.
+
+Use the [recording rules](#replay-the-last-stride), Node 20, IWER 2.9.2 and the same Chromium software path as the earlier comparisons. Use a fresh prefix and a new output directory for each take, with the disk guard and one monitored renderer at a time per machine. Do not overwrite saved reports or run a batch of concurrent browsers. All five recordings start at the title. The morning recording is independent, not restored from a checkpoint.
+
+```sh
+W=out/work
+L=tools/lib
+P=$W/escape-new
+node "$L/after-cover-live.mjs" plan
+node "$L/after-cover-morning.mjs" plan
+# Separate exclusive recording jobs, in fresh browsers:
+node "$L/after-cover-live.mjs" record glare "$P-glare"
+node "$L/after-cover-live.mjs" record sprint "$P-sprint"
+node "$L/after-cover-live.mjs" record sneak "$P-sneak"
+node "$L/after-cover-live.mjs" record held "$P-held"
+node "$L/after-cover-morning.mjs" record "$P-morning"
+```
+
+Keep the full lossless images with each visit. Retain stdout from the audit and eyes commands under the two new log names shown here. Use the complete outputs without line numbers. Each mode needs exactly one Audit row and one Eyes row. Full eye checks can run separately on the original recorder. To verify only the winning route against the delayed sprint, run daycheck independently. It checks both controller schedules, all repairs against the mounted objects, dawn and the return to title.
+
+```sh
+set -o pipefail
+node "$L/after-cover-audit.mjs" "$P" glare sprint sneak held | tee "$P-audit.log"
+node "$L/after-cover-eyes.mjs" "$P" glare sprint sneak held | tee "$P-eyes.log"
+node "$L/after-cover-daycheck.mjs" "$P-morning" "$P-held" "$P-day.json"
+```
+
+For the historical four-way comparison, the independent early control is the [previous recording](#replay-the-look-back-and-the-trolley) from before the neck lift. The join requires its exact visit.json.gz digest 0f9f73e8abde66a26014507bbf755122b21aedd90e5c603b81ad930f7a9d2d0b. If it is not available, run the individual checks and leave that comparison unverified. Never replace the pinned digest with the output of a new capture. The day check does not require that old file.
+
+```sh
+OLD=$W/h9-476-early
+node "$L/after-cover-report.mjs" "$P" "$OLD" "$P-short.json" "$P-audit.log" "$P-eyes.log"
+node "$L/after-cover-stills.mjs" "$P" "$P-short.json" write "$P-plates"
+node "$L/after-cover-stills.mjs" "$P" "$P-short.json" read "$P-plates"
+node "$L/after-cover-stills.mjs" "$P" "$P-day.json" write "$P-doors"
+node "$L/after-cover-stills.mjs" "$P" "$P-day.json" read "$P-doors"
+```
+
+The tablet surface changes during successive draws. Never infer actor contrast or occlusion from a tablet image and never count it as a successful redraw. Use the first live image. Away from the tablet, compare each omission with the matching unmasked view and require full restoration. Distinguish a first sampled change from the first possible change in an unsampled interval.
+
+For the retained local subset, use read mode only. Some of the full eye sets are on their recording hosts. The morning verifier's optional final argument `subset` requires exactly the seven locally retained lossless pairs and checks the inventory of all 40 against the saved observations. Use a fresh JSON name if rechecking. The original 1220–1223 numbers are reserved, not for a new delivery.
+
+```sh
+P=$W/after477b
+node "$L/after-cover-stills.mjs" "$P" "$W/after477.json" read "$W/proof387"
+node "$L/after-cover-stills.mjs" "$P" "$W/day477-final.json" read "$W/proof387B"
+```
+
+MEASURED locally: two identical four-visit reports f65a3283848e482a4e5a8e92dfaf5f0e56bc16d63dd4f5d5a3cfb09b3383d8bc. Morning report with seven local pairs 7a2a22f6d53651d74a7ee8dfe0599f288ed4a5e05434b9e098b220ab35989962. The full-set report will list more locally decoded files. Do not assume a byte-identical result on a different host.
