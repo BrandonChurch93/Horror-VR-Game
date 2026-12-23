@@ -10365,3 +10365,75 @@ node "$L/trolley-next-check.mjs"
 ```
 
 Use the same 501 original input packets through step 8,369. For the recorder outage compare delayed(base, 'now') with withoutX of that exact plan, then delayed(base, 'later') with its own withoutX. The control keeps even the packet boundaries. The light stays off. Check the found event at H7, not only the ordinary sight flag. For hidden rules use the hiding node, not the person's moving head, even while leaving. Keep the actual lever timing for the compiled continuation. Compare the camera message and how early the player can see the patrol before calling a route readable.
+
+## Replay the camera outage between the boilers
+
+R607. [The guard, the tablet and the patrol](kit/mail/lead-1082-trolley-outage.md). Start at the title on seed 20 with the installed assets, not a saved position. The [previous visit](#replay-the-breaker-sprint-and-second-hiding-place) supplies a comparison through the first 501 inputs, not a way to skip them. Keep game 5f2dfc410eb895698785cab0af681222b18d7a36, the installed corridor, level 3, the right flashlight switched off by the player, the actual lever and the existing control timing.
+
+From the repo root, with the same emulator and software renderer:
+
+```sh
+L=tools/lib
+G=out/work/stride463-gap
+S=out/work/outage464
+node "$L/trolley-outage-live.mjs" plan
+```
+
+For new recordings only, set S to a new unused prefix directly in out/work. Use one exclusive xrPass job per line, one browser at a time. Preserve the original visits. Only the X input changes in each pair. The two different pairs have different packet boundaries.
+
+```sh
+node "$L/trolley-outage-live.mjs" now "$G" "$S-now"
+node "$L/trolley-outage-live.mjs" later "$G" "$S-later"
+node "$L/trolley-outage-live.mjs" nowOff "$G" "$S-nowOff"
+node "$L/trolley-outage-live.mjs" laterOff "$G" "$S-laterOff"
+```
+
+Read the recordings back in that order. Check each visit against the installed breaker replay, the common input and rule history, the outage state, visible words, feed counters, guard and patrol. Compare the range to H7 before the patrol moves, not to the guard's real head or the creature's drawn position. Compare both pictures at fixed poses with just the Lamplighter omitted and restored. A changed pixel, a projected head, a contrast pass and a person seeing a threat are different claims.
+
+```sh
+node "$L/trolley-outage-check.mjs" "$G" "$S-now" "$S-later" "$S-nowOff" "$S-laterOff"
+node "$L/trolley-outage-eyes.mjs" "$S-now" "$S-later" "$S-nowOff" "$S-laterOff"
+node "$L/trolley-outage-boilers.mjs" "$S-now" "$S-nowOff"
+```
+
+The third command uses the installed Plant room and the actual H7 hiding shell. For the recorded head footprint it compares the first metal hit, the rectangular mouth of the gap and the original, omitted and restored pixels. The two eyes have different sight lines. The test neither widens the gap nor moves a boiler.
+
+Every controller packet, rules tick and offscreen drawing runs, including the common approach. Some writes to the visible canvas are omitted for the repeated approach and unphotographed neutral waits. No photograph is taken from an omitted draw. A single packet can span more than one body step. Do not split it to invent an image at contact. This is not a film, a frame-rate measurement or a physical headset trial.
+
+Use read with the existing picture folder or write with a new folder in out/work. Keep both full eyes and the original brightness. No diagnostic removal belongs in the player's picture.
+
+```sh
+O=out/work/proof374
+node "$L/trolley-outage-stills.mjs" "$S-now" "$S-later" write "$O"
+node "$L/trolley-outage-stills.mjs" "$S-now" "$S-later" read "$O"
+```
+
+### Continue to the recorder and the Armour hall
+
+R608 and R609. The following checks run the game logic with fitted controls, not a browser. They do not certify rendered views, sound playback or hardware comfort. Run one at a time:
+
+```sh
+node "$L/trolley-return-check.mjs"
+node "$L/trolley-third.mjs"
+```
+
+The first program replays the later X route to step 20,170 and continues from the title with the installed breaker lever and recorder button. It checks the same first 721 packets on five plans. Compare walking and sprinting with sneaking, then the same sneak with 5 and 8 mm presses. Only the left-hand position may change in the depth comparison. Read depth from the live fingertip, not the cached value after release. A terminal callback does not increment the rule index. The result of the five checks is ccaaa54c0180a22f59e025bb2cd5eed89ca25763317994f4b8024406ce41c0f2.
+
+The second program keeps all 916 packets of the deeper press. It checks the new fault on step 30,615. Starting after step 30,660, try the same waypoints at three speeds and a fourth control at rest. The digest of the object following “Trolley third” is 35577d15770404f54d8a2e43527f258f92d43a4dd17223ff530c8c3639e274ab. Reuse repaired() and onward(base, {pace:'walk'}) from trolley-third.mjs. The walk reaches J6 at an offset. Never move the guard to the planned point. Use the measured pose at step 32,079 and the installed reset keys before interpreting a press.
+
+For the next compiled recording keep the original seed, steps, sticks, hand poses, right torch and packet boundaries. Keep the visible steps around each grip, fault and catch. The five return cases must start at the title, not at a restored pose. Separate the 5 mm no-credit control from the 8 mm repair and verify the camera feed directly before calling it visible.
+
+### Replay the keypad and the sentry box
+
+R610 and R611. Run one at a time from the same checkout. Both are game logic with the installed lever, recorder and four keys, not a headset or rendered frame test.
+
+```sh
+node tools/lib/trolley-keys-check.mjs
+node tools/lib/trolley-sentry.mjs
+```
+
+The [key test](kit/mail/lead-1082-trolley-outage.md#four-keys-at-the-wall) starts with the exact walk to body step 32,079. In trolley-keys.mjs, keyed(await walked()) gives the complete input to 32,555. In trolley-keys-check.mjs, plans(await walked()) supplies press, shallow and wrong. All start with two title packets. Check four quarter-second credits per correct key. Keep both failed attempts, which have no credits but different fingertip histories. Key proof: 7722956517bea918240c027e3ef866bc6ecfcdb24deb76418c2f02d16be5e0bc.
+
+The [sentry test](kit/mail/lead-1082-trolley-outage.md#the-last-hiding-place) passes those plans to endings() in trolley-sentry.mjs. Compare every earlier step, rule, event, display sample, creature root, cap and repair input with its own base. Only the observer's expected hide changes from H7 to H11. The door opens on a grip, not an observer action. In the walk and open cases the same hand follows the same path. Eight left grip samples differ. Compare these with run, sneak, direct and still. Reuse the entire stationary ending after each failed reset. Stop on a real catch even if the input is longer. Dawn proof: 1c4713726d9f5d6dc4c2f45c0ab4528437e6aa7f9e134b5ae07b6ed91815e07c.
+
+Do not use the hide proximity flag as proof of a chase. Do not report a visible green signal or opening chain without a separate compiled recording. These checks leave both the level 3 light and the game's behaviour alone.
