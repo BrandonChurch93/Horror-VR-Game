@@ -259,6 +259,14 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // the map's line of the noise maker says how high it stands (`on`, metres) and, where its pieces fall off that, how high they
   // lie once it is broken (`shards`; without it they lie where it stood).
   const tint = { shatter: '#b9d4e6', clang: '#8c949c', clatter: '#8a6a48', lure: '#d8c040', auto: '#5a6068' };
+  // R636 (lead mail 1101): the shield that leans on the Armour hall's wall (N17, data/props.json `shield`). The lean is built
+  // into the model, foot out from the wall, so the quarter turn and half-width lift every other copy lies by would leave it in
+  // the air on its rim. Knocked, it goes over forward into the room, top first, and lies
+  // face down, back up, flat but for 2.4 degrees, its point where it stood:
+  // turned SHIELD_TIP radians (about its depth, as the others) with its foot point SHIELD_LIFT metres up. Both are
+  // the fitted model's own measures (Play 333), not rules: a picture only, the night reads neither. Every other copy, and a
+  // page whose records hold no `shield`, lies as before.
+  const SHIELD_AT = 'N17', SHIELD_TIP = 2.305362, SHIELD_LIFT = 0.030041;
   const makers = body.makers.map((m) => {
     const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
     const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, BOX_TALL, 0.26];
@@ -271,7 +279,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     // of a thing that breaks, the body that breaks is the one that stands highest (the bust, not its pedestal)
     const top = bodies.filter((b) => !b.night).sort((a, b) => b.up - a.up)[0] ?? null;
     return { i: m.i, k, shards, base, low, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing', code: q.code, canThrow: !!m.canThrow, x: m.x, z: m.z, rooms: false,
-      kind: m.kind, room: q.room, as: 'box', st: null, bodies, top, copy: kind ? { side: Math.max(-kind.box[0][0], kind.box[1][0]), half: kind.box[1][1] / 2, rot: 0 } : null };
+      kind: m.kind, room: q.room, as: 'box', st: null, bodies, top, copy: kind ? { side: Math.max(-kind.box[0][0], kind.box[1][0]), half: kind.box[1][1] / 2, rot: 0, lie: kind === PROPS.shield && q.code === SHIELD_AT ? { tip: SHIELD_TIP, lift: SHIELD_LIFT } : null } : null };
   });
   // mail 225, 3: at these two the night shows the Service corridor's own shape, never the copy of the kind. R293: the piece of
   // the room each is, by the names of the room's record (mail 220). The rooms are asked which pieces they hold (shapes()) and a
@@ -478,7 +486,8 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     if (v.as === 'copy') {
       // on its side: tipped a quarter turn, half its width up. In the hand it is carried by 'held thing' (above).
       showCopy(v.code, !q.broken);
-      placeCopy(v.code, q.x, q.y + (q.fallen ? v.copy.side : 0), q.z); turnCopy(v.code, v.copy.rot, 0, q.fallen ? Math.PI / 2 : 0);
+      const lie = q.fallen ? v.copy.lie : null;      // R636: the leaning shield's own way of lying (above); null for every other copy
+      placeCopy(v.code, q.x, q.y + (lie ? lie.lift : q.fallen ? v.copy.side : 0), q.z); turnCopy(v.code, v.copy.rot, 0, lie ? lie.tip : q.fallen ? Math.PI / 2 : 0);
     } else if (v.as === 'body') {
       // the lures stand as built. A room's own bodies lie on their side once the thing is knocked; a thing that breaks loses the
       // body that stands highest (the bust; its pedestal stands), and its pieces are the flat patch

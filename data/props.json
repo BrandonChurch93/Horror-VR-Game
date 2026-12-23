@@ -478,14 +478,6 @@
     "z": 24.3
    },
    {
-    "code": "N17",
-    "room": "armour",
-    "rot": 79.0,
-    "x": 6.7,
-    "y": 0.0,
-    "z": 14.1
-   },
-   {
     "code": "N33",
     "room": "rest",
     "rot": 111.0,
@@ -1874,6 +1866,54 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "sha256": "5ee33d4e74820b6bfded2858cf6444603088b2c2e7462059e319b98e93bf0d93",
+  "stand_ins": []
+ },
+ "shield": {
+  "box": [
+   [
+    -0.018,
+    0.0,
+    -0.3432
+   ],
+   [
+    0.9585,
+    0.9932,
+    0.3432
+   ]
+  ],
+  "bytes": 202600,
+  "copies": true,
+  "file": "props/shield.glb",
+  "night": true,
+  "parts": [
+   "shield__boards",
+   "shield__metal",
+   "shield__print",
+   "shield__wood"
+  ],
+  "pieces": [
+   "shield"
+  ],
+  "place": [
+   {
+    "code": "N17",
+    "room": "armour",
+    "rot": 79.0,
+    "x": 6.7,
+    "y": 0.0,
+    "z": 14.1
+   }
+  ],
+  "quads": 1416,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "4b25297a055b82fd100805f0f6fb330daf15c35773854570564a53308a865e67",
   "stand_ins": []
  },
  "tap_handle": {
