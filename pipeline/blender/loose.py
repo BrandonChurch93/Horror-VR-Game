@@ -286,6 +286,102 @@ def mugs_broken(R):
         _bit(R, c, x, z, turn, tilt, 0.0, hl, 0.0025, hw)
 
 
+def _stud(R, mat, p, n, r=0.006):
+    """A rivet's head: a low dome standing out of a face at p, along the face's own way out n; its foot is sunk 1.5 mm."""
+    n = _unit(n)
+    R['lathe'](mat, tuple(p[q] - 0.0015 * n[q] for q in range(3)), n, [(r, 0.0), (0.72 * r, 0.0015 + 0.5 * r), (0.0, 0.0015 + 0.62 * r)], 5)
+
+
+def _high(o, w, profile, sides):
+    """How high a turned piece reaches: the top of R['lathe'](.., o, w, profile, sides), its ring laid out as there."""
+    w = _unit(w)
+    ref = (0.0, 1.0, 0.0) if abs(w[1]) < 0.9 else (1.0, 0.0, 0.0)
+    u = _unit((w[1] * ref[2] - w[2] * ref[1], w[2] * ref[0] - w[0] * ref[2], w[0] * ref[1] - w[1] * ref[0]))
+    v = (w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0])
+    return o[1] + max(w[1] * h + (u[1] * math.cos(2 * math.pi * i / sides) + v[1] * math.sin(2 * math.pi * i / sides)) * r
+                      for r, h in profile for i in range(sides))
+
+
+GAUNTLET_BOX = [[-0.139, 0.0, -0.132], [0.139, 0.3632, 0.132]]      # the pail's own box (data/props.json, clang, at records af4c6471)
+
+
+def gauntlet(R):
+    """A ROUGH shape (request R629 and R630; the lead's mail 1098 of Dec 23): the gauntlet at the Armour hall's table of
+    helmets (N16), which the map throws as 'a gauntlet' and which stood there as a pail. A kind of its own with that
+    one place. One armoured gauntlet of plate, standing on its cuff with the fingers up: a broad flared cuff, open
+    underneath, with a rolled rim, a raised band at its top, a ring of eight rivets and a strap lug at either side;
+    three wrist plates, each lapping over the one below, with a rivet at either side of each; the back of the hand in
+    two lapping plates; a knuckle bar with four raised knuckles; four fingers apart from one another, each of three
+    plates that lap and curl a little toward the palm; and the thumb standing clear at the side. The back of the hand
+    faces -z and the palm +z; the thumb is at +x.
+    Two parts, both surfaces that are here already: the plate is the pail's surface (metal), and what is seen of the
+    inside (the cuff's lining and the glove's palm) is the dark one (print). No new surface, no new picture.
+    The shape fills the pail's own box on all six sides (GAUNTLET_BOX; the foot of this function stops the build if it
+    does not): the rim of the cuff is 0.132 m out, as the pail's rim was, the two strap lugs reach 0.139 m at either
+    side, as the pail's handle did, the rim stands on the floor and the middle finger ends at 0.3632 m. So the night's
+    numbers for the thing (its side, its half height, its middle, where the hand takes it, how it lies when it has
+    fallen) are the pail's. The shape is this file's own; nothing is copied from a model."""
+    lathe, tube, obox, ball = R['lathe'], R['tube'], R['obox'], R['ball']
+    g, d = 'gauntlet__metal', 'gauntlet__print'
+    # the cuff: from the inner lip of its rolled rim, under it, up the flare, round the band at its top and shut over the wrist
+    lathe(g, (0.0, 0.0, 0.0), AY, [(0.121, 0.010), (0.125, 0.0), (0.129, 0.0), (0.132, 0.004), (0.132, 0.009), (0.127, 0.014), (0.103, 0.040), (0.086, 0.072),
+                                   (0.076, 0.104), (0.080, 0.107), (0.080, 0.117), (0.068, 0.121), (0.0, 0.121)], 16)
+    # its lining, seen from under it and when it lies on its side: across under the wrist and down the inside to the lip, 4 mm and more inside the plate
+    lathe(d, (0.0, 0.0, 0.0), AY, [(0.0, 0.100), (0.064, 0.100), (0.081, 0.072), (0.098, 0.040), (0.120, 0.016), (0.121, 0.010)], 16)
+    out, up = _unit((0.026, 0.024, 0.0)), _unit((-0.024, 0.026, 0.0))      # the flare by the rim: its way out and the way up along it
+    for a in range(8):                                                     # the ring of rivets, each on a corner line of the sixteen sides, clear of the two lugs
+        t = math.radians(22.5 + 45.0 * a)
+        _stud(R, g, (0.1150 * math.cos(t), 0.027, 0.1150 * math.sin(t)), (out[0] * math.cos(t), out[1], out[0] * math.sin(t)))
+    hx, hy, hz = 0.005, 0.011, 0.013
+    for sx in (-1, 1):                                                     # the strap lugs, lying on the flare: their outer edge is the box's side
+        obox(g, (sx * (GAUNTLET_BOX[1][0] - out[0] * hx - abs(up[0]) * hy), 0.016, 0.0), (sx * out[0], out[1], 0.0), (sx * up[0], up[1], 0.0), AZ, hx, hy, hz)
+    # the wrist: three plates, each lapping over the one below with a lip, shut at the top inside the hand
+    lathe(g, (0.0, 0.0, 0.0), AY, [(0.066, 0.114), (0.060, 0.136), (0.065, 0.136), (0.059, 0.156), (0.064, 0.156), (0.060, 0.176), (0.0, 0.176)], 12)
+    for sx in (-1, 1):
+        for r, y in ((0.0630, 0.125), (0.0620, 0.146), (0.0620, 0.166)):   # where each plate turns on the next
+            _stud(R, g, (sx * r, y, 0.0), (sx, 0.0, 0.0), 0.005)
+    # the hand: its body, the two plates of its back (the upper laps over the lower) and the glove's palm
+    obox(g, (0.0, 0.208, 0.0), AX, AY, AZ, 0.068, 0.042, 0.024)
+    obox(g, (0.0, 0.192, -0.0258), AX, AY, AZ, 0.062, 0.024, 0.004)
+    obox(g, (0.0, 0.229, -0.0280), AX, AY, AZ, 0.064, 0.020, 0.005)
+    obox(d, (0.0, 0.208, 0.0245), AX, AY, AZ, 0.061, 0.036, 0.002)
+    for sx in (-1, 1):
+        _stud(R, g, (sx * 0.050, 0.222, -0.033), (0.0, 0.0, -1.0), 0.005)
+    # the knuckles: a bar across the hand and a raised boss over each finger
+    tube(g, (-0.070, 0.252, -0.005), (0.070, 0.252, -0.005), 0.022, 8, 'ab')
+    # the fingers, little finger to forefinger: three plates each, every plate starting inside the one before it and a
+    # little wider than that one's end, and leaning further toward the palm. The middle finger is set so that its top is the box's
+    lean = [math.radians(q) for q in (8.0, 22.0, 38.0)]
+
+    def finger(x, y0, long, build):
+        o, top = (x, y0, -0.005), 0.0
+        for k, (part, r0, r1) in enumerate(((0.42, 0.0155, 0.0143), (0.32, 0.0150, 0.0135), (0.26, 0.0142, 0.0100))):
+            w = (0.0, math.cos(lean[k]), math.sin(lean[k]))
+            prof = [(r0, -0.005), (r1, part * long), (0.0, part * long)]
+            top = max(top, _high(o, w, prof, 6))
+            if build:
+                lathe(g, o, w, prof, 6)
+            o = tuple(o[q] + w[q] * (part * long - 0.003) for q in range(3))
+        return top
+
+    y0 = 0.255 + GAUNTLET_BOX[1][1] - finger(0.018, 0.255, 0.118, False)
+    for x, dy, long in ((-0.054, -0.010, 0.090), (-0.018, -0.003, 0.110), (0.018, 0.0, 0.118), (0.054, -0.002, 0.108)):
+        ball(g, (x, y0 + dy - 0.006, -0.022), 0.016, 6, 3)
+        if finger(x, y0 + dy, long, True) > GAUNTLET_BOX[1][1] + 1e-9:
+            raise SystemExit('loose.py: a finger of the gauntlet stands over the pail\'s box')
+    # the thumb, clear of the hand at +x: its root and two plates
+    ball(g, (0.068, 0.190, 0.008), 0.021, 6, 3)
+    w1, w2 = _unit((0.62, 0.74, 0.26)), _unit((0.40, 0.86, 0.32))
+    o1 = (0.066, 0.192, 0.010)
+    lathe(g, o1, w1, [(0.0185, 0.0), (0.0165, 0.056), (0.0, 0.056)], 6)
+    lathe(g, tuple(o1[q] + w1[q] * 0.051 for q in range(3)), w2, [(0.0172, -0.005), (0.0115, 0.050), (0.0, 0.050)], 6)
+    # the pail's own box, on all six sides, to the four places the record keeps
+    every = [q for p in R['S'].parts.values() for q in p['v']]
+    box = [[round(min(q[i] for q in every), 4) for i in range(3)], [round(max(q[i] for q in every), 4) for i in range(3)]]
+    if box != GAUNTLET_BOX:
+        raise SystemExit('loose.py: the gauntlet does not fill the pail\'s box %s; its own is %s' % (GAUNTLET_BOX, box))
+
+
 def leaf(R):
     """One leaf of a pair of fire doors, 0.675 m wide, 2.10 m high and 4.4 cm thick, the same on both faces: a frame
     of dark steel (two stiles of 8 cm, a head rail of 10 cm, a foot rail of 14 cm) round one sheet of glass that
@@ -341,6 +437,10 @@ def _stand(kind):
 # own as well (mugs_broken below): shatter_broken leaves out the places of _MUGS, so 'N31/broken' is the mugs' debris.
 _MUGS = ('N31',)
 
+# A ROUGH shape (R629 and R630; mail 1098): the thing of the kind clang that is the gauntlet, a kind of its own, and no
+# pail. It stands where the pail stood, turned as it was.
+_GAUNTLET = ('N16',)
+
 
 def _one(code, rot):
     """The one place of a thing that is one of a kind: where the map has that noise maker, on what it stands on."""
@@ -383,7 +483,7 @@ def _hang():
 LOOSE = [
     {'name': 'clatter', 'make': clatter, 'copies': True, 'place': _stand('clatter')},
     {'name': 'shatter', 'make': shatter, 'copies': True, 'place': [pl for pl in _stand('shatter') if pl['code'] not in _MUGS]},
-    {'name': 'clang', 'make': clang, 'copies': True, 'place': _stand('clang')},
+    {'name': 'clang', 'make': clang, 'copies': True, 'place': [pl for pl in _stand('clang') if pl['code'] not in _GAUNTLET]},
     {'name': 'leaf', 'make': leaf, 'copies': True, 'foot': 'hinge', 'place': _hang()},
     # the two lures, each a body by name; both stand against a north wall with their front to the room (+z)
     {'name': 'radio', 'make': radio, 'place': _one('N8', 0.0)},
@@ -408,6 +508,9 @@ LOOSE = [
     # A TRIAL (R598; mail 1073): what is left of the mugs, under '<code>/broken' as the jar's shards are; after the mugs,
     # so that every shape above keeps its number
     {'name': 'mugs_broken', 'make': mugs_broken, 'copies': True, 'place': [dict(pl, code=pl['code'] + '/broken') for pl in _stand('shatter') if pl['code'] in _MUGS]},
+    # A ROUGH shape (R629 and R630; mail 1098): the gauntlet, a kind of its own with one place. Last of the list, so that
+    # every shape above keeps its number, and with it its file byte for byte
+    {'name': 'gauntlet', 'make': gauntlet, 'copies': True, 'place': [pl for pl in _stand('clang') if pl['code'] in _GAUNTLET]},
 ]
 
 # one owner a code (R596): a thing stands in one kind only, and what is left of it in one kind only. A door's two
@@ -418,3 +521,6 @@ if len(_codes) != len(set(_codes)) or sorted(pl['code'] for e in LOOSE if e['nam
         or [pl['code'] for e in LOOSE if e['name'] == 'mugs_broken' for pl in e['place']] != [q + '/broken' for q in _MUGS] \
         or sorted(pl['code'] for e in LOOSE if e['name'] in ('shatter_broken', 'mugs_broken') for pl in e['place']) != sorted(pl['code'] + '/broken' for pl in _stand('shatter')):
     raise SystemExit('loose.py: a code stands in two kinds, or the jar and the mugs do not share out the things that shatter')
+if sorted(pl['code'] for e in LOOSE if e['name'] in ('clang', 'gauntlet') for pl in e['place']) != sorted(pl['code'] for pl in _stand('clang')) \
+        or [pl['code'] for e in LOOSE if e['name'] == 'gauntlet' for pl in e['place']] != list(_GAUNTLET):
+    raise SystemExit('loose.py: the pail and the gauntlet do not share out the things that clang')

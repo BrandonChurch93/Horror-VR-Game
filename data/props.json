@@ -478,14 +478,6 @@
     "z": 24.3
    },
    {
-    "code": "N16",
-    "room": "armour",
-    "rot": 32.0,
-    "x": 10.9,
-    "y": 0.0,
-    "z": 28.7
-   },
-   {
     "code": "N17",
     "room": "armour",
     "rot": 79.0,
@@ -908,6 +900,52 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "sha256": "f738136b4c180605a290f9a121691678c66db6e647daf3598c2f963022a66dbb",
+  "stand_ins": []
+ },
+ "gauntlet": {
+  "box": [
+   [
+    -0.139,
+    0.0,
+    -0.132
+   ],
+   [
+    0.139,
+    0.3632,
+    0.132
+   ]
+  ],
+  "bytes": 116004,
+  "copies": true,
+  "file": "props/gauntlet.glb",
+  "night": true,
+  "parts": [
+   "gauntlet__metal",
+   "gauntlet__print"
+  ],
+  "pieces": [
+   "gauntlet"
+  ],
+  "place": [
+   {
+    "code": "N16",
+    "room": "armour",
+    "rot": 32.0,
+    "x": 10.9,
+    "y": 0.0,
+    "z": 28.7
+   }
+  ],
+  "quads": 812,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "5c09c0d2dd3e3e82cf21108677a5945a059eca392e27b1a6ce61c7772cc2ab99",
   "stand_ins": []
  },
  "hoist_button": {
