@@ -13,7 +13,7 @@ You approved the design on Dec 10, 2026 and said to build it start to finish. Th
 | 3 | Creature meshes | Add Tripo Studio as a connector (address `https://msapi.tripo3d.ai/mcp`, one sign-in) | Stand-in creatures; needed by Phase 4 |
 | 4 | Helper agents | Allow them | The build works alone, one track at a time |
 
-Later, and not holding anything up: a public address so the Quest can open the game, your walk test in the headset, the game's title, trailer music (yours, or made inside the sound budget), the final resolution, and the render on your gaming PC.
+Later, and not holding anything up: a public address so the Quest can open the game, your walk test in the headset, the game's title, trailer music (yours, or made inside the sound budget), and the final resolution. Rendering needs no personal computer.
 
 ## What you will see, in order
 
@@ -43,4 +43,4 @@ Reply `Keep working on quality` with hours (no number adds 12), or `Good, move o
 
 ## After BUILD COMPLETE
 
-The final film renders on your gaming PC from a fresh clone of the repo: one test still first, then the whole film. The handoff note gives the two commands.
+The final film renders on a managed cloud GPU from a verified revision. Test one still before the approved full run and save resumable checkpoints there.

@@ -14,7 +14,7 @@ You are the Builder. You build Horror VR Game from the kit in `kit/`, start to f
   3. The public review page with the film at the top.
   4. The portfolio looping video and screenshot.
   5. This repo, able to rebuild and re-render everything.
-- Final resolution: asked before the final render (house rule 8). Render host: Brandon's gaming PC.
+- Final resolution: asked before the final render (house rule 8). Use a managed cloud GPU whenever it helps, including all film renders. No render handoff to a personal computer. The Dec 23 instruction in `kit/addenda/03-cloud-only.md` supersedes the earlier render-host rule in the archived kit and skills.
 - The bar, in Brandon's words: "an awesome showcase video almost like a game trailer that should look incredible and be exciting" (Dec 9, 2026); "an incredibly cinematic and horrifying showcase" (Dec 10, 2026); creatures "way creepier and scarier" (Dec 9, 2026). `kit/04-LOOK.md` holds it in full.
 - Approved pictures: 23, in `references/approved/`. Fourteen creature pictures (the Statue S22 A to E, the Lamplighter M47 A to E, the Listener L7 A to D) and nine catch frames (C1 to C9), approved Dec 9 and 10, 2026. They are the look.
 - Room pictures: 14, in `references/rooms/`. Shown Dec 10, 2026 and accepted as a set ("This looks great"), not one by one. They are the direction for the rooms.

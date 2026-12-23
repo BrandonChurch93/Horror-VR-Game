@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const found = [process.env.CHROME, path.join(os.homedir(), '.cache/ms-playwright/chromium-1255/chrome-linux64/chrome')].find((p) => p && fs.existsSync(p));
-// GAME_GPU=1 uses the machine's real graphics card (Brandon's gaming PC). Without it, the software renderer measured in this workspace.
+// GAME_GPU=1 requests hardware in the cloud. Verify the card in the page. Without it, keep the matched software control.
 export const GL_FLAGS = process.env.GAME_GPU
   ? ['--ignore-gpu-blocklist', '--enable-gpu-rasterization']
   : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];

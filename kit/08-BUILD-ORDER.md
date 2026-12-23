@@ -54,6 +54,6 @@ Brandon receives: the preview film and the review page. Gate: preview delivered.
 
 ## Phase 8 · Quality finish and delivery
 
-Quality work on the frozen film with the hours left. Fine detail checked at the delivery resolution. The render handoff for his gaming PC (`--test`, then `--go`). With Prompt and Without Prompt. The portfolio package. The public review page, opened signed out. The QA gauntlet. `BUILD COMPLETE`.
+Quality work on the frozen film with the hours left. Fine detail checked at the delivery resolution. [Managed cloud GPU recording](addenda/03-cloud-only.md): test a frame, verify the hardware and readback, then run the approved film in resumable chunks. With Prompt and Without Prompt. The portfolio package. The public review page, opened signed out. The QA gauntlet. `BUILD COMPLETE`.
 
 Brandon receives: the two cuts, the portfolio files, the review page and the live address. Gate: final scores from the frozen build; gauntlet evidence; signed-out check. Review stop: no.

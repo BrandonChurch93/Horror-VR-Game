@@ -19,7 +19,7 @@ It runs in a web browser: in VR on a Quest 3 with stick movement, and on a compu
 ## What Brandon receives
 
 1. The game, live in a browser ("Play it" on the portfolio). One game with two settings: Play (Quest 3, or keyboard and mouse) and Film (no speed limit, used only for recording).
-2. The showcase film in two cuts, With Prompt and Without Prompt. Resolution is asked before the final render (4K preferred, house rule 8). The final render runs on his gaming PC ("I agree the final render will take place on my gaming PC", Dec 9, 2026).
+2. The showcase film in two cuts, With Prompt and Without Prompt. Resolution is asked before the final render (4K preferred, house rule 8). Render on a [managed cloud GPU](addenda/03-cloud-only.md), replacing the Dec 9 host decision.
 3. A public review page ("How it's made") with the finished film at the top.
 4. The portfolio package: looping video, screenshot and links.
 5. The repo, with everything needed to rebuild and re-render.

@@ -37,7 +37,7 @@ A game trailer of about 90 seconds, recorded frame by frame from the real game i
 ## How it is recorded
 
 - A take is a seed, an input track and staged cues, so it replays exactly. `capture` mode draws one frame at a time; nothing is screen-recorded.
-- Previews are made here at low resolution. The final is rendered on Brandon's gaming PC with the 4K Recorder, from a fresh clone: one test still first, then the whole film, resumable.
+- Record previews and the final on a [managed cloud GPU](addenda/03-cloud-only.md). Use a verified package and the frame recorder, check the card inside WebGL, read one representative frame back, then render the approved cut in time-limited, resumable jobs with persistent checkpoints. No personal machine is a fallback.
 - Frame rate and the final resolution are set at the Phase 7 review (house rule 8). The cut is not rendered in full before he has seen the preview.
 - Music: if Brandon supplies a track, the cut is timed to it. If not, the score is made inside the sound budget.
 
