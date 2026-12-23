@@ -74,6 +74,8 @@ export function makeWords({ scene }) {
   const W = XR.words;
   const big = makeBoard(scene, { width: W.screen.width, height: W.screen.height, name: 'xr words screen' });
   const small = makeBoard(scene, { width: W.prompt.width, height: W.prompt.height, name: 'xr words prompt' });
+  // (R628) the prompt's own numbers with the height of words.over, one set for each fault named there
+  const OVER = Object.fromEntries(Object.entries(W.over ?? {}).map(([k, up]) => [k, { ...W.prompt, up }]));
   // a larger board for a long text (the probe's result, probe.js): made the first time it is asked for, so that a game
   // that never shows one has nothing of it in the scene
   let wide = null;
@@ -87,7 +89,7 @@ export function makeWords({ scene }) {
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     board.mesh.position.set(head[0] + fx * n.far, Math.max(0.3, head[1] + n.up), head[2] + fz * n.far);
     board.mesh.rotation.set(0, yaw, 0); board.mesh.scale.set(1, 1, 1);
-    board.yaw = yaw; board.at = [head[0], head[2]]; board.placed = true; board.wall = -1; board.spot = -1; board.size = [n.width, n.height];
+    board.yaw = yaw; board.at = [head[0], head[2]]; board.placed = true; board.wall = -1; board.spot = -1; board.size = [n.width, n.height]; board.rest = board.mesh.position.y;
   }
   // Inside a hiding spot (hide.js) the prompt lies flat on the inside of the dark shell: no part of it lies in
   // the opening, so it is never in front of a creature seen through it (the lead, Dec 13, 7:03 AM MT; Brandon: "I do not like
@@ -136,13 +138,15 @@ export function makeWords({ scene }) {
     board.mesh.rotation.set(0, w.a, 0); board.mesh.scale.set(s, s, 1);
     board.yaw = w.a; board.at = [sh.place[0], sh.place[2]]; board.placed = true; board.wall = w.k; board.spot = sh.i; board.size = [wide, high]; board.along = c;
   }
-  function keep(board, n, head, yaw, turn = n.turnAway, level = 0) {
+  function keep(board, n, head, yaw, turn = n.turnAway, level = 0, lens = null) {
     if (!board.mesh.visible) return;
     let d = yaw - board.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     const moved = Math.hypot(head[0] - board.at[0], head[2] - board.at[1]);
     if (!board.placed || Math.abs(d) > turn * Math.PI / 180 || moved > n.walkAway) put(board, n, head, yaw);
     // (R627) with a level asked: the board is no more than 'level' m over or under its own height under the eye; past that it comes along with the eye: no step, no easing
     if (level > 0) { const y = Math.max(0.3, head[1] + n.up); board.mesh.position.y = Math.min(y + level, Math.max(y - level, board.mesh.position.y)); }
+    // (R628) with a lens given (the tan of the highest angle over level the eye still sees): the board's top edge stays inside it, and never over the height it was put down at (board.rest). `ahead` is how far in front of the head the board's middle lies; with the head turned from the board, the end of the edge that would leave first is sin(turn) times half the width nearer (or, under level, further)
+    if (lens !== null) { const p = board.mesh.position, ahead = (p.x - head[0]) * -Math.sin(yaw) + (p.z - head[2]) * -Math.cos(yaw); p.y = Math.min(board.rest, head[1] + ahead * lens - Math.abs(Math.sin(d) * lens) * n.width / 2 - n.height / 2); }
   }
   function show(board, key, lines, back) {
     const text = JSON.stringify(lines);
@@ -155,7 +159,7 @@ export function makeWords({ scene }) {
 
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -172,7 +176,7 @@ export function makeWords({ scene }) {
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
     keep(on, screen?.long ? W.long : W.screen, head, yaw);
     if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, head, yaw);
-    else { if (small.spot >= 0) small.placed = false; keep(small, W.prompt, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0); }      // out of the spot: in front of the head again
+    else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? W.prompt; if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens); }      // out of the spot: in front of the head again
   }
   // R507: the tablet's camera picture is drawn inside the game's frame() (src/game/tablet.js), of the whole scene, and the prompt
   // of the picture before is still up then: the camera photographed it. `run` is asked with the prompt's board left out of

@@ -341,7 +341,9 @@ export function installXR(o) {
       const aboutNow = fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && ownLine ? fNow.o?.code ?? null : fNow?.kind === 'switch' && ownLine ? fNow.o.room + '#' + fNow.o.i : null;
       // (R627) the open hiding spot the body stands free at (the game's own focus), for words.level: whatever the hand holds and whatever line is up
       const atNow = gb.state.phase === 'free' && fNow?.kind === 'hide' && fNow.open ? fNow.o?.code ?? null : null;
-      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow });
+      // (R628) for words.over: the highest angle over level that the eye still sees (the head's own pitch and the top of the left eye's picture), as its tan; none when that is straight up or past it
+      const eye0 = renderer.xr.getCamera().cameras[0], topNow = eye0 ? b.head.pitch + Math.atan((1 + eye0.projectionMatrix.elements[9]) / eye0.projectionMatrix.elements[5]) : 2;
+      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }
