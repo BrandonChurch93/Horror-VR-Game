@@ -18,7 +18,7 @@ export const rack='1f1fc073fa02620ec9faf1ff6d57ed2f10f9082afd5184efa1e95ac2bad68
 import {model as glove} from './gauntlet-build.mjs';
 const eq=assert.deepStrictEqual;
 const source=['src','public','config','data','package.json','package-lock.json','vite.config.js','index.html'];
-async function compileCandidate(root,game,{records,owner,paths,blobs,expectedTree}){
+export async function compileCandidate(root,game,{records,owner,paths,blobs,expectedTree},parent=stock.game){
   root=resolve(root);eq(realpathSync(root),root);
   assert([records,owner,game,...blobs].every(x=>/^[0-9a-f]{40}$/.test(x)));
   assert(paths.length>0&&paths.length===blobs.length);
@@ -26,7 +26,7 @@ async function compileCandidate(root,game,{records,owner,paths,blobs,expectedTre
   const bytes=p=>{const q=join(root,p);eq(realpathSync(q),q);return read(q);};
   const tree=git('rev-parse',owner+'^{tree}');
   eq(tree,expectedTree);
-  eq(git('diff','--name-only',stock.game,records,'--',...source),'');
+  eq(git('diff','--name-only',parent,records,'--',...source),'');
   for(const revision of [records,owner,game]){
     const message=git('show','-s','--format=%B',revision).split('\n');
     const trailer='Co-authored-by: Perplexity <noreply@perplexity.ai>';

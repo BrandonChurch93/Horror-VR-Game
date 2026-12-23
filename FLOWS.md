@@ -11640,3 +11640,35 @@ node tools/lib/rack-stills.mjs read
 The [matched comparison](tools/lib/rack-pair.mjs) requires exact controller, body, hearing and event records within each T4 pair. Verify the original and new model matrices separately. Check the unchanged adjacent props and the game state even when no pixels were requested. The [combined proof](tools/lib/rack-proof.mjs) also reopens the software control and compares its raw inputs, beats and positions to the T4 catch. Only yaw, pitch, rotated movement and turn pairs, horizontal beam values and the first hand coordinate may differ across browser versions. Their bound is twice Number.EPSILON times the greater absolute value, with a minimum scale of one. No cross-renderer pixel test.
 
 For 2970–3090, keep separate counts for observed poses and actual canvas draws. Test posed Listener triangles against the foot-to-eye line at the guard's X and Z. In parallel, subtract the highest world-space vertex from the tracked head height at each of those steps. This second test includes faces parallel to the vertical line. Neither is a full player collider, a camera clipping test or a visibility score. Inspect both returned eyes around 3045 and the hidden comparison separately. The [picture builder](tools/lib/rack-stills.mjs) verifies each full raster against the visit, the mounted-volume receipt and both eye hashes. In an empty copy call it with `write` once to make proof399 before using `read`. Never replace an original capture.
+
+## Replay the Listener outside the campaign tent
+
+Keep the failed catch check. The normal comparison requires identical interruption data. Only the rejected A diagnostic expects two different, exact Listener head positions on step 3016. It checks both records against their frame and log, compares everything else at contact and requires identical later catch samples and all eight pairs of eye hashes. Do not use that exception to accept a new route.
+
+R643 is a regression case, not an installed fix. Start with the [rack approach](#replay-the-halberd-rack-and-tent-escape) on game 3d66138f95b3646e369e3e799d1b26885cccee81, not the records commit. Use this checkout for the tools. Use the locked dependencies and a clean trial489 for the game. Keep the original evidence read-only. Use newly named output directories for fresh recordings.
+
+```sh
+W=out/work
+node tools/lib/rack-build.mjs package "$W/trial489" 3d66138f95b3646e369e3e799d1b26885cccee81
+node tools/lib/pass-live.mjs anchor
+```
+
+The first command must describe 135 files with manifest 42a6bdefa1c013350dcd1375a74e1acba20d83bf8d6a1ab96e2384450d7c25d7. Store the JSON after Pinned package in trial489.package if setting up a new workspace. The [recorder](tools/lib/pass-live.mjs) accepts `record base aisle` followed by an empty destination, for example `node tools/lib/pass-live.mjs record base aisle out/work/new-aisle`. Use `read` in place of `record` to check an existing capture. Use the project's software regression browser only for the software control. A fresh base recording does not require the rejected source. Check level, down and aisle on seed 27. All three start from the title, pass the rack, pull the flap 199 mm and stop outside. Only the headset turns. Expand the packets to check the original controls again.
+
+[The comparison](kit/mail/lead-1108-pass.md#the-detour) requires the local rejected bundle night490.bundle, not a branch to merge. Verify its hash 821866a125dd828ff0e9554a1789a77effbe37c1a8c7a6efb9a7e611372ba84b and its prerequisite 572876015d99d8e6d35db766c98f6498bf81a2bc. The only new objects for this trial are the isolated owner and test revisions identified in [pass-id](tools/lib/pass-id.mjs). Keep them local. In a separate checkout, point trial490 at the latter, keep the installed trial489, and save the JSON from [pass-build](tools/lib/pass-build.mjs) as trial490.package. The omitted model must restore to the same frame. Do not accept a blank view or a refused detour as a clearance result.
+
+```sh
+W=out/work
+node tools/lib/pass-build.mjs package "$W/trial490" 8fb738ea5fd38402982d7fc6139b54b7a8dbdc3d compare "$W/trial489"
+node tools/lib/pass-pair.mjs "$W"
+node tools/lib/pass-room.mjs "$W" diagnose-A
+node tools/lib/pass-interval.mjs "$W" "$W/trial490" 0a031ca4dadf256c34a4467dbc75124a7430a76ebe84065ab758e84f1fb5cba6
+node tools/lib/pass-cloud.mjs "$W/pass490-stage" "$W/pass490-cloud" diagnose-A
+node tools/lib/pass-stills.mjs read
+```
+
+These offline commands use the saved pass490-base-aisle and pass490-trial-aisle recordings, stage and returned data. Without the recordings use the base recorder above, not the old diagnostic hashes. In an empty copy only, `write` before `read` recreates proof400 from the verified cloud data. The [stager](tools/lib/pass-stage.mjs), [private probe](tools/cloud/pass_probe.py) and [result reader](tools/cloud/pass_result.py) describe the original experiment. No GPU is needed to check a receipt. Do not submit a second job to recover one.
+
+The [motion check](tools/lib/pass-pair.mjs) verifies every recorded state, not just saved pictures. Test each posed triangle at the guard's line, separately against the [guard square](tools/lib/pass-interval.mjs), and against the [actual hall, rack and gauntlet surfaces](tools/lib/pass-room.mjs). The optional diagnose-A flag is a negative test: it requires the normal room check to fail and the exact new contacts to recur. It cannot approve the trial. Keep truncated software samples separate from the 731 consecutive poses on the level path. Neither the three sampled root fractions nor a bounding box proves continuous clearance.
+
+The [control checks](tools/lib/pass-controls.mjs) compare six backward inputs and the single controller sample that distinguishes a short grip from a full one. Control, game and event data must match within each pair. Compare like renderers for pixel tests. Head rays test the projected shape, not visibility through objects. The normal picture and the same frame without the Listener measure its effect on each eye. A changed pixel is not a recognition test. See the [measured results](kit/mail/lead-1108-pass.md#where-to-look) before using the example.

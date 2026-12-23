@@ -37,7 +37,7 @@ function difference(a,b){
 
 // Check every quarter-second callback. Body step 1 runs *after* callback
 // zero; at the other end of a catch the rules stop before the XR clock.
-function hearing(v,p){
+export function hearing(v,p){
   const {hit,step,enter,caught}=p,B=v.beats;
   eq([per,hz,rules.hand.bump,rules.noise.wing,rules.listener.memory,rules.listener.touch],[15,60,.45,40,2.5,.8]);
   for(const [i,b] of B.entries()){
@@ -74,7 +74,7 @@ function hearing(v,p){
   return {bumps,sounds,triggers,changes,nearest:[nearest.t,nearest.physical],impact:[x.target,x.distance],
     delta,feet:[after.heard,walk.heard,walk.pace,walk.physical],last:B.at(-1).t,catch:events('caught')};
 }
-function route(v,p){
+export function route(v,p){
   const {hit,step,enter,caught,labels:L}=p;
   const at=k=>by(v.log,k),b=k=>v.ticks[k-1];
   const d=Math.hypot(b(2463).at[0]-10.7,b(2463).at[1]-24.3);
