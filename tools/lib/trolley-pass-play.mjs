@@ -40,9 +40,17 @@ function controller(handedness,p){
 }
 // A separate observation from each rules callback, not frame times.
 export function run(api,plan){
+  return playAtDoor(api,plan,20);
+}
+// R623: same input and observation path. Do not let a different night
+// through the original seed-20 checks, or choose a seed from a result.
+export function runBetween(api,plan){
+  return playAtDoor(api,plan,425);
+}
+function playAtDoor(api,plan,expected){
   const {buildThings,makeHands,makeWay,makeFix,makeHide}=api;
   const {hand,query,rows,timeline,seed}=plan,previous=XR.hands.light;
-  eq([plan.cover,seed,hand,hz,per],['H9',20,'left',60,15]);
+  eq([plan.cover,seed,hand,hz,per],['H9',expected,'left',60,15]);
   try{
     readOptions('?xrlight='+query.xrlight);
     eq([XR.hands.light,query.seed],[hand==='left'?'right':'left',seed]);
@@ -208,6 +216,14 @@ export function windows(p,splitFirstHidden=false){
   const marks=wait===3300?[4791,4792,4801,4875,4878,4895,5116,5131,5146]:
     [4911,4912,4921,4966,4981,4995,4998,5015,5025,5026];
   if(splitFirstHidden)marks.splice(marks.indexOf(p.labels.inside),0,p.labels.inside-2);
+  return markPackets(p,marks);
+}
+
+// A photograph may divide a held packet, not move its endpoint.
+// Leave the title packets and the first hidden display to each night.
+export function markPackets(p,marks){
+  eq(marks,[...new Set(marks)].sort((a,b)=>a-b));
+  assert(marks.every(k=>Number.isSafeInteger(k)&&k>0));
   const rows=[],timeline=[],joined=[];
   for(const [j,row] of p.rows.entries()){
     const {k:end,label}=p.timeline[j],start=j>2?end-row.n:0;

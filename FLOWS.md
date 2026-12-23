@@ -10859,3 +10859,73 @@ node "$L/staff-cover-stills.mjs" "$P" "$R" read "$W/locker-boards"
 ```
 
 Keep all three negative controls: the sprint catch on the hide update, the catch after the throw on the last memory update, and the missing first glove. The relevant next comparison is [R622](kit/mail/lead-1091-staff-locker.md#next-playable-step), from the same title-to-table inputs.
+
+## Replay the Staff locker turn and Between two
+
+Job 474. [Findings and identities](kit/mail/lead-1092-between-two.md). Work from the repo root with Node 20 and the locked dependencies. Use the installed game's sources, assets, settings and build inputs at 9d2caa9b20aa6c71c167d696d1d42a7a837d1bb1. The replay is a test of the game, not a change to it. No real Quest, hosted game, film capture, audio device or new remote service is involved.
+
+### Check the locker views
+
+Use the saved prefix and JSON for a read-only check. Each command is a separate monitored job. Check rebuilds both 132-file packages and compares the entire report including the final newline. The detail pass reads the original stereo colours, reconstructs the omissions and checks the handle and first squeeze again in column order. The third command checks the second proposed layout by geometry only, using the four original visits, not the first trial. The fourth checks the picture sheets.
+
+```sh
+L=tools/lib
+W=out/work
+P=$W/turn474
+R=$W/turn474.json
+node "$L/staff-turn-report.mjs" "$P" check "$R"
+node "$L/staff-turn-detail.mjs" "$P" "$R"
+node "$L/staff-tight-board.mjs" "$P"
+node "$L/staff-turn-stills.mjs" "$P" "$R" read "$W/proof384"
+```
+
+MEASURED: report e52464e6bb0d70d66a0ed1354093f3599e99dbf82be47d171d8bf9b77a2f18dd, detail 3772cfd752128a3b8bae251aa91689432a8aec1314c186a6e9e18beca0b71672, geometry 1a44322b94b1d0b760092db40fa50a5e0a055d112b86076d252bd9d8f5d51f6c, picture record 3a20c699e0fefc294fc7daa258433d00643ddab6273e6317416e1dccd8295caa. The signed chat copies may have different file hashes; compare the decoded RGB with the corresponding committed JPG. The first and last rows of the push are different observations. A restored, turned view at step 3736 is not a new instant on the rule clock. The no-shell redraws are diagnostic only. Do not replace any shot with one.
+
+### Record a fresh locker comparison
+
+Use a new prefix, report name and destination in out/work, without overwriting an existing run. Verify the plans before starting the browser. The two variants are stock and the isolated VR 522 proposal, not VR 524. Use the same specified Chromium 159.0.8154.6, ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) and IWER 2.9.2 for matched comparisons. See [the cloud policy](kit/addenda/02-cloud-gpu.md) for other work. Keep one job in the exclusive slot, more than 2,125,824 KiB free before each capture here, the disk and overrun checks active and no other renderer. Each record line is the inner command of its own monitored xrStaff job. Let the monitor acquire out/work/slot.lock; do not simulate it. Start each from the title.
+
+```sh
+P=$W/turned-locker
+R=$W/turned-report.json
+node "$L/staff-turn-live.mjs" plan
+node "$L/staff-turn-live.mjs" record stock left carry "$P-stock-left-carry"
+node "$L/staff-turn-live.mjs" record stock right carry "$P-stock-right-carry"
+node "$L/staff-turn-live.mjs" record stock left empty "$P-stock-left-empty"
+node "$L/staff-turn-live.mjs" record stock right empty "$P-stock-right-empty"
+node "$L/staff-turn-live.mjs" record aside left carry "$P-aside-left-carry"
+node "$L/staff-turn-live.mjs" record aside right carry "$P-aside-right-carry"
+node "$L/staff-turn-live.mjs" record aside left empty "$P-aside-left-empty"
+node "$L/staff-turn-live.mjs" record aside right empty "$P-aside-right-empty"
+```
+
+Each visit has four main views, saved stereo colour, lossless differences for layer omissions and the frame that restores the original view. A fresh recording can have a different compressed identity. Build its own report. These commands generate local proof copies, not another delivery under the same names.
+
+```sh
+node "$L/staff-turn-report.mjs" "$P" write "$R"
+node "$L/staff-turn-report.mjs" "$P" check "$R"
+node "$L/staff-turn-detail.mjs" "$P" "$R"
+node "$L/staff-tight-board.mjs" "$P"
+node "$L/staff-turn-stills.mjs" "$P" "$R" write "$W/turned-boards"
+node "$L/staff-turn-stills.mjs" "$P" "$R" read "$W/turned-boards"
+```
+
+### Check the corridor chase
+
+Run the commands separately without a browser. The input check does not run the game. The second command gives individual quarter-second positions while both pursuers share the lane. The third checks the seven controller tapes, splits the forward run at the same packet boundaries as the look back, and feeds the recorded rule decisions to a second night. The samples check preserves the body steps, rules, offers and events while adding recording points. The interval check pairs each departure with a second approach without a squeeze. The last command also runs the original seed-20 trolley regression and its rejected early turn.
+
+```sh
+node "$L/between-check.mjs" inputs
+node "$L/between-two.mjs"
+node "$L/between-check.mjs"
+node "$L/between-check.mjs" samples
+node "$L/between-check.mjs" interval
+node "$L/between-check.mjs" neighbours
+node "$L/trolley-pass-play.mjs" windows
+```
+
+MEASURED: the repeated seven-route check gave cd3fe0c4a4e6dc0c2a8183501687b46a199fbb82aae97377555a3eae9e406ad8. The 86 marked points and open-hand control gave 28218a047619819f50b1fa33ffa2507a53c3d04a4637edeace07b7f02a8442e0. The 16 paired departures gave 01f8a14af82b94be5cfaaccdd6d8991ff9d2996e64246c234eb77a7a72fd6a36. The existing seed-20 report still gives 81b885c3f451c1b18cfba01fa57e6f24d876f05b423c8793e9cefd1a4917477f. Keep the light change, late departure, look back and trolley as distinct controls.
+
+Use `samples(name)` from `tools/lib/between-two.mjs` to get the recording packets and their step numbers. Rejoining a split must yield the original input hash. Do not take an extra picture at body step 16921 of the early route: it turns the guard five steps early. The first hidden display in the source is 16926. No added samples after contact are part of this comparison.
+
+MEASURED: the neighbouring departures gave 9e36e1f1db227f48cbdca793d5c67e007ebd1083129c11de1dd1cf2a99a534ec. Use `trolleyAt(4)` and `trolleyAt(5)` for those inputs, `neighbours(4)` and `neighbours(5)` for their checked recording packets. The first hidden displays with the grip are 16930 and 16931 respectively. Pass false as the second argument for the open-hand controls. A body and rules replay does not establish that either eye saw a creature, that a warning could be heard or that a player could comfortably follow the turn. See [the next playable step](kit/mail/lead-1092-between-two.md#next-playable-step).
