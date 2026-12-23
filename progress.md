@@ -99,3 +99,7 @@ MEASURED: [R624 and R625B](kit/mail/lead-1094-look-back.md), [how to replay the 
 ## Job 477: five seconds under the sheet
 
 MEASURED: [R626](kit/mail/lead-1095-five-seconds.md), [replay instructions](FLOWS.md#replay-the-escape-from-the-trolley). In the same seed 425 night, using the tablet too early drew the Lamplighter. The Listener caught the immediate sprint after a later check. Sneaking worked, and waiting five more seconds before sprinting led to a complete win with the breaker, motion sensor and recorder fixed. The full run started at the title, hid once and returned to the title after dawn. Emulation only. No production change. Next: the upper edge of the left-grip panel on the trolley approach, not another timing sweep.
+
+## Job 478: keeping the trolley instructions in view
+
+MEASURED: [R627](kit/mail/lead-1096-trolley-grip.md), [replay instructions](FLOWS.md#replay-the-trolley-grip). On game 82062729abb76b7ba434927c8c964806331dce8a, the entry instruction stays visible in both emulated eyes at 38° down. A fresh squeeze still works with either hand, while an early squeeze held through the approach still misses. Both catches and the timed escape to dawn match the earlier game. The Listener is hard to identify, even though the words do not cover it when the guard stands up. Next: check the breaker timer across the left glove in 1222, not a broader change to grip timing. No physical Quest or public build claim.

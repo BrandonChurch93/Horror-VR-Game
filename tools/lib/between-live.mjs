@@ -137,6 +137,9 @@ export async function recordPinned(out,p,b,{game,manifest}){
       page.on('console',m=>{if(m.text().startsWith('Van XR'))console.log(m.text());});
       page.on('pageerror',e=>console.log('page error',String(e)));
       await page.addInitScript({content:iwer.toString()+'\n;{const h=new IWER.XRDevice(IWER.metaQuest3,{stereoEnabled:true});h.installRuntime({forceInstall:true});window.__headset=h;}'});
+      // R627 uses Three's scene events to read the real font canvas and
+      // lens matrices. Older programs keep their original page and receipt.
+      if(p.observeScene)await page.addInitScript({content:p.observeScene});
       await page.route('**/*',r=>{
         const q=r.request(),why=admit(q.url(),srv.origin,'/',q.method());
         if(!why)return r.continue();
@@ -155,6 +158,7 @@ export async function recordPinned(out,p,b,{game,manifest}){
     await browser.close();browser=null;
     const v={summary,script,version,card:info.gl.card,iwer:sha(iwer),query,eye,mode,commands,
       program:sha(code),errors,failed,blocked,requests:srv.requests,...data};
+    if(p.observeScene)v.sceneReader=sha(p.observeScene);
     const plain=packed(strip(v));
     console.log('Recorded',mode,v.log.length,'packets',v.beats.length,'callbacks',sha(plain),v.stop,errors,failed,blocked);
     eq(network(v,b),{requests:123,distinct:122});
@@ -179,6 +183,7 @@ export function readPinned(dir,p,{game,manifest}){
   eq([v.mode,v.query,v.iwer,v.eye,v.program,v.commands,v.errors,v.blocked,v.failed,v.stop],
     [mode,p.query,driver,640,sha(p.code),p.commands,[],[],[],null]);
   eq([v.summary.game,v.summary.manifest,v.script],[game,manifest,v.summary.js]);
+  eq(v.sceneReader,p.observeScene?sha(p.observeScene):undefined);
   assert(bytes.equals(packed(v)));
   return {v,p,dir,visit:sha(bytes),observations:sha(plain)};
 }

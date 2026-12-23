@@ -19,8 +19,14 @@ const paths=['src/creatures/standins.js'];
 const blobs=['8e59b4c7d8ecc4efaf9534e86f2c3c1c886a7066'];
 const source=['src','public','config','data','package.json','package-lock.json','vite.config.js','index.html'];
 export async function compile(root,game){
+  return compileDelivery(root,game,{records,owner,paths,blobs});
+}
+// Keep the old merge and blob pins intact. A later, separately signed
+// delivery must pass these same work tree and package checks.
+export async function compileDelivery(root,game,{records,owner,paths,blobs}){
   root=resolve(root);eq(realpathSync(root),root);
-  assert(/^[0-9a-f]{40}$/.test(game));
+  assert([records,owner,game,...blobs].every(x=>/^[0-9a-f]{40}$/.test(x)));
+  assert(paths.length>0&&paths.length===blobs.length);
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:8e6}).trim();
   const bytes=p=>{const q=join(root,p);eq(realpathSync(q),q);return read(q);};
   const tree=git('rev-parse',owner+'^{tree}');

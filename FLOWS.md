@@ -11074,3 +11074,51 @@ node "$L/after-cover-stills.mjs" "$P" "$W/day477-final.json" read "$W/proof387B"
 ```
 
 MEASURED locally: two identical four-visit reports f65a3283848e482a4e5a8e92dfaf5f0e56bc16d63dd4f5d5a3cfb09b3383d8bc. Morning report with seven local pairs 7a2a22f6d53651d74a7ee8dfe0599f288ed4a5e05434b9e098b220ab35989962. The full-set report will list more locally decoded files. Do not assume a byte-identical result on a different host.
+
+## Replay the trolley grip
+
+Job 478, [R627](kit/mail/lead-1096-trolley-grip.md). Keep two real checkouts with full history, Node 20, locked dependencies and IWER 2.9.2, and the [same renderer and recording guard](#replay-the-last-stride). Use this records commit's QA tools in both. Run the commands from the earlier tree at 4037e9e741653a14c4ae4dbc015fd4e492450254, with only the updated tools directory from this records commit. It still has the game files for eba1dbeda718f15ee782dd6705612d5aa6355940 and manifest 26be88b01e9b0c8a9be33d45c35907cfdb9a79d557fdaf835a8360e9a3e85431. Keep a separate new root with the game at 82062729abb76b7ba434927c8c964806331dce8a. Do not mix the game sources or change the recorded stamps.
+
+All output names are fresh under out/work. Use one separately monitored exclusive xrPass job per record command, with the real lead PID and a free-space check. The commands show the recorder arguments, not a substitute for that guard. No parallel browsers on the same machine. The comparison log must contain its full Trial receipt row. Set NEW_ROOT to the absolute new checkout path.
+
+```sh
+set -euo pipefail
+W=out/work
+L=tools/lib
+P=$W/trolley-new
+N=$W/night-new
+T=$L/trolley-ink
+ID=82062729abb76b7ba434927c8c964806331dce8a
+test -n "$NEW_ROOT"
+node "$T-live.mjs" plan
+node "$T-build.mjs" package "$NEW_ROOT" "$ID" compare | tee "$P.log"
+sed -n 's/^Pinned package //p' "$P.log" > "$P.package"
+jq -e --arg g "$ID" '.game==$g and .files==132 and .manifest=="9e479145505b8bba0b2e6ff2454644bbb6c58bdd23c8a079d6d3f05347dcd62f"' "$P.package"
+```
+
+Repeat this group for K set separately to left, right, deep and miss. Leave the two visits and all raw images in place. A shot with a mask is a test redraw, not a new game step.
+
+```sh
+K=left
+node "$T-live.mjs" record "$K" "$P-stock-$K"
+node "$T-build.mjs" record "$NEW_ROOT" "$P.package" "$K" "$P-low-$K"
+node "$T-eyes.mjs" "$K" "$P-stock-$K" "$P-low-$K" "$P.package"
+```
+
+For the longer routes start with the [earlier escape recordings](#replay-the-escape-from-the-trolley) under prefix N: glare, sprint, held and morning, including the daycheck result for that exact morning and held pair. Set K separately to glare, sprint and morning for the new recordings. Use the same inputs and the full original sprint image set. Do not overwrite an old take to make the logs match.
+
+```sh
+node "$L/after-cover-daycheck.mjs" "$N-morning" "$N-held" "$N-day.json"
+K=glare
+node "$T-build.mjs" record "$NEW_ROOT" "$P.package" "$K" "$P-low-$K"
+# After all three longer recordings:
+node "$T-night.mjs" replay "$N" "$P-low" "$P.package" "$P.log" "$N-day.json" glare sprint morning
+node "$T-stills.mjs" "$P" "$P.package" write "$P-pics"
+node "$T-stills.mjs" "$P" "$P.package" read "$P-pics"
+node "$T-rise.mjs" "$N-sprint" "$P-low-sprint" "$P.package" write "$P-rise"
+node "$T-rise.mjs" "$N-sprint" "$P-low-sprint" "$P.package" read "$P-rise"
+```
+
+The observer projects each occupied row of the live font canvas through the actual eye matrices. Negative board coordinates do not prove missing letters. Compare omitted and restored pixels as well as the ink bounds. Only the new H9 board height and the corresponding image changes are allowed after the night starts. The first title may already have gloves. Keep the initial difference explicit and compare all gameplay relative to the title. The hand-layer check uses the working glove, named left internally. It verifies the mirror transform in the right-grip take, distance to the handle and actual grip state separately.
+
+MEASURED on the retained recordings: replay digest 840766305b861bdcd7eb494345e95994f31f947210f43f64433443ae1ec3bd60. Visit digests: glare 3d58ec5ae3a79af6ae58e81daad0f7084de85bcad3dc05ab6dd20d2c08730708, sprint ff84d7ccd1563b66ca0fb7cff61ce505b3aa28154c8cd98203641ea02a8c5f88, morning cc5672462f94856bef703c1f0ae1d2693dc8b1b8b7268a2e6e551909a397ac72. These are provenance for this run, not replacements for fresh checks. Local raw data uses P=out/work/ink478, N=out/work/after477b, pin out/work/trial478.package, log out/work/checks478-package.out and day out/work/day477-final.json. Use OLD_RISE=out/work/rise478-stock for the separately retained old sprint pixels on this host. New raw visits for the long routes may have only the clock and image inventory locally, plus the step 19877 originals. Recheck the actual images on their recording host before making wider claims. Pictures 1224–1227 are reserved.
