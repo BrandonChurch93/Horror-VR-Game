@@ -5,7 +5,7 @@ import STATUES from '../../data/statues.json';
 import { showCopy, placeCopy, turnCopy, swingCopy, copyAt } from '../world/copies.js';
 import { showProp, propBody } from '../world/props.js';
 import { showShape, shapes } from '../world/rooms.js';
-import { RULES_DT } from '../core/time.js';
+import { RULES_DT, BODY_DT, BODY_PER_RULE } from '../core/time.js';
 import { BOX_TALL } from './body.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
@@ -267,6 +267,33 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // the fitted model's own measures (Play 333), not rules: a picture only, the night reads neither. Every other copy, and a
   // page whose records hold no `shield`, lies as before.
   const SHIELD_AT = 'N17', SHIELD_TIP = 2.305362, SHIELD_LIFT = 0.030041;
+  // R641 (the lead, Dec 23, 2026, job 487): it does not jump from leaning to lying. From the rules step that knocks it the first
+  // time it goes over in SHIELD_FALL seconds, turning about its foot from 0 to SHIELD_TIP: it sets off at SHIELD_PUSH of its mean
+  // speed (the push) and gains evenly to the floor, near enough what a board of its length does that is pushed over its upright
+  // at 4 rad/s (0.61 s, WORKED OUT). Its foot is rounded: an arc of SHIELD_FOOT m about a line that far up, cut in flats an eighth
+  // of a turn apart (the model's own, MEASURED). It rolls on that: at every angle its lowest point is on the floor, not under it
+  // and not over it, and at SHIELD_TIP that is SHIELD_LIFT to half a micrometre. Leaning and lying are not touched: before the
+  // knock and from the end of the fall the copy is put as it was (put, below). Everything over the foot goes away from the wall
+  // as it turns. The time is the game's own: the rules' seconds since that step and the place of the picture in the body step
+  // (as the floor mist has it, game.js), so it starts from nothing in the first picture of the knock and runs on evenly at any
+  // rate of pictures. No clock, and nothing is kept: it is worked out again each picture from the night's own story, so a night
+  // played again, a new night, a copy that comes late (fit) and a second picture of one step all have the same. With no `now`
+  // (the title after a night) and after a second knock it lies. A picture only: the knock, its noise, who hears it, what the
+  // hand reaches and every other thing are as they were.
+  const SHIELD_FALL = 0.6, SHIELD_PUSH = 0.8, SHIELD_FOOT = 0.018, SHIELD_FLAT = Math.PI / 4;
+  const shieldLift = (tip) => SHIELD_FOOT * (Math.cos(tip - Math.round(tip / SHIELD_FLAT) * SHIELD_FLAT) - Math.cos(tip));
+  // how far over it is: 0 (leaning) to 1 (lying; and whatever is not on its way over). s: the session; t, now, alpha: as show has them
+  function fallOf(s, code, t, now, alpha) {
+    const story = now === undefined ? null : s.story;
+    if (!story) return 1;
+    const bump = (e) => e.type === 'bump' && e.what === code;
+    let k = -1, n = story.length - 1;
+    for (; n >= 0 && story[n].t > t - SHIELD_FALL; n--) if (bump(story[n])) k = story[n].t;      // the knock this fall began at
+    if (k < 0) return 1;
+    for (; n >= 0; n--) if (bump(story[n])) return 1;                                             // knocked before: it lies already
+    const u = (t - k + (alpha === undefined ? 0 : (Math.max(0, body.state.steps - 1) % BODY_PER_RULE + alpha) * BODY_DT)) / SHIELD_FALL;
+    return u >= 1 ? 1 : u <= 0 ? 0 : u * (SHIELD_PUSH + (1 - SHIELD_PUSH) * u);
+  }
   const makers = body.makers.map((m) => {
     const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
     const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, BOX_TALL, 0.26];
@@ -479,7 +506,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // whether the page holds a broken shape for a thing (a copy under `<code>/broken`): asked once a thing, when its own copy is there
   const secondCopy = (code) => { try { return !!copyAt(`${code}/broken`); } catch { return false; } };
   const STANDING = (v) => ({ broken: false, inHand: false, fallen: false, knocked: false, home: true, x: v.x, y: v.base, z: v.z });
-  function put(v, i, q) {
+  function put(v, i, q, fall = 1) {
     v.st = q;
     v.drawn = q.broken ? 'broken' : q.inHand ? 'in the hand' : q.fallen ? 'fallen' : q.home ? 'standing' : 'where it landed';
     let box = false;
@@ -487,7 +514,8 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
       // on its side: tipped a quarter turn, half its width up. In the hand it is carried by 'held thing' (above).
       showCopy(v.code, !q.broken);
       const lie = q.fallen ? v.copy.lie : null;      // R636: the leaning shield's own way of lying (above); null for every other copy
-      placeCopy(v.code, q.x, q.y + (lie ? lie.lift : q.fallen ? v.copy.side : 0), q.z); turnCopy(v.code, v.copy.rot, 0, lie ? lie.tip : q.fallen ? Math.PI / 2 : 0);
+      if (lie && fall < 1) { const tip = lie.tip * fall; placeCopy(v.code, q.x, q.y + shieldLift(tip), q.z); turnCopy(v.code, v.copy.rot, 0, tip); }      // R641: on its way over (above)
+      else { placeCopy(v.code, q.x, q.y + (lie ? lie.lift : q.fallen ? v.copy.side : 0), q.z); turnCopy(v.code, v.copy.rot, 0, lie ? lie.tip : q.fallen ? Math.PI / 2 : 0); }
     } else if (v.as === 'body') {
       // the lures stand as built. A room's own bodies lie on their side once the thing is knocked; a thing that breaks loses the
       // body that stands highest (the bust; its pedestal stands), and its pieces are the flat patch
@@ -726,14 +754,15 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
       // a thing that was knocked and did not shatter lies fallen where it stood (R69): on its side and askew. It is a picture only: it
       // stops no body and no rule reads it. (The rules mark a knocked thing in nmDone; a thing that goes off by itself does not fall.)
       const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, knocked = (m.kind === 'clang' || m.kind === 'clatter') && night.nmDone[i] > 0, fallen = home && !m.broken && knocked;
-      const was = `${v.as} ${m.broken ? 1 : 0} ${inHand ? 1 : 0} ${fallen ? 1 : 0} ${knocked ? 1 : 0} ${m.x} ${y} ${m.z}`;
+      const fall = fallen && v.as === 'copy' && v.copy.lie ? fallOf(s, v.code, t, now, alpha) : 1;      // R641: the leaning shield on its way over, a picture at a time; 1 for every other thing and state
+      const was = `${v.as} ${m.broken ? 1 : 0} ${inHand ? 1 : 0} ${fallen ? 1 : 0} ${knocked ? 1 : 0} ${m.x} ${y} ${m.z}${fall < 1 ? ` ${fall}` : ''}`;
       if (inHand) {
         const up = v.as === 'copy' ? v.copy.half : v.half, now = `${i} ${v.as}`;
         held.position.set(m.x, y + up, m.z);
         if (heldWas !== now) { heldWas = now; if (v.as === 'copy') H.place(0, 0, 0, 0, { shown: false }); else { H.size[0] = v.size; H.tint(0, v.color); H.place(0, 0, 0, 0); } }
       }
       if (v.was === was) return; v.was = was; wrote = true;
-      put(v, i, { broken: !!m.broken, inHand, fallen, knocked, home, x: m.x, y, z: m.z });
+      put(v, i, { broken: !!m.broken, inHand, fallen, knocked, home, x: m.x, y, z: m.z }, fall);
     });
     if (wrote) K.mesh.visible = makers.some((v) => v.box);
     carried = b.holding >= 0 && makers[b.holding].as === 'copy' ? makers[b.holding] : null;
