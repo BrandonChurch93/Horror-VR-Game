@@ -10303,3 +10303,65 @@ node "$L/trolley-repair-check.mjs" side
 The first pair tests two speeds while looking back. Compare first sight at the previous patrol position against contact after movement. The second pair turns the guard with the right stick and walks forward with the left. At the lever, replay the same hand motion with and without a squeeze. The planner alone exercises a substitute control. The repair checker loads the game's actual lever, checks the asset digest, and distinguishes the grip staying on from the hand lifting high enough for work. Compare the last input of each 15-step group to the rules, not the number of squeezes or rendered frames.
 
 R605. The starts check compares the 450-packet forward sprint to the 448-packet version with 150 fewer idle steps after looking back. Match all 845 steps of travel. Both should repair J1, at 119 and 116.5 seconds respectively. The side check uses the shorter wait twice. Split the 30 steps at the panel into 1, 1 and 28. Hold the stick right on the first step and vary only the second, step 6,712. Check matching patrol positions and guard cells at the sight test. With a single step right expect 4.51255 m and a repair at 116.5 seconds. With two expect 4.44589 m, first sight at 112.25 seconds and contact at 113.25. Keep both full input sequences, even though contact stops normal play early. These are offline results, not recordings or a headset test.
+
+## Replay the breaker sprint and second hiding place
+
+R605 and R606. [The two runs and their limits](kit/mail/lead-1081-trolley-stride.md). Start with the [installed left turn](#replay-the-turn-under-the-trolley), not the trial opening. Keep the same compiled game 5f2dfc410eb895698785cab0af681222b18d7a36, installed corridor, original level 3, seed 20, real rules, normal speed and right flashlight. The player switches the beam off. Do not change enemy movement, turn the player's head toward an enemy or start from a copied position.
+
+Use the previous turn recording as the common control. Run from the repo root with the same local inputs, emulator, browser and renderer. Each long command needs a separate timed job. For fresh recordings, set S to a new unused prefix directly in out/work. Only a recorder needs an exclusive xrPass job. Do not run a second renderer. Preserve the saved directories.
+
+```sh
+L=tools/lib
+T=out/work/trolley462-look
+S=out/work/stride463
+node "$L/trolley-stride-live.mjs" plan
+node "$L/trolley-stride-replay.mjs"
+```
+
+For a new run only:
+
+```sh
+node "$L/trolley-stride-live.mjs" open "$S-open"
+node "$L/trolley-stride-live.mjs" one "$S-one"
+node "$L/trolley-stride-live.mjs" two "$S-two"
+```
+
+Compare open hand and squeeze, then the two sprints. On the second sprint the left stick stays right for one more 60 Hz movement step. Both inputs continue toward the same lever. A caught visit ends normal input at contact, not at the requested end of the original plan.
+
+```sh
+node "$L/trolley-stride-check.mjs" "$T" "$S-open" "$S-one" "$S-two"
+node "$L/trolley-stride-eyes.mjs" "$S-open" "$S-one" "$S-two"
+node "$L/trolley-stride-doors.mjs" "$S-one" "$S-two"
+```
+
+Keep the decision before the Lamplighter moves separate from distance after it moves. Check the two grip readings, the actual lever position, credited quarters of a second and the first safe and interrupted displays. Match every saved view to its eye probes. Score a stopped redraw against the same scene with the stand-in removed only when the original comes back intact. Neither a projected head nor the game's detection rule proves the player saw anything.
+
+For the doorway check, intersect the emulated rays through each projected head pixel with the actual meshes of the Service corridor, Staff room and Plant room. A nearby wall explains an interruption in the view. This test does not infer exact head depth from the monster's rounded position or claim to model the lenses of a physical headset.
+
+To rebuild the four unaltered stereo sheets, use a fresh output directory in out/work. Use read on an existing set to check without writing. There are three full displays per sheet; the captions sit outside the eyes.
+
+```sh
+O=out/work/proof373
+node "$L/trolley-stride-stills.mjs" "$S-one" "$S-two" write "$O"
+node "$L/trolley-stride-stills.mjs" "$S-one" "$S-two" read "$O"
+```
+
+R606 continues after the repair. The first replay uses the simpler lever in the body harness. The next uses the installed lever. Compare the sneak, sprint and open hand separately. Only the sneak is recorded in the browser. Record from the title if the last directory does not already exist, then check the entire shared route and the next grip, the tablet and both eyes.
+
+```sh
+node "$L/trolley-cover.mjs"
+node "$L/trolley-gap.mjs" offline
+node "$L/trolley-gap.mjs" record "$S-one" "$S-gap"
+node "$L/trolley-gap-check.mjs" "$S-one" "$S-gap"
+```
+
+The repeated section still processes every controller input, simulation update and offscreen draw. Only writes to the visible canvas are skipped there, never at a photographed step. This is not a frame-rate test or a continuous film. A clean tablet after the first repair is not dawn.
+
+R607 starts at the title, not from a saved position. The first command checks six continuations with the simplified lever; the second checks ten with the installed lever, including two pairs that differ only in the X button. These are rules and control checks, not browser or headset pictures.
+
+```sh
+node "$L/trolley-next.mjs"
+node "$L/trolley-next-check.mjs"
+```
+
+Use the same 501 original input packets through step 8,369. For the recorder outage compare delayed(base, 'now') with withoutX of that exact plan, then delayed(base, 'later') with its own withoutX. The control keeps even the packet boundaries. The light stays off. Check the found event at H7, not only the ordinary sight flag. For hidden rules use the hiding node, not the person's moving head, even while leaving. Keep the actual lever timing for the compiled continuation. Compare the camera message and how early the player can see the patrol before calling a route readable.
