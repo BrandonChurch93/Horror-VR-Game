@@ -10204,3 +10204,48 @@ R603. The [trolley inputs](tools/lib/trolley-pass.mjs) are separate from the cra
 Run the two trolley commands above in order. The first compares input packets. The [second](tools/lib/trolley-pass-play.mjs) checks each route against the hand, body and night code, including the three actors. Use the game with its matching navigation data, not a shortened night. The reader expects hiding at body step 4,876 and a pass at 85.5 s in the first route, hiding at 4,996 and a catch at 83.75 s in the second. It checks actual transitions rather than the requested inside labels. Compare the [observations](kit/mail/lead-1078-crate-exit.md#a-close-pass-under-the-trolley) before making any browser recording. These offline checks cannot tell whether the player sees the Lamplighter.
 
 Use the returned windows(plan) schedules for the compiled replay. They split only held inputs, preserve the first hidden displays at steps 4,878 and 4,998, and sample the nearest pass at 5,131 and the catch at 5,026. Do not request an extra display at 4,876 or 4,996: turning the view outward then changes two steps of body rotation. The windows check also runs those two bad schedules and verifies the difference. Match the full input hashes and histories before judging the images.
+
+## Replay the trolley entry and catch
+
+R603. [What each eye saw](kit/mail/lead-1079-trolley.md). Follow the [two walks](#replay-the-close-pass-under-the-trolley) first. This is the ordinary H9 hiding place in the Service corridor. Reach down to the near edge of the sheet, squeeze the left grip once and open that hand again. This edge takes a squeeze, not a pull. Do not move the player into cover or inject a creature. Leave the tablet down, the flashlight off and the darkness at level 3.
+
+On seed 20, compare the 55-second and 57-second starts. Keep the display that first turns the guard to look out. Let a catch run all the way through the black screen and the first night report. Do not substitute a photograph with a layer missing for what the player saw. For the sprint comparison use the later start. Click the left stick and run for the first four metres of each of the first two stretches. Release the stick briefly after each run, then walk the rest of the stretch. Keep the original turns, kneel and grip. These are two different ways of playing, not a change to the game.
+
+Use the game tree at 5f2dfc410eb895698785cab0af681222b18d7a36 with these QA tools and the matching navigation data. Keep all output folders under out/work. Run each command separately under the project job guard, from the repository root. Use the pinned software renderer for a direct comparison. A fresh recording needs the pinned IWER package, the matching browser and a fresh directory. Never rerun an existing capture into its original directory.
+
+```sh
+L=tools/lib
+T=out/work/trolley461
+node "$L/trolley-pass.mjs"
+node "$L/trolley-pass-play.mjs" windows
+node "$L/trolley-sprint.mjs"
+node "$L/trolley-sprint-test.mjs" plan
+node "$L/trolley-look.mjs"
+node "$L/trolley-fold-test.mjs" pin
+```
+
+For fresh captures only, set T to an unused prefix directly under out/work. Give each command its own exclusive xrPass slot. The first three use the installed game. The last substitutes the [folded cloth](tools/lib/trolley-fold.mjs) in memory for one response only. It uses all of the first walk's controller packets. It does not change the grip or the room file on disk.
+
+```sh
+node "$L/trolley-pass-live.mjs" pass "$T-pass"
+node "$L/trolley-pass-live.mjs" caught "$T-caught"
+node "$L/trolley-pass-live.mjs" sprint "$T-sprint"
+node "$L/trolley-fold-test.mjs" capture "$T-fold"
+```
+
+Read back the saved visits with the following commands. The last command checks the saved pictures. For another recording replace read with write and use a new directory, then read back that directory.
+
+```sh
+node "$L/trolley-pass-check.mjs" "$T-pass" "$T-caught"
+node "$L/trolley-pass-eyes.mjs" "$T-pass" "$T-caught"
+node "$L/trolley-pass-pane.mjs" "$T-pass"
+node "$L/trolley-sprint-test.mjs" read "$T-pass" "$T-caught" "$T-sprint"
+node "$L/trolley-fold-test.mjs" read "$T-pass" "$T-fold"
+node "$L/trolley-pass-stills.mjs" "$T-pass" "$T-caught" read out/work/proof371
+```
+
+Match the actual controller readings, actor positions, events, warning requests, grip and entry cut to the game. Use the rule callback for detection, the drawn pose for direction and the actual pixels for visibility. Do not confuse the route distance used by the rules with metres from the hiding spot. The separate entry and catch cuts account for completely black frames. Keep both. Sound requests are not proof of playback.
+
+Measure the fade using the interval between headset displays. The walks issue a display one step before the guard is hidden. The sprint does not. The guard can reach the same rule state but have a different first display. Do not split that packet to manufacture a matching view. The look test only rehearses the input. The pane test projects one vertical line at the original heading and after a quarter turn. Neither test records a turned head in game.
+
+At 85.5, 86.25 and 87.25 seconds compare both eyes at the same instant with the Lamplighter meshes present and absent, leaving the lights in place. Repeat separately without the trolley mesh, the inside grip, the prompt or the hiding mask. Compare the figure's contribution, not just the change in the background. Require exact restoration. Count complete 4 × 4 blocks with a luma difference above 12. Each eye needs at least 12 such blocks and a mean difference of at least 16. Keep the original grid even if a shifted grid fares better. That threshold is a contrast check, not a recognition test.
