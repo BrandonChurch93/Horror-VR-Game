@@ -11195,3 +11195,55 @@ Use the returned `used` count, not the end of the row list. In the non-stock sch
 | 10 s | 38115 | 38138 | 38026 | Caught before squeeze |
 | 20 s | 38715 | 38738 | 38701 | Caught before squeeze |
 | 30 s | 39315 | 39338 | 43186 | Different landings, tent at 658 s and dawn in both |
+
+## Replay the gauntlet and the tent
+
+Job 480. [Results and original pictures](kit/mail/lead-1098-gauntlet.md). Use [the existing browser and slot rules](#replay-the-last-stride), Node 20, locked dependencies, IWER 2.9.2 and two independent absolute Git roots. Check free space first. Keep full history for the commit and parent checks. Set OLD_ROOT to the prior game 3918aee7dc9cb39328d5489d968b36ca372fb53b and NEW_ROOT to 0fe7027ddb402b59319026cbae620dfb37071670. Use the checks from records 421. Give each root its own matching dependencies. The game paths must match those two commits exactly, without extra public files. Do not write through linked files.
+
+Use a new prefix in out/work. Each package, recording and image build is a separate monitored job, not an instruction to run many browsers at once. Run from the root that has these test programs. Every recording needs the actual live xrPass owner lock described earlier. Do not fake it. Omit no frames from the visit archives. The commands inside the wrappers are:
+
+```sh
+set -euo pipefail
+test -n "$OLD_ROOT" && test -n "$NEW_ROOT"
+T=tools/lib/gauntlet
+P=out/work/gauntlet-fresh
+node "$T-live.mjs" plan
+node "$T-views.mjs" plan
+node "$T-lure.mjs" plan
+node "$T-turn.mjs" plan
+node "$T-build.mjs" package "$NEW_ROOT" 0fe7027ddb402b59319026cbae620dfb37071670 compare "$OLD_ROOT" | tee "$P.log"
+sed -n 's/^Stock receipt //p' "$P.log" > "$P.old"
+sed -n 's/^Trial receipt //p' "$P.log" > "$P.new"
+sed -n 's/^Pinned package //p' "$P.log" > "$P.package"
+```
+
+The old manifest is 92b414100ba29212cd32129de9b8d99a30cba52e3b6d8c5691938a2533f693f1, the new one 135db8ab3ed7c05e6953733c73dde417098fecb91f81295b285ec75fa9768fe2. Check the 130 unchanged common entries, three game paths and one additional public asset. The old and new network checks still require the exact manifest for their game, including the HTML, script and every requested byte. The stand-alone prop can be rebuilt in a separate clean copy with Blender 4.5.3 LTS using `blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1`. Do not regenerate during the comparison. The recipe processes other prop kinds too.
+
+Set K in turn to stock, open, drop, swing, carry, early, fall, flap, watch, short and reach. Each pair starts at the title. The stock schedule means walking past, not the name of a game revision. Keep each visit and all its WebPs in its own directory.
+
+```sh
+node "$T-build.mjs" record "$OLD_ROOT" stock "$K" "$P-stock-$K"
+node "$T-build.mjs" record "$NEW_ROOT" "$P.package" "$K" "$P-trial-$K"
+node "$T-pair.mjs" "$P" "$P.old" "$P.new" "$K"
+```
+
+After the eleven pairs, compare the complete list. For the two turned views use the new build only. Both turn schedules keep the same stick and hand inputs as their respective straight plays. One stationary second is subdivided for closer observation.
+
+```sh
+node "$T-pair.mjs" "$P" "$P.old" "$P.new"
+node "$T-turn.mjs" record "$NEW_ROOT" right "$P-trial-right"
+node "$T-turn.mjs" record "$NEW_ROOT" quiet "$P-trial-quiet"
+node "$T-pair.mjs" "$P" "$P.old" "$P.new" right quiet
+node "$T-stills.mjs" "$P" "$P.package" write "$P-proof"
+node "$T-stills.mjs" "$P" "$P.package" read "$P-proof"
+```
+
+A `Look` is an additional run compared to its straight counterpart, not a new old/new asset pair. On the look-only invocation the final pair count is therefore zero. The stereo checker reads every live frame descriptor and compares stable fields. Its rule test is exact. It permits first-title glove loading, different draw counts and the expected N16 render kind, not an exemption for any playable tracking loss. The stills checker verifies WebP, RGB and both eye readbacks for the eight selected originals. Inspect the actual JPEGs too. Do not call the small head at the bottom of the opening a finished enemy or treat a search sound request as a listener test.
+
+### Separate hardware smoke test
+
+Follow [the cloud rule](kit/addenda/03-cloud-only.md). These instructions document the completed experiment, not an automatic GPU submission. The software replays above use the same graphics stack on both sides. The T4 trial was a distinct one-frame check, not an alternate input to those comparisons.
+
+`node tools/lib/gauntlet-stage.mjs "$NEW_ROOT"` requires a fresh out/work/armour480 directory name and makes a verified 133-file package and site.json. It may link immutable public assets. Preserve any existing evidence. Use a separate workspace with enough disk, not a reset of that folder. Use the managed GPU launcher with stop support, one T4 and one container. The entry in [armour_probe.py](tools/cloud/armour_probe.py) spawns one bounded call. Save its app and call IDs. [armour_result.py](tools/cloud/armour_result.py) accepts that same call ID as --call-id, checks its receipt against the staged manifest and retrieves the PNG only on success. It never spawns another frame.
+
+For job 480 the volume was horror-vr-armour-480. Check the path, failure and receipt in [the log](kit/mail/lead-1098-gauntlet.md#cloud-frame). The app finished, but the receipt has ok=false. Do not count it as a render. Before another game frame first verify an actual hardware WebGL2 context and read back pixels on a small test. Record any different browser or backend. No bigger card, personal render machine, full film run or deployment is implied.

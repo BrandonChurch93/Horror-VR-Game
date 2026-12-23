@@ -52,7 +52,10 @@ export async function compileDelivery(root,game,{records,owner,paths,blobs}){
   for(const f of out.output)add(f.fileName,Buffer.from(f.type==='chunk'?f.code:f.source));
   for(const name of git('ls-tree','-r','--name-only',game,'--','public').split('\n'))add(name.slice(7),bytes(name));
   const html=files.get('index.html'),asset=html.b.toString().match(/src="\.\/(assets\/index-[-\w]+\.js)"/)[1];
-  const entry=files.get(asset),js=entry.b.toString();eq(files.size,132);
+  const entry=files.get(asset),js=entry.b.toString();
+  // R630 adds exactly one public file. Older pins still require 132.
+  const glove=paths.includes('public/props/gauntlet.glb');
+  eq(files.has('props/gauntlet.glb'),glove);eq(files.size,glove?133:132);
   eq(js.split(game.slice(0,7)).length,2);assert(js.includes('corridor#6'));
   for(const k of [1,2,3,4])eq(js.split('Hold the ringed key: '+k+' of 4').length,2);
   const manifest=hash([...files].sort(byName).map(([name,f])=>[name,f.b.length,f.hash,f.type]));
