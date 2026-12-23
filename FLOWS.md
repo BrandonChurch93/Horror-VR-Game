@@ -10437,3 +10437,31 @@ The [key test](kit/mail/lead-1082-trolley-outage.md#four-keys-at-the-wall) start
 The [sentry test](kit/mail/lead-1082-trolley-outage.md#the-last-hiding-place) passes those plans to endings() in trolley-sentry.mjs. Compare every earlier step, rule, event, display sample, creature root, cap and repair input with its own base. Only the observer's expected hide changes from H7 to H11. The door opens on a grip, not an observer action. In the walk and open cases the same hand follows the same path. Eight left grip samples differ. Compare these with run, sneak, direct and still. Reuse the entire stationary ending after each failed reset. Stop on a real catch even if the input is longer. Dawn proof: 1c4713726d9f5d6dc4c2f45c0ab4528437e6aa7f9e134b5ae07b6ed91815e07c.
 
 Do not use the hide proximity flag as proof of a chase. Do not report a visible green signal or opening chain without a separate compiled recording. These checks leave both the level 3 light and the game's behaviour alone.
+
+## Return to the office after the boiler escape
+
+R608, seed 20. [Player results and pictures](kit/mail/lead-1083-trolley-return.md). The first 721 controller packets are the later tablet check and left-hand exit from [the boiler gap](kit/mail/lead-1082-trolley-outage.md). The older diagnostic omits the Lamplighter. The new diagnostic omits the Listener. Only the normal player pictures can be matched across that boundary.
+
+Use the same checkout, local dependencies, pinned Chromium, 640 × 640 eyes, installed rooms and approved references as R607. Keep one exclusive browser job at a time, with the lead's live PID in the xrPass slot and a unique output directory under out/work. Preserve the original recordings. Do not run a browser without the disk guard, deadline and job log. Verify the prior visit hash before starting: 5e17ca1140e077d5ffb6144917fde7be161806069e7a5371b24f33c88be7dddc. If needed, reproduce the later control by following the R607 flow first. The commands show the arguments inside the guard.
+
+```sh
+node tools/lib/trolley-return-live.mjs plan
+w=out/work
+old="$w/outage464-later"
+for m in press short run walk; do
+  node tools/lib/trolley-return-live.mjs "$m" "$old" "$w/return465-$m"
+done
+set -- "$w/return465-press" "$w/return465-short" "$w/return465-run" "$w/return465-walk"
+node tools/lib/trolley-return-proof.mjs "$old" "$@"
+node tools/lib/trolley-return-eyes.mjs "$@"
+node tools/lib/trolley-return-stills.mjs "$@" write "$w/proof375"
+node tools/lib/trolley-return-stills.mjs "$@" read "$w/proof375"
+```
+
+These are inputs, not saved states. Every visit starts at the title. Turn on the right stick and use the left stick to move. Leave the flashlight off. The contacts in the sprint and walk interrupt the planned route. The game records the exact rule time and continues drawing the rest of that controller interval as part of the lunge. Test the remaining lunge, black and return to title without resetting the night.
+
+The quiet approach uses a 0.6 stick tilt and an open left index finger. The two presses differ in depth, not duration. Do not inject a repair event, a grab or E. The on-screen timer must follow the actual quarter-second payments. Measure the live fingertip at withdrawal: the last stored contact distance is stale after the spring returns. Check the separate lamp, red or green light, tile selection and RGB in each eye, not only the camera counter. The front-facing tablet samples are distinct from the first step of its lift.
+
+For the tablet conflict compare the white prompt strokes at 24,921 with both 24,982 and 25,042 in the same eye. The ink test uses the same white pixels with the tablet down and up, on rows occupied by the amber warning, within two pixels horizontally and vertically of an amber stroke. It reports proximity, not the number of covered letters. The successful repair is the no-prompt control. Preserve the full images at their original exposure.
+
+For the next route use the original press controls ending at step 24,921, not the appended X check. The press input hash is b46fb58c49dcb8ddf214e57b195a7e801b3f9bf759e229fb8b8afe3f86b93c15. Keep the same physical game controls and real geometry. Simulation of the third repair or the dawn outcome is not browser evidence.
