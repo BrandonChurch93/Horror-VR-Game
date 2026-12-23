@@ -10718,3 +10718,72 @@ The fit test rebuilds the worn glove from its bones, including the right-hand re
 For the short visits, the left wrist follows the same angles with one trigger press added on the lit run. The player, head, right hand and grip clock must match. Remove only the trolley through the room's shape control. Compare full-resolution RGB against the other room with its trolley removed, then restore and match the live draw. A separate comparison checks the night callbacks for each lighting state across the two builds. Do not demand the same detection with the beam on and off.
 
 For the two full walks, keep both original retry visits. The strict historical comparison also pins their archive and eye-record digests. These are local evidence, not Git dependencies in the shipped game. A newly timed browser session with a different recording hash is not that control. Compare the player packets relative to the start trigger, not the duration of the title screen. Retain all gameplay steps and the first real display after entry. At the same pose, compare the figure drawn, absent and restored in both eyes. The test rejects a lost above-threshold figure pixel, reduced head signal, lost contrast pass or changed exposure, even when the number of visible frames is the same. Absence of a new loss does not make a previously invisible enemy visible. Check the saved JPGs against the unmasked live frames, not against a diagnostic redraw.
+
+## Replay the trolley catch and Staff room throw
+
+Job 472. See [the measurements and trial recipe](kit/mail/lead-1090-staff-throw.md). Use the pinned build, not the private preview. Keep the installed game at 9d2caa9b20aa6c71c167d696d1d42a7a837d1bb1. Use Node 20, the original Chromium, IWER, current GPU policy for matching comparisons, working darkness 3 and an exclusive browser slot. Check the reference hashes and free space before running anything. The source tree must be clean. Use new empty recording directories, never overwrite the originals. Stage only test records, not trial code.
+
+### Check the late entry
+
+Use the unmodified [R615 late-retry recording](#check-the-right-glove-at-the-trolley-in-both-eyes). Only the eight additional display calls change. These commands read existing captures. A nonzero strict result is an actual failure. Run inspection separately so the failure remains visible.
+
+```sh
+L=tools/lib
+W=out/work
+CONTROL=$W/right470-late-retry
+CATCH=$W/CATCH472
+node "$L/trolley-catch.mjs" plan "$CONTROL"
+node "$L/trolley-catch.mjs" read "$CONTROL" "$CATCH"    # strict; fails on packet 136
+node "$L/trolley-catch.mjs" inspect "$CONTROL" "$CATCH" # diagnosis, not acceptance
+```
+
+For a new recording, use `node "$L/trolley-catch.mjs" record "$CONTROL" "$UNUSED"` with a fresh path and more than 2,125,824 KiB free. The strict comparison runs after saving. Preserve the directory even on a failure. Point the independent read and inspect commands at that same new directory. Compare both live eyes, separate actor-omitted draws and the restored pair. Track the head projection, strong-pixel mask and contrast grid independently of the view. Do not alter the camera.
+
+### Check the Staff room in both hands
+
+Use the retained R597 tree at 9e66da0cf1b5fa1e9407ccdf0039286593749f28 for its office-only hand model check. The trial root is an isolated tree of c4900d1e19d9d3bb5fc2910de51d91bdb4fa08fb, with the parent and file identities in [the handoff](kit/mail/lead-1090-staff-throw.md#reproducing-the-mug-trial). The hash checks require the actual Git objects. They do not accept a new commit with the same subject.
+
+```sh
+TRIAL=$W/trial472
+GAME=c4900d1e19d9d3bb5fc2910de51d91bdb4fa08fb
+R597=$W/shared455
+PREFIX=$W/staff472
+node "$L/staff-build.mjs" "$TRIAL" "$GAME"
+for SIDE in left right; do
+  node "$L/staff-walk.mjs" read old "$SIDE" "$PREFIX-old-$SIDE"
+  node "$L/staff-walk.mjs" read new "$SIDE" "$PREFIX-new-$SIDE" "$TRIAL" "$GAME"
+done
+node "$L/staff-check.mjs" inspect "$R597" "$TRIAL" "$GAME" "$PREFIX"
+node "$L/staff-check.mjs" strict "$R597" "$TRIAL" "$GAME" "$PREFIX" # expected intersection
+node "$L/staff-stills.mjs" "$CATCH" "$PREFIX" read "$W/proof382"
+```
+
+For a fresh set change the prefix and use `record` instead of `read` for the four walk commands, one at a time. A new composite takes `write` and a fresh directory. Do not use any earlier picture number for a new delivery. The control and candidate must share their seed, input and matching package receipts. A mismatch in the first display of a turn is not evidence that the player moved. Compare the rendered transform to the interpolated display position, and the physics point to the matching simulation step.
+
+### Separate contact from the distraction
+
+These are Node replays of the body and night with the real models. The Staff room flight is tested against all 1,414 triangles, first without and then with an optional isolated three-file overlay. The loader maps only the chosen placement list and the test copies of body.js, things.js and copies.js. It starts with no models, then requires the fitted copies, including the office mugs and dock jar. A control run expects the existing collision. It must fail if the invalid pose disappears without an explanation.
+
+```sh
+M=$L/staff-impact.mjs
+B=$W/r619-incoming472/combo
+C=$W/r619-incoming472/rebound
+node "$M" "$PREFIX" old .
+node "$M" "$PREFIX" new "$TRIAL"
+node "$M" "$PREFIX" old . "$B"
+node "$M" "$PREFIX" new "$TRIAL" "$B"
+node "$M" "$PREFIX" old . --routes
+node "$M" "$PREFIX" new "$TRIAL" "$B" --routes  # expected changed office landing
+node "$M" "$PREFIX" old . --study
+node "$M" "$PREFIX" new "$TRIAL" "$B" --study
+node "$M" --compare "$W/checks472-studyControl.out" "$W/checks472-studyB.out"
+node "$M" "$PREFIX" old . "$C"
+node "$M" "$PREFIX" new "$TRIAL" "$C"
+node "$M" "$PREFIX" new "$TRIAL" "$C" --routes  # expected changed office landing
+node "$M" "$PREFIX" new "$TRIAL" "$C" --study
+node "$M" --compare "$W/checks472-studyControl.out" "$W/checks472-studyC.out"
+```
+
+The isolated overlays are local test inputs, not installed code. B uses Night's maximum-radius patch on the installed game and Play's copyRadius implementation. C applies Night's separate-radius patch to the installed originals, not to B, and uses the same copyRadius file. Confirm the hashes in [the trial record](kit/mail/lead-1090-staff-throw.md#one-rebound-instead-of-an-early-stop). The reader recognises this exact C overlay. It requires a single return along the actual recorded velocity, no jump, no reversal after stopping and no further motion by the landing step. It still requires a dead stop for B.
+
+For fresh comparisons pass the full untruncated logs of the two study commands to `--compare`. It counts position changes separately. It requires the same timing, sounds heard by the creature, timing of the hide, decisions, pursuit, ending and complete dock digest. This comparison never supersedes `--routes`. A test of one launch does not certify all throws, corner glances, debris orientations, or headsets. Keep the original controls and do not update expected positions to match a failed candidate.
