@@ -10968,3 +10968,57 @@ For an existing capture, compare the rebuilt report with its original byte for b
 The night clock stops at the catch. Use the body step to locate the last running display, then the headset clock for the catch. The pictures sample every step from contact through step 12; sampling outside this interval has gaps. No frame-rate, duration of continuous visibility, comfort, eye-tracking or recognition claim. The measuring code separates the actor base, the head joint, the projected head area and the effect of omitting a rig. The last two need not agree. The light target is a point ten metres down a ray, not the creature's head position. Check its direction from the light, not its distance to the head.
 
 Use `dark` and `shoulder` in that order after `west late` in the next comparison. The trolley and open-hand controls have their own end conditions. Never turn a missing inside view into an invented picture, or treat survival at the end of a short capture as reaching dawn.
+
+## Replay the look back and the trolley
+
+Job 476. See [what the guard sees](kit/mail/lead-1094-look-back.md). Node 20, locked dependencies, IWER 2.9.2, Chromium on the original software renderer. Use separate clean checkouts with enough room and no active reader or writer. Follow [the original recording rules](#replay-the-last-stride). Every `record` needs a fresh output directory, a monitored exclusive `xrPass` slot and a new browser. Never run two together. A catch ends the night clock, not the display clock. A surviving sample through 309.75 s is not a win.
+
+### Original game
+
+These twelve inputs are for 9d2caa9b20aa6c71c167d696d1d42a7a837d1bb1, not for the version with the neck lift. Run the checks with the tools in this records commit and the runtime files, public assets and seven-character game stamp of 9d2caa9b20aa6c71c167d696d1d42a7a837d1bb1. The older package verifier also checks Git ancestry and the complete asset list. Work in a separate copy at that game commit with the later `tools/lib/between-*.mjs` test files available. Do not modify the running build or loosen a commit check. Use new output names every time.
+
+```sh
+L=tools/lib
+W=out/work
+P=$W/sprint-new
+H=$W/cover-new
+R=$W/sprint-new.json
+S=$W/cover-new.json
+node "$L/between-live.mjs" plan
+# Run each as its own xrPass job. Replace MODE with the name from the plan.
+# west, late, dark, shoulder:
+node "$L/between-live.mjs" record MODE "$P-MODE"
+# early, edge, shelter, open, four, five, four-open, five-open:
+node "$L/between-live.mjs" record MODE "$H-MODE"
+```
+
+Use the full set of originals, not just images transcribed into a sheet. Then run the following checks in order. The reports recompile the old game and compare to unmarked controller rehearsals. `between-turn` checks the pose for every packet of the turn, not just the displayed samples. `between-cover` compares the last footfall and the distance to the hide before the Listener moves. Test renders omit only one actor at a time and must recover the submitted display.
+
+```sh
+node "$L/between-report.mjs" "$P" "$R" west late dark shoulder
+node "$L/between-aim.mjs" "$P" "$R"
+node "$L/between-turn.mjs" "$P" "$R"
+node "$L/between-cover.mjs" "$H" "$S"
+node "$L/between-choices.mjs" "$P" "$R" "$H" "$S" write "$W/choices-new"
+node "$L/between-choices.mjs" "$P" "$R" "$H" "$S" read "$W/choices-new"
+```
+
+For the retained evidence on this machine use `P=out/work/t9-475`, `H=out/work/h9-476`, `R=out/work/corridor476.json` and `S=out/work/cover476.json`. Only read existing reports. Some trolley visits retain their full captures with the original recorder. The local subset contains the compressed observations and selected lossless pairs. The local proof check uses the saved audit and eye records, not another full capture. Neither a new host nor a different compression stream should be assumed byte-identical.
+
+### New game
+
+Verify the two-parent game in a clean checkout of eba1dbeda718f15ee782dd6705612d5aa6355940 with this records commit's `tools/lib/between-build.mjs` available. This checks the exact single game path against both parents and rebuilds the 132-file package in memory. It is not a deployment. Use the pinned game checkout, not the later documentation commit, for the build stamp.
+
+```sh
+G=eba1dbeda718f15ee782dd6705612d5aa6355940
+node "$L/between-build.mjs" "$PWD" "$G"
+```
+
+MEASURED: package 26be88b01e9b0c8a9be33d45c35907cfdb9a79d557fdaf835a8360e9a3e85431. The three comparison runs used the changed module with the original game stamp. Reproduce that package from the merge by substituting only the seven-character stamp in the compiled script and the resulting script name in the HTML in memory. Compare both hashes, the sorted manifest and every other file. Use the preserved trial pin and observations for the next commands. They are local build evidence, not public assets or executable code. Keep these paths read-only, and use new names for any new output.
+
+```sh
+node "$L/between-build.mjs" "$PWD" "$G" "$W/crane476/pin.json"
+node "$L/between-crane.mjs" "$P" "$R" "$W/crane476" read "$W/proof386B"
+```
+
+The comparison checks packet order, input, observer pose, rule events, sound requests, result and each saved image signature. It independently decodes six original stereo pairs from the changed game and a matching earlier pair. A frame touching an edge is not fully inside it. Off-camera is not occlusion. The script checks the original JPEG bytes, not a delivery copy with added provenance. Never republish an old picture number.
