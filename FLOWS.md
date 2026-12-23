@@ -10122,3 +10122,39 @@ node "$L/passage-stills.mjs" "$P" read out/work/proof368
 For a new recording, use the exclusive renderer slot with an active lead PID and an xrPass job ID. Run `node tools/lib/passage-live.mjs MODE out/work/NEW-MODE` once per mode in the order crate, lean, cross, stay. Use a fresh prefix each time a set is recorded. Keep Chromium 159.0.8154.6, IWER 2.9.2 and the same renderer for comparisons. Read the saved RGB and controls back before using `write` with a new picture directory. Only the first draw at each sample is player-facing. The omission and restoration at the same instant are tests, not footage. Do not compare JPEG blocks, substitute other camera positions or report a change to lighting from this check.
 
 The [next playable step](kit/mail/lead-1076-sightlines.md#next-playable-step) needs a new, isolated comparison. Neither geometry probe renders a changed frame. Keep the game and its original room hash intact.
+
+## Replay the crate slat and the scaffold turn
+
+R601. [Results, pictures and limits](kit/mail/lead-1077-thin-slat.md). In the compiled night, walk from the office, take the crate edge with the left glove and pull. Look straight out and then repeat with the tracked head lowered and forward. Check the Statue's approach, closest sampled pass and departure in each eye. Compare the same two walks with only a different room response. Separately turn the head inside the scaffold without rotating the opening. Finally face the crate from the court and compare the front, the floor and the foot of the crate with the flashlight off and on.
+
+Use the game files at 5f2dfc410eb895698785cab0af681222b18d7a36 with these tools, dependencies and full history. First check the prior [crate and scaffold recordings](#replay-the-court-patrols). The repository does not contain the local recording folders. These rehearsals use no browser and change no game file:
+
+```sh
+L=tools/lib
+python3 "$L/slat-source.py"
+node "$L/scaffold-scan.mjs" plan
+node "$L/slat-outside.mjs" plan
+```
+
+The original room must match c1ee5ed36d6290d5d8bfa89eb3e1c2d6131a0590d72fc3481c70626ca39d7837. The in-memory trial must match 55bcfe6bc341b2dbabb6f3859715bc76a1fdc6a7d9e68d68c88029f9129bb56c. The optional `--diff` argument to the Python command prints the separate proposal for the room generator. It does not apply it. Do not replace the installed room or rebuild the light maps to run a comparison.
+
+To read the recordings from job 459, keep the folders read-only and check them in sequence. P is the original prefix, S the thin slat, T the original scaffold with a tracked turn, and E the exterior pair. The readers use unlabelled stereo captures and the matching visits, not JPEGs. A changed world position, control input, actor, timing or eye projection invalidates an A/B comparison. Compare corresponding views, never one eye from a different time.
+
+```sh
+P=out/work/passage458
+S=out/work/slat459
+T=out/work/turn459-look
+E=out/work/outside459
+node "$L/slat-check.mjs" "$P" "$S"
+node "$L/slat-grip.mjs" "$P" "$S"
+node "$L/slat-light.mjs" "$P" "$S"
+node "$L/slat-pane.mjs" "$P" "$S"
+node "$L/scaffold-field.mjs" "$P-cross"
+node "$L/scaffold-scan.mjs" read "$T" "$P-cross"
+node "$L/slat-floor.mjs" "$E-stock" "$E-trial"
+node "$L/slat-stills.mjs" "$P" "$S" "$E" "$T" read out/work/proof369
+```
+
+To make fresh visits, use new output names under out/work and the exclusive renderer slot, one xrPass job at a time, under the free-space guard. In order, use `slat-live.mjs crate NEW-crate`, `slat-live.mjs lean NEW-lean`, `scaffold-scan.mjs live NEW-turn`, `slat-outside.mjs stock NEW-stock`, then `slat-outside.mjs trial NEW-trial` with Node from the project root and the tools/lib prefix. Use a separate new prefix for each pair. The final argument in each case is the full fresh folder path. Do not overwrite evidence. If making plates, use write with a fresh destination, then read against the same recordings.
+
+The mask-only draws are diagnostic controls, not player frames. Demand a byte-identical restored drawing at the sample. Check both eye grids independently and report where the test still fails. A changed pixel inside a projected head region does not prove the player can recognise a face. The room copy still has the original baked shadows. See the [next playable step](kit/mail/lead-1077-thin-slat.md#next-playable-step).
