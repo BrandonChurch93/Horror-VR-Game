@@ -10158,3 +10158,49 @@ node "$L/slat-stills.mjs" "$P" "$S" "$E" "$T" read out/work/proof369
 To make fresh visits, use new output names under out/work and the exclusive renderer slot, one xrPass job at a time, under the free-space guard. In order, use `slat-live.mjs crate NEW-crate`, `slat-live.mjs lean NEW-lean`, `scaffold-scan.mjs live NEW-turn`, `slat-outside.mjs stock NEW-stock`, then `slat-outside.mjs trial NEW-trial` with Node from the project root and the tools/lib prefix. Use a separate new prefix for each pair. The final argument in each case is the full fresh folder path. Do not overwrite evidence. If making plates, use write with a fresh destination, then read against the same recordings.
 
 The mask-only draws are diagnostic controls, not player frames. Demand a byte-identical restored drawing at the sample. Check both eye grids independently and report where the test still fails. A changed pixel inside a projected head region does not prove the player can recognise a face. The room copy still has the original baked shadows. See the [next playable step](kit/mail/lead-1077-thin-slat.md#next-playable-step).
+
+## Replay the crate opening and the exit
+
+R602. [Results and pictures](kit/mail/lead-1078-crate-exit.md). Start a normal first night on seed 29. Switch the light off, walk by stick from the Security office to the crate the bronze came in and take the left grip. Pull to 199 mm, then past 200 mm. Watch the Statue on patrol without turning to follow it. Repeat with the head down 190 mm and forward 185 mm. In a separate visit, stand still through the closest sample, wait four seconds, look down at the inside edge, squeeze again and push. Release, let the view come back and walk forward for half a second. Do not steer or reposition the creature.
+
+The two versions both use the [thin slat](#replay-the-crate-slat-and-the-scaffold-turn) and the old baked lighting. Only the front of the H14 hiding view changes. The top of the fully clear part moves up to the underside of the upper board. The wood, viewing position, left and right projections, lower edge, side edges, soft transition, dimming and grip target are the same. This is a local test, not the installed room.
+
+Use the recorded game 5f2dfc410eb895698785cab0af681222b18d7a36 with the current test tools and full history. From the repository root, run separately under the project job guard. These checks need no headset, game writes or bake:
+
+```sh
+L=tools/lib
+node "$L/lintel-source.mjs"
+node "$L/lintel-live.mjs" pin
+node "$L/lintel-room.mjs"
+node "$L/lintel-exit.mjs" plan
+node "$L/lintel-desktop.mjs" plan
+node "$L/trolley-pass.mjs"
+node "$L/trolley-pass-play.mjs" windows
+```
+
+For the recorded comparisons, keep the saved folders read-only. The readers need the original lossless samples, observations and compressed visits under out/work, not just the JPGs. S names the two R601 controls. T is the new prefix, not the name of a single file. Read standing first, then both poses. Each paired test holds the route and the actor fixed between versions, not between different poses.
+
+```sh
+S=out/work/slat459
+T=out/work/lintel460
+node "$L/lintel-check.mjs" "$S" "$T" crate
+node "$L/lintel-check.mjs" "$S" "$T"
+node "$L/lintel-signal.mjs" "$S" "$T" crate
+node "$L/lintel-signal.mjs" "$S" "$T" lean
+node "$L/lintel-grip.mjs" "$S" "$T"
+node "$L/lintel-departure.mjs" "$T" "$T-exit" "$T-control"
+node "$L/lintel-desktop.mjs" read "$T-desk"
+node "$L/lintel-stills.mjs" "$S" "$T" read out/work/proof370 "$T-exit"
+```
+
+To capture fresh trials use unused folders, one renderer at a time. Use Node with the tools/lib prefix. Run `lintel-live.mjs crate NEW-crate`, then `lintel-live.mjs lean NEW-lean` and `lintel-exit.mjs after NEW-exit` in separate xrPass slots. For a control exit use `lintel-exit.mjs before NEW-control`; supply the control path last to the departure reader. For the flat-screen comparison use `lintel-desktop.mjs capture NEW-desk` in a webDesk slot. NEW must be a fresh prefix directly under out/work. The earlier R601 controls are pinned by compressed-file hash. A new recording is not interchangeable with an old receipt. To prepare a new set of plates, use write with an unused destination and then read against that same destination.
+
+For each VR sample, compare the player drawing to a diagnostic draw without the Statue, then require an exact restoration at the same instant. Keep the two eye results separate. Neither a changed pixel nor an unobstructed ray proves a player can recognise the creature. Retain the failed waits in the rules test. A hunt starting as the guard gets out is not a successful escape, even when the recording ends before a catch.
+
+## Replay the close pass under the trolley
+
+R603. The [trolley inputs](tools/lib/trolley-pass.mjs) are separate from the crate trial. From the title, start seed 20, switch off the flashlight, wait 55 seconds in the Security office and walk to the Service corridor. Lower the head with the hand. Take the hem with the left grip, release and wait in cover. Repeat after 57 seconds instead. Both plans have exactly the same turns, walk, kneel and grip. The second plan takes two seconds from the idle tail. Do not click to sprint or crouch.
+
+Run the two trolley commands above in order. The first compares input packets. The [second](tools/lib/trolley-pass-play.mjs) checks each route against the hand, body and night code, including the three actors. Use the game with its matching navigation data, not a shortened night. The reader expects hiding at body step 4,876 and a pass at 85.5 s in the first route, hiding at 4,996 and a catch at 83.75 s in the second. It checks actual transitions rather than the requested inside labels. Compare the [observations](kit/mail/lead-1078-crate-exit.md#a-close-pass-under-the-trolley) before making any browser recording. These offline checks cannot tell whether the player sees the Lamplighter.
+
+Use the returned windows(plan) schedules for the compiled replay. They split only held inputs, preserve the first hidden displays at steps 4,878 and 4,998, and sample the nearest pass at 5,131 and the catch at 5,026. Do not request an extra display at 4,876 or 4,996: turning the view outward then changes two steps of body rotation. The windows check also runs those two bad schedules and verifies the difference. Match the full input hashes and histories before judging the images.
