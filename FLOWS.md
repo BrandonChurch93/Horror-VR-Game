@@ -11426,3 +11426,59 @@ node "$T-stills.mjs" "$W" read "$W/box-rebuilt"
 ```
 
 MEASURED: each JPEG has three 1280 × 640 eye pairs at native size with 60 pixels of caption per pair. The mask-off and mask-plus-Listener-off rows are labelled tests. No gain, crop, simulated camera or change to the player's controls was applied to the captured views.
+
+## Replay the sentry box corner
+
+Job 485, rough Phase 5. [R638](kit/mail/lead-1103-corner.md) adds a fixed low opening, not an enemy tracker. Use records 426 tools, two clean checkouts with history and the locked dependencies from [the shield replay](#replay-the-armour-hall-shield). OLD_ROOT is the shield game 6a0ad0c927c1725b3c53740dfbc6bdd35db3e224, NEW_ROOT is the two-parent game aaa0d36ef818790cbf2021077a472ed272863aca. Use a fresh out/work for reconstruction, never over any saved inputs. Run one payload at a time under the project's timed job and disk guards. The commands below are the payloads, not a substitute for the guards.
+
+The [previous visits](#replay-the-sentry-box-search) supply box484-search and box484-patrol with that OLD_ROOT. Their comparison directories are shield483-trial-knock and desk483-trial-knock. Keep the baseline game and camera scripts unchanged. A visit begins at the title. The controller replay advances the actual night but omits some unsampled canvas draws. It is not a speed test.
+
+```sh
+set -euo pipefail
+test -n "$OLD_ROOT" && test -n "$NEW_ROOT"
+W=out/work
+T=tools/lib/corner
+node "$T-shell.mjs" "$OLD_ROOT" "$NEW_ROOT"
+node "$T-views.mjs" plan
+node tools/lib/shield-build.mjs package "$OLD_ROOT" 6a0ad0c927c1725b3c53740dfbc6bdd35db3e224 | tee "$W/shield485.log"
+node "$T-build.mjs" package "$NEW_ROOT" aaa0d36ef818790cbf2021077a472ed272863aca compare "$OLD_ROOT" | tee "$W/corner485.log"
+sed -n 's/^Pinned package //p' "$W/shield485.log" > "$W/trial483.package"
+sed -n 's/^Pinned package //p' "$W/corner485.log" > "$W/trial485.package"
+```
+
+Expect 132 unchanged files, 134 files in each build. Baseline manifest 616ad9f76bb15e29f804f71509da652981449523e778e6286c487aeeb061701b, new manifest 46305a1ff498e4e3decb76602331bee981351aa0ea7235066789d4c5677ac46e. The only game files changed are [hiding geometry](src/xr/hide.js) and [its settings](src/xr/numbers.js). Of the 23 views, only H11 should differ on either profile.
+
+Use a separate exclusive xrPass slot for each record command, then a testDesk slot for the desktop command. The failed right-hand recording uses the left grip’s position on exit. Keep this failed reach under old-right. The old-mirror and right directories use the corrected right grip. The other control takes seed 19 to the later Statue pass with the tablet.
+
+```sh
+A="$W/trial483.package"
+B="$W/trial485.package"
+node "$T-build.mjs" record "$NEW_ROOT" "$B" search "$W/corner485-search"
+node "$T-build.mjs" record "$NEW_ROOT" "$B" patrol "$W/corner485-patrol"
+node "$T-views.mjs" record "$OLD_ROOT" "$A" miss "$W/corner485-old-right"
+node "$T-views.mjs" record "$OLD_ROOT" "$A" right "$W/corner485-old-mirror"
+node "$T-views.mjs" record "$NEW_ROOT" "$B" right "$W/corner485-right"
+node "$T-views.mjs" record "$OLD_ROOT" "$A" statue "$W/corner485-old-statue"
+node "$T-views.mjs" record "$NEW_ROOT" "$B" statue "$W/corner485-statue"
+node "$T-build.mjs" desktop "$NEW_ROOT" "$B" knock "$W/corner485-desk"
+```
+
+For recorded visits only, run these checks instead of recording again. They decode the original lossless frames and compare like omissions, not the labelled JPEGs. The pair check reports a possible 60 versus 62 canvas-call difference only on the second unsampled title input. No night observation, selected frame, control or event is skipped in that comparison. The desktop control compares even the audio counters, which can depend on wall pacing. Investigate a mismatch rather than relabelling a saved visit.
+
+```sh
+node "$T-pair.mjs" "$W" search patrol right statue desk
+node "$T-verify.mjs" "$W"
+```
+
+MEASURED on this game: the Listener contributes to both eyes at 47 and 47.25 s standing and leaning. At 47.5 s there is still no contribution with the box drawn. The test records this limitation so a later change is examined rather than treated as silently equivalent. An affected pixel inside the head projection does not establish recognition or headset legibility.
+
+For the original pictures only, use the previous T4 files under box484-cloud and shield483-stage plus [this call's receipt and normal frame](kit/mail/lead-1103-corner.md#cloud-frame) under corner485-cloud. The site inventory comes from [the exact merge](tools/lib/corner-stage.mjs). Build it only if reconstructing that inventory in an empty workspace; it shares static input files and cannot be a writable working copy. The [probe](tools/cloud/corner_probe.py) and [reader](tools/cloud/corner_result.py) need no further submission. Never compare a software frame to a T4 frame to count the figure.
+
+```sh
+node "$T-stage.mjs" "$NEW_ROOT" "$B" "$W/corner485-stage"
+node "$T-cloud.mjs" verify
+node "$T-stills.mjs" "$W" write "$W/proof395"
+node "$T-stills.mjs" "$W" read "$W/proof395"
+```
+
+Omit stage and write if those outputs already exist. The four JPGs have eleven labelled stereo rows. Ten show complete normal eyes, one enlarges a lower-right detail at 2×. No exposure change, scene substitution or synthetic camera.
