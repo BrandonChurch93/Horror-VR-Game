@@ -10787,3 +10787,75 @@ node "$M" --compare "$W/checks472-studyControl.out" "$W/checks472-studyC.out"
 The isolated overlays are local test inputs, not installed code. B uses Night's maximum-radius patch on the installed game and Play's copyRadius implementation. C applies Night's separate-radius patch to the installed originals, not to B, and uses the same copyRadius file. Confirm the hashes in [the trial record](kit/mail/lead-1090-staff-throw.md#one-rebound-instead-of-an-early-stop). The reader recognises this exact C overlay. It requires a single return along the actual recorded velocity, no jump, no reversal after stopping and no further motion by the landing step. It still requires a dead stop for B.
 
 For fresh comparisons pass the full untruncated logs of the two study commands to `--compare`. It counts position changes separately. It requires the same timing, sounds heard by the creature, timing of the hide, decisions, pursuit, ending and complete dock digest. This comparison never supersedes `--routes`. A test of one launch does not certify all throws, corner glances, debris orientations, or headsets. Keep the original controls and do not update expected positions to match a failed candidate.
+
+## Replay the Staff locker
+
+Job 473. [Route outcomes, eye counts, input and sound hashes](kit/mail/lead-1091-staff-locker.md). These checks compile the installed game 9d2caa9b20aa6c71c167d696d1d42a7a837d1bb1 in memory, require its 132-file package b1928a2277dcc17e1563feb9d27d9d27fbadd78f14803775f7f994f354723536, then replay the saved rule inputs and read both eye buffers from disk. No server or device required for the read path. Use the project environment (Node 20, the locked dependencies and the existing ignored output directories). Work at the root of the build checkout with the installed source, asset and settings trees unchanged.
+
+### Check the saved walks
+
+Use the existing directories and report for a read-only comparison. One job at a time. Run the commands separately under the normal job monitor. The game manifest, controller plans, observer, script and browser versions, IWER, resource requests, simulation, event sequence, recorded sounds and restored pixels must agree. Early and single-visit modes are for diagnosis, not a complete result.
+
+```sh
+L=tools/lib
+W=out/work
+P=$W/h473
+S=$W/edge473-stock
+A=$W/edge473-aside
+R=$W/eight473.json
+node "$L/staff-head-check.mjs" "$P" one quiet
+node "$L/staff-head-check.mjs" "$P" early
+node "$L/staff-head-check.mjs" "$P" compare "$R"
+node "$L/staff-cover-stills.mjs" "$P" "$R" read "$W/proof383"
+node "$L/staff-edge-check.mjs" "$P-quiet" "$S" "$A"
+node "$L/staff-edge-board.mjs" "$S" "$A"
+```
+
+MEASURED: the eight-visit report, including the newline, has SHA-256 5f427fc1c5046750fa754bb2f94f9a9b5ecadf42942295d5df821402ebb26316. The R620 board record has SHA-256 8c1567f4982c07dafcbe5843a522e38936b198972dc365912281829ef8618d61. The reader compares the entire JSON, not just a hash of the totals. The two extra R621 walks compare each gesture and the game state to the R620 carry. A successful read reproduces the existing faults; it does not pass the glove or the changed layout. Check the two separate flags at the end of each exit read. The handle clears in the centred trial, but both report the gloves are not visible and clear throughout. The board reader compares placements and one recorded left-trigger texture; it does not test rendered views at yaw.
+
+### Make new local recordings
+
+Plan first. The body survey is a way to choose test times, not evidence of a rendered sighting. The local trial uses the two proposed lines from VR 522 in memory. It must leave the active file unchanged and reproduce settings SHA-256 aed5d399e514080f383d62f8fa14659f434d9e5898a392d07a88c18455313483. A different manifest is expected only for the trial.
+
+```sh
+node "$L/staff-escape.mjs"
+node "$L/staff-survey.mjs" scout
+node "$L/staff-listen-live.mjs" plan
+node "$L/staff-head-live.mjs" plan
+node "$L/staff-edge-trial.mjs" pin
+node "$L/staff-edge-trial.mjs" compile
+```
+
+Use the same renderer for direct pixel comparisons. The capture path needs Chromium 159.0.8154.6, ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), IWER 2.9.2, and a real exclusive recording slot for each command. The monitor must own out/work/slot.lock and log a separate job ID with the job number followed by xrStaff and a distinct alphanumeric suffix. Do not fake a lock. Start only with more than 2,125,824 KiB free per recording on this machine; keep the reserve and time limit active. Keep the GPU policy in [addendum 02](kit/addenda/02-cloud-gpu.md). No deployment or speed test.
+
+Set new, unused, lower-case names directly under out/work. Never replace the previous recordings. These are the inner commands for ten separate browser jobs. Every one starts from the title with both controllers, not a saved world state.
+
+```sh
+P=$W/locker-replay
+S=$W/locker-stock
+A=$W/locker-aside
+R=$W/locker-report.json
+node "$L/staff-listen-live.mjs" record quiet "$P-quiet"
+node "$L/staff-listen-live.mjs" record throw "$P-throw"
+node "$L/staff-listen-live.mjs" record dash "$P-dash"
+node "$L/staff-listen-live.mjs" record scatter "$P-scatter"
+node "$L/staff-head-live.mjs" record slats "$P-slats"
+node "$L/staff-listen-live.mjs" record lit "$P-lit"
+node "$L/staff-listen-live.mjs" record late "$P-late"
+node "$L/staff-head-live.mjs" record cross "$P-cross"
+node "$L/staff-edge-live.mjs" record "$S"
+node "$L/staff-edge-trial.mjs" record "$A"
+```
+
+Then verify. Report mode writes exclusively, after verifying all eight walks. Compare mode recomputes the report and rejects a single differing byte. A new capture directory or recording can have a different compressed identity. Compare within the new set; do not point fresh recordings at a sealed report. Keep derivative pictures local; these commands reproduce the original numbered boards, not a new delivery.
+
+```sh
+node "$L/staff-head-check.mjs" "$P" report "$R"
+node "$L/staff-head-check.mjs" "$P" compare "$R"
+node "$L/staff-edge-check.mjs" "$P-quiet" "$S" "$A"
+node "$L/staff-edge-board.mjs" "$S" "$A"
+node "$L/staff-cover-stills.mjs" "$P" "$R" write "$W/locker-boards"
+node "$L/staff-cover-stills.mjs" "$P" "$R" read "$W/locker-boards"
+```
+
+Keep all three negative controls: the sprint catch on the hide update, the catch after the throw on the last memory update, and the missing first glove. The relevant next comparison is [R622](kit/mail/lead-1091-staff-locker.md#next-playable-step), from the same title-to-table inputs.
