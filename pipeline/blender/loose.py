@@ -382,6 +382,119 @@ def gauntlet(R):
         raise SystemExit('loose.py: the gauntlet does not fill the pail\'s box %s; its own is %s' % (GAUNTLET_BOX, box))
 
 
+# The shield of N17 (request R636; the lead's mails 1101 and 11:13 of Dec 23). What the numbers below are fitted to:
+#   the place: the map's noise maker N17, the Armour hall, (6.7, 14.1), on the floor, turned 79 degrees by _stand();
+#   the wall: the hall's north wall, whose face is MAP['wall'] inside the room's line (z 13.150), and its skirt, which the
+#   room's owner gave on Dec 23 (mail of 11:10): out to z 13.210 up to y 0.26, then 13.195 at 0.30, 13.170 at 0.32 and
+#   the wall's own face from 0.34 up.
+SHIELD_LEAN = 0.775727     # how far the shield leans back from upright onto the wall (radians, about its own depth z)
+SHIELD_FOOT = (0.0, 0.018)             # where the frame of the shield starts (x, y), so that its lowest point is the foot point (0, 0, 0)
+SHIELD_FALL = (2.305362, 0.030041)     # fallen (src/game/things.js): turned T about its own depth z and lifted H, it lies on the floor
+SHIELD_SKIRT = ((0.26, 0.060), (0.30, 0.045), (0.32, 0.020), (0.34, 0.0))     # (up to this height, this far out of the wall's face)
+
+
+def shield(R):
+    """A ROUGH shape (request R636; the lead's mails 1101 and 11:13 of Dec 23): the shield that leans on the wall of
+    the Armour hall (N17), which stood there as a pail. A kind of its own with that one place; it is not thrown.
+    A long kite shield of the eleventh century's kind, 1.35 m from its point to the top of its round head and 0.66 m
+    across: an iron face in strips laid across over boards, a rolled iron rim all the way round with a knob at the
+    point, a boss in the middle of the round head on an iron band across, a pointed stud at either end of that band,
+    an iron band down the middle from the head to near the point with rivets along it, and pins inside the rim. Its
+    back is honest: the boards, two battens across, a strap for the arm and one for the hand.
+    Its front faces -x (the room), its back +x (the wall), and it LEANS, in the model: the lowest point of its point
+    is the foot point (0, 0, 0), where the map has the thing, and the top of its rim lies against the wall's face,
+    0.95 m away. The wall is 11 degrees off square to the thing's turn, so one side of the round head touches.
+    Fallen, the night turns it SHIELD_FALL[0] about its own depth and lifts it SHIELD_FALL[1]: it goes over into the
+    room and lies face down, back up, on four points (the knob at its point, the boss and the two studs), with its
+    point where it stood. The foot of this function stops the build if it does not touch the wall and the floor
+    standing, cuts the wall or its skirt, or does not lie on those four points fallen.
+    Four parts, all surfaces that are here already: metal, boards, wood (the battens) and print (the straps). No new
+    surface, no new picture. The shape is this file's own; nothing is copied from a model."""
+    lathe, tube, obox, ball = R['lathe'], R['tube'], R['obox'], R['ball']
+    m, b, w, d = 'shield__metal', 'shield__boards', 'shield__wood', 'shield__print'
+    L, (x0, y0) = SHIELD_LEAN, SHIELD_FOOT
+    DV, DU, DN = (math.sin(L), math.cos(L), 0.0), AZ, (math.cos(L), -math.sin(L), 0.0)    # up the shield, across it, out of its back
+    P = lambda u, v, n: (x0 + v * DV[0] + n * DN[0], y0 + v * DV[1] + n * DN[1], u)       # a point of the shield: across, up, out of the back
+    FR = (-DN[0], -DN[1], 0.0)                                                             # out of its front
+    LONG, RT = 1.35, 0.33
+    V1 = LONG - RT                                                                         # the middle of the round head
+    hw = lambda v: RT * (1.0 - (1.0 - v / V1) ** 1.6) if v < V1 else math.sqrt(max(RT * RT - (v - V1) ** 2, 0.0))    # half its width at a height
+    # the body below the head: 28 strips across, iron in front (6 mm) and boards behind (14 mm); a strip is as wide as the
+    # shield is at its middle, and the steps at its ends (9 mm at most) are inside the rim
+    n_strips, v_lo = 28, 0.012
+    hs = (V1 - v_lo) / n_strips / 2.0
+    for i in range(n_strips):
+        v = v_lo + (2 * i + 1) * hs
+        obox(m, P(0.0, v, -0.007), DV, DU, DN, hs, hw(v), 0.003)
+        obox(b, P(0.0, v, 0.003), DV, DU, DN, hs, hw(v), 0.007)
+    # the round head: a disc of iron and one of boards, 1 mm inside the strips' faces where it runs down behind them;
+    # the line where the strips end is under the band in front and under the batten behind
+    lathe(m, P(0.0, V1, 0.0), DN, [(0.0, -0.009), (RT, -0.009), (RT, -0.004), (0.0, -0.004)], 24)
+    lathe(b, P(0.0, V1, 0.0), DN, [(0.0, -0.004), (RT, -0.004), (RT, 0.009), (0.0, 0.009)], 24)
+    # the rim: a rolled edge of iron all the way round, from the point up one side, over the head and down the other
+    edge = [(hw(V1 * k / 14.0), V1 * k / 14.0) for k in range(15)] + [(RT * math.cos(math.pi * k / 20.0), V1 + RT * math.sin(math.pi * k / 20.0)) for k in range(1, 20)] \
+        + [(-hw(V1 * k / 14.0), V1 * k / 14.0) for k in range(14, -1, -1)]
+    for (u1, v1), (u2, v2) in zip(edge, edge[1:]):
+        k = 0.004 / math.hypot(u2 - u1, v2 - v1)                                           # each length runs 4 mm into the next
+        tube(m, P(u1 - k * (u2 - u1), v1 - k * (v2 - v1), 0.0), P(u2 + k * (u2 - u1), v2 + k * (v2 - v1), 0.0), 0.013, 6)
+    ball(m, P(0.0, 0.0, 0.0), 0.018, 8, 4)                                                 # the knob at the point: what it stands on
+    # the band across the head, the boss on it and a pointed stud at either end: the three stand equally far out of the face
+    obox(m, P(0.0, V1, -0.012), DV, DU, DN, 0.026, RT - 0.022, 0.002)
+    lathe(m, P(0.0, V1, -0.014), FR, [(0.085, -0.004), (0.085, 0.004), (0.064, 0.007), (0.059, 0.021), (0.046, 0.034), (0.026, 0.043), (0.0, 0.046)], 12)
+    for s in (-1, 1):
+        lathe(m, P(s * 0.245, V1, -0.014), FR, [(0.024, 0.0), (0.022, 0.016), (0.013, 0.036), (0.0, 0.046)], 8)
+    # the band down the middle, below the boss and above it, and its rivets
+    obox(m, P(0.0, 0.52, -0.012), DV, DU, DN, 0.42, 0.020, 0.002)
+    obox(m, P(0.0, V1 + 0.195, -0.012), DV, DU, DN, 0.115, 0.020, 0.002)
+    for v in (0.16, 0.30, 0.44, 0.58, 0.72, 0.86, V1 + 0.13, V1 + 0.26):
+        _stud(R, m, P(0.0, v, -0.014), FR, 0.007)
+    for s in (-1, 1):                                                                      # the rivets of the band across
+        for u in (0.115, 0.175):
+            _stud(R, m, P(s * u, V1, -0.014), FR, 0.006)
+    # the pins inside the rim: up both sides and round the head
+    for k in range(3, 14):
+        v = V1 * k / 14.0
+        for s in (-1, 1):
+            _stud(R, m, P(s * (hw(v) - 0.038), v, -0.010), FR, 0.006)
+    for k in range(1, 10):
+        t = math.pi * k / 10.0
+        _stud(R, m, P((RT - 0.038) * math.cos(t), V1 + (RT - 0.038) * math.sin(t), -0.009), FR, 0.006)
+    # the back: two battens across the boards, a strap for the arm and one for the hand
+    obox(w, P(0.0, V1, 0.018), DV, DU, DN, 0.030, RT - 0.030, 0.008)
+    obox(w, P(0.0, 0.46, 0.018), DV, DU, DN, 0.030, hw(0.46) - 0.030, 0.008)
+    for uc, hu, rise in ((-0.115, 0.062, 0.042), (0.125, 0.048, 0.034)):
+        obox(d, P(uc, 0.80, 0.010 + rise), DV, DU, DN, 0.020, hu, 0.002)
+        for s in (-1, 1):
+            obox(d, P(uc + s * hu, 0.80, 0.010 + rise / 2.0), DV, DU, DN, 0.020, 0.002, rise / 2.0 + 0.002)
+    _shield_fits(R)
+
+
+def _shield_fits(R):
+    """Stops the build unless the shield stands and lies as its notes say, measured on the points that were built and
+    with the game's own turns (src/world/copies.js: a copy is turned about y by its place's turn, then about its own
+    depth z by the tip; src/game/things.js: fallen, it is tipped and lifted)."""
+    every = [q for p in R['S'].parts.values() for q in p['v']]
+    pl = [q for q in _stand('clang') if q['code'] in _SHIELD][0]
+    wall = min(q[1] for r in MAP['rooms'] if r['id'] == pl['room'] for q in r['rects']) + MAP['wall']       # the face of the room's north wall
+    c, s = math.cos(math.radians(pl['rot'])), math.sin(math.radians(pl['rot']))
+    off = [(pl['z'] - q[0] * s + q[2] * c - wall, q[1]) for q in every]                 # how far each point is out of the wall's face, and how high
+    near = min(off)
+    low = min(every, key=lambda q: q[1])
+    if not 0.0 <= near[0] <= 0.001 or near[1] <= SHIELD_SKIRT[-1][0] + 0.05:
+        raise SystemExit('loose.py: the shield does not lie against the wall above its skirt: nearest %.5f m out at %.4f m up' % near)
+    if any(g < [o for h, o in SHIELD_SKIRT if y <= h][0] for g, y in off if y <= SHIELD_SKIRT[-1][0]):
+        raise SystemExit('loose.py: the shield cuts the wall\'s skirt')
+    if abs(low[1]) > 5e-5 or abs(low[0]) > 5e-5 or abs(low[2]) > 0.002 or pl['y'] != 0.0:
+        raise SystemExit('loose.py: the shield\'s lowest point is not its foot point on the floor: %r' % (low,))
+    T, H = SHIELD_FALL
+    lie = [(q[0] * math.sin(T) + q[1] * math.cos(T) + H, q[0] * math.cos(T) - q[1] * math.sin(T), q[2]) for q in every]       # fallen: how high, how far along, how far across
+    on = [q for q in lie if q[0] < 0.0005]                                              # what lies on the floor
+    if min(lie)[0] < -0.0001 or not (any(abs(q[1]) < 0.05 for q in on) and any(q[1] < -0.9 and q[2] < -0.2 for q in on)
+                                     and any(q[1] < -0.9 and q[2] > 0.2 for q in on) and any(q[1] < -0.9 and abs(q[2]) < 0.05 for q in on)):
+        raise SystemExit('loose.py: the fallen shield does not lie on its point, its boss and its two studs: lowest %.5f m, on the floor %r'
+                         % (min(lie)[0], sorted({(round(q[1], 2), round(q[2], 2)) for q in on})))
+
+
 def leaf(R):
     """One leaf of a pair of fire doors, 0.675 m wide, 2.10 m high and 4.4 cm thick, the same on both faces: a frame
     of dark steel (two stiles of 8 cm, a head rail of 10 cm, a foot rail of 14 cm) round one sheet of glass that
@@ -441,6 +554,10 @@ _MUGS = ('N31',)
 # pail. It stands where the pail stood, turned as it was.
 _GAUNTLET = ('N16',)
 
+# A ROUGH shape (R636; mails 1101 and 11:13 of Dec 23): the thing of the kind clang that is the shield, a kind of its own,
+# and no pail. It stands where the pail stood, turned as it was, and leans on the wall there.
+_SHIELD = ('N17',)
+
 
 def _one(code, rot):
     """The one place of a thing that is one of a kind: where the map has that noise maker, on what it stands on."""
@@ -483,7 +600,7 @@ def _hang():
 LOOSE = [
     {'name': 'clatter', 'make': clatter, 'copies': True, 'place': _stand('clatter')},
     {'name': 'shatter', 'make': shatter, 'copies': True, 'place': [pl for pl in _stand('shatter') if pl['code'] not in _MUGS]},
-    {'name': 'clang', 'make': clang, 'copies': True, 'place': [pl for pl in _stand('clang') if pl['code'] not in _GAUNTLET]},
+    {'name': 'clang', 'make': clang, 'copies': True, 'place': [pl for pl in _stand('clang') if pl['code'] not in _GAUNTLET + _SHIELD]},
     {'name': 'leaf', 'make': leaf, 'copies': True, 'foot': 'hinge', 'place': _hang()},
     # the two lures, each a body by name; both stand against a north wall with their front to the room (+z)
     {'name': 'radio', 'make': radio, 'place': _one('N8', 0.0)},
@@ -511,6 +628,9 @@ LOOSE = [
     # A ROUGH shape (R629 and R630; mail 1098): the gauntlet, a kind of its own with one place. Last of the list, so that
     # every shape above keeps its number, and with it its file byte for byte
     {'name': 'gauntlet', 'make': gauntlet, 'copies': True, 'place': [pl for pl in _stand('clang') if pl['code'] in _GAUNTLET]},
+    # A ROUGH shape (R636; mails 1101 and 11:13 of Dec 23): the shield, a kind of its own with one place. Last of the
+    # list, so that every shape above keeps its number, and with it its file byte for byte
+    {'name': 'shield', 'make': shield, 'copies': True, 'place': [pl for pl in _stand('clang') if pl['code'] in _SHIELD]},
 ]
 
 # one owner a code (R596): a thing stands in one kind only, and what is left of it in one kind only. A door's two
@@ -521,6 +641,7 @@ if len(_codes) != len(set(_codes)) or sorted(pl['code'] for e in LOOSE if e['nam
         or [pl['code'] for e in LOOSE if e['name'] == 'mugs_broken' for pl in e['place']] != [q + '/broken' for q in _MUGS] \
         or sorted(pl['code'] for e in LOOSE if e['name'] in ('shatter_broken', 'mugs_broken') for pl in e['place']) != sorted(pl['code'] + '/broken' for pl in _stand('shatter')):
     raise SystemExit('loose.py: a code stands in two kinds, or the jar and the mugs do not share out the things that shatter')
-if sorted(pl['code'] for e in LOOSE if e['name'] in ('clang', 'gauntlet') for pl in e['place']) != sorted(pl['code'] for pl in _stand('clang')) \
-        or [pl['code'] for e in LOOSE if e['name'] == 'gauntlet' for pl in e['place']] != list(_GAUNTLET):
-    raise SystemExit('loose.py: the pail and the gauntlet do not share out the things that clang')
+if sorted(pl['code'] for e in LOOSE if e['name'] in ('clang', 'gauntlet', 'shield') for pl in e['place']) != sorted(pl['code'] for pl in _stand('clang')) \
+        or [pl['code'] for e in LOOSE if e['name'] == 'gauntlet' for pl in e['place']] != list(_GAUNTLET) \
+        or [pl['code'] for e in LOOSE if e['name'] == 'shield' for pl in e['place']] != list(_SHIELD):
+    raise SystemExit('loose.py: the pail, the gauntlet and the shield do not share out the things that clang')
