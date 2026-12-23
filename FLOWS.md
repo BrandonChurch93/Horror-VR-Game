@@ -11606,3 +11606,37 @@ The first comparison uses the retained five-frame SwiftShader knock controls in 
 Keep the paired logs in the parent directory of each corresponding capture set. The motion check reopens all six visit.json.gz files and verifies both the compressed file and its 38-pose sequence against the recorded hashes. It compares each field to the geometry sweep. Positions at rest, rotation angles, every original pose and all miss controls must match exactly. Between the endpoints only, the lifting foot height or a nominally zero component of the rotation matrix may differ by at most Number.EPSILON in absolute value. The output records every difference with its step, field index, both values and absolute difference. No tolerance applies to inputs, event timing or within-renderer unchanged pixels.
 
 The T4 comparison requires exact old and new body records on each route. Separately, compare the 3,510 revised knock steps between browser versions. Verify each original hash first. Check raw controller rows, positions, events, rule beats, grip distances, hearing and both pose sequences exactly. The only permitted differences are in yaw, pitch, the rotated move and turn pairs, the horizontal beam coordinates and the first hand coordinate. For those fields alone the limit is two times Number.EPSILON times the larger absolute value, with a minimum scale of one. The report retains counts, first and last steps, maxima and a digest of every difference. This does not relax the old-versus-new test on either renderer.
+
+## Replay the halberd rack and tent escape
+
+R642 replaces the N15 pail with the low rack of three halberds. See [the run](kit/mail/lead-1107-rack.md#the-run) and [the close pass](kit/mail/lead-1107-rack.md#the-listener-outside-the-tent). The [N17 shield](kit/mail/lead-1106-fall.md#what-changed) is a separate object. No title skip, player warp, creature placement, forced hiding or scripted player is used in the input comparison.
+
+Run the QA tools in this checkout. Use separate clean game trees, their locked dependencies, the same Film inputs and the original game IDs. W is out/work. Set up trial488 at f55724f95555513ba1c508f62981f6d17125ea05 and trial489 at 3d66138f95b3646e369e3e799d1b26885cccee81. The intervening records parent 01d39f4eb4536a2ded7e613c17d0303b1a00c602 did not change the game inputs. Never build against a records ID in place of a game ID. Use an empty output location for a new test. Keep sealed copies read-only.
+
+```sh
+W=out/work
+node tools/lib/fall-build.mjs package "$W/trial488" f55724f95555513ba1c508f62981f6d17125ea05
+node tools/lib/rack-build.mjs package "$W/trial489" 3d66138f95b3646e369e3e799d1b26885cccee81 compare "$W/trial488"
+node tools/lib/rack-sweep.mjs "$W/trial489"
+node tools/lib/rack-live.mjs anchor
+```
+
+Keep the JSON after each Pinned package line in trial488.package and trial489.package. Expect f5a6c10fad762ae137ead6e0f4a331b3941d98238092e23ba7e413b3bd7726c1 and 42a6bdefa1c013350dcd1375a74e1acba20d83bf8d6a1ab96e2384450d7c25d7, 132 common files, a new HTML entry and script, and just one extra GLB. The [recipe](pipeline/blender/loose.py) runs from a separate clean tree with Blender 4.5.3: `blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1`. Compare the N15 output to 1f1fc073fa02620ec9faf1ff6d57ed2f10f9082afd5184efa1e95ac2bad68cf7. Do not replace the other props. The [room check](tools/lib/rack-sweep.mjs) tests both discrete poses against the floor and the remaining hall triangles. The game does not yet interpolate this prop's fall.
+
+The [seed 27 inputs](tools/lib/rack-route.mjs) start at the title, enter the Security office and use smooth stick movement. Recheck the original eight controller hashes before splitting packets for measurement. Expand them again and require the same value on every input step. Cross a 40 or 50 cm pass with a final left-hand pull of 199 or 201 mm and a still or backward stick. Do not move the hand farther on a short pull until the grip is released. Test the six backward steps only from 3001 through 3006. The two look-back runs must match their respective short paths through 2490. Never count them as attempts at hiding.
+
+The local software control is a single catch. Use its existing recording in rack489-trial-knock199back. To regenerate in a separate empty workspace with the pinned software browser and test harness, the recorder command is `node tools/lib/rack-live.mjs record trial knock199back out/work/rack489-trial-knock199back`. A terminal callback stops the night index before the increment. The 85 further steps belong to the lunge, not the night. Check both independently.
+
+For the [cloud run](kit/mail/lead-1107-rack.md#cloud-run), retain the original rack489-stage and rack489-cloud trees. Do not resubmit. The [stager](tools/lib/rack-stage.mjs) compiles both allowlisted manifests and hashes each program. The [probe](tools/cloud/rack_probe.py) verifies a WebGL2 pattern and a real two-eye frame at step 2442 before starting on each allocation. The first call was preempted after fourteen completed visits. The continuation checked the original receipt and files on the volume, reran only the hardware gate and completed the seven missing visits. The [reader](tools/cloud/rack_result.py) retrieved the combined receipt and selected files from that continuation. Offline checks require those files, not a GPU allocation. Preserve full stdout from rack-pair as checks489-softwareCompare.out and from rack-cloud as checks489-gpuVerify.out beside the capture folders. If checking an existing archive do not overwrite either log.
+
+```sh
+W=out/work
+node tools/lib/rack-pair.mjs "$W"
+node tools/lib/rack-cloud.mjs "$W/rack489-stage" "$W/rack489-cloud"
+node tools/lib/rack-proof.mjs "$W"
+node tools/lib/rack-stills.mjs read
+```
+
+The [matched comparison](tools/lib/rack-pair.mjs) requires exact controller, body, hearing and event records within each T4 pair. Verify the original and new model matrices separately. Check the unchanged adjacent props and the game state even when no pixels were requested. The [combined proof](tools/lib/rack-proof.mjs) also reopens the software control and compares its raw inputs, beats and positions to the T4 catch. Only yaw, pitch, rotated movement and turn pairs, horizontal beam values and the first hand coordinate may differ across browser versions. Their bound is twice Number.EPSILON times the greater absolute value, with a minimum scale of one. No cross-renderer pixel test.
+
+For 2970–3090, keep separate counts for observed poses and actual canvas draws. Test posed Listener triangles against the foot-to-eye line at the guard's X and Z. In parallel, subtract the highest world-space vertex from the tracked head height at each of those steps. This second test includes faces parallel to the vertical line. Neither is a full player collider, a camera clipping test or a visibility score. Inspect both returned eyes around 3045 and the hidden comparison separately. The [picture builder](tools/lib/rack-stills.mjs) verifies each full raster against the visit, the mounted-volume receipt and both eye hashes. In an empty copy call it with `write` once to make proof399 before using `read`. Never replace an original capture.

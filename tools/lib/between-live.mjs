@@ -162,10 +162,13 @@ export async function recordPinned(out,p,b,{game,manifest}){
     const plain=packed(strip(v));
     console.log('Recorded',mode,v.log.length,'packets',v.beats.length,'callbacks',sha(plain),v.stop,errors,failed,blocked);
     // network() also verifies every requested path and byte hash. Only
-    // the N16 and N17 assets change the established package counts.
+    // the N16, N17, and N15 assets change the established package counts.
     const glove=files.has('props/gauntlet.glb'),shield=files.has('props/shield.glb');
+    const rack=files.has('props/rack.glb');
+    if(rack)assert(shield);
     if(shield)assert(glove);
-    eq(network(v,b),shield?{requests:125,distinct:124}:glove?{requests:124,distinct:123}:{requests:123,distinct:122});
+    const extra=Number(glove)+Number(shield)+Number(rack);
+    eq(network(v,b),{requests:123+extra,distinct:122+extra});
     eq([v.stop,errors,failed,blocked],[null,[],[],[]]);
     eq(v.interruption?.result?.caughtBy??null,p.who);
     for(const s of v.shots){
