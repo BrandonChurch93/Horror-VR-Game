@@ -457,7 +457,8 @@ export const XR = {
                        // clear (R584; the lead's range 55 to 70 mm, Dec 22): inside a spot named here, the tablet down, while the night's line for the hand at the edge is shown, the board on the
                        // wall with the opening keeps its middle at least this many m from the opening's middle, on the side away from the hand that uses;
                        // clearTurn: degrees of the head's turn from the opening: held in full under the first, let go smoothly up to the second, past it the board slides as before
-    sooner: { J11: 22, H22: 22 },   // degrees (R566; H22, the way into an open hiding spot: R583): while the prompt is about this fault (the game's own code of what is in front of the hand), it is put down again after this much turn, not prompt.turnAway
+    sooner: { J11: 22, H22: 22, 'corridor#6': 22 },   // degrees (R566; H22, the way into an open hiding spot: R583): while the prompt is about this fault (the game's own code of what is in front of the hand), it is put down again after this much turn, not prompt.turnAway
+                       // (R614) 'corridor#6': a light switch by its room and its place in the map's list (data/map.json, switches[6]: the Service corridor's, x 31.0, y 12.8). Its line lost letters at the eye's edge at 33.1 degrees of turn (the lead's visit, steps 4,568 and 4,569)
     startAfter: 1.0,   // s: the title must have been up this long before a trigger starts the night (a trigger held through a catch starts nothing)
     // far: metres in front of the head; up: metres above the eyes (negative is below);
     // a board is put down again in front of the head after the head has turned `turnAway` degrees from it or gone `walkAway` metres
