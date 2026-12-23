@@ -339,7 +339,9 @@ export function installXR(o) {
       // (R614) or one light switch, named in words.sooner by its room and its place in the map's list of switches (corridor#6): on the same terms as the open hiding spot
       const fNow = gb.state.focus, ownLine = gb.state.phase === 'free' && gb.state.holding < 0 && !wish.panel.on && !w.said && !!w.prompt && w.prompt === gb.state.prompt;
       const aboutNow = fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && ownLine ? fNow.o?.code ?? null : fNow?.kind === 'switch' && ownLine ? fNow.o.room + '#' + fNow.o.i : null;
-      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow });
+      // (R627) the open hiding spot the body stands free at (the game's own focus), for words.level: whatever the hand holds and whatever line is up
+      const atNow = gb.state.phase === 'free' && fNow?.kind === 'hide' && fNow.open ? fNow.o?.code ?? null : null;
+      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }
