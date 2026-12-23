@@ -23,7 +23,7 @@ export async function compile(root,game){
 }
 // Keep the old merge and blob pins intact. A later, separately signed
 // delivery must pass these same work tree and package checks.
-export async function compileDelivery(root,game,{records,owner,paths,blobs}){
+export async function compileDelivery(root,game,{records,owner,paths,blobs,existingGlove}){
   root=resolve(root);eq(realpathSync(root),root);
   assert([records,owner,game,...blobs].every(x=>/^[0-9a-f]{40}$/.test(x)));
   assert(paths.length>0&&paths.length===blobs.length);
@@ -54,7 +54,12 @@ export async function compileDelivery(root,game,{records,owner,paths,blobs}){
   const html=files.get('index.html'),asset=html.b.toString().match(/src="\.\/(assets\/index-[-\w]+\.js)"/)[1];
   const entry=files.get(asset),js=entry.b.toString();
   // R630 adds exactly one public file. Older pins still require 132.
-  const glove=paths.includes('public/props/gauntlet.glb');
+  const gauntlet='public/props/gauntlet.glb';
+  if(existingGlove){
+    assert(!paths.includes(gauntlet));
+    eq(git('rev-parse',records+':'+gauntlet,game+':'+gauntlet).split('\n'),[existingGlove,existingGlove]);
+  }
+  const glove=paths.includes(gauntlet)||!!existingGlove;
   eq(files.has('props/gauntlet.glb'),glove);eq(files.size,glove?133:132);
   eq(js.split(game.slice(0,7)).length,2);assert(js.includes('corridor#6'));
   for(const k of [1,2,3,4])eq(js.split('Hold the ringed key: '+k+' of 4').length,2);

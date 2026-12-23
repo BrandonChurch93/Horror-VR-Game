@@ -11247,3 +11247,54 @@ Follow [the cloud rule](kit/addenda/03-cloud-only.md). These instructions docume
 `node tools/lib/gauntlet-stage.mjs "$NEW_ROOT"` requires a fresh out/work/armour480 directory name and makes a verified 133-file package and site.json. It may link immutable public assets. Preserve any existing evidence. Use a separate workspace with enough disk, not a reset of that folder. Use the managed GPU launcher with stop support, one T4 and one container. The entry in [armour_probe.py](tools/cloud/armour_probe.py) spawns one bounded call. Save its app and call IDs. [armour_result.py](tools/cloud/armour_result.py) accepts that same call ID as --call-id, checks its receipt against the staged manifest and retrieves the PNG only on success. It never spawns another frame.
 
 For job 480 the volume was horror-vr-armour-480. Check the path, failure and receipt in [the log](kit/mail/lead-1098-gauntlet.md#cloud-frame). The app finished, but the receipt has ok=false. Do not count it as a render. Before another game frame first verify an actual hardware WebGL2 context and read back pixels on a small test. Record any different browser or backend. No bigger card, personal render machine, full film run or deployment is implied.
+
+## Replay the view out of the campaign tent
+
+Job 481. [Result, diagnostic limits and picture links](kit/mail/lead-1099-tent-view.md). Use the browser, dependency and single-slot rules from [the preceding gauntlet run](#replay-the-gauntlet-and-the-tent). All replays start at the title on seed 32. Run the commands with the tools from records 422 in the main root. Use distinct, clean absolute roots OLD_ROOT for the game 0fe7027ddb402b59319026cbae620dfb37071670 and TEST_ROOT for the isolated join 47a18b3d4558f28f502bf1c8028e979dbad38b3a. The latter is a rejected local test, not a commit on build. It requires the saved vr481.bundle with parent c1bdc660d43e254b3914de455ebad6a40e8e8d7d present. Do not check A out over the game. Do not use existing output names, write through linked inputs or fabricate the xrPass lock.
+
+Use a new prefix P immediately under out/work. The snippets show commands inside the timed wrappers, not concurrent browser launches. Compare the two 133-file packages and keep the complete output including both receipts. Check the original and candidate manifests against the [verification section](kit/mail/lead-1099-tent-view.md#verification).
+
+```sh
+set -euo pipefail
+test -n "$OLD_ROOT" && test -n "$TEST_ROOT"
+T=tools/lib/tent
+P=out/work/tent-fresh
+node "$T-sight.mjs" plan
+node "$T-pull.mjs" plan
+node "$T-glance.mjs" plan
+node "$T-shell.mjs" "$OLD_ROOT" "$TEST_ROOT"
+node "$T-build.mjs" package "$TEST_ROOT" 47a18b3d4558f28f502bf1c8028e979dbad38b3a compare "$OLD_ROOT" | tee "$P.log"
+sed -n 's/^Pinned package //p' "$P.log" > "$P.pin"
+```
+
+For K in brief, down, lean, ahead, short, quiet, before, after, soon and late, use one fresh recording per version in its own slot. The brief case uses the same head motion as turn but samples diagnostic layers only at step 40201. The down and lean inputs use the same thrown gauntlet. Match short to brief and quiet to lean for the patrol controls. Before and after leave on the farther throw; soon and late are the identical two pulls after the shorter throw.
+
+```sh
+case "$K" in
+  brief) node "$T-sight.mjs" brief "$OLD_ROOT" turn "$P-stock-brief" ;;
+  before|after|soon|late) node "$T-pull.mjs" record "$OLD_ROOT" "$K" "$P-stock-$K" ;;
+  *) node "$T-sight.mjs" record "$OLD_ROOT" "$K" "$P-stock-$K" ;;
+esac
+node "$T-build.mjs" record "$TEST_ROOT" "$P.pin" "$K" "$P-trial-$K"
+node "$T-pair.mjs" "$P" "$P.log" "$K"
+```
+
+After all ten, compare the full list. The eyes program needs diagnostic layers. Run it for brief, down, lean, before and after. The three-degree forward pitch test is separate and deliberately reproduces a failure. A successful headroom program here means the rejection was reproduced, not that the interface passed.
+
+```sh
+node "$T-pair.mjs" "$P" "$P.log"
+node "$T-eyes.mjs" "$P-stock-$K" stock "$K"
+node "$T-eyes.mjs" "$P-trial-$K" "$P.pin" "$K"
+node "$T-glance.mjs" record "$OLD_ROOT" stock "$P-stock-glance"
+node "$T-glance.mjs" record "$TEST_ROOT" "$P.pin" "$P-trial-glance"
+node "$T-headroom.mjs" "$P" "$P.log"
+```
+
+For the fourth picture use the original, independently checked PNG and receipt from [the cloud frame](kit/mail/lead-1099-tent-view.md#cloud-frame) in the directory named by P followed by -cloud. No new GPU call is needed to inspect or recompose this evidence. The [bounded probe](tools/cloud/vulkan_probe.py) used the 133-file gauntlet staging manifest, checked the test canvas and then the application renderer. The [result reader](tools/cloud/vulkan_result.py) takes the existing call ID, never launches a replacement and refuses to overwrite an existing folder. Keep the managed app stopped. For future GPU work follow [the current rule](kit/addenda/03-cloud-only.md) with a fresh destination.
+
+```sh
+node "$T-stills.mjs" "$P" "$P.pin" write "$P-proof"
+node "$T-stills.mjs" "$P" "$P.pin" read "$P-proof"
+```
+
+The seven stereo rows use unmasked draws at the recorded steps, including the non-input catch frame end-8. The cloud image uses the separate flat renderer and is not an eye. Inspect the actual output at full size. The checks guard this specific control and A; for a different candidate make independent pins and positive visibility and text tests rather than relaxing these assertions.
