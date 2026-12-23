@@ -10683,3 +10683,38 @@ An optional [cross-hand comparison](tools/lib/trolley-right-pair.mjs) requires t
 The optional lettering check uses a different control. Run `node tools/lib/trolley-right-pair.mjs out/work/visit out/work/service469-after-left --letters` with the saved R614 right-grip texture and its original recording. Compare the compiled script, browser, text, board and both eye projections before measuring any letter. The rectangular margin is partly outside the display. Test the fill and the entire nontransparent outline separately. These are repeated observations of one shared pose, not a sweep of different head positions.
 
 See [the measured entry and catch](kit/mail/lead-1088-right-trolley.md) for the player views and the limits of this test. A pass in both images measures contrast, not recognition by a player or performance on a headset.
+
+## Verify the wheeled trolley against the two walks
+
+The isolated R616 trial changes one [piece of corridor furniture](kit/mail/lead-1089-trolley-sheet.md). Use two separate working trees with the locked dependencies. Run from the R615 controls at `061e4027fb6b58d355dcbe23e3dbb503758225c4` with the five QA modules named `tools/lib/trolley-sheet-*.mjs` from this record available there. Keep the game sources of that checkout unchanged. Point `NEW` at a clean checkout of the local, unpushed two-parent trial below (refs/incoming/lead-471-sheet). This exact historical comparison needs the retained local trial ref and original recordings. For just the geometry, use the [isolated room recipe](kit/mail/lead-1089-trolley-sheet.md#rebuild-the-trial-without-installing-it). No dev server, room override, teleport, forced catch or changed night rule. The first game is pinned to R614, not the records commit. A changed room may not be tested as both sides of the comparison.
+
+Use the four existing player recordings from [the left-hand walks](#replay-the-trolley-entry-and-catch) and [the right-hand retries](#check-the-right-glove-at-the-trolley-in-both-eyes). Use their directories, not their contact sheets. The path inputs are early left, early right, late left, late right, in that order. The example uses the original names. The final argument of the long check is the complete controller rehearsal log with all six `Trolley check` lines. Run each step separately in a timed lead slot. For each record command the slot must be an exclusive `xrPass` with a live PID. Choose unused output names directly under `out/work`. Save the whole standard output of the compare command as `out/work/sheet-build.log`, not just the last line.
+
+```bash
+GAME=e048edc417c427d5b483aed01a56dd34f7afd2b6
+L=tools/lib
+W=out/work
+P=$W/sheet
+B=$W/sheet-build.log
+node "$L/trolley-sheet-fit.mjs" "$NEW/public/rooms/corridor.glb" "$NEW/data/rooms/corridor.json" "$NEW/data/rooms.json" "$W/trolley461-pass" "$W/right470-early-retry" "$W/trolley461-caught" "$W/right470-late-retry"
+node "$L/trolley-sheet-live.mjs" plan
+node "$L/trolley-sheet-build.mjs" "$NEW" "$GAME" compare
+node "$L/trolley-sheet-live.mjs" record lit "$P-old-lit"
+node "$L/trolley-sheet-live.mjs" record unlit "$P-old-unlit"
+node "$L/trolley-sheet-live.mjs" record lit "$P-new-lit" "$NEW" "$GAME"
+node "$L/trolley-sheet-live.mjs" record unlit "$P-new-unlit" "$NEW" "$GAME"
+node "$L/trolley-sheet-check.mjs" short "$P" "$B"
+node "$L/trolley-sheet-live.mjs" record early-retry "$P-new-early-retry" "$NEW" "$GAME"
+node "$L/trolley-sheet-live.mjs" record late-retry "$P-new-late-retry" "$NEW" "$GAME"
+# Run these separately. The first must report the early failure in this trial.
+node "$L/trolley-sheet-check.mjs" long "$P" "$B" "$W/right470" "$W/checks470-gripReplay.out"
+node "$L/trolley-sheet-check.mjs" long "$P" "$B" "$W/right470" "$W/checks470-gripReplay.out" late-retry
+node "$L/trolley-sheet-stills.mjs" "$P" "$B" write "$W/sheet-print"
+node "$L/trolley-sheet-stills.mjs" "$P" "$B" read "$W/sheet-print"
+```
+
+The fit test rebuilds the worn glove from its bones, including the right-hand reflection. Check it against the fingertip actually drawn. Measure the triangles of both surfaces and check the wheel heights in all four corners. Do not treat a gap from a controller centre as a gap from a finger. A rejected room can be checked with `-` for the proposed index, but acceptance requires the real combined file. These are discrete poses, not a continuous sweep.
+
+For the short visits, the left wrist follows the same angles with one trigger press added on the lit run. The player, head, right hand and grip clock must match. Remove only the trolley through the room's shape control. Compare full-resolution RGB against the other room with its trolley removed, then restore and match the live draw. A separate comparison checks the night callbacks for each lighting state across the two builds. Do not demand the same detection with the beam on and off.
+
+For the two full walks, keep both original retry visits. The strict historical comparison also pins their archive and eye-record digests. These are local evidence, not Git dependencies in the shipped game. A newly timed browser session with a different recording hash is not that control. Compare the player packets relative to the start trigger, not the duration of the title screen. Retain all gameplay steps and the first real display after entry. At the same pose, compare the figure drawn, absent and restored in both eyes. The test rejects a lost above-threshold figure pixel, reduced head signal, lost contrast pass or changed exposure, even when the number of visible frames is the same. Absence of a new loss does not make a previously invisible enemy visible. Check the saved JPGs against the unmasked live frames, not against a diagnostic redraw.
