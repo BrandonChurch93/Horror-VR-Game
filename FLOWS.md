@@ -10929,3 +10929,42 @@ MEASURED: the repeated seven-route check gave cd3fe0c4a4e6dc0c2a8183501687b46a19
 Use `samples(name)` from `tools/lib/between-two.mjs` to get the recording packets and their step numbers. Rejoining a split must yield the original input hash. Do not take an extra picture at body step 16921 of the early route: it turns the guard five steps early. The first hidden display in the source is 16926. No added samples after contact are part of this comparison.
 
 MEASURED: the neighbouring departures gave 9e36e1f1db227f48cbdca793d5c67e007ebd1083129c11de1dd1cf2a99a534ec. Use `trolleyAt(4)` and `trolleyAt(5)` for those inputs, `neighbours(4)` and `neighbours(5)` for their checked recording packets. The first hidden displays with the grip are 16930 and 16931 respectively. Pass false as the second argument for the open-hand controls. A body and rules replay does not establish that either eye saw a creature, that a warning could be heard or that a player could comfortably follow the turn. See [the next playable step](kit/mail/lead-1092-between-two.md#next-playable-step).
+
+## Replay the last stride
+
+Job 475. [What the two chases show](kit/mail/lead-1093-last-stride.md). Use Node 20 and the locked dependencies at the repo root. Keep the game, assets and settings from 9d2caa9b20aa6c71c167d696d1d42a7a837d1bb1. These are controlled visits in the Quest 3 emulator, not measurements from a headset, the public site, or the film camera.
+
+### Record the two starts
+
+Use a new prefix and empty output paths under `out/work`. The recorded controls begin at the title. The first trigger starts the game, the next turns the light off. The player walks from the office and waits near the corridor. Each run turns with the stick, clicks to sprint and switches the flashlight on. No direct change to the camera, player position, pursuers, night clock or catches. See the [original controller check](#check-the-corridor-chase).
+
+```sh
+L=tools/lib
+W=out/work
+P=$W/corridor-new
+R=$W/corridor-new.json
+node "$L/between-live.mjs" plan
+node "$L/between-live.mjs" record west "$P-west"
+node "$L/between-live.mjs" record late "$P-late"
+```
+
+Run these as separate monitored jobs, never as simultaneous browser sessions. Record requires the live owner of the exclusive `out/work/slot.lock/who.txt` with the job name starting in `xrPass` after its job number. Check space before and throughout each job. Use the original software comparison renderer. A missing or partial run is not a pass. Keep the browser and game build local. Each visit contains the compressed input, state and display record and lossless stereo WebPs. Unchanged frozen redraws share the corresponding original; changed ones are stored as XOR differences. A fresh browser can produce a different compressed identity.
+
+### Check the display and the light
+
+Use the same prefix to read the visits and a new file for the report. Use `P=out/work/t9-475` to read the original captures locally. The report recompiles the package in memory and checks both runs against the installed code and the unmarked controller paths. Do not overwrite a report, edit a proof or reissue a picture number. For a clean checkout, make both recordings first.
+
+```sh
+node "$L/between-audit.mjs" "$P" west late
+node "$L/between-eyes.mjs" "$P" west late
+node "$L/between-report.mjs" "$P" "$R" west late
+node "$L/between-aim.mjs" "$P" "$R"
+node "$L/between-stills.mjs" "$P" "$R" write "$W/corridor-new-sheets"
+node "$L/between-stills.mjs" "$P" "$R" read "$W/corridor-new-sheets"
+```
+
+For an existing capture, compare the rebuilt report with its original byte for byte. MEASURED for this pair: report 4f6ce22983b13b0b53c1f8ae7bff950c4739f8821c66fc0597d457c3bce448b3, aim results e8a52ef4e2f87ee217860201f7eadc1c7993c55eb9a6c2143f33266cbc590aca, sheet record 5200fa9e83fe03d92a01a7f10649d07561ba8cff1bd44e045eaebe6a13127bb6. The six image rows are actual displays, not omission tests. Validate `read` against the proof folder, not an attachment that has gained provenance metadata. Compare the decoded colours separately for that copy.
+
+The night clock stops at the catch. Use the body step to locate the last running display, then the headset clock for the catch. The pictures sample every step from contact through step 12; sampling outside this interval has gaps. No frame-rate, duration of continuous visibility, comfort, eye-tracking or recognition claim. The measuring code separates the actor base, the head joint, the projected head area and the effect of omitting a rig. The last two need not agree. The light target is a point ten metres down a ray, not the creature's head position. Check its direction from the light, not its distance to the head.
+
+Use `dark` and `shoulder` in that order after `west late` in the next comparison. The trolley and open-hand controls have their own end conditions. Never turn a missing inside view into an invented picture, or treat survival at the end of a short capture as reaching dawn.
