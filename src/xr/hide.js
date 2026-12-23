@@ -145,7 +145,10 @@ export function makeHide({ scene, view }) {
   function frame({ spot, eye }) {
     if (!spot) { if (s.on) hide(); return; }
     if (s.on && s.i === spot.i) return;                       // it stands where it was put: nothing follows the head
-    const w = opening(spot.kind), side = sideOf(spot, eye, w);
+    const w = opening(spot.kind), low = XR.hide.under?.[spot.code];
+    // (R635) a spot numbers.js names (`hide.under`; H12): only the under edge of its clear part is lower, and the soft edge under it is its own. Never higher, never deeper, than the band's
+    if (low && Number.isFinite(low.edge) && low.edge > -w.y[0]) { w.y[0] = -low.edge; if (Number.isFinite(low.soft) && low.soft >= 0 && low.soft < w.soft.y[0]) w.soft.y[0] = low.soft; }
+    const side = sideOf(spot, eye, w);
     if (side) w.side = side;                                    // (R494) only then: every other spot's shell and its key are as they were
     const key = JSON.stringify(w);
     if (built !== key) { build(w); built = key; }

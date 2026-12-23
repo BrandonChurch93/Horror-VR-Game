@@ -342,6 +342,13 @@ export const XR = {
     byBand: true,      // false: the opening is the `wide` and `tall` above whatever the rules say, as it was before xr-23. For a before-and-after
                        // picture only (tools/xrhides.mjs --slot sets it on its own page); a player's night never has it false
     soft: 0.05,        // m: round the opening the black comes in over this
+    under: { H12: { edge: 0.3, soft: 0.025 } },   // (R635, the lead, Dec 23) by the map's code of the spot: there, and at no other spot, the opening's clear part
+                       // reaches down to `edge` m under the level of the eyes (never less far than the band gives: 0.246 m), and the black comes in under it over
+                       // `soft` m (never over more than the band gives: 0.046 m). The prompt hangs under the end of that soft edge as before (words.js): its board's
+                       // top is 0.335 m under the eye (the band's: 0.302). H12, the campaign tent: with the head 42 degrees to the right the clear part ended 20.0
+                       // degrees under level and the black was whole from 23.4, across the Listener's lower face (the lead's picture 1235); now 24.0 and 25.8
+                       // (WORKED OUT). At 0.33 m with the band's soft edge the prompt lost letters with the head 3 degrees up (the lead's visit); here the letters'
+                       // foot leaves a view that sees 45 degrees down at 5.1 degrees up, looking straight out (WORKED OUT). A real headset's is UNKNOWN. A stand-in until Phase 5
     side: {            // (R494, the lead, Dec 20) one more pane, in the shell's RIGHT wall, at a spot named here and at no other. A stand-in
                        // until Phase 5 draws each spot from inside. H2 (under the delivery van; the map's word for its view: "feet, between
                        // the wheels") looks along the van, and its way out and the lane a search comes by lie to its right, where the van
