@@ -11122,3 +11122,76 @@ node "$T-rise.mjs" "$N-sprint" "$P-low-sprint" "$P.package" read "$P-rise"
 The observer projects each occupied row of the live font canvas through the actual eye matrices. Negative board coordinates do not prove missing letters. Compare omitted and restored pixels as well as the ink bounds. Only the new H9 board height and the corresponding image changes are allowed after the night starts. The first title may already have gloves. Keep the initial difference explicit and compare all gameplay relative to the title. The hand-layer check uses the working glove, named left internally. It verifies the mirror transform in the right-grip take, distance to the handle and actual grip state separately.
 
 MEASURED on the retained recordings: replay digest 840766305b861bdcd7eb494345e95994f31f947210f43f64433443ae1ec3bd60. Visit digests: glare 3d58ec5ae3a79af6ae58e81daad0f7084de85bcad3dc05ab6dd20d2c08730708, sprint ff84d7ccd1563b66ca0fb7cff61ce505b3aa28154c8cd98203641ea02a8c5f88, morning cc5672462f94856bef703c1f0ae1d2693dc8b1b8b7268a2e6e551909a397ac72. These are provenance for this run, not replacements for fresh checks. Local raw data uses P=out/work/ink478, N=out/work/after477b, pin out/work/trial478.package, log out/work/checks478-package.out and day out/work/day477-final.json. Use OLD_RISE=out/work/rise478-stock for the separately retained old sprint pixels on this host. New raw visits for the long routes may have only the clock and image inventory locally, plus the step 19877 originals. Recheck the actual images on their recording host before making wider claims. Pictures 1224–1227 are reserved.
+
+## Replay the breaker lift
+
+Job 479, [R628](kit/mail/lead-1097-breaker-lift.md). Use Node 20, the locked dependencies, IWER 2.9.2 and [the earlier browser and slot rules](#replay-the-last-stride). These are actual compiled game visits in Quest 3 emulation. For clean reproduction keep two full Git roots. Run from the older root at eaf90f89060d2bc34894972a286416e8cb9542a9, with just the QA tools from these records. Its game is 82062729abb76b7ba434927c8c964806331dce8a. In a second root NEW_ROOT use game 3918aee7dc9cb39328d5489d968b36ca372fb53b with the same QA tools. Give the paths to the actual working trees, not symlinks. Keep the old and new source files separate.
+
+Use fresh paths under out/work. Run each build, replay and recording as its own timed, monitored job. Only one heavy job per machine. Every record invocation checks for the live exclusive xrPass lock with the real owning PID and enough disk. The shell snippets show arguments inside those job wrappers, not how to bypass them. Keep both full receipt lines in the package log.
+
+```sh
+set -euo pipefail
+test -n "$NEW_ROOT"
+W=out/work
+T=tools/lib/breaker-clear
+P=$W/lever-new
+E=$W/lever-reports
+mkdir "$E"
+node "$T-hands.mjs"
+node "$T-live.mjs"
+node "$T-build.mjs" package "$NEW_ROOT" 3918aee7dc9cb39328d5489d968b36ca372fb53b compare | tee "$P.log"
+sed -n 's/^Pinned package //p' "$P.log" > "$P.package"
+jq -e '.game=="3918aee7dc9cb39328d5489d968b36ca372fb53b" and .files==132 and .manifest=="92b414100ba29212cd32129de9b8d99a30cba52e3b6d8c5691938a2533f693f1"' "$P.package"
+```
+
+Set K in turn to left, right, look and release. Keep each original directory intact, including the difference images. The eyes command builds the paired report where the full images live. The later confirmation can run with just the visits and reports.
+
+```sh
+K=left
+node "$T-build.mjs" record . stock "$K" "$P-stock-$K"
+node "$T-build.mjs" record "$NEW_ROOT" "$P.package" "$K" "$P-trial-$K"
+node "$T-eyes.mjs" "$K" "$P-stock-$K" "$P-trial-$K" "$P.package" "$E/$K.json"
+```
+
+After all four pairs, check the inputs and the actual timing, the letter projections at four poses, both grip transforms and the colour of the signal. Compare against the same background without text. In each omission pass, restore the original and prove the RGB and both WebGL reads match. The independent sample reconstructs the final left-hand lift from the normal view and the panel, hand and lever differences.
+
+```sh
+node "$T-sample.mjs" "$P-stock-left" stock "$P-stock-left"
+node "$T-sample.mjs" "$P-trial-left" "$P.package" "$P-trial-left"
+node "$T-confirm.mjs" "$P" "$P.package" "$P.log" "$E" left right look release --tablet
+node "$T-stills.mjs" "$P" "$P.package" write "$P-pics"
+node "$T-stills.mjs" "$P" "$P.package" read "$P-pics"
+```
+
+The optional --tablet check needs both original step-22567.webp files from the release pair. It compares the actual live tablet views. It checks which prompt position accounts for each RGB difference, then counts them in fixed strips of the camera picture, number row and fault list. These are not counts of unreadable numbers. Keep the [camera overlap](kit/mail/lead-1097-breaker-lift.md#when-the-guard-lets-go) open.
+
+Use separate recordings for the two chases and the winning night. The earlier package is the accepted [trolley build](#replay-the-trolley-grip), not the original build from before that change. Set K to glare, sprint and morning separately. Either keep the three previous visits at "$P-before-$K" with the original morning image, or record them again with the first command. The final replay runs once after all six visits.
+
+```sh
+K=glare
+node "$T-build.mjs" record . stock "$K" "$P-before-$K"
+node "$T-build.mjs" record "$NEW_ROOT" "$P.package" "$K" "$P-trial-$K"
+# After all three pairs:
+node "$T-night.mjs" replay "$P-before" "$P-trial" "$P.package" "$P.log" glare sprint morning
+```
+
+MEASURED: route digest 811b823a2a2ba70941c72a177e438953211edc69ad056e08b377961aab47b6c4. Visits: glare c694d62f48bbdfc4a2708e7352a489c66420ddd23b4ea567461c35361c820159, sprint 7ee8b4d61f880c995b4c6711686ad693f67027bd334eac5bfc7d26f8edb28cbd, morning baba2771050b89371bc8f2fcd4995248ba9f48b6485d6bb29ce6de4490ab7133. The original title can first draw placeholder gloves before both assets load. Keep its timestamp explicit. Do not normalize any gameplay differences beyond the title origin and the new vertical placement of the J1 board. The winning recording has one changed stereo sample at 20947. The shorter, slower approach to the same breaker is a different route, with the final countdown at 22275.
+
+Local evidence: prefix out/work/lever479, reports out/work/evidence479, pin out/work/trial479.package, package log out/work/checks479-package.out and original longer prefix out/work/ink478-low. The local sample deltas are in evidence479/original and evidence479/trial. Set OLD_LEVER=out/work/lever479-previous-morning for the old 20947 image when replaying here. Only the selected images, visits and reports are on the lead machine. Other original mask images remain on the recording machines. Do not treat a report alone as raw image evidence.
+
+For a separate control before the gauntlet test, run `node tools/lib/night-xr-tape.mjs` in NEW_ROOT. It replays the immediate and 30-second delayed exits from the motion sensor on seed 32 without taking the gauntlet. Do not use the result of the different seed 425 night to judge this run.
+
+### Gauntlet controls for the next recording
+
+Run `node tools/lib/gauntlet-xr-inputs.mjs` in NEW_ROOT for the five delayed inputs. Add `--timing` to check all 20 departures. The [input module](tools/lib/gauntlet-xr-inputs.mjs) exports `gauntlet(mode, wait)` returning the original calibration and the expanded rows. Use the returned rows, not the compressed rows within the old tape. Modes are stock, open, drop, swing and carry. The tested delays are 0, 10, 20 and 30 seconds. A catch can interrupt the list. Do not replay unused controller packets as post-catch actions.
+
+The original delayed walk has two one-second packets at zero-based indices 1063 and 1064. Only those two packets are split into 120 steps. In the 30 s schedule the grip closes at step 39315 and opens for the drop and swing at 39338. The carry input keeps the grip closed and uses the trigger on the flap. Keep the rest of the head, sticks, other hand, elapsed time and guard route unchanged. The drop and swing differ in the left-hand path around release. The open hand makes the same swing without a squeeze. Check both timing and the actual object in a browser before judging any distraction. No real headset or browser rendering is part of this input test.
+
+Use the returned `used` count, not the end of the row list. In the non-stock schedules, the two one-step inputs of interest have zero-based indices `1063 - 30 + wait + 60` and `1063 - 30 + wait + 83`. The first is the squeeze; the second is the release for drop and swing only. Read each only if its index is less than `used`. For the corresponding body step, sum the packet durations from row 2 through that row inclusive, excluding the two title rows. A grasp or an impact is not implied by issuing a button input.
+
+| Wait after repair | Squeeze step | Release step | Last body step | Drop and swing |
+| ---: | ---: | ---: | ---: | --- |
+| 0 s | 37515 | 37538 | 37561 | Both inputs issued, no recorded landing before contact |
+| 10 s | 38115 | 38138 | 38026 | Caught before squeeze |
+| 20 s | 38715 | 38738 | 38701 | Caught before squeeze |
+| 30 s | 39315 | 39338 | 43186 | Different landings, tent at 658 s and dawn in both |

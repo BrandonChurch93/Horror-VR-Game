@@ -15,7 +15,12 @@ import {study,readVisit,stock} from './trolley-ink-live.mjs';
 sharp.cache(false);sharp.concurrency(1);
 const eq=assert.deepStrictEqual,n=640;
 const close=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
-const rounded=x=>Math.round(x*1000)/1000;
+// The visit and mask reports round coordinates and serialize them as JSON.
+// Match JSON's single zero for reported bounds, not for the raw cut tests.
+const rounded=x=>{
+  const q=Math.round(x*1000)/1000;
+  return Object.is(q,-0)?0:q;
+};
 const parts=['panel','edge','hand'],targets=['lamp','listener',...parts];
 const box=()=>[Infinity,Infinity,-Infinity,-Infinity];
 function extend(b,x,y){
@@ -37,10 +42,10 @@ function display(m,[w,h],W,H){
 // For each row the two outermost texels bound the entire strip. Under
 // perspective a strip in front of the near plane stays a quadrilateral.
 // Bound *all four* corners of each occupied strip (not just its centre).
-export async function glyphs(s,r){
+export async function glyphs(s,r,names=['xr words prompt','way edge','hand: left'],raise=0){
   const {texture,eyes,size,pose}=s.ink;
   eq(size,[r.board.wide,r.board.high]);
-  eq(pose.map(o=>o.name),['xr words prompt','way edge','hand: left']);
+  eq(pose.map(o=>o.name),names);
   eq(pose[0].matrix.slice(12,15),[r.board.x,r.board.y,r.board.z]);
   assert(texture.startsWith('data:image/png;base64,'));
   const bytes=Buffer.from(texture.split(',')[1],'base64'),im=sharp(bytes,{failOn:'warning',limitInputPixels:2048*1024});
@@ -69,7 +74,10 @@ export async function glyphs(s,r){
   assert(all.every(([x,y,a,b])=>x>0&&y>0&&a<W&&b<H),'canvas edge');
   eq(eyes.length,2);
   const lenses=eyes.map((m,e)=>{
-    const point=display(m,size,W,H);
+    // A hypothetical vertical translation of an upright unit-scale board.
+    // Keep it separate from the observation and never call it a readback.
+    if(raise)eq(pose[0].matrix.slice(4,8),[0,1,0,0]);
+    const point=display(raise?m.map((v,i)=>i<12?v:v+raise*m[i-8]):m,size,W,H);
     function bounds(strips){
       const out=box();
       for(const [u,v,x,y] of strips){
@@ -78,7 +86,7 @@ export async function glyphs(s,r){
       return out;
     }
     const b=bounds([[0,0,W,H]]),ink=bounds(all),body=bounds(fill);
-    eq({ahead:true,across:[b[0],b[2]].map(t=>rounded(t/n)),down:[b[1],b[3]].map(t=>rounded(t/n)),whole:!cut(b)},r.inside[e]);
+    if(!raise)eq({ahead:true,across:[b[0],b[2]].map(t=>rounded(t/n)),down:[b[1],b[3]].map(t=>rounded(t/n)),whole:!cut(b)},r.inside[e]);
     return {board:b.map(rounded),ink:ink.map(rounded),fill:body.map(rounded),
       lines:lines.map(x=>bounds(x).map(rounded)),inset:rounded(clear(ink)),panelCut:cut(b),outlineCut:cut(ink),letterCut:cut(body)};
   });
