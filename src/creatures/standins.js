@@ -218,6 +218,48 @@ export function buildCreatures(map, rules) {
     else for (let n = 0; n < 20; n++) { const mid = (lo + hi) / 2; if (steep(mid) > REAR.look) lo = mid; else hi = mid; }
     r.body.rotation.x = hi; for (const arm of r.arms) arm.rotation.x -= hi - now;
   }
+  // R625B (lead 1094, a trial; the stand-in's own pose, no number of the kit): the Lamplighter as it closes on a player who
+  // stands, and as its lunge starts. Its head rides low and far out ahead of its feet, and in the last strides of a chase it
+  // went under the player's eyes: they looked level and its face was below the picture, and it stayed there through the
+  // first steps of the catch. Now, wherever the line from the eyes down to the middle of its head would be steeper than
+  // CRANE.look (rad), its neck lifts: the first link turns back by the least that brings that line up to CRANE.look, and
+  // never further than CRANE.most (rad), so the head comes up and back, away from the eyes, and its feet and hips are where
+  // they were. The last link turns forward by as much as the first turns back, so the face, the lip and the lamp point where
+  // they pointed and the lamp does not swing up at the player. It is told from where the figure stands and where the eyes
+  // are and from nothing else, and it is asked in two places by the same rule, so that one runs into the other:
+  //   as it closes   in step(), while it chases or hunts, with the eyes whoever steps the creatures gives (R586's), and only
+  //                  when they are ahead of it; not on patrol, at a search or at a hiding spot's door;
+  //   as it lunges   in lunge(), on the neck the lunge sets, from where it stood when it caught: the lift it would have there
+  //                  is all there at the start and is let go, eased, through the turn to the face (stage.catch.turn, t the
+  //                  seconds into the catch), so from the end of the turn on every joint is as the lunge always had it and
+  //                  the head goes to the same place in the same time.
+  // Eyes that do not look down at it that steeply (a player who crouches, a catch from further off) change nothing in either
+  // place. Nothing is kept: the lift is worked out again at every step and every picture.
+  // craned(r, fore, side, high): the eyes are fore ahead of its feet, side to its side and high above the floor (m); it leaves
+  // the neck lifted and gives the lift (rad).
+  const CRANE = { look: 0.2, most: 0.75 }, craneAt = new THREE.Vector3();
+  function craned(r, fore, side, high) {
+    const nod = r.neck.rotation.x, tip = r.n3.rotation.x;
+    r.body.updateMatrix(); r.n2.updateMatrix();
+    // how steeply the eyes look down at the middle of its head with the neck lifted a (rad); it leaves the neck so lifted
+    const steep = (a) => {
+      r.neck.rotation.x = nod + a; r.n3.rotation.x = tip - a; r.neck.updateMatrix(); r.n3.updateMatrix();
+      craneAt.copy(r.head.position).applyMatrix4(r.n3.matrix).applyMatrix4(r.n2.matrix).applyMatrix4(r.neck.matrix).applyMatrix4(r.body.matrix);   // the middle of its head from its feet
+      return Math.atan2(high - craneAt.y, Math.hypot(fore + craneAt.z, side - craneAt.x));
+    };
+    const low = steep(0);
+    if (low <= CRANE.look) return 0;
+    let lo = 0, hi = CRANE.most;
+    if (steep(hi) > CRANE.look) { if (steep(hi) >= low) hi = 0; }                    // as far as it lifts, where that is still too steep
+    else for (let n = 0; n < 20; n++) { const mid = (lo + hi) / 2; if (steep(mid) > CRANE.look) lo = mid; else hi = mid; }
+    steep(hi);
+    return hi;
+  }
+  function crane(r, s, c, eye) {
+    if (!Array.isArray(eye) || eye.length !== 3 || !eye.every(Number.isFinite)) return;
+    const ex = eye[0] - c.x, ez = eye[2] - c.z, fore = -ex * Math.sin(s.yaw) - ez * Math.cos(s.yaw), side = ex * Math.cos(s.yaw) - ez * Math.sin(s.yaw);   // the eyes from its feet: ahead of it, and to its side
+    if (fore > 0) craned(r, fore, side, eye[1]);
+  }
   // One body step. `at` is the three creatures as the night gives them: { awake, mode, lit, x, z, vx, vz }; hear: where the Listener's ears turn (x, z) or null.
   function step(at, hear, eye = null) {
     at.forEach((c, i) => {
@@ -245,6 +287,7 @@ export function buildCreatures(map, rules) {
         r.n3.rotation.x = -0.35 + Math.sin(t * 1.4) * 0.12; r.stalk.rotation.x = Math.sin(t * 2.1) * 0.25 + w2 * 0.1 * m; r.stalk.rotation.z = Math.sin(t * 1.7) * 0.2;
         r.glow.intensity = rules.stage.lantern.candela * (1 + Math.sin(t * 5.3) * 0.11 + Math.sin(t * 13.1) * 0.055);
         r.jaw.rotation.x = 0; r.jaw.scale.setScalar(1); r.maw.scale.setScalar(1); gape(r);          // the mouth hangs open, no more (R447): a catch's scream is the lunge's alone
+        if (eye && (c.mode === 'chase' || c.mode === 'hunt')) crane(r, s, c, eye);                // R625B: its neck lifts as it closes
       } else {
         const a = 0.7 * m;
         r.legs[0].rotation.x = w * a; r.legs[3].rotation.x = w * a; r.legs[1].rotation.x = -w * a; r.legs[2].rotation.x = -w * a;
@@ -316,6 +359,7 @@ export function buildCreatures(map, rules) {
     st[i].yaw = yawToPlayer;
     if (i === 0) { r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you (its arms: reachOut, once it is placed)
     if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); r.lean.rotation.x = (C.lampBack ?? 0) * e; r.jaw.rotation.x = -(JAW.scream + Math.sin(t * 13) * JAW.works) * e; }                     // the head turns from side to side on its neck
+    if (i === 1 && eye.every(Number.isFinite) && t < C.turn) { const nod = r.neck.rotation.x, tip = r.n3.rotation.x, g = Math.max(0, t / C.turn), up = craned(r, d, 0, eye[1]) * (1 - g * g * (3 - 2 * g)); r.neck.rotation.x = nod + up; r.n3.rotation.x = tip - up; }   // R625B: the lunge starts with the neck as lifted as it came, and lets it go
     if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = (-0.9 + 0.25 * Math.sin(t * 13)) * e; }               // it rears, the mouth opens and works
     // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.
     // The head goes in a straight line from where it is at its true size to its end place (R126): the creature grows as it
