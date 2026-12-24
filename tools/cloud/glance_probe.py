@@ -1,4 +1,4 @@
-"""R645–662. Sealed games. One detached call, no public endpoint or audio.
+"""R645–663. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -30,6 +30,7 @@ destinations = {
     "glass507": ("job-horror-vr-glass", "horror-vr-glass-507"),
     "portico508": ("job-horror-vr-portico", "horror-vr-portico-508"),
     "daybreak509": ("job-horror-vr-daybreak", "horror-vr-daybreak-509"),
+    "folio510": ("job-horror-vr-folio", "horror-vr-folio-510"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -41,12 +42,13 @@ shroud = run == "shroud505"
 relay = run == "relay506"
 glass = run == "glass507"
 portico = run == "portico508"
-daybreak = run == "daybreak509"
+folio = run == "folio510"
+daybreak = run == "daybreak509" or folio
 slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
 coat = run == "coat498" or drape or impact
-paired = run == "focus495" or stride or coat or shroud or glass
+paired = run == "focus495" or stride or coat or shroud or glass or folio
 chase = run == "hunt496" or stride or coat or slip or shroud
 app = modal.App(job)
 volume = modal.Volume.from_name(name, create_if_missing=True)
@@ -57,7 +59,7 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
-    if portico or daybreak:
+    if portico or (daybreak and not folio):
         assert doc["game"]["summary"]["game"] == "da3dbcd4b1168befa57a5d65c0e06099e1c55837"
         assert doc["game"]["summary"]["manifest"] == "ad543f02a33d54e978ff9c03483a964c1e192de0e2ce54395e6a284f0da60aca"
     if relay:
@@ -68,7 +70,12 @@ def verified(seal, root):
         assert doc["game"]["summary"]["manifest"] == "cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f"
     if paired:
         old = doc["old"]["summary"]
-        if glass:
+        if folio:
+            assert doc["game"]["summary"]["game"] == "d97697293451c16bdeada28d222782673ca4d8fb"
+            assert doc["game"]["summary"]["manifest"] == "5c32dfb2b4ee450c700e95b31aac4d72c7849dd06f6d6d0bab9d5e7a4bb031e9"
+            assert old["game"] == "da3dbcd4b1168befa57a5d65c0e06099e1c55837"
+            assert old["manifest"] == "ad543f02a33d54e978ff9c03483a964c1e192de0e2ce54395e6a284f0da60aca"
+        elif glass:
             assert doc["game"]["summary"]["game"] == "da3dbcd4b1168befa57a5d65c0e06099e1c55837"
             assert doc["game"]["summary"]["manifest"] == "ad543f02a33d54e978ff9c03483a964c1e192de0e2ce54395e6a284f0da60aca"
             assert old["game"] == "a5f56aa1f0fb20e343b3d86032b6e30066597c2d"
@@ -212,7 +219,20 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if daybreak:
+        if folio:
+            assert code == "1c0c204821cc52bf03bbeca32407d441de213976ed4bfc557c467c91a8ce3bfa"
+            cases = ["probe"]
+            first = tests["cases"]["probe"]
+            assert first["marks"] == [7637] and first["last"] == 7637 and first["eye"] == 640
+            assert first["query"]["seed"] == 1180 and not first["caught"]
+            for key, end, length in (("run", 41476, 14), ("near", 42961, 14), ("bull", 43186, 18)):
+                previous = "old" + key.title()
+                cases.extend([previous, key])
+                p = tests["cases"][key]
+                assert p == tests["cases"][previous] and p["query"] == first["query"]
+                assert p["eye"] == 640 and p["last"] == end and p["caught"] == (key != "bull")
+                assert p["marks"] == [41073, 41103, 41149, end-1] + [end]*(length-6) + [0, 15]
+        elif daybreak:
             assert code == "0707332311fe6dc685cb01f4a712bd902558f17c1002ef0980f3b0726c7c6329"
             cases = ["probe", "hold", "look", "run", "sneak", "tomb", "near", "bull"]
             ends = [7637, 42091, 42091, 41476, 41776, 41926, 42961, 43186]
@@ -349,7 +369,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                 assert ident == "82c96802666ec059e19caafeb5dc7e7aeef6cf25"
                 assert manifest == "b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9"
             assert all(tests["cases"][k]["eye"] == 640 for k in cases)
-        if paired and not (coat or shroud or glass):
+        if paired and not (coat or shroud or glass or folio):
             turns = ["edgeRight", "edgeLeft", "dryRight", "dryLeft"]
             cases.extend(turns)
             assert all(tests["cases"][k]["eye"] == 320 for k in turns)
@@ -473,11 +493,11 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     raw = page.evaluate("""async () => {
                       const gl = document.getElementById('view').getContext('webgl2');
                       const x = await Promise.race([(""" + p["code"] + """),new Promise((_,reject)=>
-                          setTimeout(()=>reject(new Error('visit exceeded 110s')),110000))]);
+                           setTimeout(()=>reject(new Error('visit exceeded its limit')),VISIT_LIMIT))]);
                       const ext=gl.getExtension('WEBGL_debug_renderer_info');
                       return JSON.stringify({x,renderer:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
                         err:gl.getError(),lost:gl.isContextLost(),losses:window.__game.info().gl.losses});
-                    }""")
+                    }""".replace("VISIT_LIMIT", "155000" if folio else "110000"))
                     elapsed = time.monotonic()-start
                     answer = json.loads(raw)
                     v = answer.pop("x")

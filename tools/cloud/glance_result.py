@@ -14,11 +14,11 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
          focus: bool = False, hunt: bool = False, stride: bool = False, coat: bool = False, drape: bool = False,
          impact: bool = False, slip: bool = False, veil: bool = False, flood: bool = False,
          refuge: bool = False, shroud: bool = False, relay: bool = False, glass: bool = False, portico: bool = False,
-         daybreak: bool = False):
-    selected = [trial, rail, focus, hunt, stride, coat, drape, impact, slip, veil, flood, refuge, shroud, relay, glass, portico, daybreak]
+         daybreak: bool = False, folio: bool = False):
+    selected = [trial, rail, focus, hunt, stride, coat, drape, impact, slip, veil, flood, refuge, shroud, relay, glass, portico, daybreak, folio]
     assert sum(selected) <= 1
     names = ["ink493", "rail494", "focus495", "hunt496", "stride497",
-             "coat498", "drape499", "impact500", "slip501", "veil502", "flood503", "refuge504", "shroud505", "relay506", "glass507", "portico508", "daybreak509"]
+             "coat498", "drape499", "impact500", "slip501", "veil502", "flood503", "refuge504", "shroud505", "relay506", "glass507", "portico508", "daybreak509", "folio510"]
     run = names[selected.index(True)] if any(selected) else "glance492"
     folder = Path("out/work") / (run + "-cloud")
     stage = Path("out/work") / (run + "-stage")
@@ -51,7 +51,8 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                                 "relay506": "horror-vr-relay-506",
                                 "glass507": "horror-vr-glass-507",
                                 "portico508": "horror-vr-portico-508",
-                                "daybreak509": "horror-vr-daybreak-509"}[run]
+                                "daybreak509": "horror-vr-daybreak-509",
+                                "folio510": "horror-vr-folio-510"}[run]
     assert report["stage"] == sha((stage / "site.json").read_bytes())
     assert report["programs"] == sha((stage / "tests.json").read_bytes())
     assert sorted(files) == report["returned"] and set(files) <= set(report["entries"])
@@ -61,12 +62,14 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
     stock = folder.with_name("rail494-cloud" if focus else "glance492-cloud")
     total, first, reused = 0, {}, {}
     names = r"[A-Za-z]+/(visit\.json\.gz|step-[0-9]+-[a-zA-Z]+\.webp)"
-    if glass or portico or daybreak:
+    if glass or portico or daybreak or folio:
         # Reuse unchanged frames by content, not by the camera or input
         # label. A link is allowed only after comparing the actual bytes.
-        stock = folder.with_name("portico508-cloud" if daybreak else "glass507-cloud" if portico else "relay506-cloud")
+        stock = folder.with_name("daybreak509-cloud" if folio else "portico508-cloud" if daybreak
+                                 else "glass507-cloud" if portico else "relay506-cloud")
         seal = (stock / "receipt.json").read_bytes()
-        assert sha(seal) == ("3882a915cafade3dacbee1b5ae310cd07816d1be9a290cbec0d2f858c9d13826" if daybreak
+        assert sha(seal) == ("05020e291062f315af7222aee5f8e57411a4f379a7931c9cfdecb1df87461cea" if folio
+                             else "3882a915cafade3dacbee1b5ae310cd07816d1be9a290cbec0d2f858c9d13826" if daybreak
                              else "d93684f14e5c359d89120ff216653cf6226cec76c362e5262ddf57d2b961a183" if portico
                              else "c1416e2756c8c33bd8a97ba5b29504cd37bcf111ce514b7472588b683495237a")
         pool = {digest: stock / k for k, (_, digest) in json.loads(seal)["entries"].items()
@@ -106,7 +109,7 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                 prior = folder.with_name(bank + "-cloud") / label / filename
             if relay:
                 prior = folder.with_name("refuge504-cloud") / ("probe" if k.startswith("probe/") else "hide") / Path(k).name
-            if glass or portico or daybreak:
+            if glass or portico or daybreak or folio:
                 prior = pool.get(sha(b), prior)
             if (any(selected) and k.endswith(".webp") and prior.is_file()
                     and prior.resolve() == prior.absolute() and prior.read_bytes() == b):

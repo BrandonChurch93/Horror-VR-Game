@@ -205,6 +205,13 @@ function ending(v,p){
 export async function replay(v,p,e,expected){
   eq([expected.game,v.mode],[game,p.mode]);
   if(v.mode==='probe')return probe(v,p,e,expected);
+  return verifyNight(v,p,e,expected);
+}
+
+// R663 reuses the full night checks after pinning its own two builds.
+// Keep replay() itself locked to the R662 game and its recorder probe.
+export async function verifyNight(v,p,e,expected){
+  eq([v.mode,p.daybreak,v.summary],[p.mode,true,expected]);
   const stats=displays(v,p,expected),ref=await play(e.api,p);
   const one={...v,log:v.log.slice(0,p.rows.length),shots:v.shots.filter(s=>s.age===undefined)};
   return {...stats,callbacks:v.beats.length,...callbacks(one,ref,work),...poses(one,ref),...path(one,p,ref),

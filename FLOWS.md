@@ -12455,3 +12455,20 @@ Use [R662](kit/mail/lead-1127-daybreak.md) to test a complete night and the next
 3. At the title leave the triggers alone for a second. Pull the left trigger once and release. Check the first two Night 2 records: new seed 1181, office, no active alarm, catch or stale result, one retained Night 1 report. Check body steps 0 and 15 separately from presentation age. Compare only matched head and hand poses. Keep any pixel differences.
 
 Use the [recording checks](kit/mail/lead-1127-daybreak.md#replaying-the-test) for the original moving frames, diagnostic redraws, independent eye count, game cues and restart. They do not measure a physical headset, identify the revision served by a link or approve the stand-ins.
+
+## The VR title after a catch or dawn
+
+Use [R663](kit/mail/lead-1128-folio.md) to compare the previous and changed VR title. Use two sealed clients, not two different graphics devices. The [paired input programs](tools/lib/folio-live.mjs) replay the real game from the first title, not a save or a fabricated last-night string.
+
+### A fresh title and controller help
+
+1. Enter VR with a clear session. Wait for the page to settle without touching either trigger. Check the heading, start instruction, night-guard brief, sticks, both triggers, grip, tablet, Settings and grey-box notice. There must be no last-night line. Compare both eyes at title step 60.
+2. In a separate run press Y for Settings. Swap the flashlight hand, check the new button names and select Done. Keep the trigger held. The night must not start on that same press. Release, then deliberately pull a trigger on the title. Check the flashlight and use hand, seated height, crouch, saved settings after reload and temporary address overrides.
+3. Run the [layout check](tools/lib/folio-layout.mjs) on the client being tested. Use the real report formatter and painted glyph bounds for both hand assignments, including the longest unrepaired lists. This checks the source canvas, not the headset image.
+
+### From three repairs to three results
+
+1. Replay the [same night](#seven-endings-after-the-last-repair) with the pipe, recorder and case fixed. Run back from the case for the Listener loss. On a separate night sneak round the winged bull and stop short for the Statue loss. Continue 2.4 m farther on another attempt for the win. Use one new session per attempt. Compare each run with its own control.
+2. Compare [the two clients](tools/lib/folio-check.mjs) at identical inputs, body steps, head and hand poses, camera exposures and rule events. The heading, report, prompt and help must say exactly the same things. Only the title is enlarged. The 6 AM words and board placement must stay put.
+3. Inspect the player views through the catch or dawn, black, return to title and the next start. Keep a separate presentation counter. At 240 presentation steps after the catch or 450 after dawn, check the settled report in each eye, including the time and all three repairs. Pull the left trigger once and let go. Check the new night at steps 0 and 15 in the office: a fresh result, no leftover job and the prior report preserved only as history.
+4. Count [bright rows](tools/lib/folio-eyes.mjs) on the projected board in the live eye images. Use the same threshold before and after. Independently [split the eyes and check every row](tools/lib/folio-guards.mjs). Require unchanged non-title frames and inspect the [full-size comparison pictures](tools/lib/folio-stills.mjs). Treat a weak glyph or a cropped line as a failure even if the board fits. Do not infer physical Quest comfort or frame rate from this test.
