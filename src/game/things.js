@@ -282,17 +282,25 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // hand reaches and every other thing are as they were.
   const SHIELD_FALL = 0.6, SHIELD_PUSH = 0.8, SHIELD_FOOT = 0.018, SHIELD_FLAT = Math.PI / 4;
   const shieldLift = (tip) => SHIELD_FOOT * (Math.cos(tip - Math.round(tip / SHIELD_FLAT) * SHIELD_FLAT) - Math.cos(tip));
+  // R644 (the lead, Dec 23, 2026, a first pass): the halberd rack (data/props.json `rack`) does not jump from standing to lying
+  // either. It lies as every other copy does: a quarter turn about its depth, its foot point half its width up. From the rules
+  // step that knocks it the first time it goes over in RACK_FALL seconds, setting off at RACK_PUSH of its mean speed and gaining
+  // evenly (a tall thing starts slowly). Its foot point rises by half its width times the sine of the turn: the edge of its
+  // box it turns over stays on the floor at every angle, at 0 that is standing and at the quarter turn it is lying, both as
+  // they were (put, below). Its yaw is not touched. The time is the shield's (fallOf). Two measures of a stand-in's fall, not
+  // the kit's and not rules: a picture only.
+  const RACK_FALL = 0.7, RACK_PUSH = 0.5;
   // how far over it is: 0 (leaning) to 1 (lying; and whatever is not on its way over). s: the session; t, now, alpha: as show has them
-  function fallOf(s, code, t, now, alpha) {
+  function fallOf(s, code, t, now, alpha, secs = SHIELD_FALL, push = SHIELD_PUSH) {
     const story = now === undefined ? null : s.story;
     if (!story) return 1;
     const bump = (e) => e.type === 'bump' && e.what === code;
     let k = -1, n = story.length - 1;
-    for (; n >= 0 && story[n].t > t - SHIELD_FALL; n--) if (bump(story[n])) k = story[n].t;      // the knock this fall began at
+    for (; n >= 0 && story[n].t > t - secs; n--) if (bump(story[n])) k = story[n].t;             // the knock this fall began at
     if (k < 0) return 1;
     for (; n >= 0; n--) if (bump(story[n])) return 1;                                             // knocked before: it lies already
-    const u = (t - k + (alpha === undefined ? 0 : (Math.max(0, body.state.steps - 1) % BODY_PER_RULE + alpha) * BODY_DT)) / SHIELD_FALL;
-    return u >= 1 ? 1 : u <= 0 ? 0 : u * (SHIELD_PUSH + (1 - SHIELD_PUSH) * u);
+    const u = (t - k + (alpha === undefined ? 0 : (Math.max(0, body.state.steps - 1) % BODY_PER_RULE + alpha) * BODY_DT)) / secs;
+    return u >= 1 ? 1 : u <= 0 ? 0 : u * (push + (1 - push) * u);
   }
   const makers = body.makers.map((m) => {
     const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
@@ -306,7 +314,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     // of a thing that breaks, the body that breaks is the one that stands highest (the bust, not its pedestal)
     const top = bodies.filter((b) => !b.night).sort((a, b) => b.up - a.up)[0] ?? null;
     return { i: m.i, k, shards, base, low, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing', code: q.code, canThrow: !!m.canThrow, x: m.x, z: m.z, rooms: false,
-      kind: m.kind, room: q.room, as: 'box', st: null, bodies, top, copy: kind ? { side: Math.max(-kind.box[0][0], kind.box[1][0]), half: kind.box[1][1] / 2, rot: 0, lie: kind === PROPS.shield && q.code === SHIELD_AT ? { tip: SHIELD_TIP, lift: SHIELD_LIFT } : null } : null };
+      kind: m.kind, room: q.room, as: 'box', st: null, bodies, top, copy: kind ? { side: Math.max(-kind.box[0][0], kind.box[1][0]), half: kind.box[1][1] / 2, rot: 0, lie: kind === PROPS.shield && q.code === SHIELD_AT ? { tip: SHIELD_TIP, lift: SHIELD_LIFT } : null, over: kind === PROPS.rack ? { secs: RACK_FALL, push: RACK_PUSH } : null } : null };
   });
   // mail 225, 3: at these two the night shows the Service corridor's own shape, never the copy of the kind. R293: the piece of
   // the room each is, by the names of the room's record (mail 220). The rooms are asked which pieces they hold (shapes()) and a
@@ -515,6 +523,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
       showCopy(v.code, !q.broken);
       const lie = q.fallen ? v.copy.lie : null;      // R636: the leaning shield's own way of lying (above); null for every other copy
       if (lie && fall < 1) { const tip = lie.tip * fall; placeCopy(v.code, q.x, q.y + shieldLift(tip), q.z); turnCopy(v.code, v.copy.rot, 0, tip); }      // R641: on its way over (above)
+      else if (!lie && q.fallen && v.copy.over && fall < 1) { const tip = (Math.PI / 2) * fall; placeCopy(v.code, q.x, q.y + v.copy.side * Math.sin(tip), q.z); turnCopy(v.code, v.copy.rot, 0, tip); }      // R644: the rack on its way over (above)
       else { placeCopy(v.code, q.x, q.y + (lie ? lie.lift : q.fallen ? v.copy.side : 0), q.z); turnCopy(v.code, v.copy.rot, 0, lie ? lie.tip : q.fallen ? Math.PI / 2 : 0); }
     } else if (v.as === 'body') {
       // the lures stand as built. A room's own bodies lie on their side once the thing is knocked; a thing that breaks loses the
@@ -754,7 +763,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
       // a thing that was knocked and did not shatter lies fallen where it stood (R69): on its side and askew. It is a picture only: it
       // stops no body and no rule reads it. (The rules mark a knocked thing in nmDone; a thing that goes off by itself does not fall.)
       const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, knocked = (m.kind === 'clang' || m.kind === 'clatter') && night.nmDone[i] > 0, fallen = home && !m.broken && knocked;
-      const fall = fallen && v.as === 'copy' && v.copy.lie ? fallOf(s, v.code, t, now, alpha) : 1;      // R641: the leaning shield on its way over, a picture at a time; 1 for every other thing and state
+      const fall = fallen && v.as === 'copy' && v.copy.lie ? fallOf(s, v.code, t, now, alpha) : fallen && v.as === 'copy' && v.copy.over ? fallOf(s, v.code, t, now, alpha, v.copy.over.secs, v.copy.over.push) : 1;      // R641: the leaning shield on its way over, a picture at a time; 1 for every other thing and state
       const was = `${v.as} ${m.broken ? 1 : 0} ${inHand ? 1 : 0} ${fallen ? 1 : 0} ${knocked ? 1 : 0} ${m.x} ${y} ${m.z}${fall < 1 ? ` ${fall}` : ''}`;
       if (inHand) {
         const up = v.as === 'copy' ? v.copy.half : v.half, now = `${i} ${v.as}`;
