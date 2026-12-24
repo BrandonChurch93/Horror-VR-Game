@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {readFileSync as read} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import * as T from 'three';
+import {mat4,quat} from 'gl-matrix';
+import {metaQuestTouchPlus} from 'iwer/lib/device/configs/controller/meta.js';
 import {engine} from './dock-throw-replay.mjs';
 import {map,nav,world,hz,per,rules,hash} from './listener-walk.mjs';
 import {createSim} from '../../src/sim/night.js';
@@ -19,6 +21,20 @@ import {tape,hands as names,mirrored,gripOffset,seed} from './tree-xr-route.mjs'
 const eq=assert.deepEqual,clean=a=>JSON.parse(JSON.stringify(a));
 const rooms=JSON.parse(read('data/rooms.json')),finished=map.rooms.map(r=>r.id);
 const free=new Uint8Array(read('data/free.u8')),sight=world.sight;
+// Match the device transform on a fresh visit without changing the legacy
+// planning fixture used in the earlier, pitch-only checks. See court-xr-play.
+function trackedSpace(m){
+  const q=mat4.getRotation(quat.create(),m);
+  const orientation=new T.Quaternion(...quat.normalize(q,q));
+  return {transform:{position:new T.Vector3(...m.slice(12,15)),orientation}};
+}
+function trackedPad(handedness,p){
+  const ray=mat4.fromRotationTranslation(mat4.create(),p.rot,p.pos);
+  const offset=metaQuestTouchPlus.layout[handedness].gripOffsetMatrix;
+  const grip=mat4.multiply(mat4.create(),ray,new Float32Array(offset));
+  return {handedness,targetRaySpace:trackedSpace(ray),gripSpace:trackedSpace(grip),
+    gamepad:{axes:p.axes,buttons:p.buttons.map(value=>({value,pressed:value===1}))}};
+}
 function controller(handedness,p){
   const orientation=new T.Quaternion(...p.rot),position=new T.Vector3(...p.pos);
   const center=new T.Vector3(...gripOffset(handedness)).applyQuaternion(orientation).add(position);
@@ -77,8 +93,17 @@ export function run(api,plan){
     let title=0,held=false,session;
     for(const [i,row] of rows.entries()){
       const {head,n}=row,dt=n/hz,pitch=2*Math.atan2(head[3],head[6]);
-      eq(head.slice(4,6),[0,0]);r.setHead(...head.slice(0,3),0,pitch);
-      const inputSources=names.map(k=>controller(k,row[k]));
+      if(plan.trackedTurn){
+        // R645 observation only. As in xr/index, let the ordinary rig read
+        // both axes of the tracked headset. Never steer the body directly.
+        const q=trackedSpace(mat4.fromRotationTranslation(mat4.create(),head.slice(3),head)).transform.orientation;
+        assert(Math.abs(q.length()-1)<1e-6);
+        const a=new T.Euler().setFromQuaternion(q,'YXZ');
+        r.setHead(...head.slice(0,3),a.y,a.x);
+      }else{
+        eq(head.slice(4,6),[0,0]);r.setHead(...head.slice(0,3),0,pitch);
+      }
+      const inputSources=names.map(k=>(plan.trackedTurn?trackedPad:controller)(k,row[k]));
       const wish=input.read({inputSources},{getPose:p=>p},{},dt);rest(wish);
       if(!session){
         if(held||!wish.trigger||title<XR.words.startAfter*hz){title+=n;held=wish.trigger;continue;}
@@ -109,7 +134,10 @@ export function run(api,plan){
         if(b.focus?.o.code==='H15'&&b.focus.open&&b.phase==='free')offers.push(b.steps);
         steps.push([b.x,b.z,b.yaw,b.pitch,b.pace,b.phase,b.hidden,b.torch,b.tablet,source.last.use]);
       }
-      if(was==='free'&&b.phase!=='free'&&XR.hide.turn&&rules.stage.hide.turn!==false)r.face(lookOut(h));
+      // R592 happens on the first hidden picture, not during entry.
+      const face=plan.trackedTurn?(was==='free'||was==='entering')&&b.phase==='hidden':
+        was==='free'&&b.phase!=='free';
+      if(face&&XR.hide.turn&&rules.stage.hide.turn!==false)r.face(lookOut(h));
       const p=r.rig(0),hs=r.state;
       rig.position.set(p.x,p.y,p.z);rig.rotation.y=p.yaw;rig.updateMatrixWorld(true);
       things.show(session,session.night.t,0,[{id:'player',x:b.x,z:b.z}],b.steps/hz,0);

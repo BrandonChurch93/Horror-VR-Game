@@ -1,0 +1,133 @@
+// R645. Verify the one managed call against the sealed installation, the
+// actual tracked inputs and the rules replay. Reconstruct every held draw
+// from its lossless modulo residual, never from the exported JPEGs.
+import assert from 'node:assert/strict';
+import {readFileSync,realpathSync,readdirSync,statSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {gunzipSync} from 'node:zlib';
+import sharp from 'sharp';
+import {game,delivery} from './topple-id.mjs';
+import {manifest} from './valve-glance-stage.mjs';
+import {plans,managed,driver,init} from './valve-glance-live.mjs';
+import {replay} from './valve-glance-check.mjs';
+import {engine} from './dock-throw-replay.mjs';
+import {feeds} from './tablet-motion-pixels.mjs';
+import {gl} from './xr-edge-pair.mjs';
+import {hash,sha} from './listener-walk.mjs';
+const eq=assert.deepStrictEqual;
+function file(root,key){
+  assert(key&&!key.includes('..')&&!key.startsWith('/')&&/^[\w./-]+$/.test(key),key);
+  const p=join(root,key);eq(realpathSync(p),resolve(p));assert(statSync(p).isFile());
+  return readFileSync(p);
+}
+const list=root=>readdirSync(root,{recursive:true}).filter(k=>statSync(join(root,k)).isFile()).sort();
+
+export function catalogue(stage,folder){
+  const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
+  const spec=plans();
+  eq(sha(file(stage,'iwer.js')),driver);
+  eq(sha(code),sha(JSON.stringify(spec)+'\n'));eq(Object.keys(site),['game']);
+  const {rows,summary}=site.game;
+  eq([summary.game,summary.tree,summary.manifest,hash(rows),rows.length],
+    [game,delivery.expectedTree,manifest,manifest,135]);
+  const assets=new Map();
+  for(const [key,n,h] of rows){
+    const buf=file(join(stage,'site'),key);eq([buf.length,sha(buf)],[n,h],key);
+    assets.set(key,h);
+  }
+  eq([assets.size,assets.get(summary.asset),assets.get('index.html')],[135,summary.js,summary.html]);
+  eq(list(join(stage,'site')),[...assets.keys()].sort());
+  const bytes=file(folder,'receipt.json'),receipt=sha(bytes),r=JSON.parse(bytes),t=r.test;
+  console.log('Receipt',receipt,r.host,t?.name,r.active,r.line,r.error);
+  eq([r.game,r.stage,r.programs,r.volume,r.receipt,r.errors,r.active,r.ok],
+    [game,sha(seal),sha(code),'horror-vr-glance-492','/'+game+'/receipt.json',[],null,true]);
+  assert(/T4/.test(r.host)&&/NVIDIA.*T4/.test(t.name)&&t.name.includes('Vulkan'));
+  assert(!/swiftshader|llvmpipe|softpipe/i.test(t.name));
+  const test=Buffer.from(Array.from({length:64},(_,i)=>i%8<4?[255,0,255,255]:[0,255,0,255]).flat());
+  eq([t.valid,t.errors,t.readback],[true,[],sha(test)]);
+  eq(r.passes.map(p=>p.label),Object.keys(spec.cases));eq(r.passes[0].label,'probe');
+  eq(Object.keys(r.entries).sort(),r.returned);eq(list(folder),['receipt.json',...r.returned].sort());
+  const files=new Set();
+  function collect(key){
+    const buf=file(folder,key);eq(r.entries[key],[buf.length,sha(buf)],key);
+    assert(!files.has(key));files.add(key);return buf;
+  }
+  return {receipt,r,assets,summary,files,collect};
+}
+
+export async function decode(s,n,get){
+  const b={},fetched=new Map();
+  for(const f of s.frames){
+    const {mode:m,copy,image,rgb}=f;
+    assert(!Object.hasOwn(b,m)&&!Object.hasOwn(f,'url'));
+    if(copy!==null){
+      assert(!image&&fetched.has(copy),m);
+      b[m]=fetched.get(copy);
+    }else{
+      const key='step-'+s.step+'-'+m+'.webp',buf=get(key);
+      eq(image,{file:key,webp:sha(buf),delta:m!=='live'});
+      eq(buf.toString('ascii',8,16),'WEBPVP8L');
+      const {info,data}=await sharp(buf).removeAlpha().raw().toBuffer({resolveWithObject:true});
+      eq([info.width,info.height,info.channels,data.length],[2*n,n,3,6*n*n]);
+      if(image.delta){
+        assert(b.live);
+        for(let j=0;j<data.length;j++)data[j]=(data[j]+b.live[j])&255;
+      }
+      b[m]=data;fetched.set(m,data);
+    }
+    eq(sha(b[m]),rgb,s.label+' '+m+' RGB');
+    eq(f.gl,[0,1].map(e=>gl(b[m],n,e)),s.label+' '+m+' GL');
+  }
+  if(b.held)assert(b.held.equals(b.again),s.label+' not restored');
+  return b;
+}
+
+export async function verify(stage,folder,measure=null){
+  const {receipt,r,assets,summary,files,collect}=catalogue(stage,folder);
+  const visits={},stats=[],e=await engine(),views=[];
+  for(const row of r.passes){
+    const mode=row.label,p=managed(mode),get=k=>collect(mode+'/'+k);
+    const zip=get('visit.json.gz'),v=JSON.parse(gunzipSync(zip)),n=p.eye;
+    eq(v.summary,summary);
+    eq([v.init,v.card,v.version,row.gl],[sha(init),r.test.name,r.browser,
+      {renderer:r.test.name,err:0,lost:false,losses:0}]);
+    eq(row.load,{name:v.card,card:v.card,webgl2:true,commit:game.slice(0,7),
+      tier:'quest',seed:666,lost:false,losses:0,glError:0});
+    for(const key of v.assets)assert(assets.has(key),key);
+    for(const key of ['index.html',summary.asset,'props/rack.glb'])eq(v.assets.filter(x=>x===key).length,1,key);
+    const u=await replay(v,p,e);
+    eq([row.shots,row.packets,row.ticks,row.step,row.rgb],
+      [u.shots,u.packets,u.callbacks,p.marks[0],v.shots[0].frames[0].rgb]);
+    assert(row.seconds>0&&row.span[1]-row.span[0]>30);
+    if(mode==='probe')eq([row.step,u.shots,v.shots[0].draw.drawn,v.log.at(-1).prompt],
+      [440,1,false,'Cloakroom rail: rail empty']);
+    const cams=feeds({...v,cams:v.cameras});
+    let drift=0,copies=0;
+    for(const s of v.shots){
+      const b=await decode(s,n,get),q=v.log[s.index],d=s.draw;
+      copies+=s.frames.filter(f=>f.copy!==null).length;
+      if(b.held&&!b.live.equals(b.held))drift++;
+      eq([d.feed,!!d.board,!!s.letters],[false,!!q.prompt,!!q.prompt]);
+      if(d.camera>=0)assert(cams[d.camera]<=s.step);
+      for(const [i,z] of d.eyes.entries())eq(z.vp,[i*n,0,n,n]);
+      if(d.drawn)eq(d.tiles,Array.from({length:9},(_,j)=>String(j+1)));
+      if(measure)views.push(await measure(p,s,q,b));
+    }
+    const item={mode,n,...u,feeds:cams.length,copies,drift,zip:sha(zip),assets:hash(v.assets)};
+    console.log('Verified',JSON.stringify(item));
+    visits[mode]=v;stats.push(item);
+  }
+  eq([...files].sort(),r.returned);
+  const sum=k=>stats.reduce((a,b)=>a+b[k],0);
+  const totals=Object.fromEntries(['packets','steps','callbacks','shots','frames','feeds','copies','drift'].map(k=>[k,sum(k)]));
+  totals.files=files.size;totals.logs=stats.length;
+  eq(totals.frames-totals.copies+totals.logs,files.size);
+  console.log('Cloud verified',receipt,hash(stats),JSON.stringify(totals));
+  return {visits,stats,receipt,totals,views};
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+  sharp.cache(false);sharp.concurrency(1);
+  const [stage,folder]=process.argv.slice(2);
+  await verify(stage,folder);
+}

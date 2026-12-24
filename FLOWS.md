@@ -11706,3 +11706,42 @@ On a fresh copy, the [recorder](tools/lib/topple-live.mjs) takes `record trial k
 Keep the full sweep, software and hardware console records as checks491-arcSwept.out, checks491-softwareCompare.out and checks491-gpuVerify.out respectively. The [input comparison](tools/lib/topple-proof.mjs) reopens each visit. It also checks the full sliding edge against a single floor triangle and requires that removing this triangle from the test copy breaks the support check. Of the eleven pairs, only eight test the tent. The last three inspect the settled poses or the fall. The retreat changes the controls after step 2460 and is not a chase result. The [picture reader](tools/lib/topple-stills.mjs) verifies the originals against the selected lossless frames, eye hashes, visit logs and receipt. Use `write` once before `read` only in an empty output tree.
 
 For the frozen simulator the optional table can be supplied through a private pipe in the isolated checkout. Verify the archive, navigation file and decoded bytes against the [versioned reference](tools/lib/amphora-balance.mjs) before opening a reader. In job 491 the old table353.json was absent. The recovered check used the existing nav338.br, the nav338.json receipt and all three versioned hashes, not a regenerated estimate. Never stage data/dist.u16. The comparison checks the game and frozen rules against the same distances. It does not measure how often a human will survive.
+
+## Look back at the Storage wheel
+
+Use the [controller paths](tools/lib/valve-glance-route.mjs) and [capture schedule](tools/lib/valve-glance-live.mjs) with unmodified game 03fa13168ff738a2bad1ede7984aa93237279b02. These are input replays, not camera moves. Start a new night from the title in the Quest 3 emulator, seed 666. Do not jump to Storage. The earlier trip through the Great Hall, the noise, the hiding place and the walk back are part of the test. The [record](kit/mail/lead-1110-glance.md) separates actual player frames from diagnostic redraws and a proposed placement that has not been rendered.
+
+To reproduce gameplay, arrive at the valve from the side without waiting. Sneak diagonally for 42 simulation steps, stop and take the rim. Turn the wrist, lift the tablet at step 7056, then turn the head from 69 to 124 degrees right while continuing the repair. The final downward pitch is 14 degrees. In the flashlight version the Listener is on the right at 7242, the warning is on the left and the countdown says 1.5 s. The last free step is 7290. The catch is the next step, not a completed turn. A second route waits 7.5 s and a third waits 10 s. Do not use the view after an involuntary release as a view while turning. For the independent Lobby test approach the empty rail, try it once, lift the tablet, turn away and lower it before the notice expires.
+
+### Verify saved captures without a browser
+
+Run from the records checkout for this job. Use the original site, programs, driver, GPU receipt and lossless entries from the same job. Avoid copying or changing linked stage files. The 13 visit logs and 646 image files are private working evidence, not assets delivered in the game. This verification does not submit another GPU job.
+
+```sh
+W=out/work
+L=tools/lib/valve-glance
+S="$W/glance492-stage"
+C="$W/glance492-cloud"
+node "$L-live.mjs"
+node "$L-check.mjs" "$W/glance492-a:rail:tablet" "$W/glance492-b:catch:swap:shelfLook"
+node "$L-cloud.mjs" "$S" "$C"
+node "$L-evidence.mjs" "$C" "$W/pixels492.json" --recorded --controls
+node "$L-geometry.mjs" "$C" "$W/pixels492.json" --recorded
+node "$L-stills.mjs" read
+```
+
+To rebuild the table independently use `node "$L-pixels.mjs" "$S" "$C" "$W/recomputed492.json"` with a new output path. Substitute it for pixels492.json in the next two checks. The [reader](tools/lib/valve-glance-cloud.mjs) checks the game package, actual renderer and test pixels, log, program, hand inputs, rule events, decoded pixels, eye hashes and restored draw. The [evidence check](tools/lib/valve-glance-evidence.mjs) requires the original receipt and table only in recorded mode. Fourteen negative controls change copies, never the sealed results. The [projection](tools/lib/valve-glance-geometry.mjs) replays the original board and one changed angle in memory. Its size ratios compare the same visible row in the same eye, not font sizes from different recordings.
+
+### New recordings
+
+Use a clean game checkout at out/work/trial491, tree c1db5956c4add7dedc8e6751a3974126e1428b37, with the original dependencies and assets. The [build reader](tools/lib/topple-build.mjs) and the [preceding instructions](#replay-the-falling-halberds) describe the package. Keep the Pinned package JSON in trial491.package. Expect manifest 81730239e43f58dcb8c8e73d3d8b999eaf743883b6986a7cea4f3284f3f9f83c. Use new empty output directories and one renderer at a time under the lead's disk and process guards. For the software controls, the [recorder](tools/lib/valve-glance-stage.mjs) checks for a live xrGlance job. The original calls within those slots were:
+
+```sh
+node "$L-stage.mjs" compare "$W/trial491" "$W/glance492-a" rail:440:441:467:534:535:544:590:591 tablet:7137:7227:7242:7272:7290
+node "$L-stage.mjs" compare "$W/trial491" "$W/glance492-b" catch swap:7242:7290 shelfLook
+node "$L-stage.mjs" stage "$W/trial491" "$S" "$W/topple491-stage"
+```
+
+The optional last argument to stage reuses byte-identical files. Do not overwrite them. In this recording the site seal was 16572d11a6f6fb2c8bb8d1be64049c5031320e23f69302ce88c3c29e4074d809 and the program seal 50330132639d94719577b486dbb32e57a1f043104151c45ba0cf366e9259e9c6. The [managed probe](tools/cloud/glance_probe.py) accepted these as `--pin` and `--code` on one T4. The [reader](tools/cloud/glance_result.py) accepted the same call via `--call-id`. For new work use a separate job, volume and paths, verify stop support, check the representative draw and actual renderer before expanding, retrieve the complete result once, stop the app and verify the stop. Do not resubmit this job or reuse its volume. See [cloud policy](kit/addenda/03-cloud-only.md).
+
+The [stills script](tools/lib/valve-glance-stills.mjs) accepts `write` once in a fresh output tree, then `read`. It uses the live image only. The difference images, missing-object tests and geometry checks are never substituted for player views.

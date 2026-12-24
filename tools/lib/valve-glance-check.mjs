@@ -1,0 +1,180 @@
+// R645. Independently replay the controls with the same installed rules
+// and props. Check both a CPU regression set and the managed captures.
+import assert from 'node:assert/strict';
+import {readFileSync as read} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import sharp from 'sharp';
+import {driver,schedule} from './valve-glance-live.mjs';
+import {sha,hash,per,hz,rules,map} from './listener-walk.mjs';
+import {apparatus} from './tree-xr-pipe.mjs';
+import {engine} from './dock-throw-replay.mjs';
+import {gl} from './xr-edge-pair.mjs';
+import {manifest} from './valve-glance-stage.mjs';
+import {game} from './topple-id.mjs';
+const eq=assert.deepStrictEqual,clean=x=>JSON.parse(JSON.stringify(x)),deg=180/Math.PI;
+const job=map.jobs.find(j=>j.code==='J4');
+eq([job.secs,job.loud,hz,per,rules.dt],[6,true,60,15,.25]);
+const near=(a,b,bound,label)=>assert(Number.isFinite(a)&&Math.abs(a-b)<=bound,label+': '+a+' / '+b);
+const start={phase:'title',night:0};
+
+export function observe(v,p){
+  const {log,interruption:hit,first:f,shots}=v;
+  eq([v.stop,v.device,v.before,v.errors,v.failed,v.blocked],[null,'Meta Quest 3',start,[],[],[]]);
+  eq([v.mode,v.eye,v.iwer,v.commands,v.query,v.program,v.summary.game,v.summary.manifest,v.script],
+     [p.mode,p.eye,driver,hash(p.rows),p.query,p.program,game,manifest,v.summary.js]);
+  eq([f.phase,f.night,f.seed,f.step,f.t,f.brain,f.player.room,f.faults,f.result],
+    ['night',1,666,0,0,null,'office',[],null]);
+  eq(!!hit,p.caught);eq(log.length,p.rows.length);
+  eq(shots.map(s=>s.step),p.marks);
+  const seen=new Map(shots.map(s=>[s.index,s]));eq(seen.size,shots.length);
+  let k=-hz,count=log[0].count;
+  const origin=log[2].clock;
+  assert(origin>=hz&&count>0);
+  for(const [i,r] of log.entries()){
+    const row=p.rows[i],s=seen.get(i),at=p.mode+' packet '+i;
+    eq(r.controls,clean(row),at+' inputs');k+=row.n;
+    eq([i,Math.max(0,k)],[p.timeline[i].i,p.timeline[i].k],at);
+    const caught=p.caught&&i===log.length-1,step=caught?7291:Math.max(0,k);
+    eq([r.i,r.clock,r.count,r.game.steps,r.asked,r.nightSteps,r.phase],
+       [i,origin+k,count,step,step,step,i<2?'title':caught?'caught':'night'],at);
+    eq([r.source,r.seen,r.present,r.views,r.wish.hands,r.tier,r.light],
+       ['VR sticks and hands','visible',true,2,2,'quest',p.query.xrlight],at);
+    if(i>=2){
+      const ticks=Math.ceil(step/per);
+      eq([r.rule,r.t,r.result],[ticks-Number(caught),Math.max(0,ticks-1)*rules.dt,caught?hit.result:null],at);
+      eq(r.actors.map(c=>c.id),['statue','lamp','listener']);
+    }
+    if(caught){
+      eq([r.catch.steps,r.catch.who,r.caught.who,r.result.caughtBy,k-step],[2,2,'listener','listener',2]);
+      eq(hit,{i,clock:r.clock,step,phase:r.phase,t:r.t,result:r.result,catch:r.catch});
+    }else{eq(r.catch,null);eq(r.reports,[]);}
+    if(!s){count++;continue;}
+    eq([s.step,s.clock,s.label,s.draw.step,s.draw.mode,s.draw.eyes.length],
+       [step,r.clock,'step-'+step,step,'moving',2],at);
+    const want=['live'];
+    if(!caught){
+      want.push('held');
+      if(!p.rail)want.push('enemy','rim');
+      if(s.draw.board){
+        want.push('bare');
+        if(!p.rail)want.push('bareEnemy','bareRim');
+      }
+      if(s.draw.drawn){
+        want.push('clear');
+        if(!p.rail)want.push('clearEnemy','clearRim');
+        else if(s.draw.board)want.push('noTablet');
+      }
+      want.push('again');
+    }
+    eq(s.frames.map(f=>f.mode),want,at);
+    eq(s.frames[0].draws,r.draws);
+    const originals=new Map();
+    for(const f of s.frames){
+      eq([f.frame,f.draws.error,f.draws.omit,f.draws.skipped],[count++,0,false,0],at);
+      assert(f.draws.canvas>0&&f.gl.length===2);
+      if(f.copy!==null){
+        const a=originals.get(f.copy);assert(a&&a.copy===null);
+        eq(f.gl,a.gl,at);
+      }
+      originals.set(f.mode,f);
+    }
+    if(!caught){
+      eq(s.frames[1].gl,s.frames.at(-1).gl,at);
+      eq(s.frames.at(-1).copy,s.frames[1].copy??'held',at);
+    }
+  }
+  const last=log.at(-1);
+  eq([v.final.phase,v.final.step,v.final.t,v.final.result,v.final.player,v.final.creatures],
+    [last.phase,last.rule,last.t,last.result,last.player,last.actors]);
+  return {start:origin,packets:log.length,steps:last.game.steps,shots:shots.length,
+    frames:shots.reduce((a,s)=>a+s.frames.length,0),end:last.phase};
+}
+
+export async function replay(v,p,e){
+  const stats=observe(v,p),ref=(await apparatus(e))(p),last=v.log.at(-1);
+  eq([ref.publicResult,ref.summary.t,ref.summary.steps,ref.frames.length],
+    [last.result,last.t,last.game.steps,v.log.length-2]);
+  eq(v.beats.length,ref.beats.length);eq(v.beats.length,Math.ceil(last.game.steps/per));
+  let earned=0,fixed=-1,held=0,maxDegrees=0,maxDrift=0;
+  for(const [i,b] of v.beats.entries()){
+    const {t,mode,at,guard,hidden,entering,dist,heard}=b.witness;
+    const {step,rule,phase,input,sounds,events,jobs}=b;
+    const key=p.mode+' callback '+i;
+    eq([step,t],[i*per,i*rules.dt],key);
+    const a=clean({step,rule,t,phase,guard,hidden,entering,mode,at,dist,heard,events,sounds,input,jobs});
+    const target=ref.beats[i];
+    for(const k of ['fx','fy','fup']){
+      if(Object.is(a.input[k],target.input[k]))continue;
+      near(a.input[k],target.input[k],3e-11,key+' '+k);a.input[k]=target.input[k];
+    }
+    eq(a,target,key);
+    for(const ev of sounds.filter(s=>s.what==='fixing')){
+      eq([ev.job,fixed],['J4',-1]);earned+=rules.dt;
+    }
+    if(earned===job.secs&&fixed<0)fixed=t;
+    const begun=t>=26;
+    eq([jobs,b.progress,b.wet],[begun?[['J4',fixed]]:[],begun?[['J4',earned]]:[],begun&&fixed<0?[1,5]:[]],key);
+  }
+  const lookup=new Map(ref.log.map(a=>[a.k,a]));
+  for(const a of ref.frames){
+    const r=v.log[a.i],g=r.game,id=p.mode+' pose '+a.i;
+    eq([g.steps,r.t,g.phase,g.pace,g.torch,g.tablet],[a.k,a.t,a.phase,a.pace,a.torch,a.tablet],id);
+    // The emulated headset decomposes Float32 matrices. Only pose readback
+    // gets a tolerance. The actual rules, positions and events above do not.
+    for(const k of ['yaw','pitch']){
+      near(g[k],a[k]*deg,3e-5,id+' '+k);
+      maxDegrees=Math.max(maxDegrees,Math.abs(g[k]-a[k]*deg));
+    }
+    for(const k of ['x','z']){
+      near(g[k],a[k],1e-7,id+' '+k);
+      maxDrift=Math.max(maxDrift,Math.abs(g[k]-a[k]));
+    }
+    if(a.k<3860)continue;
+    const b=lookup.get(a.k),m=r.wheel;
+    eq([r.t,r.water,r.alerts],[b.t,b.wet.map(n=>map.rooms[n].id),[{code:'J4',room:job.room,
+      brokeAt:26,fixedAt:b.job,worked:b.worked,secs:job.secs,loud:job.loud}]],id);
+    if(r.phase!=='night')continue;
+    eq([m.real,m.adopted,m.drawn,m.body,m.sweep,m.work,m.broken,m.use,m.right.held],
+       [true,true,false,'valve_wheel@J4',120,b.worked,b.job<0,b.request,false],id);
+    eq([m.left.held,m.left.takes,m.left.lets,m.tookAt,m.letAt],
+       [b.free.held,b.free.takes,b.free.lets,b.at,b.let],id);
+    eq([r.rim.length,r.rim[0].body,r.rim[0].value],[1,m.body,m.value],id);
+    near(m.angle+m.value,0,1e-6,id+' draw angle');
+    near(m.angle+m.sweep,b.angle,1e-6,id+' replay angle');
+    if(m.left.held){
+      near(m.left.travel,b.free.travel,1e-6,id+' travel');
+      near(m.lag,b.lag,1e-6,id+' lag');held++;
+    }
+  }
+  return {...stats,callbacks:v.beats.length,earned,fixed,held,maxDegrees,maxDrift,
+    path:ref.summary.body,events:hash(ref.events),rules:ref.summary.rules};
+}
+
+// Compare selected moving samples on the existing software control against
+// their own GL buffers. Do not compare GPU colours to SwiftShader colours.
+export async function control(roots){
+  const e=await engine(),samples=[];
+  for(const [dir,modes] of roots)for(const mode of modes){
+    const get=name=>read(join(dir,mode+'-'+name));
+    const zip=get('visit.json.gz'),v=JSON.parse(gunzipSync(zip));
+    assert(v.card.includes('SwiftShader'));
+    const p=schedule(mode,{marks:v.shots.map(s=>s.step)}),summary=await replay(v,p,e);
+    for(const s of v.shots){
+      const png=get(s.step+'.png'),f=s.frames[0],n=p.eye;
+      eq(sha(png),f.png);
+      const {data:b,info}=await sharp(png).removeAlpha().raw().toBuffer({resolveWithObject:true});
+      eq([info.width,info.height,info.channels],[2*n,n,3]);
+      eq(f.gl,[0,1].map(j=>gl(b,n,j)));
+    }
+    const item={mode,zip:sha(zip),...summary};samples.push(item);
+    console.log('Verified',JSON.stringify(item));
+  }
+  console.log('Software checks',samples.length,hash(samples));return samples;
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+  sharp.cache(false);sharp.concurrency(1);
+  const inputs=process.argv.slice(2);assert(inputs.length);
+  await control(inputs.map(x=>{const [dir,...modes]=x.split(':');assert(modes.length);return [dir,modes];}));
+}
