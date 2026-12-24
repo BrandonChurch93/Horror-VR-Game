@@ -96,13 +96,21 @@ OWN_THINGS = ({'code': 'J10', 'tell': list(TELL), 'face': [1, 0],
 # mails 253 and 300): one point a spot, the field `grip`: [x, up, z] in map metres as `tell`, in the spot's line of
 # OWN_THINGS. The room gives the place only: nothing is built for it, no piece changes and no built file changes.
 # What the hand does there is the VR builder's, and how the night reads the field is the Play settings builder's fold.
-# Here the room has the rail and its posts only; the coats are the game's (R191) and are not built. So the point is
-# where the line from the spot's way in to the spot meets the west side of the map's outline of `coats`, 20 cm
-# before the rail's line, where the front of coats on that rail would hang.
+# Here the room has the rail and its posts only; the coats are the game's (R191) and are not built. The point was
+# first where the line from the spot's way in to the spot meets the west side of the map's outline of `coats`
+# (32.9, 35.85): that is the middle of the gap the game leaves between the coats, 0.29 m from the nearer coat, so the
+# hand was asked to take hold of nothing (MEASURED Dec 16; the lead's mail 500). By the lead's mail 503 (request
+# R395) it is the nearer coat's front edge on a night the spot is open: the corner of that coat that faces the way
+# in and the gap. The coat is the game's and its place is the game's (src/game/things.js, `dressOf`: the rail 0.2 m
+# in from the piece's face, a gap of 0.5 m about the spot's line, the first coat's middle 0.08 m beyond the gap's side,
+# the coat 0.15 m along the rail and 0.12 m through, from 0.08 m under the piece's top down 1.15 m); the numbers below say that place again and nothing here reads the
+# game, so a coat that is moved there leaves this point behind. On a night the spot is shut the rail is empty and
+# nothing hangs at the point.
 # GRIP_UP: the height of a grip on a plain face: where the stand-in edge of the VR builder stands today
 # (src/xr/numbers.js, way.high).
 GRIP_UP = 1.05
-GRIP_H21 = (32.9, GRIP_UP, 35.85)
+COAT_GAP, COAT_OFF, COAT_ALONG, COAT_THROUGH, COAT_LONG, COAT_UNDER = 0.5, 0.08, 0.15, 0.12, 1.15, 0.08      # the game's coat (dressOf)
+GRIP_H21 = (33.04, GRIP_UP, 35.595)
 OWN_THINGS += ({'code': 'H21', 'grip': list(GRIP_H21)},)
 
 
@@ -366,8 +374,12 @@ def pieces(R):
         R['lathe'](W, (rx, 0.0, pz), R['AY'], [(0.022, 0.0), (0.022, h - 0.012), (0.0, h)], 8)        # a post
         blk(rx - 0.18, 0.0, pz - 0.025, rx + 0.18, 0.04, pz + 0.025, 'y')                               # its foot
     tube(W, (rx, 1.77, za), (rx, 1.77, zb), 0.016, 8, '')                                              # the rail
-    assert grip_is(GRIP_H21, grip_face(R, 'H21', 'coats', GRIP_UP)) and za < GRIP_H21[2] < zb and GRIP_UP < 1.77 - 0.016, \
-        'the grip of H21 (OWN_THINGS) lies on the west side of the map\'s outline of the coats, between the posts and under the rail'
+    # the nearer coat's front edge (R395): on the coat's face toward the way in, at its side toward the gap
+    face = grip_face(R, 'H21', 'coats', GRIP_UP)                                                       # where the spot's line meets the piece's west side
+    edge = (rx - COAT_THROUGH / 2, GRIP_UP, face[2] - COAT_GAP / 2 - COAT_OFF + COAT_ALONG / 2)
+    assert grip_is(GRIP_H21, edge) and za < GRIP_H21[2] < zb and h - COAT_UNDER - COAT_LONG < GRIP_UP < h - COAT_UNDER \
+        and f['x0'] < GRIP_H21[0] < f['x1'] and f['y0'] < GRIP_H21[2] < f['y1'], \
+        'the grip of H21 (OWN_THINGS) lies on the front edge of the nearer coat as the game hangs it: inside the map\'s outline of the coats, between the posts, under the rail and within the coat\'s length'
     ends(R, f, rx, za, zb)                                                                             # its two ends (R255)
     # the round settee (row 17) and the urn on its pedestal (row 16)
     P = 'plaster'
