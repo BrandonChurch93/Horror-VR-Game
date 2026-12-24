@@ -255,8 +255,29 @@ function createSim(W) {
       }
     }
     /* ---- The Lamplighter: hunts light; sees a dark player only inside its own lamp ---- */
+    // A real player and a moving hunter need the same endpoints for
+    // distance and sight. Visit every sight cell crossed for a positive
+    // interval, so a thin corner cannot fall between two samples.
+    function lampLine(x, y, x1, y1) {
+      const dx = x1 - x, dy = y1 - y;
+      if (!dx && !dy) return true;
+      const sx = Math.sign(dx), sy = Math.sign(dy);
+      let i = Math.floor(x / RES), j = Math.floor(y / RES), t = 0;
+      while (t < 1) {
+        const u = dx ? ((sx > 0 ? i + 1 : i) * RES - x) / dx : Infinity;
+        const v = dy ? ((sy > 0 ? j + 1 : j) * RES - y) / dy : Infinity;
+        const end = Math.min(u, v, 1);
+        // Ignore zero-length touches and roundoff at a grid vertex.
+        if (end - t > 1e-12 && sight[j * NXf + i]) return false;
+        if (u <= v) i += sx;
+        if (v <= u) j += sy;
+        t = end;
+      }
+      return true;
+    }
     function lampSenses(c) {
-      const e = c.eP, l = e <= 45 && los(c.node, P.node);
+      // Keep Round 15 and the node-driven ghost on their original rays.
+      const e = c.eP, l = e <= 45 && (P.own ? lampLine(c.px, c.py, P.px, P.py) : los(c.node, P.node));
       if (P.flash && ((l && e <= cfg.lamp.seeFlash) || c.dP <= cfg.lamp.glow)) return true;
       if (P.tablet && l && e <= cfg.lamp.seeTablet) return true;
       if (l && e <= cfg.lamp.lampR) return true;
