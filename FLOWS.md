@@ -12216,3 +12216,43 @@ node "$L-stills.mjs" read
 ```
 
 The original software pass used `node "$L-run.mjs" software "$W"`. The cloud stage used `node "$L-run.mjs" stage "$W"`, [the runner](tools/cloud/glance_probe.py) with `HORROR_XR_CHECK=veil502` and [the collector](tools/cloud/glance_result.py) with `--veil` on the original call. The first pixel analysis created the record; later analyses must match it. The original sheets used `node "$L-stills.mjs" write`. Do not overwrite the originals or resubmit. See the [receipt and storage paths](kit/mail/lead-1120-veil.md#cloud-check) and [cloud-only instructions](kit/addenda/03-cloud-only.md).
+
+## Reach the Storage wheel before the Listener
+
+MEASURED: [R656](kit/mail/lead-1121-flood.md) continues [the cloakroom escape](#trace-the-cloakroom-sight-lines) in emulated WebXR on game 9b1e0e6375258ff765344459ca96b6fbe2dfdfc0, tree 62890cf48ff63f4ee0f4aadc05340d0dfbbeeaab, package cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f. This is one playable branch to the first repair, not a win. Only the replay tools changed.
+
+### Repeat the trip from the title
+
+1. Use [the controller program](tools/lib/flood-route.mjs) with seed 1180, Quest graphics, right flashlight and left grip. Repeat the 211 input packets through 4609. Verify the first 308 rule callbacks and the player and creature states against the earlier escape. Do not load a checkpoint or issue a repair action directly.
+2. Turn back with the stick and head. Raise the tablet at 4670, read the burst pipe alert at 4729 and lower it. Split each neutral 59-step hold into 6, 6 and 47. Verify that merging these identical inputs reproduces the unsplit program. Otherwise a feed refresh can fall between stopped comparison draws.
+3. Walk around the desk and east of the mammoth. Sneak north through D11. At 6381 choose the pace for the last leg: sprint or walk west in the wet corridor and turn north into Storage. Use the same turns past the racks to the wheel. Each route from 4609 is 58.933333 m. Reject a displacement greater than the active pace permits on any game step.
+4. Run two [sprint visits](tools/lib/flood-live.mjs). After 6681, continue facing the wheel on one and look back over the right shoulder on the other. Compensate with the left stick, not by steering the guard in code. Both end in contact at 6766, before the grip. Take only the moving image there.
+5. Walk instead. Reach the wheel at 7109, stop and switch on the light at 7110, then grip with the left glove at 7156. Move around the 146 mm radius through 120 degrees in 24 quarter-second increments. After the turn, let go, lift the tablet again and check the same camera at 7637. Lower the tablet and look back through 7833.
+6. Repeat the walk with the grip open. Compare every pad and head input; the only difference should be the left squeeze bit in 27 packets. At each of the seven paired images verify matching eyes, grip positions, clock, flashlight and tablet state. Do not compare images taken at different steps or on different renderers to infer what the squeeze did.
+
+### Check the outcome
+
+- MEASURED: [rules](tools/lib/flood-check.mjs) and [hearing](tools/lib/flood-pressure.mjs). In both sprints, the hunt starts at 6390 from running, before the N5 bump at 6630. On foot at walking pace the bump is at 6870 and the hunt starts at 7230 from the loud repair. With the hand open the same bump happens, but there is no new hunt before the recording ends.
+- MEASURED: 360 consecutive use steps earn six seconds of work. At 7516 the wheel releases, the prompt vanishes and water clears from Storage and the Service corridor. The [camera and tablet checks](tools/lib/flood-pixels.mjs) require a changed alert row in each eye but the same Lobby image and all nine camera buttons. The open hand earns nothing.
+- MEASURED: [rack intersections](tools/lib/flood-guards.mjs) at walk 7713 and 7833 and palm 7833. Intersect the actual opaque triangles, not just the map box. Require all 233 projected head rays to cross the panel before the actor root, and none of the 19,881 rays from the seven visible sprint samples to do so. The missing views are not evidence that the hunt stopped.
+- UNKNOWN: recognition in a headset, physical comfort and survival after 7833. Keep the prompt overlap on the wheel open.
+
+### Read the stored run
+
+Use this records revision with trial500 identity and package stamps, the original veil502 stage and escape, flood503-stage, flood503-control, flood503-cloud, pixels503.json and proof413 in out/work. These checks do not render another visit.
+
+```sh
+W=out/work
+L=tools/lib/flood
+node "$L-live.mjs"
+node "$L-check.mjs"
+node "$L-run.mjs" check "$W"
+node "$L-pressure.mjs" software
+node "$L-run.mjs" verify "$W"
+node "$L-pressure.mjs" cloud
+node "$L-pixels.mjs" read
+node "$L-guards.mjs" "$W"
+node "$L-stills.mjs" read
+```
+
+For provenance only: the software comparison used `node "$L-run.mjs" software "$W"`, then `node "$L-run.mjs" stage "$W"` prepared the same site for [the T4 runner](tools/cloud/glance_probe.py) with `HORROR_XR_CHECK=flood503`. The [collector](tools/cloud/glance_result.py) used `--flood` and the original call ID. The first analysis and final pictures used `node "$L-pixels.mjs" write` and `node "$L-stills.mjs" write`. Preserve the originals, do not submit again. See the [cloud receipt](kit/mail/lead-1121-flood.md#cloud-check) and [cloud only](kit/addenda/03-cloud-only.md).

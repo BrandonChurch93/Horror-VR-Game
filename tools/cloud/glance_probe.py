@@ -1,4 +1,4 @@
-"""R645–655. Sealed games. One detached call, no public endpoint or audio.
+"""R645–656. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -23,11 +23,13 @@ destinations = {
     "impact500": ("job-horror-vr-impact", "horror-vr-impact-500"),
     "slip501": ("job-horror-vr-slip", "horror-vr-slip-501"),
     "veil502": ("job-horror-vr-veil", "horror-vr-veil-502"),
+    "flood503": ("job-horror-vr-flood", "horror-vr-flood-503"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
 stride = run == "stride497"
 veil = run == "veil502"
+flood = run == "flood503"
 slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
@@ -43,7 +45,7 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
-    if slip:
+    if slip or flood:
         assert doc["game"]["summary"]["game"] == "9b1e0e6375258ff765344459ca96b6fbe2dfdfc0"
         assert doc["game"]["summary"]["manifest"] == "cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f"
     if paired:
@@ -182,7 +184,17 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if slip:
+        if flood:
+            assert code == "54816f976ee7d117648efd064385021a32d43935a3301d64b0e97c24e2391200"
+            cases = ["probe", "run", "back", "walk", "palm"]
+            for key, end in zip(cases, [4729, 6766, 6766, 7833, 7833], strict=True):
+                p = tests["cases"][key]
+                assert p["query"]["seed"] == 1180 and p["eye"] == 640
+                assert p["caught"] == (key in ("run", "back"))
+                assert p["last"] == p["marks"][-1] == end and min(p["marks"]) >= 4729
+            assert tests["cases"]["probe"]["marks"] == [4729]
+            assert sum(len(t["marks"]) for t in tests["cases"].values()) == 52
+        elif slip:
             # One installed game. Flight is the unchanged failed sprint,
             # not footage from the other seed or an earlier installation.
             if veil:
@@ -322,7 +334,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     assert sha(p["code"].encode()) == p["program"]
                     n, query = p["eye"], p["query"]
                     assert n in (320, 640) and query["sound"] == 0 and query["tier"] == "quest"
-                    assert query["seed"] in ((666, 1180) if slip else (621, 666, 1180) if coat else (666,))
+                    assert query["seed"] in ((1180,) if flood else (666, 1180) if slip else (621, 666, 1180) if coat else (666,))
                     label = mode
                     report["active"] = label
                     print("Starting", label, flush=True)
@@ -432,7 +444,13 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                             if key == "live":
                                 moving, reference = im, None
                                 if k == p["marks"][0]:
-                                    if mode == "probe":
+                                    if mode == "probe" and flood:
+                                        assert k == 4729 and s["draw"]["drawn"] and row["game"]["tablet"]
+                                        assert row["water"] == ["storage", "corridor"]
+                                        assert row["tabletWords"]["lines"][1] == "Broken: Burst pipe (Storage)"
+                                        assert row["tabletWords"]["jobs"][0]["code"] == "J4"
+                                        assert row["alerts"][0]["brokeAt"] == 51.75 and row["alerts"][0]["fixedAt"] == -1
+                                    elif mode == "probe":
                                         assert k == (2640 if chase else 440) and not s["draw"]["drawn"]
                                         assert "rail empty" in row["prompt"]
                                         if chase:

@@ -147,7 +147,7 @@ export function record(p,mode,marks,rail,paired,caught,options,inspect=meter){
   `+js.slice(b);
   once('first=G.night();',`first=G.night();motion=${probeCode()};
     inspect=(${inspect.toString()})(X,G,check,ranges,counter,eye,${rail});`);
-  if(p.watchRail){
+  if(p.watchRail&&p.chase){
     // R651: two additional, stopped comparisons for the grip itself.
     // Never move it or the glove. Only the live frame is a player view.
     once('counter.begin(false);',`if(/grip$/i.test(mode))mask(find('way edge'),undo);

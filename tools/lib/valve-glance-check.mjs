@@ -52,7 +52,7 @@ export function observe(v,p,expected={game,manifest}){
       eq(r.actors.map(c=>c.id),['statue','lamp','listener']);
     }
     if(caught){
-      const delay=age??(p.chase?p.catchDelay:2);
+      const delay=age??(p.chase||p.watchRail?p.catchDelay:2);
       eq([r.catch.steps,r.catch.who,r.caught.who,r.result.caughtBy,k-step],[delay,2,'listener','listener',delay],at+' contact');
       if(tail<0)eq(hit,{i,clock:r.clock,step,phase:r.phase,t:r.t,result:r.result,catch:r.catch},at+' report');
       else eq([r.clock,r.caught.black,r.caught.since],[hit.clock+age,age/hz>rules.stage.catch.turn+rules.stage.catch.face,+(age/hz).toFixed(3)],at+' lunge');
@@ -122,6 +122,7 @@ export function observe(v,p,expected={game,manifest}){
 
 export async function replay(v,p,e,expected){
   const stats=observe(v,p,expected),ref=(await apparatus(e))(p),last=v.log.at(-1);
+  const brokeAt=p.watchRail&&p.query.seed===1180?51.75:26;
   eq([ref.publicResult,ref.summary.t,ref.summary.steps,ref.frames.length],
     [last.result,last.t,last.game.steps,v.log.length-2]);
   eq(v.beats.length,ref.beats.length);eq(v.beats.length,Math.ceil(last.game.steps/per));
@@ -142,7 +143,7 @@ export async function replay(v,p,e,expected){
       eq([ev.job,fixed],['J4',-1]);earned+=rules.dt;
     }
     if(earned===job.secs&&fixed<0)fixed=t;
-    const begun=t>=26;
+    const begun=t>=brokeAt;
     eq([jobs,b.progress,b.wet],[begun?[['J4',fixed]]:[],begun?[['J4',earned]]:[],begun&&fixed<0?[1,5]:[]],key);
   }
   const lookup=new Map(ref.log.map(a=>[a.k,a]));
@@ -162,7 +163,7 @@ export async function replay(v,p,e,expected){
     if(a.k<3860)continue;
     const b=lookup.get(a.k),m=r.wheel;
     eq([r.t,r.water,r.alerts],[b.t,b.wet.map(n=>map.rooms[n].id),[{code:'J4',room:job.room,
-      brokeAt:26,fixedAt:b.job,worked:b.worked,secs:job.secs,loud:job.loud}]],id);
+      brokeAt,fixedAt:b.job,worked:b.worked,secs:job.secs,loud:job.loud}]],id);
     if(r.phase!=='night')continue;
     eq([m.real,m.adopted,m.drawn,m.body,m.sweep,m.work,m.broken,m.use,m.right.held],
        [true,true,false,'valve_wheel@J4',120,b.worked,b.job<0,b.request,false],id);
