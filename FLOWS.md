@@ -11915,3 +11915,43 @@ MEASURED on c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72, without a renderer: the [s
 1. Hold east (+x) for 60 then 7 steps, south (+z) for 60 then 27 through D16, east for 21, then south for 51. Continue south through nine packets of three steps each, adding 10 degrees of head yaw per packet. The guard reaches the empty rail at 2640.
 2. With the head at 90 degrees, centre the stick and pull the left trigger for one step. Release for one step. The guard remains outside the rail. Resume the southward run for eight packets of three steps each, clicking the left stick on the first and returning the head to zero in equal increments.
 3. Run west (−x) for 60 then 30 steps to D21. Continue west. The rehearsal ended in a Listener catch at 46 seconds, before a locker pull. The full planned input, including unused packets after the catch, hashes to dde266f3363180d8c3b4cd4fe1ca3dde26ed133d0d947f2c23a7b594ea88246a. No view of the chase was rendered in this check.
+
+## Look back during the Lobby sprint
+
+MEASURED in emulation, seed 666, Quest graphics, right flashlight, sound output off. Start at the title. The [route builder](tools/lib/lobby-chase-route.mjs) produces fixed controller and headset readings. It never moves the guard directly or steers from the results. The [recording plan](tools/lib/lobby-chase-live.mjs) also tests moving the left glove closer to the empty rail. See [what was visible](kit/mail/lead-1114-hunt.md) and the [previous turn test](#turn-toward-either-edge-at-the-blocked-cloakroom-rail).
+
+- Run through D16. Turn right at the settee, squeeze the left trigger at the cloakroom rail H21 on step 2641, let go at 2642, and sprint west for Security. The control uses the first 56 packets through 2387 and 160 rules callbacks through 2385 of the hollow-tree route. The full 93-row plan hashes to dde266f3363180d8c3b4cd4fe1ca3dde26ed133d0d947f2c23a7b594ea88246a. The guard is caught before consuming the whole plan.
+- For a matched comparison keep the same speed, changing the left stick direction to compensate for the head turn. From step 2666 turn right in nine increments of ten degrees while looking down two degrees farther each time. Hold that look through the office doorway D21 at 2756. Do not swing the flashlight with the head. The Listener catches both runs at 46 seconds. Split the last packet at 2760 and 2761 to see the last stride and the start of the catch. A long last packet is not a picture at contact.
+- For an actual refusal, move the left hand from its resting position to [0.26, 1.21, −0.18] m in tracking space during the last five turns toward the rail. Return it in five turns. The original press was out of reach. Neither press can open the empty rail. At the switch the in-reach version still has the timed warning. Check the switch line separately. The warning clears at the catch, not by reaching its deadline.
+- For the quieter route branch at 2291, before the sprint wakes a hunt. Use half stick, reach H21 at 3303 and press at 3304. The extended-hand control keeps the timed line through 3453 and loses it at 3454. The resting-hand visit continues into Security. Turn south, approach the middle locker H22 and take the grip at [21.38, 1.02, 39.15] m. Pull 199 mm, then to 205 mm. Check for just one use, the transition into cover and the view from inside. The Listener never begins a hunt on these two visits.
+
+### Check the saved Lobby recordings
+
+Use these tools at the records commit with the original sealed R648 build in out/work/focus495-stage and trial495.package. Run at the repository root with the project dependencies, one heavy process at a time and the disk reserve in force. The route and program checks need neither a browser nor the recordings. The remaining checks require the preserved captures, not a hosted preview.
+
+```sh
+L=tools/lib/lobby-chase
+W=out/work
+node "$L-route.mjs" straight look quiet
+node "$L-live.mjs"
+node "$L-check.mjs" software hunt496-soft:probe:control:straight:look:reach:quiet hunt496-near:warn:expiry
+node "$L-check.mjs" cloud
+node "$L-evidence.mjs" "$W/hunt496-cloud" "$W/pixels496.json" --controls
+node "$L-stills.mjs" read
+```
+
+The [browser checker](tools/lib/lobby-chase-check.mjs) matches the stick data, grip travel, contacts, creature modes and public result. In cloud mode it decodes the returns, rebuilds the measurements and requires byte equality with pixels496.json if already present. Each moving image precedes the controls. Do not swap a control image into a player view. The [eye check](tools/lib/lobby-chase-pixels.mjs) compares a normal redraw and the same pose without the Listener, then repeats without text when present. If a projected head has no signal in a free eye during the night, a further pair tests the room geometry. A bounding box alone cannot tell you what the guard saw. The [evidence check](tools/lib/lobby-chase-evidence.mjs) tests deliberately altered copies. Compare RGB only on the same renderer.
+
+The same evidence command prints Separated 94cd1ce708a760d07a52ea8cd3850a700751fc086260ea2b246d7fc24ec0e2cf. For each eye at warn 2640, 2641, 2642 and quiet 3304, keep the original projection, tracking view and glyphs. Rebuild the rail board using the saved or current position crossed with the saved or current heading. Each entry gives the first row's left edge in display pixels and the count of bright texture samples outside the eye. The original pose must reproduce the measured crop. The other three are geometric controls, not new renders or a fix. See [the four projections](kit/mail/lead-1114-hunt.md#moving-and-turning).
+
+### Recording another Lobby comparison
+
+Use a fresh workspace tree. Keep the previous [build and stage](#turn-toward-either-edge-at-the-blocked-cloakroom-rail) intact, including the 135 verified site files and iwer.js. The [packager](tools/lib/lobby-chase-run.mjs) checks game 82c96802666ec059e19caafeb5dc7e7aeef6cf25, tree f0cd577b4c8fdbb965e7b3818e6b062be76a0c1e, manifest b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9. The two software recordings used these arguments in separate guarded xrGlance slots:
+
+```sh
+node "$L-run.mjs" software hunt496-soft
+node "$L-run.mjs" software hunt496-near warn:2641:2663:2696:2726:2756:2761 expiry:3304:3381:3453:3454:3761
+node "$L-run.mjs" stage
+```
+
+The stage and program digests for this run were de09ad13fdff152809b8c83b6bcda2839239aec7017bdd420c10c6964f96eac2 and 82fe645008e649f776e53746eed5cd329d0cb4d95700c6bed40dfd712aad8fdb. Staging links immutable files. Never edit through them. The [managed runner](tools/cloud/glance_probe.py) used HORROR_XR_CHECK=hunt496 and the [return reader](tools/cloud/glance_result.py) used --hunt. The [recorded job](kit/mail/lead-1114-hunt.md#cloud-check) is finished. Do not resubmit or write into its volume. Follow the [cloud instructions](kit/addenda/03-cloud-only.md) with new names for new work. The [sheet maker](tools/lib/lobby-chase-stills.mjs) writes once to an empty destination and can verify existing sheets with read.

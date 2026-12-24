@@ -36,7 +36,7 @@ export function observe(v,p,expected={game,manifest}){
     const row=p.rows[i],s=seen.get(i),at=p.mode+' packet '+i;
     eq(r.controls,clean(row),at+' inputs');k+=row.n;
     eq([i,Math.max(0,k)],[p.timeline[i].i,p.timeline[i].k],at);
-    const caught=p.caught&&i===log.length-1,step=caught?7291:Math.max(0,k);
+    const caught=p.caught&&i===log.length-1,step=caught?(p.chase?2761:7291):Math.max(0,k);
     eq([r.i,r.clock,r.count,r.game.steps,r.asked,r.nightSteps,r.phase],
        [i,origin+k,count,step,step,step,i<2?'title':caught?'caught':'night'],at);
     eq([r.source,r.seen,r.present,r.views,r.wish.hands,r.tier,r.light],
@@ -47,14 +47,23 @@ export function observe(v,p,expected={game,manifest}){
       eq(r.actors.map(c=>c.id),['statue','lamp','listener']);
     }
     if(caught){
-      eq([r.catch.steps,r.catch.who,r.caught.who,r.result.caughtBy,k-step],[2,2,'listener','listener',2]);
-      eq(hit,{i,clock:r.clock,step,phase:r.phase,t:r.t,result:r.result,catch:r.catch});
+      const delay=p.chase?p.catchDelay:2;
+      eq([r.catch.steps,r.catch.who,r.caught.who,r.result.caughtBy,k-step],[delay,2,'listener','listener',delay],at+' contact');
+      eq(hit,{i,clock:r.clock,step,phase:r.phase,t:r.t,result:r.result,catch:r.catch},at+' report');
     }else{eq(r.catch,null);eq(r.reports,[]);}
     if(!s){count++;continue;}
     eq([s.step,s.clock,s.label,s.draw.step,s.draw.mode,s.draw.eyes.length],
        [step,r.clock,'step-'+step,step,'moving',2],at);
     const want=['live'];
-    if(!caught){
+    if(p.chase){
+      eq([s.draw.drawn,s.rig.length,s.head.length,s.parts],[false,9,2,19],at);
+      want.push('held','enemy');
+      if(s.draw.board)want.push('bare','bareEnemy');
+      const first=s.draw.board?3:1;
+      if(r.phase==='night'&&r.game.phase==='free'&&s.head.some((runs,e)=>runs.length&&
+         s.frames[first].gl[e].hash===s.frames[first+1].gl[e].hash))want.push('open','openEnemy');
+      want.push('again');
+    }else if(!caught){
       want.push('held');
       if(!p.rail)want.push('enemy','rim');
       if(s.draw.board){
@@ -84,7 +93,7 @@ export function observe(v,p,expected={game,manifest}){
       }
       originals.set(f.mode,f);
     }
-    if(!caught){
+    if(!caught||p.chase){
       eq(s.frames[1].gl,s.frames.at(-1).gl,at);
       eq(s.frames.at(-1).copy,s.frames[1].copy??'held',at);
     }
@@ -158,14 +167,14 @@ export async function replay(v,p,e,expected){
 
 // Compare selected moving samples on the existing software control against
 // their own GL buffers. Do not compare GPU colours to SwiftShader colours.
-export async function control(roots,expected){
+export async function control(roots,expected,plan=schedule){
   const e=await engine(),samples=[];
   for(const [dir,modes] of roots)for(const mode of modes){
     const get=name=>read(join(dir,mode+'-'+name));
     const zip=get('visit.json.gz'),v=JSON.parse(gunzipSync(zip));
     assert(v.card.includes('SwiftShader'));
     if(expected)eq(v.summary,expected);
-    const p=schedule(mode,{marks:v.shots.map(s=>s.step)}),summary=await replay(v,p,e,expected);
+    const p=plan(mode,{marks:v.shots.map(s=>s.step)}),summary=await replay(v,p,e,expected);
     for(const s of v.shots){
       const png=get(s.step+'.png'),f=s.frames[0],n=p.eye;
       eq(sha(png),f.png);

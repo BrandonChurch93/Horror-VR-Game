@@ -71,7 +71,7 @@ export async function stage(root,dest,prior,build=current,control=null){
 // Match the software browser's controller readings, listener and valve
 // progress against a rules replay before any managed submission. Not a
 // substitute for the T4 readback. Only the moving views are saved here.
-export async function compare(root,dest,args,build=current){
+export async function compare(root,dest,args,build=current,plan=schedule){
   const slot=read('out/work/slot.lock/who.txt','utf8');
   const pid=/lead pid (\d+); \d+xrGlance/.exec(slot)?.[1];assert(pid);process.kill(+pid,0);
   const b=await build(root),{files,site,iwer,summary}=b;dest=fresh(dest);
@@ -80,7 +80,7 @@ export async function compare(root,dest,args,build=current){
   try{
     browser=await launch();
     for(const item of args){
-      const [mode,...at]=item.split(':'),p=schedule(mode,at.length?{marks:at.map(Number)}:{});
+      const [mode,...at]=item.split(':'),p=plan(mode,at.length?{marks:at.map(Number)}:{});
       const {eye,code,query,commands,program}=p;
       const failed=[],blocked=[],scripts=[];srv.requests.length=0;
       const ctx={newPage:async opts=>{

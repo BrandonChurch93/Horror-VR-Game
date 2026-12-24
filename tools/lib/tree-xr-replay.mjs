@@ -87,7 +87,11 @@ export function run(api,plan){
     const source=makeSource({input,body:r,hands:{...hands,tip},fix,way,
       onStart:()=>r.place(b.x,b.z,b.yaw),lightOff:()=>rules.stage.hide.lightOff!==false});
     body.words(wordsOf(source),byHandOf(source),atEdgeOf(source));
-    const h=body.hides.find(h=>h.code==='H15');
+    // R649: the same title recording can take the Lobby instead of H15.
+    // Select only which *observed* entry to assert and which ordinary
+    // lookout to read on entry. No change to availability or game input.
+    const observed=plan.watchLocker===true?'H22':'H15';
+    const h=body.hides.find(h=>h.code===observed);
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
     const changes=[],beats=[],frames=[],uses=[],steps=[],events=[],offers=[];
     let title=0,held=false,session;
@@ -128,10 +132,10 @@ export function run(api,plan){
         const hide=b.phase==='free'?null:body.hides[b.hidden];
         r.after(b,wish.crouch,hide&&{phase:b.phase,eye:hide.eye,roof:hide.roof});
         if(b.phase==='free')assert(body.ok(b.x,b.z));
-        else eq(hide.code,'H15');
+        else eq(hide.code,observed);
         if(source.last.use)uses.push([b.steps,phase]);
         if(b.phase!==phase)changes.push([b.steps,session.night.t,b.phase]);
-        if(b.focus?.o.code==='H15'&&b.focus.open&&b.phase==='free')offers.push(b.steps);
+        if(b.focus?.o.code===observed&&b.focus.open&&b.phase==='free')offers.push(b.steps);
         steps.push([b.x,b.z,b.yaw,b.pitch,b.pace,b.phase,b.hidden,b.torch,b.tablet,source.last.use]);
       }
       // R592 happens on the first hidden picture, not during entry.

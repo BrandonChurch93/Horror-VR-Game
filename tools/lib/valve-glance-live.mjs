@@ -123,8 +123,14 @@ export function schedule(mode,options={}){
     back?['rail',[535,539,543,547,551,557,563,569,571,572,573,579,591,721,722]]:routes[mode];
   const rail=typeof spec==='string';
   const p=rail?lobby('left',spec==='rail',back||paired,paired&&mode.endsWith('Left')?-1:1):wheel(spec);
-  const marks=options.marks??keys,eye=options.eye??320;
-  const limit=marks.at(-1),caught=mode==='catch'&&limit===7291;
+  const marks=options.marks??keys;
+  return record(p,mode,marks,rail,paired,mode==='catch'&&marks.at(-1)===7291,options);
+}
+
+// A second observer may reuse this recording envelope. Keep the earlier
+// generated programs byte-identical, including the injection points.
+export function record(p,mode,marks,rail,paired,caught,options,inspect=meter){
+  const eye=options.eye??320,limit=marks.at(-1);
   const end=p.timeline.find(t=>t.k>=limit);assert(end);
   const rows=p.rows.slice(0,end.i+1),timeline=p.timeline.slice(0,end.i+1);
   const liveAt=timeline.filter(t=>marks.includes(t.k)||caught&&t===end).map(t=>t.i);
@@ -140,7 +146,7 @@ export function schedule(mode,options={}){
   let actor,motion,inspect;
   `+js.slice(b);
   once('first=G.night();',`first=G.night();motion=${probeCode()};
-    inspect=(${meter.toString()})(X,G,check,ranges,counter,eye,${rail});`);
+    inspect=(${inspect.toString()})(X,G,check,ranges,counter,eye,${rail});`);
   // Measure what the words would cover, including the flashlight model.
   // Operate on render layers only, with the board absent in both masks.
   // These extra draws never precede a player frame at that step.

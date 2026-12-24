@@ -1,4 +1,4 @@
-"""R645–648. Sealed games. One detached call, no public endpoint or audio.
+"""R645–649. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -16,10 +16,12 @@ destinations = {
     "ink493": ("job-horror-vr-ink", "horror-vr-ink-493"),
     "rail494": ("job-horror-vr-rail", "horror-vr-rail-494"),
     "focus495": ("job-horror-vr-focus", "horror-vr-focus-495"),
+    "hunt496": ("job-horror-vr-hunt", "horror-vr-hunt-496"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
 paired = run == "focus495"
+chase = run == "hunt496"
 app = modal.App(job)
 volume = modal.Volume.from_name(name, create_if_missing=True)
 folder = Path("out/work") / (run + "-stage")
@@ -145,6 +147,11 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
+        if chase:
+            cases = ["probe", "control", "straight", "look", "reach", "quiet", "warn", "expiry"]
+            assert ident == "82c96802666ec059e19caafeb5dc7e7aeef6cf25"
+            assert manifest == "b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9"
+            assert all(p["eye"] == 640 for p in tests["cases"].values())
         if paired:
             turns = ["edgeRight", "edgeLeft", "dryRight", "dryLeft"]
             cases.extend(turns)
@@ -316,8 +323,11 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                                 moving, encoded = im, im
                                 if k == p["marks"][0]:
                                     if mode == "probe":
-                                        assert k == 440 and not s["draw"]["drawn"]
+                                        assert k == (2640 if chase else 440) and not s["draw"]["drawn"]
                                         assert "rail empty" in row["prompt"]
+                                        if chase:
+                                            assert row["actors"][2]["mode"] == "hunt"
+                                            assert row["game"]["focus"] == {"kind": "hide", "i": 20}
                                     record.update(step=k, rgb=f["rgb"], span=first_check(im, f["gl"], n))
                             else:
                                 # Modulo subtraction on bytes, not clipping or lossy video.
