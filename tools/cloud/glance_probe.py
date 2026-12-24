@@ -1,4 +1,4 @@
-"""R645–647. One sealed game. One detached call, no public endpoint or audio.
+"""R645–648. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -15,9 +15,11 @@ destinations = {
     "glance492": ("job-horror-vr-glance", "horror-vr-glance-492"),
     "ink493": ("job-horror-vr-ink", "horror-vr-ink-493"),
     "rail494": ("job-horror-vr-rail", "horror-vr-rail-494"),
+    "focus495": ("job-horror-vr-focus", "horror-vr-focus-495"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
+paired = run == "focus495"
 app = modal.App(job)
 volume = modal.Volume.from_name(name, create_if_missing=True)
 folder = Path("out/work") / (run + "-stage")
@@ -26,13 +28,19 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 
 def verified(seal, root):
     doc = json.loads(seal)
-    assert set(doc) == {"game"} and root.resolve() == root
+    assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
+    if paired:
+        old = doc["old"]["summary"]
+        assert old["game"] == "c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72"
+        assert old["manifest"] == "e49e4156668df81a2ee8fa378d6fd98e47e11b598eb27a54e101cdc6a277f247"
+        assert old["game"] != doc["game"]["summary"]["game"]
     files = {}
     keys = set()
     for side, rec in doc.items():
         listed = {}
         for key, n, h, t in rec["rows"]:
-            f = key
+            own = key in ("index.html", rec["summary"]["asset"])
+            f = "old/" + key if side == "old" and own else key
             file = root / f
             assert file.resolve() == file and file.is_relative_to(root) and file.stat().st_size == n
             assert sha256(file.read_bytes()).hexdigest() == h, key
@@ -40,7 +48,7 @@ def verified(seal, root):
             keys.add(f)
         assert len(listed) == len(rec["rows"]) == 135
         files[side] = listed
-    assert len(keys) == 135
+    assert len(keys) == (137 if paired else 135)
     assert keys == {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
     return files
 
@@ -56,7 +64,7 @@ if modal.is_local():
 
 
 # One bounded call, with a live read before the long walks.
-@app.function(image=image, gpu="T4", cpu=2, memory=6144, timeout=585,
+@app.function(image=image, gpu="T4", cpu=2, memory=6144, timeout=840 if paired else 585,
               max_containers=1, retries=0, allow_pickle=False, volumes={"/proof": volume})
 def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
             target: str, manifest: str, selected: str):
@@ -137,6 +145,13 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
+        if paired:
+            turns = ["edgeRight", "edgeLeft", "dryRight", "dryLeft"]
+            cases.extend(turns)
+            for label in turns:
+                key = "old" + label[0].upper() + label[1:]
+                cases.append(key)
+                assert tests["cases"][label] == tests["cases"][key]
         assert (ident != "03fa13168ff738a2bad1ede7984aa93237279b02") == trial
         assert (manifest != "81730239e43f58dcb8c8e73d3d8b999eaf743883b6986a7cea4f3284f3f9f83c") == trial
         assert tests["driver"] == driver and list(tests["cases"]) == cases
@@ -218,8 +233,9 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     label = mode
                     report["active"] = label
                     print("Starting", label, flush=True)
-                    summary = doc["game"]["summary"]
-                    listed = allow["game"]
+                    side = "old" if mode.startswith("old") else "game"
+                    summary = doc[side]["summary"]
+                    listed = allow[side]
                     seen.clear()
                     page = browser.new_page(viewport={"width": n*2, "height": n},
                                             device_scale_factor=1, service_workers="block")

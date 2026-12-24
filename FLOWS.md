@@ -11854,3 +11854,64 @@ node "$L-run.mjs" stage "$W"
 ```
 
 The stage was 7847c957ae919068a0f711bd83ca84595487e8db81b8300d8e09257e9e9b327d. The same driver and all 13 controller programs were checked against the original stage, programs 50330132639d94719577b486dbb32e57a1f043104151c45ba0cf366e9259e9c6. The supplementary return is deliberately separate. The [launch script](tools/cloud/glance_probe.py) selected rail494 using HORROR_XR_CHECK. The [reader](tools/cloud/glance_result.py) used the original call ID and --rail. The [cloud record](kit/mail/lead-1112-rail.md#cloud-check) gives that one submission and the retained volume. Never resubmit to recover a result. Respect [cloud-only rendering](kit/addenda/03-cloud-only.md) and use distinct locations for any different build.
+
+## Turn toward either edge at the blocked cloakroom rail
+
+MEASURED: [R648](kit/mail/lead-1113-focus.md) compares c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72 and 82c96802666ec059e19caafeb5dc7e7aeef6cf25 with identical player inputs. The short prompt belongs to the rail while you are looking at it. The timed warning can still show after you look away. Those are two different placements. The guard never enters the empty rail.
+
+### Try the turn
+
+1. Follow the [Lobby route](tools/lib/valve-glance-route.mjs) from the title on seed 666. Use Quest graphics, sound off, light in the right hand. Walk across the office threshold, turn to face the rail and press the left trigger at step 441. Let go. You should still be outside.
+2. Raise Camera 1 at 443. Nod, look up again and turn away in ten 12-degree increments. Lower the tablet at 535 and look down through its descent, then level out. The warning clears the feed and all nine controls. Compare the [one-press run](#lower-the-tablet-at-the-empty-cloakroom-rail) too. That warning ends at 591.
+3. Turn back in three stages. At 563 the rail is in focus. Face it at 571. Press the trigger at 572 and release at 573. Turn your head 42 degrees by step 579. The old prompt was already 12 degrees off-centre in that direction, so it is now 30 degrees from where you are looking. Compare both ends of the line in each eye. Continue the turn. At 591 the second refusal is still in force. The last timed line is at 721 and the first frame without it is at 722.
+4. Mirror only the head turns. Repeat each direction without either tablet press. The [four routes](tools/lib/valve-glance-live.mjs) are edgeRight, edgeLeft, dryRight and dryLeft. Right and left name the edge where the old words were cut, not a change of grip. The old-prefixed programs run the same inputs against the prior game.
+
+MEASURED: each pair has 59 matching input packets, 49 rules callbacks and 29 sampled stereo views per game on the managed T4. The software controls sample fewer images. Compare the [same turn on the T4](deliver/Horror%20VR%20Game%20-%201290%20-%20Second%20attempt%20to%20hide%20at%20the%20rail%20and%20the%20same%20turn%20on%20the%20cloud%20GPU%20in%20emulated%20VR%20-%201280x2100.jpg) separately from the software view: the T4 puts “empty” on a second line. A rectangle crossing an edge is not by itself evidence that a letter was lost.
+
+MEASURED: with no tablet, inspect steps 518 and 557 separately. Only the transparent border of the timed warning crosses the edge, in opposite eyes, in both games. The old ordinary prompt on the T4 lost 522 outline or antialiasing samples and 0 bright samples. The new ordinary prompt loses neither. The software pictures show a different line break and clipped parts of words in the old build.
+
+### Check the saved games
+
+Run from the repo root with the two preserved installations, their manifests, the R647 stage and results, and the R648 results in out/work. The following commands read the saved runs without starting a renderer. Keep them sequential. The last two require the saved pixels495.json and proof405 respectively.
+
+```sh
+W=out/work
+L=tools/lib/rail-focus
+node "$L-fit.mjs" "$W" --board
+node "$L-run.mjs" check "$W"
+node "$L-fit.mjs" "$W"
+node "$L-run.mjs" verify "$W"
+node "$L-evidence.mjs" "$W"
+node "$L-evidence.mjs" "$W" --guard
+node "$L-stills.mjs" read
+```
+
+Expect software seal 9a8787ec8f948e13fcbc4900a8daf46edbfe0963485045a2ee921fa3788f4011, Stereo PASS 0feba11f05e1817df027e60d54e2ce1ad40d6b7732b9e2932f4429614d0d7cbe, independent projection da12999dd2d559dd8ed0918b0cf20a3fed739a92ab3057da1acb03535fe3d544 and 59 rejected changes to copies of the results. For a new report pass an unused filename after "$W" to the evidence command. Keep the previous report, including the older failed poses. The [pixel test](tools/lib/rail-focus-evidence.mjs) compares the moving image with held redraws without letters, then without hands or creatures as well. The original frame comes first. It also projects every nontransparent texture sample, separately counting bright fill. It does not use an enlarged JPG as a measurement.
+
+### Recreate the comparison
+
+The [two-file identity](tools/lib/rail-focus-id.mjs) fixes the inputs. Use isolated checkouts trial494 and trial495 with their own dependencies, SHA stamps and package receipts. Keep the [earlier captures](#lower-the-tablet-at-the-empty-cloakroom-rail) and stage. Use only fresh output directories. Browser replays require the active xrGlance slot. Capture one game at a time.
+
+```sh
+node "$L-build.mjs" package "$W/trial495" 82c96802666ec059e19caafeb5dc7e7aeef6cf25 compare "$W/trial494"
+node --input-type=module -e '
+  import {compare} from "./tools/lib/valve-glance-stage.mjs";
+  import {compile} from "./tools/lib/rail-return-build.mjs";
+  import {sides} from "./tools/lib/valve-glance-live.mjs";
+  const w="out/work/", root=w+"trial494";
+  await compare(root,w+"focus495-original",["return"],compile);
+  const keys=sides.map(m=>m+(m.startsWith("dry")?":500:509:":":543:")+"572:579:721:722");
+  await compare(root,w+"focus495-base",keys,compile);'
+node "$L-run.mjs" software "$W"
+node "$L-run.mjs" stage "$W"
+```
+
+The stage pins 1f678b2be3adad1eedcddca439770354b9e451e5af633deb322d2cc971547c47 and f542b53842e4a5701c5d51880def43e34d459cd82351275688ffa8e87805e652 cover two different HTML entries, their bundles, 133 matching files and 21 programs. Thirteen programs are unchanged from R647. The [managed probe](tools/cloud/glance_probe.py) used HORROR_XR_CHECK=focus495. The [result reader](tools/cloud/glance_result.py) used --focus on that same call. See the [retained receipt](kit/mail/lead-1113-focus.md#cloud-check) and [cloud-only rule](kit/addenda/03-cloud-only.md). Do not submit a second job to retrieve results. Do not use a headset frame-rate claim for any of these replays.
+
+### Rehearse the run back to the office
+
+MEASURED on c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72, without a renderer: the [seed 666 catch route](tools/lib/valve-glance-live.mjs) starts at the title. Keep its first 56 input packets through step 2387. The sprint begins at 2356, the hunt at the 2370 rules callback. Keep the hands and flashlight unchanged. For the following stick directions use world axes, compensating the stick for head yaw. Durations are simulation steps, not wall-clock seconds.
+
+1. Hold east (+x) for 60 then 7 steps, south (+z) for 60 then 27 through D16, east for 21, then south for 51. Continue south through nine packets of three steps each, adding 10 degrees of head yaw per packet. The guard reaches the empty rail at 2640.
+2. With the head at 90 degrees, centre the stick and pull the left trigger for one step. Release for one step. The guard remains outside the rail. Resume the southward run for eight packets of three steps each, clicking the left stick on the first and returning the head to zero in equal increments.
+3. Run west (−x) for 60 then 30 steps to D21. Continue west. The rehearsal ended in a Listener catch at 46 seconds, before a locker pull. The full planned input, including unused packets after the catch, hashes to dde266f3363180d8c3b4cd4fe1ca3dde26ed133d0d947f2c23a7b594ea88246a. No view of the chase was rendered in this check.

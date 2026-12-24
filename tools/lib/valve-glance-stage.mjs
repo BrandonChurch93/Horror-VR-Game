@@ -27,7 +27,7 @@ export async function current(root){
     [game,135,manifest,driver,manifest]);
   return b;
 }
-export async function stage(root,dest,prior,build=current){
+export async function stage(root,dest,prior,build=current,control=null){
   const b=await build(root),site=receipt(b);
   eq(hash(site.rows),site.summary.manifest);
   dest=fresh(dest);
@@ -47,7 +47,22 @@ export async function stage(root,dest,prior,build=current){
   }
   put('iwer.js',b.iwer,prior&&join(prior,'iwer.js'));
   const write=(k,v)=>put(k,Buffer.from(JSON.stringify(v)+'\n'),k==='tests.json'&&prior&&join(prior,k));
-  const a=write('site.json',{game:site}),p=plans(),c=write('tests.json',p);
+  const doc={game:site};
+  if(control){
+    // R648: two different index pages and entry chunks, one byte-identical
+    // set of static files. Serve the two installations on separate visits.
+    const prev=JSON.parse(read(join(prior,'site.json'))).game;
+    eq(prev.summary,control);eq(hash(prev.rows),control.manifest);
+    assert.notEqual(control.game,site.summary.game);
+    const stable=s=>s.rows.filter(([k])=>k!=='index.html'&&k!==s.summary.asset);
+    eq(stable(prev).length,133);eq(stable(prev),stable(site));
+    for(const name of ['index.html',control.asset]){
+      const f=join(prior,'site',name),row=prev.rows.find(([k])=>k===name);
+      eq(put('site/old/'+name,read(f),f),row[2]);eq(read(f).length,row[1]);
+    }
+    doc.old=prev;
+  }
+  const a=write('site.json',doc),p=plans(!!control),c=write('tests.json',p);
   b.site.clean();
   console.log('Staged',site.summary.game,site.summary.manifest,Object.keys(p.cases).length,'visits');
   console.log('Stage seals',a,c);

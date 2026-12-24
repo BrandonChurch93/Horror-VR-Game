@@ -10,9 +10,9 @@ app = modal.App("wait-horror-vr-glance")
 
 
 @app.local_entrypoint()
-def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = False):
-    assert not (trial and rail)
-    run = "rail494" if rail else "ink493" if trial else "glance492"
+def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = False, focus: bool = False):
+    assert sum([trial, rail, focus]) <= 1
+    run = "focus495" if focus else "rail494" if rail else "ink493" if trial else "glance492"
     folder = Path("out/work") / (run + "-cloud")
     stage = Path("out/work") / (run + "-stage")
     assert not folder.exists() and not folder.is_symlink()
@@ -29,14 +29,15 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
     assert report["game"] == ident and report["receipt"] == f"/{root}/receipt.json"
     assert report["volume"] == {"glance492": "horror-vr-glance-492",
                                 "ink493": "horror-vr-ink-493",
-                                "rail494": "horror-vr-rail-494"}[run]
+                                "rail494": "horror-vr-rail-494",
+                                "focus495": "horror-vr-focus-495"}[run]
     assert report["stage"] == sha((stage / "site.json").read_bytes())
     assert report["programs"] == sha((stage / "tests.json").read_bytes())
     assert sorted(files) == report["returned"] and set(files) <= set(report["entries"])
     # Do not store a second physical copy of an unchanged, lossless witness.
     # Compare the returned bytes before linking, and read every result back.
     # Neither tree is opened for writing except when creating a new file.
-    stock = folder.with_name("glance492-cloud")
+    stock = folder.with_name("rail494-cloud" if focus else "glance492-cloud")
     total, first, reused = 0, {}, {}
     names = r"[A-Za-z]+/(visit\.json\.gz|step-[0-9]+-[a-zA-Z]+\.webp)"
     assert set(files) == set(report["entries"])
@@ -45,7 +46,7 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
         if sha(b) not in first:
             first[sha(b)] = k
             prior = stock / k
-            if ((trial or rail) and k.endswith(".webp") and prior.is_file()
+            if ((trial or rail or focus) and k.endswith(".webp") and prior.is_file()
                     and prior.resolve() == prior.absolute() and prior.read_bytes() == b):
                 reused[k] = prior
             else:

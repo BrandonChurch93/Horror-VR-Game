@@ -60,6 +60,10 @@ export function observe(v,p,expected={game,manifest}){
       if(s.draw.board){
         want.push('bare');
         if(!p.rail)want.push('bareEnemy','bareRim');
+        if(p.paired&&r.prompt==='Cloakroom rail: rail empty'){
+          want.push('bareHands','bareCast');
+          eq(s.hands,2);eq(s.rigs.length,3);assert(s.rigs.every(x=>x>0));
+        }
       }
       if(s.draw.drawn){
         want.push('clear');

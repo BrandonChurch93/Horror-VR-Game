@@ -108,14 +108,21 @@ function meter(X,G,check,ranges,counter,eye,rail){
   };
 }
 
+// Keep the original 13 programs byte-for-byte reproducible. R648 adds
+// four matched pairs. Right and left name the cut edge, not the hand.
+export const sides=['edgeRight','edgeLeft','dryRight','dryLeft'];
+export const earlier=m=>'old'+m[0].toUpperCase()+m.slice(1);
+const turns=[...sides,...sides.map(earlier)];
+const samples=[440,441,443,497,500,503,506,509,512,515,518,524,534,535,
+  539,543,547,551,557,563,569,571,572,573,579,585,591,721,722];
 export function schedule(mode,options={}){
-  // Keep the supplementary head turn out of plans(): the two managed
-  // runs must be able to use precisely the same 13 recorded programs.
   const back=mode==='return';
-  assert(back||Object.hasOwn(routes,mode),mode);
-  const [spec,keys]=back?['rail',[535,539,543,547,551,557,563,569,571,572,573,579,591,721,722]]:routes[mode];
+  const paired=turns.includes(mode);
+  assert(back||paired||Object.hasOwn(routes,mode),mode);
+  const [spec,keys]=paired?[/dry/i.test(mode)?'closed':'rail',samples]:
+    back?['rail',[535,539,543,547,551,557,563,569,571,572,573,579,591,721,722]]:routes[mode];
   const rail=typeof spec==='string';
-  const p=rail?lobby('left',spec==='rail',back):wheel(spec);
+  const p=rail?lobby('left',spec==='rail',back||paired,paired&&mode.endsWith('Left')?-1:1):wheel(spec);
   const marks=options.marks??keys,eye=options.eye??320;
   const limit=marks.at(-1),caught=mode==='catch'&&limit===7291;
   const end=p.timeline.find(t=>t.k>=limit);assert(end);
@@ -134,6 +141,33 @@ export function schedule(mode,options={}){
   `+js.slice(b);
   once('first=G.night();',`first=G.night();motion=${probeCode()};
     inspect=(${meter.toString()})(X,G,check,ranges,counter,eye,${rail});`);
+  // Measure what the words would cover, including the flashlight model.
+  // Operate on render layers only, with the board absent in both masks.
+  // These extra draws never precede a player frame at that step.
+  if(paired){
+    once("list.push('bare');",`list.push('bare');
+        if(r.prompt==='Cloakroom rail: rail empty'){
+          list.push('bareHands','bareCast');
+        }`);
+    once('counter.begin(false);',`if(mode==='bareHands'){
+            const groups=new Set();
+            for(const scene of window.__motionScenes)scene.traverse(o=>{
+              if(o.name==='xr hand')groups.add(o);
+            });
+            check(groups.size===2,'hand count '+groups.size);
+            for(const group of groups)mask(group,undo);
+            s.hands=groups.size;
+          }
+          if(mode==='bareCast'){
+            s.rigs=[0,1,2].map(i=>{
+              const n=X.leaveOut(i,true);
+              undo.push(()=>check(X.leaveOut(i,false)===n,'restore rig '+i));
+              check(n>0,'missing actor '+i);
+              return n;
+            });
+          }
+          counter.begin(false);`);
+  }
   once('const b=s.body.state,n=s.night','actor=s.body.state;const b=s.body.state,n=s.night');
   once('X.hold(true,n||1);t=await X.after(n);',`
     const live=liveAt.has(i);
@@ -161,18 +195,35 @@ export function schedule(mode,options={}){
     'return {device:H.name,before,first,log,beats,shots,interruption,stop,final:G.night(),cameras:stop?[]:await motion.finish()};');
   assert(!/\.(stand|put|place|setSource|startNight|setPose|carry|feedAgain|lightOut|hideEye|handsOut)\(/.test(js));
   new Function('return '+js);
-  return {...p,mode,rail,rows,timeline,marks,eye,caught,commands,code:js,program:sha(js),last:limit};
+  return {...p,mode,rail,paired,rows,timeline,marks,eye,caught,commands,code:js,program:sha(js),last:limit};
 }
 
 export function managed(mode){
   return schedule(mode,{letters:true,eye:mode==='beam'||mode==='catch'?640:320});
 }
-export function plans(){
+export function plans(paired=false){
   const cases={};
-  for(const mode of Object.keys(routes)){
+  for(const mode of [...Object.keys(routes),...paired?turns:[]]){
     const {query,eye,commands,code,program,marks,rows,last,caught}=managed(mode);
     eq([query.mode,query.tier,query.seed,query.sound],['live','quest',666,0]);
     cases[mode]={query,eye,commands,code,program,marks,packets:rows.length,last,caught};
+  }
+  if(paired){
+    for(const name of sides)eq(cases[name],cases[earlier(name)],name);
+    eq(schedule('return').rows,schedule('edgeRight').rows);
+    for(const name of sides){
+      const p=schedule(name),up=name.startsWith('edge');
+      eq(p.timeline.filter(({i})=>i>=5&&p.rows[i].left.buttons[0]).map(t=>t.k),[441,572]);
+      eq(p.timeline.filter(({i})=>i>=5&&p.rows[i].left.buttons[4]).map(t=>t.k),up?[443,535]:[]);
+      const rows=structuredClone(p.rows);
+      for(const [i,row] of rows.entries())if(i>=5){
+        row.left.buttons[4]=0;
+        if(name.endsWith('Left')){
+          for(const j of [4,5])row.head[j]=-row.head[j]||0;
+        }
+      }
+      eq(rows,schedule('dryRight').rows);
+    }
   }
   for(const [a,b] of [['left','tablet'],['right','swap'],['rail','closed']]){
     const x=schedule(a),y=schedule(b),n=x.rail?2:1;

@@ -23,14 +23,16 @@ function file(root,key){
 }
 const list=root=>readdirSync(root,{recursive:true}).filter(k=>statSync(join(root,k)).isFile()).sort();
 
-export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance492'){
-  const volumes={glance492:'horror-vr-glance-492',ink493:'horror-vr-ink-493',rail494:'horror-vr-rail-494'};
+export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance492',control=null){
+  const volumes={glance492:'horror-vr-glance-492',ink493:'horror-vr-ink-493',rail494:'horror-vr-rail-494',
+    focus495:'horror-vr-focus-495'};
   assert(Object.hasOwn(volumes,variant));
   eq(!!trial,variant!=='glance492');
   const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
-  const spec=plans();
+  eq(!!control,variant==='focus495');
+  const spec=plans(!!control);
   eq(sha(file(stage,'iwer.js')),driver);
-  eq(sha(code),sha(JSON.stringify(spec)+'\n'));eq(Object.keys(site),['game']);
+  eq(sha(code),sha(JSON.stringify(spec)+'\n'));eq(Object.keys(site),control?['game','old']:['game']);
   const {rows,summary}=site.game;
   const expected=trial??{game,tree:delivery.expectedTree,manifest};
   if(trial){
@@ -45,7 +47,22 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
     assets.set(key,h);
   }
   eq([assets.size,assets.get(summary.asset),assets.get('index.html')],[135,summary.js,summary.html]);
-  eq(list(join(stage,'site')),[...assets.keys()].sort());
+  const paths=[...assets.keys()],oldAssets=new Map();
+  if(control){
+    eq(site.old.summary,control);eq(hash(site.old.rows),control.manifest);
+    eq(control.game,'c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72');
+    eq(control.manifest,'e49e4156668df81a2ee8fa378d6fd98e47e11b598eb27a54e101cdc6a277f247');
+    for(const [key,n,h] of site.old.rows){
+      if(key===control.asset||key==='index.html'){
+        const path='old/'+key,buf=file(join(stage,'site'),path);
+        eq([buf.length,sha(buf)],[n,h]);paths.push(path);
+      }else eq(assets.get(key),h);
+      oldAssets.set(key,h);
+    }
+    eq([oldAssets.size,paths.length,oldAssets.get(control.asset),oldAssets.get('index.html')],
+      [135,137,control.js,control.html]);
+  }
+  eq(list(join(stage,'site')),paths.sort());
   const bytes=file(folder,'receipt.json'),receipt=sha(bytes),r=JSON.parse(bytes),t=r.test;
   console.log('Receipt',receipt,r.host,t?.name,r.active,r.line,r.error);
   eq([r.game,r.stage,r.programs,r.volume,r.receipt,r.errors,r.active,r.ok],
@@ -62,7 +79,7 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
     const buf=file(folder,key);eq(r.entries[key],[buf.length,sha(buf)],key);
     assert(!files.has(key));files.add(key);return buf;
   }
-  return {receipt,r,assets,summary,files,collect};
+  return {receipt,r,assets,summary,files,collect,oldAssets};
 }
 
 export async function decode(s,n,get){
@@ -92,11 +109,13 @@ export async function decode(s,n,get){
   return b;
 }
 
-export async function verify(stage,folder,measure=null,trial=null,variant){
-  const {receipt,r,assets,summary,files,collect}=catalogue(stage,folder,trial,variant);
+export async function verify(stage,folder,measure=null,trial=null,variant,control=null){
+  const c=catalogue(stage,folder,trial,variant,control);
+  const {receipt,r,files,collect}=c;
   const visits={},stats=[],e=await engine(),views=[];
   for(const row of r.passes){
     const mode=row.label,p=managed(mode),get=k=>collect(mode+'/'+k);
+    const {summary,assets}=mode.startsWith('old')?{summary:control,assets:c.oldAssets}:c;
     const zip=get('visit.json.gz'),v=JSON.parse(gunzipSync(zip)),n=p.eye;
     eq(v.summary,summary);
     eq([v.init,v.card,v.version,row.gl],[sha(init),r.test.name,r.browser,

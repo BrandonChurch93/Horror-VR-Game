@@ -34,12 +34,13 @@ function list(p,prefix){
 
 // H21 is shut on the same seed. Cross the office threshold and turn at
 // the east side of the Lobby. The word timer and first refusal are live.
-export function lobby(hand='left',up=true,comeBack=false){
+export function lobby(hand='left',up=true,comeBack=false,sign=1){
+  assert(sign===1||sign===-1);
   const p=tape(hand,2535),{add,done}=list(p,5);
   const base=p.rows[5],side=p.query.xrlight;eq(p.timeline[4].label,'north');
   function put(n,label,{go=0,y=0,stick=0,use=false,tab=false,right=0,down=0}={}){
     const a=structuredClone(base);
-    a.head.splice(3,4,...F(turn(right,-down).toArray()));
+    a.head.splice(3,4,...F(turn(sign*right,-down).toArray()));
     a.left.axes.splice(2,2,go,y);a.right.axes[2]=stick;
     a[hand].buttons[0]=+use;a[hand].buttons[4]=+(tab&&up);eq(a[side].buttons[0],0);
     while(n>60){add(a,60);n-=60;}add(a,n,label);
@@ -51,9 +52,9 @@ export function lobby(hand='left',up=true,comeBack=false){
   for(let j=1;j<=10;j++)put(3,'turn'+j,{right:-12*j});
   put(10,'away',{right:-120});put(1,'lower',{right:-120,tab:true});
   if(comeBack){
-    // R647 control only. Nod through the descent and look back BEFORE
-    // the first refusal would have ended. Re-use the same trigger.
-    assert(up);
+    // Nod through the descent and look back BEFORE the first refusal
+    // would have ended. R648 mirrors only head yaw; the dry run removes
+    // only the two tablet presses. The walk and both refusals stay live.
     for(const [down,label] of [[27,'down'],[40,'deep'],[27,'up'],[0,'rest']])
       put(4,label,{right:-120,down});
     for(const right of [-84,-48,-12])put(6,'back'+right,{right});
