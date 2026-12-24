@@ -166,9 +166,14 @@ export function installXR(o) {
     let screen = null, prompt = null;
     if (w.title) {
       const [name, last, start, help] = w.title;
-      screen = { key: 'title', lines: [{ text: name, size: 0.15, bold: true, gap: 0.35 }, { text: last, size: 0.055, gap: 0.6 }, { text: start, size: 0.085, gap: 0.6 },
-        // (the way to the settings board is the third of the night's lines of help since night-43, R334: no line here is VR's own)
-        ...(help ?? []).map((text) => ({ text, size: 0.046, dim: true, gap: 0.3 }))].filter((l) => l.text) };
+      // R663. Keep the page's words, including the swapped controls. The
+      // previous night is a report, not another line of button help.
+      screen = { key: 'title', lines: [
+        { text: name, size: 0.10, bold: true, gap: 0.35 },
+        { text: last, size: 0.077, bold: true, ink: '#ffd598', balance: true, gap: 0.18, after: 0.50 },
+        { text: start, size: 0.068, gap: 0.56 },
+        ...(help ?? []).map((text) => ({ text, size: 0.044, left: true, gap: 0.18, after: 0.40 })),
+      ].filter((l) => l.text) };
     } else if (w.words) screen = { key: 'words', lines: [{ text: w.words, size: 0.1 }] };
     const lines = [];
     if (w.said) lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
