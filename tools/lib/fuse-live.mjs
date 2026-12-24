@@ -51,6 +51,13 @@ export function schedule(mode,options={}){
   const a=watchLamp(record(route(mode),mode,marks,true,false,caught,options));
   eq(a.last,a.timeline.at(-1).k);
   expectedFeeds(a);
+  const p=watchLever(a);
+  return caught?followCatch(p,options.marks?[1,22,42,84,85]:ages):p;
+}
+
+// The later boiler run needs the very same J1 reads, including its
+// moving contact point. Keep the original R670 recordings reproducible.
+export function watchLever(a){
   const once=(s,key,value)=>{eq(s.split(key).length,2,key);return s.replace(key,()=>value);};
   let code=once(a.code,'wheel:t.fix.pieces.J4','lever:t.fix.pieces.J1');
   code=once(code,"rim:a.player?G.things().grips.filter(g=>g.code==='J4')",
@@ -58,8 +65,7 @@ export function schedule(mode,options={}){
   code=once(code,"find(q=>q.code==='J4')","find(q=>q.code==='J1')");
   assert(!/\.(stand|put|place|startNight|setSource|setPose|carry|feedAgain|lightOut|hideEye|handsOut)\(/.test(code));
   new Function('return '+code);
-  const p={...a,code,program:sha(code)};
-  return caught?followCatch(p,options.marks?[1,22,42,84,85]:ages):p;
+  return {...a,code,program:sha(code)};
 }
 export const managed=m=>schedule(m,{eye:640,letters:true});
 export function plans(){

@@ -14,15 +14,22 @@ import {compareEye} from './stall-xr-pixels.mjs';
 const eq=assert.deepStrictEqual,mm=x=>x==null?null:+(x*1000).toFixed(4);
 
 export async function sample(p,s,r,b){
-  const k=s.step,a=s.age??0,m=p.mode,n=p.eye,id=[m,k,a].join(':');
+  const k=s.step,m=p.mode;
   const hit=m==='rush'&&k===5626,inside=k>=5221&&k<(m==='rush'?5251:5851);
   const fading=m==='rush'&&k>=5251&&k<5296;
   const phase=inside?'hidden':fading?'exiting':'free';
+  return lampEyes(p,s,r,b,phase,inside||fading?19:-1,inside||fading?'H20':null,hit);
+}
+
+// R671 uses the same lamp and shutter, but at a different hiding place.
+// The first-person shell index and the AI's completed hide are separate.
+export async function lampEyes(p,s,r,b,phase,slot,hidden,hit){
+  const k=s.step,n=p.eye,id=[p.mode,k,s.age??0].join(':');
   const {game:g,head:h,actors:[,actor],figures:[,fig],lever:l,alerts:[fault],cur}=r;
   eq([n,p.query.seed,s.actor,actor.id,fig.name,s.source.light,!!b.slot],
     [640,12,1,'lamp','lamp',s.source.bulb,false],id);
-  eq([g.phase,g.hidden,r.player.hidden,r.phase,r.t],[phase,inside||fading?19:-1,
-    inside||fading?'H20':null,hit?'caught':'night',Math.floor((k-1)/15)/4],id);
+  eq([g.phase,g.hidden,r.player.hidden,r.phase,r.t],[phase,slot,hidden,
+    hit?'caught':'night',Math.floor((k-1)/15)/4],id);
   eq([!!b.clear,!!b.clearPursuer],[s.draw.drawn,s.draw.drawn],id);
   assert(b.live.equals(b.held)&&b.live.equals(b.again),id+' original display not restored');
   const q=await display(p,s,r,b),all=score(b.live,b.pursuer,b.again,n,s.head);

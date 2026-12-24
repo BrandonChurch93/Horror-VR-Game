@@ -31,6 +31,7 @@ import {plans as thresholdPlans,managed as threshold} from './threshold-live.mjs
 import {plans as jambPlans,managed as jamb} from './jamb-live.mjs';
 import {plans as latticePlans,managed as lattice} from './lattice-live.mjs';
 import {plans as fusePlans,managed as fuse} from './fuse-live.mjs';
+import {plans as fluePlans,managed as flue} from './flue-live.mjs';
 import {replay} from './valve-glance-check.mjs';
 import {engine} from './dock-throw-replay.mjs';
 import {feeds} from './tablet-motion-pixels.mjs';
@@ -44,7 +45,7 @@ const routes={
   relay506:[relayPlans,relay],glass507:[glassPlans,glass],portico508:[porticoPlans,portico],
   daybreak509:[daybreakPlans,daybreak],folio510:[folioPlans,folio],parallax511:[parallaxPlans,parallax],
   stoop512:[parallaxPlans,parallax],shrine513:[shrinePlans,shrine],threshold514:[thresholdPlans,threshold],
-  jamb515:[jambPlans,jamb],lattice516:[latticePlans,lattice],fuse517:[fusePlans,fuse]
+  jamb515:[jambPlans,jamb],lattice516:[latticePlans,lattice],fuse517:[fusePlans,fuse],flue518:[fluePlans,flue]
 };
 function file(root,key){
   assert(key&&!key.includes('..')&&!key.startsWith('/')&&/^[\w./-]+$/.test(key),key);
@@ -62,7 +63,7 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
     glass507:'horror-vr-glass-507',portico508:'horror-vr-portico-508',daybreak509:'horror-vr-daybreak-509',
     folio510:'horror-vr-folio-510',parallax511:'horror-vr-parallax-511',stoop512:'horror-vr-stoop-512',
     shrine513:'horror-vr-shrine-513',threshold514:'horror-vr-threshold-514',jamb515:'horror-vr-jamb-515',
-    lattice516:'horror-vr-lattice-516',fuse517:'horror-vr-fuse-517'};
+    lattice516:'horror-vr-lattice-516',fuse517:'horror-vr-fuse-517',flue518:'horror-vr-flue-518'};
   assert(Object.hasOwn(volumes,variant));
   eq(!!trial,variant!=='glance492');
   const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
@@ -208,7 +209,8 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
       tier:'quest',seed:p.watchRail?p.query.seed:666,lost:false,losses:0,glError:0});
     for(const key of v.assets)assert(assets.has(key),key);
     for(const key of ['index.html',summary.asset,'props/rack.glb'])eq(v.assets.filter(x=>x===key).length,1,key);
-    const check=variant==='fuse517'?(await import('./fuse-check.mjs')).replay:
+    const check=variant==='flue518'?(await import('./flue-check.mjs')).replay:
+      variant==='fuse517'?(await import('./fuse-check.mjs')).replay:
       variant==='lattice516'?(await import('./lattice-check.mjs')).replay:
       variant==='jamb515'?(await import('./jamb-check.mjs')).replay:
       variant==='threshold514'?(await import('./threshold-check.mjs')).replay:
@@ -233,7 +235,7 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
     if(mode==='probe'&&['refuge504','relay506','glass507','portico508','daybreak509','folio510','parallax511','stoop512','shrine513','threshold514','jamb515'].includes(variant))
       eq([row.step,u.shots,v.shots[0].draw.drawn,v.log.at(-1).tabletWords.lines[1]],
          [7637,1,true,'Nothing broken right now.']);
-    else if(mode==='probe'&&['lattice516','fuse517'].includes(variant))
+    else if(mode==='probe'&&['lattice516','fuse517','flue518'].includes(variant))
       eq([row.step,u.shots,v.shots[0].draw.drawn,v.log.at(-1).game.focus,v.log.at(-1).cur.code],
          [4384,1,false,{kind:'hide',i:19},'H20']);
     else if(mode==='probe'&&variant==='flood503')
@@ -243,7 +245,7 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
       [Object.hasOwn(routes,variant)?2640:440,1,false,'Cloakroom rail: rail empty']);
     // R659 has an actual outage and camera switch. Its independent shutter
     // check returns the times after checking each lens and readback.
-    const cams=['relay506','glass507','portico508','daybreak509','folio510','parallax511','stoop512','shrine513','threshold514','jamb515','lattice516','fuse517'].includes(variant)?u.shutter.times:feeds({...v,cams:v.cameras});
+    const cams=['relay506','glass507','portico508','daybreak509','folio510','parallax511','stoop512','shrine513','threshold514','jamb515','lattice516','fuse517','flue518'].includes(variant)?u.shutter.times:feeds({...v,cams:v.cameras});
     let drift=0,copies=0;
     for(const s of v.shots){
       const b=await decode(s,n,get),q=v.log[s.index],d=s.draw;

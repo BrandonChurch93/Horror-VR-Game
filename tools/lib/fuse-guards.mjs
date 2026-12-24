@@ -69,7 +69,7 @@ function handleRegion(a,b,side){
 // actual view matrices, not a bearing from a smoothed game waypoint.
 // Root and bulb are points, not a bounding box: retain the projected
 // head area and the independently counted body pixels alongside them.
-function bearings(s,record){
+export function bearings(s,record){
   return s.draw.eyes.map(({view,proj},side)=>{
     eq([proj[0],proj[8],proj[11]],[1,0,-1]); // horizontal limits ±45°
     const eye=new Matrix4().fromArray(view).invert();

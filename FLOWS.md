@@ -12654,3 +12654,41 @@ node tools/lib/fuse-stills.mjs read
 ```
 
 UNKNOWN: recognition, comfort and exact timing in a physical headset. The [pictures](kit/mail/lead-1135-fuse.md#pictures) are actual gameplay samples with the current stand-in, not the finished film.
+
+## From the breaker to the boiler gap
+
+MEASURED on Night 1, seed 12, in emulated VR: The Lamplighter caught the immediate sprint at 119.75 s. After a 77-step pause, the guard hid between the boilers at 124 s and stayed hidden through 134 s, with or without a tablet check. These are timed attempts on the [installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/4fba1ddfbad12b6c7bd16346b87737934d281e48). There is no shortcut to this point in the replay.
+
+### Run the outside lane
+
+1. Start at the title and follow [the later confessional exit](#from-the-confessional-to-the-breaker). Restore power with the left glove, then let go of the breaker. The Lamplighter is already on the hunt.
+2. Compare two starts. On the first, click the left stick as soon as you let go. On the second, draw the left glove back, switch the light off with the right trigger, tap X, read the clear list, then tap X again. Click the stick as the tablet drops. On both attempts, switch the light off at the same point in the night. Do not run straight toward the gap.
+3. Run south down the narrow lane between the chiller and the east wall. Look back as you run, compensating with the left stick to keep moving down the lane. Round the far end, turn west, then run north along the opposite side. Turn left at the boilers and face the gap. A short path across the near side led straight into the hunter in the [source replay](tools/lib/flue-live.mjs).
+4. Look down and take the edge with a fresh left squeeze. Slide the glove left, not toward your chest. At 199 mm the guard is still outside. A 201 mm hand movement takes the edge to its 200 mm limit and requests entry. Release and look up. Hiding is not instant. Wait for the exit prompt and watch the search from between the boilers.
+5. Try three separate changes to the delayed run. Skip both X presses without starting earlier. Then try reading the tablet but keeping the flashlight on. Finally, switch the light off and read the tablet again, but move the open left glove without squeezing the edge. Only the first change still reached cover in these tests.
+
+### Reproduce the chase
+
+The first command runs the controller routes, including five shorter approaches, with the real night rules and no browser capture. The next commands check the original repair and the previous hiding-place paths. Run one at a time from the records checkout with dependencies installed.
+
+```sh
+node tools/lib/flue-live.mjs proof
+node tools/lib/fuse-route.mjs
+node tools/lib/fuse-live.mjs
+node tools/lib/lattice-route.mjs
+node tools/lib/trolley-pass-play.mjs windows
+```
+
+With the [saved browser and GPU evidence](kit/mail/lead-1136-flue.md#managed-gpu) available, these read-only commands recheck the inputs, the separate eye images, the depth of the chiller and the [pictures](kit/mail/lead-1136-flue.md#pictures). They do not launch a browser or submit a job.
+
+```sh
+node tools/lib/flue-run.mjs check out/work
+node tools/lib/flue-run.mjs verify out/work
+node tools/lib/flue-eyes.mjs read
+node tools/lib/flue-guards.mjs
+node tools/lib/flue-depth.mjs software
+node tools/lib/flue-depth.mjs read
+node tools/lib/flue-stills.mjs read
+```
+
+UNKNOWN: timing and comfort on a physical headset. The two successful attempts stop in hiding at 134 seconds, not at dawn.

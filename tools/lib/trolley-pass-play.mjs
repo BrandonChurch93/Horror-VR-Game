@@ -53,7 +53,13 @@ export function gallery(api,plan,expected){
   assert(Number.isSafeInteger(expected)&&expected>0);
   return playAtDoor(api,plan,expected,'H20');
 }
-function playAtDoor(api,plan,expected,coverCode=cover){
+// R671. Pin the second door as well as the first. Neither of the
+// original H9 and H20 tests can admit a different hiding spot.
+export function plant(api,plan){
+  eq([plan.seed,plan.next,plan.labels.letGo],[12,'H7',7043]);
+  return playAtDoor(api,plan,12,'H20','H7');
+}
+function playAtDoor(api,plan,expected,coverCode=cover,next=null){
   const {buildThings,makeHands,makeWay,makeFix,makeHide}=api;
   const {hand,query,rows,timeline,seed}=plan,previous=XR.hands.light;
   eq([plan.cover,seed,hand,hz,per],[coverCode,expected,'left',60,15]);
@@ -75,6 +81,8 @@ function playAtDoor(api,plan,expected,coverCode=cover){
       onStart:()=>r.place(b.x,b.z,b.yaw),lightOff:()=>rules.stage.hide.lightOff!==false});
     body.words(wordsOf(source),byHandOf(source),atEdgeOf(source));
     const h=body.hides.find(o=>o.code===coverCode);
+    const gap=next&&body.hides.find(o=>o.code===next);
+    if(gap)eq([gap.i,gap.kind,gap.x,gap.z,gap.node],[6,'soft',53.6,1.5,679]);
     eq([h.i,h.kind,h.eye,h.x,h.z,h.node],coverCode==='H20'?
       [19,'shut',1.62,59.2,32.2,6474]:[8,'under',1,32.3,10.55,2121]);
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
@@ -93,6 +101,7 @@ function playAtDoor(api,plan,expected,coverCode=cover){
         session=game.session=openSession({sim:createSim(world),nav,map,rules,body,source,seed});
         const night=session.night;
         eq([night.hideOpen[h.i],b.steps,b.x,b.z],[1,0,map.start.x,map.start.y]);
+        if(gap)eq(night.hideOpen[gap.i],1);
         eq(night.C.map(c=>c.id),['statue','lamp','listener']);
         session.onStep((sounds,told,s)=>{
           const {t,P}=night,actors=night.C.map(c=>{
@@ -115,7 +124,7 @@ function playAtDoor(api,plan,expected,coverCode=cover){
         const hide=b.phase==='free'?null:body.hides[b.hidden];
         r.after(b,wish.crouch,hide&&{phase:b.phase,eye:hide.eye,roof:hide.roof});
         if(b.phase==='free')assert(body.ok(b.x,b.z));
-        else eq(hide.code,coverCode);
+        else eq(hide.code,gap&&b.steps>plan.labels.letGo?next:coverCode);
         if(source.last.use)uses.push([b.steps,phase]);
         if(b.phase!==phase)changes.push([b.steps,session.night.t,b.phase]);
         if(b.focus?.o.code===coverCode&&b.focus.open&&b.phase==='free')offers.push(b.steps);
@@ -123,7 +132,7 @@ function playAtDoor(api,plan,expected,coverCode=cover){
       }
       // As in the installed rig, only turn on the first hidden frame.
       if((was==='entering'||was==='free')&&b.phase==='hidden'&&XR.hide.turn&&rules.stage.hide.turn!==false)
-        r.face(lookOut(h));
+        r.face(lookOut(gap&&b.steps>plan.labels.letGo?gap:h));
       const p=r.rig(0),hs=r.state;
       rig.position.set(p.x,p.y,p.z);rig.rotation.y=p.yaw;rig.updateMatrixWorld(true);
       things.show(session,session.night.t,0,[{id:'player',x:b.x,z:b.z}],b.steps/hz,0);

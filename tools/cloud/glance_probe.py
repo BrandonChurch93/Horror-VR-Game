@@ -1,4 +1,4 @@
-"""R645–670. Sealed games. One detached call, no public endpoint or audio.
+"""R645–671. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -38,6 +38,7 @@ destinations = {
     "jamb515": ("job-horror-vr-jamb", "horror-vr-jamb-515"),
     "lattice516": ("job-horror-vr-lattice", "horror-vr-lattice-516"),
     "fuse517": ("job-horror-vr-fuse", "horror-vr-fuse-517"),
+    "flue518": ("job-horror-vr-flue", "horror-vr-flue-518"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -55,7 +56,8 @@ shrine = run == "shrine513"
 threshold = run == "threshold514"
 jamb = run == "jamb515"
 fuse = run == "fuse517"
-lattice = run == "lattice516" or fuse
+flue = run == "flue518"
+lattice = run == "lattice516" or fuse or flue
 parallax = run == "parallax511" or stoop
 daybreak = run == "daybreak509" or folio or parallax or shrine or threshold or jamb
 slip = run == "slip501" or veil
@@ -252,7 +254,24 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if fuse:
+        if flue:
+            assert code == "75c03791a0b8eba944558d9aba550e3fbf5402def6491d71e6463df5df8c3653"
+            cases = ["probe", "sprint", "wait", "check", "lit", "miss"]
+            for key, end, length, count in (("probe", 4384, 1, 94), ("sprint", 7186, 21, 376),
+                                            ("wait", 8041, 8, 444), ("check", 8041, 31, 444),
+                                            ("lit", 7381, 22, 436), ("miss", 7546, 18, 442)):
+                p = tests["cases"][key]
+                assert p["query"] == dict(mode="live", tier="quest", seed=12, sound=0, xrlight="right")
+                assert p["last"] == p["marks"][-1] == end and p["packets"] == count
+                assert p["eye"] == 640 and len(p["marks"]) == length
+                assert p["caught"] == (key in ("sprint", "lit", "miss"))
+                assert p["marks"].count(end) == (9 if p["caught"] else 1)
+                assert p["marks"][0] == (4384 if key == "probe" else 7043)
+                if key in ("check", "lit", "miss"):
+                    assert {7089, 7119, 7345, 7355, 7356} <= set(p["marks"])
+                if key in ("check", "wait"):
+                    assert {7156, 7171, 7356, 7441, 7816, 8041} <= set(p["marks"])
+        elif fuse:
             assert code == "b8268c2bc1879a7edb16addc6bdd0843294af5fec57dbd2602d9339e951502af"
             cases = ["probe", "rush", "hold", "open"]
             for key, end, length, count in (("probe", 4384, 1, 94), ("rush", 5626, 25, 235),

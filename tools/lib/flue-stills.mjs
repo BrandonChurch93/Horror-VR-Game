@@ -1,0 +1,144 @@
+// R671. Only unaltered moving frames. Check the actual grip, cover,
+// rule state and clock for each caption, with both 640 px eyes intact.
+// Recreate with node tools/lib/flue-stills.mjs write, then read.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {join,resolve} from 'node:path';
+import {gunzipSync} from 'node:zlib';
+import sharp from 'sharp';
+import {heading} from './second-xr-stills.mjs';
+import {sha} from './listener-walk.mjs';
+import {decode} from './valve-glance-cloud.mjs';
+const eq=assert.deepStrictEqual,w='out/work',dest=w+'/proof428',rd=fs.readFileSync;
+const [op,...rest]=process.argv.slice(2);eq(rest,[]);
+assert(['write','read'].includes(op));
+if(op==='write')assert(!fs.existsSync(dest));else eq(fs.realpathSync(dest),resolve(dest));
+const render='gpu',pin=JSON.parse(rd(w+'/trial515.package'));
+const config=JSON.parse(rd('config/showcase.json')).status,quality=config.jpgQuality;
+const width=1280,heightPerRow=700,band=60,channels=3;
+assert(width>=config.pictureWidth[0]&&width<=config.pictureWidth[1]);
+const spec=[
+  [1364,'Immediate sprint from the breaker and the Lamplighter catch in emulated VR',[
+    ['sprint',7073,0,'Looking back on the sprint','Flashlight still on'],
+    ['sprint',7113,0,'Rounding the chiller','Flashlight off'],
+    ['sprint',7186,17,'Caught on the run','Contact at 119.75 s']]],
+  [1365,'Lamplighter stand-in disappearing behind the chiller and reappearing in emulated VR',[
+    ['check',7150,0,'On the later run','Looking back at 119 s'],
+    ['check',7156,0,'Behind the chiller','119.25 s'],
+    ['check',7190,0,'Back in sight','119.75 s']]],
+  [1366,'Clear tablet, left grip and the view from between the boilers in emulated VR',[
+    ['check',7119,0,'Before the later run','Breaker fixed'],
+    ['check',7356,0,'Sliding the edge aside','200 mm with the left grip'],
+    ['check',7441,0,'Between the boilers','Hidden at 124 s']]],
+  [1367,'Lamplighter catches with the flashlight on and with an open glove in emulated VR',[
+    ['lit',7356,0,'Same slide with the light on','200 mm'],
+    ['lit',7381,22,'Caught while getting in','Contact at 123 s'],
+    ['miss',7546,17,'Another run, no grip','Caught outside at 125.75 s']]]
+];
+const files=new Map(),pictures=[],seen=new Set(),cache=new Map();
+sharp.cache(false);sharp.concurrency(1);
+const book=rd(w+'/pixels518.json'),proof=JSON.parse(book),root=w+'/flue518-cloud/';
+const bytes=rd(root+'receipt.json'),receipt=JSON.parse(bytes);
+eq([receipt.ok,receipt.game,receipt.passes.length,receipt.errors,sha(bytes)],
+   [true,pin.game,6,[],proof.receipt]);
+eq([proof.totals.shots,proof.totals.packets,proof.totals.drift],[101,2236,0]);
+eq(proof.stats.map(x=>x.mode),['probe','sprint','wait','check','lit','miss']);
+eq([proof.pairs.input.pause,proof.pairs.input.run],[77,60]);
+const depth=JSON.parse(rd(w+'/depth518.json'));
+eq([depth.input,depth.size],[proof.receipt,640]);
+const turn=depth.results.find(x=>x.m==='check'&&x.k===7156);
+eq([turn.t,turn.sees],[119.25,true]);
+for(const {rays} of turn.eyes){
+  assert(rays.projected>0);eq(rays.chiller,rays.projected);
+}
+for(const [n,title,items] of spec){
+  const used=[],blocks=[];
+  for(const [mode,k,age,left,right] of items){
+    const build=pin,caught=age>0,inside=k===7441,cover=inside?'hidden':k===7381?'entering':'free';
+    const action=[7113,7190].includes(k)?'goto':mode==='check'&&k>=7356?'search':'chase';
+    const dir=root+mode,layer='live',id=dir+' '+k+' '+age;
+    if(!cache.has(dir)){
+      const b=rd(dir+'/visit.json.gz'),visit=sha(b),v=JSON.parse(gunzipSync(b));
+      eq(v.summary,build);eq(receipt.entries[mode+'/visit.json.gz'],[b.length,visit]);
+      eq([v.mode,v.eye,v.device,v.card],[mode,640,'Meta Quest 3',receipt.test.name]);
+      assert(/NVIDIA.*T4/.test(v.card));
+      cache.set(dir,{visit,v});
+    }
+    const {visit,v}=cache.get(dir);
+    const shots=v.shots.filter(t=>t.step===k&&(t.age??0)===age);
+    assert(!seen.has(id));seen.add(id);
+    const audit=proof.views.filter(x=>x.m===mode&&x.k===k&&x.age===age);
+    eq([shots.length,audit.length],[1,1],id);
+    const [q]=audit,[s]=shots,row=v.log[s.index],f=s.frames[0];
+    eq([row.game.steps,s.clock,f.frame,row.views,s.draw.mode,f.mode,f.copy],
+       [k,row.clock,row.count,2,'moving',layer,null]);
+    const up=k===7119,lit=k===7073||mode==='lit';
+    eq([row.phase,row.game.tablet,row.game.phase,f.rgb,v.first.night,v.first.seed],
+       [caught?'caught':'night',up,cover,q.live,1,12]);
+    eq([row.game.torch,row.player.room,row.actors[1].mode,row.figures[1].shown,
+        q.mode,q.cover,q.black,row.player.hidden,row.t],
+       [lit,'plant',action,true,action,cover,false,inside?'H7':null,Math.floor((k-1)/15)/4]);
+    eq(row.alerts.map(r=>[r.code,r.room,r.fixedAt,r.worked]),[['J1','plant',116.75,3]]);
+    eq([s.draw.drawn,q.face],[up,up?'picture':null]);
+    if(up)eq([row.game.cam,row.tabletWords.noPicture,s.draw.strip[1]],
+      [0,null,'Nothing broken right now.']);
+    else eq([row.tabletWords,s.draw.strip],[null,[]]);
+    eq(row.veil.dark,0);assert(q.range.every(e=>e.lit>0));
+    if(caught){
+      eq([row.catch.steps,row.caught.who,row.caught.black,q.prompt],[age,'lamp',false,null]);
+      const hit=v.interruption,r=v.log[hit.i];
+      eq([hit.step,hit.t,hit.result.endT,hit.result.reason,hit.result.caughtBy,
+          r.game.phase,r.game.pace],[k,q.t,q.t,'caught','lamp',cover,mode==='sprint'?'run':'still']);
+      assert(q.eyes.every(e=>e.body.grid.clears&&e.body.headStrong>0));
+    }
+    if(mode==='miss')eq(q.grip,[0,false,false,2,false]);
+    if(inside)assert(q.prompt.endsWith('get out'));
+    if(k===7356){
+      eq(q.grip,[200,true,true,3,true]);eq(row.controls.left.buttons[1],1);
+      assert(q.prompt.includes('Gap between the boilers'));
+    }
+    if(k<7200&&!up)eq(q.pace,'run');
+    if([7073,7150,7190,7441].includes(k))
+      assert(q.eyes.every(e=>e.body.headStrong>0&&e.bulb.strong>0));
+    if(k===7156){
+      eq(q.actor.sees,true);
+      for(const e of q.eyes)eq([e.body.changed,e.bulb.changed],[0,0]);
+    }
+    const images=await decode(s,v.eye,name=>{
+      const bytes=rd(dir+'/'+name);
+      eq(receipt.entries[mode+'/'+name],[bytes.length,sha(bytes)]);
+      return bytes;
+    });
+    const out=images.live;
+    eq([f.image.file,f.image.delta,f.rgb],['step-'+(k+age)+'-live.webp',false,sha(out)]);
+    assert(images.again.equals(images.held)&&images.held.equals(out));
+    used.push({dir,visit,mode,step:k,age,layer,eye:v.eye,source:f.image.webp,game:build.game,
+      live:f.rgb,rgb:f.rgb,frame:f.frame,draw:f.frame,display:sha(out),left,right,crop:'whole',
+      scale:1,x0:[0,0],y0:0,onGPU:true,y:band+blocks.length*heightPerRow});
+    blocks.push(Buffer.concat([heading(left,right,false),out]));
+  }
+  const height=blocks.length*heightPerRow;assert(height<=config.pictureMaxHeight);
+  const name='Horror VR Game - '+n+' - '+title+' - '+width+'x'+height+'.jpg';
+  const master=Buffer.concat(blocks);eq(master.length,width*height*channels);
+  const b=await sharp(master,{raw:{width,height,channels}}).jpeg({quality,chromaSubsampling:'4:4:4'}).toBuffer();
+  const rgb=await sharp(b).removeAlpha().raw().toBuffer();
+  const metric=blocks.map((v,i)=>{
+    const a=rgb.subarray(v.length*i,v.length*(i+1));let sum=0;
+    for(let j=0;j<a.length;j++)sum+=Math.abs(v[j]-a[j]);
+    const mean=+(sum/v.length).toFixed(5);assert(mean<8);
+    return {y:i*heightPerRow,rgb:sha(a),mean};
+  });
+  files.set(name,b);pictures.push({name,n,width,height,used,bytes:b.length,master:sha(master),rgb:sha(rgb),sha:sha(b),metric});
+  console.log(name,b.length,sha(b));
+}
+const {game,tree,manifest}=pin,record={game,tree,manifest,render,band,quality,pictures};
+const serial=Buffer.from(JSON.stringify(record,null,2)+'\n');files.set('record.json',serial);
+if(op==='write'){
+  const s=fs.statfsSync('.');
+  assert(s.bavail*s.bsize>2101248*1024+[...files.values()].reduce((t,b)=>t+b.length+4096,8192));
+  fs.mkdirSync(dest);
+  for(const [name,b] of files)fs.writeFileSync(join(dest,name),b,{flag:'wx',flush:true});
+}
+for(const [name,b] of files)assert(rd(join(dest,name)).equals(b),name);
+eq(fs.readdirSync(dest).sort(),[...files.keys()].sort());
+console.log('record.json',op,sha(serial));

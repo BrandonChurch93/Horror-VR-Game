@@ -15,15 +15,18 @@ const eq=assert.deepStrictEqual;
 
 // The closing tablet can still draw the previous text after the live
 // feed switches off. Validate both the game state and the actual strip.
-function camera(v,p){
+export function camera(v,p,{
+  feedSteps=expectedFeeds,raised=(p,k)=>k>=5055&&k<5222||k>=p.labels.checkList,
+  clearAt=p.mode==='hold'?p.labels.checkList:Infinity
+}={}){
   const active=v.log.filter(r=>r.phase!=='caught');
   const times=feeds({...v,log:active,cams:v.cameras});
-  eq(times,expectedFeeds(p));
+  eq(times,feedSteps(p));
   let up=0,rows=null;
   const shots=new Map(v.shots.map(s=>[s.index,s]));
   for(const r of v.log.slice(2)){
     const k=r.game.steps,age=r.catch?.steps??0,s=shots.get(r.i),id=[p.mode,k,age].join(':');
-    const on=k>=5055&&k<5222||k>=p.labels.checkList;
+    const on=raised(p,k);
     eq(r.game.tablet,on,id);
     const lifting=on&&age===0;
     for(let j=0;j<r.controls.n;j++){
@@ -33,7 +36,7 @@ function camera(v,p){
     eq(r.tablet,up>0,id);
     if(lifting){
       const clock=clockText(r.t,rules.night);
-      const clear=p.mode==='hold'&&k>=p.labels.checkList;
+      const clear=k>=clearAt;
       rows=[clock+'    Camera 1 of 9: Lobby',clear?'Nothing broken right now.':'Broken: Breaker (Plant room)'];
       eq([r.onGlove,r.game.cam,r.tabletWords.lines,r.tabletWords.noPicture],[true,0,rows,null],id);
     }else eq(r.tabletWords,null,id);
@@ -45,8 +48,10 @@ function camera(v,p){
   return {times,readbacks:hash(v.cameras.map(c=>[c.step,c.hash,c.lit]))};
 }
 
-function lever(v,p,ref){
-  const repair=p.mode==='hold',at=k=>v.log.find(r=>r.game.steps===k);
+// R671 can end in a catch AFTER the common release. Only check
+// post-release display positions that belong to the selected tape.
+export function lever(v,p,ref,{repair=p.mode==='hold',through=Infinity}={}){
+  const at=k=>v.log.find(r=>r.game.steps===k);
   const done=repair?116.75:-1;
   // Chromium and Node can round a rotating GLB point differently.
   // Allow only sub-picometre transform drift. The step and credit
@@ -73,10 +78,10 @@ function lever(v,p,ref){
     if(!repair)eq([panel.held,panel.takes,panel.lets,panel.use,a.worked,panel.share],
       [false,0,0,false,0,0],id);
   }
-  if(p.caught)return null;
+  if(p.caught&&!repair)return null;
   const success=v.beats.filter(b=>b.input.fix>=0).map(b=>b.step);
   eq(success,repair?[6795,6810,6825,6840,6855,6870,6900,6915,6945,6960,6975,7005]:[]);
-  const lift=[6738,6788,6898,6988,6991,7006,7043,7089,7119].map(k=>{
+  const lift=[6738,6788,6898,6988,6991,7006,7043,7089,7119].filter(k=>k<=through).map(k=>{
     const {alerts:[a],lever:l,game:g,prompt}=at(k);
     eq(a.worked,success.filter(n=>n<k).length*dt);
     eq([l.held,l.takes,l.lets,g.torch],[repair&&k>=6788&&k<7043,+!!(repair&&k>=6788),

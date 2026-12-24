@@ -113,7 +113,7 @@ export async function reconstruct(api,m,steps){
 // Strictly front-facing, pixel centres, reciprocal camera depth. Only
 // triangles between the eye and the back of the actor can block it.
 // This is not GPU raster precision; keep discrepancies, including edges.
-function distances(eye,list,region){
+export function distances(eye,list,region,N=640){
   const view=new M().fromArray(eye.view).invert(),p=eye.proj;
   eq([p[0],p[5],p[8],p[9],p[11]],[1,1,0,0,-1]);
   const near=p[14]/(p[10]-1),depth=new Float64Array(N*N),owner=new Uint16Array(N*N);
