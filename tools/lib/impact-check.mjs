@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {XR} from '../../src/xr/numbers.js';
 import {hz,hash,rules} from './listener-walk.mjs';
 import {game} from './impact-id.mjs';
+import {game as sheets} from './shroud-id.mjs';
 import {game as stock} from './drape-id.mjs';
 import {game as grip} from './coat-id.mjs';
 import {base,schedule} from './impact-live.mjs';
@@ -96,7 +97,7 @@ function timing(v,p,trial){
   return {start:first?.game.steps??null,covered:entry.length,path};
 }
 export async function replay(v,p,e,expected){
-  const trial=expected.game===game;
+  const trial=expected.game===game||expected.game===sheets;
   assert(trial||expected.game===stock);
   // Same R652 drawing and R651 reach mechanics on both installations.
   for(const name of ['src/game/things.js','src/xr/way.js','src/xr/numbers.js'])
@@ -121,6 +122,11 @@ function counts(a,b,old,now,label){
 }
 export function compare(a,b,m){
   eq([a.summary.game,b.summary.game],[stock,game]);
+  return compareEntry(a,b,m,caught,17);
+}
+// Compare every input, simulation callback, camera, avatar and draw.
+// The threshold is elapsed catch time, not a frame number in the night.
+export function compareEntry(a,b,m,caught,threshold){
   const name=m+' ';
   for(const k of ['query','iwer','device','eye','card','version','commands','program','first','before',
     'beats','final','cameras','interruption','errors','failed','blocked','stop']){
@@ -156,7 +162,7 @@ export function compare(a,b,m){
     if(!caught(q)||q.veil.dark===r.veil.dark){
       eq(now,before,label+' all pictures');identical.push([s.step,after(q)]);
     }else{
-      assert(q.veil.dark<r.veil.dark&&after(q)<17,label);
+      assert(q.veil.dark<r.veil.dark&&after(q)<threshold,label);
       eq([now.unveiled,now.unveiledEnemy],[before.unveiled,before.unveiledEnemy],label+' behind black');
       assert(now.unveiled&&now.unveiledEnemy,label+' diagnostic');
       if(q.veil.dark<=.001)eq([now.live,now.enemy],[now.unveiled,now.unveiledEnemy],label+' raw');
@@ -169,7 +175,7 @@ export function compare(a,b,m){
       counts(old.draws,f.draws,test?0:r.veil.dark,test?0:q.veil.dark,label+' '+f.mode);
     }
   }
-  const wanted=b.shots.map(s=>b.log[s.index]).filter(q=>caught(q)&&after(q)<17);
+  const wanted=b.shots.map(s=>b.log[s.index]).filter(q=>caught(q)&&after(q)<threshold);
   eq(altered.map(a=>a[1]),wanted.map(after),name+' only early contact');
   return {m,packets:b.log.length,altered,identical,title};
 }

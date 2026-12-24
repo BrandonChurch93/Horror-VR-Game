@@ -58,7 +58,14 @@ async function isolate(pairs,scene,s,r,actor,check,shapes,take,mask){
 
 export function schedule(mode,options={}){
   const p=original(mode,options),points=(samples[mode]??[]).filter(k=>p.marks.includes(k));
+  return isolateAt(p,points);
+}
+// R658 reuses the same five tests at the H4 opening, after both live
+// eyes have been saved. Keep the earlier H21 recordings byte-identical.
+export function isolateAt(p,points){
   if(!points.length)return p;
+  const isolateSource=p.watchSheets?isolate.toString()
+    .replace('r.hide.i===20','r.hide.i===3').replace('clear H21 pose','clear H4 pose'):isolate.toString();
   let code=p.code;
   const insert=(key,value)=>{
     eq(code.split(key).length,2,key);
@@ -66,7 +73,7 @@ export function schedule(mode,options={}){
   };
   insert("await take('again');",`
     if(${JSON.stringify(points)}.includes(step)){
-      await (${isolate.toString()})(${JSON.stringify(pairs)},scene,s,r,actor,check,shapes,take,mask);
+      await (${isolateSource})(${JSON.stringify(pairs)},scene,s,r,actor,check,shapes,take,mask);
     }`);
   insert("save(mode,f,p,counter.read());",`
     if(${JSON.stringify(points)}.includes(step)){

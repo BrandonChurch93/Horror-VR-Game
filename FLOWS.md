@@ -12297,3 +12297,38 @@ node "$L-stills.mjs" read
 ```
 
 The control used `node "$L-run.mjs" software "$W"`. The stage used `node "$L-run.mjs" stage "$W"`. The [GPU runner](tools/cloud/glance_probe.py) selected `HORROR_XR_CHECK=refuge504`, with the [collector](tools/cloud/glance_result.py) waiting for the original call using `--refuge`. First analysis and sheet creation used `node "$L-pixels.mjs" write` and `node "$L-stills.mjs" write`. Preserve [the receipt](kit/mail/lead-1122-refuge.md#cloud-check) and all original image paths. Do not resubmit.
+
+## See the Listener during an interrupted Storage entry
+
+The [R658 replay](kit/mail/lead-1123-shroud.md) compares two WebXR clients on the same path. Use the controller recordings for the exact timing. No part of this check steers the guard by setting a body or camera position.
+
+### Two ways into the sheets
+
+1. Start [the valve route](#leave-the-repaired-storage-valve-under-pursuit) at the title on night 1180. Leave the cloakroom, fix the burst pipe by turning the wheel with the left hand, and put away the tablet. At the end of the shared approach the Listener is hunting. Check the floor is dry. The wardrobe is boarded up. The sheeted figures are available.
+2. Sneak away, then walk starting at step 8324. Turn to the sheets. Reach with the left hand, squeeze too far away, take a small step right with the grip down, release, then squeeze again at 8579. Entry starts at 8581. Check the last entry picture at 8606 and the Listener catch at 8611. The guard never reaches cover. Keep the recorded head motion, not a turn toward the Listener added for the test.
+3. Compare the two clocks. The night has stopped at 143.5 s. The first catch frame has age 0. Check every step through +13 at 60 steps per second. At +6 compare the body, not the head. At +12 check both. The old entry cut is 13/18 at contact, 7/18 at +6 and 1/18 at +12. The interrupted entry should no longer supply this cut. At +13 the two versions should agree. Compare +18, +22, +42 and +84, then require both pictures to be black at +85.
+4. Restart at the title. Delay the change to walking by two simulation steps. Miss the grip at 8564, keep it closed through the sidestep, release at 8579 and squeeze at 8580. Require the ordinary full entry fade, turn and view out at H4. Try again with the hand open for the last squeeze. That guard must stay outside even if the patrol misses them.
+5. From cover, compare the patrol at 9166, 9256 and 9436 with the flashlight off. Separate a projection from a visible body. Test the hiding mask, loose items and room structure separately. Trace the bounds of every part from each eye to the surfaces of the wall beside D7. Do not count a position behind the solid wall as a missing figure in clear view.
+6. Keep the running approach as a separate failure. Look for the prompt crossing the body at 8066, clipped text at 8081 and the outside catch at 8086. Check the empty cloakroom on 666 and both [earlier catches](#look-back-as-the-listener-catches-the-guard) on 1180. The lift on the second approach must still darken the view.
+
+### Recheck the paired recordings
+
+On the preserved build workspace, use the matching R658 QA files and the two isolated clients, not a later checkout. These commands read saved evidence or run the rules. They do not start a GPU job. Run one at a time with the project disk and time guards.
+
+```sh
+node tools/lib/shroud-live.mjs
+node tools/lib/shroud-cuts.mjs
+node tools/lib/shroud-run.mjs check out/work
+node tools/lib/shroud-run.mjs verify out/work
+node tools/lib/shroud-pixels.mjs read
+node tools/lib/shroud-guards.mjs
+node tools/lib/shroud-sight.mjs paired
+node tools/lib/shroud-stills.mjs read
+node tools/lib/shroud-exit.mjs
+```
+
+The [input schedules](tools/lib/shroud-live.mjs) are pinned to the two earlier recording sets. Compare the package, input hash, callbacks, body, camera, hands and actor before comparing images. The [fade tests](tools/lib/shroud-cuts.mjs) exercise the actual two source blocks with isolated cuts and overlapping heights, seats, blackouts and turns. They are not gameplay footage. For images, the [pixel check](tools/lib/shroud-pixels.mjs) compares ordinary live frames with controlled redraws of the same pose. The [separate recount](tools/lib/shroud-guards.mjs) decodes the saved frames again and checks that a different eye, catch age, pose or state is rejected.
+
+Keep the [wall check](tools/lib/shroud-sight.mjs) separate from the [next inputs](tools/lib/shroud-exit.mjs). The latter start over at the title and run the same first 404 packets, then test an open glove, a fresh squeeze and three movement speeds. The long wait uses the game's own alarm schedule. This is a controller and game-rules check only. A displayed alert, the view out and the next repair still need a rendered continuation.
+
+With the left grip at 9467, check a single request to leave and 45 smooth steps out, then three metres on the stick. The sprint reaches the same point as the walk and sneak but ends in a Listener catch at 160.5 s. On the separate wait, look for the Statue waking at 270 s and the Security office recorder failing at 280.5 s. Lift the tablet from hiding, put it away, squeeze at 17913 and sneak out. The recorder should still be down at 312.75 s.

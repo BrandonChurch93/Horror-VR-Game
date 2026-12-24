@@ -68,7 +68,7 @@ function validate(v,p){
     gap:round(dist(closest)),nearest,heard,body:s.body,rules:s.rules};
 }
 
-export function guard(v,p){
+export function guard(v,p,releaseSheets=false){
   const m=p.mode,tail=v.beats.filter(b=>b.step>7833);
   const pos=k=>v.log.find(r=>r.game.steps===k);
   const first=v.first.hides;
@@ -122,10 +122,15 @@ export function guard(v,p){
   for(const q of caught){
     eq([q.game,q.player,q.actors,q.t,q.reports],[last.game,last.player,last.actors,last.t,last.reports]);
     const black=q.catch.steps>Math.round((rules.stage.catch.turn+rules.stage.catch.face)*hz);
-    // Only the cloakroom releases its entry fade at contact. Here
-    // measure the actual time since the last entry picture. The night
-    // body stops, but the catch clock and its final blackout do not.
-    const cut=entry.length?Math.max(0,1-(q.clock-entry.at(-1).clock)/fade):0;
+    // R657 used the last slide picture. R658 preserves the tiny lift
+    // at the first slide picture but does not renew it during the slide.
+    const start=entry.at(releaseSheets?0:-1);
+    if(start&&releaseSheets){
+      assert(start.fit.body.lift!==v.log[start.i-1].fit.body.lift);
+      eq([q.game.hidden,q.caught.who,q.rig.y,q.rig.yaw,q.fit.body.lift],
+         [3,'listener',start.rig.y,start.rig.yaw,start.fit.body.lift]);
+    }
+    const cut=start?Math.max(0,1-(q.clock-start.clock)/fade):0;
     eq([q.caught.black,q.hide.on,q.fit.body.dark,q.veil.edge,!!q.catch.aim],
        [black,false,0,0,!black],m+' catch '+q.catch.steps);
     assert(Math.abs(q.veil.cut-cut)<1e-10&&Math.abs(q.veil.dark-(black?1:cut))<1e-10);

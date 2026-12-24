@@ -42,7 +42,7 @@ function line(s,b,n,e){
   assert(changed>0);
   return {count,changed};
 }
-async function sample(p,s,q,b){
+export async function sample(p,s,q,b){
   const n=p.eye,m=p.mode,k=s.step,age=s.age??0,id=[m,k,age].join(':');
   eq([n,k,s.clock,age,s.frames[0].frame],[640,q.game.steps,q.clock,q.catch?.steps??0,q.count],id);
   assert(b.live.equals(b.held)&&b.live.equals(b.again),id+' redraw mismatch');

@@ -1,4 +1,4 @@
-"""R645–657. Sealed games. One detached call, no public endpoint or audio.
+"""R645–658. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -25,6 +25,7 @@ destinations = {
     "veil502": ("job-horror-vr-veil", "horror-vr-veil-502"),
     "flood503": ("job-horror-vr-flood", "horror-vr-flood-503"),
     "refuge504": ("job-horror-vr-refuge", "horror-vr-refuge-504"),
+    "shroud505": ("job-horror-vr-shroud", "horror-vr-shroud-505"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -32,12 +33,13 @@ stride = run == "stride497"
 veil = run == "veil502"
 flood = run == "flood503"
 refuge = run == "refuge504"
+shroud = run == "shroud505"
 slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
 coat = run == "coat498" or drape or impact
-paired = run == "focus495" or stride or coat
-chase = run == "hunt496" or stride or coat or slip
+paired = run == "focus495" or stride or coat or shroud
+chase = run == "hunt496" or stride or coat or slip or shroud
 app = modal.App(job)
 volume = modal.Volume.from_name(name, create_if_missing=True)
 folder = Path("out/work") / (run + "-stage")
@@ -52,7 +54,12 @@ def verified(seal, root):
         assert doc["game"]["summary"]["manifest"] == "cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f"
     if paired:
         old = doc["old"]["summary"]
-        if impact:
+        if shroud:
+            assert doc["game"]["summary"]["game"] == "a5f56aa1f0fb20e343b3d86032b6e30066597c2d"
+            assert doc["game"]["summary"]["manifest"] == "74e9403dfa3b848a85218a515a010d35aedbc9c62c90ebfb4c4ebe9106f2e89c"
+            assert old["game"] == "9b1e0e6375258ff765344459ca96b6fbe2dfdfc0"
+            assert old["manifest"] == "cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f"
+        elif impact:
             assert doc["game"]["summary"]["game"] == "9b1e0e6375258ff765344459ca96b6fbe2dfdfc0"
             assert doc["game"]["summary"]["manifest"] == "cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f"
             assert old["game"] == "cd5c423d4b609d2d4312d95a6908b4c5e4896cde"
@@ -186,7 +193,21 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if refuge:
+        if shroud:
+            assert code == "87c6617009fe66486925d59ad5231b30357042d2a73faf2c68385af63e827b03"
+            paths = ["probe", "early", "sprint", "hide", "palm", "flight", "again"]
+            cases = list(paths)
+            for key, end in zip(paths, [2640, 8611, 8086, 9436, 9436, 2716, 2716], strict=True):
+                p = tests["cases"][key]
+                old = "old" + key[0].upper() + key[1:]
+                assert p == tests["cases"][old]
+                assert p["query"]["seed"] == (666 if key == "probe" else 1180) and p["eye"] == 640
+                assert p["caught"] == (key in ("early", "sprint", "flight", "again"))
+                assert p["last"] == p["marks"][-1] == end
+                cases.append(old)
+            assert tests["cases"]["probe"]["marks"] == [2640]
+            assert sum(len(t["marks"]) for t in tests["cases"].values()) == 134
+        elif refuge:
             assert code == "a3762fed04fdeb7e000c792469e9ff3565725d9a15c3bb10f051e1e6fc21d322"
             cases = ["probe", "sprint", "early", "hide", "palm"]
             for key, end in zip(cases, [7637, 8086, 8611, 9436, 9436], strict=True):
@@ -260,7 +281,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                 assert ident == "82c96802666ec059e19caafeb5dc7e7aeef6cf25"
                 assert manifest == "b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9"
             assert all(tests["cases"][k]["eye"] == 640 for k in cases)
-        if paired and not coat:
+        if paired and not (coat or shroud):
             turns = ["edgeRight", "edgeLeft", "dryRight", "dryLeft"]
             cases.extend(turns)
             assert all(tests["cases"][k]["eye"] == 320 for k in turns)
@@ -346,7 +367,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     assert sha(p["code"].encode()) == p["program"]
                     n, query = p["eye"], p["query"]
                     assert n in (320, 640) and query["sound"] == 0 and query["tier"] == "quest"
-                    assert query["seed"] in ((1180,) if flood or refuge else (666, 1180) if slip else (621, 666, 1180) if coat else (666,))
+                    assert query["seed"] in ((1180,) if flood or refuge else (666, 1180) if slip or shroud else (621, 666, 1180) if coat else (666,))
                     label = mode
                     report["active"] = label
                     print("Starting", label, flush=True)
@@ -415,15 +436,18 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                         if "age" in s:
                             # Store by elapsed steps; never advance the night
                             # to give two views of one contact different names.
-                            assert (impact or refuge) and 0 < s["age"] <= 85
+                            assert (impact or refuge or shroud) and 0 < s["age"] <= 85
                             assert row["phase"] == "caught" and row["catch"]["steps"] == s["age"]
                             assert s["clock"] == v["interruption"]["clock"] + s["age"]
                             k += s["age"]
                         assert s["frames"][0]["mode"] == "live" and s["frames"][0]["frame"] == row["count"]
                         moving, prior, bases = None, {}, {}
                         planes = ("shell", "scenery", "both", "loose", "structure")
+                        if shroud:
+                            assert ("audit" in s) == (mode in ("hide", "oldHide") and k in (9166, 9256, 9436))
                         if "audit" in s:
-                            assert veil and row["game"]["phase"] == "hidden" and row["hide"]["i"] == 20
+                            assert (veil or shroud) and row["game"]["phase"] == "hidden"
+                            assert row["hide"]["i"] == (3 if shroud else 20)
                             assert [frame["mode"] for frame in s["frames"][-11:-1]] == [
                                 key + suffix for key in planes for suffix in ("", "Enemy")]
                         for f in s["frames"]:
@@ -468,7 +492,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                                         assert row["tabletWords"]["lines"][1] == "Broken: Burst pipe (Storage)"
                                         assert row["tabletWords"]["jobs"][0]["code"] == "J4"
                                         assert row["alerts"][0]["brokeAt"] == 51.75 and row["alerts"][0]["fixedAt"] == -1
-                                    elif mode == "probe":
+                                    elif mode == "probe" or (shroud and mode == "oldProbe"):
                                         assert k == (2640 if chase else 440) and not s["draw"]["drawn"]
                                         assert "rail empty" in row["prompt"]
                                         if chase:

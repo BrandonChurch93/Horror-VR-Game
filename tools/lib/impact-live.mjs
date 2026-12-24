@@ -67,7 +67,7 @@ export function followCatch(p,after,measure=false){
         if(/enemy$/i.test(mode)){`);
     change("await take('again');",`
     if(r.phase==='caught'&&t.catch.steps<17){
-      check(!r.caught.black&&r.fit.body.dark===0&&r.game.phase==='entering'&&r.game.hidden===20,'unexpected cut');
+      check(!r.caught.black&&r.fit.body.dark===0&&r.game.phase==='entering'&&r.game.hidden===${p.watchSheets?3:20},'unexpected cut');
       await take('unveiled');
       await take('unveiledEnemy');
     }

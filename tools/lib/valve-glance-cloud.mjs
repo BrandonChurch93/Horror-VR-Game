@@ -19,6 +19,7 @@ import {plans as slipPlans,managed as slip} from './slip-live.mjs';
 import {plans as veilPlans,managed as veil,extra} from './veil-live.mjs';
 import {plans as floodPlans,managed as flood} from './flood-live.mjs';
 import {plans as refugePlans,managed as refuge} from './refuge-live.mjs';
+import {plans as shroudPlans,managed as shroud} from './shroud-live.mjs';
 import {replay} from './valve-glance-check.mjs';
 import {engine} from './dock-throw-replay.mjs';
 import {feeds} from './tablet-motion-pixels.mjs';
@@ -28,7 +29,7 @@ const eq=assert.deepStrictEqual;
 const routes={
   hunt496:[chasePlans,chase],stride497:[stridePlans,stride],coat498:[coatPlans,coat],
   drape499:[drapePlans,drape],impact500:[impactPlans,impact],slip501:[slipPlans,slip],veil502:[veilPlans,veil],
-  flood503:[floodPlans,flood],refuge504:[refugePlans,refuge]
+  flood503:[floodPlans,flood],refuge504:[refugePlans,refuge],shroud505:[shroudPlans,shroud]
 };
 function file(root,key){
   assert(key&&!key.includes('..')&&!key.startsWith('/')&&/^[\w./-]+$/.test(key),key);
@@ -42,11 +43,11 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
     focus495:'horror-vr-focus-495',hunt496:'horror-vr-hunt-496',stride497:'horror-vr-stride-497',
     coat498:'horror-vr-coat-498',drape499:'horror-vr-drape-499',impact500:'horror-vr-impact-500',
     slip501:'horror-vr-slip-501',veil502:'horror-vr-veil-502',flood503:'horror-vr-flood-503',
-    refuge504:'horror-vr-refuge-504'};
+    refuge504:'horror-vr-refuge-504',shroud505:'horror-vr-shroud-505'};
   assert(Object.hasOwn(volumes,variant));
   eq(!!trial,variant!=='glance492');
   const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
-  eq(!!control,['focus495','stride497','coat498','drape499','impact500'].includes(variant));
+  eq(!!control,['focus495','stride497','coat498','drape499','impact500','shroud505'].includes(variant));
   const spec=Object.hasOwn(routes,variant)?routes[variant][0]():plans(!!control);
   eq(sha(file(stage,'iwer.js')),driver);
   eq(sha(code),sha(JSON.stringify(spec)+'\n'));eq(Object.keys(site),control?['game','old']:['game']);
@@ -67,7 +68,12 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
   const paths=[...assets.keys()],oldAssets=new Map();
   if(control){
     eq(site.old.summary,control);eq(hash(site.old.rows),control.manifest);
-    if(variant==='impact500'){
+    if(variant==='shroud505'){
+      eq(trial.game,'a5f56aa1f0fb20e343b3d86032b6e30066597c2d');
+      eq(trial.manifest,'74e9403dfa3b848a85218a515a010d35aedbc9c62c90ebfb4c4ebe9106f2e89c');
+      eq(control.game,'9b1e0e6375258ff765344459ca96b6fbe2dfdfc0');
+      eq(control.manifest,'cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f');
+    }else if(variant==='impact500'){
       eq(trial.game,'9b1e0e6375258ff765344459ca96b6fbe2dfdfc0');
       eq(trial.manifest,'cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f');
       eq(control.game,'cd5c423d4b609d2d4312d95a6908b4c5e4896cde');
@@ -163,7 +169,8 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
       tier:'quest',seed:p.watchRail?p.query.seed:666,lost:false,losses:0,glError:0});
     for(const key of v.assets)assert(assets.has(key),key);
     for(const key of ['index.html',summary.asset,'props/rack.glb'])eq(v.assets.filter(x=>x===key).length,1,key);
-    const check=variant==='refuge504'?(await import('./refuge-check.mjs')).replay:
+    const check=variant==='shroud505'?(await import('./shroud-check.mjs')).replay:
+      variant==='refuge504'?(await import('./refuge-check.mjs')).replay:
       variant==='flood503'?(await import('./flood-check.mjs')).replay:
       !p.watchRail?replay:['slip501','veil502'].includes(variant)?(await import('./slip-check.mjs')).replay:
       variant==='impact500'?(await import('./impact-check.mjs')).replay:

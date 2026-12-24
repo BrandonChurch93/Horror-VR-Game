@@ -24,7 +24,7 @@ const lookup=(views,m,k,t)=>{
 // A zero-opacity black sphere is not drawn. Otherwise verify every
 // channel in both eyes, allowing for quantization of the blend factor
 // and the 8-bit attachment. Do not measure on a contrast-adjusted JPG.
-function blend(actual,behind,n,i,dark){
+export function blend(actual,behind,n,i,dark){
   eq([actual.length,behind.length],[6*n*n,6*n*n]);
   let max=0,changed=0,higher=0;
   for(let y=0;y<n;y++)for(let k=3*n*(2*y+i),last=k+3*n;k<last;k++){
