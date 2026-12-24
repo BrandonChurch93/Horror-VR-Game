@@ -12134,3 +12134,47 @@ node "$L-stills.mjs" write
 ```
 
 Write the JPGs only after retrieving the hardware run and verifying its files and pixels. The [runner](tools/cloud/glance_probe.py) selects HORROR_XR_CHECK=impact500. The [collector](tools/cloud/glance_result.py) takes --impact and the original call ID. See the [cloud check](kit/mail/lead-1118-impact.md#cloud-check) and the [current cloud rules](kit/addenda/03-cloud-only.md). Original game cd5c423d4b609d2d4312d95a6908b4c5e4896cde, package 3764bd788b74943dd36d445b3d0f74c175b4d7de7f760e143bd5716ab8afb5af. Candidate tree 62890cf48ff63f4ee0f4aadc05340d0dfbbeeaab, package cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f. Stage a00ff8e4dbee68758e0aac7f56596d58f2f6d779d32766cec77712d6187be0e4, programs 7304be553cb3ea11b44ecc43f66630af22ff3bd5eb3c7ae9c7cb9e228929bdda.
+
+## Escape the Listener at the cloakroom
+
+MEASURED: [R654](kit/mail/lead-1119-slip.md) starts from the title on the installed game 9b1e0e6375258ff765344459ca96b6fbe2dfdfc0, tree 62890cf48ff63f4ee0f4aadc05340d0dfbbeeaab, package cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f. Use Quest graphics, emulated WebXR, a right-hand flashlight, sound output off, seed 1180. The rules still hear steps. A separate probe uses 666. Do not use the patrol hide on 621 as an escape.
+
+### Run for the coats
+
+1. Keep the [failed sprint](tools/lib/coat-route.mjs) with the look back. Confirm the hunt at 2370 and the catch at 2716 during entry. The test ends at first contact, not later in the lunge.
+2. On [the other route](tools/lib/slip-route.mjs), walk across the aisle instead of overshooting and sprinting back. Click the left stick at 2484. The hunt starts at 2490. Reach the rail at 2640, take the left grip at 2665 and slide along the rail. Stop short at 199 mm, then cross the 200 mm threshold at 205 mm. Check one request at 2679.
+3. Look back during entry. Check entering at 2686, hidden at 2761, the same physical head rotation across the change, and the automatic turn from 20 to 90 degrees in the room. The fade is still 17/18 at 2761. The flashlight is off at 2764. Follow the [preset head turns](tools/lib/slip-route.mjs), not the actor's coordinates. Log the search at 2790, the pipe fault at 3105 and the return to patrol at 3390.
+4. Use a fresh left grip inside. Push 149 mm, then 151 mm. Only the second crosses the 150 mm threshold. Stand through the fade, walk five metres away from the rail, stop, then look back. Never write a position, grant a hide, send a use event directly or aim the head at a live target.
+
+### Change only the wait
+
+The [two input programs](tools/lib/slip-live.mjs) use the same 201 packets up to the early contact, except for packet index 147. The shorter wait ends at 3675 instead of 3690. Compare the body, hand and view at equal offsets after the wait, not at equal world times. Check the Listener independently. The two walk sounds must have the same position, node and radius.
+
+| Test | Request | First free view | First walk sound | Required result |
+| --- | ---: | ---: | ---: | --- |
+| hurry | 3720 | 3766 | 3795 | Second hunt, caught at 4021 |
+| escape | 3735 | 3781 | 3810 | Still free at 4609, 11 seconds after stopping |
+
+Check the [hearing distance](tools/lib/slip-hearing.mjs) after the guard moves and before the Listener moves. Both straight lines are shorter than the 9 m limit. The rule distances are 8.9779 m and 9.4279 m. Check the event and the last heard time, not the screen brightness, music or distance drawn in the frame.
+
+Keep the search exit (caught at 3181), open palm (stays hidden), 150-step earlier departure (no hunt), and the 8 cm dip in eye height. The separate sweep repeats six saved poses of the escape. Check the ordinary and held images, each eye with and without the Listener, the words and grip, and the [missing signals](kit/mail/lead-1119-slip.md#what-the-guard-can-see). An enemy outside the field of view, one with no image difference and one a person cannot recognise are three different findings.
+
+### Recheck the recorded night
+
+Use the records revision with the original trial500 stamps, impact500 stage and controls, slip501 stage, software and cloud visits, pixel evidence and proof411. The following commands check those records. They do not request a GPU or create a public site.
+
+```sh
+W=out/work
+L=tools/lib/slip
+node "$L-live.mjs"
+node "$L-check.mjs"
+node "$L-run.mjs" check "$W"
+node "$L-run.mjs" verify "$W"
+node "$L-hearing.mjs" "$W" software
+node "$L-hearing.mjs" "$W" cloud
+node "$L-pixels.mjs" "$W"
+node "$L-pixels.mjs" "$W" --guard
+node "$L-stills.mjs" read
+```
+
+The original capture used `node "$L-run.mjs" software "$W"` for four controls and `node "$L-run.mjs" stage "$W"` for the nine hardware visits. The [runner](tools/cloud/glance_probe.py) selected `HORROR_XR_CHECK=slip501`. The [collector](tools/cloud/glance_result.py) used `--slip` with the one original call ID. After verification, `node "$L-stills.mjs" write` assembled the live pairs. Preserve these directories. Do not submit the same recording again or replace its files. See the [cloud receipt](kit/mail/lead-1119-slip.md#cloud-check) and [cloud-only instructions](kit/addenda/03-cloud-only.md).

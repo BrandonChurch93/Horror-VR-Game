@@ -12,10 +12,12 @@ app = modal.App("wait-horror-vr-glance")
 @app.local_entrypoint()
 def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = False,
          focus: bool = False, hunt: bool = False, stride: bool = False, coat: bool = False, drape: bool = False,
-         impact: bool = False):
-    assert sum([trial, rail, focus, hunt, stride, coat, drape, impact]) <= 1
-    run = ("impact500" if impact else "drape499" if drape else "coat498" if coat else "stride497" if stride else "hunt496" if hunt else "focus495" if focus else "rail494" if rail
-           else "ink493" if trial else "glance492")
+         impact: bool = False, slip: bool = False):
+    selected = [trial, rail, focus, hunt, stride, coat, drape, impact, slip]
+    assert sum(selected) <= 1
+    names = ["ink493", "rail494", "focus495", "hunt496", "stride497",
+             "coat498", "drape499", "impact500", "slip501"]
+    run = names[selected.index(True)] if any(selected) else "glance492"
     folder = Path("out/work") / (run + "-cloud")
     stage = Path("out/work") / (run + "-stage")
     assert not folder.exists() and not folder.is_symlink()
@@ -38,7 +40,8 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                                 "stride497": "horror-vr-stride-497",
                                 "coat498": "horror-vr-coat-498",
                                 "drape499": "horror-vr-drape-499",
-                                "impact500": "horror-vr-impact-500"}[run]
+                                "impact500": "horror-vr-impact-500",
+                                "slip501": "horror-vr-slip-501"}[run]
     assert report["stage"] == sha((stage / "site.json").read_bytes())
     assert report["programs"] == sha((stage / "tests.json").read_bytes())
     assert sorted(files) == report["returned"] and set(files) <= set(report["entries"])
@@ -67,7 +70,9 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                 if label.startswith("old"):
                     label = label[3].lower() + label[4:]
                 prior = folder.with_name("drape499-cloud" if impact else "coat498-cloud") / label / filename
-            if ((trial or rail or focus or stride or coat or drape or impact) and k.endswith(".webp") and prior.is_file()
+            if slip:
+                prior = folder.with_name("impact500-cloud") / k
+            if (any(selected) and k.endswith(".webp") and prior.is_file()
                     and prior.resolve() == prior.absolute() and prior.read_bytes() == b):
                 reused[k] = prior
             else:
