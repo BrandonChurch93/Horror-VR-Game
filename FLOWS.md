@@ -12562,3 +12562,26 @@ node tools/lib/threshold-live.mjs
 - [Eye height and fades](tools/lib/threshold-cuts.mjs): compare 653 artificial movement sequences against the two pinned VR implementations. Expect 5,635 samples, 115 turns, no exposed height change and signature `41687ec9ce10ebf5b9b5fed6dcc919549fc3adcaf928059f882587b868e1da7c`. The synthetic obstacle and poses are for this test only.
 - [Controller tapes](tools/lib/threshold-live.mjs): expect `Programs 967e3cd7ab2fe9bb6b3b743a766753a1cd0d34c305e895bf33740924b62c3547 9 347 12277`. Each old/new pair gets the same commands from the title to the next night. Only the two interrupted entries break the first 22-step catch packet into single steps. This regenerates the test inputs, not the GPU evidence.
 - [Read the results](kit/mail/lead-1132-threshold.md#first-view-in-both-eyes): match by route, body step and age since contact. Body steps freeze during a catch. For the original route the two contacts are 41911 and 41926. On the shorter route the catch at 41911 happens inside. Do not treat them as the same event. Compare the full moving view with a redraw omitting just the Statue, not with a later step or a different renderer.
+
+## Turning at the gilded shrine
+
+MEASURED in emulated VR: [the left grip instruction](kit/mail/lead-1133-jamb.md) now moves once when you turn far enough while pulling at the gilded shrine. It does not turn the guard or buy more time to hide. These are repeatable routes, not a promise that every night ends this way.
+
+### Play the turn
+
+1. Use [the same night](#hiding-in-the-gilded-shrine), seed 1180. Repair the pipe, restart the recorder and lock the case. Lower the tablet and keep the flashlight off. Take the original route under the tomb roof.
+2. Squeeze the left grip before the hand reaches the shrine. Keep it down as you reach the edge. Open the hand, squeeze again and pull while turning. The first words used to disappear to your left. All three rows now stay in view on this turn until the [doorway catch](#caught-at-the-shrine-door).
+3. Take the shorter route instead. Pull before the Statue spots you. Wait in cover and watch it go past. On a second attempt, finish the pull a little later. In the paired example a quarter second separated a win at dawn from a catch inside.
+
+### Check the turn
+
+From the records checkout with dependencies installed and both game commits available locally, run:
+
+```sh
+node tools/lib/jamb-safety.mjs
+node tools/lib/jamb-live.mjs
+```
+
+- [Movement tests](tools/lib/jamb-safety.mjs): expect 75 prompt cases and 900 paired moves. Only the open shrine changes. Look for the signature `26e948cb450ebce1cfca1d2625f830d6876af7ed11acdb04324ad85e1986a955`.
+- [Controller programs](tools/lib/jamb-live.mjs): expect `Programs a64297f99ecaa8c412082a531a2bd25b3f2ecd05781b6741101c702bc7670d99 9 187 12193`. These commands do not submit cloud work.
+- [Read the measurements](kit/mail/lead-1133-jamb.md#where-the-letters-went). Compare the same eye at the same step before and after. At 41925 in the retry, check the first words, not the transparent padding. Check the identical view without text before attributing a change to the player or room. The [pictures](kit/mail/lead-1133-jamb.md#pictures) show the unbrightened game.

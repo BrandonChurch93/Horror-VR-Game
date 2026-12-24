@@ -359,3 +359,13 @@ MEASURED: [R667](kit/mail/lead-1132-threshold.md) keeps the player's eye height 
 UNKNOWN: comfort and readability on a physical headset, current signed-out access and the private preview revision. No deployment, phase end, quality restart or film review.
 
 R668: keep the gilded shrine grip instruction in both eyes on the turn before the Statue catch. Start with the missed left grip and fresh squeeze on seed 1180. Check every step from 41915 through 41925, including both sides of the predicted move at 41918 and the possible first loss on the right at 41920. Check the last step before the earlier entry. Compare the original with a shrine-only trial of the rail's turn and travel rule on one managed GPU. Measure the actual letters and the view with them removed at the same pose. Do not hide the Statue, glove or door edge, shrink the type, change the head pose or change when the message appears. Preserve the earlier hide, the catch inside, both interrupted entries, the final blackout and Night 2. Reject the change if it trades one obstruction for another.
+
+## Job 515: the turn at the gilded shrine
+
+MEASURED in emulated VR: [R668](kit/mail/lead-1133-jamb.md) moves the instruction once on the missed-grip route. The full grip instruction now stays in both eyes on the turn after a missed squeeze. In the four matched runs the same three attempts ended in a catch, and the earlier entry still reached dawn. The [comparison](kit/mail/lead-1133-jamb.md#what-the-line-covers) uses the room without the instruction, then checks the hands, grip and Statue separately at the same pose. See [how to replay it](FLOWS.md#turning-at-the-gilded-shrine).
+
+UNKNOWN: physical headset comfort and legibility, current signed-out access and the private preview revision. The first public address, sound budget and creature holds remain separate. No phase gate, deployment or quality restart.
+
+R669: play the Lamplighter encounter at the Paintings confessional (H20, moment T8). Start at the title on an ordinary night with the door available. Use the sticks and an actual grip to reach cover. Find a pass with the flashlight and tablet down, then change one action to risk discovery. Keep ordinary wakes, patrols, collisions and light rules. Measure the approach, closest pass, stop or return and any catch in both eyes on a managed GPU. Separate what the guard can see through the lattice from what the enemy knows. Do not move the creature into frame, stage an alert, add a light or force a win. If no return occurs, report that and keep the playable route.
+
+See the [floor route and seven starting seeds](kit/mail/lead-1133-jamb.md#route-to-try-not-a-recorded-encounter). The floor is checked, not the pursuit. Do not assume the Lamplighter comes back.

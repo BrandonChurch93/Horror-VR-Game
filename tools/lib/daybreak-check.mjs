@@ -76,6 +76,10 @@ function displays(v,p,expected){
       if(s.draw.drawn){want.push('clear');if(s.draw.board)want.push('noTablet');}
       else {eq(s.head.length,2,at);want.push('pursuer');}
       if(p.parallax&&phase==='night'&&step>split)want.push('scenery','sceneryEnemy');
+      if(p.jamb?.includes(step)&&phase==='night'){
+        eq([s.hands,s.draw.drawn,!!s.draw.board,r.edge.code,r.edge.mode],[2,false,true,'H18','in'],at);
+        want.push('bareHands','bareGrip','barePursuer');
+      }
       want.push('again');
     }
     if(!compare||s.draw.drawn)eq(s.head,null);
