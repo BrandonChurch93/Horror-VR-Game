@@ -16,6 +16,7 @@ import {plans as coatPlans,managed as coat} from './coat-live.mjs';
 import {plans as drapePlans,managed as drape} from './drape-live.mjs';
 import {plans as impactPlans,managed as impact} from './impact-live.mjs';
 import {plans as slipPlans,managed as slip} from './slip-live.mjs';
+import {plans as veilPlans,managed as veil,extra} from './veil-live.mjs';
 import {replay} from './valve-glance-check.mjs';
 import {engine} from './dock-throw-replay.mjs';
 import {feeds} from './tablet-motion-pixels.mjs';
@@ -24,7 +25,7 @@ import {hash,sha} from './listener-walk.mjs';
 const eq=assert.deepStrictEqual;
 const routes={
   hunt496:[chasePlans,chase],stride497:[stridePlans,stride],coat498:[coatPlans,coat],
-  drape499:[drapePlans,drape],impact500:[impactPlans,impact],slip501:[slipPlans,slip]
+  drape499:[drapePlans,drape],impact500:[impactPlans,impact],slip501:[slipPlans,slip],veil502:[veilPlans,veil]
 };
 function file(root,key){
   assert(key&&!key.includes('..')&&!key.startsWith('/')&&/^[\w./-]+$/.test(key),key);
@@ -37,7 +38,7 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
   const volumes={glance492:'horror-vr-glance-492',ink493:'horror-vr-ink-493',rail494:'horror-vr-rail-494',
     focus495:'horror-vr-focus-495',hunt496:'horror-vr-hunt-496',stride497:'horror-vr-stride-497',
     coat498:'horror-vr-coat-498',drape499:'horror-vr-drape-499',impact500:'horror-vr-impact-500',
-    slip501:'horror-vr-slip-501'};
+    slip501:'horror-vr-slip-501',veil502:'horror-vr-veil-502'};
   assert(Object.hasOwn(volumes,variant));
   eq(!!trial,variant!=='glance492');
   const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
@@ -123,13 +124,15 @@ export async function decode(s,n,get){
       b[m]=fetched.get(copy);
     }else{
       const key='step-'+(s.step+(s.age??0))+'-'+m+'.webp',buf=get(key);
-      eq(image,{file:key,webp:sha(buf),delta:m!=='live'});
+      const pair=s.audit&&extra.includes(m)&&m.endsWith('Enemy')?m.slice(0,-5):null;
+      const full=m==='live'||!!s.audit&&['scenery','both','structure'].includes(m);
+      eq(image,{file:key,webp:sha(buf),delta:!full,...pair?{base:pair}:{}});
       eq(buf.toString('ascii',8,16),'WEBPVP8L');
       const {info,data}=await sharp(buf).removeAlpha().raw().toBuffer({resolveWithObject:true});
       eq([info.width,info.height,info.channels,data.length],[2*n,n,3,6*n*n]);
       if(image.delta){
-        assert(b.live);
-        for(let j=0;j<data.length;j++)data[j]=(data[j]+b.live[j])&255;
+        const base=b[pair??'live'];assert(base);
+        for(let j=0;j<data.length;j++)data[j]=(data[j]+base[j])&255;
       }
       b[m]=data;fetched.set(m,data);
     }
@@ -156,7 +159,7 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
       tier:'quest',seed:p.watchRail?p.query.seed:666,lost:false,losses:0,glError:0});
     for(const key of v.assets)assert(assets.has(key),key);
     for(const key of ['index.html',summary.asset,'props/rack.glb'])eq(v.assets.filter(x=>x===key).length,1,key);
-    const check=!p.watchRail?replay:variant==='slip501'?(await import('./slip-check.mjs')).replay:
+    const check=!p.watchRail?replay:['slip501','veil502'].includes(variant)?(await import('./slip-check.mjs')).replay:
       variant==='impact500'?(await import('./impact-check.mjs')).replay:
       variant==='drape499'?(await import('./drape-check.mjs')).replay:(await import('./coat-check.mjs')).replay;
     const u=await check(v,p,e,summary);

@@ -1,4 +1,4 @@
-"""R645–654. Sealed games. One detached call, no public endpoint or audio.
+"""R645–655. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -22,11 +22,13 @@ destinations = {
     "drape499": ("job-horror-vr-drape", "horror-vr-drape-499"),
     "impact500": ("job-horror-vr-impact", "horror-vr-impact-500"),
     "slip501": ("job-horror-vr-slip", "horror-vr-slip-501"),
+    "veil502": ("job-horror-vr-veil", "horror-vr-veil-502"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
 stride = run == "stride497"
-slip = run == "slip501"
+veil = run == "veil502"
+slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
 coat = run == "coat498" or drape or impact
@@ -183,7 +185,10 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         if slip:
             # One installed game. Flight is the unchanged failed sprint,
             # not footage from the other seed or an earlier installation.
-            assert code == "629e7fd2130461a00134e13547df4a35228d36b9be041d27f2f15263a42a2d8d"
+            if veil:
+                assert code == "168e7c5bf7c445b057d3b53f2f9164c3cae5adec41cbfdb44e127bc23bef59e1"
+            else:
+                assert code == "629e7fd2130461a00134e13547df4a35228d36b9be041d27f2f15263a42a2d8d"
             cases = ["probe", "flight", "sweep", "escape", "hurry", "search", "palm", "avoid", "lower"]
             ends = [2640, 2716, 3120, 4609, 4021, 3181, 4609, 4609, 4609]
             for key, end in zip(cases, ends, strict=True):
@@ -391,7 +396,12 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                             assert s["clock"] == v["interruption"]["clock"] + s["age"]
                             k += s["age"]
                         assert s["frames"][0]["mode"] == "live" and s["frames"][0]["frame"] == row["count"]
-                        moving, prior = None, {}
+                        moving, prior, bases = None, {}, {}
+                        planes = ("shell", "scenery", "both", "loose", "structure")
+                        if "audit" in s:
+                            assert veil and row["game"]["phase"] == "hidden" and row["hide"]["i"] == 20
+                            assert [frame["mode"] for frame in s["frames"][-11:-1]] == [
+                                key + suffix for key in planes for suffix in ("", "Enemy")]
                         for f in s["frames"]:
                             key = f["mode"]
                             assert key not in prior and re.fullmatch("[a-zA-Z]+", key)
@@ -403,12 +413,24 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                                 assert url is None and prev["gl"] == f["gl"]
                                 f["rgb"] = prev["rgb"]
                                 prior[key] = f
+                                if "audit" in s and key in planes:
+                                    bases[key] = bases[f["copy"]]
                                 continue
                             im = Image.open(io.BytesIO(png(url))).convert("RGB")
                             assert im.size == (2*n, n)
                             f["rgb"] = sha(im.tobytes())
+                            # R655. Do not store the room twice. With the set gone
+                            # the image is mostly black. Difference each absent
+                            # Listener against its own backdrop, never a new pose.
+                            reference = "live"
+                            if "audit" in s:
+                                if key in ("scenery", "both", "structure"):
+                                    reference = None
+                                elif key.endswith("Enemy") and key[:-5] in planes:
+                                    reference = key[:-5]
+                                bases[key] = im
                             if key == "live":
-                                moving, encoded = im, im
+                                moving, reference = im, None
                                 if k == p["marks"][0]:
                                     if mode == "probe":
                                         assert k == (2640 if chase else 440) and not s["draw"]["drawn"]
@@ -417,21 +439,25 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                                             assert row["actors"][2]["mode"] == "hunt"
                                             assert row["game"]["focus"] == {"kind": "hide", "i": 20}
                                     record.update(step=k, rgb=f["rgb"], span=first_check(im, f["gl"], n))
-                            else:
-                                # Modulo subtraction on bytes, not clipping or lossy video.
-                                encoded = ImageChops.subtract_modulo(im, moving)
+                            base = moving if reference == "live" else bases.get(reference)
+                            assert (base is None) == (reference is None)
+                            encoded = ImageChops.subtract_modulo(im, base) if reference else im
                             buf = io.BytesIO()
                             encoded.save(buf, "WEBP", lossless=True, method=3)
                             data = buf.getvalue()
                             decoded = Image.open(io.BytesIO(data)).convert("RGB")
-                            rebuilt = decoded if key == "live" else ImageChops.add_modulo(moving, decoded)
+                            rebuilt = ImageChops.add_modulo(base, decoded) if reference else decoded
                             assert rebuilt.tobytes() == im.tobytes()
                             fn = f"step-{k}-{key}.webp"
-                            f["image"] = dict(file=fn, webp=sha(data), delta=(key != "live"))
+                            f["image"] = dict(file=fn, webp=sha(data), delta=(reference is not None))
+                            if reference and reference != "live":
+                                f["image"]["base"] = reference
                             store(label+"/"+fn, data)
                             prior[key] = f
                         if "held" in prior:
                             assert prior["held"]["rgb"] == prior["again"]["rgb"]
+                        if "audit" in s:
+                            assert prior["live"]["rgb"] == prior["again"]["rgb"]
                     assert "span" in record and not errors, errors
                     store(label+"/visit.json.gz", gzip.compress(compact(v), compresslevel=6, mtime=0))
                     report["passes"].append(record)

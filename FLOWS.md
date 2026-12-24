@@ -12178,3 +12178,41 @@ node "$L-stills.mjs" read
 ```
 
 The original capture used `node "$L-run.mjs" software "$W"` for four controls and `node "$L-run.mjs" stage "$W"` for the nine hardware visits. The [runner](tools/cloud/glance_probe.py) selected `HORROR_XR_CHECK=slip501`. The [collector](tools/cloud/glance_result.py) used `--slip` with the one original call ID. After verification, `node "$L-stills.mjs" write` assembled the live pairs. Preserve these directories. Do not submit the same recording again or replace its files. See the [cloud receipt](kit/mail/lead-1119-slip.md#cloud-check) and [cloud-only instructions](kit/addenda/03-cloud-only.md).
+
+## Trace the cloakroom sight lines
+
+MEASURED: [R655](kit/mail/lead-1120-veil.md) repeats [the escape and the failures](#escape-the-listener-at-the-cloakroom) on the installed game 9b1e0e6375258ff765344459ca96b6fbe2dfdfc0, tree 62890cf48ff63f4ee0f4aadc05340d0dfbbeeaab, package cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f. Only the replay tools change. These are emulated views, not a physical Quest test.
+
+### Preserve the chase
+
+1. Use the [same controller tracks](tools/lib/slip-route.mjs) from the title. Keep the empty-rail probe on 666 and the other eight visits on 1180. Keep the uninterrupted escape, shorter wait, failed sprint, push during the search, open hand, earlier departure, standing sweep and lower view distinct.
+2. Compare the [input programs](tools/lib/veil-live.mjs) against R654. Only sweep, escape and lower get extra held draws. Commands, sample steps, view size and end conditions must not change. Save the moving image before any test. Masking scenery is never a gameplay input.
+3. For the sweep use steps 2781, 2784, 2787, 2805, 2820, 2835, 2880, 2940 and 3045. For the lower view use 2805, 2820 and 3045. Match the body, head angles and actor at 1.62 and 1.54 m. For the escape use 3210, 3390 and 3660. Require H21, fully hidden, no fade, no torch and the Listener still submitted for drawing.
+4. Make the five [matched tests](tools/lib/veil-check.mjs): omit the XR hiding mesh, the scenery, both, the loose objects or the fixed scene groups. For each background draw with and without the Listener. Restore the layers after each pair. Check that the final draw matches the player image byte for byte. Reject movement of the player, actor, opening or game clock.
+5. Decode each absent-Listener record against its own background. Compare uncompressed RGB for each eye before JPEG export. Count any change, then an absolute change greater than three levels in the arithmetic mean of RGB. Do not use differences between two backgrounds to count the Listener.
+6. Use [the actual lens matrices and staged Lobby](tools/lib/veil-rays.mjs) to trace changed pixel centres. Check the two coat boxes, the two inner board faces and the fixed opening including its soft edge. Crossings describe lines of sight, not the first surface hit. Verify the pose results and [negative tests](tools/lib/veil-guards.mjs) independently.
+
+### Expected results
+
+- MEASURED: of 30 tested eye samples, 15 have a live signal. Three more show a signal without loose objects, six without the dark mesh, and six only without both the mesh and scenery. Require these [specific eye results](kit/mail/lead-1120-veil.md#paired-readings), not just totals. Both thresholds give the same grouping.
+- MEASURED: the 95 original poses and 561 original frame records agree after accounting for the extra draw counter increments. There are 75 additional pairs. The earlier exit still ends at 4021 and the later one remains free through 4609. Do not classify either result by image brightness.
+- UNKNOWN: player recognition through the opening. The test does not make an enemy visible through an opaque board or fix the view from a lower position.
+
+### Read the saved evidence
+
+Use this records revision with the original trial500 package stamps, slip501 and veil502 stages and recordings, pixels501.json, pixels502.json and proof412. These checks use saved inputs, not a new submission.
+
+```sh
+W=out/work
+L=tools/lib/veil
+node "$L-live.mjs"
+node tools/lib/slip-check.mjs
+node "$L-run.mjs" check "$W"
+node "$L-check.mjs" "$W"
+node "$L-run.mjs" verify "$W"
+node "$L-pixels.mjs" "$W"
+node "$L-guards.mjs" "$W"
+node "$L-stills.mjs" read
+```
+
+The original software pass used `node "$L-run.mjs" software "$W"`. The cloud stage used `node "$L-run.mjs" stage "$W"`, [the runner](tools/cloud/glance_probe.py) with `HORROR_XR_CHECK=veil502` and [the collector](tools/cloud/glance_result.py) with `--veil` on the original call. The first pixel analysis created the record; later analyses must match it. The original sheets used `node "$L-stills.mjs" write`. Do not overwrite the originals or resubmit. See the [receipt and storage paths](kit/mail/lead-1120-veil.md#cloud-check) and [cloud-only instructions](kit/addenda/03-cloud-only.md).

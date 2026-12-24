@@ -12,11 +12,11 @@ app = modal.App("wait-horror-vr-glance")
 @app.local_entrypoint()
 def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = False,
          focus: bool = False, hunt: bool = False, stride: bool = False, coat: bool = False, drape: bool = False,
-         impact: bool = False, slip: bool = False):
-    selected = [trial, rail, focus, hunt, stride, coat, drape, impact, slip]
+         impact: bool = False, slip: bool = False, veil: bool = False):
+    selected = [trial, rail, focus, hunt, stride, coat, drape, impact, slip, veil]
     assert sum(selected) <= 1
     names = ["ink493", "rail494", "focus495", "hunt496", "stride497",
-             "coat498", "drape499", "impact500", "slip501"]
+             "coat498", "drape499", "impact500", "slip501", "veil502"]
     run = names[selected.index(True)] if any(selected) else "glance492"
     folder = Path("out/work") / (run + "-cloud")
     stage = Path("out/work") / (run + "-stage")
@@ -41,7 +41,8 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                                 "coat498": "horror-vr-coat-498",
                                 "drape499": "horror-vr-drape-499",
                                 "impact500": "horror-vr-impact-500",
-                                "slip501": "horror-vr-slip-501"}[run]
+                                "slip501": "horror-vr-slip-501",
+                                "veil502": "horror-vr-veil-502"}[run]
     assert report["stage"] == sha((stage / "site.json").read_bytes())
     assert report["programs"] == sha((stage / "tests.json").read_bytes())
     assert sorted(files) == report["returned"] and set(files) <= set(report["entries"])
@@ -72,6 +73,8 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                 prior = folder.with_name("drape499-cloud" if impact else "coat498-cloud") / label / filename
             if slip:
                 prior = folder.with_name("impact500-cloud") / k
+            if veil:
+                prior = folder.with_name("slip501-cloud") / k
             if (any(selected) and k.endswith(".webp") and prior.is_file()
                     and prior.resolve() == prior.absolute() and prior.read_bytes() == b):
                 reused[k] = prior

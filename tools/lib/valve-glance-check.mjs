@@ -73,6 +73,10 @@ export function observe(v,p,expected={game,manifest}){
         if(s.draw.board)want.push('bareGrip');
       }
       if(ages.length&&p.measure&&caught&&r.catch.steps<17)want.push('unveiled','unveiledEnemy');
+      if(p.study?.points.includes(step)){
+        eq([r.phase,r.game.phase,r.hide.i,r.veil.cut,r.veil.dark],['night','hidden',20,0,0],at);
+        want.push(...p.study.extra);
+      }
       want.push('again');
     }else if(!caught){
       want.push('held');
