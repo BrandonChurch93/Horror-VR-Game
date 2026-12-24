@@ -97,7 +97,7 @@ export async function sample(p,s,r,b){
   return {...base,face,strip:d.strip,card:d.card,eyes:eyes(e=>{
     const words=crop(d,d.eyes[e],n,ink);
     if(!face)return {words};
-    const read=key=>surface(s,b,e,n,key,p.glass,p.lattice&&age>0);
+    const read=key=>surface(s,b,e,n,key,p.glass,(p.lattice||p.hasp)&&age>0);
     return {words,face:read(face),strip:read('strip'),tiles:read('tiles')};
   })};
 }

@@ -102,11 +102,13 @@ export function observe(v,p,expected={game,manifest}){
         else eq(s.head,null);
       }
       if(p.portico){
-        eq(s.actor,step<=32282?0:p.enemy,at);
+        const [,cut,first,last]=p.hasp??[31021,32282,40766,41057];
+        eq(s.actor,step<=cut?(p.hasp?2:0):p.enemy,at);
         if(!s.draw.drawn){eq(s.head.length,2);want.push('pursuer');}
         else eq(s.head,null);
-        if(step>=40766&&step<=41057){
-          eq(p.mode,'secure',at);
+        if(step>=first&&step<=last){
+          if(p.hasp)assert(p.caseAt&&step>=p.caseAt.ready-64&&step<=p.caseAt.stop+31,at);
+          else eq(p.mode,'secure',at);
           want.push('door','key');
           if(s.draw.board)want.push('bareDoor','bareKey');
         }

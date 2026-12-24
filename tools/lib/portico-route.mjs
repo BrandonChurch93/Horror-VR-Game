@@ -20,12 +20,19 @@ export const prefix='18a6ae7d31e8eb83ee10bb8a9fbb307d4110fd09a2f7473322d6d03b9a8
 eq([door.x,door.y,door.ex,door.ey,job.x,job.y,job.secs],[21.2,39.5,21.2,38.7,58.5,23.2,3]);
 eq([hz,per,XR.turn.smooth,XR.turn.mode,inside.push,eye],[60,15,90,'smooth',.15,1.62]);
 eq([rules.player.sneak,rules.player.walk,rules.player.run],[1,2,4]);
-export function route({pace='run',miss=false,wait=0}={}){
-  assert(['sneak','walk','run'].includes(pace)&&Number.isSafeInteger(wait)&&wait>=0);
-  const p=previous('locker'),{rows,timeline}=p,labels={...p.labels};
-  const base=rows.at(-1),home=base.left.pos.map((x,i)=>x+off[i]);
-  eq([p.last,timeline.at(-1).k,rows.length,p.commands,hash(rows),base.left.rot,p.query.seed],
+export function route(opts={}){
+  const p=previous('locker');
+  eq([p.last,p.timeline.at(-1).k,p.rows.length,p.commands,hash(p.rows),p.rows.at(-1).left.rot,p.query.seed],
     [32282,32282,937,prefix,prefix,[0,0,0,1],1180]);
+  return toCase(p,opts);
+}
+// The path after the H22 exit is shared by two nights. All timings are
+// relative to the packet which ends the tablet check, not the night seed.
+export function toCase(p,{pace='run',miss=false,wait=0}={}){
+  assert(['sneak','walk','run'].includes(pace)&&Number.isSafeInteger(wait)&&wait>=0);
+  const {rows,timeline}=p,labels={...p.labels},count=rows.length,pin=hash(rows);
+  const base=rows.at(-1),home=base.left.pos.map((x,i)=>x+off[i]);
+  eq([timeline.at(-1).k,p.commands,base.left.rot],[p.last,pin,[0,0,0,1]]);
   let k=p.last,run=false,caseAt=null;
   const samples=[],mark=()=>samples.push(k);
   function send(n,name,row){
@@ -59,7 +66,7 @@ export function route({pace='run',miss=false,wait=0}={}){
     pad(ticks/m-Number(click),tag,stick);run=m===4;
   }
   function plan(){
-    eq(hash(rows.slice(0,937)),prefix);
+    eq(hash(rows.slice(0,count)),pin);
     return {...p,rows,timeline,labels,pace,wait,miss,mode:miss?'miss':pace,watchCase:true,
       glass:false,chase:false,commands:hash(rows),last:k,caseAt,samples};
   }

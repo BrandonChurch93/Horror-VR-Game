@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {PerspectiveCamera} from 'three';
 import {map,rules,hash} from './listener-walk.mjs';
 import {clockText} from '../../src/game/session.js';
+import {plane} from './tablet-motion-pixels.mjs';
 const eq=assert.deepStrictEqual,feed=rules.stage.feed;
 const black=['No picture.','The camera server is down.'];
 const tiles=Array.from({length:9},(_,i)=>String(i+1));
@@ -31,7 +32,12 @@ export function scanShutter(v,alarm,oldMotion=false){
   const shots=new Map(v.shots.map(s=>[s.index,s])),times=[],cameras=[],faces=[];
   let shown=-1,prev=-1,due=false,age=Infinity,prevDisplay=-Infinity,up=0,lines,blank;
   for(const r of v.log.slice(2)){
-    const {steps:k,tablet:on,cam}=r.game,s=shots.get(r.i),key=v.mode+' display '+r.i;
+    const {steps:k,cam}=r.game,s=shots.get(r.i),key=v.mode+' display '+r.i;
+    // Body input freezes at contact, but the tablet steps down throughout
+    // the lunge. Its last texture can still draw without another exposure.
+    const dropping=r.phase==='caught'&&r.catch.steps>0&&r.game.tablet;
+    const on=r.game.tablet&&!dropping;
+    if(dropping)eq([r.tabletWords,r.game.steps],[null,v.interruption.step],key);
     // The last rules callback starts one quarter second before the bell.
     // Only a completed dawn, never a catch, advances the displayed minute.
     const clock=clockText(r.phase==='dawn'&&r.result?.reason==='dawn'?rules.night:r.t,rules.night);
@@ -60,7 +66,7 @@ export function scanShutter(v,alarm,oldMotion=false){
     }
     for(let j=0;j<(s?.frames.length??1);j++){
       const frame=r.count+j;
-      if(due&&(shown!==prev||frame-prevDisplay>=feed.pictures)){
+      if(r.phase==='night'&&due&&(shown!==prev||frame-prevDisplay>=feed.pictures)){
         prev=shown;prevDisplay=frame;due=false;
         assert(on&&!r.outage&&[0,1].includes(cam),key);
         times.push(k);cameras.push(cam+1);
@@ -78,7 +84,13 @@ export function scanShutter(v,alarm,oldMotion=false){
       for(const face of ['picture','card','tiles','strip']){
         const culled=oldMotion&&face==='strip'&&[17834,17837].includes(k);
         const visible=drawn&&!culled&&(face==='picture'?!blank:face==='card'?blank:true);
-        eq(d.calls.filter(([name])=>name===face).map(([,eye])=>eye),visible?[0,1]:[],key+' '+face);
+        const calls=d.calls.filter(([name])=>name===face).map(([,eye])=>eye);
+        const expected=visible?[0,1]:[];
+        if(dropping&&face==='strip'&&visible){
+          for(const eye of expected)if(!calls.includes(eye))
+            assert(plane(d.eyes[eye],d.faces.strip,v.eye).box[1]>=v.eye,key+' absent strip in view');
+          eq(calls,expected.filter(e=>calls.includes(e)),key+' '+face);
+        }else eq(calls,expected,key+' '+face);
       }
       if(on){
         if(!r.outage)eq(cameras.at(-1),cam+1,key+' lens');

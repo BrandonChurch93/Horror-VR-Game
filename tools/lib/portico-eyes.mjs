@@ -61,11 +61,12 @@ function light(b,lens,e,n,name){
 }
 
 export async function sample(p,s,r,b){
-  if(controls.includes(p.mode))return older(p,s,r,b);
+  if(!p.hasp&&controls.includes(p.mode))return older(p,s,r,b);
   const q=await screen(p,s,r,b),{k,m}=q,n=p.eye,actor=r.actors[s.actor];
-  const check=m==='secure'&&k>=40766&&k<=41057;
+  const [,cut,first,last]=p.hasp??[31021,32282,40766,41057];
+  const check=(!!p.hasp||m==='secure')&&k>=first&&k<=last;
   eq([s.actor,!!b.pursuer,!!b.door,!!b.key,!!b.bareDoor,!!b.bareKey],
-    [k<=32282?0:p.enemy,!q.tablet,check,check,check&&!!q.prompt,check&&!!q.prompt]);
+    [k<=cut?(p.hasp?2:0):p.enemy,!q.tablet,check,check,check&&!!q.prompt,check&&!!q.prompt]);
   if(b.pursuer)assert(q.same,m+' changed between moving and held '+k);
   const eyes=q.eyes.map((a,e)=>{
     if(b.pursuer){

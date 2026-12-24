@@ -12,7 +12,7 @@ const eq=assert.deepStrictEqual,w='out/work/',n=640;
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const modes=['probe','early','miss','save','seen'],end=[0,41911,41926,43186,41911];
 // A paired run supplies both game pins. Keep the R666 run single-client.
-export function evidence(id,label,rev,labels=modes,prior=null,kind='hardware'){
+export function evidence(id,label,rev,labels=modes,prior=null,kind='hardware',onRefresh=null){
   assert(['hardware','software'].includes(kind));
   const cpu=kind==='software',root=w+label+id+(cpu?'-cpu/':'-cloud/');
   const raw=read(root+(cpu?'index.json':'receipt.json')),r=JSON.parse(raw),log=read(w+'pixels'+id+'.json');
@@ -59,7 +59,13 @@ export function evidence(id,label,rev,labels=modes,prior=null,kind='hardware'){
       }
       eq(sha(data),rgb);images.set(mode,data);
     }
-    if(images.has('held')&&m!=='probe')for(const k of ['held','again'])assert(images.get(k).equals(images.get('live')));
+    if(images.has('held')&&m!=='probe'){
+      assert(images.get('held').equals(images.get('again')));
+      if(!images.get('held').equals(images.get('live'))){
+        assert(onRefresh,'unexpected redraw');
+        onRefresh(m,s,images);
+      }
+    }
     return images;
   }
   function finish(total){

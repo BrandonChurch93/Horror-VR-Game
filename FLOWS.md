@@ -12762,3 +12762,35 @@ node tools/lib/spill-eyes.mjs read
 node tools/lib/spill-guards.mjs
 node tools/lib/spill-stills.mjs read
 ```
+
+## From Restart through the locker to the third repair
+
+MEASURED on Night 1, seed 12: the same quiet route led to a Statue catch or a clear tablet with the guard still free. The only change was when the guard left the locker. This is a [repeatable example](kit/mail/lead-1139-hasp.md#ten-seconds-in-cover), not a guarantee that a wait makes every exit safe.
+
+### Try the locker and key in VR
+
+1. Take [the walk back to the recorder](#from-the-boiler-gap-to-the-camera-recorder). After Restart, check the Lobby, switch to Camera 2 and lower the tablet with X. Keep the flashlight off.
+2. Back away from the recorder, turn left, cross the office quietly and turn left again. Face the locker and look down. Close the left grip at the edge and follow its swing toward you. Pull through the full swing, then let go and let the entry finish. In the short attempt the guard stopped just outside.
+3. Stay in the locker. When the next fault breaks, use X to read “Broken: Open case (Antiquities)” on Camera 2. Lower the tablet. For the later exit, wait ten more seconds with the sticks still before reaching for the inside edge.
+4. Take a fresh left grip and push the edge away. Release and let the exit finish. Use a light left stick tilt without a click. Go east to the Lobby, north toward the settee, then east through Paintings. Clear the partition, turn north into Antiquities and face the case on the east wall.
+5. Light the cabinet. Take the open door with the left grip, swing it shut and let go. Take the key with a new squeeze and turn your wrist through a quarter turn. Release at the end of the turn and check for the green signal. Turn the light off, raise the tablet and check Camera 2 for “Nothing broken right now.”
+6. Lower the tablet and get ready to move. The repair list can be empty while a creature is chasing you. In the immediate attempt the Statue caught the guard one second after the repair. A sprint instead of a sneak brought the Listener to the Lobby before the guard reached the case.
+
+### Reproduce the locker test
+
+From the repo root with dependencies installed, these checks replay the stick, grip, wrist and night logic without starting a GPU or a browser. The short recording in the browser ends after the grip comparison. The simulation also checks a short push, a walk and a longer delay.
+
+```sh
+node tools/lib/hasp-live.mjs
+node tools/lib/hasp-route.mjs '{"rush":true,"exit":false}' '{"short":true}' '{"miss":true}'
+node tools/lib/hasp-route.mjs '{"pace":"run"}' '{"pace":"walk"}' '{}' '{"wait":600}' '{"wait":1800}'
+```
+
+With the [software recordings](kit/mail/lead-1139-hasp.md#software-capture) present under out/work, these commands verify the saved inputs and both eyes without repeating the capture. They do not test a physical headset.
+
+```sh
+node tools/lib/hasp-run.mjs check out/work
+node tools/lib/hasp-eyes.mjs read
+node tools/lib/hasp-guards.mjs
+node tools/lib/hasp-stills.mjs read
+```

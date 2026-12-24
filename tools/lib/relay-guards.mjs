@@ -4,7 +4,7 @@
 // three chases, door, key and lights. --daybreak checks R662's endings
 // and the next night in two separate clocks. Do not use the original decoder,
 // visibility tests or planar homography. No browser, no game mutations.
-import {halves,pixels,match,matrix,diff,recount} from './relay-split.mjs';
+import {halves,pixels,match,support,marks,recount} from './relay-split.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync as read} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
@@ -109,58 +109,6 @@ async function decode(v,s){
   if(a.held)assert(a.held.equals(a.again));
   else{assert(daybreak);eq(Object.keys(a),['live']);}
   return a;
-}
-// Independent set differences on the split images. The two pairs share
-// the same prompt (grip test) or the same grip (letter test).
-function support(a,b,c,d,reported,letters=false){
-  const actual=new Set(),reference=new Set();
-  for(let i=0;i<a.length;i+=3){
-    if(diff(a,b,i))actual.add(i);
-    if(diff(c,d,i))reference.add(i);
-  }
-  let common=0,altered=0;
-  for(const i of reference)if(actual.has(i)){
-    common++;if(diff(a,c,i)||diff(b,d,i))altered++;
-  }
-  const lost=reference.size-common,gained=actual.size-common;
-  const details={};
-  if(letters){
-    details.missing=[];details.bright=0;
-    for(const i of reference){
-      if(!actual.has(i))details.missing.push([i/3%n,Math.floor(i/(3*n)),...([c,d,a].map(x=>x.readUIntBE(i,3)))]);
-      if(c.subarray(i,i+3).some(channel=>channel>=128)){
-        details.bright++;assert(actual.has(i)&&a.subarray(i,i+3).some(channel=>channel>=128));
-      }
-    }
-  }
-  eq(reported,{drawn:actual.size,possible:reference.size,lost,gained,altered,...details});
-  return reported;
-}
-// The case marks sit on the negative-x front. Intersect the actual
-// pixel-centre rays with that plane in world coordinates. This avoids
-// the forward projection, bounds and homography in the first reader.
-function marks(s,e,b,d){
-  const eye=s.draw.eyes[e],m=matrix(eye.view).multiply(matrix(eye.proj).invert()).elements;
-  const marks=[['tell',23.545,.06],['lens',22.88,.015]];
-  const out=marks.map(()=>({pixels:0,red:0,green:0,ink:0}));
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-    const X=(2*x+1)/n-1,Y=1-(2*y+1)/n;
-    const Z=((59.2-.012)*(m[3]*X+m[7]*Y+m[15])-(m[0]*X+m[4]*Y+m[12]))/(m[8]-(59.2-.012)*m[11]);
-    if(Z< -1||Z>1)continue;
-    const w=m[3]*X+m[7]*Y+m[11]*Z+m[15];
-    if(w<=0||Math.abs((m[1]*X+m[5]*Y+m[9]*Z+m[13])/w-1.25)>.025)continue;
-    const z=(m[2]*X+m[6]*Y+m[10]*Z+m[14])/w;
-    for(let j=0;j<marks.length;j++){
-      const [,centre,half]=marks[j];
-      if(Math.abs(z-centre)>half)continue;
-      const i=(y*n+x)*3,t=out[j],a=b.live;
-      t.pixels++;
-      if(a[i]-a[i+1]>12&&a[i]-a[i+2]>12)t.red++;
-      if(a[i+1]-a[i]>12&&a[i+1]-a[i+2]>12)t.green++;
-      if(b.bare&&diff(a,b.bare,i))t.ink++;
-    }
-  }
-  eq(out,[d.tell,d.lens]);return out;
 }
 const checks=[],rejects=[],hold=new Map(),decoded=new Set();
 const picks=daybreak?['hold:41103:0','look:42091:0','run:41476:22','near:42961:85','near:42961:240',

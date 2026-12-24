@@ -19,8 +19,31 @@ import {space} from './van-xr-live.mjs';
 import {plans,managed,order} from './spill-live.mjs';
 import {programs} from './spill-run.mjs';
 const eq=assert.deepStrictEqual,read=fs.readFileSync;
-const w='out/work',root=join(w,'spill520-stage');
+const w='out/work';
 export const dest=join(w,'spill520-cpu');
+const spill={name:'spill520',order,plans,managed,programs,replay,pairs};
+// The live view can precede a camera exposure on a diagnostic redraw.
+// This is a single measured event in the R674 route, not a general
+// tolerance. Keep both frames. Prove the independent shutter trace and
+// localize the difference on the tablet again in the two eye readers.
+function exposure(v,s,b,visit){
+  assert(b.held.equals(b.again),'held layer not restored');
+  const late=visit.name==='hasp521'&&v.mode==='secure'&&s.step===36213;
+  eq(!b.live.equals(b.held),late,v.mode+' moving versus held '+s.step);
+  if(!late)return;
+  const i=s.draw.camera;
+  eq([i,s.draw.drawn,s.draw.board!=null,!!b.pursuer,v.log[s.index].game.cam],[10,true,false,false,1]);
+  eq(v.cameras.slice(i).map(c=>c.step),[36195,36213]);
+  assert.notEqual(v.cameras[i].hash,v.cameras[i+1].hash);
+  eq(s.frames.map(f=>[f.mode,f.copy]),[['live',null],['held',null],['clear',null],['again','held']]);
+}
+// R674. Both walks use the identical installed game. Keep the directories,
+// program hashes, order and whole-visit checkpoints separate.
+function paths(work,visit){
+  assert(['spill520','hasp521'].includes(visit.name));
+  eq(work,w);
+  return {root:join(w,visit.name+'-stage'),dest:join(w,visit.name+'-cpu')};
+}
 const serial=x=>Buffer.from(JSON.stringify(x)+'\n');
 const put=(p,b)=>{
   space(b.length+1048576);
@@ -30,7 +53,8 @@ const put=(p,b)=>{
 // A visit is a checkpoint only after its original job printed the gzip
 // digest. Its signed list of WebPs then pins every layer. Never resume
 // from a half-written visit or supply a missing view from the small test.
-async function capture(op){
+export async function capture(op,visit=spill){
+  const {root,dest}=paths(w,visit),{order,plans,managed,programs}=visit;
   assert(!process.env.GAME_GPU);
   sharp.cache(false);sharp.concurrency(1);
   const expected=identity(w),entries={},passes=[],doc=plans();
@@ -85,7 +109,7 @@ async function capture(op){
       }
       const b=await decode(s,n,name=>read(join(path,name)));
       for(const [key,raw] of layers)assert(b[key].equals(raw));
-      assert(b.live.equals(b.again)&&b.live.equals(b.held));
+      exposure(v,s,b,visit);
       if(mode==='probe')assert(b.live.some(Boolean));
     }
     const zip=gzipSync(serial(v));store('visit.json.gz',zip);
@@ -95,10 +119,12 @@ async function capture(op){
   const build=x=>openPackage(x,expected);
   if(op==='capture')await compare(root,dest,order,build,managed,archive);
   else{
-    const log=read(join(w,'checks520-xrGlanceFull.out'),'utf8').trimEnd().split('\n');
-    const previous=order.slice(0,-1);
+    const number=visit.name.slice(-3);
+    const log=read(join(w,'checks'+number+'-xrGlanceFull.out'),'utf8').trimEnd().split('\n');
     const saved=log.filter(l=>l.startsWith('CPU evidence ')).map(l=>l.split(' '));
-    eq(saved.slice(0,previous.length).map(a=>a[2]),previous);
+    const previous=order.slice(0,saved.length);
+    assert(previous.length>0&&previous.length<order.length);
+    eq(saved.map(a=>a[2]),previous);
     const b=build(root);
     for(const [i,mode] of previous.entries()){
       const path=join(dest,mode);
@@ -124,14 +150,43 @@ async function capture(op){
       finish(v);console.log('Verified checkpoint',mode,sha(gz),bytes);
     }
     if(op==='checkpoints')return;
-    eq(op,'resume-walk');eq(saved.length,previous.length);
-    assert(log.at(-1).includes('520xrGlanceFull ')&&log.at(-1).endsWith(' exit 124'));
+    const rest=order.slice(previous.length);
+    if(visit===spill){eq(op,'resume-walk');eq(rest,['walk']);}
+    else eq(op,'resume');
+    assert(log.at(-1).includes(number+'xrGlanceFull '));
+    const interrupted=visit.name==='hasp521'&&log.at(-1).endsWith(' exit 1');
+    const partial=join(dest,'secure'),original=join(w,visit.name+'-interrupted');
+    const initial=()=>fs.readdirSync(partial).sort().map(name=>{
+      const file=join(partial,name);
+      assert(/^step-\d+-[a-zA-Z]+\.webp$/.test(name));
+      eq(fs.realpathSync(file),resolve(file));eq(fs.lstatSync(file).nlink,1);
+      return [name,sha(read(file))];
+    });
+    let snapshots;
+    if(interrupted){
+      eq(rest,['secure']);
+      eq(sha(read(join(w,'checks521-xrGlanceFull.out'))),'fde1f5f0ce6f1dab3e843278228ad5b0da0c01fe40aea3f7d43e303281c8b9ac');
+      assert(!fs.existsSync(original));snapshots=initial();
+      eq([snapshots.length,sha(JSON.stringify(snapshots))],[64,'518c7bbad8bdfdde359e80d082e2fbefd89104d574d06f5bf3b3480fdbd00b21']);
+      eq(fs.readdirSync(dest).sort(),[...order].sort());
+    }else{
+      assert(log.at(-1).endsWith(' exit 124'));
+      eq(fs.readdirSync(dest).sort(),[...previous].sort());
+    }
+    const tail=join(w,visit.name+'-tail');
+    await compare(root,tail,rest,build,managed,archive);
+    eq(fs.readdirSync(tail).sort(),[...rest].sort());
+    if(interrupted){
+      eq(initial(),snapshots);
+      for(const [name,digest] of snapshots){
+        const buf=read(join(tail,'secure',name));
+        eq(sha(buf),digest,name);assert(buf.equals(read(join(partial,name))),name);
+      }
+      fs.renameSync(partial,original);
+      console.log('Interrupted layers matched',snapshots.length,sha(JSON.stringify(snapshots)));
+    }
     eq(fs.readdirSync(dest).sort(),[...previous].sort());
-    const tail=join(w,'spill520-tail');
-    await compare(root,tail,['walk'],build,managed,archive);
-    eq(fs.readdirSync(tail),['walk']);
-    eq(fs.readdirSync(dest).sort(),[...previous].sort());
-    fs.renameSync(join(tail,'walk'),join(dest,'walk'));
+    for(const name of rest)fs.renameSync(join(tail,name),join(dest,name));
     fs.rmdirSync(tail);
   }
   eq(passes.map(p=>p.label),order);
@@ -143,8 +198,9 @@ async function capture(op){
 
 // Use the actual local network, package and renderer records. No simulated
 // hardware receipt, browser-load answers or exposure times are supplied.
-export async function verify(work,measure=null){
-  const stage=join(work,'spill520-stage'),folder=join(work,'spill520-cpu');
+export async function verify(work,measure=null,visit=spill){
+  const {root:stage,dest:folder}=paths(work,visit);
+  const {order,plans,managed,programs,replay,pairs}=visit;
   const expected=identity(work),build=openPackage(stage,expected);
   const plan=read(join(stage,'tests.json'));eq(sha(plan),programs);
   assert(plan.equals(serial(plans())));
@@ -179,9 +235,9 @@ export async function verify(work,measure=null){
       const b=await decode(s,n,get),q=v.log[s.index],d=s.draw;
       copies+=s.frames.filter(f=>f.copy!==null).length;
       if(!b.live.equals(b.held))drift++;
-      assert(b.held.equals(b.again));
+      exposure(v,s,b,visit);
       eq([d.feed,!!d.board,!!s.letters,d.eyes.length],[false,!!q.prompt,!!q.prompt,2]);
-      eq(d.camera,cams.findLastIndex(step=>step<=s.step),mode+' exposure '+s.step);
+      eq(d.camera,cams.findLastIndex(step=>step<=s.step)-Number(!b.live.equals(b.held)),mode+' exposure '+s.step);
       for(const [i,lens] of d.eyes.entries())eq(lens.vp,[i*n,0,n,n]);
       if(d.drawn)eq(d.tiles,Array.from({length:9},(_,i)=>String(i+1)));
       if(mode==='probe'){
@@ -198,8 +254,10 @@ export async function verify(work,measure=null){
   const fields=['packets','steps','callbacks','shots','frames','feeds','copies','drift'];
   const totals=Object.fromEntries(fields.map(k=>[k,stats.reduce((n,u)=>n+u[k],0)]));
   totals.files=files.size;totals.logs=stats.length;
+  const all=Object.values(JSON.parse(plan).cases);
   eq([totals.frames-totals.copies+totals.logs,totals.logs,totals.shots,totals.packets,totals.drift],
-    [files.size,6,58,4023,0]);
+    [files.size,all.length,all.reduce((n,v)=>n+v.marks.length,0),all.reduce((n,v)=>n+v.packets,0),visit.name==='hasp521'?1:0]);
+  if(visit===spill)eq([totals.logs,totals.shots,totals.packets],[6,58,4023]);
   console.log('Software verified',index,hash(stats),JSON.stringify(totals));
   return {software:true,index,renderer:r.renderer,browser:r.browser,visits,stats,totals,views,pairs:pairs(visits)};
 }

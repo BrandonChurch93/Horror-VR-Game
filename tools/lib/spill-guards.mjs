@@ -30,9 +30,9 @@ function compare(a,b,path,delta){
   eq(Array.isArray(a),Array.isArray(b),path);eq(Object.keys(a),Object.keys(b),path);
   for(const k of Object.keys(a))compare(a[k],b[k],path+'.'+k,delta);
 }
-function verify(v){
+export function againstControl(v,dir,more=()=>[]){
   const m=v.mode,rows=trace(v),delta={peak:0,differences:0};
-  const soft=JSON.parse(gunzipSync(readFileSync('out/work/spill520-software/'+m+'-visit.json.gz')));
+  const soft=JSON.parse(gunzipSync(readFileSync(dir+'/'+m+'-visit.json.gz')));
   assert(soft.card.includes('SwiftShader'));
   eq([soft.card,soft.version,soft.eye,v.eye],[v.card,v.version,144,640]);
   eq([soft.summary,soft.first,soft.commands],[v.summary,v.first,v.commands]);
@@ -40,10 +40,14 @@ function verify(v){
   const hit=u=>u.interruption&&{...u.interruption,clock:u.interruption.clock-u.log[0].clock};
   for(const u of [v,soft])eq([u.log[0].phase,u.log[0].game.steps],['title',0]);
   eq(hash(routes(soft)),hash(routes(v)),m+' raw controller clock');
-  const get=r=>[r.game,r.head,r.hand,r.cur,r.intent,r.player,r.actors,r.alerts,r.recorder,r.grasp,r.tabletWords];
+  const get=r=>[r.game,r.head,r.hand,r.cur,r.intent,r.player,r.actors,r.alerts,r.recorder,r.grasp,r.tabletWords,...more(r)];
   compare(trace(soft).map(get),rows.map(get),m+'.motion',delta);
   compare(soft.beats,v.beats,m+'.rules',delta);
   compare(hit(soft),hit(v),m+'.contact',delta);
+  return {rows,delta,get};
+}
+function verify(v){
+  const m=v.mode,{rows,delta,get}=againstControl(v,'out/work/spill520-software');
   const delay=m==='later'?600:0,end=({sprint:18826,later:19171})[m];
   const tail=rows.filter(r=>r.game.steps>7964);
   const press=i=>tail.filter(r=>r.controls.left.buttons[i]).map(r=>r.game.steps);
@@ -87,7 +91,7 @@ function verify(v){
 
 // Sum luma in independent four-pixel strips of the already split eyes.
 // No lightening, text replacement or comparison to the software images.
-function grid(live,off,record){
+export function grid(live,off,record){
   const n=640,Y=(a,k)=>(.2126*a[k]+.7152*a[k+1]+.0722*a[k+2])/16;
   let cells=0,sum=0,bright=0;
   for(let y=0;y<n;y+=4)for(let x=0;x<n;x+=4){

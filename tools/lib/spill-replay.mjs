@@ -4,14 +4,18 @@ import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {engine} from './dock-throw-replay.mjs';
 import {mount} from './tree-xr-armour.mjs';
-import {plant} from './trolley-pass-play.mjs';
+import {plant,office} from './trolley-pass-play.mjs';
 import {journey,through,alarm} from './spill-route.mjs';
 import {hash,hz,per,nav,rules} from './listener-walk.mjs';
 const eq=assert.deepStrictEqual,r=x=>+x.toFixed(6);
-export async function play(api,p){
-  const group=await mount(api,['breaker_lever','recorder_restart','recorder_lamp']);
-  const panel=[],touch=[],status=[];
-  const v=plant({...api,buildThings(o){
+export const play=(api,p)=>watch(api,p,false);
+export const casework=(api,p)=>watch(api,p,true);
+async function watch(api,p,extended){
+  const extra=extended?['case_door','case_key']:[];
+  const group=await mount(api,['breaker_lever','recorder_restart','recorder_lamp',...extra]);
+  const panel=[],touch=[],status=[],cabinet=[];
+  const simulate=extended?office:plant;
+  const v=simulate({...api,buildThings(o){
     const t=api.buildThings(o);
     return {...t,show(s,n,...args){
       if(s.over)args[3]=undefined;
@@ -23,7 +27,8 @@ export async function play(api,p){
       const used=f.step(b,h,flags);
       if(used){
         const c=b.focus.o.code;
-        assert(c==='J1'||c==='J11');eq(b.focus.job,c==='J1'?0:1);
+        const jobs=extended?['J1','J11','J7']:['J1','J11'];
+        assert(jobs.includes(c));eq(b.focus.job,jobs.indexOf(c));
         touch.push([b.steps+1,b.focus.job]);
       }
       return used;
@@ -39,13 +44,21 @@ export async function play(api,p){
       const d={k,t:n.t,outage:!!n.F.nocam,progress:j?.prog??null,fixed:j?.fixedAt??null,
         signal:game.things.tellLight().tells.find(x=>x.code==='J11').set,cam:b.cam};
       status.push(d);
-      if(k>=p.labels.backAtJob)panel.push({...d,tip:hand?.tip?.map(r),depth:r(s.fromRest??0),
+      if(k>=p.labels.backAtJob&&(!extended||k<=p.labels.secondScreen))panel.push({...d,tip:hand?.tip?.map(r),depth:r(s.fromRest??0),
         travel:r(s.value),pressed:q.pressed,use:q.use,side:r(s.side??0)});
+      if(extended&&n.jobs.length===3){
+        const a=pieces.J7,j=n.jobs[2],[door,key]=a.parts;
+        eq([j.code,a.real,a.adopted,a.told,a.drawn,door.body,key.body],
+          ['J7',true,true,true,false,'case_door@J7','case_key@J7']);
+        for(const part of a.parts)eq(api.propBody(part.body).parent,group);
+        cabinet.push({k,work:j.prog,fixed:j.fixedAt,part:structuredClone(a),
+          light:game.things.tellLight().tells.find(x=>x.code==='J7').set});
+      }
     }};
   }},p);
   const charged=new Map(touch);eq(charged.size,touch.length);
   for(const b of v.beats)eq(b.input.fix,charged.get(b.step)??-1,'job at '+b.step);
-  return {...v,status,panel,touch};
+  return {...v,status,panel,touch,...extended?{cabinet}:{}};
 }
 export function describe(x){
   const {summary:s,plan:p,events,steps,frames,panel,beats}=x;

@@ -41,21 +41,30 @@ export function schedule(mode,options={}){
   const a=witness(p,mode,marks,caught,options);
   eq([hash(a.rows.slice(0,937)),a.timeline[936].k,a.watchCase,a.chase],[prefix,32282,true,false]);
   const enemy=['miss','quiet'].includes(mode)?0:2;
+  return cabinet(a,enemy);
+}
+// R674: reuse the identical readback order. Only the observer's times
+// and actor selection change. No changes to the earlier visit programs.
+export function cabinet(a,enemy,hasp=null){
+  const [alert,cut,first,last]=hasp??[31021,32282,40766,41057];
+  const initial=hasp?2:0;
+  assert([alert,cut,first,last].every(Number.isSafeInteger)&&first<=last);
+  assert([0,2].includes(enemy));
   let code=a.code;
   function once(old,next){eq(code.split(old).length,2,old);code=code.replace(old,()=>next);}
-  once('recorder:b.steps>=9436?',`cabinet:b.steps>=31021?t.fix.pieces.J7:null,
-      lampCase:b.steps>=31021?G.things().tellLight.tells.find(j=>j.code==='J7'):null,
+  once('recorder:b.steps>=9436?',`cabinet:b.steps>=${alert}?t.fix.pieces.J7:null,
+      lampCase:b.steps>=${alert}?G.things().tellLight.tells.find(j=>j.code==='J7'):null,
       recorder:b.steps>=9436?`);
   // The live readback always precedes every mask. During patrol watch the
   // Statue. Later measure the actual pursuer, even when it is behind us.
   once('head:rail?null:X.headIn(2,eye,eye)?.map(ranges)??null,',
-       `actor:step<=32282?0:${enemy},
-      head:!draw.drawn?X.headIn(step<=32282?0:${enemy},eye,eye).map(ranges):null,`);
+       `actor:step<=${cut}?${initial}:${enemy},
+      head:!draw.drawn?X.headIn(step<=${cut}?${initial}:${enemy},eye,eye).map(ranges):null,`);
   once("if(t.phase==='night'){\n      const list=['held'];",
        "if(t.phase==='night'||t.phase==='caught'){\n      const list=['held'];");
   once("list.push('again');",`
       if(!draw.drawn)list.push('pursuer');
-      if(step>=40766&&step<=41057){
+      if(step>=${first}&&step<=${last}){
         list.push('door','key');
         if(draw.board)list.push('bareDoor','bareKey');
       }
@@ -71,7 +80,7 @@ export function schedule(mode,options={}){
           counter.begin(false);`);
   assert(!/\.(put|stand|place|setSource|startNight|setPose|carry|feedAgain|lightOut|hideEye|handsOut)\(/.test(code));
   new Function('return '+code);
-  return {...a,portico:true,enemy,code,program:sha(code)};
+  return {...a,portico:true,hasp,enemy,code,program:sha(code)};
 }
 export const managed=m=>schedule(m,{eye:640,letters:true});
 export function plans(){
