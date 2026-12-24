@@ -24,8 +24,13 @@ export function identity(w){
   return rec;
 }
 export function packageOf(base){
+  return openPackage(base,prior(join(base,'..')));
+}
+// R659 also reads the installed side of the R658 pair. Require a pinned
+// identity from the caller; never trust the archive to vouch for itself.
+export function openPackage(base,expected){
   const {rows,summary}=JSON.parse(read(join(base,'site.json'))).game;
-  eq(summary,prior(join(base,'..')));eq([hash(rows),rows.length],[oldManifest,135]);
+  eq(summary,expected);eq([hash(rows),rows.length],[expected.manifest,135]);
   const iwer=read(join(base,'iwer.js')),files=new Map();
   eq(sha(iwer),driver);
   for(const [name,len,h,type] of rows){

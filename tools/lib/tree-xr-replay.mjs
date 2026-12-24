@@ -98,7 +98,10 @@ export function run(api,plan,records=rooms){
     const h=body.hides.find(h=>h.code===observed);
     // A second visit is an assertion, not a steering cue. Only the
     // recording that continued through the J4 repair may switch spots.
-    const watching=k=>plan.watchSheets&&k>7833?'H4':observed;
+    // R659: at the end of the recorded recorder visit, the continuation
+    // may assert a third hiding place. This does not generate any input.
+    const watching=k=>plan.afterRecorder===true&&k>21722?'H22':
+      plan.watchSheets&&k>7833?'H4':observed;
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
     const changes=[],beats=[],frames=[],uses=[],steps=[],events=[],offers=[];
     let title=0,held=false,session;
@@ -124,6 +127,8 @@ export function run(api,plan,records=rooms){
         eq([night.hideOpen[h.i],b.steps,b.x,b.z],[rail&&startSeed===666?0:1,0,map.start.x,map.start.y]);
         if(plan.watchSheets)eq([startSeed,observed,...['H3','H4'].map(code=>
           night.hideOpen[body.hides.find(a=>a.code===code).i])],[1180,'H21',0,1]);
+        if(plan.afterRecorder===true)eq([plan.watchSheets,startSeed,
+          night.hideOpen[body.hides.find(a=>a.code==='H22').i]],[true,1180,1]);
         session.onStep((sounds,told,s)=>{
           const c=night.C[2];eq(c.id,'listener');
           const t=night.t;

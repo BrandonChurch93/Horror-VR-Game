@@ -12332,3 +12332,43 @@ The [input schedules](tools/lib/shroud-live.mjs) are pinned to the two earlier r
 Keep the [wall check](tools/lib/shroud-sight.mjs) separate from the [next inputs](tools/lib/shroud-exit.mjs). The latter start over at the title and run the same first 404 packets, then test an open glove, a fresh squeeze and three movement speeds. The long wait uses the game's own alarm schedule. This is a controller and game-rules check only. A displayed alert, the view out and the next repair still need a rendered continuation.
 
 With the left grip at 9467, check a single request to leave and 45 smooth steps out, then three metres on the stick. The sprint reaches the same point as the walk and sneak but ends in a Listener catch at 160.5 s. On the separate wait, look for the Statue waking at 270 s and the Security office recorder failing at 280.5 s. Lift the tablet from hiding, put it away, squeeze at 17913 and sneak out. The recorder should still be down at 312.75 s.
+
+## From the Storage sheets to the office recorder
+
+Use the [R659 controller schedules](tools/lib/relay-office-live.mjs) on night 1180. The guard fixes the pipe, hides, steps back out after the cameras fail, then has to return to the Security office. The direct path catches the drinks trolley. The alternate path has the same number of walking steps. Do not load a save, inject a fault, set a camera, place the guard or replace a patrol.
+
+### Leave cover
+
+1. Start at the title. Use the [successful entry](#see-the-listener-during-an-interrupted-storage-entry). Fix the valve at 125.25 s, reach the sheeted figures, miss the first grip and take the second. Use the first 404 recorded samples without changing them. At step 9436 the player is hidden and the Listener has left the opening.
+2. In separate short controls, leave the hand open, or squeeze at 9467 and try the same three metres at a sneak, walk and sprint. Expect no exit with the open hand, no catch during the short sneak or walk and a Listener catch at 160.5 s on the sprint. Keep the black frame at catch age 85.
+3. In the longer branch stay under the sheet. The Statue wakes at 270 s and the cameras fail at 280.5 s. Lift the tablet at 17761 and hold to 17821. Check the live image of each eye, not just the text in memory. Expect the missing-picture card and all nine selectors. The current defect is the missing clock and location despite the text being drawn. Compare the same pose with the exit prompt, tablet and both removed separately.
+4. Put the tablet down. Squeeze with the left hand at 17913. Require one request to leave, 45 steps of exit, first free step at 17971 and the room back in view by 18165. Keep the ordinary dark transition.
+
+### Two attempts to return
+
+1. Follow [the walk](tools/lib/relay-route.mjs) from 18766 through Storage, the Service corridor and the Great Hall. On the first attempt cross at the drinks trolley. Its knock at 20325 should start a hunt. At 343.25 s the Listener catches the guard before the repair. Check the actual body direction at contact, the lunge at +6 and +22, and black at +85. The camera fault must still be open on the catch report.
+2. Restart at the title. Cross one metre earlier, then make up the same distance beyond the crossing. Leave speed, view direction schedule for the turns and inputs for the repair unchanged. Complete the walk to the recorder. Do not use E as a substitute for hand contact.
+3. Bring the left fingertip 5 mm into the button at 21016. Hold at that depth for the shallow control. On a separate start press to 8 mm instead. Compare each quarter second of the eight-second hold. The short press must earn no credit. On the full press the red light changes to green and J11 clears at 358.25 s. The two body and actor paths must match.
+4. Check both the broken card and the restored picture on Camera 1 at 21601 and Camera 2 at 21661. The camera views are the Lobby and Great Hall. Check each exposure against its own lens and cadence. A frozen redraw can cross the feed update boundary. A live picture is not interchangeable with that redraw.
+
+### Recheck the recordings
+
+Run separately on the preserved job 506 workspace with the matching QA files and disk guards. These commands read the original recordings or replay game logic. They do not submit a new GPU job.
+
+```sh
+node tools/lib/relay-office-live.mjs
+node tools/lib/relay-run.mjs check out/work
+node tools/lib/relay-run.mjs verify out/work
+node tools/lib/relay-hearing.mjs control
+node tools/lib/relay-hearing.mjs gpu
+node tools/lib/relay-eyes.mjs read
+node tools/lib/relay-guards.mjs
+node tools/lib/relay-mask.mjs
+node tools/lib/relay-stills.mjs read
+node tools/lib/relay-after.mjs
+node tools/lib/relay-cover.mjs
+```
+
+The [observer](tools/lib/relay-office-check.mjs) compares recorded events to an [independent game replay](tools/lib/relay-replay.mjs). The [shutter check](tools/lib/relay-shutter.mjs) measures security feed updates. The [mask test](tools/lib/relay-mask.mjs) projects every pixel centre on the text strip back through each lens. Removing exit text is a diagnostic, not an acceptable fix. Keep the original R470 replay under its own names.
+
+The last two commands continue from the title through the same recorder inputs in the rules only. Try standing still, using the light or tablet, and sneaking to the middle locker. After a fresh grip at 22242 keep both pulls at 199 mm through 22278. At 22279 leave one short and extend the other to 201 mm. Only the latter should reach cover and the third fault, an open case in Antiquities. See [the measurements and outstanding test](kit/mail/lead-1124-relay.md#after-the-recorder). No new images of the locker, third repair or dawn are implied.

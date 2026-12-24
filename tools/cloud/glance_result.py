@@ -13,11 +13,11 @@ app = modal.App("wait-horror-vr-glance")
 def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = False,
          focus: bool = False, hunt: bool = False, stride: bool = False, coat: bool = False, drape: bool = False,
          impact: bool = False, slip: bool = False, veil: bool = False, flood: bool = False,
-         refuge: bool = False, shroud: bool = False):
-    selected = [trial, rail, focus, hunt, stride, coat, drape, impact, slip, veil, flood, refuge, shroud]
+         refuge: bool = False, shroud: bool = False, relay: bool = False):
+    selected = [trial, rail, focus, hunt, stride, coat, drape, impact, slip, veil, flood, refuge, shroud, relay]
     assert sum(selected) <= 1
     names = ["ink493", "rail494", "focus495", "hunt496", "stride497",
-             "coat498", "drape499", "impact500", "slip501", "veil502", "flood503", "refuge504", "shroud505"]
+             "coat498", "drape499", "impact500", "slip501", "veil502", "flood503", "refuge504", "shroud505", "relay506"]
     run = names[selected.index(True)] if any(selected) else "glance492"
     folder = Path("out/work") / (run + "-cloud")
     stage = Path("out/work") / (run + "-stage")
@@ -46,7 +46,8 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                                 "veil502": "horror-vr-veil-502",
                                 "flood503": "horror-vr-flood-503",
                                 "refuge504": "horror-vr-refuge-504",
-                                "shroud505": "horror-vr-shroud-505"}[run]
+                                "shroud505": "horror-vr-shroud-505",
+                                "relay506": "horror-vr-relay-506"}[run]
     assert report["stage"] == sha((stage / "site.json").read_bytes())
     assert report["programs"] == sha((stage / "tests.json").read_bytes())
     assert sorted(files) == report["returned"] and set(files) <= set(report["entries"])
@@ -89,6 +90,8 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                     label = label[3].lower() + label[4:]
                 bank = "impact500" if label in ("probe", "flight", "again") else "refuge504"
                 prior = folder.with_name(bank + "-cloud") / label / filename
+            if relay:
+                prior = folder.with_name("refuge504-cloud") / ("probe" if k.startswith("probe/") else "hide") / Path(k).name
             if (any(selected) and k.endswith(".webp") and prior.is_file()
                     and prior.resolve() == prior.absolute() and prior.read_bytes() == b):
                 reused[k] = prior

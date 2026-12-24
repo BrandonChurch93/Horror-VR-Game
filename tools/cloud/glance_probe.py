@@ -1,4 +1,4 @@
-"""R645–658. Sealed games. One detached call, no public endpoint or audio.
+"""R645–659. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -26,6 +26,7 @@ destinations = {
     "flood503": ("job-horror-vr-flood", "horror-vr-flood-503"),
     "refuge504": ("job-horror-vr-refuge", "horror-vr-refuge-504"),
     "shroud505": ("job-horror-vr-shroud", "horror-vr-shroud-505"),
+    "relay506": ("job-horror-vr-relay", "horror-vr-relay-506"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -34,6 +35,7 @@ veil = run == "veil502"
 flood = run == "flood503"
 refuge = run == "refuge504"
 shroud = run == "shroud505"
+relay = run == "relay506"
 slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
@@ -49,6 +51,9 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
+    if relay:
+        assert doc["game"]["summary"]["game"] == "a5f56aa1f0fb20e343b3d86032b6e30066597c2d"
+        assert doc["game"]["summary"]["manifest"] == "74e9403dfa3b848a85218a515a010d35aedbc9c62c90ebfb4c4ebe9106f2e89c"
     if slip or flood or refuge:
         assert doc["game"]["summary"]["game"] == "9b1e0e6375258ff765344459ca96b6fbe2dfdfc0"
         assert doc["game"]["summary"]["manifest"] == "cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f"
@@ -193,7 +198,17 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if shroud:
+        if relay:
+            assert code == "b00cff88ac8625384e4681e58cacad042c3e5b5b4325846adef2f5854a994df8"
+            cases = ["probe", "open", "soft", "walk", "sprint", "trolley", "shallow", "restart"]
+            for key, end in zip(cases, [7637, 10320, 10320, 10230, 9631, 20596, 21722, 21722], strict=True):
+                p = tests["cases"][key]
+                assert p["query"]["seed"] == 1180 and p["eye"] == 640
+                assert p["caught"] == (key in ("sprint", "trolley"))
+                assert p["last"] == p["marks"][-1] == end
+            assert tests["cases"]["probe"]["marks"] == [7637]
+            assert sum(len(t["marks"]) for t in tests["cases"].values()) == 83
+        elif shroud:
             assert code == "87c6617009fe66486925d59ad5231b30357042d2a73faf2c68385af63e827b03"
             paths = ["probe", "early", "sprint", "hide", "palm", "flight", "again"]
             cases = list(paths)
@@ -367,7 +382,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     assert sha(p["code"].encode()) == p["program"]
                     n, query = p["eye"], p["query"]
                     assert n in (320, 640) and query["sound"] == 0 and query["tier"] == "quest"
-                    assert query["seed"] in ((1180,) if flood or refuge else (666, 1180) if slip or shroud else (621, 666, 1180) if coat else (666,))
+                    assert query["seed"] in ((1180,) if flood or refuge or relay else (666, 1180) if slip or shroud else (621, 666, 1180) if coat else (666,))
                     label = mode
                     report["active"] = label
                     print("Starting", label, flush=True)
@@ -436,7 +451,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                         if "age" in s:
                             # Store by elapsed steps; never advance the night
                             # to give two views of one contact different names.
-                            assert (impact or refuge or shroud) and 0 < s["age"] <= 85
+                            assert (impact or refuge or shroud or relay) and 0 < s["age"] <= 85
                             assert row["phase"] == "caught" and row["catch"]["steps"] == s["age"]
                             assert s["clock"] == v["interruption"]["clock"] + s["age"]
                             k += s["age"]
@@ -480,7 +495,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                             if key == "live":
                                 moving, reference = im, None
                                 if k == p["marks"][0]:
-                                    if mode == "probe" and refuge:
+                                    if mode == "probe" and (refuge or relay):
                                         assert k == 7637 and s["draw"]["drawn"] and row["game"]["tablet"]
                                         assert row["water"] == [] and row["tabletWords"]["jobs"] == []
                                         assert row["tabletWords"]["lines"][1] == "Nothing broken right now."
