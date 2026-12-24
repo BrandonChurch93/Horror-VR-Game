@@ -76,6 +76,8 @@ export function makeWords({ scene }) {
   const small = makeBoard(scene, { width: W.prompt.width, height: W.prompt.height, name: 'xr words prompt' });
   // (R628) the prompt's own numbers with the height of words.over, one set for each fault named there
   const OVER = Object.fromEntries(Object.entries(W.over ?? {}).map(([k, up]) => [k, { ...W.prompt, up }]));
+  // (R647) the prompt's own numbers with the height of words.lifted
+  const LIFT = { ...W.prompt, up: W.lifted ?? W.prompt.up };
   // a larger board for a long text (the probe's result, probe.js): made the first time it is asked for, so that a game
   // that never shows one has nothing of it in the scene
   let wide = null;
@@ -84,6 +86,9 @@ export function makeWords({ scene }) {
   let asideM = 0;       // (R584) m along the front wall's own right that index.js asks the prompt to keep from the opening's middle inside a spot (0: none)
   let dockIs = null;    // (R639) the game's tablet for the prompt, as index.js finds it in this picture: { slab: its eight corners, head: the middle of the eyes (both in the world), whole(points, lim) }, or null
   const dockAt = (d) => { dockIs = W.dock && d ? d : null; };
+  // (R647) lift: the timed line the prompt's board is lifted for, or null. index.js gives that line's own end (the body's saidUntil) while it stands alone, else null, and whether the game's tablet is drawn. It is taken only in the picture the line comes up in, with the tablet drawn, and kept while the same line stands alone: a line that begins anew (another end) and one that had company in between are not lifted
+  let lift = null, lone = false;
+  const liftAt = (key, tablet) => { if (key === null || W.lifted == null) { lift = null; lone = false; } else { if (!lone) lift = tablet ? key : null; else if (lift !== key) lift = null; lone = true; } };
   const aside = (m) => { asideM = +m || 0; };
 
   function put(board, n, head, yaw) {
@@ -247,7 +252,7 @@ export function makeWords({ scene }) {
     // (R640) under the dock the board's own place goes on as ever: what was kept of it (small.was) is given back before the usual rules run, so they go on from the very place they left, and the dock is laid over it afterwards, for this picture only. Undocked, the board is where it would have been with no dock at all. small.docked says which, for the check
     const held = !!small.docked; if (held) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
     if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, head, yaw);
-    else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? W.prompt; if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens); }      // out of the spot: in front of the head again
+    else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? (lift !== null ? LIFT : W.prompt); if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens); }      // out of the spot: in front of the head again
     if (!shell && dockIs && small.mesh.visible) { const w = (small.was ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }); w.p.copy(small.mesh.position); w.q.copy(small.mesh.quaternion); w.s.copy(small.mesh.scale); small.docked = putAtDock(small, W.prompt, dockIs, yaw, held); }
   }
   // R507: the tablet's camera picture is drawn inside the game's frame() (src/game/tablet.js), of the whole scene, and the prompt
@@ -269,5 +274,5 @@ export function makeWords({ scene }) {
     const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw, fits: b.fits, small: b.small, wall: b.wall < 0 ? null : WALLS[b.wall], wide: b.size[0], high: b.size[1] } : null);
     return { screen: one(wide?.mesh.visible ? wide : big), prompt: one(small) };
   }
-  return { frame, hide, offCamera, state, where, aside, dockAt, boards: { big, small } };
+  return { frame, hide, offCamera, state, where, aside, dockAt, liftAt, boards: { big, small } };
 }
