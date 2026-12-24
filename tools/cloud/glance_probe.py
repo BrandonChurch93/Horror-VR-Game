@@ -1,4 +1,4 @@
-"""R645–663. Sealed games. One detached call, no public endpoint or audio.
+"""R645–664. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -31,6 +31,7 @@ destinations = {
     "portico508": ("job-horror-vr-portico", "horror-vr-portico-508"),
     "daybreak509": ("job-horror-vr-daybreak", "horror-vr-daybreak-509"),
     "folio510": ("job-horror-vr-folio", "horror-vr-folio-510"),
+    "parallax511": ("job-horror-vr-parallax", "horror-vr-parallax-511"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -43,7 +44,8 @@ relay = run == "relay506"
 glass = run == "glass507"
 portico = run == "portico508"
 folio = run == "folio510"
-daybreak = run == "daybreak509" or folio
+parallax = run == "parallax511"
+daybreak = run == "daybreak509" or folio or parallax
 slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
@@ -59,7 +61,10 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
-    if portico or (daybreak and not folio):
+    if parallax:
+        assert doc["game"]["summary"]["game"] == "d97697293451c16bdeada28d222782673ca4d8fb"
+        assert doc["game"]["summary"]["manifest"] == "5c32dfb2b4ee450c700e95b31aac4d72c7849dd06f6d6d0bab9d5e7a4bb031e9"
+    if portico or (daybreak and not (folio or parallax)):
         assert doc["game"]["summary"]["game"] == "da3dbcd4b1168befa57a5d65c0e06099e1c55837"
         assert doc["game"]["summary"]["manifest"] == "ad543f02a33d54e978ff9c03483a964c1e192de0e2ce54395e6a284f0da60aca"
     if relay:
@@ -233,9 +238,15 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                 assert p["eye"] == 640 and p["last"] == end and p["caught"] == (key != "bull")
                 assert p["marks"] == [41073, 41103, 41149, end-1] + [end]*(length-6) + [0, 15]
         elif daybreak:
-            assert code == "0707332311fe6dc685cb01f4a712bd902558f17c1002ef0980f3b0726c7c6329"
-            cases = ["probe", "hold", "look", "run", "sneak", "tomb", "near", "bull"]
-            ends = [7637, 42091, 42091, 41476, 41776, 41926, 42961, 43186]
+            if parallax:
+                assert code == "ef076cc974ccccbc44b6025203049b747872da5eeeb6c4d73adf0a115daad24f"
+                cases = ["probe", "hold", "sneak", "tomb", "near"]
+                ends = [7637, 42091, 41776, 41926, 42961]
+                assert sum(len(t["marks"]) for t in tests["cases"].values()) == 89
+            else:
+                assert code == "0707332311fe6dc685cb01f4a712bd902558f17c1002ef0980f3b0726c7c6329"
+                cases = ["probe", "hold", "look", "run", "sneak", "tomb", "near", "bull"]
+                ends = [7637, 42091, 42091, 41476, 41776, 41926, 42961, 43186]
             for key, end in zip(cases, ends, strict=True):
                 p = tests["cases"][key]
                 assert p["query"]["seed"] == 1180 and p["eye"] == 640
@@ -497,7 +508,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                       const ext=gl.getExtension('WEBGL_debug_renderer_info');
                       return JSON.stringify({x,renderer:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
                         err:gl.getError(),lost:gl.isContextLost(),losses:window.__game.info().gl.losses});
-                    }""".replace("VISIT_LIMIT", "155000" if folio else "110000"))
+                    }""".replace("VISIT_LIMIT", "155000" if folio or parallax else "110000"))
                     elapsed = time.monotonic()-start
                     answer = json.loads(raw)
                     v = answer.pop("x")
@@ -555,7 +566,15 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                         planes = ("shell", "scenery", "both", "loose", "structure")
                         if shroud:
                             assert ("audit" in s) == (mode in ("hide", "oldHide") and k in (9166, 9256, 9436))
-                        if "audit" in s:
+                        if parallax:
+                            compare = row["phase"] == "night" and s["step"] > 41149
+                            assert ("audit" in s) == compare
+                            if compare:
+                                assert row["game"]["phase"] == "free" and not row["game"]["torch"]
+                                assert s["actor"] == 0 and s["omitted"] > 0 and s["audit"]["reads"] == 2
+                                assert [f["mode"] for f in s["frames"][-4:]] == [
+                                    "pursuer", "scenery", "sceneryEnemy", "again"]
+                        elif "audit" in s:
                             assert (veil or shroud) and row["game"]["phase"] == "hidden"
                             assert row["hide"]["i"] == (3 if shroud else 20)
                             assert [frame["mode"] for frame in s["frames"][-11:-1]] == [

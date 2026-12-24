@@ -47,6 +47,13 @@ export function schedule(mode,options={}){
   const all=points[mode],last=all.at(-1),marks=options.marks??all;
   assert(marks.every(x=>all.includes(x)));eq(marks.at(-1),last);
   const p=route(mode,all.filter(k=>k>split));
+  return ending(p,mode,marks,options);
+}
+// R664 supplies a different set of controller samples on the same
+// timeline, never an instruction to the game or to the pursuing actor.
+export function ending(p,mode,marks,options){
+  const last=marks.at(-1);
+  eq(last,points[mode].at(-1));
   // witness adds the installed recorder, camera and remedy observations.
   // The ending is recorded below instead of truncating on contact.
   const a=witness(p,mode,marks,false,options),{rows}=a;

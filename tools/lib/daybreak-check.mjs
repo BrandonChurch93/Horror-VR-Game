@@ -75,6 +75,7 @@ function displays(v,p,expected){
       if(s.draw.board)want.push('bare');
       if(s.draw.drawn){want.push('clear');if(s.draw.board)want.push('noTablet');}
       else {eq(s.head.length,2,at);want.push('pursuer');}
+      if(p.parallax&&phase==='night'&&step>split)want.push('scenery','sceneryEnemy');
       want.push('again');
     }
     if(!compare||s.draw.drawn)eq(s.head,null);
