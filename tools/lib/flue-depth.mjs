@@ -78,11 +78,11 @@ async function walls(){
 // Step the animated joints once per body step, not once per sampled
 // frame. The draw uses interpolation alpha zero, whereas the joints
 // already used alpha one. Check root AND swinging bulb against the page.
-async function poses(api,m,keys){
+async function poses(api,m,keys,plan){
   const actors=buildCreatures(map,rules),rig=actors.rigs[1],out=new Map();
   let step=0;
   actors.reset();
-  const tape=managed(m);
+  const tape=plan(m);
   const played=await traceLever({...api,makeHands(o){
     const hands=api.makeHands(o),{game}=o;
     return {...hands,rest(...args){
@@ -153,22 +153,23 @@ function compare(eye,pose,faces,mask,n){
   }
   return {...mesh,rays:rays(eye,mask,pose.head,solid,n)};
 }
-export async function audit(soft=false){
+export async function audit(soft=false,trial=null){
   const {api}=await engine(),faces=await walls(),results=[],n=soft?320:640;
-  const dir=w+'flue518-'+(soft?'control':'cloud')+'/';
-  const receipt=soft?null:read(dir+'receipt.json'),book=soft?null:JSON.parse(read(w+'pixels518.json'));
+  const pick=trial?.plan??managed,root=w+(trial?.name??'flue518')+'-';
+  const dir=root+(soft?'control':'cloud')+'/';
+  const receipt=soft?null:read(dir+'receipt.json'),book=soft?null:JSON.parse(read(w+(trial?.book??'pixels518.json')));
   if(book)eq(book.receipt,sha(receipt));
   for(const m of ['sprint','wait','check','lit']){
     const zip=read(dir+(soft?m+'-':m+'/')+'visit.json.gz'),v=JSON.parse(gunzipSync(zip));
-    eq([v.mode,v.eye],[m,n]);eq(v.commands,managed(m).commands);
+    eq([v.mode,v.eye],[m,n]);eq(v.commands,pick(m).commands);
     if(receipt)eq(JSON.parse(receipt).entries[m+'/visit.json.gz'],[zip.length,sha(zip)]);
     const request=v.requests?.find(r=>r.key===room.file);
     if(soft)eq([request.status,request.hash,request.n],[200,room.sha256,room.bytes]);
     else {assert(v.assets.includes(room.file));
-      eq(JSON.parse(read(w+'flue518-stage/site.json')).game.rows.find(r=>r[0]===room.file),
+      eq(JSON.parse(read(root+'stage/site.json')).game.rows.find(r=>r[0]===room.file),
         [room.file,room.bytes,room.sha256,'model/gltf-binary']);}
-    const shots=v.shots.filter(s=>s.step>=7064&&s.step<=7171&&!s.age&&v.log[s.index].game.pace==='run');
-    const saved=await poses(api,m,new Set(shots.map(s=>s.step)));
+    const shots=v.shots.filter(s=>s.step>=7064&&s.step<=(trial?.end??7171)&&!s.age&&v.log[s.index].game.pace==='run');
+    const saved=await poses(api,m,new Set(shots.map(s=>s.step)),pick);
     for(const s of shots){
       const p=saved.get(s.step),r=v.log[s.index];
       // Compare the animated positions across JS engines without
@@ -185,7 +186,7 @@ export async function audit(soft=false){
       const nodes=[prev.node,now.guardNode,!!sim.los(prev.node,now.guardNode)];
       const pixels=live?.eyes.map(e=>[e.body.changed,e.body.strong,e.body.headStrong,e.bulb.changed]);
       const sample=corner(prev,v.beats[bi]);
-      if(m==='check'&&s.step===7156){
+      if(!trial&&m==='check'&&s.step===7156){
         eq([r.t,nodes,now.sees,v.beats[bi].input.flash,v.beats[bi].input.tablet],
           [119.25,[683,868,true],true,false,false]);
         eq([sample.grid.samples,sample.grid.blocked.length,sample.feet.samples,sample.feet.blocked.length],
@@ -193,6 +194,7 @@ export async function audit(soft=false){
         assert(sample.grid.through>0&&sample.grid.through<.01&&sample.feet.through>.45);
       }
       const row={m,k:s.step,t:r.t,sees:now.sees,nodes,sample,eyes,pixels};
+      if(trial)trial.observe(row,prev,v.beats[bi]);
       results.push(row);console.log('Depth',JSON.stringify(row));
     }
   }

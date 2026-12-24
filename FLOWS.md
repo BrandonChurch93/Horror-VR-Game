@@ -12692,3 +12692,40 @@ node tools/lib/flue-stills.mjs read
 ```
 
 UNKNOWN: timing and comfort on a physical headset. The two successful attempts stop in hiding at 134 seconds, not at dawn.
+
+## Escaping the Lamplighter at the chiller
+
+MEASURED: the previous section describes the earlier build. The same escape works differently with [moving sight](https://github.com/BrandonChurch93/Horror-VR-Game/commit/33f1b91360ae041a4860302f910ad46532788985). On Night 1, seed 12, sprinting on release reached cover at 122.75 s. The Lamplighter stopped searching at 129.5 s. Waiting 77 steps before running led to a catch during entry at 122.75 s, with or without checking the tablet. This is one route through a night, not a general promise that sprinting is safer.
+
+### Make the turn
+
+1. Follow [the later confessional exit](#from-the-confessional-to-the-breaker) from the title on Night 1, seed 12. Lift the Plant room breaker with your left hand. The Lamplighter begins hunting before the repair finishes.
+2. Release the lever and click the left stick to run immediately. Switch off the flashlight with the right trigger as you run. Leave the tablet down. Take the narrow lane between the chiller and the east wall, heading south. If you look back, adjust the stick so you keep running along the wall.
+3. Round the far end to the west. Turn north on the other side. The metal blocks direct sight, but the hunter can still follow you to the last place it saw you. Keep moving. Turn left at the boilers and face the gap.
+4. Look down. Squeeze the edge with the left glove, slide it left until it stops and let go. Wait for the view from inside before you check the opening. On this run the Lamplighter returned to patrol at 129.5 s. The test stops at 132.5 s.
+5. For comparison, wait at the breaker for the time it takes to raise the tablet, read the cleared list and lower it. Then try the same run. Repeat without pressing X but keep the wait. The Lamplighter caught the guard on the way in both times, so skipping the tablet alone did not save the guard. Leaving the flashlight on also ended in a catch. Moving an open glove instead of taking the edge left the guard outside.
+
+### Reproduce the sight check
+
+Run one command at a time from the records checkout with dependencies installed. The [before loader](tools/lib/chiller-before.mjs) reads the previous simulation from Git without replacing files. The walk plays the original controller routes, the earlier confessional and breaker attempts, the shorter lane and independent trolley and dawn controls. The [corner test](tools/lib/chiller-corners.mjs) checks the two shipped functions against an independent partition of each segment. The last command checks the first display in hiding and rejects five altered button streams.
+
+```sh
+node --import ./tools/lib/chiller-before.mjs tools/lib/chiller-walk.mjs old
+node tools/lib/chiller-walk.mjs moving
+node tools/lib/chiller-corners.mjs
+node tools/lib/chiller-live.mjs proof
+```
+
+With [the retained evidence](kit/mail/lead-1137-chiller.md#managed-gpu) present, these read-only checks compare the software and hardware controls, both eye images, the room geometry and the four sheets. They do not request another GPU or re-render a night.
+
+```sh
+node tools/lib/chiller-run.mjs check out/work
+node tools/lib/chiller-run.mjs verify out/work
+node tools/lib/chiller-eyes.mjs read
+node tools/lib/chiller-guards.mjs
+node tools/lib/chiller-depth.mjs software
+node tools/lib/chiller-depth.mjs read
+node tools/lib/chiller-stills.mjs read
+```
+
+UNKNOWN: player recognition, timing, comfort and performance on a physical headset. See [the measured samples](kit/mail/lead-1137-chiller.md#what-each-eye-received) for the distinction between the pursuit rule and the rendered picture.

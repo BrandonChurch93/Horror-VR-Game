@@ -39,6 +39,7 @@ destinations = {
     "lattice516": ("job-horror-vr-lattice", "horror-vr-lattice-516"),
     "fuse517": ("job-horror-vr-fuse", "horror-vr-fuse-517"),
     "flue518": ("job-horror-vr-flue", "horror-vr-flue-518"),
+    "chiller519": ("job-horror-vr-chiller", "horror-vr-chiller-519"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -57,7 +58,8 @@ threshold = run == "threshold514"
 jamb = run == "jamb515"
 fuse = run == "fuse517"
 flue = run == "flue518"
-lattice = run == "lattice516" or fuse or flue
+chiller = run == "chiller519"
+lattice = run == "lattice516" or fuse or flue or chiller
 parallax = run == "parallax511" or stoop
 daybreak = run == "daybreak509" or folio or parallax or shrine or threshold or jamb
 slip = run == "slip501" or veil
@@ -75,7 +77,11 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
-    if lattice:
+    if chiller:
+        assert doc["game"]["summary"]["game"] == "33f1b91360ae041a4860302f910ad46532788985"
+        assert doc["game"]["summary"]["tree"] == "05adbe3bb7e1c59ea2122dc3a985e2ff09909e04"
+        assert doc["game"]["summary"]["manifest"] == "c76d76af5b79322fc1aa34ef33075bc4b546c472a200dcee99268623543c8a62"
+    elif lattice:
         assert doc["game"]["summary"]["game"] == "4fba1ddfbad12b6c7bd16346b87737934d281e48"
         assert doc["game"]["summary"]["manifest"] == "2dba7e3dc41871d9a7648fac8b0a0ac60cbe96c133d3fb5c406b1ad6b166377f"
     elif stoop or shrine:
@@ -254,7 +260,24 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if flue:
+        if chiller:
+            assert code == "ce28aab3595eb14c1a96760c15622142ab7d598f204f26dc42d03f91b85f8981"
+            cases = ["probe", "sprint", "wait", "check", "lit", "miss"]
+            for key, end, length, count in (("probe", 4384, 1, 94), ("sprint", 7964, 23, 434),
+                                            ("wait", 7366, 10, 428), ("check", 7366, 18, 428),
+                                            ("lit", 7366, 11, 428), ("miss", 7381, 11, 433)):
+                p = tests["cases"][key]
+                assert p["query"] == dict(mode="live", tier="quest", seed=12, sound=0, xrlight="right")
+                assert p["last"] == p["marks"][-1] == end and p["packets"] == count
+                assert p["eye"] == 640 and len(p["marks"]) == length
+                assert p["caught"] == (key not in ("sprint", "probe"))
+                assert p["marks"].count(end) == (5 if p["caught"] else 1)
+                assert p["marks"][0] == (4384 if key == "probe" else 7043)
+                if key in ("check", "lit", "miss"):
+                    assert {7089, 7119, 7355, 7356} <= set(p["marks"])
+                if key == "sprint":
+                    assert {7186, 7278, 7279, 7291, 7365, 7366, 7771} <= set(p["marks"])
+        elif flue:
             assert code == "75c03791a0b8eba944558d9aba550e3fbf5402def6491d71e6463df5df8c3653"
             cases = ["probe", "sprint", "wait", "check", "lit", "miss"]
             for key, end, length, count in (("probe", 4384, 1, 94), ("sprint", 7186, 21, 376),
