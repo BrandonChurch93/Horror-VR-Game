@@ -11796,3 +11796,61 @@ node "$L-run.mjs" stage "$W"
 ```
 
 Original site seal 5b514da1d68e9c343a21c9b8c02d4cae040baf84ec59e2aa899dc4c9d987219b. The driver and all 13 input programs matched the prior stage; program seal 50330132639d94719577b486dbb32e57a1f043104151c45ba0cf366e9259e9c6. The [managed launcher](tools/cloud/glance_probe.py) selected ink493 with HORROR_XR_CHECK, checked the target game, package, site and program seals, and submitted one bounded T4 job. The [result reader](tools/cloud/glance_result.py) used the existing call ID with its trial setting. The app was stopped. Keep the [cloud policy](kit/addenda/03-cloud-only.md). Use new paths and a separate volume for any future job, never replay this submission. No public endpoint, sound generation, personal-machine render or Quest performance claim.
+
+## Lower the tablet at the empty cloakroom rail
+
+MEASURED: [R647](kit/mail/lead-1112-rail.md) is the change from 03fa13168ff738a2bad1ede7984aa93237279b02 to c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72. The guard still cannot hide at a bare rail. The goal is to let the player see the feed and all nine controls while the refusal returns. These are emulated Quest 3 tests. Reading the line on a physical headset is still untested.
+
+### From the title to the rail
+
+Use the [Lobby route](tools/lib/valve-glance-route.mjs) on seed 666 with the Quest graphics setting, light in the right hand and sound off. Start the night normally. Cross the Security office threshold with the stick, go to the east side of the Lobby, turn to H21 and let the stick go. Do not position the guard by writing the game state. Check for “Cloakroom rail: rail empty” at 440. Pull the left trigger for one step at 441 and release. The guard must remain outside, with no hand entry and no duplicate line.
+
+1. Raise the tablet at 443, keep Camera 1 selected and watch the board disappear. Nod, level out and look away from the rail in ten 12-degree turns. Hold the last direction. The tablet must still be raised at 534.
+2. Press the same tablet button at 535. The screen state goes down before the tablet is out of sight. The timed refusal should now be above the tablet, not over the feed. Check every step from 535 through 550, particularly the row of [nine buttons](deliver/Horror%20VR%20Game%20-%201285%20-%20All%20nine%20camera%20buttons%20as%20the%20tablet%20drops%20in%20emulated%20VR%20at%204x%20-%201280x1400.jpg) at 536. The new position must not obscure the middle of the view.
+3. The tablet disappears at 551. Keep looking away through 565 and 590. The same single warning should not drop when the tablet disappears. It ends at 591. Keep the board dimensions, letter sizes, distance and refusal time intact.
+4. Recreate the same play from the title without pressing the tablet button either time. The notice uses its original height. It must not be raised on this control, or let the player hide.
+
+In the [managed tests](tools/lib/valve-glance-live.mjs), use rail and closed. Check the live draw and the same draw held still, the draw with the words omitted, the tablet omitted where present and the fully restored draw. Never use a diagnostic draw as a player's picture. Count changed pixels in each eye on the picture, repair strip and each of nine equal spans on the button face. First use the measured plane projections. Then cast through the centres of those pixels with each captured eye's matrices and intersect the three actual faces independently. The old figures in [the previous test](#check-the-warning-separately) are a positive overlap control. Expect zero hits in both eyes on all 16 steps now, with at least 18.47 pixels of vertical space on this level route. The board can be higher in the view when the player looks down.
+
+### Turn back before the warning ends
+
+In a separate run use the return route. Match the first 42 controller records through 535. Nod down 27, 40, 27 and 0 degrees at 539, 543, 547 and 551. Check that the top of the board stays in view even on the deepest nod. Turn back toward the rail in three 36-degree increments. The ordinary prompt takes over at 563. Face the rail and try a second trigger press at 572, then release. Entry must still fail. The new refusal should run to 722, not disappear at the old deadline.
+
+At 579 the head is at −48 degrees, the board is still at −78 and focus remains on the empty rail. This is a known failure on both versions: the end of the ordinary prompt is missing at the right edge. At 585 the timed refusal is back. It is still there at 591 and 721, gone at 722. The software check compares the two actual runs with one another, not to the T4. At 579 use the captured two eyes and unchanged depth to project the whole board every degree in either direction. The rectangle fits at 23 degrees and crosses the edge at 24. That is a geometry check at this one pose, not a recommendation to change all messages or a measurement of individual letters.
+
+Check line wrapping before using those results. At 440 both T4 builds split off “empty” onto a second line. The software returns show a single line at 572 and 579. Use --wrap to project the T4 texture from 440 with its own captured eye matrices. In each direction at 30 degrees the fill fits but some outline falls outside one eye. The first tested loss of fill is at 31 degrees in one eye, then at 35 degrees in both. These are texture samples, not display pixels or a T4 replay of the second press. Check the actual managed return in the next test.
+
+### Check the retained results
+
+Use the original out/work data, trial491 and trial494 trees and package receipts, the two saved software returns, both readback directories and both stage directories. These commands do not submit a job, write new captures or move the player. The unit check uses the real word placement code with a drawing stub. It does not measure pixels.
+
+```sh
+W=out/work
+L=tools/lib/rail-return
+node "$L-fit.mjs" unit "$W"
+node "$L-run.mjs" check "$W" rail closed
+node "$L-fit.mjs" software "$W"
+node "$L-fit.mjs" edge "$W"
+node "$L-run.mjs" verify "$W"
+node "$L-evidence.mjs" "$W"
+node "$L-evidence.mjs" "$W" --rays
+node "$L-evidence.mjs" "$W" --wrap
+node "$L-evidence.mjs" "$W" --regression
+node "$L-stills.mjs" read
+```
+
+Expect Stereo PASS 8b20c8a9ebc4859241aaf116d6bcea1c86466cb515f86ad3f1020aec052c4b52, the two ray results d500dff19b6f9d09305785c6f967105ddf32b5e23e5b00184cbe303649bb1e0f and 8a6388af1d60c917936495d74b303d3560d2c31be45dd6e61dc23a7b6ac77199, wrap study 7b6d0245f271ef7bba176ea7cb19f1721f755bfd0ea7c9d2abebf307c4eccd89, and 17 rejected changes to copies of the measurements. The wrap and regression commands require the existing pixels494.json. Supply a separate unused path as the comparison's second argument to save a fresh report. Do not overwrite either measured set. Check the [Storage look-back](#look-back-at-the-storage-wheel) too. The Listener interrupts the wheel turn at 7291 after 5.5 s of work. Do not credit a repair, change the wrist turn or install the [rejected instruction](#read-the-valve-instruction-while-looking-back).
+
+### Reproduce the inputs
+
+The [identity](tools/lib/rail-return-id.mjs) binds the three XR files, records parent, owner and merge tree. The candidate package is e49e4156668df81a2ee8fa378d6fd98e47e11b598eb27a54e101cdc6a277f247, the control 81730239e43f58dcb8c8e73d3d8b999eaf743883b6986a7cea4f3284f3f9f83c. These were the preparation commands on separate clean trees with dependencies installed. Each writing step requires a new output location, the two package receipts, the original controller driver and a guarded, single-renderer job. The browser runs require a live xrGlance slot. Do not replay into existing destinations.
+
+```sh
+node "$L-build.mjs" package "$W/trial494" c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72 compare "$W/trial491"
+node "$L-run.mjs" software "$W" rail:440:441:443:534:535:536:537:550:551:565:590:591 closed:440:441:443:534:535:536:537:550:551:565:590:591
+node "$L-run.mjs" return "$W"
+node tools/lib/valve-glance-stage.mjs compare "$W/trial491" "$W/rail494-stock" return
+node "$L-run.mjs" stage "$W"
+```
+
+The stage was 7847c957ae919068a0f711bd83ca84595487e8db81b8300d8e09257e9e9b327d. The same driver and all 13 controller programs were checked against the original stage, programs 50330132639d94719577b486dbb32e57a1f043104151c45ba0cf366e9259e9c6. The supplementary return is deliberately separate. The [launch script](tools/cloud/glance_probe.py) selected rail494 using HORROR_XR_CHECK. The [reader](tools/cloud/glance_result.py) used the original call ID and --rail. The [cloud record](kit/mail/lead-1112-rail.md#cloud-check) gives that one submission and the retained volume. Never resubmit to recover a result. Respect [cloud-only rendering](kit/addenda/03-cloud-only.md) and use distinct locations for any different build.

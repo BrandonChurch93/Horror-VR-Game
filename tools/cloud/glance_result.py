@@ -10,8 +10,9 @@ app = modal.App("wait-horror-vr-glance")
 
 
 @app.local_entrypoint()
-def main(call_id: str, timeout: int = 585, trial: bool = False):
-    run = "ink493" if trial else "glance492"
+def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = False):
+    assert not (trial and rail)
+    run = "rail494" if rail else "ink493" if trial else "glance492"
     folder = Path("out/work") / (run + "-cloud")
     stage = Path("out/work") / (run + "-stage")
     assert not folder.exists() and not folder.is_symlink()
@@ -26,7 +27,9 @@ def main(call_id: str, timeout: int = 585, trial: bool = False):
     sha = lambda b: hashlib.sha256(b).hexdigest()
     root = ident
     assert report["game"] == ident and report["receipt"] == f"/{root}/receipt.json"
-    assert report["volume"] == ("horror-vr-ink-493" if trial else "horror-vr-glance-492")
+    assert report["volume"] == {"glance492": "horror-vr-glance-492",
+                                "ink493": "horror-vr-ink-493",
+                                "rail494": "horror-vr-rail-494"}[run]
     assert report["stage"] == sha((stage / "site.json").read_bytes())
     assert report["programs"] == sha((stage / "tests.json").read_bytes())
     assert sorted(files) == report["returned"] and set(files) <= set(report["entries"])
@@ -42,7 +45,7 @@ def main(call_id: str, timeout: int = 585, trial: bool = False):
         if sha(b) not in first:
             first[sha(b)] = k
             prior = stock / k
-            if (trial and k.endswith(".webp") and prior.is_file()
+            if ((trial or rail) and k.endswith(".webp") and prior.is_file()
                     and prior.resolve() == prior.absolute() and prior.read_bytes() == b):
                 reused[k] = prior
             else:

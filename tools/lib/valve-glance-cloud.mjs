@@ -23,7 +23,10 @@ function file(root,key){
 }
 const list=root=>readdirSync(root,{recursive:true}).filter(k=>statSync(join(root,k)).isFile()).sort();
 
-export function catalogue(stage,folder,trial=null){
+export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance492'){
+  const volumes={glance492:'horror-vr-glance-492',ink493:'horror-vr-ink-493',rail494:'horror-vr-rail-494'};
+  assert(Object.hasOwn(volumes,variant));
+  eq(!!trial,variant!=='glance492');
   const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
   const spec=plans();
   eq(sha(file(stage,'iwer.js')),driver);
@@ -46,7 +49,7 @@ export function catalogue(stage,folder,trial=null){
   const bytes=file(folder,'receipt.json'),receipt=sha(bytes),r=JSON.parse(bytes),t=r.test;
   console.log('Receipt',receipt,r.host,t?.name,r.active,r.line,r.error);
   eq([r.game,r.stage,r.programs,r.volume,r.receipt,r.errors,r.active,r.ok],
-    [expected.game,sha(seal),sha(code),trial?'horror-vr-ink-493':'horror-vr-glance-492',
+    [expected.game,sha(seal),sha(code),volumes[variant],
      '/'+expected.game+'/receipt.json',[],null,true]);
   assert(/T4/.test(r.host)&&/NVIDIA.*T4/.test(t.name)&&t.name.includes('Vulkan'));
   assert(!/swiftshader|llvmpipe|softpipe/i.test(t.name));
@@ -89,8 +92,8 @@ export async function decode(s,n,get){
   return b;
 }
 
-export async function verify(stage,folder,measure=null,trial=null){
-  const {receipt,r,assets,summary,files,collect}=catalogue(stage,folder,trial);
+export async function verify(stage,folder,measure=null,trial=null,variant){
+  const {receipt,r,assets,summary,files,collect}=catalogue(stage,folder,trial,variant);
   const visits={},stats=[],e=await engine(),views=[];
   for(const row of r.passes){
     const mode=row.label,p=managed(mode),get=k=>collect(mode+'/'+k);

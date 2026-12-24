@@ -1,4 +1,4 @@
-"""R645/R646. One sealed game. One detached call, no public endpoint or audio.
+"""R645–647. One sealed game. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -11,10 +11,14 @@ import modal
 # The trial uses its own mount, never the installed game's output directory.
 # Check the requested name again at both entry points before writing anything.
 run = os.environ.get("HORROR_XR_CHECK", "glance492")
-assert run in ("glance492", "ink493")
-trial = run == "ink493"
-app = modal.App("job-horror-vr-ink" if trial else "job-horror-vr-glance")
-name = "horror-vr-ink-493" if trial else "horror-vr-glance-492"
+destinations = {
+    "glance492": ("job-horror-vr-glance", "horror-vr-glance-492"),
+    "ink493": ("job-horror-vr-ink", "horror-vr-ink-493"),
+    "rail494": ("job-horror-vr-rail", "horror-vr-rail-494"),
+}
+job, name = destinations[run]
+trial = run != "glance492"
+app = modal.App(job)
 volume = modal.Volume.from_name(name, create_if_missing=True)
 folder = Path("out/work") / (run + "-stage")
 driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"

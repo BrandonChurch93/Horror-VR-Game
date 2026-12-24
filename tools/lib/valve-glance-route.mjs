@@ -34,7 +34,7 @@ function list(p,prefix){
 
 // H21 is shut on the same seed. Cross the office threshold and turn at
 // the east side of the Lobby. The word timer and first refusal are live.
-export function lobby(hand='left',up=true){
+export function lobby(hand='left',up=true,comeBack=false){
   const p=tape(hand,2535),{add,done}=list(p,5);
   const base=p.rows[5],side=p.query.xrlight;eq(p.timeline[4].label,'north');
   function put(n,label,{go=0,y=0,stick=0,use=false,tab=false,right=0,down=0}={}){
@@ -50,6 +50,18 @@ export function lobby(hand='left',up=true){
   put(1,'held');put(3,'nod',{down:27});put(3,'level');
   for(let j=1;j<=10;j++)put(3,'turn'+j,{right:-12*j});
   put(10,'away',{right:-120});put(1,'lower',{right:-120,tab:true});
+  if(comeBack){
+    // R647 control only. Nod through the descent and look back BEFORE
+    // the first refusal would have ended. Re-use the same trigger.
+    assert(up);
+    for(const [down,label] of [[27,'down'],[40,'deep'],[27,'up'],[0,'rest']])
+      put(4,label,{right:-120,down});
+    for(const right of [-84,-48,-12])put(6,'back'+right,{right});
+    put(2,'front');put(1,'repeat',{use:true});put(1,'release');
+    for(const right of [-42,-84,-120])put(6,'away'+right,{right});
+    put(130,'new-last',{right:-120});put(1,'new-end',{right:-120});
+    return done();
+  }
   // Refusal at 441. Lower while it still has time to run. Compare the
   // actual last timed step with the next one, not a rounded second.
   for(let j=1;j<=30;j++)put(1,'drop'+j,{right:-120});

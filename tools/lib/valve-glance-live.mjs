@@ -109,9 +109,13 @@ function meter(X,G,check,ranges,counter,eye,rail){
 }
 
 export function schedule(mode,options={}){
-  assert(Object.hasOwn(routes,mode),mode);
-  const [spec,keys]=routes[mode],rail=typeof spec==='string';
-  const p=rail?lobby('left',spec==='rail'):wheel(spec);
+  // Keep the supplementary head turn out of plans(): the two managed
+  // runs must be able to use precisely the same 13 recorded programs.
+  const back=mode==='return';
+  assert(back||Object.hasOwn(routes,mode),mode);
+  const [spec,keys]=back?['rail',[535,539,543,547,551,557,563,569,571,572,573,579,591,721,722]]:routes[mode];
+  const rail=typeof spec==='string';
+  const p=rail?lobby('left',spec==='rail',back):wheel(spec);
   const marks=options.marks??keys,eye=options.eye??320;
   const limit=marks.at(-1),caught=mode==='catch'&&limit===7291;
   const end=p.timeline.find(t=>t.k>=limit);assert(end);
