@@ -97,18 +97,10 @@ function camera(v,p){
   return {times,readbacks:hash(v.cameras.map(c=>[c.step,c.hash,c.lit]))};
 }
 
-export async function replay(v,p,e,expected){
-  const stats=observe(v,p,expected);
-  const {beats,log,interruption:hit}=v,ref=gallery(e.api,p,12),s=ref.summary;
-  const probe=p.mode==='probe',last=log.at(-1),at=k=>log.find(r=>r.game.steps===k);
-  eq([p.seed,p.cover,p.query.seed,p.hand,p.last,hz,per,dt,rules.lamp.seeTablet],
-    [12,'H20',12,'left',probe?4384:p.caught?4891:5221,60,15,.25,14]);
-  eq([s.t,s.steps,s.tape,s.calls,ref.frames.length,s.offer],
-    [last.t,p.last,p.commands,beats.length,p.rows.length-2,4379]);
-  eq([s.uses,s.changes],probe?[[],[]]:[[[4429,'free']],[[4441,74,'entering'],[4516,75.25,'hidden']]]);
-  eq(beats.length,Math.ceil(s.steps/per));
-  eq([at(4384).game.focus,at(4384).cur.code,at(4384).cur.open,at(4384).game.torch],
-    [{kind:'hide',i:19},'H20',true,true]);
+// R670 uses the same live witnesses on the return trip. The caller
+// chooses its independent physical replay, not the recorded answers.
+export function matchPlay(v,p,ref){
+  const {beats,log}=v,at=k=>log.find(r=>r.game.steps===k);
   const errors={position:0,angle:0,axis:0,leg:0},bound={position:2**-37,angle:2**-42,axis:2**-49,leg:1e-5};
   const diff=(a,b,type,id)=>{
     if(Object.is(a,b))return;
@@ -141,11 +133,7 @@ export async function replay(v,p,e,expected){
     if(b.input.hide>=0)orders.push([b.step,w.t,b.input.hide]);
     if(motions.at(-1)?.[1]!==w.mode)motions.push([w.t,w.mode]);
   }
-  eq(events,ref.events);eq(orders,probe?[]:[[4440,74,19]]);
-  const main=events.filter(x=>['wake','break','hunt','hide','found','giveup','caught'].includes(x.type))
-    .map(x=>[x.t,x.type,x.who??x.job??x.hide]);
-  eq(main,[[30,'wake','lamp'],[53,'break','J1'],[60.5,'hunt','lamp'],
-    ...probe?[]:[[75.25,'hide','H20'],...hit?[[81.25,'found','lamp'],[81.5,'caught','lamp']]:[[86.25,'giveup','lamp']]]]);
+  eq(events,ref.events);
   for(const f of ref.frames){
     const r=log[f.i],g=r.game,id=p.mode+' packet '+f.i;
     eq([g.steps,r.t,g.phase,g.pace,g.torch,g.tablet],[f.k,f.t,f.phase,f.pace,f.torch,f.tablet],id);
@@ -163,6 +151,27 @@ export async function replay(v,p,e,expected){
       if(r.prompt&&!r.inside.every(x=>x.whole))clipped.push(g.steps);
     }
   }
+  return {clipped,errors,events,orders,motions};
+}
+
+export async function replay(v,p,e,expected){
+  const stats=observe(v,p,expected);
+  const {beats,log,interruption:hit}=v,ref=gallery(e.api,p,12),s=ref.summary;
+  const probe=p.mode==='probe',last=log.at(-1),at=k=>log.find(r=>r.game.steps===k);
+  eq([p.seed,p.cover,p.query.seed,p.hand,p.last,hz,per,dt,rules.lamp.seeTablet],
+    [12,'H20',12,'left',probe?4384:p.caught?4891:5221,60,15,.25,14]);
+  eq([s.t,s.steps,s.tape,s.calls,ref.frames.length,s.offer],
+    [last.t,p.last,p.commands,beats.length,p.rows.length-2,4379]);
+  eq([s.uses,s.changes],probe?[[],[]]:[[[4429,'free']],[[4441,74,'entering'],[4516,75.25,'hidden']]]);
+  eq(beats.length,Math.ceil(s.steps/per));
+  eq([at(4384).game.focus,at(4384).cur.code,at(4384).cur.open,at(4384).game.torch],
+    [{kind:'hide',i:19},'H20',true,true]);
+  const {clipped,errors,events,orders,motions}=matchPlay(v,p,ref);
+  eq(orders,probe?[]:[[4440,74,19]]);
+  const main=events.filter(x=>['wake','break','hunt','hide','found','giveup','caught'].includes(x.type))
+    .map(x=>[x.t,x.type,x.who??x.job??x.hide]);
+  eq(main,[[30,'wake','lamp'],[53,'break','J1'],[60.5,'hunt','lamp'],
+    ...probe?[]:[[75.25,'hide','H20'],...hit?[[81.25,'found','lamp'],[81.5,'caught','lamp']]:[[86.25,'giveup','lamp']]]]);
   if(!probe){
     eq([at(4418).cur.held,at(4428).pulses,at(4429).pulses,at(4428).game.torch,at(4429).game.torch],
       [true,0,1,true,false]);

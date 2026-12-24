@@ -45,6 +45,13 @@ export function schedule(mode,options={}){
   const a=record(route(mode),mode,marks,true,false,caught,options);
   eq(a.last,a.timeline.at(-1).k);
   expectedFeeds(a);
+  const p=watchLamp(a);
+  return caught?followCatch(p,options.marks?[1,22,42,84,85]:ages):p;
+}
+// R670 reuses the identical held-frame meter on the way out of H20.
+// Keep R669's generated programs byte-identical.
+export function watchLamp(a){
+  const {mode}=a;
   let code=a.code;
   const once=(from,to)=>{
     eq(code.split(from).length,2,from);
@@ -95,8 +102,7 @@ export function schedule(mode,options={}){
           counter.begin(false);`);
   assert(!/\.(stand|put|place|startNight|setSource|setPose|carry|feedAgain|lightOut|hideEye|handsOut)\(/.test(code));
   new Function('return '+code);
-  const p={...a,code,program:sha(code),catchDelay:0,enemy:1,slots:mode==='dark'?compareShell:[]};
-  return caught?followCatch(p,options.marks?[1,22,42,84,85]:ages):p;
+  return {...a,code,program:sha(code),catchDelay:0,enemy:1,slots:mode==='dark'?compareShell:[]};
 }
 export const managed=m=>schedule(m,{eye:640,letters:true});
 export function plans(){

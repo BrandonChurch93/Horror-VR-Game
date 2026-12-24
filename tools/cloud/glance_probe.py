@@ -1,4 +1,4 @@
-"""R645–669. Sealed games. One detached call, no public endpoint or audio.
+"""R645–670. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -37,6 +37,7 @@ destinations = {
     "threshold514": ("job-horror-vr-threshold", "horror-vr-threshold-514"),
     "jamb515": ("job-horror-vr-jamb", "horror-vr-jamb-515"),
     "lattice516": ("job-horror-vr-lattice", "horror-vr-lattice-516"),
+    "fuse517": ("job-horror-vr-fuse", "horror-vr-fuse-517"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -53,7 +54,8 @@ stoop = run == "stoop512"
 shrine = run == "shrine513"
 threshold = run == "threshold514"
 jamb = run == "jamb515"
-lattice = run == "lattice516"
+fuse = run == "fuse517"
+lattice = run == "lattice516" or fuse
 parallax = run == "parallax511" or stoop
 daybreak = run == "daybreak509" or folio or parallax or shrine or threshold or jamb
 slip = run == "slip501" or veil
@@ -250,7 +252,21 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if lattice:
+        if fuse:
+            assert code == "b8268c2bc1879a7edb16addc6bdd0843294af5fec57dbd2602d9339e951502af"
+            cases = ["probe", "rush", "hold", "open"]
+            for key, end, length, count in (("probe", 4384, 1, 94), ("rush", 5626, 25, 235),
+                                            ("hold", 7119, 20, 318), ("open", 7119, 7, 318)):
+                p = tests["cases"][key]
+                assert p["query"] == dict(mode="live", tier="quest", seed=12, sound=0, xrlight="right")
+                assert p["last"] == p["marks"][-1] == end and p["packets"] == count
+                assert p["eye"] == 640 and len(p["marks"]) == length and p["caught"] == (key == "rush")
+                if key in ("hold", "open"):
+                    assert {5221, 6738, 6788, 6898, 6991, 7089, 7119} <= set(p["marks"])
+                if key == "rush":
+                    assert {5221, 5248, 5249, 5296, 5501, 5566} <= set(p["marks"])
+                    assert p["marks"].count(end) == 9
+        elif lattice:
             assert code == "03d8da8557a4d0defc86933a8507295413a5dbb16588a54a780b90967deff30a"
             cases = ["probe", "dark", "read", "wait"]
             for key, end, length, count in (("probe", 4384, 1, 94), ("dark", 5221, 64, 181),

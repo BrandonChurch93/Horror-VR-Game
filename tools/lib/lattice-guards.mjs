@@ -17,7 +17,7 @@ const Y=(a,k)=>(.2126*a[k]+.7152*a[k+1]+.0722*a[k+2])/16;
 
 // The shadow of a projected head does not imply visibility. Count the
 // pixels over its projected footprint separately from the entire figure.
-function count(images,side,s,q,off){
+export function count(images,side,s,q,off){
   const e=q.eyes[side],m=off?e.shellOff:e;
   const a=images.get(off?'slot':'live'),z=images.get(off?'slotPursuer':'pursuer');
   const b=images.get(off?'slotBulb':'bulb');

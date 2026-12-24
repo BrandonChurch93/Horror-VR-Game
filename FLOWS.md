@@ -12618,3 +12618,39 @@ node tools/lib/lattice-stills.mjs read
 ```
 
 UNKNOWN: how easy this is to see or repeat inside a physical headset. The [pictures](kit/mail/lead-1134-lattice.md#pictures) show the current stand-in, not final creature art.
+
+## From the confessional to the breaker
+
+MEASURED in emulated VR on the [installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/4fba1ddfbad12b6c7bd16346b87737934d281e48): The Lamplighter caught the immediate sprint at 93.75 s. Waiting ten more seconds before pushing out let the guard reach the Plant room and restore power at 116.75 s. The hunt began at the same time with or without a grip. This is one repeatable night, not a guaranteed way out. The [paired views and timing](kit/mail/lead-1135-fuse.md) distinguish the light, the hunter and the guard's view.
+
+### Try the exit
+
+1. Follow [the delayed tablet check](#the-lamplighter-at-the-confessional) from the title. Keep the flashlight off. At 87 seconds the Lobby camera shows the Plant room breaker on the fault list. Tap X to lower the tablet and look down at the inside edge of the confessional.
+2. Take the edge with a fresh left squeeze. Push it away, not sideways. At 149 mm the guard is still hidden. A push past the 150 mm limit starts the exit. Let go and look up. For the second run, wait ten seconds with the glove open before the same squeeze.
+3. Click the left stick and run toward the arch. Turn north with the right stick. Cross into Antiquities and pass to the west of the colossal head. On the immediate run the Lamplighter comes into view on the right and catches the guard here. The lunge is the end of that attempt.
+4. On the later run, turn east past the head and north again through the jackals into the Service corridor. Go east to the Plant room door. Run north, turn to face the east wall and step up to the breaker. The working route uses stick turns and strafing, not teleportation.
+5. Pull the right trigger to light the panel. Reach down, squeeze the lever with the left glove and lift it. Keep holding at the top until the instruction disappears. Release, switch the flashlight off, then press X to check the list. On a separate attempt move the same hand without squeezing. The breaker stays down and remains on the list.
+6. A clear list does not mean a safe room. At the last sample the Lamplighter is giving chase behind the guard. The [boiler gap](kit/mail/lead-1135-fuse.md#next-playable-step) is the next attempt, not a recorded escape.
+
+### Replay the attempts
+
+From this records checkout with the project dependencies installed, run these commands one at a time. The first uses the real controller path, moving lever and night rules. The second reproduces the recording plans. The last two recheck the earlier search and trolley routes. No saved capture or GPU is needed for these four checks.
+
+```sh
+node tools/lib/fuse-route.mjs
+node tools/lib/fuse-live.mjs
+node tools/lib/lattice-route.mjs
+node tools/lib/trolley-pass-play.mjs windows
+```
+
+With the [archived control and GPU captures](kit/mail/lead-1135-fuse.md#managed-gpu) in place, the following checks do not render or submit a new job. They compare the software control, recorded inputs, both eyes, an independent image reconstruction and the four pictures.
+
+```sh
+node tools/lib/fuse-run.mjs check out/work
+node tools/lib/fuse-run.mjs verify out/work
+node tools/lib/fuse-eyes.mjs read
+node tools/lib/fuse-guards.mjs
+node tools/lib/fuse-stills.mjs read
+```
+
+UNKNOWN: recognition, comfort and exact timing in a physical headset. The [pictures](kit/mail/lead-1135-fuse.md#pictures) are actual gameplay samples with the current stand-in, not the finished film.
