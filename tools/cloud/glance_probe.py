@@ -1,4 +1,4 @@
-"""R645–652. Sealed games. One detached call, no public endpoint or audio.
+"""R645–653. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -20,12 +20,14 @@ destinations = {
     "stride497": ("job-horror-vr-stride", "horror-vr-stride-497"),
     "coat498": ("job-horror-vr-coat", "horror-vr-coat-498"),
     "drape499": ("job-horror-vr-drape", "horror-vr-drape-499"),
+    "impact500": ("job-horror-vr-impact", "horror-vr-impact-500"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
 stride = run == "stride497"
+impact = run == "impact500"
 drape = run == "drape499"
-coat = run == "coat498" or drape
+coat = run == "coat498" or drape or impact
 paired = run == "focus495" or stride or coat
 chase = run == "hunt496" or stride or coat
 app = modal.App(job)
@@ -39,7 +41,12 @@ def verified(seal, root):
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
     if paired:
         old = doc["old"]["summary"]
-        if drape:
+        if impact:
+            assert doc["game"]["summary"]["game"] == "9b1e0e6375258ff765344459ca96b6fbe2dfdfc0"
+            assert doc["game"]["summary"]["manifest"] == "cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f"
+            assert old["game"] == "cd5c423d4b609d2d4312d95a6908b4c5e4896cde"
+            assert old["manifest"] == "3764bd788b74943dd36d445b3d0f74c175b4d7de7f760e143bd5716ab8afb5af"
+        elif drape:
             assert doc["game"]["summary"]["game"] == "cd5c423d4b609d2d4312d95a6908b4c5e4896cde"
             assert doc["game"]["summary"]["manifest"] == "3764bd788b74943dd36d445b3d0f74c175b4d7de7f760e143bd5716ab8afb5af"
             assert old["game"] == "532231b90a811ee03efe9712913ad5e2ee7f4452"
@@ -174,7 +181,12 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
             watch = ["easyLeft", "easyRight", "rightGap", "patrol", "reverse", "near", "nearReverse", "right",
                      "rightReverse", "rightNear", "rightNearReverse"]
             matched = ["flight", "gap", "again", "empty", "rightGap", "patrol"]
-            if drape:
+            if impact:
+                assert code == "7304be553cb3ea11b44ecc43f66630af22ff3bd5eb3c7ae9c7cb9e228929bdda"
+                pursue = ["flight", "again", "lunge", "releaseLeft"]
+                watch = ["patrol"]
+                matched = pursue + ["empty"] + watch
+            elif drape:
                 assert code == "670b2e99ec4f694dac912a9fddebc8c2df921dafe377ecdb87169e9b71087441"
                 pursue = ["flight", "again", "lunge", "releaseLeft", "releaseRight"]
                 watch = ["patrol", "rightNear"]
@@ -353,6 +365,13 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                         k = s["step"]
                         row = v["log"][s["index"]]
                         assert row["game"]["steps"] == k
+                        if "age" in s:
+                            # Store by elapsed steps; never advance the night
+                            # to give two views of one contact different names.
+                            assert impact and 0 < s["age"] <= 85
+                            assert row["phase"] == "caught" and row["catch"]["steps"] == s["age"]
+                            assert s["clock"] == v["interruption"]["clock"] + s["age"]
+                            k += s["age"]
                         assert s["frames"][0]["mode"] == "live" and s["frames"][0]["frame"] == row["count"]
                         moving, prior = None, {}
                         for f in s["frames"]:

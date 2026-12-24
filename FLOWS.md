@@ -12086,3 +12086,51 @@ node "$L-run.mjs" stage "$W"
 ```
 
 Base game 532231b90a811ee03efe9712913ad5e2ee7f4452 and package 39ee0fbc4b7d99a1f41d13cc63caab962173fe2494a7908a3ec718086a14d652. Candidate tree 541ce597843c13ec2c1308d07941317cbd60667b and package 3764bd788b74943dd36d445b3d0f74c175b4d7de7f760e143bd5716ab8afb5af. Stage e69a25565b7ef96369d307ca2245a1dc7a82a009605519bc5cf495baced33d30, programs 670b2e99ec4f694dac912a9fddebc8c2df921dafe377ecdb87169e9b71087441. The [runner](tools/cloud/glance_probe.py) selects HORROR_XR_CHECK=drape499 and the [collector](tools/cloud/glance_result.py) uses --drape. See the [managed receipt](kit/mail/lead-1117-drape.md#cloud-check) for the completed call. Reuse its evidence, not a second submission. Follow the current managed GPU instructions for future experiments.
+
+## Look back as the Listener catches the guard
+
+MEASURED: [the interrupted slide](kit/mail/lead-1118-impact.md) compares the previous and current WebXR fades on the same inputs. Start at the title in the Quest graphics profile, sound off. Use the [coat approach](#slide-the-coat-and-let-go) and the [recorded controller path](tools/lib/coat-route.mjs). Do not position the guard or the Listener. The night clock stops at the catch. When reading later frames, match the night step AND the catch age.
+
+For the manual move, sprint past the round seat in the Lobby. Turn toward the rail as you run, squeeze the near coat with the free hand and slide it to the side. On a full slide, open the glove and look back and down into the Lobby. Leave the flashlight in the other hand. To see the difference, repeat the run but keep looking at the rail. These are two possible head movements, not a scripted camera turn. Use the recorded inputs for exact timing.
+
+In the two recorded failures on 1180 the Listener hears the run and starts hunting at 2370 (39.5 seconds). Check the run event and the hunt, not just the pose at the coats. A successful hide without this hunt would show how to avoid the creature, not how to shake it off.
+
+1. On 1180, reach for the near coat with the left hand. Check 199 mm at 2678 and the full slide at 2679. Entry starts at 2686. Raise the glove, turn the head back to 20 degrees and look down 18 degrees. The wrist aims the flashlight independently. The picture at 2715 must still be black. The Listener catches the guard at 2716, while the body is still entering. Check the very first picture of contact, separately from the lunge. In R652 the cut is 17/18; in R653 it is clear.
+2. Restart 1180, move to the closer stance and use the right hand. Squeeze early, move to the edge, let go and squeeze again. Check the request at 2692, first simulation step of entry at 2701 and first recorded lift at 2702. Keep looking toward the rail at −90 degrees. On contact at 2716 expect 4/18 darkness for the recent lift. The Listener is outside both eyes, not hidden by the fade. Do not force a turn.
+3. For each recording hold the last input. Check catch ages 0, 1, 4, 6, 12, 16, 17, 18, 22, 42, 84 and 85 at 60 steps per second. Compare the guard, camera, hands, flashlight, Listener, reports and night state. Verify the existing one-step interpolation at +1. All recorded images from +17 must agree across versions. Require the head in both eyes at +22 and +84, then black in both at +85. Keep the separate single-draw lunge test as a control.
+4. Repeat with a left release at 199 mm on 1180. Check the return to rest, no hiding request and the catch outside. On 666 try to take the empty rail. Check that there is no cloth, grip or entry. Both outside catches must keep their original first picture and final blackout. Keep the probe, warning and opposite-edge controls.
+5. On 621, reach cover at 2761. Check the automatic half turn, the normal fade, the view out at 2910 and cover through 3540. Do not describe this patrol as an escape on 1180.
+
+### Check the two clocks
+
+The [input programs](tools/lib/impact-live.mjs) mark each picture by night step and catch age. The [replay](tools/lib/impact-check.mjs) compares the moving and held draws. On the early catch pictures only, repeat the held draw with the Listener omitted, with the cut omitted and with both omitted. Restore both before the closing draw. Require the two builds to agree behind the cut. Never display a diagnostic redraw in place of play.
+
+The [pixel comparison](tools/lib/impact-pixels.mjs) uses the two lossless eyes before JPEG conversion. Count an actor signal only where taking the Listener out changes the image. Scene peak is a separate reading. The [safety check](tools/lib/impact-cuts.mjs) runs the actual fade statements of both installations on isolated test cases, not on the recorded night.
+
+Use the records revision with trial499 and trial500, both stamped packages, the original drape499 and impact500 recordings, retained stages and proof410. These checks use the existing files without starting another GPU:
+
+```sh
+W=out/work
+L=tools/lib/impact
+node "$L-live.mjs"
+node "$L-cuts.mjs"
+node "$L-run.mjs" check "$W"
+node "$L-run.mjs" verify "$W"
+node "$L-pixels.mjs" "$W"
+node "$L-pixels.mjs" "$W" --guard
+node "$L-stills.mjs" read
+```
+
+### Record a separate comparison
+
+These are the inputs to the completed run, not a request to submit it again. Use empty output directories and reserve the single renderer slot for each new capture. Only the two catch views are paired in the software controls. The hardware comparison includes all fifteen visits.
+
+```sh
+node "$L-build.mjs" package "$W/trial500" 9b1e0e6375258ff765344459ca96b6fbe2dfdfc0 compare "$W/trial499"
+node "$L-run.mjs" software "$W"
+node "$L-run.mjs" base "$W"
+node "$L-run.mjs" stage "$W"
+node "$L-stills.mjs" write
+```
+
+Write the JPGs only after retrieving the hardware run and verifying its files and pixels. The [runner](tools/cloud/glance_probe.py) selects HORROR_XR_CHECK=impact500. The [collector](tools/cloud/glance_result.py) takes --impact and the original call ID. See the [cloud check](kit/mail/lead-1118-impact.md#cloud-check) and the [current cloud rules](kit/addenda/03-cloud-only.md). Original game cd5c423d4b609d2d4312d95a6908b4c5e4896cde, package 3764bd788b74943dd36d445b3d0f74c175b4d7de7f760e143bd5716ab8afb5af. Candidate tree 62890cf48ff63f4ee0f4aadc05340d0dfbbeeaab, package cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f. Stage a00ff8e4dbee68758e0aac7f56596d58f2f6d779d32766cec77712d6187be0e4, programs 7304be553cb3ea11b44ecc43f66630af22ff3bd5eb3c7ae9c7cb9e228929bdda.

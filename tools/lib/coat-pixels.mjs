@@ -40,7 +40,7 @@ function displayRange(rgb,n){
   });
 }
 const atRest=q=>q.absent?[]:cloth;
-async function measure(p,s,q,b,expected=atRest){
+export async function measure(p,s,q,b,expected=atRest){
   if(p.mode==='edgeRight')return tablet(p,s,q,b);
   const result=await chase(p,s,q,b);
   if(!p.watchRail)return result;

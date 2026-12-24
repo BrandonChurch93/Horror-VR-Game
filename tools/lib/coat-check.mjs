@@ -122,7 +122,7 @@ export function trace(v,p,expected,ref,id){
   const awake=a=>a.creatures.map(c=>[c.id,c.wakeAt]).sort((a,b)=>a[1]-b[1]);
   eq([v.first.hides,v.final.hides,awake(v.first),awake(v.final)],[layout(seed),layout(seed),wakes,wakes]);
   eq([ref.publicResult,ref.summary.t,ref.summary.steps,ref.frames.length],
-    [last.result,last.t,last.game.steps,v.log.length-2]);
+    [last.result,last.t,last.game.steps,p.rows.length-2]); // The night stops at contact. R653 measures the catch separately.
   eq([v.beats.length,ref.beats.length],[Math.ceil(last.game.steps/per),v.beats.length]);
   for(const [i,b] of v.beats.entries()){
     const {t,mode,at,guard,hidden,entering,dist,heard}=b.witness;
@@ -182,7 +182,7 @@ export async function software(roots,cases,plan=schedule,check=replay){
     assert(v.card.includes('SwiftShader'));eq(v.summary,summary);
     const record=await check(v,p,e,summary);
     for(const s of v.shots){
-      const buf=get(s.step+'.png'),f=s.frames[0],n=p.eye;eq(sha(buf),f.png);
+      const buf=get((s.step+(s.age??0))+'.png'),f=s.frames[0],n=p.eye;eq(sha(buf),f.png);
       const {data,info}=await sharp(buf).removeAlpha().raw().toBuffer({resolveWithObject:true});
       eq([info.width,info.height,info.channels],[n*2,n,3]);eq(f.gl,[0,1].map(j=>gl(data,n,j)));
     }

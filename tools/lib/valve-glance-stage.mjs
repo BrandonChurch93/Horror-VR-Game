@@ -119,7 +119,7 @@ export async function compare(root,dest,args,build=current,plan=schedule){
         for(const f of s.frames){
           if(f.url){
             const bytes=Buffer.from(f.url.split(',')[1],'base64');f.png=sha(bytes);
-            if(f.mode==='live')save(s.step+'.png',bytes);
+            if(f.mode==='live')save((s.step+(s.age??0))+'.png',bytes);
           }
           delete f.url;
         }

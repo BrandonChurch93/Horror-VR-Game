@@ -26,17 +26,22 @@ export function observe(v,p,expected={game,manifest}){
      [p.mode,p.eye,driver,hash(p.rows),p.query,p.program,expected.game,expected.manifest,v.summary.js]);
   eq([f.phase,f.night,f.seed,f.step,f.t,f.brain,f.player.room,f.faults,f.result],
     ['night',1,p.watchRail?p.query.seed:666,0,0,null,'office',[],null]);
-  eq(!!hit,p.caught);eq(log.length,p.rows.length);
+  const ages=p.ages??[],active=p.rows.length;
+  eq(!!hit,p.caught);eq(log.length,active+ages.length);
+  if(ages.length)assert(hit&&hit.i===active-1&&p.catchDelay===0&&p.watchRail);
   eq(shots.map(s=>s.step),p.marks);
   const seen=new Map(shots.map(s=>[s.index,s]));eq(seen.size,shots.length);
   let k=-hz,count=log[0].count;
   const origin=log[2].clock;
   assert(origin>=hz&&count>0);
   for(const [i,r] of log.entries()){
-    const row=p.rows[i],s=seen.get(i),at=p.mode+' packet '+i;
+    const tail=i-active,age=ages[tail],s=seen.get(i),at=p.mode+' packet '+i;
+    const row=tail<0?p.rows[i]:{...p.rows.at(-1),n:age-(ages[tail-1]??0)};
     eq(r.controls,clean(row),at+' inputs');k+=row.n;
-    eq([i,Math.max(0,k)],[p.timeline[i].i,p.timeline[i].k],at);
-    const caught=p.caught&&i===log.length-1,step=caught?(p.watchRail?p.last:p.chase?2761:7291):Math.max(0,k);
+    if(tail<0)eq([i,Math.max(0,k)],[p.timeline[i].i,p.timeline[i].k],at);
+    else eq([k,s.age],[p.last+age,age],at);
+    if(tail<0)eq(s?.age,undefined,at);
+    const caught=p.caught&&i>=active-1,step=caught?(p.watchRail?p.last:p.chase?2761:7291):Math.max(0,k);
     eq([r.i,r.clock,r.count,r.game.steps,r.asked,r.nightSteps,r.phase],
        [i,origin+k,count,step,step,step,i<2?'title':caught?'caught':'night'],at);
     eq([r.source,r.seen,r.present,r.views,r.wish.hands,r.tier,r.light],
@@ -47,9 +52,10 @@ export function observe(v,p,expected={game,manifest}){
       eq(r.actors.map(c=>c.id),['statue','lamp','listener']);
     }
     if(caught){
-      const delay=p.chase?p.catchDelay:2;
+      const delay=age??(p.chase?p.catchDelay:2);
       eq([r.catch.steps,r.catch.who,r.caught.who,r.result.caughtBy,k-step],[delay,2,'listener','listener',delay],at+' contact');
-      eq(hit,{i,clock:r.clock,step,phase:r.phase,t:r.t,result:r.result,catch:r.catch},at+' report');
+      if(tail<0)eq(hit,{i,clock:r.clock,step,phase:r.phase,t:r.t,result:r.result,catch:r.catch},at+' report');
+      else eq([r.clock,r.caught.black,r.caught.since],[hit.clock+age,age/hz>rules.stage.catch.turn+rules.stage.catch.face,+(age/hz).toFixed(3)],at+' lunge');
     }else{eq(r.catch,null);eq(r.reports,[]);}
     if(!s){count++;continue;}
     eq([s.step,s.clock,s.label,s.draw.step,s.draw.mode,s.draw.eyes.length],
@@ -66,6 +72,7 @@ export function observe(v,p,expected={game,manifest}){
         want.push('grip');
         if(s.draw.board)want.push('bareGrip');
       }
+      if(ages.length&&p.measure&&caught&&r.catch.steps<17)want.push('unveiled','unveiledEnemy');
       want.push('again');
     }else if(!caught){
       want.push('held');
