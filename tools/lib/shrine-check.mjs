@@ -23,7 +23,7 @@ export const times={
   save: [41657,41674,41685,41700,41701,41776,null],
   seen: [41657,41674,41685,41701,41716,41791,41790]
 };
-function course(v,p,ref,jobs,next){
+export function course(v,p,ref,jobs,next,entryCheck=null){
   const m=p.mode,[offer,near,grab,spent,entry,inside,hunt]=times[m];
   const {summary,steps,observed}=ref,one=k=>at(v,k),end=v.log.at(-1);
   const free=entry-1,was=steps[free-1],height=1.05;
@@ -135,6 +135,7 @@ function course(v,p,ref,jobs,next){
   eq([end.game.phase,end.game.hidden,end.phase,end.result.win],
      [inside?'hidden':'entering',17,m==='save'?'dawn':'caught',m==='save']);
   if(m==='save')eq([p.last,end.actors[0].mode],[dawn,'patrol']);
+  else if(inside===null&&entryCheck)entryCheck(one(p.last-1),end,next);
   else{
     // Separate the initial rig-height cut from a blocked head and the
     // later blackout at the end of the catch. The emulated standing

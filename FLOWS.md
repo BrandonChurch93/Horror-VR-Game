@@ -12539,3 +12539,26 @@ node tools/lib/shrine-live.mjs
 ### Check the interrupted entry
 
 Keep the first image at contact separate from the next recorded image. At 41911 in `early` and 41926 in `miss`, both eyes were black even though the catch had not reached its final blackout. At 41911 in `seen`, the guard was fully inside and both eyes showed the Statue. The next recorded image in each loss is 22 catch steps later. For a fix, sample every intervening step on the same renderer before and after. Keep the player's gaze, normal turn under black, height protection and [other interrupted entries](kit/mail/lead-1131-shrine.md#next-playable-step) intact.
+
+## Caught at the shrine door
+
+MEASURED: the [doorway catches](kit/mail/lead-1132-threshold.md) now start with a view of the room. The guard is still outside when the Statue interrupts the pull. A player looking away is not turned toward the Statue. Starting to enter and finishing the move are different events.
+
+### Play it
+
+1. Use the [same night and three repairs](#hiding-in-the-gilded-shrine). After locking the case, lower the tablet, leave the flashlight off and take the original route into the tomb. Keep the head pointed along the approach. Squeeze the door edge with the left hand and pull it toward you.
+2. Try it again. Squeeze before the glove reaches the door, keep the grip down as the hand comes in, then let go and squeeze again. Complete the pull. In both recordings the Statue caught the guard on the first step of entry. Check the stonework and the door at contact, then watch for the Statue to come into view. The black at the end of the lunge is intentional.
+3. Take the shorter route from the case as a control. Pull early enough to hide and watch the Statue go past. Delay the last part of that pull to be seen getting in. Both complete entries still turn the guard to look out under black. Check the report and press the left trigger again for the next night.
+
+### Reproduce the checks
+
+Run from the root of the R667 records checkout with the project dependencies installed and both game commits in local Git history. These commands do not start a renderer or contact a cloud service.
+
+```sh
+node tools/lib/threshold-cuts.mjs
+node tools/lib/threshold-live.mjs
+```
+
+- [Eye height and fades](tools/lib/threshold-cuts.mjs): compare 653 artificial movement sequences against the two pinned VR implementations. Expect 5,635 samples, 115 turns, no exposed height change and signature `41687ec9ce10ebf5b9b5fed6dcc919549fc3adcaf928059f882587b868e1da7c`. The synthetic obstacle and poses are for this test only.
+- [Controller tapes](tools/lib/threshold-live.mjs): expect `Programs 967e3cd7ab2fe9bb6b3b743a766753a1cd0d34c305e895bf33740924b62c3547 9 347 12277`. Each old/new pair gets the same commands from the title to the next night. Only the two interrupted entries break the first 22-step catch packet into single steps. This regenerates the test inputs, not the GPU evidence.
+- [Read the results](kit/mail/lead-1132-threshold.md#first-view-in-both-eyes): match by route, body step and age since contact. Body steps freeze during a catch. For the original route the two contacts are 41911 and 41926. On the shorter route the catch at 41911 happens inside. Do not treat them as the same event. Compare the full moving view with a redraw omitting just the Statue, not with a later step or a different renderer.

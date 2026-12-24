@@ -65,6 +65,13 @@ export function endingAt(p,mode,marks,options,last){
   eq(a.last,last);eq(rows.slice(0,packets),old('secure').rows);
   const phase=last===dawn?'dawn':'caught',caught=phase==='caught',enemy=mode==='run'?2:0;
   const ages=tail(phase,!!options.marks),at=endAge[phase];
+  // R667 needs individual displays before the existing +22 observation.
+  // This affects only the stopped night. Keep all previous programs intact.
+  if(options.entrySteps===true){
+    eq([p.watchShrine,caught,ages[0]],[true,true,22]);
+    assert(mode==='early'||mode==='miss');
+    ages.unshift(...Array.from({length:21},(_,i)=>i+1));
+  }
   const extra=ages.map((age,i)=>{
     const row=structuredClone(rows.at(-1));
     row.n=age-(ages[i-1]??0);

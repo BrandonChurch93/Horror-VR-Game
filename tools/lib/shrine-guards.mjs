@@ -5,27 +5,28 @@ import assert from 'node:assert/strict';
 import {readFileSync as read} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
+import {pathToFileURL} from 'node:url';
 import sharp from 'sharp';
 import {game} from './stoop-id.mjs';
 const eq=assert.deepStrictEqual,w='out/work/',n=640;
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const modes=['probe','early','miss','save','seen'],end=[0,41911,41926,43186,41911];
-eq(process.argv.slice(2),[]);
-sharp.cache(false);sharp.concurrency(1);
-function evidence(id,label,rev){
+// A paired run supplies both game pins. Keep the R666 run single-client.
+export function evidence(id,label,rev,labels=modes,prior=null){
   const root=w+label+id+'-cloud/',raw=read(root+'receipt.json'),r=JSON.parse(raw),log=read(w+'pixels'+id+'.json');
   const book=JSON.parse(log),files=new Set();
-  eq([r.ok,r.errors,r.passes.map(p=>p.label),r.game,book.receipt],[true,[],modes,rev,sha(raw)]);
+  eq([r.ok,r.errors,r.passes.map(p=>p.label),r.game,book.receipt],[true,[],labels,rev,sha(raw)]);
   assert(/NVIDIA.*Tesla T4/.test(r.test.name));
   function file(mode,name){
-    assert(modes.includes(mode)&&/^(?:visit\.json\.gz|step-\d+-[A-Za-z]+\.webp)$/.test(name));
+    assert(labels.includes(mode)&&/^(?:visit\.json\.gz|step-\d+-[A-Za-z]+\.webp)$/.test(name));
     const key=mode+'/'+name,buf=read(root+key);eq(r.entries[key],[buf.length,sha(buf)]);
     assert(!files.has(key));files.add(key);return buf;
   }
   function visit(i){
-    const m=modes[i],p=r.passes[i],v=JSON.parse(gunzipSync(file(m,'visit.json.gz')));
+    const m=labels[i],p=r.passes[i],v=JSON.parse(gunzipSync(file(m,'visit.json.gz')));
+    const build=m.startsWith('old')?prior:rev;assert(build);
     eq([v.mode,v.summary.game,v.eye,v.card,v.device,v.stop,v.errors,v.log.length,v.shots.length],
-       [m,rev,n,r.test.name,'Meta Quest 3',null,[],p.packets,p.shots]);
+       [m,build,n,r.test.name,'Meta Quest 3',null,[],p.packets,p.shots]);
     return v;
   }
   async function decode(m,s){
@@ -66,7 +67,7 @@ function mask(runs){
 }
 
 const different=(a,z,k)=>a[k]!==z[k]||a[k+1]!==z[k+1]||a[k+2]!==z[k+2];
-function eye(images,s,side,q){
+export function eye(images,s,side,q){
   const a=images.get('live'),z=images.get('pursuer'),b=images.get('bare');
   const h=z?mask(s.head[side]):null,member=q.eyes[side];
   let changed=0,strong=0,inside=0,headStrong=0,projected=0,lit=0,bright=0,peak=0;
@@ -102,14 +103,12 @@ function eye(images,s,side,q){
   return [lit,bright,peak,letters,white,overlap,changed,strong,inside,headStrong,projected];
 }
 
-const A=evidence(513,'shrine',game),views=[],states=[],traces={};
-let shots=0,frames=0,packets=0,stopped=0,words=0,compared=0;
 // The two Chromium builds differ in the last bits of the trigonometric
 // results. Bound only the derived components in place in the comparison,
 // never pose packets, positions, events, frame steps, or stored records.
 const limits={input:{fx:2,fy:2,fup:2},game:{yaw:256,pitch:256},
   head:{yaw:256,pitch:256,roll:256,behind:64}};
-function aligned(a,b,kind,errors){
+export function aligned(a,b,kind,errors){
   if(!a||!b)return a;
   const copy={...a};
   for(const [field,units] of Object.entries(limits[kind])){
@@ -122,6 +121,11 @@ function aligned(a,b,kind,errors){
   }
   return copy;
 }
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+eq(process.argv.slice(2),[]);
+sharp.cache(false);sharp.concurrency(1);
+const A=evidence(513,'shrine',game),views=[],states=[],traces={};
+let shots=0,frames=0,packets=0,stopped=0,words=0,compared=0;
 assert.throws(()=>aligned({fx:1},{fx:1-1e-12},'input',{}),/input.fx drift/);
 assert.throws(()=>aligned({yaw:1},{yaw:1+1e-10},'head',{}),/head.yaw drift/);
 for(const [i,m] of modes.entries()){
@@ -201,3 +205,4 @@ eq(changed,[41700]);
 eq([shots,views.length,packets,compared],[132,131,6256,3146]);
 console.log('Independent pairs',shots,'frames',frames,'files',A.finish(frames),'with pursuer check',stopped,
   'with prompt check',words,'packets',packets,'compared',compared,sha(JSON.stringify([states,views])));
+}

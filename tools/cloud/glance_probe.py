@@ -1,4 +1,4 @@
-"""R645–666. Sealed games. One detached call, no public endpoint or audio.
+"""R645–667. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -34,6 +34,7 @@ destinations = {
     "parallax511": ("job-horror-vr-parallax", "horror-vr-parallax-511"),
     "stoop512": ("job-horror-vr-stoop", "horror-vr-stoop-512"),
     "shrine513": ("job-horror-vr-shrine", "horror-vr-shrine-513"),
+    "threshold514": ("job-horror-vr-threshold", "horror-vr-threshold-514"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -48,13 +49,14 @@ portico = run == "portico508"
 folio = run == "folio510"
 stoop = run == "stoop512"
 shrine = run == "shrine513"
+threshold = run == "threshold514"
 parallax = run == "parallax511" or stoop
-daybreak = run == "daybreak509" or folio or parallax or shrine
+daybreak = run == "daybreak509" or folio or parallax or shrine or threshold
 slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
 coat = run == "coat498" or drape or impact
-paired = run == "focus495" or stride or coat or shroud or glass or folio
+paired = run == "focus495" or stride or coat or shroud or glass or folio or threshold
 chase = run == "hunt496" or stride or coat or slip or shroud
 app = modal.App(job)
 volume = modal.Volume.from_name(name, create_if_missing=True)
@@ -82,7 +84,12 @@ def verified(seal, root):
         assert doc["game"]["summary"]["manifest"] == "cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f"
     if paired:
         old = doc["old"]["summary"]
-        if folio:
+        if threshold:
+            assert doc["game"]["summary"]["game"] == "1863b3e33fb48ca0385e12bf7f40ece9888bad67"
+            assert doc["game"]["summary"]["manifest"] == "a99cdc19ae59589e0f4b1b14dda7f76df0d60118a28bdcedc53a9a4bf9fbcb63"
+            assert old["game"] == "1e3f521ee0d002ef647d46b7a566087bfe79f9d5"
+            assert old["manifest"] == "e858a614af8b85a851d7ea00b49379b04dcb772956657e99b41b4a92a5f46ee3"
+        elif folio:
             assert doc["game"]["summary"]["game"] == "d97697293451c16bdeada28d222782673ca4d8fb"
             assert doc["game"]["summary"]["manifest"] == "5c32dfb2b4ee450c700e95b31aac4d72c7849dd06f6d6d0bab9d5e7a4bb031e9"
             assert old["game"] == "da3dbcd4b1168befa57a5d65c0e06099e1c55837"
@@ -150,7 +157,7 @@ if modal.is_local():
 
 
 # One bounded call, with a live read before the long walks.
-@app.function(image=image, gpu="T4", cpu=2, memory=6144, timeout=840 if paired or portico or daybreak else 585,
+@app.function(image=image, gpu="T4", cpu=2, memory=6144, timeout=1200 if threshold else 840 if paired or portico or daybreak else 585,
               max_containers=1, retries=0, allow_pickle=False, volumes={"/proof": volume})
 def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
             target: str, manifest: str, selected: str):
@@ -231,7 +238,25 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if folio:
+        if threshold:
+            assert code == "967e3cd7ab2fe9bb6b3b743a766753a1cd0d34c305e895bf33740924b62c3547"
+            cases = ["probe"]
+            first = tests["cases"]["probe"]
+            assert first["marks"] == [7637] and first["last"] == 7637 and first["packets"] == 319
+            assert first["query"]["seed"] == 1180 and first["eye"] == 640 and not first["caught"]
+            for key, end, length, count in (("early", 41911, 44, 1409), ("miss", 41926, 47, 1424),
+                                             ("save", 43186, 45, 1624), ("seen", 41911, 37, 1522)):
+                previous = "old" + key.title()
+                cases.extend([previous, key])
+                p = tests["cases"][key]
+                assert p == tests["cases"][previous] and p["query"] == first["query"]
+                assert p["eye"] == 640 and p["last"] == end and p["caught"] == (key != "save")
+                assert len(p["marks"]) == length and p["packets"] == count
+                assert p["marks"][:3] == [41073, 41103, 41149] and p["marks"][-4:] == [end, end, 0, 15]
+                assert p["marks"][p["marks"].index(end)-1] == end-1
+                if key in ("early", "miss"):
+                    assert p["marks"][-32:] == [end-1] + [end]*29 + [0, 15]
+        elif folio:
             assert code == "1c0c204821cc52bf03bbeca32407d441de213976ed4bfc557c467c91a8ce3bfa"
             cases = ["probe"]
             first = tests["cases"]["probe"]
@@ -393,7 +418,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                 assert ident == "82c96802666ec059e19caafeb5dc7e7aeef6cf25"
                 assert manifest == "b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9"
             assert all(tests["cases"][k]["eye"] == 640 for k in cases)
-        if paired and not (coat or shroud or glass or folio):
+        if paired and not (coat or shroud or glass or folio or threshold):
             turns = ["edgeRight", "edgeLeft", "dryRight", "dryLeft"]
             cases.extend(turns)
             assert all(tests["cases"][k]["eye"] == 320 for k in turns)
@@ -521,7 +546,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                       const ext=gl.getExtension('WEBGL_debug_renderer_info');
                       return JSON.stringify({x,renderer:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
                         err:gl.getError(),lost:gl.isContextLost(),losses:window.__game.info().gl.losses});
-                    }""".replace("VISIT_LIMIT", "155000" if folio or parallax or shrine else "110000"))
+                    }""".replace("VISIT_LIMIT", "185000" if threshold else "155000" if folio or parallax or shrine else "110000"))
                     elapsed = time.monotonic()-start
                     answer = json.loads(raw)
                     v = answer.pop("x")
