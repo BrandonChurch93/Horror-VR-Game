@@ -337,8 +337,9 @@ export function installXR(o) {
       words.aside(spot && gb.state.phase === 'hidden' && hide.state.on && !gb.state.tablet && XR.words.inSpot.clear?.[spot.code] > 0 && way.atEdge(spot.code) && !!w.prompt && w.prompt === gb.state.prompt ? (([lx, lz]) => -Math.sign(lx * Math.cos(hide.state.look) - lz * Math.sin(hide.state.look)) * XR.words.inSpot.clear[spot.code])(way.edgeOf(spot, 'out').left2) : 0);
       // (R583) what the prompt is about, for words.sooner: a fault (R566), or the way into an open hiding spot, only from outside, the hand empty, no timed line, and while the line shown is the body's own
       // (R614) or one light switch, named in words.sooner by its room and its place in the map's list of switches (corridor#6): on the same terms as the open hiding spot
+      // (R648) or one hiding spot while it is shut, named in words.sooner by its code and the word shut (H21 shut): on the same terms as the open hiding spot
       const fNow = gb.state.focus, ownLine = gb.state.phase === 'free' && gb.state.holding < 0 && !wish.panel.on && !w.said && !!w.prompt && w.prompt === gb.state.prompt;
-      const aboutNow = fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && ownLine ? fNow.o?.code ?? null : fNow?.kind === 'switch' && ownLine ? fNow.o.room + '#' + fNow.o.i : null;
+      const aboutNow = fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && ownLine ? fNow.o?.code ?? null : fNow?.kind === 'hide' && !fNow.open && ownLine && fNow.o?.code ? fNow.o.code + ' shut' : fNow?.kind === 'switch' && ownLine ? fNow.o.room + '#' + fNow.o.i : null;
       // (R627) the open hiding spot the body stands free at (the game's own focus), for words.level: whatever the hand holds and whatever line is up
       const atNow = gb.state.phase === 'free' && fNow?.kind === 'hide' && fNow.open ? fNow.o?.code ?? null : null;
       // (R628) for words.over: the highest angle over level that the eye still sees (the head's own pitch and the top of the left eye's picture), as its tan; none when that is straight up or past it
