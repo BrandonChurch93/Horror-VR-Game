@@ -12585,3 +12585,36 @@ node tools/lib/jamb-live.mjs
 - [Movement tests](tools/lib/jamb-safety.mjs): expect 75 prompt cases and 900 paired moves. Only the open shrine changes. Look for the signature `26e948cb450ebce1cfca1d2625f830d6876af7ed11acdb04324ad85e1986a955`.
 - [Controller programs](tools/lib/jamb-live.mjs): expect `Programs a64297f99ecaa8c412082a531a2bd25b3f2ecd05781b6741101c702bc7670d99 9 187 12193`. These commands do not submit cloud work.
 - [Read the measurements](kit/mail/lead-1133-jamb.md#where-the-letters-went). Compare the same eye at the same step before and after. At 41925 in the retry, check the first words, not the transparent padding. Check the identical view without text before attributing a change to the player or room. The [pictures](kit/mail/lead-1133-jamb.md#pictures) show the unbrightened game.
+
+## The Lamplighter at the confessional
+
+MEASURED in emulated VR on the [installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/4fba1ddfbad12b6c7bd16346b87737934d281e48): The Lamplighter passed the confessional and came back. Checking the tablet at 80 s led to discovery at 81.25 s and a catch at 81.5 s. Waiting until 84.25 s left the guard hidden through 87 s. The [two views through the opening](kit/mail/lead-1134-lattice.md#what-the-guard-can-see) and the enemy's [discovery rule](src/sim/night.js#L266) answer different questions.
+
+### Play the search
+
+1. Use Night 1, seed 12, Quest graphics, smooth turning and the flashlight in the right hand. Start with a trigger pull. Release and pull again to go dark. Turn east. Click the left stick and follow the [first eight legs](kit/mail/lead-1133-jamb.md#route-to-try-not-a-recorded-encounter) to the Service corridor. Release the stick, switch on the beam and wait. The breaker fails during the wait.
+2. At 60 seconds click the stick and run east. Go south through Antiquities, pass west of the colossal head, then cross the arch into Paintings. Run east and finish beside the confessional. No teleport, reload, camera cut or repositioned enemy.
+3. Look down at the door. Squeeze with the left hand, pull the edge around its hinge and switch off the beam as the door opens. Release and look up. Keep the tablet down as the Lamplighter passes. In this example the opening looks empty at 79.25 seconds. It comes back.
+4. On a second attempt press X at 80 seconds. On a third, wait until 84.25 seconds instead. Both show the Lobby camera and the broken Plant room breaker. Only the earlier press gives away the hiding place during the recorded search. These are elapsed night times, not the clock printed on the tablet. Other routes and timings can change the result.
+
+### Recheck from the repository
+
+From the records checkout with the dependencies installed, run the first three checks without any video, captured files or GPU. The first replays the real controller, door, body and night rules. The second checks the older trolley routes in the shared code. The third reconstructs the four recording programs, including the shorter hardware probe.
+
+```sh
+node tools/lib/lattice-route.mjs
+node tools/lib/trolley-pass-play.mjs windows
+node tools/lib/lattice-live.mjs
+```
+
+With the [archived local evidence](kit/mail/lead-1134-lattice.md#managed-gpu) available, the following commands read the existing control runs and the managed capture. They neither submit a job nor change the saved views. Run them one at a time.
+
+```sh
+node tools/lib/lattice-run.mjs check out/work
+node tools/lib/lattice-run.mjs verify out/work
+node tools/lib/lattice-eyes.mjs read
+node tools/lib/lattice-guards.mjs
+node tools/lib/lattice-stills.mjs read
+```
+
+UNKNOWN: how easy this is to see or repeat inside a physical headset. The [pictures](kit/mail/lead-1134-lattice.md#pictures) show the current stand-in, not final creature art.

@@ -15,12 +15,17 @@ const diff=(a,b,k)=>a[k]!==b[k]||a[k+1]!==b[k+1]||a[k+2]!==b[k+2];
 
 // Pixel centres, not bounding rectangles. Report total visible changes,
 // attribution to the tablet, and interference from a second instruction.
-function surface(s,b,e,n,face,transit){
+function surface(s,b,e,n,face,transit,lowering){
   const d=s.draw,p=plane(d.eyes[e],d.faces[face],n);
   const [l,t,r,f]=p.box;
-  const culled=transit&&face==='strip'&&[17834,17837].includes(s.step)&&d.stack[0][0]===1000;
+  const calls=d.calls.filter(([m,i])=>m===face&&i===e).length;
+  // During a catch the tablet drops out of the eye. Its status strip
+  // goes first. Never infer a missing strip from the centre or the clock:
+  // its entire projected quad must be below the bottom edge.
+  const culled=face==='strip'&&((lowering&&t>=n&&calls===0)||
+    (transit&&[17834,17837].includes(s.step)&&d.stack[0][0]===1000));
   if(culled)assert(t>=n,'missing strip still inside the eye');
-  eq(d.calls.filter(([m,i])=>m===face&&i===e).length,culled?0:1,face+' eye '+e);
+  eq(calls,culled?0:1,face+' eye '+e);
   const parts=Array.from({length:face==='tiles'?9:face==='strip'?4:1},
     ()=>({pixels:0,visible:0,plain:0,ink:0,lost:0,bright:0,peak:0}));
   const plain=b.bare??b.live,missing=b.noTablet??b.clear;
@@ -92,7 +97,7 @@ export async function sample(p,s,r,b){
   return {...base,face,strip:d.strip,card:d.card,eyes:eyes(e=>{
     const words=crop(d,d.eyes[e],n,ink);
     if(!face)return {words};
-    const read=key=>surface(s,b,e,n,key,p.glass);
+    const read=key=>surface(s,b,e,n,key,p.glass,p.lattice&&age>0);
     return {words,face:read(face),strip:read('strip'),tiles:read('tiles')};
   })};
 }

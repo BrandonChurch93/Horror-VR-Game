@@ -1,4 +1,4 @@
-"""R645–668. Sealed games. One detached call, no public endpoint or audio.
+"""R645–669. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -36,6 +36,7 @@ destinations = {
     "shrine513": ("job-horror-vr-shrine", "horror-vr-shrine-513"),
     "threshold514": ("job-horror-vr-threshold", "horror-vr-threshold-514"),
     "jamb515": ("job-horror-vr-jamb", "horror-vr-jamb-515"),
+    "lattice516": ("job-horror-vr-lattice", "horror-vr-lattice-516"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -52,6 +53,7 @@ stoop = run == "stoop512"
 shrine = run == "shrine513"
 threshold = run == "threshold514"
 jamb = run == "jamb515"
+lattice = run == "lattice516"
 parallax = run == "parallax511" or stoop
 daybreak = run == "daybreak509" or folio or parallax or shrine or threshold or jamb
 slip = run == "slip501" or veil
@@ -69,7 +71,10 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
-    if stoop or shrine:
+    if lattice:
+        assert doc["game"]["summary"]["game"] == "4fba1ddfbad12b6c7bd16346b87737934d281e48"
+        assert doc["game"]["summary"]["manifest"] == "2dba7e3dc41871d9a7648fac8b0a0ac60cbe96c133d3fb5c406b1ad6b166377f"
+    elif stoop or shrine:
         assert doc["game"]["summary"]["game"] == "1e3f521ee0d002ef647d46b7a566087bfe79f9d5"
         assert doc["game"]["summary"]["manifest"] == "e858a614af8b85a851d7ea00b49379b04dcb772956657e99b41b4a92a5f46ee3"
     elif parallax:
@@ -245,7 +250,18 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if jamb:
+        if lattice:
+            assert code == "03d8da8557a4d0defc86933a8507295413a5dbb16588a54a780b90967deff30a"
+            cases = ["probe", "dark", "read", "wait"]
+            for key, end, length, count in (("probe", 4384, 1, 94), ("dark", 5221, 64, 181),
+                                            ("read", 4891, 27, 173), ("wait", 5221, 15, 181)):
+                p = tests["cases"][key]
+                assert p["query"] == dict(mode="live", tier="quest", seed=12, sound=0, xrlight="right")
+                assert p["last"] == p["marks"][-1] == end and p["packets"] == count
+                assert p["eye"] == 640 and len(p["marks"]) == length and p["caught"] == (key == "read")
+                if key != "probe":
+                    assert {4576, 4756, 4800, 4876, 4891} <= set(p["marks"])
+        elif jamb:
             assert code == "a64297f99ecaa8c412082a531a2bd25b3f2ecd05781b6741101c702bc7670d99"
             cases = ["probe"]
             first = tests["cases"]["probe"]
@@ -529,7 +545,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     assert sha(p["code"].encode()) == p["program"]
                     n, query = p["eye"], p["query"]
                     assert n in (320, 640) and query["sound"] == 0 and query["tier"] == "quest"
-                    assert query["seed"] in ((1180,) if flood or refuge or relay or glass or portico or daybreak else (666, 1180) if slip or shroud else (621, 666, 1180) if coat else (666,))
+                    assert query["seed"] in ((12,) if lattice else (1180,) if flood or refuge or relay or glass or portico or daybreak else (666, 1180) if slip or shroud else (621, 666, 1180) if coat else (666,))
                     label = mode
                     report["active"] = label
                     print("Starting", label, flush=True)
@@ -620,13 +636,18 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                                     if p["caught"]:
                                         assert row["catch"]["steps"] == s["age"]
                             else:
-                                assert (impact or refuge or shroud or relay or glass or portico) and 0 < s["age"] <= 85
+                                assert (impact or refuge or shroud or relay or glass or portico or lattice) and 0 < s["age"] <= 85
                                 assert row["phase"] == "caught" and row["catch"]["steps"] == s["age"]
                             assert s["clock"] == v["interruption"]["clock"] + s["age"]
                             k += s["age"]
                         assert s["frames"][0]["mode"] == "live" and s["frames"][0]["frame"] == row["count"]
                         moving, prior, bases = None, {}, {}
                         planes = ("shell", "scenery", "both", "loose", "structure")
+                        if lattice:
+                            assert s["actor"] == 1 and s["parts"] > 0 and s["source"]["light"] == s["source"]["bulb"]
+                            modes = [f["mode"] for f in s["frames"]]
+                            assert {"held", "pursuer", "bulb", "again"} <= set(modes)
+                            assert ("slot" in modes) == (mode == "dark" and k in (4546, 4576, 4756, 4876, 4936))
                         if jamb:
                             watched = ((mode in ("early", "oldEarly") and k == 41910) or
                                        (mode in ("miss", "oldMiss") and 41915 <= k <= 41925))
@@ -680,7 +701,12 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                             if key == "live":
                                 moving, reference = im, None
                                 if k == p["marks"][0]:
-                                    if mode == "probe" and (refuge or relay or glass or portico or daybreak):
+                                    if mode == "probe" and lattice:
+                                        assert k == 4384 and not s["draw"]["drawn"] and row["game"]["torch"]
+                                        assert row["game"]["focus"] == {"kind": "hide", "i": 19}
+                                        assert row["cur"]["code"] == "H20" and row["cur"]["open"]
+                                        assert "Confessional" in row["prompt"] and row["actors"][1]["id"] == "lamp"
+                                    elif mode == "probe" and (refuge or relay or glass or portico or daybreak):
                                         assert k == 7637 and s["draw"]["drawn"] and row["game"]["tablet"]
                                         assert row["water"] == [] and row["tabletWords"]["jobs"] == []
                                         assert row["tabletWords"]["lines"][1] == "Nothing broken right now."

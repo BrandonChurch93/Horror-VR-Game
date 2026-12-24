@@ -47,10 +47,16 @@ export function run(api,plan){
 export function runBetween(api,plan){
   return playAtDoor(api,plan,425);
 }
-function playAtDoor(api,plan,expected){
+// R669. Same observer, different door. Preserve the exact checks and
+// recorded dates of both H9 routes; only this entry point permits H20.
+export function gallery(api,plan,expected){
+  assert(Number.isSafeInteger(expected)&&expected>0);
+  return playAtDoor(api,plan,expected,'H20');
+}
+function playAtDoor(api,plan,expected,coverCode=cover){
   const {buildThings,makeHands,makeWay,makeFix,makeHide}=api;
   const {hand,query,rows,timeline,seed}=plan,previous=XR.hands.light;
-  eq([plan.cover,seed,hand,hz,per],['H9',expected,'left',60,15]);
+  eq([plan.cover,seed,hand,hz,per],[coverCode,expected,'left',60,15]);
   try{
     readOptions('?xrlight='+query.xrlight);
     eq([XR.hands.light,query.seed],[hand==='left'?'right':'left',seed]);
@@ -68,8 +74,9 @@ function playAtDoor(api,plan,expected){
     const source=makeSource({input,body:r,hands:{...hands,tip},fix,way,
       onStart:()=>r.place(b.x,b.z,b.yaw),lightOff:()=>rules.stage.hide.lightOff!==false});
     body.words(wordsOf(source),byHandOf(source),atEdgeOf(source));
-    const h=body.hides.find(o=>o.code===cover);
-    eq([h.i,h.kind,h.eye,h.x,h.z,h.node],[8,'under',1,32.3,10.55,2121]);
+    const h=body.hides.find(o=>o.code===coverCode);
+    eq([h.i,h.kind,h.eye,h.x,h.z,h.node],coverCode==='H20'?
+      [19,'shut',1.62,59.2,32.2,6474]:[8,'under',1,32.3,10.55,2121]);
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
     const changes=[],beats=[],frames=[],uses=[],steps=[],events=[],offers=[];
     let title=0,held=false,session;
@@ -108,10 +115,10 @@ function playAtDoor(api,plan,expected){
         const hide=b.phase==='free'?null:body.hides[b.hidden];
         r.after(b,wish.crouch,hide&&{phase:b.phase,eye:hide.eye,roof:hide.roof});
         if(b.phase==='free')assert(body.ok(b.x,b.z));
-        else eq(hide.code,cover);
+        else eq(hide.code,coverCode);
         if(source.last.use)uses.push([b.steps,phase]);
         if(b.phase!==phase)changes.push([b.steps,session.night.t,b.phase]);
-        if(b.focus?.o.code===cover&&b.focus.open&&b.phase==='free')offers.push(b.steps);
+        if(b.focus?.o.code===coverCode&&b.focus.open&&b.phase==='free')offers.push(b.steps);
         steps.push([b.x,b.z,b.yaw,b.pitch,b.pace,b.phase,b.hidden,b.torch,b.tablet,source.last.use]);
       }
       // As in the installed rig, only turn on the first hidden frame.
