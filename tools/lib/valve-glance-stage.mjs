@@ -27,7 +27,7 @@ export async function current(root){
     [game,135,manifest,driver,manifest]);
   return b;
 }
-export async function stage(root,dest,prior,build=current,control=null){
+export async function stage(root,dest,prior,build=current,control=null,programs=plans){
   const b=await build(root),site=receipt(b);
   eq(hash(site.rows),site.summary.manifest);
   dest=fresh(dest);
@@ -62,7 +62,7 @@ export async function stage(root,dest,prior,build=current,control=null){
     }
     doc.old=prev;
   }
-  const a=write('site.json',doc),p=plans(!!control),c=write('tests.json',p);
+  const a=write('site.json',doc),p=programs(!!control),c=write('tests.json',p);
   b.site.clean();
   console.log('Staged',site.summary.game,site.summary.manifest,Object.keys(p.cases).length,'visits');
   console.log('Stage seals',a,c);

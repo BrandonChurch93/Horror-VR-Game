@@ -1,4 +1,4 @@
-"""R645–649. Sealed games. One detached call, no public endpoint or audio.
+"""R645–650. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -17,11 +17,13 @@ destinations = {
     "rail494": ("job-horror-vr-rail", "horror-vr-rail-494"),
     "focus495": ("job-horror-vr-focus", "horror-vr-focus-495"),
     "hunt496": ("job-horror-vr-hunt", "horror-vr-hunt-496"),
+    "stride497": ("job-horror-vr-stride", "horror-vr-stride-497"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
-paired = run == "focus495"
-chase = run == "hunt496"
+stride = run == "stride497"
+paired = run == "focus495" or stride
+chase = run == "hunt496" or stride
 app = modal.App(job)
 volume = modal.Volume.from_name(name, create_if_missing=True)
 folder = Path("out/work") / (run + "-stage")
@@ -33,8 +35,13 @@ def verified(seal, root):
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
     if paired:
         old = doc["old"]["summary"]
-        assert old["game"] == "c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72"
-        assert old["manifest"] == "e49e4156668df81a2ee8fa378d6fd98e47e11b598eb27a54e101cdc6a277f247"
+        if stride:
+            assert old["game"] == "82c96802666ec059e19caafeb5dc7e7aeef6cf25"
+            assert old["manifest"] == "b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9"
+            assert doc["game"]["summary"]["game"] == "fc787920007ec57d7235a2b499d0cb0d387a3215"
+        else:
+            assert old["game"] == "c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72"
+            assert old["manifest"] == "e49e4156668df81a2ee8fa378d6fd98e47e11b598eb27a54e101cdc6a277f247"
         assert old["game"] != doc["game"]["summary"]["game"]
     files = {}
     keys = set()
@@ -149,13 +156,18 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                  "left", "tablet", "right", "swap", "beam", "catch"]
         if chase:
             cases = ["probe", "control", "straight", "look", "reach", "quiet", "warn", "expiry"]
-            assert ident == "82c96802666ec059e19caafeb5dc7e7aeef6cf25"
-            assert manifest == "b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9"
-            assert all(p["eye"] == 640 for p in tests["cases"].values())
+            if stride:
+                cases.extend(["slide", "pivot", "mirror"])
+            else:
+                assert ident == "82c96802666ec059e19caafeb5dc7e7aeef6cf25"
+                assert manifest == "b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9"
+            assert all(tests["cases"][k]["eye"] == 640 for k in cases)
         if paired:
             turns = ["edgeRight", "edgeLeft", "dryRight", "dryLeft"]
             cases.extend(turns)
-            for label in turns:
+            assert all(tests["cases"][k]["eye"] == 320 for k in turns)
+            paired_labels = ["warn", "slide", "pivot", "mirror"] if stride else turns
+            for label in paired_labels:
                 key = "old" + label[0].upper() + label[1:]
                 cases.append(key)
                 assert tests["cases"][label] == tests["cases"][key]

@@ -11955,3 +11955,46 @@ node "$L-run.mjs" stage
 ```
 
 The stage and program digests for this run were de09ad13fdff152809b8c83b6bcda2839239aec7017bdd420c10c6964f96eac2 and 82fe645008e649f776e53746eed5cd329d0cb4d95700c6bed40dfd712aad8fdb. Staging links immutable files. Never edit through them. The [managed runner](tools/cloud/glance_probe.py) used HORROR_XR_CHECK=hunt496 and the [return reader](tools/cloud/glance_result.py) used --hunt. The [recorded job](kit/mail/lead-1114-hunt.md#cloud-check) is finished. Do not resubmit or write into its volume. Follow the [cloud instructions](kit/addenda/03-cloud-only.md) with new names for new work. The [sheet maker](tools/lib/lobby-chase-stills.mjs) writes once to an empty destination and can verify existing sheets with read.
+
+## Run and turn at the empty cloakroom rail
+
+MEASURED in WebXR emulation, Quest graphics, seed 666, right flashlight, sound off. Follow the [Lobby sprint](#look-back-during-the-lobby-sprint) from the title. Use the [recorded head, left stick and hand inputs](tools/lib/rail-stride-live.mjs), not a jump to a saved position. See [the matched pictures and results](kit/mail/lead-1115-stride.md).
+
+1. Run through D16 and past the settee. The empty rail H21 first takes focus at 2634. In the warn run, keep moving as you turn from −70 to −90 degrees. At 2637 you are 0.2 m farther along and have turned ten degrees. The board should stay where it was. At 2640, with 0.4 m of travel and 20 degrees of turn, it should move. Press the left trigger at 2641 with the hand extended and release at 2642. Check the beginning of “Cloakroom” in each eye. The guard cannot hide here tonight.
+2. Repeat the same first 69 packets. For slide, retain the earlier heading and move. For pivot, take the stick to neutral and complete the turn. For mirror, continue past the rail with a turn to −110 degrees, reverse on the stick and turn back to −90. Press at 2653. These are separate visits from the title, not three edits to one chase. Compare the same controls on the previous game. A transparent corner of a board is not a missing letter.
+3. Continue warn past 2645. Leave focus and keep running. The timed refusal can inherit a different position through 2696. At 2711 the placements have met again. Compare looking back at 2741 with looking ahead at the same stride. At 2756 check both the switch and the warning. Read the last stride at 2760 and the start of the Listener catch at 2761. The refusal must not delay the catch.
+4. On the separate quiet visit press at 3304 with the hand at rest. Continue to H22, hold the locker grip, pull 199 mm at 4282 and then 205 mm at 4283. Check for zero uses then one, and look out from hiding. On expiry, extend the hand instead. Check the warning through 3453 and its disappearance at 3454. The [four stationary visits](#turn-toward-either-edge-at-the-blocked-cloakroom-rail) still check the tablet, both turn directions and the second warning.
+
+### Check the saved running turn
+
+The long control loads the gloves one title packet earlier than the archived control. Check both title records, then the identical next packet at step zero. The [pair check](tools/lib/rail-stride-fit.mjs) pins the full contents of those two different records. Never treat a drawing change during the night as a startup difference.
+
+Use the records commit and its dependencies. These checks use the two isolated installations in out/work/trial495 and trial497 with their stamps, the preserved focus495 and hunt496 controls, and the stride497 software and managed returns. The first command only builds the input programs. The board check uses the real placement code with a stub pen, not a screenshot. Run one job at a time from the project root with the disk reserve intact.
+
+```sh
+W=out/work
+L=tools/lib/rail-stride
+node "$L-live.mjs"
+node "$L-board.mjs" "$W"
+node "$L-run.mjs" check "$W"
+node "$L-fit.mjs" "$W"
+node "$L-run.mjs" verify "$W"
+node "$L-evidence.mjs" "$W"
+node "$L-evidence.mjs" "$W" --guard
+node "$L-stills.mjs" read
+```
+
+The [pair check](tools/lib/rail-stride-fit.mjs) compares the recorded inputs, room, camera, hands, rules callbacks and outcome. The [pixel check](tools/lib/rail-stride-evidence.mjs) reprojects the actual letter texture, separately checks changed colour fields and distinguishes missing ink from text over the Listener. It checks the saved pixels497.json rather than replacing it. The negative controls modify copies in memory.
+
+### Recording inputs for the running turn
+
+The [packager](tools/lib/rail-stride-build.mjs) compared game 82c96802666ec059e19caafeb5dc7e7aeef6cf25 with fc787920007ec57d7235a2b499d0cb0d387a3215, tree 6174150d801afffce90a57a61949c5e913290707. The two manifests are b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9 and 6bfe033a6a8ec1c6bb41f56948ecfa8a9a36e934b5b186b94ed6b02fcde1f67a. With clean independent destinations and the sealed focus495-stage in place, the original commands were:
+
+```sh
+node "$L-build.mjs" package "$W/trial497" fc787920007ec57d7235a2b499d0cb0d387a3215 compare "$W/trial495"
+node "$L-run.mjs" base "$W"
+node "$L-run.mjs" software "$W"
+node "$L-run.mjs" stage "$W"
+```
+
+Do not write through a linked file. The original stage and programs hash to 5ad65bcb68bf84f49d9a864c5c47c56f3923d91c6a26a3e3bc54ff53a55456e4 and 5a1ddcb5ff89988cd67adadefdb16baf4854c45b8bbc89e0f35c429a9e766305. The [managed job](tools/cloud/glance_probe.py) selected HORROR_XR_CHECK=stride497. The [reader](tools/cloud/glance_result.py) used --stride on the same call. Keep the [finished job](kit/mail/lead-1115-stride.md#cloud-check) and volume intact. Use a new destination and the [cloud rules](kit/addenda/03-cloud-only.md) for new work. The [picture maker](tools/lib/rail-stride-stills.mjs) accepts write only for an empty destination and read to reproduce and check the saved set.

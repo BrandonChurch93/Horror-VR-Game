@@ -66,7 +66,7 @@ export function input(mode){
   return {...src,mode,chase:true,rows,timeline,source:src.commands,commands:hash(rows)};
 }
 
-function inspect(X,G,check,ranges,counter,eye){
+export function inspect(X,G,check,ranges,counter,eye){
   const find=name=>{
     const a=[...window.__motionScenes].map(s=>s.getObjectByName(name)).filter(Boolean);
     check(a.length===1,'expected one '+name+' found '+a.length);return a[0];

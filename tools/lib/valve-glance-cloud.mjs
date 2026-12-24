@@ -11,6 +11,7 @@ import {game,delivery} from './topple-id.mjs';
 import {manifest} from './valve-glance-stage.mjs';
 import {plans,managed,driver,init} from './valve-glance-live.mjs';
 import {plans as chasePlans,managed as chase} from './lobby-chase-live.mjs';
+import {plans as stridePlans,managed as stride} from './rail-stride-live.mjs';
 import {replay} from './valve-glance-check.mjs';
 import {engine} from './dock-throw-replay.mjs';
 import {feeds} from './tablet-motion-pixels.mjs';
@@ -26,12 +27,12 @@ const list=root=>readdirSync(root,{recursive:true}).filter(k=>statSync(join(root
 
 export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance492',control=null){
   const volumes={glance492:'horror-vr-glance-492',ink493:'horror-vr-ink-493',rail494:'horror-vr-rail-494',
-    focus495:'horror-vr-focus-495',hunt496:'horror-vr-hunt-496'};
+    focus495:'horror-vr-focus-495',hunt496:'horror-vr-hunt-496',stride497:'horror-vr-stride-497'};
   assert(Object.hasOwn(volumes,variant));
   eq(!!trial,variant!=='glance492');
   const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
-  eq(!!control,variant==='focus495');
-  const spec=variant==='hunt496'?chasePlans():plans(!!control);
+  eq(!!control,variant==='focus495'||variant==='stride497');
+  const spec=variant==='stride497'?stridePlans():variant==='hunt496'?chasePlans():plans(!!control);
   eq(sha(file(stage,'iwer.js')),driver);
   eq(sha(code),sha(JSON.stringify(spec)+'\n'));eq(Object.keys(site),control?['game','old']:['game']);
   const {rows,summary}=site.game;
@@ -51,8 +52,13 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
   const paths=[...assets.keys()],oldAssets=new Map();
   if(control){
     eq(site.old.summary,control);eq(hash(site.old.rows),control.manifest);
-    eq(control.game,'c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72');
-    eq(control.manifest,'e49e4156668df81a2ee8fa378d6fd98e47e11b598eb27a54e101cdc6a277f247');
+    if(variant==='stride497'){
+      eq(control.game,'82c96802666ec059e19caafeb5dc7e7aeef6cf25');
+      eq(control.manifest,'b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9');
+    }else{
+      eq(control.game,'c7c96c94ca1783d2f42baba0d0c10afd3ac7ef72');
+      eq(control.manifest,'e49e4156668df81a2ee8fa378d6fd98e47e11b598eb27a54e101cdc6a277f247');
+    }
     for(const [key,n,h] of site.old.rows){
       if(key===control.asset||key==='index.html'){
         const path='old/'+key,buf=file(join(stage,'site'),path);
@@ -115,7 +121,8 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
   const {receipt,r,files,collect}=c;
   const visits={},stats=[],e=await engine(),views=[];
   for(const row of r.passes){
-    const mode=row.label,p=variant==='hunt496'?chase(mode):managed(mode),get=k=>collect(mode+'/'+k);
+    const mode=row.label,get=k=>collect(mode+'/'+k);
+    const p=variant==='stride497'?stride(mode):variant==='hunt496'?chase(mode):managed(mode);
     const {summary,assets}=mode.startsWith('old')?{summary:control,assets:c.oldAssets}:c;
     const zip=get('visit.json.gz'),v=JSON.parse(gunzipSync(zip)),n=p.eye;
     eq(v.summary,summary);
@@ -130,7 +137,7 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
       [u.shots,u.packets,u.callbacks,p.marks[0],v.shots[0].frames[0].rgb]);
     assert(row.seconds>0&&row.span[1]-row.span[0]>30);
     if(mode==='probe')eq([row.step,u.shots,v.shots[0].draw.drawn,v.log.at(-1).prompt],
-      [variant==='hunt496'?2640:440,1,false,'Cloakroom rail: rail empty']);
+      [variant==='hunt496'||variant==='stride497'?2640:440,1,false,'Cloakroom rail: rail empty']);
     const cams=feeds({...v,cams:v.cameras});
     let drift=0,copies=0;
     for(const s of v.shots){
