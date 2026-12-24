@@ -147,6 +147,17 @@ export function record(p,mode,marks,rail,paired,caught,options,inspect=meter){
   `+js.slice(b);
   once('first=G.night();',`first=G.night();motion=${probeCode()};
     inspect=(${inspect.toString()})(X,G,check,ranges,counter,eye,${rail});`);
+  if(p.watchRail){
+    // R651: two additional, stopped comparisons for the grip itself.
+    // Never move it or the glove. Only the live frame is a player view.
+    once('counter.begin(false);',`if(/grip$/i.test(mode))mask(find('way edge'),undo);
+        counter.begin(false);`);
+    once("await take('again');",`if(r.edge?.code==='H21'&&r.edge.mode==='in'&&r.bar&&r.game.phase==='free'){
+      await take('grip');
+      if(draw.board)await take('bareGrip');
+    }
+    await take('again');`);
+  }
   // Measure what the words would cover, including the flashlight model.
   // Operate on render layers only, with the board absent in both masks.
   // These extra draws never precede a player frame at that step.

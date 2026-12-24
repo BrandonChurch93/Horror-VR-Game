@@ -67,13 +67,17 @@ export function compareRoles(left,right,steps,{browser=false}={}){
   return {callbacks:left.length,reflected:turned,maxError};
 }
 // A separate observation from each rules callback, not frame times.
-export function run(api,plan){
+export function run(api,plan,records=rooms){
   const {buildThings,makeHands,makeWay,makeFix,makeHide}=api;
   const {hand,query,rows,timeline}=plan,previous=XR.hands.light;
   try{
     readOptions('?xrlight='+query.xrlight);
-    eq([XR.hands.light,query.seed],[hand==='left'?'right':'left',seed]);
-    const own=ownThings(rooms,finished,map,rules.stage.switchAt);eq(own.refused,[]);
+    // R651: use the title seed, not a pre-filled or patched night. Old
+    // recordings remain locked to 666. Never edit the availability table.
+    const rail=plan.watchRail===true;
+    const startSeed=rail&&[621,1180].includes(query.seed)?query.seed:seed;
+    eq([XR.hands.light,query.seed],[hand==='left'?'right':'left',startSeed]);
+    const own=ownThings(records,finished,map,rules.stage.switchAt);eq(own.refused,[]);
     const scene=new T.Scene(),rig=new T.Group(),tablet={group:new T.Group()};
     const body=makeBody({nav,map,rules,sight,free}),b=body.state;
     const things=buildThings({body,map,nav,rules,own,finished}),game={body,live:rules,things,tablet};
@@ -90,7 +94,7 @@ export function run(api,plan){
     // R649: the same title recording can take the Lobby instead of H15.
     // Select only which *observed* entry to assert and which ordinary
     // lookout to read on entry. No change to availability or game input.
-    const observed=plan.watchLocker===true?'H22':'H15';
+    const observed=rail?'H21':plan.watchLocker===true?'H22':'H15';
     const h=body.hides.find(h=>h.code===observed);
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
     const changes=[],beats=[],frames=[],uses=[],steps=[],events=[],offers=[];
@@ -112,9 +116,9 @@ export function run(api,plan){
       if(!session){
         if(held||!wish.trigger||title<XR.words.startAfter*hz){title+=n;held=wish.trigger;continue;}
         eq([i,n],[2,0]);
-        session=game.session=openSession({sim:createSim(world),nav,map,rules,body,source,seed});
+        session=game.session=openSession({sim:createSim(world),nav,map,rules,body,source,seed:startSeed});
         const night=session.night;
-        eq([night.hideOpen[h.i],b.steps,b.x,b.z],[1,0,map.start.x,map.start.y]);
+        eq([night.hideOpen[h.i],b.steps,b.x,b.z],[rail&&startSeed===666?0:1,0,map.start.x,map.start.y]);
         session.onStep((sounds,told,s)=>{
           const c=night.C[2];eq(c.id,'listener');
           const t=night.t;
@@ -159,7 +163,12 @@ export function run(api,plan){
     const summary={hand,slide:plan.slide,tape:plan.commands,steps:b.steps,t:night.t,
       result:night.done?night.result:null,offer:offers[0],uses,changes,warning:music?.t,
       body:hash(steps),rules:hash(beats)};
-    return {plan,summary,publicResult:session.state().result,beats,events,frames,offers,steps};
+    const state=session.state();
+    if(rail){
+      summary.hides=state.hides;
+      summary.wakes=state.creatures.map(c=>[c.id,c.wakeAt]).sort((a,b)=>a[1]-b[1]);
+    }
+    return {plan,summary,publicResult:state.result,beats,events,frames,offers,steps};
   }finally{readOptions('?xrlight='+previous);}
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){

@@ -25,7 +25,7 @@ export function observe(v,p,expected={game,manifest}){
   eq([v.mode,v.eye,v.iwer,v.commands,v.query,v.program,v.summary.game,v.summary.manifest,v.script],
      [p.mode,p.eye,driver,hash(p.rows),p.query,p.program,expected.game,expected.manifest,v.summary.js]);
   eq([f.phase,f.night,f.seed,f.step,f.t,f.brain,f.player.room,f.faults,f.result],
-    ['night',1,666,0,0,null,'office',[],null]);
+    ['night',1,p.watchRail?p.query.seed:666,0,0,null,'office',[],null]);
   eq(!!hit,p.caught);eq(log.length,p.rows.length);
   eq(shots.map(s=>s.step),p.marks);
   const seen=new Map(shots.map(s=>[s.index,s]));eq(seen.size,shots.length);
@@ -36,7 +36,7 @@ export function observe(v,p,expected={game,manifest}){
     const row=p.rows[i],s=seen.get(i),at=p.mode+' packet '+i;
     eq(r.controls,clean(row),at+' inputs');k+=row.n;
     eq([i,Math.max(0,k)],[p.timeline[i].i,p.timeline[i].k],at);
-    const caught=p.caught&&i===log.length-1,step=caught?(p.chase?2761:7291):Math.max(0,k);
+    const caught=p.caught&&i===log.length-1,step=caught?(p.watchRail?p.last:p.chase?2761:7291):Math.max(0,k);
     eq([r.i,r.clock,r.count,r.game.steps,r.asked,r.nightSteps,r.phase],
        [i,origin+k,count,step,step,step,i<2?'title':caught?'caught':'night'],at);
     eq([r.source,r.seen,r.present,r.views,r.wish.hands,r.tier,r.light],
@@ -62,6 +62,10 @@ export function observe(v,p,expected={game,manifest}){
       const first=s.draw.board?3:1;
       if(r.phase==='night'&&r.game.phase==='free'&&s.head.some((runs,e)=>runs.length&&
          s.frames[first].gl[e].hash===s.frames[first+1].gl[e].hash))want.push('open','openEnemy');
+      if(p.watchRail&&r.edge?.code==='H21'&&r.edge.mode==='in'&&r.bar&&r.game.phase==='free'){
+        want.push('grip');
+        if(s.draw.board)want.push('bareGrip');
+      }
       want.push('again');
     }else if(!caught){
       want.push('held');

@@ -132,7 +132,7 @@ function obstacle(lens,n,runs,point){
   return {center,hit,root:[rounded(x),rounded(y)],in:w>0&&Math.abs(z)<=1&&x>=0&&x<n&&y>=0&&y<n};
 }
 
-function subject(b,key,n,e,runs){
+export function subject(b,key,n,e,runs){
   const diff=(a,h)=>{
     const {changed,strong,projected,inside,headStrong,box,peakSum}=compareEye(a,h,n,e,runs);
     return {changed,strong,projected,inside,headStrong,box,peakSum};

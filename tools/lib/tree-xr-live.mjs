@@ -33,11 +33,15 @@ export function scriptFor(plan){
   let s=visit.toString();
   const once=(a,b)=>{eq(s.split(a).length,2,a);s=s.replace(a,()=>b);};
   once("['thumbstick',3]", "['thumbstick',3],[c===L?'x-button':'a-button',4]");
-  once('first.seed===1','first.seed==='+seed);
+  const titleSeed=plan.watchRail&&[621,1180].includes(plan.query.seed)?plan.query.seed:seed;
+  once('first.seed===1','first.seed==='+titleSeed);
   once("r.light==='right'",'r.light==='+JSON.stringify(plan.query.xrlight));
   once('sounds,events,witness,holding:',`sounds,events,witness,jobs:n.jobs.map(j=>[j.code,j.fixedAt]),holding:`);
   once('pulses:w.pulses,last:w.last,',`pulses:w.pulses,last:w.last,panel:w.panel,bar:w.bar,inner:w.inner,
       drawn:X.handsDrawn(),boardState:t.tablet,display:t.words.screenLines,alerts:a.faults,`);
+  if(plan.watchRail)once('inner:w.inner,',`inner:w.inner,
+      coats:a.player?G.things().covers.find(c=>c.code==='H21'):null,
+      grip:w.grips.given.H21,refused:w.grips.refused,absent:w.absent.includes('H21'),`);
   once('log.push(r);',`log.push(r);
     if(i!==null&&i%40===0)console.log('Van XR packet',i,b.steps,r.phase,r.t);`);
   assert(!/\.(stand|put|place|startNight|setSource|setPose|carry)\(/.test(s));

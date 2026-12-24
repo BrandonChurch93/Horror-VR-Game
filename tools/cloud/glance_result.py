@@ -11,9 +11,9 @@ app = modal.App("wait-horror-vr-glance")
 
 @app.local_entrypoint()
 def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = False,
-         focus: bool = False, hunt: bool = False, stride: bool = False):
-    assert sum([trial, rail, focus, hunt, stride]) <= 1
-    run = ("stride497" if stride else "hunt496" if hunt else "focus495" if focus else "rail494" if rail
+         focus: bool = False, hunt: bool = False, stride: bool = False, coat: bool = False):
+    assert sum([trial, rail, focus, hunt, stride, coat]) <= 1
+    run = ("coat498" if coat else "stride497" if stride else "hunt496" if hunt else "focus495" if focus else "rail494" if rail
            else "ink493" if trial else "glance492")
     folder = Path("out/work") / (run + "-cloud")
     stage = Path("out/work") / (run + "-stage")
@@ -34,7 +34,8 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                                 "rail494": "horror-vr-rail-494",
                                 "focus495": "horror-vr-focus-495",
                                 "hunt496": "horror-vr-hunt-496",
-                                "stride497": "horror-vr-stride-497"}[run]
+                                "stride497": "horror-vr-stride-497",
+                                "coat498": "horror-vr-coat-498"}[run]
     assert report["stage"] == sha((stage / "site.json").read_bytes())
     assert report["programs"] == sha((stage / "tests.json").read_bytes())
     assert sorted(files) == report["returned"] and set(files) <= set(report["entries"])
@@ -56,7 +57,9 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                     label = label[3].lower() + label[4:]
                 bank = "focus495" if label.startswith(("edge", "dry")) else "hunt496"
                 prior = folder.with_name(bank + "-cloud") / label / filename
-            if ((trial or rail or focus or stride) and k.endswith(".webp") and prior.is_file()
+            if coat:
+                prior = folder.with_name("stride497-cloud") / k
+            if ((trial or rail or focus or stride or coat) and k.endswith(".webp") and prior.is_file()
                     and prior.resolve() == prior.absolute() and prior.read_bytes() == b):
                 reused[k] = prior
             else:

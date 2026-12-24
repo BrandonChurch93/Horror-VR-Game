@@ -99,7 +99,7 @@ export async function compare(root,dest,args,build=current,plan=schedule){
         return page;
       }};
       const {page,info,errors}=await openGame(ctx,srv.url,query,{width:2*eye,height:eye});
-      eq([info.commit,info.seed,scripts.length],[summary.game.slice(0,7),666,1]);
+      eq([info.commit,info.seed,scripts.length],[summary.game.slice(0,7),p.watchRail?query.seed:666,1]);
       const script=sha(await scripts[0].body());eq(script,summary.js);
       const fault=new Promise((_,reject)=>{
         page.once('pageerror',reject);page.once('crash',()=>reject(Error('XR page crashed')));

@@ -1,4 +1,4 @@
-"""R645–650. Sealed games. One detached call, no public endpoint or audio.
+"""R645–651. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -18,12 +18,14 @@ destinations = {
     "focus495": ("job-horror-vr-focus", "horror-vr-focus-495"),
     "hunt496": ("job-horror-vr-hunt", "horror-vr-hunt-496"),
     "stride497": ("job-horror-vr-stride", "horror-vr-stride-497"),
+    "coat498": ("job-horror-vr-coat", "horror-vr-coat-498"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
 stride = run == "stride497"
-paired = run == "focus495" or stride
-chase = run == "hunt496" or stride
+coat = run == "coat498"
+paired = run == "focus495" or stride or coat
+chase = run == "hunt496" or stride or coat
 app = modal.App(job)
 volume = modal.Volume.from_name(name, create_if_missing=True)
 folder = Path("out/work") / (run + "-stage")
@@ -35,7 +37,12 @@ def verified(seal, root):
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
     if paired:
         old = doc["old"]["summary"]
-        if stride:
+        if coat:
+            assert old["game"] == "fc787920007ec57d7235a2b499d0cb0d387a3215"
+            assert old["manifest"] == "6bfe033a6a8ec1c6bb41f56948ecfa8a9a36e934b5b186b94ed6b02fcde1f67a"
+            assert doc["game"]["summary"]["game"] == "532231b90a811ee03efe9712913ad5e2ee7f4452"
+            assert doc["game"]["summary"]["manifest"] == "39ee0fbc4b7d99a1f41d13cc63caab962173fe2494a7908a3ec718086a14d652"
+        elif stride:
             assert old["game"] == "82c96802666ec059e19caafeb5dc7e7aeef6cf25"
             assert old["manifest"] == "b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9"
             assert doc["game"]["summary"]["game"] == "fc787920007ec57d7235a2b499d0cb0d387a3215"
@@ -154,7 +161,26 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if chase:
+        if coat:
+            controls = ["probe", "warn", "edgeRight"]
+            pursue = ["flight", "gap", "again", "miss", "short", "late", "lunge"]
+            watch = ["easyLeft", "easyRight", "rightGap", "patrol", "reverse", "near", "nearReverse", "right",
+                     "rightReverse", "rightNear", "rightNearReverse"]
+            cases = controls + pursue + ["empty"] + watch
+            for label in ["flight", "gap", "again", "empty", "rightGap", "patrol"]:
+                key = "old" + label[0].upper() + label[1:]
+                assert tests["cases"][label] == tests["cases"][key]
+                cases.append(key)
+            for key in cases:
+                label = key[3].lower()+key[4:] if key.startswith("old") else key
+                p = tests["cases"][key]
+                assert p["query"]["seed"] == (1180 if label in pursue else 621 if label in watch else 666)
+                assert p["eye"] == (320 if label == "edgeRight" else 640)
+                assert p["caught"] == (label in pursue + ["empty", "warn"])
+                if label in pursue:
+                    assert p["last"] == 2716
+            assert tests["cases"]["probe"]["marks"] == [2640]
+        elif chase:
             cases = ["probe", "control", "straight", "look", "reach", "quiet", "warn", "expiry"]
             if stride:
                 cases.extend(["slide", "pivot", "mirror"])
@@ -162,7 +188,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                 assert ident == "82c96802666ec059e19caafeb5dc7e7aeef6cf25"
                 assert manifest == "b36bb6d6eca7c945205cadff90915903fe0d8069ccf34c9d28c45524777b3fb9"
             assert all(tests["cases"][k]["eye"] == 640 for k in cases)
-        if paired:
+        if paired and not coat:
             turns = ["edgeRight", "edgeLeft", "dryRight", "dryLeft"]
             cases.extend(turns)
             assert all(tests["cases"][k]["eye"] == 320 for k in turns)
@@ -248,7 +274,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     assert sha(p["code"].encode()) == p["program"]
                     n, query = p["eye"], p["query"]
                     assert n in (320, 640) and query["sound"] == 0 and query["tier"] == "quest"
-                    assert query["seed"] == 666
+                    assert query["seed"] in ((621, 666, 1180) if coat else (666,))
                     label = mode
                     report["active"] = label
                     print("Starting", label, flush=True)
@@ -303,7 +329,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     assert len(v["log"]) == p["packets"] and v["log"][-1]["game"]["steps"] == p["last"]
                     assert [s["step"] for s in v["shots"]] == p["marks"]
                     assert bool(v["interruption"]) == p["caught"] and seen.count("props/rack.glb") == 1
-                    assert v["first"]["player"]["room"] == "office" and v["first"]["seed"] == 666
+                    assert v["first"]["player"]["room"] == "office" and v["first"]["seed"] == query["seed"]
                     v.update(summary=summary, script=summary["js"], version=browser.version, card=card,
                              iwer=driver, init=sha(tests["init"].encode()), query=query, eye=n, mode=mode,
                              program=p["program"], commands=p["commands"], errors=[], failed=[], blocked=[],

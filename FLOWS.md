@@ -11998,3 +11998,48 @@ node "$L-run.mjs" stage "$W"
 ```
 
 Do not write through a linked file. The original stage and programs hash to 5ad65bcb68bf84f49d9a864c5c47c56f3923d91c6a26a3e3bc54ff53a55456e4 and 5a1ddcb5ff89988cd67adadefdb16baf4854c45b8bbc89e0f35c429a9e766305. The [managed job](tools/cloud/glance_probe.py) selected HORROR_XR_CHECK=stride497. The [reader](tools/cloud/glance_result.py) used --stride on the same call. Keep the [finished job](kit/mail/lead-1115-stride.md#cloud-check) and volume intact. Use a new destination and the [cloud rules](kit/addenda/03-cloud-only.md) for new work. The [picture maker](tools/lib/rail-stride-stills.mjs) accepts write only for an empty destination and read to reproduce and check the saved set.
+
+## Grip a hanging coat on the run
+
+MEASURED: the [cloakroom replay](kit/mail/lead-1116-coat.md) uses the Quest profile in emulated WebXR, sound off. Start at the title on each visit. Use [the straight approach](#look-back-during-the-lobby-sprint) through packet 71, game step 2640. Do not set a body position, change a wake time or direct the Listener. The right trigger still starts the night when the hands exchange the flashlight.
+
+1. Use seed 621 first. From the running turn, go east six steps to the entry. In a separate replay go east eight and north three for the nearer stance. Look down 38 degrees at the entry or 46 degrees nearer. With the other wrist, aim the flashlight at the rail.
+2. Bring the free glove to the west face of the nearer coat, right at the edge toward the gap. Squeeze and hold still for three steps. Slide 50, 100, 150, 199, then 205 mm along the rail. Repeat with the other glove and reverse the direction at both stances. A squeeze alone or 199 mm must not request shelter. On this build the slide toward increasing world z works for either glove. Check a single request at 2679 or 2684, entry at 2686 and cover at 2761. Check the longer patrol through 3540. Do not call this an escape from a hunt.
+3. Repeat from the nearer stance with the grip point 80 mm back and 90 mm up, using each glove. Check both distances from the tracked head, not an arm length. The 140 mm grab distance, 300 mm hold distance and 200 mm slide requirement are unchanged.
+4. On 1180, repeat the entry approach, then turn back after the slide. Compare grabbing the coat with reaching into the old gap. Try closing 150 mm short and moving onto the edge without letting go. Try opening the right glove and squeezing again. Only the fresh grip should take hold. Also test a short slide and a 30-step delay. Check the first hunt at 2370 and the catch at 2716. The lunge visit continues the last controller packet for 22 more steps of catch animation.
+5. Repeat on 666 with the rail empty. There must be no hanging coats, bar, temporary cloth, held edge or hide request. This route stops at the rail, unlike the [old running turn](#run-and-turn-at-the-empty-cloakroom-rail) which continues to the office. Keep the independent empty-rail and tablet controls.
+
+### Check the saved coat visits
+
+Check the body separately from the handle. Start with the guard's position at the request. Find the next rules boundary and use the elapsed game steps after it, divided by the entry duration in steps, to interpolate toward H21. Stop the movement at the destination, not the check: the guard stays vulnerable until the rules mark the player hidden. A catch can interrupt the slide. Compare the recorded positions and phases, not just the last frame.
+
+At contact the body can still face the rail and report a focus even though the night has ended. Check the night phase before expecting a usable edge. Compare oldGap and flight at 2716 separately: they have different hand inputs but both slides started. Verify the same camera, body, Listener, transition, normal image and no-Listener redraw. Require a nonzero signal in both eyes and report the brightness as well. The same-input comparisons alone have no matched pose with the creature visible.
+
+Use the records commit for the following scripts. They need the two pinned trial directories with their original stamps, the software traces in out/work/coat498-base and coat498-live, the stage and cloud checkpoints for stride497 and coat498, and the untouched pictures in proof408. The local capture banks are evidence, not web assets.
+
+```sh
+W=out/work
+L=tools/lib/coat
+node "$L-live.mjs"
+node "$L-check.mjs"
+node "$L-run.mjs" check "$W"
+node "$L-run.mjs" verify "$W"
+node "$L-pixels.mjs" "$W"
+node "$L-pixels.mjs" "$W" --guard
+node "$L-stills.mjs" read
+```
+
+The [engine check](tools/lib/coat-check.mjs) replays both versions of the room, including the static import of its grip data. The [pixel check](tools/lib/coat-pixels.mjs) compares both eyes before JPEG compression. Read the ordinary image first. Only the diagnostic redraws omit the grip, prompt, Listener or scenery. Match each live buffer to the held redraw and distinguish a subject outside the view from one behind scenery or words. A difference in a buffer is not proof that a person can identify the figure.
+
+### Record a fresh pair in a separate workspace
+
+With fresh destinations, an unchanged copy of the earlier stage and the isolated trial inputs, the preparation commands were:
+
+```sh
+node "$L-build.mjs" package "$W/trial498" 532231b90a811ee03efe9712913ad5e2ee7f4452 compare "$W/trial497"
+node "$L-run.mjs" base "$W"
+node "$L-run.mjs" software "$W"
+node "$L-run.mjs" stage "$W"
+```
+
+The previous game is fc787920007ec57d7235a2b499d0cb0d387a3215. The candidate tree is 0322411cf8026e8be9123613eaae346b1679cc38. The two package hashes are 6bfe033a6a8ec1c6bb41f56948ecfa8a9a36e934b5b186b94ed6b02fcde1f67a and 39ee0fbc4b7d99a1f41d13cc63caab962173fe2494a7908a3ec718086a14d652. Stage cb9289f95e5230f36e9e16b9aef34ae6b40046c99d186755959e7f75bd0c5d86, programs f774db8c9f151b1570743d7e9d05f9a53146285903049f2a2d3b4eb80c0397ee. The [managed runner](tools/cloud/glance_probe.py) and [collector](tools/cloud/glance_result.py) select coat498 through HORROR_XR_CHECK=coat498 and the collector's --coat option. Use the current managed GPU rules and a new destination for any new experiment. Do not resubmit this batch or reuse its output directory. The [receipt details](kit/mail/lead-1116-coat.md#cloud-check) identify the single completed call.
