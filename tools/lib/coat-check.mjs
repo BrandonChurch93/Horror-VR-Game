@@ -32,7 +32,7 @@ function layout(seed){
 const anchor=id=>id===game?'coat':'gap';
 const axis=(id,p)=>id===game||p.hand==='right'?1:-1;
 const changes=a=>a.flatMap((q,i)=>i&&q.mode!==a[i-1].mode?[[q.step,q.t,q.mode]]:[]);
-function outcome(v,p,id){
+export function outcome(v,p,id){
   const {summary:s,frames,beats}=v,{seed}=p.query;
   const original=id===previous,empty=seed===666,patrol=seed===621,correct=p.target===anchor(id);
   const allowed=!empty&&correct,wrong=['retry','miss'].includes(p.attempt);
@@ -59,9 +59,16 @@ function outcome(v,p,id){
   if(use&&patrol&&end>=enter+75)expected.push([enter+75,(enter-1+75)/hz,'hidden']);
   eq(s.uses,use?[[p.labels.draw205,'free']]:[],label);
   eq([s.changes,last.pulses],[expected,+use],label);
-  eq([end,v.publicResult?.caughtBy??null],[patrol?p.timeline.at(-1).k:empty?2701:2716,patrol?null:'listener'],label);
+  // Only the two R652 software release probes stop at the first
+  // stationary frame. The full programs must still reach contact.
+  const resetOnly=p.caught===false&&['releaseLeft','releaseRight'].includes(p.mode);
+  if(resetOnly){
+    const at=p.mode==='releaseLeft'?2702:2707;
+    eq([seed,p.attempt,p.labels.draw199+24,p.last,p.timeline.at(-1).k],[1180,'short',at,at,at],label);
+    eq([end,v.publicResult,last.phase],[at,null,'free'],label);
+  }else eq([end,v.publicResult?.caughtBy??null],[patrol?p.timeline.at(-1).k:empty?2701:2716,patrol?null:'listener'],label);
   const modes=changes(beats);
-  eq(modes,[[1800,30,'patrol'],...patrol?[]:[[2370,39.5,'hunt']],...seed===1180?[[2715,45.25,'search']]:[]],label);
+  eq(modes,[[1800,30,'patrol'],...patrol?[]:[[2370,39.5,'hunt']],...seed===1180&&!resetOnly?[[2715,45.25,'search']]:[]],label);
   const fault=beats.find(b=>b.jobs.length);
   eq(fault?.jobs??[],empty?[['J4',-1]]:patrol?[['J2',-1]]:[],label);
   return {original,seed,hand:p.hand,stand:p.stand,target:p.target,sign:p.sign,attempt:p.attempt,
@@ -103,8 +110,15 @@ async function matrix(){
 }
 
 export async function replay(v,p,e,expected){
-  const stats=observe(v,p,expected),id=expected.game,seed=p.query.seed;
-  const ref=await simulate(e,p,id),out=outcome(ref,p,id),last=v.log.at(-1);
+  return trace(v,p,expected,await simulate(e,p,expected.game),expected.game);
+}
+
+// R652 keeps R651's grab point and slide sign on both builds. Check the
+// real package identity separately from the grip model it implements.
+export function trace(v,p,expected,ref,id){
+  assert([game,previous].includes(id));
+  const stats=observe(v,p,expected),seed=p.query.seed;
+  const out=outcome(ref,p,id),last=v.log.at(-1);
   const awake=a=>a.creatures.map(c=>[c.id,c.wakeAt]).sort((a,b)=>a[1]-b[1]);
   eq([v.first.hides,v.final.hides,awake(v.first),awake(v.final)],[layout(seed),layout(seed),wakes,wakes]);
   eq([ref.publicResult,ref.summary.t,ref.summary.steps,ref.frames.length],
@@ -160,13 +174,13 @@ export async function replay(v,p,e,expected){
   return {...stats,callbacks:v.beats.length,...out,travel:dz,eyeToGrip:distance(close),eyeToEnd:distance(stop)};
 }
 
-export async function software(roots,cases){
+export async function software(roots,cases,plan=schedule,check=replay){
   const e=await engine(),all=[];
   for(const [dir,summary] of roots)for(const job of cases){
-    const [m,...marks]=job.split(':'),p=schedule(m,{marks:marks.map(Number)});
+    const [m,...marks]=job.split(':'),p=plan(m,{marks:marks.map(Number)});
     const get=f=>read(join(dir,m+'-'+f)),zip=get('visit.json.gz'),v=JSON.parse(gunzipSync(zip));
     assert(v.card.includes('SwiftShader'));eq(v.summary,summary);
-    const record=await replay(v,p,e,summary);
+    const record=await check(v,p,e,summary);
     for(const s of v.shots){
       const buf=get(s.step+'.png'),f=s.frames[0],n=p.eye;eq(sha(buf),f.png);
       const {data,info}=await sharp(buf).removeAlpha().raw().toBuffer({resolveWithObject:true});

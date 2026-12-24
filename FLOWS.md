@@ -12043,3 +12043,46 @@ node "$L-run.mjs" stage "$W"
 ```
 
 The previous game is fc787920007ec57d7235a2b499d0cb0d387a3215. The candidate tree is 0322411cf8026e8be9123613eaae346b1679cc38. The two package hashes are 6bfe033a6a8ec1c6bb41f56948ecfa8a9a36e934b5b186b94ed6b02fcde1f67a and 39ee0fbc4b7d99a1f41d13cc63caab962173fe2494a7908a3ec718086a14d652. Stage cb9289f95e5230f36e9e16b9aef34ae6b40046c99d186755959e7f75bd0c5d86, programs f774db8c9f151b1570743d7e9d05f9a53146285903049f2a2d3b4eb80c0397ee. The [managed runner](tools/cloud/glance_probe.py) and [collector](tools/cloud/glance_result.py) select coat498 through HORROR_XR_CHECK=coat498 and the collector's --coat option. Use the current managed GPU rules and a new destination for any new experiment. Do not resubmit this batch or reuse its output directory. The [receipt details](kit/mail/lead-1116-coat.md#cloud-check) identify the single completed call.
+
+## Slide the coat and let go
+
+MEASURED: [the paired cloakroom test](kit/mail/lead-1117-drape.md) compares the same player inputs with the coat fixed and then moving. Use the Quest profile in emulated WebXR, sound off. Start each visit at the title. Follow [the cloakroom approach](#grip-a-hanging-coat-on-the-run) through 2640. Do not place the guard, alter a wake time, move the Listener or change the light.
+
+1. On 1180, stop at the entry stance. Aim the flashlight with the right wrist. Take the near edge with the left glove, hold still and slide toward increasing map z. Check a 199 mm pull at 2678, then ask for 205 mm at 2679. The bar and the near coat should stop together at 200 mm. Check for one request, the start of entry at 2686, the turn back at 2701, the last view before contact at 2715 and the catch at 2716. Use the separate lunge visit for the view 22 catch steps later.
+2. On the same seed, move to the closer stance. Squeeze early with the right hand. Move to the grip without opening the hand. It should not catch. Let go, squeeze again and slide. Check the request at 2692, the start of entry in the simulation at 2701, the first recorded entry packet at 2702 and the catch at 2716. Neither attempt should skip the vulnerable part of entering cover.
+3. Still on 1180, repeat with each hand, but open it after 199 mm. Keep the head and both hands still. Check all 24 return steps, not just the beginning and the end. From the left entry stance the coat is home at 2702, from the right near stance at 2707. Check no use, no entry and a catch outside. The [input generator](tools/lib/drape-live.mjs) holds the same release pose through contact.
+4. On 621 try the full left pull at the entry stance and the full right pull closer. Check hidden at 2761, the view toward the Lobby window at 2910 and the left-hand patrol through 3540. This is a separate night, not the end of the pursuit.
+5. On 666 repeat at the empty rail. Expect no hanging cloth, temporary panel, bar, held grip or use, and a catch outside at 2701. Preserve the independent probe, warning and opposite-edge controls. The [running turn](#run-and-turn-at-the-empty-cloakroom-rail) continues beyond the rail and is a different test.
+
+### Check both installations
+
+Compare each controller packet and rule event. At each draw, the [module replay](tools/lib/drape-replay.mjs) checks the entire instance matrix buffer before and after the grip is drawn. Allow only the nearer coat's world z translation. Compare values at the actual precision of the matrix. If the coat is still, require identical live and diagnostic RGB in both versions. That includes the view from hiding and the first image of the catch.
+
+Measure the [Listener in both eyes](tools/lib/drape-pixels.mjs) before JPEG compression, once in the ordinary view and once with only that creature omitted. Compare the locations of all the affected pixels, not just their number. Keep untouched redraws and verify that they match. Measure peak channel value separately. A difference in the image is not proof that the player can recognize the creature.
+
+The following checks use the records commit, both original trial directories with stamps, coat498-stage and coat498-cloud, the paired drape499 software, stage and cloud banks, and proof409. The recordings stay out of the browser package.
+
+```sh
+W=out/work
+L=tools/lib/drape
+node "$L-live.mjs"
+node "$L-check.mjs"
+node "$L-run.mjs" check "$W"
+node "$L-run.mjs" verify "$W"
+node "$L-pixels.mjs" "$W"
+node "$L-pixels.mjs" "$W" --guard
+node "$L-stills.mjs" read
+```
+
+### Prepare a separate comparison
+
+The following preparation used fresh destinations and a single recorded XR renderer slot for each software capture. Never run a new recording into an existing evidence bank.
+
+```sh
+node "$L-build.mjs" package "$W/trial499" cd5c423d4b609d2d4312d95a6908b4c5e4896cde compare "$W/trial498"
+node "$L-run.mjs" software "$W"
+node "$L-run.mjs" base "$W"
+node "$L-run.mjs" stage "$W"
+```
+
+Base game 532231b90a811ee03efe9712913ad5e2ee7f4452 and package 39ee0fbc4b7d99a1f41d13cc63caab962173fe2494a7908a3ec718086a14d652. Candidate tree 541ce597843c13ec2c1308d07941317cbd60667b and package 3764bd788b74943dd36d445b3d0f74c175b4d7de7f760e143bd5716ab8afb5af. Stage e69a25565b7ef96369d307ca2245a1dc7a82a009605519bc5cf495baced33d30, programs 670b2e99ec4f694dac912a9fddebc8c2df921dafe377ecdb87169e9b71087441. The [runner](tools/cloud/glance_probe.py) selects HORROR_XR_CHECK=drape499 and the [collector](tools/cloud/glance_result.py) uses --drape. See the [managed receipt](kit/mail/lead-1117-drape.md#cloud-check) for the completed call. Reuse its evidence, not a second submission. Follow the current managed GPU instructions for future experiments.

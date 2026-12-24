@@ -39,7 +39,8 @@ function displayRange(rgb,n){
     return {peak,lit};
   });
 }
-async function measure(p,s,q,b){
+const atRest=q=>q.absent?[]:cloth;
+async function measure(p,s,q,b,expected=atRest){
   if(p.mode==='edgeRight')return tablet(p,s,q,b);
   const result=await chase(p,s,q,b);
   if(!p.watchRail)return result;
@@ -50,10 +51,10 @@ async function measure(p,s,q,b){
   assert(q.phase==='night'||q.phase==='caught',name);
   if(q.phase==='caught'){
     eq([q.edge,q.bar,q.panel,q.intent.use],[null,null,null,false],name);
-    eq(q.coats.drawn,q.absent?[]:cloth,name);
+    eq(q.coats.drawn,atRest(q),name);
   }
   if(q.game.phase==='free'&&q.game.focus?.kind==='hide'&&q.game.focus.i===20){
-    eq(q.coats.drawn,q.absent?[]:cloth,name);
+    eq(q.coats.drawn,expected(q,p),name);
     eq(bar,q.phase==='night'&&!q.absent,name);
   }
   if(bar){
@@ -71,7 +72,7 @@ async function measure(p,s,q,b){
 
 // Compare all the retained image states, including the diagnostic masks.
 // Browser startup and wall-clock metadata are not evidence of equal pictures.
-function unchanged(a,b,name){
+export function unchanged(a,b,name){
   for(const k of ['query','iwer','device','eye','card','version','commands','program','first','beats','final'])
     same(a[k],b[k],name+' '+k);
   eq(a.shots.map(x=>x.step),b.shots.map(x=>x.step),name);
@@ -128,12 +129,12 @@ function signal(n,eye,b,seen){
   eq([changed,strong],[seen.changed,seen.strong]);
   return result;
 }
-function visibility(){
+export function visibility(keys=pairs,plan=managed,expected=atRest){
   const prior=new Map(),rows=[];
   const samples=(key,k)=>key+':'+k;
   async function inspect(p,s,q,b){
-    const v=await measure(p,s,q,b),m=v.m;
-    const key=pairs.find(t=>earlier(t)===m||t===m);
+    const v=await measure(p,s,q,b,expected),m=v.m;
+    const key=keys.find(t=>earlier(t)===m||t===m);
     if(!key)return v;
     const id=samples(key,s.step);
     assert(v.both,id+' not held');
@@ -162,7 +163,7 @@ function visibility(){
     rows.push({key,k:s.step,matched,eyes});return v;
   }
   function result(){
-    eq(prior.size,0);eq(rows.length,pairs.reduce((s,k)=>s+managed(k).marks.length,0));
+    eq(prior.size,0);eq(rows.length,keys.reduce((s,k)=>s+plan(k).marks.length,0));
     const exact=rows.filter(r=>r.matched),eyes=exact.flatMap(r=>r.eyes);
     const summary={matched:exact.length,different:rows.length-exact.length,
       present:eyes.filter(e=>e.old||e.now).length,
@@ -199,7 +200,7 @@ function entryPath(v,p,use){
   return {samples:samples.length,travel:Math.min(span,samples.at(-1).game.steps-off),span,
     hidden:samples.find(q=>q.game.phase==='hidden')?.game.steps??null};
 }
-export function attempt(v,p){
+export function attempt(v,p,expected=atRest){
   const at=tag=>take(v,p.labels[tag]);
   const c=at('close'),f=at(p.attempt==='short'?'draw199':'draw205'),last=v.log.at(-1);
   const trip=[c,f].map(q=>dist(q.hand,xyz(q)));
@@ -211,7 +212,7 @@ export function attempt(v,p){
       eq([q.coats.drawn,q.bar,q.panel,q.cur],[[],null,null,null],p.mode);
       return null;
     }
-    eq(q.coats.drawn,cloth,p.mode+' room props');
+    eq(q.coats.drawn,expected(q,p),p.mode+' room props');
     eq(q.bar,q.cur.handle,p.mode+' edge');
     const [x,y,z]=q.bar,dir=q.cur.way[2],panel=q.panel;
     eq([round(panel.wide+q.cur.d),panel.turn],[.36,-90*dir],p.mode+' panel');
@@ -232,7 +233,7 @@ export function attempt(v,p){
     if(path.at(-1)>0)assert(reset[0]<path.at(-1),p.mode+' return');
   }
   if(f.intent.use)eq(overlay[1],[.2,.16,true],p.mode+' stop');
-  if(p.mode==='short')eq(overlay[1],[.199,.161,false],'not yet');
+  if(p.attempt==='short')eq(overlay[1],[.199,.161,false],'not yet');
   const use=steps(v),entry=entryPath(v,p,use);
   return {m:p.mode,hand:p.hand,seed:p.query.seed,stand:p.stand,sign:p.sign,contact,trip,
     overlay,path,reset,

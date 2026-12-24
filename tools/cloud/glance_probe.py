@@ -1,4 +1,4 @@
-"""R645–651. Sealed games. One detached call, no public endpoint or audio.
+"""R645–652. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -19,11 +19,13 @@ destinations = {
     "hunt496": ("job-horror-vr-hunt", "horror-vr-hunt-496"),
     "stride497": ("job-horror-vr-stride", "horror-vr-stride-497"),
     "coat498": ("job-horror-vr-coat", "horror-vr-coat-498"),
+    "drape499": ("job-horror-vr-drape", "horror-vr-drape-499"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
 stride = run == "stride497"
-coat = run == "coat498"
+drape = run == "drape499"
+coat = run == "coat498" or drape
 paired = run == "focus495" or stride or coat
 chase = run == "hunt496" or stride or coat
 app = modal.App(job)
@@ -37,7 +39,12 @@ def verified(seal, root):
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
     if paired:
         old = doc["old"]["summary"]
-        if coat:
+        if drape:
+            assert doc["game"]["summary"]["game"] == "cd5c423d4b609d2d4312d95a6908b4c5e4896cde"
+            assert doc["game"]["summary"]["manifest"] == "3764bd788b74943dd36d445b3d0f74c175b4d7de7f760e143bd5716ab8afb5af"
+            assert old["game"] == "532231b90a811ee03efe9712913ad5e2ee7f4452"
+            assert old["manifest"] == "39ee0fbc4b7d99a1f41d13cc63caab962173fe2494a7908a3ec718086a14d652"
+        elif coat:
             assert old["game"] == "fc787920007ec57d7235a2b499d0cb0d387a3215"
             assert old["manifest"] == "6bfe033a6a8ec1c6bb41f56948ecfa8a9a36e934b5b186b94ed6b02fcde1f67a"
             assert doc["game"]["summary"]["game"] == "532231b90a811ee03efe9712913ad5e2ee7f4452"
@@ -166,8 +173,14 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
             pursue = ["flight", "gap", "again", "miss", "short", "late", "lunge"]
             watch = ["easyLeft", "easyRight", "rightGap", "patrol", "reverse", "near", "nearReverse", "right",
                      "rightReverse", "rightNear", "rightNearReverse"]
+            matched = ["flight", "gap", "again", "empty", "rightGap", "patrol"]
+            if drape:
+                assert code == "670b2e99ec4f694dac912a9fddebc8c2df921dafe377ecdb87169e9b71087441"
+                pursue = ["flight", "again", "lunge", "releaseLeft", "releaseRight"]
+                watch = ["patrol", "rightNear"]
+                matched = pursue + ["empty"] + watch
             cases = controls + pursue + ["empty"] + watch
-            for label in ["flight", "gap", "again", "empty", "rightGap", "patrol"]:
+            for label in matched:
                 key = "old" + label[0].upper() + label[1:]
                 assert tests["cases"][label] == tests["cases"][key]
                 cases.append(key)
