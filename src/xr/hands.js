@@ -139,6 +139,25 @@ export function makeHands({ rig, game }) {
   }
 
   const body = game.body, tablet = game.tablet.group, tabletHome = tablet.parent;
+  // R660. In the Storage sheets the dark shell draws in the transparent pass (997).
+  // An opaque tablet, even with AlwaysDepth, used to disappear under it. Move the
+  // original opaque surfaces together into that pass, after the room mask but
+  // before the exit handle (998), comfort border, blackout and words. Preserve
+  // their relative order: case, face/strip/tiles, outage card. No second screen.
+  let reading = null;
+  function readThroughSheets(on) {
+    if (on === !!reading) return;
+    if (on) reading = tablet.children.filter(m => m.isMesh).map(m => ({
+      m, order: m.renderOrder, transparent: m.material.transparent, blending: m.material.blending,
+    }));
+    for (const { m, order, transparent, blending } of reading) {
+      m.renderOrder = on ? 997 + (order - 1000 + 1) / 4 : order;
+      m.material.transparent = on ? true : transparent;
+      m.material.blending = on ? THREE.NoBlending : blending;
+      m.material.needsUpdate = true;
+    }
+    if (!on) reading = null;
+  }
   const s = {
     hand: null,                 // the left hand on the map [x, y, z], or null when there is no left controller
     near: null,                 // what the left hand is near: { kind, i, far } (the game's thing in front), or null
@@ -385,14 +404,20 @@ export function makeHands({ rig, game }) {
     // the tablet rides on the left hand while a headset is on and there is a left hand
     const want = presenting && L ? holder : tabletHome;
     if (tablet.parent !== want) want.add(tablet);
+    const inSheets = !!(presenting && tablet.visible && b.phase === 'hidden' && body.hides[b.hidden]?.code === 'H4');
+    readThroughSheets(inSheets);
     if (want === holder && head) {
       const T = XR.tablet, most = Math.tan((T.inside * Math.PI) / 180);
       _h.set(head.x, head.y, head.z); _q.copy(head.q); _qi.copy(_q).invert();
       // where it would be over the hand, as the head sees it (x right, y up, -z ahead), and no nearer than `near` in front
       _o.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).sub(_h).applyQuaternion(_qi);
       if (_o.z > -T.near) _o.z = -T.near;
+      // A low wrist puts the two lines directly across the instruction and the
+      // edge to pull. Keep the face just above centre until the actual slab has
+      // gone down. Higher grips, sideways reach and the two-eye fit still work.
+      if (inSheets) _o.y = Math.max(_o.y, LOW);
       const at = (k) => _c.set(_o.x * k, _o.y * k, _o.z).applyQuaternion(_q).add(_h);
-      s.tabletDrawnIn = 0;
+      s.tabletDrawnIn = inSheets ? _p.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).distanceTo(at(1)) : 0;
       if (standAt(at(1)) > most) {
         // drawn in toward the middle of the view: the furthest out at which the whole of it is still seen
         let lo = 0, hi = 1;
@@ -454,7 +479,7 @@ export function makeHands({ rig, game }) {
     } else { if (s.torch) showCopy('torch', false); s.torch = null; }
     head.visible = grip.visible = !real;
   }
-  function reset() { torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  function reset() { readThroughSheets(false); torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, rest, under, reset, load, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check
