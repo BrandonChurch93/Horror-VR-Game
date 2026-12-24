@@ -9,8 +9,11 @@ import {relay} from './relay-route.mjs';
 import {hash,hz,rules} from './listener-walk.mjs';
 const eq=assert.deepStrictEqual,r=x=>+x.toFixed(6);
 export async function play(api,plan){
-  const group=await mount(api,['recorder_restart','recorder_lamp']);
-  const panels=[],observed=[];
+  // The R661 continuation needs the two room-bound J7 parts. Do not
+  // change the registry for the older title-to-office recordings.
+  const extra=plan.watchCase===true?['case_door','case_key']:[];
+  const group=await mount(api,['recorder_restart','recorder_lamp',...extra]);
+  const panels=[],observed=[],cabinet=[];
   const a=run({...api,makeFix(args){
     const {game,scene}=args;scene.add(group);
     const fix=api.makeFix(args);let hooked=false;
@@ -33,9 +36,17 @@ export async function play(api,plan){
       panels.push({k,t:n.t,tip:v.hand?.tip?.map(r),travel:r(s.value),depth:r(s.fromRest??0),
         pressed:p.pressed,use:p.use,work:j?.prog??null,fixed:j?.fixedAt??null,
         outage:!!n.F.nocam,signal:game.things.tellLight().tells.find(x=>x.code==='J11').set,cam:b.cam});
+      if(extra.length&&k>=31021){
+        const q=v.pieces.J7,j=n.jobs.find(x=>x.code==='J7'),[door,key]=q.parts;
+        eq([q.real,q.adopted,q.told,q.drawn,door.body,key.body],
+          [true,true,true,false,'case_door@J7','case_key@J7']);
+        for(const d of q.parts)assert(api.propBody(d.body).parent===group);
+        cabinet.push({k,work:j.prog,fixed:j.fixedAt,part:structuredClone(q),
+          light:game.things.tellLight().tells.find(x=>x.code==='J7').set});
+      }
     }};
   }},plan);
-  return {...a,observed,panels};
+  return {...a,observed,panels,...(extra.length?{cabinet}:{})};
 }
 export function report(a){
   const {summary:s,steps,beats,events,observed,frames,panels,plan:p}=a;

@@ -1,4 +1,4 @@
-"""R645–660. Sealed games. One detached call, no public endpoint or audio.
+"""R645–661. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -28,6 +28,7 @@ destinations = {
     "shroud505": ("job-horror-vr-shroud", "horror-vr-shroud-505"),
     "relay506": ("job-horror-vr-relay", "horror-vr-relay-506"),
     "glass507": ("job-horror-vr-glass", "horror-vr-glass-507"),
+    "portico508": ("job-horror-vr-portico", "horror-vr-portico-508"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -38,6 +39,7 @@ refuge = run == "refuge504"
 shroud = run == "shroud505"
 relay = run == "relay506"
 glass = run == "glass507"
+portico = run == "portico508"
 slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
@@ -53,6 +55,9 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
+    if portico:
+        assert doc["game"]["summary"]["game"] == "da3dbcd4b1168befa57a5d65c0e06099e1c55837"
+        assert doc["game"]["summary"]["manifest"] == "ad543f02a33d54e978ff9c03483a964c1e192de0e2ce54395e6a284f0da60aca"
     if relay:
         assert doc["game"]["summary"]["game"] == "a5f56aa1f0fb20e343b3d86032b6e30066597c2d"
         assert doc["game"]["summary"]["manifest"] == "74e9403dfa3b848a85218a515a010d35aedbc9c62c90ebfb4c4ebe9106f2e89c"
@@ -124,7 +129,7 @@ if modal.is_local():
 
 
 # One bounded call, with a live read before the long walks.
-@app.function(image=image, gpu="T4", cpu=2, memory=6144, timeout=840 if paired else 585,
+@app.function(image=image, gpu="T4", cpu=2, memory=6144, timeout=840 if paired or portico else 585,
               max_containers=1, retries=0, allow_pickle=False, volumes={"/proof": volume})
 def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
             target: str, manifest: str, selected: str):
@@ -205,7 +210,18 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if glass:
+        if portico:
+            assert code == "a5e522d9a63da49bfb8b6d117b8b514787a2f64e8c0969190acb19cadd435a6f"
+            cases = ["probe", "short", "locker", "miss", "dash", "quiet", "early", "secure"]
+            ends = [7637, 26656, 32282, 32503, 32791, 34666, 39466, 41149]
+            for key, end in zip(cases, ends, strict=True):
+                p = tests["cases"][key]
+                assert p["query"]["seed"] == 1180 and p["eye"] == 640
+                assert p["caught"] == (key in ("short", "dash", "quiet", "early"))
+                assert p["last"] == p["marks"][-1] == end
+            assert tests["cases"]["probe"]["marks"] == [7637]
+            assert sum(len(t["marks"]) for t in tests["cases"].values()) == 195
+        elif glass:
             assert code == "d5369e93e28c466177b99e8e66f1ae359720112299dae059562389e0c8a19074"
             cases = ["probe", "oldRestart", "restart", "motion", "oldMotion", "short", "locker",
                      "open", "soft", "walk", "sprint", "trolley", "shallow"]
@@ -403,7 +419,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     assert sha(p["code"].encode()) == p["program"]
                     n, query = p["eye"], p["query"]
                     assert n in (320, 640) and query["sound"] == 0 and query["tier"] == "quest"
-                    assert query["seed"] in ((1180,) if flood or refuge or relay or glass else (666, 1180) if slip or shroud else (621, 666, 1180) if coat else (666,))
+                    assert query["seed"] in ((1180,) if flood or refuge or relay or glass or portico else (666, 1180) if slip or shroud else (621, 666, 1180) if coat else (666,))
                     label = mode
                     report["active"] = label
                     print("Starting", label, flush=True)
@@ -472,7 +488,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                         if "age" in s:
                             # Store by elapsed steps; never advance the night
                             # to give two views of one contact different names.
-                            assert (impact or refuge or shroud or relay or glass) and 0 < s["age"] <= 85
+                            assert (impact or refuge or shroud or relay or glass or portico) and 0 < s["age"] <= 85
                             assert row["phase"] == "caught" and row["catch"]["steps"] == s["age"]
                             assert s["clock"] == v["interruption"]["clock"] + s["age"]
                             k += s["age"]
@@ -516,7 +532,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                             if key == "live":
                                 moving, reference = im, None
                                 if k == p["marks"][0]:
-                                    if mode == "probe" and (refuge or relay or glass):
+                                    if mode == "probe" and (refuge or relay or glass or portico):
                                         assert k == 7637 and s["draw"]["drawn"] and row["game"]["tablet"]
                                         assert row["water"] == [] and row["tabletWords"]["jobs"] == []
                                         assert row["tabletWords"]["lines"][1] == "Nothing broken right now."

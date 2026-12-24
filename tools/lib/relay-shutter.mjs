@@ -25,7 +25,7 @@ function lens(cam,capture){
   assert(capture.lit>0&&capture.lit<=feed.width*feed.height&&/^[a-f0-9]{64}$/.test(capture.hash));
 }
 
-export function shutter(v,oldMotion=false){
+export function shutter(v,oldMotion=false,late=null){
   if(oldMotion)eq(v.mode,'motion');
   const shots=new Map(v.shots.map(s=>[s.index,s])),times=[],cameras=[],faces=[];
   let shown=-1,prev=-1,due=false,age=Infinity,prevDisplay=-Infinity,up=0,lines,blank;
@@ -36,7 +36,7 @@ export function shutter(v,oldMotion=false){
     if(on){
       const number=cam+1,name=map.cams[cam].name,w=r.tabletWords;
       const broken=r.outage?'Cameras (Security office)':r.water.length?'Burst pipe (Storage)':
-        k>31020?'Open case (Antiquities)':null;
+        k>31020&&(!late||r.alerts.find(j=>j.code==='J7').fixedAt<0)?'Open case (Antiquities)':null;
       const job=broken?[{code:r.outage?'J11':k>31020?'J7':'J4',words:broken,row:2}]:[];
       const line=broken?'Broken: '+broken:r.alerts.length?'Nothing broken right now.':'Nothing broken yet.';
       eq([r.onGlove,w.clock,w.camera,w.cameras,w.name,w.lines,w.jobs,w.noPicture],
@@ -86,7 +86,7 @@ export function shutter(v,oldMotion=false){
   }
   eq(v.cameras.map(c=>c.step),times,v.mode+' security shutter');
   v.cameras.forEach((c,i)=>lens(cameras[i]-1,c));
-  const landed=['restart','short','locker'].includes(v.mode),locker=v.mode==='locker';
+  const landed=!!late||['restart','short','locker'].includes(v.mode),locker=v.mode==='locker';
   eq(times.slice(0,5),[1516,4670,4729,7578,7637]);
   eq(cameras.slice(0,5),[1,1,1,1,1]);
   if(!landed)eq(times.length,5);
@@ -101,7 +101,7 @@ export function shutter(v,oldMotion=false){
     eq(cameras.slice(5),times.slice(5).map(k=>k<21602?1:2));
     const j=times.indexOf(21602);
     assert.notEqual(v.cameras[j-1].hash,v.cameras[j].hash,'same texture after switch');
-    eq(times.filter(k=>k>21722),locker?[32161,32221]:[]);
+    eq(times.filter(k=>k>21722),late??(locker?[32161,32221]:[]));
   }
   return {times,cameras,faces,readbacks:hash(v.cameras.map(c=>[c.step,c.lit,c.hash]))};
 }

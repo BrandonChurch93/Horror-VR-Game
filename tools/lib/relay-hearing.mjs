@@ -27,7 +27,7 @@ function onEdge(c){
     return ends(node,[to,WT[i],Math.min(WT[i],budget)]);
   assert.fail('edge missing from map');
 }
-function range(c,p){
+export function range(c,p){
   const a=onEdge(c),b=ends(p.node,p.hop),air=Math.hypot(c.px-p.px,c.py-p.py);
   if(a.length===2&&b.length===2&&a.every(([i])=>b.some(([j])=>i===j)))return air;
   return Math.max(air,Math.min(...a.flatMap(([i,r])=>b.map(([j,s])=>r+s+sim.dist(i,j)))));
@@ -121,7 +121,7 @@ function recording(m,gpu){
 // unit vector differently. Do not round any noise, distance, pose,
 // callback time or rule result. The same bound is used by the independent
 // game replay. Keep all deltas, prove every remaining field exactly.
-function pair(m,u,v){
+export function pair(m,u,v){
   eq(u.length,v.length);
   const diffs=[];
   for(const [i,b] of v.entries()){

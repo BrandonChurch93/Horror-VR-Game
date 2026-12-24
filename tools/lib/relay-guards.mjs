@@ -1,6 +1,7 @@
 // R659. Independent audit of live left/right colour, the submitted
 // security surfaces and Listener signal. Use --glass for R660's second
-// client, interrupted lift, grip and Statue. Do not use the original decoder,
+// client, interrupted lift, grip and Statue or --portico for R661's
+// three chases, door, key and lights. Do not use the original decoder,
 // visibility tests or planar homography. No browser, no game mutations.
 import {Matrix4} from 'three';
 import assert from 'node:assert/strict';
@@ -9,10 +10,10 @@ import {gunzipSync} from 'node:zlib';
 import sharp from 'sharp';
 import {hash,sha} from './listener-walk.mjs';
 
-const eq=assert.deepStrictEqual,glass=process.argv[2]==='--glass';
-eq(process.argv.slice(2),glass?['--glass']:[]);
-const w='out/work/',dir=w+(glass?'glass507':'relay506')+'-cloud/';
-const book=JSON.parse(read(w+(glass?'pixels507':'pixels506')+'.json')),stamp=read(dir+'receipt.json'),receipt=JSON.parse(stamp);
+const eq=assert.deepStrictEqual,glass=process.argv[2]==='--glass',portico=process.argv[2]==='--portico';
+eq(process.argv.slice(2),portico?['--portico']:glass?['--glass']:[]);
+const w='out/work/',dir=w+(portico?'portico508':glass?'glass507':'relay506')+'-cloud/';
+const book=JSON.parse(read(w+(portico?'pixels508':glass?'pixels507':'pixels506')+'.json')),stamp=read(dir+'receipt.json'),receipt=JSON.parse(stamp);
 eq([receipt.ok,receipt.errors,sha(stamp)],[true,[],book.receipt]);
 const n=640,clip=[0,1],f=x=>+x.toFixed(6);
 sharp.cache(false);sharp.concurrency(1);
@@ -33,11 +34,17 @@ function identify(v,s,row){
   const dropping=glass&&k>17821&&k<=17837;
   eq([row.nightClock,row.tablet,row.outage,row.cam,row.signal,row.position],
      [r.nightClock,g.tablet||dropping,r.outage,g.cam,r.signal?.set??null,[f(g.x),f(g.z)]]);
-  if(glass){
+  if(glass||portico){
     eq([row.pressed,row.statue,row.hidden,row.tablet],[g.tablet,r.actors[0].mode,g.hidden,s.draw.drawn]);
     const over=g.phase==='hidden'&&g.hidden===3&&row.tablet&&!v.mode.startsWith('old');
     if(s.draw.stack)eq(s.draw.stack,[0,1,1,2,1].map(j=>over?[997.25+j/4,true,0]:[1000+j,false,1]));
     else assert(!over);
+  }
+  if(portico&&s.actor!==undefined){
+    const actor=r.actors[s.actor];
+    eq([row.actor,row.action,row.room,row.led,row.fixed],
+      [actor.id,actor.mode,r.player.room,r.lampCase?.set??null,r.alerts[2]?.fixedAt??null]);
+    if(r.lampCase)eq(r.lampCase.set,r.lampCase.colour);
   }
   if(row.tablet){
     const printed=dropping?v.log.find(t=>t.game.steps===17821):r;
@@ -49,7 +56,10 @@ function identify(v,s,row){
       eq(calls.filter(s=>['picture','card'].includes(s)),[row.face]);
     }
   }
-  if(r.phase==='caught'){
+  if(portico&&r.phase==='caught'&&v.mode!=='short'){
+    eq([r.result.caughtBy,r.result.jobs,r.result.jobsFixed,r.result.faultsAtEnd,r.result.win],
+       [v.mode==='quiet'?'statue':'listener',['J4','J11','J7'],2,['J7'],false]);
+  }else if(r.phase==='caught'){
     const pending=v.mode==='trolley'?['J11']:[];
     eq([r.result.caughtBy,r.result.jobs,r.result.jobsFixed,r.result.faultsAtEnd,r.result.win],
        v.mode==='short'?['statue',['J4','J11'],2,[],false]:['listener',['J4',...pending],1,pending,false]);
@@ -177,7 +187,36 @@ function support(a,b,c,d,reported,letters=false){
   eq(reported,{drawn:actual.size,possible:reference.size,lost,gained,altered,...details});
   return reported;
 }
+// The case marks sit on the negative-x front. Intersect the actual
+// pixel-centre rays with that plane in world coordinates. This avoids
+// the forward projection, bounds and homography in the first reader.
+function marks(s,e,b,d){
+  const eye=s.draw.eyes[e],m=matrix(eye.view).multiply(matrix(eye.proj).invert()).elements;
+  const marks=[['tell',23.545,.06],['lens',22.88,.015]];
+  const out=marks.map(()=>({pixels:0,red:0,green:0,ink:0}));
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const X=(2*x+1)/n-1,Y=1-(2*y+1)/n;
+    const Z=((59.2-.012)*(m[3]*X+m[7]*Y+m[15])-(m[0]*X+m[4]*Y+m[12]))/(m[8]-(59.2-.012)*m[11]);
+    if(Z< -1||Z>1)continue;
+    const w=m[3]*X+m[7]*Y+m[11]*Z+m[15];
+    if(w<=0||Math.abs((m[1]*X+m[5]*Y+m[9]*Z+m[13])/w-1.25)>.025)continue;
+    const z=(m[2]*X+m[6]*Y+m[10]*Z+m[14])/w;
+    for(let j=0;j<marks.length;j++){
+      const [,centre,half]=marks[j];
+      if(Math.abs(z-centre)>half)continue;
+      const i=(y*n+x)*3,t=out[j],a=b.live;
+      t.pixels++;
+      if(a[i]-a[i+1]>12&&a[i]-a[i+2]>12)t.red++;
+      if(a[i+1]-a[i]>12&&a[i+1]-a[i+2]>12)t.green++;
+      if(b.bare&&diff(a,b.bare,i))t.ink++;
+    }
+  }
+  eq(out,[d.tell,d.lens]);return out;
+}
 const checks=[],rejects=[],hold=new Map(),decoded=new Set();
+const picks=['miss:32503:0','dash:32386:0','quiet:34666:22','early:39466:85','dash:32791:0',
+  'secure:41025:0','secure:41026:0','secure:41103:0','secure:41149:0','locker:32221:0'];
+let cases=0;
 let count=0,tablet=0,figures=0,black=0,frames=0,statues=0,handles=0;
 for(const {label} of receipt.passes){
   const v=JSON.parse(gunzipSync(source(label+'/visit.json.gz')));
@@ -205,28 +244,46 @@ for(const {label} of receipt.passes){
         for(const k in body)eq(d.statue[k],body[k],[q.m,q.k,q.age,e,k].join(':'));
         digests.push(body);
       }
+      if(b.pursuer){
+        const body=pixels(b.held,b.pursuer,s.head[e]);
+        for(const k in body)eq(d.body[k],body[k],[q.m,q.k,q.age,e,k].join(':'));
+        digests.push(body);
+      }
+      if(b.door){
+        assert(portico&&b.key);
+        for(const [name,key] of [['door','bareDoor'],['key','bareKey']]){
+          const {strong,plainStrong,...fields}=d[name],a=b.bare??b.live,c=b[key]??b[name];
+          digests.push(support(b.live,b[name],a,c,fields));
+          eq([pixels(b.live,b[name],[]).strong,pixels(a,c,[]).strong],[strong,plainStrong]);
+        }
+        digests.push(marks(s,e,b,d));
+      }
       if(b.noHandle){
         digests.push(support(b.live,b.noHandle,b.noTablet,b.emptyHandle,d.edge));
         digests.push(support(b.live,b.bare,b.noTablet,b.clear,d.prompt,true));
       }
       if(q.tablet){
-        if(label!=='locker')eq(!q.same,['restart','oldRestart'].includes(label)&&[21601,21661].includes(q.k));
+        if(label!=='locker'&&!portico)eq(!q.same,['restart','oldRestart'].includes(label)&&[21601,21661].includes(q.k));
         for(const key of ['face','strip','tiles'])
           digests.push(recount(s.draw,d[key].parts,e,key==='face'?q.face:key,b));
       }
       if(q.black||q.dark===1)assert(eyes[e].every(c=>!c));
       seen.push(digests);
     }
-    if(q.tablet)tablet++;if(layers.enemy)figures++;if(q.black||q.dark===1)black++;
+    if(q.tablet)tablet++;if(layers.enemy||layers.pursuer)figures++;if(q.black||q.dark===1)black++;
+    if(layers.door)cases++;
     if(layers.statue)statues++;if(layers.noHandle)handles++;
     checks.push([q.m,q.k,q.age,seen]);
     const key=[q.m,q.k,q.age].join(':');
-    if(['restart:17761:0','restart:17955:0','restart:21601:0','restart:21661:0','shallow:21601:0',
+    if(portico?picks.includes(key):['restart:17761:0','restart:17955:0','restart:21601:0','restart:21661:0','shallow:21601:0',
         'sprint:9631:0','sprint:9631:22','trolley:20596:85','motion:17837:0','locker:32221:0','short:26656:6'].includes(key))
       hold.set(key,{q,s,v,live:layers.live,eyes});
   }
 }
-eq([count,book.views.length,tablet,figures,hold.size,statues,handles],
+// Fourteen late tablet views plus the initial graphics calibration.
+if(portico)eq([count,book.views.length,tablet,figures,hold.size,statues,handles,cases],
+  [195,195,15,138,picks.length,40,0,15]);
+else eq([count,book.views.length,tablet,figures,hold.size,statues,handles],
   glass?[204,204,43,29,11,40,30]:[83,83,9,29,8,0,0]);
 eq([decoded.size,frames],[book.totals.files-book.totals.logs,book.totals.frames]);
 function reject(name,id,change){
@@ -234,7 +291,27 @@ function reject(name,id,change){
   change(row);
   assert.throws(()=>identify(v,s,row),{code:'ERR_ASSERTION'},name);rejects.push(name);
 }
-const dark='restart:17761:0',hit='restart:21601:0',miss='shallow:21601:0';
+const hit=portico?'secure:41103:0':'restart:21601:0';
+if(portico){
+  reject('wrong time','locker:32221:0',r=>r.nightClock='5:42 AM');
+  reject('missing case alarm','locker:32221:0',r=>r.strip.pop());
+  reject('short push counted as free','miss:32503:0',r=>r.cover='free');
+  reject('exit blackout lost','dash:32386:0',r=>r.dark=0);
+  reject('wrong pursuer','dash:32791:0',r=>r.actor='statue');
+  reject('lunge called contact','quiet:34666:22',r=>r.age=0);
+  reject('lost cut','early:39466:85',r=>r.black=false);
+  reject('green on red','secure:41025:0',r=>r.led='#30d060');
+  reject('third alarm open','secure:41026:0',r=>r.fixed=-1);
+  reject('stale camera',hit,r=>r.cam=0);
+  reject('no all-clear',hit,r=>r.strip.pop());
+  reject('moved guard',hit,r=>r.position[1]+=.25);
+  reject('free called dawn','secure:41149:0',r=>r.phase='dawn');
+  const {s,eyes,q}=hold.get('secure:41026:0'),a=structuredClone(q.eyes[0]);
+  a.lens.green++;assert.throws(()=>marks(s,0,{live:eyes[0]},a),assert.AssertionError);
+  rejects.push('invented signal');
+  console.log('Independent comparisons',statues,'Statue poses',cases,'case pairs');
+}else{
+const dark='restart:17761:0',miss='shallow:21601:0';
 reject('blank treated as live feed',dark,r=>r.face='picture');
 reject('wrong clock',dark,r=>r.nightClock='2:29 AM');
 reject('no warning',dark,r=>r.strip.pop());
@@ -252,6 +329,7 @@ if(glass){
   reject('false third repair','locker:32221:0',r=>r.strip[1]='Nothing broken right now.');
   reject('wrong creature state','short:26656:6',r=>r.statue='absent');
   console.log('Independent comparisons',statues,'Statue poses',handles,'handle pairs');
+}
 }
 const t=hold.get(hit);assert(!t.eyes[0].equals(t.eyes[1]));
 assert.throws(()=>match(t.q,t.live,[t.eyes[1],t.eyes[0]]),{code:'ERR_ASSERTION'});

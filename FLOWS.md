@@ -12405,3 +12405,29 @@ node tools/lib/glass-stills.mjs read
 ```
 
 The [paired replay](tools/lib/glass-check.mjs) checks the body, night events, camera updates and control inputs. The [eye measurements](tools/lib/glass-eyes.mjs) isolate the clock, location, grip and prompt. The [second reader](tools/lib/relay-guards.mjs) reconstructs the two eyes separately and challenges the saved labels. See [the recorded limits](kit/mail/lead-1125-glass.md#what-the-player-could-see) before using a catch in a trailer.
+
+## From the office locker to the Antiquities case
+
+Use the [R661 controller schedules](tools/lib/portico-live.mjs) on night 1180. Start each attempt with a fresh title. No save, forced camera, set position, fault injection, directed patrol or change to the rules. The [door and key](tools/lib/portico-route.mjs) use the real glove poses. The extra draws measure what is on screen and never feed an input to the game.
+
+### Check the hiding place
+
+1. Follow [the office locker route](#read-the-outage-in-hiding-and-reach-the-office-locker). Preserve the 199 mm pull that ends in a Statue catch and the separate 201 mm pull that reaches cover. Check both eyes and keep the Statue patrol at step 26835.
+2. In the longer branch, check Camera 2 in the locker at 32161 and 32221. Expect “4:28 AM” and “Broken: Open case (Antiquities)”. Lower the tablet. The first 937 packets to 32282 have to agree with the earlier locker recording. This is not a safe point to load from.
+3. On the immediate exits take the left grip at 32313. Push to 149 mm and hold through 32343. In the miss, stop there. Release and try the stick. The guard is still inside at 32503.
+4. In the other branch continue to 151 mm at 32344 and release at 32347. Require one exit request, the ordinary fade and slide, first free step at 32401, and a sneak into the office aisle by 32503. For the two delayed departures add the entire wait in the locker before the reach. Do not shift an event on the night clock.
+
+### Compare the crossings
+
+- Sprint: after the first quiet steps, click the left stick and run. Check the Listener hunt and the Lobby catch separately. Use the distance before the Listener moves when testing which footstep it heard.
+- Sneak: follow the same turns around the settee and into Paintings. Check the Statue catch. Do not use a later view of the lunge as the view before contact.
+- Wait another 74 seconds, then sneak: retain the Listener catch in Paintings. For all three catches check the onset, the later views and black at age 85. The night clock stops at contact; the catch has its own timer.
+- Wait another 78 seconds, then sneak: follow the stick around the partition and through the arch to the case. Check the whole 56 m walk after leaving the locker. The difference from the previous attempt is four seconds spent in cover, not extra speed. This is one specific night, not a general escape rule.
+
+### Finish by hand
+
+1. Turn the flashlight on at 40774. Take the door at 40831 and trace its arc through 40920. Release the grip and move it to the key. The job is still incomplete. There must be no repair sound at 40935.
+2. Take the key at 40936. Turn the left wrist a quarter turn. Check the actual red and green signal and the job state separately: 2.75 seconds credited at 41025, three and green at 41026. Count six door work cues and five key work cues, then one completion cue in place of a work cue.
+3. Check Camera 2 at 41073 and 41103. It should say “Nothing broken right now.” at 5:42 AM. Lower it and keep the free step at 41149. That is not dawn.
+
+Reopen the matching build and recordings as described in the [playtest record](kit/mail/lead-1126-portico.md#replaying-the-test). Read the unmodified moving views before the comparison layers. Check the [hearing test](tools/lib/portico-hearing.mjs) and [second eye reader](tools/lib/relay-guards.mjs) independently. The [last stretch](tools/lib/portico-after.mjs) is a rules-only test, not another recording.

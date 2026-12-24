@@ -70,7 +70,7 @@ export async function sample(p,s,r,b){
   const same=b.live.equals(b.held);
   // A late exposure in the locker can also cross the limiter in a held
   // comparison. Verify it on the actual shutter log, not on the button.
-  if(!(p.glass&&m==='locker'&&k>32160&&d.drawn)){
+  if(!((p.glass&&m==='locker'||p.portico)&&k>32160&&d.drawn)){
     eq(!same,m==='restart'&&[21601,21661].includes(k),id+' feed redraw');
     if(!same)eq([d.drawn,!!d.board,r.outage],[true,false,false]);
   }else if(!same)eq([d.drawn,r.outage],[true,false]);

@@ -15,10 +15,10 @@ const reached=['shallow','restart'];
 const red='#ff2a1a',dim='#400000',green='#30d060';
 eq([per,hz,rules.dt,XR.fix.in,hz*XR.dark.cut],[15,60,.25,.006,18]);
 
-export function callbacks(v,ref){
-  const success=['restart','short','locker'].includes(v.mode),last=v.log.at(-1);
+export function callbacks(v,ref,caseSteps=null){
+  const success=caseSteps!==null||['restart','short','locker'].includes(v.mode),last=v.log.at(-1);
   eq([v.beats.length,ref.beats.length],[1,1].map(()=>Math.ceil(last.game.steps/per)));
-  let valve=0,restart=0;
+  let valve=0,restart=0,work=0;
   for(const [i,b] of v.beats.entries()){
     const {t,mode,at,guard,hidden,entering,dist,heard}=b.witness;
     const {step,rule,phase,input,sounds,events,jobs}=b;
@@ -40,11 +40,16 @@ export function callbacks(v,ref){
       step>=3105&&step<7515?[1,5]:[],down],key);
     const active=step<3105?[]:[['J4',step<7515?-1:125.25]];
     if(step>=16830)active.push(['J11',fixed?358.25:-1]);
-    if(step>=31020)active.push(['J7',-1]);
-    eq([jobs,b.progress],[active,active.map(([id])=>[id,id==='J4'?valve:id==='J11'?restart:0])],key);
+    if(caseSteps!==null){
+      eq(input.fix===2,caseSteps.includes(step),key+' case');
+      if(input.fix===2)work+=rules.dt;
+    }
+    if(step>=31020)active.push(['J7',work===3?caseSteps.at(-1)/hz:-1]);
+    eq([jobs,b.progress],[active,active.map(([id])=>[id,id==='J4'?valve:id==='J11'?restart:work])],key);
   }
   eq([valve,restart],[6,success?8:0]);
-  return {valve,restart};
+  if(caseSteps!==null)eq(work,caseSteps.length*rules.dt);
+  return {valve,restart,...(caseSteps!==null?{work}:{})};
 }
 
 export function poses(v,ref){
