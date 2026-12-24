@@ -11672,3 +11672,37 @@ These offline commands use the saved pass490-base-aisle and pass490-trial-aisle 
 The [motion check](tools/lib/pass-pair.mjs) verifies every recorded state, not just saved pictures. Test each posed triangle at the guard's line, separately against the [guard square](tools/lib/pass-interval.mjs), and against the [actual hall, rack and gauntlet surfaces](tools/lib/pass-room.mjs). The optional diagnose-A flag is a negative test: it requires the normal room check to fail and the exact new contacts to recur. It cannot approve the trial. Keep truncated software samples separate from the 731 consecutive poses on the level path. Neither the three sampled root fractions nor a bounding box proves continuous clearance.
 
 The [control checks](tools/lib/pass-controls.mjs) compare six backward inputs and the single controller sample that distinguishes a short grip from a full one. Control, game and event data must match within each pair. Compare like renderers for pixel tests. Head rays test the projected shape, not visibility through objects. The normal picture and the same frame without the Listener measure its effect on each eye. A changed pixel is not a recognition test. See the [measured results](kit/mail/lead-1108-pass.md#where-to-look) before using the example.
+
+## Replay the falling halberds
+
+R644 is a change to the [picture of N15](src/game/things.js), not a change to the rules. [The old rack](kit/mail/lead-1107-rack.md#what-changed) went from upright to flat on the first impact. To see the difference, compare the two versions of the same step in [picture 1275](kit/mail/lead-1109-topple.md#pictures). Keep the [unresolved close pass](kit/mail/lead-1108-pass.md#where-to-look) separate. The detour was not included.
+
+Use the QA scripts in this records checkout and two clean game trees with their locked dependencies and the checked Film inputs. Put 3d66138f95b3646e369e3e799d1b26885cccee81 at out/work/trial489 and 03fa13168ff738a2bad1ede7984aa93237279b02 at out/work/trial491. Run against the game commits, not their records children. The [package comparison](tools/lib/topple-build.mjs) expects exactly 133 identical files plus the script and its HTML entry on each side. Keep the JSON following each Pinned package line in trial489.package and trial491.package. Expect 42a6bdefa1c013350dcd1375a74e1acba20d83bf8d6a1ab96e2384450d7c25d7 and 81730239e43f58dcb8c8e73d3d8b999eaf743883b6986a7cea4f3284f3f9f83c. Never reuse a sealed output directory for a new recording.
+
+```sh
+W=out/work
+node tools/lib/rack-build.mjs package "$W/trial489" 3d66138f95b3646e369e3e799d1b26885cccee81
+node tools/lib/topple-build.mjs package "$W/trial491" 03fa13168ff738a2bad1ede7984aa93237279b02 compare "$W/trial489"
+node tools/lib/topple-live.mjs anchor
+node tools/lib/topple-arc.mjs "$W/trial489" base
+node tools/lib/topple-arc.mjs "$W/trial491" trial
+```
+
+For a fresh run keep separate timed logs, including the complete Arc line from each successful process and its exit. The [geometry reader](tools/lib/topple-sweep.mjs) expects the monitored logs at checks491-baseArcLate.out and checks491-trialArc.out. Use the recorded versions in an existing archive. The steps below that read software or hardware recordings require those recordings. They do not submit a render.
+
+```sh
+node tools/lib/topple-sweep.mjs "$W"
+node tools/lib/topple-pair.mjs "$W" read
+node tools/lib/topple-pair.mjs "$W" compare
+node tools/lib/topple-cloud.mjs "$W/topple491-stage" "$W/topple491-cloud"
+node tools/lib/topple-proof.mjs "$W"
+node tools/lib/topple-stills.mjs read
+```
+
+The [renderer check](tools/lib/topple-arc.mjs) loads the two real props in each version. Check the first knock, a miss, a return after the cooldown, a fresh game and both shield controls. Compare the player, cue, search and story data before accepting a pose change. Verify floor support on the actual floor triangles. The room test uses adjacent swept face bounds with an allowance for curvature and floating point storage. The hand check uses posed vertices of each glove and the flashlight, not just controller positions. The margins in the [report](kit/mail/lead-1109-topple.md#clearance) apply only to the measured paths and the stated interpolation.
+
+On a fresh copy, the [recorder](tools/lib/topple-live.mjs) takes `record trial knock199back out/work/topple491-trial-knock199back` and then `record base knock199back out/work/topple491-base-knock199back`. Use one browser at a time. The [stager](tools/lib/topple-stage.mjs) takes the two game directories, old first, and a new stage directory. Preserve the exact JSON and driver bytes. The [managed probe](tools/cloud/topple_probe.py) verifies the device, a WebGL2 draw and the in-game stereo sample before the pairs; the [result reader](tools/cloud/topple_result.py) retrieves the same call. Do not submit another job to recover an existing result. Avoid comparing RGB across engines.
+
+Keep the full sweep, software and hardware console records as checks491-arcSwept.out, checks491-softwareCompare.out and checks491-gpuVerify.out respectively. The [input comparison](tools/lib/topple-proof.mjs) reopens each visit. It also checks the full sliding edge against a single floor triangle and requires that removing this triangle from the test copy breaks the support check. Of the eleven pairs, only eight test the tent. The last three inspect the settled poses or the fall. The retreat changes the controls after step 2460 and is not a chase result. The [picture reader](tools/lib/topple-stills.mjs) verifies the originals against the selected lossless frames, eye hashes, visit logs and receipt. Use `write` once before `read` only in an empty output tree.
+
+For the frozen simulator the optional table can be supplied through a private pipe in the isolated checkout. Verify the archive, navigation file and decoded bytes against the [versioned reference](tools/lib/amphora-balance.mjs) before opening a reader. In job 491 the old table353.json was absent. The recovered check used the existing nav338.br, the nav338.json receipt and all three versioned hashes, not a regenerated estimate. Never stage data/dist.u16. The comparison checks the game and frozen rules against the same distances. It does not measure how often a human will survive.
