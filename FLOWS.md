@@ -11745,3 +11745,54 @@ node "$L-stage.mjs" stage "$W/trial491" "$S" "$W/topple491-stage"
 The optional last argument to stage reuses byte-identical files. Do not overwrite them. In this recording the site seal was 16572d11a6f6fb2c8bb8d1be64049c5031320e23f69302ce88c3c29e4074d809 and the program seal 50330132639d94719577b486dbb32e57a1f043104151c45ba0cf366e9259e9c6. The [managed probe](tools/cloud/glance_probe.py) accepted these as `--pin` and `--code` on one T4. The [reader](tools/cloud/glance_result.py) accepted the same call via `--call-id`. For new work use a separate job, volume and paths, verify stop support, check the representative draw and actual renderer before expanding, retrieve the complete result once, stop the app and verify the stop. Do not resubmit this job or reuse its volume. See [cloud policy](kit/addenda/03-cloud-only.md).
 
 The [stills script](tools/lib/valve-glance-stills.mjs) accepts `write` once in a fresh output tree, then `read`. It uses the live image only. The difference images, missing-object tests and geometry checks are never substituted for player views.
+
+## Read the valve instruction while looking back
+
+MEASURED: [R646](kit/mail/lead-1111-ink.md) compares the installed game 03fa13168ff738a2bad1ede7984aa93237279b02 with a rejected local trial d50d30af26ea7ed35e692013ba307c39addd4607. Use the [same route](#look-back-at-the-storage-wheel) on seed 666. Begin at the title, take cover in the hollow tree, leave it, sneak to the side of the Storage valve, hold the rim and turn your head to look for the Listener. Do not jump to the repair or place the enemy. Use a separate run from the title for the empty cloakroom rail.
+
+At the wheel, look at the left edge of each eye at steps 7053, 7056, 7137 and 7164. Compare the same wrist turn with the left grip, right grip, and tablet raised in each hand configuration. At 7203 the right grip without the tablet clips the start of the line in the game. The trial shows the whole line but crosses the rim. The swapped tablet view is an uncut control. Check the timer, not just the texture size. At 7212 the tablet can hide the warning light. At 7242 the beam shows the wheel, warning and incoming Listener. The free turn ends with 0.8 s displayed at 7290. The catch at 7291 is not a completed repair.
+
+Keep the head still from 6990 through 7164 as the wrist turns. In each grip setup there are 59 input records in this stretch and 13 readings on the countdown. For the four pictures at 7053, 7056, 7137 and 7164, compare the top part of the lettering texture and both eye projections across time, not just against the earlier game. The first line must stay still even as the seconds below it change. The lower part of the texture must still match the three original timer images in order.
+
+### Check the warning separately
+
+At H21, try to hide at the empty rail at 441. Check the single refusal with the head turned away, once without using the tablet and once after raising the tablet at 443. With the tablet still raised at 534, the warning is off the board. At 535 the game's tablet flag is down but the tablet is still moving. The warning returns while the tablet is in view. At 536 check the picture as well as the row of nine buttons. Keep checking until the tablet disappears at 551 and the warning expires at 591.
+
+On each step from 535 to 550 subtract the draw without the warning from the live image, one eye at a time. Restore the warning and require an exact match. For an independent count, send a ray from the eye through each changed pixel centre into each submitted face. Count an intersection only within the face. Split the width of the button row into nine equal spans, from left to right. In both saved builds at 536 the counts were 2, 10, 10, 18, 27, 9, 0, 0, 0 in the left eye and 9, 10, 6, 19, 24, 31, 44, 0, 0 in the right. This is the failing control, not a target for the cloakroom fix.
+
+For a geometry-only control, project the four corners of the board in each saved eye at 535–551, 565 and 590. In a copy of its world matrix add the difference between XR.words.over.J1 and XR.words.prompt.up to element 13. Leave the angle, width, distance and eye matrices alone. Compare the greatest board y with the least y of all four tablet rectangles on steps 535–550, and with the middle of the eye. This gives only a possible clearance in a level view. Do not replace the played test or decide by the bounding rectangles alone.
+
+### Verify the two saved games
+
+These commands require the retained test inputs and readbacks under out/work, not just a fresh checkout. They do not start a GPU, generate a new night, modify either original result or compare different renderers. Preserve the linked site and image files. Run the [acceptance test](tools/lib/valve-ink-evidence.mjs) last.
+
+```sh
+W=out/work
+L=tools/lib/valve-ink
+node "$L-run.mjs" check "$W" tablet
+node "$L-run.mjs" verify "$W"
+node "$L-rim.mjs" "$W" --replay
+node "$L-stills.mjs" read
+node "$L-evidence.mjs" "$W"
+```
+
+The final command must exit 1 with “new obstruction” on this retained pair. An unrelated error is not a reproduction. The reader checks matching plays and original clipping, then compares both textures, each eye and diagnostic draws without words, wheel or Listener. It rejects countdown changes, new occlusions, camera overlap, overspill and a different game outcome. To save a report, supply a new, unused path as its second argument. It writes the measurements before asserting that the fault list is empty.
+
+The separate [rim diagnostic](tools/lib/valve-ink-rim.mjs) with --replay verifies that the saved rejection is reproducible. Expect “Result seal 79e49194378fd3af55b20b8b2790753f13237507a136a8b1b7ed82f2f000c0fb” and “REJECT VR 551”. It compares the wheel with and without lettering at 7203. The independent mask is the difference of the two unlettered draws with the rim present and absent. Intersect this with the changed live pixels. Expect 21 in the right eye on each of left, tablet and right, none in the left eye. The six flags count each overlap twice. A 16× detail is in [picture 1282](deliver/Horror%20VR%20Game%20-%201282%20-%20Where%20the%20instruction%20crosses%20the%20wheel%20in%20the%20rejected%20VR%20trial%20-%201280x2100.jpg). This diagnostic never substitutes for the product check.
+
+To test the space remaining in the right eye, project the original first-line sample centres at integer shifts 0–96 through the recorded board and eye matrices. Check the screen bounds and the same unlettered rim mask. Repeat including every non-transparent outline texel. In this projection the bright fill alone fits at 66–77. The full stroke first clears the edge at 74 and last clears the rim at 70. No tested offset clears both. Do not treat the geometric sweep as a render.
+
+### Rebuild the comparison
+
+The [negative fixture](tools/lib/valve-ink.fixture.patch) is the original three-file diff, SHA-256 64621f1b272f9a269f2857c045396ec62c41857f0718cd18f890020913ada11b. It is not installed. For a source-only inspection, use git apply --check --unidiff-zero against base 294dc77c50960d633548d06da34b3a87813a8273, never apply it in the playable checkout. The exact package check needs the local trial history preserved in out/work/ink493.bundle (54dbae3ee4fe6bb84f7933a17dd2250592a915e11950af0a4a1552584e295e37); the rejected commits were not pushed. The [compiler](tools/lib/valve-ink-build.mjs) checks the [owner and merge identities](tools/lib/valve-ink-id.mjs), the older package, the entry script and 133 unchanged files.
+
+The original run used clean trees under out/work/trial491 and out/work/trial493, with identical dependencies. The Pinned package JSON for trial493.package must give d574dec8866c691a71fd41192285a21277f7672da2a56ee0a280c3a3b5c96c13. The software route requires an active single xrGlance job with free-space and timeout checks. Stage and software outputs must not already exist. The following are the original commands, not an instruction to resubmit this job.
+
+```sh
+node "$L-build.mjs" package "$W/trial493" d50d30af26ea7ed35e692013ba307c39addd4607 compare "$W/trial491"
+node "$L-run.mjs" software "$W" tablet:7053:7056:7137:7164:7167:7197:7203:7212:7242:7290
+node "$L-run.mjs" check "$W" tablet
+node "$L-run.mjs" stage "$W"
+```
+
+Original site seal 5b514da1d68e9c343a21c9b8c02d4cae040baf84ec59e2aa899dc4c9d987219b. The driver and all 13 input programs matched the prior stage; program seal 50330132639d94719577b486dbb32e57a1f043104151c45ba0cf366e9259e9c6. The [managed launcher](tools/cloud/glance_probe.py) selected ink493 with HORROR_XR_CHECK, checked the target game, package, site and program seals, and submitted one bounded T4 job. The [result reader](tools/cloud/glance_result.py) used the existing call ID with its trial setting. The app was stopped. Keep the [cloud policy](kit/addenda/03-cloud-only.md). Use new paths and a separate volume for any future job, never replay this submission. No public endpoint, sound generation, personal-machine render or Quest performance claim.

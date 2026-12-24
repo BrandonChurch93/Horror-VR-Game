@@ -10,9 +10,10 @@ app = modal.App("wait-horror-vr-glance")
 
 
 @app.local_entrypoint()
-def main(call_id: str, timeout: int = 585):
-    folder = Path("out/work/glance492-cloud")
-    stage = Path("out/work/glance492-stage")
+def main(call_id: str, timeout: int = 585, trial: bool = False):
+    run = "ink493" if trial else "glance492"
+    folder = Path("out/work") / (run + "-cloud")
+    stage = Path("out/work") / (run + "-stage")
     assert not folder.exists() and not folder.is_symlink()
     ident = json.loads((stage / "site.json").read_bytes())["game"]["summary"]["game"]
     try:
@@ -25,21 +26,31 @@ def main(call_id: str, timeout: int = 585):
     sha = lambda b: hashlib.sha256(b).hexdigest()
     root = ident
     assert report["game"] == ident and report["receipt"] == f"/{root}/receipt.json"
-    assert report["volume"] == "horror-vr-glance-492"
+    assert report["volume"] == ("horror-vr-ink-493" if trial else "horror-vr-glance-492")
     assert report["stage"] == sha((stage / "site.json").read_bytes())
     assert report["programs"] == sha((stage / "tests.json").read_bytes())
     assert sorted(files) == report["returned"] and set(files) <= set(report["entries"])
-    total, first = 0, {}
+    # Do not store a second physical copy of an unchanged, lossless witness.
+    # Compare the returned bytes before linking, and read every result back.
+    # Neither tree is opened for writing except when creating a new file.
+    stock = folder.with_name("glance492-cloud")
+    total, first, reused = 0, {}, {}
     names = r"[A-Za-z]+/(visit\.json\.gz|step-[0-9]+-[a-zA-Z]+\.webp)"
     assert set(files) == set(report["entries"])
     for k, b in files.items():
         assert re.fullmatch(names, k) and report["entries"][k] == [len(b), sha(b)]
         if sha(b) not in first:
             first[sha(b)] = k
-            total += (len(b) + 4095) // 4096 * 4096
+            prior = stock / k
+            if (trial and k.endswith(".webp") and prior.is_file()
+                    and prior.resolve() == prior.absolute() and prior.read_bytes() == b):
+                reused[k] = prior
+            else:
+                total += (len(b) + 4095) // 4096 * 4096
         else:
             assert files[first[sha(b)]] == b
     print("Receipt", call_id, report["volume"], report["receipt"], sha(raw), len(files), total, flush=True)
+    print("Existing identical images", len(reused), flush=True)
     print("Card", report.get("host"), report.get("test"), report.get("browser"), flush=True)
     for t in report["passes"]:
         print("Pair", t["label"], t["step"], t["packets"], t["rgb"], t["seconds"], flush=True)
@@ -53,7 +64,9 @@ def main(call_id: str, timeout: int = 585):
         path = folder / k
         path.parent.mkdir(exist_ok=True)
         orig = first[sha(b)]
-        if orig == k:
+        if k in reused:
+            path.hardlink_to(reused[k])
+        elif orig == k:
             with path.open("xb") as f:
                 f.write(b)
         else:

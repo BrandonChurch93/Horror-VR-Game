@@ -1,0 +1,64 @@
+diff --git a/src/xr/index.js b/src/xr/index.js
+--- a/src/xr/index.js
++++ b/src/xr/index.js
+@@ -348 +348 @@
+-      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
++      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null, eyes: XR.words.slide?.[aboutNow] ? eyesNow() : null });
+@@ -442,0 +443,3 @@
++  // (R646) the eyes for words.slide: each one's matrix from the world to its picture (as tabletDock's see), none out of VR
++  const _ev = new THREE.Matrix4(), _ep = [new THREE.Matrix4(), new THREE.Matrix4()];
++  function eyesNow() { const cams = session.presenting ? renderer.xr.getCamera().cameras : []; return cams.slice(0, 2).map((c, i) => _ep[i].multiplyMatrices(c.projectionMatrix, _ev.multiplyMatrices(session.rig.matrixWorld, c.matrix).invert())); }
+diff --git a/src/xr/numbers.js b/src/xr/numbers.js
+--- a/src/xr/numbers.js
++++ b/src/xr/numbers.js
+@@ -486,0 +487,3 @@
++    // (R646, the lead, Dec 23; a trial) slide: while the prompt is about this fault (the game's own code of what is in front of the hand) and stands in more than one row, a row over the last one is drawn to the side inside its board, inward, where its end would else be past `inside` of an eye's picture (1 is its edge): as many texels of the board's 1,024 as that asks, to the next `step`, no more than `most`, its far end no nearer than `rim` to the board's edge. The last row, with the seconds left, is never moved; the board is not moved and nothing is drawn smaller. With no end out the drawing is as before.
++    // At the Storage wheel the upper row lost its first letters at the left edge of the right eye (the lead's visits, seed 666, steps 7,053, 7,137 and 7,203: 11.7 and 14.3 of 320 px out; by the lead's measure 90 texels bring them 7.1 and 5.0 px inside). Off: slide: null
++    slide: { J4: { inside: 0.97, most: 96, step: 8, rim: 16 } },
+diff --git a/src/xr/words.js b/src/xr/words.js
+--- a/src/xr/words.js
++++ b/src/xr/words.js
+@@ -63,3 +63,5 @@
+-    if (!back) { g.lineWidth = Math.max(4, r.px * 0.18); g.strokeStyle = 'rgba(0, 0, 0, 0.85)'; g.lineJoin = 'round'; g.strokeText(r.t, W / 2, y); }
+-    g.fillStyle = r.dim ? 'rgba(190, 186, 174, 0.8)' : '#e9e5d8';
+-    g.fillText(r.t, W / 2, y);
++    // (R646) where the row's ink lies across the drawing with no slide (x0, x1) and down it (y), for slide(); a row over the last one is drawn board.shift texels to the side (0 or none: the drawing as ever)
++    const m = g.measureText(r.t), x = W / 2 + (r === rows.at(-1) ? 0 : board.shift ?? 0); r.y = y; r.x0 = W / 2 - (m.actualBoundingBoxLeft ?? m.width / 2); r.x1 = W / 2 + (m.actualBoundingBoxRight ?? m.width / 2);
++    if (!back) { g.lineWidth = Math.max(4, r.px * 0.18); g.strokeStyle = 'rgba(0, 0, 0, 0.85)'; g.lineJoin = 'round'; g.strokeText(r.t, x, y); }
++    g.fillStyle = r.dim ? 'rgba(190, 186, 174, 0.8)' : '#e9e5d8';
++    g.fillText(r.t, x, y);
+@@ -69 +71 @@
+-  board.fits = total <= room; board.small = k;
++  board.fits = total <= room; board.small = k; board.rows = rows;
+@@ -209,0 +212,21 @@
++  // (R646) How far the rows over the last one are drawn to the side (texels of the drawing; over 0 is to its right), for W.slide: where the left end of such a row would be past S.inside of an eye's picture (1 is its edge) it goes right, where the right end would, left: as far as that asks, to the next S.step, no further than S.most, the row's far end no nearer than S.rim to the drawing's edge. 0 with one row, with no end out, and with both out. The last row (the seconds left) never moves, nor does the board. eyes: for each eye, the matrix from the world to its picture (index.js, eyesNow)
++  const _sp = new THREE.Vector4();
++  function slide(board, eyes, S) {
++    const rows = board.rows ?? [], cw = board.canvas.width, ch = board.canvas.height, { width, height } = board.mesh.geometry.parameters;
++    if (rows.length < 2) return 0;
++    board.mesh.updateMatrixWorld();
++    let right = 0, left = 0, roomR = S.most, roomL = S.most;
++    for (const r of rows.slice(0, -1)) {
++      roomR = Math.min(roomR, cw - S.rim - r.x1); roomL = Math.min(roomL, r.x0 - S.rim);
++      for (const m of eyes) for (const y of [r.y, r.y + r.px]) {
++        // S.inside times the depth, more or less the place across: under 0 is out on that side, and it is a straight line in x
++        const f = (x, s) => { _sp.set((x / cw - 0.5) * width, (0.5 - y / ch) * height, 0, 1).applyMatrix4(board.mesh.matrixWorld).applyMatrix4(m); return S.inside * _sp.w + s * _sp.x; };
++        const a = f(r.x0, 1), b = f(r.x0 + 1, 1) - a, c = f(r.x1, -1), d = f(r.x1 - 1, -1) - c;
++        if (a < 0 && b > 0) right = Math.max(right, -a / b);
++        if (c < 0 && d > 0) left = Math.max(left, -c / d);
++      }
++    }
++    if (right > 0 && left > 0) return 0;
++    const by = (n, room) => Math.max(0, Math.min(Math.ceil(n / S.step) * S.step, room));
++    return right > 0 ? by(right, roomR) : left > 0 ? -by(left, roomL) : 0;
++  }
+@@ -223 +246 @@
+-    board.key = text;
++    board.key = text; board.lines = lines;
+@@ -231 +254 @@
+-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null }) {
++  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, eyes = null }) {
+@@ -251,0 +275,3 @@
++    // (R646) W.slide: the rows over the last one go to the side inside the drawing where their end would else be out of an eye's picture; the drawing is done again only when that changes, and is as ever at 0
++    const sl = W.slide?.[about], to = sl && eyes?.length && !shell && small.mesh.visible ? slide(small, eyes, sl) : 0;
++    if (to !== (small.shift ?? 0)) { small.shift = to; if (small.mesh.visible && small.lines) draw(small, small.lines, { back: false }); }

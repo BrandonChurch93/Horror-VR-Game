@@ -19,11 +19,11 @@ eq([job.secs,job.loud,hz,per,rules.dt],[6,true,60,15,.25]);
 const near=(a,b,bound,label)=>assert(Number.isFinite(a)&&Math.abs(a-b)<=bound,label+': '+a+' / '+b);
 const start={phase:'title',night:0};
 
-export function observe(v,p){
+export function observe(v,p,expected={game,manifest}){
   const {log,interruption:hit,first:f,shots}=v;
   eq([v.stop,v.device,v.before,v.errors,v.failed,v.blocked],[null,'Meta Quest 3',start,[],[],[]]);
   eq([v.mode,v.eye,v.iwer,v.commands,v.query,v.program,v.summary.game,v.summary.manifest,v.script],
-     [p.mode,p.eye,driver,hash(p.rows),p.query,p.program,game,manifest,v.summary.js]);
+     [p.mode,p.eye,driver,hash(p.rows),p.query,p.program,expected.game,expected.manifest,v.summary.js]);
   eq([f.phase,f.night,f.seed,f.step,f.t,f.brain,f.player.room,f.faults,f.result],
     ['night',1,666,0,0,null,'office',[],null]);
   eq(!!hit,p.caught);eq(log.length,p.rows.length);
@@ -92,8 +92,8 @@ export function observe(v,p){
     frames:shots.reduce((a,s)=>a+s.frames.length,0),end:last.phase};
 }
 
-export async function replay(v,p,e){
-  const stats=observe(v,p),ref=(await apparatus(e))(p),last=v.log.at(-1);
+export async function replay(v,p,e,expected){
+  const stats=observe(v,p,expected),ref=(await apparatus(e))(p),last=v.log.at(-1);
   eq([ref.publicResult,ref.summary.t,ref.summary.steps,ref.frames.length],
     [last.result,last.t,last.game.steps,v.log.length-2]);
   eq(v.beats.length,ref.beats.length);eq(v.beats.length,Math.ceil(last.game.steps/per));
@@ -154,13 +154,14 @@ export async function replay(v,p,e){
 
 // Compare selected moving samples on the existing software control against
 // their own GL buffers. Do not compare GPU colours to SwiftShader colours.
-export async function control(roots){
+export async function control(roots,expected){
   const e=await engine(),samples=[];
   for(const [dir,modes] of roots)for(const mode of modes){
     const get=name=>read(join(dir,mode+'-'+name));
     const zip=get('visit.json.gz'),v=JSON.parse(gunzipSync(zip));
     assert(v.card.includes('SwiftShader'));
-    const p=schedule(mode,{marks:v.shots.map(s=>s.step)}),summary=await replay(v,p,e);
+    if(expected)eq(v.summary,expected);
+    const p=schedule(mode,{marks:v.shots.map(s=>s.step)}),summary=await replay(v,p,e,expected);
     for(const s of v.shots){
       const png=get(s.step+'.png'),f=s.frames[0],n=p.eye;
       eq(sha(png),f.png);

@@ -27,8 +27,9 @@ export async function current(root){
     [game,135,manifest,driver,manifest]);
   return b;
 }
-export async function stage(root,dest,prior){
-  const b=await current(root),site=receipt(b);
+export async function stage(root,dest,prior,build=current){
+  const b=await build(root),site=receipt(b);
+  eq(hash(site.rows),site.summary.manifest);
   dest=fresh(dest);
   const put=(name,buf,path)=>{
     const p=join(dest,name);fs.mkdirSync(dirname(p),{recursive:true});
@@ -45,20 +46,20 @@ export async function stage(root,dest,prior){
     put('site/'+k,f.b,prior&&join(prior,prefix+k));
   }
   put('iwer.js',b.iwer,prior&&join(prior,'iwer.js'));
-  const write=(k,v)=>put(k,Buffer.from(JSON.stringify(v)+'\n'));
+  const write=(k,v)=>put(k,Buffer.from(JSON.stringify(v)+'\n'),k==='tests.json'&&prior&&join(prior,k));
   const a=write('site.json',{game:site}),p=plans(),c=write('tests.json',p);
   b.site.clean();
-  console.log('Staged',game,manifest,Object.keys(p.cases).length,'visits');
+  console.log('Staged',site.summary.game,site.summary.manifest,Object.keys(p.cases).length,'visits');
   console.log('Stage seals',a,c);
 }
 
 // Match the software browser's controller readings, listener and valve
 // progress against a rules replay before any managed submission. Not a
 // substitute for the T4 readback. Only the moving views are saved here.
-async function compare(root,dest,args){
+export async function compare(root,dest,args,build=current){
   const slot=read('out/work/slot.lock/who.txt','utf8');
   const pid=/lead pid (\d+); \d+xrGlance/.exec(slot)?.[1];assert(pid);process.kill(+pid,0);
-  const b=await current(root),{files,site,iwer,summary}=b;dest=fresh(dest);
+  const b=await build(root),{files,site,iwer,summary}=b;dest=fresh(dest);
   const srv=await serve(files,'/');
   let browser;
   try{
@@ -83,7 +84,7 @@ async function compare(root,dest,args){
         return page;
       }};
       const {page,info,errors}=await openGame(ctx,srv.url,query,{width:2*eye,height:eye});
-      eq([info.commit,info.seed,scripts.length],[game.slice(0,7),666,1]);
+      eq([info.commit,info.seed,scripts.length],[summary.game.slice(0,7),666,1]);
       const script=sha(await scripts[0].body());eq(script,summary.js);
       const fault=new Promise((_,reject)=>{
         page.once('pageerror',reject);page.once('crash',()=>reject(Error('XR page crashed')));

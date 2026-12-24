@@ -1,16 +1,22 @@
-"""R645. One sealed game. One detached call, no public endpoint or audio.
+"""R645/R646. One sealed game. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import modal
 
-app = modal.App("job-horror-vr-glance")
-name = "horror-vr-glance-492"
+# The trial uses its own mount, never the installed game's output directory.
+# Check the requested name again at both entry points before writing anything.
+run = os.environ.get("HORROR_XR_CHECK", "glance492")
+assert run in ("glance492", "ink493")
+trial = run == "ink493"
+app = modal.App("job-horror-vr-ink" if trial else "job-horror-vr-glance")
+name = "horror-vr-ink-493" if trial else "horror-vr-glance-492"
 volume = modal.Volume.from_name(name, create_if_missing=True)
-folder = Path("out/work/glance492-stage")
+folder = Path("out/work") / (run + "-stage")
 driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 
 
@@ -39,7 +45,7 @@ image = (modal.Image.from_registry("mcr.microsoft.com/playwright/python:v1.55.0-
          .apt_install("libvulkan1", "vulkan-tools", "libglvnd0", "libegl1", "libgl1",
                       "libglx0", "libgles2", "libgl1-mesa-dri", "fonts-dejavu-core")
          .pip_install("playwright==1.55.0", "Pillow==11.3.0")
-         .env({"NVIDIA_DRIVER_CAPABILITIES": "all", "TZ": "America/Boise"}))
+         .env({"NVIDIA_DRIVER_CAPABILITIES": "all", "TZ": "America/Boise", "HORROR_XR_CHECK": run}))
 if modal.is_local():
     verified((folder / "site.json").read_bytes(), folder.absolute() / "site")
     image = image.add_local_dir(folder / "site", remote_path="/game")
@@ -48,7 +54,8 @@ if modal.is_local():
 # One bounded call, with a live read before the long walks.
 @app.function(image=image, gpu="T4", cpu=2, memory=6144, timeout=585,
               max_containers=1, retries=0, allow_pickle=False, volumes={"/proof": volume})
-def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str):
+def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
+            target: str, manifest: str, selected: str):
     import base64
     import gzip
     import io
@@ -66,7 +73,8 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str):
     assert sha(seal) == pin and sha(programs) == code and sha(iwer) == driver
     doc, tests = json.loads(seal), json.loads(programs)
     ident = doc["game"]["summary"]["game"]
-    assert re.fullmatch("[a-f0-9]{40}", ident)
+    assert run == selected and ident == target and re.fullmatch("[a-f0-9]{40}", ident)
+    assert doc["game"]["summary"]["manifest"] == manifest and re.fullmatch("[a-f0-9]{64}", manifest)
     dest = Path("/proof") / ident
     dest.mkdir()
     entries, payload = {}, {}
@@ -125,8 +133,8 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str):
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        assert ident == "03fa13168ff738a2bad1ede7984aa93237279b02"
-        assert doc["game"]["summary"]["manifest"] == "81730239e43f58dcb8c8e73d3d8b999eaf743883b6986a7cea4f3284f3f9f83c"
+        assert (ident != "03fa13168ff738a2bad1ede7984aa93237279b02") == trial
+        assert (manifest != "81730239e43f58dcb8c8e73d3d8b999eaf743883b6986a7cea4f3284f3f9f83c") == trial
         assert tests["driver"] == driver and list(tests["cases"]) == cases
         listed = {}
         report["host"] = subprocess.check_output(
@@ -327,11 +335,16 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str):
 
 
 @app.local_entrypoint()
-def launch(pin: str, code: str):
+def launch(pin: str, code: str, target: str = "03fa13168ff738a2bad1ede7984aa93237279b02",
+           manifest: str = "81730239e43f58dcb8c8e73d3d8b999eaf743883b6986a7cea4f3284f3f9f83c"):
     seal = (folder / "site.json").read_bytes()
     iwer, programs = (folder / "iwer.js").read_bytes(), (folder / "tests.json").read_bytes()
     assert sha256(iwer).hexdigest() == driver and sha256(programs).hexdigest() == code
     assert sha256(seal).hexdigest() == pin
+    summary = json.loads(seal)["game"]["summary"]
+    assert target == summary["game"] and manifest == summary["manifest"]
+    assert (target != "03fa13168ff738a2bad1ede7984aa93237279b02") == trial
+    assert (manifest != "81730239e43f58dcb8c8e73d3d8b999eaf743883b6986a7cea4f3284f3f9f83c") == trial
     verified(seal, folder.absolute() / "site")
-    call = examine.spawn(seal, iwer, programs, pin, code)
+    call = examine.spawn(seal, iwer, programs, pin, code, target, manifest, run)
     print(f"Function call ID: {call.object_id}", flush=True)

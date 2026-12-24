@@ -23,14 +23,19 @@ function file(root,key){
 }
 const list=root=>readdirSync(root,{recursive:true}).filter(k=>statSync(join(root,k)).isFile()).sort();
 
-export function catalogue(stage,folder){
+export function catalogue(stage,folder,trial=null){
   const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
   const spec=plans();
   eq(sha(file(stage,'iwer.js')),driver);
   eq(sha(code),sha(JSON.stringify(spec)+'\n'));eq(Object.keys(site),['game']);
   const {rows,summary}=site.game;
+  const expected=trial??{game,tree:delivery.expectedTree,manifest};
+  if(trial){
+    assert.notEqual(trial.game,game);assert.notEqual(trial.manifest,manifest);
+    eq(summary,trial);
+  }
   eq([summary.game,summary.tree,summary.manifest,hash(rows),rows.length],
-    [game,delivery.expectedTree,manifest,manifest,135]);
+    [expected.game,expected.tree,expected.manifest,expected.manifest,135]);
   const assets=new Map();
   for(const [key,n,h] of rows){
     const buf=file(join(stage,'site'),key);eq([buf.length,sha(buf)],[n,h],key);
@@ -41,7 +46,8 @@ export function catalogue(stage,folder){
   const bytes=file(folder,'receipt.json'),receipt=sha(bytes),r=JSON.parse(bytes),t=r.test;
   console.log('Receipt',receipt,r.host,t?.name,r.active,r.line,r.error);
   eq([r.game,r.stage,r.programs,r.volume,r.receipt,r.errors,r.active,r.ok],
-    [game,sha(seal),sha(code),'horror-vr-glance-492','/'+game+'/receipt.json',[],null,true]);
+    [expected.game,sha(seal),sha(code),trial?'horror-vr-ink-493':'horror-vr-glance-492',
+     '/'+expected.game+'/receipt.json',[],null,true]);
   assert(/T4/.test(r.host)&&/NVIDIA.*T4/.test(t.name)&&t.name.includes('Vulkan'));
   assert(!/swiftshader|llvmpipe|softpipe/i.test(t.name));
   const test=Buffer.from(Array.from({length:64},(_,i)=>i%8<4?[255,0,255,255]:[0,255,0,255]).flat());
@@ -83,8 +89,8 @@ export async function decode(s,n,get){
   return b;
 }
 
-export async function verify(stage,folder,measure=null){
-  const {receipt,r,assets,summary,files,collect}=catalogue(stage,folder);
+export async function verify(stage,folder,measure=null,trial=null){
+  const {receipt,r,assets,summary,files,collect}=catalogue(stage,folder,trial);
   const visits={},stats=[],e=await engine(),views=[];
   for(const row of r.passes){
     const mode=row.label,p=managed(mode),get=k=>collect(mode+'/'+k);
@@ -92,11 +98,11 @@ export async function verify(stage,folder,measure=null){
     eq(v.summary,summary);
     eq([v.init,v.card,v.version,row.gl],[sha(init),r.test.name,r.browser,
       {renderer:r.test.name,err:0,lost:false,losses:0}]);
-    eq(row.load,{name:v.card,card:v.card,webgl2:true,commit:game.slice(0,7),
+    eq(row.load,{name:v.card,card:v.card,webgl2:true,commit:summary.game.slice(0,7),
       tier:'quest',seed:666,lost:false,losses:0,glError:0});
     for(const key of v.assets)assert(assets.has(key),key);
     for(const key of ['index.html',summary.asset,'props/rack.glb'])eq(v.assets.filter(x=>x===key).length,1,key);
-    const u=await replay(v,p,e);
+    const u=await replay(v,p,e,summary);
     eq([row.shots,row.packets,row.ticks,row.step,row.rgb],
       [u.shots,u.packets,u.callbacks,p.marks[0],v.shots[0].frames[0].rgb]);
     assert(row.seconds>0&&row.span[1]-row.span[0]>30);
