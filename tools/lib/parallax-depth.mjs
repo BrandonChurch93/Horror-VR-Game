@@ -164,7 +164,7 @@ function checkHead(eye,head,runs){
   eq(disagree,0);return pixels;
 }
 const inc=(o,name)=>o[name]=(o[name]??0)+1;
-function test(eye,j,pose,room,runs,b,metric){
+export function test(eye,j,pose,room,runs,b,metric){
   const projected=checkHead(eye,pose.head,runs);
   eq(projected,metric.body.projected);
   const figure=distances(eye,pose.faces),fixed=distances(eye,room,figure.bounds);

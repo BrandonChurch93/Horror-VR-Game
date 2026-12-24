@@ -90,7 +90,7 @@ function pose(s,r){
     offset:round(Math.hypot(x-actor.x,z-actor.z)),yaw:round(r.game.yaw),pitch:round(r.game.pitch),
     distance:round(Math.hypot(x-r.game.shownX,z-r.game.shownZ)),lens:hash(s.draw.eyes)};
 }
-async function sample(p,s,r,b){
+export async function sample(p,s,r,b){
   const q=await baseline(p,s,r,b);
   if(!s.audit)return q;
   const n=p.eye;

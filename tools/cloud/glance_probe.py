@@ -1,4 +1,4 @@
-"""R645–664. Sealed games. One detached call, no public endpoint or audio.
+"""R645–665. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -32,6 +32,7 @@ destinations = {
     "daybreak509": ("job-horror-vr-daybreak", "horror-vr-daybreak-509"),
     "folio510": ("job-horror-vr-folio", "horror-vr-folio-510"),
     "parallax511": ("job-horror-vr-parallax", "horror-vr-parallax-511"),
+    "stoop512": ("job-horror-vr-stoop", "horror-vr-stoop-512"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -44,7 +45,8 @@ relay = run == "relay506"
 glass = run == "glass507"
 portico = run == "portico508"
 folio = run == "folio510"
-parallax = run == "parallax511"
+stoop = run == "stoop512"
+parallax = run == "parallax511" or stoop
 daybreak = run == "daybreak509" or folio or parallax
 slip = run == "slip501" or veil
 impact = run == "impact500"
@@ -61,7 +63,10 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
-    if parallax:
+    if stoop:
+        assert doc["game"]["summary"]["game"] == "1e3f521ee0d002ef647d46b7a566087bfe79f9d5"
+        assert doc["game"]["summary"]["manifest"] == "e858a614af8b85a851d7ea00b49379b04dcb772956657e99b41b4a92a5f46ee3"
+    elif parallax:
         assert doc["game"]["summary"]["game"] == "d97697293451c16bdeada28d222782673ca4d8fb"
         assert doc["game"]["summary"]["manifest"] == "5c32dfb2b4ee450c700e95b31aac4d72c7849dd06f6d6d0bab9d5e7a4bb031e9"
     if portico or (daybreak and not (folio or parallax)):
