@@ -81,9 +81,12 @@ export function installXR(o) {
   let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null, hidWas = 'free', liftWas = 0, seatWas = 0;
 
   // A cut: the game has moved the body (or the whole view) by itself. The picture goes black at once and comes up again.
-  // (R653, the lead, Dec 23; a trial) cutOther: the cut as it would stand had getting in at the Cloakroom rail (H21) not held it at 1. Every other reason sets it as it sets the cut (a cut of the game, getting in elsewhere, getting out, a change of the rig's height or of the seat), and it comes up as the cut does
+  // Carry separate fades with just one entry suppressed. A cut for any other
+  // reason (including a change of height or seat) still has its full duration.
+  // Keeping the two independent also preserves a preceding cut at the other hide.
   let cutOther = 0;
-  const cutNow = () => { cut = 1; cutOther = 1; n.cuts++; };
+  let cutWithoutSheets = 0;
+  const cutNow = () => { cut = 1; cutOther = 1; cutWithoutSheets = 1; n.cuts++; };
   const source = makeSource({
     input, body, hands, fix, way,
     // a night starts (or the headset came on in the middle of one): the head stands over the body, facing the way the body faces
@@ -309,10 +312,17 @@ export function installXR(o) {
       // switches) in the first picture that finds the body `hidden`, here, before the cut of getting in is let down from 1: the picture before was black, and body.face blends nothing
       if (ph === 'night' && gb.state.phase === 'hidden' && hidWas === 'entering' && gb.hides[gb.state.hidden] && XR.hide.turn && live.stage?.hide?.turn !== false) body.face(hide.lookOut(gb.hides[gb.state.hidden]));
       if (hiding || lifted || sat) cut = 1; else cut = Math.max(0, cut - dt / XR.dark.cut);
-      // (R653) a catch that ends the getting in at the Cloakroom rail: once the night says caught (G.phase) with the body still 'entering' there (in a catch the body is not stepped), what that getting in left of the cut is let go at once, so the first picture of the catch is not black from it (the lead's replay, step 2716: the cut at 17/18, 14 of 255 in both eyes). Never before the night says so; not when the body is found hidden (R592 turns it under the cut), getting out, or at another spot; and the black of every other reason stays as it is (cutOther), a change of height or seat in that very picture too. b.dark and the game's own black (w.black) are not touched
+      // R653: an interrupted cloakroom slide no longer needs to mask the turn.
       const railIn = gb.state.phase === 'entering' && gb.hides[gb.state.hidden]?.code === 'H21';
       if ((hiding && !railIn) || lifted || sat) cutOther = 1; else cutOther = Math.max(0, cutOther - dt / XR.dark.cut);
       if (ph === 'caught' && railIn) cut = Math.min(cut, cutOther);
+      // R658: a Listener catch freezes the guard partway through H4. No
+      // turn follows. Release only the sheets' unfinished entry fade, never
+      // the body's darkness, another cut or the final black of the catch.
+      const sheetsIn = gb.state.phase === 'entering' && gb.hides[gb.state.hidden]?.code === 'H4';
+      if ((hiding && !sheetsIn) || lifted || sat) cutWithoutSheets = 1;
+      else cutWithoutSheets = Math.max(0, cutWithoutSheets - dt / XR.dark.cut);
+      if (ph === 'caught' && sheetsIn && G.caught()?.who === 'listener') cut = Math.min(cut, cutWithoutSheets);
       // Getting into a hiding spot: under the black of that cut the head is turned to where the eye looks from inside (the
       // spot's look point where the map gives one, R141; else the way out), as a person turns round getting into a cupboard.
       // The player used the spot facing it, and would else stand in there looking at its back.
