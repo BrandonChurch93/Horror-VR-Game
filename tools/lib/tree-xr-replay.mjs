@@ -100,7 +100,10 @@ export function run(api,plan,records=rooms){
     // recording that continued through the J4 repair may switch spots.
     // R659: at the end of the recorded recorder visit, the continuation
     // may assert a third hiding place. This does not generate any input.
-    const watching=k=>plan.afterRecorder===true&&k>21722?'H22':
+    // R666: after all three repairs, verify only the door of the shrine.
+    // Like the earlier locker, this selects an assertion, not a destination.
+    const watching=k=>plan.watchShrine===true&&k>41149?'H18':
+      plan.afterRecorder===true&&k>21722?'H22':
       plan.watchSheets&&k>7833?'H4':observed;
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
     const changes=[],beats=[],frames=[],uses=[],steps=[],events=[],offers=[];
@@ -129,6 +132,8 @@ export function run(api,plan,records=rooms){
           night.hideOpen[body.hides.find(a=>a.code===code).i])],[1180,'H21',0,1]);
         if(plan.afterRecorder===true)eq([plan.watchSheets,startSeed,
           night.hideOpen[body.hides.find(a=>a.code==='H22').i]],[true,1180,1]);
+        if(plan.watchShrine===true)eq([plan.watchCase,plan.afterRecorder,startSeed,
+          body.hides[17].code,night.hideOpen[17]],[true,true,1180,'H18',1]);
         session.onStep((sounds,told,s)=>{
           const c=night.C[2];eq(c.id,'listener');
           const t=night.t;

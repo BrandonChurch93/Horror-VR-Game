@@ -52,8 +52,13 @@ export function schedule(mode,options={}){
 // R664 supplies a different set of controller samples on the same
 // timeline, never an instruction to the game or to the pursuing actor.
 export function ending(p,mode,marks,options){
-  const last=marks.at(-1);
-  eq(last,points[mode].at(-1));
+  return endingAt(p,mode,marks,options,points[mode].at(-1));
+}
+// Reuse the actual catch, report and next trigger for a separately
+// specified route. The seven R662 endpoints remain mandatory above.
+export function endingAt(p,mode,marks,options,last){
+  assert(Number.isInteger(last)&&last>split&&last<=dawn);
+  eq(marks.at(-1),last);
   // witness adds the installed recorder, camera and remedy observations.
   // The ending is recorded below instead of truncating on contact.
   const a=witness(p,mode,marks,false,options),{rows}=a;

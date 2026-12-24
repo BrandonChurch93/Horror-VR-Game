@@ -78,7 +78,12 @@ export function poses(v,ref){
     near(u.fromRest??0,b.depth,1e-6,id+' pressure');
     near(u.value,b.travel,1e-6,id+' travel');
     for(const [i,t] of b.tip.entries())near(r.grasp.tip[i],t,1e-6,id+' fingertip '+i);
-    eq([r.pulses,r.last,r.edge?.held??false],[a.pulses,a.last,a.cur?.held??false],id+' grip');
+    // The shrine opens on the very last step before the rules tick.
+    // The input still has the grip for that step. The newly entering
+    // body has already suppressed the drawing of the outside handle.
+    const crossing=ref.plan?.watchShrine&&g.phase==='entering'&&g.hidden===17;
+    if(crossing)eq([r.edge,r.bar,r.inner,r.panel],[null,null,null,null],id+' drawing');
+    eq([r.pulses,r.last,(crossing?r.cur:r.edge)?.held??false],[a.pulses,a.last,a.cur?.held??false],id+' grip');
   }
   return {maxDegrees,maxDrift};
 }

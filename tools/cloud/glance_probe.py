@@ -1,4 +1,4 @@
-"""R645–665. Sealed games. One detached call, no public endpoint or audio.
+"""R645–666. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -33,6 +33,7 @@ destinations = {
     "folio510": ("job-horror-vr-folio", "horror-vr-folio-510"),
     "parallax511": ("job-horror-vr-parallax", "horror-vr-parallax-511"),
     "stoop512": ("job-horror-vr-stoop", "horror-vr-stoop-512"),
+    "shrine513": ("job-horror-vr-shrine", "horror-vr-shrine-513"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -46,8 +47,9 @@ glass = run == "glass507"
 portico = run == "portico508"
 folio = run == "folio510"
 stoop = run == "stoop512"
+shrine = run == "shrine513"
 parallax = run == "parallax511" or stoop
-daybreak = run == "daybreak509" or folio or parallax
+daybreak = run == "daybreak509" or folio or parallax or shrine
 slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
@@ -63,13 +65,13 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
-    if stoop:
+    if stoop or shrine:
         assert doc["game"]["summary"]["game"] == "1e3f521ee0d002ef647d46b7a566087bfe79f9d5"
         assert doc["game"]["summary"]["manifest"] == "e858a614af8b85a851d7ea00b49379b04dcb772956657e99b41b4a92a5f46ee3"
     elif parallax:
         assert doc["game"]["summary"]["game"] == "d97697293451c16bdeada28d222782673ca4d8fb"
         assert doc["game"]["summary"]["manifest"] == "5c32dfb2b4ee450c700e95b31aac4d72c7849dd06f6d6d0bab9d5e7a4bb031e9"
-    if portico or (daybreak and not (folio or parallax)):
+    if portico or run == "daybreak509":
         assert doc["game"]["summary"]["game"] == "da3dbcd4b1168befa57a5d65c0e06099e1c55837"
         assert doc["game"]["summary"]["manifest"] == "ad543f02a33d54e978ff9c03483a964c1e192de0e2ce54395e6a284f0da60aca"
     if relay:
@@ -243,7 +245,13 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                 assert p["eye"] == 640 and p["last"] == end and p["caught"] == (key != "bull")
                 assert p["marks"] == [41073, 41103, 41149, end-1] + [end]*(length-6) + [0, 15]
         elif daybreak:
-            if parallax:
+            if shrine:
+                assert code == "509ccb94170b8df193f78d56b868e898ac19db4fae81bd73859f25c4409d6c43"
+                cases = ["probe", "early", "miss", "save", "seen"]
+                ends = [7637, 41911, 41926, 43186, 41911]
+                assert [len(t["marks"]) for t in tests["cases"].values()] == [1, 23, 26, 45, 37]
+                assert [t["packets"] for t in tests["cases"].values()] == [319, 1388, 1403, 1624, 1522]
+            elif parallax:
                 assert code == "ef076cc974ccccbc44b6025203049b747872da5eeeb6c4d73adf0a115daad24f"
                 cases = ["probe", "hold", "sneak", "tomb", "near"]
                 ends = [7637, 42091, 41776, 41926, 42961]
@@ -255,7 +263,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
             for key, end in zip(cases, ends, strict=True):
                 p = tests["cases"][key]
                 assert p["query"]["seed"] == 1180 and p["eye"] == 640
-                assert p["caught"] == (key not in ("probe", "bull")) and p["last"] == end
+                assert p["caught"] == (key not in ("probe", "save" if shrine else "bull")) and p["last"] == end
                 if key == "probe":
                     assert p["marks"] == [7637]
                 else:
@@ -513,7 +521,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                       const ext=gl.getExtension('WEBGL_debug_renderer_info');
                       return JSON.stringify({x,renderer:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
                         err:gl.getError(),lost:gl.isContextLost(),losses:window.__game.info().gl.losses});
-                    }""".replace("VISIT_LIMIT", "155000" if folio or parallax else "110000"))
+                    }""".replace("VISIT_LIMIT", "155000" if folio or parallax or shrine else "110000"))
                     elapsed = time.monotonic()-start
                     answer = json.loads(raw)
                     v = answer.pop("x")

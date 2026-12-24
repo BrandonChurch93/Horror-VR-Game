@@ -100,7 +100,7 @@ function displays(v,p,expected){
     frames:shots.reduce((a,s)=>a+s.frames.length,0),end:hit.phase};
 }
 
-function path(v,p,ref){
+function path(v,p,ref,continuation){
   const {steps,summary,publicResult:result,beats}=ref,end=v.log.at(-1);
   eq([result,summary.t,summary.steps,ref.frames.length],[end.result,end.t,end.game.steps,p.rows.length-2]);
   eq([hash(steps.slice(0,split)),hash(beats.filter(b=>b.step<split))],old);
@@ -117,6 +117,7 @@ function path(v,p,ref){
     eq([r.game.tablet,r.nightClock,r.tabletWords.camera,r.tabletWords.sheet,r.tabletWords.jobs,r.tabletWords.noPicture],
       [true,'5:42 AM',2,'Nothing broken right now.',[],null]);
   }
+  if(continuation)return continuation(v,p,ref,jobs);
   let distance=0;
   for(let i=split;i<steps.length;i++){
     const [x,z,,,pace,phase,,torch,tablet,use]=steps[i],[a,b]=steps[i-1],d=Math.hypot(x-a,z-b);
@@ -180,7 +181,16 @@ function ending(v,p){
       assert(Math.abs(Math.abs(r.head.yaw)-180)<1e-5,label+' world look');
     }
     if(win){
-      const cut=age===0||age===at?Math.max(0,1-r.controls.n/(hz*XR.dark.cut)):0;
+      // Going directly from H18 to the doors resets hideEye and the
+      // rig height. Even a tiny lift change holds the entire first frame
+      // black (R250). A dawn outside and the title still fade immediately.
+      const reset=p.watchShrine&&age===0;
+      if(reset){
+        eq([before.game.phase,before.player.hidden,before.fit.body.hideEye,
+            r.fit.body.hideEye,r.fit.body.lift],['hidden','H18',1.62,null,0]);
+        assert(before.fit.body.lift!==r.fit.body.lift);
+      }
+      const cut=reset?1:age===0||age===at?Math.max(0,1-r.controls.n/(hz*XR.dark.cut)):0;
       const fade=home?0:.85*Math.min(1,Math.max(0,(age/hz-d.doors)/.6));
       eq([r.veil.cut,r.veil.dark].map(round),[cut,Math.max(fade,cut)].map(round),label);
       links.push(chain(r,home?0:age));
@@ -212,10 +222,17 @@ export async function replay(v,p,e,expected){
 // R663 reuses the full night checks after pinning its own two builds.
 // Keep replay() itself locked to the R662 game and its recorder probe.
 export async function verifyNight(v,p,e,expected){
+  return verifyVisit(v,p,e,expected,null);
+}
+
+// Retain the full common prefix, displays, dual replay, ending and
+// restart checks. A hiding route must prove its own post-repair steps
+// instead of satisfying the old "free, no grip through dawn" invariant.
+export async function verifyVisit(v,p,e,expected,continuation){
   eq([v.mode,p.daybreak,v.summary],[p.mode,true,expected]);
   const stats=displays(v,p,expected),ref=await play(e.api,p);
   const one={...v,log:v.log.slice(0,p.rows.length),shots:v.shots.filter(s=>s.age===undefined)};
-  return {...stats,callbacks:v.beats.length,...callbacks(one,ref,work),...poses(one,ref),...path(one,p,ref),
+  return {...stats,callbacks:v.beats.length,...callbacks(one,ref,work),...poses(one,ref),...path(one,p,ref,continuation),
     shutter:shutter(one,false,feeds),...ending(v,p)};
 }
 

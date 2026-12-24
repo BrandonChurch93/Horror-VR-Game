@@ -26,6 +26,7 @@ import {plans as porticoPlans,managed as portico} from './portico-live.mjs';
 import {plans as daybreakPlans,managed as daybreak} from './daybreak-live.mjs';
 import {plans as folioPlans,managed as folio} from './folio-live.mjs';
 import {plans as parallaxPlans,managed as parallax} from './parallax-live.mjs';
+import {plans as shrinePlans,managed as shrine} from './shrine-live.mjs';
 import {replay} from './valve-glance-check.mjs';
 import {engine} from './dock-throw-replay.mjs';
 import {feeds} from './tablet-motion-pixels.mjs';
@@ -38,7 +39,7 @@ const routes={
   flood503:[floodPlans,flood],refuge504:[refugePlans,refuge],shroud505:[shroudPlans,shroud],
   relay506:[relayPlans,relay],glass507:[glassPlans,glass],portico508:[porticoPlans,portico],
   daybreak509:[daybreakPlans,daybreak],folio510:[folioPlans,folio],parallax511:[parallaxPlans,parallax],
-  stoop512:[parallaxPlans,parallax]
+  stoop512:[parallaxPlans,parallax],shrine513:[shrinePlans,shrine]
 };
 function file(root,key){
   assert(key&&!key.includes('..')&&!key.startsWith('/')&&/^[\w./-]+$/.test(key),key);
@@ -54,7 +55,8 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
     slip501:'horror-vr-slip-501',veil502:'horror-vr-veil-502',flood503:'horror-vr-flood-503',
     refuge504:'horror-vr-refuge-504',shroud505:'horror-vr-shroud-505',relay506:'horror-vr-relay-506',
     glass507:'horror-vr-glass-507',portico508:'horror-vr-portico-508',daybreak509:'horror-vr-daybreak-509',
-    folio510:'horror-vr-folio-510',parallax511:'horror-vr-parallax-511',stoop512:'horror-vr-stoop-512'};
+    folio510:'horror-vr-folio-510',parallax511:'horror-vr-parallax-511',stoop512:'horror-vr-stoop-512',
+    shrine513:'horror-vr-shrine-513'};
   assert(Object.hasOwn(volumes,variant));
   eq(!!trial,variant!=='glance492');
   const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
@@ -190,7 +192,8 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
       tier:'quest',seed:p.watchRail?p.query.seed:666,lost:false,losses:0,glError:0});
     for(const key of v.assets)assert(assets.has(key),key);
     for(const key of ['index.html',summary.asset,'props/rack.glb'])eq(v.assets.filter(x=>x===key).length,1,key);
-    const check=variant==='stoop512'?(await import('./stoop-check.mjs')).replay:
+    const check=variant==='shrine513'?(await import('./shrine-check.mjs')).replay:
+      variant==='stoop512'?(await import('./stoop-check.mjs')).replay:
       variant==='parallax511'?(await import('./parallax-check.mjs')).replay:
       variant==='folio510'?(await import('./folio-check.mjs')).replay:
       variant==='daybreak509'?(await import('./daybreak-check.mjs')).replay:
@@ -207,7 +210,7 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
     eq([row.shots,row.packets,row.ticks,row.step,row.rgb],
       [u.shots,u.packets,u.callbacks,p.marks[0],v.shots[0].frames[0].rgb]);
     assert(row.seconds>0&&row.span[1]-row.span[0]>30);
-    if(mode==='probe'&&['refuge504','relay506','glass507','portico508','daybreak509','folio510','parallax511','stoop512'].includes(variant))
+    if(mode==='probe'&&['refuge504','relay506','glass507','portico508','daybreak509','folio510','parallax511','stoop512','shrine513'].includes(variant))
       eq([row.step,u.shots,v.shots[0].draw.drawn,v.log.at(-1).tabletWords.lines[1]],
          [7637,1,true,'Nothing broken right now.']);
     else if(mode==='probe'&&variant==='flood503')
@@ -217,7 +220,7 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
       [Object.hasOwn(routes,variant)?2640:440,1,false,'Cloakroom rail: rail empty']);
     // R659 has an actual outage and camera switch. Its independent shutter
     // check returns the times after checking each lens and readback.
-    const cams=['relay506','glass507','portico508','daybreak509','folio510','parallax511','stoop512'].includes(variant)?u.shutter.times:feeds({...v,cams:v.cameras});
+    const cams=['relay506','glass507','portico508','daybreak509','folio510','parallax511','stoop512','shrine513'].includes(variant)?u.shutter.times:feeds({...v,cams:v.cameras});
     let drift=0,copies=0;
     for(const s of v.shots){
       const b=await decode(s,n,get),q=v.log[s.index],d=s.draw;

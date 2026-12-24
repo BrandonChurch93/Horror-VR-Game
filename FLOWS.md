@@ -12511,3 +12511,31 @@ The [shrine](data/map.json#L2702) has a hinged door. Bring the open left hand to
 1. Use the existing [controls](tools/lib/parallax-live.mjs). On the two affected approaches, compare step 42016 at the case and 41911 at the shrine. At the case continue through 42046, 42061 and 42076, a quarter second between samples. Keep both eyes at normal exposure. Track the crown separately from the hands. A clear path under the roof alone does not demonstrate contrast.
 2. With the corresponding local evidence restored under `out/work`, run `node tools/lib/stoop-run.mjs verify out/work`, `node tools/lib/stoop-eyes.mjs read`, `node tools/lib/stoop-depth.mjs read installed`, `node tools/lib/stoop-guards.mjs` and `node tools/lib/stoop-stills.mjs read`. These read the retained R664 and R665 visits instead of launching another job. They are not fresh-checkout commands.
 3. Keep the lens, controller packets, feet, background without the Statue, hunt, result and next start fixed. For each eye, compare projected area with the closest fixed surface, then check which image pixels actually change when the Statue alone is removed. Do not use an omitted layer in a gameplay picture. A few changed pixels are not evidence of a player recognising the threat.
+
+## Hiding in the gilded shrine
+
+MEASURED: after the [third repair](#seven-endings-after-the-last-repair), the guard can reach the gilded shrine unseen, or get inside only to have the Statue open it. The [test record](kit/mail/lead-1131-shrine.md) separates those two outcomes from the two catches on the way in. The tests use the R665 game with the Statue stand-in, not a live-site or physical headset test.
+
+### Play the last stretch
+
+1. Start Night 1 on seed 1180. Use the sticks and left grip, with the flashlight in the right hand. Repair the pipe, the camera recorder and the Antiquities case. Check Camera 2, then lower the tablet and leave the beam off. Do not jump straight to the tomb. The Statue is already moving.
+2. On the original route, face the tomb, slip through the opening and move right along the wall. Take the edge of the green door with the left hand. Pull toward you, following the hinge until the handle has travelled 20 cm. The original approach is too late: even the earlier successful pull leaves the guard in the doorway at contact.
+3. On the shorter route, turn left toward the tomb while moving diagonally instead of turning in place. Stay at a sneak. Reach before the glove is near the edge. Squeezing out of reach and holding while you come closer does not grab the door. Let go and squeeze again within 14 cm of the grip. Complete the pull, then keep still.
+4. Look through the opening after the ordinary entry fade. On the earlier entry the Statue passes outside. On the later one it saw the guard get in. A clear view out is not proof that it is safe. Wait for dawn or the catch, read the report, then pull and release the left trigger for Night 2.
+
+### Reproduce the single input difference
+
+Run these at the repository root on the R666 records revision, with the project dependencies installed. Neither command needs a recording, a saved game, a built website, a cloud job or the local distance cache.
+
+```sh
+node tools/lib/shrine-boundary.mjs
+node tools/lib/shrine-live.mjs
+```
+
+1. [The boundary test](tools/lib/shrine-boundary.mjs) plays six fixed controller routes from the title. Expect the same first 1,212 packets, three repairs, no grip in `control`, catches while entering in `early`, `late` and `miss`, dawn in `save` and a catch while hidden in `seen`. The final line reports six routes matched and two extra inputs rejected. The report identifies the Statue's navigation node before each sight test, not just where its face was drawn.
+2. [The program builder](tools/lib/shrine-live.mjs) reproduces the five browser programs, including a short probe. Check `Only position` at 41700, program digest `509ccb94170b8df193f78d56b868e898ac19db4fae81bd73859f25c4409d6c43` and 132 sampled pairs. In `save` the pull reaches 200 mm. In `seen` it reaches 198.389 mm on that sample and completes on the very next step. The rule runs once per 15 body steps. The shortfall delays entry by 0.25 s. This is one reproducible boundary, not a general timing allowance.
+3. Compare `save` and `seen` at the same step with the same gaze, rather than aligning them at the start of their animations. At 41880 the views still match. At 41910 the Statue is in both eyes on the later route only. Test the report and the next start even after the guard loses.
+
+### Check the interrupted entry
+
+Keep the first image at contact separate from the next recorded image. At 41911 in `early` and 41926 in `miss`, both eyes were black even though the catch had not reached its final blackout. At 41911 in `seen`, the guard was fully inside and both eyes showed the Statue. The next recorded image in each loss is 22 catch steps later. For a fix, sample every intervening step on the same renderer before and after. Keep the player's gaze, normal turn under black, height protection and [other interrupted entries](kit/mail/lead-1131-shrine.md#next-playable-step) intact.

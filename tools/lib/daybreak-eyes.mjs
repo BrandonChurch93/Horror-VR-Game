@@ -26,6 +26,11 @@ function range(b,n,e){
 }
 
 export async function sample(p,s,r,b){
+  return sampleCover(p,s,r,b,'free');
+}
+// The original paths must remain outside. A caller testing an actual
+// entry supplies the expected body phase from its independent timeline.
+export async function sampleCover(p,s,r,b,cover){
   if(p.mode==='probe')return probe(p,s,r,b);
   const m=p.mode,k=s.step,n=p.eye,age=s.age??0,at=m+' '+k+' +'+age;
   const actor=r.actors[s.actor],d=s.draw,live=sha(b.live);
@@ -48,7 +53,7 @@ export async function sample(p,s,r,b){
   if(b.held){
     assert(b.live.equals(b.held)&&b.held.equals(b.again),at+' unrecovered moving frame');
     assert(b.pursuer&&s.head.length===2);
-    eq([r.night,r.game.torch,r.game.tablet,r.game.phase],[1,false,false,'free'],at);
+    eq([r.night,r.game.torch,r.game.tablet,r.game.phase],[1,false,false,cover],at);
     const a=await screen(p,s,r,b);
     for(const [e,eye] of a.eyes.entries()){
       const x=compareEye(b.held,b.pursuer,n,e,s.head[e]);
@@ -61,7 +66,14 @@ export async function sample(p,s,r,b){
   // No mask for black, the door cut, title, or fresh start. Inspect the
   // entire eye and retain both the presentation age and the body counter.
   eq([Object.keys(b),s.head,d.drawn,r.prompt],[['live'],null,false,null],at);
-  if(common.black||common.dark===1)eq(common.range.map(a=>[a.peak,a.lit]),[[0,0],[0,0]],at);
+  // The title board (order 1000) draws above the rig's cut (999).
+  // On leaving H18, lift resets on that exact picture. Verify the
+  // board survives it, not that the room below can be seen.
+  if(p.watchShrine&&common.phase==='title'&&common.dark===1){
+    eq([common.screen,common.cut,common.black,r.titleSteps,r.title[1]],
+      ['title',1,false,1,common.report],at);
+    assert(common.range.every(a=>a.bright>0),at);
+  }else if(common.black||common.dark===1)eq(common.range.map(a=>[a.peak,a.lit]),[[0,0],[0,0]],at);
   return {...common,eyes:common.range.map(()=>({})),same:null};
 }
 
