@@ -345,6 +345,8 @@ export function installXR(o) {
       const eye0 = renderer.xr.getCamera().cameras[0], topNow = eye0 ? b.head.pitch + Math.atan((1 + eye0.projectionMatrix.elements[9]) / eye0.projectionMatrix.elements[5]) : 2;
       // (R639) for words.dock: the game's tablet as this picture draws it, while the focus is an open fault and the line shown is the body's own (its words and the seconds left); else none
       words.dockAt(XR.words.dock && fNow?.kind === 'job' && fNow.left > 0 && !!w.prompt && w.prompt === gb.state.prompt ? tabletDock() : null);
+      // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
+      words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);
       words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
