@@ -1,4 +1,4 @@
-"""R645–661. Sealed games. One detached call, no public endpoint or audio.
+"""R645–662. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -29,6 +29,7 @@ destinations = {
     "relay506": ("job-horror-vr-relay", "horror-vr-relay-506"),
     "glass507": ("job-horror-vr-glass", "horror-vr-glass-507"),
     "portico508": ("job-horror-vr-portico", "horror-vr-portico-508"),
+    "daybreak509": ("job-horror-vr-daybreak", "horror-vr-daybreak-509"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -40,6 +41,7 @@ shroud = run == "shroud505"
 relay = run == "relay506"
 glass = run == "glass507"
 portico = run == "portico508"
+daybreak = run == "daybreak509"
 slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
@@ -55,7 +57,7 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
-    if portico:
+    if portico or daybreak:
         assert doc["game"]["summary"]["game"] == "da3dbcd4b1168befa57a5d65c0e06099e1c55837"
         assert doc["game"]["summary"]["manifest"] == "ad543f02a33d54e978ff9c03483a964c1e192de0e2ce54395e6a284f0da60aca"
     if relay:
@@ -129,7 +131,7 @@ if modal.is_local():
 
 
 # One bounded call, with a live read before the long walks.
-@app.function(image=image, gpu="T4", cpu=2, memory=6144, timeout=840 if paired or portico else 585,
+@app.function(image=image, gpu="T4", cpu=2, memory=6144, timeout=840 if paired or portico or daybreak else 585,
               max_containers=1, retries=0, allow_pickle=False, volumes={"/proof": volume})
 def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
             target: str, manifest: str, selected: str):
@@ -210,7 +212,21 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if portico:
+        if daybreak:
+            assert code == "0707332311fe6dc685cb01f4a712bd902558f17c1002ef0980f3b0726c7c6329"
+            cases = ["probe", "hold", "look", "run", "sneak", "tomb", "near", "bull"]
+            ends = [7637, 42091, 42091, 41476, 41776, 41926, 42961, 43186]
+            for key, end in zip(cases, ends, strict=True):
+                p = tests["cases"][key]
+                assert p["query"]["seed"] == 1180 and p["eye"] == 640
+                assert p["caught"] == (key not in ("probe", "bull")) and p["last"] == end
+                if key == "probe":
+                    assert p["marks"] == [7637]
+                else:
+                    assert p["marks"][:3] == [41073, 41103, 41149]
+                    assert p["marks"][-4:] == [end, end, 0, 15]
+                    assert p["marks"][p["marks"].index(end)-1] == end-1
+        elif portico:
             assert code == "a5e522d9a63da49bfb8b6d117b8b514787a2f64e8c0969190acb19cadd435a6f"
             cases = ["probe", "short", "locker", "miss", "dash", "quiet", "early", "secure"]
             ends = [7637, 26656, 32282, 32503, 32791, 34666, 39466, 41149]
@@ -419,7 +435,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     assert sha(p["code"].encode()) == p["program"]
                     n, query = p["eye"], p["query"]
                     assert n in (320, 640) and query["sound"] == 0 and query["tier"] == "quest"
-                    assert query["seed"] in ((1180,) if flood or refuge or relay or glass or portico else (666, 1180) if slip or shroud else (621, 666, 1180) if coat else (666,))
+                    assert query["seed"] in ((1180,) if flood or refuge or relay or glass or portico or daybreak else (666, 1180) if slip or shroud else (621, 666, 1180) if coat else (666,))
                     label = mode
                     report["active"] = label
                     print("Starting", label, flush=True)
@@ -470,10 +486,20 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     assert seen.count(summary["asset"]) == seen.count("index.html") == 1 and not errors, errors
                     if v.get("stop") or errors:
                         raise RuntimeError(str(v.get("stop"))+" "+str(errors[:2]))
-                    assert v["device"] == "Meta Quest 3" and v["final"]["phase"] == ("caught" if p["caught"] else "night")
-                    assert len(v["log"]) == p["packets"] and v["log"][-1]["game"]["steps"] == p["last"]
+                    ending = daybreak and mode != "probe"
+                    assert v["device"] == "Meta Quest 3" and v["final"]["phase"] == ("caught" if p["caught"] and not ending else "night")
+                    assert len(v["log"]) == p["packets"] and v["log"][-1]["game"]["steps"] == (15 if ending else p["last"])
                     assert [s["step"] for s in v["shots"]] == p["marks"]
-                    assert bool(v["interruption"]) == p["caught"] and seen.count("props/rack.glb") == 1
+                    assert bool(v["interruption"]) == (p["caught"] or ending) and seen.count("props/rack.glb") == 1
+                    if ending:
+                        cut = v["interruption"]
+                        assert cut["step"] == p["last"] and cut["phase"] == ("caught" if p["caught"] else "dawn")
+                        assert cut["result"]["win"] == (not p["caught"]) and cut["result"]["jobsFixed"] == 3
+                        assert [r["phase"] for r in v["log"][-4:]] == ["title", "title", "night", "night"]
+                        assert v["final"]["night"] == 2 and v["final"]["seed"] == 1181 and len(v["nextBeats"]) == 1
+                        assert [r["game"]["steps"] for r in v["log"][-2:]] == [0, 15]
+                        assert [r["controls"]["left"]["buttons"][0] for r in v["log"][-3:]] == [0, 1, 0]
+                        assert len(v["log"][-1]["reports"]) == 1
                     assert v["first"]["player"]["room"] == "office" and v["first"]["seed"] == query["seed"]
                     v.update(summary=summary, script=summary["js"], version=browser.version, card=card,
                              iwer=driver, init=sha(tests["init"].encode()), query=query, eye=n, mode=mode,
@@ -488,8 +514,20 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                         if "age" in s:
                             # Store by elapsed steps; never advance the night
                             # to give two views of one contact different names.
-                            assert (impact or refuge or shroud or relay or glass or portico) and 0 < s["age"] <= 85
-                            assert row["phase"] == "caught" and row["catch"]["steps"] == s["age"]
+                            if ending:
+                                limit = 180 if p["caught"] else 390
+                                assert 0 < s["age"] <= limit + 75
+                                if row["night"] == 2:
+                                    assert row["phase"] == "night" and s["age"] == limit + 60 + k
+                                elif s["age"] >= limit:
+                                    assert row["phase"] == "title" and k == p["last"]
+                                else:
+                                    assert row["phase"] == cut["phase"] and k == p["last"]
+                                    if p["caught"]:
+                                        assert row["catch"]["steps"] == s["age"]
+                            else:
+                                assert (impact or refuge or shroud or relay or glass or portico) and 0 < s["age"] <= 85
+                                assert row["phase"] == "caught" and row["catch"]["steps"] == s["age"]
                             assert s["clock"] == v["interruption"]["clock"] + s["age"]
                             k += s["age"]
                         assert s["frames"][0]["mode"] == "live" and s["frames"][0]["frame"] == row["count"]
@@ -532,7 +570,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                             if key == "live":
                                 moving, reference = im, None
                                 if k == p["marks"][0]:
-                                    if mode == "probe" and (refuge or relay or glass or portico):
+                                    if mode == "probe" and (refuge or relay or glass or portico or daybreak):
                                         assert k == 7637 and s["draw"]["drawn"] and row["game"]["tablet"]
                                         assert row["water"] == [] and row["tabletWords"]["jobs"] == []
                                         assert row["tabletWords"]["lines"][1] == "Nothing broken right now."

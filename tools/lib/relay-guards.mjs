@@ -1,7 +1,8 @@
 // R659. Independent audit of live left/right colour, the submitted
 // security surfaces and Listener signal. Use --glass for R660's second
 // client, interrupted lift, grip and Statue or --portico for R661's
-// three chases, door, key and lights. Do not use the original decoder,
+// three chases, door, key and lights. --daybreak checks R662's endings
+// and the next night in two separate clocks. Do not use the original decoder,
 // visibility tests or planar homography. No browser, no game mutations.
 import {Matrix4} from 'three';
 import assert from 'node:assert/strict';
@@ -11,9 +12,10 @@ import sharp from 'sharp';
 import {hash,sha} from './listener-walk.mjs';
 
 const eq=assert.deepStrictEqual,glass=process.argv[2]==='--glass',portico=process.argv[2]==='--portico';
-eq(process.argv.slice(2),portico?['--portico']:glass?['--glass']:[]);
-const w='out/work/',dir=w+(portico?'portico508':glass?'glass507':'relay506')+'-cloud/';
-const book=JSON.parse(read(w+(portico?'pixels508':glass?'pixels507':'pixels506')+'.json')),stamp=read(dir+'receipt.json'),receipt=JSON.parse(stamp);
+const daybreak=process.argv[2]==='--daybreak';
+eq(process.argv.slice(2),daybreak?['--daybreak']:portico?['--portico']:glass?['--glass']:[]);
+const w='out/work/',dir=w+(daybreak?'daybreak509':portico?'portico508':glass?'glass507':'relay506')+'-cloud/';
+const book=JSON.parse(read(w+(daybreak?'pixels509':portico?'pixels508':glass?'pixels507':'pixels506')+'.json')),stamp=read(dir+'receipt.json'),receipt=JSON.parse(stamp);
 eq([receipt.ok,receipt.errors,sha(stamp)],[true,[],book.receipt]);
 const n=640,clip=[0,1],f=x=>+x.toFixed(6);
 sharp.cache(false);sharp.concurrency(1);
@@ -25,12 +27,28 @@ function source(name){
 }
 
 function identify(v,s,row){
-  const r=v.log[s.index],age=r.catch?.steps??0,k=r.game.steps,g=r.game;
+  const r=v.log[s.index],k=r.game.steps,g=r.game,late=daybreak&&v.mode!=='probe';
+  const age=late?Math.max(0,r.clock-v.interruption.clock):r.catch?.steps??0;
   eq([s.step,s.age??0,s.clock,s.frames[0].mode,s.frames[0].frame],[k,age,r.clock,'live',r.count]);
   eq([row.m,row.k,row.age,row.live,row.lens,row.t,row.phase,row.cover,row.mode,row.torch,row.prompt],
      [v.mode,k,age,s.frames[0].rgb,hash(s.draw.eyes),r.t,r.phase,g.phase,r.actors[2].mode,g.torch,r.prompt]);
   eq([row.black,row.dark,row.cut],[r.caught?.black??false,f(r.veil.dark),f(r.veil.cut)]);
-  eq([r.water,r.wheel.work,r.views],[[],6,2]);
+  // A new night has no pipe job at all, not a new broken pipe with zero progress.
+  eq([r.water,r.wheel.work,r.views],[[],late&&r.night===2?null:6,2]);
+  if(late){
+    const a=r.actors[v.mode==='run'?2:0],hit=v.interruption,win=v.mode==='bull';
+    eq([row.night,row.started,row.seed,row.actor,row.action,row.room,row.screen,row.closing,row.summaryLine,row.report],
+      [r.night,r.started,r.seed,a.id,a.mode,r.player.room,r.screen,r.closing,r.summaryLine,r.reports.at(-1)?.line??null]);
+    eq([g.tablet,s.draw.drawn,row.nightClock],[k===41073||k===41103,g.tablet,r.nightClock]);
+    eq(r.night===2,age>=(win?450:240)&&r.phase==='night');
+    if(r.clock>=hit.clock){
+      const [line]=r.reports;
+      eq([r.reports.length,line.night,line.seed,line.win,line.jobsFixed,line.jobs,line.caughtBy],
+        [1,1,1180,win,3,['J4','J11','J7'],win?null:a.id]);
+      if(r.phase==='title')eq([row.summaryLine,r.title[1],row.screen],[line.line,line.line,'title']);
+      if(r.night===2)eq([row.seed,row.report,r.result,r.player.room],[1181,line.line,null,'office']);
+    }else eq([row.report,r.result],[null,null]);
+  }
   const dropping=glass&&k>17821&&k<=17837;
   eq([row.nightClock,row.tablet,row.outage,row.cam,row.signal,row.position],
      [r.nightClock,g.tablet||dropping,r.outage,g.cam,r.signal?.set??null,[f(g.x),f(g.z)]]);
@@ -56,7 +74,10 @@ function identify(v,s,row){
       eq(calls.filter(s=>['picture','card'].includes(s)),[row.face]);
     }
   }
-  if(portico&&r.phase==='caught'&&v.mode!=='short'){
+  if(late&&r.phase==='caught'){
+    eq([r.result.caughtBy,r.result.jobs,r.result.jobsFixed,r.result.faultsAtEnd,r.result.win,r.catch.steps],
+       [v.mode==='run'?'listener':'statue',['J4','J11','J7'],3,[],false,age]);
+  }else if(portico&&r.phase==='caught'&&v.mode!=='short'){
     eq([r.result.caughtBy,r.result.jobs,r.result.jobsFixed,r.result.faultsAtEnd,r.result.win],
        [v.mode==='quiet'?'statue':'listener',['J4','J11','J7'],2,['J7'],false]);
   }else if(r.phase==='caught'){
@@ -85,7 +106,8 @@ async function decode(v,s){
     eq(sha(b),rgb);assert(!map.has(mode));map.set(mode,b);
   }
   const a=Object.fromEntries(map);
-  assert(a.held.equals(a.again));
+  if(a.held)assert(a.held.equals(a.again));
+  else{assert(daybreak);eq(Object.keys(a),['live']);}
   return a;
 }
 function halves(b){
@@ -117,13 +139,14 @@ function match(row,live,eyes){
     for(let y=0;y<n;y++)assert(live.subarray((2*y+e)*size,(2*y+e+1)*size)
       .equals(eyes[e].subarray(y*size,(y+1)*size)),'wrong live eye '+e);
     const {range}=row;
-    let peak=0,sum=0,lit=0;
+    let peak=0,sum=0,lit=0,bright=0;
     for(let i=0,a=eyes[e];i<a.length;i+=3){
       const l=Math.max(a[i],a[i+1],a[i+2]);
       if(l)lit++;
+      if(l>=128)bright++;
       peak=Math.max(peak,l);sum+=a[i]+a[i+1]+a[i+2];
     }
-    eq(range[e],{peak,lit,mean:f(sum/(3*n*n))});
+    eq(range[e],{peak,lit,...(daybreak&&row.m!=='probe'?{bright}:{}),mean:f(sum/(3*n*n))});
   }
 }
 // Cast every eye ray into the plane's own coordinates. Evaluate the
@@ -214,7 +237,9 @@ function marks(s,e,b,d){
   eq(out,[d.tell,d.lens]);return out;
 }
 const checks=[],rejects=[],hold=new Map(),decoded=new Set();
-const picks=['miss:32503:0','dash:32386:0','quiet:34666:22','early:39466:85','dash:32791:0',
+const picks=daybreak?['hold:41103:0','look:42091:0','run:41476:22','near:42961:85','near:42961:240',
+  'bull:43185:0','bull:43186:0','bull:43186:180','bull:43186:450','bull:0:450','bull:15:465']:
+  ['miss:32503:0','dash:32386:0','quiet:34666:22','early:39466:85','dash:32791:0',
   'secure:41025:0','secure:41026:0','secure:41103:0','secure:41149:0','locker:32221:0'];
 let cases=0;
 let count=0,tablet=0,figures=0,black=0,frames=0,statues=0,handles=0;
@@ -228,7 +253,7 @@ for(const {label} of receipt.passes){
     frames+=s.frames.length;
     for(const frame of s.frames)if(frame.image)decoded.add(label+'/'+frame.image.file);
     match(q,layers.live,eyes);
-    eq(q.same,layers.live.equals(layers.held));
+    eq(q.same,layers.held?layers.live.equals(layers.held):null);
     const pair=Object.fromEntries(Object.entries(layers).map(([k,v])=>[k,halves(v)]));
     const seen=[];
     for(const e of clip){
@@ -263,7 +288,7 @@ for(const {label} of receipt.passes){
         digests.push(support(b.live,b.bare,b.noTablet,b.clear,d.prompt,true));
       }
       if(q.tablet){
-        if(label!=='locker'&&!portico)eq(!q.same,['restart','oldRestart'].includes(label)&&[21601,21661].includes(q.k));
+        if(label!=='locker'&&!portico&&!daybreak)eq(!q.same,['restart','oldRestart'].includes(label)&&[21601,21661].includes(q.k));
         for(const key of ['face','strip','tiles'])
           digests.push(recount(s.draw,d[key].parts,e,key==='face'?q.face:key,b));
       }
@@ -275,13 +300,15 @@ for(const {label} of receipt.passes){
     if(layers.statue)statues++;if(layers.noHandle)handles++;
     checks.push([q.m,q.k,q.age,seen]);
     const key=[q.m,q.k,q.age].join(':');
-    if(portico?picks.includes(key):['restart:17761:0','restart:17955:0','restart:21601:0','restart:21661:0','shallow:21601:0',
+    if((portico||daybreak)?picks.includes(key):['restart:17761:0','restart:17955:0','restart:21601:0','restart:21661:0','shallow:21601:0',
         'sprint:9631:0','sprint:9631:22','trolley:20596:85','motion:17837:0','locker:32221:0','short:26656:6'].includes(key))
       hold.set(key,{q,s,v,live:layers.live,eyes});
   }
 }
 // Fourteen late tablet views plus the initial graphics calibration.
-if(portico)eq([count,book.views.length,tablet,figures,hold.size,statues,handles,cases],
+if(daybreak)eq([count,book.views.length,tablet,figures,hold.size,statues,handles,cases],
+  [267,267,15,196,picks.length,0,0,0]);
+else if(portico)eq([count,book.views.length,tablet,figures,hold.size,statues,handles,cases],
   [195,195,15,138,picks.length,40,0,15]);
 else eq([count,book.views.length,tablet,figures,hold.size,statues,handles],
   glass?[204,204,43,29,11,40,30]:[83,83,9,29,8,0,0]);
@@ -291,8 +318,24 @@ function reject(name,id,change){
   change(row);
   assert.throws(()=>identify(v,s,row),{code:'ERR_ASSERTION'},name);rejects.push(name);
 }
-const hit=portico?'secure:41103:0':'restart:21601:0';
-if(portico){
+const hit=daybreak?'hold:41103:0':portico?'secure:41103:0':'restart:21601:0';
+if(daybreak){
+  reject('stale camera',hit,r=>r.cam=0);
+  reject('no all-clear',hit,r=>r.strip.pop());
+  reject('moved guard',hit,r=>r.position[1]+=.25);
+  reject('wrong pursuer','look:42091:0',r=>r.actor='listener');
+  reject('lunge called contact','run:41476:22',r=>r.age=0);
+  reject('lost cut','near:42961:85',r=>r.black=false);
+  reject('catch called win','near:42961:240',r=>r.report=hold.get('bull:43186:450').q.report);
+  reject('early dawn','bull:43185:0',r=>r.nightClock='6:00 AM');
+  reject('early report','bull:43185:0',r=>r.report='early');
+  reject('dawn called in play','bull:43186:0',r=>r.phase='night');
+  reject('erased words','bull:43186:180',r=>r.closing='');
+  reject('stale title','bull:43186:450',r=>r.summaryLine=hold.get('near:42961:240').q.summaryLine);
+  reject('skipped trigger','bull:0:450',r=>r.started=1);
+  reject('night counter retained','bull:15:465',r=>r.k=43186);
+  reject('seed retained','bull:15:465',r=>r.seed=1180);
+}else if(portico){
   reject('wrong time','locker:32221:0',r=>r.nightClock='5:42 AM');
   reject('missing case alarm','locker:32221:0',r=>r.strip.pop());
   reject('short push counted as free','miss:32503:0',r=>r.cover='free');

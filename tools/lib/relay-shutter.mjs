@@ -31,7 +31,9 @@ export function shutter(v,oldMotion=false,late=null){
   let shown=-1,prev=-1,due=false,age=Infinity,prevDisplay=-Infinity,up=0,lines,blank;
   for(const r of v.log.slice(2)){
     const {steps:k,tablet:on,cam}=r.game,s=shots.get(r.i),key=v.mode+' display '+r.i;
-    const clock=clockText(r.t,rules.night);
+    // The last rules callback starts one quarter second before the bell.
+    // Only a completed dawn, never a catch, advances the displayed minute.
+    const clock=clockText(r.phase==='dawn'&&r.result?.reason==='dawn'?rules.night:r.t,rules.night);
     eq(r.nightClock,clock,key);
     if(on){
       const number=cam+1,name=map.cams[cam].name,w=r.tabletWords;

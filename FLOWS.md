@@ -12431,3 +12431,27 @@ Use the [R661 controller schedules](tools/lib/portico-live.mjs) on night 1180. S
 3. Check Camera 2 at 41073 and 41103. It should say “Nothing broken right now.” at 5:42 AM. Lower it and keep the free step at 41149. That is not dawn.
 
 Reopen the matching build and recordings as described in the [playtest record](kit/mail/lead-1126-portico.md#replaying-the-test). Read the unmodified moving views before the comparison layers. Check the [hearing test](tools/lib/portico-hearing.mjs) and [second eye reader](tools/lib/relay-guards.mjs) independently. The [last stretch](tools/lib/portico-after.mjs) is a rules-only test, not another recording.
+
+## Seven endings after the last repair
+
+Use [R662](kit/mail/lead-1127-daybreak.md) to test a complete night and the next start in the installed game. Use a fresh title and the [controller schedules](tools/lib/daybreak-live.mjs) for every attempt. These are emulated Quest 3 inputs, not scene edits or a save point.
+
+### Return to the open floor
+
+1. Replay [the successful locker exit](#from-the-office-locker-to-the-antiquities-case) on night 1180. Keep all 1,212 input samples through step 41149. Verify the pipe, recorder and case repairs, in order. Check “Nothing broken right now.” twice on Camera 2, then lower the tablet. Leave the torch off. The guard is still playing at 5:42 AM.
+2. Compare the first three sampled pairs at 41073, 41103 and 41149 between runs. Require the same player, pursuers, head, controls, session events, security exposures and frame contents before comparing outcomes. The earlier locker display at 32221 still uses the 32161 exposure in this recording.
+3. Use [the stick paths](tools/lib/daybreak-route.mjs) without forcing a look, moving any enemy, skipping simulation time or changing the difficulty. Keep the full approach to each loss. Do not pause on a successful repair and call it a win.
+
+### Compare the routes
+
+- Stay facing the case, then repeat facing the aisle. The guard does not walk in either attempt. Compare the views before the Statue reaches the guard, not just the catch animation.
+- Reverse the route at a run, then at a sneak. On the run, check the [distance to the Listener](tools/lib/daybreak-senses.mjs) before it moves. Verify the sound, hunt and touch separately. Record the Statue on the slower route, and try turning into the tomb as a separate attempt.
+- Take the other aisle. Sneak 5.2 m south, turn west, travel 11.9 m, turn to watch and wait. Repeat with 14.3 m west instead. Compare the streams through 42325 and the Statue sight test at 42840. This difference is 144 extra movement steps, not a teleport, a new hiding place or a change to the sight radius.
+
+### Finish and start again
+
+1. At each loss, distinguish the last free stride, contact and the lunge. Check both eyes at catch ages 84 and 85, the last black sample at 179 and the title at 180. Never use a head projection or a later catch frame to claim early warning.
+2. On the longer quiet route check the last free 5:59 AM view and dawn at 43186. Check the chain links and closing words, then the title at age 390. The report must reflect the correct outcome and all three repairs, including on losses.
+3. At the title leave the triggers alone for a second. Pull the left trigger once and release. Check the first two Night 2 records: new seed 1181, office, no active alarm, catch or stale result, one retained Night 1 report. Check body steps 0 and 15 separately from presentation age. Compare only matched head and hand poses. Keep any pixel differences.
+
+Use the [recording checks](kit/mail/lead-1127-daybreak.md#replaying-the-test) for the original moving frames, diagnostic redraws, independent eye count, game cues and restart. They do not measure a physical headset, identify the revision served by a link or approve the stand-ins.
