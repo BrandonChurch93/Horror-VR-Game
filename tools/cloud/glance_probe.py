@@ -1,4 +1,4 @@
-"""R645–656. Sealed games. One detached call, no public endpoint or audio.
+"""R645–657. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -24,12 +24,14 @@ destinations = {
     "slip501": ("job-horror-vr-slip", "horror-vr-slip-501"),
     "veil502": ("job-horror-vr-veil", "horror-vr-veil-502"),
     "flood503": ("job-horror-vr-flood", "horror-vr-flood-503"),
+    "refuge504": ("job-horror-vr-refuge", "horror-vr-refuge-504"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
 stride = run == "stride497"
 veil = run == "veil502"
 flood = run == "flood503"
+refuge = run == "refuge504"
 slip = run == "slip501" or veil
 impact = run == "impact500"
 drape = run == "drape499"
@@ -45,7 +47,7 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
-    if slip or flood:
+    if slip or flood or refuge:
         assert doc["game"]["summary"]["game"] == "9b1e0e6375258ff765344459ca96b6fbe2dfdfc0"
         assert doc["game"]["summary"]["manifest"] == "cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f"
     if paired:
@@ -184,7 +186,17 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if flood:
+        if refuge:
+            assert code == "a3762fed04fdeb7e000c792469e9ff3565725d9a15c3bb10f051e1e6fc21d322"
+            cases = ["probe", "sprint", "early", "hide", "palm"]
+            for key, end in zip(cases, [7637, 8086, 8611, 9436, 9436], strict=True):
+                p = tests["cases"][key]
+                assert p["query"]["seed"] == 1180 and p["eye"] == 640
+                assert p["caught"] == (key in ("sprint", "early"))
+                assert p["last"] == p["marks"][-1] == end and min(p["marks"]) >= 7637
+            assert tests["cases"]["probe"]["marks"] == [7637]
+            assert sum(len(t["marks"]) for t in tests["cases"].values()) == 72
+        elif flood:
             assert code == "54816f976ee7d117648efd064385021a32d43935a3301d64b0e97c24e2391200"
             cases = ["probe", "run", "back", "walk", "palm"]
             for key, end in zip(cases, [4729, 6766, 6766, 7833, 7833], strict=True):
@@ -334,7 +346,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                     assert sha(p["code"].encode()) == p["program"]
                     n, query = p["eye"], p["query"]
                     assert n in (320, 640) and query["sound"] == 0 and query["tier"] == "quest"
-                    assert query["seed"] in ((1180,) if flood else (666, 1180) if slip else (621, 666, 1180) if coat else (666,))
+                    assert query["seed"] in ((1180,) if flood or refuge else (666, 1180) if slip else (621, 666, 1180) if coat else (666,))
                     label = mode
                     report["active"] = label
                     print("Starting", label, flush=True)
@@ -403,7 +415,7 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                         if "age" in s:
                             # Store by elapsed steps; never advance the night
                             # to give two views of one contact different names.
-                            assert impact and 0 < s["age"] <= 85
+                            assert (impact or refuge) and 0 < s["age"] <= 85
                             assert row["phase"] == "caught" and row["catch"]["steps"] == s["age"]
                             assert s["clock"] == v["interruption"]["clock"] + s["age"]
                             k += s["age"]
@@ -444,7 +456,13 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                             if key == "live":
                                 moving, reference = im, None
                                 if k == p["marks"][0]:
-                                    if mode == "probe" and flood:
+                                    if mode == "probe" and refuge:
+                                        assert k == 7637 and s["draw"]["drawn"] and row["game"]["tablet"]
+                                        assert row["water"] == [] and row["tabletWords"]["jobs"] == []
+                                        assert row["tabletWords"]["lines"][1] == "Nothing broken right now."
+                                        assert row["alerts"][0]["code"] == "J4" and row["alerts"][0]["fixedAt"] == 125.25
+                                        assert row["actors"][2]["mode"] == "hunt"
+                                    elif mode == "probe" and flood:
                                         assert k == 4729 and s["draw"]["drawn"] and row["game"]["tablet"]
                                         assert row["water"] == ["storage", "corridor"]
                                         assert row["tabletWords"]["lines"][1] == "Broken: Burst pipe (Storage)"

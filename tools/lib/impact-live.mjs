@@ -30,6 +30,13 @@ export function schedule(mode,options={}){
   if(!ends[m])return {...p,mode};
   eq([p.caught,p.catchDelay],[true,0]);
   const after=options.marks?[1,6,22,82,85]:ends[m];
+  return followCatch({...p,mode},after,['flight','again'].includes(m));
+}
+// Reuse the catch clock in other title-to-contact recordings. The
+// cloakroom-only mask comparison is opt-in, not part of ordinary play.
+export function followCatch(p,after,measure=false){
+  const {mode}=p;
+  eq([p.caught,p.catchDelay],[true,0]);
   assert(after.every((k,i)=>k>(after[i-1]??0)&&k-(after[i-1]??0)<=60));
   let code=p.code;
   function change(a,b){
@@ -50,7 +57,6 @@ export function schedule(mode,options={}){
   // Only a stopped diagnostic, bracketed by identical held draws.
   // Observe the unattenuated image (and its own no-Listener image).
   // Never remove darkness in the live view or during a safety cut.
-  const measure=['flight','again'].includes(m);
   if(measure){
     change("if(/enemy$/i.test(mode)){",`
         if(mode.startsWith('unveiled')){

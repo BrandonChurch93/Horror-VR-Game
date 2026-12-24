@@ -18,6 +18,7 @@ import {plans as impactPlans,managed as impact} from './impact-live.mjs';
 import {plans as slipPlans,managed as slip} from './slip-live.mjs';
 import {plans as veilPlans,managed as veil,extra} from './veil-live.mjs';
 import {plans as floodPlans,managed as flood} from './flood-live.mjs';
+import {plans as refugePlans,managed as refuge} from './refuge-live.mjs';
 import {replay} from './valve-glance-check.mjs';
 import {engine} from './dock-throw-replay.mjs';
 import {feeds} from './tablet-motion-pixels.mjs';
@@ -27,7 +28,7 @@ const eq=assert.deepStrictEqual;
 const routes={
   hunt496:[chasePlans,chase],stride497:[stridePlans,stride],coat498:[coatPlans,coat],
   drape499:[drapePlans,drape],impact500:[impactPlans,impact],slip501:[slipPlans,slip],veil502:[veilPlans,veil],
-  flood503:[floodPlans,flood]
+  flood503:[floodPlans,flood],refuge504:[refugePlans,refuge]
 };
 function file(root,key){
   assert(key&&!key.includes('..')&&!key.startsWith('/')&&/^[\w./-]+$/.test(key),key);
@@ -40,7 +41,8 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
   const volumes={glance492:'horror-vr-glance-492',ink493:'horror-vr-ink-493',rail494:'horror-vr-rail-494',
     focus495:'horror-vr-focus-495',hunt496:'horror-vr-hunt-496',stride497:'horror-vr-stride-497',
     coat498:'horror-vr-coat-498',drape499:'horror-vr-drape-499',impact500:'horror-vr-impact-500',
-    slip501:'horror-vr-slip-501',veil502:'horror-vr-veil-502',flood503:'horror-vr-flood-503'};
+    slip501:'horror-vr-slip-501',veil502:'horror-vr-veil-502',flood503:'horror-vr-flood-503',
+    refuge504:'horror-vr-refuge-504'};
   assert(Object.hasOwn(volumes,variant));
   eq(!!trial,variant!=='glance492');
   const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
@@ -161,7 +163,8 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
       tier:'quest',seed:p.watchRail?p.query.seed:666,lost:false,losses:0,glError:0});
     for(const key of v.assets)assert(assets.has(key),key);
     for(const key of ['index.html',summary.asset,'props/rack.glb'])eq(v.assets.filter(x=>x===key).length,1,key);
-    const check=variant==='flood503'?(await import('./flood-check.mjs')).replay:
+    const check=variant==='refuge504'?(await import('./refuge-check.mjs')).replay:
+      variant==='flood503'?(await import('./flood-check.mjs')).replay:
       !p.watchRail?replay:['slip501','veil502'].includes(variant)?(await import('./slip-check.mjs')).replay:
       variant==='impact500'?(await import('./impact-check.mjs')).replay:
       variant==='drape499'?(await import('./drape-check.mjs')).replay:(await import('./coat-check.mjs')).replay;
@@ -169,7 +172,10 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
     eq([row.shots,row.packets,row.ticks,row.step,row.rgb],
       [u.shots,u.packets,u.callbacks,p.marks[0],v.shots[0].frames[0].rgb]);
     assert(row.seconds>0&&row.span[1]-row.span[0]>30);
-    if(mode==='probe'&&variant==='flood503')
+    if(mode==='probe'&&variant==='refuge504')
+      eq([row.step,u.shots,v.shots[0].draw.drawn,v.log.at(-1).tabletWords.lines[1]],
+         [7637,1,true,'Nothing broken right now.']);
+    else if(mode==='probe'&&variant==='flood503')
       eq([row.step,u.shots,v.shots[0].draw.drawn,v.log.at(-1).tabletWords.lines[1]],
          [4729,1,true,'Broken: Burst pipe (Storage)']);
     else if(mode==='probe')eq([row.step,u.shots,v.shots[0].draw.drawn,v.log.at(-1).prompt],

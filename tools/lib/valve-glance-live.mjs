@@ -152,11 +152,16 @@ export function record(p,mode,marks,rail,paired,caught,options,inspect=meter){
     // Never move it or the glove. Only the live frame is a player view.
     once('counter.begin(false);',`if(/grip$/i.test(mode))mask(find('way edge'),undo);
         counter.begin(false);`);
-    once("await take('again');",`if(r.edge?.code==='H21'&&r.edge.mode==='in'&&r.bar&&r.game.phase==='free'){
+    const edge=p.watchSheets?'H4':'H21';
+    once("await take('again');",`if(r.edge?.code==='${edge}'&&r.edge.mode==='in'&&r.bar&&r.game.phase==='free'){
       await take('grip');
       if(draw.board)await take('bareGrip');
     }
     await take('again');`);
+  }
+  if(p.watchSheets){
+    once('progress:n.jobs.map',`storageOpen:[n.hideOpen[2],n.hideOpen[3]],progress:n.jobs.map`);
+    once('inner:w.inner,',`inner:w.inner,sheetGrip:w.grips.given.H4,`);
   }
   // Measure what the words would cover, including the flashlight model.
   // Operate on render layers only, with the board absent in both masks.

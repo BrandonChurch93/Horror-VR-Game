@@ -82,9 +82,8 @@ function path(v,p){
     fixed:end.job,angle:round(end.angle),caught:v.publicResult?.caughtBy??null,
     length:round(length),maxStep:round(maxStep),x:round(last.x),z:round(last.z),body:s.body,rules:s.rules};
 }
-export function shutter(v){
+export function shutter(v,{report=v.mode==='walk'||v.mode==='palm',cleared=v.mode==='walk'}={}){
   const q={...v,cams:v.cameras},passes=[],times=feeds(q,passes),active=exposures(q);
-  const report=v.mode==='walk'||v.mode==='palm';
   eq(times,report?[1516,4670,4729,7578,7637]:[1516,4670,4729]);
   eq(passes,[]);
   for(const s of v.shots){
@@ -93,7 +92,7 @@ export function shutter(v){
     for(const f of frames)eq(active.get(f.frame),d.camera,'exposure drift '+s.label);
     if(!d.drawn)continue;
     eq([times[d.camera],d.tiles,d.strip[1]],[step,Array.from({length:9},(_,i)=>String(i+1)),
-      step===7637&&v.mode==='walk'?clear:alert]);
+      step===7637&&cleared?clear:alert]);
     for(const name of ['picture','strip','tiles'])eq(d.calls.filter(([key])=>key===name).map(([,side])=>side),[0,1]);
   }
   return {times,passes};

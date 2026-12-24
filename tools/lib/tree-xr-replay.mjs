@@ -96,6 +96,9 @@ export function run(api,plan,records=rooms){
     // lookout to read on entry. No change to availability or game input.
     const observed=rail?'H21':plan.watchLocker===true?'H22':'H15';
     const h=body.hides.find(h=>h.code===observed);
+    // A second visit is an assertion, not a steering cue. Only the
+    // recording that continued through the J4 repair may switch spots.
+    const watching=k=>plan.watchSheets&&k>7833?'H4':observed;
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
     const changes=[],beats=[],frames=[],uses=[],steps=[],events=[],offers=[];
     let title=0,held=false,session;
@@ -119,6 +122,8 @@ export function run(api,plan,records=rooms){
         session=game.session=openSession({sim:createSim(world),nav,map,rules,body,source,seed:startSeed});
         const night=session.night;
         eq([night.hideOpen[h.i],b.steps,b.x,b.z],[rail&&startSeed===666?0:1,0,map.start.x,map.start.y]);
+        if(plan.watchSheets)eq([startSeed,observed,...['H3','H4'].map(code=>
+          night.hideOpen[body.hides.find(a=>a.code===code).i])],[1180,'H21',0,1]);
         session.onStep((sounds,told,s)=>{
           const c=night.C[2];eq(c.id,'listener');
           const t=night.t;
@@ -136,16 +141,16 @@ export function run(api,plan,records=rooms){
         const hide=b.phase==='free'?null:body.hides[b.hidden];
         r.after(b,wish.crouch,hide&&{phase:b.phase,eye:hide.eye,roof:hide.roof});
         if(b.phase==='free')assert(body.ok(b.x,b.z));
-        else eq(hide.code,observed);
+        else eq(hide.code,watching(b.steps));
         if(source.last.use)uses.push([b.steps,phase]);
         if(b.phase!==phase)changes.push([b.steps,session.night.t,b.phase]);
-        if(b.focus?.o.code===observed&&b.focus.open&&b.phase==='free')offers.push(b.steps);
+        if(b.focus?.o.code===watching(b.steps)&&b.focus.open&&b.phase==='free')offers.push(b.steps);
         steps.push([b.x,b.z,b.yaw,b.pitch,b.pace,b.phase,b.hidden,b.torch,b.tablet,source.last.use]);
       }
       // R592 happens on the first hidden picture, not during entry.
       const face=plan.trackedTurn?(was==='free'||was==='entering')&&b.phase==='hidden':
         was==='free'&&b.phase!=='free';
-      if(face&&XR.hide.turn&&rules.stage.hide.turn!==false)r.face(lookOut(h));
+      if(face&&XR.hide.turn&&rules.stage.hide.turn!==false)r.face(lookOut(body.hides[b.hidden]));
       const p=r.rig(0),hs=r.state;
       rig.position.set(p.x,p.y,p.z);rig.rotation.y=p.yaw;rig.updateMatrixWorld(true);
       things.show(session,session.night.t,0,[{id:'player',x:b.x,z:b.z}],b.steps/hz,0);

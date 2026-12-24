@@ -12256,3 +12256,44 @@ node "$L-stills.mjs" read
 ```
 
 For provenance only: the software comparison used `node "$L-run.mjs" software "$W"`, then `node "$L-run.mjs" stage "$W"` prepared the same site for [the T4 runner](tools/cloud/glance_probe.py) with `HORROR_XR_CHECK=flood503`. The [collector](tools/cloud/glance_result.py) used `--flood` and the original call ID. The first analysis and final pictures used `node "$L-pixels.mjs" write` and `node "$L-stills.mjs" write`. Preserve the originals, do not submit again. See the [cloud receipt](kit/mail/lead-1121-flood.md#cloud-check) and [cloud only](kit/addenda/03-cloud-only.md).
+
+## Leave the repaired Storage valve under pursuit
+
+MEASURED: [R657](kit/mail/lead-1122-refuge.md) continues [the walk to the valve](#reach-the-storage-wheel-before-the-listener) in emulated WebXR. The Listener is still hunting when the guard looks away from the repaired wheel. This is a repeatable branch of a night, not a win or a game update. Game 9b1e0e6375258ff765344459ca96b6fbe2dfdfc0, tree 62890cf48ff63f4ee0f4aadc05340d0dfbbeeaab, package cc2f657406d8178725fb1bf3949ade325db853abdb22100fa6a460dda31e379f.
+
+### Repeat the chase
+
+1. Start [the input recording](tools/lib/refuge-route.mjs) at the title on seed 1180. Use the right flashlight, left grip and ordinary sticks. Do not set a player position, hide state, repair, pursuit target or clock. Read the open list before choosing the route. The wardrobe H3 is shut. H4 among the sheeted figures is open.
+2. Repeat the 335 inputs through player step 7833. Confirm the coat escape, the burst pipe alert, six seconds earned at the wheel and its release. Check both dry rooms and “Nothing broken right now.” on Camera 1 at 7637. At 7833 the tablet is down and the Listener is hunting. Compare the controller, body, actors, jobs, water and rule events with the earlier walk.
+3. Turn east. Round the rack, strafe south, then go east to the sheets. Sprint at 7858. Look over the right shoulder and compensate with the left stick. Do not substitute a teleport or a head turn in place. The sprint ends in contact at 8086 before a grip.
+4. Repeat with a partial stick for 466 game steps, then walk from 8324. Repeat again with the partial stick for 468 steps, then walk from 8326. At the rule update on 8325 the first guard is walking and heard. The second is still sneaking and not heard. These are two complete routes, not a claim about a universal reaction window.
+5. At the cloth reach low with the left hand. Squeeze too far away, sidestep 15 cm without opening the hand, then release and squeeze again. This spot takes the edge on a fresh grip. No additional pull or slide of the hand is required. The game starts moving into cover at 8581 on both routes. The earlier walk ends in a catch at 8611. The quieter approach reaches cover at 8656.
+6. Repeat the quieter route, omitting only the final left squeeze in the two controller packets ending at 8580 and 8581. Compare positions and controls before the press, then the first divergent state. The open hand leaves the guard standing outside. Both guards remain alive through 9436. Do not infer that cover alone caused survival or that the guard made it to dawn.
+
+### Verify the views
+
+- [Replay every step](tools/lib/refuge-check.mjs) and check [footsteps and hearing](tools/lib/refuge-pressure.mjs) separately. Heard footfalls update the Listener’s target. Count the quiet cloth event only on a completed entry. A “forced” hide in the event record marks proximity, not an injected input.
+- Retain both hearing hashes. Compare the two runs by callback. Only the sprint from 7860 allows rounding differences in the guard’s north coordinate and the derived distance. Require the same footsteps, target updates, contact, hide and patrol events. Never round an event time to make it match.
+- [Read both eyes](tools/lib/refuge-pixels.mjs) before drawing stopped comparisons. For the Listener and the edge, compare live and omitted views at the same pose. Check the redraw after restoration. Report a projected head separately from actual changed pixels. Never compare hardware and software colours as if a single game change explained the difference.
+- For a catch, keep the final game step and catch age separate. Use step plus age in the image filename. Check the entry fade, body and safety cuts separately from the final black frame. Never present the diagnostic layers as the player view.
+
+### Recheck the original captures
+
+Use the records revision with the trial500 game stamps, the earlier flood503-stage and flood503-cloud walk, refuge504-stage, refuge504-control, refuge504-cloud, pixels504.json and proof414 under out/work. The commands read the stored evidence. They do not start another cloud job.
+
+```sh
+W=out/work
+L=tools/lib/refuge
+node "$L-live.mjs"
+node "$L-check.mjs"
+node "$L-run.mjs" check "$W"
+node "$L-pressure.mjs" software
+node "$L-run.mjs" verify "$W"
+node "$L-pressure.mjs" cloud
+node "$L-pressure.mjs" pair
+node "$L-pixels.mjs" read
+node "$L-guards.mjs"
+node "$L-stills.mjs" read
+```
+
+The control used `node "$L-run.mjs" software "$W"`. The stage used `node "$L-run.mjs" stage "$W"`. The [GPU runner](tools/cloud/glance_probe.py) selected `HORROR_XR_CHECK=refuge504`, with the [collector](tools/cloud/glance_result.py) waiting for the original call using `--refuge`. First analysis and sheet creation used `node "$L-pixels.mjs" write` and `node "$L-stills.mjs" write`. Preserve [the receipt](kit/mail/lead-1122-refuge.md#cloud-check) and all original image paths. Do not resubmit.
