@@ -230,7 +230,7 @@ export function makeWay({ scene, game, lookOut }) {
 
   const tint = (m, color, glow) => { m.color.setHex(color); if (m.emissive) { m.emissive.setHex(color); m.emissiveIntensity = glow; } };
   // Once a picture. dt: seconds since the last; head: [x, z] where the head is on the map; b: the game's body
-  function frame({ presenting, dt, head, b }) {
+  function draw({ presenting, dt, head, b }) {
     if (presenting && !added) { scene.add(group); added = true; }
     group.visible = !!presenting && W.on;
     panel.visible = bar.visible = inner.visible = false; shown = null;
@@ -275,7 +275,10 @@ export function makeWay({ scene, game, lookOut }) {
       if (c.code === RET.code) panel.geometry = ELL[Math.sin(across) * c.out2[0] + Math.cos(across) * c.out2[1] < 0 ? 1 : -1];
     }
   }
-  function hide() { group.visible = false; cur = null; near = false; }
+  // (R652, the lead, Dec 23; draw only) the night's own coat at the Cloakroom rail (H21) goes with the bar: once a picture the game is told how far along the rail (+z of the map, m) the outside bar of the open rail stands from its rest: the bar's own way times how far it is drawn (d: stopped at way.pull by step, and falling back after a let-go, in draw). 0 whenever that bar is not the one drawn (no headset picture, another spot, the rail shut, inside the spot, going in) and at hide(): the coat is home. A game without the hook (game.things.slideCoat) is told nothing. Nothing is read back: the grip, the bar, the panel and the one use are as they were
+  const COAT = 'H21', coat = (d) => { game.things?.slideCoat?.(d); };
+  function frame(a) { draw(a); coat(bar.visible && shown.code === COAT && shown.open && shown.way ? shown.way[2] * shown.d : 0); }
+  function hide() { group.visible = false; cur = null; near = false; coat(0); }
 
   // The words at a hiding spot are the night's (R333, src/game/input.js AT_EDGE): the source says `atEdge(code)`, and the
   // night's prompt then names the hand at the edge and what it does there by the kind of spot. Every spot is such a one
