@@ -212,11 +212,13 @@ export function makeWords({ scene }) {
     board.mesh.position.copy(_c); board.mesh.quaternion.copy(_q); board.mesh.scale.set(s, s, 1);
     return true;
   }
-  function keep(board, n, head, yaw, turn = n.turnAway, level = 0, lens = null) {
+  function keep(board, n, head, yaw, turn = n.turnAway, level = 0, lens = null, ends = false) {
     if (!board.mesh.visible) return;
     let d = yaw - board.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     const moved = Math.hypot(head[0] - board.at[0], head[2] - board.at[1]);
-    if (!board.placed || Math.abs(d) > turn * Math.PI / 180 || moved > n.walkAway) put(board, n, head, yaw);
+    // (R650) with ends asked (words.ends) and the head gone from where the board was put down: how far off the middle of the view, to the side, the further end of the board stands (radians; the board's own place and heading, the head's place and turn now). Past the turn allowed and half the board's width as seen from n.far, the most a turn alone may bring it to, the board is put down again as well
+    const off = ends && board.placed && moved > 0 ? Math.max(...[-1, 1].map((s) => { const x = board.at[0] - Math.sin(board.yaw) * n.far + s * Math.cos(board.yaw) * n.width / 2 - head[0], z = board.at[1] - Math.cos(board.yaw) * n.far - s * Math.sin(board.yaw) * n.width / 2 - head[2]; return Math.abs(Math.atan2(x * Math.cos(yaw) - z * Math.sin(yaw), -x * Math.sin(yaw) - z * Math.cos(yaw))); })) : 0;
+    if (!board.placed || Math.abs(d) > turn * Math.PI / 180 || moved > n.walkAway || off > turn * Math.PI / 180 + Math.atan2(n.width / 2, n.far)) put(board, n, head, yaw);
     // (R627) with a level asked: the board is no more than 'level' m over or under its own height under the eye; past that it comes along with the eye: no step, no easing
     if (level > 0) { const y = Math.max(0.3, head[1] + n.up); board.mesh.position.y = Math.min(y + level, Math.max(y - level, board.mesh.position.y)); }
     // (R628) with a lens given (the tan of the highest angle over level the eye still sees): the board's top edge stays inside it, and never over the height it was put down at (board.rest). `ahead` is how far in front of the head the board's middle lies; with the head turned from the board, the end of the edge that would leave first is sin(turn) times half the width nearer (or, under level, further)
@@ -252,7 +254,7 @@ export function makeWords({ scene }) {
     // (R640) under the dock the board's own place goes on as ever: what was kept of it (small.was) is given back before the usual rules run, so they go on from the very place they left, and the dock is laid over it afterwards, for this picture only. Undocked, the board is where it would have been with no dock at all. small.docked says which, for the check
     const held = !!small.docked; if (held) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
     if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, head, yaw);
-    else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? (lift !== null ? LIFT : W.prompt); if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens); }      // out of the spot: in front of the head again
+    else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? (lift !== null ? LIFT : W.prompt); if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens, !!W.ends?.[about]); }      // out of the spot: in front of the head again
     if (!shell && dockIs && small.mesh.visible) { const w = (small.was ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }); w.p.copy(small.mesh.position); w.q.copy(small.mesh.quaternion); w.s.copy(small.mesh.scale); small.docked = putAtDock(small, W.prompt, dockIs, yaw, held); }
   }
   // R507: the tablet's camera picture is drawn inside the game's frame() (src/game/tablet.js), of the whole scene, and the prompt
