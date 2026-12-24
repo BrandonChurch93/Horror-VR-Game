@@ -29,8 +29,8 @@ const raw={
 };
 eq([hz,per,dt,rules.night,XR.way.pull,XR.way.inside.push],[60,15,.25,720,.2,.15]);
 
-function actors(v,ref){
-  const turns=[],nearest=[],trace=[],m=v.mode,fixed=times[m];
+export function actors(v,ref,fixed=times[v.mode],after=start){
+  const turns=[],nearest=[],trace=[],m=v.mode;
   const paid=fixed?[fixed-180,fixed-75].flatMap(k=>Array.from({length:6},(_,i)=>k+per*i)):[];
   const inputs=j=>v.beats.filter(b=>b.input.fix===j).map(b=>b.step);
   eq([inputs(0),inputs(1),inputs(2)],[winch,back,paid]);
@@ -50,10 +50,10 @@ function actors(v,ref){
       }
       for(const n of [0,1])near(a.at[n],target.at[n],2**-37,id+' '+c.id+' position');
       eq({...a,at:target.at},target,id+' '+c.id);
-      if(k>start&&c.awake&&(!nearest[j]||nearest[j][1]>c.direct))
+      if(k>after&&c.awake&&(!nearest[j]||nearest[j][1]>c.direct))
         nearest[j]=[w.t,c.direct,c.id,c.mode,c.at,w.guard];
     }
-    if(k>start){
+    if(k>after){
       const modes=w.cast.map(c=>c.mode).join('/');
       if(modes!==turns.at(-1)?.[1])turns.push([w.t,modes]);
     }
@@ -213,17 +213,17 @@ function result(v,p,events){
   return {tail,through:last.t,room:last.player.room,clock:last.nightClock,caught:last.result?.caughtBy??null};
 }
 
-function display(v){
+export function display(v,fixed=times[v.mode]){
   const found=scanShutter(v,(_,k)=>k<7006?['J1','Breaker (Plant room)']:
     k>17475&&k<20611?['J11','Cameras (Security office)']:
-    k>alarm&&!(k>times[v.mode])?['J7','Open case (Antiquities)']:[]);
+    k>alarm&&!(k>fixed)?['J7','Open case (Antiquities)']:[]);
   const {times:exposures,cameras}=found;
   eq(exposures.slice(0,3),[5055,5116,5221]);
   eq(cameras,exposures.map(k=>k<20760?1:2));
   const j=exposures.indexOf(20760);assert(j>0);
   assert.notEqual(v.cameras[j-1].hash,v.cameras[j].hash);
   if(v.log.at(-1).game.steps>alarm)assert(exposures.includes(31352));
-  if(times[v.mode])assert(exposures.includes(times[v.mode]+48));
+  if(fixed)assert(exposures.includes(fixed+48));
   return found;
 }
 

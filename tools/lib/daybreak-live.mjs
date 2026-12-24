@@ -58,12 +58,25 @@ export function ending(p,mode,marks,options){
 // specified route. The seven R662 endpoints remain mandatory above.
 export function endingAt(p,mode,marks,options,last){
   assert(Number.isInteger(last)&&last>split&&last<=dawn);
+  return recordEnding(p,mode,marks,options,last,old('secure').rows,mode==='run'?2:0);
+}
+// R675 has a different seed and a shorter post-repair night. Pin the
+// exact title-to-case inputs, not just the last position of the guard.
+// The previous endingAt entry still requires R661 in full.
+export function recordEnding(p,mode,marks,options,last,prior,enemy){
+  const seed=p.query.seed;
+  if(seed===12){
+    eq([p.fourth,prior.length,hash(prior),p.timeline[1228].k],
+      ['H17',1229,'9d04de0a30ee9696ef2da4aed756682f0c81ce80b983b6bf02c89e72d9d90a43',36259]);
+    assert(Number.isSafeInteger(last)&&last>36259&&last<=dawn);
+  }else eq([seed,prior.length],[1180,packets]);
+  assert([0,1,2].includes(enemy));
   eq(marks.at(-1),last);
   // witness adds the installed recorder, camera and remedy observations.
   // The ending is recorded below instead of truncating on contact.
   const a=witness(p,mode,marks,false,options),{rows}=a;
-  eq(a.last,last);eq(rows.slice(0,packets),old('secure').rows);
-  const phase=last===dawn?'dawn':'caught',caught=phase==='caught',enemy=mode==='run'?2:0;
+  eq(a.last,last);eq(rows.slice(0,prior.length),prior);
+  const phase=last===dawn?'dawn':'caught',caught=phase==='caught';
   const ages=tail(phase,!!options.marks),at=endAge[phase];
   // R667 needs individual displays before the existing +22 observation.
   // This affects only the stopped night. Keep all previous programs intact.
@@ -102,7 +115,7 @@ export function endingAt(p,mode,marks,options,last){
   assert(begin>0&&end>begin);
   code=code.slice(0,begin)+`      check(interruption.phase==='${phase}'&&interruption.step===${last},'unexpected ending');
       for(const row of after){apply(row);await frame(row.n,null);}
-      check(t.phase==='night'&&G.night().night===2&&G.night().seed===1181,'no fresh start');`+code.slice(end);
+      check(t.phase==='night'&&G.night().night===2&&G.night().seed===${seed+1},'no fresh start');`+code.slice(end);
   once('return {device:H.name,before,first,log,beats,shots,','return {device:H.name,before,first,log,beats,nextBeats,shots,');
   // Observe the actor ONLY on Night 1 before black. The first pass is
   // always the actual player frame. Mask one entity between two identical

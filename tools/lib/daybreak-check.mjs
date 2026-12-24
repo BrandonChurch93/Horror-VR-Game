@@ -28,15 +28,15 @@ const office=[map.start.x,map.start.y],doors=[(lobby[0]+lobby[2])/2,lobby[3]-map
 const black=hz*(rules.stage.catch.turn+rules.stage.catch.face);
 eq([per,hz,rules.night,rules.dt,black,XR.words.startAfter*hz],[15,60,720,.25,84,60]);
 
-function displays(v,p,expected){
+export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=secure}={}){
   const {log,interruption:hit,first:f,shots}=v;
   eq([v.stop,v.device,v.before,v.errors,v.failed,v.blocked],[null,'Meta Quest 3',{phase:'title',night:0},[],[],[]]);
   const input=[...p.rows,...p.extra],n=p.rows.length;
   eq([v.mode,v.eye,v.iwer,v.commands,v.query,v.program,v.summary,v.script],
     [p.mode,p.eye,driver,hash(input),p.query,p.program,expected,expected.js]);
   eq([f.phase,f.night,f.seed,f.step,f.t,f.brain,f.player.room,f.faults,f.result],
-    ['night',1,1180,0,0,null,'office',[],null]);
-  eq(hash(p.rows.slice(0,packets)),secure);
+    ['night',1,seed,0,0,null,'office',[],null]);
+  eq(hash(p.rows.slice(0,prefixSize)),tape);
   eq([hit.i,hit.step,hit.phase,log.length],[n-1,p.last,p.phase,input.length]);
   eq(shots.map(s=>s.step),p.marks);
   const images=new Map(shots.map(s=>[s.index,s])),keys=new Set();
@@ -60,7 +60,7 @@ function displays(v,p,expected){
     if(i>=2){
       const ticks=Math.ceil(step/per);
       eq([r.rule,r.t,r.result,r.seed],[ticks-Number(ending&&!next),Math.max(0,ticks-1)*rules.dt,
-        ending&&!next?hit.result:null,next?1181:1180],at+' rules');
+        ending&&!next?hit.result:null,next?seed+1:seed],at+' rules');
       eq(r.actors.map(c=>c.id),['statue','lamp','listener']);
     }
     if(!ending)eq([r.reports,r.catch],[[],null],at);
@@ -145,14 +145,14 @@ function path(v,p,ref,continuation){
     room:end.player.room,at:[end.game.x,end.game.z].map(round),events,closest};
 }
 
-function ending(v,p){
+export function ending(v,p,{seed=1180,hide=p.watchShrine?'H18':null}={}){
   const {interruption:h,final:f,log}=v,end=log[h.i],at=endAge[h.phase],d=rules.stage.dawn;
   const {win,reason,caughtBy,jobs,jobsFixed,endT}=h.result;
   eq(h,{i:h.i,clock:end.clock,step:end.game.steps,phase:end.phase,t:end.t,result:end.result,catch:end.catch});
   const clock=win?'6:00 AM':clockText(endT,rules.night);
   const line=win?'Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.':
     'Night 1: '+map.creatures[p.enemy].name+' caught you at '+clock+', with 3 of 3 faults fixed.';
-  const saved={night:1,seed:1180,win,reason,caughtBy,endT,clock,jobs,jobsFixed,order:v.first.order,shut:v.first.hides.shut,line};
+  const saved={night:1,seed,win,reason,caughtBy,endT,clock,jobs,jobsFixed,order:v.first.order,shut:v.first.hides.shut,line};
   const words='6 AM. The chain drops from the front doors.';
   const title=['Horror VR Game',line,WORDS.headset.start,
     'You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.',
@@ -188,10 +188,10 @@ function ending(v,p){
       // Going directly from H18 to the doors resets hideEye and the
       // rig height. Even a tiny lift change holds the entire first frame
       // black (R250). A dawn outside and the title still fade immediately.
-      const reset=p.watchShrine&&age===0;
+      const reset=hide!==null&&age===0;
       if(reset){
         eq([before.game.phase,before.player.hidden,before.fit.body.hideEye,
-            r.fit.body.hideEye,r.fit.body.lift],['hidden','H18',1.62,null,0]);
+            r.fit.body.hideEye,r.fit.body.lift],['hidden',hide,1.62,null,0]);
         assert(before.fit.body.lift!==r.fit.body.lift);
       }
       const cut=reset?1:age===0||age===at?Math.max(0,1-r.controls.n/(hz*XR.dark.cut)):0;
@@ -212,7 +212,7 @@ function ending(v,p){
     eq([r.game.x,r.game.z].map(round),office.map(round));
   }
   eq([f.phase,f.step,f.t,f.result,f.player,f.creatures,f.seed,f.night,f.brain,f.faults],
-    ['night',1,0,null,release.player,release.actors,1181,2,null,[]]);
+    ['night',1,0,null,release.player,release.actors,seed+1,2,null,[]]);
   eq(v.nextBeats.map(b=>[b.step,b.witness.t,b.jobs]),[[0,0,[]]]);
   return {endT,clock,caughtBy,line,panels,links:links.map(q=>[q.age,q.first,q.lock]),next:[f.night,f.seed,release.game.steps]};
 }

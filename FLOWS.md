@@ -12794,3 +12794,35 @@ node tools/lib/hasp-eyes.mjs read
 node tools/lib/hasp-guards.mjs
 node tools/lib/hasp-stills.mjs read
 ```
+
+## From the repaired case to dawn
+
+MEASURED in emulated VR, Night 1, seed 12: a clear repair list still left the Statue chasing the guard. The sprint ended at 5:03 AM. The flashlight route reached the front doors at 6 AM. This is [one tested night](kit/mail/lead-1140-effigy.md#two-ways-across-antiquities), not a safe route for every night.
+
+### Try the last crossing in VR
+
+1. Follow [the later locker exit](#from-restart-through-the-locker-to-the-third-repair) through the repair in Antiquities. Lower the clear tablet, look up from the lock and use the right stick to turn right until you face back across the room.
+2. To try the failed route, leave the flashlight off and click the left stick to sprint diagonally toward the upright sarcophagus. The Listener starts hunting, but the Statue makes the catch.
+3. For the escape, pull the right trigger instead of sprinting. Aim at the Statue and hold the beam there for ten seconds. Ease the left stick forward and slightly left. Turn your head and wrist as you pass, then back toward the sarcophagus without taking the beam off the Statue.
+4. Stop at the upright lid. Look down toward its edge and keep the right hand aimed out across the aisle. The instruction can slip off the left edge as you turn. It comes back when you face the grip.
+5. Close the left grip, swing the edge toward you through the full 20 cm of travel and release. As you slide inside, pull the right trigger again to go dark. Stay inside while the Statue searches. In this run the guard stays put until dawn.
+6. Watch the chain drop and read the previous night on the title screen. Pull the left trigger once to start Night 2, then release it. Both the catch and the escape return to the office on a new night.
+
+### Reproduce the two endings
+
+From the repo root, the first command checks the input plans. The second runs the simulation from the title without a GPU or browser. The two runs differ in the wait, light, movement and grip, not just one variable.
+
+```sh
+node tools/lib/effigy-live.mjs
+node tools/lib/effigy-route.mjs '{"pace":"run"}' '{"light":true,"wait":600}'
+```
+
+With the [saved software recordings](kit/mail/lead-1140-effigy.md#software-capture) in out/work, recheck the small controls, full visits, pixel counts, independent reader and four sheets without starting a new capture. These are not Quest speed measurements.
+
+```sh
+node tools/lib/effigy-run.mjs check out/work
+node tools/lib/effigy-run.mjs verify out/work
+node tools/lib/effigy-eyes.mjs read
+node tools/lib/effigy-guards.mjs
+node tools/lib/effigy-stills.mjs read
+```

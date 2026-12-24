@@ -27,6 +27,13 @@ const spill={name:'spill520',order,plans,managed,programs,replay,pairs};
 // tolerance. Keep both frames. Prove the independent shutter trace and
 // localize the difference on the tablet again in the two eye readers.
 function exposure(v,s,b,visit){
+  // An unmasked ending has only the moving frame. Never manufacture a
+  // held image for the black, doors, title or second night.
+  if(visit.name==='effigy522'&&!b.held){
+    const r=v.log[s.index];
+    assert(r.night===2||r.phase==='dawn'||r.phase==='title'||r.phase==='caught'&&r.caught.black);
+    eq(Object.keys(b),['live']);return;
+  }
   assert(b.held.equals(b.again),'held layer not restored');
   const late=visit.name==='hasp521'&&v.mode==='secure'&&s.step===36213;
   eq(!b.live.equals(b.held),late,v.mode+' moving versus held '+s.step);
@@ -40,7 +47,7 @@ function exposure(v,s,b,visit){
 // R674. Both walks use the identical installed game. Keep the directories,
 // program hashes, order and whole-visit checkpoints separate.
 function paths(work,visit){
-  assert(['spill520','hasp521'].includes(visit.name));
+  assert(['spill520','hasp521','effigy522'].includes(visit.name));
   eq(work,w);
   return {root:join(w,visit.name+'-stage'),dest:join(w,visit.name+'-cpu')};
 }
@@ -61,6 +68,7 @@ export async function capture(op,visit=spill){
   const source=read(join(root,'tests.json'));
   eq(sha(source),programs);assert(source.equals(serial(doc)));
   let renderer,browser;
+  const compact=visit.name==='effigy522',copies=new Map();
   function identify(v){
     const {mode,eye:n,card,version}=v,p=doc.cases[mode];
     assert(card.includes('SwiftShader'));renderer??=card;browser??=version;
@@ -77,7 +85,18 @@ export async function capture(op,visit=spill){
     const path=join(dir,mode);fs.mkdirSync(path);
     function store(name,b){
       const key=mode+'/'+name;assert(!Object.hasOwn(entries,key));
-      put(join(path,name),b);entries[key]=[b.length,sha(b)];
+      const digest=sha(b),file=join(path,name);
+      // A second reading stays a second record. Share only identical
+      // bytes within this new capture, never any earlier test's files.
+      const same=compact&&name.endsWith('.webp')&&copies.get(digest);
+      if(same){
+        assert(read(same).equals(b));fs.linkSync(same,file);
+        assert(read(file).equals(b));
+      }else{
+        put(file,b);
+        if(compact&&name.endsWith('.webp'))copies.set(digest,file);
+      }
+      entries[key]=[b.length,digest];
     }
     let saved=0;
     for(const s of v.shots){
@@ -117,7 +136,18 @@ export async function capture(op,visit=spill){
     console.log('CPU evidence',mode,sha(zip),v.shots.length,saved);
   }
   const build=x=>openPackage(x,expected);
-  if(op==='capture')await compare(root,dest,order,build,managed,archive);
+  async function compactCapture(path,modes){
+    // Close the browser and reclaim its temporary profile before
+    // encoding the longest visit. Earlier checkpoints are durable.
+    let last;
+    await compare(root,path,modes,build,managed,async(v,dir)=>{
+      if(v.mode!==order.at(-1))return archive(v,dir);
+      assert(!last);identify(v);last=[v,dir];
+    });
+    assert(last);await archive(...last);
+  }
+  if(op==='capture'&&compact)await compactCapture(dest,order);
+  else if(op==='capture')await compare(root,dest,order,build,managed,archive);
   else{
     const number=visit.name.slice(-3);
     const log=read(join(w,'checks'+number+'-xrGlanceFull.out'),'utf8').trimEnd().split('\n');
@@ -169,12 +199,20 @@ export async function capture(op,visit=spill){
       assert(!fs.existsSync(original));snapshots=initial();
       eq([snapshots.length,sha(JSON.stringify(snapshots))],[64,'518c7bbad8bdfdde359e80d082e2fbefd89104d574d06f5bf3b3480fdbd00b21']);
       eq(fs.readdirSync(dest).sort(),[...order].sort());
+    }else if(compact){
+      // The storage watch stopped the first page during the lunge.
+      // Only the completed probe is reusable, not an incomplete visit.
+      eq(sha(read(join(w,'checks522-xrGlanceFull.out'))),'2899212cebc4ebbaa3d9ac3b1dfabd013da13b58f37e407d9b5247e4c8b924e6');
+      assert(log.at(-1).endsWith(' exit 3'));
+      eq(previous,['probe']);eq(rest,['dash','veil']);
+      eq(fs.readdirSync(dest),previous);
     }else{
       assert(log.at(-1).endsWith(' exit 124'));
       eq(fs.readdirSync(dest).sort(),[...previous].sort());
     }
     const tail=join(w,visit.name+'-tail');
-    await compare(root,tail,rest,build,managed,archive);
+    if(compact)await compactCapture(tail,rest);
+    else await compare(root,tail,rest,build,managed,archive);
     eq(fs.readdirSync(tail).sort(),[...rest].sort());
     if(interrupted){
       eq(initial(),snapshots);
@@ -234,10 +272,12 @@ export async function verify(work,measure=null,visit=spill){
     for(const s of v.shots){
       const b=await decode(s,n,get),q=v.log[s.index],d=s.draw;
       copies+=s.frames.filter(f=>f.copy!==null).length;
-      if(!b.live.equals(b.held))drift++;
+      const changed=!!b.held&&!b.live.equals(b.held);
+      if(changed)drift++;
       exposure(v,s,b,visit);
       eq([d.feed,!!d.board,!!s.letters,d.eyes.length],[false,!!q.prompt,!!q.prompt,2]);
-      eq(d.camera,cams.findLastIndex(step=>step<=s.step)-Number(!b.live.equals(b.held)),mode+' exposure '+s.step);
+      if(p.daybreak&&q.night===2)eq([d.camera,d.drawn,q.game.tablet],[cams.length-1,false,false]);
+      else eq(d.camera,cams.findLastIndex(step=>step<=s.step)-Number(changed),mode+' exposure '+s.step);
       for(const [i,lens] of d.eyes.entries())eq(lens.vp,[i*n,0,n,n]);
       if(d.drawn)eq(d.tiles,Array.from({length:9},(_,i)=>String(i+1)));
       if(mode==='probe'){

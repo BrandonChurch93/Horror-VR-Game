@@ -30,7 +30,7 @@ export async function sample(p,s,r,b){
 }
 // The original paths must remain outside. A caller testing an actual
 // entry supplies the expected body phase from its independent timeline.
-export async function sampleCover(p,s,r,b,cover){
+export async function sampleCover(p,s,r,b,cover,torch=false){
   if(p.mode==='probe')return probe(p,s,r,b);
   const m=p.mode,k=s.step,n=p.eye,age=s.age??0,at=m+' '+k+' +'+age;
   const actor=r.actors[s.actor],d=s.draw,live=sha(b.live);
@@ -53,7 +53,7 @@ export async function sampleCover(p,s,r,b,cover){
   if(b.held){
     assert(b.live.equals(b.held)&&b.held.equals(b.again),at+' unrecovered moving frame');
     assert(b.pursuer&&s.head.length===2);
-    eq([r.night,r.game.torch,r.game.tablet,r.game.phase],[1,false,false,cover],at);
+    eq([r.night,r.game.torch,r.game.tablet,r.game.phase],[1,torch,false,cover],at);
     const a=await screen(p,s,r,b);
     for(const [e,eye] of a.eyes.entries()){
       const x=compareEye(b.held,b.pursuer,n,e,s.head[e]);
@@ -69,7 +69,7 @@ export async function sampleCover(p,s,r,b,cover){
   // The title board (order 1000) draws above the rig's cut (999).
   // On leaving H18, lift resets on that exact picture. Verify the
   // board survives it, not that the room below can be seen.
-  if(p.watchShrine&&common.phase==='title'&&common.dark===1){
+  if((p.watchShrine||p.fourth==='H17')&&common.phase==='title'&&common.dark===1){
     eq([common.screen,common.cut,common.black,r.titleSteps,r.title[1]],
       ['title',1,false,1,common.report],at);
     assert(common.range.every(a=>a.bright>0),at);

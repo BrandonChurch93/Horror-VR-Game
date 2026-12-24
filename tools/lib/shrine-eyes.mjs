@@ -24,7 +24,7 @@ const project=({proj,view},n,at)=>{
 };
 // Independent masks are not a four-way comparison. Count only pixels
 // that actually change, not speculative signal behind opaque letters.
-function ink(b,e,n){
+export function ink(b,e,n){
   if(!b.bare)return null;
   let changed=0,bright=0,overlap=0;
   for(let y=0;y<n;y++){

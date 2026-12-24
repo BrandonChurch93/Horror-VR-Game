@@ -67,6 +67,12 @@ export function office(api,plan){
      [12,'H7','H22',7043,20805]);
   eq([plan.timeline[804].k,hash(plan.rows.slice(0,805))],
      [20805,'4b558523073de426223413345a72958537995a653b35558ad899450f252c7b89']);
+  // R675. Do not relax the other three doors. Only the longer wait and
+  // completed case may continue to the sarcophagus.
+  if(plan.fourth!==undefined){
+    eq([plan.fourth,plan.timeline[1228].k,hash(plan.rows.slice(0,1229))],
+      ['H17',36259,'9d04de0a30ee9696ef2da4aed756682f0c81ce80b983b6bf02c89e72d9d90a43']);
+  }
   return playAtDoor(api,plan,12,'H20','H7',true);
 }
 function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
@@ -95,7 +101,9 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
     if(gap)eq([gap.i,gap.kind,gap.x,gap.z,gap.node],[6,'soft',53.6,1.5,679]);
     const third=locker&&body.hides.find(o=>o.code===plan.third);
     if(locker)eq([third.i,third.kind,third.x,third.z,third.node],[21,'shut',21.2,39.5,7832]);
-    const expectedDoor=()=>third&&b.steps>plan.labels.secondScreen?third:gap&&b.steps>plan.labels.letGo?gap:h;
+    const fourth=locker&&plan.fourth&&body.hides.find(o=>o.code===plan.fourth);
+    if(locker&&plan.fourth)eq([fourth.i,fourth.kind,fourth.x,fourth.z,fourth.node],[16,'shut',46.8,29.3,5603]);
+    const expectedDoor=()=>fourth&&b.steps>36259?fourth:third&&b.steps>plan.labels.secondScreen?third:gap&&b.steps>plan.labels.letGo?gap:h;
     eq([h.i,h.kind,h.eye,h.x,h.z,h.node],coverCode==='H20'?
       [19,'shut',1.62,59.2,32.2,6474]:[8,'under',1,32.3,10.55,2121]);
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
@@ -116,6 +124,7 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
         eq([night.hideOpen[h.i],b.steps,b.x,b.z],[1,0,map.start.x,map.start.y]);
         if(gap)eq(night.hideOpen[gap.i],1);
         if(third)eq(night.hideOpen[third.i],1);
+        if(fourth)eq([night.hideOpen[fourth.i],night.hideOpen[17]],[1,0]);
         eq(night.C.map(c=>c.id),['statue','lamp','listener']);
         session.onStep((sounds,told,s)=>{
           const {t,P}=night,actors=night.C.map(c=>{

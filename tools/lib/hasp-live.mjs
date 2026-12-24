@@ -47,7 +47,20 @@ export function schedule(mode,opts={}){
   const marks=opts.marks??pictures[mode];
   eq(marks,pictures[mode].filter(k=>marks.includes(k)));
   eq(marks.at(-1),contact[mode]??(mode==='pull'?21511:p.last));
-  const base=watchLever(witness(p,mode,marks,caught,opts));
+  const base=watchOffice(witness(p,mode,marks,caught,opts));
+  // The Listener is the nearby threat on departure. At the case itself
+  // measure the Statue, not the Listener left behind in Paintings.
+  const repair=mode==='now'||mode==='secure',wait=options[mode].wait??0;
+  const lo=repair?p.caseAt.ready-64:99999,hi=repair?p.caseAt.stop+31:99999;
+  const out=cabinet(base,repair?0:2,[alarm+1,34320+wait,lo,hi]);
+  eq(out.timeline.at(-1).k,out.last);
+  return out;
+}
+// Same title and rule witnesses on the fourth leg. The read-only
+// actor snapshot is taken at each rule update, not at picture time.
+export function watchOffice(recording){
+  const base=watchLever(recording);
+  eq(base.query.seed,12);
   let code=base.code;
   const once=(s,t)=>{eq(code.split(s).length,2,s);code=code.replace(s,()=>t);};
   once('first.seed===666','first.seed===12');
@@ -55,13 +68,7 @@ export function schedule(mode,opts={}){
       cast:n.C.map(o=>({id:o.id,awake:o.awake,mode:o.mode,at:n.posOf(o),
         node:o.node,sees:o.sees,knows:o.knowsHide,heard:o.heardAt,heardHide:o.heardHide,
         path:o.dP,direct:o.eP})),sound:n.sounds,hidden:`);
-  // The Listener is the nearby threat on departure. At the case itself
-  // measure the Statue, not the Listener left behind in Paintings.
-  const repair=mode==='now'||mode==='secure',wait=options[mode].wait??0;
-  const lo=repair?p.caseAt.ready-64:99999,hi=repair?p.caseAt.stop+31:99999;
-  const out=cabinet({...base,code},repair?0:2,[alarm+1,34320+wait,lo,hi]);
-  eq(out.timeline.at(-1).k,out.last);
-  return out;
+  return {...base,code,program:sha(code)};
 }
 export const managed=m=>schedule(m,{eye:640,letters:true});
 

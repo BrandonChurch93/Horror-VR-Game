@@ -16,7 +16,7 @@ const config=JSON.parse(rd('config/showcase.json')).status,quality=config.jpgQua
 const width=1280,heightPerRow=700,band=60,channels=3;
 assert(width>=config.pictureWidth[0]&&width<=config.pictureWidth[1]);
 
-export async function sheets({job,status,prefix,spec,validate,check}){
+export async function sheets({job,status,prefix,spec,validate,check,visits=6}){
   const dest=w+'/proof'+status;
   const [op,...rest]=process.argv.slice(2);eq(rest,[]);
   assert(['write','read'].includes(op));
@@ -26,7 +26,7 @@ export async function sheets({job,status,prefix,spec,validate,check}){
   const proof=JSON.parse(rd(w+'/pixels'+job+'.json')),root=w+'/'+prefix+job+'-cpu/';
   const bytes=rd(root+'index.json'),index=JSON.parse(bytes);
   eq([index.software,proof.software,index.game,index.passes.length,sha(bytes),index.renderer],
-     [true,true,pin.game,6,proof.index,proof.renderer]);
+     [true,true,pin.game,visits,proof.index,proof.renderer]);
   assert(!proof.receipt&&!index.test&&index.renderer.includes('SwiftShader'));
   validate(proof);
   for(const [n,title,items] of spec){
@@ -56,8 +56,13 @@ export async function sheets({job,status,prefix,spec,validate,check}){
       });
       const out=images.live;
       eq([f.image.file,f.image.delta,f.rgb],['step-'+(k+age)+'-live.webp',false,sha(out)]);
-      assert(images.again.equals(images.held));
-      eq(!images.held.equals(out),job===521&&mode==='secure'&&k===36213);
+      if(images.held){
+        assert(images.again.equals(images.held));
+        eq(!images.held.equals(out),job===521&&mode==='secure'&&k===36213);
+      }else{
+        eq([job,Object.keys(images)],[522,['live']]);
+        assert(row.night===2||row.phase==='dawn'||row.phase==='title');
+      }
       used.push({dir,visit,mode,step:k,age,layer,eye:v.eye,source:f.image.webp,game:build.game,
         live:f.rgb,rgb:f.rgb,frame:f.frame,draw:f.frame,display:sha(out),left,right,crop:'whole',
         scale:1,x0:[0,0],y0:0,onGPU:false,y:band+blocks.length*heightPerRow});
