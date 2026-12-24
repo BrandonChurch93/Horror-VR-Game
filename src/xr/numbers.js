@@ -462,6 +462,7 @@ export const XR = {
   },
   words: {             // the game's screens and prompts, drawn on a board in the world (words.js)
     screen: { width: 1.6, height: 0.9, far: 2.0, up: -0.05, turnAway: 50, walkAway: 0.8 },   // m; the title, the ending line
+    titleScale: 1.8,   // R663: enlarge only the title face, not its distance, anchor, recenter thresholds or the closing words
     prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
     long: { width: 2.4, height: 1.6, far: 2.2, up: 0, turnAway: 60, walkAway: 1.0 },         // m; a long text: the probe's result (probe.js)
     inSpot: { gap: 0.01, edge: 0.03, clear: { H11: 0.06 }, clearTurn: [12, 35] },     // inside a hiding spot the prompt lies flat on the dark shell, under its opening (always under: xr-27),

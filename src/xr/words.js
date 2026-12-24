@@ -35,6 +35,20 @@ function wrap(g, text, max) {
   return out;
 }
 
+// A report such as "... 3 of 3 faults fixed." can end in a row of one
+// word. Find a narrower wrap with the same row count. Never shorten the
+// text or reduce its size to balance it. Only runs on a changed report.
+function balance(g, text, width, rows) {
+  if (rows.length < 2) return rows;
+  let lo = 0, hi = width;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) / 2, test = wrap(g, text, mid);
+    if (test.length > rows.length) lo = mid;
+    else { hi = mid; rows = test; }
+  }
+  return rows;
+}
+
 function draw(board, lines, { back }) {
   const { canvas, g } = board, W = canvas.width, H = canvas.height, pad = W * 0.06;
   g.clearRect(0, 0, W, H);
@@ -49,7 +63,10 @@ function draw(board, lines, { back }) {
       if (!l || !l.text) continue;
       const px = Math.max(8, Math.round(H * (l.size ?? 0.08) * k));
       g.font = `${l.bold ? '700' : '400'} ${px}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
-      for (const t of wrap(g, l.text, W - 2 * pad)) rows.push({ t, px, font: g.font, dim: !!l.dim, gap: l.gap ?? 0.45 });
+      const width = W - 2 * pad, wrapped = wrap(g, l.text, width);
+      const group = l.balance ? balance(g, l.text, width, wrapped) : wrapped;
+      for (const t of group) rows.push({ t, px, font: g.font, dim: !!l.dim, ink: l.ink, left: l.left, gap: l.gap ?? 0.45 });
+      if (group.length && l.after != null) rows.at(-1).gap = l.after;
     }
     for (const r of rows) total += r.px * (1 + r.gap);
     if (rows.length) total -= rows.at(-1).px * rows.at(-1).gap;      // no gap under the last line
@@ -61,8 +78,9 @@ function draw(board, lines, { back }) {
   for (const r of rows) {
     g.font = r.font;
     if (!back) { g.lineWidth = Math.max(4, r.px * 0.18); g.strokeStyle = 'rgba(0, 0, 0, 0.85)'; g.lineJoin = 'round'; g.strokeText(r.t, W / 2, y); }
-    g.fillStyle = r.dim ? 'rgba(190, 186, 174, 0.8)' : '#e9e5d8';
-    g.fillText(r.t, W / 2, y);
+    g.textAlign = r.left ? 'left' : 'center';
+    g.fillStyle = r.ink ?? (r.dim ? 'rgba(190, 186, 174, 0.8)' : '#e9e5d8');
+    g.fillText(r.t, r.left ? pad : W / 2, y);
     y += r.px * (1 + r.gap);
   }
   board.tex.needsUpdate = true;
@@ -72,6 +90,7 @@ function draw(board, lines, { back }) {
 
 export function makeWords({ scene }) {
   const W = XR.words;
+  const title = { ...W.screen, scale: W.titleScale };
   const big = makeBoard(scene, { width: W.screen.width, height: W.screen.height, name: 'xr words screen' });
   const small = makeBoard(scene, { width: W.prompt.width, height: W.prompt.height, name: 'xr words prompt' });
   // (R628) the prompt's own numbers with the height of words.over, one set for each fault named there
@@ -95,8 +114,9 @@ export function makeWords({ scene }) {
     // in front of the head, level, facing it
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     board.mesh.position.set(head[0] + fx * n.far, Math.max(0.3, head[1] + n.up), head[2] + fz * n.far);
-    board.mesh.rotation.set(0, yaw, 0); board.mesh.scale.set(1, 1, 1);
-    board.yaw = yaw; board.at = [head[0], head[2]]; board.placed = true; board.wall = -1; board.spot = -1; board.size = [n.width, n.height]; board.rest = board.mesh.position.y;
+    const scale = n.scale ?? 1;
+    board.mesh.rotation.set(0, yaw, 0); board.mesh.scale.set(scale, scale, 1);
+    board.yaw = yaw; board.at = [head[0], head[2]]; board.placed = true; board.wall = -1; board.spot = -1; board.size = [n.width * scale, n.height * scale]; board.rest = board.mesh.position.y;
   }
   // Inside a hiding spot (hide.js) the prompt lies flat on the inside of the dark shell: no part of it lies in
   // the opening, so it is never in front of a creature seen through it (the lead, Dec 13, 7:03 AM MT; Brandon: "I do not like
@@ -250,7 +270,7 @@ export function makeWords({ scene }) {
       if (!hadPrompt) small.placed = false;
       state.prompt = prompt.lines.map((l) => l.text).join(' | '); state.promptLines = prompt.lines.map((l) => l.text);
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
-    keep(on, screen?.long ? W.long : W.screen, head, yaw);
+    keep(on, screen?.long ? W.long : screen?.key === 'title' ? title : W.screen, head, yaw);
     // (R640) under the dock the board's own place goes on as ever: what was kept of it (small.was) is given back before the usual rules run, so they go on from the very place they left, and the dock is laid over it afterwards, for this picture only. Undocked, the board is where it would have been with no dock at all. small.docked says which, for the check
     const held = !!small.docked; if (held) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
     if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, head, yaw);
