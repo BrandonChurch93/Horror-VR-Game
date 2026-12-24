@@ -176,10 +176,11 @@ export function buildCreatures(map, rules) {
   // the Statue stands on its plinth until it wakes: the height of whatever it was set on
   const wake = map.creatures.find((c) => c.id === 'statue').wake;
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
+  const roof = map.furn.find(f => f.id === 'tomb_roof' && f.roof && f.shape === 'rect');
   // how each one faces before it has taken a step: on its plinth the Statue faces into the court (R95), from the moment it is
   // built or set back, so that a picture taken before the game's first body step has it facing as every later one does
   const faces0 = (i) => (i === 0 ? yawTo(...rules.stage.plinthFaces) : 0);
-  const st = rigs.map((_, i) => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false }));
+  const st = rigs.map((_, i) => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, has: false }));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
   // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
   // adds nothing): in a dark room a pale body then stands out from a darker wall by being pale, not by shining. Not the
@@ -217,6 +218,39 @@ export function buildCreatures(map, rules) {
     if (steep(hi) > REAR.look) { if (steep(hi) >= steep(now)) return; }             // as far back as it goes, where that is still too steep
     else for (let n = 0; n < 20; n++) { const mid = (lo + hi) / 2; if (steep(mid) > REAR.look) lo = mid; else hi = mid; }
     r.body.rotation.x = hi; for (const arm of r.arms) arm.rotation.x -= hi - now;
+  }
+  // R665: the bronze head leads the feet under the low stone in Antiquities. Follow a point
+  // between the upright and folded crown, not a room flag: it leads on entry and clears first
+  // on the way out. A rounded margin covers the head's arc, sway and a step of interpolation.
+  // No dependence on travel direction, elapsed frames or whether the player is looking.
+  function stoop(r, s, c, sway, eye) {
+    if (!roof || roof.h >= tall.statue) return 0;
+    const x = c.x - 0.72 * Math.sin(s.yaw), z = c.z - 0.72 * Math.cos(s.yaw);
+    const d = Math.hypot(Math.max(0, roof.x0 - x, x - roof.x1), Math.max(0, roof.y0 - z, z - roof.y1));
+    if (d >= 2.1) return 0;
+    const a = Math.min(1, (2.1 - d) / 1.48), fold = a * a * (3 - 2 * a);
+    const mix = (x, y) => x + (y - x) * fold;
+    // Hinge at the hips. Lift the face against the bend; let the sleeves pendulum
+    // ahead of the shoulders rather than trail behind the torso as it tips.
+    // In the last metre don't put a shoulder through the player's eyes. Draw
+    // the chest back and tuck the chin down instead, still below the stone.
+    const far = Array.isArray(eye) && eye.length === 3 && eye.every(Number.isFinite)
+      ? Math.hypot(eye[0] - c.x, eye[2] - c.z) : Infinity;
+    const t = Math.max(0, Math.min(1, 1.4 - far)), close = t * t * (3 - 2 * t);
+    const pitch = -1.07 + 0.52 * close + 0.018 * sway;
+    r.body.rotation.x = mix(r.body.rotation.x, pitch);
+    r.neck.rotation.x = mix(r.neck.rotation.x, 0.68 - 1.86 * close - 0.035 * sway);
+    r.arms[0].rotation.x = mix(r.arms[0].rotation.x, 0.38 - pitch - 0.19 * sway);
+    r.arms[1].rotation.x = mix(r.arms[1].rotation.x, 0.38 - pitch + 0.19 * sway);
+    return fold;
+  }
+  // The last free pose belongs to this catch, not to the most recently drawn picture.
+  // Capture on the body step even if the next few display frames are skipped.
+  function contactPose() {
+    const r = rigs[0], s = st[0];
+    if (!s.fold) return null;
+    return { yaw: s.yaw, body: r.body.rotation.clone(), neck: r.neck.rotation.clone(),
+      arms: r.arms.map(a => a.quaternion.clone()), legs: r.legs.map(l => l.rotation.x) };
   }
   // R625B (lead 1094, a trial; the stand-in's own pose, no number of the kit): the Lamplighter as it closes on a player who
   // stands, and as its lunge starts. Its head rides low and far out ahead of its feet, and in the last strides of a chase it
@@ -277,6 +311,7 @@ export function buildCreatures(map, rules) {
         r.body.rotation.x = -0.08 * m - hunting * 0.12 + Math.sin(t * 0.7) * 0.025 * idle; r.body.rotation.z = Math.sin(t * 0.45) * 0.03 * idle + w * 0.03 * m;
         r.neck.rotation.y = Math.sin(t * 0.6) * 0.5 * idle; r.neck.rotation.z = Math.sin(t * 0.37 + 0.6) * 0.16 * idle + 0.1 * hunting; r.neck.rotation.x = 0.1 + w2 * 0.03 * m;
         if (eye && (c.mode === 'chase' || c.mode === 'hunt')) rear(r, s, c, eye);                 // R586: it rears as it closes
+        s.fold = stoop(r, s, c, w * m, eye);
       } else if (i === 1) {
         r.legs[0].rotation.x = w * 0.6 * m; r.legs[1].rotation.x = -w * 0.6 * m;
         r.arms[0].rotation.x = -w * 0.4 * m - 0.2 + Math.sin(t * 1.3) * 0.08; r.arms[1].rotation.x = w * 0.4 * m - 0.2 + Math.sin(t * 1.3 + 2) * 0.08;
@@ -349,7 +384,7 @@ export function buildCreatures(map, rules) {
   // weave: how far the head sways (m); the game gives stage.catch.weave, and stage.catch.weaveHeadset in a headset.
   // lead: 0 to 1 through the time before the lunge starts (the first half of the turn), in which a body that stands too near backs off
   // (the Statue's is not read: see below).
-  function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave, lead = 1) {
+  function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave, lead = 1, pose = null) {
     const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
     spill.position.set(eye[0], eye[1], eye[2]); spill.distance = C.spill.reach; spill.decay = C.spill.fall; spill.intensity = beam ? C.spill.candela : 0;      // at the eyes, on while the flashlight is
     const dx = eye[0] - from[0], dz = eye[2] - from[1], d = Math.hypot(dx, dz) || 1;     // from: [x, z] on the map
@@ -358,6 +393,15 @@ export function buildCreatures(map, rules) {
     r.root.scale.setScalar(1 + ((C.loom?.[i] ?? 1) - 1) * e);
     st[i].yaw = yawToPlayer;
     if (i === 0) { r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you (its arms: reachOut, once it is placed)
+    if (i === 0 && pose) {
+      // No pop upright at the first flash. As it advances between flashes it can
+      // unfold into the ordinary reach: its head is already dropping to eye height.
+      const turn = yawToPlayer - pose.yaw;
+      r.root.rotation.y = pose.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) * e;
+      r.body.rotation.set(pose.body.x * (1 - e) - 0.5 * e, 0, pose.body.z * (1 - e));
+      r.neck.rotation.set(pose.neck.x * (1 - e) - 0.3 * e, pose.neck.y * (1 - e), pose.neck.z * (1 - e) + Math.sin(t * 40) * 0.06 * e);
+      r.legs.forEach((l, j) => { l.rotation.x = pose.legs[j] * (1 - e); });
+    }
     if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); r.lean.rotation.x = (C.lampBack ?? 0) * e; r.jaw.rotation.x = -(JAW.scream + Math.sin(t * 13) * JAW.works) * e; }                     // the head turns from side to side on its neck
     if (i === 1 && eye.every(Number.isFinite) && t < C.turn) { const nod = r.neck.rotation.x, tip = r.n3.rotation.x, g = Math.max(0, t / C.turn), up = craned(r, d, 0, eye[1]) * (1 - g * g * (3 - 2 * g)); r.neck.rotation.x = nod + up; r.n3.rotation.x = tip - up; }   // R625B: the lunge starts with the neck as lifted as it came, and lets it go
     if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = (-0.9 + 0.25 * Math.sin(t * 13)) * e; }               // it rears, the mouth opens and works
@@ -406,7 +450,7 @@ export function buildCreatures(map, rules) {
     const swings = i === 1 ? r.stalk : i === 2 ? r.jaw : null;
     if (swings) { r.root.updateWorldMatrix(true, true); keepClear(swings, eye, C.clear); }
     if (i === 1) { keepClear(r.jaw, eye, C.clear); gape(r, JAW.wide * e); keepClear(r.maw, eye, C.clear); }       // R447: its lip and the dark of its mouth, the same
-    if (i === 0) reachOut(r, e, t);
+    if (i === 0) reachOut(r, e, t, pose);
   }
   // R461: the Statue's reach at a catch. Its arms hung from the shoulders and swung back, behind it, as it came (they turned
   // the wrong way), and at the face the head covered both hands. Now the hands come up and out at its sides and end one to
@@ -425,7 +469,7 @@ export function buildCreatures(map, rules) {
   const DOWN = new THREE.Vector3(0, -1, 0), ALONG = new THREE.Vector3(0, 0, 1);
   const headIn = new THREE.Vector3(), wristAt = new THREE.Vector3(), hangs = new THREE.Vector3(), toFigure = new THREE.Matrix4(), toBody = new THREE.Matrix4();
   const turned = new THREE.Quaternion(), ends = new THREE.Quaternion(), sleeveTurn = new THREE.Quaternion();
-  function reachOut(r, e, t) {
+  function reachOut(r, e, t, pose) {
     const shape = r.shapes.find((s) => s.name === 'hands 0'), long = shape.box[1], wrist = shape.at[1] + long / 2;   // wrist: where the hand starts, below the shoulder (negative)
     r.root.updateWorldMatrix(true, true);
     const g = r.root.scale.x;
@@ -439,11 +483,13 @@ export function buildCreatures(map, rules) {
       // where its wrist ends: the middle of the hand is told from the head, the wrist is half a hand back down from it
       wristAt.set(headIn.x + side * REACH.out / g - Math.sin(turn) * span / 2, headIn.y - REACH.down / g + Math.cos(turn) * span / 2, headIn.z - REACH.fore / g).applyMatrix4(toBody).sub(arm.position);
       if (wristAt.length() > -wrist) wristAt.setLength(-wrist);                                    // no further than the sleeve reaches
-      hangs.set(0, wrist, 0); wristAt.sub(hangs).multiplyScalar(e).add(hangs);                     // from where it hangs, in a straight line
+      hangs.set(0, wrist, 0); turned.copy(r.body.quaternion);
+      if (pose) { hangs.applyQuaternion(pose.arms[k]); turned.multiply(pose.arms[k]); }
+      wristAt.sub(hangs).multiplyScalar(e).add(hangs);                                           // from where it hangs, in a straight line
       const far = wristAt.length(), size = far / -wrist;
       arm.quaternion.setFromUnitVectors(DOWN, wristAt.divideScalar(far || 1)); arm.scale.setScalar(size);
       // the hand: from as it hangs on the body to as it ends, then into the sleeve's frame, and its size
-      turned.copy(r.body.quaternion).slerp(ends, e).premultiply(sleeveTurn.copy(r.body.quaternion).invert()).premultiply(sleeveTurn.copy(arm.quaternion).invert());
+      turned.slerp(ends, e).premultiply(sleeveTurn.copy(r.body.quaternion).invert()).premultiply(sleeveTurn.copy(arm.quaternion).invert());
       hand.quaternion.copy(turned); hand.scale.setScalar(span / long / size);
       hand.position.set(0, wrist, 0).applyQuaternion(turned).multiplyScalar(-hand.scale.x); hand.position.y += wrist;   // it stays on the sleeve's end
     });
@@ -480,12 +526,12 @@ export function buildCreatures(map, rules) {
   }
   const headAt = new THREE.Vector3(), headTrue = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.jaw?.scale.setScalar(1); r.stalk?.scale.setScalar(1); r.lean?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); armsBack(rigs[0]); rigs[0].neck.rotation.set(0, 0, 0); for (const leg of rigs[0].legs) leg.rotation.set(0, 0, 0); rigs[1].maw.scale.setScalar(1); gape(rigs[1]); rigs[1].n2.rotation.z = 0; rigs[1].n3.rotation.y = 0; rigs[2].neck.rotation.z = 0; dark(); }   // R474: the Statue's neck and legs as they were made too: a catch's turn of the neck and a stride's swing of the legs stayed on it asleep on its plinth, and under a light, in the next night. And the two turns only a catch gives the Lamplighter's neck (the shake of its second link, its head from side to side): its walk never writes them, so they stayed on it all the next night. And the shake a catch gives the Listener's neck, the same
+  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.jaw?.scale.setScalar(1); r.stalk?.scale.setScalar(1); r.lean?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); armsBack(rigs[0]); rigs[0].neck.rotation.set(0, 0, 0); for (const leg of rigs[0].legs) leg.rotation.set(0, 0, 0); rigs[1].maw.scale.setScalar(1); gape(rigs[1]); rigs[1].n2.rotation.z = 0; rigs[1].n3.rotation.y = 0; rigs[2].neck.rotation.z = 0; dark(); }   // R474: the Statue's neck and legs as they were made too: a catch's turn of the neck and a stride's swing of the legs stayed on it asleep on its plinth, and under a light, in the next night. And the two turns only a catch gives the Lamplighter's neck (the shake of its second link, its head from side to side): its walk never writes them, so they stayed on it all the next night. And the shake a catch gives the Listener's neck, the same
   // the catch is over, or the picture has gone black: the spill is put out
   function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
   // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
   // lunge has set it (applyView in src/main.js). In the flat game the two are always the same; in a headset a check can leave the
   // flashlight out of a picture, and the spill then goes with it.
   function flashlightDrawn(on) { if (!on) spill.intensity = 0; }
-  return { group, rigs, step, place, lunge, dark, flashlightDrawn, reset, leaveOut, face, keep, onCamera, heights: [0, 1, 2].map(tallOf) };
+  return { group, rigs, step, place, contactPose, lunge, dark, flashlightDrawn, reset, leaveOut, face, keep, onCamera, heights: [0, 1, 2].map(tallOf) };
 }
