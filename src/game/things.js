@@ -254,6 +254,25 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     return { set, open: true, inside: false, worn };
   });
 
+  // R652 (the lead's mail 1117 of Dec 23, 2026; kit/mail/lead-1116-coat.md, "Next playable step"): the first coat on the cloakroom
+  // rail goes with the hand that slides it. slideCoat(d): d metres along its rail toward the gap (the spot's own -x), clamped by
+  // the caller; 0, or anything that is not a positive number, is rest. A picture only: the coat keeps its shape, its height and
+  // its depth; no rule, grip or light reads it; no other piece of any spot moves. It holds for one picture and has no clock: the
+  // next show() or before() puts the coat back as set() placed it (the same call, so the same numbers), and the caller says d
+  // again after each game.frame. A new night, a shut rail, a catch and a caller gone quiet so leave nothing behind. On a rail
+  // that is empty tonight nothing is drawn. At rest, 0 does nothing.
+  const coat = { i: hides.findIndex((h, i) => body.hides[i].cover === 'coats' && h.worn.length > 0), d: 0 };
+  function slideCoat(d) {
+    const to = d > 0 && d < Infinity ? d : 0;
+    if (to === coat.d) return;
+    const h = hides[coat.i];
+    if (!h || !h.open) return;          // shut tonight (coat.d is 0 here: a shut rail was never slid), or no rail of coats at all
+    const p = h.worn[0];
+    coat.d = to;
+    if (to) B.place(p.k, p.at[0] - to, p.at[1], p.at[2], { frame: dress[coat.i].frame });
+    else B.place(p.k, ...p.at, { frame: dress[coat.i].frame, shown: true });
+  }
+
   // ---- noise makers: a small block where the thing stands (on its furniture, or on the floor)
   // R232: where the thing stands on a piece that is a picture only (the map has no furniture there, so the rules have nothing),
   // the map's line of the noise maker says how high it stands (`on`, metres) and, where its pieces fall off that, how high they
@@ -720,6 +739,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
 
   // every noise maker written again as it last stood (before a night: standing at home)
   function settle() {
+    if (coat.d) slideCoat(0);          // R652: no slid coat before a night (above)
     fit();
     crateAs(false);
     moveParts(null, undefined);
@@ -737,6 +757,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // alpha: how far this picture is through the current body step, for the parts a fix moves (none: the count as it stands).
   // A box is written again only when what it shows has changed.
   function show(s, t, drop = 0, walkers = [], now = undefined, alpha = undefined) {
+    if (coat.d) slideCoat(0);          // R652: the slid coat is back at rest before anything of this picture is drawn (above)
     const night = s.night, F = night.F, R = s.R;
     const blink = (t * 2) % 1 < 0.5;
     for (const w of switches) { const r = R[w.room], on = night.roomLitEff(r), rest = !night.roomLit[r] && t < night.coolUntil[r], col = on ? '#fff2c0' : F.dark ? '#301010' : rest ? '#ff8a20' : '#3dff7a'; if (w.was !== col) { w.was = col; B.tint(w.dot, col); } }
@@ -798,7 +819,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // covers() (R396, for tests): the covering of each hiding spot that has one of the night's own, as the mesh has it now:
   // [{ code, cover, pieces: how many boxes it is made of, drawn: where each of them is drawn now ([x, y, z]; none on a shut night) }]
   const coversNow = () => body.hides.flatMap((h, i) => (h.cover ? [{ code: h.code, cover: h.cover, pieces: hides[i].worn.length, drawn: hides[i].worn.map((p) => B.drawnAt(p.k)).filter(Boolean) }] : []));
-  return { group, show, before: settle, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }
       : { code: c.code, on: c.on, as: 'the night\'s light under its box', at: [c.x, +(c.y - (CAMBOX[1] + LIGHT[1]) / 2).toFixed(3), c.z], size: LIGHT })),
