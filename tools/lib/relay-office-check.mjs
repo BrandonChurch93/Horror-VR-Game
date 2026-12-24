@@ -15,8 +15,8 @@ const reached=['shallow','restart'];
 const red='#ff2a1a',dim='#400000',green='#30d060';
 eq([per,hz,rules.dt,XR.fix.in,hz*XR.dark.cut],[15,60,.25,.006,18]);
 
-function callbacks(v,ref){
-  const success=v.mode==='restart',last=v.log.at(-1);
+export function callbacks(v,ref){
+  const success=['restart','short','locker'].includes(v.mode),last=v.log.at(-1);
   eq([v.beats.length,ref.beats.length],[1,1].map(()=>Math.ceil(last.game.steps/per)));
   let valve=0,restart=0;
   for(const [i,b] of v.beats.entries()){
@@ -36,17 +36,18 @@ function callbacks(v,ref){
     const fixed=success&&step>=21495,down=step>=16830&&!fixed;
     eq(input.fix===1,success&&step>=21030&&step<=21495,key+' button');
     eq([b.storageOpen,b.awake,b.wet,b.outage],[[0,1],
-      step<1800?[]:step<16200?['listener']:['statue','listener'],
+      step<1800?[]:step<16200?['listener']:step<30600?['statue','listener']:['statue','lamp','listener'],
       step>=3105&&step<7515?[1,5]:[],down],key);
     const active=step<3105?[]:[['J4',step<7515?-1:125.25]];
     if(step>=16830)active.push(['J11',fixed?358.25:-1]);
-    eq([jobs,b.progress],[active,active.map(([id])=>[id,id==='J4'?valve:restart])],key);
+    if(step>=31020)active.push(['J7',-1]);
+    eq([jobs,b.progress],[active,active.map(([id])=>[id,id==='J4'?valve:id==='J11'?restart:0])],key);
   }
   eq([valve,restart],[6,success?8:0]);
   return {valve,restart};
 }
 
-function poses(v,ref){
+export function poses(v,ref){
   const panels=new Map(ref.panels.map(r=>[r.k,r]));
   let maxDegrees=0,maxDrift=0;
   for(const a of ref.frames){

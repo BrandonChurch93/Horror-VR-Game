@@ -53,7 +53,8 @@ export function observe(v,p,expected={game,manifest}){
     }
     if(caught){
       const delay=age??(p.chase||p.watchRail?p.catchDelay:2);
-      eq([r.catch.steps,r.catch.who,r.caught.who,r.result.caughtBy,k-step],[delay,2,'listener','listener',delay],at+' contact');
+      const statue=p.glass&&p.mode==='short',who=statue?'statue':'listener';
+      eq([r.catch.steps,r.catch.who,r.caught.who,r.result.caughtBy,k-step],[delay,statue?0:2,who,who,delay],at+' contact');
       if(tail<0)eq(hit,{i,clock:r.clock,step,phase:r.phase,t:r.t,result:r.result,catch:r.catch},at+' report');
       else eq([r.clock,r.caught.black,r.caught.since],[hit.clock+age,age/hz>rules.stage.catch.turn+rules.stage.catch.face,+(age/hz).toFixed(3)],at+' lunge');
     }else{eq(r.catch,null);eq(r.reports,[]);}
@@ -78,7 +79,7 @@ export function observe(v,p,expected={game,manifest}){
         want.push(...p.study.extra);
       }
       want.push('again');
-    }else if(!caught){
+    }else if(!caught||p.glass){
       want.push('held');
       if(!p.rail)want.push('enemy','rim');
       if(s.draw.board){
@@ -94,6 +95,11 @@ export function observe(v,p,expected={game,manifest}){
         if(!p.rail)want.push('clearEnemy','clearRim');
         else if(s.draw.board)want.push('noTablet');
       }
+      if(p.glass){
+        if(r.game.phase==='hidden'&&r.game.hidden===3&&s.draw.drawn)want.push('noHandle','emptyHandle');
+        if(step>21722&&!s.draw.drawn){eq(s.head.length,2);want.push('statue');}
+        else eq(s.head,null);
+      }
       want.push('again');
     }
     eq(s.frames.map(f=>f.mode),want,at);
@@ -108,7 +114,7 @@ export function observe(v,p,expected={game,manifest}){
       }
       originals.set(f.mode,f);
     }
-    if(!caught||p.chase){
+    if(!caught||p.chase||p.glass){
       eq(s.frames[1].gl,s.frames.at(-1).gl,at);
       eq(s.frames.at(-1).copy,s.frames[1].copy??'held',at);
     }

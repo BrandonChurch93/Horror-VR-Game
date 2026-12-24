@@ -25,24 +25,31 @@ function lens(cam,capture){
   assert(capture.lit>0&&capture.lit<=feed.width*feed.height&&/^[a-f0-9]{64}$/.test(capture.hash));
 }
 
-export function shutter(v){
+export function shutter(v,oldMotion=false){
+  if(oldMotion)eq(v.mode,'motion');
   const shots=new Map(v.shots.map(s=>[s.index,s])),times=[],cameras=[],faces=[];
-  let shown=-1,prev=-1,due=false,age=Infinity,prevDisplay=-Infinity;
+  let shown=-1,prev=-1,due=false,age=Infinity,prevDisplay=-Infinity,up=0,lines,blank;
   for(const r of v.log.slice(2)){
     const {steps:k,tablet:on,cam}=r.game,s=shots.get(r.i),key=v.mode+' display '+r.i;
     const clock=clockText(r.t,rules.night);
     eq(r.nightClock,clock,key);
     if(on){
       const number=cam+1,name=map.cams[cam].name,w=r.tabletWords;
-      const broken=r.outage?'Cameras (Security office)':r.water.length?'Burst pipe (Storage)':null;
-      const job=broken?[{code:r.outage?'J11':'J4',words:broken,row:2}]:[];
+      const broken=r.outage?'Cameras (Security office)':r.water.length?'Burst pipe (Storage)':
+        k>31020?'Open case (Antiquities)':null;
+      const job=broken?[{code:r.outage?'J11':k>31020?'J7':'J4',words:broken,row:2}]:[];
       const line=broken?'Broken: '+broken:r.alerts.length?'Nothing broken right now.':'Nothing broken yet.';
       eq([r.onGlove,w.clock,w.camera,w.cameras,w.name,w.lines,w.jobs,w.noPicture],
         [true,clock,number,9,name,[clock+'    Camera '+number+' of 9: '+name,line],job,r.outage?black:null],key);
+      lines=w.lines;blank=r.outage;
     }
     // Input edges are at the leading step of these packets. There is no
     // off/on pulse within one packet. Count the held displays separately.
     for(let i=0;i<r.controls.n;i++){
+      // A button release stops new images, not the animation. The last
+      // textures stay on the slab until the seventeenth lowering step.
+      up=on?1-(1-up)*.75:up*.75;
+      if(!on&&up<.01)up=0;
       if(!on||r.outage){
         due=false;age=Infinity;
         if(!on)shown=-1;
@@ -63,10 +70,12 @@ export function shutter(v){
       // in the same step can itself cross the three-picture limiter.
       if(j)continue;
       eq(d.camera,times.length-1,key+' live exposure');
+      const drawn=up>0;
       eq([d.feed,d.drawn,d.card,d.strip,d.tiles],
-        [false,on,on&&r.outage?black:null,on?r.tabletWords.lines:[],on?tiles:[]],key);
+        [false,drawn,drawn&&blank?black:null,drawn?lines:[],drawn?tiles:[]],key);
       for(const face of ['picture','card','tiles','strip']){
-        const visible=on&&(face==='picture'?!r.outage:face==='card'?r.outage:true);
+        const culled=oldMotion&&face==='strip'&&[17834,17837].includes(k);
+        const visible=drawn&&!culled&&(face==='picture'?!blank:face==='card'?blank:true);
         eq(d.calls.filter(([name])=>name===face).map(([,eye])=>eye),visible?[0,1]:[],key+' '+face);
       }
       if(on){
@@ -77,9 +86,22 @@ export function shutter(v){
   }
   eq(v.cameras.map(c=>c.step),times,v.mode+' security shutter');
   v.cameras.forEach((c,i)=>lens(cameras[i]-1,c));
-  const landed=v.mode==='restart';
-  eq(times,[1516,4670,4729,7578,7637,...landed?[21542,21548,21601,21602,21608,21661]:[]]);
-  eq(cameras,[1,1,1,1,1,...landed?[1,1,1,2,2,2]:[]]);
-  if(landed)assert.notEqual(v.cameras.at(-4).hash,v.cameras.at(-3).hash,'same texture after switch');
+  const landed=['restart','short','locker'].includes(v.mode),locker=v.mode==='locker';
+  eq(times.slice(0,5),[1516,4670,4729,7578,7637]);
+  eq(cameras.slice(0,5),[1,1,1,1,1]);
+  if(!landed)eq(times.length,5);
+  else{
+    const post=times.slice(5).filter(k=>k<=21722);
+    // Short software captures omit the two opening frames. Each
+    // diagnostic redraw is a picture for the three-picture limiter.
+    // The state machine above still checks every exposure and lens.
+    if(v.mode==='restart')eq(post,faces.some(([k])=>k===21542)?
+      [21542,21548,21601,21602,21608,21661]:[21542,21601,21602,21661]);
+    eq(post[0],21542);assert(post.includes(21602));
+    eq(cameras.slice(5),times.slice(5).map(k=>k<21602?1:2));
+    const j=times.indexOf(21602);
+    assert.notEqual(v.cameras[j-1].hash,v.cameras[j].hash,'same texture after switch');
+    eq(times.filter(k=>k>21722),locker?[32161,32221]:[]);
+  }
   return {times,cameras,faces,readbacks:hash(v.cameras.map(c=>[c.step,c.lit,c.hash]))};
 }

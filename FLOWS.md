@@ -12372,3 +12372,36 @@ node tools/lib/relay-cover.mjs
 The [observer](tools/lib/relay-office-check.mjs) compares recorded events to an [independent game replay](tools/lib/relay-replay.mjs). The [shutter check](tools/lib/relay-shutter.mjs) measures security feed updates. The [mask test](tools/lib/relay-mask.mjs) projects every pixel centre on the text strip back through each lens. Removing exit text is a diagnostic, not an acceptable fix. Keep the original R470 replay under its own names.
 
 The last two commands continue from the title through the same recorder inputs in the rules only. Try standing still, using the light or tablet, and sneaking to the middle locker. After a fresh grip at 22242 keep both pulls at 199 mm through 22278. At 22279 leave one short and extend the other to 201 mm. Only the latter should reach cover and the third fault, an open case in Antiquities. See [the measurements and outstanding test](kit/mail/lead-1124-relay.md#after-the-recorder). No new images of the locker, third repair or dawn are implied.
+
+## Read the outage in hiding and reach the office locker
+
+The guard needs the location of a broken recorder precisely when the cameras cannot show it. On night 1180, play the [route from Storage](#from-the-storage-sheets-to-the-office-recorder) in the old game and in [R660](kit/mail/lead-1125-glass.md). Use [the same controller recordings](tools/lib/glass-live.mjs) from the title. Do not jump to a saved state, move an actor, set the alarm or steer the head for the player.
+
+### Check the tablet against the sheets
+
+1. Fix the valve and hide in H4. Reuse the first 404 inputs through 9436. Stay until the camera failure at 280.5 s. Lift the tablet at 17761. At 17821 read both eyes. The old game draws the outage card but loses the clock and location. The replacement should show “2:28 AM”, the Lobby camera and “Broken: Cameras (Security office)”. Check all nine camera selectors, the exit instruction and the grip separately.
+2. At each pose take the moving frame first. Redraw without the prompt, tablet, exit grip and their comparison layers, then restore. The view with the tablet removed must match the old game. Do not take the mask off the room. A text string, camera callback or projected corner is not a visible letter.
+3. In a separate motion check, sample the rising and falling tablet. The button goes up at 17822. The slab still draws through 17837 and is gone at 17838. The first and last moving poses need not show the full card. Do not change the lower limit of the player's view.
+4. On the full route take the left edge at 17913. Keep the blackout while stepping out. Check the first free step at 17971, then the failed trolley crossing and the earlier crossing, with 5 mm and 8 mm recorder presses. On the successful branch read both restored feeds. Match all 721 inputs through 21722. Keep the sprint catch and the three short exit controls as independent starts.
+
+### Try the same door twice
+
+1. From the restored Great Hall camera, lower the tablet. With the light off, [back up, turn west, cross the office and turn south](tools/lib/relay-cover.mjs). Follow the swinging locker handle with the left grip. Hold 199 mm through step 22278. Compare identical inputs, body, head and patrols up to this point.
+2. Stay at 199 mm at 22279. Let go at 22282. Expect no new hide request. The guard is still outside when the Statue hunts at 442.5 s and catches at 444.25 s. Record the view at contact, then at catch ages 6, 22, 42 and 85. The night clock is stopped during the lunge. Keep the view the player got, even when the creature is out of sight.
+3. On another title start pull to 201 mm instead at 22279. Release on the same step. Expect one new hide request, entry at 22291 and the hide event at 22365. Check the view after the fade. Compare the Statue pass at 26835 with a draw omitting just the Statue. Its patrol state is not proof of visibility.
+4. Stay in H22 through the Lamplighter waking at 510 s and the Antiquities case opening at 517 s. Lift the tablet at 32161, read it at 32221 and lower it. Check the live camera against its own exposure, not the next redraw. At 32282 the guard should still be hidden with two repairs done. Do not count the third alarm as a repair.
+
+### Replay the saved checks
+
+Run one command at a time in the preserved job 507 workspace with its matching QA and space checks. These commands use the existing recordings. They do not launch a GPU job or overwrite a receipt.
+
+```sh
+node tools/lib/glass-live.mjs
+node tools/lib/glass-run.mjs check out/work
+node tools/lib/glass-run.mjs verify out/work
+node tools/lib/glass-eyes.mjs read
+node tools/lib/relay-guards.mjs --glass
+node tools/lib/glass-stills.mjs read
+```
+
+The [paired replay](tools/lib/glass-check.mjs) checks the body, night events, camera updates and control inputs. The [eye measurements](tools/lib/glass-eyes.mjs) isolate the clock, location, grip and prompt. The [second reader](tools/lib/relay-guards.mjs) reconstructs the two eyes separately and challenges the saved labels. See [the recorded limits](kit/mail/lead-1125-glass.md#what-the-player-could-see) before using a catch in a trailer.

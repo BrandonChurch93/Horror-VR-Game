@@ -34,6 +34,11 @@ export function schedule(mode,options={}){
   eq([hash(p.rows.slice(0,404)),p.timeline[403].k,p.watchSheets,p.watchRail],[first,9436,true,true]);
   eq(selected.at(-1),marks[mode].at(-1));
   p.chase=!['probe','restart','shallow'].includes(mode);
+  return witness(p,mode,selected,caught,options);
+}
+// R660 also records the walk to the office locker. Reuse precisely the
+// same recorder observer. Do not regenerate the first 721 controls.
+export function witness(p,mode,selected,caught,options){
   const a=record(p,mode,selected,true,false,caught,options,p.chase?inspect:undefined);
   eq(a.last,a.timeline.at(-1).k);
   let code=a.code;

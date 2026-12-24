@@ -21,6 +21,7 @@ import {plans as floodPlans,managed as flood} from './flood-live.mjs';
 import {plans as refugePlans,managed as refuge} from './refuge-live.mjs';
 import {plans as shroudPlans,managed as shroud} from './shroud-live.mjs';
 import {plans as relayPlans,managed as relay} from './relay-office-live.mjs';
+import {plans as glassPlans,managed as glass} from './glass-live.mjs';
 import {replay} from './valve-glance-check.mjs';
 import {engine} from './dock-throw-replay.mjs';
 import {feeds} from './tablet-motion-pixels.mjs';
@@ -31,7 +32,7 @@ const routes={
   hunt496:[chasePlans,chase],stride497:[stridePlans,stride],coat498:[coatPlans,coat],
   drape499:[drapePlans,drape],impact500:[impactPlans,impact],slip501:[slipPlans,slip],veil502:[veilPlans,veil],
   flood503:[floodPlans,flood],refuge504:[refugePlans,refuge],shroud505:[shroudPlans,shroud],
-  relay506:[relayPlans,relay]
+  relay506:[relayPlans,relay],glass507:[glassPlans,glass]
 };
 function file(root,key){
   assert(key&&!key.includes('..')&&!key.startsWith('/')&&/^[\w./-]+$/.test(key),key);
@@ -45,11 +46,12 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
     focus495:'horror-vr-focus-495',hunt496:'horror-vr-hunt-496',stride497:'horror-vr-stride-497',
     coat498:'horror-vr-coat-498',drape499:'horror-vr-drape-499',impact500:'horror-vr-impact-500',
     slip501:'horror-vr-slip-501',veil502:'horror-vr-veil-502',flood503:'horror-vr-flood-503',
-    refuge504:'horror-vr-refuge-504',shroud505:'horror-vr-shroud-505',relay506:'horror-vr-relay-506'};
+    refuge504:'horror-vr-refuge-504',shroud505:'horror-vr-shroud-505',relay506:'horror-vr-relay-506',
+    glass507:'horror-vr-glass-507'};
   assert(Object.hasOwn(volumes,variant));
   eq(!!trial,variant!=='glance492');
   const seal=file(stage,'site.json'),site=JSON.parse(seal),code=file(stage,'tests.json');
-  eq(!!control,['focus495','stride497','coat498','drape499','impact500','shroud505'].includes(variant));
+  eq(!!control,['focus495','stride497','coat498','drape499','impact500','shroud505','glass507'].includes(variant));
   const spec=Object.hasOwn(routes,variant)?routes[variant][0]():plans(!!control);
   eq(sha(file(stage,'iwer.js')),driver);
   eq(sha(code),sha(JSON.stringify(spec)+'\n'));eq(Object.keys(site),control?['game','old']:['game']);
@@ -70,7 +72,12 @@ export function catalogue(stage,folder,trial=null,variant=trial?'ink493':'glance
   const paths=[...assets.keys()],oldAssets=new Map();
   if(control){
     eq(site.old.summary,control);eq(hash(site.old.rows),control.manifest);
-    if(variant==='shroud505'){
+    if(variant==='glass507'){
+      eq(trial.game,'da3dbcd4b1168befa57a5d65c0e06099e1c55837');
+      eq(trial.manifest,'ad543f02a33d54e978ff9c03483a964c1e192de0e2ce54395e6a284f0da60aca');
+      eq(control.game,'a5f56aa1f0fb20e343b3d86032b6e30066597c2d');
+      eq(control.manifest,'74e9403dfa3b848a85218a515a010d35aedbc9c62c90ebfb4c4ebe9106f2e89c');
+    }else if(variant==='shroud505'){
       eq(trial.game,'a5f56aa1f0fb20e343b3d86032b6e30066597c2d');
       eq(trial.manifest,'74e9403dfa3b848a85218a515a010d35aedbc9c62c90ebfb4c4ebe9106f2e89c');
       eq(control.game,'9b1e0e6375258ff765344459ca96b6fbe2dfdfc0');
@@ -171,7 +178,8 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
       tier:'quest',seed:p.watchRail?p.query.seed:666,lost:false,losses:0,glError:0});
     for(const key of v.assets)assert(assets.has(key),key);
     for(const key of ['index.html',summary.asset,'props/rack.glb'])eq(v.assets.filter(x=>x===key).length,1,key);
-    const check=variant==='relay506'?(await import('./relay-office-check.mjs')).replay:
+    const check=variant==='glass507'?(await import('./glass-check.mjs')).replay:
+      variant==='relay506'?(await import('./relay-office-check.mjs')).replay:
       variant==='shroud505'?(await import('./shroud-check.mjs')).replay:
       variant==='refuge504'?(await import('./refuge-check.mjs')).replay:
       variant==='flood503'?(await import('./flood-check.mjs')).replay:
@@ -182,7 +190,7 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
     eq([row.shots,row.packets,row.ticks,row.step,row.rgb],
       [u.shots,u.packets,u.callbacks,p.marks[0],v.shots[0].frames[0].rgb]);
     assert(row.seconds>0&&row.span[1]-row.span[0]>30);
-    if(mode==='probe'&&['refuge504','relay506'].includes(variant))
+    if(mode==='probe'&&['refuge504','relay506','glass507'].includes(variant))
       eq([row.step,u.shots,v.shots[0].draw.drawn,v.log.at(-1).tabletWords.lines[1]],
          [7637,1,true,'Nothing broken right now.']);
     else if(mode==='probe'&&variant==='flood503')
@@ -192,7 +200,7 @@ export async function verify(stage,folder,measure=null,trial=null,variant,contro
       [Object.hasOwn(routes,variant)?2640:440,1,false,'Cloakroom rail: rail empty']);
     // R659 has an actual outage and camera switch. Its independent shutter
     // check returns the times after checking each lens and readback.
-    const cams=variant==='relay506'?u.shutter.times:feeds({...v,cams:v.cameras});
+    const cams=['relay506','glass507'].includes(variant)?u.shutter.times:feeds({...v,cams:v.cameras});
     let drift=0,copies=0;
     for(const s of v.shots){
       const b=await decode(s,n,get),q=v.log[s.index],d=s.draw;
