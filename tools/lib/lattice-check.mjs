@@ -99,7 +99,7 @@ function camera(v,p){
 
 // R670 uses the same live witnesses on the return trip. The caller
 // chooses its independent physical replay, not the recorded answers.
-export function matchPlay(v,p,ref){
+export function matchPlay(v,p,ref,awakeAt=t=>t>=rules.wakes[0]?['lamp']:[]){
   const {beats,log}=v,at=k=>log.find(r=>r.game.steps===k);
   const errors={position:0,angle:0,axis:0,leg:0},bound={position:2**-37,angle:2**-42,axis:2**-49,leg:1e-5};
   const diff=(a,b,type,id)=>{
@@ -113,8 +113,11 @@ export function matchPlay(v,p,ref){
   }
   const events=[],orders=[],motions=[],clipped=[];
   for(const [i,b] of beats.entries()){
-    const w=b.witness,other=ref.beats[i],lamp=other.actors[1],id=p.mode+' rule '+i;
-    eq([w.t,b.step,b.awake,w.open,b.holding],[i*dt,i*per,i*dt>=rules.wakes[0]?['lamp']:[],1,-1],id);
+    const raw=b.witness,other=ref.beats[i],lamp=other.actors[1],id=p.mode+' rule '+i;
+    // In a two-hunter night the primary observer can follow the Listener.
+    // Still use the actual Lamplighter readings, never the replay's values.
+    const c=raw.cast?.[1],w=c?{...raw,...c,dist:c.path,hide:c.heardHide}:raw;
+    eq([w.t,b.step,b.awake,w.open,b.holding],[i*dt,i*per,awakeAt(i*dt),1,-1],id);
     const input=copy(b.input);
     for(const key of ['fx','fy','fup','x','y']){
       diff(input[key],other.input[key],key.length===1?'position':'axis',id+' '+key);

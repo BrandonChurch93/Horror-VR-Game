@@ -16,11 +16,11 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
          refuge: bool = False, shroud: bool = False, relay: bool = False, glass: bool = False, portico: bool = False,
          daybreak: bool = False, folio: bool = False, parallax: bool = False, stoop: bool = False,
          shrine: bool = False, threshold: bool = False, jamb: bool = False, lattice: bool = False,
-         fuse: bool = False, flue: bool = False, chiller: bool = False):
-    selected = [trial, rail, focus, hunt, stride, coat, drape, impact, slip, veil, flood, refuge, shroud, relay, glass, portico, daybreak, folio, parallax, stoop, shrine, threshold, jamb, lattice, fuse, flue, chiller]
+         fuse: bool = False, flue: bool = False, chiller: bool = False, spill: bool = False):
+    selected = [trial, rail, focus, hunt, stride, coat, drape, impact, slip, veil, flood, refuge, shroud, relay, glass, portico, daybreak, folio, parallax, stoop, shrine, threshold, jamb, lattice, fuse, flue, chiller, spill]
     assert sum(selected) <= 1
     names = ["ink493", "rail494", "focus495", "hunt496", "stride497",
-             "coat498", "drape499", "impact500", "slip501", "veil502", "flood503", "refuge504", "shroud505", "relay506", "glass507", "portico508", "daybreak509", "folio510", "parallax511", "stoop512", "shrine513", "threshold514", "jamb515", "lattice516", "fuse517", "flue518", "chiller519"]
+             "coat498", "drape499", "impact500", "slip501", "veil502", "flood503", "refuge504", "shroud505", "relay506", "glass507", "portico508", "daybreak509", "folio510", "parallax511", "stoop512", "shrine513", "threshold514", "jamb515", "lattice516", "fuse517", "flue518", "chiller519", "spill520"]
     run = names[selected.index(True)] if any(selected) else "glance492"
     folder = Path("out/work") / (run + "-cloud")
     stage = Path("out/work") / (run + "-stage")
@@ -63,7 +63,8 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
                                 "lattice516": "horror-vr-lattice-516",
                                 "fuse517": "horror-vr-fuse-517",
                                 "flue518": "horror-vr-flue-518",
-                                "chiller519": "horror-vr-chiller-519"}[run]
+                                "chiller519": "horror-vr-chiller-519",
+                                "spill520": "horror-vr-spill-520"}[run]
     assert report["stage"] == sha((stage / "site.json").read_bytes())
     assert report["programs"] == sha((stage / "tests.json").read_bytes())
     assert sorted(files) == report["returned"] and set(files) <= set(report["entries"])
@@ -73,7 +74,7 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
     stock = folder.with_name("rail494-cloud" if focus else "glance492-cloud")
     total, first, reused = 0, {}, {}
     names = r"[A-Za-z]+/(visit\.json\.gz|step-[0-9]+-[a-zA-Z]+\.webp)"
-    pooled = glass or portico or daybreak or folio or parallax or stoop or shrine or threshold or jamb or lattice or fuse or flue or chiller
+    pooled = glass or portico or daybreak or folio or parallax or stoop or shrine or threshold or jamb or lattice or fuse or flue or chiller or spill
     if pooled:
         # Reuse unchanged frames by content, not by the camera or input
         # label. A link is allowed only after comparing the actual bytes.
@@ -85,8 +86,11 @@ def main(call_id: str, timeout: int = 585, trial: bool = False, rail: bool = Fal
             stock = folder.with_name("fuse517-cloud")
         if chiller:
             stock = folder.with_name("flue518-cloud")
+        if spill:
+            stock = folder.with_name("chiller519-cloud")
         seal = (stock / "receipt.json").read_bytes()
-        assert sha(seal) == ("af35c99055bd53d2597785cedb28c73b123b1c12b3cb3c5370baf4f94bab26d3" if chiller
+        assert sha(seal) == ("4c2f24e5a0c6987f670243d0cea052ddaf583dda698be94336b0a64a7e30daec" if spill
+                             else "af35c99055bd53d2597785cedb28c73b123b1c12b3cb3c5370baf4f94bab26d3" if chiller
                              else "88c75950b8a951045fc46223028f3e01d7a772fbba9f9a5f5522a2e5d449f7d3" if flue
                              else "21028594e15b24c4f99118936e57e38da814c11082146287b2a6d4003d985c10" if fuse
                              else "4b7e20867f04b1d998b2dc92643a7cd061536da1d05e05243c69f7ddfdef1bd5" if lattice

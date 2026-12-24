@@ -25,8 +25,9 @@ function lens(cam,capture){
   assert(capture.lit>0&&capture.lit<=feed.width*feed.height&&/^[a-f0-9]{64}$/.test(capture.hash));
 }
 
-export function shutter(v,oldMotion=false,late=null){
-  if(oldMotion)eq(v.mode,'motion');
+// Common display, shutter and lens verifier. The order of faults and
+// the expected exposure times belong to the individual night.
+export function scanShutter(v,alarm,oldMotion=false){
   const shots=new Map(v.shots.map(s=>[s.index,s])),times=[],cameras=[],faces=[];
   let shown=-1,prev=-1,due=false,age=Infinity,prevDisplay=-Infinity,up=0,lines,blank;
   for(const r of v.log.slice(2)){
@@ -37,9 +38,8 @@ export function shutter(v,oldMotion=false,late=null){
     eq(r.nightClock,clock,key);
     if(on){
       const number=cam+1,name=map.cams[cam].name,w=r.tabletWords;
-      const broken=r.outage?'Cameras (Security office)':r.water.length?'Burst pipe (Storage)':
-        k>31020&&(!late||r.alerts.find(j=>j.code==='J7').fixedAt<0)?'Open case (Antiquities)':null;
-      const job=broken?[{code:r.outage?'J11':k>31020?'J7':'J4',words:broken,row:2}]:[];
+      const [code,broken]=alarm(r,k);
+      const job=broken?[{code,words:broken,row:2}]:[];
       const line=broken?'Broken: '+broken:r.alerts.length?'Nothing broken right now.':'Nothing broken yet.';
       eq([r.onGlove,w.clock,w.camera,w.cameras,w.name,w.lines,w.jobs,w.noPicture],
         [true,clock,number,9,name,[clock+'    Camera '+number+' of 9: '+name,line],job,r.outage?black:null],key);
@@ -88,6 +88,17 @@ export function shutter(v,oldMotion=false,late=null){
   }
   eq(v.cameras.map(c=>c.step),times,v.mode+' security shutter');
   v.cameras.forEach((c,i)=>lens(cameras[i]-1,c));
+  return {times,cameras,faces,readbacks:hash(v.cameras.map(c=>[c.step,c.lit,c.hash]))};
+}
+
+export function shutter(v,oldMotion=false,late=null){
+  if(oldMotion)eq(v.mode,'motion');
+  const report=scanShutter(v,(r,k)=>{
+    const broken=r.outage?'Cameras (Security office)':r.water.length?'Burst pipe (Storage)':
+      k>31020&&(!late||r.alerts.find(j=>j.code==='J7').fixedAt<0)?'Open case (Antiquities)':null;
+    return [r.outage?'J11':k>31020?'J7':'J4',broken];
+  },oldMotion);
+  const {times,cameras,faces}=report;
   const landed=!!late||['restart','short','locker'].includes(v.mode),locker=v.mode==='locker';
   eq(times.slice(0,5),[1516,4670,4729,7578,7637]);
   eq(cameras.slice(0,5),[1,1,1,1,1]);
@@ -105,5 +116,5 @@ export function shutter(v,oldMotion=false,late=null){
     assert.notEqual(v.cameras[j-1].hash,v.cameras[j].hash,'same texture after switch');
     eq(times.filter(k=>k>21722),late??(locker?[32161,32221]:[]));
   }
-  return {times,cameras,faces,readbacks:hash(v.cameras.map(c=>[c.step,c.lit,c.hash]))};
+  return report;
 }

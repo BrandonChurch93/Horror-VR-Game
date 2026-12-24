@@ -1,4 +1,4 @@
-"""R645–671. Sealed games. One detached call, no public endpoint or audio.
+"""R645–673. Sealed games. One detached call, no public endpoint or audio.
 Stop on a failure of the card, player display or GL readback. Each completed
 visit is committed separately, including full-resolution diagnostic deltas.
 """
@@ -40,6 +40,7 @@ destinations = {
     "fuse517": ("job-horror-vr-fuse", "horror-vr-fuse-517"),
     "flue518": ("job-horror-vr-flue", "horror-vr-flue-518"),
     "chiller519": ("job-horror-vr-chiller", "horror-vr-chiller-519"),
+    "spill520": ("job-horror-vr-spill", "horror-vr-spill-520"),
 }
 job, name = destinations[run]
 trial = run != "glance492"
@@ -59,7 +60,8 @@ jamb = run == "jamb515"
 fuse = run == "fuse517"
 flue = run == "flue518"
 chiller = run == "chiller519"
-lattice = run == "lattice516" or fuse or flue or chiller
+spill = run == "spill520"
+lattice = run == "lattice516" or fuse or flue or chiller or spill
 parallax = run == "parallax511" or stoop
 daybreak = run == "daybreak509" or folio or parallax or shrine or threshold or jamb
 slip = run == "slip501" or veil
@@ -77,7 +79,7 @@ driver = "954dbf377dd0dd192392cc891e6431b481c637c00cc0f12b7620ad07bfb6e844"
 def verified(seal, root):
     doc = json.loads(seal)
     assert set(doc) == ({"game", "old"} if paired else {"game"}) and root.resolve() == root
-    if chiller:
+    if chiller or spill:
         assert doc["game"]["summary"]["game"] == "33f1b91360ae041a4860302f910ad46532788985"
         assert doc["game"]["summary"]["tree"] == "05adbe3bb7e1c59ea2122dc3a985e2ff09909e04"
         assert doc["game"]["summary"]["manifest"] == "c76d76af5b79322fc1aa34ef33075bc4b546c472a200dcee99268623543c8a62"
@@ -260,7 +262,25 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
         allow = verified(seal, root)
         cases = ["probe", "rail", "closed", "shelf", "shelfLook", "short", "angled",
                  "left", "tablet", "right", "swap", "beam", "catch"]
-        if chiller:
+        if spill:
+            assert code == "8483a20ef8a88ece7f3eaf39c33db6d3d04a5bdd6740819c592cc4eddc1c6615"
+            cases = ["probe", "sprint", "later", "shallow", "restore", "walk"]
+            for key, end, length, count in (("probe", 4384, 1, 94), ("sprint", 18826, 12, 727),
+                                            ("later", 19171, 10, 713), ("shallow", 22403, 5, 842),
+                                            ("restore", 22403, 25, 842), ("walk", 20805, 5, 805)):
+                p = tests["cases"][key]
+                assert p["query"] == dict(mode="live", tier="quest", seed=12, sound=0, xrlight="right")
+                assert p["last"] == p["marks"][-1] == end and p["packets"] == count
+                assert p["eye"] == 640 and len(p["marks"]) == length
+                assert p["caught"] == (key in ("sprint", "later"))
+                assert p["marks"].count(end) == (5 if p["caught"] else 1)
+                if p["caught"]:
+                    assert p["marks"][-6] == end - 1
+                if key == "restore":
+                    assert {7964, 17476, 17477, 17584, 17610, 17611, 17626, 17671} <= set(p["marks"])
+                if key in ("restore", "shallow"):
+                    assert {21741, 21981, 22216, 22356, 22403} <= set(p["marks"])
+        elif chiller:
             assert code == "ce28aab3595eb14c1a96760c15622142ab7d598f204f26dc42d03f91b85f8981"
             cases = ["probe", "sprint", "wait", "check", "lit", "miss"]
             for key, end, length, count in (("probe", 4384, 1, 94), ("sprint", 7964, 23, 434),
@@ -701,7 +721,19 @@ def examine(seal: bytes, iwer: bytes, programs: bytes, pin: str, code: str,
                         assert s["frames"][0]["mode"] == "live" and s["frames"][0]["frame"] == row["count"]
                         moving, prior, bases = None, {}, {}
                         planes = ("shell", "scenery", "both", "loose", "structure")
-                        if lattice:
+                        if spill and mode != "probe":
+                            modes = [f["mode"] for f in s["frames"]]
+                            assert {"held", "again"} <= set(modes)
+                            if mode in ("sprint", "later"):
+                                assert s["parts"] == 19 and len(s["head"]) == 2 and "enemy" in modes
+                                assert not s["draw"]["drawn"]
+                                if row["phase"] == "caught":
+                                    assert row["caught"]["who"] == "listener"
+                            if row["game"]["tablet"]:
+                                assert s["draw"]["drawn"] and "clear" in modes
+                                face = "card" if row["outage"] else "picture"
+                                assert [q[1] for q in s["draw"]["calls"] if q[0] == face] == [0, 1]
+                        elif lattice:
                             assert s["actor"] == 1 and s["parts"] > 0 and s["source"]["light"] == s["source"]["bulb"]
                             modes = [f["mode"] for f in s["frames"]]
                             assert {"held", "pursuer", "bulb", "again"} <= set(modes)

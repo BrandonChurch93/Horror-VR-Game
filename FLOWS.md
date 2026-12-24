@@ -12729,3 +12729,36 @@ node tools/lib/chiller-stills.mjs read
 ```
 
 UNKNOWN: player recognition, timing, comfort and performance on a physical headset. See [the measured samples](kit/mail/lead-1137-chiller.md#what-each-eye-received) for the distinction between the pursuit rule and the rendered picture.
+
+## From the boiler gap to the camera recorder
+
+MEASURED: on Night 1, seed 12, you can make it back to the Security office on foot after escaping the Lamplighter. On this route the Listener caught both runs, but the walk and the sneak got through. These are [five attempts](kit/mail/lead-1138-spill.md#five-attempts) in the same build, not odds of survival.
+
+### Try it in VR
+
+1. Start at the title with smooth turning and the flashlight in the right hand. Follow [the immediate sprint past the chiller](#escaping-the-lamplighter-at-the-chiller). Stay between the boilers after the search ends. Keep the flashlight off.
+2. When the cameras fail, press X. The message on the tablet is “No picture.” The repair list should direct you to the Security office. Press X again to lower the tablet.
+3. Look down at the inside edge, close the left grip before moving and slide the edge to your left. Release it and let the exit finish. Passing an open hand along the same edge did nothing in the test.
+4. Push the left stick without clicking it. Full tilt walks, a lighter tilt sneaks. Go south through the Plant room door and cross the Service corridor into Antiquities. Head west, then south along the west side. Pass through the arch into the Great Hall. Cut southwest to the Lobby arch, then follow the west side of the Lobby to the Security office. Turn north toward the recorder.
+5. Face the red signal. Push the tip of the left index finger into Restart, past the surface of the button. Hold it there while the eight seconds count down. If the timer stays at eight, move the finger a little farther in. Lift the finger after the light turns green.
+6. Press X to check the Lobby. Press Y for the Great Hall. Look for the new image and “Nothing broken right now.” on the tablet. For comparison, try only touching the button lightly or try the same route at a sprint. Waiting ten seconds longer before sprinting still led to a catch in the Great Hall.
+
+### Reproduce the recorder test
+
+From the records checkout with dependencies installed, these commands use the real input, hand and night rules without starting a browser, spending credits or contacting a GPU. The first command checks the input programs. The two replays include the open-hand control, both sprints, both button depths and the walk. The last checks the original trolley route.
+
+```sh
+node tools/lib/spill-live.mjs
+node tools/lib/spill-replay.mjs '{"grab":false}' '{}' '{"wait":600}'
+node tools/lib/spill-replay.mjs '{"pace":"sneak","depth":0.005}' '{"pace":"sneak"}' '{"pace":"walk"}'
+node tools/lib/trolley-return-check.mjs
+```
+
+With the [recorded software visits](kit/mail/lead-1138-spill.md#software-capture) present, use the following read-only checks. These recordings are emulated VR on a software renderer. UNKNOWN: recognition, reach, controller tracking, timing and performance on a physical headset.
+
+```sh
+node tools/lib/spill-run.mjs check out/work
+node tools/lib/spill-eyes.mjs read
+node tools/lib/spill-guards.mjs
+node tools/lib/spill-stills.mjs read
+```

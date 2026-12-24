@@ -12,11 +12,20 @@ const eq=assert.deepStrictEqual,w='out/work/',n=640;
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const modes=['probe','early','miss','save','seen'],end=[0,41911,41926,43186,41911];
 // A paired run supplies both game pins. Keep the R666 run single-client.
-export function evidence(id,label,rev,labels=modes,prior=null){
-  const root=w+label+id+'-cloud/',raw=read(root+'receipt.json'),r=JSON.parse(raw),log=read(w+'pixels'+id+'.json');
+export function evidence(id,label,rev,labels=modes,prior=null,kind='hardware'){
+  assert(['hardware','software'].includes(kind));
+  const cpu=kind==='software',root=w+label+id+(cpu?'-cpu/':'-cloud/');
+  const raw=read(root+(cpu?'index.json':'receipt.json')),r=JSON.parse(raw),log=read(w+'pixels'+id+'.json');
   const book=JSON.parse(log),files=new Set();
-  eq([r.ok,r.errors,r.passes.map(p=>p.label),r.game,book.receipt],[true,[],labels,rev,sha(raw)]);
-  assert(/NVIDIA.*Tesla T4/.test(r.test.name));
+  eq([r.passes.map(p=>p.label),r.game],[labels,rev]);
+  if(cpu){
+    eq([r.software,book.software,book.index,book.renderer,book.browser],[true,true,sha(raw),r.renderer,r.browser]);
+    assert(!r.test&&!book.receipt&&/SwiftShader/.test(r.renderer)&&!/NVIDIA/i.test(r.renderer));
+  }else{
+    eq([r.ok,r.errors,book.receipt],[true,[],sha(raw)]);
+    assert(!r.software&&!book.software&&/NVIDIA.*Tesla T4/.test(r.test.name));
+  }
+  const renderer=cpu?r.renderer:r.test.name;
   function file(mode,name){
     assert(labels.includes(mode)&&/^(?:visit\.json\.gz|step-\d+-[A-Za-z]+\.webp)$/.test(name));
     const key=mode+'/'+name,buf=read(root+key);eq(r.entries[key],[buf.length,sha(buf)]);
@@ -26,7 +35,8 @@ export function evidence(id,label,rev,labels=modes,prior=null){
     const m=labels[i],p=r.passes[i],v=JSON.parse(gunzipSync(file(m,'visit.json.gz')));
     const build=m.startsWith('old')?prior:rev;assert(build);
     eq([v.mode,v.summary.game,v.eye,v.card,v.device,v.stop,v.errors,v.log.length,v.shots.length],
-       [m,build,n,r.test.name,'Meta Quest 3',null,[],p.packets,p.shots]);
+       [m,build,n,renderer,'Meta Quest 3',null,[],p.packets,p.shots]);
+    if(cpu)eq([v.version,v.failed,v.blocked,v.beats.length],[r.browser,[],[],p.ticks]);
     return v;
   }
   async function decode(m,s){

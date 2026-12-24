@@ -35,13 +35,20 @@ export async function exit(){return delayed(cover(await visit()),'later');}
 // pace: 'sneak' (stick at `tilt`), 'walk' or 'run' (full stick; run: one click on the first step of each leg).
 // press: null, or {depth: m past the face of the button, reach:[packets, steps each], hold: steps} for the open left hand:
 // the tip of its first finger (`finger` from the hand's `pos`) on the middle line of the button.
-export function back(base,{pace='sneak',tilt=.6,way=route,settle=6,after=120,press=null}={}){
-  const last=base.rows.at(-1),job=map.jobs.find(q=>q.code===code),speed=rules.player[pace]/hz,per=XR.turn.smooth/hz,rest=[...last.left.pos];
+export function back(base,opts){
   eq([base.commands,hash(base.rows),base.rows.length,base.timeline.at(-1).k,base.timeline.at(-1).label,XR.turn.mode,XR.hands.light],[tape,tape,721,from,'outsideGap','smooth','right']);
+  return fromGap(base,start[2],opts);
+}
+
+// Share only the input writer. Each night checks its own prefix and
+// unwrapped heading at the same exit. No readback or placement.
+export function fromGap(base,heading,{pace='sneak',tilt=.6,way=route,settle=6,after=120,press=null}={}){
+  const last=base.rows.at(-1),job=map.jobs.find(q=>q.code===code),speed=rules.player[pace]/hz,per=XR.turn.smooth/hz,rest=[...last.left.pos];
+  assert(Math.abs(Math.cos(heading)+1)<1e-12);
   eq([last.left.buttons,last.right.buttons,last.left.axes,last.right.axes[2]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[null,null,0,0],0]);
   assert(['sneak','walk','run'].includes(pace)&&(pace!=='sneak'||(tilt>XR.stick.dead&&tilt<XR.stick.walkAt)));
   const rows=[...base.rows],timeline=[...base.timeline],labels={...base.labels},legs=[];
-  let k=from,[x,z,yaw]=start;
+  let k=base.timeline.at(-1).k,[x,z]=start,yaw=heading;
   const send=(n,label,{axes=[0,0],turn=0,grip=rest,click=false}={})=>{
     assert(Number.isSafeInteger(n)&&n>0&&n<=hz&&(!label||!Object.hasOwn(labels,label)),label);
     const q=structuredClone(last);q.n=n;q.left.axes.splice(2,2,...axes);q.right.axes[2]=turn;q.left.buttons[3]=+click;q.left.pos=grip.map(v=>f(v)||0);
@@ -84,7 +91,7 @@ export function back(base,{pace='sneak',tilt=.6,way=route,settle=6,after=120,pre
   }
   many(after,'backEnd');
   for(const [i,q] of base.rows.entries())assert(rows[i]===q);
-  eq(timeline.slice(0,721),base.timeline);
+  eq(timeline.slice(0,base.rows.length),base.timeline);
   return {...base,rows,timeline,labels,commands:hash(rows),base:base.commands,pace,yaw,legs,stands:[x,z],reachAt,opts:{...base.opts,until:k}};
 }
 
