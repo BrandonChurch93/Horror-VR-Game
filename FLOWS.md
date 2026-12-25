@@ -13104,3 +13104,11 @@ Try the same run twice. First leave the flashlight off. Then switch it on with t
 For the office route, start with the light on as before. At the coat rail, sweep the beam back toward the Statue and keep moving west into Security instead of stopping at the chain. Turn left toward the middle locker while keeping the light aimed back through the doorway. Take the handle with the left grip and pull it toward you about 20 cm. Release the grip. Switch the beam off near the end of the move into cover, not when you reach the locker.
 
 Look through the opening without pushing the exit grip. Wait for the search to end. At dawn, the view cuts to the doors even though you stayed in the locker. Check the night report before pressing the trigger again. See [the three runs](kit/mail/lead-1167-homeward.md#three-finishes) for what happened with these controls.
+
+## Switching off at the office locker
+
+Repeat the [office route](#running-from-paintings-to-the-front-doors) on Night 1, seed 9. When you stop in front of the middle locker, switch off the light with the right trigger before you reach for the handle. Keep your head facing the locker. Take the handle with your left hand, pull it toward you about 20 cm and let go. Leave the tablet down.
+
+Watch what happens as the black entry view clears. In the [early switch replay](kit/mail/lead-1168-latched.md#the-same-pull), the Statue finds the guard just as the game marks the guard hidden. The first view back is of the wall, not the Statue. Wait for the lunge and the cut to black. Check who caught you, the time and the three repairs on the title screen before starting another night.
+
+Try again, keeping the beam aimed back through the office doorway during the pull. Turn it off near the end of the black entry view instead. In the recorded escape the guard looks out through the slat, the Statue searches outside and the guard survives until six. The difference was when the light went out, not how hard the handle was pulled.

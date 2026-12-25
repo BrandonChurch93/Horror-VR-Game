@@ -98,6 +98,17 @@ export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=s
         eq([p.seed,p.fifth,r.player.hidden,r.hide.i,r.veil.dark,s.actor],[9,'H22','H22',21,0,0],at);
         want.push('unlined','unlinedEmpty');
       }
+      if(p.latched&&((phase==='night'&&[39452,39540].includes(step))||
+          (phase==='caught'&&p.latched.tests.includes(age??0)))){
+        eq([v.mode,p.seed,p.fifth,r.player.room,s.actor,s.draw.drawn],
+          ['latched',9,'H22','office',0,false],at);
+        for(const name of p.latched.probes)want.push(name,name+'Pursuer');
+      }
+      if(p.wall&&phase==='caught'&&p.wall.tests.includes(age??0)){
+        eq([v.mode,p.seed,p.fifth,r.player.room,r.player.hidden,s.actor,s.draw.drawn],
+          ['latched',9,'H22','office','H22',0,false],at);
+        for(const name of p.wall.probes)want.push(name,name+'Pursuer');
+      }
       if(p.jamb?.includes(step)&&phase==='night'){
         eq([s.hands,s.draw.drawn,!!s.draw.board,r.edge.code,r.edge.mode],[2,false,true,'H18','in'],at);
         want.push('bareHands','bareGrip','barePursuer');

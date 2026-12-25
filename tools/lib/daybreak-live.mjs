@@ -81,8 +81,10 @@ export function recordEnding(p,mode,marks,options,last,prior,enemy){
 // R702. A different entry point, only for the full title-to-curtain
 // recording followed by one of the three measured runs back to the Lobby.
 export function homeReport(p,mode,marks,prior){
-  const ends={dark:39136,lit:39241,locker:dawn};
+  const ends={dark:39136,lit:39241,locker:dawn,latched:39541};
   assert(Object.hasOwn(ends,mode));
+  if(mode==='latched')eq([p.mode,p.arrived,p.locker,p.caught,p.timeline.at(-2).k],
+    ['latched',39352,true,true,39540]);
   eq([p.query.seed,p.seed,p.fourth,p.fifth,p.last,p.timeline[1145].k,prior.length,hash(prior)],
     [9,9,'H19','H22',ends[mode],38626,1146,'441e7f3a8e2292cdf4fa455874771ed10299faaaf99dc328084d18a6b275e3f0']);
   return withReport(p,mode,marks,{eye:640},ends[mode],prior,0);
@@ -97,6 +99,10 @@ function withReport(p,mode,marks,options,last,prior,enemy){
   eq(a.last,last);eq(rows.slice(0,prior.length),prior);
   const phase=last===dawn?'dawn':'caught',caught=phase==='caught';
   const ages=tail(phase,!!options.marks),at=endAge[phase];
+  if(mode==='latched'){
+    eq([seed,enemy,last,caught,ages[3]],[9,0,39541,true,22]);
+    ages.splice(3,0,17,18); // either side of the ordinary XR fade
+  }
   // R667 needs individual displays before the existing +22 observation.
   // This affects only the stopped night. Keep all previous programs intact.
   if(options.entrySteps===true){
