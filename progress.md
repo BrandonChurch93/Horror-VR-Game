@@ -609,3 +609,11 @@ MEASURED in an isolated trial against the [playable game](https://github.com/Bra
 Follow the [player route](FLOWS.md#reading-the-tablet-behind-the-gallery-curtain). See [both eyes](kit/mail/lead-1163-bezel.md#the-repair-line), [the hand tests](kit/mail/lead-1163-bezel.md#leaving-by-hand) and [the pictures](kit/mail/lead-1163-bezel.md#pictures). The synthetic controllers tested the exit request separately. Neither full run left the alcove by hand.
 
 R699: Repeat the gallery test with identical draws and camera refreshes on both sides. Mask the grip only where the tablet is visible, not wherever its geometry writes depth. Test the first lift at 33,001 and the drop at 33,061 as well as the raised tablet. Keep the hand controls, entry prompt, hunters and both endings. Check the draw order in src/xr/hands.js and src/xr/way.js. If it still fails, retain the original and continue the escape route.
+
+## Job 546: the exit handle and the gallery tablet
+
+MEASURED in software Quest 3 emulation on the [tested version](https://github.com/BrandonChurch93/Horror-VR-Game/commit/933167144a3909b6841ef2a3b845c1bd70e465ed). The gallery exit handle no longer crosses the repair message in the two tested eyes. The full handle stays in view on the first lift and returns when the tablet is down. Restoring the old grip now restores the entire old frame, including Camera 1. The sprint ended in the Listener catch during entry. The guard who crossed quietly reached dawn after watching the Statue pass.
+
+Follow the [player route](FLOWS.md#checking-the-gallery-grip-as-the-tablet-moves). See [the matched cameras](kit/mail/lead-1164-aperture.md#matched-cameras), [both hands](kit/mail/lead-1164-aperture.md#leaving-by-hand) and [both eyes](kit/mail/lead-1164-aperture.md#pictures). No new public deployment or physical headset test.
+
+R700: Continue the quiet gallery night after the tablet drops. Try leaving the curtain by hand with the Statue still approaching and again after it passes. Keep the slide, stick route and player view matched. Check what both eyes see at the grip, the first free steps and the closest approach. Keep the real controls and report any catch, including one during the fade. Do not move the guard or the Statue to stage a result.

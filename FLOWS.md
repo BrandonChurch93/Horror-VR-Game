@@ -13068,3 +13068,13 @@ Follow the [quiet crossing](#from-the-window-to-the-curtained-alcove) on Night 1
 For the stay-hidden route, leave the grip alone. Watch the Statue pass through the opening, wait for the chain to drop at dawn and check the report at the title. Compare that with the [sprint](kit/mail/lead-1163-bezel.md#the-two-endings) from a separate start.
 
 To try leaving instead, open the free hand, put it at the grey grip and squeeze. Slide the grip 15 cm to that side, not straight ahead. With the flashlight assigned to the other hand, use the opposite grip and reverse the slide. If you lose tracking midway, release and take the grip again. The [controller test](kit/mail/lead-1163-bezel.md#leaving-by-hand) checks the request to leave, not whether you can get past a hunter outside.
+
+## Checking the gallery grip as the tablet moves
+
+Use this check on the current build. The overlap described in the previous test applies to the earlier version.
+
+Repeat the [quiet crossing to the curtain](#from-the-window-to-the-curtained-alcove) on Night 1, seed 9. Leave the light off and the flashlight in your right hand. Once inside, let go of the curtain and face the aisle. Find the grey exit handle. Press X to lift Camera 1. Watch the handle as the tablet comes up. It should stay whole until the screen passes in front of it.
+
+At 4:35 AM read “Nothing broken right now.” in each eye. The handle should disappear behind the message but remain visible below it. Press X again and follow the handle until the screen is out of view. It should not vanish against the dark lining. The [comparison](kit/mail/lead-1164-aperture.md#pictures) shows the earlier overlap and the new view.
+
+To stay hidden, wait for the Statue to pass and the front doors to open at dawn. To try an exit instead, squeeze the grey handle with your left hand and slide it 15 cm left. If you lose tracking, open your hand and take the handle again. A successful slide only asks to leave. Watch the aisle before you run.
