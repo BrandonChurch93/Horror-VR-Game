@@ -52,7 +52,6 @@ function balance(g, text, width, rows) {
 function draw(board, lines, { back }) {
   const { canvas, g } = board, W = canvas.width, H = canvas.height, pad = W * 0.06;
   g.clearRect(0, 0, W, H);
-  if (back) { g.fillStyle = 'rgba(8, 9, 11, 0.86)'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(200, 196, 184, 0.35)'; g.lineWidth = 3; g.strokeRect(6, 6, W - 12, H - 12); }
   // first measure, then draw centred top to bottom. Words that do not fit are written smaller until they do:
   // a line is never cut off at the board's edge.
   const room = H - pad * 0.8;
@@ -74,6 +73,14 @@ function draw(board, lines, { back }) {
     k *= 0.92;
   }
   let y = Math.max(pad * 0.4, (H - total) / 2);
+  if (back) {
+    // Trim empty space, not type. Other screens keep their full backing.
+    const x = back === true ? 0 : back.side;
+    const t = back === true ? 0 : Math.max(0, Math.min(back.top, Math.floor(y - back.pad)));
+    g.fillStyle = 'rgba(8, 9, 11, 0.86)'; g.fillRect(x, t, W - 2 * x, H - 2 * t);
+    g.strokeStyle = 'rgba(200, 196, 184, 0.35)'; g.lineWidth = 3;
+    g.strokeRect(x + 6, t + 6, W - 2 * x - 12, H - 2 * t - 12);
+  }
   g.textAlign = 'center'; g.textBaseline = 'top';
   for (const r of rows) {
     g.font = r.font;
@@ -118,6 +125,7 @@ function drawSill(board, text, aspect) {
 export function makeWords({ scene }) {
   const W = XR.words;
   const title = { ...W.screen, scale: W.titleScale };
+  const closing = { ...W.screen, up: W.closing.up };
   const big = makeBoard(scene, { width: W.screen.width, height: W.screen.height, name: 'xr words screen' });
   const small = makeBoard(scene, { width: W.prompt.width, height: W.prompt.height, name: 'xr words prompt' });
   // (R628) the prompt's own numbers with the height of words.over, one set for each fault named there
@@ -356,7 +364,7 @@ export function makeWords({ scene }) {
     if (off) { off.mesh.visible = false; off.key = null; }
     if (screen && screen.lines.length) {
       const fresh = state.screen !== screen.key;
-      show(on, null, screen.lines, true);
+      show(on, null, screen.lines, screen.key === 'words' ? W.closing : true);
       if (fresh || !hadScreen) on.placed = false;
       state.screen = screen.key; state.screenLines = screen.lines.map((l) => l.text);
     } else { on.mesh.visible = false; on.key = null; state.screen = null; state.screenLines = []; }
@@ -367,7 +375,8 @@ export function makeWords({ scene }) {
       if (!hadPrompt) small.placed = false;
       state.prompt = prompt.lines.map((l) => l.text).join(' | '); state.promptLines = prompt.lines.map((l) => l.text);
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
-    keep(on, screen?.long ? W.long : screen?.key === 'title' ? title : W.screen, head, yaw);
+    const layout = screen?.long ? W.long : screen?.key === 'title' ? title : screen?.key === 'words' ? closing : W.screen;
+    keep(on, layout, head, yaw);
     // (R640) under the dock the board's own place goes on as ever: what was kept of it (small.was) is given back before the usual rules run, so they go on from the very place they left, and the dock is laid over it afterwards, for this picture only. Undocked, the board is where it would have been with no dock at all. small.docked says which, for the check
     const held = !!small.docked; if (held || shelf) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
     if (shell && small.mesh.visible) {
