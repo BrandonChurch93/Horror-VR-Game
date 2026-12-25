@@ -625,3 +625,11 @@ MEASURED in software Quest 3 emulation on the [tested version](https://github.co
 Follow the [player route](FLOWS.md#slipping-past-the-statue-in-paintings). See [the first contact](kit/mail/lead-1165-parting.md#the-first-catch-under-the-exit-fade), [the separate catch from behind](kit/mail/lead-1165-parting.md#what-the-guard-sees) and [both eyes](kit/mail/lead-1165-parting.md#pictures). No game change, public deployment or physical headset test.
 
 R701: Test a narrow VR fix for the Statue catch on the first free step out of the Paintings curtain. Remove only the remaining H19 exit fade on that catch. Preserve black during the move, height and seat changes, other cuts, body protection and final black. Replay the same three nights against R700. Keep the guard, hunter, controls, timing and darkness level unchanged. Reject the change if it exposes the move or changes an ordinary exit.
+
+## Job 548: the first flash at the curtain
+
+MEASURED in Quest 3 software emulation on the [tested game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/ccc461ec6de4e2e139d459430f9be4c31c96f35f). The Statue is visible in both eyes the instant it catches the guard outside the Paintings curtain. The catch still happens at 632.25 seconds. The move out of cover stays black, and images from both later departures are unchanged. The fix affects only this VR exit. The game still uses a stand-in for the Statue.
+
+Follow the [player route](FLOWS.md#seeing-the-statue-at-the-gallery-exit). Compare [first contact](kit/mail/lead-1166-unveil.md#the-first-flash), [the three exits](kit/mail/lead-1166-unveil.md#the-three-exits) and [both eyes](kit/mail/lead-1166-unveil.md#pictures). No new deployment or physical headset test.
+
+R702: Continue the longer wait from the title on Night 1, seed 9, through the six-metre sprint and stop at 38,626. Try to reach the Lobby doors before dawn using the sticks. Compare running on with slipping into cover when the next hunter approaches. Check what the guard can actually see when looking back, and follow each outcome to the night report. No teleport, staged hunter or rule change.

@@ -36,7 +36,7 @@ function layers(b,e,layer){
   eq(alone.pixels-lost+added,shown.pixels);
   return {shown,alone,lost,added,repainted};
 }
-function observe(p,o){
+function observe(p,o,release){
   // sample() projects the head ellipsoid through each actual lens,
   // checks the runs against headIn(), compares all pixels to removing
   // just the Statue and matches live, held and restored byte for byte.
@@ -44,7 +44,8 @@ function observe(p,o){
   const q=sample(p,o),grip=p.hands.includes(k),dark=r.veil.dark>.001&&!q.black;
   // Ages continue after the catch even though the rule and game clocks
   // have stopped. Do not attribute the intentional final black to H19.
-  const expectedCut=k<p.opts.exit?0:k<p.opts.free?1:Math.max(0,1-(k-p.opts.free+1+a)/fade);
+  const released=release&&p.mode==='near'&&k===contacts.near;
+  const expectedCut=released||k<p.opts.exit?0:k<p.opts.free?1:Math.max(0,1-(k-p.opts.free+1+a)/fade);
   eq([q.cut,q.dark,r.fit.body.dark],[round(expectedCut),q.black?1:round(expectedCut),0],
     p.mode+' '+k+'+'+a+' exit fade');
   eq([s.frames[0].mode,s.frames[0].copy,s.frames.at(-1).mode],['live',null,'again']);
@@ -81,12 +82,13 @@ function observe(p,o){
   return {k,a,t,phase,cover,mode,black,cut,dark:round(r.veil.dark),bodyDark:r.fit.body.dark,
     prompt,beam,live,lens,view,guard:guard.map(round),feet,gap,eyes};
 }
-export function measure(mode,{v,observations,store,visit},log=false){
+export function measure(mode,{v,observations,store,visit},log=false,release=false){
   const p=program(mode);
+  assert.equal(typeof release,'boolean');
   eq([v.mode,v.commands,v.program,v.eye,store.records[mode],v.first.night,v.first.seed],
     [mode,p.commands,p.program,n,visit,1,9]);
   eq(observations.map(o=>o.s.step),p.marks);
-  const shots=observations.map(o=>observe(p,o));
+  const shots=observations.map(o=>observe(p,o,release));
   eq(shots.filter(q=>q.phase==='caught').map(q=>[q.k,q.a,q.black]),
     p.caught?[0,...p.ages].map(a=>[contacts[mode],a,a===85]):[]);
   if(p.caught)eq(shots.filter(q=>q.phase==='caught').map(q=>[q.a,q.beam]),
@@ -100,10 +102,11 @@ export function measure(mode,{v,observations,store,visit},log=false){
     ['exiting','exiting','free']);
   if(mode==='near'){
     const hit=at(p.opts.free);
-    eq([hit.phase,hit.a,hit.dark],['caught',0,round(17/18)]);
+    eq([hit.phase,hit.a,hit.dark],['caught',0,release?0:round(17/18)]);
     for(const e of hit.eyes){
       assert(e.mean>0&&e.seen.changed>0);
-      assert(e.test.strong>e.seen.strong,'no Statue loss under first-contact fade');
+      if(release)eq([e.test,e.seen.strong>0],[null,true]);
+      else assert(e.test.strong>e.seen.strong,'no Statue loss under first-contact fade');
     }
   }
   const trace=shots.map(({k,a,t,cover,dark,beam,gap,eyes})=>

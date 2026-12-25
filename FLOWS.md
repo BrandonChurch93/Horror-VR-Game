@@ -13086,3 +13086,11 @@ Repeat the [quiet route to the gallery curtain](#checking-the-gallery-grip-as-th
 Try three departures from separate starts. First, start reaching while the Statue is approaching. Next, let it cross the opening before reaching. Finally, wait five seconds longer than on the second try. Each time, look down, close your left hand on the handle, slide it 15 cm to the left and release. Look straight out again. If you get a chance to run, push the left stick fully right, click it once and sprint sideways for a second and a half. Let go for one second without turning.
 
 Check the first view as the screen comes back, then watch what happens after you stop. The [three recorded exits](kit/mail/lead-1165-parting.md#three-departures) show why getting out of the curtain and getting away are different tests. The last check ends a second after stopping, not at dawn.
+
+## Seeing the Statue at the gallery exit
+
+Try the [three curtain exits](#slipping-past-the-statue-in-paintings) again with the flashlight off. On the first try, reach while the Statue is still coming toward the opening. Slide the grip 15 cm left, open your hand and look up. The view should go black while you move. If the Statue catches you the instant you step out, you should see it in the first flash, before the light flickers off. The catch still ends in black.
+
+On the second try, let the Statue pass, then slide and sprint sideways. Do not turn when you stop. A catch from behind starts with the gallery ahead of you. Watch the Statue enter view during the turn. This is a different catch, not the curtain hiding an enemy in front of you.
+
+On the last try, give the Statue five more seconds to walk away before reaching. Sprint the same distance and stop for one second. The [recorded run](kit/mail/lead-1166-unveil.md#the-three-exits) ends here with the guard still free. You still have to survive until dawn.

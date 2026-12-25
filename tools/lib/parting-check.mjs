@@ -182,9 +182,10 @@ export async function controls(api){
   eq(results[0].body,results[1].body);eq(results[0].rules,results[1].rules);
   return results;
 }
-export async function verify(mode,v,p,api,site){
+export async function verify(mode,v,p,api,site,expected=current){
   eq([p.mode,p.opts.t,p.last,p.caught],[mode,times[mode],contacts[mode]??38626,mode!=='clear']);
-  const stats=observe(v,p,current),net=network(v,site);
+  eq(site.summary,expected);
+  const stats=observe(v,p,expected),net=network(v,site);
   const original=await continueNight(api,plan(times[mode],151,true,'run'));
   const ref=await continueNight(api,p),detail=physical(p,ref);
   eq(original.steps,ref.steps,'body step changed on split');
