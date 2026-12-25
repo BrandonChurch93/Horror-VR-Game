@@ -1,0 +1,17 @@
+diff --git a/src/xr/index.js b/src/xr/index.js
+index db549a0670fcb1b3d4bacb1477424c1e754707c1..ef7b6bd31a209e3a734834fa5472324e5caf9f4b 100644
+--- a/src/xr/index.js
++++ b/src/xr/index.js
+@@ -292 +292 @@ export function installXR(o) {
+-      let galleryContact = false;
++      let galleryContact = false, lockerContact = false;
+@@ -296,0 +297 @@ export function installXR(o) {
++        const enteringLocker = was === 'night' && gb.state.phase === 'entering' && gb.hides[gb.state.hidden]?.code === 'H22';
+@@ -297,0 +299 @@ export function installXR(o) {
++        if (enteringLocker && G.phase === 'caught' && gb.state.phase === 'hidden' && G.caught()?.who === 'statue') lockerContact = true;
+@@ -329 +331,4 @@ export function installXR(o) {
+-      if (ph === 'night' && gb.state.phase === 'hidden' && hidWas === 'entering' && gb.hides[gb.state.hidden] && XR.hide.turn && live.stage?.hide?.turn !== false) body.face(hide.lookOut(gb.hides[gb.state.hidden]));
++      // A Statue catch can end the night in the same step H22 finishes closing.
++      // Complete only the pending turn under black, never a turn to the hunter.
++      const finishEntry = ph === 'night' || (ph === 'caught' && lockerContact && cut === 1);
++      if (finishEntry && gb.state.phase === 'hidden' && hidWas === 'entering' && gb.hides[gb.state.hidden] && XR.hide.turn && live.stage?.hide?.turn !== false) body.face(hide.lookOut(gb.hides[gb.state.hidden]));

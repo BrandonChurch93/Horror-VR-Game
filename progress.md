@@ -649,3 +649,11 @@ MEASURED in software Quest 3 emulation on the [tested game](https://github.com/B
 Follow the [two timings](FLOWS.md#switching-off-at-the-office-locker) from the title. On the early run the guard became hidden and caught together. The [normal turn toward the opening](kit/mail/lead-1168-latched.md#where-the-guard-faced) did not run. The [stereo comparison](kit/mail/lead-1168-latched.md#pictures) shows the wall still hiding the Statue after the fade. Removing the wall was a diagnostic redraw only. No change to play or the hosted build.
 
 R704: Test the missing turn on the first hidden step when the Statue catches the guard at that same instant. Use the normal locker exit direction under the existing blackout, not a turn toward the hunter. Keep the head and wrist free during play. Compare both eyes, solid surfaces and head clearance through the lunge. Preserve the later win, disabled turns, other catches and Night 2. Keep the trial out if it reveals the Statue through steel or plaster.
+
+## Job 551: looking out of the office locker
+
+MEASURED in Quest 3 emulation on the [tested game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/ccc461ec6de4e2e139d459430f9be4c31c96f35f) and a separate turn test. The normal turn showed the Statue through the shut steel door in both eyes. Its head came within 89.278 mm of the midpoint between the eyes, short of the 110 mm minimum. The later flashlight switch still led to dawn with all three repairs done.
+
+Follow the [locker check](FLOWS.md#checking-the-locker-turn). The [comparison](kit/mail/lead-1169-faceout.md#pictures) includes both eyes at the same instant and a separate winning hide. The test turns toward the usual exit, not toward a hunter. See [the surface test](kit/mail/lead-1169-faceout.md#the-solid-surfaces) before using this camera direction. No change to play or to the hosted build.
+
+R705: Test a separate, solid middle door on the office locker. Keep the fixed frame, top rail, adjacent steel and plaster in place. Check the full swing against the guard and the Statue, then check the approach and lunge through the real opening in both eyes with at least 110 mm clearance. Do this in isolation before changing play. Do not hide surfaces, point the headset at the hunter or steer the player's wrist. Preserve the same pull, the later win, disabled turns, other catches and Night 2.

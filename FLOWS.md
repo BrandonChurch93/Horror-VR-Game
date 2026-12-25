@@ -13112,3 +13112,11 @@ Repeat the [office route](#running-from-paintings-to-the-front-doors) on Night 1
 Watch what happens as the black entry view clears. In the [early switch replay](kit/mail/lead-1168-latched.md#the-same-pull), the Statue finds the guard just as the game marks the guard hidden. The first view back is of the wall, not the Statue. Wait for the lunge and the cut to black. Check who caught you, the time and the three repairs on the title screen before starting another night.
 
 Try again, keeping the beam aimed back through the office doorway during the pull. Turn it off near the end of the black entry view instead. In the recorded escape the guard looks out through the slat, the Statue searches outside and the guard survives until six. The difference was when the light went out, not how hard the handle was pulled.
+
+## Checking the locker turn
+
+Use the [two flashlight timings](#switching-off-at-the-office-locker) with the same left-hand pull. Keep your head still through the end of the pull. On the early catch, note which way the room faces when the black clears. Do not steer the view to help the Statue into the picture. Compare that direction with what you see from the locker when the later switch lets you hide.
+
+In the [separate turn test](kit/mail/lead-1169-faceout.md#pictures), compare the upper and lower pairs in picture 1473. They show the same instant, not two stages of the lunge. Check whether you could actually see the creature through an opening in the door. A face visible through solid metal does not count.
+
+Use the later run as a control. You should still be able to look around from hiding, see the doors at dawn and read the win with three repairs. At the title, press the trigger again to start the next night.
