@@ -32,7 +32,7 @@ export function tablet(v,p){
   return readTablet(v,windows(p.mode),exposures(p),
     k=>k<6706?'Broken: Motion sensor (Armour hall)':'Nothing broken right now.');
 }
-export function readTablet(v,pairs,expected,notice,passes=null){
+export function readTablet(v,pairs,expected,notice,passes=null,photographed=null){
   const on=k=>pairs.some(([a,b])=>k>=a&&k<b);
   const active=v.log.filter(r=>r.phase!=='caught'),shots=new Map(v.shots.map(s=>[s.index,s]));
   const times=feeds({...v,log:active,cams:v.cameras},passes),strips=[];
@@ -58,7 +58,14 @@ export function readTablet(v,pairs,expected,notice,passes=null){
     eq([held.copy,again.copy,held.rgb,again.rgb],['live','live',s.frames[0].rgb,s.frames[0].rgb],id+' redraw');
     if(show)strips.push([k,r.t,lens,rows]);
   }
-  eq(strips.map(x=>x[0]),pairs.map(([a,b])=>b-1));
+  // A later leg may photograph only the new alert. Still require every
+  // camera exposure and check the full LCD state at every packet above.
+  const ends=pairs.map(([,b])=>b-1);
+  if(photographed!==null){
+    assert(photographed.length>0);
+    eq(photographed,ends.filter(k=>photographed.includes(k)));
+  }
+  eq(strips.map(x=>x[0]),photographed??ends);
   return {times,strips,images:hash(v.cameras.map(c=>[c.step,c.hash,c.lit]))};
 }
 

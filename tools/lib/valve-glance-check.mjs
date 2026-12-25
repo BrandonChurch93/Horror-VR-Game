@@ -54,7 +54,7 @@ export function observe(v,p,expected={game,manifest}){
     if(caught){
       const delay=age??(p.chase||p.watchRail?p.catchDelay:2);
       const statue=p.glass&&p.mode==='short'||p.portico&&p.enemy===0||p.diorama;
-      const id=p.lattice?1:statue?0:2,who=['statue','lamp','listener'][id];
+      const id=p.lattice||p.bellwire&&p.mode==='now'?1:statue?0:2,who=['statue','lamp','listener'][id];
       eq([r.catch.steps,r.catch.who,r.caught.who,r.result.caughtBy,k-step],[delay,id,who,who,delay],at+' contact');
       if(tail<0)eq(hit,{i,clock:r.clock,step,phase:r.phase,t:r.t,result:r.result,catch:r.catch},at+' report');
       else eq([r.clock,r.caught.black,r.caught.since],[hit.clock+age,age/hz>rules.stage.catch.turn+rules.stage.catch.face,+(age/hz).toFixed(3)],at+' lunge');
@@ -127,6 +127,13 @@ export function observe(v,p,expected={game,manifest}){
           if(s.draw.drawn)want.push('clearPursuer');
           if(p.caps.includes(step))want.push('noKeys','noGloves');
           if(p.flap?.includes(step))want.push('noFlap','noGloves');
+          if(p.bellwire){
+            if(p.receiver.includes(step))want.push('noPhone','noGloves');
+            if(p.lantern!==null&&step>=p.lantern){
+              want.push('noLamp');
+              if(s.draw.board)want.push('bareLamp');
+            }
+          }
         }
       }
       if(p.lattice){

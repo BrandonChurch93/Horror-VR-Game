@@ -35,7 +35,7 @@ export function difference(a,b,e){
 // Project the second of the four rows using the actual eye and LCD
 // matrices. Count the tablet's contribution and any prompt on that
 // row separately. None of this establishes human readability.
-function strip({s:{draw:d},b},e){
+export function strip({s:{draw:d},b},e){
   const eye=d.eyes[e];
   eq(eye.vp,[e*n,0,n,n]);
   eq(d.calls.filter(([k,j])=>k==='strip'&&j===e).length,1);

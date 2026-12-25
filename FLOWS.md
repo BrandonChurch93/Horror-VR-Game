@@ -13004,3 +13004,11 @@ Take the [tablet-down route](#running-from-the-wolf-case-to-the-keypad) on night
 Stop when the tent offers cover. Look down, put the left glove on the edge, squeeze and slide it left a little over 20 cm before letting go. Wait for the entry fade and the view back into the hall. Check the verb: “get out” means you are inside. If it still says “hide in here”, you are standing in the open, even if the flap moved.
 
 Press X to check the next fault, then press X again to lower the tablet. On this night the phone breaks in the Staff room. Watch the opening without turning. For the [comparison run](kit/mail/lead-1155-awning.md#two-millimetres), stop the slide just short of 20 cm and stay facing the tent. Do not use a second grip. Compare the two views as the Statue comes down the aisle.
+
+### Leaving the campaign tent for the Staff room phone
+
+From [inside the tent](#from-the-padlocked-box-to-the-campaign-tent), lower the tablet and leave the flashlight off. Reach for the edge with the left glove, squeeze and slide it left just over 15 cm. Release and wait for the view to clear. The prompt now offers to hide rather than get out.
+
+Use the left stick to run up the aisle and through the arch. Cross the Great Hall past the mammoth, turn into the Service corridor and enter the Staff room. Go around the table and turn toward the wall phone. Walk the last step. Grip the receiver with the left glove and tilt it up. Keep holding until green. A red signal and a countdown mean the repair is still open.
+
+For the [three timing checks](kit/mail/lead-1156-bellwire.md#repeat-the-check), leave when the tablet is down, then on separate nights with the same seed wait until 307 or 337 seconds. Use the same hand and stick movements after each wait. Check both eyes before and after each catch. The time on the night clock stops at contact, even as the creature moves.
