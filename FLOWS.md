@@ -13094,3 +13094,13 @@ Try the [three curtain exits](#slipping-past-the-statue-in-paintings) again with
 On the second try, let the Statue pass, then slide and sprint sideways. Do not turn when you stop. A catch from behind starts with the gallery ahead of you. Watch the Statue enter view during the turn. This is a different catch, not the curtain hiding an enemy in front of you.
 
 On the last try, give the Statue five more seconds to walk away before reaching. Sprint the same distance and stop for one second. The [recorded run](kit/mail/lead-1166-unveil.md#the-three-exits) ends here with the guard still free. You still have to survive until dawn.
+
+## Running from Paintings to the front doors
+
+Start with the [last curtain exit](#seeing-the-statue-at-the-gallery-exit) on Night 1, seed 9. After the sideways sprint and the one-second stop, turn left to face west. Click the left stick and run past the curtain, right between the screens and through the arch into the Lobby. Slip left past the empty coat rail. Turn your head to look back, adjusting the left stick to hold your course. Keep the tablet down.
+
+Try the same run twice. First leave the flashlight off. Then switch it on with the right trigger just before starting the run. Keep the beam pointing west even when you look over your right shoulder. Head for the chain on the front doors. Reaching the doors before six does not end the night. If the Statue catches you from behind, watch where it first comes into view. Read the time and repair count on the title screen.
+
+For the office route, start with the light on as before. At the coat rail, sweep the beam back toward the Statue and keep moving west into Security instead of stopping at the chain. Turn left toward the middle locker while keeping the light aimed back through the doorway. Take the handle with the left grip and pull it toward you about 20 cm. Release the grip. Switch the beam off near the end of the move into cover, not when you reach the locker.
+
+Look through the opening without pushing the exit grip. Wait for the search to end. At dawn, the view cuts to the doors even though you stayed in the locker. Check the night report before pressing the trigger again. See [the three runs](kit/mail/lead-1167-homeward.md#three-finishes) for what happened with these controls.

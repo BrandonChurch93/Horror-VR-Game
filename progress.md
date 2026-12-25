@@ -633,3 +633,11 @@ MEASURED in Quest 3 software emulation on the [tested game](https://github.com/B
 Follow the [player route](FLOWS.md#seeing-the-statue-at-the-gallery-exit). Compare [first contact](kit/mail/lead-1166-unveil.md#the-first-flash), [the three exits](kit/mail/lead-1166-unveil.md#the-three-exits) and [both eyes](kit/mail/lead-1166-unveil.md#pictures). No new deployment or physical headset test.
 
 R702: Continue the longer wait from the title on Night 1, seed 9, through the six-metre sprint and stop at 38,626. Try to reach the Lobby doors before dawn using the sticks. Compare running on with slipping into cover when the next hunter approaches. Check what the guard can actually see when looking back, and follow each outcome to the night report. No teleport, staged hunter or rule change.
+
+## Job 549: reaching the doors is not enough
+
+MEASURED in software Quest 3 emulation on the [tested game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/ccc461ec6de4e2e139d459430f9be4c31c96f35f). The Statue caught the unlit sprint at 652.25 seconds. With one flashlight press the guard reached the chained Lobby doors at 653.5 seconds, then got caught at 654. Keeping the beam on the Statue and pulling the office locker open with the left hand led to dawn with all three repairs done.
+
+Try the [stick route](FLOWS.md#running-from-paintings-to-the-front-doors). The [two Lobby catches](kit/mail/lead-1167-homeward.md#looking-back) differ by one flashlight press. The [office route](kit/mail/lead-1167-homeward.md#the-locker-pull) changes the path and the aim as well. The [pictures](kit/mail/lead-1167-homeward.md#pictures) show live stereo views. No client change or new public release.
+
+R703: Turn off the flashlight on reaching the office locker at step 39,352 instead of 39,528. Replay the same left-hand pull from the title and follow the Statue catch through the night report in both eyes. Check whether the entry fade or the locker front hides the first lunge. If a stale fade is responsible, fix just that handoff. Keep the move into cover black, preserve the later win and do not change the hunt, brightness or player controls.

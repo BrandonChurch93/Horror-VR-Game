@@ -2,6 +2,8 @@
 // the browser. Separately account for every real headset read, image,
 // game step and report, including the zero-time trigger on the next night.
 import assert from 'node:assert/strict';
+import {mat4,quat} from 'gl-matrix';
+import {Euler,Quaternion} from 'three';
 import {order,endAge} from './daybreak-live.mjs';
 import {split,packets,dawn,choices} from './daybreak-route.mjs';
 import {secure} from './portico-after.mjs';
@@ -69,6 +71,9 @@ export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=s
       [step,r.clock,age,'step-'+step,step,'moving',2],at);
     keys.add(step+(age??0));
     const want=['live'];
+    // A late cut would falsely request a head mask from a black frame.
+    // Check the cut against the game clock before choosing that layer.
+    if(p.homeward&&phase==='caught')eq(r.caught?.black,(age??0)>black,at+' cut');
     const compare=r.night===1&&(phase==='night'||phase==='caught'&&!r.caught.black);
     if(compare){
       want.push('held');
@@ -82,6 +87,15 @@ export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=s
       }
       if(p.recess?.opening.includes(step)&&phase==='night'){
         eq([p.seed,r.player.hidden,r.hide.i,r.veil.dark,s.actor],[9,'H19',18,0,0],at);
+        want.push('unlined','unlinedEmpty');
+      }
+      if(p.homeward?.grip.includes(step)&&phase==='night'){
+        eq([p.seed,p.fifth,r.edge.code,r.edge.mode,s.hands,s.draw.drawn,s.edgeWorld.length],
+          [9,'H22','H22','in',2,false,16],at);
+        want.push('edgeOnlyOut','glovesOut');
+      }
+      if(p.homeward?.opening.includes(step)&&phase==='night'){
+        eq([p.seed,p.fifth,r.player.hidden,r.hide.i,r.veil.dark,s.actor],[9,'H22','H22',21,0,0],at);
         want.push('unlined','unlinedEmpty');
       }
       if(p.jamb?.includes(step)&&phase==='night'){
@@ -223,7 +237,15 @@ export function ending(v,p,{seed=1180,hide=p.watchShrine?'H18':null}={}){
       // At the case the head is still turned. Body.place subtracts the
       // local head yaw from the requested world look, not from the pitch.
       const [x,y,z,w]=r.controls.head.slice(3);
-      const yaw=Math.atan2(2*(x*z+y*w),1-2*(x*x+y*y))*180/Math.PI;
+      let yaw=Math.atan2(2*(x*z+y*w),1-2*(x*x+y*y))*180/Math.PI;
+      if(p.homeward){
+        // R702 keeps the over-shoulder look through the report. Replay
+        // the XRFrame Float32 transform before extracting the Euler yaw;
+        // using the raw quaternion skips two of the headset roundings.
+        const m=mat4.fromRotationTranslation(mat4.create(),[x,y,z,w],r.controls.head);
+        const q=mat4.getRotation(quat.create(),m);
+        yaw=new Euler().setFromQuaternion(new Quaternion(...quat.normalize(q,q)),'YXZ').y*180/Math.PI;
+      }
       eq([r.rig.x,r.rig.z,r.rig.yaw,r.fit.body.look].map(round),
          [...(home?office:doors),180-yaw,180].map(round),label);
       assert(Math.abs(Math.abs(r.head.yaw)-180)<1e-5,label+' world look');

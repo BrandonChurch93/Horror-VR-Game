@@ -71,10 +71,24 @@ export function recordEnding(p,mode,marks,options,last,prior,enemy){
     assert(Number.isSafeInteger(last)&&last>36259&&last<=dawn);
   }else if(seed===9){
     // Only the complete, level-gaze R695 input through release of J8.
+    eq(p.fifth,undefined);
     eq([p.fourth,prior.length,hash(prior),p.timeline[949].k],
       ['H19',950,'15b74721d806b896c7c1cfa4ee9aa192ac0e6e4bea2b66c3f7d2f9f03f9a8ed0',31712]);
     eq([mode,last,enemy],mode==='run'?['run',32056,2]:['sneak',dawn,0]);
   }else eq([seed,prior.length],[1180,packets]);
+  return withReport(p,mode,marks,options,last,prior,enemy);
+}
+// R702. A different entry point, only for the full title-to-curtain
+// recording followed by one of the three measured runs back to the Lobby.
+export function homeReport(p,mode,marks,prior){
+  const ends={dark:39136,lit:39241,locker:dawn};
+  assert(Object.hasOwn(ends,mode));
+  eq([p.query.seed,p.seed,p.fourth,p.fifth,p.last,p.timeline[1145].k,prior.length,hash(prior)],
+    [9,9,'H19','H22',ends[mode],38626,1146,'441e7f3a8e2292cdf4fa455874771ed10299faaaf99dc328084d18a6b275e3f0']);
+  return withReport(p,mode,marks,{eye:640},ends[mode],prior,0);
+}
+function withReport(p,mode,marks,options,last,prior,enemy){
+  const seed=p.query.seed;
   assert([0,1,2].includes(enemy));
   eq(marks.at(-1),last);
   // witness adds the installed recorder, camera and remedy observations.

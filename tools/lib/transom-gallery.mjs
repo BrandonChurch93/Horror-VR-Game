@@ -7,7 +7,7 @@ import {engine} from './dock-throw-replay.mjs';
 import {first,motion} from './wrist-route.mjs';
 import {append} from './crossing-route.mjs';
 import {close,point,site} from './crossing-play.mjs';
-import {staff,paintings} from './trolley-pass-play.mjs';
+import {staff,paintings,homeward} from './trolley-pass-play.mjs';
 import {mount} from './tree-xr-armour.mjs';
 import {door} from './bolt-route.mjs';
 import {job} from './wick-exit.mjs';
@@ -73,6 +73,9 @@ export async function simulate(api,p){
 }
 export async function continueNight(api,p){
   return withWindow(api,p,paintings);
+}
+export async function leaveGallery(api,p){
+  return withWindow(api,p,homeward);
 }
 async function withWindow(api,p,replay){
   const props=await mount(api,['phone_handset','window_leaf','window_latch']),window=[];
