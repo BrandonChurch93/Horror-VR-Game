@@ -135,6 +135,11 @@ export function observe(v,p,expected={game,manifest}){
           if(p.bellwire){
             if(p.receiver.includes(step))want.push('noPhone','noGloves');
             if(p.lantern!==null&&step>=p.lantern){
+              if(p.galleryMasks?.includes(step)){
+                eq([p.mode,r.player.room,r.windowPart.real,s.noLeaf.length,s.noLatch.length,s.hands],
+                  ['run','paintings',true,16,16,2],at);
+                want.push('noLeaf','noLatch','noGloves');
+              }
               want.push('noLamp');
               if(caught&&p.lockerTests?.includes(r.catch.steps)){
                 eq([r.catch.who,r.game.phase,r.game.hidden],[1,'entering',5],at);

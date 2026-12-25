@@ -35,7 +35,7 @@ export function difference(a,b,e){
 // Project the second of the four rows using the actual eye and LCD
 // matrices. Count the tablet's contribution and any prompt on that
 // row separately. None of this establishes human readability.
-export function strip({s:{draw:d},b,offscreenStripSubmitted=false},e,lowering=false){
+export function strip({s:{draw:d},b,offscreenStripSubmitted=false,blankOnRelease=false},e,lowering=false){
   const eye=d.eyes[e];
   eq(eye.vp,[e*n,0,n,n]);
   const {inside,box:[l,t,r,h],worst}=plane(eye,d.faces.strip,n);
@@ -46,7 +46,7 @@ export function strip({s:{draw:d},b,offscreenStripSubmitted=false},e,lowering=fa
   const gone=lowering&&t>=n;
   if(offscreenStripSubmitted)assert(gone);
   eq(d.calls.filter(([k,j])=>k==='strip'&&j===e).length,gone&&!offscreenStripSubmitted?0:1);
-  let samples=0,changed=0,overlap=0,peak=0,lit=0;
+  let samples=0,changed=0,overlap=0,peak=0,lit=0,withoutPrompt=0;
   const lines=new Set();
   for(let y=Math.max(0,Math.floor(t));y<Math.min(n,Math.ceil(h));y++){
     for(let x=Math.max(0,Math.floor(l));x<Math.min(n,Math.ceil(r));x++){
@@ -58,9 +58,16 @@ export function strip({s:{draw:d},b,offscreenStripSubmitted=false},e,lowering=fa
         if(b.live[j+1]>=64&&b.live[j+1]>b.live[j])lit++;
       }
       if(b.bare&&delta(b.live,b.bare,j))overlap++;
+      if(blankOnRelease&&delta(b.bare,b.clear,j))withoutPrompt++;
     }
   }
-  if(gone)eq([samples,changed,peak,lit,overlap],[0,0,0,0,0]);
+  // A separately requested negative control, not an alternative pass
+  // for a raised screen. In the Staff locker the entire projected band
+  // can be inside both eyes and yet have no visible LCD pixels.
+  if(blankOnRelease){
+    assert(lowering&&!gone&&worst<=1&&samples>0&&overlap>0&&b.noTablet);
+    eq([changed,peak,lit,withoutPrompt],[0,0,0,0]);
+  }else if(gone)eq([samples,changed,peak,lit,overlap],[0,0,0,0,0]);
   else assert(samples>0&&changed>0&&peak>0);
   eq(d.tiles,Array.from({length:9},(_,i)=>String(i+1)));
   const tiles=plane(eye,d.faces.tiles,n),buttons=Array(9).fill(0),blocked=buttons.slice();

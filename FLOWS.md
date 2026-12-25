@@ -13036,3 +13036,11 @@ Take the [immediate sprint](#running-to-the-staff-locker-after-the-phone-repair)
 On a fresh run, [wait five seconds longer](kit/mail/lead-1159-wick.md#the-tablet-in-hiding) before the same check. Stay inside with the tablet down until the Paintings window alarm. Check the tablet for one second again, then lower it.
 
 Look down at the inside grip. Close the left glove, push away from you just past 15 cm and let go. Keep both sticks centred until you can move freely. Compare with stopping just short of 15 cm, then with making the full push with an open glove.
+
+## From the Staff locker to the Paintings window
+
+Use the [later tablet check](#checking-the-tablet-inside-the-staff-locker) on seed 9. Read the repair line with the screen fully raised. Let the exit fade clear. Leave the flashlight off and click the left stick to sprint. Pass the table, cross the Service corridor and enter Antiquities. Strafe around the west side of the colossal head, get back on the aisle and run through the arch into Paintings.
+
+Pass the screen and stop at the window. Close the left glove on the free edge, swing the window shut, then release. Take the latch with a fresh grip, turn the wrist and release again. Look level to see the light change from red to green. Repeat while looking 18 degrees up: the same repair works, but the [light falls below both eyes](kit/mail/lead-1160-transom.md#the-green-light). Compare with an open glove and with holding the latch without turning it.
+
+For the [pace comparison](kit/mail/lead-1160-transom.md#the-route-to-paintings), start again rather than changing speed halfway. Walk the same route without clicking, then try it with the stick only halfway over. Check the corridor before assuming a quieter trip is safer.
