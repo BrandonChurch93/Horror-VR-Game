@@ -81,12 +81,13 @@ export function installXR(o) {
   let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null, hidWas = 'free', liftWas = 0, seatWas = 0;
 
   // A cut: the game has moved the body (or the whole view) by itself. The picture goes black at once and comes up again.
-  // Carry separate fades with just one entry suppressed. A cut for any other
-  // reason (including a change of height or seat) still has its full duration.
-  // Keeping the two independent also preserves a preceding cut at the other hide.
+  // Each separate fade omits just one hide transition. Other cuts,
+  // including changes of height or seat, still have their full duration.
   let cutOther = 0;
   let cutWithoutSheets = 0;
-  const cutNow = () => { cut = 1; cutOther = 1; cutWithoutSheets = 1; n.cuts++; };
+  let cutWithoutGalleryExit = 0;
+  const galleryExit = () => gb.state.phase === 'exiting' && gb.hides[gb.state.hidden]?.code === 'H19';
+  const cutNow = () => { cut = 1; cutOther = 1; cutWithoutSheets = 1; cutWithoutGalleryExit = 1; n.cuts++; };
   const source = makeSource({
     input, body, hands, fix, way,
     // a night starts (or the headset came on in the middle of one): the head stands over the body, facing the way the body faces
@@ -286,10 +287,15 @@ export function installXR(o) {
       triggerWas = wish.trigger || wish.panel.on;            // (a trigger that pressed a row of a board and is still held when the board goes starts no night)
       if (G.phase === 'night' && body.carry(gb.state) > 0.5) cutNow();       // a test stood the body somewhere
       // not while it holds. (With the headset off a real one asks for no picture, so this is never reached; the emulated one goes on asking)
+      // R701: the body clears its hide on the first free step. Match the
+      // catch to that exact step, even if this picture takes several steps.
+      let galleryContact = false;
       const step1 = () => {
         const was = G.phase, hid = body.state.hideEye !== null;
         hands.rest(wish, handFloor());                       // the hands as the rig stands at this step
+        const leavingGallery = was === 'night' && galleryExit();
         G.step(); n.steps++;
+        if (leavingGallery && G.phase === 'caught' && gb.state.phase === 'free' && G.caught()?.who === 'statue') galleryContact = true;
         if (was === 'night' && hid && source.last?.beam?.from[1] < 0) n.beamUnder++;
         if (was === 'night') { body.after(gb.state, lowered(), spotNow()); n.nightSteps++; } else body.idle(wish, lowered(), spotNow());
         const now = G.phase;
@@ -333,6 +339,11 @@ export function installXR(o) {
       if ((hiding && !sheetsIn) || lifted || sat) cutWithoutSheets = 1;
       else cutWithoutSheets = Math.max(0, cutWithoutSheets - dt / XR.dark.cut);
       if (ph === 'caught' && sheetsIn && G.caught()?.who === 'listener') cut = Math.min(cut, cutWithoutSheets);
+      // Keep the move itself black. Once outside, release only the curtain's
+      // remaining fade for this contact, not for a later catch or a normal exit.
+      if ((hiding && !galleryExit()) || lifted || sat) cutWithoutGalleryExit = 1;
+      else cutWithoutGalleryExit = Math.max(0, cutWithoutGalleryExit - dt / XR.dark.cut);
+      if (ph === 'caught' && galleryContact) cut = Math.min(cut, cutWithoutGalleryExit);
       // Getting into a hiding spot: under the black of that cut the head is turned to where the eye looks from inside (the
       // spot's look point where the map gives one, R141; else the way out), as a person turns round getting into a cupboard.
       // The player used the spot facing it, and would else stand in there looking at its back.
