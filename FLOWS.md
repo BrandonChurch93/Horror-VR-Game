@@ -13044,3 +13044,11 @@ Use the [later tablet check](#checking-the-tablet-inside-the-staff-locker) on se
 Pass the screen and stop at the window. Close the left glove on the free edge, swing the window shut, then release. Take the latch with a fresh grip, turn the wrist and release again. Look level to see the light change from red to green. Repeat while looking 18 degrees up: the same repair works, but the [light falls below both eyes](kit/mail/lead-1160-transom.md#the-green-light). Compare with an open glove and with holding the latch without turning it.
 
 For the [pace comparison](kit/mail/lead-1160-transom.md#the-route-to-paintings), start again rather than changing speed halfway. Walk the same route without clicking, then try it with the stick only halfway over. Check the corridor before assuming a quieter trip is safer.
+
+## From the window to the curtained alcove
+
+Start at the title on seed 9. Follow the [window route](#from-the-staff-locker-to-the-paintings-window) through the green light. Release the latch, leave the flashlight off and turn west with the right stick. Sidestep right to clear the bench, then go straight along its window side. Turn left to face the curtain, centre both sticks and look down at the edge.
+
+Try that last crossing twice. First click the left stick and sprint. Restart from the title on seed 9, not Night 2, and repeat the crossing at half tilt without a click. At the curtain, squeeze with the left glove and slide the edge sideways a little past 20 cm. Release it. Compare with stopping a millimetre short and with moving an open hand. The grip signal starts entry. It does not make the guard safe.
+
+If you get inside, press X at 550 seconds, read the repair line with the tablet fully raised, then press X again. Look out through the gap. At the title, check the report against [what happened at the curtain](kit/mail/lead-1161-recess.md#two-endings). Release the trigger before starting a fresh night.

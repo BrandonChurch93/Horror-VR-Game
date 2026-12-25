@@ -69,6 +69,11 @@ export function recordEnding(p,mode,marks,options,last,prior,enemy){
     eq([p.fourth,prior.length,hash(prior),p.timeline[1228].k],
       ['H17',1229,'9d04de0a30ee9696ef2da4aed756682f0c81ce80b983b6bf02c89e72d9d90a43',36259]);
     assert(Number.isSafeInteger(last)&&last>36259&&last<=dawn);
+  }else if(seed===9){
+    // Only the complete, level-gaze R695 input through release of J8.
+    eq([p.fourth,prior.length,hash(prior),p.timeline[949].k],
+      ['H19',950,'15b74721d806b896c7c1cfa4ee9aa192ac0e6e4bea2b66c3f7d2f9f03f9a8ed0',31712]);
+    eq([mode,last,enemy],mode==='run'?['run',32056,2]:['sneak',dawn,0]);
   }else eq([seed,prior.length],[1180,packets]);
   assert([0,1,2].includes(enemy));
   eq(marks.at(-1),last);

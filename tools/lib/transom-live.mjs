@@ -10,7 +10,7 @@ const eq=assert.deepStrictEqual;
 export const visits=[...order,'run'];
 // Re-run the complete input, not the preceding visit's state. Photograph
 // its last clear pose as an anchor and avoid repeating the other stills.
-function sprint(level){
+export function sprint(level){
   const p=trip('run'),l=p.labels;
   const galleryMasks=[l.freeEdge,l.swingLeaf12,l.releaseLeaf,l.takeLatch,
     l.twistLatch11,l.twistLatch12,l.settleLatch];

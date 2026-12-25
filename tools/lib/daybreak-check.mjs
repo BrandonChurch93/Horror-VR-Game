@@ -76,6 +76,14 @@ export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=s
       if(s.draw.drawn){want.push('clear');if(s.draw.board)want.push('noTablet');}
       else {eq(s.head.length,2,at);want.push('pursuer');}
       if(p.parallax&&phase==='night'&&step>split)want.push('scenery','sceneryEnemy');
+      if(p.recess?.grip.includes(step)&&phase==='night'){
+        eq([p.seed,r.edge.code,r.edge.mode,s.hands,s.draw.drawn,s.edgeWorld.length],[9,'H19','in',2,false,16],at);
+        want.push('edgeOnlyOut','glovesOut');
+      }
+      if(p.recess?.opening.includes(step)&&phase==='night'){
+        eq([p.seed,r.player.hidden,r.hide.i,r.veil.dark,s.actor],[9,'H19',18,0,0],at);
+        want.push('unlined','unlinedEmpty');
+      }
       if(p.jamb?.includes(step)&&phase==='night'){
         eq([s.hands,s.draw.drawn,!!s.draw.board,r.edge.code,r.edge.mode],[2,false,true,'H18','in'],at);
         want.push('bareHands','bareGrip','barePursuer');

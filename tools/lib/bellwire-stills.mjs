@@ -49,7 +49,7 @@ function verify({id,step,age,lcd,warm,s,r}){
 }
 // Keep image production and byte checks identical across related
 // recordings, but let each route validate its own captions and actions.
-export async function compose(op,recording,dest,load,spec,windows,verify){
+export async function compose(op,recording,dest,load,spec,windows,verify,{ending=false}={}){
   assert(['write','read'].includes(op));
   if(op==='write')assert(!fs.existsSync(dest));else eq(fs.realpathSync(dest),resolve(dest));
   const {store,result}=await load(recording);
@@ -64,21 +64,30 @@ export async function compose(op,recording,dest,load,spec,windows,verify){
       const selected=observations.filter(({s})=>s.step===step&&(s.age??0)===age);
       eq(selected.length,1);
       const [{s,r,b}]=selected,f=s.frames[0],warm=r.phase==='caught';
-      eq([v.card,v.summary,v.eye,r.views,r.i,r.game.steps,r.catch?.steps??0],
+      // The daybreak observer keeps recording on the same frozen game
+      // step after a win. Only those shots have a separate display age.
+      const home=ending&&(r.phase==='dawn'||r.phase==='title');
+      eq([v.card,v.summary,v.eye,r.views,r.i,r.game.steps,home?r.clock-v.interruption.clock:r.catch?.steps??0],
         [renderer,current,eye,2,s.index,step,age]);
       // The same rule step can be a raised tablet in one visit and a
       // grip on a locker in another. Use that visit's own button edges.
       const periods=Array.isArray(windows)?windows:windows[id];
       const lcd=periods.some(([start,end])=>step>=start&&step<end);
       eq([r.game.tablet,s.draw.drawn,r.veil.dark,!!r.caught?.black],[lcd,lcd,0,false]);
-      eq(right,r.t+' s');
+      eq(right,home?r.nightClock:r.t+' s');
       verify({id,step,age,lcd,warm,s,r,b});
       eq([f.mode,s.draw.mode,f.copy,r.count,b.live.length,sha(b.live),f.gl],
         ['live','moving',null,f.frame,3*width*eye,f.rgb,[0,1].map(e=>gl(b.live,eye,e))]);
-      assert(b.held.equals(b.live)&&b.again.equals(b.live));
+      if(home){
+        eq([s.age,r.night,r.result.win,r.result.endT,Object.keys(b)],[age,1,true,r.t,['live']]);
+      }else assert(b.held.equals(b.live)&&b.again.equals(b.live));
+      // In this observer a fully raised LCD is compared to its own
+      // blanked strip, never to an unrelated actor in the room.
+      const omit=home||ending&&lcd;
+      if(ending)eq([!!b.pursuer,!!b.clear],[!omit,lcd]);
       assert(!shown.has(f.rgb));shown.add(f.rgb);
       used.push({id,step,age,t:r.t,eye,beam:r.torch.on,left,right,warm,y:band+rows.length*rh,
-        frame:f.frame,layer:f.mode,live:f.rgb,removed:sha(b.pursuer),manifest,visit,scale:1,crop:'whole'});
+        frame:f.frame,layer:f.mode,live:f.rgb,removed:omit?null:sha(b.pursuer),manifest,visit,scale:1,crop:'whole'});
       rows.push(Buffer.concat([heading(left,right,warm),b.live]));
     }
     const height=rh*rows.length;assert(height<=cfg.pictureMaxHeight);

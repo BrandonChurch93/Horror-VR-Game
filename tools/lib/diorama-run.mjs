@@ -44,6 +44,25 @@ function nearest(b,keys){
   }
   return score<.55*Math.ceil(b.length/221)?best:null;
 }
+// The daybreak recorder takes just the moving view once the catch
+// cuts to black, when the doors open, on the title and on Night 2.
+// Never accept a missing stopped comparison on the playable approach.
+function restored(v,s,b){
+  if(b.held||b.again){
+    assert(b.held&&b.again&&b.held.equals(b.again));
+    return;
+  }
+  const r=v.log[s.index],hit=v.interruption;
+  assert(hit&&v.nextBeats&&s.index>=hit.i);
+  eq([s.frames.map(f=>f.mode),s.frames[0].copy,s.draw.mode,r.i,r.clock-hit.clock],
+    [['live'],null,'moving',s.index,s.age??0]);
+  if(r.night===2)eq([r.phase,r.started],['night',2]);
+  else{
+    eq([r.night,r.game.steps],[1,hit.step]);
+    if(r.phase==='caught')eq([hit.phase,r.caught.black],['caught',true]);
+    else assert(r.phase==='title'||(r.phase==='dawn'&&hit.phase==='dawn'));
+  }
+}
 // An optional comparison recording can supply identical pixels only.
 // Never skip the new GPU readback, PNG decode or GL and byte checks.
 export async function save(dir,visits,dictionary=null){
@@ -77,7 +96,7 @@ export async function save(dir,visits,dictionary=null){
         }else assert(atlas.get(id).equals(b));
         here[f.mode]=b;
       }
-      assert(here.held.equals(here.again));
+      restored(v,s,here);
     }
     records[mode]=sha(serial(v));
     console.log('Captured',mode,records[mode],v.log.length,'packets',shots.length,'stereo taps',
@@ -136,7 +155,7 @@ export async function restoreBatch(dir,{order,current,schedule,dictionary}){
         verify(f,bytes);b[f.mode]=bytes;
         if(f.copy!==null)eq(bytes===b[f.copy],true);
       }
-      assert(b.held.equals(b.again));
+      restored(v,s,b);
       return {s,b,r:v.log[s.index]};
     });
     result[mode]={v,observations,visit:records[mode]};

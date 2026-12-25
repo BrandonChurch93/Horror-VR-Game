@@ -7,7 +7,7 @@ import {engine} from './dock-throw-replay.mjs';
 import {first,motion} from './wrist-route.mjs';
 import {append} from './crossing-route.mjs';
 import {close,point,site} from './crossing-play.mjs';
-import {staff} from './trolley-pass-play.mjs';
+import {staff,paintings} from './trolley-pass-play.mjs';
 import {mount} from './tree-xr-armour.mjs';
 import {door} from './bolt-route.mjs';
 import {job} from './wick-exit.mjs';
@@ -69,8 +69,14 @@ export function trip(pace){
 // Use the shipped meshes for the first two repairs AND the window.
 // Leave the loading, real-hand adoption, money ticks and collision code intact.
 export async function simulate(api,p){
+  return withWindow(api,p,staff);
+}
+export async function continueNight(api,p){
+  return withWindow(api,p,paintings);
+}
+async function withWindow(api,p,replay){
   const props=await mount(api,['phone_handset','window_leaf','window_latch']),window=[];
-  const ref=staff({...api,makeFix(o){
+  const ref=replay({...api,makeFix(o){
     o.scene.add(props);
     const f=api.makeFix(o),{game}=o;
     return {...f,frame(a){

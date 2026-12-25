@@ -76,6 +76,15 @@ export function staff(api,plan){
   eq(hash(plan.rows.slice(0,591)),'6aebaef9c0013c6094517beca603a10a1c878eabee24cd85543b4a1623f162e6');
   return playAtDoor(api,plan,9,'H16','H12','staff');
 }
+// R696. A separate entry point. A three-door run still rejects a fourth
+// and a seed-twelve game still has to use the original sarcophagus.
+export function paintings(api,plan){
+  eq([plan.seed,plan.cover,plan.next,plan.third,plan.fourth,plan.labels.receiver16,plan.labels.settleLatch],
+     [9,'H16','H12','H6','H19',17806,31712]);
+  eq([plan.timeline[949].k,hash(plan.rows.slice(0,950))],
+     [31712,'15b74721d806b896c7c1cfa4ee9aa192ac0e6e4bea2b66c3f7d2f9f03f9a8ed0']);
+  return playAtDoor(api,plan,9,'H16','H12','staff',true);
+}
 // R671. Pin the second door as well as the first. Neither of the
 // original H9 and H20 tests can admit a different hiding spot.
 export function plant(api,plan){
@@ -98,7 +107,7 @@ export function office(api,plan){
   }
   return playAtDoor(api,plan,12,'H20','H7',true);
 }
-function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
+function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false,alcove=false){
   const {buildThings,makeHands,makeWay,makeFix,makeHide}=api;
   const {hand,query,rows,timeline,seed}=plan,previous=XR.hands.light;
   eq([plan.cover,seed,hand,hz,per],[coverCode,expected,'left',60,15]);
@@ -128,9 +137,11 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
     if(locker==='staff')eq([third.i,third.kind,third.x,third.z,third.ex,third.ez,third.node],[5,'shut',49.2,.55,49.2,1.45,170]);
     else if(locker)eq([third.i,third.kind,third.x,third.z,third.node],[21,'shut',21.2,39.5,7832]);
     const fourth=locker&&plan.fourth&&body.hides.find(o=>o.code===plan.fourth);
-    if(locker&&plan.fourth)eq([fourth.i,fourth.kind,fourth.x,fourth.z,fourth.node],[16,'shut',46.8,29.3,5603]);
+    if(alcove)eq([fourth.i,fourth.kind,fourth.x,fourth.z,fourth.ex,fourth.ez,fourth.node],
+      [18,'soft',47.6,39.3,47.6,38.3,7770]);
+    else if(locker&&plan.fourth)eq([fourth.i,fourth.kind,fourth.x,fourth.z,fourth.node],[16,'shut',46.8,29.3,5603]);
     const secondStop=locker==='staff'?17806:plan.labels.secondScreen;
-    const expectedDoor=()=>fourth&&b.steps>36259?fourth:third&&b.steps>secondStop?third:
+    const expectedDoor=()=>fourth&&b.steps>(alcove?31712:36259)?fourth:third&&b.steps>secondStop?third:
       gap&&b.steps>(tent?7261:plan.labels.letGo)?gap:h;
     const wolf=coverCode==='H16';
     eq([h.i,h.kind,h.eye,h.x,h.z,h.node],wolf?[15,'among',1.62,38.6,14,2742]:coverCode==='H20'?
@@ -154,7 +165,7 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
         if(gap)eq(night.hideOpen[gap.i],1);
         if(tent)eq(night.hideOpen[10],0);
         if(third)eq(night.hideOpen[third.i],1);
-        if(fourth)eq([night.hideOpen[fourth.i],night.hideOpen[17]],[1,0]);
+        if(fourth)eq([night.hideOpen[fourth.i],night.hideOpen[alcove?19:17]],[1,0]);
         eq(night.C.map(c=>c.id),['statue','lamp','listener']);
         session.onStep((sounds,told,s)=>{
           const {t,P}=night,actors=night.C.map(c=>{
