@@ -81,6 +81,10 @@ export function observe(v,p,expected={game,manifest}){
         want.push(...p.study.extra);
       }
       want.push('again');
+    }else if(p.lockerTests&&!caught){
+      // R694 retains the moving exposure and its two identical-pose
+      // controls on approach. Only the catch needs new omission tests.
+      want.push('held','again');
     }else if(!caught||p.glass||p.portico||p.lattice||p.diorama){
       want.push('held');
       if(!p.rail)want.push('enemy','rim');
@@ -132,6 +136,10 @@ export function observe(v,p,expected={game,manifest}){
             if(p.receiver.includes(step))want.push('noPhone','noGloves');
             if(p.lantern!==null&&step>=p.lantern){
               want.push('noLamp');
+              if(caught&&p.lockerTests?.includes(r.catch.steps)){
+                eq([r.catch.who,r.game.phase,r.game.hidden],[1,'entering',5],at);
+                for(const key of p.lockerMasks)want.push(key,key+'Lamp');
+              }
               if(p.hinges?.includes(step))want.push('noEdge','noDoor','noHands');
               if(p.openings?.includes(step))want.push('through','throughLamp');
               if(s.draw.board)want.push('bareLamp');

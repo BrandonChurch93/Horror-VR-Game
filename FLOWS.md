@@ -13028,3 +13028,11 @@ On seed 9, follow the [running route to the phone](#reaching-the-phone-without-s
 Centre both sticks. Look down and close the left glove on the free edge of the locker door. Pull it toward you along its arc, just past 20 cm, then release. Keep the tablet down and look through the opening. Check whether the Lamplighter is passing by or hunting you.
 
 For the [second run](kit/mail/lead-1158-bolt.md#the-second-run), start again on seed 9. After green, stay at the phone, press X to check Camera 1 for a second, then press X again. Make the same turn, sprint and pull. Watch what happens between the door opening and the guard getting all the way inside.
+
+## Checking the tablet inside the Staff locker
+
+Take the [immediate sprint](#running-to-the-staff-locker-after-the-phone-repair) on seed 9. Once inside, leave the flashlight off. Stay still through the second pass. At 330 seconds into the night, press X, wait one second and press X again. Watch for the Lamplighter. Lowering the tablet does not cancel a hunt.
+
+On a fresh run, [wait five seconds longer](kit/mail/lead-1159-wick.md#the-tablet-in-hiding) before the same check. Stay inside with the tablet down until the Paintings window alarm. Check the tablet for one second again, then lower it.
+
+Look down at the inside grip. Close the left glove, push away from you just past 15 cm and let go. Keep both sticks centred until you can move freely. Compare with stopping just short of 15 cm, then with making the full push with an open glove.
