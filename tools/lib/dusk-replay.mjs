@@ -42,7 +42,7 @@ export function edges(a,{view,proj,vp}){
 
 // Record every body step in the last stride and the entire visible catch.
 // Some steps share one controller packet. Read, don't feed back.
-export async function replay(make=buildCreatures){
+export async function replay(make=buildCreatures,observe=null){
   const {api}=await engine(),p=tape('dash');
   eq([p.mode,p.last,p.seed,p.enemy,p.hand,p.eye,end,hz,dt],
     ['dash',impact,12,0,'left',size,84,60,1/60]);
@@ -83,7 +83,7 @@ export async function replay(make=buildCreatures){
         const c=at[0],r=a.r;
         take(key(steps),{step:steps,beam:b.torch,pace:b.pace,centre:[b.px,b.pz],
           aim:[b.yaw,b.pitch],eye:[b.x,b.eye,b.z],at:[c.x,c.z],lit:c.lit,mode:c.mode,
-          hip:r.body.rotation.x,nod:r.neck.rotation.x,folded:!!cast.contactPose()});
+          hip:r.body.rotation.x,nod:r.neck.rotation.x,folded:!!cast.contactPose()?.body});
       };
     }};
   }},p);
@@ -93,6 +93,9 @@ export async function replay(make=buildCreatures){
     [impact,impact,'caught','statue',3,'64649f9cbcae1032466f515674394b26c37b890a4c2aa474c3eec4773f759bf3',
      'e648ee449ed322d85a37d88ac4eb86e75231ea69dc2a0ad229f638454e0a8eaf']);
   const pose=cast.contactPose(),from=[at[0].x,at[0].z],turnFrom=from.map(cm);
+  // R684: an upright rig can carry just its sleeves. Record the step
+  // the game actually saves, separately from the previous picture.
+  if(observe)observe({a,cast,at,pose});
   const flat=body.view(0,steps*dt).pos,last=p.rows.at(-1).head;
   const target=[b.x,last[1],b.z],pitch=b.pitch,yaw=b.yaw;
   eq([b.phase,b.pace,b.tablet,b.torch,last[0],last[2]],['free','run',false,false,0,0]);
@@ -132,7 +135,7 @@ export async function replay(make=buildCreatures){
     eq([q.pace,q.beam,q.aim],['run',false,[yaw,pitch]]);
   }
   eq(sampled.map(k=>saved.get(k).beam),[true,true,true,false,false,false,true,true,true]);
-  const trace={commands,program:p.program,body:s.body,rules:s.rules,steps,clock:s.t,turnFrom,folded:!!pose,
+  const trace={commands,program:p.program,body:s.body,rules:s.rules,steps,clock:s.t,turnFrom,folded:!!pose?.body,
     stride:round(Math.hypot(flat[0]-b.x,flat[2]-b.z)),poses:saved.size};
   return {a,saved,trace,yaw,pitch,height:target[1]};
 }

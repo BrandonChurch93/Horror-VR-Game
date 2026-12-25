@@ -4,11 +4,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import sharp from 'sharp';
 import {size as eye,impact} from './dusk-replay.mjs';
 import {current} from './keyway-id.mjs';
 import {pair} from './sidestep-check.mjs';
-import {sha,hash} from './listener-walk.mjs';
+import {sha,hash,hz} from './listener-walk.mjs';
+import {progress} from './catch-poses.mjs';
 import {heading} from './second-xr-stills.mjs';
 
 const eq=assert.deepStrictEqual,rd=fs.readFileSync,dest='out/work/proof440';
@@ -35,58 +37,65 @@ function detail(b){
   }
   return out;
 }
-const [op,...extra]=process.argv.slice(2);eq(extra,[]);
-assert(['write','read'].includes(op));
-if(op==='write')assert(!fs.existsSync(dest));else eq(fs.realpathSync(dest),resolve(dest));
-assert(width>=cfg.pictureWidth[0]&&width<=cfg.pictureWidth[1]);
-const {a,b,proof}=pair(true),sources={A:a,B:b};
-const pictures=[],files=new Map(),seen=new Set();
-sharp.cache(false);sharp.concurrency(1);
-for(const [n,title,list] of spec){
-  const used=[],blocks=[];
-  for(const [id,k,left,right] of list){
-    const step=impact+k,lib=sources[id],{v,visit}=lib;
-    const i=v.shots.findIndex(s=>s.step===step&&s.age===undefined);assert(i>=0);
-    const {s,r,b}=await lib.get(i),f=s.frames[0],beam=k===0;
-    eq([s.step,s.actor,r.phase,r.player.room,r.game.torch,r.torch.on,r.veil.dark],
-       [step,0,k<0?'night':'caught','antiq',false,beam,0]);
-    eq([r.player.hidden,r.game.tablet,r.game.pace,r.alerts.map(x=>x.fixedAt)],
-       [null,false,'run',[116.75,343.5,602.25]]);
-    eq([f.mode,f.copy,b.live.length,r.count],['live',null,3*width*eye,f.frame]);
-    const zoom=n===1413,scale=zoom?4:1,crop=zoom?[320,0,160,160]:'whole';
-    const warm=id==='B'&&!beam,y=band+blocks.length*rowHeight;
-    const display=zoom?detail(b.live):b.live;
-    assert(!seen.has(sha(display)));seen.add(sha(display));
-    used.push({id,step,k,eye,beam,left,right,warm,y,frame:f.frame,layer:f.mode,live:f.rgb,
-      removed:sha(b.pursuer),display:sha(display),manifest:v.summary.manifest,visit,scale,crop});
-    blocks.push(Buffer.concat([heading(left,right,warm),display]));
+// Shared by the two Antiquities studies. Each eye is shown as submitted.
+export async function plates({op,dest,spec,sources,proof,rows,mark,detailSheet}){
+  assert(['write','read'].includes(op));
+  if(op==='write')assert(!fs.existsSync(dest));else eq(fs.realpathSync(dest),resolve(dest));
+  assert(width>=cfg.pictureWidth[0]&&width<=cfg.pictureWidth[1]);
+  const pictures=[],files=new Map(),seen=new Set();
+  sharp.cache(false);sharp.concurrency(1);
+  for(const [n,title,list] of spec){
+    const used=[],blocks=[];
+    for(const [id,k,left,right] of list){
+      const step=impact+Math.min(k,0),lib=sources[id],{v,visit}=lib;
+      const i=v.shots.findIndex(s=>s.step===step&&s.age===(k>0?k:undefined));assert(i>=0);
+      const {s,r,b}=await lib.get(i),f=s.frames[0],beam=k>=0&&progress(0,k/hz).lit;
+      eq([s.step,s.actor,r.phase,r.player.room,r.game.torch,r.torch.on,r.veil.dark],
+         [step,0,k<0?'night':'caught','antiq',false,beam,0]);
+      eq([r.player.hidden,r.game.tablet,r.game.pace,r.alerts.map(x=>x.fixedAt)],
+         [null,false,'run',[116.75,343.5,602.25]]);
+      eq([f.mode,f.copy,b.live.length,r.count],['live',null,3*width*eye,f.frame]);
+      const zoom=n===detailSheet,scale=zoom?4:1,crop=zoom?[320,0,160,160]:'whole';
+      const warm=mark(id,beam),y=band+blocks.length*rowHeight;
+      const display=zoom?detail(b.live):b.live;
+      assert(!seen.has(sha(display)));seen.add(sha(display));
+      used.push({id,step,k,eye,beam,left,right,warm,y,frame:f.frame,layer:f.mode,live:f.rgb,
+        removed:sha(b.pursuer),display:sha(display),manifest:v.summary.manifest,visit,scale,crop});
+      blocks.push(Buffer.concat([heading(left,right,warm),display]));
+    }
+    const height=blocks.length*rowHeight;assert(height<=cfg.pictureMaxHeight);
+    const name='Horror VR Game - '+n+' - '+title+' - '+width+'x'+height+'.jpg';
+    const master=Buffer.concat(blocks);eq(master.length,width*height*3);
+    const b=await sharp(master,{raw:{width,height,channels:3}}).jpeg({quality,chromaSubsampling:'4:4:4'}).toBuffer();
+    const rgb=await sharp(b).removeAlpha().raw().toBuffer();
+    const metric=blocks.map((x,i)=>{
+      const row=rgb.subarray(i*x.length,(i+1)*x.length);let sum=0;
+      for(let j=0;j<x.length;j++)sum+=Math.abs(row[j]-x[j]);
+      const mean=+(sum/x.length).toFixed(5);assert(mean<8);
+      return {y:i*rowHeight,rgb:sha(row),mean};
+    });
+    files.set(name,b);
+    pictures.push({name,n,width,height,used,bytes:b.length,master:sha(master),rgb:sha(rgb),sha:sha(b),metric});
+    console.log(name,b.length,sha(b));
   }
-  const height=blocks.length*rowHeight;assert(height<=cfg.pictureMaxHeight);
-  const name='Horror VR Game - '+n+' - '+title+' - '+width+'x'+height+'.jpg';
-  const master=Buffer.concat(blocks);eq(master.length,width*height*3);
-  const b=await sharp(master,{raw:{width,height,channels:3}}).jpeg({quality,chromaSubsampling:'4:4:4'}).toBuffer();
-  const rgb=await sharp(b).removeAlpha().raw().toBuffer();
-  const metric=blocks.map((x,i)=>{
-    const row=rgb.subarray(i*x.length,(i+1)*x.length);let sum=0;
-    for(let j=0;j<x.length;j++)sum+=Math.abs(row[j]-x[j]);
-    const mean=+(sum/x.length).toFixed(5);assert(mean<8);
-    return {y:i*rowHeight,rgb:sha(row),mean};
-  });
-  files.set(name,b);
-  pictures.push({name,n,width,height,used,bytes:b.length,master:sha(master),rgb:sha(rgb),sha:sha(b),metric});
-  console.log(name,b.length,sha(b));
+  eq([seen.size,files.size],[rows,spec.length]);
+  const {game,tree,manifest}=current;
+  const record={game,tree,manifest,test:sources.B.v.summary,proof:hash(proof),
+    visits:Object.values(sources).map(t=>t.visit),renderer:sources.A.v.card,band,quality,pictures};
+  const serial=Buffer.from(JSON.stringify(record,null,2)+'\n');files.set('record.json',serial);
+  if(op==='write'){
+    const s=fs.statfsSync('.');
+    assert(s.bavail*s.bsize>2101248*1024+[...files.values()].reduce((t,b)=>t+b.length+4096,8192));
+    fs.mkdirSync(dest);
+    for(const [name,b] of files)fs.writeFileSync(join(dest,name),b,{flag:'wx',flush:true});
+  }
+  for(const [name,b] of files)assert(rd(join(dest,name)).equals(b),name);
+  eq(fs.readdirSync(dest).sort(),[...files.keys()].sort());
+  console.log('record.json',op,sha(serial));
 }
-eq([seen.size,files.size],[8,3]);
-const {game,tree,manifest}=current;
-const record={game,tree,manifest,test:b.v.summary,proof:hash(proof),
-  visits:[a.visit,b.visit],renderer:a.v.card,band,quality,pictures};
-const serial=Buffer.from(JSON.stringify(record,null,2)+'\n');files.set('record.json',serial);
-if(op==='write'){
-  const s=fs.statfsSync('.');
-  assert(s.bavail*s.bsize>2101248*1024+[...files.values()].reduce((t,b)=>t+b.length+4096,8192));
-  fs.mkdirSync(dest);
-  for(const [name,b] of files)fs.writeFileSync(join(dest,name),b,{flag:'wx',flush:true});
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+  const [op,...extra]=process.argv.slice(2);eq(extra,[]);
+  const {a,b,proof}=pair(true);
+  await plates({op,dest,spec,sources:{A:a,B:b},proof,rows:8,detailSheet:1413,
+    mark:(id,beam)=>id==='B'&&!beam});
 }
-for(const [name,b] of files)assert(rd(join(dest,name)).equals(b),name);
-eq(fs.readdirSync(dest).sort(),[...files.keys()].sort());
-console.log('record.json',op,sha(serial));

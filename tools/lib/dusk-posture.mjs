@@ -42,7 +42,7 @@ const crossing=`    // Straighten towards the first flash as the guard crosses a
 export const cross=src.replace(mount,mount.replace('legs,','legs, reach,')).replace(line,crossing+line);
 eq(sha(early),'3e5f3147d5a0c194a8f84b8529ca00016fdc91f8fd3d91107cc8b1d009246b73');
 eq(sha(cross),'4ec368e9143d46f25520e1b44536fd53146d21d246331badf90807ec2952a9f3');
-async function load(code){
+export async function load(code){
   const text=code.replace("from 'three'", "from '"+import.meta.resolve('three')+"'")
     .replaceAll("from '../core/","from '"+new URL('../../src/core/',import.meta.url).href);
   return (await import('data:text/javascript;base64,'+Buffer.from(text).toString('base64'))).buildCreatures;
@@ -94,7 +94,7 @@ async function dash(trial){
 // Replay the much closer catch already protected by R586. The player
 // looks up on that sprint. Hold that input exactly, even if it means
 // the new test looks worse. The delayed departure must also still work.
-async function armour(mode,trial){
+export async function armour(mode,trial,onRush=null){
   const {api}=await engine(),p=itinerary(mode),rush=mode==='rush';
   const actors=[installed,trial].map(make=>{
     const cast=make(map,rules);
@@ -115,6 +115,7 @@ async function armour(mode,trial){
           for(const {cast} of actors)cast.step([c],null,eye);
           const hips=actors.map(t=>t.a.r.body.rotation.x);
           if(hips[0]!==hips[1])different.push(count);
+          if(rush&&onRush&&count>=32730)onRush({actors,c,b,count,s});
           if(!rush||![32726,32730].includes(count))return;
           eq([s.over?1:0,b.phase,b.pace,b.torch,c.lit], [0,'free','run',false,false]);
           const j=p.timeline.find(t=>t.k===count).i, [x,y,z]=p.rows[j].head;

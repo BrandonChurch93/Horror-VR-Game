@@ -12950,3 +12950,9 @@ After the third repair on [the case route](#try-the-last-crossing-in-vr), turn w
 The [comparison pictures](kit/mail/lead-1148-sidestep.md#pictures) distinguish the installed game from a test. The test changes the Statue’s bend as you cross its shoulder. It is not a setting in the game. The enlarged detail shows the same part of each eye in both runs. It does not widen the view or turn the camera.
 
 For a control, [hold the beam and hide instead](#try-the-last-crossing-in-vr). After either ending, release the trigger at the title and press again. Check that the new night starts in the office. The [replay instructions](kit/mail/lead-1148-sidestep.md#repeat-the-check) explain how to compare identical controller inputs instead of trying to reproduce an exact stride by hand.
+
+### Following the hands through the first flash
+
+On [the sprint from the case](#try-the-last-crossing-in-vr), keep the headset level and the tablet down. Leave the flashlight off. Watch where the long hand beside the suit goes as the Statue catches you. The first flash is part of the catch. It does not mean you switched on the flashlight. Follow both arms through the dark interval, then look at where the head meets the top of the view when the light returns.
+
+The [three comparisons](kit/mail/lead-1149-wrist.md#pictures) show the game and an arm test from the same run. The arm test is not a game setting. Check the first flash and the next game step separately: a change that just delays the jump by one step is not a fix. The [repeat instructions](kit/mail/lead-1149-wrist.md#repeat-the-check) also cover the low roof, the Armour hall and the alternate route to dawn.

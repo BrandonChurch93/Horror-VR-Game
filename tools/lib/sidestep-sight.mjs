@@ -26,7 +26,7 @@ const y8=(b,p)=>.2126*b[p]+.7152*b[p+1]+.0722*b[p+2];
 function median(a){
   return a.length?r2(a.sort((x,y)=>x-y)[Math.floor((a.length-1)/2)]):null;
 }
-function point(r,name){
+export function point(r,name){
   const part=r.shapes.find(t=>t.name===name);
   const p=new Vector3().fromArray(part.at);
   // The same landmarks used by dusk-posture: the centre of
@@ -46,7 +46,7 @@ const travel=(p,q)=>p&&q?r2(Math.hypot(p[0]-q[0],p[1]-q[1])):null;
 // World-space distance to the actual hand surface, independent of
 // foreshortening. Work from the skinned triangles, including the
 // scale and wrist rotation used at contact, not a ball round the tip.
-function clearance(e,geometry){
+export function clearance(e,geometry){
   const camera=new Matrix4().fromArray(e.view);
   const origin=new Vector3().setFromMatrixPosition(camera),local=camera.clone().invert();
   const near=e.proj[14]/(e.proj[10]-1);
@@ -141,7 +141,7 @@ function handoff(before,now,i){
   }
   return {i,pairs};
 }
-function look(m,capture,k,last){
+export function look(m,capture,k,last,interval=1){
   const {s,r,b}=capture,{a,saved}=m,q=saved.get(k);
   eq([r.night,s.step,s.age,r.phase,r.player.room,r.player.hidden,r.game.phase,r.game.tablet,r.game.torch,r.veil.dark],
      [1,q.step,k>0?k:undefined,k<0?'night':'caught','antiq',null,'free',false,false,0]);
@@ -151,7 +151,11 @@ function look(m,capture,k,last){
   else eq([r.catch.steps,r.caught.who,r.caught.black],[k,'statue',false]);
   const observed=k<0?[r.head.x,r.head.z]:[r.head.x,r.head.y,r.head.z];
   eq(observed.map(round),q.centre.map(round));
-  if(last)eq([last.clock+1,last.frame+4],[r.clock,r.count]);
+  if(last){
+    const elapsed=k-last.row.k;
+    assert(elapsed>0);eq(elapsed,interval);
+    eq([last.clock+elapsed,last.frame+4],[r.clock,r.count]);
+  }
   a.at(q.pose);
   const tips=parts.map(name=>point(a.r,name));
   const palms=a.geometry('world',parts.slice(1).map(name=>a.piece(name)));

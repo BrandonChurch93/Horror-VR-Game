@@ -19,6 +19,7 @@ import {space} from './van-xr-live.mjs';
 const eq=assert.deepStrictEqual,n=640,raw={width:2*n,height:n,channels:3};
 export const key=s=>s.step+':'+(s.age??'');
 export function folder(id){
+  if(/^wrist[ABC]$/.test(id))return resolve('out/work/wrist531-'+id.at(-1));
   assert(['A','B','strideA','strideB'].includes(id));
   return resolve('out/work/sidestep530-'+id);
 }
@@ -62,7 +63,7 @@ function layer(original,drawn,f,kind){
   if(kind==='live')return drawn.live;
   assert.fail('unexpected reference '+kind);
 }
-async function save(id,v,d){
+export async function save(id,v,d){
   eq(d,folder(id));
   const source=baseFor(id);
   let written=0,shared=0,copied=0,bytes=0;

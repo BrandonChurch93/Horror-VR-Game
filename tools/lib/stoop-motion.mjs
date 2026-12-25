@@ -87,7 +87,7 @@ function walk(make){
         eq(r.root.matrixWorld.toArray(),other.root.matrixWorld.toArray());
         eq(r.legs.map(l=>l.matrixWorld.toArray()),other.legs.map(l=>l.matrixWorld.toArray()));
         assert(r.shapes.every(s=>s.on.scale.toArray().every(x=>x===1)));
-        if(!a.contactPose()){
+        if(!a.contactPose()?.body){
           eq(matrix(r),matrix(other));
           if(found){clear=true;stats.after++;}else stats.before++;
         }else{

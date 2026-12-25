@@ -16,16 +16,21 @@ import {sha,hash} from './listener-walk.mjs';
 const eq=assert.deepStrictEqual;
 export const trial='4ec368e9143d46f25520e1b44536fd53146d21d246331badf90807ec2952a9f3';
 export async function shoulder(root='.'){
+  return rigBuild(root,cross,trial,'Shoulder');
+}
+// Share the compiler and the independent, file-by-file asset comparison
+// with later rig-only tests. Never let a trial overwrite the installed rig.
+export async function rigBuild(root,code,trial,label){
   root=resolve(root);
   const a=await candidate(root),{iwer}=a;
   const path=join(root,'src/creatures/standins.js');
   eq(sha(read(path)),'1d25e08af23a291cf9d03cad61b9633121abf3cf8b34b97ec479a15445390811');
-  eq(sha(cross),trial);eq(sha(iwer),match.driver);
+  eq(sha(code),trial);eq(sha(iwer),match.driver);
   const {build}=await import('vite');
   let loads=0;
   const out=await build({root,configFile:join(root,'vite.config.js'),logLevel:'warn',
-    plugins:[{name:'sidestep-shoulder',enforce:'pre',load(id){
-      if(id===path){eq(++loads,1);return cross;}
+    plugins:[{name:'sidestep-'+label.toLowerCase(),enforce:'pre',load(id){
+      if(id===path){eq(++loads,1);return code;}
     }}],
     define:{__COMMIT__:JSON.stringify(current.game.slice(0,7))},build:{write:false,copyPublicDir:false}});
   eq(loads,1);
@@ -53,7 +58,7 @@ export async function shoulder(root='.'){
     assert(f.b.equals(a.files.get(k).b));
   }
   a.site.clean();
-  console.log('Shoulder package',JSON.stringify(summary));
+  console.log(label+' package',JSON.stringify(summary));
   return b;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
