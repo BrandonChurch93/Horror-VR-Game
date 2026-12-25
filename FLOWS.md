@@ -12932,3 +12932,13 @@ Keep your grip through the last half second as the tablet leaves view. Finish th
 Try [both endings](#from-the-repaired-case-to-dawn) on separate runs. Leave the tablet down during the repair on these runs. On the sprint, look for the Statue on the last stride, during the flashlight flicker and again before the cut to black. On the slower route, keep the Statue in the beam while backing toward the upright sarcophagus, pull the edge with the left grip, switch off the beam as you slip inside and wait for dawn. On either route, check the report at the title before pulling the trigger to start the next night.
 
 The [installation record](kit/mail/lead-1146-keyway.md) separates the tablet check from the two endings. To verify the installed code at this revision with Git history and dependencies present, run `node tools/lib/keyway-build.mjs rebuild`. It checks the three XR files and both production builds. It does not open a headset or play a night.
+
+### Following the Statue through the last stride
+
+Start with [the two routes from the repaired case](#try-the-last-crossing-in-vr). On the sprint, keep the tablet down and the flashlight off. Face across the aisle and hold the diagonal run. Do not lift your head just to keep the Statue in the picture. Look separately for the head and the outline of the coat.
+
+On the tested run the head rises out of view, then the coat covers the last bit of the chin. A sliver of the head reappears in the first flash. In the following dark interval you can still check the arms against the aisle. The flash returning and the screen going fully black are two different events. Read the report at the title and start a fresh night with the trigger.
+
+On another run, hold the Statue still in the beam and back toward the sarcophagus. Pull the edge with your left hand. Switch the beam off on the way inside, stay hidden and check for the chain dropping at dawn. Neither route needs a forced camera turn.
+
+See the [stereo frames](kit/mail/lead-1147-dusk.md#pictures) and [replay instructions](kit/mail/lead-1147-dusk.md#repeat-the-check). The two alternate poses are tests only. They do not change the game.
