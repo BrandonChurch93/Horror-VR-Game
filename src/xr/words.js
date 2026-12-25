@@ -88,6 +88,33 @@ function draw(board, lines, { back }) {
   return rows.length;
 }
 
+// R687. Keep the same prompt texture and the full instruction. Compensate
+// for the flatter plane in the canvas, not by stretching the letters.
+function drawSill(board, text, aspect) {
+  const { canvas, g } = board, width = canvas.width, height = width / aspect;
+  g.clearRect(0, 0, width, canvas.height);
+  g.save();
+  g.scale(1, canvas.height / height);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const start = Math.round(height * 0.75);
+  let px = start, m, fits;
+  for (; px >= 8; px--) {
+    g.font = `400 ${px}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+    m = g.measureText(text);
+    g.lineWidth = px * 0.18;
+    fits = Math.max(m.actualBoundingBoxLeft, m.actualBoundingBoxRight) * 2 + g.lineWidth <= width - 16 &&
+      m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + g.lineWidth <= height - 8;
+    if (fits || px === 8) break;
+  }
+  const y = (height + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  g.lineJoin = 'round'; g.strokeStyle = 'rgba(0, 0, 0, 0.85)'; g.fillStyle = '#e9e5d8';
+  g.strokeText(text, width / 2, y); g.fillText(text, width / 2, y);
+  g.restore();
+  board.tex.needsUpdate = true;
+  board.fits = fits; board.small = px / start;
+  return 1;
+}
+
 export function makeWords({ scene }) {
   const W = XR.words;
   const title = { ...W.screen, scale: W.titleScale };
@@ -141,7 +168,7 @@ export function makeWords({ scene }) {
   // nothing but itself: the view is the head's own, and the opening and the shell stay where they are in the world.
   // sh: hide.js's state (place, look, room, over, under, left, right, soft); head: [x, y, z] on the map; yaw: the head's turn.
   const WALLS = ['front', 'left', 'back', 'right'], turnOf = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  function putInSpot(board, n, sh, head, yaw) {
+  function putInSpot(board, n, sh, head, yaw, sill) {
     const I = W.inSpot, far = XR.hide.far, R = sh.room, hx = head[0] - sh.place[0], hz = head[2] - sh.place[2];
     // wall k (0 the one with the opening, then round to the left): how far it is from the spot's place, from where to where it
     // reaches along itself (to its own right), and where the middle of the view meets it (null: the head looks away from it)
@@ -149,21 +176,49 @@ export function makeWords({ scene }) {
       const a = sh.look + k * Math.PI / 2, fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a), d = turnOf(yaw - a);
       const dist = k === 0 ? far : R, ends = k === 1 ? [-R, far] : k === 3 ? [-far, R] : [-R, R], gone = dist - (hx * fx + hz * fz);
       const u = Math.cos(d) > 1e-3 && gone > 0 ? hx * rx + hz * rz - gone * Math.tan(d) : null;
-      return { k, a, fx, fz, rx, rz, dist, ends, u };
+      return { k, a, fx, fz, rx, rz, dist, ends, u, gone };
     };
     const on = (w, more) => w.u !== null && w.u >= w.ends[0] - more && w.u <= w.ends[1] + more;
     let w = board.spot === sh.i && board.wall >= 0 ? wall(board.wall) : null;
     if (!w || !on(w, I.edge)) w = [0, 1, 2, 3].map(wall).find((q) => on(q, 0)) ?? w ?? wall(((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4);
-    const s = w.dist / n.far, wide = n.width * s, high = n.height * s;
-    const v = w.k === 0 ? -(sh.under + sh.soft.under + I.gap + high / 2) : n.up * s;   // under the opening, its top edge `gap` under the end of the soft edge; on another wall: low in the view
+    const s = w.dist / n.far, strip = w.k === 0 && sill?.shape;
+    let wide = n.width * s, high = n.height * s;
+    const lip = sh.under + sh.soft.under + (strip ? strip.gap : I.gap);
+    if (strip) {
+      // Keep a constant angular size on approach. If the bottom of either
+      // lens gets too close, fit both ends together. Never lift the line
+      // into the opening or collapse it to zero beyond the safe lean.
+      const range = Math.min(w.dist, Math.max(0.01, w.gone));
+      const fits = (h) => {
+        const r = h * strip.aspect / 2;
+        const mid = Math.min(w.ends[1] - r, Math.max(w.ends[0] + r, w.u ?? 0));
+        const point = (u, down) => [sh.place[0] + w.fx * w.dist + w.rx * u,
+          sh.place[1] - lip - down, sh.place[2] + w.fz * w.dist + w.rz * u];
+        return sill.eyes.whole([point(mid - r, 0), point(mid + r, 0),
+          point(mid - r, h), point(mid + r, h)], strip.inside);
+      };
+      high = range * strip.height;
+      if (sill.eyes && !fits(high)) {
+        let lo = range * strip.least, hi = high;
+        if (fits(lo)) for (let i = 0; i < 8; i++) {
+          const mid = (lo + hi) / 2;
+          if (fits(mid)) lo = mid; else hi = mid;
+        }
+        high = lo;
+      }
+      wide = high * strip.aspect;
+    }
+    const v = w.k === 0 ? -(lip + high / 2) : n.up * s;
     const c0 = Math.min(w.ends[1] - wide / 2, Math.max(w.ends[0] + wide / 2, w.u ?? 0));  // under the middle of the view, as far as the wall goes
     // (R584) on the wall with the opening, while a side is asked: the middle is held at least `asideM` to that side of the opening's middle with the head turned less than
     // clearTurn[0] degrees from the opening; from there to clearTurn[1] the hold lets go smoothly, and past it the board slides as before (xr-32)
     const T = I.clearTurn, t = w.k === 0 && asideM && T ? Math.min(1, Math.max(0, (T[1] - Math.abs(turnOf(yaw - w.a)) * 180 / Math.PI) / (T[1] - T[0]))) : 0;
     const c = c0 + t * t * (3 - 2 * t) * ((asideM > 0 ? Math.max(c0, asideM) : Math.min(c0, asideM)) - c0);
     board.mesh.position.set(sh.place[0] + w.fx * w.dist + w.rx * c, sh.place[1] + v, sh.place[2] + w.fz * w.dist + w.rz * c);
-    board.mesh.rotation.set(0, w.a, 0); board.mesh.scale.set(s, s, 1);
+    board.mesh.rotation.set(0, w.a, 0);
+    board.mesh.scale.set(strip ? wide / n.width : s, strip ? high / n.height : s, 1);
     board.yaw = w.a; board.at = [sh.place[0], sh.place[2]]; board.placed = true; board.wall = w.k; board.spot = sh.i; board.size = [wide, high]; board.along = c;
+    return strip;
   }
   // (R639) The prompt by the tablet: the board stands with its foot W.dock.gap over the highest point of the slab as the head sees it (the higher of the raised slab's, d.slab, and this picture's, d.moving),
   // at the raised one's range, square to the line from the head, over the slab's middle; where it is not whole in both eyes there (d.whole: within W.dock.inside to take a place, W.dock.out to keep it), at the
@@ -244,11 +299,11 @@ export function makeWords({ scene }) {
     // (R628) with a lens given (the tan of the highest angle over level the eye still sees): the board's top edge stays inside it, and never over the height it was put down at (board.rest). `ahead` is how far in front of the head the board's middle lies; with the head turned from the board, the end of the edge that would leave first is sin(turn) times half the width nearer (or, under level, further)
     if (lens !== null) { const p = board.mesh.position, ahead = (p.x - head[0]) * -Math.sin(yaw) + (p.z - head[2]) * -Math.cos(yaw); p.y = Math.min(board.rest, head[1] + ahead * lens - Math.abs(Math.sin(d) * lens) * n.width / 2 - n.height / 2); }
   }
-  function show(board, key, lines, back) {
-    const text = JSON.stringify(lines);
+  function show(board, key, lines, back, strip = null) {
+    const text = (strip ? 'sill:' + strip.aspect + ':' : '') + JSON.stringify(lines);
     if (board.key === text) return false;
     board.key = text;
-    const n = draw(board, lines, { back });
+    const n = strip ? drawSill(board, lines[0].text, strip.aspect) : draw(board, lines, { back });
     board.mesh.visible = n > 0;
     return true;
   }
@@ -295,7 +350,7 @@ export function makeWords({ scene }) {
 
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, caseView = null, pitch = 0 }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, caseView = null, pitch = 0, sill = null }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -305,15 +360,20 @@ export function makeWords({ scene }) {
       if (fresh || !hadScreen) on.placed = false;
       state.screen = screen.key; state.screenLines = screen.lines.map((l) => l.text);
     } else { on.mesh.visible = false; on.key = null; state.screen = null; state.screenLines = []; }
+    const onSill = shell && sill && prompt?.lines.length === 1 && !on.mesh.visible;
     if (prompt && prompt.lines.length && !on.mesh.visible) {
-      show(small, null, prompt.lines, false);
+      if (onSill) small.mesh.visible = true; // select the front or side layout after finding the wall
+      else show(small, null, prompt.lines, false);
       if (!hadPrompt) small.placed = false;
       state.prompt = prompt.lines.map((l) => l.text).join(' | '); state.promptLines = prompt.lines.map((l) => l.text);
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
     keep(on, screen?.long ? W.long : screen?.key === 'title' ? title : W.screen, head, yaw);
     // (R640) under the dock the board's own place goes on as ever: what was kept of it (small.was) is given back before the usual rules run, so they go on from the very place they left, and the dock is laid over it afterwards, for this picture only. Undocked, the board is where it would have been with no dock at all. small.docked says which, for the check
     const held = !!small.docked; if (held || shelf) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
-    if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, head, yaw);
+    if (shell && small.mesh.visible) {
+      const strip = putInSpot(small, W.prompt, shell, head, yaw, onSill ? sill : null);
+      if (onSill) show(small, null, prompt.lines, false, strip);
+    }
     else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? (lift !== null ? LIFT : W.prompt); if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens, !!W.ends?.[about]); }      // out of the spot: in front of the head again
     if (!hadPrompt) shelf = null;
     shelf = !shell && small.mesh.visible && caseView && about === 'J7'
