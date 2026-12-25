@@ -18,7 +18,7 @@ import {unpack} from './van-xr-pixels.mjs';
 import {size} from './xr-cover-field.mjs';
 
 const eq=assert.deepEqual,rad=T.MathUtils.degToRad;
-async function opaque(v){
+export async function opaque(v){
   const room=JSON.parse(read('data/rooms.json')).antiq;
   const bytes=read('public/'+room.file),stamp=sha(bytes);
   eq([stamp,bytes.length],[room.sha256,room.bytes]);

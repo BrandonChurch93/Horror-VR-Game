@@ -12855,3 +12855,35 @@ node tools/lib/casket-stills.mjs read
 ```
 
 For an independent replay use the full commit history. Keep the [R675 desktop and headset test records](kit/mail/lead-1140-effigy.md#software-capture) at their matching revisions. Capture in an empty output set, not over the originals. The [test notes](kit/mail/lead-1141-casket.md#how-to-repeat-the-check) list the needed inputs.
+
+## Looking through the upright sarcophagus in VR
+
+Follow [the corrected turn and left pull](#turning-to-the-upright-sarcophagus-in-vr) on the Night 1 escape. Once inside, keep both sticks neutral and the tablet and flashlight off. Look along the opening, not at the exit instruction. Watch the right edge first. The Statue stand-in approaches from that side, crosses the opening close to the guard and moves away. Do not count seeing the suit as seeing the head.
+
+- MEASURED in the emulator: the first sampled approach at 38085 fails the usual contrast test in both eyes. At 38116 only the right eye passes. At 38131 and 38146 both pass on the body while the head stays above the opening. It starts to show in the sampled view at 38191. At 38836 the Statue is on patrol.
+- The new slots, missing lining and two kinds of light in [the comparisons](kit/mail/lead-1142-brow.md#pictures) are tests only. None is a player option. The original entry instruction, exit instruction, grip, patrol, catch and dawn remain the controls.
+- UNKNOWN: how soon a person notices the figure on a physical Quest. Do not treat a pixel count as a headset play test.
+
+### Repeat the sight test
+
+The commands below read existing captures in order. They need the [earlier captures](kit/mail/lead-1141-casket.md#how-to-repeat-the-check) and the three R677 records named in [the test notes](kit/mail/lead-1142-brow.md#replay-records). They do not write over a visit, change the package or launch a renderer.
+
+```sh
+node tools/lib/brow-live.mjs
+node tools/lib/brow-light.mjs
+node tools/lib/brow-run.mjs check
+node tools/lib/brow-check.mjs
+node tools/lib/brow-rays.mjs check
+for variant in light plinth; do
+  node tools/lib/brow-lamp-run.mjs check "$variant"
+  node --input-type=module -e 'import {lamps} from "./tools/lib/brow-lamp-run.mjs"; import {verify} from "./tools/lib/brow-check.mjs"; await verify(lamps(null,process.argv[1]==="plinth"))' "$variant"
+  if [ "$variant" = plinth ]; then
+    node tools/lib/brow-meter.mjs check-rejection plinth
+  else
+    node tools/lib/brow-meter.mjs check light
+  fi
+done
+node tools/lib/brow-stills.mjs read
+```
+
+The pedestal test was rejected. Its ordinary check still fails on the right-eye pixel outside the pedestal. The separate rejection check verifies the same failure and its exact colours with and without the moving figure. It does not approve a game change.

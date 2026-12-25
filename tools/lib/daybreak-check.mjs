@@ -85,6 +85,16 @@ export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=s
           [12,'H17',2,false,true,'H17','in'],at);
         want.push('bareHands','bareGrip','barePursuer');
       }
+      if(p.brow?.includes(step)&&phase==='night'){
+        eq([p.seed,p.fourth,s.actor,!!s.surface,s.draw.drawn,!!s.draw.board,r.player.hidden,r.torch.on],
+          [12,'H17',0,true,false,true,'H17',false],at);
+        want.push('room','roomEmpty','brow','browEmpty');
+        if(p.fitting?.includes(step)){
+          const extra=(p.plinth?s.bands:s.spots).map(t=>t.mode);
+          eq(extra,['low','lowEmpty','middle','middleEmpty','high','highEmpty'],at);
+          want.push(...extra);
+        }
+      }
       want.push('again');
     }
     if(!compare||s.draw.drawn)eq(s.head,null);
