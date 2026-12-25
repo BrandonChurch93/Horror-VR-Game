@@ -12972,3 +12972,11 @@ From [inside the wolf case](#hiding-behind-the-wolf-diorama-glass), keep the fla
 Repeat with a small forward lean instead of a step. The top of the opening should stay fixed to the case, not follow your head. Return to centre before taking the grip. If the safety fade starts, lean back rather than moving farther out. The grip still works even when the words are below the view.
 
 The [before and after views](kit/mail/lead-1151-skylip.md#pictures) show the same instant twice in each posture. The brighter room above the old edge is the hall seen through the glass. There is no new light. Try the [early exit](kit/mail/lead-1150-diorama.md#two-ways-to-get-caught) separately to see the difference between a search and a chase.
+
+### Finding the grip as you turn and lean
+
+Take [the run to the wolf diorama](#hiding-behind-the-wolf-diorama-glass) with the tablet down. Keep moving as you turn left to the keeper door. Look for the end of “Inside the wolf diorama” in each eye, then squeeze the pull with the left hand. The instruction should move back into view before the squeeze. The door pull and your gloves should stay where they are.
+
+Let go inside and wait for the Statue to double back. With the light off, look through the glass and check the single line just below it: “Left grip on the edge: get out”. Compare standing still with a small forward lean. The [comparison pictures](kit/mail/lead-1152-sill.md#pictures) show an 18 cm lean in emulation. If the view starts to darken, return to centre. The words should fade with the rest of the view, not float over black.
+
+Wait until the Statue has passed before squeezing the inside edge. Release and walk back into the hall. On separate runs, try starting the sprint a little later or leaving while the Statue is still searching. A readable instruction does not make it safe to move. The [replay instructions](kit/mail/lead-1152-sill.md#repeat-the-check) cover both catches as well as the way out.

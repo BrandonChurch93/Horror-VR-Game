@@ -513,3 +513,11 @@ MEASURED in software Quest 3 emulation: Raising just the top of the wolf diorama
 MEASURED: [1420–1422](kit/mail/lead-1151-skylip.md#pictures) compare both eyes on the same step and show the search, patrol and exit in [the installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/c7a7112e278e9705c4d9ccc1450e008ed7f2ec51). At 84 seconds the head appears against the case, but the whole figure is still faint. The entry words are clipped and the exit instruction drops out of sight during the lean. UNKNOWN: recognition in motion, physical Quest comfort and signed-out access.
 
 R687: Fix the clipped grip instructions at the wolf diorama. Check the running approach, entry squeeze, 18 cm lean and return to centre in both eyes. Keep the text off the Statue, the keeper pull and the hands. Keep the new view, safety fade, hunt and grip timing. Leave the other hiding places alone.
+
+## Job 534: getting in and out of the wolf diorama
+
+MEASURED in Quest 3 emulation: The grip instructions now fit both eyes when you turn to enter the wolf diorama and when you lean 18 cm toward the glass. The Statue still sees a late entry and catches an early exit. [Try the grip](FLOWS.md#finding-the-grip-as-you-turn-and-lean) with the tablet down. The view through the glass has not moved. The words fit under the glass, close to the lower edge when you lean.
+
+MEASURED: [1423–1425](kit/mail/lead-1152-sill.md#pictures) compare the old and [installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/4a128e21253be3205c42fae4946b4c9348798b98) at the same entry and lean, then show the return to centre and exit grip. UNKNOWN: reading in motion on a physical headset and signed-out Quest access. The Statue is still faint on the way back and absent at the start of the inside catch.
+
+R688: Follow the motion sensor alert from the Great Hall to the Armour hall on seed 9. Continue the successful night from step 5425 with the light off. Check the tablet, compare a sprint with a quieter approach, and try the keypad by hand. Record where the guard is seen, caught or able to get clear. Keep the two catches at the wolf case as controls.
