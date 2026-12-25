@@ -12904,3 +12904,13 @@ On the later route the instruction reads 1.5 s when the grip opens (36033) and s
 Repeat from the title with one deliberate change: press X during the repair, not just after it. Check that the words, countdown, camera picture, all nine buttons and last repair line stay clear in each eye through the rise and fall. Watch for loss of grip or a jump in work. If opening the tablet interrupts the repair, record that response, release and take the key again. Do not move a hand or advance the repair from a test script to make the words fit.
 
 The [case test](kit/mail/lead-1143-vitrine.md) compares two placements. Its captured key turns have the tablet down. Its separate height checks project the letters using recorded poses; they are not frames of someone playing with the tablet raised.
+
+## Checking Camera 2 without letting go of the key
+
+Use the [later locker exit](#check-the-tablet-separately) on Night 1. Leave the flashlight in the right hand and Camera 2 selected. In Antiquities, swing the open case shut with the left glove. Let go of the door. Take the key with a fresh squeeze, then turn your wrist without squeezing again.
+
+1. Press and release X with the left grip closed. Keep turning the key. Look for the Great Hall picture, all nine camera numbers and “Broken: Open case (Antiquities)”. Check the time left on the key separately from the tablet clock.
+2. Press X a second time before the repair finishes. Watch the instruction, the key and the bottom of the tablet as it drops. A tablet that is still moving can show the last picture after the second press. Check each eye, including the side of the case past the glove.
+3. Finish the turn and open the glove. Wait for the green signal, switch off the flashlight with the right trigger and check Camera 2 again. “Nothing broken right now.” means the repair list is clear. The guard still has to [survive until dawn](#from-the-repaired-case-to-dawn).
+
+For a repeatable check, use [the two X taps](tools/lib/lockstep-live.mjs) at steps 36057 and 36092, and compare with the same turn without those taps. Keep the running view for each step. Use the separate stationary views for measuring which pixels the words hide, not for judging what the camera showed at that instant. The [test notes](kit/mail/lead-1144-lockstep.md) distinguish those views.
