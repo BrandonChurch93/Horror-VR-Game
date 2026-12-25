@@ -80,6 +80,11 @@ export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=s
         eq([s.hands,s.draw.drawn,!!s.draw.board,r.edge.code,r.edge.mode],[2,false,true,'H18','in'],at);
         want.push('bareHands','bareGrip','barePursuer');
       }
+      if(p.casket?.includes(step)&&phase==='night'){
+        eq([p.seed,p.fourth,s.hands,s.draw.drawn,!!s.draw.board,r.edge.code,r.edge.mode],
+          [12,'H17',2,false,true,'H17','in'],at);
+        want.push('bareHands','bareGrip','barePursuer');
+      }
       want.push('again');
     }
     if(!compare||s.draw.drawn)eq(s.head,null);

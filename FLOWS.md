@@ -12804,7 +12804,7 @@ MEASURED in emulated VR, Night 1, seed 12: a clear repair list still left the St
 1. Follow [the later locker exit](#from-restart-through-the-locker-to-the-third-repair) through the repair in Antiquities. Lower the clear tablet, look up from the lock and use the right stick to turn right until you face back across the room.
 2. To try the failed route, leave the flashlight off and click the left stick to sprint diagonally toward the upright sarcophagus. The Listener starts hunting, but the Statue makes the catch.
 3. For the escape, pull the right trigger instead of sprinting. Aim at the Statue and hold the beam there for ten seconds. Ease the left stick forward and slightly left. Turn your head and wrist as you pass, then back toward the sarcophagus without taking the beam off the Statue.
-4. Stop at the upright lid. Look down toward its edge and keep the right hand aimed out across the aisle. The instruction can slip off the left edge as you turn. It comes back when you face the grip.
+4. Stop at the upright lid. Look down toward its edge and keep the right hand aimed out across the aisle. In R675 the instruction slipped off the left edge on this turn. See [the corrected entry](#turning-to-the-upright-sarcophagus-in-vr) for R676.
 5. Close the left grip, swing the edge toward you through the full 20 cm of travel and release. As you slide inside, pull the right trigger again to go dark. Stay inside while the Statue searches. In this run the guard stays put until dawn.
 6. Watch the chain drop and read the previous night on the title screen. Pull the left trigger once to start Night 2, then release it. Both the catch and the escape return to the office on a new night.
 
@@ -12826,3 +12826,32 @@ node tools/lib/effigy-eyes.mjs read
 node tools/lib/effigy-guards.mjs
 node tools/lib/effigy-stills.mjs read
 ```
+
+## Turning to the upright sarcophagus in VR
+
+MEASURED in software emulation on the [R676 build](https://github.com/BrandonChurch93/Horror-VR-Game/commit/7c6116b3181d178fda2435cb50d3d78728e5c088): you can now follow the entry instruction through the tested turn without losing its first letters. The original failure in [the last crossing](#from-the-repaired-case-to-dawn) is preserved in [the comparison](kit/mail/lead-1141-casket.md#pictures). It was the words that moved, not the player's view.
+
+1. Approach after the Antiquities repair on Night 1, seed 12. Keep the flashlight in the right hand. Once the Statue is held in the beam, use the left stick to sneak past, then back toward the upright sarcophagus.
+2. Keep your flashlight aimed into the aisle while you turn to look down at the edge. With an empty left hand the game tells you to grip and pull. You do not have to look away and back to recover the beginning of the line.
+3. Close the left grip on the edge. Pull it open through 20 cm, then let go. A 199 mm pull did not trigger entry. On the next step the hand reached 201 mm and the mechanism stopped at 200 mm. Holding it there sent no second request.
+4. Switch the flashlight off during the slide inside. Stay in cover as the Statue searches. It is still hard to make out through the opening. The report at dawn lists three repairs and four hides. Start the next night with a fresh left trigger press.
+
+### Recheck the sarcophagus turn
+
+The first two commands check the preserved input programs and both versions of the VR placement logic. The rest use the original R675 capture and R676 before-and-after records in the build workspace. None starts a GPU job or changes a saved image. The tablet test projects the existing letter texture against four lift positions. It is not a separate tablet-up playthrough.
+
+```sh
+node tools/lib/casket-live.mjs
+node tools/lib/casket-safety.mjs
+node tools/lib/casket-run.mjs check old
+node tools/lib/casket-run.mjs check fresh
+node tools/lib/casket-check.mjs old
+node tools/lib/casket-check.mjs fresh
+node tools/lib/casket-tablet.mjs old
+node tools/lib/casket-tablet.mjs fresh
+node tools/lib/casket-eyes.mjs read
+node tools/lib/casket-guards.mjs
+node tools/lib/casket-stills.mjs read
+```
+
+For an independent replay use the full commit history. Keep the [R675 desktop and headset test records](kit/mail/lead-1140-effigy.md#software-capture) at their matching revisions. Capture in an empty output set, not over the originals. The [test notes](kit/mail/lead-1141-casket.md#how-to-repeat-the-check) list the needed inputs.
