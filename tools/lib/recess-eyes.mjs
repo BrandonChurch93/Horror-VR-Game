@@ -184,8 +184,8 @@ export function sight(seen,p){
   }
   return visible;
 }
-export function inspect({v,observations},p,log=false){
-  const result=report(v,p),screen=tablet(v,p);
+export function inspect({v,observations},p,log=false,expected=undefined){
+  const result=report(v,p,expected),screen=tablet(v,p);
   const seen=observations.map(o=>sample(o,p)),at=(k,age=0)=>{
     const row=seen.filter(a=>a.k===k&&a.age===age);eq(row.length,1);return row[0];
   };

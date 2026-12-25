@@ -13052,3 +13052,11 @@ Start at the title on seed 9. Follow the [window route](#from-the-staff-locker-t
 Try that last crossing twice. First click the left stick and sprint. Restart from the title on seed 9, not Night 2, and repeat the crossing at half tilt without a click. At the curtain, squeeze with the left glove and slide the edge sideways a little past 20 cm. Release it. Compare with stopping a millimetre short and with moving an open hand. The grip signal starts entry. It does not make the guard safe.
 
 If you get inside, press X at 550 seconds, read the repair line with the tablet fully raised, then press X again. Look out through the gap. At the title, check the report against [what happened at the curtain](kit/mail/lead-1161-recess.md#two-endings). Release the trigger before starting a fresh night.
+
+## Looking back at the gallery curtain
+
+Repeat [the two crossings](#from-the-window-to-the-curtained-alcove) from separate starts. Stop both sticks before reaching for the curtain. During the turn from west to the opening, follow the right end of the first line, then the word “drawings” on the second line. Compare the view a third of the way round with the view just short of facing the grip. Check each eye separately: an empty margin reaching the edge is different from a missing letter.
+
+Leave the flashlight off and slide the edge with the left grip. On the sprint, keep watching after the screen starts to darken. Getting a response from the curtain does not mean you got away from the Listener.
+
+On the quiet route, look straight out of the alcove and raise the tablet with X. Read past the time to the line under it. See whether the grey exit grip crosses “Nothing broken right now.” Lower the tablet again and watch the aisle. The [comparison without the grip](kit/mail/lead-1162-valance.md#the-tablet-from-hiding) is a paused test only. There is no switch to remove the grip in play.

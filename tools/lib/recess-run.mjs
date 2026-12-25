@@ -18,8 +18,8 @@ export async function open(dir=folder){
   eq(Object.keys(group.result),order);
   return group;
 }
-export function report(v,p){
-  const frames=displays(v,p,current,{seed:9,count,tape:prefix});
+export function report(v,p,expected=current){
+  const frames=displays(v,p,expected,{seed:9,count,tape:prefix});
   return {...frames,...ending(v,p,{seed:9,hide:p.caught?null:'H19'})};
 }
 async function run(dir){

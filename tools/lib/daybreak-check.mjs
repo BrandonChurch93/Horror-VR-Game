@@ -103,6 +103,17 @@ export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=s
           want.push(...extra);
         }
       }
+      if(p.valance?.inspect.includes(step)&&phase==='night'){
+        eq([p.seed,r.edge.code,r.edge.mode,s.hands,s.draw.drawn,!!s.draw.board,s.rigs.length],
+          [9,'H19','in',2,false,true,3],at);
+        assert(s.rigs.every(n=>Number.isInteger(n)&&n>0),at);
+        want.push('bareCast','bareHands','bareGrip');
+      }
+      if(p.valance?.panel===step&&phase==='night'){
+        eq([p.seed,r.edge.code,r.edge.mode,r.hide.i,s.draw.drawn,s.innerWorld.length],
+          [9,'H19','out',18,true,16],at);
+        want.push('noInner','noRow','noInnerRow');
+      }
       want.push('again');
     }
     if(!compare||s.draw.drawn)eq(s.head,null);

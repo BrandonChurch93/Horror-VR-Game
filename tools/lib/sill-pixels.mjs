@@ -54,7 +54,7 @@ export function comparePlanes(a,b){
   return rows;
 }
 
-function geometry(s,r,e){
+export function geometry(s,r,e){
   const d=s.draw,t=r.board,board=d.board,lens=d.eyes[e];
   eq([board.size,lens.vp],[[.9,.225],[n*e,0,n,n]]);
   const transform=board.world;

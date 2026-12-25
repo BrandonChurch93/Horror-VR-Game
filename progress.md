@@ -593,3 +593,11 @@ MEASURED on the [installed game](https://github.com/BrandonChurch93/Horror-VR-Ga
 Follow the [player route](FLOWS.md#from-the-window-to-the-curtained-alcove). See [the two endings](kit/mail/lead-1161-recess.md#two-endings), [what the guard could see](kit/mail/lead-1161-recess.md#what-reached-each-eye) and [the three pictures](kit/mail/lead-1161-recess.md#pictures). The 199 mm pull and full movement with an open glove did not put the guard in hiding. Those were separate controller replays, not pictures from a headset. No change to the game or the Staff locker.
 
 R697: Replay the two seed 9 crossings. Capture the H19 entry prompt at 120° and 165° in each eye and test a local placement fix. Separately redraw the raised tablet at step 33,060 with just the exit grip omitted to identify the obstruction. Keep the working grip, player path, hunters, locker, timing, real catch and dawn. Do not hide enemies to make words fit.
+
+## Job 544: turning to the Paintings curtain
+
+MEASURED on the [installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/1e854eafdfff9493405734b11526b93b6301da33) in software Quest 3 emulation. The gallery curtain instruction stayed inside both eyes on the sprint and at half stick tilt, including the 120° and 165° turns. No change to the grip, path or hunters. Sprinting still led to a Listener catch while entering. At half tilt the guard hid and reached 6 AM with all three repairs complete.
+
+Follow the [player route](FLOWS.md#looking-back-at-the-gallery-curtain). See [the turn](kit/mail/lead-1162-valance.md#the-turn), [the tablet](kit/mail/lead-1162-valance.md#the-tablet-from-hiding) and [the pictures](kit/mail/lead-1162-valance.md#pictures). The paused comparison without the grip is not a playable view. The live exit grip still covers part of the repair text in both eyes.
+
+R698: Keep the gallery exit grip visible and usable. Test a local way to clear the tablet repair line at 33,060 in both eyes. Preserve the exposed handle below the tablet. Follow the tablet up and down and try the grip with each hand. Keep the entry fix, the view of passing hunters, the real sprint catch and the escape to dawn. Reject a change that just removes the grip, moves the hand or hides an enemy.

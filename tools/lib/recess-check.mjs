@@ -169,7 +169,7 @@ export function outcome(v,p,ref,match){
 }
 
 export async function replay(v,p,api,site,base){
-  const ending=report(v,p),net=network(v,site),shared=compare(v,base);
+  const ending=report(v,p,site.summary),net=network(v,site),shared=compare(v,base);
   const original=await continueNight(api,approach(p.mode));
   // The recorder hashes the post-game inputs too. They must not be
   // given to the independent first-night simulation.
