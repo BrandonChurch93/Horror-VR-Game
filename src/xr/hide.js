@@ -173,6 +173,9 @@ export function makeHide({ scene, view }) {
     const w = opening(spot.kind), low = XR.hide.under?.[spot.code];
     // (R635) a spot numbers.js names (`hide.under`; H12): only the under edge of its clear part is lower, and the soft edge under it is its own. Never higher, never deeper, than the band's
     if (low && Number.isFinite(low.edge) && low.edge > -w.y[0]) { w.y[0] = -low.edge; if (Number.isFinite(low.soft) && low.soft >= 0 && low.soft < w.soft.y[0]) w.soft.y[0] = low.soft; }
+    // H16: lift only the top of the fixed window. Keep the band's fade, sill and sides.
+    const high = XR.hide.over?.[spot.code];
+    if (Number.isFinite(high?.edge) && high.edge > w.y[1]) w.y[1] = high.edge;
     const side = sideOf(spot, eye, w);
     if (side) w.side = side;                                    // (R494) only then: every other spot's shell and its key are as they were
     const corner = cornerOf(spot, w); if (corner) w.corner = corner;   // (R638) only then, as with the side
