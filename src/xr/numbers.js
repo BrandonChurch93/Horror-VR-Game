@@ -464,6 +464,13 @@ export const XR = {
     screen: { width: 1.6, height: 0.9, far: 2.0, up: -0.05, turnAway: 50, walkAway: 0.8 },   // m; the title, the ending line
     titleScale: 1.8,   // R663: enlarge only the title face, not its distance, anchor, recenter thresholds or the closing words
     prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
+    // R678: leave the open glass door clear. Metres relative to the eyes at placement,
+    // angles in degrees. Look down to read below the door; look up farther to switch back.
+    caseLine: {
+      down: 28, back: 22, inside: 0.99, floor: 0.3, slabGap: 0.04, // gap in half-eye heights
+      approach: { far: 1.81, left: 1.32, up: -1.31, tilt: -20 },
+      working: { far: 0.5, left: 0.13, up: -1.25, tilt: -46 },
+    },
     long: { width: 2.4, height: 1.6, far: 2.2, up: 0, turnAway: 60, walkAway: 1.0 },         // m; a long text: the probe's result (probe.js)
     inSpot: { gap: 0.01, edge: 0.03, clear: { H11: 0.06 }, clearTurn: [12, 35] },     // inside a hiding spot the prompt lies flat on the dark shell, under its opening (always under: xr-27),
                        // and slides along its wall under the middle of the view (xr-32):

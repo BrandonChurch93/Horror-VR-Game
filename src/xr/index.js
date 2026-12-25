@@ -374,10 +374,14 @@ export function installXR(o) {
       // needs this clearance on the approach (R676), only for its own entry
       // instruction. The last moving tablet still counts after a release.
       const faultLine = fNow?.kind === 'job' && fNow.left > 0 && !!w.prompt && w.prompt === gb.state.prompt;
-      words.dockAt(XR.words.dock && (faultLine || aboutNow === 'H17') ? tabletDock() : null);
+      const dock = XR.words.dock && (faultLine || aboutNow === 'H17') ? tabletDock() : null;
+      words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
       words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);
-      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
+      // Only the open case's own line. Reuse both eye transforms when a tablet is visible.
+      const caseView = ownLine && faultLine && aboutNow === 'J7'
+        ? G.tablet.group.visible ? dock : promptEyes(renderer.xr.getCamera().cameras) : null;
+      words.frame({ caseView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }
@@ -478,10 +482,15 @@ export function installXR(o) {
     t.updateWorldMatrix(true, true); _dm.compose(_dk.fromArray(XR.words.dock.raised), _dq.identity(), t.scale).premultiply(t.parent.matrixWorld);
     const corners = [], moving = [];
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) { corners.push(_dk.set((sx * q.width) / 2, (sy * q.height) / 2, (sz * q.depth) / 2).applyMatrix4(slab.matrix).applyMatrix4(_dm).toArray()); moving.push(slab.localToWorld(_dk.set((sx * q.width) / 2, (sy * q.height) / 2, (sz * q.depth) / 2)).toArray()); }
+    return { slab: corners, moving, ...promptEyes(cams) };
+  }
+  // R678: the same two render transforms, even with no tablet on screen.
+  function promptEyes(cams) {
+    if (cams.length !== 2) return null;
     _dh.set(0, 0, 0);
     cams.forEach((c, i) => { _dv[i].multiplyMatrices(session.rig.matrixWorld, c.matrix); _dh.add(_dk.setFromMatrixPosition(_dv[i])); _dv[i].invert(); _dp[i].multiplyMatrices(c.projectionMatrix, _dv[i]); });
     const whole = (points, lim) => points.every((p) => cams.every((c, i) => { _dk.fromArray(p).applyMatrix4(_dv[i]); if (!(_dk.z < 0)) return false; _dk.applyMatrix4(c.projectionMatrix); return Math.abs(_dk.x) <= lim && Math.abs(_dk.y) <= lim; }));
-    return { slab: corners, moving, head: _dh.multiplyScalar(0.5).toArray(), whole, see: cams.map((c, i) => ({ m: _dp[i], x: 1 / c.projectionMatrix.elements[0], y: 1 / c.projectionMatrix.elements[5] })) };
+    return { head: _dh.multiplyScalar(0.5).toArray(), whole, see: cams.map((c, i) => ({ m: _dp[i], x: 1 / c.projectionMatrix.elements[0], y: 1 / c.projectionMatrix.elements[5] })) };
   }
   // Is the whole tablet inside each eye's picture? For each eye: the corner furthest out (1 is the picture's edge, less
   // is inside), whether all four are in front of the eye, and how far the tablet's face is turned away from that eye.

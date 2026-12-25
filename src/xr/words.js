@@ -253,9 +253,49 @@ export function makeWords({ scene }) {
     return true;
   }
 
+  // R678: two world anchors, not a head-locked overlay. Keep the same one
+  // through the changing digits and the release between the handle and key.
+  // The old placement continues underneath, exactly as for a tablet dock.
+  let shelf = null;
+  // R678B: a positive gap between complete projected bounds, not
+  // just the two centres. Refuse any corner behind either eye.
+  function belowTablet(slot, d) {
+    if (d.see.length !== 2) return false;
+    for (const eye of d.see) {
+      const m = eye.m.elements;
+      let bottom = Infinity, top = -Infinity;
+      for (const row of [d.slab, d.moving, slot.corners]) for (const [x, y, z] of row) {
+        const depth = m[3] * x + m[7] * y + m[11] * z + m[15];
+        if (!(depth > 0)) return false;
+        const yView = (m[1] * x + m[5] * y + m[9] * z + m[13]) / depth;
+        if (row === slot.corners) top = Math.max(top, yView);
+        else bottom = Math.min(bottom, yView);
+      }
+      if (!(bottom - top >= W.caseLine.slabGap)) return false;
+    }
+    return true;
+  }
+  function caseShelf(view, pitch, yaw) {
+    const c = W.caseLine, n = W.prompt, h = view.head;
+    const down = -THREE.MathUtils.radToDeg(pitch);
+    const slot = down >= (shelf?.slot === c.working ? c.back : c.down) ? c.working : c.approach;
+    if (shelf && shelf.slot === slot && Math.hypot(h[0] - shelf.at[0], h[1] - shelf.at[1], h[2] - shelf.at[2]) <= n.walkAway &&
+        Math.abs(turnOf(yaw - shelf.yaw)) <= THREE.MathUtils.degToRad(n.turnAway) && view.whole(shelf.corners, 1)) return shelf;
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    const p = new THREE.Vector3(h[0] - slot.far * sin - slot.left * cos,
+      Math.max(c.floor, h[1] + slot.up), h[2] - slot.far * cos + slot.left * sin);
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(slot.tilt), yaw, 0, 'YXZ'));
+    const corners = [];
+    for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5])
+      corners.push(new THREE.Vector3(n.width * x, n.height * y, 0).applyQuaternion(q).add(p).toArray());
+    // An unusual headset lens or gaze may have no room. Use the ordinary
+    // prompt rather than cutting off a letter or making the writing smaller.
+    return view.whole(corners, c.inside) ? { p, q, yaw, slot, at: h, corners } : null;
+  }
+
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, caseView = null, pitch = 0 }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -272,10 +312,20 @@ export function makeWords({ scene }) {
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
     keep(on, screen?.long ? W.long : screen?.key === 'title' ? title : W.screen, head, yaw);
     // (R640) under the dock the board's own place goes on as ever: what was kept of it (small.was) is given back before the usual rules run, so they go on from the very place they left, and the dock is laid over it afterwards, for this picture only. Undocked, the board is where it would have been with no dock at all. small.docked says which, for the check
-    const held = !!small.docked; if (held) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
+    const held = !!small.docked; if (held || shelf) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
     if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, head, yaw);
     else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? (lift !== null ? LIFT : W.prompt); if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens, !!W.ends?.[about]); }      // out of the spot: in front of the head again
-    if (!shell && dockIs && small.mesh.visible) { const w = (small.was ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }); w.p.copy(small.mesh.position); w.q.copy(small.mesh.quaternion); w.s.copy(small.mesh.scale); small.docked = putAtDock(small, W.prompt, dockIs, yaw, held); }
+    if (!hadPrompt) shelf = null;
+    shelf = !shell && small.mesh.visible && caseView && about === 'J7'
+      ? caseShelf(caseView, pitch, yaw) : null;
+    if (!shell && small.mesh.visible && (dockIs || shelf)) {
+      const was = (small.was ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() });
+      was.p.copy(small.mesh.position); was.q.copy(small.mesh.quaternion); was.s.copy(small.mesh.scale);
+      if (dockIs) small.docked = putAtDock(small, W.prompt, dockIs, yaw, held);
+      if (shelf && !small.docked && (!dockIs || belowTablet(shelf, dockIs))) {
+        small.mesh.position.copy(shelf.p); small.mesh.quaternion.copy(shelf.q);
+      } else shelf = null;
+    }
   }
   // R507: the tablet's camera picture is drawn inside the game's frame() (src/game/tablet.js), of the whole scene, and the prompt
   // of the picture before is still up then: the camera photographed it. `run` is asked with the prompt's board left out of
@@ -293,7 +343,7 @@ export function makeWords({ scene }) {
   function where() {
     // fits: every line is inside the board; small: how much smaller than its set size the writing had to be (1 = not at all)
     // wall: the wall of a hiding spot's dark shell it lies on (null outside one); wide, high: its size as it stands, m
-    const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw, fits: b.fits, small: b.small, wall: b.wall < 0 ? null : WALLS[b.wall], wide: b.size[0], high: b.size[1] } : null);
+    const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b === small && shelf ? shelf.yaw : b.yaw, fits: b.fits, small: b.small, wall: b.wall < 0 ? null : WALLS[b.wall], wide: b.size[0], high: b.size[1] } : null);
     return { screen: one(wide?.mesh.visible ? wide : big), prompt: one(small) };
   }
   return { frame, hide, offCamera, state, where, aside, dockAt, liftAt, boards: { big, small } };
