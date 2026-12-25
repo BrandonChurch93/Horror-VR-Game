@@ -44,7 +44,9 @@ function nearest(b,keys){
   }
   return score<.55*Math.ceil(b.length/221)?best:null;
 }
-export async function save(dir,visits){
+// An optional comparison recording can supply identical pixels only.
+// Never skip the new GPU readback, PNG decode or GL and byte checks.
+export async function save(dir,visits,dictionary=null){
   const atlas=new Map(),frames={},chunks=[],records={};
   for(const v of visits){
     const {mode,shots}=v;
@@ -62,7 +64,10 @@ export async function save(dir,visits){
         }
         delete f.url;
         const id=f.rgb=sha(b);verify(f,b);
-        if(!atlas.has(id)){
+        if(!atlas.has(id)&&dictionary?.has(id)){
+          assert(dictionary.get(id).equals(b));
+          frames[id]={same:true};atlas.set(id,b);
+        }else if(!atlas.has(id)){
           const ref=nearest(b,atlas),a=atlas.get(ref);
           const delta=sum(b,a,-1);
           const encoded=await sharp(delta,{raw}).webp({lossless:true,effort:3}).toBuffer();
@@ -95,14 +100,20 @@ export async function save(dir,visits){
 export async function batch(dir){
   return restoreBatch(dir,{order,current,schedule});
 }
-export async function restoreBatch(dir,{order,current,schedule}){
+export async function restoreBatch(dir,{order,current,schedule,dictionary}){
   eq(readdirSync(clean(dir)).sort(),['eyes.bin',file]);
   const extract=k=>read(clean(join(clean(dir),k)));
   const data=extract(file),binary=extract('eyes.bin');
   const {visits,records,frames}=JSON.parse(gunzipSync(data));
   const atlas=new Map(),used=new Set();
   let offset=0;
-  for(const [id,{ref,bytes,sha:seal}] of Object.entries(frames)){
+  for(const [id,record] of Object.entries(frames)){
+    if(record.same){
+      eq(record,{same:true});assert(dictionary?.has(id));
+      const ref=dictionary.get(id);eq(sha(ref),id);atlas.set(id,ref);
+      continue;
+    }
+    const {ref,bytes,sha:seal}=record;
     const chunk=binary.subarray(offset,offset+=bytes);
     eq(sha(chunk),seal);
     assert(ref===null||atlas.has(ref));

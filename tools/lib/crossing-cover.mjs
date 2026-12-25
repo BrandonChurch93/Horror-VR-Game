@@ -16,7 +16,7 @@ const eq=assert.deepStrictEqual,V=()=>new Vector3(),M=a=>new Matrix4().fromArray
 const room='9b058f7ca320af2b6213b7dbcc425730ec9edbf8f08fbf267370cacb43ffb64c';
 const n=640,ball=new Sphere(V(),1),mm=x=>Math.round(x*1000);
 
-async function wood(){
+export async function wood(){
   const h=map.hides.find(o=>o.code==='H11'),o=map.furn.find(o=>o.id===h.obj);
   eq([o.id,o.x0,o.y0,o.x1,o.y1,o.h],['sentry',.3,13.3,1.5,14.5,2.4]);
   const b=readFileSync('public/rooms/armour.glb');eq(sha(b),room);

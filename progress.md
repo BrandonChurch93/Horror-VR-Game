@@ -529,3 +529,11 @@ MEASURED on the [unchanged game](https://github.com/BrandonChurch93/Horror-VR-Ga
 MEASURED: the [sentry box test](kit/mail/lead-1153-crossing.md#behind-the-oak) distinguishes a head outside the view from a head hidden by the oak. At ticks 12 and 22 the Statue made no difference to either eye even though the head projected inside both. By tick 42 the close-up was in front. No fix installed. UNKNOWN: first visible tick between those samples, recognition in motion, physical Quest behaviour and signed-out access.
 
 R689: Test a constrained path for the Statue’s lunge outside the padlocked sentry box. Use the recorded contact at step 7051, keep the player and both eyes fixed to the original tracking, and test the approach against the actual oak. Preserve the late close-up, the cut to black, the other catches and the escape. No transparent wood, teleport, extra light, change to contact or free escape.
+
+## Job 536: the Statue outside the locked box
+
+MEASURED in software Quest 3 emulation: [what the guard actually sees](FLOWS.md#facing-the-padlocked-sentry-box). The Statue came into view sooner in both eyes, but its head crossed the oak and pulled back before the close-up. I kept the test and left the playable game unchanged. Compare [the installed view and the test](kit/mail/lead-1154-gable.md#pictures) at the same instant. The original [game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/4a128e21253be3205c42fae4946b4c9348798b98) still loses the first part of this catch behind the front of the box.
+
+The [test recipe](kit/mail/lead-1154-gable.md#repeat-the-check) builds the rejected path in memory. The four routes retain the same controller inputs up to contact. No production source, movement, camera, lighting, sound, cover or catch rule changed. UNKNOWN: recognition at speed, comfort on a real headset and the final character's silhouette.
+
+R690: Continue the tablet-down escape on seed 9 from step 7261 at 121 s. The motion sensor is fixed and the guard is outside the padlocked sentry box. Use the sticks to reach an available hiding spot and try the grip by hand. Compare a sprint with a quieter approach, keeping a catch if one happens. Verify the original route first, then record what reaches both eyes and the next alert or pursuit. No teleport, unlocked box, free escape or change to the rules.

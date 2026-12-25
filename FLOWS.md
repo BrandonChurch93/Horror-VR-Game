@@ -12988,3 +12988,11 @@ On the [night with the wolf case](#finding-the-grip-as-you-turn-and-lean), take 
 Run through the arch into the Armour hall. Go around the mounted knight to the west wall. Look down at the keypad. Hold the ringed key with your left index finger until the ring moves, lift clear and go to the next one: 1, 5, 9, Enter. Keep pressing the last key until the green light comes on. A hand near the key is not enough.
 
 Turn right, step away from the wall and run north past the suits of armour. Cut left to the sentry box. On this night it is padlocked. Stay outside. Compare keeping the tablet down with checking the repair as soon as you lift your finger, then lowering the tablet before the turn. The [recorded runs](kit/mail/lead-1153-crossing.md#one-more-look) differ by just those two X presses.
+
+### Facing the padlocked sentry box
+
+Repeat [the sprint after the repair](#running-from-the-wolf-case-to-the-keypad) with the extra tablet check. Face the closed box and keep looking slightly down. Leave the tablet down and keep both hands still. On the recorded night the Statue catches the guard from behind. The guard stays outside the box. Do not turn the headset for the player.
+
+Watch the oak through the first two flickers. In the game, the start of the lunge disappears behind the front of the box. The [comparison pictures](kit/mail/lead-1154-gable.md#pictures) show a test that brings the Statue around the side instead. It grows too large, then pulls back before the original close-up. That path is not in the game.
+
+For a control, skip the extra tablet check and run the same route. The guard is still outside at 121 seconds, not hiding. The [repeatable test](kit/mail/lead-1154-gable.md#repeat-the-check) checks both eyes, the two earlier catches, this escape and the cut to black without changing any input before contact.
