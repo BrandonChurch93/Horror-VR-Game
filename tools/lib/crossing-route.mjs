@@ -30,12 +30,12 @@ export function append(base){
   eq([anchor.left.axes,anchor.left.buttons,anchor.right.axes,anchor.right.buttons],
     [[null,null,0,0],[0,0,0,0,0,0,0],[null,null,0,0],[0,0,0,0,0,0,0]]);
   const now=()=>timeline.at(-1).k;
-  function send(n,label='',{axes=[0,0],click=false,stick=0,x=false,y=false,pos=anchor.left.pos,pitch=0}={}){
+  function send(n,label='',{axes=[0,0],click=false,stick=0,x=false,y=false,grab=false,pos=anchor.left.pos,pitch=0}={}){
     assert(n>0&&Number.isSafeInteger(n)&&(!label||!Object.hasOwn(labels,label)),label);
     for(;n>0;n-=hz){
       const q=structuredClone(anchor);q.n=Math.min(n,hz);
       q.left.axes.splice(2,2,...axes.map(f));q.right.axes[2]=f(stick);
-      q.left.buttons.splice(3,3,+click,+x,+y);q.left.pos=pos.map(f);
+      q.left.buttons[1]=+grab;q.left.buttons.splice(3,3,+click,+x,+y);q.left.pos=pos.map(f);
       const a=pitch*Math.PI/360;q.head.splice(3,4,f(Math.sin(a)),0,0,f(Math.cos(a)));
       const k=now()+q.n;
       timeline.push({i:rows.length,k,label:n<=hz?label:''});

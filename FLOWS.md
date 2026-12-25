@@ -12996,3 +12996,11 @@ Repeat [the sprint after the repair](#running-from-the-wolf-case-to-the-keypad) 
 Watch the oak through the first two flickers. In the game, the start of the lunge disappears behind the front of the box. The [comparison pictures](kit/mail/lead-1154-gable.md#pictures) show a test that brings the Statue around the side instead. It grows too large, then pulls back before the original close-up. That path is not in the game.
 
 For a control, skip the extra tablet check and run the same route. The guard is still outside at 121 seconds, not hiding. The [repeatable test](kit/mail/lead-1154-gable.md#repeat-the-check) checks both eyes, the two earlier catches, this escape and the cut to black without changing any input before contact.
+
+### From the padlocked box to the campaign tent
+
+Take the [tablet-down route](#running-from-the-wolf-case-to-the-keypad) on night 1, seed 9. With the box straight ahead, turn right a quarter turn. Move forward just clear of the suits of armour, strafe right down the aisle, then go forward past the cases to the campaign tent. Leave the flashlight off. Try a sprint with a fresh left stick click, then repeat at half tilt without a click for a quiet approach.
+
+Stop when the tent offers cover. Look down, put the left glove on the edge, squeeze and slide it left a little over 20 cm before letting go. Wait for the entry fade and the view back into the hall. Check the verb: “get out” means you are inside. If it still says “hide in here”, you are standing in the open, even if the flap moved.
+
+Press X to check the next fault, then press X again to lower the tablet. On this night the phone breaks in the Staff room. Watch the opening without turning. For the [comparison run](kit/mail/lead-1155-awning.md#two-millimetres), stop the slide just short of 20 cm and stay facing the tent. Do not use a second grip. Compare the two views as the Statue comes down the aisle.

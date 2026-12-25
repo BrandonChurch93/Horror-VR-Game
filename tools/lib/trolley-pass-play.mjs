@@ -60,6 +60,14 @@ export function wolves(api,plan){
   eq([plan.next,plan.third,plan.fourth],[undefined,undefined,undefined]);
   return playAtDoor(api,plan,plan.seed,'H16');
 }
+// R690. Admit the tent only on the exact escape from the wolves to
+// the padlocked box. The old single-door walk still rejects a second.
+export function campaign(api,plan){
+  eq([plan.seed,plan.cover,plan.next,plan.third,plan.fourth,plan.timeline[304].k],
+     [9,'H16','H12',undefined,undefined,7261]);
+  eq(hash(plan.rows.slice(0,305)),'202b9922d4841cbb75283f2bbe3d031b658c3f19c91240be967ca84a82d6503a');
+  return playAtDoor(api,plan,9,'H16','H12');
+}
 // R671. Pin the second door as well as the first. Neither of the
 // original H9 and H20 tests can admit a different hiding spot.
 export function plant(api,plan){
@@ -105,12 +113,15 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
     body.words(wordsOf(source),byHandOf(source),atEdgeOf(source));
     const h=body.hides.find(o=>o.code===coverCode);
     const gap=next&&body.hides.find(o=>o.code===next);
-    if(gap)eq([gap.i,gap.kind,gap.x,gap.z,gap.node],[6,'soft',53.6,1.5,679]);
+    const tent=next==='H12';
+    if(tent)eq([gap.i,gap.kind,gap.x,gap.z,gap.node],[11,'soft',14.6,28,5550]);
+    else if(gap)eq([gap.i,gap.kind,gap.x,gap.z,gap.node],[6,'soft',53.6,1.5,679]);
     const third=locker&&body.hides.find(o=>o.code===plan.third);
     if(locker)eq([third.i,third.kind,third.x,third.z,third.node],[21,'shut',21.2,39.5,7832]);
     const fourth=locker&&plan.fourth&&body.hides.find(o=>o.code===plan.fourth);
     if(locker&&plan.fourth)eq([fourth.i,fourth.kind,fourth.x,fourth.z,fourth.node],[16,'shut',46.8,29.3,5603]);
-    const expectedDoor=()=>fourth&&b.steps>36259?fourth:third&&b.steps>plan.labels.secondScreen?third:gap&&b.steps>plan.labels.letGo?gap:h;
+    const expectedDoor=()=>fourth&&b.steps>36259?fourth:third&&b.steps>plan.labels.secondScreen?third:
+      gap&&b.steps>(tent?7261:plan.labels.letGo)?gap:h;
     const wolf=coverCode==='H16';
     eq([h.i,h.kind,h.eye,h.x,h.z,h.node],wolf?[15,'among',1.62,38.6,14,2742]:coverCode==='H20'?
       [19,'shut',1.62,59.2,32.2,6474]:[8,'under',1,32.3,10.55,2121]);
@@ -131,6 +142,7 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
         const night=session.night;
         eq([night.hideOpen[h.i],b.steps,b.x,b.z],[1,0,map.start.x,map.start.y]);
         if(gap)eq(night.hideOpen[gap.i],1);
+        if(tent)eq(night.hideOpen[10],0);
         if(third)eq(night.hideOpen[third.i],1);
         if(fourth)eq([night.hideOpen[fourth.i],night.hideOpen[17]],[1,0]);
         eq(night.C.map(c=>c.id),['statue','lamp','listener']);

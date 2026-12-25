@@ -29,13 +29,17 @@ const frame=(v,k)=>v.log.find(r=>r.game.steps===k);
 // Do not infer a tablet check from a button press alone. Account for
 // the full closing animation and the frame at which the lens refreshed.
 export function tablet(v,p){
-  const pairs=windows(p.mode),on=k=>pairs.some(([a,b])=>k>=a&&k<b);
+  return readTablet(v,windows(p.mode),exposures(p),
+    k=>k<6706?'Broken: Motion sensor (Armour hall)':'Nothing broken right now.');
+}
+export function readTablet(v,pairs,expected,notice,passes=null){
+  const on=k=>pairs.some(([a,b])=>k>=a&&k<b);
   const active=v.log.filter(r=>r.phase!=='caught'),shots=new Map(v.shots.map(s=>[s.index,s]));
-  const times=feeds({...v,log:active,cams:v.cameras}),strips=[];
-  eq(times,exposures(p));
+  const times=feeds({...v,log:active,cams:v.cameras},passes),strips=[];
+  eq(times,expected);
   let up=0,rows=null;
   for(const r of v.log.slice(2)){
-    const k=r.game.steps,s=shots.get(r.i),show=on(k),id=p.mode+' tablet '+k;
+    const k=r.game.steps,s=shots.get(r.i),show=on(k),id=v.mode+' tablet '+k;
     eq(r.game.tablet,show,id);
     for(let j=0;j<r.controls.n;j++){
       up+=((show?1:0)-up)*.25;
@@ -44,7 +48,7 @@ export function tablet(v,p){
     eq(r.tablet,up>0,id+' raised');
     if(show){
       const clock=clockText(r.t,rules.night);
-      rows=[clock+'    Camera 1 of 9: Lobby',k<6706?'Broken: Motion sensor (Armour hall)':'Nothing broken right now.'];
+      rows=[clock+'    Camera 1 of 9: Lobby',notice(k)];
       eq([r.onGlove,r.game.cam,r.tabletWords.lines,r.tabletWords.noPicture],[true,0,rows,null],id+' LCD');
     }else eq(r.tabletWords,null,id);
     if(!s)continue;

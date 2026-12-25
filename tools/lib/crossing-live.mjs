@@ -16,6 +16,11 @@ export function schedule(mode){
   const flags=record(tape,mode,marks,true,false,caught,{eye:640});
   const a=statueRecording(flags,tape,caught,[]);
   const caps=mode==='clear'?[6422,6451,6526,6601,6691,6706]:[];
+  return sensorRecording(a,tape,caps);
+}
+// Shared by the continuation after the padlocked sentry box. The
+// original controller program must remain byte-identical.
+export function sensorRecording(a,tape,caps){
   let code=a.code;
   const once=(x,y)=>{eq(code.split(x).length,2,x);code=code.replace(x,()=>y);};
   once('wet:[...(n.F.water??[])],',`wet:[...(n.F.water??[])],

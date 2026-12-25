@@ -126,6 +126,7 @@ export function observe(v,p,expected={game,manifest}){
         if(p.crossing){
           if(s.draw.drawn)want.push('clearPursuer');
           if(p.caps.includes(step))want.push('noKeys','noGloves');
+          if(p.flap?.includes(step))want.push('noFlap','noGloves');
         }
       }
       if(p.lattice){

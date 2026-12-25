@@ -589,6 +589,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 25, 2:49:42 AM MT, status 446, job 536. MEASURED: [R689](mail/lead-1154-gable.md#the-approach) finished in software Quest 3 emulation. The Statue came into view sooner in both eyes, but its head crossed the oak and pulled back before the close-up. I kept the test and left the playable game unchanged. Phase 2 still at 16/17. No decision needed, phase end, deployment or stop.
 
+- Dec 25, 3:24:11 AM MT, status 447, job 537. MEASURED in software Quest 3 emulation: [R690](mail/lead-1155-awning.md#two-millimetres) complete. The sprint and the quiet approach both got the guard inside the campaign tent. Stopping the hand 2 mm earlier left the guard outside. The Statue caught that guard at 303.75 s. The tablet showed the Staff room phone as unfixed. Phase 2 remains at 16/17. No decision, phase end, deployment or stop.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -2394,6 +2396,12 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - Dec 25, job 536. MEASURED: [Horror VR Game - 1431 - Statue stand-in at the last turn and the unchanged close-up in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201431%20-%20Statue%20stand-in%20at%20the%20last%20turn%20and%20the%20unchanged%20close-up%20in%20emulated%20VR%20-%201280x2100.jpg). 292,315 bytes. SHA-256 a2cb06851e5e586ad14400311d1ab6245aa1b09c7997bab03c6ccebb08997158.
 - MEASURED: reattached [Preview 06](mail/lead-991-night.md#preview-06), the earlier 26 s silent desktop edit. Flashes at 13–14.5 s. Not this VR test. Original da4ae6184ea2f91d56a8cadbdd9867dc195c1d27b1446d9e70f9ac87bb35b96e, attachment bf592b9443ae2648af7bce5344101c21cc453974fa8c292d9a669ea144c72cef. Same picture packets and timing.
 
+- Dec 25, job 537. MEASURED: [1432–1434](mail/lead-1155-awning.md#pictures). From the sprint to the left grip, the alert in cover and the catch outside it. Inspected three whole JPGs at full size. Nine rows, two unbrightened 640 × 640 eyes per row. Captions sit outside the game. Index ea080f3af8c314e6c3476f1b8a53fb191c16fe966f1b2fe868651ac0c8886bf6.
+- Dec 25, job 537. MEASURED: [Horror VR Game - 1432 - Sprint past the cases and a left hand slide at the campaign tent in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201432%20-%20Sprint%20past%20the%20cases%20and%20a%20left%20hand%20slide%20at%20the%20campaign%20tent%20in%20emulated%20VR%20-%201280x2100.jpg). 223,703 bytes. SHA-256 f6895a3c5b803780ae7220d8aa3a459d0a485d7892ffc1b2f7533f96cbbca99b.
+- Dec 25, job 537. MEASURED: [Horror VR Game - 1433 - Sneaking to the tent, the phone alert and the Statue passing in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201433%20-%20Sneaking%20to%20the%20tent%2C%20the%20phone%20alert%20and%20the%20Statue%20passing%20in%20emulated%20VR%20-%201280x2100.jpg). 214,405 bytes. SHA-256 6be6ecfdf26dbfae1a2510dd6aa6bc6d8923a595e33b9d647f91eeadfe0e351d.
+- Dec 25, job 537. MEASURED: [Horror VR Game - 1434 - Short slide at the tent and the Statue stand-in catching the guard outside in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201434%20-%20Short%20slide%20at%20the%20tent%20and%20the%20Statue%20stand-in%20catching%20the%20guard%20outside%20in%20emulated%20VR%20-%201280x2100.jpg). 225,691 bytes. SHA-256 4483bf0a45a0fbca48c4c7650d3b605efef25f3e506b0e09efcd0d20f12d2799.
+- MEASURED: reattached [Preview 06](mail/lead-991-night.md#preview-06), the earlier silent 26 s desktop edit. Flashes from 13 to 14.5 s. Not this VR run. Original da4ae6184ea2f91d56a8cadbdd9867dc195c1d27b1446d9e70f9ac87bb35b96e, shared copy 88545bd71af2475b7cc131895ed7e38af3cb9c88680d3f0d80634d0978eff6a5. H.264 payload and timing unchanged.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -2962,6 +2970,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 
 - Dec 25, 2:49:42 AM MT, status 446. MEASURED: 3.038 of 36 quality hours used, 32.962 left. Quality paused for whole-game work. Sculpture court 4/10, lowest and only scored unit of 30. Minimum 7, aim 9.
 
+- Dec 25, 3:24:11 AM MT, status 447. MEASURED: quality paused for whole-game work, 3.038/36 hours used and 32.962 left. Sculpture court 4/10, lowest and only scored unit of 30. Minimum 7, aim 9.
+
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
@@ -3342,6 +3352,8 @@ Dec 25, job 535. MEASURED: Phase 0 complete 14/14. Phase 1 set aside with darkne
 
 Dec 25, job 536. MEASURED: Phase 0 complete 14/14. Phase 1 set aside, darkness 3 provisional. Phase 2 at 16/17 pending working signed-out Quest access. Rough Phases 3–5 continue. [The locked box](../FLOWS.md#facing-the-padlocked-sentry-box) is now a repeatable catch test, not a fix. No phase gate, quality round or final render.
 
+Dec 25, job 537. MEASURED: Phase 0 complete 14/14. Phase 1 set aside, darkness 3 provisional. Phase 2 at 16/17. A signed-out Quest address is still required. Rough Phases 3–5 continue. New repeatable [route to cover](../FLOWS.md#from-the-padlocked-box-to-the-campaign-tent) with a second fault. No phase end, quality round or full render.
+
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
 ## Phase 0 steps
@@ -3592,6 +3604,8 @@ Dec 17, 294. The quality passes for hands, tablet and title have not begun. Roug
 none yet
 
 ## Sound
+
+- Dec 25, job 537. MEASURED: ElevenLabs 0 calls, 0 of 0 credits. No new audio. The test read the phone fault, not its sound.
 
 - Dec 25, job 536. MEASURED: ElevenLabs 0 calls, 0 of 0 credits. No new sound. Earlier preview silent.
 
@@ -4135,6 +4149,8 @@ none yet
 - Dec 18, 298. MEASURED: ElevenLabs 0 credits used of 0 authorized. No call, generation, mixing, film render or claim of hearing. The six-second J4 job still has loud=true; that is data, not a listening test.
 
 ## Workspace record
+
+- Dec 25, job 537. MEASURED: 23/23 approved references. Started at build and origin/build dd76e82a53813747d28ac20b0f6f49b39eec8e71, 7,140 tracked paths. Prior GitHub tip and evidence verified. Six unrelated untracked JSON files untouched. Verified 52 redundant loose Git objects and 258 packed objects before consolidation. Original refs unchanged. Packed 279 ignored trial copies into out/work/retired537.xz and checked recovery, with no change to the linked originals, source game or recordings. Keep retired537.mjs, packdocs537.json, deltas537.json and midx537.snapshot. To verify, run the script under a monitor with check then 9d21383ea64def5f81e602f9667b72121a3e9a5b6c34b56b3d0bf59941fae158.
 
 - Dec 25, job 536. MEASURED: approved 23/23. Started at build and origin/build 2c6dd8a59741c8d03475a3bab33a7db95c913e4d, 7,126 tracked paths. Verified prior GitHub tip, parents, trees and evidence. Six unrelated untracked JSON files untouched. Packed 1,612 earlier ignored reports and verified byte-exact recovery in out/work/paper536. Keep plan.json, 0.xz, complete.json and paper536.mjs together. Check with argument check then 65fe6a34f41ca58637d395f859c54c70084bab8683cff3b8a849f4467be5329b under a monitor. No linked originals removed.
 
@@ -5031,6 +5047,9 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 
 ## Tool record
 
+- Dec 25, job 537. MEASURED: [repeat the check](mail/lead-1155-awning.md#repeat-the-check). ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver). Same renderer as R688. No repeated GPU request after the managed refusal, no Runpod or personal rendering. Separate Playwright office start: 12:06 AM 124 replies 1280 720. Viewed full size. Picture 1da8c6aeae0856e3815c3380970bc7256731b33cc92d32c018cab5ffb2a18edb.
+- MEASURED: installed game 4a128e21253be3205c42fae4946b4c9348798b98, package b7a332435df82c65d84cf754f213b71690130fa4985157a6ad5ec14f1b000145. Original tablet-down visit 959d846aedb19014a05c30bc1a07fbfc93e93cb7b4ab443b512a9e25b45a11c5. Programs 509f5953651909b7ed3b842a43d42c3b350493db182f6454c16d52eb9148cd90. Three recordings bb52a469d8c729dffbf557da593267575d77483ef9d554e9f3a2c933b18ead73, 7,556,244 added bytes. [Play and eye comparison](../tools/lib/awning-check.mjs) 84291dee1c04c2bf7eab00800d799ac7520fb568d6929fd369be6d25f9fdc36c. [Refusals](../tools/lib/awning-guards.mjs) 46fc705b91cd844c4e6c83c387e69fdca6e4bf1259def0d0548b476f010bb458.
+
 - Dec 25, job 536. MEASURED: [repeat the check](mail/lead-1154-gable.md#repeat-the-check). ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver). Same renderer as R688. No repeat of the refused managed GPU request, Runpod or personal rendering. Separate Playwright office start with flashlight on: 12:05 AM 124 replies 1280 720. Viewed full size. Picture fd4d2f6f30a78c1ce69a7eb9ab9c424fb34dcefc36ba90d3347c9bbfb649e352.
 - MEASURED: installed game 4a128e21253be3205c42fae4946b4c9348798b98, package b7a332435df82c65d84cf754f213b71690130fa4985157a6ad5ec14f1b000145. Local trial 2147ab34d1d23caf728389d2211121b224ebda68, tree db10ce2be0f10aa968af9ca447c0b113bafcedd2, package c8b14e4dfa69e34ef81add7ea4bf732b66c3ae2251ddfec4d5371f99994f7287. In-memory reproduction matched all 135 files. Original four visits 69a82a316006e3a24405aeb5692823839d35d140b7359347666d437c1d87f054. New four 0733753c9d14fc36f049ca6dfedca48b08ef45b59e722ad3134bc4093385a981, 2,877,019 stored bytes beyond the originals. [Pairs](../tools/lib/gable-pair.mjs) 040e50fc39a5b09f6e5ac682bd8df327e024539b1748eb3a11858d5b019eb0a4. [Skin and oak](../tools/lib/gable-shell.mjs) 883c03e58c86c28217306732f7640996ec7a5298f528a95b46f3020f9fc9dfa6. [Pose sweep](../tools/lib/gable-angle.mjs) 4e42b3e1bb5bfedcf462a144039a843cfd347d0331cb6045f053e18bad11c174. [Eye test](../tools/lib/gable-vision.mjs) 7f2c611ff79819294bf558995d2793db31685c692508178243c1c912792ed7ee. [Negative tests](../tools/lib/gable-guards.mjs) f610b9c740abde9050c3c3b4447ad4adbb569df1cda9069e8733877e5faae746.
 
@@ -5888,6 +5907,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 25, job 537. MEASURED: both stick speeds got to the same open tent. Compare the sprint with a hand that stops at 199 instead of 201 mm. Keep the half-second pursuit even though the guard was standing still, not racing the Statue. No forced look back, free entry or retiming. Use the successful live route to reach the next job, not the rejected lunge test.
 
 - Dec 25, job 536. MEASURED: [the third path](mail/lead-1154-gable.md#the-approach) exposes the head early but pushes it through wood later. It can also clip the skin when the player looks level. Rejected all three. Keep the real box, stick control, tracked eyes, catch, late close-up and cut. Do not force the guard to turn or grant cover. Carry the failure to the final character pass rather than try a fourth path here.
 
@@ -6762,6 +6783,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 none
 
 ## Open items
+
+- Dec 25, job 537. MEASURED: the padlock warning extends beyond both eye rectangles during the turn at 7281. The view at the end of the short slide still looks much like a successful one. See [actual changes](mail/lead-1155-awning.md#two-millimetres). UNKNOWN: how reliably a player notices the difference, reads the alert or sees the Statue in motion. The earlier [sentry box lunge](mail/lead-1154-gable.md#the-approach) remains unresolved. R691: Follow the Staff room phone alert on seed 9. Replay the successful sprint to the campaign tent through step 16306 at 271.75 s, when the tablet is down again. Use the left grip to leave. Compare going now with waiting for the Statue to pass. Use the sticks, try the phone by hand if reached and keep any catch. Record both eyes, the alert and the outcome. No teleport, extra protection, forced turn or change to the rules.
 
 - Dec 25, job 536. MEASURED: the [installed lunge](mail/lead-1154-gable.md#what-each-eye-saw) remains occluded at ticks 12 and 22. The late pose also intersects the box. The [head movement test](mail/lead-1154-gable.md#when-the-guard-looks-up) found 11 warning cases, not a hardware incidence rate. UNKNOWN: recognition in motion and final creature proportions. R690: Continue the tablet-down escape on seed 9 from step 7261 at 121 s. The motion sensor is fixed and the guard is outside the padlocked sentry box. Use the sticks to reach an available hiding spot and try the grip by hand. Compare a sprint with a quieter approach, keeping a catch if one happens. Verify the original route first, then record what reaches both eyes and the next alert or pursuit. No teleport, unlocked box, free escape or change to the rules.
 
@@ -7699,6 +7722,8 @@ none
 
 ## Review items not done
 
+- Dec 25, job 537. UNKNOWN: physical Quest performance and comfort, private preview revision and working signed-out entry. [Prior signed-out test](mail/lead-1035-window.md#quest-playtest): HTTP 403. No independent reviewer, quality check, Phase 7 review or release.
+
 - Dec 25, job 536. UNKNOWN: real Quest comfort, headset speed, current private preview revision and working signed-out entry. [Earlier signed-out check](mail/lead-1035-window.md#quest-playtest): HTTP 403. No fresh reviewer, quality check, Phase 7 review or release.
 
 - Dec 25, job 535. UNKNOWN: visibility and comfort in motion on a real Quest, headset speed, current private preview revision and signed-out access. [Earlier signed-out test](mail/lead-1035-window.md#quest-playtest): HTTP 403. No new deployment, independent review, quality check or Phase 7 review.
@@ -8072,6 +8097,44 @@ The Quest playtest is approved. The first public address still needs its name. L
 - Asked Dec 14 in the hundred-and-sixth status (headed 7:47 AM MT), new, and waiting on him: whether the picture sets of the Statue and the Lamplighter for their 3D models (pictures 277 and 278; drafts under `references/drafts/phase4/`, made in the build from his approved pictures, not approved) are right for making the meshes, yes or what to change. The set of the Listener follows as picture 279 with the hundred-and-seventh status, and one question of its maker goes with it: which approved picture is the mouth of the Listener at rest, A, L7-C, as the set has it, or B, L7-A; A stands unless he says B. Decided by the lead and told, not asked (the mail numbered 224 to the creature builder, Dec 14): the sets stay in portrait format; the item L14 of the Listener stays open in its back view and is checked on the mesh; one retake of the side view of the Statue and of the Lamplighter, so that the three views of a set agree in how the arms are held, after which their sheets are sent again; the two retakes came at 8:06 AM MT, Dec 14, as creatures-04, which waits for the next chain: by the builder, STATED, the retake of the Statue agrees and is kept, and its sheet, made again as v2, goes to him as picture 281 in place of picture 277 with the hundred-and-seventh status, while the retake of the Lamplighter does not agree, so its first take and its sheet, picture 278, stay. No mesh, no download and no paid call is made before his word on the sets. Standing beside it, unchanged: Tripo Studio or the fallback for the meshes; his yes to a public address for the game, which holds step 17, the last of Phase 2; the ElevenLabs cap. (Written 8:10 AM MT, Dec 14, with the records rec159.)
 
 ## Running jobs
+
+- Dec 25, job 537, Mountain Time. MEASURED: 140 timed starts through 537markStatus. Paired by ID in jobs537.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,108,780 KiB. Exit 0 unless shown. Only one local renderer at a time.
+- 537rules Dec 25 02:50:53 AM–02:50:55 AM (1 min); 537prior Dec 25 02:50:55 AM–02:51:01 AM (2 min); 537capacity Dec 25 02:51:06 AM–02:51:10 AM (2 min); 537loose Dec 25 02:51:19 AM–02:51:21 AM (1 min).
+- 537replay Dec 25 02:51:23 AM–02:51:56 AM (2 min); 537rulesB Dec 25 02:51:58 AM–02:52:00 AM (1 min); 537planDisk Dec 25 02:52:03 AM–02:52:05 AM (1 min); 537volumes Dec 25 02:52:10 AM–02:52:14 AM (1 min).
+- 537clusters Dec 25 02:52:19 AM–02:52:24 AM (1 min); 537indexes Dec 25 02:52:28 AM–02:52:30 AM (1 min); 537duplicateScan Dec 25 02:52:35 AM–02:52:58 AM (1 min); 537clustersB Dec 25 02:53:05 AM–02:53:25 AM (1 min).
+- 537independent Dec 25 02:53:33 AM–02:53:35 AM (1 min); 537cacheMap Dec 25 02:53:40 AM–02:53:43 AM (1 min); 537oldDraw Dec 25 02:53:48 AM–02:53:50 AM (1 min); 537sourceStorage Dec 25 02:53:57 AM–02:54:01 AM (1 min).
+- 537recordsPlan Dec 25 02:54:27 AM–02:54:31 AM (1 min); 537rulesC Dec 25 02:54:38 AM–02:54:40 AM (1 min); 537rulesView Dec 25 02:54:42 AM–02:54:44 AM (1 min); 537steer Dec 25 02:54:47 AM–02:54:49 AM (1 min).
+- 537recordsStore Dec 25 02:54:51 AM–02:54:57 AM (1 min); 537move Dec 25 02:54:57 AM–02:54:59 AM (1 min); 537guide Dec 25 02:55:02 AM–02:55:04 AM (1 min); 537room Dec 25 02:55:08 AM–02:55:10 AM (1 min).
+- 537paths Dec 25 02:55:15 AM–02:55:17 AM (1 min); 537origin Dec 25 02:55:20 AM–02:55:22 AM (1 min); 537spare Dec 25 02:55:28 AM–02:55:30 AM (1 min); 537walks Dec 25 02:55:45 AM–02:55:47 AM (1 min), exit 1.
+- 537labels Dec 25 02:55:50 AM–02:55:52 AM (1 min); 537walksB Dec 25 02:55:55 AM–02:55:59 AM (1 min); 537horizon Dec 25 02:56:03 AM–02:56:09 AM (1 min); 537signals Dec 25 02:56:09 AM–02:56:11 AM (1 min).
+- 537outside Dec 25 02:56:14 AM–02:56:18 AM (1 min); 537older Dec 25 02:56:19 AM–02:56:21 AM (1 min); 537material Dec 25 02:56:26 AM–02:56:28 AM (1 min); 537packing Dec 25 02:56:32 AM–02:56:34 AM (1 min).
+- 537spaceGuide Dec 25 02:56:37 AM–02:56:39 AM (1 min); 537bin Dec 25 02:56:45 AM–02:56:47 AM (1 min); 537deltasPlan Dec 25 02:56:53 AM–02:56:59 AM (1 min); 537coldPlan Dec 25 02:56:59 AM–02:57:01 AM (1 min).
+- 537deltasStore Dec 25 02:57:04 AM–02:57:16 AM (1 min); 537coldStore Dec 25 02:57:16 AM–02:57:19 AM (1 min); 537hardware Dec 25 02:57:22 AM–02:57:25 AM (1 min); 537client Dec 25 02:57:27 AM–02:58:45 AM (2 min).
+- 537compareRead Dec 25 02:57:32 AM–02:57:34 AM (1 min); 537rulesD Dec 25 02:57:40 AM–02:57:42 AM (1 min); 537nowA Dec 25 02:57:46 AM–02:57:48 AM (1 min); 537nowB Dec 25 02:57:55 AM–02:57:57 AM (1 min).
+- 537xrPrep Dec 25 02:58:02 AM–02:58:04 AM (1 min); 537xrDetail Dec 25 02:58:09 AM–02:58:11 AM (1 min); 537xrBuffer Dec 25 02:58:17 AM–02:58:19 AM (1 min); 537timingRead Dec 25 02:58:26 AM–02:58:28 AM (1 min).
+- 537modeRead Dec 25 02:58:35 AM–02:58:37 AM (1 min); 537frameCut Dec 25 02:58:42 AM–02:58:44 AM (1 min); 537meter Dec 25 02:58:47 AM–02:58:49 AM (1 min); 537facing Dec 25 02:58:52 AM–02:58:54 AM (1 min).
+- 537faceCheck Dec 25 02:58:56 AM–02:58:58 AM (1 min); 537tapes Dec 25 02:59:11 AM–02:59:13 AM (1 min), exit 1; 537tapesB Dec 25 02:59:17 AM–02:59:23 AM (1 min); 537deltaRead Dec 25 02:59:26 AM–02:59:28 AM (1 min).
+- 537programs Dec 25 02:59:41 AM–02:59:43 AM (1 min); 537xrGlanceAwning Dec 25 02:59:43 AM–03:20:16 AM (23 min); 537readAddenda Dec 25 02:59:49 AM–02:59:51 AM (1 min); 537gating Dec 25 02:59:54 AM–02:59:57 AM (1 min).
+- 537sourceKeys Dec 25 03:00:12 AM–03:00:14 AM (1 min); 537previousBytes Dec 25 03:00:17 AM–03:00:19 AM (1 min); 537phoneName Dec 25 03:00:23 AM–03:00:25 AM (1 min); 537rigData Dec 25 03:00:35 AM–03:00:37 AM (1 min).
+- 537pursuit Dec 25 03:01:01 AM–03:01:03 AM (1 min); 537planFinish Dec 25 03:01:40 AM–03:01:42 AM (1 min); 537rulesE Dec 25 03:01:49 AM–03:01:51 AM (1 min); 537focusRead Dec 25 03:02:14 AM–03:02:17 AM (1 min).
+- 537gripType Dec 25 03:02:25 AM–03:02:27 AM (1 min); 537auditFormat Dec 25 03:02:51 AM–03:02:55 AM (1 min); 537ledgerRead Dec 25 03:03:06 AM–03:03:08 AM (1 min); 537previewCopy Dec 25 03:03:14 AM–03:03:16 AM (1 min).
+- 537previewVerify Dec 25 03:03:23 AM–03:03:25 AM (1 min); 537previewCheck Dec 25 03:03:25 AM–03:03:27 AM (1 min); 537wordMaps Dec 25 03:03:38 AM–03:03:40 AM (1 min); 537prePlate Dec 25 03:03:52 AM–03:03:54 AM (1 min).
+- 537rulesF Dec 25 03:04:10 AM–03:04:12 AM (1 min); 537logF Dec 25 03:04:20 AM–03:04:22 AM (1 min); 537diskF Dec 25 03:04:27 AM–03:04:29 AM (1 min), exit 1; 537diskG Dec 25 03:04:32 AM–03:04:34 AM (1 min).
+- 537fileSurvey Dec 25 03:04:37 AM–03:04:39 AM (1 min); 537guardsG Dec 25 03:04:43 AM–03:04:45 AM (1 min); 537safetyMargin Dec 25 03:05:01 AM–03:05:03 AM (1 min); 537verifySource Dec 25 03:05:05 AM–03:05:07 AM (1 min).
+- 537visitSeen Dec 25 03:05:35 AM–03:05:37 AM (1 min); 537glanceH Dec 25 03:05:52 AM–03:05:54 AM (1 min); 537actualRun Dec 25 03:06:18 AM–03:06:20 AM (1 min); 537landmarksRun Dec 25 03:06:25 AM–03:06:27 AM (1 min).
+- 537dataProbe Dec 25 03:06:37 AM–03:06:40 AM (1 min); 537rulesG Dec 25 03:06:54 AM–03:06:56 AM (1 min); 537directionsG Dec 25 03:07:01 AM–03:07:03 AM (1 min); 537currentG Dec 25 03:07:05 AM–03:07:07 AM (1 min).
+- 537newChecks Dec 25 03:07:09 AM–03:07:11 AM (1 min); 537protocols Dec 25 03:07:14 AM–03:07:16 AM (1 min); 537compareG Dec 25 03:07:18 AM–03:07:20 AM (1 min); 537metadataG Dec 25 03:07:23 AM–03:07:34 AM (1 min), exit 1.
+- 537helpers Dec 25 03:07:35 AM–03:07:37 AM (1 min); 537shapeG Dec 25 03:07:40 AM–03:07:42 AM (1 min); 537docState Dec 25 03:07:45 AM–03:07:47 AM (1 min); 537details Dec 25 03:07:52 AM–03:07:54 AM (1 min).
+- 537metadataH Dec 25 03:08:25 AM–03:08:29 AM (1 min); 537sightG Dec 25 03:08:45 AM–03:08:47 AM (1 min); 537paceG Dec 25 03:08:51 AM–03:08:53 AM (1 min); 537rulesH Dec 25 03:09:35 AM–03:09:37 AM (1 min).
+- 537eyeKeysH Dec 25 03:09:59 AM–03:10:01 AM (1 min); 537turnCases Dec 25 03:10:55 AM–03:10:58 AM (1 min); 537rulesI Dec 25 03:11:41 AM–03:11:43 AM (1 min); 537receiptEarly Dec 25 03:12:37 AM–03:12:39 AM (1 min).
+- 537actualSneak Dec 25 03:12:42 AM–03:12:44 AM (1 min); 537metadataI Dec 25 03:12:52 AM–03:12:56 AM (1 min), exit 1; 537metadataJ Dec 25 03:13:01 AM–03:13:07 AM (1 min); 537cues Dec 25 03:13:44 AM–03:13:46 AM (1 min).
+- 537viewState Dec 25 03:13:53 AM–03:13:55 AM (1 min); 537rulesJ Dec 25 03:14:22 AM–03:14:25 AM (1 min); 537letGo Dec 25 03:14:48 AM–03:14:54 AM (1 min); 537cueLayers Dec 25 03:15:23 AM–03:15:25 AM (1 min).
+- 537captions Dec 25 03:15:46 AM–03:15:52 AM (1 min); 537rulesK Dec 25 03:18:58 AM–03:19:01 AM (1 min); 537actualShort Dec 25 03:20:19 AM–03:20:21 AM (1 min); 537travel Dec 25 03:20:21 AM–03:20:27 AM (2 min).
+- 537restore Dec 25 03:20:27 AM–03:20:35 AM (1 min); 537checked Dec 25 03:20:36 AM–03:20:58 AM (3 min); 537challenge Dec 25 03:21:01 AM–03:21:22 AM (2 min); 537oldRoute Dec 25 03:21:22 AM–03:21:55 AM (2 min).
+- 537platesFinal Dec 25 03:21:58 AM–03:22:08 AM (1 min); 537readFinal Dec 25 03:22:09 AM–03:22:19 AM (1 min); 537rows Dec 25 03:22:19 AM–03:22:29 AM (1 min); 537inspect Dec 25 03:22:30 AM–03:22:42 AM (1 min).
+- 537copy Dec 25 03:22:42 AM–03:22:54 AM (1 min); 537stageJpg Dec 25 03:22:54 AM–03:23:05 AM (1 min); 537rulesL Dec 25 03:23:07 AM–03:23:09 AM (1 min); 537sent Dec 25 03:23:27 AM–03:23:37 AM (1 min).
+- 537reviewed Dec 25 03:23:41 AM–03:23:43 AM (1 min); 537draft Dec 25 03:23:45 AM–03:23:47 AM (1 min); 537seal Dec 25 03:23:51 AM–03:24:07 AM (2 min); 537markStatus Dec 25 03:24:10 AM–03:24:12 AM (1 min).
+- MEASURED: one stock Playwright start followed by three seed 9 starts in one XR job. No active renderer. Nonzero exits through the clock tick: 537walks (1), 537tapes (1), 537diskF (1), 537metadataG (1), 537metadataI (1). See jobs537.log for the remaining closeout, commit and push. No speed claim for hardware.
 
 - Dec 25, job 536, Mountain Time. MEASURED: 62 timed starts through 536markStatus. Paired by ID in jobs536.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,108,952 KiB. Exit 0 unless shown. Only one local renderer at a time.
 - 536rules Dec 25 02:21:13 AM–02:21:15 AM (1 min); 536prior Dec 25 02:21:15 AM–02:21:21 AM (1 min); 536inventory Dec 25 02:21:44 AM–02:21:46 AM (1 min); 536references Dec 25 02:22:19 AM–02:22:21 AM (1 min).
@@ -13232,6 +13295,8 @@ The Quest playtest is approved. The first public address still needs its name. L
 
 ## Running agents
 
+- Dec 25, job 537. Lead only. No helpers, model change or effort change.
+
 - Dec 25, job 536. Lead only. No helper, model change or effort change.
 
 - Dec 25, job 535. Lead only. No helpers, model change or effort change.
@@ -14019,6 +14084,9 @@ The Quest playtest is approved. The first public address still needs its name. L
 none
 
 ## QA results
+
+- Dec 25, job 537. MEASURED in software: [three visits](mail/lead-1155-awning.md#repeat-the-check) from the title. 1,620 packets including the catch, 55,068 body steps, 3,674 rule checks, 76 stereo samples and 457 paired image layers. Each kept the original 305 packets, 485 rule checks and all three common live pictures through 121 s. Repeated the four original routes with matching results. Refused 51 deliberate errors including a reversed entry cue in each visit and a changed pixel in each eye of six different layers.
+- MEASURED: guard hidden at 130.25 s on the sprint and 148.5 s on the quiet approach. [Both guards](mail/lead-1155-awning.md#what-the-guard-could-see) stayed in cover to 307 s. At 303.5 s the Statue changed 5,106 / 5,143 pixels in the left / right eye from inside. Outside, the head was behind both eyes. Only the shorter slide brought a hunt at 303.25 s and a catch at 303.75 s. The phone broke at 269.5 s on all three runs. The lifted tablet showed the Staff room at 271 s.
 
 - Dec 25, job 536. MEASURED: [four matched routes](mail/lead-1154-gable.md#four-visits). 26,689 body steps, 1,116 trial packets, 1,090 matched through contact or the free endpoint. Caught at 94.25, 112 and 117.5 s. Free outside at 121 s with the tablet down. All three cuts at tick 85. All 314 protected layers from 66 stereo views matched exactly. Five additional samples in the last lunge. Refused 24 altered observations, including a one-pixel change in each eye's reference.
 - MEASURED: at 12 and 22 the oak blocked all 36,274 original projected head rays. At 12, 15, 22 and 25 in C, the head fit in both views in front of the oak. 922,175 of 936,327 front head samples met the difference test. At 32 the back of the head touched the oak and the image ran off the edges. At 38 it fit again. At 42 and 84 the images matched the installed close-up.
@@ -15616,6 +15684,10 @@ none
 - Dec 18, 298nightread. MEASURED from Night 168's two saved office records, not a fresh run on this machine. Original 79/101 checks; same game as the accepted Z binding 106/106. Paired 67 segments by name, key state, steps and intended pace. In 20 the original walked and the candidate sneaked, including a quick tap released before the sampled step; 47 had unchanged pace and distance. Displacement agreed within 0.00005 m in the rounded records with actual steps at BODY_HZ and config/rules.json player speeds. On both versions 20/20 help panels in view; wording changed only from Ctrl to Z for sneak, no height change. Candidate title rectangles 48/48 without overlap, overflow, too-small type or short buttons; five Film hashes match e3b5d9af. Saved build, smoke, titlefit, determinism, balance and alive logs end in exit 0. No new game integration, extra route or claim of a physical keyboard test.
 
 ## Failed QA items
+
+- Dec 25, job 537. MEASURED: [outside the tent](mail/lead-1155-awning.md#what-the-guard-could-see), the Statue came from behind. At catch ticks 12 and 22 its head projected into both views but the model changed no pixels. It showed in both eyes at tick 42. UNKNOWN: the cause and exact first visible tick. The “get out” prompt inside the tent covered none of the Statue at 303.5 s.
+- Dec 25, job 537. MEASURED: the box warning crossed both eye boundaries at the turn. The [short slide](mail/lead-1155-awning.md#two-millimetres) did not count as entry. The guard waited outside and was caught. This control did not receive a second grip. No change to the required travel or to the game.
+- MEASURED: walks reused an earlier aisle label. tapes omitted the return pose split at 7741. Corrected both before recording. diskF queried a folder before its first visit was saved. metadataG omitted the event callback time. metadataI compared unequal sample sets because 8971 is specific to the quiet entry. Confirmed that extra frame and all 11 shared times in metadataJ. Checked the saved metadata with the actual witness times, then both eyes against the recording and separate replay.
 
 - Dec 25, job 536. MEASURED: A exceeded the original peak one-tick travel. B also crossed the wood with one hand and arm. C still crossed it from tick 32, pulled back and lost skin samples in a separate level-looking projection. None installed. Kept the failures in [the test report](mail/lead-1154-gable.md).
 - MEASURED: shellA confused the step ending at 41 with the pose at 41. Checked the previous interval separately. pairedAgain caught 21 versus 18 offscreen draws at 6. scanAgain lacked a recording path. Rechecked from the right file, constrained the difference and the stationary hand history at 42, then verified all four runs. No altered protected pixels accepted.
@@ -17264,7 +17336,11 @@ none
 
 - Dec 25, 2:49:42 AM MT, status 446. MEASURED: The Statue came into view sooner in both eyes, but its head crossed the oak and pulled back before the close-up. I kept the test and left the playable game unchanged. Attached 1429–1431 and the earlier silent Preview 06 with flashes at 13–14.5 s. Phase 2 at 16/17. Sculpture court 4/10, only scored unit of 30. Quality paused at 3.038/36 hours, 32.962 left. Finish estimate UNKNOWN. ElevenLabs 0/0. No decision needed. Next: get from the locked box to usable cover. Build keeps running.
 
+- Dec 25, 3:24:11 AM MT, status 447. MEASURED: The sprint and the quiet approach both got the guard inside the campaign tent. Stopping the hand 2 mm earlier left the guard outside. The Statue caught that guard at 303.75 s. Attached 1432–1434 and the earlier silent Preview 06 with flashes at 13–14.5 s. Phase 2 at 16/17. Sculpture court 4/10, only scored unit of 30. Quality paused at 3.038/36 hours, 32.962 left. Finish estimate UNKNOWN. ElevenLabs 0/0. No decision. Next: leave the tent and try the phone. Build keeps running.
+
 ## Push log
+
+- Dec 25, job 537. MEASURED: previous records dd76e82a53813747d28ac20b0f6f49b39eec8e71, game 4a128e21253be3205c42fae4946b4c9348798b98. Records 478 covers eight awning test modules, five shared test modules, three JPGs, play guide, requests, report, clock and both progress files. No runtime changes. Verify rec478.base, rec478.tree, rec478.paths, rec478.pushed and checks537-push.out for the push.
 
 - Dec 25, job 536. MEASURED: previous records 2c6dd8a59741c8d03475a3bab33a7db95c913e4d, game 4a128e21253be3205c42fae4946b4c9348798b98. Records 477 covers ten gable test modules, two shared test modules, three JPGs, play guide, requests, report, clock and both progress files. No runtime change. Verify rec477.base, rec477.tree, rec477.paths, rec477.pushed and checks536-push.out for the push.
 
@@ -19103,3 +19179,7 @@ none
 - Dec 25, job 536, lead 1154, status 446. First monitored job Dec 25, 2:21:13 AM MT. Tick 2:49:42 AM MT. MEASURED: approved 23/23, reread through 3528. [R689](mail/lead-1154-gable.md) finished. Rejected all three alternate approaches. Installed game unchanged. No new instruction, decision needed, phase end, review, quality restart or stop.
 - Next job 537, lead 1155, records 478, status 447, first unused picture 1432. Check approvals, addenda, records, locks, space and GitHub. 62 monitored starts through 536markStatus plus closeouts and later rereads. Preserve out/work/ready536.qa 1a041e0c14f8ff167e5f9b0d65cbfb247c6cd292be9b065e8b7d319aec63207e, jobs536.log, rec477.base, rec477.tree, rec477.paths, rec477.pushed, gable536, crossing535, proof446, send446, preview446.json, trial536.*, paper536 and all recovery scripts and previous proofs. Keep the earlier controls including sill534, skylip533 and diorama532. No editing linked files, repeat of the refused GPU call, Runpod or staging unrelated paths.
 - Next: [R690](mail/lead-1154-gable.md#the-next-run). R690: Continue the tablet-down escape on seed 9 from step 7261 at 121 s. The motion sensor is fixed and the guard is outside the padlocked sentry box. Use the sticks to reach an available hiding spot and try the grip by hand. Compare a sprint with a quieter approach, keeping a catch if one happens. Verify the original route first, then record what reaches both eyes and the next alert or pursuit. No teleport, unlocked box, free escape or change to the rules. Use the installed [route](../tools/lib/crossing-route.mjs), [play check](../tools/lib/crossing-play.mjs), [four recordings](../tools/lib/crossing-run.mjs) and [cloud policy](addenda/03-cloud-only.md). Do not start from the rejected animation. Keep quality paused.
+
+- Dec 25, job 537, lead 1155, status 447. First monitored job Dec 25, 2:50:53 AM MT. Tick 3:24:11 AM MT. MEASURED: approved 23/23, reread through 3540. [R690](mail/lead-1155-awning.md) finished. Two successful tent entries and a catch outside. No new instruction, decision, phase end, review, quality restart or stop.
+- Next job 538, lead 1156, records 479, status 448, first unused picture 1435. Check approvals, addenda, records, locks, space and GitHub. 140 monitored starts through 537markStatus plus closeouts and later rereads. Preserve out/work/ready537.qa f6c9e259bd3d12fce1816a0820830e4c6265c54b84fdf91043839040b4b9acc0, jobs537.log, rec478.base, rec478.tree, rec478.paths, rec478.pushed, awning537, proof447, send447, preview447.json, retired537.xz, recovery scripts and all previous proofs. Keep the shared recordings, especially crossing535, sill534, skylip533, diorama532 and gable536. No editing linked files, repeat of the refused GPU request, Runpod or unrelated files staged.
+- Next: [R691](mail/lead-1155-awning.md#the-next-run). R691: Follow the Staff room phone alert on seed 9. Replay the successful sprint to the campaign tent through step 16306 at 271.75 s, when the tablet is down again. Use the left grip to leave. Compare going now with waiting for the Statue to pass. Use the sticks, try the phone by hand if reached and keep any catch. Record both eyes, the alert and the outcome. No teleport, extra protection, forced turn or change to the rules. Use the installed [stick and grip route](../tools/lib/awning-route.mjs), [physical replay](../tools/lib/awning-play.mjs), [three recordings](../tools/lib/awning-run.mjs), [comparison](../tools/lib/awning-check.mjs) and [cloud policy](addenda/03-cloud-only.md). Keep quality paused.
