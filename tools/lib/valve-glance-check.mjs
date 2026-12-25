@@ -53,7 +53,7 @@ export function observe(v,p,expected={game,manifest}){
     }
     if(caught){
       const delay=age??(p.chase||p.watchRail?p.catchDelay:2);
-      const statue=p.glass&&p.mode==='short'||p.portico&&p.enemy===0;
+      const statue=p.glass&&p.mode==='short'||p.portico&&p.enemy===0||p.diorama;
       const id=p.lattice?1:statue?0:2,who=['statue','lamp','listener'][id];
       eq([r.catch.steps,r.catch.who,r.caught.who,r.result.caughtBy,k-step],[delay,id,who,who,delay],at+' contact');
       if(tail<0)eq(hit,{i,clock:r.clock,step,phase:r.phase,t:r.t,result:r.result,catch:r.catch},at+' report');
@@ -80,7 +80,7 @@ export function observe(v,p,expected={game,manifest}){
         want.push(...p.study.extra);
       }
       want.push('again');
-    }else if(!caught||p.glass||p.portico||p.lattice){
+    }else if(!caught||p.glass||p.portico||p.lattice||p.diorama){
       want.push('held');
       if(!p.rail)want.push('enemy','rim');
       if(s.draw.board){
@@ -117,6 +117,13 @@ export function observe(v,p,expected={game,manifest}){
           }
         }
       }
+      if(p.diorama){
+        eq([s.actor,s.head.length,s.draw.drawn,p.enemy],[0,2,false,0],at);
+        assert(s.parts>0,at);
+        want.push('pursuer');
+        if(s.draw.board)want.push('barePursuer');
+        if(p.slots.includes(step))want.push('slot','slotPursuer');
+      }
       if(p.lattice){
         eq([s.actor,s.head.length,s.source.bulb],[1,2,s.source.light],at);
         assert(s.parts>0&&s.source.bulb.length===3&&s.source.bulb.every(Number.isFinite),at);
@@ -138,7 +145,7 @@ export function observe(v,p,expected={game,manifest}){
       }
       originals.set(f.mode,f);
     }
-    if(!caught||p.chase||p.glass||p.portico||p.lattice){
+    if(!caught||p.chase||p.glass||p.portico||p.lattice||p.diorama){
       eq(s.frames[1].gl,s.frames.at(-1).gl,at);
       eq(s.frames.at(-1).copy,s.frames[1].copy??'held',at);
     }

@@ -53,6 +53,13 @@ export function gallery(api,plan,expected){
   assert(Number.isSafeInteger(expected)&&expected>0);
   return playAtDoor(api,plan,expected,'H20');
 }
+// R685. The keeper's door is a take, not a hinged pull. Include the
+// unrounded tracked position so a lean cannot pass as a stick step.
+export function wolves(api,plan){
+  assert(Number.isSafeInteger(plan.seed)&&plan.seed>0);
+  eq([plan.next,plan.third,plan.fourth],[undefined,undefined,undefined]);
+  return playAtDoor(api,plan,plan.seed,'H16');
+}
 // R671. Pin the second door as well as the first. Neither of the
 // original H9 and H20 tests can admit a different hiding spot.
 export function plant(api,plan){
@@ -104,7 +111,8 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
     const fourth=locker&&plan.fourth&&body.hides.find(o=>o.code===plan.fourth);
     if(locker&&plan.fourth)eq([fourth.i,fourth.kind,fourth.x,fourth.z,fourth.node],[16,'shut',46.8,29.3,5603]);
     const expectedDoor=()=>fourth&&b.steps>36259?fourth:third&&b.steps>plan.labels.secondScreen?third:gap&&b.steps>plan.labels.letGo?gap:h;
-    eq([h.i,h.kind,h.eye,h.x,h.z,h.node],coverCode==='H20'?
+    const wolf=coverCode==='H16';
+    eq([h.i,h.kind,h.eye,h.x,h.z,h.node],wolf?[15,'among',1.62,38.6,14,2742]:coverCode==='H20'?
       [19,'shut',1.62,59.2,32.2,6474]:[8,'under',1,32.3,10.55,2121]);
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
     const changes=[],beats=[],frames=[],uses=[],steps=[],events=[],offers=[];
@@ -135,7 +143,8 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
           });
           beats.push(clean({step:b.steps,rule:night.step,t,phase:b.phase,guard:[b.x,b.z],
             hidden:P.hidden,entering:P.entering,actors,events:told,sounds,input:s.inputs.at(-1),
-            open:night.hideOpen[h.i],noise:night.sounds,guardNode:P.node}));
+            open:night.hideOpen[h.i],noise:night.sounds,guardNode:P.node,
+            ...(wolf?{pace:P.mode,lit:night.playerLit(),freeze:night.C[0].lit,exit:P.exiting}:null)}));
           for(const e of told)events.push({step:b.steps,t,...e});
         });
       }
@@ -164,7 +173,8 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
       const {cur,pulses,last,near,bar,inner,panel}=way.state();
       frames.push(clean({i,label:timeline[i].label,k:b.steps,t:session.night.t,phase:b.phase,x:b.x,z:b.z,
         yaw:b.yaw,pitch:b.pitch,pace:b.pace,torch:b.torch,tablet:b.tablet,focus:b.focus?.o?.code,
-        prompt:b.prompt,cur,pulses,last,near,bar,inner,panel}));
+        prompt:b.prompt,cur,pulses,last,near,bar,inner,panel,
+        ...(wolf?{tracked:[hs.hx,hs.eye,hs.hz],lean:hs.lean,dark:hs.dark,wish:wish.pace}:null)}));
       if(!session.over)eq(b.steps,timeline[i].k);
       if(session.over)break;
     }

@@ -12956,3 +12956,11 @@ For a control, [hold the beam and hide instead](#try-the-last-crossing-in-vr). A
 On [the sprint from the case](#try-the-last-crossing-in-vr), keep the headset level and the tablet down. Leave the flashlight off. Watch where the long hand beside the suit goes as the Statue catches you. The first flash is part of the catch. It does not mean you switched on the flashlight. Follow both arms through the dark interval, then look at where the head meets the top of the view when the light returns.
 
 The [three comparisons](kit/mail/lead-1149-wrist.md#pictures) show the game and an arm test from the same run. The arm test is not a game setting. Check the first flash and the next game step separately: a change that just delays the jump by one step is not a fix. The [repeat instructions](kit/mail/lead-1149-wrist.md#repeat-the-check) also cover the low roof, the Armour hall and the alternate route to dawn.
+
+### Hiding behind the wolf diorama glass
+
+Use the [Great Hall route](kit/mail/lead-1150-diorama.md#repeat-the-check) for the exact timing. Start a night in the Security office with the flashlight in your right hand. Walk through the Lobby into the Great Hall. Turn on the flashlight, wait for the Statue to patrol, then click the left stick to sprint past the displays. Switch off the light before you round the end of the wolf case. Turn left toward its narrow keeper door.
+
+Look down at the pull. Squeeze the left grip once and let go. You do not have to swing this door. Watch through the glass as the Statue searches, leaves and walks back along the case. Keep the tablet lowered and the light off. Try holding the stick forward on a second run. That is different from leaning toward the glass: the stick asks for a step, but only the lean moves your view while you are hidden.
+
+Wait for the return pass to clear. Squeeze the left grip again at the inside edge, release it and walk into the hall. Compare [the two catches](kit/mail/lead-1150-diorama.md#two-ways-to-get-caught): leave during the search and the Statue can catch you outside. Start the sprint a little later and it can see you get in. Holding still will not save you then. The times in the check are specific to this route, not a countdown on every night.
