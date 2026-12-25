@@ -342,6 +342,7 @@ export const XR = {
     byBand: true,      // false: the opening is the `wide` and `tall` above whatever the rules say, as it was before xr-23. For a before-and-after
                        // picture only (tools/xrhides.mjs --slot sets it on its own page); a player's night never has it false
     soft: 0.05,        // m: round the opening the black comes in over this
+    over: { H16: { edge: 0.5 } },  // m above the entry eye. The wolf diorama has tall glass; the old lining cut across the Statue on its return.
     under: { H12: { edge: 0.3, soft: 0.025 } },   // (R635, the lead, Dec 23) by the map's code of the spot: there, and at no other spot, the opening's clear part
                        // reaches down to `edge` m under the level of the eyes (never less far than the band gives: 0.246 m), and the black comes in under it over
                        // `soft` m (never over more than the band gives: 0.046 m). The prompt hangs under the end of that soft edge as before (words.js): its board's
