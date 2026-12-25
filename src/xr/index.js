@@ -381,7 +381,12 @@ export function installXR(o) {
       // Only the open case's own line. Reuse both eye transforms when a tablet is visible.
       const caseView = ownLine && faultLine && aboutNow === 'J7'
         ? G.tablet.group.visible ? dock : promptEyes(renderer.xr.getCamera().cameras) : null;
-      words.frame({ caseView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
+      // R687: only this hiding place's own exit prompt, never a notice or a moving tablet.
+      const sill = spot && XR.words.sill?.[spot.code] && gb.state.phase === 'hidden' && hide.state.on &&
+        !wish.panel.on && !gb.state.tablet && !G.tablet.group.visible && !w.said &&
+        w.prompt && w.prompt === gb.state.prompt && way.atEdge(spot.code)
+        ? { shape: XR.words.sill[spot.code], eyes: promptEyes(renderer.xr.getCamera().cameras) } : null;
+      words.frame({ sill, caseView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }
