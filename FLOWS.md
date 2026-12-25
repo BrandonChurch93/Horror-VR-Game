@@ -12922,3 +12922,13 @@ In Antiquities, hold the key with the left grip. Tap X with that thumb while tur
 Watch the small signal at the case as the tablet moves. The tablet can pass in front of the larger warning while the small signal is still visible. Finish the turn, open the glove and look for green. Check the repair list again. A clear list does not mean the night is over.
 
 For the [matched test](kit/mail/lead-1145-clearance.md), start both versions from the title. Use the same head and wrist motion, flashlight, controller presses and feed. Check [both eyes](tools/lib/clearance-check.mjs) against the same picture with the words removed. Then leave the tablet down during this repair on two separate nights. Start from the title each time and follow [the sprint and the route to cover](#from-the-repaired-case-to-dawn). Compare [the two endings](tools/lib/clearance-ends.mjs) with their own earlier recordings, not with each other.
+
+### Checking the installed case fix and both endings
+
+On the [same two presses](#checking-camera-2-without-letting-go-of-the-key), watch button 1 with the right eye as the tablet rises and again as it starts to drop. Then check both eyes with one second left. The key instruction should stay below the tablet, with the same size letters. A brief loss of the broad red warning behind the tablet is a different problem. Look for the small light at the case.
+
+Keep your grip through the last half second as the tablet leaves view. Finish the turn, release the key and check for green. The next look at Camera 2 should show an empty repair list. Lower the tablet before turning toward the Statue.
+
+Try [both endings](#from-the-repaired-case-to-dawn) on separate runs. Leave the tablet down during the repair on these runs. On the sprint, look for the Statue on the last stride, during the flashlight flicker and again before the cut to black. On the slower route, keep the Statue in the beam while backing toward the upright sarcophagus, pull the edge with the left grip, switch off the beam as you slip inside and wait for dawn. On either route, check the report at the title before pulling the trigger to start the next night.
+
+The [installation record](kit/mail/lead-1146-keyway.md) separates the tablet check from the two endings. To verify the installed code at this revision with Git history and dependencies present, run `node tools/lib/keyway-build.mjs rebuild`. It checks the three XR files and both production builds. It does not open a headset or play a night.
