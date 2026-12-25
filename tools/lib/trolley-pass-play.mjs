@@ -95,6 +95,19 @@ export function homeward(api,plan){
     [38626,'441e7f3a8e2292cdf4fa455874771ed10299faaaf99dc328084d18a6b275e3f0']);
   return playAtDoor(api,plan,9,'H16','H12','staff',true,true);
 }
+// R707. Do not relax homeward's pin for the successful repair. This is
+// a separate pair of tapes with a single early release, not a state edit.
+export function unlatched(api,plan){
+  const stay=plan.fifth===undefined;
+  eq([plan.seed,plan.cover,plan.next,plan.third,plan.fourth,plan.fifth],
+    [9,'H16','H12','H6','H19',stay?undefined:'H22']);
+  eq([plan.timeline[947],plan.rows[947].left.buttons[1],plan.rows.length],
+    [{i:947,k:31681,label:'twistLatch12'},0,stay?1188:1435]);
+  eq(hash(plan.rows),stay?'205ddf4d56aa744daeb1b472b3e30ebe28f61fef1b3fbd377b6f1c1faca436f2':
+    'd2b06a30cecd2e49c31faa8c80d57975060ab62e7cec099637ce44a867b2e4fe');
+  eq(plan.commands,hash(plan.rows));
+  return playAtDoor(api,plan,9,'H16','H12','staff',true,!stay);
+}
 // R671. Pin the second door as well as the first. Neither of the
 // original H9 and H20 tests can admit a different hiding spot.
 export function plant(api,plan){
