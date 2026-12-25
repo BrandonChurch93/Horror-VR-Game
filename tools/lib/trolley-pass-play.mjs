@@ -68,6 +68,14 @@ export function campaign(api,plan){
   eq(hash(plan.rows.slice(0,305)),'202b9922d4841cbb75283f2bbe3d031b658c3f19c91240be967ca84a82d6503a');
   return playAtDoor(api,plan,9,'H16','H12');
 }
+// R693. The first two doors and the entire quicker phone repair are
+// prerequisites. Never select a hide based on what the player reached.
+export function staff(api,plan){
+  eq([plan.seed,plan.cover,plan.next,plan.third,plan.fourth,plan.labels.receiver16,plan.timeline[590].k],
+     [9,'H16','H12','H6',undefined,17806,17806]);
+  eq(hash(plan.rows.slice(0,591)),'6aebaef9c0013c6094517beca603a10a1c878eabee24cd85543b4a1623f162e6');
+  return playAtDoor(api,plan,9,'H16','H12','staff');
+}
 // R671. Pin the second door as well as the first. Neither of the
 // original H9 and H20 tests can admit a different hiding spot.
 export function plant(api,plan){
@@ -117,10 +125,12 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false){
     if(tent)eq([gap.i,gap.kind,gap.x,gap.z,gap.node],[11,'soft',14.6,28,5550]);
     else if(gap)eq([gap.i,gap.kind,gap.x,gap.z,gap.node],[6,'soft',53.6,1.5,679]);
     const third=locker&&body.hides.find(o=>o.code===plan.third);
-    if(locker)eq([third.i,third.kind,third.x,third.z,third.node],[21,'shut',21.2,39.5,7832]);
+    if(locker==='staff')eq([third.i,third.kind,third.x,third.z,third.ex,third.ez,third.node],[5,'shut',49.2,.55,49.2,1.45,170]);
+    else if(locker)eq([third.i,third.kind,third.x,third.z,third.node],[21,'shut',21.2,39.5,7832]);
     const fourth=locker&&plan.fourth&&body.hides.find(o=>o.code===plan.fourth);
     if(locker&&plan.fourth)eq([fourth.i,fourth.kind,fourth.x,fourth.z,fourth.node],[16,'shut',46.8,29.3,5603]);
-    const expectedDoor=()=>fourth&&b.steps>36259?fourth:third&&b.steps>plan.labels.secondScreen?third:
+    const secondStop=locker==='staff'?17806:plan.labels.secondScreen;
+    const expectedDoor=()=>fourth&&b.steps>36259?fourth:third&&b.steps>secondStop?third:
       gap&&b.steps>(tent?7261:plan.labels.letGo)?gap:h;
     const wolf=coverCode==='H16';
     eq([h.i,h.kind,h.eye,h.x,h.z,h.node],wolf?[15,'among',1.62,38.6,14,2742]:coverCode==='H20'?

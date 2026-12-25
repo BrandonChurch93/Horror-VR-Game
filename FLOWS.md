@@ -13020,3 +13020,11 @@ On seed 9, take the [immediate left-hand exit](#leaving-the-campaign-tent-for-th
 Run straight through the door. Sidestep left around the table, then run forward to the phone. Centre the left stick, turn left to face the wall and walk the last step. Squeeze the receiver with the left glove and tilt it up. Wait for the green signal before letting go. A countdown of 0.3 s still means the repair is open.
 
 For the [two sight lines](kit/mail/lead-1157-switchback.md#what-the-guard-could-see), press X to check Camera 1. Stay facing the phone on the first run. On the second, turn a quarter turn left with the right stick while the tablet is up. Press X again to lower it. Compare the aisle and the last view before the catch. Clearing the repair list does not stop a hunt.
+
+## Running to the Staff locker after the phone repair
+
+On seed 9, follow the [running route to the phone](#reaching-the-phone-without-stopping-at-every-turn). Let go of the receiver as soon as the light goes green. Leave the flashlight off. Click the left stick to sprint back from the wall. As you turn right a quarter turn, move the left stick from back to right so you keep running along the wall. Angle a little forward to reach the locker.
+
+Centre both sticks. Look down and close the left glove on the free edge of the locker door. Pull it toward you along its arc, just past 20 cm, then release. Keep the tablet down and look through the opening. Check whether the Lamplighter is passing by or hunting you.
+
+For the [second run](kit/mail/lead-1158-bolt.md#the-second-run), start again on seed 9. After green, stay at the phone, press X to check Camera 1 for a second, then press X again. Make the same turn, sprint and pull. Watch what happens between the door opening and the guard getting all the way inside.

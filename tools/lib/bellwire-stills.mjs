@@ -66,7 +66,10 @@ export async function compose(op,recording,dest,load,spec,windows,verify){
       const [{s,r,b}]=selected,f=s.frames[0],warm=r.phase==='caught';
       eq([v.card,v.summary,v.eye,r.views,r.i,r.game.steps,r.catch?.steps??0],
         [renderer,current,eye,2,s.index,step,age]);
-      const lcd=windows.some(([start,end])=>step>=start&&step<end);
+      // The same rule step can be a raised tablet in one visit and a
+      // grip on a locker in another. Use that visit's own button edges.
+      const periods=Array.isArray(windows)?windows:windows[id];
+      const lcd=periods.some(([start,end])=>step>=start&&step<end);
       eq([r.game.tablet,s.draw.drawn,r.veil.dark,!!r.caught?.black],[lcd,lcd,0,false]);
       eq(right,r.t+' s');
       verify({id,step,age,lcd,warm,s,r,b});

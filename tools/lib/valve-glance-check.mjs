@@ -132,6 +132,8 @@ export function observe(v,p,expected={game,manifest}){
             if(p.receiver.includes(step))want.push('noPhone','noGloves');
             if(p.lantern!==null&&step>=p.lantern){
               want.push('noLamp');
+              if(p.hinges?.includes(step))want.push('noEdge','noDoor','noHands');
+              if(p.openings?.includes(step))want.push('through','throughLamp');
               if(s.draw.board)want.push('bareLamp');
               if(p.compareLCD&&s.draw.drawn)want.push('clearLamp');
             }

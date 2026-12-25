@@ -35,15 +35,17 @@ export function difference(a,b,e){
 // Project the second of the four rows using the actual eye and LCD
 // matrices. Count the tablet's contribution and any prompt on that
 // row separately. None of this establishes human readability.
-export function strip({s:{draw:d},b},e,lowering=false){
+export function strip({s:{draw:d},b,offscreenStripSubmitted=false},e,lowering=false){
   const eye=d.eyes[e];
   eq(eye.vp,[e*n,0,n,n]);
   const {inside,box:[l,t,r,h],worst}=plane(eye,d.faces.strip,n);
   // During lowering the tile bar can still be drawn after the entire
-  // text strip has passed below the viewport. Verify both the projection
-  // and the missing draw call. Never waive the raised-screen checks.
+  // text strip has passed below the viewport. A submitted quad can
+  // already be fully clipped before the renderer culls it. Check the
+  // expected draw count separately from the visible samples.
   const gone=lowering&&t>=n;
-  eq(d.calls.filter(([k,j])=>k==='strip'&&j===e).length,gone?0:1);
+  if(offscreenStripSubmitted)assert(gone);
+  eq(d.calls.filter(([k,j])=>k==='strip'&&j===e).length,gone&&!offscreenStripSubmitted?0:1);
   let samples=0,changed=0,overlap=0,peak=0,lit=0;
   const lines=new Set();
   for(let y=Math.max(0,Math.floor(t));y<Math.min(n,Math.ceil(h));y++){

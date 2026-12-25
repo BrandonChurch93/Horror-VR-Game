@@ -8,7 +8,14 @@ import {order,route,receiver,isolate,prefix,count,last} from './switchback-route
 import {hash,sha} from './listener-walk.mjs';
 const eq=assert.deepStrictEqual;
 export function schedule(mode){
-  const tape=route(mode),a=phoneRecording(tape,receiver,16966);
+  const tape=route(mode);
+  eq(tape.last,last);
+  return observeSignal(tape,receiver,true);
+}
+// Later visits can continue after the same green signal. Keep the
+// R692 observer and its exact program identity for both old visits.
+export function observeSignal(tape,tips,caught){
+  const a=phoneRecording(tape,tips,16966,caught);
   let code=a.code;
   const once=(x,y)=>{eq(code.split(x).length,2,x);code=code.replace(x,()=>y);};
   once("if(draw.board)list.push('bareLamp');",`if(draw.board)list.push('bareLamp');
@@ -31,7 +38,7 @@ export function schedule(mode){
           if(mode==='noFlap'||mode==='noPhone'){`);
   assert(!/\.(put|stand|place|setSource|startNight|setPose|carry|feedAgain|lightOut|hideEye|handsOut)\(/.test(code));
   new Function('return '+code);
-  eq([a.commands,hash(a.rows.slice(0,count)),a.last],[tape.commands,prefix,last]);
+  eq([a.commands,hash(a.rows.slice(0,count)),a.last],[tape.commands,prefix,tape.last]);
   return {...a,code,program:sha(code),compareLCD:true};
 }
 export function plans(){

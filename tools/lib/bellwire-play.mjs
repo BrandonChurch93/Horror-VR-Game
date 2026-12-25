@@ -20,8 +20,13 @@ export async function play(api,p){
 // A later route may finish the repair. Sample the same physical mesh
 // after completion, including its return to the hook.
 export async function replayPhone(api,p,start,done=Infinity){
+  return observePhone(api,p,start,done,campaign);
+}
+// Keep the R691/692 entry point specific to the tent. Longer walks
+// supply their own checked observer without replacing the prop.
+export async function observePhone(api,p,start,done,walk){
   const props=await mount(api,['phone_handset']),receiver=[];
-  const night=campaign({...api,makeFix(o){
+  const night=walk({...api,makeFix(o){
     o.scene.add(props);
     const f=api.makeFix(o),{game}=o;
     return {...f,frame(a){
