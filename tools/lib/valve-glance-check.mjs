@@ -128,6 +128,14 @@ export function observe(v,p,expected={game,manifest}){
         want.push('pursuer');
         if(s.draw.board)want.push('barePursuer');
         if(p.slots.includes(step))want.push('slot','slotPursuer');
+        if(p.parting){
+          if(p.parting.includes(step)){
+            eq([r.hide.i,r.edge.code,r.edge.mode,s.hands],[18,'H19','out',2],at);
+            want.push('noInner','noGloves');
+            if(s.draw.board)want.push('bareInner','bareGloves');
+          }
+          if(r.veil.dark>.001&&!r.caught?.black)want.push('unveiled','unveiledPursuer');
+        }
         if(p.crossing){
           if(s.draw.drawn)want.push('clearPursuer');
           if(p.caps.includes(step))want.push('noKeys','noGloves');

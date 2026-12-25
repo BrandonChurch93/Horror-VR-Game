@@ -617,3 +617,11 @@ MEASURED in software Quest 3 emulation on the [tested version](https://github.co
 Follow the [player route](FLOWS.md#checking-the-gallery-grip-as-the-tablet-moves). See [the matched cameras](kit/mail/lead-1164-aperture.md#matched-cameras), [both hands](kit/mail/lead-1164-aperture.md#leaving-by-hand) and [both eyes](kit/mail/lead-1164-aperture.md#pictures). No new public deployment or physical headset test.
 
 R700: Continue the quiet gallery night after the tablet drops. Try leaving the curtain by hand with the Statue still approaching and again after it passes. Keep the slide, stick route and player view matched. Check what both eyes see at the grip, the first free steps and the closest approach. Keep the real controls and report any catch, including one during the fade. Do not move the guard or the Statue to stage a result.
+
+## Job 547: the Statue at the gallery curtain
+
+MEASURED in software Quest 3 emulation on the [tested version](https://github.com/BrandonChurch93/Horror-VR-Game/commit/933167144a3909b6841ef2a3b845c1bd70e465ed). The Statue caught the guard on the first step out at 632.25 s, while the view was almost black. Leaving four seconds later allowed a six-metre sprint, but the Statue caught the guard from behind one second after stopping. After five more seconds in hiding, the guard was still free one second after the same sprint. That is the end of the comparison, not dawn.
+
+Follow the [player route](FLOWS.md#slipping-past-the-statue-in-paintings). See [the first contact](kit/mail/lead-1165-parting.md#the-first-catch-under-the-exit-fade), [the separate catch from behind](kit/mail/lead-1165-parting.md#what-the-guard-sees) and [both eyes](kit/mail/lead-1165-parting.md#pictures). No game change, public deployment or physical headset test.
+
+R701: Test a narrow VR fix for the Statue catch on the first free step out of the Paintings curtain. Remove only the remaining H19 exit fade on that catch. Preserve black during the move, height and seat changes, other cuts, body protection and final black. Replay the same three nights against R700. Keep the guard, hunter, controls, timing and darkness level unchanged. Reject the change if it exposes the move or changes an ordinary exit.

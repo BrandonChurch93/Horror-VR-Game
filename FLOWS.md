@@ -13078,3 +13078,11 @@ Repeat the [quiet crossing to the curtain](#from-the-window-to-the-curtained-alc
 At 4:35 AM read “Nothing broken right now.” in each eye. The handle should disappear behind the message but remain visible below it. Press X again and follow the handle until the screen is out of view. It should not vanish against the dark lining. The [comparison](kit/mail/lead-1164-aperture.md#pictures) shows the earlier overlap and the new view.
 
 To stay hidden, wait for the Statue to pass and the front doors to open at dawn. To try an exit instead, squeeze the grey handle with your left hand and slide it 15 cm left. If you lose tracking, open your hand and take the handle again. A successful slide only asks to leave. Watch the aisle before you run.
+
+## Slipping past the Statue in Paintings
+
+Repeat the [quiet route to the gallery curtain](#checking-the-gallery-grip-as-the-tablet-moves) on Night 1, seed 9. Keep the flashlight off. Lower the tablet and look through the opening. Watch for the Statue, not just the words telling you how to get out.
+
+Try three departures from separate starts. First, start reaching while the Statue is approaching. Next, let it cross the opening before reaching. Finally, wait five seconds longer than on the second try. Each time, look down, close your left hand on the handle, slide it 15 cm to the left and release. Look straight out again. If you get a chance to run, push the left stick fully right, click it once and sprint sideways for a second and a half. Let go for one second without turning.
+
+Check the first view as the screen comes back, then watch what happens after you stop. The [three recorded exits](kit/mail/lead-1165-parting.md#three-departures) show why getting out of the curtain and getting away are different tests. The last check ends a second after stopping, not at dawn.
