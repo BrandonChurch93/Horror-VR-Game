@@ -12942,3 +12942,11 @@ On the tested run the head rises out of view, then the coat covers the last bit 
 On another run, hold the Statue still in the beam and back toward the sarcophagus. Pull the edge with your left hand. Switch the beam off on the way inside, stay hidden and check for the chain dropping at dawn. Neither route needs a forced camera turn.
 
 See the [stereo frames](kit/mail/lead-1147-dusk.md#pictures) and [replay instructions](kit/mail/lead-1147-dusk.md#repeat-the-check). The two alternate poses are tests only. They do not change the game.
+
+### Comparing the shoulder turn in Antiquities
+
+After the third repair on [the case route](#try-the-last-crossing-in-vr), turn west. Leave the flashlight off, click the left stick and hold the diagonal run toward the upright sarcophagus. Keep the headset level with the aisle rather than following the Statue upward. Watch the top edge of the view, then the hand beside the coat. On contact, look for the change from the unlit stride to the first flash, not the later cut to black.
+
+The [comparison pictures](kit/mail/lead-1148-sidestep.md#pictures) distinguish the installed game from a test. The test changes the Statue’s bend as you cross its shoulder. It is not a setting in the game. The enlarged detail shows the same part of each eye in both runs. It does not widen the view or turn the camera.
+
+For a control, [hold the beam and hide instead](#try-the-last-crossing-in-vr). After either ending, release the trigger at the title and press again. Check that the new night starts in the office. The [replay instructions](kit/mail/lead-1148-sidestep.md#repeat-the-check) explain how to compare identical controller inputs instead of trying to reproduce an exact stride by hand.
