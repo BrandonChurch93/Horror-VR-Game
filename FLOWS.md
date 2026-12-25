@@ -12980,3 +12980,11 @@ Take [the run to the wolf diorama](#hiding-behind-the-wolf-diorama-glass) with t
 Let go inside and wait for the Statue to double back. With the light off, look through the glass and check the single line just below it: “Left grip on the edge: get out”. Compare standing still with a small forward lean. The [comparison pictures](kit/mail/lead-1152-sill.md#pictures) show an 18 cm lean in emulation. If the view starts to darken, return to centre. The words should fade with the rest of the view, not float over black.
 
 Wait until the Statue has passed before squeezing the inside edge. Release and walk back into the hall. On separate runs, try starting the sprint a little later or leaving while the Statue is still searching. A readable instruction does not make it safe to move. The [replay instructions](kit/mail/lead-1152-sill.md#repeat-the-check) cover both catches as well as the way out.
+
+### Running from the wolf case to the keypad
+
+On the [night with the wolf case](#finding-the-grip-as-you-turn-and-lean), take the safe exit and keep the flashlight off. Face west. Try raising the tablet with X for one second here, then sneaking south past the cases. Repeat at a sprint. On the next run, make the same turn and sprint but wait to read the alert until you are moving west along the south aisle. The tablet lights you up even when you are looking at a different room.
+
+Run through the arch into the Armour hall. Go around the mounted knight to the west wall. Look down at the keypad. Hold the ringed key with your left index finger until the ring moves, lift clear and go to the next one: 1, 5, 9, Enter. Keep pressing the last key until the green light comes on. A hand near the key is not enough.
+
+Turn right, step away from the wall and run north past the suits of armour. Cut left to the sentry box. On this night it is padlocked. Stay outside. Compare keeping the tablet down with checking the repair as soon as you lift your finger, then lowering the tablet before the turn. The [recorded runs](kit/mail/lead-1153-crossing.md#one-more-look) differ by just those two X presses.

@@ -21,6 +21,12 @@ export function schedule(mode,options={}){
   // contact OUTSIDE on the early exit. Never unmask an absent shell.
   const slots=['still','lean'].includes(mode)?through.filter(k=>marks.includes(k)):[];
   assert(slots.every(k=>k<tape.opts.exit));
+  return statueRecording(a,tape,caught,slots);
+}
+
+// Reuse the exact H16 observer for a continuation of the same night.
+export function statueRecording(a,tape,caught,slots){
+  eq(tape.seed,seed);
   let code=a.code;
   const once=(x,y)=>{eq(code.split(x).length,2,x);code=code.replace(x,()=>y);};
   once('first.seed===666','first.seed==='+seed);

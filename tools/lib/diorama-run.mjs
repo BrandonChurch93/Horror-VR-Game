@@ -44,7 +44,7 @@ function nearest(b,keys){
   }
   return score<.55*Math.ceil(b.length/221)?best:null;
 }
-async function save(dir,visits){
+export async function save(dir,visits){
   const atlas=new Map(),frames={},chunks=[],records={};
   for(const v of visits){
     const {mode,shots}=v;
@@ -93,6 +93,9 @@ async function save(dir,visits){
   }
 }
 export async function batch(dir){
+  return restoreBatch(dir,{order,current,schedule});
+}
+export async function restoreBatch(dir,{order,current,schedule}){
   eq(readdirSync(clean(dir)).sort(),['eyes.bin',file]);
   const extract=k=>read(clean(join(clean(dir),k)));
   const data=extract(file),binary=extract('eyes.bin');

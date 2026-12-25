@@ -105,7 +105,7 @@ export function sample(p,{s,r,b}){
   const m=p.mode,k=s.step,a=s.age??0,id=[m,k,a].join(':');
   const {draw,drawnPose:pose}=s;
   eq([s.actor,r.actors[0].id,r.figures[0].name,p.eye,draw.drawn,r.game.tablet],
-    [0,'statue','statue',n,false,false],id);
+    [0,'statue','statue',n,p.crossing?r.tablet:false,p.crossing?p.windows.some(([a,b])=>k>=a&&k<b):false],id);
   eq([r.i,r.count,r.game.steps,r.catch?.steps??0,draw.mode,r.views],
     [s.index,s.frames[0].frame,k,a,'moving',2],id);
   eq([!!b.slot,!!b.slotPursuer,!!b.bare,!!b.barePursuer],

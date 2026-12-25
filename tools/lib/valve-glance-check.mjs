@@ -118,11 +118,15 @@ export function observe(v,p,expected={game,manifest}){
         }
       }
       if(p.diorama){
-        eq([s.actor,s.head.length,s.draw.drawn,p.enemy],[0,2,false,0],at);
+        eq([s.actor,s.head.length,s.draw.drawn,p.enemy],[0,2,p.crossing?r.tablet:false,0],at);
         assert(s.parts>0,at);
         want.push('pursuer');
         if(s.draw.board)want.push('barePursuer');
         if(p.slots.includes(step))want.push('slot','slotPursuer');
+        if(p.crossing){
+          if(s.draw.drawn)want.push('clearPursuer');
+          if(p.caps.includes(step))want.push('noKeys','noGloves');
+        }
       }
       if(p.lattice){
         eq([s.actor,s.head.length,s.source.bulb],[1,2,s.source.light],at);
