@@ -74,7 +74,65 @@ if (!(typeof location !== 'undefined' && new URLSearchParams(location.search).ge
   }
 }
 
-export function makeWay({ scene, game, lookOut }) {
+// The gallery's tablet draws before the dark lining (997), unlike the one
+// in the Storage sheets. It can still write depth where the lining has
+// made it invisible. Keep the normal grip pass there. Only compare depth
+// through BOTH the opening and the face of the tablet, from this eye.
+function galleryGrip(plain, tablet, opening) {
+  const mat = plain.clone(), pane = new THREE.Matrix4(), face = new THREE.Matrix4();
+  const windowBox = new THREE.Vector4(), screenBox = new THREE.Vector4();
+  let slab;
+  mat.depthTest = true;                 // depthWrite stays off
+  mat.onBeforeRender = () => {
+    // The shell is placed after way.frame. Read its live pose at draw time.
+    const h = opening;
+    if (!h?.on || !h.at || h.dim >= 1 || !tablet.group.visible) {
+      windowBox.set(1, 1, -1, -1);      // empty: keep the grip over the dark
+      return;
+    }
+    pane.makeRotationY(h.look).setPosition(...h.at).invert();
+    // The repair line reaches into the lower fade. Leave the last quarter
+    // of that fade to the grip rather than cutting it off against black.
+    windowBox.set(-h.left, -h.under - h.soft.under * 0.75, h.right, h.over);
+    face.copy(tablet.group.matrixWorld).invert();
+    slab ??= tablet.face().slab;
+    const { at: [x, y], size: [w, t] } = slab;
+    screenBox.set(x - w / 2, y - t / 2, x + w / 2, y + t / 2);
+  };
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, {
+      pane: { value: pane }, face: { value: face },
+      windowBox: { value: windowBox }, screenBox: { value: screenBox },
+    });
+    // Signed distances to the four edges of the projected rectangle.
+    // Leave the denominator in: these are linear in the vertex, so the
+    // rasterizer interpolates them correctly even across a tilted face.
+    sh.vertexShader = `
+      uniform mat4 pane, face;
+      uniform vec4 windowBox, screenBox;
+      varying vec4 inWindow, inScreen;
+      vec4 through(mat4 local, vec4 bounds, vec4 point) {
+        vec3 e = (local * vec4(cameraPosition, 1.0)).xyz;
+        vec3 p = (local * point).xyz;
+        vec2 xy = e.z * p.xy - p.z * e.xy;
+        float d = e.z - p.z;
+        return e.z > 0.0 ? vec4(xy - d * bounds.xy, d * bounds.zw - xy) : vec4(-1.0);
+      }
+    ` + sh.vertexShader.replace('#include <project_vertex>', `
+      #include <project_vertex>
+      vec4 gripPoint = modelMatrix * vec4(transformed, 1.0);
+      inWindow = through(pane, windowBox, gripPoint);
+      inScreen = through(face, screenBox, gripPoint);
+    `);
+    sh.fragmentShader = 'varying vec4 inWindow, inScreen;\n' + sh.fragmentShader.replace('#include <logdepthbuf_fragment>', `
+      bool testGrip = all(greaterThan(min(inWindow, inScreen), vec4(0.0)));
+      gl_FragDepth = testGrip ? gl_FragCoord.z : gl_DepthRange.near;
+    `);
+  };
+  return mat;
+}
+
+export function makeWay({ scene, game, lookOut, opening }) {
   const gb = game.body, W = XR.way;
   const group = new THREE.Group(); group.name = 'hiding by hand (headset only)'; group.visible = false;
   let added = false;
@@ -103,6 +161,7 @@ export function makeWay({ scene, game, lookOut }) {
   const bar = new THREE.Mesh(box, lit(GREY, 0.3)); bar.name = 'way edge';
   // the edge inside a spot: over the spot's dark shell (hide.js draws that over everything at 997), under the black of a cut (999)
   const inner = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: GREY, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+  const normalGrip = inner.material, readingGrip = galleryGrip(normalGrip, game.tablet, opening);
   inner.name = 'way edge inside'; inner.renderOrder = 998; inner.frustumCulled = false;
   group.add(panel, bar, inner);
   panel.visible = bar.visible = inner.visible = false;
@@ -248,6 +307,7 @@ export function makeWay({ scene, game, lookOut }) {
     const color = c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : GREY, glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
     if (c.mode === 'out') {
+      inner.material = c.code === 'H19' && game.tablet?.group.visible ? readingGrip : normalGrip;
       inner.visible = true; inner.material.color.setHex(color);
       inner.position.set(p[0], p[1], p[2]); inner.scale.set(W.bar.thick, W.bar.long, W.bar.thick); inner.rotation.set(0, 0, 0);
       if (c.kind === 'take') { inner.scale.set(W.bar.long, W.bar.thick, W.bar.thick); inner.rotation.y = Math.atan2(-c.left2[1], c.left2[0]); }
