@@ -1,0 +1,78 @@
+diff --git a/src/xr/index.js b/src/xr/index.js
+index cce275cc6b786cce99fcc2a8caf3cabc04296ba4..fd3866e0c4ecfbe3377fe16a9b87cde8f5dc18d6 100644
+--- a/src/xr/index.js
++++ b/src/xr/index.js
+@@ -380 +380,4 @@ export function installXR(o) {
+-      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
++      // Only this open case's own line. Never compete with a tablet, even on its last frame down.
++      const caseView = ownLine && faultLine && aboutNow === 'J7' && !G.tablet.group.visible
++        ? promptEyes(renderer.xr.getCamera().cameras) : null;
++      words.frame({ caseView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
+@@ -480,0 +484,5 @@ export function installXR(o) {
++    return { slab: corners, moving, ...promptEyes(cams) };
++  }
++  // R678: the same two render transforms, even with no tablet on screen.
++  function promptEyes(cams) {
++    if (cams.length !== 2) return null;
+@@ -484 +492 @@ export function installXR(o) {
+-    return { slab: corners, moving, head: _dh.multiplyScalar(0.5).toArray(), whole, see: cams.map((c, i) => ({ m: _dp[i], x: 1 / c.projectionMatrix.elements[0], y: 1 / c.projectionMatrix.elements[5] })) };
++    return { head: _dh.multiplyScalar(0.5).toArray(), whole, see: cams.map((c, i) => ({ m: _dp[i], x: 1 / c.projectionMatrix.elements[0], y: 1 / c.projectionMatrix.elements[5] })) };
+diff --git a/src/xr/numbers.js b/src/xr/numbers.js
+index 32943cf6f86f17dc2240458e91296c721ac92342..465096f2d6378a6d607dcb205926bd8fa471bff9 100644
+--- a/src/xr/numbers.js
++++ b/src/xr/numbers.js
+@@ -466,0 +467,7 @@ export const XR = {
++    // R678: leave the open glass door clear. Metres relative to the eyes at placement,
++    // angles in degrees. Look down to read below the door; look up farther to switch back.
++    caseLine: {
++      down: 28, back: 22, inside: 0.99, floor: 0.3,
++      approach: { far: 1.81, left: 1.32, up: -1.31, tilt: -20 },
++      working: { far: 0.5, left: 0.13, up: -1.25, tilt: -46 },
++    },
+diff --git a/src/xr/words.js b/src/xr/words.js
+index a2cb1c05259151644970ab124555d4e781c1fc5a..914cbd40479ec761ebeae785f7634c6becad04be 100644
+--- a/src/xr/words.js
++++ b/src/xr/words.js
+@@ -255,0 +256,22 @@ export function makeWords({ scene }) {
++  // R678: two world anchors, not a head-locked overlay. Keep the same one
++  // through the changing digits and the release between the handle and key.
++  // The old placement continues underneath, exactly as for a tablet dock.
++  let shelf = null;
++  function caseShelf(view, pitch, yaw) {
++    const c = W.caseLine, n = W.prompt, h = view.head;
++    const down = -THREE.MathUtils.radToDeg(pitch);
++    const slot = down >= (shelf?.slot === c.working ? c.back : c.down) ? c.working : c.approach;
++    if (shelf && shelf.slot === slot && Math.hypot(h[0] - shelf.at[0], h[1] - shelf.at[1], h[2] - shelf.at[2]) <= n.walkAway &&
++        Math.abs(turnOf(yaw - shelf.yaw)) <= THREE.MathUtils.degToRad(n.turnAway) && view.whole(shelf.corners, 1)) return shelf;
++    const sin = Math.sin(yaw), cos = Math.cos(yaw);
++    const p = new THREE.Vector3(h[0] - slot.far * sin - slot.left * cos,
++      Math.max(c.floor, h[1] + slot.up), h[2] - slot.far * cos + slot.left * sin);
++    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(slot.tilt), yaw, 0, 'YXZ'));
++    const corners = [];
++    for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5])
++      corners.push(new THREE.Vector3(n.width * x, n.height * y, 0).applyQuaternion(q).add(p).toArray());
++    // An unusual headset lens or gaze may have no room. Use the ordinary
++    // prompt rather than cutting off a letter or making the writing smaller.
++    return view.whole(corners, c.inside) ? { p, q, yaw, slot, at: h, corners } : null;
++  }
++
+@@ -258 +280 @@ export function makeWords({ scene }) {
+-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null }) {
++  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, caseView = null, pitch = 0 }) {
+@@ -275 +297 @@ export function makeWords({ scene }) {
+-    const held = !!small.docked; if (held) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
++    const held = !!small.docked; if (held || shelf) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
+@@ -278 +300,9 @@ export function makeWords({ scene }) {
+-    if (!shell && dockIs && small.mesh.visible) { const w = (small.was ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }); w.p.copy(small.mesh.position); w.q.copy(small.mesh.quaternion); w.s.copy(small.mesh.scale); small.docked = putAtDock(small, W.prompt, dockIs, yaw, held); }
++    if (!hadPrompt) shelf = null;
++    shelf = !shell && !dockIs && small.mesh.visible && caseView && about === 'J7'
++      ? caseShelf(caseView, pitch, yaw) : null;
++    if (!shell && small.mesh.visible && (dockIs || shelf)) {
++      const was = (small.was ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() });
++      was.p.copy(small.mesh.position); was.q.copy(small.mesh.quaternion); was.s.copy(small.mesh.scale);
++      if (dockIs) small.docked = putAtDock(small, W.prompt, dockIs, yaw, held);
++      else { small.mesh.position.copy(shelf.p); small.mesh.quaternion.copy(shelf.q); }
++    }
+@@ -296 +326 @@ export function makeWords({ scene }) {
+-    const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw, fits: b.fits, small: b.small, wall: b.wall < 0 ? null : WALLS[b.wall], wide: b.size[0], high: b.size[1] } : null);
++    const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b === small && shelf ? shelf.yaw : b.yaw, fits: b.fits, small: b.small, wall: b.wall < 0 ? null : WALLS[b.wall], wide: b.size[0], high: b.size[1] } : null);

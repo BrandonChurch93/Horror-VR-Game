@@ -111,6 +111,10 @@ export function observe(v,p,expected={game,manifest}){
           else eq(p.mode,'secure',at);
           want.push('door','key');
           if(s.draw.board)want.push('bareDoor','bareKey');
+          if(p.vitrine?.includes(step)){
+            eq([s.hands,s.actor,!!s.draw.board,s.draw.drawn],[2,0,true,false],at);
+            want.push('hands','bareHands','barePursuer');
+          }
         }
       }
       if(p.lattice){

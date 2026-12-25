@@ -23,8 +23,8 @@ const differs=(a,b,i)=>a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2];
 
 // Same subtractions on each side of the prompt. Lost signal is not
 // the same as an antialiased edge changing by one code.
-function support(b,e,n,part){
-  const a=b.live,off=b[part],raw=b.bare??a,none=b[part==='door'?'bareDoor':'bareKey']??off;
+export function support(b,e,n,part){
+  const a=b.live,off=b[part],raw=b.bare??a,none=b['bare'+part[0].toUpperCase()+part.slice(1)]??off;
   let drawn=0,possible=0,lost=0,gained=0,altered=0,strong=0,plainStrong=0;
   for(let y=0;y<n;y++){
     for(let i=3*n*(2*y+e),end=i+3*n;i<end;i+=3){

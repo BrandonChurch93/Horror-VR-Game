@@ -12887,3 +12887,20 @@ node tools/lib/brow-stills.mjs read
 ```
 
 The pedestal test was rejected. Its ordinary check still fails on the right-eye pixel outside the pedestal. The separate rejection check verifies the same failure and its exact colours with and without the moving figure. It does not approve a game change.
+
+## Reading the lock while turning the Antiquities key in VR
+
+Start at the title on Night 1, seed 12. Follow [the recorder and locker route](#from-restart-through-the-locker-to-the-third-repair) with the light in the right hand. Play it twice, once leaving promptly and once waiting another ten seconds inside the locker. Leave the tablet down at the case.
+
+1. Shine the light on the open case. Take the edge with the left grip and swing the door closed. Expect “Swing the case door shut and turn the key” and a falling timer.
+2. Let go. The door should stay shut. Take the key with a fresh squeeze. Turn your wrist a quarter turn. Look for “Turn the key until the light is green” at the grip, halfway and just before the end. Check the number too. In both eyes, the words should fit and leave the door, key, hands, signal and approaching Statue clear.
+3. Release the key. The signal should turn green and the instruction should disappear. Open Camera 2. Expect “Nothing broken right now.” on the tablet. Check the camera controls separately with the tablet raised during a repair.
+4. Compare the immediate Statue catch with the later exit, where the guard is still free after lowering the tablet. For the remainder of the night see [the two routes from the case](#from-the-repaired-case-to-dawn). A clear repair list is not a win.
+
+### Check the tablet separately
+
+On the later route the instruction reads 1.5 s when the grip opens (36033) and still reads 1.5 s at the new squeeze (36046). The wrist turn brings it to 0.8 s (36091), then 0.3 s (36135). At 36136 the light is green, both parts are free and the text is gone. The earlier route reaches each of those points 600 simulation steps sooner.
+
+Repeat from the title with one deliberate change: press X during the repair, not just after it. Check that the words, countdown, camera picture, all nine buttons and last repair line stay clear in each eye through the rise and fall. Watch for loss of grip or a jump in work. If opening the tablet interrupts the repair, record that response, release and take the key again. Do not move a hand or advance the repair from a test script to make the words fit.
+
+The [case test](kit/mail/lead-1143-vitrine.md) compares two placements. Its captured key turns have the tablet down. Its separate height checks project the letters using recorded poses; they are not frames of someone playing with the tablet raised.
