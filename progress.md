@@ -457,3 +457,11 @@ MEASURED in software Quest 3 emulation. Two X presses raised and lowered Camera 
 The extra camera check did not let go of the key, advance the repair for free or change the last repair time. The player was free at 604.25 s. That is not the end of the night. The [installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/7c6116b3181d178fda2435cb50d3d78728e5c088) stayed unchanged. No new film, release or quality round. Physical headset results and the current private preview revision are UNKNOWN.
 
 R680: verify space and the saved control first. Run the isolated B build from the title with the same two X presses. Compare all 19 stereo pairs, the separate door, key, gloves, lights, timer and tablet faces, the camera exposures and all rule updates. Reject any change to play, gaze, hunt or lighting. If clear, replay the catch and the escape to dawn with the tablet down. Require Film, smoke and client checks before installing anything.
+
+## Job 527: room for the key countdown
+
+MEASURED in software Quest 3 emulation. During the key turn in Antiquities, the trial kept the countdown below Camera 2 in both eyes. The installed instruction crossed button 1 in the right eye. The trial touched none of the nine buttons. See the [case test](FLOWS.md#checking-the-clearance-below-camera-2), [per-eye comparison](kit/mail/lead-1145-clearance.md#what-the-two-eyes-show) and [pictures](kit/mail/lead-1145-clearance.md#pictures).
+
+The Statue caught the sprinting guard at 5:03 AM. Holding it in the flashlight beam, backing away and hiding in the upright sarcophagus led to dawn. Both reports matched the installed game. Both routes returned to the title and started Night 2. The [installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/7c6116b3181d178fda2435cb50d3d78728e5c088) did not change. No deployment or new film. Physical headset results and the private preview revision are UNKNOWN.
+
+R681: Keep both verified endings and the two X presses. Reuse the saved replays only if the executable code and assets still match. Check the five Film samples, browser startup and the game client in isolation. Rebuild only the three tested XR changes on the newest records commit. Compare both production packages with compileSuccessor, then run the gate before accepting the change on build. No deployment.

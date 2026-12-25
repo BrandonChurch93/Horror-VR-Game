@@ -12914,3 +12914,11 @@ Use the [later locker exit](#check-the-tablet-separately) on Night 1. Leave the 
 3. Finish the turn and open the glove. Wait for the green signal, switch off the flashlight with the right trigger and check Camera 2 again. “Nothing broken right now.” means the repair list is clear. The guard still has to [survive until dawn](#from-the-repaired-case-to-dawn).
 
 For a repeatable check, use [the two X taps](tools/lib/lockstep-live.mjs) at steps 36057 and 36092, and compare with the same turn without those taps. Keep the running view for each step. Use the separate stationary views for measuring which pixels the words hide, not for judging what the camera showed at that instant. The [test notes](kit/mail/lead-1144-lockstep.md) distinguish those views.
+
+### Checking the clearance below Camera 2
+
+In Antiquities, hold the key with the left grip. Tap X with that thumb while turning the key. Keep turning as you tap X again. Look at the bottom of the feed, the first camera button and the repair row in each eye. The words should stay below the moving tablet, not slide over a button or cover the door. The countdown should stay in view without shrinking.
+
+Watch the small signal at the case as the tablet moves. The tablet can pass in front of the larger warning while the small signal is still visible. Finish the turn, open the glove and look for green. Check the repair list again. A clear list does not mean the night is over.
+
+For the [matched test](kit/mail/lead-1145-clearance.md), start both versions from the title. Use the same head and wrist motion, flashlight, controller presses and feed. Check [both eyes](tools/lib/clearance-check.mjs) against the same picture with the words removed. Then leave the tablet down during this repair on two separate nights. Start from the title each time and follow [the sprint and the route to cover](#from-the-repaired-case-to-dawn). Compare [the two endings](tools/lib/clearance-ends.mjs) with their own earlier recordings, not with each other.
