@@ -463,6 +463,7 @@ export const XR = {
   },
   words: {             // the game's screens and prompts, drawn on a board in the world (words.js)
     screen: { width: 1.6, height: 0.9, far: 2.0, up: -0.05, turnAway: 50, walkAway: 0.8 },   // m; the title, the ending line
+    closing: { up: 0.125, side: 48, top: 160, pad: 32 }, // height in m; texture insets and vertical clearance in px
     titleScale: 1.8,   // R663: enlarge only the title face, not its distance, anchor, recenter thresholds or the closing words
     prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
     // R678: leave the open glass door clear. Metres relative to the eyes at placement,
