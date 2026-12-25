@@ -13120,3 +13120,11 @@ Use the [two flashlight timings](#switching-off-at-the-office-locker) with the s
 In the [separate turn test](kit/mail/lead-1169-faceout.md#pictures), compare the upper and lower pairs in picture 1473. They show the same instant, not two stages of the lunge. Check whether you could actually see the creature through an opening in the door. A face visible through solid metal does not count.
 
 Use the later run as a control. You should still be able to look around from hiding, see the doors at dawn and read the win with three repairs. At the title, press the trigger again to start the next night.
+
+## Watching the locker door during a catch
+
+Repeat the [two flashlight timings](#switching-off-at-the-office-locker). Keep the same grip and pull. Do not turn your head to find the Statue. On the early run, watch the strip of light above the handle as the picture returns. In the playable game you still face the back of the locker on this catch.
+
+The [door comparison](kit/mail/lead-1170-pintle.md#pictures) shows two separate tests, neither installed. The first pair of eyes and the pair below it are both seven tenths of a second into the same catch. The upper test turns the guard toward the exit but leaves the door shut. The lower one also swings the middle door out and changes how the Statue stoops. Watch the steel at the sides, the top rail and where the hands pass the face. The pictures compare the two approaches, not the door alone.
+
+On the later run, hold the beam back through the office doorway until just before the move into cover ends. Release the handle, leave the tablet down and stay inside. At six, check for all three repairs. At the title, squeeze the trigger once more. Look for the office and a fresh midnight, not the inside of the locker.
