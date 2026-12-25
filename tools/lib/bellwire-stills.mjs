@@ -33,10 +33,27 @@ export const spec=[
 ];
 
 export async function plates(op,recording,dest='out/work/proof448'){
+  return compose(op,recording,dest,open,spec,windows,verify);
+}
+function verify({id,step,age,lcd,warm,s,r}){
+  if(lcd)eq(s.draw.strip[1],'Broken: Phone (Staff room)');
+  if(step===16356)eq([r.cur.held,r.cur.spent,r.cur.code,r.pulses,r.intent.use],
+    [true,true,'H12',4,true]);
+  if(step===17033||step===20888)eq([r.player.room,r.game.phase,r.game.pace],['hall','free','run']);
+  if(step===17807||step===17940){
+    eq([r.phone.held,r.phone.real,r.phone.body,r.alerts[1].worked,r.alerts[1].fixedAt],
+      [true,true,'phone_handset@J2',step===17807?0:2,-1]);
+  }
+  if(warm)eq([r.catch.who,r.result.caughtBy,r.result.faultsAtEnd,age],
+    [id==='now'?1:0,id==='now'?'lamp':'statue',['J2'],42]);
+}
+// Keep image production and byte checks identical across related
+// recordings, but let each route validate its own captions and actions.
+export async function compose(op,recording,dest,load,spec,windows,verify){
   assert(['write','read'].includes(op));
   if(op==='write')assert(!fs.existsSync(dest));else eq(fs.realpathSync(dest),resolve(dest));
-  const {store,result}=await open(recording);
-  const {game,tree,manifest}=current,renderer=result.now.v.card;
+  const {store,result}=await load(recording);
+  const {game,tree,manifest}=current,renderer=Object.values(result)[0].v.card;
   const pictures=[],files=new Map(),shown=new Set();
   assert(width>=cfg.pictureWidth[0]&&width<=cfg.pictureWidth[1]);
   assert(spec.length>=cfg.attachments[0]&&spec.length<=cfg.attachments[1]);
@@ -51,17 +68,8 @@ export async function plates(op,recording,dest='out/work/proof448'){
         [renderer,current,eye,2,s.index,step,age]);
       const lcd=windows.some(([start,end])=>step>=start&&step<end);
       eq([r.game.tablet,s.draw.drawn,r.veil.dark,!!r.caught?.black],[lcd,lcd,0,false]);
-      if(lcd)eq(s.draw.strip[1],'Broken: Phone (Staff room)');
       eq(right,r.t+' s');
-      if(step===16356)eq([r.cur.held,r.cur.spent,r.cur.code,r.pulses,r.intent.use],
-        [true,true,'H12',4,true]);
-      if(step===17033||step===20888)eq([r.player.room,r.game.phase,r.game.pace],['hall','free','run']);
-      if(step===17807||step===17940){
-        eq([r.phone.held,r.phone.real,r.phone.body,r.alerts[1].worked,r.alerts[1].fixedAt],
-          [true,true,'phone_handset@J2',step===17807?0:2,-1]);
-      }
-      if(warm)eq([r.catch.who,r.result.caughtBy,r.result.faultsAtEnd,age],
-        [id==='now'?1:0,id==='now'?'lamp':'statue',['J2'],42]);
+      verify({id,step,age,lcd,warm,s,r,b});
       eq([f.mode,s.draw.mode,f.copy,r.count,b.live.length,sha(b.live),f.gl],
         ['live','moving',null,f.frame,3*width*eye,f.rgb,[0,1].map(e=>gl(b.live,eye,e))]);
       assert(b.held.equals(b.live)&&b.again.equals(b.live));

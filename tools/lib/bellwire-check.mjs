@@ -48,9 +48,9 @@ export function same(v,b){
 
 // Measure the controller centre, the clamped soft edge, and the actual
 // displayed bar separately. There must be exactly one leave request.
-export function flap(v,p){
+export function flap(v,p,depart=delayAt[v.mode]){
   const d=p.opts.depart,take=d+31,pulse=d+50,free=d+105,poses=[];
-  eq([d,beat.draw,draw,p.flap],[delayAt[v.mode],18,.16,[d+30,take,pulse-1,pulse]]);
+  eq([d,beat.draw,draw,p.flap],[depart,18,.16,[d+30,take,pulse-1,pulse]]);
   const first=at(v,take),offset=shift('left');
   for(const r of v.log.slice(count-1)){
     const k=r.game.steps,c=r.cur,id=v.mode+' exit '+k;

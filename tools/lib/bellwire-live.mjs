@@ -10,10 +10,14 @@ import {route,order,isolate,prefix,count,attempts} from './bellwire-route.mjs';
 import {hash,sha} from './listener-walk.mjs';
 const eq=assert.deepStrictEqual;
 export function schedule(mode){
-  const tape=route(mode),caught=true;
+  return phoneRecording(route(mode),mode==='now'?attempts:[],mode==='now'?17236:null);
+}
+// The continuation can take the same handset and lantern readings
+// without changing any of the original three observer programs.
+export function phoneRecording(tape,receiver,lantern,caught=true){
+  const {mode,flap}=tape;
   const flags=record(tape,mode,tape.marks,true,false,caught,{eye:640});
   const a=sensorRecording(statueRecording(flags,tape,caught,[]),tape,[]);
-  const {flap}=tape,receiver=mode==='now'?attempts:[],lantern=mode==='now'?17236:null;
   let code=a.code;
   const once=(x,y)=>{eq(code.split(x).length,2,x);code=code.replace(x,()=>y);};
 

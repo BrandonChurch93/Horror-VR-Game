@@ -48,9 +48,9 @@ function prompt(b,e,before,absent,without,spans){
   eq(after.changed-before.changed,gained-lost);
   return {total,gained,lost,repainted,changed:after.changed,strong:after.strong,head:after.headStrong};
 }
-export function pair(a,p){
+export function pair(a,p,intervals,done=Infinity){
   const {s,r,b}=a,k=s.step,id=p.mode+' '+k+':'+(s.age??0);
-  const q=stereo(a,p),counts=key=>both.map(e=>difference(b.live,b[key],e));
+  const q=stereo(a,p,intervals),counts=key=>both.map(e=>difference(b.live,b[key],e));
   const lamp=p.lantern!==null&&k>=p.lantern,part=p.flap.includes(k)?'noFlap':p.receiver.includes(k)?'noPhone':null;
   eq([s.draw.mode,s.frames[0].mode,!!s.lantern,!!b.noLamp,!!b.bareLamp,!!b.noGloves,!!s.partPose],
     ['moving','live',lamp,lamp,!!s.draw.board&&lamp,!!part,!!part],id);
@@ -78,12 +78,12 @@ export function pair(a,p){
   }
   let hand=null;
   if(part){
-    eq([s.hands,s.partPose.length,!!s.draw.board],[2,16,true],id);
-    hand={part,at:s.partPose.slice(12,15),gloves:counts('noGloves'),object:counts(part),words:counts('bare')};
-    for(const e of both)eq(hand.words[e].pixels,q.eyes[e].bare.total,id);
+    eq([s.hands,s.partPose.length,!!s.draw.board],[2,16,k<done],id);
+    hand={part,at:s.partPose.slice(12,15),gloves:counts('noGloves'),object:counts(part),words:b.bare?counts('bare'):null};
+    if(hand.words)for(const e of both)eq(hand.words[e].pixels,q.eyes[e].bare.total,id);
   }
-  const alert=s.draw.drawn?both.map(e=>strip(a,e)):null;
-  const who=p.mode==='now'?1:0;
+  const alert=s.draw.drawn?both.map(e=>strip(a,e,p.compareLCD&&!r.game.tablet)):null;
+  const who=p.mode==='now'||p.compareLCD?1:0;
   return {k,age:q.a,t:q.t,phase:q.phase,cover:q.cover,hidden:q.hidden,light:q.light,fade:q.dark,cut:q.black,
     room:r.player.room,pace:r.game.pace,mode:r.actors[who].mode,sees:r.actors[who].sees,
     prompt:q.prompt,whole:q.corners,alert,hand,statue:figures,lantern,live:q.live,removed:q.removed,lens:q.lens};
@@ -92,7 +92,7 @@ export function pair(a,p){
 // A pursuer seeing the guard does not imply the guard sees a pursuer.
 // Separate the projected reference point from the model and the words.
 // A missing prompt comparison is not evidence of zero occlusion.
-function warning(live,reach,body){
+export function warning(live,reach,body){
   const last=live.at(-1),hunt=live.filter(q=>q.sees);
   eq(last.k+1,reach[0].k);
   return both.map(e=>{

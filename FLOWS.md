@@ -13012,3 +13012,11 @@ From [inside the tent](#from-the-padlocked-box-to-the-campaign-tent), lower the 
 Use the left stick to run up the aisle and through the arch. Cross the Great Hall past the mammoth, turn into the Service corridor and enter the Staff room. Go around the table and turn toward the wall phone. Walk the last step. Grip the receiver with the left glove and tilt it up. Keep holding until green. A red signal and a countdown mean the repair is still open.
 
 For the [three timing checks](kit/mail/lead-1156-bellwire.md#repeat-the-check), leave when the tablet is down, then on separate nights with the same seed wait until 307 or 337 seconds. Use the same hand and stick movements after each wait. Check both eyes before and after each catch. The time on the night clock stops at contact, even as the creature moves.
+
+## Reaching the phone without stopping at every turn
+
+On seed 9, take the [immediate left-hand exit](#leaving-the-campaign-tent-for-the-staff-room-phone). Face up the aisle, push the left stick forward and click once to sprint. Keep facing that way. At the arch, move the stick right to cross the Great Hall. Run forward past the glass, right past the mammoth, then forward to the Service corridor. Run sideways to the right until you line up with the Staff room door.
+
+Run straight through the door. Sidestep left around the table, then run forward to the phone. Centre the left stick, turn left to face the wall and walk the last step. Squeeze the receiver with the left glove and tilt it up. Wait for the green signal before letting go. A countdown of 0.3 s still means the repair is open.
+
+For the [two sight lines](kit/mail/lead-1157-switchback.md#what-the-guard-could-see), press X to check Camera 1. Stay facing the phone on the first run. On the second, turn a quarter turn left with the right stick while the tablet is up. Press X again to lower it. Compare the aisle and the last view before the catch. Clearing the repair list does not stop a hunt.

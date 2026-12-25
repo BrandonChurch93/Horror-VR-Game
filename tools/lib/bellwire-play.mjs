@@ -15,6 +15,11 @@ export const outcomes={
   now:['lamp','fix',333,298.5],later:['statue','idle',5550,308.75],clear:['statue','travel',3565,345.25]
 };
 export async function play(api,p){
+  return replayPhone(api,p,p.mode==='now'?17752:Infinity);
+}
+// A later route may finish the repair. Sample the same physical mesh
+// after completion, including its return to the hook.
+export async function replayPhone(api,p,start,done=Infinity){
   const props=await mount(api,['phone_handset']),receiver=[];
   const night=campaign({...api,makeFix(o){
     o.scene.add(props);
@@ -22,12 +27,12 @@ export async function play(api,p){
     return {...f,frame(a){
       f.frame(a);
       const k=game.body.state.steps;
-      if(p.mode!=='now'||k<17752)return;
+      if(k<start)return;
       const n=game.session.night,j=n.jobs[1],s=f.state(),q=s.pieces.J2;
       const obj=api.propBody('phone_handset@J2');
       assert(obj.parent===props);
       obj.updateWorldMatrix(true,false);
-      eq([j.code,j.fixedAt,q.real,q.adopted,q.told,q.drawn],['J2',-1,true,true,true,false]);
+      eq([j.code,j.fixedAt,q.real,q.adopted,q.told,q.drawn],['J2',k>=done?(done-1)/hz:-1,true,true,true,false]);
       receiver.push({k,t:n.t,worked:j.prog,grip:s.hand.grip,angle:q.angle,held:q.held,use:q.use,
         pose:obj.matrixWorld.elements.slice(),signal:game.things.tellLight().tells.find(t=>t.code==='J2')});
     }};
@@ -37,9 +42,13 @@ export async function play(api,p){
 
 // Check the straight line to the free floor separately. Do not charge
 // those 45 steps, stationary turns, or time in hiding as stick travel.
-export function travel({steps,summary:s,beats,frames,plan:p}){
-  const {mode:id,last,opts:{route:legs,depart:d}}=p;
-  const [enemy,action,node]=outcomes[id],exit=d+60,free=d+105,end=steps.at(-1);
+export function travel(ref){
+  const {mode:id,last}=ref.plan;
+  return passage(ref,id,outcomes[id],id==='now'?[17807,last]:null);
+}
+export function passage({steps,summary:s,beats,frames,plan:p},id,outcome,grip,screen=null){
+  const {last,opts:{route:legs,depart:d}}=p;
+  const [enemy,action,node]=outcome,exit=d+60,free=d+105,end=steps.at(-1);
   eq([p.seed,p.hand,p.cover,p.next,d,p.opts.delay,last,s.steps,steps.length,s.t,s.calls,frames.length],
     [9,'left','H16','H12',delayAt[id],d-from,contacts[id],last,last,(last-1)/hz,Math.ceil(last/per),p.rows.length-2]);
   eq([s.tape,hash(p.rows),hash(steps),hash(beats),beats.length],[p.commands,p.commands,s.body,s.rules,s.calls]);
@@ -48,7 +57,7 @@ export function travel({steps,summary:s,beats,frames,plan:p}){
   eq(s.changes,[[4201,70,'entering'],[4276,71.25,'hidden'],[5296,88.25,'exiting'],[5341,89,'free'],
     [7741,129,'entering'],[7816,130.25,'hidden'],[exit,(exit-1)/hz,'exiting'],[free,(free-1)/hz,'free']]);
   const use=s.uses.filter(([k])=>k>from);
-  eq(use,[[d+50,'hidden'],...id==='now'?Array.from({length:last-17806},(_,j)=>[17807+j,'free']):[]]);
+  eq(use,[[d+50,'hidden'],...grip?Array.from({length:1+grip[1]-grip[0]},(_,j)=>[grip[0]+j,'free']):[]]);
   eq(beats.filter(b=>b.input.leave).map(b=>b.step),[5295,exit-1]);
   eq(free-exit,(Math.ceil(rules.player.hideExit/rules.dt)-1)*per);
   let metres=0,moving=0,running=0;
@@ -56,7 +65,8 @@ export function travel({steps,summary:s,beats,frames,plan:p}){
   const passage=['D13','D11','D4'].map(k=>map.doors.find(o=>o.code===k));
   for(let k=from;k<=last;k++){
     const a=steps[k-2],b=steps[k-1],tag=id+' '+k,phase=k<exit?'hidden':k<free?'exiting':'free';
-    eq([b[5],b[6],b[7],b[8]],[phase,phase==='free'?-1:11,false,false],tag);
+    const up=!!screen&&k>=screen[0]&&k<screen[1];
+    eq([b[5],b[6],b[7],b[8]],[phase,phase==='free'?-1:11,false,up],tag);
     if(k<free){
       const u=Math.max(0,k-exit+1)/(free-exit);
       eq(b[4],'still',tag);

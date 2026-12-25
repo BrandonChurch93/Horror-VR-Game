@@ -35,11 +35,15 @@ export function difference(a,b,e){
 // Project the second of the four rows using the actual eye and LCD
 // matrices. Count the tablet's contribution and any prompt on that
 // row separately. None of this establishes human readability.
-export function strip({s:{draw:d},b},e){
+export function strip({s:{draw:d},b},e,lowering=false){
   const eye=d.eyes[e];
   eq(eye.vp,[e*n,0,n,n]);
-  eq(d.calls.filter(([k,j])=>k==='strip'&&j===e).length,1);
   const {inside,box:[l,t,r,h],worst}=plane(eye,d.faces.strip,n);
+  // During lowering the tile bar can still be drawn after the entire
+  // text strip has passed below the viewport. Verify both the projection
+  // and the missing draw call. Never waive the raised-screen checks.
+  const gone=lowering&&t>=n;
+  eq(d.calls.filter(([k,j])=>k==='strip'&&j===e).length,gone?0:1);
   let samples=0,changed=0,overlap=0,peak=0,lit=0;
   const lines=new Set();
   for(let y=Math.max(0,Math.floor(t));y<Math.min(n,Math.ceil(h));y++){
@@ -54,7 +58,8 @@ export function strip({s:{draw:d},b},e){
       if(b.bare&&delta(b.live,b.bare,j))overlap++;
     }
   }
-  assert(samples>0&&changed>0&&peak>0);
+  if(gone)eq([samples,changed,peak,lit,overlap],[0,0,0,0,0]);
+  else assert(samples>0&&changed>0&&peak>0);
   eq(d.tiles,Array.from({length:9},(_,i)=>String(i+1)));
   const tiles=plane(eye,d.faces.tiles,n),buttons=Array(9).fill(0),blocked=buttons.slice();
   eq(d.calls.filter(([k,j])=>k==='tiles'&&j===e).length,1);
@@ -72,8 +77,8 @@ export function strip({s:{draw:d},b},e){
 }
 // Bind each layer to its actual frame. sample checks both lens centres,
 // tracking, projected head runs and every RGB digest before subtracting.
-export function stereo(a,p){
-  const q=sample({...p,windows},a);
+export function stereo(a,p,intervals=windows){
+  const q=sample({...p,windows:intervals},a);
   for(const f of a.s.frames)eq(f.gl,[0,1].map(e=>gl(a.b[f.mode],n,e)),f.mode+' '+q.k);
   return q;
 }
