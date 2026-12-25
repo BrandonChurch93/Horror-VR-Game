@@ -13128,3 +13128,13 @@ Repeat the [two flashlight timings](#switching-off-at-the-office-locker). Keep t
 The [door comparison](kit/mail/lead-1170-pintle.md#pictures) shows two separate tests, neither installed. The first pair of eyes and the pair below it are both seven tenths of a second into the same catch. The upper test turns the guard toward the exit but leaves the door shut. The lower one also swings the middle door out and changes how the Statue stoops. Watch the steel at the sides, the top rail and where the hands pass the face. The pictures compare the two approaches, not the door alone.
 
 On the later run, hold the beam back through the office doorway until just before the move into cover ends. Release the handle, leave the tablet down and stay inside. At six, check for all three repairs. At the title, squeeze the trigger once more. Look for the office and a fresh midnight, not the inside of the locker.
+
+## Racing the Listener to the front doors
+
+Follow the [later flashlight switch](#switching-off-at-the-office-locker) on Night 1, seed 9. This time, leave the locker before six. Keep the tablet down and the flashlight off. Open your left glove, look down at the inside handle, squeeze and push away from you by 15 cm. Let go. Wait for your feet to clear the locker before you click the left stick to sprint.
+
+Run 1.2 m out into the aisle, then 8.8 m to the right through the office doorway into the Lobby. Look along the route and glance back while you run. The stick follows your head, so steer to keep crossing the room. Turn toward the chained front doors for the last metre. Stop in front of the chain, turn back toward the Lobby and look slightly down. Do not turn on the flashlight or lift the tablet.
+
+Try the [two departures](kit/mail/lead-1171-breakaway.md#the-last-sprint) from separate starts. The recordings start the exit at 713.50 and 713.75 seconds of play. That quarter second is smaller than the clock on the tablet can show. Use the recorded inputs for an exact comparison. Watch the approach before the catch or the chain dropping at dawn. The dawn view alone does not prove you ran to the doors.
+
+Read the result at the title and check that all three repairs counted. In the earlier recording the Listener hears the sprint and catches the guard at the doors at 5:59 AM. In the later one it stays on patrol and the chain drops at six. The [closing panel](kit/mail/lead-1171-breakaway.md#the-chain-at-dawn) can make the falling chain hard to see. Release the trigger and pull again to start Night 2. Look for the Security office at midnight, not the Lobby or the view from hiding.

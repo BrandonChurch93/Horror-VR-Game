@@ -81,13 +81,16 @@ export function recordEnding(p,mode,marks,options,last,prior,enemy){
 // R702. A different entry point, only for the full title-to-curtain
 // recording followed by one of the three measured runs back to the Lobby.
 export function homeReport(p,mode,marks,prior){
-  const ends={dark:39136,lit:39241,locker:dawn,latched:39541};
+  const ends={dark:39136,lit:39241,locker:dawn,latched:39541,rush:43156,beat:dawn};
   assert(Object.hasOwn(ends,mode));
+  const escape=mode==='rush'||mode==='beat';
+  if(escape)eq([p.mode,p.locker,p.exit,p.free,p.arrival,p.caught,p.timeline.at(-2).k],
+    mode==='rush'?['rush',true,42811,42856,43021,true,43155]:['beat',true,42826,42871,43036,false,43185]);
   if(mode==='latched')eq([p.mode,p.arrived,p.locker,p.caught,p.timeline.at(-2).k],
     ['latched',39352,true,true,39540]);
   eq([p.query.seed,p.seed,p.fourth,p.fifth,p.last,p.timeline[1145].k,prior.length,hash(prior)],
     [9,9,'H19','H22',ends[mode],38626,1146,'441e7f3a8e2292cdf4fa455874771ed10299faaaf99dc328084d18a6b275e3f0']);
-  return withReport(p,mode,marks,{eye:640},ends[mode],prior,0);
+  return withReport(p,mode,marks,{eye:640},ends[mode],prior,escape?2:0);
 }
 function withReport(p,mode,marks,options,last,prior,enemy){
   const seed=p.query.seed;

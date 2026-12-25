@@ -11,13 +11,14 @@ export function schedule(mode){
   return observe(p,mode,marks);
 }
 export function observe(p,mode,marks){
-  assert(order.includes(mode)||mode==='latched');
+  const escape=mode==='rush'||mode==='beat';
+  assert(order.includes(mode)||mode==='latched'||escape);
   eq([p.seed,p.watchRail,p.hand,p.cover,p.next,p.third,p.fourth,p.fifth],
     [9,true,'left','H16','H12','H6','H19','H22']);
   eq(p.timeline.slice(0,count),control.timeline);
   const a=homeReport(p,mode,marks,control.rows);
   const grip=p.locker?[39443,39451,39452]:[];
-  const opening=p.locker&&!p.caught?[39721,39751,39811]:[];
+  const opening=p.locker&&!p.caught&&!escape?[39721,39751,39811]:[];
   let code=a.code;
   const once=(x,y)=>{eq(code.split(x).length,2,x);code=code.replace(x,()=>y);};
   once('first.seed===666','first.seed===9');

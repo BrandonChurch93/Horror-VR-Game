@@ -47,9 +47,12 @@ function opening(b,e,head,seen){
   eq([seen.changed,q.changed,seen.projected],[shared+lost,shared+gained,q.projected]);
   return {changed:q.changed,strong:q.strong,head:q.headStrong,gained,lost,shared};
 }
-function figure({s,b,r},w){
-  const a=r.actors[0],fig=r.figures[0];
-  eq([a.id,fig.name,w.cast[0].id,s.actor,s.head.length],['statue','statue','statue',0,2]);
+function figure({s,b,r},w,index){
+  // R706 can photograph the Listener while keeping the Statue as the
+  // primary rules witness. Never select the expected actor from the shot.
+  assert(index===0||index===2);
+  const a=r.actors[index],fig=r.figures[index],watch=w.cast[index],name=index?'listener':'statue';
+  eq([a.id,fig.name,watch.id,s.actor,s.head.length],[name,name,name,index,2]);
   const grid=contrast(b.live,b.pursuer,n);
   const eyes=sides.map(e=>{
     const q=compareEye(b.live,b.pursuer,n,e,s.head[e]);
@@ -64,9 +67,9 @@ function figure({s,b,r},w){
   // Actor 'at' in the renderer is a world XYZ, not the last XZ rule
   // point. During the catch it includes the entire scripted lunge.
   return {angle:direction(r.head,fig),drawn:fig.at.map(round),action:a.mode,
-    rule:{at:w.at.map(round),mode:w.mode,sees:w.sees,held:w.freeze,t:w.t},eyes};
+    rule:{at:watch.at.map(round),mode:watch.mode,sees:watch.sees,held:index===0&&w.freeze,t:w.t},eyes};
 }
-export function sample(o,p,v){
+export function sample(o,p,v,index=0){
   const {s,r,b}=o,k=s.step,age=s.age??0,id=p.mode+' '+where(k,age),first=s.frames[0];
   eq([s.index,s.clock,s.draw.mode,first.mode,first.copy,first.frame,r.views,r.game.steps,r.game.tablet,s.draw.drawn],
     [r.i,r.clock,'moving','live',null,r.count,2,k,false,false],id);
@@ -87,7 +90,7 @@ export function sample(o,p,v){
   else eq(Object.keys(b),['live'],id);
   const w=compare?v.beats[Math.floor((k-1)/per)].witness:null;
   if(w)eq([w.t,w.cast[0].at,w.cast[0].sees],[r.t,w.at,w.sees],id+' sight');
-  const actor=w?figure(o,w):null,tone=sides.map(e=>range(b.live,e));
+  const actor=w?figure(o,w,index):null,tone=sides.map(e=>range(b.live,e));
   const cut=!!r.caught?.black||r.veil.dark===1&&r.screen!=='title';
   if(cut)eq(tone.map(q=>q.peak),[0,0],id+' black');
   if(r.screen==='title'&&!cut)assert(tone.every(q=>q.nonzero>0),id+' title');

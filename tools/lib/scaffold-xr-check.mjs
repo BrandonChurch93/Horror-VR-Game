@@ -300,7 +300,7 @@ export function exit(v,p){
 // interpolated feet, not its target edge. Recover that edge from those
 // two observations alone. Never infer it from a recorded hearing result,
 // post-move range or pursuit target: that target can change on this tick.
-function onLink({node:n,at:[x,z],t}){
+export function onLink({node:n,at:[x,z],t}){
   const {indptr,indices,weights}=nav;
   const point=i=>[Math.fround(nav.x[i]),Math.fround(nav.y[i])];
   const [a,b]=point(n),dx=x-a,dz=z-b;
