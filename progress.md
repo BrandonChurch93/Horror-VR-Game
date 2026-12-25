@@ -505,3 +505,11 @@ MEASURED in software Quest 3 emulation: The Statue caught the guard inside the w
 MEASURED: [1417–1419](kit/mail/lead-1150-diorama.md#pictures) show the sprint, grip, search, return pass and three outcomes. The body fills the opening on the return pass but the head is lost above it. The [installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/4ca9dac5f450dde3999952107202d1bb26536179) did not change. UNKNOWN: recognition at speed, headset comfort and signed-out Quest access.
 
 R686: Try raising just the upper edge of the VR opening inside the wolf diorama. Compare the same search and return pass in both eyes, standing still and leaning. Check the real glass, the view up and to each side, the grip instructions, safety fade, both catches and the return to the hall. Keep the other hiding places, desktop view, guard height, camera, lighting and hunt unchanged. Do not remove the whole lining or turn the guard for the shot.
+
+## Job 533: watching the Statue come back
+
+MEASURED in software Quest 3 emulation: Raising just the top of the wolf diorama’s VR opening brought the Statue stand-in’s head back into view on the return pass, both standing and leaning. It did not change when the Statue spotted or caught the guard. [Try the return pass](FLOWS.md#watching-the-statue-double-back-past-the-glass) with the flashlight off. The guard can leave after the search, but going early still leads to a catch in the hall.
+
+MEASURED: [1420–1422](kit/mail/lead-1151-skylip.md#pictures) compare both eyes on the same step and show the search, patrol and exit in [the installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/c7a7112e278e9705c4d9ccc1450e008ed7f2ec51). At 84 seconds the head appears against the case, but the whole figure is still faint. The entry words are clipped and the exit instruction drops out of sight during the lean. UNKNOWN: recognition in motion, physical Quest comfort and signed-out access.
+
+R687: Fix the clipped grip instructions at the wolf diorama. Check the running approach, entry squeeze, 18 cm lean and return to centre in both eyes. Keep the text off the Statue, the keeper pull and the hands. Keep the new view, safety fade, hunt and grip timing. Leave the other hiding places alone.

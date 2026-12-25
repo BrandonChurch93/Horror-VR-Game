@@ -12964,3 +12964,11 @@ Use the [Great Hall route](kit/mail/lead-1150-diorama.md#repeat-the-check) for t
 Look down at the pull. Squeeze the left grip once and let go. You do not have to swing this door. Watch through the glass as the Statue searches, leaves and walks back along the case. Keep the tablet lowered and the light off. Try holding the stick forward on a second run. That is different from leaning toward the glass: the stick asks for a step, but only the lean moves your view while you are hidden.
 
 Wait for the return pass to clear. Squeeze the left grip again at the inside edge, release it and walk into the hall. Compare [the two catches](kit/mail/lead-1150-diorama.md#two-ways-to-get-caught): leave during the search and the Statue can catch you outside. Start the sprint a little later and it can see you get in. Holding still will not save you then. The times in the check are specific to this route, not a countdown on every night.
+
+### Watching the Statue double back past the glass
+
+From [inside the wolf case](#hiding-behind-the-wolf-diorama-glass), keep the flashlight off and look straight ahead. Follow the Statue between the pillars. When it breaks off the search, stay inside. Watch the left side of the glass as it comes back much closer. Compare the head against the dark edge above it, then look down at the instruction to get out.
+
+Repeat with a small forward lean instead of a step. The top of the opening should stay fixed to the case, not follow your head. Return to centre before taking the grip. If the safety fade starts, lean back rather than moving farther out. The grip still works even when the words are below the view.
+
+The [before and after views](kit/mail/lead-1151-skylip.md#pictures) show the same instant twice in each posture. The brighter room above the old edge is the hall seen through the glass. There is no new light. Try the [early exit](kit/mail/lead-1150-diorama.md#two-ways-to-get-caught) separately to see the difference between a search and a chase.
