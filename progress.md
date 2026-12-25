@@ -601,3 +601,11 @@ MEASURED on the [installed game](https://github.com/BrandonChurch93/Horror-VR-Ga
 Follow the [player route](FLOWS.md#looking-back-at-the-gallery-curtain). See [the turn](kit/mail/lead-1162-valance.md#the-turn), [the tablet](kit/mail/lead-1162-valance.md#the-tablet-from-hiding) and [the pictures](kit/mail/lead-1162-valance.md#pictures). The paused comparison without the grip is not a playable view. The live exit grip still covers part of the repair text in both eyes.
 
 R698: Keep the gallery exit grip visible and usable. Test a local way to clear the tablet repair line at 33,060 in both eyes. Preserve the exposed handle below the tablet. Follow the tablet up and down and try the grip with each hand. Keep the entry fix, the view of passing hunters, the real sprint catch and the escape to dawn. Reject a change that just removes the grip, moves the hand or hides an enemy.
+
+## Job 545: reading the tablet behind the gallery curtain
+
+MEASURED in an isolated trial against the [playable game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/1e854eafdfff9493405734b11526b93b6301da33) in software Quest 3 emulation. The trial cleared the repair line in both eyes, but it cut off the exit grip before the tablet appeared. Rejected. The playable game is unchanged. The entry prompt still fits. Sprinting still got the guard caught by the Listener during entry. The quiet route still reached dawn with three repairs.
+
+Follow the [player route](FLOWS.md#reading-the-tablet-behind-the-gallery-curtain). See [both eyes](kit/mail/lead-1163-bezel.md#the-repair-line), [the hand tests](kit/mail/lead-1163-bezel.md#leaving-by-hand) and [the pictures](kit/mail/lead-1163-bezel.md#pictures). The synthetic controllers tested the exit request separately. Neither full run left the alcove by hand.
+
+R699: Repeat the gallery test with identical draws and camera refreshes on both sides. Mask the grip only where the tablet is visible, not wherever its geometry writes depth. Test the first lift at 33,001 and the drop at 33,061 as well as the raised tablet. Keep the hand controls, entry prompt, hunters and both endings. Check the draw order in src/xr/hands.js and src/xr/way.js. If it still fails, retain the original and continue the escape route.

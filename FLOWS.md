@@ -13060,3 +13060,11 @@ Repeat [the two crossings](#from-the-window-to-the-curtained-alcove) from separa
 Leave the flashlight off and slide the edge with the left grip. On the sprint, keep watching after the screen starts to darken. Getting a response from the curtain does not mean you got away from the Listener.
 
 On the quiet route, look straight out of the alcove and raise the tablet with X. Read past the time to the line under it. See whether the grey exit grip crosses “Nothing broken right now.” Lower the tablet again and watch the aisle. The [comparison without the grip](kit/mail/lead-1162-valance.md#the-tablet-from-hiding) is a paused test only. There is no switch to remove the grip in play.
+
+## Reading the tablet behind the gallery curtain
+
+Follow the [quiet crossing](#from-the-window-to-the-curtained-alcove) on Night 1, seed 9. Let go of the curtain, face the aisle and leave the flashlight off. With the flashlight assigned to the right hand, press X to check Camera 1. At 4:35 AM look for “Nothing broken right now.” The grey exit grip still covers part of that line in the playable game. Press X again to lower the tablet. Watch the grip throughout the motion. The [rejected trial](kit/mail/lead-1163-bezel.md#raising-and-lowering-the-tablet) cleared the words but cut the handle short before the screen came into view.
+
+For the stay-hidden route, leave the grip alone. Watch the Statue pass through the opening, wait for the chain to drop at dawn and check the report at the title. Compare that with the [sprint](kit/mail/lead-1163-bezel.md#the-two-endings) from a separate start.
+
+To try leaving instead, open the free hand, put it at the grey grip and squeeze. Slide the grip 15 cm to that side, not straight ahead. With the flashlight assigned to the other hand, use the opposite grip and reverse the slide. If you lose tracking midway, release and take the grip again. The [controller test](kit/mail/lead-1163-bezel.md#leaving-by-hand) checks the request to leave, not whether you can get past a hunter outside.

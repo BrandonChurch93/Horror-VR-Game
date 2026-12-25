@@ -114,6 +114,16 @@ export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=s
           [9,'H19','out',18,true,16],at);
         want.push('noInner','noRow','noInnerRow');
       }
+      if(p.bezel?.includes(step)&&phase==='night'){
+        eq([p.seed,r.edge.code,r.edge.mode,r.hide.i,r.game.phase,s.depth?.shown,s.innerWorld?.length],
+          [9,'H19','out',18,'hidden',s.draw.drawn,16],at);
+        if(!want.includes('noInner'))want.push('noInner');
+        if(s.draw.drawn){
+          if(!want.includes('noTablet'))want.push('noTablet');
+          want.push('noBoth','oldDry');
+        }
+        want.push('oldGrip');
+      }
       want.push('again');
     }
     if(!compare||s.draw.drawn)eq(s.head,null);
