@@ -801,3 +801,11 @@ MEASURED on seed 7 in an emulated Quest 3: After the third repair, all three pul
 Keep the installed game unchanged. A completed pull starts entry, not protection. The [two catches](kit/mail/lead-1187-clasp.md#two-catches) and [escape](kit/mail/lead-1187-clasp.md#the-escape) use the same game and the same inputs up to the repaired display case. [Repeat the check](kit/mail/lead-1187-clasp.md#repeat-the-check).
 
 R723: find what blocks the Statue during the interrupted H17 entry. Test the actual lunging mesh against the solid sarcophagus and the moving edge in each eye at +22, +27 and +42. Compare a change limited to this catch with the recorded controls. Preserve the player's gaze, the normal entry turn, other fades, the final black cut, both outcomes and Night 2. Do not brighten the whole room or treat a shorter fade alone as a fix.
+
+## Job 570: why the Statue vanished during entry
+
+MEASURED on seed 7: The fixed sarcophagus hid the Statue in both eyes even after the entry fade cleared. Opening the lid alone failed. With a lined opening and a shorter lunge, the head cleared both sight lines at 0.37 and 0.45 s in the depth test. Follow [the same route](FLOWS.md#when-the-statue-catches-you-in-the-sarcophagus-doorway) and [compare the four pictures](kit/mail/lead-1188-crypt.md#pictures). The top row is the original game in emulated VR. The other rows show depth, not light.
+
+A [later head fit](kit/mail/lead-1188-crypt.md#distance-from-the-eyes) held the nearest surface at least 0.11 m from the centre of the eyes in the 289 samples. Keep the trial separate from the game. Clear sight lines do not prove the Statue is visible in the dark. [Repeat the check](kit/mail/lead-1188-crypt.md#repeat-the-check).
+
+R724: check the generated XR hooks of the fitted trial on the same seed 7 tapes, including the first turn, a simulated leave during the lunge, black at +85, the title and Night 2. When the monitored space check permits, record the candidate in matched software VR. Compare both eyes against the original at +12, +22, +27, +42, +72 and +84, including the dark flickers, hands, opening, shadows and any sudden change of scale. Keep the normal entry, both catches, the flashlight escape, the gaze, the timing and display 39121. Do not install on depth results alone.

@@ -13301,3 +13301,13 @@ Start at the [shut case in Antiquities](#from-the-staff-locker-to-the-antiquitie
 4. Let the guard finish getting inside. The light goes out without another trigger pull. Stay still and watch through the opening as the Statue searches. Leave the tablet down for the rest of this route.
 
 Try the same crossing [in the dark](kit/mail/lead-1187-clasp.md#two-catches). The Listener caught the sprint and the Statue caught the sneak, both during entry. Compare [the flashlight route](kit/mail/lead-1187-clasp.md#the-escape) and [the four sets of eye views](kit/mail/lead-1187-clasp.md#pictures). These are three emulated runs on one night, not a guarantee on other nights.
+
+## When the Statue catches you in the sarcophagus doorway
+
+Follow [the route from the repaired case](#from-the-repaired-case-to-dawn) on night one, seed 7. For the interrupted entry, leave the flashlight off and sneak along the aisle. Take the left grip and complete the pull. The entry starts, but the guard is not safe yet.
+
+In the [recorded catch](kit/mail/lead-1188-crypt.md#pictures), the image goes dark during entry. At 0.37 and 0.45 seconds after contact that fade is already gone. The front of the sarcophagus still hides the Statue. At 0.70 seconds look at the right edge of the right eye. Compare the missed view on the left.
+
+The top row in each picture is the original game in emulated VR. The other rows are [depth tests](kit/mail/lead-1188-crypt.md#what-blocked-the-statue), not gameplay. Red is behind a solid surface. Ivory is in front of it. Opening the lid alone does not clear the early approach. The shorter lunge and [later clearance test](kit/mail/lead-1188-crypt.md#distance-from-the-eyes) are not in the game.
+
+For a way out, use [the flashlight route](kit/mail/lead-1187-clasp.md#the-escape) instead. Keep the beam on the Statue as you back away, turn for the grip and hide. This was the route that reached dawn in the recorded night.
