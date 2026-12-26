@@ -697,3 +697,11 @@ MEASURED in the [paired emulated VR recordings](kit/mail/lead-1174-farwatch.md#p
 Use the [play guide](FLOWS.md#looking-back-from-the-chained-doors) to try the two departures. The [measurements](kit/mail/lead-1174-farwatch.md#what-blocked-the-view) cover only these poses of the stand-in. Actual headset readability, signed-out access and the deployed revision remain UNKNOWN.
 
 R710: Replace the generic jar at N22 in Antiquities with a two-handled amphora and matching broken pieces for the shatter in T7. Keep the stand, floor height for the pieces, other jars, movement, patrol, lighting and rules unchanged. Compare walking into it with sneaking past it, then check the Listener’s response and the run to the sarcophagus. Test in isolation before installing.
+
+## Job 557: the break in Antiquities
+
+MEASURED: [The new two-handled amphora](kit/mail/lead-1175-vessel.md#pictures) is an isolated test for the shatter in T7. Walking into the trial amphora broke it and drew the Listener. Sneaking past left it standing without a hunt. Both routes reached the sarcophagus. All five replay outcomes matched the original jar. The three pictures use a test light. They are not screenshots from a headset or a change to the [playable game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/856034ec4579f9cd9f31c101ff161e378db49e87).
+
+The [play guide](FLOWS.md#the-two-handled-amphora-test) separates a walk, a sneak and a sprint after impact. On the sprint, a 204 mm pull missed and a 205 mm pull got the guard inside. See [the exact inputs and checks](kit/mail/lead-1175-vessel.md#repeat-the-check) before changing the prop. Signed-out access, the hosted revision and hardware results remain UNKNOWN.
+
+R711: Make the break at N22 read in motion instead of jumping from an intact pot to settled pieces. Test in isolation. Keep the same impact, noise, Listener response, hiding inputs, other objects and level 3 lighting. Check the approach, break and settling in both eyes under the game lights before installing anything. If the browser reserve is unavailable, work on the motion and clearance checks separately.

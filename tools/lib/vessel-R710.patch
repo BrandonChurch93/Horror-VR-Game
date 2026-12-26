@@ -1,0 +1,356 @@
+diff --git a/pipeline/blender/amphora.py b/pipeline/blender/amphora.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..92fc24a69323254ba0410d37aad72f99b6e9be69
+--- /dev/null
++++ b/pipeline/blender/amphora.py
+@@ -0,0 +1,311 @@
++"""N22, Antiquities. Original geometry for the two copy states of T7.
++
++python3 -B pipeline/blender/amphora.py [--check]
++
++The room builder calls shape() with its normal Shell. This file can also
++write just these two GLBs without Blender, a room render or a light bake.
++All the shapes below are in mm. Up is +Y. The near face on the approach
++from the cases is local -Z: neither ear is hidden behind the throat.
++"""
++import hashlib
++import json
++import math
++from pathlib import Path
++import runpy
++import struct
++import sys
++
++
++CLAY, SLIP = 'crock', 'print'
++UP = (0, 1, 0)
++SIDES = 32
++
++
++def polar(r, h, i):
++    a = i % SIDES * math.tau / SIDES
++    return (r * math.cos(a), h, r * math.sin(a))
++
++
++def disk(faces, ring, centre, normal, colour):
++    # Pair each two sectors. No collapsed corners at the pole.
++    for j in range(0, len(ring), 2):
++        faces.append((colour, [centre, ring[j], ring[j+1], ring[(j+2) % len(ring)]], [normal]*4))
++
++
++def turn(profile, capped=False):
++    """A closed section or an open profile with two end disks. The third
++    value on a ring is the colour of the strip leading to the NEXT ring."""
++    faces = []
++    def ring(k):
++        r, h, _ = profile[k]
++        return [polar(r, h(i) if callable(h) else h, i) for i in range(SIDES)]
++    for k, ((r, _, colour), (s, _, _)) in enumerate(zip(profile, profile[1:])):
++        a, b = ring(k), ring(k+1)
++        def normal(i):
++            dy = b[i][1]-a[i][1]
++            length = math.hypot(dy, s-r)
++            return polar(dy/length, (r-s)/length, i)
++        for i in range(SIDES):
++            j = (i+1) % SIDES
++            faces.append((colour, [a[i], b[i], b[j], a[j]], [normal(i), normal(i), normal(j), normal(j)]))
++    if capped:
++        disk(faces, ring(0), (0, profile[0][1], 0), (0, -1, 0), CLAY)
++        disk(faces, ring(-1), (0, profile[-1][1], 0), UP, SLIP)
++    return faces
++
++
++def handle(side):
++    """Sweep an oval strap from the neck to the shoulder. Its two buried
++    ends are also the exposed breaks when it is lying beside the stand."""
++    path = [(39, 268), (61, 281), (82, 283), (96, 276), (101, 261),
++            (100, 242), (94, 227), (84, 217), (73, 208)]
++    normals, rings, faces = [], [], []
++    for k, (x, y) in enumerate(path):
++        p, q = path[max(0, k-1)], path[min(k+1, len(path)-1)]
++        dx, dy = side*(q[0]-p[0])/math.dist(p, q), (q[1]-p[1])/math.dist(p, q)
++        ns, pts = [], []
++        for j in range(8):
++            c, s = math.cos(j*math.pi/4), math.sin(j*math.pi/4)
++            v = (dy*c/8, -dx*c/8, s/12)
++            ns.append(tuple(t/math.hypot(*v) for t in v))
++            pts.append((side*x+8*dy*c, y-8*dx*c, 12*s))
++        normals.append(ns)
++        rings.append(pts)
++        if k in (0, len(path)-1):
++            sign = -1 if not k else 1
++            disk(faces, pts, (side*x, y, 0), (dx*sign, dy*sign, 0), CLAY)
++        if k:
++            for j in range(8):
++                order = [(k-1, j-1), (k-1, j), (k, j), (k, j-1)]
++                faces.append((SLIP if k in (2, 7) else CLAY, [rings[t][i] for t, i in order],
++                              [normals[t][i] for t, i in order]))
++    return faces
++
++
++def band(lo, hi, cut=None):
++    """Eight pale lozenges between opposed black chevrons. No decal planes:
++    the dark strips are part of the skin, with shared edges. When broken
++    use actual arcs of the same band, not rectangular chips on the floor."""
++    faces = []
++    def edge(i, r):
++        d = (0, 7, 15, 7)[i % 4]
++        bottom, top = cut[i-lo] if cut else (119, 171)
++        row = [bottom, 138-d, 144-d, 146+d, 152+d, top]
++        assert all(x < y for x, y in zip(row, row[1:]))
++        return [polar(r, h, i) for h in row]
++    for i in range(lo, hi):
++        a, b = edge(i, 110), edge(i+1, 110)
++        n = [polar(1, 0, t) for t in (i, i, i+1, i+1)]
++        for j, colour in enumerate((CLAY, SLIP, CLAY, SLIP, CLAY)):
++            faces.append((colour, [a[j], a[j+1], b[j+1], b[j]], n))
++        if not cut:
++            continue
++        x, y = edge(i, 103), edge(i+1, 103)
++        back = [tuple(-v for v in u) for u in n]
++        for j in range(5):
++            faces.append((CLAY, [x[j], x[j+1], y[j+1], y[j]], back))
++        for j, dy in ((0, -1), (-1, 1)):
++            faces.append((CLAY, [a[j], b[j], y[j], x[j]], [(0, dy, 0)]*4))
++    if cut:
++        for i, sign in ((lo, -1), (hi, 1)):
++            a, x = edge(i, 110), edge(i, 103)
++            for j in range(5):
++                faces.append((CLAY, [a[j], a[j+1], x[j+1], x[j]], [polar(sign, 0, i+SIDES//4)]*4))
++    return faces
++
++
++def shape(shell, broken):
++    footprints = []
++    def lay(piece, faces, angle=0, radius=0, yaw=0, pose='up'):
++        # Proper rotations, never reflections. Settle each closed solid on
++        # its own lowest point, then place it about the existing copy origin.
++        def orient(p):
++            x, y, z = p
++            return {'up': p, 'lip': (x, -y, -z), 'arch': (x, -z, y), 'wall': (-y, x, z)}[pose]
++        points = [orient(p) for _, q, _ in faces for p in q]
++        offset = [(min(v)+max(v))/2 for v in zip(*points)]
++        offset[1] = min(p[1] for p in points)
++        a, b = math.radians(angle), math.radians(yaw)
++        cx, cz = radius * math.cos(a), radius * math.sin(a)
++        def rotate(p):
++            x, y, z = p
++            return (x*math.cos(b) - z*math.sin(b), y, x*math.sin(b) + z*math.cos(b))
++        def at(p):
++            x, y, z = rotate([v-o for v, o in zip(orient(p), offset)])
++            return ((cx+x)/1000, y/1000, (cz+z)/1000)
++        if broken:
++            # Disjoint enclosing disks bound every triangle, not just its
++            # vertices. Exclude the widest part of the oak foot (r=180).
++            reach = max(math.hypot(x-offset[0], z-offset[2]) for x, _, z in points)
++            assert radius-reach > 180 and radius+reach < 450, (piece, reach)
++            for x, z, r in footprints:
++                assert math.hypot(cx-x, cz-z) > r+reach, (piece, r, reach)
++            footprints.append((cx, cz, reach))
++        for colour, quad, normals in faces:
++            p = [at(v) for v in quad]
++            ns = [rotate(orient(v)) for v in normals]
++            u, v = math.dist(*p[:2]), math.dist(*p[1:3])
++            shell.quad(piece+'__'+colour, p, [(0., 0.), (u, 0.), (u, v), (0., v)], ns[0], ns=ns)
++
++    c, k = CLAY, SLIP
++    foot = [(49, 0, k), (53, 4, k), (53, 10, c), (46, 15, c), (49, 24, c)]
++    belly = [(80, 56, k), (86, 64, c), (99, 85, c), (107, 107, k), (110, 119, c)]
++    neck = [(110, 171, k), (107, 181, c), (97, 196, c), (79, 210, c), (56, 220, k),
++            (46, 228, c), (42, 240, c), (42, 263, k), (45, 270, c), (46, 276, c),
++            (58, 285, k), (59, 294, c), (55, 300, c), (44, 300, k), (40, 286, k),
++            (35, 271, k), (35, 238, k)]
++    if not broken:
++        inside = [(51, 214, k), (99, 180, k), (101, 121, k), (65, 61, k), (34, 33, k)]
++        faces = turn(foot + belly + neck + inside, capped=True)
++        first = (len(foot)+len(belly)-1)*SIDES
++        faces[first:first+SIDES] = band(0, SIDES)
++        lay('vessel', faces + handle(1) + handle(-1))
++        return
++
++    # Foot with a jagged break, an inverted lip, both handles on their sides,
++    # and eight curved sections of the painted wall. No stump on the stand.
++    def low(i):
++        return (34, 43, 41, 48, 42, 35, 38, 33)[i % 8]
++    def tear(i):
++        return (251, 244, 247, 254, 248, 251, 255, 257)[i % 8]
++    lay('foot', turn(foot + [(64, low, c), (56, low, k), (40, 20, k)], True), -84, 272, 17)
++    lay('mouth', turn([(42, tear, c)] + neck[7:-1] + [(35, tear, c), (42, tear, c)]), 50, 285, -9, 'lip')
++    lay('ear_l', handle(1), -42, 355, 53, 'arch')
++    lay('ear_r', handle(-1), 155, 259, -17, 'arch')
++    cuts = [
++        (-2, 2, [(117, 169), (129, 170), (120, 156), (122, 167), (118, 168)]),
++        (-2, 1, [(119, 171), (126, 161), (122, 155), (128, 169)]),
++        (-1, 1, [(125, 163), (120, 171), (129, 161)]),
++        (-1, 2, [(124, 168), (135, 158), (123, 169), (118, 170)])]
++    for j, (a, r, yaw) in enumerate([(-124, 343, -20), (9, 248, 33), (92, 352, 90), (126, 353, -32),
++                                      (-157, 243, 18), (-53, 240, 25), (21, 380, -12), (179, 369, 66)]):
++        lo, hi, cut = cuts[j % len(cuts)]
++        lay('sherd%d' % j, band(lo, hi, cut), a, r, yaw, 'wall')
++
++
++def facing(a, b, c, n):
++    x, y, z = (j-i for i, j in zip(a, b))
++    u, v, w = (j-i for i, j in zip(a, c))
++    return (y*w-z*v)*n[0] + (z*u-x*w)*n[1] + (x*v-y*u)*n[2]
++
++
++class Copy:
++    """Small subset of room.Shell: y-up quads with split normals and metre UVs."""
++    def __init__(self):
++        self.parts = {}
++        self.points = []
++
++    def quad(self, name, pts, uvs, want, ns):
++        order = range(4) if facing(pts[0], pts[1], pts[3], want) > 0 else range(3, -1, -1)
++        face = [(pts[i], ns[i], (uvs[i][0], 1-uvs[i][1])) for i in order]
++        for i, j, k in ((0, 1, 2), (0, 2, 3)):
++            assert facing(face[i][0], face[j][0], face[k][0], face[i][1]) > 1e-10, name
++        assert all(abs(math.hypot(*n)-1) < 1e-6 for n in ns)
++        self.parts.setdefault(name, []).append(face)
++        self.points.extend(pts)
++
++    def bounds(self):
++        return [[round(fn(d), 4) for d in zip(*self.points)] for fn in (min, max)]
++
++    def glb(self, kind):
++        binary = bytearray()
++        gltf = {'asset': {'version': '2.0', 'generator': 'Horror VR Game / amphora.py'},
++                'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [],
++                'materials': [], 'bufferViews': [], 'accessors': []}
++        for name, colour in ((CLAY, [0.451, 0.386, 0.266, 1]), (SLIP, [0.004, 0.003, 0.003, 1])):
++            gltf['materials'].append({'name': name, 'pbrMetallicRoughness': {
++                'baseColorFactor': colour, 'metallicFactor': 0, 'roughnessFactor': 0.45}})
++
++        def stream(rows, code, size, bounds=False):
++            start = len(binary)
++            assert start % 4 == 0
++            for row in rows:
++                binary.extend(struct.pack('<'+code*size, *row))
++            number = len(gltf['bufferViews'])
++            gltf['bufferViews'].append({'buffer': 0, 'byteOffset': start, 'byteLength': len(binary)-start,
++                                        'target': 34963 if code == 'H' else 34962})
++            access = {'bufferView': number, 'componentType': 5123 if code == 'H' else 5126,
++                      'count': len(rows), 'type': {1: 'SCALAR', 2: 'VEC2', 3: 'VEC3'}[size]}
++            if bounds:
++                values = list(struct.iter_unpack('<fff', binary[start:]))
++                access.update(min=list(map(min, zip(*values))), max=list(map(max, zip(*values))))
++            gltf['accessors'].append(access)
++            return number
++
++        for part, faces in sorted(self.parts.items()):
++            name = kind+'__'+part
++            pool, ids = {}, []
++            for face in faces:
++                vertices = [pool.setdefault(v, len(pool)) for v in face]
++                ids.extend((vertices[i],) for i in (0, 1, 2, 0, 2, 3))
++            pts, ns, uv = zip(*pool)
++            attrs = {'POSITION': stream(pts, 'f', 3, True), 'NORMAL': stream(ns, 'f', 3),
++                     'TEXCOORD_0': stream(uv, 'f', 2)}
++            prim = {'indices': stream(ids, 'H', 1), 'attributes': attrs,
++                    'material': [CLAY, SLIP].index(part.split('__')[1])}
++            index = len(gltf['meshes'])
++            gltf['scenes'][0]['nodes'].append(index)
++            gltf['nodes'].append({'mesh': index, 'name': name})
++            gltf['meshes'].append({'name': name, 'primitives': [prim]})
++        gltf['buffers'] = [{'byteLength': len(binary)}]
++        doc = json.dumps(gltf, separators=(',', ':'), allow_nan=False).encode()
++        doc += b' ' * (-len(doc) % 4)
++        header = struct.pack('<4sIII4s', b'glTF', 2, 28+len(doc)+len(binary), len(doc), b'JSON')
++        return header + doc + struct.pack('<I4s', len(binary), b'BIN\0') + bytes(binary)
++
++
++def build():
++    root = Path(__file__).resolve().parents[2]
++    args = sys.argv[1:]
++    if args and args[0] == '--input-root':
++        # Only for staging in an empty directory, before any copies exist.
++        source = Path(args[1]).resolve()
++        assert root != source and not (root/'data/props.json').exists()
++        args = args[2:]
++    else:
++        source = root
++    if args not in ([], ['--check']) or not __debug__:
++        raise SystemExit('python3 -B pipeline/blender/amphora.py [--check]')
++    data = json.loads((source/'data/map.json').read_bytes())
++    registry = json.loads((source/'data/props.json').read_bytes())
++    rows = runpy.run_path(str(root/'pipeline/blender/loose.py'), init_globals={'MAP': data})['LOOSE']
++    by_name = {e['name']: e for e in rows}
++    noise = next(n for n in data['noise'] if n['code'] == 'N22')
++    assert (noise['room'], noise['kind'], noise['on'], noise['shards']) == ('antiq', 'shatter', .9, 0)
++    recipe = {'tool': 'Python 3, standard library', 'inputs': ['pipeline/blender/amphora.py',
++              'pipeline/blender/loose.py', 'data/map.json'], 'command': 'python3 -B pipeline/blender/amphora.py'}
++    assets = {}
++    for suffix in ('', '_broken'):
++        kind, jar = 'amphora'+suffix, 'shatter'+suffix
++        row = by_name[kind]
++        old = registry[jar]['place']
++        # Accept the original record or a rebuild. Never swallow a drift of
++        # another jar, its height, turn or code when splitting out the pair.
++        assert [p for p in old if p not in row['place']] == by_name[jar]['place']
++        assert row['place'] == [{'code': 'N22'+('/broken' if suffix else ''), 'room': 'antiq',
++                                 'x': 44.2, 'y': .9, 'z': 19.3, 'rot': 314.}]
++        registry[jar]['place'] = by_name[jar]['place']
++        shell = Copy()
++        row['make']({'ROOT': str(root), 'S': shell})
++        buf = shell.glb(kind)
++        rec = {'file': 'props/'+kind+'.glb', 'bytes': len(buf), 'sha256': hashlib.sha256(buf).hexdigest(),
++               'box': shell.bounds(), 'quads': len(shell.points)//4, 'parts': sorted(shell.parts),
++               'pieces': sorted({p.split('__')[0] for p in shell.parts}), 'stand_ins': [], 'recipe': recipe,
++               'place': row['place'], 'night': True, 'copies': True}
++        if not suffix:
++            assert rec['box'] == registry[jar]['box']
++        registry[kind] = rec
++        assets[root/'public'/rec['file']] = buf
++        print(kind, rec['box'], rec['quads'], 'quads', len(rec['pieces']), 'pieces', len(buf), 'bytes', rec['sha256'])
++    assets[root/'data/props.json'] = json.dumps(registry, indent=1, sort_keys=True).encode()
++    for dest, payload in assets.items():
++        if args:
++            assert dest.read_bytes() == payload, dest
++        else:
++            dest.parent.mkdir(parents=True, exist_ok=True)
++            assert not dest.is_symlink() and (not dest.exists() or dest.stat().st_nlink == 1)
++            dest.write_bytes(payload)
++
++
++if __name__ == '__main__':
++    build()
+diff --git a/pipeline/blender/loose.py b/pipeline/blender/loose.py
+index 6054de1a890393659083c88d81d9815b4d0ef63c..1ef719834a54f3196e125ef788897d37b71065e9 100644
+--- a/pipeline/blender/loose.py
++++ b/pipeline/blender/loose.py
+@@ -57,0 +58,12 @@ def shatter(R):
++# R710. Use the same shape in the room builder and the small CPU exporter.
++# The two parts live at the old jar's foot point. Only the night puts the
++# second at ground level: the stand remains a part of the room.
++def amphora(R, broken=False):
++    import runpy
++    runpy.run_path(R['ROOT'] + '/pipeline/blender/amphora.py')['shape'](R['S'], broken)
++
++
++def amphora_broken(R):
++    amphora(R, True)
++
++
+@@ -671,0 +684 @@ _MUGS = ('N31',)
++_AMPHORA = ('N22',)
+@@ -726 +739 @@ LOOSE = [
+-    {'name': 'shatter', 'make': shatter, 'copies': True, 'place': [pl for pl in _stand('shatter') if pl['code'] not in _MUGS]},
++    {'name': 'shatter', 'make': shatter, 'copies': True, 'place': [pl for pl in _stand('shatter') if pl['code'] not in _MUGS + _AMPHORA]},
+@@ -739 +752 @@ LOOSE = [
+-    {'name': 'shatter_broken', 'make': shatter_broken, 'copies': True, 'place': [dict(pl, code=pl['code'] + '/broken') for pl in _stand('shatter') if pl['code'] not in _MUGS]},
++    {'name': 'shatter_broken', 'make': shatter_broken, 'copies': True, 'place': [dict(pl, code=pl['code'] + '/broken') for pl in _stand('shatter') if pl['code'] not in _MUGS + _AMPHORA]},
+@@ -760,0 +774,3 @@ LOOSE = [
++    # R710: append only. Keep all the earlier builders' scan seeds and the stand's original turn.
++    {'name': 'amphora', 'make': amphora, 'copies': True, 'place': [pl for pl in _stand('shatter') if pl['code'] in _AMPHORA]},
++    {'name': 'amphora_broken', 'make': amphora_broken, 'copies': True, 'place': [dict(pl, code=pl['code'] + '/broken') for pl in _stand('shatter') if pl['code'] in _AMPHORA]},
+@@ -766 +782 @@ _codes = [pl['code'] for e in LOOSE if e['name'] != 'leaf' for pl in e['place']]
+-if len(_codes) != len(set(_codes)) or sorted(pl['code'] for e in LOOSE if e['name'] in ('shatter', 'mugs') for pl in e['place']) != sorted(pl['code'] for pl in _stand('shatter')) \
++if len(_codes) != len(set(_codes)) or sorted(pl['code'] for e in LOOSE if e['name'] in ('shatter', 'mugs', 'amphora') for pl in e['place']) != sorted(pl['code'] for pl in _stand('shatter')) \
+@@ -769,2 +785,4 @@ if len(_codes) != len(set(_codes)) or sorted(pl['code'] for e in LOOSE if e['nam
+-        or sorted(pl['code'] for e in LOOSE if e['name'] in ('shatter_broken', 'mugs_broken') for pl in e['place']) != sorted(pl['code'] + '/broken' for pl in _stand('shatter')):
+-    raise SystemExit('loose.py: a code stands in two kinds, or the jar and the mugs do not share out the things that shatter')
++        or [pl['code'] for e in LOOSE if e['name'] == 'amphora' for pl in e['place']] != list(_AMPHORA) \
++        or [pl['code'] for e in LOOSE if e['name'] == 'amphora_broken' for pl in e['place']] != [q + '/broken' for q in _AMPHORA] \
++        or sorted(pl['code'] for e in LOOSE if e['name'] in ('shatter_broken', 'mugs_broken', 'amphora_broken') for pl in e['place']) != sorted(pl['code'] + '/broken' for pl in _stand('shatter')):
++    raise SystemExit('loose.py: a code stands in two kinds, or the jar, mugs and amphora do not share out the things that shatter')

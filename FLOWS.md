@@ -13165,3 +13165,13 @@ Repeat [the two sprints](#racing-the-listener-to-the-front-doors) on Night 1, se
 - A quarter second later: on this route it stays on patrol in the distance. A sliver of body and legs passes the pedestal’s right edge. The head stays behind the pedestal in all seven recorded looks. The last four show no part of the figure in either eye.
 
 Use [the paired pictures](kit/mail/lead-1174-farwatch.md#pictures) to compare the same instant and [the replay](kit/mail/lead-1174-farwatch.md#repeat-the-check) for exact timing. The colours at the foot of 1489 explain which lines of sight are blocked. They do not appear in the game. The first three distant glimpses failed the contrast check. These two routes do not establish visibility on other patrols or on a headset.
+
+## The two-handled amphora test
+
+For the playable version, use [the original crossing](#breaking-the-amphora-and-hiding-in-antiquities). The plain jar is still in the game. The [two-handled pot and its broken pieces](kit/mail/lead-1175-vessel.md#pictures) are a separate test. The work light in the pictures is not a change to the museum.
+
+- With the case locked, the tablet down and the flashlight off, wait a minute. Walk past the exact stand in the [recorded route](kit/mail/lead-1025-amphora.md#the-crossing) and brush the pot. Keep walking to the upright sarcophagus. Pull the edge with your left hand, get inside and wait for the Listener to give up.
+- Repeat from the title, this time sneaking only as you pass the stand. Look down at the same spot. The pot should stay on the stand and this crossing should not start a hunt.
+- On another walk, sprint after the break. On this path the hand ends a little farther from the resting edge. The recorded 204 mm pull missed and the 205 mm pull got the guard inside. Do not change the player's reach to force a match.
+
+For exact inputs and paired checks, use [the isolated replay](kit/mail/lead-1175-vessel.md#repeat-the-check). It checks the rules, the two pottery states and the lines of sight separately. It does not show the pieces falling or prove that they are readable in the dark.
