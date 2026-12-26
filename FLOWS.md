@@ -13419,3 +13419,11 @@ On the tested route, the guard can pull the locker open with either glove, watch
 MEASURED: In a [separate sliding door test](kit/mail/lead-1201-tambour.md#the-moving-door), the guard’s gloves and flashlight cleared the metal. The opening exposed more of the Lamplighter’s head during both catches, but the creature still passed through the locker. With the door shut, the frame and the door blocked the head during part of the patrol.
 
 The playable game has not switched doors. The [paired pictures](kit/mail/lead-1201-tambour.md#pictures) use colour to identify surfaces, not to show the light in the room.
+
+## Turning as the Lamplighter reaches the Staff locker
+
+If the Lamplighter catches you during the pull, you can still look away or turn with the stick. The test left the player in control and changed how the creature rounded the door frame.
+
+MEASURED: In [two test catches](kit/mail/lead-1202-crook.md#the-two-pulls), the Lamplighter kept its body in the aisle and bent its neck through the opening. Both eyes got the bulb and the face together, but the open mouth shrank to a narrow strip. On the earlier pull, turning with the stick also sent the right glove and flashlight through the test locker.
+
+The game still uses the original catch and locker. The [four diagrams](kit/mail/lead-1202-crook.md#pictures) show the shapes in front of each eye and where the hand crossed the steel. They do not show the light or the fade.
