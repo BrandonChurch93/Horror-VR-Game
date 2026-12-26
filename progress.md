@@ -825,3 +825,11 @@ MEASURED: The old lid hid the Statue in both eyes 0.37 seconds after it caught t
 Use the opening only when the Statue interrupts entry into the upright sarcophagus in VR. It closes on black or on leaving VR. The final movement no longer shrinks past its resting size. Neither the camera nor the rules changed. [All three routes](kit/mail/lead-1190-taper.md#the-three-routes) reached their old results and restarted. [Repeat the test](kit/mail/lead-1190-taper.md#repeat-the-check) against the [installed game](kit/mail/lead-1190-taper.md#installed-game).
 
 R726: on the H17 escape, check where the grip instruction crosses the Statue at steps 38,970 and 38,990. Isolate text, hand, head and body in both eyes before moving anything. If a cue hides a feature, test one local placement on the same approach. Keep the left grip, the view during the turn, the first hidden display at 39,121, the Listener catch on the sprint, the Statue catch on the quiet approach and the win with the beam. If there is no meaningful obstruction, leave the words alone and move to the next unfinished hand action.
+
+## Job 573: backing toward the sarcophagus
+
+MEASURED: At the stop by the glass case, the grip instruction crossed the Statue’s lower leg in both eyes. Placing it 18 cm lower left 11 clear pixel rows in the left eye and 14 in the right. [Compare the two eyes](kit/mail/lead-1191-hem.md#pictures) at the same instant. The middle row of 1552 removes the words for diagnosis, not for play.
+
+Keep the game unchanged. On the turn toward the lid, the projected centre of the words rose 85.82 pixels instead of 44.13 in 50 ms of simulated time. [Try the flashlight escape](FLOWS.md#keeping-the-statue-in-view-while-backing-up), [compare the endings](kit/mail/lead-1191-hem.md#the-three-routes) or [repeat the check](kit/mail/lead-1191-hem.md#repeat-the-check). The previous fix for the interrupted entry is still in the game.
+
+R727: check the actual letters at 38,993 and both sides of the return at 38,999 and 39,002. Test one placement that keeps the leg clear without adding a jump to the ordinary turn. Keep the whole instruction in both eyes, the left grip, first hidden display at 39,121 and all three endings. No changes to the camera, enemy visibility rules or controls. If the placement fails, leave it out, log the obstruction and move to the next unfinished hand action.

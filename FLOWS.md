@@ -13329,3 +13329,11 @@ Start from [the repaired case](#from-the-staff-locker-to-the-antiquities-case) o
 Watch the opening as the fade clears. In [1547](kit/mail/lead-1190-taper.md#pictures), compare the old lid and the new opening at the same instant. Look for the top of the head in the dark, then for a hand on each side when the flashlight comes back. Follow one column through 1548 and 1549. The Statue moves closer during the last flicker, then freezes in the light until the cut to black.
 
 For the escape, turn on the flashlight before crossing. Keep your right wrist aimed at the Statue while you back up to the same grip, then pull with the left hand. In [1550](kit/mail/lead-1190-taper.md#pictures), the light goes out once you are inside and the guard stays hidden through dawn. These are emulated runs on one night, not a guarantee on other nights.
+
+## Keeping the Statue in view while backing up
+
+Follow the [flashlight escape](#seeing-the-statue-before-black) after the last case repair. Keep the right hand aimed down the aisle while backing toward the upright sarcophagus. When the left-grip instruction appears, stop for a moment. Look where the first few letters meet the Statue’s lower leg.
+
+Compare [1551 and 1552](kit/mail/lead-1191-hem.md#pictures) one eye at a time. The upper row shows the game. The middle row of 1552 hides the words for a test at that same instant. The lower row tests the usual wording 18 cm lower. Neither change is a game setting.
+
+Turn toward the lid and pull with the left glove. Follow [1553](kit/mail/lead-1191-hem.md#pictures) from the first instruction to the view inside. The rows of 1554 are different runs from the same night: the sprint, the quiet approach and the escape with the flashlight.
