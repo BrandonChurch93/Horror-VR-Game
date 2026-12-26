@@ -13175,3 +13175,13 @@ For the playable version, use [the original crossing](#breaking-the-amphora-and-
 - On another walk, sprint after the break. On this path the hand ends a little farther from the resting edge. The recorded 204 mm pull missed and the 205 mm pull got the guard inside. Do not change the player's reach to force a match.
 
 For exact inputs and paired checks, use [the isolated replay](kit/mail/lead-1175-vessel.md#repeat-the-check). It checks the rules, the two pottery states and the lines of sight separately. It does not show the pieces falling or prove that they are readable in the dark.
+
+## Looking back at the break
+
+Use [the moving trial](kit/mail/lead-1176-splinter.md#repeat-the-check), not the live game. Start with the walking route above. The guard brushes the two-handled pot with the flashlight off. Do not pick it up or stop moving.
+
+- Look down as you pass the stand. The painted band should split where it was, not jump to the floor. The Listener starts hunting while the pieces are still in the air.
+- On the first pass, face the sarcophagus as usual. The pot leaves the view before the first piece lands. On the second pass, turn your head back and steer with the stick to keep walking the same way. Follow the rim down past the oak. Turn forward again, take the same left grip and hide.
+- Repeat the quiet crossing. The intact pot should stay on the stand and this crossing should not start a hunt. On a fresh night, check the stand again. There should be one whole pot and no old pieces.
+
+The [two-eye comparison](kit/mail/lead-1176-splinter.md#pictures) uses a recorded test turn, not a forced camera move. It checks where the pieces are. It does not establish that a player can see them under the night lighting.

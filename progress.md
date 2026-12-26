@@ -705,3 +705,11 @@ MEASURED: [The new two-handled amphora](kit/mail/lead-1175-vessel.md#pictures) i
 The [play guide](FLOWS.md#the-two-handled-amphora-test) separates a walk, a sneak and a sprint after impact. On the sprint, a 204 mm pull missed and a 205 mm pull got the guard inside. See [the exact inputs and checks](kit/mail/lead-1175-vessel.md#repeat-the-check) before changing the prop. Signed-out access, the hosted revision and hardware results remain UNKNOWN.
 
 R711: Make the break at N22 read in motion instead of jumping from an intact pot to settled pieces. Test in isolation. Keep the same impact, noise, Listener response, hiding inputs, other objects and level 3 lighting. Check the approach, break and settling in both eyes under the game lights before installing anything. If the browser reserve is unavailable, work on the motion and clearance checks separately.
+
+## Job 558: looking back at the break in Antiquities
+
+MEASURED: The amphora breaks into 12 moving pieces in the isolated test. The Listener starts hunting before the first piece lands. Looking back while walking kept the landing in view and still got the guard into the sarcophagus. The five original routes kept their outcomes. The [pictures](kit/mail/lead-1176-splinter.md#pictures) show the model under a work light. The [playable version](https://github.com/BrandonChurch93/Horror-VR-Game/commit/856034ec4579f9cd9f31c101ff161e378db49e87) still uses the plain jar.
+
+The [play guide](FLOWS.md#looking-back-at-the-break) describes the walking, look-back and quiet passes. The turn belongs to a separate controller recording. The game never takes over the player's view for this effect. See [the paired replay](kit/mail/lead-1176-splinter.md#repeat-the-check) before changing the trial.
+
+R712: Check the moving N22 amphora under the actual level 3 museum lights in isolation. Compare the original and the trial in both eyes on approach, at impact, during the look back and after landing. Keep the five original routes, grip inputs, stick movement, other props, light settings and Listener timing. Do not install on the strength of work-light pictures. If the browser reserve is still unavailable, prepare and verify the isolated game-light replay inputs, then continue independent rough build work.

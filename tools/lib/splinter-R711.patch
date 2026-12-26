@@ -1,0 +1,226 @@
+diff --git a/pipeline/blender/amphora.py b/pipeline/blender/amphora.py
+--- a/pipeline/blender/amphora.py
++++ b/pipeline/blender/amphora.py
+@@ -85,101 +85,79 @@
+-def band(lo, hi, cut=None):
+-    """Eight pale lozenges between opposed black chevrons. No decal planes:
+-    the dark strips are part of the skin, with shared edges. When broken
+-    use actual arcs of the same band, not rectangular chips on the floor."""
+-    faces = []
+-    def edge(i, r):
+-        d = (0, 7, 15, 7)[i % 4]
+-        bottom, top = cut[i-lo] if cut else (119, 171)
+-        row = [bottom, 138-d, 144-d, 146+d, 152+d, top]
+-        assert all(x < y for x, y in zip(row, row[1:]))
+-        return [polar(r, h, i) for h in row]
+-    for i in range(lo, hi):
+-        a, b = edge(i, 110), edge(i+1, 110)
+-        n = [polar(1, 0, t) for t in (i, i, i+1, i+1)]
+-        for j, colour in enumerate((CLAY, SLIP, CLAY, SLIP, CLAY)):
+-            faces.append((colour, [a[j], a[j+1], b[j+1], b[j]], n))
+-        if not cut:
+-            continue
+-        x, y = edge(i, 103), edge(i+1, 103)
+-        back = [tuple(-v for v in u) for u in n]
+-        for j in range(5):
+-            faces.append((CLAY, [x[j], x[j+1], y[j+1], y[j]], back))
+-        for j, dy in ((0, -1), (-1, 1)):
+-            faces.append((CLAY, [a[j], b[j], y[j], x[j]], [(0, dy, 0)]*4))
+-    if cut:
+-        for i, sign in ((lo, -1), (hi, 1)):
+-            a, x = edge(i, 110), edge(i, 103)
+-            for j in range(5):
+-                faces.append((CLAY, [a[j], a[j+1], x[j+1], x[j]], [polar(sign, 0, i+SIDES//4)]*4))
+-    return faces
+-
+-
+-def shape(shell, broken):
+-    footprints = []
+-    def lay(piece, faces, angle=0, radius=0, yaw=0, pose='up'):
+-        # Proper rotations, never reflections. Settle each closed solid on
+-        # its own lowest point, then place it about the existing copy origin.
+-        def orient(p):
+-            x, y, z = p
+-            return {'up': p, 'lip': (x, -y, -z), 'arch': (x, -z, y), 'wall': (-y, x, z)}[pose]
+-        points = [orient(p) for _, q, _ in faces for p in q]
+-        offset = [(min(v)+max(v))/2 for v in zip(*points)]
+-        offset[1] = min(p[1] for p in points)
+-        a, b = math.radians(angle), math.radians(yaw)
+-        cx, cz = radius * math.cos(a), radius * math.sin(a)
+-        def rotate(p):
+-            x, y, z = p
+-            return (x*math.cos(b) - z*math.sin(b), y, x*math.sin(b) + z*math.cos(b))
+-        def at(p):
+-            x, y, z = rotate([v-o for v, o in zip(orient(p), offset)])
+-            return ((cx+x)/1000, y/1000, (cz+z)/1000)
+-        if broken:
+-            # Disjoint enclosing disks bound every triangle, not just its
+-            # vertices. Exclude the widest part of the oak foot (r=180).
+-            reach = max(math.hypot(x-offset[0], z-offset[2]) for x, _, z in points)
+-            assert radius-reach > 180 and radius+reach < 450, (piece, reach)
+-            for x, z, r in footprints:
+-                assert math.hypot(cx-x, cz-z) > r+reach, (piece, r, reach)
+-            footprints.append((cx, cz, reach))
+-        for colour, quad, normals in faces:
+-            p = [at(v) for v in quad]
+-            ns = [rotate(orient(v)) for v in normals]
+-            u, v = math.dist(*p[:2]), math.dist(*p[1:3])
+-            shell.quad(piece+'__'+colour, p, [(0., 0.), (u, 0.), (u, v), (0., v)], ns[0], ns=ns)
+-
+-    c, k = CLAY, SLIP
+-    foot = [(49, 0, k), (53, 4, k), (53, 10, c), (46, 15, c), (49, 24, c)]
+-    belly = [(80, 56, k), (86, 64, c), (99, 85, c), (107, 107, k), (110, 119, c)]
+-    neck = [(110, 171, k), (107, 181, c), (97, 196, c), (79, 210, c), (56, 220, k),
+-            (46, 228, c), (42, 240, c), (42, 263, k), (45, 270, c), (46, 276, c),
+-            (58, 285, k), (59, 294, c), (55, 300, c), (44, 300, k), (40, 286, k),
+-            (35, 271, k), (35, 238, k)]
+-    if not broken:
+-        inside = [(51, 214, k), (99, 180, k), (101, 121, k), (65, 61, k), (34, 33, k)]
+-        faces = turn(foot + belly + neck + inside, capped=True)
+-        first = (len(foot)+len(belly)-1)*SIDES
+-        faces[first:first+SIDES] = band(0, SIDES)
+-        lay('vessel', faces + handle(1) + handle(-1))
+-        return
+-
+-    # Foot with a jagged break, an inverted lip, both handles on their sides,
+-    # and eight curved sections of the painted wall. No stump on the stand.
+-    def low(i):
+-        return (34, 43, 41, 48, 42, 35, 38, 33)[i % 8]
+-    def tear(i):
+-        return (251, 244, 247, 254, 248, 251, 255, 257)[i % 8]
+-    lay('foot', turn(foot + [(64, low, c), (56, low, k), (40, 20, k)], True), -84, 272, 17)
+-    lay('mouth', turn([(42, tear, c)] + neck[7:-1] + [(35, tear, c), (42, tear, c)]), 50, 285, -9, 'lip')
+-    lay('ear_l', handle(1), -42, 355, 53, 'arch')
+-    lay('ear_r', handle(-1), 155, 259, -17, 'arch')
+-    cuts = [
+-        (-2, 2, [(117, 169), (129, 170), (120, 156), (122, 167), (118, 168)]),
+-        (-2, 1, [(119, 171), (126, 161), (122, 155), (128, 169)]),
+-        (-1, 1, [(125, 163), (120, 171), (129, 161)]),
+-        (-1, 2, [(124, 168), (135, 158), (123, 169), (118, 170)])]
+-    for j, (a, r, yaw) in enumerate([(-124, 343, -20), (9, 248, 33), (92, 352, 90), (126, 353, -32),
+-                                      (-157, 243, 18), (-53, 240, 25), (21, 380, -12), (179, 369, 66)]):
+-        lo, hi, cut = cuts[j % len(cuts)]
+-        lay('sherd%d' % j, band(lo, hi, cut), a, r, yaw, 'wall')
+-
+-
++def band(lo, hi):
++    """Eight inlaid lozenges, including the colours inside each future cut."""
++    faces = []
++    def edge(i):
++        d = (0, 7, 15, 7)[i % 4]
++        return [polar(110, h, i) for h in (119, 138-d, 144-d, 146+d, 152+d, 171)]
++    for i in range(lo, hi):
++        a, b = edge(i), edge(i+1)
++        n = [polar(1, 0, t) for t in (i, i, i+1, i+1)]
++        for j, colour in enumerate((CLAY, SLIP, CLAY, SLIP, CLAY)):
++            faces.append((colour, [a[j], a[j+1], b[j+1], b[j]], n))
++    return faces
++
++
++def shape(shell, broken):
++    # R711: whole and split share one local origin. The game moves rigid
++    # groups, not vertices chosen by colour. Only the cut faces are new.
++    def lay(piece, faces):
++        for colour, quad, normals in faces:
++            # Preserve even the signed zeros of the old zero-yaw export.
++            p = [((x-z*0)/1000, y/1000, (z+x*0)/1000) for x, y, z in quad]
++            ns = [(x-z*0, y, z+x*0) for x, y, z in normals]
++            u, v = math.dist(*p[:2]), math.dist(*p[1:3])
++            shell.quad(piece+'__'+colour, p, [(0., 0.), (u, 0.), (u, v), (0., v)], ns[0], ns=ns)
++
++    c, k = CLAY, SLIP
++    foot = [(49, 0, k), (53, 4, k), (53, 10, c), (46, 15, c), (49, 24, c)]
++    belly = [(80, 56, k), (86, 64, c), (99, 85, c), (107, 107, k), (110, 119, c)]
++    neck = [(110, 171, k), (107, 181, c), (97, 196, c), (79, 210, c), (56, 220, k),
++            (46, 228, c), (42, 240, c), (42, 263, k), (45, 270, c), (46, 276, c),
++            (58, 285, k), (59, 294, c), (55, 300, c), (44, 300, k), (40, 286, k),
++            (35, 271, k), (35, 238, k)]
++    inside = [(51, 214, k), (99, 180, k), (101, 121, k), (65, 61, k), (34, 33, k)]
++    profile = foot + belly + neck + inside
++    faces = turn(profile, capped=True)
++    if not broken:
++        faces[9*SIDES:10*SIDES] = band(0, SIDES)
++        lay('vessel', faces + handle(1) + handle(-1))
++        return
++
++    def rows(a, b):
++        return faces[a*SIDES:b*SIDES]
++
++    # Caps between rings 4 and 31 and between 15 and 26. Share vertices
++    # with both contours of the original, including the inside of the pot.
++    def join(i, j):
++        return turn([(r, y, c) for r, y, _ in (profile[i], profile[j])])
++
++    def reverse(l):
++        return [(col, [q[i] for i in (0, 3, 2, 1)],
++                 [tuple(-v for v in n[i]) for i in (0, 3, 2, 1)]) for col, q, n in l]
++
++    low, high = join(4, 31), join(15, 26)
++    lay('foot', rows(0, 4) + faces[31*SIDES:] + low)
++    lay('mouth', rows(15, 26) + reverse(high))
++    lay('ear_l', handle(1))
++    lay('ear_r', handle(-1))
++
++    def side(i):
++        # Radial section: 16 outside points including the inlay, 6 inside.
++        # Keep the diagonal on the opposite cut, even at the chevron tips.
++        d = (0, 7, 15, 7)[i % 4]
++        skin = profile[4:10] + [(110, y, c) for y in (138-d, 144-d, 146+d, 152+d)] + profile[10:16]
++        p = [polar(r, h, i) for r, h, _ in skin + profile[26:]]
++        assert len(p) == 22
++        cuts = [(1, 2, 21, 0), (3, 20, 21, 2), (4, 5, 20, 3), (20, 5, 6, 19),
++                (7, 18, 19, 6), (12, 13, 18, 7), (12, 7, 8, 9), (11, 12, 9, 10),
++                (14, 17, 18, 13), (17, 14, 15, 16)]
++        n = polar(1, 0, i+SIDES//4)
++        return [(c, [p[j] for j in q], [n]*4) for q in cuts]
++
++    breaks = [-2, 2, 5, 10, 14, 17, 22, 26, 30]
++    strips = rows(4, 9) + rows(10, 15) + rows(26, 31) + high + reverse(low)
++    for j, (a, b) in enumerate(zip(breaks, breaks[1:])):
++        edges = {i % SIDES for i in range(a, b)}
++        part = [face for t, face in enumerate(strips) if t % SIDES in edges]
++        lay('sherd%d' % j, part + band(a, b) + reverse(side(a)) + side(b))
++
++
+diff --git a/src/game/body.js b/src/game/body.js
+--- a/src/game/body.js
++++ b/src/game/body.js
+@@ -98,1 +98,2 @@
+-    for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = 0; m.moved = false; m.broken = false; }
++    for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = 0; m.moved = false; m.broken = false; }
++    for (const m of makers) if (m.code === 'N22') m.crackStep = -1;
+@@ -295,1 +296,7 @@
+-      if (Math.hypot(m.x - s.x, m.z - s.z) <= m.knock) { acc.bumps.push(m.i); if (m.kind === 'shatter') m.broken = true; }
++      if (Math.hypot(m.x - s.x, m.z - s.z) <= m.knock) {
++        acc.bumps.push(m.i);
++        if (m.kind === 'shatter') {
++          m.broken = true;
++          if (m.code === 'N22') m.crackStep = s.steps;  // picture only: the knock may be reported several steps later
++        }
++      }
+diff --git a/src/game/things.js b/src/game/things.js
+--- a/src/game/things.js
++++ b/src/game/things.js
+@@ -5,1 +5,1 @@
+-import { showCopy, placeCopy, turnCopy, swingCopy, copyAt } from '../world/copies.js';
++import { showCopy, placeCopy, turnCopy, swingCopy, copyAt, shatterAt } from '../world/copies.js';
+@@ -793,0 +794,5 @@
++      // R711: the same broken instance keeps moving after the copy switch.
++      // Posing is based on the step of impact, not the first frame drawn.
++      if (m.code === 'N22' && m.broken && home && m.crackStep >= 0) {
++        shatterAt((b.steps - m.crackStep + (alpha ?? 0)) * BODY_DT, v.base - v.low, rules.hand.gravity);
++      }
+diff --git a/src/world/copies.js b/src/world/copies.js
+--- a/src/world/copies.js
++++ b/src/world/copies.js
+@@ -2,0 +3,1 @@
++import { bindFracture } from './splinter.js';
+@@ -149,0 +151,6 @@
++// The single N22 copy owns both surface batches. The film, both eyes,
++// cameras and shadow maps see the same mesh and culling sphere.
++export function shatterAt(seconds, height, gravity) {
++  const c = BY.get('N22/broken')?.[0], k = c?.kind;
++  if (k?.fracture && k.fracture.pose(seconds, height, gravity) && c.shown) write(c);
++}
+@@ -284,0 +292,1 @@
++    if (id === 'amphora_broken') kind.fracture = bindFracture(kind, parts, record);
