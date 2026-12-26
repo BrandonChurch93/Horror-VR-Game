@@ -356,9 +356,31 @@ export function makeWords({ scene }) {
     return view.whole(corners, c.inside) ? { p, q, yaw, slot, at: h, corners } : null;
   }
 
+  // R727: choose the low or ordinary line on the first offer.
+  // Keep that choice while turning, including through the grip.
+  // If either eye loses a corner, retire this placement for this offer.
+  let aisleLow = null;
+  function aisleShelf(board, { view, spot }, pitch) {
+    const n = W.prompt, c = W.aisle, s = Math.sin(board.yaw), t = Math.cos(board.yaw);
+    const x = spot.x - spot.ex, z = spot.z - spot.ez;
+    aisleLow ??= n.far * (x * s + z * t) > n.width / 2 * Math.abs(x * t - z * s);
+    if (!aisleLow) return null;
+    const p = board.mesh.position.clone(), q = board.mesh.quaternion, corners = [];
+    // Only when keep() sets a new world anchor, compensate the vertical
+    // drop for looking down. Limit the extra travel to half a board even
+    // at a steep pitch. Tilting in place never moves the placed words.
+    const drop = shelf?.base === board.at ? shelf.drop :
+      Math.min(c.drop + n.height / 2, c.drop / Math.max(0, Math.cos(Math.min(0, pitch))));
+    p.y = Math.max(c.floor, p.y - drop);
+    for (const u of [-0.5, 0.5]) for (const v of [-0.5, 0.5])
+      corners.push(new THREE.Vector3(n.width * u, n.height * v, 0).applyQuaternion(q).add(p).toArray());
+    if (!view.whole(corners, c.inside)) { aisleLow = false; return null; }
+    return { p, q, yaw: board.yaw, base: board.at, drop, corners };
+  }
+
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, caseView = null, pitch = 0, sill = null }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, caseView = null, pitch = 0, sill = null }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -385,8 +407,10 @@ export function makeWords({ scene }) {
     }
     else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? (lift !== null ? LIFT : W.prompt); if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens, !!W.ends?.[about]); }      // out of the spot: in front of the head again
     if (!hadPrompt) shelf = null;
-    shelf = !shell && small.mesh.visible && caseView && about === 'J7'
-      ? caseShelf(caseView, pitch, yaw) : null;
+    if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleLow = null;
+    if (!shell && small.mesh.visible && caseView && about === 'J7') shelf = caseShelf(caseView, pitch, yaw);
+    else if (!shell && small.mesh.visible && aisle && !dockIs && about === 'H17') shelf = aisleShelf(small, aisle, pitch);
+    else shelf = null;
     if (!shell && small.mesh.visible && (dockIs || shelf)) {
       const was = (small.was ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() });
       was.p.copy(small.mesh.position); was.q.copy(small.mesh.quaternion); was.s.copy(small.mesh.scale);

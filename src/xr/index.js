@@ -406,7 +406,11 @@ export function installXR(o) {
         !wish.panel.on && !gb.state.tablet && !G.tablet.group.visible && !w.said &&
         w.prompt && w.prompt === gb.state.prompt && way.atEdge(spot.code)
         ? { shape: XR.words.sill[spot.code], eyes: promptEyes(renderer.xr.getCamera().cameras) } : null;
-      words.frame({ sill, caseView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
+      // R726: the free, open H17 instruction only. The moving tablet
+      // keeps its own clearance even after the button has been released.
+      const aisleView = aboutNow === 'H17' && !gb.state.tablet && !G.tablet.group.visible
+        ? promptEyes(renderer.xr.getCamera().cameras) : null;
+      words.frame({ aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, caseView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }
