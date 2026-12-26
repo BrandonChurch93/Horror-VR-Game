@@ -13427,3 +13427,11 @@ If the Lamplighter catches you during the pull, you can still look away or turn 
 MEASURED: In [two test catches](kit/mail/lead-1202-crook.md#the-two-pulls), the Lamplighter kept its body in the aisle and bent its neck through the opening. Both eyes got the bulb and the face together, but the open mouth shrank to a narrow strip. On the earlier pull, turning with the stick also sent the right glove and flashlight through the test locker.
 
 The game still uses the original catch and locker. The [four diagrams](kit/mail/lead-1202-crook.md#pictures) show the shapes in front of each eye and where the hand crossed the steel. They do not show the light or the fade.
+
+## Letting the Listener pass at the Service corridor cupboard
+
+After resetting the Workshop controls, turn east through the fire door. In the escape that worked, the guard waited at the junction, sprinted past the crates, centred the stick to stop running and crept the last stretch. At the cupboard, the guard turned to watch the Listener and stood still until it went past.
+
+MEASURED: In [two runs of the same night](kit/mail/lead-1203-riser.md#one-step), the only change was one brief tilt of the left stick. That step made a sound. The Listener turned and caught the guard. Without it, the guard could take the left grip again after a short pull, hide behind the grille and push back out when the Armour hall alarm appeared on the tablet.
+
+The guard got three metres down the corridor with the alarm still active. The [four paired views](kit/mail/lead-1203-riser.md#pictures) show the shapes in front of each eye, not the lighting or a completed night.
