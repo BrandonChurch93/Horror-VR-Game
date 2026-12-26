@@ -13393,3 +13393,13 @@ Follow [the two Staff locker pulls](#two-pulls-on-the-staff-locker) on seed 7. M
 Keep looking straight at the locker. Watch for light on the door, then the head swinging into view and the mouth coming close. Try to pick out the amber bulb itself before the cut to black. A reflection or the lit stalk does not count. In a separate attempt, make the full pull and look back into the room from cover. Watch the bulb during the patrol instead.
 
 The [saved catch](kit/mail/lead-1198-filament.md#pictures) shows the guard outside. The [later pass from inside](kit/mail/lead-1185-catchplate.md#the-patrol) is a different outcome. Neither the comparison nor the depth diagrams require turning the player toward the creature.
+
+## Getting a second chance at the Staff locker
+
+After fixing the Staff phone, sprint to the locker. If the left glove lets go and the handle swings back, you are still outside. Reach for the handle again, squeeze the grip and pull a full 20 cm toward you. Moving the open glove through the same arc does not work. Leave the flashlight and tablet down until the patrol passes.
+
+MEASURED on the [seed 7 controller replay](kit/mail/lead-1199-regrip.md#the-second-pull): after a 199 mm miss, a fresh 202 mm pull got the guard inside. Waiting, moving an open hand and pulling 199 mm again all ended in a catch outside. The hand travels 202 mm in this test. The game needs 200 mm.
+
+On this route, finishing the second pull on movement step 23,940 hid the guard before the Lamplighter looked. Finishing on the next step let it see the guard climb in. It caught the guard inside the locker. Those step numbers describe this test, not a countdown the player needs to follow.
+
+The [three pictures](kit/mail/lead-1199-regrip.md#pictures) separate two saved VR visits from two depth tests of the retry. Stripes mark blocked parts of the stand-in, not an outline the player sees.

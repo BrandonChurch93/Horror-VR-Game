@@ -677,6 +677,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 26, 9:08:59 AM MT, status 490, job 580. MEASURED: [R733, outside the Staff locker](mail/lead-1198-filament.md). The Lamplighter’s head and stalk hid the bulb in the left eye. In the right eye, the locker blocked the sliver they left clear. The face was visible in both eyes before the cut to black. Analysis of saved eyes and a test on the installed code, not a new game version. No new instruction from Brandon, deployment, phase end, review or quality stop.
 
+- Dec 26, 9:39:17 AM MT, status 491, job 581. MEASURED: [R734, a second chance at the Staff locker](mail/lead-1199-regrip.md). After a 199 mm miss, a fresh grip and a 202 mm pull let the guard hide and reach dawn with all three repairs. Waiting, moving an open hand and trying another short pull all led to a catch outside. Controller tests of the installed game. No new instructions from Brandon, site update, phase end, review or quality stop.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -2757,6 +2759,12 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - Dec 26, job 580. MEASURED: [Horror VR Game - 1575 - A sliver of the bulb clears one eye at a time in the stereo depth test - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201575%20-%20A%20sliver%20of%20the%20bulb%20clears%20one%20eye%20at%20a%20time%20in%20the%20stereo%20depth%20test%20-%201280x2100.jpg). 152,492 bytes. SHA-256 73e7f737d7b086d2f9259f6a308966f4bc1c30abee46aba10ec114ad1762bc83.
 - MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) unchanged. Source da4ae6184ea2f91d56a8cadbdd9867dc195c1d27b1446d9e70f9ac87bb35b96e, signed copy 51c7bbdcf1ef4f3e32a55e97700c419c0ea32e9a77fea10335bcb9b29e2e9453. Silent 26 s cut, flashes at 13–14.5 s. Keep the existing private link. No duplicate upload or new movie.
 
+- Dec 26, job 581. MEASURED: [1576 to 1578](mail/lead-1199-regrip.md#pictures). Saved miss and separate patrol, then stereo depth maps of the two late catches. Inspected three full-size JPGs and verified every decoded channel of the shared copies. Index 1d936f4b2c02d762d7f62a0b8f86260de9c1eadb7f798acdc0effc6b1fc44412. Next free picture 1579.
+- Dec 26, job 581. MEASURED: [Horror VR Game - 1576 - A short pull and a separate patrol from the Staff locker in saved emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201576%20-%20A%20short%20pull%20and%20a%20separate%20patrol%20from%20the%20Staff%20locker%20in%20saved%20emulated%20VR%20-%201280x2100.jpg). 209,405 bytes. SHA-256 035651dfbe278bc939e5cdfd8bc06b05ee8360a6c8d799a0aac0d29fb5f55bee.
+- Dec 26, job 581. MEASURED: [Horror VR Game - 1577 - Caught inside the Staff locker in a stereo depth test - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201577%20-%20Caught%20inside%20the%20Staff%20locker%20in%20a%20stereo%20depth%20test%20-%201280x2100.jpg). 234,599 bytes. SHA-256 c9a54c971ea9d7d77dfd46a8f097b2c42c13fac3729aa866b32fa5e8c17ba604.
+- Dec 26, job 581. MEASURED: [Horror VR Game - 1578 - The Lamplighter clears the locker during entry in a stereo depth test - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201578%20-%20The%20Lamplighter%20clears%20the%20locker%20during%20entry%20in%20a%20stereo%20depth%20test%20-%201280x2100.jpg). 364,304 bytes. SHA-256 b7a017da9bbee5d8bbec7a6cd4fa4411c31a9b7e5c87adde20a06f38083401b9.
+- MEASURED: [Preview 06](mail/lead-991-night.md#preview-06) unchanged. Source da4ae6184ea2f91d56a8cadbdd9867dc195c1d27b1446d9e70f9ac87bb35b96e, signed copy 51c7bbdcf1ef4f3e32a55e97700c419c0ea32e9a77fea10335bcb9b29e2e9453. Silent 26 s cut, flashes at 13–14.5 s. Keep the existing private link. No duplicate upload or new movie.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -3413,6 +3421,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 
 - Dec 26, 9:08:59 AM MT, status 490. MEASURED: quality paused until the whole night plays. Used 3.038 of 36 hours, 32.962 left. Sculpture court 4/10, lowest and only score among 30 units. Minimum 7, aim 9. No new round.
 
+- Dec 26, 9:39:17 AM MT, status 491. MEASURED: quality paused until the whole night plays. Used 3.038 of 36 hours, 32.962 left. Sculpture court 4/10, lowest and only score among 30 units. Minimum 7, aim 9. No new round.
+
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
@@ -3881,6 +3891,8 @@ Dec 26, job 579. MEASURED: Phase 0 done 14/14. Phase 1 set aside, darkness 3 pro
 
 Dec 26, job 580. MEASURED: Phase 0 complete 14/14. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 pending signed-out Quest access. [R733](mail/lead-1198-filament.md#what-hides-the-bulb) finishes a rough Phase 4 catch and Phase 5 hiding check, not a phase. Rough Phases 3–5 continue.
 
+Dec 26, job 581. MEASURED: Phase 0 done 14/14. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 pending signed-out Quest access. [R734](mail/lead-1199-regrip.md#through-the-next-night) finishes a rough Phase 4 catch and Phase 5 hand check, not a phase. Rough Phases 3–5 continue.
+
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
 ## Phase 0 steps
@@ -4131,6 +4143,8 @@ Dec 17, 294. The quality passes for hands, tablet and title have not begun. Roug
 none yet
 
 ## Sound
+
+- Dec 26, job 581. MEASURED: ElevenLabs 0 calls and 0 of 0 credits. No audio work.
 
 - Dec 26, job 580. MEASURED: ElevenLabs 0 calls and 0 of 0 credits. No audio work.
 
@@ -4762,6 +4776,9 @@ none yet
 - Dec 18, 298. MEASURED: ElevenLabs 0 credits used of 0 authorized. No call, generation, mixing, film render or claim of hearing. The six-second J4 job still has loud=true; that is data, not a listening test.
 
 ## Workspace record
+
+- Dec 26, job 581. MEASURED: approved 23/23. Local build, origin/build and GitHub began at 05a547a751789c3affb1157726c8f17e8e585d8b. Previous 268-path check and start gate passed on 7,664 tracked files. Six unrelated out/*.json files left untracked. Approved art, hard links, game and original visits unchanged.
+- MEASURED: reread all 32 Git objects in packdocs581.json 4b9e1385dd4cb85f79f613a5548b7a081bf7d09c7d57f01ac976cbbf1b444821. Consolidated two verified packs of previously pushed data, verified 530 objects and unchanged refs, deltas581.json ba2c4269c4f51c0744990767fa8f1ddd8a120f0e8f134efb927510a0827abb12. Lowest sample through status 2,101,844 KiB, reserve 2,101,248 KiB. Final picture rebuild began with 2,108,236 KiB, below both browser limits.
 
 - Dec 26, job 580. MEASURED: approved 23/23. GitHub, build and origin/build began at 6cc471ef024a0fe760c6da6029aa8842c44abf1a. Previous 237-path check and start gate passed on 7,657 tracked files. Six unrelated out/*.json files left untracked. No edits to approved art, hard links, saved eyes or the game.
 - MEASURED: packed and reread 312 closed records (1,764 to 164 KiB), shelf580.xz 8590c5794bd359c1977e25e387765ef6c0ac367a2c375324fee696cb4241dbb7. Narrowed the local checkout of 12 single-link JPGs 1551–1562 already in Git, checked each Git blob again and preserved the rest of the index. priorView580.json 0d63d2f2c2d1fa0e440e0d11eb685ecf6c26f9569cb739082d571b37d9cb82d3. Lowest sample through the status mark 2,105,384 KiB. Reserve 2,101,248 KiB. Last picture rebuild started at 2,108,396 KiB, below both recording thresholds.
@@ -5779,6 +5796,9 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 
 ## Tool record
 
+- Dec 26, job 581. MEASURED: [commands](mail/lead-1199-regrip.md#repeat-the-check). Node 20.20.2. Saved VR pixels from R720 on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver). Current game with simulated controllers and XR views, no new WebGL colours. XR source 47302b8df83a0420db03ef493ac1a876dd6d9f26a5b24e1a89bfb76ffbaba569, Staff room 72d2998dbf39aefc31c3480fe9a4b9132ee47ff9989141ad8e0edb808cedfac2. Checked both eyes against the room geometry.
+- STATED: [managed GPU for work that benefits](addenda/03-cloud-only.md). No new browser recording, GPU allocation, retry of a refused job, personal render, Runpod session, paid call or deployment.
+
 - Dec 26, job 580. MEASURED: [commands](mail/lead-1198-filament.md#repeat-the-check). Node 20.20.2, R720 saved images on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver). R728 XR code 47302b8df83a0420db03ef493ac1a876dd6d9f26a5b24e1a89bfb76ffbaba569, room 72d2998dbf39aefc31c3480fe9a4b9132ee47ff9989141ad8e0edb808cedfac2, simulated inputs, projected triangles and independent THREE.Ray tests. No new browser recording, hardware run, movie, GPU allocation or speed test.
 - STATED: [managed GPU whenever it helps](addenda/03-cloud-only.md). No personal render, retry of a refused request, unapproved Runpod use, paid call or deployment.
 
@@ -6769,6 +6789,9 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 
 ## Decisions made by the Builder
 
+- Dec 26, job 581. MEASURED: [retry](mail/lead-1199-regrip.md#one-step-changes-the-outcome). Keep the 200 mm threshold. A new full pull works. The safe-to-seen boundary follows the normal quarter-second sight check. Tell the player to let go, take the handle again and pull fully rather than giving a route-specific countdown.
+- MEASURED: [fade](mail/lead-1199-regrip.md#fade-and-obstruction). One interrupted catch is blocked by the room even after the fade. Three others have head geometry behind some of the fade. Keep all rig changes under black and compare different heights before a trial. No forced turn, teleport, new light or installed change.
+
 - Dec 26, job 580. MEASURED: [two shots with different outcomes](mail/lead-1198-filament.md#inside-the-locker). Use the patrol from inside the locker to show the bulb, the catch outside for a close-up of the face. Keep the camera free. At step 82 removing the plate alone would not expose a single sampled point. No change to the room, light or stand-in.
 
 - Dec 26, job 579. MEASURED: [separate opening the grip from pulling the glove away](mail/lead-1197-keyhole.md#what-brought-it-back). Keep the existing green cue. The key cannot confirm release while the glove is over it. If a shot needs the key, hold through the withdrawal. Keep the free view and the present room light. The first sample is not a required hand distance.
@@ -7730,6 +7753,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 none
 
 ## Open items
+
+- Dec 26, job 581. MEASURED: [R735](mail/lead-1199-regrip.md#the-next-run) retains the browser comparison for the Listener. The Staff retry is playable on the fixture. Check the interrupted fade separately at different heights. Keep the [wider lid](mail/lead-1195-stow.md#three-lid-paths) outside the game.
 
 - Dec 26, job 580. MEASURED: [R734](mail/lead-1198-filament.md#the-next-run) retains the browser comparison for the Listener. The [Staff locker](mail/lead-1185-catchplate.md#the-catch) now has an explanation for the missing bulb at step 82. This is not a test of the final rig or the [van entry](mail/lead-1182-davit.md#what-hid-the-bulb).
 
@@ -8773,6 +8798,8 @@ none
 
 ## Review items not done
 
+- Dec 26, job 581. UNKNOWN: perceived visibility on the interrupted entry, comfort on a real headset, final creature, matched browser lid test with both grips, signed-out Quest access, served revision and hardware speed. [Prior signed-out result](mail/lead-1035-window.md#quest-playtest) 403. No independent review, film review or quality check this run.
+
 - Dec 26, job 580. UNKNOWN: what a player notices in motion or on physical hardware, intermediate browser colours, final creature, wider lid under both grips in stereo, signed-out Quest access, deployed revision and performance. [Previous signed-out result](mail/lead-1035-window.md#quest-playtest) 403. No independent review, film review or quality check this run.
 
 - Dec 26, job 579. UNKNOWN: light and key readability in motion, right-hand browser pixels, wider lid in stereo, signed-out Quest access, hosted revision, comfort and hardware speed. [Last signed-out result](mail/lead-1035-window.md#quest-playtest) 403. No new independent review, film review or quality check.
@@ -9234,6 +9261,19 @@ The Quest playtest is approved. The first public address still needs its name. L
 - Asked Dec 14 in the hundred-and-sixth status (headed 7:47 AM MT), new, and waiting on him: whether the picture sets of the Statue and the Lamplighter for their 3D models (pictures 277 and 278; drafts under `references/drafts/phase4/`, made in the build from his approved pictures, not approved) are right for making the meshes, yes or what to change. The set of the Listener follows as picture 279 with the hundred-and-seventh status, and one question of its maker goes with it: which approved picture is the mouth of the Listener at rest, A, L7-C, as the set has it, or B, L7-A; A stands unless he says B. Decided by the lead and told, not asked (the mail numbered 224 to the creature builder, Dec 14): the sets stay in portrait format; the item L14 of the Listener stays open in its back view and is checked on the mesh; one retake of the side view of the Statue and of the Lamplighter, so that the three views of a set agree in how the arms are held, after which their sheets are sent again; the two retakes came at 8:06 AM MT, Dec 14, as creatures-04, which waits for the next chain: by the builder, STATED, the retake of the Statue agrees and is kept, and its sheet, made again as v2, goes to him as picture 281 in place of picture 277 with the hundred-and-seventh status, while the retake of the Lamplighter does not agree, so its first take and its sheet, picture 278, stay. No mesh, no download and no paid call is made before his word on the sets. Standing beside it, unchanged: Tripo Studio or the fallback for the meshes; his yes to a public address for the game, which holds step 17, the last of Phase 2; the ElevenLabs cap. (Written 8:10 AM MT, Dec 14, with the records rec159.)
 
 ## Running jobs
+
+- Dec 26, job 581, Mountain Time. MEASURED: 43 timed starts through 581markStatus. Paired by ID in jobs581.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,101,844 KiB. Exit 0 unless shown. Controller replays and saved stereo samples only. No new browser visit, managed GPU request or movie render.
+- 581rules Dec 26 09:21:27 AM–09:21:31 AM (1 min); 581prior Dec 26 09:21:31 AM–09:21:37 AM (2 min); 581recordsSize Dec 26 09:21:38 AM–09:21:42 AM (1 min); 581recordsStore Dec 26 09:21:44 AM–09:21:50 AM (2 min).
+- 581recordsCheck Dec 26 09:21:51 AM–09:21:53 AM (1 min); 581deltasPlan Dec 26 09:22:16 AM–09:22:26 AM (2 min); 581deltasStore Dec 26 09:22:32 AM–09:22:56 AM (2 min); 581deltasCheck Dec 26 09:22:57 AM–09:23:01 AM (1 min).
+- 581rereadA Dec 26 09:23:06 AM–09:23:10 AM (1 min); 581packets Dec 26 09:23:19 AM–09:23:23 AM (1 min); 581trialHand Dec 26 09:24:03 AM–09:24:17 AM (2 min); 581window Dec 26 09:24:39 AM–09:24:53 AM (2 min).
+- 581rereadB Dec 26 09:24:56 AM–09:25:00 AM (1 min); 581samples Dec 26 09:25:39 AM–09:25:47 AM (1 min), exit 1; 581samplesB Dec 26 09:25:54 AM–09:26:10 AM (1 min); 581sweep Dec 26 09:26:12 AM–09:27:43 AM (3 min).
+- 581rereadC Dec 26 09:27:43 AM–09:27:47 AM (1 min); 581loop Dec 26 09:27:50 AM–09:29:01 AM (2 min); 581close Dec 26 09:29:09 AM–09:29:27 AM (1 min); 581rereadD Dec 26 09:29:35 AM–09:29:39 AM (1 min).
+- 581dense Dec 26 09:29:42 AM–09:30:12 AM (2 min); 581fence Dec 26 09:30:27 AM–09:30:58 AM (2 min); 581depthCase Dec 26 09:31:11 AM–09:31:25 AM (2 min), exit 1; 581surfaces Dec 26 09:31:29 AM–09:32:16 AM (3 min).
+- 581rereadE Dec 26 09:32:20 AM–09:32:24 AM (1 min); 581replay Dec 26 09:32:28 AM–09:33:41 AM (2 min); 581labels Dec 26 09:33:41 AM–09:33:48 AM (1 min); 581platesA Dec 26 09:33:50 AM–09:34:25 AM (2 min).
+- 581pagesRead Dec 26 09:34:26 AM–09:35:02 AM (2 min); 581rereadF Dec 26 09:35:06 AM–09:35:10 AM (1 min); 581jpgBasis Dec 26 09:35:10 AM–09:35:12 AM (1 min); 581verifyTitles Dec 26 09:35:12 AM–09:35:14 AM (1 min).
+- 581copy Dec 26 09:35:17 AM–09:35:19 AM (1 min); 581stageJpg Dec 26 09:35:19 AM–09:35:21 AM (1 min); 581sent Dec 26 09:35:35 AM–09:35:37 AM (1 min); 581storeJpg Dec 26 09:35:37 AM–09:35:39 AM (1 min).
+- 581savedJpg Dec 26 09:35:39 AM–09:35:41 AM (1 min); 581delivered Dec 26 09:35:42 AM–09:36:16 AM (2 min); 581rereadG Dec 26 09:36:42 AM–09:36:46 AM (1 min); 581draftChecked Dec 26 09:38:48 AM–09:38:50 AM (1 min).
+- 581seal Dec 26 09:38:52 AM–09:38:58 AM (2 min); 581rereadH Dec 26 09:39:10 AM–09:39:14 AM (1 min); 581markStatus Dec 26 09:39:17 AM–09:39:19 AM (1 min).
 
 - Dec 26, job 580, Mountain Time. MEASURED: 45 timed starts through 580markStatus. Paired by ID in jobs580.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,105,384 KiB. Exit 0 unless shown. Saved stereo samples and a depth comparison only. No new browser visit, managed GPU request or movie render.
 - 580rules Dec 26 08:51:00 AM–08:51:05 AM (1 min); 580prior Dec 26 08:51:05 AM–08:51:11 AM (2 min); 580rereadA Dec 26 08:51:42 AM–08:51:46 AM (1 min); 580shelfPlan Dec 26 08:52:19 AM–08:52:21 AM (1 min).
@@ -15410,6 +15450,8 @@ The Quest playtest is approved. The first public address still needs its name. L
 
 ## Running agents
 
+- Dec 26, job 581. MEASURED: lead only. No helper, model or effort change.
+
 - Dec 26, job 580. MEASURED: lead only. No helper, model or effort change.
 
 - Dec 26, job 579. MEASURED: lead only. No helper, model or effort change.
@@ -16285,6 +16327,11 @@ The Quest playtest is approved. The first public address still needs its name. L
 none
 
 ## QA results
+
+- Dec 26, job 581. MEASURED: [two controls and twelve retries](mail/lead-1199-regrip.md#the-second-pull) 5d2aa20b0c7c7b075a3b4216ee68df74b20f598e43980ad7593323e1b93ffce7. First 579 controller packets identical. A fresh left grip at 21,954, 202 mm pull ending at 21,960 and cover at 367.25 s. Three alternative actions all caught outside at 401.25 s.
+- MEASURED: [165 finishes](mail/lead-1199-regrip.md#one-step-changes-the-outcome) ef950048564d14ec4e0c45c68d299572a2c1fb680384374a5398766d229f0851. Steps 23,911–23,940 unseen through 537.5 s. 23,941–23,985 caught inside at 401.25 s. 23,986–24,060 caught entering at 401 s. 24,061–24,075 caught entering at 401.25 s. The next movement step past 23,940 delayed the request one rules check.
+- MEASURED: [13 sessions twice](mail/lead-1199-regrip.md#through-the-next-night) 30b8506c6bb8231215fd0c06b50954a4aa050c2f0344953309f3952099b117de. Nine Lamplighter catches after two fixes. With all three fixed, sprint caught by Listener at 641 s, sneak by Statue at 650.75 s, both flashlight retreats reached dawn. All started Night 2 seed 8 and left XR. Exact repeat.
+- MEASURED: [six stereo tests](mail/lead-1199-regrip.md#fade-and-obstruction) 822e9f87745cd821619066a07ec2b094c4da42b89e1234c04200deac02125ca6. At retry 23,986, contact opacity 0.944444 at full cadence, 0.166667 on sparse holds. Clear at +17. No actor in front at +18. At +19 head samples 23,005 / 22,900. Rebuilt all nine rows 25dedefc3bf8611491dcf1200002af91de650b3929cb042488dc79e4bc3eef50. All three original JPGs byte-identical, signed RGB checks passed.
 
 - Dec 26, job 580. MEASURED: [replay](mail/lead-1198-filament.md#evidence-and-limits) 14643d3692cfcd9eb2cf99af5f9093ff44fe1000d3cafa7d298c2542812cdb69. 618 packets through contact, 24,076 movement steps and 1,606 rules callbacks. Five shared lit poses matched. Black at step 85 on both schedules. [Two visits](mail/lead-1198-filament.md#inside-the-locker) e295aef98e36713a51a7eaa2ed331719ce77a164ed3a2e454d0b51cc181b51d0, 34 stereo pairs. Bulb at 528.25 s from cover 603 / 598 strong pixels.
 - MEASURED: [saved catch](mail/lead-1198-filament.md#outside-the-door) e463b4c505939f42581e04633972b20594df2fc72792181aaf8f8017be183590. Omitting the bulb changed no pixel at any of six sampled steps. Whole actor changed 242,811 / 239,070 at step 22 and 259,703 / 262,766 at 82. Rebuilt nine picture rows 888ae606beb40895e3203e49df178227aa1dabad4cc7c62d618348aafe4e6ea3. All three original JPGs byte-identical. Recovered signed bytes from reversible differences.
@@ -18040,6 +18087,8 @@ none
 - Dec 18, 298nightread. MEASURED from Night 168's two saved office records, not a fresh run on this machine. Original 79/101 checks; same game as the accepted Z binding 106/106. Paired 67 segments by name, key state, steps and intended pace. In 20 the original walked and the candidate sneaked, including a quick tap released before the sampled step; 47 had unchanged pace and distance. Displacement agreed within 0.00005 m in the rounded records with actual steps at BODY_HZ and config/rules.json player speeds. On both versions 20/20 help panels in view; wording changed only from Ctrl to Z for sneak, no height change. Candidate title rectangles 48/48 without overlap, overflow, too-small type or short buttons; five Film hashes match e3b5d9af. Saved build, smoke, titlefit, determinism, balance and alive logs end in exit 0. No new game integration, extra route or claim of a physical keyboard test.
 
 ## Failed QA items
+
+- Dec 26, job 581. MEASURED: monitored exceptions: 581samples (1), 581depthCase (1). The first harness expected 1,606 at the terminal rule, which holds at 1,605. The second assumed one-step draws even for the 59 and 34 step waits after black. Corrected both assertions and repeated the checks. The [limits](mail/lead-1199-regrip.md#fade-and-obstruction) still apply.
 
 - Dec 26, job 580. MEASURED: monitored exceptions: 580controls (1), 580replayA (1), 580matched (1), 580cutCheck (1). The first check confused the decoded visit with its envelope. The next used the absolute browser clock instead of elapsed ticks from 59. The last two assumed the full neck pose would match or freeze at black. Two axes retained the last lit draw, 82 or 84. Checked both blackouts separately and all shared lit poses together. Repeated depth results agreed. Centre and colour masks differ at their edges. [Limits](mail/lead-1198-filament.md#evidence-and-limits).
 
@@ -19879,7 +19928,11 @@ Film capture timed out at 90 seconds on the play package alone. All 135 local re
 
 - Dec 26, 9:08:59 AM MT, status 490. MEASURED: The Lamplighter’s head and stalk hid the bulb in the left eye. In the right eye, the locker blocked the sliver they left clear. The face was visible in both eyes before the cut to black. Attached 1573–1575. Silent Preview 06 unchanged, flashes at 13–14.5 s. Phase 2 at 16/17. Rough Phases 3–5 continue. Quality paused until the whole night plays. 3.038/36 hours used, 32.962 left. Sculpture court 4/10, lowest, 1 of 30 scored. Minimum 7, aim 9. ElevenLabs 0/0. Finish estimate UNKNOWN. Build keeps running.
 
+- Dec 26, 9:39:17 AM MT, status 491. MEASURED: After a 199 mm miss, a fresh grip and a 202 mm pull let the guard hide and reach dawn with all three repairs. Waiting, moving an open hand and trying another short pull all led to a catch outside. Attached 1576–1578. Silent Preview 06 unchanged, flashes at 13–14.5 s. Phase 2 at 16/17. Rough Phases 3–5 continue. Quality paused until the whole night plays. 3.038/36 hours used, 32.962 left. Sculpture court 4/10, lowest, 1 of 30 scored. Minimum 7, aim 9. ElevenLabs 0/0. Finish estimate UNKNOWN. Build keeps running.
+
 ## Push log
+
+- Dec 26, job 581. MEASURED: parent 05a547a751789c3affb1157726c8f17e8e585d8b, [installed R728 game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/5212caaafd7d9f9ffb2fda697c576a204404ab96), game tree 3935a436e984b335961fce5fde3a03bbc0001aee. Records 522 covers five test modules, three JPGs, guide, mail, requests, clock and both progress files. Check rec522.base, rec522.tree, rec522.paths, rec522.pushed and checks581-push.out against GitHub next run. No game or site update.
 
 - Dec 26, job 580. MEASURED: parent 6cc471ef024a0fe760c6da6029aa8842c44abf1a, [installed R728 game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/5212caaafd7d9f9ffb2fda697c576a204404ab96), game tree 3935a436e984b335961fce5fde3a03bbc0001aee. Records 521 covers three test modules, three JPGs, guide, mail, requests, clock and both progress files. Check rec521.base, rec521.tree, rec521.paths, rec521.pushed and checks580-push.out against GitHub next run. No game or site update.
 
@@ -22005,3 +22058,8 @@ Film capture timed out at 90 seconds on the play package alone. All 135 local re
 - Next job 581, lead 1199, records 522, status 491, first free picture 1576. Check approvals, addenda, GitHub, locks and disk first. 45 monitored starts through 580markStatus plus closeouts and later rereads. Preserve out/work/ready580.qa ae1495d3d259c3d7e26aa46bd5ffdceb855cb7e06ebf96e07ab65d216f4f0f4e, jobs580.log, rec521.base, rec521.tree, rec521.paths, rec521.pushed, checks580-*, shelf580.xz, priorView580.json, rules580.mjs, ready579.qa with FLOWS at 6cc471ef024a0fe760c6da6029aa8842c44abf1a, plates490/record.json e0f6dd13a5dba2ed0fa4fb8de31dad7ac6c6a871e5973538ba5c2ab5803ae6db, signed490.json.gz e1211a863f5856d48b9db6a449a4f59ac48ab91df938101cfe32e495bc4a3422, plates489, signed489, deltas579.json, midx579.snapshot, plates487, signed487, packdocs578, accepted575.pushed, trial575.*, frozen575, live575 and R728 game 5212caaafd7d9f9ffb2fda697c576a204404ab96.
 - MEASURED: preserve [the sprint pair](mail/lead-1194-rush.md#repeat-the-check), rush576Stock/room.json.xz ef191a8fcaa78ddaa288495eb22bbc049be715c90f26bc62a8abb60648528ab4, eyes.bin 0de6a30b00e020356ccc892c5ce6cb86016d6c12982d4e817f9ce772ad9b6666, rush576Open/room.json.xz c26d03456f9bcfe77dbe47abaac4d8975598d16445e9a7a3ee4778e7198438a2, eyes.bin 3a114476e70b3d073e9c0f97f4333b9ca6fdcd79cb01c447abd835cac76169cc. Read Stock before Open. The dictionary uses ledge574, hem573, taper572, bronze571, clasp569 and amber561. Keep turnkey568, catchplate567, earlier seals, ledger568, ledger576, midx576.snapshot, priorView576, packdocs576, deltas576, the filter order in rules580.mjs, coldLens574, four chunks, independent anchors, nav338.br, preview467.json, unrelated JSONs, hard links and approved pictures. Reserve 2,101,248 KiB. Browser only above 2,117,696 KiB and XR only above 2,125,824 KiB plus output. Never repeat mirrorStore, split-index, sparse MP4 or refused GPU requests.
 - Next: [R734](mail/lead-1198-filament.md#the-next-run). R734: check free space before recording. If the XR threshold and output allowance are met, compare the installed lid and the separate wider slide with both fixed grips in the same browser. Keep the free view, lower words, three endings, VR exit and Night 2. Check both eyes with and without the Listener at the first ear, head, foreleg, last light and black. Do not install from geometry alone. If space is still short, keep recording open. After the 199 mm pull on the Staff locker, test whether a fresh grip and full pull can still save the guard. Compare waiting, an open hand, another short pull and a real retry on the same approach. Check the rule that decides cover and the subsequent patrol or catch. No forced turn, teleport or extra light. Keep the [installed instruction](mail/lead-1193-sill.md#what-the-player-gets), [three endings](mail/lead-1192-ledge.md#the-three-routes) and [cloud rules](addenda/03-cloud-only.md). Keep building.
+
+- Dec 26, job 581, lead 1199, status 491. First monitored start Dec 26, 9:21:27 AM MT. Tick 9:39:17 AM MT. MEASURED: approved 23/23, re-read through 4105. [R734 fallback](mail/lead-1199-regrip.md) complete. After a 199 mm miss, a fresh grip and a 202 mm pull let the guard hide and reach dawn with all three repairs. Waiting, moving an open hand and trying another short pull all led to a catch outside. No decision for Brandon, phase end or pause.
+- Next job 582, lead 1200, records 523, status 492, first free picture 1579. Check approvals, addenda, GitHub, locks and disk first. 43 monitored starts through 581markStatus plus closeouts and later rereads. Preserve out/work/ready581.qa ebdaa0cdcf13425d09e409339ca1f5441b9f048ceb295acc58905c3bfccd101d, jobs581.log, rec522.base, rec522.tree, rec522.paths, rec522.pushed, checks581-*, packdocs581.json, deltas581.json, midx581.snapshot, rules581.mjs, ready580.qa with FLOWS at 05a547a751789c3affb1157726c8f17e8e585d8b, plates491/record.json 1d936f4b2c02d762d7f62a0b8f86260de9c1eadb7f798acdc0effc6b1fc44412, signed491.json.gz 86c495533c4e89007ffc3a3a3dd89e7bef27df303a56c172d3a053bf0571828f, shelf580.xz, priorView580.json, rules580.mjs, ready579.qa with FLOWS at 6cc471ef024a0fe760c6da6029aa8842c44abf1a, plates490, signed490, plates489, signed489, deltas579.json, midx579.snapshot, plates487, signed487, packdocs578, accepted575.pushed, trial575.*, frozen575, live575 and R728 game 5212caaafd7d9f9ffb2fda697c576a204404ab96.
+- MEASURED: preserve [the sprint pair](mail/lead-1194-rush.md#repeat-the-check), rush576Stock/room.json.xz ef191a8fcaa78ddaa288495eb22bbc049be715c90f26bc62a8abb60648528ab4, eyes.bin 0de6a30b00e020356ccc892c5ce6cb86016d6c12982d4e817f9ce772ad9b6666, rush576Open/room.json.xz c26d03456f9bcfe77dbe47abaac4d8975598d16445e9a7a3ee4778e7198438a2, eyes.bin 3a114476e70b3d073e9c0f97f4333b9ca6fdcd79cb01c447abd835cac76169cc. Read Stock before Open. The dictionary uses ledge574, hem573, taper572, bronze571, clasp569 and amber561. Keep turnkey568, catchplate567, earlier seals, ledger568, ledger576, midx576.snapshot, priorView576, packdocs576, deltas576, the filter order in rules581.mjs, coldLens574, four chunks, independent anchors, nav338.br, preview467.json, unrelated JSONs, hard links and approved pictures. Reserve 2,101,248 KiB. Browser only above 2,117,696 KiB and XR only above 2,125,824 KiB plus output. Never repeat mirrorStore, split-index, sparse MP4 or refused GPU requests.
+- Next: [R735](mail/lead-1199-regrip.md#the-next-run). R735: check free space before recording. Above the XR threshold plus output space, compare the installed and wider sarcophagus lids in one browser on both fixed grips. Keep the free view, lower words, three endings, XR exit and Night 2. Compare both eyes with and without the Listener at the first ear, head, foreleg, last light and black. Do not install from geometry alone. If recording still lacks space, test the interrupted Staff entry at different standing and seated heights, one step per display around contact. Separate black required for a real rig lift or turn from the remaining entry fade. Try a narrower fade only in an isolated comparison that keeps all position changes under black, preserves free gaze and matches ordinary entry, exit, catches and both wins. Keep the game unchanged without player-view evidence. Keep the [installed instruction](mail/lead-1193-sill.md#what-the-player-gets), [three endings](mail/lead-1192-ledge.md#the-three-routes) and [cloud rules](addenda/03-cloud-only.md). Keep building.
