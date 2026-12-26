@@ -13321,3 +13321,11 @@ In the [four comparisons](kit/mail/lead-1189-bronze.md#pictures), look straight 
 Start with the end of the turn at 0.20 seconds. Check the outline against the lining at 0.37 and 0.45 seconds with the light out. Look for the hands when the light returns at 0.70 seconds, then compare the last view at 1.40 seconds.
 
 The [other two routes](kit/mail/lead-1189-bronze.md#the-three-routes) are controls. Sprint for the same hiding place to draw the Listener. To reach dawn on this recording, back away with the flashlight on the Statue before turning to hide.
+
+## Seeing the Statue before black
+
+Start from [the repaired case](#from-the-staff-locker-to-the-antiquities-case) on the recorded first night, seed 7. Lower the tablet and face west. Leave the flashlight off and tilt the left stick lightly to sneak across the aisle. Reach for the edge of the upright sarcophagus with your left hand, squeeze the grip, pull it toward you through 20 cm and let go. On this run, the Statue catches you before you finish getting inside.
+
+Watch the opening as the fade clears. In [1547](kit/mail/lead-1190-taper.md#pictures), compare the old lid and the new opening at the same instant. Look for the top of the head in the dark, then for a hand on each side when the flashlight comes back. Follow one column through 1548 and 1549. The Statue moves closer during the last flicker, then freezes in the light until the cut to black.
+
+For the escape, turn on the flashlight before crossing. Keep your right wrist aimed at the Statue while you back up to the same grip, then pull with the left hand. In [1550](kit/mail/lead-1190-taper.md#pictures), the light goes out once you are inside and the guard stays hidden through dawn. These are emulated runs on one night, not a guarantee on other nights.
