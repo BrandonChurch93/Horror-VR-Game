@@ -13467,3 +13467,11 @@ MEASURED: To compare the two endings, follow [the sentry box route](#from-the-se
 After three repairs the chain drops. With the cameras still broken the doors stay chained. Check the night report at the title, then start Night 2. The chain should be back up in both cases.
 
 The [iron links and brass lock](kit/mail/lead-1207-shackle.md#pictures) are a test model, not a change to the playable game. In the current game the lock sinks into the floor. The pictures show why just flattening the old blocks would leave four of them inside the door.
+
+## A catch before the doors open
+
+MEASURED: Try the [sentry box escape](#from-the-sentry-box-to-dawn) again. Wait 41 seconds longer before the sprint. The Listener caught the guard at 4:57 AM during the recorder repair. On the usual timing, fix the recorder but stay there instead of hiding. The Statue caught the guard at 5:13 AM with all three repairs done.
+
+Neither catch should show the dawn sequence. Check the report at the title and start Night 2. In the [separate chain test](kit/mail/lead-1208-crosspin.md#four-routes), the pins stayed in place during both catches and the next night began with the doors chained.
+
+The [two close-ups](kit/mail/lead-1208-crosspin.md#pictures) show what the pins and lock do after a win. They use a work light, not the view through a headset. The playable game still uses the old chain.
