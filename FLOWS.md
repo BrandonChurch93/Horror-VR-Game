@@ -13185,3 +13185,13 @@ Use [the moving trial](kit/mail/lead-1176-splinter.md#repeat-the-check), not the
 - Repeat the quiet crossing. The intact pot should stay on the stand and this crossing should not start a hunt. On a fresh night, check the stand again. There should be one whole pot and no old pieces.
 
 The [two-eye comparison](kit/mail/lead-1176-splinter.md#pictures) uses a recorded test turn, not a forced camera move. It checks where the pieces are. It does not establish that a player can see them under the night lighting.
+
+## The break with the flashlight off
+
+Use the [museum-light replay](kit/mail/lead-1177-glaze.md#repeat-the-check) for this comparison. It loads two separate versions of the game. Neither turns the guard's head for you. Leave the room lights alone, keep the tablet down after the case repair and use the same walking approach in each version.
+
+- Look at the top of the oak stand as you brush past. In the original, the jar vanishes and the pieces appear on the floor. In the trial, follow one handle as it peels away from the painted band. The noise starts the hunt before the pieces land.
+- Keep walking. Turn back only on the second pass. Then face the upright sarcophagus again, take its edge with the left hand and pull it open. Let the Listener finish its search. On a separate pass, sneak across the same spot and check that the pot stays whole.
+- To check the reset, stay in cover through six without finishing the other repairs. The report should say that jobs are still broken. Wait for the title, then pull the trigger again. Check for one whole pot and no loose pieces in the new night's object list. The office view itself cannot show the stand.
+
+The [pictures](kit/mail/lead-1177-glaze.md#pictures) come from the moving displays. The comparison with the pot hidden is a separate test at a held instant, not a frame of play. This trial has not replaced the jar in the playable build.
