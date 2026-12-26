@@ -13459,3 +13459,11 @@ MEASURED: Continue [the escape past the mounted knight](kit/mail/lead-1205-poste
 In the Security office, press Restart on the recorder with your left index finger and hold for eight seconds. Wait for green. The [two presses](kit/mail/lead-1206-redial.md#the-recorder) look almost identical, but the shallow one never starts the timer. Check Cameras 4 and 5, lower the tablet and sneak to the middle locker.
 
 If you miss the handle, open your hand and squeeze again. Pull the door open and watch through the slot. The Statue passed the locker without finding the guard. [Staying at the recorder](kit/mail/lead-1206-redial.md#eleven-routes) led to a catch even after three repairs. Reaching dawn with only two left the doors chained.
+
+## The front doors at six
+
+MEASURED: To compare the two endings, follow [the sentry box route](#from-the-sentry-box-to-dawn) twice. On the first run hold Restart until it turns green. On the other, stop your finger short of starting the timer. Keep the rest of the route the same, including the wait in the Security office locker.
+
+After three repairs the chain drops. With the cameras still broken the doors stay chained. Check the night report at the title, then start Night 2. The chain should be back up in both cases.
+
+The [iron links and brass lock](kit/mail/lead-1207-shackle.md#pictures) are a test model, not a change to the playable game. In the current game the lock sinks into the floor. The pictures show why just flattening the old blocks would leave four of them inside the door.
