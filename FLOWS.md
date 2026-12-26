@@ -13347,3 +13347,9 @@ Read [1555](kit/mail/lead-1192-ledge.md#pictures) straight down one column. The 
 Follow the two moments in [1556 and 1557](kit/mail/lead-1192-ledge.md#pictures). Match the top rows across the two pictures, then the bottom rows. The older trial returns to its usual height mid-turn. The new one keeps the instruction low. Both layouts are tests, not settings.
 
 In [1558](kit/mail/lead-1192-ledge.md#pictures), close the left grip on the yellow edge and pull it toward you. The last row is the first recorded view from inside with the flashlight off. The flashlight retreat, sprint and quiet approach have [different endings](kit/mail/lead-1192-ledge.md#the-three-routes).
+
+## Backing up to the sarcophagus with the flashlight on
+
+Start Night 1, put the flashlight in your right hand and take the [flashlight route past the glass case](#turning-from-the-statue-to-the-lid). Back up with the beam on the Statue. As the grip instruction appears, check the figure’s feet in each eye. Turn down toward the yellow edge without letting the beam drift. The words should stay below the legs rather than jumping up as you turn.
+
+Close the left grip and pull the edge toward you. A short pull should leave you outside. Finish pulling to enter, then check the view through the opening with the light off. On a separate attempt, sneak in without holding the Statue in the light. If it catches you on the way in, its lunge should still be visible as the lid opens. After the night report, release the trigger and press it again to start the next night.

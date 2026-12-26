@@ -841,3 +841,11 @@ MEASURED: The original grip instruction crossed the Statue’s leg in 11 of 40 e
 Keep this placement for integration, not the earlier trial. The playable game is unchanged. [Try the turn](FLOWS.md#turning-from-the-statue-to-the-lid), [check the three routes](kit/mail/lead-1192-ledge.md#the-three-routes) or [repeat the check](kit/mail/lead-1192-ledge.md#repeat-the-check). The previous fix for the interrupted entry remains in the game.
 
 R728: integrate only the three tested VR prompt modules from R727 over the R725 game. Verify the source and the rebuilt package against the trial before accepting it. Run the game and film smoke checks, map checks and determinism checks. Keep the installed interrupted-entry fix, the three endings, the 200 mm left pull and the first recorded view from inside at 39,121. If the package differs, isolate the difference before calling it the tested game. No deployment.
+
+## Job 575: a clear view of the Statue while backing up
+
+MEASURED: The sarcophagus grip instruction now stays clear of the Statue’s leg on the flashlight retreat. On the recorded approach, the letters crossed the leg in 11 of 40 eye views before the change and none afterward. The left grip still triggered entry once at 200 mm. [Try it](FLOWS.md#backing-up-to-the-sarcophagus-with-the-flashlight-on) or [compare the original and installed views](kit/mail/lead-1193-sill.md#pictures). In 1562 the glove is still just short of entering. The next step is the pull that counts.
+
+The [installed package](kit/mail/lead-1193-sill.md#installed-game) matches the emulated run except for the build stamp and the script filename. The [browser and map checks](kit/mail/lead-1193-sill.md#browser-and-map) used the installed game. The VR evidence uses the existing recording, not a new headset test. No site change.
+
+R729: check the Listener catch during the sprint to the upright sarcophagus. Use the saved approach first. At contact and through the first contribution in both eyes, distinguish a pursuer behind the player from one hidden by the entry fade, the lid or the lining. Check the actual visible body parts before changing anything. Preserve head control, the sprint, the other two outcomes and the installed grip instruction. If the approach is sound, move on to the next unfinished interaction.
