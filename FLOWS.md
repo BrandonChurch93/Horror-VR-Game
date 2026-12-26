@@ -13499,3 +13499,13 @@ At the Service corridor cart, try a squeeze out of reach, open the glove and tak
 Throw the load down the corridor when the Listener is awake. On the [recorded approach](kit/mail/lead-1211-caddy.md#throw-wait-or-run), the clatter draws it to the landing spot. Stand still through the search, then sneak back and take the same load from the floor. Sprint after it instead and the Listener turns on you. Keep the grip closed through the swing and there is no landing noise.
 
 MEASURED: Both hands reproduced those outcomes with the cart upright and on its side. The [older low pickup](kit/mail/lead-1211-caddy.md#where-the-low-grab-fails) also reproduced a defect with either hand: the grip succeeds, but the glove and most or all of the load disappear inside the cart. Keep that movement in the test. It is not a missed squeeze.
+
+## Taking the bottles from below the cart handle
+
+Try the [Service corridor throw](#distracting-the-listener-with-the-cleaning-cart-bottles) again with each glove. This time reach just below the cart top. Compare these three cases on the same approach:
+
+1. Close outside reach and keep the grip down while moving in. The empty glove must stay empty. Open once, then squeeze again to take the bottles.
+2. Take the handle low, lift clear of the rim, stop the hand and release. Watch for a single drop and one landing noise. Repeat after brushing the cart onto its side. The first clatter belongs to the bump, not the drop.
+3. Hold still over the cart and let go without raising the hand. Check that the bottles, the pickup prompt and the landing all agree. Try taking the same item once more.
+
+MEASURED: In the [separate grip trial](kit/mail/lead-1212-trestle.md#where-the-release-fails), the first two paths work at the sampled poses. The third fails. The bottles appear to rest on the cart, but they cannot be taken until the game registers a landing on the floor. The playable game still draws a box that disappears into the cart on the low grip. Neither version is ready to approve.
