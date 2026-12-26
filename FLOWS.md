@@ -13403,3 +13403,11 @@ MEASURED on the [seed 7 controller replay](kit/mail/lead-1199-regrip.md#the-seco
 On this route, finishing the second pull on movement step 23,940 hid the guard before the Lamplighter looked. Finishing on the next step let it see the guard climb in. It caught the guard inside the locker. Those step numbers describe this test, not a countdown the player needs to follow.
 
 The [three pictures](kit/mail/lead-1199-regrip.md#pictures) separate two saved VR visits from two depth tests of the retry. Stripes mark blocked parts of the stand-in, not an outline the player sees.
+
+## When the Lamplighter catches you entering the Staff locker
+
+If the Lamplighter sees you climbing in, pulling harder will not stop the catch. On the [second pull](#getting-a-second-chance-at-the-staff-locker), the important thing is to finish before it looks. You can still look around during the lunge.
+
+MEASURED: The guard’s last step into the locker and the Lamplighter’s approach overlap. The [two depth tests](kit/mail/lead-1200-stillcut.md#pictures) show why cutting the black fade short is not enough. In one test the bulb clears the metal, but the head slips behind the locker front before it comes back into view.
+
+The shorter fade is a test only. The playable game still uses the original fade. The colours and stripes in those diagrams are not effects in the game.
