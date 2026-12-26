@@ -737,3 +737,11 @@ MEASURED in emulated VR: The guard reached the same van grip on both runs. With 
 Keep the chase rules and the van as they are. Test the interrupted entry separately: the view drops while the guard is still outside, and the bulb goes below the floor during the lunge. See the [paired views](kit/mail/lead-1179-amber.md#pictures), [sight rules](kit/mail/lead-1179-amber.md#what-the-lamplighter-detects) and [replay instructions](kit/mail/lead-1179-amber.md#repeat-the-check).
 
 R715: In isolation, test keeping the player's existing height when the Lamplighter catches the guard on the very first step into H2, still outside the van. Compare both eyes from the last free step through the cut to black. Preserve head control, the roof and floor guards, the entire dark escape, later entries, other hides, other catches and all rule timings. Reject the change if it reveals a height jump, unsafe clearance or a new obstruction.
+
+## Job 562: the Lamplighter at the van edge
+
+MEASURED in emulated VR: Keeping the crouched view at 1 m removed the 0.70 m drop and the entry blackout. The Lamplighter still caught the guard at 57.75 s. With the flashlight off, all 25 saved stereo views matched the installed game. At 0.20 s the van newly covered 1,035 left and 846 right head samples in the depth model. Of those, 598 and 646 also lost a strong response when the figure was removed in the saved comparisons.
+
+Rejected the height change. The van hid part of the Lamplighter’s head in both eyes, and the bulb still dipped through the floor. See [the route](FLOWS.md#catch-at-the-van-edge), [the pictures](kit/mail/lead-1180-quay.md#pictures), [the clearances](kit/mail/lead-1180-quay.md#head-control-and-clearance) and [repeat instructions](kit/mail/lead-1180-quay.md#repeat-the-check).
+
+R716: Test the Lamplighter’s lunge at the interrupted H2 entry in isolation. Keep the guard at the existing crouch with head control. Check the path of the head and neck against the van sill and the whole bulb against the floor before rendering. Preserve both eye guards, the van, the dark escape, other entries and catches, and all rule timings. No camera steering, teleport or erased scenery. Reject new obstruction or clipping. Count the height-only trial as the first attempt against the three-try limit.

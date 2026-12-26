@@ -13216,3 +13216,12 @@ Start a fresh night in the Security office with the flashlight in the right hand
 4. Stay still and watch the lane. On a second run switch the flashlight on just as the sprint starts, without changing the turn or the grip. The Lamplighter can follow the glow around the van even while the vehicle cuts off its direct view.
 
 The [pictures](kit/mail/lead-1179-amber.md#pictures) show both eyes from game play. The [sight check](kit/mail/lead-1179-amber.md#what-the-lamplighter-detects) separates what the hunter detects from what the guard can see.
+
+## Catch at the van edge
+
+This is a comparison with an [isolated VR test](kit/mail/lead-1180-quay.md#repeat-the-check), not a new setting in the game. Follow [the empty crate route](#the-empty-crate-and-the-van) on seed 7. Keep the flashlight in the right hand and the tablet down. Start both runs with the light off at the corner after inspecting the crate.
+
+1. At 55 seconds, click the left stick and sprint sideways to the left, then forward. Leave the light off for the escape. On the second run squeeze the right trigger once as you click the stick. Make the same turn at the van.
+2. Turn right with the stick, lower your head and reach down with the left glove. Squeeze the left grip at the edge between the wheels, release it, then look up from the grip. The [recorded inputs](tools/lib/amber-route.mjs) give the exact timing. A late or missed grip is a different test.
+3. On the dark run, watch the lane from under the van. Wait for the Lamplighter to stop searching. On the lit run, watch the sill as the catch interrupts the first step. The guard has not reached the space under the van.
+4. Compare the last free view with the first view of the catch in [1507](kit/mail/lead-1180-quay.md#pictures). Then follow the head and the bulb separately in each eye through the turn and the lunge. A black picture on entry and the cut to black at the end of a catch are two different events.
