@@ -689,3 +689,11 @@ MEASURED on the [installed game](https://github.com/BrandonChurch93/Horror-VR-Ga
 Use the [play guide](FLOWS.md#checking-both-endings-at-the-front-doors) to try all three outcomes. The closing panel left the chain untouched in all 84 sampled eye views with the message up. The game returned to the title and waited for a fresh trigger after each ending. No public release. Hardware performance and signed-out access remain UNKNOWN.
 
 R709: Check whether the guard can actually see the Listener when looking back from the doors on the later sprint. Start with the seven recorded looks and the earlier hunt as a control. Trace both eyes to the moving figure, distinguish an off-screen or blocked view from poor contrast, and show the closest unobstructed comparison if one exists. Keep the route, patrol, darkness, movement, catch and new dawn panel fixed. Do not brighten the room to compensate for a wall.
+
+## Job 556: looking back from the doors
+
+MEASURED in the [paired emulated VR recordings](kit/mail/lead-1174-farwatch.md#pictures). On the later sprint the urn pedestal blocked the Listener’s head in both eyes on all seven looks back. Only a sliver of body and legs showed in the first three. On the earlier sprint it rounded the seat and closed to 1.87 m in clear view before the catch. The first three distant glimpses did not meet the contrast test. No brightness change or alteration to the [installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/856034ec4579f9cd9f31c101ff161e378db49e87).
+
+Use the [play guide](FLOWS.md#looking-back-from-the-chained-doors) to try the two departures. The [measurements](kit/mail/lead-1174-farwatch.md#what-blocked-the-view) cover only these poses of the stand-in. Actual headset readability, signed-out access and the deployed revision remain UNKNOWN.
+
+R710: Replace the generic jar at N22 in Antiquities with a two-handled amphora and matching broken pieces for the shatter in T7. Keep the stand, floor height for the pieces, other jars, movement, patrol, lighting and rules unchanged. Compare walking into it with sneaking past it, then check the Listener’s response and the run to the sarcophagus. Test in isolation before installing.

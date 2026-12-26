@@ -13156,3 +13156,12 @@ Use this check for the [new VR layout](kit/mail/lead-1173-sunrise.md#pictures). 
 - To check the catch, repeat the three repairs and start the push out of the office locker a quarter second earlier on the [recorded route](kit/mail/lead-1171-breakaway.md#the-last-sprint). On that patrol the Listener catches the guard before six. There should be no dawn message. The report should count all three repairs.
 
 After each ending, leave the trigger up through the title. Check the report, pull once, then release. Night 2 should start in the Security office with no alert or closing words left over. The [recorded checks](kit/mail/lead-1173-sunrise.md#repeat-the-check) use fixed controller inputs from the title, not a shortcut to the last minute.
+
+## Looking back from the chained doors
+
+Repeat [the two sprints](#racing-the-listener-to-the-front-doors) on Night 1, seed 9. Leave the flashlight off and the tablet down. Stop at the chain, turn back and look just below the urn on the round seat. Keep your feet still and watch the right side of its pedestal. Do this before the catch or the change to dawn, while the guard can still move.
+
+- Early departure: on this route the Listener hunts the guard. First the seat hides part of it. Watch it clear the seat and close the gap before it lunges.
+- A quarter second later: on this route it stays on patrol in the distance. A sliver of body and legs passes the pedestal’s right edge. The head stays behind the pedestal in all seven recorded looks. The last four show no part of the figure in either eye.
+
+Use [the paired pictures](kit/mail/lead-1174-farwatch.md#pictures) to compare the same instant and [the replay](kit/mail/lead-1174-farwatch.md#repeat-the-check) for exact timing. The colours at the foot of 1489 explain which lines of sight are blocked. They do not appear in the game. The first three distant glimpses failed the contrast check. These two routes do not establish visibility on other patrols or on a headset.
