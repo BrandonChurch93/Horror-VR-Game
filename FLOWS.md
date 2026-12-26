@@ -13205,3 +13205,14 @@ Use the [isolated test](kit/mail/lead-1178-terracotta.md#repeat-the-check), not 
 - Check a fresh night for exactly one intact pot. The [controller test](tools/lib/terracotta-beam.mjs) checks the reset directly. The earlier [title test](kit/mail/lead-1177-glaze.md#the-two-versions) used the first version of the break.
 
 The [comparison pictures](kit/mail/lead-1178-terracotta.md#pictures) show the two falls under one work light and the revised fall in a model of the museum lighting. They are not headset captures. The pale edges are still hard to see in the dark, so the playable game keeps the original jar.
+
+## The empty crate and the van
+
+Start a fresh night in the Security office with the flashlight in the right hand. For the exact encounter, use [the two recorded input sequences](kit/mail/lead-1179-amber.md#repeat-the-check). They use seed 7. The Lamplighter wakes first, and the space under the delivery van is open. Hiding places and the order of the creatures can change on other nights.
+
+1. Walk to the Loading dock with the sticks. Face into the open side of the tallest crate. Check the back wall with the flashlight, then switch it off. This is the empty crate, not the smaller crate with a loose side.
+2. Move to the open end of the lane and turn back toward the van. Keep the tablet down. Watch the far side of the van as the Lamplighter wakes.
+3. Sprint around the end, turn toward the low edge between the wheels and reach down with the left glove. Squeeze once at the edge. The grip starts the move under the van. It does not protect you until you get in.
+4. Stay still and watch the lane. On a second run switch the flashlight on just as the sprint starts, without changing the turn or the grip. The Lamplighter can follow the glow around the van even while the vehicle cuts off its direct view.
+
+The [pictures](kit/mail/lead-1179-amber.md#pictures) show both eyes from game play. The [sight check](kit/mail/lead-1179-amber.md#what-the-lamplighter-detects) separates what the hunter detects from what the guard can see.

@@ -47,6 +47,14 @@ export function run(api,plan){
 export function runBetween(api,plan){
   return playAtDoor(api,plan,425);
 }
+// R714. The open-sided tall crate is scenery, NOT the H1 hide. This
+// path only accepts the take under the van on a lamp-first night.
+export function loadingBay(api,plan){
+  eq([plan.cover,plan.next,plan.third,plan.fourth,plan.fifth],['H2',undefined,undefined,undefined,undefined]);
+  assert(Number.isSafeInteger(plan.seed)&&plan.seed>0);
+  eq(hash(plan.rows),plan.commands);
+  return playAtDoor(api,plan,plan.seed,'H2');
+}
 // R669. Same observer, different door. Preserve the exact checks and
 // recorded dates of both H9 routes; only this entry point permits H20.
 export function gallery(api,plan,expected){
@@ -170,8 +178,8 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false,alc
     const expectedDoor=()=>fifth&&b.steps>38626?fifth:
       fourth&&b.steps>(alcove?31712:36259)?fourth:third&&b.steps>secondStop?third:
       gap&&b.steps>(tent?7261:plan.labels.letGo)?gap:h;
-    const wolf=coverCode==='H16';
-    eq([h.i,h.kind,h.eye,h.x,h.z,h.node],wolf?[15,'among',1.62,38.6,14,2742]:coverCode==='H20'?
+    const wolf=coverCode==='H16',van=coverCode==='H2';
+    eq([h.i,h.kind,h.eye,h.x,h.z,h.node],van?[1,'under',.3,3.8,4.95,1051]:wolf?[15,'among',1.62,38.6,14,2742]:coverCode==='H20'?
       [19,'shut',1.62,59.2,32.2,6474]:[8,'under',1,32.3,10.55,2121]);
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
     const changes=[],beats=[],frames=[],uses=[],steps=[],events=[],offers=[];
@@ -189,6 +197,7 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false,alc
         session=game.session=openSession({sim:createSim(world),nav,map,rules,body,source,seed});
         const night=session.night;
         eq([night.hideOpen[h.i],b.steps,b.x,b.z],[1,0,map.start.x,map.start.y]);
+        if(van)eq([night.order[0],night.hideOpen[0],h.ex,h.ez,h.roof],[1,0,3.8,6.45,.5]);
         if(gap)eq(night.hideOpen[gap.i],1);
         if(tent)eq(night.hideOpen[10],0);
         if(third)eq(night.hideOpen[third.i],1);
@@ -205,6 +214,8 @@ function playAtDoor(api,plan,expected,coverCode=cover,next=null,locker=false,alc
           beats.push(clean({step:b.steps,rule:night.step,t,phase:b.phase,guard:[b.x,b.z],
             hidden:P.hidden,entering:P.entering,actors,events:told,sounds,input:s.inputs.at(-1),
             open:night.hideOpen[h.i],noise:night.sounds,guardNode:P.node,
+            ...(van?{flash:P.flash,tablet:P.tablet,own:P.own,dockLight:night.roomLitEff(s.R.dock),
+              grace:night.C[1].graceUntil,ray:[night.C[1].px,night.C[1].py,P.px,P.py]}:null),
             ...(wolf?{pace:P.mode,lit:night.playerLit(),freeze:night.C[0].lit,exit:P.exiting}:null)}));
           for(const e of told)events.push({step:b.steps,t,...e});
         });

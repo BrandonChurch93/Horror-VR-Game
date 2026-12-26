@@ -729,3 +729,11 @@ MEASURED: The revised amphora scatters farther along the knock. The flashlight p
 Keep the original jar in the playable build. Retain the experiment for the later art pass. See the [play guide](FLOWS.md#following-the-break-with-the-flashlight) and [repeatable checks](kit/mail/lead-1178-terracotta.md#repeat-the-check).
 
 R714: Test T5, the empty crate in the Loading dock, on the installed game. Travel from the office with the sticks. Look into the tallest open crate, follow the Lamplighter behind the van and try the grip to hide underneath. Compare a dark approach with a light or a later entry. Check what each eye can see, what the lamp detects and whether the guard survives. Do not aim the player's head, teleport the guard or move an enemy for the shot.
+
+## Job 561: a chase around the delivery van
+
+MEASURED in emulated VR: The guard reached the same van grip on both runs. With the flashlight off, the guard hid at 59 s and the Lamplighter gave up at 66.25 s. Switching it on at the start of the sprint led to a catch at 57.75 s, before the guard got under the van. The [two routes](FLOWS.md#the-empty-crate-and-the-van) differ by one trigger press. The van cut off direct sight, but the hunter could still follow the flashlight's glow.
+
+Keep the chase rules and the van as they are. Test the interrupted entry separately: the view drops while the guard is still outside, and the bulb goes below the floor during the lunge. See the [paired views](kit/mail/lead-1179-amber.md#pictures), [sight rules](kit/mail/lead-1179-amber.md#what-the-lamplighter-detects) and [replay instructions](kit/mail/lead-1179-amber.md#repeat-the-check).
+
+R715: In isolation, test keeping the player's existing height when the Lamplighter catches the guard on the very first step into H2, still outside the van. Compare both eyes from the last free step through the cut to black. Preserve head control, the roof and floor guards, the entire dark escape, later entries, other hides, other catches and all rule timings. Reject the change if it reveals a height jump, unsafe clearance or a new obstruction.

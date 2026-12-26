@@ -637,6 +637,8 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 
 - Dec 25, 7:47:12 PM MT, status 470, job 560. MEASURED: [R713, following the break with the flashlight](mail/lead-1178-terracotta.md). The revised amphora scatters farther along the knock. The flashlight picks out the broken edges, but the pieces still open like petals and nearly disappear in the dark. All five controller routes kept their outcomes. Keep the original jar in the playable build. Retain the experiment for the later art pass. No new instruction from Brandon, decision needed, phase finish, release, review or quality stop. Build running.
 
+- Dec 25, 8:19:12 PM MT, status 471, job 561. MEASURED: [R714, the empty crate and the van](mail/lead-1179-amber.md). The guard reached the same van grip on both runs. With the flashlight off, the guard hid at 59 s and the Lamplighter gave up at 66.25 s. Switching it on at the start of the sprint led to a catch at 57.75 s, before the guard got under the van. Keep the chase rules and the van as they are. Test the interrupted entry separately: the view drops while the guard is still outside, and the bulb goes below the floor during the lunge. No new instruction from Brandon, decision needed, phase finish, release, review or quality stop. Build running.
+
 ## Latest pictures
 
 - Pictures 01 to 56 (statuses one to eighteen) and Preview 01: listed in `kit/HISTORY.md`; the files are in `deliver/`.
@@ -2585,6 +2587,13 @@ Finished history lives in `kit/HISTORY.md` (first moved there word for word on D
 - Dec 25, job 560. MEASURED: [Horror VR Game - 1502 - Aiming the flashlight at the stand in the same stereo light estimate - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201502%20-%20Aiming%20the%20flashlight%20at%20the%20stand%20in%20the%20same%20stereo%20light%20estimate%20-%201280x2100.jpg). 510,227 bytes. SHA-256 4f001ebaaf36ea75faa7fdcbf6f122ea45920a419035d6b174e547804b9adbdd.
 - MEASURED: verified the earlier [Preview 06](mail/lead-991-night.md#preview-06), silent desktop cut, 26 s, flashes at 13–14.5 s. Original da4ae6184ea2f91d56a8cadbdd9867dc195c1d27b1446d9e70f9ac87bb35b96e, signed copy 51c7bbdcf1ef4f3e32a55e97700c419c0ea32e9a77fea10335bcb9b29e2e9453. Use the existing private copy. No new video.
 
+- Dec 25, job 561. MEASURED: [1503 to 1506](mail/lead-1179-amber.md#pictures) show the empty crate, the Lamplighter waking, the search seen from under the delivery van and the catch on the lit run. Both moving emulated eyes, no exposure lift or diagnostic omissions. Figure still a stand-in. Picture record SHA-256 d34063dd3c4fd256a09746ff8b3ee559d8ada7c8bfb5ebcc7592d83f7fe4fc05.
+- Dec 25, job 561. MEASURED: [Horror VR Game - 1503 - The empty crate in the Loading dock with the flashlight on and off in emulated VR - 1280x1400.jpg](../deliver/Horror%20VR%20Game%20-%201503%20-%20The%20empty%20crate%20in%20the%20Loading%20dock%20with%20the%20flashlight%20on%20and%20off%20in%20emulated%20VR%20-%201280x1400.jpg). 127,385 bytes. SHA-256 2c4ba399d61c02bdcb341c48e2dffba300fc09b72fc829926ffab7424cdcfc38.
+- Dec 25, job 561. MEASURED: [Horror VR Game - 1504 - Lamplighter stand-in at the delivery van as the sprint starts in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201504%20-%20Lamplighter%20stand-in%20at%20the%20delivery%20van%20as%20the%20sprint%20starts%20in%20emulated%20VR%20-%201280x2100.jpg). 140,134 bytes. SHA-256 f8fb62c87c3be10ea0950d47938b0822ed11bfaef7150dec849375a5b5c10dbd.
+- Dec 25, job 561. MEASURED: [Horror VR Game - 1505 - Left grip and the Lamplighter search from under the van in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201505%20-%20Left%20grip%20and%20the%20Lamplighter%20search%20from%20under%20the%20van%20in%20emulated%20VR%20-%201280x2100.jpg). 233,243 bytes. SHA-256 81d45b2072bacad52627900eb6f23b1645c48a9848e5452ef71656a1c33ef848.
+- Dec 25, job 561. MEASURED: [Horror VR Game - 1506 - Switching on the flashlight and getting caught on the way under the van in emulated VR - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201506%20-%20Switching%20on%20the%20flashlight%20and%20getting%20caught%20on%20the%20way%20under%20the%20van%20in%20emulated%20VR%20-%201280x2100.jpg). 385,467 bytes. SHA-256 a401c189ff26f1fc83809db444120c2299ec35274e00875ab9a5a7420ea0c3d5.
+- MEASURED: verified unchanged [Preview 06](mail/lead-991-night.md#preview-06), silent desktop cut, 26 s, flashes at 13–14.5 s. Original da4ae6184ea2f91d56a8cadbdd9867dc195c1d27b1446d9e70f9ac87bb35b96e, signed copy 51c7bbdcf1ef4f3e32a55e97700c419c0ea32e9a77fea10335bcb9b29e2e9453. Link the existing private copy. No new film.
+
 ## Clock
 
 36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Started Dec 11, 2026 at 7:06 AM MT, when the Sculpture court had no stand-in left. Hours counted so far (12 minutes, 7:06 to 7:18 AM: the flashlight's fall-off, five stills drawn and judged; then 7:38 to 8:04 AM: round 1, the four fixed stills and the reduced clip drawn and judged; then 8:24 to 8:38 AM: the first part of round 2, the wear pictures, the wear shader, four quick looks and two full stills drawn and judged; then 8:52 to 9:14 AM: the second part of round 2, the wear sheet baked and read by the shader, five quick looks and three full stills drawn and judged; then 9:39 to 9:56 AM: the third part of round 2, the wear low down and on the pedestals and the beam's fall-off in the air, ten quick looks and three full stills drawn and judged; then 10:07 to 10:17 AM: round 2's four fixed stills drawn and judged, and 15 frames of its clip, stopped at Brandon's note; then 10:22 to 10:34 AM: for Brandon's note on the darkness, ten quick looks and four full stills at six light levels drawn and judged; then 10:37 to 10:58 AM: round 3's reduced clip at the new level, which held the drawing slot and ended the clock itself; then 11:07 to 11:22 AM: that clip judged from its sheets, its flicker measured, two more full stills at level 3 drawn and judged, pictures 60 to 62 made). Used 2.5 by the tool at 11:22 AM, left 33.5. Not running from 11:22 AM to 12:20 PM (build work, merging, briefing and fresh reviewers do not use the clock, `kit/TEAMS.md`). Running again since 12:20 PM MT: the lead began it on the court finisher's word that set-up is done and work has begun (the cast builder said the same at 12:20 PM); two helpers at work at once count once, and the lead stops it when the last one says it has stopped or is waiting. By the tool at 12:24 PM: used 2.6, left 33.4 (15.4 of the first 18 left). At most 18 hours may be used before the build work is finished (15.5 of those were left at 11:22 AM); the look sample gets at most 9 of them before the quality work spreads to every scene that exists (rule 50). `kit/CLOCK.json` is the record and `npm run clock` prints it; see the decisions of Dec 11 on how the hours are counted by one builder.
@@ -3201,6 +3210,8 @@ Dec 11, 12:52 PM MT: ended. Both quality helpers were told at 12:45 PM to stop q
 
 - Dec 25, 7:47:12 PM MT, status 470. MEASURED: 3.038 of 36 quality hours used, 32.962 left. Lowest and only scored unit: Sculpture court 4/10, 1 of 30 scored. Minimum 7, aim 9. Quality paused for the rough game. No new round.
 
+- Dec 25, 8:19:12 PM MT, status 471. MEASURED: quality paused for the whole rough game. 3.038 of 36 hours used, 32.962 left. Lowest and only scored unit: Sculpture court 4/10, 1 of 30 scored. Minimum 7, aim 9. No new round.
+
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
@@ -3629,6 +3640,8 @@ Dec 25, job 559. MEASURED: Phase 0 done 14/14. Phase 1 deferred, darkness 3 prov
 
 Dec 25, job 560. MEASURED: Phase 0 done 14/14. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 pending signed-out Quest access. [R713](mail/lead-1178-terracotta.md#the-chase-and-reset) tested a rough museum prop and controller route without installing the prop. Keep building the rough museum, creatures and interactions in Phases 3 to 5 before quality. No change to Phases 6 to 8.
 
+Dec 25, job 561. MEASURED: Phase 0 done 14/14. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17, signed-out Quest access not proven. [R714](mail/lead-1179-amber.md#what-the-lamplighter-detects) tested a Phase 4 chase and a Phase 5 grip and hide on the rough Phase 3 dock. Continue the whole game before quality. No change to Phases 6 to 8.
+
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
 ## Phase 0 steps
@@ -3879,6 +3892,8 @@ Dec 17, 294. The quality passes for hands, tablet and title have not begun. Roug
 none yet
 
 ## Sound
+
+- Dec 25, job 561. MEASURED: ElevenLabs 0 calls, 0 of 0 credits. No sound generation, mix or listening claim. The hunt and catch times are simulation events.
 
 - Dec 25, job 560. MEASURED: ElevenLabs 0 calls, 0 of 0 credits. Compared rule events and sound triggers on the two controller passes, not a listening test. No generation or new mix.
 
@@ -4470,6 +4485,9 @@ none yet
 - Dec 18, 298. MEASURED: ElevenLabs 0 credits used of 0 authorized. No call, generation, mixing, film render or claim of hearing. The six-second J4 job still has loud=true; that is data, not a listening test.
 
 ## Workspace record
+
+- Dec 25, job 561. MEASURED: approved hashes 23/23. At entry GitHub build, HEAD and origin/build fbcb1e8471c523866e414a292f86474a2509c25e, 7,430 tracked files. Prior gate passed and 173 ready560.qa entries verified. Six unrelated untracked JSONs left alone.
+- MEASURED: archived 113 inactive test-copy index caches, 31,014,912 allocated bytes to 663,864 compressed. Restored one and reopened its 3,889 tracked entries. 112 remain suspended. Main index unchanged by that operation. Retain cold561.xz 99d3ff1867ba1e497d5a475e83bd039a8bd6f9b32b0e0f1bd9220563d71e9073 and its recovery script and census. No edits through links. Free disk sampled as low as 2,102,392 KiB through the status tick. Guard 2,101,248 KiB.
 
 - Dec 25, job 560. MEASURED: 23/23 approved hashes. GitHub build, HEAD and origin/build 1123498255c5adacafbe50eaafd395a0a3926bd0, 7,419 tracked files. Verified all 224 entries in ready559.qa before appending to the guide. Six unrelated untracked JSONs left alone.
 - MEASURED: checked 6 detached copies of 1494–1496 against their originals and the reversible archive. Read 18 packed objects and then 82 objects back with both hashes and unchanged refs. Checked the signed copies of 1500–1502 from the three originals and signed470.json.gz, including every decoded RGB sample. Packed the two detached R713 stages as 9 shared files and both motion versions, then reconstructed all 20 files in memory. No edits through links.
@@ -5427,6 +5445,9 @@ MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-
 
 ## Tool record
 
+- Dec 25, job 561. MEASURED: [T5 replay instructions](mail/lead-1179-amber.md#repeat-the-check). Installed manifest 318883188db96d64cda98a53336773c63c3a571d00e364ee536fa0f047898d15. Desktop title to office at 12:05 AM with 124 replies checked. Two separate emulated Quest 3 starts on SwiftShader, 25 stereo observations each. 99 unique stereo layers, 17,936,496 bytes with metadata. Controls b03427eff9dd753467edc6680dc52eb15064357219d1a9975ff4630db8a567cb, eye tests 85913d33808e477e361c24792c5738e9f07777099c7f708dae05a188250953a4.
+- STATED: [cloud GPU whenever useful](addenda/03-cloud-only.md), no Runpod without permission. MEASURED: used the existing software control. No retry of the earlier refused GPU job, personal render, public release, final film render or paid call. No hardware speed claim.
+
 - Dec 25, job 560. MEASURED: [rebuild and tests](mail/lead-1178-terracotta.md#repeat-the-check). Installed manifest 318883188db96d64cda98a53336773c63c3a571d00e364ee536fa0f047898d15, isolated manifest 38d45bd18b9f05dc9c68252dd2c0edfeff143089b0a4c39ac4a013f6b9fb9ac9. The off and on inputs use the existing look back, not a game camera change. Matched report 9b5b3f0b6a2c10930fb85c403dc20d0c0fefff13ce45cc7add4a6b3bbb2d09bc. The light model uses room textures, baked sheet, ambient samples and the seed 1 lens. No case glass, hands, fog or actors. No browser run or performance claim.
 - STATED: [managed cloud GPU whenever useful](addenda/03-cloud-only.md). No Runpod without permission. MEASURED: no retry of the earlier refusal, personal render, showcase render, public deployment, paid call or model change.
 
@@ -6357,6 +6378,8 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 
 ## Decisions made by the Builder
 
+- Dec 25, job 561. MEASURED: Keep the chase rules and the van as they are. Test the interrupted entry separately: the view drops while the guard is still outside, and the bulb goes below the floor during the lunge. At 55.25 s the hunter detected the flashlight by path length, not by direct sight through the van. The [paired route](../FLOWS.md#the-empty-crate-and-the-van) keeps stick movement and the same physical reach. The legs then the passing glow are a possible T5 beat. No change to darkness 3, head control or installed game.
+
 - Dec 25, job 560. MEASURED: Keep the original jar in the playable build. Retain the experiment for the later art pass. [The guide](../FLOWS.md#following-the-break-with-the-flashlight) distinguishes this projection from the earlier title replay. Keep darkness 3 provisional. Move on to T5 instead of changing exposure or slowing the guard for T7.
 
 - Dec 25, job 559. MEASURED: Keep the original jar for now. At normal brightness the ceramic is hard to distinguish from the floor. In the brightened views the pieces spread too evenly around the stand. The [play guide](../FLOWS.md#the-break-with-the-flashlight-off) distinguishes the recorded turn from the original walk. No head turn, marker, enemy or light change in the game.
@@ -7278,6 +7301,9 @@ Not locked yet: the Sculpture court stands at 5 of 10 and the Phase 1 gate is no
 none
 
 ## Open items
+
+- Dec 25, job 561. MEASURED: [interrupted entry](mail/lead-1179-amber.md#the-interrupted-entry) drops the eyes 0.70 m while the guard is outside H2. The bulb passes below the floor. The prompt bounds clip on approach. [R715](mail/lead-1179-amber.md#the-next-run) tests the catch first. UNKNOWN: actual receiving surfaces for the possible light leak under the van.
+- MEASURED: [amphora trial](mail/lead-1178-terracotta.md#the-fall) still out. Earlier [pedestal occlusion](mail/lead-1174-farwatch.md#what-blocked-the-view), [office locker intersection](mail/lead-1170-pintle.md#where-the-hands-go), [unlit Lobby catch](mail/lead-1167-homeward.md#looking-back), [Staff locker](mail/lead-1159-wick.md#why-the-trial-stays-out), [raised gaze at the latch](mail/lead-1160-transom.md#the-green-light) and sentry warning at 7,281 still open.
 
 - Dec 25, job 560. MEASURED: [R713](mail/lead-1178-terracotta.md#the-fall) stays out. The early separation is too regular, four handle pairs still intersect briefly, and the rim is hard to read without the beam. UNKNOWN: how a player will read this in motion on a headset. Next is [R714](mail/lead-1178-terracotta.md#the-next-run).
 - MEASURED: earlier [pedestal occlusion](mail/lead-1174-farwatch.md#what-blocked-the-view), [office locker intersection](mail/lead-1170-pintle.md#where-the-hands-go), [unlit Lobby catch](mail/lead-1167-homeward.md#looking-back), [Staff locker](mail/lead-1159-wick.md#why-the-trial-stays-out), [raised gaze at the latch](mail/lead-1160-transom.md#the-green-light) and sentry warning at 7,281 still open.
@@ -8277,6 +8303,8 @@ none
 
 ## Review items not done
 
+- Dec 25, job 561. UNKNOWN: physical headset readability, comfort and speed, current hosted revision and signed-out access. The earlier [signed-out attempt](mail/lead-1035-window.md#quest-playtest) returned HTTP 403. No fresh review, quality check or film review.
+
 - Dec 25, job 560. UNKNOWN: revised break in WebXR, headset comfort, speed, hosted revision and signed-out access. The earlier [signed-out attempt](mail/lead-1035-window.md#quest-playtest) returned HTTP 403. No fresh reviewer, quality check or film review.
 
 - Dec 25, job 559. UNKNOWN: recognition in motion on a headset, physical headset comfort and speed, hosted revision and signed-out access. The earlier [signed-out attempt](mail/lead-1035-window.md#quest-playtest) returned HTTP 403. No fresh reviewer, quality check or film review.
@@ -8698,6 +8726,26 @@ The Quest playtest is approved. The first public address still needs its name. L
 - Asked Dec 14 in the hundred-and-sixth status (headed 7:47 AM MT), new, and waiting on him: whether the picture sets of the Statue and the Lamplighter for their 3D models (pictures 277 and 278; drafts under `references/drafts/phase4/`, made in the build from his approved pictures, not approved) are right for making the meshes, yes or what to change. The set of the Listener follows as picture 279 with the hundred-and-seventh status, and one question of its maker goes with it: which approved picture is the mouth of the Listener at rest, A, L7-C, as the set has it, or B, L7-A; A stands unless he says B. Decided by the lead and told, not asked (the mail numbered 224 to the creature builder, Dec 14): the sets stay in portrait format; the item L14 of the Listener stays open in its back view and is checked on the mesh; one retake of the side view of the Statue and of the Lamplighter, so that the three views of a set agree in how the arms are held, after which their sheets are sent again; the two retakes came at 8:06 AM MT, Dec 14, as creatures-04, which waits for the next chain: by the builder, STATED, the retake of the Statue agrees and is kept, and its sheet, made again as v2, goes to him as picture 281 in place of picture 277 with the hundred-and-seventh status, while the retake of the Lamplighter does not agree, so its first take and its sheet, picture 278, stay. No mesh, no download and no paid call is made before his word on the sets. Standing beside it, unchanged: Tripo Studio or the fallback for the meshes; his yes to a public address for the game, which holds step 17, the last of Phase 2; the ElevenLabs cap. (Written 8:10 AM MT, Dec 14, with the records rec159.)
 
 ## Running jobs
+
+- Dec 25, job 561, Mountain Time. MEASURED: 69 timed starts through 561markStatus. Paired by ID in jobs561.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,102,392 KiB. Exit 0 unless shown. The client finished before the first stereo capture. No overlap of renderer jobs.
+- 561rules Dec 25 07:50:58 PM–07:51:00 PM (1 min); 561prior Dec 25 07:51:00 PM–07:51:04 PM (1 min); 561fresh Dec 25 07:51:14 PM–07:51:16 PM (1 min); 561mapFiles Dec 25 07:51:16 PM–07:51:20 PM (1 min).
+- 561sizes Dec 25 07:51:25 PM–07:51:30 PM (1 min); 561census Dec 25 07:51:34 PM–07:51:36 PM (1 min); 561detail Dec 25 07:51:43 PM–07:51:45 PM (1 min); 561tree Dec 25 07:51:50 PM–07:51:54 PM (1 min).
+- 561groups Dec 25 07:52:00 PM–07:52:05 PM (1 min); 561indexed Dec 25 07:52:13 PM–07:52:15 PM (1 min); 561unused Dec 25 07:52:21 PM–07:52:23 PM (1 min); 561options Dec 25 07:52:31 PM–07:52:33 PM (1 min).
+- 561archiveCandidates Dec 25 07:52:42 PM–07:52:44 PM (1 min); 561coldMeasure Dec 25 07:52:56 PM–07:53:00 PM (1 min); 561coldPlan Dec 25 07:53:20 PM–07:53:24 PM (1 min); 561coldPack Dec 25 07:53:30 PM–07:53:34 PM (1 min).
+- 561coldVerify Dec 25 07:53:34 PM–07:53:36 PM (1 min); 561coldRestore Dec 25 07:53:36 PM–07:53:38 PM (1 min); 561floorPlan Dec 25 07:53:47 PM–07:53:49 PM (1 min); 561dockSeed Dec 25 07:53:55 PM–07:53:57 PM (1 min).
+- 561seeds Dec 25 07:54:05 PM–07:54:07 PM (1 min); 561freshB Dec 25 07:54:25 PM–07:54:27 PM (1 min); 561officeAxis Dec 25 07:54:41 PM–07:54:43 PM (1 min); 561rehearsal Dec 25 07:55:12 PM–07:55:16 PM (1 min).
+- 561windows Dec 25 07:55:22 PM–07:55:28 PM (2 min); 561pick Dec 25 07:55:37 PM–07:55:41 PM (1 min); 561lookTime Dec 25 07:56:09 PM–07:56:13 PM (1 min); 561freshC Dec 25 07:56:19 PM–07:56:21 PM (1 min).
+- 561clientStart Dec 25 07:56:54 PM–07:58:20 PM (2 min); 561programs Dec 25 07:57:29 PM–07:57:40 PM (1 min); 561freshD Dec 25 07:58:25 PM–07:58:28 PM (1 min); 561xrGlanceAmber Dec 25 07:58:32 PM–08:10:17 PM (16 min).
+- 561freshE Dec 25 08:00:22 PM–08:00:24 PM (1 min); 561previewCheck Dec 25 08:01:17 PM–08:01:22 PM (1 min); 561freshF Dec 25 08:01:41 PM–08:01:45 PM (1 min); 561freshG Dec 25 08:02:57 PM–08:02:59 PM (1 min).
+- 561freshH Dec 25 08:04:24 PM–08:04:26 PM (1 min); 561readPrep Dec 25 08:07:00 PM–08:07:10 PM (1 min); 561freshI Dec 25 08:07:22 PM–08:07:27 PM (1 min); 561inspectRecord Dec 25 08:10:18 PM–08:10:20 PM (1 min).
+- 561contact Dec 25 08:10:22 PM–08:10:30 PM (1 min); 561logA Dec 25 08:10:31 PM–08:10:41 PM (1 min), exit 1; 561sightA Dec 25 08:10:41 PM–08:10:55 PM (2 min); 561readDetail Dec 25 08:10:59 PM–08:11:02 PM (1 min).
+- 561freshJ Dec 25 08:11:07 PM–08:11:09 PM (1 min); 561evidence Dec 25 08:11:21 PM–08:11:25 PM (1 min); 561logB Dec 25 08:11:47 PM–08:11:59 PM (1 min); 561inspectLight Dec 25 08:12:13 PM–08:12:15 PM (1 min).
+- 561gripPose Dec 25 08:12:38 PM–08:12:40 PM (1 min); 561freshK Dec 25 08:12:58 PM–08:13:01 PM (1 min); 561verifiedLog Dec 25 08:13:04 PM–08:13:16 PM (1 min); 561verifiedSight Dec 25 08:13:22 PM–08:13:34 PM (1 min), exit 1.
+- 561verifiedSightB Dec 25 08:13:43 PM–08:13:55 PM (1 min); 561labels Dec 25 08:13:56 PM–08:14:00 PM (1 min); 561pagesWide Dec 25 08:14:00 PM–08:14:18 PM (1 min); 561pagesRead Dec 25 08:14:19 PM–08:14:37 PM (1 min).
+- 561inspectJpg Dec 25 08:14:39 PM–08:14:41 PM (1 min); 561copy Dec 25 08:14:41 PM–08:14:43 PM (1 min); 561stageJpg Dec 25 08:14:44 PM–08:14:46 PM (1 min); 561freshL Dec 25 08:15:37 PM–08:15:39 PM (1 min).
+- 561sent Dec 25 08:15:43 PM–08:15:46 PM (1 min); 561storeJpg Dec 25 08:15:49 PM–08:15:51 PM (1 min); 561savedJpg Dec 25 08:15:51 PM–08:15:53 PM (1 min); 561freshM Dec 25 08:16:50 PM–08:16:52 PM (1 min).
+- 561freshN Dec 25 08:17:41 PM–08:17:43 PM (1 min); 561draft Dec 25 08:18:52 PM–08:18:54 PM (1 min); 561scopeFiles Dec 25 08:18:58 PM–08:19:00 PM (1 min); 561seal Dec 25 08:19:03 PM–08:19:09 PM (2 min).
+- 561markStatus Dec 25 08:19:11 PM–08:19:13 PM (1 min).
 
 - Dec 25, job 560, Mountain Time. MEASURED: 79 timed starts through 560markStatus. Paired by ID in jobs560.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,102,816 KiB. Exit 0 unless shown. Only one local renderer at a time.
 - 560rules Dec 25 07:22:03 PM–07:22:05 PM (1 min); 560prior Dec 25 07:22:05 PM–07:22:12 PM (1 min); 560copiesPlan Dec 25 07:23:44 PM–07:23:46 PM (1 min); 560rereadA Dec 25 07:23:51 PM–07:23:53 PM (1 min).
@@ -14406,6 +14454,8 @@ The Quest playtest is approved. The first public address still needs its name. L
 
 ## Running agents
 
+- Dec 25, job 561. MEASURED: lead only. No helper, model or effort change.
+
 - Dec 25, job 560. MEASURED: lead only. No helper, model or effort change.
 
 - Dec 25, job 559. MEASURED: lead only. No helper agent, model or effort change.
@@ -15241,6 +15291,10 @@ The Quest playtest is approved. The first public address still needs its name. L
 none
 
 ## QA results
+
+- Dec 25, job 561. MEASURED: [the two installed runs](mail/lead-1179-amber.md#what-the-lamplighter-detects), seed 7, H1 closed and H2 open. 138 / 126 input packets, 271 / 232 callbacks. Only the right trigger at step 3,301 differed through contact. Left grip 3,452 in both. Wake 50 s, hunt 55 s. Eight glow-only decisions on the lit run through 57 s. Direct sight resumed at 57.25 s. Caught entering at 57.75 s. Dark run hidden at 59 s, nearest sampled search 3.150158 m at 59.5 s, gave up 66.25 s. Guard still hidden at 67.5 s, not a dawn result.
+- MEASURED: [both eyes](mail/lead-1179-amber.md#what-the-guard-sees). At 55.25 s the van blocked the bulb and removing the figure changed no pixels. At 59.5 s 1,143 / 1,179 strong body samples and 37,198 / 39,407 amber samples, no strong head samples or bulb. 88/116 and 100/129 modelled floor probes crossed the van. At 60.5 s amber without a visible body. Rebuilt all four JPGs byte for byte and checked every decoded channel of the attachments.
+- MEASURED: [the catch](mail/lead-1179-amber.md#the-interrupted-entry). The first entry step was black, eyes at 0.30 m rather than 1 m outside the van. Lit catch bulb visible at +12/60 s, below the floor and absent in both eyes at +17, +22, +42 and +84 steps. At +42 and +84 its centre projected inside both frames. The floor blocked both rays. Ending black at +85.
 
 - Dec 25, job 560. MEASURED: [R713 motion](mail/lead-1178-terracotta.md#the-fall). 638 poses at 600 Hz and contact times, 42,042 pairs. Minimum stand clearance 3.8154 mm and route clearance 48.5068 mm. Four handle pairs through 8.3333 ms. First floor contact 590.9905 ms, last stop 959.5327 ms. The revised motion passed the repeat, rewind, delayed draw and reset checks.
 - MEASURED: [five matched routes](mail/lead-1178-terracotta.md#the-chase-and-reset), 4,369 preparations and 78,642 slots per version. Trace df4b048be9f1dce76d926ebca1da4861a3584d551e4c05571f375d1b049a7841. Walk: contact 11,528, hunt 192.25 s, hidden 199.75 s. Sneak: pot intact, no hunt. Two additional wrist passes agreed on 1,459 poses and 72 rays. Both reached dawn with repairs outstanding. Each new session restored the intact display for steps 0–15 on the same body. Not an XR title replay.
@@ -16918,6 +16972,8 @@ none
 - Dec 18, 298nightread. MEASURED from Night 168's two saved office records, not a fresh run on this machine. Original 79/101 checks; same game as the accepted Z binding 106/106. Paired 67 segments by name, key state, steps and intended pace. In 20 the original walked and the candidate sneaked, including a quick tap released before the sampled step; 47 had unchanged pace and distance. Displacement agreed within 0.00005 m in the rounded records with actual steps at BODY_HZ and config/rules.json player speeds. On both versions 20/20 help panels in view; wording changed only from Ctrl to Z for sneak, no height change. Candidate title rectangles 48/48 without overlap, overflow, too-small type or short buttons; five Film hashes match e3b5d9af. Saved build, smoke, titlefit, determinism, balance and alive logs end in exit 0. No new game integration, extra route or claim of a physical keyboard test.
 
 ## Failed QA items
+
+- Dec 25, job 561. MEASURED: prompt bounds outside the right eye at step 3,436 and both eyes at 3,441, back inside at the grip. Two checker errors: the finished 1.2 s entry timer retained its negative remainder after five quarter-second ticks, and the floor intersection rounded to negative zero. Corrected both checks against the same recordings. Monitored exceptions through the mark: logA (1), verifiedSight (1).
 
 - Dec 25, job 560. MEASURED: the first bounce stopped at 921.0006 ms and failed the 950 ms rewind. Restored the rim rebound, not a test exemption. Corrected a scratch import and a repeated variable name. The first wrist recorder shared a button array between packets and the first reset observed the old session. Independent packets and the wrapped display call corrected both. Monitored exceptions through the mark: recordsPlan (1), meshdraw (1), clayEdges (1), beams (1), beamsB (1).
 
@@ -18673,7 +18729,11 @@ none
 
 - Dec 25, 7:47:12 PM MT, status 470. MEASURED: The revised amphora scatters farther along the knock. The flashlight picks out the broken edges, but the pieces still open like petals and nearly disappear in the dark. All five controller routes kept their outcomes. Original jar retained. Attached 1500–1502, linked the earlier silent Preview 06 (flashes at 13–14.5 s). Phase 2 at 16/17. Quality paused at 3.038/36 hours, 32.962 left. Sculpture court 4/10, 1 of 30 scored. ElevenLabs 0/0. Finish estimate UNKNOWN. Build keeps running.
 
+- Dec 25, 8:19:12 PM MT, status 471. MEASURED: The guard reached the same van grip on both runs. With the flashlight off, the guard hid at 59 s and the Lamplighter gave up at 66.25 s. Switching it on at the start of the sprint led to a catch at 57.75 s, before the guard got under the van. Catch height test next. Attached 1503–1506 and linked earlier silent Preview 06 (flashes at 13–14.5 s). Phase 2 at 16/17. Quality paused, 3.038/36 hours used and 32.962 left. Sculpture court 4/10, 1 of 30 scored. ElevenLabs 0/0. Finish estimate UNKNOWN. Build keeps running.
+
 ## Push log
+
+- Dec 25, job 561. MEASURED: prior records fbcb1e8471c523866e414a292f86474a2509c25e. [Installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/856034ec4579f9cd9f31c101ff161e378db49e87) unchanged. Records 502 scope: six amber tools, two replay helpers, guide, four JPGs, mail, requests, clock and both progress files. Verify rec502.base, rec502.tree, rec502.paths, rec502.pushed and checks561-push.out against GitHub.
 
 - Dec 25, job 560. MEASURED: prior records 1123498255c5adacafbe50eaafd395a0a3926bd0. [Installed game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/856034ec4579f9cd9f31c101ff161e378db49e87) unchanged. Records 501 scope: seven experiment modules, guide, three JPGs, mail, requests, clock and both progress files. Verify rec501.base, rec501.tree, rec501.paths, rec501.pushed and checks560-push.out against GitHub.
 
@@ -20659,3 +20719,8 @@ none
 - Next job 561, lead 1179, records 502, status 471, first unused picture 1503. Check approvals, addenda, GitHub, locks and disk. 79 monitored starts through 560markStatus plus closeouts and later rereads. Preserve out/work/ready560.qa cbd86cbb3e04bb888a5b005ff2e43a0b35bc52c457c39798935371d6a6e7997d, jobs560.log, rec501.base, rec501.tree, rec501.paths, rec501.pushed, plates470/record.json, beam560.json, signed470.json.gz, variants560.json.gz, proofpack560.json.gz, midx560.snapshot, packdocs560.json, deltas560.json and their scripts. Keep the job 559 handoff and dependencies, in particular splinter558D, the three glaze559A captures, ready559.qa, preview467.json and the two lobby428 packages. No edits through links or unrelated staging.
 - MEASURED: signed470.json.gz 0abb37f88d41544297ba7fb337dc0523422f6d811fc7138a0093e474ff2f2403, variants560.json.gz 4f276a4937bf0ab7ec7b7216af793fef78f97a51db20aa2e6c029d6ce05be35c. After reserving space, use node out/work/pictures560.mjs saved or restore under observe560 for the six scratch JPGs and node out/work/variants560.mjs check or restore with the recorded hash for both independent trial trees. Keep the original delivery files untouched. No repeated mirrorStore, split-index, sparse MP4 or refused GPU attempts. Recheck the reserve before every job.
 - Next: [R714](mail/lead-1178-terracotta.md#the-next-run). R714: Test T5, the empty crate in the Loading dock, on the installed game. Travel from the office with the sticks. Look into the tallest open crate, follow the Lamplighter behind the van and try the grip to hide underneath. Compare a dark approach with a light or a later entry. Check what each eye can see, what the lamp detects and whether the guard survives. Do not aim the player's head, teleport the guard or move an enemy for the shot. See [T5](12-FILM.md#L13), the [van controls](../tools/lib/van-xr-route.mjs), [session replay](../tools/lib/dock-handoff.mjs), [wake route](../tools/lib/lamp-restart-route.mjs) and [cloud rules](addenda/03-cloud-only.md). Keep building.
+
+- Dec 25, job 561, lead 1179, status 471. First monitored start Dec 25, 7:50:58 PM MT. Tick 8:19:12 PM MT. MEASURED: approved 23/23, re-read through 3870. [R714](mail/lead-1179-amber.md) finished on the installed game. The guard reached the same van grip on both runs. With the flashlight off, the guard hid at 59 s and the Lamplighter gave up at 66.25 s. Switching it on at the start of the sprint led to a catch at 57.75 s, before the guard got under the van. No installed change, pause, decision or phase completion.
+- Next job 562, lead 1180, records 503, status 472, first unused picture 1507. Check approvals, addenda, GitHub, locks and free space first. 69 timed starts through 561markStatus plus closeouts and later rereads. Retain out/work/ready561.qa 8b2ffe61991499cfcb15f9f319446db91465711fdb958c902b69235a95e49f77, jobs561.log, rec502.base, rec502.tree, rec502.paths, rec502.pushed, plates471/record.json, amber561/room.json.gz 10916708840f4f4aa55aa9e3a416a8de63ca123f5a82cfd98260efcd12883679, amber561/eyes.bin d8691c1f5d8e13198674093c4003d444708b3da5c5ac352ef8ebb062aa1149bb, signed471.json.gz f1fadb05e9a34bdca038346d6b64cd1e81f03b24a0ce3a626b308b13eacf7938, cold561.xz 99d3ff1867ba1e497d5a475e83bd039a8bd6f9b32b0e0f1bd9220563d71e9073 and their scripts and inputs. Preserve [the job 560 handoff](PROGRESS.md#L20659) and dependencies, including ready560.qa, preview467.json and the two lobby428 packages. No unrelated staging or edits through links.
+- MEASURED: guard 2,101,248 KiB. Restore any suspended disposable index before using Git in that copy. With space and the monitored slot, use node out/work/cold561.mjs restore 99d3ff1867ba1e497d5a475e83bd039a8bd6f9b32b0e0f1bd9220563d71e9073 followed by the exact single copy name. Keep checks561-coldMeasure.out. Use node out/work/pictures561.mjs saved or restore under observe561 after allowing for space. Leave originals, approved references and shared files alone. No repeated mirrorStore, split-index, sparse MP4 or refused GPU attempts.
+- Next: [R715](mail/lead-1179-amber.md#the-next-run). R715: In isolation, test keeping the player's existing height when the Lamplighter catches the guard on the very first step into H2, still outside the van. Compare both eyes from the last free step through the cut to black. Preserve head control, the roof and floor guards, the entire dark escape, later entries, other hides, other catches and all rule timings. Reject the change if it reveals a height jump, unsafe clearance or a new obstruction. Keep [the measured baseline](../tools/lib/amber-eyes.mjs) intact for comparison. Use [the paired controls](../tools/lib/amber-check.mjs), [the play guide](../FLOWS.md#the-empty-crate-and-the-van) and [the cloud rules](addenda/03-cloud-only.md). Keep building.

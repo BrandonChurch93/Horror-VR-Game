@@ -167,6 +167,7 @@ export function observe(v,p,expected={game,manifest}){
         want.push('pursuer','bulb');
         if(s.draw.drawn)want.push('clearPursuer');
         if(p.slots.includes(step))want.push('slot','slotPursuer','slotBulb');
+        if(p.spot?.includes(step))want.push('noSpot');
       }
       want.push('again');
     }
