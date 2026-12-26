@@ -13411,3 +13411,11 @@ If the Lamplighter sees you climbing in, pulling harder will not stop the catch.
 MEASURED: The guard’s last step into the locker and the Lamplighter’s approach overlap. The [two depth tests](kit/mail/lead-1200-stillcut.md#pictures) show why cutting the black fade short is not enough. In one test the bulb clears the metal, but the head slips behind the locker front before it comes back into view.
 
 The shorter fade is a test only. The playable game still uses the original fade. The colours and stripes in those diagrams are not effects in the game.
+
+## Watching the Lamplighter from the Staff locker
+
+On the tested route, the guard can pull the locker open with either glove, watch the Lamplighter patrol and push back out. Pulling the door open does not make you safe if it has already seen you. You can still turn your head.
+
+MEASURED: In a [separate sliding door test](kit/mail/lead-1201-tambour.md#the-moving-door), the guard’s gloves and flashlight cleared the metal. The opening exposed more of the Lamplighter’s head during both catches, but the creature still passed through the locker. With the door shut, the frame and the door blocked the head during part of the patrol.
+
+The playable game has not switched doors. The [paired pictures](kit/mail/lead-1201-tambour.md#pictures) use colour to identify surfaces, not to show the light in the room.
