@@ -13483,3 +13483,11 @@ After the Workshop repair, try the [cupboard route](#letting-the-listener-pass-a
 MEASURED: On the full pull the guard was still getting in when the catch began. When the fade cleared, the steel hid the Listener’s head in both eyes. Look for the thin red edge of the jaw at the foot of [the middle pair](kit/mail/lead-1209-scuttle.md#pictures). It belongs to the Listener, not the door.
 
 The bottom pair shows a separate test. The Listener turns low, slips between the doors and lunges back at the guard. Both ears stay in view but the last close-up is smaller. These are depth diagrams. The game still uses the original catch.
+
+## Removing the cupboard trial during the catch
+
+On the [same sprint](#when-the-listener-catches-you-halfway-into-the-cupboard), try the short pull and then the full pull on a fresh run. The Listener catches the guard either way. Only the full pull starts the entry. To escape on the [other approach](#letting-the-listener-pass-at-the-service-corridor-cupboard), stop and let the Listener walk past before opening the cupboard.
+
+MEASURED: In [the removal test](kit/mail/lead-1210-wicket.md#taking-the-trial-out), the top pair shows the first step after the fade. The middle and bottom pairs are the same next step. With the test removed, only a sliver of blue head shows between the shut doors. With it running, the head and both ears come through the gap. Nothing changes in the playable build.
+
+In [the flashlight comparison](kit/mail/lead-1210-wicket.md#where-the-beam-falls), green and amber mark the part of the visible head inside the beam angle. Red falls outside. This tells us where the flashlight points, not how bright the Listener looks.
