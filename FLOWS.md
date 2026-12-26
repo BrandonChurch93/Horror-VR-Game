@@ -13435,3 +13435,11 @@ After resetting the Workshop controls, turn east through the fire door. In the e
 MEASURED: In [two runs of the same night](kit/mail/lead-1203-riser.md#one-step), the only change was one brief tilt of the left stick. That step made a sound. The Listener turned and caught the guard. Without it, the guard could take the left grip again after a short pull, hide behind the grille and push back out when the Armour hall alarm appeared on the tablet.
 
 The guard got three metres down the corridor with the alarm still active. The [four paired views](kit/mail/lead-1203-riser.md#pictures) show the shapes in front of each eye, not the lighting or a completed night.
+
+## Sprinting back to the Armour hall alarm
+
+After leaving the Service corridor cupboard, turn back west. On the successful run the guard sprinted to the Armour hall doorway, turned south past the mounted knight, sidestepped by the cannon and stopped at the wall panel. Hold the ringed keys in order with the left index finger: 1, 5, 9, Enter. A short last press left one second on the clock. The full press stopped the strobe.
+
+MEASURED: [The same route two seconds later](kit/mail/lead-1204-backtrack.md#the-tablet) brought the Lamplighter close. After the repair, the guard checked the tablet and looked back down the aisle. Lowering the tablet before the next sight check kept the creature on patrol. One simulation step later, it saw the tablet, followed the guard’s last position and caught up beside the panel.
+
+The [four paired depth views](kit/mail/lead-1204-backtrack.md#pictures) show the two corridor catches, the sprint, the key presses and the turn back down the aisle. These runs stop at the catch or a timed checkpoint before dawn. They do not show the game lighting.
