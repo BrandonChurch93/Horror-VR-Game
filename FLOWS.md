@@ -13278,3 +13278,15 @@ Continue from [the repaired phone](#the-great-hall-chase-and-the-staff-phone) on
 4. Wait for the patrol to pass before raising the tablet. Press X to check the repair list, then X again to lower it. The [case alert](kit/mail/lead-1185-catchplate.md#the-tablet) names Antiquities even with the Lobby camera selected.
 
 [The pictures](kit/mail/lead-1185-catchplate.md#pictures) show this route in emulated VR. The guard who missed the pull stayed still for the test. A missed pull does not force a catch.
+
+## From the Staff locker to the Antiquities case
+
+Continue from [inside the locker](#two-pulls-on-the-staff-locker) on seed 7, with the flashlight in the right hand. Lower the tablet after reading the case alert. In these two runs the guard waited another 45 seconds in the dark before reaching for the door.
+
+1. Look down, take the inside edge with the left grip and push it away from you. Let go and wait until you can move again. You are facing south into the Staff room.
+2. Tilt the left stick lightly to sneak. Go forward past the table, strafe right to line up with the Staff doorway and go through it. In the Service corridor, strafe left to the doorway opposite you that leads into Antiquities.
+3. Stay facing south. Go through the doorway, pass to the right of the colossal head and move left along the far side toward the east wall. Stop at the open case, turn left to face it and squeeze the right trigger for light.
+4. Take the door handle with the left grip and follow its arc until the door shuts. Let go. When the instruction changes to “Turn the key until the light is green”, squeeze again on the key and rotate your wrist a quarter turn. Wait for green before moving away.
+5. Switch the flashlight off. Press X to check the repair list on Camera 1 and X again to lower it. “Nothing broken right now.” means the case is fixed, not that the night is over.
+
+Try the [sprint](kit/mail/lead-1186-turnkey.md#the-sprint) by clicking the left stick as you start moving. The Listener caught that guard in Antiquities. The [quiet route](kit/mail/lead-1186-turnkey.md#the-case) reached the case on the same night. [These pictures](kit/mail/lead-1186-turnkey.md#pictures) are from emulated VR, not a physical headset.
