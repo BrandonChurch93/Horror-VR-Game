@@ -13451,3 +13451,11 @@ MEASURED: On [the same night as the keypad run](kit/mail/lead-1205-postern.md#ni
 To escape that chase, keep sprinting east past the mounted knight, turn north and come back west to the box. Look to the left on the way past the knight to see the pursuit. Take the door edge with the left grip and pull it open. The guard got inside with a 201 mm pull but stayed outside with a 199 mm pull. Leave the tablet down until the search ends. Checking it too soon [gave the hiding place away](kit/mail/lead-1205-postern.md#the-tablet).
 
 The [four paired depth views](kit/mail/lead-1205-postern.md#pictures) show the shortcut, the look back, the pull and the catch inside. The three escapes reached the camera outage and stopped before dawn. These are geometry tests, not lit game pictures or proof of a win.
+
+## From the sentry box to dawn
+
+MEASURED: Continue [the escape past the mounted knight](kit/mail/lead-1205-postern.md#the-long-route) with the tablet down. When the cameras fail, push the sentry box open with the left grip. Sprint past the cannon and through the Sculpture court with the flashlight off. The Statue caught the guard on the flashlight run.
+
+In the Security office, press Restart on the recorder with your left index finger and hold for eight seconds. Wait for green. The [two presses](kit/mail/lead-1206-redial.md#the-recorder) look almost identical, but the shallow one never starts the timer. Check Cameras 4 and 5, lower the tablet and sneak to the middle locker.
+
+If you miss the handle, open your hand and squeeze again. Pull the door open and watch through the slot. The Statue passed the locker without finding the guard. [Staying at the recorder](kit/mail/lead-1206-redial.md#eleven-routes) led to a catch even after three repairs. Reaching dawn with only two left the doors chained.
