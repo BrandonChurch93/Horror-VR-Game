@@ -833,3 +833,11 @@ MEASURED: At the stop by the glass case, the grip instruction crossed the Statue
 Keep the game unchanged. On the turn toward the lid, the projected centre of the words rose 85.82 pixels instead of 44.13 in 50 ms of simulated time. [Try the flashlight escape](FLOWS.md#keeping-the-statue-in-view-while-backing-up), [compare the endings](kit/mail/lead-1191-hem.md#the-three-routes) or [repeat the check](kit/mail/lead-1191-hem.md#repeat-the-check). The previous fix for the interrupted entry is still in the game.
 
 R727: check the actual letters at 38,993 and both sides of the return at 38,999 and 39,002. Test one placement that keeps the leg clear without adding a jump to the ordinary turn. Keep the whole instruction in both eyes, the left grip, first hidden display at 39,121 and all three endings. No changes to the camera, enemy visibility rules or controls. If the placement fails, leave it out, log the obstruction and move to the next unfinished hand action.
+
+## Job 574: keeping the grip text below the Statue
+
+MEASURED: The original grip instruction crossed the Statue’s leg in 11 of 40 eye views. The new placement cleared it in all 40. During the same 50 ms of the turn, the words rose 42.38 pixels instead of the earlier trial’s 85.82. [Compare the start of the turn](kit/mail/lead-1192-ledge.md#pictures) in 1555. Compare 1556 and 1557 row for row. The stopped redraws show the two older positions. Only the new trial was played on this run.
+
+Keep this placement for integration, not the earlier trial. The playable game is unchanged. [Try the turn](FLOWS.md#turning-from-the-statue-to-the-lid), [check the three routes](kit/mail/lead-1192-ledge.md#the-three-routes) or [repeat the check](kit/mail/lead-1192-ledge.md#repeat-the-check). The previous fix for the interrupted entry remains in the game.
+
+R728: integrate only the three tested VR prompt modules from R727 over the R725 game. Verify the source and the rebuilt package against the trial before accepting it. Run the game and film smoke checks, map checks and determinism checks. Keep the installed interrupted-entry fix, the three endings, the 200 mm left pull and the first recorded view from inside at 39,121. If the package differs, isolate the difference before calling it the tested game. No deployment.

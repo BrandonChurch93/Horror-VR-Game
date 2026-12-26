@@ -13337,3 +13337,13 @@ Follow the [flashlight escape](#seeing-the-statue-before-black) after the last c
 Compare [1551 and 1552](kit/mail/lead-1191-hem.md#pictures) one eye at a time. The upper row shows the game. The middle row of 1552 hides the words for a test at that same instant. The lower row tests the usual wording 18 cm lower. Neither change is a game setting.
 
 Turn toward the lid and pull with the left glove. Follow [1553](kit/mail/lead-1191-hem.md#pictures) from the first instruction to the view inside. The rows of 1554 are different runs from the same night: the sprint, the quiet approach and the escape with the flashlight.
+
+## Turning from the Statue to the lid
+
+Back toward the [upright sarcophagus](#keeping-the-statue-in-view-while-backing-up) with the flashlight still on the Statue. Stop by the glass case. Start turning toward the lid without taking the beam off the figure.
+
+Read [1555](kit/mail/lead-1192-ledge.md#pictures) straight down one column. The three rows show one instant at three instruction heights. Compare the feet to the first letters, not to the edge of the black caption bar.
+
+Follow the two moments in [1556 and 1557](kit/mail/lead-1192-ledge.md#pictures). Match the top rows across the two pictures, then the bottom rows. The older trial returns to its usual height mid-turn. The new one keeps the instruction low. Both layouts are tests, not settings.
+
+In [1558](kit/mail/lead-1192-ledge.md#pictures), close the left grip on the yellow edge and pull it toward you. The last row is the first recorded view from inside with the flashlight off. The flashlight retreat, sprint and quiet approach have [different endings](kit/mail/lead-1192-ledge.md#the-three-routes).
