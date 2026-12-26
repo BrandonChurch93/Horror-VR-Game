@@ -13243,3 +13243,15 @@ Start with [the unlit approach](#the-empty-crate-and-the-van) on night seed 7. T
 2. Turn toward the Service corridor. Look back toward the van while steering down the corridor. “Left trigger: light on” offers the wall switch. It does not mean the flashlight is on. Leave the switch alone and compare [the same running pose](kit/mail/lead-1182-davit.md#pictures) on both attempts.
 3. Take the turn toward the Armour hall. On the early exit the Lamplighter sees you again on the dock and catches you on the turn. Watch the lunge through the cut to black.
 4. Start again. Wait a quarter second longer before reaching for the edge. Follow the same route, sprint past the armour, then cross the Sculpture court to the PA cupboard. This tests reaching the cupboard, not repairing it or surviving until dawn. The timing is for this route on this night, not a safe interval on every night.
+
+## The Statue and the PA plug
+
+Use [the flashlight-off run to the van](#the-empty-crate-and-the-van) on night seed 7. Stay under the van past the first alert. The phone in the Staff room is still ringing when the PA fails in the Sculpture court. In [these replays](kit/mail/lead-1183-intercom.md#the-sprint) the guard takes the PA first. The times are elapsed seconds in the night, not the clock on the tablet.
+
+1. Press X to check the tablet from cover, then X again to lower it. Look down at the edge, squeeze the left grip and let go. Stand once clear. Leave the flashlight off. Click the left stick, run across the dock, strafe right into the Service corridor and run to the Armour hall turn.
+2. Turn right, click the stick again and head past the cases. Sidestep right into the aisle by the cannon. If you checked the tablet as soon as the PA failed, watch for the Statue on this stretch. On the recorded run it caught the guard before the turn back toward the horse.
+3. On a fresh run wait 15 seconds longer **before** raising the tablet under the van. Repeat the same moves. Sidestep left past the cannon, keep going into the Sculpture court and cut right to the west wall. Stop and turn to face the cupboard before switching the flashlight on with the right trigger.
+4. Take the handle with the left grip. Swing the door out a quarter turn over one second. When the prompt changes to “Take the plug and pull it straight out”, let go. Move the open glove to the socket, squeeze again and pull straight toward you about 12 cm over the next second.
+5. Release and check Camera 1 with X. Read the repair list, not the Lobby feed. The phone should still be on the list. For [the comparison](kit/mail/lead-1183-intercom.md#the-tablet), repeat the second grip without moving the glove. Both alerts should remain. A squeeze alone does not finish the job.
+
+The [pictures](kit/mail/lead-1183-intercom.md#pictures) are from emulated VR. Neither the delay nor the light is a general escape rule. This check ends when the tablet is back down, not at dawn.

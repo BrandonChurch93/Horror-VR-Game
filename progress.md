@@ -761,3 +761,11 @@ MEASURED in two emulated VR runs: The Lamplighter caught the guard on the Servic
 Rejected the third and last isolated van catch pose before rendering. The body cleared the van in the sampled poses, but the bulb disappeared on turns and leans. Leave the interrupted entry open and continue the night. The playable code is unchanged. The [model checks](kit/mail/lead-1182-davit.md#what-hid-the-bulb) are separate from [the two installed runs](kit/mail/lead-1182-davit.md#why-the-chase-changed). Use [the replay instructions](kit/mail/lead-1182-davit.md#repeat-the-check) to verify both.
 
 R718: Stay under the van for the later PA alert, not the first Staff phone fault. Test the tablet, exit grip and sprint against the Statue. At the cupboard try the left-hand door swing and plug pull. Verify the repair event and the remaining jobs on the tablet, including J2. Compare the early catch with the later run in both eyes. Keep the sticks, free gaze, rule timings and installed game as the control. Do not start another van pose.
+
+## Job 565: the Statue and the PA plug
+
+MEASURED from the title in emulated VR: The Statue caught the early sprint in the Armour hall at 288.75 s. Waiting 15 s longer under the van let the guard reach the PA cupboard. Pulling the plug cleared the PA at 314.5 s. Holding still left it broken. The Staff room phone stayed on the tablet in both cases. See [the playable route](FLOWS.md#the-statue-and-the-pa-plug) and [the four pictures](kit/mail/lead-1183-intercom.md#pictures).
+
+Kept the playable build unchanged. This checks a route and a repair, not a win or a headset pass. The [sight and contact checks](kit/mail/lead-1183-intercom.md#the-sprint) use the rules clock. The [plug comparison](kit/mail/lead-1183-intercom.md#the-two-grips) holds the camera and the squeeze times fixed. [Repeat the check](kit/mail/lead-1183-intercom.md#repeat-the-check).
+
+R719: From the same seed 7 title, keep the first 458 packets through the PA repair and lowered tablet. In both emulated eyes compare the immediate unlit sprint and Statue catch with waiting another 15 seconds at the cupboard before the same sprint. Check the left glove on the Staff room handset, the tilt, the repair event and the tablet against the same motion with the grip open. Keep the installed rules, stick movement and free gaze. Do not start another van pose.
