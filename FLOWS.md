@@ -13255,3 +13255,15 @@ Use [the flashlight-off run to the van](#the-empty-crate-and-the-van) on night s
 5. Release and check Camera 1 with X. Read the repair list, not the Lobby feed. The phone should still be on the list. For [the comparison](kit/mail/lead-1183-intercom.md#the-tablet), repeat the second grip without moving the glove. Both alerts should remain. A squeeze alone does not finish the job.
 
 The [pictures](kit/mail/lead-1183-intercom.md#pictures) are from emulated VR. Neither the delay nor the light is a general escape rule. This check ends when the tablet is back down, not at dawn.
+
+## The Great Hall chase and the Staff phone
+
+Continue from [the PA repair](#the-statue-and-the-pa-plug) on seed 7. Lower the tablet with X. The phone failed first but the guard fixed the PA first. Try two departures from the cupboard, keeping the earlier wait under the van in both.
+
+1. Turn right a quarter turn while switching off the flashlight. Click the left stick to sprint. Cross the court to the north doorway, run up the Armour hall and pass to the right of the horse. Strafe right through the arch into the Great Hall. Watch for the Statue on the way to the glass cases.
+2. [The first sprint](kit/mail/lead-1184-earpiece.md#the-chase) ended here. On a fresh run, wait an extra 15 seconds at the repaired PA **before** switching off the light and turning. Follow the same path, turn past the glass, sidestep to the mammoth and run north to the Service corridor.
+3. Strafe right along the corridor to the Staff room. Go north past the doorway, step left around the table and head for the north wall. Turn left and walk the last stretch to the phone. Stop with the handset in reach.
+4. Squeeze the left grip and tip the handset upward with the glove. Follow the countdown until the light turns green, then release. Check the second line on Camera 1 with X. The [successful repair](kit/mail/lead-1184-earpiece.md#the-handset) cleared the list. Repeating the same movement without squeezing left the phone on the list.
+5. Press X again and look back into the room. The night is still running. A clear tablet only tells you about faults that have already happened.
+
+These are [recorded examples](kit/mail/lead-1184-earpiece.md#pictures) in emulated VR. The wait worked on this route, not as a guarantee on other nights.

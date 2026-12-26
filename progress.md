@@ -769,3 +769,11 @@ MEASURED from the title in emulated VR: The Statue caught the early sprint in th
 Kept the playable build unchanged. This checks a route and a repair, not a win or a headset pass. The [sight and contact checks](kit/mail/lead-1183-intercom.md#the-sprint) use the rules clock. The [plug comparison](kit/mail/lead-1183-intercom.md#the-two-grips) holds the camera and the squeeze times fixed. [Repeat the check](kit/mail/lead-1183-intercom.md#repeat-the-check).
 
 R719: From the same seed 7 title, keep the first 458 packets through the PA repair and lowered tablet. In both emulated eyes compare the immediate unlit sprint and Statue catch with waiting another 15 seconds at the cupboard before the same sprint. Check the left glove on the Staff room handset, the tilt, the repair event and the tablet against the same motion with the grip open. Keep the installed rules, stick movement and free gaze. Do not start another van pose.
+
+## Job 566: the Great Hall chase and the Staff phone
+
+MEASURED from the title in emulated VR: Leaving the repaired PA at once led to a Statue catch in the Great Hall at 328.25 s. Waiting 15 s longer let the guard outrun it and fix the Staff room phone at 359.5 s. The same wrist movement without squeezing left the phone broken. See [the playable route](FLOWS.md#the-great-hall-chase-and-the-staff-phone) and [the four pictures](kit/mail/lead-1184-earpiece.md#pictures).
+
+Keep the two departures as a timing comparison, not a safe route for every night. No change to the installed game. The [chase check](kit/mail/lead-1184-earpiece.md#the-chase) separates the Statue's sight of the guard from what the guard can see. The [handset comparison](kit/mail/lead-1184-earpiece.md#the-handset) keeps the wrist path fixed and checks the wall light and the tablet separately. [Repeat the check](kit/mail/lead-1184-earpiece.md#repeat-the-check).
+
+R720: Start from the seed 7 title and repeat the first 553 packets through the repaired phone and lowered tablet at step 21,707. In both emulated eyes compare left-hand pulls of 202 and 199 mm at the Staff locker H6. Check the handle, entry, view of the Lamplighter, short-pull catch and the Antiquities case alert from cover. Preserve the stick route, free gaze, timing and installed rules.
