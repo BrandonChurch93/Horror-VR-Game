@@ -65,7 +65,7 @@ function restored(v,s,b){
 }
 // An optional comparison recording can supply identical pixels only.
 // Never skip the new GPU readback, PNG decode or GL and byte checks.
-export async function save(dir,visits,dictionary=null){
+export async function save(dir,visits,dictionary=null,metadata=null){
   const atlas=new Map(),frames={},chunks=[],records={};
   for(const v of visits){
     const {mode,shots}=v;
@@ -102,9 +102,11 @@ export async function save(dir,visits,dictionary=null){
     console.log('Captured',mode,records[mode],v.log.length,'packets',shots.length,'stereo taps',
       chunks.length-before,'new layers',chunks.slice(before).reduce((a,b)=>a+b.length,0),'encoded bytes');
   }
-  const zipped=gzipSync(serial({visits,records,frames}),{level:9});
+  const plain=serial({visits,records,frames});
+  const zipped=metadata?metadata.pack(plain):gzipSync(plain,{level:9});
+  if(metadata)assert(metadata.unpack(zipped).equals(plain));
   const payload=Buffer.concat(chunks);
-  const output=[[file,zipped],['eyes.bin',payload]];
+  const output=[[metadata?.file??file,zipped],['eyes.bin',payload]];
   const total=output.reduce((a,[,b])=>a+b.length,0);
   console.log('Stored',atlas.size,'different stereo images',total,'bytes');
   space(total+2*1024**2);
@@ -119,11 +121,12 @@ export async function save(dir,visits,dictionary=null){
 export async function batch(dir){
   return restoreBatch(dir,{order,current,schedule});
 }
-export async function restoreBatch(dir,{order,current,schedule,dictionary}){
-  eq(readdirSync(clean(dir)).sort(),['eyes.bin',file]);
+export async function restoreBatch(dir,{order,current,schedule,dictionary,metadata}){
+  const source=metadata?.file??file;
+  eq(readdirSync(clean(dir)).sort(),['eyes.bin',source]);
   const extract=k=>read(clean(join(clean(dir),k)));
-  const data=extract(file),binary=extract('eyes.bin');
-  const {visits,records,frames}=JSON.parse(gunzipSync(data));
+  const data=extract(source),binary=extract('eyes.bin');
+  const {visits,records,frames}=JSON.parse(metadata?metadata.unpack(data):gunzipSync(data));
   const atlas=new Map(),used=new Set();
   let offset=0;
   for(const [id,record] of Object.entries(frames)){

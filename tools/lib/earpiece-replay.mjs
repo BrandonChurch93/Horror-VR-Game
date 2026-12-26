@@ -39,7 +39,11 @@ import {mount} from './tree-xr-armour.mjs';
 export async function playCover(api,plan){
   const {buildThings,makeHands,makeWay,makeHide}=api,coverCode='H2';
   const {hand,query,rows,timeline,seed}=plan,previous=XR.hands.light;
-  eq([plan.cover,plan.next,plan.third,seed,hand,hz,per],['H2','H6',undefined,7,'left',60,15]);
+  eq([plan.cover,plan.next,seed,hand,hz,per],['H2','H6',7,'left',60,15]);
+  // R722 may use a third shelter only AFTER the complete R721 visit.
+  // This selects the expected observation, not an input to the game.
+  if(plan.third!==undefined)eq([plan.third,timeline[957].k,hash(rows.slice(0,958))],
+    ['H17',38089,'7b344ea7f463a368c0a6ca030af67c06d59b57080c11cc4951e271fc26d074eb']);
   eq([plan.labels.afterCall,timeline[552].k,hash(rows.slice(0,553)),hash(rows)],
     [21707,21707,'050001e663614f89b29ad80f92d970e2e88d896fb90c848014f5dc2df53137d3',plan.commands]);
   const props=await mount(api,['phone_handset']);
@@ -65,7 +69,9 @@ export async function playCover(api,plan){
     const gap=body.hides.find(o=>o.code===plan.next);
     eq([gap.i,gap.kind,gap.x,gap.z,gap.ex,gap.ez,gap.node],[5,'shut',49.2,.55,49.2,1.45,170]);
     eq([h.i,h.kind,h.eye,h.x,h.z,h.node],[1,'under',.3,3.8,4.95,1051]);
-    const expectedDoor=()=>b.steps>plan.labels.afterCall?gap:h;
+    const lid=plan.third&&body.hides.find(o=>o.code===plan.third);
+    if(lid)eq([lid.i,lid.kind,lid.ex,lid.ez],[16,'shut',46.8,28.3]);
+    const expectedDoor=()=>lid&&b.steps>38089?lid:b.steps>plan.labels.afterCall?gap:h;
     const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
     const changes=[],beats=[],frames=[],uses=[],steps=[],events=[],offers=[];
     let title=0,held=false,session;

@@ -67,9 +67,10 @@ export async function sampleCover(p,s,r,b,cover,torch=false){
   // entire eye and retain both the presentation age and the body counter.
   eq([Object.keys(b),s.head,d.drawn,r.prompt],[['live'],null,false,null],at);
   // The title board (order 1000) draws above the rig's cut (999).
-  // On leaving H18, lift resets on that exact picture. Verify the
-  // board survives it, not that the room below can be seen.
-  if((p.watchShrine||p.fourth==='H17')&&common.phase==='title'&&common.dark===1){
+  // A lift reset or interrupted entry can leave a full cut on the
+  // first title frame. Verify the board, not the room behind it.
+  const interrupted=p.third==='H17'&&p.seed===7&&p.caught&&cover==='entering';
+  if((p.watchShrine||p.fourth==='H17'||interrupted)&&common.phase==='title'&&common.dark===1){
     eq([common.screen,common.cut,common.black,r.titleSteps,r.title[1]],
       ['title',1,false,1,common.report],at);
     assert(common.range.every(a=>a.bright>0),at);

@@ -65,7 +65,15 @@ export function endingAt(p,mode,marks,options,last){
 // The previous endingAt entry still requires R661 in full.
 export function recordEnding(p,mode,marks,options,last,prior,enemy){
   const seed=p.query.seed;
-  if(seed===12){
+  if(seed===7){
+    // R722. Only the complete quiet case visit and the measured ends
+    // of the three sarcophagus approaches may use this observer.
+    const ends={run:[38461,2],sneak:[39046,0],beam:[dawn,0]};
+    assert(Object.hasOwn(ends,mode));
+    eq([p.mode,p.cover,p.next,p.third,p.fourth,p.seed,prior.length,hash(prior),p.timeline[957].k],
+       [mode,'H2','H6','H17',undefined,7,958,'7b344ea7f463a368c0a6ca030af67c06d59b57080c11cc4951e271fc26d074eb',38089]);
+    eq([last,enemy],ends[mode]);
+  }else if(seed===12){
     eq([p.fourth,prior.length,hash(prior),p.timeline[1228].k],
       ['H17',1229,'9d04de0a30ee9696ef2da4aed756682f0c81ce80b983b6bf02c89e72d9d90a43',36259]);
     assert(Number.isSafeInteger(last)&&last>36259&&last<=dawn);

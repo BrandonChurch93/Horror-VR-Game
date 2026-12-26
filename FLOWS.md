@@ -13290,3 +13290,14 @@ Continue from [inside the locker](#two-pulls-on-the-staff-locker) on seed 7, wit
 5. Switch the flashlight off. Press X to check the repair list on Camera 1 and X again to lower it. “Nothing broken right now.” means the case is fixed, not that the night is over.
 
 Try the [sprint](kit/mail/lead-1186-turnkey.md#the-sprint) by clicking the left stick as you start moving. The Listener caught that guard in Antiquities. The [quiet route](kit/mail/lead-1186-turnkey.md#the-case) reached the case on the same night. [These pictures](kit/mail/lead-1186-turnkey.md#pictures) are from emulated VR, not a physical headset.
+
+## From the repaired case to dawn
+
+Start at the [shut case in Antiquities](#from-the-staff-locker-to-the-antiquities-case) on seed 7. The tablet is down, the flashlight is off and the right hand holds it. The upright sarcophagus is across the aisle, a little south of the case.
+
+1. Turn right with the stick until you face west. Pull the right trigger once. Start with a light diagonal tilt of the left stick toward the far end of the aisle. Do not click it.
+2. As you pass the Statue, turn your head to follow it. Adjust the stick so that you keep going toward the sarcophagus, first sideways and then backward. Keep the right wrist aimed at the Statue, even when you look down to find the grip.
+3. Reach with the open left hand as you approach. Stop, squeeze the edge and pull it toward you along the arc of the lid. Pull through 20 cm, then let go. The pull starts the move inside. It does not protect you immediately.
+4. Let the guard finish getting inside. The light goes out without another trigger pull. Stay still and watch through the opening as the Statue searches. Leave the tablet down for the rest of this route.
+
+Try the same crossing [in the dark](kit/mail/lead-1187-clasp.md#two-catches). The Listener caught the sprint and the Statue caught the sneak, both during entry. Compare [the flashlight route](kit/mail/lead-1187-clasp.md#the-escape) and [the four sets of eye views](kit/mail/lead-1187-clasp.md#pictures). These are three emulated runs on one night, not a guarantee on other nights.

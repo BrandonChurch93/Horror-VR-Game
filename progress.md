@@ -793,3 +793,11 @@ MEASURED on seed 7 in emulated VR: After the same left-hand push out of the Staf
 Keep the installed movement, hand controls, camera and hearing rules. Neither replay required a change to the game. [The sprint](kit/mail/lead-1186-turnkey.md#the-sprint) and [the case](kit/mail/lead-1186-turnkey.md#the-case) separate what happened in the rules from what reached each eye. [Repeat the check](kit/mail/lead-1186-turnkey.md#repeat-the-check).
 
 R722: On seed 7, start at the title and keep the first 958 quiet-route packets through the repaired case and lowered tablet at step 38,089. Reach for the upright sarcophagus H17 earlier with the left hand. Compare sprinting and sneaking in the dark with backing away while aiming the flashlight with the right hand. Check the offer, grip, pull, entry and any catch in both emulated eyes. If the guard survives, follow the patrol through dawn and check the report. Keep the actual outcome, unforced gaze, stick movement, timing and installed rules. No new van poses.
+
+## Job 569: the last crossing in Antiquities
+
+MEASURED on seed 7 in an emulated Quest 3: After the third repair, all three pulls started entry into the upright sarcophagus. The Listener caught the sprinting guard 0.25 s into entry. The Statue caught the sneaking guard 0.50 s into entry. Backing away with the flashlight aimed at the Statue got the guard inside and through to dawn. [Play the crossing](FLOWS.md#from-the-repaired-case-to-dawn) or [compare the four pictures](kit/mail/lead-1187-clasp.md#pictures).
+
+Keep the installed game unchanged. A completed pull starts entry, not protection. The [two catches](kit/mail/lead-1187-clasp.md#two-catches) and [escape](kit/mail/lead-1187-clasp.md#the-escape) use the same game and the same inputs up to the repaired display case. [Repeat the check](kit/mail/lead-1187-clasp.md#repeat-the-check).
+
+R723: find what blocks the Statue during the interrupted H17 entry. Test the actual lunging mesh against the solid sarcophagus and the moving edge in each eye at +22, +27 and +42. Compare a change limited to this catch with the recorded controls. Preserve the player's gaze, the normal entry turn, other fades, the final black cut, both outcomes and Night 2. Do not brighten the whole room or treat a shorter fade alone as a fix.
