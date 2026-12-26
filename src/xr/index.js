@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
 import { makeSession } from './session.js';
 import { makeInput, makeSource } from './input.js';
@@ -47,6 +48,8 @@ export function installXR(o) {
   const hands = makeHands({ rig: session.rig, game: G });
   const words = makeWords({ scene });
   const veil = makeVeil(camera);
+  const lid = lidFor(scene, rejoin);
+  const fit = catchFit();
   // the dark of a hiding spot, standing in the world. What the eyes get in there is the game's (`stage.hide` in config/rules.json,
   // the numbers the page reads: src/game/screens.js): how black the pane is, how high the opening, and each kind's own when `byKind` is on
   const hide = makeHide({ scene, view: (kind) => {
@@ -132,6 +135,8 @@ export function installXR(o) {
     if (probe.state.page) probe.start(s);
   });
   session.on('leave', () => {
+    fit.clear();
+    lid(null);
     if (tierBefore && tierBefore !== 'quest') o.setTier(tierBefore);
     tierBefore = null;
     button.textContent = 'Enter VR';
@@ -188,7 +193,7 @@ export function installXR(o) {
   const _m = new THREE.Matrix4(), _f0 = new THREE.Matrix4(), _f1 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let catchAim = null;
   const _ch = new THREE.Vector3();
-  function catchOnHead(v, alpha) {
+  function catchOnHead(v, alpha, recess) {
     catchAim = null;
     // who caught, and where it stood when it did: the game's own word (game.caught(), R25)
     const c = live.stage.catch, t = (n.caughtSteps + alpha) * BODY_DT, k = G.caught();
@@ -204,6 +209,7 @@ export function installXR(o) {
     _f0.makeRotationY(face).setPosition(v.pos[0], v.pos[1], v.pos[2]);
     _f1.makeRotationFromEuler(_e.set(pitch, yaw, 0)).setPosition(b.hx, b.eye, b.hz);
     _m.copy(_f0).invert().multiply(root.matrix).premultiply(_f1).decompose(root.position, root.quaternion, _s);
+    if (recess) fit.apply(G.creatures.rigs[who], recess, _f1, t, c, v.yaw, face);
     // where its head is now, for the light (flashlight below)
     catchAim = { yaw, pitch, head: G.creatures.rigs[who].head.getWorldPosition(_ch).toArray() };
   }
@@ -252,6 +258,7 @@ export function installXR(o) {
   // before xr-28); with it on the spot's own height does it
   const lowered = () => wish.crouch || (XR.hide.eye === false && gb.state.phase !== 'free' && G.phase === 'night' && !!gb.hides[gb.state.hidden] && eyeOf(gb.state.hidden) <= live.hand.crouch + 1e-9);
   function frame(dt) {
+    fit.clear();
     if (!session.presenting) return false;
     const f = renderer.xr.getFrame(), space = renderer.xr.getReferenceSpace();
     const pose = f && space ? f.getViewerPose(space) : null;
@@ -357,7 +364,9 @@ export function installXR(o) {
       session.rig.position.set(r.x, r.y, r.z);
       session.rig.rotation.set(0, r.yaw, 0);
       session.rig.updateMatrixWorld(true);
-      if (ph === 'caught') catchOnHead(v, clock.alpha); else catchAim = null;
+      const recess = ph === 'caught' ? interrupted(ph, gb.state, gb.hides[gb.state.hidden], G.caught()) : null;
+      const openLid = lid(recess, XR.hands.light === 'right' ? 'left' : 'right');
+      if (ph === 'caught') catchOnHead(v, clock.alpha, openLid ? recess : null); else catchAim = null;
       hands.rest(wish, handFloor());                         // (a step of this picture may have moved the rig)
       hands.frame(wish, true, { x: body.state.head.x, y: body.state.head.y, z: body.state.head.z, q: _hq });
       fix.frame({ presenting: true, dt, at: [body.state.hx, body.state.hz] });                   // the piece a hand moves, as far as the game has counted
@@ -856,4 +865,173 @@ export function installXR(o) {
   };
 
   return { frame, session, input, body, hands, words, veil, hide, source };
+}
+
+// R725. Only a Statue catch during entry at H17. Open the front for the visible
+// catch, not for ordinary hiding. Undo both drawing changes on leave or black.
+function interrupted(phase, state, spot, catchNow) {
+  if (phase !== 'caught' || state.phase !== 'entering' || spot?.code !== 'H17' ||
+      catchNow?.who !== 'statue' || catchNow.black !== false) return null;
+  const box = spot.piece;
+  return box?.room === 'antiq' && box.id === 'sarcophagus' && box.shape === 'rect' ? box : null;
+}
+
+// The room export is a solid block. Give just those faces backs and swing the front
+// out of the opening. Keep the original geometry for the next night.
+function hinge(g, box, hand) {
+  const p = g.attributes.position, n = g.attributes.normal, ix = g.index;
+  if (!ix || !n || g.groups.length || !['left', 'right'].includes(hand)) return null;
+  const x0 = Math.fround(box.x0), x1 = Math.fround(box.x1);
+  const z0 = Math.fround(box.y0), z1 = Math.fround(box.y1), top = Math.fround(box.h);
+  const shell = [], fixed = new Set(), moving = new Set(), rim = new Map();
+  const within = i => p.getX(i) >= x0 && p.getX(i) <= x1 && p.getZ(i) >= z0 &&
+    p.getZ(i) <= z1 && p.getY(i) >= 0 && p.getY(i) <= top;
+  let panels = 0;
+  for (let j = 0; j < ix.count; j += 3) {
+    const ids = [ix.getX(j), ix.getX(j + 1), ix.getX(j + 2)];
+    const here = ids.every(within), front = here && ids.every(i => p.getZ(i) === z0 && n.getZ(i) === -1);
+    if (front) panels++;
+    if (here) shell.push(j);
+    for (const i of ids) {
+      (front ? moving : fixed).add(i);
+      if (here && !rim.has(i)) rim.set(i, p.count + rim.size);
+    }
+  }
+  // Fail closed on another room export or a seam shared with the jamb.
+  if (panels !== 18 || shell.length !== 58 || moving.size !== 36 ||
+      [...moving].some(i => fixed.has(i))) return null;
+  const copy = new THREE.BufferGeometry(), ids = Array.from(ix.array);
+  const pin = hand === 'left' ? x0 : x1, turn = hand === 'left' ? 1 : -1;
+  for (const j of shell) for (const k of [2, 1, 0]) ids.push(rim.get(ix.getX(j + k)));
+  copy.setIndex(ids);
+  for (const [key, a] of Object.entries(g.attributes)) {
+    const f = new THREE.BufferAttribute(new Float32Array((a.count + rim.size) * a.itemSize), a.itemSize);
+    for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) f.setComponent(i, k, a.getComponent(i, k));
+    // A quarter turn out, about the jamb opposite the grip. Retain the
+    // original texture coordinates, rigid distances and face winding.
+    if (key === 'position') for (const i of moving) f.setXYZ(i, pin, p.getY(i), z0 - Math.abs(p.getX(i) - pin));
+    if (key === 'normal') for (const i of moving) f.setXYZ(i, -turn, 0, 0);
+    for (const [i, j] of rim) for (let k = 0; k < a.itemSize; k++)
+      f.setComponent(j, k, f.getComponent(i, k) * (key === 'normal' ? -1 : 1));
+    copy.setAttribute(key, f);
+  }
+  copy.computeBoundingBox();
+  copy.computeBoundingSphere();
+  return { copy, shell, moving };
+}
+
+function lidFor(scene, rejoin) {
+  let live = null;
+  return (box, hand) => {
+    if (live && (live.box !== box || live.hand !== hand)) {
+      const { metal, original, copy } = live;
+      if (metal.geometry === copy) { metal.geometry = original; rejoin(metal.parent); }
+      copy.dispose();
+      live = null;
+    }
+    if (!box || live) return !!live;
+    const metal = scene.getObjectByName('antiq_metal');
+    if (!metal?.isMesh || metal.parent?.name !== box.room) return;
+    const original = metal.geometry, part = hinge(original, box, hand);
+    if (!part) return;
+    const { copy } = part;
+    metal.geometry = copy;
+    live = { box, hand, metal, original, copy };
+    rejoin(metal.parent);
+    return true;
+  };
+}
+
+function progress(s, c) {
+  const x = (s - c.turn / 2) / (c.face * c.gutter / c.flickers);
+  if (x <= 0) return 0;
+  if (x >= c.flickers) return 1;
+  const n = Math.floor(x);
+  return (n + Math.max(0, x - n - c.lit) / (1 - c.lit)) / c.flickers;
+}
+
+// Only the head of this stand-in is a centred ellipsoid. See standins.lunge for the final pose.
+function lastHead(aim, yaw, face, c) {
+  const t = c.face * c.gutter, w = c.weaveHeadset ?? c.weave;
+  const sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;
+  const sn = Math.sin(yaw), cs = Math.cos(yaw);
+  const head = new THREE.Matrix4().makeRotationY(yaw + Math.PI)
+    .multiply(new THREE.Matrix4().makeRotationX(-0.5 - 0.3))
+    .multiply(new THREE.Matrix4().makeRotationZ(Math.sin(t * 40) * 0.06))
+    .scale(new THREE.Vector3().setScalar(c.loom?.[0] ?? 1));
+  head.setPosition(-sn * c.reach - cs * sx + Math.sin(t * 71) * 0.012,
+    sy + Math.sin(t * 53) * 0.012, -cs * c.reach + sn * sx);
+  return head.premultiply(new THREE.Matrix4().makeRotationY(-face)).premultiply(aim);
+}
+
+// Largest similar ellipsoid outside the eye clearance sphere. In head axes the
+// contact point is x_i = e_i a_i / (a_i + t), with eye e and squared radii a.
+// Solve |x-e| = gap from the clear side. Allow a few float32 ulps for the mesh.
+function sizeLimit(world, aim, ball, distance) {
+  const s = world.getMaxScaleOnAxis();
+  if (!(s > 0) || Math.abs(world.determinant() / (s * s * s) - 1) > 1e-6) return 1;
+  const eye = new THREE.Vector3().setFromMatrixPosition(aim).sub(new THREE.Vector3().setFromMatrixPosition(world));
+  const gap = distance * (1 + 2 ** -20), d = eye.length();
+  if (d <= gap || d >= gap + s * Math.max(...ball)) return 1;
+  const e = ball.map((_, i) => eye.dot(new THREE.Vector3().setFromMatrixColumn(world, i)) / s);
+  const a = ball.map(radius => (radius * s) ** 2);
+  let lo = 0, hi = Math.max(...a) * gap / (d - gap);
+  for (let j = 0; j < 32; j++) {
+    const t = (lo + hi) / 2;
+    let squared = 0;
+    for (let i = 0; i < 3; i++) squared += (e[i] * t / (a[i] + t)) ** 2;
+    if (squared < gap * gap) lo = t;
+    else hi = t;
+  }
+  return Math.min(1, Math.sqrt(a.reduce((v, q, i) => v + q * (e[i] / (q + hi)) ** 2, 0)));
+}
+
+// Go from the inside of the case to the exact last pose on the final dark stroke.
+// Ease the guide out for a player looking across or away from the opening.
+function passage(rig, box, aim, k, c, finish) {
+  if (!box || k <= 0 || k >= 1) return;
+  const ease = THREE.MathUtils.smoothstep, pulse = 1 / c.flickers;
+  const eye = new THREE.Vector3().setFromMatrixPosition(aim);
+  const sight = new THREE.Vector3(0, 0, -1).transformDirection(aim);
+  const inside = new THREE.Vector3((box.x0 + box.x1) / 2,
+    Math.min(eye.y, box.h - c.reach), box.y1 - c.reach / 2);
+  const along = inside.clone().sub(eye).dot(sight);
+  const weight = ease(along, c.reach, c.reach + c.clear) * ease(k, 0, pulse);
+  if (weight <= 0) return;
+  const hold = 1 - pulse, travel = Math.min(k, hold);
+  const centre = inside.lerp(eye.addScaledVector(sight, c.reach), travel * travel);
+  if (finish) centre.lerp(new THREE.Vector3().setFromMatrixPosition(finish), (k - hold) / pulse);
+  rig.root.position.addScaledVector(centre.sub(rig.head.getWorldPosition(new THREE.Vector3())), weight);
+}
+
+function catchFit() {
+  let active = null;
+  const previous = new THREE.Vector3();
+  const clear = () => {
+    if (active) active.scale.copy(previous);
+    active = null;
+  };
+  const apply = (rig, box, aim, time, c, yaw, face) => {
+    clear();
+    const head = rig.head, shape = rig.shapes?.find(s => s.on === head && s.ball);
+    if (!shape || shape.at.some(x => x !== 0) || head.children.length || !(c.clear > 0)) return 1;
+    const k = progress(time, c), hold = 1 - 1 / c.flickers;
+    const finish = k > hold && k < 1 ? lastHead(aim, yaw, face, c) : null;
+    passage(rig, box, aim, k, c, finish);
+    head.updateWorldMatrix(true, false);
+    let scale = sizeLimit(head.matrixWorld, aim, shape.ball, c.clear);
+    if (finish) {
+      // The fit is a function of lunge progress, never elapsed frames.
+      // Keep the live bound too, for a turn away from the opening.
+      const target = sizeLimit(finish, aim, shape.ball, c.clear);
+      scale = Math.min(scale, 1 + (target - 1) * THREE.MathUtils.smoothstep(k, hold, 1));
+    }
+    if (scale < 1) {
+      previous.copy(head.scale);
+      active = head;
+      head.scale.multiplyScalar(scale);
+    }
+    return scale;
+  };
+  return { clear, apply };
 }
