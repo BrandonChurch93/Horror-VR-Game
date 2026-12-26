@@ -2,7 +2,7 @@
 // drives the smooth turn. Record the Statue, the left grip and both eyes.
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
-import {homeReport} from './daybreak-live.mjs';
+import {homeReport,curtainReport} from './daybreak-live.mjs';
 import {route,order,points,control,count} from './homeward-route.mjs';
 import {hash,sha} from './listener-walk.mjs';
 const eq=assert.deepStrictEqual;
@@ -16,7 +16,14 @@ export function observe(p,mode,marks){
   eq([p.seed,p.watchRail,p.hand,p.cover,p.next,p.third,p.fourth,p.fifth],
     [9,true,'left','H16','H12','H6','H19','H22']);
   eq(p.timeline.slice(0,count),control.timeline);
-  const a=homeReport(p,mode,marks,control.rows);
+  return observeRoom(p,homeReport(p,mode,marks,control.rows),escape);
+}
+export function observeCurtain(p,marks){
+  eq([p.watchRail,p.watchSheets,p.hand,p.cover,p.next,p.third,p.locker],
+    [true,undefined,'left','H16','H12','H6',undefined]);
+  return observeRoom(p,curtainReport(p,marks),false);
+}
+function observeRoom(p,a,escape){
   const grip=p.locker?[39443,39451,39452]:[];
   const opening=p.locker&&!p.caught&&!escape?[39721,39751,39811]:[];
   let code=a.code;

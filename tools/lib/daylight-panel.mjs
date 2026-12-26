@@ -73,7 +73,7 @@ function fits([a,b]){
   }
 }
 function match(a,b){return error(a,b);}
-async function checkInset(texture,original,ink){
+export async function checkInset(texture,original,ink){
   // Check all 589,824 texels. The outside must be completely blank,
   // not a still-dim rectangle. Every interior texel must be unchanged
   // except for the new border. Include both background and glyph alpha.

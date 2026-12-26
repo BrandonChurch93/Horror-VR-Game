@@ -151,6 +151,15 @@ export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=s
       }
       want.push('again');
     }
+    // R708 takes diagnostic, zero-step redraws at the doors as well.
+    // Require the exact layers for each age; older visits stay live-only.
+    const doors=p.sunrise===true&&phase==='dawn';
+    if(doors){
+      eq([p.seed,p.last,s.draw.drawn,!!s.draw.board],[9,43186,false,false],at);
+      want.push('held');
+      if((age??0)/hz>rules.stage.dawn.doors*.35)want.push('noBoard','noChain');
+      want.push('emptyDoors','again');
+    }
     if(!compare||s.draw.drawn)eq(s.head,null);
     eq(s.actor,p.enemy);eq(s.frames.map(a=>a.mode),want,at);
     eq(s.frames[0].draws,r.draws);
@@ -163,7 +172,7 @@ export function displays(v,p,expected,{seed=1180,count:prefixSize=packets,tape=s
       }
       originals.set(a.mode,a);
     }
-    if(compare){
+    if(compare||doors){
       eq(s.frames[1].gl,s.frames.at(-1).gl,at);
       eq(s.frames.at(-1).copy,s.frames[1].copy??'held',at);
     }

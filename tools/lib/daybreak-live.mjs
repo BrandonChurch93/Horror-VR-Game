@@ -92,6 +92,19 @@ export function homeReport(p,mode,marks,prior){
     [9,9,'H19','H22',ends[mode],38626,1146,'441e7f3a8e2292cdf4fa455874771ed10299faaaf99dc328084d18a6b275e3f0']);
   return withReport(p,mode,marks,{eye:640},ends[mode],prior,escape?2:0);
 }
+// R708. This is not the complete H22 route: the last window grip
+// opens five steps early, and the guard stays behind the curtain.
+// Pin the whole tape, including every stationary step after entry.
+export function curtainReport(p,marks){
+  eq([p.mode,p.query.seed,p.seed,p.fourth,p.fifth,p.last,p.caught,p.rows.length,p.timeline.length],
+    ['hold',9,9,'H19',undefined,dawn,false,1188,1188]);
+  eq([p.timeline[947].k,p.timeline[1017].k,p.timeline.at(-2).k,p.timeline.at(-1).k],
+    [31681,33081,dawn-1,dawn]);
+  eq(p.rows.slice(946,949).map(r=>r.left.buttons[1]),[1,0,0]);
+  eq(hash(p.rows),'205ddf4d56aa744daeb1b472b3e30ebe28f61fef1b3fbd377b6f1c1faca436f2');
+  eq(marks,[31676,31681,31712,33081,dawn-1,dawn]);
+  return withReport(p,p.mode,marks,{eye:640},dawn,p.rows,0);
+}
 function withReport(p,mode,marks,options,last,prior,enemy){
   const seed=p.query.seed;
   assert([0,1,2].includes(enemy));
