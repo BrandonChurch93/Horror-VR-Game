@@ -13475,3 +13475,11 @@ MEASURED: Try the [sentry box escape](#from-the-sentry-box-to-dawn) again. Wait 
 Neither catch should show the dawn sequence. Check the report at the title and start Night 2. In the [separate chain test](kit/mail/lead-1208-crosspin.md#four-routes), the pins stayed in place during both catches and the next night began with the doors chained.
 
 The [two close-ups](kit/mail/lead-1208-crosspin.md#pictures) show what the pins and lock do after a win. They use a work light, not the view through a headset. The playable game still uses the old chain.
+
+## When the Listener catches you halfway into the cupboard
+
+After the Workshop repair, try the [cupboard route](#letting-the-listener-pass-at-the-service-corridor-cupboard) again. Keep sprinting for another 3.2 m instead of slowing down by the crates. Turn south and ease forward to take the handle with the left grip. In the two recorded runs, releasing at 199 mm left the guard outside. Pulling to 201 mm started the entry, but the Listener still caught the guard at the same time.
+
+MEASURED: On the full pull the guard was still getting in when the catch began. When the fade cleared, the steel hid the Listener’s head in both eyes. Look for the thin red edge of the jaw at the foot of [the middle pair](kit/mail/lead-1209-scuttle.md#pictures). It belongs to the Listener, not the door.
+
+The bottom pair shows a separate test. The Listener turns low, slips between the doors and lunges back at the guard. Both ears stay in view but the last close-up is smaller. These are depth diagrams. The game still uses the original catch.
