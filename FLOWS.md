@@ -13491,3 +13491,11 @@ On the [same sprint](#when-the-listener-catches-you-halfway-into-the-cupboard), 
 MEASURED: In [the removal test](kit/mail/lead-1210-wicket.md#taking-the-trial-out), the top pair shows the first step after the fade. The middle and bottom pairs are the same next step. With the test removed, only a sliver of blue head shows between the shut doors. With it running, the head and both ears come through the gap. Nothing changes in the playable build.
 
 In [the flashlight comparison](kit/mail/lead-1210-wicket.md#where-the-beam-falls), green and amber mark the part of the visible head inside the beam angle. Red falls outside. This tells us where the flashlight points, not how bright the Listener looks.
+
+## Distracting the Listener with the cleaning cart bottles
+
+At the Service corridor cart, try a squeeze out of reach, open the glove and take the bottles from above. If you tipped the cart on the way in, reach for the sideways grip instead. Lift before turning down the corridor. The [playable game](src/game/things.js#L564) still draws the bottles as a single box. The [two-bottle carrier](kit/mail/lead-1211-caddy.md#pictures) is a separate test.
+
+Throw the load down the corridor when the Listener is awake. On the [recorded approach](kit/mail/lead-1211-caddy.md#throw-wait-or-run), the clatter draws it to the landing spot. Stand still through the search, then sneak back and take the same load from the floor. Sprint after it instead and the Listener turns on you. Keep the grip closed through the swing and there is no landing noise.
+
+MEASURED: Both hands reproduced those outcomes with the cart upright and on its side. The [older low pickup](kit/mail/lead-1211-caddy.md#where-the-low-grab-fails) also reproduced a defect with either hand: the grip succeeds, but the glove and most or all of the load disappear inside the cart. Keep that movement in the test. It is not a missed squeeze.
