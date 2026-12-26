@@ -13353,3 +13353,11 @@ In [1558](kit/mail/lead-1192-ledge.md#pictures), close the left grip on the yell
 Start Night 1, put the flashlight in your right hand and take the [flashlight route past the glass case](#turning-from-the-statue-to-the-lid). Back up with the beam on the Statue. As the grip instruction appears, check the figure’s feet in each eye. Turn down toward the yellow edge without letting the beam drift. The words should stay below the legs rather than jumping up as you turn.
 
 Close the left grip and pull the edge toward you. A short pull should leave you outside. Finish pulling to enter, then check the view through the opening with the light off. On a separate attempt, sneak in without holding the Statue in the light. If it catches you on the way in, its lunge should still be visible as the lid opens. After the night report, release the trigger and press it again to start the next night.
+
+## Sprinting from the glass case to the upright sarcophagus
+
+Take the [same route to the glass case](#turning-from-the-statue-to-the-lid) with the light in the right hand. After the third repair, sprint instead of sneaking or backing up. Turn to the upright sarcophagus, take the edge with the left grip and pull. This is a race: the Listener can catch you while the view is fading, before you are safely hidden.
+
+Keep the headset facing the lid as the view returns. Can you see the Listener coming, or only the metal face? The flashlight should stay on through this lunge. Check that the picture goes black, then the report names the Listener and shows three repairs. Release the trigger and press it again to start Night 2.
+
+For an exact comparison, the [sprint replay](tools/lib/rush-run.mjs) records the installed lid and a separate open-lid test. The test changes the drawing during an interrupted entry, not the route or the time you have to get away. It is not in the playable game.

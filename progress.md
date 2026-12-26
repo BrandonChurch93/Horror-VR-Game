@@ -849,3 +849,11 @@ MEASURED: The sarcophagus grip instruction now stays clear of the Statue’s leg
 The [installed package](kit/mail/lead-1193-sill.md#installed-game) matches the emulated run except for the build stamp and the script filename. The [browser and map checks](kit/mail/lead-1193-sill.md#browser-and-map) used the installed game. The VR evidence uses the existing recording, not a new headset test. No site change.
 
 R729: check the Listener catch during the sprint to the upright sarcophagus. Use the saved approach first. At contact and through the first contribution in both eyes, distinguish a pursuer behind the player from one hidden by the entry fade, the lid or the lining. Check the actual visible body parts before changing anything. Preserve head control, the sprint, the other two outcomes and the installed grip instruction. If the approach is sound, move on to the next unfinished interaction.
+
+## Job 576: what hides the Listener on the sprint to cover
+
+MEASURED: The Listener starts behind the guard. The shut lid blocks it as it enters both eyes. The left-grip trial shows part of the ear and body at 117 ms instead of the first sliver of ear at 183 ms. In the model, the opposite hinge covers part of the foreleg and hits the table if folded flat. [Try the sprint](FLOWS.md#sprinting-from-the-glass-case-to-the-upright-sarcophagus) or [compare the two views](kit/mail/lead-1194-rush.md#pictures). The first row of 1563 is the installed game. The second shows the same moment with the door held open in the test.
+
+Both [emulated runs](kit/mail/lead-1194-rush.md#the-sprint) used the left grip. The [right grip](kit/mail/lead-1194-rush.md#the-other-hand) was checked with geometry, not a fresh headset run. No change to the playable game or site.
+
+R730: test a lid that swings to a right angle, then slides back beside the sarcophagus. Start with the saved sprint and both grip sides. Check the whole path against the room, table, lining and player, not just the final angle. Compare every previously clear part of the Listener in each eye. Keep the installed game unless both grips work. Preserve the three endings, the free view, the lower grip instruction, the steady beam and the cut to black.
