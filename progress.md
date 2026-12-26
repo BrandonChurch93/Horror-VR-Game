@@ -857,3 +857,11 @@ MEASURED: The Listener starts behind the guard. The shut lid blocks it as it ent
 Both [emulated runs](kit/mail/lead-1194-rush.md#the-sprint) used the left grip. The [right grip](kit/mail/lead-1194-rush.md#the-other-hand) was checked with geometry, not a fresh headset run. No change to the playable game or site.
 
 R730: test a lid that swings to a right angle, then slides back beside the sarcophagus. Start with the saved sprint and both grip sides. Check the whole path against the room, table, lining and player, not just the final angle. Compare every previously clear part of the Listener in each eye. Keep the installed game unless both grips work. Preserve the three endings, the free view, the lower grip instruction, the steady beam and the cut to black.
+
+## Job 577: making room for the Listener at the lid
+
+MEASURED: The fixed hinge crossed the guard’s head with either grip. In the depth test, the wider slide preserved every previously clear sightline to the Listener in both eyes over 85 poses. Part of an ear first cleared the lid at 117 ms instead of 183 ms. The playable game still uses the shut lid for this catch. [Picture 1568](kit/mail/lead-1195-stow.md#pictures) shows exactly where the short slide hid the foreleg. [Picture 1569](kit/mail/lead-1195-stow.md#three-lid-paths) shows why the hinge alone fails.
+
+The [grip comparison](FLOWS.md#checking-the-lid-with-either-hand) used the recorded left pull and a second sequence of right-controller inputs. The [three endings](kit/mail/lead-1195-stow.md#what-stayed-the-same) came from existing runs. UNKNOWN: game brightness and motion with this lid in a browser. No change to the game or site.
+
+R731: test the wider slide in a separate browser build. Check free space first. Match the saved sprint and record both grips, with no camera steering. Compare each eye at the first ear, head, foreleg, last light and black, with and without the Listener. Confirm the lower grip words, steady beam, Statue catch, escape to dawn, leaving VR and a fresh Night 2. Keep the installed game until both grips work in play. If space is short, prepare the two controller programs and verify their inputs before recording. Do not try a fourth lid path.

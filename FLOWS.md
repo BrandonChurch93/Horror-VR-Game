@@ -13361,3 +13361,11 @@ Take the [same route to the glass case](#turning-from-the-statue-to-the-lid) wit
 Keep the headset facing the lid as the view returns. Can you see the Listener coming, or only the metal face? The flashlight should stay on through this lunge. Check that the picture goes black, then the report names the Listener and shows three repairs. Release the trigger and press it again to start Night 2.
 
 For an exact comparison, the [sprint replay](tools/lib/rush-run.mjs) records the installed lid and a separate open-lid test. The test changes the drawing during an interrupted entry, not the route or the time you have to get away. It is not in the playable game.
+
+## Checking the lid with either hand
+
+Repeat the [sprint after the glass case repair](#sprinting-from-the-glass-case-to-the-upright-sarcophagus). On the first pass, set the flashlight to the right hand. For a second pass, start with it in the left hand and use the right grip. Keep the same view toward the lid. Pull just short of 20 cm, then finish the pull and let go.
+
+If the Listener catches you on the way in, check the bottom of each eye as the view returns. Look for the ear first, then the head. The light should stay on. The lid should never cut through your face or cover a part of the creature that was already in view. Check the report and start a new night. A guard who sneaks instead can meet the Statue. Backing away with the beam on it can get the guard to dawn.
+
+The [wider slide](kit/mail/lead-1195-stow.md#three-lid-paths) is a geometry test, not part of the playable game. The [saved left-grip views and measured diagrams](kit/mail/lead-1195-stow.md#pictures) show the difference. The test does not turn the headset, move the Listener or change the 200 mm pull.
