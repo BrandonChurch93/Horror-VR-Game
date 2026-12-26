@@ -13234,3 +13234,12 @@ Use the [same two runs](#catch-at-the-van-edge). This [second test](kit/mail/lea
 2. On the lit sprint, keep looking over the edge as the left grip starts the move. Compare the three views at 0.10 s after contact: installed, crouch held, then crouch held with the neck bent. Check the top and the right edge in each eye. Do not rotate the view to centre the creature.
 3. At 0.20 s follow the head against the van. Then follow the dark mouth, the pale stalk and the amber glass separately until the cut. Check whether the stalk passes in front of the mouth and whether the glass stays above the floor. The [paired pictures](kit/mail/lead-1181-outrigger.md#pictures) use the original light.
 4. Treat a new turn or lean as a separate test. A clear view while facing one way does not prove the creature will clear the van if the player moves.
+
+## Running out from under the van
+
+Start with [the unlit approach](#the-empty-crate-and-the-van) on night seed 7. This time use the installed game, not a catch experiment. Keep the flashlight off and the tablet down. The [two replays](kit/mail/lead-1182-davit.md#repeat-the-check) change only the length of one pause under the van before the guard takes the edge again.
+
+1. Look down toward the inside edge. Squeeze the left grip once, let go, then rise after clearing the van. Click the left stick and run along the dock. The exit grip gets you out, not past the hunter.
+2. Turn toward the Service corridor. Look back toward the van while steering down the corridor. “Left trigger: light on” offers the wall switch. It does not mean the flashlight is on. Leave the switch alone and compare [the same running pose](kit/mail/lead-1182-davit.md#pictures) on both attempts.
+3. Take the turn toward the Armour hall. On the early exit the Lamplighter sees you again on the dock and catches you on the turn. Watch the lunge through the cut to black.
+4. Start again. Wait a quarter second longer before reaching for the edge. Follow the same route, sprint past the armour, then cross the Sculpture court to the PA cupboard. This tests reaching the cupboard, not repairing it or surviving until dawn. The timing is for this route on this night, not a safe interval on every night.
