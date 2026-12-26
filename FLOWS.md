@@ -13369,3 +13369,11 @@ Repeat the [sprint after the glass case repair](#sprinting-from-the-glass-case-t
 If the Listener catches you on the way in, check the bottom of each eye as the view returns. Look for the ear first, then the head. The light should stay on. The lid should never cut through your face or cover a part of the creature that was already in view. Check the report and start a new night. A guard who sneaks instead can meet the Statue. Backing away with the beam on it can get the guard to dawn.
 
 The [wider slide](kit/mail/lead-1195-stow.md#three-lid-paths) is a geometry test, not part of the playable game. The [saved left-grip views and measured diagrams](kit/mail/lead-1195-stow.md#pictures) show the difference. The test does not turn the headset, move the Listener or change the 200 mm pull.
+
+## Playing the whole night with one grip hand
+
+Choose the flashlight hand before you start. Use the other hand for the van, the PA cupboard and plug, the Staff room phone and locker, then the Antiquities case door and key. Keep the stick controls on their usual sides. Check that the sarcophagus instruction names the hand you have free.
+
+Try the [last approach](#checking-the-lid-with-either-hand) three ways. Sprint for the lid. Then try sneaking without the beam. On the third attempt, hold the Statue in the light and back away before you pull. Check the name and time on the report, the three repairs and the next night after a fresh trigger pull.
+
+The [six controller replays](kit/mail/lead-1196-crosshand.md#the-three-endings) use the same night for both grips. The [wider lid](kit/mail/lead-1196-crosshand.md#leaving-vr) is still a test. Its reset was checked in code, not in a headset.

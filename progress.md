@@ -865,3 +865,11 @@ MEASURED: The fixed hinge crossed the guard’s head with either grip. In the de
 The [grip comparison](FLOWS.md#checking-the-lid-with-either-hand) used the recorded left pull and a second sequence of right-controller inputs. The [three endings](kit/mail/lead-1195-stow.md#what-stayed-the-same) came from existing runs. UNKNOWN: game brightness and motion with this lid in a browser. No change to the game or site.
 
 R731: test the wider slide in a separate browser build. Check free space first. Match the saved sprint and record both grips, with no camera steering. Compare each eye at the first ear, head, foreleg, last light and black, with and without the Listener. Confirm the lower grip words, steady beam, Statue catch, escape to dawn, leaving VR and a fresh Night 2. Keep the installed game until both grips work in play. If space is short, prepare the two controller programs and verify their inputs before recording. Do not try a fourth lid path.
+
+## Job 578: one grip hand from the title to Night 2
+
+MEASURED: The sprint ended with the Listener at 5:20 AM, sneaking ended with the Statue at 5:25 AM, and backing away with the flashlight reached dawn. Each outcome matched with either grip chosen before the title. The wider lid reset at black or on leaving VR in the simulated sessions. The [two controller layouts](FLOWS.md#playing-the-whole-night-with-one-grip-hand) keep the stick assignments, head movement and flashlight aim. Neither moves the player to a saved position.
+
+The [replay checks](kit/mail/lead-1196-crosshand.md#repeat-the-check) exercised the installed game and the separate trial without drawing to either eye. UNKNOWN: whether the Listener is easy to see through the fade in the wider opening. No game or site update.
+
+R732: check free space before recording. If the XR threshold and output allowance are met, compare the installed lid and the separate wider slide with each fixed grip in the same browser. Check each eye with and without the Listener at the first ear, head, foreleg, last light and black. Keep the lower instruction, free view, three endings, VR exit and Night 2. Do not install from geometry alone or try another lid path. If space is still short, leave recording open and use the saved case repair to identify what hides the key in each eye at steps 37,965 and 37,966. Compare 37,921 and the open glove at 37,996.
