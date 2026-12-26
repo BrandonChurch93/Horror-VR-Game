@@ -13225,3 +13225,12 @@ This is a comparison with an [isolated VR test](kit/mail/lead-1180-quay.md#repea
 2. Turn right with the stick, lower your head and reach down with the left glove. Squeeze the left grip at the edge between the wheels, release it, then look up from the grip. The [recorded inputs](tools/lib/amber-route.mjs) give the exact timing. A late or missed grip is a different test.
 3. On the dark run, watch the lane from under the van. Wait for the Lamplighter to stop searching. On the lit run, watch the sill as the catch interrupts the first step. The guard has not reached the space under the van.
 4. Compare the last free view with the first view of the catch in [1507](kit/mail/lead-1180-quay.md#pictures). Then follow the head and the bulb separately in each eye through the turn and the lunge. A black picture on entry and the cut to black at the end of a catch are two different events.
+
+## Following the lamp past the sill
+
+Use the [same two runs](#catch-at-the-van-edge). This [second test](kit/mail/lead-1181-outrigger.md#repeat-the-check) changes the Lamplighter stand-in in an isolated copy, not the installed game. The player still controls the view.
+
+1. Keep the light off on the first sprint. Check that the guard gets under the van and the Lamplighter gives up. A catch on this run is not the comparison.
+2. On the lit sprint, keep looking over the edge as the left grip starts the move. Compare the three views at 0.10 s after contact: installed, crouch held, then crouch held with the neck bent. Check the top and the right edge in each eye. Do not rotate the view to centre the creature.
+3. At 0.20 s follow the head against the van. Then follow the dark mouth, the pale stalk and the amber glass separately until the cut. Check whether the stalk passes in front of the mouth and whether the glass stays above the floor. The [paired pictures](kit/mail/lead-1181-outrigger.md#pictures) use the original light.
+4. Treat a new turn or lean as a separate test. A clear view while facing one way does not prove the creature will clear the van if the player moves.

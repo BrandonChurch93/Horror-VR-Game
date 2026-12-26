@@ -36,26 +36,26 @@ export async function reference(){
   eq(dictionary.size,before.store.unique);
   return {before,dictionary};
 }
-export async function pair(dir=folder,ref=null){
+export async function pair(dir=folder,ref=null,expected=current){
   const {before,dictionary}=ref??await reference();
-  const after=await restoreBatch(dir,{order,current,schedule,dictionary});
+  const after=await restoreBatch(dir,{order,current:expected,schedule,dictionary});
   eq(Object.keys(after.result),order);
   return {before,after};
 }
-async function record(dir,root){
+export async function record(dir,root,build=candidate,expected=current){
   const visits=[],tapes=plans();
   eq(hash(tapes),'e91a0aab3c62a266a291bf56c9378c3831699b4e4527684faf71ec1edbd15470');
-  await compare(root,dir,order,candidate,schedule,async v=>{
+  await compare(root,dir,order,build,schedule,async v=>{
     const p=tapes.cases[v.mode];
     eq([v.summary,v.commands,v.program,v.log.length,v.shots.map(s=>s.step)],
-      [current,p.commands,p.program,p.packets,p.marks]);
+      [expected,p.commands,p.program,p.packets,p.marks]);
     assert(v.card.includes('SwiftShader'));
     visits.push(v);
   });
   eq(visits.map(v=>v.mode),order);
   const ref=await reference();
   await save(dir,visits,ref.dictionary);
-  const sets=await pair(dir,ref);
+  const sets=await pair(dir,ref,expected);
   for(const v of visits)eq(hash(sets.after.result[v.mode].v),hash(v));
   return sets;
 }

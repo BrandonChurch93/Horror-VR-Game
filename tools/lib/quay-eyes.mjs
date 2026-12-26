@@ -20,7 +20,10 @@ const compact=q=>({
   eyes:q.eyes.map(e=>({mean:e.mean,body:e.bodyStrong,projection:e.projected,
     head:e.head,bulb:e.bulb.strong,ray:e.centre?.inFrame?(e.centre.name??'clear'):'outside'})),
 });
-export async function measure({before,after},verbose=false){
+export async function measure(data,verbose=false){
+  return inspect(data,verbose,null);
+}
+export async function inspect({before,after},verbose,shape){
   const base=await baseline(before);
   eq(hash(base),oldEyes);
   const {faces,file,digest,groups}=await dock(),rows=[],focus=[];
@@ -51,7 +54,8 @@ export async function measure({before,after},verbose=false){
         if(q.black)eq([e.mean,e.body,e.bulb.changed],[0,0,0]);
         else assert(e.mean>0);
       }
-      if(k===step&&!q.black){
+      if(k===step&&!q.black&&shape)shape(q,a);
+      else if(k===step&&!q.black){
         eq(q.eyes.map(e=>e.projected),a.eyes.map(e=>e.projected));
         for(const name of ['feet','catchHead','bulb']){
           const d=q[name].map((x,i)=>round(x-a[name][i]));

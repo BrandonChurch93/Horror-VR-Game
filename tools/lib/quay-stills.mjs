@@ -59,13 +59,19 @@ function choose(data,measured,[which,k,age,left,right]){
   return {info,pixels:Buffer.concat([heading(left,right,old),b.live])};
 }
 export async function plates(op,dir,dest){
+  const data=await pair(dir),checked=await check(data),measured=await measure(data);
+  const {store,result}=data.after,{game,tree,manifest}=current,renderer=result.dark.v.card;
+  eq(renderer,result.light.v.card);assert(renderer.includes('SwiftShader'));
+  const receipt={game,tree,manifest,hz,renderer,store,baseline:data.before.store,original:installed.manifest,control:hash(checked),measure:hash(measured)};
+  return encode(op,dest,spec,receipt,q=>choose(data,measured,q));
+}
+// Share the lossless master / JPEG / decoded-RGB checks, not the rules
+// for which recording or view is admissible in a given comparison.
+export async function encode(op,dest,spec,receipt,select){
   assert(['write','read'].includes(op));
   if(op==='write'){
     eq(resolve(dest,'..'),resolve('out/work'));assert(!fs.existsSync(dest));
   }else eq(fs.realpathSync(dest),resolve(dest));
-  const data=await pair(dir),checked=await check(data),measured=await measure(data);
-  const {store,result}=data.after,{game,tree,manifest}=current,renderer=result.dark.v.card;
-  eq(renderer,result.light.v.card);assert(renderer.includes('SwiftShader'));
   eq([hz,quality],[60,88]);
   const files=new Map(),seen=new Set(),pictures=[];
   assert(width>=cfg.pictureWidth[0]&&width<=cfg.pictureWidth[1]);
@@ -74,7 +80,7 @@ export async function plates(op,dir,dest){
     const height=rh*list.length,used=[],rows=[];
     assert(height<=cfg.pictureMaxHeight);
     for(const q of list){
-      const {info,pixels}=choose(data,measured,q);
+      const {info,pixels}=select(q);
       eq(pixels.length,width*rh*3);assert(!seen.has(info.live));seen.add(info.live);
       used.push({...info,y:band+rows.length*rh});rows.push(pixels);
     }
@@ -92,7 +98,7 @@ export async function plates(op,dir,dest){
     files.set(name,jpg);
   }
   eq(files.size,pictures.length);
-  const doc={game,tree,manifest,hz,renderer,store,baseline:data.before.store,original:installed.manifest,control:hash(checked),measure:hash(measured),band,quality,pictures};
+  const doc={...receipt,band,quality,pictures};
   files.set('record.json',Buffer.from(JSON.stringify(doc,null,2)+'\n'));
   if(op==='write'){
     space([...files.values()].reduce((total,b)=>total+b.length+4096,8192));

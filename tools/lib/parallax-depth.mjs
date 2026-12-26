@@ -150,7 +150,7 @@ export function distances(eye,list,region,N=640){
 
 // Independently reproduce the recorded analytic head (not the faceted
 // triangle mesh). Compare every index, including those lost above the eye.
-function checkHead(eye,head,runs){
+export function checkHead(eye,head,runs){
   const m=new M().fromArray(eye.view),p=new M().fromArray(eye.proj).invert();
   const inv=head.clone().invert(),at=new V().setFromMatrixPosition(m).applyMatrix4(inv);
   const d=new V(),q=at.lengthSq()-1,mask=new Uint8Array(N*N);

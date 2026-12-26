@@ -23,7 +23,14 @@ export const current={
   "trial": "59852efe49dcb186d1cce8a4ad1190197b60732b645813b332041fb9b97d1a9b"
 };
 export async function candidate(root='.'){
-  const code=proposal(root),trial=sha(code),label='Quay';
+  const b=await compileTrial(root,proposal(root),'Quay');
+  eq(b.summary,current);
+  return b;
+}
+// An in-memory build is not a recording. Each recorder must pin the
+// complete package, including its XR source hash, before serving it.
+export async function compileTrial(root,code,label){
+  const trial=sha(code);
   root=resolve(root);
   const a=await stock(root),{iwer}=a;
   const path=join(root,'src/xr/index.js');
@@ -52,7 +59,6 @@ export async function candidate(root='.'){
   eq(entry.b.toString().split(installed.game.slice(0,7)).length,2);
   const rows=[...files].sort(byName).map(([k,f])=>[k,f.b.length,f.hash,f.type]);
   const summary={...installed,trial,asset,js:entry.hash,html:html.hash,manifest:hash(rows)};
-  eq(summary,current);
   const b={files,summary,iwer,site:{asset,clean:a.site.clean}};
   const rest=t=>receipt(t).rows.filter(([k])=>k!==t.summary.asset&&k!=='index.html');
   const fixed=rest(b);eq(fixed,rest(a));

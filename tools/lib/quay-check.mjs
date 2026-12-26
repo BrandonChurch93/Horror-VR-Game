@@ -26,8 +26,8 @@ const fixed=['i','controls','nightSteps','phase','t','rule','player','actors','c
   'bar','inner','tablet','hide','prompt','lines','board','inside','title'];
 const unaltered=(mode,k)=>mode==='dark'||k<3466;
 
-function compare({v:stock,observations:originals},{v,observations},p,verified,ref,build){
-  const mode=p.mode,stats=observe(v,p,current),received=network(v,build);
+function compare({v:stock,observations:originals},{v,observations},p,verified,ref,build,shape){
+  const mode=p.mode,stats=observe(v,p,build.summary),received=network(v,build);
   eq([v.card,v.iwer,v.program,v.commands,v.before,v.first,v.query,v.beats,v.final],
      [stock.card,stock.iwer,stock.program,stock.commands,stock.before,stock.first,stock.query,stock.beats,stock.final],mode);
   assert(v.card.includes('SwiftShader'));
@@ -75,7 +75,10 @@ function compare({v:stock,observations:originals},{v,observations},p,verified,re
     for(const field of ['lean','look','turned','hx','hz','standing','pace','following','followed'])
       eq(r.fit.body[field],a.fit.body[field],id+' '+field);
     eq([r.catch.aim?.yaw,r.catch.aim?.pitch],[a.catch.aim?.yaw,a.catch.aim?.pitch]);
-    if(!r.caught.black)for(const j of [0,1,2])near(r.catch.head[j]-a.catch.head[j],j===1?rise:0,id);
+    if(!r.caught.black){
+      if(shape)shape.packet(k,r,a);
+      else for(const j of [0,1,2])near(r.catch.head[j]-a.catch.head[j],j===1?rise:0,id);
+    }
     heights.push([k,r.head.y,a.head.y,r.veil.dark,a.veil.dark]);
   }
   eq(heights.map(a=>a[0]),p.caught?[0,...ages]:[]);
@@ -88,7 +91,8 @@ function compare({v:stock,observations:originals},{v,observations},p,verified,re
     if(same){
       eq([s.draw.eyes,s.source,s.head],[a.draw.eyes,a.source,a.head],id);unchanged++;
     }else{
-      if(!r.caught.black){
+      if(!r.caught.black&&shape)shape.shot(s.age??0,s,a);
+      else if(!r.caught.black){
         // Same actor geometry relative to each lens, not necessarily
         // the same visible pixels: the fixed van did not move.
         eq(s.head,a.head,id);
@@ -118,14 +122,20 @@ function compare({v:stock,observations:originals},{v,observations},p,verified,re
     orders:match.orders,samePackets,titleChanges,unchanged,kept,layers,heights,poses};
 }
 
-export async function check({before,after},verbose=false){
+export async function check(data,verbose=false){
+  return replay(data,verbose,{candidate,current,scope,shape:null});
+}
+// Share the controller, event, lens, unchanged-pixel and black-cut
+// assertions. A non-rigid actor has its own verified shape at each age.
+export async function replay({before,after},verbose,{candidate,current,scope,shape}){
   const control=await baseline(before);
   eq(hash(control),oldCheck);
   const unit=scope(),trial=await candidate(),{api}=await engine(),nights={};
   try{
+    eq(trial.summary,current);
     for(const m of order){
       const p=schedule(m);
-      nights[m]=compare(before.result[m],after.result[m],p,control.nights[m],loadingBay(api,p),trial);
+      nights[m]=compare(before.result[m],after.result[m],p,control.nights[m],loadingBay(api,p),trial,shape);
       if(verbose)console.log('Night',JSON.stringify(nights[m]));
     }
     return {oldCheck,store:after.store,unit,nights};

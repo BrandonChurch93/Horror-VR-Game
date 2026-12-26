@@ -75,7 +75,7 @@ export async function motion(){
 // The inside of the mouth, jaw, bulb, head, stalk, neck and body
 // receive separate IDs. Do NOT count a hidden part twice. Test now
 // against the solid room at BOTH heights, with no player or hands.
-function geometry(a,mid,lenses){
+export function geometry(a,mid,lenses){
   const tri=new Triangle(),p=V(),q=[mid,...lenses.map(x=>new Vector3().fromArray(x.view,12))];
   const nearest=q.map(()=>({distance:Infinity,part:null})),list=[];
   let low=Infinity,high=-Infinity;
