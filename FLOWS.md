@@ -13377,3 +13377,11 @@ Choose the flashlight hand before you start. Use the other hand for the van, the
 Try the [last approach](#checking-the-lid-with-either-hand) three ways. Sprint for the lid. Then try sneaking without the beam. On the third attempt, hold the Statue in the light and back away before you pull. Check the name and time on the report, the three repairs and the next night after a fresh trigger pull.
 
 The [six controller replays](kit/mail/lead-1196-crosshand.md#the-three-endings) use the same night for both grips. The [wider lid](kit/mail/lead-1196-crosshand.md#leaving-vr) is still a test. Its reset was checked in code, not in a headset.
+
+## Checking the case lock with either hand
+
+Follow the [route with one grip hand](#playing-the-whole-night-with-one-grip-hand) to the open glass case in Antiquities. Swing the door shut, release it, then squeeze again at the key. Keep the flashlight on the lock and turn your wrist. Look for the small light to the left of the lock. Check whether you can tell when it changes from red to green, even with the glove in front of the key.
+
+Open the glove without moving it. Then pull it back without looking up. Check whether you can see the turned key in both eyes. Open the tablet and check that the case has cleared from the repair list. Repeat with the flashlight in the other hand from the start of the night.
+
+The [saved images and hand comparison](kit/mail/lead-1197-keyhole.md#pictures) separate what the left-hand run showed from what the two glove models covered. The right-hand test did not record another pair of images.

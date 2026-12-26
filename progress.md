@@ -873,3 +873,11 @@ MEASURED: The sprint ended with the Listener at 5:20 AM, sneaking ended with the
 The [replay checks](kit/mail/lead-1196-crosshand.md#repeat-the-check) exercised the installed game and the separate trial without drawing to either eye. UNKNOWN: whether the Listener is easy to see through the fade in the wider opening. No game or site update.
 
 R732: check free space before recording. If the XR threshold and output allowance are met, compare the installed lid and the separate wider slide with each fixed grip in the same browser. Check each eye with and without the Listener at the first ear, head, foreleg, last light and black. Keep the lower instruction, free view, three endings, VR exit and Night 2. Do not install from geometry alone or try another lid path. If space is still short, leave recording open and use the saved case repair to identify what hides the key in each eye at steps 37,965 and 37,966. Compare 37,921 and the open glove at 37,996.
+
+## Job 579: what hid the case key
+
+MEASURED: The glove hid the case key in both eyes at the end of the turn. Opening the grip in place did not reveal it. Pulling back did. The separate light turned green in the saved left-hand views. In the installed game’s geometry, neither hand covered that light. The [playtest](FLOWS.md#checking-the-case-lock-with-either-hand) keeps the view still while you pull back so you can tell which movement reveals the key.
+
+The [three comparisons](kit/mail/lead-1197-keyhole.md#pictures) use saved left-hand gameplay, close-ups and fresh depth tests of both hands. No new headset recording, game change or deployment. UNKNOWN: readability at headset speed.
+
+R733: check free space before recording. If the XR threshold and output allowance are met, compare the installed lid and the separate wider slide with both fixed grips in the same browser. Keep the free view, lower words, three endings, VR exit and Night 2. Check both eyes with and without the Listener at the first ear, head, foreleg, last light and black. No new lid path or installation from geometry alone. If space is still short, keep recording open. Use the saved Staff locker short pull to identify what hides the Lamplighter bulb in each eye at catch step 82. Compare contact, step 22 and black at 85. Do not steer the view or add light.
