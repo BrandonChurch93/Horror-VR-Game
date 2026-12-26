@@ -777,3 +777,11 @@ MEASURED from the title in emulated VR: Leaving the repaired PA at once led to a
 Keep the two departures as a timing comparison, not a safe route for every night. No change to the installed game. The [chase check](kit/mail/lead-1184-earpiece.md#the-chase) separates the Statue's sight of the guard from what the guard can see. The [handset comparison](kit/mail/lead-1184-earpiece.md#the-handset) keeps the wrist path fixed and checks the wall light and the tablet separately. [Repeat the check](kit/mail/lead-1184-earpiece.md#repeat-the-check).
 
 R720: Start from the seed 7 title and repeat the first 553 packets through the repaired phone and lowered tablet at step 21,707. In both emulated eyes compare left-hand pulls of 202 and 199 mm at the Staff locker H6. Check the handle, entry, view of the Lamplighter, short-pull catch and the Antiquities case alert from cover. Preserve the stick route, free gaze, timing and installed rules.
+
+## Job 567: two pulls on the Staff locker
+
+MEASURED from the title in emulated VR: A 202 mm left-hand pull got the guard inside the Staff locker. A 199 mm pull left the guard outside. The Lamplighter caught the guard who stayed still at 401.25 s. From hiding, the guard saw the patrol and read the open case alert for Antiquities. See [the play guide](FLOWS.md#two-pulls-on-the-staff-locker) and [four current pictures](kit/mail/lead-1185-catchplate.md#pictures).
+
+Keep the existing handle threshold, free gaze and stick movement. No change to the installed game. [The door](kit/mail/lead-1185-catchplate.md#the-door) separates grabbing the handle, moving it and getting inside. [The patrol](kit/mail/lead-1185-catchplate.md#the-patrol) compares what crossed the opening with what the Lamplighter could see. [Repeat the check](kit/mail/lead-1185-catchplate.md#repeat-the-check).
+
+R721: Replay seed 7 from the title through the first 764 packets of the longer pull, ending at step 32,252 with the tablet down. Check the left-hand push from inside the Staff locker. After 45 more seconds in hiding compare the unlit sprint and the sneak to the Antiquities case in both emulated eyes. Follow the Listener catch on the sprint. On the quiet route check the door swing, key turn, repair event and tablet if the guard survives. Preserve the controls, gaze, timing and installed rules. Do not start another van pose.

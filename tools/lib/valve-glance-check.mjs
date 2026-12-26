@@ -168,6 +168,10 @@ export function observe(v,p,expected={game,manifest}){
         if(s.draw.drawn)want.push('clearPursuer');
         if(p.slots.includes(step))want.push('slot','slotPursuer','slotBulb');
         if(p.spot?.includes(step))want.push('noSpot');
+        if(p.staffEdges?.includes(step)){
+          eq([r.cur.code,r.game.phase,s.noEdge.length,s.noDoor.length,s.hands],['H6','free',16,16,2],at);
+          want.push('noEdge','noDoor','noHands');
+        }
       }
       want.push('again');
     }

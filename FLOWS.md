@@ -13267,3 +13267,14 @@ Continue from [the PA repair](#the-statue-and-the-pa-plug) on seed 7. Lower the 
 5. Press X again and look back into the room. The night is still running. A clear tablet only tells you about faults that have already happened.
 
 These are [recorded examples](kit/mail/lead-1184-earpiece.md#pictures) in emulated VR. The wait worked on this route, not as a guarantee on other nights.
+
+## Two pulls on the Staff locker
+
+Continue from [the repaired phone](#the-great-hall-chase-and-the-staff-phone) on seed 7. Keep the flashlight off and the tablet down. The two examples use the same approach.
+
+1. Turn right a quarter turn to face north. Click the left stick to run, strafe east along the wall and move forward to the locker. Stop and look down toward the edge of the door.
+2. Reach with the left hand, squeeze and draw the handle toward you. The glove follows a curve. The game checks how far the door comes toward you, not the distance your wrist travels along the curve.
+3. Let go and watch the view. A short pull can swing the door almost all the way without hiding you. If you are still facing the locker, you are outside. The [longer pull](kit/mail/lead-1185-catchplate.md#the-door) turns you to look out through the opening. The prompt changes from pulling to hide to pushing to get out.
+4. Wait for the patrol to pass before raising the tablet. Press X to check the repair list, then X again to lower it. The [case alert](kit/mail/lead-1185-catchplate.md#the-tablet) names Antiquities even with the Lobby camera selected.
+
+[The pictures](kit/mail/lead-1185-catchplate.md#pictures) show this route in emulated VR. The guard who missed the pull stayed still for the test. A missed pull does not force a catch.
