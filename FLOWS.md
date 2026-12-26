@@ -13443,3 +13443,11 @@ After leaving the Service corridor cupboard, turn back west. On the successful r
 MEASURED: [The same route two seconds later](kit/mail/lead-1204-backtrack.md#the-tablet) brought the Lamplighter close. After the repair, the guard checked the tablet and looked back down the aisle. Lowering the tablet before the next sight check kept the creature on patrol. One simulation step later, it saw the tablet, followed the guard’s last position and caught up beside the panel.
 
 The [four paired depth views](kit/mail/lead-1204-backtrack.md#pictures) show the two corridor catches, the sprint, the key presses and the turn back down the aisle. These runs stop at the catch or a timed checkpoint before dawn. They do not show the game lighting.
+
+## Outrunning the Lamplighter after the keypad repair
+
+MEASURED: On [the same night as the keypad run](kit/mail/lead-1205-postern.md#nine-routes), the sentry box was open and the campaign tent was blocked. Lowering the tablet before the Lamplighter looked let the guard take the short route. Close it one step later and the Lamplighter gives chase. Running straight for the box then leads to a catch.
+
+To escape that chase, keep sprinting east past the mounted knight, turn north and come back west to the box. Look to the left on the way past the knight to see the pursuit. Take the door edge with the left grip and pull it open. The guard got inside with a 201 mm pull but stayed outside with a 199 mm pull. Leave the tablet down until the search ends. Checking it too soon [gave the hiding place away](kit/mail/lead-1205-postern.md#the-tablet).
+
+The [four paired depth views](kit/mail/lead-1205-postern.md#pictures) show the shortcut, the look back, the pull and the catch inside. The three escapes reached the camera outage and stopped before dawn. These are geometry tests, not lit game pictures or proof of a win.
