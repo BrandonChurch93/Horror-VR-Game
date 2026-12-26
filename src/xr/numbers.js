@@ -466,6 +466,9 @@ export const XR = {
     closing: { up: 0.125, side: 48, top: 160, pad: 32 }, // height in m; texture insets and vertical clearance in px
     titleScale: 1.8,   // R663: enlarge only the title face, not its distance, anchor, recenter thresholds or the closing words
     prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
+    // R727: metres below the normal anchor, for an initially outward entry
+    // at the upright sarcophagus. Require the full plane in both eyes.
+    aisle: { drop: 0.27, floor: 0.3, inside: 0.99 },
     // R678: leave the open glass door clear. Metres relative to the eyes at placement,
     // angles in degrees. Look down to read below the door; look up farther to switch back.
     caseLine: {
