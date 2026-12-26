@@ -13311,3 +13311,13 @@ In the [recorded catch](kit/mail/lead-1188-crypt.md#pictures), the image goes da
 The top row in each picture is the original game in emulated VR. The other rows are [depth tests](kit/mail/lead-1188-crypt.md#what-blocked-the-statue), not gameplay. Red is behind a solid surface. Ivory is in front of it. Opening the lid alone does not clear the early approach. The shorter lunge and [later clearance test](kit/mail/lead-1188-crypt.md#distance-from-the-eyes) are not in the game.
 
 For a way out, use [the flashlight route](kit/mail/lead-1187-clasp.md#the-escape) instead. Keep the beam on the Statue as you back away, turn for the grip and hide. This was the route that reached dawn in the recorded night.
+
+## Comparing the catch in both eyes
+
+Repeat [the quiet approach](#when-the-statue-catches-you-in-the-sarcophagus-doorway). Keep the light off and use the left grip. Once the Statue catches you, watch the case opening as the view turns back. The contact time is the start of the catch, not the start of the pull.
+
+In the [four comparisons](kit/mail/lead-1189-bronze.md#pictures), look straight down each column to follow one eye. The original game is on top. The trial opens the lid during the interrupted entry and brings the Statue closer. The rows show the game at its normal brightness.
+
+Start with the end of the turn at 0.20 seconds. Check the outline against the lining at 0.37 and 0.45 seconds with the light out. Look for the hands when the light returns at 0.70 seconds, then compare the last view at 1.40 seconds.
+
+The [other two routes](kit/mail/lead-1189-bronze.md#the-three-routes) are controls. Sprint for the same hiding place to draw the Listener. To reach dawn on this recording, back away with the flashlight on the Statue before turning to hide.
