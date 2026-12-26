@@ -13195,3 +13195,13 @@ Use the [museum-light replay](kit/mail/lead-1177-glaze.md#repeat-the-check) for 
 - To check the reset, stay in cover through six without finishing the other repairs. The report should say that jobs are still broken. Wait for the title, then pull the trigger again. Check for one whole pot and no loose pieces in the new night's object list. The office view itself cannot show the stand.
 
 The [pictures](kit/mail/lead-1177-glaze.md#pictures) come from the moving displays. The comparison with the pot hidden is a separate test at a held instant, not a frame of play. This trial has not replaced the jar in the playable build.
+
+## Following the break with the flashlight
+
+Use the [isolated test](kit/mail/lead-1178-terracotta.md#repeat-the-check), not the live game. On the walk past the oak stand, look back while steering toward the upright sarcophagus. Keep the tablet down. The right wrist follows the top of the stand, then points down toward the floor. On the first pass the light stays off. On the second, use the right trigger just before brushing the pot and switch it off again after the pieces land.
+
+- Look for the handles separating from the painted band. The pieces should start on the stand, clear the oak and come to rest on the floor. Check the thin edges and the shadows between them, not just the bright patch from the flashlight.
+- Keep walking. Face the sarcophagus, pull it open with the left hand and wait inside for the Listener to give up. This encounter starts with the knock on either pass. Repeat the separate quiet approach to check that sneaking leaves the pot whole.
+- Check a fresh night for exactly one intact pot. The [controller test](tools/lib/terracotta-beam.mjs) checks the reset directly. The earlier [title test](kit/mail/lead-1177-glaze.md#the-two-versions) used the first version of the break.
+
+The [comparison pictures](kit/mail/lead-1178-terracotta.md#pictures) show the two falls under one work light and the revised fall in a model of the museum lighting. They are not headset captures. The pale edges are still hard to see in the dark, so the playable game keeps the original jar.

@@ -721,3 +721,11 @@ MEASURED: The walk broke the amphora and started the Listener hunt. Sneaking lef
 Keep the original jar for now. At normal brightness the ceramic is hard to distinguish from the floor. In the brightened views the pieces spread too evenly around the stand. The [play guide](FLOWS.md#the-break-with-the-flashlight-off) includes the walk, the quiet crossing and the reset from the title. Keep the true moving view separate from the paused tests.
 
 R713: Keep the amphora isolated. Try a lighter exposed clay edge and an uneven break that follows the impact instead of opening in a ring. Compare both eyes at normal brightness in level 3 darkness, with the flashlight off and then aimed at the stand. Check the shadow, first contact, clearance, landing, quiet pass, hunt, hide and next-night reset. Keep stick movement, head control, the room, other props and gameplay unchanged. If the trial still fails, leave the original jar in play, log the fault and move on with the rough game.
+
+## Job 560: the flashlight follows the break
+
+MEASURED: The revised amphora scatters farther along the knock. The flashlight picks out the broken edges, but the pieces still open like petals and nearly disappear in the dark. All five controller routes kept their outcomes. The [comparison pictures](kit/mail/lead-1178-terracotta.md#pictures) are a work-light study and two estimates of the museum lighting, not game captures.
+
+Keep the original jar in the playable build. Retain the experiment for the later art pass. See the [play guide](FLOWS.md#following-the-break-with-the-flashlight) and [repeatable checks](kit/mail/lead-1178-terracotta.md#repeat-the-check).
+
+R714: Test T5, the empty crate in the Loading dock, on the installed game. Travel from the office with the sticks. Look into the tallest open crate, follow the Lamplighter behind the van and try the grip to hide underneath. Compare a dark approach with a light or a later entry. Check what each eye can see, what the lamp detects and whether the guard survives. Do not aim the player's head, teleport the guard or move an enemy for the shot.
