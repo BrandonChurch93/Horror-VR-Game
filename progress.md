@@ -881,3 +881,11 @@ MEASURED: The glove hid the case key in both eyes at the end of the turn. Openin
 The [three comparisons](kit/mail/lead-1197-keyhole.md#pictures) use saved left-hand gameplay, close-ups and fresh depth tests of both hands. No new headset recording, game change or deployment. UNKNOWN: readability at headset speed.
 
 R733: check free space before recording. If the XR threshold and output allowance are met, compare the installed lid and the separate wider slide with both fixed grips in the same browser. Keep the free view, lower words, three endings, VR exit and Night 2. Check both eyes with and without the Listener at the first ear, head, foreleg, last light and black. No new lid path or installation from geometry alone. If space is still short, keep recording open. Use the saved Staff locker short pull to identify what hides the Lamplighter bulb in each eye at catch step 82. Compare contact, step 22 and black at 85. Do not steer the view or add light.
+
+## Job 580: the Lamplighter at the Staff locker
+
+MEASURED: The Lamplighter’s head and stalk hid the bulb in the left eye. In the right eye, the locker blocked the sliver they left clear. The face was visible in both eyes before the cut to black. The [playtest](FLOWS.md#what-to-watch-after-a-short-staff-locker-pull) distinguishes the light on the door from the bulb itself.
+
+The [three sheets](kit/mail/lead-1198-filament.md#pictures) separate saved emulated VR from depth tests. Use the patrol from cover for a view of the bulb. No new headset recording, game change or deployment. UNKNOWN: visibility at headset speed.
+
+R734: check free space before recording. If the XR threshold and output allowance are met, compare the installed lid and the separate wider slide with both fixed grips in the same browser. Keep the free view, lower words, three endings, VR exit and Night 2. Check both eyes with and without the Listener at the first ear, head, foreleg, last light and black. Do not install from geometry alone. If space is still short, keep recording open. After the 199 mm pull on the Staff locker, test whether a fresh grip and full pull can still save the guard. Compare waiting, an open hand, another short pull and a real retry on the same approach. Check the rule that decides cover and the subsequent patrol or catch. No forced turn, teleport or extra light.

@@ -13385,3 +13385,11 @@ Follow the [route with one grip hand](#playing-the-whole-night-with-one-grip-han
 Open the glove without moving it. Then pull it back without looking up. Check whether you can see the turned key in both eyes. Open the tablet and check that the case has cleared from the repair list. Repeat with the flashlight in the other hand from the start of the night.
 
 The [saved images and hand comparison](kit/mail/lead-1197-keyhole.md#pictures) separate what the left-hand run showed from what the two glove models covered. The right-hand test did not record another pair of images.
+
+## What to watch after a short Staff locker pull
+
+Follow [the two Staff locker pulls](#two-pulls-on-the-staff-locker) on seed 7. Make the shorter pull. If you still face the steel door when your hand opens, you are outside. Check that the prompt still offers to hide. You can move or try the handle again. For this comparison only, stay put with the tablet down and the flashlight off.
+
+Keep looking straight at the locker. Watch for light on the door, then the head swinging into view and the mouth coming close. Try to pick out the amber bulb itself before the cut to black. A reflection or the lit stalk does not count. In a separate attempt, make the full pull and look back into the room from cover. Watch the bulb during the patrol instead.
+
+The [saved catch](kit/mail/lead-1198-filament.md#pictures) shows the guard outside. The [later pass from inside](kit/mail/lead-1185-catchplate.md#the-patrol) is a different outcome. Neither the comparison nor the depth diagrams require turning the player toward the creature.
