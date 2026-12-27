@@ -62,7 +62,7 @@ function distance(c,p){
   return Math.max(straight,Math.min(...a.flatMap(([i,u])=>b.map(([j,v])=>u+v+sim.dist(i,j)))));
 }
 
-function board(p,record,finish){
+export function board(p,record,finish){
   const {pages,reads,visible}=record,m=p.marks,shown=p.read&&p.when==='alarm';
   const result=shown&&finish>=m.resultDown,normal=p.push==='full',clear='Nothing broken right now.';
   const wanted=shown?[[31315,8],[31321,8],[31376,9],[31391,1],[31406,2],[31421,3],[31441,3]]:[];

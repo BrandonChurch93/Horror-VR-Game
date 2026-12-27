@@ -13648,3 +13648,14 @@ Start [inside the Storage wardrobe](#from-the-burst-pipe-to-the-wardrobe). On th
 4. On a repeat run, try sprinting after a longer wait in the wardrobe. To look back down the corridor, turn left instead of right as you leave Storage and steer backward with the other stick. Turn right at the Armour hall to face forward again.
 
 MEASURED: On [two matched sprints](kit/mail/lead-1225-sally.md#a-quarter-second-in-cover), one extra quarter second in cover made the difference between a catch and reaching the panel. The turn changed what the guard could see, not what the Listener heard. These timings belong to this patrol, not every night.
+
+## From the keypad to dawn
+
+Start at the [Armour hall keypad](#from-the-wardrobe-to-the-armour-hall-keypad). Check Camera 3. If it still lists the motion sensor, finish Enter before you run. Surviving to dawn is not enough to open the front doors.
+
+1. Facing the panel, turn right toward the north end of the hall. Sidestep right to clear the suits of armour, run north along the aisle, then sidestep left to the sentry box.
+2. Take the edge with your free hand. Pull it toward you just over 20 cm, following the swing. If you are still outside, let go, reach back to the edge and give it another full pull.
+3. To try the other route, start at the panel again. Turn to face east. Run past the cases, go right down the aisle, then left to the campaign tent.
+4. If the words say “Campaign tent: laced shut”, trust the words, not the green grip. Turn back, retrace the two corners and take the north aisle to the box. You can turn with the right stick and keep running with the left.
+
+MEASURED: On [this night](kit/mail/lead-1226-bivouac.md#the-run-back), a quick retreat worked with either hand. Waiting 15 seconds before turning back led to a catch. Which spot is open changes between nights. The [red grip](kit/mail/lead-1226-bivouac.md#the-wrong-colour) is a test only. In the game, check the words and whether the flap moves.

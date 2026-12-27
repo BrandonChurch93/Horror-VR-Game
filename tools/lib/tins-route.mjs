@@ -61,7 +61,7 @@ function pad(handedness,p){
     gamepad:{axes:p.axes,buttons:p.buttons.map(value=>({value,pressed:value===1}))}};
 }
 // Preserve both physical sticks. Change which hand carries the flashlight.
-function swap(r){
+export function swap(r){
   const o=structuredClone(r);
   for(const side of ['left','right']){
     const p=o[side],other=r[side==='left'?'right':'left'];
@@ -130,9 +130,13 @@ export async function run(pool,rows,{hand='left',mount,observe,each,second,table
         const cover=b.phase==='free'?null:body.hides[b.hidden];
         r.after(b,wish.crouch,cover&&{phase:b.phase,eye:cover.eye,roof:cover.roof});
         if(cover){
-          // A later leg may name one more spot. Still check every
-          // step in the booth and at the second spot on the way there.
-          const expected=second?.next&&b.steps>second.next.after?second.next:second;
+          // R761 can reach a fourth spot. Walk only the recorded
+          // expectations, never the body's answer. Reject a bad order.
+          let expected=second;
+          while(expected?.next&&b.steps>expected.next.after){
+            assert(expected.next.after>expected.after);
+            expected=expected.next;
+          }
           eq(cover.code,expected&&b.steps>expected.after?expected.code:h.code);
         }
         else assert(body.ok(b.x,b.z));
