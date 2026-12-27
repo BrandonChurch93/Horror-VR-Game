@@ -19,12 +19,20 @@ const eq=assert.deepStrictEqual,json=f=>JSON.parse(read(f));
 const free=new Uint8Array(read('data/free.u8')),sight=world.sight;
 const vec=(...p)=>new T.Vector3(...p),point=o=>[o.x,o.y,o.z];
 const clean=o=>JSON.parse(JSON.stringify(o));
-export async function prepare(){
+// R764 selects the two rooms either side of the office threshold.
+// Keep the original order (including the two fire leaves) for N7.
+export async function prepare(code='N7',sightline=false){
+  assert(['N7','N29'].includes(code));
+  assert(!sightline||code==='N29');
   const hands=await gloves();
   const api=Object.assign({},...await Promise.all(['world/props','world/copies','world/rooms',
     'game/things','creatures/standins','xr/way','xr/hide','xr/fix','xr/hands'].map(p=>import('../../src/'+p+'.js'))));
-  const {torch,clatter,leaf}=json('data/props.json'),{workshop,corridor}=json('data/rooms.json');
-  const base='https://fixture.invalid/',assets=[workshop,corridor,torch,clatter,leaf];
+  const all=json('data/props.json'),{torch,clatter,leaf}=all;
+  const {workshop,corridor,lobby,office,hall}=json('data/rooms.json');
+  const rooms=code==='N7'?{workshop,corridor}:sightline?{office,lobby,hall,corridor}:{office,lobby};
+  const items=code==='N7'?{torch,clatter,leaf}:Object.fromEntries(Object.entries(all)
+    .filter(([k,p])=>k==='torch'||p.place.some(o=>Object.hasOwn(rooms,o.room))));
+  const base='https://fixture.invalid/',assets=[...Object.values(rooms),...Object.values(items)];
   const files=new Map(assets.map(p=>[base+p.file,p]));
   const {fetch,ProgressEvent}=globalThis,proto=T.TextureLoader.prototype,load=proto.loadAsync;
   try{
@@ -35,19 +43,24 @@ export async function prepare(){
     };
     globalThis.ProgressEvent??=class{constructor(type,p){Object.assign(this,p);}};
     proto.loadAsync=async()=>new T.Texture();
-    const room=await api.loadRooms({workshop,corridor},base,{plain:true,baked:false});
-    const props=await api.loadProps({torch,clatter,leaf},base);
+    const room=await api.loadRooms(rooms,base,{plain:true,baked:false});
+    const props=await api.loadProps(items,base);
     eq(files.size,0);eq(props.standIns,[]);
-    const old=[],leaves=[],index=clatter.place.findIndex(p=>p.code==='N7');
+    const old=[],leaves=[],index=clatter.place.findIndex(p=>p.code===code);
     props.copies.traverse(o=>{
       if(o.userData.prop==='clatter')old.push(o);
       if(o.userData.prop==='leaf')leaves.push(o);
     });
     // The prop loader batches rods and tray together by surface.
     eq([index,clatter.parts,old.map(m=>m.userData.part)],
-      [1,['rods__mopwood','tray__mopwood'],['mopwood']]);
+      [code==='N7'?1:8,['rods__mopwood','tray__mopwood'],['mopwood']]);
     for(const m of old)eq(m.count,clatter.place.length);
-    const floor=room.group.getObjectByName('workshop_floor');assert(floor?.isMesh);
+    const floor=room.group.getObjectByName((code==='N7'?'workshop':'lobby')+'_floor');assert(floor?.isMesh);
+    if(code==='N29'){
+      eq(clatter.place[index],{code,room:'lobby',rot:283,x:25.5,y:0,z:34.5});
+      eq(room.ids.slice().sort(),sightline?['corridor','hall','lobby','office']:['lobby','office']);
+      return {api,room,props,hands,old,index,floor,clatter,lobby:true,assets:assets.map(p=>[p.file,p.sha256])};
+    }
     const door=leaf.place.flatMap((p,j)=>p.code==='D3'?[j]:[]);
     eq([door.length,leaves.length,clatter.place.length],[2,2,10]);
     return {api,room,props,hands,old,index,floor,clatter,door,leaves,assets:assets.map(p=>[p.file,p.sha256])};
@@ -73,15 +86,17 @@ export function swap(r){
   return o;
 }
 
-export async function run(pool,rows,{hand='left',mount,observe,each,second,tablet={group:new T.Group()}}={}){
-  const {api,room,props}=pool,seed=tape.seed;
+export async function run(pool,rows,{hand='left',mount,observe,each,second,tablet={group:new T.Group()},seed=tape.seed}={}){
+  const {api,room,props,lobby}=pool;
+  if(!lobby)eq(seed,tape.seed);
   const light=hand==='left'?'right':'left',previousLight=XR.hands.light;
   readOptions('?xrlight='+light);
   const scene=new T.Scene(),rig=new T.Group();
-  const body=makeBody({map,nav,rules,sight,free}),b=body.state,o=body.makers[6],i=o.i,h=body.hides[4];
+  const body=makeBody({map,nav,rules,sight,free}),b=body.state,o=body.makers[lobby?28:6],i=o.i,h=body.hides[lobby?20:4];
   const things=api.buildThings({body,map,nav,rules}),game={body,live:rules,things,tablet};
   const actors=api.buildCreatures(map,rules),held=things.group.getObjectByName('held thing');
-  eq([hz,per,i,o.code,o.kind,o.canThrow,o.takes,h.code,h.kind],[60,15,6,'N7','clatter',true,'tins','H5','soft']);
+  eq([hz,per,i,o.code,o.kind,o.canThrow,o.takes,h.code,h.kind],lobby?
+    [60,15,28,'N29','clatter',true,'coins','H21','soft']:[60,15,6,'N7','clatter',true,'tins','H5','soft']);
   scene.add(rig,tablet.group,things.group,props.group,props.copies,room.group,actors.group);
   const r=makeRig({grid:nav,free,sight,speeds:rules.player,share:rules.hand.crouch/rules.hand.eye});
   const input=makeInput(),hands=api.makeHands({rig,game}),fix=api.makeFix({game,scene});
@@ -172,7 +187,7 @@ export async function run(pool,rows,{hand='left',mount,observe,each,second,table
       hands.frame(wish,true,{x:head[0],y:head[1],z:head[2],q});
       // The carried copy gets its real location here, not in things.show.
       scene.updateMatrixWorld(true);
-      const state=hands.state,copy=api.copyAt('N7');
+      const state=hands.state,copy=api.copyAt(o.code);
       eq([things.as(i),o.tall,copy.shown],['copy',.3377,true]);
       if(b.holding===i&&state.heldFootAt)assert(vec(...copy.at).distanceTo(vec(...state.heldFootAt))<2e-6);
       poses.push(clean([b.steps,...rig.position.toArray(),rig.rotation.y,state.hand,state.offer,things.hand(),

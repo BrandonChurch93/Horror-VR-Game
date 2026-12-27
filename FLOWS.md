@@ -13681,3 +13681,13 @@ The X is a [test for the shut tent](kit/mail/lead-1228-saltire.md#the-warning), 
 3. In the last comparison, the red grip means the tent did not open. Let go, turn with the right stick, then click the left stick and [sprint back around the cases](#from-the-keypad-to-dawn). On this night the sentry box opens. Pull until the straight grip turns green, and check that the view changes to the inside.
 
 MEASURED: Staying outside the tent ended in a catch. Reaching the box after all three repairs let the guard survive until the chain dropped. The pictures show stereo depth, not a headset recording. UNKNOWN: how quickly the warning can be read in museum lighting.
+
+## Distracting the Listener in the Lobby
+
+The donation tray can draw the Listener away long enough to hide in the cloakroom. The playable game still shows a wooden stand-in. The [brass tray and coins](kit/mail/lead-1229-alms.md#pictures) are a test, not a new pickup or a change to what the Listener hears.
+
+1. From the office, walk into the Lobby. On the [recorded route](tools/lib/alms-input.mjs), the tray is on the floor to your left as you face north. Lower your free hand to the top of the tray before squeezing. Lift it and face the aisle.
+2. Swing forward a little to the right of the ticket desk, then let go. Strafe right toward the coats. Give the left stick a short sprint, let it centre, then tilt it gently to sneak. Turn toward the rail and slide the coat open.
+3. Try the same run without letting go of the tray. Compare the top and middle rows of [the chase](kit/mail/lead-1229-alms.md#the-chase). The guard is looking the same way from the same place. The Listener is searching near the landing in one run and coming straight for the guard in the other.
+
+MEASURED: On this night, throwing and sprinting for half a second got the guard into hiding. Keeping the tray, sprinting one more simulation step before slowing down, or running all the way led to a catch. These are replay results, not a timing rule for every night. The [lower view](kit/mail/lead-1229-alms.md#where-the-head-goes) is a separate head movement, never a forced camera turn.
