@@ -13509,3 +13509,15 @@ Try the [Service corridor throw](#distracting-the-listener-with-the-cleaning-car
 3. Hold still over the cart and let go without raising the hand. Check that the bottles, the pickup prompt and the landing all agree. Try taking the same item once more.
 
 MEASURED: In the [separate grip trial](kit/mail/lead-1212-trestle.md#where-the-release-fails), the first two paths work at the sampled poses. The third fails. The bottles appear to rest on the cart, but they cannot be taken until the game registers a landing on the floor. The playable game still draws a box that disappears into the cart on the low grip. Neither version is ready to approve.
+
+## Setting the bottles back down while the Listener is awake
+
+Try this after the [low grip](#taking-the-bottles-from-below-the-cart-handle). Approach the Service corridor cart without hitting it. Wait for the Listener to wake, take the bottles and let go without lifting them. Compare three movements:
+
+1. Keep the grip closed instead of releasing. There should be no landing sound and no hunt for the bottles.
+2. Let go, face down the corridor, back away slowly and stop. Watch where the Listener goes. Give it time to finish searching before you move.
+3. Make the same retreat but keep the stick tilted for one more movement step. Watch for the Listener to turn from the cart toward you.
+
+MEASURED: In the [two recorded retreats](kit/mail/lead-1213-setdown.md#one-more-step), the Listener was still searching on the early stop and caught the guard on the late one. The extra movement was 16.7 mm on this route. That is not a general safe distance.
+
+Check the bottles too. In the [separate trial](kit/mail/lead-1213-setdown.md#where-the-bottles-land), letting go over the cart makes them available immediately. Reaching again from above still makes them jump to the glove. Dropping them past the edge gives a floor pickup instead. The playable game still draws the box and lets it fall through the cart.
