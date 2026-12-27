@@ -27,9 +27,12 @@ function place(p,grip,q){
   p.rot=q.toArray();
   p.pos=grip.clone().sub(V(...tape.offset).applyQuaternion(q)).toArray();
 }
-export function visit(key,hand='left',{travel,delay=0,pull=200,arc=false}={}){
+export function visit(key,hand='left',{travel,delay=0,pull=200,arc=false,aim=grip}={}){
   assert(Object.hasOwn(paths,key)&&['left','right'].includes(hand));
   assert(typeof arc==='boolean'&&(!arc||travel));
+  // R786: aim for a different physical pull, before sending the first
+  // pose. No sampling the simulated hand or moving it after readback.
+  assert(aim.length===3&&aim.every(Number.isFinite));
   const width=2*XR.way.aside;
   eq(width,.36);
   const {mm,pace='walk',at=3180}=paths[key],sign=hand==='left'?1:-1;
@@ -52,7 +55,7 @@ export function visit(key,hand='left',{travel,delay=0,pull=200,arc=false}={}){
       // pull is on the same jamb for either hand. Follow a fixed-radius
       // arc in controller space, computed without sampling the game's bar.
       const d=draw/1000,side=arc?width-Math.sqrt(width*width-d*d):0;
-      near.lerp(V(marks.x-grip[0]+side,grip[1],marks.z-grip[2]+d),reach);
+      near.lerp(V(marks.x-aim[0]+side,aim[1],marks.z-aim[2]+d),reach);
     }
     place(r.left,near.applyQuaternion(rot),Q(-.42,look));
     r.left.buttons[1]=Number(closed);

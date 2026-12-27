@@ -13897,3 +13897,13 @@ Use [the bin and stall replay](kit/mail/lead-1250-veer.md#one-step-apart) for th
 3. Walk into the bin on step 3,165, stop, then head for the middle stall after step 3,181. Turn, take the handle and pull it 20 cm. Keep your grip through the last millimetre. The guard should get inside. Letting go at 19.9 cm instead leaves the guard out.
 4. Repeat with the same walk to the stall, but hit the bin one step later, on 3,166. The Listener should catch the guard during entry. Sprinting to the stall is not a safe shortcut, even after the earlier knock.
 5. Try both gloves. Compare a straight pull with following the handle around the hinge. Watch where the right glove leaves the bar and where either glove crosses the door. A successful hiding action does not prove that the hand fits.
+
+## The stall handle and the pedal bin
+
+Use [the Restrooms comparison](kit/mail/lead-1251-stile.md#repeat-the-test) for the two drawings. These are separate tests, not two changes running together in the game.
+
+1. Repeat the early walk from the bin to the middle stall. Reach for each handle where it sits. Pull straight back 199 mm with the right hand. The original handle leaves the glove before the end. The longer handle touches the glove throughout, but the fingers pass through the metal. Check from the side as well as from the front.
+2. Follow the hinge instead. Try each hand. Release at 199 mm and watch the return, then repeat and grip again on the way back. Only completing 200 mm should ask to hide. Watch for the glove passing through the handle even after release.
+3. Lose the grip reading on the first squeeze and on the final millimetre in separate runs. Keep the aim ray and travel controls connected. Returning with a closed grip must not pull the guard into hiding. Open the hand, squeeze again and finish the pull. The longer fitting should clear the door even on the missing reading.
+4. In the bin test keep the original stall handle. Walk to 449 mm from the bin on step 3,165. The lid should kick open, the bin should fall away from the guard and the rim should touch the tile half a second after the movement starts. Repeat at 451 mm. The bin should stay upright.
+5. Knock it on step 3,166 instead and take the same walk to the stall. Compare against the pail on the same route. The Listener should catch the guard during entry at 55.25 seconds. Repeat the trip at sneak speed and at a sprint, comparing each run with its own control. A clean head-on stop does not establish clearance from the side.

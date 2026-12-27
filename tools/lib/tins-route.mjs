@@ -130,7 +130,11 @@ export async function run(pool,rows,{hand='left',mount,observe,each,second,table
       const rot=new T.Euler().setFromQuaternion(q,'YXZ');
       r.setHead(...head.slice(0,3),rot.y,rot.x);
       const inputSources=['left','right'].map(name=>pad(name,row[name]));
-      const wish=input.read({inputSources},{getPose:p=>p},{},dt);
+      // Lose only the active grip pose. Leave the controller, its ray,
+      // all levels and the physical movement sticks connected.
+      const missing=row.lostGrip?inputSources.find(p=>p.handedness===hand).gripSpace:null;
+      const wish=input.read({inputSources},{getPose:p=>p===missing?null:p},{},dt);
+      if(missing)eq([row.lostGrip,n,wish.hands.left.gripLost],[true,1,true]);
       eq(wish.pads.left,inputSources.find(p=>p.handedness===hand).gamepad);
       rest(wish);
       if(!session){
