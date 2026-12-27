@@ -13574,3 +13574,13 @@ Start at the title with the [Workshop replay](kit/mail/lead-1218-tins.md#repeat-
 3. Sneak toward the booth, push the stick to a walk for a quarter second, then ease back to a sneak. At the strips, press the trigger and slide the hand sideways. Try the same route at a sprint and then at a sneak the whole way.
 
 MEASURED: With the brief walk, the throw gave the guard enough time to hide. Holding on led to a catch at 62.75 seconds. Both sprints ended in a catch, while both uninterrupted sneaks reached cover. These outcomes apply to [this patrol and timing](kit/mail/lead-1218-tins.md#what-the-listener-hears), not every night.
+
+## From the spray booth to the gallery window
+
+Start at the title and use the [Workshop route](#a-diversion-at-the-workshop-doors). This time sneak all the way into cover, without the brief walk. Try the [recorded exits](kit/mail/lead-1219-strips.md#leaving-the-booth) with the flashlight in either hand. In the playable build the paint tins look like a tray of rods and the tool trolley looks like a pail.
+
+1. Look right from inside the booth, then turn back to the hanging strips. With an empty hand, reach for the edge before squeezing the grip. If still carrying the tins, keep the grip closed and use the trigger instead. Draw the edge sideways about 15 cm. Pushing straight ahead did not work.
+2. Sneak east past the trolley to the Workshop doors. Click the left stick to sprint out into the Service corridor. Go east, turn into Antiquities, pass west of the colossal head and enter Paintings. Keep to the east of the ropes. Try the same route sprinting straight from cover, then sneaking all the way.
+3. At the banging window, use the empty hand to pull the open leaf shut. Let go, grip the latch above the pull and turn the wrist down until the light turns green. Try it without the wrist turn, too.
+
+MEASURED: After the throw, sneaking to the doors and then running gave the guard time to [fix the window](kit/mail/lead-1219-strips.md#the-window) at 98.75 seconds. On the same patrol the Listener caught the immediate sprint at 74.5 seconds and the uninterrupted sneak at 111.5 seconds. These are replay times from the start of the night, not a countdown to follow while playing.
