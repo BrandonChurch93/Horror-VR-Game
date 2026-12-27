@@ -13637,3 +13637,14 @@ Continue [after the Storage repair](#from-the-confessional-to-the-burst-pipe). G
 4. On another attempt, check Camera 8 before leaving the pipe. Try the same sprint and then a slower approach. The guard can be caught inside if the Listener heard the door recently enough.
 
 MEASURED: On [this night](kit/mail/lead-1224-ward.md#two-ways-out), both sprints to the wardrobe worked. Sneaking worked straight away, but not after the camera check. The figures on the other side of Storage were boarded off. Watch for the warning before counting on that hiding spot.
+
+## From the wardrobe to the Armour hall keypad
+
+Start [inside the Storage wardrobe](#from-the-burst-pipe-to-the-wardrobe). On this night the next alert is the motion sensor. The tablet first shows Camera 8. Cycle through 9, 1 and 2 to see the Armour hall on Camera 3.
+
+1. Lower the tablet. Close your free hand on the inside edge and push it away about 15 cm. A short push leaves you in hiding.
+2. Sneak past the rack, head east to the Storage door and turn right through it. Turn right again to go west along the Service corridor. At the Armour hall doorway turn left.
+3. Pass the mounted knight, sidestep past the cannon and turn right to the wall panel. Hold the ringed keys in order: 1, 5, 9, Enter. Lift your finger between keys. Check that the strobe stops and the tablet shows no fault.
+4. On a repeat run, try sprinting after a longer wait in the wardrobe. To look back down the corridor, turn left instead of right as you leave Storage and steer backward with the other stick. Turn right at the Armour hall to face forward again.
+
+MEASURED: On [two matched sprints](kit/mail/lead-1225-sally.md#a-quarter-second-in-cover), one extra quarter second in cover made the difference between a catch and reaching the panel. The turn changed what the guard could see, not what the Listener heard. These timings belong to this patrol, not every night.

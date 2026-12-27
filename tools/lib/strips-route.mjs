@@ -23,11 +23,14 @@ const pose=(p,q,x)=>{
 };
 const clean=v=>JSON.parse(JSON.stringify(v));
 
-export async function museum({storage=false}={}){
+export async function museum({storage=false,armour=false}={}){
   // R758 goes back through D2. Earlier visits keep their exact asset
   // list and scene traversal order; register J4 only for this extension.
   const ids=['workshop','corridor','antiq','paintings'];
   if(storage)ids.push('storage');
+  // R760 follows the same guard on to the wall keypad. Don't change
+  // the mesh order or registration table for the earlier recordings.
+  if(armour)ids.push('armour');
   const hands=await gloves();
   const api=Object.assign({},...await Promise.all(['world/props','world/copies','world/rooms',
     'game/things','creatures/standins','xr/way','xr/hide','xr/fix','xr/hands'].map(p=>import('../../src/'+p+'.js'))));
@@ -53,6 +56,8 @@ export async function museum({storage=false}={}){
     eq([own.waiting,own.refused],[[],[]]);
     eq(own.by.get('J8').move.map(m=>m.name),['window_leaf@J8','window_latch@J8']);
     if(storage)eq(own.by.get('J4').move.map(m=>m.name),['valve_wheel@J4']);
+    if(armour)eq(own.by.get('J6').move.map(m=>m.name),
+      ['1','5','9','enter'].map(n=>'reset_key_'+n+'@J6'));
     return {api,room,props,hands,own,assets:assets.map(p=>[p.file,p.sha256])};
   }finally{globalThis.fetch=fetch;globalThis.ProgressEvent=ProgressEvent;proto.loadAsync=load;}
 }
