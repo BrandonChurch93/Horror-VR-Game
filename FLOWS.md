@@ -13533,3 +13533,13 @@ This is a [separate controller test](kit/mail/lead-1214-regrip.md#taking-the-han
 MEASURED: In the [paired retreats](kit/mail/lead-1214-regrip.md#when-the-listener-turns), letting go a second time just before the Listener could hunt kept it on patrol. One movement step later, the same release drew it to the cart. After that later drop, stopping let the search end. One more stick movement led to a catch. Running drew it to the guard at both release times.
 
 These are recorded inputs, not a timing trick the player needs to learn. Repeat from the title rather than moving the guard or the Listener into place.
+
+## Pulling free of the bottles before the chase
+
+Use the [controller replay](kit/mail/lead-1215-unhook.md#repeat-the-check) from the title, not the live page. The game still uses a box. In the [first three pictures](kit/mail/lead-1215-unhook.md#pictures), the blue plus is the controller and the gold ring is the wrist. Repeat with each hand.
+
+1. Drop the bottles straight onto the cleaning cart in the Service corridor. Pull the open hand sideways as the handle falls. Try the other direction, then pause just above the rim. The fingers should clear the cap and the wrist should follow the controller again before the bottles land.
+2. Squeeze 351 mm to the side, just outside reach. Keep the fist closed as you come back. The pickup should return without putting the handle in the closed hand. Open, squeeze again and hold still. The base should stay on the cart. [Picture 1632](kit/mail/lead-1215-unhook.md#the-return) shows the remaining 207 mm wrist gap on that high grip.
+3. In the [chase replay](kit/mail/lead-1215-unhook.md#the-sprint), repeat the miss, then let go after the fresh grip. Turn to face down the corridor and back away. Compare stopping, easing back for one more movement step and clicking the left stick to sprint. Repeat with the second release one step later.
+
+MEASURED: After the later release, stopping let the search end. The extra step led to a catch at 58 s. Both sprints ended in catches. At 58.5 s the Listener was still down the corridor on the early drop and already at the guard on the later one. These are outcomes for these inputs, not a safe distance or timing rule.
