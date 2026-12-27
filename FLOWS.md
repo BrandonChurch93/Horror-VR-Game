@@ -13755,3 +13755,12 @@ Use the [seed 19 inputs](tools/lib/sabre-input.mjs) from the title. Repeat the f
 2. On a fresh run, wait 30 seconds outside the cupboard after the recorded exit settles. Sprint west, go through the fire doors, pass the mounted knight and turn at the cannon. Run right up to the panel. Compare pressing the keys immediately with staying still facing the panel and turning around to look behind you.
 3. Repeat but walk the last stretch toward the panel. Hold 1, 5 and 9 in sequence. Let go and look down to your left. Check that the fourth key stays ready after the Listener passes and the instruction returns when you face the keys.
 4. Try Enter at 5 mm, withdraw fully, then try again at 10 mm. Check the red and green signals, the strobe and the repair line while switching to Camera 3. Repeat with the other glove. Compare with the two shallow attempts that leave the alarm on.
+
+## From the Armour hall keypad to the sentry box on seed 19
+
+Start at the title with the [seed 19 inputs](tools/lib/picket-input.mjs). After fixing the Workshop dial, leaving the Riser cupboard and clearing the motion sensor, check Camera 3. At the keypad the sentry box is available and the campaign tent is shut. The [route notes](kit/mail/lead-1237-picket.md#two-sprints-to-the-same-door) give the timing for each take.
+
+1. Turn with the right stick and sprint past the suits of armour. Repeat, looking down rather than straight ahead. Compare the last running step at 21435. Check that the Listener catches both runs at the same place.
+2. Walk instead. At the sentry box, pull 199 mm, release and reach again. Pull 201 mm with a fresh grip. Compare a single full pull and an open hand. Try both gloves, keeping the flashlight in the other hand.
+3. Compare the two delayed sprints, `door` and `pad`. Move one step of waiting from the door to the keypad, keeping the pull at 21915. Check when the Listener first hears the run and whether it hears the door. On the escape, look out, lower your head and lean forward on separate tries. Check both eyes at 22036 and 22065.
+4. Check Camera 3 from inside when the recorder fails. From outside, repeat the short pull and turn toward the room before the tablet check. Compare raising the tablet with leaving it down. Check when the Statue starts chasing, not just when the picture cuts out.
