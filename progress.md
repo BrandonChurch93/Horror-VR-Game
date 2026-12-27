@@ -1081,3 +1081,11 @@ MEASURED: The Listener caught the guard during entry on one sprint. Waiting anot
 The [four depth sheets](kit/mail/lead-1222-pew.md#pictures) show why the search can look over before it is. Even the lower sill trial missed the head. The playable game is unchanged. UNKNOWN: legibility in game lighting and on Quest.
 
 R758: check space first. Above 2,125,824 KiB plus output, record the installed and wider sarcophagus lids with both fixed grips. Check both eyes with and without the Listener at first ear, head, foreleg, last light and black. Keep the lower words, free gaze, three endings, VR exit and Night 2. Otherwise continue this Night 1 from the burst pipe alert in the confessional. Leave by hand, return through Antiquities and the Service corridor, and try to turn the Storage valve. Compare sprint and sneak, a missed grip and a full turn, then check Camera 8. Keep the patrol, controls and level 3 unchanged. Do not install the lower sill from depth alone.
+
+## Job 605: leaving the confessional for the burst pipe
+
+MEASURED: The Listener caught the sprint head-on in the corridor. Slowing earlier brought the guard into Storage, where it caught up from behind. Sneaking all the way gave either hand time to fix the pipe. On the [stick route](FLOWS.md#from-the-confessional-to-the-burst-pipe), open your hand at the rim and squeeze again if the wheel does not turn.
+
+The [four depth sheets](kit/mail/lead-1223-sluice.md#pictures) show why the Storage catch can come as a surprise. A voluntary turn brought the Listener into both eyes at the same instant. The playable game is unchanged. UNKNOWN: readability in game lighting and on Quest.
+
+R759: check space first. Above 2,125,824 KiB plus output, compare the installed and wider sarcophagus lids with both fixed grips. Check each eye with and without the Listener at first ear, head, foreleg, last light and black. Preserve the lower words, free gaze, three endings, VR exit and Night 2. Otherwise continue this night from the repaired Storage valve. Compare leaving at green with checking Camera 8 first. Try for cover among the sheeted figures with either hand. Follow the Listener through a catch or a search, and keep any missed grip as a control. Do not change the patrol, force a turn or install a visibility change from depth alone.

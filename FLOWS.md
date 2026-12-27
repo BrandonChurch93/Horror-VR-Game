@@ -13615,3 +13615,14 @@ Continue the [escape from the Workshop](#looking-back-on-the-workshop-sprint). W
 4. From cover, raise the tablet with X and step through the cameras with Y. Use A and B instead if the flashlight is in your left hand. Wait on Camera 6 for the burst pipe alert, then advance to Camera 8 and lower the tablet.
 
 MEASURED: In the [same search](kit/mail/lead-1222-pew.md#one-small-step), the guard who missed the pull but stayed still lived to read the next alert. One sneak step instead led to a catch. That depends on when the Listener last heard the guard, not a guarantee that standing still makes you safe.
+
+## From the confessional to the burst pipe
+
+Continue [from the gallery window](#from-the-gallery-window-to-the-confessional). Once Camera 8 shows the Storage alert, lower the tablet. The Listener can still hear you after you leave cover.
+
+1. Squeeze the inside handle with your empty hand and push it away about 15 cm. Let go. Once you can move again, skirt the north end of the partition and head west for the arch into Antiquities.
+2. Keep the flashlight off. Use a light left-stick tilt to sneak past the plinth, around the relief and through the north door. Turn left down the Service corridor. In Storage, slip around the racks and face the valve on the north wall.
+3. Reach the rim before squeezing. Move your hand clockwise around the hub until the repair light goes green. If the wheel stays still, open your hand at the rim, squeeze again and turn. Raise Camera 8 to check that the pipe has dropped off the list.
+4. On another visit, sprint instead. Try slowing before the north door. If you hear the hunt near the Storage racks, look back with a comfortable stick turn while steering with your left hand. The game leaves that choice to you.
+
+MEASURED: In the [Night 1 replay](kit/mail/lead-1223-sluice.md#two-catches), sprinting led to a head-on catch. Slowing earlier moved the catch to Storage, from behind. Sneaking all the way gave either hand time to fix the pipe, but the hunt had already started by the time the light turned green.

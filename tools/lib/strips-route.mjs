@@ -14,7 +14,6 @@ import {tape} from './tins-input.mjs';
 import {leave} from './strips-input.mjs';
 
 const eq=assert.deepStrictEqual,json=f=>JSON.parse(read(f));
-const ids=['workshop','corridor','antiq','paintings'];
 const V=(...a)=>new T.Vector3(...a),Q=(...a)=>new T.Quaternion(...a);
 const turn=Q().setFromAxisAngle(V(0,1,0),-Math.PI/2);
 const grip=p=>V(...p.pos).add(V(...offset).applyQuaternion(Q(...p.rot)));
@@ -24,7 +23,11 @@ const pose=(p,q,x)=>{
 };
 const clean=v=>JSON.parse(JSON.stringify(v));
 
-export async function museum(){
+export async function museum({storage=false}={}){
+  // R758 goes back through D2. Earlier visits keep their exact asset
+  // list and scene traversal order; register J4 only for this extension.
+  const ids=['workshop','corridor','antiq','paintings'];
+  if(storage)ids.push('storage');
   const hands=await gloves();
   const api=Object.assign({},...await Promise.all(['world/props','world/copies','world/rooms',
     'game/things','creatures/standins','xr/way','xr/hide','xr/fix','xr/hands'].map(p=>import('../../src/'+p+'.js'))));
@@ -49,6 +52,7 @@ export async function museum(){
     const own=ownThings(rooms,room.ids,map,rules.stage.switchAt);
     eq([own.waiting,own.refused],[[],[]]);
     eq(own.by.get('J8').move.map(m=>m.name),['window_leaf@J8','window_latch@J8']);
+    if(storage)eq(own.by.get('J4').move.map(m=>m.name),['valve_wheel@J4']);
     return {api,room,props,hands,own,assets:assets.map(p=>[p.file,p.sha256])};
   }finally{globalThis.fetch=fetch;globalThis.ProgressEvent=ProgressEvent;proto.loadAsync=load;}
 }
