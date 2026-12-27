@@ -13810,3 +13810,13 @@ On seed 19, make all three repairs and follow [the office window route](#watchin
 3. Repeat with a shorter throw, without releasing the mugs, and empty-handed. Match the first metre and the direction of the swing. Then try sneaking instead of running. Compare the first sound the Listener follows and whether it hears the locker.
 4. On the long throw try releasing one movement step later at the last safe moment. Compare the first floor contact with the first sound the Listener can use. On a different run stop the locker pull just short of 20 cm. Check whether the guard is really hidden, not just whether the guard survives.
 5. Follow each ending through the return to the title. Check the time, all three repairs and the next fresh trigger press for Night 2. Count a throw that intersects the doorway as a failed test even if the guard wins.
+
+## Hitting the top of the office doorway
+
+Use [the mug route](#throwing-the-mugs-to-lose-the-listener) from the title on seed 19. Run the [isolated doorway test](kit/mail/lead-1243-soffit.md#repeat-the-test) with the left grip, then the right. The ordinary game is the comparison. It does not yet stop the mugs at the top of the door.
+
+1. After the third repair, take the stack from the office shelf, sneak to the window and sprint backward one metre. Stop and swing up toward the Lobby. Check the rim against the plaster between movement steps. The high throw should bounce back into the office, not disappear through the trim.
+2. Follow the stack down. Look for whole mugs until they hit the floor, then fragments at that spot. Check the Listener's first change of target against the crash, not the contact above the door. Turn and pull the middle locker open. Watch for the catch inside.
+3. Repeat with a flatter swing. Keep the same sprint, glance, release time and locker pull. Watch the stack clear the opening, break in the Lobby and draw the Listener farther away. Check whether the Listener searches or catches the guard. Try a sweep just under the trim and one against its sloped edge as separate throws.
+4. Compare the two grips on the closest pass. Check the actual release point before calling a difference a fault. Do not mirror the view, round off the hand positions or move the Listener.
+5. Repeat the earlier long throw, short throw and two releases one movement step apart. Compare the full route and the report with the original game. Leave the trigger alone at the title, press it once, and check that Night 2 starts with an intact stack and no carried noise from the first night.
