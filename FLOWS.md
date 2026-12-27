@@ -13800,3 +13800,13 @@ Use [Restart to dawn](#from-restart-to-dawn-on-seed-19) on seed 19. Start at the
 2. On the third Listener music entry after the repair, wait half a second. Push the movement stick partway left for three seconds. Stop at the window. Keep looking ahead on one run. On another, look 35 degrees right and return to centre before backing away. Do not steer toward the creature.
 3. Back up at the original time. Compare a single walking step with a single running step, then sneak. Match the distance after one second. Repeat without moving sideways. Compare the distance the sound travels with the direct distance across the wall.
 4. On the quiet escape turn toward the middle locker, take its handle and pull just past 20 cm. Check the tablet from cover. At the title, leave the trigger alone, then squeeze once to start Night 2. Check that the game never turns the guard to show the Listener.
+
+## Throwing the mugs to lose the Listener
+
+On seed 19, make all three repairs and follow [the office window route](#watching-the-listener-through-the-office-window). Before moving to the window, turn back from the recorder, take the mugs off the low shelf with the free hand and return to the recorder. Keep the flashlight and tablet down. The [controller replay](kit/mail/lead-1242-clink.md#repeat-the-escape) supplies the exact timings. Check both grips, from the title each time.
+
+1. Sneak left to the window. Glance right and sprint backward one metre. When the Listener starts hunting, stop running and throw the mugs through the open doorway toward the far side of the Lobby. Watch them clear the top of the opening. Do not aim the camera for the player.
+2. Turn right, sneak back across the office and turn right again. Take the middle locker handle, pull a little over 20 cm and let go. Watch the Listener come back toward the locker. Check whether it searches, gives up or catches the guard inside.
+3. Repeat with a shorter throw, without releasing the mugs, and empty-handed. Match the first metre and the direction of the swing. Then try sneaking instead of running. Compare the first sound the Listener follows and whether it hears the locker.
+4. On the long throw try releasing one movement step later at the last safe moment. Compare the first floor contact with the first sound the Listener can use. On a different run stop the locker pull just short of 20 cm. Check whether the guard is really hidden, not just whether the guard survives.
+5. Follow each ending through the return to the title. Check the time, all three repairs and the next fresh trigger press for Night 2. Count a throw that intersects the doorway as a failed test even if the guard wins.
