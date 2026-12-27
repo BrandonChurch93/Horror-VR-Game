@@ -13626,3 +13626,14 @@ Continue [from the gallery window](#from-the-gallery-window-to-the-confessional)
 4. On another visit, sprint instead. Try slowing before the north door. If you hear the hunt near the Storage racks, look back with a comfortable stick turn while steering with your left hand. The game leaves that choice to you.
 
 MEASURED: In the [Night 1 replay](kit/mail/lead-1223-sluice.md#two-catches), sprinting led to a head-on catch. Slowing earlier moved the catch to Storage, from behind. Sneaking all the way gave either hand time to fix the pipe, but the hunt had already started by the time the light turned green.
+
+## From the burst pipe to the wardrobe
+
+Continue [after the Storage repair](#from-the-confessional-to-the-burst-pipe). Green means the pipe is fixed. The Listener is still hunting.
+
+1. Let go of the wheel. Facing the pipe, turn left and sprint along the wall. At the end of the rack, turn south down the aisle. The wardrobe is against the west wall.
+2. Reach the door edge with your free hand before squeezing. Pull it toward you about 20 cm, following the swing. If you closed your hand too soon, open it at the edge and squeeze again.
+3. Once inside, watch through the gap. Try a small forward lean if comfortable. It changes the view, not the sound you made getting in.
+4. On another attempt, check Camera 8 before leaving the pipe. Try the same sprint and then a slower approach. The guard can be caught inside if the Listener heard the door recently enough.
+
+MEASURED: On [this night](kit/mail/lead-1224-ward.md#two-ways-out), both sprints to the wardrobe worked. Sneaking worked straight away, but not after the camera check. The figures on the other side of Storage were boarded off. Watch for the warning before counting on that hiding spot.

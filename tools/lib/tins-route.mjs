@@ -129,7 +129,12 @@ export async function run(pool,rows,{hand='left',mount,observe,each,second,table
         rest(wish);session.step();
         const cover=b.phase==='free'?null:body.hides[b.hidden];
         r.after(b,wish.crouch,cover&&{phase:b.phase,eye:cover.eye,roof:cover.roof});
-        if(cover)eq(cover.code,second&&b.steps>second.after?second.code:h.code);
+        if(cover){
+          // A later leg may name one more spot. Still check every
+          // step in the booth and at the second spot on the way there.
+          const expected=second?.next&&b.steps>second.next.after?second.next:second;
+          eq(cover.code,expected&&b.steps>expected.after?expected.code:h.code);
+        }
         else assert(body.ok(b.x,b.z));
         if(b.phase!==old)changes.push([b.steps,b.phase]);
         if(b.focus?.o?.code===h.code&&b.focus.open&&b.phase==='free')offers.push(b.steps);

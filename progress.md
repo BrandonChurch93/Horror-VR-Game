@@ -1089,3 +1089,11 @@ MEASURED: The Listener caught the sprint head-on in the corridor. Slowing earlie
 The [four depth sheets](kit/mail/lead-1223-sluice.md#pictures) show why the Storage catch can come as a surprise. A voluntary turn brought the Listener into both eyes at the same instant. The playable game is unchanged. UNKNOWN: readability in game lighting and on Quest.
 
 R759: check space first. Above 2,125,824 KiB plus output, compare the installed and wider sarcophagus lids with both fixed grips. Check each eye with and without the Listener at first ear, head, foreleg, last light and black. Preserve the lower words, free gaze, three endings, VR exit and Night 2. Otherwise continue this night from the repaired Storage valve. Compare leaving at green with checking Camera 8 first. Try for cover among the sheeted figures with either hand. Follow the Listener through a catch or a search, and keep any missed grip as a control. Do not change the patrol, force a turn or install a visibility change from depth alone.
+
+## Job 606: a noisy door in Storage
+
+MEASURED: After fixing the pipe, the guard could sprint to the wardrobe and pull it open with either hand. Sneaking worked straight away. After a 2.8-second delay the Listener caught the slower guard inside. The [stick route](FLOWS.md#from-the-burst-pipe-to-the-wardrobe) starts at the repaired wheel. The sheeted figures were boarded off on this night.
+
+In the [two matched pulls](kit/mail/lead-1224-ward.md#one-input-apart), a single grip position changed which quarter-second check heard the door. At the same range the Listener searched on one run and caught the guard on the other. The [four stereo depth sheets](kit/mail/lead-1224-ward.md#pictures) are not game lighting or headset footage. No runtime change.
+
+R760: check space first. Above 2,125,824 KiB plus output, compare the installed and wider sarcophagus lids with both fixed grips. Check both eyes with and without the Listener at first ear, head, foreleg, last light and black. Preserve the lower words, free gaze, three endings, VR exit and Night 2. Otherwise continue the successful wardrobe escape to the third fault. Check the tablet from cover, push out with either grip, compare leaving during the search with waiting and try to reach the next repair. Keep the hunt, warnings and player-controlled view intact.
