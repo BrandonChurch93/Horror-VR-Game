@@ -13691,3 +13691,13 @@ The donation tray can draw the Listener away long enough to hide in the cloakroo
 3. Try the same run without letting go of the tray. Compare the top and middle rows of [the chase](kit/mail/lead-1229-alms.md#the-chase). The guard is looking the same way from the same place. The Listener is searching near the landing in one run and coming straight for the guard in the other.
 
 MEASURED: On this night, throwing and sprinting for half a second got the guard into hiding. Keeping the tray, sprinting one more simulation step before slowing down, or running all the way led to a catch. These are replay results, not a timing rule for every night. The [lower view](kit/mail/lead-1229-alms.md#where-the-head-goes) is a separate head movement, never a forced camera turn.
+
+## Picking the Lobby tray up twice
+
+Try a drop before the [run to the cloakroom](#distracting-the-listener-in-the-lobby). The playable game still shows a wooden stand-in. The pictures show two test handles at the same hand positions.
+
+1. Bring your free glove down to the tray before you squeeze. Lift it, stop moving your wrist and let go. Leave your hand open while the tray falls.
+2. Reach back down to the tray and squeeze a second time. In [picture 1684](kit/mail/lead-1230-spindle.md#pictures), watch the brass slide extend when the right glove opens and return for the next squeeze.
+3. Repeat with a slight tilt of your wrist. In the [tilt test](kit/mail/lead-1230-spindle.md#turning-the-wrist), just five degrees was enough for the leather to cut into the glove. A separate reach from higher up made the tray jump off the floor.
+
+MEASURED: Both low grips left the tray on the floor until the lift. With a level wrist the swivel cleared the glove on both grips, but the fixed bar passed through the fingers. Neither test changed the hand path or the clatter timing.

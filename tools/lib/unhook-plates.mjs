@@ -117,7 +117,7 @@ async function annotate(out,source){
 // carrying the second grip release differs between these two takes.
 export async function stereo(){
   const f=await tools(),{together,eyePixels}=await paint();
-  const frame=(q,cache,draw=true)=>{
+  const frame=(q,cache,draw=true,readback)=>{
     const p=new T.Vector3().fromArray(q.row.head);
     const head=new T.Quaternion().fromArray(q.row.head,3);
     const cameras=['left','right'].map((name,i)=>{
@@ -134,6 +134,7 @@ export async function stereo(){
     const notes={step:q.b.steps,time:q.session.night.t,guard:[q.b.x,q.b.z],head:q.row.head,
       lenses:shot.lenses,pose:hash(shot.actor.map(a=>a.world.elements)),marks};
     const pixels=draw?together(...eyes.map(eyePixels)):null;
+    if(readback)readback(eyes.map(d=>Buffer.from(d.mask)));
     return {notes,pixels};
   };
   return {frame,batches:f.batches};

@@ -25,9 +25,10 @@ const saved={short:[3544,3556,3631],dash:[3526,3541,3616],quiet:[3615,3616,3691]
 const lost={short:[null,53.25],dash:[null,53.25],late:[53.25,53.25],quiet:[null,55],
   walk:[53.25,55.5],sprint:[53.75,53.75],straight:[null,53.25]};
 
-export function shape(m){
+export function shape(m,layout){
   const {attributes:{position:p,normal:n,color:c},index:i,boundingBox:b}=m.geometry;
-  eq([p.count,n.count,c.count,i.count/3],[20850,20850,20850,13080]);
+  const {vertices=20850,triangles=13080,pieces=['bail','ferrules','handle'],groups=371}=layout??{};
+  eq([p.count,n.count,c.count,i.count/3],[vertices,vertices,vertices,triangles]);
   eq([b.min,b.max].map(v=>v.toArray().map(x=>Math.round(x*1e6))),
     [[-150000,0,-99150],[150000,337700,99150]]);
   eq(b.max.y,Math.fround(height));
@@ -45,9 +46,9 @@ export function shape(m){
     }
     vertex=part.end;first+=part.count;
   }
-  eq([vertex,first,parts.length],[p.count,i.count,371]);
+  eq([vertex,first,parts.length],[p.count,i.count,groups]);
   eq(Object.keys(counts),['shoe','enamel','rolled rim','lining','plate','DONATIONS','coins','stamp',
-    'hinges','bail','ferrules','handle']);
+    'hinges',...pieces]);
   return {vertices:vertex,triangles:first/3,parts:hash(parts),counts,buffers:[p,n,c,i].map(a=>bytes(a.array))};
 }
 
@@ -124,7 +125,7 @@ export function outcome(r,k,hold=false){
   return {flight,end,hidden:r.changes.at(-1)?.[0]??null,targets:beats.map(b=>b.last)};
 }
 
-export async function compare(pool,k,hand,hold=false){
+export async function compare(pool,k,hand,hold=false,install=mount){
   const {rows,mark}=visit({...cases[k],hold}),original=hash(rows);
   const stock=[],poses=[],steps=[],motion=[],track=[],jump={},saves=new Map();
   const ref=await run(pool,rows,{hand,seed,observe:q=>stock.push(picture(q))});
@@ -132,7 +133,7 @@ export async function compare(pool,k,hand,hold=false){
   let trial,disposed=0,frames=0,air=0,held=0,worst=0;
   function attach(ctx){
     const before=ctx.things.group.children.slice();
-    trial=mount(ctx);
+    trial=install(ctx);
     const {mesh}=trial;
     for(const part of [mesh.geometry,mesh.material])part.addEventListener('dispose',()=>disposed++);
     return {...trial,remove(){
@@ -192,14 +193,14 @@ export async function compare(pool,k,hand,hold=false){
   return {receipt,steps,beats:r.beats,rows};
 }
 
-export async function check(hand){
+export async function check(hand,install=mount){
   assert(['left','right'].includes(hand));
   const pool=await prepare('N29'),m=alms(),model=shape(m),receipts={};
   console.log('Model',hash(model),JSON.stringify(model));m.geometry.dispose();m.material.dispose();
   for(const k of Object.keys(cases)){
-    const a=await compare(pool,k,hand);receipts[k]=a.receipt;
+    const a=await compare(pool,k,hand,false,install);receipts[k]=a.receipt;
     if(cases[k].drop)continue;
-    const b=await compare(pool,k,hand,true);receipts[k+'Held']=b.receipt;
+    const b=await compare(pool,k,hand,true,install);receipts[k+'Held']=b.receipt;
     const n=Math.min(a.steps.length,b.steps.length);
     // Include the catch tick, but never extend a lost take with a
     // fabricated walk. Only the grip may differ before contact.
@@ -219,7 +220,11 @@ export async function check(hand){
   }
   const summary={pairs:Object.keys(receipts).length,steps:0,frames:0};
   for(const r of Object.values(receipts)){summary.steps+=r.steps;summary.frames+=r.frames;}
-  console.log('Replay',hand,hash({model,receipts,assets:pool.assets}),JSON.stringify(summary));
+  // This digest uses the R764 reference shape, even when testing a
+  // different drawing. The new drawing has its own independent digest.
+  const digest=hash({model,receipts,assets:pool.assets});
+  console.log('Replay',hand,digest,JSON.stringify(summary));
+  return digest;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const [hand,...extra]=process.argv.slice(2);eq(extra,[]);await check(hand);

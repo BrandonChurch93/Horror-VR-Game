@@ -63,14 +63,14 @@ function prepareDesk(pool){
   };
 }
 
-function play(lab,swap,quiet){
+function play(lab,swap,quiet,install){
   const {pool,room}=lab,probe=[],contacts=[],modelAt=new Map(),old=pool.old[0],k=pool.index;
   let model,trial;
   function sample(q,things,s){
     const ref=new T.Matrix4();old.getMatrixAt(k,ref);
     const before=pool.api.copyAt('N29');assert(before.shown);
     if(swap){
-      trial??=mount({pool,things,i:28,o:s.body.makers[28]});
+      trial??=install({pool,things,i:28,o:s.body.makers[28]});
       trial.sync();things.group.updateMatrixWorld(true);
       assert(!pool.api.copyAt('N29').shown&&trial.mesh.visible);
       // Copy matrices are Float32. The scene multiply can turn -0
@@ -142,7 +142,7 @@ function verify(r,delta){
   eq(at[4],r.swap?{lobby_floor:supported,unsupported:49-supported}:{lobby_floor:6,unsupported:6});
   assert(at[3].length>0);
 }
-export async function check(){
+export async function check(install=mount){
   const pool=await prepare('N29'),setup=prepareDesk(pool),records=[];
   const original=XR.hands.light;
   try{
@@ -154,7 +154,7 @@ export async function check(){
       console.log('Station',delta,route.p.x,route.p.z,yaw,route.p.tilt);
       const rows=[];
       for(const quiet of [false,true]){
-        const a=play(lab,false,quiet),b=play(lab,true,quiet);
+        const a=play(lab,false,quiet,install),b=play(lab,true,quiet,install);
         eq(a.result.hash,b.result.hash);
         for(const r of [a,b]){
           verify(r.result,delta);records.push(r.result);
@@ -171,6 +171,7 @@ export async function check(){
     }
   }finally{XR.hands.light=original;}
   console.log('Mouse',hash(records));
+  return records;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   eq(process.argv.slice(2),[]);await check();

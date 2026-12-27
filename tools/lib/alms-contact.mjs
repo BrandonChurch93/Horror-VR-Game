@@ -110,24 +110,28 @@ export function exposed(k,hold=false){
   });
   eq(added,16);return expanded;
 }
-function inspect(pool,room,k,swap){
+export function inspect(pool,room,k,swap){
   const paths=[],surfaces={},pieces={},marks={},rests=[],cache=new Map(),wallCache=new Map();
   const keep=cases[k].drop?[314,315,351,363,364,365,368,375,387,388,442,443,475]:
     [314,315,351,3119,3120,3121,3122,3146,3147,3150,3196];
-  let model,flight=0;
+  let model,version,flight=0;
   function observe(q){
     const {trial,b,o,i}=q,s=b.steps;
     const mesh=swap?trial.mesh:pool.old[0],pose=M();
     if(swap)pose.copy(mesh.matrixWorld);
     else {mesh.getMatrixAt(pool.index,pose);pose.premultiply(mesh.matrixWorld);}
     assert(mesh.visible&&Math.abs(pose.determinant()-1)<1e-6);
-    model??=form(mesh);
-    const key=pose.elements.join('/');
+    // R765: the tray base may stay still while the handle moves.
+    // Invalidate both the wall faces and the skinned hand probe.
+    const revision=mesh.geometry.attributes.position.version;
+    if(!model||revision!==version){model=form(mesh);version=revision;}
+    const suffix=version?':'+version:'';
+    const key=pose.elements.join('/')+suffix;
     if(!wallCache.has(key))wallCache.set(key,wallsAt(model,pose,room));
     const {hits,floor,at}=wallCache.get(key);
     const hand=pool.hands.left.mesh;
     eq(Math.sign(hand.matrixWorld.determinant()),q.hand==='left'?1:-1);
-    const id=hash([pose.elements,hand.matrixWorld.elements,hand.skeleton.bones.map(b=>b.matrixWorld.elements)]);
+    const id=hash([pose.elements,hand.matrixWorld.elements,hand.skeleton.bones.map(b=>b.matrixWorld.elements)])+suffix;
     if(!cache.has(id))cache.set(id,model.probe.glove(hand,pose.clone().invert()));
     const touch=cache.get(id);
     if(Object.keys(floor).length&&(!rests.length||hash([at,floor])!==hash(rests.at(-1).slice(1))))

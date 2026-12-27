@@ -20,7 +20,7 @@ const type={
   S:[[10,14,8,16,3,16,0,13,0,10,3,8,7,8,10,6,10,3,7,0,2,0,0,2]]
 };
 
-export function alms(){
+export function alms(upper){
   const position=[],normal=[],color=[],index=[],parts=[];
   const p=V(),n=V();
   let piece='shoe';
@@ -140,6 +140,7 @@ export function alms(){
     for(const z of [-10,10])rod([s*139,24,z],[s*142,24,z],3,brass);
     const pin=(lo,hi,r,c)=>rod([s*lo,42,0],[s*hi,42,0],r,c,true,16);
     pin(139,144,14,bronze);pin(143,148,10,brass);pin(147,150,6,bright);
+    if(upper)continue;
     piece='bail';
     const path=[[145,42],[145,176],[141,209],[131,239],[109,282],
       [92,307],[81,316],[65,323.7],[48,323.7]].map(([x,y])=>[s*x,y,0]);
@@ -153,11 +154,16 @@ export function alms(){
     for(const [a,b,r,c] of [[49,58,10,bronze],[50,54,13,brass],[47,51,14,bright],[42,48,13,bronze]])
       rod([s*a,323.7,0],[s*b,323.7,0],r,c,true,16);
   }
-  piece='handle';
-  rod([-46,323.7,0],[46,323.7,0],13,leather,false,20);
-  for(let i=-5;i<=5;i++){
-    const r=14-.12*Math.abs(i);
-    rod([i*8-3.25,323.7,0],[i*8+3.25,323.7,0],r,i%2?0x533023:0x603829,false,20);
+  if(upper){
+    // Keep the pressed tray and both pins identical between trials.
+    upper({add,rod,box,name:key=>{piece=key;}});
+  }else{
+    piece='handle';
+    rod([-46,323.7,0],[46,323.7,0],13,leather,false,20);
+    for(let i=-5;i<=5;i++){
+      const r=14-.12*Math.abs(i);
+      rod([i*8-3.25,323.7,0],[i*8+3.25,323.7,0],r,i%2?0x533023:0x603829,false,20);
+    }
   }
   const g=new T.BufferGeometry();
   for(const [k,a] of Object.entries({position,normal,color}))g.setAttribute(k,new T.Float32BufferAttribute(a,3));
@@ -170,10 +176,10 @@ export function alms(){
 
 // Swap only the drawing, after the real copy has followed the actual
 // grip. Put the instanced original back before the next rule sample.
-export function mount({pool,things,i,o}){
+export function mount({pool,things,i,o},build=alms){
   if(o.code!=='N29'||o.takes!=='coins'||o.tall!==.3377||things.as(i)!=='copy')
     throw new Error('Not the Lobby donation tray');
-  const {api}=pool,mesh=alms();
+  const {api}=pool,mesh=build();
   let replaced=false,detached=false;
   mesh.visible=false;things.group.add(mesh);
   function rest(){

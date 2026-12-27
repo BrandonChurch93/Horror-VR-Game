@@ -27,16 +27,16 @@ const cfg=JSON.parse(read('config/showcase.json')).status;
 const band=60,eye=640,width=2*eye,rh=band+eye,quality=cfg.jpgQuality;
 const V=(...p)=>new T.Vector3(...p);
 const renderer='Lobby tray under a work light, then stereo depth at the replayed guard lenses. Not game lighting, a headset recording or a performance test.';
-const views={
+export const views={
   spot:[[25.5,.161,34.5],[-1.08,.58,.61],.483],
   take:[[25.52,.196,34.51],[-1.04,.41,.74],.508],
   drop:[[25.96,1.04,34.15],[-1.21,.47,-.34],.533],
   rest:[[25.96,.197,34.115],[-1.1,.514,.56],.516]
 };
-async function expose(scene,camera,cut){
+export async function expose(scene,camera,cut,angles=views){
   const key='alms:'+camera;
-  assert(!Object.hasOwn(previousViews,key)&&Object.hasOwn(views,camera));
-  previousViews[key]=views[camera];
+  assert(!Object.hasOwn(previousViews,key)&&Object.hasOwn(angles,camera));
+  previousViews[key]=angles[camera];
   try{
     const out=await light(scene,key,cut,width,eye);
     eq(out.notes.view,key);out.notes.view=camera;
@@ -58,7 +58,7 @@ export const spec=[
     ['hunt','Carry   /   Closing in on the guard','Stereo depth   ·   53 s',false],
     ['catch','Carry   /   Caught, head out of view','Stereo depth   ·   53.25 s',true]]]
 ];
-const labels=([,,list])=>list.map(([,left,right,alarm])=>heading(left,right,alarm));
+export const labels=([,,list])=>list.map(([,left,right,alarm])=>heading(left,right,alarm));
 const glanceSpec=[
   [1682,'Looking down at the Listener stand-in on the same last step and at the catch in stereo depth',[
     ['edge','Carry   /   Head out of right eye','Stereo depth   ·   3195',true],
@@ -109,7 +109,7 @@ function extract(o,m=o.matrixWorld,kind='coins',color=o.material.color){
 }
 
 
-function capture(q,showHand){
+export function capture(q,showHand,layout){
   const {pool,b,o,i,trial,state,copy}=q;
   const mat=new T.Matrix4(),bin=pool.old[0];
   bin.getMatrixAt(pool.index,mat);eq(mat.determinant()===0,!!trial);
@@ -118,11 +118,11 @@ function capture(q,showHand){
   const glove=showHand?extract(hand,hand.matrixWorld,'glove'):[];
   const base=extract(pool.floor,pool.floor.matrixWorld,'floor'),deck=[];
   const triangles=prop.reduce((s,p)=>s+p.idx.length/3,0);
-  eq(triangles,trial?13080:200);
+  eq(triangles,trial?(layout?.triangles??13080):200);
   const foot=Math.min(...prop.flatMap(f=>f.pts.map(p=>p[1])));
   assert(Math.abs(foot-copy.at[1])<2e-6);
   const notes={step:b.steps,hand:q.hand,grip:state.hand,inHand:b.holding===i,air:o.air,trial:!!trial,
-    triangles,at:copy.at,foot,turn:copy.turn,room:copy.room,buffers:trial?hash(shape(trial.mesh)):null,
+    triangles,at:copy.at,foot,turn:copy.turn,room:copy.room,buffers:trial?hash(shape(trial.mesh,layout)):null,
     prop:hash(prop),glove:hash(glove),floor:hash(base)};
   return {prop,glove,deck,base,notes};
 }
@@ -139,8 +139,8 @@ const turns=[
   ['hunt','keep',3181,'hunt',53,[10880,11136]],
   ['catch','keep',3196,'hunt',53.25,[29632,28010]]
 ];
-function bounds(source,camera){
-  const [target,offset,span]=views[camera],aim=V(...target);
+export function bounds(source,camera,angles=views){
+  const [target,offset,span]=angles[camera],aim=V(...target);
   const lens=new T.PerspectiveCamera(360/Math.PI*Math.atan(.5*span/V(...offset).length()),width/eye,.01,6);
   lens.position.copy(aim).add(V(...offset));lens.lookAt(aim);lens.updateMatrixWorld(true);
   const v=V(),edge={x:0,y:0};
@@ -256,11 +256,15 @@ function outline(mesh,lens,mark){
 // Same controller samples and same chase. In the last run change only
 // the recorded head pitch, before the input reader, as a player could.
 // This is a control, not an automatic camera turn or a change to play.
-export async function sight(pool,images){
+export async function sight(pool,images,install=mount,compare){
   pool??=await prepare('N29',true);
   const viewer=await stereo(),all={};
   for(const [kind,hold,tilt] of [['throw',false,0],['keep',true,0],['lower',true,25]]){
-    const rows=exposed('dash',hold),cache=viewer.batches(),frames=[];
+    const rows=exposed('dash',hold),fixed=viewer.batches(),frames=[];
+    // Batch only static geometry across frames. A swivel can change
+    // vertex positions without a change to the mesh's world matrix.
+    const cache=(o,...args)=>(o.geometry.attributes.position.usage===T.DynamicDrawUsage?
+      viewer.batches():fixed)(o,...args);
     if(tilt){
       let step=0,changed=0;
       for(const [j,row] of rows.entries()){
@@ -274,12 +278,13 @@ export async function sight(pool,images){
       }
       eq(changed,45);
     }
-    const result=await run(pool,rows,{hand:'left',seed,mount,observe(q){
+    const result=await run(pool,rows,{hand:'left',seed,mount:install,observe(q){
       const step=q.b.steps;if(step<3181||step>3196)return;
       eq(step,3181+frames.length);
       const key=kind==='keep'&&step===3195?'edge':
         kind==='lower'&&step>=3195?step===3195?'dip':'low':null;
-      const {notes:n,pixels}=viewer.frame(q,cache,Boolean(key&&images));
+      const {notes:n,pixels}=viewer.frame(q,cache,Boolean(key&&images),
+        compare?masks=>compare(kind,step,masks):undefined);
       if(pixels){
         assert(!images.has(key));
         images.set(key,{pixels,notes:{...n,id:kind,tilt,mode:q.session.night.C[2].mode}});
@@ -317,19 +322,28 @@ export async function plates(op,dest){
   const glance=op.startsWith('glance-'),sheets=glance?glanceSpec:spec;
   if(glance)op=op.slice(7);
   dest??=glance?'out/work/glance521':'out/work/plates521';
+  assert(spec.length>=cfg.attachments[0]&&spec.length+glanceSpec.length<=cfg.attachments[1]);
+  return assemble(op,dest,sheets,async()=>{
+    const pool=await prepare('N29',true);
+    const {images,sessions}=glance?{images:new Map()}:await replay(pool);
+    const evidence=glance?{renderer,interval:await sight(pool,images),assets:pool.assets}:
+      {renderer,sessions,views,scenes,turns,assets:pool.assets};
+    return {images,evidence};
+  });
+}
+
+// Reuse the same headings, unmodified RGB rows and decoder checks for
+// paired replays. A read rebuilds each picture, including its metadata.
+export async function assemble(op,dest,sheets,build){
   assert(['write','read','delivered'].includes(op));
   if(op==='write'){
     eq(resolve(dest,'..'),resolve('out/work'));assert(!fs.existsSync(dest));
   }else eq(fs.realpathSync(dest),resolve(dest));
   sheets.forEach(labels);
   const {game,tree,manifest}=installed;eq([quality,hz],[88,60]);
-  const pool=await prepare('N29',true);
-  const {images,sessions}=glance?{images:new Map()}:await replay(pool);
-  const evidence=glance?{renderer,interval:await sight(pool,images),assets:pool.assets}:
-    {renderer,sessions,views,scenes,turns,assets:pool.assets};
+  const {images,evidence}=await build(),{renderer}=evidence;
   eq(images.size,sheets.flatMap(s=>s[2]).length);
   assert(width>=cfg.pictureWidth[0]&&width<=cfg.pictureWidth[1]);
-  assert(spec.length>=cfg.attachments[0]&&spec.length+glanceSpec.length<=cfg.attachments[1]);
   const files=new Map(),pictures=[],seen=new Set();
   for(const item of sheets){
     const [n,title,list]=item,headings=labels(item),height=rh*list.length,used=[],rows=[];
