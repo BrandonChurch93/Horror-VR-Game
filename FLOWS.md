@@ -13746,3 +13746,12 @@ Use the [recorded inputs](tools/lib/grille-input.mjs) on seed 19. Start at the t
 2. Sprint again but sneak the last five metres. Compare looking ahead with turning on the right stick and backing toward cover. Keep both feet on the same path. The guard can look back without a camera cut or the game turning their head.
 3. Pull 199 mm, let go and try again with an open hand. Repeat with a fresh grip and pull 201 mm. Try both hands. Compare the two recordings marked `heard` and `missed`, where the guard reaches for the handle one step apart after matching footsteps. Check both the entry and the outcome inside.
 4. On the five-metre approach, look out of the opening while the Listener passes. Watch for the ears and then the head. Check Camera 1 for the Armour hall motion sensor alert. Push 149 mm, let go, then grip again and push 151 mm. Check that the guard leaves the cupboard and the same fault remains open.
+
+## From the Riser cupboard to the Armour hall keypad
+
+Use the [seed 19 inputs](tools/lib/sabre-input.mjs) from the title. Repeat the five-metre approach to the Riser cupboard. On the tablet, check that the Workshop job clears and the Armour hall motion sensor breaks while you are still in cover. Leave with a fresh grip. The [route notes](kit/mail/lead-1236-sabre.md#the-approach) separate movement steps from the accelerated clock on the tablet.
+
+1. Turn west and try the corridor at a run, a walk and a sneak. On a second sprint, look down as the Listener approaches. Compare the two views at step 17790. The player chooses where to look. Check that the path and catch do not move.
+2. On a fresh run, wait 30 seconds outside the cupboard after the recorded exit settles. Sprint west, go through the fire doors, pass the mounted knight and turn at the cannon. Run right up to the panel. Compare pressing the keys immediately with staying still facing the panel and turning around to look behind you.
+3. Repeat but walk the last stretch toward the panel. Hold 1, 5 and 9 in sequence. Let go and look down to your left. Check that the fourth key stays ready after the Listener passes and the instruction returns when you face the keys.
+4. Try Enter at 5 mm, withdraw fully, then try again at 10 mm. Check the red and green signals, the strobe and the repair line while switching to Camera 3. Repeat with the other glove. Compare with the two shallow attempts that leave the alarm on.
