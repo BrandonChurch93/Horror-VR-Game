@@ -13543,3 +13543,14 @@ Use the [controller replay](kit/mail/lead-1215-unhook.md#repeat-the-check) from 
 3. In the [chase replay](kit/mail/lead-1215-unhook.md#the-sprint), repeat the miss, then let go after the fresh grip. Turn to face down the corridor and back away. Compare stopping, easing back for one more movement step and clicking the left stick to sprint. Repeat with the second release one step later.
 
 MEASURED: After the later release, stopping let the search end. The extra step led to a catch at 58 s. Both sprints ended in catches. At 58.5 s the Listener was still down the corridor on the early drop and already at the guard on the later one. These are outcomes for these inputs, not a safe distance or timing rule.
+
+## Taking the bottle handle high and throwing sideways
+
+Use the [paired replays](kit/mail/lead-1216-drawbar.md#repeat-the-check) from the title. The playable game still draws a box. In the [work-light pictures](kit/mail/lead-1216-drawbar.md#pictures), the blue plus marks the controller, the gold ring the wrist. Compare the same input with each hand.
+
+1. Let the bottles fall onto the Service corridor cart. Keep an empty fist above the handle. Open, take the handle again and hold still. Compare the fixed and sliding handles without lifting the base. Try the grip 32 mm higher. The rod must stop before it leaves the socket.
+2. Open immediately. The handle should slide back down and the glove should follow the controller. On a separate run, miss by 1 mm to the side and return with the fist closed. The carrier must stay put until a fresh squeeze.
+3. Lift and throw sideways. Watch the glove, not just the bottles. [Picture 1636](kit/mail/lead-1216-drawbar.md#after-the-throw) shows the wrist moving away from the controller even after release. Check the flight, landing and one clatter against the fixed handle.
+4. In the [Listener replay](kit/mail/lead-1216-drawbar.md#the-chase), drop the carrier again, turn and back away. Compare stopping, taking one extra step and sprinting. Repeat with the second release one movement step later.
+
+MEASURED: The handle changed the high grip, not the chase. Stopping avoided a catch through the last check at 68.75 s in both runs. The extra step led to a catch only on the later drop. These are replay results, not a timing rule for every night.
