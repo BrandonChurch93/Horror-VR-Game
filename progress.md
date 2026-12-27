@@ -1073,3 +1073,11 @@ MEASURED: The low glance kept the falling trolley in both eyes for all 28 poses.
 Both grips gave the same two catches and a window repair at 99 seconds. On the delayed catch, the Listener stand-in's own head hid its jaw. UNKNOWN: night visibility and headset comfort.
 
 R757: check space first. Above 2,125,824 KiB plus output, record the installed and wider sarcophagus lids with both fixed grips. Check both eyes with and without the Listener at first ear, head, foreleg, last light and black. Keep the lower words, free gaze, three endings, VR exit and Night 2. Otherwise continue Night 1 from the later Workshop escape, through the green latch into cover in Paintings. Check which hiding spot is open before heading for the confessional or curtain. Compare sprint and sneak, take the grip with either hand and follow the next alert from hiding. Keep the patrol, lighting and sticks unchanged. No more shoulder angles or installation from depth alone.
+
+## Job 604: the Listener outside the confessional
+
+MEASURED: The Listener caught the guard during entry on one sprint. Waiting another quarter second at the window let the guard get inside and watch it search. After a short pull left the guard outside, staying still worked, but one sneak step led to a catch. Try the [stick route](FLOWS.md#from-the-gallery-window-to-the-confessional) with the flashlight in either hand.
+
+The [four depth sheets](kit/mail/lead-1222-pew.md#pictures) show why the search can look over before it is. Even the lower sill trial missed the head. The playable game is unchanged. UNKNOWN: legibility in game lighting and on Quest.
+
+R758: check space first. Above 2,125,824 KiB plus output, record the installed and wider sarcophagus lids with both fixed grips. Check both eyes with and without the Listener at first ear, head, foreleg, last light and black. Keep the lower words, free gaze, three endings, VR exit and Night 2. Otherwise continue this Night 1 from the burst pipe alert in the confessional. Leave by hand, return through Antiquities and the Service corridor, and try to turn the Storage valve. Compare sprint and sneak, a missed grip and a full turn, then check Camera 8. Keep the patrol, controls and level 3 unchanged. Do not install the lower sill from depth alone.

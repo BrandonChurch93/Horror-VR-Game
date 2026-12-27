@@ -30,7 +30,9 @@ function centre({hide:{mesh:m,state:s},scene,b}){
   const tri=[v.slice(0,3),v.slice(3)];
   return [...tri,...tri.map(t=>t.slice().reverse())].map(tri=>({name:'pane',tri}));
 }
-function capture(f,q,cache){
+// R757 also uses these lenses and the two overlay passes at H20.
+// Its shell and first hidden step come from that visit, not H5.
+export function capture(f,q,cache,opening=centre,enteredAt=4291){
   const pos=V().fromArray(q.row.head),head=new T.Quaternion().fromArray(q.row.head,3);
   const cameras=['left','right'].map((name,i)=>{
     const lens=new T.PerspectiveCamera(90,1,.05,140);
@@ -39,9 +41,9 @@ function capture(f,q,cache){
     lens.quaternion.multiplyQuaternions(q.rig.quaternion,head);
     lens.updateMatrixWorld(true);return lens;
   });
-  const pane=centre(q),grip=[];
+  const pane=opening(q),grip=[];
   // R738's aperture reader is specific to the Service cupboard. Give
-  // its opaque pass exactly the opaque meshes, then supply H5's real
+  // its opaque pass exactly the opaque meshes, then supply the real
   // triangles and the current edge, without changing the live scene.
   const scene={traverseVisible(fn){q.scene.traverseVisible(m=>{
     if(m.name!==inside)return fn(m);
@@ -55,7 +57,7 @@ function capture(f,q,cache){
   eq(grip.length,+!!q.way.state().inner);
   // At the exact step of entry hide.frame already has a spot. The
   // hand target is not calculated until the next input sample.
-  const arrival=q.b.steps===4291;
+  const arrival=q.b.steps===enteredAt;
   if(arrival)eq([q.b.phase,q.way.state().cur],['hidden',null]);
   eq(grip.length,+(!!pane&&!arrival));
   return {...raw,pane,grip};

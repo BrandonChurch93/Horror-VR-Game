@@ -13604,3 +13604,14 @@ Start with the [throw and the sprint from the spray booth](#the-trolley-by-the-w
 3. Try waiting in cover first. If the Listener stays on patrol, keep moving through Antiquities. Pull the gallery window shut, then turn the latch until the light goes green.
 
 MEASURED: In the [controller replay](kit/mail/lead-1221-shoulder.md#what-the-guard-can-see), looking back traded an earlier warning for a view of the fall. The turn alone did not save the guard. Waiting longer before leaving the booth did. This is a route to try, not a request to match the recorded neck angles.
+
+## From the gallery window to the confessional
+
+Continue the [escape from the Workshop](#looking-back-on-the-workshop-sprint). When the window light goes green, release the latch and keep the flashlight off. On the [recorded night](kit/mail/lead-1222-pew.md#the-gallery-run) the curtained alcove was closed, but the confessional was open.
+
+1. Turn north and follow the east wall for seven metres. Try a sprint with a left stick click, then a light tilt to sneak on the next visit. On another sprint, wait a little longer at the window before turning.
+2. Face the confessional on the right. Reach for the handle with your empty hand, squeeze and swing the door toward you. A pull of about 20 cm took the guard inside. Try letting go just short of that. Check which side of the door you are on before moving.
+3. If you are still outside, hold still as the Listener searches. On another visit, nudge the left stick once instead. From inside, watch the bottom of the opening. Losing sight of the Listener does not mean it has gone.
+4. From cover, raise the tablet with X and step through the cameras with Y. Use A and B instead if the flashlight is in your left hand. Wait on Camera 6 for the burst pipe alert, then advance to Camera 8 and lower the tablet.
+
+MEASURED: In the [same search](kit/mail/lead-1222-pew.md#one-small-step), the guard who missed the pull but stayed still lived to read the next alert. One sneak step instead led to a catch. That depends on when the Listener last heard the guard, not a guarantee that standing still makes you safe.

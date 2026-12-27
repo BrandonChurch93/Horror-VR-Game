@@ -66,16 +66,18 @@ function swap(r){
   for(const side of ['left','right']){
     const p=o[side],other=r[side==='left'?'right':'left'];
     p.pos=other.pos;p.rot=other.rot;
-    for(const k of [0,1])p.buttons[k]=other.buttons[k];
+    // Trigger, grip and the two face buttons follow the active hand.
+    // The sticks, including their clicks, are always physical.
+    for(const k of [0,1,4,5])p.buttons[k]=other.buttons[k];
   }
   return o;
 }
 
-export async function run(pool,rows,{hand='left',mount,observe,each}={}){
+export async function run(pool,rows,{hand='left',mount,observe,each,second,tablet={group:new T.Group()}}={}){
   const {api,room,props}=pool,seed=tape.seed;
   const light=hand==='left'?'right':'left',previousLight=XR.hands.light;
   readOptions('?xrlight='+light);
-  const scene=new T.Scene(),rig=new T.Group(),tablet={group:new T.Group()};
+  const scene=new T.Scene(),rig=new T.Group();
   const body=makeBody({map,nav,rules,sight,free}),b=body.state,o=body.makers[6],i=o.i,h=body.hides[4];
   const things=api.buildThings({body,map,nav,rules}),game={body,live:rules,things,tablet};
   const actors=api.buildCreatures(map,rules),held=things.group.getObjectByName('held thing');
@@ -90,7 +92,7 @@ export async function run(pool,rows,{hand='left',mount,observe,each}={}){
     lightOff:()=>rules.stage.hide.lightOff!==false});
   body.words(wordsOf(source),byHandOf(source),atEdgeOf(source));
   const poses=[],grabs=[],throws=[],landings=[],beats=[],track=[],changes=[],uses=[],offers=[];
-  const setup={pool,scene,rig,body,b,things,held,o,i,h,hands,source,hand,way,actors};
+  const setup={pool,scene,rig,body,b,things,held,o,i,h,hands,source,hand,way,actors,tablet};
   let session,prior=false,title=0,frames=0,trial;
   const rest=wish=>hands.rest(wish,r.state.hideEye!==null&&r.state.lift<0?XR.hide.handFloor-r.state.ry:null);
   try{
@@ -127,12 +129,14 @@ export async function run(pool,rows,{hand='left',mount,observe,each}={}){
         rest(wish);session.step();
         const cover=b.phase==='free'?null:body.hides[b.hidden];
         r.after(b,wish.crouch,cover&&{phase:b.phase,eye:cover.eye,roof:cover.roof});
-        if(cover)eq(cover.code,h.code);else assert(body.ok(b.x,b.z));
+        if(cover)eq(cover.code,second&&b.steps>second.after?second.code:h.code);
+        else assert(body.ok(b.x,b.z));
         if(b.phase!==old)changes.push([b.steps,b.phase]);
         if(b.focus?.o?.code===h.code&&b.focus.open&&b.phase==='free')offers.push(b.steps);
         if(source.last.use)uses.push(b.steps);
         const cast=[0,1,2].map(i=>session.creature(i,1)),target=cast[2].heard;
-        actors.step(cast,target<0?null:[nav.x[target],nav.y[target]],[b.x,b.eye,b.z]);
+        actors.step(cast,target<0?null:[nav.x[target],nav.y[target]],b.phase==='free'?[b.x,b.eye,b.z]:null);
+        tablet.step?.({on:b.tablet,cam:b.cam,session});
         if(was<0&&b.holding>=0){eq([b.holding,source.last.want,air],[i,i,false]);grabs.push(b.steps);}
         if(was===i&&b.holding<0){
           assert(source.last.throw&&o.air&&b.held);
@@ -145,7 +149,7 @@ export async function run(pool,rows,{hand='left',mount,observe,each}={}){
         each?.({...setup,session,at,j});
       }
       if(['entering','free'].includes(phase)&&b.phase==='hidden'&&XR.hide.turn&&rules.stage.hide.turn!==false)
-        r.face(lookOut(h));
+        r.face(lookOut(body.hides[b.hidden]));
       const p=r.rig(0),hs=r.state;
       rig.position.set(p.x,p.y,p.z);rig.rotation.y=p.yaw;rig.updateMatrixWorld(true);
       const cast=[0,1,2].map(i=>session.creature(i,0));
@@ -166,7 +170,8 @@ export async function run(pool,rows,{hand='left',mount,observe,each}={}){
         state.heldFootAt,state.gloves,hands.curls(),things.drawn(i),copy,cast[2]]));
       trial?.sync();
       scene.updateMatrixWorld(true);
-      observe?.({...setup,at,session,trial,state,row,copy,frames});frames++;
+      observe?.({...setup,at,session,trial,state,row,copy,frames,
+        headMotion:{lean:hs.lean,rise:hs.rise,dark:hs.dark}});frames++;
       if(session.over)break;
     }
     eq(beats.length,Math.ceil(b.steps/per));beats.forEach((beat,j)=>eq(beat.step,j*per));
