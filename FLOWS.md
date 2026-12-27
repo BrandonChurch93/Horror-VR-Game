@@ -13764,3 +13764,12 @@ Start at the title with the [seed 19 inputs](tools/lib/picket-input.mjs). After 
 2. Walk instead. At the sentry box, pull 199 mm, release and reach again. Pull 201 mm with a fresh grip. Compare a single full pull and an open hand. Try both gloves, keeping the flashlight in the other hand.
 3. Compare the two delayed sprints, `door` and `pad`. Move one step of waiting from the door to the keypad, keeping the pull at 21915. Check when the Listener first hears the run and whether it hears the door. On the escape, look out, lower your head and lean forward on separate tries. Check both eyes at 22036 and 22065.
 4. Check Camera 3 from inside when the recorder fails. From outside, repeat the short pull and turn toward the room before the tablet check. Compare raising the tablet with leaving it down. Check when the Statue starts chasing, not just when the picture cuts out.
+
+## From the sentry box to the recorder on seed 19
+
+Continue the successful `watch` replay. Stay in cover until Camera 3 fails. Lower the tablet before leaving. Keep the flashlight off and repeat with the other glove. The [recorder notes](kit/mail/lead-1238-reboot.md#three-looks-at-the-same-catch) distinguish an interrupted hold from an interrupted view.
+
+1. Push 149 mm with a closed grip. Repeat with an open hand at 151 mm. Neither should take the guard out. Grip again and push past 150 mm. Let the door open before moving.
+2. Sprint through the Armour hall and Sculpture court to the Security office. Hold the recorder button without a grip or trigger. Compare facing the button with two voluntary looks to the right, 60° and 90°, both looking 6° further down. Keep the same footpath and fingertip. Check both eyes and how much repair time counted before the catch.
+3. Walk, sneak and try sprinting after 10 or 24 more seconds in cover. On the 24-second route, press Restart to 5 mm or 8 mm for eight seconds. On separate passes, lift off a quarter second early and try pressing again after a second.
+4. Compare the light and the tablet after release. Check the warning, current room and repair line on Camera 3. Switch once to Camera 4. Confirm a working feed was requested rather than relying on the selected number alone.
