@@ -13719,3 +13719,12 @@ Try this from the east end of the Lobby, between the long bench and the round se
 2. Watch the base and the top as the rack tips. Check the floor, wall, bench, guard and both hands through the fall. Compare the original and the test at the same instant in both eyes. Look back by choice. Never turn the player to show the fall.
 3. Brake at the corner, turn to the cloakroom and slide a coat aside with each free hand in turn. Record whether the guard gets in or is caught first. Check the view back toward the Lobby. Restart and check that the stand is upright again.
 4. Walk instead. Leave the crossing at the same time on each attempt. Listen for the difference between the rack and the footsteps: a near miss can still draw the Listener later. Repeat facing along the lane, and with a short pull that should not put the guard in the coats.
+
+## Brushing the folding map shelf
+
+Use the [Lobby stand route](#past-the-lobby-brochure-stand) and the [recorded inputs](tools/lib/foldout-input.mjs) for night seed 19. The shelf is a drawing test, not in the playable game. Run the comparison from the title, not from a saved pose at the stand.
+
+1. Look along the aisle. Walk west past the map toward the coats. Move one small stick step toward the wall on the repeat. Check when the leather edge bends, when the clatter sounds, where the Listener turns and whether the guard can hide. Repeat at a sprint. Listen for footfalls even if the rack stays up.
+2. Sneak along the same close line. The lip should give under the guard and spring back. Check that the stand does not tip and that no clatter is recorded. Turn your head independently of the sticks.
+3. Walk one more small step in toward the wall before crossing. Stop just inside the knock radius, short of the side of the map. Keep still through the next rules check. Compare the gap with the [overhead measurement](kit/mail/lead-1233-foldout.md#three-ways-past-the-map). The sound and fall here are still unexplained by contact.
+4. Approach from the opposite end and hold beside the bench rather than cutting to the coats. Try both free hands. Check the wall, bench, gloves and flashlight during the fall. Restart and confirm the installed rack and the coin tray are back in their original states.
