@@ -13584,3 +13584,13 @@ Start at the title and use the [Workshop route](#a-diversion-at-the-workshop-doo
 3. At the banging window, use the empty hand to pull the open leaf shut. Let go, grip the latch above the pull and turn the wrist down until the light turns green. Try it without the wrist turn, too.
 
 MEASURED: After the throw, sneaking to the doors and then running gave the guard time to [fix the window](kit/mail/lead-1219-strips.md#the-window) at 98.75 seconds. On the same patrol the Listener caught the immediate sprint at 74.5 seconds and the uninterrupted sneak at 111.5 seconds. These are replay times from the start of the night, not a countdown to follow while playing.
+
+## The trolley by the Workshop doors
+
+Take the [spray booth route](#from-the-spray-booth-to-the-gallery-window) after throwing the paint tins. In the game, look for a metal pail near the way out. The [wheeled cabinet](kit/mail/lead-1220-castor.md#pictures) is a separate test model.
+
+1. Slip past the pail at a sneak. Once clear, sprint through the doors and head for the banging window.
+2. On another visit, sprint straight from the booth along the same line. Check whether the Listener starts closing in before you knock the pail over.
+3. Repeat after waiting inside the booth. Watch which way the Listener turns when the metal hits the floor. Try with the flashlight in the other hand.
+
+MEASURED: In the [four replays](kit/mail/lead-1220-castor.md#what-the-listener-heard), sneaking past kept the trolley upright. On the immediate sprint, the Listener heard a footstep first. On the two delayed sprints, the same knock reached the Listener on one visit but not the other. The useful choice is where to start running, not counting out a delay.
