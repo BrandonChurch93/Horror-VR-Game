@@ -13521,3 +13521,15 @@ Try this after the [low grip](#taking-the-bottles-from-below-the-cart-handle). A
 MEASURED: In the [two recorded retreats](kit/mail/lead-1213-setdown.md#one-more-step), the Listener was still searching on the early stop and caught the guard on the late one. The extra movement was 16.7 mm on this route. That is not a general safe distance.
 
 Check the bottles too. In the [separate trial](kit/mail/lead-1213-setdown.md#where-the-bottles-land), letting go over the cart makes them available immediately. Reaching again from above still makes them jump to the glove. Dropping them past the edge gives a floor pickup instead. The playable game still draws the box and lets it fall through the cart.
+
+## Taking the bottles again while the Listener is near
+
+This is a [separate controller test](kit/mail/lead-1214-regrip.md#taking-the-handle-again), not a change to the playable game. Start with the upright cart in the Service corridor. Try the sequence with each glove.
+
+1. Lift the bottles, drop them over the cart and squeeze again while they are falling. Keep the fist closed as they land. The bottles should be available, but the missed squeeze should not turn into a pickup.
+2. Open the glove and squeeze again without moving. Watch the base of the carrier against the cart top. Now lift, pause, lower it partway and let go. Check that the clatter follows the landing.
+3. Repeat the first drop and pull your open hand quickly to the side. Watch the wrist as the handle falls away. [Picture 1628](kit/mail/lead-1214-regrip.md#where-the-glove-falls-behind) shows a failure here even though the bottles stay clear of the glove.
+
+MEASURED: In the [paired retreats](kit/mail/lead-1214-regrip.md#when-the-listener-turns), letting go a second time just before the Listener could hunt kept it on patrol. One movement step later, the same release drew it to the cart. After that later drop, stopping let the search end. One more stick movement led to a catch. Running drew it to the guard at both release times.
+
+These are recorded inputs, not a timing trick the player needs to learn. Repeat from the title rather than moving the guard or the Listener into place.
