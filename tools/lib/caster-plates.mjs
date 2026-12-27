@@ -67,13 +67,13 @@ function pieces(mesh,part,mat=mesh.matrixWorld,tint){
   }
   eq(total,index.count);if(cloth)g.dispose();return groups;
 }
-function gauge(x,z){
+export function gauge(x,z,marks=11){
   const r=rules.hand.body,parts=[];
   // Dark 10 cm graduations break up the occlusion. All faces share
   // the exact same footprint; the top is just above the chair back.
-  eq(r,.04);
+  eq(r,.04);assert(Number.isInteger(marks)&&marks>0&&marks<=11);
   let lo=0;
-  for(let j=1;j<=11;j++){
+  for(let j=1;j<=marks;j++){
     const hi=j/10;
     for(const [y,c] of [[hi-.005,[1,.315,.037]],[hi,[.21,.075,.013]]]){
       const g=new T.BoxGeometry(r*2,y-lo,r*2);

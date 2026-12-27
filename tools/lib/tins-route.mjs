@@ -8,6 +8,7 @@ import {gloves} from './pintle-hands.mjs';
 import {map,nav,world,rules,hz,per,sha,hash} from './listener-walk.mjs';
 import {createSim} from '../../src/sim/night.js';
 import {makeBody} from '../../src/game/body.js';
+import {ownThings} from '../../src/game/own.js';
 import {openSession} from '../../src/game/session.js';
 import {wordsOf,byHandOf,atEdgeOf} from '../../src/game/input.js';
 import {makeBody as makeRig} from '../../src/xr/body.js';
@@ -96,14 +97,19 @@ export function swap(r){
   return o;
 }
 
-export async function run(pool,rows,{hand='left',mount,observe,each,second,tablet={group:new T.Group()},seed=tape.seed}={}){
+export async function run(pool,rows,{hand='left',mount,observe,each,second,tablet={group:new T.Group()},seed=tape.seed,roomThings=false}={}){
   const {api,room,props,lobby}=pool;
   if(!lobby)eq(seed,tape.seed);
   const light=hand==='left'?'right':'left',previousLight=XR.hands.light;
   readOptions('?xrlight='+light);
   const scene=new T.Scene(),rig=new T.Group();
   const body=makeBody({map,nav,rules,sight,free}),b=body.state,o=body.makers[lobby?28:6],i=o.i,h=body.hides[lobby?20:4];
-  const things=api.buildThings({body,map,nav,rules}),game={body,live:rules,things,tablet};
+  // R787: the automatic dryer is part of the loaded room. Match the
+  // game's ownership call for routes that need it. Keep the original
+  // grey-box control for the existing recorded routes.
+  const finished=roomThings?room.ids:[],own=roomThings?
+    ownThings(json('data/rooms.json'),finished,map,rules.stage.switchAt):null;
+  const things=api.buildThings({body,map,nav,rules,own,finished}),game={body,live:rules,things,tablet};
   const actors=api.buildCreatures(map,rules),held=things.group.getObjectByName('held thing');
   eq([hz,per,i,o.code,o.kind,o.canThrow,o.takes,h.code,h.kind],lobby?
     [60,15,28,'N29','clatter',true,'coins','H21','soft']:[60,15,6,'N7','clatter',true,'tins','H5','soft']);

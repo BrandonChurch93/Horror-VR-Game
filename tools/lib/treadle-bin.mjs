@@ -14,7 +14,7 @@ const capAxis=[0,468,-164],pedalAxis=[0,77,166];
 
 // Names and element ranges survive the merge so a check can point to
 // the actual face that touches a tile rather than a guessed cylinder.
-function form(name,material,origin,make){
+export function form(name,material,origin,make){
   const pos=[],nor=[],rgb=[],ix=[],parts=[];
   function add(g,tint,piece){
     const {position:p,normal:n}=g.attributes,k=g.index;
@@ -52,7 +52,7 @@ function form(name,material,origin,make){
       g.setAttribute('normal',new T.Float32BufferAttribute(m,3));g.setIndex(k);add(g,c,id);
     }
   }
-  make({bar,pin,sheet});
+  make({bar,pin,sheet,add});
   const g=new T.BufferGeometry();
   for(const [key,v] of Object.entries({position:pos,normal:nor,color:rgb}))
     g.setAttribute(key,new T.Float32BufferAttribute(v,3));
@@ -154,6 +154,7 @@ export function position(model,home,age){
   const p=motion(age),{root,axis,cap,lever}=model;
   root.position.set(home.x,home.y,home.z);root.rotation.y=home.rot;
   axis.rotation.x=-p.roll;cap.rotation.x=-p.cap;lever.rotation.x=p.lever;
+  model.press?.(age);
   root.updateWorldMatrix(true,true);return p;
 }
 export function ageOf({session,b},fraction=0){

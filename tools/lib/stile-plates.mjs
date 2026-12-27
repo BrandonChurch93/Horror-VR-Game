@@ -40,7 +40,7 @@ const views={
 // Preserve index ranges in the merged bin and the two wear weights
 // in the glove. The controller on the right drives the mirrored mesh
 // still named "hand: left" in this replay. No posing in the viewer.
-function pieces(m,part,obj=true){
+export function pieces(m,part,obj=true){
   assert(m.isMesh&&m.visible&&!m.isInstancedMesh);
   const mat=m.matrixWorld,norm=new T.Matrix3().getNormalMatrix(mat);
   const skin=!!m.isSkinnedMesh,g=skin?m.geometry.clone():m.geometry;
