@@ -13782,3 +13782,12 @@ Play from the title, not a saved state. Use the [return after 24 seconds](kit/ma
 2. Repeat after waiting another 110 seconds at the recorder. On the sprint, compare facing the locker with looking back while turning. Keep the same stick input. Check the Listener in both eyes before and during the catch. Repeat at a sneak and check whether the guard reaches the locker.
 3. Repeat both the early run and the late sneak with the shorter Restart press. At 5:58 AM, raise the tablet through the minute change. Check the selected number, actual feed request, repair line and outage warning. Do not treat a selected tile as a working camera.
 4. At dawn compare two and three completed repairs. Check the chain, lock height, report and title. After each outcome, wait without pressing anything, then pull the trigger once and check that the next night starts at the office.
+
+## Following the lock to the Lobby floor
+
+Use the [office locker route](#from-restart-to-dawn-on-seed-19) from the title with each grip. Compare the installed game to the [isolated landing test](kit/mail/lead-1240-keel.md#repeat-the-check). Do not trigger the ending by hand.
+
+1. Leave the recorder broken on the quiet return. Reach 6 AM in the locker. Check the outage, two repairs on the report and the chain staying up even when you look away.
+2. Finish Restart, repeat the same quiet return and watch the lock. At three repairs all nine links should descend with it, clear both panes and come to rest on the tiles. Check the bottom of the lock rather than its centre.
+3. Repeat the winning and losing dawns. Turn the headset aside as the chain would fall, glance down and look ahead. The game should not turn you back. Check both eyes against the same doors and the same words.
+4. Sprint from the repaired recorder instead. Try facing the locker and looking back. Neither Listener catch should cut to the front doors. In all four endings let the title settle, pull a fresh trigger and check the chain is back up for Night 2.
