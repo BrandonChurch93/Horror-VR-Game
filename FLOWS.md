@@ -13710,3 +13710,12 @@ The [tilted grip test](kit/mail/lead-1231-gimbal.md) compares the old swivel wit
 2. Lift by 351 and let go at 364. Watch the metal ends as the cuff draws back, especially at 365, 369 and 370. The short slide misses the cuff at the first check but cuts through it later. The tray must land at 388, before the sound at 390.
 3. Reach back in. Watch the fitting as the open hand approaches, not just when the grip closes at 443. At both low squeezes the base should stay put. Repeat from too high to see the separate jump up from the floor.
 4. On the [run for cover](kit/mail/lead-1229-alms.md#the-chase), turn the wrist during the swing. Throw right of the desk, sprint briefly, then sneak into the coats. Compare with holding on or sprinting one step longer. Check for a search on the first route and a catch on the other two.
+
+## Past the Lobby brochure stand
+
+Try this from the east end of the Lobby, between the long bench and the round seat. The game uses the shared tray of rods at N28. Substitute the brochure rack only in the drawing test. Leave the coins at the other end of the Lobby alone.
+
+1. Start at the title. Walk out of the Security office, go around the seat and face the lane to the coats. Sprint west just close enough to knock the stand. Take the same run one small step farther from the wall. Check the nearest pass, the first clatter and what the Listener actually turns toward. A sprint makes a sound of its own.
+2. Watch the base and the top as the rack tips. Check the floor, wall, bench, guard and both hands through the fall. Compare the original and the test at the same instant in both eyes. Look back by choice. Never turn the player to show the fall.
+3. Brake at the corner, turn to the cloakroom and slide a coat aside with each free hand in turn. Record whether the guard gets in or is caught first. Check the view back toward the Lobby. Restart and check that the stand is upright again.
+4. Walk instead. Leave the crossing at the same time on each attempt. Listen for the difference between the rack and the footsteps: a near miss can still draw the Listener later. Repeat facing along the lane, and with a short pull that should not put the guard in the coats.
