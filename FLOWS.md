@@ -13554,3 +13554,13 @@ Use the [paired replays](kit/mail/lead-1216-drawbar.md#repeat-the-check) from th
 4. In the [Listener replay](kit/mail/lead-1216-drawbar.md#the-chase), drop the carrier again, turn and back away. Compare stopping, taking one extra step and sprinting. Repeat with the second release one movement step later.
 
 MEASURED: The handle changed the high grip, not the chase. Stopping avoided a catch through the last check at 68.75 s in both runs. The extra step led to a catch only on the later drop. These are replay results, not a timing rule for every night.
+
+## Throwing to either end of the cleaning cart
+
+Use the [sideways throw replays](kit/mail/lead-1217-castoff.md#repeat-the-check) from the title. The playable game still shows a box. The comparison uses the spray bottle carrier from the previous trial. Try both hands.
+
+1. Take the handle high, lift and throw east. Watch the thumb open as the bottles leave. Compare the [old and new right wrists](kit/mail/lead-1217-castoff.md#pictures) seven movement steps after release. Look at the earlier gap as well. The glove should clear the cap before returning to the controller.
+2. Reverse the swing. The bottles should land on the other end of the cart without changing the time of impact. Check the landing noise separately from the first drop. A missed squeeze on the return must stay empty until a fresh press.
+3. In the [chase replay](kit/mail/lead-1217-castoff.md#the-last-step), time the throw to land at 54.75 seconds while the Listener is on patrol. Turn, back up and stop. Try one more sneak step instead of stopping, then a sprint. Repeat with the swing delayed by one movement step.
+
+MEASURED: The later west throw put the Listener close enough to catch the guard on the extra step at 57.75 seconds. With the same step after the east throw it kept searching. Stopping avoided a catch through 68.75 seconds in both cases. These are outcomes for these controls, not a promise that stopping always works.
