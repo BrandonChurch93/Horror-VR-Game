@@ -13737,3 +13737,12 @@ Use the [recorded controller inputs](tools/lib/thaw-input.mjs) for night seed 19
 2. Try a 149 mm slide, then an open hand. Neither should let the guard out. Let go, take a fresh grip and slide 151 mm. Sneak through the Lobby arch, past the mammoth and through the Service corridor. Look back on the way out of the Lobby. Replay looking ahead instead, without changing the route.
 3. Sprint at the arch, three metres short of the turn into the Workshop, then at the turn itself. Check where the Listener hears the guard and whether the guard reaches the panel, gets caught on Reset or finishes the job. Do not assume a fixed safe distance from the turn.
 4. Hold Reset with a fingertip for three seconds, lift off, then grip and turn the dial. Release halfway and take it again. Compare with a still wrist and an open hand. Check the light, the fault list and the haze warning after each attempt. Repeat with the flashlight in the other hand.
+
+## From the Workshop to the Riser cupboard
+
+Use the [recorded inputs](tools/lib/grille-input.mjs) on seed 19. Start at the title and play through the Lobby coats and Workshop dial. Check for a green signal and a clear tablet before leaving the panel. The [timing comparison](kit/mail/lead-1235-grille.md#one-step-at-the-handle) separates the sound of getting in from the last footstep.
+
+1. Leave by the kiln and cross the fire door into the Service corridor. Try running, walking and sneaking from the panel. On the quiet route turn east, sprint down the corridor and try to get into the Riser cupboard. Repeat at a sneak.
+2. Sprint again but sneak the last five metres. Compare looking ahead with turning on the right stick and backing toward cover. Keep both feet on the same path. The guard can look back without a camera cut or the game turning their head.
+3. Pull 199 mm, let go and try again with an open hand. Repeat with a fresh grip and pull 201 mm. Try both hands. Compare the two recordings marked `heard` and `missed`, where the guard reaches for the handle one step apart after matching footsteps. Check both the entry and the outcome inside.
+4. On the five-metre approach, look out of the opening while the Listener passes. Watch for the ears and then the head. Check Camera 1 for the Armour hall motion sensor alert. Push 149 mm, let go, then grip again and push 151 mm. Check that the guard leaves the cupboard and the same fault remains open.

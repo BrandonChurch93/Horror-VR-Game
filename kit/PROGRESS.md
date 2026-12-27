@@ -29,6 +29,8 @@ At the repo root: `xz -dc kit/HISTORY-through-523.md.xz | less`. The same Markdo
 
 - Dec 27, 4:16:24 AM MT, status 526, job 616. MEASURED: [R769, from the coats to the Workshop](mail/lead-1234-thaw.md). When the guard sprinted from the Lobby arch, the Listener caught up in the Great Hall. Starting three metres before the Workshop turn got the guard one second into Reset before the catch. Starting at the turn let either hand clear the alarm at 2:14, eleven seconds faster than sneaking all the way. Recorded inputs and checks only. No decision, phase end, review stop or pause. The build keeps running.
 
+- Dec 27, 4:46:50 AM MT, status 527, job 617. MEASURED: [R770, from the Workshop to the cupboard](mail/lead-1235-grille.md). The guard sprinted down the Service corridor, sneaked the last five metres and hid in the Riser cupboard. In two other runs with identical footsteps, delaying the pull by 1/60 of a second changed the outcome. The Listener heard the earlier entry and caught the guard inside. It missed the later entry, and the guard got out after the Armour hall alert. Recorded inputs and checks only. No decision, phase end, review stop or pause. The build keeps running.
+
 ## Latest pictures
 
 - Dec 27, job 613. MEASURED: [1686–1688](mail/lead-1231-gimbal.md#pictures). Nine inspection views under a work light. The old swivel and new joint at the same tilted squeeze and release, then a landing, second grip and lift. Inspected in full before sending, checked every decoded pixel after sharing and reconstructed the delivered bytes. Not museum lighting, a headset test or a speed measurement.
@@ -54,6 +56,12 @@ At the repo root: `xz -dc kit/HISTORY-through-523.md.xz | less`. The same Markdo
 - Dec 27, job 616. MEASURED: [Horror VR Game - 1698 - Right hand on Reset and the dial as the Workshop signal turns green in stereo depth at 4x - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201698%20-%20Right%20hand%20on%20Reset%20and%20the%20dial%20as%20the%20Workshop%20signal%20turns%20green%20in%20stereo%20depth%20at%204x%20-%201280x2100.jpg). 129,703 bytes. SHA-256 c883d8ba3d63838f65a4608335e88068c4aabbbfda90784c2d6789870866375c.
 - Dec 27, job 616. MEASURED: [Horror VR Game - 1699 - Three sprint starts from the Lobby coats to the Workshop on the museum map - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201699%20-%20Three%20sprint%20starts%20from%20the%20Lobby%20coats%20to%20the%20Workshop%20on%20the%20museum%20map%20-%201280x2100.jpg). 258,680 bytes. SHA-256 ae60920e55878c177f65350315713399efb0f3390d1bf1490c057cd2b857bd2b.
 
+- Dec 27, job 617. MEASURED: [1700–1703](mail/lead-1235-grille.md#pictures), the walk out of the Workshop, both directions after a sprint, the right grip and the patrol. Inspected the four pictures in full before sending. Checked twelve paired views against the inputs, compared decoded pixels with the shared copies, recovered those copies and rebuilt all four JPGs. Stereo depth only. [Preview 06](mail/lead-991-night.md#preview-06) unchanged, silent, 26 seconds, flashes at 13–14.5 s.
+- Dec 27, job 617. MEASURED: [Horror VR Game - 1700 - The Listener stand-in closing in on the walk out of the Workshop in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201700%20-%20The%20Listener%20stand-in%20closing%20in%20on%20the%20walk%20out%20of%20the%20Workshop%20in%20stereo%20depth%20-%201280x2100.jpg). 199,715 bytes. SHA-256 e1b3b78790107da555f2a4bf0f573e0e913b1976f89b1795f7af5d99a98bab0c.
+- Dec 27, job 617. MEASURED: [Horror VR Game - 1701 - Looking ahead and back after the same sprint to the Riser cupboard in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201701%20-%20Looking%20ahead%20and%20back%20after%20the%20same%20sprint%20to%20the%20Riser%20cupboard%20in%20stereo%20depth%20-%201280x2100.jpg). 250,308 bytes. SHA-256 a284cca295b962ca56cb668ea0c4f5081337403aa3efccc8d371f9c4e1bd1079.
+- Dec 27, job 617. MEASURED: [Horror VR Game - 1702 - Right grip on the cupboard edge and a push from inside in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201702%20-%20Right%20grip%20on%20the%20cupboard%20edge%20and%20a%20push%20from%20inside%20in%20stereo%20depth%20-%201280x2100.jpg). 227,165 bytes. SHA-256 52e6522d44ba0096f022e43296d23287c331ee3eb2570dd46c1546a8b1f083f1.
+- Dec 27, job 617. MEASURED: [Horror VR Game - 1703 - The Listener stand-in passing the cupboard opening in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201703%20-%20The%20Listener%20stand-in%20passing%20the%20cupboard%20opening%20in%20stereo%20depth%20-%201280x2100.jpg). 181,410 bytes. SHA-256 0004c4f314a268c9a7b72e495f7cadd8519f01c6facaf9a327169a54f4ac1c16.
+
 ## Clock
 
 - Dec 27, 2:38:06 AM MT, status 523. MEASURED: 3.038 of 36 quality hours used, 32.962 left. Quality paused until the rough game is playable throughout. Project score 4/10, Sculpture court, the only score among 30 units. STATED: minimum 7, aim 9.
@@ -63,6 +71,8 @@ At the repo root: `xz -dc kit/HISTORY-through-523.md.xz | less`. The same Markdo
 - Dec 27, 3:45:03 AM MT, status 525. MEASURED: 3.038 of 36 quality hours used, 32.962 left. Quality paused for the whole rough game first. Score 4/10, Sculpture court, the only score among 30 units. STATED: minimum 7, aim 9.
 
 - Dec 27, 4:16:24 AM MT, status 526. MEASURED: 3.038 of 36 quality hours used, 32.962 left. Quality paused for the whole rough game first. Score 4/10, Sculpture court, the only score among 30 units. STATED: minimum 7, aim 9.
+
+- Dec 27, 4:46:50 AM MT, status 527. MEASURED: 3.038 of 36 quality hours used, 32.962 left. Quality paused for the whole rough game first. Score 4/10, Sculpture court, the only score among 30 units. STATED: minimum 7, aim 9.
 
 ## Phases
 
@@ -85,6 +95,8 @@ Dec 27, job 614. MEASURED: Phase 0 done, Phase 1 deferred at provisional darknes
 Dec 27, job 615. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 pending the signed-out Quest address. Rough Phases 3–5: [walk, sprint, sneak and stop](mail/lead-1233-foldout.md#three-ways-past-the-map). No phase completed.
 
 Dec 27, job 616. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 pending the signed-out Quest address. Rough Phase 5: [leave cover, evade the Listener and repair the climate alarm](mail/lead-1234-thaw.md#when-to-run). No phase completed.
+
+Dec 27, job 617. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 pending signed-out Quest access. Rough Phase 5: [approach, hide, check the next job and leave with either hand](mail/lead-1235-grille.md#the-next-alarm). No phase completed.
 
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
@@ -177,6 +189,8 @@ none yet
 
 ## Sound
 
+- Dec 27, job 617. MEASURED: compared footstep and entry sounds against the Listener’s hearing tests and checked the scream and hit on catches. No new audio or paid calls. ElevenLabs 0 of 0. STATED: no generation until Brandon gives a number in his own words.
+
 - Dec 27, job 616. MEASURED: checked the existing footstep ranges, repair cues and the scream and hit at each catch. No new audio or paid calls. ElevenLabs 0 of 0. STATED: no generation until Brandon names the cap in his own words.
 
 - Dec 27, job 615. MEASURED: used the existing clatter and footsteps in the rules replay. No new sound or paid calls. ElevenLabs 0 of 0. STATED: no generation until Brandon gives the cap in his own words.
@@ -186,6 +200,10 @@ none yet
 - Dec 27, job 613. MEASURED: replayed the existing clatter events. No new sounds, paid calls or credits. ElevenLabs 0 of 0. STATED: no generation before Brandon gives a number in his own words.
 
 ## Workspace record
+
+- Dec 27, job 617. MEASURED: approved 23/23. Local HEAD, origin/build and GitHub matched d8311f29c249f898928b3d109034bd5e82eea7ce. Gate passed on 8,042 tracked files before work. Minimum sampled free through the tick 2,103,256 KiB. Last picture check started at 2,106,316 KiB. No browser or XR session.
+- MEASURED: ledger617.xz 4a7364e6cb6126515a75bdf767f4123e39a9f6325db214ba0cfcb2894787df22, 94 older ignored text files, 684 KiB to 92 KiB allocated. Checked each record against the lossless reader. deltas617.json 07b9db518f0328880d403613d66be4d68a99d41720a00ad08ed77b65a250d40b, 43 pushed Git objects packed without changes to refs, index or hooks. priorView617.json.gz d18587c32adb20fc99dd299e532b56ade9349eedb6af39fd19e9b9f3eada3bd9, only 1696–1699 narrowed after four Git readbacks. No hard links changed.
+- MEASURED: rechecked jobs 586–616. Last seal: 752 entries, eight from Git, 93 from archives, 651 direct paths. Volume two a452c2030c36ba796718f4e275f3b66d356b2cf4595d09c1e8d8d28cfaf32112 still matches the older Git blob.
 
 - Dec 27, job 616. MEASURED: 23/23 approved pictures. Local HEAD, origin/build and GitHub matched 2f3baee87c34823da53259f9106a4533ecb4ba98. Gate passed on 8,033 tracked files. Minimum sampled free through the tick 2,102,040 KiB. Final replay of the four pictures started at 2,105,604 KiB free. No browser or XR session.
 - MEASURED: ledger616.xz d9a082cdbc2a624b2976a550cdaade857f059860f933b38d4445223e9316cf00, 99 earlier text files, 536 KiB to 72 KiB allocated. attic616.xz d7b837a909b3afcb3e4119960c0c8e699c37d80ad2981e5f51dfe1fb7c2612e8, 29 single-link scratch copies outside checkouts, 1,192 KiB to 156 KiB. Reconstructed and checked bytes. Use the matching readers for recovery. No hard links changed.
@@ -203,6 +221,8 @@ none yet
 - MEASURED: ledger613.xz 096591ef00e8d35d75ab0b07eeac63c08ddf1ad2a422a2ba3c6546751851d55f holds 114 closed records. The ordered input digest stayed unchanged across that archive. Three earlier delivery copies checked back from Git, priorView613.json 2d051fcf6e2a0f48a8a77e51b2f59c7c70856b081ddc251216359b37543d276a. Verified 146 single-link files in paper613-past.xz 85cef45c9a4c477a77245620b16eca1268a5e97e427f03fd1834e78ae45e1f27 and 489 packed objects without changing refs, deltas613.json e41aa30bbb5e8a883e3e21b359671c324f7755dc0afc16c7b01b494c975acc34. Before editing, verified 709 earlier entries: 585 direct, 114 archived and 10 from Git. After editing, all 709 verified again: 579 direct, 114 archived and 16 from Git. The second check takes all six swivel scripts from their original revision.
 
 ## Tool record
+
+- Dec 27, job 617. MEASURED: [Node 20.20.2 commands](mail/lead-1235-grille.md#repeat-the-check). Recorded inputs, installed session, movement, sound, controller and tablet code. The eye check tests opaque geometry and the opening, not night lighting, device performance or a new render. Do not retry the refused GPU request. Keep [cloud only](addenda/03-cloud-only.md).
 
 - Dec 27, job 616. MEASURED: [Node 20.20.2 recipe](mail/lead-1234-thaw.md#repeat-the-check). Replayed two controller inputs from the title and checked the actual game rules, door leaves, tablet, coats and climate controls. The geometry comparison uses the existing stereo depth method, not a new browser, GPU allocation, film or hardware result. Preserve the managed GPU refusal without retrying it. Follow the [cloud-only rule](addenda/03-cloud-only.md).
 
@@ -242,6 +262,8 @@ Not locked yet. MEASURED: the Sculpture court stands at 4 of 10. STATED: the who
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 27, job 617. MEASURED: [R770](mail/lead-1235-grille.md#one-step-at-the-handle). Use the sprint with a five-metre quiet finish as the next take. It preserves a chase, a voluntary look back and a playable exit in both hands without requiring the separate one-step trick. Do not turn the head, alter hearing, move the Listener or call the cupboard view fixed.
 
 - Dec 27, job 616. MEASURED: [R769](mail/lead-1234-thaw.md#a-catch-between-two-escapes). Use the turn as a reproducible sprint start for this take only. Two escapes bracketed a catch, so moving the start later is not always safer. Keep the failed dash, voluntary look back and quiet option. No changes to hearing, camera, movement or the installed game.
 
@@ -314,6 +336,8 @@ none
 
 ## Open items
 
+- Dec 27, job 617. MEASURED: [R771](mail/lead-1235-grille.md#the-next-run). Lit sarcophagus if space permits, otherwise continue the same night to the Armour hall keypad. Keep the blocked cupboard view and the close patrol outside open alongside the folding shelf, coin tray, shut tent, lit comparisons and signed-out Quest address. No new blocker.
+
 - Dec 27, job 616. MEASURED: [R770](mail/lead-1234-thaw.md#the-next-run). Check the lit sarcophagus if there is room. Otherwise follow the guard from the cleared Workshop alarm to cover or the next fault. Still open: the map shelf gap, tray, shut tent, lit comparisons and signed-out Quest access. No new blocker.
 
 - Dec 27, job 615. MEASURED: [R769](mail/lead-1233-foldout.md#the-next-run). Recheck storage before any job. Lit sarcophagus if there is room, otherwise continue the successful walk from the coats into the next playable objective. The stop short of the map, tray, shut tent, lit comparisons and signed-out Quest address remain open. No new blocker.
@@ -349,6 +373,28 @@ STATED: No new decision needed to continue the rough build. Zero credit allowanc
 The original outstanding issues, recommendations and answers are in volume two, lines 10098–10157. Keep the creature mesh and picture set questions open, the provisional darkness level and the separate film review. No paid calls, freeze or final render.
 
 ## Running jobs
+
+- Dec 27, job 617, Mountain Time. MEASURED: 74 timed starts through 617markStatus. Paired by ID in jobs617.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,103,256 KiB. Exit 0 unless shown. The clock and any graphics jobs are checked separately.
+- 617rules Dec 27 04:20:57 AM–04:21:01 AM (1 min); 617prior Dec 27 04:21:01 AM–04:21:13 AM (2 min); 617rereadA Dec 27 04:21:31 AM–04:21:35 AM (1 min); 617space Dec 27 04:21:35 AM–04:21:37 AM (1 min).
+- 617volumes Dec 27 04:21:41 AM–04:21:43 AM (2 min); 617single Dec 27 04:21:54 AM–04:21:56 AM (1 min); 617shelvePlan Dec 27 04:22:26 AM–04:22:28 AM (1 min); 617deltasPlan Dec 27 04:22:29 AM–04:22:33 AM (1 min).
+- 617rereadB Dec 27 04:22:38 AM–04:22:42 AM (1 min); 617archivedRules Dec 27 04:22:51 AM–04:22:55 AM (1 min); 617shelve Dec 27 04:22:55 AM–04:22:57 AM (1 min); 617verifyShelf Dec 27 04:22:57 AM–04:22:59 AM (1 min).
+- 617textPack Dec 27 04:23:00 AM–04:23:02 AM (1 min), exit 1; 617deltasStore Dec 27 04:23:05 AM–04:23:11 AM (1 min); 617deltasCheck Dec 27 04:23:11 AM–04:23:13 AM (1 min); 617oldRecords Dec 27 04:23:13 AM–04:23:21 AM (1 min).
+- 617viewPlan Dec 27 04:23:22 AM–04:23:24 AM (1 min); 617viewStore Dec 27 04:23:29 AM–04:23:31 AM (1 min); 617viewCheck Dec 27 04:23:31 AM–04:23:33 AM (1 min); 617postRead Dec 27 04:23:33 AM–04:23:37 AM (1 min).
+- 617seed Dec 27 04:23:37 AM–04:23:39 AM (1 min); 617options Dec 27 04:23:43 AM–04:23:45 AM (1 min); 617rereadC Dec 27 04:24:05 AM–04:24:09 AM (1 min); 617establish Dec 27 04:24:23 AM–04:24:29 AM (1 min).
+- 617pathA Dec 27 04:24:56 AM–04:25:13 AM (2 min); 617pathB Dec 27 04:25:17 AM–04:26:03 AM (2 min); 617rereadD Dec 27 04:26:05 AM–04:26:10 AM (1 min); 617pathC Dec 27 04:26:13 AM–04:27:06 AM (2 min).
+- 617rereadE Dec 27 04:27:08 AM–04:27:12 AM (1 min); 617pathD Dec 27 04:27:18 AM–04:28:00 AM (2 min); 617rereadF Dec 27 04:28:15 AM–04:28:19 AM (1 min); 617earA Dec 27 04:28:26 AM–04:28:52 AM (2 min).
+- 617earB Dec 27 04:29:02 AM–04:29:31 AM (2 min); 617aimA Dec 27 04:29:52 AM–04:30:23 AM (2 min); 617rereadG Dec 27 04:30:25 AM–04:30:29 AM (1 min); 617unitA Dec 27 04:31:19 AM–04:31:33 AM (1 min).
+- 617routesA Dec 27 04:31:36 AM–04:32:33 AM (4 min), exit 1; 617rereadH Dec 27 04:32:36 AM–04:32:40 AM (1 min); 617handsA Dec 27 04:32:51 AM–04:33:10 AM (1 min); 617rereadI Dec 27 04:33:16 AM–04:33:21 AM (1 min).
+- 617routesB Dec 27 04:33:23 AM–04:34:32 AM (4 min), exit 1; 617passA Dec 27 04:34:36 AM–04:35:10 AM (2 min); 617rereadJ Dec 27 04:35:15 AM–04:35:19 AM (1 min); 617routesC Dec 27 04:35:22 AM–04:37:32 AM (4 min).
+- 617rereadK Dec 27 04:37:32 AM–04:37:36 AM (1 min); 617rowCheck Dec 27 04:37:38 AM–04:37:40 AM (1 min); 617labels Dec 27 04:37:41 AM–04:37:47 AM (1 min); 617eyes Dec 27 04:37:47 AM–04:38:10 AM (1 min).
+- 617passBoth Dec 27 04:38:10 AM–04:38:39 AM (3 min), exit 1; 617passLayers Dec 27 04:38:52 AM–04:39:53 AM (3 min); 617rereadL Dec 27 04:39:54 AM–04:39:58 AM (1 min); 617paintMake Dec 27 04:40:03 AM–04:40:28 AM (2 min).
+- 617paintRead Dec 27 04:40:28 AM–04:40:52 AM (2 min); 617rereadM Dec 27 04:41:01 AM–04:41:05 AM (1 min); 617passFinal Dec 27 04:41:05 AM–04:42:06 AM (3 min); 617preview Dec 27 04:42:06 AM–04:42:08 AM (1 min).
+- 617joined Dec 27 04:42:08 AM–04:42:10 AM (1 min), exit 1; 617finalWindows Dec 27 04:42:14 AM–04:42:16 AM (1 min); 617joinedRows Dec 27 04:42:21 AM–04:42:23 AM (1 min); 617inspectJpg Dec 27 04:42:23 AM–04:42:25 AM (1 min).
+- 617copyJpg Dec 27 04:42:25 AM–04:42:27 AM (1 min); 617stageJpg Dec 27 04:42:28 AM–04:42:30 AM (1 min); 617rereadN Dec 27 04:43:06 AM–04:43:10 AM (1 min); 617sentJpg Dec 27 04:43:14 AM–04:43:16 AM (1 min).
+- 617storeJpg Dec 27 04:43:16 AM–04:43:18 AM (1 min); 617savedJpg Dec 27 04:43:18 AM–04:43:20 AM (1 min); 617delivered Dec 27 04:43:20 AM–04:43:45 AM (2 min); 617linked Dec 27 04:43:52 AM–04:44:00 AM (2 min).
+- 617pins Dec 27 04:44:00 AM–04:44:02 AM (1 min); 617rereadO Dec 27 04:44:22 AM–04:44:26 AM (1 min); 617rereadP Dec 27 04:45:55 AM–04:45:59 AM (1 min); 617draftA Dec 27 04:46:05 AM–04:46:07 AM (1 min).
+- 617draftCheck Dec 27 04:46:45 AM–04:46:47 AM (1 min); 617markStatus Dec 27 04:46:50 AM–04:46:52 AM (1 min).
+- MEASURED: No renderer or long job outstanding at the tick. Check out/work/jobs617.log for the subsequent record checks, commit and push. The wake-up stays enabled.
 
 - Dec 27, job 616, Mountain Time. MEASURED: 70 timed starts through 616markStatus. Paired by ID in jobs616.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,102,040 KiB. Exit 0 unless shown. The clock and any graphics jobs are checked separately.
 - 616rules Dec 27 03:52:07 AM–03:52:11 AM (1 min); 616prior Dec 27 03:52:11 AM–03:52:23 AM (2 min), exit 1; 616priorB Dec 27 03:52:40 AM–03:52:52 AM (2 min); 616rereadA Dec 27 03:52:53 AM–03:52:57 AM (1 min).
@@ -419,6 +465,8 @@ MEASURED: Job 613 closed. Its start and exit times are in volume two at lines 10
 
 ## Running agents
 
+- Dec 27, job 617. MEASURED: lead only, no helpers or model changes.
+
 - Dec 27, job 616. MEASURED: lead only, no helpers or model changes.
 
 - Dec 27, job 615. MEASURED: lead only, no helpers or model changes.
@@ -440,6 +488,12 @@ none
 
 ## QA results
 
+- Dec 27, job 617. MEASURED: [40 title replays](mail/lead-1235-grille.md#repeat-the-check), 20 per hand, 528,814 steps and 270,910 pose samples. 18 catches. Of the 18 reaching the next alert, ten left cover, four remained hidden and four never got in. Four shorter observations. Joined results 947c0aa7486815fbc1f85f718ddd103aa4d2ecb252a7c4d7f9208e3394bbceba.
+- MEASURED: [27.8 m to cover](mail/lead-1235-grille.md#the-route). The first Workshop run and walk ended at 8550 and 8730. Sprinting the entire east leg led to a catch getting in at 9690. Sneaking throughout or only slowing for the last five metres of the east leg let the guard hide. Both routes began quietly at the panel. The 199 mm pull and 149 mm push failed. New grips with 201 mm and 151 mm travel worked.
+- MEASURED: [Matching footsteps](mail/lead-1235-grille.md#one-step-at-the-handle). Pull at 9900, entry heard at 9975 from exactly 2.50 m, caught at 9990. Pull at 9901, entry at 9990 from 2.89 m, not heard. That guard saw the J6 notice at 17116 and was free at 17326. These are sound path distances, not straight-line separation.
+- MEASURED: [The patrol](mail/lead-1235-grille.md#what-the-guard-can-see). 404 distances, 140 stereo pairs, repeat matched. At 11995 the Listener was 0.800076 m from the hidden guard and entirely blocked. First visible ears at 11999 and head at 12019 with either grip. No otherwise visible head pixels lost to the grip. Scan eaa9d7761dd98b71e5329099eca7b8bd60e2b66f534ff461ee07a77ce780087e.
+- MEASURED: monitored exceptions through the tick: 617textPack (1), 617routesA (1), 617routesB (1), 617passBoth (1), 617joined (1). Corrected the storage job label, separated tracked head yaw from the stick turn, sampled every step near the minimum, distinguished the left exit grip from the mask behind it and checked sheet layout separately from input chronology. Repeated the affected checks. No change to the installed game.
+
 - Dec 27, job 616. MEASURED: [52 replays from the title](mail/lead-1234-thaw.md#repeat-the-check), 26 per free hand. 376,986 steps, 198,706 pose samples, 24 catches, 20 repairs, eight deliberately incomplete tests. Both hands matched for movement, pursuit, door crossings, tablet, repair credit and result. The earlier Workshop exit and west walk checks still passed with their original settings.
 - MEASURED: [The guard left the coats](mail/lead-1234-thaw.md#leaving-the-coats) with a 151 mm slide but not 149 mm or an open hand. The immediate sprint and sneak both ended in a catch. With an extra 16 s hidden, the quiet route and the sprint at the turn covered 55.45 m each and fixed J3 at steps 8700 and 8040. The closest pass was 3.317663 m. Three metres before the turn, the sprint drew the Listener and the guard was caught during Reset.
 - MEASURED: [The dial](mail/lead-1234-thaw.md#reset-and-the-dial) could be released and taken again at four seconds of work. The still wrist stopped at 3.25 s and an open hand at 3 s. The right glove obscured none of the signal in either eye at three poses. At mid-turn it obscured 101 and 91 pixels of the dial. Combined SHA-256 17661002d8e15c221784bd05d5dbc504c6b7b8b5afc48762787c5c2712ca5a0b.
@@ -459,6 +513,8 @@ none
 - MEASURED: monitored exceptions through the tick: 613release (1), 613bendDrop (1), 613betweenLeft (1), 613returnFit (1). Spring checks caught a forced return at 443, then a 9.618 mm gap before the first grip. Measured inward palm travel and cuff taper in the same basis instead of snapping shut. The second model load encountered two cached glove assets. Reused the checked pair across the three finger tests.
 
 ## Failed QA items
+
+- Dec 27, job 617. MEASURED: [At the opening](mail/lead-1235-grille.md#what-the-guard-can-see) both eyes missed the closest pass. After the failed pull the patrol passed within 0.028086 m in plan without a catch. Without a recent sound, proximity alone cannot trigger this catch. This is not evidence the guard hid. UNKNOWN: readability at night, physical headset comfort and speed, hosted revision.
 
 - Dec 27, job 616. MEASURED: [Near the corner](mail/lead-1234-thaw.md#a-catch-between-two-escapes) only the middle of three close starts produced a hunt. A single safe boundary is not supported. The two left fingertip contacts after Reset credited no dial work. UNKNOWN: readability in night lighting, physical comfort, device performance and hosted revision.
 
@@ -480,7 +536,11 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 
 - Dec 27, 4:16:24 AM MT, status 526. MEASURED: When the guard sprinted from the Lobby arch, the Listener caught up in the Great Hall. Starting three metres before the Workshop turn got the guard one second into Reset before the catch. Starting at the turn let either hand clear the alarm at 2:14, eleven seconds faster than sneaking all the way. Attached 1696–1699, stereo depth and route plans. No game change. Preview 06 unchanged. Deferred court still and six-second clip. Phase 2 at 16/17: signed-out Quest address, three pictures and instructions due. Then room stills, creature sheets and catches, full night and capture, audio clips, trailer review, two cuts, portfolio and review page. Quality paused at 3.038/36 h, 32.962 left, Sculpture court 4/10. ElevenLabs 0/0. Finish estimate UNKNOWN. No decision. The build keeps running.
 
+- Dec 27, 4:46:50 AM MT, status 527. MEASURED: The guard sprinted down the Service corridor, sneaked the last five metres and hid in the Riser cupboard. In two other runs with identical footsteps, delaying the pull by 1/60 of a second changed the outcome. The Listener heard the earlier entry and caught the guard inside. It missed the later entry, and the guard got out after the Armour hall alert. Attached 1700–1703, stereo depth. No game change. Preview 06 unchanged. Deferred court still and six-second clip. Phase 2 at 16/17: signed-out Quest address, three pictures and instructions due. Then room stills, creature sheets and catches, full night and capture, audio clips, trailer review, two cuts, portfolio and review page. Quality paused at 3.038/36 h, 32.962 left, Sculpture court 4/10. ElevenLabs 0/0. Finish estimate UNKNOWN. No decision. The build keeps running.
+
 ## Push log
+
+- Dec 27, job 617. MEASURED: parent d8311f29c249f898928b3d109034bd5e82eea7ce, [installed R728 game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/5212caaafd7d9f9ffb2fda697c576a204404ab96) unchanged. Records 558 on build only. Verify rec558.pushed against GitHub before advancing. No new release.
 
 - Dec 27, job 616. MEASURED: parent 2f3baee87c34823da53259f9106a4533ecb4ba98, [installed R728 game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/5212caaafd7d9f9ffb2fda697c576a204404ab96) unchanged. Records 557 on build only. Verify rec557.pushed against GitHub before advancing. No new release.
 
@@ -515,3 +575,9 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 - Keep ready615.qa e084d5106579909cf982f20a9d7a7aaf24c3f025bd875cce4532978370f04b45, rec556.*, jobs615.log, checks615-* including pushB, plates525/record.json, signed525.json.gz and the earlier seals, readers and commands in the previous handoff. Verify 586–615 with node out/work/legacy616.mjs. Its names option lists 628 direct paths from 615. Keep both history volumes intact. Use Git at the corresponding revision for prior guides, shared scripts, reports and pictures.
 - MEASURED: preserve the prior sprint pair, Stock before Open, earlier dictionaries, turnkey568, catchplate567, accepted575.pushed, trial575.*, frozen575, live575, all seals, preview467.json, unrelated JSONs and approved pictures. Reserve 2,101,248 KiB. Browser only above 2,117,696 KiB and XR only above 2,125,824 KiB plus output. No refused GPU retries, personal rendering, paid calls or unapproved Runpod.
 - Next: [R770](mail/lead-1234-thaw.md#the-next-run). R770: check space, branch, prior seals and approved references first. Above 2,125,824 KiB free plus output, compare the installed and wider sarcophagus lids in lit VR with both recorded grips. Check both eyes with and without the Listener at first ear, head, foreleg, last light and black. Preserve the lower instruction, free gaze, three endings, VR exit and Night 2. Otherwise continue the seed 19 Workshop sprint from the title. Verify the same green light and tablet before moving on. Get the guard from the panel to cover or the next actual fault. Compare sprinting with sneaking, a voluntary look back with looking ahead, and a short pull with a fresh grip in each hand. Record the chase and the escape if they happen. Do not move patrols, change hearing, add a camera cut or teleport. Keep the [installed instruction](mail/lead-1193-sill.md#what-the-player-gets), [three endings](mail/lead-1192-ledge.md#the-three-routes) and [cloud rules](addenda/03-cloud-only.md). Keep building.
+
+- Dec 27, job 617, lead 1235, status 527. First monitored start Dec 27, 4:20:57 AM MT. Tick 4:46:50 AM MT. MEASURED: approved 23/23, re-read through 4604. [R770, the Riser cupboard](mail/lead-1235-grille.md) completed as a playable route check. The guard sprinted down the Service corridor, sneaked the last five metres and hid in the Riser cupboard. In two other runs with identical footsteps, delaying the pull by 1/60 of a second changed the outcome. The Listener heard the earlier entry and caught the guard inside. It missed the later entry, and the guard got out after the Armour hall alert. No new direction, decision, phase end or pause.
+- Next job 618, lead 1236, records 559, status 528, first free picture 1704. Check approvals, addenda, GitHub, locks and disk first. 74 starts through 617markStatus plus closeouts. Keep out/work/ready617.qa 67d01dae7356cf436e499b56c37a17da2be4380fe0c5ce8d115b211c60c7f3d8, jobs617.log, rec558.base, rec558.tree, rec558.paths, rec558.pushed, checks617-*, rules617.mjs, audit617.mjs, link617.mjs, plates527/record.json 7a1f1b33bb8eff9f3ed78d1371446b542567b48c48d31b777cb20fe4f02db2f4, signed527.json.gz ee7f9c41adc0257cf79ae2e1a2fb7d32541879b3d0d25209c462cd3cf6315e85, priorView617.json.gz d18587c32adb20fc99dd299e532b56ade9349eedb6af39fd19e9b9f3eada3bd9, ledger617.xz 4a7364e6cb6126515a75bdf767f4123e39a9f6325db214ba0cfcb2894787df22, deltas617.json 07b9db518f0328880d403613d66be4d68a99d41720a00ad08ed77b65a250d40b and their readers.
+- Keep ready616.qa 9fb7d060d131af6485e7811cc467b5818da74576a448e3816039078c4c36070e, rec557.*, jobs616.log, checks616-* including push, plates526/record.json, signed526.json.gz, attic616.xz, other archives, readers and older receipts. Verify 586–616 with node out/work/legacy617.mjs. Its names option lists 651 direct paths from 616. Keep both history volumes. Use Git at the matching revision for earlier guides, shared scripts, reports and pictures.
+- MEASURED: preserve Stock before Open, earlier dictionaries, turnkey568, catchplate567, accepted575.pushed, trial575.*, frozen575, live575, all seals, preview467.json, unrelated JSONs and approved pictures. Reserve 2,101,248 KiB. Browser only above 2,117,696 KiB and XR only above 2,125,824 KiB plus output. No refused GPU retries, personal rendering, paid calls or unapproved Runpod.
+- Next: [R771](mail/lead-1235-grille.md#the-next-run). R771: check space, branch, prior seals and approved references first. Above 2,125,824 KiB free plus output, compare the installed and wider sarcophagus lids in lit VR with both recorded grips. Check both eyes with and without the Listener at first ear, head, foreleg, last light and black. Preserve the lower instruction, free gaze, three endings, VR exit and Night 2. Otherwise follow the seed 19 guard from the title through the Workshop repair and the five-metre approach to H10. Keep the real J6 alert at 17115 and the exit at 17326. Get to the Armour hall motion sensor using smooth sticks. Compare a sprint and a quiet approach, with voluntary looks back. Try the actual keypad with either hand, a shallow press and a fresh press. Check the signal and tablet or record where the chase interrupts the job. Keep the cupboard sightline and near pass open. No patrol edits, new hearing rules, forced camera turns or teleporting. Retain the [installed instruction](mail/lead-1193-sill.md#what-the-player-gets), [three endings](mail/lead-1192-ledge.md#the-three-routes) and [cloud rules](addenda/03-cloud-only.md). Keep building.
