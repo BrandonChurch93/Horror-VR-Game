@@ -13830,3 +13830,13 @@ Use the [doorway test](kit/mail/lead-1244-jamb.md#repeat-the-test) on seed 19 wi
 3. Try a near miss and a clear throw. Repeat at the south post and with the other hand. Check both release positions rather than reflecting the first throw. Test the sloping edge as well as the flat face and the inside return.
 4. Keep the locker shut. Follow each ending to the report, checking the time and all three repairs. If caught before the one-second view from cover, check the fade only through the last playable view. Release the trigger and press it again to start Night 2.
 5. Repeat the high throw and the four earlier control throws. Compare the flight, the single floor crash when the guard is still alive, the locker entry and the ending with the recorded runs. Treat a missed contact, a false bounce or an exhausted collision limit as a failed test.
+
+## Watching the Listener from the office locker
+
+Use the [installed long and short throws](kit/mail/lead-1242-clink.md) on seed 19 with the left hand. The [two-eye check](kit/mail/lead-1245-louvre.md#repeat-the-test) uses controller input, not a free camera. It checks geometry, not whether the player can recognise the stand-in under the museum lights.
+
+1. Fix the three faults, throw the mugs through the office doorway and get into the middle locker. Put the tablet down, leave the flashlight off and hold the sticks still. Keep the exit grip in view.
+2. Watch at the original height and angle. Follow the ears on the approach, the empty slot when the search starts, the return at the lower edge and the turn back to patrol. Wait for the chain to drop and check the night report.
+3. Replay with the same controls until inside. Look down 28 degrees from horizontal without leaning. Then repeat with the same downward look and an 18 cm forward lean, first at the original height, then 16 cm higher. These are separate simulated movements, not instructions to force or track a player’s view.
+4. Compare both eyes on the same steps. Separate the clear opening, partial fade and opaque surround. Check the glove, flashlight, grip and the front of the actual steel door separately. Count the head independently of ears or body. Do not widen the view through a solid panel.
+5. Throw short instead. Check that the Listener catches the guard inside, that the head appears in both eyes during the lunge and that the cut to black leads to the loss report. Check a fresh Night 2 after either ending.
