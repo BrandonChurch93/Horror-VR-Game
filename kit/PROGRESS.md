@@ -51,6 +51,8 @@ At the repo root: `xz -dc kit/HISTORY-through-523.md.xz | less`. The same Markdo
 
 - Dec 27, 11:51:28 AM MT, status 537, job 627. MEASURED: [R780, the office locker blind spot](mail/lead-1245-louvre.md). At the start of the search, the Listener disappeared from both eyes for a third of a second at rest. Looking down alone did not help. Leaning forward kept part of the body in view. Even with a higher viewpoint, the head disappeared at the closest pass. All four long throws ended at dawn. The short throw ended in a catch inside the locker at 5:53 AM. This was an installed-game replay with simulated input and stereo depth. No change to the game, decision, phase end, review stop or pause. The build keeps running.
 
+- Dec 27, 12:39:50 PM MT, status 538, job 628. MEASURED: [R781, the last sprint](mail/lead-1246-evensong.md). Moving the sprint click from step 43080 to 43081 delayed the Listener’s hunt by a quarter second. The earlier click got the guard caught at 5:59 AM. The later click let the guard survive to 6 AM with all three faults fixed. Both gloves gave the same result. Local game and compressed package checks passed. The saved preview is older. No upload, installed change, new decision, phase end, review or quality stop. The build keeps running.
+
 ## Latest pictures
 
 - Dec 27, job 613. MEASURED: [1686–1688](mail/lead-1231-gimbal.md#pictures). Nine inspection views under a work light. The old swivel and new joint at the same tilted squeeze and release, then a landing, second grip and lift. Inspected in full before sending, checked every decoded pixel after sharing and reconstructed the delivered bytes. Not museum lighting, a headset test or a speed measurement.
@@ -130,6 +132,11 @@ At the repo root: `xz -dc kit/HISTORY-through-523.md.xz | less`. The same Markdo
 - Dec 27, job 627. MEASURED: [Horror VR Game - 1730 - The Listener at the start of the search from three head positions in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201730%20-%20The%20Listener%20at%20the%20start%20of%20the%20search%20from%20three%20head%20positions%20in%20stereo%20depth%20-%201280x2100.jpg). 263,064 bytes. SHA-256 c9efd4283ad736b99ebdaefbf45c092c9e1bea95724985d1a2c15500f120024f.
 - Dec 27, job 627. MEASURED: [Horror VR Game - 1731 - The Listener returning to view and a separate catch inside the locker in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201731%20-%20The%20Listener%20returning%20to%20view%20and%20a%20separate%20catch%20inside%20the%20locker%20in%20stereo%20depth%20-%201280x2100.jpg). 243,672 bytes. SHA-256 5acc4401091414aebb7b0acb15c82f365c0e2e25c889a360e84f3560419fd433.
 
+- Dec 27, job 628. MEASURED: [1732 to 1734](mail/lead-1246-evensong.md#pictures) show the locker push, the early sprint into a catch and the later run to dawn. Stereo depth, not game lighting or headset footage. Inspected all three JPGs in full before sending. Recreated the originals byte for byte and matched the shared copies by decoded pixels. [Preview 06](mail/lead-991-night.md#preview-06) unchanged, 26 seconds, silent, flashes at 13–14.5 s.
+- Dec 27, job 628. MEASURED: [Horror VR Game - 1732 - Pushing out of the office locker and starting the sprint in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201732%20-%20Pushing%20out%20of%20the%20office%20locker%20and%20starting%20the%20sprint%20in%20stereo%20depth%20-%201280x2100.jpg). 239,274 bytes. SHA-256 8cf8f16ea591c4e90a579df45e4dbb966c3a1ea3ae24abeda00f6ebefb4afe24.
+- Dec 27, job 628. MEASURED: [Horror VR Game - 1733 - Early sprint click and the Listener catch in the Lobby in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201733%20-%20Early%20sprint%20click%20and%20the%20Listener%20catch%20in%20the%20Lobby%20in%20stereo%20depth%20-%201280x2100.jpg). 243,373 bytes. SHA-256 5de10cda1b5006376e9f6c7f5bd52779dbdb03ae4e750732c27c99143171f0ad.
+- Dec 27, job 628. MEASURED: [Horror VR Game - 1734 - Sprinting one step later and the chain falling at dawn in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201734%20-%20Sprinting%20one%20step%20later%20and%20the%20chain%20falling%20at%20dawn%20in%20stereo%20depth%20-%201280x2100.jpg). 143,480 bytes. SHA-256 52a1e7d03da7d2eaca2412fcd75e77058cd8e7a6243614cbf5adc703871a2444.
+
 ## Clock
 
 - Dec 27, 2:38:06 AM MT, status 523. MEASURED: 3.038 of 36 quality hours used, 32.962 left. Quality paused until the rough game is playable throughout. Project score 4/10, Sculpture court, the only score among 30 units. STATED: minimum 7, aim 9.
@@ -161,6 +168,8 @@ At the repo root: `xz -dc kit/HISTORY-through-523.md.xz | less`. The same Markdo
 - Dec 27, 11:16:53 AM MT, status 536. MEASURED: quality paused at 3.038 of 36 hours, 32.962 left. Sculpture court 4/10 is the lowest and only scored unit of 30. STATED: minimum 7, aim 9. Finish the rough game before quality.
 
 - Dec 27, 11:51:28 AM MT, status 537. MEASURED: quality paused at 3.038 of 36 hours, 32.962 left. Sculpture court is the lowest and only scored unit of 30 at 4/10. STATED: minimum 7, aim 9. Finish the rough game before quality.
+
+- Dec 27, 12:39:50 PM MT, status 538. MEASURED: quality paused at 3.038 of 36 hours, 32.962 left. Sculpture court is the lowest and only scored unit of 30 at 4/10. STATED: minimum 7, aim 9. Finish the rough game before quality.
 
 ## Phases
 
@@ -205,6 +214,8 @@ Dec 27, job 625. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisiona
 Dec 27, job 626. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 pending verified signed-out Quest access. Rough Phase 5: [doorpost impacts and the locker escape](mail/lead-1244-jamb.md#the-two-throws). No phase completed.
 
 Dec 27, job 627. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 until signed-out Quest access is verified. Rough Phase 5: [watching the Listener from inside the locker](mail/lead-1245-louvre.md#following-the-pass). No phase completed.
+
+Dec 27, job 628. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17. The [new local game and compressed preview](mail/lead-1246-evensong.md#game-only-packages) match. Signed-out Quest access still UNKNOWN. Rough Phase 5: [hand exit, sprint and both reports](mail/lead-1246-evensong.md#one-click-two-endings). No phase completed.
 
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
@@ -297,6 +308,8 @@ none yet
 
 ## Sound
 
+- Dec 27, job 628. MEASURED: [Listener hearing](mail/lead-1246-evensong.md#one-click-two-endings) changed at the 43080 rule check, not at 43065 or 43095. The later click postponed the hunt 15 movement steps. No audio generated or mixed. ElevenLabs 0 calls, 0 credits of 0.
+
 - Dec 27, job 627. MEASURED: [The long throw](mail/lead-1245-louvre.md#following-the-pass) drew the Listener to the crash on 41865. It reached the locker 3.5 seconds after entry noise. On the short throw it arrived after two seconds and caught the guard inside. Tested rule events, not audibility or a mix. No sound generation. ElevenLabs 0 of 0. STATED: no calls until Brandon gives a number in his own words.
 
 - Dec 27, job 626. MEASURED: [Direct hits and glancing throws](mail/lead-1244-jamb.md#the-two-throws) gave one floor crash on 41835 and a locker noise on 42225. No extra noise from the post. Rule events, not an audio mix. Audibility UNKNOWN. No audio generation, ElevenLabs 0 of 0. STATED: no calls until Brandon gives a number in his own words.
@@ -328,6 +341,9 @@ none yet
 - Dec 27, job 613. MEASURED: replayed the existing clatter events. No new sounds, paid calls or credits. ElevenLabs 0 of 0. STATED: no generation before Brandon gives a number in his own words.
 
 ## Workspace record
+
+- Dec 27, job 628. MEASURED: approved 23/23. Initial gate passed on 8,142 tracked paths. GitHub, HEAD and origin/build agreed on ab30047a012fa654661d5084928ac4ddff3e5e6d. Lowest monitored free space through the tick 2,101,540 KiB. Delivered-picture check started at 2,105,276 KiB. No lit browser, headset, upload or film run.
+- MEASURED: ledger628.xz f688e5633fff05fa32f9721b9894ca4548c4dbb4d86102ace1fa37a2fa916c7c holds 95 closed records, 512 to 68 KiB allocated. priorView628.json.gz a1db91d459d195b36591016c0ae8abbbdb374acc22a0362c3e565ede05f3a03c maps three Git-backed pictures. trees628.json c74d36f74ba7ab0bdd252ce70886baf0122832274b209fc6ce3d2f71931e5d0e covers 14 verified Git objects. twins628.json.gz 7071eeb0bf1d905954ebc1e2556c130325770d155a382822279981dd8fa35617 maps 63 redundant test copies to retained identical files. Existing hard links, originals, other work, hooks, refs and split index preserved. Rechecked 586–627 with legacy628.mjs.
 
 - Dec 27, job 627. MEASURED: approved 23/23. Initial gate passed on 8,135 tracked paths. GitHub, HEAD and origin/build agreed on 2faff3f7676c1e6a3c58283a1211a1e88b39c73a. Lowest monitored free space through the tick 2,101,708 KiB. Delivered-image check started at 2,103,712 KiB. No lit browser, headset or film run.
 - MEASURED: ledger627.xz 807ca1559650fa69d23bd749882cabffc5dd142427c56c4f5275bf62cae3a634 holds 99 records, 592 to 72 KiB allocated. receipts627.xz a47cd12451f48ea1d81117a716306fab5f7f7a07304e188225e9797141d448a6 holds 31, 2,172 to 184 KiB. priorView627.json.gz 10ed9240754306ce1c6456abd2154b197124ce7991c64c7ea6f4cbda3d1f834d covers three Git blob readbacks. Verified 550 earlier test blobs. Checked seals 586–626. Of 980 entries in ready626.qa, six came from Git, 127 from archives and 847 from direct paths. Volume two a452c2030c36ba796718f4e275f3b66d356b2cf4595d09c1e8d8d28cfaf32112 matched its Git original.
@@ -387,6 +403,8 @@ none yet
 - MEASURED: ledger613.xz 096591ef00e8d35d75ab0b07eeac63c08ddf1ad2a422a2ba3c6546751851d55f holds 114 closed records. The ordered input digest stayed unchanged across that archive. Three earlier delivery copies checked back from Git, priorView613.json 2d051fcf6e2a0f48a8a77e51b2f59c7c70856b081ddc251216359b37543d276a. Verified 146 single-link files in paper613-past.xz 85cef45c9a4c477a77245620b16eca1268a5e97e427f03fd1834e78ae45e1f27 and 489 packed objects without changing refs, deltas613.json e41aa30bbb5e8a883e3e21b359671c324f7755dc0afc16c7b01b494c975acc34. Before editing, verified 709 earlier entries: 585 direct, 114 archived and 10 from Git. After editing, all 709 verified again: 579 direct, 114 archived and 16 from Git. The second check takes all six swivel scripts from their original revision.
 
 ## Tool record
+
+- Dec 27, job 628. MEASURED: [Node 20.20.2, Touch replay, stereo depth, local HTTP and Web API unpack](mail/lead-1246-evensong.md#repeat-the-test). A 60 Hz simulation is not headset performance. Keep the managed GPU refusal and [cloud-only instruction](addenda/03-cloud-only.md). No retry, personal rendering, Runpod job or external release.
 
 - Dec 27, job 627. MEASURED: [Node 20.20.2 replay, stereo depth and door geometry](mail/lead-1245-louvre.md#repeat-the-test). The 60 Hz movement clock and four rule updates per second are simulation settings, not headset performance. Preserve the managed GPU refusal and [cloud-only instruction](addenda/03-cloud-only.md). No retry, personal render, Runpod job or new release.
 
@@ -448,6 +466,8 @@ Not locked yet. MEASURED: the Sculpture court stands at 4 of 10. STATED: the who
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 27, job 628. MEASURED: [Use only the matched clicks](mail/lead-1246-evensong.md#other-routes). An earlier comparison also shifted the turn. No enemy or camera changes. Classify the ending by the report, not the final step: two catches and a win all stopped at 43186. Rehearse the current package in memory instead of overwriting the saved preview or publishing.
 
 - Dec 27, job 627. MEASURED: [Why the view stayed unchanged](mail/lead-1245-louvre.md#what-blocked-the-view). At rest on 42496 all 8,937 / 8,871 otherwise unobstructed head samples crossed steel. Moving the exit grip would recover zero. Do not lower the mask through solid metal, artificially lift the Listener or force a player's head to move. A wider opening would require a change to the actual locker front.
 
@@ -542,6 +562,8 @@ none
 
 ## Open items
 
+- Dec 27, job 628. MEASURED: [R782](mail/lead-1246-evensong.md#the-next-run). Keep public Quest verification, the lit sarcophagus comparison, Listener visibility, the locker blind spot, the lock landing and earlier findings open. With insufficient space for lit checks, test an active glance back on the same sprint using only real controls. No forced head turn or enemy change.
+
 - Dec 27, job 627. MEASURED: [R781](mail/lead-1245-louvre.md#the-next-run). Verify the game-only address and installed build separately. Compare the two sarcophagus lids under game lighting when there is space. Otherwise follow the hand exit and the run from the locker toward the front doors. Keep open the other gaps in the search, recognition, the doorway contact issue, recorder warning, lock landing, grip and sightline checks. Neither the doorway trial nor a locker change is installed.
 
 - Dec 27, job 626. MEASURED: [R780](mail/lead-1244-jamb.md#the-next-run). Lit sarcophagus views when space permits, otherwise the missing Listener in the office locker search on 42496. Still open: installed wall penetration, warning by the recorder, window recognition, lock, grip and sightline findings, including the cupboard, keypad, H11, tray, folding shelf and tent. Verify signed-out Quest access.
@@ -599,6 +621,28 @@ STATED: No new decision needed to continue the rough build. Zero credit allowanc
 The original outstanding issues, recommendations and answers are in volume two, lines 10098–10157. Keep the creature mesh and picture set questions open, the provisional darkness level and the separate film review. No paid calls, freeze or final render.
 
 ## Running jobs
+
+- Dec 27, job 628, Mountain Time. MEASURED: 74 timed starts through 628markStatus. Paired by ID in jobs628.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,101,540 KiB. Exit 0 unless shown. The clock and any graphics jobs are checked separately.
+- 628rules Dec 27 12:06:43 PM–12:06:45 PM (1 min); 628prior Dec 27 12:06:45 PM–12:07:00 PM (2 min); 628planShelf Dec 27 12:07:05 PM–12:07:07 PM (1 min); 628archivedRules Dec 27 12:07:09 PM–12:07:11 PM (1 min).
+- 628storeLedger Dec 27 12:07:11 PM–12:07:13 PM (1 min); 628checkedRules Dec 27 12:07:13 PM–12:07:16 PM (1 min); 628verifyShelf Dec 27 12:07:27 PM–12:07:29 PM (1 min); 628viewPlan Dec 27 12:07:30 PM–12:07:32 PM (1 min).
+- 628viewStore Dec 27 12:07:35 PM–12:07:39 PM (1 min); 628viewCheck Dec 27 12:07:40 PM–12:07:42 PM (1 min); 628history Dec 27 12:07:42 PM–12:07:52 PM (2 min); 628resume Dec 27 12:07:55 PM–12:07:57 PM (1 min).
+- 628treesPlan Dec 27 12:08:38 PM–12:08:41 PM (1 min); 628treesStore Dec 27 12:08:44 PM–12:08:46 PM (1 min); 628treesCheck Dec 27 12:08:47 PM–12:08:49 PM (1 min); 628dedup Dec 27 12:08:54 PM–12:10:38 PM (1 min).
+- 628resumeB Dec 27 12:10:40 PM–12:10:42 PM (1 min); 628playLocal Dec 27 12:10:45 PM–12:10:49 PM (1 min), exit 1; 628playStamp Dec 27 12:10:59 PM–12:11:03 PM (1 min); 628playDiff Dec 27 12:11:08 PM–12:11:12 PM (1 min).
+- 628survey Dec 27 12:11:17 PM–12:11:21 PM (1 min); 628surveyB Dec 27 12:11:26 PM–12:11:28 PM (1 min); 628sizes Dec 27 12:11:37 PM–12:11:39 PM (1 min); 628copies Dec 27 12:11:45 PM–12:11:47 PM (1 min).
+- 628unused Dec 27 12:11:52 PM–12:11:54 PM (1 min); 628sameSize Dec 27 12:12:10 PM–12:12:20 PM (1 min); 628resumeC Dec 27 12:12:52 PM–12:12:54 PM (1 min); 628path Dec 27 12:12:58 PM–12:15:20 PM (3 min).
+- 628resumeD Dec 27 12:15:21 PM–12:15:23 PM (1 min); 628twinPlan Dec 27 12:15:23 PM–12:15:25 PM (1 min); 628twinArchive Dec 27 12:15:29 PM–12:15:31 PM (1 min); 628twinRestore Dec 27 12:15:31 PM–12:15:33 PM (1 min).
+- 628watch Dec 27 12:15:33 PM–12:17:25 PM (3 min); 628resumeE Dec 27 12:17:27 PM–12:17:29 PM (1 min); 628escape Dec 27 12:17:29 PM–12:19:15 PM (3 min); 628resumeF Dec 27 12:19:17 PM–12:19:19 PM (1 min).
+- 628staging Dec 27 12:19:19 PM–12:19:23 PM (1 min); 628diagonal Dec 27 12:19:24 PM–12:21:05 PM (3 min); 628resumeG Dec 27 12:21:07 PM–12:21:09 PM (1 min); 628spacing Dec 27 12:21:12 PM–12:21:53 PM (2 min).
+- 628timing Dec 27 12:21:57 PM–12:23:43 PM (3 min); 628resumeH Dec 27 12:23:43 PM–12:23:45 PM (1 min); 628paceA Dec 27 12:23:46 PM–12:24:57 PM (2 min); 628paceB Dec 27 12:24:57 PM–12:26:43 PM (3 min).
+- 628resumeI Dec 27 12:26:43 PM–12:26:45 PM (1 min); 628mirror Dec 27 12:26:48 PM–12:28:03 PM (2 min); 628switches Dec 27 12:28:04 PM–12:28:16 PM (1 min); 628matchedRight Dec 27 12:28:16 PM–12:29:37 PM (2 min).
+- 628resumeJ Dec 27 12:29:41 PM–12:29:43 PM (1 min); 628captions Dec 27 12:29:43 PM–12:29:49 PM (1 min); 628paintMake Dec 27 12:29:52 PM–12:31:27 PM (3 min); 628resumeK Dec 27 12:31:28 PM–12:31:30 PM (1 min).
+- 628paintRead Dec 27 12:31:34 PM–12:33:09 PM (3 min); 628resumeL Dec 27 12:33:12 PM–12:33:14 PM (1 min); 628joinedRows Dec 27 12:33:14 PM–12:33:26 PM (1 min); 628inspectJpg Dec 27 12:33:29 PM–12:33:35 PM (1 min).
+- 628copyJpg Dec 27 12:33:36 PM–12:33:42 PM (1 min); 628stageJpg Dec 27 12:33:42 PM–12:33:48 PM (1 min); 628sentJpg Dec 27 12:34:02 PM–12:34:08 PM (1 min); 628storeJpg Dec 27 12:34:09 PM–12:34:15 PM (1 min).
+- 628savedJpg Dec 27 12:34:15 PM–12:34:21 PM (1 min); 628delivered Dec 27 12:34:21 PM–12:35:55 PM (3 min); 628preview Dec 27 12:35:55 PM–12:35:57 PM (1 min); 628linked Dec 27 12:35:57 PM–12:36:07 PM (1 min).
+- 628resumeM Dec 27 12:36:07 PM–12:36:09 PM (1 min); 628packed Dec 27 12:36:31 PM–12:36:37 PM (1 min); 628unpack Dec 27 12:37:13 PM–12:37:29 PM (1 min); 628packedProof Dec 27 12:37:39 PM–12:37:43 PM (1 min).
+- 628resumeN Dec 27 12:38:17 PM–12:38:19 PM (1 min); 628finalRead Dec 27 12:39:16 PM–12:39:18 PM (1 min); 628pins Dec 27 12:39:21 PM–12:39:23 PM (1 min); 628draftProof Dec 27 12:39:27 PM–12:39:33 PM (1 min).
+- 628draftCheck Dec 27 12:39:43 PM–12:39:49 PM (1 min); 628markStatus Dec 27 12:39:49 PM–12:39:51 PM (1 min).
+- MEASURED: Monitored exceptions through the tick: 628playLocal (1). Preserve all attempts. The seal, record checks, commit and push have separate receipts in jobs628.log.
 
 - Dec 27, job 627, Mountain Time. MEASURED: 61 timed starts through 627markStatus. Paired by ID in jobs627.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,101,708 KiB. Exit 0 unless shown. The clock and any graphics jobs are checked separately.
 - 627rules Dec 27 11:21:11 AM–11:21:13 AM (1 min); 627prior Dec 27 11:21:13 AM–11:21:27 AM (2 min); 627ledgerPlan Dec 27 11:21:28 AM–11:21:30 AM (1 min); 627resume Dec 27 11:21:49 AM–11:21:52 AM (1 min).
@@ -894,6 +938,8 @@ MEASURED: Job 613 closed. Its start and exit times are in volume two at lines 10
 
 ## Running agents
 
+- Dec 27, job 628. MEASURED: lead only. No helpers or model changes.
+
 - Dec 27, job 627. MEASURED: lead only. No helpers or model changes.
 
 - Dec 27, job 626. MEASURED: lead only. No helpers or model changes.
@@ -936,6 +982,10 @@ MEASURED: Job 613 closed. Its start and exit times are in volume two at lines 10
 none
 
 ## QA results
+
+- Dec 27, job 628. MEASURED: [Same route with each hand](mail/lead-1246-evensong.md#one-click-two-endings). The click at 43080 led to contact after 5.60 m. Clicking at 43081 led to dawn after 8.55 m, 0.521101 m short of the planned stop. Both crossed on 43132, changed direction on 43133 and had three repairs. Three hidden controls and two quieter routes survived. Two search exits and a patrol exit ended in catches. Common Night 2 a04c99f6613d67bc8dc2f13efbaffcd1bd062e6782f3cbf004598b453b89ffc8.
+- MEASURED: [Stereo checks](mail/lead-1246-evensong.md#pictures) at 15 moments, nine illustrated. Head absent in both eyes at the early doorway crossing, present at 0.4 and 1 s into the catch. Evidence fbd976fd857232bf606e7bf7841c97eb71210905550826e276b472464a38c211. Eye records abcf1aea9ea3272a5db96815be9cb52237e8f98d2aef0dbfc0e81ec1b8410ae5. Illustrated rows 2beb282b08677904d852514751437f8da62710a5e280550d72eb7e994d02b01b. Combined check 7ed655a0ae152e69f53c40bd10aad637fd14117fc065a1d985c5ceb9e3a85388. Final picture record 919783eee072134e3e5c6936977374510b26cf0cfd9275d2c6391fc6a0058dee.
+- MEASURED: [Local packages](mail/lead-1246-evensong.md#game-only-packages). Normal game 135 files, 14 rooms and 40 props. Compressed preview 137 files with 104 packed entries. Verified on the root and encoded portfolio subfolder. All 104 unpacked byte for byte on each. Manifest 472abefd4dfd42fbf43f869d8097f27cd56570f36ef40b4940b1a8a1546814a0. Preview 2826b98446c3ba6884f5990c7cacd1b37d2927fef4c069737ec9737538c85592. Decoded 22cae41b1837f78dcc6f19d92098e9a4efa31dd9abefc3d4af6108238a0d4d9d. Rejected missing mugs, swapped mugs and incorrect cover.
 
 - Dec 27, job 627. MEASURED: [Four matched seed 19 replays](mail/lead-1245-louvre.md#repeat-the-test) at rest, looking down, leaning forward and leaning higher. Same guard, Listener motion, rules and cues. All reached dawn on 43186. The short throw ended at 42376 with the Listener inside the locker and all three repairs done. Both reports led to the same fresh Night 2. Inputs 187d0f60846758863c8ab26667cf9840951cb7cf24e81c73662de806781b4532. Actor matrices ea1a6b9eda4ad33416b5a0a26ac4d7edb4f2c814fb58f3c71ec40ab42a478dfe. Rules 710f5f7a643eb01a0cd09a52f6c4ac3c1718d537f7a746dcdbd7bce623d4d9bf. Night 2 a04c99f6613d67bc8dc2f13efbaffcd1bd062e6782f3cbf004598b453b89ffc8.
 - MEASURED: 3,480 paired steps at 160 × 160 and 28 paired checks at 640 × 640 against full scene depth. From 42494 through 42513 neither eye saw the Listener at rest or looking down in place. The two forward views retained some samples during that gap. The closest pass on 42511 still hid the head. Combined scan 9c7874e4714a1d12dde3284fa77b39d80ded77f706c516aca7e88552aa6ada5b. Checked rows 3791f5d1a7803af0846b474cb6517ff322b81bef65556cf31a1a1f6159a0db7e.
@@ -1013,6 +1063,9 @@ none
 
 ## Failed QA items
 
+- Dec 27, job 628. MEASURED: [Saved local copy](mail/lead-1246-evensong.md#game-only-packages) 4007b9c295ee493dbe0953583598b8f18252d901a0a5d1dd7c1a7d636df1a10a matched its own stamp, not the installed game. Five missing prop files and three outdated Storage files. The initial inventory reader expected paths relative to the page instead of the JS module. Corrected and checked both revisions. Current hosted bytes UNKNOWN.
+- Dec 27, job 628. MEASURED: [The installed lock](mail/lead-1246-evensong.md#pictures) still clips through the floor. The 100.36 mm finding and isolated trial are in [R775](mail/lead-1240-keel.md#what-changed). Keep the lit comparison open. No runtime change.
+
 - Dec 27, job 627. MEASURED: [The one-third-second gap](mail/lead-1245-louvre.md#the-blind-spot) lies over the start of the search. Even the higher view at 42496 showed the head only at the fading edge. There are other gaps later. UNKNOWN: visibility under museum lighting, recognition, comfort of a lean, headset speed, hosted revision and signed-out access.
 - Dec 27, job 627. MEASURED: [Check corrections](mail/lead-1245-louvre.md#what-failed-during-the-checks). Fixed the inventory expression, retained the actual resting rotation, matched the Float32 height offset, accounted for signed zero, separated grip overlap from newly lost samples and tested viewing direction independently of eye position. No game change to pass a test.
 
@@ -1084,7 +1137,11 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 
 - Dec 27, 11:51:28 AM MT, status 537. MEASURED: At the start of the search, the Listener disappeared from both eyes for a third of a second at rest. Looking down alone did not help. Leaning forward kept part of the body in view. Even with a higher viewpoint, the head disappeared at the closest pass. All four long throws ended at dawn. The short throw ended in a catch inside the locker at 5:53 AM. Attached 1729 to 1731, stereo depth. Preview 06 unchanged. No installed change. Court comparison and six-second clip deferred. Signed-out Quest step pending at 16/17. Then room stills, creature sheets and catches, playable game and full-night capture, audio clips, trailer preview for review, both cuts, portfolio and review page. Quality paused at 3.038/36 h, 32.962 left, Sculpture court 4/10. ElevenLabs 0/0. Finish estimate UNKNOWN. No decision. The build keeps running.
 
+- Dec 27, 12:39:50 PM MT, status 538. MEASURED: Moving the sprint click from step 43080 to 43081 delayed the Listener’s hunt by a quarter second. The earlier click got the guard caught at 5:59 AM. The later click let the guard survive to 6 AM with all three faults fixed. Both gloves gave the same result. Attached 1732 to 1734, stereo depth. Preview 06 unchanged. No installed change. Court comparison and six-second clip deferred. Local game and compressed package pass, signed-out Quest step pending at 16/17. Then room stills, creature sheets and catches, playable game and full-night capture, audio clips, trailer preview for review, both cuts, portfolio and review page. Quality paused at 3.038/36 h, 32.962 left, Sculpture court 4/10. ElevenLabs 0/0. Finish estimate UNKNOWN. No decision. The build keeps running.
+
 ## Push log
+
+- Dec 27, job 628. MEASURED: parent ab30047a012fa654661d5084928ac4ddff3e5e6d, [installed R728 game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/5212caaafd7d9f9ffb2fda697c576a204404ab96) unchanged. Records 569 on build only. Check rec569.pushed and the push receipt for the new ID. No release.
 
 - Dec 27, job 627. MEASURED: parent 2faff3f7676c1e6a3c58283a1211a1e88b39c73a, [installed R728 game](https://github.com/BrandonChurch93/Horror-VR-Game/commit/5212caaafd7d9f9ffb2fda697c576a204404ab96) unchanged. Records 568 on build only. Check rec568.pushed and the push receipt for the new ID. No release.
 
@@ -1207,3 +1264,9 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 - Keep ready626.qa ce17ed9f7e8ab72249811b7669aecbc0cc8079416bd7423e96dd30bd6774c48c, rec567.*, jobs626.log, checks626-* including push, plates536/record.json, signed536.json.gz, priorView626.json.gz, ledger626.xz, oldTests626.json.gz, trees626.json, packs626.json, earlier archives and receipts. Verify 586–626 with node out/work/legacy627.mjs. Its names option lists 847 direct paths from 626. Preserve both history volumes. Check earlier guides, shared scripts, reports and pictures against their matching Git revisions.
 - MEASURED: preserve Stock before Open, earlier dictionaries, turnkey568, catchplate567, accepted575.pushed, trial575.*, frozen575, live575, all seals, preview467.json, unrelated JSONs and approved pictures. Reserve 2,101,248 KiB. Browser only above 2,117,696 KiB and XR only above 2,125,824 KiB plus output. No refused GPU retries, personal rendering, paid calls or unapproved Runpod.
 - Next: [R781](mail/lead-1245-louvre.md#the-next-run). R781: check approvals, remote, locks, prior receipts and free space first. Prioritise Phase 2 step 17: check the game-only playtest route and its contents against the installed game. Distinguish the existing private link from a verified signed-out address. Do not make a new public release. Preserve the reserve, original files, hard links and history. If space permits, run the outstanding lit sarcophagus test with each hand and lid. Otherwise extend the installed seed 19 escape: push out of H22 by hand during the search or after the patrol turn, then run for the front doors. Keep a quiet exit and the hidden win as controls. Follow the Listener and the chain to the report without steering the head or moving the enemy. No more isolated throw or stationary locker repeats. Retain the [installed instruction](mail/lead-1193-sill.md#what-the-player-gets), [three endings](mail/lead-1192-ledge.md#the-three-routes) and [cloud rules](addenda/03-cloud-only.md). Keep building.
+
+- Dec 27, job 628, lead 1246, status 538. First monitored start Dec 27, 12:06:43 PM MT. Tick 12:39:50 PM MT. MEASURED: approved 23/23, re-read through 4790. [R781](mail/lead-1246-evensong.md) finished as a local game package check and simulated controller sprint. Moving the sprint click from step 43080 to 43081 delayed the Listener’s hunt by a quarter second. The earlier click got the guard caught at 5:59 AM. The later click let the guard survive to 6 AM with all three faults fixed. Both gloves gave the same result. The private preview remains unchanged, signed-out HTTPS UNKNOWN. No new user direction. No phase end, decision, quality start, review stop or pause.
+- Next job 629, lead 1247, records 570, status 539, first free picture 1735. Check approvals, addenda, GitHub, locks and disk first. 74 starts through 628markStatus plus closeouts. Keep out/work/ready628.qa b491f3d6e2fbc862e11b8b37655ec0317d7530991f75a6e380331abdae904ae3, jobs628.log, rec569.base, rec569.tree, rec569.paths, rec569.pushed, checks628-*, rules628.mjs, link628.mjs, plates538/record.json 919783eee072134e3e5c6936977374510b26cf0cfd9275d2c6391fc6a0058dee, signed538.json.gz 9cb29ea8d497189df638eb63eb1453de475c29819761ea16e578a8db9af4b5a7, priorView628.json.gz a1db91d459d195b36591016c0ae8abbbdb374acc22a0362c3e565ede05f3a03c, ledger628.xz f688e5633fff05fa32f9721b9894ca4548c4dbb4d86102ace1fa37a2fa916c7c, trees628.json c74d36f74ba7ab0bdd252ce70886baf0122832274b209fc6ce3d2f71931e5d0e, twins628.json.gz 7071eeb0bf1d905954ebc1e2556c130325770d155a382822279981dd8fa35617, split index, pack records and readers.
+- Keep ready627.qa 42d8f872fe5645b8876edf9ea04a588732d3a085abc4734e0a8392027ef1ae4e, rec568.*, jobs627.log, checks627-* including push, plates537/record.json, signed537.json.gz, priorView627.json.gz, ledger627.xz, receipts627.xz and earlier archives. Verify 586–627 with node out/work/legacy628.mjs. Its names option lists 860 direct paths from 627. Use ledger628.mjs for archived paths. Preserve both history volumes. Check earlier guides, shared scripts, reports and pictures against their matching Git revisions.
+- MEASURED: preserve Stock before Open, earlier dictionaries, turnkey568, catchplate567, accepted575.pushed, trial575.*, frozen575, live575, all seals, preview467.json, unrelated JSONs and approved pictures. Reserve 2,101,248 KiB. Browser only above 2,117,696 KiB and XR only above 2,125,824 KiB plus output. No refused GPU retries, personal rendering, paid calls or unapproved Runpod.
+- Next: [R782](mail/lead-1246-evensong.md#the-next-run). R782: check approvals, remote, locks, free space and receipts. Keep the reserve, history, links and originals intact. Keep Phase 2 step 17 open until the authorised game-only HTTPS address works signed out. Never publish from this wake. Prioritise the lit sarcophagus comparison with both grips and lid paths if there is headroom. Otherwise make a playable look back during the office escape on seed 19. Use only the player’s own turn input and compensate with the movement stick. Compare the actual path, hearing, Listener in each eye and report with R781, including the losing route. No automatic camera turn, enemy adjustment or x-ray view. Do not repeat the stationary locker or throw tests on their own. Retain the [installed instruction](mail/lead-1193-sill.md#what-the-player-gets), [three endings](mail/lead-1192-ledge.md#the-three-routes) and [cloud rules](addenda/03-cloud-only.md). Keep building.

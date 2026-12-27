@@ -13840,3 +13840,13 @@ Use the [installed long and short throws](kit/mail/lead-1242-clink.md) on seed 1
 3. Replay with the same controls until inside. Look down 28 degrees from horizontal without leaning. Then repeat with the same downward look and an 18 cm forward lean, first at the original height, then 16 cm higher. These are separate simulated movements, not instructions to force or track a player’s view.
 4. Compare both eyes on the same steps. Separate the clear opening, partial fade and opaque surround. Check the glove, flashlight, grip and the front of the actual steel door separately. Count the head independently of ears or body. Do not widen the view through a solid panel.
 5. Throw short instead. Check that the Listener catches the guard inside, that the head appears in both eyes during the lunge and that the cut to black leads to the loss report. Check a fresh Night 2 after either ending.
+
+## Running for the front doors after the mug throw
+
+Use [seed 19 and the sprint pair](kit/mail/lead-1246-evensong.md#repeat-the-test). The numbers below name simulation samples for the automated check, not a reaction time the player needs to hit.
+
+1. Clear all three alerts, throw the office mugs into the Lobby and pull open the middle locker. Stay inside through the start of the search. Confirm that the view returns through the slot.
+2. Push out with the grip. At 149 mm the door should still hold. Push past 150 mm, release and start moving once free. Keep the tablet down. Sneak toward the middle of the doorway and click the left stick as you accelerate. Keep the stick tilted through the turn toward the front doors.
+3. Compare the matched runs. Only the click changes: 43080 or 43081. Both cross at 43132. The earlier click leads to the Listener catch; the later one leaves the guard running when dawn arrives. Repeat with the other glove. Check the actual report and all three repaired faults, not just the last step.
+4. Stay hidden instead, then try a short push and a push with an open hand. All three keep the guard inside. Compare an earlier exit during the search, a sprint after the patrol turn and the two quiet direct routes. Release the trigger before starting a fresh Night 2.
+5. Before a playtest, check both game-only package formats from the committed tree with `node tools/lib/playtest-stage.mjs --packed`. To test a saved preview, run `node tools/lib/playtest-inventory.mjs DIRECTORY HEAD --require-current`. A pass verifies local files, not the signed-out Quest address.
