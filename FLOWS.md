@@ -13773,3 +13773,12 @@ Continue the successful `watch` replay. Stay in cover until Camera 3 fails. Lowe
 2. Sprint through the Armour hall and Sculpture court to the Security office. Hold the recorder button without a grip or trigger. Compare facing the button with two voluntary looks to the right, 60° and 90°, both looking 6° further down. Keep the same footpath and fingertip. Check both eyes and how much repair time counted before the catch.
 3. Walk, sneak and try sprinting after 10 or 24 more seconds in cover. On the 24-second route, press Restart to 5 mm or 8 mm for eight seconds. On separate passes, lift off a quarter second early and try pressing again after a second.
 4. Compare the light and the tablet after release. Check the warning, current room and repair line on Camera 3. Switch once to Camera 4. Confirm a working feed was requested rather than relying on the selected number alone.
+
+## From Restart to dawn on seed 19
+
+Play from the title, not a saved state. Use the [return after 24 seconds](kit/mail/lead-1238-reboot.md#pressing-restart) and lower Camera 4. Keep the flashlight off. Run the [office locker routes](kit/mail/lead-1239-matins.md#the-office-locker) with each hand.
+
+1. Back away from the recorder, turn west, cross to the lockers and turn south. Try running, walking and sneaking. At the middle locker, pull 199 mm and release. Repeat with an open glove. Neither should start hiding. Use a fresh grip to pull past 200 mm. Miss the handle on purpose, move onto it still squeezing, then let go and grip again.
+2. Repeat after waiting another 110 seconds at the recorder. On the sprint, compare facing the locker with looking back while turning. Keep the same stick input. Check the Listener in both eyes before and during the catch. Repeat at a sneak and check whether the guard reaches the locker.
+3. Repeat both the early run and the late sneak with the shorter Restart press. At 5:58 AM, raise the tablet through the minute change. Check the selected number, actual feed request, repair line and outage warning. Do not treat a selected tile as a working camera.
+4. At dawn compare two and three completed repairs. Check the chain, lock height, report and title. After each outcome, wait without pressing anything, then pull the trigger once and check that the next night starts at the office.
