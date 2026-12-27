@@ -13564,3 +13564,13 @@ Use the [sideways throw replays](kit/mail/lead-1217-castoff.md#repeat-the-check)
 3. In the [chase replay](kit/mail/lead-1217-castoff.md#the-last-step), time the throw to land at 54.75 seconds while the Listener is on patrol. Turn, back up and stop. Try one more sneak step instead of stopping, then a sprint. Repeat with the swing delayed by one movement step.
 
 MEASURED: The later west throw put the Listener close enough to catch the guard on the extra step at 57.75 seconds. With the same step after the east throw it kept searching. Stopping avoided a catch through 68.75 seconds in both cases. These are outcomes for these controls, not a promise that stopping always works.
+
+## A diversion at the Workshop doors
+
+Start at the title with the [Workshop replay](kit/mail/lead-1218-tins.md#repeat-the-check). The playable build uses a tray of rods for the stack of paint tins. The test switches just that one object. Try the following with each glove, keeping the flashlight in the other hand.
+
+1. Reach down before squeezing. Check that the base stays on the floor until you lift your hand. Also try the recorded higher reach: the object jumps up to meet the glove. Neither reach fixes the handle poking through the palm.
+2. Swing toward the open doors. Release so the stack lands just past the west door, then turn back toward the hanging strips of the spray booth. Repeat the swing without letting go. At 61 seconds, look for [where the Listener goes](kit/mail/lead-1218-tins.md#pictures) on each run.
+3. Sneak toward the booth, push the stick to a walk for a quarter second, then ease back to a sneak. At the strips, press the trigger and slide the hand sideways. Try the same route at a sprint and then at a sneak the whole way.
+
+MEASURED: With the brief walk, the throw gave the guard enough time to hide. Holding on led to a catch at 62.75 seconds. Both sprints ended in a catch, while both uninterrupted sneaks reached cover. These outcomes apply to [this patrol and timing](kit/mail/lead-1218-tins.md#what-the-listener-hears), not every night.
