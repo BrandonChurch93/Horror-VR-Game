@@ -13791,3 +13791,12 @@ Use the [office locker route](#from-restart-to-dawn-on-seed-19) from the title w
 2. Finish Restart, repeat the same quiet return and watch the lock. At three repairs all nine links should descend with it, clear both panes and come to rest on the tiles. Check the bottom of the lock rather than its centre.
 3. Repeat the winning and losing dawns. Turn the headset aside as the chain would fall, glance down and look ahead. The game should not turn you back. Check both eyes against the same doors and the same words.
 4. Sprint from the repaired recorder instead. Try facing the locker and looking back. Neither Listener catch should cut to the front doors. In all four endings let the title settle, pull a fresh trigger and check the chain is back up for Night 2.
+
+## Watching the Listener through the office window
+
+Use [Restart to dawn](#from-restart-to-dawn-on-seed-19) on seed 19. Start at the title with each grip. Use the delayed return after a full Restart, with Camera 4 lowered and the flashlight off. The [timing and replay instructions](kit/mail/lead-1241-portent.md#repeat-the-check) distinguish a cue request from a sound a person can hear.
+
+1. Wait beside the recorder and sprint back one metre. Face the locker on the turn. Repeat looking over the right shoulder. Check the first glimpse in each eye, the start of the hunt and the catch, then repeat at a sneak.
+2. On the third Listener music entry after the repair, wait half a second. Push the movement stick partway left for three seconds. Stop at the window. Keep looking ahead on one run. On another, look 35 degrees right and return to centre before backing away. Do not steer toward the creature.
+3. Back up at the original time. Compare a single walking step with a single running step, then sneak. Match the distance after one second. Repeat without moving sideways. Compare the distance the sound travels with the direct distance across the wall.
+4. On the quiet escape turn toward the middle locker, take its handle and pull just past 20 cm. Check the tablet from cover. At the title, leave the trigger alone, then squeeze once to start Night 2. Check that the game never turns the guard to show the Listener.
