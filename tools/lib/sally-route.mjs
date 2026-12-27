@@ -56,7 +56,7 @@ function links(c){
   }
   assert.fail('not a link');
 }
-function distance(c,p){
+export function distance(c,p){
   const straight=Math.hypot(c.px-p.px,c.py-p.py),a=links(c),b=links(p);
   if(a.length===2&&b.length===2&&a.every(([i])=>b.some(([j])=>j===i)))return straight;
   return Math.max(straight,Math.min(...a.flatMap(([i,u])=>b.map(([j,v])=>u+v+sim.dist(i,j)))));

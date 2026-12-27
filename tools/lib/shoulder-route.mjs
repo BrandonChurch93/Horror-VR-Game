@@ -35,7 +35,7 @@ const expected={
 
 // Use the same four rooms and the same ownership setup as strips-route,
 // but accept a precomputed input stream. Replay a fresh game for each.
-export async function visit(pool,p,hand,observe,each,{second,tablet}={}){
+export async function visit(pool,p,hand,observe,each,{second,tablet,seed}={}){
   const {api,own,room}=pool;
   let things,hide,fix;
   const homes=()=>{
@@ -61,7 +61,7 @@ export async function visit(pool,p,hand,observe,each,{second,tablet}={}){
       }};
     }};
   try{
-    return await run({...pool,api:bound},p.rows,{hand,each,second,tablet,observe:q=>observe({...q,hide,fix},p)});
+    return await run({...pool,api:bound},p.rows,{hand,each,second,tablet,seed,observe:q=>observe({...q,hide,fix},p)});
   }finally{things?.leaveTo(null);homes();}
 }
 

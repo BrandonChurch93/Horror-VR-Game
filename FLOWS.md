@@ -13728,3 +13728,12 @@ Use the [Lobby stand route](#past-the-lobby-brochure-stand) and the [recorded in
 2. Sneak along the same close line. The lip should give under the guard and spring back. Check that the stand does not tip and that no clatter is recorded. Turn your head independently of the sticks.
 3. Walk one more small step in toward the wall before crossing. Stop just inside the knock radius, short of the side of the map. Keep still through the next rules check. Compare the gap with the [overhead measurement](kit/mail/lead-1233-foldout.md#three-ways-past-the-map). The sound and fall here are still unexplained by contact.
 4. Approach from the opposite end and hold beside the bench rather than cutting to the coats. Try both free hands. Check the wall, bench, gloves and flashlight during the fall. Restart and confirm the installed rack and the coin tray are back in their original states.
+
+## From the Lobby coats to the Workshop alarm
+
+Use the [recorded controller inputs](tools/lib/thaw-input.mjs) for night seed 19. Start at the title and walk west clear of the Lobby stand. Use the installed objects, not the folding map test. The times in the [three sprint plans](kit/mail/lead-1234-thaw.md#when-to-run) are elapsed play, not the clock on the tablet.
+
+1. Slide the coat aside and hide. Watch the Listener through the gap. Raise the tablet and check Camera 1 for the Workshop alert and the haze. Lower it. Try leaving immediately at a sprint and then at a sneak. Repeat with six seconds and sixteen seconds of extra waiting.
+2. Try a 149 mm slide, then an open hand. Neither should let the guard out. Let go, take a fresh grip and slide 151 mm. Sneak through the Lobby arch, past the mammoth and through the Service corridor. Look back on the way out of the Lobby. Replay looking ahead instead, without changing the route.
+3. Sprint at the arch, three metres short of the turn into the Workshop, then at the turn itself. Check where the Listener hears the guard and whether the guard reaches the panel, gets caught on Reset or finishes the job. Do not assume a fixed safe distance from the turn.
+4. Hold Reset with a fingertip for three seconds, lift off, then grip and turn the dial. Release halfway and take it again. Compare with a still wrist and an open hand. Check the light, the fault list and the haze warning after each attempt. Repeat with the flashlight in the other hand.
