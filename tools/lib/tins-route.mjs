@@ -21,19 +21,22 @@ const vec=(...p)=>new T.Vector3(...p),point=o=>[o.x,o.y,o.z];
 const clean=o=>JSON.parse(JSON.stringify(o));
 // R764 selects the two rooms either side of the office threshold.
 // Keep the original order (including the two fire leaves) for N7.
-export async function prepare(code='N7',sightline=false,{workshop:through=false}={}){
+export async function prepare(code='N7',sightline=false,{workshop:through=false,rest:toStall=false}={}){
   assert(['N7','N29'].includes(code));
   assert(!sightline||code==='N29');
-  assert(!through||sightline);
+  assert(!(through||toStall)||sightline);
   const hands=await gloves();
   const api=Object.assign({},...await Promise.all(['world/props','world/copies','world/rooms',
     'game/things','creatures/standins','xr/way','xr/hide','xr/fix','xr/hands'].map(p=>import('../../src/'+p+'.js'))));
   const all=json('data/props.json'),{torch,clatter,leaf}=all;
-  const {workshop,corridor,lobby,office,hall}=json('data/rooms.json');
+  const {workshop,corridor,lobby,office,hall,rest}=json('data/rooms.json');
   const rooms=code==='N7'?{workshop,corridor}:sightline?{office,lobby,hall,corridor}:{office,lobby};
   // The R769 player leaves the rail, crosses both sets of doors and
   // actually uses J3. Load its two bodies in the same registration pass.
   if(through)rooms.workshop=workshop;
+  // R785 follows the two south doorways to the bin in the Restrooms.
+  // Leave the original four-room route and asset order alone by default.
+  if(toStall)rooms.rest=rest;
   const items=code==='N7'?{torch,clatter,leaf}:Object.fromEntries(Object.entries(all)
     .filter(([k,p])=>k==='torch'||p.place.some(o=>Object.hasOwn(rooms,o.room))));
   const base='https://fixture.invalid/',assets=[...Object.values(rooms),...Object.values(items)];
@@ -62,8 +65,10 @@ export async function prepare(code='N7',sightline=false,{workshop:through=false}
     const floor=room.group.getObjectByName((code==='N7'?'workshop':'lobby')+'_floor');assert(floor?.isMesh);
     if(code==='N29'){
       eq(clatter.place[index],{code,room:'lobby',rot:283,x:25.5,y:0,z:34.5});
-      eq(room.ids.slice().sort(),through?['corridor','hall','lobby','office','workshop']:
-        sightline?['corridor','hall','lobby','office']:['lobby','office']);
+      const ids=sightline?['corridor','hall','lobby','office']:['lobby','office'];
+      if(toStall)ids.push('rest');
+      if(through)ids.push('workshop');
+      eq(room.ids.slice().sort(),ids);
       return {api,room,props,hands,old,index,floor,clatter,lobby:true,assets:assets.map(p=>[p.file,p.sha256])};
     }
     const door=leaf.place.flatMap((p,j)=>p.code==='D3'?[j]:[]);

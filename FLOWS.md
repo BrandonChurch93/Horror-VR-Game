@@ -13879,3 +13879,21 @@ Use the [rolling chair replay](kit/mail/lead-1249-caster.md#repeat-the-test) aft
 4. On the [three-repair escape](#running-for-the-front-doors-after-the-mug-throw), carry the mugs past the chair, throw them into the Lobby and take the middle locker. Push out, sneak, then sprint on the later click. Check the report at dawn and start Night 2 with a fresh press. Match each hand's landing to its own control. A pass on these paths is not clearance for a free approach from any direction.
 5. Start again facing the desk. Step half a metre left, then walk straight ahead. Repeat to the right and at sneak speed on both sides. On the left the first rolling version pulls the seat into your path. The revised version should stay put on both sides. Check that the guard, both hands and the light pass clear and that the Listener hears no chair knock.
 6. Now take half that sidestep at sneak speed, then sneak straight ahead. Repeat on the other side. This is a known failure in the revised test: a quarter metre left puts the guard through the chair back and then the seat, without a knock. The right-hand path misses the centre line, which does not establish clearance for the whole guard.
+
+## Steering the office chair and cutting back
+
+Use the [steering replay](kit/mail/lead-1250-veer.md#repeat-the-test), not the playable build. The amber column in the pictures marks the guard's position. It is not part of the game.
+
+1. Face the desk. At sneak speed step 25 cm to the left, then go straight ahead. Compare the same step with the old and new chair. The old seat cuts into the guard. The new chair should roll right, leaving the guard clear. Repeat to the right with each hand holding the flashlight.
+2. Back up as the chair rolls, let it start to return, then move forward again. It must stay on the same track while it is moving. Walk away and let it return to its original place. The guard must never be pushed sideways.
+3. Repeat the 25 cm sidestep. This time move 50 cm forward, then cut back diagonally across the chair instead of going straight. Mirror the route from the other side. The chair has already started rolling. The elbow and seat cross the guard on both routes. Keep this failure even if the earlier sidestep passes.
+
+## From the Restrooms bin to the middle stall
+
+Use [the bin and stall replay](kit/mail/lead-1250-veer.md#one-step-apart) for the precise distances and timing. These are simulated controller inputs from the title, not reactions expected of a player on a headset.
+
+1. Start Night 1 on seed 19. Sneak out of the Security office, cross the Lobby and enter the Restrooms. Turn your attention to the bin just inside. At 53 seconds, walk close enough to brush it. It should tip and the Listener should hunt toward the bin.
+2. Start again. Sneak past the same point, then repeat at a walk just outside the knock distance. Neither should tip the bin or start a hunt. On a separate pass, click to sprint just outside that distance. The bin stays upright but the Listener hears the guard.
+3. Walk into the bin on step 3,165, stop, then head for the middle stall after step 3,181. Turn, take the handle and pull it 20 cm. Keep your grip through the last millimetre. The guard should get inside. Letting go at 19.9 cm instead leaves the guard out.
+4. Repeat with the same walk to the stall, but hit the bin one step later, on 3,166. The Listener should catch the guard during entry. Sprinting to the stall is not a safe shortcut, even after the earlier knock.
+5. Try both gloves. Compare a straight pull with following the handle around the hinge. Watch where the right glove leaves the bar and where either glove crosses the door. A successful hiding action does not prove that the hand fits.

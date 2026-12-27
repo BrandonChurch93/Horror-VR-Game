@@ -10,7 +10,8 @@ import {seed,tests,crossing} from './swivel-input.mjs';
 import {chair,slot,duration,stroke} from './swivel-object.mjs';
 import {mm} from './swivel-clearance.mjs';
 import {outcome} from './swivel-check.mjs';
-import {track,sample,inspect,travel,chord} from './caster-roll.mjs';
+import * as fixed from './caster-roll.mjs';
+const {track,inspect,travel,chord}=fixed;
 import {fit,grips,route} from './caster-space.mjs';
 
 const eq=assert.deepStrictEqual,near=(x,y)=>assert(Math.abs(x-y)<1e-7,x+' vs '+y);
@@ -35,11 +36,12 @@ export function drive(hand,key){
   return {rows,pace};
 }
 export function guard(pool,model,geometry,show){
+  const {track,sample,inspect}=geometry.driver??fixed;
   const {home,bounds}=geometry,advance=track(home),test=route(geometry),hands=grips(bounds);
   const bin=pool.old[0].instanceMatrix.array,backup=bin.slice(),poses=[];
   let current,interrupted=0;
   function each(q){
-    current=sample(q,model,home,advance(q.b));
+    current=sample(q,model,home,advance(q.b,q));
     test.add(current);
   }
   function observe(q){
@@ -68,7 +70,7 @@ export function guard(pool,model,geometry,show){
       near(upper.rotation.y+root.rotation.y,t.turn+home.rot);
       const matrices=hash(root.children.map(w=>w.matrixWorld.elements));
       poses.push([k,t.age,t.turn,t.distance,t.roll,matrices]);
-      if(!t.distance&&!t.turn)eq(matrices,poses[0][5]);
+      if(!t.distance&&!t.turn&&!t.steer)eq(matrices,poses[0][5]);
       hands.see(t);
       show?.(t,current);
     });

@@ -83,7 +83,7 @@ function gauge(x,z){
   }
   return parts;
 }
-function freeze(q,model,axis){
+export function freeze(q,model,axis){
   const {b,scene,stock}=q,{root}=model;
   const floor=scene.getObjectByName('office_floor');
   assert(floor.visible&&floor.isMesh);

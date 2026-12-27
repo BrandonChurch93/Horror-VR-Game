@@ -42,7 +42,7 @@ function at(points,yaw,u,v){
   for(const [x,z] of points)high=Math.max(high,a*x+b*z);
   return high;
 }
-function boundsOf(model){
+function boundsOf(model,steering){
   const {feet,upper,wheels}=model;
   const rim=hull(upper),legs=hull(feet),reach=Math.max(...rim.map(([x,z])=>Math.hypot(x,z)));
   assert(feet.geometry.boundingBox.max.y<.36&&2*radius<.36&&reach<.5);
@@ -59,6 +59,12 @@ function boundsOf(model){
       legs.push([m.position.x+x,m.position.z+z]);
   }
   const base=normals.map(([u,v])=>at(legs,heading,u,v));
+  // For swivelling casters, include every orientation of the yokes
+  // and every tyre rotation. The star itself does not swivel.
+  if(steering)for(const m of wheels)for(const [i,[u,v]] of normals.entries()){
+    const hub=at([[m.position.x,m.position.z]],heading,u,v);
+    base[i]=Math.max(base[i],hub+steering.radius);
+  }
   const memory=new Map();
   function lips(turn){
     if(!memory.has(turn))memory.set(turn,normals.map(([u,v])=>at(rim,turn-square,u,v)));
@@ -80,8 +86,10 @@ function boundsOf(model){
 // plane must hold over the entire interval, or over both halves.
 function sweep(span,a,b,level=0){
   const limit=span(a.turn,b.turn);
-  const ax=a.x+west*a.distance,az=a.z+north*a.distance;
-  const bx=b.x+west*b.distance,bz=b.z+north*b.distance;
+  const dir=a.dir??1;
+  if(dir!==(b.dir??1))eq([a.distance,b.distance],[0,0]);
+  const ax=a.x+dir*west*a.distance,az=a.z+north*a.distance;
+  const bx=b.x+dir*west*b.distance,bz=b.z+north*b.distance;
   let best=-Infinity;
   for(const [i,[x,z]] of normals.entries()){
     const foot=R*(Math.abs(x)+Math.abs(z));
@@ -89,7 +97,7 @@ function sweep(span,a,b,level=0){
   }
   if(best>=-epsilon)return best;
   if(level===10)assert.fail('Body at '+JSON.stringify([a,b,best]));
-  const mid={k:(a.k+b.k)/2};
+  const mid={k:(a.k+b.k)/2,dir};
   for(const f of ['x','z','distance','turn'])mid[f]=(a[f]+b[f])/2;
   return Math.min(sweep(span,a,mid,level+1),sweep(span,mid,b,level+1));
 }
@@ -123,10 +131,10 @@ function rollTest(model,home){
   return {poses:path.length,contacts,worst,path:hash(path)};
 }
 
-export function fit(pool,model){
-  const {home,floor,proof}=room(pool,model),span=boundsOf(model);
+export function fit(pool,model,steering){
+  const {home,floor,proof}=room(pool,model),span=boundsOf(model,steering);
   same(home.rot,2*Math.PI-square);
-  const tyres=rollTest(model,home),bounds=new T.Box3();
+  const tyres=steering?steering.test(model,home):rollTest(model,home),bounds=new T.Box3();
   const high=model.upper.geometry.boundingBox.max.y;
   // Below .36 m all saddle angles are possible. Beyond it even a
   // silent push has squared the seat. Cover both entire angular ranges,
@@ -136,7 +144,7 @@ export function fit(pool,model){
     for(let i=0;i<64;i++){
       const r=span(t+(peak-t)*i/64,t+(peak-t)*(i+1)/64);
       bounds.expandByPoint(V(home.x-hi*west-r[24],0,home.z-hi*north-r[16]));
-      bounds.expandByPoint(V(home.x-lo*west+r[8],high,home.z-lo*north+r[0]));
+      bounds.expandByPoint(V(home.x+(steering?hi:-lo)*west+r[8],high,home.z-lo*north+r[0]));
     }
   }
   bounds.expandByScalar(epsilon);
@@ -159,7 +167,7 @@ export function fit(pool,model){
   assert(n>0);
   const result={bounds:extent(bounds),edge:mm(edge),desk:mm(wood),architecture:mm(architecture),
     triangles:n,tyres,stock:hash(proof)};
-  return {span,bounds,home,floor,proof:result};
+  return {span,bounds,home,floor,proof:result,driver:steering};
 }
 
 export function route(fit){
@@ -174,8 +182,9 @@ export function route(fit){
       const a=prior??v,lo=Math.min(a.distance,v.distance),hi=Math.max(a.distance,v.distance);
       if(hi>.36&&Math.min(a.turn,v.turn)<square){
         const l=fit.span(a.turn,v.turn),{x,z}=fit.home;
-        assert(fit.bounds.containsPoint(V(x-hi*west-l[24],0,z-hi*north-l[16])));
-        assert(fit.bounds.containsPoint(V(x-lo*west+l[8],0,z-lo*north+l[0])));
+        const east=v.dir===-1;
+        assert(fit.bounds.containsPoint(V(x+(east?lo:-hi)*west-l[24],0,z-hi*north-l[16])));
+        assert(fit.bounds.containsPoint(V(x+(east?hi:-lo)*west+l[8],0,z-lo*north+l[0])));
       }
       const d=sweep(fit.span,prior??v,v);
       if(d<minimum){minimum=d;closest=v.k;}

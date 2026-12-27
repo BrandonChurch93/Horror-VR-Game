@@ -10,7 +10,7 @@ import {flight} from './clink-flight.mjs';
 import {record,dawn} from './evensong-input.mjs';
 import {chair} from './swivel-object.mjs';
 import {mm} from './swivel-clearance.mjs';
-import {track,sample,inspect,travel} from './caster-roll.mjs';
+import * as fixed from './caster-roll.mjs';
 import {fit,route,grips} from './caster-space.mjs';
 
 const eq=assert.deepStrictEqual;
@@ -24,9 +24,10 @@ function office(pool){
   const assets=pool.room.ids.map(r=>[r,JSON.parse(read('data/rooms.json'))[r].sha256]);
   return {...pool,clatter,old,assets,floor:pool.room.group.getObjectByName('lobby_floor')};
 }
-export async function night(lab,hand,trial,show){
+export async function night(lab,hand,trial,show,driver){
+  const {track,sample,inspect,travel}=driver??fixed;
   const p=record(hand,'after'),m=p.marks,cast=flight(p),pool=office(lab.pool),model=chair();
-  const g=fit(pool,model),motion=route(g),hands=grips(g.bounds),advance=track(g.home);
+  const g=fit(pool,model,driver),motion=route(g),hands=grips(g.bounds),advance=track(g.home);
   const poses=[],hides=[],bin=pool.old[0].instanceMatrix.array,saved=bin.slice();
   const begin=m.move,end=m.east,impact=m.release+55;
   let best=Infinity,near,raw,heldOut=Infinity;
@@ -40,7 +41,7 @@ export async function night(lab,hand,trial,show){
     // Starting with that pose, we require adjacent ticks through impact.
     eq([k,b.steps,ctx.row.n,b.phase],[begin+poses.length,k,k===begin?5:1,'free']);
     const q={pool,b,scene,session:game.session,things:game.things,body:game.body,hand};
-    const body=advance(b),d=Math.hypot(body.x,body.z);
+    const body=advance(b,q),d=Math.hypot(body.x,body.z);
     if(d<best){best=d;near=k;}
     const row=[k,b.x,b.z,b.yaw,b.pace,b.holding,api.copyAt('N31').at];
     if(trial){
