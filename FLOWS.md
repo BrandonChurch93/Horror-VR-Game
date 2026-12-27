@@ -13659,3 +13659,15 @@ Start at the [Armour hall keypad](#from-the-wardrobe-to-the-armour-hall-keypad).
 4. If the words say “Campaign tent: laced shut”, trust the words, not the green grip. Turn back, retrace the two corners and take the north aisle to the box. You can turn with the right stick and keep running with the left.
 
 MEASURED: On [this night](kit/mail/lead-1226-bivouac.md#the-run-back), a quick retreat worked with either hand. Waiting 15 seconds before turning back led to a catch. Which spot is open changes between nights. The [red grip](kit/mail/lead-1226-bivouac.md#the-wrong-colour) is a test only. In the game, check the words and whether the flap moves.
+
+## When the hiding place is shut
+
+If the grip turns green but the flap stays put, read the warning. “Campaign tent: laced shut” means you are still in the aisle. Let go and [run back to the sentry box](#from-the-keypad-to-dawn). Pull its handle all the way. Don't wait at the tent for a second green light.
+
+The [crossed grip](kit/mail/lead-1227-crossbolt.md#what-the-guard-sees) is a private test, not a change to the playable game. Here's how to compare the two versions:
+
+1. Use the same Night 1 recording for both. Watch the left glove close at the tent and try to pull the flap. The installed grip turns green. The test grip turns red with a cross at each end. Neither gets you inside.
+2. Repeat with the right glove. In the [grey comparison](kit/mail/lead-1227-crossbolt.md#pictures), look for the change in outline as the glove moves aside. Letting go or losing tracking should clear the crosses, not open the tent.
+3. Turn with the right stick and run with the left. On this night the sentry box opens. Its handle should stay straight and turn green on a full pull. The switch to the view from inside is how you know you made it.
+
+MEASURED: These are [controller and stereo depth checks](kit/mail/lead-1227-crossbolt.md#repeat-the-check). Other nights can have different openings. UNKNOWN: how quickly a player can read the shape in the dark.
