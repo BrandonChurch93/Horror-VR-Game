@@ -13594,3 +13594,13 @@ Take the [spray booth route](#from-the-spray-booth-to-the-gallery-window) after 
 3. Repeat after waiting inside the booth. Watch which way the Listener turns when the metal hits the floor. Try with the flashlight in the other hand.
 
 MEASURED: In the [four replays](kit/mail/lead-1220-castor.md#what-the-listener-heard), sneaking past kept the trolley upright. On the immediate sprint, the Listener heard a footstep first. On the two delayed sprints, the same knock reached the Listener on one visit but not the other. The useful choice is where to start running, not counting out a delay.
+
+## Looking back on the Workshop sprint
+
+Start with the [throw and the sprint from the spray booth](#the-trolley-by-the-workshop-doors). The game still uses a pail. The orange trolley in the [comparison pictures](kit/mail/lead-1221-shoulder.md#pictures) is a test model.
+
+1. Run toward the doors looking ahead. Watch for the Listener as you pass the pail.
+2. Repeat the sprint. This time, use a smooth right turn to glance down at the metal as you pass it. Steer with the left stick to stay on the same line. Let the doorway come back into view. The game never turns you toward the noise.
+3. Try waiting in cover first. If the Listener stays on patrol, keep moving through Antiquities. Pull the gallery window shut, then turn the latch until the light goes green.
+
+MEASURED: In the [controller replay](kit/mail/lead-1221-shoulder.md#what-the-guard-can-see), looking back traded an earlier warning for a view of the fall. The turn alone did not save the guard. Waiting longer before leaving the booth did. This is a route to try, not a request to match the recorded neck angles.
