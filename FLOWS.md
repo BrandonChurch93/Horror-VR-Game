@@ -13850,3 +13850,12 @@ Use [seed 19 and the sprint pair](kit/mail/lead-1246-evensong.md#repeat-the-test
 3. Compare the matched runs. Only the click changes: 43080 or 43081. Both cross at 43132. The earlier click leads to the Listener catch; the later one leaves the guard running when dawn arrives. Repeat with the other glove. Check the actual report and all three repaired faults, not just the last step.
 4. Stay hidden instead, then try a short push and a push with an open hand. All three keep the guard inside. Compare an earlier exit during the search, a sprint after the patrol turn and the two quiet direct routes. Release the trigger before starting a fresh Night 2.
 5. Before a playtest, check both game-only package formats from the committed tree with `node tools/lib/playtest-stage.mjs --packed`. To test a saved preview, run `node tools/lib/playtest-inventory.mjs DIRECTORY HEAD --require-current`. A pass verifies local files, not the signed-out Quest address.
+
+## Looking left on the sprint into the Lobby
+
+Use the same seed 19 locker exit as in [the straight run](#running-for-the-front-doors-after-the-mug-throw). Compare it with [the two-stick replay](kit/mail/lead-1247-vespers.md#repeat-the-test). Use smooth turning. Nothing steers the guard toward the Listener.
+
+1. Start with the tablet down and the flashlight off. Push out of the locker with either grip, let go and sneak diagonally toward the opening. Make a control run with no turn. Check the Listener's position in each eye at the threshold.
+2. Repeat the exit. As you move, hold the right stick left for a second, centre it for half a second and then hold it right for a second. Rotate the left stick to keep travelling toward the opening rather than into the wall. Keep the tilt and sprint click on the same schedule as the control.
+3. Compare the two sprint starts. The test moves the click one simulation step, not the turn or the change of course. Both runs cross the office doorway on step 43132. On the early sprint, follow the Listener from the last stride through contact and the start of the lunge. On the later sprint, check the left edge of each eye separately as you turn back to face the doors.
+4. Read the actual night report. Expect a 5:59 AM catch or 6 AM survival with all three repairs, even with the opposite glove. Let go and start Night 2. Treat the blue depth outlines as a check of the geometry only. Check the lit scene separately before judging visibility.
