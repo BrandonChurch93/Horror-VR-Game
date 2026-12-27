@@ -13820,3 +13820,13 @@ Use [the mug route](#throwing-the-mugs-to-lose-the-listener) from the title on s
 3. Repeat with a flatter swing. Keep the same sprint, glance, release time and locker pull. Watch the stack clear the opening, break in the Lobby and draw the Listener farther away. Check whether the Listener searches or catches the guard. Try a sweep just under the trim and one against its sloped edge as separate throws.
 4. Compare the two grips on the closest pass. Check the actual release point before calling a difference a fault. Do not mirror the view, round off the hand positions or move the Listener.
 5. Repeat the earlier long throw, short throw and two releases one movement step apart. Compare the full route and the report with the original game. Leave the trigger alone at the title, press it once, and check that Night 2 starts with an intact stack and no carried noise from the first night.
+
+## Aiming past the office doorposts
+
+Use the [doorway test](kit/mail/lead-1244-jamb.md#repeat-the-test) on seed 19 with the [same escape route](#hitting-the-top-of-the-office-doorway). The collision code runs in this test only. Do not move the guard, a creature or the camera to line up a shot.
+
+1. Start at the title, fix all three faults and take the mugs from the office shelf. After the backward sprint, throw at the face of the north post. Keep watching as the stack comes back. Check that the whole stack reaches the floor before the crash draws the Listener.
+2. Aim a little farther into the opening. Watch the rim brush the inside of the same post and the mugs carry on into the Lobby. Pull the same locker handle at the same moment. Compare when the Listener reaches the locker with when it heard the pull.
+3. Try a near miss and a clear throw. Repeat at the south post and with the other hand. Check both release positions rather than reflecting the first throw. Test the sloping edge as well as the flat face and the inside return.
+4. Keep the locker shut. Follow each ending to the report, checking the time and all three repairs. If caught before the one-second view from cover, check the fade only through the last playable view. Release the trigger and press it again to start Night 2.
+5. Repeat the high throw and the four earlier control throws. Compare the flight, the single floor crash when the guard is still alive, the locker entry and the ending with the recorded runs. Treat a missed contact, a false bounce or an exhausted collision limit as a failed test.
