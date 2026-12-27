@@ -13671,3 +13671,13 @@ The [crossed grip](kit/mail/lead-1227-crossbolt.md#what-the-guard-sees) is a pri
 3. Turn with the right stick and run with the left. On this night the sentry box opens. Its handle should stay straight and turn green on a full pull. The switch to the view from inside is how you know you made it.
 
 MEASURED: These are [controller and stereo depth checks](kit/mail/lead-1227-crossbolt.md#repeat-the-check). Other nights can have different openings. UNKNOWN: how quickly a player can read the shape in the dark.
+
+## What the X at the tent means
+
+The X is a [test for the shut tent](kit/mail/lead-1228-saltire.md#the-warning), not a sign in the playable game. In the game, trust the words “Campaign tent: laced shut” even if the handle turns green. You are still outside.
+
+1. In the [first comparison](kit/mail/lead-1228-saltire.md#pictures), follow the left glove down the three rows. They show the same instant. Look for the middle of the X, not just its tips. The board hides the middle in the first test. The new mark sits on the face of the board beside the glove.
+2. In the second comparison, follow the right glove across three consecutive steps. Check each eye separately. All the grips are grey so the shape has to tell you the difference.
+3. In the last comparison, the red grip means the tent did not open. Let go, turn with the right stick, then click the left stick and [sprint back around the cases](#from-the-keypad-to-dawn). On this night the sentry box opens. Pull until the straight grip turns green, and check that the view changes to the inside.
+
+MEASURED: Staying outside the tent ended in a catch. Reaching the box after all three repairs let the guard survive until the chain dropped. The pictures show stereo depth, not a headset recording. UNKNOWN: how quickly the warning can be read in museum lighting.
