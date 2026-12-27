@@ -17,25 +17,31 @@ import {spindle,mount,radius,stroke} from './spindle-object.mjs';
 
 const eq=assert.deepStrictEqual,V=(...a)=>new T.Vector3(...a);
 const mm=d=>Math.round(d*1e6)/1000,deg=a=>Math.round(a*180000/Math.PI)/1000;
-const replay={
+export const replay={
   left:'854c7f5be8eca06775c0eb615f55f73ca63b31b8cb0c9e9054d51f3bdaf77eee',
   right:'003c6a4b8e0882a061f52f397bee01be07bf7e95126ea8c53b25cc7ea5be6371'
 };
 export const layout={vertices:25318,triangles:15892,groups:429,
   pieces:['bail','socket','bearing','slide','ferrules','handle','stitch']};
 
-function model(){
-  const a=alms(),b=spindle(),ref=shape(a),now=shape(b,layout);
+// Compare the underlying tray independently of the removable fitting.
+export function fixedTray(b,pattern){
+  const a=alms(),ref=shape(a),now=shape(b,pattern);
   eq(hash(ref),'ab7b95a6c99865808c70db85dd0f65010ab9fb4c1d8258c580596ee026eaf73b');
-  const base=m=>m.userData.parts.filter(p=>!layout.pieces.includes(p.piece)).map(p=>{
+  const base=m=>m.userData.parts.filter(p=>!pattern.pieces.includes(p.piece)).map(p=>{
     const {start,end,first,count,...meta}=p,g=m.geometry;
     return [meta,Array.from(g.index.array.slice(first,first+count),v=>v-start),
       ...['position','normal','color'].map(k=>Array.from(g.attributes[k].array.slice(3*start,3*end)))];
   });
   const fixed=base(a);eq(base(b),fixed);
   eq(b.geometry.boundingBox,a.geometry.boundingBox);
+  a.geometry.dispose();a.material.dispose();
+  return {now,fixed};
+}
+function model(){
+  const b=spindle(),{now,fixed}=fixedTray(b,layout);
   console.log('Spindle',hash(now),JSON.stringify(now),'fixed',fixed.length,hash(fixed));
-  for(const m of [a,b]){m.geometry.dispose();m.material.dispose();}
+  b.geometry.dispose();b.material.dispose();
 }
 
 // Test the entire mesh, including the unchanged base and both ends
@@ -91,14 +97,14 @@ function linkage(hand,k,hold){
   return {observe,finish};
 }
 
-export async function clearance(hand){
+export async function clearance(hand,install=mount,measure=linkage){
   const pool=await prepare('N29'),room=hall(pool),results=[];
   console.log('Shell',room.walls.length,room.floor.length);
   for(const [k,hold=false] of [['drop'],['high'],['dash'],['dash',true],['straight']]){
     const rows=exposed(k,hold),old=inspect(pool,room,k,true),fresh=inspect(pool,room,k,true);
-    const joint=linkage(hand,k,hold),key=[hand,k,hold?'carry':'let-go'].join('.');
+    const joint=measure(hand,k,hold),key=[hand,k,hold?'carry':'let-go'].join('.');
     const a=await run(pool,rows,{seed,hand,mount:before,observe:old.observe});
-    const b=await run(pool,rows,{seed,hand,mount,observe(q){joint.observe(q);fresh.observe(q);}});
+    const b=await run(pool,rows,{seed,hand,mount:install,observe(q){joint.observe(q);fresh.observe(q);}});
     eq(hash(a),hash(b));const proof=outcome(b,k,hold);
     const p=old.finish(),r=fresh.finish(),j=joint.finish();
     eq([p.frames,r.frames,j.poses],[a.frames,a.frames,a.frames]);eq(p.flight,r.flight);
@@ -126,6 +132,7 @@ export async function clearance(hand){
     results.push({key,inputs:hash(rows),body:hash(a),proof,old:p,now:r,joint:j});
   }
   console.log('Clearance',hand,hash(results),results.reduce((s,r)=>s+r.now.frames,0));
+  return results;
 }
 
 async function eyes(){

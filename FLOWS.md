@@ -13701,3 +13701,12 @@ Try a drop before the [run to the cloakroom](#distracting-the-listener-in-the-lo
 3. Repeat with a slight tilt of your wrist. In the [tilt test](kit/mail/lead-1230-spindle.md#turning-the-wrist), just five degrees was enough for the leather to cut into the glove. A separate reach from higher up made the tray jump off the floor.
 
 MEASURED: Both low grips left the tray on the floor until the lift. With a level wrist the swivel cleared the glove on both grips, but the fixed bar passed through the fingers. Neither test changed the hand path or the clatter timing.
+
+## Tilting the Lobby tray grip
+
+The [tilted grip test](kit/mail/lead-1231-gimbal.md) compares the old swivel with a joint that bends in two directions. Neither drawing is installed. The night still uses the original prop. Do not move a controller to suit a drawing or use a scripted camera turn.
+
+1. Use the [low pickup](#picking-the-lobby-tray-up-twice) with each hand. Tilt the controller around the grip, not around the wrist ray origin. Start level, then try five degrees of roll each way and thirty degrees down. Compare the unpressed glove at 314 with the squeeze at 315.
+2. Lift by 351 and let go at 364. Watch the metal ends as the cuff draws back, especially at 365, 369 and 370. The short slide misses the cuff at the first check but cuts through it later. The tray must land at 388, before the sound at 390.
+3. Reach back in. Watch the fitting as the open hand approaches, not just when the grip closes at 443. At both low squeezes the base should stay put. Repeat from too high to see the separate jump up from the floor.
+4. On the [run for cover](kit/mail/lead-1229-alms.md#the-chase), turn the wrist during the swing. Throw right of the desk, sprint briefly, then sneak into the coats. Compare with holding on or sprinting one step longer. Check for a search on the first route and a catch on the other two.

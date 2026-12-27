@@ -29,9 +29,17 @@ export function shape(m,layout){
   const {attributes:{position:p,normal:n,color:c},index:i,boundingBox:b}=m.geometry;
   const {vertices=20850,triangles=13080,pieces=['bail','ferrules','handle'],groups=371}=layout??{};
   eq([p.count,n.count,c.count,i.count/3],[vertices,vertices,vertices,triangles]);
-  eq([b.min,b.max].map(v=>v.toArray().map(x=>Math.round(x*1e6))),
-    [[-150000,0,-99150],[150000,337700,99150]]);
-  eq(b.max.y,Math.fround(height));
+  if(layout?.articulated){
+    // A tilted peg can protrude above its rest box. Check the actual
+    // bounds instead of making the moving grip pass a static test.
+    eq(b,new T.Box3().setFromBufferAttribute(p));
+    eq(b.min.y,0);
+    assert(m.geometry.boundingSphere.containsPoint(b.min)&&m.geometry.boundingSphere.containsPoint(b.max));
+  }else{
+    eq([b.min,b.max].map(v=>v.toArray().map(x=>Math.round(x*1e6))),
+      [[-150000,0,-99150],[150000,337700,99150]]);
+    eq(b.max.y,Math.fround(height));
+  }
   for(const a of [p,n,c,i])assert(a.array.every(Number.isFinite));
   let vertex=0,first=0;
   const a=V(),u=V(),v=V(),parts=m.userData.parts,counts={};

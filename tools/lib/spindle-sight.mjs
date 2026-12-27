@@ -31,7 +31,7 @@ function delta(a,b){
   return {lost,gained};
 }
 
-export async function compare(){
+export async function compare(install=mount){
   const pool=await prepare('N29',true),saved=new Map(),rows=[];
   const a=await sight(pool,new Map(),old,(kind,t,eyes)=>{
     const key=kind+t;
@@ -40,7 +40,7 @@ export async function compare(){
   });
   eq(hash(a),'d4710c6c406a2b0d288b7aebaaf96748806ac8c935a7f50f2ba5c75308cd1220');
   eq(saved.size,48);
-  const b=await sight(pool,new Map(),mount,(kind,t,eyes)=>{
+  const b=await sight(pool,new Map(),install,(kind,t,eyes)=>{
     const key=kind+t,prior=saved.get(key);
     eq(eyes.length,2);assert(saved.delete(key));
     for(const [e,next] of eyes.entries()){

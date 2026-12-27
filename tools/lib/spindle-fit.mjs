@@ -48,15 +48,15 @@ function slice(scene,glove,name){
   return {level:mm(h),rays:seen.length,opening,closest:Math.min(...seen),
     within5:seen.filter(v=>v<=5).length,profile:hash(profile)};
 }
-export async function fit(){
-  const pool=await prepare('N29'),tests={};
+export async function fit(install=mount,pattern=layout,route=()=>exposed('drop'),fixture){
+  const pool=fixture??await prepare('N29'),tests={};
   const steps=[314,315,351,363,442,443,475];
   for(const hand of ['left','right']){
     const rows=tests[hand]=[];
-    await run(pool,exposed('drop'),{hand,seed,mount,observe(q){
+    await run(pool,route(hand),{hand,seed,mount:install,observe(q){
       const step=q.b.steps;
       if(!steps.includes(step))return;
-      const scene=capture(q,true,layout),held=q.b.holding===q.i;
+      const scene=capture(q,true,pattern),held=q.b.holding===q.i;
       eq(held,step!==314&&step!==442);
       // At rest transforms can leave a sub-picometre residue. A held
       // shaft must still be exactly home, per the linkage check.

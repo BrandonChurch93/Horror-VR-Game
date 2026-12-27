@@ -12,23 +12,29 @@ export const radius=.029,stroke=.032;
 
 // All distances in this pattern are millimetres. Leave the arch below
 // the little finger even with the grip pointing along the long axis.
-function hardware({add,rod,box,name}){
+export function arch({rod,name},lower=0){
   const post=(x,lo,hi,r,c,metal=true,k=20)=>rod([x,lo,0],[x,hi,0],r,c,metal,k);
   name('bail');
   for(const s of [-1,1]){
     const path=[[145,42],[145,141],[143,161],[137,177],[126,192],
-      [111,204],[91,213],[70,219],[48,222],[9,222]].map(([x,y])=>V(s*x,y,0));
+      [111,204],[91,213],[70,219],[48,222],[9,222]].map(([x,y],j)=>V(s*x,y-(j?lower:0),0));
     for(let j=1;j<path.length;j++){
       const a=path[j-1].clone(),b=path[j].clone(),v=b.clone().sub(a).normalize();
       rod(a.addScaledVector(v,-.95).toArray(),b.addScaledVector(v,.95).toArray(),4.6,brass);
     }
-    for(const y of [74,133]){
+    for(const y of [74-lower/3,133-lower]){
       post(s*145,y-5,y+5,4.8,bronze,true,12);
       post(s*145,y-3,y+3,5,bright,true,12);
     }
     for(const [lo,hi,r,c] of [[19,31,7,bronze],[23,28,8,brass],[18,22,9,bright],[13,18,8,iron]])
-      rod([s*lo,222,0],[s*hi,222,0],r,c,true,16);
+      rod([s*lo,222-lower,0],[s*hi,222-lower,0],r,c,true,16);
   }
+}
+
+function hardware(kit){
+  const {rod,box,name}=kit;
+  const post=(x,lo,hi,r,c,metal=true,k=20)=>rod([x,lo,0],[x,hi,0],r,c,metal,k);
+  arch(kit);
   name('socket');
   post(0,211,232,15,bronze);post(0,213,216,16,bright);post(0,216,227,15.4,wine,false);
   post(0,227,234,16,brass);post(0,231,233,16.55,bright);post(0,233,237,9,iron);
@@ -47,6 +53,12 @@ function hardware({add,rod,box,name}){
   box(74,9.5,10,-7,245.5,0,bronze);
   for(const side of [-1,1])box(72,2.5,.6,-7,245.5,5*side,bright);
   box(4,14,14,-45,245.5,0,brass);box(1,10,10,-47,245.5,0,wine);
+  grip(kit);
+}
+
+// Shared turned ferrules, wound leather and two raised seams.
+export function grip({add,rod,name}){
+  const post=(x,lo,hi,r,c,metal=true,k=20)=>rod([x,lo,0],[x,hi,0],r,c,metal,k);
   const x=radius*1000;
   name('ferrules');
   post(x,238,255,9,iron);post(x,240,251,10,brass);
