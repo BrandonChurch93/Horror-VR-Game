@@ -14,6 +14,8 @@ Volume three index: pictures 88–247; clock and phases 248–393; sound and wor
 
 ## Status
 
+- Dec 28, 2:36:31 AM MT, status 558, job 648. R801, rough Phase 5. MEASURED: Both gloves cleared the wider crank and held the new exit pads without sinking into them. On release the left glove crossed the unused pad between two replay frames. Kept the trial out of the playable game. No decision, phase end, review, quality check or deployment. The build keeps running.
+
 - Dec 28, 1:53:49 AM MT, status 557, job 647. [R800, one locker front for both hands](mail/lead-1265-knuckle.md). MEASURED: In the controller replays, either hand could pull the office locker open, hide and push back out. Opening the recess to the seam cleared the folding door on the last step before black. The gloves still sink into the handles. The playable game has not changed. No decision, phase end, quality stop, review or deployment. The build keeps running.
 
 - Dec 28, 1:04:44 AM MT, status 556, job 646. [R799, the Listener breaks in](mail/lead-1264-burst.md). MEASURED: In the office locker replay the Listener lunged through open doors instead of through steel. Both eyes kept a sightline to its head until black. Its jaw still went through a glove or the flashlight, so this is not in the playable game. The earlier sprint and the quiet route still reached dawn. No decision, phase end, review, quality stop or deployment. The build keeps running.
@@ -34,6 +36,10 @@ Volume three index: pictures 88–247; clock and phases 248–393; sound and wor
 - Dec 27, 11:41:13 PM MT, status 554, job 644. MEASURED: [R797, from the recorder to dawn](mail/lead-1262-firstlight.md). The seed 19 guard got from the title to dawn with all three repairs, then started Night 2. At the recorder, waiting 26.50 seconds before the last sprint worked. Waiting 26.75 got the guard caught inside the locker. Sneaking at that later start worked. These are controller replays, not a new playable release. No decision, deployment, phase end, review or quality stop. The build keeps running.
 
 ## Latest pictures
+
+- Dec 28, job 648. MEASURED: Attached both 1280×500 comparisons after full-size inspection. Old hardware on the left, trial on the right, same camera and posed hands. Work light, not museum lighting or headset captures. Four new replays from the title reproduced the four poses and both decoded JPGs. Sharing changed file metadata, not RGB. Sent files retained in `out/work/h22/`, not staged. [Preview 06](mail/lead-991-night.md#preview-06) rechecked, unchanged, silent, 26 s, flashes at 13–14.5 s.
+- MEASURED: Horror VR Game - 1788 - Right glove at the full locker pull before and after fitting the crank - 1280x500.jpg. Step 35764, 200 mm. Sent 84,393 bytes, SHA-256 `1dde835cd78fe98a503d0691acd5eab799d71eadccad1eede519cd0fc42fbaa6`.
+- MEASURED: Horror VR Game - 1789 - Left glove pushing out of the locker with the old grip and the linked pads - 1280x500.jpg. Step 42964, 150 mm, before release, not the later intersection. Sent 83,474 bytes, SHA-256 `47a0a25108a89c2119956d7e44c360fe5d52358bb33d659e4edac38296216c5c`.
 
 - Dec 28, job 647. MEASURED: [1785–1787](mail/lead-1265-knuckle.md#pictures). Right glove on the outer crank, left glove pushing out, and the Listener lunging at the flashlight. Inspected each full JPG before attaching. First two: work light on the exposed mechanism. Last: both replay eyes in depth colours. Not lit game or headset captures. Matched all eight poses against the dense checks, reproduced the masters from the title, checked the shared RGB and recovered each sent copy. [Preview 06](mail/lead-991-night.md#preview-06) unchanged, silent, 26 seconds, flashes at 13–14.5 s.
 - MEASURED: [Horror VR Game - 1785 - Right glove pulling the office locker crank under a work light - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201785%20-%20Right%20glove%20pulling%20the%20office%20locker%20crank%20under%20a%20work%20light%20-%201280x2100.jpg). 218300 bytes. SHA-256 b53b43e7ecc740af020fa6dce7b189f9dbbb55d81c0190e9de1b79f1800223b3.
@@ -56,6 +62,8 @@ Volume three index: pictures 88–247; clock and phases 248–393; sound and wor
 - Dec 27, job 644. MEASURED: [Horror VR Game - 1778 - The front door chain at dawn after a short or full hold on Restart in stereo depth at 4x - 1280x1400.jpg](../deliver/Horror%20VR%20Game%20-%201778%20-%20The%20front%20door%20chain%20at%20dawn%20after%20a%20short%20or%20full%20hold%20on%20Restart%20in%20stereo%20depth%20at%204x%20-%201280x1400.jpg). 71,911 bytes. SHA-256 d6f1b861c41ec5c56da6dfaedaf08849aba7af2b851dfd893b067b4c63610f3e.
 
 ## Clock
+
+- Dec 28, 2:36:31 AM MT, status 558. MEASURED: quality paused for the whole game at 3.038/36 hours, 32.962 left. Sculpture court 4/10, project low and only scored unit of 30. STATED: minimum 7, aim 9.
 
 - Dec 28, 1:53:49 AM MT, status 557. MEASURED: paused for the whole game. 3.038 of 36 hours used, 32.962 left. Sculpture court 4/10, the project score and only scored unit of 30. STATED: minimum 7, aim 9.
 
@@ -172,6 +180,8 @@ none yet
 
 ## Sound
 
+- Dec 28, job 648. MEASURED: ElevenLabs 0 calls, 0 credits of 0. No audio generation, mix or listening test.
+
 - Dec 28, job 647. MEASURED: the [mug diversion](mail/lead-1265-knuckle.md#escape-and-catch-checks) kept the same sound event record. No audio generation, mixing or playback test. ElevenLabs 0 calls, 0 credits of 0.
 
 - Dec 28, job 646. MEASURED: the [mug distraction](mail/lead-1264-burst.md#escape-controls) reproduced the sound event record. No audio generation, mixing or test of playback. ElevenLabs 0 calls, 0 credits of 0.
@@ -181,6 +191,9 @@ none yet
 - Dec 27, job 644. MEASURED: [the Listener](mail/lead-1262-firstlight.md#what-the-listener-hears) heard running at 35,685, identified H22 at 35,850 and caught the hidden guard at 35,895. Sneaking instead at the same departure avoided that hunt. Rule events only, not a measurement of sound playback. No generation or mixing. ElevenLabs 0 calls, 0 credits of 0.
 
 ## Workspace record
+
+- Dec 28, job 648. MEASURED: Gate passed on 8,320 tracked paths and 23/23 approvals. Verified 2,031 prior entries including eight pictures in Git, then 22, 27 and 24 additions. Lowest sampled free through the tick 2,101,416 KiB, reserve 2,101,248. No maintenance, browser or hardware XR launch, refused GPU retry, personal render, Runpod or paid call.
+- MEASURED: No GitHub Pages, homepage or deployments. One Vercel project listed, no game match. Existing private game, preview and both pictures present in the library. UNKNOWN: hosted revision and signed-out Quest access. Phase 2 step 17 remains open.
 
 - Dec 28, job 647. MEASURED: 23/23 approvals and initial gate passed on 8,312 tracked paths. Parent bfd55beaa0c2f5d5f219930b8ac8a29677a2d882, tree 0d7168420e0a18da66ba378a534c681bb32a4da6 matched GitHub. No Pages, homepage or deployments there. One Vercel project in the connected list, no game match. Private game and Preview 06 library entries present. UNKNOWN: revision served, signed-out HTTPS access and Quest play. Phase 2 step 17 remains open.
 - MEASURED: verified 2,031 prior entries including eight Git pictures, then all 22 and 27 incremental paths. Lowest sampled free through the status tick 2,102,192 KiB. Reserve 2,101,248 KiB. No storage maintenance, browser or XR launch, refused GPU retry, personal render, Runpod, paid call or deployment.
@@ -194,6 +207,10 @@ none yet
 - MEASURED: verified 1,943 paths in ready643.qa a2a4e2772c2ffa41cbfd449353b97c750026a423111424ef8a59f6f28e02fe4a including eight pictures read from Git. Verified the earlier inventories, including 1,002 direct, 13 from Git and 84 archived paths for job 634. Earlier picture inventory 0cc260c3f899d76de5cb74bb5868bae1c58551f46ee38683df1a3bf5e90cf1ec. No storage maintenance.
 
 ## Tool record
+
+- Dec 28, job 648. MEASURED: [Trial controls](../tools/h22-grips.mjs), [surface test](../tools/h22-replay.mjs), [matching views](../tools/h22-stills.mjs). Only the replay loads the three replacement castings. Same tracked grips, stroke, release and folding motion as [R800](mail/lead-1265-knuckle.md).
+- Repeat one at a time: `node --max-old-space-size=3900 tools/h22-replay.mjs KEY` for exitL, exitR, left, right, clear, hush, heard, turn, search. Keep the Fit row before the expected exitL assertion failure. Repeat with `exitL rim` to check the known steel hit. With enough space run `node --max-old-space-size=3900 tools/h22-stills.mjs write out/work/NEW` in a fresh directory, then change write to check. Never overwrite the sent pair.
+- MEASURED SHA-256: nine Fit rows keyed in that order `ff937e1e2d9c1ae0663e594964fb56f6427d702df0065bbae4f3ad352d0ae9bc`, geometry `21d105b0e287c604dfc532efc89f91ba2a6e308dd03f6df689827dc15399e715`, rim control `adec84a4c0666b795770b5ff7ad82eb75556f90174779456e003d7ccf1e4968f`, picture proof `bb91f88f28d92f29703dc0f90712201cbfbd48cd0ac46f062608f5382d7cfe07`.
 
 - Dec 28, job 647. MEASURED: [replay commands and hashes](mail/lead-1265-knuckle.md#repeat-the-test). The derived draw replaces three temporary parts only for H22. It checks the three locator pieces before moving them. The drive retains the accepted grip across release. All 24 latch combinations checked. Two cold fixtures ran sequentially, with pixel transfers in memory. Work light and stereo depth only, no frame-rate or visibility claim for the headset.
 
@@ -234,6 +251,8 @@ Not locked yet. MEASURED: the Sculpture court stands at 4 of 10. STATED: the who
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 28, job 648. STATED: Stop after the third H22 fit. A still frame misses the crossing on withdrawal. Do not install, change the tracking, hide a pad or move the guard. Keep the failed replay as a test and move to the next-night controls.
 
 - Dec 28, job 647. MEASURED: [the door recess](mail/lead-1265-knuckle.md#one-moving-front) with a 41 mm lip caught the left glove at 42975. With an open edge it cleared. The grip anchors tracked correctly but the posed hands went inside the barrels. STATED: keep the three-leaf assembly in the replay only. Fit the grips to the glove, not the tracking to the grips. Preserve timing, reach, continuous movement and both catch views.
 
@@ -299,6 +318,8 @@ none
 
 ## Open items
 
+- Dec 28, job 648. MEASURED: Left hand crosses the unused exit pad on the interpolated path. [Rear wall, floor, jaw, gear and missing head on the mug diversion](mail/lead-1265-knuckle.md#escape-and-catch-checks) still open. UNKNOWN: true hand motion between samples, readability in the dark, comfort and signed-out Quest play.
+
 - Dec 28, job 647. MEASURED: [R801](mail/lead-1265-knuckle.md#the-next-run). The glove surface reaches inside both handles. Entry still crosses the rear wall under black. The Listener still clips the torch, hands, floor and rear during catches. Its head is hidden on part of the mug diversion. UNKNOWN: warning and grip readability in museum light, physical headset comfort, signed-out access and finish date.
 
 - Dec 28, job 646. MEASURED: [R800](mail/lead-1264-burst.md#the-next-run). At H22, the older entry panel and inner grip overlap the new steel. The jaw crosses the glove and flashlight. Keep the floor, rear, body, exit and diversion failures open. UNKNOWN: visibility in real lighting, physical comfort, camera pixels and signed-out Quest access. No earlier control or failure is closed by this trial.
@@ -331,6 +352,8 @@ The original outstanding issues, recommendations and answers are in volume two, 
 
 ## Running jobs
 
+- Dec 28, job 648. MEASURED: 46 monitored starts through markStatus, then records and Git checks. One at a time. Estimates, disk, durations, three failed fits and all outcomes in `out/work/jobs648.log`. No render running.
+
 - Dec 28, job 647. MEASURED: one monitored job at a time. Start, estimate, disk, duration and result in `out/work/jobs647.log`. 53 starts through 647markStatus, then records and Git checks. Three initial failures and their corrected tests retained. No active render.
 
 - Dec 28, job 646 closeout. MEASURED: 646recordsSeal stopped before writing the inventory. It expected one recovery per picture, but both storage and readback verified the three deliveries. The revised check compares the recorded hashes from each operation with the sent copy for each picture.
@@ -340,6 +363,8 @@ The original outstanding issues, recommendations and answers are in volume two, 
 - Dec 27, job 645. Lead only. One monitored job at a time. Each start, expected minutes, initial disk, actual duration and result in `out/work/jobs645.log`. Earlier complete job records in volume three lines 972–1618.
 
 ## Running agents
+
+- Dec 28, job 648. MEASURED: lead only, no helpers or model changes.
 
 - Dec 28, job 647. MEASURED: lead only. No helpers or model changes.
 
@@ -362,6 +387,9 @@ none
 
 ## QA results
 
+- Dec 28, job 648. MEASURED: All nine R800 paths and control records matched across 1,483 night samples, including 363 held samples. On the main pulls the nearest glove surface stayed 0.200 mm from the crank for 52 samples per hand. Both pushes held for 27 samples, left 0.198 mm and right 0.2082 mm from the active pad. A positive gap is not pressure. Both refused 149 mm at 42963 and accepted 150 mm at 42964. First open sample 14.0065 mm from the pressed pad on both exits.
+- MEASURED: The two ordinary pulls, 26.50 s sprint and 26.75 s sneak reached dawn at 43186. Both gazes on the 26.75 s sprint ended with the Listener catch at 35896. Both eyes retained a depth sightline to the head at +0–84, black at +85. The long mug diversion and next-night controls matched their prior records. Not a headset or lit visibility result.
+
 - Dec 28, job 647. MEASURED: [R800](mail/lead-1265-knuckle.md#where-the-gloves-meet-the-metal). Compared the rimmed front with the open recess on both entries and exits. Nine revised traces, 1,483 night samples. No sampled collision with the leaves or mounts, no eye-path crossing. At 42963 the 149 mm push held. At 42964 the 150 mm push fired once. Both exits gave control at 43021, a clear view at 43038 and dawn at 43186.
 - MEASURED: [escape and catch checks](mail/lead-1265-knuckle.md#escape-and-catch-checks). Both normal pulls, the 26.50 s sprint and the 26.75 s sneak won. The 26.75 s sprint ended in a catch at 35896 for both gazes. Both eyes had a head sightline at +0–84, black +85. No contact with the front in either catch or in the 84 intermediate checks per catch. At 42496 on the mug search the body registered 2,965 and 3,006 samples but the head none.
 - MEASURED: nine-trace SHA-256 a7d162bf99b5247dc80cee0ac8e3691d082a72c7c537f81dd3692a68d0b7426c. Picture evidence 5ac281de4a409968d3469c101fe86ab5d743c84631a29a4ccafcbe4fb87a9d91. Write, independent replay and delivered verification matched. Preview 06 packets checked against the unchanged edit.
@@ -381,6 +409,9 @@ none
 
 ## Failed QA items
 
+- Dec 28, job 648. MEASURED: First right pad on the wrong side, gap 24.1705–24.2171 mm held, 78 intersecting triangle pairs at 42972 after release. Mirroring the pad passed on the right but hit the left glove at 42974. Linking the pads cleared every whole frame on both withdrawals. The old 41 mm rim still caught the left glove at 42975 in the separate control.
+- MEASURED: Tested 10 endpoints and 70 intermediate poses per withdrawal by straight interpolation of each glove vertex in the moving pads' frame. Right minimum 3.0803 mm. Left hit unused push1 at offsets 34.375, 34.5 and 34.625 from 42940, with 151, 120 and 43 intersecting triangle pairs. These are samples between 42974 and 42975, not measured headset motion. Preserve the exitL failure. No fourth fit.
+
 - Dec 28, job 647. MEASURED: [glove penetration](mail/lead-1265-knuckle.md#where-the-gloves-meet-the-metal) of at least 11.59 mm into the crank at 35715 and 35764, at least 10.62 mm into the plunger at 42940 and 42964. Rear wall at 34236–34245 on both main entries under black. Straight catch: jaw through torch and torch glove at +20–21, head through torch at +62. Turned: jaw through working glove at +18–20, head at +20–84, foreleg through rear at +21–84. Body and floor collisions remain. Do not install.
 - MEASURED: 647fullexitL rejected negative zero at the first fold. Corrected the zero test without changing motion. 647knuckleWrite lacked an empty raster layer. 647knuckleWriteB encountered an already populated glove cache. Added the empty layer and separated the fixtures into sequential processes. No change to game caches. All corrected runs passed their assertions, including the expected physical failures.
 
@@ -396,6 +427,8 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 
 ## Last report block
 
+- Dec 28, 2:36:31 AM MT, status 558. MEASURED: R801 replay complete, not installed. Attached 1788 and 1789. Both pulls fit. The right hand cleared on release, the left crossed the other pad between frames. Phase 2 at 16/17, Quest address unverified. Phase 1 comparison and sweep deferred. Then room stills, creatures and catches, finished game and night capture, sound, trailer review, both cuts, portfolio and review page. Quality paused 3.038/36 h, court 4/10. ElevenLabs 0/0. STATED: prior estimate about 40%, not a new measurement. Finish estimate UNKNOWN. No decision. The build keeps running.
+
 - Dec 28, 1:53:49 AM MT, status 557. MEASURED: In the controller replays, either hand could pull the office locker open, hide and push back out. Opening the recess to the seam cleared the folding door on the last step before black. The gloves still sink into the handles. The playable game has not changed. Attached 1785–1787. Preview 06 unchanged. Phase 1 comparison and sweep deferred. Phase 2 at 16/17, signed-out Quest check open. Then room stills, three creatures and nine catches, finished game and full-night capture, audio clips, trailer review, both cuts, portfolio and review page. Quality paused at 3.038/36 hours, Sculpture court 4/10. ElevenLabs 0/0. STATED: prior overall estimate about 40%, not a new measurement. Finish estimate UNKNOWN. No decision. The build keeps running.
 
 - Dec 28, 1:04:44 AM MT, status 556. MEASURED: In the office locker replay the Listener lunged through open doors instead of through steel. Both eyes kept a sightline to its head until black. Its jaw still went through a glove or the flashlight, so this is not in the playable game. Attached 1782–1784. Preview 06 unchanged. Court still and six-second sweep deferred. Phase 2 at 16/17, signed-out Quest test open. Then room stills, three creatures and nine catches, finished game and full-night capture, audio clips, trailer review, both cuts, portfolio and review page. STATED: prior estimate about 40%. Finish estimate UNKNOWN. MEASURED: quality paused at 3.038/36 hours, Sculpture court 4/10. ElevenLabs 0/0. No decision. The build keeps running.
@@ -405,6 +438,8 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 - Dec 27, 11:41:13 PM MT, status 554. MEASURED: The seed 19 guard got from the title to dawn with all three repairs, then started Night 2. At the recorder, waiting 26.50 seconds before the last sprint worked. Waiting 26.75 got the guard caught inside the locker. Sneaking at that later start worked. These are controller replays, not a new playable release. Attached 1776–1778. Preview 06 unchanged. Court comparison and six-second sweep deferred. Phase 2 at 16/17, signed-out Quest step pending. Then room stills, three creature sheets and nine catches, finished game and full-night capture, audio clips, trailer for review, both cuts, portfolio and review page. Quality paused at 3.038/36 h, 32.962 left, Sculpture court 4/10. ElevenLabs 0/0. STATED: prior overall estimate about 40%, not measured. Finish estimate UNKNOWN. No decision. The build keeps running.
 
 ## Push log
+
+- Dec 28, job 648. MEASURED: [parent records 588](https://github.com/BrandonChurch93/Horror-VR-Game/commit/f2d9f6a1456f700b7db7e1d528270d87f1882706). Records 589 target build only. See `out/work/rec589.refs` and the push receipt for the verified ID. Installed game 5212caaafd7d9f9ffb2fda697c576a204404ab96 unchanged. No deployment.
 
 - Dec 28, job 647. MEASURED: [parent records 587](https://github.com/BrandonChurch93/Horror-VR-Game/commit/bfd55beaa0c2f5d5f219930b8ac8a29677a2d882). Records 588 target build only. Check rec588.pushed and the push receipt for the verified ID. Installed game 5212caaafd7d9f9ffb2fda697c576a204404ab96 unchanged. No deployment.
 
@@ -434,3 +469,7 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 - Dec 28, job 647, lead 1265, status 557. First monitored start 1:20:55 AM MT. Tick 1:53:49 AM MT. MEASURED: 53 starts through markStatus, 23/23 approvals, reread 5067 at tick. [R800](mail/lead-1265-knuckle.md) completed as a test, not an installation. No new direction, phase end or stop. Keep the three failed attempts and corrected checks in out/work/jobs647.log.
 - Next job 648, lead 1266, records 589, status 558, first free picture 1788. Preserve all prior receipts. Verify node out/work/receipts644.mjs current, then sha256sum --strict --quiet -c for out/work/ready645.qa, ready646.qa and ready647.qa. Keep jobs647.log, rec588.*, the *647 scripts, knuckle557/record.json 7bedaae9c086371bac7c6db2551dacbc3b8ef5072a1e474b5185399e54fe783e and signed557.json.gz e5e1fbbabb307c2dd25d5bae0cea0b1ab8ab804021a44038983cfb8b6cade897. Preserve the disk reserve, shared index, six unrelated JSONs, earlier evidence and archived volumes. No maintenance. Read the active handoff, addenda and relevant prior entries.
 - Next: [R801](mail/lead-1265-knuckle.md#the-next-run). R801: check approvals, active kit, addenda, GitHub, locks, disk and prior receipts. Prioritise Phase 2 step 17, the signed-out HTTPS game-only Quest test. Keep private access separate. At H22, fit the crank and plungers to the glove without moving tracked controls, changing reach or altering timing. Compare both hands at rest, through the stroke and after release. Check for gaps as well as penetration. Keep the rim failure, both catches, earlier sprint, quiet escape, mug diversion, reset and rear, floor, jaw and flashlight faults open. Retain the unlit route, stall controls, hand switch, both sarcophagus paths and lock landing. No forced gaze, hidden enemies, steering, teleporting, storage maintenance, deployment on a wake or refused GPU retry. Do not install without lit checks.
+
+- Dec 28, job 648, lead 1266, status 558. First monitored start 2:06:39 AM MT. Tick 2:36:31 AM MT. MEASURED: read through 5076, 6,012 files, 31 sections, 23/23 approvals. R801 test complete. No new direction, phase end or stop.
+- Next job 649, lead 1267, records 590, status 559, first free picture 1790. Keep prior receipts and archives. Verify `node out/work/receipts644.mjs current`, then `sha256sum --strict --quiet -c` for ready645.qa through ready648.qa under out/work. Preserve jobs648.log, *648 scripts, h22 JPGs and rec589.refs (base, tree, six paths and pushed commit). Keep the disk reserve, shared index and six unrelated JSONs. Check free space before any writes.
+- R802: Check approvals, kit, addenda, GitHub, locks, disk and receipts. Prioritise Phase 2 step 17, signed-out HTTPS play on Quest. Keep the private address separate. Move on from H22. Use the installed game's seed 19 controller route to test holding sprint, crouch or grip across dawn and a Listener catch, through the report and into Night 2. Compare with release and a fresh press at the same stick tilt. Check the start trigger, first strides, stance and pickup, keeping both hands and a neutral control. See `tools/lib/firstlight-run.mjs` and `src/xr/input.js`. Preserve all prior failures and controls. No steering, teleporting, hidden enemies, timing edits, installation without lit checks, maintenance, deployment on a wake or refused GPU retry.
