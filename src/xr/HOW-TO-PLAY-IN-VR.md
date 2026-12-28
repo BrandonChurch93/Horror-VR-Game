@@ -18,7 +18,9 @@ This is a playtest of the game alone, on the Quest. Use the playtest link you we
 
 What to know on this first walk:
 
-- Temporary models. The three creatures are drawn as jointed boxes at their true size. They move and catch as in the game, but that is not their final look. Your hands are a pair of gloves: they load after the page has found the headset, and until they have come, or if they do not come, plain block hands are drawn in their place.
+- Watch for the Statue's cracked bronze face, the Lamplighter's glowing lure and the Listener's wide ears. Each moves and catches you differently. The [chase guide](../../README.md#survive-a-chase) explains how to escape. After a catch, read the tip, release the trigger and pull it again to start another night.
+- Raise the tablet with X (A with the flashlight on the left). The amber arrow follows your view, not the camera you selected. Turn until it points up. Follow it around exhibits to the next doorway, then to the named control. Lower the tablet to work or hide. Check again after a detour.
+- Your gloves load after the page finds the headset. Plain block hands stand in while the gloves load or if they fail to load.
 - Nothing is measured on a real headset. The game was only driven through an emulated Quest 3. Comfort, sizes, speeds and reach are UNKNOWN until you play; "Tell the builder" at the end lists what to look for.
 - Settings. On the test page, reloading or closing the tab loses your settings. The Settings board says so there: "Settings reset when you reload or close this tab." (READ in the test page's own script and the board's: not tried on a headset.) The normal build can keep them for your next visit if the browser allows; there the board says which it is: "Kept in this browser for the next visit." or "Not saved: this browser refused. The rows marked * hold for this visit only."
 

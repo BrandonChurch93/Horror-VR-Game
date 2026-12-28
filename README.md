@@ -2,7 +2,7 @@
 
 A night-guard horror game for the web, and the showcase film made from it. You are locked in an old museum from midnight to six. Three things wake during the night. Fix what breaks, hide, watch the cameras, and live until dawn.
 
-The `build` branch is playable with a keyboard and mouse. It also has a WebXR mode with stick movement, not teleporting. The creatures and sound are temporary. The showcase film will be recorded from the game itself.
+The `build` branch is playable with a keyboard and mouse. It also has a WebXR mode with stick movement, not teleporting. All three creatures have animated models and distinct catches. The art and sound are still in progress. The showcase film will be recorded from the game itself.
 
 ## Start a night on your computer
 
@@ -24,9 +24,23 @@ Open the local address Vite prints in a WebGL 2 browser. Choose **Play on deskto
 | Repair a fault | Stop at the prompt and hold E. You can look around while you work. |
 | Distract a creature | Click to pick up an object, then click to throw it. |
 
-When an alarm sounds, follow the amber sign with two arrows over the next doorway. The tablet lists faults in the order they sounded. Its right side shows where you are and which way to turn for the first unresolved fault, even if the cameras go dark. In the last room, look for the red light. The route lets you detour to hide, but it doesn't avoid the creatures for you.
+When an alarm sounds, look for the amber sign over the next doorway. The tablet lists faults in the order they sounded. Its right side shows **your room**, not the room on camera. Turn until the arrow points up, then follow it around exhibits and through doorways. In the last room it names the control to look for by the red light. Directions stay available when the cameras go dark.
+
+The arrow shows a way to the first unfinished repair, not a safe path past a creature. If you have to run or hide, check it again when you're clear. It disappears when there are no outstanding alarms.
 
 For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Then use a trigger at the title. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
+
+## Survive a chase
+
+What protects you from one creature can give you away to another. The night report gives a tip for the creature that caught you.
+
+| Creature | What to try |
+| --- | --- |
+| Statue · cracked bronze face and black eye sockets | Keep the beam on it to freeze it. Back away before turning. |
+| Lamplighter · glowing lure over its jaws | Switch off the flashlight and lower the tablet. It tracks light. |
+| Listener · low to the ground, with large ears | Throw a loose object away from your escape route, then sneak. It follows noise. |
+
+At the report, release the trigger and pull again in VR, or choose **Play on desktop** on the computer. You'll start another night at midnight with a fresh set of alarms.
 
 ## Try the same first alarm twice
 
@@ -49,12 +63,14 @@ Use the same address and choose **Enter VR** at the title. Start with either tri
 
 Other hiding places use the **side grip** too. Pull a door toward you to enter and push it away to leave. Slide a cloth across its opening. For a bare bar, a fresh squeeze is enough. If you’re carrying an object, use that hand’s trigger on the edge instead of the grip. The movement stays the same.
 
+## One full night with controllers
+
 <details>
-<summary>Walkthrough with spoilers: one VR route from midnight to 6 AM</summary>
+<summary>Show the route from midnight to 6 AM (spoilers)</summary>
 
 Start at `/?mode=live&tier=quest&seed=19&xrlight=right` and choose **Enter VR** before pulling a trigger. Reload the page for each new attempt. This is a different night from the pipe alarm. The Armour hall alarm flashes, and catches include flickering light.
 
-Use the tablet clock as a guide, not a guarantee. The times come from [one controller replay](archive/2026-12-28/kit/mail/lead-1058-vigil.md), not a person wearing a headset. Leave the flashlight in your right hand. Tap X to raise or lower the tablet and Y to advance a camera. Lower it before reaching for a handle. Full left-stick tilt walks, half tilt sneaks. Click the left stick while moving to sprint and centre it to stop sprinting. Turn with the right stick.
+Use the tablet clock as a guide, not a guarantee. The times come from [one night played with simulated controllers](FLOWS.md#survive-a-full-night-in-vr), not a person wearing a headset. Leave the flashlight in your right hand. Tap X to raise or lower the tablet and Y to advance a camera. Lower it before reaching for a handle. Full left-stick tilt walks, half tilt sneaks. Click the left stick while moving to sprint and centre it to stop sprinting. Turn with the right stick.
 
 1. **Midnight · Sculpture court.** Run west from the Security office into the court. Stop just short of the mop bucket near the wet-floor sign. The Workshop alarm comes in at 12:15. Around 1:04, knock the bucket and run straight for the sheeted scaffold on the west side. Don't turn back to watch the Listener. Grip the edge with your left hand and slide it 20 cm left.
 2. **1:13 · Leave for the Workshop.** Grip the inside edge and slide it 15 cm left. Switch the flashlight back on with the right trigger. Walk east, then north into the Armour hall. At the mounted knight, slow to a sneak. Take the Service corridor east to the Workshop. Press Reset with your left index finger for three seconds, until the instruction changes. Grip the dial and turn your wrist a quarter turn counterclockwise over two seconds. Look for the green light.
