@@ -31,9 +31,9 @@ export function clockText(t, nightSeconds) {
 export const topSpeeds = (cfg) => [Math.max(cfg.statue.chase, cfg.statue.patrol), Math.max(cfg.lamp.chase, cfg.lamp.patrol),
   Math.max(cfg.listener.charge, cfg.listener.investigate, cfg.listener.patrol, cfg.listener.searchSpeed)];
 
-export function openSession({ sim, nav, map, rules, seed, body, source, brain = null }) {
+export function openSession({ sim, nav, map, rules, seed, body, source, brain = null, retryJobs }) {
   const cfg = structuredClone(rules); delete cfg._from;
-  const night = sim.openNight(cfg, brain ? SKILLS[brain] : null, seed, { tell: true, wish: !!brain });
+  const night = sim.openNight(cfg, brain ? SKILLS[brain] : null, seed, { tell: true, wish: !!brain, retryJobs });
   const roomIds = nav.rooms.map((r) => r.id);
   const jobAt = Object.fromEntries(nav.jobs.map((j) => [j.code, j])), noiseAt = Object.fromEntries(nav.noise.map((m) => [m.code, m]));
   const doorAt = Object.fromEntries(nav.doors.map((d) => [d.code, d]));

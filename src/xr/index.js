@@ -198,21 +198,22 @@ export function installXR(o) {
   // What the page shows in words, read from the game's own screens (src/game/screens.js). No word here is VR's own.
   function pageWords() {
     const t = G.screens.text();
-    return { title: t.title ? [t.name, t.last, t.start, t.help, t.tip] : null,
+    return { title: t.title ? [t.name, t.last, t.start, t.help, t.tip, t.retry] : null,
       words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, black: t.black, hidden: t.hidden };
   }
   function boards(w) {
     let screen = null, prompt = null;
     if (w.title) {
-      const [name, last, start, help, tip] = w.title;
+      const [name, last, start, help, tip, retry] = w.title;
       // R663. Keep the page's words, including the swapped controls. The
       // previous night is a report, not another line of button help.
       screen = { key: 'title', lines: [
         { text: name, size: 0.10, bold: true, gap: 0.35 },
         { text: last, size: 0.077, bold: true, ink: '#ffd598', balance: true, gap: 0.18, after: tip ? 0.27 : 0.50 },
-        { text: tip, size: 0.056, ink: '#f1e7d4', balance: true, gap: 0.15, after: 0.55 },
+        { text: tip, size: 0.060, ink: '#f1e7d4', balance: true, gap: 0.15, after: 0.70 },
+        { text: retry, size: 0.076, ink: '#ffd598', bold: true, gap: 0.25 },
         { text: start, size: 0.068, gap: 0.56 },
-        ...(help ?? []).map((text) => ({ text, size: 0.044, left: true, gap: 0.18, after: 0.40 })),
+        ...(help ?? []).map((text) => ({ text, size: retry ? 0.054 : 0.044, left: !retry, gap: 0.18, after: 0.40 })),
       ].filter((l) => l.text) };
     } else if (w.words) screen = { key: 'words', lines: [{ text: w.words, size: 0.1 }] };
     const lines = [];
@@ -333,8 +334,13 @@ export function installXR(o) {
       if (fed >= 0) dt = fed * BODY_DT;                    // held, a picture is as long as the steps it was given
       if (!held) input.read(session.session, f, space, dt); else input.away();   // (the hands are the menu's then: no button is read, the hands stay where they were, and no swing is read across it)
       hands.rest(wish, handFloor());                           // (ruling of Dec 13, 2:37 PM MT) in a spot that lowered the rig the hands rest on the floor
-      // a trigger at the title starts the night (the page's own way is a click)
-      if (G.phase === 'title' && wish.trigger && !triggerWas && n.titleSteps >= XR.words.startAfter / BODY_DT) G.start();
+      // A report has two ways out. Read a fresh press, not the tablet's
+      // position: it may already have been up when the guard was caught.
+      if (G.phase === 'title' && !held && !wish.panel.on && !wish.settings && !wish.tune &&
+          n.titleSteps >= XR.words.startAfter / BODY_DT) {
+        if (G.nights.length && wish.tabletPress) G.retry();
+        else if (wish.trigger && !triggerWas) G.start();
+      }
       triggerWas = wish.trigger || wish.panel.on;            // (a trigger that pressed a row of a board and is still held when the board goes starts no night)
       if (G.phase === 'night' && body.carry(gb.state) > 0.5) cutNow();       // a test stood the body somewhere
       // not while it holds. (With the headset off a real one asks for no picture, so this is never reached; the emulated one goes on asking)

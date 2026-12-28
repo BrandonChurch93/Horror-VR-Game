@@ -41,8 +41,14 @@
 
 ## Get caught and retry
 - Start: let the Statue approach in the Sculpture court, the Lamplighter in the Loading dock or the Listener in Storage.
-- Steps: face the creature as it closes in. Read the report after the catch, then start again.
+- Steps: face the creature as it closes in. Keep the tablet button down through the catch. Read the report, release the button and press it again (X, or A with the flashlight on the left). On desktop choose Retry night or press R.
 - Expect: a bronze face and reaching hands, a hanging bulb and open jaws, or broad ears and split jaws. Only the matching escape tip appears. Neither a win nor a fresh night keeps the previous tip.
+- Holding a button or changing Settings must not start the shift. Retry returns to midnight in Security, same night number, same open hides and wake order. The tablet is down, flashlight on, hands empty and repairs back at zero. Discovered alarms recur at their original times even if you take a different path. The tablet must not reveal them early.
+- On seed 19, stay at the recorder after three repairs. After the catch, retry and take cover in the office locker instead. At 6 AM read the report and pull a trigger for a new night. Expect Night 2, not Night 3, without leaving VR. On desktop choose New night or press Enter.
+
+## Retry after a missed repair
+- Start: take cover in the office locker without doing any repairs. Wait until 6 AM.
+- Expect: the doors remain chained. The report lists the unfinished repairs and offers the same two choices. Retry and move away from the office before the first alarm. Check the first room and time against the previous attempt. If caught earlier on a later attempt, retry must still remember the alarms reached on the longer run.
 
 ## Enter VR
 - Start: title in a WebXR browser.

@@ -50,14 +50,23 @@ What protects you from one creature can give you away to another. The night repo
 | Lamplighter · glowing lure over its jaws | Switch off the flashlight and lower the tablet. It tracks light. |
 | Listener · low to the ground, with large ears | Throw a loose object away from your escape route, then sneak. It follows noise. |
 
-At the report, release the trigger and pull again in VR, or choose **Play on desktop** on the computer. You'll start another night at midnight with a fresh set of alarms.
+### Retry or change nights
+
+After a catch or at dawn, let go of the controls and read the report. You can stay in the headset for either choice.
+
+| Choice | VR | Desktop |
+|---|---|---|
+| Retry night | X (A with the flashlight on the left) | **Retry night** or R |
+| New night | Either trigger | **New night**, Enter or Space |
+
+Retry puts you back in Security at midnight on the same night. The same hiding places are available, and alarms you reached ring again in the same rooms at the same times. You start with no repairs done. Patrols react to what you do this time. Choosing a new night advances the night number and draws another shift.
 
 ## The default night
 
 <details>
 <summary>Show one route through the three repairs (spoilers)</summary>
 
-Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave the flashlight in your right hand and pull a trigger. These are clock readings from [one run with simulated controllers](FLOWS.md#play-the-default-night), not deadlines. Patrols can change with your movements. If you want to try this night again, reload the page rather than starting Night 2.
+Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave the flashlight in your right hand and pull a trigger. These are clock readings from [one run with simulated controllers](FLOWS.md#play-the-default-night), not deadlines. Patrols can change with your movements. To try this night again, press X at the report instead of pulling a trigger.
 
 1. **12:25 AM · Climate alarm.** Start in Security. Even through the haze on the camera feed, the tablet points to the Lobby. Walk through the Great Hall and Service corridor to the Workshop. At the amber CLIMATE sign, press Reset with your left index finger for three seconds. When the dial lights up, grip it and turn a quarter turn counterclockwise over two seconds. The panel turned green at 12:41. Switch off the flashlight.
 2. **2:19 AM · Motion sensor.** Walk back into the Service corridor and take the Armour hall door. Follow the amber KEYPAD sign. Press **1, 5, 9, Enter** with your index finger, one second each. Lift between presses. The strip above the panel shows the next key in amber and completed keys in green. After the last key, run north past the armour. Grip the sentry box door and pull it toward you. The guard was inside by 2:41.
@@ -72,7 +81,7 @@ On desktop, the same controls light up. Stand still and hold E for each repair i
 
 Open the local site at `/?mode=live&tier=quest&seed=666`. This selects the lighter graphics on a normal browser; it does not put you into VR. Stay in the office and watch the tablet until the burst pipe appears in Storage. Lower it, head through the Lobby and turn north into the Great Hall.
 
-Try two routes. **Reload the page** before each attempt: starting another night at the title without reloading advances the seed.
+Try two routes. At the report, choose **Retry night** to keep the same first alarm.
 
 - Sneak toward the Service corridor and into Storage. Follow the left arrow on the crates, then turn into the aisle under the amber **Valve** sign. Stand still and hold E at the leaking pipe. You can look back while holding E. Even sneaking makes noise in the water.
 - Run for the hollow tree in the Great Hall and press E as soon as the hiding prompt appears. Wait for the search to pass, then press E again to get out. The flashlight switches off when you hide; press F outside if you want it back. The pipe still needs fixing.
@@ -94,7 +103,7 @@ Other hiding places use the **side grip** too. Pull a door toward you to enter a
 <details>
 <summary>Show the route from midnight to 6 AM (spoilers)</summary>
 
-Start at `/?mode=live&tier=quest&seed=19&xrlight=right` and choose **Enter VR** before pulling a trigger. Reload the page for each new attempt. This is a different night from the pipe alarm. The Armour hall alarm flashes, and catches include flickering light.
+Start at `/?mode=live&tier=quest&seed=19&xrlight=right` and choose **Enter VR** before pulling a trigger. Press X at the report for another attempt. This is a different night from the pipe alarm. The Armour hall alarm flashes, and catches include flickering light.
 
 Use the tablet clock as a guide, not a guarantee. The times come from [one night played with simulated controllers](FLOWS.md#survive-a-full-night-in-vr), not a person wearing a headset. Leave the flashlight in your right hand. Tap X to raise or lower the tablet and Y to advance a camera. Lower it before reaching for a handle. Full left-stick tilt walks, half tilt sneaks. Click the left stick while moving to sprint and centre it to stop sprinting. Turn with the right stick.
 

@@ -732,7 +732,12 @@ function createSim(W) {
         // in the last wing too; and when every fault is broken, no more break. Nothing changes where the list is not empty.
         if (!cand.length) { usedWings = new Set(); cand = jobsAll.filter(j => !picked.has(j.code)); if (!cand.length) { ji = jobTimes.length; break; } }
         let far = cand.filter(j => dist(P.node, j.node) >= cfg.jobs.minWalk); if (!far.length) far = [cand.reduce((a, b) => dist(P.node, a.node) >= dist(P.node, b.node) ? a : b)];
-        const j = far[rs() * far.length | 0]; picked.add(j.code); usedWings.add(j.wing); lastWing = j.wing;
+        // Draw once even on retry so later, unseen faults still use their
+        // own roll. A known alarm can now be close to the player's new route.
+        const draw = far[rs() * far.length | 0];
+        const known = opt.retryJobs?.[ji];
+        const j = known ? cand.find(job => job.code === known) ?? draw : draw;
+        picked.add(j.code); usedWings.add(j.wing); lastWing = j.wing;
         jobs.push({ idx: jobs.length, code: j.code, node: j.node, secs: j.secs, loud: j.loud, brokeAt: st.t, fixedAt: -1, prog: 0, walk: dist(P.node, j.node) }); M.jobsBroken++; refreshFaults(); log('break', { job: j.code, walk: +dist(P.node, j.node).toFixed(1) }); ji++;
       }
       for (let r = 0; r < NR; r++) if (roomLit[r] && st.t >= litUntil[r]) { roomLit[r] = 0; coolUntil[r] = st.t + cfg.lights.cool; log('lightout', { room: nav.rooms[r].id }); }

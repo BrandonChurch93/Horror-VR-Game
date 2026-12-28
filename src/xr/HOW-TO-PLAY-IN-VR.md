@@ -18,7 +18,8 @@ This is a playtest of the game alone, on the Quest. Use the playtest link you we
 
 What to know on this first walk:
 
-- Watch for the Statue's cracked bronze face, the Lamplighter's glowing lure and the Listener's wide ears. Each moves and catches you differently. The [chase guide](../../README.md#survive-a-chase) explains how to escape. After a catch, read the tip, release the trigger and pull it again to start another night.
+- Watch for the Statue's cracked bronze face, the Lamplighter's glowing lure and the Listener's wide ears. Each moves and catches you differently. The [chase guide](../../README.md#survive-a-chase) explains how to escape.
+- After a catch or at dawn, release the buttons and read the report. Press X to retry (A if the flashlight is on the left). The clock and your work reset. The same hiding places are open and alarms you reached ring again at the same times. Pull either trigger instead for a new night. No reload or headset exit is needed.
 - Raise the tablet with X (A with the flashlight on the left). The amber arrow follows your view, not the camera you selected. Turn until it points up. Follow it around exhibits to the next doorway, then to the named control. Lower the tablet to work or hide. Check again after a detour.
 - Your gloves load after the page finds the headset. Plain block hands stand in while the gloves load or if they fail to load.
 - Nothing is measured on a real headset. The game was only driven through an emulated Quest 3. Comfort, sizes, speeds and reach are UNKNOWN until you play; "Tell the builder" at the end lists what to look for.
@@ -69,6 +70,8 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Tablet up and down | X on the left controller. The tablet stands over your left hand and faces you. Held up in front of you, as you would hold a phone, it is in your hand. With the hand down at your side or behind you it is still drawn where you can see the whole of it, at the edge of your view on the hand's side. |
 | Next camera on the tablet | Y on the left controller, while the tablet is up. |
 | Start the night | Either trigger, at the title. |
+| Retry the same night | At the report, press X (A with the flashlight on the left). |
+| Start a different night | At the report, pull either trigger. |
 | Tuning panel up and away | Hold A and B on the right controller together for about half a second. |
 | Settings up and away | Y on the left controller, at the title. See "Your settings" below. |
 

@@ -68,10 +68,15 @@ export async function makeGame(o) {
   const secs = (n) => n * BODY_DT;
   // every change of screen is told (the title music starts and stops by it)
   const show = (p) => { phase = p; for (const fn of screenListeners) fn(p); };
-  function startNight() {
-    if (phase !== 'title') return;
-    nightNo++;
-    session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain });
+  // Keep only the alarms that actually rang. A shorter attempt must not
+  // forget a later alarm, and no work, movement or pursuit is replayed.
+  let knownJobs = [];
+  const startNight = () => beginAttempt(false);
+  const retryNight = () => beginAttempt(true);
+  function beginAttempt(retry) {
+    if (phase !== 'title' || (retry && (brain || !nightNo))) return;
+    if (!retry) { nightNo++; knownJobs = []; }
+    session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain, retryJobs: knownJobs });
     route = directions(body.state, session.night);
     signs.show(route);
     session.onStep((s, t, ses) => { for (const fn of soundListeners) fn(s, t, ses); });
@@ -92,6 +97,7 @@ export async function makeGame(o) {
     route = null;
     signs.show(null);
     const M = session.night.result;
+    if (!brain && M.jobs.length > knownJobs.length) knownJobs = M.jobs.slice();
     lastLine = lineFor(M);
     end = { caught: M.reason === 'caught', win: !!M.win, who: ['statue', 'lamp', 'listener'].indexOf(M.caughtBy), yaw0: body.state.yaw, pitch0: body.state.pitch, from: null };
     nights.push({ night: nightNo, seed: session.seed, win: !!M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, clock: session.clock, jobs: M.jobs, jobsFixed: M.jobsFixed, order: M.order, shut: M.shut, line: lastLine });
@@ -104,7 +110,7 @@ export async function makeGame(o) {
   function toTitle() {
     T = 0; show('title'); at = wakeAt; creatures.reset(); tablet.reset();
     screens.black(0); screens.hidden(0); screens.words('', 0);
-    screens.title(lastLine, startNight, nights.at(-1));
+    screens.title(lastLine, startNight, nights.at(-1), brain ? null : retryNight);
     if (brain && nightNo < (o.nights ?? 1)) startNight();
   }
 
@@ -290,7 +296,7 @@ export async function makeGame(o) {
   }
 
   return {
-    step, frame, start: startNight, flashlightOut,
+    step, frame, start: startNight, retry: retryNight, flashlightOut,
     get phase() { return phase; }, get session() { return session; }, get nights() { return nights; },
     // the rules state of the night in play (or of the last one), with where the game is
     state() { return session ? { phase, night: nightNo, caught: caught(), ...session.state() } : { phase, night: 0 }; },

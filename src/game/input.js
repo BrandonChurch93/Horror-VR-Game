@@ -98,6 +98,7 @@ function headsetWords(uses, light, tablet, board) {
   ];
   return {
     use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, start: 'Pull a trigger to start the night',
+    retry: `${tablet}: retry this night`, next: 'Either trigger: new night', settings: `${board}: settings`,
     help: ['Left stick: walk, tilt lightly to sneak, click to run. Right stick: turn, click to crouch.',
       `${light} trigger: flashlight. ${uses} trigger: use switches. ${uses} grip: pick up or hide. Press buttons and turn handles with your ${hand} hand.`,
       `${board}: settings (at the title) or next camera. ${tablet}: tablet. Follow the amber signs.`],

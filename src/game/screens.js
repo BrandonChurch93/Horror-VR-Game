@@ -90,7 +90,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   // the black that closes the night, not under it (R81 b): they are at full strength from when they come until the title
   const words = el('div', GROUND.replace('display:none', 'display:block') + ';bottom:20%;font-size:26px;opacity:0');
   const dot = el('div', 'position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:2px;background:rgba(216,210,196,.55);opacity:0');
-  // Only the Play button and a fresh, unfocused shortcut start a flat night.
+  // Only a play button or a fresh, unfocused shortcut starts a flat night.
   // The headset reads the same objective and live input labels from text().
   const title = el('main', 'display:none'); title.id = 'night-title';
   const part = (tag, css, text) => { const e = el(tag, '', text); e.className = css; return e; };
@@ -111,9 +111,12 @@ export function buildScreens(projectName, hideView, settings = null) {
   let tip = '';
   const actions = part('div', 'shift-actions');
   const vrSlot = part('div', 'vr-slot');
+  const retry = part('button', 'retry-flat', 'Retry night'); retry.id = 'retry-night';
+  retry.setAttribute?.('aria-keyshortcuts', 'R');
   const play = part('button', 'play-flat', 'Play on desktop'); play.id = 'play-desktop';
+  play.setAttribute?.('aria-keyshortcuts', 'Enter Space');
   const hint = part('p', 'shift-hint'); hint.setAttribute?.('role', 'status');
-  actions.append(vrSlot, play);
+  actions.append(vrSlot, retry, play);
   const options = part('div', 'shift-options');
   const controls = part('button', 'option controls', 'Controls'); controls.id = 'controls-line';
   const setLine = part('button', 'option settings', 'Settings'); setLine.id = 'settings-line';
@@ -128,7 +131,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   root.append(hide, dot, said, prompt, black, words, title);
   document.body.append(root);
 
-  let onStart = null, setOpen = false, helpOpen = false, setFor = true;
+  let onStart = null, onRetry = null, setOpen = false, helpOpen = false, setFor = true;
   let input = WORDS.keys, vr = 'unknown';
   const setDraw = () => {
     const expanded = (button, panel, open) => {
@@ -179,7 +182,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   const vrStatus = (state, message = '') => {
     vr = state;
     title.dataset.vr = state;
-    play.disabled = state === 'pending' || state === 'live';
+    retry.disabled = play.disabled = state === 'pending' || state === 'live';
     hint.textContent = message;
     if (state === 'live') { setOpen = helpOpen = false; setDraw(); }
   };
@@ -195,16 +198,18 @@ export function buildScreens(projectName, hideView, settings = null) {
   };
   const up = () => title.style.display !== 'none';
   play.addEventListener('click', () => { if (on && up() && flat() && !covered()) onStart?.(); });
-  const startKey = (e) => e.code === 'Enter' || e.code === 'Space';
+  retry.addEventListener('click', () => { if (on && up() && flat() && !covered()) onRetry?.(); });
+  const startKey = (e) => e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyR';
   addEventListener('keydown', (e) => {
-    if (!startKey(e)) return;
+    if (!startKey(e) || e.ctrlKey || e.metaKey || e.altKey) return;
     const fresh = !e.repeat && !down.has(e.code);
     down.add(e.code);
-    if (!up() || e.defaultPrevented) return;
+    const action = e.code === 'KeyR' ? onRetry : onStart;
+    if (!up() || !action || e.defaultPrevented) return;
     if (!fresh) { e.preventDefault(); return; }
     if (e.target !== document.body && e.target !== document.documentElement && e.target !== window) return;
     if (on && armed && flat() && vr !== 'failed' && !helpOpen && !setOpen && !covered()) {
-      e.preventDefault(); onStart?.();
+      e.preventDefault(); action();
     }
   });
   addEventListener('keyup', (e) => { down.delete(e.code); });
@@ -214,10 +219,14 @@ export function buildScreens(projectName, hideView, settings = null) {
     root, source, vrSlot, vrStatus,
     // for tests and for whoever opens the list without a click: settingsOpen(true | false); answers whether it is open now
     settingsOpen(on) { if (settings && setFor && on !== undefined) { helpOpen = false; setOpen = !!on; setDraw(); } return !!settings && setFor && setOpen; },
-    title(line, fn, report) {
-      onStart = fn; setOpen = helpOpen = false; setDraw();
+    title(line, fn, report, again = null) {
+      onStart = fn; onRetry = again; setOpen = helpOpen = false; setDraw();
+      title.dataset.report = again ? 'yes' : 'no';
+      retry.style.display = again ? '' : 'none';
+      set(play, again ? 'New night' : 'Play on desktop');
       tip = retryTip(report);
-      set(last, line ?? ''); set(brief, tip || briefing);
+      set(last, line ?? '');
+      set(brief, tip || (again ? 'Retry with the same alarms or start a new night.' : briefing));
       title.style.display = 'flex'; title.scrollTop = 0;
       show(prompt, ''); show(said, '');
       words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0;
@@ -240,7 +249,11 @@ export function buildScreens(projectName, hideView, settings = null) {
     // else { line (its words), open, rows: [{ name, words, less, more }] } (the rows of the list, shown while it is open)
     text() {
       const up = title.style.display !== 'none', closing = Number(words.style.opacity) > 0;
-      return { title: up, name: projectName, last: last.textContent, tip: up ? tip : '', start: setFor ? play.textContent : input.start, help: [objective, ...input.help], prompt: prompt.textContent, said: said.textContent,
+      const report = up && !!onRetry;
+      return { title: up, name: projectName, last: last.textContent, tip: up ? tip : '',
+        start: setFor ? play.textContent : report ? input.next : input.start,
+        retry: report ? (setFor ? retry.textContent : input.retry) : '',
+        help: report && input.settings ? [input.settings] : [objective, ...input.help], prompt: prompt.textContent, said: said.textContent,
         repair: said.textContent ? repair : null,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
         promptAt: span(prompt), saidAt: span(said), starts: { click: up && on && flat(), key: up && on && armed && flat() && vr !== 'failed' && !helpOpen && !setOpen }, settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };

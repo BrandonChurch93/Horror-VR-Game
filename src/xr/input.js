@@ -18,7 +18,7 @@ import { XR } from './numbers.js';
 //                a tap or a dial is gripped and turned by the wrist; a wheel is gripped on its rim and turned, by this hand alone:
 //                a trial, the lead's mail 915)
 //   right grip   may be closed on the rim of a wheel too (fault J4): it is never needed and earns nothing. Nothing else
-//   X            tablet up and down                     Y            the next camera, while the tablet is up
+//   X            tablet up and down; retry at a report  Y            the next camera, while the tablet is up
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
 //   Y at the title  the settings board (settings.js); while it is up the left stick and either trigger are the board's
@@ -41,7 +41,7 @@ export function makeInput() {
     flashlight: true,
     grab: false, use: false,   // held
     grabR: false,              // the right grip, held (a wheel's rim, fix.js)
-    tablet: false,
+    tablet: false, tabletPress: false, // fresh X (A when swapped), not the tablet's open state
     tune: false,               // the held pair of buttons
     settings: false,           // a fresh press of the upper button of the hand that uses (Y): the title's settings board (index.js asks at the title only)
     panel: { on: false, x: 0, y: 0, press: false, any: false },   // while the tuning panel or the settings board is up (index.js sets `on`): the left stick, a fresh pull of the left trigger, and of either trigger (`any`)
@@ -232,7 +232,8 @@ export function makeInput() {
     if (!use && wish.use) wish.fresh.let = true;
     wish.grab = grab; wish.use = use;
     { const grabR = pressed(R, 1); if (grabR && !wish.grabR) wish.fresh.closedR = true; wish.grabR = grabR; }
-    if (edge('tablet', live(L, 4))) wish.tablet = !wish.tablet;
+    wish.tabletPress = edge('tablet', live(L, 4));
+    if (wish.tabletPress) wish.tablet = !wish.tablet;
     if (edge('cam', live(L, 5)) && wish.tablet) wish.fresh.cam = true;
     wish.tune = pressed(R, 4) && pressed(R, 5);
     wish.settings = edge('settings', live(L, 5));
@@ -242,7 +243,7 @@ export function makeInput() {
   }
   function reset() {
     wish.kept = null; running = false; snapArmed = true; armed = false; there = false; armedU = false; armedF = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
-    wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = wish.fresh.gap = wish.fresh.blind = false;
+    wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tabletPress = wish.tune = wish.trigger = wish.settings = wish.fresh.gap = wish.fresh.blind = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
     Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
     trail.length = 0; wish.pads.left = wish.pads.right = null; up.left.length = up.right.length = 0;
@@ -282,7 +283,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
   // below drops it where the body holds another thing or none, or has made a step this source was not asked for (the keys
   // had the body meanwhile: they may have thrown the thing and taken it up anew, which the body's state does not say). So
   // it lives across the end of a session and the start of the next only where no body step fell between, and never across
-  // a night (`start`, by the night's seed; the body's count starts anew as well).
+  // an attempt (`start` without a handoff, even if a retry keeps the seed).
   let hung = null;
   let seen = null;                               // the game's body state as last read (the game's own object: it says what the body holds now)
   let night = null;                              // the seed the game started this source with last
@@ -318,7 +319,15 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // (R470) In a night that is on the game gives a second value, handoff = { flashlight, phase, phaseWas }: the flashlight
     // stays as the body has it, on or off, and phaseWas is the body's phase at the last read of the source that leaves, so the
     // switching-off in hiding (R86, below) is neither missed nor made twice. With no handoff it is a new night: lit, 'free'.
-    start(seed, handoff) { phaseWas = handoff?.phaseWas ?? handoff?.phase ?? 'free'; owed = null; told = false; if (seed !== night) hung = null; night = seed; input.stale?.(); wish.flashlight = handoff ? !!handoff.flashlight : true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false }); onStart?.(seed); },
+    start(seed, handoff) {
+      phaseWas = handoff?.phaseWas ?? handoff?.phase ?? 'free'; owed = null; told = false;
+      if (!handoff || seed !== night) hung = null;
+      night = seed; input.stale?.();
+      wish.flashlight = handoff ? !!handoff.flashlight : true;
+      wish.tablet = false; wish.crouch = false;
+      Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
+      onStart?.(seed);
+    },
     stop() {},
     // (R413, the lead's mail 685) the headset comes on or goes off: no swing is owed from before.
     // (A TRIAL, the lead's mails 874/875; R432) A letting-go that was still due when the session ended is not forgotten and

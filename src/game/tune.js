@@ -94,7 +94,7 @@ export function buildTuning(c) {
     const s = c.session; if (!s || !record) return null;
     const M = s.night.result;
     return { project: c.project, commit: c.commit, night: record.night, seed: s.seed, player: s.brain ?? 'a person', preset, firstNight, settingsAtStart: record.settings,
-      changes: changes.filter((x) => x.night === record.night && x.step >= 0), over: s.over, line: record.line,
+      changes: changes.slice(record.firstChange).filter((x) => x.step >= 0), over: s.over, line: record.line,
       result: s.over ? { win: M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, jobs: M.jobs, jobsFixed: M.jobsFixed, faultsAtEnd: M.faultsAtEnd, order: M.order, shut: M.shut, hides: M.hides, bumps: M.bumps, lightsOn: M.lightsOn, chases: M.chases, closeCalls: M.closeCalls } : null,
       story: s.story, inputs: s.inputs };
   }
@@ -115,7 +115,7 @@ export function buildTuning(c) {
       groups: KNOBS.map(([head, rows]) => ({ head, rows: rows.map(([path, label]) => ({ path, label, value: get(c.live, path) })) })) }),
     show(on = true) { panel.style.display = on ? 'block' : 'none'; return on; },
     source(words) { title.textContent = words?.tune ?? 'Tuning'; },
-    opened(session, night) { record = { night, settings: structuredClone(session.cfg), line: '' }; },
+    opened(session, night) { record = { night, firstChange: changes.length, settings: structuredClone(session.cfg), line: '' }; },
     closed(session, night, line) { if (record) record.line = line; },
   };
 }
