@@ -491,7 +491,7 @@ export const XR = {
                        // clear (R584; the lead's range 55 to 70 mm, Dec 22): inside a spot named here, the tablet down, while the night's line for the hand at the edge is shown, the board on the
                        // wall with the opening keeps its middle at least this many m from the opening's middle, on the side away from the hand that uses;
                        // clearTurn: degrees of the head's turn from the opening: held in full under the first, let go smoothly up to the second, past it the board slides as before
-    sooner: { J3: 18, J6: 18, J12: 18, J11: 22, H22: 22, 'corridor#6': 22, 'H21 shut': 22, H18: 22, H17: 22, H16: 22, H19: 22 },   // degrees before re-anchoring the prompt
+    sooner: { J3: 18, J5: 18, J6: 18, J10: 18, J11: 18, J12: 18, H22: 22, 'corridor#6': 22, 'H21 shut': 22, H18: 22, H17: 22, H16: 22, H19: 22 },   // degrees before re-anchoring the prompt
                        // (R614) 'corridor#6': a light switch by its room and its place in the map's list (data/map.json, switches[6]: the Service corridor's, x 31.0, y 12.8). Its line lost letters at the eye's edge at 33.1 degrees of turn (the lead's visit, steps 4,568 and 4,569)
                        // (R648, the lead, Dec 23; a trial) 'H21 shut': a hiding spot while it is shut, by its code and the word shut (index.js): the Cloakroom rail with nothing on it, looked at from outside, the hand empty, no timed line, the line shown the body's own. Its line ran past the edge of both eyes at 30 degrees of turn (the lead's replay, step 579). The open rail and every other shut spot keep prompt.turnAway. Off: take 'H21 shut' out
     // (R650, the lead, Dec 23; a trial) ends: while the prompt is about this (the codes of sooner), the board is also put down again when the head has gone and turned so that an end of it stands further off the middle of the view, to the side, than the turn alone may bring it: the turn above and half the board's width as seen from prompt.far (22 + 20.56 = 42.56 degrees at the shut Cloakroom rail). No number of its own. With no travel it is the turn's own rule; travel alone, up to prompt.walkAway, never comes to it (38.8 degrees at most). At that rail 0.4 m of run with 20 degrees of turn left letters outside both eyes (the lead's replay, steps 2641 and 2642; WORKED OUT from those two numbers: an end 51.7 degrees off). Off: take 'H21 shut' out
@@ -501,7 +501,7 @@ export const XR = {
     // Keep the grip, text size, exit instruction and the rest of the museum unchanged.
     // R687: the same recentering on the run to the wolf diorama pull.
     // R697: include the open gallery curtain on entry. Leave the exit and the grip alone.
-    ends: { J3: true, J6: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true },
+    ends: { J3: true, J5: true, J6: true, J10: true, J11: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true },
     // One line below the glass. Gap in metres beyond the soft edge; heights
     // per metre to the wall. Leave the opening clear even in the safety fade.
     sill: { H16: { gap: 0.0025, aspect: 12, height: 0.075, least: 0.044, inside: 0.992 } },
@@ -510,7 +510,7 @@ export const XR = {
     // (R628) over: while the prompt is about this fault (the game's own code of what is in front of the hand), the board's middle stands this many m over the eye, not prompt.up under it, and it is put down afresh when that begins and when it ends. At the Plant room breaker the glove on the lever rose into the usual place near the end of the lift (the lead's picture 1222, seed 425, step 22,275): the handle ends 1.526 m over the floor.
     // A head that looks down more than 30.5 degrees would lose such a board over the top of the eye's picture, so its top edge is held inside it: the board comes down only as far as that asks, with the head, and is back at its place when the head looks up again. It does not move sideways, and nothing is eased
     // Leave the arrows, working glove and signal below the text.
-    over: { J1: 0.2, J3: 0.205, J4: 0.105, J6: 0.205, J12: 0.16 },
+    over: { J1: 0.2, J3: 0.205, J4: 0.105, J5: 0.205, J6: 0.205, J10: 0.205, J11: 0.205, J12: 0.16 },
     // (R647, the lead, Dec 23; a trial) lifted: the game leaves the timed line for a shut hiding spot (the body's saidAbout 'shut spot') out while the tablet is up and gives it back the moment the tablet is put away (screens.js, leftOut), when the tablet is still drawn on its way down. While that line stands alone, with no prompt, and came back with the tablet drawn, the board's middle stands this many m over the eye, not prompt.up under it, from then until that line ends: it does not come down when the tablet is gone. As with words.over its top edge is held inside the eye's picture.
     // A line that comes up with no tablet drawn, a new or repeated line (the body's saidUntil is another) and a board that also carries a prompt stand where they always did. At the Cloakroom rail (H21) the line came back over Camera 1 and the tablet's buttons (the lead's visit, steps 535 to 550; the line ends at 591). Off: lifted: null
     lifted: 0.2,

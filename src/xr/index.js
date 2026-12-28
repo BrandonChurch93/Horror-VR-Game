@@ -449,7 +449,7 @@ export function installXR(o) {
       words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);
       // The case and wall panels have two places for text: approaching
       // and looking down to work. The green confirmation stays in place.
-      const atPanel = (aboutNow === 'J3' || aboutNow === 'J6') && (faultLine || atRepair);
+      const atPanel = (faultLine || atRepair) && ['J3', 'J5', 'J6', 'J10', 'J11'].includes(aboutNow);
       const repairView = (ownLine && faultLine && aboutNow === 'J7') || atPanel
         ? G.tablet.group.visible ? dock : promptEyes(renderer.xr.getCamera().cameras) : null;
       // R687: only this hiding place's own exit prompt, never a notice or a moving tablet.

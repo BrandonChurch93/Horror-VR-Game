@@ -11,6 +11,7 @@ import { buildValve } from './valve.js';
 import { buildClimate } from './climate.js';
 import { buildTap } from './tap.js';
 import { buildKeypad } from './keypad.js';
+import { buildButtonPanel } from './button-panels.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -176,7 +177,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // handset of the wall phone, J2: at 0.3 m the light fell on the handset and the body of the phone alike); every other part
   // and every other number of the light is as it was.
   const HL = TL.hand;
-  const lampFor = { J3: TL.panel, J4: TL.valve, J6: TL.panel, J12: TL.tap };
+  const lampFor = { J3: TL.panel, J4: TL.valve, J6: TL.panel, J10: TL.panel, J11: TL.panel, J12: TL.tap };
   let tellCode = null, tellHand = null;
   const tellPlace = (f, out) => {
     const l = left.by.get(f.code);
@@ -668,6 +669,13 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   const tap = buildTap(PROPS.tap_handle.place.find(p => p.code === 'J12'));
   const keypad = buildKeypad(['1', '5', '9', 'enter'].map(k => PROPS['reset_key_' + k].place.find(p => p.code === 'J6')));
   group.add(valve.group, climate.group, tap.group, keypad.group);
+  const panels = Object.entries({
+    J5: ['hoist_button'], J10: ['fire_silence', 'fire_reset'], J11: ['recorder_restart'],
+  }).map(([code, names]) => {
+    const panel = buildButtonPanel(names.map(n => PROPS[n].place.find(p => p.code === code)), map.jobs.find(j => j.code === code).secs);
+    group.add(panel.group);
+    return { code, panel, parts: [] };
+  });
   let wheel, reset, dial, handle, keys = [];
   const _mq = new THREE.Quaternion(), _ma = new THREE.Vector3(), _mg = new THREE.Vector3();
   let moveT = null, moveNight = null;
@@ -681,6 +689,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     dial = moved.find(m => m.name === 'climate_dial@J3');
     handle = moved.find(m => m.name === 'tap_handle@J12');
     keys = moved.filter(m => m.code === 'J6');
+    for (const station of panels) station.parts = moved.filter(m => m.code === station.code);
   }
   function partBody(m) {
     if (m.body) return m.body;
@@ -784,6 +793,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     valve.show(wheel?.body && wheel.out, false, 0);
     climate.show(reset, dial, null);
     keypad.show(keys, null);
+    for (const { panel, parts } of panels) panel.show(parts, null);
     tap.show(handle, null, 0);
     tellOff();
     bootGlows(null, 0);
@@ -822,6 +832,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     valve.show(wheel?.body && wheel.out, broken.has('J4') && !night.done, now ?? t);
     climate.show(reset, dial, night.jobs.find(j => j.code === 'J3'));
     keypad.show(keys, night.jobs.find(j => j.code === 'J6'));
+    for (const { code, panel, parts } of panels) panel.show(parts, night.jobs.find(j => j.code === code));
     tap.show(handle, night.jobs.find(j => j.code === 'J12'), now ?? t);
     tellGlows(night, broken, blink, b);          // after the parts are posed: a hand at the fix has the lamp at the grip of the part in turn (R368)
     bootGlows(night, t);

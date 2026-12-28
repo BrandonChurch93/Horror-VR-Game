@@ -913,8 +913,8 @@ export function makeFix({ scene, game }) {
     p.parts.forEach((t, i) => { if (t.kind !== 'button') return; button.feel(p, t, seen.left && !seen.left.gripLost ? seen.left.tip ?? null : null); if (t.on && t.fromRest >= F.in && t.side < least) { least = t.side; p.pressed = i; } });
     let use = false;
     p.parts.forEach((t, i) => { if (t.kind === 'button') return; const did = KINDS[t.kind].step(p, t, seen, flags, i === p.turn); if (i === p.turn) use = did; });
-    if (p.code === 'J6' && p.parts[p.turn]?.kind === 'button') {
-      // A held first key can outlive the picture that showed its ring.
+    if ((p.code === 'J6' || p.code === 'J10') && p.parts[p.turn]?.kind === 'button') {
+      // A held keypad or Silence button can outlive the picture that showed its ring.
       // Test the physical press against the count at this body step.
       // Use the mounted shares when supplied, otherwise the row's.
       const j = nightJob(p.code);
