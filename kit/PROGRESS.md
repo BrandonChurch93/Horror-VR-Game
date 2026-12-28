@@ -14,6 +14,8 @@ Volume three index: pictures 88–247; clock and phases 248–393; sound and wor
 
 ## Status
 
+- Dec 28, 1:04:44 AM MT, status 556, job 646. [R799, the Listener breaks in](mail/lead-1264-burst.md). MEASURED: In the office locker replay the Listener lunged through open doors instead of through steel. Both eyes kept a sightline to its head until black. Its jaw still went through a glove or the flashlight, so this is not in the playable game. The earlier sprint and the quiet route still reached dawn. No decision, phase end, review, quality stop or deployment. The build keeps running.
+
 - Dec 28, 12:20:24 AM MT, status 555, job 645. [R798, the view through the locker](mail/lead-1263-grille.md). MEASURED: The trial vents gave both eyes a sightline to the Listener before contact. During the lunge its head still crossed the steel. Kept the playable game unchanged. The earlier sprint and the quiet escape both reached dawn. No decision, new release, phase end, review or quality stop. The build keeps running.
 
 - Build: running since Dec 10, 2026 (Brandon: "You may start build everything start to finish")
@@ -31,6 +33,11 @@ Volume three index: pictures 88–247; clock and phases 248–393; sound and wor
 
 ## Latest pictures
 
+- Dec 28, job 646. MEASURED: [1782–1784](mail/lead-1264-burst.md#pictures). The hinges under a work light, then the lunge and the glove crossing in stereo depth colours. Inspected all three full JPGs and eight rows before attaching. Recreated each master from the title, checked RGB after delivery and recovered all three sent copies from the saved differences. Not museum lighting or headset captures. [Preview 06](mail/lead-991-night.md#preview-06) unchanged. Silent, 26 seconds, flashes 13–14.5 s.
+- MEASURED: [Horror VR Game - 1782 - Office locker swinging open from the front and above under a work light - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201782%20-%20Office%20locker%20swinging%20open%20from%20the%20front%20and%20above%20under%20a%20work%20light%20-%201280x2100.jpg). 270112 bytes. SHA-256 8d89a8ebd2519d8bd59aa27ba8d0f933c93a72d3f04548c2c10801ae927996c2.
+- MEASURED: [Horror VR Game - 1783 - The Listener behind the fixed and swinging locker doors in stereo depth at 4x - 1280x1400.jpg](../deliver/Horror%20VR%20Game%20-%201783%20-%20The%20Listener%20behind%20the%20fixed%20and%20swinging%20locker%20doors%20in%20stereo%20depth%20at%204x%20-%201280x1400.jpg). 102137 bytes. SHA-256 358d3f0421b5d3356dc0fa037ef52fec4aeccfff8ec93c4d75bb454740188974.
+- MEASURED: [Horror VR Game - 1784 - The Listener lunging through the open locker in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201784%20-%20The%20Listener%20lunging%20through%20the%20open%20locker%20in%20stereo%20depth%20-%201280x2100.jpg). 289398 bytes. SHA-256 deee818075d13b5e7b9a6b07a4760a97942f98923360761394a52d7035a69b5d.
+
 - Dec 28, job 645. MEASURED: [1779–1781](mail/lead-1263-grille.md#pictures). The locker front under a work light and two matched stereo depth comparisons with the Listener stand-in. Full JPGs inspected before delivery. Checked RGB, signed differences and regenerated masters. Not final lighting or headset captures. Preview 06 unchanged, 26 seconds, silent, flashes 13–14.5 s.
 - MEASURED: [Horror VR Game - 1779 - Office locker grooves and the trial openings under a work light - 1280x1400.jpg](../deliver/Horror%20VR%20Game%20-%201779%20-%20Office%20locker%20grooves%20and%20the%20trial%20openings%20under%20a%20work%20light%20-%201280x1400.jpg). 127739 bytes. SHA-256 80f5b5133b1cf4ef906de131ee337908f7fa720b170efa8ef74256c1a9b0e8db.
 - MEASURED: [Horror VR Game - 1780 - The Listener behind the office locker on the last step before contact in stereo depth at 4x - 1280x1400.jpg](../deliver/Horror%20VR%20Game%20-%201780%20-%20The%20Listener%20behind%20the%20office%20locker%20on%20the%20last%20step%20before%20contact%20in%20stereo%20depth%20at%204x%20-%201280x1400.jpg). 122234 bytes. SHA-256 5a230ee58165acefb3ed53ab02b3a05b9c7cb68bf364643c5cec55d9876cfad8.
@@ -42,6 +49,8 @@ Volume three index: pictures 88–247; clock and phases 248–393; sound and wor
 - Dec 27, job 644. MEASURED: [Horror VR Game - 1778 - The front door chain at dawn after a short or full hold on Restart in stereo depth at 4x - 1280x1400.jpg](../deliver/Horror%20VR%20Game%20-%201778%20-%20The%20front%20door%20chain%20at%20dawn%20after%20a%20short%20or%20full%20hold%20on%20Restart%20in%20stereo%20depth%20at%204x%20-%201280x1400.jpg). 71,911 bytes. SHA-256 d6f1b861c41ec5c56da6dfaedaf08849aba7af2b851dfd893b067b4c63610f3e.
 
 ## Clock
+
+- Dec 28, 1:04:44 AM MT, status 556. MEASURED: quality paused. Used 3.038 of 36 hours, 32.962 left. Sculpture court 4/10 is the project score and the only scored unit of 30. STATED: minimum 7, aim 9.
 
 - Dec 28, 12:20:24 AM MT, status 555. MEASURED: quality paused for the whole game. 3.038 of 36 hours used, 32.962 left. Sculpture court 4/10, the project score and the only scored unit of 30. STATED: aim 9, minimum 7.
 
@@ -154,11 +163,16 @@ none yet
 
 ## Sound
 
+- Dec 28, job 646. MEASURED: the [mug distraction](mail/lead-1264-burst.md#escape-controls) reproduced the sound event record. No audio generation, mixing or test of playback. ElevenLabs 0 calls, 0 credits of 0.
+
 - Dec 28, job 645. MEASURED: [The mug diversion](mail/lead-1263-grille.md#escape-controls) kept the same sound event record on both fronts. No audio generation, mixing or playback claim. ElevenLabs 0 calls, 0 credits of 0.
 
 - Dec 27, job 644. MEASURED: [the Listener](mail/lead-1262-firstlight.md#what-the-listener-hears) heard running at 35,685, identified H22 at 35,850 and caught the hidden guard at 35,895. Sneaking instead at the same departure avoided that hunt. Rule events only, not a measurement of sound playback. No generation or mixing. ElevenLabs 0 calls, 0 credits of 0.
 
 ## Workspace record
+
+- Dec 28, job 646. MEASURED: initial gate passed on build, 23/23 approved pictures and 8,304 tracked paths. GitHub matched parent 11130c1e51054157bf7be618629cd3ba4c6bde42 and tree cea9324974a0b90beb162d75883c54742a640e67. No Pages, homepage or deployments in the check. The single Vercel project listed was not this game. No new public site. Signed-out Quest play remains UNKNOWN.
+- MEASURED: verified 2,031 entries in ready644.qa including eight pictures from Git, then all 22 additions in ready645.qa. At 12:37:17 AM MT, 646temp verified and retired only the 703 temporary compiler products from completed 643venue (fingerprint 272e87bf7ed6f78ce2115346ee7ca5208c43523e902fa47ac7f51a7f60b28ac7). Free space went from 2,101,356 to 2,106,556 KiB. No repeat, original output removal, repack or change to unrelated work.
 
 - Dec 28, job 645. MEASURED: 23/23 approvals. GitHub matched the parent c908dd9abad4f8c0120082c28bbd2d74db15a911. No Pages, homepage or deployments in that check. Initial gate passed, 8,296 tracked files. Prior check stopped after 12 s at 2,101,248 KiB free. Smaller check passed, with 2,031 paths in ready644.qa including eight pictures checked in Git. No browser, new film, storage maintenance or deployment. UNKNOWN: hosted revision and signed-out Quest play.
 
@@ -166,6 +180,8 @@ none yet
 - MEASURED: verified 1,943 paths in ready643.qa a2a4e2772c2ffa41cbfd449353b97c750026a423111424ef8a59f6f28e02fe4a including eight pictures read from Git. Verified the earlier inventories, including 1,002 direct, 13 from Git and 84 archived paths for job 634. Earlier picture inventory 0cc260c3f899d76de5cb74bb5868bae1c58551f46ee38683df1a3bf5e90cf1ec. No storage maintenance.
 
 ## Tool record
+
+- Dec 28, job 646. MEASURED: [commands and replay hashes](mail/lead-1264-burst.md#repeat-the-test). Node replay, 60 steps per second, two 640 × 640 eye buffers. The work light uses corrected normals on copies. Coverage and both stereo JPGs matched the first run. No new browser session, film or audio. No refused GPU retry, personal rendering, Runpod or paid call.
 
 - Dec 28, job 645. MEASURED: [test commands](mail/lead-1263-grille.md#repeat-the-test). Six matching replays at 60 steps per second, 640 × 640 per eye. Same cameras and actor traces within each gaze. Work light and depth only. No refused GPU retry, personal rendering, Runpod or paid call.
 
@@ -202,6 +218,8 @@ Not locked yet. MEASURED: the Sculpture court stands at 4 of 10. STATED: the who
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 28, job 646. MEASURED: [the hinged locker](mail/lead-1264-burst.md#moving-the-steel) cleared the Listener where the fixed steel did not. The extra opening above the pull kept the moving door clear of the glove at the start of the catch. STATED: keep these parts together in the trial, not in the game. Fit the two grips to the same front next. Do not change the gaze, controller inputs, lunge timing or lighting to conceal intersections.
 
 - Dec 28, job 645. MEASURED: [the narrow dividers](mail/lead-1263-grille.md#where-the-head-disappears) opened a genuine view before the catch but reduced the uncovered head area at the lunge. STATED: keep the trial separate. Open the steel on contact before any lighting or release decision. Keep the silent escape and free head turn. Volume three is pinned to its Git blob. Indexed older requests and the root journal to make working space without dropping notes, original line references or evidence.
 
@@ -263,6 +281,8 @@ none
 
 ## Open items
 
+- Dec 28, job 646. MEASURED: [R800](mail/lead-1264-burst.md#the-next-run). At H22, the older entry panel and inner grip overlap the new steel. The jaw crosses the glove and flashlight. Keep the floor, rear, body, exit and diversion failures open. UNKNOWN: visibility in real lighting, physical comfort, camera pixels and signed-out Quest access. No earlier control or failure is closed by this trial.
+
 - Dec 28, job 645. MEASURED: [R799](mail/lead-1263-grille.md#the-next-run). The fixed front cuts through the left glove and then the head during the H22 catch. The mug diversion still has steps with no head sightline. UNKNOWN: warning in actual lighting, physical comfort, camera pixels and signed-out Quest play. Earlier controls and failures remain open.
 
 - Dec 27, job 644. MEASURED: [R798](mail/lead-1262-firstlight.md#the-next-run). Through the H22 slot the Listener's head has 7 / 7 unblocked samples looking forward and 36 / 0 on the turned last step. UNKNOWN: warning under museum lights, physical headset comfort, actual camera pixels and signed-out Quest play. Retain the H11 glove, H23 grip and door, N33 plate and clang, N30 late diagonal, both sarcophagus paths, earlier locker blind spot, lock landing and other open items.
@@ -291,9 +311,15 @@ The original outstanding issues, recommendations and answers are in volume two, 
 
 ## Running jobs
 
+- Dec 28, job 646 closeout. MEASURED: 646recordsSeal stopped before writing the inventory. It expected one recovery per picture, but both storage and readback verified the three deliveries. The revised check compares the recorded hashes from each operation with the sent copy for each picture.
+
+- Dec 28, job 646. MEASURED: one monitored job at a time. Start, estimate, disk, duration and result in `out/work/jobs646.log`. 47 starts through 646markStatus, then records and Git checks. Failed 646arcA and 646turn are retained alongside corrected reruns.
+
 - Dec 27, job 645. Lead only. One monitored job at a time. Each start, expected minutes, initial disk, actual duration and result in `out/work/jobs645.log`. Earlier complete job records in volume three lines 972–1618.
 
 ## Running agents
+
+- Dec 28, job 646. MEASURED: lead only. No helpers or model change.
 
 - Dec 28, job 645. MEASURED: lead only. No helper or model change.
 
@@ -312,6 +338,9 @@ none
 
 ## QA results
 
+- Dec 28, job 646. MEASURED: [R799](mail/lead-1264-burst.md#what-each-eye-gets). In the turned replay at 0.15 s, unobstructed head samples left/right rose from 307/17 to 2,215/2,219. Both gazes kept some head samples in both eyes at +0–84. First black +85. Only the hidden H22 Listener catch opened the front, reaching 90° at +12. No moving leaf collisions on the 86 catch steps or 84 intermediate swing tests per gaze. Closing the hand opening caused glove contact at +0–2 and 16 intermediate positions.
+- MEASURED: [controls](mail/lead-1264-burst.md#escape-controls). Left and right pulls, the earlier sprint and later sneak won at 43,186. Both exits held at 149 mm and triggered at 150 mm. The mug search kept a body sightline in each eye for all 46 checked steps but a head sightline in both only at 42,481–42,485 and 42,516–42,526. The expected game and reset records matched. Picture evidence c9ca304087c8073b55d67d5bdecae474f1366801110b046a1bb9f932ef8c70e9.
+
 - Dec 28, job 645. MEASURED: [H22](mail/lead-1263-grille.md#where-the-head-disappears). Both inserts: 12 holes through 14 mm steel, 120 clear and 308 blocked probes. Last turned step 35,895, head samples left/right: original 36/0, 80 mm 211/599, 12 mm 972/1,236. Straight: 7/7, 209/1,069, 1,977/2,568. With reverse steel checked, both eyes got a head sightline through the narrow front from 35,883 turned and 35,889 straight to 35,895. No such pair on the original. At +18 turned: 27,596/27,618 original and 19,480/18,413 narrow.
 - MEASURED: [controls](mail/lead-1263-grille.md#escape-controls). Each hand pulled in, and on the separate exits 149 mm held, 150 mm released. The early sprint and late sneak won at 43,186. On the earlier long throw at 42,496 there were 2,917/3,006 stand-in samples, neither eye saw the head. Game, body, actor, cameras, sound and reset matched. Picture evidence ddf72c6a83a4cff3141e971f55d91466abeb2e6e10b4af91a7c99d2c0788674d. All six views regenerated and matched.
 - MEASURED: journalPlanB, journalRoll and journalCheck verified 798 request IDs, 1,226 older line references, the R506 anchor at L1049, original prompt, all 31 headings and Notes. Full earlier volumes at c908dd9abad4f8c0120082c28bbd2d74db15a911. No historical finding closed by indexing.
@@ -324,6 +353,8 @@ none
 
 ## Failed QA items
 
+- Dec 28, job 646. MEASURED: [remaining crossings](mail/lead-1264-burst.md#remaining-crossings). Turned, jaw through left glove +18–20, head +20–84, foreleg through rear at +21–84. Straight, jaw through right glove and flashlight +20–21, head through flashlight +62. Body, floor, grip and hand crossings remain. Corrected the missing batch export and the initial eye test: the eye paths entered the box but crossed no steel triangles. No installation or lighting claim.
+
 - Dec 28, job 645. MEASURED: [actual crossings](mail/lead-1263-grille.md#what-still-intersects). Every front, left glove +0–84. Turned, head through front and left glove +20–84. Straight, head through front +21–84 and jaw through right glove and torch +20–21. Black +85. Original rays on the last step all blocked including reverse steel. No installation. First normal check depended on exact floating equality, corrected to 1e-12. First search conflated grid size and faded edge, now measured separately. First exterior comparison supplied a null mask, replaced by an empty background. Reruns passed. These corrections do not resolve the physical failures.
 
 - Dec 27, job 644. MEASURED: [warning before contact](mail/lead-1262-firstlight.md#the-view-at-contact). A look back on the move changed the path, putting the hide event at 35,820, not 35,850. Kept that observation but used a head turn during entry for a valid matched comparison. On 35,869 that view showed none of the Listener. At 35,881 there were 433 samples in the left eye and none on the right. On 35,895 the head still had no right-eye samples. The lunge does not establish useful warning. The existing lock still sinks below the floor.
@@ -334,11 +365,15 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 
 ## Last report block
 
+- Dec 28, 1:04:44 AM MT, status 556. MEASURED: In the office locker replay the Listener lunged through open doors instead of through steel. Both eyes kept a sightline to its head until black. Its jaw still went through a glove or the flashlight, so this is not in the playable game. Attached 1782–1784. Preview 06 unchanged. Court still and six-second sweep deferred. Phase 2 at 16/17, signed-out Quest test open. Then room stills, three creatures and nine catches, finished game and full-night capture, audio clips, trailer review, both cuts, portfolio and review page. STATED: prior estimate about 40%. Finish estimate UNKNOWN. MEASURED: quality paused at 3.038/36 hours, Sculpture court 4/10. ElevenLabs 0/0. No decision. The build keeps running.
+
 - Dec 28, 12:20:24 AM MT, status 555. MEASURED: The trial vents gave both eyes a sightline to the Listener before contact. During the lunge its head still crossed the steel. Kept the playable game unchanged. The earlier sprint and the quiet escape both reached dawn. Attached 1779–1781. Preview 06 unchanged. STATED: prior estimate about 40%. PREDICTED finish UNKNOWN. Court still and sweep deferred. Phase 2 at 16/17, signed-out Quest step open. Then room stills, three creatures and nine catches, finished game and full-night capture, audio clips, trailer review, both cuts, portfolio and review page. Quality paused at 3.038/36, court 4/10. ElevenLabs 0/0. No decision. Build running.
 
 - Dec 27, 11:41:13 PM MT, status 554. MEASURED: The seed 19 guard got from the title to dawn with all three repairs, then started Night 2. At the recorder, waiting 26.50 seconds before the last sprint worked. Waiting 26.75 got the guard caught inside the locker. Sneaking at that later start worked. These are controller replays, not a new playable release. Attached 1776–1778. Preview 06 unchanged. Court comparison and six-second sweep deferred. Phase 2 at 16/17, signed-out Quest step pending. Then room stills, three creature sheets and nine catches, finished game and full-night capture, audio clips, trailer for review, both cuts, portfolio and review page. Quality paused at 3.038/36 h, 32.962 left, Sculpture court 4/10. ElevenLabs 0/0. STATED: prior overall estimate about 40%, not measured. Finish estimate UNKNOWN. No decision. The build keeps running.
 
 ## Push log
+
+- Dec 28, job 646. MEASURED: [parent records 586](https://github.com/BrandonChurch93/Horror-VR-Game/commit/11130c1e51054157bf7be618629cd3ba4c6bde42). Records 587 target build only. Check rec587.pushed and the push receipt for the verified ID. Installed game 5212caaafd7d9f9ffb2fda697c576a204404ab96 unchanged. No deployment.
 
 - Dec 28, job 645. MEASURED: [parent records 585](https://github.com/BrandonChurch93/Horror-VR-Game/commit/c908dd9abad4f8c0120082c28bbd2d74db15a911). Records 586 target build only. See rec586.pushed and the push receipt for the verified ID. Installed game 5212caaafd7d9f9ffb2fda697c576a204404ab96 unchanged. No deployment.
 
@@ -356,3 +391,7 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 - Dec 28, job 645, lead 1263, status 555. First monitored start Dec 27, 11:51:51 PM MT. Tick 12:20:24 AM MT. MEASURED: 48 starts through markStatus, 23/23 approvals, reread through 5036 at that point. [R798](mail/lead-1263-grille.md) completed as a test. No new direction, phase end or stop. Four stopped or failed first tries and successful smaller or corrected checks in out/work/jobs645.log. No separate checks645 files.
 - Next job 646, lead 1264, records 587, status 556, first free picture 1782. Preserve ready644.qa and all earlier receipts above. Check it with node out/work/receipts644.mjs current, then sha256sum -c --quiet out/work/ready645.qa for additions only. Keep jobs645.log, rec586.*, *645 scripts, plates555/record.json 0f118d627afed2468140b477275d433604a6d7d5622d11c23b1ad450560cdd0a and signed555.json.gz 1fb35a2a6b86de1033478d226aa5ea3da4a1e37ed6af70c8ca7c18f72d22bed3. Original grille-plates belongs to R770. New picture driver is vented-plates. Keep the disk reserve, shared index and all six unrelated JSONs. No maintenance. Read the active volumes and relevant prior entries, not just the old next job.
 - Next: [R799](mail/lead-1263-grille.md#the-next-run). R799: check approvals, active kit, addenda, GitHub, locks, disk and prior receipts. Prioritise Phase 2 step 17, the signed-out HTTPS game-only Quest test. Keep private access separate. For the seed 19 late sprint, try opening the actual H22 front at the catch, not a second door over fixed steel. Keep the vented view while hiding. Test both head directions through black for front, head, door swing, grip, hand and torch crossings. Retain both pulls and exits, the earlier sprint, the quiet escape, the long mug diversion and the identical night reset. No forced gaze, transparent steel, enemy steering, teleporting, timing change, storage maintenance, deployment on a wake or retry of the refused GPU job. No installation without lit checks. Keep the unlit route, stall controls, hand switch, both sarcophagus paths and lock landing.
+
+- Dec 28, job 646, lead 1264, status 556. First monitored start 12:37:00 AM MT. Tick 1:04:44 AM MT. MEASURED: 47 starts through markStatus, 23/23 approvals, reread 5051 at tick. [R799](mail/lead-1264-burst.md) completed as a test. No new direction, phase end or stop. The two initial failures and their corrected checks are in jobs646.log.
+- Next job 647, lead 1265, records 588, status 557, first free picture 1785. Keep all prior receipts. Verify node out/work/receipts644.mjs current, then sha256sum --strict --quiet -c out/work/ready645.qa and the same for ready646.qa. Preserve jobs646.log, rec587.*, *646 scripts, original plates556, final burst556/record.json 03a3e240076fff6436eab5d246e30c3da5511f9f4b3a522d90e073655ef5ee9c and signed556.json.gz 61737c712bdd22824a1749bd6804dbd7de860546fc01d12c40c35bc77a02c79e. Keep the disk reserve, shared index and all six unrelated JSONs. No further scratch or storage work. Read the active handoff, addenda and relevant history.
+- Next: [R800](mail/lead-1264-burst.md#the-next-run). R800: check approvals, active kit, addenda, GitHub, locks, disk and prior receipts. Prioritise Phase 2 step 17, the signed-out HTTPS game-only Quest test. Keep private access separate. At H22, replace the duplicate temporary entry panel and seat the inside exit grip on the actual moving front. Test hand and flashlight clearance on entry, exit and both Listener catches without changing tracked input or timing. Keep the earlier sprint, quiet escape, long mug diversion, both pulls and exits, night reset, unlit route, stall controls, hand switch, both sarcophagus paths and lock landing. No forced gaze, hidden enemies, steering, teleporting, maintenance, deployment on a wake or refused GPU retry. Do not install without lit checks.
