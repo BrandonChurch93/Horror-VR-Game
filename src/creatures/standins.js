@@ -178,6 +178,7 @@ export function buildCreatures(map, rules) {
   // the flashlight's spill at a catch: what a flashlight held this close throws wide of its beam (stage.catch.spill). It is here from
   // the start, dark, so that the picture's shaders are the same before a catch and in it; it burns only while a creature is in the face.
   const spill = new THREE.PointLight(rules.stage.catch.spill.color, 0, rules.stage.catch.spill.reach, rules.stage.catch.spill.fall); spill.name = 'flashlight spill at a catch'; spill.position.set(0, -50, 0); group.add(spill);
+  let beamScale = 1;
   // What a part gives off by itself is written above as its share; config/rules.json stage.glow scales it for each creature
   // (kit/REQUESTS.md R16: a creature is seen, it does not shine). Read again for every picture, so the tuning panel can change it.
   const shares = rigs.map((r) => { const l = []; r.root.traverse((o) => { if (o.material?.emissiveIntensity > 0) l.push([o.material, o.material.emissiveIntensity]); }); return l; });
@@ -371,7 +372,13 @@ export function buildCreatures(map, rules) {
   // (the Statue's is not read: see below).
   function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave, lead = 1, pose = null) {
     const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
-    spill.position.set(eye[0], eye[1], eye[2]); spill.distance = C.spill.reach; spill.decay = C.spill.fall; spill.intensity = beam ? C.spill.candela : 0;      // at the eyes, on while the flashlight is
+    // The Listener's wet, pale skin is much closer than an ordinary
+    // flashlight target. Ease the hot spot off as its jaws fill the view.
+    beamScale = i === 2 ? 1 - .85 * e : 1;
+    spill.position.set(eye[0], eye[1], eye[2]);
+    spill.distance = C.spill.reach;
+    spill.decay = C.spill.fall;
+    spill.intensity = beam ? C.spill.candela * (i === 2 ? 1 - .72 * e : 1) : 0;
     const dx = eye[0] - from[0], dz = eye[2] - from[1], d = Math.hypot(dx, dz) || 1;     // from: [x, z] on the map
     r.root.visible = true;
     r.root.rotation.set(0, yawToPlayer, 0);
@@ -393,7 +400,7 @@ export function buildCreatures(map, rules) {
       // Rear onto the hind legs but keep the open mouth aimed at the
       // guard. The ear tips flare apart rather than turning with a noise.
       r.animate(0, t, 0, 1, 0, e);
-      r.neck.rotation.set(.12 - .55 * e, 0, Math.sin(t * 29) * .075 * e);
+      r.neck.rotation.set(.12 - .46 * e, 0, Math.sin(t * 29) * .075 * e);
       r.ears.forEach((ear,j) => ear.rotation.set(.18 * e, (j ? 1 : -1) * .15 * e, 0));
     }
     // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.
@@ -410,7 +417,7 @@ export function buildCreatures(map, rules) {
     r.root.scale.setScalar(1); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headTrue);
     const short = (eye[0] - headTrue.x) * (dx / d) + (eye[2] - headTrue.z) * (dz / d), room = Math.max(0, C.reach - short), stood = from, hx0 = headTrue.x, hz0 = headTrue.z;
     const face = C.reach, w = (weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
-    const tx = eye[0] - (dx / d) * face - (dz / d) * sx, ty = eye[1] + sy, tz = eye[2] - (dz / d) * face + (dx / d) * sx;   // where the middle of the head ends
+    const tx = eye[0] - (dx / d) * face - (dz / d) * sx, ty = eye[1] + sy + (i === 2 ? .055 : 0), tz = eye[2] - (dz / d) * face + (dx / d) * sx;   // centre the Listener's mouth rather than its crown
     // the whole creature, put where it is this far through its backing off (lead, 0 to 1)
     const put = (lead) => {
       const back = room * lead * lead * (3 - 2 * lead);
@@ -547,10 +554,10 @@ export function buildCreatures(map, rules) {
     dark();
   }
   // the catch is over, or the picture has gone black: the spill is put out
-  function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
+  function dark() { beamScale = 1; spill.intensity = 0; spill.position.set(0, -50, 0); }
   // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
   // lunge has set it (applyView in src/main.js). In the flat game the two are always the same; in a headset a check can leave the
   // flashlight out of a picture, and the spill then goes with it.
-  function flashlightDrawn(on) { if (!on) spill.intensity = 0; }
+  function flashlightDrawn(on) { if (!on) spill.intensity = 0; return beamScale; }
   return { group, rigs, step, place, contactPose, lunge, dark, flashlightDrawn, reset, leaveOut, face, keep, onCamera, heights: [0, 1, 2].map(tallOf) };
 }

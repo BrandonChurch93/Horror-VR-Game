@@ -4,7 +4,7 @@ import { complexion, pivot, sculpt } from './sculpt.js';
 // L7. One metre high, facing -Z. The ridges under the hide are part of
 // the silhouette, as are the folds of the ears and the hooks on the toes.
 const skin = 0xcabbaf, light = 0xdecfc0, shade = 0x97847f, fold = 0xb9958d;
-const ear = 0xd68e80, gum = 0x85403d, throat = 0x210d14, ivory = 0xe9d3a3;
+const ear = 0xd49084, gum = 0x935e58, throat = 0x10070a, ivory = 0xe1cba8;
 const sides = [-1, 1], up = [0,1,0], along = [0,0,1];
 const mix = (a,b,t) => a + (b-a) * t;
 const sq = x => x*x;
@@ -53,12 +53,13 @@ function pinna(head, s, mat) {
     [s*.143,.119,.046,.071,.019],[s*.197,.163,.07,.054,.014],
     [s*.231,.184,.074,.026,.009],[s*.25,.193,.067,.002,.002]],
     (t,x,y) => y < 0 ? fold : Math.abs(x) > .83 ? 0xe2b7a8 : t < .32 ? 0xb46760 : ear, {
-      plane:up, sides:24, steps:3, rough:.36,
+      plane:up, sides:28, steps:4, rough:.33,
       shape(p,x,y,t) {
         const lip = Math.abs(x) ** 4, cup = (1-sq(x)) * Math.sin(t*Math.PI);
-        p.z += .025*cup - .027*lip + .007*Math.sin(t*20+s*x);
+        p.z += .025*cup - .027*lip + .007*Math.sin(t*20+s*x)
+          + .004*cup*Math.cos(16*x+s*14*t);
         p.x += s*.006*lip*Math.sin(t*16);
-        return .73 + .25*lip + .06*Math.sin(25*t + 2*x);
+        return .63 + .25*lip + .12*Math.sin(25*t + 2*x) + .10*Math.cos(16*x+s*14*t);
       },
     });
   e.sweep([[s*.005,-.016,-.009,.009],[s*.012,.034,-.018,.018],
@@ -75,52 +76,82 @@ function pinna(head, s, mat) {
   return joint;
 }
 
+// The sockets, nostrils and creases follow one scalloped edge. The angle
+// runs out from the centre to the back of the upper jaw on either side.
+function lip(a) {
+  const x = Math.sin(a), f = Math.cos(a);
+  return [.096*x, .018-.057*x*x+.0028*Math.cos(a*35+.55),
+    -.013-.127*f-.0065*f**5+.0018*Math.sin(43*a)];
+}
 function skull(head, mat) {
   const b = sculpt(head, mat, 'Listener • blind crown, upper palate and fangs');
-  b.sweep([[0,.006,-.017,.068,.097],[0,.023,-.015,.103,.115],
-    [0,.047,-.012,.117,.126],[0,.084,.006,.116,.128],
+  b.sweep([[0,.018,-.013,.096,.127],[0,.029,-.014,.106,.131],
+    [0,.052,-.012,.116,.132],[0,.084,.006,.116,.128],
     [0,.132,.024,.102,.109],[0,.163,.034,.069,.073],[0,.182,.042,.006,.009]],
-    (t,x,y) => t < .13 && y > .23 ? fold : t < .24 ? 0xc6aba0 : skin, {
-      plane:up, sides:40, steps:5, tiles:2, rough:.36,
+    (t,x,y) => t === 0 ? 0x915958 : t < .11 ? 0xb6877c : t < .24 ? 0xc3a397 : skin, {
+      plane:up, sides:80, steps:6, tiles:2, rough:.34,
       shape(p,x,y,t,f) {
-        const snarl = Math.sin(f*16 + 1.2*Math.sin(t*13)) * (1-t)**3;
-        const bridge = Math.max(0,y) ** 5;
-        p.y -= .042 * x*x * (1-t)**3;
-        p.z -= bridge * (.012 + .004 * Math.sin(t*16)) + .01 * snarl;
-        p.x *= 1 + .045 * snarl;
-        return .96 + .14 * snarl + .04 * Math.sin(f*7+t*15) - .11 * x*x;
+        const a = Math.atan2(x,y), arch = (1-t)**3;
+        const wrinkle = Math.sin(a*28+1.3*Math.sin(14*t+5*a))+.45*Math.cos(41*a-22*t);
+        const crease = Math.exp(-sq((Math.abs(a)-.78-.24*Math.sin(10*t))*11));
+        const snarl = (wrinkle*.5 - crease)*arch;
+        const bridge = Math.max(0,y)**5;
+        p.y += (lip(a)[1]-.018)*arch+.002*Math.sin(13*f+20*t)*arch;
+        p.z -= bridge*(.0065+.004*Math.sin(t*16)) + .007*snarl;
+        p.x *= 1 + .043*snarl + .009*Math.sin(14*f+11*t);
+        return .83+.32*snarl+.056*Math.sin(f*7+t*15)-.15*x*x-.07*arch;
       },
     });
   b.oval(0,-.030,.029,.095,.092,.082,shade);
-  b.oval(0,-.041,-.042,.084,.082,.044,throat,.65,20);
+  b.oval(0,-.05,-.049,.093,.092,.038,throat,.94,28);
+  // Recessed concentric folds. The middle of the throat absorbs the
+  // beam instead of returning the highlight of a polished sphere.
+  for (let i=0;i<6;i++) {
+    const v=i*.0068, z=-.045-i*.007;
+    const path = Array.from({length:13},(_,j)=>{
+      const a=(j-6)*.322;
+      return [(.084-v)*Math.sin(a),-.066+(.069-v)*Math.cos(a),
+        z-.071+.006*Math.sin(5*a+i*.4)+v*.35, .0045-.00024*i,.006];
+    });
+    b.sweep(path, [0x5e2e2a,0x4a2421,0x391b1c,0x2a1314,0x1f0e10,0x14090a][i],
+      {sides:7,steps:2,rough:.52+i*.06,axis:[0,0,1]});
+  }
   for (const s of sides) {
     b.sweep([[s*.067,.113,-.025,.016],[s*.09,.057,-.049,.039],
-      [s*.104,.013,-.055,.033],[s*.091,-.029,-.059,.018],
-      [s*.081,-.073,-.025,.009]],skin,{sides:12,steps:3,shape:ripple});
-    // No eyes. Two small slits above the lip and creases at its corners.
-    b.sweep([[s*.014,.053,-.147,.001],[s*.022,.058,-.148,.004],
-      [s*.03,.063,-.143,.001]],0x31191b,{sides:8,steps:2});
-    b.sweep([[s*.085,-.03,-.057,.007],[s*.09,.006,-.088,.014],
-      [s*.067,.025,-.117,.01],[s*.048,.056,-.131,.004]],0xc4a498,{steps:3});
-    b.sweep([[s*.084,-.048,-.044,.005],[s*.081,-.02,-.085,.012],
-      [s*.059,.001,-.122,.014],[s*.026,.009,-.143,.014],[0,.012,-.148,.011]],
-      gum,{sides:12,steps:3,rough:.28});
-    for (let i=0; i<8; i++) {
-      const u = (i+.58)/8.5, x = s * .092 * Math.sin(u*1.39);
-      const y = .006 - .042*u*u, z = -.145 + .098*u*u;
-      const len = [.027,.042,.034,.059,.032,.042,.026,.024][i] * (1+.10*Math.sin(i*7+s));
-      const thick = i===3 ? .0102 : .0079;
-      b.sweep([[x,y+.009,z+.003,thick*.6],[x,y-.002,z,thick],
-        [x*1.01,y-len*.44,z-.003,thick*.72],
-        [x*.965+s*.002*Math.sin(i*4),y-len*.83,z+.001,thick*.31],
-        [x*.934,y-len,z+.007,.00035]],(t)=>t<.32 ? 0xb4976c : ivory,{sides:8,steps:2,rough:.28});
+      [s*.101,.009,-.062,.029],[s*.091,-.032,-.059,.018],
+      [s*.081,-.073,-.025,.009]],0xad9087,{sides:14,steps:4,shape:ripple});
+    // Two small holes, inset into a crease. No eyes or eye sockets.
+    b.sweep([[s*.014,.041,-.149,.0006],[s*.021,.045,-.153,.0036],
+      [s*.026,.049,-.149,.0006]],0xb28b80,{sides:9,steps:3});
+    b.sweep([[s*.017,.043,-.155,.0004],[s*.021,.045,-.156,.0017],
+      [s*.024,.047,-.154,.0003]],0x2a1213,{sides:7,steps:2,rough:.74});
+    for (let j=0;j<4;j++) {
+      const d=j*.005;
+      b.sweep([[s*(.077+d),-.063,-.037,.002],[s*(.08+d),-.028,-.069,.0053],
+        [s*(.077+d),-.002,-.097+d,.006],[s*(.066+d),.024,-.124+d,.0045],
+        [s*(.05+d),.048+j*.003,-.126+d,.001]],j%2?0xb58a80:0x8a605c,{steps:4,sides:8,rough:.37});
     }
-    // Ribbed palate runs back into the shadowed throat.
-    for(let i=0;i<4;i++) {
-      const v = i*.009, z = -.048+i*.007;
-      b.sweep([[s*(.084-v),-.067,z,.003],[s*(.078-v),-.028,z-.021,.006],
-        [s*(.049-v),-.017,z-.042,.006],[0,-.009,z-.047,.004]],
-        i > 1 ? 0x421921 : 0x5b2427,{sides:7,rough:.33});
+    for (let i=0; i<8; i++) {
+      const a = s*([.144,.322,.509,.711,.887,1.068,1.211,1.366][i]+.012*Math.sin(i*9+s));
+      const [x,y,z] = lip(a);
+      const len = [.037,.026,.051,.034,.032,.023,.027,.022][i] * (1+.12*Math.sin(i*7+s));
+      const thick = (i===2 ? .0085 : .0063)*(1+.09*Math.cos(i*3+s));
+      const bend = s*(i===2?.0018:.0054)*Math.cos(i*.55);
+      b.sweep([[x,y+.018,z+.006,.005],[x,y+.009,z+.001,thick*1.53],
+        [x,y+.001,z+.001,thick*1.37],[x,y-.004,z+.002,thick*.96]],
+        t=>t<.45?0xb98b80:t<.8?gum:0x613a34,{sides:11,steps:3,rough:.36,shape:ripple});
+      b.sweep([[x,y+.004,z+.002,thick*.6],[x,y-.003,z+.001,thick],
+        [x-bend*.24,y-len*.44,z-.002,thick*.72],
+        [x-bend*.75,y-len*.83,z+.001,thick*.32],
+        [x-bend,y-len,z+.006,.00022]],t=>t<.22?0x92643f:t<.42?0xc2a277:ivory,
+        {sides:10,steps:3,rough:.29});
+      if (i===2 || i===(s<0?4:1)) {
+        const d = len+(i===2?.071:.037)+s*.012;
+        b.sweep([[x-bend,y-len+.005,z+.005,.00094],[x-bend,y-len-.012,z+.006,.00032],
+          [x-bend*.75,y-d+.013,z+.012,.00024],[x,y-d+.005,z+.013,.00094],
+          [x,y-d+.002,z+.013,.0015],[x,y-d,z+.013,.00015]],0xb9a798,
+          {sides:6,steps:2,rough:.16});
+      }
     }
   }
   b.build();
@@ -135,30 +166,33 @@ function mouth(head, mat) {
       [s*.007,-.044,-.035,.034,.026],[-s*.007,-.058,-.09,.032,.022],
       [-s*.024,-.066,-.134,.026,.019],[-s*.038,-.063,-.161,.008,.007]],
       (t,x,y) => s*x<-.3 ? 0xa65953 : skin,{sides:16,steps:3,shape:ripple});
-    b.sweep([[s*.01,-.018,.009,.004],[s*.001,-.029,-.042,.016],
-      [-s*.007,-.044,-.09,.017],[-s*.032,-.052,-.147,.013],
-      [-s*.039,-.056,-.16,.003]],gum,{rough:.28});
+    b.sweep([[s*.01,-.018,.009,.004],[s*.001,-.022,-.042,.015],
+      [-s*.007,-.034,-.09,.021],[-s*.032,-.043,-.147,.014],
+      [-s*.039,-.056,-.16,.003]],gum,{rough:.34,steps:4,shape:ripple});
     for(let i=0;i<8;i++){
-      const t = i/7, x = s*(.006 - t*t*.041), z = -.034-t*.113, y = -.027-.023*t;
-      b.sweep([[x,y-.007,z,.007],[x,y+.002,z,.006],
-        [x-s*.006,y+.012+.006*Math.sin(i*1.8),z+.002,.0005]],0xd4b482,{sides:7,rough:.3});
+      const t = i/7, x = s*(.006 - t*t*.041), z = -.034-t*.113, y = -.012-.023*t;
+      b.sweep([[x,y-.013,z,.007],[x,y+.002,z,.0064],
+        [x-s*.004,y+.007+.004*Math.sin(i*1.8),z+.002,.002]],0xbb976b,{sides:8,rough:.3});
+      b.sweep([[x-s*.015,y-.007,z,.004],[x-s*.018,y+.001,z-.001,.005],
+        [x-s*.02,y+.004,z-.004,.001]],0x967552,{sides:7,rough:.31});
     }
     b.build();
     return hinge;
   });
-  const tongue = pivot(head, 'Listener tongue',0,-.054,-.031);
+  const tongue = pivot(head, 'Listener tongue',0,-.079,-.034);
   const b = sculpt(tongue,mat,'Listener • forked groove and curled tip');
   b.sweep([[0,0,0,.026,.015],[0,-.01,-.037,.042,.023],[.002,-.023,-.085,.038,.021],
     [.009,-.05,-.119,.033,.018],[.012,-.096,-.14,.026,.016],
     [.005,-.139,-.151,.02,.014],[-.013,-.17,-.163,.013,.009],
     [-.028,-.189,-.16,.006,.004],[-.028,-.199,-.149,.0005,.001]],
-    (t,x) => Math.abs(x)<.13 && t<.78 ? 0x99544f : 0xca8578,{
-      sides:18,steps:3,rough:.24,
+    (t,x) => Math.abs(x)<.13 && t<.78 ? 0x73433d : 0xcb9991,{
+      sides:26,steps:5,rough:.29,
       shape(p,x,y,t) {
         const groove = Math.max(0,1-4*Math.abs(x))*(1-t);
-        p.y += y * .008*groove;
-        p.z -= y * .009*groove;
-        return .92+.06*Math.sin(t*92)-.35*groove;
+        p.x *= .84+.032*Math.sin(t*57);
+        p.y += y * .012*groove;
+        p.z -= y * .014*groove;
+        return (.44+.5*t)*(.9+.12*Math.sin(t*96+4*Math.abs(x))-.35*groove);
       },
     });
   b.build();

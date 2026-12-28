@@ -208,7 +208,8 @@ function applyView(v) {
   torch.updateMatrixWorld(true);
   torch.target.updateMatrixWorld(true);
   torch.visible = !!v.torch.on;
-  catchSpill?.(torch.visible);            // the spill at a catch is the flashlight's: out when the flashlight drawn is out (src/creatures/standins.js)
+  // Always start from the lamp's rated output, including the first frame after a catch.
+  torch.intensity = LOOK.torch.candela * (catchSpill?.(torch.visible) ?? 1);
   if (mistNext) { mist.frame(mistNext); mistNext = null; }   // R452: the mist of this picture, now that its flashlight is placed
   if (dust) {
     const u = dust.material.uniforms;

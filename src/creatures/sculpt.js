@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAY } from '../core/play.js';
 
 // Geometry in a joint's own space. All the sections on a joint share an
 // indexed mesh; a row of teeth, for example, doesn't cost a draw per tooth.
@@ -20,39 +21,65 @@ export function pivot(parent, name, x = 0, y = 0, z = 0) {
 
 // Tileable marbling and pore relief in the skin. Sample in rest UVs so
 // that the markings travel with each moving part, not with the camera.
+let dermis;
 function skinMap() {
-  const n = 128, data = new Uint8Array(n * n * 4);
-  const wave = (x, y) => .5 * Math.sin(x * 3 - y * 2 + Math.sin(6 * y))
-    + .3 * Math.cos(7 * y + Math.sin(4 * x + y)) + .2 * Math.sin(11 * x + 6 * y);
+  if (dermis) return dermis;
+  const n = 256, data = new Uint8ClampedArray(n * n * 4);
+  const grain = new Float32Array(n*n);
   let seed = 731;
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = i * tau / n, y = j * tau / n;
-    const w = wave(x, y), detail = wave(x * 4 + w, 3 * y);
-    const line = Math.pow(Math.max(0, 1 - 5 * Math.abs(w + detail * .16)), 3);
+  for (let i=0; i<grain.length; i++) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const v = 222 + 14 * w + 8 * detail + 20 * (seed / 4294967296 - .5);
-    data.set([v - line * 22, v - line * 56 - 9 * Math.abs(detail), v - line * 39, 255], 4 * (i + j * n));
+    grain[i] = seed / 2147483648 - 1;
   }
-  const map = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+  const smooth = t => t*t*(3-2*t);
+  function noise(u, v, size) {
+    const a = Math.floor(u*size), b = Math.floor(v*size);
+    const tx = smooth(u*size-a), ty = smooth(v*size-b);
+    const l = a & (size-1), r = (a+1) & (size-1);
+    const top = (b & (size-1))*n, bot = ((b+1) & (size-1))*n;
+    return (1-ty)*((1-tx)*grain[l+top]+tx*grain[r+top])
+      + ty*((1-tx)*grain[l+bot]+tx*grain[r+bot]);
+  }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x=i/n, y=j/n, k=j*n+i;
+    const fold = noise(x,y,8), fine = noise(x,y,32), pore = noise(x,y,128);
+    const w = noise(x+.045*fold+.006*fine, y+.02*fine,4);
+    const branch = noise(x+.013*fine,y+.009*fold,16);
+    const vein = Math.max(0,1-21*Math.abs(w+.135*branch+.009*pore));
+    const vessels = Math.max(0,1-10*Math.abs(branch+.10*fine))*Math.max(0,1-3*Math.abs(w));
+    const flush = Math.max(0,.28-w) * (.68+.32*fine);
+    const dots = Math.max(0, 5*(pore+.32*grain[k]-.67));
+    const base = 202 + 28*fold + 19*fine + 13*pore + 13*grain[k] - 41*dots;
+    const lines = 1.15*vein+.62*vessels;
+    data.set([base-25*lines-12*flush,base-108*lines-52*flush,base-64*lines-32*flush,255],4*k);
+  }
+  const map = new THREE.DataTexture(new Uint8Array(data.buffer), n, n, THREE.RGBAFormat);
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   map.magFilter = THREE.LinearFilter;
   map.minFilter = THREE.LinearMipmapLinearFilter;
   map.generateMipmaps = true;
   map.needsUpdate = true;
-  return map;
+  dermis = map;
+  return dermis;
 }
 
 export function complexion() {
   const map = skinMap();
   const material = new THREE.MeshStandardMaterial({
-    vertexColors: true, map, bumpMap: map, bumpScale: .0017, roughness: 1,
+    vertexColors: true, map, bumpMap: map, bumpScale: .0026, roughness: 1,
   });
-  material.customProgramCacheKey = () => 'creature-skin-v1';
+  material.customProgramCacheKey = () => 'creature-skin-v2';
   material.onBeforeCompile = shader => {
+    shader.uniforms.skinSky = PLAY.floor;
     shader.vertexShader = 'attribute float finish; varying float vFinish;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinish = finish;');
-    shader.fragmentShader = 'varying float vFinish;\n' + shader.fragmentShader
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= vFinish;');
+    // A cold grazing reflection of the existing room fill. Neither the
+    // inside of the jaws nor the film tier's unlit surfaces self-illuminate.
+    shader.fragmentShader = 'uniform vec3 skinSky; varying float vFinish;\n' + shader.fragmentShader
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= vFinish;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        float grazing = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
+        reflectedLight.indirectDiffuse += skinSky * diffuseColor.rgb * (0.16 + 1.2 * grazing * grazing);`);
   };
   return material;
 }
