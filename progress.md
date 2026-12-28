@@ -491,3 +491,129 @@ ad7bf7df184c3b860b65aa0e505bf31bceccef74f16b4ed669c264667bb8476d  ordered contro
 MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) remains the latest clip, silent with flashes at 13–14.5 s. No new film render.
 
 R811: [Continue the five-second route from the breaker through dawn](kit/PROGRESS.md#session-log). Use the original 531 held packets through step 21477, not the close sprint pair or a display-split input.
+
+## R811
+
+Dec 28, Phase 5, seed 425. MEASURED: the same short press of Enter on the Armour hall keypad could leave the alarm on or clear it. Moving one display update by a single body step changed the outcome from escape at dawn to a Lamplighter catch at 4:17 AM. The difference started on key 1, not Enter. An isolated test corrected the count. The playable game is unchanged.
+
+### From the breaker to dawn
+
+MEASURED: [the input check](tools/daybreak-tape.mjs) uses the 1,022 packets of the [mounted route](tools/lib/after-cover-morning.mjs), including the original 531 through step 21477. The guard waited five seconds under the trolley, pushed out, sprinted to the breaker, walked west to the keypad and then east through the Sculpture court to the office. Left finger on the buttons, flashlight in the right hand. No teleport, aim correction, extra turn or change to detection.
+
+MEASURED: [the replay](tools/daybreak-check.mjs) checks every step and rules callback against a second driver at the same display times. It also compares that reference with and without the observation marks. Seven distinct sequences of per-step inputs give 16 schedules. The input check includes head and both controllers, even the unused steps after an early catch. The complete first night takes 43,186 body steps and 2,880 rules callbacks. Times in the table are the game's rules clock, not wall time.
+
+| Time | Full hold in the current game |
+| --- | --- |
+| 26.25 s | Armour hall motion sensor (J6) trips. |
+| 282.5 s | Plant room breaker (J1) trips. |
+| 352.75 s | The guard restores power. The sensor is still active. |
+| 424.5 s | Enter clears the sensor. The strobe and its lure stop. |
+| 510.5 s | The recorder (J11) fails. The cameras go out. |
+| 530 s | The Statue wakes. |
+| 541.5 s | Restart restores the cameras. No faults remain. |
+| 719.75 s | Last rules reading. The game reports 6 AM and releases the chain. |
+
+### Why the same hand motion changed the ending
+
+MEASURED: the [button reader](src/xr/fix.js#L909-L916) compares the pressed key to the turn last set by a [display update](src/xr/fix.js#L949-L955). The rules award a quarter second at a time. The first four payments on key 1 are at steps 25140, 25155, 25170 and 25185. The last payment is reflected at 25186. In the paired routes only the split of a 60-step hold changes, from 45 + 15 to 46 + 14. The poses, stick inputs, button states and duration are identical.
+
+MEASURED: at 25200 both eyes have identical depths and object labels in the pair. The ring points to 5 while the finger remains on 1. The earlier picture left a true use bit for the next rules call. The later picture left it false. That extra quarter on 1 can pay for a missing quarter on Enter. These are deliberately grouped controller samples, not a measured headset refresh rate.
+
+| Current game | Credits on 1, 5, 9, Enter | Sensor | Result |
+| --- | --- | --- | --- |
+| full, before | 5, 4, 4, 3 | Fixed at 424.5 s | Escape |
+| after, dense | 4, 4, 4, 4 | Fixed at 424.75 s | Escape |
+| short, early | 5, 4, 4, 3 | Fixed at 424.5 s | Escape |
+| late, last, fine, gap14 | 4, 4, 4, 3 | 15/16 | Caught |
+| gap15 | 5, 3, 4, 3 | 15/16 | Caught |
+| one | 5, 0, 0, 0 | 5/16 | Caught |
+| shallow | 5, 4, 4, 0 | 13/16 | Caught |
+
+MEASURED: all seven short schedules pull off Enter after 25470. The isolated 15-step gap loses a credit on 5 as well as taking a fifth on 1. Checking only the total would miss that. Holding 1 alone cannot clear the panel. A 5 mm press misses the 6 mm threshold. The full press reaches 12 mm.
+
+MEASURED: [the trial](tools/daybreak-trial.mjs) checks the physically pressed key against the current fraction of J6 already paid. It uses the mounted part's lower and upper bounds, not the previous ring or an assumed equal split. It runs in a separate Node process with the source hash checked before loading. No game file is rewritten. The four long holds all give 4, 4, 4, 4 and finish at 424.75 s. All seven short holds give 4, 4, 4, 3. The alarm stays on and the Lamplighter catches the guard on all seven.
+
+### The pursuit and the last repair
+
+MEASURED: on the failed keypad routes the Lamplighter saw the guard at 515 s, 4.229477 m away (rounded). The next two distances were 2.360414 and 1.590839 m. Contact was step 30931, 515.5 s. The report named the Lamplighter, 4:17 AM and one repair. Both the motion sensor and cameras were still broken. There was no such sighting after the breaker on the successful keypad routes.
+
+MEASURED: the recorder pair differs in the left finger position on step 32490 only. Holding through 32489 left 31/32 credits. The cameras stayed out and the game reported two repairs and chained doors at 6 AM. Holding through 32490 earned the last credit at 541.5 s. A separate one-second interruption preserved the first 16 credits and ended with working cameras at 542.5 s. All three used the same keypad route. The [ending check](tools/crossfire-run.mjs) follows the nine links and lock, the title report and a fresh trigger into Night 2, not just the win flag.
+
+MEASURED: on the new night, seed 426, both rings were off, the tablet was down and no faults remained. The cached left fingertip at the zero-step start differed by prior ending. At 15 steps there was one matching tip, body sequence and session state across the set. This does not establish that the first picture is clean.
+
+### What the pictures establish
+
+MEASURED: [the stereo check](tools/daybreak-depth.mjs) uses the mounted controls, both signal instances and the ten door hardware instances in the same ten-room fixture. [Pictures 1806–1809](kit/PROGRESS.md#latest-pictures) show 12 paired views. The replay also checked a matching control at 25200, for 196 ray checks in all. The inspection colours identify surfaces, not their brightness in the game. The detail views enlarge the same 160 × 160 window per eye four times without moving the camera. The chase uses both full 640 × 640 views.
+
+- 1806: at 25497 the earlier schedule has 512/517 green samples, left/right. The later one has 53/53 ring samples and no green.
+- 1807: head samples at 30901 are 548/543. At 30930 the whole Lamplighter is beyond both right edges, not behind a wall. At contact +18 there are 43,092/43,442 head samples. This is not a claim about the first step back in view.
+- 1808: at 32498, the shorter hold leaves 1,923/1,926 red samples. The longer hold gives 2,046/2,045 green.
+- 1809: at dawn +147 the lock covers 208/208 samples on the chained doors and 104/104 after it falls. The middle row is the successful run at +100, not a continuation of the failure.
+
+UNKNOWN: how often the timing fault occurs in live play, whether a person would see the warning, the first Night 2 hand position under game lighting, controller comfort and Quest performance. The tests force display groups through the XR test interface. They do not measure the browser's live clock, the lit scene or hardware.
+
+### Reproduce the three endings
+
+From the repo root with Node 20.20.2, one command at a time:
+
+```sh
+set -e
+js() { node --max-old-space-size=3900 "$@"; }
+js tools/daybreak-tape.mjs
+js tools/daybreak-check.mjs
+js --import ./tools/daybreak-trial.mjs tools/daybreak-check.mjs trial
+js tools/daybreak-depth.mjs early 25200 25497
+js tools/daybreak-depth.mjs late 25200 25497 30901 30930 c18
+js tools/daybreak-depth.mjs chained 32018 32498 d147
+js tools/daybreak-depth.mjs escape 32498 d100 d147
+js tools/daybreak-views.mjs check out/work/daybreak568
+js tools/crossfire-check.mjs
+js tools/afterlight-check.mjs
+```
+
+Use [write](tools/daybreak-views.mjs) instead of check only with a new directory directly under `out/work`. The trial requires both the import and the trial argument. Do not preload it in the other commands. Numeric marks are night steps, c18 is 18 steps after contact, and d100 and d147 are dawn steps.
+
+### Job 658 receipts
+
+MEASURED: each row is one pass over the same 16 display schedules. These are chosen tests of the three endings, not a player's odds of survival. Two schedules that had credited a short Enter press no longer did so. Neither the recorder release boundary nor the duration of its interruption changed.
+
+| Driver | First-night steps | Rules callbacks | Escaped | Caught | Chained |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Current game | 605,191 | 40,361 | 8 | 7 | 1 |
+| Isolated J6 trial | 580,681 | 38,727 | 6 | 9 | 1 |
+
+MEASURED: 65 sequential starts in the monitor array from 09:21:15 to 09:56:28 MT through the status tick. Of those, 63 exited zero. Total 1,684 monitor seconds. Lowest free sample 2,118,484 KiB. No overrun. Stop at twice the estimate or the 2,101,248 KiB reserve. SHA-256 of the first 65 monitor lines with LF: `1d466bc0380a96cd98d877a834ae77aafb44982adfc76794c0542ba429d26fde`.
+
+- 41 one-minute estimates, 396 s total.
+- 17 two-minute estimates, 454 s total.
+- Two three-minute estimates, 124 s total.
+- One four-minute estimate, 146 s.
+- Four five-minute estimates, 564 s total.
+- Excluded from results, included in times: body1 (6 s) and tape811 (4 s) failed, compare4 (6 s) was exploratory. R809 passed in 54 s. The R810 control (prior810, 82 s) ran through a separate pipeline and is not in those 65 lines or totals.
+
+MEASURED: full current-game checks took 144, 140 and 146 s. The two pre-tick trial checks took 136 and 144 s. The picture build and separate comparison with the four delivered files took 62 s each. After the tick: fetch and fast-forward check 2 s, isolated trial repeat 136 s (four minutes estimated, lowest sample 2,118,480 KiB), updated kit read and syntax, gate and RGB checks 2 s each. All exited zero.
+
+MEASURED: SHA-256 for the eight tools, the two ordered arrays printed on each Daybreak line, and each delivered JPG decoded to 8,064,000 bytes with Sharp (remove alpha, raw RGB). [Encoded file sizes and hashes](kit/PROGRESS.md#latest-pictures) are separate. Sharing changed the encoding, not the decoded image.
+
+```text
+a6b42d6fb20fb876f8dba2fc660c244d933a92120260343533cfb9884a7398ba  tools/crossfire-run.mjs
+f590715c33d183ecc4f8ebad693103179f376dcbd69b745034d8a9416e7087ca  tools/crossfire-depth.mjs
+6df41bf81db364230d4aa1279e568a88f7801454275911725951a4f2563a6ba0  tools/crossfire-views.mjs
+3d9a35ab9df435499ed33c5c467cda693c26db687629233466d82c9f2f4c49ff  tools/daybreak-tape.mjs
+0d257264f18f02f4fb7083964ff0939c143535624883ac60ad5f568eedc49cb1  tools/daybreak-check.mjs
+b41d507591fa312d3d4fcd9988e7df9a692ccfd5c20bb7e878d673c6c78e17d3  tools/daybreak-trial.mjs
+9e14f15294ae7ed406038667aecf0d4d6a1bdbb4a17e577e13aba6febdcc0643  tools/daybreak-depth.mjs
+6bb7842df32ac2c88b54e02f0067a5887e3855464962d178d6524ef4964df233  tools/daybreak-views.mjs
+89d704f79aa0196bc67e72e9e9dcdb0f5897eee26788afcd7a55ea03c93b111c  game result stamps
+299888a8d726954d4e0d92437a9edbe8417a0621fe41d5e752c22aa9daa4e8e1  game controls
+b189daf6c40f4415b0504879bba7b164b79485b66dec3d069a2f3b08fd2254ed  trial result stamps
+17c605b97c5cdfec8da1ebef8bf54065f9f249f865375ff50a6c7699863ea658  trial controls
+d22e7881a23ecdab7a812db451b21637dc06cf3fbdd4aed69fb4883ae0b02ce9  1806 RGB
+0a670e95afc4515d96353fd6a7a251f3eb1c98bdd3f7921c03bfb8e37ff36f3d  1807 RGB
+b550849fa9113131458db343b5173ebe388877b99844c54ded3b8c938abe1fb9  1808 RGB
+702654c5e9fbe2351ba9096d268d73a4ade0b2aa78413b5f9ec272818531be29  1809 RGB
+```
+
+MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) still matches the original file. It is a different night, silent, with flashes at 13–14.5 s. No new film render.
+
+R812: [test both hands with the live clock](kit/PROGRESS.md#session-log). Let [Clock.feed](src/core/time.js) determine the actual steps in the [XR loop](src/xr/index.js#L260-L314). Compare like-for-like finger positions and include a bounded stall. Keep the trial out of the playable game until the timing and lit checks are complete.

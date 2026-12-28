@@ -23,7 +23,11 @@ const features=[...parts.flat(),...hands,'way panel','way edge',inside];
 // fixture intact. R810 supplies the mounted J1 and the tablet.
 const plate=['frame','feed','strip','tiles'];
 const lamps={'#ff2a1a':'red','#400000':'dim','#30d060':'green'};
-const extra=['lever',...Object.values(lamps),...plate];
+// R811. Only the late-night reader assigns these new names. In
+// particular a green signal on one box must not stand for another.
+const buttons=['J6:1','J6:5','J6:9','J6:enter','J11:restart','J11:lens'];
+const indicators=['J6','J11'].flatMap(k=>['idle','red','dim','green','ring'].map(s=>k+':'+s));
+const extra=['lever',...Object.values(lamps),...plate,...buttons,...indicators,'door:chain','door:lock'];
 export const names=['background',...features,'shell',
   ...['corridor','hall','armour','workshop'].flatMap(r=>['floor','metal','plaster','wood'].map(n=>r+'_'+n)),
   'other',...extra];
@@ -93,7 +97,7 @@ function snapshot(ctx,batch){
       assert(V().setFromMatrixPosition(w).distanceTo(V(59.774,1.4,2.32))<1e-5);
       eq(V().setFromMatrixScale(w).toArray().map(round),[.12,.05,.012]);
       const c=new T.Color();o.getColorAt(j,c);eq('#'+c.getHexString(),light.set);name=lamps[light.set];
-    }
+    }else if(ctx.details&&!a)name=ctx.details.owner(o,w,j)??name;
     const group=a?layers[a[0]]:card?overlay:name===inside?bar:world;
     group.push(batch(o,w,name,j));
   }
@@ -112,6 +116,7 @@ function snapshot(ctx,batch){
   eq(bar.map(o=>o.name),state.way.inner?[inside]:[]);
   eq(overlay.map(o=>o.name),tablet.visible?plate:[]);
   const have=world.map(o=>o.name);
+  if(ctx.details)ctx.details.check(have,buttons);
   if(pool)for(const k of ['lever',lamps[light.set],'plant_metal'])eq(have.filter(v=>v===k).length,1,k);
   for(const k of [...hands,'corridor_floor','corridor_metal','corridor_wood','corridor_plaster'])
     eq(have.filter(v=>v===k).length,1,k);

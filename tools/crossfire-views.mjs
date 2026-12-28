@@ -55,7 +55,13 @@ const palette={
   workshop_floor:'50677b',workshop_metal:'597490',workshop_plaster:'607d94',workshop_wood:'896851',
   other:'5a6f84',
   lever:'f8b247',red:'ff4333',dim:'912a27',green:'4bee96',
-  frame:'293f57',feed:'487573',strip:'89b5b5',tiles:'567e87'
+  frame:'293f57',feed:'487573',strip:'89b5b5',tiles:'567e87',
+  'J6:1':'9aceeb','J6:5':'9aceeb','J6:9':'9aceeb','J6:enter':'8cdef1',
+  'J11:restart':'8cdef1','J11:lens':'ccc0a1',
+  ...Object.fromEntries(['J6','J11'].flatMap(k=>Object.entries({
+    idle:'472435',red:'ff4333',dim:'912a27',green:'4bee96',ring:'ffce56'
+  }).map(([name,c])=>[k+':'+name,c]))),
+  'door:chain':'b9cdd8','door:lock':'fcc05e'
 };
 eq(Object.keys(palette),names);
 const colors=names.map(n=>Buffer.from(palette[n],'hex'));
@@ -117,7 +123,7 @@ function confirm(key,frames){
 }
 // R810 reuses the exact field of view and JPEG checks. Keep the
 // inputs, labels, assertions and output directories separate.
-export async function plates(spec,takes,fixtures,visit,confirm){
+export async function plates(spec,takes,fixtures,visit,confirm,detail=null){
 const sheets=spec.map(([n,title,rows],i)=>{
   const file=patterns.statusPicture.replace('NN',n).replace('<what it shows>',title)
     .replace('<width>x<height>',width+'x'+height);
@@ -131,7 +137,10 @@ async function build(){
       eq(notes.mark,marks[rows.length]);eq(data.length,2);
       const row=Buffer.alloc(width*w*3);
       for(const [side,eye] of data.entries())draw(eye,side,row);
-      rows.push(row);
+      // A detail is cut from the finished, measured pair. Never
+      // move the cameras or enlarge a mesh to improve its reading.
+      const pixels=detail?detail(row,notes,key):row;
+      eq(pixels.length,row.length);rows.push(pixels);
     });
     eq(result.stamp,expected);confirm(key,result.frames);
     eq(new Set(rows.map(r=>sha(r))).size,3);

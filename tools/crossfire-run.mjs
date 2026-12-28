@@ -16,7 +16,7 @@ import {borrow} from './lib/knuckle-front.mjs';
 export {fixtures};
 
 const eq=assert.deepStrictEqual,clean=a=>JSON.parse(JSON.stringify(a));
-const {tail}=await borrow('matins-room','0b5681dad514dc0c1ac65c621735515304d1b63bba84c7ce2cbc780689840c8a','tail');
+const {tail,metal}=await borrow('matins-room','0b5681dad514dc0c1ac65c621735515304d1b63bba84c7ce2cbc780689840c8a','tail,metal');
 const seed=425;
 const prefix='84890a48c2fad42033d04a0f9918fef8be20bb55e64ea35b0d3fe0055402a1a2';
 export const lanes={west:17086,late:17116,dark:17146,shoulder:17086};
@@ -81,7 +81,7 @@ function beat(b,h,sounds,told,{night:n,inputs}){
     open:n.hideOpen[h.i],noise:n.sounds,guardNode:P.node});
 }
 const step=(b,use)=>[b.x,b.z,b.yaw,b.pitch,b.pace,b.phase,b.hidden,b.torch,b.tablet,use];
-export const mark=({phase,k,age})=>phase==='night'?String(k):phase==='caught'?'c'+age:'t'+age;
+export const mark=({phase,k,age})=>phase==='night'?String(k):phase==='caught'?'c'+age:phase==='dawn'?'d'+age:'t'+age;
 // R810. Mounted parts are shared by the two independent drivers.
 // Return the reference driver's parts even when an assertion fails:
 // otherwise a second night can start with an already lifted lever.
@@ -160,7 +160,10 @@ export async function play({stock:{lib,device,pool}},p,watch,route=null){
       const {phase}=game,k=b.steps,w=state.way;
       eq([state.step,state.counts.steps,state.phase,state.views,state.source,state.presenting],
          [total,total,phase,2,'VR sticks and hands',true]);
-      if(starts.length!==1)return;
+      if(starts.length!==1){
+        if(starts.length===2)route?.restart?.({game,scene,k,row,age,state,next});
+        return;
+      }
       session??=game.session;assert(session===game.session);
       if(w.pulses!==calls.length){
         eq(w.pulses,calls.length+1);calls.push([k,w.last.code,w.last.mode]);
@@ -178,6 +181,16 @@ export async function play({stock:{lib,device,pool}},p,watch,route=null){
         eq([state.catch.steps,c.who,c.black,state.hide.on],[age,p.who,age>=85,false]);
         if(c.black)eq([state.veil.dark,state.catch.aim],[1,null]);
         after.push([age,state.veil.dark,state.veil.cut,c.beam]);
+      }else if(phase==='dawn'){
+        // R811. Check the ten *instances*, not just the invisible
+        // pivot. The loss at six is not a catch and has no lunge.
+        assert(p.dawn&&!p.hit);
+        const win=game.nights[0].win,span=rules.stage.dawn.doors*hz;
+        const words=age<=span*.35?'':win?'6 AM. The chain drops from the front doors.':
+          '6 AM. The doors stay chained: something is still broken.';
+        eq([game.screens.text().words,state.words.screenLines,state.hide.on,game.caught()],
+           [words,words?[words]:[],false,null]);
+        after.push(metal(scene,age,win));
       }else{
         eq(phase,'title');
         const line=game.nights[0].line;
@@ -190,14 +203,23 @@ export async function play({stock:{lib,device,pool}},p,watch,route=null){
     for(const [j,row] of p.rows.entries()){
       await frame(row);
       eq(b.steps,p.timeline[j].k);
-      if(game.phase==='caught'){last=row;break;}
+      if(game.phase==='caught'||game.phase==='dawn'){last=row;break;}
     }
-    eq([seen,goal.size,!!last,b.steps,steps.length,beats.length],[p.marks,0,!!p.hit,p.end,p.end,a.calls]);
+    eq([seen,goal.size,!!last,b.steps,steps.length,beats.length],[p.marks,0,!!(p.hit||p.dawn),p.end,p.end,a.calls]);
     eq([hash(steps),hash(beats),session.night.done?session.night.result:null],[a.body,a.rules,a.result]);
     eq(calls,route?.calls??(p.grip?[[p.labels.take,'H9','in']]:[]));
     const report=clean(game.nights[0]??null),result=clean(session.night.result??null);
     const first=hash(session.state()),input=hash(session.inputs);
-    if(last){
+    if(p.dawn){
+      eq([game.phase,report.win,report.reason,report.jobsFixed],['dawn',result.win,result.reason,result.jobsFixed]);
+      const end=tail(last,'dawn');
+      for(const [i,row] of end.rows.entries())await frame(row,end.ages[i]);
+      eq([game.phase,game.nights.length,next.length,b.phase,b.hidden],['night',1,per,'free',-1]);
+      eq(screens,[['title',0],['night',0],['dawn',p.end],['title',p.end],['night',0]]);
+      eq(after.map(r=>r[0]),[0,...end.ages.filter(t=>t<390)]);
+      eq(frames.filter(r=>r[3]==='title').map(r=>r[2]),[390,450]);
+      metal(scene,0,false);
+    }else if(last){
       const end=tail(last,'caught');
       for(const [i,row] of end.rows.entries())await frame(row,end.ages[i]);
       eq([report.caughtBy,report.win,game.phase,game.nights.length,next.length,b.phase,b.hidden],
