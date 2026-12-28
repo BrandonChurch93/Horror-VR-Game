@@ -31,6 +31,12 @@
 - Steps: keep walking once. Check that the first warning changes when the hunt starts, then disappears on a close approach. At the report, retry the same night. This time release the stick or movement keys when the warning asks you to stop.
 - Expect: the hunter still patrols. The guard can look both ways while waiting. No marker reveals the hunter's position. If the guard stays still until the music drops out, the next door returns briefly, not an all-clear. Hunter advice should not cover the tablet, a hand prompt or a close encounter.
 
+## Find cover on the run
+- Start: default Night 1. Clear the Armour hall keypad and lower the tablet. On a separate visit, face the campaign tent before reaching its flap.
+- Steps: turn from the keys, move around the suits of armour and run to the sentry box. At the last repair, turn back from the tap and head to the middle stall. Test the grip in VR and E on desktop.
+- Expect: the guard sees which way to turn for nearby open cover once the repair is clear. The prompt yields to alarms, hands, the tablet and danger. It does not move the guard, reveal a hunter or promise safety. With the torch off, a green HIDE sign with downward arrows marks a usable entrance. The boarded tent has a cross and CLOSED instead. Walls and exhibits obscure the signs. Neither the outside sign nor a direction to get back in blocks the view from hiding.
+- Retry: the same night keeps the same open entrances. A new night follows that night's boards, including missing cloth or coats, rather than the last night's signs.
+
 ## Play the default night
 - Start: reload without a seed override (1912). Choose Enter VR and pull a trigger. Keep the flashlight in your right hand. The [example route](README.md#the-default-night) includes the clock readings.
 - Workshop: follow the tablet despite the haze. Hold Reset halfway, lift your finger and come back. The meter should keep the time earned. Finish Reset and turn the dial counterclockwise. Check that the panel goes green and the camera clears.
@@ -75,7 +81,7 @@
 
 ## Take cover with the flashlight off
 - Start: the default shift in VR. Approach the Armour hall sentry box after the keypad and the middle stall after the tap. Look down before you reach the door.
-- Expect: HIDE and PULL are readable on the moving plate in either eye. The bright, ribbed part on the indicated side is the grip, not the middle of the plate. Close the grip on it and pull toward you until the door gives. Release inside, then grip and push to leave. The exit bar must leave the view through the opening clear.
+- Expect: HIDE is fixed above the entrance and PULL turns with the moving plate in either eye. The bright, ribbed part on the indicated side is the grip, not the middle of the plate. Close the grip on it and pull toward you until the door gives. Release inside, then grip and push to leave. The exit bar must leave the view through the opening clear.
 - Try the scaffold on seed 19. Slide the edge in the direction of the arrow instead of pulling. When a spot is boarded up the handle should stay red, including before you can reach it. Do not show a handle where the entire curtain or row of coats is missing.
 
 ## Finish a shift

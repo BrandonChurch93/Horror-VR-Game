@@ -15,6 +15,7 @@ import { buildButtonPanel } from './button-panels.js';
 import { buildGripStation } from './grip-stations.js';
 import { buildAmp } from './amp.js';
 import { buildFrontDoors } from './front-doors.js';
+import { buildCoverSigns } from './cover-signs.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -130,7 +131,7 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
 
   // ---- the boxes: how many there are is known before any is made
   const spots = Object.values(lampSpots).reduce((n, l) => n + l.length, 0);
-  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 2, 'night things: boxes', false);
+  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 5 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 2, 'night things: boxes', false);
   const K = boxes(body.makers.length, 'night things: noise makers', true);
   group.add(B.mesh, K.mesh);
 
@@ -269,22 +270,20 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
     group.add(g); water[r.id] = g;
   }
 
-  // The same three instances mark an available entrance from either play tier.
-  // Point down towards the grip without fencing off the view of the room.
+  // Both control schemes see the same sign. The boards, cloth and
+  // availability of a grip are still properties of the night itself.
+  const signAt = buildCoverSigns(group, body.hides.length);
   const hides = body.hides.map((h, i) => {
     const dx = h.x - h.ex, dz = h.z - h.ez, d = Math.hypot(dx, dz) || 1;
     const frame = frameAt(h.ex + (dx / d) * Math.min(0.5, d * 0.5), 0, h.ez + (dz / d) * Math.min(0.5, d * 0.5), Math.atan2(dx, dz));
-    const tall = h.posture === 'lie' ? 0.45 : h.posture === 'crouch' ? 0.9 : 1.9, open = [], shut = [];   // the mark's own height: a stand-in's size, not a number of the kit
-    const badge = Math.min(1.48, tall - 0.09);
-    open.push({ k: B.add([0.24, 0.115, 0.025], '#503e29', 0.13), at: [0, badge, -0.053], rz: 0 });
-    for (const side of [-1, 1]) open.push({ k: B.add([0.10, 0.029, 0.012], '#58dc9e', 0.53),
-      at: [side * 0.044, badge, -0.07], rz: side * 0.45 });
+    const tall = h.posture === 'lie' ? 0.45 : h.posture === 'crouch' ? 0.9 : 1.9, shut = [];
+    const sign = signAt(i, h, frame);
     for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
     for (const sx of [-0.4, 0.4]) shut.push({ k: B.add([0.06, tall, 0.06], '#7a5a36', 0.06), at: [sx, tall / 2, 0], rz: 0 });
-    // R168: the green mark of the spot the player is hidden in is left out while they are in it (it stood between the eyes and the room)
     const worn = dress[i] ? dress[i].list.map((q) => ({ k: B.add(q.size, q.color, 0), at: q.at })) : [];     // R161: there on the nights the spot is open
     const set = (isOpen, inside = false) => {
-      for (const p of open) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: isOpen && !inside }); for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen });
+      sign(isOpen, inside);
+      for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen });
       for (const p of worn) B.place(p.k, ...p.at, { frame: dress[i].frame, shown: isOpen });
     };
     set(true);
@@ -832,7 +831,12 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
     { const pulse = broken.has('J5') ? 0.55 + 0.45 * Math.sin(t * 6.3) : 0; beacon.intensity = 10 * pulse; domeGlow(pulse); }      // the dome glows in step with its light (R292)
     strobe.intensity = F.strobe && (t % 1.2) < 0.6 ? 90 : 0;         // the rules light the Armour hall for the same 0.6 s of every 1.2
     for (const r of map.rooms) water[r.id].visible = !!(F.water && F.water.includes(R[r.id]));
-    hides.forEach((h, i) => { const open = night.hideOpen[i] === 1, inside = b.phase === 'hidden' && b.hidden === i; if (h.open !== open || h.inside !== inside) { h.open = open; h.inside = inside; h.set(open, inside); } });
+    hides.forEach((h, i) => {
+      const open = night.hideOpen[i] === 1, inside = b.phase !== 'free' && b.hidden === i;
+      if (h.open !== open || h.inside !== inside) {
+        h.open = open; h.inside = inside; h.set(open, inside);
+      }
+    });
     fit();
     crateAs(!!night.C.find((c) => c.id === 'listener')?.awake);
     moveParts(s, now, alpha);

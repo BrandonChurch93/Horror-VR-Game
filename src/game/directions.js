@@ -25,9 +25,43 @@ function turnFor(bearing) {
   return 'Behind you';
 }
 
+const TURN = { 'Behind you': 'Turn around', Left: 'Turn left', Right: 'Turn right', Ahead: 'Straight ahead' };
+export const turnText = turn => TURN[turn] ?? turn;
+const SHORT_COVER = {
+  H1: 'Loose crate', H2: 'Delivery van', H4: 'Sheeted figures', H7: 'Boiler gap',
+  H14: 'Bronze crate', H18: 'Gilded shrine', H19: 'Curtained alcove',
+};
+const lastRepair = jobs => jobs.reduce((last, j) =>
+  j.fixedAt >= 0 && (!last || j.fixedAt >= last.fixedAt) ? j : last, null);
+
 export function makeDirections(nav, sim, body) {
   const room = (node) => nav.rooms[nav.room[node]];
   const jobByCode = new Map(body.jobs.map((job) => [job.code, job]));
+  // Route to the standing place in front of a door, never to the
+  // unwalkable space inside. Up close the guard turns to the grip.
+  const entrances = body.hides.map(h => ({
+    i: h.i, code: h.code, name: SHORT_COVER[h.code] ?? h.name, node: h.node, room: nav.hides[h.i].room,
+    x: h.ex, z: h.ez, wx: h.x, wz: h.z,
+  }));
+  let offered, entrance;
+  function nearbyCover(b, night, from, here) {
+    const fixed = lastRepair(night.jobs);
+    if (!fixed || !night.hideOpen || night.t - fixed.fixedAt >= 8) return null;
+    // Pick one door for this repair. A sidestep around a display should
+    // not suddenly redirect the guard across the room to another one.
+    if (offered !== fixed) {
+      offered = fixed;
+      entrance = null;
+      let shortest = Infinity;
+      for (const h of entrances) {
+        if (!night.hideOpen[h.i] || h.room !== here.id) continue;
+        const d = sim.dist(h.node, from);
+        if (d < shortest) { shortest = d; entrance = h; }
+      }
+    }
+    if (b.phase !== 'free' || jobByCode.get(fixed.code)?.room !== here.id) entrance = null;
+    return !b.tablet && entrance && night.hideOpen[entrance.i] ? entrance : null;
+  }
   // Follow the *walkable* path until it crosses a threshold. A straight
   // bearing to Storage from the office would point through a solid wall.
   function firstExit(from, job) {
@@ -103,7 +137,9 @@ export function makeDirections(nav, sim, body) {
     const node = sim.nodeAt(x, z);
     const from = node < 0 ? night.P.node : node;
     const here = room(from);
-    const job = jobByCode.get(night.jobs.find((j) => j.fixedAt < 0)?.code);
+    const alarm = night.jobs.find((j) => j.fixedAt < 0);
+    const cover = alarm ? null : nearbyCover(b, night, from, here);
+    const job = cover ?? jobByCode.get(alarm?.code);
     const changed = lastNode !== from || lastJob !== job;
     if (changed) exit = firstExit(from, job);
     const close = aim && Math.hypot(aim[0] - x, aim[1] - z) < 2 * nav.res;
@@ -118,6 +154,19 @@ export function makeDirections(nav, sim, body) {
     const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
     const angle = Math.atan2(dx * cos - dz * sin, -dx * sin - dz * cos);
     const turn = turnFor(angle);
+    if (cover) {
+      // No amber route, door, tablet arrow or extra alarm. Only the quiet
+      // notice can use this turn. Name the side on an oblique turn back.
+      const side = angle < 0 ? 'left' : 'right';
+      let hint = turn === 'Behind you' && Math.abs(compassTick(angle)) < 34 ? 'Turn back ' + side : turnText(turn);
+      // There's no arrow to show a shallow diagonal here. At the keypad,
+      // north looks right but runs into a suit of armour before the bend.
+      if (turn === 'Ahead' && aim[2]) {
+        const ahead = Math.min(2.5, Math.hypot(dx, dz));
+        if (!body.walkable(x, z, x - sin * ahead, z - cos * ahead)) hint = 'Step ' + side;
+      }
+      return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
+    }
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];
     return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target, turn, bearing: angle };
   };
@@ -207,7 +256,12 @@ export function dispatch(session, b, directions, key, remind = false) {
   const latest = night.jobs.at(-1);
   if (!latest) return !hidden && night.t < 8 ? { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' } : null;
   const fixed = night.jobs.filter((j) => j.fixedAt >= 0);
-  const lastFix = fixed.reduce((most, j) => !most || j.fixedAt >= most.fixedAt ? j : most, null);
+  const lastFix = lastRepair(fixed);
+  // Show the count (or the dawn objective) first. Interrupt the cue for
+  // another alarm, a hand prompt, the tablet or a nearby hunter.
+  if (!hidden && directions.cover && lastFix && fixed.length === night.jobs.length && night.t - lastFix.fixedAt >= 1.25) {
+    return { text: 'Cover: ' + directions.cover.name + DISPATCH_BREAK + directions.cover.turn };
+  }
   if (!hidden && lastFix && lastFix.fixedAt >= latest.brokeAt && night.t - lastFix.fixedAt < 4) {
     const text = fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + 'Survive until 6 AM'
       : 'Repair complete' + DISPATCH_BREAK + fixed.length + ' of ' + cfg.jobs.count + ' fixed';

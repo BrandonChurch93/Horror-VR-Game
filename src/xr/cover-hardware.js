@@ -67,19 +67,23 @@ export function addCoverPlate(panel) {
     for (let i = 0; i < 1700; i++) box(i * 251 % 358, i * 133 % 499, 1 + i % 4, 1, '#dec89b25');
     box(34, 164, 292, 171, '#101616'); box(38, 168, 284, 161, '#c8aa70');
     box(41, 171, 278, 155, shut ? '#5f221b' : '#0d372f');
-    type(shut ? 'CLOSED' : 'HIDE', 219, 76, '#ffedc8');
-    box(67, 257, 226, 2, '#b9935e');
+    // The fixed enamel plate names the entrance. Keep the moving one
+    // for the action itself, or a padlock if the mechanism is blocked.
     if (shut) {
-      g.lineWidth = 11; g.strokeStyle = '#ff9e80'; g.beginPath();
-      g.moveTo(158, 272); g.lineTo(202, 313); g.moveTo(202, 272); g.lineTo(158, 313); g.stroke();
+      g.lineWidth = 13; g.strokeStyle = '#ffcf9f'; g.beginPath();
+      g.arc(180, 238, 30, Math.PI, Math.PI * 2);
+      g.lineTo(210, 248); g.moveTo(150, 238); g.lineTo(150, 248); g.stroke();
+      box(133, 242, 94, 58, '#ffcf9f');
+      g.fillStyle = '#501d1a'; g.beginPath(); g.arc(180, 264, 10, 0, Math.PI * 2); g.fill();
+      box(175, 264, 10, 23, '#501d1a');
     } else if (fabric) {
       // A soft grip goes across the cloth, away from its starting edge.
-      g.save(); g.translate(right ? 29 : -29, 0); type(action, 295, 43, '#a3e5c5'); g.restore();
-      g.save(); g.translate(right ? 85 : 275, 294); g.scale(right ? -1 : 1, 1);
+      g.save(); g.translate(right ? 32 : -32, 0); type(action, 253, 56, '#ffedc8'); g.restore();
+      g.save(); g.translate(right ? 86 : 274, 250); g.scale(right ? -1 : 1, 1);
       g.fillStyle = '#a3e5c5'; g.beginPath();
       for (const [x, y] of [[-23,-6],[0,-6],[0,-19],[23,0],[0,19],[0,6],[-23,6]]) g.lineTo(x,y);
       g.fill(); g.restore();
-    } else type(action, 295, 50, '#a3e5c5');
+    } else type(action, 254, 79, '#ffedc8');
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 4;

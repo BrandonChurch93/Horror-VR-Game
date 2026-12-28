@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FAULT, arrowAngle } from './directions.js';
+import { FAULT, arrowAngle, turnText } from './directions.js';
 
 // Even if the recorder or climate alarm came second, the guide can
 // describe any of the twelve repairs. These are the playable gestures,
@@ -18,14 +18,13 @@ const HAND_ACTION = {
   J11: 'Hold Restart until green',
   J12: 'Crouch, turn tap clockwise and hold',
 };
-const TURN = { 'Behind you': 'Turn around', Left: 'Turn left', Right: 'Turn right', Ahead: 'Straight ahead' };
 
 // The failed camera is not a map of the room on that camera. Give the
 // guard a bearing to the first outstanding job, even if a later job
 // caused the outage. Don't disclose anything about a hunter's position.
 export function outageGuide(route, job, room, key) {
   if (!job || route.code !== job.code || !route.next || !Number.isFinite(route.bearing)) return null;
-  const turn = TURN[route.turn] ?? route.turn;
+  const turn = turnText(route.turn);
   return {
     angle: arrowAngle(route.bearing),
     caption: route.door ? 'Next door  ·  ' + turn : turn,

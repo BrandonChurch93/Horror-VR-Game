@@ -11,7 +11,8 @@ const nav = JSON.parse(read('data/nav.json'));
 const map = JSON.parse(read('data/map.json'));
 const sight = new Uint8Array(read('data/sight.u8')), free = new Uint8Array(read('data/free.u8'));
 const sim = createSim(makeWorld({ nav, sight, paths: makePaths(nav) }));
-const floor = makeBody({ nav, map, free, sight, rules: JSON.parse(read('config/rules.json')) });
+const rules = JSON.parse(read('config/rules.json'));
+const floor = makeBody({ nav, map, free, sight, rules });
 const { jobs } = floor;
 const directions = makeDirections(nav, sim, floor);
 const night = { jobs: [], t: 28 };
@@ -85,6 +86,74 @@ assert.equal(message().repair, 'J1');
 night.jobs.length = 0;
 assert.equal(route().code, undefined);
 assert.equal(route().bearing, undefined);
+
+// The two retreats on the default night. Use the real open/closed
+// choices, but no creature data, and never emit an amber repair arrow.
+{
+  const after = (code, seed = 1912) => ({
+    jobs: [{ code, brokeAt: 10, fixedAt: 30 }], t: 30,
+    hideOpen: sim.openNight(rules, null, seed, { tell: true }).hideOpen,
+  });
+  const keypad = { ...body, x: 0.95, z: 23.35, yaw: Math.PI / 2 };
+  const sink = { ...body, x: 37.9, z: 36.05, yaw: 0 };
+  for (const [start, repair, destination, turn] of [
+    [keypad, 'J6', 'H11', 'Turn right'],
+    [sink, 'J12', 'H23', 'Turn back left'],
+  ]) {
+    const b = { ...start }, n = after(repair);
+    const d = () => directions(b, n);
+    const say = key => dispatch({ ...session, night: n }, b, d(), key)?.text ?? '';
+    const spot = floor.hides.find(h => h.code === destination);
+    assert.match(say('X'), /1 of 3 fixed/);
+    n.t += 1.25;
+    const r = d();
+    assert.equal(r.cover.code, destination);
+    assert.equal(r.cover.turn, turn);
+    for (const field of ['door', 'bearing', 'code', 'next']) assert.equal(r[field], undefined);
+    for (const key of ['Tab', 'X', 'A']) assert.equal(say(key), 'Cover: ' + spot.name + '   ·   ' + turn);
+    b.tablet = true;
+    assert.equal(d().cover, undefined);
+    assert.equal(say('X'), '');
+    b.tablet = false; b.prompt = 'Grip';
+    assert.equal(say('X'), '');
+    b.prompt = ''; b.yaw -= r.cover.bearing;
+    assert.equal(d().cover.turn, 'Straight ahead');
+    b.yaw = 0;
+    if (repair === 'J6') {
+      assert.equal(d().cover.turn, 'Step right');
+      assert.equal(directions({ ...b, x: 1.5 }, n).cover.turn, 'Straight ahead');
+    }
+    let steps = 0;
+    while (Math.hypot(spot.ex - b.x, spot.ez - b.z) > 0.44) {
+      const c = d().cover;
+      assert.equal(c.code, spot.code);
+      const angle = arrowAngle(c.bearing);
+      const x = b.x + 0.08 * Math.sin(angle), z = b.z - 0.08 * Math.cos(angle);
+      assert(++steps < 200 && floor.walkable(b.x, b.z, x, z), 'Blocked on the way to ' + spot.name);
+      b.x = x; b.z = z;
+    }
+    b.phase = 'entering'; b.hidden = spot.i;
+    assert.equal(d().cover, undefined);
+    b.phase = 'free'; b.hidden = -1;
+    assert.equal(d().cover, undefined);
+  }
+  const n = after('J6', 666); // sentry box shut, campaign tent open
+  n.t = 33;
+  assert.equal(directions(keypad, n).cover.code, 'H12');
+  assert.equal(directions(body, n).cover, undefined);
+  assert.equal(directions(keypad, n).cover, undefined);
+  const next = after('J6');
+  next.t = 38;
+  assert.equal(directions(keypad, next).cover, undefined);
+  const busy = after('J6');
+  busy.jobs.push({ code: 'J12', brokeAt: 31, fixedAt: -1 });
+  busy.t = 32;
+  assert.equal(directions(keypad, busy).cover, undefined);
+  assert.equal(directions(keypad, busy).code, 'J12');
+  assert.equal(directions(keypad, { jobs: [], t: 0 }).cover, undefined);
+  const closed = after('J3', 1913); // no open cover in the Workshop
+  assert.equal(directions({ ...body, x: 40.2, z: 1 }, closed).cover, undefined);
+}
 
 // The guard can learn a warning from the mix without seeing through
 // walls. Stand still, let it pass and pick up the route in the same room.
