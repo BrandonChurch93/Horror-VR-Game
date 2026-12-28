@@ -27,8 +27,12 @@ function makeAtlas(rooms) {
     g.fillStyle = lit ? '#1c130c' : '#c2ad86';
     g.font = 'bold 42px Georgia, "DejaVu Serif", serif';
     g.letterSpacing = r.name.length <= 10 ? '4px' : '1px';
-    g.fillText(r.name.toUpperCase(), x + W / 2, y + 50, W - 88);
-    if (lit) {
+    g.fillText(r.name.toUpperCase(), x + W / 2 + (r.left ? 32 : 0), y + 50, W - 88);
+    if (r.left) {
+      g.beginPath();
+      for (const [u, v] of [[48, 48], [78, 24], [78, 41], [124, 41], [124, 55], [78, 55], [78, 72]]) g.lineTo(x + u, y + v);
+      g.fill();
+    } else if (lit) {
       // Two downward chevrons also distinguish the exit without colour.
       for (const u of [32, W - 32]) for (let k = 0; k < 8; k++) {
         g.fillRect(x + u - 13 + k, y + 39 + k, 26 - 2 * k, 3);
@@ -52,7 +56,17 @@ export function buildDoorSigns(map, nav) {
     for (let n = 0; n < 4; n++) uv.push(0.002, 0.96);
     return i;
   };
-  const rows = nav.rooms.length;
+  const labels = [...nav.rooms, { name: 'Valve' }, { name: 'Valve', left: true }];
+  const rows = labels.length;
+  function plate(front, back, to) {
+    const i = quad(...front);
+    quad(...back.slice().reverse());
+    for (let k = 0; k < 4; k++) {
+      const j = (k + 1) % 4;
+      quad(back[k], back[j], front[j], front[k]);
+    }
+    return { i, to };
+  }
   for (const d of nav.doors) for (const node of [d.na, d.nb]) {
     const from = nav.rooms[nav.room[node]].id;
     const to = nav.rooms.findIndex((r) => r.id === (from === d.a ? d.b : d.a));
@@ -63,13 +77,24 @@ export function buildDoorSigns(map, nav) {
     const w = arch ? 1.23 : 0.8, h = w * H / W;
     const point = (u, v, away) => [d.x + nx * away + nz * u, high + v, d.y + nz * away - nx * u];
     const corners = (depth) => [point(-w, -h, depth), point(w, -h, depth), point(w, h, depth), point(-w, h, depth)];
-    const front = corners(map.wall + 0.083), back = corners(map.wall - 0.003);
-    const i = quad(...front);
-    faces.set(d.code + ':' + from, { i, to });
-    for (let k = 0; k < 4; k++) {
-      const j = (k + 1) % 4;
-      quad(back[k], back[j], front[j], front[k]);
+    faces.set(d.code + ':' + from, plate(corners(map.wall + 0.083), corners(map.wall - 0.003), to));
+  }
+  // The crate is straight ahead of the Service corridor. Point left
+  // along the wall, then mark both spans of the aisle and the pipe.
+  const valve = [], pipe = map.jobs.find(j => j.code === 'J4');
+  function tag(x, y, z, width, left = false) {
+    const w = width / 2, h = w * H / W;
+    const corners = d => [[x - w, y - h, d], [x + w, y - h, d], [x + w, y + h, d], [x - w, y + h, d]];
+    valve.push(plate(corners(z + 0.04), corners(z - 0.01), nav.rooms.length + Number(left)));
+  }
+  if (pipe) {
+    const pile = map.furn.find(f => f.id === 'crate_pile');
+    tag((pile.x0 + pile.x1) / 2, 1.44, pile.y1, 1.25, true);
+    for (const id of ['rack_s0', 'rack_n0']) {
+      const rack = map.furn.find(f => f.id === id);
+      tag(pipe.wx, rack.h - 0.13, rack.y1, 2 * (pipe.wx - rack.x1) + 0.2);
     }
+    tag(pipe.wx, 1.79, pipe.wy + 0.16, 0.72);
   }
   const surface = new THREE.BufferGeometry();
   surface.setIndex(triangles);
@@ -84,18 +109,24 @@ export function buildDoorSigns(map, nav) {
     coords.setXY(i + 3, u, v);
   }
   for (const face of faces.values()) setFace(face, false);
+  for (const face of valve) setFace(face, false);
   const mesh = new THREE.Mesh(surface, new THREE.MeshBasicMaterial({
-    map: makeAtlas(nav.rooms), color: new THREE.Color(0.38, 0.38, 0.38),
+    map: makeAtlas(labels), color: new THREE.Color(0.38, 0.38, 0.38),
   }));
   mesh.name = 'Museum door signs';
-  let active;
+  let active, pipeLit = false;
   function show(route) {
     const next = route?.door ? faces.get(route.door + ':' + route.room) : undefined;
-    if (active === next) return;
-    if (active) setFace(active, false);
-    if (next) setFace(next, true);
+    const leak = route?.code === 'J4';
+    if (active === next && pipeLit === leak) return;
+    if (active !== next) {
+      if (active) setFace(active, false);
+      if (next) setFace(next, true);
+    }
+    if (pipeLit !== leak) for (const face of valve) setFace(face, leak);
     coords.needsUpdate = true;
     active = next;
+    pipeLit = leak;
   }
   return { mesh, show };
 }

@@ -34,8 +34,10 @@ Open the local site at `/?mode=live&tier=quest&seed=666`. This selects the light
 
 Try two routes. **Reload the page** before each attempt: starting another night at the title without reloading advances the seed.
 
-- Sneak toward the Service corridor and into Storage. Hold E at the valve. If the Listener comes close, you can turn to watch it without moving your feet. Even sneaking makes noise at close range.
+- Sneak toward the Service corridor and into Storage. Follow the left arrow on the crates, then turn into the aisle under the amber **Valve** sign. Stand still and hold E at the leaking pipe. You can look back while holding E. Even sneaking makes noise in the water.
 - Run for the hollow tree in the Great Hall and press E as soon as the hiding prompt appears. Wait for the search to pass, then press E again to get out. The flashlight switches off when you hide; press F outside if you want it back. The pipe still needs fixing.
+
+In VR, reach for the rim with the hand opposite the flashlight. Squeeze the side grip and move your hand clockwise around the wheel, about a third of a turn. Hold until the light turns green and the spray stops. If you let go, grip the rim again and finish the turn. The Listener can hear the repair.
 
 ### Try the hollow tree with controllers
 

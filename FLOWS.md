@@ -20,6 +20,11 @@
 - Steps: choose Enter VR, pull a trigger, then raise and lower the tablet with X (A with the flashlight on the left).
 - Expect: two views, a fresh start, the same room signs and directions as desktop, and the camera controls available above the feed.
 
+## Shut off the burst pipe
+- Start: the Storage alarm on seed 666, approaching from the Service corridor.
+- Steps: enter Storage, follow the amber valve signs around the shelving and look down at the wheel. On desktop stand still and hold E. In VR squeeze the side grip on the rim with the hand opposite the flashlight, move that hand clockwise, then hold until green. Try releasing halfway and gripping again.
+- Expect: the tablet names the aisle, then the valve. The broken pipe sprays water. The prompt names the correct grip, changes on contact and asks for a fresh grip after a release. The valve moves with the repair and the remaining time is preserved. The spray stops and the sign goes dark on repair, not on release. The Listener can still interrupt.
+
 ## Finish a shift
 - Start: an active night.
 - Steps: hide or try a repair, reach dawn or get caught, then start again at the report.

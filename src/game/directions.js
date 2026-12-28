@@ -5,7 +5,7 @@ export const FAULT = {
   J7: 'Open case', J8: 'Window', J9: 'PA', J10: 'Fire panel', J11: 'Cameras', J12: 'Tap',
 };
 
-export function makeDirections(nav, sim, jobs) {
+export function makeDirections(nav, sim, jobs, walkable) {
   const room = (node) => nav.rooms[nav.room[node]];
   const jobByCode = new Map(jobs.map((job) => [job.code, job]));
   // Follow the *walkable* path until it crosses a threshold. A straight
@@ -27,7 +27,26 @@ export function makeDirections(nav, sim, jobs) {
     return null;
   }
 
-  let lastNode, lastJob, exit;
+  // The pipe is behind two banks of shelving. A bearing to the valve
+  // through a rack would tell a guard at the south door to walk into it.
+  // Prefer the signed lane; if a second obstacle blocks that too, follow
+  // the route to its next usable bend. Test body clearance, not eye height.
+  function valveApproach(b, from, job) {
+    const clear = (x, z) => walkable(b.x, b.z, x, z);
+    if (clear(job.x, job.z)) return null;
+    for (const z of [5, 9.25]) {
+      if (clear(job.x, z)) return { x: job.x, z };
+    }
+    let n = from;
+    for (let i = 0; i < nav.N && n !== job.node; i++) {
+      const next = sim.nextHop(n, job.node);
+      if (next === n || (n !== from && !clear(nav.x[next], nav.y[next]))) break;
+      n = next;
+    }
+    return { x: nav.x[n], z: nav.y[n] };
+  }
+
+  let lastNode, lastJob, exit, bend;
   return (b, night) => {
     const node = sim.nodeAt(b.x, b.z);
     const from = node < 0 ? night.P.node : node;
@@ -35,6 +54,7 @@ export function makeDirections(nav, sim, jobs) {
     const job = jobByCode.get(night.jobs.find((j) => j.fixedAt < 0)?.code);
     if (lastNode !== from || lastJob !== job) {
       exit = firstExit(from, job);
+      bend = job?.code === 'J4' && here.id === job.room ? valveApproach(b, from, job) : null;
       lastNode = from;
       lastJob = job;
     }
@@ -42,12 +62,13 @@ export function makeDirections(nav, sim, jobs) {
     if (!job || (!exit && job.room !== here.id)) return at;
     // Recompute the bearing even on a stationary turn. In the destination
     // room, point at the actual control rather than its approach position.
-    const dx = (exit ? exit.door.x : job.wx) - b.x;
-    const dz = (exit ? exit.door.y : job.wz) - b.z;
+    const dx = (exit?.door.x ?? bend?.x ?? job.wx) - b.x;
+    const dz = (exit?.door.y ?? bend?.z ?? job.wz) - b.z;
     const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
     const angle = Math.atan2(dx * cos - dz * sin, -dx * sin - dz * cos);
     const turn = Math.abs(angle) < Math.PI / 5 ? 'Ahead' : Math.abs(angle) > 3 * Math.PI / 4 ? 'Behind you' : angle < 0 ? 'Left' : 'Right';
-    return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? 'Red light', turn };
+    const target = job.code === 'J4' ? (bend ? 'Valve aisle' : 'Valve wheel') : 'Red light';
+    return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target, turn };
   };
 }
 

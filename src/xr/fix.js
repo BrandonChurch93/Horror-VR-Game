@@ -1097,6 +1097,15 @@ export function makeFix({ scene, game }) {
     return i < 0 ? ends.length - 1 : i;
   };
   const handPart = (code, done) => {
+    if (code === 'J4') {
+      // L is the use role, even with the torch in the left hand. Measure
+      // the unpaid part of this turn, not a new full turn after a regrip.
+      const p = pieces.J4, t = p?.parts[0], h = t?.L;
+      if (!h || !(nightJob(code)?.fixedAt < 0)) return null;
+      if (h.held) return wheel.gone(t, h) + F.behind >= (1 - h.from) * Math.abs(wheel.sweep(t)) ? 3 : 2;
+      if (p.at != null) return 4;
+      return h.far != null && h.far <= F.rim ? 1 : 0;
+    }
     if (Number.isFinite(done) && done >= 0 && springPart(code)) return 0;
     const dial = dialPart(code, done); if (dial !== null) return dial;
     const latch = latchPart(code, done); if (latch !== null) return latch;

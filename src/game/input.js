@@ -88,6 +88,7 @@ export const isKeys = (w) => w === WORDS.keys || w === WORDS['keys, drag'];
 // uses: the hand that uses, takes and fixes ('Left' or 'Right'); light: the hand of the flashlight; tablet, board: the buttons
 // of the tablet and of the settings board, which are on the controller of the hand that uses
 function headsetWords(uses, light, tablet, board) {
+  const hand = uses.toLowerCase();
   return {
     use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, start: 'Pull a trigger to start the night',
     help: [`Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  ${light} trigger: flashlight.`,
@@ -99,6 +100,8 @@ function headsetWords(uses, light, tablet, board) {
       J9: [null, 'Take the plug and pull it straight out'],
       J6: ['Hold the ringed key: 1 of 4', 'Hold the ringed key: 2 of 4', 'Hold the ringed key: 3 of 4', 'Hold the ringed key: 4 of 4'] },
     byPart: { J10: [null, 'Hold Reset until the light is green'], J2: ['Tilt the handset up until green'], J3: [null, 'Turn the dial until the light is green'],
+      J4: [`${uses} hand: reach for the rim`, `Squeeze ${hand} side grip`, `Move ${hand} hand clockwise`,
+        `Hold ${hand} grip until green`, `Grip rim again with ${hand} hand`],
       J8: [null, 'Turn the latch until the light is green'] },
   };
 }

@@ -7,6 +7,7 @@ import { showProp, propBody } from '../world/props.js';
 import { showShape, shapes } from '../world/rooms.js';
 import { RULES_DT, BODY_DT, BODY_PER_RULE } from '../core/time.js';
 import { BOX_TALL } from './body.js';
+import { buildValve } from './valve.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -636,6 +637,9 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // `from` and moves with it. A body the page does not hold (the room not loaded, ?props=0) is asked for again each picture and
   // nothing is called for it: a false is no error.
   const MV = st.move, moved = [];
+  const valve = buildValve(PROPS.valve_wheel.place.find(p => p.code === 'J4'), 0.146);
+  group.add(valve.group);
+  let wheel;
   const _mq = new THREE.Quaternion(), _ma = new THREE.Vector3(), _mg = new THREE.Vector3();
   let moveT = null, moveNight = null;
   function partsOf(by) {
@@ -643,6 +647,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     moved.length = 0;
     for (const f of faults) for (const p of by.get(f.code)?.move ?? []) moved.push({ ...p, only: by.get(f.code).move.length === 1, last: p === by.get(f.code).move[by.get(f.code).move.length - 1], code: f.code, body: null, home: null, k: null, out: { code: f.code, body: p.name, kind: p.kind, back: !!p.back, at: [0, 0, 0], value: p.from, progress: 0, lo: p.lo, hi: p.hi, inTurn: false } });
     moveT = null;
+    wheel = moved.find(m => m.code === 'J4');
   }
   function partBody(m) {
     if (m.body) return m.body;
@@ -743,6 +748,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     fit();
     crateAs(false);
     moveParts(null, undefined);
+    valve.show(wheel?.body && wheel.out, false, 0);
     tellOff();
     bootGlows(null, 0);
     makers.forEach((v, i) => { if (v.was === '') { put(v, i, v.st ?? STANDING(v)); v.was = 'settled'; } });
@@ -777,6 +783,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     fit();
     crateAs(!!night.C.find((c) => c.id === 'listener')?.awake);
     moveParts(s, now, alpha);
+    valve.show(wheel?.body && wheel.out, broken.has('J4') && !night.done, now ?? t);
     tellGlows(night, broken, blink, b);          // after the parts are posed: a hand at the fix has the lamp at the grip of the part in turn (R368)
     bootGlows(night, t);
     let wrote = false;

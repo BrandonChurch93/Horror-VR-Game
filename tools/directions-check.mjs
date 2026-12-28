@@ -2,20 +2,19 @@
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
 import { makeDirections, dispatch } from '../src/game/directions.js';
+import { makeBody } from '../src/game/body.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
 import { makePaths } from '../src/sim/paths.js';
 
 const nav = JSON.parse(read('data/nav.json'));
 const map = JSON.parse(read('data/map.json'));
-const sim = createSim(makeWorld({ nav, sight: new Uint8Array(read('data/sight.u8')), paths: makePaths(nav) }));
-const jobs = nav.jobs.map(j => {
-  const control = map.jobs.find(c => c.code === j.code);
-  return { ...j, wx: control.wx ?? j.x, wz: control.wy ?? j.y };
-});
-const directions = makeDirections(nav, sim, jobs);
+const sight = new Uint8Array(read('data/sight.u8')), free = new Uint8Array(read('data/free.u8'));
+const sim = createSim(makeWorld({ nav, sight, paths: makePaths(nav) }));
+const { jobs, walkable } = makeBody({ nav, map, free, sight, rules: JSON.parse(read('config/rules.json')) });
+const directions = makeDirections(nav, sim, jobs, walkable);
 const night = { jobs: [], t: 28 };
 const body = { jobs, phase: 'free', x: 23, z: 37.4, yaw: Math.PI / 2 };
-const session = { night, body, cfg: { jobs: { count: 3 } }, roomName: j => j.place };
+const session = { night, body, cfg: { jobs: { count: 3 } }, roomName: j => map.rooms.find(r => r.id === j.room).name };
 const route = () => directions(body, night);
 assert.deepEqual(route(), { room: 'office', here: 'Security office' });
 night.jobs.push({ code: 'J4', brokeAt: 26, fixedAt: -1 });
@@ -33,6 +32,16 @@ body.yaw *= -1;
 assert.equal(route().turn, 'Ahead');
 body.x = 17.5; // the other exit, not the one the sign recommended
 assert.equal(route().next, 'Armour hall');
+const storage = (x, z, yaw = 0) => {
+  const { room, next, turn } = directions({ x, z, yaw }, night);
+  assert.equal(room, 'storage');
+  return [next, turn];
+};
+assert.deepEqual(storage(21, 9.5), ['Valve aisle', 'Left']);
+assert.deepEqual(storage(21, 9.5, Math.PI / 2), ['Valve aisle', 'Ahead']);
+assert.deepEqual(storage(16.4, 9.5), ['Valve wheel', 'Ahead']);
+assert.deepEqual(storage(12.6, 5), ['Valve aisle', 'Right']);
+assert.deepEqual(storage(16.4, 1), ['Valve wheel', 'Ahead']);
 night.jobs.push({ code: 'J11', brokeAt: 28, fixedAt: -1 });
 assert.equal(route().code, 'J4');
 assert.match(notice(), /Cameras in Security office.*X for alarms/);
@@ -58,7 +67,8 @@ for (const job of jobs) {
     const r = directions({ x: nav.x[i], z: nav.y[i], yaw: 0 }, night);
     assert.equal(r.room, nav.rooms[nav.room[i]].id);
     if (r.room === job.room) {
-      assert.equal(r.next, 'Red light');
+      if (job.code === 'J4') assert(['Valve aisle', 'Valve wheel'].includes(r.next));
+      else assert.equal(r.next, 'Red light');
       assert.equal(r.door, null);
     } else {
       const d = nav.doors.find(d => d.code === r.door);
