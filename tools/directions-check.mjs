@@ -26,12 +26,25 @@ assert.match(dispatch(session, body, route(), 'Tab').text, /Burst pipe in Storag
 const message = () => dispatch(session, body, route(), 'X');
 const notice = () => message()?.text ?? '';
 assert.equal(message().repair, undefined);
-for (const [key, value] of [['tablet', true], ['phase', 'hidden'], ['prompt', 'Grip to hide']]) {
+for (const [key, value] of [['tablet', true], ['phase', 'entering'], ['phase', 'exiting'], ['prompt', 'Grip to hide']]) {
   const before = body[key];
   body[key] = value;
   assert.equal(notice(), '');
   body[key] = before;
 }
+// The exit prompt stays available; the notice must not send the player
+// out of cover, reopen the tablet, repeat a repair, or outlive the alert.
+const covered = { ...body, phase: 'hidden', prompt: 'Left grip on the edge, pushed open: get out' };
+for (const key of ['X', 'A', 'Tab']) {
+  const alarm = () => dispatch(session, covered, route(), key)?.text;
+  assert.equal(alarm(), 'Burst pipe in Storage   ·   ' + key + ': tablet');
+  covered.tablet = true;
+  assert.equal(alarm(), undefined);
+  covered.tablet = false;
+}
+night.t = 34;
+assert.equal(dispatch(session, covered, route(), 'X'), null);
+night.t = 28;
 body.yaw *= -1;
 assert.equal(route().turn, 'Ahead');
 assert(Math.abs(Math.abs(route().bearing - back) - Math.PI) < 1e-6);
@@ -55,6 +68,7 @@ assert.equal(route().code, 'J11');
 assert.match(notice(), /Repair complete.*1 of 3 fixed/);
 assert.equal(message().repair, 'J4');
 night.jobs[1].fixedAt = 28;
+assert.equal(dispatch(session, covered, route(), 'X'), null);
 assert.equal(route().door, undefined);
 assert.match(notice(), /Repair complete.*2 of 3 fixed/);
 assert.equal(message().repair, 'J11');

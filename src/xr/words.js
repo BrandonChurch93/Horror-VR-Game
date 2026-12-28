@@ -301,7 +301,10 @@ export function makeWords({ scene }) {
     const moved = Math.hypot(head[0] - board.at[0], head[2] - board.at[1]);
     // (R650) with ends asked (words.ends) and the head gone from where the board was put down: how far off the middle of the view, to the side, the further end of the board stands (radians; the board's own place and heading, the head's place and turn now). Past the turn allowed and half the board's width as seen from n.far, the most a turn alone may bring it to, the board is put down again as well
     const off = ends && board.placed && moved > 0 ? Math.max(...[-1, 1].map((s) => { const x = board.at[0] - Math.sin(board.yaw) * n.far + s * Math.cos(board.yaw) * n.width / 2 - head[0], z = board.at[1] - Math.cos(board.yaw) * n.far - s * Math.sin(board.yaw) * n.width / 2 - head[2]; return Math.abs(Math.atan2(x * Math.cos(yaw) - z * Math.sin(yaw), -x * Math.sin(yaw) - z * Math.cos(yaw))); })) : 0;
-    if (!board.placed || Math.abs(d) > turn * Math.PI / 180 || moved > n.walkAway || off > turn * Math.PI / 180 + Math.atan2(n.width / 2, n.far)) put(board, n, head, yaw);
+    if (!board.placed || Math.abs(d) > turn * Math.PI / 180 || moved > n.walkAway || off > turn * Math.PI / 180 + Math.atan2(n.width / 2, n.far)) {
+      put(board, n, head, yaw);
+      d = 0; // the lens calculation must use the new heading in this frame
+    }
     // (R627) with a level asked: the board is no more than 'level' m over or under its own height under the eye; past that it comes along with the eye: no step, no easing
     if (level > 0) { const y = Math.max(0.3, head[1] + n.up); board.mesh.position.y = Math.min(y + level, Math.max(y - level, board.mesh.position.y)); }
     // (R628) with a lens given (the tan of the highest angle over level the eye still sees): the board's top edge stays inside it, and never over the height it was put down at (board.rest). `ahead` is how far in front of the head the board's middle lies; with the head turned from the board, the end of the edge that would leave first is sin(turn) times half the width nearer (or, under level, further)
@@ -338,12 +341,12 @@ export function makeWords({ scene }) {
     }
     return true;
   }
-  function caseShelf(view, pitch, yaw) {
-    const c = W.caseLine, n = W.prompt, h = view.head;
+  function repairShelf(view, pitch, yaw, c) {
+    const n = W.prompt, h = view.head;
     const down = -THREE.MathUtils.radToDeg(pitch);
     const slot = down >= (shelf?.slot === c.working ? c.back : c.down) ? c.working : c.approach;
-    if (shelf && shelf.slot === slot && Math.hypot(h[0] - shelf.at[0], h[1] - shelf.at[1], h[2] - shelf.at[2]) <= n.walkAway &&
-        Math.abs(turnOf(yaw - shelf.yaw)) <= THREE.MathUtils.degToRad(n.turnAway) && view.whole(shelf.corners, 1)) return shelf;
+    if (shelf && shelf.slot === slot && Math.hypot(h[0] - shelf.at[0], h[1] - shelf.at[1], h[2] - shelf.at[2]) <= (c.walkAway ?? n.walkAway) &&
+        Math.abs(turnOf(yaw - shelf.yaw)) <= THREE.MathUtils.degToRad(c.turnAway ?? n.turnAway) && view.whole(shelf.corners, 1)) return shelf;
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
     const p = new THREE.Vector3(h[0] - slot.far * sin - slot.left * cos,
       Math.max(c.floor, h[1] + slot.up), h[2] - slot.far * cos + slot.left * sin);
@@ -380,7 +383,7 @@ export function makeWords({ scene }) {
 
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, caseView = null, pitch = 0, sill = null }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, pitch = 0, sill = null }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -408,7 +411,7 @@ export function makeWords({ scene }) {
     else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? (lift !== null ? LIFT : W.prompt); if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens, !!W.ends?.[about]); }      // out of the spot: in front of the head again
     if (!hadPrompt) shelf = null;
     if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleLow = null;
-    if (!shell && small.mesh.visible && caseView && about === 'J7') shelf = caseShelf(caseView, pitch, yaw);
+    if (!shell && small.mesh.visible && repairView) shelf = repairShelf(repairView, pitch, yaw, about === 'J7' ? W.caseLine : W.panelLine);
     else if (!shell && small.mesh.visible && aisle && !dockIs && about === 'H17') shelf = aisleShelf(small, aisle, pitch);
     else shelf = null;
     if (!shell && small.mesh.visible && (dockIs || shelf)) {

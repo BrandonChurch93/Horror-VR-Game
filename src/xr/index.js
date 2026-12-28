@@ -218,7 +218,11 @@ export function installXR(o) {
     const lines = [];
     if (w.said) {
       const [alarm, direction] = w.said.split(DISPATCH_BREAK);
-      if (direction) {
+      if (direction && w.hidden === 1) {
+        // Keep the entire opening clear: put both details on the dark
+        // strip with the grip instruction rather than across the view.
+        lines.push({ text: alarm + ' · ' + direction, size: 0.23, bold: true, ink: '#ffce80', gap: 0.22, balance: true });
+      } else if (direction) {
         lines.push({ text: alarm, size: 0.23, balance: true, gap: 0.28 });
         lines.push({ text: direction, size: 0.24, bold: true, ink: '#ffce80', balance: true });
       } else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
@@ -443,8 +447,10 @@ export function installXR(o) {
       words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
       words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);
-      // Only the open case's own line. Reuse both eye transforms when a tablet is visible.
-      const caseView = ownLine && faultLine && aboutNow === 'J7'
+      // The case and wall panels have two places for text: approaching
+      // and looking down to work. The green confirmation stays in place.
+      const atPanel = (aboutNow === 'J3' || aboutNow === 'J6') && (faultLine || atRepair);
+      const repairView = (ownLine && faultLine && aboutNow === 'J7') || atPanel
         ? G.tablet.group.visible ? dock : promptEyes(renderer.xr.getCamera().cameras) : null;
       // R687: only this hiding place's own exit prompt, never a notice or a moving tablet.
       const sill = spot && XR.words.sill?.[spot.code] && gb.state.phase === 'hidden' && hide.state.on &&
@@ -455,7 +461,7 @@ export function installXR(o) {
       // keeps its own clearance even after the button has been released.
       const aisleView = aboutNow === 'H17' && !gb.state.tablet && !G.tablet.group.visible
         ? promptEyes(renderer.xr.getCamera().cameras) : null;
-      words.frame({ aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, caseView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
+      words.frame({ aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }

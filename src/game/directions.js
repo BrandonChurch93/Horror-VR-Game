@@ -120,15 +120,17 @@ export const arrowAngle = bearing => Math.round(bearing * 36 / Math.PI) * Math.P
 export const DISPATCH_BREAK = '   ·   ';
 
 // A short dispatch, never a waypoint glued to the player's field of view.
-// Interaction instructions, cover, a raised tablet and nearby danger take priority.
+// In quiet cover, announce a new fault without telling the guard to move.
+// The exit control keeps its own line. A raised tablet or danger wins.
 export function dispatch(session, b, directions, key) {
   const { night, cfg } = session;
-  if (b.tablet || b.phase !== 'free' || b.prompt) return null;
+  const hidden = b.phase === 'hidden';
+  if (b.tablet || (!hidden && (b.phase !== 'free' || b.prompt))) return null;
   const latest = night.jobs.at(-1);
-  if (!latest) return night.t < 5 ? { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' } : null;
+  if (!latest) return !hidden && night.t < 5 ? { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' } : null;
   const fixed = night.jobs.filter((j) => j.fixedAt >= 0);
   const lastFix = fixed.reduce((most, j) => !most || j.fixedAt >= most.fixedAt ? j : most, null);
-  if (lastFix && lastFix.fixedAt >= latest.brokeAt && night.t - lastFix.fixedAt < 4) {
+  if (!hidden && lastFix && lastFix.fixedAt >= latest.brokeAt && night.t - lastFix.fixedAt < 4) {
     const text = fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + 'Survive until 6 AM'
       : 'Repair complete' + DISPATCH_BREAK + fixed.length + ' of ' + cfg.jobs.count + ' fixed';
     // Focus clears at green. Let VR keep the confirmation off the same part
@@ -138,6 +140,7 @@ export function dispatch(session, b, directions, key) {
   if (latest.fixedAt >= 0 || night.t - latest.brokeAt >= 8) return null;
   const job = session.body.jobs.find((j) => j.code === latest.code);
   const alert = (FAULT[latest.code] ?? job.what) + ' in ' + session.roomName(job);
+  if (hidden) return { text: alert + DISPATCH_BREAK + key + ': tablet' };
   const hint = latest.code !== directions.code ? key + ' for alarms' : directions.turn + ': ' + directions.next;
   return { text: alert + DISPATCH_BREAK + hint };
 }
