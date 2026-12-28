@@ -63,8 +63,8 @@ function pinna(head, s, mat) {
       },
     });
   e.sweep([[s*.005,-.016,-.009,.009],[s*.012,.034,-.018,.018],
-    [s*.042,.082,-.022,.014],[s*.09,.134,-.003,.011],
-    [s*.154,.17,.026,.009],[s*.216,.188,.045,.006],[s*.251,.194,.065,.002]],
+    [s*.036,.075,-.017,.013],[s*.076,.119,.017,.011],
+    [s*.151,.164,.042,.008],[s*.208,.183,.05,.006],[s*.249,.193,.064,.001]],
     0xe6bbaa, {sides:9, steps:3, rough:.38});
   e.sweep([[s*.026,-.036,-.006,.006],[s*.069,-.004,-.017,.012],
     [s*.08,.036,-.014,.01],[s*.067,.059,-.011,.009],
@@ -103,18 +103,17 @@ function skull(head, mat) {
       },
     });
   b.oval(0,-.030,.029,.095,.092,.082,shade);
-  b.oval(0,-.05,-.049,.093,.092,.038,throat,.94,28);
-  // Recessed concentric folds. The middle of the throat absorbs the
-  // beam instead of returning the highlight of a polished sphere.
-  for (let i=0;i<6;i++) {
-    const v=i*.0068, z=-.045-i*.007;
-    const path = Array.from({length:13},(_,j)=>{
-      const a=(j-6)*.322;
-      return [(.084-v)*Math.sin(a),-.066+(.069-v)*Math.cos(a),
-        z-.071+.006*Math.sin(5*a+i*.4)+v*.35, .0045-.00024*i,.006];
+  // A continuous soft palate. Each ridge recedes from the dental arch
+  // towards the neck, even at the shallow corners of the mouth.
+  b.oval(0,-.049,-.027,.091,.08,.036,throat,.94,28);
+  for (let i=0;i<5;i++) {
+    const path = Array.from({length:17},(_,j)=>{
+      const a=(j-8)*.194, end=Math.cos(a);
+      return [(.083-i*.006)*Math.sin(a),-.079+(.091-i*.011)*end,
+        -.03 - (.097-i*.015)*end+.0024*Math.sin(6*a+i),.008*(.45+end),.009];
     });
-    b.sweep(path, [0x5e2e2a,0x4a2421,0x391b1c,0x2a1314,0x1f0e10,0x14090a][i],
-      {sides:7,steps:2,rough:.52+i*.06,axis:[0,0,1]});
+    b.sweep(path, [0x67322e,0x40201d,0x291115,0x18080c,0x100609][i],
+      {sides:8,steps:2,rough:.48+i*.09,axis:[0,0,1]});
   }
   for (const s of sides) {
     b.sweep([[s*.067,.113,-.025,.016],[s*.09,.057,-.049,.039],
@@ -135,10 +134,10 @@ function skull(head, mat) {
       const a = s*([.144,.322,.509,.711,.887,1.068,1.211,1.366][i]+.012*Math.sin(i*9+s));
       const [x,y,z] = lip(a);
       const len = [.037,.026,.051,.034,.032,.023,.027,.022][i] * (1+.12*Math.sin(i*7+s));
-      const thick = (i===2 ? .0085 : .0063)*(1+.09*Math.cos(i*3+s));
+      const thick = (i===2 ? .0073 : .0058)*(1+.15*Math.cos(i*3+s));
       const bend = s*(i===2?.0018:.0054)*Math.cos(i*.55);
-      b.sweep([[x,y+.018,z+.006,.005],[x,y+.009,z+.001,thick*1.53],
-        [x,y+.001,z+.001,thick*1.37],[x,y-.004,z+.002,thick*.96]],
+      b.sweep([[x,y+.022,z+.014,.005],[x,y+.009,z+.007,thick*1.9],
+        [x,y+.001,z+.005,thick*1.5],[x,y-.004,z+.002,thick*.96]],
         t=>t<.45?0xb98b80:t<.8?gum:0x613a34,{sides:11,steps:3,rough:.36,shape:ripple});
       b.sweep([[x,y+.004,z+.002,thick*.6],[x,y-.003,z+.001,thick],
         [x-bend*.24,y-len*.44,z-.002,thick*.72],
@@ -169,10 +168,10 @@ function mouth(head, mat) {
     b.sweep([[s*.01,-.018,.009,.004],[s*.001,-.022,-.042,.015],
       [-s*.007,-.034,-.09,.021],[-s*.032,-.043,-.147,.014],
       [-s*.039,-.056,-.16,.003]],gum,{rough:.34,steps:4,shape:ripple});
-    for(let i=0;i<8;i++){
-      const t = i/7, x = s*(.006 - t*t*.041), z = -.034-t*.113, y = -.012-.023*t;
-      b.sweep([[x,y-.013,z,.007],[x,y+.002,z,.0064],
-        [x-s*.004,y+.007+.004*Math.sin(i*1.8),z+.002,.002]],0xbb976b,{sides:8,rough:.3});
+    for(let i=0;i<11;i++){
+      const t = i/10, x = s*(.006 - t*t*.041), z = -.034-t*.113, y = -.012-.023*t;
+      b.sweep([[x,y-.013,z,.007],[x-s*.002,y+.002,z,.0054],
+        [x-s*.008,y+.013+.004*Math.sin(i*1.8),z+.002,.0005]],0xc4a47c,{sides:8,rough:.3});
       b.sweep([[x-s*.015,y-.007,z,.004],[x-s*.018,y+.001,z-.001,.005],
         [x-s*.02,y+.004,z-.004,.001]],0x967552,{sides:7,rough:.31});
     }
@@ -189,10 +188,11 @@ function mouth(head, mat) {
       sides:26,steps:5,rough:.29,
       shape(p,x,y,t) {
         const groove = Math.max(0,1-4*Math.abs(x))*(1-t);
-        p.x *= .84+.032*Math.sin(t*57);
-        p.y += y * .012*groove;
-        p.z -= y * .014*groove;
-        return (.44+.5*t)*(.9+.12*Math.sin(t*96+4*Math.abs(x))-.35*groove);
+        p.x *= .77+.032*Math.sin(t*57);
+        p.x -= .029*t*t;
+        p.y += y * .003*groove;
+        p.z -= y * .004*groove;
+        return (.38+.48*t)*(.9+.14*Math.sin(t*85+4*Math.abs(x))-.2*groove);
       },
     });
   b.build();
@@ -276,10 +276,10 @@ export function listener(height) {
     const w = Math.sin(phase), breath = Math.sin(t*2.2);
     body.position.y = rest + .013 * breath + .027 * Math.sin(phase*2)*moving - .052*search;
     body.rotation.set(.024*Math.sin(t*1.1)+.49*bite,0,w*.055*moving + Math.sin(t*.8)*.023*(1-moving));
-    const gape = .10 + .07*breath + .14*hunt + (.62+.11*Math.sin(t*13))*bite;
+    const gape = .14 + .063*breath + .12*hunt + (.39+.085*Math.sin(t*13))*bite;
     jaw.rotation.x = -gape;
     jaw.scale.setScalar(1);
-    halves.forEach((j,i)=> { j.rotation.y = (i? -1:1) * (.08+.36*bite); });
+    halves.forEach((j,i)=> { j.rotation.y = (i? -1:1) * (.22+.31*bite); });
     tongue.rotation.set(-.25 + .29*bite + .1*Math.sin(t*7),.084*Math.sin(t*4.7),.12*Math.sin(t*5.2));
     for (const {shoulder,hand,s,fore,reach} of limbs) {
       const sign = s * (fore?1:-1), lift = Math.max(0,Math.cos(phase)*sign) * moving;

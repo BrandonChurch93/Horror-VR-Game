@@ -998,7 +998,8 @@ function progress(s, c) {
   return (n + Math.max(0, x - n - c.lit) / (1 - c.lit)) / c.flickers;
 }
 
-// Only the head of this stand-in is a centred ellipsoid. See standins.lunge for the final pose.
+// Project the Statue's head clearance envelope, including its hinged chin,
+// into the last pose of its flicker. See statue.expression and standins.lunge.
 function lastHead(aim, yaw, face, c) {
   const t = c.face * c.gutter, w = c.weaveHeadset ?? c.weave;
   const sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;
@@ -1006,6 +1007,8 @@ function lastHead(aim, yaw, face, c) {
   const head = new THREE.Matrix4().makeRotationY(yaw + Math.PI)
     .multiply(new THREE.Matrix4().makeRotationX(-0.5 - 0.3))
     .multiply(new THREE.Matrix4().makeRotationZ(Math.sin(t * 40) * 0.06))
+    .multiply(new THREE.Matrix4().makeRotationZ(.36 - .118))
+    .multiply(new THREE.Matrix4().makeRotationX(-.19 + .94))
     .scale(new THREE.Vector3().setScalar(c.loom?.[0] ?? 1));
   head.setPosition(-sn * c.reach - cs * sx + Math.sin(t * 71) * 0.012,
     sy + Math.sin(t * 53) * 0.012, -cs * c.reach + sn * sx);
@@ -1062,7 +1065,7 @@ function catchFit() {
   const apply = (rig, box, aim, time, c, yaw, face) => {
     clear();
     const head = rig.head, shape = rig.shapes?.find(s => s.on === head && s.ball);
-    if (!shape || shape.at.some(x => x !== 0) || head.children.length || !(c.clear > 0)) return 1;
+    if (!shape || shape.at.some(x => x !== 0) || !(c.clear > 0)) return 1;
     const k = progress(time, c), hold = 1 - 1 / c.flickers;
     const finish = k > hold && k < 1 ? lastHead(aim, yaw, face, c) : null;
     passage(rig, box, aim, k, c, finish);

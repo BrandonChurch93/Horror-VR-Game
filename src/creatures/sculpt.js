@@ -22,7 +22,7 @@ export function pivot(parent, name, x = 0, y = 0, z = 0) {
 // Tileable marbling and pore relief in the skin. Sample in rest UVs so
 // that the markings travel with each moving part, not with the camera.
 let dermis;
-function skinMap() {
+export function skinMap() {
   if (dermis) return dermis;
   const n = 256, data = new Uint8ClampedArray(n * n * 4);
   const grain = new Float32Array(n*n);
@@ -51,7 +51,7 @@ function skinMap() {
     const dots = Math.max(0, 5*(pore+.32*grain[k]-.67));
     const base = 202 + 28*fold + 19*fine + 13*pore + 13*grain[k] - 41*dots;
     const lines = 1.15*vein+.62*vessels;
-    data.set([base-25*lines-12*flush,base-108*lines-52*flush,base-64*lines-32*flush,255],4*k);
+    data.set([base-37*lines-16*flush,base-84*lines-47*flush,base-68*lines-35*flush,255],4*k);
   }
   const map = new THREE.DataTexture(new Uint8Array(data.buffer), n, n, THREE.RGBAFormat);
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
@@ -108,7 +108,7 @@ export function sculpt(parent, material, name) {
     finish.push(rough);
     uv.push(u, v);
   }
-  function sweep(path, color, { sides = 10, steps = 2, rough = .4, plane, axis, shape, tiles = 1 } = {}) {
+  function sweep(path, color, { sides = 10, steps = 2, rough = .4, plane, axis, shape, tiles = 1, startCap = true, endCap = true } = {}) {
     const count = (path.length - 1) * steps;
     const u = new V(...(axis ?? [1, 0, 0])), v = new V(), point = new V();
     const n = new V(), at = new V(), last = new V();
@@ -142,14 +142,15 @@ export function sculpt(parent, material, name) {
     }
     const lastRow = first + count * (sides + 1);
     for (let j = 1; j < sides - 1; j++) {
-      index.push(first, first + j + 1, first + j, lastRow, lastRow + j, lastRow + j + 1);
+      if (startCap) index.push(first, first + j + 1, first + j);
+      if (endCap) index.push(lastRow, lastRow + j, lastRow + j + 1);
     }
   }
   function oval(x, y, z, w, h, d, color = white, rough = .42, sides = 12) {
     sweep([[x,y-h,z,0,0],[x,y-h*.73,z,w*.68,d*.68],[x,y,z,w,d],
       [x,y+h*.73,z,w*.68,d*.68],[x,y+h,z,0,0]], color, { sides, rough, plane: [0,1,0] });
   }
-  function build() {
+  function geometry() {
     const geo = new THREE.BufferGeometry();
     for (const [key, values, size] of [['position',positions,3],['color',colors,3],['finish',finish,1],['uv',uv,2]])
       geo.setAttribute(key, new THREE.Float32BufferAttribute(values, size));
@@ -163,11 +164,14 @@ export function sculpt(parent, material, name) {
     }
     geo.computeBoundingBox();
     geo.computeBoundingSphere();
-    const mesh = new THREE.Mesh(geo, material);
+    return geo;
+  }
+  function build() {
+    const mesh = new THREE.Mesh(geometry(), material);
     mesh.name = name;
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
     return mesh;
   }
-  return { sweep, oval, build };
+  return { sweep, oval, build, geometry };
 }

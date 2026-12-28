@@ -1,157 +1,14 @@
 import * as THREE from 'three';
 import { BODY_DT } from '../core/time.js';
 import { floorLit } from '../core/play.js';
+import { statue } from './statue.js';
+import { lamplighter } from './lamplighter.js';
 import { listener } from './listener.js';
 
 // The night creatures move between the rules' steps
 // (the Statue holds perfectly still while a light is on it, and stands as a statue until it wakes).
 // Heights come from data/map.json (creatures[].tall). Local forward is -z.
 const TAU = Math.PI * 2;
-
-function part(w, h, d, color, glow = 0) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.75, emissive: color, emissiveIntensity: glow }));
-  m.castShadow = true; m.receiveShadow = true;
-  return m;
-}
-// a limb that hangs from a joint: the joint is the group's origin, the box hangs below it
-function limb(w, len, d, color, glow) {
-  const g = new THREE.Group(), b = part(w, len, d, color, glow);
-  b.position.y = -len / 2; g.add(b);
-  return g;
-}
-function ball(rx, ry, rz, color, glow = 0) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshStandardMaterial({ color, roughness: 0.6, emissive: color, emissiveIntensity: glow }));
-  m.scale.set(rx, ry, rz); m.castShadow = true;
-  return m;
-}
-
-// several shapes as one: each is given in the frame of the whole figure, with the joint it hangs from and what its part is
-// (four numbers for each corner)
-function joined(shapes) {
-  const count = shapes.reduce((n, s) => n + s.geo.attributes.position.count, 0);
-  const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), uv = new Float32Array(count * 2), part = new Float32Array(count * 4);
-  const bone = new Uint16Array(count * 4), weight = new Float32Array(count * 4), index = [];
-  let at = 0;
-  for (const s of shapes) {
-    const g = s.geo, n = g.attributes.position.count;
-    pos.set(g.attributes.position.array, at * 3); nor.set(g.attributes.normal.array, at * 3); uv.set(g.attributes.uv.array, at * 2);
-    for (let k = 0; k < n; k++) { bone[(at + k) * 4] = s.joint; weight[(at + k) * 4] = 1; part.set(s.part, (at + k) * 4); }
-    for (const i of g.index.array) index.push(at + i);
-    at += n; g.dispose();
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  geo.setAttribute('skinIndex', new THREE.BufferAttribute(bone, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4)); geo.setAttribute('part', new THREE.BufferAttribute(part, 4));
-  geo.setIndex(index);
-  return geo;
-}
-
-// 3.0 m and far too thin: dark suit, bronze egg head, long bronze hands that end at the knees.
-// It is one mesh with one material (R137): its eight shapes are joined, each hanging from its joint (a bone), so it is one
-// picture call an eye and one shadow call where it was eight of each. The suit and the bronze are two colours of the one
-// material, told apart by four numbers each corner carries (`part`: what it gives off, how rough it is, 0 for cloth and 1
-// for metal, 1 where a shadow falls on it and 0 where none does: the head took no shadow as a mesh of its own and takes none now).
-// S: config/rules.json stage.statue: the suit's and the bronze's colour and the size of a hand (R135). The finger tips stay
-// where they were: a longer hand takes its length from the sleeve. floor: the bronze takes the floor of light, the suit not.
-function statue(H, S) {
-  const root = new THREE.Group(), hip = H * 0.485, sh = H * 0.84, reach = H * 0.47 + 0.22, sleeve = reach - S.hand[1] + 0.02;   // reach: shoulder to finger tips
-  const joints = [], joint = (name, x, y, z, parent) => { const j = new THREE.Bone(); j.name = name; j.position.set(x, y, z); parent.add(j); joints.push(j); return j; };
-  // shapes: what hangs from which joint, for the mesh and for whoever measures the figure (tools/eyeclear.mjs, the VR check):
-  // its name, its joint's name (`joint`) and the joint itself (`on`), a box's width, height and depth or a ball's three half
-  // widths, and where its middle is from the joint. One shape to a joint (nine joints: the neck carries none). Each shape is a
-  // closed skin of its own; the eight are not welded into one.
-  const shapes = [], CLOTH = [0.05, 0.75, 0, 1], METAL = [0.18, 0.75, 1, 1], HEAD = [0.18, 0.6, 1, 0];
-  const box = (name, j, w, h, d, y, part) => shapes.push({ name, on: j, box: [w, h, d], at: [0, y, 0], geo: new THREE.BoxGeometry(w, h, d).translate(0, y, 0), part });
-  const body = joint('body', 0, hip, 0, root);                                              // leans and sways from the hips
-  box('body', body, 0.36, sh - hip + 0.04, 0.2, (sh - hip) / 2, CLOTH);
-  const neck = joint('neck', 0, sh - hip + 0.04, 0, body), head = joint('head', 0, H - sh - 0.24, 0, neck);
-  shapes.push({ name: 'head', on: head, ball: [0.13, 0.2, 0.15], at: [0, 0, 0], geo: new THREE.SphereGeometry(1, 16, 12).scale(0.13, 0.2, 0.15), part: HEAD });
-  const arms = [-1, 1].map((sx, k) => { const a = joint('arms ' + k, sx * 0.225, sh - hip - 0.03, 0, body); box('arms ' + k, a, 0.075, sleeve, 0.09, -sleeve / 2, CLOTH); box('hands ' + k, joint('hands ' + k, 0, 0, 0, a), S.hand[0], S.hand[1], S.hand[2], -reach + S.hand[1] / 2, METAL); return a; });   // a hand has a joint of its own, at the shoulder and never turned, so each joint carries one shape and gives it its name
-  const legs = [-1, 1].map((sx, k) => { const l = joint('legs ' + k, sx * 0.085, hip, 0, root); box('legs ' + k, l, 0.11, hip, 0.13, -hip / 2, CLOTH); return l; });
-  // as it stands at rest: every shape is moved from its joint's frame into the figure's, and the joints are bound as they stand
-  root.updateMatrixWorld(true);
-  for (const s of shapes) { s.geo.applyMatrix4(s.on.matrixWorld); s.joint = joints.indexOf(s.on); }
-  const cloth = { value: new THREE.Color(S.suit) }, metal = { value: new THREE.Color(S.bronze) };
-  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75, emissive: '#ffffff', emissiveIntensity: 1 });
-  mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uStatueCloth = cloth; sh.uniforms.uStatueMetal = metal;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 part;\nvarying vec4 vPart;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uStatueCloth;\nuniform vec3 uStatueMetal;\nvarying vec4 vPart;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 statueOwn = mix( uStatueCloth, uStatueMetal, vPart.z );\ndiffuseColor.rgb *= statueOwn;')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = vPart.y;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= statueOwn * vPart.x;');
-    // a light's shadow falls on a corner only where its fourth number says so (three's own lines, with that one word widened)
-    const lights = '#include <lights_fragment_begin>', word = '&& receiveShadow )', chunk = THREE.ShaderChunk.lights_fragment_begin;
-    if (!sh.fragmentShader.includes(lights) || !chunk.includes(word)) throw new Error('the Statue\'s shadows do not fit this version of three: missing "' + lights + '" or "' + word + '"');
-    sh.fragmentShader = sh.fragmentShader.replace(lights, chunk.replaceAll(word, '&& receiveShadow && vPart.w > 0.5 )'));
-  };
-  mat.customProgramCacheKey = () => 'the Statue stand-in';
-  // R135: the floor of light the walls take on the Play settings (src/core/play.js floorLit) reaches the bronze and not the suit:
-  // the line floorLit writes is kept as it is and counted by the corner's third number (0 on cloth)
-  if (S.floor) {
-    floorLit(mat);
-    const withFloor = mat.onBeforeCompile, line = 'irradiance += uPlayFloor';
-    mat.onBeforeCompile = (sh, renderer) => {
-      withFloor(sh, renderer);
-      if (!sh.fragmentShader.includes(line)) throw new Error('the Statue\'s floor of light does not fit src/core/play.js: missing "' + line + '"');
-      sh.fragmentShader = sh.fragmentShader.replace(line, 'irradiance += vPart.z * uPlayFloor');
-    };
-  }
-  const mesh = new THREE.SkinnedMesh(joined(shapes), mat); mesh.name = 'the Statue, one mesh'; mesh.castShadow = true; mesh.receiveShadow = true;
-  root.add(mesh); mesh.bind(new THREE.Skeleton(joints));
-  // what it is tested against before it is drawn: a ball round the hips that holds it in every pose (three would measure it once, as it stands at rest)
-  mesh.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, hip, 0), H); mesh.boundingSphere = mesh.geometry.boundingSphere.clone();
-  // cloth, metal: what a camera's picture draws lighter (see onCamera below); each holds the colour the material draws that part in
-  return { root, body, neck, head, arms, legs, cloth: [{ color: cloth.value }], metal: [{ color: metal.value }], shapes: shapes.map(({ name, on, box, ball, at }) => ({ name, joint: on.name, on, box, ball, at })), mat, stride: 1.5 };
-}
-
-// R447: the Lamplighter's mouth. Its head hangs from the end of the neck with its face along the neck's last link (+y of that
-// link, n3) and its chin down (-z of it). At a catch the head ends level with the player's eyes and so near that only the
-// middle of the face is in the picture, so the mouth is in the middle of the face, not under it. The lower jaw is a lip on a
-// hinge inside the front of the head (`jaw`), its tip proud of the face: with no turn the mouth hangs a little open (M47-A;
-// rest: how far the lip's tip is tilted up, radians), and at a catch the lip swings down by scream, works to and fro by works
-// and the mouth widens by wide of its width (C6). The dark of the mouth is a thin skin on the face, hung from a joint under
-// the skin (`maw`) and drawn down to the lip as the lip is now (gape): the head is above it and beside it, the lip is its
-// lower edge. dark: the dark's length as it is made; to: how far along the lip from its hinge the dark ends (m).
-// Both joints are inside the head, so a part made smaller about its joint to stay clear of the eyes (R162) goes into the head.
-const JAW = { rest: 0.14, scream: 0.31, works: 0.04, wide: 0.15, dark: 0.1, to: 0.073 }, ACROSS = new THREE.Vector3(1, 0, 0), jawAt = new THREE.Vector3();
-function gape(r, wide = 0) {
-  const dark = r.maw.children[0], lip = r.jaw.children[0];
-  r.jaw.updateMatrix();
-  jawAt.set(0, JAW.to, 0).applyAxisAngle(ACROSS, JAW.rest).applyMatrix4(r.jaw.matrix).sub(r.maw.position);   // a place on the top of the lip as it is now, from the maw's joint
-  const long = Math.max(0.004, jawAt.length());
-  r.maw.rotation.x = Math.atan2(jawAt.z, jawAt.y);
-  dark.scale.set(1 + wide, long / JAW.dark, 1); dark.position.y = long / 2; lip.scale.x = 1 + wide;
-}
-// 1.7 m, pale and hunched; the neck leads, the bulb sways in front
-function lamplighter(H, lampR, L) {
-  const root = new THREE.Group(), pale = '#c9c6c0', hip = H * 0.5;
-  const body = new THREE.Group(); body.position.y = hip; root.add(body);
-  const torso = part(0.36, H * 0.3, 0.24, pale, 0.07); torso.position.set(0, H * 0.13, -0.06); torso.rotation.x = -0.35; body.add(torso);
-  // the neck: three links arching up and forward
-  const n1 = new THREE.Group(); n1.position.set(0, H * 0.27, -0.14); body.add(n1);
-  const s1 = part(0.13, 0.3, 0.13, pale, 0.07); s1.position.y = 0.15; n1.add(s1);
-  const n2 = new THREE.Group(); n2.position.y = 0.3; n1.add(n2);
-  const s2 = part(0.12, 0.3, 0.12, pale, 0.07); s2.position.y = 0.15; n2.add(s2);
-  const n3 = new THREE.Group(); n3.position.y = 0.3; n2.add(n3);
-  const head = ball(0.1, 0.11, 0.13, pale, 0.1); head.position.set(0, 0.06, -0.08); n3.add(head);
-  const jaw = new THREE.Group(); jaw.position.set(0, 0.1, -0.075); n3.add(jaw);                     // the mouth hangs open (R447, above)
-  const lip = part(0.055, 0.08, 0.01, '#8f8a86', 0.05); lip.name = 'lower jaw'; lip.rotation.x = JAW.rest; lip.position.set(0, 0.04, -0.005).applyAxisAngle(ACROSS, JAW.rest); jaw.add(lip);
-  const maw = new THREE.Group(); maw.position.set(0, 0.1687, -0.044); n3.add(maw);
-  const dark = part(0.04, JAW.dark, 0.012, '#2a0b0d', 0); dark.name = 'mouth'; dark.position.z = -0.006; maw.add(dark);
-  gape({ jaw, maw });
-  // lean: the joint the stalk swings on hangs from this one, which a catch turns to hold the lamp back from the player's face (R162)
-  const lean = new THREE.Group(); lean.position.set(0, 0.15, -0.1); n3.add(lean);
-  const stalk = new THREE.Group(); lean.add(stalk);
-  const rod = part(0.025, 0.3, 0.025, pale, 0.07); rod.position.set(0, 0.1, -0.1); rod.rotation.x = -0.9; stalk.add(rod);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffb54a' })); bulb.position.set(0, 0.13, -0.27); stalk.add(bulb);
-  // its lamp is hooded: it lights what is in front of it and not the body that carries it (a creature is seen, it does not shine)
-  const glow = new THREE.SpotLight('#ffb54a', L.candela, lampR * 2, L.hood, L.soft, 2); glow.position.copy(bulb.position); stalk.add(glow);
-  glow.target.position.set(0, 0, -L.ahead); root.add(glow.target);          // aimed at the floor ahead of its feet, wherever the neck swings
-  const arms = [-1, 1].map((sx) => { const a = limb(0.06, H * 0.42, 0.06, pale, 0.07); a.position.set(sx * 0.22, H * 0.24, -0.1); body.add(a); return a; });
-  const legs = [-1, 1].map((sx) => { const l = limb(0.1, hip, 0.11, pale, 0.07); l.position.set(sx * 0.1, hip, 0); root.add(l); return l; });
-  return { root, body, neck: n1, n2, n3, head, jaw, maw, lean, stalk, arms, legs, glow, stride: 0.95 };
-}
 
 const yawTo = (dx, dz) => Math.atan2(-dx, -dz);
 const turnTo = (from, to, most) => { let d = (to - from) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return from + Math.max(-most, Math.min(most, d)); };
@@ -172,8 +29,8 @@ export function buildCreatures(map, rules) {
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
   // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
   // adds nothing): in a dark room a pale body then stands out from a darker wall by being pale, not by shining. Not the
-  // Lamplighter's bulb, which is drawn as it is. Of the Statue the bronze takes it, the head and the hands (R135), and the suit
-  // does not: it stays a dark figure, and where nothing is lit behind it the bronze is what is seen of it (see statue above).
+  // Lamplighter's bulb, which is drawn as it is. The Statue's foundry
+  // material handles bronze and cloth in a single skinned draw.
   for (const r of [rigs[1], rigs[2]]) r.root.traverse((o) => { if (o.material?.isMeshStandardMaterial) floorLit(o.material); });
   // the flashlight's spill at a catch: what a flashlight held this close throws wide of its beam (stage.catch.spill). It is here from
   // the start, dark, so that the picture's shaders are the same before a catch and in it; it burns only while a creature is in the face.
@@ -296,7 +153,8 @@ export function buildCreatures(map, rules) {
       const hunting = c.mode === 'chase' || c.mode === 'hunt' || c.mode === 'open' ? 1 : 0;
       if (i === 0) {
         r.legs[0].rotation.x = w * 0.55 * m; r.legs[1].rotation.x = -w * 0.55 * m;
-        r.arms[0].rotation.x = -w * 0.3 * m + Math.sin(t * 0.9) * 0.05 * idle - hunting * 0.9 * m; r.arms[1].rotation.x = w * 0.3 * m + Math.sin(t * 0.9 + 1.3) * 0.05 * idle - hunting * 0.9 * m;
+        r.arms[0].rotation.x = -w * 0.3 * m + Math.sin(t * 0.9) * 0.05 * idle + hunting * 0.43 * m;
+        r.arms[1].rotation.x = w * 0.3 * m + Math.sin(t * 0.9 + 1.3) * 0.05 * idle + hunting * 0.43 * m;
         r.body.rotation.x = -0.08 * m - hunting * 0.12 + Math.sin(t * 0.7) * 0.025 * idle; r.body.rotation.z = Math.sin(t * 0.45) * 0.03 * idle + w * 0.03 * m;
         r.neck.rotation.y = Math.sin(t * 0.6) * 0.5 * idle; r.neck.rotation.z = Math.sin(t * 0.37 + 0.6) * 0.16 * idle + 0.1 * hunting; r.neck.rotation.x = 0.1 + w2 * 0.03 * m;
         if (eye && (c.mode === 'chase' || c.mode === 'hunt')) rear(r, s, c, eye);                 // R586: it rears as it closes
@@ -310,7 +168,8 @@ export function buildCreatures(map, rules) {
         r.n2.rotation.x = -0.55 + Math.sin(t * 0.9 + 0.8) * 0.12; r.n2.rotation.y = Math.sin(t * 0.55 + 0.7) * 0.3;
         r.n3.rotation.x = -0.35 + Math.sin(t * 1.4) * 0.12; r.stalk.rotation.x = Math.sin(t * 2.1) * 0.25 + w2 * 0.1 * m; r.stalk.rotation.z = Math.sin(t * 1.7) * 0.2;
         r.glow.intensity = rules.stage.lantern.candela * (1 + Math.sin(t * 5.3) * 0.11 + Math.sin(t * 13.1) * 0.055);
-        r.jaw.rotation.x = 0; r.jaw.scale.setScalar(1); r.maw.scale.setScalar(1); gape(r);          // the mouth hangs open, no more (R447): a catch's scream is the lunge's alone
+        r.jaw.scale.setScalar(1);
+        r.expression(0,t);
         if (eye && (c.mode === 'chase' || c.mode === 'hunt')) crane(r, s, c, eye);                // R625B: its neck lifts as it closes
       } else {
         r.animate(s.phase, t, m, hunting, c.mode === 'search' ? 1 : 0);
@@ -364,7 +223,7 @@ export function buildCreatures(map, rules) {
   }
   // the catch: creature i comes to the face. eye: [x, y, z] of the player's eyes; k: 0 to 1 through the lunge; t: seconds, for the shake.
   // It ends at the player's head (R79): the middle of its head stage.catch.reach from the eyes, drawn stage.catch.loom times its size
-  // (a stand-in's box of a body is thin; the real creatures bring their own catch), and it does not hold still there: its head weaves
+  // and it does not hold still there: its head weaves
   // stage.catch.weave to either side, the Lamplighter's turns on its neck, the Listener's jaw works.
   // beam: is the flashlight on (the Statue's gutters): its spill lights what the beam's narrow cone passes by, this close.
   // weave: how far the head sways (m); the game gives stage.catch.weave, and stage.catch.weaveHeadset in a headset.
@@ -372,19 +231,23 @@ export function buildCreatures(map, rules) {
   // (the Statue's is not read: see below).
   function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave, lead = 1, pose = null) {
     const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
-    // The Listener's wet, pale skin is much closer than an ordinary
-    // flashlight target. Ease the hot spot off as its jaws fill the view.
-    beamScale = i === 2 ? 1 - .85 * e : 1;
+    // Feather the torch as the faces fill the view. Preserve the darkness
+    // of the Statue's flicker and restore full output after every catch.
+    beamScale = 1 - (i === 0 ? .69 : .85) * e;
     spill.position.set(eye[0], eye[1], eye[2]);
     spill.distance = C.spill.reach;
     spill.decay = C.spill.fall;
-    spill.intensity = beam ? C.spill.candela * (i === 2 ? 1 - .72 * e : 1) : 0;
+    spill.intensity = beam ? C.spill.candela * (1 - (i === 0 ? .39 : .72) * e) : 0;
     const dx = eye[0] - from[0], dz = eye[2] - from[1], d = Math.hypot(dx, dz) || 1;     // from: [x, z] on the map
     r.root.visible = true;
     r.root.rotation.set(0, yawToPlayer, 0);
     r.root.scale.setScalar(1 + ((C.loom?.[i] ?? 1) - 1) * e);
     st[i].yaw = yawToPlayer;
-    if (i === 0) { r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you (its arms: reachOut, once it is placed)
+    if (i === 0) {
+      r.body.rotation.set(-0.5 * e, 0, 0);
+      r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e);
+      r.expression(e);
+    }
     if (i === 0 && pose) {
       // No pop upright at the first flash. As it advances between flashes it can
       // unfold into the ordinary reach: its head is already dropping to eye height.
@@ -394,13 +257,19 @@ export function buildCreatures(map, rules) {
       r.neck.rotation.set(pose.neck.x * (1 - e) - 0.3 * e, pose.neck.y * (1 - e), pose.neck.z * (1 - e) + Math.sin(t * 40) * 0.06 * e);
       r.legs.forEach((l, j) => { l.rotation.x = pose.legs[j] * (1 - e); });
     }
-    if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); r.lean.rotation.x = (C.lampBack ?? 0) * e; r.jaw.rotation.x = -(JAW.scream + Math.sin(t * 13) * JAW.works) * e; }                     // the head turns from side to side on its neck
+    if (i === 1) {
+      r.neck.rotation.set(-.9, 0, 0);
+      r.n2.rotation.set(-.3, 0, Math.sin(t * 40) * .08 * e);
+      r.n3.rotation.set(-.1, Math.sin(t * 6.1) * .18 * e, 0);
+      r.lean.rotation.x = (C.lampBack ?? 0) * e;
+      r.expression(e,t);
+    }
     if (i === 1 && eye.every(Number.isFinite) && t < C.turn) { const nod = r.neck.rotation.x, tip = r.n3.rotation.x, g = Math.max(0, t / C.turn), up = craned(r, d, 0, eye[1]) * (1 - g * g * (3 - 2 * g)); r.neck.rotation.x = nod + up; r.n3.rotation.x = tip - up; }   // R625B: the lunge starts with the neck as lifted as it came, and lets it go
     if (i === 2) {
       // Rear onto the hind legs but keep the open mouth aimed at the
       // guard. The ear tips flare apart rather than turning with a noise.
       r.animate(0, t, 0, 1, 0, e);
-      r.neck.rotation.set(.12 - .46 * e, 0, Math.sin(t * 29) * .075 * e);
+      r.neck.rotation.set(.12 - .9 * e, .086 * Math.sin(t*7) * e, Math.sin(t * 21) * .075 * e);
       r.ears.forEach((ear,j) => ear.rotation.set(.18 * e, (j ? 1 : -1) * .15 * e, 0));
     }
     // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.
@@ -447,7 +316,9 @@ export function buildCreatures(map, rules) {
     // turned, and draw from 0.05 m.) It is worked out from where the parts are in this picture and from nothing else.
     const swings = i === 1 ? r.stalk : i === 2 ? r.jaw : null;
     if (swings) { r.root.updateWorldMatrix(true, true); keepClear(swings, eye, C.clear); }
-    if (i === 1) { keepClear(r.jaw, eye, C.clear); gape(r, JAW.wide * e); keepClear(r.maw, eye, C.clear); }       // R447: its lip and the dark of its mouth, the same
+    // The Lamplighter's lips, teeth and throat now share one hinge.
+    // Fit at the hinge, leaving the expression's own stretch untouched.
+    if (i === 1) keepClear(r.jaw, eye, C.clear);
     if (i === 0) reachOut(r, e, t, pose);
   }
   // R461: the Statue's reach at a catch. Its arms hung from the shoulders and swung back, behind it, as it came (they turned
@@ -546,8 +417,8 @@ export function buildCreatures(map, rules) {
     armsBack(rigs[0]);
     rigs[0].neck.rotation.set(0, 0, 0);
     for (const leg of rigs[0].legs) leg.rotation.x = 0;
-    rigs[1].maw.scale.setScalar(1);
-    gape(rigs[1]);
+    rigs[0].expression();
+    rigs[1].expression();
     rigs[1].n2.rotation.z = 0;
     rigs[1].n3.rotation.y = 0;
     rigs[2].resetPose();
