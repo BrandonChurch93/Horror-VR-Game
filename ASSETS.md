@@ -4,6 +4,8 @@ Sources and licences for the game. The title and loading background, `public/cou
 
 | File | What it is | Source | Licence | Added |
 | --- | --- | --- | --- | --- |
+| `public/firstlight.jpg` | The exterior through the Lobby doors, tinted for night and revealed at dawn | Original generated park backdrop for this game, resized to 1024 square | Made for this project | Dec 28, 2026 |
+| `data/front-chain.json` | Nine forged links, bow, brass lock and keyhole | Original geometry from `tools/lib/shackle-model.mjs`, baked with `node tools/front-chain.mjs` | Project code | Dec 28, 2026 |
 | `references/approved/**` | Approved creature pictures and catch frames | Made in the planning rounds for Brandon, Dec 9 and 10, 2026 | Brandon's | Dec 10, 2026 |
 | `references/rooms/**` | Room pictures | Made in the planning rounds for Brandon, Dec 10, 2026 | Brandon's | Dec 10, 2026 |
 | `references/drafts/phase4/**` | Draft picture sets of the three creatures for Phase 4 (front, side, back), with their prompts and records; not approved | Made in the build for Brandon with the build chat's image tool (GPT Image 2.6 Sunburst), Dec 14, 2026 | Brandon's | Dec 14, 2026 |

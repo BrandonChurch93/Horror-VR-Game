@@ -14,6 +14,7 @@ import { buildKeypad } from './keypad.js';
 import { buildButtonPanel } from './button-panels.js';
 import { buildGripStation } from './grip-stations.js';
 import { buildAmp } from './amp.js';
+import { buildFrontDoors } from './front-doors.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -81,7 +82,7 @@ function boxes(count, name, shadows) {
 }
 const frameAt = (x, y, z, ry = 0, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0)), new THREE.Vector3(1, 1, 1));
 
-export function buildThings({ map, nav, rules, body, oak = null, own = null, finished: drawn = [] }) {
+export function buildThings({ map, nav, rules, body, oak = null, firstLight = null, own = null, finished: drawn = [] }) {
   const finished = new Set(drawn);
   const group = new THREE.Group(); group.name = 'night things';
   const st = rules.stage, roomOf = Object.fromEntries(map.rooms.map((r) => [r.id, r]));
@@ -128,8 +129,8 @@ export function buildThings({ map, nav, rules, body, oak = null, own = null, fin
   const dress = body.hides.map(dressOf);
 
   // ---- the boxes: how many there are is known before any is made
-  const LINKS = 9, spots = Object.values(lampSpots).reduce((n, l) => n + l.length, 0);
-  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 2 + LINKS + 1, 'night things: boxes', false);
+  const spots = Object.values(lampSpots).reduce((n, l) => n + l.length, 0);
+  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 2, 'night things: boxes', false);
   const K = boxes(body.makers.length, 'night things: noise makers', true);
   group.add(B.mesh, K.mesh);
 
@@ -547,21 +548,10 @@ export function buildThings({ map, nav, rules, body, oak = null, own = null, fin
     if (leaves.some((d) => d.shown)) glass();
   }
 
-  // ---- the chain on the front doors. `chain` is an empty thing that stands where the chain hangs, for whoever looks for it by name.
-  const chain = new THREE.Group(); chain.name = 'front door chain';
-  const lobby = map.rooms.find((r) => r.id === 'lobby').rects.reduce((a, b) => (b[3] > a[3] ? b : a)), doors = { x: (lobby[0] + lobby[2]) / 2, z: lobby[3] - map.wall - 0.06 };
-  chain.userData.at = [doors.x, doors.z]; chain.position.set(doors.x, 1.15, doors.z); group.add(chain);
-  const links = [];
-  for (let i = 0; i < LINKS; i++) links.push({ k: B.add([0.16, 0.07, 0.07], '#9a9aa0', 0.12), at: [(i - 4) * 0.17, Math.sin(i / 8 * Math.PI) * -0.18, 0], rz: (i % 2) * 0.6 });
-  links.push({ k: B.add([0.16, 0.2, 0.09], '#b08d3c', 0.15), at: [0, -0.3, 0], rz: 0 });
-  let dropWas = -1;
-  function hang(drop) {
-    if (drop === dropWas) return; dropWas = drop;
-    const e = drop * drop, frame = frameAt(doors.x, 1.15 - 1.1 * e, doors.z, 0, e * 1.3);
-    chain.position.y = 1.15 - 1.1 * e; chain.rotation.x = e * 1.3;
-    for (const l of links) B.place(l.k, ...l.at, { frame, rz: l.rz });
-  }
-  hang(0);
+  // The exit stays put whether its chain is hanging from the pins or on the floor.
+  const exit = map.wallmarks.find(w => w.kind === 'exit');
+  const doors = { x: (exit.x0 + exit.x1) / 2, z: exit.y0 - map.wall - 0.06 };
+  const entrance = buildFrontDoors(group, doors, oak, firstLight);
   probe.copy = makers.find((v) => v.copy)?.code ?? null; probe.body = makers.find((v) => v.bodies.length)?.bodies[0].name ?? null;
 
   // One noise maker onto what stands for it. q: how it is in the night: { broken, inHand, fallen, knocked, home, x, y, z }.
@@ -821,11 +811,11 @@ export function buildThings({ map, nav, rules, body, oak = null, own = null, fin
   }
   leaveTo(own);
 
-  // The state of the night onto the stand-ins. s: the session; t: seconds of the night; drop: 0 to 1, how far the chain has fallen.
+  // s: the session; t: seconds of the night; escape: 0 to 1 through a winning door sequence, otherwise 0.
   // walkers: [{ id, x, z }], everybody who walks now (the player and the creatures that are awake): for the leaves of the fire doors. now: the game's own seconds, for their swing.
   // alpha: how far this picture is through the current body step, for the parts a fix moves (none: the count as it stands).
   // A box is written again only when what it shows has changed.
-  function show(s, t, drop = 0, walkers = [], now = undefined, alpha = undefined) {
+  function show(s, t, escape = 0, walkers = [], now = undefined, alpha = undefined) {
     if (coat.d) slideCoat(0);          // R652: the slid coat is back at rest before anything of this picture is drawn (above)
     const night = s.night, F = night.F, R = s.R;
     const blink = (t * 2) % 1 < 0.5;
@@ -876,7 +866,14 @@ export function buildThings({ map, nav, rules, body, oak = null, own = null, fin
     for (const c of cams) if (c.on !== led) { c.on = led; c.put(led); }
     held.visible = b.holding >= 0;
     swing(night, now, walkers);
-    hang(drop);
+    // The last pooled room lamp doubles as sunlight at the end of a
+    // successful shift only. Regular room assignment resumes at the title.
+    const spill = entrance(escape);
+    if (spill && pool.length) {
+      const light = pool.at(-1);
+      light.position.set(doors.x + 0.36, 1.36, doors.z - 0.23);
+      light.intensity = 8 * spill;
+    }
   }
   // how noise maker i is drawn now, in a word: 'standing', 'fallen', 'broken', 'in the hand' or 'where it landed' (for tests)
   // on(i): how high it stands at home, and how high its pieces lie there once broken (metres; for tests)

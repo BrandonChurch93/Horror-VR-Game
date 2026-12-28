@@ -88,9 +88,10 @@ export function buildScreens(projectName, hideView, settings = null) {
   const span = (e) => { if (e.style.display === 'none') return null; const r = e.getBoundingClientRect(), h = root.getBoundingClientRect().height || 1; return [+(r.top / h * 100).toFixed(1), +(r.bottom / h * 100).toFixed(1)]; };
   // the closing words at dawn stand on the same dark ground, low in the view and clear of the bright window of the front doors, and over
   // the black that closes the night, not under it (R81 b): they are at full strength from when they come until the title
-  const words = el('div', GROUND.replace('display:none', 'display:block') + ';bottom:20%;font-size:26px;opacity:0');
+  const words = el('div', GROUND.replace('display:none', 'display:block') + ';bottom:6%;font-size:clamp(15px,3.2vh,26px);opacity:0');
   const dot = el('div', 'position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:2px;background:rgba(216,210,196,.55);opacity:0');
-  // Only a play button or a fresh, unfocused shortcut starts a flat night.
+  // Enter and Space activate a focused button. R can also retry after
+  // Escape returns focus to a closed Controls or Settings disclosure.
   // The headset reads the same objective and live input labels from text().
   const title = el('main', 'display:none'); title.id = 'night-title';
   const part = (tag, css, text) => { const e = el(tag, '', text); e.className = css; return e; };
@@ -207,7 +208,8 @@ export function buildScreens(projectName, hideView, settings = null) {
     const action = e.code === 'KeyR' ? onRetry : onStart;
     if (!up() || !action || e.defaultPrevented) return;
     if (!fresh) { e.preventDefault(); return; }
-    if (e.target !== document.body && e.target !== document.documentElement && e.target !== window) return;
+    const onOption = e.code === 'KeyR' && (e.target === controls || e.target === setLine);
+    if (!onOption && e.target !== document.body && e.target !== document.documentElement && e.target !== window) return;
     if (on && armed && flat() && vr !== 'failed' && !helpOpen && !setOpen && !covered()) {
       e.preventDefault(); action();
     }

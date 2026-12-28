@@ -55,15 +55,15 @@ export async function makeGame(o) {
     return true;
   }
   const oak = scene.getObjectByName('sculpture_oak')?.material?.map;
-  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
+  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
   const directions = makeDirections(nav, sim, body), signs = buildDoorSigns(map, nav);
   let route = null;
   scene.add(creatures.group, things.group, tablet.sight, signs.mesh);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
-  const doors = things.group.getObjectByName('front door chain').position;
+  const { doors } = things;
   const soundListeners = [], screenListeners = [], nights = [];
-  let phase = 'title', session = null, nightNo = 0, T = 0, steps = 0, end = null, at = wakeAt, lastLine = '', drop = 0, tuning = null;
+  let phase = 'title', session = null, nightNo = 0, T = 0, steps = 0, end = null, at = wakeAt, lastLine = '', tuning = null;
 
   const secs = (n) => n * BODY_DT;
   // every change of screen is told (the title music starts and stops by it)
@@ -81,7 +81,7 @@ export async function makeGame(o) {
     signs.show(route);
     session.onStep((s, t, ses) => { for (const fn of soundListeners) fn(s, t, ses); });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
-    T = 0; end = null; drop = 0; shownOffer = -1; show('night');
+    T = 0; end = null; shownOffer = -1; show('night');
   }
   // the one line on how the night went
   function lineFor(M) {
@@ -165,7 +165,6 @@ export async function makeGame(o) {
       const d = live.stage.dawn, t = secs(T);
       creatures.step(at.map((a) => ({ ...a, vx: 0, vz: 0 })), null);
       tablet.step({ on: false, cam: 0, session });
-      if (end.win) drop = Math.min(1, Math.max(0, (t - d.doors * 0.3) / (d.doors * 0.4)));
       if (t >= d.doors + d.words) toTitle();
       return;
     }
@@ -218,7 +217,8 @@ export async function makeGame(o) {
     // R305: the two hands of a source that tells where they are (a headset) are two more: a hand pushes a leaf as a walker does and
     // no more. The left hand is the intent's `hand`, the right the place its `beam` is held from (input.js); keys give neither.
     const bs = body.state, hands = phase === 'night' ? [['left hand', bs.hand], ['right hand', bs.beamFrom]].filter(([, p]) => p).map(([id, p]) => ({ id, x: p[0], z: p[2] })) : [];
-    things.show(session, nt, drop, [{ id: 'player', x: v.pos[0], z: v.pos[2] }, ...hands, ...drawn.map((c, i) => ({ id: i, x: c.x, z: c.z, awake: c.awake })).filter((c) => c.awake)], t, phase === 'night' ? alpha : undefined);
+    const escape = phase === 'dawn' && end.win ? Math.min(1, secs(T + alpha) / live.stage.dawn.doors) : 0;
+    things.show(session, nt, escape, [{ id: 'player', x: v.pos[0], z: v.pos[2] }, ...hands, ...drawn.map((c, i) => ({ id: i, x: c.x, z: c.z, awake: c.awake })).filter((c) => c.awake)], t, phase === 'night' ? alpha : undefined);
     // R416: on a flat page the timed line stands clear of the tablet held up in front of the view (screens.js, clearOf). A headset's
     // view is left as it was: there the tablet covers nothing.
     screens.clearOf(phase === 'night' && !renderer.xr.isPresenting ? tablet.top() : null);
@@ -249,9 +249,11 @@ export async function makeGame(o) {
     }
     if (phase === 'dawn') {
       const d = live.stage.dawn, s = secs(T) + alpha * BODY_DT;
-      // the front doors, seen from the lobby
-      v.pos = [doors.x, live.hand.eye, doors.z - 4.2]; v.yaw = Math.PI; v.pitch = -0.08; v.torch.on = true;
-      screens.black(Math.min(1, Math.max(0, (s - d.doors) / 0.6)) * 0.85);
+      // The eye stays on the threshold, not on the tumbling lock. Hold
+      // the opening in daylight before fading back to the report.
+      v.pos = [doors.x, live.hand.eye, doors.z - 3.75]; v.yaw = Math.PI; v.pitch = -0.08; v.torch.on = true;
+      const fadeAt = d.doors + (end.win ? d.words * 0.34 : 0);
+      screens.black(Math.min(1, Math.max(0, (s - fadeAt) / 0.8)) * 0.85);
       screens.words(end.win ? '6 AM. The chain drops from the front doors.' : '6 AM. The doors stay chained: something is still broken.', s > d.doors * 0.35 ? 1 : 0);
     }
     return v;

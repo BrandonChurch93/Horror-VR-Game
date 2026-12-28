@@ -45,6 +45,7 @@
 - Expect: a bronze face and reaching hands, a hanging bulb and open jaws, or broad ears and split jaws. Only the matching escape tip appears. Neither a win nor a fresh night keeps the previous tip.
 - Holding a button or changing Settings must not start the shift. Retry returns to midnight in Security, same night number, same open hides and wake order. The tablet is down, flashlight on, hands empty and repairs back at zero. Discovered alarms recur at their original times even if you take a different path. The tablet must not reveal them early.
 - On seed 19, stay at the recorder after three repairs. After the catch, retry and take cover in the office locker instead. At 6 AM read the report and pull a trigger for a new night. Expect Night 2, not Night 3, without leaving VR. On desktop choose New night or press Enter.
+- On desktop after a loss, open Settings. R should leave it open. Close with Escape, then press R again without clicking the background. Expect midnight on the same night. Enter and Space should still activate a focused button.
 
 ## Retry after a missed repair
 - Start: take cover in the office locker without doing any repairs. Wait until 6 AM.
@@ -70,6 +71,7 @@
 - Start: an active night.
 - Steps: hide or try a repair, reach dawn or get caught, then start again at the report.
 - Expect: the report describes the outcome. The next shift begins with no old repair, route or tablet left up.
+- Compare two dawns: after three repairs, both pins retract, the chain lands on the Lobby floor and daylight comes through the open doors. After a missed repair, the doors stay shut with the chain hanging between them. In VR the message is above the doors. On desktop it is below them. Returning for another shift should restore the dark park and the chain.
 
 ## Hear the Listener
 - Start: a Storage repair on seed 666.
