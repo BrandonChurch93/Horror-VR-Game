@@ -617,3 +617,110 @@ b550849fa9113131458db343b5173ebe388877b99844c54ded3b8c938abe1fb9  1808 RGB
 MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) still matches the original file. It is a different night, silent, with flashes at 13–14.5 s. No new film render.
 
 R812: [test both hands with the live clock](kit/PROGRESS.md#session-log). Let [Clock.feed](src/core/time.js) determine the actual steps in the [XR loop](src/xr/index.js#L260-L314). Compare like-for-like finger positions and include a bounded stall. Keep the trial out of the playable game until the timing and lit checks are complete.
+
+## R812
+
+MEASURED: the same short Enter press led to an escape at 6 AM or a Lamplighter catch at 4:17 AM. The difference was one redraw while the finger was still on 9. It happened with either hand. The [separate correction](tools/daybreak-trial.mjs) rejected the short press in both cases and still accepted a full one. The playable game has not changed.
+
+### One redraw on the Armour hall keypad
+
+MEASURED: [the test](tools/pendulum-run.mjs) passes elapsed seconds to the [installed XR loop](src/xr/index.js#L260-L314), as [the browser does](src/main.js#L378-L383). The [game clock](src/core/time.js) chooses how many steps to take. The test hold stays off. Two simulated controllers, not a headset, supply the sticks and hand poses. Seed 425, the original five-second wait under the trolley and the mounted panels from R811. Outside the panel windows the recording groups unchanged inputs, not moving poses. Each group is shorter than the clock's one-second limit.
+
+MEASURED: [the recording](tools/pendulum-tape.mjs) uses 720 ticks per second and starts one tick past the boundary. Each body step consumes 12 ticks. The intervals at the two panels are 10, 8 or 6 ticks. The test adds up the elapsed ticks independently and checks steps, time carried forward and interpolation on every call. The counts here are for a single uninterrupted visit, including refreshes that take no body step. A catch ends the route before the recorder.
+
+| Synthetic refresh | Keypad draws / zero-step | Recorder draws / zero-step | Carry in ticks, in order of first occurrence |
+| --- | ---: | ---: | --- |
+| 72 Hz | 540 / 90 | 744 / 124 | 11, 9, 7, 5, 3, 1 |
+| 90 Hz | 675 / 225 | 930 / 310 | 9, 5, 1 |
+| 120 Hz | 900 / 450 | 1,240 / 620 | 7, 1 |
+
+MEASURED: in the 72 Hz pair the clock starts the gap at step 25395. In `nine15` the next draw comes 180 ticks later (250 ms). The clock takes 15 steps and carries one tick. In `nine14` a draw after 170 ticks takes 14 steps and carries three ticks. Ten ticks later the clock takes one step and has the same one tick left. There are 523 versus 524 keypad draws and 87 zero-step draws in each. The per-step controller recording, fingertip positions and movement agree through the shared part of the night.
+
+- At 25409 the extra redraw moves the ring to Enter. Without that draw [the current input test](src/xr/fix.js#L916) still accepts 9 at 25410, even though three seconds are already complete.
+- At 25410 the two eye views have identical masks, depths and inspection colours. In both, the finger is on 9 and the ring is on Enter. The request to advance the repair differs. Taking a new picture at 25409 just to inspect the longer gap would erase the fault.
+- At 25411 one count is 13/16 and the other 12/16. At 25497 the extra count has turned the signal green. Without it the panel stays at 15/16. The guard is spotted at 515 s and caught at 515.5 s, step 30931.
+
+MEASURED: [the independent count](tools/pendulum-check.mjs) checks the physical key at each quarter-second update. These are the counts for 1, 5, 9 and Enter in that order. A matching total alone would miss the error on key 1.
+
+| Recording | Current game | Isolated trial | Effect |
+| --- | --- | --- | --- |
+| Short, no gap at any of the three rates, or one early redraw on 1 or 9 | 4 / 4 / 4 / 3 | 4 / 4 / 4 / 3 | Alarm stays on |
+| Short, 250 ms gap on 1 | 5 / 3 / 4 / 3 | 4 / 4 / 4 / 3 | Same ending, wrong split in game |
+| Short, 250 ms gap on 9 | 4 / 4 / 5 / 3 | 4 / 4 / 4 / 3 | Game clears at 424.5 s, trial keeps alarm on |
+| Full, 250 ms gap on 9 | 4 / 4 / 5 / 3 | 4 / 4 / 4 / 4 | Game clears at 424.5 s, trial at 424.75 s |
+| Full, uninterrupted at all three rates | 4 / 4 / 4 / 4 | 4 / 4 / 4 / 4 | Both clear at 424.75 s |
+
+### Tracking and the catch
+
+MEASURED: lifting the finger or withholding just its grip pose for 15 steps prevented credit at 25455. Both repairs finished at 425 s. Withholding the pose on just one zero-step refresh did not alter the full press. On Restart, 31 credits left the doors chained, 32 restored the cameras at 541.5 s. A one-second lift and a one-second tracking gap both kept 16 credits, resumed at 32325 and finished at 542.5 s. The checks include the alarm and repair events, the chain, the title report and a fresh trigger into seed 426. Leaving XR restored keyboard and mouse control.
+
+MEASURED: [the stereo replay](tools/pendulum-views.mjs) samples six pinned right-hand runs. There are 12 printed pairs, 12 comparison pairs and 360 ray checks. The first three pictures magnify the same 160 × 160 area in each eye four times. The fourth uses both complete 640 × 640 views. These are geometry checks, not game lighting or headset captures.
+
+- 1810: at 25497 the green signal covers 512/517 samples (left/right) after the gap, zero in both eyes after the extra redraw.
+- 1811 and 1812: at 25455 and 32265, losing the grip moves the drawn fingertip by 52.265139 mm compared with tracking, but the game correctly rejects contact. With tracking the drawn tip and contact point are 0.352768 mm apart. Values rounded.
+- 1813: the Lamplighter's head lies beyond the right edge of both views from contact through +3. The first head samples at +4 are 165/1,778 and the bulb has 0/833. At +17 the head has 32,916/32,752. The camera was not redirected.
+
+UNKNOWN: actual frequency of a stall, player warning time, legibility in museum light, Quest performance and comfort. The stored tip has two different positions at the zero-step start of Night 2 for a given hand, but just one after 15 steps. A stored position is not evidence that the player sees it.
+
+### Reproduce the clock test
+
+From the repo root with Node 20.20.2, serially:
+
+```sh
+set -e
+js() { node --max-old-space-size=3900 "$@"; }
+js tools/pendulum-tape.mjs
+js tools/pendulum-check.mjs
+js --import ./tools/daybreak-trial.mjs tools/pendulum-check.mjs trial
+js tools/pendulum-views.mjs probe
+js tools/pendulum-views.mjs labels
+js tools/pendulum-views.mjs check out/work/pendulum569
+```
+
+Append `nine14 nine15` to either check script invocation for the decisive pair only. The trial requires both the preload and the trial argument in its own process. The pictures use the unmodified game. To make a new copy, use `write` instead of `check` with a new directory directly under `out/work`. Do not overwrite the delivered files.
+
+### Job 659 receipts
+
+MEASURED: 18 recordings per working hand per version. Recorded outcomes are selected cases, not survival odds. The largest difference between corresponding tip positions across hand assignments was 4.291536015443853e-9 m. Only the two short presses with the full gap on 9 changed the ending.
+
+| Version | Night 1 steps | Rules callbacks | XR frame calls incl. transitions | Escaped | Caught | Chained |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Current game | 1,407,636 | 93,876 | 100,306 | 22 | 12 | 2 |
+| Isolated trial | 1,383,126 | 92,242 | 97,930 | 20 | 14 | 2 |
+
+MEASURED: through the status tick, 40 monitored starts from 10:06:40 to 10:34:35 MT. Total 1,208 monitor seconds. Lowest sample 2,117,540 KiB. No overrun. Stop at twice the estimate or 2,101,248 KiB. SHA-256 of the first 40 monitor lines with LF: `9040fd3b2dcbb0328f0a75ff80ac613eab81a56c8fa2f2d5660f72690198350b`.
+
+- One-minute estimates: 30 starts, 108 s in total. Only `rulesA` failed (2 s, syntax error in the temporary reader, excluded from results). The corrected reader passed.
+- Two-minute estimates: four starts, 224 s. Three-minute estimates: three starts, 224 s including 84 s each for the write and fresh comparison after sharing.
+- Four-minute estimate: 98 s for the stereo probe. Six-minute estimates: 276 s for the game and 278 s for the isolated trial.
+
+MEASURED: after the status tick, the fetch and fast-forward check took 2 s with a one-minute estimate. The two-hand `nine14 nine15` repeats took 38 s in the game and 30 s in the trial, two minutes estimated for each. All eight result lines matched the original full runs exactly. Lowest free sample on those three jobs: 2,117,504 KiB.
+
+MEASURED: across both versions of that right-hand pair, the common input through step 30931, the 450 pairs of local and world key positions and the movement before the end of the shared path have the same respective SHA-256 values. The longer escape's actual input after the catch point is not part of this comparison.
+
+```text
+b4585c72a290c92534d045468a794e4b9b9fbc0569acee7f19fe4a9982b43be4  controller input through 30931
+8c0d0516acaa980bebf44cb2943b973bd010a5f278a006be2a8614eb165b090d  panel fingertips
+aa8bfcc3c8ba937a400c69d95ba778a9af6dfdba96ceb184627d22a22eced278  movement, excluding the use flag
+```
+
+MEASURED: SHA-256 of the scripts, ordered result, control and schedule arrays, and decoded RGB of the four delivered files. Each JPEG matched the replay after decoding. [Encoded hashes and sizes](kit/PROGRESS.md#latest-pictures) are separate.
+
+```text
+0d44c81d223b3caca17c5f871a95435f5c877b11bd4245b8e9d255702b08f31a  tools/pendulum-check.mjs
+6c29d4df5c0232a714c15e9cde9ba0b0719a16a4c85fc5a5ff38d8ebae215e41  tools/pendulum-run.mjs
+b48022c5f8611122bf58dda1e478dbfe7499334de31d7fc89a90868718b095c7  tools/pendulum-tape.mjs
+8bcb65fb1510cd2304dd73082bdd6e4580a02dad3cb3f6df9e554c2cd89a1e95  tools/pendulum-views.mjs
+7646c5a060b5e980486c4bfa47fca68ef63ef2155b53a042e15db6be172d01c0  game results
+b8e768e5601599c282949af2a494ca9656fd1517c1a5708322f0c3a8f496269a  trial results
+4d260b614299cc1746b13cab1e3978523096ed322210a6cb771c340ebee3be92  controls, both
+c6c758d6bd0545d9356bdb59c5d9c94f5eb388cc12b79503e0e048a262fefe51  schedules, both
+d6b7e74ad35d119097ec5b7e3c0b8c0c304c45e3a2ea5c67509c706a2841ee9a  1810 RGB
+e9cdad672fe9b79c366216cdd34b3abb84e100e31cd9c43d0c759a1a41847596  1811 RGB
+5cadfda934ac88b14c0ffbe9264097f7e2c339268b803cf6c52af11efd82c623  1812 RGB
+f4485fdac6851c473a3c41b18f26e184ffc217acf0402621eb73f6b18e642a25  1813 RGB
+```
+
+MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) still matches the original. It is a different night, silent with flashes at 13–14.5 s. No new film render.
+
+R813: [check the first visible hands after the title](kit/PROGRESS.md#session-log). Keep the two cached tip positions separate from the actual geometry, contact test and visibility in each eye. Give signed-out Quest access and lit checks priority when safe.
