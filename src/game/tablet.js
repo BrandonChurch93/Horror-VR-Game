@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FAULT } from './directions.js';
+import { FAULT, arrowAngle } from './directions.js';
 
 // The tablet: held up in front of the eyes, it shows one of the nine cameras, the clock and tonight's job sheet.
 // Stand-in: a dark slab with a picture. The camera's picture is drawn into a small target a few times a second.
@@ -130,7 +130,10 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const right = [route.here ? 'You: ' + route.here : 'Security', ...(route.next
       ? [route.turn.toUpperCase(), route.next]
       : [fixed + ' of ' + total + ' fixed', 'Survive until 6 AM'])];
-    const key = [...lines, ...right].join('\n');
+    // Five-degree steps keep a resting headset from repainting the
+    // texture for every tiny motion. The pointer never covers the feed.
+    const heading = Number.isFinite(route.bearing) ? arrowAngle(route.bearing) : null;
+    const key = [...lines, ...right, heading].join('\n');
     if (strip.text === key) return;
     strip.text = key; strip.lines = lines; strip.directions = right;
     const g = strip.g, amber = '#ffca76', pale = '#ddf6e1';
@@ -146,7 +149,20 @@ export function buildTablet({ map, rules, renderer, camera }) {
     for (const [i, line] of right.entries()) {
       g.font = 'bold ' + [30, 30, 40][i] + 'px system-ui, sans-serif';
       g.fillStyle = i && route.next ? amber : pale;
-      g.fillText(line, 596, [18, 58, 100][i], 412);
+      g.fillText(line, 596, [18, 58, 100][i], i && heading !== null ? 330 : 412);
+    }
+    if (heading !== null) {
+      g.save();
+      g.translate(968, 79);
+      g.rotate(heading);
+      g.lineWidth = 3;
+      g.strokeStyle = '#a97a40';
+      g.beginPath(); g.arc(0, 0, 37, 0, 2 * Math.PI); g.stroke();
+      g.fillStyle = amber;
+      g.beginPath();
+      g.moveTo(0, -30); g.lineTo(22, 20); g.lineTo(0, 10); g.lineTo(-22, 20);
+      g.closePath(); g.fill();
+      g.restore();
     }
     strip.t.needsUpdate = true;
   }

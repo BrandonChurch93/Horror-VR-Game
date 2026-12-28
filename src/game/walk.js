@@ -1,6 +1,6 @@
 // Finds the way for a body with a width. The rules' walking graph treats everyone as a point; a body is `hand.body` wide and
 // cannot stand on every point of it. This searches the 10 cm grid of places the body can stand, outward from where it wants
-// to be, and gives the next place to walk at. Used by the scripted player; a person finds their own way.
+// to be, and gives the next place to walk at. The tablet reads the same grid for directions, never to move the player.
 export function makeWalker(body, nav) {
   const NX = nav.NX, NY = nav.NY, S = nav.res, N = NX * NY;
   const cx = (i) => (i + 0.5) * S;
@@ -42,14 +42,14 @@ export function makeWalker(body, nav) {
     reach = d;
   }
   // The place to walk at from (x, z) to get to (tx, tz); null when the body is as near as it can stand.
-  function toward(x, z, tx, tz) {
+  function toward(x, z, tx, tz, lookAhead = 16) {
     const to = cellNear(tx, tz), from = cellNear(x, z, 4);
     if (to < 0 || from < 0) return null;
     if (from === to) { const end = body.ok(tx, tz) && body.walkable(x, z, tx, tz) ? [tx, tz] : [cx(to % NX), cx((to - to % NX) / NX)]; return Math.hypot(end[0] - x, end[1] - z) < 0.06 ? null : end; }
     if (goal !== to || dist[from] >= BIG || dist[from] > reach) search(to, from);
     if (dist[from] >= BIG) return null;                       // no way there for a body
     let c = from, best = null;
-    for (let k = 0; k < 16 && c !== to; k++) {
+    for (let k = 0; k < lookAhead && c !== to; k++) {
       c = next[c]; const p = [cx(c % NX), cx((c - c % NX) / NX)];
       if (body.walkable(x, z, p[0], p[1])) best = p; else if (best) break;
     }

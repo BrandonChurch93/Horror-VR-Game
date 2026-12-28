@@ -15,6 +15,16 @@
 - Steps: look back toward the Lobby, check the tablet again, walk through the marked doorway and look toward the Great Hall.
 - Expect: the tablet distinguishes the guard's room from the selected camera. The indicated exit changes from behind to ahead on the turn. Amber moves from the Lobby sign to Great Hall after crossing.
 
+## Follow a repair around exhibits
+- Start: a climate alarm. Enter the Workshop from the Service corridor and raise the tablet.
+- Steps: turn in place, follow the amber arrow past the worktable, then face the wall panel. Change cameras. Lower the tablet to work.
+- Expect: the arrow follows the guard's view, not the camera feed. It points around the table before pointing at the climate controls. The other repairs have their own control names. There is no arrow when all reported faults are clear.
+
+## Get caught and retry
+- Start: let the Statue approach in the Sculpture court, the Lamplighter in the Loading dock or the Listener in Storage.
+- Steps: face the creature as it closes in. Read the report after the catch, then start again.
+- Expect: a bronze face and reaching hands, a hanging bulb and open jaws, or broad ears and split jaws. Only the matching escape tip appears. Neither a win nor a fresh night keeps the previous tip.
+
 ## Enter VR
 - Start: title in a WebXR browser.
 - Steps: choose Enter VR, pull a trigger, then raise and lower the tablet with X (A with the flashlight on the left).

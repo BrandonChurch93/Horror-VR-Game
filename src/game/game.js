@@ -56,7 +56,7 @@ export async function makeGame(o) {
   }
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
-  const directions = makeDirections(nav, sim, body.jobs, body.walkable), signs = buildDoorSigns(map, nav);
+  const directions = makeDirections(nav, sim, body), signs = buildDoorSigns(map, nav);
   let route = null;
   scene.add(creatures.group, things.group, tablet.sight, signs.mesh);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));

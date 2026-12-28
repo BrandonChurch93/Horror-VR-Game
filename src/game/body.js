@@ -21,7 +21,10 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
   const order = { still: 0, sneak: 1, walk: 2, run: 3 };
   const isFree = (x, z) => { const i = Math.floor(x / res), j = Math.floor(z / res); return i >= 0 && j >= 0 && i < NX && j < NY && free[j * NX + i] === 1; };
-  const ok = (x, z) => isFree(x - R, z - R) && isFree(x + R, z - R) && isFree(x - R, z + R) && isFree(x + R, z + R);
+  const ok = (x, z, margin = 0) => {
+    const r = R + margin;
+    return isFree(x - r, z - r) && isFree(x + r, z - r) && isFree(x - r, z + r) && isFree(x + r, z + r);
+  };
   const blocked = (x, z) => { const i = Math.floor(x / res), j = Math.floor(z / res); return i < 0 || j < 0 || i >= NX || j >= NY || sight[j * NX + i] !== 0; };
   function clearLine(x0, y0, x1, y1) {
     const dx = x1 - x0, dy = y1 - y0, n = Math.max(2, Math.ceil(Math.hypot(dx, dy) / 0.1));
@@ -319,9 +322,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     };
   }
   // can a body walk the straight line between two places?
-  function walkable(x0, z0, x1, z1) {
+  function walkable(x0, z0, x1, z1, margin = 0) {
     const dx = x1 - x0, dz = z1 - z0, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.1));
-    for (let i = 1; i <= n; i++) if (!ok(x0 + dx * i / n, z0 + dz * i / n)) return false;
+    for (let i = 1; i <= n; i++) if (!ok(x0 + dx * i / n, z0 + dz * i / n, margin)) return false;
     return true;
   }
   // For tests only: stands the body at a place it could walk to, facing a point. A night that uses this is no longer the night of its seed.

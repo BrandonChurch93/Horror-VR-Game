@@ -1,3 +1,5 @@
+import { makeWalker } from './walk.js';
+
 // The guard and the camera being watched can be in different rooms.
 // Read only faults that have already sounded, in the same order as the tablet.
 export const FAULT = {
@@ -5,9 +7,15 @@ export const FAULT = {
   J7: 'Open case', J8: 'Window', J9: 'PA', J10: 'Fire panel', J11: 'Cameras', J12: 'Tap',
 };
 
-export function makeDirections(nav, sim, jobs, walkable) {
+const CONTROL = {
+  J1: 'Breaker lever', J2: 'Wall phone', J3: 'Climate panel', J4: 'Valve wheel',
+  J5: 'Hoist button', J6: 'Reset keypad', J7: 'Case door', J8: 'Window latch',
+  J9: 'Amp cupboard', J10: 'Fire panel', J11: 'Recorder', J12: 'Tap handle',
+};
+
+export function makeDirections(nav, sim, body) {
   const room = (node) => nav.rooms[nav.room[node]];
-  const jobByCode = new Map(jobs.map((job) => [job.code, job]));
+  const jobByCode = new Map(body.jobs.map((job) => [job.code, job]));
   // Follow the *walkable* path until it crosses a threshold. A straight
   // bearing to Storage from the office would point through a solid wall.
   function firstExit(from, job) {
@@ -27,50 +35,75 @@ export function makeDirections(nav, sim, jobs, walkable) {
     return null;
   }
 
-  // The pipe is behind two banks of shelving. A bearing to the valve
-  // through a rack would tell a guard at the south door to walk into it.
-  // Prefer the signed lane; if a second obstacle blocks that too, follow
-  // the route to its next usable bend. Test body clearance, not eye height.
-  function valveApproach(b, from, job) {
-    const clear = (x, z) => walkable(b.x, b.z, x, z);
-    if (clear(job.x, job.z)) return null;
-    for (const z of [5, 9.25]) {
-      if (clear(job.x, z)) return { x: job.x, z };
+  // Allow a cell for steering error at bends, a little less on the
+  // straight stretches between them. This never changes player collisions.
+  const lane = {
+    ok: (x, z) => body.ok(x, z, nav.res),
+    walkable: (x, z, tx, tz) => body.walkable(x, z, tx, tz, nav.res * 0.7),
+  };
+  // Build the grid at load, not during the guard's first chase.
+  const walker = makeWalker(lane, nav);
+  let narrow;
+  function approach(x, z, job, exit) {
+    const tx = exit?.door.x ?? job.x, tz = exit?.door.y ?? job.z;
+    const near = Math.hypot(tx - x, tz - z) < (exit ? 0.8 : 0.45);
+    if (lane.walkable(x, z, tx, tz) || (near && body.walkable(x, z, tx, tz))) {
+      // Aim through the threshold, not back at its centre as we cross.
+      if (near && exit) {
+        const { door: d, there } = exit;
+        const n = room(d.na) === there ? d.na : d.nb;
+        const through = d.wall === 'h' ? [tx, tz + Math.sign(nav.y[n] - tz)] : [tx + Math.sign(nav.x[n] - tx), tz];
+        // From a sideways approach the centre may be clear but a point
+        // beyond it can still send the guard into the near doorpost.
+        return lane.walkable(x, z, ...through) ? through : [tx, tz];
+      }
+      // Approach on the floor, then look at the control on the wall.
+      return near ? [job.wx, job.wz] : [tx, tz];
     }
-    let n = from;
-    for (let i = 0; i < nav.N && n !== job.node; i++) {
-      const next = sim.nextHop(n, job.node);
-      if (next === n || (n !== from && !clear(nav.x[next], nav.y[next]))) break;
-      n = next;
+    if (!exit && job.code === 'J4') {
+      // The two signed approaches to Storage's valve aisle.
+      for (const aisle of [5, 9.25]) if (body.walkable(x, z, tx, aisle)) return [tx, aisle, true];
     }
-    return { x: nav.x[n], z: nav.y[n] };
+    let bend = walker.toward(x, z, tx, tz, 48);
+    if (!bend || !body.walkable(x, z, ...bend)) {
+      // A player can tuck closer to an exhibit than the suggested path.
+      narrow ??= makeWalker(body, nav);
+      bend = narrow.toward(x, z, tx, tz);
+    }
+    return bend && [bend[0], bend[1], true];
   }
 
-  let lastNode, lastJob, exit, bend;
+  let lastNode, lastJob, exit, aim, lastX, lastZ;
   return (b, night) => {
-    const node = sim.nodeAt(b.x, b.z);
+    // A locker itself isn't walkable. Give the first turn out of cover.
+    const hide = body.hides[b.hidden];
+    const x = hide?.ex ?? b.x, z = hide?.ez ?? b.z;
+    const node = sim.nodeAt(x, z);
     const from = node < 0 ? night.P.node : node;
     const here = room(from);
     const job = jobByCode.get(night.jobs.find((j) => j.fixedAt < 0)?.code);
-    if (lastNode !== from || lastJob !== job) {
-      exit = firstExit(from, job);
-      bend = job?.code === 'J4' && here.id === job.room ? valveApproach(b, from, job) : null;
-      lastNode = from;
-      lastJob = job;
+    const changed = lastNode !== from || lastJob !== job;
+    if (changed) exit = firstExit(from, job);
+    const close = aim && Math.hypot(aim[0] - x, aim[1] - z) < 2 * nav.res;
+    if (changed || Math.hypot(x - lastX, z - lastZ) >= (close ? nav.res / 4 : nav.res)) {
+      aim = job && (exit || job.room === here.id) ? approach(x, z, job, exit) : null;
+      lastNode = from; lastJob = job; lastX = x; lastZ = z;
     }
     const at = { room: here.id, here: here.name };
-    if (!job || (!exit && job.room !== here.id)) return at;
-    // Recompute the bearing even on a stationary turn. In the destination
-    // room, point at the actual control rather than its approach position.
-    const dx = (exit?.door.x ?? bend?.x ?? job.wx) - b.x;
-    const dz = (exit?.door.y ?? bend?.z ?? job.wz) - b.z;
+    if (!aim) return at;
+    // Recompute the bearing even on a stationary turn.
+    const dx = aim[0] - x, dz = aim[1] - z;
     const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
     const angle = Math.atan2(dx * cos - dz * sin, -dx * sin - dz * cos);
     const turn = Math.abs(angle) < Math.PI / 5 ? 'Ahead' : Math.abs(angle) > 3 * Math.PI / 4 ? 'Behind you' : angle < 0 ? 'Left' : 'Right';
-    const target = job.code === 'J4' ? (bend ? 'Valve aisle' : 'Valve wheel') : 'Red light';
-    return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target, turn };
+    const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];
+    return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target, turn, bearing: angle };
   };
 }
+
+// Shared by the tablet drawing and the walking check. A resting headset
+// shouldn't repaint the screen for every tiny movement.
+export const arrowAngle = bearing => Math.round(bearing * 36 / Math.PI) * Math.PI / 36;
 
 // Desktop uses one line. A headset can break at this same boundary without
 // separating "Behind you" from the name of the door.

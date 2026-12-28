@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, dispatch } from '../src/game/directions.js';
+import { makeDirections, dispatch, arrowAngle } from '../src/game/directions.js';
 import { makeBody } from '../src/game/body.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
 import { makePaths } from '../src/sim/paths.js';
@@ -10,8 +10,9 @@ const nav = JSON.parse(read('data/nav.json'));
 const map = JSON.parse(read('data/map.json'));
 const sight = new Uint8Array(read('data/sight.u8')), free = new Uint8Array(read('data/free.u8'));
 const sim = createSim(makeWorld({ nav, sight, paths: makePaths(nav) }));
-const { jobs, walkable } = makeBody({ nav, map, free, sight, rules: JSON.parse(read('config/rules.json')) });
-const directions = makeDirections(nav, sim, jobs, walkable);
+const floor = makeBody({ nav, map, free, sight, rules: JSON.parse(read('config/rules.json')) });
+const { jobs } = floor;
+const directions = makeDirections(nav, sim, floor);
 const night = { jobs: [], t: 28 };
 const body = { jobs, phase: 'free', x: 23, z: 37.4, yaw: Math.PI / 2 };
 const session = { night, body, cfg: { jobs: { count: 3 } }, roomName: j => map.rooms.find(r => r.id === j.room).name };
@@ -20,6 +21,7 @@ assert.deepEqual(route(), { room: 'office', here: 'Security office' });
 night.jobs.push({ code: 'J4', brokeAt: 26, fixedAt: -1 });
 assert.equal(route().next, 'Lobby');
 assert.equal(route().turn, 'Behind you');
+const back = route().bearing;
 assert.match(dispatch(session, body, route(), 'Tab').text, /Burst pipe in Storage.*Behind you: Lobby/);
 const message = () => dispatch(session, body, route(), 'X');
 const notice = () => message()?.text ?? '';
@@ -32,6 +34,7 @@ for (const [key, value] of [['tablet', true], ['phase', 'hidden'], ['prompt', 'G
 }
 body.yaw *= -1;
 assert.equal(route().turn, 'Ahead');
+assert(Math.abs(Math.abs(route().bearing - back) - Math.PI) < 1e-6);
 body.x = 17.5; // the other exit, not the one the sign recommended
 assert.equal(route().next, 'Armour hall');
 const storage = (x, z, yaw = 0) => {
@@ -63,6 +66,36 @@ assert.match(notice(), /All faults fixed.*Survive until 6 AM/);
 assert.equal(message().repair, 'J1');
 night.jobs.length = 0;
 assert.equal(route().code, undefined);
+assert.equal(route().bearing, undefined);
+
+// Walk the arrow from every entrance, never through an exhibit. These
+// are navigation tests, not game outcomes: no creatures or time limit.
+const controls = ['Breaker lever', 'Wall phone', 'Climate panel', 'Valve wheel', 'Hoist button', 'Reset keypad',
+  'Case door', 'Window latch', 'Amp cupboard', 'Fire panel', 'Recorder', 'Tap handle'];
+function follow(job, x, z, source) {
+  const b = { x, z, yaw: 0 };
+  let steps = 0;
+  const label = job.code + ' from ' + source;
+  while (Math.hypot(b.x - job.x, b.z - job.z) > 0.8) {
+    const angle = arrowAngle(directions(b, night).bearing);
+    assert(Number.isFinite(angle) && steps++ < 1200, label + ' stalled ' + JSON.stringify(b));
+    const nx = b.x + Math.sin(angle) * 0.08, nz = b.z - Math.cos(angle) * 0.08;
+    assert(floor.walkable(b.x, b.z, nx, nz), label + ' blocked ' + JSON.stringify(b));
+    b.x = nx; b.z = nz;
+  }
+  assert.equal(directions(b, night).next, controls[job.i], label);
+}
+let entrances = 0, officeRoutes = 0;
+for (const job of jobs) {
+  night.jobs = [{ code: job.code, fixedAt: -1 }];
+  follow(job, map.start.x, map.start.y, 'Security office');
+  officeRoutes++;
+  for (const door of nav.doors.filter(d => d.a === job.room || d.b === job.room)) {
+    const n = [door.na, door.nb].find(i => nav.rooms[nav.room[i]].id === job.room);
+    follow(job, nav.x[n], nav.y[n], door.code);
+    entrances++;
+  }
+}
 
 let pairs = 0;
 const faces = new Set();
@@ -73,7 +106,7 @@ for (const job of jobs) {
     assert.equal(r.room, nav.rooms[nav.room[i]].id);
     if (r.room === job.room) {
       if (job.code === 'J4') assert(['Valve aisle', 'Valve wheel'].includes(r.next));
-      else assert.equal(r.next, 'Red light');
+      else assert.equal(r.next, controls[job.i]);
       assert.equal(r.door, null);
     } else {
       const d = nav.doors.find(d => d.code === r.door);
@@ -81,7 +114,8 @@ for (const job of jobs) {
       assert.equal(r.next, nav.rooms.find(t => t.id === (d.a === r.room ? d.b : d.a)).name);
       faces.add(r.door + ':' + r.room);
     }
+    assert(Number.isFinite(r.bearing));
     pairs++;
   }
 }
-console.log({ pairs, doors: nav.doors.length, faces: faces.size });
+console.log({ pairs, doors: nav.doors.length, faces: faces.size, entrances, officeRoutes });
