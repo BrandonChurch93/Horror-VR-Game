@@ -8,6 +8,9 @@ import { showShape, shapes } from '../world/rooms.js';
 import { RULES_DT, BODY_DT, BODY_PER_RULE } from '../core/time.js';
 import { BOX_TALL } from './body.js';
 import { buildValve } from './valve.js';
+import { buildClimate } from './climate.js';
+import { buildTap } from './tap.js';
+import { buildKeypad } from './keypad.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -173,6 +176,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // handset of the wall phone, J2: at 0.3 m the light fell on the handset and the body of the phone alike); every other part
   // and every other number of the light is as it was.
   const HL = TL.hand;
+  const lampFor = { J3: TL.panel, J4: TL.valve, J6: TL.panel, J12: TL.tap };
   let tellCode = null, tellHand = null;
   const tellPlace = (f, out) => {
     const l = left.by.get(f.code);
@@ -193,7 +197,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     // A short, steady pool over the rim lights the backs of both gloves.
     // Share the existing lamp; no extra shader light and no change to sight.
     for (const f of faults) if (TL.codes.includes(f.code) && broken.has(f.code)) {
-      const lamp = f.code === 'J4' ? TL.valve : TL;
+      const lamp = lampFor[f.code] ?? TL;
       const p = tellPlace(f, lamp.out);
       if (!p) continue;
       const d = Math.hypot(p[0] - b.x, p[2] - b.z);
@@ -204,6 +208,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
       tellCode = code;
       tellLamp.color.set(lamp.color);
       tellLamp.position.fromArray(p);
+      tellLamp.position.y += lamp.up ?? 0;
       tellLamp.intensity = lamp.candela * (blink ? 1 : lamp.low ?? 1);
       tellLamp.distance = lamp.reach;
     }
@@ -658,8 +663,12 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // nothing is called for it: a false is no error.
   const MV = st.move, moved = [];
   const valve = buildValve(PROPS.valve_wheel.place.find(p => p.code === 'J4'), 0.146);
-  group.add(valve.group);
-  let wheel;
+  const climate = buildClimate(PROPS.climate_reset.place.find(p => p.code === 'J3'),
+    PROPS.climate_dial.place.find(p => p.code === 'J3'));
+  const tap = buildTap(PROPS.tap_handle.place.find(p => p.code === 'J12'));
+  const keypad = buildKeypad(['1', '5', '9', 'enter'].map(k => PROPS['reset_key_' + k].place.find(p => p.code === 'J6')));
+  group.add(valve.group, climate.group, tap.group, keypad.group);
+  let wheel, reset, dial, handle, keys = [];
   const _mq = new THREE.Quaternion(), _ma = new THREE.Vector3(), _mg = new THREE.Vector3();
   let moveT = null, moveNight = null;
   function partsOf(by) {
@@ -668,6 +677,10 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     for (const f of faults) for (const p of by.get(f.code)?.move ?? []) moved.push({ ...p, only: by.get(f.code).move.length === 1, last: p === by.get(f.code).move[by.get(f.code).move.length - 1], code: f.code, body: null, home: null, k: null, out: { code: f.code, body: p.name, kind: p.kind, back: !!p.back, at: [0, 0, 0], value: p.from, progress: 0, lo: p.lo, hi: p.hi, inTurn: false } });
     moveT = null;
     wheel = moved.find(m => m.code === 'J4');
+    reset = moved.find(m => m.name === 'climate_reset@J3');
+    dial = moved.find(m => m.name === 'climate_dial@J3');
+    handle = moved.find(m => m.name === 'tap_handle@J12');
+    keys = moved.filter(m => m.code === 'J6');
   }
   function partBody(m) {
     if (m.body) return m.body;
@@ -769,6 +782,9 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     crateAs(false);
     moveParts(null, undefined);
     valve.show(wheel?.body && wheel.out, false, 0);
+    climate.show(reset, dial, null);
+    keypad.show(keys, null);
+    tap.show(handle, null, 0);
     tellOff();
     bootGlows(null, 0);
     makers.forEach((v, i) => { if (v.was === '') { put(v, i, v.st ?? STANDING(v)); v.was = 'settled'; } });
@@ -804,6 +820,9 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     crateAs(!!night.C.find((c) => c.id === 'listener')?.awake);
     moveParts(s, now, alpha);
     valve.show(wheel?.body && wheel.out, broken.has('J4') && !night.done, now ?? t);
+    climate.show(reset, dial, night.jobs.find(j => j.code === 'J3'));
+    keypad.show(keys, night.jobs.find(j => j.code === 'J6'));
+    tap.show(handle, night.jobs.find(j => j.code === 'J12'), now ?? t);
     tellGlows(night, broken, blink, b);          // after the parts are posed: a hand at the fix has the lamp at the grip of the part in turn (R368)
     bootGlows(night, t);
     let wrote = false;

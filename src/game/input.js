@@ -98,10 +98,16 @@ function headsetWords(uses, light, tablet, board) {
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'],
       J9: [null, 'Take the plug and pull it straight out'],
-      J6: ['Hold the ringed key: 1 of 4', 'Hold the ringed key: 2 of 4', 'Hold the ringed key: 3 of 4', 'Hold the ringed key: 4 of 4'] },
-    byPart: { J10: [null, 'Hold Reset until the light is green'], J2: ['Tilt the handset up until green'], J3: [null, 'Turn the dial until the light is green'],
+      J6: ['1', '5', '9', 'Enter'].map(key => `Hold ${key} with your ${hand} index finger`) },
+    byPart: { J10: [null, 'Hold Reset until the light is green'], J2: ['Tilt the handset up until green'],
+      J3: [`Press Reset with your ${hand} index finger`, `Reach for the dial with your ${hand} hand`,
+        'Keep Reset pressed', `Squeeze ${hand} grip on the dial`, 'Turn the dial counterclockwise',
+        `Hold ${hand} grip until green`, `Grip the dial again with your ${hand} hand`],
       J4: [`${uses} hand: reach for the rim`, `Squeeze ${hand} side grip`, `Move ${hand} hand clockwise`,
         `Hold ${hand} grip until green`, `Grip rim again with ${hand} hand`],
+      J12: ['Crouch at the tap: click right stick', `Reach for the tap with your ${hand} hand`,
+        `Squeeze ${hand} grip on the tap`, 'Turn the tap clockwise', `Hold ${hand} grip until green`,
+        `Grip the tap again with your ${hand} hand`],
       J8: [null, 'Turn the latch until the light is green'] },
   };
 }
@@ -143,11 +149,8 @@ export const byHandWords = (W, code, fix, done = 0) => {
 // tilts up and holds; the map's "Lift the handset, listen, hang up" would have a player carry it to the ear, and the handle is
 // then let go. The hand says 0 only where that handset is the one in the room; at the plain stand-in it says nothing and the
 // map's words stay.
-// R530 (lead 1034 of Dec 21, 2026): J3, the climate alarm in the Workshop, is a reset button and then a dial. The map's "Hold
-// the reset, then turn the dial back" stood for all five seconds, also once the hand was at the dial, and said nothing of
-// when the dial is done. Its second part has words of its own; the first part has no entry, so it keeps the map's words, as
-// does a hand that says no part, any other part, or nothing. Which part is due is the hand's to say (no share is assumed
-// here); the key and the trigger have the map's words as before.
+// J3 also distinguishes touching Reset, reaching the dial, turning and holding it. The wording
+// follows the free hand. The source decides when a step changes, not the text or a second timer.
 // R532 (lead 1035 of Dec 21, 2026): J8, the window in Paintings, is a leaf pulled shut and then a latch turned by the wrist. The
 // map's "Reach up, pull it shut, drop the latch" stood for all three seconds, also with the leaf shut and the hand at the
 // latch. Its second part has words of its own, as J3's has; the first part, a hand that says no part (the plain rail and
@@ -173,7 +176,8 @@ export const byPartWords = (W, code, part) => {
 // after these words in every source's line (the key's, the trigger's, the hand's) count down while it is held, stand still
 // while it is not, and go with the words in the step the fault is fixed. As with J4 and J5: the map, the eight seconds, the
 // quiet and every rule stay; no other fault's words change.
-export const FIX_WORDS = { J4: 'Turn the wheel valve shut', J5: 'Hold the hoist button until the alarm stops', J11: 'Hold the recorder button until the timer ends' };
+export const FIX_WORDS = { J3: 'Reset the climate panel', J4: 'Turn the wheel valve shut',
+  J5: 'Hold the hoist button until the alarm stops', J6: 'Reset the motion sensor', J11: 'Hold the recorder button until the timer ends' };
 export const fixWords = (code, ofTheMap) => FIX_WORDS[code] ?? ofTheMap ?? 'Fix it';
 // whether a source's hand fixes the fault `code` itself: a function the source carries, or nothing
 // R517: a source may also carry handPart(code, done): which part of that fault its hand is to do now (0: the first), for the

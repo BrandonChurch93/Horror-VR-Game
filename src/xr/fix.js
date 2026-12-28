@@ -1096,7 +1096,21 @@ export function makeFix({ scene, game }) {
     const i = ends.findIndex((e) => done < e - 1e-9);
     return i < 0 ? ends.length - 1 : i;
   };
+  // A wrist can reach the end before the last time step is credited.
+  // Only then say "hold"; after a regrip ask for just the unpaid turn.
+  const atStop = t => {
+    const sweep = knob.sweep(t);
+    return sgn(sweep) * t.turned + F.behind >= (1 - (t.from ?? t.local0)) * Math.abs(sweep);
+  };
   const handPart = (code, done) => {
+    if (code === 'J12') {
+      const p = pieces.J12, t = p?.parts[0];
+      if (!p?.real || t?.kind !== 'knob' || !(nightJob(code)?.fixedAt < 0)) return null;
+      if (t.held) return atStop(t) ? 4 : 3;
+      if (t.far != null && t.far <= F.grip) return 2;
+      if (p.kat != null) return 5;
+      return game.body.state.crouch ? 1 : 0;
+    }
     if (code === 'J4') {
       // L is the use role, even with the torch in the left hand. Measure
       // the unpaid part of this turn, not a new full turn after a regrip.
@@ -1107,7 +1121,15 @@ export function makeFix({ scene, game }) {
       return h.far != null && h.far <= F.rim ? 1 : 0;
     }
     if (Number.isFinite(done) && done >= 0 && springPart(code)) return 0;
-    const dial = dialPart(code, done); if (dial !== null) return dial;
+    const dial = dialPart(code, done);
+    if (dial !== null) {
+      if (code !== 'J3') return dial;
+      const p = pieces.J3, t = p.parts[1];
+      if (dial === 0) return p.pressed === 0 ? 2 : 0;
+      if (t.held) return atStop(t) ? 5 : 4;
+      if (t.far != null && t.far <= F.grip) return 3;
+      return p.kat != null ? 6 : 1;
+    }
     const latch = latchPart(code, done); if (latch !== null) return latch;
     const p = pieces[code]; if (!p || p.mine.length !== 2 || p.mine.some((q) => q.kind !== 'button')) return null;
     if (!Number.isFinite(done) || done < 0) return null;

@@ -21,6 +21,16 @@ export function makeDirections(nav, sim, body) {
   function firstExit(from, job) {
     const here = room(from);
     if (!job || here.id === job.room) return null;
+    // A few metres saved by cutting through another room aren't worth
+    // two separate directions. In particular, stay in the Service corridor
+    // for the Armour hall door rather than zigzagging through Great Hall.
+    // Keep a substantial shortcut and never use hidden creature positions.
+    const direct = nav.doors.find((d) => (d.a === here.id && d.b === job.room) || (d.b === here.id && d.a === job.room));
+    if (direct) {
+      const across = room(direct.na).id === job.room ? direct.na : direct.nb;
+      const via = sim.dist(from, across) + sim.dist(across, job.node);
+      if (via <= sim.dist(from, job.node) + 4) return { door: direct, there: room(across) };
+    }
     let n = from;
     for (let hops = 0; n !== job.node && hops < nav.N; hops++) {
       const next = sim.nextHop(n, job.node);

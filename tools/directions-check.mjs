@@ -68,6 +68,14 @@ night.jobs.length = 0;
 assert.equal(route().code, undefined);
 assert.equal(route().bearing, undefined);
 
+// Coming out of the Workshop, the west end of this same corridor
+// opens directly into Armour. No turn south through the Great Hall.
+night.jobs = [{ code: 'J6', fixedAt: -1 }];
+for (const x of [36, 32, 30, 26, 18, 12, 8.5]) {
+  const d = directions({ x, z: 11.5, yaw: Math.PI / 2 }, night);
+  assert.deepEqual([d.room, d.next, d.door], ['corridor', 'Armour hall', 'D10']);
+}
+
 // Walk the arrow from every entrance, never through an exhibit. These
 // are navigation tests, not game outcomes: no creatures or time limit.
 const controls = ['Breaker lever', 'Wall phone', 'Climate panel', 'Valve wheel', 'Hoist button', 'Reset keypad',
@@ -85,6 +93,7 @@ function follow(job, x, z, source) {
   }
   assert.equal(directions(b, night).next, controls[job.i], label);
 }
+follow(jobs[5], 40.2, 1, 'Workshop climate panel');
 let entrances = 0, officeRoutes = 0;
 for (const job of jobs) {
   night.jobs = [{ code: job.code, fixedAt: -1 }];
