@@ -206,3 +206,81 @@ f5e0c98df59bf877e53f95d20c2ad0156c34fef676a34da3c34e771a28725619  left keep edge
 MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) is still the latest clip. No new encode. The two local paths are hard links to the 12,175,698-byte original. The retained sharing copy reconstructed in memory from `out/work/preview467.json` was 12,188,553 bytes, SHA-256 `51c7bbdcf1ef4f3e32a55e97700c419c0ea32e9a77fea10335bcb9b29e2e9453`. Matching video payload and packets, 780 frames, 960×540, 30 fps, 26 s, no audio. Flashing lights at 13–14.5 s.
 
 R808: [Next check and safeguards](kit/PROGRESS.md#session-log).
+
+## R808
+
+Dec 28, 7:54 AM MT. MEASURED: the empty working glove can return above the mugs without crossing them in these replays. The flashlight and the glove holding it still pass through the stack. This is a [drawing experiment](tools/mug-palm.mjs), not a gameplay change. Both sides use the [R807 shelf trial](#r807). Neither includes the R806 report change.
+
+### The returning hand
+
+The guard sets the mugs on the office shelf, lifts the free hand, lowers it and squeezes again. The earlier drawing left the fingers partly curled after release. On the way back the glove crossed the rim before the squeeze. The revised drawing opens the fingers at release and blends toward the level pickup pose as the empty hand approaches a placed stack from above. It does not draw the hand toward the stack horizontally.
+
+MEASURED: 12 paired controller replays. Each checked the posed meshes at all 278 Night 2 steps from 209 through 486 on both sides. The two hand assignments, three first-night endings and two drop paths repeat the same R807 inputs. Physical grips were 80 mm apart at 221, 359 and 362. The working wrist stayed at grip space, the other at target-ray space. The two versions matched on the controller packets, wrist anchors, opposite glove, metal, beam, stack, wood, events and results. Only the working glove vertices differed, on 221–320 and 339–361.
+
+| Check | Earlier shelf trial | New glove trial |
+| --- | --- | --- |
+| Both finger curl readings zero from 221 to 361 | 40 of 141 | 141 of 141 |
+| Working glove crossing mugs | 353–361; peak 143 faces on right, 148 on left | No sampled crossings |
+| Peak movement at first pickup, step 212, right / left | 288.980 / 288.835 mm | 288.980 / 288.835 mm |
+| Peak movement at release, step 221 | 0 mm | 72.075 mm |
+| Peak movement when taking again, step 362, right / left | 288.980 / 288.835 mm | 72.075 / 72.075 mm |
+| Working glove crossing flashlight metal | 212–284 and 362–366 | 212–220 and 362–366 |
+
+MEASURED: movement here is the largest one-step displacement of a corresponding glove vertex after removing tracked wrist translation. The wrist orientation was fixed. The first pickup still jumps, and the new release moves more than the old one. The vertical gap above the stack measured 15.009 mm at 221, 359 and 361, then 0.05 mm at 362. Both pictured replays also checked every posed vertex across the 141 open samples: minimum gap 15.008722 mm. Neither trial showed the two glove meshes intersecting each other at the sampled steps.
+
+MEASURED: the opposite hand and its flashlight still crossed the mugs in both versions. Counts are steps with at least one intersecting face, followed by the peak number of intersecting faces on that object, not a depth measurement.
+
+| Working hand on Night 2 | Drop | Light glove steps, peak | Flashlight steps, peak |
+| --- | --- | --- | --- |
+| Right | Board | 212–393, 383 | 212–395, 110 |
+| Right | Edge | 212–399, 383 | 212–395, 172 |
+| Left | Board | 212–396, 304 | 212–397, 129 |
+| Left | Edge | 212–390, 304 | 212–389, 129 |
+
+MEASURED: Night 1 ended with Listener catches at 41896 and 42376 or dawn at 43186. The two throw paths hit the floor at 41860 and registered at 41865. Night 2 kept the quiet set-down at 221, failed flashlight-side grip at 360, fresh pickup at 362 and drop at 424. Break and single landing cue were 436/450 on the board or 452/465 on the floor. No pickup at 485. Intact support lasted through 365; fragments on the board were supported from 436 to 486. Neither stack entered the wood.
+
+UNKNOWN: motion between samples, different wrist turns, other approaches, lit visibility, comfort and physical controllers. This test is not a clearance to install either change.
+
+### Replaying both assignments
+
+From the repo root, run one command at a time. The first argument is the Night 1 working hand, not the hand pictured on Night 2. Settings exchanges the flashlight side. The [checker](tools/mug-palm-check.mjs) loads separate source-checked modules, replays from the title and compares the resulting geometry and events.
+
+```sh
+node --max-old-space-size=3900 tools/mug-palm-check.mjs grid
+for hand in left right; do
+  for ending in keep short cast; do
+    for drop in board edge; do
+      node --max-old-space-size=3900 tools/mug-palm-check.mjs "$hand" "$ending" "$drop" || exit 1
+    done
+  done
+done
+```
+
+MEASURED: the grid has six prefixes, twelve distinct continuations and 487 Night 2 packets per continuation. Board and edge diverge at 388. In loop order, SHA-256 of the JSON arrays of input rows and of result digest strings respectively: `d72eec1de89aae347395bdce6175518b9156dfd5152d5457fdb5bc6176cba85b` and `33898ec4b09dcc6ef348b136de76fc7e84bc422653f6639425de30ef860c51f9`. Use the `inputs` property of each result for the first array and the 64-character hash after `R808 pair` for the second. No whitespace or trailing LF.
+
+For [pictures 1796–1798](kit/PROGRESS.md#latest-pictures) run `node --max-old-space-size=3900 tools/mug-palm-views.mjs check out/work/palm565` against the retained set. Use `write` instead of `check` only with a nonexistent output directory directly under `out/work`. The [picture tool](tools/mug-palm-views.mjs) uses the left/keep/board and right/cast/edge visits, 11 distinct poses and 14 panels. Each comparison row shares its camera. On 1798 orange marks whole intersecting faces. All geometry stays in place. These are inspection views, not museum-lit game frames.
+
+### Job 655 receipts
+
+MEASURED: 41 serial starts from 07:21:11 to 07:54:39 MT through the clock tick, 1,738 monitor seconds, 37 zero exits, [four exclusions](kit/PROGRESS.md#failed-qa-items). Lowest sampled free 2,121,492 KiB. SHA-256 of the first 41 monitor lines in start order, each ending in LF: `4a0c2ceabb5a5a871336d5827f37872c9fb6531f06dd0319eff1c6e8a6914188`. Stop at double the estimate or the 2,101,248 KiB reserve. Quality remained paused.
+
+- One minute each for short checks, including the grid (26 s), labels (6 s) and Preview 06 (4 s). Two minutes each for receipt checks, the two probes (40, 44 s), two glove visits (40, 42 s) and the sample (42 s).
+- Three minutes per pair. Exclude the 74 s draft. Corrected comparisons in run order A, L, B through K took 74, 74, 74, 72, 76, 76, 76, 70, 70, 74, 72 and 70 s. The aggregate is in loop order A through L, not execution order.
+- Four minutes per picture job. Discard the repeated camera draft (154 s). The corrected write (178 s) and independent replay after sharing (176 s) matched on both result hashes and all three decoded RGB buffers. The shared file bytes changed. The pictured repeats are not additional cases.
+
+MEASURED: SHA-256 of scripts, pictured results and decoded RGB:
+
+```text
+cd1ea991ddab2f21d48705bf7ad85d269a5ffce993b1678275e22e4bc0045e29  tools/mug-palm.mjs
+fd20bace9e6c6d8d1298ee10ce4c7b728e3d85312ab6dd22eaa1b2e9e1e23ed9  tools/mug-palm-check.mjs
+d2c0acac247a8c99cbda8eb691ec683c5b2048cbc93f06df928cbee714060cbd  tools/mug-palm-views.mjs
+60a47c51d33aedffb85d142d99f030f9adba938b6bde0cd1f9a3a0c02f0e37d6  left keep board
+8e129325eb1df005cfc861b2852c1c2d14374076ebb9651d8a1732ac697a8c9e  right cast edge
+fc032832c35e6d7d9ade5411139bd680781b799d7d9c01bf2c2b3097e7ee2ad2  1796 RGB
+e158439cc47d88d6b828f0ede39dfb43c4717a8ead1916a422189965082419cf  1797 RGB
+a3a8d588bc76a391769faf17333daec57733f9b8fcff985cd11c9528e3ca441a  1798 RGB
+```
+
+MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) remains the latest video. Its original and reconstructed sharing copy again matched on the video payload and 780 packets, 960×540, 30 fps, 26 s, silent. Flashing lights at 13–14.5 s. No new encode.
+
+R809: [Two-pursuer sprint, trolley and handoff](kit/PROGRESS.md#session-log).
