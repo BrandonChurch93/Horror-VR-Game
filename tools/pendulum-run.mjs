@@ -38,12 +38,9 @@ function buttons(c,index){
 function histogram(){
   return {draws:0,actual:{},stalls:[],carry:[],missing:0,lostSteps:0};
 }
-export async function play(f,p,trial=false,watch){
+export async function play(f,p,watch,restart=null){
   const {stock:{lib,device,pool}}=f,{room,props}=pool,{seed,hand,L}=p;
   eq([hash(pool.assets),seed,hz,per,rules.dt],[seal,425,60,15,.25]);
-  const altered=lib.api.makeFix.toString().includes('const count = j.prog / j.secs;');
-  eq(altered,trial,'Use --import ./tools/daybreak-trial.mjs only for the trial');
-  if(altered)(await import('./daybreak-trial.mjs')).checked(f);
   const scene=new Scene(),camera=new PerspectiveCamera(90,1,.05,140),clock=new Clock();
   const {d,navigator,cameras,sample}=device(camera),frame=d.xr.getFrame();
   scene.add(camera,room.group,props.group,props.copies);
@@ -63,7 +60,11 @@ export async function play(f,p,trial=false,watch){
       game.step();
       if(before!=='night')return;
       const use=vr.source.last.use;
-      if(starts.length>1){next.push(step(b,use));return;}
+      if(starts.length>1){
+        next.push(step(b,use));
+        restart?.step({game,b,vr,ctrl,use,row:current.pose});
+        return;
+      }
       const k=b.steps,index=panel(k);
       eq(k,steps.length+1);eq(current.fingerprint,p.body[k-1],'wrong input at '+k);
       steps.push(step(b,use));inputs.push(current.fingerprint);
@@ -118,6 +119,8 @@ export async function play(f,p,trial=false,watch){
       near(clock.carry,carry/units);near(clock.alpha,carry/unit);near(clock.carry,clock.alpha*BODY_DT);
       clocks.push([ticks,n,clock.step,round(clock.carry),round(clock.alpha)]);
       if(starts.length===0)return;
+      if(restart&&q.mark)restart.frame({p,k,phase,scene,cameras,game,b,row,vr,state:s,torch,pool,
+        n,alpha:clock.alpha,mark:q.mark,offset:q.offset});
       if(starts.length===2){
         eq([game.session.seed,k,next.length,w.pulses,s.tablet.shown,s.fix.pieces.J6.turn,
           s.fix.pieces.J11.turn,game.session.state().faults],[426,k,k,2,-1,-1,-1,[]]);
@@ -186,18 +189,27 @@ export async function play(f,p,trial=false,watch){
     const rays=replay(ref);
     const end=tail(last.pose,stop);
     let age=0;
-    for(const {n,...pose} of end.rows)for(const m of parts(n)){
+    // R813 can replace just the neutral second at the title, the new
+    // trigger and the release with a separate elapsed-time recording.
+    // The report and every draw up to its appearance stay unmodified.
+    const rows=restart?end.rows.slice(0,-3):end.rows;
+    for(const {n,...pose} of rows)for(const m of parts(n)){
       age+=m;draw({pose,dt:m/hz,loss:false},age);
+    }
+    if(restart){
+      eq(end.rows.slice(-3).map(r=>r.n),[hz,0,per]);
+      eq([game.phase,starts.length],['title',1]);
+      for(const q of restart.tape){age+=q.dt*hz;draw(q,age);}
     }
     eq(screens,[['title',0],['night',0],[stop,k],['title',k],['night',0]]);
     eq(starts,[seed,seed+1].map(n=>[n,0,map.start.x,map.start.y]));
-    eq([game.phase,game.nights.length,next.length,b.phase,b.hidden],['night',1,per,'free',-1]);
+    eq([game.phase,game.nights.length,next.length,b.phase,b.hidden],['night',1,restart?.count??per,'free',-1]);
     metal(scene,0,false);
     const state=hash(game.session.state());
     assert(await ctrl.leave());assert(await ctrl.leave());
     eq([game.source.name,camera.parent===scene,vr.session.presenting,hash(game.session.state())],
       ['keyboard and mouse',true,false,state]);
-    const proof={key:p.key,hand,trial,controls:p.controls,plan:p.plan,fed:hash(inputs),clocks:hash(clocks),
+    const proof={key:p.key,hand,controls:p.controls,plan:p.plan,fed:hash(inputs),clocks:hash(clocks),
       draws:clocks.length,clock:clock.step,stats,steps:k,rules:beats.length,body:hash(steps),beats:hash(beats),
       calls,screens,starts,eyes:hash(rays),hands:hash(hands),touches:hash(touches),lights:hash(lights),
       effects:hash(jobs),after:hash(after),next:hash(next),state,again,report};

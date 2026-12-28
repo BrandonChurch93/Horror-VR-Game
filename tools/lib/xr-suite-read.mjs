@@ -14,7 +14,7 @@ import {inspect as laps} from './xr-pace-read.mjs';
 // 384second hit the local disk guard, kept four pictures but no report.
 // Its partial transcript is never a substitute for the new visit.
 const eq=assert.deepEqual,tags=[null,'384first','384secondAgain','384third'];
-const cfg=JSON.parse(read('config/showcase.json')),cap=cfg.limits.jobOverrunFactor;
+const cfg=JSON.parse(read('archive/2026-12-28/showcase.json')),cap=cfg.limits.jobOverrunFactor;
 const counts=[73,8,4];
 // This is the December 2026 R492 archive, not an arbitrary run of xrtest.
 // The owner logged month/day and Mountain time without a year.

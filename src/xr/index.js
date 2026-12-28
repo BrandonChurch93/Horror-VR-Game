@@ -127,6 +127,7 @@ export function installXR(o) {
     if (Number.isFinite(HX?.foveation)) renderer.xr.setFoveation(HX.foveation);
   });
   session.on('enter', (s) => {
+    setEntry('live', 'Pull a trigger in the headset to start your shift.');
     input.reset(); hands.reset(); source.reset(); placed = false; phaseWas = null; wish.flashlight = !!gb.state.torch;
     settings.begin();                                      // what the browser has kept of the player's own settings: read now, and at no other time
     s.addEventListener('visibilitychange', () => visibility(s));
@@ -139,7 +140,7 @@ export function installXR(o) {
     lid(null);
     if (tierBefore && tierBefore !== 'quest') o.setTier(tierBefore);
     tierBefore = null;
-    button.textContent = 'Enter VR';
+    setEntry('ready', readyHint);
     probe.stop();
     veil.hide(); hide.hide(); fix.hide(); way.hide(); words.hide(); tune.close(); settings.end(); hands.reset(); source.reset(); visibility(null);
     body.seat(0); seatHead = null; seatWas = 0;
@@ -148,19 +149,50 @@ export function installXR(o) {
     session.rig.position.set(0, 0, 0); session.rig.rotation.set(0, 0, 0);
   });
 
-  // the way in from the page
+  // One button and one session, whether starting from the menu or moving
+  // an existing night into the headset. The flat clock never starts here.
   const button = document.createElement('button');
   button.id = 'enter-vr';
   button.textContent = 'Enter VR';
-  button.style.cssText = 'position:fixed;right:16px;bottom:14px;z-index:5;padding:10px 16px;font:inherit;color:#d8d2c4;background:#1c1a17;border:1px solid #6b6557;border-radius:4px;cursor:pointer;display:none';
-  button.addEventListener('click', (e) => {
+  button.style.display = 'none';
+  const readyHint = 'Once inside, pull a trigger to start your shift.';
+  const embedded = window.self !== window.top;
+  const direct = 'Open the game in its own Quest Browser tab, not inside a preview.';
+  const setEntry = (state, message) => {
+    button.disabled = state === 'pending';
+    button.textContent = state === 'live' ? 'Leave VR' : button.disabled ? 'Entering VR…' : 'Enter VR';
+    G.screens.vrStatus(state, message);
+  };
+  button.addEventListener('click', async (e) => {
     e.stopPropagation();
-    if (session.presenting) session.leave();
-    else session.enter().then(() => { button.textContent = 'Leave VR'; }).catch((err) => { if (o.note) o.note.textContent = 'Could not enter VR: ' + err.message; });
+    if (button.disabled) return;
+    if (session.presenting) { await session.leave(); return; }
+    if (o.note?.textContent?.startsWith('Could not enter VR.')) o.note.textContent = '';
+    setEntry('pending', 'Allow VR in your browser to continue.');
+    try {
+      await session.enter();
+    } catch {
+      const message = 'Could not enter VR. ' + (embedded ? direct : 'Check headset permissions and try again.');
+      setEntry('failed', message);
+      if ((G.phase !== 'title' || probe.state.page) && o.note) o.note.textContent = message;
+      button.focus?.();
+    }
   });
-  if (probe.state.page) button.style.zIndex = '901';         // the page's own probe panel (900) covers the page when its walk is done
-  document.body.appendChild(button);
-  session.supported().then((yes) => { if (yes) { button.style.display = 'block'; hands.load(); } });      // (R336) a headset is there: the gloves are asked for now, and nothing waits for them
+  if (probe.state.page) button.style.zIndex = '901';
+  G.onScreen((phase) => {
+    const parent = phase === 'title' && !probe.state.page ? G.screens.vrSlot : document.body;
+    if (button.parentNode !== parent) parent.appendChild(button);
+  });
+  session.supported().then((yes) => {
+    if (yes) {
+      button.style.display = '';
+      setEntry('ready', readyHint);
+      hands.load();
+    } else {
+      const headset = /OculusBrowser|Quest/i.test(navigator.userAgent ?? '');
+      setEntry('unsupported', headset ? 'VR unavailable here. ' + (embedded ? direct : 'Check VR permissions in Quest Browser.') : 'For VR, open the game in your headset browser.');
+    }
+  });
 
   // What the page shows in words, read from the game's own screens (src/game/screens.js). No word here is VR's own.
   function pageWords() {

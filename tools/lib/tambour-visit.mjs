@@ -2,8 +2,6 @@
 // are 3-D poses; no GL context, image exposure or headset is simulated.
 // node tools/lib/tambour-visit.mjs [left|right|now|24030|24060 ...]
 import assert from 'node:assert/strict';
-import {register} from 'node:module';
-import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import * as T from 'three';
 import {Clock} from '../../src/core/time.js';
@@ -16,7 +14,7 @@ import {depart,linger} from './catchplate-exit.mjs';
 import {openings,entry,hidden} from './catchplate-live.mjs';
 import {playCover} from './earpiece-replay.mjs';
 import {markPackets} from './trolley-pass-play.mjs';
-import {modules} from './regrip-room.mjs';
+import {modules,room,device} from './regrip-room.mjs';
 import {route,play} from './stillcut-route.mjs';
 import {observing} from './stillcut-source.mjs';
 
@@ -27,18 +25,9 @@ export const onFloor=21873;
 const expected=[[21904,'in'],[34977,'out']];
 eq([entry,hidden,hz,per,linger,see],[21916,21991,60,15,2700,[24016,24076,29491,31576,31696,31951]]);
 
-// Give names to the same two local-only fixtures R734 uses rather
-// than making a second copy of the GLB loader or stereo rig. Never
-// patch the installed module, any recording or the input plan.
+// Exercise the current game with the shared room loader and stereo rig.
 export async function stage(){
-  const lib=await modules();
-  const url=new URL('./regrip-room.mjs?tambour',import.meta.url);
-  const code=readFileSync(url,'utf8');
-  eq(sha(code),'099b88f1d48f8b255a1d9acb33fcf78d44b21d94bd041833e8c1a849f6550f26');
-  const load='let s;export function initialize(x){s=x}export function load(u,c,n){return u===s.url?{format:"module",shortCircuit:true,source:s.code}:n(u,c)}';
-  register('data:text/javascript,'+encodeURIComponent(load),{data:{url:url.href,code:code+'\nexport {room,device};'}});
-  const {room,device}=await import(url.href);
-  return {lib,room,device};
+  return {lib:await modules(),room,device};
 }
 
 function packets(original,marks){

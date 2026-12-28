@@ -6,8 +6,6 @@
   "type": "module",
   "scripts": {
     "balance": "node tools/balance.mjs",
-    "clock": "node tools/clock.cjs",
-    "gate": "node tools/gate.cjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

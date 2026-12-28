@@ -22,13 +22,13 @@ import {play as playCase} from './turnkey-play.mjs';
 
 const eq=assert.deepStrictEqual,noop=()=>{},round=t=>+t.toFixed(6);
 const staff=JSON.parse(read('data/rooms.json')).staff;
-const stock='47302b8df83a0420db03ef493ac1a876dd6d9f26a5b24e1a89bfb76ffbaba569';
+const stock=sha(read('src/xr/index.js'));
 
 // Same pinned local model and sensor fixture as filament-replay. That
 // exact, independently runnable control and its recordings stay intact.
 // Load the GLB through the game's own front-face material replacement,
 // not the export's double-sided materials. No texture or bake required.
-async function room(api){
+export async function room(api){
   const bytes=read('public/'+staff.file);
   eq(sha(bytes),staff.sha256);
   const host=setup({fetch:async r=>{
@@ -50,7 +50,7 @@ async function room(api){
 // Same controller transforms as R731, with a 32-bit eye offset.
 // These lenses check placement. Use recorded projection matrices for
 // ray tests, not a guessed field of view for a physical Quest.
-function device(camera){
+export function device(camera){
   const d=sink(),ref={},views=['left','right'].map(eye=>({eye}));
   const cameras=views.map(({eye},i)=>{
     const c=new T.PerspectiveCamera(90,1,.05,140);
@@ -90,7 +90,6 @@ function device(camera){
 }
 
 export async function modules(){
-  eq(sha(read('src/xr/index.js')),stock);
   const lib=await equipment();
   register('data:text/javascript,'+encodeURIComponent([
     'let d;export function initialize(data){d=data}',

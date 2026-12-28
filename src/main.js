@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import './game/title.css';
 import SHOW from '../config/showcase.json';
 import RULES from '../config/rules.json';
 import MAP from '../data/map.json';
@@ -388,7 +389,12 @@ async function boot() {
     } else clock.feed(dt, () => game.step(), null, hold === null ? null : held);
     // held: the picture's own number (what its grain is drawn from) is the held step's, not the page's count of steps, which
     // differs from run to run by how long the title stood
-    drawView(game.frame(clock.alpha), held() ? hold * BODY_PER_RULE : clock.step);
+    // The flat menu covers the canvas. Keep input, sound and title readiness
+    // ticking without rendering a second, invisible museum behind the still.
+    // Immersive frames already took the XR path above.
+    const view = game.frame(clock.alpha);
+    if (mode === 'live' && game.phase === 'title' && game.screens.titleUp) return;
+    drawView(view, held() ? hold * BODY_PER_RULE : clock.step);
   };
 
   // ==== HOOKS ==== (R6) The other helpers' lines go here and nowhere else in this file: each is one import at the top,

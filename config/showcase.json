@@ -1,10 +1,10 @@
 {
-  "_note": "Every number and name the kit sets. Kit files name the key, not the value. Night rules are in config/rules.json.",
+  "_note": "Game presentation and export settings. Night mechanics are in config/rules.json.",
   "project": { "name": "Horror VR Game", "slug": "horror-vr-game", "kind": "game that also gets a film", "title": null, "titleNote": "The game's own title is Brandon's to pick; until then the title screen says Horror VR Game." },
   "seed": 1912,
   "repo": { "url": "https://github.com/BrandonChurch93/Horror-VR-Game", "branch": "build", "maxFileMb": 50, "visibility": "public while the build runs (Brandon, Nov 27, 2026)" },
-  "quality": { "aim": 9, "minimum": 7, "hours": 36, "hoursNote": "Brandon, Dec 10, 2026, 11:27 PM MT: \"Set the quality clock to 36 hours\"", "bandPoints": 5 },
-  "sound": { "elevenLabsCap": 0, "capNote": "0 until Brandon gives a number in his own words", "proposedCap": 45000, "leanCap": 33000, "firstTakeEstimate": 32700 },
+  "quality": { "aim": 9, "minimum": 7 },
+  "sound": { "elevenLabsCap": 0, "capNote": "0 until Brandon gives a number in his own words" },
   "tiers": {
     "quest":   { "use": "Play on Quest 3", "targetFps": 72, "shadows": "baked plus one flashlight shadow", "cameraFeeds": 1,
       "budget": { "_note": "WORKING VALUES, not measured on a headset: nobody on the build has one. From what Meta publishes for Quest 3 and 3S apps (native and Unity; a browser pays more for each draw call, so the low end is taken): 'Draw calls per frame' 200 to 300 for a busy simulation, 'Triangles per frame' 1.3 to 1.8 million, 72 pictures a second at least. Read Dec 11, 2026. One frame here is both eyes and the shadow maps: three.js draws its two eyes one after the other, so npm run measure works the frame out as shadow + 2 x the rest (COMPUTED until a session can be counted). Meta gives no number for texture memory or shader programs: none is set.", "source": "https://developers.meta.com/horizon/documentation/unity/unity-perf/", "eyes": 2, "triangles": 1300000, "calls": 200, "shadowMaps": 1 },
@@ -19,7 +19,7 @@
     "film":    { "use": "frame-by-frame recording only", "targetFps": null, "cameraFeeds": 9, "draw": { "path": "post", "pixelRatio": 1, "shadowSize": 2048, "moonShadowSize": 8192, "dust": 4000, "samples": 16, "mirror": 256, "airTorchSteps": 10, "airMoonSteps": 10 } }
   },
   "look": {
-    "_note": "The look's numbers, read by src/core. Decided in Phase 1 and recorded under Look lock in kit/PROGRESS.md.",
+    "_note": "Lighting and materials used by src/core.",
     "exposure": 2.6, "glow": 0.07, "grain": 0.035, "vignette": 0.45, "fringe": 0.0,
     "air": { "density": 0.014, "ambient": [0.002, 0.003, 0.0055], "moonGain": 9, "moonSoft": 0.6, "moonSoftNote": "metres; the soft edge of a moon shaft in the air: each stop of the air pass reads the moon's shadow at a point moved sideways inside a disc of this radius; 0 is the hard edge that drew a dead-straight line down the picture when the eye stood in the plane of a shaft's side (fault F5); it does not touch the moon's patches on surfaces", "torchGain": 3.0, "torchGainNote": "multiplies the flashlight's light in the air only (the beam you see); the beam takes the lamp's own fall-off, look.torch.soft" },
     "fill": { "sky": "#8fa6c8", "ground": "#2a2622", "level": 0.06 },
@@ -38,8 +38,7 @@
     "wear": { "level": 1.0, "levelNote": "scales every kind of wear on a finished room's surfaces (data/materials.json, dirt); 0 leaves the scans alone", "crease": 1.0, "creaseNote": "scales the dirt gathered where a place is shut in (the room's baked wear sheet; dirt.crease); 0 leaves the wear sheet unread", "line": 0.28, "band": 0.38, "bandLevel": 0.85, "lineNote": "how the wear sheet is read: the dark line in a crease is full where the sheet's short-range shut-in share (times the ragged dirt picture) reaches line; the thinner band round it is full where the spread share reaches band, and bandLevel is the band's strength beside the line" }
   },
   "film": { "fps": 60, "fpsNote": "confirmed with the resolution at the Phase 7 review", "targetSeconds": 90, "resolution": null, "resolutionNote": "asked before the final render; 4K preferred", "renderHost": "Managed cloud GPU", "previewWidth": 960 },
-  "status": { "minMinutes": 30, "maxMinutes": 45, "timezone": "America/Boise", "pictureWidth": [1200, 1600], "pictureMaxHeight": 2100, "jpgQuality": 88, "attachments": [2, 4] },
-  "limits": { "retries": 3, "repeatTries": 3, "jobOverrunFactor": 2, "agentsAtOnce": 6, "agentsNote": "0 until Dec 11, 2026. Helpers allowed by Brandon through Partner: his words of Dec 11, 10:38 AM MT in the Partner chat, relayed under house rule 23 (kit/PROGRESS.md, Notes from Brandon). 6 at once at most since Dec 11, 11:20 AM MT, whoever they are (kit/TEAMS.md); since Dec 11, 12:15 PM MT the quality team is two helpers, so fresh reviewers are started when a place is free", "renderProcesses": 1 },
+  "status": { "timezone": "America/Boise", "pictureWidth": [1200, 1600], "pictureMaxHeight": 2100, "jpgQuality": 88, "attachments": [2, 4] },
   "units": {
     "rooms": ["sculpture", "hall", "armour", "antiq", "paintings", "lobby", "corridor", "office", "rest", "staff", "dock", "storage", "workshop", "plant"],
     "creatures": ["statue", "lamplighter", "listener"],

@@ -1,6 +1,5 @@
 // R812. Independent payment ledger for two physical hands. No game imports this.
 // node --max-old-space-size=3900 tools/pendulum-check.mjs [full nine14 nine15]
-// node --max-old-space-size=3900 --import ./tools/daybreak-trial.mjs tools/pendulum-check.mjs trial
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {hz,per,dt,hash} from './lib/listener-walk.mjs';
@@ -18,15 +17,14 @@ eq([hz,dt,per,units,unit],[60,.25,15,720,12]);
 // Inventories are specified before playing the route. Count by finger
 // position, NOT by the ring that was drawn after a press. On first15
 // the error cancels in the sum, but it changes two individual charges.
-function schedule(p,trial){
+function schedule(p){
   const {key,o}=p,short=o.tape==='fine';
-  const one=!trial&&key==='first15',nine=!trial&&['nine15','long15'].includes(key);
   const lift=key==='lost'||key==='lift',out=key==='outage'||key==='pause';
-  const hit=short&&!nine,win=!hit&&key!=='chained';
-  const keys=[range(25140,one?5:4),range(25245,one?3:4),range(25350,nine?5:4),
-    lift?[25440,...range(25470,3)]:range(25440,short||nine?3:4)];
+  const hit=short,win=!hit&&key!=='chained';
+  const keys=[range(25140,4),range(25245,4),range(25350,4),
+    lift?[25440,...range(25470,3)]:range(25440,short?3:4)];
   const rec=hit?[]:out?[...range(32025,16),...range(32325,16)]:range(32025,win?32:31);
-  return {keys,rec,hit,win,sensor:hit?-1:nine?424.5:lift?425:424.75,recorder:win?out?542.5:541.5:-1};
+  return {keys,rec,hit,win,sensor:hit?-1:lift?425:424.75,recorder:win?out?542.5:541.5:-1};
 }
 function accounts(p,r,d){
   const {keys,rec,hit,win,sensor,recorder}=d;
@@ -71,7 +69,7 @@ function accounts(p,r,d){
     if([25200,25410].includes(k)){
       const index=k===25200?0:2,stale=p.gap===k-per&&!p.near;
       eq([turn,pressed,target,use],[stale?index:index+1,index,(index+1-(stale?dt:0))/4,
-        stale&&!r.proof.trial]);
+        false]);
     }
     if(p.o.lost===0&&k>=25450&&k<=25464||p.o.lost===1&&k>=32260&&k<=32319)
       eq([tip.get(k),use,pressed],[null,false,-1]);
@@ -124,8 +122,8 @@ function ending(r,{hit,win}){
   eq(a.next,'1966492baddad9a92b3495d1af00f96510e47b7d9819214ef47131a7c882a0b8');
   eq(a.state,'23a9713b498a3ec60533dedc106a76e4fe6cecbcd0b2618cb301747ff6dcd089');
 }
-export async function verify(f,p,trial=false,watch){
-  const d=schedule(p,trial),r=await play(f,p,trial,watch),a=r.proof;
+export async function verify(f,p,watch){
+  const d=schedule(p),r=await play(f,p,watch),a=r.proof;
   eq(a.fed,hash(p.body.slice(0,a.steps)));eq(a.controls,hash(p.body));
   const record=accounts(p,r,d);clocks(p,r,d);ending(r,d);
   // A catch terminates input. Only compare the prefix actually fed
@@ -149,16 +147,16 @@ function pair(a,b){
   }
   assert(max<1e-7);return max;
 }
-function compare(rows,trial){
+function compare(rows){
   const find=k=>rows.find(r=>r.proof.key===k);
   const unique=(ks,fn)=>new Set(ks.map(k=>fn(find(k)))).size;
   const full=['full','ninety','fast','long15'],short=['short','short90','short120','first14','first15','nine14','nine15'];
   for(const group of [full,short]){
     eq(unique(group,r=>r.proof.controls),1);eq(unique(group,r=>hash(r.common)),1);
     eq(unique(group,r=>r.proof.plan),group.length);
-    eq(unique(group,r=>r.proof.beats),trial?1:group===full?2:3);
-    eq(unique(group,r=>r.proof.report.reason),trial||group===full?1:2);
-    if(trial)eq(unique(group,r=>r.proof.body),1);
+    eq(unique(group,r=>r.proof.beats),1);
+    eq(unique(group,r=>r.proof.report.reason),1);
+    eq(unique(group,r=>r.proof.body),1);
   }
   for(const group of [['blink','full'],['lost','lift'],['outage','pause']])
     for(const k of ['body','beats','touches','effects'])eq(unique(group,r=>r.proof[k]),1);
@@ -166,13 +164,12 @@ function compare(rows,trial){
   eq(unique(cases,r=>hash(r.proof.again[1][4])),1);
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
-  const args=process.argv.slice(2),trial=args[0]==='trial',rows=[];
-  if(trial)args.shift();
+  const args=process.argv.slice(2),rows=[];
   const f=await fixtures();let max=0;
   for(const key of args.length?args:cases){
     const pairRows=[];
     for(const hand of ['left','right']){
-      const r=await verify(f,series(key,hand),trial);
+      const r=await verify(f,series(key,hand));
       const {proof:a,record:m,stamp}=r;
       console.log('Route',key,hand,stamp,JSON.stringify([m.counts,m.sensor,m.recorder,a.report.reason,
         a.draws,a.stats.map(s=>[s.draws,s.actual[0]??0]),a.beats.slice(0,12)]));
@@ -181,9 +178,9 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
     max=Math.max(max,pair(...pairRows));
   }
   if(!args.length){
-    for(const side of ['left','right'])compare(rows.filter(r=>r.proof.hand===side),trial);
+    for(const side of ['left','right'])compare(rows.filter(r=>r.proof.hand===side));
     const sum=fn=>rows.reduce((n,r)=>n+fn(r.proof),0);
-    console.log('Pendulum',trial?'trial':'game',rows.length,sum(a=>a.steps),sum(a=>a.rules),sum(a=>a.draws),
+    console.log('Pendulum','game',rows.length,sum(a=>a.steps),sum(a=>a.rules),sum(a=>a.draws),
       ...['dawn','caught','jobs left broken'].map(s=>sum(a=>Number(a.report.reason===s))),max);
     console.log('Hashes',hash(rows.map(r=>r.stamp)),hash(rows.map(r=>r.proof.controls)),hash(rows.map(r=>r.proof.plan)));
     for(const key of ['nine14','nine15']){

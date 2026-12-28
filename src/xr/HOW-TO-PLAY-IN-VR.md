@@ -12,8 +12,8 @@ This is a playtest of the game alone, on the Quest. Use the playtest link you we
 
 1. Put the headset on and open the Meta Quest Browser.
 2. Open the link there as a tab of its own. If the link reaches you inside another page or app (an embedded preview), do not play in the preview: open the link in the Quest Browser itself. VR may not start from inside a preview. (STATED, from how browsers work: not tried.)
-3. The title screen shows on the flat browser window, with the line "Click to start the night". Do not start the night yet. FIRST press the button **Enter VR** at the bottom right of the page.
-4. The first time, the browser asks whether the page may use VR. Say yes. If VR cannot start, the page says "Could not enter VR: " and why.
+3. On the title screen, choose **Enter VR**, not **Play on desktop**. If you only see desktop play, open the game in its own Quest Browser tab and check VR permissions.
+4. Allow the browser to use VR. If the request fails or you cancel it, the night has not started. You can choose **Enter VR** again.
 5. You stand in the museum. Wait for the board in front of you: the title is on it, and its line now reads "Pull a trigger to start the night". Then pull either trigger.
 
 What to know on this first walk:

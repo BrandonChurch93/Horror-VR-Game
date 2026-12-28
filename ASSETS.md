@@ -1,6 +1,6 @@
 # Assets
 
-Every file in this repo that the build did not make, with its source and licence. A file is listed here before it is used. Format and caps: `kit/06-ASSETS.md`.
+Sources and licences for the game. The title and loading background, `public/court.jpg`, is the game's own Sculpture court still (picture 435).
 
 | File | What it is | Source | Licence | Added |
 | --- | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Every file in this repo that the build did not make, with its source and licence
 | `assets/src/statues/runner.stl` (not committed; fetched by `pipeline/assets/commons.mjs`, size and hash in `pipeline/assets/statues.json`) | Girl runner, the Vatican runner. Scan of a plaster cast in the Royal Cast Collection, SMK (National Gallery of Denmark), inventory KAS423 (in use: a statue on a pedestal in the Sculpture court) | [Wikimedia Commons: SMK KAS423, 3D model](https://commons.wikimedia.org/wiki/File:Ubekendt,_Kvindelig_v%C3%A6ddel%C3%B8ber,_,_KAS423,_Statens_Museum_for_Kunst,_3D_model.stl) | Public domain: the work is out of copyright and SMK released the scan under CC0 (the file page reads "Public domain"; read Dec 11, 2026) | Dec 11, 2026 |
 | `assets/src/statues/mammoth.glb` (not committed; fetched by `pipeline/assets/smithsonian.mjs`, size and hash in `pipeline/assets/skeleton.json`) | Mounted skeleton of a woolly mammoth, Mammuthus primigenius (Blumbach), USNM V23792, National Museum of Natural History: the Smithsonian's own scan, its copy of 100,000 faces (for the dais of the Great Hall). Built by `pipeline/blender/skeleton.py` into `public/statues/mammoth.glb` (Film) and `public/statues/mammoth_play.glb` (Play); what was built is in `pipeline/assets/skeleton-built.json` | [Smithsonian: record of the object, 3D package 341c96cd-f967-4540-8ed1-d3fc56d31f12](https://www.si.edu/object/mammuthus-primigenius-blumbach:nmnhpaleobiology_3447777), file `woolly-mammoth-100k-4096_std.glb`, fetched from the Smithsonian's own address alone | CC0: "This media file is in the public domain (free of copyright restrictions)" and "Media Usage: CC0", read at the source Dec 14, 2026; the record files read are kept in `pipeline/assets/skeleton-source/`. One line at the source reads otherwise: the viewer's scene record carries a fixed header "(c) Smithsonian Institution. All rights reserved." and a copy of the collection record from 2018 that marks three photographs and the metadata "Usage conditions apply"; it does not apply, since it speaks of the viewer's file, of photographs and of the record as it stood before Open Access, not of the 3D files (ruled by the lead, Dec 14, 2026). The three photographs are not used. Credit is not required and is given as a courtesy: Smithsonian Institution; its name and marks appear nowhere in the game or the film | Dec 14, 2026 |
 
-Materials marked "candidate" are fetched and listed but not yet in a shipped room. When a room ships, its row in `kit/PROGRESS.md` names the ones it uses.
+Materials marked "candidate" were fetched for testing. The earlier room notes are in [the project archive](archive/2026-12-28/kit/).
 
 ## Paid tool ledger
 

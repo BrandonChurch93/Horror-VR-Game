@@ -31,7 +31,7 @@ async function inspect(f,key,marks,scan=false){
   const p=series(key,'right'),wanted=new Set(marks.map(m=>key+'/'+m));
   const read=measure(),test=margins(),found=new Map(),edges=[];
   eq([p.hand,p.query.xrlight,wanted.size],['right','left',marks.length]);
-  const run=await verify(f,p,false,ctx=>{
+  const run=await verify(f,p,ctx=>{
     const {phase,age,state:s,game,vr}=ctx;
     if(scan&&phase==='caught'&&age<=18){
       const a=test(ctx,'lamp');

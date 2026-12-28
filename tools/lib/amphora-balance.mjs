@@ -16,7 +16,7 @@ const eq=assert.deepEqual,keys=['careless','average','careful'];
 const json=f=>JSON.parse(read(f)),cfg=json('config/rules.json');delete cfg._from;
 const report=json('out/balance.json'),n=json('out/balance-original.json').nights/keys.length;
 eq([n,report.seed0,report.nights],[200,0,1500]);
-const band=json('config/showcase.json').quality.bandPoints;
+const band=json('archive/2026-12-28/showcase.json').quality.bandPoints;
 const tested=flags.includes('--audit-rows')?['original','candidate'].map((id,i)=>{
   const digest=['a9f091369d39379a12e3ea5029bd10ed70f199aeb8555a5e1a0324c75095b9ff',
     '30f415cb764d7d1f82d3e7f753cee16ba06cb868d357a809e471ee3cbc79d66d'][i];

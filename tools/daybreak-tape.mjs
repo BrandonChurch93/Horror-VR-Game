@@ -92,20 +92,18 @@ function inputs(o){
   eq(hash(source.rows),command);
   return {raw:q,tape:hash(a),changes:[edits.length,edits[0]??null,edits.at(-1)??null]};
 }
-export function take(key,trial=false){
+export function take(key){
   assert(Object.hasOwn(casesByName,key),key);
   const o=casesByName[key],{raw,tape,changes}=inputs(o);
-  const extra=!trial&&!o.dense&&o.gap!==14&&(!o.split||o.split<=before);
-  // On the isolated fifteen-step gap key 1 takes a fifth tick,
-  // but the next key then gets only three. Both gaps end in a catch.
-  const hit=o.one||o.shallow||o.release&&(!extra||o.gap)?30931:null;
+  // A stale ring must never complete a short press of Enter.
+  const hit=o.one||o.shallow||o.release?30931:null;
   const marks=ordered([L.keyNear0,L.keyIn0,25200,L.keyHeld0,L.keyIn1,L.keyIn2,L.keyIn3,
     25497,L.keyHeld3,L.keyHandHome,L.leftPanel,...(o.split?[o.split]:[]),
     30900,30901,30915,30916,30930,...(hit?[hit]:
       [L.facedRecorder,L.buttonNear0,L.buttonIn0,32498,L.buttonHeld0,L.buttonHandHome,end])]);
   const p=markPackets(raw,marks);
   prefix(p);eq(hash(expanded(p)),tape);
-  return {...p,key,raw,tape,changes,anchor:command,trial,extra,hit,who:hit?'lamp':null,
+  return {...p,key,raw,tape,changes,anchor:command,hit,who:hit?'lamp':null,
     end:hit??end,dawn:!hit,win:!hit&&key!=='chained',options:o};
 }
 export function compareTapes(){

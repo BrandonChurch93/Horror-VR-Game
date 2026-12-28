@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address Vite prints in a WebGL 2 browser. Click to start or press Enter. You begin at the Security office. Fix all three faults and survive until 6 AM. Reaching dawn with an unfinished job leaves the doors chained.
+Open the local address Vite prints in a WebGL 2 browser. Choose **Play on desktop**. You begin at the Security office. Fix all three faults and survive until 6 AM. Reaching dawn with an unfinished job leaves the doors chained.
 
 | Action | Controls |
 | --- | --- |
@@ -50,7 +50,7 @@ Other hiding places use the **side grip** too. Pull a door toward you to enter a
 
 Start at `/?mode=live&tier=quest&seed=19&xrlight=right` and choose **Enter VR** before pulling a trigger. Reload the page for each new attempt. This is a different night from the pipe alarm. The Armour hall alarm flashes, and catches include flickering light.
 
-Use the tablet clock as a guide, not a guarantee. The times come from [one controller replay](kit/mail/lead-1058-vigil.md), not a person wearing a headset. Leave the flashlight in your right hand. Tap X to raise or lower the tablet and Y to advance a camera. Lower it before reaching for a handle. Full left-stick tilt walks, half tilt sneaks. Click the left stick while moving to sprint and centre it to stop sprinting. Turn with the right stick.
+Use the tablet clock as a guide, not a guarantee. The times come from [one controller replay](archive/2026-12-28/kit/mail/lead-1058-vigil.md), not a person wearing a headset. Leave the flashlight in your right hand. Tap X to raise or lower the tablet and Y to advance a camera. Lower it before reaching for a handle. Full left-stick tilt walks, half tilt sneaks. Click the left stick while moving to sprint and centre it to stop sprinting. Turn with the right stick.
 
 1. **Midnight · Sculpture court.** Run west from the Security office into the court. Stop just short of the mop bucket near the wet-floor sign. The Workshop alarm comes in at 12:15. Around 1:04, knock the bucket and run straight for the sheeted scaffold on the west side. Don't turn back to watch the Listener. Grip the edge with your left hand and slide it 20 cm left.
 2. **1:13 · Leave for the Workshop.** Grip the inside edge and slide it 15 cm left. Switch the flashlight back on with the right trigger. Walk east, then north into the Armour hall. At the mounted knight, slow to a sneak. Take the Service corridor east to the Workshop. Press Reset with your left index finger for three seconds, until the instruction changes. Grip the dial and turn your wrist a quarter turn counterclockwise over two seconds. Look for the green light.
@@ -73,4 +73,4 @@ npm run nav -- --rebuild
 npm run balance
 ```
 
-See the [build plan](MASTER-BUILD-PLAN.md), [current progress](kit/PROGRESS.md), [replay instructions](FLOWS.md) and [builder rules](AGENTS.md). Do not commit `data/dist.u16`.
+See [current progress](kit/PROGRESS.md), [build order](kit/08-BUILD-ORDER.md) and [Brandon’s decisions](AGENTS.md). The [earlier build plan](archive/2026-12-28/MASTER-BUILD-PLAN.md) and [replay notes](archive/2026-12-28/FLOWS.md) are historical.
