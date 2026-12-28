@@ -284,3 +284,104 @@ a3a8d588bc76a391769faf17333daec57733f9b8fcff985cd11c9528e3ca441a  1798 RGB
 MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) remains the latest video. Its original and reconstructed sharing copy again matched on the video payload and 780 packets, 960×540, 30 fps, 26 s, silent. Flashing lights at 13–14.5 s. No new encode.
 
 R809: [Two-pursuer sprint, trolley and handoff](kit/PROGRESS.md#session-log).
+
+## R809
+
+Dec 28, 8:30:38 AM MT. Phase 5, “Between two”, seed 425. MEASURED: a change of pace over the last two forward stick samples, not taking the trolley sheet, separated a search from a catch. On the sprint, the player could look back at the Listener and turn forward into the Lamplighter without slowing down. This is a controller and geometry test. No changes to play, lighting, enemies or catch timing.
+
+### The sprint
+
+MEASURED: the [replay](tools/crossfire-run.mjs) starts at the title, drives the installed VR input path and compares each body step and each rules update against the unsplit controls. Times are elapsed night seconds, not the tablet clock. The rules run every 15 body steps at 60 steps/s. A hit on a rules update first appears on the next body step.
+
+| Visit | Start moving at D11 | Listener hunts | Lamplighter hunts | Guard between both, rule samples | Catch | Body step |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| west, light on | 279 | 280.5 | 281.75 | 13 | Lamplighter 284.75 | 17086 |
+| late, light on | 281 | 281.25 | 282.75 | 11 | Listener 285.25 | 17116 |
+| dark, light off | 279 | 280.5 | 285.25 | 3 | Lamplighter 285.75 | 17146 |
+| shoulder, light on | 279 | 280.5 | 281.75 | 13 | Lamplighter 284.75 | 17086 |
+
+MEASURED: shoulder uses recorded head poses, not a camera cut. Steps 16851–17031 cover 12 m at a run. The head turns 150° and dips 8°, holds from 16923 to 16959 (0.6 s), then returns. Left-stick direction compensates for the turn. The ordinary west and shoulder visits have the same ending, not identical footsteps.
+
+MEASURED: the [earlier route](kit/mail/lead-1094-look-back.md) listed a later shoulder catch. The optional sight comparison loads the [pre-R672 simulation](tools/lib/chiller-id.mjs) from Git only for a separate observer, verifies both source hashes and checks the same guard steps and rule inputs through the earlier catch. At 281.75 s on shoulder, the test from the old map positions missed the beam; the test at the moving positions found it. The Lamplighter started hunting at 282.5 s in the old rules versus 281.75 s now, and caught the guard at 285 s versus 284.75 s. West's hunt changed from 281.5 to 281.75, late's from 283.25 to 282.75. Neither of those catches changed. Dark matched throughout.
+
+### The last footfall at H9
+
+MEASURED: four leaves on 16579, five on 16580. Grips land at 16844 and 16845. Both enter on 16846, become hidden on 16921 and first display the hidden view on 16930 and 16931 respectively. The open-hand controls keep the reach and remove only the grip. All ten approaches start a Listener hunt at 279.5 s.
+
+| Visit and its open-hand control | Pace sampled at 279.75 s | Last step heard | Distance to H9 at entry check | Result on both controls |
+| --- | --- | ---: | ---: | --- |
+| four | still | 279.5 s | 2.61 m | Search 282.25, give up 292.25 |
+| five | walk | 279.75 s | 2.11 m | Caught 282.25, step 16936 |
+| hush (walk, walk, sneak) | sneak | 279.5 s | 2.61 m | Search 282.25, give up 292.25 |
+| heel (walk, sneak, walk) | walk | 279.75 s | 2.11 m | Caught 282.25, step 16936 |
+| soft (three sneak samples) | sneak | 279.5 s | 2.61 m | Search 282.25, give up 292.25 |
+
+MEASURED: hush and heel exchange full and half forward tilt at 16770–16771. The rest of the input tape, the endpoint and the distance used for hearing match. At 279.75 s the path between moving positions is 7.864192591480207 m, not the 8.87 m between nodes. This falls outside the 2.5 m sneak radius but inside the 9 m walk radius. Earlier walking in the same rules interval would mask a quiet step, so the [checker](tools/crossfire-check.mjs) reconstructs the loudest pace of all 15 steps per update.
+
+MEASURED: entering cover makes a separate 2.5 m sound at the H9 node at 282 s. On heel and five the Listener hears it and knows the hiding place. With no grip it still catches the stationary guard outside cover on the last update of its 2.5 s memory. On hush, four and soft the last sound it heard is already 2.75 s old at contact time. Those runs survive through the last check at 309.75 s, not a full night. The isolated stick pulses test the rule, not a recommended move for players.
+
+### Where the pursuers appear
+
+MEASURED: [stereo depth](tools/crossfire-depth.mjs) at 100 displays across eight visits, 640 × 640 per eye, 63 mm eye separation, 1,844 ray checks. Counts are left/right samples of the head only, after opaque geometry, the clear part of the hiding opening and its inner grip. A jaw, ear or bulb is not a head sample. The test compares the complete opaque scene to the separately measured layers. It checks all vertices against the view planes before calling a whole model out of view.
+
+- Shoulder: Listener 240/237 at 16959, Lamplighter 77/76 at 17031 and 7,193/7,258 on the final running step 17085. At contact the Lamplighter has 11,570/11,689. The player's head turned; neither pursuer was repositioned.
+- Hush: Listener 951/879 at 17041, 181/94 at 17101, against the left edge both times. The open-hand control has no Listener head samples at either step. The same outcome does not give the same view.
+- Heel: at contact the hiding overlay is off. The whole Listener is beyond the left, lower and near planes in both eyes. Neither eye has a projection through +6. At +7 the body reaches both but the head only the left (2,651/0). At +8 the head reaches both (23,873/15,311), cropped by the edges. At +18 it has 104,189/104,416. Without the grip the head already has 33,316/38,726 at +6.
+- Late: the Lamplighter in front has 64/62 at contact, but the Listener making the catch has 0/0 until +9 (4,991/3,913). Dark: the Lamplighter has 0/0 at contact and first reaches both at +6 (12,883/734).
+
+UNKNOWN: recognition, contrast in museum lighting, the effect of the fade, headset comfort and physical Quest timing. These are inspection colours on posed stand-ins, not claims about lit frames. Do not turn the player's head or alter detection to disguise the gap between the catch and the first two-eye view.
+
+### Replaying the comparison
+
+Run from the repo root, one process at a time. Use the same asset set and Node 20.20.2. The sight check requires Git history. Numeric marks are body steps, `c0` is contact and `cN` is N steps after it. Bash expands the ranges.
+
+```sh
+set -e
+js() { node --max-old-space-size=3900 "$@"; }
+js tools/crossfire-check.mjs
+js tools/crossfire-check.mjs --sight
+depth() { js tools/crossfire-depth.mjs "$@"; }
+depth heel 16845 16935 c{0..12} c18 c84
+depth west 16959 17031 17071 17080 17085 c0 c18
+depth dark 16959 17031 17085 17131 17140 17145 c{0..12} c18
+depth late 16959 17031 17085 17101 17110 17115 c{0..12} c18
+depth shoulder 16851 16923 16951 16959 17031 17071 17085 c0 c18 c84
+depth hush 16845 16931 16935 16936 16948 16961 16981 17011 17041 17101 17206 17251 17536 18600
+depth heel-open 16845 16935 c0 c6 c7 c8 c9 c18
+depth hush-open 16935 16936 17041 17101
+js tools/crossfire-views.mjs check out/work/crossfire566
+```
+
+For [pictures 1799–1801](kit/PROGRESS.md#latest-pictures), use [write](tools/crossfire-views.mjs) instead of check only for a new directory directly under `out/work`. MEASURED: three rows per picture, both eyes uncropped. Sharing changed the JPG byte hashes. A fresh replay against the delivered files matched every decoded RGB byte.
+
+### Job 656 receipts
+
+MEASURED: both runs of the full checker matched. Per run: 14 different controller tapes, 247,778 body steps on the first nights, 16,526 rules callbacks, 380 hearing checks, eight catches with reports and restarts. Each catch was followed through its 180 display steps, the title and the first 15 body steps on seed 426. The other six visits ended before dawn. No performance or visual pass inferred.
+
+MEASURED: 53 serial starts from 08:05:58 to 08:30:40 MT through the status tick, 652 monitor seconds, 50 zero exits, lowest sampled free 2,120,552 KiB. No overrun. Stop at twice the estimate or the 2,101,248 KiB reserve. The first 53 monitor lines in start order, each ending in LF, have SHA-256 `5347ef7c1fa63fab7418aa180afbc6e203f1e03c06c062c16837bb34ca801f78`.
+
+- Thirty one-minute estimates, 96 s total, including the historical sight check (12 s), syntax, normal sync, Preview 06 and clock checks.
+- Seventeen two-minute estimates, 264 s total, including heel's contact series (24 s) and picture write (28 s). Exclude two early rehearsals (14, 10 s): incorrect assumptions about aiming at H9. The corrected check reads the installed angle in degrees.
+- Six three-minute estimates, 292 s total. Exclude the first grid (54 s): survivors had extra display marks after the other visit ended. Compare displays through shared contact and unsplit inputs to their end. The two good grids took 54 and 52 s, the sprint and cover depth sets 56 and 48 s and the picture replay 28 s.
+
+MEASURED: SHA-256 receipts. For each stdout group keep only lines beginning with the listed labels and a space, including the final LF, in command order. Pair and Depth cover the eight depth commands only, not picture repeats.
+
+```text
+b6c093addc66bd017d604fe967e35dac87b427b920b574a3fe3e6e23c8904da6  tools/crossfire-run.mjs
+f746bfe272856fc7f91a4e76dff377ea0cc6f6a13130f51d0e1dd1c820563287  tools/crossfire-check.mjs
+8b2cc807b51645cc2674afe13f9853c8cf31223a08d0105766775f4681c1acfb  tools/crossfire-depth.mjs
+a2776b5832163aa1fc1edd8899a32c795ca0618f0aa5c887bc60f8e43a2d87de  tools/crossfire-views.mjs
+fe4b329e58a7bf99f12668ffa153744a74b0fccf79fc500e0a9b713e2df057e3  Visit and Paired, one full run
+62f70fbc8338d2f502c37b52c057f73e46b34fa935b238b948ba33052e12dbed  ordered result stamps, Paired
+d9948e834af894a89616e722a4525f49d8206bb74d022641caaa91af41efd105  ordered control hashes, Paired
+caaec2fb8b782c9c3bb51816698cf895a13095bc44a0c0c5b915a1f1391eadf1  sight records, Sight
+5302265ab1bf71c28ddee9fbcb7f7a2f95ca7a9625f72a24b736249fb2527188  Pair stdout
+27202d5e74664e0578ce7fc4cc55a730b519d60e297b4d444bad5523f14ded51  Depth stdout
+80eb22adde0e71379a8b87e08012143b15e0c6f140e7ba70642b3b0596961b78  1799 RGB
+b97aa4225bf5bd5e1c7cdbf59937568edae3ce921215f57e0367e631b1ad07ec  1800 RGB
+aa87021bfec52492354868fce19b1ee9911f3eaf8206433e8a1a87e13e77f1c0  1801 RGB
+```
+
+MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) remains unchanged, silent, 780 frames, 960 × 540 at 30 fps, 26 s. Flashing lights at 13–14.5 s. No new film render.
+
+R810: [H9 exit, tablet timing and the Plant room breaker](kit/PROGRESS.md#session-log). Use the original early prefix through 18600, not the last-footfall variants.
