@@ -22,11 +22,14 @@ const vec=(...p)=>new T.Vector3(...p),point=o=>[o.x,o.y,o.z];
 const clean=o=>JSON.parse(JSON.stringify(o));
 // R764 selects the two rooms either side of the office threshold.
 // Keep the original order (including the two fire leaves) for N7.
-export async function prepare(code='N7',sightline=false,{workshop:through=false,rest:toStall=false}={}){
+export async function prepare(code='N7',sightline=false,{workshop:through=false,rest:toStall=false,staged=false}={}){
   assert(['N7','N29'].includes(code));
   assert(!sightline||code==='N29');
   assert(!(through||toStall)||sightline);
-  const hands=await gloves();
+  // R788: stage() has already verified both GLBs. Do not ask the
+  // cold-load test for a second pair of network requests in one process.
+  const hands=staged?await (await import('../../src/world/hands.js')).loadHands():await gloves();
+  if(staged)assert(toStall&&hands.left.mesh.isSkinnedMesh&&hands.right.mesh.isSkinnedMesh);
   const api=Object.assign({},...await Promise.all(['world/props','world/copies','world/rooms',
     'game/things','creatures/standins','xr/way','xr/hide','xr/fix','xr/hands'].map(p=>import('../../src/'+p+'.js'))));
   const all=json('data/props.json'),{torch,clatter,leaf}=all;

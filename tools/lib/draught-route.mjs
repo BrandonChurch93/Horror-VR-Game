@@ -28,7 +28,7 @@ function place(p,grip,rot){
 export function escape(hand,[pace,at,range,back='walk',delay=0,pull=200]){
   assert(['left','right'].includes(hand)&&paces.includes(pace)&&paces.includes(back));
   assert([899,901].includes(range)&&Number.isSafeInteger(at)&&at>1500);
-  assert([199,200].includes(pull)&&Number.isSafeInteger(delay)&&delay>=0&&delay<=3*hz);
+  assert([199,200,201].includes(pull)&&Number.isSafeInteger(delay)&&delay>=0&&delay<=3*hz);
   const rows=crossing('brush',hand).rows.slice(0,6),base=rows[3],eye=base.head[1],side=hand==='left'?1:-1;
   const marks={},path=[];
   let k=rows.slice(2).reduce((n,r)=>n+r.n,0),x=map.start.x,z=map.start.y,angle=0,pitch=0;

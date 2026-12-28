@@ -98,11 +98,12 @@ function measure(session,b){
 function escapeResult(r,p,ear,arm,distances){
   const {marks:m,pull,back}=p;
   const loss=ear.hunt===null||pull===199?null:ear.first==='return'?3330:back==='run'&&ear.hunt===3165?3300:3315;
-  const got=m.pull<(loss??m.end),use=got&&pull===200;
+  const got=m.pull<(loss??m.end),use=got&&pull>=200;
   const enter=use?Math.ceil(m.pull/per)*per:null,hide=use&&!loss?enter+5*per:null;
   eq(r.uses,use?[m.pull]:[]);
   eq([r.grabs,r.throws,r.holding,r.landings],[[],[],-1,[]]);
-  eq(arm,got?[[m.grab,0,0],[m.pull-1,199,0],[m.pull,pull,Number(use)]]:[]);
+  // The hand can continue past the physical stop. The handle cannot.
+  eq(arm,got?[[m.grab,0,0],[m.pull-1,199,0],[m.pull,Math.min(200,pull),Number(use)]]:[]);
   eq(r.changes,[...(enter?[[enter+1,'entering']]:[]),...(hide?[[hide+1,'hidden']]:[])]);
   eq(tally(r,'hide').map(([k,a])=>[k,a.hide]),hide?[[hide,stall.code]]:[]);
   eq(sounds(r,'in hiding').map(([k,a])=>[k,a.spot,a.noisy]),hide?[[hide,stall.code,false]]:[]);
@@ -156,7 +157,9 @@ export async function replay(pool,hand,job,observe,mount){
       if([m.grab,m.pull-1,m.pull].includes(k)){
         const {cur:c,pulses}=way.state();
         eq([c.code,c.mode,c.open,c.given,c.held,c.way,c.rest,c.need],[stall.code,'in',true,true,true,[0,0,-1],grip,.2]);
-        eq(b.hand.map(mm),[36705,1015,38407-mm(c.d)]);
+        const handTravel=k===m.pull?p.pull:k===m.grab?0:199;
+        eq(b.hand.map(mm),[36705,1015,38407-handTravel]);
+        eq(mm(c.d),Math.min(handTravel,mm(c.need)));
         arm.push([k,mm(c.d),pulses]);
       }
       observe?.(q,p);
