@@ -133,3 +133,76 @@ MEASURED: 48 serial starts from 05:55:01 through the tick ending 06:30:03 MT. Th
 ```
 
 R807: [Next check and safeguards](kit/PROGRESS.md#session-log).
+
+## R807
+
+Dec 28 · Can the guard put the office mugs down quietly and take them again?
+
+MEASURED: In the playable code, the low grip puts the bottom mug 10 mm into the shelf. Opening the hand sends the stack through the oak. In this isolated trial, setting the mugs down on the wood leaves them intact, with no landing event. The guard can take them again, lift them and drop them on the board or past its edge. The open hand and flashlight still cross the stack. **Not installed.**
+
+### Reproduce the test
+
+Run from the repository root, one process at a time. The [shelf experiment](tools/mug-rest.mjs) checks the source hashes before loading separate in-memory versions of the body, hands and prop drawing. It does not include the R806 report change. The original game is the control.
+
+```sh
+node --max-old-space-size=3900 tools/mug-shelf.mjs
+node --max-old-space-size=3900 tools/mug-rest.mjs
+for hand in left right; do
+  for ending in keep short cast; do
+    for drop in board edge; do
+      node --max-old-space-size=3900 tools/mug-timber.mjs "$hand" "$ending" "$drop" || exit 1
+    done
+  done
+done
+```
+
+The [controller replay](tools/mug-retake.mjs) starts at the title. The hand argument is the initial working hand; Settings swaps the flashlight side before Night 2. The R806 `both` inputs are unchanged through Night 2 step 281. After the low release, lift the empty glove 260 mm, wait and return. Try the flashlight grip at 360, open it, close the working grip at 362, lift and carry. The two drop paths agree through 387. Release at 424 and try a fresh squeeze at 485. No rig placement, altered reach, moved shelf or injected outcome.
+
+MEASURED: Six original input prefixes, twelve distinct continuations, 487 Night 2 packets each including Start. Grid SHA-256 `d72eec1de89aae347395bdce6175518b9156dfd5152d5457fdb5bc6176cba85b`: hash the array of `[hand, ending, drop, p.work, p.stop, p.prefix, p.controls]` in the loop order above using `p = extend(hand, ending, drop)` and `hash` from [listener-walk](tools/lib/listener-walk.mjs). The original [shelf trace](#shelf-contact-on-the-next-night) repeated.
+
+### What changed on the shelf
+
+The trial requires the full 55 mm radius foot inside the top of the office shelf. A zero-speed release already supported by the wood is a placement, not a throw. For a falling stack the trial tests the point where the descending segment reaches the top, and draws the broken copy at the impact height. The rule is limited to N31. A separate [mesh check](tools/mug-timber.mjs) tests the 40 mm board, inset 0.01 mm, against 784 intact or 504 broken triangles. Upward rays check the actual `office_wood` mesh. The observer reads the skinned hands and instanced flashlight as well as the stack.
+
+| Night 2 step | Game | Trial |
+| --- | --- | --- |
+| 212, working grip at 1.19 m | Base at 0.89 m | Base at 0.90 m |
+| 221, stationary release | Falls through the board | Stays intact and available where placed |
+| 246 and 255 | Breaks on the floor, then one landing cue | No break or cue |
+| 360 and 362 | No stack left to take | Flashlight grip does nothing; working grip takes it |
+| 423 and 424 | Already broken | Base at 1.13 m, then released at zero speed |
+| 436 and 450, over the board | No second impact | Breaks on the board, then one landing cue |
+| 452 and 465, past the edge | No second impact | Breaks on the floor, then one landing cue |
+| 485 | No pickup | No pickup after either break |
+
+MEASURED: In the pictured left → right replay, the wood intersects the game stack on 212–235. In the trial there is no intersection at the 278 sampled poses from 209 to 486. The foot is supported through 365. The open right glove intersects the mugs on 353–361, before the second squeeze. Its minimum measured vertical clearance while holding is 0.05 mm. The left glove on the light intersects the stack on 212–393 over the board and 212–399 past the edge. The flashlight itself intersects on 212–395 in both. A supported stack is not a clean two-hand interaction.
+
+MEASURED: [Pictures 1793–1795](kit/PROGRESS.md#latest-pictures) show the left `keep` comparison under inspection lighting. Hands omitted in 1793 and 1795 to show contact; both hands and the light included in 1794. The red cutaway marks material below the shelf top, not only the material inside the wood. The last row of 1795 follows the two landing heights with separate cameras. To recreate, use `node --max-old-space-size=3900 tools/mug-rest-views.mjs write out/work/rest564` only if that directory does not exist. Replace `write` with `check` to replay and compare the decoded pixels of a retained set.
+
+UNKNOWN: partial overhangs, side impacts, crossings between samples, other props, museum-lit views and physical headset handling. Landing cues are events in the simulation, not an audio recording.
+
+### Job 654 receipts
+
+MEASURED: 54 serial starts from 06:36:24 to 07:08:10 MT through the clock tick. The monitor counted 1,572 awake seconds, 49 zero exits and [five exclusions](kit/PROGRESS.md#failed-qa-items). Lowest sampled free: 2,122,536 KiB. SHA-256 of the first 54 monitor lines in start order, each ending in LF: `788bc26baa76cc8340727dc6e4a434de6e1b5dbbbb175a6f18b0492c57cae537`. Stop at twice the estimate or the 2,101,248 KiB reserve. The replays are build tests, not quality rounds.
+
+- One minute each for the R806 shelf control (40 s), the 40 footprint checks (6 s), the input grid (28 s), labels (6 s) and short checks. Two minutes each for prior receipts, journal and first pair drafts.
+- Three minutes per game/trial pair. The twelve completed mesh checks, timberA through timberL, ran for 70, 72, 74, 72, 72, 76, 74, 72, 74, 70, 72 and 74 s. Both versions retained the original Night 1 outcomes: keep, Listener catch at 41896; short, catch at 42376; cast, dawn at 43186. The two throws left at 41805, hit the floor at 41860 and registered at 41865.
+- Four minutes per picture job. Exclude the first 150 s draft. The corrected write took 162 s and the fresh replay check 160 s. The two pictured pairs are repeats, not two more cases. The retained JPGs differ from the freshly encoded bytes but all three decoded RGB buffers match. After the tick, an independent 26 s check of the input grid reproduced the six prefixes and twelve controls. Each pair of drops first differs at 388.
+
+MEASURED: SHA-256 of the four new scripts, the pictured comparisons from the replay, and the decoded RGB of the [attached JPGs](kit/PROGRESS.md#latest-pictures):
+
+```text
+94b8e261dfdfa302fdf32a19401359f79ff8323fad58a11ad814bbb8ebcacd87  tools/mug-rest.mjs
+67a14f83f0f3a48ad88315af4d4f4b55474acbe8026fbe4153e53bd7e69fa068  tools/mug-retake.mjs
+0b9de7f6086a0e69c6b9cb57658c6b4a204d22c195d6606f6f8e17d1c41e4034  tools/mug-timber.mjs
+bd9d8894b5d7894a716c565a20e54a817acfc1e888b2c5aa986ba47cf06ba6d7  tools/mug-rest-views.mjs
+cd0f9353ef298ded22b6b4cfcc1710397d38735261579e02ae7e820f721d4c73  left keep board
+f5e0c98df59bf877e53f95d20c2ad0156c34fef676a34da3c34e771a28725619  left keep edge
+3d8d40547ee968e7a0868bb54d867b69de2292fcdcb7681b07c0fcab9b8da704  1793 RGB
+317380873123460919855e25554de180ed52249a9bb20c434046d410417fd997  1794 RGB
+20624a57cfff646610d4ba8b1ba2cc3e4b083ec07ee9f11565a14a5983fb9df4  1795 RGB
+```
+
+MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) is still the latest clip. No new encode. The two local paths are hard links to the 12,175,698-byte original. The retained sharing copy reconstructed in memory from `out/work/preview467.json` was 12,188,553 bytes, SHA-256 `51c7bbdcf1ef4f3e32a55e97700c419c0ea32e9a77fea10335bcb9b29e2e9453`. Matching video payload and packets, 780 frames, 960×540, 30 fps, 26 s, no audio. Flashing lights at 13–14.5 s.
+
+R808: [Next check and safeguards](kit/PROGRESS.md#session-log).
