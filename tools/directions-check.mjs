@@ -22,16 +22,31 @@ night.jobs.push({ code: 'J4', brokeAt: 26, fixedAt: -1 });
 assert.equal(route().next, 'Lobby');
 assert.equal(route().turn, 'Behind you');
 assert.match(dispatch(session, body, route(), 'Tab'), /Burst pipe in Storage.*Behind you: Lobby/);
+const notice = () => dispatch(session, body, route(), 'X');
+for (const [key, value] of [['tablet', true], ['phase', 'hidden'], ['prompt', 'Grip to hide']]) {
+  const before = body[key];
+  body[key] = value;
+  assert.equal(notice(), '');
+  body[key] = before;
+}
 body.yaw *= -1;
 assert.equal(route().turn, 'Ahead');
 body.x = 17.5; // the other exit, not the one the sign recommended
 assert.equal(route().next, 'Armour hall');
 night.jobs.push({ code: 'J11', brokeAt: 28, fixedAt: -1 });
 assert.equal(route().code, 'J4');
+assert.match(notice(), /Cameras in Security office.*X for alarms/);
 night.jobs[0].fixedAt = 28;
 assert.equal(route().code, 'J11');
+assert.match(notice(), /Repair complete.*1 of 3 fixed/);
 night.jobs[1].fixedAt = 28;
 assert.equal(route().door, undefined);
+assert.match(notice(), /Repair complete.*2 of 3 fixed/);
+night.t = 32;
+assert.equal(notice(), '');
+night.jobs.push({ code: 'J1', brokeAt: 32, fixedAt: 34 });
+night.t = 34;
+assert.match(notice(), /All faults fixed.*Survive until 6 AM/);
 night.jobs.length = 0;
 assert.equal(route().code, undefined);
 

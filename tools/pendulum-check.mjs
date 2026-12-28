@@ -95,7 +95,12 @@ function clocks(p,r,{hit}){
     if(!n&&!steps.has(k))continue; // the first refresh can precede the first step
     const [,asked,prog,fixed,,touch]=steps.get(k),rack=code==='J11';
     eq([pressed,use,target],[touch,asked,prog/(rack?8:4)]);
-    if(fixed>=0)eq([turn,colour,prompt],[-1,'#30d060',null]);
+    if(fixed>=0){
+      // Both panel windows end during the four-second confirmation. The
+      // hold instruction must give way to the correct count or dawn goal.
+      const done=rack?'All faults fixed | Survive until 6 AM':'Repair complete | 2 of 3 fixed';
+      eq([turn,colour,prompt],[-1,'#30d060',done],p.key+' '+code+' at '+k);
+    }
     else if(!rack&&k>=25140&&k<=25512){
       const end=4-prog;
       eq(prompt,'Hold the ringed key: '+(turn+1)+' of 4 ('+end.toFixed(1)+' s)');
