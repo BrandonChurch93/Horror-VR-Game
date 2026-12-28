@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FAULT } from './directions.js';
 
 // The tablet: held up in front of the eyes, it shows one of the nine cameras, the clock and tonight's job sheet.
 // Stand-in: a dark slab with a picture. The camera's picture is drawn into a small target a few times a second.
@@ -122,11 +123,33 @@ export function buildTablet({ map, rules, renderer, camera }) {
     s.t.needsUpdate = true;
   }
 
-  // R429 (lead mail 836 of Dec 17, 2026): the short name of each thing that can break, as the tablet's list writes it beside its
-  // room. The map's own sentence (`what`) was too long for the strip with one broken and lost the second and third with three.
-  // A code with no name here is written with the map's sentence.
-  const NAMES = { J1: 'Breaker', J2: 'Phone', J3: 'Climate alarm', J4: 'Burst pipe', J5: 'Roller door', J6: 'Motion sensor', J7: 'Open case', J8: 'Window', J9: 'PA', J10: 'Fire panel', J11: 'Cameras', J12: 'Tap' };
-  const ROWS = 4;                                          // rows of the strip: the clock and camera, and one for each of the three the rules break in a night
+  // Left: the feed and three independent alarm rows. Right: the guard's
+  // own location and next turn, never the direction the camera is facing.
+  const ROWS = 4;
+  function writeStrip(lines, route, fixed, total) {
+    const right = [route.here ? 'You: ' + route.here : 'Security', ...(route.next
+      ? [route.turn.toUpperCase(), route.next]
+      : [fixed + ' of ' + total + ' fixed', 'Survive until 6 AM'])];
+    const key = [...lines, ...right].join('\n');
+    if (strip.text === key) return;
+    strip.text = key; strip.lines = lines; strip.directions = right;
+    const g = strip.g, amber = '#ffca76', pale = '#ddf6e1';
+    g.fillStyle = '#020805'; g.fillRect(0, 0, 1024, 128);
+    g.fillStyle = route.next ? '#24190c' : '#0a1813'; g.fillRect(577, 0, 447, 128);
+    g.fillStyle = route.next ? amber : '#63816b'; g.fillRect(574, 4, 3, 120);
+    g.textBaseline = 'middle';
+    g.font = 'bold 30px ui-monospace, Menlo, Consolas, monospace';
+    lines.forEach((line, i) => {
+      g.fillStyle = i === 1 && route.next ? amber : pale;
+      g.fillText(line, 12, 17 + i * 32, 548);
+    });
+    for (const [i, line] of right.entries()) {
+      g.font = 'bold ' + [30, 30, 40][i] + 'px system-ui, sans-serif';
+      g.fillStyle = i && route.next ? amber : pale;
+      g.fillText(line, 596, [18, 58, 100][i], 412);
+    }
+    strip.t.needsUpdate = true;
+  }
 
   // What a camera can see into (kit/REQUESTS.md R15): on the plan, a straight line from the camera passes from one room to the next
   // only through a door or an arch. Furniture is not counted (the cameras hang above it) and neither is a door's height, so the
@@ -166,7 +189,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // drawn through is, in degrees across the picture, read back from the lens itself (the map's cam_fov)
   const cost = { drawn: 0, calls: 0, triangles: 0, across: 0 };
   // One body step. on: the tablet is held up; cam: which camera; session: the night
-  function step({ on, cam, session }) {
+  function step({ on, cam, session, route = {} }) {
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
     group.visible = up > 0;
     group.position.set(0, -LOW - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
@@ -175,15 +198,11 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const night = session.night, F = night.F, c = map.cams[cam];
     const left = night.jobs.filter((j) => j.fixedAt < 0), mine = (j) => session.body.jobs.find((q) => q.code === j.code);
     const sheet = left.length ? 'Broken: ' + left.map((j) => `${mine(j).what} (${session.roomName(mine(j))})`).join('; ') : night.jobs.length ? 'Nothing broken right now.' : 'Nothing broken yet.';
-    // R429: the strip has ROWS rows of the same print as before. The first is the clock and the camera; under it each thing that
-    // is broken has a row of its own, in the order they broke: its short name (NAMES) and its room. One that is mended leaves its
-    // row and those under it move up one; none changes its words. More broken than there are rows (a test's night only: the
-    // rules break three): the last row says how many more. `sheet` is still the whole sentence of each, for tests.
-    const names = left.map((j) => `${NAMES[j.code] ?? mine(j).what} (${session.roomName(mine(j))})`), fit = names.length > ROWS - 1 ? ROWS - 2 : names.length;
-    const list = !names.length ? [sheet] : names.slice(0, fit).map((n, i) => (i ? '        ' : 'Broken: ') + n);
-    if (names.length > fit) list.push(`        and ${names.length - fit} more`);
-    write(strip, [`${session.clock}    Camera ${cam + 1} of ${map.cams.length}: ${c.name}`, ...list], 30, undefined, ROWS);
-    said = { clock: session.clock, camera: cam + 1, cameras: map.cams.length, name: c.name, sheet, lines: strip.lines, noPicture: null,
+    const names = left.map((j) => `${FAULT[j.code] ?? mine(j).what} (${session.roomName(mine(j))})`), fit = names.length > ROWS - 1 ? ROWS - 2 : names.length;
+    const list = !names.length ? [sheet] : names.slice(0, fit);
+    if (names.length > fit) list.push(`and ${names.length - fit} more`);
+    writeStrip([`${session.clock}  CAM ${cam + 1}  ${c.name}`, ...list], route, night.jobs.length - left.length, session.cfg?.jobs.count ?? rules.jobs.count);
+    said = { clock: session.clock, camera: cam + 1, cameras: map.cams.length, name: c.name, sheet, lines: strip.lines, directions: strip.directions, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
     const dead = F.nocam ? ['No picture.', 'The camera server is down.'] : F.haze ? ['No picture.', 'The cameras see only haze.'] : null;
     blank.visible = !!dead; screen.visible = !dead;

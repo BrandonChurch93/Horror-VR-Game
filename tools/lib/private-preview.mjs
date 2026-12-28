@@ -46,9 +46,28 @@ assert(entryText.includes(rev) && entryText.includes('Drag with the left mouse b
 for(const f of files(out).filter(name=>/\.(js|html)$/.test(name))){
   assert(!/localStorage|sessionStorage|indexedDB|pointerlock|fullscreen/i.test(read(join(out,f))), 'Unsupported host API: '+f);
 }
-const table = {};
+const table = {}, batches = new Map();
 let raw = 0, sent = 0;
 mkdirSync(join(out,'packs'),{ recursive:true });
+// Batch files used together, not every tier's assets. Keep the large scans
+// and lightmaps independent. Every member is compressed on its own, so the
+// browser need not decode a second model to get at the one it asked for.
+function batchFor(name) {
+  if (name.endsWith('.u8')) return 'grids';
+  if (name.startsWith('props/')) return 'props';
+  if (name.startsWith('hands/')) return 'hands';
+  if (name.startsWith('light/statues/')) return 'light casts';
+  if (/^rooms\/.*\.glb$/.test(name)) return 'rooms';
+  if (/_air\d*\.exr$/.test(name)) return 'air';
+  return name;
+}
+function flush(batch) {
+  const pack = JSON.stringify(batch.members.map(m=>m.data));
+  const file = 'packs/'+hash(pack)+'.json';
+  writeFileSync(join(out,file),pack);
+  batch.members.forEach(({name,length},i)=>{ table[name] = [file,length,i]; });
+  sent += pack.length;
+}
 for (const name of production) {
   const ext = extname(name);
   if (name === 'index.html' || ['.js','.json','.css'].includes(ext)) continue;
@@ -65,13 +84,20 @@ for (const name of production) {
     assert(readFileSync(dest).equals(bytes), 'Build mismatch: '+name);
     rmSync(dest); // generated duplicate in the preview directory only
   }
-  const pack = JSON.stringify(gzipSync(bytes,{ level:4 }).toString('base64'));
-  assert(gunzipSync(Buffer.from(JSON.parse(pack),'base64')).equals(bytes));
-  const file = 'packs/'+hash(pack)+'.json';
-  writeFileSync(join(out,file),pack);
-  table[name] = [file,bytes.length];
-  raw += bytes.length; sent += pack.length;
+  const data = gzipSync(bytes,{ level:4 }).toString('base64');
+  assert(gunzipSync(Buffer.from(data,'base64')).equals(bytes));
+  const key = batchFor(name);
+  let batch = batches.get(key);
+  if (batch && batch.size + data.length > 1536*1024) {
+    flush(batch);
+    batch = null;
+  }
+  if (!batch) batches.set(key, batch = { members:[], size:0 });
+  batch.members.push({name,length:bytes.length,data});
+  batch.size += data.length;
+  raw += bytes.length;
 }
+for (const batch of batches.values()) flush(batch);
 assert(Object.keys(table).some(k=>k.includes('rooms/sculpture.')) && Object.keys(table).some(k=>k.endsWith('.u8')));
 
 // A real, credited in-game still on the host's loading layer. The live title,
@@ -91,10 +117,16 @@ padding:clamp(24px,6vw,100px);color:#eee8da;background:#050913 linear-gradient(0
 // This function runs in the page, before Vite's module. Match only exact local
 // paths in the pack list. Image tags, scripts and ordinary JSON load normally.
 function transport(manifest, rate) {
+  const packs = new Map();
+  const roomFiles = Object.keys(manifest).filter(n=>/^rooms\/.*\.glb$/.test(n));
+  const received = new Set();
+  let opening = true;
+  const release = () => { opening = false; packs.clear(); };
   // Report an actual startup failure rather than covering it with the still.
   let failed = false;
   const error = () => {
     failed = true;
+    release();
     const text = document.querySelector('#opening p');
     if (text) text.textContent = 'The museum could not load. Refresh this tab in a WebGL 2 browser.';
   };
@@ -105,10 +137,11 @@ function transport(manifest, rate) {
         error();
         return;
       }
-      if (!window.__game?.screen()?.title || window.__game.clock().pictures < 1) {
+      if (!window.__game?.screen()?.phase || window.__game.clock().pictures < 1) {
         requestAnimationFrame(reveal);
         return;
       }
+      release();
       document.getElementById('opening')?.remove();
       removeEventListener('error', error);
     };
@@ -120,17 +153,43 @@ function transport(manifest, rate) {
     setItem: (key,value)=>prefs.set(key,String(value))
   };
   const here = path => new URL(path,document.baseURI).href;
-  const assets = new Map(Object.entries(manifest).map(([name,meta])=>[here(name),meta]));
+  const assets = new Map(Object.entries(manifest).map(([name,meta])=>[here(name),[...meta,name]]));
   const load = window.fetch.bind(window);
+  async function loadPack(name) {
+    const reply = await load(here(name));
+    if (!reply.ok) throw new Error('Museum file '+name+' failed to load ('+reply.status+').');
+    return reply.json();
+  }
+  // A loader can abandon its own request, but not a sibling in the same pack.
+  function member(name, signal) {
+    signal?.throwIfAborted();
+    let job = packs.get(name);
+    if (!job) {
+      job = loadPack(name);
+      packs.set(name,job);
+      const forget = () => { if (packs.get(name) === job) packs.delete(name); };
+      job.then(()=>{ if (!opening) forget(); },forget);
+    }
+    if (!signal) return job;
+    return new Promise((resolve,reject)=>{
+      const cancel = () => reject(signal.reason);
+      signal.addEventListener('abort',cancel,{once:true});
+      job.then(resolve,reject).finally(()=>signal.removeEventListener('abort',cancel));
+    });
+  }
   window.fetch = async (input,init) => {
     const target = input instanceof Request ? input.url : here(input);
     const entry = assets.get(target);
     if (!entry) return load(input,init);
-    const [name,length] = entry;
-    const reply = await load(here(name),{ signal:init?.signal ?? input?.signal });
-    if (!reply.ok) throw new Error('Museum file '+name+' failed to load ('+reply.status+').');
-    const data = await reply.json();
+    const [name,length,index,asset] = entry;
+    const data = (await member(name,init?.signal ?? input?.signal))[index];
     const zipped = Uint8Array.fromBase64 ? Uint8Array.fromBase64(data) : Uint8Array.from(atob(data), c=>c.charCodeAt(0));
+    if (opening && roomFiles.includes(asset)) {
+      received.add(asset);
+      const status = document.querySelector('#opening p');
+      if (status) status.textContent = received.size === roomFiles.length
+        ? 'Preparing lights and cameras…' : 'Loading rooms · '+received.size+' of '+roomFiles.length;
+    }
     const decoded = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
     return new Response(decoded,{headers:{'Content-Type':'application/octet-stream','Content-Length':String(length)}});
   };
@@ -139,7 +198,8 @@ function transport(manifest, rate) {
     const g = window.__game, n = g?.night?.(), screen = g?.screen?.();
     return JSON.stringify({ phase:screen?.phase ?? 'loading', clock:n?.clock, step:n?.step,
       coordinates:'Metres, +x east, +z south. Camera indices start at 0.', player:n?.player,
-      prompt:screen?.prompt, faults:n?.faults, result:n?.result });
+      prompt:screen?.prompt, said:screen?.said, route:screen?.route,
+      tabletWords:screen?.tablet ? screen.tabletWords : null, faults:n?.faults, result:n?.result });
   };
   // Wait on the game's fixed steps rather than asking the browser to sleep.
   // Do not alter the simulation clock or the renderer for an interactive tab.
@@ -161,4 +221,5 @@ writeFileSync(html,read(html)
   .replace('<html lang="en">','<html lang="en" data-controls="committed">')
   .replace('<head>','<head>\n<script src="./'+wrapper+'"></script>')
   .replace('<body>', '<body>\n'+mount));
-console.log(JSON.stringify({rev,out,controls:'committed',input:'drag only',packedFiles:Object.keys(table).length,raw,encoded:sent,entries:files(out).length}));
+console.log(JSON.stringify({rev,out,controls:'committed',input:'drag only',packedFiles:Object.keys(table).length,
+  packs:files(join(out,'packs')).length,raw,encoded:sent,entries:files(out).length}));

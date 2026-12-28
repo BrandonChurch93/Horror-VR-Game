@@ -1,0 +1,26 @@
+# Main flows
+
+## Clock in
+- Start: open the game in a fresh browser.
+- Steps: open Controls, press Escape, open Settings and change mouse speed. Close Settings and choose Play on desktop.
+- Expect: the title explains the objective. Only Play starts the shift, in the Security office with the flashlight on.
+
+## Check the first alarm
+- Start: a fresh night with seed 666.
+- Steps: raise the tablet with Tab, check Camera 8, lower it and wait for the first fault.
+- Expect: the clock and camera work before the alarm. The burst pipe in Storage is the first job. No advance warning or amber exit before it breaks.
+
+## Find the next door
+- Start: the burst pipe alarm in the Security office.
+- Steps: look back toward the Lobby, check the tablet again, walk through the marked doorway and look toward the Great Hall.
+- Expect: the tablet distinguishes the guard's room from the selected camera. The indicated exit changes from behind to ahead on the turn. Amber moves from the Lobby sign to Great Hall after crossing.
+
+## Enter VR
+- Start: title in a WebXR browser.
+- Steps: choose Enter VR, pull a trigger, then raise and lower the tablet with X (A with the flashlight on the left).
+- Expect: two views, a fresh start, the same room signs and directions as desktop, and the camera controls available above the feed.
+
+## Finish a shift
+- Start: an active night.
+- Steps: hide or try a repair, reach dawn or get caught, then start again at the report.
+- Expect: the report describes the outcome. The next shift begins with no old repair, route or tablet left up.

@@ -1,0 +1,71 @@
+// The guard and the camera being watched can be in different rooms.
+// Read only faults that have already sounded, in the same order as the tablet.
+export const FAULT = {
+  J1: 'Breaker', J2: 'Phone', J3: 'Climate alarm', J4: 'Burst pipe', J5: 'Roller door', J6: 'Motion sensor',
+  J7: 'Open case', J8: 'Window', J9: 'PA', J10: 'Fire panel', J11: 'Cameras', J12: 'Tap',
+};
+
+export function makeDirections(nav, sim, jobs) {
+  const room = (node) => nav.rooms[nav.room[node]];
+  const jobByCode = new Map(jobs.map((job) => [job.code, job]));
+  // Follow the *walkable* path until it crosses a threshold. A straight
+  // bearing to Storage from the office would point through a solid wall.
+  function firstExit(from, job) {
+    const here = room(from);
+    if (!job || here.id === job.room) return null;
+    let n = from;
+    for (let hops = 0; n !== job.node && hops < nav.N; hops++) {
+      const next = sim.nextHop(n, job.node);
+      if (next === n) break;
+      const there = room(next);
+      if (there !== here) {
+        const door = nav.doors.find((d) => (d.a === here.id && d.b === there.id) || (d.b === here.id && d.a === there.id));
+        return door ? { door, there } : null;
+      }
+      n = next;
+    }
+    return null;
+  }
+
+  let lastNode, lastJob, exit;
+  return (b, night) => {
+    const node = sim.nodeAt(b.x, b.z);
+    const from = node < 0 ? night.P.node : node;
+    const here = room(from);
+    const job = jobByCode.get(night.jobs.find((j) => j.fixedAt < 0)?.code);
+    if (lastNode !== from || lastJob !== job) {
+      exit = firstExit(from, job);
+      lastNode = from;
+      lastJob = job;
+    }
+    const at = { room: here.id, here: here.name };
+    if (!job || (!exit && job.room !== here.id)) return at;
+    // Recompute the bearing even on a stationary turn. In the destination
+    // room, point at the actual control rather than its approach position.
+    const dx = (exit ? exit.door.x : job.wx) - b.x;
+    const dz = (exit ? exit.door.y : job.wz) - b.z;
+    const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
+    const angle = Math.atan2(dx * cos - dz * sin, -dx * sin - dz * cos);
+    const turn = Math.abs(angle) < Math.PI / 5 ? 'Ahead' : Math.abs(angle) > 3 * Math.PI / 4 ? 'Behind you' : angle < 0 ? 'Left' : 'Right';
+    return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? 'Red light', turn };
+  };
+}
+
+// A short dispatch, never a waypoint glued to the player's field of view.
+// Interaction instructions, cover, a raised tablet and nearby danger take priority.
+export function dispatch(session, b, directions, key) {
+  const { night, cfg } = session;
+  if (b.tablet || b.phase !== 'free' || b.prompt) return '';
+  const latest = night.jobs.at(-1);
+  if (!latest) return night.t < 5 ? directions.here + '   ·   ' + key + ' for cameras and alarms' : '';
+  const fixed = night.jobs.filter((j) => j.fixedAt >= 0);
+  const lastFix = fixed.reduce((most, j) => Math.max(most, j.fixedAt), -Infinity);
+  if (lastFix >= latest.brokeAt && night.t - lastFix < 4) {
+    return fixed.length === cfg.jobs.count ? 'All faults fixed   ·   Survive until 6 AM' : 'Repair complete   ·   ' + fixed.length + ' of ' + cfg.jobs.count + ' fixed';
+  }
+  if (latest.fixedAt >= 0 || night.t - latest.brokeAt >= 8) return '';
+  const job = session.body.jobs.find((j) => j.code === latest.code);
+  const alert = (FAULT[latest.code] ?? job.what) + ' in ' + session.roomName(job);
+  if (latest.code !== directions.code) return alert + '   ·   ' + key + ' for alarms';
+  return alert + '   ·   ' + directions.turn + ': ' + directions.next;
+}

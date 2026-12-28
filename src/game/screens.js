@@ -92,7 +92,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   const last = part('p', 'shift-report');
   const objective = 'Fix three faults and survive until 6 AM.';
   const goal = part('p', 'shift-goal', objective);
-  const brief = part('p', 'shift-brief', 'Check your tablet for alarms. When the exhibits wake up, run or hide.');
+  const brief = part('p', 'shift-brief', 'Check your tablet for alarms. Follow the amber signs to each repair. Run or hide when the exhibits wake.');
   const actions = part('div', 'shift-actions');
   const vrSlot = part('div', 'vr-slot');
   const play = part('button', 'play-flat', 'Play on desktop'); play.id = 'play-desktop';

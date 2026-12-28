@@ -24,6 +24,8 @@ Open the local address Vite prints in a WebGL 2 browser. Choose **Play on deskto
 | Repair a fault | Stop at the prompt and hold E. You can look around while you work. |
 | Distract a creature | Click to pick up an object, then click to throw it. |
 
+When an alarm sounds, follow the amber sign with two arrows over the next doorway. The tablet lists faults in the order they sounded. Its right side shows where you are and which way to turn for the first unresolved fault, even if the cameras go dark. In the last room, look for the red light. The route lets you detour to hide, but it doesn't avoid the creatures for you.
+
 For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Then use a trigger at the title. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
 
 ## Try the same first alarm twice

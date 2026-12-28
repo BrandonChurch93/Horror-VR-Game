@@ -2,12 +2,14 @@ import { BODY_DT, BODY_HZ, BODY_PER_RULE } from '../core/time.js';
 import { SKILLS } from '../sim/night.js';
 import { makeBody } from './body.js';
 import { loadRulesWorld, openSession, clockText } from './session.js';
-import { makeKeyboardMouse, wordsOf, byHandOf, atEdgeOf } from './input.js';
+import { makeKeyboardMouse, wordsOf, byHandOf, atEdgeOf, lightOf } from './input.js';
 import { makeBot } from './bot.js';
 import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
+import { makeDirections, dispatch } from './directions.js';
+import { buildDoorSigns } from './door-signs.js';
 import { buildScreens, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
 import { buildTuning } from './tune.js';
@@ -22,7 +24,7 @@ import { buildTuning } from './tune.js';
 export async function makeGame(o) {
   const { scene, camera, renderer, canvas, map, seed } = o;
   const live = structuredClone(o.rules);                      // the numbers in force; the tuning panel changes these
-  const { nav, sight, sim } = await loadRulesWorld(o.navUrl, o.sightUrl);
+  const { nav, sight, sim } = o.rulesWorld ?? await loadRulesWorld(o.navUrl, o.sightUrl);
   const body = makeBody({ nav, map, free: o.free, sight, rules: live });
   const brain = o.bot && SKILLS[o.bot] ? o.bot : null;
   // Whatever fills the intent (input.js). It can be changed while the game runs: game.setSource(vrSticks) is how a headset takes over.
@@ -54,7 +56,9 @@ export async function makeGame(o) {
   }
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
-  scene.add(creatures.group, things.group, tablet.sight);
+  const directions = makeDirections(nav, sim, body.jobs), signs = buildDoorSigns(map, nav);
+  let route = null;
+  scene.add(creatures.group, things.group, tablet.sight, signs.mesh);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
   const doors = things.group.getObjectByName('front door chain').position;
   const soundListeners = [], screenListeners = [], nights = [];
@@ -67,6 +71,8 @@ export async function makeGame(o) {
     if (phase !== 'title') return;
     nightNo++;
     session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain });
+    route = directions(body.state, session.night);
+    signs.show(route);
     session.onStep((s, t, ses) => { for (const fn of soundListeners) fn(s, t, ses); });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
     T = 0; end = null; drop = 0; shownOffer = -1; show('night');
@@ -82,6 +88,8 @@ export async function makeGame(o) {
     return `Night ${nightNo}: 6 AM came with ${fixed}.${left.length ? ` Still broken: ${left.join(', ')}.` : ''} The doors stayed chained.`;
   }
   function endNight() {
+    route = null;
+    signs.show(null);
     const M = session.night.result;
     lastLine = lineFor(M);
     end = { caught: M.reason === 'caught', win: !!M.win, who: ['statue', 'lamp', 'listener'].indexOf(M.caughtBy), yaw0: body.state.yaw, pitch0: body.state.pitch, from: null };
@@ -127,7 +135,9 @@ export async function makeGame(o) {
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
       creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
       const b = body.state;
-      tablet.step({ on: b.tablet, cam: b.cam, session });
+      route = directions(b, session.night);
+      signs.show(route);
+      tablet.step({ on: b.tablet, cam: b.cam, session, route });
       if (session.over) endNight();
       return;
     }
@@ -208,7 +218,11 @@ export async function makeGame(o) {
     // R426: with the tablet up in a headset the reason a hiding spot is shut is left out, as prompt and as timed line (screens.js, leftOut)
     const gone = leftOut({ headset: renderer.xr.isPresenting, tablet: b.tablet, focus: b.focus, saidAbout: b.saidAbout });
     const promptShown = phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) && !gone.prompt ? b.prompt : '', saidNow = phase === 'night' && b.steps < b.saidUntil && !gone.said ? b.said : '';
-    screens.prompt(promptShown); screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow);
+    const quiet = phase === 'night' && !saidNow && !tablet.group.visible &&
+      !drawn.some((c) => c.awake && Math.hypot(c.x - b.x, c.z - b.z) < 6);
+    const key = renderer.xr.isPresenting ? (lightOf(filler) === 'left' ? 'A' : 'X') : 'Tab';
+    const notice = quiet ? dispatch(session, b, route, key) : '';
+    screens.prompt(promptShown); screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice);
     shownOffer = promptShown !== '' ? b.offer : -1;                                            // R431: what this picture offers to pick up
     screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0, b.phase !== 'free' ? body.hides[b.hidden]?.kind : undefined);
     if (phase === 'caught') {
@@ -275,7 +289,7 @@ export async function makeGame(o) {
     state() { return session ? { phase, night: nightNo, caught: caught(), ...session.state() } : { phase, night: 0 }; },
     caught,
     // what is on the screen in words, for tests
-    screen() { return { phase, night: nightNo, nights, offer: shownOffer, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, tabletWords: tablet.words(), tabletTiles: tablet.group.visible ? tablet.tiles() : null, tabletFace: tablet.face(), feed: { ...tablet.cost } }; },
+    screen() { return { phase, night: nightNo, nights, offer: shownOffer, route: route && { ...route }, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, tabletWords: tablet.words(), tabletTiles: tablet.group.visible ? tablet.tiles() : null, tabletFace: tablet.face(), feed: { ...tablet.cost } }; },
     log: () => tuning?.log() ?? null,
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({

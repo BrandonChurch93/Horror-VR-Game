@@ -6,8 +6,11 @@ import { BODY_PER_RULE, RULES_DT } from '../core/time.js';
 
 // The rules' world: the walking grid, the sight grid and the path search. Built once.
 export async function loadRulesWorld(navUrl, sightUrl) {
-  const nav = await (await fetch(navUrl)).json();
-  const sight = new Uint8Array(await (await fetch(sightUrl)).arrayBuffer());
+  const [nav, bytes] = await Promise.all([
+    fetch(navUrl).then((r) => r.json()),
+    fetch(sightUrl).then((r) => r.arrayBuffer()),
+  ]);
+  const sight = new Uint8Array(bytes);
   const sim = createSim(makeWorld({ nav, sight, paths: makePaths(nav, { keep: 1500 }) }));
   return { nav, sight, sim };
 }

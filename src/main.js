@@ -15,11 +15,12 @@ import { makeRenderer, glFacts } from './core/renderer.js';
 import { buildGreybox, buildStandIns } from './world/greybox.js';
 import { loadRooms, roomsOf } from './world/rooms.js';
 import { loadAir } from './world/air.js';
-import { loadProps } from './world/props.js';
+import { fetchPropFiles, loadProps } from './world/props.js';
 import { makeMirror } from './world/mirror.js';
 import { buildDust } from './world/dust.js';
 import { makeFloorMist } from './world/mist.js';
 import { makeGame } from './game/game.js';
+import { loadRulesWorld } from './game/session.js';
 import { installXR } from './xr/index.js'; // HOOK
 import { TAKES, spotTake } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
@@ -263,24 +264,32 @@ const ready = installInterface(app);
 
 async function boot() {
   if (standError) throw new Error(standError);
-  const free = new Uint8Array(await (await fetch(freeUrl)).arrayBuffer());
-  // texture size and sharpness follow the setting the page starts in
-  const film = firstTier === 'film';
-  built = await loadRooms(finished, import.meta.env.BASE_URL, {
-    res: film ? '2k' : '1k', plain: params.get('surfaces') === '0', look: LOOK, baked: params.get('baked') !== '0',
-    aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : firstTier === 'quest' ? 4 : 8),
-  });
+  const film = firstTier === 'film', base = import.meta.env.BASE_URL, draw = SHOW.tiers[firstTier].draw;
+  const res = film ? '2k' : '1k', baked = params.get('baked') !== '0';
+  const mine = params.get('props') === '0' ? null : {
+    ...Object.fromEntries(Object.entries(PROPS).filter(([, p]) => p.place.every((at) => finished[at.room]))), ...scans,
+  };
+  // Independent downloads begin together. Only play modes need pathfinding;
+  // room lighting and reflection passes below still run in their original order.
+  const [floor, rooms, roomAir, rulesWorld, models] = await Promise.all([
+    fetch(freeUrl).then((r) => r.arrayBuffer()),
+    loadRooms(finished, base, { res, plain: params.get('surfaces') === '0', look: LOOK, baked,
+      aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : firstTier === 'quest' ? 4 : 8) }),
+    loadAir(finished, base, LOOK, { baked }),
+    capture || mode === 'autopilot' ? null : loadRulesWorld(navUrl, sightUrl),
+    mine ? fetchPropFiles(mine, base, draw) : null,
+  ]);
+  const free = new Uint8Array(floor);
+  built = rooms;
   scene.add(built.group);
   // whatever stands in a finished room and has no place on its baked sheet takes its soft light from that room's air
-  air = await loadAir(finished, import.meta.env.BASE_URL, LOOK, { baked: params.get('baked') !== '0' });
+  air = roomAir;
   for (const o of [...world.group.children, ...standIns.children]) {
     if (o.isMesh && air.rooms.has(o.userData.room)) air.lit(o.material, o.userData.room);
   }
   // the loose props (things that can be knocked over or broken) stand in finished rooms only; ?props=0 leaves them out
-  if (params.get('props') !== '0') {
-    const mine = { ...Object.fromEntries(Object.entries(PROPS).filter(([, p]) => p.place.every((at) => finished[at.room]))), ...scans };
-    // `draw` (R35, from the Play settings): the first setting's drawing numbers, so a setting that names light copies loads them
-    props = await loadProps(mine, import.meta.env.BASE_URL, { res: film ? '2k' : '1k', air, aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : 8), draw: SHOW.tiers[firstTier].draw });
+  if (mine) {
+    props = await loadProps(mine, base, { res, air, aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : 8), draw, models });
     scene.add(props.group);
   }
   setTier(firstTier);
@@ -326,7 +335,7 @@ async function boot() {
   // (?mode=bot&bot=careless|average|careful&nights=N&speed=K: K body steps to a picture, for a night that is over sooner).
   const bot = mode === 'bot' ? (params.get('bot') ?? 'average') : null;
   const game = await makeGame({
-    scene, camera, renderer, canvas, map: MAP, rules: RULES, free, navUrl, sightUrl, seed, project: SHOW.project.name, commit: app.info().commit,
+    scene, camera, renderer, canvas, map: MAP, rules: RULES, free, rulesWorld, seed, project: SHOW.project.name, commit: app.info().commit,
     rooms: ROOMS, finished: Object.keys(finished),              // what the finished rooms draw of the night's things themselves (src/game/own.js)
     settings: tierName !== 'film',                              // R308: the player's own settings are never read on the Film setting
     bot, tune: params.get('tune') === '1' ? true : params.get('tune') === '0' ? false : undefined, nights: Number(params.get('nights')) || 1,

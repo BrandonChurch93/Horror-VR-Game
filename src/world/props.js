@@ -150,17 +150,9 @@ export function props() {
   },
 };
 
-// index: the contents of data/props.json. air: the room air from loadAir().
-// draw: the setting's drawing numbers (config/showcase.json, tiers.<setting>.draw), of the setting the page starts on.
-// A model may have a light copy (data/light.json, made by pipeline/blender/lightcopy.py): the same model, place and
-// material with fewer triangles.
-//   lightCopies   the light copy is loaded in place of the model (the Quest setting);
-//   shadowCopies  the model is loaded and its light copy with it, standing in the same place and not shown. The copy is
-//                 what the shadow maps are drawn from, and what lightCopies(true) below puts in the model's place.
-export async function loadProps(index, base = './', { res = '1k', aniso = 4, air = null, draw = null } = {}) {
-  const group = new THREE.Group();
-  group.name = 'props';
-  under = draw?.noShadowUnder ?? 0;   // of the setting the page starts on; setSmall follows a change of setting
+// Fetch models alongside the rooms, but don't build or light their surfaces
+// until the rooms' materials have all been made in their normal order.
+export async function fetchPropFiles(index, base, draw) {
   const loader = new GLTFLoader();
   const ids = Object.keys(index).sort();
   const fileOf = (id) => (draw?.lightCopies && LIGHT[id] ? LIGHT[id].file : index[id].file);
@@ -169,6 +161,21 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
     Promise.all(ids.map((id) => loader.loadAsync(base + fileOf(id)))),
     Promise.all(ids.map((id) => (both(id) ? loader.loadAsync(base + LIGHT[id].file) : null))),
   ]);
+  return { ids, files, copies };
+}
+
+// index: the contents of data/props.json. air: the room air from loadAir().
+// draw: the setting's drawing numbers (config/showcase.json, tiers.<setting>.draw), of the setting the page starts on.
+// A model may have a light copy (data/light.json, made by pipeline/blender/lightcopy.py): the same model, place and
+// material with fewer triangles.
+//   lightCopies   the light copy is loaded in place of the model (the Quest setting);
+//   shadowCopies  the model is loaded and its light copy with it, standing in the same place and not shown. The copy is
+//                 what the shadow maps are drawn from, and what lightCopies(true) below puts in the model's place.
+export async function loadProps(index, base = './', { res = '1k', aniso = 4, air = null, draw = null, models = null } = {}) {
+  const group = new THREE.Group();
+  group.name = 'props';
+  under = draw?.noShadowUnder ?? 0;   // of the setting the page starts on; setSmall follows a change of setting
+  const { ids, files, copies } = models ?? await fetchPropFiles(index, base, draw);
   // the parts of one model file, each moved to the model's own foot point
   const partsOf = (file, id) => {
     const meshes = [];
