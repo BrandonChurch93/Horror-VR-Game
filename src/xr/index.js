@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
+import { DISPATCH_BREAK } from '../game/directions.js';
 import { makeSession } from './session.js';
 import { makeInput, makeSource } from './input.js';
 import { makeBody } from './body.js';
@@ -214,7 +215,13 @@ export function installXR(o) {
       ].filter((l) => l.text) };
     } else if (w.words) screen = { key: 'words', lines: [{ text: w.words, size: 0.1 }] };
     const lines = [];
-    if (w.said) lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
+    if (w.said) {
+      const [alarm, direction] = w.said.split(DISPATCH_BREAK);
+      if (direction) {
+        lines.push({ text: alarm, size: 0.23, balance: true, gap: 0.28 });
+        lines.push({ text: direction, size: 0.24, bold: true, ink: '#ffce80', balance: true });
+      } else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
+    }
     if (w.prompt) lines.push({ text: w.prompt, size: 0.28 });
     if (lines.length) prompt = { lines };
     return { screen, prompt };
@@ -426,7 +433,10 @@ export function installXR(o) {
       // needs this clearance on the approach (R676), only for its own entry
       // instruction. The last moving tablet still counts after a release.
       const faultLine = fNow?.kind === 'job' && fNow.left > 0 && !!w.prompt && w.prompt === gb.state.prompt;
-      const dock = XR.words.dock && (faultLine || aboutNow === 'H17') ? tabletDock() : null;
+      // A switch alongside a marked door can come into reach while the
+      // guard reads the next turn. Keep its hint off the camera and route.
+      const switchLine = ownLine && fNow?.kind === 'switch';
+      const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine) ? tabletDock() : null;
       words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
       words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);

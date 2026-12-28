@@ -51,21 +51,26 @@ export function makeDirections(nav, sim, jobs) {
   };
 }
 
+// Desktop uses one line. A headset can break at this same boundary without
+// separating "Behind you" from the name of the door.
+export const DISPATCH_BREAK = '   ·   ';
+
 // A short dispatch, never a waypoint glued to the player's field of view.
 // Interaction instructions, cover, a raised tablet and nearby danger take priority.
 export function dispatch(session, b, directions, key) {
   const { night, cfg } = session;
   if (b.tablet || b.phase !== 'free' || b.prompt) return '';
   const latest = night.jobs.at(-1);
-  if (!latest) return night.t < 5 ? directions.here + '   ·   ' + key + ' for cameras and alarms' : '';
+  if (!latest) return night.t < 5 ? directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' : '';
   const fixed = night.jobs.filter((j) => j.fixedAt >= 0);
   const lastFix = fixed.reduce((most, j) => Math.max(most, j.fixedAt), -Infinity);
   if (lastFix >= latest.brokeAt && night.t - lastFix < 4) {
-    return fixed.length === cfg.jobs.count ? 'All faults fixed   ·   Survive until 6 AM' : 'Repair complete   ·   ' + fixed.length + ' of ' + cfg.jobs.count + ' fixed';
+    return fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + 'Survive until 6 AM'
+      : 'Repair complete' + DISPATCH_BREAK + fixed.length + ' of ' + cfg.jobs.count + ' fixed';
   }
   if (latest.fixedAt >= 0 || night.t - latest.brokeAt >= 8) return '';
   const job = session.body.jobs.find((j) => j.code === latest.code);
   const alert = (FAULT[latest.code] ?? job.what) + ' in ' + session.roomName(job);
-  if (latest.code !== directions.code) return alert + '   ·   ' + key + ' for alarms';
-  return alert + '   ·   ' + directions.turn + ': ' + directions.next;
+  if (latest.code !== directions.code) return alert + DISPATCH_BREAK + key + ' for alarms';
+  return alert + DISPATCH_BREAK + directions.turn + ': ' + directions.next;
 }
