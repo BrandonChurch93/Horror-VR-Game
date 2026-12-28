@@ -82,14 +82,27 @@ function beat(b,h,sounds,told,{night:n,inputs}){
 }
 const step=(b,use)=>[b.x,b.z,b.yaw,b.pitch,b.pace,b.phase,b.hidden,b.torch,b.tablet,use];
 export const mark=({phase,k,age})=>phase==='night'?String(k):phase==='caught'?'c'+age:'t'+age;
-export async function play({stock:{lib,device,pool}},p,watch){
-  eq(hash(pool.assets),seal);
+// R810. Mounted parts are shared by the two independent drivers.
+// Return the reference driver's parts even when an assertion fails:
+// otherwise a second night can start with an already lifted lever.
+function reference(api,plan){
+  let things;
+  try{return runBetween({...api,buildThings:o=>things=api.buildThings(o)},plan);}
+  finally{things?.leaveTo(null);}
+}
+export async function play({stock:{lib,device,pool}},p,watch,route=null){
+  eq(hash(pool.assets),route?.seal??seal);
   eq(p.commands,hash(p.rows));
-  const ref=runBetween(lib.api,p.raw);
+  // R810. The last grip reads the lever's previous *display* pose.
+  // For an instrumented route compare that cadence to the original
+  // separately, then compare every installed step to its exact peer.
+  const plain=reference(lib.api,p.raw);
+  const ref=route?reference(lib.api,p):plain;
+  if(route)route.compare(plain,ref);
   const {summary:a}=ref;
   eq([a.steps,a.result?.caughtBy??null,a.calls],[p.end,p.who,Math.ceil(p.end/per)]);
-  if(!p.pattern){
-    const sampled=runBetween(lib.api,p.src);
+  if(!route&&!p.pattern){
+    const sampled=reference(lib.api,p.src);
     eq([sampled.summary.body,sampled.summary.rules],[a.body,a.rules]);
   }
   const scene=new Scene(),camera=new PerspectiveCamera(90,1,.05,140),clock=new Clock();
@@ -126,10 +139,11 @@ export async function play({stock:{lib,device,pool}},p,watch){
       beats.push(q);
       // The public beat records the post-move distance, not the two
       // incomplete edges needed to reconstruct pre-move hearing.
-      if(!p.opts.hide||q.t<278.75||q.t>292.25)return;
+      if(route?q.t<route.from:!p.opts.hide||q.t<278.75||q.t>292.25)return;
       const {P,F,C}=s.night,c=C[2];
       links.push(clean({t:q.t,node:c.node,at:q.actors[2].at,goal:c.tgt??null,budget:c.budget,
-        grace:c.graceUntil,mask:!!F.mask,pa:!!F.pa,guard:[P.node,P.hx,P.hy,P.hop]}));
+        grace:c.graceUntil,mask:!!F.mask,pa:!!F.pa,guard:[P.node,P.hx,P.hy,P.hop],
+        ...(route?route.observe(s.night):{})}));
     });
     vr=lib.installXR({game:observed,renderer:d,scene,camera,clock,tier:()=>p.query.tier,free,grid:nav,
       applyView:v=>{torch={...v.torch};}});
@@ -155,7 +169,7 @@ export async function play({stock:{lib,device,pool}},p,watch){
         if(state.hide.on)eq([b.phase,state.hide.i,state.hide.aimed,state.hide.look],
           ['hidden',8,true,MathUtils.radToDeg(Math.atan2(h.x-h.lx,h.z-h.lz))]);
         if(k>=p.labels.go){
-          eq([state.settings.light,b.tablet],['right',false]);
+          eq([state.settings.light,b.tablet],['right',route?route.tablet(k):false]);
           poses.push([k,hash(cameras.map(c=>c.matrixWorld.elements)),...game.creatures.rigs.slice(1)
             .map(r=>r.root.position.toArray())]);
         }
@@ -180,7 +194,7 @@ export async function play({stock:{lib,device,pool}},p,watch){
     }
     eq([seen,goal.size,!!last,b.steps,steps.length,beats.length],[p.marks,0,!!p.hit,p.end,p.end,a.calls]);
     eq([hash(steps),hash(beats),session.night.done?session.night.result:null],[a.body,a.rules,a.result]);
-    eq(calls,p.grip?[[p.labels.take,'H9','in']]:[]);
+    eq(calls,route?.calls??(p.grip?[[p.labels.take,'H9','in']]:[]));
     const report=clean(game.nights[0]??null),result=clean(session.night.result??null);
     const first=hash(session.state()),input=hash(session.inputs);
     if(last){
@@ -191,8 +205,9 @@ export async function play({stock:{lib,device,pool}},p,watch){
       eq(screens,[['title',0],['night',0],['caught',p.hit],['title',p.hit],['night',0]]);
       eq(after.map(r=>r[0]),Array.from({length:180},(_,i)=>i));
     }else{
+      const hidden=route?route.hidden:p.grip;
       eq([game.phase,game.nights.length,session.over,b.phase,b.hidden],['night',0,false,
-        p.grip?'hidden':'free',p.grip?8:-1]);
+        hidden?'hidden':'free',hidden?8:-1]);
       eq(screens,[['title',0],['night',0]]);
     }
     eq(starts,(last?[seed,seed+1]:[seed]).map(n=>[n,0,map.start.x,map.start.y]));

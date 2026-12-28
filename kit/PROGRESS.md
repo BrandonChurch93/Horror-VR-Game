@@ -14,6 +14,7 @@ Volume four index: status and pictures 15–63, clock and phases 64–139, units
 
 ## Status
 
+- Dec 28, 9:10 AM MT, status 567. MEASURED: R810 completed the Phase 5 test from the trolley to the breaker. Waiting five more seconds in cover let the guard sprint to the Plant room and restore power. In a closer pair the Listener cut the lift short on one run and missed the guard when sprint started one step later. No change to the playable game.
 - Dec 28, 8:30 AM MT, status 566. MEASURED: R809 completed the Phase 5 two-pursuer sprint and trolley test. Two stick samples changed the Listener's last heard footfall and the outcome without changing where the guard stopped. In one catch inside the trolley its head first entered both eye views eight body steps after contact. No change to the playable game.
 - Dec 28, 7:54 AM MT, status 565. MEASURED: R808 completed the Phase 5 open-glove test. In 12 paired replays the working glove cleared the mugs on return. The flashlight and its glove still crossed them. This is an experiment on the R807 shelf, not a change to the playable game.
 - Dec 28, 7:08 AM MT, status 564. MEASURED: R807 completed the Phase 5 shelf test. The guard could quietly set down the office mugs and take them again in the trial. The open glove and flashlight still passed through them. The playable game is unchanged.
@@ -33,6 +34,12 @@ Volume four index: status and pictures 15–63, clock and phases 64–139, units
 - Wake-up: see "Running jobs"
 
 ## Latest pictures
+
+- Dec 28, job 657. MEASURED: four attached JPGs inspected at full size. A [fresh replay](../tools/afterlight-views.mjs) matched all decoded RGB bytes of the four sent files in `out/work/afterlight567/`. The colours identify geometry in each eye, not museum lighting, tablet content or a real headset capture. No new video. [Preview 06](mail/lead-991-night.md#preview-06) rechecked, silent with flashes at 13–14.5 s. Next picture 1806.
+- MEASURED: Horror VR Game - 1802 - Lowering the tablet and the Lamplighter catch at the trolley in stereo depth - 1280x2100.jpg. Glare at 18720, 18721 and contact. Sent 244,635 bytes, SHA-256 `5f77a1ebcbc47ec21777680db9796638e9ff82803a5e271cd8b2bba808793957`.
+- MEASURED: Horror VR Game - 1803 - The Listener slipping behind the corridor wall and lunging after the sprint in stereo depth - 1280x2100.jpg. Stationary 18° turn before the sprint at 20026 and 20038, then contact +9. Sent 232,213 bytes, SHA-256 `c041cc907e658cfc8036736221f52223ac086ba4550d301a165602e14b0aeb17`.
+- MEASURED: Horror VR Game - 1804 - The Listener interrupting the left hand lift at the breaker in stereo depth - 1280x2100.jpg. Edge at 20970, contact +12 and +18. Sent 205,061 bytes, SHA-256 `8c10cbc804173f62be5b9c083a2763ebc3166bad83f2ee3fb41830c7f52dae26`.
+- MEASURED: Horror VR Game - 1805 - Power restored after a later sprint click and the tablet back up in stereo depth - 1280x2100.jpg. Late at 20970, 21136 and 21417. Sent 188,499 bytes, SHA-256 `3395a6787fb0f6b3003f5c61b9797e75c41462cc575213c78ab47a5279e55f84`.
 
 - Dec 28, job 656. MEASURED: three attached JPGs, inspected at full size. A [new replay](../tools/crossfire-views.mjs) reproduced the decoded RGB of all three sent files in `out/work/crossfire566/`. Stereo depth, inspection colours, not museum lighting or a headset capture. No new video. [Preview 06](mail/lead-991-night.md#preview-06) rechecked, silent with flashes at 13–14.5 s. Next picture 1802.
 - MEASURED: Horror VR Game - 1799 - Looking back at the Listener and turning toward the Lamplighter on the sprint in stereo depth - 1280x2100.jpg. Shoulder check at 16959, back ahead at 17031, last running step 17085. Sent 252,028 bytes, SHA-256 `d228138810e38761a2a533fa7d4d897625120208e689ff625dc3617c57948d5a`.
@@ -62,6 +69,7 @@ Volume four index: status and pictures 15–63, clock and phases 64–139, units
 
 ## Clock
 
+- Status 567, Dec 28, 9:10:09 AM MT. MEASURED: quality paused for the whole game, 3.038/36 h used, 32.962 left. Sculpture court 4/10, lowest and only builder score of 30. STATED: minimum 7, aim 9.
 - Status 566, Dec 28, 8:30:38 AM MT. MEASURED: quality paused for the whole game, 3.038/36 h used, 32.962 left. Sculpture court 4/10, lowest and only builder score of 30. STATED: minimum 7, aim 9.
 - Status 565, Dec 28, 7:54:38 AM MT. MEASURED: paused for the whole game, 3.038/36 h used, 32.962 left. Sculpture court 4/10, lowest and only builder score of 30. STATED: minimum 7, aim 9.
 - Status 564, Dec 28, 7:08:08 AM MT. MEASURED: quality paused for the whole game, 3.038/36 h used, 32.962 left. Sculpture court 4/10, lowest and only builder score of 30. STATED: minimum 7, aim 9.
@@ -170,6 +178,7 @@ none yet
 
 ## Sound
 
+- Job 657. MEASURED: ElevenLabs 0 calls, 0/0 credits. Checked footfall events against what the Listener heard. No audio recorded, generated or mixed.
 - Job 656. MEASURED: ElevenLabs 0 calls, 0/0 credits. Checked footfall and hiding events against the Listener's hearing. No recorded, generated or mixed audio.
 - Job 655. MEASURED: ElevenLabs 0 calls, 0/0 credits. Placement stayed quiet. One landing cue on each drop in both versions. Event checks only, no sound generation or mix.
 - Job 654. MEASURED: ElevenLabs 0 calls, 0/0 credits. A stationary shelf placement sent no landing event. The drops on the board and the floor each sent one. No recorded, generated or mixed sound.
@@ -177,6 +186,7 @@ none yet
 
 ## Workspace record
 
+- Job 657. MEASURED: re-read 5201 at 9:11:15 AM MT, 23/23 approvals, 6,050 files, all 423 lines and 31 sections before update. Scan SHA-256 `7c6c80e02517a4f31fb4ec9aec72e6126c1d854eb015c842ae280d747dda331d`. Prior inventory and ready645–649 checks passed. Minimum 2,119,416 KiB through tick, below XR margin. Fresh signed-out response: “This artifact is private”. UNKNOWN: signed-out Quest play. No maintenance, GPU retry, Runpod, personal render or deployment.
 - Job 656. MEASURED: re-read 5181 at 8:29:45 AM MT, 23/23 approvals, 6,056 files, all 397 lines and 31 sections before update. Scan SHA-256 `d393bca049e168e4ece716067cfec02bbc5db433932090ed0213d2111227bb11`. Prior inventory and ready645–649 passed. Minimum 2,120,552 KiB through status tick, below XR margin. No maintenance, new GPU request, Runpod, personal render or deployment. Fresh signed-out response: “This artifact is private”. UNKNOWN: signed-out Quest play.
 - Job 655. MEASURED: re-read 5162 at 7:54:17 AM MT, 23/23 approvals, 6,049 files, all 371 lines and 31 sections before update. Scan SHA-256 `037fa9cdee81ba4ede94a92fabecc8728b3b2b5127a3ea7cdff0253eaf076739`. Prior inventory and ready645–649 passed. Minimum 2,121,492 KiB through tick, below XR margin. No maintenance, new GPU request, personal render, Runpod or deployment. Uncached signed-out request: “This artifact is private”. UNKNOWN: signed-out Quest play.
 - Job 654. MEASURED: re-read 5152 at 7:08:07 AM MT, 23/23 approvals, 6,043 files, all 345 lines and 31 ledger sections before update. Scan SHA-256 `91cd84f64ea308e2ad30c19b712d0b3ba5bca892ed993e673ed98db2390bd95d`. Prior receipt checks passed. Minimum 2,122,536 KiB through tick. Below XR margin. Kept the split index, skipped paths and six unrelated JSONs. No storage work, new GPU request, Runpod, personal rendering or deployment. The signed-out preview still says “This artifact is private”. UNKNOWN: Quest play.
@@ -186,6 +196,8 @@ none yet
 - Job 652. MEASURED: re-read 5107 checked 23/23 approvals and 6,031 files. Verified 2,031 prior entries including eight pictures in Git, then 22/27/24/19/9 additions. No browser, headset, GPU request, Runpod, maintenance or deployment. UNKNOWN: signed-out Quest play.
 
 ## Tool record
+
+R810. [Ten rooms and the mounted breaker](../tools/afterlight-room.mjs), [exit, grip, hearing and sight](../tools/afterlight-check.mjs), [stereo geometry](../tools/afterlight-depth.mjs) and [pictures](../tools/afterlight-views.mjs). [Reproduction and receipts](../progress.md#r810). Shared R809 driver, depth and JPG checks retain their original tests. No runtime edit.
 
 R809. [Controller replay](../tools/crossfire-run.mjs), [hearing and sight checks](../tools/crossfire-check.mjs), [two-eye depth](../tools/crossfire-depth.mjs) and [pictures](../tools/crossfire-views.mjs). [Reproduction and receipts](../progress.md#r809). Current game, seed 425. Optional comparison loads only the earlier sight rule in a separate test module.
 
@@ -226,6 +238,7 @@ Not locked. Sculpture court 4/10. STATED: keep darkness 3 provisional (`look.bak
 
 ## Decisions made by the Builder
 
+- Job 657. STATED: carry the original five-second wait through the rest of the night. Keep the interrupted lift as a trailer candidate, not a demand that a player time a click to one step. Compare a grip with an open hand at both the trolley and lever. Preserve the view direction, timing, detection and mounted handle. Do not hide anything to improve a catch.
 - Job 656. STATED: keep the voluntary look back as a trailer candidate. Test the final footfall separately from taking the sheet. Count the two eyes separately, and distinguish missing the field of view from being behind an object. Do not turn the player's head, move a pursuer, hide a surface or change pursuit timing to make a catch read better.
 - Job 655. STATED: change only how the empty working glove opens and lines up above a supported stack. Keep both controllers, the visible flashlight, its beam and the other glove fixed to their recorded paths. Do not install. Leave the three mug tests open and move to the two-pursuer sprint and the trolley hide rather than fit a fourth version to one reach.
 - Job 654. STATED: keep a supported, still placement quiet. Test a real drop separately over the shelf and past the edge. Require actual mesh support, not a change to the controller, shelf, reach, sound schedule or Night 1 route. Do not install this narrow rule while either glove or the light crosses the mugs.
@@ -280,6 +293,7 @@ none
 
 ## Open items
 
+- R810. MEASURED: the tablet can cover the Lamplighter's head and the corridor wall can hide the Listener. At the breaker neither eye has a Listener head sample on the last step before contact. UNKNOWN: warning time for a person, visibility with game lights, tablet legibility, comfort and Quest timing. Check both eyes in motion. The five-second visit ends at the breaker here, not at dawn.
 - R809. MEASURED: the creature making the catch has no head samples in either eye at contact on heel, late or dark. The first two-eye samples occur at +8, +9 and +6 steps respectively. UNKNOWN: contrast under game lighting, recognition, comfort and real Quest timing. Keep the different gaze, grip and hearing controls. Do not claim the chase or catch has passed visual review.
 - R808. MEASURED: the working glove cleared the stationary stack on return in the trial, but the first pickup still jumps. The light hand and metal still cross the stack. UNKNOWN: contact between samples, other wrist angles, comfort and both lit eyes. Retain both hand assignments, all three endings and both drop paths. R806–R808 remain uninstalled.
 - R807. MEASURED: the trial holds the mugs above the shelf but both gloves and the flashlight can still intersect them. The installed game still drops them through the wood. UNKNOWN: partial overhang, side contact, intervening poses, normal lighting, comfort and headset behavior. Keep R806 separate and open.
@@ -301,6 +315,7 @@ The original outstanding issues, recommendations and answers are in volume two, 
 
 ## Running jobs
 
+- Job 657. MEASURED: 79 serial starts through tick, 08:36:22–09:10:11 MT. [Estimates, timings, exclusions and further checks](../progress.md#job-657-receipts).
 - Job 656. MEASURED: 53 serial starts through the status tick, 08:05:58–08:30:40 MT. [Estimates, timings and exclusions](../progress.md#job-656-receipts). No replay running.
 - Job 655. MEASURED: 41 serial starts through tick, 07:21:11–07:54:39 MT. [Estimates, timings and exclusions](../progress.md#job-655-receipts). Normal fetch with ff-only merge and the local file check then took 2 s each, one minute estimated each. No replay running.
 - Job 654. MEASURED: 54 serial starts through tick, 06:36:24–07:08:10 MT. [Timings, estimates and digests](../progress.md#job-654-receipts). Later checks: fetch and ff-only merge 2 s; grid repeat 26 s, one minute estimated each. No replay running.
@@ -311,6 +326,7 @@ The original outstanding issues, recommendations and answers are in volume two, 
 
 ## Running agents
 
+- Job 657. MEASURED: lead only, no helpers or model change.
 - Job 656. MEASURED: lead only, no helpers or model change.
 - Job 655. MEASURED: lead only, no helpers or model change.
 - Job 654. MEASURED: lead only, no helper or model change.
@@ -325,6 +341,8 @@ MEASURED: Sculpture court rounds 1 and 2 scored 5 before the hold. Round 3 count
 none
 
 ## QA results
+
+R810. MEASURED: [16 controller routes](../progress.md#from-cover-to-the-breaker), six catches. Checking the tablet too soon gave away H9. On the later exit, waiting five more seconds or sneaking let the guard finish. An open hand could not push out or lift the lever. On the shorter wait [one step of sprint timing](../progress.md#one-click-at-the-hearing-limit) separated a catch one second into the repair from a green signal. [12 stereo views](../progress.md#what-the-two-eyes-show), 188 ray checks. No gameplay installation.
 
 R809. MEASURED: [14 controller replays](../progress.md#r809) matched twice, including eight catches, reports and restarts. The 12 m shoulder check kept the sprint going. At the trolley the last sneak went unheard and the last walk was heard from the same stopping point. The split survived removing the grip. [100 paired depth checks](../progress.md#where-the-pursuers-appear) across eight visits, 1,844 ray checks. No gameplay installation.
 
@@ -342,6 +360,8 @@ R797–R801: see volume four lines 388–409 for all runs and hashes. MEASURED: 
 
 ## Failed QA items
 
+- R810. MEASURED: glare at 18720, sprint at 20038 and edge at 20970 each show zero clear samples of the relevant pursuer's head in either eye. At edge contact +12 the left glove and lever still cover part of it. Only the unsplit sneak comparison changed the last use bit at 22276. Same-cadence comparisons include that bit. No change to rules or result.
+- Job 657 exclusions: `rulesBoot` 2 s, `story` 6 s, `mountedPath` 14 s, `layers` 16 s, `first810` 18 s and `plates567` 24 s. Nonzero exits excluded from results. See [receipts](../progress.md#job-657-receipts) for the separate repeat and delivered-picture checks.
 - R809. MEASURED: on heel at H9 the Listener starts outside both views. No projected samples through +6. At +7 the head reaches only the left eye (2,651/0); at +8 it reaches both (23,873/15,311), still cut by the edges. At contact the whole rig is beyond the left, lower and near planes in each eye. It is not hidden by the trolley sheet. [Other two-pursuer catches](../progress.md#where-the-pursuers-appear).
 - Job 656 exclusions: `rehearsal` 14 s and `rehearsalB` 10 s (H9 aiming assumptions), `whole` 54 s (compared extra observation points after one visit had ended). Checked the actual facing angle in degrees. Compare displays through the shared contact step and the complete unsplit inputs through their end. Both corrected runs matched.
 - R808. MEASURED: at step 359, 186 left light-glove faces and 66 flashlight faces crossed the mugs. On the mirrored hand assignment the counts were 196 and 78. The working glove also crossed flashlight metal at 212–220 and 362–366. [All paths and grip jumps](../progress.md#the-returning-hand). No visible model was removed to avoid a failure.
@@ -358,6 +378,8 @@ R797–R801: see volume four lines 388–409 for all runs and hashes. MEASURED: 
 
 ## Last report block
 
+567. MEASURED: R810 trolley exit and breaker test, pictures 1802–1805. A later sprint avoided the Listener and restored power. Playable game unchanged. Phase 2 still 16/17, signed-out page private. STATED: earlier overall estimate about 40%, not a new measure. UNKNOWN: signed-out Quest play and estimated finish date. Sound 0/0. Build continues.
+
 566. MEASURED: R809 sprint and trolley replay complete. Pictures 1799–1801. The Listener can catch the guard before entering either eye view. Playable game unchanged. Phase 2 still 16/17, signed-out page private. STATED: earlier overall estimate about 40%, not a measurement. UNKNOWN: signed-out Quest play and estimated finish date. Sound 0/0. Build continues.
 
 565. MEASURED: R808 open-glove comparison, pictures 1796–1798. The flashlight collision remains. No gameplay change. Phase 2 still 16/17, signed-out address private. STATED: earlier estimate about 40%, not measured. UNKNOWN: Quest play and finish date. Sound 0/0. Build continues.
@@ -372,6 +394,7 @@ R797–R801: see volume four lines 388–409 for all runs and hashes. MEASURED: 
 
 ## Push log
 
+- Job 657. MEASURED: verified [597](https://github.com/BrandonChurch93/Horror-VR-Game/commit/af9027429729c6ae7f2e84c5eda1fd60f9d9b867), tree `3b0e94de071ce7acafb1604d4950146d44c0a4e5`, parent 596 and seven paths. Fetch and ff-only merge started at 09:09:56 MT, 0/0 divergence. Target 598 on build only, no force. Four afterlight scripts, crossfire run, depth and views, both progress files and the clock. No outputs, private addresses or gameplay changes.
 - Job 656. MEASURED: verified [596](https://github.com/BrandonChurch93/Horror-VR-Game/commit/4771674c57fc4c0085e58223202f735dd89b78bb), tree `8596250c96b34370adfc22b7b385a951bb8ea4d1`, parent 595 and six files. Fetch and ff-only merge finished 08:30:13 MT, 0/0 divergence. Target 597, build only, no force. Four test scripts, both progress files and the clock. No outputs, private addresses or changes to play.
 - Job 655. MEASURED: verified [595](https://github.com/BrandonChurch93/Horror-VR-Game/commit/ceffa8d7a6e092a679f3e39cb6285f9e7d9f597d), tree `df228738b64ed1f2fd6a3b272ab94c97af72ab22`, parent 594 and seven paths. Fetch and ff-only merge finished 07:54:51 MT, 0/0 divergence. Target 596 on build only, no force. Three test scripts, both progress files and clock only. Keep output files, private addresses and runtime changes out.
 - Job 654. MEASURED: verified [594](https://github.com/BrandonChurch93/Horror-VR-Game/commit/9b6c8417e7ac61cc630dc43ef888b1cb6c59df5d), tree `6217cdad82cfe6848cb61b09ed0717626fdf5f9b`, parent 593 and the seven files. Fetch and ff-only merge at 07:08:48 MT: 0/0 divergence. Target 595 on build only, no force. Stage four test scripts, both progress files and the clock. No private addresses, output files or gameplay changes.
@@ -421,3 +444,7 @@ Complete handoffs for jobs 644–647 remain in volume four lines 454–472. Pres
 - Dec 28, job 656, lead 1274, status 566. MEASURED: R809 complete as a test. [Reproduction, measurements and hashes](../progress.md#r809). Pictures 1799–1801 sent. No new gameplay direction, phase end or stop. Preserve crossfire566, palm565, rest564, relay563, prior seals and archives, jobs650–651, shared index, 2,737 skipped paths and six unrelated JSONs.
 - Next job 657, lead 1275, records 598, status 567, first free picture 1802. Verify build 597 against parent 596 and the seven paths, approvals, kit, locks, disk and prior receipts. Run `node out/work/receipts644.mjs current`, verify ready645.qa through ready649.qa. Keep the reserve. No maintenance, deployment, refused GPU retry or unverified gameplay installation.
 - R810: Prioritise signed-out Quest access and lit checks when safe. Otherwise continue the quiet H9 exit to the Plant room breaker, seed 425. Use [the earlier visits](mail/lead-1095-five-seconds.md), [input routes](../tools/lib/after-cover-route.mjs) and [replay](../tools/lib/after-cover-live.mjs). Preserve the original early prefix to 18600, separate from the R809 timing variants. Compare the early tablet, later sprint, sneak and five-second hold. Pair fresh left grips with open-hand controls at the exit and lever. Trace who hunts, last warning in each eye, any catch and the remaining tablet faults after repair. No forced gaze, steering, teleport, rule changes or claims of visibility from events alone.
+
+- Dec 28, job 657, lead 1275, status 567. MEASURED: R810 complete as a test. [Reproduction, measurements and hashes](../progress.md#r810). Pictures 1802–1805 sent. No new gameplay direction, phase end or stop. Preserve afterlight567, crossfire566, palm565, rest564, relay563, earlier receipts, archives, jobs650–651, shared index, 2,737 skipped paths and six unrelated JSONs.
+- Next job 658, lead 1276, records 599, status 568, first free picture 1806. Verify build 598 against parent 597 and the ten paths, approvals, kit, locks, disk and prior receipts. Run `node out/work/receipts644.mjs current`, verify ready645.qa through ready649.qa. Keep the reserve. No maintenance, deployment, refused GPU retry or unverified gameplay installation.
+- R811: Prioritise signed-out Quest access and lit checks when safe. Otherwise follow the original five-second route through the Armour hall motion sensor, Security office recorder and dawn. Use [controller tape](../tools/lib/after-cover-dawn.mjs) and [mounted controls](../tools/lib/after-cover-morning.mjs). Preserve all 531 original held packets to 21477 on seed 425, not the closer click pair or the subdivided observations. Verify the manual keypad sequence, recorder hold, remaining faults, threats, report and restart against controls. Keep incomplete repairs distinct from success. No forced gaze, steering, teleport, rule edits or visibility claims from events alone.

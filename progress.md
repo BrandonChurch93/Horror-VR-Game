@@ -385,3 +385,109 @@ aa87021bfec52492354868fce19b1ee9911f3eaf8206433e8a1a87e13e77f1c0  1801 RGB
 MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) remains unchanged, silent, 780 frames, 960 × 540 at 30 fps, 26 s. Flashing lights at 13–14.5 s. No new film render.
 
 R810: [H9 exit, tablet timing and the Plant room breaker](kit/PROGRESS.md#session-log). Use the original early prefix through 18600, not the last-footfall variants.
+
+## R810
+
+Dec 28, Phase 5, seed 425. MEASURED: from under the Service corridor trolley, the guard could wait five seconds, push out with the left hand, sprint to the Plant room and restore power. With a shorter wait, one step of sprint timing separated a successful lift from a catch at the lever. This is a replay of the existing game, not a change to how the player moves or the creatures hunt.
+
+### From cover to the breaker
+
+MEASURED: the [controller check](tools/afterlight-check.mjs) keeps all 361 packets of the [original early visit](tools/lib/after-cover-route.mjs) through step 18600, not the nearby R809 entries. Each visit starts at the title, uses both tracked controllers and leaves the flashlight off during this section. Times are elapsed night seconds. The rules read 15 body steps at a time, 60 steps per second. The first body step showing a rules result follows that update.
+
+| Visit | Clear of H9 | What the pursuer did | Outcome |
+| --- | ---: | --- | --- |
+| glare / cover | 314 s / still inside | Lamplighter located H9 at 310.25 s | Caught in both at 314.75 s, step 18886 |
+| dim, no first tablet check | 314 s | No new hunt | Power restored at 331.75 s |
+| sprint / walk after a 16 s watch | 330 s | Listener hunted from 331.5 s | Caught at 337.5 / 339.75 s |
+| sneak / palm | 330 s | Listener heard three updates, gave up at 342.75 s | Power at 371.25 s / no repair |
+| held / held-palm, five more seconds | 335 s | No steps heard after the watch | Power at 352.75 s / no repair |
+| edge / edge-palm | 334.5 s | Listener hunted from 339.75 s | Both caught at 349.5 s, step 20971 |
+| late / late-palm | 334.5 s | No steps heard after the watch | Power at 352.25 s / no repair |
+| extra, one more step of waiting than edge | 334.5 s | No steps heard after the watch | Power at 352.25 s |
+| stay / pause, open hand at H9 | Still inside | No new hunt during these samples | No exit, no repair |
+
+MEASURED: on glare the Lamplighter detected the raised tablet from 13.781 m without seeing the hidden guard directly. Leaving the hand open at the exit did not save the guard on cover. Removing the two X presses on dim did. At the later check, moving the open hand through the same 18 cm push did not leave H9. Compare stay with sprint and pause with held.
+
+### One click at the hearing limit
+
+MEASURED: edge and late both wait 270 body steps after the first tablet lowers. Only the left stick click moves, from 20385 to 20386. The [test](tools/afterlight-check.mjs) checks the full controller rows, including the unused part of the route after contact. It computes sound from the fastest pace during each rules interval and measures the path before the Listener moves.
+
+| Rule time | Earlier click | Later click |
+| --- | --- | --- |
+| 339.75 s | Run, 19.880013 m inside a 20 m radius | Walk, 19.851430 m outside a 9 m radius |
+| 340 s | Hunt already under way | Run, 21.132422 m outside a 20 m radius |
+
+MEASURED: edge triggered 33 heard updates through 347.75 s. The Listener arrived after one of the three repair seconds. With the left hand open, the same route ended in the same catch with no repair progress. On late the guard finished 3.33 cm short of the earlier position because one running step became a walk. On extra the guard waited 271 steps instead and kept the original endpoint. Both successful lifts turned the breaker light green. The tablet text then listed only the Armour hall motion sensor. On the matching open-hand visit it still listed the breaker too.
+
+STATED: keep the five-second wait as the route to continue. The single-step difference is a test of the hearing rule, not advice to a player. Do not turn the player's head or change movement speed, detection, the cover or the catch.
+
+### What the two eyes show
+
+MEASURED: the [ten-room fixture](tools/afterlight-room.mjs) verifies 42 files and loads the mounted breaker, not a replacement handle. The [geometry test](tools/afterlight-depth.mjs) checks both creatures against both lenses. Opaque surfaces, the tablet, the clear band in the hiding place and its inner grip are accounted for separately. The lamp on the breaker is identified by its instance, position, size and colour. The tablet surface is not a rendering of the camera feed or words.
+
+MEASURED: [pictures 1802–1805](kit/PROGRESS.md#latest-pictures) cover 12 paired displays, 640 × 640 per eye, with 188 ray checks on the delivered replay. Counts below are left/right head samples, not whole creatures or a recognition score.
+
+- 1802, glare. At 18720 the tablet covered 56/58 Lamplighter head samples, leaving 0/0. At 18721 the lowering tablet left 56/54 clear. At contact there were 11,016/7,104, cropped at the top.
+- 1803, sprint. Before the sprint the guard turned 18° without moving between 20026 and 20038. At the corner 16/107 Listener head samples were clear. Then the wall covered 3,309/3,216 and no part of the Listener remained in the two views. At contact +9 there were 1,375/4,137 head samples along the lower edge.
+- 1804, edge. At 20970 no Listener head samples were clear. At contact +12 the left glove covered 354/465 and the lever covered 352/322, leaving 417/332 clear. At +18 the head filled 159,484/160,237 samples. The repair had stopped.
+- 1805, late. At 21136 the green light occupied 1,294/1,315 samples. At 21417 the raised tablet covered it. The text was checked separately in the game state, not read from this picture.
+
+UNKNOWN: actual contrast in the dark, legibility of the tablet, whether there is enough warning for a person, controller comfort, and signed-out Quest performance. Inspection colours on stand-ins are not lit frames. Keep the missed warnings open.
+
+### Replay the breaker test
+
+Run one command at a time from the repo root. Use Node 20.20.2. Numeric marks are body steps, c0 is the catch and cN is N steps later. The scan checks the view planes only. It cannot prove visibility.
+
+```sh
+set -e
+js() { node --max-old-space-size=3900 "$@"; }
+js tools/afterlight-check.mjs
+js tools/afterlight-depth.mjs scan glare sprint walk edge
+js tools/afterlight-depth.mjs glare 18720 18721 c0
+js tools/afterlight-depth.mjs sprint 20026 20038 c9
+js tools/afterlight-depth.mjs edge 20970 c12 c18
+js tools/afterlight-depth.mjs late 20970 21136 21417
+js tools/afterlight-views.mjs check out/work/afterlight567
+js tools/crossfire-check.mjs
+js tools/crossfire-views.mjs check out/work/crossfire566
+```
+
+Use [write](tools/afterlight-views.mjs) in place of check only to create a fresh output directory immediately under `out/work`. MEASURED: the delivered files have different byte hashes from the encoder output. All four decoded RGB arrays matched a fresh replay after sharing. The R809 checks and three earlier pictures still passed with the shared code.
+
+MEASURED: only sneak differed between the unsplit tape and the added display samples. At 22276 the last use bit changed from true to false. The mounted handle reads the last display pose. Position, heading, pace, cover, lights, rules and result matched. The [driver](tools/crossfire-run.mjs) compares every installed step including use to the reference at the same display cadence. It returns the mounted objects after each reference run. Do not discard the differing bit or treat the unsplit tapes as identical.
+
+### Job 657 receipts
+
+MEASURED: the full controller check ran 16 distinct input tapes, with six catches, 333,292 first-night body steps, 22,229 rules callbacks and 2,389 hearing checks per run. The result and control digests matched on repeat. The last run also matched the 12,995 bytes of checker output by SHA-256. No dawn result is claimed for these visits.
+
+MEASURED: 79 serial starts from 08:36:22 to 09:10:11 MT through the status tick. Of these, 73 exited zero. Total 1,438 monitor seconds, minimum sampled free 2,119,416 KiB. No overrun. Stop at twice the estimate or the 2,101,248 KiB reserve. SHA-256 of the first 79 monitor lines in start order, each ending in LF: `8fda34617fbf52d4b042322e37fc7a1303a76eef4652f96a77fbe848e1c06096`.
+
+- 37 one-minute estimates, 188 s total.
+- 31 two-minute estimates, 622 s total.
+- 11 three-minute estimates, 628 s total.
+- Excluded from results, not from the time totals: rulesBoot (2 s), story (6 s), mountedPath (14 s), layers (16 s), first810 (18 s), plates567 (24 s). No claim of identical output for the earlier setA and setB runs.
+
+MEASURED: R809 controller check (54 s) and picture replay (28 s) passed. The later full R810 checks took 86 and 80 s before the tick. The delivered-picture check took 44 s. After the tick: name check (8 s), second delivered-picture comparison (40 s), kit read (2 s), final controller check (80 s), updated kit read (2 s), syntax, gate and JPG hashes (4 s). All exited zero. The four delivered images each decoded to 8,064,000 RGB bytes.
+
+MEASURED: SHA-256 below. Checker stdout includes all Route lines and the Afterlight line with final LF. The next two digests are the ordered arrays reported on that last line. For the delivered JPGs use Sharp, remove alpha and hash raw RGB. [File sizes and encoded hashes](kit/PROGRESS.md#latest-pictures) are separate.
+
+```text
+777986187e76832d085905807191745295bee0624a7e01c0caadbc018b0a91ae  tools/afterlight-check.mjs
+0d6a8aba7bc8287919486db23d043b9834e57a29d6c8b62ca049fee5990f6354  tools/afterlight-depth.mjs
+c1f138e6eeff76325fec2274b87ee69bf31779b902e40309db7cb78fb625a92e  tools/afterlight-room.mjs
+df72bd4160589597ecb4f70e0178c6283c8c5ffbba01d1ae1dd10fb83174ed50  tools/afterlight-views.mjs
+006d91d139b18c26fa37b2b68e91111dee29a246e6f9cb83c9c0c14ca1b35741  tools/crossfire-run.mjs
+1d53e73ff94e02805308ae244e4c9827c552162750f130786c811a22872a2b44  tools/crossfire-depth.mjs
+2f21831b33c1128e609bb872e79ccff22b89e0a34df04468b9885e43c6f23f44  tools/crossfire-views.mjs
+f547d46be8dd6762b8e0d60ef673515b656f1616755106fee8b569b21f114ea8  checker stdout
+1794d3e501951f3c2e204c2d5b271821c2eb10825ad57dca7bc49444108aa6ee  ordered result stamps
+ad7bf7df184c3b860b65aa0e505bf31bceccef74f16b4ed669c264667bb8476d  ordered controls
+60f7b13942a3c8b7afc90f6017108e0f068c0c5bcec4efe9320af1f259d9afdb  1802 RGB
+14585a49eba7fbffd2d1a82af3a69b85b2fcc4608f8cefc3a404cbcfe6143db9  1803 RGB
+2af3efa6ef160e2ad03a68f560e69ab9aeef872ebce76ab549a65639d20f530f  1804 RGB
+6d574c2476fac84b5cfe78d60eb7a2b4cfbd8f110c7a55b27043525c07bb6ec4  1805 RGB
+```
+
+MEASURED: [Preview 06](kit/mail/lead-991-night.md#preview-06) remains the latest clip, silent with flashes at 13–14.5 s. No new film render.
+
+R811: [Continue the five-second route from the breaker through dawn](kit/PROGRESS.md#session-log). Use the original 531 held packets through step 21477, not the close sprint pair or a display-split input.

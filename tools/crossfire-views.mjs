@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import sharp from 'sharp';
 import {sha,hash,hz} from './lib/listener-walk.mjs';
 import {labels} from './lib/alms-plates.mjs';
@@ -52,7 +53,9 @@ const palette={
   hall_floor:'657a8f',hall_metal:'7690a9',hall_plaster:'4a6476',hall_wood:'8a7761',
   armour_floor:'536b7e',armour_metal:'8097a9',armour_plaster:'465c70',armour_wood:'947457',
   workshop_floor:'50677b',workshop_metal:'597490',workshop_plaster:'607d94',workshop_wood:'896851',
-  other:'5a6f84'
+  other:'5a6f84',
+  lever:'f8b247',red:'ff4333',dim:'912a27',green:'4bee96',
+  frame:'293f57',feed:'487573',strip:'89b5b5',tiles:'567e87'
 };
 eq(Object.keys(palette),names);
 const colors=names.map(n=>Buffer.from(palette[n],'hex'));
@@ -112,6 +115,9 @@ function confirm(key,frames){
     eq(b.marks[1].listener.headPlane.out,['left']);
   }
 }
+// R810 reuses the exact field of view and JPEG checks. Keep the
+// inputs, labels, assertions and output directories separate.
+export async function plates(spec,takes,fixtures,visit,confirm){
 const sheets=spec.map(([n,title,rows],i)=>{
   const file=patterns.statusPicture.replace('NN',n).replace('<what it shows>',title)
     .replace('<width>x<height>',width+'x'+height);
@@ -165,3 +171,6 @@ else{
   }
   eq(fs.readdirSync(dir).sort(),outputs.map(s=>s.file).sort());
 }
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)
+  await plates(spec,takes,fixtures,visit,confirm);

@@ -19,12 +19,17 @@ const ear=['body','head','jaw','ear0','ear1','front0','front1','rear0','rear1'];
 const roles=['lamp','listener'],parts=[lamp,ear].map((a,i)=>a.map(p=>roles[i]+':'+p));
 const hands=['hand: left','hand: right','torch'],inside='way edge inside';
 const features=[...parts.flat(),...hands,'way panel','way edge',inside];
+// Append only. Keep the R809 owner numbers and its separate test
+// fixture intact. R810 supplies the mounted J1 and the tablet.
+const plate=['frame','feed','strip','tiles'];
+const lamps={'#ff2a1a':'red','#400000':'dim','#30d060':'green'};
+const extra=['lever',...Object.values(lamps),...plate];
 export const names=['background',...features,'shell',
   ...['corridor','hall','armour','workshop'].flatMap(r=>['floor','metal','plaster','wood'].map(n=>r+'_'+n)),
-  'other'];
+  'other',...extra];
 export const id=Object.fromEntries(names.map((k,i)=>[k,i]));
 const tag=name=>name===null?0:id[name]??id.other;
-const actor=names.map(k=>parts.findIndex(a=>a.includes(k))),probes=new Set(features);
+const actor=names.map(k=>parts.findIndex(a=>a.includes(k))),probes=new Set([...features,...extra]);
 eq(Object.keys(id),names);assert(names.length<256);
 
 // Read the two triangles with all four vertices at the opening's
@@ -60,8 +65,12 @@ function opening({scene,state:{hide:h}}){
   eq([pane.length,used.size],[4,4]);return pane;
 }
 function snapshot(ctx,batch){
-  const {scene,cameras,game,state}=ctx,pane=opening(ctx),rigs=game.creatures.rigs.slice(1);
-  eq([game.tablet.group.visible,...rigs.map(r=>r.root.visible)],[false,true,true]);
+  const {scene,cameras,game,state,pool}=ctx,pane=opening(ctx),rigs=game.creatures.rigs.slice(1);
+  const tablet=game.tablet.group,overlay=[];
+  eq(rigs.map(r=>r.root.visible),[true,true]);
+  if(!pool)eq(tablet.visible,false);
+  const light=pool&&game.things.tellLight().tells.find(q=>q.code==='J1');
+  if(pool)assert(lamps[light.set]&&light.colour===light.set);
   const cast=new Map(),layers=[[],[]],world=[],bar=[];
   for(const [i,r] of rigs.entries()){
     for(const [m,k] of creature(r,i===1)){
@@ -70,9 +79,22 @@ function snapshot(ctx,batch){
   }
   function add(o,w,j){
     if(!w.determinant())return;
-    const a=cast.get(o);
-    const name=a?a[1]:o.name==='copies: torch metal'?'torch':o.name||'other';
-    const group=a?layers[a[0]]:name===inside?bar:world;
+    const a=cast.get(o),card=o.parent===tablet;
+    let name=a?a[1]:o.name==='copies: torch metal'?'torch':o.name||'other';
+    if(card){
+      const i=tablet.children.indexOf(o);
+      eq([o.material.depthFunc,o.renderOrder],[T.AlwaysDepth,i?1001:1000]);
+      name=o.name==='camera tiles'?'tiles':plate[i];assert(name);
+    }else if(pool&&o.parent===pool.lever){
+      eq(o.name,'breaker_lever__lever__metal');name='lever';
+    }else if(pool&&o.name==='night things: boxes'&&j===65){
+      // Identify the actual tell by its instance, world transform
+      // AND instance colour. Never infer a fix from a green pixel.
+      assert(V().setFromMatrixPosition(w).distanceTo(V(59.774,1.4,2.32))<1e-5);
+      eq(V().setFromMatrixScale(w).toArray().map(round),[.12,.05,.012]);
+      const c=new T.Color();o.getColorAt(j,c);eq('#'+c.getHexString(),light.set);name=lamps[light.set];
+    }
+    const group=a?layers[a[0]]:card?overlay:name===inside?bar:world;
     group.push(batch(o,w,name,j));
   }
   const wm=M();
@@ -88,7 +110,9 @@ function snapshot(ctx,batch){
   });
   eq(layers.map(g=>g.map(o=>o.name)),parts);
   eq(bar.map(o=>o.name),state.way.inner?[inside]:[]);
+  eq(overlay.map(o=>o.name),tablet.visible?plate:[]);
   const have=world.map(o=>o.name);
+  if(pool)for(const k of ['lever',lamps[light.set],'plant_metal'])eq(have.filter(v=>v===k).length,1,k);
   for(const k of [...hands,'corridor_floor','corridor_metal','corridor_wood','corridor_plaster'])
     eq(have.filter(v=>v===k).length,1,k);
   eq([have.includes('way edge'),have.includes('way panel')],[!!state.way.bar,!!state.way.panel]);
@@ -98,7 +122,7 @@ function snapshot(ctx,batch){
   });
   const eyes=lenses.map(l=>V().setFromMatrixPosition(M().fromArray(l.view)));
   assert(close(eyes[0].distanceTo(eyes[1]),.063));
-  return {lenses,world,layers,pane,bar};
+  return {lenses,world,layers,pane,bar,overlay};
 }
 
 const inc=(o,k)=>o[k]=(o[k]??0)+1;
@@ -119,6 +143,27 @@ function planes(faces,matrix){
   const out=['left','right','bottom','top','near','far'].filter((_,j)=>max[j]<-1e-6);
   return {out,max:max.map(round)};
 }
+// For long runs of consecutive displays that do not need a full
+// raster, prove only what the clip planes exclude. A missing common
+// plane is NOT evidence that even one sample is visible. Cross-check
+// both of these margins against eyeDepth on every detailed frame.
+export function margins(){
+  const batch=batches();
+  return ({game,cameras},who)=>{
+    const i=roles.indexOf(who);assert(i>=0);
+    const r=game.creatures.rigs[i+1],meshes=creature(r,i===1);
+    assert(r.root.visible);
+    const list=Array.from(meshes,([m,k])=>{
+      assert(m.visible&&m.material.visible&&m.matrixWorld.determinant());
+      return batch(m,m.matrixWorld,k,-1);
+    });
+    const rig=flat(list),head=list.find(m=>m.name==='head').faces;
+    return cameras.map(c=>{
+      const m=M().fromArray(c.projectionMatrix.toArray().map(Math.fround)).multiply(c.matrixWorld.clone().invert());
+      return {rigPlane:planes(rig,m),headPlane:planes(head,m)};
+    });
+  };
+}
 // First compare a frustum-culled, three-layer composition against a
 // fresh single raster of ALL faces. Separate the two projected heads
 // from the whole-actor footprints (ears, jaw and bulb aren't heads).
@@ -134,7 +179,8 @@ function eyeDepth(q,lens){
   const room=pass(faces(q.world)),people=q.layers.map(l=>pass(faces(l)));
   const heads=q.layers.map((l,i)=>flat(l.filter(o=>o.name===roles[i]+':head')));
   assert(heads.every(p=>p.length));
-  const solo=heads.map(pass),grip=flat(q.bar);
+  const solo=heads.map(pass),grip=flat(q.bar),card=flat(q.overlay);
+  const pad=card.length?pass(card):null;
   const bar=grip.length?pass(grip):null,pane=q.pane&&pass(q.pane);
   const mask=Buffer.alloc(size*size),depth=room.depth,counts=new Uint32Array(names.length);
   const bounds={},samples=new Map(),cover={},rays=[];
@@ -149,6 +195,9 @@ function eyeDepth(q,lens){
     }
     if(depth[i]!==full.depth[i]||j!==full.ids[full.owner[i]])assert.fail('unfiltered mismatch at '+i);
     const opaque=j;
+    // Opaque AlwaysDepth tablet parts come after ordinary surfaces,
+    // before the transparent shell and the foreground exit grip.
+    if(pad?.owner[i]){j=pad.ids[pad.owner[i]];depth[i]=pad.depth[i];}
     if(pane){
       if(pane.owner[i])clear++;
       else{j=id.shell;depth[i]=0;}
@@ -176,7 +225,7 @@ function eyeDepth(q,lens){
     }
     counts[j]++;mask[i]=j;
   }
-  for(const [k,i] of samples)rays.push(ray(lens,k===inside?grip:all,i,depth[i],k,size));
+  for(const [k,i] of samples)rays.push(ray(lens,k===inside?grip:plate.includes(k)?card:all,i,depth[i],k,size));
   if(pane){
     const i=pane.owner.findIndex(x=>x!==0);assert(i>=0&&clear>0&&clear<size*size);
     rays.push(ray(lens,q.pane,i,pane.depth[i],'opening',size));
