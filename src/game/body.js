@@ -145,8 +145,12 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       // first, for the part the source's hand says is due now (asked here, for the share paid at this step; no answer, or one
       // the table has no words for, leaves the line as it was)
       if (byHand?.(f.o.code)) {
-        const done = 1 - f.left / f.o.secs;
-        return FIX_BY_HAND(byPartWords(W, f.o.code, byHand.part?.(f.o.code, done)) ?? byHandWords(W, f.o.code, f.o.fix, done), f.left);
+        const { code, secs, fix } = f.o, done = 1 - f.left / secs;
+        const end = byHand.stageEnd?.(code, done);
+        // Subtract the time for later parts. Keep the whole-job clock
+        // for a single hold or a source that doesn't report an endpoint.
+        const left = end > done && end < 1 ? f.left - (1 - end) * secs : f.left;
+        return FIX_BY_HAND(byPartWords(W, code, byHand.part?.(code, done)) ?? byHandWords(W, code, fix, done), left);
       }
       // while a kept hold is on, the words say what keeps it: the key down and the feet still; the view is free (W.keep, input.js)
       if (keeping && held === f.i && W.keep) return `${W.keep}: ${f.o.fix} (${f.left.toFixed(1)} s)`;

@@ -1,7 +1,8 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, dispatch, arrowAngle } from '../src/game/directions.js';
+import { makeDirections, makeRouteReminder, dispatch, arrowAngle } from '../src/game/directions.js';
+import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
 import { makePaths } from '../src/sim/paths.js';
@@ -62,9 +63,12 @@ assert.deepEqual(storage(12.6, 5), ['Valve aisle', 'Right']);
 assert.deepEqual(storage(16.4, 1), ['Valve wheel', 'Ahead']);
 night.jobs.push({ code: 'J11', brokeAt: 28, fixedAt: -1 });
 assert.equal(route().code, 'J4');
+assert.match(outageGuide(route(), jobs[3], 'Storage', 'A').action, /rim.*clockwise/);
+assert.equal(outageGuide(route(), jobs[10], 'Security office', 'X'), null);
 assert.match(notice(), /Cameras in Security office.*X for alarms/);
 night.jobs[0].fixedAt = 28;
 assert.equal(route().code, 'J11');
+assert.match(outageGuide(route(), jobs[10], 'Security office', 'X').action, /Hold Restart/);
 assert.match(notice(), /Repair complete.*1 of 3 fixed/);
 assert.equal(message().repair, 'J4');
 night.jobs[1].fixedAt = 28;
@@ -81,6 +85,47 @@ assert.equal(message().repair, 'J1');
 night.jobs.length = 0;
 assert.equal(route().code, undefined);
 assert.equal(route().bearing, undefined);
+
+// Leave the tablet open beyond the alarm, then put it away. The
+// reminder is short, follows a stationary turn, and yields to the hand.
+{
+  const remind = makeRouteReminder();
+  const b = { ...body, x: 23, z: 37.4, yaw: Math.PI / 2, tablet: true };
+  const n = { jobs: [{ code: 'J3', brokeAt: 50.25, fixedAt: -1 }], t: 51 };
+  const step = () => {
+    const d = directions(b, n);
+    return dispatch({ ...session, night: n }, b, d, 'X', remind(b, n, d))?.text ?? '';
+  };
+  const guide = (key) => outageGuide(directions(b, n), jobs[2], 'Workshop', key);
+  assert.equal(step(), '');
+  assert.equal(guide('X').next, 'Lobby');
+  assert.match(guide('X').caption, /Turn around/);
+  assert.match(guide('A').lower, /^A:/);
+  assert.match(guide('Tab').action, /hold E/);
+  assert.match(guide('X').action, /Reset.*counterclockwise/);
+  n.t = 62; b.tablet = false;
+  assert.match(step(), /Climate alarm in Workshop.*Behind you: Lobby/);
+  b.yaw *= -1;
+  assert.match(step(), /Ahead: Lobby/);
+  n.t = 68;
+  assert.equal(step(), '');
+  b.x = 27; b.prompt = 'Left trigger: light on';
+  assert.equal(step(), '');
+  b.prompt = '';
+  assert.match(step(), /Great Hall$/);
+  n.t = 80; b.phase = 'hidden';
+  assert.equal(step(), '');
+  b.phase = 'free';
+  assert.match(step(), /Great Hall$/);
+  b.x = 36; b.z = 9.5;
+  assert.equal(guide('X').next, 'Climate panel');
+  assert.match(step(), /Climate panel$/);
+  n.jobs[0].fixedAt = n.t;
+  assert.match(step(), /Repair complete/);
+  assert.equal(guide('X'), null);
+  const retry = { t: 0, jobs: [] };
+  assert.equal(remind(b, retry, directions(b, retry)), false);
+}
 
 // Coming out of the Workshop, the west end of this same corridor
 // opens directly into Armour. No turn south through the Great Hall.

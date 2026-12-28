@@ -1,6 +1,40 @@
 import * as THREE from 'three';
 import { FAULT, arrowAngle } from './directions.js';
 
+// Even if the recorder or climate alarm came second, the guide can
+// describe any of the twelve repairs. These are the playable gestures,
+// not the early map descriptions (for example, the valve takes one hand).
+const HAND_ACTION = {
+  J1: 'Grip the lever and lift it all the way',
+  J2: 'Lift the handset and hold it out',
+  J3: 'Hold Reset, turn dial counterclockwise',
+  J4: 'Grip the rim and turn clockwise',
+  J5: 'Hold the lower hoist button',
+  J6: 'Hold each key: 1, 5, 9, Enter',
+  J7: 'Shut case, turn key counterclockwise',
+  J8: 'Shut pane, turn latch counterclockwise',
+  J9: 'Open hatch, pull plug straight out',
+  J10: 'Hold Silence, then hold Reset',
+  J11: 'Hold Restart until green',
+  J12: 'Crouch, turn tap clockwise and hold',
+};
+const TURN = { 'Behind you': 'Turn around', Left: 'Turn left', Right: 'Turn right', Ahead: 'Straight ahead' };
+
+// The failed camera is not a map of the room on that camera. Give the
+// guard a bearing to the first outstanding job, even if a later job
+// caused the outage. Don't disclose anything about a hunter's position.
+export function outageGuide(route, job, room, key) {
+  if (!job || route.code !== job.code || !route.next || !Number.isFinite(route.bearing)) return null;
+  const turn = TURN[route.turn];
+  return {
+    angle: arrowAngle(route.bearing),
+    caption: route.door ? 'Next door  ·  ' + turn : turn,
+    next: route.next, goal: (FAULT[job.code] ?? job.what) + ' in ' + room,
+    action: key === 'Tab' ? 'Stand still and hold E to repair' : HAND_ACTION[job.code] ?? job.fix,
+    lower: key + ': Lower',
+  };
+}
+
 // The tablet: held up in front of the eyes, it shows one of the nine cameras, the clock and tonight's job sheet.
 // Stand-in: a dark slab with a picture. The camera's picture is drawn into a small target a few times a second.
 // With the cameras out (J11) or the building full of haze (J3) there is no picture, as the rules have it.
@@ -113,14 +147,46 @@ export function buildTablet({ map, rules, renderer, camera }) {
     lens.lookAt(c.x + Math.cos(a) * 7, map.cam_target, c.y + Math.sin(a) * 7);
     lens.updateMatrixWorld(true);
   }
-  // rows: how many rows the height is shared out into (else as many as there are lines): the strip keeps its rows whatever is
-  // on them, so that no line moves when another comes or goes (R429)
-  function write(s, lines, size, color = '#bfe8c8', rows = lines.length) {
-    const text = lines.join('\n'); s.lines = lines; if (s.text === text) return; s.text = text;
-    s.g.fillStyle = '#020403'; s.g.fillRect(0, 0, s.c.width, s.c.height);
-    s.g.fillStyle = color; s.g.font = `${size}px ui-monospace, Menlo, Consolas, monospace`; s.g.textBaseline = 'middle';
-    lines.forEach((l, i) => s.g.fillText(l, 18, s.c.height * (i + 0.5) / rows));
-    s.t.needsUpdate = true;
+  // Only repaint after a new instruction or a five-degree turn. This
+  // texture replaces a lost feed, never a working camera picture.
+  function writeOutage(dead, guide) {
+    const text = guide ? [dead[1], guide.lower, guide.angle, guide.caption, guide.next, guide.goal, guide.action].join('\n') : dead.join('\n');
+    if (card.text === text) return;
+    card.text = text;
+    const g = card.g, amber = '#ffca76', pale = '#e2f6e9';
+    g.save();
+    g.scale(card.c.width / 480, card.c.height / 270);
+    g.fillStyle = '#06100f'; g.fillRect(0, 0, 480, 270);
+    g.textBaseline = 'middle';
+    const line = (words, x, y, size, ink, width) => {
+      g.font = 'bold ' + size + 'px system-ui, sans-serif';
+      g.fillStyle = ink; g.fillText(words, x, y, width);
+    };
+    if (guide) {
+      g.fillStyle = '#372716'; g.fillRect(0, 0, 480, 46);
+      g.fillStyle = amber; g.fillRect(0, 0, 6, 46);
+      line(dead[1], 18, 24, 22, amber, 315);
+      g.textAlign = 'right'; line(guide.lower, 465, 24, 23, pale, 115);
+      g.textAlign = 'left';
+      g.save(); g.translate(77, 115);
+      g.lineWidth = 3; g.strokeStyle = '#ac8751';
+      g.beginPath(); g.arc(0, 0, 55, 0, Math.PI * 2); g.stroke();
+      for (let i = 0; i < 4; i++) {
+        g.fillStyle = pale; g.fillRect(-2, -60, 4, 10); g.rotate(Math.PI / 2);
+      }
+      g.rotate(guide.angle);
+      g.fillStyle = amber;
+      g.beginPath(); g.moveTo(0, -44); g.lineTo(32, 32); g.lineTo(0, 18); g.lineTo(-32, 32); g.closePath(); g.fill();
+      g.restore();
+      line(guide.caption.toUpperCase(), 155, 90, 23, pale, 308);
+      line(guide.next, 153, 135, 45, amber, 312);
+      g.fillStyle = '#486058'; g.fillRect(17, 182, 446, 2);
+      line(guide.goal, 17, 208, 27, pale, 446);
+      line(guide.action, 17, 244, 25, amber, 446);
+    } else {
+      dead.forEach((l, i) => line(l, 18, 109 + i * 52, 26, amber, 444));
+    }
+    g.restore(); card.t.needsUpdate = true;
   }
 
   // Left: the feed and three independent alarm rows. Right: the guard's
@@ -129,7 +195,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   function writeStrip(lines, route, fixed, total) {
     const right = [route.here ? 'You: ' + route.here : 'Security', ...(route.next
       ? [route.turn.toUpperCase(), route.next]
-      : [fixed + ' of ' + total + ' fixed', 'Survive until 6 AM'])];
+      : [fixed + ' of ' + total + ' fixed', route.code ? 'Fix all by 6 AM' : 'Survive until 6 AM'])];
     // Five-degree steps keep a resting headset from repainting the
     // texture for every tiny motion. The pointer never covers the feed.
     const heading = Number.isFinite(route.bearing) ? arrowAngle(route.bearing) : null;
@@ -205,7 +271,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // drawn through is, in degrees across the picture, read back from the lens itself (the map's cam_fov)
   const cost = { drawn: 0, calls: 0, triangles: 0, across: 0 };
   // One body step. on: the tablet is held up; cam: which camera; session: the night
-  function step({ on, cam, session, route = {} }) {
+  function step({ on, cam, session, route = {}, key = 'Tab' }) {
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
     group.visible = up > 0;
     group.position.set(0, -LOW - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
@@ -217,10 +283,15 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const names = left.map((j) => `${FAULT[j.code] ?? mine(j).what} (${session.roomName(mine(j))})`), fit = names.length > ROWS - 1 ? ROWS - 2 : names.length;
     const list = !names.length ? [sheet] : names.slice(0, fit);
     if (names.length > fit) list.push(`and ${names.length - fit} more`);
-    writeStrip([`${session.clock}  CAM ${cam + 1}  ${c.name}`, ...list], route, night.jobs.length - left.length, session.cfg?.jobs.count ?? rules.jobs.count);
+    const dead = F.nocam ? ['No picture.', 'The camera server is down.'] : F.haze ? ['No picture.', 'The cameras see only haze.'] : null;
+    const first = dead && left.length ? mine(left[0]) : null;
+    const guide = first && outageGuide(route, first, session.roomName(first), key);
+    // Once the large compass is up, use the strip for the guard's room
+    // and shift progress instead of drawing a second, smaller compass.
+    writeStrip([`${session.clock}  CAM ${cam + 1}  ${c.name}`, ...list], guide ? { here: route.here, code: route.code } : route,
+      night.jobs.length - left.length, session.cfg?.jobs.count ?? rules.jobs.count);
     said = { clock: session.clock, camera: cam + 1, cameras: map.cams.length, name: c.name, sheet, lines: strip.lines, directions: strip.directions, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
-    const dead = F.nocam ? ['No picture.', 'The camera server is down.'] : F.haze ? ['No picture.', 'The cameras see only haze.'] : null;
     blank.visible = !!dead; screen.visible = !dead;
     // R527: no picture is drawn while the card is up, and the last one drawn is from before it. So the count to the next picture
     // does not stand still under the card but is put where it is with the tablet down: the first step the card is gone asks for
@@ -230,7 +301,11 @@ export function buildTablet({ map, rules, renderer, camera }) {
     // put back to where it is before any picture: the first picture after the card is drawn however few pictures of the view were
     // made under it (a bot or a check that runs many steps to a picture). From that picture on the rule counts as before, and a
     // change of camera is drawn at once as before.
-    if (dead) { write(card, dead, 26, '#d0a070'); said.noPicture = dead; due = false; since = 1e9; lastAt = -1e9; return; }
+    if (dead) {
+      writeOutage(dead, guide); said.noPicture = dead;
+      if (guide) said.guide = guide;
+      due = false; since = 1e9; lastAt = -1e9; return;
+    }
     if (++since >= feed.every || cam !== shown) { since = 0; due = true; shown = cam; }
   }
   // Once a picture, before the view is drawn: draws the camera's picture if one is due, and at most once in `feed.pictures`
@@ -283,6 +358,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   function again() { if (shown < 0) return false; due = true; lastAt = -1e9; return true; }
   // words(): null with the tablet down; else { clock, camera (1 to 9), cameras, name, sheet (the whole job sheet, each thing's full sentence), lines (the lines as drawn: the
   // clock and camera, then one a broken thing, two to four in all), jobs (each thing broken now, in the order they broke: { code, words (as drawn, without what
-  // stands before it on its row), row (2 to 4, or null where it has none) }), noPicture (null, or the two lines of the card) }
+  // stands before it on its row), row (2 to 4, or null where it has none) }), noPicture (null or the outage),
+  // guide (the large compass and repair instructions, only on a lost feed) }
   return { group, sight, step, draw, reset, again, lens, aim, sees, cost, tiles, tileAt, face, top, words: () => (said ? { ...said } : null), get shown() { return shown; } };
 }

@@ -26,15 +26,17 @@ Open the local address Vite prints in a WebGL 2 browser. Choose **Play on deskto
 
 When an alarm sounds, look for the amber sign over the next doorway. The tablet lists faults in the order they sounded. Its right side shows **your room**, not the room on camera. Turn until the arrow points up, then follow it around exhibits and through doorways. In the last room it names the control to look for by the red light. Directions stay available when the cameras go dark.
 
-The arrow shows a way to the first unfinished repair, not a safe path past a creature. If you have to hide, a new alarm can still tell you the room without raising the tablet. Wait until it's safe to check your route. The arrow disappears when there are no outstanding alarms.
+The arrow points to the first unfinished repair. It doesn't know where the creatures are. If haze or a server outage takes out the cameras, the blank picture becomes a large compass. The big amber name is the next door or control. The line below names the alarm and its room. Lower the tablet with Tab on desktop or X in VR (A if the flashlight is in your left hand).
+
+Brief directions return when you lower the tablet, enter another room or leave cover. They give way to hand prompts and nearby hunters. A new alarm can still name the room while you're hiding. Wait until it's safe to check your route. The arrow disappears when there are no outstanding alarms.
 
 For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Then use a trigger at the title. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
 
 ## Fix an alarm
 
-Follow the amber mark on the control. On desktop, stop and hold E. In VR, use the hand opposite your flashlight: press buttons with your index finger and squeeze the side grip on anything that moves. Let go before taking the next part. If you have to run, the meter keeps the time you've earned.
+Follow the amber mark on the control. On desktop, stop and hold E for the whole repair. In VR, use the hand opposite your flashlight: press buttons with your index finger and squeeze the side grip on anything that moves. Each instruction counts down just that action. Let go before taking the next part. If you have to run, the meter keeps the time you've earned.
 
-- If the cameras go dark, follow the tablet directions back to Security. Hold Restart under the RECORDER sign until the cameras come back.
+- For haze, find CLIMATE in the Workshop. Hold Reset until the dial lights up, then turn the dial counterclockwise. For a server outage, find RECORDER in Security. Hold Restart until the light goes green.
 - For the fire alarm, hold Silence on the left before Reset on the right. For the roller door, use the lower button under HOIST.
 - For the open case, window or PA, move the door first. Release it and follow the amber mark to the key, latch or plug.
 

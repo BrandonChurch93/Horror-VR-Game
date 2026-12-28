@@ -891,6 +891,14 @@ export function makeFix({ scene, game }) {
   // halfway through the repair; the gallery pane takes two thirds.
   const due = (p, t, done) => t && done >= (p.real ? t.lo : t.begin) - 1e-9 &&
     done < (p.real ? t.upTo : t.end) - 1e-9;
+  // Use the same boundary for the instruction timer and the handoff.
+  // The count can change before the next picture moves the lit ring.
+  function handStageEnd(code, done) {
+    const p = pieces[code];
+    if (!p || p.parts.length <= 1) return 1;
+    const t = p.parts.find(part => due(p, part, done));
+    return t ? (p.real ? t.upTo : t.end) : 1;
+  }
   const NONE = { left: null, right: null };
 
   // Once a body step, asked by the source (input.js) in place of the trigger: are the hands doing the fix now?
@@ -1176,5 +1184,5 @@ export function makeFix({ scene, game }) {
     const i = ends.findIndex((e) => done < e - 1e-9);
     return i < 0 ? ends.length - 1 : i;
   };
-  return { claims, step, holds, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart };
+  return { claims, step, holds, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd };
 }

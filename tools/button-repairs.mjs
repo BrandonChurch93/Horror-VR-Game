@@ -48,9 +48,11 @@ for (const [name, tape, code, duration] of [
     assert.equal(at('wrong-reset').worked, 0);
     assert.equal(at('silence-short').worked, 0);
     paused('silence-4', 'silence-banked', 1);
+    assert.match(at('panel').prompt, /Silence.*\(2\.5 s\)$/);
+    assert.match(at('silence-banked').prompt, /Silence.*\(1\.5 s\)$/);
     const handoff = at('wrong-silence');
     assert.deepEqual([handoff.worked, handoff.panel.pressed, handoff.panel.turn], [2.5, 0, 1]);
-    assert.match(handoff.prompt, /^Hold Reset with your left index finger/);
+    assert.match(handoff.prompt, /^Hold Reset with your left index finger \(2\.5 s\)$/);
     paused('reset-4', 'reset-banked', 3.5);
     assert.equal(at('reset-10').worked, duration);
   } else {

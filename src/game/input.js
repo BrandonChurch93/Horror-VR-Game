@@ -125,8 +125,7 @@ function headsetWords(uses, light, tablet, board) {
         `Grip the tap again with your ${hand} hand`] },
   };
 }
-// The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
-// It is the same for every source, so it is one line here and not one in each table above.
+// Time left for the action named on this line, not the following action.
 export const FIX_BY_HAND = (fix, left) => `${fix} (${left.toFixed(1)} s)`;
 // R483 (lead 993 of Dec 20, 2026): what that line says the hand does. A table may carry `byHand`, its own words for a fault by
 // its code: the headset's say which hand lifts the breaker's lever (J1), the hand that does not hold the flashlight. Any other
@@ -208,6 +207,7 @@ export const byHandOf = (source) => {
   if (typeof source?.byHand !== 'function') return null;
   const by = (code) => !!source.byHand(code);
   if (typeof source.handPart === 'function') by.part = (code, done) => { try { return source.handPart(code, done); } catch { return null; } };
+  if (typeof source.handStageEnd === 'function') by.stageEnd = (code, done) => source.handStageEnd(code, done);
   return by;
 };
 // The words at a hiding spot the source's hand gets into and out of at the edge (R333), in place of the word for `use`:

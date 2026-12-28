@@ -119,15 +119,35 @@ export const arrowAngle = bearing => Math.round(bearing * 36 / Math.PI) * Math.P
 // separating "Behind you" from the name of the door.
 export const DISPATCH_BREAK = '   ·   ';
 
+// Notice transitions on simulation steps, even when a switch, tablet or
+// nearby creature is taking priority. Only the expiry is kept: the turn
+// itself must follow the player's head, not the pose at the doorway.
+export function makeRouteReminder() {
+  let lastNight, room, code, reading, outside, until;
+  return (b, night, route) => {
+    const free = b.phase === 'free' && !b.tablet;
+    if (night !== lastNight || !free || !route.code) until = -1;
+    else if (reading || !outside || room !== route.room) until = night.t + 5;
+    else if (code !== route.code) {
+      // After finishing one of several open jobs, let the confirmation
+      // play before naming the next door. New alarms have their own cue.
+      until = code ? night.t + 8 : -1;
+    }
+    lastNight = night; room = route.room; code = route.code;
+    reading = b.tablet; outside = b.phase === 'free';
+    return night.t < until;
+  };
+}
+
 // A short dispatch, never a waypoint glued to the player's field of view.
 // In quiet cover, announce a new fault without telling the guard to move.
 // The exit control keeps its own line. A raised tablet or danger wins.
-export function dispatch(session, b, directions, key) {
+export function dispatch(session, b, directions, key, remind = false) {
   const { night, cfg } = session;
   const hidden = b.phase === 'hidden';
   if (b.tablet || (!hidden && (b.phase !== 'free' || b.prompt))) return null;
   const latest = night.jobs.at(-1);
-  if (!latest) return !hidden && night.t < 5 ? { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' } : null;
+  if (!latest) return !hidden && night.t < 8 ? { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' } : null;
   const fixed = night.jobs.filter((j) => j.fixedAt >= 0);
   const lastFix = fixed.reduce((most, j) => !most || j.fixedAt >= most.fixedAt ? j : most, null);
   if (!hidden && lastFix && lastFix.fixedAt >= latest.brokeAt && night.t - lastFix.fixedAt < 4) {
@@ -137,10 +157,12 @@ export function dispatch(session, b, directions, key) {
     // without trying to infer the finished job from the next route or text.
     return { text, repair: lastFix.code };
   }
-  if (latest.fixedAt >= 0 || night.t - latest.brokeAt >= 8) return null;
-  const job = session.body.jobs.find((j) => j.code === latest.code);
-  const alert = (FAULT[latest.code] ?? job.what) + ' in ' + session.roomName(job);
+  const fresh = latest.fixedAt < 0 && night.t - latest.brokeAt < 8;
+  if (!fresh && (!remind || hidden || !directions.code)) return null;
+  const code = fresh ? latest.code : directions.code;
+  const job = session.body.jobs.find((j) => j.code === code);
+  const alert = (FAULT[code] ?? job.what) + ' in ' + session.roomName(job);
   if (hidden) return { text: alert + DISPATCH_BREAK + key + ': tablet' };
-  const hint = latest.code !== directions.code ? key + ' for alarms' : directions.turn + ': ' + directions.next;
+  const hint = code !== directions.code ? key + ' for alarms' : directions.turn + ': ' + directions.next;
   return { text: alert + DISPATCH_BREAK + hint };
 }

@@ -20,6 +20,12 @@
 - Steps: turn in place, follow the amber arrow past the worktable, then face the wall panel. Change cameras. Lower the tablet to work.
 - Expect: the arrow follows the guard's view, not the camera feed. It points around the table before pointing at the climate controls. The other repairs have their own control names. There is no arrow when all reported faults are clear.
 
+## Follow the first alarm without a walkthrough
+- Start: the private title, no options or seed in the address. Start Night 1 and stay in Security. Open the tablet with Tab on desktop or X in VR (A with a left-hand flashlight).
+- Steps: at the climate alarm, try another camera. Keep the tablet up until the original announcement has expired. Lower it and turn through the Lobby. Follow the amber names through the Great Hall and Service corridor. Check the tablet again in the Workshop.
+- Expect: the haze takes the camera feed, not the instructions. The large arrow turns with you, not the camera. The next door is distinct from the repair room. With the tablet down, brief directions return at each threshold. They leave room for danger, cover and hand prompts. Nothing steers or moves the player.
+- Repair: in VR, hold Reset with the free index finger, grip the dial and turn counterclockwise. On desktop, stand still and hold E. Verify the live feed returns after green, with no stale arrow or directions.
+
 ## Play the default night
 - Start: reload without a seed override (1912). Choose Enter VR and pull a trigger. Keep the flashlight in your right hand. The [example route](README.md#the-default-night) includes the clock readings.
 - Workshop: follow the tablet despite the haze. Hold Reset halfway, lift your finger and come back. The meter should keep the time earned. Finish Reset and turn the dial counterclockwise. Check that the panel goes green and the camera clears.
