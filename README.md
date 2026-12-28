@@ -26,7 +26,7 @@ Open the local address Vite prints in a WebGL 2 browser. Choose **Play on deskto
 
 When an alarm sounds, look for the amber sign over the next doorway. The tablet lists faults in the order they sounded. Its right side shows **your room**, not the room on camera. Turn until the arrow points up, then follow it around exhibits and through doorways. In the last room it names the control to look for by the red light. Directions stay available when the cameras go dark.
 
-The arrow shows a way to the first unfinished repair, not a safe path past a creature. If you have to run or hide, check it again when you're clear. It disappears when there are no outstanding alarms.
+The arrow shows a way to the first unfinished repair, not a safe path past a creature. If you have to hide, a new alarm can still tell you the room without raising the tablet. Wait until it's safe to check your route. The arrow disappears when there are no outstanding alarms.
 
 For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Then use a trigger at the title. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
 
@@ -41,6 +41,22 @@ What protects you from one creature can give you away to another. The night repo
 | Listener · low to the ground, with large ears | Throw a loose object away from your escape route, then sneak. It follows noise. |
 
 At the report, release the trigger and pull again in VR, or choose **Play on desktop** on the computer. You'll start another night at midnight with a fresh set of alarms.
+
+## The default night
+
+<details>
+<summary>Show one route through the three repairs (spoilers)</summary>
+
+Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave the flashlight in your right hand and pull a trigger. These are clock readings from [one run with simulated controllers](FLOWS.md#play-the-default-night), not deadlines. Patrols can change with your movements. If you want to try this night again, reload the page rather than starting Night 2.
+
+1. **12:25 AM · Climate alarm.** Start in Security. Even through the haze on the camera feed, the tablet points to the Lobby. Walk through the Great Hall and Service corridor to the Workshop. At the amber CLIMATE sign, press Reset with your left index finger for three seconds. When the dial lights up, grip it and turn a quarter turn counterclockwise over two seconds. The panel turned green at 12:41. Switch off the flashlight.
+2. **2:19 AM · Motion sensor.** Walk back into the Service corridor and take the Armour hall door. Follow the amber KEYPAD sign. Press **1, 5, 9, Enter** with your index finger, one second each. Lift between presses. The strip above the panel shows the next key in amber and completed keys in green. After the last key, run north past the armour. Grip the sentry box door and pull it toward you. The guard was inside by 2:41.
+3. **4:22 AM · Tap in Restrooms.** You can read the alert from inside the sentry box. Check the route with X, lower the tablet and wait for a gap. On this run the guard pushed out around 5:12 and sprinted through the Great Hall and Lobby. Click the right stick to crouch at the running tap. Turn on the flashlight, grip the handle and turn your wrist a quarter turn clockwise. Keep holding until the water stops and the sign turns green.
+4. **5:22 AM · Get out of sight.** Switch off the flashlight, back away from the sink and pull open the middle stall. The guard was hidden by 5:25. Stay alive until 6 AM. You don't have to reach the front doors yourself.
+
+On desktop, the same controls light up. Stand still and hold E for each repair instead of moving a virtual hand. Use E to enter and leave cover, Tab for the tablet and F for the flashlight.
+
+</details>
 
 ## Try the same first alarm twice
 

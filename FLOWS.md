@@ -20,6 +20,13 @@
 - Steps: turn in place, follow the amber arrow past the worktable, then face the wall panel. Change cameras. Lower the tablet to work.
 - Expect: the arrow follows the guard's view, not the camera feed. It points around the table before pointing at the climate controls. The other repairs have their own control names. There is no arrow when all reported faults are clear.
 
+## Play the default night
+- Start: reload without a seed override (1912). Choose Enter VR and pull a trigger. Keep the flashlight in your right hand. The [example route](README.md#the-default-night) includes the clock readings.
+- Workshop: follow the tablet despite the haze. Hold Reset halfway, lift your finger and come back. The meter should keep the time earned. Finish Reset and turn the dial counterclockwise. Check that the panel goes green and the camera clears.
+- Armour hall: switch off the light and follow the next alarm through the Service corridor, directly to Armour hall. Hold 1, 5, 9 and Enter in turn. The active key is amber, completed keys green. Pull open the sentry box and release the grip inside.
+- From cover: the new tap alarm should name the Restrooms and the tablet button without replacing the exit instruction. Raise the tablet. The alert should clear, and the route should lead to the Great Hall. Lower the tablet and push out with a fresh grip.
+- Restrooms: sprint via the Lobby. Click the right stick to crouch, grip the tap and turn clockwise. The stream should continue through the final hold and stop at green. Take cover in the middle stall. Expect three completed repairs, dawn at 6 AM and a clean Night 2 after a fresh trigger pull.
+
 ## Get caught and retry
 - Start: let the Statue approach in the Sculpture court, the Lamplighter in the Loading dock or the Listener in Storage.
 - Steps: face the creature as it closes in. Read the report after the catch, then start again.
