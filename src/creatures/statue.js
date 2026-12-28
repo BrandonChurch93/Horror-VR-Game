@@ -25,12 +25,12 @@ function foundry(S) {
     sh.fragmentShader = 'uniform vec3 uSuit, uMetal, uDusk; uniform sampler2D uPatina; varying vec2 castSurface;\n' +
       sh.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
-          vec3 age = texture2D(uPatina, vBumpMapUv).rgb;
+          vec3 age = texture2D(uPatina, vBumpMapUv * vec2(2.0, 2.6)).rgb;
           float metal = castSurface.y;
           float grain = age.g - 0.75;
           vec3 baseTint = mix(uSuit, uMetal, metal);
           diffuseColor.rgb *= baseTint * max(0.17, 0.93 + 1.85 * grain);
-          diffuseColor.rgb *= mix(vec3(1.0), vec3(.38,.82,.73), metal * smoothstep(.05,.26,age.r-age.g));`)
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(.55,.77,.68), metal * smoothstep(.05,.26,age.r-age.g));`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(castSurface.x - grain * .4, .15, .96);')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = metal * .48;')
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -130,11 +130,11 @@ function fingers(b,s,wrist,len) {
 // A thin dome with two sunken black sockets. The leaking patina runs
 // across the cheek and hangs in front of the teeth when the head tips.
 function mask(b,chin) {
-  b.sweep([[0,-.134,.032,.046,.056],[0,-.096,.022,.091,.084],
+  const face=b.sweep([[0,-.134,.032,.046,.056],[0,-.096,.022,.091,.084],
     [0,-.02,.015,.118,.101],[0,.009,-.011,.132,.134],
     [0,.032,-.011,.139,.139],[0,.102,-.003,.14,.14],[0,.155,.016,.121,.112],
     [0,.193,.017,.072,.064],[0,.203,.016,.004,.004]],gold,{
-    plane:up,rough:.356,sides:64,steps:7,tiles:2,
+    plane:up,rough:.356,sides:64,steps:7,tiles:2,sampleSurface:true,
     shape(p,x,y,t,a){
       const lens = Math.exp(-sq((Math.abs(p.x)-.062)/.035)-sq((p.y-.086)/.033))*Math.max(0,y);
       const bridge = Math.exp(-sq(p.x/.041)-sq((p.y-.052)/.052))*Math.max(0,y);
@@ -167,14 +167,16 @@ function mask(b,chin) {
         [x+s*.005,-len,z+.005,d*.28]],pitch,{steps:3,sides:7,rough:.13});
       b.oval(x+s*.005,-len,z+.005,d*.61,d*1.44,d*.62,pitch,.16,7);
     }
-    // Irregular fractures cut through the forehead and the rim of the socket.
-    for (const [x,y,dx,dy] of [[.049,.12,.029,.044],[.086,.056,.032,-.052],[.036,.064,-.015,-.05],[.018,.167,-.031,-.052]]) {
-      if (s===-1 && y===.167) continue;
-      const crack=Array.from({length:13},(_,i)=>{
-        const t=i/12, X=x+t*dx+.003*Math.sin(i*2.6+s), Y=y+t*dy;
-        const r=Y<.106?.143:.144*Math.sqrt(Math.max(.2,1-sq((Y-.106)/.103)));
-        const Z=Math.sqrt(Math.max(.001,r*r-X*X))+.002+.014*Math.max(0,1-Y/.125);
-        return [s*X,Y,-Z,.0016*(1-t)+.00036];
+    // A split from the socket and two smaller ones on the cheek. The
+    // first coordinate is the skull section, the second is off centre.
+    const splits = [[5.3,.42,1.03,.33],[4.36,.72,-1.54,.37],[4.39,.264,-1.26,-.103]];
+    if (s===1) splits.push([6.45,.163,-1.34,-.252]);
+    for (const [row,angle,dr,da] of splits) {
+      const crack=Array.from({length:37},(_,i)=>{
+        const t=i/36;
+        const kink=.021*Math.sin(13*t+s)+.013*Math.sin(37*t+row)+.006*Math.sin(65*t);
+        const point=face(row+t*dr,Math.PI/2-s*(angle+t*da+kink));
+        return [...point,.00118*(1-t)+.00018];
       });
       b.sweep(crack,0x281b15,{sides:5,steps:1,rough:.79});
     }

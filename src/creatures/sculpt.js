@@ -108,7 +108,7 @@ export function sculpt(parent, material, name) {
     finish.push(rough);
     uv.push(u, v);
   }
-  function sweep(path, color, { sides = 10, steps = 2, rough = .4, plane, axis, shape, tiles = 1, startCap = true, endCap = true } = {}) {
+  function sweep(path, color, { sides = 10, steps = 2, rough = .4, plane, axis, shape, tiles = 1, startCap = true, endCap = true, sampleSurface = false } = {}) {
     const count = (path.length - 1) * steps;
     const u = new V(...(axis ?? [1, 0, 0])), v = new V(), point = new V();
     const n = new V(), at = new V(), last = new V();
@@ -127,12 +127,12 @@ export function sculpt(parent, material, name) {
       if (u.lengthSq() < 1e-6) u.set(0, 0, 1).cross(n);
       u.normalize();
       v.crossVectors(n, u);
-      const start = positions.length / 3;
+      const start = positions.length / 3, sheen = typeof rough === 'function' ? rough(t) : rough;
       for (let j = 0; j <= sides; j++) {
         const f = j === sides ? 0 : tau * j / sides, x = Math.cos(f), y = Math.sin(f);
         point.copy(at).addScaledVector(u, a * x).addScaledVector(v, b * y);
         const tone = shape?.(point, x, y, t, f) ?? 1;
-        vertex(point, typeof color === 'function' ? color(t, x, y) : color, tone, rough, tiles * j / sides, offset * 4);
+        vertex(point, typeof color === 'function' ? color(t, x, y) : color, tone, sheen, tiles * j / sides, offset * 4);
         if (i && j) {
           const k = start + j, p = k - sides - 1;
           index.push(p - 1, p, k, p - 1, k, k - 1);
@@ -145,6 +145,20 @@ export function sculpt(parent, material, name) {
       if (startCap) index.push(first, first + j + 1, first + j);
       if (endCap) index.push(lastRow, lastRow + j, lastRow + j + 1);
     }
+    if (!sampleSurface) return;
+    // Attachment points use the same diagonal as the indexed triangles.
+    // Interpolate the sculpted positions, not the original spline or an
+    // ideal sphere: both eyes should see a line in the metal, not a wire.
+    return (section, angle) => {
+      const row = THREE.MathUtils.clamp(section * steps, 0, count);
+      const col = THREE.MathUtils.euclideanModulo(angle / tau, 1) * sides;
+      const i = Math.min(Math.floor(row), count - 1), j = Math.min(Math.floor(col), sides - 1);
+      const u = col - j, v = row - i;
+      const a = first + i * (sides + 1) + j, d = a + sides + 2;
+      const third = u > v ? a + 1 : d - 1;
+      return [0, 1, 2].map(k => positions[3*a+k] * (1 - Math.max(u,v))
+        + positions[3*third+k] * Math.abs(u-v) + positions[3*d+k] * Math.min(u,v));
+    };
   }
   function oval(x, y, z, w, h, d, color = white, rough = .42, sides = 12) {
     sweep([[x,y-h,z,0,0],[x,y-h*.73,z,w*.68,d*.68],[x,y,z,w,d],

@@ -3,6 +3,20 @@
 // Nothing here is made in capture mode.
 import { WORDS, isKeys } from './input.js';
 
+const counterplay = {
+  statue: 'Keep the Statue in your flashlight beam to freeze it. Back away before you turn.',
+  lamp: 'The Lamplighter tracks light. Switch off your flashlight and put the tablet away.',
+  listener: 'The Listener follows noise. Throw something to draw it away, then sneak past.',
+};
+
+// Use the actual result, not the wording of the report. A new start or a
+// successful dawn must not repeat advice from an earlier loss.
+export function retryTip(report) {
+  if (!report || report.win) return '';
+  if (report.reason === 'caught') return counterplay[report.caughtBy] ?? '';
+  return 'Check the tablet for unfinished repairs. Follow the amber signs before dawn.';
+}
+
 // R396 B (lead mails 646 and 675 of Dec 16, 2026): the same notice is shown once. A shut hiding spot's line is the hand's prompt
 // while the spot is looked at, and for 2.5 s after a use of it the body says it again with a period; the two stood one over the
 // other. The timed line is not SHOWN while the prompt that is shown is not empty and says the same: the same letters, or the
@@ -92,7 +106,9 @@ export function buildScreens(projectName, hideView, settings = null) {
   const last = part('p', 'shift-report');
   const objective = 'Fix three faults and survive until 6 AM.';
   const goal = part('p', 'shift-goal', objective);
-  const brief = part('p', 'shift-brief', 'Check your tablet for alarms. Follow the amber signs to each repair. Run or hide when the exhibits wake.');
+  const briefing = 'Check your tablet for alarms. Follow the amber signs to each repair. Run or hide when the exhibits wake.';
+  const brief = part('p', 'shift-brief', briefing);
+  let tip = '';
   const actions = part('div', 'shift-actions');
   const vrSlot = part('div', 'vr-slot');
   const play = part('button', 'play-flat', 'Play on desktop'); play.id = 'play-desktop';
@@ -198,7 +214,14 @@ export function buildScreens(projectName, hideView, settings = null) {
     root, source, vrSlot, vrStatus,
     // for tests and for whoever opens the list without a click: settingsOpen(true | false); answers whether it is open now
     settingsOpen(on) { if (settings && setFor && on !== undefined) { helpOpen = false; setOpen = !!on; setDraw(); } return !!settings && setFor && setOpen; },
-    title(line, fn) { onStart = fn; setOpen = helpOpen = false; setDraw(); set(last, line ?? ''); title.style.display = 'flex'; title.scrollTop = 0; show(prompt, ''); show(said, ''); words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0; },
+    title(line, fn, report) {
+      onStart = fn; setOpen = helpOpen = false; setDraw();
+      tip = retryTip(report);
+      set(last, line ?? ''); set(brief, tip || briefing);
+      title.style.display = 'flex'; title.scrollTop = 0;
+      show(prompt, ''); show(said, '');
+      words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0;
+    },
     night() { title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; clear = 0; armed = false; },
     // R421: the page's loop is on; and one picture of the title is being drawn (see above)
     open() { on = true; },
@@ -217,7 +240,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     // else { line (its words), open, rows: [{ name, words, less, more }] } (the rows of the list, shown while it is open)
     text() {
       const up = title.style.display !== 'none', closing = Number(words.style.opacity) > 0;
-      return { title: up, name: projectName, last: last.textContent, start: setFor ? play.textContent : input.start, help: [objective, ...input.help], prompt: prompt.textContent, said: said.textContent,
+      return { title: up, name: projectName, last: last.textContent, tip: up ? tip : '', start: setFor ? play.textContent : input.start, help: [objective, ...input.help], prompt: prompt.textContent, said: said.textContent,
         repair: said.textContent ? repair : null,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
         promptAt: span(prompt), saidAt: span(said), starts: { click: up && on && flat(), key: up && on && armed && flat() && vr !== 'failed' && !helpOpen && !setOpen }, settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };

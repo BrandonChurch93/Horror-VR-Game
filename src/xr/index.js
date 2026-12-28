@@ -198,18 +198,19 @@ export function installXR(o) {
   // What the page shows in words, read from the game's own screens (src/game/screens.js). No word here is VR's own.
   function pageWords() {
     const t = G.screens.text();
-    return { title: t.title ? [t.name, t.last, t.start, t.help] : null,      // the name, the line on the last night, the way to start, the lines of help
+    return { title: t.title ? [t.name, t.last, t.start, t.help, t.tip] : null,
       words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, black: t.black, hidden: t.hidden };
   }
   function boards(w) {
     let screen = null, prompt = null;
     if (w.title) {
-      const [name, last, start, help] = w.title;
+      const [name, last, start, help, tip] = w.title;
       // R663. Keep the page's words, including the swapped controls. The
       // previous night is a report, not another line of button help.
       screen = { key: 'title', lines: [
         { text: name, size: 0.10, bold: true, gap: 0.35 },
-        { text: last, size: 0.077, bold: true, ink: '#ffd598', balance: true, gap: 0.18, after: 0.50 },
+        { text: last, size: 0.077, bold: true, ink: '#ffd598', balance: true, gap: 0.18, after: tip ? 0.27 : 0.50 },
+        { text: tip, size: 0.056, ink: '#f1e7d4', balance: true, gap: 0.15, after: 0.55 },
         { text: start, size: 0.068, gap: 0.56 },
         ...(help ?? []).map((text) => ({ text, size: 0.044, left: true, gap: 0.18, after: 0.40 })),
       ].filter((l) => l.text) };

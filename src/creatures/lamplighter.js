@@ -120,32 +120,35 @@ function limb(parent,mat,s,leg,hip) {
 
 function crown(head,mat) {
   const b=sculpt(head,mat,'Lamplighter • milky eyes and nasal cleft');
-  b.sweep([[0,-.089,.04,.038,.029],[0,-.02,.025,.082,.063],
-    [0,.017,.023,.1,.085],[0,.045,-.007,.114,.106],[0,.077,.004,.115,.115],
+  // Recess the base of the skull behind the back of the throat. The
+  // bite stretches the mouth independently, right up to the cheekbones.
+  b.sweep([[0,-.071,.089,.032,.015],[0,-.022,.073,.068,.023],
+    [0,.012,.041,.092,.052],[0,.039,-.008,.112,.111],[0,.077,.004,.115,.115],
     [0,.115,.01,.108,.112],[0,.145,.018,.091,.098],[0,.176,.031,.046,.055],[0,.181,.034,.004,.004]],
     ash,{plane:up,sides:56,steps:6,tiles:2,rough:.38,shape(p,x,y,t,f) {
-      const eye=Math.exp(-square((Math.abs(p.x)-.064)/.041)-square((p.y-.087)/.034))*Math.max(0,y);
+      const eye=Math.exp(-square((Math.abs(p.x)-.062)/.039)-square((p.y-.086)/.033))*Math.max(0,y);
       const nose=Math.exp(-square(p.x/.028)-square((p.y-.062)/.033))*Math.max(0,y);
       const crease=Math.cos(19*f+17*t+Math.sin(f*7-14*t));
-      p.z+=.019*eye-.019*nose+.0015*crease;
-      return .91-.71*eye-.27*(1-t)+.08*crease;
+      const brow=Math.exp(-square((Math.abs(p.x)-.055)/.048)-square((p.y-.117+.19*Math.abs(p.x))/.016))*Math.max(0,y);
+      p.z+=.018*eye-.019*nose+.0015*crease-.014*brow;
+      return .87-.67*eye-.21*(1-t)+.086*crease+.12*brow;
     }});
   for(const s of sides){
     // A wet lower lid half wraps the eyeball. Small irises stay fixed
     // to the whites as the entire head swings towards the guard.
-    const X=.065*s, Y=.09+s*.003, Z=-.082;
-    b.oval(X,Y,Z,.04,.037,.03,0x382323,.48,21);
-    b.oval(X,Y,Z-.012,.034,.032,.027,0xede6cf,.2,28);
-    b.oval(X-s*.004,Y-.004,Z-.038,.0056,.0054,.0018,0x6e6350,.27,12);
-    b.oval(X-s*.004,Y-.004,Z-.0395,.0034,.0033,.001,0x080606,.18,12);
-    b.oval(X-s*.0027,Y-.0028,Z-.04025,.0009,.0012,.0007,0xfff7de,.09,7);
-    for(const [size,z,c,thick] of [[.046,-.087,tendon,.011],[.037,-.095,lip,.006],[.034,-.1,0x74493b,.003]]){
-      const path=Array.from({length:33},(_,j)=>{
-        const t=tau*j/32,x=Math.cos(t),y=Math.sin(t);
-        return [X+s*size*x,Y+size*y*(y>0?.91:.83)-.007*x,
-          z+.023*x+.003*y+.001*Math.cos(6*t),thick*(1+.26*y+.11*Math.sin(5*t))];
+    const X=.062*s, Y=.083+s*.0025, Z=-.078;
+    b.oval(X,Y,Z,.034,.032,.022,0x362123,.48,21);
+    b.oval(X,Y,Z-.011,.024,.022,.021,0xd9cfba,.2,28);
+    b.oval(X-s*.003,Y-.002,Z-.031,.0036,.0035,.0012,0x594a38,.27,12);
+    b.oval(X-s*.003,Y-.002,Z-.032,.002,.002,.0009,0x080606,.18,12);
+    b.oval(X-s*.0024,Y-.0013,Z-.0328,.0006,.0007,.0004,0xfff7de,.09,7);
+    for(const upper of [false,true]){
+      const path=Array.from({length:25},(_,j)=>{
+        const t=Math.PI*j/24,x=Math.cos(t),y=Math.sin(t);
+        return [X+s*.033*x,Y+(upper?.016:-.014)*y-.008*x,
+          -.079+.024*x-.018*y+.001*Math.cos(7*t+s),(.002+(upper?.009:.006)*y)*(.91+.16*Math.sin(6*t+s))];
       });
-      b.sweep(path,c,{axis:depth,sides:8,steps:1,rough:.26});
+      b.sweep(path,upper?0x846457:0x623c39,{axis:depth,sides:9,steps:1,rough:.32});
     }
     b.sweep([[s*.016,.09,-.113,.006],[s*.032,.121,-.097,.009],
       [s*.06,.139,-.078,.008],[s*.103,.115,-.031,.008],[s*.114,.077,-.008,.002]],
@@ -156,9 +159,10 @@ function crown(head,mat) {
     b.sweep([[s*.014,.05,-.134,.0011],[s*.014,.057,-.138,.0037],
       [s*.018,.067,-.129,.0024],[s*.019,.072,-.119,.00045]],0x291715,{sides:7,steps:2});
     for(let j=0;j<3;j++){
-      b.sweep([[s*.036,.045-j*.004,-.118,.002],[s*.071,.046-j*.006,-.097,.0045],
-        [s*.098,.059-j*.007,-.068,.004],[s*.109,.08-j*.004,-.032,.001]],
-        j===1?shadow:tendon,{steps:3,sides:7,rough:.29});
+      b.sweep([[s*(.027+j*.004),.061-j*.004,-.115,.0012],[s*.053,.057-j*.006,-.106,.0047],
+        [s*.078,.049-j*.004,-.084,.006],[s*.102,.031-j*.009,-.054,.0032],
+        [s*.101,-.013-j*.008,-.038,.0008]],
+        j===1?shadow:0xa17e68,{steps:4,sides:7,rough:.32});
     }
   }
   b.build();
@@ -177,8 +181,8 @@ function scream(jaw,mat) {
     [0,mid,-.103,.055,.101],[0,mid,-.117,.063,.112],[0,mid,-.12,.068,.115],
     [0,mid,-.116,.075,.122],[0,mid,-.095,.08,.13],[0,mid,-.061,.083,.125],
     [0,mid,.006,.074,.116],[0,mid,.043,.054,.091],[0,mid,.057,.004,.034]],
-    t=>t<.16?0x0c0508:t<.24?0x230d12:t<.33?0x3a1c20:t<.414?0x6d4139:t<.61?lip:t<.72?wet:ash,
-    {plane:depth,steps:5,sides:64,tiles:2,rough:.24,
+    t=>t<.16?0x0c0508:t<.24?0x311018:t<.33?0x55282d:t<.414?0x75493f:t<.61?lip:t<.72?wet:ash,
+    {plane:depth,steps:5,sides:64,tiles:2,rough:t=>.25+.69*(1-smooth(.13,.41,t)),
       shape(p,x,y,t,f) {
         const outer=Math.min(1,t*2.6);
         const throat=Math.sin(t*95+Math.sin(3*f+10*t)*1.2)*(1-smooth(.32,.51,t));
@@ -202,9 +206,9 @@ function scream(jaw,mat) {
   for(let i=0;i<23;i++)tooth(Math.PI+.07+i*(Math.PI-.14)/22,i,false);
   for (const s of sides){
     b.sweep([[s*.04,-.201,-.074,.005],[s*.064,-.162,-.083,.012],
-      [s*.081,-.094,-.076,.016],[s*.096,-.035,-.067,.017],
-      [s*.098,.015,-.033,.022],[s*.078,.047,-.03,.014]],tendon,
-      {sides:12,steps:4,rough:.31});
+      [s*.081,-.094,-.076,.012],[s*.091,-.035,-.067,.017],
+      [s*.094,.015,-.033,.024],[s*.078,.047,-.03,.014]],tendon,
+      {sides:14,steps:5,rough:.34,shape:fold});
     for(let i=0;i<4;i++){
       const u=s*(.42+i*.137),v=Math.sqrt(1-u*u);
       const [x,y,z]=arch(u,v),[a,d,f]=arch(u*.89,-Math.sqrt(1-square(u*.89)));

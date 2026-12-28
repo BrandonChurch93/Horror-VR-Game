@@ -100,7 +100,12 @@ export async function makeGame(o) {
     if (end.caught) { const c = at[end.who]; end.from = [c.x, c.z]; }
     if (end.caught && end.who === 0) end.pose = creatures.contactPose();
   }
-  function toTitle() { T = 0; show('title'); at = wakeAt; creatures.reset(); tablet.reset(); screens.black(0); screens.hidden(0); screens.words('', 0); screens.title(lastLine, startNight); if (brain && nightNo < (o.nights ?? 1)) startNight(); }
+  function toTitle() {
+    T = 0; show('title'); at = wakeAt; creatures.reset(); tablet.reset();
+    screens.black(0); screens.hidden(0); screens.words('', 0);
+    screens.title(lastLine, startNight, nights.at(-1));
+    if (brain && nightNo < (o.nights ?? 1)) startNight();
+  }
 
   // For tests only (R111): a creature's stand-in stood at a place, facing a point, for the checks that need one in a view (each
   // creature at 3 m and at 6 m in the view of every hiding spot). It is drawn as the night draws one that stands in one place:

@@ -91,9 +91,9 @@ function headsetWords(uses, light, tablet, board) {
   const hand = uses.toLowerCase();
   return {
     use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, start: 'Pull a trigger to start the night',
-    help: [`Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  ${light} trigger: flashlight.`,
-      `${uses} trigger: use; hold it to fix, or fix by hand where there is a lever or a button.  ${uses} grip: pick up, then throw.  ${tablet}: tablet.`,
-      `${board}: settings (turning, which hand holds the flashlight, seated or standing).`],
+    help: ['Left stick: walk, tilt lightly to sneak, click to run. Right stick: turn, click to crouch.',
+      `${light} trigger: flashlight. ${uses} trigger: use switches. ${uses} grip: pick up or hide. Press buttons and turn handles with your ${hand} hand.`,
+      `${board}: settings (at the title) or next camera. ${tablet}: tablet. Follow the amber signs.`],
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'],
