@@ -12,6 +12,8 @@ import { buildClimate } from './climate.js';
 import { buildTap } from './tap.js';
 import { buildKeypad } from './keypad.js';
 import { buildButtonPanel } from './button-panels.js';
+import { buildGripStation } from './grip-stations.js';
+import { buildAmp } from './amp.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -177,10 +179,14 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // handset of the wall phone, J2: at 0.3 m the light fell on the handset and the body of the phone alike); every other part
   // and every other number of the light is as it was.
   const HL = TL.hand;
-  const lampFor = { J3: TL.panel, J4: TL.valve, J6: TL.panel, J10: TL.panel, J11: TL.panel, J12: TL.tap };
+  const lampFor = { J2: TL.panel, J3: TL.panel, J4: TL.valve, J6: TL.panel, J7: TL.panel,
+    J8: TL.window, J9: TL.amp, J10: TL.panel, J11: TL.panel, J12: TL.tap };
   let tellCode = null, tellHand = null;
   const tellPlace = (f, out) => {
     const l = left.by.get(f.code);
+    // The PA warning lamp is beside the cupboard. Light the hatch
+    // itself from the aisle, not the blank wall next to it.
+    if (l && f.code === 'J9') return [f.x + l.face[0] * out, 1.55, f.z + l.face[1] * out];
     return !l ? [f.x, 1.37 + out, f.z] : l.light ? l.light
       : l.tell ? [l.tell[0] + l.face[0] * out, l.tell[1], l.tell[2] + l.face[1] * out] : null;
   };
@@ -676,6 +682,13 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     group.add(panel.group);
     return { code, panel, parts: [] };
   });
+  for (const code of ['J1', 'J2', 'J7', 'J8']) {
+    const panel = buildGripStation(map.jobs.find(j => j.code === code));
+    group.add(panel.group);
+    panels.push({ code, panel, parts: [] });
+  }
+  const amp = buildAmp(map.jobs.find(j => j.code === 'J9'));
+  group.add(amp.group);
   let wheel, reset, dial, handle, keys = [];
   const _mq = new THREE.Quaternion(), _ma = new THREE.Vector3(), _mg = new THREE.Vector3();
   let moveT = null, moveNight = null;
@@ -794,6 +807,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     climate.show(reset, dial, null);
     keypad.show(keys, null);
     for (const { panel, parts } of panels) panel.show(parts, null);
+    amp.show(left.by.has('J9'), null, 0);
     tap.show(handle, null, 0);
     tellOff();
     bootGlows(null, 0);
@@ -833,6 +847,8 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     climate.show(reset, dial, night.jobs.find(j => j.code === 'J3'));
     keypad.show(keys, night.jobs.find(j => j.code === 'J6'));
     for (const { code, panel, parts } of panels) panel.show(parts, night.jobs.find(j => j.code === code));
+    const pa = night.jobs.find(j => j.code === 'J9');
+    amp.show(left.by.has('J9'), pa, pa ? s.work(pa, alpha) : 0);
     tap.show(handle, night.jobs.find(j => j.code === 'J12'), now ?? t);
     tellGlows(night, broken, blink, b);          // after the parts are posed: a hand at the fix has the lamp at the grip of the part in turn (R368)
     bootGlows(night, t);
@@ -877,6 +893,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // [{ code, cover, pieces: how many boxes it is made of, drawn: where each of them is drawn now ([x, y, z]; none on a shut night) }]
   const coversNow = () => body.hides.flatMap((h, i) => (h.cover ? [{ code: h.code, cover: h.cover, pieces: hides[i].worn.length, drawn: hides[i].worn.map((p) => B.drawnAt(p.k)).filter(Boolean) }] : []));
   return { group, show, before: settle, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+    poseAmp: amp.pose,
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }
       : { code: c.code, on: c.on, as: 'the night\'s light under its box', at: [c.x, +(c.y - (CAMBOX[1] + LIGHT[1]) / 2).toFixed(3), c.z], size: LIGHT })),

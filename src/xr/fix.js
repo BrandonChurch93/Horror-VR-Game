@@ -884,7 +884,13 @@ export function makeFix({ scene, game }) {
   const nightJob = (code) => game.session?.night.jobs.find((j) => j.code === code) ?? null;
   // the piece of the fault the game has in front of the body, when that fault is one the hand does itself
   const claims = (b) => (b.phase === 'free' && b.focus?.kind === 'job' ? pieces[b.focus.o.code] ?? null : null);
-  const dropAll = (p) => { for (const t of p.parts) KINDS[t.kind].drop(p, t); p.pressed = -1; p.use = false; };
+  const dropAll = (p) => { for (const t of p.parts) KINDS[t.kind].drop(p, t); p.pressed = -1; p.use = p.grabbing = false; };
+  // A controller sample can span more than one rules tick. A held
+  // handle or button cannot finish the next part before the next frame.
+  // Prefer the mounted hardware's own limits, e.g. the case closes
+  // halfway through the repair; the gallery pane takes two thirds.
+  const due = (p, t, done) => t && done >= (p.real ? t.lo : t.begin) - 1e-9 &&
+    done < (p.real ? t.upTo : t.end) - 1e-9;
   const NONE = { left: null, right: null };
 
   // Once a body step, asked by the source (input.js) in place of the trigger: are the hands doing the fix now?
@@ -911,20 +917,15 @@ export function makeFix({ scene, game }) {
     // tip is worked out from the ray's place, not the hand's (the lead, Dec 21, 2026: held 30 mm clear, read as 11 mm in,
     // paid a quarter second). As with no hand: the count stops, the seconds worked are kept. All buttons: J5, J10, J11, J6, and J3's reset.
     p.parts.forEach((t, i) => { if (t.kind !== 'button') return; button.feel(p, t, seen.left && !seen.left.gripLost ? seen.left.tip ?? null : null); if (t.on && t.fromRest >= F.in && t.side < least) { least = t.side; p.pressed = i; } });
+    const j = nightJob(p.code), count = j?.fixedAt < 0 ? j.prog / j.secs : 1;
+    p.grabbing = !!flags.grab;
     let use = false;
-    p.parts.forEach((t, i) => { if (t.kind === 'button') return; const did = KINDS[t.kind].step(p, t, seen, flags, i === p.turn); if (i === p.turn) use = did; });
-    if ((p.code === 'J6' || p.code === 'J10') && p.parts[p.turn]?.kind === 'button') {
-      // A held keypad or Silence button can outlive the picture that showed its ring.
-      // Test the physical press against the count at this body step.
-      // Use the mounted shares when supplied, otherwise the row's.
-      const j = nightJob(p.code);
-      const key = p.parts[p.pressed];
-      if (j && j.fixedAt < 0 && key && key.kind === 'button') {
-        const count = j.prog / j.secs;
-        const told = p.real && p.told;
-        use = count >= (told ? key.lo : key.begin) && count < (told ? key.upTo : key.end);
-      }
-    } else if (p.parts[p.turn]?.kind === 'button') use = p.pressed === p.turn;
+    for (const t of p.parts) {
+      const live = p.turn >= 0 && due(p, t, count);
+      if (t.kind === 'button') {
+        if (live && t === p.parts[p.pressed]) use = true;
+      } else if (KINDS[t.kind].step(p, t, seen, flags, live) && live) use = true;
+    }
     p.use = !!use;
     return p.use;
   }
@@ -941,7 +942,10 @@ export function makeFix({ scene, game }) {
     for (const p of Object.values(pieces)) {
       const j = nightJob(p.code);
       p.broken = !!j && j.fixedAt < 0;
-      p.target = p.broken ? Math.min(1, j.prog / j.secs) : 1;
+      // Unlike a closed case the PA's resting position is the beginning
+      // of its stroke. A new night mustn't start with its plug removed.
+      p.target = p.broken ? Math.min(1, j.prog / j.secs) : !j && p.code === 'J9' ? 0 : 1;
+      if (p.code === 'J9' && !j) p.share = 0;
       const secs = j?.secs ?? p.o.secs ?? 1, t = Math.max(0, dt);
       if (p.target < p.share) p.share = Math.max(p.target, p.share - t / F.trip);
       else p.share = Math.min(p.target, p.share + (t * F.lead) / secs);
@@ -979,7 +983,8 @@ export function makeFix({ scene, game }) {
       if (p.ring) p.ring.visible = false;
       p.turn = p.broken ? p.parts.findIndex((q) => p.target < q.end - 1e-9) : -1;
       if (p.broken && p.turn < 0) p.turn = p.parts.length - 1;
-      p.root.visible = !at || Math.hypot(at[0] - p.root.position.x, at[1] - p.root.position.z) <= F.seen;      // not drawn from far off (the Quest's draw calls)
+      const mounted = p.code === 'J9' && game.things?.poseAmp?.(p.share);
+      p.root.visible = !mounted && (!at || Math.hypot(at[0] - p.root.position.x, at[1] - p.root.position.z) <= F.seen);
       p.parts.forEach((q, i) => {
         q.local = Math.min(1, Math.max(0, (p.share - q.begin) / (q.end - q.begin)));
         q.role = !p.broken ? 'rest' : i < p.turn ? 'done' : i === p.turn ? 'now' : 'wait';
@@ -1102,7 +1107,38 @@ export function makeFix({ scene, game }) {
     const sweep = knob.sweep(t);
     return sgn(sweep) * t.turned + F.behind >= (1 - (t.from ?? t.local0)) * Math.abs(sweep);
   };
+  function gripPrompt(p, part) {
+    const t = p.parts[part];
+    if (!t.held) {
+      if (part === 0) return p.grabbing ? 3 : 0;
+      return p.grabbing || t.far == null || t.far > F.grip ? 4 : 5;
+    }
+    if (part === 1) {
+      const end = t.kind === 'knob' ? atStop(t)
+        : t.pull + (t.from ?? 0) >= slideWay.length(t) - 1e-6;
+      return end ? 2 : 6;
+    }
+    if (t.kind === 'lever') {
+      const top = lever.top(p, t);
+      if (top && seen.left?.grip[1] >= top[1] - F.slack) return 2;
+    }
+    if (t.back && t.ahead + F.slack >= (1 - t.goal) * t.length) return 2;
+    return 1;
+  }
   const handPart = (code, done) => {
+    if (Number.isFinite(done) && done >= 0 && nightJob(code)?.fixedAt < 0) {
+      const p = pieces[code];
+      if (code === 'J1' && p?.real && p.parts[0]?.kind === 'lever') return gripPrompt(p, 0);
+      if (code === 'J2' && springPart(code)) return gripPrompt(p, 0);
+      if (code === 'J9' || (code === 'J7' && p?.real)) {
+        const i = p?.parts.findIndex(t => due(p, t, done));
+        if (i >= 0) return gripPrompt(p, i);
+      }
+      if (code === 'J8') {
+        const i = latchPart(code, done);
+        if (i !== null) return gripPrompt(p, i);
+      }
+    }
     if (code === 'J12') {
       const p = pieces.J12, t = p?.parts[0];
       if (!p?.real || t?.kind !== 'knob' || !(nightJob(code)?.fixedAt < 0)) return null;
@@ -1120,7 +1156,6 @@ export function makeFix({ scene, game }) {
       if (p.at != null) return 4;
       return h.far != null && h.far <= F.rim ? 1 : 0;
     }
-    if (Number.isFinite(done) && done >= 0 && springPart(code)) return 0;
     const dial = dialPart(code, done);
     if (dial !== null) {
       if (code !== 'J3') return dial;
@@ -1130,7 +1165,6 @@ export function makeFix({ scene, game }) {
       if (t.far != null && t.far <= F.grip) return 3;
       return p.kat != null ? 6 : 1;
     }
-    const latch = latchPart(code, done); if (latch !== null) return latch;
     const p = pieces[code]; if (!p || p.mine.length !== 2 || p.mine.some((q) => q.kind !== 'button')) return null;
     if (!Number.isFinite(done) || done < 0) return null;
     const j = nightJob(code); if (!j || !(j.fixedAt < 0)) return null;

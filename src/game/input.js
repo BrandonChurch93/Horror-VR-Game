@@ -89,6 +89,13 @@ export const isKeys = (w) => w === WORDS.keys || w === WORDS['keys, drag'];
 // of the tablet and of the settings board, which are on the controller of the hand that uses
 function headsetWords(uses, light, tablet, board) {
   const hand = uses.toLowerCase();
+  const grip = (part, action, second) => [
+    `Grip the ${part} with your ${hand} hand`, action, `Hold ${hand} grip until green`,
+    `Open ${hand} grip, then grip the ${part}`,
+    ...(second ? [`Release and grip the ${second} with your ${hand} hand`,
+      `Squeeze ${hand} grip on the ${second}`,
+      second === 'plug' ? 'Pull the plug straight out' : `Turn the ${second} counterclockwise`] : []),
+  ];
   return {
     use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, start: 'Pull a trigger to start the night',
     help: ['Left stick: walk, tilt lightly to sneak, click to run. Right stick: turn, click to crouch.',
@@ -102,7 +109,11 @@ function headsetWords(uses, light, tablet, board) {
       J11: `Hold Restart with your ${hand} index finger`,
       J6: ['1', '5', '9', 'Enter'].map(key => `Hold ${key} with your ${hand} index finger`) },
     byPart: { J10: ['Silence', 'Reset'].map(key => `Hold ${key} with your ${hand} index finger`),
-      J2: ['Tilt the handset up until green'],
+      J1: grip('lever', 'Lift the lever all the way up'),
+      J2: grip('handset', 'Lift up and away from the wall'),
+      J7: grip('case handle', 'Swing the door shut', 'key'),
+      J8: grip('window pull', 'Swing the window shut', 'latch'),
+      J9: grip('brass handle', 'Pull the hatch open to the left', 'plug'),
       J3: [`Press Reset with your ${hand} index finger`, `Reach for the dial with your ${hand} hand`,
         'Keep Reset pressed', `Squeeze ${hand} grip on the dial`, 'Turn the dial counterclockwise',
         `Hold ${hand} grip until green`, `Grip the dial again with your ${hand} hand`],
@@ -110,8 +121,7 @@ function headsetWords(uses, light, tablet, board) {
         `Hold ${hand} grip until green`, `Grip rim again with ${hand} hand`],
       J12: ['Crouch at the tap: click right stick', `Reach for the tap with your ${hand} hand`,
         `Squeeze ${hand} grip on the tap`, 'Turn the tap clockwise', `Hold ${hand} grip until green`,
-        `Grip the tap again with your ${hand} hand`],
-      J8: [null, 'Turn the latch until the light is green'] },
+        `Grip the tap again with your ${hand} hand`] },
   };
 }
 // The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
@@ -179,8 +189,13 @@ export const byPartWords = (W, code, part) => {
 // after these words in every source's line (the key's, the trigger's, the hand's) count down while it is held, stand still
 // while it is not, and go with the words in the step the fault is fixed. As with J4 and J5: the map, the eight seconds, the
 // quiet and every rule stay; no other fault's words change.
-export const FIX_WORDS = { J3: 'Reset the climate panel', J4: 'Turn the wheel valve shut',
-  J5: 'Hold the hoist button until the alarm stops', J6: 'Reset the motion sensor', J11: 'Hold the recorder button until the timer ends' };
+export const FIX_WORDS = {
+  J1: 'Lift the breaker lever', J2: 'Lift and hold the handset',
+  J3: 'Reset the climate panel', J4: 'Turn the wheel valve shut',
+  J5: 'Hold the hoist button until the alarm stops', J6: 'Reset the motion sensor',
+  J7: 'Shut and lock the case', J8: 'Close and latch the window',
+  J9: 'Open the hatch and unplug the PA', J11: 'Hold the recorder button until the timer ends',
+};
 export const fixWords = (code, ofTheMap) => FIX_WORDS[code] ?? ofTheMap ?? 'Fix it';
 // whether a source's hand fixes the fault `code` itself: a function the source carries, or nothing
 // R517: a source may also carry handPart(code, done): which part of that fault its hand is to do now (0: the first), for the

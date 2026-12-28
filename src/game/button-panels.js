@@ -80,6 +80,8 @@ export function buildButtonPanel(places, seconds) {
   group.rotation.y = THREE.MathUtils.degToRad(first.rot);
   const { plate, hazard, put } = lettering(group);
   const sign = hazard(spec.sign, spec.labelY, spec.labelZ);
+  // The recorder lives between two projecting rack rails.
+  if (first.code === 'J11') sign.mesh.scale.x = 0.87;
   const face = plate(...spec.face);
   const caps = places.map(p => {
     const geometry = round ? new THREE.CircleGeometry(0.016, 24) : new THREE.PlaneGeometry(0.022, 0.022);

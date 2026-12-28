@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RULES_DT } from '../core/time.js';
 
 // Enamel and backlit legends in world space. Millimetre dimensions;
 // draw static artwork once, update the rest only on a new repair count.
@@ -62,4 +63,55 @@ export function lettering(group) {
     return sign;
   }
   return { put, plate, hazard };
+}
+
+// A small enamel label and a line of lamps. The lamps record the time
+// the guard has earned, including when a handle springs back on release.
+export function instruction(group, spec, seconds) {
+  const { plate } = lettering(group);
+  const face = plate(480, 180, spec.y, spec.z), { g, mesh } = face;
+  mesh.position.x = spec.x ?? 0;
+  const ticks = Math.round(seconds / RULES_DT);
+  let last = null;
+  function show(job, turn) {
+    const done = job?.fixedAt >= 0, live = !!job && !done;
+    const count = job ? Math.round(job.prog / RULES_DT) : 0;
+    const key = !job ? -1 : done ? -2 : count * 2 + turn;
+    if (last === key) return;
+    last = key;
+    const ink = !job ? bone : done ? green : amber;
+    const text = !job ? spec.rest : done ? spec.ok : spec.verbs[turn];
+    border(g, 480, 180, '#172123', '#b69462');
+    g.fillStyle = ink; g.fillRect(33, 11, 414, 46);
+    g.fillStyle = black; g.font = '900 39px Arial, sans-serif';
+    const number = live && spec.verbs.length > 1 ? '   ' + (turn + 1) + ' / 2' : '';
+    g.fillText(spec.name + number, 240, 36, 392);
+    g.fillStyle = ink; g.font = '900 58px Arial, sans-serif';
+    g.fillText(text, 240, 95, 426);
+    meter(g, 30, 129, 420, ticks, count, done);
+    face.mat.color.set(job ? '#ffffff' : '#5b554a');
+    face.map.needsUpdate = true;
+  }
+  return { mesh, show };
+}
+
+// The middle stays transparent so the player sees the actual handle.
+// A black keyline keeps the same amber mark legible against moonlit glass.
+export function gripMark(group, turnLeft = false) {
+  const { plate } = lettering(group);
+  const { mesh, mat, g } = plate(138, 138, 0, 0);
+  mat.alphaTest = 0.4;
+  g.lineCap = 'round';
+  for (const [ink, width] of [[black, 13], [amber, 7]]) {
+    g.strokeStyle = ink; g.lineWidth = width;
+    g.beginPath();
+    g.arc(69, 69, 49, turnLeft ? 0.1 : 0, turnLeft ? 4.57 : Math.PI * 2);
+    g.stroke();
+    if (turnLeft) {
+      g.lineJoin = 'round'; g.beginPath();
+      g.moveTo(76, 8); g.lineTo(57, 20); g.lineTo(72, 38); g.stroke();
+    }
+  }
+  mesh.visible = false;
+  return mesh;
 }
