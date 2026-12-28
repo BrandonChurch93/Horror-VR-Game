@@ -61,3 +61,75 @@ pRR run right pending opposed 136 f8cc3d6b218ea3606e72344f159fb5e03e8387f4b990c6
 MEASURED: estimates 4 min per double, 2 per single, 1 for checks; stop at twice estimate or reserve. Saved RL/HR 136/134 s, probe 6 s. Excluded primed draft 70 s and [two disk stops](kit/PROGRESS.md#failed-qa-items). The first 26 run records through tick hashed to `c7085f50de07ce2fcdc6fe1e28e5c244cef55811f87a8e08e6dce5a2a6eb6651` in memory.
 
 R806: [Next work and safeguards](kit/PROGRESS.md#session-log).
+
+## R806
+
+Dec 28 · The office mugs after a Listener catch
+
+MEASURED: In the [controller replay](tools/mug-relay.mjs), changing flashlight hands on the night report also moved the stack to the other glove, even though that grip was open. Opening both grips left the mugs attached. This is a drawing error on the report, not a second pickup. The ended night correctly retained the last inventory. Starting a new night restored the mugs to the shelf.
+
+The [drawing trial](tools/mug-return.mjs) restores only the carried model to its starting point at the report, clears the drawn grip and uses the fingers' current inputs. The game files are untouched. The trial checks the frozen game and inventory, ending poses, controller assignments, saved setting and the next visit to the shelf against the same input packets in the game. Broken mugs must stay broken through the report.
+
+### Reproduction
+
+Use the repository root, one command at a time. Each relay invocation covers all four cases: no extra button press or two Y/B presses during play, crossed with choosing the same flashlight hand or changing it in Settings. The first argument is the initial working hand, not the flashlight hand. These are virtual controllers and model transforms; they do not measure browser pixels, headset speed or comfort.
+
+```sh
+for hand in left right; do
+  for route in keep short cast; do
+    node --max-old-space-size=3900 tools/mug-relay.mjs "$hand" "$route" || exit 1
+  done
+done
+node --max-old-space-size=3900 tools/mug-return.mjs left keep:both
+node --max-old-space-size=3900 tools/mug-return.mjs right keep:both
+```
+
+MEASURED: 24 distinct game cases. Seed 19, three repairs, pickup at body step 40972, sprint from 41760. Keeping the mugs ended in a Listener catch at 41896. Both throws left the hand at 41805, reached the floor at 41860 and registered the noise at 41865. The shorter throw ended in a catch at 42376; the longer one reached dawn at 43186. In each set the extra button presses left the route and outcome unchanged. Only a different flashlight choice wrote a setting, with the new hand assignment on the next sample.
+
+MEASURED: Seed 20 started with empty hands in all 24 cases. The flashlight grip alone did not take the stack at step 210. A new squeeze of the working grip took it at 212. Letting go without a swing at 221 broke the stack on the floor at 246 and generated one landing cue at 255. The shelf did not support the released mugs. This is a separate failure from the hand swap.
+
+### Pictures and checks
+
+The [work-light views](tools/mug-views.mjs) use the left-hand keep:both replay. Run `node --max-old-space-size=3900 tools/mug-views.mjs write out/work/relay563` only into a new folder, or replace `write` with `check` for an existing set. The latter repeats the game and trial and compares decoded pixels, so a metadata change on sharing cannot conceal a picture change. In 1792 the trial shelf is off camera; the instance matrix, not the crop, proves the stack is back there. [Sent files and limits](kit/PROGRESS.md#latest-pictures).
+
+MEASURED: left keep:both, 180 ending samples and 18 report samples. The game moved the stack 0.480809 m at the hand change; the trial moved it 0 m. Both grip buttons up left the game's two working-glove curls at 0.45 and 0.45, the trial's at 0 and 0. Replay digests (SHA-256):
+
+```text
+inputs     128afc830e9cb397dc5e7b64cff0cffd2ea14886742e1f9bff2a3c0b46eeccd9
+first run  c694398402d85d8156b4a00ec0f8144039db23214d9865b5ce9f78216e81e23f
+restart    794027c9bc6143b015df6fefb481020b58b19ecf3bf2938e246abf091bc62ed6
+pair       366221c4fb1290365b2450555d61bde37c3fbc624a62cc19bdef8e4d23462a01
+```
+
+MEASURED: The right-hand keep:both comparison gave 0.250954 m of unwanted travel in the game and none in the trial. The left keep:plain control had no hand change, but the game still kept the fingers curled after release. The trial let them open. The short throw (left) and long throw (right) stayed broken through their respective reports in both versions. For those three additional controls run the same return command once per line with `left keep:plain`, `left short:both`, or `right cast:both`. The five pairs compare the ended session, the catch or dawn, settings inputs and restart, not just a still. Only the left keep:both pair was also run by both picture commands.
+
+### Shelf contact on the next night
+
+MEASURED: `node --max-old-space-size=3900 tools/mug-shelf.mjs` reproduced the first penetration during pickup, not release. The [observer](tools/mug-shelf.mjs) checks all 784 triangles of the intact stack at each body step from 209 to 245 and checks for the broken model at 246. It tests the interior of the 40 mm [wood top](pipeline/blender/rooms/office.py#L379), omitting a 0.01 mm boundary, and casts up from an embedded mug vertex to the actual horizontal wood mesh. The 0.90 m shelf is in the [map](data/map.json). [Hand placement](src/xr/hands.js#L242) subtracts 0.30 m from the 1.19 m grip. The [flight step](src/game/body.js#L171) only lands on the floor.
+
+| Night 2 step | Action | Bottom relative to top (mm) | Mug triangles inside wood |
+| --- | --- | ---: | ---: |
+| 210 | Flashlight grip only | 0 | 0 |
+| 212 | Working grip closes | −10 | 48 |
+| 220 | Still held | −10 | 48 |
+| 221 | Let go | −12.72 | 96 |
+| 229 | Falling through | −132.62 | 253 |
+| 245 | Below the shelf, not yet broken | −895.62 | 0 |
+
+The stack intersected the top on steps 212–235 inclusive. Zero at 245 means it had passed through, not that it landed safely. Trace SHA-256 `84befab2f4e15fd6e4492f1fbe519386ba5dbd2492b9f39b0091880fd69e0618`. The drawing trial does not fix the shelf. UNKNOWN: museum-lit stereo views and physical Quest handling.
+
+### Job 653 receipts
+
+MEASURED: 48 serial starts from 05:55:01 through the tick ending 06:30:03 MT. Three unsuccessful drafts excluded, 45 exits zero. Lowest sampled free 2,123,416 KiB. The first 48 in-memory lines with final newlines hash to `36bfeeb4ac505b94b79b05bc8467ec9eb72f1daad3249ebf14dde32083399a5b`. Stop at twice each estimate or at the disk reserve. No new gameplay files.
+
+- 3 min estimate per four-case replay. Right keep 132 s, left/right short 136/134 s, left/right cast 138/144 s, left keep 134 s. Earlier left keep 132 s is not an additional case.
+- 2 min per pair. Left/right keep:both 72/72 s, left short:both 70 s, right cast:both 70 s, left keep:plain 68 s. Picture write and comparison 3 min each, 78/80 s. Shelf check 1 min, 36 s. Other checks 1 min each except the 2 min prior-receipt checks. [Excluded drafts](kit/PROGRESS.md#failed-qa-items).
+
+```text
+0a28224bcd4c1b392b5137a497b5969dd386ac794fbeba5478cb985c08d68b7f  tools/mug-relay.mjs
+825521a503aa19e9797cba9877dfd5ea2f021669d2a252f70d4c1d21d83a3309  tools/mug-return.mjs
+3f8aba469e83a988379dcaa9d5a3a3303f5698981d157890fd5f73444f0fab3a  tools/mug-views.mjs
+44b0c59542e6e73e7235638b2615271ad67a971cd9a6e89a92b019ea4edf9389  tools/mug-shelf.mjs
+```
+
+R807: [Next check and safeguards](kit/PROGRESS.md#session-log).

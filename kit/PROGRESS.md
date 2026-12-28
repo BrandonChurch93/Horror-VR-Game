@@ -14,6 +14,7 @@ Volume four index: status and pictures 15–63, clock and phases 64–139, units
 
 ## Status
 
+- Dec 28, 6:30 AM MT, status 563. MEASURED: R806 tested the office mugs across a Listener catch, changing hands in Settings and a new night. The report drawing and the shelf have separate faults. No change to the playable game.
 - Dec 28, 5:40 AM MT, status 562. MEASURED: R805 combined sprint, turn and tablet test complete. No gameplay change.
 - Jobs 648–651: office locker withdrawal, then separate sprint, snap and tablet checks. [Unabridged record through status 561](https://github.com/BrandonChurch93/Horror-VR-Game/blob/e3696e2549f77cf25c573f88a3236f1d19ed801b/kit/PROGRESS.md), SHA-256 `586a114c4330f72637ea0a943ca3d18c57a98e54f29d8ca07d535c4018e949f7`. This preserves all earlier timings, commands, results and handoffs.
 
@@ -30,7 +31,12 @@ Volume four index: status and pictures 15–63, clock and phases 64–139, units
 
 ## Latest pictures
 
-- Jobs 649–652. MEASURED: controller data only. No new picture or clip. Next picture 1790.
+- Dec 28, job 653. MEASURED: three attached JPGs, inspected at full size. Same left-hand keep:both replay, under a work light, not museum lighting, a browser or a headset. The [picture check](../tools/mug-views.mjs) replays both versions and checks the decoded RGB of each sent file. Local folder `out/work/relay563/`, not staged. No new clip. Next picture 1793.
+- MEASURED: Horror VR Game - 1790 - Office mugs changing hands after the Listener catch under a work light - 1280x2100.jpg. The physical left grip stays down through the change. The mugs move to the open right hand and stay there with both grips up. Sent 166,149 bytes, SHA-256 `83ce9710e9dd4dbdaae242750f6dcb41334153f34f0d501430874b360b60cb1b`.
+- MEASURED: Horror VR Game - 1791 - Trying each grip and dropping the mugs on Night 2 under a work light - 1280x2100.jpg. Steps 210, 212 and 229. The bottom row shows the mugs sinking into the shelf, not resting on it. Sent 201,778 bytes, SHA-256 `0673ff5768ea32a02e5849ad9aa422952ecac372d2a161266e8ffbc85b239fdd`.
+- MEASURED: Horror VR Game - 1792 - Right glove after release in the game and the shelf trial under a work light - 1280x1400.jpg. Same release, same camera as 1790. Only the glove and flashlight are visible in the trial; the shelf is outside the crop. Sent 105,054 bytes, SHA-256 `5ec0fbfd9c4eeafe252c6a3fd1aa1942d496677840797dc3ff1eb0f48810e684`.
+
+- Jobs 649–652. MEASURED: controller data only. No new picture or clip. Next picture at the time: 1790.
 
 - Dec 28, job 648. MEASURED: Attached both 1280×500 comparisons after full-size inspection. Old hardware on the left, trial on the right, same camera and posed hands. Work light, not museum lighting or headset captures. Four new replays from the title reproduced the four poses and both decoded JPGs. Sharing changed file metadata, not RGB. Sent files retained in `out/work/h22/`, not staged. [Preview 06](mail/lead-991-night.md#preview-06) rechecked, unchanged, silent, 26 s, flashes at 13–14.5 s.
 - MEASURED: Horror VR Game - 1788 - Right glove at the full locker pull before and after fitting the crank - 1280x500.jpg. Step 35764, 200 mm. Sent 84,393 bytes, SHA-256 `1dde835cd78fe98a503d0691acd5eab799d71eadccad1eede519cd0fc42fbaa6`.
@@ -38,7 +44,7 @@ Volume four index: status and pictures 15–63, clock and phases 64–139, units
 
 ## Clock
 
-- Status 562, Dec 28, 5:40:03 AM MT. MEASURED: paused for the whole game, 3.038/36 h used, 32.962 left. Sculpture court 4/10, lowest and only score of 30. STATED: minimum 7, aim 9.
+- Status 563, Dec 28, 6:30:01 AM MT. MEASURED: paused for the whole game, 3.038/36 h used, 32.962 left. Sculpture court 4/10, lowest and only builder score of 30. STATED: minimum 7, aim 9.
 
 ## Phases
 
@@ -143,14 +149,18 @@ none yet
 
 ## Sound
 
-- Jobs 649–652. MEASURED: ElevenLabs 0 calls, 0/0 credits. No audio generated or mixed.
+- Jobs 649–653. MEASURED: ElevenLabs 0 calls, 0/0 credits. No audio generated or mixed. Landing events are game data, not audio recordings.
 
 ## Workspace record
+
+- Job 653. MEASURED: re-read 5126 at 6:29:56 AM MT, 23/23 approved images, 6,034 files, all 31 sections. Prior checks and ready645–649 passed; retained jobs650–651, the split index, 2,737 skipped paths and six unrelated JSONs. Minimum 2,123,416 KiB through tick, below XR margin. No storage maintenance, headset, GPU request, Runpod or deployment. The signed-out preview still reported a private artifact. UNKNOWN: signed-out Quest play.
 
 - Jobs 648–651: [workspace checks and disk readings](https://github.com/BrandonChurch93/Horror-VR-Game/blob/e3696e2549f77cf25c573f88a3236f1d19ed801b/kit/PROGRESS.md#L165-L175). Preserve the shared index, the six unrelated JSONs, archives and seals.
 - Job 652. MEASURED: re-read 5107 checked 23/23 approvals and 6,031 files. Verified 2,031 prior entries including eight pictures in Git, then 22/27/24/19/9 additions. No browser, headset, GPU request, Runpod, maintenance or deployment. UNKNOWN: signed-out Quest play.
 
 ## Tool record
+
+R806. [Game replay](../tools/mug-relay.mjs), [report drawing trial](../tools/mug-return.mjs), [views](../tools/mug-views.mjs) and [shelf contact](../tools/mug-shelf.mjs). [Reproduction and receipts](../progress.md#r806). The trial imports separate, source-checked modules in Node. None of the four tools ships with the game.
 
 R805. [Combined controller test](../tools/start-chord.mjs). See [commands and receipts](../progress.md#r805). Test only, not imported by the game.
 
@@ -183,6 +193,7 @@ Not locked. Sculpture court 4/10. STATED: keep darkness 3 provisional (`look.bak
 
 ## Decisions made by the Builder
 
+- Job 653. STATED: keep the last inventory and catch intact. Test returning only the still-carried model to its origin on the report, not a simulated throw or a change to the saved night. Leave broken pieces alone. Check shelf contact separately during play. Do not install either change from work-light views.
 - Jobs 649–652. STATED: keep new sprint clicks, snap turns and tablet presses from the Start sample, not old toggles or the net turn. Preserve tilt, button arming, menu and mid-night handoff. Try in separate modules, never install without lit checks.
 - Job 648: no fourth locker fit. A whole frame misses the crossing. Do not change tracking, hide a pad or move the guard.
 
@@ -233,6 +244,7 @@ none
 
 ## Open items
 
+- R806. MEASURED: the report can show the stack on an open glove. On the next night it starts on the correct shelf but can sink into the wood and fall through it. UNKNOWN: both eyes in museum light, physical controller comfort and other carried objects at the report. Keep the separate report and shelf tests open.
 - R802–R805. MEASURED: stock inherits sprint and queued turns, loses a fresh X/A at Start. Earlier isolated tests and the combined trial are not installed. UNKNOWN: lit tablet, real controls and comfort.
 - MEASURED: [Office locker H22](mail/lead-1265-knuckle.md#escape-and-catch-checks): left glove through the unused pad on withdrawal, rear wall during entry, gear, jaw, body, floor and head crossings in catches and missing head samples on the mug diversion. The turned last step has 36/0 unblocked head samples. Keep both gaze controls. Do not install these trials.
 - Keep H11 glove, H23 grip and door, N33 plate and clang, N30 late diagonal, both sarcophagus lid paths, locker blind spot, sinking lock, hand swap and earlier searches. Depth checks are not lit views. UNKNOWN: museum lighting, camera pixels, comfort, performance and signed-out Quest play.
@@ -250,12 +262,14 @@ The original outstanding issues, recommendations and answers are in volume two, 
 
 ## Running jobs
 
+- Job 653. MEASURED: 48 serial starts through tick, 05:55:01–06:30:03 MT. [Estimates and timings](../progress.md#job-653-receipts). No replay running.
+
 - Job 652. MEASURED: 26 serial starts through tick, 05:07:02–05:40:04 MT. [Estimates, receipts and exclusions](../progress.md#r805). No replay running.
 - [Jobs 649–651, timing files and hashes](https://github.com/BrandonChurch93/Horror-VR-Game/blob/e3696e2549f77cf25c573f88a3236f1d19ed801b/kit/PROGRESS.md#L329-L336). Keep all three logs.
 
 ## Running agents
 
-- Jobs 649–652. MEASURED: lead only, no helpers or model changes.
+- Jobs 649–653. MEASURED: lead only, no helpers or model changes.
 
 ## Rounds
 
@@ -267,6 +281,8 @@ none
 
 ## QA results
 
+R806. MEASURED: [24 controller cases and five paired comparisons](../progress.md#r806). The post-catch change moved the mugs by 0.480809 m or 0.250954 m depending on hand; the drawing trial kept them on the shelf through the report and preserved both thrown outcomes. All 24 restarts began empty-handed and required the working grip for pickup. Separate [shelf test](../progress.md#shelf-contact-on-the-next-night): contact with the wood interior starts at pickup and persists for 24 steps. No change installed.
+
 R805. MEASURED: 16 paired virtual-controller tests across both hands and both endings. With an old right turn queued and a new left, sprint and tablet press at Start, the game went straight and missed the tablet. The trial turned 30° left and requested Camera 1 on step 1. Both ran 1 m in 15 steps. Held sprint: 1 m vs 0.5 m. [All controls](../progress.md#r805). Not installed.
 
 [R802–R804 full results](https://github.com/BrandonChurch93/Horror-VR-Game/blob/e3696e2549f77cf25c573f88a3236f1d19ed801b/kit/PROGRESS.md#L353-L364): sprint, crouch, grip, menu, handoff, opposing turns, camera buttons, labels and eye transforms. Retain all controls.
@@ -274,6 +290,8 @@ R805. MEASURED: 16 paired virtual-controller tests across both hands and both en
 R797–R801: see volume four lines 388–409 for all runs and hashes. MEASURED: job 648 matched nine R800 paths. Both gloves held, refused 149 mm and accepted 150 mm. Four escapes to dawn, two catches, two exits and the mug diversion retained. Not a lighting or headset test.
 
 ## Failed QA items
+
+- R806. MEASURED: report leaves the mugs on an open glove. On Night 2 a 1.19 m grip draws the stack 10 mm into the wood. At release it falls through, breaks on the floor and emits a landing event. No shelf fix tested. Exclude three harness failures: visitA 34 s (compared the moving rig with the earlier body sample), vitals 38 s (missing Settings canvas path methods), keepright 38 s (incorrect grip offset on the mirrored route). Compare on the same draw, support the paths in the test document and reconstruct each physical grip separately. No graphics claim from that document.
 
 - R805. MEASURED: two disk stops, pRL at 36 s (2,101,216 KiB), cHL at 8 s (2,101,244 KiB). Both exit 3. Excluded; smaller batches passed. First tick precheck held at 2,101,228 KiB; started once at 2,101,256.
 - [R802–R804 failures and corrections](https://github.com/BrandonChurch93/Horror-VR-Game/blob/e3696e2549f77cf25c573f88a3236f1d19ed801b/kit/PROGRESS.md#L365-L375). Keep holds, fresh presses and all failed harness checks.
@@ -283,11 +301,15 @@ R797–R801: see volume four lines 388–409 for all runs and hashes. MEASURED: 
 
 ## Last report block
 
+563. MEASURED: R806 office hand-swap and restart checks, pictures 1790–1792. No installation. The signed-out page says “This artifact is private”. Phase 2 still 16/17. UNKNOWN: Quest play and finish date. Sound 0/0. Build continues.
+
 562. MEASURED: restart test only, no new pictures. Phase 2 at 16/17. UNKNOWN: signed-out Quest access and estimated finish. Sound 0/0. Build continues.
 
 559–561: [prior restart reports](https://github.com/BrandonChurch93/Horror-VR-Game/blob/e3696e2549f77cf25c573f88a3236f1d19ed801b/kit/PROGRESS.md#L376-L384). See volume four lines 430–439 for earlier reports.
 
 ## Push log
+
+- Job 653. MEASURED: caught local 590 up to [593](https://github.com/BrandonChurch93/Horror-VR-Game/commit/11c3feda75584d4705fa45464a843dd0805932fb), tree `18323bcbf0f3ab9c1106cb7a8dbbba3901d5600a`. Second fetch and ff-only merge at 06:29:55 MT: 0/0 divergence. Target 594 on build only, four test scripts, both progress files and clock. No private addresses, output files or gameplay changes.
 
 - Job 652. MEASURED: local 590, [remote parent 592](https://github.com/BrandonChurch93/Horror-VR-Game/commit/e3696e2549f77cf25c573f88a3236f1d19ed801b) two ahead, no divergence. Target 593 via Git data on build only, no force. Index 70,326 bytes; leave local refs and index untouched.
 - [Jobs 648–651: parents, push route and index limit](https://github.com/BrandonChurch93/Horror-VR-Game/blob/e3696e2549f77cf25c573f88a3236f1d19ed801b/kit/PROGRESS.md#L386-L394). Game files unchanged from `5212caaafd7d9f9ffb2fda697c576a204404ab96`.
@@ -317,3 +339,7 @@ Complete handoffs for jobs 644–647 remain in volume four lines 454–472. Pres
 - Dec 28, job 652, lead 1270, status 562. MEASURED: read 5108, 6,032 files, 23/23 approvals. No new direction or stop.
 - Next job 653, lead 1271, records 594, status 563, first free picture 1790. Keep all seals, jobs650–651, shared index, 2,737 skipped paths and six JSONs. Verify local 590 vs remote 593. With room, fetch and verify CLOCK, both progress files, dayshift, dawn-pad and start-chord against 593 before staging only matches; verify tree then merge ff-only. No reset.
 - R806: Check approvals, kit, addenda, locks, receipts, disk and signed-out Quest play first. Lit restarts when safe. Otherwise leave restart trials open and test changing flashlight hands in Settings with the office mugs held, versus no swap. Check both grips, release and a fresh pickup. No unverified installation, maintenance, deployment or refused GPU retry.
+
+- Dec 28, job 653, lead 1271, status 563. MEASURED: R806 complete as a test, not an installed fix. No new direction, phase end or stop. [Commands, measurements and hashes](../progress.md#r806). Pictures 1790–1792 sent. Keep relay563, earlier receipts, jobs650–651, shared index, 2,737 skipped paths and six unrelated JSONs.
+- Next job 654, lead 1272, records 595, status 564, first free picture 1793. Verify build 594 against its parent 593 and the seven paths above, approvals, kit, locks, disk and prior receipts. Keep the reserve. No maintenance, deployment, refused GPU retry or unverified gameplay installation.
+- R807: Prioritise signed-out Quest access and lit checks when safe. Otherwise test the N31 shelf during a low grip, release and fresh pickup with either hand, independently of the report trial. Check the model against real wood on pickup as well as release. Preserve the clear edge drop, both throws, Listener catches, dawn and single landing cue. Do not alter the controller path or move the shelf to make the test pass.
