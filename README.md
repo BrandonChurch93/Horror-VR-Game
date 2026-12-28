@@ -30,6 +30,16 @@ The arrow shows a way to the first unfinished repair, not a safe path past a cre
 
 For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Then use a trigger at the title. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
 
+## Fix an alarm
+
+Follow the amber mark on the control. On desktop, stop and hold E. In VR, use the hand opposite your flashlight: press buttons with your index finger and squeeze the side grip on anything that moves. Let go before taking the next part. If you have to run, the meter keeps the time you've earned.
+
+- If the cameras go dark, follow the tablet directions back to Security. Hold Restart under the RECORDER sign until the cameras come back.
+- For the fire alarm, hold Silence on the left before Reset on the right. For the roller door, use the lower button under HOIST.
+- For the open case, window or PA, move the door first. Release it and follow the amber mark to the key, latch or plug.
+
+See [the twelve repairs](src/xr/HOW-TO-PLAY-IN-VR.md#the-controls) for each gesture. A night picks three. Green means that job is done, not that the room is safe.
+
 ## Survive a chase
 
 What protects you from one creature can give you away to another. The night report gives a tip for the creature that caught you.

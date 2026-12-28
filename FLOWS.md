@@ -27,6 +27,18 @@
 - From cover: the new tap alarm should name the Restrooms and the tablet button without replacing the exit instruction. Raise the tablet. The alert should clear, and the route should lead to the Great Hall. Lower the tablet and push out with a fresh grip.
 - Restrooms: sprint via the Lobby. Click the right stick to crouch, grip the tap and turn clockwise. The stream should continue through the final hold and stop at green. Take cover in the middle stall. Expect three completed repairs, dawn at 6 AM and a clean Night 2 after a fresh trigger pull.
 
+## Repair a button panel
+- Start: load a fresh night with the seed shown. Use the hand opposite the flashlight. Lift your index finger partway through a hold, wait, then return. On desktop, release E and hold it again instead.
+- Lobby (425): the fire doors shut. Pressing Reset first must not advance the meter. Hold Silence until its light goes green. Leave your finger there: the meter should stay halfway until you move to Reset. Finish Reset and check that the doors open.
+- Loading dock (9): follow the two arrows to the lower hoist button. Let go with three seconds left. Finish the hold and check that the alarm stops.
+- Security (132): select Camera 4. The outage should leave the route visible. Hold Restart for four seconds, lift, then finish the remaining four. Check the restored feed and switch to Camera 5.
+- Run `node tools/button-repairs.mjs` for the controller checks. These exercise the game from the title without drawing it.
+
+## Change grips during a repair
+- Start: a fresh night with the flashlight in the right hand. Approach the Plant room breaker (32) or Staff phone (44). Follow the ring with the left grip. Release during the lift. The lever should stay put, the handset should spring back, and both meters should retain progress.
+- For a two-part repair, close the case in Antiquities (1), shut the window in Paintings (38) or open the PA hatch in the Sculpture court (7). Wait for the second control to light up. Holding the first grip must not work the second control.
+- Release and take the marked part. Turn the key or latch counterclockwise, or pull the plug straight out. Wait for green and check that the tablet removes just that job. With the flashlight on the left, use the right hand instead.
+
 ## Get caught and retry
 - Start: let the Statue approach in the Sculpture court, the Lamplighter in the Loading dock or the Listener in Storage.
 - Steps: face the creature as it closes in. Read the report after the catch, then start again.
