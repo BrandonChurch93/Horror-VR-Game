@@ -268,13 +268,16 @@ export function buildThings({ map, nav, rules, body, oak = null, own = null, fin
     group.add(g); water[r.id] = g;
   }
 
-  // ---- hiding spots: a frame at the way in. Open: a dull green mark. Shut tonight: boards nailed across.
+  // The same three instances mark an available entrance from either play tier.
+  // Point down towards the grip without fencing off the view of the room.
   const hides = body.hides.map((h, i) => {
     const dx = h.x - h.ex, dz = h.z - h.ez, d = Math.hypot(dx, dz) || 1;
     const frame = frameAt(h.ex + (dx / d) * Math.min(0.5, d * 0.5), 0, h.ez + (dz / d) * Math.min(0.5, d * 0.5), Math.atan2(dx, dz));
     const tall = h.posture === 'lie' ? 0.45 : h.posture === 'crouch' ? 0.9 : 1.9, open = [], shut = [];   // the mark's own height: a stand-in's size, not a number of the kit
-    for (const sx of [-0.4, 0.4]) open.push({ k: B.add([0.06, tall, 0.06], '#2f5a3a', 0.25), at: [sx, tall / 2, 0], rz: 0 });
-    open.push({ k: B.add([0.86, 0.06, 0.06], '#2f5a3a', 0.25), at: [0, tall, 0], rz: 0 });
+    const badge = Math.min(1.48, tall - 0.09);
+    open.push({ k: B.add([0.24, 0.115, 0.025], '#503e29', 0.13), at: [0, badge, -0.053], rz: 0 });
+    for (const side of [-1, 1]) open.push({ k: B.add([0.10, 0.029, 0.012], '#58dc9e', 0.53),
+      at: [side * 0.044, badge, -0.07], rz: side * 0.45 });
     for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
     for (const sx of [-0.4, 0.4]) shut.push({ k: B.add([0.06, tall, 0.06], '#7a5a36', 0.06), at: [sx, tall / 2, 0], rz: 0 });
     // R168: the green mark of the spot the player is hidden in is left out while they are in it (it stood between the eyes and the room)

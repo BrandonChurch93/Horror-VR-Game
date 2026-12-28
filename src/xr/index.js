@@ -443,7 +443,13 @@ export function installXR(o) {
       // A switch alongside a marked door can come into reach while the
       // guard reads the next turn. Keep its hint off the camera and route.
       const switchLine = ownLine && fNow?.kind === 'switch';
-      const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine) ? tabletDock() : null;
+      // Put the instructions above the moving plate on approach, including
+      // a blocked handle. The sarcophagus keeps its low line on the retreat.
+      const coverLine = gb.state.phase === 'free' && fNow?.kind === 'hide' &&
+        (fNow.o.kind === 'shut' || fNow.o.kind === 'soft') && aboutNow !== 'H17' &&
+        !way.absent(fNow.o, !!fNow.open) && way.atEdge(fNow.o.code) &&
+        !w.said && !!w.prompt && w.prompt === gb.state.prompt;
+      const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || coverLine) ? tabletDock() : null;
       words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
       words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);
@@ -461,7 +467,7 @@ export function installXR(o) {
       // keeps its own clearance even after the button has been released.
       const aisleView = aboutNow === 'H17' && !gb.state.tablet && !G.tablet.group.visible
         ? promptEyes(renderer.xr.getCamera().cameras) : null;
-      words.frame({ aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
+      words.frame({ coverLine, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }

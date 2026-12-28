@@ -161,7 +161,7 @@ export function makeWay({ scene, game, lookOut, opening }) {
   const bar = new THREE.Mesh(coverGrip(), lit(GREY, 0.3)); bar.name = 'way edge';
   bar.material.vertexColors = true;
   // the edge inside a spot: over the spot's dark shell (hide.js draws that over everything at 997), under the black of a cut (999)
-  const inner = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: GREY, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+  const inner = new THREE.Mesh(bar.geometry, new THREE.MeshBasicMaterial({ color: GREY, vertexColors: true, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
   const normalGrip = inner.material, readingGrip = galleryGrip(normalGrip, game.tablet, opening);
   inner.name = 'way edge inside'; inner.renderOrder = 998; inner.frustumCulled = false;
   group.add(panel, bar, inner);
@@ -319,7 +319,7 @@ export function makeWay({ scene, game, lookOut, opening }) {
       inner.material = c.code === 'H19' && game.tablet?.group.visible ? readingGrip : normalGrip;
       inner.visible = true; inner.material.color.setHex(color);
       inner.position.set(p[0], p[1], p[2]); inner.scale.set(W.bar.thick, W.bar.long, W.bar.thick); inner.rotation.set(0, 0, 0);
-      if (c.kind === 'take') { inner.scale.set(W.bar.long, W.bar.thick, W.bar.thick); inner.rotation.y = Math.atan2(-c.left2[1], c.left2[0]); }
+      if (c.kind === 'take') inner.rotation.set(0, Math.atan2(-c.left2[1], c.left2[0]), -Math.PI / 2);
       return;
     }
     bar.visible = true; tint(bar.material, color, glow);

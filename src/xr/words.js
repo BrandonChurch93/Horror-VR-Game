@@ -137,6 +137,7 @@ export function makeWords({ scene }) {
   repairLines.J7 = W.caseLine;
   // (R647) the prompt's own numbers with the height of words.lifted
   const LIFT = { ...W.prompt, up: W.lifted ?? W.prompt.up };
+  const COVER = { ...W.prompt, up: 0.285, turnAway: 22, walkAway: 0.25 };
   // a larger board for a long text (the probe's result, probe.js): made the first time it is asked for, so that a game
   // that never shows one has nothing of it in the scene
   let wide = null;
@@ -388,7 +389,7 @@ export function makeWords({ scene }) {
 
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, pitch = 0, sill = null }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, pitch = 0, sill = null, coverLine = false }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -413,7 +414,13 @@ export function makeWords({ scene }) {
       const strip = putInSpot(small, W.prompt, shell, head, yaw, onSill ? sill : null);
       if (onSill) show(small, null, prompt.lines, false, strip);
     }
-    else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? (lift !== null ? LIFT : W.prompt); if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens, !!W.ends?.[about]); }      // out of the spot: in front of the head again
+    else {
+      if (small.spot >= 0) small.placed = false;
+      const pn = coverLine ? COVER : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
+      if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; }
+      keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
+        pn === W.prompt ? null : lens, coverLine || !!W.ends?.[about]);
+    }
     if (!hadPrompt) shelf = null;
     if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleLow = null;
     if (!shell && small.mesh.visible && repairView) shelf = repairShelf(repairView, pitch, yaw, repairLines[about] ?? W.panelLine);
