@@ -67,6 +67,8 @@ At the repo root: `xz -dc kit/HISTORY-through-523.md.xz | less`. The same Markdo
 
 - Dec 27, 5:27:59 PM MT, status 545, job 635. MEASURED: [R788, the Listener at the middle stall](mail/lead-1253-baffle.md). At a 200 mm pull the left glove started entry. The right glove fell just short after the controller coordinates were rounded. At 201 mm both worked. In the noisy walk the Listener caught the guard at 55.25 seconds. The moving door was gone, but the fixed stall front cut across the Listener's head in both eyes. The controller and depth checks reproduce the faults. They do not fix them. No decision, phase end, deployment, review or quality stop. The build keeps running.
 
+- Dec 27, 5:57:18 PM MT, status 546, job 636. MEASURED: [R789, the swinging stall door](mail/lead-1254-rebate.md). The swinging stall door cleared the Listener's head in both eyes after the fade in all six catches. Its ear and torso still went through the door. The trial was rejected and the playable game is unchanged. All 24 controller results matched the previous test. No decision, phase end, deployment, review or quality stop. The build keeps running.
+
 ## Latest pictures
 
 - Dec 27, job 613. MEASURED: [1686–1688](mail/lead-1231-gimbal.md#pictures). Nine inspection views under a work light. The old swivel and new joint at the same tilted squeeze and release, then a landing, second grip and lift. Inspected in full before sending, checked every decoded pixel after sharing and reconstructed the delivered bytes. Not museum lighting, a headset test or a speed measurement.
@@ -181,6 +183,10 @@ At the repo root: `xz -dc kit/HISTORY-through-523.md.xz | less`. The same Markdo
 - Dec 27, job 635. MEASURED: [Horror VR Game - 1749 - Hand dryer shutters opening and spinning up under a work light - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201749%20-%20Hand%20dryer%20shutters%20opening%20and%20spinning%20up%20under%20a%20work%20light%20-%201280x2100.jpg). 313,055 bytes. SHA-256 d45967d411563a68be72585224b6ca8166de4de30e285adfbcb532526b3adfc0.
 - Dec 27, job 635. MEASURED: [Horror VR Game - 1750 - The stall door and the fixed wood across the Listener head in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201750%20-%20The%20stall%20door%20and%20the%20fixed%20wood%20across%20the%20Listener%20head%20in%20stereo%20depth%20-%201280x2100.jpg). 228,126 bytes. SHA-256 5e162737e899543fc308ee5103a14cd647c2f49a4d43046aedccb77ab6dad76b.
 
+- Dec 27, job 636. MEASURED: [1751 and 1752](mail/lead-1254-rebate.md#pictures) show the fixed and swinging fronts from the same two eye positions, then the stand-in at the door under a work light and in section. Pink hatching marks wood in front of the head. Pink lines mark real cuts through the door. Both viewed in full before sharing. Rebuilt bytes and decoded pixels of the shared copies matched. Not lit gameplay or a Quest recording. [Preview 06](mail/lead-991-night.md#preview-06) unchanged, 26 seconds, silent, flashes at 13–14.5 s.
+- Dec 27, job 636. MEASURED: [Horror VR Game - 1751 - Listener catch with the fixed and swinging stall door in stereo depth - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201751%20-%20Listener%20catch%20with%20the%20fixed%20and%20swinging%20stall%20door%20in%20stereo%20depth%20-%201280x2100.jpg). 284,500 bytes. SHA-256 4a5913e12ac828b99e14c4992f6a39828268185132b43b4842b0a9c4448cbc8f.
+- Dec 27, job 636. MEASURED: [Horror VR Game - 1752 - Where the trial door crosses the Listener under a work light and in section - 1280x2100.jpg](../deliver/Horror%20VR%20Game%20-%201752%20-%20Where%20the%20trial%20door%20crosses%20the%20Listener%20under%20a%20work%20light%20and%20in%20section%20-%201280x2100.jpg). 272,333 bytes. SHA-256 edd7ead8cadb23285c484b48d63012a6590deed6fe27ef3c693a022dfd07d71f.
+
 ## Clock
 
 - Dec 27, 2:38:06 AM MT, status 523. MEASURED: 3.038 of 36 quality hours used, 32.962 left. Quality paused until the rough game is playable throughout. Project score 4/10, Sculpture court, the only score among 30 units. STATED: minimum 7, aim 9.
@@ -228,6 +234,8 @@ At the repo root: `xz -dc kit/HISTORY-through-523.md.xz | less`. The same Markdo
 - Dec 27, 4:49:33 PM MT, status 544. MEASURED: 3.038 of 36 quality hours used, 32.962 left. Sculpture court 4/10, the lowest and only scored unit of 30. STATED: minimum 7, aim 9. Quality remains paused for the whole game first.
 
 - Dec 27, 5:27:59 PM MT, status 545. MEASURED: quality paused for the whole game first. 3.038 of 36 hours used, 32.962 left. Sculpture court 4/10, lowest and only scored unit of 30. STATED: minimum 7, aim 9.
+
+- Dec 27, 5:57:18 PM MT, status 546. MEASURED: quality paused for the whole game first. 3.038 of 36 hours used, 32.962 left. Sculpture court 4/10, lowest and only scored unit of 30. STATED: minimum 7, aim 9.
 
 ## Phases
 
@@ -288,6 +296,8 @@ Dec 27, job 633. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisiona
 Dec 27, job 634. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 pending signed-out Quest access. Rough Phases 3 and 5: [bin clearance, working dryer shutters and the chase back to cover](mail/lead-1252-skirt.md). No phase completed. Private preview unchanged.
 
 Dec 27, job 635. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 pending signed-out Quest access. Rough Phases 3 and 5: [dryer cycle, hand controls and the Listener catch on entry](mail/lead-1253-baffle.md). No phase completed. Private preview unchanged.
+
+Dec 27, job 636. MEASURED: Phase 0 done. Phase 1 deferred, darkness 3 provisional. Phase 2 at 16/17 pending signed-out Quest access. Rough Phases 3 and 5: [both grips and an isolated swinging door during the Listener catch](mail/lead-1254-rebate.md). No phase completed. Private preview unchanged.
 
 The order since Dec 11, 12:46 PM MT (`kit/addenda/01-whole-game-first.md`): Phase 2 first; then the rough pass of Phases 3, 4 and 5; then quality rounds on every unit, the lowest first, with the quality clock; then Phases 6, 7 and 8 as the table has them. Sound slots in whenever his number comes.
 
@@ -380,6 +390,8 @@ none yet
 
 ## Sound
 
+- Dec 27, job 636. MEASURED: [the N32 dryer](mail/lead-1254-rebate.md#the-grip-is-a-separate-fault) and hunt still fired at 3,180 on the close walk. The sprint still started a hunt at 3,165. The wide walk and sneak did not start either event. No audio generation or mix. ElevenLabs 0 calls, 0 credits of 0.
+
 - Dec 27, job 635. MEASURED: [N32](mail/lead-1253-baffle.md#walk-back-to-the-middle-stall) started a hunt at step 3,180 on the close walk. The sprint started a hunt at 3,165 before the dryer redirected it. The wide walk and sneak did neither. Event timing only. No new audio. ElevenLabs 0 calls, 0 credits of 0.
 
 - Dec 27, job 634. MEASURED: [N32](mail/lead-1252-skirt.md#the-dryer) used the existing 3.4 s cue, not the 6 s cooldown. Of 28 motor starts, 22 began hunts and six redirected a hunt already started by the sprint. No new audio. ElevenLabs 0 calls, 0 credits of 0.
@@ -427,6 +439,9 @@ none yet
 - Dec 27, job 613. MEASURED: replayed the existing clatter events. No new sounds, paid calls or credits. ElevenLabs 0 of 0. STATED: no generation before Brandon gives a number in his own words.
 
 ## Workspace record
+
+- Dec 27, job 636. MEASURED: 23/23 approved pictures. Initial gate passed with 8,218 tracked files. GitHub, HEAD and origin/build agreed on c2e33659ea211f7b93082b6c9981f90d88b8893b. Lowest monitored free through the tick 2,106,024 KiB. The delivered picture check began with 2,106,600 KiB free. No new browser build, physical Quest test, movie or deployment.
+- MEASURED: checked all 1,147 direct paths in ready635.qa e65c4285d60de85119f96676b2f4711e5b55be4f759a30f99c84eb99f90b2c62. The prior archive check also recovered all 1,099 entries of ready634.qa: 1,002 direct, 13 from Git and 84 archived. Keep ledger635.xz 78134dc7b6201ab4accad7c196c0bc833e724fe27eaa739c2bca221f1f38fba5, priorView635.json.gz aa3478f87eb5306761ab470cfe69961f6bbfd2c51fb0fefa4c660a5153f79af4, union635-trees.json 6837eb54c6b6978c8d2331b79f710c8f2884334cf7e778be84e0e70f7bda0ca2, union635-text.json 0108ae23ddd4e0a181d9f368269e1426f6ac68e16549091191246c824b5847ff, tree receipts, readers, originals, hardlinks, split index, hooks and unrelated files. No storage operations repeated.
 
 - Dec 27, job 635. MEASURED: 23/23 approved pictures. Initial gate passed with 8,211 tracked files. GitHub, HEAD and origin/build agreed on 939c5e633bbe3f950aabc21be8a00e1bf66642ba. Lowest monitored free through the tick 2,101,180 KiB. The first shelf check stopped below reserve. The delivered picture check began with 2,102,628 KiB free. No browser, physical Quest, new movie or deployment.
 - MEASURED: ledger635.xz 78134dc7b6201ab4accad7c196c0bc833e724fe27eaa739c2bca221f1f38fba5 holds 84 records, 456 to 60 KiB allocated. priorView635.json.gz aa3478f87eb5306761ab470cfe69961f6bbfd2c51fb0fefa4c660a5153f79af4 records two pictures verified against Git. Rechecked 586–634. All 1,099 entries of ready634.qa matched: 1,002 direct, 13 from Git and 84 archived. Verified 67 directory objects from six packs and 56 report objects from 19 packs. Recreated the old pack bytes for comparison. Preserve union635-trees.json 6837eb54c6b6978c8d2331b79f710c8f2884334cf7e778be84e0e70f7bda0ca2, union635-text.json 0108ae23ddd4e0a181d9f368269e1426f6ac68e16549091191246c824b5847ff, the tree receipts, readers, original work, hardlinks, split index, hooks and unrelated files.
@@ -511,6 +526,8 @@ none yet
 
 ## Tool record
 
+- Dec 27, job 636. MEASURED: [simulated controller inputs, stereo depth, mesh intersections and a work light](mail/lead-1254-rebate.md#repeat-the-test). Same 60 Hz steps and 640 × 640 samples per eye. Not a frame rate, lighting result or hardware measurement. The earlier managed GPU refusal and [cloud-only order](addenda/03-cloud-only.md) stand. No retry, personal render, Runpod, paid service or public deployment.
+
 - Dec 27, job 635. MEASURED: [simulated controllers, 60 Hz steps, stereo depth at 640 × 640 per eye and inspection lighting](mail/lead-1253-baffle.md#repeat-the-test). Not measured frame rate or in-game lighting. The earlier managed GPU refusal and [cloud-only order](addenda/03-cloud-only.md) stand. No retry, personal render, Runpod, paid service or public deployment.
 
 - Dec 27, job 634. MEASURED: [60 Hz controller replay, triangle contacts, room checks and work-light views](mail/lead-1252-skirt.md#repeat-the-test), not an application speed or lit visibility test. The earlier managed GPU refusal and [cloud-only order](addenda/03-cloud-only.md) stand. No retry, personal render, Runpod, paid service or public deployment.
@@ -587,6 +604,8 @@ Not locked yet. MEASURED: the Sculpture court stands at 4 of 10. STATED: the who
 - Recipe note from the cure for F5: any room with a skylight or a window and moonlit air needs `look.air.moonSoft` above 0 (the court: 0.6 m), or a camera path near the side of a shaft shows a straight edge in the air.
 
 ## Decisions made by the Builder
+
+- Dec 27, job 636. MEASURED: [the trial](mail/lead-1254-rebate.md#what-moved) hinged 32 triangles of the actual stall front and left the other 290 fixed. [The clearer view](mail/lead-1254-rebate.md#what-the-guard-sees) still had [physical collisions](mail/lead-1254-rebate.md#what-still-collides). Reject the door. Preserve the view, creature path, fade, rules and movement. Work on grip precision independently. No fourth bin or handle fitting.
 
 - Dec 27, job 635. MEASURED: [the right-hand miss](mail/lead-1253-baffle.md#why-the-right-glove-missed) happens before entry. [The wood across the head](mail/lead-1253-baffle.md#what-blocks-the-head) occurs after entry, even with both 201 mm pulls. Keep these separate. Test the fixed front next, not the moving handle, camera, fade or catch rule. Keep the pail in place. No fourth bin or stall fitting.
 
@@ -697,6 +716,8 @@ none
 
 ## Open items
 
+- Dec 27, job 636. MEASURED: [R790](mail/lead-1254-rebate.md#the-next-run). At 200 mm the right glove still misses in all four approaches. The original fixed stall still cuts across the head. The trial trades that problem for a moving door that intersects the ear and torso. UNKNOWN: headset visibility and feel, signed-out Quest access and final creature clearance. Keep H23 hand contact, the N33 plate and clang timing, N30 late diagonal, both sarcophagus paths, sprint visibility, locker blind spot, lock landing and earlier items open.
+
 - Dec 27, job 635. MEASURED: [R789](mail/lead-1253-baffle.md#the-next-run). The stand-in intersects fixed wood in both views. All 68 unfaded poses still show some of its head. The right glove misses at the nominal 200 mm stop in all four tests. UNKNOWN: legibility in museum lighting, physical controller feel and signed-out Quest access. Keep N33 plate contact and clang delay, H23 glove penetration, N30 late diagonal, both sarcophagus paths, sprint visibility, locker blind spot, lock landing and earlier items open.
 
 - Dec 27, job 634. MEASURED: [R788](mail/lead-1252-skirt.md#the-next-run). At the stall catch the path used for entry was 710 mm, while the moving body and interpolated Listener anchor were 1,563.068 mm apart. UNKNOWN: the actual first view in either eye, how the dryer reads in the dark, or how either interaction feels on Quest. Keep N33 plate contact and clang delay, H23 glove penetration, N30 late diagonal, the signed-out Quest check, both sarcophagus paths, sprint visibility, locker blind spot, lock landing and earlier items open.
@@ -770,6 +791,21 @@ STATED: No new decision needed to continue the rough build. Zero credit allowanc
 The original outstanding issues, recommendations and answers are in volume two, lines 10098–10157. Keep the creature mesh and picture set questions open, the provisional darkness level and the separate film review. No paid calls, freeze or final render.
 
 ## Running jobs
+
+- Dec 27, job 636, Mountain Time. MEASURED: 45 timed starts through 636markStatus. Paired by ID in jobs636.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,106,024 KiB. Exit 0 unless shown. The clock and any graphics jobs are checked separately.
+- 636rules Dec 27 05:36:12 PM–05:36:14 PM (1 min); 636prior Dec 27 05:36:15 PM–05:36:17 PM (2 min), exit 1; 636resumeA Dec 27 05:36:41 PM–05:36:43 PM (1 min); 636priorArchive Dec 27 05:36:43 PM–05:36:59 PM (2 min).
+- 636surveyH23 Dec 27 05:37:04 PM–05:37:16 PM (2 min); 636resumeB Dec 27 05:37:28 PM–05:37:30 PM (1 min); 636inputsA Dec 27 05:37:52 PM–05:38:36 PM (3 min); 636fitScene Dec 27 05:38:40 PM–05:38:50 PM (1 min).
+- 636resumeC Dec 27 05:38:52 PM–05:38:54 PM (1 min); 636hingeA Dec 27 05:39:53 PM–05:40:11 PM (1 min); 636arcL Dec 27 05:40:40 PM–05:41:45 PM (4 min); 636resumeD Dec 27 05:41:48 PM–05:41:50 PM (1 min).
+- 636controls Dec 27 05:41:53 PM–05:42:22 PM (4 min), exit 1; 636controlsB Dec 27 05:42:29 PM–05:43:49 PM (4 min); 636arcLl Dec 27 05:43:49 PM–05:44:54 PM (4 min); 636arcR Dec 27 05:44:54 PM–05:45:59 PM (4 min).
+- 636dashL Dec 27 05:46:00 PM–05:47:04 PM (4 min); 636dashLl Dec 27 05:47:05 PM–05:48:10 PM (4 min); 636dashR Dec 27 05:48:10 PM–05:49:17 PM (4 min); 636resumeE Dec 27 05:49:22 PM–05:49:24 PM (1 min).
+- 636compared Dec 27 05:49:31 PM–05:49:35 PM (1 min); 636captions Dec 27 05:49:35 PM–05:49:41 PM (2 min); 636framing Dec 27 05:49:42 PM–05:49:54 PM (2 min); 636outline Dec 27 05:50:01 PM–05:50:11 PM (1 min).
+- 636framingFit Dec 27 05:50:24 PM–05:50:37 PM (2 min); 636paintMake Dec 27 05:50:37 PM–05:50:53 PM (2 min); 636paintRead Dec 27 05:50:54 PM–05:51:10 PM (2 min); 636joinedRows Dec 27 05:51:10 PM–05:51:14 PM (1 min).
+- 636resumeF Dec 27 05:51:17 PM–05:51:19 PM (1 min); 636inspectJpg Dec 27 05:51:26 PM–05:51:32 PM (1 min); 636copyJpg Dec 27 05:51:32 PM–05:51:39 PM (1 min); 636stageJpg Dec 27 05:51:39 PM–05:51:43 PM (1 min).
+- 636sentJpg Dec 27 05:52:14 PM–05:52:18 PM (1 min); 636storeJpg Dec 27 05:52:18 PM–05:52:24 PM (1 min); 636savedJpg Dec 27 05:52:24 PM–05:52:29 PM (1 min); 636delivered Dec 27 05:52:29 PM–05:52:47 PM (2 min).
+- 636preview Dec 27 05:52:47 PM–05:52:49 PM (1 min); 636resumeG Dec 27 05:52:52 PM–05:52:54 PM (1 min); 636resumeH Dec 27 05:53:35 PM–05:53:38 PM (1 min); 636resumeI Dec 27 05:54:24 PM–05:54:26 PM (1 min).
+- 636pins Dec 27 05:54:37 PM–05:54:40 PM (2 min); 636draftCheck Dec 27 05:56:35 PM–05:56:41 PM (2 min), exit 1; 636draftCheckB Dec 27 05:56:53 PM–05:56:59 PM (2 min); 636resumeJ Dec 27 05:57:08 PM–05:57:10 PM (1 min).
+- 636markStatus Dec 27 05:57:17 PM–05:57:19 PM (1 min).
+- MEASURED: Monitored exceptions through the tick: 636prior (1), 636controls (1), 636draftCheck (1). Earlier failures retained. Separate receipts for the seal, records, commit and push in jobs636.log.
 
 - Dec 27, job 635, Mountain Time. MEASURED: 88 timed starts through 635markStatus. Paired by ID in jobs635.log. Estimates in parentheses, limit twice each. Lowest sampled free on monitored jobs 2,101,180 KiB. Exit 0 unless shown. The clock and any graphics jobs are checked separately.
 - 635rules Dec 27 05:06:09 PM–05:06:11 PM (1 min); 635prior Dec 27 05:06:11 PM–05:06:27 PM (2 min); 635shelfPlan Dec 27 05:06:28 PM–05:06:30 PM (1 min); 635archivedRules Dec 27 05:06:43 PM–05:06:45 PM (1 min).
@@ -1262,6 +1298,8 @@ MEASURED: Job 613 closed. Its start and exit times are in volume two at lines 10
 
 ## Running agents
 
+- Dec 27, job 636. MEASURED: lead only. No helper or model change.
+
 - Dec 27, job 635. MEASURED: lead only. No helper or model change.
 
 - Dec 27, job 634. MEASURED: lead only. No helper or model change.
@@ -1320,6 +1358,9 @@ MEASURED: Job 613 closed. Its start and exit times are in volume two at lines 10
 none
 
 ## QA results
+
+- Dec 27, job 636. MEASURED: [24 controller results](mail/lead-1254-rebate.md#the-grip-is-a-separate-fault) matched R788 across 93,084 steps. Six catches at 3,315, six hides at 3,375, twelve pulls without entry. The trial stayed off across 6,606 observed control steps and matched both eyes on 72 sampled pairs. Controls da2a58c034df48f20b7bd20f90946206b71d88ff875d95c923fc70d5d84a9cc2. Mesh b8c2f8cacb341410e0849564895c49d37550f639299719f17e45fa7309692e32. Full comparison a9d414da8f39fe8f8e5520deeae9aee68549a7dd3f6c1df1173dd4bf3d5aea4c.
+- MEASURED: [six catches](mail/lead-1254-rebate.md#what-the-guard-sees) at 104 poses each, 624 paired observations and 11,916 verification rays. More head visible in both eyes on all 68 unfaded poses of every catch, no wood over the head, no empty background samples. Left 200 mm walk at +17: head 49,951 / 49,999 to 63,998 / 64,071. Black +85, title +180. Walk e168e5c6ada221a8921b3440de98fa17fb47750da5dd8244e94d8ad02c638a1f. Sprint 98fa7b03613ca639f113d518f1e3d07b04de9142c97a086efe3e4079dbde9c14. Surface samples c9b5102f11eea1c0e03c8bea33502c116d32d972f266d2bddab72becdad78dfd. Sections 710735f5d4eff31b66a4a6fd7b2fc1eb6f06fa45962f56b7558bd577de0eb4cb. Picture rows 5f31efd037238d4952c69e0a946898bdb9747de36b985922220a8a4d5009ee32. Evidence 5192de49d98ebb96aeef82c399cbffa468a68ad881a5f685910020a7512ea88b. Record bc4ad3fe0ef0b787581202467039616a116ed2eb9f062b215682f97c8add7491. Independent comparison f92a4fa8f029c1216a9933803c2f3783dd4eea21bf11a0c9c04a715ef873d925.
 
 - Dec 27, job 635. MEASURED: [24 simulated controller attempts](mail/lead-1253-baffle.md#walk-back-to-the-middle-stall), 93,084 night steps. Six caught, six hidden, twelve no entry. With a registered pull, walking to 901 mm or sneaking to 899 mm reached cover at 3,375. Walking or sprinting to 899 mm ended in a catch at 3,315. The [shutters](mail/lead-1253-baffle.md#the-dryer) exposed 11,492, 24,659, 52,717 and 11,492 wheel samples. Rest and reset matched exactly. Reproduced all 40 prior pairs, 80 runs and 28 starts. Cycle 4d30b711dfdc21957eb6510631024449fadf1958f5bd46e935119cc689ed0e26. Prior checks 3f5bc23a9106cd04c62b67458a0e37c1ee00c6ddec4e30522eaf8318413d7824.
 - MEASURED: [104 stereo observations per entry](mail/lead-1253-baffle.md#what-blocks-the-head), left 200, right 201 and left 201 mm. Moving panel gone at −15. Head in both views at +4, first fixed front intersection at +6. First unfaded picture +17, black +85, title +180. Shared poses e168e5c6ada221a8921b3440de98fa17fb47750da5dd8244e94d8ad02c638a1f. Geometry and fade 63f1152be745549b0c2410b7117def2098c5f0793c9009f54aaafc8db773dac7. Six picture rows a0634e68d0bda5fe4039620a5838684e94cf5eb80f132f2760fbd42eeee0370f. Evidence 688d030afac441c4afe2fbab6be09a7a675901eca4a90163bb46df635e317fd1. Record e9150050835f1ac730193e5cdb5e263cd5775d176cec1a79c69cd2f42d35f3c3. Independent comparison 82bd44b934fea0c1cecff2e2d1ebe3aac0d6bedfc73ceef5f87572a87173adf2.
@@ -1423,6 +1464,9 @@ none
 - MEASURED: monitored exceptions through the tick: 613release (1), 613bendDrop (1), 613betweenLeft (1), 613returnFit (1). Spring checks caught a forced return at 443, then a 9.618 mm gap before the first grip. Measured inward palm travel and cuff taper in the same basis instead of snapping shut. The second model load encountered two cached glove assets. Reused the checked pair across the three finger tests.
 
 ## Failed QA items
+
+- Dec 27, job 636. MEASURED: [the head crossed the swinging door](mail/lead-1254-rebate.md#what-still-collides) at +6 to +9 in the walk fade. In the unfaded interval the ear crossed on both approaches from +17 through +84 and the torso from +18 on the walk or +17 on the sprint through +84. The forelegs passed through fixed wood and the torso through the floor. The cut at +24 shows the ear and torso, not the head. No fix installed.
+- MEASURED: 636prior looked for an archived 633 receipt as a loose file. 636priorArchive checked the saved records instead. 636controls distinguished negative zero from positive zero in the straight-ahead yaw. The reader now checks that the magnitude is exactly zero. 636controlsB passed without any game input change. 636draftCheck stopped on a mistyped digest in the draft verifier. Restored the literal from the matching original, repeat and delivery checks without changing their contents. Kept all three failed receipts.
 
 - Dec 27, job 635. MEASURED: [the nominal 200 mm pulls](mail/lead-1253-baffle.md#why-the-right-glove-missed) measured 200.0000191 left and 199.9999595 right. Four right-hand misses account for all four differences from direct input. At 199 mm neither worked. At 201 mm both did. At +17 the fixed front blocked 14,052 and 14,073 head samples, leaving 49,951 and 49,999 visible. No fix installed.
 - MEASURED: shelfProof stopped at 2,101,180 KiB. treesStore and treesReports stopped at their space checks. Kept the stops, used smaller groups and verified against the originals. The first controller test asked for a second cold load of the gloves. Reused the staged pair. The next test equated a 201 mm hand stroke with a handle capped at 200 mm. Checked hand travel and handle travel separately. Corrected checks passed.
@@ -1536,7 +1580,11 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 
 - Dec 27, 5:27:59 PM MT, status 545. MEASURED: At a 200 mm pull the left glove started entry. The right glove fell just short after the controller coordinates were rounded. At 201 mm both worked. In the noisy walk the Listener caught the guard at 55.25 seconds. The moving door was gone, but the fixed stall front cut across the Listener's head in both eyes. Attached 1749 and 1750. Preview 06 unchanged. Court comparison and six-second clip deferred. Signed-out Quest step pending at 16/17. Then room stills, creature sheets and catches, finished game and full-night capture, audio clips, trailer for review, both cuts, portfolio and review page. Quality paused at 3.038/36 h, 32.962 left, Sculpture court 4/10. ElevenLabs 0/0. STATED: previous overall estimate about 40%, not a measured percentage. Finish estimate UNKNOWN. No decision. The build keeps running.
 
+- Dec 27, 5:57:18 PM MT, status 546. MEASURED: The swinging stall door cleared the Listener's head in both eyes after the fade in all six catches. Its ear and torso still went through the door. The trial was rejected and the playable game is unchanged. Attached 1751 and 1752. Preview 06 unchanged. Court comparison and six-second clip deferred. Signed-out Quest step pending at 16/17. Then room stills, creature sheets and catches, finished game and full-night capture, audio clips, trailer for review, both cuts, portfolio and review page. Quality paused at 3.038/36 h, 32.962 left, Sculpture court 4/10. ElevenLabs 0/0. STATED: previous overall estimate about 40%, not a measured percentage. Finish estimate UNKNOWN. No decision. The build keeps running.
+
 ## Push log
+
+- Dec 27, job 636. MEASURED: parent c2e33659ea211f7b93082b6c9981f90d88b8893b. [Installed game R728](https://github.com/BrandonChurch93/Horror-VR-Game/commit/5212caaafd7d9f9ffb2fda697c576a204404ab96) unchanged. Records 577 on build only. Check rec577.pushed and the push receipt for the commit ID. No deployment.
 
 - Dec 27, job 635. MEASURED: parent 939c5e633bbe3f950aabc21be8a00e1bf66642ba. [Installed game R728](https://github.com/BrandonChurch93/Horror-VR-Game/commit/5212caaafd7d9f9ffb2fda697c576a204404ab96) unchanged. Records 576 on build only. Check rec576.pushed and the push receipt for the commit ID. No deployment.
 
@@ -1723,3 +1771,9 @@ Earlier failed checks are in volume two, lines 19745–20996. Keep their control
 - Keep ready634.qa 4c76f402489a903118cea5caa755418c8c1a1d4449076744ab67cfcd37f781b9, rec575.*, jobs634.log, checks634-* including push, plates544/record.json, signed544.json.gz, priorView634.json.gz, ledger634.xz, duplicate634.json, earlier archives and kit/HISTORY-through-523.md.xz a452c2030c36ba796718f4e275f3b66d356b2cf4595d09c1e8d8d28cfaf32112. Verify 586–634 with node out/work/legacy635.mjs. Its names option lists 1,002 surviving direct paths from 634. Use ledger635.mjs and priorView635.mjs for the current archive maps. Preserve earlier readers and use the corresponding Git versions of changed tools. Do not repeat the storage operations.
 - MEASURED: preserve Stock before Open, earlier dictionaries, turnkey568, catchplate567, accepted575.pushed, trial575.*, frozen575, live575, all seals, preview467.json, unrelated JSONs and approved pictures. Reserve 2,101,248 KiB. Browser only above 2,117,696 KiB and XR only above 2,125,824 KiB plus output. No refused GPU retries, personal rendering, paid calls or unapproved Runpod.
 - Next: [R789](mail/lead-1253-baffle.md#the-next-run). R789: check approvals, kit, GitHub, installed assets, locks, archives and disk first. Compare the installed stall with an isolated change to the fixed middle front during the catch. Start with the same left 200 and both 201 mm entries. Keep the eye and Listener paths, sticks, rules, fades and timing fixed. Measure the obstruction in each eye through the lunge, side and rear surfaces, both quiet hides, and the return to title. Check the sprint separately. Do not move the camera or make the Listener show through walls. Keep the right 200 mm miss and the 199 mm controls. No fourth bin or handle fitting. Preserve the installed pail, both sarcophagus paths for lit comparison and the signed-out Quest test at Phase 2 step 17. No deployment on a wake. Retain the [installed instruction](mail/lead-1193-sill.md#what-the-player-gets), [three endings](mail/lead-1192-ledge.md#the-three-routes) and [cloud rules](addenda/03-cloud-only.md). Keep building.
+
+- Dec 27, job 636, lead 1254, status 546. First monitored start Dec 27, 5:36:12 PM MT. Tick 5:57:18 PM MT. MEASURED: 23/23 approvals and re-read through 4924. [R789](mail/lead-1254-rebate.md) completed in isolation. The swinging stall door cleared the Listener's head in both eyes after the fade in all six catches. Its ear and torso still went through the door. The trial was rejected and the playable game is unchanged. No new direction, release, decision, phase end, review or quality stop.
+- Next job 637, lead 1255, records 578, status 547, first free picture 1753. Check approvals, addenda, GitHub, locks and disk first. 45 starts through 636markStatus plus closeouts. Keep out/work/ready636.qa 606e2642ad30b58064556f188f7e609da554c394b1684690ba231becfb58fdb4, jobs636.log, rec577.base, rec577.tree, rec577.paths, rec577.pushed, checks636-*, rules636.mjs, link636.mjs, plates546/record.json bc4ad3fe0ef0b787581202467039616a116ed2eb9f062b215682f97c8add7491, signed546.json.gz 525f0b777890a14683128739796b57c4c8e5a59d56ec5369ade0a40db7f46bc8. Retain the four rebate modules, all controls and the two original JPGs.
+- Keep ready635.qa e65c4285d60de85119f96676b2f4711e5b55be4f759a30f99c84eb99f90b2c62, rec576.*, jobs635.log, checks635-* including push, plates545/record.json, signed545.json.gz, priorView635.json.gz aa3478f87eb5306761ab470cfe69961f6bbfd2c51fb0fefa4c660a5153f79af4, ledger635.xz 78134dc7b6201ab4accad7c196c0bc833e724fe27eaa739c2bca221f1f38fba5, trees635-*.json, union635-*.json, prior seals, readers, pack records and kit/HISTORY-through-523.md.xz a452c2030c36ba796718f4e275f3b66d356b2cf4595d09c1e8d8d28cfaf32112. Verify 586–634 with node out/work/legacy635.mjs. For archived 633 and 631 receipts see checks636-priorArchive.out and the prior archive reader. Use the corresponding Git versions of changed tools. Do not repeat storage operations.
+- MEASURED: preserve Stock before Open, earlier dictionaries, turnkey568, catchplate567, accepted575.pushed, trial575.*, frozen575, live575, all seals, preview467.json, unrelated JSONs and approved pictures. Reserve 2,101,248 KiB. Browser only above 2,117,696 KiB and XR only above 2,125,824 KiB plus output. No refused GPU retries, personal rendering, paid calls or unapproved Runpod.
+- Next: [R790](mail/lead-1254-rebate.md#the-next-run). R790: verify approvals, current kit, GitHub, locks, installed files, disk and earlier records. Test the 200 mm grip in isolation, without the swinging door. Keep an exact replay of the right-hand miss. Compare a precision correction with both hands at 199, 200 and 201 mm on all four approaches. Check the last short step, release, regrip, sideways motion, still hands, controller loss and the separate 150 mm exit. Preserve stick movement, reach, hide rules, chase timing and the pail. Reject early entry or any new catch or hide outside the corrected input. No fourth bin or handle fitting. Keep both sarcophagus paths for lit comparison and the signed-out game-only Quest check at Phase 2 step 17. No deployment on a wake. Retain the [installed instruction](mail/lead-1193-sill.md#what-the-player-gets), [three endings](mail/lead-1192-ledge.md#the-three-routes) and [cloud rules](addenda/03-cloud-only.md). Keep building.
