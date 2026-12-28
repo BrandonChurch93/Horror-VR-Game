@@ -55,6 +55,11 @@
 - Expect: the tablet names the aisle, then the valve. The broken pipe sprays water. The prompt names the correct grip, changes on contact and asks for a fresh grip after a release. The valve moves with the repair and the remaining time is preserved. The spray stops and the sign goes dark on repair, not on release. The Listener can still interrupt.
 - In VR with the flashlight off, check that the glove is lit at the wheel and the time and confirmation sit clear of both arrows. Raising the tablet still gives its camera buttons priority.
 
+## Take cover with the flashlight off
+- Start: the default shift in VR. Approach the Armour hall sentry box after the keypad and the middle stall after the tap. Look down before you reach the door.
+- Expect: HIDE and PULL are readable on the moving plate in either eye. The bright, ribbed part on the indicated side is the grip, not the middle of the plate. Close the grip on it and pull toward you until the door gives. Release inside, then grip and push to leave. The exit bar must leave the view through the opening clear.
+- Try the scaffold on seed 19. Slide the edge in the direction of the arrow instead of pulling. When a spot is boarded up the handle should stay red, including before you can reach it. Do not show a handle where the entire curtain or row of coats is missing.
+
 ## Finish a shift
 - Start: an active night.
 - Steps: hide or try a repair, reach dawn or get caught, then start again at the report.

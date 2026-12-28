@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
+import { addCoverPlate, coverGrip } from './cover-hardware.js';
 import ROOMS from '../../data/rooms.json';
 
 // Hiding by hand (the lead's mail 249 of Dec 14, the rough pass of Phase 5).
@@ -22,11 +23,9 @@ import ROOMS from '../../data/rooms.json';
 // hooks it), so that a player can hide with a thing in the hand, as on the keys.
 // With no left hand in the picture (a controller put down) the trigger gets in and out as before.
 //
-// WHAT IS DRAWN is a plain shape of my own, in the headset only: a small leaf or cloth with an amber bar at its edge,
-// standing where the map puts the face of the piece (below), and inside a bar in front of the player, drawn over the
-// spot's dark. They are stand-ins. The room's own door or cloth, and the place and height of what a hand takes at each
-// spot, are asked for (R302). Where the room's record gives the place (`grip`, R354, below) the edge stands there, and
-// the plain leaf or cloth hangs from it. A thing one hides AMONG and only takes hold of (no leaf, no cloth) has, where the
+// Outside, a ribbed grip and marked leaf or cloth follow the hand. Inside, a plain bar sits over the spot's dark.
+// Where the room's record gives the place (`grip`, R354, below) the edge stands there, and
+// the leaf or cloth hangs from it. A thing one hides AMONG and only takes hold of (no leaf, no cloth) has, where the
 // record gives the place, the room's own upright pull there (H16, the keeper's door of the wolves' diorama: a pull 140 mm
 // tall and 24 mm wide, room builder C): the bar then stands UPRIGHT on that pull, one handle in the picture and not a bar
 // laid across it (R427). Every other thing that is only taken keeps the bar laid across. Until a record gives it the edge stands:
@@ -56,7 +55,7 @@ import ROOMS from '../../data/rooms.json';
 // repeated the names of the two pieces until that field was on build). Whether a spot is open tonight is read from the
 // night's own table, `hideOpen` (the session's night, read only), as the body reads it for the thing in front (body.js).
 
-const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x5d6470;
+const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x322f28, BLOCKED = 0xcd4435;
 
 // (R354, room builder B with rooms-b-41; asked as R302) Where a room's record says what a hand takes at a spot, the edge stands
 // there and not at the stand-in place: a line `{ "code": "H22", "grip": [x, up, z] }` in the room's `own_things`
@@ -158,7 +157,9 @@ export function makeWay({ scene, game, lookOut, opening }) {
   };
   const ELL = { 1: ell(1), '-1': ell(-1) };
   const panel = new THREE.Mesh(box, lit(CLOTH, 0.12)); panel.name = 'way panel';
-  const bar = new THREE.Mesh(box, lit(GREY, 0.3)); bar.name = 'way edge';
+  const mark = addCoverPlate(panel);
+  const bar = new THREE.Mesh(coverGrip(), lit(GREY, 0.3)); bar.name = 'way edge';
+  bar.material.vertexColors = true;
   // the edge inside a spot: over the spot's dark shell (hide.js draws that over everything at 997), under the black of a cut (999)
   const inner = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: GREY, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
   const normalGrip = inner.material, readingGrip = galleryGrip(normalGrip, game.tablet, opening);
@@ -299,12 +300,20 @@ export function makeWay({ scene, game, lookOut, opening }) {
     let c = cur;
     if (!c && b.phase === 'free' && head) {
       let best = null, bd = W.seen;
-      for (const h of gb.hides) { if (absent(h)) continue; const e = edgeOf(h, 'in'), d = Math.hypot(e.mid[0] - head[0], e.mid[2] - head[1]); if (d <= bd) { bd = d; best = { i: h.i, code: h.code, mode: 'in', d: 0, held: false, spent: false, open: true, ...e }; } }
+      for (const h of gb.hides) {
+        if (absent(h)) continue;
+        const e = edgeOf(h, 'in'), d = Math.hypot(e.mid[0] - head[0], e.mid[2] - head[1]);
+        if (d <= bd) {
+          bd = d;
+          best = { i: h.i, code: h.code, mode: 'in', d: 0, held: false, spent: false, open: openNow(h) !== false, ...e };
+        }
+      }
       c = best;
     }
     if (!c || (b.phase !== 'free' && b.phase !== 'hidden')) return;
     shown = c;
-    const color = c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : GREY, glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
+    const color = !c.open ? BLOCKED : c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : GREY;
+    const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
     if (c.mode === 'out') {
       inner.material = c.code === 'H19' && game.tablet?.group.visible ? readingGrip : normalGrip;
@@ -318,8 +327,8 @@ export function makeWay({ scene, game, lookOut, opening }) {
     const across = Math.atan2(-c.left2[1], c.left2[0]);                       // the turn that lays a box's x along the player's left
     // only taken: the bar lies across, as the rim or hem of what is taken does; on the room's own upright pull (R427, edgeOf)
     // it stands, the same bar at the same place, so that the picture has one handle and not a bar across a pull
-    if (c.kind === 'take' && !c.upright) { bar.scale.set(W.bar.long, W.bar.thick, W.bar.thick); bar.rotation.y = across; return; }
     bar.scale.set(W.bar.thick, W.bar.long, W.bar.thick);
+    if (c.kind === 'take' && !c.upright) { bar.rotation.set(0, across, -Math.PI / 2); return; }
     if (c.kind === 'take') return;
     panel.visible = true;
     panel.geometry = box;
@@ -334,6 +343,7 @@ export function makeWay({ scene, game, lookOut, opening }) {
       panel.position.set(ax - c.left2[0] * wide / 2, c.rest[1], az - c.left2[1] * wide / 2); panel.scale.set(wide, W.leaf.tall, W.leaf.thick); panel.rotation.set(0, across, 0);
       if (c.code === RET.code) panel.geometry = ELL[Math.sin(across) * c.out2[0] + Math.cos(across) * c.out2[1] < 0 ? 1 : -1];
     }
+    mark(c);
   }
   // (R652, the lead, Dec 23; draw only) the night's own coat at the Cloakroom rail (H21) goes with the bar: once a picture the game is told how far along the rail (+z of the map, m) the outside bar of the open rail stands from its rest: the bar's own way times how far it is drawn (d: stopped at way.pull by step, and falling back after a let-go, in draw). 0 whenever that bar is not the one drawn (no headset picture, another spot, the rail shut, inside the spot, going in) and at hide(): the coat is home. A game without the hook (game.things.slideCoat) is told nothing. Nothing is read back: the grip, the bar, the panel and the one use are as they were
   const COAT = 'H21', coat = (d) => { game.things?.slideCoat?.(d); };
