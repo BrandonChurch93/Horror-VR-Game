@@ -46,6 +46,8 @@ See [the twelve repairs](src/xr/HOW-TO-PLAY-IN-VR.md#the-controls) for each gest
 
 What protects you from one creature can give you away to another. The night report gives a tip for the creature that caught you.
 
+Listen for each creature's warning music. The first time you hear it on its own, a brief hint can appear. If the Listener is on patrol, stop and let it pass. If it has already heard you, sneak away from the sound you made. In VR, release the left stick to end a sprint, then ease it back halfway. On desktop, release Shift and hold Z and S. If you wait for the music to fade, the next door comes back into view. That isn't an all-clear.
+
 | Creature | What to try |
 | --- | --- |
 | Statue · cracked bronze face and black eye sockets | Keep the beam on it to freeze it. Back away before turning. |

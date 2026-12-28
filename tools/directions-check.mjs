@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeRouteReminder, dispatch, arrowAngle } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeRouteReminder, dispatch, arrowAngle } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
@@ -85,6 +85,55 @@ assert.equal(message().repair, 'J1');
 night.jobs.length = 0;
 assert.equal(route().code, undefined);
 assert.equal(route().bearing, undefined);
+
+// The guard can learn a warning from the mix without seeing through
+// walls. Stand still, let it pass and pick up the route in the same room.
+{
+  const b = { ...body, x: 28.34, z: 32.41, yaw: 0, pace: 'walk', tablet: false };
+  const n = { jobs: [{ code: 'J3', brokeAt: 50.25, fixedAt: -1 }], t: 65.75 };
+  const music = (...names) => ({ what: 'music', near: names.map(who => ({ who })) });
+  const warning = [music('listener')];
+  const hunted = { what: 'heartbeat', hunted: true };
+  const chase = [...warning, hunted, { what: 'sting', who: 'listener' }];
+  const listen = makeFirstWarning(), remind = makeRouteReminder();
+  const cue = (t, sounds) => {
+    n.t = t;
+    const d = directions(b, n);
+    const advice = listen(sounds, b, t, true);
+    const back = remind(b, n, d, advice?.resume);
+    return advice?.waiting ? '' : advice?.text ?? dispatch({ ...session, night: n }, b, d, 'X', back)?.text ?? '';
+  };
+  assert.match(cue(65.75, warning), /hears footsteps.*Stop/);
+  b.pace = 'still';
+  assert.match(cue(67.75, warning), /Let it pass/);
+  assert.equal(cue(69.75, warning), '');
+  assert.equal(cue(89.25, warning), '');
+  assert.match(cue(89.5, [music()]), /Climate alarm in Workshop.*Great Hall/);
+  assert.equal(cue(94.5, [music()]), '');
+  b.pace = 'walk';
+  assert.equal(cue(95.75, warning), '');
+
+  for (const vr of [true, false]) {
+    const fresh = makeFirstWarning();
+    for (const block of [{ tablet: true }, { phase: 'hidden' }, { phase: 'entering' },
+      { prompt: 'Grip the handle' }, { steps: 19, saidUntil: 20 }]) {
+      assert.equal(fresh(warning, { ...b, ...block }, 60, vr), null);
+    }
+    assert.equal(fresh([music('listener', 'lamp')], b, 61, vr), null);
+    assert.equal(fresh([...warning, hunted, { what: 'sting', who: 'statue' }], b, 62, vr), null);
+    assert.match(fresh(warning, b, 65.75, vr).text, /Stop/);
+    assert.match(fresh(chase, b, 67.75, vr).text, vr ? /heard you.*ease back/ : /heard you.*Z \+ S/);
+    assert.doesNotMatch(fresh([...warning, hunted], b, 68, vr).text, /Stop/);
+    assert.equal(fresh(warning, b, 81, vr), null);
+    assert.equal(fresh([music()], b, 88, vr), null);
+    assert.equal(fresh(chase, b, 92, vr), null);
+    assert.match(fresh([music('statue')], b, 120, vr).text, /Hold your beam/);
+    assert.match(fresh([music('lamp')], b, 135, vr).text, /flashlight off/);
+  }
+  const noSting = makeFirstWarning();
+  assert.match(noSting(warning, b, 0, true).text, /Stop/);
+  assert.equal(noSting([...warning, hunted], b, 1, true), null);
+}
 
 // Leave the tablet open beyond the alarm, then put it away. The
 // reminder is short, follows a stationary turn, and yields to the hand.

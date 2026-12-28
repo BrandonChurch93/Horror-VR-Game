@@ -127,15 +127,65 @@ export function makeDirections(nav, sim, body) {
 // separating "Behind you" from the name of the door.
 export const DISPATCH_BREAK = '   ·   ';
 
+// Teach the sound, not the patrol path. Listen to the same warning layers
+// and hunt stings as the mixer. No positions, door lookups or AI forecasts.
+const FIRST_WARNING = {
+  listener: ['The Listener hears footsteps', 'Stop. Let it pass.'],
+  lamp: ['The Lamplighter tracks light', 'Keep your flashlight off'],
+  statue: ['Light stops the Statue', 'Hold your beam on it'],
+};
+
+export function makeFirstWarning() {
+  const shown = new Set();
+  let current = '', until = -1, waited = false;
+  return (sounds, b, now, headset) => {
+    const tracks = sounds.find(s => s.what === 'music')?.near ?? [];
+    const hunted = sounds.some(s => s.what === 'heartbeat' && s.hunted);
+    const stings = sounds.filter(s => s.what === 'sting');
+    const sting = stings[0]?.who;
+    const track = tracks[0]?.who;
+    // Don't give contradictory advice when the music overlaps, interrupt
+    // the player's hands, or tell a hiding guard to go back outside.
+    if (b.phase !== 'free' || b.tablet || b.prompt || b.steps < b.saidUntil ||
+        tracks.length > 1 || stings.length > 1 || (sting && track && sting !== track)) {
+      current = ''; waited = false;
+      return null;
+    }
+    if (!track && !hunted && !sting) {
+      const resume = waited && b.pace === 'still';
+      current = ''; waited = false;
+      return resume ? { resume: true } : null;
+    }
+    // A sting can precede the music if a sprint carries a long way.
+    // Once it heard you, don't keep advising you to stand on that spot.
+    let who = sting ?? track;
+    if (sting === 'listener' || (current === 'heard' && (!who || who === 'listener'))) who = 'heard';
+    else if (hunted && !sting && (who === 'listener' || who !== current)) who = '';
+    if (who !== current) {
+      current = ''; waited = false;
+      if (!who || shown.has(who) || (who === 'listener' && b.pace === 'still')) return null;
+      if (who === 'heard') shown.add('listener');
+      shown.add(who); current = who; until = now + 4;
+    }
+    if (!current) return null;
+    if (current === 'listener' || current === 'heard') waited = b.pace === 'still';
+    if (now >= until) return waited ? { waiting: true } : null;
+    const advice = current === 'heard'
+      ? ['The Listener heard you', headset ? 'Center stick, then ease back' : 'Sneak back: Z + S']
+      : FIRST_WARNING[current];
+    return { text: advice.join(DISPATCH_BREAK) };
+  };
+}
+
 // Notice transitions on simulation steps, even when a switch, tablet or
 // nearby creature is taking priority. Only the expiry is kept: the turn
 // itself must follow the player's head, not the pose at the doorway.
 export function makeRouteReminder() {
   let lastNight, room, code, reading, outside, until;
-  return (b, night, route) => {
+  return (b, night, route, resume = false) => {
     const free = b.phase === 'free' && !b.tablet;
     if (night !== lastNight || !free || !route.code) until = -1;
-    else if (reading || !outside || room !== route.room) until = night.t + 5;
+    else if (reading || !outside || room !== route.room || resume) until = night.t + 5;
     else if (code !== route.code) {
       // After finishing one of several open jobs, let the confirmation
       // play before naming the next door. New alarms have their own cue.

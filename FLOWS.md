@@ -26,6 +26,11 @@
 - Expect: the haze takes the camera feed, not the instructions. The large arrow turns with you, not the camera. The next door is distinct from the repair room. With the tablet down, brief directions return at each threshold. They leave room for danger, cover and hand prompts. Nothing steers or moves the player.
 - Repair: in VR, hold Reset with the free index finger, grip the dial and turn counterclockwise. On desktop, stand still and hold E. Verify the live feed returns after green, with no stale arrow or directions.
 
+## Let the Listener pass
+- Start: default night, tablet lowered in Security after the first alarm. Walk from the Lobby to the Great Hall as the warning music starts.
+- Steps: keep walking once. Check that the first warning changes when the hunt starts, then disappears on a close approach. At the report, retry the same night. This time release the stick or movement keys when the warning asks you to stop.
+- Expect: the hunter still patrols. The guard can look both ways while waiting. No marker reveals the hunter's position. If the guard stays still until the music drops out, the next door returns briefly, not an all-clear. Hunter advice should not cover the tablet, a hand prompt or a close encounter.
+
 ## Play the default night
 - Start: reload without a seed override (1912). Choose Enter VR and pull a trigger. Keep the flashlight in your right hand. The [example route](README.md#the-default-night) includes the clock readings.
 - Workshop: follow the tablet despite the haze. Hold Reset halfway, lift your finger and come back. The meter should keep the time earned. Finish Reset and turn the dial counterclockwise. Check that the panel goes green and the camera clears.

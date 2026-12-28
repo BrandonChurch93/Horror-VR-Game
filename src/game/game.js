@@ -8,7 +8,7 @@ import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
-import { makeDirections, makeRouteReminder, dispatch } from './directions.js';
+import { makeDirections, makeFirstWarning, makeRouteReminder, dispatch } from './directions.js';
 import { buildDoorSigns } from './door-signs.js';
 import { buildScreens, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
@@ -60,7 +60,7 @@ export async function makeGame(o) {
   const directions = makeDirections(nav, sim, body), signs = buildDoorSigns(map, nav);
   const reminder = makeRouteReminder();
   const tabletKey = () => renderer.xr.isPresenting ? (lightOf(filler) === 'left' ? 'A' : 'X') : 'Tab';
-  let route = null, remind = false;
+  let route = null, remind = false, warning = null;
   scene.add(creatures.group, things.group, tablet.sight, signs.mesh);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
   const { doors } = things;
@@ -82,7 +82,12 @@ export async function makeGame(o) {
     route = directions(body.state, session.night);
     remind = reminder(body.state, session.night, route);
     signs.show(route);
-    session.onStep((s, t, ses) => { for (const fn of soundListeners) fn(s, t, ses); });
+    const listen = makeFirstWarning();
+    warning = null;
+    session.onStep((s, t, ses) => {
+      warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting);
+      for (const fn of soundListeners) fn(s, t, ses);
+    });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
     T = 0; end = null; shownOffer = -1; show('night');
   }
@@ -151,7 +156,7 @@ export async function makeGame(o) {
       creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
       const b = body.state;
       route = directions(b, session.night);
-      remind = reminder(b, session.night, route);
+      remind = reminder(b, session.night, route, warning?.resume);
       signs.show(route);
       tablet.step({ on: b.tablet, cam: b.cam, session, route, key: tabletKey() });
       if (session.over) endNight();
@@ -236,7 +241,8 @@ export async function makeGame(o) {
     const promptShown = phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) && !gone.prompt ? b.prompt : '', saidNow = phase === 'night' && b.steps < b.saidUntil && !gone.said ? b.said : '';
     const quiet = phase === 'night' && !saidNow && !tablet.group.visible &&
       !drawn.some((c) => c.awake && Math.hypot(c.x - b.x, c.z - b.z) < 6);
-    const notice = quiet ? dispatch(session, b, route, tabletKey(), remind) : null;
+    const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && !promptShown;
+    const notice = !quiet ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind);
     screens.prompt(promptShown);
     screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice?.text || '', notice?.repair);
     shownOffer = promptShown !== '' ? b.offer : -1;                                            // R431: what this picture offers to pick up
