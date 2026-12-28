@@ -54,7 +54,8 @@ export async function makeGame(o) {
     body.words(wordsOf(filler), byHandOf(filler), atEdgeOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
     return true;
   }
-  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
+  const oak = scene.getObjectByName('sculpture_oak')?.material?.map;
+  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
   const directions = makeDirections(nav, sim, body), signs = buildDoorSigns(map, nav);
   let route = null;

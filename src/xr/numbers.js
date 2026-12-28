@@ -466,6 +466,18 @@ export const XR = {
       down: 16, back: 12, inside: 0.975, floor: 0.26, turnAway: 18, walkAway: 0.22,
       approach: { far: 1.2, left: 0, up: 0.47, tilt: 21 },
       working: { far: 0.75, left: 0, up: -1.04, tilt: -54 },
+      // Keep the same anchors until the guard moves, including through
+      // a release or "repair complete". A raised window latch and a
+      // waist-high lever need different space from a push button.
+      stations: {
+        J1: {
+          down: 14, back: 10,
+          approach: { far: 1.2, left: 0, up: 0.56, tilt: 25 },
+          working: { far: 1.25, left: 0.68, up: -0.82, tilt: -33 },
+        },
+        J8: { approach: { far: 1.28, left: 0.53, up: -0.2, tilt: -9 } },
+        J9: { approach: { far: 1.14, left: -0.18, up: -0.9, tilt: -38 } },
+      },
     },
     // R678: leave the open glass door clear. Metres relative to the eyes at placement,
     // angles in degrees. Look down to read below the door; look up farther to switch back.

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { gripMark, instruction } from './repair-labels.js';
+import { fitPhone } from './wall-phone.js';
 
 // Offsets in metres from each wall. The case plate is on the moving
 // lower board, in the door's own space, not on the glass behind it.
@@ -30,9 +31,14 @@ export function buildGripStation(job) {
   const sign = instruction(door ?? group, spec, job.secs);
   const inverse = group.matrix.clone().invert();
   const rings = spec.verbs.map((_, i) => gripMark(group, i === 1));
+  let cord;
   function show(parts, repair) {
     group.visible = parts.length === rings.length && parts.every(m => m.body);
     if (!group.visible) return;
+    if (job.code === 'J2') {
+      if (cord === undefined) cord = fitPhone(group, parts[0]);
+      cord?.(parts[0].out.progress);
+    }
     if (door) {
       const hinge = parts[0];
       door.position.copy(hinge.home.p).applyMatrix4(inverse);
@@ -47,7 +53,7 @@ export function buildGripStation(job) {
       // Follow the exact contact used by the free hand, including the
       // spring return and an interrupted swing. Clear the knob's front.
       ring.position.fromArray(parts[i].out.at).applyMatrix4(inverse);
-      ring.position.z += 0.028;
+      ring.position.z += job.code === 'J2' ? 0.042 : 0.028;
     }
   }
   return { group, show };

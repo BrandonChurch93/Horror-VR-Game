@@ -130,6 +130,11 @@ export function makeWords({ scene }) {
   const small = makeBoard(scene, { width: W.prompt.width, height: W.prompt.height, name: 'xr words prompt' });
   // (R628) the prompt's own numbers with the height of words.over, one set for each fault named there
   const OVER = Object.fromEntries(Object.entries(W.over ?? {}).map(([k, up]) => [k, { ...W.prompt, up }]));
+  // Slot identity keeps the board steady between frames, even when the
+  // live text changes. Build each layout once, not on each head sample.
+  const repairLines = Object.fromEntries(W.panelLine.jobs.map(code =>
+    [code, { ...W.panelLine, ...W.panelLine.stations[code] }]));
+  repairLines.J7 = W.caseLine;
   // (R647) the prompt's own numbers with the height of words.lifted
   const LIFT = { ...W.prompt, up: W.lifted ?? W.prompt.up };
   // a larger board for a long text (the probe's result, probe.js): made the first time it is asked for, so that a game
@@ -411,7 +416,7 @@ export function makeWords({ scene }) {
     else { if (small.spot >= 0) small.placed = false; const pn = OVER[about] ?? (lift !== null ? LIFT : W.prompt); if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; } keep(small, pn, head, yaw, W.sooner?.[about] ?? W.prompt.turnAway, W.level?.[at] ?? 0, pn === W.prompt ? null : lens, !!W.ends?.[about]); }      // out of the spot: in front of the head again
     if (!hadPrompt) shelf = null;
     if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleLow = null;
-    if (!shell && small.mesh.visible && repairView) shelf = repairShelf(repairView, pitch, yaw, about === 'J7' ? W.caseLine : W.panelLine);
+    if (!shell && small.mesh.visible && repairView) shelf = repairShelf(repairView, pitch, yaw, repairLines[about] ?? W.panelLine);
     else if (!shell && small.mesh.visible && aisle && !dockIs && about === 'H17') shelf = aisleShelf(small, aisle, pitch);
     else shelf = null;
     if (!shell && small.mesh.visible && (dockIs || shelf)) {

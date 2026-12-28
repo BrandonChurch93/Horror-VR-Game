@@ -81,7 +81,7 @@ function boxes(count, name, shadows) {
 }
 const frameAt = (x, y, z, ry = 0, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0)), new THREE.Vector3(1, 1, 1));
 
-export function buildThings({ map, nav, rules, body, own = null, finished: drawn = [] }) {
+export function buildThings({ map, nav, rules, body, oak = null, own = null, finished: drawn = [] }) {
   const finished = new Set(drawn);
   const group = new THREE.Group(); group.name = 'night things';
   const st = rules.stage, roomOf = Object.fromEntries(map.rooms.map((r) => [r.id, r]));
@@ -179,7 +179,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // handset of the wall phone, J2: at 0.3 m the light fell on the handset and the body of the phone alike); every other part
   // and every other number of the light is as it was.
   const HL = TL.hand;
-  const lampFor = { J2: TL.panel, J3: TL.panel, J4: TL.valve, J6: TL.panel, J7: TL.panel,
+  const lampFor = { J2: TL.phone, J3: TL.panel, J4: TL.valve, J6: TL.panel, J7: TL.panel,
     J8: TL.window, J9: TL.amp, J10: TL.panel, J11: TL.panel, J12: TL.tap };
   let tellCode = null, tellHand = null;
   const tellPlace = (f, out) => {
@@ -687,7 +687,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     group.add(panel.group);
     panels.push({ code, panel, parts: [] });
   }
-  const amp = buildAmp(map.jobs.find(j => j.code === 'J9'));
+  const amp = buildAmp(map.jobs.find(j => j.code === 'J9'), oak);
   group.add(amp.group);
   let wheel, reset, dial, handle, keys = [];
   const _mq = new THREE.Quaternion(), _ma = new THREE.Vector3(), _mg = new THREE.Vector3();
