@@ -221,8 +221,9 @@ export async function makeGame(o) {
     const quiet = phase === 'night' && !saidNow && !tablet.group.visible &&
       !drawn.some((c) => c.awake && Math.hypot(c.x - b.x, c.z - b.z) < 6);
     const key = renderer.xr.isPresenting ? (lightOf(filler) === 'left' ? 'A' : 'X') : 'Tab';
-    const notice = quiet ? dispatch(session, b, route, key) : '';
-    screens.prompt(promptShown); screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice);
+    const notice = quiet ? dispatch(session, b, route, key) : null;
+    screens.prompt(promptShown);
+    screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice?.text || '', notice?.repair);
     shownOffer = promptShown !== '' ? b.offer : -1;                                            // R431: what this picture offers to pick up
     screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0, b.phase !== 'free' ? body.hides[b.hidden]?.kind : undefined);
     if (phase === 'caught') {

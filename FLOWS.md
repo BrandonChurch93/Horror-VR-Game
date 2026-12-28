@@ -24,6 +24,7 @@
 - Start: the Storage alarm on seed 666, approaching from the Service corridor.
 - Steps: enter Storage, follow the amber valve signs around the shelving and look down at the wheel. On desktop stand still and hold E. In VR squeeze the side grip on the rim with the hand opposite the flashlight, move that hand clockwise, then hold until green. Try releasing halfway and gripping again.
 - Expect: the tablet names the aisle, then the valve. The broken pipe sprays water. The prompt names the correct grip, changes on contact and asks for a fresh grip after a release. The valve moves with the repair and the remaining time is preserved. The spray stops and the sign goes dark on repair, not on release. The Listener can still interrupt.
+- In VR with the flashlight off, check that the glove is lit at the wheel and the time and confirmation sit clear of both arrows. Raising the tablet still gives its camera buttons priority.
 
 ## Finish a shift
 - Start: an active night.

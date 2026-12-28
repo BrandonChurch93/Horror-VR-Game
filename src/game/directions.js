@@ -80,18 +80,21 @@ export const DISPATCH_BREAK = '   ·   ';
 // Interaction instructions, cover, a raised tablet and nearby danger take priority.
 export function dispatch(session, b, directions, key) {
   const { night, cfg } = session;
-  if (b.tablet || b.phase !== 'free' || b.prompt) return '';
+  if (b.tablet || b.phase !== 'free' || b.prompt) return null;
   const latest = night.jobs.at(-1);
-  if (!latest) return night.t < 5 ? directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' : '';
+  if (!latest) return night.t < 5 ? { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' } : null;
   const fixed = night.jobs.filter((j) => j.fixedAt >= 0);
-  const lastFix = fixed.reduce((most, j) => Math.max(most, j.fixedAt), -Infinity);
-  if (lastFix >= latest.brokeAt && night.t - lastFix < 4) {
-    return fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + 'Survive until 6 AM'
+  const lastFix = fixed.reduce((most, j) => !most || j.fixedAt >= most.fixedAt ? j : most, null);
+  if (lastFix && lastFix.fixedAt >= latest.brokeAt && night.t - lastFix.fixedAt < 4) {
+    const text = fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + 'Survive until 6 AM'
       : 'Repair complete' + DISPATCH_BREAK + fixed.length + ' of ' + cfg.jobs.count + ' fixed';
+    // Focus clears at green. Let VR keep the confirmation off the same part
+    // without trying to infer the finished job from the next route or text.
+    return { text, repair: lastFix.code };
   }
-  if (latest.fixedAt >= 0 || night.t - latest.brokeAt >= 8) return '';
+  if (latest.fixedAt >= 0 || night.t - latest.brokeAt >= 8) return null;
   const job = session.body.jobs.find((j) => j.code === latest.code);
   const alert = (FAULT[latest.code] ?? job.what) + ' in ' + session.roomName(job);
-  if (latest.code !== directions.code) return alert + DISPATCH_BREAK + key + ' for alarms';
-  return alert + DISPATCH_BREAK + directions.turn + ': ' + directions.next;
+  const hint = latest.code !== directions.code ? key + ' for alarms' : directions.turn + ': ' + directions.next;
+  return { text: alert + DISPATCH_BREAK + hint };
 }

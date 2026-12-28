@@ -174,22 +174,42 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // and every other number of the light is as it was.
   const HL = TL.hand;
   let tellCode = null, tellHand = null;
-  const tellPlace = (f) => { const l = left.by.get(f.code); return !l ? [f.x, 1.37 + TL.out, f.z] : l.light ? l.light : l.tell ? [l.tell[0] + l.face[0] * TL.out, l.tell[1], l.tell[2] + l.face[1] * TL.out] : null; };
+  const tellPlace = (f, out) => {
+    const l = left.by.get(f.code);
+    return !l ? [f.x, 1.37 + out, f.z] : l.light ? l.light
+      : l.tell ? [l.tell[0] + l.face[0] * out, l.tell[1], l.tell[2] + l.face[1] * out] : null;
+  };
   function tellGlows(night, broken, blink, b) {
     const j = night.P.fixing >= 0 ? night.jobs.find((q) => q.idx === night.P.fixing && q.fixedAt < 0) : null;
     const m = j && HL.codes.includes(j.code) ? moved.find((q) => q.code === j.code && q.body && q.out.inTurn) : null;
     if (m) {
       const g = m.out.at, dx = b.x - g[0], dy = b.eye - g[1], dz = b.z - g[2], d = Math.hypot(dx, dy, dz), k = d > 0 ? Math.min(HL.outFor?.[m.name] ?? HL.out, d) / d : 0;
+      tellLamp.color.set(TL.color);
       tellCode = m.code; tellHand = m.name; tellLamp.position.set(g[0] + dx * k, g[1] + dy * k, g[2] + dz * k); tellLamp.intensity = HL.candela; tellLamp.distance = HL.reach;
       return;
     }
     tellHand = null;
     let best = null;
-    for (const f of faults) if (TL.codes.includes(f.code) && broken.has(f.code)) { const p = tellPlace(f); if (!p) continue; const d = Math.hypot(p[0] - b.x, p[2] - b.z); if (!best || d < best.d) best = { code: f.code, p, d }; }
-    if (best) { tellCode = best.code; tellLamp.position.set(best.p[0], best.p[1], best.p[2]); tellLamp.intensity = TL.candela * (blink ? 1 : TL.low); tellLamp.distance = TL.reach; }
+    // A short, steady pool over the rim lights the backs of both gloves.
+    // Share the existing lamp; no extra shader light and no change to sight.
+    for (const f of faults) if (TL.codes.includes(f.code) && broken.has(f.code)) {
+      const lamp = f.code === 'J4' ? TL.valve : TL;
+      const p = tellPlace(f, lamp.out);
+      if (!p) continue;
+      const d = Math.hypot(p[0] - b.x, p[2] - b.z);
+      if (!best || d < best.d) best = { code: f.code, lamp, p, d };
+    }
+    if (best) {
+      const { code, lamp, p } = best;
+      tellCode = code;
+      tellLamp.color.set(lamp.color);
+      tellLamp.position.fromArray(p);
+      tellLamp.intensity = lamp.candela * (blink ? 1 : lamp.low ?? 1);
+      tellLamp.distance = lamp.reach;
+    }
     else if (tellCode !== null) tellOff();
   }
-  function tellOff() { tellCode = null; tellHand = null; tellLamp.intensity = 0; tellLamp.distance = TL.reach; tellLamp.position.set(0, -50, 0); }
+  function tellOff() { tellCode = null; tellHand = null; tellLamp.intensity = 0; tellLamp.color.set(TL.color); tellLamp.distance = TL.reach; tellLamp.position.set(0, -50, 0); }
   const tellNow = () => ({ code: tellCode, at: tellLamp.position.toArray().map((v) => +v.toFixed(4)), strength: +tellLamp.intensity.toFixed(5), colour: '#' + tellLamp.color.getHexString(), reach: tellLamp.distance, hand: tellHand, marks: faults.filter((f) => TL.codes.includes(f.code)).map((f) => ({ code: f.code, colour: f.was })) ,
     // for tests (lead mails 616 and 621 of Dec 16, 2026): the colour of the tell-tale of EVERY fault as it is in the drawing now,
     // read back from the mesh (bright red in one half of the blink, dark red in the other, while broken), also of a fault

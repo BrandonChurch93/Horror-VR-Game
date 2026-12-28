@@ -502,7 +502,8 @@ export const XR = {
     level: { H9: 0.4 },
     // (R628) over: while the prompt is about this fault (the game's own code of what is in front of the hand), the board's middle stands this many m over the eye, not prompt.up under it, and it is put down afresh when that begins and when it ends. At the Plant room breaker the glove on the lever rose into the usual place near the end of the lift (the lead's picture 1222, seed 425, step 22,275): the handle ends 1.526 m over the floor.
     // A head that looks down more than 30.5 degrees would lose such a board over the top of the eye's picture, so its top edge is held inside it: the board comes down only as far as that asks, with the head, and is back at its place when the head looks up again. It does not move sideways, and nothing is eased
-    over: { J1: 0.2 },
+    // Leave the clockwise arrows, working glove and signal below the text.
+    over: { J1: 0.2, J4: 0.105 },
     // (R647, the lead, Dec 23; a trial) lifted: the game leaves the timed line for a shut hiding spot (the body's saidAbout 'shut spot') out while the tablet is up and gives it back the moment the tablet is put away (screens.js, leftOut), when the tablet is still drawn on its way down. While that line stands alone, with no prompt, and came back with the tablet drawn, the board's middle stands this many m over the eye, not prompt.up under it, from then until that line ends: it does not come down when the tablet is gone. As with words.over its top edge is held inside the eye's picture.
     // A line that comes up with no tablet drawn, a new or repeated line (the body's saidUntil is another) and a board that also carries a prompt stand where they always did. At the Cloakroom rail (H21) the line came back over Camera 1 and the tablet's buttons (the lead's visit, steps 535 to 550; the line ends at 591). Off: lifted: null
     lifted: 0.2,

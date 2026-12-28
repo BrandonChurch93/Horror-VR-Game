@@ -59,7 +59,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   // place: it rides up on the tablet's top edge as the tablet comes up and comes down with it. Its words, its size and how long
   // it stays are untouched. A line that a hiding spot's black has placed (R234, below) stays where that put it.
   const OVER = 1;
-  let saidMid = null, tabletTop = null, saidIs = 'null 22';
+  let saidMid = null, tabletTop = null, saidIs = 'null 22', repair = null;
   const placeSaid = () => {
     const home = saidMid === null && tabletTop !== null ? Math.max(22, +(100 - tabletTop + OVER).toFixed(2)) : 22, key = saidMid + ' ' + home;
     if (key !== saidIs) { saidIs = key; lineAt(said, saidMid, home); }
@@ -204,7 +204,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     open() { on = true; },
     pictured() { if (armed || !on || !up()) return; clear = covered() ? 0 : clear + 1; if (clear >= 2) armed = true; },
     get titleUp() { return title.style.display !== 'none'; },
-    prompt(text) { show(prompt, text); }, say(text) { show(said, text); },
+    prompt(text) { show(prompt, text); }, say(text, fixed = null) { repair = fixed; show(said, text); },
     clearOf(top) { const t = Number.isFinite(top) ? top : null; if (t !== tabletTop) { tabletTop = t; placeSaid(); } },
     black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k, kind) { lines(k, hideLook(kind)); hide.style.opacity = k; },
     words(text, k) { set(words, text); words.style.opacity = k; },
@@ -218,6 +218,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     text() {
       const up = title.style.display !== 'none', closing = Number(words.style.opacity) > 0;
       return { title: up, name: projectName, last: last.textContent, start: setFor ? play.textContent : input.start, help: [objective, ...input.help], prompt: prompt.textContent, said: said.textContent,
+        repair: said.textContent ? repair : null,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
         promptAt: span(prompt), saidAt: span(said), starts: { click: up && on && flat(), key: up && on && armed && flat() && vr !== 'failed' && !helpOpen && !setOpen }, settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };
     },

@@ -199,7 +199,7 @@ export function installXR(o) {
   function pageWords() {
     const t = G.screens.text();
     return { title: t.title ? [t.name, t.last, t.start, t.help] : null,      // the name, the line on the last night, the way to start, the lines of help
-      words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, black: t.black, hidden: t.hidden };
+      words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, black: t.black, hidden: t.hidden };
   }
   function boards(w) {
     let screen = null, prompt = null;
@@ -424,7 +424,9 @@ export function installXR(o) {
       // (R614) or one light switch, named in words.sooner by its room and its place in the map's list of switches (corridor#6): on the same terms as the open hiding spot
       // (R648) or one hiding spot while it is shut, named in words.sooner by its code and the word shut (H21 shut): on the same terms as the open hiding spot
       const fNow = gb.state.focus, ownLine = gb.state.phase === 'free' && gb.state.holding < 0 && !wish.panel.on && !w.said && !!w.prompt && w.prompt === gb.state.prompt;
-      const aboutNow = fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && ownLine ? fNow.o?.code ?? null : fNow?.kind === 'hide' && !fNow.open && ownLine && fNow.o?.code ? fNow.o.code + ' shut' : fNow?.kind === 'switch' && ownLine ? fNow.o.room + '#' + fNow.o.i : null;
+      const fixed = w.repair && XR.words.over?.[w.repair] != null ? gb.jobs.find(j => j.code === w.repair) : null;
+      const atRepair = fixed && Math.hypot(gb.state.x - fixed.wx, gb.state.z - fixed.wz) <= live.hand.use;
+      const aboutNow = atRepair ? fixed.code : fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && ownLine ? fNow.o?.code ?? null : fNow?.kind === 'hide' && !fNow.open && ownLine && fNow.o?.code ? fNow.o.code + ' shut' : fNow?.kind === 'switch' && ownLine ? fNow.o.room + '#' + fNow.o.i : null;
       // (R627) the open hiding spot the body stands free at (the game's own focus), for words.level: whatever the hand holds and whatever line is up
       const atNow = gb.state.phase === 'free' && fNow?.kind === 'hide' && fNow.open ? fNow.o?.code ?? null : null;
       // (R628) for words.over: the highest angle over level that the eye still sees (the head's own pitch and the top of the left eye's picture), as its tan; none when that is straight up or past it
