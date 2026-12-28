@@ -120,6 +120,19 @@ assert.equal(route().bearing, undefined);
   b.x = 36; b.z = 9.5;
   assert.equal(guide('X').next, 'Climate panel');
   assert.match(step(), /Climate panel$/);
+  // Approaching the worktable, the guard has to veer around it. Then
+  // turn in place until the pointer is upright, and turn too far.
+  Object.assign(b, { x: 37.247, z: 8.166, yaw: 0 });
+  const diagonal = guide('X');
+  assert.equal(diagonal.caption, 'Bear right');
+  assert.equal(Math.round(diagonal.angle * 180 / Math.PI), 30);
+  assert.match(step(), /Bear right: Climate panel$/);
+  b.yaw -= diagonal.angle;
+  assert.equal(guide('Tab').caption, 'Straight ahead');
+  assert.match(step(), /Ahead: Climate panel$/);
+  b.yaw -= diagonal.angle;
+  assert.equal(guide('A').caption, 'Bear left');
+  assert.match(step(), /Bear left: Climate panel$/);
   n.jobs[0].fixedAt = n.t;
   assert.match(step(), /Repair complete/);
   assert.equal(guide('X'), null);

@@ -13,6 +13,18 @@ const CONTROL = {
   J9: 'Amp cupboard', J10: 'Fire panel', J11: 'Recorder', J12: 'Tap handle',
 };
 
+// Read the same five-degree ticks that the compass draws. A shallow
+// diagonal clears the Workshop bench; walking straight ahead does not.
+const compassTick = bearing => Math.round(bearing * 36 / Math.PI);
+export const arrowAngle = bearing => compassTick(bearing) * Math.PI / 36;
+function turnFor(bearing) {
+  const tick = compassTick(bearing), steps = Math.abs(tick);
+  if (steps <= 3) return 'Ahead';
+  if (steps <= 9) return tick < 0 ? 'Bear left' : 'Bear right';
+  if (steps <= 27) return tick < 0 ? 'Left' : 'Right';
+  return 'Behind you';
+}
+
 export function makeDirections(nav, sim, body) {
   const room = (node) => nav.rooms[nav.room[node]];
   const jobByCode = new Map(body.jobs.map((job) => [job.code, job]));
@@ -105,15 +117,11 @@ export function makeDirections(nav, sim, body) {
     const dx = aim[0] - x, dz = aim[1] - z;
     const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
     const angle = Math.atan2(dx * cos - dz * sin, -dx * sin - dz * cos);
-    const turn = Math.abs(angle) < Math.PI / 5 ? 'Ahead' : Math.abs(angle) > 3 * Math.PI / 4 ? 'Behind you' : angle < 0 ? 'Left' : 'Right';
+    const turn = turnFor(angle);
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];
     return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target, turn, bearing: angle };
   };
 }
-
-// Shared by the tablet drawing and the walking check. A resting headset
-// shouldn't repaint the screen for every tiny movement.
-export const arrowAngle = bearing => Math.round(bearing * 36 / Math.PI) * Math.PI / 36;
 
 // Desktop uses one line. A headset can break at this same boundary without
 // separating "Behind you" from the name of the door.

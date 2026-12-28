@@ -25,7 +25,7 @@ const TURN = { 'Behind you': 'Turn around', Left: 'Turn left', Right: 'Turn righ
 // caused the outage. Don't disclose anything about a hunter's position.
 export function outageGuide(route, job, room, key) {
   if (!job || route.code !== job.code || !route.next || !Number.isFinite(route.bearing)) return null;
-  const turn = TURN[route.turn];
+  const turn = TURN[route.turn] ?? route.turn;
   return {
     angle: arrowAngle(route.bearing),
     caption: route.door ? 'Next door  ·  ' + turn : turn,
