@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { BODY_DT } from '../core/time.js';
 import { floorLit } from '../core/play.js';
+import { listener } from './listener.js';
 
-// The three creature stand-ins for the grey-box night: true size, jointed boxes, moving between the rules' steps and never still
+// The night creatures move between the rules' steps
 // (the Statue holds perfectly still while a light is on it, and stands as a statue until it wakes).
 // Heights come from data/map.json (creatures[].tall). Local forward is -z.
 const TAU = Math.PI * 2;
@@ -150,19 +151,6 @@ function lamplighter(H, lampR, L) {
   const arms = [-1, 1].map((sx) => { const a = limb(0.06, H * 0.42, 0.06, pale, 0.07); a.position.set(sx * 0.22, H * 0.24, -0.1); body.add(a); return a; });
   const legs = [-1, 1].map((sx) => { const l = limb(0.1, hip, 0.11, pale, 0.07); l.position.set(sx * 0.1, hip, 0); root.add(l); return l; });
   return { root, body, neck: n1, n2, n3, head, jaw, maw, lean, stalk, arms, legs, glow, stride: 0.95 };
-}
-// 1.0 m to the tips of the ears, on all fours, no eyes
-function listener(H) {
-  const root = new THREE.Group(), pale = '#c9c6c0', back = H * 0.56;
-  const body = new THREE.Group(); body.position.y = back; root.add(body);
-  const trunk = part(0.44, 0.24, 0.95, pale, 0.07); body.add(trunk);
-  const neck = new THREE.Group(); neck.position.set(0, 0.04, -0.5); body.add(neck);
-  const head = ball(0.16, 0.14, 0.19, pale, 0.1); head.position.set(0, 0.06, -0.14); neck.add(head);
-  const jaw = new THREE.Group(); jaw.position.set(0, 0, -0.14); neck.add(jaw);                     // shut until it has you
-  const mouth = part(0.2, 0.05, 0.2, '#3a1012', 0.25); mouth.position.set(0, -0.04, -0.1); jaw.add(mouth);
-  const ears = [-1, 1].map((sx) => { const e = new THREE.Group(); e.position.set(sx * 0.13, 0.14, -0.1); const flap = part(0.05, H * 0.3, 0.16, '#d9a7a7', 0.1); flap.position.y = H * 0.15; e.add(flap); e.rotation.z = -sx * 0.35; neck.add(e); return e; });
-  const legs = [[-1, -0.4], [1, -0.4], [-1, 0.4], [1, 0.4]].map(([sx, z]) => { const l = limb(0.07, back, 0.07, pale, 0.07); l.position.set(sx * 0.24, 0, z); l.rotation.z = sx * 0.18; body.add(l); return l; });
-  return { root, body, neck, head, jaw, ears, legs, stride: 0.7 };
 }
 
 const yawTo = (dx, dz) => Math.atan2(-dx, -dz);
@@ -324,15 +312,12 @@ export function buildCreatures(map, rules) {
         r.jaw.rotation.x = 0; r.jaw.scale.setScalar(1); r.maw.scale.setScalar(1); gape(r);          // the mouth hangs open, no more (R447): a catch's scream is the lunge's alone
         if (eye && (c.mode === 'chase' || c.mode === 'hunt')) crane(r, s, c, eye);                // R625B: its neck lifts as it closes
       } else {
-        const a = 0.7 * m;
-        r.legs[0].rotation.x = w * a; r.legs[3].rotation.x = w * a; r.legs[1].rotation.x = -w * a; r.legs[2].rotation.x = -w * a;
-        r.body.position.y = r.legs[0].children[0].geometry.parameters.height + Math.abs(w2) * 0.025 * m + Math.sin(t * 2.2) * 0.012 - (c.mode === 'search' ? 0.06 : 0);
-        r.body.rotation.z = w * 0.05 * m + Math.sin(t * 0.8) * 0.03 * idle; r.body.rotation.x = Math.sin(t * 1.1) * 0.03;
+        r.animate(s.phase, t, m, hunting, c.mode === 'search' ? 1 : 0);
         // the ears turn to a sound before the body does; with nothing to hear they sweep
         let want = Math.sin(t * 0.8) * 0.9;
         if (hear) { let d = yawTo(hear[0] - c.x, hear[1] - c.z) - s.yaw; d = ((d + Math.PI) % TAU + TAU) % TAU - Math.PI; want = Math.max(-1.4, Math.min(1.4, d)); }
         s.ear += (want - s.ear) * 0.2;
-        r.neck.rotation.y = s.ear * 0.6 + Math.sin(t * 1.9) * 0.06; r.neck.rotation.x = Math.sin(t * 1.3) * 0.1 - 0.1 * hunting;
+        r.neck.rotation.set(Math.sin(t * 1.3) * .08 + .13 * hunting, s.ear * .6 + Math.sin(t * 1.9) * .06, .055 * Math.sin(t*1.7));
         r.ears[0].rotation.y = s.ear * 0.5 + Math.sin(t * 3.1) * 0.15; r.ears[1].rotation.y = s.ear * 0.5 + Math.sin(t * 2.7 + 1) * 0.15;
         r.ears[0].rotation.x = Math.sin(t * 4.3) * 0.08; r.ears[1].rotation.x = Math.sin(t * 3.9 + 0.5) * 0.08;
       }
@@ -404,7 +389,13 @@ export function buildCreatures(map, rules) {
     }
     if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); r.lean.rotation.x = (C.lampBack ?? 0) * e; r.jaw.rotation.x = -(JAW.scream + Math.sin(t * 13) * JAW.works) * e; }                     // the head turns from side to side on its neck
     if (i === 1 && eye.every(Number.isFinite) && t < C.turn) { const nod = r.neck.rotation.x, tip = r.n3.rotation.x, g = Math.max(0, t / C.turn), up = craned(r, d, 0, eye[1]) * (1 - g * g * (3 - 2 * g)); r.neck.rotation.x = nod + up; r.n3.rotation.x = tip - up; }   // R625B: the lunge starts with the neck as lifted as it came, and lets it go
-    if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = (-0.9 + 0.25 * Math.sin(t * 13)) * e; }               // it rears, the mouth opens and works
+    if (i === 2) {
+      // Rear onto the hind legs but keep the open mouth aimed at the
+      // guard. The ear tips flare apart rather than turning with a noise.
+      r.animate(0, t, 0, 1, 0, e);
+      r.neck.rotation.set(.12 - .55 * e, 0, Math.sin(t * 29) * .075 * e);
+      r.ears.forEach((ear,j) => ear.rotation.set(.18 * e, (j ? 1 : -1) * .15 * e, 0));
+    }
     // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.
     // The head goes in a straight line from where it is at its true size to its end place (R126): the creature grows as it
     // comes, and a head carried on a neck that grows swings out ahead of the body, past the player's own head and back, when
@@ -513,7 +504,16 @@ export function buildCreatures(map, rules) {
         inPart.copy(eyeAt).applyMatrix4(toPart.copy(m.matrixWorld).invert());
         onPart.set(Math.max(-g.width / 2, Math.min(g.width / 2, inPart.x)), Math.max(-g.height / 2, Math.min(g.height / 2, inPart.y)), Math.max(-g.depth / 2, Math.min(g.depth / 2, inPart.z))).applyMatrix4(m.matrixWorld);
         best = Math.min(best, onPart.distanceTo(eyeAt));
-      } else best = Math.min(best, m.getWorldPosition(onPart).distanceTo(eyeAt) - g.radius * m.matrixWorld.getMaxScaleOnAxis());   // a round ball (the lamp)
+      } else if (m.geometry.type === 'SphereGeometry') {
+        best = Math.min(best, m.getWorldPosition(onPart).distanceTo(eyeAt) - g.radius * m.matrixWorld.getMaxScaleOnAxis());
+      } else {
+        // Sculpted meshes have no primitive radius. A conservative bound
+        // in the part's own frame also follows the two independent jaws.
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        inPart.copy(eyeAt).applyMatrix4(toPart.copy(m.matrixWorld).invert());
+        m.geometry.boundingBox.clampPoint(inPart, onPart).applyMatrix4(m.matrixWorld);
+        best = Math.min(best, onPart.distanceTo(eyeAt));
+      }
     });
     return best;
   }
@@ -526,7 +526,26 @@ export function buildCreatures(map, rules) {
   }
   const headAt = new THREE.Vector3(), headTrue = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.jaw?.scale.setScalar(1); r.stalk?.scale.setScalar(1); r.lean?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); armsBack(rigs[0]); rigs[0].neck.rotation.set(0, 0, 0); for (const leg of rigs[0].legs) leg.rotation.set(0, 0, 0); rigs[1].maw.scale.setScalar(1); gape(rigs[1]); rigs[1].n2.rotation.z = 0; rigs[1].n3.rotation.y = 0; rigs[2].neck.rotation.z = 0; dark(); }   // R474: the Statue's neck and legs as they were made too: a catch's turn of the neck and a stride's swing of the legs stayed on it asleep on its plinth, and under a light, in the next night. And the two turns only a catch gives the Lamplighter's neck (the shake of its second link, its head from side to side): its walk never writes them, so they stayed on it all the next night. And the shake a catch gives the Listener's neck, the same
+  function reset() {
+    st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, has: false }));
+    for (const r of rigs) {
+      r.body.rotation.set(0, 0, 0);
+      r.jaw?.rotation.set(0, 0, 0);
+      r.jaw?.scale.setScalar(1);
+      r.stalk?.scale.setScalar(1);
+      r.lean?.rotation.set(0, 0, 0);
+      r.root.scale.setScalar(1);
+    }
+    armsBack(rigs[0]);
+    rigs[0].neck.rotation.set(0, 0, 0);
+    for (const leg of rigs[0].legs) leg.rotation.x = 0;
+    rigs[1].maw.scale.setScalar(1);
+    gape(rigs[1]);
+    rigs[1].n2.rotation.z = 0;
+    rigs[1].n3.rotation.y = 0;
+    rigs[2].resetPose();
+    dark();
+  }
   // the catch is over, or the picture has gone black: the spill is put out
   function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
   // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the

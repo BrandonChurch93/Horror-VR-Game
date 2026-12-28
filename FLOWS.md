@@ -30,3 +30,13 @@
 - Start: an active night.
 - Steps: hide or try a repair, reach dawn or get caught, then start again at the report.
 - Expect: the report describes the outcome. The next shift begins with no old repair, route or tablet left up.
+
+## Hear the Listener
+- Start: a Storage repair on seed 666.
+- Steps: look back after running, hide, then release the valve halfway and take it again. Turn to the sound on the way out.
+- Expect: a pale, eyeless four-legged creature turns its ears, searches and lunges. The jaws open and the claws reach towards the guard, without moving the headset camera. Both eyes stay clear. Start a new night with a fresh trigger.
+
+## Survive a full night in VR
+- Start: the title on seed 19. Use the right flashlight, left grip and continuous sticks.
+- Steps: take cover in the scaffold. Reset the Workshop climate control and turn the dial. Leave the trolley hiding spot for the Armour hall keypad (1, 5, 9, Enter). Hide in the sentry box. Restart the recorder in Security, check the cameras and pull open the office locker.
+- Expect: three repairs, the cameras working again, the front doors unchained at 6 AM and a successful night report. A fresh trigger starts Night 2 in Security at midnight.
