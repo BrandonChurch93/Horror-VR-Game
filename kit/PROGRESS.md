@@ -1,4 +1,4 @@
-# Horror VR Game · Status 596 · Dec 29, 2026 MT
+# Horror VR Game · Status 597 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,17 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private preview served `636563f`. Play on desktop started the default night (1912) in Security. Tab, 2 and 6 showed the Great Hall and Paintings while YOU stayed in Security. On this night the curtain is missing and the confessional is available. The preview is back at the title.
+- MEASURED: the [escape from the gallery window](../FLOWS.md#escape-from-the-gallery-window) used the same package on a managed T4 with scripted Quest 3 controllers (seed 9). The guard fixed the keypad, phone and window by 4:24 AM. Sprinting from the window brought the Listener to the curtain at 4:27. It caught the guard partway in, with 3/3 repairs. The entry fade cleared at contact without moving the player’s eye height. Both eyes showed the lunge.
+- MEASURED: X retried Night 1 at midnight with the same alarms and hiding spots. Sneaking past the bench got the guard behind the curtain at 4:31. The height adjustment happened under black, the view returned and the tablet showed 3/3 at 4:35. The Statue passed the opening at 5:16 with the flashlight off. The guard stayed hidden through 5:59, won at 6 AM and started Night 2 (seed 10) in Security. All 69 sampled prompts fit both eyes. The T4 returned 38 stereo and 24 desktop pictures without reported game errors.
+- MEASURED: on desktop Z left both displays upright. Walking into each triggered one crash. The portrait landed face up. Three brass posts tipped and both ropes dropped. E opened the curtain, Tab worked from cover and E let the guard out. Local checks passed for 25 distinct gallery pictures, three different rope noise locations, both grips, directions (96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes), tablet, title and button repairs. All 136 local payloads matched, including 104 packed assets.
+
+### Earlier playable checks
+
 - MEASURED: the private preview served `6093681`. Play on desktop started Night 1 (seed 1912) in Security. Tab and 2 showed the Great Hall while YOU still said Security office. The sarcophagus was sealed on this night. The preview is back at the title. The [Antiquities escape](../FLOWS.md#escape-from-the-antiquities-case) used seed 7 on the same package on a managed T4.
 - MEASURED: in scripted Quest 3 emulation the Lamplighter caught the guard at 3:20 AM with two repairs. X restarted the same night at midnight. On retry the guard silenced the PA and phone, left the Staff locker and locked the case. The tablet showed 3/3 at 5:17. The sarcophagus direction was still up 10 seconds after the repair, as the guard backed away. The Statue was chasing in the beam at 5:23. The left grip pulled the lid at 5:25. The guard was hidden at 5:26, with both displays intact through 5:59. The 6 AM win led to Night 2 (seed 8) in Security.
 - MEASURED: the old canopy cut across the Statue’s eyes. With the front corners trimmed, both eyes showed its full face at the closest sampled pass with the flashlight off. The entry still fades. All 83 sampled prompt panels fit both eyes (18 pictures and 65 transition readings). The T4 returned 25 stereo and 19 desktop pictures without reported game errors.
 - MEASURED: on desktop, Z let the guard slip past both displays. Walking into each caused one crash: 12 amphora pieces landed on the floor and 24 clay pot pieces on the table. E opened the lid, Tab showed the cameras from cover and E let the guard back out. Pottery, lid and 29 VR board checks passed. Directions covered 96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security. All 134 local payloads matched, including 104 packed assets.
-
-### Earlier playable checks
 
 - MEASURED: the private preview served `6cc3920`. The hosted keyboard walk reached the Sculpture court from Security on the default night (1912) before the browser test timed out. The preview is back at the title. The [Staff room escape](../FLOWS.md#escape-from-the-staff-phone) and dawn checks used the same build on a managed T4, not the hosted walk.
 - MEASURED: in scripted Quest 3 emulation (Night 1, seed 7), the guard silenced the PA, knocked the chair over once on the sprint to the phone and left the mugs intact. The four-second phone repair cleared at 2:59 AM. A short pull let the locker swing shut with the guard outside. The Lamplighter caught the guard at 3:20 with 2/3 repairs.
@@ -125,7 +130,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: make the [Paintings gallery](../data/map.json) route playable past the easel (N24) and rope posts (N25). Make each clatter match the object the player hits. Keep a quiet approach to the banging window (J8) and let the guard follow the pursuit from behind the drawings alcove curtain (H19). [Build order](08-BUILD-ORDER.md).
+Next: on nights without the curtain, give the guard a way to draw the Listener away with the glasses from the [Paintings drinks table](../data/map.json) (N26). Make the confessional (H20) a usable alternate escape from the window. Check the view through the lattice and the route back out on desktop and with the grips. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
