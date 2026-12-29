@@ -3,6 +3,7 @@ import { floorLit } from '../core/play.js';
 import { mulberry32 } from '../core/random.js';
 import { onHallRunner, TROLLEY_INSET, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { hardware } from './repair-hardware.js';
+import { handledLoad } from './handled-load.js';
 
 const brass = '#cf9454', gilt = '#ffda8d', oak = '#61301d', wine = '#8a2230';
 const green = '#168269', amber = '#c16025', blue = '#26758b', crystal = '#b1dedf';
@@ -167,4 +168,118 @@ export function buildDrinks(group, home) {
     if (t === 1) hit = null;
   }
   return { tall, place, scatter };
+}
+
+// The four coupes come off the linen together. Leave the bowls clear:
+// the wine level, stems and thin gold rims are visible from above and
+// below, even with the flashlight looking through one glass at another.
+function salver(group) {
+  const p = hardware(null), gripHeight = .286;
+  const ring = (r, t) => new THREE.TorusGeometry(r, t, 5, 32).rotateX(Math.PI/2);
+  const oval = g => g.scale(1, 1, .77);
+  p.add(oval(lathe([[0,0],[.145,0],[.182,.011],[.196,.028],[.193,.031],
+    [.181,.018],[.167,.014],[0,.014]], 32)), brass, 0,0,0);
+  p.add(oval(ring(.195,.004)), gilt, 0,.03,0);
+  p.add(oval(rod(.167,.004)), '#642236', 0,.015,0);
+  p.add(oval(ring(.159,.002)), gilt, 0,.018,0);
+  for (const s of sides) {
+    const z = s*.125;
+    p.add(rod(.006,.267), brass, 0,.15,z);
+    p.add(rod(.014,.02), gilt, 0,.028,z);
+    p.add(new THREE.SphereGeometry(.012,10,6), gilt, 0,gripHeight,z);
+    p.add(across(.016,.012), gilt, 0,gripHeight,s*.077);
+  }
+  p.add(across(.009,.25), brass, 0,gripHeight,0);
+  p.add(across(.015,.15), '#78352a', 0,gripHeight,0);
+  for (let j=-4; j<=4; j++) p.add(across(.0156,.002), '#ae7345', 0,gripHeight,j*.016);
+  const load = p.finish('N26 · reception salver', { metalness:.38, roughness:.33, emissive:'#100907' });
+  load.geometry.computeBoundingBox();
+  load.receiveShadow = true;
+  const frame = new THREE.Group();
+  load.add(frame);
+  const stems = hardware(frame), glass = hardware(frame), feet = [];
+  for (const sx of sides) for (const sz of sides) {
+    const x = .086*sx, z = .054*sz;
+    feet.push([x,z]);
+    stems.add(lathe([[0,0],[.035,0],[.035,.003],[.022,.006],[.008,.012],
+      [.004,.022],[.004,.077],[.008,.087],[.018,.094],[0,.094]],12), crystal, x,.017,z);
+    stems.add(ring(.033,.002), gilt, x,.02,z);
+    stems.add(rod(.008,.008), brass, x,.087,z);
+    glass.add(lathe([[.005,.103],[.023,.11],[.037,.124],[.045,.145],[.047,.17],[.045,.196]],14),
+      '#90d9df', x,0,z);
+    const full = sx===sz;
+    stems.add(lathe([[0,.109],[.02,.111],[.035,.125],[.042,.145],
+      [full?.045:.042,full?.166:.146],[0,full?.166:.146]],14), full ? '#9c1236' : '#ed8b36', x,0,z);
+    stems.add(ring(.045,.0023), gilt, x,.196,z);
+    // Slender cuts on the bowl catch the beam as the load turns.
+    for (let j=0; j<7; j++) {
+      const a = j*2*Math.PI/7;
+      stems.add(new THREE.BoxGeometry(.002,.027,.002).rotateX(.45).rotateY(a),
+        crystal, x+.041*Math.sin(a),.134,z+.041*Math.cos(a));
+    }
+  }
+  finish(stems, 'N26 · gilt rims and crystal stems', .21);
+  const bowls = finish(glass, 'N26 · cut glass', .14);
+  Object.assign(bowls.material, { transparent:true, opacity:.38, depthWrite:false, side:THREE.DoubleSide });
+  const carried = handledLoad(group, load, .12, .148);
+  return { load, frame, feet, carried, gripHeight };
+}
+
+export function buildGlasses(group, maker) {
+  const { load, frame, feet, carried, gripHeight } = salver(group);
+  const random = mulberry32(26), count = 36;
+  const glass = new THREE.MeshStandardMaterial({ roughness:.19, metalness:.21, emissive:'#0b1011' });
+  floorLit(glass);
+  const chips = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1), glass, count);
+  chips.name = 'N26 · shattered coupes';
+  chips.visible = false;
+  group.add(chips);
+  const dummy = new THREE.Object3D(), pieces = { as:'stemware', count, at:[0,0,0] };
+  const shards = Array.from({ length:count }, (_, i) => {
+    const [x,z] = feet[i%4], angle = i*2.4, reach = .12+.33*random();
+    const a = .014+.022*random(), b = .008+.009*random();
+    chips.setColorAt(i, new THREE.Color([crystal, '#90c2d0', '#edfaff', gilt, '#5da3bb'][i%5]));
+    return { x, z, u:Math.cos(angle)*reach, v:Math.sin(angle)*reach, a, b, angle };
+  });
+  let hit = null;
+  function show(seconds) {
+    carried.show(seconds);
+    if (hit === null) return;
+    const t = THREE.MathUtils.clamp((seconds-hit)/.64,0,1);
+    const open = 1-(1-Math.min(1,t*1.8))**2;
+    for (let i=0; i<count; i++) {
+      const {x,z,u,v,a,b,angle} = shards[i];
+      const dx = x+(u-x)*open, dz = z+(v-z)*open;
+      // The cloth stops a fragment, not an entire disc of fragments:
+      // the ones that clear the edge fall to the gallery floor.
+      const surface = maker.support(load.position.x+dx,load.position.z+dz);
+      const rim = Math.hypot(dx,dz/.77)<.21 ? .029 : 0;
+      const up = Math.max(surface+rim,load.position.y+.14+.22*t-1.35*t*t);
+      dummy.position.set(dx,up-load.position.y+.005,dz);
+      dummy.rotation.set((1-t)*angle,angle+open*3,.07);
+      dummy.scale.set(a,.004,b);
+      dummy.updateMatrix();
+      chips.setMatrixAt(i,dummy.matrix);
+    }
+    chips.instanceMatrix.needsUpdate = true;
+    if (t===1) hit = null;
+  }
+  function place(q, held, seconds) {
+    carried.place(q,held,seconds);
+    frame.visible = !q.broken;
+    if (!q.broken) {
+      chips.visible = false;
+      hit = null;
+      return null;
+    }
+    if (!chips.visible) {
+      chips.visible = true;
+      chips.position.copy(load.position).toArray(pieces.at);
+      chips.boundingSphere ??= new THREE.Sphere(new THREE.Vector3(),1.3);
+      hit = seconds;
+      show(seconds);
+    }
+    return pieces;
+  }
+  return { tall:carried.tall, gripHeight, show, place };
 }

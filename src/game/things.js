@@ -17,7 +17,7 @@ import { buildAmp } from './amp.js';
 import { buildFrontDoors } from './front-doors.js';
 import { buildCoverSigns } from './cover-signs.js';
 import { buildRunner } from './runner.js';
-import { buildDrinks } from './drinks.js';
+import { buildDrinks, buildGlasses } from './drinks.js';
 import { buildCoinTray } from './coin-tray.js';
 import { buildOfficeChair } from './office-chair.js';
 import { buildGuideRack } from './guide-rack.js';
@@ -155,7 +155,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   };
   const coverDoors = new Map();
   for (const [room, code, shell = room] of [['workshop', 'H5'], ['plant', 'H7'], ['corridor', 'H8'], ['corridor', 'H10', 'riser'],
-    ['armour', 'H11'], ['office', 'H22'], ['staff', 'H6'], ['rest', 'H23'], ['antiq', 'H17'], ['paintings', 'H19']]) {
+    ['armour', 'H11'], ['office', 'H22'], ['staff', 'H6'], ['rest', 'H23'], ['antiq', 'H17'], ['paintings', 'H19'],
+    ['paintings', 'H20', 'confessional']]) {
     if (!finished.has(room)) continue;
     const door = buildCoverDoor(group, coverMeshes[shell], body.hides.find(h => h.code === code), oak);
     if (door) coverDoors.set(door.i, door);
@@ -415,6 +416,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   }
   const trolley = map.noise.find(n => n.code === 'N21');
   const drinks = trolley && buildDrinks(group, trolley);
+  const stems = body.makers.find(m => m.code === 'N26');
+  const glasses = stems?.support && buildGlasses(group, stems);
   const donation = map.noise.find(n => n.code === 'N29');
   const tray = donation && buildCoinTray(group, donation);
   const seat = body.makers.find(m => m.code === 'N30');
@@ -451,7 +454,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
     const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, BOX_TALL, 0.26];
     if (q === trolley) size[1] = drinks.tall;
-    const handled = q === donation ? tray : m === paint ? tins : m === sprays ? cleaningCart?.bottles : null;
+    const handled = q === donation ? tray : m === paint ? tins : m === sprays ? cleaningCart?.bottles :
+      m === stems ? glasses : null;
     if (handled) size[1] = handled.tall;
     if (handled?.gripHeight) m.gripHeight = handled.gripHeight;
     if (toolTrolley && m === tools) size[1] = toolTrolley.tall;
@@ -485,7 +489,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // is not carried.
   const standsAs = (v) => {
     if (drinks && v.code === trolley.code) return 'carrier';
-    if (v.handled) return v.handled === tray ? 'tray' : v.handled === tins ? 'tins' : 'sprays';
+    if (v.handled) return v.handled === tray ? 'tray' : v.handled === tins ? 'tins' :
+      v.handled === glasses ? 'glasses' : 'sprays';
     if (toolTrolley && v.code === tools.code) return 'tools';
     if (stackedChairs && v.code === chairs.code) return 'stack';
     if (staffChair && v.code === dining.code) return 'staffChair';
@@ -728,7 +733,12 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     v.box = box;
     if (v.handled) {
       showCopy(v.code, false);
-      v.handled.place(q, held, body.state.steps * BODY_DT);
+      v.pieces = v.handled.place(q, held, body.state.steps * BODY_DT) ?? null;
+      if (v.as === 'glasses') {
+        showCopy(v.code + '/broken', false);
+        B.place(v.shards, 0, 0, 0, { shown: false });
+        return;
+      }
       // A bump rattles the load without toppling it or disabling pickup.
       if (q.home && v.as !== 'sprays') v.drawn = 'standing';
       return;
@@ -1030,6 +1040,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     if (wrote) K.mesh.visible = makers.some((v) => v.box);
     const seconds = (b.steps + (alpha ?? 0)) * BODY_DT;
     drinks?.scatter(seconds);
+    glasses?.show(seconds);
     tray?.show(seconds);
     tins?.show(seconds);
     toolTrolley?.show(alpha);

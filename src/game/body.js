@@ -31,6 +31,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const amphora = map.noise.find(m => m.code === 'N22');
   const pots = map.noise.find(m => m.code === 'N23');
   const table = map.furn.find(f => f.id === 'staff_table');
+  const drinks = map.furn.find(f => f.room === 'paintings' && f.id === 'drinks');
+  const glassFloor = (x, z) => x >= drinks.x0 && x <= drinks.x1 &&
+    z >= drinks.y0 && z <= drinks.y1 ? drinks.h : onHallRunner(x, z) ? WOOL_HEIGHT : 0;
   // Only the slab supports a drop. The map footprint includes the seats
   // on all four sides; their outside edges aren't part of the table.
   const mugFloor = (x, z) => x >= table.x0 + .35 && x <= table.x1 - .35 &&
@@ -107,7 +110,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     return { i, code: m.code, name: m.name, takes: typeof mapNoise[m.code]?.throw === 'string' ? mapNoise[m.code].throw : '', kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
       tall: BOX_TALL, get air() { return flying.some((f) => f.i === i); },
       support: m.code === stand?.code ? trayFloor : m.code === 'N12' && cart ? sprayFloor :
-        m.code === 'N10' && table ? mugFloor : null,
+        m.code === 'N10' && table ? mugFloor : m.code === 'N26' && drinks ? glassFloor : null,
       knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush),
       // how near the body must be to take it up: a thing in the middle of a wide table is taken by leaning over from the table's edge
       take: Math.max(hand.use, off + hand.lean) };
@@ -237,6 +240,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     if (load?.code === 'N12') return W.swing ?? `${W.grab}: throw spray bottles`;
     if (load?.code === 'N29') return W.swing ?? `${W.grab}: throw coin tray`;
     if (load?.code === 'N21') return W.swing ?? `${W.grab}: throw bottles`;
+    if (load?.code === 'N26') return W.swing ?? `${W.grab}: throw glasses`;
     const of = (m) => (m.takes ? `${m.takes} (${m.name})` : `(${m.name})`);
     if (load) return `${W.grab}: throw ${of(load)}`;
     const t = nearestThrowable();
@@ -252,6 +256,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       if (t.code === 'N10') return `${W.grab}: take mugs`;
       if (t.code === 'N12') return `${W.grab}: take spray bottles`;
       if (t.code === 'N29') return `${W.grab}: take coin tray`;
+      if (t.code === 'N26') return `${W.grab}: take glasses`;
       return t.code === 'N21' ? `${W.grab}: take bottles` : `${W.grab}: pick up ${of(t)}`;
     }
     return '';

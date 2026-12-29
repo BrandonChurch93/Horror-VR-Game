@@ -7,6 +7,7 @@ import { buildBoilerGap } from './boiler-gap.js';
 import { buildCleanersCupboard } from './cleaners-cupboard.js';
 import { buildSarcophagus } from './sarcophagus.js';
 import { buildGalleryCurtain } from './gallery-curtain.js';
+import { confessional, cutConfessional, buildConfessional } from './confessional.js';
 
 // Replace the solid skin only in the two room meshes we know. Keep the
 // roof, adjoining partitions, head rail, and all their baked lighting.
@@ -199,7 +200,7 @@ function handle(s, inside, y) {
   const target = new THREE.Vector3();
   function place(pivot, side, open, point) {
     if (root.parent !== pivot) pivot.add(root);
-    const at = inside ? 0.15 : s === watch ? 0.039 : s.recess ? 0.18 : 0.205;
+    const at = inside ? 0.15 : s === watch ? 0.039 : s.recess ? 0.18 : s.offset ?? 0.205;
     root.position.set(side * (at - (s.hinge ?? radius)), y, -face * (s.recess ?? 0));
     // The accepted pull follows an arc, the push a straight line. Transform
     // either point back into the moving leaf's local frame before fitting.
@@ -207,7 +208,7 @@ function handle(s, inside, y) {
       target.copy(point).sub(pivot.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -pivot.rotation.y).sub(root.position);
     } else {
       const length = s.recess ? s.recess + (!inside && s.pull ? s.pull - s.depth : 0)
-        : inside ? s.depth - 0.35 : s === watch ? 0.60 - s.depth : 0.693 - s.depth;
+        : inside ? s.depth - 0.35 : (s.pull ?? (s === watch ? 0.60 : 0.693)) - s.depth;
       target.set(!inside && s === watch ? -side * at : 0, 0, face * (length + (0.08 - length) * open));
     }
     bar.visible = !point;
@@ -227,25 +228,26 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   if (h?.code === 'H5') return buildSprayBooth(group, mesh, h);
   if (h?.code === 'H7') return buildBoilerGap(group, mesh, h);
   if (h?.code === 'H8' || h?.code === 'H10') return buildCleanersCupboard(group, mesh, h);
-  const s = { H6: staffLocker, H11: watch, H22: locker, H23: stall }[h?.code];
+  const s = { H6: staffLocker, H11: watch, H20: confessional, H22: locker, H23: stall }[h?.code];
   if (!s) return null;
   const box = s === watch, staff = s === staffLocker, isLocker = staff || s === locker;
-  const out = Math.sign(h.ez - h.z);
-  if (isLocker ? !cutLockerFront(mesh, staff) : !cutDoor(mesh, box)) return null;
+  const lattice = s === confessional;
+  if (lattice ? !cutConfessional(mesh, h) : isLocker ? !cutLockerFront(mesh, staff) : !cutDoor(mesh, box)) return null;
   const root = new THREE.Group();
   root.name = s.name;
   root.position.set(h.x, 0, h.z);
-  root.rotation.y = out === 1 ? 0 : Math.PI;
+  root.rotation.y = Math.atan2(h.ex - h.x, h.ez - h.z);
   group.add(root);
-  if (!isLocker) lining(root, s, oak);
-  const bank = staff ? staffFront(root) : isLocker ? lockerFront(root) : null;
+  if (!isLocker && !lattice) lining(root, s, oak);
+  const bank = lattice ? buildConfessional(root, oak) : staff ? staffFront(root) : isLocker ? lockerFront(root) : null;
   const leaves = bank?.leaves ?? sides.map(side => makeLeaf(root, s, side, oak));
   const leaf = side => leaves[side > 0 ? 1 : 0];
-  const pull = handle(s, false, box || staff ? 1.05 : isLocker ? 1.02 : 1.015), push = handle(s, true, h.eye - 0.30);
+  const pull = handle(s, false, box || staff || lattice ? 1.05 : isLocker ? 1.02 : 1.015), push = handle(s, true, h.eye - 0.30);
   const local = new THREE.Vector3(), badge = new THREE.Vector3();
   let opening = 0, last = 'free', held = 0;
   let outer = box ? 1 : -1, inner = 1;
   function set(k, outsideContact = null, insideContact = null, impact = 0) {
+    if (bank?.bolt?.visible) k = 0;
     opening = k;
     const angle = k * full + (bank?.fold?.(impact) ?? 0);
     leaves[0].rotation.y = -angle;
@@ -254,42 +256,43 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     push(leaf(inner), inner, k, insideContact);
   }
   function show(b, elapsed = 0, caught = false, light = 'right') {
-    if (staff) {
+    if (staff || lattice) {
       outer = light === 'right' ? -1 : 1;
       inner = -outer;
     }
     const phase = b?.hidden !== h.i || b.phase === 'free' ? 'free' : caught ? 'caught' : b.phase;
     if (phase !== last) { held = opening; last = phase; }
     if (phase === 'free') set(0);
-    else if (caught && bank) set(held + (1 - held) * smooth(elapsed / 0.12), null, null, smooth(elapsed / 0.17));
+    else if (caught && isLocker) set(held + (1 - held) * smooth(elapsed / 0.12), null, null, smooth(elapsed / 0.17));
     else if (caught) set(1);
     else if (phase === 'hidden') set(held * (1 - smooth(elapsed / 0.32)));
     else set(held + (1 - held) * smooth(elapsed / 0.19));
   }
   function follow(c, p, panel) {
     const inside = c.mode === 'out';
-    local.fromArray(p).sub(root.position);
-    local.x *= out; local.z *= out;
+    local.fromArray(p).sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
     if (inside) inner = Math.sign(local.x) || inner;
-    else if (staff) outer = Math.sign(c.rest[0] - h.x) || outer;
+    else if (staff || lattice) outer = Math.sign(local.x) || outer;
     else if (box) outer = Math.sign(c.pivot[0] - h.x) || outer;
     // The locker push is straight out, not around the outside crank.
     // Turn the return leaf far enough to keep the palm inside its channel.
-    const angle = inside && isLocker ? Math.atan2(c.d, s.hinge - 0.15) : Math.asin(Math.min(1, c.d / radius));
+    const angle = inside && s.hinge ? Math.atan2(c.d, s.hinge - 0.15) : Math.asin(Math.min(1, c.d / radius));
     const arc = c.open ? angle / full : 0;
     set(inside ? Math.max(opening, arc) : arc, inside ? null : local, inside ? local : null);
     if (inside) return;
     // Stamp the moving panel, not a second leaf in front of the glove.
-    const pivot = leaf(isLocker ? -outer : outer);
-    if (isLocker) badge.set(outer * s.hinge / 2, p[1], 0.025 - s.recess);
+    const pivot = leaf(bank ? -outer : outer);
+    if (lattice) badge.set(outer * (s.hinge-.17), p[1], .042);
+    else if (isLocker) badge.set(outer * s.hinge / 2, p[1], 0.025 - s.recess);
     else badge.set(-outer * (box ? 0.195 : 0.263), p[1], 0.042);
     badge.applyQuaternion(pivot.quaternion).add(pivot.position);
-    panel.position.set(h.x + out * badge.x, badge.y, h.z + out * badge.z);
+    panel.position.copy(badge).applyQuaternion(root.quaternion).add(root.position);
     panel.rotation.set(0, root.rotation.y + pivot.rotation.y, 0);
     panel.scale.set(box ? 0.218 : 0.164, box ? 0.298 : 0.222, 0.012);
     panel.visible = true;
   }
   set(0);
-  return { code: h.code, i: h.i, show, follow, crown: box ? 1.991 : isLocker ? 1.96 : 2.006,
-    state: () => ({ opening, inside: inner, outside: outer }) };
+  return { code: h.code, i: h.i, show, follow, crown: lattice ? 2.265 : box ? 1.991 : isLocker ? 1.96 : 2.006,
+    block: lattice ? locked => { bank.bolt.visible = locked; if (locked) set(0); } : undefined,
+    state: () => ({ opening, inside: inner, outside: outer, ...(lattice ? { locked: bank.bolt.visible } : {}) }) };
 }

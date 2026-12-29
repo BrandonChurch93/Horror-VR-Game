@@ -2,10 +2,10 @@
 // playback cue and moving geometry from the same night, then retry it.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { Box3, Texture, Vector3 } from 'three';
+import { Box3, Matrix4, Texture, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { engine } from './lib/dock-throw-replay.mjs';
-import { hz, per, world, nav, sim, map, rules, pathTo, program, look } from './lib/listener-walk.mjs';
+import { hz, per, active, world, nav, sim, map, rules, pathTo, program, look } from './lib/listener-walk.mjs';
 import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { openSession } from '../src/game/session.js';
@@ -15,6 +15,7 @@ const near = (a,b) => assert(Math.abs(a-b)<1e-5, a+' != '+b);
 const { api } = await engine(true);
 const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(read('public/rooms/paintings.glb')).buffer, '');
 const metal = scene.getObjectByName('paintings_metal').geometry;
+const wood = scene.getObjectByName('paintings_wood').geometry, boards = wood.index.count;
 const plaster = scene.getObjectByName('paintings_plaster').geometry;
 // loadRooms restores the builder's upward V before splitting the mesh.
 for (const a of [plaster.attributes.uv, plaster.attributes.uv1])
@@ -45,8 +46,12 @@ assert.equal(count-plaster.index.count, pictures.index.count);
 
 const finished = ['paintings'], own = ownThings(JSON.parse(read('data/rooms.json')),finished,map,rules.stage.switchAt);
 const body = makeBody({ nav, map, rules, sight:world.sight, free:new Uint8Array(read('data/free.u8')) });
-const things = api.buildThings({ body, map, nav, rules, own, finished, portrait:new Texture(), coverMeshes:{ paintings:metal } });
+const things = api.buildThings({ body, map, nav, rules, own, finished, portrait:new Texture(),
+  coverMeshes:{ paintings:metal, confessional:wood } });
 const b = body.state, gallery = things.gallery, curtain = things.coverDoors.get(body.hides.find(h => h.code === 'H19').i);
+const booth = things.coverDoors.get(body.hides.find(h => h.code === 'H20').i);
+assert(booth && things.physicalCover(booth.i));
+assert.equal(boards-wood.index.count,70*3);
 assert(curtain && things.physicalCover(curtain.i));
 assert.equal(cast-metal.index.count,320*3);
 assert.equal(things.covers().find(h=>h.code==='H19').pieces,0);
@@ -91,6 +96,7 @@ for (const [code, at, x] of [['N24',[43.8,32.5],43.8],['N25',[49.4,32.3],49.5],
       assert.equal(things.as(m.i),'gallery');
       assert(!api.copyAt(code).shown && !things.boxes.makers.instanceMatrix.array[16*m.i]);
       assert(curtain.state().hung);
+      assert(booth.state().locked);
       if (b.steps === p.arrive) { near(b.x,at[0]); near(b.z,at[1]); }
       if (b.steps === start+duration) {
         if (easel && pace === 'sneak') assert(b.z > m.z+.2);
@@ -119,4 +125,112 @@ for (const [code, at, x] of [['N24',[43.8,32.5],43.8],['N25',[49.4,32.3],49.5],
   }
 }
 assert.equal(seen.size,3);
-console.log('Paintings: 25 unique pictures, face-up landing, three rope contacts, distinct hunter targets, walk/run clatters, quiet passes and reset passed.');
+
+// A quiet approach and a bump end up on the same side of the table.
+// Leave the Listener's patrol alone. Compare the same pickup and turn
+// with and without the second click after the hunter has woken.
+const glasses = body.makers.find(q => q.code==='N26');
+const load = things.group.getObjectByName('N26 · reception salver');
+const bowls = load.getObjectByName('N26 · cut glass').parent;
+const chips = things.group.getObjectByName('N26 · shattered coupes');
+const held = things.group.getObjectByName('held thing');
+const eq = assert.deepStrictEqual, toss = active+3*hz;
+function standing() {
+  assert(bowls.visible && !chips.visible && load.parent===things.group);
+  assert(!glasses.broken && !glasses.air && !glasses.moved && !things.hand());
+  eq(things.pieces(glasses.i),null);
+  eq(load.position.toArray(),[43.4,.9,39.25]);
+  near(new Box3().setFromObject(load,true).min.y,.9);
+  near(glasses.gripHeight,.286);
+  near(glasses.support(43.4,38.89),0);
+  near(glasses.support(43.4,38.91),.9);
+}
+function settled(y) {
+  assert(chips.visible && !bowls.visible && !glasses.air && glasses.broken);
+  assert.equal(body.takeable(),-1);
+  eq([things.pieces(glasses.i).as,chips.count],['stemware',36]);
+  near(chips.position.y,y);
+  near(load.position.y,y);
+  const matrix = new Matrix4(), position = new Vector3();
+  let floor=0;
+  for(let i=0; i<chips.count; i++) {
+    chips.getMatrixAt(i,matrix);
+    position.setFromMatrixPosition(matrix).add(chips.position);
+    const h = glasses.support(position.x,position.z);
+    assert(position.y>h && position.y<h+.04,'floating or buried glass');
+    if (!h) floor++;
+  }
+  if (y) assert(floor>0 && floor<chips.count,'chips should spill over the edge');
+  else eq(floor,chips.count);
+}
+for (const mode of ['bump','drop','throw','hold','quiet']) {
+  const p = pathTo([43.4,38]), events = [], start=p.arrive+per;
+  const cross = mode==='throw' || mode==='hold';
+  look(p,p.arrive,p.at,[43.4,39.25],per,-.35);
+  p.moves.push([start,start+33,0,1,mode==='bump'?'walk':'sneak']);
+  p.end = cross ? toss+17*hz : start+3*hz;
+  p.off = 15*hz;
+  const grip=start+50;
+  if (cross || mode==='drop') p.actions.push([grip,'grab']);
+  if (cross) look(p,active-hz,[43.4,38.55],[56,37.2],hz,.16);
+  if (mode==='throw') p.actions.push([toss,'throw']);
+  const tape = program(p);
+  if(mode==='drop') {
+    const hand = [43.4,1.35,39.25], held = [hand[0],hand[1]-glasses.gripHeight,hand[2]];
+    Object.assign(tape[grip],{hand,held,want:glasses.i});
+    Object.assign(tape[grip+1],{hand,held,throw:{dir:[0,-1,0],speed:0}});
+  }
+  const s = openSession({sim,nav,map,rules,body,seed:mode==='quiet'?1912:1,source:{read:q=>tape[q.steps]}});
+  const n=s.night, listener=n.C.find(c => c.id==='listener');
+  let searched=false, airborne=false;
+  s.onStep(cues => {
+    for(const e of cues.filter(e=>e.thing==='N26')) {
+      events.push([e.what,e.kind]);
+      eq([e.x,e.z],[+glasses.x.toFixed(2),+glasses.z.toFixed(2)]);
+      if (cross) {
+        const [x,z]=n.posOf({node:listener.last});
+        eq([listener.mode,listener.ep?.player],['hunt',false]);
+        assert(Math.hypot(x-glasses.x,z-glasses.z)<1);
+        assert(Math.hypot(x-b.x,z-b.z)>7);
+      }
+    }
+    if (cross && listener.mode==='search' && listener.ep?.player===false) searched=true;
+  });
+  gallery.reset();
+  while (!s.over && b.steps<p.end) {
+    s.step();
+    gallery.step(n.nmDone);
+    if (b.steps<start || (b.steps>grip+1 && b.steps<toss && cross) || b.steps>toss+100 && b.steps<p.end) continue;
+    things.show(s,b.steps/hz);
+    assert(!booth.state().locked && !curtain.state().hung);
+    assert.equal(things.as(glasses.i),'glasses');
+    assert(!api.copyAt('N26').shown && !api.copyAt('N26/broken').shown);
+    assert(!things.boxes.makers.instanceMatrix.array[16*glasses.i]);
+    if (b.steps===start) standing();
+    if (b.steps===grip && mode!=='bump') eq([b.offer,b.prompt],[glasses.i,'Click: take glasses']);
+    if (b.holding===glasses.i) {
+      eq([things.hand().carries,b.prompt],['N26','Click: throw glasses']);
+      assert(load.parent===held && bowls.visible && !held.instanceMatrix.array[0]);
+      const at=load.getWorldPosition(new Vector3());
+      near(at.x,glasses.x); near(at.y,glasses.y); near(at.z,glasses.z);
+      if (mode==='drop') near(at.y+glasses.gripHeight,1.35);
+    }
+    if (glasses.air) {
+      airborne=true;
+      assert(bowls.visible && !chips.visible && !things.hand() && load.parent===things.group);
+    }
+  }
+  eq(b.steps,p.end);
+  eq(airborne,mode==='throw' || mode==='drop');
+  eq(searched,mode==='throw');
+  if (cross) eq(listener.mode,'patrol');
+  if (mode==='hold' || mode==='quiet') {
+    eq(events,[]);
+    if(mode==='quiet') standing();
+    else eq(b.holding,glasses.i);
+  } else {
+    eq(events,[[mode==='bump'?'knocked':'landed','shatter']]);
+    settled(mode==='throw'?0:.9);
+  }
+}
+console.log('Paintings: 25 pictures, easel, rope contacts, curtain and confessional availability, glass pickup, bump, drop, throw, Listener search, quiet pass and reset passed.');

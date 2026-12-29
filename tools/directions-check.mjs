@@ -23,9 +23,9 @@ const corridor = floor.makers.filter(m => ['N12', 'N13', 'N14'].includes(m.code)
 const grate = floor.makers.find(m => m.code === 'N11');
 const staff = floor.makers.filter(m => m.code === 'N9' || m.code === 'N10');
 const pottery = floor.makers.filter(m => ['N22','N23'].includes(m.code));
-const gallery = floor.makers.filter(m => ['N24','N25'].includes(m.code));
+const gallery = floor.makers.filter(m => ['N24','N25','N26'].includes(m.code));
 const hazards = [...restrooms, ...workshop, ...corridor, grate, ...staff, ...pottery, ...gallery];
-assert.equal(hazards.length, 14);
+assert.equal(hazards.length, 15);
 function clearOfNoise(x, z) {
   for (const m of hazards) {
     assert(brushDistance(m, x, z) > m.knock + nav.res, 'directions brush ' + m.name);
@@ -34,6 +34,16 @@ function clearOfNoise(x, z) {
 const night = { jobs: [], t: 28 };
 const body = { jobs, phase: 'free', x: 23, z: 37.4, yaw: Math.PI / 2 };
 const session = { night, body, cfg: { jobs: { count: 3 } }, roomName: j => map.rooms.find(r => r.id === j.room).name };
+{
+  const view = { ...body, x:43.4, z:37.4, yaw:Math.PI };
+  const tray = gallery.find(m => m.code === 'N26');
+  assert.match(dispatch(session,view,directions(view,night),'Tab').text,/Glasses ahead.*Hold Z/);
+  assert.match(dispatch(session,view,directions(view,night),'X').text,/Glasses ahead.*Half tilt/);
+  assert(!directions({...view,pace:'sneak'},night).galleryAhead);
+  tray.moved=true;
+  assert(!directions(view,night).galleryAhead);
+  tray.moved=false;
+}
 const route = () => directions(body, night);
 assert.deepEqual(route(), { room: 'office', here: 'Security office' });
 night.jobs.push({ code: 'J4', brokeAt: 26, fixedAt: -1 });

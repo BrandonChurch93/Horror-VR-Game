@@ -117,13 +117,13 @@ export function makeDirections(nav, sim, body) {
   // Give the loose grate and noisy props a wide berth. Use their home
   // positions, never a thrown carrier or moving hand. Leave room behind
   // the bottles for the deeper shelf.
-  const hazards = body.makers.filter(m => ['N6', 'N7', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N21', 'N22', 'N23', 'N24', 'N25', 'N28', 'N32', 'N33'].includes(m.code)).flatMap(m => {
+  const hazards = body.makers.filter(m => ['N6', 'N7', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N21', 'N22', 'N23', 'N24', 'N25', 'N26', 'N28', 'N32', 'N33'].includes(m.code)).flatMap(m => {
     const at = nav.noise[m.i], inset = m.code === 'N21' ? TROLLEY_INSET : 0;
     return displayOffsets(m.code).map(offset => ({
       m, cx: at.x + offset, cz: at.y + inset, radius: m.knock + inset + nav.res,
     }));
   });
-  const low = hazards.filter(({ m }) => ['N11', 'N22', 'N23', 'N24', 'N25'].includes(m.code));
+  const low = hazards.filter(({ m }) => ['N11', 'N22', 'N23', 'N24', 'N25', 'N26'].includes(m.code));
   function pastHazards(x, z, tx, tz) {
     const dx = tx - x, dz = tz - z;
     for (const { cx, cz, radius } of hazards) {
@@ -203,13 +203,13 @@ export function makeDirections(nav, sim, body) {
       const fx = stride > 1e-4 ? (x - b.px) / stride : -Math.sin(b.yaw);
       const fz = stride > 1e-4 ? (z - b.pz) / stride : -Math.cos(b.yaw);
       for (const { m, cx, cz } of low) {
-        if (m.broken || night.nmDone?.[m.i] > (m.code === 'N11' ? night.t : 0)) continue;
+        if (m.broken || m.moved || night.nmDone?.[m.i] > (m.code === 'N11' ? night.t : 0)) continue;
         const dx = cx - x, dz = cz - z;
         const ahead = dx * fx + dz * fz, across = dz * fx - dx * fz;
         if (ahead <= 0 || ahead > 3.6 || Math.abs(across) >= m.knock) continue;
         if (m.code === 'N11') at.grateAhead = true;
         else if (body.clearLine(x, z, cx, cz)) {
-          if (m.code === 'N24' || m.code === 'N25') at.galleryAhead = m.code;
+          if (m.code === 'N24' || m.code === 'N25' || m.code === 'N26') at.galleryAhead = m.code;
           else at.potteryAhead = m.code;
         }
       }
@@ -407,7 +407,7 @@ export function dispatch(session, b, directions, key, remind = false) {
   if (!hidden && (directions.grateAhead || directions.potteryAhead || directions.galleryAhead)) {
     const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';
     const what = directions.grateAhead ? 'Loose grate' :
-      ({ N22: 'Amphora', N23: 'Clay pots', N24: 'Easel', N25: 'Rope posts' })[directions.potteryAhead ?? directions.galleryAhead];
+      ({ N22: 'Amphora', N23: 'Clay pots', N24: 'Easel', N25: 'Rope posts', N26: 'Glasses' })[directions.potteryAhead ?? directions.galleryAhead];
     return { text: what + ' ahead' + DISPATCH_BREAK + action };
   }
   const latest = night.jobs.at(-1);
