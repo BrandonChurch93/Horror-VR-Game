@@ -46,18 +46,25 @@ function leaf(root, sign, grain) {
   pivot.position.set(sign*hinge,0,depth);
   root.add(pivot);
   const p = hardware(pivot), t = hardware(pivot), x = u => sign*(u-hinge);
-  // Cracked inner stiles. The reveal widens above the handles, runs
-  // below the guard's standing eye line and has no screen across it.
-  const board = (a,b,lo,hi) => p.box(inset,x((a+b)/2),(lo+hi)/2,0,b-a,hi-lo,.038);
-  board(.004,.724,.084,.715);
-  board(.115,.724,.715,1.874);
-  board(.004,.724,1.874,1.996);
+  // The centre crack sees straight down the aisle. The approach from
+  // the valve is oblique: pierce the panel under each sunburst, including
+  // the veneer on BOTH faces. Keep the handles on solid wood.
+  const [left,right,sill,top] = [.212,.635,1.005,1.59];
+  function panel(col,a,b,lo,hi,z,d,open) {
+    const strip = (l,r,y,f) => p.box(col,x((l+r)/2),(y+f)/2,z,r-l,f-y,d);
+    if (!open) return strip(a,b,lo,hi);
+    strip(a,b,lo,sill); strip(a,b,top,hi);
+    strip(a,left,sill,top); strip(right,b,sill,top);
+  }
+  panel(inset,.004,.724,.084,.715,0,.038,false);
+  panel(inset,.115,.724,.715,1.874,0,.038,true);
+  panel(inset,.004,.724,1.874,1.996,0,.038,false);
   for (const face of sides) {
     const z = face*.023;
-    for (const [a,b,lo,hi] of [[.027,.697,.135,.663],[.127,.697,.743,1.865]]) {
+    for (const [a,b,lo,hi,open] of [[.027,.697,.135,.663,false],[.127,.697,.743,1.865,true]]) {
       const w=b-a, h=hi-lo, u=x((a+b)/2), v=(lo+hi)/2;
-      p.box(dark,u,v,z,w,h,.012);
-      p.box(oak,u,v,z*1.24,w-.115,h-.119,.014);
+      panel(dark,a,b,lo,hi,z,.012,open);
+      panel(oak,a+.0575,b-.0575,lo+.0595,hi-.0595,z*1.24,.014,open);
       for (const s of sides) {
         const edge = u+s*(w/2-.018), end = v+s*(h/2-.018);
         p.box(oak,edge,v,z*1.26,.035,h,.023);
@@ -66,17 +73,28 @@ function leaf(root, sign, grain) {
         t.box(brass,u,end-s*.025,z*1.47,w-.08,.008,.014);
       }
     }
-    // Slender fluted panels with a sunburst above the pull and a
-    // brass diamond at the foot. Both faces are visible on the swing.
+    // Gilt edge, slender turned uprights and small corner braces. The
+    // centre of the opening is empty, not a transparent depth mask.
+    for (const y of [sill,top])
+      t.box(brass,x((left+right)/2),y,face*.038,right-left,.012,.012);
+    for (const j of sides) {
+      const edge = j<0 ? left : right;
+      t.box(brass,x(edge),(sill+top)/2,face*.038,.012,top-sill,.012);
+      for (const k of sides) {
+        const y = k<0 ? sill : top;
+        t.add(new THREE.BoxGeometry(.104,.012,.012).rotateZ(-j*k*sign*Math.PI/4),
+          brass,x(edge-j*.034),y-k*.034,face*.038);
+      }
+    }
     for (let j=-3; j<=3; j++) {
       const a=j*.32;
-      t.add(new THREE.BoxGeometry(.012,.188,.009).rotateZ(-a),gold,
-        x(.414)+.123*Math.sin(a),1.554+.123*Math.cos(a),face*.039);
+      t.add(new THREE.BoxGeometry(.012,.13,.009).rotateZ(-a),gold,
+        x(.414)+.097*Math.sin(a),1.665+.097*Math.cos(a),face*.039);
     }
-    t.add(new THREE.TorusGeometry(.075,.01,5,24),brass,x(.414),1.555,face*.043);
-    t.barrel(gold,x(.414),1.555,face*.039,.05,.016);
+    t.add(new THREE.TorusGeometry(.064,.009,5,24),brass,x(.414),1.665,face*.043);
+    t.barrel(gold,x(.414),1.665,face*.039,.043,.016);
     for (let j=-2; j<=2; j++)
-      p.box(inset,x(.414+j*.052),1.152,z*1.60,.023,.61-.053*Math.abs(j),.012);
+      p.box(inset,x(.414+j*.052),.905,z*1.60,.023,.156-.026*Math.abs(j),.012);
     for (const r of [.24,.167])
       t.add(new THREE.BoxGeometry(r,r,.009).rotateZ(Math.PI/4),
         r>.2 ? brass : dark,x(.36),.397,face*(r>.2 ? .038 : .046));
@@ -89,6 +107,14 @@ function leaf(root, sign, grain) {
     for (const [u,y] of [[.18,1.05],[.15,1.32]]) {
       t.box(brass,x(u),y,face*.036,.071,.217,.009);
       t.box(dark,x(u),y,face*.042,.055,.19,.006);
+    }
+  }
+  for (const u of [left+.029,right-.029]) {
+    const mid=(top+sill)/2;
+    t.barrel(brass,x(u),mid,0,.005,top-sill,true);
+    for (const sign of sides) {
+      t.barrel(gold,x(u),mid+sign*.19,0,.011,.044,true);
+      t.barrel(brass,x(u),mid+sign*.22,0,.008,.02,true);
     }
   }
   for (const y of [.255,.705,1.804]) {

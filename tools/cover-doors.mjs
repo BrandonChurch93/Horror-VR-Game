@@ -109,6 +109,20 @@ for (const [code, removed] of [['H3', 64], ['H5', 72], ['H6', 52], ['H7', 0], ['
     }
     assert(blocked(h.eye,0,-1) && blocked(h.eye,1,0) && blocked(h.eye,-1,0) &&
       blocked(h.eye,0,0,0,1), code + ' lining missing');
+    if (east) {
+      // After the valve on seed 1 the Listener approaches at an angle,
+      // not along the straight ray from the wardrobe to the handle.
+      // Turn the eye baseline with the head to look down the aisle.
+      for (const [x,z] of [[14.48,5.73],[14.23,6.33],[15.69,4.58]]) {
+        const right = new Vector3(h.z-z,0,x-h.x).normalize();
+        for (const offset of [-.032,.032]) for (const y of [.58,.76,1]) {
+          const eye = new Vector3(h.x,h.eye,h.z).addScaledVector(right,offset);
+          assert(!blocked(h.eye,z-eye.z,x-eye.x,eye.z-h.z,y-h.eye,eye.x-h.x),
+            'Wardrobe blocks the Listener in the valve aisle: '+[x,z,y,offset]);
+        }
+      }
+      assert(blocked(.9,-.4,.48,0), 'missing base under the wardrobe grille');
+    }
     assert(!blocked(1.05), 'bar fitted on an open night');
     door.block(true);
     door.show({ phase: 'entering', hidden:h.i }, 1);
