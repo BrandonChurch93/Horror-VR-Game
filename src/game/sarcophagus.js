@@ -44,6 +44,9 @@ function line(p, color, points, radius) {
 
 function casework(root, name) {
   const p = hardware(root);
+  // End both side rails where the canopy starts to taper. The old
+  // square corner cut diagonally across the face of a passing hunter.
+  const shoulder = .035, rail = .49 - shoulder;
   p.box(wood, 0, 1.05, .507, 1.16, 2.10, .084);
   p.box(blueBlack, 0, 1.06, .459, 1.03, 1.90, .017);
   for (const s of sides) {
@@ -52,10 +55,12 @@ function casework(root, name) {
     const x = s * .561;
     p.box(wood, x, .678, .03, .077, 1.35, .92);
     p.box(bronze, x, 1.695, .327, .073, .71, .11);
-    for (const [y, w] of [[.12,.06],[.29,.025],[1.32,.04],[2.06,.04]]) {
+    for (const [y, w] of [[.12,.06],[.29,.025],[1.32,.04]]) {
       p.box(bronze, x, y, .03, .081, w, .92);
       p.box(gilt, x, y+.012, .03, .083, .007, .923);
     }
+    p.box(bronze, x, 2.06, shoulder+rail/2, .081, .04, rail);
+    p.box(gilt, x, 2.072, shoulder+rail/2, .083, .007, rail);
     for (const y of [.26,.86,1.24]) p.barrel(bronze, s*pin, y, face, .036, .13, true);
     for (let i = 0; i < 9; i++) {
       p.box(i%2 ? bronze : blue, x, .812, -.36 + i*.098, .08, .954, .067);
@@ -63,13 +68,23 @@ function casework(root, name) {
   }
   p.box(wood, 0, .046, .022, 1.2, .092, 1.02);
   p.box(bronze, 0, .097, .022, 1.2, .022, 1.02);
-  p.box(wood, 0, 2.07, .02, 1.2, .06, 1.02);
-  p.box(gilt, 0, 2.049, .018, 1.199, .014, 1.03);
-  // Hang the brow from the canopy instead of carrying it on two
-  // upright strips across the player's view. Step back the corners
-  // above the search path of the three-metre Statue.
+  // Cut both front corners, including the gold underside. Keep the
+  // back full width and the stepped brow attached at the narrow end.
+  function canopy(color, y, height, front, half) {
+    const depth = shoulder - front;
+    p.box(color, 0, y, (shoulder+.53)/2, 1.2, height, .53-shoulder);
+    const g = new THREE.BoxGeometry(1.2, height, depth);
+    const v = g.attributes.position;
+    for (let i = 0; i < v.count; i++) {
+      if (v.getZ(i) < 0) v.setX(i, Math.sign(v.getX(i))*half);
+    }
+    g.computeVertexNormals();
+    p.add(g, color, 0, y, front+depth/2);
+  }
+  canopy(wood, 2.07, .06, -.49, .23);
+  canopy(gilt, 2.043, .012, -.498, .237);
   for (let i = 0; i < 5; i++) {
-    const y = 1.837 + i*.046, w = .394 + i*.084;
+    const y = 1.837 + i*.046, w = .37 + i*.037;
     p.box(blue, 0,y,face, w,.047,.07);
     p.box(i%2 ? bronze : gilt, 0,y,face-.043, w+.01,.029,.018);
   }

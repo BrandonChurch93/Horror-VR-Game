@@ -80,16 +80,24 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
   if (lid) {
     // The Statue crosses the *corner* of the eye slit after the case
     // repair. Rotate the eye baseline with the player's look, not the lid.
-    // A level ray through its suit misses both the old post and the brow.
+    // Its position is a floor mark, not the front of the moving mask.
+    // Test the leading edge and both temples, including a small head
+    // lift. A single ray up the centre cleared the roof over its eyes.
     const crown = map.creatures.find(c => c.id === 'statue').tall;
+    const marks = [[1.42,0,0], [h.eye,0,0], [crown-.35,0,0], [crown-.2,0,0], [crown-.05,0,0]];
+    for (const across of [-.17, 0, .17]) {
+      marks.push([crown-.23,.5,across], [crown+.035,.5,across]);
+    }
     for (const [x, z] of [[49.38, 25.80], [48.77, 27.63], [49.78, 26.15]]) {
       const right = new Vector3(h.z - z, 0, x - h.x).normalize();
-      for (const side of [-.032, .032]) {
-        const eye = new Vector3(h.x, h.eye, h.z).addScaledVector(right, side);
-        for (const y of [1.42, h.eye, crown-.35, crown-.2, crown-.05]) {
-          const ray = new Raycaster(eye, new Vector3(x, y, z).sub(eye).normalize(), 0, 1.1);
+      const back = new Vector3(-right.z, 0, right.x);
+      for (const side of [-.032, .032]) for (const rise of [0, .06]) {
+        const eye = new Vector3(h.x, h.eye + rise, h.z).addScaledVector(right, side);
+        for (const [y, near, across] of marks) {
+          const target = new Vector3(x, y, z).addScaledVector(back, near).addScaledVector(right, across);
+          const ray = new Raycaster(eye, target.sub(eye).normalize(), 0, 1.1);
           assert(!ray.intersectObjects([shell, group], true).length,
-            'sarcophagus blocks the Statue: ' + [x, y, z, side]);
+            'sarcophagus blocks the Statue: ' + [x, y, z, side, rise, near, across]);
         }
       }
     }
