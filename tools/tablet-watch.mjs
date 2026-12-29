@@ -1,0 +1,75 @@
+// node tools/tablet-watch.mjs — read the text and selected key the tablet
+// paints. Actual size, viewing angle and camera pictures need a browser.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { PerspectiveCamera } from 'three';
+import { buildTablet } from '../src/game/tablet.js';
+
+const read = path => JSON.parse(readFileSync(path, 'utf8'));
+const map = read('data/map.json'), rules = read('config/rules.json');
+const paper = [];
+globalThis.document = { createElement(tag) {
+  assert.equal(tag, 'canvas');
+  const ink = {
+    lines: [], lit: [],
+    fillRect(x, y) { if (!x && !y) { this.lines = []; this.lit = []; } },
+    fillText(s) { this.lines.push(s); },
+    strokeText(s) { this.lit.push(Number(s)); },
+    save() {}, restore() {}, scale() {}, rotate() {}, translate() {}, strokeRect() {},
+    beginPath() {}, arc() {}, stroke() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {},
+  };
+  paper.push(ink);
+  return { getContext: () => ink };
+} };
+const tablet = buildTablet({ map, rules, camera: new PerspectiveCamera(), renderer: {} });
+delete globalThis.document;
+const [strip, outage, tiles] = paper;
+const night = { jobs: [], F: {} };
+const session = { night, clock: '12:00 AM', body: map, roomName: job => job.place };
+const here = 'Security office';
+function check(key, number, route = {}) {
+  tablet.step({ on: true, cam: number - 1, session, route: { here, ...route }, key });
+  const w = tablet.words();
+  assert.deepEqual(tiles.lit, [number]);
+  assert.deepEqual(tablet.tiles().filter(t => t.shown).map(t => t.number), [number]);
+  assert.deepEqual(strip.lines.slice(0, 6), ['CAM ' + number, map.cams[number - 1].name,
+    session.clock, 'YOU', here, w.fixed + ' of 3 fixed']);
+  assert.equal(w.here, here);
+  assert.equal(w.total, 3);
+  return w;
+}
+for (const [key, next] of [['X', 'Y'], ['A', 'B'], ['Tab', null]]) {
+  for (let n = 1; n <= 9; n++) {
+    const w = check(key, n);
+    assert.equal(w.fixed, 0);
+    assert.deepEqual(w.jobs, []);
+    assert.deepEqual(strip.lines.slice(6), ['No alarms. Scan for movement.',
+      next ? next + ': Next · ' + map.cams[n % 9].name : '1–9: Switch cameras', key + ': Lower']);
+  }
+}
+// A later outage must not steal the bearing from the first alarm.
+night.jobs = ['J6', 'J12', 'J11'].map(code => ({ code, fixedAt: -1 }));
+night.F.nocam = true;
+session.clock = '4:22 AM';
+const route = { code: 'J6', next: 'Sculpture court', turn: 'Ahead', door: 'D1', bearing: 0 };
+const a = check('A', 1, route), b = check('A', 2, route);
+assert.deepEqual(b.guide, a.guide);
+assert.equal(b.guide.lower, 'A: Lower');
+assert.deepEqual(strip.lines.slice(6), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
+assert.deepEqual(b.jobs.map(j => j.row), [2, 3, 4]);
+assert(outage.lines.includes(route.next) && outage.lines.includes('Hold each key: 1, 5, 9, Enter'));
+night.F.nocam = false;
+night.jobs[2].fixedAt = 545;
+const live = check('A', 2, route);
+assert(!live.noPicture && !live.guide && live.fixed === 1);
+assert.deepEqual(strip.lines.slice(6), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', route.turn, route.next]);
+night.jobs[0].fixedAt = 576;
+const tap = check('Tab', 2, { code: 'J12', next: 'Lobby', turn: 'Left', bearing: -Math.PI / 2 });
+assert.equal(tap.fixed, 2);
+assert.deepEqual(strip.lines.slice(6), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
+night.jobs[1].fixedAt = 640;
+assert.equal(check('X', 2).fixed, 3);
+assert.equal(strip.lines[6], 'All fixed. Survive until 6 AM.');
+tablet.step({ on: false });
+assert.equal(tablet.words(), null);
+console.log('TABLET PASS: nine feeds, both VR hands and keyboard, three alarms, outage switching, restored directions, all fixed and lowered.');

@@ -40,13 +40,13 @@ export function outageGuide(route, job, room, key) {
 export function buildTablet({ map, rules, renderer, camera }) {
   const feed = rules.stage.feed, AWAY = 0.26, W = 0.24, H = W * feed.height / feed.width;   // nearer than the grid lets a wall come to the eyes
   const group = new THREE.Group(); group.name = 'tablet'; group.visible = false;
-  // R306 (mail 250 of Dec 14, ruled in mail 303): a row of nine numbered tiles above the picture, one a camera, so that a finger
-  // can pick a camera. The slab is grown upwards by as much as the row needs and is still the first thing of the group.
-  // config/rules.json, stage.feed.tiles: tall (how high a tile is) and gap (between the picture and the row, and the row and the
-  // slab's edge), metres. A row needs tall + gap more than the 16 mm the slab had above the picture.
-  const TL = feed.tiles ?? null, more = TL ? Math.max(0, TL.tall + 2 * TL.gap - 0.016) : 0;
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, H + 0.05 + more, 0.008), new THREE.MeshBasicMaterial({ color: '#050506' }));
-  slab.position.set(0, more / 2, -0.005); group.add(slab);
+  // Keep the slab centred on the hand. The VR holder fits its actual
+  // corners in both eyes. Neither the feed nor the camera keys shrink.
+  const TL = feed.tiles ?? null, above = TL ? TL.tall + TL.gap : 0;
+  const stripW = 1024, stripH = 288, band = W * stripH / stripW;
+  const below = band + 0.002, pictureY = (below - above) / 2;
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, H + above + below + 0.01, 0.008), new THREE.MeshBasicMaterial({ color: '#050506' }));
+  slab.position.z = -0.005; group.add(slab);
   // The picture keeps its own small copies down to one dot, which is its mean: the camera's gain reads it (below).
   const target = new THREE.WebGLRenderTarget(feed.width, feed.height, { type: THREE.HalfFloatType, depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   // The camera's own gain, as a security camera has in low light (R50): a picture whose mean is under `feed.level` is shown
@@ -60,20 +60,20 @@ export function buildTablet({ map, rules, renderer, camera }) {
       '#include <map_fragment>\n\t{ float mean = dot( textureLod( map, vec2( 0.5 ), 16.0 ).rgb, vec3( 0.2126, 0.7152, 0.0722 ) ); diffuseColor.rgb *= max( 1.0, feedLevel / max( mean, 1e-4 ) ); }');
   };
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(W, H), picture);
-  screen.position.y = 0.009; group.add(screen);
+  screen.position.y = pictureY; group.add(screen);
   // words: a strip under the picture, and a card in place of the picture when there is none
   const canvasFor = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, g: c.getContext('2d'), t, text: null }; };
-  const strip = canvasFor(1024, 128), card = canvasFor(feed.width, feed.height);
-  const bar = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 128 / 1024), new THREE.MeshBasicMaterial({ map: strip.t, color: new THREE.Color(0.35, 0.35, 0.35) }));
-  bar.position.y = 0.009 - H / 2 - W * 64 / 1024 - 0.002; group.add(bar);
+  const strip = canvasFor(stripW, stripH), card = canvasFor(feed.width, feed.height);
+  const bar = new THREE.Mesh(new THREE.PlaneGeometry(W, band), new THREE.MeshBasicMaterial({ map: strip.t, color: new THREE.Color(0.35, 0.35, 0.35) }));
+  bar.position.y = pictureY - H / 2 - below + band / 2; group.add(bar);
   const blank = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: card.t, color: new THREE.Color(0.3, 0.3, 0.3) }));
-  blank.position.set(0, 0.009, 0.0005); blank.visible = false; group.add(blank);
+  blank.position.set(0, pictureY, 0.0005); blank.visible = false; group.add(blank);
   // The tablet is in the hand, in front of everything: it is drawn after the building and over it, so a wall the player stands
   // against does not cut through it (R51). Its own parts keep their order: slab, picture and words, the card.
   // the row of tiles: one plane and one small picture of nine numbers, written again only when another camera is shown
   const N = map.cams.length, PX = 128, tilesCanvas = TL ? canvasFor(N * PX, Math.round(PX * TL.tall / (W / N))) : null;
   const row = TL ? new THREE.Mesh(new THREE.PlaneGeometry(W, TL.tall), new THREE.MeshBasicMaterial({ map: tilesCanvas.t, color: new THREE.Color(0.35, 0.35, 0.35) })) : null;
-  if (row) { row.name = 'camera tiles'; row.position.set(0, 0.009 + H / 2 + TL.gap + TL.tall / 2, 0); group.add(row); }
+  if (row) { row.name = 'camera tiles'; row.position.set(0, pictureY + H / 2 + TL.gap + TL.tall / 2, 0); group.add(row); }
   let tilesShow = -2;
   function drawTiles(now) {
     if (!row || now === tilesShow) return; tilesShow = now;
@@ -96,7 +96,9 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // name, at: [x, y] (its middle), size: [w, h], shown }], metres in the space of tablet.group (x to the right, y up, the face at z 0,
   // towards the eyes). tileAt(x, y): the camera whose tile holds that point of the face, or -1. A finger's place in the world is
   // brought into that space with tablet.group.worldToLocal(point). [] and -1 where the rules give the row no numbers.
-  const tiles = () => (row ? map.cams.map((c, i) => ({ cam: i, number: i + 1, name: c.name, at: [(i + 0.5) * W / N - W / 2, row.position.y], size: [W / N, TL.tall], shown: i === shown })) : []);
+  // When the picture is out, the selection can still change. The last
+  // camera we rendered isn't necessarily the key that's lit now.
+  const tiles = () => (row ? map.cams.map((c, i) => ({ cam: i, number: i + 1, name: c.name, at: [(i + 0.5) * W / N - W / 2, row.position.y], size: [W / N, TL.tall], shown: i === tilesShow })) : []);
   const tileAt = (x, y) => (row && Math.abs(y - row.position.y) <= TL.tall / 2 && Math.abs(x) < W / 2 ? Math.min(N - 1, Math.floor((x + W / 2) / (W / N))) : -1);
   // face(): the parts of the tablet's face in the same space, each { at: [x, y] (its middle), size: [w, h] }: the slab, the picture, the strip of words, the row of tiles (null without one)
   const part = (m) => ({ at: [m.position.x, m.position.y], size: [m.geometry.parameters.width, m.geometry.parameters.height] });
@@ -148,8 +150,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
   }
   // Only repaint after a new instruction or a five-degree turn. This
   // texture replaces a lost feed, never a working camera picture.
-  function writeOutage(dead, guide) {
-    const text = guide ? [dead[1], guide.lower, guide.angle, guide.caption, guide.next, guide.goal, guide.action].join('\n') : dead.join('\n');
+  function writeOutage(dead, guide, many) {
+    const text = guide ? [dead[1], guide.lower, guide.angle, guide.caption, guide.next, many, guide.action].join('\n') : dead.join('\n');
     if (card.text === text) return;
     card.text = text;
     const g = card.g, amber = '#ffca76', pale = '#e2f6e9';
@@ -167,67 +169,95 @@ export function buildTablet({ map, rules, renderer, camera }) {
       line(dead[1], 18, 24, 22, amber, 315);
       g.textAlign = 'right'; line(guide.lower, 465, 24, 23, pale, 115);
       g.textAlign = 'left';
-      g.save(); g.translate(77, 115);
+      // A single alarm leaves room for the repair action on the strip.
+      // With two or more, keep the action here above the full alarm list.
+      const cy = many ? 130 : 158, radius = many ? 62 : 74;
+      g.save(); g.translate(91, cy);
       g.lineWidth = 3; g.strokeStyle = '#ac8751';
-      g.beginPath(); g.arc(0, 0, 55, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(0, 0, radius, 0, Math.PI * 2); g.stroke();
       for (let i = 0; i < 4; i++) {
-        g.fillStyle = pale; g.fillRect(-2, -60, 4, 10); g.rotate(Math.PI / 2);
+        g.fillStyle = pale; g.fillRect(-2, -radius - 5, 4, 10); g.rotate(Math.PI / 2);
       }
-      g.rotate(guide.angle);
+      g.rotate(guide.angle); g.scale(radius / 55, radius / 55);
       g.fillStyle = amber;
       g.beginPath(); g.moveTo(0, -44); g.lineTo(32, 32); g.lineTo(0, 18); g.lineTo(-32, 32); g.closePath(); g.fill();
       g.restore();
-      line(guide.caption.toUpperCase(), 155, 90, 23, pale, 308);
-      line(guide.next, 153, 135, 45, amber, 312);
-      g.fillStyle = '#486058'; g.fillRect(17, 182, 446, 2);
-      line(guide.goal, 17, 208, 27, pale, 446);
-      line(guide.action, 17, 244, 25, amber, 446);
+      line(guide.caption.toUpperCase(), 183, cy - 32, 24, pale, 285);
+      line(guide.next, 181, cy + 24, 52, amber, 287);
+      if (many) {
+        g.fillStyle = '#486058'; g.fillRect(17, 213, 446, 2);
+        line(guide.action, 17, 243, 25, pale, 446);
+      }
     } else {
       dead.forEach((l, i) => line(l, 18, 109 + i * 52, 26, amber, 444));
     }
     g.restore(); card.t.needsUpdate = true;
   }
 
-  // Left: the feed and three independent alarm rows. Right: the guard's
-  // own location and next turn, never the direction the camera is facing.
+  // Keep the feed's address and the guard's position in fixed, separate
+  // rows. Only the lower half changes from watch duty to the alarm list.
   const ROWS = 4;
-  function writeStrip(lines, route, fixed, total) {
-    const right = [route.here ? 'You: ' + route.here : 'Security', ...(route.next
-      ? [route.turn.toUpperCase(), route.next]
-      : [fixed + ' of ' + total + ' fixed', route.code ? 'Fix all by 6 AM' : 'Survive until 6 AM'])];
-    // Five-degree steps keep a resting headset from repainting the
-    // texture for every tiny motion. The pointer never covers the feed.
-    const heading = Number.isFinite(route.bearing) ? arrowAngle(route.bearing) : null;
-    const key = [...lines, ...right, heading].join('\n');
+  function writeStrip({ clock, cam, list, route, fixed, total, guide, controls }) {
+    const camera = 'CAM ' + (cam + 1), name = map.cams[cam].name;
+    const room = route.here || 'Security office', progress = fixed + ' of ' + total + ' fixed';
+    const lines = [clock + '  ' + camera + '  ' + name, ...list];
+    const directions = ['You: ' + room, ...(route.next
+      ? [route.turn.toUpperCase(), route.next, progress]
+      : [progress, fixed === total ? 'Survive until 6 AM' : 'Fix all by 6 AM'])];
+    // The large compass already shows the bearing when cameras are out.
+    const heading = !guide && Number.isFinite(route.bearing) ? arrowAngle(route.bearing) : null;
+    const key = [...lines, ...directions, ...controls, heading, guide?.action].join('\n');
     if (strip.text === key) return;
-    strip.text = key; strip.lines = lines; strip.directions = right;
-    const g = strip.g, amber = '#ffca76', pale = '#ddf6e1';
-    g.fillStyle = '#020805'; g.fillRect(0, 0, 1024, 128);
-    g.fillStyle = route.next ? '#24190c' : '#0a1813'; g.fillRect(577, 0, 447, 128);
-    g.fillStyle = route.next ? amber : '#63816b'; g.fillRect(574, 4, 3, 120);
+    strip.text = key; strip.lines = lines; strip.directions = directions;
+    const g = strip.g, amber = '#ffca76', pale = '#edf8ee', mint = '#a3dfbc';
+    const text = (words, x, y, size, ink, width, align = 'left') => {
+      g.textAlign = align; g.font = 'bold ' + size + 'px system-ui, sans-serif';
+      g.fillStyle = ink; g.fillText(words, x, y, width);
+    };
     g.textBaseline = 'middle';
-    g.font = 'bold 30px ui-monospace, Menlo, Consolas, monospace';
-    lines.forEach((line, i) => {
-      g.fillStyle = i === 1 && route.next ? amber : pale;
-      g.fillText(line, 12, 17 + i * 32, 548);
-    });
-    for (const [i, line] of right.entries()) {
-      g.font = 'bold ' + [30, 30, 40][i] + 'px system-ui, sans-serif';
-      g.fillStyle = i && route.next ? amber : pale;
-      g.fillText(line, 596, [18, 58, 100][i], i && heading !== null ? 330 : 412);
+    g.fillStyle = '#07110f'; g.fillRect(0, 0, stripW, stripH);
+    g.fillStyle = '#132d24'; g.fillRect(0, 0, stripW, 66);
+    text(camera, 18, 35, 51, mint, 176);
+    text(name, 212, 35, 58, pale, 499);
+    text(clock, 1005, 35, 58, pale, 273, 'right');
+    text('YOU', 18, 101, 49, mint, 176);
+    text(room, 212, 101, 55, pale, 499);
+    text(progress, 1005, 101, 50, mint, 273, 'right');
+
+    const active = !controls.length;
+    g.fillStyle = active ? '#24190c' : '#0a1b15'; g.fillRect(0, 136, stripW, 152);
+    g.fillStyle = active ? amber : '#537662'; g.fillRect(0, 136, stripW, 4);
+    if (!active) {
+      text(list[0], 18, 178, 53, pale, 988);
+      text(controls[0], 18, 248, 50, mint, 694);
+      text(controls[1], 1005, 248, 50, mint, 267, 'right');
+    } else if (list.length === 1) {
+      text(list[0], 18, 178, 57, amber, 988);
+      if (guide) text(guide.action, 18, 248, 49, pale, 988);
+      else if (heading !== null) {
+        pointer(53, 247, 33);
+        text(turnText(route.turn) + '  ·  ' + route.next, 104, 248, 55, pale, 902);
+      } else text('Fix all by 6 AM', 18, 248, 50, pale, 988);
+    } else {
+      // With several alarms the amber one owns the bearing. Keep all
+      // three room names visible. The outage card has its own pointer.
+      const height = 144 / list.length;
+      list.forEach((line, i) => text(line, 16, 142 + (i + 0.5) * height,
+        list.length === 3 ? 41 : 48, i === 0 ? amber : pale, heading === null ? 990 : 606));
+      if (heading !== null) {
+        g.fillStyle = '#85643c'; g.fillRect(639, 152, 3, 124);
+        pointer(688, 181, 32);
+        text(route.turn, 734, 181, 46, pale, 272);
+        text(route.next, 661, 246, 51, amber, 345);
+      }
     }
-    if (heading !== null) {
-      g.save();
-      g.translate(968, 79);
-      g.rotate(heading);
-      g.lineWidth = 3;
-      g.strokeStyle = '#a97a40';
-      g.beginPath(); g.arc(0, 0, 37, 0, 2 * Math.PI); g.stroke();
+    function pointer(x, y, radius) {
+      g.save(); g.translate(x, y); g.rotate(heading);
+      g.lineWidth = 3; g.strokeStyle = '#b98b4d';
+      g.beginPath(); g.arc(0, 0, radius, 0, 2 * Math.PI); g.stroke();
       g.fillStyle = amber;
-      g.beginPath();
-      g.moveTo(0, -30); g.lineTo(22, 20); g.lineTo(0, 10); g.lineTo(-22, 20);
-      g.closePath(); g.fill();
-      g.restore();
+      g.beginPath(); g.moveTo(0, -26); g.lineTo(20, 19); g.lineTo(0, 10); g.lineTo(-20, 19);
+      g.closePath(); g.fill(); g.restore();
     }
     strip.t.needsUpdate = true;
   }
@@ -280,16 +310,22 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const left = night.jobs.filter((j) => j.fixedAt < 0), mine = (j) => session.body.jobs.find((q) => q.code === j.code);
     const sheet = left.length ? 'Broken: ' + left.map((j) => `${mine(j).what} (${session.roomName(mine(j))})`).join('; ') : night.jobs.length ? 'Nothing broken right now.' : 'Nothing broken yet.';
     const names = left.map((j) => `${FAULT[j.code] ?? mine(j).what} (${session.roomName(mine(j))})`), fit = names.length > ROWS - 1 ? ROWS - 2 : names.length;
-    const list = !names.length ? [sheet] : names.slice(0, fit);
+    const list = names.slice(0, fit);
     if (names.length > fit) list.push(`and ${names.length - fit} more`);
     const dead = F.nocam ? ['No picture.', 'The camera server is down.'] : F.haze ? ['No picture.', 'The cameras see only haze.'] : null;
     const first = dead && left.length ? mine(left[0]) : null;
     const guide = first && outageGuide(route, first, session.roomName(first), key);
-    // Once the large compass is up, use the strip for the guard's room
-    // and shift progress instead of drawing a second, smaller compass.
-    writeStrip([`${session.clock}  CAM ${cam + 1}  ${c.name}`, ...list], guide ? { here: route.here, code: route.code } : route,
-      night.jobs.length - left.length, session.cfg?.jobs.count ?? rules.jobs.count);
-    said = { clock: session.clock, camera: cam + 1, cameras: map.cams.length, name: c.name, sheet, lines: strip.lines, directions: strip.directions, noPicture: null,
+    const fixed = night.jobs.length - left.length, total = session.cfg?.jobs.count ?? rules.jobs.count;
+    const controls = [];
+    if (!left.length) {
+      // The suggestion follows the camera selector, never a scheduled
+      // alarm, the retry log or a creature. The guard can ignore it.
+      list.push(fixed === total ? 'All fixed. Survive until 6 AM.' : 'No alarms. Scan for movement.');
+      const next = map.cams[(cam + 1) % N].name;
+      controls.push(key === 'Tab' ? '1–' + N + ': Switch cameras' : (key === 'X' ? 'Y' : 'B') + ': Next · ' + next, key + ': Lower');
+    }
+    writeStrip({ clock: session.clock, cam, list, route, fixed, total, guide, controls });
+    said = { clock: session.clock, camera: cam + 1, cameras: N, name: c.name, sheet, lines: strip.lines, directions: strip.directions, controls, fixed, total, here: route.here, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
     blank.visible = !!dead; screen.visible = !dead;
     // R527: no picture is drawn while the card is up, and the last one drawn is from before it. So the count to the next picture
@@ -301,7 +337,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     // made under it (a bot or a check that runs many steps to a picture). From that picture on the rule counts as before, and a
     // change of camera is drawn at once as before.
     if (dead) {
-      writeOutage(dead, guide); said.noPicture = dead;
+      writeOutage(dead, guide, list.length > 1); said.noPicture = dead;
       if (guide) said.guide = guide;
       due = false; since = 1e9; lastAt = -1e9; return;
     }
@@ -355,9 +391,9 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // night (holdAt, R199) takes no step, so nothing else would draw it again after a test leaves a creature out or sets a gain
   // (tools/feed.mjs). false with the tablet down. A player has no key for it.
   function again() { if (shown < 0) return false; due = true; lastAt = -1e9; return true; }
-  // words(): null with the tablet down; else { clock, camera (1 to 9), cameras, name, sheet (the whole job sheet, each thing's full sentence), lines (the lines as drawn: the
-  // clock and camera, then one a broken thing, two to four in all), jobs (each thing broken now, in the order they broke: { code, words (as drawn, without what
-  // stands before it on its row), row (2 to 4, or null where it has none) }), noPicture (null or the outage),
-  // guide (the large compass and repair instructions, only on a lost feed) }
+  // words(): null when down. When up, lines gives the feed header and
+  // watch/alarm list; jobs.row indexes that list after the header (1-based).
+  // here, fixed, total and directions describe the guard, not the lens.
+  // controls are the quiet hints. guide is the outage compass, if any.
   return { group, sight, step, draw, reset, again, lens, aim, sees, cost, tiles, tileAt, face, top, words: () => (said ? { ...said } : null), get shown() { return shown; } };
 }

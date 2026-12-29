@@ -27,10 +27,8 @@
 # PARTS (request R123 of the Play settings builder, Dec 12): the roof's iron bars (`metal`) join `wood` and the roof's
 # glass joins the cases' glass (`case`), so the room draws five parts and not seven. The cost: the bars wear the room's
 # wood, and the roof's glass is drawn as the cases' glass, a little denser.
-# The bracket of camera C2 (the lead's order of Dec 12, 4:59 PM MT): a plate on the south wall and an arm from it to
-# the BACK of the box the game draws for the camera (0.2 by 0.14 by 0.2 m at 40.5, 8.0, 29.5; `src/game/things.js`),
-# 3 cm over the box's middle so that it stays clear of the camera's red light. Nothing of it is in front of the box
-# or of the feed's lens (20 cm in front of the box, `src/game/tablet.js`). It joins `wood`, as the roof's bars do.
+# The east end of the security camera rail: the room holds this bracket and the game draws the rest of
+# the track back to the camera over the Lobby arch. Keep the support behind the red light and lens.
 # The posts and ropes of the roped dais (row 32 of the table of what the kit names and the rough rooms do not hold;
 # the lead's order of Dec 12, 10:54 PM MT, and its word of 10:59 PM): eight turned posts in `wood` standing ON the
 # dais, 9 cm inside its edge, 0.9 m tall, one at each corner and two more along each long side, and a rope from post
@@ -133,11 +131,12 @@ def pieces(R):
     specimens(R)
     stags(R)
     ground(R)
-    # camera C2's bracket on the south wall
+    # The end bracket stays on the south wall as the camera moves along the rail.
     c = next(q for q in R['M']['cams'] if q['code'] == 'C2')
+    anchor = c.get('railEndX', c['x'])
     wall = max(r[3] for r in R['ROOM']['rects']) - R['T']  # the south wall's face
-    R['S'].box('wood', c['x'] - 0.08, c['h'] - 0.08, wall - 0.015, c['x'] + 0.08, c['h'] + 0.08, wall, 'Z')
-    tube('wood', (c['x'], c['h'] + 0.03, wall - 0.015), (c['x'], c['h'] + 0.03, c['y'] + 0.10), 0.02, 8, '')
+    R['S'].box('wood', anchor - 0.08, c['h'] - 0.08, wall - 0.015, anchor + 0.08, c['h'] + 0.08, wall, 'Z')
+    tube('wood', (anchor, c['h'] + 0.03, wall - 0.015), (anchor, c['h'] + 0.03, c['y'] + 0.10), 0.02, 8, '')
 
 
 def wolves(R):

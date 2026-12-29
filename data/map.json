@@ -2894,9 +2894,10 @@
   },
   {
    "room": "hall",
-   "x": 40.5,
+   "x": 30.0,
    "y": 29.5,
-   "dir": -130,
+   "dir": -90,
+   "railEndX": 40.5,
    "code": "C2",
    "name": "Great Hall",
    "h": 8.0

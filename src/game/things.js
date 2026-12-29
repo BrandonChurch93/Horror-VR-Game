@@ -129,9 +129,24 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
   };
   const dress = body.hides.map(dressOf);
 
+  // C2 looks down both aisles from above the Lobby arch. Its south-wall
+  // rail ends on the existing bracket in the Great Hall's baked mesh.
+  const rails = [];
+  for (const c of map.cams) {
+    if (c.railEndX == null || c.railEndX === c.x) continue;
+    const span = c.railEndX - c.x, z = c.y + 0.1, y = c.h + 0.03;
+    const wall = Math.max(...roomOf[c.room].rects.map(r => r[3])) - map.wall;
+    rails.push({ at: [c.x + span / 2, y, z], size: [Math.abs(span) + 0.12, 0.07, 0.05] });
+    const supports = Math.ceil(Math.abs(span) / 3.5);
+    for (let i = 0; i < supports; i++) {
+      const x = c.x + span * i / supports;
+      rails.push({ at: [x, y, (z + wall) / 2], size: [0.05, 0.05, wall - z] });
+    }
+  }
+
   // ---- the boxes: how many there are is known before any is made
   const spots = Object.values(lampSpots).reduce((n, l) => n + l.length, 0);
-  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 5 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 2, 'night things: boxes', false);
+  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 5 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 2 + rails.length, 'night things: boxes', false);
   const K = boxes(body.makers.length, 'night things: noise makers', true);
   group.add(B.mesh, K.mesh);
 
@@ -438,6 +453,7 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
     const b = B.add(CAMBOX, '#2c2c30', 0.03), led = B.add(LIGHT, '#ff2020', 1);
     return { code: c.code, b, led, x: c.x, y: c.h, z: c.y, on: true, put: null, flat: null };
   });
+  for (const rail of rails) B.place(B.add(rail.size, '#393b3e', 0.015), ...rail.at);
 
   // ---- what the rooms draw themselves (own.js): the box is left out and the tell-tale is a flat mark on the wall, or the box
   // stands as it always did. `taken` is what ownThings gives: { by: code -> line, fittings: room -> metres under the ceiling }.

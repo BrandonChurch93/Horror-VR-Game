@@ -24,9 +24,15 @@ Open the local address Vite prints in a WebGL 2 browser. Choose **Play on deskto
 | Repair a fault | Stop at the prompt and hold E. You can look around while you work. |
 | Distract a creature | Click to pick up an object, then click to throw it. |
 
-When an alarm sounds, look for the amber sign over the next doorway. The tablet lists faults in the order they sounded. Its right side shows **your room**, not the room on camera. Turn until the arrow points up, then follow it around exhibits and through doorways. In the last room it names the control to look for by the red light. Directions stay available when the cameras go dark.
+## Check the cameras
 
-The arrow points to the first unfinished repair. It doesn't know where the creatures are. If haze or a server outage takes out the cameras, the blank picture becomes a large compass. The big amber name is the next door or control. The line below names the alarm and its room. Lower the tablet with Tab on desktop or X in VR (A if the flashlight is in your left hand).
+Raise the tablet in the Security office before the first alarm. The CAM row names the room on screen and shows the time. The YOU row gives your location and the number of repairs done. Try Camera 2: watch the aisles on either side of the mammoth. CAM changes from Lobby to Great Hall, but YOU stays in Security. You can keep moving. Looking at a feed never moves the guard or pauses the night.
+
+On desktop, press **Tab** to raise or lower the tablet and **1–9** to pick a feed. In VR, use X to raise or lower it and Y for the next feed. With the flashlight in your left hand, use A and B instead. Watch for movement, then lower the tablet. Its glow can give you away.
+
+When an alarm sounds, look for the amber sign over the next doorway. The tablet lists faults in the order they sounded. Turn until the arrow points up, then follow it around exhibits and through doorways. In the last room it names the control to look for by the red light. Directions stay available when the cameras go dark.
+
+The arrow points to the first unfinished repair. It doesn't know where the creatures are. If haze or a server outage takes out the cameras, the blank picture becomes a large compass. The big amber name is the next door or control. The amber alarm below the picture names the fault and its room. Lower the tablet to work.
 
 Brief directions return when you lower the tablet, enter another room or leave cover. They give way to hand prompts and nearby hunters. A new alarm can still name the room while you're hiding. Wait until it's safe to check your route. The arrow disappears when there are no outstanding alarms.
 

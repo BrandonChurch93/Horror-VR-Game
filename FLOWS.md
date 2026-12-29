@@ -5,6 +5,12 @@
 - Steps: open Controls, press Escape, open Settings and change mouse speed. Close Settings and choose Play on desktop.
 - Expect: the title explains the objective. Only Play starts the shift, in the Security office with the flashlight on.
 
+## Check the cameras before an alarm
+- Start: clock in without changing the night. Stay in Security and raise the tablet with Tab, X in VR, or A if the flashlight is on the left.
+- Steps: read the Lobby feed. Select Camera 2 with 2 on desktop, Y in VR or B with the hands swapped. Check 9 and return to 1. Lower the tablet with the same button that raised it.
+- Expect: CAM and the single lit number follow the selection. YOU stays in the Security office with 0 of 3 fixed. Camera 2 looks from the Lobby arch across both aisles toward the mammoth and the far door. The clock advances. The control hints use the current hand. No alarm, direction or creature marker gives away what will happen. On a narrow window the first and last keys and the bottom instruction are still in view.
+- Run `node tools/tablet-watch.mjs` for the labels and highlighted key, including a camera outage with all three alarms open. Check actual readability in the game.
+
 ## Check the first alarm
 - Start: a fresh night with seed 666.
 - Steps: raise the tablet with Tab, check Camera 8, lower it and wait for the first fault.
@@ -23,7 +29,7 @@
 ## Follow the first alarm without a walkthrough
 - Start: the private title, no options or seed in the address. Start Night 1 and stay in Security. Open the tablet with Tab on desktop or X in VR (A with a left-hand flashlight).
 - Steps: at the climate alarm, try another camera. Keep the tablet up until the original announcement has expired. Lower it and turn through the Lobby. Follow the amber names through the Great Hall and Service corridor. Check the tablet again in the Workshop.
-- Expect: the haze takes the camera feed, not the instructions. The large arrow turns with you, not the camera. The next door is distinct from the repair room. With the tablet down, brief directions return at each threshold. They leave room for danger, cover and hand prompts. Nothing steers or moves the player.
+- Expect: the haze takes the camera feed, not the instructions. Switching from Camera 1 to 2 changes the highlighted number and CAM, but not YOU, the next door or the repair. The large arrow turns with you, not the camera. The next door is distinct from the repair room. With the tablet down, brief directions return at each threshold. They leave room for danger, cover and hand prompts. Nothing steers or moves the player.
 - Repair: in VR, hold Reset with the free index finger, grip the dial and turn counterclockwise. On desktop, stand still and hold E. Verify the live feed returns after green, with no stale arrow or directions.
 
 ## Let the Listener pass
