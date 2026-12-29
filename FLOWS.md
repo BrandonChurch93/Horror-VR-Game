@@ -10,6 +10,7 @@
 - Clock in on the default night and leave the sticks alone. After the opening words fade, look just right of the Sculpture court door. With the flashlight on or off, the wall panel should show TABLET and a Tab key on desktop, an X button with the right flashlight or an A button with the left. Press the indicated control to check the Lobby feed. Press it again to lower the tablet.
 - Miss the first alarm announcement too. The panel should now point back to the Lobby in amber, not into the court. Raise the tablet: the compass should point behind you and the fault should say Workshop. Turn around to find the amber Lobby sign. The wall panel stays on the wall, never in your view as you turn.
 - Try this without dragging at all until you lower the tablet at the alarm. The first turn should change “Behind you: Lobby” to “Ahead: Lobby”, not replace the directions with a mouse instruction.
+- Walk past the green switches on the way to the Workshop. On entering the Lobby, Service corridor and Workshop, look for Great Hall, Workshop and Climate panel respectively. Stop by a switch for its trigger or E prompt. Start walking again during the reminder to see the directions return. The switch works even on the move.
 - Check a court route and the local recorder fault as well. The arrow should point left into the court or back toward the recorder, not always to the Lobby. No arrow before a fault or after it clears. Retry should restore the quiet panel. Run `node tools/tablet-watch.mjs` for the shared display and switching checks.
 
 ## Read the shift desk

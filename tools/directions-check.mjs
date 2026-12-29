@@ -418,8 +418,13 @@ assert.equal(route().bearing, undefined);
   n.t = 68;
   assert.equal(step(), '');
   b.x = 27; b.prompt = 'Left trigger: light on';
+  b.focus = { kind: 'switch' }; b.pace = 'still';
   assert.equal(step(), '');
-  b.prompt = '';
+  b.pace = 'walk';
+  assert.match(step(), /Great Hall$/);
+  b.pace = 'still';
+  assert.equal(step(), '');
+  b.prompt = ''; b.focus = null;
   assert.match(step(), /Great Hall$/);
   n.t = 80; b.phase = 'hidden';
   assert.equal(step(), '');
@@ -446,6 +451,30 @@ assert.equal(route().bearing, undefined);
   assert.equal(guide('X'), null);
   const retry = { t: 0, jobs: [] };
   assert.equal(remind(b, retry, directions(b, retry)), false);
+}
+
+// The three switches brushed on the first repair route mustn't blank the
+// next turn. The switch itself stays usable, and no other action gives way.
+for (const [x, z, degrees, next] of [
+  [26.20, 37.30, -45, 'Great Hall'],
+  [30.01, 12.79, -65.67, 'Workshop'],
+  [35.97, 9.60, -40.67, 'Climate panel']
+]) {
+  const n = { jobs: [{ code: 'J3', brokeAt: 50.25, fixedAt: -1 }], t: 64 };
+  const b = { ...body, x, z, yaw: degrees * Math.PI / 180, focus: { kind: 'switch' }, prompt: 'E: light on' };
+  const d = directions(b, n);
+  assert.equal(d.next, next);
+  for (const key of ['Tab', 'X', 'A']) {
+    const cue = (props, remind = true) => dispatch({ ...session, night: n }, { ...b, ...props }, d, key, remind);
+    for (const pace of ['sneak', 'walk', 'run']) {
+      const message = cue({ pace });
+      assert(message.route && message.text.endsWith('Ahead: ' + next));
+      assert.equal(cue({ pace }, false), null);
+    }
+    assert.equal(cue({ pace: 'still' }), null);
+    assert.equal(cue({ pace: 'walk', tablet: true }), null);
+    for (const kind of ['job', 'hide', 'lure']) assert.equal(cue({ pace: 'walk', focus: { kind } }), null);
+  }
 }
 
 // Coming out of the Workshop, the west end of this same corridor

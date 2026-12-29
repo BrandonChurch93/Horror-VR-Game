@@ -301,11 +301,15 @@ export async function makeGame(o) {
     // body's own prompt, said and saidUntil are as they were; with no prompt shown the timed line shows alone.
     // R426: with the tablet up in a headset the reason a hiding spot is shut is left out, as prompt and as timed line (screens.js, leftOut)
     const gone = leftOut({ headset: renderer.xr.isPresenting, tablet: b.tablet, focus: b.focus, saidAbout: b.saidAbout });
-    const promptShown = phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) && !gone.prompt ? b.prompt : '', saidNow = phase === 'night' && b.steps < b.saidUntil && !gone.said ? b.said : '';
-    const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && !promptShown;
+    const prompt = phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) && !gone.prompt ? b.prompt : '';
+    const saidNow = phase === 'night' && b.steps < b.saidUntil && !gone.said ? b.said : '';
+    const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && !prompt;
     const clear = phase === 'night' && !saidNow && !tablet.group.visible &&
       clearForNotice(b, headYaw ?? v.yaw, drawn, teaching ? warning : null);
     const notice = !clear ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
+    // Only replace the switch label if we actually have directions to
+    // draw. A nearby creature or a raised tablet can veto the reminder.
+    const promptShown = notice && b.focus?.kind === 'switch' ? '' : prompt;
     // Keep the clock and alarm glass clear. A hand action, hunter warning,
     // repair confirmation or a view through a locker has its own placement.
     const byDesk = !!notice && !teaching && !notice.repair && b.phase === 'free' &&

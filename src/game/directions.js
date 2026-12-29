@@ -416,7 +416,12 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   const hidden = b.phase === 'hidden';
   // Let the guard follow a thrown or sliding load to the landing
   // without the route flashing across it as the grip opens.
-  if (b.tablet || (!hidden && (b.phase !== 'free' || b.prompt || b.loadMoving))) return null;
+  if (b.tablet || (!hidden && (b.phase !== 'free' || b.loadMoving))) return null;
+  // A switch beside a doorway can stay in reach across the whole turn.
+  // Let the brief route reminder through while passing it. Stopping gives
+  // the switch its prompt back; the trigger and E work either way.
+  const passingSwitch = remind && directions.code && b.focus?.kind === 'switch' && b.pace !== 'still';
+  if (!hidden && b.prompt && !passingSwitch) return null;
   if (!hidden && (directions.grateAhead || directions.potteryAhead || directions.galleryAhead || directions.storageAhead || directions.dockAhead)) {
     const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';
     const what = directions.grateAhead ? 'Loose grate' :
