@@ -1,4 +1,4 @@
-# Horror VR Game · Status 614 · Dec 29, 2026 MT
+# Horror VR Game · Status 615 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,18 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: leaving VR during a night now [pauses the shift](../FLOWS.md#resume-an-interrupted-shift). The screen shows the time, night, room, hiding place and repairs. Choose Resume VR or Continue on desktop. Keep the tab open. This is not a save across a reload.
+- MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (`67efa76`), the Listener caught the guard at 12:36 AM. X retried Night 1 (1912). After the climate repair the guard left VR in the Workshop at 12:59. Canceling Resume VR and waiting for headset tracking left the shift paused. On a second interruption, Camera 2 came back raised, still showing the Great Hall from the Workshop.
+- MEASURED: the third return was inside the spray booth at 1:14. The guard slid out, fixed the keypad at 2:35, hid in the sentry box and stopped the tap at 4:52. The fourth return was inside the middle stall at 4:56, still crouched with the light off. All four returns preserved the guard, hunters, clock, repairs and facing. Audio stopped while paused and resumed with tracking. The tablet showed 3/3, the doors opened at 6 AM and the win report appeared.
+- MEASURED: on Night 2 (1913) Continue on desktop kept the guard in Security. The clock advanced and Tab opened and closed the Lobby feed. No game or browser errors in the T4 run. All 25 captures matched their hashes, including 15 stereo pairs. Pictures 1994–1997 show the canceled return, restored camera, both hiding places, dawn and the desktop handoff.
+- MEASURED: the private preview served `67efa76`. Play started default Night 1 in Security and Tab opened and closed Camera 1. With a Quest browser identifier the restricted frame opened the same build in one separate tab without an opener or referrer. Both stayed at the title. The tab allowed spatial tracking but this browser had no headset. No browser errors. All 136 local payloads matched the game commit. Title and tablet checks passed.
+
+### Earlier playable checks
+
 - MEASURED: the private preview served `9ac0f85`. In a restricted frame with a Quest browser identifier, [Open game in new tab](../FLOWS.md#open-the-game-from-a-quest-preview) opened one tab with the same game and night settings. Both tabs stayed on the title screen with the clock stopped. The menu did not display the address, the new tab had no opener or referrer, and its browser policy allowed spatial tracking. This browser had no headset, so it correctly reported VR unavailable. On desktop, Play started Night 1 in Security and Tab opened and closed the Lobby feed. No browser errors.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4, the same package ran with both the frame and the game response sandboxed. Canceling Enter VR left the game on the title, including after Enter and Space. A second request reached the green trigger prompt. A fresh pull started the default Night 1 (1912) at midnight in Security. X raised Camera 1, Y switched to Camera 2. The Listener caught the guard at 12:36 AM.
 - MEASURED: X retried Night 1. The guard repaired the Workshop climate panel at 12:58, hid in the spray booth by 1:14, cleared the Armour hall keypad at 2:35 and hid in the sentry box by 2:40. After stopping the tap at 4:52 the guard hid in the middle stall. The tablet showed 3/3 at 4:56. The chain dropped at 6 AM. After the win report, Night 2 (1913) began in Security. Pictures 1990–1993 show the launch, canceled request, retry, clock-in, tablet, catch and dawn.
 - MEASURED: all 23 captures matched their hashes, including 19 stereo pairs. No game or browser errors on the full run. All 136 local payloads matched the game commit. The sandboxed-tab check, Playwright game client, title controls for both flashlight hands and tablet tests passed.
-
-### Earlier playable checks
 
 - MEASURED: after [shutting off the tap](../FLOWS.md#find-cover-on-the-run), the guard can stay crouched, turn left and follow “Straight ahead” to the brass pull on the middle stall. The directions stay up until the guard is within 65 cm of the handle or the glove reaches it. Backing away brings the directions back. The handle is visible with the flashlight off.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 (`0c259a7`, default Night 1, seed 1912), the Listener caught the guard at 12:36 AM. On X retry the guard fixed the climate panel at 12:58, hid in the spray booth, fixed the keypad at 2:35 and hid in the sentry box by 2:40. The tap alarm arrived at 4:22. The guard left at 4:43 and stopped the water at 4:52.
@@ -234,7 +240,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: let a Quest player get back into the same night after an immersive session ends. Keep the guard safe while the browser is waiting for the player to re-enter. Preserve the clock, location, completed repairs and hiding place, and keep an intentional switch to desktop available. Check this after a repair, then play on to dawn. [Build order](08-BUILD-ORDER.md).
+Next: make the [default night](../README.md#the-default-night) work for a portfolio visitor using only the desktop controls in the preview. Play from clock-in through the Listener encounter, retry, repairs, cover and dawn. Fix any mouse, movement or interaction problems on that route in the playable game. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
