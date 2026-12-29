@@ -40,7 +40,7 @@
 ## Escape down the carpet
 - Start: in the default night, follow the first alarm through the Lobby. Keep walking when the Listener warning starts. At the arch, turn left into the Great Hall instead of heading straight past the mammoth.
 - Steps: click the tilted left stick once, or hold Shift on desktop. Follow the carpet to the tree marked HIDE. In VR, let go of the stick, grip the striped bar and slide the cloth aside. On desktop, use E. Watch the aisle from cover. Let go, wait for the search to pass, then grip again and slide out. Return to the Workshop route.
-- Expect: steps soften on the carpet, not on the stone. Running close to the Listener is still dangerous. Knocking glass makes a separate crash. Getting in and out takes a deliberate action and the guard can still be caught. The guard chooses the route, with no automatic turn, teleport or hunter marker. Stopping in the Lobby remains an alternative.
+- Expect: steps soften on the carpet, not on the stone. Knocking glass makes a separate crash. The tree direction returns after the pickup prompt. Looking back at the Listener clears it immediately, as does reaching the grip. Getting in and out takes a deliberate action and the guard can still be caught. No automatic turn, teleport or hunter marker. Stopping in the Lobby remains an alternative.
 
 ## Find cover on the run
 - Start: default Night 1. Clear the Armour hall keypad and lower the tablet. On a separate visit, face the campaign tent before reaching its flap.

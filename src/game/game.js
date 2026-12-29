@@ -8,7 +8,7 @@ import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
-import { makeDirections, makeFirstWarning, makeRouteReminder, dispatch } from './directions.js';
+import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, dispatch } from './directions.js';
 import { buildDoorSigns } from './door-signs.js';
 import { buildScreens, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
@@ -204,7 +204,7 @@ export async function makeGame(o) {
   }
   const turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
   // the view for this picture. alpha: how far between the last two body steps
-  function frame(alpha) {
+  function frame(alpha, headYaw) {
     const t = secs(steps) + alpha * BODY_DT, b = body.state;
     let v = body.view(alpha, t);
     // R452 (lead 956): the floor mist of the climate fault is told once a picture, before anything else is drawn, whatever the
@@ -240,10 +240,10 @@ export async function makeGame(o) {
     // R426: with the tablet up in a headset the reason a hiding spot is shut is left out, as prompt and as timed line (screens.js, leftOut)
     const gone = leftOut({ headset: renderer.xr.isPresenting, tablet: b.tablet, focus: b.focus, saidAbout: b.saidAbout });
     const promptShown = phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) && !gone.prompt ? b.prompt : '', saidNow = phase === 'night' && b.steps < b.saidUntil && !gone.said ? b.said : '';
-    const quiet = phase === 'night' && !saidNow && !tablet.group.visible &&
-      !drawn.some((c) => c.awake && Math.hypot(c.x - b.x, c.z - b.z) < 6);
     const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && !promptShown;
-    const notice = !quiet ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind);
+    const clear = phase === 'night' && !saidNow && !tablet.group.visible &&
+      clearForNotice(b, headYaw ?? v.yaw, drawn, teaching ? warning : null);
+    const notice = !clear ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind);
     screens.prompt(promptShown);
     screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice?.text || '', notice);
     shownOffer = promptShown !== '' ? b.offer : -1;                                            // R431: what this picture offers to pick up

@@ -196,7 +196,10 @@ export function makeFirstWarning(arch) {
     const track = tracks[0]?.who;
     // Don't give contradictory advice when the music overlaps, interrupt
     // the player's hands, or tell a hiding guard to go back outside.
-    if (b.phase !== 'free' || b.tablet || b.prompt || b.steps < b.saidUntil ||
+    // An item in reach gets the prompt while you pass it, but should
+    // not consume the rest of the one-shot directions to the tree.
+    const passingItem = runner && current === 'heard' && b.offer >= 0;
+    if (b.phase !== 'free' || b.tablet || (b.prompt && !passingItem) || b.steps < b.saidUntil ||
         tracks.length > 1 || stings.length > 1 || (sting && track && sting !== track)) {
       current = ''; waited = false;
       return null;
@@ -225,17 +228,31 @@ export function makeFirstWarning(arch) {
     if (current === 'listener' || current === 'heard') waited = b.pace === 'still';
     if (now >= until) return waited ? { waiting: true } : null;
     if (runner) {
-      if (b.z < HALL_RUNNER.north || b.z > arch.y + 1.5 || b.x > arch.x + arch.w / 2 || Math.cos(b.yaw) < -0.5) return null;
+      if (b.prompt || b.z < HALL_RUNNER.north || b.z > arch.y + 1.5 || b.x > arch.x + arch.w / 2 || Math.cos(b.yaw) < -0.5) return null;
       const turned = b.x <= HALL_RUNNER.east || Math.sin(b.yaw) > 0.8;
       const advice = turned ? ['Follow the red carpet', 'Hide in the hollow tree']
         : ['The Listener heard you', 'Run left onto the red carpet'];
-      return { text: advice.join(DISPATCH_BREAK) };
+      return { text: advice.join(DISPATCH_BREAK), toTree: turned };
     }
     const advice = current === 'heard'
       ? ['The Listener heard you', headset ? 'Center stick, then ease back' : 'Sneak back: Z + S']
       : FIRST_WARNING[current];
     return { text: advice.join(DISPATCH_BREAK) };
   };
+}
+
+// Keep the view clear at close range. Only the escape instruction may
+// stay up with a pursuer behind the guard, and only looking west along
+// the runner. Use this frame's head turn even between simulation steps.
+export function clearForNotice(b, look, hunters, advice) {
+  const toTree = advice?.toTree;
+  if (toTree && Math.sin(look) < 0.5) return false;
+  return !hunters.some(c => {
+    if (!c.awake) return false;
+    const dx = c.x - b.x, dz = c.z - b.z;
+    if (dx * dx + dz * dz >= 36) return false;
+    return !toTree || dx * Math.sin(look) + dz * Math.cos(look) <= 0;
+  });
 }
 
 // Notice transitions on simulation steps, even when a switch, tablet or

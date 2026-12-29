@@ -33,7 +33,9 @@ const mark = (check,ok,more={}) => {
 async function skill() {
   const program=process.env.WEB_GAME_CLIENT || '/home/user/.perplexity/skills/website-building/game/scripts/web_game_playwright_client.js';
   assert(!existsSync(name+'/state-0.json'),'Choose a new QA_RUN to keep each capture separate');
-  const actions=[{buttons:[],frames:1},{buttons:['left_mouse_button'],frames:1},{buttons:[],frames:2}];
+  // Let advanceTime wait for the game to load. At the client's 1280x720
+  // viewport the centre of the canvas is scenery, not Play on desktop.
+  const actions=[{buttons:[],frames:1},{buttons:['left_mouse_button'],mouse_x:199,mouse_y:484,frames:1},{buttons:[],frames:2}];
   mkdirSync(name,{recursive:true});
   const child=spawn('node',[program,'--url',url+'?tier=quest','--iterations','1','--pause-ms','250',
     '--screenshot-dir',name,'--actions-json',JSON.stringify(actions)],{stdio:'inherit'});
@@ -109,19 +111,24 @@ async function test(){
     const done=await wait(()=>!!window.__game.screen()?.title||document.getElementById('note')?.textContent?.includes('Could not start:'),undefined,140000);
     const ready=await game.evaluate(()=>({title:window.__game.screen()?.title,commit:window.__game.info().commit,
       controls:document.documentElement.dataset.controls,framed:self!==top,
-      dragHelp:document.body.innerText.includes('Drag with the left mouse button'),
       tier:window.__game.info().tier,note:document.querySelector('#note')?.textContent?.slice(0,140)}));
     mark('title loaded from intended build',done&&!!ready.title&&ready.commit===expected,{...ready,ms:Date.now()-start,assets:summary.assets});
     if(!ready.title){await snap('load-failure');return}
     if(which!=='prod'){
       const expectedInput=process.env.PREVIEW_CONTROLS_SHA256||'committed';
       mark('private pack uses the intended input',ready.controls===expectedInput,{expectedInput,actual:ready.controls});
-      mark('private title explains drag',ready.dragHelp);
     }
     await game.evaluate(()=>window.__game.ready);
     const vis=await wait(()=>window.__game.clock().pictures>=1&&!document.querySelector('#opening'));
     assert(vis,'no first frame');
     await snap('title');
+    if(which!=='prod'){
+      const help=game.locator('#controls-line'), panel=game.locator('#controls-list');
+      await help.click({timeout:40000});
+      mark('private Controls explain drag',await panel.isVisible() &&
+        (await panel.innerText()).includes('Drag with the left mouse button'));
+      await help.click({timeout:40000});
+    }
     if(mode==='layout'||mode==='full'||mode==='framed'||mode==='stride'){
       await page.setViewportSize({width:375,height:812});
       await present();
@@ -177,7 +184,7 @@ async function test(){
     }
     const bounds=await game.locator('#view').boundingBox();
     const cx=bounds.x+bounds.width/2, cy=bounds.y+bounds.height/2;
-    await page.mouse.click(cx,cy);
+    await game.locator('#play-desktop').click({timeout:40000});
     const began=await wait(()=>window.__game.screen()?.phase==='night'&&window.__game.night().step>1);
     mark('started night',began);
     if(!began){await snap('start-failure');return}
@@ -185,7 +192,7 @@ async function test(){
     await snap('office');
     const baseline=await state();
     mark('start did not pick anything up',baseline.night.player?.holding===null);
-    if(!baseline.locked)await page.mouse.down();
+    if(!baseline.locked){await page.mouse.move(cx,cy);await page.mouse.down()}
     await page.mouse.move(cx+89,cy-12);
     if(!baseline.locked)await page.mouse.up();
     const turns=await wait(yaw=>Math.abs(window.__game.look().yaw-yaw)>0.001,baseline.look.yaw);

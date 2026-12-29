@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeFirstWarning, makeRouteReminder, dispatch, arrowAngle } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
@@ -192,8 +192,19 @@ assert.equal(route().bearing, undefined);
     const turn = makeFirstWarning(arch);
     assert.match(turn(warning, b, 65.75, vr).text, /Stop/);
     assert.match(turn(chase, approach, 67.75, vr).text, /heard you.*Run left onto the red carpet/);
-    assert.match(turn([...warning, hunted], { ...approach, x: 27, z: 28.4, yaw: Math.PI / 2 }, 69, vr).text, /carpet.*hollow tree/);
-    assert.equal(turn(warning, { ...approach, z: 27 }, 69.25, vr), null);
+    const along = { ...approach, x: 27, z: 28.4, yaw: Math.PI / 2, pace: 'run' };
+    const pursuit = [...warning, hunted];
+    const behind = { awake: true, x: 30, z: 28.5 };
+    assert.equal(turn(pursuit, { ...along, offer: 20, prompt: 'Pick up bottles' }, 69, vr), null);
+    const tree = turn(pursuit, along, 69.25, vr);
+    assert.match(tree.text, /carpet.*hollow tree/);
+    assert(clearForNotice(along, along.yaw, [behind], tree));
+    assert(!clearForNotice(along, -along.yaw, [behind], tree));
+    assert(!clearForNotice(along, along.yaw, [behind, { ...behind, x: 24 }], tree));
+    assert(!clearForNotice(along, along.yaw, [behind], null));
+    assert.equal(turn(pursuit, { ...along, z: 27 }, 69.5, vr), null);
+    assert.equal(turn(pursuit, { ...along, prompt: 'Slide to hide', offer: -1 }, 70, vr), null);
+    assert.equal(turn(pursuit, along, 70.25, vr), null);
     assert.match(makeFirstWarning(arch)(chase, { ...approach, yaw: Math.PI }, 67, vr).text, /ease back|Z \+ S/);
     const fresh = makeFirstWarning();
     for (const block of [{ tablet: true }, { phase: 'hidden' }, { phase: 'entering' },
