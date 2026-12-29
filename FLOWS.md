@@ -66,9 +66,9 @@
 - Run `node tools/restrooms.mjs` for the two noises and reset, `node tools/directions-check.mjs` for the route and `node tools/cover-doors.mjs` for the stall opening.
 
 ## Use the cleaning cart
-- Start: in the Service corridor, find the green cart with blue and amber spray bottles. Walk into it. The cart should fall from its wheels onto its bumper with one clatter. The bottles should settle on top, still within reach. Stay by the noise when the Listener is close to risk a catch.
+- Start: in the Service corridor, find the green cart with blue and amber spray bottles. Walk into it. The cart should fall from its wheels onto its bumper with one clatter. The pickup cue should return when the bottles settle on top and disappear when you turn away. Stay by the noise when the Listener is close to risk a catch.
 - Retry the same night. Approach at half stick tilt or hold Z. The cart should stay upright. In VR, squeeze the handle between the bottles with your free grip. Lift the carrier and open your hand without swinging. It should land on the cart, not inside it. Take the handle again.
-- Turn east, swing along the corridor and release the grip. On desktop, click once to take the carrier, drag to aim and click again to throw. When the Listener hears the landing it should turn toward the bottles. Sneak west before your boots give you away.
+- Turn east, swing along the corridor and release the grip. On desktop, click once to take the carrier, drag to aim and click again to throw. The directions should stay clear of the flight. When the Listener hears the landing it should turn toward the bottles. Sneak west before your boots give you away.
 - Find HIDE on the cleaner’s cupboard. Pull the front handle toward you. A short pull should swing shut when you let go. Finish the pull and release. Check the west end through the side slats, turn to check the doorway and look back toward the cart. Raise the tablet to read the repair, then lower it. Push the inside bar away to return to the aisle. On desktop press E to enter and E again to leave.
 - Run `node tools/cleaning-cart.mjs` for the tip, pickup, drop, throw, pursuit and retry. Run `node tools/cover-doors.mjs` for the moving door, both grips and the view out, and `node tools/directions-check.mjs` for the routes around the cart.
 

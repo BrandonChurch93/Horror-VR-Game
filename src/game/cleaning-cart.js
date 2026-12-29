@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { finish, form } from './pressed-metal.js';
-import { animateKnock } from './knock.js';
+import { animateKnock, CART_TIP_STEPS } from './knock.js';
 import { buildSprayBottles } from './spray-bottles.js';
 
 // The passage faces +Z. The whole chassis, wheels and linen rack draw
@@ -124,7 +124,7 @@ export function buildCleaningCart(group, maker, shelf) {
   const x = maker.x, z = maker.z, half = (shelf.y1 - shelf.y0) / 2;
   let peak, pivot, slide;
   const motion = animateKnock({
-    duration: 34,
+    duration: CART_TIP_STEPS,
     pose(frame) {
       const t = frame / this.duration;
       const tilt = Math.PI / 2 * t * (.36 + .64 * t);
@@ -151,7 +151,7 @@ export function buildCleaningCart(group, maker, shelf) {
       motion.show(alpha);
       bottles.show(seconds);
       // Only the untouched load rides over the rim. Once lifted, it
-      // belongs to the hand/flight even while the cart is still moving.
+      // belongs to the hand or the throw.
       if (!maker.moved) bottles.load.position.set(x, peak, slide);
     },
     state: () => ({ at: mesh.position.toArray(), tilt: mesh.rotation.x, pivot, peak }),

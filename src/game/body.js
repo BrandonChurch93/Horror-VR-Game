@@ -2,6 +2,7 @@ import { BODY_DT, RULES_DT, BODY_PER_RULE } from '../core/time.js';
 import { overStand } from '../core/donation-stand.js';
 import { touchesStand } from '../core/guide-stand.js';
 import { onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
+import { CART_TIP_STEPS } from './knock.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, coverPrompt, fixWords } from './input.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
@@ -26,14 +27,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const order = { still: 0, sneak: 1, walk: 2, run: 3 };
   const stand = map.noise.find(m => m.code === 'N29');
   const cart = map.furn.find(f => f.room === 'corridor' && f.id === 'cart');
-  let tipped = false;
+  let cartSettles = 0;
   // The cart is already on the walking grid. Only its load needs a
   // landing surface. Once over, its back is the new shelf, extending
   // from the same rear edge by the original height into the aisle.
   function sprayFloor(x, z) {
     if (cart && x >= cart.x0 && x <= cart.x1 && z >= cart.y0 &&
-        z <= (tipped ? cart.y0 + cart.h : cart.y1))
-      return tipped ? cart.y1 - cart.y0 : cart.h;
+        z <= (cartSettles ? cart.y0 + cart.h : cart.y1))
+      return cartSettles ? cart.y1 - cart.y0 : cart.h;
     return onHallRunner(x, z) ? WOOL_HEIGHT : 0;
   }
   // The donation stand is low enough to see and throw over. It isn't
@@ -122,6 +123,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     x: 0, z: 0, px: 0, pz: 0, yaw: Math.PI, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0, crouch: false,
     holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false,
     held: null, offer: -1,
+    get loadMoving() { return flying.length > 0 || this.steps < cartSettles; },
   };
   let acc = null, useWas = false, hideFrom = null, hideT = 0, hideN = 0, flying = [];
   const freshAcc = () => ({ pace: 'still', sw: -1, hide: -1, leave: false, fix: -1, bumps: [], throws: [], lures: [] });
@@ -130,7 +132,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
       crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false, held: null, offer: -1,
       beam: null, beamFrom: null, hand: null });      // R500: the last night's hand light and hand are not this night's; the first step's own pose sets them, as it always did
-    tipped = false;
+    cartSettles = 0;
     for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = m.support?.(m.x, m.z) ?? 0; m.moved = false; m.broken = false; }
     acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; hideN = 0; flying = [];
   }
@@ -160,7 +162,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   }
   function nearestThrowable() {
     let best = null, bd = 1e9;
-    for (const m of makers) { if (!m.canThrow || m.broken || flying.some((f) => f.i === m.i)) continue; const d = Math.hypot(m.x - s.x, m.z - s.z); if (d <= m.take && d <= bd && (d < 0.4 || clearLine(s.x, s.z, m.x, m.z))) { bd = d; best = m; } }
+    for (const m of makers) {
+      if (!m.canThrow || m.broken || m.air) continue;
+      // Don't offer the resting position while the bottles are sliding
+      // over the rim. Both the controller and a click use this answer.
+      if (m === sprays && s.steps < cartSettles) continue;
+      const d = Math.hypot(m.x - s.x, m.z - s.z);
+      if (d <= m.take && d <= bd && (d < 0.4 || clearLine(s.x, s.z, m.x, m.z))) { bd = d; best = m; }
+    }
     return best;
   }
   let W = WORDS.keys;                          // the words of whatever fills the intent now (game.js sets them with the source)
@@ -218,6 +227,12 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     if (load) return `${W.grab}: throw ${of(load)}`;
     const t = nearestThrowable();
     if (t) {
+      // Clear the cart cue when looking down the aisle at a pursuer.
+      // Keep the physical grip and hints for loads on the floor usable.
+      if (t === sprays && t.y > 0) {
+        const [fx, fz] = fwd(), dx = t.x - s.x, dz = t.z - s.z;
+        if (dx * fx + dz * fz < 0.2 * Math.hypot(dx, dz)) return '';
+      }
       s.offer = t.i;
       if (t.code === 'N7') return `${W.grab}: take paint tins`;
       if (t.code === 'N12') return `${W.grab}: take spray bottles`;
@@ -251,8 +266,8 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
 
   // one body step. `i` is the intent, `night` the rules' night (read only here)
   function step(i, night) {
-    if (sprays && !tipped && night.nmDone[sprays.i]) {
-      tipped = true;
+    if (sprays && !cartSettles && night.nmDone[sprays.i]) {
+      cartSettles = s.steps + CART_TIP_STEPS;
       if (!sprays.moved) sprays.y = sprayFloor(sprays.x, sprays.z);
     }
     s.steps++; s.px = s.x; s.pz = s.z; s.peye = s.eye;

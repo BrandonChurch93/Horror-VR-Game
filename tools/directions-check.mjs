@@ -39,7 +39,7 @@ assert.match(dispatch(session, body, route(), 'Tab').text, /Burst pipe in Storag
 const message = () => dispatch(session, body, route(), 'X');
 const notice = () => message()?.text ?? '';
 assert.equal(message().repair, undefined);
-for (const [key, value] of [['tablet', true], ['phase', 'entering'], ['phase', 'exiting'], ['prompt', 'Grip to hide']]) {
+for (const [key, value] of [['tablet', true], ['phase', 'entering'], ['phase', 'exiting'], ['prompt', 'Grip to hide'], ['loadMoving', true]]) {
   const before = body[key];
   body[key] = value;
   assert.equal(notice(), '');

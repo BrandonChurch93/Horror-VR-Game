@@ -1,3 +1,6 @@
+// Both the sliding carrier and its pickup target settle on this step.
+export const CART_TIP_STEPS = 34;
+
 // A new cooldown stamp means the simulation accepted a noise. The
 // meshes consume that decision, never issue a second sound or hunt.
 // Advance once per body step and sample the same pose for both eyes.

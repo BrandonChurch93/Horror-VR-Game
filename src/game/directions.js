@@ -311,7 +311,9 @@ export function makeRouteReminder() {
 export function dispatch(session, b, directions, key, remind = false) {
   const { night, cfg } = session;
   const hidden = b.phase === 'hidden';
-  if (b.tablet || (!hidden && (b.phase !== 'free' || b.prompt))) return null;
+  // Let the guard follow a thrown or sliding load to the landing
+  // without the route flashing across it as the grip opens.
+  if (b.tablet || (!hidden && (b.phase !== 'free' || b.prompt || b.loadMoving))) return null;
   const latest = night.jobs.at(-1);
   if (!latest) return !hidden && night.t < 8 ? { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' } : null;
   const fixed = night.jobs.filter((j) => j.fixedAt >= 0);

@@ -58,6 +58,7 @@ function start() {
   eq([things.as(slot), things.drawn(slot), things.hand()], ['sprays', 'standing', null]);
   eq([sprays.canThrow, sprays.moved, sprays.broken, sprays.air], [true, false, false, false]);
   eq([home.tilt, home.pivot, home.peak], [0, 'wheel', 1]);
+  assert(!b.loadMoving);
   eq(home.at, [15.6, 0, 10.55]);
   eq(load.position.toArray(), [15.6, 1, 10.55]);
   near(sprays.tall, .359); near(sprays.gripHeight, .3);
@@ -75,6 +76,7 @@ move(14, 0, -1);
 let prev = step(1).tilt;
 assert(prev > 0);
 while (prev < Math.PI / 2) {
+  eq([b.loadMoving, b.offer, body.takeable(), b.prompt], [true, -1, -1, '']);
   const next = step(1);
   cart.show(.5, b.steps / hz);
   assert(cart.state().tilt > prev && cart.state().tilt < next.tilt);
@@ -83,6 +85,11 @@ while (prev < Math.PI / 2) {
   near(bounds(chassis).min.y, 0);
   prev = next.tilt;
 }
+eq([b.loadMoving, b.offer, body.takeable()], [false, slot, slot]);
+step(1, { turn: [-Math.PI / 2, 0] });
+eq([b.prompt, b.offer, body.takeable()], ['', -1, slot]);
+step(1, { turn: [Math.PI / 2, 0] });
+eq([b.offer, b.prompt], [slot, 'Click: take spray bottles']);
 const flat = step(hz);
 eq([flat.pivot, things.drawn(slot)], ['bumper', 'fallen']);
 const edge = bounds(chassis);
@@ -115,13 +122,13 @@ step(58 * hz - b.steps);
 step(1, { grab: true, want: b.offer });
 step(1, { turn: [-Math.PI / 2, 0] });
 step(1, { throw: true });
-assert(sprays.air && !things.hand());
+assert(sprays.air && b.loadMoving && !things.hand());
 const yaw = load.rotation.y;
 step(10);
 assert(sprays.air && load.rotation.y !== yaw);
 step(hz);
 eq(impacts.map(s => [s.what, s.kind]), [['landed', 'clatter'], ['landed', 'clatter']]);
-assert(!sprays.air && !sprays.broken && sprays.x > 20);
+assert(!sprays.air && !b.loadMoving && !sprays.broken && sprays.x > 20);
 eq([impacts[1].x, impacts[1].z], [+sprays.x.toFixed(2), +sprays.z.toFixed(2)]);
 near(bounds(load).min.y, 0);
 eq([cart.state().tilt, session.night.nmDone[slot]], [0, 0]);
