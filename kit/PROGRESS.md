@@ -1,4 +1,4 @@
-# Horror VR Game · Status 618 · Dec 29, 2026 MT
+# Horror VR Game · Status 619 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: in the private preview (`49aa557`), the [first alarm route](../FLOWS.md#follow-the-first-alarm-without-a-walkthrough) now accounts for the snap angle. When the next door falls between turns, follow “Forward left” or “Forward right” with the walking stick. Use the turning stick for “Turn”. The game does not steer for you.
+- MEASURED: Reset now tells you to turn or step closer before asking you to press. At the spray booth, the route stays up until the handle is within reach. A finger on Reset or a glove at the slide takes priority over where the guard stands.
+- MEASURED: two scripted Quest 3 runs on a managed Tesla T4 used 30° turns with the flashlight on the right and 45° turns with it on the left. Both started in Security on Night 1 (1912) and went through the Lobby, Great Hall and Service corridor to the Workshop. Both fixed the climate panel, checked the restored Great Hall feed and hid in the spray booth by 1:06 AM. At 2:20 the tablet showed the Armour hall motion sensor. At 2:21 both guards were back outside with “Forward left: Storage”. These runs ended there, not at dawn.
+- MEASURED: each run used 20 snap turns. The route values matched the scripted directions at 174 and 178 checks respectively. A nearby Listener warning can replace the cover text. All 28 sampled prompt panels fit both eyes, all 36 stereo pictures matched their hashes and the runs reported no errors. Pictures 2010–2013 show the compass, approach to Reset, repair and booth.
+- MEASURED: the hosted preview served `49aa557`. Desktop Play started Night 1 in Security. Tab opened and closed the Lobby feed. A restricted frame with a Quest browser identifier opened the same game in a separate tab without starting the night. No browser errors. All 136 packaged payloads matched the game commit. The local checks passed the word-only walks, 199 dial checks, 77 VR board checks and 96,828 position and repair pairs.
+
+### Earlier playable checks
+
 - MEASURED: the private preview (`2c563fa`) lets you [switch between smooth and snap turning](../FLOWS.md#pause-in-vr) without leaving a shift. With the flashlight in your right hand, tap A to pause, B to switch, then A to resume. With the light on the left, use X, Y, X. The guide shows the current speed or step size. The left stick still walks and runs. The preview keeps your choice until you reload or close the tab.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (`d503c86`), the Listener caught the guard at 12:36 AM after a pause in the chase. X retried Night 1 (1912). Switching to snap at 12:56 kept the 3.5 seconds left on the Workshop repair. It went green at 12:58. Switching back to smooth at 12:59 kept Camera 2 up. The guard hid in the spray booth, cleared the keypad at 2:35, hid in the sentry box and stopped the tap at 4:52.
 - MEASURED: the guard switched to snap again while crouched in the middle stall at 4:56. The doors opened at 6 AM with 3/3 fixed. Night 2 (1913) started in Security with snap still selected. Across the two flashlight layouts, seven pauses and five changes kept the guard, clock, hunters and repairs still in all 71 paused samples. Both eyes saw the whole guide. Audio suspended and resumed.
 - MEASURED: the first 30° snap cut off the camera button in both eyes. In the corrected opening (`2c563fa`, left flashlight), both buttons stayed in both eyes in all five turn captures. The right stick turned 30° once per push, not again on a hold. Smooth turning covered 90° in 60 simulation steps. The two title panels fit without scrolling at 1600 × 800 and 1280 × 720 (`0116dd6`). All 76 captures across the three T4 runs matched their hashes. No browser or XR errors. Pictures 2006–2009 show the launch screen, Workshop, corrected office turns and dawn.
 - MEASURED: the hosted preview served `2c563fa`. Desktop Play started Night 1 in Security and Tab raised and lowered the Lobby feed. With a Quest browser identifier, the restricted preview showed the new controls and opened the same game in a separate tab. Both stayed at the title. No browser errors. All 136 packaged payloads matched the game commit. All 77 local VR board checks passed, including a small glance and two snap turns with either flashlight hand.
-
-### Earlier playable checks
 
 - MEASURED: [pause in VR](../FLOWS.md#pause-in-vr) is in the private preview (`d391c69`). Tap A on the right flashlight controller, or X if the flashlight is on the left. The guide shows the clock, location, cover, objective, repair progress and controls for that hand. Tap again to resume. Centre the sticks and take a fresh grip before continuing.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4, the guard paused during a Listener chase at 12:34 AM. The Listener caught the guard at 12:36 after play resumed. X retried Night 1 (1912). Pausing over the Workshop panel showed 3.5 s left for the whole repair. On return, Reset alone had 1.5 s left. The dial turned green at 12:58.
@@ -258,7 +264,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: make the [first alarm route](../FLOWS.md#follow-the-first-alarm-without-a-walkthrough) easy to follow with snap turns. From Security, use the tablet and amber signs to reach the Workshop, get around the bench to Reset and take cover in the spray booth. Where a doorway or grip falls between turns, give the player a useful left-stick correction rather than alternating left and right. [Build order](08-BUILD-ORDER.md).
+Next: follow the [motion sensor alert](../FLOWS.md#play-the-default-night) from the spray booth through Storage and the Service corridor to Armour hall with snap turns. Make sure the guard can reach the first key when asked, hold 1, 5, 9 and Enter, and [get past the armour to the sentry box](../FLOWS.md#find-cover-on-the-run). Continue to the tap, middle stall and dawn. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
