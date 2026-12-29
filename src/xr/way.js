@@ -284,7 +284,7 @@ export function makeWay({ scene, game, lookOut }) {
       }
       return;
     }
-    if (c.mode === 'out' && c.i !== game.things?.sheetedTrolley?.i) {
+    if (c.mode === 'out' && !game.things?.physicalCover?.(c.i)) {
       // Keep the handle above the dark shell (997) but behind the tablet
       // case (997.25) throughout the lift and drop. Only the overlapping
       // pixels are hidden. The actual grip and exit travel never move.

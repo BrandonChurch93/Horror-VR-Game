@@ -110,10 +110,13 @@ export async function makeGame(o) {
     const tree = nav.hides.findIndex(h => h.code === 'H15');
     const trolley = body.hides.find(h => h.code === 'H9' && session.night.hideOpen[h.i]);
     const riser = body.hides.find(h => h.code === 'H10' && session.night.hideOpen[h.i]);
+    const van = body.hides.find(h => h.code === 'H2');
+    const dockCover = session.night.hideOpen[van.i] ? van : body.hides.find(h => h.code === 'H1' && session.night.hideOpen[h.i]);
     const listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser);
     warning = null;
     session.onStep((s, t, ses) => {
-      warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting);
+      const inLane = route.room === 'dock' && body.state.z >= van.piece.y1;
+      warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting, inLane ? dockCover : null);
       for (const fn of soundListeners) fn(s, t, ses);
     });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
@@ -399,6 +402,7 @@ export async function makeGame(o) {
       gallery: things.gallery?.state() ?? null,
       storage: things.storage?.state() ?? null,
       dock: things.dock?.state() ?? null,
+      deliveryVan: things.deliveryVan?.state() ?? null,
       dripBucket: things.dripBucket?.state() ?? null,
       looseGrate: things.looseGrate?.state() ?? null,
       // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]

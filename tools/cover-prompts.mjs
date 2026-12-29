@@ -21,6 +21,8 @@ const keeper = body.hides.find(h => h.code === 'H16');
 const tent = body.hides.find(h => h.code === 'H12');
 const shrine = body.hides.find(h => h.code === 'H18');
 const rail = body.hides.find(h => h.code === 'H21');
+const van = body.hides.find(h => h.code === 'H2');
+const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wish: false });
 const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
 const wired = sim.openNight(structuredClone(rules), null, 7, { tell: true, wish: false });
 const night = sim.openNight(structuredClone(rules), null, 1912, { tell: true, wish: false });
@@ -61,6 +63,16 @@ function turnAtExit(W, edge) {
   assert.equal(body.state.said, body.state.prompt + '.');
   body.step(blank, hung);
   assert.equal(body.state.prompt, coverPrompt(W, edge, rail, false, false));
+  assert.equal(boarded.hideOpen[van.i], 0);
+  assert.equal(boarded.hideOpen[body.hides.find(h => h.code === 'H1').i], 1);
+  assert(body.put(van.ex, van.ez, van.x, van.z));
+  body.step(blank, boarded);
+  assert.equal(body.state.prompt, 'Van boarded up. Try the loose crate past the jack');
+  body.step({ ...blank, use: true }, boarded);
+  assert.equal(body.state.phase, 'free');
+  assert.equal(body.state.said, body.state.prompt + '.');
+  body.step(blank, night);
+  assert.equal(body.state.prompt, coverPrompt(W, edge, van, false, false));
 }
 turnAtExit(WORDS.keys, null);
 assert.equal(coverPrompt(WORDS.keys, null, rail, false, false), 'E: hide in here (Cloakroom rail)');

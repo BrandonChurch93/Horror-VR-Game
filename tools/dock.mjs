@@ -2,7 +2,9 @@
 // objects across sessions, as on a retry after the Listener catches up.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { Box3 } from 'three';
+import { Box3, Raycaster, Scene, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { XR } from '../src/xr/numbers.js';
 import { engine } from './lib/dock-throw-replay.mjs';
 import { hz, per, world, nav, sim, map, rules, pathTo, program, look } from './lib/listener-walk.mjs';
 import { makeBody } from '../src/game/body.js';
@@ -17,6 +19,51 @@ const things = api.buildThings({ body,map,nav,rules,own,finished });
 const { dock } = things, b = body.state;
 const [jack,drum,crate] = ['N1','N2','N3'].map(code=>body.makers.find(m=>m.code===code));
 const rest = dock.state();
+// The player looks along the axle gap, then right into the lane.
+// Include the original room and tyres, not just the new trim.
+{
+  const h = body.hides.find(h => h.code === 'H2');
+  const { deliveryVan } = things;
+  const van = things.group.getObjectByName('H2 · delivery van');
+  assert(things.physicalCover(h.i) && !things.coverDoors.has(h.i));
+  const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(read('public/rooms/dock.glb')).buffer, '');
+  const eye = new Vector3(h.x,h.eye,h.z);
+  const way = api.makeWay({ scene:new Scene(), game:{ body, things }, lookOut: o => Math.atan2(o.x-o.lx, o.z-o.lz) });
+  scene.updateMatrixWorld(true);
+  van.updateWorldMatrix(true,true);
+  const meshes = [];
+  scene.traverseVisible(m => { if (m.isMesh) meshes.push(m); });
+  for (const seed of [1,9,1]) {
+    const s = openSession({ sim,nav,map,rules,body,seed,source:{read:()=>null} });
+    things.show(s,0);
+    const shut = seed === 9;
+    assert.deepEqual(deliveryVan.state(), { boarded:shut, detour:shut ? 'H1' : null });
+    const targets = [...meshes];
+    van.traverseVisible(m => { if (m.isMesh) targets.push(m); });
+    const hit = (x,z) => {
+      const to = new Vector3(x,h.eye,z).sub(eye);
+      return new Raycaster(eye,to.clone().normalize(),0,to.length()).intersectObjects(targets,false)[0];
+    };
+    for (const x of [2.75,3.8,4.75]) assert.equal(!!hit(x,h.ez),shut,'opening at '+x);
+    assert(!hit(6.5,h.z),'nose blocks the view along the dock');
+    assert(hit(5.55,6.05),'front tyre missing');
+    assert(hit(2.1,6.05),'back tyre missing');
+  }
+  const prior = XR.hands.light;
+  for (const light of ['left','right']) for (const inside of [false,true]) {
+    XR.hands.light = light;
+    way.hide();
+    const edge = way.edgeOf(h,inside?'out':'in');
+    assert.equal(edge.kind,'take');
+    const at = inside ? [4.15,.15,light==='left'?5.1:4.8] : [3.8,.5,6];
+    assert(new Vector3(...edge.rest).distanceTo(new Vector3(...at))<1e-6);
+    const b = inside ? { phase:'hidden', hidden:h.i } : { phase:'free', focus:{ kind:'hide',o:h,open:true } };
+    const squeeze = closed => way.step(b,{left:{grip:at}},{grab:true,closed,at});
+    assert(squeeze(true));
+    assert(!squeeze(false),'grip left down toggles twice');
+  }
+  XR.hands.light = prior;
+}
 assert.deepEqual([jack.canThrow,drum.canThrow,crate.canThrow,crate.gripHeight],[false,false,true,.3]);
 assert.equal(crate.support(8,9),.9);
 assert.equal(crate.support(10.3,9.5),.9);
@@ -125,4 +172,4 @@ for (const aim of [[11.3,10],[11.3,3]]) {
   assert(box.min.y>-.0001 && box.min.y<.01);
   assert(box.max.y>crate.y && box.max.y<crate.y+.04);
 }
-console.log('Dock: quiet contact, single knocks, moving jack and drum, bottle pickup, bench and floor impacts, falling glass and retry reset passed.');
+console.log('Dock: van openings, both grips, boards, quiet contact, jack and drum, bottle pickup, falling glass and retry reset passed.');

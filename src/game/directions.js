@@ -296,7 +296,7 @@ function toTrolley(b, cover, headset) {
 export function makeFirstWarning(arch, trolley, riser) {
   const shown = new Set();
   let current = '', until = -1, waited = false, runner = false, escape = null;
-  return (sounds, b, now, headset) => {
+  return (sounds, b, now, headset, dockCover = null) => {
     const tracks = sounds.find(s => s.what === 'music')?.near ?? [];
     const hunted = sounds.some(s => s.what === 'heartbeat' && s.hunted);
     const stings = sounds.filter(s => s.what === 'sting');
@@ -350,6 +350,14 @@ export function makeFirstWarning(arch, trolley, riser) {
     if (!current) return null;
     if (current === 'listener' || current === 'heard') waited = b.pace === 'still';
     if (now >= until) return waited ? { waiting: true } : null;
+    // After the bottle throw, backing up takes the guard straight
+    // toward the Listener. Point to this night's open cover only on
+    // the actual chase, not when the glass merely draws its attention.
+    if (current === 'heard' && dockCover) {
+      const turn = dockCover.code === 'H1' ? 'Loose crate by Storage'
+        : Math.abs(b.x - dockCover.ex) < 1.7 ? 'Hide between the wheels' : 'Sprint to the van';
+      return { text: 'The Listener heard you' + DISPATCH_BREAK + turn, hunter: true };
+    }
     if (escape?.thing === 'N14') return clearSpill(b, escape);
     if (escape) return toTrolley(b, escape, headset);
     if (runner) {

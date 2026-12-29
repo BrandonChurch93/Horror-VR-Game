@@ -31,6 +31,7 @@ import { buildPottery } from './antiquities.js';
 import { buildGallery } from './gallery.js';
 import { buildStorage } from './storage.js';
 import { buildDock } from './dock.js';
+import { buildDeliveryVan } from './delivery-van.js';
 import { buildDripBucket } from './drip-bucket.js';
 import { buildLooseGrate } from './loose-grate.js';
 import { buildSheetedTrolley } from './sheeted-trolley.js';
@@ -328,7 +329,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   buildRunner(group);
   const tree = finished.has('hall') ? buildHollowTree(group, wood, body.hides.find(h => h.code === 'H15')) : null;
   const sheetedTrolley = finished.has('corridor') ? buildSheetedTrolley(group, body.hides.find(h => h.code === 'H9')) : null;
-  const physicalCover = i => tree?.i === i || sheetedTrolley?.i === i || coverDoors.has(i);
+  const deliveryVan = finished.has('dock') ? buildDeliveryVan(group, body.hides.find(h => h.code === 'H2'), oak) : null;
+  const physicalCover = i => tree?.i === i || sheetedTrolley?.i === i || deliveryVan?.i === i || coverDoors.has(i);
 
   // Both control schemes see the same sign. The boards, cloth and
   // availability of a grip are still properties of the night itself.
@@ -337,16 +339,18 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     const dx = h.x - h.ex, dz = h.z - h.ez, d = Math.hypot(dx, dz) || 1;
     const frame = frameAt(h.ex + (dx / d) * Math.min(0.5, d * 0.5), 0, h.ez + (dz / d) * Math.min(0.5, d * 0.5), Math.atan2(dx, dz));
     const tall = h.posture === 'lie' ? 0.45 : h.posture === 'crouch' ? 0.9 : 1.9, shut = [];
-    const door = coverDoors.get(i);
-    const sign = signAt(i, h, frame, tree?.i === i ? 2.10 : sheetedTrolley?.i === i ? 1.30 : door?.crown);
-    for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([door?.takeDown ? 2.33 : 1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
-    for (const sx of [-0.4, 0.4]) shut.push({ k: B.add([0.06, tall, 0.06], '#7a5a36', 0.06), at: [sx, tall / 2, 0], rz: 0 });
+    const door = deliveryVan?.i === i ? deliveryVan : coverDoors.get(i);
+    const sign = signAt(i, h, frame, tree?.i === i ? 2.10 : sheetedTrolley?.i === i ? 1.30 : door?.crown, door?.signWidth);
+    if (!door?.block) {
+      for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([door?.takeDown ? 2.33 : 1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
+      for (const sx of [-0.4, 0.4]) shut.push({ k: B.add([0.06, tall, 0.06], '#7a5a36', 0.06), at: [sx, tall / 2, 0], rz: 0 });
+    }
     const worn = dress[i] ? dress[i].list.map((q) => ({ k: B.add(q.size, q.color, 0), at: q.at })) : [];     // R161: there on the nights the spot is open
     const set = (isOpen, inside = false) => {
       sign(isOpen, inside);
       door?.takeDown?.(!isOpen);
       door?.block?.(!isOpen);
-      for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen && !door?.block });
+      for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen });
       for (const p of worn) B.place(p.k, ...p.at, { frame: dress[i].frame, shown: isOpen });
     };
     set(true);
@@ -1101,7 +1105,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // covers() (R396, for tests): the covering of each hiding spot that has one of the night's own, as the mesh has it now:
   // [{ code, cover, pieces: how many boxes it is made of, drawn: where each of them is drawn now ([x, y, z]; none on a shut night) }]
   const coversNow = () => body.hides.flatMap((h, i) => (h.cover ? [{ code: h.code, cover: h.cover, pieces: hides[i].worn.length, drawn: hides[i].worn.map((p) => B.drawnAt(p.k)).filter(Boolean) }] : []));
-  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, cleaningCart, stackedChairs, staffChair, pottery, gallery, storage, dock, dripBucket, looseGrate,
+  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, cleaningCart, stackedChairs, staffChair, pottery, gallery, storage, dock, deliveryVan, dripBucket, looseGrate,
     sheetedTrolley, coverDoors, physicalCover, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     poseAmp: amp.pose,
     cameras: () => cams.map((c) => (left.by.has(c.code)

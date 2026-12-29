@@ -60,12 +60,12 @@ export function buildCoverSigns(group, count) {
   }));
   mesh.name = 'Hiding place signs';
   group.add(mesh);
-  return (i, spot, frame, crown = null) => {
+  return (i, spot, frame, crown = null, width = null) => {
     const first = 4 * i;
-    // Low cover is on the van sill or trolley, not at standing height.
-    // The two lockers have narrower leaves than the cupboards and stalls.
+    // Match the backing on the van's sliding door. The two lockers
+    // have narrower leaves than the cupboards and stalls.
     const y = crown ?? (spot.posture === 'lie' ? 0.75 : spot.posture === 'crouch' ? 1.15 : 1.52);
-    const w = spot.code === 'H22' || spot.code === 'H6' ? 0.23 : 0.29, h = w * H / W;
+    const w = width ? width / 2 : spot.code === 'H22' || spot.code === 'H6' ? 0.23 : 0.29, h = w * H / W;
     // Local +z points into cover: the right edge seen from the aisle is -x.
     const corners = [[w, -h], [-w, -h], [-w, h], [w, h]];
     corners.forEach(([x, dy], j) => {

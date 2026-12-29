@@ -176,7 +176,8 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   function say(text, about = '') { s.said = text; s.saidAbout = about; s.saidUntil = s.steps + 150; }
   // H22 is available every night. Use identical words on approach and
   // on an attempted entry so the screen can suppress a duplicate notice.
-  const shutLine = h => h.code === 'H21' ? 'Coat rail empty. Try the Security office locker' : `${h.name}: ${h.shut}`;
+  const shutLine = h => h.code === 'H21' ? 'Coat rail empty. Try the Security office locker'
+    : h.code === 'H2' ? 'Van boarded up. Try the loose crate past the jack' : `${h.name}: ${h.shut}`;
 
   // the thing in front of the hand: near enough, in view, and with a clear line to its point of the walking grid (what the rules ask for)
   let held = -1, keeping = false;              // the fault the use key holds (its index in jobs), or -1; keeping: the intent keeps a hold (see the top)

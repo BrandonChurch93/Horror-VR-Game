@@ -281,6 +281,14 @@ assert.equal(route().bearing, undefined);
     assert.match(turn(chase, approach, 67.75, vr).text, /heard you.*Run left onto the red carpet/);
     const along = { ...approach, x: 27, z: 28.4, yaw: Math.PI / 2, pace: 'run' };
     const pursuit = [...warning, hunted];
+    const dockAlarm = makeFirstWarning(), lane = { ...along, x: 9.95, z: 8.05 };
+    const van = floor.hides.find(h => h.code === 'H2'), loose = floor.hides.find(h => h.code === 'H1');
+    assert.doesNotMatch(dockAlarm(warning, lane, 55.25, vr, van).text, /Sprint/);
+    assert.match(dockAlarm(chase, lane, 55.5, vr, van).text, /heard you.*Sprint to the van/);
+    const grip = { ...lane, x: 4.2, z: 6.6 };
+    assert.match(dockAlarm(pursuit, grip, 57, vr, van).text, /between the wheels/);
+    assert.equal(dockAlarm(pursuit, { ...grip, prompt: 'Grip' }, 57.5, vr, van), null);
+    assert.match(makeFirstWarning()(chase, lane, 55.5, vr, loose).text, /Loose crate by Storage/);
     const behind = { awake: true, x: 30, z: 28.5 };
     // On the way through the arch we first brush the light switch,
     // then the trolley. Neither should consume the directions to H15.

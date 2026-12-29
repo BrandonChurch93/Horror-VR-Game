@@ -241,7 +241,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   // The van offers a squeeze, not a door pull. Turn down to the sill
   // while crouching and check both the offer and the blocked version.
   for (const [about, message] of [['H2', 'Left grip: squeeze to hide (Under the delivery van)'],
-    ['H2 shut', 'Under the delivery van: boarded up underneath']]) {
+    ['H2 shut', 'Van boarded up. Try the loose crate past the jack']]) {
     const turn = Array.from({ length: 13 }, (_, i) => {
       const u = i / 12;
       return view([3.802, 1.7 - .63 * u, 6.451], (1 - u) * Math.PI / 2,
