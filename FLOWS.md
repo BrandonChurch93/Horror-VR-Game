@@ -111,6 +111,14 @@
 - At HIDE, grip the handle under the painted face and pull toward you. The lid should follow your hand. Release inside and look toward the clay pots as the Statue passes. The roof should clear its face in both eyes. Push the inside grip to leave. On desktop, use E to hide, Tab to check the cameras and E again to leave after lowering the tablet.
 - Checks: `node tools/antiquities.mjs` for the pottery, `node tools/cover-doors.mjs` for the lid and sightlines, and `node tools/directions-check.mjs` for both cover routes.
 
+## Escape from the gallery window
+- Start: add `?seed=9` to the local game address. Clear the Armour hall keypad and the Staff room phone. Check the window alert from the Staff locker, push out and follow the signs to Paintings.
+- On a separate pass, approach the portrait easel and then the brass posts at half stick tilt or with Z held. Each should stay upright. Back away, then brush each one at a walk. The portrait should fall face up. Both cords should drop as the posts tip across the plinth. Each display makes one crash. A nearby Listener should investigate the part of the rope you hit. You cannot walk through the base.
+- At the banging window, squeeze the upright pull and swing the pane shut. Let go, grip the latch, turn your wrist counterclockwise and hold until LATCHED. On desktop, hold E. The last alarm should clear.
+- Turn right from the window and take the narrow aisle between the bench and the wall. Try sprinting to the burgundy curtain. The Listener can catch you even after you have started to slide inside. Retry the same night and sneak along the same aisle instead.
+- Turn left at HIDE. Grip the handle and slide it along the arrow. Both edges should part with your hand. Release inside and watch for the Statue through the opening. Raise the tablet, check for three repairs, then lower it. Slide the inside grip to leave or stay until dawn. On desktop use E, Tab, Tab and E. On nights marked CLOSED the curtain should be gone, not hanging over the boards.
+- Checks: `node tools/gallery.mjs` covers the paintings, falls, noise targets and reset. `node tools/cover-doors.mjs` checks the curtain and both grips. `node tools/directions-check.mjs` checks the approach to the window.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.

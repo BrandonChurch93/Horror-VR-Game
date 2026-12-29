@@ -79,9 +79,17 @@ export function buildGalleryCurtain(group, metal, h) {
   for (const key of ['position','normal']) g.morphAttributes[key] = poses.map(p => p.attributes[key]);
   const velvet = new T.Mesh(g, new T.MeshStandardMaterial({
     vertexColors: true, side: T.DoubleSide, roughness: .89, metalness: .04,
+    emissive: 0xffffff, emissiveIntensity: .047,
   }));
   velvet.name = 'Drawings alcove · embroidered velvet';
   velvet.castShadow = velvet.receiveShadow = true;
+  // Keep a little colour in the folds with the beam off. The seam and
+  // thread are vertex colours, not a texture like the other cloth covers.
+  velvet.material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;');
+  };
+  velvet.material.customProgramCacheKey = () => 'gallery velvet';
   floorLit(velvet.material);
   root.add(velvet);
   const slide = trackedSlide(root, h, velvet, half, 2.357);

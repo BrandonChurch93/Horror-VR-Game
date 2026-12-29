@@ -386,13 +386,14 @@ export function installXR(o) {
       if (ph === 'night' && gb.state.phase === 'hidden' && hidWas === 'entering' && gb.hides[gb.state.hidden] && XR.hide.turn && live.stage?.hide?.turn !== false) body.face(hide.lookOut(gb.hides[gb.state.hidden]));
       if (hiding || lifted || sat) cut = 1; else cut = Math.max(0, cut - dt / XR.dark.cut);
       // R653: an interrupted cloakroom slide no longer needs to mask the turn.
-      const railIn = gb.state.phase === 'entering' && gb.hides[gb.state.hidden]?.code === 'H21';
+      const entering = gb.state.phase === 'entering' ? gb.hides[gb.state.hidden]?.code : null;
+      const railIn = entering === 'H21';
       if ((hiding && !railIn) || lifted || sat) cutOther = 1; else cutOther = Math.max(0, cutOther - dt / XR.dark.cut);
       if (ph === 'caught' && railIn) cut = Math.min(cut, cutOther);
-      // R658: a Listener catch freezes the guard partway through H4. No
-      // turn follows. Release only the sheets' unfinished entry fade, never
-      // the body's darkness, another cut or the final black of the catch.
-      const sheetsIn = gb.state.phase === 'entering' && gb.hides[gb.state.hidden]?.code === 'H4';
+      // The Listener can stop the guard halfway through the Storage sheets
+      // or the gallery velvet. There's no turn to mask after contact. Keep
+      // the entry itself black, as well as any unrelated height or seat cut.
+      const sheetsIn = entering === 'H4' || entering === 'H19';
       if ((hiding && !sheetsIn) || lifted || sat) cutWithoutSheets = 1;
       else cutWithoutSheets = Math.max(0, cutWithoutSheets - dt / XR.dark.cut);
       if (ph === 'caught' && sheetsIn && G.caught()?.who === 'listener') cut = Math.min(cut, cutWithoutSheets);
