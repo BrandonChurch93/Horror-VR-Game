@@ -1,4 +1,4 @@
-# Horror VR Game · Status 589 · Dec 28, 2026 MT
+# Horror VR Game · Status 590 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,17 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private preview served `7f9eb49`. Desktop play started in Security and dragging turned the camera without browser errors. In the [Workshop](../FLOWS.md#distract-the-listener-in-the-workshop) on a managed T4, sneaking kept the red tool trolley quiet. Walking into it tipped it with one clang. Two clicks picked up and threw the paint tins. E opened the spray booth, Tab showed the cameras from cover and E let the guard back out.
+- MEASURED: in scripted Quest 3 emulation on that package, the trolley clang at 12:46 AM brought the Listener through the Service corridor door. It caught the guard at 12:47. X restarted Night 1 (1912) at midnight with the trolley upright. On the retry the guard crept past, dropped the tins, gripped them again and threw them through the doorway. The Listener searched by the landing instead of hunting the guard.
+- MEASURED: the guard fixed the climate panel by 12:56, slid the spray booth strips apart at 1:05 and read the Armour hall alert from hiding at 2:22. Sliding back out at 2:23 restored directions through Storage. The guard cleared the keypad by 2:47, hid in the sentry box at 2:51, stopped the tap by 5:37 and checked 3/3 from the middle stall at 5:40. The 6 AM win led to Night 2 (1913) in Security.
+- MEASURED: pickup and throw instructions now sit above the load when crouching. The booth arrow matches the slide for both hand settings. The corrected T4 run returned 92 stereo and 17 desktop pictures with no reported errors. All 60 sampled prompt panels fit both eyes. The 26 VR board checks passed, as did the Workshop, cover doors, grip prompts and tablet checks. Directions covered 96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security. This was not a physical headset test.
+
+### Earlier playable checks
+
 - MEASURED: the private preview served `552ed9e`. Play on desktop started Night 1 in Security with no game-page errors. In the [Restrooms](../FLOWS.md#cross-the-restrooms-quietly), the compass gives the brass pedal and dryer sensor room. On a managed T4, Z kept both quiet. At a walk, the bin tipped with one clang and stayed down. The dryer ran at 16 seconds, ignored an early return and ran again at 22.5 seconds.
 - MEASURED: in scripted Quest 3 emulation on the T4, the bin went over while the Listener was still asleep. Starting the dryer at 12:36 AM sent it through the Lobby door. It caught the guard at 12:37. X retried Night 1 (1912) at midnight with an upright bin, closed shutters and no alarms. Half stick tilt left both fixtures quiet and the Listener on patrol.
 - MEASURED: on that retry, the guard fixed the Workshop climate panel by 1:01 AM and the Armour hall keypad by 2:52, hid in the sentry box at 2:56, stopped the tap by 4:57 and checked 3/3 from the middle stall at 5:00. The 6 AM win led to Night 2 (1913) in Security on a fresh trigger pull.
 - MEASURED: the first warning covered the shutters. “The Listener is near” and “The Listener heard you” now sit above the dryer in both eyes and clear before the close approach. The corrected run returned 71 stereo and 14 desktop pictures with no errors. All 41 sampled prompt panels fit both eyes. All 22 board checks passed, along with the Restrooms, guide rack, cover door and grip prompt checks. Directions covered 96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security. This was not a physical headset test.
-
-### Earlier playable checks
 
 - MEASURED: the [Lobby guide rack](../FLOWS.md#pass-the-lobby-guide-rack) replaces the generic tray beside the cloakroom. The compass routes around it. In desktop play on a managed T4 (`eda5490`), sneaking brushed the map without a sound. Walking into it tipped the rack at 12:06 AM. The guard walked past the fallen rack with just one clatter recorded. The extended hosted keyboard walk timed out, so this collision result is from the GPU run.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 with the private package `8879046`, the rack fell at 12:34 AM. The Listener started hunting on that clatter and caught the guard at 12:35. X retried Night 1 (seed 1912) in Security at midnight with an upright rack, empty hands and no active alarms. At half stick the map flexed 6.67 mm and sprang back. The Listener stayed on patrol and the guard reached the Great Hall at 12:43.
@@ -89,7 +94,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: give the guard a way to draw the Listener away from the first repair. Put the [tool trolley](../tools/lib/castor-object.mjs) and [throwable paint tins](../tools/lib/tins-object.mjs) in the Workshop. Make it clear which can be thrown and which can be knocked over. Keep the path to the climate panel and spray booth clear. [Build order](08-BUILD-ORDER.md).
+Next: make the [spray bottles](../tools/lib/caddy-object.mjs) on the Service corridor cleaning cart easy to spot and take. The guard should be able to throw them to distract the Listener, or slip past without tipping the cart on the way to a repair. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
