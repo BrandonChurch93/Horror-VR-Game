@@ -552,7 +552,9 @@ export const XR = {
     // per metre to the wall. Leave the opening clear even in the safety fade.
     sill: {
       H1: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
-      H12: { gap: 0.01, aspect: 12, height: 0.069, least: 0.04, inside: 0.965, holdEnd: true },
+      // Looking up the aisle at an angle can clip the far end. Let the
+      // line fit the lens without sliding its near end across the grip.
+      H12: { gap: 0.01, aspect: 12, height: 0.069, least: 0.032, inside: 0.965, holdEnd: true },
       H13: { gap: 0.045, aspect: 12, height: 0.069, least: 0.04, inside: 0.965, holdEnd: true },
       H14: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
       H16: { gap: 0.0025, aspect: 12, height: 0.075, least: 0.044, inside: 0.992 },

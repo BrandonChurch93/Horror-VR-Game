@@ -356,7 +356,7 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16']) {
   const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
   const shape = XR.words.sill[code], sill = shape ? { shape, eyes: { whole } } : null;
   const slide = code === 'H12' || code === 'H13';
-  const poses = code === 'H12' ? [[0,0], [-23,8], [11,5], [0,3], [42,-9], [-15,-22], [0,-40], [0,-42]]
+  const poses = code === 'H12' ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42]]
     : code === 'H16' ? [[0,0], [9,4], [24,5], [39,6], [-18,5], [-41,2], [0,-30], [0,-38]]
     : code === 'H14' ? [[0,0], [-37,6], [-21,8], [-14,7], [0,6], [19,4], [36,6], [0,-38]]
     : code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40],
