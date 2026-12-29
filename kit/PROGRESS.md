@@ -1,4 +1,4 @@
-# Horror VR Game · Status 609 · Dec 29, 2026 MT
+# Horror VR Game · Status 610 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the [Security wall panel](../FLOWS.md#find-the-tablet-after-the-hint-fades) beside the Sculpture court door shows Tab on desktop, X with the flashlight on the right or A with it on the left. After the first Workshop alarm, its amber arrow points back to the Lobby. The desk, wall and tablet use the same active job. The panel stays in the room when the guard turns.
+- MEASURED: in scripted Quest 3 emulation on a managed T4 (`b6fe2cf`, default seed 1912), the climate alarm sounded at 12:25 AM. The Listener caught the guard at 12:36. On X retry the guard stopped, let it pass, fixed the climate panel by 12:58 and the Armour hall keypad by 2:36, then hid in the sentry box. The guard read the tap alarm there, stopped the water by 5:22, hid in the middle stall and reached 6 AM with 3/3. Night 2 (1913) began in Security.
+- MEASURED: on T4 desktop (`91ff782`), the first drag cleared the mouse tip. After lowering the tablet at the alarm, the turn read “Behind you: Lobby”, “Right: Lobby”, then “Ahead: Lobby”. A separate T4 controller run (`1666ddf`) kept Great Hall, Workshop and Climate panel visible past three light switches. Stopping at the Workshop brought back “Left trigger: light on”. Walking restored the directions. The Listener warning still appeared. The test ended with the climate repair done and Camera 2 back at 12:59 AM, not at dawn.
+- MEASURED: all 104 T4 captures matched their hashes. The 11 sampled prompts on the doorway run fit both eyes. The direction check passed 96,828 position and repair pairs, 12 routes from Security, 34 entrances and both sides of 23 doors. The shared tablet, desk and wall checks passed. Pictures 1974–1977 show the opening, turns, catch and retry.
+- MEASURED: a fresh desktop visit to the [private preview](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) served `1666ddf`. Play started default Night 1 in Security and Tab showed Camera 1, Lobby, at midnight with no alarms. All 136 local preview payloads matched the game commit.
+
+### Earlier playable checks
+
 - MEASURED: at the [Loading dock van](../FLOWS.md#throw-the-bottle-crate-and-hide-under-the-van), green chevrons point to the low grip between the wheels. Squeeze once to hide and again to leave, or use E on desktop. When boards block the gap, a red CLOSED sign and an arrow point to the loose crate past the pallet jack. The VR instructions leave both the arrow and the grip clear.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 (`7ccb040`, seed 1), the bottles broke at 12:27 AM. The Listener caught the guard walking to the van at 12:29. X restarted that night. Sprinting after the crash got the guard under the van in time to watch the Listener search. The guard checked Camera 9 from cover at 12:36 and walked away by 12:38.
 - MEASURED: on a separate T4 night (`7ccb040`, seed 9), the guard fixed the hoist by 12:31 AM. The boards refused entry at 12:33. The guard hid in the loose crate by 12:38, watched the Lamplighter pass at 2:29, locked the Antiquities case by 3:01 and disconnected the PA by 4:32. The doors opened at 6 AM with 3/3 fixed. Night 2 (seed 10) started in Security.
 - MEASURED: T4 desktop play showed Camera 9 from both hiding places. The first run recorded 120 stereo and 22 desktop pictures. A second T4 run on `db18f52` checked 17 stereo views of the revised text, including both grips, the search, Camera 9, exit and detour. All captures matched their hashes, all sampled prompts fit both eyes and neither T4 run recorded an error. All 71 VR text checks passed. Pictures 1970–1973 show both routes.
 - MEASURED: the [private preview](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) served `db18f52` with Camera 9 on the tablet at midnight in Security on default Night 1 (seed 1912). A reload during the update returned 502; a fresh visit worked. All 136 local preview payloads matched the committed game.
-
-### Earlier playable checks
 
 - MEASURED: the [Lobby coats](../FLOWS.md#hide-in-the-lobby-coats) now slide along a brass rail. At the green HIDE sign, slide the grip 20 cm to the right. From inside, slide 15 cm toward your free hand to leave. On desktop use E both ways. A red CLOSED sign and a bare rail mean no cover. The prompt points to the Security office locker.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 (`5520a29`, seed 1180), the Listener caught the guard entering at 12:22 AM. X restarted the same night. On the [quieter approach](../tools/lib/slip-route.mjs), the guard watched the Listener search at 12:23 with the flashlight off and return to patrol by 12:30, then left the coats at 12:31. The exit words now sit below the Listener’s face in both eyes during the close pass. All 69 VR text checks passed.
@@ -205,7 +211,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: help a first-time guard who missed the [opening camera hint](../src/game/directions.js) on the [default night](../README.md#the-default-night). Once it fades, the guard faces the Sculpture court and the tablet label is off to the right. Make the tablet control easy to find in the room with either flashlight hand or keyboard, without adding a persistent overlay. Follow the first Workshop alarm through the haze to the repair. [Build order](08-BUILD-ORDER.md).
+Next: on the [default night](../README.md#the-default-night), help a guard who checks the restored cameras after the first repair still find the [Workshop spray booth](../FLOWS.md#distract-the-listener-in-the-workshop). The brief cover direction can expire while the tablet is up. Give the guard a useful turn after lowering it without covering a threat or pointing at a closed booth. Follow the next alarm from cover to the Armour hall keypad. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
