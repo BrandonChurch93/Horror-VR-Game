@@ -193,22 +193,34 @@ assert.equal(route().bearing, undefined);
     assert.equal(say('X'), '');
     b.tablet = false; b.prompt = 'Grip';
     assert.equal(say('X'), '');
-    b.prompt = ''; b.yaw -= r.cover.bearing;
+    b.prompt = '';
+    if (repair === 'J6') {
+      // No compass accompanies green cover text. The walk from the keys
+      // using only those words and the real grip is in cover-prompts.mjs.
+      b.yaw = 0;
+      assert.equal(d().cover.turn, 'Step right');
+      b.x = 1.45;
+      assert.equal(d().cover.turn, 'Straight ahead');
+      b.z = 16.95;
+      assert.equal(d().cover.turn, 'Walk forward');
+      b.z = 15.35;
+      assert.equal(d().cover.turn, 'Step left');
+      b.x = .95;
+      assert.equal(d().cover.turn, 'Walk forward');
+      continue;
+    }
+    b.yaw -= r.cover.bearing;
     assert.equal(d().cover.turn, 'Straight ahead');
     b.yaw = 0;
-    if (repair === 'J6') {
-      assert.equal(d().cover.turn, 'Step right');
-      assert.equal(directions({ ...b, x: 1.5 }, n).cover.turn, 'Straight ahead');
-    }
     let steps = 0;
     while (Math.hypot(spot.ex - b.x, spot.ez - b.z) > 0.44) {
       const c = d().cover;
       assert.equal(c.code, spot.code);
       const angle = arrowAngle(c.bearing);
-      const stride = repair === 'J6' ? .08 : rules.player.run * 4 * BODY_DT;
+      const stride = rules.player.run * 4 * BODY_DT;
       const x = b.x + stride * Math.sin(angle), z = b.z - stride * Math.cos(angle);
       assert(++steps < 200 && floor.walkable(b.x, b.z, x, z), 'Blocked on the way to ' + spot.name);
-      if (repair !== 'J6') clearOfNoise(x, z);
+      clearOfNoise(x, z);
       b.x = x; b.z = z;
       n.t += stride / rules.player.run;
     }

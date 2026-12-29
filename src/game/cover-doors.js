@@ -203,9 +203,17 @@ function handle(s, inside, y) {
     grip.barrel(s.rim, 0, sign * 0.102, 0, 0.021, 0.015, true);
     grip.barrel(s.patina, 0, sign * 0.116, 0, 0.018, 0.009, true);
   }
-  finish(plate, name + ' sockets', null, true);
+  const sockets = finish(plate, name + ' sockets', null, true);
   const link = finish(stays, name + ' stays', null, true);
   const bar = finish(grip, name + ' grip', null, true);
+  if (s === watch && !inside) {
+    // Pale brass at the centre of the door, visible before the headset
+    // replaces the bar with its moving grip. The sockets stay on the leaf.
+    place.mark = open => {
+      bar.material.emissive.setHex(open ? 0x948465 : 0x130f09);
+      sockets.material.emissive.setHex(open ? 0x6a4e2f : 0x130f09);
+    };
+  }
   const target = new THREE.Vector3();
   function place(pivot, side, open, point) {
     if (root.parent !== pivot) pivot.add(root);
@@ -323,6 +331,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   }
   set(0);
   return { code: h.code, i: h.i, show, follow, crown: shrine ? 2.025 : court ? 2.185 : crate ? 2.013 : cabinet ? 2.095 : lattice ? 2.265 : box ? 1.991 : isLocker ? 1.96 : 2.006,
+    mark: pull.mark,
     block: lockable ? locked => { bank.bolt.visible = locked; if (locked) set(0); } : undefined,
     state: () => ({ opening, inside: inner, outside: outer, ...(lockable ? { locked: bank.bolt.visible } : {}) }) };
 }

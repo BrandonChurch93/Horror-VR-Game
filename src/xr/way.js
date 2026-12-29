@@ -263,7 +263,8 @@ export function makeWay({ scene, game, lookOut }) {
     }
     if (!c || (b.phase !== 'free' && b.phase !== 'hidden')) return;
     shown = c;
-    const color = !c.open ? BLOCKED : c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : GREY;
+    const idle = c.code === 'H11' && c.mode === 'in' ? 0xffe6ad : GREY;
+    const color = !c.open ? BLOCKED : c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : idle;
     const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
     const door = game.things?.coverDoors?.get(c.i);
@@ -332,6 +333,12 @@ export function makeWay({ scene, game, lookOut }) {
     const mode = inside ? 'out' : 'in';
     const c = cur?.code === h.code && cur.mode === mode ? cur : null;
     if (c?.open && was && near && !c.held && !c.spent) return 'retry';
+    // The floor marker can be in focus a full stride before the bar.
+    // Leave the directions up until the guard or the actual glove arrives.
+    if (!inside && h.code === 'H11' && gb.state?.focus?.o === h && !(c && (near || c.held || c.spent))) {
+      const [x, , z] = c ? at(c) : edgeOf(h, mode).rest;
+      if (Math.hypot(gb.state.x - x, gb.state.z - z) > W.sentryPrompt) return 'approach';
+    }
     const kind = kindOf(h);
     if (kind === 'shut') return inside ? 'push' : 'pull';
     if (kind === 'take') return 'take';

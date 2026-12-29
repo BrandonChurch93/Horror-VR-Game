@@ -443,6 +443,14 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   } else if (code === 'H11') {
     assert(!blocked(0.71, -1, 0.78), 'Listener hidden in lower corner');
     assert(blocked(1.4, -1, 0.78), 'missing return above lower corner');
+    const fittings = ['grip', 'sockets'].map(name => group.getObjectByName('Sentry box · pull ' + name));
+    door.mark(false);
+    const shut = fittings.map(m => m.material.emissive.getHex());
+    door.mark(true);
+    assert(fittings.every((m,i) => m.material.emissive.getHex() > shut[i]));
+    door.mark(false);
+    assert.deepEqual(fittings.map(m => m.material.emissive.getHex()), shut);
+    door.mark(true);
   } else if (staff) {
     for (const dx of [-.032, .032]) {
       const eye = new Vector3(h.x + dx, h.eye, h.z);

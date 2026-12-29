@@ -244,6 +244,7 @@ export const atEdgeOf = (source) => {
 export function coverPrompt(W, edge, h, inside, full) {
   const byHand = h && edge?.(h.code);
   const action = byHand && edge.hint?.(h, inside);
+  if (action === 'approach') return '';
   if (!action) {
     const key = byHand ? AT_EDGE(W, h.kind, inside, full) : W.use;
     return inside ? key + ': get out' : key + ': hide in here (' + h.name + ')';

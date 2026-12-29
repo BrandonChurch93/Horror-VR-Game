@@ -250,6 +250,17 @@ export function makeDirections(nav, sim, body) {
         const ahead = Math.min(2.5, Math.hypot(dx, dz));
         if (!body.walkable(x, z, x - sin * ahead, z - cos * ahead)) hint = 'Step ' + side;
       }
+      // The last suit overlaps the turn to the sentry box. Slow down
+      // facing the door and don't ask for a sidestep through its plinth.
+      if (cover.code === 'H11' && cos > .97 && Math.abs(x - cover.x) < 1.7 &&
+          z - cover.z < 2.5 && z > cover.z - .35) {
+        if (Math.abs(x - cover.x) > .27 && body.walkable(x, z, cover.x, z) &&
+            body.walkable(cover.x, z, cover.x, cover.z)) {
+          hint = x > cover.x ? 'Step left' : 'Step right';
+        } else if (z > cover.z && body.walkable(x, z, x, cover.z)) {
+          hint = 'Walk forward';
+        }
+      }
       return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
     }
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];

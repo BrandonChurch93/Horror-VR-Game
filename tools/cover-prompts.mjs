@@ -6,6 +6,8 @@ import { Scene } from 'three';
 import { engine } from './lib/dock-throw-replay.mjs';
 import { map, rules, nav, world, sim, blank } from './lib/listener-walk.mjs';
 import { makeBody } from '../src/game/body.js';
+import { BODY_DT } from '../src/core/time.js';
+import { makeDirections, dispatch, DISPATCH_BREAK } from '../src/game/directions.js';
 import { atEdgeOf, wordsOf, coverPrompt, WORDS } from '../src/game/input.js';
 import { makeSource, makeInput } from '../src/xr/input.js';
 import { XR } from '../src/xr/numbers.js';
@@ -26,6 +28,53 @@ const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wis
 const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
 const wired = sim.openNight(structuredClone(rules), null, 7, { tell: true, wish: false });
 const night = sim.openNight(structuredClone(rules), null, 1912, { tell: true, wish: false });
+// Start at the finished keypad. The next input must come from words a
+// guard can read, not a map position, target bearing or distance to cover.
+function followSentry(W, key) {
+  const n = { ...night, jobs: [{ code: 'J6', brokeAt: 10, fixedAt: 30 }], t: 31.25 };
+  const directions = makeDirections(nav, sim, body);
+  const b = body.state, seen = new Set();
+  const walk = (steps, input = {}) => {
+    for (let i = 0; i < steps; i++) {
+      way.step(b, null, { grab: false });
+      body.step({ ...blank, flashlight: false, ...input }, n);
+      n.t += BODY_DT;
+    }
+  };
+  body.start();
+  body.words(W, null, edge);
+  way.hide();
+  assert(body.put(.95, 23.35, 0, 23.35));
+  walk(1);
+  for (let i = 0; !b.prompt && i < 32; i++) {
+    const notice = dispatch({ night: n, cfg: rules }, b, directions(b, n), key);
+    const [name, move] = (notice?.text ?? '').split(DISPATCH_BREAK);
+    assert.equal(name, 'Cover: Sentry box');
+    seen.add(move);
+    switch (move) {
+      case 'Turn right': case 'Bear right': walk(20, { turn: [-Math.PI / 120, 0] }); break;
+      case 'Step right': walk(15, { move: [1, 0] }); break;
+      case 'Straight ahead': walk(12, { move: [0, 1], pace: 'run' }); break;
+      case 'Walk forward': walk(12, { move: [0, 1] }); break;
+      case 'Step left': walk(15, { move: [-1, 0] }); break;
+      default: assert.fail('Unexpected turn: ' + move);
+    }
+  }
+  assert.deepEqual([...seen], ['Turn right', 'Bear right', 'Step right', 'Straight ahead', 'Walk forward', 'Step left']);
+  assert.equal(b.prompt, W.grab + ': pull to hide (Sentry box)');
+  assert.equal(b.focus.o, sentry);
+  const [x,,z] = way.edgeOf(sentry, 'in').rest;
+  assert(Math.hypot(x - b.x, z - b.z) <= .65, 'asked for the pull too soon');
+  assert.equal(dispatch({ night: n, cfg: rules }, b, directions(b, n), key), null);
+  // A tracked hand that actually reaches the bar wins over the feet.
+  assert(body.put(x, z + .85, x, z));
+  walk(1);
+  assert.equal(b.focus.o, sentry);
+  assert.equal(b.prompt, '');
+  const grip = way.edgeOf(sentry, 'in').rest;
+  way.step(b, { left: { grip } }, { grab: false });
+  assert.equal(coverPrompt(W, edge, sentry, false, true), W.use + ': pull to hide (Sentry box)');
+}
 function turnAtExit(W, edge) {
   body.start();
   body.words(W, null, edge);
@@ -85,6 +134,7 @@ assert.equal(coverPrompt(WORDS.keys, null, shrine, true, false), 'E: get out');
 for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
+  followSentry(W, light === 'right' ? 'X' : 'A');
   turnAtExit(W, edge);
   assert.equal(coverPrompt(W, edge, rail, false, false), W.grab + ': slide right to hide (Cloakroom rail)');
   assert.equal(coverPrompt(W, edge, rail, true, false), W.grab + ': slide ' + hand + ' to get out');
@@ -123,4 +173,4 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), idle);
   }
 }
-console.log('Cover prompts: keyboard, both hand settings, turn away and back, closed cover, slide directions, missed squeeze and fresh grip in and out passed.');
+console.log('Cover prompts: keyboard, both hand settings, word-only run from the keypad, early reach, closed cover, slide directions and regrip in and out passed.');

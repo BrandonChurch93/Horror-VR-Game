@@ -348,6 +348,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     const worn = dress[i] ? dress[i].list.map((q) => ({ k: B.add(q.size, q.color, 0), at: q.at })) : [];     // R161: there on the nights the spot is open
     const set = (isOpen, inside = false) => {
       sign(isOpen, inside);
+      door?.mark?.(isOpen);
       door?.takeDown?.(!isOpen);
       door?.block?.(!isOpen);
       for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen });

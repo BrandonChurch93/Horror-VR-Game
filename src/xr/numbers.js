@@ -429,6 +429,7 @@ export const XR = {
                        // the side away from the hand that uses, as the stand-in's does); further off, it reaches from the place
                        // toward the line, over the opening
     grip: 0.14,        // m, in space: the hand this near the edge when it closes takes it
+    sentryPrompt: .65, // m across the floor to the pull, not the floor marker. A tracked hand can still take it sooner.
     pull: 0.2,         // m: how far the edge is pulled toward the body (shut) or drawn to the side (soft) for the game's one `use`
     hold: 0.3,         // m, in space: a hand further than this from the edge's way has let go
     back: 0.4,         // s: an edge let go before the end falls shut again in this time
