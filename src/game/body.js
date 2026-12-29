@@ -1,7 +1,8 @@
 import { BODY_DT, RULES_DT, BODY_PER_RULE } from '../core/time.js';
 import { overStand } from '../core/donation-stand.js';
 import { touchesStand } from '../core/guide-stand.js';
-import { onPotteryStand, brushDistance } from '../core/pottery-stands.js';
+import { onPotteryStand } from '../core/pottery-stands.js';
+import { brushDistance, touchesEasel, ropeContact } from '../core/display-contact.js';
 import { onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { CART_TIP_STEPS } from './knock.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, coverPrompt, fixWords } from './input.js';
@@ -113,11 +114,13 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   });
 
   const guides = makers.find(m => m.code === 'N28');
+  const easel = makers.find(m => m.code === 'N24');
   const tools = makers.find(m => m.code === 'N6');
   const sprays = makers.find(m => m.code === 'N12');
   // Slide along an upright piece on a quiet pass. Once it has tipped
   // away, the guard can step over the empty patch without another hit.
   function uprightAt(x, z, night) {
+    if (easel && !night.nmDone[easel.i] && touchesEasel(x - easel.x, z - easel.z, R)) return easel;
     if (guides && !night.nmDone[guides.i] && touchesStand(x - guides.x, z - guides.z, R)) return guides;
     if (tools?.touches && !night.nmDone[tools.i] && tools.touches(x, z, R)) return tools;
     return null;
@@ -405,10 +408,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     if (s.pace === 'walk' || s.pace === 'run') for (const m of makers) {
       // The rack, bin, bucket, chairs and both carts stay down. Don't
       // send the Listener back to an empty patch after the cooldown.
-      if (night.nmDone[m.i] && (m === guides || m === sprays || m === tools ||
+      if (night.nmDone[m.i] && (m === guides || m === sprays || m === tools || m === easel || m.code === 'N25' ||
           m.code === 'N9' || m.code === 'N13' || m.code === 'N14' || m.code === 'N33')) continue;
       if (m.kind === 'lure' || m.moved || m.broken || night.nmDone[m.i] > night.t || acc.bumps.includes(m.i)) continue;
-      if (brushDistance(m, s.x, s.z) <= m.knock) { acc.bumps.push(m.i); if (m.kind === 'shatter') m.broken = true; }
+      if (brushDistance(m, s.x, s.z) <= m.knock) {
+        acc.bumps.push(m.i);
+        if (m.kind === 'shatter') m.broken = true;
+        if (m.code === 'N25') acc.ropeX = ropeContact(s.x, m.x);
+      }
     }
     s.prompt = promptFor(night);
   }
@@ -417,6 +424,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   function human() {
     const [fx, fz] = fwd(), a = acc; acc = freshAcc();
     const h = { x: s.x, y: s.z, fx, fy: fz, pace: a.pace, flash: s.torch, tablet: s.tablet, hide: a.hide, leave: a.leave, fix: a.fix, sw: a.sw, bumps: a.bumps, throws: a.throws, lures: a.lures };
+    if (a.ropeX !== undefined) h.ropeX = a.ropeX;
     if (s.beam) {
       // a flashlight held in a hand: the rules are told the way it really points, its rise, the height it is held at, and how tall each creature is
       const b = s.beam, g = Math.hypot(b[0], b[2]), level = g > 1e-3;

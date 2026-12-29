@@ -96,7 +96,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
       else if (e.type === 'lightout') out.push({ what: e.by === 'hand' ? 'light off' : 'breaker pops', room: e.room });
       else if (e.type === 'click') out.push({ what: 'dead switch', room: e.room, why: e.why });
       else if (e.type === 'snuff') out.push({ what: 'light put out', room: e.room, who: 'lamp' });
-      else if (e.type === 'bump') { const m = noiseAt[e.what]; out.push({ what: 'knocked', thing: m.code, kind: m.kind, name: m.name, x: m.x, z: m.y }); }
+      else if (e.type === 'bump') { const m = noiseAt[e.what]; out.push({ what: 'knocked', thing: m.code, kind: m.kind, name: m.name, x: e.x ?? m.x, z: m.y }); }
       else if (e.type === 'thrown') { const m = noiseAt[e.what]; out.push({ what: 'landed', thing: m.code, kind: m.kind, name: m.name, x: e.x, z: e.y }); }
       else if (e.type === 'lure') { const m = noiseAt[e.what]; out.push({ what: 'lure starts', thing: m.code, name: m.name, seconds: e.secs, x: m.x, z: m.y }); }
       else if (e.type === 'bang') out.push({ what: 'fire door bangs', door: e.door, x: doorAt[e.door].x, z: doorAt[e.door].y });

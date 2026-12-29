@@ -6,6 +6,7 @@ import { buildSprayBooth } from './spray-booth.js';
 import { buildBoilerGap } from './boiler-gap.js';
 import { buildCleanersCupboard } from './cleaners-cupboard.js';
 import { buildSarcophagus } from './sarcophagus.js';
+import { buildGalleryCurtain } from './gallery-curtain.js';
 
 // Replace the solid skin only in the two room meshes we know. Keep the
 // roof, adjoining partitions, head rail, and all their baked lighting.
@@ -221,6 +222,7 @@ const smooth = (k) => THREE.MathUtils.smoothstep(k, 0, 1);
 const full = Math.PI * 0.49;
 
 export function buildCoverDoor(group, mesh, h, oak = null) {
+  if (h?.code === 'H19') return buildGalleryCurtain(group, mesh, h);
   if (h?.code === 'H17') return buildSarcophagus(group, mesh, h);
   if (h?.code === 'H5') return buildSprayBooth(group, mesh, h);
   if (h?.code === 'H7') return buildBoilerGap(group, mesh, h);

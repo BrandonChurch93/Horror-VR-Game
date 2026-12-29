@@ -274,7 +274,7 @@ async function boot() {
   };
   // Independent downloads begin together. Only play modes need pathfinding;
   // room lighting and reflection passes below still run in their original order.
-  const [floor, rooms, roomAir, rulesWorld, models, firstLight] = await Promise.all([
+  const [floor, rooms, roomAir, rulesWorld, models, firstLight, portrait] = await Promise.all([
     fetch(freeUrl).then((r) => r.arrayBuffer()),
     loadRooms(finished, base, { res, plain: params.get('surfaces') === '0', look: LOOK, baked,
       aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : firstTier === 'quest' ? 4 : 8) }),
@@ -282,6 +282,8 @@ async function boot() {
     capture || mode === 'autopilot' ? null : loadRulesWorld(navUrl, sightUrl),
     mine ? fetchPropFiles(mine, base, draw) : null,
     capture || mode === 'autopilot' ? null : new THREE.TextureLoader().loadAsync(base + 'firstlight.jpg').catch(() => null),
+    capture || mode === 'autopilot' || !finished.paintings ? null :
+      new THREE.TextureLoader().loadAsync(base + 'rooms/keeper.jpg').catch(() => null),
   ]);
   const free = new Uint8Array(floor);
   built = rooms;
@@ -339,7 +341,7 @@ async function boot() {
   // (?mode=bot&bot=careless|average|careful&nights=N&speed=K: K body steps to a picture, for a night that is over sooner).
   const bot = mode === 'bot' ? (params.get('bot') ?? 'average') : null;
   const game = await makeGame({
-    scene, camera, renderer, canvas, map: MAP, rules: RULES, free, rulesWorld, firstLight, seed, project: SHOW.project.name, commit: app.info().commit,
+    scene, camera, renderer, canvas, map: MAP, rules: RULES, free, rulesWorld, firstLight, portrait, seed, project: SHOW.project.name, commit: app.info().commit,
     rooms: ROOMS, finished: Object.keys(finished),              // what the finished rooms draw of the night's things themselves (src/game/own.js)
     settings: tierName !== 'film',                              // R308: the player's own settings are never read on the Film setting
     bot, tune: params.get('tune') === '1' ? true : params.get('tune') === '0' ? false : undefined, nights: Number(params.get('nights')) || 1,

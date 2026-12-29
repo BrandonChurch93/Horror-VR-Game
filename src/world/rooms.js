@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import { surfacesFor, fetchSurfaces, shapeSurfaces } from './materials.js';
 import { airLit } from './air.js';
+import { takeCanvases } from './gallery-hang.js';
 import { floorLit, ownStandIns } from '../core/play.js';
 import MAP from '../../data/map.json';
 
@@ -197,10 +198,11 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
     for (const id of ids) out.push(plain ? {} : await surfacesFor(id, { base, res, aniso, look, room: index[id] }));
     return out;
   };
-  const [files, surfaces, lights] = await Promise.all([
+  const [files, surfaces, lights, studies] = await Promise.all([
     Promise.all(ids.map((id) => loader.loadAsync(base + index[id].file))),
     inTurn(),
     Promise.all(ids.map((id) => (baked && index[id].light ? new EXRLoader().loadAsync(base + index[id].light.one) : null))),
+    index.paintings && !plain ? new THREE.TextureLoader().loadAsync(base + 'rooms/studies.jpg').catch(() => null) : null,
   ]);
   // The rooms' pieces that the game shows and leaves out are known by their meshes' names in the room's file,
   // <room>_<shape>__<part> (so a new file of a room is drawn right before its new record is folded). Their materials
@@ -256,6 +258,23 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
         if (!PIECES.has(key)) PIECES.set(key, []);
         PIECES.get(key).push(m);
         continue;
+      }
+      if (studies && src.name === 'paintings_plaster') {
+        const canvases = takeCanvases(geo);
+        if (canvases) {
+          studies.colorSpace = THREE.SRGBColorSpace;
+          studies.anisotropy = aniso;
+          const oils = new THREE.MeshStandardMaterial({ map: studies, roughness: .71 });
+          if (light) bakedLight(oils, light, look);
+          floorLit(oils, { under: !!light });
+          ownStandIns(oils, rects, { windows: !(index[id].outside_windows > 0) });
+          const pictures = new THREE.Mesh(canvases, oils);
+          pictures.name = 'paintings_oils';
+          pictures.userData = { part: 'oils', flag: 'plaster' };
+          pictures.castShadow = pictures.receiveShadow = true;
+          pictures.matrixAutoUpdate = false;
+          room.add(pictures);
+        }
       }
       const m = new THREE.Mesh(geo, surfaces[i][part] ?? materialFor(part, sky));
       if (light && geo.getAttribute('uv1') && m.material.isMeshStandardMaterial) {

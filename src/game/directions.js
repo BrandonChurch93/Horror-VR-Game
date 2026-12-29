@@ -1,6 +1,6 @@
 import { makeWalker } from './walk.js';
 import { HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
-import { POT_OFFSETS } from '../core/pottery-stands.js';
+import { displayOffsets } from '../core/display-contact.js';
 
 // The guard and the camera being watched can be in different rooms.
 // Read only faults that have already sounded, in the same order as the tablet.
@@ -117,13 +117,13 @@ export function makeDirections(nav, sim, body) {
   // Give the loose grate and noisy props a wide berth. Use their home
   // positions, never a thrown carrier or moving hand. Leave room behind
   // the bottles for the deeper shelf.
-  const hazards = body.makers.filter(m => ['N6', 'N7', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N21', 'N22', 'N23', 'N28', 'N32', 'N33'].includes(m.code)).flatMap(m => {
+  const hazards = body.makers.filter(m => ['N6', 'N7', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N21', 'N22', 'N23', 'N24', 'N25', 'N28', 'N32', 'N33'].includes(m.code)).flatMap(m => {
     const at = nav.noise[m.i], inset = m.code === 'N21' ? TROLLEY_INSET : 0;
-    return (m.code === 'N23' ? POT_OFFSETS : [0]).map(offset => ({
+    return displayOffsets(m.code).map(offset => ({
       m, cx: at.x + offset, cz: at.y + inset, radius: m.knock + inset + nav.res,
     }));
   });
-  const low = hazards.filter(({ m }) => ['N11', 'N22', 'N23'].includes(m.code));
+  const low = hazards.filter(({ m }) => ['N11', 'N22', 'N23', 'N24', 'N25'].includes(m.code));
   function pastHazards(x, z, tx, tz) {
     const dx = tx - x, dz = tz - z;
     for (const { cx, cz, radius } of hazards) {
@@ -198,17 +198,20 @@ export function makeDirections(nav, sim, body) {
     // The compass steers around the paint, but a player cutting across
     // the room may not see it below eye level. Check the actual stride
     // when strafing or backing up, and the view when standing still.
-    if ((here.id === 'plant' || here.id === 'antiq') && b.phase === 'free' && !b.crouch && b.pace !== 'sneak') {
+    if ((here.id === 'plant' || here.id === 'antiq' || here.id === 'paintings') && b.phase === 'free' && !b.crouch && b.pace !== 'sneak') {
       const stride = Math.hypot(x - b.px, z - b.pz);
       const fx = stride > 1e-4 ? (x - b.px) / stride : -Math.sin(b.yaw);
       const fz = stride > 1e-4 ? (z - b.pz) / stride : -Math.cos(b.yaw);
       for (const { m, cx, cz } of low) {
-        if (m.broken || night.nmDone?.[m.i] > night.t) continue;
+        if (m.broken || night.nmDone?.[m.i] > (m.code === 'N11' ? night.t : 0)) continue;
         const dx = cx - x, dz = cz - z;
         const ahead = dx * fx + dz * fz, across = dz * fx - dx * fz;
         if (ahead <= 0 || ahead > 3.6 || Math.abs(across) >= m.knock) continue;
         if (m.code === 'N11') at.grateAhead = true;
-        else if (body.clearLine(x, z, cx, cz)) at.potteryAhead = m.code;
+        else if (body.clearLine(x, z, cx, cz)) {
+          if (m.code === 'N24' || m.code === 'N25') at.galleryAhead = m.code;
+          else at.potteryAhead = m.code;
+        }
       }
     }
     if (!aim) return at;
@@ -401,9 +404,10 @@ export function dispatch(session, b, directions, key, remind = false) {
   // Let the guard follow a thrown or sliding load to the landing
   // without the route flashing across it as the grip opens.
   if (b.tablet || (!hidden && (b.phase !== 'free' || b.prompt || b.loadMoving))) return null;
-  if (!hidden && (directions.grateAhead || directions.potteryAhead)) {
+  if (!hidden && (directions.grateAhead || directions.potteryAhead || directions.galleryAhead)) {
     const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';
-    const what = directions.grateAhead ? 'Loose grate' : directions.potteryAhead === 'N22' ? 'Amphora' : 'Clay pots';
+    const what = directions.grateAhead ? 'Loose grate' :
+      ({ N22: 'Amphora', N23: 'Clay pots', N24: 'Easel', N25: 'Rope posts' })[directions.potteryAhead ?? directions.galleryAhead];
     return { text: what + ' ahead' + DISPATCH_BREAK + action };
   }
   const latest = night.jobs.at(-1);

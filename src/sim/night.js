@@ -1,4 +1,5 @@
 import { onHallRunner } from '../core/hall-runner.js';
+import { ropeContact } from '../core/display-contact.js';
 
 /* Horror VR Game: the night rules. The Round 15 simulator with a physical player for the browser and Node.
    `npm run balance -- --original` plays the same nights through the frozen Round 15 file and through this one and compares every result.
@@ -367,7 +368,12 @@ function createSim(W) {
       j.prog += dt;
       if (j.prog >= j.secs) { j.fixedAt = st.t; M.jobsFixed++; M.fixDelay.push(st.t - j.brokeAt); P.fixing = -1; P.wantFix = -1; refreshFaults(); log('fixed', { job: j.code }); }
     }
-    function knock(m) { ev.push({ node: m.node, r: cfg.noise[m.reach], loud: true, byPlayer: true, hide: -1 }); M.bumps++; log('bump', { what: m.code }); }
+    function knock(m, x) {
+      const node = x === undefined ? m.node : nodeNear(x, m.y, m.node);
+      ev.push({ node, r: cfg.noise[m.reach], loud: true, byPlayer: true, hide: -1 });
+      M.bumps++;
+      log('bump', x === undefined ? { what: m.code } : { what: m.code, x });
+    }
     function bang(d) { fireDone[d.i] = st.t + 3; ev.push({ node: d.node, r: cfg.noise.fireDoor, loud: true, byPlayer: true, hide: -1 }); log('bang', { door: d.code }); }
     function playerStep() {
       P.moved = false;
@@ -473,7 +479,17 @@ function createSim(W) {
         else lightOn(r, s.node);
       }
       // knocked over, thrown, set going
-      if (h.bumps) for (const mi of h.bumps) { const m = noises[mi]; if (!m || m.kind === 'lure' || nmDone[mi] > st.t || (!scripted && Math.hypot(m.x - h.x, m.y - h.y) > cfg.hand.reach)) continue; nmDone[mi] = st.t + (m.kind === 'shatter' ? 1e9 : 6); knock(m); }
+      if (h.bumps) for (const mi of h.bumps) {
+        const m = noises[mi];
+        if (!m || m.kind === 'lure' || nmDone[mi] > st.t) continue;
+        // A fast pass at the far post can be over three metres from the
+        // map pin by this tick. The hunter and the spatial cue follow the
+        // same first contact, not the player's feet a quarter second later.
+        const x = m.code === 'N25' && Number.isFinite(h.ropeX) ? ropeContact(h.ropeX, m.x) : undefined;
+        if (!scripted && Math.hypot((x ?? m.x) - h.x, m.y - h.y) > cfg.hand.reach) continue;
+        nmDone[mi] = st.t + (m.kind === 'shatter' ? 1e9 : 6);
+        knock(m, x);
+      }
       landed(h.throws);
       if (h.lures) for (const mi of h.lures) { const m = noises[mi]; if (!m || m.kind !== 'lure' || st.t < lureRest[mi] || Math.hypot(m.x - h.x, m.y - h.y) > cfg.hand.reach) continue;
         const secs = cfg.hand.lure[m.code]; lureUntil[mi] = st.t + secs; lureRest[mi] = st.t + secs + cfg.hand.lureRest;

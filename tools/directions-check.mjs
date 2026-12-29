@@ -5,7 +5,7 @@ import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, di
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { BODY_DT } from '../src/core/time.js';
-import { brushDistance } from '../src/core/pottery-stands.js';
+import { brushDistance } from '../src/core/display-contact.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
 import { makePaths } from '../src/sim/paths.js';
 
@@ -23,8 +23,9 @@ const corridor = floor.makers.filter(m => ['N12', 'N13', 'N14'].includes(m.code)
 const grate = floor.makers.find(m => m.code === 'N11');
 const staff = floor.makers.filter(m => m.code === 'N9' || m.code === 'N10');
 const pottery = floor.makers.filter(m => ['N22','N23'].includes(m.code));
-const hazards = [...restrooms, ...workshop, ...corridor, grate, ...staff, ...pottery];
-assert.equal(hazards.length, 12);
+const gallery = floor.makers.filter(m => ['N24','N25'].includes(m.code));
+const hazards = [...restrooms, ...workshop, ...corridor, grate, ...staff, ...pottery, ...gallery];
+assert.equal(hazards.length, 14);
 function clearOfNoise(x, z) {
   for (const m of hazards) {
     assert(brushDistance(m, x, z) > m.knock + nav.res, 'directions brush ' + m.name);

@@ -66,9 +66,10 @@ export async function makeGame(o) {
     office: scene.getObjectByName('office_metal')?.geometry,
     staff: scene.getObjectByName('staff_metal')?.geometry,
     antiq: scene.getObjectByName('antiq_metal')?.geometry,
+    paintings: scene.getObjectByName('paintings_metal')?.geometry,
     workshop: scene.getObjectByName('workshop_metal')?.geometry,
   };
-  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, lightHand: () => lightOf(filler), firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
+  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, lightHand: () => lightOf(filler), firstLight: o.firstLight, portrait: o.portrait, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
   const directions = makeDirections(nav, sim, body), signs = buildDoorSigns(map, nav);
   const desk = buildShiftDesk(scene.getObjectByName('office_glow'), live);
@@ -115,6 +116,7 @@ export async function makeGame(o) {
     things.stackedChairs?.reset();
     things.staffChair?.reset();
     things.pottery?.reset();
+    things.gallery?.reset();
     things.dripBucket?.reset();
     things.looseGrate?.reset();
     T = 0; end = null; shownOffer = -1; show('night');
@@ -187,6 +189,7 @@ export async function makeGame(o) {
       things.stackedChairs?.step(session.night.nmDone);
       things.staffChair?.step(session.night.nmDone);
       things.pottery?.step(body.state.steps);
+      things.gallery?.step(session.night.nmDone);
       things.dripBucket?.step(session.night.nmDone);
       things.looseGrate?.step(session.night.nmDone);
       at = [0, 1, 2].map((i) => standing(session.creature(i, 1), i));
@@ -379,6 +382,7 @@ export async function makeGame(o) {
       stackedChairs: things.stackedChairs?.state() ?? null,
       staffChair: things.staffChair?.state() ?? null,
       pottery: things.pottery?.state() ?? null,
+      gallery: things.gallery?.state() ?? null,
       dripBucket: things.dripBucket?.state() ?? null,
       looseGrate: things.looseGrate?.state() ?? null,
       // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]

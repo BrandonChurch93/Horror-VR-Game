@@ -28,6 +28,7 @@ import { buildCleaningCart } from './cleaning-cart.js';
 import { buildStackedChairs } from './stacked-chairs.js';
 import { buildStaffChair } from './staff-chair.js';
 import { buildPottery } from './antiquities.js';
+import { buildGallery } from './gallery.js';
 import { buildDripBucket } from './drip-bucket.js';
 import { buildLooseGrate } from './loose-grate.js';
 import { buildSheetedTrolley } from './sheeted-trolley.js';
@@ -51,6 +52,7 @@ import { buildCoverDoor } from './cover-doors.js';
 //   'stack' the bound stack of lecture chairs and its swinging warning plate;
 //   'bucket' the steel pail under the leaking pipe;
 //   'staffChair' the pulled-out chair at the staff table;
+//   'gallery' the portrait easel and the brass rope posts;
 //   'tools' the Workshop trolley, tipped from its castors onto its buffers;
 //   'chair' a rolling chair that swivels instead of toppling like the generic clatter tray;
 //   'guides' a literature rack with a yielding map shelf that tips onto its east side;
@@ -107,7 +109,7 @@ function boxes(count, name, shadows) {
 }
 const frameAt = (x, y, z, ry = 0, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0)), new THREE.Vector3(1, 1, 1));
 
-export function buildThings({ map, nav, rules, body, oak = null, wood = null, coverMeshes = {}, lightHand = () => 'right', firstLight = null, own = null, finished: drawn = [] }) {
+export function buildThings({ map, nav, rules, body, oak = null, wood = null, coverMeshes = {}, lightHand = () => 'right', firstLight = null, portrait = null, own = null, finished: drawn = [] }) {
   const finished = new Set(drawn);
   const group = new THREE.Group(); group.name = 'night things';
   const st = rules.stage, roomOf = Object.fromEntries(map.rooms.map((r) => [r.id, r]));
@@ -151,7 +153,14 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     }
     return { frame: frameAt(h.x, 0, h.z, ry), list };
   };
-  const dress = body.hides.map(dressOf);
+  const coverDoors = new Map();
+  for (const [room, code, shell = room] of [['workshop', 'H5'], ['plant', 'H7'], ['corridor', 'H8'], ['corridor', 'H10', 'riser'],
+    ['armour', 'H11'], ['office', 'H22'], ['staff', 'H6'], ['rest', 'H23'], ['antiq', 'H17'], ['paintings', 'H19']]) {
+    if (!finished.has(room)) continue;
+    const door = buildCoverDoor(group, coverMeshes[shell], body.hides.find(h => h.code === code), oak);
+    if (door) coverDoors.set(door.i, door);
+  }
+  const dress = body.hides.map(h => coverDoors.has(h.i) ? null : dressOf(h));
 
   // C2 looks down both aisles from above the Lobby arch. Its south-wall
   // rail ends on the existing bracket in the Great Hall's baked mesh.
@@ -312,13 +321,6 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   buildRunner(group);
   const tree = finished.has('hall') ? buildHollowTree(group, wood, body.hides.find(h => h.code === 'H15')) : null;
   const sheetedTrolley = finished.has('corridor') ? buildSheetedTrolley(group, body.hides.find(h => h.code === 'H9')) : null;
-  const coverDoors = new Map();
-  for (const [room, code, shell = room] of [['workshop', 'H5'], ['plant', 'H7'], ['corridor', 'H8'], ['corridor', 'H10', 'riser'],
-    ['armour', 'H11'], ['office', 'H22'], ['staff', 'H6'], ['rest', 'H23'], ['antiq', 'H17']]) {
-    if (!finished.has(room)) continue;
-    const door = buildCoverDoor(group, coverMeshes[shell], body.hides.find(h => h.code === code), oak);
-    if (door) coverDoors.set(door.i, door);
-  }
   const physicalCover = i => tree?.i === i || sheetedTrolley?.i === i || coverDoors.has(i);
 
   // Both control schemes see the same sign. The boards, cloth and
@@ -330,11 +332,12 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     const tall = h.posture === 'lie' ? 0.45 : h.posture === 'crouch' ? 0.9 : 1.9, shut = [];
     const door = coverDoors.get(i);
     const sign = signAt(i, h, frame, tree?.i === i ? 2.10 : sheetedTrolley?.i === i ? 1.30 : door?.crown);
-    for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
+    for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([door?.takeDown ? 2.33 : 1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
     for (const sx of [-0.4, 0.4]) shut.push({ k: B.add([0.06, tall, 0.06], '#7a5a36', 0.06), at: [sx, tall / 2, 0], rz: 0 });
     const worn = dress[i] ? dress[i].list.map((q) => ({ k: B.add(q.size, q.color, 0), at: q.at })) : [];     // R161: there on the nights the spot is open
     const set = (isOpen, inside = false) => {
       sign(isOpen, inside);
+      door?.takeDown?.(!isOpen);
       door?.block?.(!isOpen);
       for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen && !door?.block });
       for (const p of worn) B.place(p.k, ...p.at, { frame: dress[i].frame, shown: isOpen });
@@ -438,6 +441,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const dining = body.makers.find(m => m.code === 'N9');
   const staffChair = finished.has('staff') && dining ? buildStaffChair(group, dining) : null;
   const pottery = finished.has('antiq') ? buildPottery(group, body.makers, map) : null;
+  const gallery = finished.has('paintings') ? buildGallery(group, coverMeshes.paintings, body.makers, portrait) : null;
   const bucket = body.makers.find(m => m.code === 'N14');
   const dripBucket = finished.has('corridor') && bucket ? buildDripBucket(group, bucket) : null;
   const grate = body.makers.find(m => m.code === 'N11');
@@ -454,6 +458,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     if (stackedChairs && m === chairs) size[1] = stackedChairs.tall;
     if (staffChair && m === dining) size[1] = staffChair.tall;
     if (pottery?.byCode[m.code]) size[1] = pottery.byCode[m.code].tall;
+    if (gallery?.byCode[m.code]) size[1] = gallery.byCode[m.code].tall;
     if (dripBucket && m === bucket) size[1] = dripBucket.tall;
     if (m === seat) size[1] = chair.tall;
     if (m === brochures) size[1] = guideRack.tall;
@@ -485,6 +490,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     if (stackedChairs && v.code === chairs.code) return 'stack';
     if (staffChair && v.code === dining.code) return 'staffChair';
     if (pottery?.byCode[v.code]) return 'pottery';
+    if (gallery?.byCode[v.code]) return 'gallery';
     if (dripBucket && v.code === bucket.code) return 'bucket';
     if (chair && v.code === seat.code) return 'chair';
     if (guideRack && v.code === brochures.code) return 'guides';
@@ -735,7 +741,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       return;
     }
     if (v.as === 'chair' || v.as === 'guides' || v.as === 'bin' || v.as === 'tools' || v.as === 'stack' ||
-        v.as === 'staffChair' || v.as === 'bucket') {
+        v.as === 'staffChair' || v.as === 'bucket' || v.as === 'gallery') {
       showCopy(v.code, false);
       if (v.as === 'chair') v.drawn = 'standing';
       return;
@@ -1031,6 +1037,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     stackedChairs?.show(alpha);
     staffChair?.show(alpha);
     pottery?.show(b.steps + (alpha ?? 0));
+    gallery?.show(alpha);
     dripBucket?.show(alpha, seconds);
     looseGrate?.show(alpha);
     chair?.show(alpha);
@@ -1068,7 +1075,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // covers() (R396, for tests): the covering of each hiding spot that has one of the night's own, as the mesh has it now:
   // [{ code, cover, pieces: how many boxes it is made of, drawn: where each of them is drawn now ([x, y, z]; none on a shut night) }]
   const coversNow = () => body.hides.flatMap((h, i) => (h.cover ? [{ code: h.code, cover: h.cover, pieces: hides[i].worn.length, drawn: hides[i].worn.map((p) => B.drawnAt(p.k)).filter(Boolean) }] : []));
-  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, cleaningCart, stackedChairs, staffChair, pottery, dripBucket, looseGrate,
+  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, cleaningCart, stackedChairs, staffChair, pottery, gallery, dripBucket, looseGrate,
     sheetedTrolley, coverDoors, physicalCover, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     poseAmp: amp.pose,
     cameras: () => cams.map((c) => (left.by.has(c.code)

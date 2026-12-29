@@ -18,9 +18,10 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H17', 58], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H17', 58], ['H19', 0], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
-  const booth = code === 'H5', boiler = code === 'H7', slide = booth || boiler, riser = code === 'H10';
+  const booth = code === 'H5', boiler = code === 'H7', alcove = code === 'H19';
+  const slide = booth || boiler || alcove, riser = code === 'H10';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
   const staff = code === 'H6';
@@ -43,7 +44,23 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
     return ray.intersectObjects(meshes, false).length > 0;
   }
   const hidden = { phase: 'hidden', hidden: h.i };
-  if (boiler) {
+  if (alcove) {
+    assert(door.state().hung && blocked(h.eye), 'velvet missing before entry');
+    door.show(hidden, 1);
+    assert.equal(door.state().peeking, 1);
+    for (const dx of [-.032, .032]) {
+      for (const x of [-.86, 0, .86]) {
+        assert(!blocked(h.eye, x, 1, dx), 'velvet across eye slit');
+        assert(!blocked(h.eye, x, 1, dx, -.46), 'hunter hidden by lower seam');
+      }
+      assert(blocked(.22, .56, 1, dx), 'lifted hem');
+    }
+    door.show(null);
+    door.takeDown(true);
+    assert(!door.state().hung && !blocked(h.eye), 'cloth stayed in boarded opening');
+    door.takeDown(false);
+    assert(blocked(h.eye), 'missing on next night');
+  } else if (boiler) {
     assert(blocked(h.eye), 'steam hoses missing before entry');
     assert(!door.block && !door.state().shutter);
     door.show(hidden, 1);
@@ -229,4 +246,4 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
   door.show(null);
   assert(blocked(1.13));
 }
-console.log('Spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sarcophagus, office locker and stall: room cuts, sightlines, both grips, shutter, slide, push, pull, catch and reset passed.');
+console.log('Spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sarcophagus, gallery curtain, office locker and stall: room cuts, sightlines, both grips, shutter, slide, push, pull, catch and reset passed.');
