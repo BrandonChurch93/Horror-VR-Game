@@ -47,7 +47,9 @@ Brief directions return when you lower the tablet, enter another room or leave c
 
 For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). If the preview shows **Open game in new tab**, choose it and switch to that tab. Choose **Enter VR** before starting the night. Canceling the VR request leaves you at the title. Try again there.
 
-During a shift, tap **A** on the flashlight controller (**X** if the light is in your left hand) to [pause in VR](FLOWS.md#pause-in-vr). Read the current alarm, your location and your controls. You can turn your head without advancing the hunt. Tap the same button again to resume. Centre both sticks before moving or turning and take a fresh grip to continue a repair.
+During a shift, use the two buttons on the flashlight controller to [pause in VR](FLOWS.md#pause-in-vr) and change how the right stick turns you. With the light on the right, tap **A** to pause, **B** to switch between smooth and snap turns, then **A** to resume. With the light on the left, use **X**, **Y**, **X**. Tap one at a time.
+
+The board shows your location, alarm and controls. The **Right stick** line shows the current turn mode and speed or step size. The hunt stops while you read or change it. Centre both sticks before moving or turning and take a fresh grip to continue a repair. Walking and running always use the left stick.
 
 If VR ends mid-shift, [the night pauses](FLOWS.md#resume-an-interrupted-shift). Keep that tab open and choose **Resume VR** or **Continue on desktop**. The clock and hunters stay put even if you cancel a VR request. Closing or reloading the tab loses the night.
 

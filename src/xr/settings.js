@@ -75,8 +75,9 @@ const FIELDS = {
   light: { get: () => XR.hands.light, set: (v) => { XR.hands.light = v; }, ok: (v) => v === 'right' || v === 'left' },
   seat: { get: () => XR.seat.mode, set: (v) => { XR.seat.mode = v; }, ok: (v) => v === 'standing' || v === 'seated' },
 };
+const TURN = { key: 'turn', kind: 'pick', label: 'The right stick turns the view', pair: ['smooth', 'snap'], say: (v) => (v === 'snap' ? 'in steps' : 'smoothly') };
 const ROWS = [
-  { key: 'turn', kind: 'pick', label: 'The right stick turns the view', pair: ['smooth', 'snap'], say: (v) => (v === 'snap' ? 'in steps' : 'smoothly') },
+  TURN,
   { key: 'snap', kind: 'number', label: 'One step of the turn, degrees', lim: () => XR.settings.snap },
   { key: 'smooth', kind: 'number', label: 'Smooth turn, degrees a second', lim: () => XR.settings.smooth },
   { key: 'edge', kind: 'pick', label: 'Darkened edge while a stick moves the view', pair: [false, true], say: (v) => (v ? 'on' : 'off') },
@@ -202,8 +203,7 @@ export function makeSettings({ scene, on, seat }) {
     if (r.kind === 'pick') { if (first) setTo(r, r.pair[dir > 0 ? 1 : 0]); }
     else if (r.kind === 'number') { const l = r.lim(), v = FIELDS[r.key].get(); setTo(r, Math.max(l.min, Math.min(l.max, Math.round((v + dir * l.step) / l.step) * l.step))); }
   }
-  function press() {
-    const r = ROWS[state.sel];
+  function press(r) {
     if (r.kind === 'button') close();
     else if (r.kind === 'pick') { const v = FIELDS[r.key].get(); setTo(r, v === r.pair[0] ? r.pair[1] : r.pair[0]); }
   }
@@ -230,7 +230,7 @@ export function makeSettings({ scene, on, seat }) {
     if (p.on) {                                       // (the picture after it came up: the stick and the triggers are the board's from then)
       held1(rep.y, p.y > a ? -1 : p.y < -a ? 1 : 0, d, move);
       held1(rep.x, Math.abs(p.y) > a ? 0 : p.x > a ? 1 : p.x < -a ? -1 : 0, d, change);
-      if (p.any) press();
+      if (p.any) press(ROWS[state.sel]);
       if (!state.open) return false;
     }
     const k = look(); if (k !== key) { key = k; draw(); }
@@ -254,5 +254,7 @@ export function makeSettings({ scene, on, seat }) {
       rows: ROWS.map((x) => ({ key: x.key ?? null, kind: x.kind, label: x.label, value: valueOf(x), unsaved: x.key in state.unsaved })), notes: notes(),
       now: snapshot(), at: mesh.visible ? { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z } : null };
   }
-  return { begin, frame, close, end, state, report, mesh };
+  // From pause, change the very same preference as the title's first
+  // row, without opening the settings board or moving its selection.
+  return { begin, frame, close, end, state, report, mesh, toggleTurn: () => press(TURN) };
 }

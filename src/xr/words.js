@@ -85,15 +85,16 @@ function drawTitle(board, lines) {
   g.fillRect(margin, 56, side, 3); g.fillRect(W - margin - side, 56, side, 3);
 
   // A cue always states the action; the color isn't needed to play.
-  function cue(line, y) {
+  function cue(line, y, x = margin, room = width) {
     if (!line) return;
     const ready = line.state === 'ready', wait = line.state === 'wait' || line.state === 'paused';
-    const ink = ready ? '#a6ffca' : wait ? ivory : '#ffd18a';
-    g.fillStyle = ready ? '#13372c' : wait ? '#222a2b' : '#422c18';
-    g.fillRect(margin, y - 31, width, 62);
-    g.fillStyle = ink; g.fillRect(margin, y - 31, 6, 62);
-    fit(line.text, 41, width - 46, 700);
-    text(line.text, y + 2, ink);
+    const setting = line.role === 'turn';
+    const ink = ready ? '#a6ffca' : wait ? ivory : setting ? gold : '#ffd18a';
+    g.fillStyle = ready ? '#13372c' : wait ? '#222a2b' : setting ? '#302618' : '#422c18';
+    g.fillRect(x, y - 31, room, 62);
+    g.fillStyle = ink; g.fillRect(x, y - 31, 6, 62);
+    fit(line.text, 41, room - 46, 700);
+    text(line.text, y + 2, ink, x + room / 2);
   }
   if (result) {
     // Reserve both action slots even while a button is settling. Give
@@ -131,7 +132,13 @@ function drawTitle(board, lines) {
   } else {
     const goal = entry('goal');
     if (goal) { fit(goal.text, 35, width); text(goal.text, 115, ivory); }
-    cue(entry('start'), 181);
+    const turn = entry('turn');
+    if (turn) {
+      // Fixed slots: switching the mode changes the words, not the layout.
+      const resume = Math.round(width * .43), gap = 16;
+      cue(entry('start'), 181, margin, resume);
+      cue(turn, 181, margin + resume + gap, width - resume - gap);
+    } else cue(entry('start'), 181);
     // One column for the input and one for its action. Measure the
     // physical hand names again when the player swaps the flashlight.
     const rows = controls.map(l => {

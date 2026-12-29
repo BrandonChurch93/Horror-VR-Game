@@ -169,24 +169,26 @@ export function installXR(o) {
     G.screens.pauseShift(shiftInfo(), mine ? button : null, resumeDesktop);
   }
   // A live headset needs its own board, not a browser dialog or a new
-  // session. Build the text once, from the same shift as the desktop pause.
+  // session. Refresh the text on a setting change, not the pose or clock.
   let guideBoard = null;
+  function updateGuide() {
+    G.screens.vrGuide(shiftInfo(true), XR.turn);
+    const { night, room, cover, clock, fixed, total, objective, hint, turnHint, controls } = G.screens.guide;
+    guideBoard = { key: 'pause', lines: [
+      { role: 'name', text: 'Shift paused   ·   ' + clock },
+      { role: 'goal', text: fixed + '/' + total + ' fixed   ·   ' + objective },
+      { role: 'start', text: hint, state: 'ready' },
+      { role: 'turn', text: turnHint },
+      { role: 'control', text: 'Night ' + night + ': ' + room + (cover ? '   ·   Hidden in ' + cover : '') },
+      ...controls.map(text => ({ role: 'control', text })),
+    ] };
+  }
   function toggleGuide() {
     if (guideBoard) {
       guideBoard = null; G.screens.vrGuide(null);
       words.hide(); // before the tablet renders its next security camera
       input.resume(gb.state);
-    } else {
-      G.screens.vrGuide(shiftInfo(true));
-      const { night, room, cover, clock, fixed, total, objective, hint, controls } = G.screens.guide;
-      guideBoard = { key: 'pause', lines: [
-        { role: 'name', text: 'Shift paused   ·   ' + clock },
-        { role: 'goal', text: fixed + '/' + total + ' fixed   ·   ' + objective },
-        { role: 'start', text: hint, state: 'ready' },
-        { role: 'control', text: 'Night ' + night + ': ' + room + (cover ? '   ·   Hidden in ' + cover : '') },
-        ...controls.map(text => ({ role: 'control', text })),
-      ] };
-    }
+    } else updateGuide();
     visibility(session.session);
   }
   function drawGuide() {
@@ -469,9 +471,13 @@ export function installXR(o) {
     }
     if (placed) {
       const allowed = pose && mine && G.phase === 'night' && !probe.state.page && session.session.visibilityState === 'visible';
-      if (input.pausePress(allowed ? session.session : null)) {
+      const action = input.guideAction(allowed ? session.session : null, !!guideBoard);
+      if (action === 'pause') {
         toggleGuide();
         dt = 0;
+      } else if (action === 'turn' && guideBoard) {
+        settings.toggleTurn();
+        updateGuide();
       }
       if (guideBoard) return drawGuide();
       const held = seen.now !== 'visible';                 // the headset is off or its own menu is up: the night holds

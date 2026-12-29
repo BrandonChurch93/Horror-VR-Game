@@ -4,6 +4,7 @@ import { BODY_DT } from '../src/core/time.js';
 import { WORDS } from '../src/game/input.js';
 import { makeInput, titleControls } from '../src/xr/input.js';
 import { XR } from '../src/xr/numbers.js';
+import { makeSettings } from '../src/xr/settings.js';
 
 const ready = Math.ceil(XR.words.startAfter / BODY_DT);
 const pad = (handedness, pressed = []) => ({ handedness, gamepad: {
@@ -22,9 +23,17 @@ for (const light of ['right', 'left']) {
   assert(help.toLowerCase().includes(light + ' trigger: flashlight') && !/mouse|keyboard/i.test(help));
   const pause = light === 'right' ? 'A' : 'X';
   assert(help.includes(pause + ': pause') && words.help.join(' ').includes(pause + ': pause'));
-  assert.equal(words.resume, 'Tap ' + pause + ' to resume');
-  assert(words.controls.includes(key + ' / ' + camera + ': tablet / next camera'));
-  assert(words.controls.join(' ').toLowerCase().includes(hand + ' grip: grab a handle'));
+  const change = light === 'right' ? 'B' : 'Y';
+  assert(help.includes(change + ' while paused: smooth or snap turn'));
+  for (const mode of ['smooth', 'snap']) {
+    const guide = words.guide({ mode, smooth: 105, snap: 45 });
+    assert.equal(guide.hint, 'Tap ' + pause + ' to resume');
+    assert.equal(guide.turn, mode);
+    assert.equal(guide.turnHint, 'Tap ' + change + ' for ' + (mode === 'smooth' ? 'snap' : 'smooth') + ' turn');
+    assert(guide.controls.includes(key + ' / ' + camera + ': tablet / next camera'));
+    assert(guide.controls.join(' ').toLowerCase().includes(hand + ' grip: grab a handle'));
+    assert(guide.controls[1].includes(mode === 'smooth' ? 'smooth turn (105°/s)' : 'snap turn (45°)'));
+  }
   const input = makeInput();
   const frame = (use = [], lamp = [], steps = ready, report = true) => {
     const inputSources = [use && pad(hand, use), lamp && pad(light, lamp)].filter(Boolean);
@@ -78,24 +87,38 @@ for (const light of ['right', 'left']) {
   } }) };
   const readPads = () => input.read(session, tracked, {});
   const buttons = (src, down) => { src.gamepad.buttons = pad(src.handedness, down).gamepad.buttons; };
+  let paused = false;
   const tap = (down, free = []) => {
     buttons(lightPad, down); buttons(freePad, free);
-    return input.pausePress(session);
+    return input.guideAction(session, paused);
   };
   input.reset();
   assert(!tap([4]) && !tap([])); // already held on arrival
   assert(!tap([], [4]) && !tap([]));
-  assert(!tap([4]) && !tap([4]) && tap([]) && !tap([]));
+  assert(!tap([5]) && !tap([])); // no changing turn during a chase
+  assert(!tap([4]) && !tap([4]) && tap([]) === 'pause' && !tap([]));
   assert(!tap([4]) && !tap([4, 5]) && readPads().tune);
   assert(!tap([4]) && !tap([])); // upper button released first
   assert(!tap([4, 5]) && !tap([5]) && !tap([]));
-  for (const cancel of [input.away, input.stale, () => input.pausePress(null),
-    () => input.pausePress({ inputSources: [freePad] })]) {
+  for (const cancel of [input.away, input.stale, () => input.guideAction(null, paused),
+    () => input.guideAction({ inputSources: [freePad] }, paused)]) {
     assert(!tap([4])); cancel(); assert(!tap([]));
+    paused = true;
+    assert(!tap([5])); cancel(); assert(!tap([5]) && !tap([]));
+    paused = false;
   }
   input.wish.panel.on = true;
   assert(!tap([4])); input.wish.panel.on = false;
-  assert(!tap([]) && !tap([4]) && tap([]));
+  assert(!tap([]) && !tap([4]) && tap([]) === 'pause');
+
+  paused = true;
+  assert(!tap([], [5]) && !tap([])); // next camera isn't the turn control
+  assert(!tap([5]) && !tap([4, 5]) && !tap([4]) && !tap([]));
+  assert(!tap([4]) && !tap([4, 5]) && !tap([5]) && !tap([]));
+  assert(!tap([4]) && !tap([5]) && !tap([])); // no neutral frame
+  assert(!tap([5]) && !tap([5]) && tap([]) === 'turn' && !tap([]));
+  assert(!tap([4]) && tap([]) === 'pause');
+  paused = false;
 
   // Sticks, flashlight, use, grip, tablet and camera all pressed while
   // reading. Keep the crouch and camera; require neutral before moving.
@@ -117,5 +140,37 @@ for (const light of ['right', 'left']) {
   assert(w.flashlight && w.use && w.fresh.take && w.fresh.cam && w.turn && w.pace === 'walk');
   tap([], [4]); readPads();
   assert(!w.tablet && w.tabletPress);
+
+  // A change from pause uses the title's setting and save path, with
+  // neither board open. Respect the player's chosen speed and step.
+  let saved = JSON.stringify({ smooth: 105, snap: 45, light });
+  globalThis.window = { localStorage: {
+    getItem() { return saved; }, setItem(k, value) { assert.equal(k, XR.settings.key); saved = value; },
+  } };
+  globalThis.document = { createElement: () => ({ getContext: () => ({}) }) };
+  const settings = makeSettings({ scene: { add() {} } });
+  settings.begin();
+  const stick = session.inputSources.find(src => src.handedness === 'right').gamepad;
+  tap([]);
+  for (const mode of ['snap', 'smooth']) {
+    settings.toggleTurn();
+    assert.equal(XR.turn.mode, mode);
+    assert.deepEqual(JSON.parse(saved), { turn: mode, smooth: 105, snap: 45, light });
+    assert(!settings.report().open);
+    input.resume({ holding: -1, tablet: false, torch: true });
+    stick.axes[2] = 1;
+    readPads(); readPads();
+    assert(!w.turn && !w.snaps);
+    stick.axes[2] = 0; readPads();
+    stick.axes[2] = -1; readPads(); readPads();
+    assert.deepEqual([w.turn, w.snaps], mode === 'snap' ? [0, -1] : [-1, 0]);
+    settings.end();
+    XR.turn.mode = mode === 'snap' ? 'smooth' : 'snap';
+    assert.deepEqual(settings.begin(), ['turn']);
+    assert.equal(XR.turn.mode, mode);
+  }
+  assert.equal(settings.report().writes, 2);
+  settings.end();
+  delete globalThis.window; delete globalThis.document;
 }
-console.log('TITLE PASS: early and held pulls, both hands, wake, Settings, tuning, retry, new night, pause guide and fresh inputs on resume.');
+console.log('TITLE PASS: both hands, wake, Settings, tuning, retry, new night, guide taps, saved turn modes and neutral sticks on resume.');

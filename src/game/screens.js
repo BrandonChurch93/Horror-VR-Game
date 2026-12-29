@@ -322,8 +322,8 @@ export function buildScreens(projectName, hideView, settings = null) {
     root, source, vrSlot, vrStatus, pauseShift, closePause,
     get paused() { return !!intermission || !!guide; },
     get guide() { return guide; },
-    vrGuide(info) {
-      guide = info ? { ...info, state: 'vr', hint: input.resume, controls: input.controls } : null;
+    vrGuide(info, turn) {
+      guide = info ? { ...info, state: 'vr', ...input.guide(turn) } : null;
     },
     get desktopPaused() { return !!intermission && !intermission.enter; },
     vrTitle(keys) { titleKeys = keys; },

@@ -16,11 +16,12 @@ This is a playtest of the game alone, on the Quest. Use the playtest link you we
 4. Allow the browser to use VR. If the request fails or you cancel it, the clock stays stopped. Choose **Enter VR** again or, if offered, **Open game in new tab** and try there.
 5. Let go of both triggers. The board says “Getting ready for midnight…” for a second. When it says “Pull a trigger to start the night” in green, pull either trigger. An amber message tells you which control to release or wake. The shift starts in the Security office at midnight.
 
-**VR controls** on the browser title shows the stick and hand controls. **Desktop settings** is for flat play. To change your turn, seat or flashlight hand, first enter VR and press Y on the headset title (B if the flashlight is on the left).
+**VR controls** on the browser title shows the stick and hand controls. **Desktop settings** is for flat play. To set your turn speed, step size, seat or flashlight hand, enter VR and press Y on the headset title (B if the flashlight is on the left). You can switch between smooth and snap turning during a shift.
 
 What to know on this first walk:
 
 - Tap the lower face button on the flashlight controller to pause: A for a right-hand light or X for a left-hand light. The board opens where you're looking. It shows the time, room, hiding place, repairs and controls for your hands. The hunters and sound stop. The time left covers the whole repair, not just the current action. Tap the same button to resume, centre your sticks, then move. If you were holding a repair handle, release and grip it again. The lower button on your other controller still opens the tablet.
+- While paused, tap the upper button on the flashlight hand (B on the right, Y on the left) to switch how you turn. The gold prompt offers the other mode. Read **Right stick** for your current mode. You keep your repair or hiding spot, and you don't need to leave VR. The private preview remembers this setting until you reload or close the tab.
 - Look under the lamp to the right of the Sculpture court door. The panel shows your tablet button: X with the flashlight on the right, A with it on the left. At an alarm, follow the amber arrow. If it bends back toward you, turn around.
 - Turn right to see the clock under the Lobby window. The desk shows the oldest open alarm and how many jobs you’ve fixed, even with the tablet down. The plate on the left shows your tablet button. The one on the right shows if the cameras are live, offline or seeing haze. Ease the stick partway to sneak past the rolling chair without a clatter.
 - Watch for the Statue's cracked bronze face, the Lamplighter's glowing lure and the Listener's wide ears. Each moves and catches you differently. The [chase guide](../../README.md#survive-a-chase) explains how to escape.
@@ -78,7 +79,8 @@ To test a local copy instead of the private preview:
 | Sneak | Tilt the left stick a little. |
 | Run | Click the left stick while moving. You run until you let the stick go. |
 | Look round while you run | The left stick follows your head: with it held forward you run wherever you look. To keep running straight, tilt the left stick right as you look left, and left as you look right. If you turn all the way round, pull it straight back. Keep the stick tilted as you turn. If you let it return to the middle, click it again to run. |
-| Turn | Right stick, left and right. Smooth by default. To turn in steps of 30 degrees instead, switch on the row "Snap turn" of the tuning panel (below); the speed of the smooth turn and the size of a step are rows there as well. |
+| Turn | Tilt the right stick left or right. Smooth turning continues while you hold it. Snap turns one step per push (30° by default). Let the stick centre before the next step. |
+| Change how you turn | With the light on the right, tap A to pause, B to change, A to resume. With the light on the left, tap X, Y, X. Use one button at a time. |
 | Crouch | Click the right stick (click again to stand), or really crouch. |
 | Flashlight on and off | Right trigger. The light is in your right hand and shines where the hand points. The Statue is held by the light of your hand: point the hand at it and it stands still, point the hand away and it comes, wherever you look. |
 | Use: a light switch, a lure (the bell on the ticket desk, the radio on the bench) | Face it, reach to it with the left hand and pull the left trigger. |

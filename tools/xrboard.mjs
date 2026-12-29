@@ -118,6 +118,8 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
 {
   const { w } = make(), m = w.boards.big.mesh;
   const screen = { key: 'pause', lines: [{ role: 'name', text: 'Shift paused' },
+    { role: 'start', text: 'Tap A to resume', state: 'ready' },
+    { role: 'turn', text: 'Tap B for snap turn' },
     { role: 'control', text: 'X / Y: tablet / next camera' }] };
   const head = [40.2, 1.62, 1.01], eyes = [90, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, .05, 50));
   const guideView = { whole: (corners, limit) => corners.every(c => eyes.every(e => {
@@ -141,6 +143,12 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   }
   const anchor = look(29, 0), nod = look(27, 2);
   say(anchor.equals(nod), 'small nods leave the pause guide fixed in the room', anchor.equals(nod));
+  const version = w.boards.big.tex.version;
+  screen.lines[2].text = 'Tap B for smooth turn';
+  const changed = look(27, 2);
+  look(27, 2);
+  say(changed.equals(anchor) && w.boards.big.tex.version === version + 1 && w.state.screenLines.includes(screen.lines[2].text),
+    'changing turn redraws the guide once without moving it', w.boards.big.tex.version - version);
   for (const [down, left] of [[29, 9], [40, 14], [68, 35], [0, 65], [-43, 65], [29, 0]]) look(down, left);
   say(m.visible && worst < 1, 'both eyes see the complete guide at Reset, looking up and turning back', worst);
   w.hide();

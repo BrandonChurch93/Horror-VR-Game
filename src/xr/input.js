@@ -21,6 +21,7 @@ import { BODY_DT } from '../core/time.js';
 //   right grip   may be closed on the rim of a wheel too (fault J4): it is never needed and earns nothing. Nothing else
 //   X            tablet up and down; retry at a report  Y            the next camera, while the tablet is up
 //   A            tap during the shift for pause and controls; tap again to resume (X if the flashlight is in the left hand)
+//   B            while paused only, tap for smooth or snap turning (Y with the light in the left hand)
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
 //   Y at the title  the settings board (settings.js); while it is up the left stick and either trigger are the board's
@@ -129,22 +130,28 @@ export function makeInput() {
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
   const dead = (v) => (Math.abs(v) < XR.stick.dead ? 0 : v);
 
-  // The lower button on the flashlight hand is also half of the tuning
-  // chord. Only a complete, solo tap counts. Read it even when the rest of
-  // the controllers belong to the guide, never across a tracking gap.
-  let pauseSource = null, pauseDown = false;
+  // The flashlight hand's two buttons together are the tuning chord.
+  // Require a neutral sample, one button alone, then both up on the same
+  // controller. Neither half of a chord (in either order) is a guide tap.
+  let pauseSource = null, pauseDown = null;
   let centreMove = false, centreTurn = false, openGripR = false;
-  function cancelPause() { pauseSource = null; pauseDown = false; }
-  function pausePress(session) {
+  function cancelPause() { pauseSource = null; pauseDown = null; }
+  function guideAction(session, paused) {
     let light;
     if (session && !wish.panel.on) for (const src of session.inputSources) {
       if (src.handedness === XR.hands.light && src.gamepad?.buttons[4]) { light = src; break; }
     }
-    if (!light || pressed(light.gamepad, 5)) { cancelPause(); return false; }
+    const lower = pressed(light?.gamepad, 4), upper = pressed(light?.gamepad, 5);
+    if (!light || (upper && (!paused || lower))) { cancelPause(); return null; }
     if (light !== pauseSource) cancelPause();
-    if (pressed(light.gamepad, 4)) { pauseDown = !!pauseSource; return false; }
+    if (lower || upper) {
+      const action = lower ? 'pause' : 'turn';
+      if (pauseDown && pauseDown !== action) cancelPause();
+      if (pauseSource) pauseDown = action;
+      return null;
+    }
     const tap = pauseDown;
-    pauseSource = light; pauseDown = false;
+    pauseSource = light; pauseDown = null;
     return tap;
   }
 
@@ -303,7 +310,7 @@ export function makeInput() {
   }
   // armed (the lead's mail 827): told to the source for the edge of a hiding spot and the pieces of a fault, below
   // armedUse (R433, a trial): for the checks; nothing in the page asks it
-  return { wish, read, reset, away, stale, pausePress, resume, get armed() { return armed; }, get armedUse() { return armedU; } };
+  return { wish, read, reset, away, stale, guideAction, resume, get armed() { return armed; }, get armedUse() { return armedU; } };
 }
 
 // Read before stepping to act on a fresh press, then after stepping to

@@ -89,6 +89,7 @@ export const isKeys = (w) => w === WORDS.keys || w === WORDS['keys, drag'];
 function headsetWords(uses, light, tablet, board) {
   const hand = uses.toLowerCase();
   const pause = light === 'Right' ? 'A' : 'X';
+  const changeTurn = light === 'Right' ? 'B' : 'Y';
   const movement = ['Left stick: walk, tilt lightly to sneak, click to run', 'Right stick: turn, click to crouch'];
   const wait = 'Getting ready for midnight…';
   const unavailable = { paused: 'Shift paused', panel: '', tuning: light === 'Right' ? 'Release A and B' : 'Release X and Y',
@@ -104,11 +105,18 @@ function headsetWords(uses, light, tablet, board) {
     use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, start: 'Pull a trigger to start the night',
     swing: 'Swing and release grip',
     retry: `${tablet}: retry this night`, next: 'Either trigger: new night', settings: `${board}: settings`,
-    resume: `Tap ${pause} to resume`,
-    controls: [...movement,
-      `${light} trigger: flashlight`, `${uses} trigger: use switches and lures`,
-      `${uses} grip: grab a handle to repair or hide`, `${uses} finger: press buttons and keypad keys`,
-      `${tablet} / ${board}: tablet / next camera`],
+    guide({ mode, smooth, snap }) {
+      const stepped = mode === 'snap';
+      const current = stepped ? `snap turn (${snap}°)` : `smooth turn (${smooth}°/s)`;
+      return {
+        hint: `Tap ${pause} to resume`, turn: mode,
+        turnHint: `Tap ${changeTurn} for ${stepped ? 'smooth' : 'snap'} turn`,
+        controls: [movement[0], `Right stick: ${current}, click to crouch`,
+          `${light} trigger: flashlight`, `${uses} trigger: use switches and lures`,
+          `${uses} grip: grab a handle to repair or hide`, `${uses} finger: press buttons and keypad keys`,
+          `${tablet} / ${board}: tablet / next camera`],
+      };
+    },
     browserHelp: [
       `Before clock-in, press ${board} in VR for turn, seat and hand settings.`,
       'Left stick: walk. Tilt lightly to sneak. Click to run until you let go.',
@@ -116,7 +124,7 @@ function headsetWords(uses, light, tablet, board) {
       `${light} trigger: flashlight. ${uses} trigger: switches and lures.`,
       `${uses} hand: press buttons. Grip handles to fix, pick up or hide.`,
       `${tablet}: raise or lower the tablet. ${board}: next camera.`,
-      `${pause}: pause, check controls or resume the shift.`,
+      `${pause}: pause or resume. ${changeTurn} while paused: smooth or snap turn.`,
     ],
     startCues: { ...unavailable, wait, missing: 'Wake a controller to start',
       held: 'Release the trigger, then pull again', both: 'Release both triggers, then pull one' },
