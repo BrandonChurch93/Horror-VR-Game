@@ -187,7 +187,7 @@ assert.equal(route().bearing, undefined);
     const back = remind(b, n, d, advice?.resume);
     return advice?.waiting ? '' : advice?.text ?? dispatch({ ...session, night: n }, b, d, 'X', back)?.text ?? '';
   };
-  assert.match(cue(65.75, warning), /hears footsteps.*Stop/);
+  assert.match(cue(65.75, warning), /The Listener is near.*Stop/);
   b.pace = 'still';
   assert.match(cue(67.75, warning), /Let it pass/);
   assert.equal(cue(69.75, warning), '');

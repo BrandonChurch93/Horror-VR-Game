@@ -54,13 +54,14 @@
 - Start: walk from Security into the Lobby. Pass the round settee toward the Restrooms. Find the brass GUIDES sign by the cloakroom and look down at the map sticking out from the shelves.
 - Walk across the map edge with the Listener close enough to hear. The rack should tip onto its side and clatter once. Backing over the empty footprint later should not knock a second rack over. The fallen guides should stay on the floor.
 - Retry the same night. Look for one upright rack. Brush the map at half stick tilt or hold Z while moving on desktop. The binding should give without a clatter. Follow the tablet compass toward the tap. It should leave the stand clear even at a sprint.
-- In VR, look down at the map during the warning. Both the name and the instruction should stay inside both eyes. Look back up: the words should return to their usual low position and clear as the Listener approaches.
+- In VR, look down at the map during the warning. Both the name and the instruction should stay inside both eyes. Look back up: the words should sit above the action and clear as the Listener approaches. The next ordinary hand prompt should be low again.
 - Run `node tools/guide-rack.mjs` for the two approaches, `node tools/directions-check.mjs` for the routes and `node tools/xrboard.mjs` for warning placement.
 
 ## Cross the Restrooms quietly
 - Start: from Security, go straight across the Lobby through the Restrooms door. Look down to the left for the brass floor grille and the green pedal bin. The automatic dryer is on the opposite wall, just past the last basin.
 - Cut across the grille at a walk. The pedal should dip, the lid kick up and the bin tip along the wall with a single clang. Come back after the noise dies away. It should stay down and the plate should not ring again.
 - Approach the dryer at a walk. The shutters should open over the turning fan and close as it spins down. A Listener within earshot can follow the noise. If you return after the motor has cooled down, walking across the sensor can start it again.
+- Look down at the dryer as the warning music starts. “The Listener is near” means stop and let it pass. “The Listener heard you” means move away quietly. In VR both lines should stay above the shutters. Turn back toward the door: the warning should disappear before the close encounter.
 - Retry the same night. Expect a standing bin and closed dryer. Half stick tilt or Z should let you pass either quietly. On the tap alarm, follow the compass through the middle of the door, turn off the water and take the middle stall. Even at a sprint the directions should keep you off the grille and away from the sensor.
 - Run `node tools/restrooms.mjs` for the two noises and reset, `node tools/directions-check.mjs` for the route and `node tools/cover-doors.mjs` for the stall opening.
 

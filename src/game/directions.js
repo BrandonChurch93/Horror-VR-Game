@@ -209,7 +209,7 @@ export const DISPATCH_BREAK = '   ·   ';
 // Teach the sound, not the patrol path. Listen to the same warning layers
 // and hunt stings as the mixer. Never look up a hunter's position or path.
 const FIRST_WARNING = {
-  listener: ['The Listener hears footsteps', 'Stop. Let it pass.'],
+  listener: ['The Listener is near', 'Stop. Let it pass.'],
   lamp: ['The Lamplighter tracks light', 'Keep your flashlight off'],
   statue: ['Light stops the Statue', 'Hold your beam on it'],
 };

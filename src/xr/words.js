@@ -542,8 +542,8 @@ export function makeWords({ scene }) {
     }
     else {
       if (small.spot >= 0) small.placed = false;
-      // A warning and a normal hand prompt share a rest height, not an
-      // anchor: a lowered warning must not pull the next prompt down.
+      // A warning stays above the action. Changing to a hand prompt
+      // restores its own low anchor even if the guard hasn't moved.
       const pn = prompt?.hunter ? HUNTER : coverLine ? COVER : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
       if (small.layout !== pn) { small.layout = pn; small.placed = false; }
       if (pn === HUNTER) {

@@ -20,6 +20,7 @@ const pen = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (s) => ({ widt
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => pen }) };
 
 const THREE = await import('three');
+const { XR } = await import('../src/xr/numbers.js');
 const { makeWords, promptLens } = await import(path.join(ROOT, 'src/xr/words.js'));
 
 const NAME = 'xr words prompt', SCREEN = 'xr words screen';
@@ -111,7 +112,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
 {
   const { w } = make();
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
-  const lines = [{ text: 'The Listener hears footsteps' }, { text: 'Stop. Let it pass.' }];
+  const lines = [{ text: 'The Listener is near' }, { text: 'Stop. Let it pass.' }];
   const glance = (x, pitch, hunter) => {
     const head = [x, 1.62, 34.067], yaw = Math.PI;
     w.frame({ screen: null, prompt: { lines, hunter }, head, yaw, pitch, lens: promptLens(eyes, pitch, hunter, false) });
@@ -137,7 +138,36 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   glance(34.2, -1.06, true);
   glance(34.2, -1.06, false);
   const ordinary = w.where().prompt.y;
-  say(lowered < upright && ordinary === upright, 'looking up and switching back to a hand prompt both restore the resting height', [lowered, upright, ordinary].join(', '));
+  say(lowered < upright && upright > 1.62 && ordinary === 1.62 + XR.words.prompt.up,
+    'looking up restores the high warning; the next hand prompt is low', [lowered, upright, ordinary].join(', '));
+}
+// Looking straight at the Restrooms dryer from the sensor. A warning
+// can fit both eyes yet cover the very thing that made the noise.
+{
+  const { w } = make();
+  const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
+  const head = new THREE.Vector3(38.992, 1.42, 36.4);
+  const aim = new THREE.Vector3(39.65, 1.23, 36.2).sub(head);
+  const yaw = Math.atan2(-aim.x, -aim.z), pitch = Math.atan2(aim.y, Math.hypot(aim.x, aim.z));
+  const lines = [{ text: 'The Listener heard you' }, { text: 'Center stick, then ease back' }];
+  w.frame({ prompt: { lines, hunter: true }, head: head.toArray(), yaw, pitch, lens: promptLens(eyes, pitch, true, false) });
+  const board = w.boards.small.mesh;
+  const { width, height } = board.geometry.parameters;
+  for (const [i, eye] of eyes.entries()) {
+    eye.rotation.set(pitch, yaw, 0, 'YXZ');
+    eye.position.set(i ? 0.032 : -0.032, 0, 0).applyQuaternion(eye.quaternion).add(head);
+    eye.updateMatrixWorld();
+    const edges = [];
+    for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
+      edges.push(board.localToWorld(new THREE.Vector3(x, y, 0)).project(eye));
+    // Top of the east-wall housing, including the raised brass rim.
+    const top = [];
+    for (const x of [39.642, 39.85]) for (const z of [36.07, 36.33])
+      top.push(new THREE.Vector3(x, 1.36, z).project(eye).y);
+    const gap = Math.min(...edges.map(p => p.y)) - Math.max(...top);
+    say(gap > 0 && edges.every(p => Math.abs(p.x) < 1 && Math.abs(p.y) < 1),
+      'warning clears the dryer and stays in eye ' + i, 'projected gap ' + gap);
+  }
 }
 const failed = lines.filter((l) => !l.pass).length;
 out.failed = failed;
