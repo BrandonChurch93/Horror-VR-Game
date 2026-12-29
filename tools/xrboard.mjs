@@ -113,9 +113,9 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const { w } = make();
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
   const lines = [{ text: 'The Listener is near' }, { text: 'Stop. Let it pass.' }];
-  const glance = (x, pitch, hunter) => {
+  const glance = (x, pitch, raised) => {
     const head = [x, 1.62, 34.067], yaw = Math.PI;
-    w.frame({ screen: null, prompt: { lines, hunter }, head, yaw, pitch, lens: promptLens(eyes, pitch, hunter, false) });
+    w.frame({ screen: null, prompt: { lines, raised }, head, yaw, pitch, lens: promptLens(eyes, pitch, raised, false) });
     const m = w.boards.small.mesh;
     const edges = [];
     for (const [i, eye] of eyes.entries()) {
@@ -136,9 +136,10 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   glance(34.2, 0, true);
   const upright = w.where().prompt.y;
   glance(34.2, -1.06, true);
-  glance(34.2, -1.06, false);
+  const low = glance(34.2, -1.06, false);
+  glance(34.2, 0, false);
   const ordinary = w.where().prompt.y;
-  say(lowered < upright && upright > 1.62 && ordinary === 1.62 + XR.words.prompt.up,
+  say(low < 0.9 && lowered < upright && upright > 1.62 && ordinary === 1.62 + XR.words.prompt.up,
     'looking up restores the high warning; the next hand prompt is low', [lowered, upright, ordinary].join(', '));
 }
 // Looking straight at the Restrooms dryer from the sensor. A warning
@@ -150,7 +151,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const aim = new THREE.Vector3(39.65, 1.23, 36.2).sub(head);
   const yaw = Math.atan2(-aim.x, -aim.z), pitch = Math.atan2(aim.y, Math.hypot(aim.x, aim.z));
   const lines = [{ text: 'The Listener heard you' }, { text: 'Center stick, then ease back' }];
-  w.frame({ prompt: { lines, hunter: true }, head: head.toArray(), yaw, pitch, lens: promptLens(eyes, pitch, true, false) });
+  w.frame({ prompt: { lines, raised: true }, head: head.toArray(), yaw, pitch, lens: promptLens(eyes, pitch, true, false) });
   const board = w.boards.small.mesh;
   const { width, height } = board.geometry.parameters;
   for (const [i, eye] of eyes.entries()) {
@@ -168,6 +169,45 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     say(gap > 0 && edges.every(p => Math.abs(p.x) < 1 && Math.abs(p.y) < 1),
       'warning clears the dryer and stays in eye ' + i, 'projected gap ' + gap);
   }
+}
+// Looking down at the upright Workshop trolley, then crouching for a
+// floor pickup. Keep the world anchor through the grip and stand up
+// without taking a step. The right lens has the lower top edge.
+{
+  const { w } = make();
+  const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
+  const m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
+  const view = (head, yaw, pitch, text, raised) => {
+    const lines = text.split('|').map(text => ({ text, size: 0.28 }));
+    w.frame({ head, yaw, pitch, prompt: { lines, raised }, lens: promptLens(eyes, pitch, raised, false) });
+    const pts = [];
+    for (const [i, eye] of eyes.entries()) {
+      eye.rotation.set(pitch, yaw, 0, 'YXZ');
+      eye.position.set(i ? 0.032 : -0.032, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...head));
+      eye.updateMatrixWorld();
+      for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
+        pts.push(m.localToWorld(new THREE.Vector3(x, y, 0)).project(eye));
+    }
+    return {
+      inside: m.visible && pts.every(p => Math.abs(p.x) < 0.92 && Math.abs(p.y) < 0.92 && Math.abs(p.z) < 1),
+      bottom: Math.min(...pts.map(p => p.y)), y: m.position.y,
+    };
+  };
+  const route = 'Climate alarm in Workshop|Behind you: Climate panel';
+  view([33.57, 1.62, 7.12], 1.51, 0, route, false);
+  const trolley = view([33.57, 1.22, 7.12], 1.51, -1.06, route, false);
+  say(trolley.inside, 'both climate lines survive the crouch at the trolley', JSON.stringify(trolley));
+  const offer = 'Left grip: take paint tins', swing = 'Swing and release grip';
+  const tins = (eye, pitch, text) => view([38.2, eye, 7.7], -Math.PI/2, pitch, text, true);
+  tins(1.62, 0, offer);
+  const down = tins(1.05, -1.05, offer), reach = tins(0.93, -0.91, offer), grip = tins(0.93, -0.91, swing);
+  say([down, reach, grip].every(v => v.inside && v.bottom > 0.2) && grip.y === reach.y,
+    'pickup and swing stay together above the wooden handle', JSON.stringify([down, reach, grip]));
+  const lift = tins(1.03, -0.83, swing), chest = tins(1.4, -0.68, swing), stand = tins(1.62, 0, swing);
+  say([lift, chest, stand].every(v => v.inside && v.bottom > 0.1) && stand.y > 1.62,
+    'a standing throw clears the hand after a crouched pickup', JSON.stringify([lift, chest, stand]));
+  const normal = view([38.2, 1.62, 7.7], -Math.PI/2, 0, route, false);
+  say(normal.inside && normal.y === 1.62 + XR.words.prompt.up, 'letting go restores the low directions', normal.y);
 }
 const failed = lines.filter((l) => !l.pass).length;
 out.failed = failed;

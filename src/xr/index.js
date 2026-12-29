@@ -205,7 +205,7 @@ export function installXR(o) {
       words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, coverCue: t.coverCue,
       hunterCue: t.hunterCue, byDesk: t.byDesk, black: t.black, hidden: t.hidden };
   }
-  function boards(w) {
+  function boards(w, raised) {
     let screen = null, prompt = null;
     if (w.title) {
       const { name, last, start, help, tip, retry } = w.title;
@@ -230,7 +230,7 @@ export function installXR(o) {
       } else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
     }
     if (w.prompt) lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1 });
-    if (lines.length) prompt = { lines, hunter: w.hunterCue };
+    if (lines.length) prompt = { lines, raised };
     return { screen, prompt };
   }
 
@@ -463,8 +463,14 @@ export function installXR(o) {
         (fNow.o.kind === 'shut' || fNow.o.kind === 'soft') && aboutNow !== 'H17' &&
         !way.absent(fNow.o, !!fNow.open) && way.atEdge(fNow.o.code) &&
         !w.said && !!w.prompt && w.prompt === gb.state.prompt;
-      const lens = promptLens(cameras, b.head.pitch, w.hunterCue, coverLine);
-      const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || coverLine) ? tabletDock() : null;
+      // The grip offer changes to a throw instruction at the very same
+      // handle. Keep them together above the load, including on a drop
+      // and re-grip. A switch, repair or hide still gets its own layout.
+      const loadLine = gb.state.phase === 'free' && !fNow && !!w.prompt && w.prompt === gb.state.prompt &&
+        (gb.state.offer >= 0 || gb.state.holding >= 0);
+      const raised = w.hunterCue || loadLine;
+      const lens = promptLens(cameras, b.head.pitch, raised, coverLine);
+      const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || coverLine || loadLine) ? tabletDock() : null;
       words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
       words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);
@@ -483,7 +489,7 @@ export function installXR(o) {
       const aisleView = aboutNow === 'H17' && !gb.state.tablet && !G.tablet.group.visible
         ? promptEyes(cameras) : null;
       const deskView = w.byDesk ? promptEyes(cameras) : null;
-      words.frame({ coverLine, deskView, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens });
+      words.frame({ coverLine, deskView, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w, raised)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens });
       const eye = cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }

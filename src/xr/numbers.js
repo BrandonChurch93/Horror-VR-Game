@@ -455,10 +455,11 @@ export const XR = {
     screen: { width: 1.6, height: 0.9, far: 2.0, up: -0.05, turnAway: 50, walkAway: 0.8 },   // m; the title, the ending line
     closing: { up: 1.25, side: 48, top: 160, pad: 32 }, // above the doorway, clear of the lock and the sunrise
     titleScale: 1.8,   // R663: enlarge only the title face, not its distance, anchor, recenter thresholds or the closing words
-    prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
-    // Keep the centre clear when the player looks down at a noise maker.
-    // A steep glance can still lower the warning to fit the tighter eye.
-    hunter: { up: 0.48, inset: 7, turnAway: 16, walkAway: 0.22 },
+    prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4, inset: 4 },
+    // Keep hunter tips and pickup instructions above the hand. Leave a
+    // little vertical slack (metres) as the player stands up with a load.
+    // Inset is the clearance from the top of the tighter lens in degrees.
+    raised: { up: 0.48, level: 0.18, inset: 7, turnAway: 16, walkAway: 0.22 },
     // R727: metres below the normal anchor, for an initially outward entry
     // at the upright sarcophagus. Require the full plane in both eyes.
     aisle: { drop: 0.27, floor: 0.3, inside: 0.99 },

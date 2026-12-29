@@ -229,17 +229,17 @@ function drawSill(board, text, aspect) {
 }
 
 // Top of a lens, expressed as the slope from the head in world space.
-// A hunter warning has a name above the instruction: allow for whichever
-// eye has less headroom, even if the two projections are asymmetric.
+// A crouch can put even a low instruction above the view. Allow for
+// whichever eye has less headroom, even on asymmetric projections.
 function topAngle(camera) {
   const m = camera.projectionMatrix.elements;
   return Math.atan((1 + m[9]) / m[5]);
 }
-export function promptLens(cameras, pitch, hunter, cover) {
+export function promptLens(cameras, pitch, raised, cover) {
   if (!cameras[0]) return null;
   let angle = topAngle(cameras[0]);
-  if (hunter && cameras[1]) angle = Math.min(angle, topAngle(cameras[1]));
-  const inset = hunter ? XR.words.hunter.inset : cover ? XR.words.coverInset : 0;
+  if (cameras[1]) angle = Math.min(angle, topAngle(cameras[1]));
+  const inset = raised ? XR.words.raised.inset : cover ? XR.words.coverInset : XR.words.prompt.inset;
   const top = pitch + angle - THREE.MathUtils.degToRad(inset);
   return top < 1.5 ? Math.tan(top) : null;
 }
@@ -260,7 +260,7 @@ export function makeWords({ scene }) {
   // (R647) the prompt's own numbers with the height of words.lifted
   const LIFT = { ...W.prompt, up: W.lifted ?? W.prompt.up };
   const COVER = { ...W.prompt, up: 0.285, turnAway: 22, walkAway: 0.25 };
-  const HUNTER = { ...W.prompt, ...W.hunter };
+  const RAISED = { ...W.prompt, ...W.raised };
   // a larger board for a long text (the probe's result, probe.js): made the first time it is asked for, so that a game
   // that never shows one has nothing of it in the scene
   let wide = null;
@@ -436,10 +436,21 @@ export function makeWords({ scene }) {
       put(board, n, head, yaw);
       d = 0; // the lens calculation must use the new heading in this frame
     }
-    // (R627) with a level asked: the board is no more than 'level' m over or under its own height under the eye; past that it comes along with the eye: no step, no easing
-    if (level > 0) { const y = Math.max(0.3, head[1] + n.up); board.mesh.position.y = Math.min(y + level, Math.max(y - level, board.mesh.position.y)); }
-    // (R628) with a lens given (the tan of the highest angle over level the eye still sees): the board's top edge stays inside it, and never over the height it was put down at (board.rest). `ahead` is how far in front of the head the board's middle lies; with the head turned from the board, the end of the edge that would leave first is sin(turn) times half the width nearer (or, under level, further)
-    if (lens !== null) { const p = board.mesh.position, ahead = (p.x - head[0]) * -Math.sin(yaw) + (p.z - head[2]) * -Math.cos(yaw); p.y = Math.min(board.rest, head[1] + ahead * lens - Math.abs(Math.sin(d) * lens) * n.width / 2 - n.height / 2); }
+    // A change of height can move the rest, a glance down never does.
+    // Always restore the rest, including when looking up past the horizon.
+    if (level > 0) {
+      const y = Math.max(0.3, head[1] + n.up);
+      board.rest = THREE.MathUtils.clamp(board.rest, y - level, y + level);
+    }
+    const p = board.mesh.position;
+    p.y = board.rest;
+    if (lens !== null) {
+      // On a turn one end of the top edge is closer. When the top of
+      // the lens points below horizontal it's the far end that leaves first.
+      const ahead = (p.x - head[0]) * -Math.sin(yaw) + (p.z - head[2]) * -Math.cos(yaw);
+      const top = head[1] + ahead * lens - Math.abs(Math.sin(d) * lens) * n.width / 2;
+      p.y = Math.min(board.rest, top - n.height / 2);
+    }
   }
   function show(board, key, lines, back, strip = null) {
     const text = (strip ? 'sill:' + strip.aspect + ':' : '') + JSON.stringify(lines);
@@ -513,7 +524,7 @@ export function makeWords({ scene }) {
     return { p, q, yaw: board.yaw, base: board.at, drop, corners };
   }
 
-  // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines, hunter? } or null;
+  // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines, raised? } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
   function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, deskView = null, pitch = 0, sill = null, coverLine = false }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
@@ -542,15 +553,13 @@ export function makeWords({ scene }) {
     }
     else {
       if (small.spot >= 0) small.placed = false;
-      // A warning stays above the action. Changing to a hand prompt
-      // restores its own low anchor even if the guard hasn't moved.
-      const pn = prompt?.hunter ? HUNTER : coverLine ? COVER : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
+      // Switching back to ordinary directions restores the low anchor
+      // even if the player hasn't taken a step.
+      const pn = prompt?.raised ? RAISED : coverLine ? COVER : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
       if (small.layout !== pn) { small.layout = pn; small.placed = false; }
-      if (pn === HUNTER) {
-        keep(small, pn, head, yaw, pn.turnAway, 0, lens, true);
-        if (lens === null) small.mesh.position.y = small.rest;
-      } else keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
-        pn === W.prompt ? null : lens, coverLine || !!W.ends?.[about]);
+      if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);
+      else keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
+        lens, coverLine || !!W.ends?.[about]);
     }
     if (!hadPrompt) shelf = null;
     if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleLow = null;
