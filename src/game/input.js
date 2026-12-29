@@ -100,6 +100,7 @@ function headsetWords(uses, light, tablet, board) {
   ];
   return {
     use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, start: 'Pull a trigger to start the night',
+    swing: 'Swing and release grip',
     retry: `${tablet}: retry this night`, next: 'Either trigger: new night', settings: `${board}: settings`,
     startCues: { ...unavailable, wait, missing: 'Wake a controller to start',
       held: 'Release the trigger, then pull again', both: 'Release both triggers, then pull one' },

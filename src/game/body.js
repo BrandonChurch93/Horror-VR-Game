@@ -164,10 +164,17 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       return night.roomLit[r] ? `${W.use}: light off` : night.F.dark ? `${W.use}: light switch (the breaker is out)` : night.t < night.coolUntil[r] ? `${W.use}: light switch (the breaker is resting)` : `${W.use}: light on`;
     }
     if (f?.kind === 'lure') return `${W.use}: set it going (${f.o.name})`;
-    // the words name what is in the hand and, in brackets, the thing it came from (R68)
+    // The trolley is in the sprint line. Name the load in one line and
+    // teach the release, not another squeeze, once the VR grip is shut.
+    const load = makers[s.holding];
+    if (load?.code === 'N21') return W.swing ?? `${W.grab}: throw bottles`;
     const of = (m) => (m.takes ? `${m.takes} (${m.name})` : `(${m.name})`);
-    if (s.holding >= 0) return `${W.grab}: throw ${of(makers[s.holding])}`;
-    const t = nearestThrowable(); if (t) { s.offer = t.i; return `${W.grab}: pick up ${of(t)}`; }
+    if (load) return `${W.grab}: throw ${of(load)}`;
+    const t = nearestThrowable();
+    if (t) {
+      s.offer = t.i;
+      return t.code === 'N21' ? `${W.grab}: take bottles` : `${W.grab}: pick up ${of(t)}`;
+    }
     return '';
   }
 

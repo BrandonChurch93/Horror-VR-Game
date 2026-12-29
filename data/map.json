@@ -3373,6 +3373,8 @@
    "name": "Drinks trolley from the reception",
    "kind": "shatter",
    "reach": "next",
+   "on": 0.94,
+   "shards": 0,
    "throw": "bottles and glasses",
    "code": "N21"
   },

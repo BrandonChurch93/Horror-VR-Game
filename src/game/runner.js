@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HALL_RUNNER } from '../core/hall-runner.js';
+import { HALL_RUNNER, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { mulberry32 } from '../core/random.js';
 
 // One strip of wool. Weave the border, stylised leaves and worn central
@@ -77,7 +77,7 @@ export function buildRunner(group) {
     new THREE.MeshStandardMaterial({ map, roughness: 1, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.038 }));
   rug.name = 'Great Hall · wool runner';
   rug.rotation.x = -Math.PI / 2;
-  rug.position.set((east + west) / 2, 0.009, (north + south) / 2);
+  rug.position.set((east + west) / 2, WOOL_HEIGHT, (north + south) / 2);
   rug.receiveShadow = true;
   group.add(rug);
 }

@@ -17,6 +17,7 @@ import { buildAmp } from './amp.js';
 import { buildFrontDoors } from './front-doors.js';
 import { buildCoverSigns } from './cover-signs.js';
 import { buildRunner } from './runner.js';
+import { buildDrinks } from './drinks.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -28,6 +29,7 @@ import { buildRunner } from './runner.js';
 // A noise maker is drawn as the shape the build has for it, and as a box only where it has none (mails 207, 212, 217, 225 and 230
 // of Dec 14; in each case the shape is shown in the same change that leaves the box out, so that no picture holds both):
 //   'copy'  a copy of its kind (world/copies.js: clatter, shatter, clang), stood, laid on its side, carried and thrown by its code;
+//   'carrier' a removable load with its own trolley and broken glass, not the generic jar or its fragments;
 //   'body'  a body by name (world/props.js): the two lures, which the night shows and which do not move, and the shapes a room
 //           builds as loose bodies under the thing's code (data/props.json, data/statues.json): the night lays those on their
 //           side when the thing is knocked, and of a thing that breaks it leaves out the body that stands highest;
@@ -375,9 +377,12 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
     const u = (t - k + (alpha === undefined ? 0 : (Math.max(0, body.state.steps - 1) % BODY_PER_RULE + alpha) * BODY_DT)) / secs;
     return u >= 1 ? 1 : u <= 0 ? 0 : u * (push + (1 - push) * u);
   }
+  const trolley = map.noise.find(n => n.code === 'N21');
+  const drinks = trolley && buildDrinks(group, trolley);
   const makers = body.makers.map((m) => {
     const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
     const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, BOX_TALL, 0.26];
+    if (q === trolley) size[1] = drinks.tall;
     m.tall = size[1];                          // R413: how high what is drawn for it stands; fit() says it again when the page's shape for it changes
     const k = K.add(size, tint[m.kind], 0.06), shards = B.add([0.5, 0.03, 0.5], tint[m.kind], 0.04);
     // what the build has for it: a copy of a kind, or bodies by name (those marked `night` start left out and are the night's to show)
@@ -399,6 +404,7 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
   // what stands for noise maker v on this page now (see the head of this file). A thing the hand can take is never a body: a body
   // is not carried.
   const standsAs = (v) => {
+    if (drinks && v.code === trolley.code) return 'carrier';
     const mine = v.bodies.filter((b) => b.night), built = v.bodies.filter((b) => !b.night);
     if (built.length && !v.canThrow && built.every((b) => propBody(b.name))) return 'body';
     if (ROOMS_SHAPE[v.code]) return listed(...ROOMS_SHAPE[v.code]) ? 'shape' : 'box';
@@ -445,7 +451,7 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
   held.visible = false; group.add(held);
   let heldWas = '', carried = null;
   const world = held.updateMatrixWorld;
-  held.updateMatrixWorld = function (force) { if (carried && held.visible) placeCopy(carried.code, held.position.x, held.position.y - carried.copy.half, held.position.z); world.call(this, force); };
+  held.updateMatrixWorld = function (force) { if (carried?.as === 'copy' && held.visible) placeCopy(carried.code, held.position.x, held.position.y - carried.copy.half, held.position.z); world.call(this, force); };
 
   // ---- cameras: a small box high on the wall with a red light that blinks while it records
   // The light is ONE small box under the middle of the camera's box (R202, mail 239): it shows from in front, from each side and
@@ -621,6 +627,10 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
     }
     if (!box) K.place(v.k, 0, 0, 0, { shown: false });
     v.box = box;
+    if (v.as === 'carrier') {
+      v.pieces = drinks.place(q, held, body.state.steps * BODY_DT);
+      return;
+    }
     // R324 (mail 303 of Dec 14): a jar that breaks shows its broken shape where it broke (world/copies.js, the copy
     // `<code>/broken`: the foot of the jar and its shards round it), on the floor or on the top it stood on, in place of the
     // night's flat patch. A thing whose kind has no broken shape, or a page that holds no copies, keeps the patch.
@@ -878,13 +888,15 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
       if (inHand) {
         const up = v.as === 'copy' ? v.copy.half : v.half, now = `${i} ${v.as}`;
         held.position.set(m.x, y + up, m.z);
-        if (heldWas !== now) { heldWas = now; if (v.as === 'copy') H.place(0, 0, 0, 0, { shown: false }); else { H.size[0] = v.size; H.tint(0, v.color); H.place(0, 0, 0, 0); } }
+        if (heldWas !== now) { heldWas = now; if (v.as === 'copy' || v.as === 'carrier') H.place(0, 0, 0, 0, { shown: false }); else { H.size[0] = v.size; H.tint(0, v.color); H.place(0, 0, 0, 0); } }
       }
       if (v.was === was) return; v.was = was; wrote = true;
       put(v, i, { broken: !!m.broken, inHand, fallen, knocked, home, x: m.x, y, z: m.z }, fall);
     });
     if (wrote) K.mesh.visible = makers.some((v) => v.box);
-    carried = b.holding >= 0 && makers[b.holding].as === 'copy' ? makers[b.holding] : null;
+    drinks?.scatter((b.steps + (alpha ?? 0)) * BODY_DT);
+    const load = makers[b.holding];
+    carried = load?.as === 'copy' || load?.as === 'carrier' ? load : null;
     const led = !F.nocam && (t % 2) < 1.6;
     for (const c of cams) if (c.on !== led) { c.on = led; c.put(led); }
     held.visible = b.holding >= 0;
@@ -901,7 +913,7 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
   // how noise maker i is drawn now, in a word: 'standing', 'fallen', 'broken', 'in the hand' or 'where it landed' (for tests)
   // on(i): how high it stands at home, and how high its pieces lie there once broken (metres; for tests)
   // leaveTo(taken): see above. owned(): the codes of the things the night leaves to the rooms now, and the rooms whose fittings it does (for tests)
-  // as(i): what stands for it on this page: 'copy', 'body', 'shape', 'room' or 'box' (for tests). before(): the things as they stand before a night
+  // as(i): 'copy', 'carrier', 'body', 'shape', 'room' or 'box'. before(): the things as they stand before a night
   // crate(): the Listener's crate: { room, shape, body, shut }: shut true or false as the night has it now, null where the page
   // does not hold both of its shapes and the room's piece stands as built (for tests)
   // grips(): R300, the parts of the faults that the fix moves, as posed in this picture: [{ code (the fault), body (its name),

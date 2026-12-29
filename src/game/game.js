@@ -323,10 +323,10 @@ export async function makeGame(o) {
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
-      // pieces (R324): null until it is broken; then { as: 'shape' (its kind's broken shape, a copy under `<code>/broken`) or 'patch' (the night's flat patch), at: [x, y, z] }
+      // pieces: null until broken; then { as: 'shape' (a copy), 'glass' (the carrier spill) or 'patch', at: [x, y, z] }
       // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
       // tall, air (R413): how high what is drawn for it stands, in metres; is it in the air now (the body's list of flights)
-      // as: what stands for it on this page ('copy', 'body', 'shape', 'room' or 'box': things.js). hand: null, or where the thing in the hand is and the copy it carries
+      // as: 'copy', 'carrier', 'body', 'shape', 'room' or 'box' (things.js). hand: null, or the grip position and what it carries
       hand: things.hand(),
       // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]
       covers: things.covers(),

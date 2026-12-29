@@ -42,6 +42,12 @@
 - Steps: click the tilted left stick once, or hold Shift on desktop. Follow the carpet to the tree marked HIDE. In VR, let go of the stick, grip the striped bar and slide the cloth aside. On desktop, use E. Watch the aisle from cover. Let go, wait for the search to pass, then grip again and slide out. Return to the Workshop route.
 - Expect: steps soften on the carpet, not on the stone. Knocking glass makes a separate crash. The tree direction returns after the pickup prompt. Looking back at the Listener clears it immediately, as does reaching the grip. Getting in and out takes a deliberate action and the guard can still be caught. No automatic turn, teleport or hunter marker. Stopping in the Lobby remains an alternative.
 
+## Dodge or throw the bottles
+- Start: turn left onto the red carpet from the Lobby arch. The brass drinks trolley stands on the left with the bottle carrier on the top shelf. The open strip of carpet runs to its right.
+- Pass on the right: the bottles stay upright. Cut close at a walk or sprint: the trolley rolls back, glass falls across the carpet and there is one crash. Keep running to the hollow tree.
+- On a fresh attempt, stop short of the trolley. Reach for the handle and squeeze your free grip. Swing toward the mammoth and release. On desktop, click to take, aim away from the tree and click to throw. Check the grip prompt, the empty shelf, the carrier in flight and a single crash at its landing, not at the trolley. Wait until the Listener follows the impact, then run to the tree. Moving too soon can still get you caught.
+- Expect: no duplicate jar, box or old shards. The carrier returns to the shelf at the start of a new attempt, even after a catch. The hand and the rug are empty.
+
 ## Find cover on the run
 - Start: default Night 1. Clear the Armour hall keypad and lower the tablet. On a separate visit, face the campaign tent before reaching its flap.
 - Steps: turn from the keys, move around the suits of armour and run to the sentry box. At the last repair, turn back from the tap and head to the middle stall. Test the grip in VR and E on desktop.

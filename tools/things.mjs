@@ -355,7 +355,9 @@ try {
     }
     for (const m of things.makers.filter((q) => q.canThrow)) {
       const row = { code: m.code, name: m.name, kind: m.kind, how: 'thrown', ok: false };
-      const words = await N.stand([m.x, m.z], m.from, '^Click: pick up ' + esc(m.takes) + ' \\(' + esc(m.name) + '\\)$', m.take);   // R68: what the hand takes, then the thing it comes from
+      const bottles = m.code === 'N21';
+      const offer = bottles ? '^Click: take bottles$' : '^Click: pick up ' + esc(m.takes) + ' \\(' + esc(m.name) + '\\)$';
+      const words = await N.stand([m.x, m.z], m.from, offer, m.take);
       if (words) {
         const mk = await N.mark();
         const held = await N.click((c) => window.__game.night().player.holding === c, m.code);
@@ -367,7 +369,8 @@ try {
         }
         const throwWords = await N.prompt();
         const let_go = held && await N.click(() => window.__game.night().player.holding === null, null);
-        row.words = words; row.ok = let_go && !!m.takes && throwWords === `Click: throw ${m.takes} (${m.name})` && await N.heard('landed', 'thing', m.code, mk, 10);
+        const release = bottles ? 'Click: throw bottles' : `Click: throw ${m.takes} (${m.name})`;
+        row.words = words; row.ok = let_go && !!m.takes && throwWords === release && await N.heard('landed', 'thing', m.code, mk, 10);
       } else row.note = 'no words to pick it up';
       rows.push(row); console.log(JSON.stringify(row));
     }
@@ -417,7 +420,7 @@ try {
       // R324: a thing that has a broken shape (a copy under `<code>/broken`) shows it once it is broken, where its pieces lie, and
       // then has no flat patch; until it is broken the shape is left out
       {
-        const has = now.filter((m) => m.second), bad = [];
+        const has = now.filter((m) => m.second && m.as !== 'carrier'), bad = [];
         for (const m of has) {
           const br = m.drawn === 'broken';
           if (m.second.shown !== br) bad.push(`${m.code}: drawn ${m.drawn}, its broken shape ${m.second.shown ? 'shown' : 'left out'}`);
@@ -429,6 +432,10 @@ try {
           { withABrokenShape: has.map((m) => m.code), broken: brokeNow.map((m) => `${m.code} at (${m.lies.at.map((v) => +v.toFixed(2)).join(', ')})`), brokenWithoutAShape: now.filter((m) => m.drawn === 'broken' && !m.second).map((m) => `${m.code}: ${m.lies?.as}`), wrong: bad });
       }
       for (const m of now) {
+        if (m.code === 'N21') {
+          if (m.as !== 'carrier' || m.box || m.copy?.shown || m.second?.shown) wrong.push('N21: carrier missing or generic jar, fragments or box still visible');
+          if (m.drawn !== 'broken' || m.lies?.as !== 'glass') wrong.push('N21: no shattered glass after the throw');
+        }
         if (m.as === 'copy') {
           if (m.box) wrong.push(`${m.code}: a box beside its copy`);
           if (m.copy.shown !== (m.drawn !== 'broken')) wrong.push(`${m.code}: drawn ${m.drawn}, its copy ${m.copy.shown ? 'shown' : 'left out'}`);
@@ -458,7 +465,10 @@ try {
         }
       }
       const off = now.filter((m) => m.as === 'copy' && !(near(m.copy.home.x, m.x) && near(m.copy.home.z, m.z) && near(m.copy.home.y, m.on)) && m.drawn !== 'where it landed' && m.drawn !== 'broken').map((m) => `${m.code}: the record has (${m.copy.home.x}, ${m.copy.home.y}, ${m.copy.home.z}), the night (${m.x}, ${m.on}, ${m.z})`);
-      const carried = rows.filter((r) => r.how === 'thrown' && r.inTheHand), badHand = carried.filter((r) => (r.inTheHand.as === 'copy') !== (r.inTheHand.carries === r.code) || (r.inTheHand.as === 'copy' && !(r.inTheHand.copyShown && r.inTheHand.apart < 0.01)) || (r.inTheHand.as !== 'copy' && r.inTheHand.copyShown));
+      const carried = rows.filter((r) => r.how === 'thrown' && r.inTheHand);
+      const badHand = carried.filter(({ code, inTheHand: h }) =>
+        (h.as === 'copy' || h.as === 'carrier') !== (h.carries === code) ||
+        (h.as === 'copy' ? !h.copyShown || !(h.apart < 0.01) : h.copyShown));
       say('what stands for each noise maker stands as the night has it: a copy, a body, a piece of its room, the room\'s own shape or a box, and never two of them', wrong.length === 0 && badHand.length === 0 && carried.length === rows.filter((r) => r.how === 'thrown').length,
         { copies: count('copy').length, bodies: count('body'), pieces: count('shape'), rooms: count('room'), boxes: count('box'), wrong, inTheHand: carried.map((r) => `${r.code} ${r.inTheHand.as}${r.inTheHand.as === 'copy' ? ' ' + r.inTheHand.apart + ' m from the hand\'s place' : ''}`), wrongInTheHand: badHand.map((r) => r.code), homeOfTheRecordIsNotTheNights: off });
     }
