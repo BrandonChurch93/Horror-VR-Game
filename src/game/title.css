@@ -220,7 +220,7 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   #night-title[data-report="yes"][data-vr="unsupported"] .play-flat[aria-keyshortcuts]::after { content: "Enter"; }
 }
 .shift-options { gap: 0 32px; flex-wrap: wrap; margin-top: clamp(18px, 3.2vh, 40px); }
-#night-title .option {
+.shift-shell .option {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -237,7 +237,7 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   transform: translateY(-2px) rotate(45deg);
 }
 .option[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
-#night-title .option:is(:hover, [aria-expanded="true"]) { color: var(--brass); }
+.shift-shell .option:is(:hover, [aria-expanded="true"]) { color: var(--brass); }
 .shift-panel {
   border-top: 1px solid #bd9f756b;
   padding: 14px 0 2px;

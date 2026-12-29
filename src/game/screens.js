@@ -134,13 +134,13 @@ export function buildScreens(projectName, hideView, settings = null) {
   document.body.append(root);
 
   // This is not the title or a report. Keep the shift and its HUD intact
-  // underneath, with no path from a title key to a new night. The same
-  // WebXR button moves here so the request stays inside a user gesture.
+  // underneath, with no path from a title key to a new night. Only a
+  // headset interruption needs the WebXR button in the dialog.
   let intermission = null;
-  const pauseVR = (info, enter, desktop) => {
+  const pauseShift = (info, enter, desktop) => {
     if (intermission) return;
     const dialog = part('dialog', 'shift-shell'); dialog.id = 'shift-pause';
-    dialog.dataset.vr = 'ready';
+    if (enter) dialog.dataset.vr = 'ready';
     dialog.setAttribute('aria-labelledby', 'pause-name');
     dialog.setAttribute('aria-describedby', 'pause-place pause-progress pause-hint');
     dialog.addEventListener('cancel', e => e.preventDefault());
@@ -151,20 +151,47 @@ export function buildScreens(projectName, hideView, settings = null) {
     heading.append(part('span', 'main-name', 'Shift paused'), part('span', 'sub-name', 'Night ' + info.night));
     const place = part('p', 'shift-goal', [info.room, info.cover].filter(Boolean).join(' · '));
     place.id = 'pause-place';
-    const progress = part('p', 'shift-brief', info.fixed + ' of ' + info.total + ' repairs complete.');
+    const progress = part('p', 'shift-brief', info.fixed + ' of ' + info.total + ' repairs complete.' + (info.objective ? ' ' + info.objective : ''));
     progress.id = 'pause-progress';
     const choices = part('div', 'shift-actions');
-    const slot = part('div', 'vr-slot');
-    const flat = part('button', 'play-flat', 'Continue on desktop'); flat.id = 'resume-desktop';
+    const flat = part('button', 'play-flat', enter ? 'Continue on desktop' : 'Resume shift'); flat.id = 'resume-desktop';
     flat.addEventListener('click', () => { if (!flat.disabled) desktop(); });
     const status = part('p', 'shift-hint'); status.id = 'pause-hint';
     status.setAttribute('role', 'status');
-    slot.append(enter);
-    choices.append(slot, flat);
+    if (enter) {
+      const slot = part('div', 'vr-slot');
+      slot.append(enter);
+      choices.append(slot);
+    } else {
+      flat.setAttribute('aria-keyshortcuts', 'P');
+      status.textContent = 'The clock and hunters have stopped. Press P to resume.';
+    }
+    choices.append(flat);
     column.append(heading, place, progress, choices, status);
+    if (!enter) {
+      // Unlike Tab in the museum, looking up a key here is safe.
+      const options = part('div', 'shift-options');
+      const controls = part('button', 'option controls', 'Controls');
+      const list = part('div', 'shift-panel', input.help.join('\n'));
+      list.id = 'pause-controls';
+      const expand = open => {
+        controls.setAttribute('aria-expanded', String(open));
+        list.hidden = !open;
+        if (open) list.scrollIntoView({ block: 'nearest' });
+      };
+      controls.setAttribute('aria-controls', list.id);
+      expand(false);
+      controls.addEventListener('click', () => expand(list.hidden));
+      dialog.addEventListener('keydown', e => {
+        if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) e.preventDefault();
+        if (e.code === 'Escape' && !list.hidden) { expand(false); controls.focus(); }
+      });
+      options.append(controls);
+      column.append(options, list);
+    }
     dialog.append(still.cloneNode(), top, column);
     root.append(dialog);
-    intermission = { dialog, flat, status, info };
+    intermission = { dialog, flat, status, info, enter };
     dialog.showModal();
   };
   const closePause = () => {
@@ -243,7 +270,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     title.dataset.vr = state;
     retry.disabled = play.disabled = state === 'pending' || state === 'live';
     hint.textContent = message;
-    if (intermission) {
+    if (intermission?.enter) {
       const { dialog, flat, status } = intermission;
       dialog.dataset.vr = state;
       flat.disabled = play.disabled;
@@ -287,8 +314,9 @@ export function buildScreens(projectName, hideView, settings = null) {
   addEventListener('blur', () => { down.clear(); });           // a key let go while the page was not listening is not held against the next press
   const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   return {
-    root, source, vrSlot, vrStatus, pauseVR, closePause,
+    root, source, vrSlot, vrStatus, pauseShift, closePause,
     get paused() { return !!intermission; },
+    get desktopPaused() { return !!intermission && !intermission.enter; },
     vrTitle(keys) { titleKeys = keys; },
     // for tests and for whoever opens the list without a click: settingsOpen(true | false); answers whether it is open now
     settingsOpen(on) { if (settings && setFor && on !== undefined) { helpOpen = false; setOpen = !!on; setDraw(); } return !!settings && setFor && setOpen; },
@@ -337,7 +365,7 @@ export function buildScreens(projectName, hideView, settings = null) {
       const startCue = (report ? input.nextCues : input.startCues)?.[keys?.start];
       const retryCue = input.retryCues?.[keys?.retry];
       return { title: up, name: projectName, last: last.textContent, tip: up ? tip : '',
-        pause: intermission ? { ...intermission.info, state: vr, hint: intermission.status.textContent } : null,
+        pause: intermission ? { ...intermission.info, state: intermission.enter ? vr : 'desktop', hint: intermission.status.textContent } : null,
         vrEntry: up && setFor ? { state: vr, hint: hint.textContent, tab: launchTab ? tab.textContent : null } : null,
         start: setFor ? play.textContent : startCue ?? (report ? input.next : input.start),
         retry: report ? (setFor ? retry.textContent : retryCue ?? input.retry) : '',

@@ -470,6 +470,7 @@ export async function makeGame(o) {
     // save() saves the night's log as the panel's button does and gives back the line under the button (R77)
     get tuning() { return tuning ? { rows: tuning.rows, apply: (path, value) => tuning.apply(path, value), preset: tuning.usePreset, firstNight: tuning.setFirstNight, hideTurn: tuning.setHideTurn, hideLightOff: tuning.setHideLightOff, show: tuning.show, save: tuning.save } : null; },
     source, setSource, body, creatures, things, tablet, screens, live, BODY_HZ,
+    get keyboard() { return filler === keys ? keys : null; },
     // R308: the player's own settings, or null (a scripted player, the Film setting): { get(), first(), set(name, value), step(name, dir), onChange(fn), rows() }
     settings,
     // R393, for tests: the keyboard and mouse's own account of the mouse, or null (a scripted player): { free (the view is turned by a

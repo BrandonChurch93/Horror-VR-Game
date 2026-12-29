@@ -1,0 +1,143 @@
+// node tools/desktop-pause.mjs — real browser input from a fresh clock-in.
+// With --preview, supply a private preview URL on stdin. Never log it.
+import assert from 'node:assert/strict';
+import { createInterface } from 'node:readline';
+import { mkdirSync } from 'node:fs';
+import { launch, serve } from './lib/harness.mjs';
+
+const preview = process.argv.includes('--preview'), folder = 'out/work/desktop-pause';
+const server = preview ? null : await serve();
+const input = preview && createInterface({ input: process.stdin, terminal: false });
+const url = preview ? await new Promise(ok => input.once('line', ok)) : server.url;
+if (input) { input.close(); process.stdin.unref?.(); }
+mkdirSync(folder, { recursive: true });
+const browser = await launch();
+const issues = [];
+const page = await browser.newPage({ viewport: { width: 1040, height: 585 }, deviceScaleFactor: 1 });
+page.setDefaultTimeout(100000);
+page.on('pageerror', e => issues.push(e.name));
+page.on('console', m => { if (m.type() === 'error') issues.push('browser error'); });
+page.on('response', r => { if (r.status() >= 400) issues.push(r.status()); });
+const state = () => page.evaluate(() => {
+  const g = __game, s = g.screen(), n = g.night(), c = g.clock(), a = __sound.facts();
+  const dialog = document.querySelector('#shift-pause');
+  return { phase: s.phase, build: g.info().commit, mouse: g.mouse(), pause: s.pause,
+    visible: !!dialog?.matches(':modal'), focus: !!dialog?.contains(document.activeElement),
+    same: !window.render_game_to_text || JSON.stringify(s.pause) === JSON.stringify(JSON.parse(render_game_to_text()).pause),
+    paused: c.paused, frames: c.pictures, audio: a.context, camera: s.tabletWords?.camera,
+    stable: { step: c.steps, time: n.t, night: s.night, seed: n.seed, guard: n.player, look: g.look(),
+      hunters: n.creatures, jobs: n.faults, audioSteps: a.steps } };
+});
+const shot = tag => page.screenshot({ path: folder + '/' + (preview ? 'preview' : 'normal') + '-' + tag + '.jpg', quality: 93 });
+const wait = (fn, arg) => page.waitForFunction(fn, arg);
+const press = key => page.keyboard.press(key);
+const waitOnPause = async () => {
+  await wait(() => __game.clock().paused && __sound.facts().context === 'suspended');
+  const before = await state();
+  assert(before.visible && before.focus && !before.mouse.locked && before.pause.state === 'desktop' && before.same);
+  await wait(n => __game.clock().pictures > n + 5, before.frames);
+  const after = await state();
+  assert.deepEqual(after.stable, before.stable);
+  return after;
+};
+const resume = async paused => {
+  await wait(n => !__game.clock().paused && __game.clock().steps > n + 32 &&
+    __sound.facts().context === 'running', paused.stable.step);
+  const s = await state();
+  assert(!s.pause && !s.visible && s.same);
+  assert.equal(s.stable.night, paused.stable.night);
+  assert.equal(s.stable.seed, paused.stable.seed);
+  return s;
+};
+let at = 'load';
+try {
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await wait(() => window.__game?.screen()?.starts?.key && !document.querySelector('#opening'));
+  await press('p');
+  const title = await state();
+  assert(!title.paused && title.phase === 'title');
+  await page.locator('#controls-line').click();
+  assert.match(await page.locator('#controls-list').innerText(), /P: pause or resume/);
+  await press('Escape');
+  at = 'clock in';
+  await page.locator('#play-desktop').click();
+  await wait(() => __game.night().step > 1 && (__game.mouse().locked || __game.mouse().free));
+  const first = await state();
+  assert.equal(first.stable.guard.room, 'office');
+  assert.equal(first.stable.night, 1);
+  assert.equal(first.stable.seed, 1912);
+  if (preview) assert(first.mouse.free && !first.mouse.can);
+  // Refusal of a lock must still leave drag controls available.
+  if (first.mouse.locked) {
+    at = 'browser released mouse';
+    await page.evaluate(() => document.exitPointerLock());
+    const paused = await waitOnPause();
+    await page.locator('#resume-desktop').click();
+    const next = await resume(paused);
+    assert(next.mouse.locked || next.mouse.free);
+  }
+  at = 'camera';
+  await press('2');
+  await wait(() => __game.screen().tablet && __game.screen().tabletWords?.camera === 2 && __game.night().player.tablet);
+  await press('f');
+  await press('c');
+  await wait(() => !__game.night().player.flashlight && __game.night().player.crouch);
+  at = 'pause';
+  await page.keyboard.down('w');
+  await press('p');
+  const paused = await waitOnPause();
+  assert.equal(paused.pause.room, 'Security office');
+  assert.equal(paused.camera, 2);
+  assert.equal(paused.pause.fixed, 0);
+  await shot('pause');
+  await press('r');
+  await press('Escape');
+  await page.locator('#shift-pause .controls').click();
+  const list = page.locator('#pause-controls');
+  assert.match(await list.innerText(), /Tab: tablet/);
+  if (preview) assert.match(await list.innerText(), /Drag with the left mouse button/);
+  await shot('keys');
+  at = 'narrow help';
+  await page.setViewportSize({ width: 375, height: 667 });
+  await list.scrollIntoViewIfNeeded();
+  assert(await page.locator('#shift-pause').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  await shot('narrow');
+  await press('Escape');
+  assert(!(await list.isVisible()));
+  await page.setViewportSize({ width: 1040, height: 585 });
+  assert.deepEqual((await waitOnPause()).stable, paused.stable);
+  at = 'resume with movement still down';
+  await press('p');
+  const back = await resume(paused);
+  await page.keyboard.up('w');
+  for (const key of ['x', 'z', 'cam', 'crouch', 'flashlight', 'tablet']) {
+    assert.equal(back.stable.guard[key], paused.stable.guard[key], key);
+  }
+  assert.equal(back.camera, 2);
+  await shot('camera');
+  at = 'new input';
+  await press('Tab');
+  await press('c');
+  await press('f');
+  await wait(() => !__game.screen().tablet && !__game.night().player.tablet &&
+    !__game.night().player.crouch && __game.night().player.flashlight);
+  await page.keyboard.down('d');
+  await wait(z => Math.abs(__game.night().player.z - z) > .15, back.stable.guard.z);
+  await page.keyboard.up('d');
+  await press('Escape');
+  const esc = await waitOnPause();
+  await page.locator('#resume-desktop').click();
+  const final = await resume(esc);
+  assert.equal(final.stable.guard.room, 'office');
+  assert.deepEqual(issues, []);
+  console.log(JSON.stringify({ build: first.build, mouse: first.mouse, phase: final.phase,
+    paused: paused.pause, camera: back.camera, restored: back.stable.guard, audio: [paused.audio, back.audio],
+    steps: [paused.stable.step, back.stable.step, esc.stable.step, final.stable.step], issues }));
+} catch (e) {
+  console.error(at, e.name, e.message.replace(/https?:\/\/\S+/g, '[address]').slice(0, 600),
+    await state().catch(() => null), issues);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  await server?.close();
+}

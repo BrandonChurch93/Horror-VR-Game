@@ -309,6 +309,12 @@
 - Hold a trigger on entry or pull it during the first second. The board should ask you to release it, not start the shift. Pulling the other trigger before letting go should ask you to release both. Release both, then pull either one at the green prompt.
 - At the title open Settings with Y, swap the flashlight hand, and close with B. The board should now name the left flashlight, right grip, A for the tablet and B for Settings. A trigger held through closing Settings must be released before it can start a night.
 
+## Pause on desktop
+- Clock in with Play on desktop. Look for the Tab and P hints. Press 2, crouch with C and switch off the flashlight with F. Press P while walking. Check that the pause shows Security office, not the Great Hall on Camera 2. Open Controls and close the list with Escape. The clock and hunters should still be stopped, even if you press R.
+- Choose Resume shift or press P. The guard should be stationary, still crouched in the dark with Camera 2 up. Press the movement key again to move. On a browser that captures the mouse, releasing capture should pause. In the private preview, drag to look instead. Run `node tools/desktop-pause.mjs` for the browser check, or pass `--preview` and supply the preview address on standard input.
+- On the default night switch away during the Listener encounter. Returning to the same tab should not resume the chase until you choose to. If caught, retry with R. Pause while holding E at the climate panel. Compare the remaining time, resume and wait without pressing E. The repair should not finish by itself. Hold E again to finish.
+- Try Escape while entering the spray booth, then pause again from inside with the tablet up. The view should finish turning into cover, and the guard should stay inside until you press E. Complete the keypad and tap, pause inside the middle stall, and resume through dawn. Reloading the tab is not a resume.
+
 ## Resume an interrupted shift
 - After the Workshop climate repair, end the immersive session without closing the tab. Expect Shift paused, Night 1, Workshop, the current time, one repair done and no mouse capture. Wait and press Escape. The clock, guard, creatures and audio must stay stopped.
 - Choose Resume VR, cancel the permission prompt and check that the same choices remain. Try again. Expect the same position and direction, not a title, a fresh start or a black view. Raise the tablet on Camera 2 and repeat. The camera should still be up and the next press should lower it.

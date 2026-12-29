@@ -65,7 +65,7 @@ import { BODY_HZ } from '../core/time.js';
 export const WORDS = {
   keys: {
     use: 'E', hold: 'E, held', keep: 'Keep E held, stand still, look anywhere', grab: 'Click', start: 'Click to start the night',
-    help: ['Mouse: look.  W A S D: walk.  Shift: run.  Z: sneak.  C: crouch.  F: flashlight.', 'E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.'],
+    help: ['Mouse: look.  W A S D: walk.  Shift: run.  Z: sneak.  C: crouch.  F: flashlight.  P: pause or resume.', 'E: use, hide or leave cover.  Hold E to fix while standing still.  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.'],
     tune: 'Tuning (` hides and shows this, and frees the mouse; click the view to look around again)',
   },
   // the headset, both ways round of the hands (R332): `headset` with the flashlight in the right hand, so that the left hand
@@ -357,10 +357,26 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
     if (free && e.button === 0) drag = { moved: 0 };
   };
   const release = (e) => { if (e.button !== 0 || !drag) return; if (on && free && drag.moved <= still) clicked(); drag = null; };
-  addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', () => { keys.clear(); held.clear(); drag = null; });
+  let interrupt = null;
+  const clearInput = () => {
+    keys.clear(); fresh.clear(); drag = null; click = false; clickWant = cam = -1; yaw = pitch = 0;
+  };
+  addEventListener('keydown', down); addEventListener('keyup', up);
+  addEventListener('blur', () => { held.clear(); clearInput(); if (on) interrupt?.('blur'); });
   addEventListener('mousemove', move); canvas.addEventListener('mousedown', press); addEventListener('mouseup', release);
   if (can) {
-    document.addEventListener('pointerlockchange', () => { if (locked()) { had = true; noes = 0; asked = false; setFree(false); } });
+    let captured = false;
+    document.addEventListener('pointerlockchange', () => {
+      if (locked()) {
+        if (!on) { document.exitPointerLock?.(); return; }
+        captured = had = true; noes = 0; asked = false; setFree(false);
+      } else if (captured) {
+        // A browser can consume Escape itself. A refused request, on
+        // the other hand, must leave the player free to drag and play.
+        captured = false;
+        if (on) interrupt?.('mouse');
+      }
+    });
     document.addEventListener('pointerlockerror', no);
   }
 
@@ -382,7 +398,16 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
       cam = -1; click = false; clickWant = -1;
       phaseWas = hand?.phaseWas ?? hand?.phase ?? 'free';
     },
-    stop() { on = false; drag = null; click = false; clickWant = -1; keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock?.(); },
+    onInterrupt(fn) { interrupt = fn; },
+    stop() { on = false; clearInput(); if (locked()) document.exitPointerLock?.(); },
+    // A pause is not a new night. Keep the turn into cover and its
+    // flashlight timing. Discard presses not yet seen by the body, as
+    // well as any keys held through the dialog.
+    resume(body) {
+      held.clear(); clearInput();
+      flashlight = body.torch; tablet = body.tablet; crouch = body.crouch;
+      on = true; ask();
+    },
     read(body) {
       const i = blankIntent();
       const has = (...c) => c.some((k) => keys.has(k) || fresh.has(k));

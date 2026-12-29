@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
-import { DISPATCH_BREAK, shiftLog } from '../game/directions.js';
+import { DISPATCH_BREAK, FAULT, shiftLog } from '../game/directions.js';
 import { wordsOf } from '../game/input.js';
 import { makeSession } from './session.js';
 import { makeInput, makeSource, titleControls } from './input.js';
@@ -129,6 +129,12 @@ export function installXR(o) {
   // request pointer lock) merely because the browser ended immersion.
   const resumeDesktop = () => {
     if (!G.screens.paused || session.session || button.disabled) return;
+    if (G.screens.desktopPaused) {
+      G.screens.closePause();
+      G.keyboard.resume(gb.state);
+      visibility(null);
+      return;
+    }
     G.screens.closePause();
     pauseLook = null;
     syncButton(G.phase);
@@ -138,13 +144,40 @@ export function installXR(o) {
   };
   function pauseShift() {
     if (G.screens.paused) return;
-    pauseLook = body.state.look;
-    const { clock, fixed, total } = shiftLog(G.session, live);
+    pauseLook = mine ? body.state.look : null;
+    const { clock, fixed, total, left } = shiftLog(G.session, live);
     const { night, route } = G.screen();
     const b = gb.state;
-    G.screens.pauseVR({ night, clock, fixed, total, room: route?.here ?? G.session.roomName(G.state().player),
-      cover: b.phase === 'hidden' ? gb.hides[b.hidden]?.name : null }, button, resumeDesktop);
+    const active = G.session.night.jobs[G.session.night.P.fixing];
+    const alarm = active?.fixedAt < 0 ? active : left[0];
+    const job = alarm && gb.jobs.find(j => j.code === alarm.code);
+    let objective = fixed === total ? 'Survive until 6 AM.' : 'No active alarms.';
+    if (job) {
+      objective = (FAULT[job.code] ?? job.what) + ' in ' + G.session.roomName(job) + '.';
+      if (alarm === active && !mine) {
+        const seconds = Math.max(0, alarm.secs - alarm.prog).toFixed(1);
+        objective += ' Hold E again to continue (' + seconds + ' s left).';
+      }
+    }
+    G.screens.pauseShift({ night, clock, fixed, total, objective, room: route?.here ?? G.session.roomName(G.state().player),
+      cover: b.phase === 'hidden' ? gb.hides[b.hidden]?.name : null }, mine ? button : null, resumeDesktop);
   }
+
+  function pauseDesktop(reason) {
+    if (G.phase !== 'night' || !G.keyboard || G.screens.paused || mine || session.session || button.disabled || probe.state.page) return;
+    if (reason === 'mouse' && G.tuning?.rows().shown) return;
+    G.keyboard.stop();
+    pauseShift();
+    visibility(null);
+  }
+  G.keyboard?.onInterrupt(pauseDesktop);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseDesktop('hidden'); });
+  addEventListener('keydown', e => {
+    if (e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    if (e.code !== 'KeyP' && e.code !== 'Escape') return;
+    if (e.code === 'KeyP' && G.screens.desktopPaused) resumeDesktop();
+    else pauseDesktop('key');
+  });
 
   session.on('before', () => {
     tierBefore = o.tier();
@@ -218,7 +251,7 @@ export function installXR(o) {
   };
   button.addEventListener('click', async (e) => {
     e.stopPropagation();
-    if (button.disabled) return;
+    if (button.disabled || G.screens.desktopPaused) return;
     if (session.presenting) { await session.leave(); return; }
     if (o.note?.textContent?.startsWith('Could not enter VR.')) o.note.textContent = '';
     setEntry('pending', 'Allow VR in your browser to continue.');

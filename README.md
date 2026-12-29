@@ -25,6 +25,9 @@ On Intel HD/UHD and recognized software graphics the game starts with the lighte
 | Use or hide | Press E at a prompt. Press it again to leave a hiding spot. |
 | Repair a fault | Stop at the prompt and hold E. You can look around while you work. |
 | Distract a creature | Click to pick up an object, then click to throw it. |
+| Pause or check the controls | Press P or Escape. Press P again or choose Resume shift to return. |
+
+Switching away from the game or losing mouse capture [pauses the shift](FLOWS.md#pause-on-desktop). The hunters, clock and sound stop. The pause screen shows your room, hiding place and current alarm. You can open Controls without restarting. When you return, press movement keys again and hold E again to finish a repair. Keep the tab open: reloading starts over.
 
 ## Check the cameras
 
