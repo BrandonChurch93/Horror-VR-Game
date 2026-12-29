@@ -16,7 +16,12 @@ const lines = [], out = { when: new Date().toISOString(), lines };
 const say = (ok, name, measured) => { lines.push({ check: name, pass: !!ok, measured }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${measured}`); };
 
 // a page canvas that draws nothing (words.js measures its lines with it and writes them on it)
-const pen = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (s) => ({ width: String(s).length * 11 }) : (k in t ? t[k] : () => {})), set: (t, k, v) => { t[k] = v; return true; } });
+const measureText = s => {
+  const width = String(s).length * 11;
+  return { width, actualBoundingBoxLeft: width/2, actualBoundingBoxRight: width/2,
+    actualBoundingBoxAscent: 14, actualBoundingBoxDescent: 4 };
+};
+const pen = new Proxy({ measureText }, { get: (t, k) => k in t ? t[k] : () => {}, set: (t, k, v) => { t[k] = v; return true; } });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => pen }) };
 
 const THREE = await import('three');
@@ -303,6 +308,45 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       }
     }
     say(m.visible && edge < 1, about + ': both eyes keep the door instruction through the turn', edge);
+  }
+}
+// From inside the loose crate, follow the Lamplighter across the jack
+// towards Storage. Looking up at its lamp used to lose the exit line.
+{
+  const { makeHide } = await import('../src/xr/hide.js');
+  const { hand, stage } = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json')));
+  const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === 'H1');
+  const spot = { ...h, i: 0, z: h.y, ez: h.ey }, head = [spot.x, hand.eye, spot.z];
+  const hide = makeHide({ scene: new THREE.Scene(), view: () => ({ ...stage.hide, fov: hand.fov }) });
+  hide.frame({ spot, eye: head[1], physical: true });
+  const shell = hide.state, clear = XR.words.inSpot.clear.H1;
+  const eyes = [90, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, .05, 50));
+  const inside = (p, limit) => Math.abs(p.x) <= limit && Math.abs(p.y) <= limit && Math.abs(p.z) < 1;
+  const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
+  const shape = XR.words.sill.H1, sill = shape ? { shape, eyes: { whole } } : null;
+  const poses = [[0,0], [-49,-4], [19,-6], [-66,-2], [-63,-2], [-42,-2], [-24,-2],
+    [-23.76,6.26], [-1.82,6.58], [17.66,6.08], [60,-2], [0,-32]];
+  for (const [name, sign] of [['Left', 1], ['Right', -1]]) {
+    const { w } = make(), m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
+    const prompt = { lines: [{ text: name + ' grip: push to get out', size: .28 }] };
+    w.aside(sign * clear.offset, clear.turn, clear.peekSlope);
+    const misses = [];
+    for (const [turn, tilt] of poses) {
+      const yaw = shell.look + THREE.MathUtils.degToRad(turn), pitch = THREE.MathUtils.degToRad(tilt);
+      for (const [i, eye] of eyes.entries()) {
+        eye.rotation.set(pitch, yaw, 0, 'YXZ');
+        eye.position.set(i ? .0315 : -.0315, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...head));
+        eye.updateMatrixWorld();
+      }
+      w.frame({ head, yaw, pitch, shell, prompt, sill });
+      const corners = [];
+      for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
+        corners.push(m.localToWorld(new THREE.Vector3(x, y, 0)).toArray());
+      const underGap = w.boards.small.wall !== 0 || corners.every(p => p[1] < head[1] - shell.under - shell.soft.under);
+      const besideGrip = turn !== 0 || w.boards.small.along * sign >= clear.offset - 1e-6;
+      if (!m.visible || !w.boards.small.fits || !whole(corners, 1) || !underGap || !besideGrip) misses.push([turn, tilt]);
+    }
+    say(!misses.length, name + ' grip: H1 exit fits both eyes below the opening through the patrol and push', JSON.stringify(misses));
   }
 }
 const failed = lines.filter((l) => !l.pass).length;

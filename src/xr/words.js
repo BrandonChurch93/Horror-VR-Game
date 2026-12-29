@@ -327,6 +327,17 @@ export function makeWords({ scene, hides = [] }) {
     const s = w.dist / n.far, strip = w.k === 0 && sill?.shape;
     let wide = n.width * s, high = n.height * s;
     const lip = sh.under + sh.soft.under + (strip ? strip.gap : I.gap);
+    const T = asideTurn, t = w.k === 0 && asideM && T ? Math.min(1, Math.max(0, (T[1] - Math.abs(turnOf(yaw - w.a)) * 180 / Math.PI) / (T[1] - T[0]))) : 0;
+    const front = t * t * (3 - 2 * t);
+    // Test the same centre we draw, including the offset away from the
+    // working hand and the extra drop on a diagonal look out of cover.
+    const centre = (r, h) => {
+      const c0 = Math.min(w.ends[1] - r, Math.max(w.ends[0] + r, w.u ?? 0));
+      const c = c0 + front * ((asideM > 0 ? Math.max(c0, asideM) : Math.min(c0, asideM)) - c0);
+      let v = w.k === 0 ? -(lip + h / 2) : n.up * s;
+      if (peekSlope && w.k !== 2) v -= (1 - front) * Math.max(0, peekSlope * Math.hypot(w.dist, c) + v);
+      return { c, v };
+    };
     if (strip) {
       // Keep a constant angular size on approach. If the bottom of either
       // lens gets too close, fit both ends together. Never lift the line
@@ -334,11 +345,11 @@ export function makeWords({ scene, hides = [] }) {
       const range = Math.min(w.dist, Math.max(0.01, w.gone));
       const fits = (h) => {
         const r = h * strip.aspect / 2;
-        const mid = Math.min(w.ends[1] - r, Math.max(w.ends[0] + r, w.u ?? 0));
-        const point = (u, down) => [sh.place[0] + w.fx * w.dist + w.rx * u,
-          sh.place[1] - lip - down, sh.place[2] + w.fz * w.dist + w.rz * u];
-        return sill.eyes.whole([point(mid - r, 0), point(mid + r, 0),
-          point(mid - r, h), point(mid + r, h)], strip.inside);
+        const { c, v } = centre(r, h);
+        const point = (u, y) => [sh.place[0] + w.fx * w.dist + w.rx * u,
+          sh.place[1] + y, sh.place[2] + w.fz * w.dist + w.rz * u];
+        return sill.eyes.whole([point(c - r, v + h/2), point(c + r, v + h/2),
+          point(c - r, v - h/2), point(c + r, v - h/2)], strip.inside);
       };
       high = range * strip.height;
       if (sill.eyes && !fits(high)) {
@@ -351,14 +362,7 @@ export function makeWords({ scene, hides = [] }) {
       }
       wide = high * strip.aspect;
     }
-    let v = w.k === 0 ? -(lip + high / 2) : n.up * s;
-    const c0 = Math.min(w.ends[1] - wide / 2, Math.max(w.ends[0] + wide / 2, w.u ?? 0));  // under the middle of the view, as far as the wall goes
-    const T = asideTurn, t = w.k === 0 && asideM && T ? Math.min(1, Math.max(0, (T[1] - Math.abs(turnOf(yaw - w.a)) * 180 / Math.PI) / (T[1] - T[0]))) : 0;
-    const front = t * t * (3 - 2 * t);
-    const c = c0 + front * ((asideM > 0 ? Math.max(c0, asideM) : Math.min(c0, asideM)) - c0);
-    // At a diagonal the same height would climb over the opening.
-    // Ease down by the slant range, then back beside the push grip.
-    if (peekSlope && w.k !== 2) v -= (1 - front) * Math.max(0, peekSlope * Math.hypot(w.dist, c) + v);
+    const { c, v } = centre(wide / 2, high);
     board.mesh.position.set(sh.place[0] + w.fx * w.dist + w.rx * c, sh.place[1] + v, sh.place[2] + w.fz * w.dist + w.rz * c);
     board.mesh.rotation.set(0, w.a, 0);
     board.mesh.scale.set(strip ? wide / n.width : s, strip ? high / n.height : s, 1);

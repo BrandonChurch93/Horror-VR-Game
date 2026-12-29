@@ -513,7 +513,9 @@ export const XR = {
         // The valve aisle comes into view through the wardrobe grille
         // earlier than a locker vent. Clear the low approach on the turn.
         H3: { offset: 0.06, turn: [8, 26], peekSlope: 0.88 },
-        H1: { offset: 0.06, turn: [8, 26], peekSlope: 0.88 },
+        // The Lamplighter crosses the dock at head height. Leave room
+        // to look up at it without losing the line on either side wall.
+        H1: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
         H4: { offset: 0.025, turn: [26, 54], peekSlope: 0.86 },
         H23: { offset: 0.06, turn: [18, 40] },
         H5: { offset: 0.025, turn: [26, 54] },
@@ -539,9 +541,12 @@ export const XR = {
     ends: { J1: true, J2: true, J3: true, J5: true, J6: true, J7: true, J8: true, J9: true, J10: true,
       J11: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true, H2: true, 'H2 shut': true,
       H1: true, 'H1 shut': true },
-    // One line below the glass. Gap in metres beyond the soft edge; heights
+    // One line below the opening. Gap in metres beyond the soft edge; heights
     // per metre to the wall. Leave the opening clear even in the safety fade.
-    sill: { H16: { gap: 0.0025, aspect: 12, height: 0.075, least: 0.044, inside: 0.992 } },
+    sill: {
+      H1: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
+      H16: { gap: 0.0025, aspect: 12, height: 0.075, least: 0.044, inside: 0.992 },
+    },
     // (R627) level: while the body stands free at this open hiding spot (the game's own focus), the prompt's board is kept no more than this many m over or under its own height under the eye (prompt.up). A stick crouch at the trolley (eye 1.62 to 1.00 m) left it 0.62 m too high: 2.5% over the top of both eyes at 30 degrees down (the lead's tape, seed 425, steps 16,839 to 16,842)
     level: { H9: 0.4 },
     // (R628) over: while the prompt is about this fault (the game's own code of what is in front of the hand), the board's middle stands this many m over the eye, not prompt.up under it, and it is put down afresh when that begins and when it ends. At the Plant room breaker the glove on the lever rose into the usual place near the end of the lift (the lead's picture 1222, seed 425, step 22,275): the handle ends 1.526 m over the floor.

@@ -155,6 +155,15 @@
 - For the roller door, start `?seed=9` and wait for the alarm in Security. Follow the amber signs. From the dock entrance turn left, keep the oil drum on your left and the van on your right. Hold the lower button under HOIST for six seconds with your free index finger or hold E. Look for green, then check the repair count on the tablet.
 - Run `node tools/dock.mjs` for collisions, throws, broken glass at the bench edge and retry. Run `node tools/button-repairs.mjs` for the hoist and `node tools/directions-check.mjs` for steering and warnings.
 
+## Hide in the loose crate
+- Start: use `?seed=9` on the local game. Wait in Security for the roller door alarm and [reset the hoist](#throw-the-bottle-crate-and-hide-under-the-van). On this night the gap under the van is boarded up.
+- Turn around at the hoist. Keep the van on your left and head down the lane. Just past the pallet jack, turn left toward the far corner. Pass the Storage doorway on your right. Look for HIDE over the gap in the boards, not the tall open crate behind the van.
+- Stop at the centre seam. Squeeze the handle with your free hand and pull about 20 cm toward you. Both panels should swing out. Release inside. On desktop, press E. Check the dock on the tablet with Tab and 9. Lower it with Tab before leaving.
+- With the flashlight off, look through the front gap over the pallet jack toward the Service corridor. Watch for the Lamplighter crossing the lane. Keep the tablet down until it passes through the Storage door. Squeeze the inside grip and push away about 15 cm to leave. On desktop, press E again. Leaving early and switching the flashlight on can bring it straight to you. Retry with X (A with the flashlight on the left) or R on desktop.
+- On the case alarm, take the Storage door and follow the signs through the Service corridor. Shut and lock the [Antiquities case](#escape-from-the-antiquities-case). Pull open the painted sarcophagus and check for the next alarm from cover. For the PA, go through Paintings and the Lobby to the Sculpture court. Swing the cupboard open, pull the plug and slide the sheet aside at the scaffold. Check for three repairs and survive until 6 AM.
+- On `?seed=1` the two boards nailed across the gap mean the crate is shut. The grip stays red and neither panel should move. Use the van instead.
+- Checks: `node tools/cover-doors.mjs` covers the hinges, grip alignment and sightlines. `node tools/xrboard.mjs` checks the prompts on the approach and while watching the patrol from inside.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.
