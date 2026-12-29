@@ -53,6 +53,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   assert.equal(seen.summary.result.caughtBy, 'statue');
   assert(seen.events.some(e => e.type === 'found' && e.hide === 'H16' && e.how === 'saw you get in'));
   const away = await crossHall(api, keeperInput(escape('clear')));
+  // Both approaches draw pursuit. Only the late entry is witnessed.
+  // "hunt" is the event name, not the Statue's movement state.
+  for (const { plan, beats } of [seen, away]) {
+    const crossing = beats.findLast(b => b.step <= plan.labels.cross);
+    const statue = crossing.actors.find(a => a.id === 'statue');
+    assert.deepEqual([statue.mode, statue.sees], ['chase', true], 'Statue at the Great Hall crossing');
+  }
   assert.deepEqual(away.summary.changes.map(c => c[2]), ['entering', 'hidden', 'exiting', 'free']);
   assert.deepEqual(away.summary.uses.slice(0, 2), [[4189, 'free'], [5281, 'hidden']]);
   assert(away.events.some(e => e.type === 'giveup' && e.who === 'statue'));

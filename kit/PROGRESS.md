@@ -1,4 +1,4 @@
-# Horror VR Game · Status 604 · Dec 29, 2026 MT
+# Horror VR Game · Status 605 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,20 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the [wolf diorama in the Great Hall](../FLOWS.md#hide-in-the-wolf-diorama) has a hinged oak keeper door with a brass paw print. Pull the upright grip about 20 cm to get inside. A short tug swings the door partway, then it closes on release. Watch the hall through the glass and push the inside bar about 15 cm to leave.
+- MEASURED: in scripted Quest 3 emulation on a managed T4 (`a9c7b31`, Night 1, seed 9), the Statue saw the guard get in and caught the guard inside at 12:36 AM with 0/3 fixed. X retried the same night at midnight. Starting the sprint 0.25 seconds earlier got the guard into cover at 12:35. The Statue searched outside the glass, returned to patrol at 12:41 and the guard pushed out at 12:44.
+- MEASURED: on that retry the guard fixed the Armour hall keypad by 12:56, read the phone alarm from the campaign tent at 2:15 and fixed the Staff phone by 2:28. The guard read the window alarm from the Staff locker at 4:13, secured the window by 4:24 and checked 3/3 from behind the gallery curtain at 4:35. The chain fell at 6 AM and Night 2 (seed 10) began in Security.
+- MEASURED: the original T4 report flagged two checks that expected `hunt` instead of the [Statue’s `chase` state](../src/sim/night.js#L244). Both saved crossings (steps 4009 and 3994) showed `statue`, `chase`, `sees: true`. No other errors were recorded. All 72 stereo and 8 desktop files matched their hashes. The 56 pictured prompts and 9 transition samples fit both eyes. Local checks passed for the moving door, both grips, the chase and retry route to the keypad, all 57 VR text checks and directions from Security to all 12 repairs.
+- MEASURED: on T4 desktop (seed 9), E hid the guard, Tab and 2 showed the Great Hall from cover at 12:13 and Tab then E returned the guard to the hall at 12:14. Pictures 1954–1957 show the door, Camera 2, the catch and the successful retry. All 136 local payloads matched the committed game, including 104 packed assets.
+- MEASURED: the private preview served `a9c7b31`. On default Night 1 (seed 1912) the desktop walk from Security reached the door at 12:10. The guard hid at 12:11, viewed Camera 2 from inside at 12:12 and stepped back into the Great Hall at 12:13, with no browser errors recorded. The [route test](../tools/keeper-route.mjs) now verifies that the Statue sees and chases the guard on both approaches.
+
+### Earlier playable checks
+
 - MEASURED: when the scaffold is boarded up on the default night, [the bronze packing crate](../FLOWS.md#hide-in-the-bronze-crate) just inside the Sculpture court is open. Pull the grip about 20 cm to swing both panels out. Push the inside bar about 15 cm to leave. On seed 29 the Statue crossed the opening from right to left with the flashlight off. On seed 9 crossed braces and a red grip marked the crate shut. The guard could not get in.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 (`0ed54ec`, Night 1, seed 1912), the guard hid at 12:03 AM, read the Staff phone alarm at 12:25 and stepped out at 12:29. The Listener caught the guard at 12:39 with 0/3 fixed. X restarted the same night at midnight, with the same hiding places and first alarm.
 - MEASURED: on retry the guard stayed inside until 12:47, fixed the phone at 1:04 and cleared the Armour hall keypad at 2:37. The guard read the tap alert from the sentry box at 4:23, stopped the water at 5:02 and hid in the middle stall. At 6 AM the chain fell with 3/3 fixed and the Listener still visible by the open doors. Night 2 (seed 1913) started in Security.
 - MEASURED: the T4 returned 78 stereo and 8 desktop pictures without reported errors. All 62 pictured prompts and 62 sampled transition prompts fit both eyes. Local checks passed for the crate geometry, both grips, 54 VR text checks and routes from Security to all 12 repairs.
 - MEASURED: on both T4 desktop and the [private preview](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`0ed54ec`), E gave cover, Tab and 4 showed the Sculpture court at 12:04 AM while the guard was hidden, and Tab then E let the guard out by 12:05. All 136 local payloads matched, including 104 packed assets. Pictures 1950–1953 show the crate, the Statue, the catch and the escape.
-
-### Earlier playable checks
 
 - MEASURED: [the sheeted scaffold](../FLOWS.md#hide-in-the-sheeted-scaffold) in the Sculpture court now opens by sliding the grip. The cloth gathers on both sides and leaves a gap to watch the court from cover. On seed 1912, crossed boards and a red grip marked it shut. The same slide left the guard outside at 12:07 AM.
 - MEASURED: on `04ad171` in scripted Quest 3 emulation on a managed T4 (Night 1, seed 19), the mop bucket clattered and the Listener gave chase. It caught the guard mid-entry at 1:06 AM with 0/3 fixed. X retried the same night at midnight. Starting the run 1.25 seconds earlier got the guard inside. The Listener searched outside the gap and returned to patrol by 1:12. The guard read the Workshop alarm from cover at 1:13 and slid back out at 1:14.
@@ -173,7 +180,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: make the keeper door at the end of the [Great Hall wolf diorama (H16)](../tools/lib/diorama-route.mjs) swing with its existing upright grip. Keep the view through the glass clear as the Statue passes and let the guard get back into the hall for the next repair. [Build order](08-BUILD-ORDER.md).
+Next: after the keypad repair, make the [Armour hall campaign tent (H12)](../tools/lib/awning-route.mjs) open with the sliding canvas grip. The entry instruction overlaps the HIDE sign in the saved `drawFlap` view. Move it clear and keep the view of the search open from inside. Check the exit to the Staff phone. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
