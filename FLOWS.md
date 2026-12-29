@@ -65,6 +65,14 @@
 - Retry the same night. Expect a standing bin and closed dryer. Half stick tilt or Z should let you pass either quietly. On the tap alarm, follow the compass through the middle of the door, turn off the water and take the middle stall. Even at a sprint the directions should keep you off the grille and away from the sensor.
 - Run `node tools/restrooms.mjs` for the two noises and reset, `node tools/directions-check.mjs` for the route and `node tools/cover-doors.mjs` for the stall opening.
 
+## Distract the Listener in the Workshop
+- Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
+- With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.
+- Retry the same night. The trolley should be upright again. At half stick tilt or with Z held, ease against it. It should block your path without a sound. Step around it and approach the tins quietly.
+- In VR, lower your free hand to the handle, squeeze, lift and release without swinging. Both tins should drop together, rock to a stop and be ready to take again. Pick them up, turn back to the open doors, swing and release. On desktop, click to take the tins, aim through the doors and click again.
+- Expect one clatter at each landing. A Listener close enough to hear the throw should head for the landing, not the guard. Sneak away, fix the climate panel and follow the green direction to the spray booth if it's open. New footfalls can give you away.
+- Run `node tools/workshop.mjs` for the clang, quiet approach, drop, throw, hunt and reset. Run `node tools/directions-check.mjs` for the repair and cover routes.
+
 ## Let the Listener pass
 - Start: default night, tablet lowered in Security after the first alarm. Walk from the Lobby to the Great Hall as the warning music starts.
 - Steps: keep walking once. Check that the first warning changes when the hunt starts, then disappears on a close approach. At the report, retry the same night. This time release the stick or movement keys when the warning asks you to stop.

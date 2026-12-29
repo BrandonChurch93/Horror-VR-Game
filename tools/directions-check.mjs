@@ -17,9 +17,11 @@ const floor = makeBody({ nav, map, free, sight, rules });
 const { jobs } = floor;
 const directions = makeDirections(nav, sim, floor);
 const restrooms = floor.makers.filter(m => m.code === 'N32' || m.code === 'N33');
-assert.equal(restrooms.length, 2);
+const workshop = floor.makers.filter(m => m.code === 'N6' || m.code === 'N7');
+const hazards = [...restrooms, ...workshop];
+assert.equal(hazards.length, 4);
 function clearOfNoise(x, z) {
-  for (const m of restrooms) {
+  for (const m of hazards) {
     assert(Math.hypot(x - m.x, z - m.z) > m.knock + nav.res, 'directions brush ' + m.name);
   }
 }
@@ -95,16 +97,18 @@ night.jobs.length = 0;
 assert.equal(route().code, undefined);
 assert.equal(route().bearing, undefined);
 
-// The two retreats on the default night. Use the real open/closed
+// The three retreats on the default night. Use the real open/closed
 // choices, but no creature data, and never emit an amber repair arrow.
 {
   const after = (code, seed = 1912) => ({
     jobs: [{ code, brokeAt: 10, fixedAt: 30 }], t: 30,
     hideOpen: sim.openNight(rules, null, seed, { tell: true }).hideOpen,
   });
+  const climate = { ...body, x: 40.2, z: 1, yaw: 0 };
   const keypad = { ...body, x: 0.95, z: 23.35, yaw: Math.PI / 2 };
   const sink = { ...body, x: 37.9, z: 36.05, yaw: 0 };
   for (const [start, repair, destination, turn] of [
+    [climate, 'J3', 'H5', 'Turn left'],
     [keypad, 'J6', 'H11', 'Turn right'],
     [sink, 'J12', 'H23', 'Turn back left'],
   ]) {
@@ -140,10 +144,10 @@ assert.equal(route().bearing, undefined);
       const c = d().cover;
       assert.equal(c.code, spot.code);
       const angle = arrowAngle(c.bearing);
-      const stride = repair === 'J12' ? rules.player.run * 4 * BODY_DT : .08;
+      const stride = repair === 'J6' ? .08 : rules.player.run * 4 * BODY_DT;
       const x = b.x + stride * Math.sin(angle), z = b.z - stride * Math.cos(angle);
       assert(++steps < 200 && floor.walkable(b.x, b.z, x, z), 'Blocked on the way to ' + spot.name);
-      if (repair === 'J12') clearOfNoise(x, z);
+      if (repair !== 'J6') clearOfNoise(x, z);
       b.x = x; b.z = z;
     }
     b.phase = 'entering'; b.hidden = spot.i;
@@ -361,6 +365,14 @@ for (const dz of [-.4, 0, .4]) {
     rules.player.run * 4 * BODY_DT, clearOfNoise);
 }
 for (const m of restrooms) follow(jobs[11], m.x + (m.code === 'N32' ? -.6 : .3), m.z, m.name);
+
+night.jobs = [{ code: 'J3', fixedAt: -1 }];
+const fireDoor = map.doors.find(d => d.code === 'D3');
+for (const dx of [-.4, 0, .4]) {
+  follow(jobs[2], fireDoor.x + dx, fireDoor.y, 'Workshop ' + dx,
+    rules.player.run * 4 * BODY_DT, clearOfNoise);
+}
+for (const m of workshop) follow(jobs[2], m.x, m.z + .3, m.name);
 
 let entrances = 0, officeRoutes = 0;
 for (const job of jobs) {

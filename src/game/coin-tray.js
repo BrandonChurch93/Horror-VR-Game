@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { floorLit } from '../core/play.js';
 import { hardware } from './repair-hardware.js';
+import { handledLoad } from './handled-load.js';
 import { TRAY_PAD } from '../core/donation-stand.js';
 
 const V=(...p)=>new T.Vector3(...p),up=V(0,1,0),pi=Math.PI;
@@ -227,39 +228,5 @@ function stand(group, { x, y: z, on }) {
 
 export function buildCoinTray(group, home) {
   stand(group, home);
-  const tray = alms(), tall = tray.geometry.boundingBox.max.y;
-  floorLit(tray.material);
-  group.add(tray);
-  // Keep the handle at the latest XR grip, including between body
-  // samples. The same mesh comes off the stand and returns on retry.
-  let strike = null, flying = false, bumped = false, yaw = pi / 2, base = home.on;
-  function place(q, held, seconds) {
-    const parent = q.inHand ? held : group;
-    if (tray.parent !== parent) parent.add(tray);
-    // Spin with horizontal travel, not time: opening a stationary hand
-    // drops the tray straight down, with the label still facing you.
-    if (flying && !q.home && !q.inHand)
-      yaw += .47 * Math.hypot(tray.position.x - q.x, tray.position.z - q.z);
-    if (q.home && !q.knocked) yaw = pi / 2;
-    if (q.inHand || q.air || (q.home && !q.knocked)) strike = null;
-    else if (flying || q.fallen) strike = seconds;
-    flying = !!q.air;
-    bumped = q.fallen;
-    base = q.y;
-    tray.rotation.set(0, yaw, 0, 'YXZ');
-    if (q.inHand) tray.position.set(0, -tall / 2, 0);
-    else tray.position.set(q.x, q.y, q.z);
-  }
-  function show(seconds) {
-    // Rock on the brass shoe after a landing or a bump. Animation
-    // never emits a second clatter or changes the next pickup position.
-    if (strike !== null) {
-      const t = T.MathUtils.clamp((seconds - strike) / .52, 0, 1);
-      const tilt = (bumped ? .18 : .27) * Math.sin(t * 5 * pi) * (1 - t) ** 2;
-      tray.rotation.z = tilt;
-      tray.position.y = base + .133 * Math.abs(Math.sin(tilt));
-      if (t === 1) strike = null;
-    }
-  }
-  return { tall, show, place };
+  return handledLoad(group, alms(), pi / 2, .133);
 }

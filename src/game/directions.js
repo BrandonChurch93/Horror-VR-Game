@@ -102,10 +102,10 @@ export function makeDirections(nav, sim, body) {
     return null;
   }
 
-  // Give the bottles, map shelf, pedal plate and dryer sensor a
+  // Give the tools, tins, bottles, map shelf, pedal and dryer sensor a
   // wide berth. Use their home positions, never a thrown carrier or
   // moving hand. Leave room behind the bottles for the deeper shelf.
-  const hazards = body.makers.filter(m => ['N21', 'N28', 'N32', 'N33'].includes(m.code)).map(m => {
+  const hazards = body.makers.filter(m => ['N6', 'N7', 'N21', 'N28', 'N32', 'N33'].includes(m.code)).map(m => {
     const at = nav.noise[m.i], inset = m.code === 'N21' ? TROLLEY_INSET : 0;
     return { cx: at.x, cz: at.y + inset, radius: m.knock + inset + nav.res };
   });

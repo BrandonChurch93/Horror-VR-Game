@@ -22,6 +22,8 @@ import { buildCoinTray } from './coin-tray.js';
 import { buildOfficeChair } from './office-chair.js';
 import { buildGuideRack } from './guide-rack.js';
 import { buildRestrooms } from './restrooms.js';
+import { buildToolTrolley } from './tool-trolley.js';
+import { buildPaintTins } from './paint-tins.js';
 import { buildHollowTree } from './hollow-tree.js';
 import { buildCoverDoor } from './cover-doors.js';
 
@@ -37,6 +39,8 @@ import { buildCoverDoor } from './cover-doors.js';
 //   'copy'  a copy of its kind (world/copies.js: clatter, shatter, clang), stood, laid on its side, carried and thrown by its code;
 //   'carrier' a removable load with its own trolley and broken glass, not the generic jar or its fragments;
 //   'tray' the reusable coin tray and the stand it leaves behind;
+//   'tins' the Workshop's reusable tins on one wooden grip;
+//   'tools' the Workshop trolley, tipped from its castors onto its buffers;
 //   'chair' a rolling chair that swivels instead of toppling like the generic clatter tray;
 //   'guides' a literature rack with a yielding map shelf that tips onto its east side;
 //   'bin' a pedal bin and a spring plate, not another copy of the pail;
@@ -409,11 +413,19 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // grey-box fallback on pages that don't load the Restrooms.
   const restrooms = finished.has('rest') && bin && dryer ? buildRestrooms(group, bin, dryer,
     roomOf.rest, map.wall, PROPS.clang.place.find(p => p.code === bin.code).rot, rules.hand.body) : null;
+  const tools = body.makers.find(m => m.code === 'N6');
+  const paint = body.makers.find(m => m.code === 'N7');
+  const toolTrolley = finished.has('workshop') && tools ? buildToolTrolley(group, tools,
+    PROPS.clang.place.find(p => p.code === tools.code).rot) : null;
+  const tins = finished.has('workshop') && paint ? buildPaintTins(group,
+    PROPS.clatter.place.find(p => p.code === paint.code).rot) : null;
   const makers = body.makers.map((m) => {
     const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
     const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, BOX_TALL, 0.26];
     if (q === trolley) size[1] = drinks.tall;
-    if (q === donation) size[1] = tray.tall;
+    const handled = q === donation ? tray : m === paint ? tins : null;
+    if (handled) size[1] = handled.tall;
+    if (toolTrolley && m === tools) size[1] = toolTrolley.tall;
     if (m === seat) size[1] = chair.tall;
     if (m === brochures) size[1] = guideRack.tall;
     if (restrooms && m === bin) size[1] = restrooms.tall;
@@ -425,7 +437,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     const bodies = Object.entries({ ...PROPS, ...STATUES }).flatMap(([id, p]) => (p.copies ? [] : p.place ?? []).filter((at) => at.code === q.code).map((at) => ({ name: `${id}@${q.code}`, night: !!p.night, side: Math.max(-p.box[0][0], p.box[1][0]), up: at.y ?? 0, tall: p.box[1][1], home: null })));
     // of a thing that breaks, the body that breaks is the one that stands highest (the bust, not its pedestal)
     const top = bodies.filter((b) => !b.night).sort((a, b) => b.up - a.up)[0] ?? null;
-    return { i: m.i, k, shards, base, low, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing', code: q.code, canThrow: !!m.canThrow, x: m.x, z: m.z, rooms: false,
+    return { i: m.i, k, shards, handled, base, low, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing', code: q.code, canThrow: !!m.canThrow, x: m.x, z: m.z, rooms: false,
       kind: m.kind, room: q.room, as: 'box', st: null, bodies, top, copy: kind ? { side: Math.max(-kind.box[0][0], kind.box[1][0]), half: kind.box[1][1] / 2, rot: 0, lie: kind === PROPS.shield && q.code === SHIELD_AT ? { tip: SHIELD_TIP, lift: SHIELD_LIFT } : null, over: kind === PROPS.rack ? { secs: RACK_FALL, push: RACK_PUSH } : null } : null };
   });
   // mail 225, 3: at these two the night shows the Service corridor's own shape, never the copy of the kind. R293: the piece of
@@ -439,7 +451,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // is not carried.
   const standsAs = (v) => {
     if (drinks && v.code === trolley.code) return 'carrier';
-    if (tray && v.code === donation.code) return 'tray';
+    if (v.handled) return v.handled === tray ? 'tray' : 'tins';
+    if (toolTrolley && v.code === tools.code) return 'tools';
     if (chair && v.code === seat.code) return 'chair';
     if (guideRack && v.code === brochures.code) return 'guides';
     if (restrooms && v.code === bin.code) return 'bin';
@@ -489,7 +502,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const H = boxes(1, 'held thing', true), held = H.mesh; H.add([1, 1, 1], '#ffffff', 0.06);
   held.visible = false; group.add(held);
   let heldWas = '', carried = null;
-  const ownLoad = v => v?.as === 'copy' || v?.as === 'carrier' || v?.as === 'tray';
+  const ownLoad = v => v?.as === 'copy' || v?.as === 'carrier' || !!v?.handled;
   const world = held.updateMatrixWorld;
   held.updateMatrixWorld = function (force) { if (carried?.as === 'copy' && held.visible) placeCopy(carried.code, held.position.x, held.position.y - carried.copy.half, held.position.z); world.call(this, force); };
 
@@ -667,14 +680,14 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     }
     if (!box) K.place(v.k, 0, 0, 0, { shown: false });
     v.box = box;
-    if (v.as === 'tray') {
+    if (v.handled) {
       showCopy(v.code, false);
-      tray.place(q, held, body.state.steps * BODY_DT);
-      // Brushing the stand rattles the coins without toppling the base.
+      v.handled.place(q, held, body.state.steps * BODY_DT);
+      // A bump rattles the load without toppling it or disabling pickup.
       if (q.home) v.drawn = 'standing';
       return;
     }
-    if (v.as === 'chair' || v.as === 'guides' || v.as === 'bin') {
+    if (v.as === 'chair' || v.as === 'guides' || v.as === 'bin' || v.as === 'tools') {
       showCopy(v.code, false);
       if (v.as === 'chair') v.drawn = 'standing';
       return;
@@ -943,10 +956,10 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       // stops no body and no rule reads it. (The rules mark a knocked thing in nmDone; a thing that goes off by itself does not fall.)
       const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, knocked = (m.kind === 'clang' || m.kind === 'clatter') && night.nmDone[i] > 0, fallen = home && !m.broken && knocked;
       const fall = fallen && v.as === 'copy' && v.copy.lie ? fallOf(s, v.code, t, now, alpha) : fallen && v.as === 'copy' && v.copy.over ? fallOf(s, v.code, t, now, alpha, v.copy.over.secs, v.copy.over.push) : 1;      // R641: the leaning shield on its way over, a picture at a time; 1 for every other thing and state
-      // The tray can come to rest exactly where the hand let go. A
+      // A load can come to rest exactly where the hand let go. A
       // landing or a fresh knock still changes its animation there.
-      const air = v.as === 'tray' && m.air;
-      const motion = v.as === 'tray' ? ` ${+home} ${+air} ${night.nmDone[i]}` : '';
+      const air = !!v.handled && m.air;
+      const motion = v.handled ? ` ${+home} ${+air} ${night.nmDone[i]}` : '';
       const was = `${v.as} ${m.broken ? 1 : 0} ${inHand ? 1 : 0} ${fallen ? 1 : 0} ${knocked ? 1 : 0} ${m.x} ${y} ${m.z}${fall < 1 ? ` ${fall}` : ''}${motion}`;
       if (inHand) {
         const up = v.as === 'copy' ? v.copy.half : v.half, now = `${i} ${v.as}`;
@@ -957,8 +970,11 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       put(v, i, { broken: !!m.broken, inHand, fallen, knocked, home, air, x: m.x, y, z: m.z }, fall);
     });
     if (wrote) K.mesh.visible = makers.some((v) => v.box);
-    drinks?.scatter((b.steps + (alpha ?? 0)) * BODY_DT);
-    tray?.show((b.steps + (alpha ?? 0)) * BODY_DT);
+    const seconds = (b.steps + (alpha ?? 0)) * BODY_DT;
+    drinks?.scatter(seconds);
+    tray?.show(seconds);
+    tins?.show(seconds);
+    toolTrolley?.show(alpha);
     chair?.show(alpha);
     guideRack?.show(alpha);
     restrooms?.show(alpha);
@@ -980,7 +996,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // how noise maker i is drawn now, in a word: 'standing', 'fallen', 'broken', 'in the hand' or 'where it landed' (for tests)
   // on(i): how high it stands at home, and how high its pieces lie there once broken (metres; for tests)
   // leaveTo(taken): see above. owned(): the codes of the things the night leaves to the rooms now, and the rooms whose fittings it does (for tests)
-  // as(i): 'copy', 'carrier', 'tray', 'chair', 'guides', 'bin', 'body', 'shape', 'room' or 'box'. before(): the things as they stand before a night
+  // as(i): 'copy', 'carrier', 'tray', 'tins', 'tools', 'chair', 'guides', 'bin', 'body', 'shape', 'room' or 'box'. before(): the things as they stand before a night
   // crate(): the Listener's crate: { room, shape, body, shut }: shut true or false as the night has it now, null where the page
   // does not hold both of its shapes and the room's piece stands as built (for tests)
   // grips(): R300, the parts of the faults that the fix moves, as posed in this picture: [{ code (the fault), body (its name),
@@ -994,7 +1010,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // covers() (R396, for tests): the covering of each hiding spot that has one of the night's own, as the mesh has it now:
   // [{ code, cover, pieces: how many boxes it is made of, drawn: where each of them is drawn now ([x, y, z]; none on a shut night) }]
   const coversNow = () => body.hides.flatMap((h, i) => (h.cover ? [{ code: h.code, cover: h.cover, pieces: hides[i].worn.length, drawn: hides[i].worn.map((p) => B.drawnAt(p.k)).filter(Boolean) }] : []));
-  return { group, show, before: settle, tree, chair, guideRack, restrooms, coverDoors, physicalCover, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, coverDoors, physicalCover, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     poseAmp: amp.pose,
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }

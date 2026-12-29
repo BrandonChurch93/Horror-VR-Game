@@ -91,10 +91,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   });
 
   const guides = makers.find(m => m.code === 'N28');
-  // The rack isn't a permanent wall. Slide along it on a quiet pass,
-  // and let the guard step over it once a knock has tipped it away.
-  const uprightAt = (x, z, night) => guides && !night.nmDone[guides.i] &&
-    touchesStand(x - guides.x, z - guides.z, R);
+  const tools = makers.find(m => m.code === 'N6');
+  // Slide along an upright piece on a quiet pass. Once it has tipped
+  // away, the guard can step over the empty patch without another hit.
+  function uprightAt(x, z, night) {
+    if (guides && !night.nmDone[guides.i] && touchesStand(x - guides.x, z - guides.z, R)) return guides;
+    if (tools?.touches && !night.nmDone[tools.i] && tools.touches(x, z, R)) return tools;
+    return null;
+  }
 
   // a night starts facing the nearest door of the room it starts in
   const startYaw = (() => {
@@ -193,6 +197,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // The trolley is in the sprint line. Name the load in one line and
     // teach the release, not another squeeze, once the VR grip is shut.
     const load = makers[s.holding];
+    if (load?.code === 'N7') return W.swing ?? `${W.grab}: throw paint tins`;
     if (load?.code === 'N29') return W.swing ?? `${W.grab}: throw coin tray`;
     if (load?.code === 'N21') return W.swing ?? `${W.grab}: throw bottles`;
     const of = (m) => (m.takes ? `${m.takes} (${m.name})` : `(${m.name})`);
@@ -200,6 +205,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     const t = nearestThrowable();
     if (t) {
       s.offer = t.i;
+      if (t.code === 'N7') return `${W.grab}: take paint tins`;
       if (t.code === 'N29') return `${W.grab}: take coin tray`;
       return t.code === 'N21' ? `${W.grab}: take bottles` : `${W.grab}: pick up ${of(t)}`;
     }
@@ -265,11 +271,13 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     const v = pl[want], sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
     const dx = (-sin * mz + cos * mx) * v * BODY_DT, dz = (-cos * mz - sin * mx) * v * BODY_DT;
     const x0 = s.x, z0 = s.z;
-    let pressed = false;
+    let pressed = null;
     if (len > 0.01) {
-      if (uprightAt(s.x + dx, s.z, night)) pressed = true;
+      const across = uprightAt(s.x + dx, s.z, night);
+      if (across) pressed = across;
       else if (ok(s.x + dx, s.z)) s.x += dx;
-      if (uprightAt(s.x, s.z + dz, night)) pressed = true;
+      const along = uprightAt(s.x, s.z + dz, night);
+      if (along) pressed = along;
       else if (ok(s.x, s.z + dz)) s.z += dz;
     }
     const went = Math.hypot(s.x - x0, s.z - z0);
@@ -347,11 +355,11 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // knocked by the body: only at a walk or a run, never at a sneak or a crouch
     // Even starting a sprint against the shelf after a sneak can tip
     // it. Don't retrigger at the empty footprint after the cooldown.
-    if (pressed && want !== 'sneak' && !acc.bumps.includes(guides.i)) acc.bumps.push(guides.i);
+    if (pressed && want !== 'sneak' && !acc.bumps.includes(pressed.i)) acc.bumps.push(pressed.i);
     if (s.pace === 'walk' || s.pace === 'run') for (const m of makers) {
-      // The bin stays down too. Only the automatic dryer can restart
-      // when the player walks over the same patch of tile later.
-      if ((m === guides || m.code === 'N33') && night.nmDone[m.i]) continue;
+      // The guide rack, pedal bin and tool trolley stay down. Don't
+      // send the Listener back to an empty patch after the cooldown.
+      if ((m === guides || m.code === 'N33' || m.code === 'N6') && night.nmDone[m.i]) continue;
       if (m.kind === 'lure' || m.moved || m.broken || night.nmDone[m.i] > night.t || acc.bumps.includes(m.i)) continue;
       if (Math.hypot(m.x - s.x, m.z - s.z) <= m.knock) { acc.bumps.push(m.i); if (m.kind === 'shatter') m.broken = true; }
     }

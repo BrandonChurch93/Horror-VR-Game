@@ -196,10 +196,12 @@ function transport(manifest, rate) {
   // Mirror the existing read-only player state for the browser QA client.
   window.render_game_to_text = () => {
     const g = window.__game, n = g?.night?.(), screen = g?.screen?.();
+    const shop = n?.player?.room === 'workshop' ? g.things() : null;
     return JSON.stringify({ phase:screen?.phase ?? 'loading', night:screen?.night, clock:n?.clock, step:n?.step,
       menu:screen?.title ? { report:screen.last, tip:screen.tip, start:screen.start, retry:screen.retry } : null,
       coordinates:'Metres, +x east, +z south. Camera indices start at 0.', player:n?.player,
       restrooms:n?.player?.room === 'rest' ? g.things().restrooms : undefined,
+      workshop:shop ? { trolley:shop.toolTrolley, tins:shop.makers.find(m => m.code === 'N7') } : undefined,
       prompt:screen?.prompt, said:screen?.said, route:screen?.route, desk:screen?.desk,
       tabletWords:screen?.tablet ? screen.tabletWords : null, faults:n?.faults, result:n?.result });
   };
