@@ -12,6 +12,7 @@ import { confessional, cutConfessional, buildConfessional } from './confessional
 import { wardrobe, cutWardrobe, buildWardrobe } from './wardrobe.js';
 import { buildStorageSheets } from './storage-sheets.js';
 import { buildCampaignTent } from './campaign-tent.js';
+import { buildCloakroom } from './cloakroom.js';
 import { buildScaffoldSheets } from './scaffold-sheets.js';
 import { looseCrate, cutLooseCrate, buildLooseCrate } from './loose-crate.js';
 import { courtCrate, cutCourtCrate, buildCourtCrate } from './court-crate.js';
@@ -231,6 +232,7 @@ const smooth = (k) => THREE.MathUtils.smoothstep(k, 0, 1);
 const full = Math.PI * 0.49;
 
 export function buildCoverDoor(group, mesh, h, oak = null) {
+  if (h?.code === 'H21') return buildCloakroom(group, mesh, h);
   if (h?.code === 'H12') return buildCampaignTent(group, mesh, h);
   if (h?.code === 'H16') return buildKeeperDoor(group, mesh, h, oak);
   if (h?.code === 'H13') return buildScaffoldSheets(group, mesh, h, oak);

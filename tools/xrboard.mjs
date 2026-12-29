@@ -316,19 +316,20 @@ for (const shut of [false, true]) {
     ['H14', 'Left grip: pull to hide (The crate the bronze came in)'], ['H14 shut', 'The crate the bronze came in: lid screwed down'],
     ['H16', 'Left grip: pull to hide (Inside the wolf diorama)'],
     ['H18', 'Left grip: pull to hide (Gilded shrine in the tomb)'], ['H18 shut', 'Gilded shrine in the tomb: doors wired shut'],
+    ['H21', 'Left grip: slide right to hide (Cloakroom rail)'], ['H21 shut', 'Coat rail empty. Try the Security office locker'],
     ['H1', 'Left grip: pull to hide (Crate with a loose side)'], ['H1 shut', 'Crate with a loose side: nailed shut']]) {
     const scaffold = about.startsWith('H13'), keeper = about === 'H16', east = scaffold || keeper || about.startsWith('H3');
     const shrine = about.startsWith('H18'), crate = about.split(' ')[0] === 'H1';
     const north = crate || shrine || about.startsWith('H4'), court = about.startsWith('H14');
-    const tent = about.startsWith('H12'), at = about.endsWith(' shut') ? null : about;
-    const head = shrine ? [57.606, 1.7, 18.106] : tent ? [12.491, 1.7, 28] : keeper ? [41.167, 1.7, 14.033] : court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
+    const tent = about.startsWith('H12'), rail = about.startsWith('H21'), at = about.endsWith(' shut') ? null : about;
+    const head = rail ? [32.4, 1.7, 35.833] : shrine ? [57.606, 1.7, 18.106] : tent ? [12.491, 1.7, 28] : keeper ? [41.167, 1.7, 14.033] : court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
     const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === about.split(' ')[0]);
     const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...h, z:h.y, ez:h.ey }] }), m = w.boards.small.mesh;
     const prompt = { lines: [{ text, size: .28 }] }, { width, height } = m.geometry.parameters;
     let edge = 0;
     for (let step = 0; step <= 42; step++) {
       const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = (court ? 1+u : north ? u-1 : east ? u : -u)*Math.PI / 2;
-      const pitch = tent || shrine ? THREE.MathUtils.degToRad(-42*u) : -.19 - .49 * u;
+      const pitch = tent || shrine || rail ? THREE.MathUtils.degToRad(-42*u) : -.19 - .49 * u;
       w.frame({ head, yaw, pitch, prompt, about, at, coverLine: true, lens: promptLens(eyes, pitch, false, true) });
       for (const [i, eye] of eyes.entries()) {
         eye.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -345,7 +346,7 @@ for (const shut of [false, true]) {
 }
 // Follow the Lamplighter from the crate and the low Listener through
 // the scaffold's diagonal opening. Both hands must keep the prompt.
-for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18']) {
+for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
   const { makeHide } = await import('../src/xr/hide.js');
   const { hand, stage } = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json')));
   const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === code);
@@ -357,9 +358,10 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18']) {
   const inside = (p, limit) => Math.abs(p.x) <= limit && Math.abs(p.y) <= limit && Math.abs(p.z) < 1;
   const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
   const shape = XR.words.sill[code], sill = shape ? { shape, eyes: { whole } } : null;
-  const slide = code === 'H12' || code === 'H13';
+  const slide = code === 'H12' || code === 'H13' || code === 'H21';
   const poses = code === 'H12' ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42]]
     : code === 'H18' ? [[0,0], [-76,4], [-68,6], [-52,6], [-39,5], [-32,5], [0,-32], [0,-42]]
+    : code === 'H21' ? [[0,0], [-36,-12], [-22,-9], [14,-13], [24,-14], [31,-21], [0,-29], [0,-39]]
     : code === 'H16' ? [[0,0], [9,4], [24,5], [39,6], [-18,5], [-41,2], [0,-30], [0,-38]]
     : code === 'H14' ? [[0,0], [-37,6], [-21,8], [-14,7], [0,6], [19,4], [36,6], [0,-38]]
     : code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40],

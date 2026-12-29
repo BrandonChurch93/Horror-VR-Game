@@ -86,6 +86,8 @@ In the Workshop, the red tool trolley on your left tips over if you walk into it
 
 On the way to the Restrooms, look for [GUIDES beside the cloakroom](FLOWS.md#pass-the-lobby-guide-rack). The open map sticks out into the aisle. Give it room or sneak past at half stick tilt (Z on desktop). Clip it at a walk or sprint and the whole rack goes over. If the Listener is nearby, move away quietly before it reaches the noise.
 
+If you see HIDE above [three hanging coats](FLOWS.md#hide-in-the-lobby-coats), grip the handle and slide it right. Let go inside. Watch for the Listener between the sleeves. When it moves on, slide the inside handle toward your free hand. On desktop, press E to get in or out. If the rail is empty, head back to the middle locker in Security.
+
 In the [Restrooms](FLOWS.md#cross-the-restrooms-quietly), keep to the middle of the doorway. The brass fan on the floor to your left is a pedal. Step on it at a walk and the bin goes over. Stop at the last tap, before the green hand dryer on the far wall. The dryer can give you away more than once. Sneak past either at half stick tilt or hold Z.
 
 If it hears you at the arch from the Lobby to the Great Hall, you can also [run for the hollow tree](FLOWS.md#escape-down-the-carpet). Turn left just inside the arch. Follow the red carpet with the gold edge. It muffles your boots, not the glass on the trolley. Stop at HIDE. Slide the cloth toward your free hand in VR, or press E on desktop. Wait for the search to pass, then slide again or press E to leave. Sneak back toward the Service corridor.

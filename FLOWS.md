@@ -57,6 +57,13 @@
 - In VR, look down at the map during the warning. Both the name and the instruction should stay inside both eyes. Look back up: the words should sit above the action and clear as the Listener approaches. The next ordinary hand prompt should be low again.
 - Run `node tools/guide-rack.mjs` for the two approaches, `node tools/directions-check.mjs` for the routes and `node tools/xrboard.mjs` for warning placement.
 
+## Hide in the Lobby coats
+- Start on Night 1 with `?seed=19`. Walk out of Security into the Lobby. Keep the round settee on your left and look for three long coats under a green HIDE sign near the Restrooms. Sneak past the foldout map so you don’t knock the guide rack over.
+- Stop in front of the camel coat. Bring your free hand to the upright handle and squeeze the side grip. Slide it 20 cm to your right, whichever hand holds the flashlight. The coats part. Let go inside and look down between the sleeves for the Listener. The flashlight switches off when you hide.
+- Wait for the search to pass. Use a fresh grip on the inside bar and slide it 15 cm toward your free hand. Step away quietly. On desktop press E to enter, Tab and 1 to view the Lobby camera, Tab to put the tablet away and E to leave.
+- On the default night the rail is bare. Check that no grip appears and that E leaves you outside. Follow the sign back to Security and [hide in the office locker](#hide-in-the-security-office).
+- Run `node tools/lib/matins-route.mjs left run` for a full controller route through the coats, Workshop, Armour hall and Security to dawn.
+
 ## Cross the Restrooms quietly
 - Start: from Security, go straight across the Lobby through the Restrooms door. Look down to the left for the brass floor grille and the green pedal bin. The automatic dryer is on the opposite wall, just past the last basin.
 - Cut across the grille at a walk. The pedal should dip, the lid kick up and the bin tip along the wall with a single clang. Come back after the noise dies away. It should stay down and the plate should not ring again.

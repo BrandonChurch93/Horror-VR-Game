@@ -48,15 +48,21 @@ function runner(root, h, inside, width, offset, halfHeight = .104, inset = .45) 
   return { frame, place, follow };
 }
 
-// H4 and H12 supply centre grips. The tent has a surveyed grip 50 cm
-// from the approach point rather than the usual 45 cm.
-export function trackedSlide(root, h, curtain, width, crown, { shutter, braces, offset = .18, insideStay, inset } = {}) {
+// H4 and H12 supply centre grips. The cloakroom has a single off-centre
+// grip: changing flashlight hands swaps only the inside slide.
+export function trackedSlide(root, h, curtain, width, crown, {
+  shutter, braces, offset = .18, insideStay, inset, outsideSide, removable = false,
+} = {}) {
   const slide = slidingCover(h, curtain.morphTargetInfluences);
   const inside = runner(root, h, true, width, offset, insideStay), outside = runner(root, h, false, width, offset, undefined, inset);
   let locked = false;
   function block(shut) {
     locked = shut;
     if (shutter) { shutter.visible = shut; curtain.visible = !shut; }
+    if (removable) {
+      curtain.visible = !shut;
+      if (shut) inside.frame.visible = outside.frame.visible = false;
+    }
     if (braces) braces.visible = shut;
     if (shut) slide.show(null);
   }
@@ -67,10 +73,12 @@ export function trackedSlide(root, h, curtain, width, crown, { shutter, braces, 
     // the live grip. Changing flashlight hands mirrors both tracks.
     const side = light === 'left' ? -1 : 1;
     inside.frame.visible = outside.frame.visible = false;
-    if (!here) outside.place(side);
+    if (locked && removable) return;
+    if (!here) outside.place(outsideSide ?? side);
     else if (!caught && b.phase === 'hidden') inside.place(side);
   }
   function follow(c, p, panel) {
+    if (locked && removable) return;
     const exit = c.mode === 'out';
     if (c.open && !locked && curtain.visible) slide.slide(c.d / c.need, exit);
     (exit ? inside : outside).follow(c, p);
@@ -83,7 +91,8 @@ export function trackedSlide(root, h, curtain, width, crown, { shutter, braces, 
   }
   block(false);
   show(null);
-  return { i: h.i, code: h.code, crown, show, follow, block: shutter || braces ? block : null,
+  return { i: h.i, code: h.code, crown, show, follow, block: shutter || braces || removable ? block : null,
     insideBar: insideStay && (insideStay + .016) * 2,
-    state: () => ({ ...slide.state(), shutter: !!shutter?.visible, ...(braces ? { locked } : {}) }) };
+    state: () => ({ ...slide.state(), shutter: !!shutter?.visible, ...(braces ? { locked } : {}),
+      ...(removable ? { hung: curtain.visible } : {}) }) };
 }

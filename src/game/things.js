@@ -159,7 +159,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   };
   const coverDoors = new Map();
   for (const [room, code, shell = room] of [['dock', 'H1'], ['workshop', 'H5'], ['plant', 'H7'], ['corridor', 'H8'], ['corridor', 'H10', 'riser'],
-    ['armour', 'H11'], ['armour', 'H12', 'tent'], ['office', 'H22'], ['staff', 'H6'], ['rest', 'H23'],
+    ['armour', 'H11'], ['armour', 'H12', 'tent'], ['lobby', 'H21'], ['office', 'H22'], ['staff', 'H6'], ['rest', 'H23'],
     ['antiq', 'H17'], ['antiq', 'H18'], ['paintings', 'H19'],
     ['paintings', 'H20', 'confessional'], ['storage', 'H3'], ['storage', 'H4', 'sheets'], ['sculpture', 'H13'],
     ['sculpture', 'H14', 'courtCrate'], ['hall', 'H16']]) {

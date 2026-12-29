@@ -25,15 +25,19 @@ const alert=['No picture.','The camera server is down.'];
 const clear='Nothing broken right now.',todo='Cameras (Security office)';
 function page({tablet,b,session},working,pages){
   const w=tablet.words(),g=tablet.group,shown=tablet.tiles().filter(t=>t.shown).map(t=>t.number);
-  if(!b.tablet){eq([w,shown],[null,[]]);return;}
+  // Closing the tablet keeps the last selected tile, not a live feed.
+  if(!b.tablet){eq(w,null);return;}
   const [,feed,strip,red,tiles]=g.children,clock=session.clock;
   const ink=o=>o.material.map.image.getContext('2d'),lines=o=>ink(o).lines.map(q=>q[0]);
   eq([w.camera,w.name,w.clock,w.noPicture],[4,'Sculpture court',clock,working?null:alert]);
-  eq([g.visible,feed.visible,red.visible,shown],[true,working,!working,working?[4]:[]]);
-  eq(w.lines,[clock+'    Camera 4 of 9: Sculpture court',working?clear:'Broken: '+todo]);
+  eq([g.visible,feed.visible,red.visible,shown],[true,working,!working,[4]]);
+  const message=working?'All fixed. Survive until 6 AM.':todo;
+  eq(w.lines,[clock+'  CAM 4  Sculpture court',message]);
   eq(w.jobs,working?[]:[{code:'J11',words:todo,row:2}]);
   eq(w.sheet,working?clear:'Broken: The cameras drop out (Security office)');
-  eq(lines(strip),w.lines);if(!working)eq(lines(red),alert);
+  eq(lines(strip),['CAM 4','Sculpture court',clock,'YOU','Security office',
+    (working?3:2)+' of 3 fixed',message,...(working?w.controls:['Fix all by 6 AM'])]);
+  if(!working)eq(lines(red),alert);
   eq(lines(tiles).map(Number),[1,2,3,4,5,6,7,8,9]);eq(ink(tiles).tiles,[4]);
   const code=hash([ink(strip).lines,working?null:ink(red).lines,ink(tiles).lines]);
   if(pages.at(-1)?.at(-1)!==code)pages.push([b.steps,clock,shown,w.lines[1],code]);

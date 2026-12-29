@@ -20,6 +20,8 @@ const tree = body.hides.find(h => h.code === 'H15');
 const keeper = body.hides.find(h => h.code === 'H16');
 const tent = body.hides.find(h => h.code === 'H12');
 const shrine = body.hides.find(h => h.code === 'H18');
+const rail = body.hides.find(h => h.code === 'H21');
+const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
 const wired = sim.openNight(structuredClone(rules), null, 7, { tell: true, wish: false });
 const night = sim.openNight(structuredClone(rules), null, 1912, { tell: true, wish: false });
 function turnAtExit(W, edge) {
@@ -48,8 +50,20 @@ function turnAtExit(W, edge) {
   assert(body.put(shrine.ex, shrine.ez, shrine.x, shrine.z));
   body.step(blank, wired);
   assert.equal(body.state.prompt, 'Gilded shrine in the tomb: doors wired shut');
+  assert.equal(night.hideOpen[rail.i], 0);
+  assert.equal(hung.hideOpen[rail.i], 1);
+  assert.equal(night.hideOpen[body.hides.find(h => h.code === 'H22').i], 1);
+  assert(body.put(rail.ex, rail.ez, rail.x, rail.z));
+  body.step(blank, night);
+  assert.equal(body.state.prompt, 'Coat rail empty. Try the Security office locker');
+  assert(way.absent(rail, false) && !way.absent(rail, true));
+  body.step({ ...blank, use: true }, night);
+  assert.equal(body.state.said, body.state.prompt + '.');
+  body.step(blank, hung);
+  assert.equal(body.state.prompt, coverPrompt(W, edge, rail, false, false));
 }
 turnAtExit(WORDS.keys, null);
+assert.equal(coverPrompt(WORDS.keys, null, rail, false, false), 'E: hide in here (Cloakroom rail)');
 assert.equal(coverPrompt(WORDS.keys, null, sentry, false, false), 'E: hide in here (Sentry box)');
 assert.equal(coverPrompt(WORDS.keys, null, sentry, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, tent, false, false), 'E: hide in here (Campaign tent)');
@@ -60,6 +74,8 @@ for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
   turnAtExit(W, edge);
+  assert.equal(coverPrompt(W, edge, rail, false, false), W.grab + ': slide right to hide (Cloakroom rail)');
+  assert.equal(coverPrompt(W, edge, rail, true, false), W.grab + ': slide ' + hand + ' to get out');
   assert.equal(coverPrompt(W, edge, tree, true, false), W.grab + ': slide ' + hand + ' to get out');
   assert.equal(coverPrompt(W, edge, keeper, false, false), W.grab + ': pull to hide (Inside the wolf diorama)');
   assert.equal(coverPrompt(W, edge, keeper, true, false), W.grab + ': push to get out');

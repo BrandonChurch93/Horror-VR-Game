@@ -33,7 +33,7 @@ const alike = (said, prompt) => prompt !== '' && (said === prompt || said === pr
 
 // ---- in Node
 {
-  const L = 'Cloakroom rail: rail empty';
+  const L = 'Coat rail empty. Try the Security office locker';
   const table = [
     [L, L, true, 'the same letters'], [L + '.', L, true, 'the timed line has one period more'], [L, L + '.', true, 'the prompt has one period more'],
     [L + '..', L, false, 'two periods more'], [L + '. ', L, false, 'a period and a space'], [L + '!', L, false, 'another mark'], [L.toUpperCase() + '.', L, false, 'other case'],
@@ -113,7 +113,8 @@ try {
       return null;
     };
     for (const code of SPOTS) {
-      const h = places.hides.find((q) => q.code === code), m = map.hides.find((q) => q.code === code), line = `${h.name}: ${m.blocked}`;
+      const h = places.hides.find((q) => q.code === code), m = map.hides.find((q) => q.code === code);
+      const line = code === 'H21' ? 'Coat rail empty. Try the Security office locker' : `${h.name}: ${m.blocked}`;
       const row = { code, line, isShut: shut.includes(code), steps: [], pics: [] };
       run.spots.push(row);
       if (!row.isShut) continue;

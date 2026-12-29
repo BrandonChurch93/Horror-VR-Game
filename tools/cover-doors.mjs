@@ -13,25 +13,28 @@ const map = JSON.parse(readFileSync('data/map.json'));
 const hides = JSON.parse(readFileSync('data/nav.json')).hides.map((item, i) => {
   const spot = map.hides.find(h => h.code === item.code);
   const [lx, lz] = spot.look ?? [item.ex, item.ey];
-  return { ...item, i, z: item.y, ez: item.ey, eye: spot.eye ?? 1.62, lx, lz };
+  return { ...item, i, z: item.y, ez: item.ey, eye: spot.eye ?? 1.62, lx, lz,
+    coverGoneWhenShut: ['H19','H21'].includes(item.code) };
 });
 const room = new Scene(), group = new Group(), coverDoors = new Map();
 room.add(group);
-const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
+const hideOpen = new Uint8Array(hides.length).fill(1);
+const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors }, session: { night: { hideOpen } } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H12', 4], ['H13', 0], ['H14', 286], ['H16', 16], ['H17', 58], ['H18', 114], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H12', 4], ['H13', 0], ['H14', 286], ['H16', 16], ['H17', 58], ['H18', 114], ['H19', 0], ['H20', 70], ['H21', 0], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5', boiler = code === 'H7', alcove = code === 'H19';
   const scaffold = code === 'H13', sheets = code === 'H4', tent = code === 'H12';
-  const slide = sheets || booth || boiler || alcove || scaffold || tent, riser = code === 'H10';
+  const rail = code === 'H21';
+  const slide = sheets || booth || boiler || alcove || scaffold || tent || rail, riser = code === 'H10';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
   const staff = code === 'H6', crate = code === 'H1', court = code === 'H14';
   const lid = code === 'H17', keeper = code === 'H16', shrine = code === 'H18';
   const west = code === 'H20', east = code === 'H3', lockable = west || east;
   const panelHeight = lockable || court ? .52 : 1.13, facing = Math.sign(h.ex-h.x);
-  const shell = scene.getObjectByName(h.room + (court ? '_boards' : scaffold ? '_cloth' : sheets || tent ? '_plaster' : slide || riser || staff || lid || shrine || code === 'H22' ? '_metal' : '_wood'));
+  const shell = scene.getObjectByName(h.room + (rail ? '_wood' : court ? '_boards' : scaffold ? '_cloth' : sheets || tent ? '_plaster' : slide || riser || staff || lid || shrine || code === 'H22' ? '_metal' : '_wood'));
   let original;
   if (shrine) {
     // Both objects are cut from the same indexed mesh in the room.
@@ -53,7 +56,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   function blocked(y, x = 0, z = 1, dx = scaffold ? .14 : .032, dy = 0, lean = 0) {
     room.updateMatrixWorld(true);
     shell.updateWorldMatrix(true, false);
-    const across = lockable || scaffold || keeper || tent;
+    const across = lockable || scaffold || keeper || tent || rail;
     const origin = across ? new Vector3(h.x+facing*lean, y, h.z+dx) : new Vector3(h.x+dx, y, h.z+out*lean);
     const direction = across ? new Vector3(facing*z, dy, x) : new Vector3(x, dy, out*z);
     const ray = new Raycaster(origin, direction.normalize(), 0, keeper ? 2.6 : tent ? 2.5 : court ? 1.9 : boiler || scaffold ? 1.85 : booth ? 1.35 : 1.1);
@@ -93,6 +96,47 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         }
       }
     }
+    door.show(null);
+  } else if (rail) {
+    const coats = group.getObjectByName('Cloakroom · overcoats');
+    const grip = group.getObjectByName(h.name+' · outside grip');
+    const inside = group.getObjectByName(h.name+' · inside grip');
+    const edge = way.edgeOf(h,'in');
+    assert.deepEqual(edge.rest,[33.04,1.05,35.595]);
+    assert.equal(edge.way[2],1);
+    assert(blocked(1.38) && blocked(.70) && coats.visible && grip.parent.visible);
+    hideOpen[h.i] = 0;
+    door.block(true);
+    const closed = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
+    assert(way.absent(h));
+    way.step(closed,{left:{grip:edge.rest}},{grab:true,closed:true,at:edge.rest});
+    way.frame({presenting:true,dt:1,head:[h.ex,h.ez],b:closed});
+    assert(!way.state().drawn, 'a bare rail must not offer a grip');
+    way.hide();
+    door.show(hidden,1);
+    assert(!coats.visible && !grip.parent.visible && !inside.parent.visible && !blocked(1.38));
+    assert(!door.state().hung && !door.state().peeking && !door.state().opening);
+    hideOpen[h.i] = 1;
+    door.block(false);
+    door.show(null);
+    assert(coats.visible && grip.parent.visible && blocked(1.38), 'missing on next night');
+    for (const light of ['left','right']) for (const eye of [-.032,.032]) {
+      door.show(hidden,1,false,light);
+      assert.equal(door.state().peeking,1);
+      // The fixed south end board already hides the far edge of the
+      // glass. No new sleeve should narrow the view in either eye.
+      for (let x=28.3; x<=31.7; x+=.025) {
+        const ray = new Raycaster(new Vector3(h.x,h.eye,h.z+eye),
+          new Vector3(x-h.x,1.50-h.eye,39.85-h.z-eye).normalize(),0,1.1);
+        if (!ray.intersectObject(shell,false).length)
+          assert(!blocked(h.eye,39.85-h.z-eye,h.x-x,eye,1.50-h.eye), 'coats across glass: '+[x,eye,light]);
+      }
+      for (const [x,y,z] of [[30,1.52,39.85],[28.4,1.6,39.85],[30.45,1.5,39.85],
+        [30.55,.78,34.8],[31.55,.76,35.65],[32.4,.76,35.85],[32.35,1.11,35.8]])
+        assert(!blocked(h.eye,z-h.z-eye,h.x-x,eye,y-h.eye), 'coats across Lobby: '+[x,y,z,eye,light]);
+    }
+    door.show(hidden,1,true);
+    assert.equal(door.state().opening,1);
     door.show(null);
   } else if (tent) {
     const grip = way.edgeOf(h,'in').rest, laces = group.getObjectByName('Campaign tent · crossed laces');
@@ -427,10 +471,10 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     way.hide();
     const b = inside ? { phase: 'hidden', hidden: h.i } : { phase: 'free', focus: { kind: 'hide', o: h, open: true } };
     const e = way.edgeOf(h, inside ? 'out' : 'in');
-    if (sheets || scaffold || tent) {
+    if (sheets || scaffold || tent || rail) {
       assert.equal(e.kind,'soft');
       assert.equal(e.need,inside ? .15 : .2);
-      assert.equal(way.edgeHint(h,inside),light === 'right' ? 'left' : 'right');
+      assert.equal(way.edgeHint(h,inside),rail && !inside ? 'right' : light === 'right' ? 'left' : 'right');
     }
     const name = slide || keeper ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
     const grip = group.getObjectByName((keeper ? 'Wolf diorama' : h.name) + ' · ' + name + ' grip');
@@ -506,4 +550,4 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   door.show(null);
   assert(blocked(panelHeight));
 }
-console.log('Loose crate, wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, campaign tent, sheeted scaffold, bronze crate, wolf diorama, sarcophagus, gilded shrine, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');
+console.log('Loose crate, wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, campaign tent, sheeted scaffold, bronze crate, wolf diorama, sarcophagus, gilded shrine, gallery curtain, confessional, cloakroom rail, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');

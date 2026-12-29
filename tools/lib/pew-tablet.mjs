@@ -14,6 +14,8 @@ export function panel(){
       eq(tag,'canvas');
       const ctx={
         lines:[],tiles:[],
+        save(){},restore(){},scale(){},translate(){},rotate(){},
+        beginPath(){},arc(){},stroke(){},moveTo(){},lineTo(){},closePath(){},fill(){},
         fillRect(x,y){if(x===0&&y===0){this.lines=[];this.tiles=[];}},
         fillText(t,x,y){this.lines.push([t,x,y,this.fillStyle,this.font]);},
         strokeRect(){},strokeText(t){this.tiles.push(Number(t));}

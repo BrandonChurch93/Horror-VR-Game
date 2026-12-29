@@ -174,6 +174,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   // R426: `about` is what the timed line is about, kept beside it as saidAbout: 'shut spot' for the reason a hiding spot is shut,
   // '' for every other line. The picture reads it (screens.js, leftOut); no rule does, and the line and its time are as they were.
   function say(text, about = '') { s.said = text; s.saidAbout = about; s.saidUntil = s.steps + 150; }
+  // H22 is available every night. Use identical words on approach and
+  // on an attempted entry so the screen can suppress a duplicate notice.
+  const shutLine = h => h.code === 'H21' ? 'Coat rail empty. Try the Security office locker' : `${h.name}: ${h.shut}`;
 
   // the thing in front of the hand: near enough, in view, and with a clear line to its point of the walking grid (what the rules ask for)
   let held = -1, keeping = false;              // the fault the use key holds (its index in jobs), or -1; keeping: the intent keeps a hold (see the top)
@@ -232,7 +235,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     }
     if (f?.kind === 'hide') {
       const h = f.o;
-      if (!f.open) return `${h.name}: ${h.shut}`;
+      if (!f.open) return shutLine(h);
       // The exit puts us on the entry marker. Keep the grip live, but give
       // directions the line back until the guard turns toward cover again.
       if (Math.hypot(h.ex - s.x, h.ez - s.z) < AT_MARKER) {
@@ -364,7 +367,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     held = i.use && f?.kind === 'job' && s.pace === 'still' ? f.i : -1;
     if (press && f) {
       if (f.kind === 'switch') acc.sw = f.i;
-      else if (f.kind === 'hide') { if (f.open) acc.hide = f.i; else say(`${f.o.name}: ${f.o.shut}.`, 'shut spot'); }
+      else if (f.kind === 'hide') { if (f.open) acc.hide = f.i; else say(shutLine(f.o) + '.', 'shut spot'); }
       else if (f.kind === 'lure') acc.lures.push(f.i);
     }
     acc.fix = i.use && f?.kind === 'job' && s.pace === 'still' ? f.job : -1;
