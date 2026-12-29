@@ -200,7 +200,8 @@ export function buildSprayBooth(group, g, h) {
     (exit ? inside : outside).place(p[0] - h.x, sign, true);
     if (exit) return;
     panel.position.set(p[0] + sign * 0.135, p[1], p[2] + 0.03);
-    panel.rotation.set(0, sign > 0 ? Math.PI : 0, 0);
+    // The plate marks a slide along its local +X, away from the grip.
+    panel.rotation.set(0, sign > 0 ? 0 : Math.PI, 0);
     panel.scale.set(0.17, 0.236, 0.012);
     panel.visible = true;
   }

@@ -105,6 +105,14 @@ for (const [code, removed] of [['H5', 72], ['H11', 4], ['H22', 977], ['H23', 38]
       assert.deepEqual(state.bar, state.drawn.handle);
       assert.equal(state.inner, null);
       assert.equal(!!state.panel, !inside);
+      if (booth && !inside) {
+        // The plate's local +X is the slide axis. Its visible face decides
+        // which side carries the mounting screws and which way the arrow points.
+        const a = state.panel.turn * Math.PI / 180;
+        const arrow = Math.sin(a) * e.out2[0] + Math.cos(a) * e.out2[1] > 0 ? 'right' : 'left';
+        assert.equal(arrow, way.edgeHint(h, false), 'spray booth arrow contradicts the grip prompt');
+        assert(Math.cos(a) * e.way[0] - Math.sin(a) * e.way[2] > 0.999, 'plate faces against the slide');
+      }
       assert.equal(door.state().opening > 0, fraction > 0);
       const name = booth ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
       const grip = group.getObjectByName(h.name + ' · ' + name + ' grip');
