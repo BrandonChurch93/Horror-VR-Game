@@ -18,13 +18,13 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5', boiler = code === 'H7', alcove = code === 'H19';
   const sheets = code === 'H4', slide = sheets || booth || boiler || alcove, riser = code === 'H10';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
-  const staff = code === 'H6';
+  const staff = code === 'H6', crate = code === 'H1';
   const lid = code === 'H17';
   const west = code === 'H20', east = code === 'H3', lockable = west || east;
   const panelHeight = lockable ? .52 : 1.13, facing = Math.sign(h.ex-h.x);
@@ -116,7 +116,33 @@ for (const [code, removed] of [['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], [
     assert(!blocked(h.eye), code + ': aisle hidden at eye level');
     assert(blocked(panelHeight), code + ': solid lower door missing');
   }
-  if (lockable) {
+  if (crate) {
+    assert.deepEqual(way.edgeOf(h, 'in').rest, [10.9,1.05,1.8]);
+    door.show(hidden, 1);
+    // Watch the lane, the Storage doorway and the van through the
+    // actual boards, not a transparent cutout or a wall hidden in VR.
+    for (const dx of [-.032,.032]) {
+      for (const [x,z] of [[10.9,4.7],[12,5],[6,10],[3.8,6.45]]) {
+        for (const y of [.58,1.62,2.8])
+          assert(!blocked(h.eye,x-h.x-dx,z-h.z,dx,y-h.eye),'crate obscures patrol '+[dx,x,y,z]);
+      }
+      assert(blocked(h.eye,0,-1,dx) && blocked(.68,1,0,dx) && blocked(.68,-1,0,dx)
+        && blocked(h.eye,0,0,dx,1), 'crate missing back, sides or lid');
+    }
+    door.show(null);
+    door.block(true);
+    const b = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
+    const grip = way.edgeOf(h,'in').rest;
+    way.step(b,{ left:{ grip } },{ grab:true, closed:true, at:grip });
+    way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
+    assert(!way.state().drawn.open && blocked(h.eye), 'no nails across the blocked crate');
+    door.show({ phase:'entering', hidden:h.i },1);
+    assert(door.state().locked && !door.state().opening);
+    door.block(false);
+    door.show(null);
+    assert(!door.state().locked && !blocked(h.eye), 'braces left in place on restart');
+    way.hide();
+  } else if (lockable) {
     door.show(hidden, 1);
     for (const dx of [-.032, .032]) for (const lean of [0, .18]) {
       // A crawling Listener passes just outside the opening after
@@ -236,7 +262,7 @@ for (const [code, removed] of [['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], [
     }
     const name = slide ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
     const grip = group.getObjectByName(h.name + ' · ' + name + ' grip');
-    if (slide || staff || lid || lockable) {
+    if (slide || staff || lid || lockable || crate) {
       door.show(b, 1, false, light);
       assert(grip.visible && grip.getWorldPosition(point).distanceTo(new Vector3(...e.rest)) < 1e-5,
         code + ': resting grip moved when the player approached');
@@ -245,7 +271,7 @@ for (const [code, removed] of [['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], [
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
-    if (staff || lid || lockable || code === 'H22' || code === 'H8' || riser || slide) {
+    if (staff || lid || lockable || crate || code === 'H22' || code === 'H8' || riser || slide) {
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
@@ -262,6 +288,7 @@ for (const [code, removed] of [['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], [
       door.show(b, 1, false, light);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
       const state = way.state();
+      if (crate && !inside) assert.equal(door.state().outside, light === 'right' ? 1 : -1);
       assert.deepEqual(state.bar, state.drawn.handle);
       assert.equal(state.inner, null);
       assert.equal(!!state.panel, !inside);
@@ -306,4 +333,4 @@ for (const [code, removed] of [['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], [
   door.show(null);
   assert(blocked(panelHeight));
 }
-console.log('Wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');
+console.log('Loose crate, wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');

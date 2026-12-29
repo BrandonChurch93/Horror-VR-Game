@@ -282,14 +282,15 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, .05, 50));
   for (const [about, text] of [['H20', 'Left grip: pull to hide (Confessional)'], ['H20 shut', 'Confessional: door locked'],
     ['H3', 'Left grip: pull to hide (Wardrobe)'], ['H3 shut', 'Wardrobe: locked'],
-    ['H4', 'Right grip: slide right to hide (Among the sheeted figures)'], ['H4 shut', 'Among the sheeted figures: boarded off']]) {
-    const east = about.startsWith('H3'), sheets = about.startsWith('H4');
-    const head = sheets ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
+    ['H4', 'Right grip: slide right to hide (Among the sheeted figures)'], ['H4 shut', 'Among the sheeted figures: boarded off'],
+    ['H1', 'Left grip: pull to hide (Crate with a loose side)'], ['H1 shut', 'Crate with a loose side: nailed shut']]) {
+    const east = about.startsWith('H3'), crate = about.split(' ')[0] === 'H1', north = crate || about.startsWith('H4');
+    const head = crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
     const { w } = make(), m = w.boards.small.mesh;
     const prompt = { lines: [{ text, size: .28 }] }, { width, height } = m.geometry.parameters;
     let edge = 0;
     for (let step = 0; step <= 42; step++) {
-      const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = (sheets ? u-1 : east ? u : -u)*Math.PI / 2, pitch = -.19 - .49 * u;
+      const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = (north ? u-1 : east ? u : -u)*Math.PI / 2, pitch = -.19 - .49 * u;
       w.frame({ head, yaw, pitch, prompt, about, coverLine: true, lens: promptLens(eyes, pitch, false, true) });
       for (const [i, eye] of eyes.entries()) {
         eye.rotation.set(pitch, yaw, 0, 'YXZ');
