@@ -37,6 +37,11 @@ function finish(p, name, metalness = .26) {
   return m;
 }
 
+function line(p, color, points, radius) {
+  const path = new THREE.CatmullRomCurve3(points.map(v => new THREE.Vector3(...v)));
+  p.add(new THREE.TubeGeometry(path, 13, radius, 6, false), color, 0,0,0);
+}
+
 function casework(root, name) {
   const p = hardware(root);
   p.box(wood, 0, 1.05, .507, 1.16, 2.10, .084);
@@ -46,43 +51,52 @@ function casework(root, name) {
     // corner: the hunter crosses that exact sightline from the case.
     const x = s * .561;
     p.box(wood, x, .678, .03, .077, 1.35, .92);
-    p.box(blue, x, 1.962, .03, .077, .25, .92);
-    p.box(bronze, x, 1.614, .327, .073, .55, .11);
-    for (const [y, w] of [[.12,.06],[.29,.025],[1.32,.04],[1.86,.03],[2.045,.04]]) {
+    p.box(bronze, x, 1.695, .327, .073, .71, .11);
+    for (const [y, w] of [[.12,.06],[.29,.025],[1.32,.04],[2.06,.04]]) {
       p.box(bronze, x, y, .03, .081, w, .92);
       p.box(gilt, x, y+.012, .03, .083, .007, .923);
     }
-    for (const y of [.26,.86,1.24,1.948]) p.barrel(bronze, s*pin, y, face, .036, .13, true);
+    for (const y of [.26,.86,1.24]) p.barrel(bronze, s*pin, y, face, .036, .13, true);
     for (let i = 0; i < 9; i++) {
       p.box(i%2 ? bronze : blue, x, .812, -.36 + i*.098, .08, .954, .067);
     }
   }
   p.box(wood, 0, .046, .022, 1.2, .092, 1.02);
   p.box(bronze, 0, .097, .022, 1.2, .022, 1.02);
-  p.box(wood, 0, 2.056, .02, 1.2, .088, 1.02);
-  p.box(gilt, 0, 2.021, .018, 1.199, .014, 1.03);
+  p.box(wood, 0, 2.07, .02, 1.2, .06, 1.02);
+  p.box(gilt, 0, 2.049, .018, 1.199, .014, 1.03);
+  // Hang the brow from the canopy instead of carrying it on two
+  // upright strips across the player's view. Step back the corners
+  // above the search path of the three-metre Statue.
+  for (let i = 0; i < 5; i++) {
+    const y = 1.837 + i*.046, w = .394 + i*.084;
+    p.box(blue, 0,y,face, w,.047,.07);
+    p.box(i%2 ? bronze : gilt, 0,y,face-.043, w+.01,.029,.018);
+  }
+  p.barrel(bronze, 0,1.932,face-.069, .082,.034);
+  p.barrel(vermilion, 0,1.932,face-.09, .062,.014);
+  p.add(new THREE.SphereGeometry(1,20,12).scale(.022,.07,.019), gilt, 0,1.879,face-.103);
+  for (const s of sides) {
+    line(p,gilt, [[s*.015,1.796,face-.078],[s*.104,1.834,face-.082],
+      [s*.18,1.831,face-.064],[s*.237,1.864,face-.043]],.025);
+    line(p,blueBlack, [[s*.02,1.791,face-.095],[s*.102,1.819,face-.103],
+      [s*.18,1.816,face-.089],[s*.237,1.853,face-.063]],.009);
+  }
   finish(p, name + ' · lined case', .09);
 }
 
-// The dark eye band is open geometry, not a see-through shader. A
-// carved brow and two strips of the headdress carry the crown.
+// The dark eye band is open geometry, not a see-through shader.
 function paintedLid(parent, name) {
   const p = hardware(parent);
   const oval = (color, x,y,z, w,h,d) => p.add(new THREE.SphereGeometry(1, 20, 12).scale(w,h,d), color,x,y,z);
   const stripe = (color, x,y,z, w,h,angle,depth = .012) =>
     p.add(new THREE.BoxGeometry(w,h,depth).rotateZ(angle), color,x,y,z);
-  const line = (color, points, radius) => p.add(new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3(points.map(v => new THREE.Vector3(...v))), 13, radius, 6, false), color, 0,0,0);
   p.box(blueBlack, 0,.755,0, 1.064,1.285,.058);
-  p.box(blue, 0,1.887,0, 1.064,.25,.058);
   p.box(wood, 0,.736,.034, .977,1.212,.018);
   p.box(bronze, 0,1.382,.036, 1.032,.025,.021);
-  p.box(bronze, 0,1.776,.034, 1.032,.027,.02);
   for (const s of sides) {
     p.box(bronze, s*.505,.754,-.03, .036,1.279,.026);
     p.box(gilt, s*.475,.754,-.039, .008,1.274,.012);
-    p.box(blue, s*.359,1.603,0, .039,.464,.047);
-    p.box(gilt, s*.359,1.603,-.026, .012,.464,.009);
     // Flared, striped lappets and a fine edge on the inside.
     for (let i = 0; i < 9; i++) {
       const y = 1.286 + .023*i;
@@ -124,14 +138,8 @@ function paintedLid(parent, name) {
   for (let j = 0; j < 5; j++) p.box(gilt, 0,1.128 + j*.03,-.142, .072,.009,.007);
   for (const s of sides) {
     oval(bronze, s*.196,1.428,-.042, .045,.068,.027);
-    line(blueBlack, [[s*.018,1.493,-.093],[s*.102,1.449,-.124],[s*.177,1.465,-.108],[s*.262,1.51,-.064]],.012);
-    line(gilt, [[s*.015,1.729,-.078],[s*.115,1.766,-.082],[s*.198,1.75,-.079],[s*.306,1.729,-.043]],.025);
-    line(blueBlack, [[s*.02,1.724,-.095],[s*.102,1.748,-.103],[s*.192,1.731,-.093],[s*.29,1.719,-.06]],.009);
+    line(p,blueBlack, [[s*.018,1.493,-.093],[s*.102,1.449,-.124],[s*.177,1.465,-.108],[s*.262,1.51,-.064]],.012);
   }
-  for (let j = 0; j < 5; j++) p.box(j%2 ? blue : gilt, 0,1.802+j*.043,-.042, .985-j*.057,.037,.027);
-  p.barrel(bronze, 0,1.89,-.069, .082,.034);
-  p.barrel(vermilion, 0,1.89,-.09, .062,.014);
-  oval(gilt, 0,1.837,-.103, .022,.07,.019);
   finish(p, name + ' · painted mask');
 }
 

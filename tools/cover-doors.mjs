@@ -78,6 +78,21 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
     assert(blocked(1.13), code + ': solid lower door missing');
   }
   if (lid) {
+    // The Statue crosses the *corner* of the eye slit after the case
+    // repair. Rotate the eye baseline with the player's look, not the lid.
+    // A level ray through its suit misses both the old post and the brow.
+    const crown = map.creatures.find(c => c.id === 'statue').tall;
+    for (const [x, z] of [[49.38, 25.80], [48.77, 27.63], [49.78, 26.15]]) {
+      const right = new Vector3(h.z - z, 0, x - h.x).normalize();
+      for (const side of [-.032, .032]) {
+        const eye = new Vector3(h.x, h.eye, h.z).addScaledVector(right, side);
+        for (const y of [1.42, h.eye, crown-.35, crown-.2, crown-.05]) {
+          const ray = new Raycaster(eye, new Vector3(x, y, z).sub(eye).normalize(), 0, 1.1);
+          assert(!ray.intersectObjects([shell, group], true).length,
+            'sarcophagus blocks the Statue: ' + [x, y, z, side]);
+        }
+      }
+    }
     for (const side of [-.032, .032]) {
       assert(!blocked(h.eye, 0, 1, side), 'visor blocked');
       assert(!blocked(h.eye, 48.77-h.x-side, h.z-27.63, side, -.26), 'Statue hidden at the case');
