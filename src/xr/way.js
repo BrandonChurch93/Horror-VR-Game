@@ -259,14 +259,21 @@ export function makeWay({ scene, game, lookOut }) {
     const color = !c.open ? BLOCKED : c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : GREY;
     const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
-    if (guide && c.i === tree.i) {
-      // No overlay here: both grips fit on real rails. A glove, or
-      // the camera tablet, can correctly pass in front of either one.
+    const door = game.things?.coverDoors?.get(c.i);
+    if (door || (guide && c.i === tree.i)) {
+      // Both grips have real fittings. The glove and the tablet occlude
+      // them by depth, not by the draw order of the fallback shell.
       bar.visible = true; tint(bar.material, color, glow);
       bar.position.fromArray(p); bar.rotation.set(0, 0, 0);
       bar.scale.set(W.bar.thick, W.bar.long, W.bar.thick);
-      guide.place(c, p);
-      if (c.open) tree.slide(c.d / c.need, c.mode === 'out');
+      if (door) {
+        panel.geometry = box;
+        door.follow(c, p, panel);
+        if (panel.visible) mark(c);
+      } else {
+        guide.place(c, p);
+        if (c.open) tree.slide(c.d / c.need, c.mode === 'out');
+      }
       return;
     }
     if (c.mode === 'out') {

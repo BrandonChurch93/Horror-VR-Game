@@ -429,7 +429,7 @@ export function installXR(o) {
       const w = pageWords(held);
       // the dark shell of a hiding spot first: inside one the prompt lies on the shell, outside its opening (words.js)
       hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.hideEye ?? b.eye,
-        physical: !!spot && G.things.tree?.i === spot.i });
+        physical: !!spot && G.things.physicalCover(spot.i) });
       // Mirror the exit line with the working hand. A slide needs room
       // through a wider turn than the sentry box's straight push.
       const clear = spot && XR.words.inSpot.clear[spot.code];

@@ -56,7 +56,8 @@ export async function makeGame(o) {
   }
   const oak = scene.getObjectByName('sculpture_oak')?.material?.map;
   const wood = scene.getObjectByName('hall_wood')?.geometry;
-  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
+  const coverWood = { armour: scene.getObjectByName('armour_wood')?.geometry, rest: scene.getObjectByName('rest_wood')?.geometry };
+  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverWood, firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
   const directions = makeDirections(nav, sim, body), signs = buildDoorSigns(map, nav);
   const reminder = makeRouteReminder();
@@ -250,7 +251,7 @@ export async function makeGame(o) {
     shownOffer = promptShown !== '' ? b.offer : -1;                                            // R431: what this picture offers to pick up
     const covered = phase === 'night' && b.phase !== 'free';
     screens.hidden(covered ? (b.phase === 'hidden' ? 1 : 0.6) : 0, covered ? body.hides[b.hidden]?.kind : undefined,
-      covered && things.tree?.i === b.hidden);
+      covered && things.physicalCover(b.hidden));
     if (phase === 'caught') {
       const c = live.stage.catch, s = secs(T) + alpha * BODY_DT, who = end.who, eye = v.pos;
       const face = Math.atan2(-(end.from[0] - eye[0]), -(end.from[1] - eye[2])), k = Math.min(1, s / c.turn);
@@ -333,6 +334,7 @@ export async function makeGame(o) {
       hand: things.hand(),
       // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]
       covers: things.covers(), tree: things.tree?.state() ?? null,
+      coverDoors: Object.fromEntries(Array.from(things.coverDoors.values(), d => [d.code, d.state()])),
       // leaves: the leaves of the fire doors as drawn now: [{ code, shown, x, z, push, degrees: [west, east] }]
       leaves: things.leaves(),
       // grips: R300, the parts of the faults that the fix moves: [{ code, body, kind, at: [x, y, z], value, progress, back, lo, hi, inTurn }] (back: the part goes out again by itself; lo, hi: its share of the fault's count; inTurn: the count is in its share now, R369)

@@ -493,6 +493,7 @@ export const XR = {
       // at which the line starts and finishes sliding back under the gaze.
       clear: {
         H11: { offset: 0.06, turn: [12, 35] },
+        H23: { offset: 0.06, turn: [12, 35] },
         H15: { offset: 0.025, turn: [26, 54] },
       },
     },
