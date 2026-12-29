@@ -57,6 +57,13 @@
 - In VR, look down at the map during the warning. Both the name and the instruction should stay inside both eyes. Look back up: the words should return to their usual low position and clear as the Listener approaches.
 - Run `node tools/guide-rack.mjs` for the two approaches, `node tools/directions-check.mjs` for the routes and `node tools/xrboard.mjs` for warning placement.
 
+## Cross the Restrooms quietly
+- Start: from Security, go straight across the Lobby through the Restrooms door. Look down to the left for the brass floor grille and the green pedal bin. The automatic dryer is on the opposite wall, just past the last basin.
+- Cut across the grille at a walk. The pedal should dip, the lid kick up and the bin tip along the wall with a single clang. Come back after the noise dies away. It should stay down and the plate should not ring again.
+- Approach the dryer at a walk. The shutters should open over the turning fan and close as it spins down. A Listener within earshot can follow the noise. If you return after the motor has cooled down, walking across the sensor can start it again.
+- Retry the same night. Expect a standing bin and closed dryer. Half stick tilt or Z should let you pass either quietly. On the tap alarm, follow the compass through the middle of the door, turn off the water and take the middle stall. Even at a sprint the directions should keep you off the grille and away from the sensor.
+- Run `node tools/restrooms.mjs` for the two noises and reset, `node tools/directions-check.mjs` for the route and `node tools/cover-doors.mjs` for the stall opening.
+
 ## Let the Listener pass
 - Start: default night, tablet lowered in Security after the first alarm. Walk from the Lobby to the Great Hall as the warning music starts.
 - Steps: keep walking once. Check that the first warning changes when the hunt starts, then disappears on a close approach. At the report, retry the same night. This time release the stick or movement keys when the warning asks you to stop.

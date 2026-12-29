@@ -199,6 +199,7 @@ function transport(manifest, rate) {
     return JSON.stringify({ phase:screen?.phase ?? 'loading', night:screen?.night, clock:n?.clock, step:n?.step,
       menu:screen?.title ? { report:screen.last, tip:screen.tip, start:screen.start, retry:screen.retry } : null,
       coordinates:'Metres, +x east, +z south. Camera indices start at 0.', player:n?.player,
+      restrooms:n?.player?.room === 'rest' ? g.things().restrooms : undefined,
       prompt:screen?.prompt, said:screen?.said, route:screen?.route, desk:screen?.desk,
       tabletWords:screen?.tablet ? screen.tabletWords : null, faults:n?.faults, result:n?.result });
   };

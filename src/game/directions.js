@@ -102,10 +102,10 @@ export function makeDirections(nav, sim, body) {
     return null;
   }
 
-  // Route past the guide rack and drinks trolley, not through their
-  // knock radii. Use their home positions, never a thrown carrier or
+  // Give the bottles, map shelf, pedal plate and dryer sensor a
+  // wide berth. Use their home positions, never a thrown carrier or
   // moving hand. Leave room behind the bottles for the deeper shelf.
-  const hazards = body.makers.filter(m => m.code === 'N21' || m.code === 'N28').map(m => {
+  const hazards = body.makers.filter(m => ['N21', 'N28', 'N32', 'N33'].includes(m.code)).map(m => {
     const at = nav.noise[m.i], inset = m.code === 'N21' ? TROLLEY_INSET : 0;
     return { cx: at.x, cz: at.y + inset, radius: m.knock + inset + nav.res };
   });

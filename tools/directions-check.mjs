@@ -16,6 +16,13 @@ const rules = JSON.parse(read('config/rules.json'));
 const floor = makeBody({ nav, map, free, sight, rules });
 const { jobs } = floor;
 const directions = makeDirections(nav, sim, floor);
+const restrooms = floor.makers.filter(m => m.code === 'N32' || m.code === 'N33');
+assert.equal(restrooms.length, 2);
+function clearOfNoise(x, z) {
+  for (const m of restrooms) {
+    assert(Math.hypot(x - m.x, z - m.z) > m.knock + nav.res, 'directions brush ' + m.name);
+  }
+}
 const night = { jobs: [], t: 28 };
 const body = { jobs, phase: 'free', x: 23, z: 37.4, yaw: Math.PI / 2 };
 const session = { night, body, cfg: { jobs: { count: 3 } }, roomName: j => map.rooms.find(r => r.id === j.room).name };
@@ -133,8 +140,10 @@ assert.equal(route().bearing, undefined);
       const c = d().cover;
       assert.equal(c.code, spot.code);
       const angle = arrowAngle(c.bearing);
-      const x = b.x + 0.08 * Math.sin(angle), z = b.z - 0.08 * Math.cos(angle);
+      const stride = repair === 'J12' ? rules.player.run * 4 * BODY_DT : .08;
+      const x = b.x + stride * Math.sin(angle), z = b.z - stride * Math.cos(angle);
       assert(++steps < 200 && floor.walkable(b.x, b.z, x, z), 'Blocked on the way to ' + spot.name);
+      if (repair === 'J12') clearOfNoise(x, z);
       b.x = x; b.z = z;
     }
     b.phase = 'entering'; b.hidden = spot.i;
@@ -343,6 +352,15 @@ for (const [x, z, start] of [[30, 30.5, 'Great Hall arch'], [39.5, 32.5, 'Painti
   });
 }
 follow(jobs[11], guides.x, guides.z - .43, 'map shelf');
+
+// Enter along either jamb or through the middle. Follow the same
+// rounded five-degree ticks a runner sees, not the ideal bearing.
+const entrance = map.doors.find(d => d.code === 'D22');
+for (const dz of [-.4, 0, .4]) {
+  follow(jobs[11], entrance.x, entrance.y + dz, 'Restrooms ' + dz,
+    rules.player.run * 4 * BODY_DT, clearOfNoise);
+}
+for (const m of restrooms) follow(jobs[11], m.x + (m.code === 'N32' ? -.6 : .3), m.z, m.name);
 
 let entrances = 0, officeRoutes = 0;
 for (const job of jobs) {
