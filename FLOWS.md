@@ -89,7 +89,8 @@
 
 ## Cross the Plant room
 - Start: on a breaker night (seed 32), follow the amber signs from Security. Come through the Plant room door and look left. The striped circle around the loose grate starts outside the steel bars.
-- Aim across the circle. While the grate is ready to ring, the warning says to use half stick tilt or hold Z. Ease off before you cross the stripes. Sneaking or crouching should leave the bars still. Walk or run across instead and the bars kick up with the noise. They can ring again after six seconds.
+- Aim across the circle. If the grate is ready to ring, use half stick tilt or hold Z before you cross the stripes. If the Listener comes close, “Stop. Let it pass.” takes priority over the sneak hint. Wait for it to move on.
+- Sneaking or crouching should leave the bars still. Walk or run across instead and the bars kick up with the noise. They can ring again after six seconds. If the Listener hears you, stop and ease back quietly.
 - Follow the compass around the circle to MAIN BREAKER. Lift the lever with the free hand (hold E on desktop). After green, turn back toward the gap between the boilers. The direction should lead into the middle of the opening, not into a casing.
 - At HIDE, squeeze the vertical handle and slide it across. Release it once inside. The hoses should part so you can see the aisle. Check the tablet, lower it and slide the inside grip to get out. On desktop, tap E to hide and tap E again to leave.
 - Checks: `node tools/loose-grate.mjs`, `node tools/cover-doors.mjs` and `node tools/directions-check.mjs`.
