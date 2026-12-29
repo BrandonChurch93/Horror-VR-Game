@@ -224,6 +224,30 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   say(steady && [fromLobby, step, toHandle].every(p => p.inside && p.y === normal.y),
     'tap directions stay still on a step and fit both eyes after turning in', JSON.stringify([fromLobby, step, toHandle]));
 }
+// The phone escape approaches the double locker face on. The grip hint
+// must fit between the handle and sign, then lift on the look back.
+{
+  const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === 'H6');
+  const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...h, z: h.y }] });
+  const prompt = { lines: [{ text: 'Left grip: pull to hide (Staff locker)', size: .28 }] };
+  const place = (z, yaw, eye) => {
+    w.frame({ prompt, head: [h.ex, eye, z], yaw, at: h.code, about: h.code, coverLine: true });
+    return w.where().prompt;
+  };
+  const plateZ = (h.y + h.ey) / 2 + .072;
+  const clear = [1.62, 1.8].every(eye => {
+    for (let i = 0; i <= 12; i++) {
+      const z = h.ey + (12 - i) / 15, p = place(z, 0, eye);
+      const slope = y => (y - eye) / (z - p.z);
+      if (slope(p.y + p.high / 2) >= (1.96 - .23 * 144 / 512 - eye) / (z - plateZ) ||
+          slope(p.y - p.high / 2) <= (1.19 - eye) / (z - plateZ)) return false;
+    }
+    return true;
+  });
+  const back = place(h.ey, Math.PI, 1.62), front = place(h.ey, 0, 1.62);
+  say(clear && back.y > 1.85 && front.y < 1.75, 'Staff grip clears HIDE without lowering the look-back prompt',
+    JSON.stringify({ clear, back: back.y, front: front.y }));
+}
 const failed = lines.filter((l) => !l.pass).length;
 out.failed = failed;
 fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });

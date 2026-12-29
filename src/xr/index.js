@@ -47,7 +47,7 @@ export function installXR(o) {
   // which things cannot be seen over (walls, tall cases); until it is read, whatever is not free to walk counts as a wall
   fetch(sightUrl).then((r) => r.arrayBuffer()).then((b) => body.setSight(new Uint8Array(b))).catch(() => {});
   const hands = makeHands({ rig: session.rig, game: G });
-  const words = makeWords({ scene });
+  const words = makeWords({ scene, hides: gb.hides });
   const veil = makeVeil(camera);
   const lid = lidFor(scene, rejoin);
   const fit = catchFit();

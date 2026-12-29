@@ -244,8 +244,9 @@ export function promptLens(cameras, pitch, raised, cover) {
   return top < 1.5 ? Math.tan(top) : null;
 }
 
-export function makeWords({ scene }) {
+export function makeWords({ scene, hides = [] }) {
   const W = XR.words;
+  const staffLocker = hides.find(h => h.code === 'H6');
   const title = { ...W.screen, scale: W.titleScale };
   const closing = { ...W.screen, up: W.closing.up };
   const big = makeBoard(scene, { width: W.screen.width, height: W.screen.height, name: 'xr words screen' });
@@ -568,6 +569,13 @@ export function makeWords({ scene }) {
       if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);
       else keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
         lens, coverLine || switchLine || pn === ROUTE || !!W.ends?.[about]);
+      // Keep the pull instruction below the Staff locker's HIDE plate
+      // (1.96 m). Use the board's heading, not each head movement. On a
+      // look back down the aisle keep the words above the approaching face.
+      if (pn === COVER && staffLocker && at === staffLocker.code) {
+        const ahead = (head[0] - staffLocker.x) * Math.sin(small.yaw) + (head[2] - staffLocker.z) * Math.cos(small.yaw);
+        if (ahead > 0) small.mesh.position.y = Math.min(small.mesh.position.y, 1.66);
+      }
     }
     if (!hadPrompt) shelf = null;
     if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleLow = null;
