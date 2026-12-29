@@ -22,7 +22,7 @@ try {
   ctx.on('request', r => { if (r.isNavigationRequest()) visits.push([r.url(), r.headers().referer]); });
   const url = site.resolvedUrls.local[0] + '?seed=19&xrlight=left';
   const outer = await ctx.newPage();
-  await outer.setContent('<!doctype html><iframe style="width:920px;height:510px" sandbox="' + sandbox + '"></iframe>');
+  await outer.setContent('<!doctype html><style>*{margin:0;border:0}iframe{display:block;width:100vw;height:100vh}</style><iframe sandbox="' + sandbox + '"></iframe>');
   await outer.locator('iframe').evaluate((el, src) => { el.src = src; }, url);
   const frame = outer.frames()[1];
   const ready = () => window.__game?.screen()?.starts?.click && !document.querySelector('#opening')
@@ -33,6 +33,34 @@ try {
   await frame.waitForFunction(ready);
   assert(await frame.evaluate(idle));
   assert(await frame.evaluate(() => origin === 'null' && __game.screen().vrEntry.state === 'tab'));
+  // Opening the last line of controller help must not scroll the title
+  // header out of the frame or push a launch button onto another row.
+  for (const [width, height] of [[1280,720], [1600,800]]) {
+    await outer.setViewportSize({ width, height });
+    await frame.waitForFunction(w => innerWidth === w, width);
+    for (const id of ['controls', 'settings']) {
+      const button = frame.locator('#' + id + '-line');
+      await button.click();
+      const panel = frame.locator('#' + id + '-list');
+      assert(await panel.isVisible());
+      if (id === 'controls') assert.match(await panel.innerText(), /X: pause or resume\. Y while paused: smooth or snap turn\./);
+      const fits = await panel.evaluate(list => {
+        const title = document.querySelector('#night-title');
+        const box = s => title.querySelector(s).getBoundingClientRect();
+        return {
+          header: box('.shift-header').top >= 0,
+          buttons: box('#open-vr-tab').top === box('#play-desktop').top,
+          lastLine: list.getBoundingClientRect().bottom <= innerHeight,
+          fits: title.scrollHeight === title.clientHeight && title.scrollWidth === title.clientWidth,
+        };
+      });
+      assert.deepEqual(fits, { header:true, buttons:true, lastLine:true, fits:true }, id + ' at ' + width + '×' + height);
+      assert(await frame.evaluate(idle));
+    }
+    await outer.keyboard.press('Escape');
+    assert(await frame.locator('#settings-line').evaluate(el => document.activeElement === el && el.getAttribute('aria-expanded') === 'false'));
+  }
+  await outer.setViewportSize({ width: 920, height: 510 });
   const [tab] = await Promise.all([ctx.waitForEvent('page'), frame.locator('#open-vr-tab').click()]);
   await tab.waitForURL(u => u.href === url);
   await tab.waitForFunction(ready);

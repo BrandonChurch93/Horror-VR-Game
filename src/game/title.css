@@ -209,6 +209,9 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M3 4v6h6M3.5 10a9 9 0 1 1 1.4 7'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 @media (min-width: 641px) {
+  /* The separate-tab label is wider than Enter VR. Keep both actions
+     together even when the headset browser uses a wider system font. */
+  #night-title[data-vr="tab"] .shift-menu { width: min(100%, 560px); }
   #night-title[data-report="yes"][data-vr="unsupported"] .shift-actions button[aria-keyshortcuts]::after {
     border: 1px solid;
     border-radius: 3px;
@@ -297,6 +300,18 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   .shift-brief, .shift-hint, .shift-options { margin-top: 6px; }
   .shift-actions { margin-top: 16px; }
   .shift-shell .shift-actions button { min-height: 46px; }
+}
+/* Leave room for all seven controller lines or the three settings rows.
+   Keep the normal title at rest, and let very short windows scroll. */
+@media (min-width: 641px) and (max-height: 960px) {
+  #night-title:has(.option[aria-expanded="true"]) { padding-block: clamp(16px, 3vh, 28px); }
+  #night-title .shift-menu:has(.option[aria-expanded="true"]) {
+    padding-block: 2.5vh 0;
+    & .shift-name { font-size: clamp(48px, min(9vw, 12vh), 112px); margin-bottom: .21em; }
+    & .shift-actions { margin-top: 2.5vh; }
+    & .shift-options { margin-top: 1vh; }
+    & .shift-panel { padding-top: 10px; line-height: 1.55; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .shift-shell button, body > #enter-vr { transition: none; }
