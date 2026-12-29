@@ -12,6 +12,7 @@ import { wardrobe, cutWardrobe, buildWardrobe } from './wardrobe.js';
 import { buildStorageSheets } from './storage-sheets.js';
 import { buildScaffoldSheets } from './scaffold-sheets.js';
 import { looseCrate, cutLooseCrate, buildLooseCrate } from './loose-crate.js';
+import { courtCrate, cutCourtCrate, buildCourtCrate } from './court-crate.js';
 
 // Replace the solid skin only in the two room meshes we know. Keep the
 // roof, adjoining partitions, head rail, and all their baked lighting.
@@ -234,11 +235,12 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   if (h?.code === 'H5') return buildSprayBooth(group, mesh, h);
   if (h?.code === 'H7') return buildBoilerGap(group, mesh, h);
   if (h?.code === 'H8' || h?.code === 'H10') return buildCleanersCupboard(group, mesh, h);
-  const s = { H1: looseCrate, H3: wardrobe, H6: staffLocker, H11: watch, H20: confessional, H22: locker, H23: stall }[h?.code];
+  const s = { H1: looseCrate, H3: wardrobe, H6: staffLocker, H11: watch, H14: courtCrate, H20: confessional, H22: locker, H23: stall }[h?.code];
   if (!s) return null;
   const box = s === watch, staff = s === staffLocker, isLocker = staff || s === locker;
-  const crate = s === looseCrate, cabinet = s === wardrobe, lattice = s === confessional, lockable = crate || cabinet || lattice;
-  const cut = crate ? cutLooseCrate(mesh, h) : cabinet ? cutWardrobe(mesh, h) : lattice ? cutConfessional(mesh, h)
+  const court = s === courtCrate, crate = s === looseCrate, cabinet = s === wardrobe, lattice = s === confessional;
+  const lockable = court || crate || cabinet || lattice;
+  const cut = court ? cutCourtCrate(mesh, h) : crate ? cutLooseCrate(mesh, h) : cabinet ? cutWardrobe(mesh, h) : lattice ? cutConfessional(mesh, h)
     : isLocker ? cutLockerFront(mesh, staff) : cutDoor(mesh, box);
   if (!cut) return null;
   const root = new THREE.Group();
@@ -247,7 +249,8 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   root.rotation.y = Math.atan2(h.ex - h.x, h.ez - h.z);
   group.add(root);
   if (!isLocker && !lockable) lining(root, s, oak);
-  const bank = crate ? buildLooseCrate(root, oak) : cabinet ? buildWardrobe(root, oak) : lattice ? buildConfessional(root, oak)
+  const bank = court ? buildCourtCrate(root, mesh, cut, h, oak)
+    : crate ? buildLooseCrate(root, oak) : cabinet ? buildWardrobe(root, oak) : lattice ? buildConfessional(root, oak)
     : staff ? staffFront(root) : isLocker ? lockerFront(root) : null;
   const leaves = bank?.leaves ?? sides.map(side => makeLeaf(root, s, side, oak));
   const leaf = side => leaves[side > 0 ? 1 : 0];
@@ -289,14 +292,15 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     // Turn the return leaf far enough to keep the palm inside its channel.
     // The broad wardrobe has a longer moment arm than the grip's
     // short pull arc. Keep its panel behind the player's knuckles.
-    const angle = cabinet || crate ? Math.atan2(c.d, s.hinge - Math.abs(local.x))
+    const angle = cabinet || crate || court ? Math.atan2(c.d, s.hinge - Math.abs(local.x))
       : inside && s.hinge ? Math.atan2(c.d, s.hinge - 0.15) : Math.asin(Math.min(1, c.d / radius));
     const arc = c.open ? angle / full : 0;
     set(inside ? Math.max(opening, arc) : arc, inside ? null : local, inside ? local : null);
     if (inside) return;
     // Stamp the moving panel, not a second leaf in front of the glove.
     const pivot = leaf(bank ? -outer : outer);
-    if (crate) badge.set(outer * (s.hinge-.234), p[1], .054);
+    if (court) badge.set(outer * (s.hinge-.325), p[1], .03);
+    else if (crate) badge.set(outer * (s.hinge-.234), p[1], .054);
     else if (cabinet) badge.set(outer * (s.hinge-.414), p[1], .054);
     else if (lattice) badge.set(outer * (s.hinge-.17), p[1], .042);
     else if (isLocker) badge.set(outer * s.hinge / 2, p[1], 0.025 - s.recess);
@@ -308,7 +312,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     panel.visible = true;
   }
   set(0);
-  return { code: h.code, i: h.i, show, follow, crown: crate ? 2.013 : cabinet ? 2.095 : lattice ? 2.265 : box ? 1.991 : isLocker ? 1.96 : 2.006,
+  return { code: h.code, i: h.i, show, follow, crown: court ? 2.185 : crate ? 2.013 : cabinet ? 2.095 : lattice ? 2.265 : box ? 1.991 : isLocker ? 1.96 : 2.006,
     block: lockable ? locked => { bank.bolt.visible = locked; if (locked) set(0); } : undefined,
     state: () => ({ opening, inside: inner, outside: outer, ...(lockable ? { locked: bank.bolt.visible } : {}) }) };
 }

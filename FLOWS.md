@@ -172,6 +172,14 @@
 - On `?seed=1912`, crossed boards and a red grip mean the scaffold is shut. The grip shouldn't travel and the cloth shouldn't part. Look for the hiding crate instead.
 - Checks: `node tools/cover-doors.mjs` covers both grips, the moving sheet, the closed boards and sightlines through the cloth and posts. `node tools/xrboard.mjs` checks both eyes on approach, during the search and at the inside grip.
 
+## Hide in the bronze crate
+- From Security on the default night, head west through the doorway into the Sculpture court. Turn left just inside the room. The tall packing crate is against the south wall. Look for HIDE over the missing boards. The scaffold across the court is boarded up.
+- In VR, squeeze the outside handle with your free hand and pull it toward you about 20 cm. Letting go halfway should close the two panels without hiding you. On desktop, face the gap and press E.
+- Release the grip inside. The flashlight should go out and the boards should close, leaving a view of the court. On `?seed=29`, stay still with the tablet down and watch the Statue pass through the view from right to left.
+- Check the tablet from cover. Lower it and take the inside bar with a fresh squeeze. Push it away about 15 cm to step out. On desktop, Tab opens and lowers the tablet, 4 selects the court and E gets you out. Follow the first amber repair direction.
+- On `?seed=9`, two screwed braces and CLOSED mark the sealed crate. The red grip shouldn't move and you should stay outside. Head for the scaffold instead.
+- Checks: `node tools/cover-doors.mjs` covers the two panels, either hand, sealed braces, and sightlines at rest and leaning. `node tools/xrboard.mjs` checks the entry and exit instructions in both eyes.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.
