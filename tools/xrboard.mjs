@@ -313,10 +313,11 @@ for (const shut of [false, true]) {
     ['H4', 'Right grip: slide right to hide (Among the sheeted figures)'], ['H4 shut', 'Among the sheeted figures: boarded off'],
     ['H13', 'Left grip: slide left to hide (Sheeted scaffold)'], ['H13 shut', 'Sheeted scaffold: boarded up'],
     ['H14', 'Left grip: pull to hide (The crate the bronze came in)'], ['H14 shut', 'The crate the bronze came in: lid screwed down'],
+    ['H16', 'Left grip: pull to hide (Inside the wolf diorama)'],
     ['H1', 'Left grip: pull to hide (Crate with a loose side)'], ['H1 shut', 'Crate with a loose side: nailed shut']]) {
-    const scaffold = about.startsWith('H13'), east = scaffold || about.startsWith('H3');
+    const scaffold = about.startsWith('H13'), keeper = about === 'H16', east = scaffold || keeper || about.startsWith('H3');
     const crate = about.split(' ')[0] === 'H1', north = crate || about.startsWith('H4'), court = about.startsWith('H14');
-    const head = court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
+    const head = keeper ? [41.167, 1.7, 14.033] : court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
     const { w } = make(), m = w.boards.small.mesh;
     const prompt = { lines: [{ text, size: .28 }] }, { width, height } = m.geometry.parameters;
     let edge = 0;
@@ -338,7 +339,7 @@ for (const shut of [false, true]) {
 }
 // Follow the Lamplighter from the crate and the low Listener through
 // the scaffold's diagonal opening. Both hands must keep the prompt.
-for (const code of ['H1', 'H13', 'H14']) {
+for (const code of ['H1', 'H13', 'H14', 'H16']) {
   const { makeHide } = await import('../src/xr/hide.js');
   const { hand, stage } = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json')));
   const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === code);
@@ -350,7 +351,8 @@ for (const code of ['H1', 'H13', 'H14']) {
   const inside = (p, limit) => Math.abs(p.x) <= limit && Math.abs(p.y) <= limit && Math.abs(p.z) < 1;
   const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
   const shape = XR.words.sill[code], sill = shape ? { shape, eyes: { whole } } : null;
-  const poses = code === 'H14' ? [[0,0], [-37,6], [-21,8], [-14,7], [0,6], [19,4], [36,6], [0,-38]]
+  const poses = code === 'H16' ? [[0,0], [9,4], [24,5], [39,6], [-18,5], [-41,2], [0,-30], [0,-38]]
+    : code === 'H14' ? [[0,0], [-37,6], [-21,8], [-14,7], [0,6], [19,4], [36,6], [0,-38]]
     : code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40],
     [21.9,-23.26], [24.2,-15.5], [22.07,.52], [25.13,.7], [32.24,.54], [38.74,.52]]
     : [[0,0], [-49,-4], [19,-6], [-66,-2], [-63,-2], [-42,-2], [-24,-2],

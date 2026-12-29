@@ -13,6 +13,7 @@ import { buildStorageSheets } from './storage-sheets.js';
 import { buildScaffoldSheets } from './scaffold-sheets.js';
 import { looseCrate, cutLooseCrate, buildLooseCrate } from './loose-crate.js';
 import { courtCrate, cutCourtCrate, buildCourtCrate } from './court-crate.js';
+import { buildKeeperDoor } from './keeper-door.js';
 
 // Replace the solid skin only in the two room meshes we know. Keep the
 // roof, adjoining partitions, head rail, and all their baked lighting.
@@ -228,6 +229,7 @@ const smooth = (k) => THREE.MathUtils.smoothstep(k, 0, 1);
 const full = Math.PI * 0.49;
 
 export function buildCoverDoor(group, mesh, h, oak = null) {
+  if (h?.code === 'H16') return buildKeeperDoor(group, mesh, h, oak);
   if (h?.code === 'H13') return buildScaffoldSheets(group, mesh, h, oak);
   if (h?.code === 'H4') return buildStorageSheets(group, mesh, h);
   if (h?.code === 'H19') return buildGalleryCurtain(group, mesh, h);

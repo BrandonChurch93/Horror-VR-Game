@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Group, Raycaster, Scene, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildCoverDoor } from '../src/game/cover-doors.js';
+import { buildHollowTree } from '../src/game/hollow-tree.js';
 import { engine } from './lib/dock-throw-replay.mjs';
 import { XR } from '../src/xr/numbers.js';
 
@@ -19,7 +20,7 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H13', 0], ['H14', 286], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H13', 0], ['H14', 286], ['H16', 16], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5', boiler = code === 'H7', alcove = code === 'H19';
   const scaffold = code === 'H13', sheets = code === 'H4';
@@ -27,7 +28,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
   const staff = code === 'H6', crate = code === 'H1', court = code === 'H14';
-  const lid = code === 'H17';
+  const lid = code === 'H17', keeper = code === 'H16';
   const west = code === 'H20', east = code === 'H3', lockable = west || east;
   const panelHeight = lockable || court ? .52 : 1.13, facing = Math.sign(h.ex-h.x);
   const shell = scene.getObjectByName(h.room + (court ? '_boards' : scaffold ? '_cloth' : sheets ? '_plaster' : slide || riser || staff || lid || code === 'H22' ? '_metal' : '_wood'));
@@ -41,10 +42,10 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   function blocked(y, x = 0, z = 1, dx = scaffold ? .14 : .032, dy = 0, lean = 0) {
     room.updateMatrixWorld(true);
     shell.updateWorldMatrix(true, false);
-    const across = lockable || scaffold;
+    const across = lockable || scaffold || keeper;
     const origin = across ? new Vector3(h.x+facing*lean, y, h.z+dx) : new Vector3(h.x+dx, y, h.z+out*lean);
     const direction = across ? new Vector3(facing*z, dy, x) : new Vector3(x, dy, out*z);
-    const ray = new Raycaster(origin, direction.normalize(), 0, court ? 1.9 : boiler || scaffold ? 1.85 : booth ? 1.35 : 1.1);
+    const ray = new Raycaster(origin, direction.normalize(), 0, keeper ? 2.6 : court ? 1.9 : boiler || scaffold ? 1.85 : booth ? 1.35 : 1.1);
     const meshes = [shell];
     // Include the fixed steel and deck, not just the two cloth skins.
     if (scaffold) scene.traverseVisible(m => { if (m.isMesh && m !== shell) meshes.push(m); });
@@ -52,7 +53,37 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     return ray.intersectObjects(meshes, false).length > 0;
   }
   const hidden = { phase: 'hidden', hidden: h.i };
-  if (scaffold) {
+  if (keeper) {
+    assert.deepEqual([h.entry,h.kind],['quiet','among']);
+    const outside = way.edgeOf(h,'in');
+    assert.deepEqual(outside.rest, [40.548,1.02,14.26]);
+    assert.equal(outside.wide,.61);
+    assert.equal(way.edgeHint(h,false),'pull');
+    assert.equal(way.edgeHint(h,true),'push');
+    assert(blocked(1.62) && blocked(.45), 'missing keeper panel');
+    assert(buildHollowTree(new Group(),input,hides.find(h=>h.code==='H15')), 'keeper cut damaged the hollow tree');
+    door.show({phase:'entering',hidden:h.i},1);
+    assert(!blocked(.45) && !blocked(1.62), 'passage obstructed');
+    const foot = new Raycaster(new Vector3(h.x,h.eye,h.z),new Vector3(0,-1,0),0,2);
+    const floor = foot.intersectObjects([shell,group],true)[0];
+    assert(floor && floor.point.y < .04, 'guard stuck in exhibit base');
+    for (const light of ['left','right']) {
+      door.show(hidden,1,false,light);
+      assert(blocked(h.eye) && !door.state().opening, 'keeper door stayed open');
+      for (const offset of [-.032,.032]) for (const lean of [0,.18]) {
+        // Seed 9: search and return, both sides of the guard's look.
+        const eye = new Vector3(h.x+offset,h.eye,h.z+lean);
+        for (const [x,z] of [[38.55,16.92],[39.25,15.45],[38.75,15.45],[37.55,15.45],[36.35,15.45]]) {
+          for (const y of [1.48,1.85,2.12]) {
+            const dir = new Vector3(x,y,z).sub(eye);
+            const ray = new Raycaster(eye,dir.clone().normalize(),0,dir.length());
+            assert(!ray.intersectObjects([shell,group],true).length,'keeper blocks Statue: '+[offset,lean,x,y,z]);
+          }
+        }
+      }
+    }
+    door.show(null);
+  } else if (scaffold) {
     assert.deepEqual(way.edgeOf(h, 'in').rest, [2.8,1.05,31.32]);
     assert(new Vector3(...way.edgeOf(h, 'in').way).equals(new Vector3(0,0,1)));
     assert(blocked(h.eye) && shell.visible);
@@ -325,9 +356,9 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       assert.equal(e.need,inside ? .15 : .2);
       assert.equal(way.edgeHint(h,inside),light === 'right' ? 'left' : 'right');
     }
-    const name = slide ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
-    const grip = group.getObjectByName(h.name + ' · ' + name + ' grip');
-    if (slide || staff || lid || lockable || crate || court) {
+    const name = slide || keeper ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
+    const grip = group.getObjectByName((keeper ? 'Wolf diorama' : h.name) + ' · ' + name + ' grip');
+    if (slide || staff || lid || lockable || crate || court || keeper) {
       door.show(b, 1, false, light);
       assert(grip.visible && grip.getWorldPosition(point).distanceTo(new Vector3(...e.rest)) < 1e-5,
         code + ': resting grip moved when the player approached');
@@ -336,7 +367,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
-    if (staff || lid || lockable || crate || court || code === 'H22' || code === 'H8' || riser || slide) {
+    if (staff || lid || lockable || crate || court || keeper || code === 'H22' || code === 'H8' || riser || slide) {
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
@@ -399,4 +430,4 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   door.show(null);
   assert(blocked(panelHeight));
 }
-console.log('Loose crate, wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sheeted scaffold, bronze crate, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');
+console.log('Loose crate, wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sheeted scaffold, bronze crate, wolf diorama, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');

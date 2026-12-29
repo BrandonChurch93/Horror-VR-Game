@@ -17,6 +17,7 @@ const way = makeWay({ game: { body, live: rules }, scene: new Scene(), lookOut: 
 const source = makeSource({ input: makeInput(), way }), edge = atEdgeOf(source);
 const sentry = body.hides.find(h => h.code === 'H11'), curtain = body.hides.find(h => h.code === 'H19');
 const tree = body.hides.find(h => h.code === 'H15');
+const keeper = body.hides.find(h => h.code === 'H16');
 const night = sim.openNight(structuredClone(rules), null, 1912, { tell: true, wish: false });
 function turnAtExit(W, edge) {
   body.start();
@@ -44,6 +45,8 @@ for (const light of ['left', 'right']) {
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
   turnAtExit(W, edge);
   assert.equal(coverPrompt(W, edge, tree, true, false), W.grab + ': slide ' + hand + ' to get out');
+  assert.equal(coverPrompt(W, edge, keeper, false, false), W.grab + ': pull to hide (Inside the wolf diorama)');
+  assert.equal(coverPrompt(W, edge, keeper, true, false), W.grab + ': push to get out');
   for (const inside of [false, true]) {
     const b = inside ? { phase: 'hidden', hidden: sentry.i } : { phase: 'free', focus: { kind: 'hide', o: sentry, open: true } };
     const bar = way.edgeOf(sentry, inside ? 'out' : 'in').rest;

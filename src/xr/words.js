@@ -245,6 +245,7 @@ export function makeWords({ scene, hides = [] }) {
   const staffLocker = hides.find(h => h.code === 'H6');
   const scaffold = hides.find(h => h.code === 'H13');
   const bronzeCrate = hides.find(h => h.code === 'H14');
+  const keeperDoor = hides.find(h => h.code === 'H16');
   const van = hides.find(h => h.code === 'H2');
   const toVan = van && Math.atan2(van.ex - van.x, van.ez - van.z);
   const title = { ...W.screen, scale: W.titleScale };
@@ -587,7 +588,7 @@ export function makeWords({ scene, hides = [] }) {
       // board's heading, not each head movement. On a look back down
       // the aisle keep the words above the approaching face.
       const plate = at === 'H6' ? staffLocker : at === 'H13' || about === 'H13 shut' ? scaffold
-        : at === 'H14' || about === 'H14 shut' ? bronzeCrate : null;
+        : at === 'H14' || about === 'H14 shut' ? bronzeCrate : at === 'H16' ? keeperDoor : null;
       if (pn === COVER && plate) {
         const ahead = (head[0] - plate.x) * Math.sin(small.yaw) + (head[2] - plate.z) * Math.cos(small.yaw);
         if (ahead > 0) small.mesh.position.y = Math.min(small.mesh.position.y, plate === scaffold ? 1.57 : 1.66);

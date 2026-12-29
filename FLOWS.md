@@ -180,6 +180,14 @@
 - On `?seed=9`, two screwed braces and CLOSED mark the sealed crate. The red grip shouldn't move and you should stay outside. Head for the scaffold instead.
 - Checks: `node tools/cover-doors.mjs` covers the two panels, either hand, sealed braces, and sightlines at rest and leaning. `node tools/xrboard.mjs` checks the entry and exit instructions in both eyes.
 
+## Hide in the wolf diorama
+- From the Lobby, enter the Great Hall. Go to the long glass display on the north wall. Round its right end and face the narrow oak door with a brass paw print.
+- In VR, squeeze the upright grip with your free hand. Pull it about 20 cm toward you. A short tug should open the door partway and letting go should close it. On desktop, face the door and press E.
+- Once inside, release the grip. Stay still, with the light off and tablet down. Watch the glass, not the door: the Statue can walk past, turn and come back. If it saw you enter, the door won't save you. On the report, press X with the default controls to retry.
+- Wait for the Statue to leave. Grip the release below the glass and push about 15 cm away from you. On desktop, Tab and 2 show the Great Hall from cover. Lower the tablet with Tab and press E to leave. You should be back at the end of the display, not on the wolves' platform.
+- On `?seed=9`, follow the motion sensor alert into the Armour hall. Hold the keys 1, 5, 9 and Enter in order. Check the tablet for the completed repair.
+- Checks: `node tools/keeper-route.mjs` runs the chase, late catch and escape to the keypad with controller inputs. `node tools/cover-doors.mjs` checks both hands, the return after a short pull and the view through the glass.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.

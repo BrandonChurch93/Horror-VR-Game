@@ -61,8 +61,8 @@ export function gallery(api,plan,expected){
   assert(Number.isSafeInteger(expected)&&expected>0);
   return playAtDoor(api,plan,expected,'H20');
 }
-// R685. The keeper's door is a take, not a hinged pull. Include the
-// unrounded tracked position so a lean cannot pass as a stick step.
+// The original recording used a stationary squeeze. keeper-route.mjs
+// adds the pull and push before this observer plays the inputs.
 export function wolves(api,plan){
   assert(Number.isSafeInteger(plan.seed)&&plan.seed>0);
   eq([plan.next,plan.third,plan.fourth],[undefined,undefined,undefined]);

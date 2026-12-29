@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
 import { addCoverPlate, coverGrip, treeGuide } from './cover-hardware.js';
+import { keeperRadius } from '../game/keeper-door.js';
 import ROOMS from '../../data/rooms.json';
 
 // Hiding by hand (the lead's mail 249 of Dec 14, the rough pass of Phase 5).
@@ -10,14 +11,14 @@ import ROOMS from '../../data/rooms.json';
 // what makes that one `use`: no longer the left trigger anywhere within reach, but the left hand on the edge of the thing
 // the player hides in, doing what the map's kind of spot asks for:
 //
-//   shut   (a locker, a cupboard, a crate with a loose side)   the grip closes on the edge and pulls it toward the body
+//   shut   (a locker, crate, cupboard or keeper door)          the grip closes on the edge and pulls it toward the body
 //   soft   (curtains, the figures' sheet, plastic strips)      the grip closes on the edge and draws it to the side
-//   take   (the diorama, a van, a trolley)                    the grip closes on the edge: the hand takes it, no more
+//   take   (a van, a trolley)                                 the grip closes on the edge: the hand takes it, no more
 //
 // For a spot one lies or crouches in the head need not come down (the lead's ruling, mail 249): the hand takes the edge,
 // the game sees its one `use`, and the view goes down as it does today (the game's own height for the spot, under black).
 // Getting out is the same way back, on an edge that stands inside the spot in front of the player: pushed away from the
-// body (shut), drawn to the side (soft), taken (among, under).
+// body (shut), drawn to the side (soft), taken (under).
 // A spot the rules have shut for the night does not move: the hand takes its edge, and the game says its own line.
 // A left hand that carries a thing has its grip closed on it already: it takes the edge with its trigger (the first finger
 // hooks it), so that a player can hide with a thing in the hand, as on the keys.
@@ -25,10 +26,8 @@ import ROOMS from '../../data/rooms.json';
 //
 // Outside, a ribbed grip and marked leaf or cloth follow the hand. Inside, a plain bar sits over the spot's dark.
 // Where the room's record gives the place (`grip`, R354, below) the edge stands there, and
-// the leaf or cloth hangs from it. A thing one hides AMONG and only takes hold of (no leaf, no cloth) has, where the
-// record gives the place, the room's own upright pull there (H16, the keeper's door of the wolves' diorama: a pull 140 mm
-// tall and 24 mm wide, room builder C): the bar then stands UPRIGHT on that pull, one handle in the picture and not a bar
-// laid across it (R427). Every other thing that is only taken keeps the bar laid across. Until a record gives it the edge stands:
+// the leaf or cloth hangs from it. The keeper door keeps its recorded upright pull;
+// the bare edges under the van and trolley run across. Until a record gives it the edge stands:
 //   outside   on the line from the spot's way in to the spot, `way.in` m from the way in (MEASURED on data/map.json,
 //             Dec 14: at 21 of the 23 spots the face of the piece the spot is in is 0.5 m from the way in along that
 //             line; the two others are in round pieces), `way.high` m over the floor, and for a spot one gets under
@@ -112,9 +111,10 @@ export function makeWay({ scene, game, lookOut }) {
 
   const side = () => (XR.hands.light === 'left' ? -1 : 1);      // +1: the hand that uses is the left one, and the edge stands to its side
   const far3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  // H4 has a sheet to draw, but the guard hides among the figures.
-  // Don't turn it into soft cover for the hunters in the simulation.
-  const kindOf = h => h.code === 'H4' || h.kind === 'soft' ? 'soft' : h.kind === 'shut' ? 'shut' : 'take';
+  // The sheet and the keeper door move, but for the hunters the guard
+  // is still hiding among the figures or the wolves.
+  const kindOf = h => h.code === 'H4' || h.kind === 'soft' ? 'soft'
+    : h.code === 'H16' || h.kind === 'shut' ? 'shut' : 'take';
   // (R396) is the thing a hand takes at spot h away tonight? `open`: what the game says of the spot in front of the body;
   // given none, the night's own table (null while there is no night: nothing is drawn then)
   const openNow = (h) => { const o = game.session?.night?.hideOpen; return o ? o[h.i] === 1 : null; };
@@ -131,6 +131,11 @@ export function makeWay({ scene, game, lookOut }) {
       const px = h.ex - ox * Math.min(W.in, d * 0.9), pz = h.ez - oz * Math.min(W.in, d * 0.9);
       const g = gripOf(h);
       if (g) {
+        if (h.code === 'H16') return {
+          kind, rest: [...g], way: [ox,0,oz], need: W.pull, out2: [ox,oz], left2: [lx,lz],
+          given: true, upright: true, wide: keeperRadius, pivot: [g[0],g[2]-keeperRadius],
+          mid: [g[0],g[1],g[2]-keeperRadius/2],
+        };
         // the room's own place for the hand: the free edge of the plain leaf or cloth is there. Off the spot's middle line (the
         // line from the way in to the spot) the leaf or cloth reaches from it toward that line, over the opening; on the line
         // (within `way.onLine`) it lies to the side away from the hand that uses, as the stand-in's does
