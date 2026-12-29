@@ -292,11 +292,13 @@ export function installXR(o) {
   const spotNow = () => {
     if (gb.state.phase === 'free' || (G.phase !== 'night' && G.phase !== 'caught')) return null;
     const i = gb.state.hidden, h = gb.hides[i]; if (!h) return null;
-    // R667: a catch can end the night on the very step the shrine accepts
-    // the pull. The player is still outside. Don't start a new lift on the
-    // frozen entry, but keep any height already taken and any roof guard.
-    if (G.phase === 'caught' && gb.state.phase === 'entering' && body.state.hideEye === null &&
-        h.code === 'H18' && !Number.isFinite(roofOf(i))) return null;
+    // At the standing curtain, wait until safely inside to set the viewing
+    // height under black. Otherwise each change in tracked height refreshes
+    // the lift fade and hides a catch that interrupts the slide. Also keep
+    // the shrine's first-step catch at the player's height. Never drop an
+    // existing lift or a roof guard.
+    if (gb.state.phase === 'entering' && body.state.hideEye === null && !Number.isFinite(roofOf(i)) &&
+        ((h.cover === 'curtain' && h.posture === 'stand') || (G.phase === 'caught' && h.code === 'H18'))) return null;
     // (in a catch the game's body is not stepped, and the rig is left as the catch found it: nothing is taken anew)
     return { phase: G.phase === 'night' || gb.state.phase === 'exiting' ? gb.state.phase : 'hidden', eye: eyeOf(i), roof: roofOf(i) };
   };
