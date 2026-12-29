@@ -249,6 +249,20 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       bottom: Math.min(...pts.map(p => p.y)), top: Math.max(...pts.map(p => p.y)), y: m.position.y,
     };
   };
+  // A first-time player can change turn mode before the two-line
+  // clock-in instruction expires. Neither button may leave either eye.
+  const office = (deg, buttons) => view([23, 1.62, 37.4], THREE.MathUtils.degToRad(deg), 0,
+    'Security office|' + buttons, false);
+  for (const [sign, buttons] of [[-1, 'A for cameras, X to pause'], [1, 'X for cameras, A to pause']]) {
+    w.hide();
+    const start = office(92, buttons), anchor = m.position.clone();
+    office(92 + sign * 4, buttons);
+    const steady = m.position.equals(anchor);
+    const first = office(92 + sign * 30, buttons), second = office(92 + sign * 60, buttons);
+    say(steady && [start, first, second].every(p => p.inside && p.y === start.y),
+      buttons + ': steady on a glance and whole in both eyes after each snap', JSON.stringify({steady, first, second}));
+  }
+  w.hide();
   const route = 'Climate alarm in Workshop|Behind you: Climate panel';
   view([33.57, 1.62, 7.12], 1.51, 0, route, false);
   const trolley = view([33.57, 1.22, 7.12], 1.51, -1.06, route, false);

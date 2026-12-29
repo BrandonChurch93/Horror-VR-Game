@@ -633,8 +633,12 @@ export function makeWords({ scene, hides = [] }) {
       // 60 degrees and return within 45, without tracking the hunter.
       const alongVan = van && (about === 'H2' || about === 'H2 shut') &&
         Math.cos(yaw - toVan) < (small.layout === COVER ? Math.SQRT1_2 : .5);
+      // Free-standing two-line hints, including the clock-in controls,
+      // need the same clearance as directions. The ordinary 35° anchor
+      // can lose the first button on a single 30° snap.
+      const freeHint = !about && !at && prompt?.lines.length > 1;
       const pn = prompt?.raised ? RAISED : coverLine || alongVan ? COVER : switchLine ? SWITCH :
-        prompt?.route ? ROUTE : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
+        prompt?.route || freeHint ? ROUTE : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
       if (small.layout !== pn) { small.layout = pn; small.placed = false; }
       if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);
       else keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
