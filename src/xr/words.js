@@ -332,7 +332,7 @@ export function makeWords({ scene, hides = [] }) {
     if (!w || !on(w, I.edge)) w = [0, 1, 2, 3].map(wall).find((q) => on(q, 0)) ?? w ?? wall(((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4);
     const s = w.dist / n.far, strip = w.k === 0 && sill?.shape;
     let wide = n.width * s, high = n.height * s;
-    const lip = sh.under + sh.soft.under + (strip ? strip.gap : I.gap);
+    let lip = sh.under + sh.soft.under + (strip ? strip.gap : I.gap);
     const T = asideTurn, t = w.k === 0 && asideM && T ? Math.min(1, Math.max(0, (T[1] - Math.abs(turnOf(yaw - w.a)) * 180 / Math.PI) / (T[1] - T[0]))) : 0;
     const front = t * t * (3 - 2 * t);
     // Test the same centre we draw, including the offset away from the
@@ -361,6 +361,25 @@ export function makeWords({ scene, hides = [] }) {
           point(c - r, v - h/2), point(c + r, v - h/2)], strip.inside);
       };
       high = range * strip.height;
+      // The coats have no solid lower panel. Keep the words down by
+      // the hem, letting them rise only as far as needed for both eyes.
+      // On a sideways glance the far end can still need the width fit.
+      if (sill.eyes && strip.belowGrip > lip) {
+        const edge = lip;
+        lip = strip.belowGrip;
+        if (!fits(high)) {
+          // Keep normal lettering at eye level. Only trade width for
+          // clearance if even the original position needs a narrower line.
+          lip = edge;
+          const h = fits(high) ? high : range * strip.least;
+          let lo = edge, hi = strip.belowGrip;
+          for (let i = 0; i < 7; i++) {
+            lip = (lo + hi) / 2;
+            if (fits(h)) lo = lip; else hi = lip;
+          }
+          lip = lo;
+        }
+      }
       if (sill.eyes && !fits(high)) {
         let lo = range * strip.least, hi = high;
         if (fits(lo)) for (let i = 0; i < 8; i++) {

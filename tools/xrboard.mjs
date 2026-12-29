@@ -361,7 +361,8 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
   const slide = code === 'H12' || code === 'H13' || code === 'H21';
   const poses = code === 'H12' ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42]]
     : code === 'H18' ? [[0,0], [-76,4], [-68,6], [-52,6], [-39,5], [-32,5], [0,-32], [0,-42]]
-    : code === 'H21' ? [[0,0], [-36,-12], [-22,-9], [14,-13], [24,-14], [31,-21], [0,-29], [0,-39]]
+    : code === 'H21' ? [[0,0], [-36,-12], [-22,-9], [14,-13], [24,-14], [31,-21],
+      [-5,-29], [6,-30], [18,-30], [29,-30], [1,-22], [20,-36], [0,-39]]
     : code === 'H16' ? [[0,0], [9,4], [24,5], [39,6], [-18,5], [-41,2], [0,-30], [0,-38]]
     : code === 'H14' ? [[0,0], [-37,6], [-21,8], [-14,7], [0,6], [19,4], [36,6], [0,-38]]
     : code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40],
@@ -391,7 +392,10 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
       const besideGrip = slide
         ? Math.abs(turn) > 26 || w.boards.small.along * sign - w.where().prompt.wide / 2 >= -.15
         : turn !== 0 || w.boards.small.along * sign >= clear.offset - 1e-6;
-      if (!m.visible || !w.boards.small.fits || !whole(corners, 1) || !underGap || !besideGrip) misses.push([turn, tilt]);
+      // While watching the low pass, keep the whole line beneath the
+      // bottom of the inside bar as projected onto the 50 cm plane.
+      const lowPass = code !== 'H21' || tilt > -22 || corners.every(p => p[1] < head[1] - .55);
+      if (!m.visible || !w.boards.small.fits || !whole(corners, 1) || !underGap || !besideGrip || !lowPass) misses.push([turn, tilt]);
     }
     say(!misses.length, name + ' grip: ' + code + ' exit fits both eyes below the opening through the patrol and ' + action, JSON.stringify(misses));
   }
