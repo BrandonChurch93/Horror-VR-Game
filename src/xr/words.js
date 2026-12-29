@@ -252,6 +252,7 @@ export function makeWords({ scene, hides = [] }) {
   const van = hides.find(h => h.code === 'H2');
   const toVan = van && Math.atan2(van.ex - van.x, van.ez - van.z);
   const title = { ...W.screen, scale: W.titleScale };
+  const guide = { ...title, turnAway: 12, walkAway: 0.22 };
   const closing = { ...W.screen, up: W.closing.up };
   const big = makeBoard(scene, { width: W.screen.width, height: W.screen.height, name: 'xr words screen' });
   const small = makeBoard(scene, { width: W.prompt.width, height: W.prompt.height, name: 'xr words prompt' });
@@ -496,7 +497,7 @@ export function makeWords({ scene, hides = [] }) {
     const text = (strip ? 'sill:' + strip.aspect + ':' : '') + JSON.stringify(lines);
     if (board.key === text) return false;
     board.key = text;
-    const n = key === 'title' && lines[0]?.role === 'name' ? drawTitle(board, lines)
+    const n = (key === 'title' || key === 'pause') && lines[0]?.role === 'name' ? drawTitle(board, lines)
       : strip ? drawSill(board, lines[0].text, strip.aspect) : draw(board, lines, { back });
     board.mesh.visible = n > 0;
     return true;
@@ -584,8 +585,8 @@ export function makeWords({ scene, hides = [] }) {
       if (!hadPrompt) small.placed = false;
       state.prompt = prompt.lines.map((l) => l.text).join(' | '); state.promptLines = prompt.lines.map((l) => l.text);
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
-    const layout = screen?.long ? W.long : screen?.key === 'title' ? title : screen?.key === 'words' ? closing : W.screen;
-    keep(on, layout, head, yaw);
+    const layout = screen?.long ? W.long : screen?.key === 'title' ? title : screen?.key === 'pause' ? guide : screen?.key === 'words' ? closing : W.screen;
+    keep(on, layout, head, yaw, layout.turnAway, layout === guide ? .12 : 0);
     // (R640) under the dock the board's own place goes on as ever: what was kept of it (small.was) is given back before the usual rules run, so they go on from the very place they left, and the dock is laid over it afterwards, for this picture only. Undocked, the board is where it would have been with no dock at all. small.docked says which, for the check
     const held = !!small.docked; if (held || shelf) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
     if (shell && small.mesh.visible) {

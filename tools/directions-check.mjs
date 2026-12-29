@@ -73,7 +73,8 @@ const drag = WORDS['keys, drag'].look;
     dispatch({ ...session, night: { jobs: [], t } }, { ...body, ...change }, route(), key, false, hint)?.text;
   assert.match(intro(3.75, drag), /Tab for cameras and alarms.*P to pause/);
   assert.match(intro(5, null), /P to pause/);
-  for (const key of ['X', 'A']) assert.doesNotMatch(intro(3.75, null, key), /P to pause/);
+  for (const [key, pause] of [['X', 'A'], ['A', 'X']])
+    assert.equal(intro(3.75, null, key), 'Security office   ·   ' + key + ' for cameras, ' + pause + ' to pause');
   assert.equal(intro(4, drag), drag);
   assert.equal(intro(5, ''), undefined);
   assert.equal(intro(8, drag), undefined);

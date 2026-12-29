@@ -20,6 +20,7 @@ import { BODY_DT } from '../core/time.js';
 //                a trial, the lead's mail 915)
 //   right grip   may be closed on the rim of a wheel too (fault J4): it is never needed and earns nothing. Nothing else
 //   X            tablet up and down; retry at a report  Y            the next camera, while the tablet is up
+//   A            tap during the shift for pause and controls; tap again to resume (X if the flashlight is in the left hand)
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
 //   Y at the title  the settings board (settings.js); while it is up the left stick and either trigger are the board's
@@ -128,6 +129,25 @@ export function makeInput() {
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
   const dead = (v) => (Math.abs(v) < XR.stick.dead ? 0 : v);
 
+  // The lower button on the flashlight hand is also half of the tuning
+  // chord. Only a complete, solo tap counts. Read it even when the rest of
+  // the controllers belong to the guide, never across a tracking gap.
+  let pauseSource = null, pauseDown = false;
+  let centreMove = false, centreTurn = false, openGripR = false;
+  function cancelPause() { pauseSource = null; pauseDown = false; }
+  function pausePress(session) {
+    let light;
+    if (session && !wish.panel.on) for (const src of session.inputSources) {
+      if (src.handedness === XR.hands.light && src.gamepad?.buttons[4]) { light = src; break; }
+    }
+    if (!light || pressed(light.gamepad, 5)) { cancelPause(); return false; }
+    if (light !== pauseSource) cancelPause();
+    if (pressed(light.gamepad, 4)) { pauseDown = !!pauseSource; return false; }
+    const tap = pauseDown;
+    pauseSource = light; pauseDown = false;
+    return tap;
+  }
+
   // dt: seconds since the last picture, as the game's clock counts them (no more than 1)
   function read(session, frame, space, dt = 0) {
     // SL, SR: the left and the right controller as they are held (the sticks). L, R: the controller of the hand that uses and of
@@ -183,7 +203,10 @@ export function makeInput() {
       S.speed = Math.hypot(S.v[0], S.v[1], S.v[2]);
     } else { trail.length = 0; S.v = [0, 0, 0]; S.speed = S.far = S.over = 0; }
     // left stick: move
-    const mx = dead(SL?.axes[2] ?? 0), my = dead(-(SL?.axes[3] ?? 0)), tilt = Math.min(1, Math.hypot(mx, my));
+    let mx = dead(SL?.axes[2] ?? 0), my = dead(-(SL?.axes[3] ?? 0));
+    if (centreMove && SL && !mx && !my) centreMove = false;
+    if (centreMove) mx = my = 0;
+    const tilt = Math.min(1, Math.hypot(mx, my));
     // while the tuning panel is up the left hand is the panel's: the body stands still and uses nothing
     const P = wish.panel;
     P.x = mx; P.y = my; { const pulled = edge('panel', live(L, 0)); P.press = P.on && pulled; }   // a trigger already held when the panel comes up is not a press
@@ -197,7 +220,9 @@ export function makeInput() {
     if (P.on || !tilt) { running = false; was.run = live(SL, 3); } else if (edge('run', live(SL, 3))) running = true;
     wish.pace = P.on || !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
     // right stick: turn
-    const tx = dead(SR?.axes[2] ?? 0);
+    let tx = dead(SR?.axes[2] ?? 0);
+    if (centreTurn && SR && !tx) centreTurn = false;
+    if (centreTurn) tx = 0;
     // the way of turning was changed (the row "Snap turn" of the board, tune.js): a stick that is pushed at that moment makes
     // no snap of its own; it must come back to rest first
     if (XR.turn.mode !== modeWas) { modeWas = XR.turn.mode; snapArmed = false; wish.snaps = 0; }
@@ -237,7 +262,8 @@ export function makeInput() {
     if (use && !wish.use) { wish.fresh.pull = true; wish.fresh.pullAt = hl ? hl.grip : null; wish.fresh.pullLost = !!hl?.gripLost; }
     if (!use && wish.use) wish.fresh.let = true;
     wish.grab = grab; wish.use = use;
-    { const grabR = pressed(R, 1); if (grabR && !wish.grabR) wish.fresh.closedR = true; wish.grabR = grabR; }
+    if (openGripR && R && !pressed(R, 1)) openGripR = false;
+    { const grabR = !openGripR && pressed(R, 1); if (grabR && !wish.grabR) wish.fresh.closedR = true; wish.grabR = grabR; }
     wish.tabletPress = edge('tablet', live(L, 4));
     if (wish.tabletPress) wish.tablet = !wish.tablet;
     if (edge('cam', live(L, 5)) && wish.tablet) wish.fresh.cam = true;
@@ -246,11 +272,15 @@ export function makeInput() {
     wish.pictures++;
     return wish;
   }
+  function clearFresh() {
+    Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
+  }
   function reset() {
+    cancelPause(); centreMove = centreTurn = openGripR = false;
     wish.kept = null; running = false; snapArmed = true; armed = false; there = false; armedU = false; armedF = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tabletPress = wish.tune = wish.trigger = wish.triggerPress = wish.settings = wish.fresh.gap = wish.fresh.blind = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
-    Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
+    clearFresh();
     trail.length = 0; wish.pads.left = wish.pads.right = null; up.left.length = up.right.length = 0;
     for (const k in was) delete was[k];
   }
@@ -259,12 +289,21 @@ export function makeInput() {
   // (R472) and the flashlight's trigger has to be seen up again (armedF, above)
   // (R473) and so have the boards' triggers, the title's and the keys X and Y (`up`, above), (R477) and the sticks' clicks;
   // nothing else is unset here (the crouch and a run that is on stay as they are)
-  function away() { trail.length = 0; armedF = false; up.left.length = up.right.length = 0; }
+  function away() { cancelPause(); trail.length = 0; armedF = false; up.left.length = up.right.length = 0; }
   // (R432, a trial) the game starts the source: a trigger that is down now is an old pull (see armedU, above)
-  function stale() { armedU = false; wish.use = false; wish.fresh.gap = wish.fresh.blind = false; wish.kept = null; }
+  function stale() { cancelPause(); armedU = false; wish.use = false; wish.fresh.gap = wish.fresh.blind = false; wish.kept = null; }
+  function resume(b) {
+    // Keep the shift's toggles and any carried object. No stick movement,
+    // stored swing, handle travel or button press from reading the guide.
+    away(); clearFresh();
+    running = armed = armedU = wish.use = false;
+    centreMove = centreTurn = openGripR = wish.fresh.gap = true;
+    wish.snaps = 0; wish.tablet = b.tablet; wish.flashlight = b.torch;
+    wish.grab = b.holding >= 0;
+  }
   // armed (the lead's mail 827): told to the source for the edge of a hiding spot and the pieces of a fault, below
   // armedUse (R433, a trial): for the checks; nothing in the page asks it
-  return { wish, read, reset, away, stale, get armed() { return armed; }, get armedUse() { return armedU; } };
+  return { wish, read, reset, away, stale, pausePress, resume, get armed() { return armed; }, get armedUse() { return armedU; } };
 }
 
 // Read before stepping to act on a fresh press, then after stepping to

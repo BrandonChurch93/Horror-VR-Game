@@ -136,7 +136,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   // This is not the title or a report. Keep the shift and its HUD intact
   // underneath, with no path from a title key to a new night. Only a
   // headset interruption needs the WebXR button in the dialog.
-  let intermission = null;
+  let intermission = null, guide = null;
   const pauseShift = (info, enter, desktop) => {
     if (intermission) return;
     const dialog = part('dialog', 'shift-shell'); dialog.id = 'shift-pause';
@@ -320,7 +320,11 @@ export function buildScreens(projectName, hideView, settings = null) {
   const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   return {
     root, source, vrSlot, vrStatus, pauseShift, closePause,
-    get paused() { return !!intermission; },
+    get paused() { return !!intermission || !!guide; },
+    get guide() { return guide; },
+    vrGuide(info) {
+      guide = info ? { ...info, state: 'vr', hint: input.resume, controls: input.controls } : null;
+    },
     get desktopPaused() { return !!intermission && !intermission.enter; },
     vrTitle(keys) { titleKeys = keys; },
     // for tests and for whoever opens the list without a click: settingsOpen(true | false); answers whether it is open now
@@ -370,7 +374,7 @@ export function buildScreens(projectName, hideView, settings = null) {
       const startCue = (report ? input.nextCues : input.startCues)?.[keys?.start];
       const retryCue = input.retryCues?.[keys?.retry];
       return { title: up, name: projectName, last: last.textContent, tip: up ? tip : '',
-        pause: intermission ? { ...intermission.info, state: intermission.enter ? vr : 'desktop', hint: intermission.status.textContent } : null,
+        pause: intermission ? { ...intermission.info, state: intermission.enter ? vr : 'desktop', hint: intermission.status.textContent } : guide,
         vrEntry: up && setFor ? { state: vr, hint: hint.textContent, tab: launchTab ? tab.textContent : null } : null,
         start: setFor ? play.textContent : startCue ?? (report ? input.next : input.start),
         retry: report ? (setFor ? retry.textContent : retryCue ?? input.retry) : '',

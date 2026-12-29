@@ -41,7 +41,7 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
     && retryTip({ reason: 'dawn', win: false }).includes('repairs') && !retryTip() && !retryTip({ win: true }));
   // the change-over as the VR builder carried it (src/xr/fix.js of xr-37, `over`), written out here again
   const OTHER = { Left: 'Right', Right: 'Left', left: 'right', right: 'left' };
-  const over = (t) => String(t).replace(/\b(Left|Right|left|right) (trigger|grip|finger|hand)/g, (m, h, w) => `${OTHER[h]} ${w}`).replace(/\bX: tablet/, 'A: tablet').replace(/\bY: settings/, 'B: settings');
+  const over = (t) => String(t).replace(/\b(Left|Right|left|right) (trigger|grip|finger|hand)/g, (m, h, w) => `${OTHER[h]} ${w}`).replace(/\bX: tablet/, 'A: tablet').replace(/\bY: settings/, 'B: settings').replace(/\bA: pause/, 'X: pause');
   const same = ['use', 'hold', 'grab', 'start', 'tune', 'edge', 'edgeFull'].filter((k) => L[k] !== over(R[k]));
   say('with the flashlight in the left hand every line is what the VR builder\'s own change-over made of the first (the triggers, the grips, A for the tablet; the sticks stay), and the settings board is on B (R332)',
     same.length === 0 && controls(L) && L.help.every((line,i) => line === over(R.help[i])) && L.use === 'Right trigger' && L.help[2] === 'Left trigger: flashlight', { differ: same, lines: L });

@@ -118,9 +118,10 @@ export function installXR(o) {
     if (s !== session.session) return; // late event from a previous visit
     seen.now = G.screens.paused ? 'paused' : s?.visibilityState ?? 'visible';
     const rest = seen.now !== 'visible';
+    if (rest) input.away(); // also cancel a partial resume tap under the system menu
     if (rest === seen.resting) return;
     o.resetFrameTime();
-    seen.resting = rest; if (rest) { seen.rests++; input.away(); } else seen.wakes++;
+    seen.resting = rest; if (rest) seen.rests++; else seen.wakes++;
     window.__sound?.rest?.(rest);
   }
 
@@ -142,25 +143,61 @@ export function installXR(o) {
     visibility(null);
     setEntry('ready', readyHint);
   };
-  function pauseShift() {
-    if (G.screens.paused) return;
-    pauseLook = mine ? body.state.look : null;
+  function shiftInfo(inHeadset = false) {
     const { clock, fixed, total, left } = shiftLog(G.session, live);
     const { night, route } = G.screen();
     const b = gb.state;
     const active = G.session.night.jobs[G.session.night.P.fixing];
     const alarm = active?.fixedAt < 0 ? active : left[0];
     const job = alarm && gb.jobs.find(j => j.code === alarm.code);
-    let objective = fixed === total ? 'Survive until 6 AM.' : 'No active alarms.';
+    let objective = fixed === total ? 'Survive until 6 AM.' : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
     if (job) {
       objective = (FAULT[job.code] ?? job.what) + ' in ' + G.session.roomName(job) + '.';
-      if (alarm === active && !mine) {
+      if (inHeadset && alarm.prog > 0) {
+        objective += ' ' + Math.max(0, alarm.secs - alarm.prog).toFixed(1) + ' s left.';
+      } else if (alarm === active && !mine) {
         const seconds = Math.max(0, alarm.secs - alarm.prog).toFixed(1);
         objective += ' Hold E again to continue (' + seconds + ' s left).';
       }
     }
-    G.screens.pauseShift({ night, clock, fixed, total, objective, room: route?.here ?? G.session.roomName(G.state().player),
-      cover: b.phase === 'hidden' ? gb.hides[b.hidden]?.name : null }, mine ? button : null, resumeDesktop);
+    return { night, clock, fixed, total, objective, room: route?.here ?? G.session.roomName(G.state().player),
+      cover: b.phase === 'hidden' ? gb.hides[b.hidden]?.name : null };
+  }
+  function pauseShift() {
+    if (G.screens.paused) return;
+    pauseLook = mine ? body.state.look : null;
+    G.screens.pauseShift(shiftInfo(), mine ? button : null, resumeDesktop);
+  }
+  // A live headset needs its own board, not a browser dialog or a new
+  // session. Build the text once, from the same shift as the desktop pause.
+  let guideBoard = null;
+  function toggleGuide() {
+    if (guideBoard) {
+      guideBoard = null; G.screens.vrGuide(null);
+      words.hide(); // before the tablet renders its next security camera
+      input.resume(gb.state);
+    } else {
+      G.screens.vrGuide(shiftInfo(true));
+      const { night, room, cover, clock, fixed, total, objective, hint, controls } = G.screens.guide;
+      guideBoard = { key: 'pause', lines: [
+        { role: 'name', text: 'Shift paused   ·   ' + clock },
+        { role: 'goal', text: fixed + '/' + total + ' fixed   ·   ' + objective },
+        { role: 'start', text: hint, state: 'ready' },
+        { role: 'control', text: 'Night ' + night + ': ' + room + (cover ? '   ·   Hidden in ' + cover : '') },
+        ...controls.map(text => ({ role: 'control', text })),
+      ] };
+    }
+    visibility(session.session);
+  }
+  function drawGuide() {
+    // Hold the last museum pose and rig. Only the eye cameras and the
+    // guide follow the live head. No AI, hand actions, feeds or sound ticks.
+    const h = body.state.head, rig = session.rig;
+    const head = _v.set(h.x, h.y, h.z).applyMatrix4(rig.matrixWorld).toArray();
+    words.frame({ screen: guideBoard, head, yaw: rig.rotation.y + h.yaw });
+    veil.frame({ dark: Math.max(.5, cut, body.state.dark), moving: false, dt: 0 });
+    for (const w of test.wants) { w.took = true; w.left = 0; }
+    return drawEyes();
   }
 
   function pauseDesktop(reason) {
@@ -201,6 +238,7 @@ export function installXR(o) {
     if (probe.state.page) probe.start(s);
   });
   session.on('leave', () => {
+    guideBoard = null; G.screens.vrGuide(null);
     fit.clear();
     lid(null);
     if (tierBefore && tierBefore !== 'quest') o.setTier(tierBefore);
@@ -399,7 +437,7 @@ export function installXR(o) {
     if (!session.presenting) return G.screens.paused;
     const f = renderer.xr.getFrame(), space = renderer.xr.getReferenceSpace();
     const pose = f && space ? f.getViewerPose(space) : null;
-    if (G.screens.paused) {
+    if (G.screens.paused && !guideBoard) {
       if (!pose || session.session.visibilityState !== 'visible') return true;
       dt = 0; // neither the permission sheet nor tracking time belongs to the night
     }
@@ -429,6 +467,12 @@ export function installXR(o) {
       }
     }
     if (placed) {
+      const allowed = pose && mine && G.phase === 'night' && !probe.state.page && session.session.visibilityState === 'visible';
+      if (input.pausePress(allowed ? session.session : null)) {
+        toggleGuide();
+        dt = 0;
+      }
+      if (guideBoard) return drawGuide();
       const held = seen.now !== 'visible';                 // the headset is off or its own menu is up: the night holds
       // For the check only (the door `hold`): the check holds the night and gives it out a picture at a time, `test.per` steps
       // with each picture it asks for and none with any other. `fed` is what this picture gets; -1: no hold, the clock feeds.
@@ -608,6 +652,9 @@ export function installXR(o) {
       if (sat) { n.seats++; if (black < 1) n.seatsSeen++; }
       veil.frame({ dark: black, moving: wish.pace !== 'still' || wish.turn !== 0, tanHalf: eye ? 1 / eye.projectionMatrix.elements[5] : 1, dt });
     }
+    return drawEyes();
+  }
+  function drawEyes() {
     renderer.info.reset();
     renderer.clear();
     renderer.render(scene, camera);
@@ -957,7 +1004,7 @@ export function installXR(o) {
       }
       const to = clock.step + steps; let pic = -1;
       const t = setInterval(() => {
-        if (G.screens.paused && !session.presenting) { clearInterval(t); res(state()); return; }
+        if (G.screens.paused && (!session.presenting || guideBoard)) { clearInterval(t); res(state()); return; }
         if (clock.step >= to) { if (pic < 0) pic = n.pictures; if (n.pictures > pic || !session.presenting) { clearInterval(t); res(state()); } }
       }, 5);
     }),

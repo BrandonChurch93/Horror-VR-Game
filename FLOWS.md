@@ -309,6 +309,12 @@
 - Hold a trigger on entry or pull it during the first second. The board should ask you to release it, not start the shift. Pulling the other trigger before letting go should ask you to release both. Release both, then pull either one at the green prompt.
 - At the title open Settings with Y, swap the flashlight hand, and close with B. The board should now name the left flashlight, right grip, A for the tablet and B for Settings. A trigger held through closing Settings must be released before it can start a night.
 
+## Pause in VR
+- Start a night with the flashlight in your right hand. The first office hint should say X for cameras, A to pause. Tap and release A by itself. The pause board should show the time, room, completed repairs and hand controls. Turn your head. The board should come back into view without the clock, sound or hunters running.
+- Tap A again with the sticks tilted. Centre them before moving or turning. Try during the Workshop repair: check the time left, resume, release and grip the dial again. Finish the job and raise Camera 2. Pause again. The room should still be Workshop, not Great Hall. The tablet should still show Camera 2 after you return.
+- Pause inside the spray booth and later in the middle stall. Check the hiding place and the change to the survival goal after all three repairs. Tap to resume, stay crouched and watch for dawn. Leaving VR with the board up should put the same shift on hold in the browser instead.
+- Switch the flashlight to your left hand in Settings before a new night. Tap X to pause and resume. A opens the tablet, B advances the camera, and the right grip works the handles. The two sticks never swap.
+
 ## Pause on desktop
 - Clock in with Play on desktop. Look for the Tab and P hints. Press 2, crouch with C and switch off the flashlight with F. Press P while walking. Check that the pause shows Security office, not the Great Hall on Camera 2. Open Controls and close the list with Escape. The clock and hunters should still be stopped, even if you press R.
 - Choose Resume shift or press P. The guard should be stationary, still crouched in the dark with Camera 2 up. Press the movement key again to move. On a browser that captures the mouse, releasing capture should pause. In the private preview, drag to look instead. Run `node tools/desktop-pause.mjs` for the browser check, or pass `--preview` and supply the preview address on standard input.

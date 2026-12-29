@@ -20,6 +20,7 @@ This is a playtest of the game alone, on the Quest. Use the playtest link you we
 
 What to know on this first walk:
 
+- Tap the lower face button on the flashlight controller to pause: A for a right-hand light or X for a left-hand light. The board shows the time, room, hiding place, repairs and controls for your hands. The hunters and sound stop. Look straight ahead to read it. Tap the same button to resume, centre your sticks, then move. If you were holding a repair handle, release and grip it again. The lower button on your other controller still opens the tablet.
 - Look under the lamp to the right of the Sculpture court door. The panel shows your tablet button: X with the flashlight on the right, A with it on the left. At an alarm, follow the amber arrow. If it bends back toward you, turn around.
 - Turn right to see the clock under the Lobby window. The desk shows the oldest open alarm and how many jobs you’ve fixed, even with the tablet down. The plate on the left shows your tablet button. The one on the right shows if the cameras are live, offline or seeing haze. Ease the stick partway to sneak past the rolling chair without a clatter.
 - Watch for the Statue's cracked bronze face, the Lamplighter's glowing lure and the Listener's wide ears. Each moves and catches you differently. The [chase guide](../../README.md#survive-a-chase) explains how to escape.
@@ -72,6 +73,7 @@ To test a local copy instead of the private preview:
 
 | What | How |
 |---|---|
+| Pause, check controls or resume | In the museum, tap A with a right-hand light or X with a left-hand light. Use the same button again to return to play. |
 | Walk | Left stick. Forward is the way you are looking; pull it back to walk backward, push it to a side to step sideways. Walking any way does not turn the view. |
 | Sneak | Tilt the left stick a little. |
 | Run | Click the left stick while moving. You run until you let the stick go. |

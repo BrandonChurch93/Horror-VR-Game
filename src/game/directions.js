@@ -467,8 +467,10 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     // Share the opening, not the timed action channel. The first real drag
     // clears the lesson immediately and can never mask a door or a warning.
     if (key === 'Tab' && night.t >= 4 && dragHint !== null) return dragHint ? { text: dragHint } : null;
-    const pause = key === 'Tab' ? DISPATCH_BREAK + 'P to pause' : '';
-    return { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' + pause };
+    // Two lines in the headset: keep both buttons in the same line.
+    const actions = key === 'Tab' ? 'Tab for cameras and alarms' + DISPATCH_BREAK + 'P to pause'
+      : key + ' for cameras, ' + (key === 'X' ? 'A' : 'X') + ' to pause';
+    return { text: directions.here + DISPATCH_BREAK + actions };
   }
   const fixed = night.jobs.filter((j) => j.fixedAt >= 0);
   const lastFix = lastRepair(fixed);
