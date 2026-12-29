@@ -121,7 +121,7 @@
   font-size: clamp(15px, 1.14vw, 19px);
 }
 .shift-actions { flex-wrap: wrap; margin-top: clamp(24px, 4vh, 44px); gap: 12px; }
-#night-title:not([data-vr]) .vr-slot, #night-title[data-vr="unsupported"] .vr-slot, .vr-slot:empty { display: none; }
+#night-title:not([data-vr]) .vr-slot, #night-title:is([data-vr="unsupported"],[data-vr="checking"]) .vr-slot, .vr-slot:empty { display: none; }
 #night-title button, body > #enter-vr {
   appearance: none;
   font: inherit;
@@ -153,7 +153,7 @@
 .shift-actions .play-flat::before {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='black' fill='none' stroke-width='1.65'%3E%3Crect x='2' y='4' width='20' height='13.5' rx='1.7'/%3E%3Cpath d='M12 17v4M7 21h10'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
 }
-.shift-actions #enter-vr::before {
+.shift-actions :is(#enter-vr, .vr-tab)::before {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.7' fill='none' d='M4 6h16q2 0 2 3v7q0 2-2 2h-4l-3-3q-1-1-2 0l-3 3H4q-2 0-2-2V9q0-3 2-3Z'/%3E%3Ccircle cx='7.5' cy='11.5' r='1.65'/%3E%3Ccircle cx='16.5' cy='11.5' r='1.65'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 #night-title[data-vr]:not([data-vr="unsupported"]) .play-flat, body > #enter-vr {
@@ -166,6 +166,15 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
 #night-title button:disabled, body > #enter-vr:disabled { cursor: default; opacity: .65; }
 #night-title .shift-hint { font-size: 14px; margin-top: 12px; color: var(--muted); }
 #night-title[data-vr="failed"] .shift-hint { color: #ffbd98; }
+#night-title[data-vr="tab"] .shift-actions button { padding-inline: 18px; }
+#night-title .shift-menu > .vr-tab {
+  min-height: 44px;
+  color: var(--brass);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#night-title .shift-menu > .vr-tab:hover { color: var(--ivory); }
 /* On return from the museum, put the result and the two choices in
    place of the initial objective. Keep room for the headset button. */
 #night-title[data-report="yes"] .shift-goal { display: none; }
@@ -185,17 +194,17 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M3 4v6h6M3.5 10a9 9 0 1 1 1.4 7'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 @media (min-width: 641px) {
-  #night-title[data-report="yes"][data-vr="unsupported"] .shift-actions button::after {
+  #night-title[data-report="yes"][data-vr="unsupported"] .shift-actions button[aria-keyshortcuts]::after {
     border: 1px solid;
     border-radius: 3px;
     padding: 0 5px;
     opacity: .8;
     font: 500 12px/1.6 system-ui, sans-serif;
   }
-  #night-title[data-report="yes"][data-vr="unsupported"] .retry-flat::after { content: "R"; }
-  #night-title[data-report="yes"][data-vr="unsupported"] .play-flat::after { content: "Enter"; }
+  #night-title[data-report="yes"][data-vr="unsupported"] .retry-flat[aria-keyshortcuts]::after { content: "R"; }
+  #night-title[data-report="yes"][data-vr="unsupported"] .play-flat[aria-keyshortcuts]::after { content: "Enter"; }
 }
-.shift-options { gap: 32px; margin-top: clamp(18px, 3.2vh, 40px); }
+.shift-options { gap: 0 32px; flex-wrap: wrap; margin-top: clamp(18px, 3.2vh, 40px); }
 #night-title .option {
   display: flex;
   align-items: center;
@@ -260,7 +269,7 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   #night-title[data-report="yes"] .shift-menu { padding-top: 28px; }
   #night-title .shift-actions button { padding: 0 14px; min-height: 50px; font-size: 15px; }
   #night-title .vr-slot button { width: 100%; }
-  .shift-options { gap: 28px; margin-top: 16px; }
+  .shift-options { gap: 0 20px; margin-top: 16px; }
   .option-row { margin: 10px 0 16px; }
 }
 @media (max-height: 620px) {

@@ -113,10 +113,9 @@ export function buildScreens(projectName, hideView, settings = null) {
   let tip = '';
   const actions = part('div', 'shift-actions');
   const vrSlot = part('div', 'vr-slot');
+  const tab = part('button', 'vr-tab', 'Open game in new tab'); tab.id = 'open-vr-tab';
   const retry = part('button', 'retry-flat', 'Retry night'); retry.id = 'retry-night';
-  retry.setAttribute?.('aria-keyshortcuts', 'R');
   const play = part('button', 'play-flat', 'Play on desktop'); play.id = 'play-desktop';
-  play.setAttribute?.('aria-keyshortcuts', 'Enter Space');
   const hint = part('p', 'shift-hint'); hint.setAttribute?.('role', 'status');
   actions.append(vrSlot, retry, play);
   const options = part('div', 'shift-options');
@@ -135,7 +134,19 @@ export function buildScreens(projectName, hideView, settings = null) {
 
   let onStart = null, onRetry = null, setOpen = false, helpOpen = false, setFor = true;
   let input = WORDS.keys, vr = 'unknown', titleKeys = null;
+  let headsetWords = null, launchTab = null;
+  const flat = () => setFor && !play.disabled;
+  // A key from a headset permission sheet must not start desktop play.
+  const shortcut = () => !headsetWords && vr !== 'failed' && flat() && !helpOpen && !setOpen;
+  const helpLines = () => setFor && headsetWords ? headsetWords.browserHelp : input.help;
   const setDraw = () => {
+    controls.textContent = headsetWords ? 'VR controls' : 'Controls';
+    setLine.textContent = headsetWords ? 'Desktop settings' : 'Settings';
+    help.textContent = helpLines().join('\n');
+    for (const [button, keys] of [[play, 'Enter Space'], [retry, 'R']]) {
+      if (shortcut() && (button !== retry || onRetry)) button.setAttribute?.('aria-keyshortcuts', keys);
+      else button.removeAttribute?.('aria-keyshortcuts');
+    }
     const expanded = (button, panel, open) => {
       button.setAttribute?.('aria-expanded', String(open));
       panel.style.display = open ? 'block' : 'none';
@@ -178,17 +189,21 @@ export function buildScreens(projectName, hideView, settings = null) {
   const source = (w) => {
     input = w; setFor = isKeys(w); titleKeys = null;
     if (!setFor) setOpen = helpOpen = false;
-    help.textContent = w.help.join('\n');
     setDraw();
   };
-  const vrStatus = (state, message = '') => {
+  const vrStatus = (state, message = '', { headset = null, openTab = null } = {}) => {
     vr = state;
+    headsetWords = headset;
+    launchTab = openTab;
+    if (!openTab) tab.remove?.();
+    else if (state === 'tab') vrSlot.append(tab);
+    else hint.after(tab); // A failed request can also be retried here.
     title.dataset.vr = state;
     retry.disabled = play.disabled = state === 'pending' || state === 'live';
     hint.textContent = message;
-    if (state === 'live') { setOpen = helpOpen = false; setDraw(); }
+    if (state === 'live') setOpen = helpOpen = false;
+    setDraw();
   };
-  const flat = () => setFor && !play.disabled;
   source(WORDS.keys);
   // A key held during loading or an ending must not skip the next title.
   let on = false, clear = 0, armed = false;
@@ -199,6 +214,10 @@ export function buildScreens(projectName, hideView, settings = null) {
     return [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1]].every(([u, v]) => { const e = document.elementFromPoint(x0 + 1 + u * (x1 - x0 - 2), y0 + 1 + v * (y1 - y0 - 2)); return !!e && !root.contains(e); });
   };
   const up = () => title.style.display !== 'none';
+  tab.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (e.isTrusted && on && up() && flat() && launchTab && !covered()) hint.textContent = launchTab();
+  });
   play.addEventListener('click', () => { if (on && up() && flat() && !covered()) onStart?.(); });
   retry.addEventListener('click', () => { if (on && up() && flat() && !covered()) onRetry?.(); });
   const startKey = (e) => e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyR';
@@ -211,7 +230,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     if (!fresh) { e.preventDefault(); return; }
     const onOption = e.code === 'KeyR' && (e.target === controls || e.target === setLine);
     if (!onOption && e.target !== document.body && e.target !== document.documentElement && e.target !== window) return;
-    if (on && armed && flat() && vr !== 'failed' && !helpOpen && !setOpen && !covered()) {
+    if (on && armed && shortcut() && !covered()) {
       e.preventDefault(); action();
     }
   });
@@ -235,7 +254,10 @@ export function buildScreens(projectName, hideView, settings = null) {
       show(prompt, ''); show(said, ''); notice = null;
       words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0;
     },
-    night() { titleKeys = null; title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; clear = 0; armed = false; },
+    night() {
+      if (launchTab) vrStatus(vr === 'tab' ? 'unsupported' : 'ready', '', { headset: headsetWords });
+      titleKeys = null; title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; clear = 0; armed = false;
+    },
     // R421: the page's loop is on; and one picture of the title is being drawn (see above)
     open() { on = true; },
     pictured() { if (armed || !on || !up()) return; clear = covered() ? 0 : clear + 1; if (clear >= 2) armed = true; },
@@ -265,12 +287,13 @@ export function buildScreens(projectName, hideView, settings = null) {
       const startCue = (report ? input.nextCues : input.startCues)?.[keys?.start];
       const retryCue = input.retryCues?.[keys?.retry];
       return { title: up, name: projectName, last: last.textContent, tip: up ? tip : '',
+        vrEntry: up && setFor ? { state: vr, hint: hint.textContent, tab: launchTab ? tab.textContent : null } : null,
         start: setFor ? play.textContent : startCue ?? (report ? input.next : input.start),
         retry: report ? (setFor ? retry.textContent : retryCue ?? input.retry) : '',
-        help: report && input.settings ? [input.settings] : [objective, ...input.help], prompt: prompt.textContent, said: said.textContent,
+        help: report && input.settings ? [input.settings] : [objective, ...helpLines()], helpOpen, prompt: prompt.textContent, said: said.textContent,
         repair: notice?.repair ?? null, routeCue: !!notice?.route, coverCue: notice?.cover ?? null, hunterCue: !!notice?.hunter, byDesk,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
-        promptAt: span(prompt), saidAt: span(said), starts: { click: up && on && flat(), key: up && on && armed && flat() && vr !== 'failed' && !helpOpen && !setOpen }, settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };
+        promptAt: span(prompt), saidAt: span(said), starts: { click: up && on && flat(), key: up && on && armed && shortcut() }, settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };
     },
   };
 }

@@ -48,7 +48,7 @@ const noAir = params.get('air') === '0';
 // The first setting (R36). The address may name it (?tier=); capture mode draws the film; Meta's own browser, which is the browser
 // of a Quest headset, starts on `quest`, so that the models and reflection pictures loaded below are the ones the headset draws;
 // live desktops with limited graphics can also use the direct path, without changing how the player controls the game.
-const inMetaBrowser = !capture && /OculusBrowser/.test(globalThis.navigator?.userAgent ?? '');
+const inMetaBrowser = !capture && /OculusBrowser|\bQuest\b/i.test(globalThis.navigator?.userAgent ?? '');
 const requestedTier = SHOW.tiers[params.get('tier')] ? params.get('tier') : capture ? 'film' : inMetaBrowser && SHOW.tiers.quest ? 'quest' : 'desktop';
 installGrade();
 installLampFalloff();
@@ -419,7 +419,7 @@ async function boot() {
   //   VR (src/xr/, R9), live mode only. `player` is the game's body (game.body.state: x, z, yaw, pitch, eye).
   //     In a headset the night still steps: src/xr/index.js runs clock.feed(dt, () => game.step()), takes the game's picture of
   //     the instant from game.frame(clock.alpha), and the sticks reach the body through game.setSource(source), never by moving it.
-  if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, drawView, game,
+  if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, drawView, game, inMetaBrowser,
     player: game.body, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player, note });
   const sound = attachSound(game);                           // sound: plays each rules step's list (src/game/SOUNDS.md); off in capture mode and with ?sound=0
   // R308: the loudness the player set, as a share of the level the page starts with (1, or ?level=). Nothing is called while it

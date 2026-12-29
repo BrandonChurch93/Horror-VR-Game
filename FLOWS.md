@@ -294,6 +294,13 @@
 - Start: take cover in the office locker without doing any repairs. Wait until 6 AM.
 - Expect: the doors remain chained. The report lists the unfinished repairs and offers the same two choices. Retry and move away from the office before the first alarm. Check the first room and time against the previous attempt. If caught earlier on a later attempt, retry must still remember the alarms reached on the longer run.
 
+## Open the game from a Quest preview
+- Start: open the private game in a Quest Browser preview that cannot use VR. Choose Open game in new tab, not Play on desktop. The button must not appear on an ordinary desktop or phone, or in a tab that can already enter VR.
+- Expect: one new tab, same game and night settings, no connection back to the first tab and no referring address. Neither tab should start the clock. The menu must not print or copy the private address. If the browser blocks the tab, look for guidance on opening the preview separately.
+- Open VR controls in Quest Browser. Check the two sticks, triggers, grip, settings, tablet and camera buttons. Switch to Desktop settings and back. Neither action should start a night. With the flashlight on the left the tablet and camera buttons should read A and B. On desktop, Controls should still explain the mouse and keyboard.
+- In a preview that offers Enter VR, cancel the request. Check that Enter VR still works and Open game in new tab is now an alternative. In a standalone tab, cancel and retry without opening another tab. Pressing Enter or Space on the background in Quest Browser must not start desktop play. Play on desktop is still an explicit choice.
+- In the new tab, choose Enter VR, release both triggers, wait for the green start prompt and pull once. Expect midnight in Security. Press X to see Camera 1, switch to Camera 2 with Y and lower the tablet with X.
+
 ## Enter VR
 - Start: title in a WebXR browser.
 - Steps: choose Enter VR. With both triggers up, the title changes from “Getting ready for midnight…” to “Pull a trigger to start the night” after one second. Pull either one at the green prompt. Raise and lower the tablet with X (A with the flashlight on the left).

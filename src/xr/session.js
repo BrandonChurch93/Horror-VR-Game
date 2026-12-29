@@ -13,7 +13,14 @@ export function makeSession({ renderer, scene, camera }) {
   const listeners = { before: [], enter: [], leave: [] };
 
   const supported = async () => {
-    try { return !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch { return false; }
+    // A cross-origin preview can expose navigator.xr but withhold tracking.
+    // Don't ask it for VR when the browser already knows the answer.
+    try {
+      const policy = document.permissionsPolicy ?? document.featurePolicy;
+      const tracking = 'xr-spatial-tracking';
+      if (policy?.features?.().includes(tracking) && policy.allowsFeature?.(tracking) === false) return false;
+      return !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr');
+    } catch { return false; }
   };
 
   function ended() {

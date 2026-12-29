@@ -11,10 +11,12 @@ For help adjusting the controls, see [First walk in the headset](FIRST-WALK-IN-V
 This is a playtest of the game alone, on the Quest. Use the playtest link you were given; no address is written here. Without a link, see "From your own PC" below.
 
 1. Put the headset on and open the Meta Quest Browser.
-2. Open the link there as a tab of its own. If the link reaches you inside another page or app (an embedded preview), do not play in the preview: open the link in the Quest Browser itself. VR may not start from inside a preview. (STATED, from how browsers work: not tried.)
-3. On the title screen, choose **Enter VR**, not **Play on desktop**. If you only see desktop play, open the game in its own Quest Browser tab and check VR permissions.
-4. Allow the browser to use VR. If the request fails or you cancel it, the night has not started. You can choose **Enter VR** again.
+2. Open the private playtest link there. If the title offers **Open game in new tab**, choose it and switch to that tab. If blocked, use the preview’s own open-in-new-tab option if available, or check the browser’s pop-up permission for this site. No need to copy the game address.
+3. Choose **Enter VR**, not **Play on desktop**. If you already see **Enter VR** in the preview, use it directly. If VR is unavailable in a separate tab, check VR permissions in Quest Browser and reload.
+4. Allow the browser to use VR. If the request fails or you cancel it, the clock stays stopped. Choose **Enter VR** again or, if offered, **Open game in new tab** and try there.
 5. Let go of both triggers. The board says “Getting ready for midnight…” for a second. When it says “Pull a trigger to start the night” in green, pull either trigger. An amber message tells you which control to release or wake. The shift starts in the Security office at midnight.
+
+**VR controls** on the browser title shows the stick and hand controls. **Desktop settings** is for flat play. To change your turn, seat or flashlight hand, first enter VR and press Y on the headset title (B if the flashlight is on the left).
 
 What to know on this first walk:
 

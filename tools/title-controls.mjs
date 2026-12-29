@@ -15,6 +15,11 @@ for (const light of ['right', 'left']) {
   XR.hands.light = light;
   const hand = light === 'right' ? 'left' : 'right', key = hand === 'left' ? 'X' : 'A';
   const words = light === 'right' ? WORDS.headset : WORDS['headset, flashlight left'];
+  const camera = light === 'right' ? 'Y' : 'B';
+  const help = words.browserHelp.join('\n');
+  assert(help.includes(key + ': raise or lower the tablet') && help.includes(camera + ': next camera'));
+  assert(help.includes('press ' + camera + ' in VR'));
+  assert(help.toLowerCase().includes(light + ' trigger: flashlight') && !/mouse|keyboard/i.test(help));
   const input = makeInput();
   const frame = (use = [], lamp = [], steps = ready, report = true) => {
     const inputSources = [use && pad(hand, use), lamp && pad(light, lamp)].filter(Boolean);

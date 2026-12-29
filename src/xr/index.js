@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
 import { DISPATCH_BREAK } from '../game/directions.js';
+import { wordsOf } from '../game/input.js';
 import { makeSession } from './session.js';
 import { makeInput, makeSource, titleControls } from './input.js';
 import { makeBody } from './body.js';
@@ -158,12 +159,36 @@ export function installXR(o) {
   button.textContent = 'Enter VR';
   button.style.display = 'none';
   const readyHint = 'In VR, wait for the green prompt before pulling a trigger.';
-  const embedded = window.self !== window.top;
-  const direct = 'Open the game in its own Quest Browser tab, not inside a preview.';
+  const { inMetaBrowser } = o;
+  const preview = inMetaBrowser && window.self !== window.top && !probe.state.page && /^https?:$/.test(location.protocol);
+  // A new tab starts from scratch, so offer it only before the first shift.
+  // Keep the exact address (including any launch options) inside the browser.
+  const offerTab = () => preview && G.phase === 'title' && !G.nights.length;
+  function openGame() {
+    const blocked = 'Tab blocked. Try the preview’s own open-in-new-tab option or allow pop-ups and try again.';
+    let next;
+    try {
+      // A sandbox refusal can include the attempted URL in the console.
+      // Ask for a blank tab first. Let it navigate itself without a
+      // referrer or opener; the link never goes in either page's DOM.
+      next = window.open('', '_blank');
+      if (!next) return blocked;
+      next.opener = null;
+      const link = next.document.createElement('a');
+      link.rel = 'noopener noreferrer';
+      link.href = location.href;
+      link.click();
+      return 'Switch to the new tab and choose Enter VR.';
+    } catch {
+      next?.close();
+      return blocked;
+    }
+  }
   const setEntry = (state, message) => {
     button.disabled = state === 'pending';
     button.textContent = state === 'live' ? 'Leave VR' : button.disabled ? 'Entering VR…' : 'Enter VR';
-    G.screens.vrStatus(state, message);
+    const openTab = offerTab() && (state === 'tab' || state === 'failed') ? openGame : null;
+    G.screens.vrStatus(state, message, { headset: inMetaBrowser ? wordsOf(source) : null, openTab });
   };
   button.addEventListener('click', async (e) => {
     e.stopPropagation();
@@ -174,7 +199,7 @@ export function installXR(o) {
     try {
       await session.enter();
     } catch {
-      const message = 'Could not enter VR. ' + (embedded ? direct : 'Check headset permissions and try again.');
+      const message = 'Could not enter VR. ' + (offerTab() ? 'Try again here or open the game separately.' : 'Check headset permissions and try again.');
       setEntry('failed', message);
       if ((G.phase !== 'title' || probe.state.page) && o.note) o.note.textContent = message;
       button.focus?.();
@@ -185,14 +210,16 @@ export function installXR(o) {
     const parent = phase === 'title' && !probe.state.page ? G.screens.vrSlot : document.body;
     if (button.parentNode !== parent) parent.appendChild(button);
   });
+  if (inMetaBrowser) setEntry('checking', 'Checking VR support…');
   session.supported().then((yes) => {
     if (yes) {
       button.style.display = '';
       setEntry('ready', readyHint);
       hands.load();
+    } else if (offerTab()) {
+      setEntry('tab', 'VR needs its own tab. Choose Enter VR there.');
     } else {
-      const headset = /OculusBrowser|Quest/i.test(navigator.userAgent ?? '');
-      setEntry('unsupported', headset ? 'VR unavailable here. ' + (embedded ? direct : 'Check VR permissions in Quest Browser.') : 'For VR, open the game in your headset browser.');
+      setEntry('unsupported', inMetaBrowser ? 'VR unavailable. Check VR permissions in Quest Browser, then reload.' : 'For VR, open the game in your headset browser.');
     }
   });
 

@@ -42,7 +42,9 @@ The arrow points to the first unfinished repair. It doesn't know where the creat
 
 Brief directions return when you lower the tablet, enter another room or leave cover. They give way to hand prompts and nearby hunters. A new alarm can still name the room while you're hiding. Wait until it's safe to check your route. The arrow disappears when there are no outstanding alarms.
 
-For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Let go of both triggers. When the board says “Pull a trigger to start the night” in green, pull either one. If you pulled too early, follow the amber release instruction first. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
+For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). If the preview shows **Open game in new tab**, choose it and switch to that tab. Choose **Enter VR** before starting the night. Canceling the VR request leaves you at the title. Try again there.
+
+Let go of both triggers. When the board says “Pull a trigger to start the night” in green, pull either one. If you pulled too early, follow the amber release instruction first. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
 
 ## Fix an alarm
 

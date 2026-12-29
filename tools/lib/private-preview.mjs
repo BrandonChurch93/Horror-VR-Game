@@ -205,7 +205,8 @@ function transport(manifest, rate) {
     const storage = n?.player?.room === 'storage' ? g.things() : null;
     const dock = n?.player?.room === 'dock' ? g.things() : null;
     return JSON.stringify({ phase:screen?.phase ?? 'loading', night:screen?.night, clock:n?.clock, step:n?.step,
-      menu:screen?.title ? { report:screen.last, tip:screen.tip, start:screen.start, retry:screen.retry } : null,
+      menu:screen?.title ? { report:screen.last, tip:screen.tip, start:screen.start, retry:screen.retry, vr:screen.vrEntry,
+        controls:screen.helpOpen ? screen.help : undefined } : null,
       coordinates:'Metres, +x east, +z south. Camera indices start at 0.', player:n?.player,
       restrooms:n?.player?.room === 'rest' ? g.things().restrooms : undefined,
       plant:plant ? { grate:plant.looseGrate, gap:plant.coverDoors.H7 } : undefined,
