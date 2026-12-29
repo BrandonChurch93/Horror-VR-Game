@@ -1,4 +1,6 @@
-/* Horror VR Game: the night rules. This is the Round 15 simulator, unchanged in what it decides, made to run in the browser and in Node.
+import { onHallRunner } from '../core/hall-runner.js';
+
+/* Horror VR Game: the night rules. The Round 15 simulator with a physical player for the browser and Node.
    `npm run balance -- --original` plays the same nights through the frozen Round 15 file and through this one and compares every result.
    One night = the player and the three creatures stepping through the Round 14 map four times a second.
    The creature rules are the ones on the map page, written out as numbers that can be turned up and down.
@@ -341,7 +343,16 @@ function createSim(W) {
       if (mode !== 'run' && F.water && F.water.includes(ROOM[node])) r *= cfg.noise.water;
       return r;
     }
-    function stepNoise() { ev.push({ node: P.node, r: noiseR(P.mode, P.node), loud: P.mode === 'run', byPlayer: true, hide: -1, what: P.mode, self: true }); }
+    function stepNoise(foot) {
+      // Use the actual footprint, not the nearest graph node (or the
+      // entrance the player is moving into). A close sprint still causes
+      // a charge. Glass, a thrown object and the cloth are separate sounds.
+      const muffled = foot && onHallRunner(foot.x, foot.y);
+      const r = noiseR(P.mode, P.node);
+      const reach = muffled ? Math.min(r * 0.25, cfg.listener.hearSneak) : r;
+      ev.push({ node: P.node, r: reach, loud: P.mode === 'run', byPlayer: true, hide: -1, what: P.mode, self: true,
+        ...(muffled && { muffled: true }) });
+    }
     function finishEnter() {
       const idx = P.hideIdx, h = hides[idx]; P.hidden = idx; M.hides++; bs.hideT0 = st.t; bs.clearSince = -1;
       let forced = false; for (const c of C) if (c.awake && c.dP <= 20) forced = true; if (forced) M.forcedHides++;
@@ -474,14 +485,14 @@ function createSim(W) {
       // getting into a hiding spot: the body goes to the spot and the feet stop
       if (h.hide >= 0 && hides[h.hide] && hideOpen[h.hide] && inReach(h.x, h.y, hides[h.hide].node)) {
         const hn = hides[h.hide].node; if (hn !== P.node) { P.prev = P.node; P.node = hn; } P.hx = X[hn]; P.hy = Y[hn]; P.tgt = undefined; P.budget = 0; if (P.hop) P.hop = null;
-        if (pace !== 'still') { P.mode = pace; P.moved = true; if (pace === 'run') M.runTime += dt; stepNoise(); }
+        if (pace !== 'still') { P.mode = pace; P.moved = true; if (pace === 'run') M.runTime += dt; stepNoise(h); }
         P.hideIdx = h.hide; P.entering = pl.hideEnter; P.mode = 'still'; bs.act = 'hide'; P.fixing = -1; return;
       }
       // a fault: worked on only with the feet still and the thing in reach
       P.fixing = -1;
       if (h.fix >= 0 && jobs[h.fix] && jobs[h.fix].fixedAt < 0 && pace === 'still' && inReach(h.x, h.y, jobs[h.fix].node)) { P.fixing = h.fix; P.mode = 'still'; bs.act = 'fix'; workOn(); return; }
       P.mode = pace;
-      if (pace !== 'still') { P.moved = true; if (pace === 'run') M.runTime += dt; stepNoise(); bs.act = 'travel'; } else bs.act = 'idle';
+      if (pace !== 'still') { P.moved = true; if (pace === 'run') M.runTime += dt; stepNoise(h); bs.act = 'travel'; } else bs.act = 'idle';
     }
 
     /* ---- the scripted player's head ---- */

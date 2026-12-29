@@ -1,10 +1,15 @@
-// Stand-ins, group "The player": steps on the five floors of data/map.json and in water, getting into and out of a
+// Stand-ins, group "The player": steps on the room floors, the Great Hall runner and in water, getting into and out of a
 // hiding spot, the flashlight's and the tablet's clicks.
 import { zeros, white, lp, hp, bp, shape, tone, modes, add, mix, fade, swell, pluck, noiseHit, between } from '../synth.js';
 
 const thump = (f, tau) => shape(tone(0.2, (t) => f * (1 + 0.5 * Math.exp(-t / 0.012)), 'sin'), pluck(0.002, tau));
 // one footfall on each kind of floor: a heel, then the sole
 const FLOOR = {
+  // Wool over the stone. Keep the weight of the landing and the brush
+  // of the sole, without the hard heel strike or the ringing tail.
+  carpet: (r) => mix(0.18, [[thump(between(r, 82, 105), 0.025), 0, 1],
+    [noiseHit(r, 0.11, between(r, 350, 540), 0.8, 0.025), 0.008, 0.35],
+    [noiseHit(r, 0.08, 1250, 0.8, 0.024), 0.035, 0.12]]),
   concrete: (r) => mix(0.2, [[thump(between(r, 105, 130), 0.03), 0, 1], [noiseHit(r, 0.06, between(r, 1800, 2600), 0.8, 0.014), 0.004, 0.35], [noiseHit(r, 0.08, 4500, 1, 0.02), 0.03, 0.08]]),
   lino: (r) => mix(0.2, [[thump(between(r, 95, 115), 0.035), 0, 1], [noiseHit(r, 0.05, between(r, 900, 1300), 1.2, 0.012), 0.003, 0.3], [shape(bp(tone(0.05, between(r, 1100, 1500), 'saw'), 2400, 5), swell(0.04, 0.5)), 0.045, 0.07]]),
   stone: (r) => mix(0.2, [[noiseHit(r, 0.03, between(r, 1400, 1900), 2, 0.006), 0, 1], [modes(0.15, [[between(r, 220, 270), 0.8, 0.022], [between(r, 600, 720), 0.3, 0.012]]), 0, 1], [noiseHit(r, 0.05, 3400, 1.5, 0.012), 0.035, 0.18]]),

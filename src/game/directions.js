@@ -1,4 +1,5 @@
 import { makeWalker } from './walk.js';
+import { HALL_RUNNER } from '../core/hall-runner.js';
 
 // The guard and the camera being watched can be in different rooms.
 // Read only faults that have already sounded, in the same order as the tablet.
@@ -177,16 +178,16 @@ export function makeDirections(nav, sim, body) {
 export const DISPATCH_BREAK = '   ·   ';
 
 // Teach the sound, not the patrol path. Listen to the same warning layers
-// and hunt stings as the mixer. No positions, door lookups or AI forecasts.
+// and hunt stings as the mixer. Never look up a hunter's position or path.
 const FIRST_WARNING = {
   listener: ['The Listener hears footsteps', 'Stop. Let it pass.'],
   lamp: ['The Lamplighter tracks light', 'Keep your flashlight off'],
   statue: ['Light stops the Statue', 'Hold your beam on it'],
 };
 
-export function makeFirstWarning() {
+export function makeFirstWarning(arch) {
   const shown = new Set();
-  let current = '', until = -1, waited = false;
+  let current = '', until = -1, waited = false, runner = false;
   return (sounds, b, now, headset) => {
     const tracks = sounds.find(s => s.what === 'music')?.near ?? [];
     const hunted = sounds.some(s => s.what === 'heartbeat' && s.hunted);
@@ -214,11 +215,22 @@ export function makeFirstWarning() {
       current = ''; waited = false;
       if (!who || shown.has(who) || (who === 'listener' && b.pace === 'still')) return null;
       if (who === 'heard') shown.add('listener');
+      // Only suggest the left turn when actually facing into the Great
+      // Hall from the Lobby. Don't send a returning guard the wrong way.
+      runner = who === 'heard' && arch && Math.abs(b.x - arch.x) <= arch.w / 2 &&
+        b.z >= HALL_RUNNER.north && b.z < arch.y + 1.5 && Math.cos(b.yaw) > 0.5;
       shown.add(who); current = who; until = now + 4;
     }
     if (!current) return null;
     if (current === 'listener' || current === 'heard') waited = b.pace === 'still';
     if (now >= until) return waited ? { waiting: true } : null;
+    if (runner) {
+      if (b.z < HALL_RUNNER.north || b.z > arch.y + 1.5 || b.x > arch.x + arch.w / 2 || Math.cos(b.yaw) < -0.5) return null;
+      const turned = b.x <= HALL_RUNNER.east || Math.sin(b.yaw) > 0.8;
+      const advice = turned ? ['Follow the red carpet', 'Hide in the hollow tree']
+        : ['The Listener heard you', 'Run left onto the red carpet'];
+      return { text: advice.join(DISPATCH_BREAK) };
+    }
     const advice = current === 'heard'
       ? ['The Listener heard you', headset ? 'Center stick, then ease back' : 'Sneak back: Z + S']
       : FIRST_WARNING[current];

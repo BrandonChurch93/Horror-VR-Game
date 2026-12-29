@@ -7,7 +7,7 @@
 // here: the only credit numbers are the ones kit/11-SOUND.md states, and sums of seconds times the rates it states. Such
 // a sum is STATED by the kit's rates and is not a price.
 //
-// The kit's list has no line for 42 cues the game plays. GAPS, below the table, holds an answer for each of them: cut
+// The kit's list has no line for some cues the game plays. GAPS, below the table, holds an answer for each of them: cut
 // from a take that is bought anyway, a take of its own, or left out. All of them are in the plan. The answers marked
 // 'mine' are the sound builder's; the ones marked 'lead' are the lead's choice (Dec 11, 2026, on the sound builder's
 // recommendation), kept as rows with their other way so that Brandon's ear can call for it in Phase 6. Four of the
@@ -239,6 +239,9 @@ const hits = (pattern, name) => (pattern.endsWith('*') ? name.startsWith(pattern
 const G = [];
 const gap = (cue, way, mark, from, does, other, own) => G.push({ cue, way, mark, from, does, other, own });
 const HIT = { kind: 'effect', seconds: 1.5, loop: false };
+for (let i = 0; i < 4; i++) gap(`step.carpet.${i}`, 'cut', 'mine', ['step.stone'],
+  'soften the attack of a stone footfall and filter out the bright heel click. The mixer lowers the gain on wool',
+  'keep the procedural wool footfall', HIT);
 const fixEnd = { J1: 'the clunk and the hum rising', J2: 'the handset hung up', J3: 'the dial clicked back', J4: 'the spray choking off to a drip', J5: 'the thud of the door on the floor', J6: 'the accepting tone',
   J7: 'the key turned in the lock', J8: 'the latch dropping', J9: 'the hum dropping away', J10: 'the reset click and two beeps', J11: 'the start-up beep', J12: 'the two last drips' };
 for (const [j, end] of Object.entries(fixEnd)) gap(`fault.${j}.fixed`, 'cut', 'mine', [`fix.${j}`],

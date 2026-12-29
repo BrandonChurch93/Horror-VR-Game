@@ -19,15 +19,18 @@ function makeAtlas(rooms) {
     box(0, '#0b0e12');
     box(4, lit ? '#ffdc96' : '#846b47');
     box(8, '#221f18');
-    box(11, lit ? '#ffb842' : '#111c22');
+    box(11, r.runner ? '#761e2b' : lit ? '#ffb842' : '#111c22');
     // Inlaid brass rule, corner fixings and a stamped small-cap legend.
     g.fillStyle = lit ? '#724009' : '#735e40';
     for (const u of [23, W - 27]) for (const v of [21, H - 25]) g.fillRect(x + u, y + v, 4, 4);
     for (const v of [15, H - 17]) g.fillRect(x + 44, y + v, W - 88, 2);
-    g.fillStyle = lit ? '#1c130c' : '#c2ad86';
+    g.fillStyle = r.runner ? '#ffdf99' : lit ? '#1c130c' : '#c2ad86';
     g.font = 'bold 42px Georgia, "DejaVu Serif", serif';
     g.letterSpacing = r.name.length <= 10 ? '4px' : '1px';
-    g.fillText(r.name.toUpperCase(), x + W / 2 + (r.left ? 32 : 0), y + 50, W - 88);
+    // Set the legend within its own column, clear of the arrow even if
+    // the browser substitutes a wider serif face.
+    const start = r.left ? 140 : 44, end = W - 44;
+    g.fillText(r.name.toUpperCase(), x + (start + end) / 2, y + 50, end - start);
     if (r.left) {
       g.beginPath();
       for (const [u, v] of [[48, 48], [78, 24], [78, 41], [124, 41], [124, 55], [78, 55], [78, 72]]) g.lineTo(x + u, y + v);
@@ -56,7 +59,8 @@ export function buildDoorSigns(map, nav) {
     for (let n = 0; n < 4; n++) uv.push(0.002, 0.96);
     return i;
   };
-  const labels = [...nav.rooms, { name: 'Valve' }, { name: 'Valve', left: true }];
+  const labels = [...nav.rooms, { name: 'Valve' }, { name: 'Valve', left: true },
+    { name: 'Hollow tree', left: true, runner: true }];
   const rows = labels.length;
   function plate(front, back, to) {
     const i = quad(...front);
@@ -96,6 +100,16 @@ export function buildDoorSigns(map, nav) {
     }
     tag(pipe.wx, 1.79, pipe.wy + 0.16, 0.72);
   }
+  // A permanent exhibit direction on the Lobby side, visible before
+  // the carpet comes into view. Only the tree itself says HIDE or CLOSED.
+  const arch = nav.doors.find(d => d.code === 'D16');
+  let tree;
+  if (arch) {
+    const x = arch.x - arch.w / 2 - 1.26, y = 1.63, z = arch.y + map.wall;
+    const w = 0.77, h = w * H / W;
+    const corners = d => [[x - w, y - h, d], [x + w, y - h, d], [x + w, y + h, d], [x - w, y + h, d]];
+    tree = plate(corners(z + 0.04), corners(z - 0.01), rows - 1);
+  }
   const surface = new THREE.BufferGeometry();
   surface.setIndex(triangles);
   surface.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
@@ -110,6 +124,7 @@ export function buildDoorSigns(map, nav) {
   }
   for (const face of faces.values()) setFace(face, false);
   for (const face of valve) setFace(face, false);
+  if (tree) setFace(tree, false);
   const mesh = new THREE.Mesh(surface, new THREE.MeshBasicMaterial({
     map: makeAtlas(labels), color: new THREE.Color(0.38, 0.38, 0.38),
   }));

@@ -187,6 +187,14 @@ assert.equal(route().bearing, undefined);
   assert.equal(cue(95.75, warning), '');
 
   for (const vr of [true, false]) {
+    const arch = map.doors.find(d => d.code === 'D16');
+    const approach = { ...b, x: 29.25, z: 30.85, yaw: -0.7 };
+    const turn = makeFirstWarning(arch);
+    assert.match(turn(warning, b, 65.75, vr).text, /Stop/);
+    assert.match(turn(chase, approach, 67.75, vr).text, /heard you.*Run left onto the red carpet/);
+    assert.match(turn([...warning, hunted], { ...approach, x: 27, z: 28.4, yaw: Math.PI / 2 }, 69, vr).text, /carpet.*hollow tree/);
+    assert.equal(turn(warning, { ...approach, z: 27 }, 69.25, vr), null);
+    assert.match(makeFirstWarning(arch)(chase, { ...approach, yaw: Math.PI }, 67, vr).text, /ease back|Z \+ S/);
     const fresh = makeFirstWarning();
     for (const block of [{ tablet: true }, { phase: 'hidden' }, { phase: 'entering' },
       { prompt: 'Grip the handle' }, { steps: 19, saidUntil: 20 }]) {

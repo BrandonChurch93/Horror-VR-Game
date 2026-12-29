@@ -82,7 +82,8 @@ export async function makeGame(o) {
     route = directions(body.state, session.night);
     remind = reminder(body.state, session.night, route);
     signs.show(route);
-    const listen = makeFirstWarning();
+    const tree = nav.hides.findIndex(h => h.code === 'H15');
+    const listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null);
     warning = null;
     session.onStep((s, t, ses) => {
       warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting);

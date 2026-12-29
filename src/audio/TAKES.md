@@ -15,7 +15,7 @@ they are. How any take sounds is UNKNOWN until Brandon has heard it.
 - Of these, 132 are the kit's list and 4 are added to it by the lead's choice of Dec 11, 2026: `bed.water`, `music.statue.2`, `music.lamp.2`, `music.listener.2` (see the foot of this page).
 - By group of the kit, seconds: Ambient beds 170, Faults 126, Noise makers 39, Stings and screens 38, Creatures 137.5, Music 435, The player 102, Film extras 30. Without the 4 added takes each is the kit's own number (Ambient beds 160, Music 345).
 - Credits: none is guessed here. STATED by the kit: a sound effect of set length 40 credits a second, music about 900 a minute, speech 1 a character (STATED by ElevenLabs as the kit read it; the music rate varies by plan). Its estimate: effects 25,300; music 5,175; the PA voice 2,250; total about 32,700 (the kit's own estimate). Its caps: recommended 45,000, lean 33,000 (first takes only); 0 until Brandon gives a number in his own words (`sound.elevenLabsCap` in config/showcase.json).
-- 42 cues of the game have no line in the kit's list. Each has an answer at the foot of this page: cut in code from a take above 24 (1 of them the lead's choice), a take of their own 5 (4 of them the lead's choice), left out 13 (9 of them the lead's choice). All of them are in the plan: 28 are the sound builder's, 14 the lead's choice.
+- 46 cues of the game have no line in the kit's list. Each has an answer at the foot of this page: cut in code from a take above 28 (1 of them the lead's choice), a take of their own 5 (4 of them the lead's choice), left out 13 (9 of them the lead's choice). All of them are in the plan: 32 are the sound builder's, 14 the lead's choice.
 
 ## What is STATED
 
@@ -140,7 +140,7 @@ they are. How any take sounds is UNKNOWN until Brandon has heard it.
 | 88 | 4 | Music | `music.trailer` | music | 100 s | no | 1 | Score for a 90 second trailer of a horror game set in a museum at night. It begins near silence with a low drone and a detuned music box. From 30 seconds a slow pulse and bowed metal build. From 60 seconds high scraped strings and heavy hits drive to a peak at 85 seconds. Then one last low hit and a tail of silence. No vocals. Instrumental. | nothing in the game; only if Brandon supplies no track for the film (STATED, kit/12-FILM.md) |
 | 89 | 5 | The player | `step.concrete` | effect | 8 s | no | 1 | Eight separate single footsteps of one person in rubber-soled work boots walking slowly on a bare concrete floor, about one a second, each step clearly apart from the next. Dry, close recording with no room echo. No music, no voice. | `step.concrete.*`; cut into single footsteps |
 | 90 | 5 | The player | `step.lino` | effect | 8 s | no | 1 | Eight separate single footsteps of one person in rubber-soled work boots walking slowly on a linoleum floor, about one a second, each step clearly apart from the next. Dry, close recording with no room echo. No music, no voice. | `step.lino.*`; cut into single footsteps |
-| 91 | 5 | The player | `step.stone` | effect | 8 s | no | 1 | Eight separate single footsteps of one person in rubber-soled work boots walking slowly on polished stone flags, about one a second, each step clearly apart from the next. Dry, close recording with no room echo. No music, no voice. | `step.stone.*`; cut into single footsteps |
+| 91 | 5 | The player | `step.stone` | effect | 8 s | no | 1 | Eight separate single footsteps of one person in rubber-soled work boots walking slowly on polished stone flags, about one a second, each step clearly apart from the next. Dry, close recording with no room echo. No music, no voice. | `step.stone.*`; cut into single footsteps; cut from it in code: `step.carpet.0`, `step.carpet.1`, `step.carpet.2`, `step.carpet.3` |
 | 92 | 5 | The player | `step.wood` | effect | 8 s | no | 1 | Eight separate single footsteps of one person in rubber-soled work boots walking slowly on an old wooden parquet floor that creaks a little, about one a second, each step clearly apart from the next. Dry, close recording with no room echo. No music, no voice. | `step.wood.*`; cut into single footsteps |
 | 93 | 5 | The player | `step.tile` | effect | 8 s | no | 1 | Eight separate single footsteps of one person in rubber-soled work boots walking slowly on ceramic floor tiles, about one a second, each step clearly apart from the next. Dry, close recording with no room echo. No music, no voice. | `step.tile.*`; cut into single footsteps |
 | 94 | 5 | The player | `step.wet` | effect | 8 s | no | 1 | Eight separate single footsteps of one person in rubber-soled work boots walking slowly on a hard floor under a centimetre of water, each step a small splash, about one a second, each step clearly apart from the next. Dry, close recording with no room echo. No music, no voice. | `step.wet.*`; cut into single footsteps |
@@ -187,9 +187,9 @@ they are. How any take sounds is UNKNOWN until Brandon has heard it.
 | 135 | 7 | Film extras | `film.whoosh.2` | effect | 3 s | no | 1 | A short sharp whoosh, like a cloth whipped past the ear. No voice. | nothing in the game |
 | 136 | 7 | Film extras | `film.whoosh.3` | effect | 3 s | no | 1 | A slow heavy whoosh, like a large shape passing close by in the dark. No voice. | nothing in the game |
 
-## The 42 cues the kit's list has no line for
+## The 46 cues the kit's list has no line for
 
-The kit's list is a list of groups and seconds. 42 cues the game plays today fit none of its lines. A stand-in never ships, so each
+The kit's list is a list of groups and seconds. 46 cues the game plays today fit none of its lines. A stand-in never ships, so each
 gets one of three answers: **cut** in code from a take that is bought anyway (costs nothing), **a take of its own**, or **left out**
 (and then the row says what the player hears). The last column says whose the answer is. "The lead's choice" stands where, with this
 answer, the player hears less, or another kind of sound, than the game makes today, or where the answer adds a call: the lead chose
@@ -200,6 +200,10 @@ proposal), and in brackets its seconds times the kit's rate: STATED by the kit's
 
 | Cue | Way | From which take | What is done, and what the player then hears | The other way | A take of its own would be | Whose |
 |---|---|---|---|---|---|---|
+| `step.carpet.0` | cut | `step.stone` | soften the attack of a stone footfall and filter out the bright heel click. The mixer lowers the gain on wool | keep the procedural wool footfall | effect, 1.5 s, no loop (60) | the sound builder's |
+| `step.carpet.1` | cut | `step.stone` | soften the attack of a stone footfall and filter out the bright heel click. The mixer lowers the gain on wool | keep the procedural wool footfall | effect, 1.5 s, no loop (60) | the sound builder's |
+| `step.carpet.2` | cut | `step.stone` | soften the attack of a stone footfall and filter out the bright heel click. The mixer lowers the gain on wool | keep the procedural wool footfall | effect, 1.5 s, no loop (60) | the sound builder's |
+| `step.carpet.3` | cut | `step.stone` | soften the attack of a stone footfall and filter out the bright heel click. The mixer lowers the gain on wool | keep the procedural wool footfall | effect, 1.5 s, no loop (60) | the sound builder's |
 | `fault.J1.fixed` | cut | `fix.J1` | the take `fix.J1` is cut in two in code: its end (the clunk and the hum rising) is this cue, what comes before it is the sound of the fixing. The prompt already ends on the moment the thing is done. Whether a take puts that moment clear of the rest: UNKNOWN until one exists | left out: the fixing sound and the fault's sound stop, and that is all | effect, 1.5 s, no loop (60) | the sound builder's |
 | `fault.J2.fixed` | cut | `fix.J2` | the take `fix.J2` is cut in two in code: its end (the handset hung up) is this cue, what comes before it is the sound of the fixing. The prompt already ends on the moment the thing is done. Whether a take puts that moment clear of the rest: UNKNOWN until one exists | left out: the fixing sound and the fault's sound stop, and that is all | effect, 1.5 s, no loop (60) | the sound builder's |
 | `fault.J3.fixed` | cut | `fix.J3` | the take `fix.J3` is cut in two in code: its end (the dial clicked back) is this cue, what comes before it is the sound of the fixing. The prompt already ends on the moment the thing is done. Whether a take puts that moment clear of the rest: UNKNOWN until one exists | left out: the fixing sound and the fault's sound stop, and that is all | effect, 1.5 s, no loop (60) | the sound builder's |
@@ -243,7 +247,7 @@ proposal), and in brackets its seconds times the kit's rate: STATED by the kit's
 | `breath.calm.out.0` | left out | nothing | nothing in the game asks for a calm breath (R41): the player hears no difference. The name leaves the bank in Phase 6 | none | none: nothing would be bought | the sound builder's |
 | `breath.calm.out.1` | left out | nothing | nothing in the game asks for a calm breath (R41): the player hears no difference. The name leaves the bank in Phase 6 | none | none: nothing would be bought | the sound builder's |
 
-By way: cut 24 (1 of them the lead's choice), a take of their own 5 (4 of them the lead's choice), left out 13 (9 of them the lead's choice). 28 are the sound builder's, 14 the lead's choice.
+By way: cut 28 (1 of them the lead's choice), a take of their own 5 (4 of them the lead's choice), left out 13 (9 of them the lead's choice). 32 are the sound builder's, 14 the lead's choice.
 
 4 of the answers add a take to the kit's list: `bed.water`, `music.statue.2`, `music.lamp.2`, `music.listener.2`. They stand in the table above in the stage of their group (the bed
 after the eight beds, the three layers right after the six layers of the kit), each with its exact prompt.
@@ -258,7 +262,7 @@ here have 2,269 characters in all). What a call costs on the day is UNKNOWN and 
 |---|---|---|---|---|---|---|---|---|
 | the kit's list as it is | 132 | 112 of 632.5 s (23 loops) | 9 of 345 s | 11 | 25,300 | 5,175 | 2,250 | 32,725 |
 | the plan: the kit's list and the takes added | 136 | 113 of 642.5 s (24 loops) | 12 of 435 s | 11 | 25,700 | 6,525 | 2,250 | 34,475 |
-| the most: each of them a take of its own | 170 | 146 of 714.5 s (26 loops) | 13 of 445 s | 11 | 28,580 | 6,675 | 2,250 | 37,505 |
+| the most: each of them a take of its own | 174 | 150 of 720.5 s (26 loops) | 13 of 445 s | 11 | 28,820 | 6,675 | 2,250 | 37,745 |
 
 Seconds by group of the kit:
 
@@ -269,7 +273,7 @@ Seconds by group of the kit:
 
 - The 4 added takes are 4 calls and 1,750 by the kit's rates (10 s of effects, 90 s of music).
 - Against the kit's lean cap of 33,000 (first takes only): the kit's list as it is comes to 32,725, 275 under it; the plan to 34,475, 1,475 over it.
-- Against the kit's recommended cap of 45,000: the kit's list as it is leaves 12,275 for second takes; the plan 10,525; the most 7,495.
-- "The most" is every one of the 38 cues the game asks for bought as a take of its own, at the lengths in the column "A take of its own would be" (the sound builder's proposal): 38 more calls. It is the upper end, not a plan. The 4 calm breaths are bought in no case.
+- Against the kit's recommended cap of 45,000: the kit's list as it is leaves 12,275 for second takes; the plan 10,525; the most 7,255.
+- "The most" is every one of the 42 cues the game asks for bought as a take of its own, at the lengths in the column "A take of its own would be" (the sound builder's proposal): 42 more calls. It is the upper end, not a plan. The 4 calm breaths are bought in no case.
 
 The four echoes are made in code and stay so: no take replaces a room.

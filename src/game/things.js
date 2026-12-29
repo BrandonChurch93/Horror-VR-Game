@@ -16,6 +16,7 @@ import { buildGripStation } from './grip-stations.js';
 import { buildAmp } from './amp.js';
 import { buildFrontDoors } from './front-doors.js';
 import { buildCoverSigns } from './cover-signs.js';
+import { buildRunner } from './runner.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -284,6 +285,8 @@ export function buildThings({ map, nav, rules, body, oak = null, firstLight = nu
     for (const [x0, z0, x1, z1] of r.rects) { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 - 0.3, z1 - z0 - 0.3), new THREE.MeshStandardMaterial({ color: '#2a4a66', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.45, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.012, (z0 + z1) / 2); g.add(m); }
     group.add(g); water[r.id] = g;
   }
+
+  buildRunner(group);
 
   // Both control schemes see the same sign. The boards, cloth and
   // availability of a grip are still properties of the night itself.

@@ -109,7 +109,8 @@ export const PLAY = {
   // with the take and the foot it had; the count of the feet is not touched, so they keep their beat through any
   // change of pace. Nothing is added, nothing is left out, and no footfall comes sooner than it did.
   steps(c, s) {
-    const P = N.steps[s.pace] ?? N.steps.walk, room = c.places.roomAt(c.ear.x, c.ear.z), floor = FLOORS.includes(room?.floor) ? room.floor : 'concrete';
+    const P = N.steps[s.pace] ?? N.steps.walk, room = c.places.roomAt(c.ear.x, c.ear.z);
+    const floor = s.muffled ? 'carpet' : FLOORS.includes(room?.floor) ? room.floor : 'concrete';
     const m = c.mem.feet; if (m.n !== c.n - 1) m.acc = 1;       // the first footfall of a walk lands at once
     m.n = c.n;
     const rx = Math.cos(c.ear.yaw), rz = -Math.sin(c.ear.yaw), falls = beats(m, P.rate * c.dt);
@@ -117,7 +118,7 @@ export const PLAY = {
     falls.forEach((f, i) => {
       m.foot = -(m.foot || 1);
       const p = { x: c.ear.x + rx * P_SIDE * m.foot, z: c.ear.z + rz * P_SIDE * m.foot }, when = c.when + (i === last && bare ? 1 : f) * c.dt;
-      c.e.shot(take(c, `step.${floor}`, 4, f * 97), { at: p, when, level: P.level });
+      c.e.shot(take(c, `step.${floor}`, 4, f * 97), { at: p, when, level: P.level * (s.muffled ? N.steps.carpet : 1) });
       if (s.wet) c.e.shot(take(c, 'step.wet', 4, f * 89), { at: p, when, level: P.level * N.steps.wet });
     });
   },

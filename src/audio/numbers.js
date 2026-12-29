@@ -107,6 +107,7 @@ export const N = {
   steps: {
     sneak: { rate: 2, level: 0.3 }, walk: { rate: 2.7, level: 0.6 }, run: { rate: 3.6, level: 1 },
     wet: 0.9,              // the splash beside the footfall on a flooded floor
+    carpet: 0.38,          // the guard keeps the same stride on the runner
     side: 0.2,             // m: how far left and right of the ear the two feet land
   },
   // the guard's own body and the screens: the six cues of the kit that the list of sounds names from `night-05` on (R17)
