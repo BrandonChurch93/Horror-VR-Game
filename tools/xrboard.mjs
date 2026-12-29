@@ -174,12 +174,13 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
 // floor pickup. Keep the world anchor through the grip and stand up
 // without taking a step. The right lens has the lower top edge.
 {
-  const { w } = make();
+  const van = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === 'H2');
+  const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...van, z: van.y, ez: van.ey }] });
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
   const m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
-  const view = (head, yaw, pitch, text, raised, switchLine = false, direction = false) => {
+  const view = (head, yaw, pitch, text, raised, switchLine = false, direction = false, about = null) => {
     const lines = text.split('|').map(text => ({ text, size: 0.28 }));
-    w.frame({ head, yaw, pitch, switchLine, prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, false) });
+    w.frame({ head, yaw, pitch, about, switchLine, prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, false) });
     const pts = [];
     for (const [i, eye] of eyes.entries()) {
       eye.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -223,6 +224,33 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const toHandle = toTap(34.445, 37.32, 645, 'Tap handle');
   say(steady && [fromLobby, step, toHandle].every(p => p.inside && p.y === normal.y),
     'tap directions stay still on a step and fit both eyes after turning in', JSON.stringify([fromLobby, step, toHandle]));
+  // The hoist beacon is well above the two buttons. Offset the right
+  // projection so its lower rim is tighter than its upper rim.
+  eyes[1].projectionMatrix.elements[9] = .08;
+  const hoist = (up, turn = 0) => view([2.4, 1.62, 7.7], THREE.MathUtils.degToRad(90 + turn),
+    THREE.MathUtils.degToRad(up), 'Roller door in Loading dock|Ahead: Hoist button', false, false, true);
+  const level = hoist(0), beacon = hoist(27), glance = hoist(32, 12), returnToPanel = hoist(-19);
+  say([level, beacon, glance, returnToPanel].every(v => v.inside) && beacon.y > level.y && returnToPanel.y === level.y,
+    'both hoist directions fit on a look up and return to rest at the panel', JSON.stringify([level, beacon, glance, returnToPanel]));
+  eyes[1].updateProjectionMatrix();
+  // The van offers a squeeze, not a door pull. Turn down to the sill
+  // while crouching and check both the offer and the blocked version.
+  for (const [about, message] of [['H2', 'Left grip: squeeze to hide (Under the delivery van)'],
+    ['H2 shut', 'Under the delivery van: boarded up underneath']]) {
+    const turn = Array.from({ length: 13 }, (_, i) => {
+      const u = i / 12;
+      return view([3.802, 1.7 - .63 * u, 6.451], (1 - u) * Math.PI / 2,
+        THREE.MathUtils.degToRad(-19 - 29 * u), message, false, false, false, about);
+    });
+    say(turn.every(v => v.inside), about + ': both eyes keep the instruction on the crouching turn to the van', turn.filter(v => !v.inside).length + ' outside');
+    // The Listener is in the middle of the lane, at the same height
+    // as the low prompt. A glance along it must leave the face clear.
+    const glance = deg => view([3.802, 1.28, 6.451], THREE.MathUtils.degToRad(deg),
+      THREE.MathUtils.degToRad(-22.5), message, false, false, false, about);
+    const lane = glance(-90), edge = glance(-58), sill = glance(-30);
+    say([lane, edge, sill].every(v => v.inside) && lane.bottom > .3 && Math.abs(edge.y - lane.y) < 1e-9 && sill.y < 1.28,
+      about + ': look back above the Listener, then lower the cue at the sill', JSON.stringify([lane, edge, sill]));
+  }
 }
 // The phone escape approaches the double locker face on. The grip hint
 // must fit between the handle and sign, then lift on the look back.

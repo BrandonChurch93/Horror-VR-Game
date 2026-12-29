@@ -228,25 +228,23 @@ function drawSill(board, text, aspect) {
   return 1;
 }
 
-// Top of a lens, expressed as the slope from the head in world space.
-// A crouch can put even a low instruction above the view. Allow for
-// whichever eye has less headroom, even on asymmetric projections.
-function topAngle(camera) {
-  const m = camera.projectionMatrix.elements;
-  return Math.atan((1 + m[9]) / m[5]);
-}
+// The upper and lower rims can be different in each eye. Use the
+// tighter projection at each end, even when looking up at a beacon.
 export function promptLens(cameras, pitch, raised, cover) {
   if (!cameras[0]) return null;
-  let angle = topAngle(cameras[0]);
-  if (cameras[1]) angle = Math.min(angle, topAngle(cameras[1]));
-  const inset = raised ? XR.words.raised.inset : cover ? XR.words.coverInset : XR.words.prompt.inset;
-  const top = pitch + angle - THREE.MathUtils.degToRad(inset);
-  return top < 1.5 ? Math.tan(top) : null;
+  const a = cameras[0].projectionMatrix.elements, b = cameras[1]?.projectionMatrix.elements ?? a;
+  const inset = THREE.MathUtils.degToRad(raised ? XR.words.raised.inset : cover ? XR.words.coverInset : XR.words.prompt.inset);
+  const top = pitch + Math.atan(Math.min((1 + a[9]) / a[5], (1 + b[9]) / b[5])) - inset;
+  const bottom = pitch - Math.atan(Math.min((1 - a[9]) / a[5], (1 - b[9]) / b[5])) + inset;
+  // A rim beyond vertical can't clip an upright board in front of us.
+  return { top: top < 1.5 ? Math.tan(top) : null, bottom: bottom > -1.5 ? Math.tan(bottom) : null };
 }
 
 export function makeWords({ scene, hides = [] }) {
   const W = XR.words;
   const staffLocker = hides.find(h => h.code === 'H6');
+  const van = hides.find(h => h.code === 'H2');
+  const toVan = van && Math.atan2(van.ex - van.x, van.ez - van.z);
   const title = { ...W.screen, scale: W.titleScale };
   const closing = { ...W.screen, up: W.closing.up };
   const big = makeBoard(scene, { width: W.screen.width, height: W.screen.height, name: 'xr words screen' });
@@ -444,8 +442,7 @@ export function makeWords({ scene, hides = [] }) {
       put(board, n, head, yaw);
       d = 0; // the lens calculation must use the new heading in this frame
     }
-    // A change of height can move the rest, a glance down never does.
-    // Always restore the rest, including when looking up past the horizon.
+    // A change of height can move the rest, a glance up or down never does.
     if (level > 0) {
       const y = Math.max(0.3, head[1] + n.up);
       board.rest = THREE.MathUtils.clamp(board.rest, y - level, y + level);
@@ -453,11 +450,14 @@ export function makeWords({ scene, hides = [] }) {
     const p = board.mesh.position;
     p.y = board.rest;
     if (lens !== null) {
-      // On a turn one end of the top edge is closer. When the top of
-      // the lens points below horizontal it's the far end that leaves first.
+      // On a turn the ends are at different depths. Respect the first
+      // end to leave the view, including when the slope changes sign.
       const ahead = (p.x - head[0]) * -Math.sin(yaw) + (p.z - head[2]) * -Math.cos(yaw);
-      const top = head[1] + ahead * lens - Math.abs(Math.sin(d) * lens) * n.width / 2;
-      p.y = Math.min(board.rest, top - n.height / 2);
+      const spread = Math.abs(Math.sin(d)) * n.width / 2;
+      if (lens.bottom !== null)
+        p.y = Math.max(p.y, head[1] + ahead * lens.bottom + spread * Math.abs(lens.bottom) + n.height / 2);
+      if (lens.top !== null)
+        p.y = Math.min(p.y, head[1] + ahead * lens.top - spread * Math.abs(lens.top) - n.height / 2);
     }
   }
   function show(board, key, lines, back, strip = null) {
@@ -563,7 +563,12 @@ export function makeWords({ scene, hides = [] }) {
       if (small.spot >= 0) small.placed = false;
       // Switching back to ordinary directions restores the low anchor
       // even if the player hasn't taken a step.
-      const pn = prompt?.raised ? RAISED : coverLine ? COVER : switchLine ? SWITCH :
+      // At the van a low instruction is close to the sill, but it cuts
+      // across an approaching face on a look down the lane. Lift past
+      // 60 degrees and return within 45, without tracking the hunter.
+      const alongVan = van && (about === 'H2' || about === 'H2 shut') &&
+        Math.cos(yaw - toVan) < (small.layout === COVER ? Math.SQRT1_2 : .5);
+      const pn = prompt?.raised ? RAISED : coverLine || alongVan ? COVER : switchLine ? SWITCH :
         prompt?.route ? ROUTE : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
       if (small.layout !== pn) { small.layout = pn; small.placed = false; }
       if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);
