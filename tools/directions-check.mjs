@@ -195,6 +195,11 @@ assert.equal(route().bearing, undefined);
     const along = { ...approach, x: 27, z: 28.4, yaw: Math.PI / 2, pace: 'run' };
     const pursuit = [...warning, hunted];
     const behind = { awake: true, x: 30, z: 28.5 };
+    // On the way through the arch we first brush the light switch,
+    // then the trolley. Neither should consume the directions to H15.
+    const corner = { ...along, x: 29.41, z: 29.41, yaw: 0.80 };
+    assert.equal(turn(pursuit, { ...corner, focus: { kind: 'switch' }, offer: -1, prompt: 'Light on' }, 68.5, vr), null);
+    assert.match(turn(pursuit, { ...corner, x: 28.81, z: 28.61, yaw: 1.10 }, 68.75, vr).text, /hollow tree/);
     assert.equal(turn(pursuit, { ...along, offer: 20, prompt: 'Pick up bottles' }, 69, vr), null);
     const tree = turn(pursuit, along, 69.25, vr);
     assert.match(tree.text, /carpet.*hollow tree/);

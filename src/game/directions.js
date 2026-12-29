@@ -196,10 +196,11 @@ export function makeFirstWarning(arch) {
     const track = tracks[0]?.who;
     // Don't give contradictory advice when the music overlaps, interrupt
     // the player's hands, or tell a hiding guard to go back outside.
-    // An item in reach gets the prompt while you pass it, but should
-    // not consume the rest of the one-shot directions to the tree.
-    const passingItem = runner && current === 'heard' && b.offer >= 0;
-    if (b.phase !== 'free' || b.tablet || (b.prompt && !passingItem) || b.steps < b.saidUntil ||
+    // The arch's light switch comes into reach briefly during the turn,
+    // then the bottles. Give each its own prompt without cancelling the
+    // four-second escape cue. Reaching the tree itself still ends it.
+    const passing = runner && current === 'heard' && (b.focus?.kind === 'switch' || b.offer >= 0);
+    if (b.phase !== 'free' || b.tablet || (b.prompt && !passing) || b.steps < b.saidUntil ||
         tracks.length > 1 || stings.length > 1 || (sting && track && sting !== track)) {
       current = ''; waited = false;
       return null;
