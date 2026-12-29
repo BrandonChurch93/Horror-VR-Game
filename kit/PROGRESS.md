@@ -1,4 +1,4 @@
-# Horror VR Game · Status 612 · Dec 29, 2026 MT
+# Horror VR Game · Status 613 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: after [shutting off the tap](../FLOWS.md#find-cover-on-the-run), the guard can stay crouched, turn left and follow “Straight ahead” to the brass pull on the middle stall. The directions stay up until the guard is within 65 cm of the handle or the glove reaches it. Backing away brings the directions back. The handle is visible with the flashlight off.
+- MEASURED: in scripted Quest 3 emulation on a managed T4 (`0c259a7`, default Night 1, seed 1912), the Listener caught the guard at 12:36 AM. On X retry the guard fixed the climate panel at 12:58, hid in the spray booth, fixed the keypad at 2:35 and hid in the sentry box by 2:40. The tap alarm arrived at 4:22. The guard left at 4:43 and stopped the water at 4:52.
+- MEASURED: all 16 steering samples from the basin matched the displayed directions. At 4:55 the pull prompt appeared 46 cm from the bar. The left glove pulled the door open. Both views faded on entry and returned inside by 4:56. Camera 3 showed the Armour hall and the tablet confirmed 3/3 fixed. The doors opened at 6 AM. After the win report, Night 2 (1913) started in Security at midnight. Pictures 1986–1989 show the last repair, turn, grip, view from cover and dawn.
+- MEASURED: all 43 stereo captures matched their hashes and 119 sampled prompt panels fit both eyes. No errors on the full run. The pull text overlaps the top of the moving handle but stays readable. Local checks passed for both flashlight hands, standing and crouching, 30° and 45° turns, cover doors and all 12 repair routes from Security.
+- MEASURED: the [private preview](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) served `0c259a7` in an authorized desktop session. Night 1 started in Security. Tab opened and closed Camera 1. In a separate check starting at the stall, E took the guard in and a fresh E took them out with the light off. No browser errors. All 136 local payloads matched the game commit.
+
+### Earlier playable checks
+
 - MEASURED: on the run from the [Armour hall keypad](../FLOWS.md#find-cover-on-the-run), “Walk forward” tells the guard when to stop sprinting. “Step left” appears once the last suit of armour is clear. The brass handle stands out with the flashlight off. In VR the pull instruction waits until the guard is within 65 cm of the bar or the tracked hand reaches it. Desktop E still works from the entry marker.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 (`e6209cb`, default seed 1912), the Listener caught the guard at 12:36 AM. On X retry the guard fixed the climate panel at 12:58, hid in the spray booth and fixed the keypad at 2:35. The run from the keypad used only the displayed directions. At the first pull prompt the guard was 45 cm from the bar. A high squeeze missed. Releasing, squeezing on the bar and pulling put the guard inside by 2:40.
 - MEASURED: at 4:22 the Statue was visible through the opening when the tap alarm sounded. Camera 3 gave the turn to the Great Hall. The guard left at 4:43, shut off the tap at 4:52, hid in the middle stall by 4:55 and reached 6 AM with all three repairs. The win report appeared and Night 2 (1913) started in Security. Pictures 1982–1985 show the approach, fresh grip, alert from cover and dawn.
 - MEASURED: the first capture check stopped on the entry fade. The full run verified the intentional black frame while entering and the visible hall in both eyes 75 steps later. All 98 sampled prompt panels fit both eyes. No errors on the full run. Both flashlight-hand settings passed the keypad route test. The door and direction checks passed, including 96,828 position and repair pairs, 12 routes from Security, 34 entrances and both sides of 23 doors.
 - MEASURED: the [private preview](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) served `e6209cb` in a fresh desktop session. Night 1 started in Security. Tab opened Camera 1 (Lobby) and closed it. In a separate door check starting at the bar with the light off, E entered the sentry box and a fresh E left it. No browser errors. All 136 local payloads matched the game commit.
-
-### Earlier playable checks
 
 - MEASURED: on the [default night](../FLOWS.md#play-the-default-night), checking the restored cameras no longer uses up the turn to the spray booth. Raise the tablet while the turn is available. Lower it to get at least five seconds to follow the updated direction. The clock and hunters keep moving. A new alarm, closed booth, room change or entry into cover ends the offer. Repeated tablet checks do not renew it.
 - MEASURED: on a managed T4 in scripted Quest 3 emulation (`8190787`, seed 1912), the Listener caught the guard at 12:36 AM. On X retry the guard stopped, let it pass and fixed the climate panel at 12:58. After watching Cameras 2 and 3 past the old eight-second cutoff, the guard lowered the tablet at 1:05. “Turn left” changed to “Straight ahead”, then to the grip instruction. The guard slid into the [spray booth](../FLOWS.md#distract-the-listener-in-the-workshop) by 1:13.
@@ -223,7 +229,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: follow the [last turn from the tap to the middle stall](../FLOWS.md#find-cover-on-the-run) using only the directions a player sees, not the recorded steps. Make it clear how to get away from the basin after the wrist turn, reach the stall with the light off and check the three repairs from cover. [Build order](08-BUILD-ORDER.md).
+Next: make the [first headset launch](../src/xr/HOW-TO-PLAY-IN-VR.md#open-the-game-on-the-headset) easier when the private preview opens inside another page. If that page cannot enter VR, give the player a way to open the game in its own tab without exposing a private address. Keep desktop play available. Check that declining VR leaves the clock stopped and a fresh trigger starts the night in Security. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
