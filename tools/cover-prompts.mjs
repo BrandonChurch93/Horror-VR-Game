@@ -24,6 +24,7 @@ const tent = body.hides.find(h => h.code === 'H12');
 const shrine = body.hides.find(h => h.code === 'H18');
 const rail = body.hides.find(h => h.code === 'H21');
 const van = body.hides.find(h => h.code === 'H2');
+const stall = body.hides.find(h => h.code === 'H23');
 const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wish: false });
 const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
 const wired = sim.openNight(structuredClone(rules), null, 7, { tell: true, wish: false });
@@ -74,6 +75,59 @@ function followSentry(W, key) {
   const grip = way.edgeOf(sentry, 'in').rest;
   way.step(b, { left: { grip } }, { grab: false });
   assert.equal(coverPrompt(W, edge, sentry, false, true), W.use + ': pull to hide (Sentry box)');
+}
+// Turn from the tap with the torch off. Only steering words can drive
+// the sticks. The bar position checks the answer, never the next input.
+function followStall(W, key, crouch, degrees) {
+  const n = { ...night, jobs: [{ code: 'J12', brokeAt: 21, fixedAt: 30 }], t: 31.25 };
+  const directions = makeDirections(nav, sim, body);
+  const b = body.state, turns = [];
+  const walk = (steps, input = {}) => {
+    for (let i = 0; i < steps; i++) {
+      way.step(b, null, { grab: false });
+      body.step({ ...blank, flashlight: false, crouch, ...input }, n);
+      n.t += BODY_DT;
+      directions(b, n);
+    }
+  };
+  const cue = () => dispatch({ night: n, cfg: rules }, b, directions(b, n), key);
+  body.start();
+  body.words(W, null, edge);
+  way.hide();
+  assert(body.put(37.895, 36.051, 37.895, 35.3));
+  walk(1);
+  let crossed = false;
+  for (let i = 0; !b.prompt && i < 30; i++) {
+    const [name, move] = (cue()?.text ?? '').split(DISPATCH_BREAK);
+    assert.equal(name, 'Cover: Middle stall');
+    if (turns.at(-1) !== move) turns.push(move);
+    if (b.focus?.o === stall) {
+      crossed = true;
+      assert.equal(coverPrompt(WORDS.keys, null, stall, false, false), 'E: hide in here (Middle stall)');
+    }
+    if (move === 'Straight ahead') walk(12, { move: [0, 1] });
+    else {
+      assert.match(move, /^(Turn back|Turn|Bear) (left|right)$/);
+      // A snap changes heading in one step. Centre before turning again.
+      const angle = degrees * Math.PI / 180;
+      walk(1, { turn: [move.endsWith('left') ? angle : -angle, 0] });
+      walk(19);
+    }
+  }
+  assert(crossed, 'no directions between desktop focus and VR reach');
+  if (degrees === 30) assert.deepEqual(turns, ['Turn back left', 'Turn left', 'Bear left', 'Straight ahead']);
+  const pull = W.grab + ': pull to hide (Middle stall)';
+  assert.equal(b.prompt, pull);
+  const grip = way.edgeOf(stall, 'in').rest;
+  assert(Math.hypot(b.x - grip[0], b.z - grip[2]) <= .65, 'stall pull out of reach');
+  assert.equal(cue(), null);
+  walk(12, { move: [0, -1] });
+  assert.equal(b.focus.o, stall);
+  assert.equal(b.prompt, '');
+  assert.match(cue().text, /^Cover: Middle stall/);
+  way.step(b, { left: { grip } }, { grab: false });
+  assert.equal(coverPrompt(W, edge, stall, false, false), pull);
+  assert.equal(coverPrompt(W, edge, stall, true, false), W.grab + ': push to get out');
 }
 function turnAtExit(W, edge) {
   body.start();
@@ -135,6 +189,9 @@ for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
   followSentry(W, light === 'right' ? 'X' : 'A');
+  for (const crouch of [true, false]) for (const degrees of [30, 45]) {
+    followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
+  }
   turnAtExit(W, edge);
   assert.equal(coverPrompt(W, edge, rail, false, false), W.grab + ': slide right to hide (Cloakroom rail)');
   assert.equal(coverPrompt(W, edge, rail, true, false), W.grab + ': slide ' + hand + ' to get out');
@@ -173,4 +230,4 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), idle);
   }
 }
-console.log('Cover prompts: keyboard, both hand settings, word-only run from the keypad, early reach, closed cover, slide directions and regrip in and out passed.');
+console.log('Cover prompts: keyboard, both hand settings, word-only routes from keypad and tap, crouch, backing away, early reach, closed cover, slides and regrip passed.');

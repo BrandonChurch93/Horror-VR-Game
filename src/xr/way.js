@@ -55,6 +55,7 @@ import ROOMS from '../../data/rooms.json';
 // night's own table, `hideOpen` (the session's night, read only), as the body reads it for the thing in front (body.js).
 
 const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x322f28, BLOCKED = 0xcd4435;
+const brassPull = code => code === 'H11' || code === 'H23';
 
 // (R354, room builder B with rooms-b-41; asked as R302) Where a room's record says what a hand takes at a spot, the edge stands
 // there and not at the stand-in place: a line `{ "code": "H22", "grip": [x, up, z] }` in the room's `own_things`
@@ -263,7 +264,7 @@ export function makeWay({ scene, game, lookOut }) {
     }
     if (!c || (b.phase !== 'free' && b.phase !== 'hidden')) return;
     shown = c;
-    const idle = c.code === 'H11' && c.mode === 'in' ? 0xffe6ad : GREY;
+    const idle = c.mode === 'in' && brassPull(c.code) ? 0xffe6ad : GREY;
     const color = !c.open ? BLOCKED : c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : idle;
     const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
@@ -335,9 +336,9 @@ export function makeWay({ scene, game, lookOut }) {
     if (c?.open && was && near && !c.held && !c.spent) return 'retry';
     // The floor marker can be in focus a full stride before the bar.
     // Leave the directions up until the guard or the actual glove arrives.
-    if (!inside && h.code === 'H11' && gb.state?.focus?.o === h && !(c && (near || c.held || c.spent))) {
+    if (!inside && brassPull(h.code) && gb.state?.focus?.o === h && !(c && (near || c.held || c.spent))) {
       const [x, , z] = c ? at(c) : edgeOf(h, mode).rest;
-      if (Math.hypot(gb.state.x - x, gb.state.z - z) > W.sentryPrompt) return 'approach';
+      if (Math.hypot(gb.state.x - x, gb.state.z - z) > W.pullPrompt) return 'approach';
     }
     const kind = kindOf(h);
     if (kind === 'shut') return inside ? 'push' : 'pull';

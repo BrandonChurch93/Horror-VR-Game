@@ -206,8 +206,8 @@ function handle(s, inside, y) {
   const sockets = finish(plate, name + ' sockets', null, true);
   const link = finish(stays, name + ' stays', null, true);
   const bar = finish(grip, name + ' grip', null, true);
-  if (s === watch && !inside) {
-    // Pale brass at the centre of the door, visible before the headset
+  if (!inside && (s === watch || s === stall)) {
+    // Pale brass on the outside of the door, visible before the headset
     // replaces the bar with its moving grip. The sockets stay on the leaf.
     place.mark = open => {
       bar.material.emissive.setHex(open ? 0x948465 : 0x130f09);

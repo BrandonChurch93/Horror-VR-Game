@@ -162,7 +162,11 @@ export function makeDirections(nav, sim, body) {
     const tx = exit?.door.x ?? job.x, tz = exit?.door.y ?? job.z;
     // Between the boilers the opening is narrower than a control panel's
     // turn-in distance. Line up with its centre before facing the grip.
-    const near = Math.hypot(tx - x, tz - z) < (exit ? 0.8 : job.code === 'H7' ? 0.22 : 0.45);
+    // In the open aisle from the tap, face the stall before crossing
+    // its floor marker. A late change of aim sends the guard right
+    // across the door and then left again to find the pull.
+    const turnIn = exit ? .8 : job.code === 'H7' ? .22 : job.code === 'H23' ? 1.25 : .45;
+    const near = Math.hypot(tx - x, tz - z) < turnIn;
     if (lane.walkable(x, z, tx, tz) || (near && body.walkable(x, z, tx, tz))) {
       // Aim through the threshold, not back at its centre as we cross.
       if (near && exit) {
@@ -244,6 +248,9 @@ export function makeDirections(nav, sim, body) {
       // notice can use this turn. Name the side on an oblique turn back.
       const side = angle < 0 ? 'left' : 'right';
       let hint = turn === 'Behind you' && Math.abs(compassTick(angle)) < 34 ? 'Turn back ' + side : turnText(turn);
+      // The clear crossing to the stall also works with 45° snap turns.
+      // Accept the closest heading instead of alternating left and right.
+      if (cover.code === 'H23' && !aim[2] && Math.abs(angle) <= Math.PI / 8) hint = 'Straight ahead';
       // There's no arrow to show a shallow diagonal here. At the keypad,
       // north looks right but runs into a suit of armour before the bend.
       if (turn === 'Ahead' && aim[2]) {
