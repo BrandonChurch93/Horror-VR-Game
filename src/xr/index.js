@@ -202,7 +202,7 @@ export function installXR(o) {
     if (keys) G.screens.vrTitle(keys);
     const t = G.screens.text();
     return { title: t.title ? t : null, keys,
-      words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, coverCue: t.coverCue, black: t.black, hidden: t.hidden };
+      words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, coverCue: t.coverCue, byDesk: t.byDesk, black: t.black, hidden: t.hidden };
   }
   function boards(w) {
     let screen = null, prompt = null;
@@ -482,7 +482,8 @@ export function installXR(o) {
       // keeps its own clearance even after the button has been released.
       const aisleView = aboutNow === 'H17' && !gb.state.tablet && !G.tablet.group.visible
         ? promptEyes(renderer.xr.getCamera().cameras) : null;
-      words.frame({ coverLine, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: textTop < 1.5 ? Math.tan(textTop) : null });
+      const deskView = w.byDesk ? promptEyes(renderer.xr.getCamera().cameras) : null;
+      words.frame({ coverLine, deskView, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: textTop < 1.5 ? Math.tan(textTop) : null });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }

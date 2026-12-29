@@ -256,8 +256,12 @@ export async function makeGame(o) {
     const clear = phase === 'night' && !saidNow && !tablet.group.visible &&
       clearForNotice(b, headYaw ?? v.yaw, drawn, teaching ? warning : null);
     const notice = !clear ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind);
+    // Keep the clock and alarm glass clear. A hand action, hunter warning,
+    // repair confirmation or a view through a locker has its own placement.
+    const byDesk = !!notice && !teaching && !notice.repair && b.phase === 'free' &&
+      route.room === 'office' && desk?.facing(b.x, b.z, headYaw ?? v.yaw);
     screens.prompt(promptShown);
-    screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice?.text || '', notice);
+    screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice?.text || '', notice, byDesk, v.pitch);
     shownOffer = promptShown !== '' ? b.offer : -1;                                            // R431: what this picture offers to pick up
     const covered = phase === 'night' && b.phase !== 'free';
     screens.hidden(covered ? (b.phase === 'hidden' ? 1 : 0.6) : 0, covered ? body.hides[b.hidden]?.kind : undefined,

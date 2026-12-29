@@ -7,6 +7,7 @@
 
 ## Read the shift desk
 - Turn right from the starting view. The clock below the window should show the same minute as the tablet, no alarms and 0/3 fixed. The front left plate names Tab on desktop, X with the right flashlight or A with the left. Nothing on the desk reveals a future alarm.
+- Look level, then at the clock and down at the chair. The directions should leave the alarm glass clear and stay in both eyes. Turn away from the desk and check that the ordinary low directions return.
 - Walk up to the chair. It should roll aside and swivel, not block the guard or leave a tray behind. Back away and let it settle. Sneaking past it should move it without the clatter. Run `node tools/office-chair.mjs` for the motion check.
 - On the default shift, wait for the Workshop alarm. The room and fault should replace NO ALARMS on the desk. Check the tablet, then lower it. HAZE should stay on the desk until the climate repair. On a retry, the desk should read midnight, 0/3 and LIVE, with the chair back at the desk.
 

@@ -459,6 +459,13 @@ export const XR = {
     // R727: metres below the normal anchor, for an initially outward entry
     // at the upright sarcophagus. Require the full plane in both eyes.
     aisle: { drop: 0.27, floor: 0.3, inside: 0.99 },
+    // Keep directions above the alarm glass. Looking steeply down at
+    // the chair switches to a second fixed position, beneath the desk.
+    deskLine: {
+      down: 32, back: 28, inside: 0.98, floor: 0.26, turnAway: 18, walkAway: 0.22,
+      approach: { far: 1.3, left: 0, up: 0.13, tilt: 6 },
+      working: { far: 0.56, left: 0, up: -1.28, tilt: -66 },
+    },
     // Clear the amber nameplate on approach and the switches when the
     // guard looks down. Separate pitches keep the text still near the cut.
     panelLine: {

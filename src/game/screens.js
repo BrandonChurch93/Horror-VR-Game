@@ -73,10 +73,11 @@ export function buildScreens(projectName, hideView, settings = null) {
   // place: it rides up on the tablet's top edge as the tablet comes up and comes down with it. Its words, its size and how long
   // it stays are untouched. A line that a hiding spot's black has placed (R234, below) stays where that put it.
   const OVER = 1;
-  let saidMid = null, tabletTop = null, saidIs = 'null 22', notice = null;
+  let saidMid = null, tabletTop = null, saidIs = 'null 22', notice = null, byDesk = false, deskHigh = false;
   const placeSaid = () => {
-    const home = saidMid === null && tabletTop !== null ? Math.max(22, +(100 - tabletTop + OVER).toFixed(2)) : 22, key = saidMid + ' ' + home;
-    if (key !== saidIs) { saidIs = key; lineAt(said, saidMid, home); }
+    const mid = saidMid ?? (deskHigh ? 14 : null);
+    const home = mid === null && tabletTop !== null ? Math.max(22, +(100 - tabletTop + OVER).toFixed(2)) : 22, key = mid + ' ' + home;
+    if (key !== saidIs) { saidIs = key; lineAt(said, mid, home); }
   };
   let linesAre = '';
   const lineAt = (e, mid, home) => { const s = e.style; if (mid === null) { s.top = 'auto'; s.bottom = home + '%'; s.transform = 'translateX(-50%)'; } else { s.top = mid + '%'; s.bottom = 'auto'; s.transform = 'translate(-50%,-50%)'; } };
@@ -240,7 +241,13 @@ export function buildScreens(projectName, hideView, settings = null) {
     pictured() { if (armed || !on || !up()) return; clear = covered() ? 0 : clear + 1; if (clear >= 2) armed = true; },
     get titleUp() { return title.style.display !== 'none'; },
     prompt(text) { show(prompt, text); },
-    say(text, info = null) { notice = text ? info : null; show(said, text); },
+    say(text, info = null, desk = false, pitch = 0) {
+      notice = text ? info : null;
+      byDesk = desk;
+      const high = desk && pitch > (deskHigh ? -0.7 : -0.6);
+      if (high !== deskHigh) { deskHigh = high; placeSaid(); }
+      show(said, text);
+    },
     clearOf(top) { const t = Number.isFinite(top) ? top : null; if (t !== tabletTop) { tabletTop = t; placeSaid(); } },
     black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k, kind, physical = false) { lines(k, hideLook(kind, physical)); hide.style.opacity = k; },
     words(text, k) { set(words, text); words.style.opacity = k; },
@@ -261,7 +268,7 @@ export function buildScreens(projectName, hideView, settings = null) {
         start: setFor ? play.textContent : startCue ?? (report ? input.next : input.start),
         retry: report ? (setFor ? retry.textContent : retryCue ?? input.retry) : '',
         help: report && input.settings ? [input.settings] : [objective, ...input.help], prompt: prompt.textContent, said: said.textContent,
-        repair: notice?.repair ?? null, coverCue: notice?.cover ?? null,
+        repair: notice?.repair ?? null, coverCue: notice?.cover ?? null, byDesk,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
         promptAt: span(prompt), saidAt: span(said), starts: { click: up && on && flat(), key: up && on && armed && flat() && vr !== 'failed' && !helpOpen && !setOpen }, settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };
     },

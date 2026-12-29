@@ -456,7 +456,7 @@ export function makeWords({ scene }) {
     }
     return true;
   }
-  function repairShelf(view, pitch, yaw, c) {
+  function panelShelf(view, pitch, yaw, c) {
     const n = W.prompt, h = view.head;
     const down = -THREE.MathUtils.radToDeg(pitch);
     const slot = down >= (shelf?.slot === c.working ? c.back : c.down) ? c.working : c.approach;
@@ -498,7 +498,7 @@ export function makeWords({ scene }) {
 
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, pitch = 0, sill = null, coverLine = false }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, deskView = null, pitch = 0, sill = null, coverLine = false }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -532,7 +532,8 @@ export function makeWords({ scene }) {
     }
     if (!hadPrompt) shelf = null;
     if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleLow = null;
-    if (!shell && small.mesh.visible && repairView) shelf = repairShelf(repairView, pitch, yaw, repairLines[about] ?? W.panelLine);
+    if (!shell && small.mesh.visible && deskView) shelf = panelShelf(deskView, pitch, yaw, W.deskLine);
+    else if (!shell && small.mesh.visible && repairView) shelf = panelShelf(repairView, pitch, yaw, repairLines[about] ?? W.panelLine);
     else if (!shell && small.mesh.visible && aisle && !dockIs && about === 'H17') shelf = aisleShelf(small, aisle, pitch);
     else shelf = null;
     if (!shell && small.mesh.visible && (dockIs || shelf)) {

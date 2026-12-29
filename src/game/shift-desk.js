@@ -8,7 +8,18 @@ import { hardware } from './repair-hardware.js';
 // the guard can read the clock without losing the view into the Lobby.
 const width = 2040, split = 148, height = 328;
 const gold = '#d69d53', bronze = '#845432', black = '#151c20', mint = '#82d6b0', amber = '#ffae50';
-const tilt = -0.19, centre = 23, glassZ = 35.54, glassY = 0.875;
+const tilt = -0.19, centre = 23, glassZ = 35.54, glassY = 0.875, glassWidth = 3.08;
+// Allow for the width of the directions as well as the sightline itself.
+// The starting view faces the court, not the desk. Don't move that cue.
+function facing(x, z, yaw) {
+  const ahead = z - glassZ;
+  if (ahead <= 0 || Math.cos(yaw) <= 0) return false;
+  const look = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+  const margin = Math.atan2(0.45, 1.2);
+  return look >= Math.atan2(x - centre - glassWidth / 2, ahead) - margin &&
+    look <= Math.atan2(x - centre + glassWidth / 2, ahead) + margin;
+}
+
 function face(w, h, y, z, angle, top, bottom) {
   const plane = new THREE.PlaneGeometry(w, h).rotateX(angle).translate(centre, y, z);
   const { uv } = plane.attributes;
@@ -142,7 +153,7 @@ export function buildShiftDesk(panel, rules) {
   map.anisotropy = 4;
   // Both displays reuse the office's one unlit draw, so the room, wall
   // and locker still occlude it. Never render an extra camera per eye.
-  const top = face(3.08, 0.213, glassY, glassZ, tilt, 0, split);
+  const top = face(glassWidth, 0.213, glassY, glassZ, tilt, 0, split);
   const front = face(3.4, 0.3, 0.5625, 36, 0, split, height);
   panel.geometry.dispose();
   panel.geometry = mergeGeometries([top, front]);
@@ -169,5 +180,5 @@ export function buildShiftDesk(panel, rules) {
     paint(g, last);
     map.needsUpdate = true;
   }
-  return { show, words: () => last && { ...last } };
+  return { show, facing, words: () => last && { ...last } };
 }
