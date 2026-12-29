@@ -226,23 +226,26 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   root.rotation.y = box ? 0 : Math.PI;
   group.add(root);
   if (s !== locker) lining(root, s, oak);
-  const leaves = s === locker ? lockerFront(root) : sides.map(side => makeLeaf(root, s, side, oak));
+  const bank = s === locker ? lockerFront(root) : null;
+  const leaves = bank?.leaves ?? sides.map(side => makeLeaf(root, s, side, oak));
   const leaf = side => leaves[side > 0 ? 1 : 0];
   const pull = handle(s, false, box ? 1.05 : s === locker ? 1.02 : 1.015), push = handle(s, true, h.eye - 0.30);
   const local = new THREE.Vector3(), badge = new THREE.Vector3();
   let opening = 0, last = 'free', held = 0;
   let outer = box ? 1 : -1, inner = 1;
-  function set(k, outsideContact = null, insideContact = null) {
+  function set(k, outsideContact = null, insideContact = null, impact = 0) {
     opening = k;
-    leaves[0].rotation.y = -k * full;
-    leaves[1].rotation.y = k * full;
+    const angle = k * full + (bank?.fold(impact) ?? 0);
+    leaves[0].rotation.y = -angle;
+    leaves[1].rotation.y = angle;
     pull(leaf(outer), outer, k, outsideContact);
     push(leaf(inner), inner, k, insideContact);
   }
   function show(b, elapsed = 0, caught = false) {
-    const phase = b?.hidden === h.i ? b.phase : 'free';
+    const phase = b?.hidden !== h.i || b.phase === 'free' ? 'free' : caught ? 'caught' : b.phase;
     if (phase !== last) { held = opening; last = phase; }
     if (phase === 'free') set(0);
+    else if (caught && bank) set(held + (1 - held) * smooth(elapsed / 0.12), null, null, smooth(elapsed / 0.17));
     else if (caught) set(1);
     else if (phase === 'hidden') set(held * (1 - smooth(elapsed / 0.32)));
     else set(held + (1 - held) * smooth(elapsed / 0.19));

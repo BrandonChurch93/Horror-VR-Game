@@ -79,25 +79,37 @@ function cabinet(root) {
   for (const side of sides) {
     p.box(seam, side * 0.892, 0.955, 0, 0.012, 1.89, 0.68);
     for (const at of [0.338, 0.814]) p.box(enamel, side * at, 0.96, -0.314, 0.024, 1.73, 0.03);
-    // Notch the two inner uprights between the push channel and the
-    // bottom blade. This is where the low head crosses the desk aisle.
-    for (const [at, a, b] of [[0.298, 0.1, 1.397], [0.298, 1.503, 1.84], [0.887, 0.1, 1.84]]) {
-      p.box(seam, side * at, (a + b) / 2, depth - 0.012, 0.018, b - a, 0.029);
-      p.box(edge, side * at, (a + b) / 2, depth + 0.004, 0.006, b - a, 0.006);
-    }
-    const x = side * 0.594, z = depth - 0.018;
-    p.box(enamel, x, 0.727, z, 0.571, 1.245, 0.028);
-    p.box(seam, x, 0.748, z + 0.014, 0.5, 1.126, 0.006);
-    p.box(enamel, x, 0.748, z + 0.019, 0.486, 1.107, 0.008);
-    vents(p, x, z + 0.024, 0.378);
-    grille(p, x, z + 0.016, 0.574);
-    // Inactive bays have a key escutcheon instead of a usable pull.
-    p.box(locker.patina, x - 0.167, 1.018, z + 0.025, 0.081, 0.124, 0.008);
-    p.barrel(metal, x - 0.167, 1.018, z + 0.036, 0.027, 0.019);
-    p.box(seam, x - 0.167, 1.018, z + 0.047, 0.005, 0.024, 0.004);
-    for (const y of [0.117, 1.864]) for (const dx of [-0.25, 0.25]) rivet(p, x + dx, y, z + 0.018);
   }
-  finish(p, 'Office locker · fixed bays and lining');
+  finish(p, 'Office locker · lining');
+}
+
+// A hit from the aisle breaks the side catches. Both flanks fold in,
+// taking the two centre hinges with them. A normal pull moves only the
+// small leaves. Keep the hardware in cabinet coordinates at rest.
+function flank(root, side) {
+  const pin = new THREE.Group(), bay = new THREE.Group();
+  pin.position.set(side * 0.887, 0, depth);
+  bay.position.copy(pin.position).negate();
+  root.add(pin);
+  pin.add(bay);
+  const p = hardware(bay), x = side * 0.594, z = depth - 0.018;
+  // Notch the two inner uprights at the low sightline to the desk.
+  for (const [at, a, b] of [[0.298, 0.1, 1.397], [0.298, 1.503, 1.84], [0.887, 0.1, 1.84]]) {
+    p.box(seam, side * at, (a + b) / 2, depth - 0.012, 0.018, b - a, 0.029);
+    p.box(edge, side * at, (a + b) / 2, depth + 0.004, 0.006, b - a, 0.006);
+  }
+  p.box(enamel, x, 0.727, z, 0.571, 1.245, 0.028);
+  p.box(seam, x, 0.748, z + 0.014, 0.5, 1.126, 0.006);
+  p.box(enamel, x, 0.748, z + 0.019, 0.486, 1.107, 0.008);
+  vents(p, x, z + 0.024, 0.378);
+  grille(p, x, z + 0.016, 0.574);
+  // Inactive bays have a key escutcheon instead of a usable pull.
+  p.box(locker.patina, x - 0.167, 1.018, z + 0.025, 0.081, 0.124, 0.008);
+  p.barrel(metal, x - 0.167, 1.018, z + 0.036, 0.027, 0.019);
+  p.box(seam, x - 0.167, 1.018, z + 0.047, 0.005, 0.024, 0.004);
+  for (const y of [0.117, 1.864]) for (const dx of [-0.25, 0.25]) rivet(p, x + dx, y, z + 0.018);
+  finish(p, 'Office locker · side panel');
+  return { pin, door: leaf(bay, side) };
 }
 
 function leaf(root, side) {
@@ -139,5 +151,12 @@ function leaf(root, side) {
 
 export function lockerFront(root) {
   cabinet(root);
-  return sides.map(side => leaf(root, side));
+  const bays = sides.map(side => flank(root, side));
+  function fold(k) {
+    const angle = k * Math.PI * 0.30;
+    bays[0].pin.rotation.y = angle;
+    bays[1].pin.rotation.y = -angle;
+    return angle; // counter-rotate the leaves to keep pointing out
+  }
+  return { leaves: bays.map(b => b.door), fold };
 }

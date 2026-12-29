@@ -89,7 +89,27 @@ for (const [code, removed] of [['H11', 4], ['H22', 977], ['H23', 38]]) {
     assert(!blocked(1.13), code + ': blocked in transit');
     door.show(null);
   }
-  door.show({ phase: 'hidden', hidden: h.i }, 1, true);
+  const hidden = { phase: 'hidden', hidden: h.i };
+  if (code === 'H22') {
+    // The Listener reaches the locker low, roughly 40° off centre.
+    // Simply opening the two centre leaves leaves a hinge across its face.
+    const sight = solid => {
+      room.updateMatrixWorld(true);
+      for (const dx of [-0.032, 0.032]) for (const side of [-1, 1]) {
+        const eye = new Vector3(h.x + dx, h.eye, h.z);
+        const ray = new Raycaster(eye, new Vector3(side * 0.84, -1, out).normalize(), 0, 1.1);
+        assert.equal(ray.intersectObjects([shell, group], true).length > 0, solid,
+          solid ? 'side panel did not reset' : 'locker across the Listener during its lunge');
+      }
+    };
+    door.show(hidden, 0, true);
+    sight(true);
+    door.show(hidden, 8 / 60, true);
+    sight(false);
+    door.show(null);
+    sight(true);
+  }
+  door.show(hidden, 1, true);
   assert(!blocked(1.13), code + ': catch behind the door');
   door.show(null);
   assert(blocked(1.13));

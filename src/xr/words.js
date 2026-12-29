@@ -249,13 +249,13 @@ export function makeWords({ scene }) {
   let wide = null;
   const wideBoard = () => (wide ??= makeBoard(scene, { width: W.long.width, height: W.long.height, name: 'xr words long', px: 2048 }));
   const state = { screen: null, prompt: null, screenLines: [], promptLines: [] };   // what is up now, for the check
-  let asideM = 0, asideTurn = null; // signed offset on the front wall and the angles over which it eases out
+  let asideM = 0, asideTurn = null, peekSlope = 0;
   let dockIs = null;    // (R639) the game's tablet for the prompt, as index.js finds it in this picture: { slab: its eight corners, head: the middle of the eyes (both in the world), whole(points, lim) }, or null
   const dockAt = (d) => { dockIs = W.dock && d ? d : null; };
   // (R647) lift: the timed line the prompt's board is lifted for, or null. index.js gives that line's own end (the body's saidUntil) while it stands alone, else null, and whether the game's tablet is drawn. It is taken only in the picture the line comes up in, with the tablet drawn, and kept while the same line stands alone: a line that begins anew (another end) and one that had company in between are not lifted
   let lift = null, lone = false;
   const liftAt = (key, tablet) => { if (key === null || W.lifted == null) { lift = null; lone = false; } else { if (!lone) lift = tablet ? key : null; else if (lift !== key) lift = null; lone = true; } };
-  const aside = (m, turn = null) => { asideM = m; asideTurn = turn; };
+  const aside = (m, turn = null, slope = 0) => { asideM = m; asideTurn = turn; peekSlope = slope; };
 
   function put(board, n, head, yaw) {
     // in front of the head, level, facing it
@@ -328,10 +328,14 @@ export function makeWords({ scene }) {
       }
       wide = high * strip.aspect;
     }
-    const v = w.k === 0 ? -(lip + high / 2) : n.up * s;
+    let v = w.k === 0 ? -(lip + high / 2) : n.up * s;
     const c0 = Math.min(w.ends[1] - wide / 2, Math.max(w.ends[0] + wide / 2, w.u ?? 0));  // under the middle of the view, as far as the wall goes
     const T = asideTurn, t = w.k === 0 && asideM && T ? Math.min(1, Math.max(0, (T[1] - Math.abs(turnOf(yaw - w.a)) * 180 / Math.PI) / (T[1] - T[0]))) : 0;
-    const c = c0 + t * t * (3 - 2 * t) * ((asideM > 0 ? Math.max(c0, asideM) : Math.min(c0, asideM)) - c0);
+    const front = t * t * (3 - 2 * t);
+    const c = c0 + front * ((asideM > 0 ? Math.max(c0, asideM) : Math.min(c0, asideM)) - c0);
+    // At a diagonal the same height would climb over the opening.
+    // Ease down by the slant range, then back beside the push grip.
+    if (peekSlope && w.k !== 2) v -= (1 - front) * Math.max(0, peekSlope * Math.hypot(w.dist, c) + v);
     board.mesh.position.set(sh.place[0] + w.fx * w.dist + w.rx * c, sh.place[1] + v, sh.place[2] + w.fz * w.dist + w.rz * c);
     board.mesh.rotation.set(0, w.a, 0);
     board.mesh.scale.set(strip ? wide / n.width : s, strip ? high / n.height : s, 1);

@@ -865,7 +865,9 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     const b = body.state, lit = [];
     const coverTime = body.hideTime + (alpha ?? 0) * BODY_DT, interrupted = night.done && night.result?.reason === 'caught';
     tree?.show(b, coverTime, interrupted);
-    for (const door of coverDoors.values()) door.show(b, coverTime, interrupted);
+    // The guard's hiding timer stops at contact. The scene's catch
+    // clock keeps running until the report, even when no hand is tracked.
+    for (const door of coverDoors.values()) door.show(b, interrupted ? t - night.t : coverTime, interrupted);
     for (const r of map.rooms) if (night.roomLitEff(R[r.id])) for (const p of lampSpots[r.id]) lit.push([Math.hypot(p[0] - b.x, p[2] - b.z), p]);
     lit.sort((a, c) => a[0] - c[0]);
     pool.forEach((p, i) => { if (i < lit.length) { const q = lit[i][1]; p.position.set(q[0], q[1], q[2]); p.intensity = st.lamp.candelaOf?.[q[4]] ?? st.lamp.candela; } else if (p.intensity) { p.intensity = 0; p.position.set(0, -50, 0); } });

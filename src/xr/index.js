@@ -435,7 +435,8 @@ export function installXR(o) {
       const clear = spot && XR.words.inSpot.clear[spot.code];
       if (clear && hide.state.on && !gb.state.tablet && way.atEdge(spot.code) && w.prompt && w.prompt === gb.state.prompt) {
         const [lx, lz] = way.edgeOf(spot, 'out').left2, angle = hide.state.look;
-        words.aside(-Math.sign(lx * Math.cos(angle) - lz * Math.sin(angle)) * clear.offset, clear.turn);
+        const slope = !G.tablet.group.visible && G.things.physicalCover(spot.i) ? clear.peekSlope : 0;
+        words.aside(-Math.sign(lx * Math.cos(angle) - lz * Math.sin(angle)) * clear.offset, clear.turn, slope);
       } else words.aside(0);
       // (R583) what the prompt is about, for words.sooner: a fault (R566), or the way into an open hiding spot, only from outside, the hand empty, no timed line, and while the line shown is the body's own
       // (R614) or one light switch, named in words.sooner by its room and its place in the map's list of switches (corridor#6): on the same terms as the open hiding spot
