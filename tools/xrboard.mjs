@@ -177,9 +177,9 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const { w } = make();
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
   const m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
-  const view = (head, yaw, pitch, text, raised) => {
+  const view = (head, yaw, pitch, text, raised, switchLine = false) => {
     const lines = text.split('|').map(text => ({ text, size: 0.28 }));
-    w.frame({ head, yaw, pitch, prompt: { lines, raised }, lens: promptLens(eyes, pitch, raised, false) });
+    w.frame({ head, yaw, pitch, switchLine, prompt: { lines, raised }, lens: promptLens(eyes, pitch, raised, false) });
     const pts = [];
     for (const [i, eye] of eyes.entries()) {
       eye.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -208,6 +208,12 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     'a standing throw clears the hand after a crouched pickup', JSON.stringify([lift, chest, stand]));
   const normal = view([38.2, 1.62, 7.7], -Math.PI/2, 0, route, false);
   say(normal.inside && normal.y === 1.62 + XR.words.prompt.up, 'letting go restores the low directions', normal.y);
+  // The route from the sheeted trolley curves past the switch at the
+  // Workshop door. The guard turns 30 degrees and steps diagonally.
+  const atDoor = (x, z, deg) => view([x, 1.62, z], THREE.MathUtils.degToRad(deg), 0, 'Left trigger: light on', false, true);
+  const lights = [atDoor(35.687, 10.256, -50), atDoor(35.8, 10.05, -10), atDoor(35.981, 9.744, -40)];
+  say(lights.every(p => p.inside && p.y === normal.y),
+    'both eyes keep the trigger name on the turn through the Workshop door', JSON.stringify(lights));
 }
 const failed = lines.filter((l) => !l.pass).length;
 out.failed = failed;

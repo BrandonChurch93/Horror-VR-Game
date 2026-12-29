@@ -203,7 +203,8 @@ function transport(manifest, rate) {
       coordinates:'Metres, +x east, +z south. Camera indices start at 0.', player:n?.player,
       restrooms:n?.player?.room === 'rest' ? g.things().restrooms : undefined,
       workshop:shop ? { trolley:shop.toolTrolley, tins:shop.makers.find(m => m.code === 'N7') } : undefined,
-      corridor:passage ? { cart:passage.cleaningCart, sprays:passage.makers.find(m => m.code === 'N12'), cupboard:passage.coverDoors.H8 } : undefined,
+      corridor:passage ? { cart:passage.cleaningCart, sprays:passage.makers.find(m => m.code === 'N12'), cupboard:passage.coverDoors.H8,
+        chairs:passage.stackedChairs, trolley:passage.sheetedTrolley } : undefined,
       prompt:screen?.prompt, said:screen?.said, route:screen?.route, desk:screen?.desk,
       tabletWords:screen?.tablet ? screen.tabletWords : null, faults:n?.faults, result:n?.result });
   };

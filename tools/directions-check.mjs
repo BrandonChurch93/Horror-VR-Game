@@ -228,6 +228,27 @@ assert.equal(route().bearing, undefined);
     assert.equal(turn(pursuit, { ...along, prompt: 'Slide to hide', offer: -1 }, 70, vr), null);
     assert.equal(turn(pursuit, along, 70.25, vr), null);
     assert.match(makeFirstWarning(arch)(chase, { ...approach, yaw: Math.PI }, 67, vr).text, /ease back|Z \+ S/);
+    const trolley = floor.hides.find(h => h.code === 'H9');
+    const stack = { ...b, x: 25.8, z: 11.27, yaw: 0, pace: 'still' };
+    const crash = [...chase, { what: 'knocked', thing: 'N13', kind: 'clatter' }];
+    const away = makeFirstWarning(arch, trolley);
+    assert.match(away(crash, stack, 55.25, vr).text, /heard you.*Run right to the trolley/);
+    const east = { ...stack, x: 27.13, yaw: -Math.PI / 2, pace: 'run' };
+    const hurry = away(pursuit, east, 55.75, vr);
+    assert.match(hurry.text, /Run to the striped trolley.*Sneak the last few steps/);
+    assert(!clearForNotice(east, east.yaw, [{ awake: true, x: 30, z: 11.4 }], hurry));
+    const stop = away(pursuit, { ...east, x: 30.13 }, 56.5, vr);
+    assert.match(stop.text, vr ? /Sneak.*half tilt/ : /Sneak.*hold Z/);
+    assert.equal(away(pursuit, { ...east, x: 32.29, prompt: 'Squeeze to hide' }, 58.25, vr), null);
+    assert.equal(away(pursuit, east, 58.5, vr), null);
+    assert.match(makeFirstWarning(arch, trolley)(crash, { ...stack, yaw: Math.PI }, 55, vr).text, /Run left/);
+    assert.match(makeFirstWarning(arch, trolley)(crash, { ...stack, yaw: Math.PI / 2 }, 55, vr).text, /Turn back/);
+    assert.doesNotMatch(makeFirstWarning(arch)(crash, stack, 55, vr).text, /trolley/);
+    const other = makeFirstWarning(arch, trolley);
+    assert.doesNotMatch(other(chase, stack, 40, vr).text, /trolley/);
+    other([music()], stack, 45, vr);
+    assert.match(other(crash, stack, 55.25, vr).text, /Run right to the trolley/);
+    assert.equal(other(pursuit, { ...east, tablet: true }, 56, vr), null);
     const fresh = makeFirstWarning();
     for (const block of [{ tablet: true }, { phase: 'hidden' }, { phase: 'entering' },
       { prompt: 'Grip the handle' }, { steps: 19, saidUntil: 20 }]) {

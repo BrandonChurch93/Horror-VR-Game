@@ -75,6 +75,7 @@
 ## Escape past the stacked chairs
 - Start: head east from the cleaning cart along the Service corridor. Look for three chairs strapped together under a yellow warning tag. Follow the compass past them or ease against the stack at half stick tilt (Z on desktop). They should stay upright. The tag is a warning, not a pickup.
 - With the Listener nearby, walk into the stack. It should slide, tip, bounce twice and stay down with one crash. Waiting there can get you caught. Retry the same night: the stack should be upright again.
+- If the crash starts a Listener hunt and the trolley is open, look for the turn toward the trolley, then the reminder to sneak. The turn follows your heading. No trolley advice should appear on a night when it is closed, while reading the tablet or over the grip prompt.
 - Run east as soon as the stack goes over. Before you reach the striped trolley, centre the stick and sneak the last few steps. Check that the plate says HIDE, not CLOSED. Face the sheet, look down and squeeze the low handle with your free hand (E on desktop). No pull needed.
 - Release the grip. Look back along the corridor under the raised hem. Both eyes should see the aisle. Once the search passes, check the tablet, lower it and squeeze the rail inside to leave (E again). The sheet should drop behind you and the compass should lead to the next repair.
 - Run `node tools/stacked-chairs.mjs` for the fall, reset, sheet, sightlines and both grip settings. Run `node tools/directions-check.mjs` for the route past both corridor hazards.

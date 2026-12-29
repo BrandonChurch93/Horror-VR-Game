@@ -214,9 +214,29 @@ const FIRST_WARNING = {
   statue: ['Light stops the Statue', 'Hold your beam on it'],
 };
 
-export function makeFirstWarning(arch) {
+// The trolley is east of the chairs on a straight corridor. A guard
+// facing the stack needs to turn right; one coming back from the
+// Workshop needs to turn around. Never point at a boarded-up trolley.
+function trolleyEscape(b, trolley, headset) {
+  const remaining = trolley.ex - b.x;
+  if (remaining < 0 || Math.abs(b.z - trolley.ez) > 1.4) return null;
+  const east = -Math.sin(b.yaw);
+  let lines;
+  if (remaining <= 3) {
+    lines = ['Sneak up to the trolley', headset ? 'Center stick, then half tilt' : 'Release Shift and hold Z'];
+  } else if (east > .7) {
+    lines = ['Run to the striped trolley', 'Sneak the last few steps'];
+  } else {
+    const turn = east < -.7 ? 'Turn back for the trolley'
+      : Math.cos(b.yaw) > 0 ? 'Run right to the trolley' : 'Run left to the trolley';
+    lines = ['The Listener heard you', turn];
+  }
+  return { text: lines.join(DISPATCH_BREAK), hunter: true };
+}
+
+export function makeFirstWarning(arch, trolley) {
   const shown = new Set();
-  let current = '', until = -1, waited = false, runner = false;
+  let current = '', until = -1, waited = false, runner = false, chairs = false;
   return (sounds, b, now, headset) => {
     const tracks = sounds.find(s => s.what === 'music')?.near ?? [];
     const hunted = sounds.some(s => s.what === 'heartbeat' && s.hunted);
@@ -244,10 +264,14 @@ export function makeFirstWarning(arch) {
     let who = sting ?? track;
     if (sting === 'listener' || (current === 'heard' && (!who || who === 'listener'))) who = 'heard';
     else if (hunted && !sting && (who === 'listener' || who !== current)) who = '';
-    if (who !== current) {
+    // The chair crash only happens once per shift. It still needs its
+    // own escape direction after an earlier, unrelated Listener chase.
+    const crash = trolley && sting === 'listener' && sounds.some(s => s.what === 'knocked' && s.thing === 'N13');
+    if (who !== current || crash) {
       current = ''; waited = false;
-      if (!who || shown.has(who) || (who === 'listener' && b.pace === 'still')) return null;
+      if (!who || (shown.has(who) && !crash) || (who === 'listener' && b.pace === 'still')) return null;
       if (who === 'heard') shown.add('listener');
+      chairs = crash;
       // Only suggest the left turn when actually facing into the Great
       // Hall from the Lobby. Don't send a returning guard the wrong way.
       runner = who === 'heard' && arch && Math.abs(b.x - arch.x) <= arch.w / 2 &&
@@ -257,6 +281,7 @@ export function makeFirstWarning(arch) {
     if (!current) return null;
     if (current === 'listener' || current === 'heard') waited = b.pace === 'still';
     if (now >= until) return waited ? { waiting: true } : null;
+    if (chairs) return trolleyEscape(b, trolley, headset);
     if (runner) {
       if (b.prompt || b.z < HALL_RUNNER.north || b.z > arch.y + 1.5 || b.x > arch.x + arch.w / 2 || Math.cos(b.yaw) < -0.5) return null;
       const turned = b.x <= HALL_RUNNER.east || Math.sin(b.yaw) > 0.8;
