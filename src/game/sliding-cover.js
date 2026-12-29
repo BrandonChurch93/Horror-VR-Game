@@ -1,7 +1,7 @@
 import { MathUtils } from 'three';
 
-// Both the red velvet and the spray strips have two morph targets:
-// drawn aside for passage, and hanging back with an opening to look out.
+// The velvet, spray strips and dust sheet each have two morph targets:
+// drawn away for passage, and hanging back with an opening to look out.
 // A hand drives the slide up to the single use accepted by the night.
 // The same animation carries a keyboard or trigger-only player through.
 export function slidingCover(h, weights) {

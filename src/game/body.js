@@ -391,9 +391,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // it. Don't retrigger at the empty footprint after the cooldown.
     if (pressed && want !== 'sneak' && !acc.bumps.includes(pressed.i)) acc.bumps.push(pressed.i);
     if (s.pace === 'walk' || s.pace === 'run') for (const m of makers) {
-      // The guide rack, pedal bin and both carts stay down. Don't
+      // The rack, bin, stacked chairs and both carts stay down. Don't
       // send the Listener back to an empty patch after the cooldown.
-      if ((m === guides || m === sprays || m.code === 'N33' || m === tools) && night.nmDone[m.i]) continue;
+      if ((m === guides || m === sprays || m.code === 'N13' || m.code === 'N33' || m === tools) && night.nmDone[m.i]) continue;
       if (m.kind === 'lure' || m.moved || m.broken || night.nmDone[m.i] > night.t || acc.bumps.includes(m.i)) continue;
       if (Math.hypot(m.x - s.x, m.z - s.z) <= m.knock) { acc.bumps.push(m.i); if (m.kind === 'shatter') m.broken = true; }
     }

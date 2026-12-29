@@ -18,9 +18,9 @@ const { jobs } = floor;
 const directions = makeDirections(nav, sim, floor);
 const restrooms = floor.makers.filter(m => m.code === 'N32' || m.code === 'N33');
 const workshop = floor.makers.filter(m => m.code === 'N6' || m.code === 'N7');
-const cart = floor.makers.find(m => m.code === 'N12');
-const hazards = [...restrooms, ...workshop, cart];
-assert.equal(hazards.length, 5);
+const corridor = floor.makers.filter(m => m.code === 'N12' || m.code === 'N13');
+const hazards = [...restrooms, ...workshop, ...corridor];
+assert.equal(hazards.length, 6);
 function clearOfNoise(x, z) {
   for (const m of hazards) {
     assert(Math.hypot(x - m.x, z - m.z) > m.knock + nav.res, 'directions brush ' + m.name);
@@ -331,17 +331,17 @@ function follow(job, x, z, source, stride = 0.08, checkStep) {
 }
 follow(jobs[5], 40.2, 1, 'Workshop climate panel');
 
-// Run the rounded compass past the cart in both directions, including
-// leaving the cleaner's cupboard and turning east toward the Workshop.
+// Run the rounded compass past both hazards from each hiding place.
 const cleaner = floor.hides.find(h => h.code === 'H8');
-for (const [job, x, z] of [[jobs[5], 24, 11.4], [jobs[2], cleaner.ex, cleaner.ez]]) {
+const sheet = floor.hides.find(h => h.code === 'H9');
+for (const [job, from] of [[jobs[5], sheet], [jobs[2], cleaner]]) {
   night.jobs = [{ code: job.code, fixedAt: -1 }];
-  let crossed = false;
-  follow(job, x, z, 'Service corridor', rules.player.run * 4 * BODY_DT, (px, pz) => {
+  const passed = new Set();
+  follow(job, from.ex, from.ez, from.name, rules.player.run * 4 * BODY_DT, (px, pz) => {
     clearOfNoise(px, pz);
-    if (Math.abs(px - cart.x) < .2 && pz < 13) crossed = true;
+    for (const m of corridor) if (Math.abs(px - m.x) < .2 && pz < 13) passed.add(m.code);
   });
-  assert(crossed, 'missed the cleaning cart aisle');
+  assert.equal(passed.size, corridor.length, 'missed a corridor hazard from ' + from.name);
 }
 
 // A sprint from the sentry box used to follow the arrow straight into

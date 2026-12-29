@@ -72,6 +72,13 @@
 - Find HIDE on the cleaner’s cupboard. Pull the front handle toward you. A short pull should swing shut when you let go. Finish the pull and release. Check the west end through the side slats, turn to check the doorway and look back toward the cart. Raise the tablet to read the repair, then lower it. Push the inside bar away to return to the aisle. On desktop press E to enter and E again to leave.
 - Run `node tools/cleaning-cart.mjs` for the tip, pickup, drop, throw, pursuit and retry. Run `node tools/cover-doors.mjs` for the moving door, both grips and the view out, and `node tools/directions-check.mjs` for the routes around the cart.
 
+## Escape past the stacked chairs
+- Start: head east from the cleaning cart along the Service corridor. Look for three chairs strapped together under a yellow warning tag. Follow the compass past them or ease against the stack at half stick tilt (Z on desktop). They should stay upright. The tag is a warning, not a pickup.
+- With the Listener nearby, walk into the stack. It should slide, tip, bounce twice and stay down with one crash. Waiting there can get you caught. Retry the same night: the stack should be upright again.
+- Run east as soon as the stack goes over. Before you reach the striped trolley, centre the stick and sneak the last few steps. Check that the plate says HIDE, not CLOSED. Face the sheet, look down and squeeze the low handle with your free hand (E on desktop). No pull needed.
+- Release the grip. Look back along the corridor under the raised hem. Both eyes should see the aisle. Once the search passes, check the tablet, lower it and squeeze the rail inside to leave (E again). The sheet should drop behind you and the compass should lead to the next repair.
+- Run `node tools/stacked-chairs.mjs` for the fall, reset, sheet, sightlines and both grip settings. Run `node tools/directions-check.mjs` for the route past both corridor hazards.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.

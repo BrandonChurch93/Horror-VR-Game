@@ -26,8 +26,8 @@ export async function prepare(){
   const hands=await gloves(); // also enables the game's JSON imports in Node
   const api=Object.assign({},...await Promise.all(['world/props','world/copies','world/rooms',
     'game/things','creatures/standins','xr/way','xr/hide','xr/fix','xr/hands'].map(p=>import('../../src/'+p+'.js'))));
-  const {cart_fallen,torch,clatter}=json('data/props.json'),{corridor}=json('data/rooms.json');
-  const base='https://fixture.invalid/',assets=[corridor,cart_fallen,torch,clatter];
+  const {cart_fallen,chairs_fallen,torch,clatter}=json('data/props.json'),{corridor}=json('data/rooms.json');
+  const base='https://fixture.invalid/',assets=[corridor,cart_fallen,chairs_fallen,torch,clatter];
   const files=new Map(assets.map(p=>[base+p.file,p]));
   const {fetch,ProgressEvent}=globalThis,proto=T.TextureLoader.prototype,load=proto.loadAsync;
   try{
@@ -39,7 +39,7 @@ export async function prepare(){
     globalThis.ProgressEvent??=class{constructor(type,p){Object.assign(this,p);}};
     proto.loadAsync=async()=>new T.Texture();
     const room=await api.loadRooms({corridor},base,{plain:true,baked:false});
-    const props=await api.loadProps({cart_fallen,torch,clatter},base);
+    const props=await api.loadProps({cart_fallen,chairs_fallen,torch,clatter},base);
     eq(files.size,0);eq(props.standIns,[]);
     const up=room.group.getObjectByProperty('name','corridor_cart__metal');
     const down=api.propBody('cart_fallen@N12');

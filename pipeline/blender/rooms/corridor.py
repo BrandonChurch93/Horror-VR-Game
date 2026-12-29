@@ -54,7 +54,8 @@ SHAPES = ('trolley', 'cart', 'chairs')
 # cleaning cart is the noise maker N12, the stacked chairs are N13 and the trolley is the hiding spot H9. It goes
 # into the room's record (`own_things`) for the night's rules to read, each code as a record with that code (the
 # builder writes it so since request R297; back in by the lead's mails 232 and 236); it changes no built file.
-OWN_THINGS = ('N12', 'N13', 'H9')
+# The loop on the gathered sheet is lower than the overhead rail.
+OWN_THINGS = ('N12', 'N13', {'code': 'H9', 'grip': [32.3, 0.8, 10.95]})
 
 
 def pieces(R):
