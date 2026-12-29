@@ -1,4 +1,4 @@
-# Horror VR Game · Status 597 · Dec 29, 2026 MT
+# Horror VR Game · Status 598 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,18 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private preview opened at the title with the game and loader from `33ab310`. On nights without the curtain, the guard can [throw the glasses or hide in the confessional](../FLOWS.md#throw-the-glasses-and-hide-in-the-confessional). The oak doors swing with either grip. A padlocked bar marks a closed night. The prompt now follows the turn down to the handle.
+- MEASURED: in scripted Quest 3 emulation on a managed T4 (Night 1, seed 1), the guard fixed the gallery window at 12:49 AM. A short pull left the guard outside. The Listener caught the guard at 12:58 with 1/3 repairs. X retried the same night at midnight. A full pull got the guard inside at 12:58. The Listener searched outside the lattice. At the closest pass a foreleg appears through the lower panel. The guard stayed hidden, read the Storage alarm on Camera 8 at 2:22 and pushed out at 2:23.
+- MEASURED: the Storage valve cleared at 3:07. The guard hid in the wardrobe at 3:12, read the Armour hall alarm at 4:21, finished the keypad at 4:38 and stayed in the sentry box through 5:59. The 6 AM report showed 3/3. Night 2 (seed 2) started in Security.
+- MEASURED: on a separate start the glasses shattered once in the aisle at 12:29 AM. The Listener hunted the landing instead of the guard, then searched at 12:32. A still release over the table left 36 fragments on the cloth at 0.90 m. The T4 returned 82 stereo and 7 desktop pictures. All 46 pictured prompts and 32 transition readings fit both eyes.
+- MEASURED: the combined run did not pass as written. All 21 feed flags coincided with the active Workshop climate alarm and the expected camera haze. The T4 desktop script timed out after pickup. In a separate desktop browser test, two clicks took and threw the glasses, the Listener followed the crash, E opened the doors, Tab and 8 selected the hazy Storage feed from cover, and E let the guard out at 12:52. Gallery, cover, 31 VR board checks and directions passed. All 136 local payloads matched the game, including 104 packed assets.
+
+### Earlier playable checks
+
 - MEASURED: the private preview served `636563f`. Play on desktop started the default night (1912) in Security. Tab, 2 and 6 showed the Great Hall and Paintings while YOU stayed in Security. On this night the curtain is missing and the confessional is available. The preview is back at the title.
 - MEASURED: the [escape from the gallery window](../FLOWS.md#escape-from-the-gallery-window) used the same package on a managed T4 with scripted Quest 3 controllers (seed 9). The guard fixed the keypad, phone and window by 4:24 AM. Sprinting from the window brought the Listener to the curtain at 4:27. It caught the guard partway in, with 3/3 repairs. The entry fade cleared at contact without moving the player’s eye height. Both eyes showed the lunge.
 - MEASURED: X retried Night 1 at midnight with the same alarms and hiding spots. Sneaking past the bench got the guard behind the curtain at 4:31. The height adjustment happened under black, the view returned and the tablet showed 3/3 at 4:35. The Statue passed the opening at 5:16 with the flashlight off. The guard stayed hidden through 5:59, won at 6 AM and started Night 2 (seed 10) in Security. All 69 sampled prompts fit both eyes. The T4 returned 38 stereo and 24 desktop pictures without reported game errors.
 - MEASURED: on desktop Z left both displays upright. Walking into each triggered one crash. The portrait landed face up. Three brass posts tipped and both ropes dropped. E opened the curtain, Tab worked from cover and E let the guard out. Local checks passed for 25 distinct gallery pictures, three different rope noise locations, both grips, directions (96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes), tablet, title and button repairs. All 136 local payloads matched, including 104 packed assets.
-
-### Earlier playable checks
 
 - MEASURED: the private preview served `6093681`. Play on desktop started Night 1 (seed 1912) in Security. Tab and 2 showed the Great Hall while YOU still said Security office. The sarcophagus was sealed on this night. The preview is back at the title. The [Antiquities escape](../FLOWS.md#escape-from-the-antiquities-case) used seed 7 on the same package on a managed T4.
 - MEASURED: in scripted Quest 3 emulation the Lamplighter caught the guard at 3:20 AM with two repairs. X restarted the same night at midnight. On retry the guard silenced the PA and phone, left the Staff locker and locked the case. The tablet showed 3/3 at 5:17. The sarcophagus direction was still up 10 seconds after the repair, as the guard backed away. The Statue was chasing in the beam at 5:23. The left grip pulled the lid at 5:25. The guard was hidden at 5:26, with both displays intact through 5:59. The 6 AM win led to Night 2 (seed 8) in Security.
@@ -130,7 +136,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: on nights without the curtain, give the guard a way to draw the Listener away with the glasses from the [Paintings drinks table](../data/map.json) (N26). Make the confessional (H20) a usable alternate escape from the window. Check the view through the lattice and the route back out on desktop and with the grips. [Build order](08-BUILD-ORDER.md).
+Next: follow the burst pipe repair into the [Storage wardrobe](../data/map.json) (H3). Give its doors working grips and a view of the Listener through the crack. Make the tea chest of crockery (N4) and leaning frames (N5) hazards the guard can see and sneak past on the way. Continue to the keypad and dawn. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
