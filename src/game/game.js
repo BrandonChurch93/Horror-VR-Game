@@ -120,7 +120,7 @@ export async function makeGame(o) {
       for (const fn of soundListeners) fn(s, t, ses);
     });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
-    desk?.show(session, tabletKey());
+    desk?.show(session, tabletKey(), route);
     things.chair?.reset();
     things.guideRack?.reset();
     things.restrooms?.reset();
@@ -263,7 +263,7 @@ export async function makeGame(o) {
   // the view for this picture. alpha: how far between the last two body steps
   function frame(alpha, headYaw) {
     const t = secs(steps) + alpha * BODY_DT, b = body.state;
-    desk?.show(phase === 'title' ? null : session, tabletKey());
+    desk?.show(phase === 'title' ? null : session, tabletKey(), route);
     let v = body.view(alpha, t);
     // R452 (lead 956): the floor mist of the climate fault is told once a picture, before anything else is drawn, whatever the
     // screen. on: the rules' own haze (J3, night.F.haze) and a night being played; off on the title, at a catch, at dawn, at the

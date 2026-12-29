@@ -5,6 +5,11 @@
 - Steps: open Controls, press Escape, open Settings and change mouse speed. Close Settings and choose Play on desktop.
 - Expect: the title explains the objective. Only Play starts the shift, in the Security office with the flashlight on.
 
+## Find the tablet after the hint fades
+- Clock in on the default night and leave the sticks alone. After the opening words fade, look just right of the Sculpture court door. With the flashlight on or off, the wall panel should show TABLET and a Tab key on desktop, an X button with the right flashlight or an A button with the left. Press the indicated control to check the Lobby feed. Press it again to lower the tablet.
+- Miss the first alarm announcement too. The panel should now point back to the Lobby in amber, not into the court. Raise the tablet: the compass should point behind you and the fault should say Workshop. Turn around to find the amber Lobby sign. The wall panel stays on the wall, never in your view as you turn.
+- Check a court route and the local recorder fault as well. The arrow should point left into the court or back toward the recorder, not always to the Lobby. No arrow before a fault or after it clears. Retry should restore the quiet panel. Run `node tools/tablet-watch.mjs` for the shared display and switching checks.
+
 ## Read the shift desk
 - Turn right from the starting view. The clock below the window should show the same minute as the tablet, no alarms and 0/3 fixed. The front left plate names Tab on desktop, X with the right flashlight or A with the left. Nothing on the desk reveals a future alarm.
 - Look level, then at the clock and down at the chair. The directions should leave the alarm glass clear and stay in both eyes. Turn away from the desk and check that the ordinary low directions return.

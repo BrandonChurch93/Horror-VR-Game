@@ -28,6 +28,8 @@ On Intel HD/UHD and recognized software graphics the game starts with the lighte
 
 ## Check the cameras
 
+Missed the opening hint? Look just right of the Sculpture court door. The [wall panel](FLOWS.md#find-the-tablet-after-the-hint-fades) shows the tablet button for your controls. When an alarm sounds, its bottom strip turns amber. A bent arrow means turn around. On the default night, the Lobby door is behind you, not through the court.
+
 Turn right from the starting view to face the desk under the Lobby window. It shows the time, the oldest open alarm and how many repairs you’ve finished. Check the small plates on either side of the chair for the tablet button and camera status. You can read the desk without lifting the tablet. Walk around the chair or sneak past it. Clipping it at a walk or run makes a noise the Listener can hear.
 
 Raise the tablet in the Security office before the first alarm. The CAM row names the room on screen and shows the time. The YOU row gives your location and the number of repairs done. Try Camera 2: watch the aisles on either side of the mammoth. CAM changes from Lobby to Great Hall, but YOU stays in Security. You can keep moving. Looking at a feed never moves the guard or pauses the night.
