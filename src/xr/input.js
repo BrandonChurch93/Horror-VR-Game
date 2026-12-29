@@ -1,4 +1,5 @@
 import { XR } from './numbers.js';
+import { BODY_DT } from '../core/time.js';
 
 // The one file between the controllers and the game.
 //
@@ -45,7 +46,7 @@ export function makeInput() {
     tune: false,               // the held pair of buttons
     settings: false,           // a fresh press of the upper button of the hand that uses (Y): the title's settings board (index.js asks at the title only)
     panel: { on: false, x: 0, y: 0, press: false, any: false },   // while the tuning panel or the settings board is up (index.js sets `on`): the left stick, a fresh pull of the left trigger, and of either trigger (`any`)
-    trigger: false,            // either trigger, held (the title's way to start)
+    trigger: false, triggerPress: false, // held and fresh pull, outside a panel
     pads: { left: null, right: null },    // the two controllers' own gamepads at this picture (hands.js asks the left one for its buzz)
     hands: { left: null, right: null },   // each: { pos, aim (a unit vector), turn (the pointing ray's turn, x y z w), grip, rot (the grip's turn) } in the headset's floor space
     curl: { left: { index: 0, rest: 0 }, right: { index: 0, rest: 0 } },   // how far the trigger and the grip are pulled, 0..1 (the drawn fingers follow)
@@ -186,7 +187,12 @@ export function makeInput() {
     // while the tuning panel is up the left hand is the panel's: the body stands still and uses nothing
     const P = wish.panel;
     P.x = mx; P.y = my; { const pulled = edge('panel', live(L, 0)); P.press = P.on && pulled; }   // a trigger already held when the panel comes up is not a press
-    { const pulled = edge('any', live(L, 0) || live(R, 0)); P.any = P.on && pulled; }
+    const trigger = live(L, 0) || live(R, 0), pulled = edge('any', trigger);
+    P.any = P.on && pulled;
+    wish.trigger = !P.on && trigger;
+    // A trigger held on entry isn't live yet. The other trigger must
+    // not clock in while the board still says to let go of both.
+    wish.triggerPress = edge('title', pressed(L, 0) || pressed(R, 0)) && !P.on && pulled;
     wish.move.x = P.on ? 0 : mx; wish.move.y = P.on ? 0 : my;
     if (P.on || !tilt) { running = false; was.run = live(SL, 3); } else if (edge('run', live(SL, 3))) running = true;
     wish.pace = P.on || !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
@@ -237,13 +243,12 @@ export function makeInput() {
     if (edge('cam', live(L, 5)) && wish.tablet) wish.fresh.cam = true;
     wish.tune = pressed(R, 4) && pressed(R, 5);
     wish.settings = edge('settings', live(L, 5));
-    wish.trigger = !P.on && (live(L, 0) || live(R, 0));
     wish.pictures++;
     return wish;
   }
   function reset() {
     wish.kept = null; running = false; snapArmed = true; armed = false; there = false; armedU = false; armedF = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
-    wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tabletPress = wish.tune = wish.trigger = wish.settings = wish.fresh.gap = wish.fresh.blind = false;
+    wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tabletPress = wish.tune = wish.trigger = wish.triggerPress = wish.settings = wish.fresh.gap = wish.fresh.blind = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
     Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
     trail.length = 0; wish.pads.left = wish.pads.right = null; up.left.length = up.right.length = 0;
@@ -260,6 +265,28 @@ export function makeInput() {
   // armed (the lead's mail 827): told to the source for the edge of a hiding spot and the pieces of a fault, below
   // armedUse (R433, a trial): for the checks; nothing in the page asks it
   return { wish, read, reset, away, stale, get armed() { return armed; }, get armedUse() { return armedU; } };
+}
+
+// Read before stepping to act on a fresh press, then after stepping to
+// describe the next press. Raw levels can explain a blocked button but
+// must never start a night: the headset may have arrived with it held.
+export function titleControls(wish, steps, away, report) {
+  const settled = steps >= XR.words.startAfter / BODY_DT;
+  const blocked = away ? 'paused' : wish.panel.on ? 'panel' : wish.tune ? 'tuning' : null;
+  const { left: use, right: light } = wish.pads;
+  const held = Number(!!use?.buttons[0]?.pressed) + Number(!!light?.buttons[0]?.pressed);
+  const level = (present, down) => {
+    if (blocked) return blocked;
+    if (!present) return 'missing';
+    if (down === 2) return settled ? 'both' : 'earlyBoth';
+    if (down) return settled ? 'held' : 'early';
+    return settled ? 'ready' : 'wait';
+  };
+  const start = level(use?.buttons[0] || light?.buttons[0], held);
+  const retry = report ? level(use?.buttons[4], use?.buttons[4]?.pressed) : null;
+  const command = blocked || wish.settings || !settled ? null
+    : report && wish.tabletPress ? 'retry' : wish.triggerPress ? 'start' : null;
+  return { start, retry, command };
 }
 
 // VR's source for the game. body: the fit of the head onto the game's body (body.js); hands: hands.js.

@@ -339,15 +339,15 @@ try {
   const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
   // how far off the middle of the view a point of the world is, in degrees, and how far away
   await headTo(0, 1.7, 0); st = await after(2);
+  st = await until(s => s.counts.titleSteps >= 60 * N.words.startAfter, 600);
   const pageNow = await G(() => window.__game.screen());
   const tb = st.words.at.screen, tv = tb ? inView(st, [tb.x, tb.y, tb.z]) : { off: 999, far: 0 };
   const titlePic = await probe();
   await shot('title');
   const WORDS = (await import('../src/game/input.js')).WORDS.headset;      // the game's own words for a headset's buttons (R23)
   const KEYS = (await import('../src/game/input.js')).WORDS.keys;          // and for the keyboard's keys, which a headset must not be shown (R143)
-  // (the board has the page's lines, word for word, and no line of VR's own: the way to the settings board is the third of the
-  // night's lines of help since night-43, R334, and it is on the board once; the page's own last line comes after it)
-  const ownLine = st.words.screenLines.find((l) => /: settings \(/.test(l)) ?? '';      // the night's third line of help (R334); the page's own last line comes after it
+  // One settings row, using the current controller mapping.
+  const ownLine = st.words.screenLines.find((l) => /: settings \(/.test(l)) ?? '';
   const titleSame = JSON.stringify(st.words.screenLines) === JSON.stringify([pageNow.name, pageNow.last, pageNow.start, ...pageNow.help].filter((l) => l)) && ownLine.startsWith('Y: settings') && st.words.screenLines.filter((l) => /: settings \(/.test(l)).length === 1;
   check('the title is seen in the headset', pageNow.title === true && st.words.screen === 'title' && st.words.screenLines[0] === info.name && st.words.screenLines.length >= 3 && st.words.at.screen.fits && tv.off < 10 && Math.abs(tv.far - N.words.screen.far) < 0.2
     && titleSame && pageNow.start === WORDS.start && st.words.screenLines.includes(WORDS.start),

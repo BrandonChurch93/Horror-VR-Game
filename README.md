@@ -30,7 +30,7 @@ The arrow points to the first unfinished repair. It doesn't know where the creat
 
 Brief directions return when you lower the tablet, enter another room or leave cover. They give way to hand prompts and nearby hunters. A new alarm can still name the room while you're hiding. Wait until it's safe to check your route. The arrow disappears when there are no outstanding alarms.
 
-For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Release both triggers, wait a second at the title and pull either trigger. If you pulled too early, let go and try again. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
+For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Let go of both triggers. When the board says “Pull a trigger to start the night” in green, pull either one. If you pulled too early, follow the amber release instruction first. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
 
 ## Fix an alarm
 
@@ -62,7 +62,7 @@ On desktop, face the entrance and press E at the prompt. In VR, use the ribbed h
 
 ### Retry or change nights
 
-After a catch or at dawn, let go of the controls and read the report. You can stay in the headset for either choice.
+After a catch or at dawn, read the report. In VR, wait for the choice you want to turn green. If it asks you to release a button, let go and press it again. Each choice works independently. You can stay in the headset for both.
 
 | Choice | VR | Desktop |
 |---|---|---|
@@ -76,7 +76,7 @@ Retry puts you back in Security at midnight on the same night. The same hiding p
 <details>
 <summary>Show one route through the three repairs (spoilers)</summary>
 
-Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave the flashlight in your right hand and wait a second at the title before pulling either trigger. These are clock readings from [one run with simulated controllers](FLOWS.md#play-the-default-night), not deadlines. Patrols can change with your movements. To try this night again, press X at the report instead of pulling a trigger.
+Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave the flashlight in your right hand and pull either trigger at the green start prompt. These are clock readings from [one run with simulated controllers](FLOWS.md#play-the-default-night), not deadlines. Patrols can change with your movements. To try this night again, press X at the report instead of pulling a trigger.
 
 1. **12:25 AM · Climate alarm.** Raise the tablet in Security. The picture gives way to a compass in the haze. Lower it with X and turn around for the Lobby. On this run, walking on after the warning meant a Listener catch at 12:36. On the retry, the guard let the stick return to centre at the warning, watched the Listener pass and waited until the Great Hall direction came back. Go through the Great Hall and Service corridor. In the Workshop, bear right around the bench to the amber CLIMATE sign. Press Reset with your left index finger for three seconds. Grip the lit dial and turn a quarter turn counterclockwise over two seconds. The panel turned green at 12:58. Check the restored camera, lower the tablet and switch off the flashlight.
 2. **2:19 AM · Motion sensor.** Walk back into the Service corridor and take the Armour hall door. Follow the amber KEYPAD sign. Press **1, 5, 9, Enter** with your index finger, one second each. Lift between presses. The strip above the panel shows the next key in amber and completed keys in green. Turn right from the keys, step right to clear the suits of armour and run north. Look for HIDE at the sentry box, grip the handle and pull it toward you. The guard was inside by 2:41.

@@ -6,7 +6,7 @@
 //                                gets in and out at the edge; the title and the prompts at one hiding spot of each kind.
 //   --tier quest | desktop       the setting (else the page's own)
 //   --dist                       the built game in dist/ (else the dev server)
-// Ends `WORDS PASS` or `WORDS FAIL`, exit 0 or 1. Record: out/words.json.
+// Ends `WORDS PASS` or `WORDS FAIL`, exit 0 or 1. Record: --record path (default out/words.json).
 //
 // What a test may do that a player cannot, and nothing else: `put` stands the player at a place, `set` puts the three wakes off,
 // and `source` gives the intent to a made-up source as a headset's is given. These are not balanced nights.
@@ -28,12 +28,13 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
 {
   const was = { use: 'Left trigger', hold: 'Left trigger, held', grab: 'Left grip', start: 'Pull a trigger to start the night', tune: 'Tuning' };
   const board = (light) => L === light ? ['B: settings','A: tablet'] : ['Y: settings','X: tablet'];
-  const controls = W => W.help.length === 3 && W.help[0].includes('sneak') && W.help[0].includes('click to run')
-    && W.help[1].includes('Press buttons and turn handles') && !W.help.join(' ').includes('hold it to fix')
-    && board(W).every(key => W.help[2].includes(key)) && W.help[2].includes('next camera');
+  const controls = W => W.help.length === 8 && W.help[0].includes('sneak') && W.help[0].includes('click to run')
+    && W.help[1].includes('click to crouch') && W.help.every(line => line.includes(': '))
+    && W.help[5].includes('press buttons and turn handles') && !W.help.join(' ').includes('hold it to fix')
+    && board(W).every(key => W.help.filter(line => line.startsWith(key)).length === 1) && W.help[7].includes('next camera');
   say('right flashlight: name the left hand for repairs, give the sneak and run controls and distinguish tablet and settings',
-    Object.keys(was).every(k => R[k] === was[k]) && controls(R) && R.help[1].includes('Right trigger: flashlight')
-    && R.help[1].includes('Left grip: pick up or hide') && R.help[1].includes('your left hand'), { help: R.help });
+    Object.keys(was).every(k => R[k] === was[k]) && controls(R) && R.help[2] === 'Right trigger: flashlight'
+    && R.help[4] === 'Left grip: pick up or hide' && R.help[5].startsWith('Left hand:'), { help: R.help });
   const caught = caughtBy => retryTip({ reason: 'caught', caughtBy, win: false });
   say('advice follows the cause of the loss and clears for a fresh game or a win',
     caught('statue').includes('freeze') && caught('lamp').includes('light') && caught('listener').includes('noise')
@@ -43,7 +44,7 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
   const over = (t) => String(t).replace(/\b(Left|Right|left|right) (trigger|grip|finger|hand)/g, (m, h, w) => `${OTHER[h]} ${w}`).replace(/\bX: tablet/, 'A: tablet').replace(/\bY: settings/, 'B: settings');
   const same = ['use', 'hold', 'grab', 'start', 'tune', 'edge', 'edgeFull'].filter((k) => L[k] !== over(R[k]));
   say('with the flashlight in the left hand every line is what the VR builder\'s own change-over made of the first (the triggers, the grips, A for the tablet; the sticks stay), and the settings board is on B (R332)',
-    same.length === 0 && controls(L) && L.help.every((line,i) => line === over(R.help[i])) && L.use === 'Right trigger' && L.help[1].includes('Left trigger: flashlight'), { differ: same, lines: L });
+    same.length === 0 && controls(L) && L.help.every((line,i) => line === over(R.help[i])) && L.use === 'Right trigger' && L.help[2] === 'Left trigger: flashlight', { differ: same, lines: L });
   say('a source that says the bare word headset gets the lines for the hand its `light` names (a word, or a function that gives it); with none, the flashlight is in the right hand; keys and a table of the source\'s own are as before',
     wordsOf({ words: 'headset' }) === R && wordsOf({ words: 'headset', light: 'right' }) === R && wordsOf({ words: 'headset', light: 'left' }) === L && wordsOf({ words: 'headset', light: () => 'left' }) === L && wordsOf({ words: 'headset', light: () => 'both' }) === R
     && wordsOf({}) === WORDS.keys && wordsOf(null) === WORDS.keys && wordsOf({ words: 'keys', light: 'left' }) === WORDS.keys && wordsOf({ words: R }) === R && lightOf({ light: 'left' }) === 'left' && lightOf({}) === 'right');
@@ -78,7 +79,7 @@ try {
   // 1. the title
   const keys0 = await help();
   const t1 = (await source('right', 'all')) && await help(), t2 = (await source('left', 'all')) && await help();
-  say('at the title, with the made-up headset as the source, the help is the headset\'s three lines for the hand its `light` names, set again after a change (game.setSource), and the keyboard\'s lines hold no line of the settings board',
+  say('the title uses the headset controls for the current flashlight hand, and the keyboard does not show the headset settings key',
     Array.isArray(t1) && Array.isArray(t2) && R.help.every((l) => t1.includes(l)) && L.help.every((l) => t2.includes(l)) && !t2.includes(R.help[2]) && !keys0.some((l) => /[YB]: settings/.test(l)), { right: t1, left: t2, keys: keys0 });
 
   // 2. in a night: one spot of each kind
@@ -119,6 +120,7 @@ try {
 finally { await browser.close(); await site.close(); }
 
 record.checks = checks; record.pass = pass;
-fs.writeFileSync(path.join(ROOT, 'out/words.json'), JSON.stringify(record, null, 1));
-console.log(`WORDS ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: out/words.json.`);
+const file = a.record ?? 'out/words.json';
+fs.writeFileSync(path.join(ROOT, file), JSON.stringify(record, null, 1));
+console.log(`WORDS ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: ${file}.`);
 process.exit(pass ? 0 : 1);

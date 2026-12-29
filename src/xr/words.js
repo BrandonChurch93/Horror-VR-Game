@@ -49,6 +49,112 @@ function balance(g, text, width, rows) {
   return rows;
 }
 
+// The shift board uses the same world anchor as the old title. Only the
+// ink changes on a button edge; neither the controls nor the report move.
+function drawTitle(board, lines) {
+  const { canvas, g } = board, W = canvas.width, H = canvas.height;
+  const margin = 44, width = W - 2 * margin;
+  const gold = '#ebc68b', ivory = '#faf3df', rule = '#96794c';
+  const entry = role => lines.find(l => l.role === role);
+  const controls = lines.filter(l => l.role === 'control');
+  const result = entry('report'), tip = entry('tip');
+  let scale = 1, fits = true;
+  g.save();
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(9, 15, 17, .96)';
+  g.fillRect(0, 0, W, H);
+  g.strokeStyle = rule; g.lineWidth = 3; g.strokeRect(9, 9, W - 18, H - 18);
+  g.textBaseline = 'middle';
+  const font = (px, weight = 400, face = 'Arial, sans-serif') => { g.font = `${weight} ${px}px ${face}`; };
+  const text = (str, y, ink, x = W / 2, align = 'center') => {
+    g.fillStyle = ink; g.textAlign = align; g.fillText(str, x, y);
+  };
+  function fit(str, px, room, weight, face) {
+    let size = px;
+    font(size, weight, face);
+    while (size > 16 && g.measureText(str).width > room) font(--size, weight, face);
+    fits &&= g.measureText(str).width <= room;
+    scale = Math.min(scale, size / px);
+    return size;
+  }
+  const name = entry('name').text;
+  fit(name, 52, width * .76, 700, 'Georgia, "Times New Roman", serif');
+  text(name, 58, ivory);
+  const side = Math.floor((width - g.measureText(name).width) / 2 - 28);
+  g.fillStyle = rule;
+  g.fillRect(margin, 56, side, 3); g.fillRect(W - margin - side, 56, side, 3);
+
+  // A cue always states the action; the color isn't needed to play.
+  function cue(line, y) {
+    if (!line) return;
+    const ready = line.state === 'ready', wait = line.state === 'wait' || line.state === 'paused';
+    const ink = ready ? '#a6ffca' : wait ? ivory : '#ffd18a';
+    g.fillStyle = ready ? '#13372c' : wait ? '#222a2b' : '#422c18';
+    g.fillRect(margin, y - 31, width, 62);
+    g.fillStyle = ink; g.fillRect(margin, y - 31, 6, 62);
+    fit(line.text, 41, width - 46, 700);
+    text(line.text, y + 2, ink);
+  }
+  if (result) {
+    // Reserve both action slots even while a button is settling. Give
+    // long reports (three outstanding repairs) the full space above.
+    const groups = [{ line: result, size: 41, weight: 700, ink: gold }];
+    if (tip) groups.push({ line: tip, size: 34, weight: 400, ink: ivory });
+    const top = 92, bottom = H - 235;
+    let height, k = 1;
+    do {
+      height = tip ? 16 : 0;
+      for (const group of groups) {
+        const px = Math.round(group.size * k);
+        font(px, group.weight); group.font = g.font; group.lineHeight = Math.ceil(px * 1.18);
+        group.rows = balance(g, group.line.text, width, wrap(g, group.line.text, width));
+        height += group.lineHeight * group.rows.length;
+      }
+      if (height <= bottom - top || k < .55) break;
+      k *= .95;
+    } while (true);
+    scale = Math.min(scale, k); fits &&= height <= bottom - top;
+    let y = top + (bottom - top - height) / 2;
+    for (const group of groups) {
+      g.font = group.font;
+      for (const row of group.rows) {
+        fits &&= g.measureText(row).width <= width;
+        text(row, y + group.lineHeight / 2, group.ink);
+        y += group.lineHeight;
+      }
+      y += 16;
+    }
+    cue(entry('retry'), H - 188);
+    cue(entry('start'), H - 115);
+    const settings = entry('settings');
+    if (settings) { fit(settings.text, 32, width, 700); text(settings.text, H - 46, gold); }
+  } else {
+    const goal = entry('goal');
+    if (goal) { fit(goal.text, 35, width); text(goal.text, 115, ivory); }
+    cue(entry('start'), 181);
+    // One column for the input and one for its action. Measure the
+    // physical hand names again when the player swaps the flashlight.
+    const rows = controls.map(l => {
+      const i = l.text.indexOf(': ');
+      return i < 0 ? ['', l.text] : [l.text.slice(0, i + 1), l.text.slice(i + 2)];
+    });
+    const stride = (H - 250) / Math.max(1, rows.length);
+    const px = Math.min(32, Math.floor(stride * .83));
+    font(px, 700);
+    const split = margin + Math.ceil(Math.max(0, ...rows.map(([key]) => g.measureText(key).width))) + 28;
+    const valueSize = Math.min(px, ...rows.map(([, value]) => fit(value, px, W - margin - split)));
+    for (const [i, [key, value]] of rows.entries()) {
+      const y = 222 + stride * (i + .5);
+      font(px, 700); text(key, y, gold, margin, 'left');
+      font(valueSize); text(value, y, ivory, split, 'left');
+    }
+  }
+  g.restore();
+  board.fits = fits; board.small = scale;
+  board.tex.needsUpdate = true;
+  return lines.length;
+}
+
 function draw(board, lines, { back }) {
   const { canvas, g } = board, W = canvas.width, H = canvas.height, pad = W * 0.06;
   g.clearRect(0, 0, W, H);
@@ -320,7 +426,8 @@ export function makeWords({ scene }) {
     const text = (strip ? 'sill:' + strip.aspect + ':' : '') + JSON.stringify(lines);
     if (board.key === text) return false;
     board.key = text;
-    const n = strip ? drawSill(board, lines[0].text, strip.aspect) : draw(board, lines, { back });
+    const n = key === 'title' && lines[0]?.role === 'name' ? drawTitle(board, lines)
+      : strip ? drawSill(board, lines[0].text, strip.aspect) : draw(board, lines, { back });
     board.mesh.visible = n > 0;
     return true;
   }
@@ -395,7 +502,7 @@ export function makeWords({ scene }) {
     if (off) { off.mesh.visible = false; off.key = null; }
     if (screen && screen.lines.length) {
       const fresh = state.screen !== screen.key;
-      show(on, null, screen.lines, screen.key === 'words' ? W.closing : true);
+      show(on, screen.key, screen.lines, screen.key === 'words' ? W.closing : true);
       if (fresh || !hadScreen) on.placed = false;
       state.screen = screen.key; state.screenLines = screen.lines.map((l) => l.text);
     } else { on.mesh.visible = false; on.key = null; state.screen = null; state.screenLines = []; }

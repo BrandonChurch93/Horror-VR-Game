@@ -3,7 +3,7 @@ import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
 import { DISPATCH_BREAK } from '../game/directions.js';
 import { makeSession } from './session.js';
-import { makeInput, makeSource } from './input.js';
+import { makeInput, makeSource, titleControls } from './input.js';
 import { makeBody } from './body.js';
 import { makeHands } from './hands.js';
 import { makeWords } from './words.js';
@@ -82,7 +82,7 @@ export function installXR(o) {
     seats: 0, seatsSeen: 0,     // pictures in which the rig's rise for a seated player changed (the settings board), and those of them that were not wholly black
     lifts: 0, liftsSeen: 0,     // (R250) pictures in which the rig's height for a hiding spot changed, and those of them that were not wholly black
     lightUnder: 0, beamUnder: 0 };   // in a hiding spot: pictures in which the flashlight's light was put under the game's floor, and steps in which the rules were given a beam from under it
-  let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null, hidWas = 'free', liftWas = 0, seatWas = 0;
+  let placed = false, phaseWas = null, cut = 0, mine = false, caughtFrom = null, flatView = null, hidWas = 'free', liftWas = 0, seatWas = 0;
 
   // A cut: the game has moved the body (or the whole view) by itself. The picture goes black at once and comes up again.
   // Each separate fade omits just one hide transition. Other cuts,
@@ -95,7 +95,7 @@ export function installXR(o) {
   const source = makeSource({
     input, body, hands, fix, way,
     // a night starts (or the headset came on in the middle of one): the head stands over the body, facing the way the body faces
-    onStart() { const b = gb.state; body.place(b.x, b.z, b.yaw); cutNow(); n.started++; },
+    onStart() { const b = gb.state; body.place(b.x, b.z, b.yaw); cutNow(); n.titleSteps = 0; n.started++; },
     // the game's own switch, the row "Flashlight off once hidden" of the tuning panel (config/rules.json, stage.hide.lightOff; R86)
     lightOff: () => live.stage?.hide?.lightOff !== false,
   });
@@ -117,7 +117,7 @@ export function installXR(o) {
     seen.now = s ? s.visibilityState : 'visible';
     const rest = seen.now !== 'visible';
     if (rest === seen.resting) return;
-    seen.resting = rest; if (rest) seen.rests++; else seen.wakes++;
+    seen.resting = rest; if (rest) { seen.rests++; input.away(); } else seen.wakes++;
     window.__sound?.rest?.(rest);
   }
 
@@ -128,7 +128,8 @@ export function installXR(o) {
     if (Number.isFinite(HX?.foveation)) renderer.xr.setFoveation(HX.foveation);
   });
   session.on('enter', (s) => {
-    setEntry('live', 'Pull a trigger in the headset to start your shift.');
+    setEntry('live', 'Follow the instructions in your headset.');
+    n.titleSteps = 0;
     input.reset(); hands.reset(); source.reset(); placed = false; phaseWas = null; wish.flashlight = !!gb.state.torch;
     settings.begin();                                      // what the browser has kept of the player's own settings: read now, and at no other time
     s.addEventListener('visibilitychange', () => visibility(s));
@@ -156,7 +157,7 @@ export function installXR(o) {
   button.id = 'enter-vr';
   button.textContent = 'Enter VR';
   button.style.display = 'none';
-  const readyHint = 'Once inside, pull a trigger to start your shift.';
+  const readyHint = 'In VR, wait for the green prompt before pulling a trigger.';
   const embedded = window.self !== window.top;
   const direct = 'Open the game in its own Quest Browser tab, not inside a preview.';
   const setEntry = (state, message) => {
@@ -196,25 +197,24 @@ export function installXR(o) {
   });
 
   // What the page shows in words, read from the game's own screens (src/game/screens.js). No word here is VR's own.
-  function pageWords() {
+  function pageWords(held) {
+    const keys = G.phase === 'title' ? titleControls(wish, n.titleSteps, held, G.nights.length > 0) : null;
+    if (keys) G.screens.vrTitle(keys);
     const t = G.screens.text();
-    return { title: t.title ? [t.name, t.last, t.start, t.help, t.tip, t.retry] : null,
+    return { title: t.title ? t : null, keys,
       words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, coverCue: t.coverCue, black: t.black, hidden: t.hidden };
   }
   function boards(w) {
     let screen = null, prompt = null;
     if (w.title) {
-      const [name, last, start, help, tip, retry] = w.title;
-      // R663. Keep the page's words, including the swapped controls. The
-      // previous night is a report, not another line of button help.
+      const { name, last, start, help, tip, retry } = w.title;
+      const [goal, ...controls] = help;
+      const line = (role, text, state) => ({ role, text, state });
       screen = { key: 'title', lines: [
-        { text: name, size: 0.10, bold: true, gap: 0.35 },
-        { text: last, size: 0.077, bold: true, ink: '#ffd598', balance: true, gap: 0.18, after: tip ? 0.27 : 0.50 },
-        { text: tip, size: 0.060, ink: '#f1e7d4', balance: true, gap: 0.15, after: 0.70 },
-        { text: retry, size: 0.076, ink: '#ffd598', bold: true, gap: 0.25 },
-        { text: start, size: 0.068, gap: 0.56 },
-        ...(help ?? []).map((text) => ({ text, size: retry ? 0.054 : 0.044, left: !retry, gap: 0.18, after: 0.40 })),
-      ].filter((l) => l.text) };
+        line('name', name), line('report', last), line('tip', tip),
+        line('retry', retry, w.keys?.retry), line('start', start, w.keys?.start),
+        line(last ? 'settings' : 'goal', goal), ...controls.map(text => line('control', text)),
+      ].filter(l => l.text) };
     } else if (w.words) screen = { key: 'words', lines: [{ text: w.words, size: 0.1 }] };
     const lines = [];
     if (w.said) {
@@ -336,12 +336,11 @@ export function installXR(o) {
       hands.rest(wish, handFloor());                           // (ruling of Dec 13, 2:37 PM MT) in a spot that lowered the rig the hands rest on the floor
       // A report has two ways out. Read a fresh press, not the tablet's
       // position: it may already have been up when the guard was caught.
-      if (G.phase === 'title' && !held && !wish.panel.on && !wish.settings && !wish.tune &&
-          n.titleSteps >= XR.words.startAfter / BODY_DT) {
-        if (G.nights.length && wish.tabletPress) G.retry();
-        else if (wish.trigger && !triggerWas) G.start();
+      if (G.phase === 'title') {
+        const { command } = titleControls(wish, n.titleSteps, held, G.nights.length > 0);
+        if (command === 'retry') G.retry();
+        else if (command === 'start') G.start();
       }
-      triggerWas = wish.trigger || wish.panel.on;            // (a trigger that pressed a row of a board and is still held when the board goes starts no night)
       if (G.phase === 'night' && body.carry(gb.state) > 0.5) cutNow();       // a test stood the body somewhere
       // not while it holds. (With the headset off a real one asks for no picture, so this is never reached; the emulated one goes on asking)
       // R701: the body clears its hide on the first free step. Match the
@@ -422,11 +421,12 @@ export function installXR(o) {
       fix.frame({ presenting: true, dt, at: [body.state.hx, body.state.hz] });                   // the piece a hand moves, as far as the game has counted
       way.frame({ presenting: ph === 'night', dt, head: [body.state.hx, body.state.hz], b: gb.state });   // the edge of a hiding spot, as far as the hand has moved it
       flashlight(v);
-      const b = body.state, w = pageWords();
+      const b = body.state;
       // the tuning panel: while it is up it has the left hand (input.js), and the other boards make way for it
       const tuneOn = tune.frame({ wish, dt, head: [b.hx, b.eye, b.hz], yaw: b.look });
       // the settings board: at the title only, and not while the tuning board is up
       wish.panel.on = settings.frame({ wish, dt, head: [b.hx, b.eye, b.hz], yaw: b.look, title: ph === 'title' && !tuneOn && !held }) || tuneOn;
+      const w = pageWords(held);
       // the dark shell of a hiding spot first: inside one the prompt lies on the shell, outside its opening (words.js)
       hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.hideEye ?? b.eye });   // (R250) at the spot's own eye height, not where the head happens to be
       // (R584) inside a spot named in words.inSpot.clear, the tablet down, while the body's own line for the hand at the edge is shown: how far the line keeps to the side away from the hand that uses (way.js's own side of the edge, by the role), along the front wall's own right; else 0

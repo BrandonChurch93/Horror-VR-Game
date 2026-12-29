@@ -69,8 +69,7 @@ export const WORDS = {
     tune: 'Tuning (` hides and shows this, and frees the mouse; click the view to look around again)',
   },
   // the headset, both ways round of the hands (R332): `headset` with the flashlight in the right hand, so that the left hand
-  // uses, takes and fixes; `headset, flashlight left` with the two hands changed over. The sticks stay as they are. The third
-  // line of help is the way to the headset's own settings board (R334). edge, edgeFull: R333, see AT_EDGE below.
+  // uses, takes and fixes; `headset, flashlight left` with the two hands changed over. The sticks stay as they are.
   headset: headsetWords('Left', 'Right', 'X', 'Y'),
   'headset, flashlight left': headsetWords('Right', 'Left', 'A', 'B'),
 };
@@ -89,6 +88,9 @@ export const isKeys = (w) => w === WORDS.keys || w === WORDS['keys, drag'];
 // of the tablet and of the settings board, which are on the controller of the hand that uses
 function headsetWords(uses, light, tablet, board) {
   const hand = uses.toLowerCase();
+  const wait = 'Getting ready for midnight…';
+  const unavailable = { paused: 'Shift paused', panel: '', tuning: light === 'Right' ? 'Release A and B' : 'Release X and Y',
+    early: 'Release the trigger', earlyBoth: 'Release both triggers' };
   const grip = (part, action, second) => [
     `Grip the ${part} with your ${hand} hand`, action, `Hold ${hand} grip until green`,
     `Open ${hand} grip, then grip the ${part}`,
@@ -99,9 +101,16 @@ function headsetWords(uses, light, tablet, board) {
   return {
     use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, start: 'Pull a trigger to start the night',
     retry: `${tablet}: retry this night`, next: 'Either trigger: new night', settings: `${board}: settings`,
-    help: ['Left stick: walk, tilt lightly to sneak, click to run. Right stick: turn, click to crouch.',
-      `${light} trigger: flashlight. ${uses} trigger: use switches. ${uses} grip: pick up or hide. Press buttons and turn handles with your ${hand} hand.`,
-      `${board}: settings (at the title) or next camera. ${tablet}: tablet. Follow the amber signs.`],
+    startCues: { ...unavailable, wait, missing: 'Wake a controller to start',
+      held: 'Release the trigger, then pull again', both: 'Release both triggers, then pull one' },
+    nextCues: { ...unavailable, wait: 'Preparing the controls…', missing: 'Wake a controller for a new night',
+      held: 'New night: release the trigger first', both: 'New night: release both triggers first' },
+    retryCues: { paused: '', panel: '', tuning: '', wait: '', early: `Release ${tablet}`, missing: `Wake the ${hand} controller to retry`,
+      held: `Release ${tablet}, then press it again to retry` },
+    help: ['Left stick: walk, tilt lightly to sneak, click to run', 'Right stick: turn, click to crouch',
+      `${light} trigger: flashlight`, `${uses} trigger: use switches and lures`,
+      `${uses} grip: pick up or hide`, `${uses} hand: press buttons and turn handles`,
+      `${tablet}: tablet. Follow the amber signs.`, `${board}: settings (here) or next camera`],
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'],

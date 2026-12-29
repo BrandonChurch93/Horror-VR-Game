@@ -133,7 +133,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   document.body.append(root);
 
   let onStart = null, onRetry = null, setOpen = false, helpOpen = false, setFor = true;
-  let input = WORDS.keys, vr = 'unknown';
+  let input = WORDS.keys, vr = 'unknown', titleKeys = null;
   const setDraw = () => {
     const expanded = (button, panel, open) => {
       button.setAttribute?.('aria-expanded', String(open));
@@ -175,7 +175,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     helpOpen = setOpen = false; setDraw(); focus.focus();
   });
   const source = (w) => {
-    input = w; setFor = isKeys(w);
+    input = w; setFor = isKeys(w); titleKeys = null;
     if (!setFor) setOpen = helpOpen = false;
     help.textContent = w.help.join('\n');
     setDraw();
@@ -219,6 +219,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   return {
     root, source, vrSlot, vrStatus,
+    vrTitle(keys) { titleKeys = keys; },
     // for tests and for whoever opens the list without a click: settingsOpen(true | false); answers whether it is open now
     settingsOpen(on) { if (settings && setFor && on !== undefined) { helpOpen = false; setOpen = !!on; setDraw(); } return !!settings && setFor && setOpen; },
     title(line, fn, report, again = null) {
@@ -233,7 +234,7 @@ export function buildScreens(projectName, hideView, settings = null) {
       show(prompt, ''); show(said, ''); notice = null;
       words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0;
     },
-    night() { title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; clear = 0; armed = false; },
+    night() { titleKeys = null; title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; clear = 0; armed = false; },
     // R421: the page's loop is on; and one picture of the title is being drawn (see above)
     open() { on = true; },
     pictured() { if (armed || !on || !up()) return; clear = covered() ? 0 : clear + 1; if (clear >= 2) armed = true; },
@@ -253,9 +254,12 @@ export function buildScreens(projectName, hideView, settings = null) {
     text() {
       const up = title.style.display !== 'none', closing = Number(words.style.opacity) > 0;
       const report = up && !!onRetry;
+      const keys = up && !setFor ? titleKeys : null;
+      const startCue = (report ? input.nextCues : input.startCues)?.[keys?.start];
+      const retryCue = input.retryCues?.[keys?.retry];
       return { title: up, name: projectName, last: last.textContent, tip: up ? tip : '',
-        start: setFor ? play.textContent : report ? input.next : input.start,
-        retry: report ? (setFor ? retry.textContent : input.retry) : '',
+        start: setFor ? play.textContent : startCue ?? (report ? input.next : input.start),
+        retry: report ? (setFor ? retry.textContent : retryCue ?? input.retry) : '',
         help: report && input.settings ? [input.settings] : [objective, ...input.help], prompt: prompt.textContent, said: said.textContent,
         repair: notice?.repair ?? null, coverCue: notice?.cover ?? null,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),

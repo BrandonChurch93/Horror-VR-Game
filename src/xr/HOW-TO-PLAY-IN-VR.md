@@ -14,12 +14,12 @@ This is a playtest of the game alone, on the Quest. Use the playtest link you we
 2. Open the link there as a tab of its own. If the link reaches you inside another page or app (an embedded preview), do not play in the preview: open the link in the Quest Browser itself. VR may not start from inside a preview. (STATED, from how browsers work: not tried.)
 3. On the title screen, choose **Enter VR**, not **Play on desktop**. If you only see desktop play, open the game in its own Quest Browser tab and check VR permissions.
 4. Allow the browser to use VR. If the request fails or you cancel it, the night has not started. You can choose **Enter VR** again.
-5. Let go of both triggers. Give the title board a second to settle, then pull either trigger. If the board stays up, release and pull again. The shift starts in the Security office at midnight.
+5. Let go of both triggers. The board says “Getting ready for midnight…” for a second. When it says “Pull a trigger to start the night” in green, pull either trigger. An amber message tells you which control to release or wake. The shift starts in the Security office at midnight.
 
 What to know on this first walk:
 
 - Watch for the Statue's cracked bronze face, the Lamplighter's glowing lure and the Listener's wide ears. Each moves and catches you differently. The [chase guide](../../README.md#survive-a-chase) explains how to escape.
-- After a catch or at dawn, release the buttons and read the report. Press X to retry (A if the flashlight is on the left). The clock and your work reset. The same hiding places are open and alarms you reached ring again at the same times. Pull either trigger instead for a new night. No reload or headset exit is needed.
+- After a catch or at dawn, read the report. Retry and new night each turn green when ready. If one asks you to release a button, let go before pressing again. Press X to retry (A if the flashlight is on the left). The clock and your work reset. The same hiding places are open and alarms you reached ring again at the same times. Pull either trigger instead for a new night. No reload or headset exit is needed.
 - Raise the tablet with X (A with the flashlight on the left). The amber arrow follows your view, not the camera you selected. Even when the cameras fail, the large compass names the next door or control. Turn until the arrow points up. Lower the tablet with the same button to work or hide. Brief directions return as you cross a doorway or leave cover.
 - If the Listener warning says “Stop. Let it pass.”, centre the left stick. You can still turn your head. If it already heard you, centre the stick to end a sprint and gently ease it back to sneak away. Directions returning after the music fades are not an all-clear. See [one route from midnight to dawn](../../README.md#the-default-night) for the first three repairs.
 - After a repair, a short turn instruction can point you to [open cover](../../README.md#find-cover) in the room. Look for green arrows and HIDE. Crosses and CLOSED mean the entrance is unusable this night. The sign tells you nothing about who saw you get in.
@@ -71,7 +71,7 @@ To test a local copy instead of the private preview:
 | Put a thing down | Hold the hand still and let the grip go. It falls where the hand is, and it makes its noise where it lands. |
 | Tablet up and down | X on the left controller. The tablet stands over your left hand and faces you. Held up in front of you, as you would hold a phone, it is in your hand. With the hand down at your side or behind you it is still drawn where you can see the whole of it, at the edge of your view on the hand's side. |
 | Next camera on the tablet | Y on the left controller, while the tablet is up. |
-| Start the night | Either trigger, at the title. |
+| Start the night | Pull either trigger when the board says “Pull a trigger to start the night”. |
 | Retry the same night | At the report, press X (A with the flashlight on the left). |
 | Start a different night | At the report, pull either trigger. |
 | Tuning panel up and away | Hold A and B on the right controller together for about half a second. |

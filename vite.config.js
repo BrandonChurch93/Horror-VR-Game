@@ -9,5 +9,6 @@ export default defineConfig({
   base: './',
   define: { __COMMIT__: JSON.stringify(commit) },
   build: { target: 'es2022', outDir: 'dist', assetsInlineLimit: 0, chunkSizeWarningLimit: 4000 },
-  server: { host: '127.0.0.1' },
+  // Captures, prior builds and scratch projects are not game inputs.
+  server: { host: '127.0.0.1', watch: { ignored: ['**/out/work/**'] } },
 });

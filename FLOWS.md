@@ -40,7 +40,7 @@
 - Run `node tools/cover-prompts.mjs` for entry, exit and an early squeeze with each hand setting. Run `node tools/directions-check.mjs` for the retreat from both repairs.
 
 ## Play the default night
-- Start: reload without a seed override (1912). Choose Enter VR and pull a trigger. Keep the flashlight in your right hand. The [example route](README.md#the-default-night) includes the clock readings.
+- Start: reload without a seed override (1912). Choose Enter VR, release both triggers and pull one at the green start prompt. Keep the flashlight in your right hand. The [example route](README.md#the-default-night) includes the clock readings.
 - Workshop: follow the tablet despite the haze. Hold Reset halfway, lift your finger and come back. The meter should keep the time earned. Finish Reset and turn the dial counterclockwise. Check that the panel goes green and the camera clears.
 - Armour hall: switch off the light and follow the next alarm through the Service corridor, directly to Armour hall. Hold 1, 5, 9 and Enter in turn. The active key is amber, completed keys green. Pull open the sentry box and release the grip inside.
 - From cover: the new tap alarm should name the Restrooms and the tablet button without replacing the exit instruction. Raise the tablet. The alert should clear, and the route should lead to the Great Hall. Lower the tablet and push out with a fresh grip.
@@ -60,7 +60,7 @@
 
 ## Get caught and retry
 - Start: let the Statue approach in the Sculpture court, the Lamplighter in the Loading dock or the Listener in Storage.
-- Steps: face the creature as it closes in. Keep the tablet button down through the catch. Read the report, release the button and press it again (X, or A with the flashlight on the left). On desktop choose Retry night or press R.
+- Steps: face the creature as it closes in. Keep the tablet button down through the catch. On the report, expect an amber release instruction for retry and, with both triggers up, a separate green new-night prompt. Release the tablet button. Once retry turns green, press it again (X, or A with the flashlight on the left). On desktop choose Retry night or press R.
 - Expect: a bronze face and reaching hands, a hanging bulb and open jaws, or broad ears and split jaws. Only the matching escape tip appears. Neither a win nor a fresh night keeps the previous tip.
 - Holding a button or changing Settings must not start the shift. Retry returns to midnight in Security, same night number, same open hides and wake order. The tablet is down, flashlight on, hands empty and repairs back at zero. Discovered alarms recur at their original times even if you take a different path. The tablet must not reveal them early.
 - On seed 19, stay at the recorder after three repairs. After the catch, retry and take cover in the office locker instead. At 6 AM read the report and pull a trigger for a new night. Expect Night 2, not Night 3, without leaving VR. On desktop choose New night or press Enter.
@@ -72,8 +72,10 @@
 
 ## Enter VR
 - Start: title in a WebXR browser.
-- Steps: choose Enter VR. Release both triggers, wait a second at the title and pull either one. Raise and lower the tablet with X (A with the flashlight on the left).
-- Expect: two views, a fresh start in Security, the same room signs and directions as desktop, and the camera controls available above the feed. A trigger held from entry must not clock you in. If you squeeze in the first second, release and pull again after the title has settled.
+- Steps: choose Enter VR. With both triggers up, the title changes from “Getting ready for midnight…” to “Pull a trigger to start the night” after one second. Pull either one at the green prompt. Raise and lower the tablet with X (A with the flashlight on the left).
+- Expect: two views, a fresh start in Security, the same room signs and directions as desktop, and the camera controls available above the feed.
+- Hold a trigger on entry or pull it during the first second. The board should ask you to release it, not start the shift. Pulling the other trigger before letting go should ask you to release both. Release both, then pull either one at the green prompt.
+- At the title open Settings with Y, swap the flashlight hand, and close with B. The board should now name the left flashlight, right grip, A for the tablet and B for Settings. A trigger held through closing Settings must be released before it can start a night.
 
 ## Shut off the burst pipe
 - Start: the Storage alarm on seed 666, approaching from the Service corridor.
