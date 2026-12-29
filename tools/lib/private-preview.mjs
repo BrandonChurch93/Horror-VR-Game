@@ -204,7 +204,8 @@ function transport(manifest, rate) {
       restrooms:n?.player?.room === 'rest' ? g.things().restrooms : undefined,
       workshop:shop ? { trolley:shop.toolTrolley, tins:shop.makers.find(m => m.code === 'N7') } : undefined,
       corridor:passage ? { cart:passage.cleaningCart, sprays:passage.makers.find(m => m.code === 'N12'), cupboard:passage.coverDoors.H8,
-        chairs:passage.stackedChairs, trolley:passage.sheetedTrolley } : undefined,
+        chairs:passage.stackedChairs, trolley:passage.sheetedTrolley,
+        bucket:passage.dripBucket, riser:passage.coverDoors.H10 } : undefined,
       prompt:screen?.prompt, said:screen?.said, route:screen?.route, desk:screen?.desk,
       tabletWords:screen?.tablet ? screen.tabletWords : null, faults:n?.faults, result:n?.result });
   };

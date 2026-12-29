@@ -219,7 +219,7 @@ const full = Math.PI * 0.49;
 
 export function buildCoverDoor(group, mesh, h, oak = null) {
   if (h?.code === 'H5') return buildSprayBooth(group, mesh, h);
-  if (h?.code === 'H8') return buildCleanersCupboard(group, mesh, h);
+  if (h?.code === 'H8' || h?.code === 'H10') return buildCleanersCupboard(group, mesh, h);
   const s = { H11: watch, H22: locker, H23: stall }[h?.code];
   if (!s) return null;
   const box = s === watch, out = box ? 1 : -1;

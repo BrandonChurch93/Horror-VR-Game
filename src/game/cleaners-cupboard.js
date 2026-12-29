@@ -2,29 +2,29 @@ import * as THREE from 'three';
 import { floorLit } from '../core/play.js';
 import { hardware } from './repair-hardware.js';
 
-// The handle faces the aisle, but the guard inside looks west along it.
-// Replace just this cupboard, including the solid ends behind the vents.
-// Leave the other cupboard and every remaining light-map vertex alone.
-function removeCase(g) {
+// Both handles face the aisle. The cleaner looks west, the riser east.
+// Only cut the baked cupboard if the whole expected shell is present.
+function removeCase(g, h, riser) {
   const p = g?.attributes?.position, idx = g?.index;
-  if (!p || !idx || g.groups.length || idx.count !== 1176) return false;
+  if (!p || !idx || g.groups.length || idx.count !== (riser ? 4398 : 1176)) return false;
+  const near = h.z - (riser ? .301 : .351);
   const keep = [];
   for (let i = 0; i < idx.count; i += 3) {
     let inside = true;
     for (let j = i; j < i + 3; j++) {
       const k = idx.getX(j), x = p.getX(k), y = p.getY(k), z = p.getZ(k);
-      inside &&= x >= 9.999 && x <= 10.901 && z >= 10.149 && z <= 10.851 && y >= -0.001 && y <= 2.101;
+      inside &&= Math.abs(x - h.x) <= .451 && z >= near && z <= h.z + .351 && y >= -.001 && y <= 2.101;
     }
     if (!inside) keep.push(idx.getX(i), idx.getX(i+1), idx.getX(i+2));
   }
-  if (idx.count - keep.length !== 190 * 3) return false;
+  if (idx.count - keep.length !== (riser ? 256 : 190) * 3) return false;
   g.setIndex(keep);
   return true;
 }
 
 const oak = '#613e2c', dark = '#281e19', bead = '#99623b', green = '#235551';
 const brass = '#bc8746', edge = '#ebc382', bronze = '#725230', sides = [-1, 1];
-const pin = 0.412, face = 0.337, full = Math.PI * 0.49;
+const pin = 0.412, full = Math.PI * 0.49;
 const smooth = t => THREE.MathUtils.smoothstep(t, 0, 1);
 
 function finish(p, name, metal = false) {
@@ -35,7 +35,7 @@ function finish(p, name, metal = false) {
   return mesh;
 }
 
-function body(root, name) {
+function body(root, name, face) {
   const p = hardware(root);
   p.box(dark, 0, 1.04, -0.334, 0.889, 2.08, 0.032);
   for (let i = -3; i <= 3; i++) p.box(oak, 0.116*i, 1, -0.311, 0.112, 1.91, 0.016);
@@ -91,7 +91,61 @@ function front(parent, name) {
   finish(p, name + ' · door');
 }
 
-// A reversible pull on the front and a separate spring push on the west
+// A steel utility cabinet, with a wraparound vent at head height. Leave
+// the return clear: this is the direction the hidden guard first sees.
+function steelCase(root, door, name, face) {
+  const p = hardware(root), leaf = hardware(door);
+  const iron = '#303f4b', tin = '#889d9e', paint = '#396065', rust = '#9d4a2a', black = '#101d24';
+  p.box(iron, 0, 1.04, -.335, .894, 2.08, .03);
+  p.box(black, 0, .041, -.021, .88, .082, .63);
+  p.box(paint, 0, 2, -.021, .898, .163, .638);
+  p.box(tin, 0, 2.089, -.021, .9, .022, .644);
+  p.box(iron, 0, 2, .379, .646, .199, .198);
+  p.box(rust, 0, 1.904, .379, .652, .014, .204);
+  for (const s of sides) {
+    const x = .433*s;
+    p.box(iron, x, 1.01, -.3, .032, 1.9, .051);
+    p.box(paint, x, .576, -.019, .031, 1.04, .62);
+    p.box(paint, x, 1.885, -.019, .031, .098, .62);
+    for (const y of [.119, 1.087, 1.856]) p.box(tin, x, y, -.019, .036, .035, .62);
+    for (const z of [-.25, -.125, 0, .125, .25]) p.box(iron, s*.448, .578, z, .006, .804, .032);
+    for (const y of [1.127, 1.164, 1.783, 1.82]) {
+      p.add(new THREE.BoxGeometry(.044, .012, .593).rotateZ(s*.48), tin, x, y, -.013);
+    }
+    for (const y of [.235, 1.021, 1.888]) {
+      p.barrel(iron, s*pin, y, face+.02, .021, .117, true);
+      for (const t of sides) p.barrel(brass, s*pin, y+t*.052, face+.02, .022, .012, true);
+    }
+  }
+  finish(p, name + ' · vented steel case', true);
+  leaf.box(paint, 0, .624, 0, .811, 1.139, .034);
+  leaf.box(paint, 0, 1.881, 0, .811, .099, .034);
+  for (const s of sides) {
+    leaf.box(iron, .39*s, .623, 0, .034, 1.144, .048);
+    leaf.box(tin, .37*s, .615, .017, .009, 1.114, .011);
+    for (const y of [.11, .851, 1.17, 1.86]) {
+      leaf.box(iron, 0, y, .018*s, .78, .034, .016);
+      for (const x of [-.334, .334]) leaf.barrel(tin, x, y, .028*s, .009, .01);
+    }
+  }
+  for (const y of [1.21, 1.25, 1.779, 1.819]) {
+    leaf.add(new THREE.BoxGeometry(.803, .014, .045).rotateX(.49), tin, 0, y, 0);
+  }
+  leaf.box(black, 0, .449, .02, .655, .452, .009);
+  for (let j = 0; j < 10; j++) {
+    const y = .257 + j*.044;
+    leaf.add(new THREE.BoxGeometry(.648, .036, .021).rotateX(-.62), iron, 0, y, .036);
+    leaf.box(tin, 0, y-.014, .054, .642, .004, .005);
+  }
+  for (const s of sides) {
+    leaf.box(rust, 0, .759, s*.018, .765, .078, .007);
+    for (let i = -5; i <= 5; i++)
+      leaf.add(new THREE.BoxGeometry(.032, .085, .003).rotateZ(-.52), edge, .063*i, .759, s*.023);
+  }
+  finish(leaf, name + ' · grille door', true);
+}
+
+// A reversible pull on the front and a separate spring push on the
 // return. The latter must retract into the side opening, not the front.
 function hardwareBar(parent, name, push) {
   const p = hardware(parent), bracket = hardware(parent);
@@ -120,22 +174,29 @@ function hardwareBar(parent, name, push) {
 }
 
 export function buildCleanersCupboard(group, mesh, h) {
-  if (!removeCase(mesh)) return null;
+  const riser = h.code === 'H10', out = riser ? -1 : 1;
+  const face = riser ? .287 : .337, reach = Math.abs(h.ez - h.z) - .45;
+  if (!removeCase(mesh, h, riser)) return null;
   const root = new THREE.Group(), hinge = new THREE.Group(), door = new THREE.Group();
   root.name = h.name;
   root.position.set(h.x, 0, h.z);
+  root.rotation.y = riser ? Math.PI : 0;
+  const inverse = root.quaternion.clone().invert();
   group.add(root);
   root.add(hinge);
   hinge.add(door);
-  body(root, h.name);
-  front(door, h.name);
+  if (riser) steelCase(root, door, h.name, face);
+  else {
+    body(root, h.name, face);
+    front(door, h.name);
+  }
   const pull = hardwareBar(door, h.name + ' · pull', false), push = hardwareBar(root, h.name + ' · push', true);
   const rail = hardware(root);
   for (const y of [1.225, 1.415]) rail.box(bronze, -0.533, y, 0.045, 0.019, 0.023, 0.425);
   for (const z of [-0.147, 0.237]) rail.box(brass, -0.533, 1.266, z, 0.023, 0.347, 0.019);
   finish(rail, h.name + ' · latch rails', true);
   const point = new THREE.Vector3(), pad = new THREE.Vector3(), stamp = new THREE.Vector3();
-  const length = Math.hypot(h.lx-h.x, h.lz-h.z), dx = (h.lx-h.x)/length, dz = (h.lz-h.z)/length;
+  const length = Math.hypot(h.lx-h.x, h.lz-h.z), dx = out*(h.lx-h.x)/length, dz = out*(h.lz-h.z)/length;
   let outer = -1, inner = 1, opening = 0, held = 0, last = 'free';
   function set(k, contact) {
     opening = k;
@@ -143,7 +204,7 @@ export function buildCleanersCupboard(group, mesh, h) {
     hinge.rotation.y = -outer * full * k;
     door.position.x = outer * pin;
     if (contact === 'in') pad.copy(point).sub(hinge.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -hinge.rotation.y).sub(door.position);
-    else pad.set(outer * 0.18, 1.05, 0.45 - face);
+    else pad.set(outer * 0.18, 1.05, reach - face);
     pull(pad, contact === 'in');
     if (contact === 'out') pad.copy(point);
     else pad.set(dx * 0.35 + inner * dz * 0.15, h.eye-0.3, dz * 0.35 - inner * dx * 0.15);
@@ -158,19 +219,19 @@ export function buildCleanersCupboard(group, mesh, h) {
     else set(held + (1 - held) * smooth(elapsed / 0.19));
   }
   function follow(c, p, panel) {
-    point.fromArray(p).sub(root.position);
+    point.fromArray(p).sub(root.position).applyQuaternion(inverse);
     if (c.mode === 'out') {
       inner = Math.sign(dz * point.x - dx * point.z) || inner;
       set(Math.max(opening, 0.36 * c.d/c.need), 'out');
       return;
     }
-    outer = Math.sign(c.rest[0] - h.x) || outer;
-    const start = Math.atan2(0.45 - face, pin + 0.18);
+    outer = out * Math.sign(c.rest[0] - h.x) || outer;
+    const start = Math.atan2(reach - face, pin + 0.18);
     const angle = Math.atan2(point.z - face, pin + outer * point.x) - start;
     set(c.open && c.d > 0 ? Math.max(0, angle/full) : 0, 'in');
     stamp.set(door.position.x, point.y, 0.038).applyQuaternion(hinge.quaternion).add(hinge.position);
-    panel.position.copy(root.position).add(stamp);
-    panel.rotation.set(0, hinge.rotation.y, 0);
+    panel.position.copy(stamp).applyQuaternion(root.quaternion).add(root.position);
+    panel.rotation.set(0, root.rotation.y + hinge.rotation.y, 0);
     panel.scale.set(0.174, 0.229, 0.012);
     panel.visible = true;
   }

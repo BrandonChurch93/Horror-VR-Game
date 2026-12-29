@@ -18,9 +18,9 @@ const { jobs } = floor;
 const directions = makeDirections(nav, sim, floor);
 const restrooms = floor.makers.filter(m => m.code === 'N32' || m.code === 'N33');
 const workshop = floor.makers.filter(m => m.code === 'N6' || m.code === 'N7');
-const corridor = floor.makers.filter(m => m.code === 'N12' || m.code === 'N13');
+const corridor = floor.makers.filter(m => ['N12', 'N13', 'N14'].includes(m.code));
 const hazards = [...restrooms, ...workshop, ...corridor];
-assert.equal(hazards.length, 6);
+assert.equal(hazards.length, 7);
 function clearOfNoise(x, z) {
   for (const m of hazards) {
     assert(Math.hypot(x - m.x, z - m.z) > m.knock + nav.res, 'directions brush ' + m.name);
@@ -251,6 +251,36 @@ assert.equal(route().bearing, undefined);
     other([music()], stack, 45, vr);
     assert.match(other(crash, stack, 55.25, vr).text, /Run right to the trolley/);
     assert.equal(other(pursuit, { ...east, tablet: true }, 56, vr), null);
+    const riser = floor.hides.find(h => h.code === 'H10');
+    const spill = { ...stack, x: 57.2, z: 11 };
+    const clang = { what: 'knocked', thing: 'N14', kind: 'clang', x: 57.2, z: 10.6 };
+    const rung = [...chase, clang];
+    const west = makeFirstWarning(arch, trolley, riser);
+    assert.equal(west([music(), clang], spill, 55, vr), null);
+    assert.match(west(crash, stack, 56, vr).text, /trolley/);
+    west([music()], stack, 65, vr);
+    assert.match(west(rung, spill, 143, vr).text, /heard you.*Sneak back, then stop/);
+    assert.match(west(pursuit, { ...spill, yaw: -Math.PI/2 }, 143.25, vr).text, /Sneak right/);
+    assert.match(west(pursuit, { ...spill, yaw: Math.PI }, 143.5, vr).text, /Sneak forward/);
+    assert.match(west(pursuit, { ...spill, yaw: Math.PI/2 }, 143.75, vr).text, /Sneak left/);
+    const still = { ...spill, z: 12.1 };
+    const wait = west(pursuit, still, 144.5, vr);
+    assert.match(wait.text, /Hold still.*music/);
+    assert(!clearForNotice(still, Math.PI/2, [{ awake: true, x: 52, z: 11.5 }], wait));
+    assert.deepEqual(west(pursuit, still, 149, vr), { waiting: true });
+    assert.deepEqual(west(warning, still, 159, vr), { waiting: true });
+    const quiet = [music()];
+    assert.match(west(quiet, still, 162, vr).text, /Turn left.*Riser cupboard/);
+    assert.match(west(quiet, { ...still, yaw: -Math.PI/2 }, 162.25, vr).text, /Turn around.*Riser/);
+    assert.match(west(quiet, { ...still, yaw: Math.PI }, 162.5, vr).text, /Turn right.*Riser/);
+    const approaching = { ...still, pace: 'sneak', yaw: Math.PI/2, x: 51.9 };
+    assert.match(west(quiet, approaching, 168, vr).text, vr ? /Riser.*Half tilt/ : /Riser.*Hold Z/);
+    assert.equal(west(quiet, { ...approaching, x: 49.7, prompt: 'Pull' }, 170, vr), null);
+    assert.equal(west(quiet, approaching, 170.25, vr), null);
+    assert.equal(makeFirstWarning(arch, trolley, riser)(rung, { ...spill, tablet: true }, 147, vr), null);
+    const shut = makeFirstWarning(arch, trolley);
+    assert.doesNotMatch(shut(rung, spill, 148, vr).text, /cupboard|trolley/);
+    assert.deepEqual(shut(quiet, still, 169, vr), { resume: true });
     const fresh = makeFirstWarning();
     for (const block of [{ tablet: true }, { phase: 'hidden' }, { phase: 'entering' },
       { prompt: 'Grip the handle' }, { steps: 19, saidUntil: 20 }]) {
@@ -354,7 +384,7 @@ function follow(job, x, z, source, stride = 0.08, checkStep) {
 }
 follow(jobs[5], 40.2, 1, 'Workshop climate panel');
 
-// Run the rounded compass past both hazards from each hiding place.
+// Run the rounded compass past the cart and chairs from the western hides.
 const cleaner = floor.hides.find(h => h.code === 'H8');
 const sheet = floor.hides.find(h => h.code === 'H9');
 for (const [job, from] of [[jobs[5], sheet], [jobs[2], cleaner]]) {
@@ -364,8 +394,17 @@ for (const [job, from] of [[jobs[5], sheet], [jobs[2], cleaner]]) {
     clearOfNoise(px, pz);
     for (const m of corridor) if (Math.abs(px - m.x) < .2 && pz < 13) passed.add(m.code);
   });
-  assert.equal(passed.size, corridor.length, 'missed a corridor hazard from ' + from.name);
+  assert.deepEqual([...passed].sort(), ['N12', 'N13'], 'missed a corridor hazard from ' + from.name);
 }
+
+// Approaching the Plant room from the dead end used to cut the corner
+// at the bucket. Follow the actual rounded arrow at sprint speed.
+night.jobs = [{ code: 'J1', fixedAt: -1 }];
+for (const z of [10.7, 11.5, 12.3]) {
+  follow(jobs[0], 59, z, 'east end of Service corridor', rules.player.run * 4 * BODY_DT, clearOfNoise);
+}
+const riser = floor.hides.find(h => h.code === 'H10');
+follow(jobs[0], riser.ex, riser.ez, riser.name, rules.player.run * 4 * BODY_DT, clearOfNoise);
 
 // A sprint from the sentry box used to follow the arrow straight into
 // the bottles. Check the five-degree compass every four movement steps.

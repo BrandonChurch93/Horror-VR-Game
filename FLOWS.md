@@ -80,6 +80,13 @@
 - Release the grip. Look back along the corridor under the raised hem. Both eyes should see the aisle. Once the search passes, check the tablet, lower it and squeeze the rail inside to leave (E again). The sheet should drop behind you and the compass should lead to the next repair.
 - Run `node tools/stacked-chairs.mjs` for the fall, reset, sheet, sightlines and both grip settings. Run `node tools/directions-check.mjs` for the route past both corridor hazards.
 
+## Escape the clang by the Plant room
+- Start: continue east past the striped trolley to the Plant room door. Look for the yellow sign hanging from the wall and the drip falling into the striped steel bucket. The middle of the corridor is clear. At half stick tilt (hold Z on desktop), ease against the bucket without tipping it.
+- Back up, then walk into it. The handle should fold down, the rim should bounce twice and the water should spread across the floor. No pickup. One clang, even if you walk past again. If the Listener hears you, staying by the noise can get you caught.
+- Retry the same night. Check that the bucket is upright and full. This time, if the clang draws the Listener, sneak away from the drip toward the opposite wall, then stop. Watch the search. Wait for the warning music to fade before heading west. A sprint down the corridor can take you straight into the Listener.
+- When the Riser cupboard is available, look for a turn toward it after the music fades. The cue should give way to switches and grip prompts. Look for the vented steel door on the south wall marked HIDE. Pull the handle toward you with your free grip (E on desktop). Let go. Check the tablet from cover, lower it and push the inside grip away to leave (E again). Pick up the compass route to the repair.
+- Run `node tools/drip-bucket.mjs` for the knock, spill, catch and quiet escape. `node tools/cover-doors.mjs` checks the opening and grips. `node tools/directions-check.mjs` checks both turns, a closed cupboard and the way to the breaker.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.
