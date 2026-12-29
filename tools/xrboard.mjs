@@ -185,18 +185,25 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
   const view = (head, yaw, pitch, text, raised, switchLine = false, direction = false, about = null) => {
     const lines = text.split('|').map(text => ({ text, size: 0.28 }));
-    w.frame({ head, yaw, pitch, about, switchLine, prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, false) });
-    const pts = [];
     for (const [i, eye] of eyes.entries()) {
       eye.rotation.set(pitch, yaw, 0, 'YXZ');
       eye.position.set(i ? 0.032 : -0.032, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...head));
       eye.updateMatrixWorld();
+    }
+    const whole = (points, lim) => eyes.every(eye => points.every(point => {
+      const p = new THREE.Vector3(...point).project(eye);
+      return Math.abs(p.x) <= lim && Math.abs(p.y) <= lim && Math.abs(p.z) < 1;
+    }));
+    const vanView = about === 'H2' || about === 'H2 shut' ? { head, whole } : null;
+    w.frame({ head, yaw, pitch, about, vanView, switchLine, prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, false) });
+    const pts = [];
+    for (const eye of eyes) {
       for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
         pts.push(m.localToWorld(new THREE.Vector3(x, y, 0)).project(eye));
     }
     return {
       inside: m.visible && pts.every(p => Math.abs(p.x) < 0.92 && Math.abs(p.y) < 0.92 && Math.abs(p.z) < 1),
-      bottom: Math.min(...pts.map(p => p.y)), y: m.position.y,
+      bottom: Math.min(...pts.map(p => p.y)), top: Math.max(...pts.map(p => p.y)), y: m.position.y,
     };
   };
   const route = 'Climate alarm in Workshop|Behind you: Climate panel';
@@ -255,6 +262,19 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     const lane = glance(-90), edge = glance(-58), sill = glance(-30);
     say([lane, edge, sill].every(v => v.inside) && lane.bottom > .3 && Math.abs(edge.y - lane.y) < 1e-9 && sill.y < 1.28,
       about + ': look back above the Listener, then lower the cue at the sill', JSON.stringify([lane, edge, sill]));
+    const front = (z, eye, down) => view([van.ex, eye, z], 0, THREE.MathUtils.degToRad(-down),
+      message, false, false, false, about);
+    const above = [[7.70, 18], [6.47, 26]].every(([z, down]) => {
+      const p = front(z, 1.62, down);
+      return p.inside && eyes.every(eye => p.bottom > new THREE.Vector3(van.x, 1.52, 6.072).project(eye).y);
+    });
+    const reach = front(6.47, 1.07, about === 'H2' ? 48 : 51);
+    const below = eyes.every(eye => reach.top < new THREE.Vector3(van.x, .46, 6.026).project(eye).y);
+    const steady = m.position.clone();
+    const held = front(6.47, 1.07, 49);
+    say(above && reach.inside && below && held.inside && m.position.equals(steady),
+      about + ': cue clears the sign on approach and stays below the hand at the grip',
+      JSON.stringify({ above, below, reach, held }));
   }
 }
 // The phone escape approaches the double locker face on. The grip hint

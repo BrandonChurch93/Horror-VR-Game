@@ -528,6 +528,7 @@ export function makeWords({ scene, hides = [] }) {
     const n = W.prompt, h = view.head;
     const down = -THREE.MathUtils.radToDeg(pitch);
     const slot = down >= (shelf?.slot === c.working ? c.back : c.down) ? c.working : c.approach;
+    if (slot === c.approach && h[1] < (c.minApproachEye ?? 0)) return null;
     if (shelf && shelf.slot === slot && Math.hypot(h[0] - shelf.at[0], h[1] - shelf.at[1], h[2] - shelf.at[2]) <= (c.walkAway ?? n.walkAway) &&
         Math.abs(turnOf(yaw - shelf.yaw)) <= THREE.MathUtils.degToRad(c.turnAway ?? n.turnAway) && view.whole(shelf.corners, 1)) return shelf;
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
@@ -566,7 +567,7 @@ export function makeWords({ scene, hides = [] }) {
 
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines, raised? } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, deskView = null, pitch = 0, sill = null, coverLine = false, switchLine = false }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, deskView = null, vanView = null, pitch = 0, sill = null, coverLine = false, switchLine = false }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -624,6 +625,10 @@ export function makeWords({ scene, hides = [] }) {
     if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleLow = null;
     if (!shell && small.mesh.visible && deskView) shelf = panelShelf(deskView, pitch, yaw, W.deskLine);
     else if (!shell && small.mesh.visible && repairView) shelf = panelShelf(repairView, pitch, yaw, repairLines[about] ?? W.panelLine);
+    // Only when facing the sill. COVER (a look down the lane) and
+    // RAISED (a hunter warning) must leave an approaching face clear.
+    else if (!shell && small.mesh.visible && vanView && !dockIs && small.layout === W.prompt)
+      shelf = panelShelf(vanView, pitch, yaw, W.vanLine);
     else if (!shell && small.mesh.visible && aisle && !dockIs && about === 'H17') shelf = aisleShelf(small, aisle, pitch);
     else shelf = null;
     if (!shell && small.mesh.visible && (dockIs || shelf)) {

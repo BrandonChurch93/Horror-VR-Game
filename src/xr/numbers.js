@@ -463,6 +463,14 @@ export const XR = {
     // R727: metres below the normal anchor, for an initially outward entry
     // at the upright sarcophagus. Require the full plane in both eyes.
     aisle: { drop: 0.27, floor: 0.3, inside: 0.99 },
+    // H2: above the HIDE / CLOSED sign on the walk in, below the
+    // half-metre grip when looking down. The sign tops out at 1.52 m.
+    vanLine: {
+      down: 34, back: 31, inside: 0.94, floor: 0.07, turnAway: 14, walkAway: 0.12,
+      minApproachEye: 1.52,
+      approach: { far: 1.25, left: 0, up: 0.13, tilt: 6 },
+      working: { far: 0.4, left: 0, up: -1.09, tilt: -70 },
+    },
     // Keep directions above the alarm glass. Looking steeply down at
     // the chair switches to a second fixed position, beneath the desk.
     deskLine: {
