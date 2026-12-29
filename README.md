@@ -58,6 +58,8 @@ Listen for each creature's warning music. The first time you hear it on its own,
 
 For an early distraction, turn left as you leave Security. Look for the [brass-handled coin tray](FLOWS.md#throw-the-lobby-coin-tray) on the donation stand. In VR, squeeze the handle with your free grip, swing and let go. On desktop, click to take the tray, aim and click again to throw. Throw away from the arch to the Great Hall. Wait for the Listener to follow the clatter, then sneak past. You can pick the tray up again.
 
+On the way to the Restrooms, look for [GUIDES beside the cloakroom](FLOWS.md#pass-the-lobby-guide-rack). The open map sticks out into the aisle. Give it room or sneak past at half stick tilt (Z on desktop). Clip it at a walk or sprint and the whole rack goes over. If the Listener is nearby, move away quietly before it reaches the noise.
+
 If it hears you at the arch from the Lobby to the Great Hall, you can also [run for the hollow tree](FLOWS.md#escape-down-the-carpet). Turn left just inside the arch. Follow the red carpet with the gold edge. It muffles your boots, not the glass on the trolley. Stop at HIDE. Slide the cloth toward your free hand in VR, or press E on desktop. Wait for the search to pass, then slide again or press E to leave. Sneak back toward the Service corridor.
 
 Keep to the right of the brass trolley to slip past the bottles. To draw the Listener away instead, throw the carrier off the carpet toward the mammoth. In VR, reach for the handle with your free hand, squeeze the grip, swing and let go. On desktop, click to take the bottles, aim, then click again to throw. Stay still until you hear the crash and see the Listener turn. If you start running too soon it can follow your footsteps instead.

@@ -20,6 +20,7 @@ import { buildRunner } from './runner.js';
 import { buildDrinks } from './drinks.js';
 import { buildCoinTray } from './coin-tray.js';
 import { buildOfficeChair } from './office-chair.js';
+import { buildGuideRack } from './guide-rack.js';
 import { buildHollowTree } from './hollow-tree.js';
 import { buildCoverDoor } from './cover-doors.js';
 
@@ -36,6 +37,7 @@ import { buildCoverDoor } from './cover-doors.js';
 //   'carrier' a removable load with its own trolley and broken glass, not the generic jar or its fragments;
 //   'tray' the reusable coin tray and the stand it leaves behind;
 //   'chair' a rolling chair that swivels instead of toppling like the generic clatter tray;
+//   'guides' a literature rack with a yielding map shelf that tips onto its east side;
 //   'body'  a body by name (world/props.js): the two lures, which the night shows and which do not move, and the shapes a room
 //           builds as loose bodies under the thing's code (data/props.json, data/statues.json): the night lays those on their
 //           side when the thing is knocked, and of a thing that breaks it leaves out the body that stands highest;
@@ -397,12 +399,15 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const tray = donation && buildCoinTray(group, donation);
   const seat = body.makers.find(m => m.code === 'N30');
   const chair = seat && buildOfficeChair(group, seat, PROPS.clatter.place.find(p => p.code === seat.code).rot);
+  const brochures = body.makers.find(m => m.code === 'N28');
+  const guideRack = brochures && buildGuideRack(group, brochures, map, rules.hand.body);
   const makers = body.makers.map((m) => {
     const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
     const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, BOX_TALL, 0.26];
     if (q === trolley) size[1] = drinks.tall;
     if (q === donation) size[1] = tray.tall;
     if (m === seat) size[1] = chair.tall;
+    if (m === brochures) size[1] = guideRack.tall;
     m.tall = size[1];                          // R413: how high what is drawn for it stands; fit() says it again when the page's shape for it changes
     const k = K.add(size, tint[m.kind], 0.06), shards = B.add([0.5, 0.03, 0.5], tint[m.kind], 0.04);
     // what the build has for it: a copy of a kind, or bodies by name (those marked `night` start left out and are the night's to show)
@@ -427,6 +432,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     if (drinks && v.code === trolley.code) return 'carrier';
     if (tray && v.code === donation.code) return 'tray';
     if (chair && v.code === seat.code) return 'chair';
+    if (guideRack && v.code === brochures.code) return 'guides';
     const mine = v.bodies.filter((b) => b.night), built = v.bodies.filter((b) => !b.night);
     if (built.length && !v.canThrow && built.every((b) => propBody(b.name))) return 'body';
     if (ROOMS_SHAPE[v.code]) return listed(...ROOMS_SHAPE[v.code]) ? 'shape' : 'box';
@@ -657,9 +663,9 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       if (q.home) v.drawn = 'standing';
       return;
     }
-    if (v.as === 'chair') {
+    if (v.as === 'chair' || v.as === 'guides') {
       showCopy(v.code, false);
-      v.drawn = 'standing';
+      if (v.as === 'chair') v.drawn = 'standing';
       return;
     }
     if (v.as === 'carrier') {
@@ -943,6 +949,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     drinks?.scatter((b.steps + (alpha ?? 0)) * BODY_DT);
     tray?.show((b.steps + (alpha ?? 0)) * BODY_DT);
     chair?.show(alpha);
+    guideRack?.show(alpha);
     const load = makers[b.holding];
     carried = ownLoad(load) ? load : null;
     const led = !F.nocam && (t % 2) < 1.6;
@@ -961,7 +968,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // how noise maker i is drawn now, in a word: 'standing', 'fallen', 'broken', 'in the hand' or 'where it landed' (for tests)
   // on(i): how high it stands at home, and how high its pieces lie there once broken (metres; for tests)
   // leaveTo(taken): see above. owned(): the codes of the things the night leaves to the rooms now, and the rooms whose fittings it does (for tests)
-  // as(i): 'copy', 'carrier', 'tray', 'chair', 'body', 'shape', 'room' or 'box'. before(): the things as they stand before a night
+  // as(i): 'copy', 'carrier', 'tray', 'chair', 'guides', 'body', 'shape', 'room' or 'box'. before(): the things as they stand before a night
   // crate(): the Listener's crate: { room, shape, body, shut }: shut true or false as the night has it now, null where the page
   // does not hold both of its shapes and the room's piece stands as built (for tests)
   // grips(): R300, the parts of the faults that the fix moves, as posed in this picture: [{ code (the fault), body (its name),
@@ -975,7 +982,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // covers() (R396, for tests): the covering of each hiding spot that has one of the night's own, as the mesh has it now:
   // [{ code, cover, pieces: how many boxes it is made of, drawn: where each of them is drawn now ([x, y, z]; none on a shut night) }]
   const coversNow = () => body.hides.flatMap((h, i) => (h.cover ? [{ code: h.code, cover: h.cover, pieces: hides[i].worn.length, drawn: hides[i].worn.map((p) => B.drawnAt(p.k)).filter(Boolean) }] : []));
-  return { group, show, before: settle, tree, chair, coverDoors, physicalCover, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, tree, chair, guideRack, coverDoors, physicalCover, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     poseAmp: amp.pose,
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }

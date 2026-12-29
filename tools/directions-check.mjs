@@ -331,6 +331,17 @@ for (const code of ['H11', 'H15']) {
 assert(floor.walkable(drinks.x - 1, drinks.z, drinks.x + 1, drinks.z));
 follow(jobs[11], drinks.x, drinks.z, 'trolley');
 
+// The compass should not send a sprint into the brass map edge on
+// the return to the tap. Deliberately walking up to it still works.
+const guides = floor.makers.find(m => m.code === 'N28');
+for (const [x, z, start] of [[30, 30.5, 'Great Hall arch'], [39.5, 32.5, 'Paintings arch'],
+  [34.55, 32.5, 'north of map'], [35.6, 34, 'east of map'], [32.4, 35.85, 'cloakroom']]) {
+  follow(jobs[11], x, z, start, rules.player.run * 4 * BODY_DT, (u, v) => {
+    assert(Math.hypot(u - guides.x, v - guides.z) > guides.knock + nav.res, 'arrow brushes guides from ' + start);
+  });
+}
+follow(jobs[11], guides.x, guides.z - .43, 'map shelf');
+
 let entrances = 0, officeRoutes = 0;
 for (const job of jobs) {
   night.jobs = [{ code: job.code, fixedAt: -1 }];

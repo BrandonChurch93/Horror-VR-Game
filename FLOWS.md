@@ -50,6 +50,12 @@
 - Expect: the tray leaves the hand, lands once and stays available where it fell. A nearby Listener should turn toward the clatter. Stay quiet and slip past it toward the Great Hall. Running can still bring it back to the guard.
 - Retry: after a catch, retry the same night and return to the stand. Expect one tray at the original height, nothing in hand and no second tray on the floor.
 
+## Pass the Lobby guide rack
+- Start: walk from Security into the Lobby. Pass the round settee toward the Restrooms. Find the brass GUIDES sign by the cloakroom and look down at the map sticking out from the shelves.
+- Walk across the map edge with the Listener close enough to hear. The rack should tip onto its side and clatter once. Backing over the empty footprint later should not knock a second rack over. The fallen guides should stay on the floor.
+- Retry the same night. Look for one upright rack. Brush the map at half stick tilt or hold Z while moving on desktop. The binding should give without a clatter. Follow the tablet compass toward the tap. It should leave the stand clear even at a sprint.
+- Run `node tools/guide-rack.mjs` for the two approaches and `node tools/directions-check.mjs` for the routes.
+
 ## Let the Listener pass
 - Start: default night, tablet lowered in Security after the first alarm. Walk from the Lobby to the Great Hall as the warning music starts.
 - Steps: keep walking once. Check that the first warning changes when the hunt starts, then disappears on a close approach. At the report, retry the same night. This time release the stick or movement keys when the warning asks you to stop.

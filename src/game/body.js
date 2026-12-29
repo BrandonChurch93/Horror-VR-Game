@@ -1,5 +1,6 @@
 import { BODY_DT, RULES_DT, BODY_PER_RULE } from '../core/time.js';
 import { overStand } from '../core/donation-stand.js';
+import { touchesStand } from '../core/guide-stand.js';
 import { onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, coverPrompt, fixWords } from './input.js';
 
@@ -88,6 +89,12 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       // how near the body must be to take it up: a thing in the middle of a wide table is taken by leaning over from the table's edge
       take: Math.max(hand.use, off + hand.lean) };
   });
+
+  const guides = makers.find(m => m.code === 'N28');
+  // The rack isn't a permanent wall. Slide along it on a quiet pass,
+  // and let the guard step over it once a knock has tipped it away.
+  const uprightAt = (x, z, night) => guides && !night.nmDone[guides.i] &&
+    touchesStand(x - guides.x, z - guides.z, R);
 
   // a night starts facing the nearest door of the room it starts in
   const startYaw = (() => {
@@ -258,7 +265,13 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     const v = pl[want], sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
     const dx = (-sin * mz + cos * mx) * v * BODY_DT, dz = (-cos * mz - sin * mx) * v * BODY_DT;
     const x0 = s.x, z0 = s.z;
-    if (len > 0.01) { if (ok(s.x + dx, s.z)) s.x += dx; if (ok(s.x, s.z + dz)) s.z += dz; }
+    let pressed = false;
+    if (len > 0.01) {
+      if (uprightAt(s.x + dx, s.z, night)) pressed = true;
+      else if (ok(s.x + dx, s.z)) s.x += dx;
+      if (uprightAt(s.x, s.z + dz, night)) pressed = true;
+      else if (ok(s.x, s.z + dz)) s.z += dz;
+    }
     const went = Math.hypot(s.x - x0, s.z - z0);
     s.pace = went > 1e-4 ? want : 'still';
     if (order[s.pace] > order[acc.pace]) acc.pace = s.pace;
@@ -332,7 +345,11 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     }
     advanceFlying();
     // knocked by the body: only at a walk or a run, never at a sneak or a crouch
+    // Even starting a sprint against the shelf after a sneak can tip
+    // it. Don't retrigger at the empty footprint after the cooldown.
+    if (pressed && want !== 'sneak' && !acc.bumps.includes(guides.i)) acc.bumps.push(guides.i);
     if (s.pace === 'walk' || s.pace === 'run') for (const m of makers) {
+      if (m === guides && night.nmDone[m.i]) continue;
       if (m.kind === 'lure' || m.moved || m.broken || night.nmDone[m.i] > night.t || acc.bumps.includes(m.i)) continue;
       if (Math.hypot(m.x - s.x, m.z - s.z) <= m.knock) { acc.bumps.push(m.i); if (m.kind === 'shatter') m.broken = true; }
     }

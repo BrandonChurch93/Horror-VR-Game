@@ -102,26 +102,30 @@ export function makeDirections(nav, sim, body) {
     return null;
   }
 
-  // The trolley can be knocked, so it isn't a wall on the walking grid.
-  // Keep the compass clear of both the glass and the shelf behind it.
-  // Use the parked position, never the moving hand or the thrown bottles.
-  const drinks = body.makers.find(m => m.code === 'N21');
-  const cart = nav.noise[drinks.i];
-  const cx = cart.x, cz = cart.y + TROLLEY_INSET;
-  const radius = drinks.knock + TROLLEY_INSET + nav.res;
-  function pastCart(x, z, tx, tz) {
+  // Route past the guide rack and drinks trolley, not through their
+  // knock radii. Use their home positions, never a thrown carrier or
+  // moving hand. Leave room behind the bottles for the deeper shelf.
+  const hazards = body.makers.filter(m => m.code === 'N21' || m.code === 'N28').map(m => {
+    const at = nav.noise[m.i], inset = m.code === 'N21' ? TROLLEY_INSET : 0;
+    return { cx: at.x, cz: at.y + inset, radius: m.knock + inset + nav.res };
+  });
+  function pastHazards(x, z, tx, tz) {
     const dx = tx - x, dz = tz - z;
-    const along = (cx - x) * dx + (cz - z) * dz;
-    if (along <= 0) return true; // Already at the tray? Allow a step away.
-    const t = Math.min(1, along / (dx * dx + dz * dz));
-    return (x + t * dx - cx) ** 2 + (z + t * dz - cz) ** 2 >= (radius + nav.res * 0.7) ** 2;
+    for (const { cx, cz, radius } of hazards) {
+      const along = (cx - x) * dx + (cz - z) * dz;
+      if (along <= 0) continue; // Already beside one? Allow a step away.
+      const t = Math.min(1, along / (dx * dx + dz * dz));
+      if ((x + t * dx - cx) ** 2 + (z + t * dz - cz) ** 2 < (radius + nav.res * 0.7) ** 2) return false;
+    }
+    return true;
   }
 
   // Allow a cell for steering error at bends, a little less on the
   // straight stretches between them. This never changes player collisions.
   const lane = {
-    ok: (x, z) => (x - cx) ** 2 + (z - cz) ** 2 >= (radius + nav.res) ** 2 && body.ok(x, z, nav.res),
-    walkable: (x, z, tx, tz) => pastCart(x, z, tx, tz) && body.walkable(x, z, tx, tz, nav.res * 0.7),
+    ok: (x, z) => body.ok(x, z, nav.res) && hazards.every(({ cx, cz, radius }) =>
+      (x - cx) ** 2 + (z - cz) ** 2 >= (radius + nav.res) ** 2),
+    walkable: (x, z, tx, tz) => pastHazards(x, z, tx, tz) && body.walkable(x, z, tx, tz, nav.res * 0.7),
   };
   // Build the grid at load, not during the guard's first chase.
   const walker = makeWalker(lane, nav);
