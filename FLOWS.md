@@ -11,6 +11,12 @@
 - Expect: CAM and the single lit number follow the selection. YOU stays in the Security office with 0 of 3 fixed. Camera 2 looks from the Lobby arch across both aisles toward the mammoth and the far door. The clock advances. The control hints use the current hand. No alarm, direction or creature marker gives away what will happen. On a narrow window the first and last keys and the bottom instruction are still in view.
 - Run `node tools/tablet-watch.mjs` for the labels and highlighted key, including a camera outage with all three alarms open. Check actual readability in the game.
 
+## Hide in the Security office
+- Start: clock in on Night 1. Turn back toward the lockers beside the Sculpture court door. Follow HIDE to the middle one.
+- Steps: in VR, take the striped grip, draw the door partway and release. The door should close without pulling the guard inside. Take it again and pull the full distance. On desktop use E to enter and E again to leave.
+- Inside: look through the metal vents toward the desk and turn right to watch the Lobby entrance. No black screen mask, sign or hinge should cross the middle of the view. Look down for the exit grip and check the first alarm on the tablet. Lower it, squeeze again and push out. The next direction should point to the Lobby, not back to the locker.
+- On a pursuit: the Listener can still hear a late entry. Check the approach through the vents and that a catch opens the door, then retry the same night. The door should be shut, the tablet down and the hands free at midnight.
+
 ## Check the first alarm
 - Start: a fresh night with seed 666.
 - Steps: raise the tablet with Tab, check Camera 8, lower it and wait for the first fault.

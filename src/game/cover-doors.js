@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { floorLit } from '../core/play.js';
 import { hardware } from './repair-hardware.js';
+import { cutLockerFront, locker, lockerFront } from './office-locker.js';
 
 // Replace the solid skin only in the two room meshes we know. Keep the
 // roof, adjoining partitions, head rail, and all their baked lighting.
@@ -193,14 +194,14 @@ function handle(s, inside, y) {
   const target = new THREE.Vector3();
   function place(pivot, side, open, point) {
     if (root.parent !== pivot) pivot.add(root);
-    const at = inside ? 0.15 : s === watch ? 0.039 : 0.205;
-    root.position.set(side * (at - radius), y, 0);
+    const at = inside ? 0.15 : s === watch ? 0.039 : s === locker ? 0.18 : 0.205;
+    root.position.set(side * (at - (s.hinge ?? radius)), y, -face * (s.recess ?? 0));
     // The accepted pull follows an arc, the push a straight line. Transform
     // either point back into the moving leaf's local frame before fitting.
     if (point) {
       target.copy(point).sub(pivot.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -pivot.rotation.y).sub(root.position);
     } else {
-      const length = inside ? s.depth - 0.35 : s === watch ? 0.60 - s.depth : 0.693 - s.depth;
+      const length = s.recess ?? (inside ? s.depth - 0.35 : s === watch ? 0.60 - s.depth : 0.693 - s.depth);
       target.set(!inside && s === watch ? -side * at : 0, 0, face * (length + (0.08 - length) * open));
     }
     bar.visible = !point;
@@ -214,19 +215,20 @@ function handle(s, inside, y) {
 const smooth = (k) => THREE.MathUtils.smoothstep(k, 0, 1);
 const full = Math.PI * 0.49;
 
-export function buildCoverDoor(group, wood, h, oak = null) {
-  if (!h || (h.code !== 'H11' && h.code !== 'H23')) return null;
-  const box = h.code === 'H11', s = box ? watch : stall, out = box ? 1 : -1;
-  if (!cutDoor(wood, box)) return null;
+export function buildCoverDoor(group, mesh, h, oak = null) {
+  const s = { H11: watch, H22: locker, H23: stall }[h?.code];
+  if (!s) return null;
+  const box = s === watch, out = box ? 1 : -1;
+  if (s === locker ? !cutLockerFront(mesh) : !cutDoor(mesh, box)) return null;
   const root = new THREE.Group();
   root.name = s.name;
   root.position.set(h.x, 0, h.z);
   root.rotation.y = box ? 0 : Math.PI;
   group.add(root);
-  lining(root, s, oak);
-  const leaves = sides.map(side => makeLeaf(root, s, side, oak));
+  if (s !== locker) lining(root, s, oak);
+  const leaves = s === locker ? lockerFront(root) : sides.map(side => makeLeaf(root, s, side, oak));
   const leaf = side => leaves[side > 0 ? 1 : 0];
-  const pull = handle(s, false, box ? 1.05 : 1.015), push = handle(s, true, h.eye - 0.30);
+  const pull = handle(s, false, box ? 1.05 : s === locker ? 1.02 : 1.015), push = handle(s, true, h.eye - 0.30);
   const local = new THREE.Vector3(), badge = new THREE.Vector3();
   let opening = 0, last = 'free', held = 0;
   let outer = box ? 1 : -1, inner = 1;
@@ -251,12 +253,16 @@ export function buildCoverDoor(group, wood, h, oak = null) {
     local.x *= out; local.z *= out;
     if (inside) inner = Math.sign(local.x) || inner;
     else if (box) outer = Math.sign(c.pivot[0] - h.x) || outer;
-    const arc = c.open ? Math.asin(Math.min(1, c.d / radius)) / full : 0;
+    // The locker push is straight out, not around the outside crank.
+    // Turn the return leaf far enough to keep the palm inside its channel.
+    const angle = inside && s === locker ? Math.atan2(c.d, s.hinge - 0.15) : Math.asin(Math.min(1, c.d / radius));
+    const arc = c.open ? angle / full : 0;
     set(inside ? Math.max(opening, arc) : arc, inside ? null : local, inside ? local : null);
     if (inside) return;
     // Stamp the moving panel, not a second leaf in front of the glove.
-    const pivot = leaf(outer);
-    badge.set(-outer * (box ? 0.195 : 0.263), p[1], 0.042);
+    const pivot = leaf(s === locker ? -outer : outer);
+    if (s === locker) badge.set(outer * s.hinge / 2, p[1], 0.025 - s.recess);
+    else badge.set(-outer * (box ? 0.195 : 0.263), p[1], 0.042);
     badge.applyQuaternion(pivot.quaternion).add(pivot.position);
     panel.position.set(h.x + out * badge.x, badge.y, h.z + out * badge.z);
     panel.rotation.set(0, root.rotation.y + pivot.rotation.y, 0);
@@ -264,6 +270,6 @@ export function buildCoverDoor(group, wood, h, oak = null) {
     panel.visible = true;
   }
   set(0);
-  return { code: h.code, i: h.i, show, follow, crown: box ? 1.991 : 2.006,
+  return { code: h.code, i: h.i, show, follow, crown: box ? 1.991 : s === locker ? 1.96 : 2.006,
     state: () => ({ opening, inside: inner, outside: outer }) };
 }

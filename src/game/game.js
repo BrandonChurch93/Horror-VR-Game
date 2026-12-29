@@ -56,8 +56,12 @@ export async function makeGame(o) {
   }
   const oak = scene.getObjectByName('sculpture_oak')?.material?.map;
   const wood = scene.getObjectByName('hall_wood')?.geometry;
-  const coverWood = { armour: scene.getObjectByName('armour_wood')?.geometry, rest: scene.getObjectByName('rest_wood')?.geometry };
-  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverWood, firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
+  const coverMeshes = {
+    armour: scene.getObjectByName('armour_wood')?.geometry,
+    rest: scene.getObjectByName('rest_wood')?.geometry,
+    office: scene.getObjectByName('office_metal')?.geometry,
+  };
+  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
   const directions = makeDirections(nav, sim, body), signs = buildDoorSigns(map, nav);
   const reminder = makeRouteReminder();

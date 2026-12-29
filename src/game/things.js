@@ -88,7 +88,7 @@ function boxes(count, name, shadows) {
 }
 const frameAt = (x, y, z, ry = 0, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0)), new THREE.Vector3(1, 1, 1));
 
-export function buildThings({ map, nav, rules, body, oak = null, wood = null, coverWood = {}, firstLight = null, own = null, finished: drawn = [] }) {
+export function buildThings({ map, nav, rules, body, oak = null, wood = null, coverMeshes = {}, firstLight = null, own = null, finished: drawn = [] }) {
   const finished = new Set(drawn);
   const group = new THREE.Group(); group.name = 'night things';
   const st = rules.stage, roomOf = Object.fromEntries(map.rooms.map((r) => [r.id, r]));
@@ -293,9 +293,9 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   buildRunner(group);
   const tree = finished.has('hall') ? buildHollowTree(group, wood, body.hides.find(h => h.code === 'H15')) : null;
   const coverDoors = new Map();
-  for (const [room, code] of [['armour', 'H11'], ['rest', 'H23']]) {
+  for (const [room, code] of [['armour', 'H11'], ['office', 'H22'], ['rest', 'H23']]) {
     if (!finished.has(room)) continue;
-    const door = buildCoverDoor(group, coverWood[room], body.hides.find(h => h.code === code), oak);
+    const door = buildCoverDoor(group, coverMeshes[room], body.hides.find(h => h.code === code), oak);
     if (door) coverDoors.set(door.i, door);
   }
   const physicalCover = i => tree?.i === i || coverDoors.has(i);

@@ -495,6 +495,7 @@ export const XR = {
         // The inside bar is 15 cm to the side and 35 cm ahead. Keep the
         // first word beside the bar when looking straight at that grip.
         H11: { offset: 0.06, turn: [18, 40] },
+        H22: { offset: 0.06, turn: [18, 40] },
         H23: { offset: 0.06, turn: [18, 40] },
         H15: { offset: 0.025, turn: [26, 54] },
       },

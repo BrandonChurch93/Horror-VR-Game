@@ -1,4 +1,4 @@
-// node tools/cover-doors.mjs — the two real room meshes, not a test cube.
+// node tools/cover-doors.mjs — use the game's room meshes, not test cubes.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Group, Raycaster, Scene, Vector3 } from 'three';
@@ -15,30 +15,39 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.ex, h.z - h.ez) });
 const point = new Vector3();
-for (const [code, removed] of [['H11', 4], ['H23', 38]]) {
+for (const [code, removed] of [['H11', 4], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
-  const wood = scene.getObjectByName(h.room + '_wood');
-  const count = wood.geometry.index.count;
-  const door = buildCoverDoor(group, wood.geometry, h);
-  assert.equal(count - wood.geometry.index.count, 3 * removed);
+  const shell = scene.getObjectByName(h.room + (code === 'H22' ? '_metal' : '_wood'));
+  const count = shell.geometry.index.count;
+  const door = buildCoverDoor(group, shell.geometry, h);
+  assert.equal(count - shell.geometry.index.count, 3 * removed);
   coverDoors.set(h.i, door);
   // A second installation must not cut another hole or leave extra props.
-  assert.equal(buildCoverDoor(group, wood.geometry, h), null);
+  assert.equal(buildCoverDoor(group, shell.geometry, h), null);
   assert.equal(group.children.length, coverDoors.size);
   function blocked(y, x = 0, z = 1) {
     room.updateMatrixWorld(true);
-    wood.updateWorldMatrix(true, false);
+    shell.updateWorldMatrix(true, false);
     const ray = new Raycaster(new Vector3(h.x + 0.032, y, h.z),
       new Vector3(x, 0, out * z).normalize(), 0, 1.1);
-    return ray.intersectObjects([wood, group], true).length > 0;
+    return ray.intersectObjects([shell, group], true).length > 0;
   }
   assert(!blocked(h.eye), code + ': aisle hidden at eye level');
   assert(blocked(1.13), code + ': solid lower door missing');
   if (code === 'H11') {
     assert(!blocked(0.71, -1, 0.78), 'Listener hidden in lower corner');
     assert(blocked(1.4, -1, 0.78), 'missing return above lower corner');
+  } else if (code === 'H22') {
+    for (const dx of [-0.032, 0.032]) {
+      const eye = new Vector3(h.x + dx, h.eye, h.z);
+      for (const dest of [[26, 0.81, 37.5], [23, 0.68, 37.4], [21.2, 0.8, 37.75]]) {
+        const ray = new Raycaster(eye, new Vector3(...dest).sub(eye).normalize(), 0, 1.1);
+        assert(!ray.intersectObjects([shell, group], true).length, 'office sightline blocked: ' + dest);
+      }
+    }
+    assert(blocked(1.62, 0, -1) && blocked(1.62, 1, 0), 'locker back or side missing');
   } else assert(!blocked(0.08), 'no gap under stall');
 
   for (const light of ['left', 'right']) for (const inside of [false, true]) {
@@ -50,6 +59,18 @@ for (const [code, removed] of [['H11', 4], ['H23', 38]]) {
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
+    if (code === 'H22') {
+      const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
+      assert.equal(move(half, true), false);
+      way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
+      assert(door.state().opening > 0);
+      assert.equal(move(half, false), false);
+      door.show(b, 1);
+      way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
+      assert(!way.holds() && !door.state().opening, 'short release left the locker open');
+      move(e.rest, true, true);
+      assert(way.holds());
+    }
     for (const fraction of [0, 0.5, 1]) {
       assert.equal(move(e.rest.map((p, i) => p + fraction * e.need * e.way[i]), true), fraction === 1);
       door.show(b, 1);
@@ -73,4 +94,4 @@ for (const [code, removed] of [['H11', 4], ['H23', 38]]) {
   door.show(null);
   assert(blocked(1.13));
 }
-console.log('Sentry box and stall: room cuts, sightlines, both grips, push, pull, catch and reset passed.');
+console.log('Sentry box, office locker and stall: room cuts, sightlines, both grips, push, pull, catch and reset passed.');
