@@ -55,7 +55,7 @@ export function makeDirections(nav, sim, body) {
     i: h.i, code: h.code, name: SHORT_COVER[h.code] ?? h.name, node: h.node, room: nav.hides[h.i].room,
     x: h.ex, z: h.ez, wx: h.x, wz: h.z,
   }));
-  let offered, entrance, closest, until;
+  let offered, entrance, closest, until, cameraCheck;
   function nearbyCover(b, night, from, here) {
     const fixed = lastRepair(night.jobs);
     if (!fixed || !night.hideOpen) return null;
@@ -66,6 +66,7 @@ export function makeDirections(nav, sim, body) {
       offered = fixed;
       entrance = null;
       until = fixed.fixedAt + 8;
+      cameraCheck = 'ready';
       closest = Infinity;
       for (const h of entrances) {
         if (!night.hideOpen[h.i] || h.room !== here.id) continue;
@@ -73,8 +74,20 @@ export function makeDirections(nav, sim, body) {
         if (d < closest) { closest = d; entrance = h; }
       }
     }
-    if (night.t >= until || b.phase !== 'free' || jobByCode.get(fixed.code)?.room !== here.id) entrance = null;
-    if (!entrance || !night.hideOpen[entrance.i]) return null;
+    if (!entrance) return null;
+    if (b.phase !== 'free' || jobByCode.get(fixed.code)?.room !== here.id || !night.hideOpen[entrance.i] ||
+        (night.t >= until && cameraCheck !== 'reading')) {
+      entrance = null;
+      return null;
+    }
+    // Checking the restored feeds can use up the whole turn. Reserve it
+    // once, only while the offer is live. Recompute it from the guard's
+    // current position and heading on lowering, not the pose at green.
+    if (b.tablet && cameraCheck === 'ready') cameraCheck = 'reading';
+    if (!b.tablet && cameraCheck === 'reading') {
+      until = Math.max(until, night.t + 5);
+      cameraCheck = 'used';
+    }
     // A quiet crossing from the glass case takes longer than eight
     // seconds. Keep guiding a guard who is closing the gap around the
     // exhibits. Turning in place or retracing a step buys no extra time.
@@ -185,6 +198,7 @@ export function makeDirections(nav, sim, body) {
     const from = node < 0 ? night.P.node : node;
     const here = room(from);
     const alarm = night.jobs.find((j) => j.fixedAt < 0);
+    if (alarm) entrance = null;
     const cover = alarm ? null : nearbyCover(b, night, from, here);
     const job = cover ?? jobByCode.get(alarm?.code);
     const changed = lastNode !== from || lastJob !== job;

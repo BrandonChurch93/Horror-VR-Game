@@ -234,6 +234,52 @@ assert.equal(route().bearing, undefined);
   const closed = after('J3', 1913); // no open cover in the Workshop
   assert.equal(directions({ ...body, x: 40.2, z: 1 }, closed).cover, undefined);
 
+  // The guard reads the restored camera past the original deadline,
+  // then lowers it facing a different way. Only this first check buys time.
+  const reading = { ...climate, tablet: true };
+  const checked = after('J3');
+  const booth = directions(climate, checked).cover;
+  const facing = { ...climate, yaw: -booth.bearing };
+  for (const t of [31, 39, 42]) {
+    checked.t = t;
+    assert.equal(directions(reading, checked).cover, undefined);
+  }
+  const resumed = directions(facing, checked);
+  assert.equal(resumed.cover.code, 'H5');
+  assert.equal(resumed.cover.turn, 'Straight ahead');
+  for (const key of ['Tab', 'X', 'A'])
+    assert.match(dispatch({ ...session, night: checked }, facing, resumed, key).text, /Spray booth.*Straight ahead/);
+  assert(!clearForNotice(facing, facing.yaw, [{ awake: true, x: 39, z: 2 }]));
+  assert.equal(dispatch({ ...session, night: checked }, { ...facing, prompt: 'Grip' }, resumed, 'X'), null);
+  checked.t = 46;
+  assert.equal(directions(climate, checked).cover.turn, 'Turn left');
+  assert.equal(directions(reading, checked).cover, undefined);
+  checked.t = 47;
+  assert.equal(directions(climate, checked).cover, undefined);
+  for (const interruption of ['late', 'leave', 'enter', 'shut', 'alarm']) {
+    const n = after('J3');
+    assert.equal(directions(climate, n).cover.code, 'H5');
+    n.t = interruption === 'late' ? 38 : 31;
+    assert.equal(directions(reading, n).cover, undefined);
+    if (interruption === 'leave') directions({ ...body, tablet: true }, n);
+    if (interruption === 'enter') directions({ ...reading, phase: 'entering' }, n);
+    if (interruption === 'shut') {
+      const i = floor.hides.find(h => h.code === 'H5').i;
+      n.hideOpen[i] = 0;
+      directions(reading, n);
+      n.hideOpen[i] = 1;
+    }
+    if (interruption === 'alarm') {
+      n.jobs.push({ code: 'J6', brokeAt: 32, fixedAt: -1 });
+      n.t = 32;
+      assert.equal(directions(reading, n).code, 'J6');
+    }
+    n.t = 43;
+    const d = directions(climate, n);
+    assert.equal(d.cover, undefined, interruption);
+    if (interruption === 'alarm') assert.equal(d.next, 'Service corridor');
+  }
+
   // Read the clear tablet, turn west, then back away from the Statue
   // at sneak speed. The original cue died halfway across Antiquities.
   const atCase = { ...body, x: 58.5, z: 23.2, yaw: Math.PI/2, pace: 'sneak' };
