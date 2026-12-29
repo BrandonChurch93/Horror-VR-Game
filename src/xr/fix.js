@@ -1185,17 +1185,38 @@ export function makeFix({ scene, game }) {
     const i = ends.findIndex((e) => done < e - 1e-9);
     return i < 0 ? ends.length - 1 : i;
   };
-  // A wall can be in focus well before its button is within arm's
-  // reach. A finger already on the part wins over the floor distance.
+  // The job marker can be in focus long before the hand can reach.
+  // These are directions only. Contact with the control wins.
   function approach(code, part) {
-    if (code !== 'J3' || part !== 0) return null;
-    const { face, on } = pieces.J3.parts[0], b = gb.state;
-    if (!face || on) return null;
-    const dx = face[0] - b.x, dz = face[2] - b.z;
+    const b = gb.state;
+    let dx = 0, dz = 0, far = 0, limit = F.pressPrompt;
+    if (code === 'J12' && (part === 0 || part === 1 || part === 5)) {
+      const { at } = pieces.J12.parts[0];
+      dx = at[0] - b.x; dz = at[2] - b.z;
+      far = Math.hypot(dx, dz);
+      limit = F.tapPrompt;
+    } else if (code === 'J6' || (code === 'J3' && part === 0)) {
+      // Aim at the whole keypad, not a new direction between keys.
+      for (const { face, on, kind } of pieces[code].parts) {
+        if (kind !== 'button') continue;
+        if (!face || on) return null;
+        const x = face[0] - b.x, z = face[2] - b.z;
+        dx += x; dz += z;
+        far = Math.max(far, Math.hypot(x, z));
+      }
+    } else {
+      return null;
+    }
     const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
     const angle = Math.atan2(dx * cos - dz * sin, -dx * sin - dz * cos);
     if (Math.abs(angle) > snapTolerance(XR.turn.mode === 'snap' ? XR.turn.snap : 0)) return angle < 0 ? 'left' : 'right';
-    return Math.hypot(dx, dz) > F.pressPrompt ? 'closer' : null;
+    if (far <= limit) return null;
+    // Already against the sink but off centre: move along the edge,
+    // not straight into the basin. A diagonal heading can slide along it.
+    if (code === 'J12' && Math.abs(sin) < .25 && !gb.ok(b.x, b.z - .04)) {
+      return dx < 0 ? 'stepLeft' : 'stepRight';
+    }
+    return 'closer';
   }
   return { claims, step, holds, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
 }

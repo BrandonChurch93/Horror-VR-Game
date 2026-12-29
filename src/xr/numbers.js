@@ -141,7 +141,8 @@ export const XR = {
     trip: 0.15,        // s: how long the drawn piece takes to fall back the whole way when the fault breaks
     seen: 8,           // m on the map: a piece is drawn only while the head is this near it. A piece is 2 to 8 shapes, and each shape
                        // is two draw calls in a two-eye picture; the budget of the setting `quest` is 200 (config/showcase.json, tiers.quest.budget.calls)
-    pressPrompt: .7,   // m on the floor to Reset. Prompt only; a tracked fingertip can always press sooner.
+    pressPrompt: .7,   // m on the floor to Reset or the farthest keypad key. A tracked fingertip can still press sooner.
+    tapPrompt: .88,    // m on the floor to the tap. The counter stops the guard about .83 m from the spindle.
     press: 0.05,       // m: a button: the tip of the left hand's first finger this near the button's middle line is on it
     in: 0.006,         // m: a button counts as pressed once the tip is this far past its face at rest
     through: 0.12,     // m: a tip further in than this presses nothing (a hand held through the wall)

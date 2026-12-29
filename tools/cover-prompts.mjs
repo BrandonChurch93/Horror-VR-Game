@@ -4,15 +4,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Scene } from 'three';
 import { engine } from './lib/dock-throw-replay.mjs';
+import { mount } from './lib/tree-xr-armour.mjs';
 import { map, rules, nav, world, sim, blank } from './lib/listener-walk.mjs';
 import { makeBody } from '../src/game/body.js';
+import { ownThings } from '../src/game/own.js';
 import { BODY_DT } from '../src/core/time.js';
 import { makeDirections, dispatch, DISPATCH_BREAK, turnText } from '../src/game/directions.js';
 import { atEdgeOf, byHandOf, wordsOf, coverPrompt, WORDS } from '../src/game/input.js';
 import { makeSource, makeInput } from '../src/xr/input.js';
 import { XR } from '../src/xr/numbers.js';
 
-const { api: { makeWay, makeFix } } = await engine();
+const { api } = await engine();
+const { makeWay, makeFix } = api;
 const free = new Uint8Array(readFileSync('data/free.u8'));
 const body = makeBody({ nav, map, rules, sight: world.sight, free });
 const way = makeWay({ game: { body, live: rules }, scene: new Scene(), lookOut: () => 0 });
@@ -30,6 +33,12 @@ const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wis
 const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
 const wired = sim.openNight(structuredClone(rules), null, 7, { tell: true, wish: false });
 const night = sim.openNight(structuredClone(rules), null, 1912, { tell: true, wish: false });
+// Use the same four moving key faces and tap lever the browser loads.
+const scene = new Scene(), finished = map.rooms.map(r => r.id);
+const own = ownThings(JSON.parse(readFileSync('data/rooms.json')), finished, map, rules.stage.switchAt);
+scene.add(await mount(api, ['tap_handle']));
+const things = api.buildThings({ body, map, nav, rules, own, finished });
+scene.add(things.group);
 
 // A player who reads the instruction, moves the left stick or flicks
 // the right stick once, then reads again. No bearings or coordinates.
@@ -109,6 +118,105 @@ function followWorkshop(W, key, degrees) {
   assert.equal(cue(), null);
   XR.turn.mode = 'smooth';
   assert.equal(sticks.snapDegrees(), 0);
+}
+// Start just outside the booth or sentry box, facing out of the door.
+// Use tablet directions until we see local instructions. The actual
+// position of the mounted controls only checks the result of the walk.
+function followAlarm(W, key, degrees, code) {
+  const pad = code === 'J6', exit = pad ? booth : sentry;
+  const job = body.jobs.find(j => j.code === code);
+  const fault = { ...job, idx: 0, brokeAt: 10, prog: 0, fixedAt: -1 };
+  const n = { ...night, R: sim.R, jobs: [fault], t: 32 };
+  const session = { night: n, cfg: rules, R: sim.R, work: j => j.prog };
+  const fix = makeFix({ game: { body, things, live: rules, session }, scene });
+  const sticks = makeSource({ input: makeInput(), fix, way });
+  const directions = makeDirections(nav, sim, body), b = body.state;
+  const route = () => directions(b, n, sticks.snapDegrees());
+  const walk = (steps, input = {}) => {
+    for (let i = 0; i < steps; i++) {
+      way.step(b, null, { grab: false });
+      body.step({ ...blank, flashlight: false, ...input }, n);
+      n.t += BODY_DT;
+      route();
+    }
+  };
+  XR.turn.mode = 'snap';
+  XR.turn.snap = degrees;
+  body.start();
+  body.words(W, byHandOf(sticks), edge);
+  way.hide();
+  assert(body.put(exit.ex, exit.ez, exit.ex, 2 * exit.ez - exit.z));
+  things.show(session, n.t, 0, [], n.t);
+  fix.frame({ presenting: true, dt: BODY_DT, at: [job.x, job.z] });
+  const control = fix.state().pieces[code], first = control.parts[0];
+  assert(control.real);
+  const move = steer(walk, degrees), rooms = new Set();
+  const distance = ([x,,z]) => Math.hypot(x - b.x, z - b.z);
+  const hand = key === 'X' ? 'left' : 'right';
+  let checkedContact = false;
+  walk(1);
+  for (let i = 0; i < 200; i++) {
+    const d = route();
+    rooms.add(d.room);
+    if (b.focus?.o !== job) { move(turnText(d.turn)); continue; }
+    const match = /^(Move closer|Turn left|Turn right|Step left|Step right) to the (keypad|tap)$/.exec(b.prompt);
+    if (!match) break;
+    assert.equal(match[2], pad ? 'keypad' : 'tap');
+    if (!checkedContact && match[1] === 'Move closer') {
+      const cue = () => fix.approach(code, fix.handPart(code, 0));
+      assert.equal(cue(), 'closer');
+      if (pad) {
+        const tip = first.face.map((v, i) => v - first.looks[i] * .01);
+        assert(fix.step(b, { left: { tip, grip: first.face } }, {}));
+      } else {
+        fix.step(b, { left: { grip: first.at, rot: [0, 0, 0, 1] } }, {});
+        assert.equal(fix.handPart(code, 0), 2);
+      }
+      assert.equal(cue(), null, 'contact before the feet reach the marker');
+      fix.step(b, null, {});
+      assert.equal(cue(), 'closer');
+      checkedContact = true;
+    }
+    move(match[1] === 'Move closer' ? 'Straight ahead' : match[1]);
+  }
+  assert(checkedContact);
+  assert.equal(b.focus?.o, job);
+  if (pad) {
+    assert.deepEqual([...rooms], ['workshop', 'storage', 'corridor', 'armour']);
+    assert.equal(control.parts.length, 4);
+    assert(control.parts.every(k => distance(k.face) <= XR.fix.pressPrompt));
+    for (const [i, name] of ['1', '5', '9', 'Enter'].entries()) {
+      fault.prog = i;
+      walk(1);
+      assert.equal(b.prompt, 'Hold ' + name + ' with your ' + hand + ' index finger (1.0 s)');
+    }
+    fault.fixedAt = n.t;
+    n.t += 1.25;
+    walk(1);
+    for (let i = 0; !b.prompt && i < 45; i++) {
+      const [name, word] = (dispatch(session, b, route(), key)?.text ?? '').split(DISPATCH_BREAK);
+      assert.equal(name, 'Cover: Sentry box');
+      move(word);
+    }
+    assert.equal(b.prompt, W.grab + ': pull to hide (Sentry box)');
+    assert(distance(way.edgeOf(sentry, 'in').rest) <= XR.way.pullPrompt);
+  } else {
+    assert.deepEqual([...rooms], ['armour', 'hall', 'lobby', 'rest']);
+    assert.equal(first.body, 'tap_handle@J12');
+    assert.match(b.prompt, /^Crouch at the tap/);
+    assert(distance(first.at) <= XR.fix.tapPrompt);
+    walk(1, { crouch: true });
+    assert.equal(b.prompt, 'Reach for the tap with your ' + hand + ' hand (2.0 s)');
+    for (const side of [-1, 1]) {
+      const x = first.at[0] + side * .4;
+      assert(body.put(x, 36.05, x, 35));
+      walk(1);
+      assert.equal(b.prompt, 'Step ' + (side < 0 ? 'right' : 'left') + ' to the tap');
+      move(b.prompt.split(' to ')[0]);
+      assert.match(b.prompt, /^Crouch at the tap/);
+    }
+  }
+  XR.turn.mode = 'smooth';
 }
 // Start at the finished keypad. The next input must come from words a
 // guard can read, not a map position, target bearing or distance to cover.
@@ -265,7 +373,11 @@ for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
   followSentry(W, light === 'right' ? 'X' : 'A');
-  for (const degrees of [30, 45]) followWorkshop(W, light === 'right' ? 'X' : 'A', degrees);
+  for (const degrees of [30, 45]) {
+    const key = light === 'right' ? 'X' : 'A';
+    followWorkshop(W, key, degrees);
+    for (const code of ['J6', 'J12']) followAlarm(W, key, degrees, code);
+  }
   for (const crouch of [true, false]) for (const degrees of [30, 45]) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
@@ -307,4 +419,4 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), idle);
   }
 }
-console.log('Cover prompts: keyboard, both hands, word-only routes to Reset, booth, sentry box and stall, 30°/45° snap, crouch, backing away, early reach, closed cover, slides and regrip passed.');
+console.log('Cover prompts: keyboard, both hands, word-only routes to Reset, booth, keypad, sentry box, tap and stall, 30°/45° snap, crouch, sidesteps, backing away, early reach, closed cover, slides and regrip passed.');
