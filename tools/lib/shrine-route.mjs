@@ -9,6 +9,7 @@ import {gripOffset} from './tree-xr-route.mjs';
 import {secure} from './portico-after.mjs';
 import {map,hash,hz,per,rules} from './listener-walk.mjs';
 import {XR} from '../../src/xr/numbers.js';
+import {throughStorage} from './through-storage.mjs';
 
 const eq=assert.deepStrictEqual,f=v=>Math.fround(v)||0;
 const off=gripOffset('left'),w=XR.way,h=map.hides[17];
@@ -103,7 +104,9 @@ export function route(mode,marks=[],spec=variants[mode]){
   return {...a,watchShrine:true,mode,chase:false,commands:hash(rows),continuation:hash(input),
     door:{stop,start,grab,full,open,miss,side,diagonal,sweep,lag}};
 }
-export async function scout(api,mode,p=route(mode)){
+// Keep route() unchanged for the historical split-point comparisons.
+export const playable = (mode, marks=[]) => throughStorage(route(mode, marks));
+export async function scout(api,mode,p=playable(mode)){
   const {play}=await import('./relay-replay.mjs');
   const a=await play(api,p),{summary:s,events,steps,frames}=a;
   const near=frames.filter(q=>q.k>split);
@@ -119,5 +122,17 @@ export async function scout(api,mode,p=route(mode)){
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const {engine}=await import('./dock-throw-replay.mjs'),{api}=await engine();
-  for(const m of process.argv.slice(2))await scout(api,m);
+  for(const m of process.argv.slice(2)){
+    const a=await scout(api,m);
+    if(m!=='seen' && m!=='save')continue;
+    const late=m==='seen';
+    const found=a.events.filter(e=>e.type==='found'&&e.hide==='H18');
+    eq(a.summary.uses.filter(([k])=>k>split),[[late?41701:41700,'free']]);
+    eq(a.summary.changes.slice(-2).map(([k,,phase])=>[k,phase]),
+      [[late?41716:41701,'entering'],[late?41791:41776,'hidden']]);
+    eq(found.map(e=>[e.who,e.how]),late?[['statue','saw you get in']]:[]);
+    eq(a.publicResult.win,!late);
+    eq(a.publicResult.jobsFixed,3);
+    if(late)eq(a.publicResult.caughtBy,'statue');
+  }
 }

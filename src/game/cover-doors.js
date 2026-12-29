@@ -6,6 +6,7 @@ import { buildSprayBooth } from './spray-booth.js';
 import { buildBoilerGap } from './boiler-gap.js';
 import { buildCleanersCupboard } from './cleaners-cupboard.js';
 import { buildSarcophagus } from './sarcophagus.js';
+import { gildedShrine, cutGildedShrine, buildGildedShrine } from './gilded-shrine.js';
 import { buildGalleryCurtain } from './gallery-curtain.js';
 import { confessional, cutConfessional, buildConfessional } from './confessional.js';
 import { wardrobe, cutWardrobe, buildWardrobe } from './wardrobe.js';
@@ -239,12 +240,14 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   if (h?.code === 'H5') return buildSprayBooth(group, mesh, h);
   if (h?.code === 'H7') return buildBoilerGap(group, mesh, h);
   if (h?.code === 'H8' || h?.code === 'H10') return buildCleanersCupboard(group, mesh, h);
-  const s = { H1: looseCrate, H3: wardrobe, H6: staffLocker, H11: watch, H14: courtCrate, H20: confessional, H22: locker, H23: stall }[h?.code];
+  const s = { H1: looseCrate, H3: wardrobe, H6: staffLocker, H11: watch, H14: courtCrate, H18: gildedShrine,
+    H20: confessional, H22: locker, H23: stall }[h?.code];
   if (!s) return null;
   const box = s === watch, staff = s === staffLocker, isLocker = staff || s === locker;
   const court = s === courtCrate, crate = s === looseCrate, cabinet = s === wardrobe, lattice = s === confessional;
-  const lockable = court || crate || cabinet || lattice;
-  const cut = court ? cutCourtCrate(mesh, h) : crate ? cutLooseCrate(mesh, h) : cabinet ? cutWardrobe(mesh, h) : lattice ? cutConfessional(mesh, h)
+  const shrine = s === gildedShrine, lockable = court || crate || cabinet || lattice || shrine;
+  const cut = shrine ? cutGildedShrine(mesh, h)
+    : court ? cutCourtCrate(mesh, h) : crate ? cutLooseCrate(mesh, h) : cabinet ? cutWardrobe(mesh, h) : lattice ? cutConfessional(mesh, h)
     : isLocker ? cutLockerFront(mesh, staff) : cutDoor(mesh, box);
   if (!cut) return null;
   const root = new THREE.Group();
@@ -253,7 +256,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   root.rotation.y = Math.atan2(h.ex - h.x, h.ez - h.z);
   group.add(root);
   if (!isLocker && !lockable) lining(root, s, oak);
-  const bank = court ? buildCourtCrate(root, mesh, cut, h, oak)
+  const bank = shrine ? buildGildedShrine(root) : court ? buildCourtCrate(root, mesh, cut, h, oak)
     : crate ? buildLooseCrate(root, oak) : cabinet ? buildWardrobe(root, oak) : lattice ? buildConfessional(root, oak)
     : staff ? staffFront(root) : isLocker ? lockerFront(root) : null;
   const leaves = bank?.leaves ?? sides.map(side => makeLeaf(root, s, side, oak));
@@ -288,15 +291,15 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     const inside = c.mode === 'out';
     local.fromArray(p).sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
     if (inside) inner = Math.sign(local.x) || inner;
-    // The dock pull starts *on* the seam. Follow the hand's hinge,
+    // The dock and shrine pulls start on the seam. Follow the hand's hinge,
     // not the sign of a near-zero x as the player takes the grip.
-    else if (box || crate) outer = Math.sign(c.pivot[0] - h.x) || outer;
+    else if (box || crate || shrine) outer = Math.sign(c.pivot[0] - h.x) || outer;
     else if (staff || lockable) outer = Math.sign(local.x) || outer;
     // The locker push is straight out, not around the outside crank.
     // Turn the return leaf far enough to keep the palm inside its channel.
     // The broad wardrobe has a longer moment arm than the grip's
     // short pull arc. Keep its panel behind the player's knuckles.
-    const angle = cabinet || crate || court ? Math.atan2(c.d, s.hinge - Math.abs(local.x))
+    const angle = cabinet || crate || court || shrine ? Math.atan2(c.d, s.hinge - Math.abs(local.x))
       : inside && s.hinge ? Math.atan2(c.d, s.hinge - 0.15) : Math.asin(Math.min(1, c.d / radius));
     const arc = c.open ? angle / full : 0;
     set(inside ? Math.max(opening, arc) : arc, inside ? null : local, inside ? local : null);
@@ -304,6 +307,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     // Stamp the moving panel, not a second leaf in front of the glove.
     const pivot = leaf(bank ? -outer : outer);
     if (court) badge.set(outer * (s.hinge-.325), p[1], .03);
+    else if (shrine) badge.set(outer * (s.hinge-.27), p[1], .061);
     else if (crate) badge.set(outer * (s.hinge-.234), p[1], .054);
     else if (cabinet) badge.set(outer * (s.hinge-.414), p[1], .054);
     else if (lattice) badge.set(outer * (s.hinge-.17), p[1], .042);
@@ -316,7 +320,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     panel.visible = true;
   }
   set(0);
-  return { code: h.code, i: h.i, show, follow, crown: court ? 2.185 : crate ? 2.013 : cabinet ? 2.095 : lattice ? 2.265 : box ? 1.991 : isLocker ? 1.96 : 2.006,
+  return { code: h.code, i: h.i, show, follow, crown: shrine ? 2.025 : court ? 2.185 : crate ? 2.013 : cabinet ? 2.095 : lattice ? 2.265 : box ? 1.991 : isLocker ? 1.96 : 2.006,
     block: lockable ? locked => { bank.bolt.visible = locked; if (locked) set(0); } : undefined,
     state: () => ({ opening, inside: inner, outside: outer, ...(lockable ? { locked: bank.bolt.visible } : {}) }) };
 }

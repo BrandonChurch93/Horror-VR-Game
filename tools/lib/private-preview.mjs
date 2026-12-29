@@ -210,7 +210,7 @@ function transport(manifest, rate) {
       restrooms:n?.player?.room === 'rest' ? g.things().restrooms : undefined,
       plant:plant ? { grate:plant.looseGrate, gap:plant.coverDoors.H7 } : undefined,
       staff:staff ? { chair:staff.staffChair, mugs:staff.makers.find(m => m.code === 'N10'), locker:staff.coverDoors.H6 } : undefined,
-      antiquities:antiq ? { pottery:antiq.pottery, lid:antiq.coverDoors.H17 } : undefined,
+      antiquities:antiq ? { pottery:antiq.pottery, lid:antiq.coverDoors.H17, shrine:antiq.coverDoors.H18 } : undefined,
       storage:storage ? { displays:storage.storage, wardrobe:storage.coverDoors.H3, sheets:storage.coverDoors.H4 } : undefined,
       dock:dock ? { freight:dock.dock, bottles:dock.makers.find(m => m.code === 'N3') } : undefined,
       paintings:paintings ? { displays:paintings.gallery, curtain:paintings.coverDoors.H19,

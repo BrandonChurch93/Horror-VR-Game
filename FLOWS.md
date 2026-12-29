@@ -196,6 +196,13 @@
 - On the default night, the tent is laced shut. The red CLOSED sign, crossed cord and blocked grip should stay in place when you try to enter. Look for the sentry box instead.
 - Checks: `node tools/cover-doors.mjs` for the room, slide and view, `node tools/cover-prompts.mjs` for hand and keyboard instructions, `node tools/xrboard.mjs` for both eyes and `node tools/campaign-route.mjs` for two runs from Security via the keypad.
 
+## Hide in the gilded shrine
+- On Night 1 with `?seed=1180`, fix the burst pipe, restart the recorder and lock the open case in Antiquities. Lower the tablet. Go around the stone head, enter the tomb and look for two jackals under a green HIDE sign. If the Statue is already watching, freeze it with the flashlight and break its line of sight first.
+- Take the centre grip with your free hand and pull it 20 cm toward you. If you grabbed too early, let go, bring the glove back to the grip and squeeze again. Both doors should swing out. The flashlight goes off as you hide. Look right through the high opening to follow the Statue from the side entrance. If it saw you get in, the doors won't save you.
+- Let go inside. After the patrol passes, squeeze the inside bar and push 15 cm to leave, or wait here for dawn. On desktop use E to hide, Tab and 5 for the Antiquities camera, Tab to lower the tablet and E to leave.
+- On `?seed=7` the doors are wired shut. A red seal crosses the pull. Neither E nor the grip should let you in. Use the [upright sarcophagus](#escape-from-the-antiquities-case) instead.
+- Run `node tools/lib/shrine-route.mjs seen save` for two controller routes from Security. Both fix all three alarms. The Statue sees the later entry and catches the guard. On the earlier entry it walks past and the guard survives to dawn.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.
