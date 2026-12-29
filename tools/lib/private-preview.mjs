@@ -202,6 +202,7 @@ function transport(manifest, rate) {
     const staff = n?.player?.room === 'staff' ? g.things() : null;
     const antiq = n?.player?.room === 'antiq' ? g.things() : null;
     const paintings = n?.player?.room === 'paintings' ? g.things() : null;
+    const storage = n?.player?.room === 'storage' ? g.things() : null;
     return JSON.stringify({ phase:screen?.phase ?? 'loading', night:screen?.night, clock:n?.clock, step:n?.step,
       menu:screen?.title ? { report:screen.last, tip:screen.tip, start:screen.start, retry:screen.retry } : null,
       coordinates:'Metres, +x east, +z south. Camera indices start at 0.', player:n?.player,
@@ -209,6 +210,7 @@ function transport(manifest, rate) {
       plant:plant ? { grate:plant.looseGrate, gap:plant.coverDoors.H7 } : undefined,
       staff:staff ? { chair:staff.staffChair, mugs:staff.makers.find(m => m.code === 'N10'), locker:staff.coverDoors.H6 } : undefined,
       antiquities:antiq ? { pottery:antiq.pottery, lid:antiq.coverDoors.H17 } : undefined,
+      storage:storage ? { displays:storage.storage, wardrobe:storage.coverDoors.H3 } : undefined,
       paintings:paintings ? { displays:paintings.gallery, curtain:paintings.coverDoors.H19,
         glasses:paintings.makers.find(m => m.code === 'N26'), confessional:paintings.coverDoors.H20 } : undefined,
       workshop:shop ? { trolley:shop.toolTrolley, tins:shop.makers.find(m => m.code === 'N7') } : undefined,

@@ -252,13 +252,14 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
 // east wall. Check the outside corners through the turn, not just at rest.
 {
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, .05, 50));
-  const head = [58, 1.7, 32.2];
-  for (const [about, text] of [['H20', 'Left grip: pull to hide (Confessional)'], ['H20 shut', 'Confessional: door locked']]) {
+  for (const [about, text] of [['H20', 'Left grip: pull to hide (Confessional)'], ['H20 shut', 'Confessional: door locked'],
+    ['H3', 'Left grip: pull to hide (Wardrobe)'], ['H3 shut', 'Wardrobe: locked']]) {
+    const east = about.startsWith('H3'), head = east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
     const { w } = make(), m = w.boards.small.mesh;
     const prompt = { lines: [{ text, size: .28 }] }, { width, height } = m.geometry.parameters;
     let edge = 0;
     for (let step = 0; step <= 42; step++) {
-      const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = -Math.PI / 2 * u, pitch = -.19 - .49 * u;
+      const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = (east ? 1 : -1)*Math.PI / 2 * u, pitch = -.19 - .49 * u;
       w.frame({ head, yaw, pitch, prompt, about, coverLine: true, lens: promptLens(eyes, pitch, false, true) });
       for (const [i, eye] of eyes.entries()) {
         eye.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -270,7 +271,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
         }
       }
     }
-    say(m.visible && edge < 1, about + ': both eyes keep the confessional instruction through the turn', edge);
+    say(m.visible && edge < 1, about + ': both eyes keep the door instruction through the turn', edge);
   }
 }
 const failed = lines.filter((l) => !l.pass).length;

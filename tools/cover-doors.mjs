@@ -18,7 +18,7 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H3', 64], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5', boiler = code === 'H7', alcove = code === 'H19';
   const slide = booth || boiler || alcove, riser = code === 'H10';
@@ -26,7 +26,8 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
   const staff = code === 'H6';
   const lid = code === 'H17';
-  const west = code === 'H20', panelHeight = west ? .52 : 1.13;
+  const west = code === 'H20', east = code === 'H3', lockable = west || east;
+  const panelHeight = lockable ? .52 : 1.13, facing = Math.sign(h.ex-h.x);
   const shell = scene.getObjectByName(h.room + (slide || riser || staff || lid || code === 'H22' ? '_metal' : '_wood'));
   const count = shell.geometry.index.count;
   const door = buildCoverDoor(group, shell.geometry, h);
@@ -38,8 +39,8 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
   function blocked(y, x = 0, z = 1, dx = 0.032, dy = 0, lean = 0) {
     room.updateMatrixWorld(true);
     shell.updateWorldMatrix(true, false);
-    const origin = west ? new Vector3(h.x-lean, y, h.z+dx) : new Vector3(h.x+dx, y, h.z);
-    const direction = west ? new Vector3(-z, dy, x) : new Vector3(x, dy, out*z);
+    const origin = lockable ? new Vector3(h.x+facing*lean, y, h.z+dx) : new Vector3(h.x+dx, y, h.z);
+    const direction = lockable ? new Vector3(facing*z, dy, x) : new Vector3(x, dy, out*z);
     const ray = new Raycaster(origin, direction.normalize(), 0, boiler ? 1.85 : booth ? 1.35 : 1.1);
     const meshes = [shell];
     group.traverseVisible(m => { if (m.isMesh) meshes.push(m); });
@@ -96,18 +97,18 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
     assert(!blocked(h.eye), code + ': aisle hidden at eye level');
     assert(blocked(panelHeight), code + ': solid lower door missing');
   }
-  if (west) {
+  if (lockable) {
     door.show(hidden, 1);
     for (const dx of [-.032, .032]) for (const lean of [0, .18]) {
       // A crawling Listener passes just outside the opening after
-      // J8. Trace from both eyes through the moving leaves and the
+      // J8 or J4. Trace from both eyes through the moving leaves and the
       // original room, including a lean and the bottom of the jaw.
       for (const y of [.58,.76,1,1.62]) for (const side of [-.12,0,.12])
-        assert(!blocked(h.eye,side-dx,h.x-58.05-lean,dx,y-h.eye,lean),
-          'confessional obscures the Listener: ' + [dx,lean,y,side]);
+        assert(!blocked(h.eye,side-dx,(east ? h.ex-h.x : h.x-58.05)-lean,dx,y-h.eye,lean),
+          code + ' obscures the Listener: ' + [dx,lean,y,side]);
     }
     assert(blocked(h.eye,0,-1) && blocked(h.eye,1,0) && blocked(h.eye,-1,0) &&
-      blocked(h.eye,0,0,0,1), 'missing confessional lining');
+      blocked(h.eye,0,0,0,1), code + ' lining missing');
     assert(!blocked(1.05), 'bar fitted on an open night');
     door.block(true);
     door.show({ phase: 'entering', hidden:h.i }, 1);
@@ -197,7 +198,7 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
     const e = way.edgeOf(h, inside ? 'out' : 'in');
     const name = slide ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
     const grip = group.getObjectByName(h.name + ' · ' + name + ' grip');
-    if (slide || staff || lid || west) {
+    if (slide || staff || lid || lockable) {
       door.show(b, 1, false, light);
       assert(grip.visible && grip.getWorldPosition(point).distanceTo(new Vector3(...e.rest)) < 1e-5,
         code + ': resting grip moved when the player approached');
@@ -206,7 +207,7 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
-    if (staff || lid || west || code === 'H22' || code === 'H8' || riser || slide) {
+    if (staff || lid || lockable || code === 'H22' || code === 'H8' || riser || slide) {
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
@@ -267,4 +268,4 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
   door.show(null);
   assert(blocked(panelHeight));
 }
-console.log('Spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');
+console.log('Wardrobe, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');

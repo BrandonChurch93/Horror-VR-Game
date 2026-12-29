@@ -8,6 +8,7 @@ import { buildCleanersCupboard } from './cleaners-cupboard.js';
 import { buildSarcophagus } from './sarcophagus.js';
 import { buildGalleryCurtain } from './gallery-curtain.js';
 import { confessional, cutConfessional, buildConfessional } from './confessional.js';
+import { wardrobe, cutWardrobe, buildWardrobe } from './wardrobe.js';
 
 // Replace the solid skin only in the two room meshes we know. Keep the
 // roof, adjoining partitions, head rail, and all their baked lighting.
@@ -228,21 +229,24 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   if (h?.code === 'H5') return buildSprayBooth(group, mesh, h);
   if (h?.code === 'H7') return buildBoilerGap(group, mesh, h);
   if (h?.code === 'H8' || h?.code === 'H10') return buildCleanersCupboard(group, mesh, h);
-  const s = { H6: staffLocker, H11: watch, H20: confessional, H22: locker, H23: stall }[h?.code];
+  const s = { H3: wardrobe, H6: staffLocker, H11: watch, H20: confessional, H22: locker, H23: stall }[h?.code];
   if (!s) return null;
   const box = s === watch, staff = s === staffLocker, isLocker = staff || s === locker;
-  const lattice = s === confessional;
-  if (lattice ? !cutConfessional(mesh, h) : isLocker ? !cutLockerFront(mesh, staff) : !cutDoor(mesh, box)) return null;
+  const cabinet = s === wardrobe, lattice = s === confessional, lockable = cabinet || lattice;
+  const cut = cabinet ? cutWardrobe(mesh, h) : lattice ? cutConfessional(mesh, h)
+    : isLocker ? cutLockerFront(mesh, staff) : cutDoor(mesh, box);
+  if (!cut) return null;
   const root = new THREE.Group();
   root.name = s.name;
   root.position.set(h.x, 0, h.z);
   root.rotation.y = Math.atan2(h.ex - h.x, h.ez - h.z);
   group.add(root);
-  if (!isLocker && !lattice) lining(root, s, oak);
-  const bank = lattice ? buildConfessional(root, oak) : staff ? staffFront(root) : isLocker ? lockerFront(root) : null;
+  if (!isLocker && !lockable) lining(root, s, oak);
+  const bank = cabinet ? buildWardrobe(root, oak) : lattice ? buildConfessional(root, oak)
+    : staff ? staffFront(root) : isLocker ? lockerFront(root) : null;
   const leaves = bank?.leaves ?? sides.map(side => makeLeaf(root, s, side, oak));
   const leaf = side => leaves[side > 0 ? 1 : 0];
-  const pull = handle(s, false, box || staff || lattice ? 1.05 : isLocker ? 1.02 : 1.015), push = handle(s, true, h.eye - 0.30);
+  const pull = handle(s, false, box || staff || lockable ? 1.05 : isLocker ? 1.02 : 1.015), push = handle(s, true, h.eye - 0.30);
   const local = new THREE.Vector3(), badge = new THREE.Vector3();
   let opening = 0, last = 'free', held = 0;
   let outer = box ? 1 : -1, inner = 1;
@@ -256,7 +260,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     push(leaf(inner), inner, k, insideContact);
   }
   function show(b, elapsed = 0, caught = false, light = 'right') {
-    if (staff || lattice) {
+    if (staff || lockable) {
       outer = light === 'right' ? -1 : 1;
       inner = -outer;
     }
@@ -272,17 +276,21 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     const inside = c.mode === 'out';
     local.fromArray(p).sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
     if (inside) inner = Math.sign(local.x) || inner;
-    else if (staff || lattice) outer = Math.sign(local.x) || outer;
+    else if (staff || lockable) outer = Math.sign(local.x) || outer;
     else if (box) outer = Math.sign(c.pivot[0] - h.x) || outer;
     // The locker push is straight out, not around the outside crank.
     // Turn the return leaf far enough to keep the palm inside its channel.
-    const angle = inside && s.hinge ? Math.atan2(c.d, s.hinge - 0.15) : Math.asin(Math.min(1, c.d / radius));
+    // The broad wardrobe has a longer moment arm than the grip's
+    // short pull arc. Keep its panel behind the player's knuckles.
+    const angle = cabinet ? Math.atan2(c.d, s.hinge - Math.abs(local.x))
+      : inside && s.hinge ? Math.atan2(c.d, s.hinge - 0.15) : Math.asin(Math.min(1, c.d / radius));
     const arc = c.open ? angle / full : 0;
     set(inside ? Math.max(opening, arc) : arc, inside ? null : local, inside ? local : null);
     if (inside) return;
     // Stamp the moving panel, not a second leaf in front of the glove.
     const pivot = leaf(bank ? -outer : outer);
-    if (lattice) badge.set(outer * (s.hinge-.17), p[1], .042);
+    if (cabinet) badge.set(outer * (s.hinge-.414), p[1], .054);
+    else if (lattice) badge.set(outer * (s.hinge-.17), p[1], .042);
     else if (isLocker) badge.set(outer * s.hinge / 2, p[1], 0.025 - s.recess);
     else badge.set(-outer * (box ? 0.195 : 0.263), p[1], 0.042);
     badge.applyQuaternion(pivot.quaternion).add(pivot.position);
@@ -292,7 +300,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     panel.visible = true;
   }
   set(0);
-  return { code: h.code, i: h.i, show, follow, crown: lattice ? 2.265 : box ? 1.991 : isLocker ? 1.96 : 2.006,
-    block: lattice ? locked => { bank.bolt.visible = locked; if (locked) set(0); } : undefined,
-    state: () => ({ opening, inside: inner, outside: outer, ...(lattice ? { locked: bank.bolt.visible } : {}) }) };
+  return { code: h.code, i: h.i, show, follow, crown: cabinet ? 2.095 : lattice ? 2.265 : box ? 1.991 : isLocker ? 1.96 : 2.006,
+    block: lockable ? locked => { bank.bolt.visible = locked; if (locked) set(0); } : undefined,
+    state: () => ({ opening, inside: inner, outside: outer, ...(lockable ? { locked: bank.bolt.visible } : {}) }) };
 }
