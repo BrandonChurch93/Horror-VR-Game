@@ -9,7 +9,7 @@ import { XR } from './numbers.js';
 // opening stays where it is; turned away from it there is black. It is a stand-in (plain shapes), replaced in Phase 5
 // by what each spot really looks like from inside (the map has a word for each: `view`).
 //
-// It is drawn over everything but the words, without asking what is nearer: the spot's own stand-in and whatever else
+// It is drawn over the room, behind the exit grip, tablet and words: the spot's own stand-in and whatever else
 // is inside the shell must not show through the dark. It decides nothing: whether the player is seen is the rules' own.
 // Numbers: `hide` in numbers.js. Nothing here is drawn outside a headset, or outside a hiding spot.
 // What the eyes get in there is the game's, one set of numbers for the page and the headset (`stage.hide` in

@@ -43,6 +43,7 @@
 - In VR: close your hand before reaching the sentry box handle. The cue above the handle should change from a turn to a pull, then ask you to release the grip. Open your hand on the bar, grip again and pull. Once inside, let go and use a fresh grip to push out. When carrying an object, use the trigger instead of dropping it.
 - Expect: the guard sees which way to turn for nearby open cover once the repair is clear. The prompt yields to alarms, hands, the tablet and danger. It does not move the guard, reveal a hunter or promise safety. With the torch off, a green HIDE sign with downward arrows marks a usable entrance. The boarded tent has a cross and CLOSED instead. Walls and exhibits obscure the signs. Neither the outside sign nor a direction to get back in blocks the view from hiding.
 - Retry: the same night keeps the same open entrances. A new night follows that night's boards, including missing cloth or coats, rather than the last night's signs.
+- In cover: let the tablet hand rest low. Read the final tap alarm from the sentry box, then the clear message in the middle stall. In both eyes the lower line should be clear of the dark rim and the exit handle. Lower the tablet and use the same grip to get out. No part of the room outside the opening should be revealed.
 - Run `node tools/cover-prompts.mjs` for entry, exit and an early squeeze with each hand setting. Run `node tools/directions-check.mjs` for the retreat from both repairs.
 
 ## Play the default night
