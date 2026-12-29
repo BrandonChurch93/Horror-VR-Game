@@ -16,6 +16,7 @@ import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, coverPrompt, fixWords } f
 // stand-in's size, not a number of the kit. NEAR: two places that are one, in metres (a rounding, not a reach).
 export const BOX_TALL = 0.3;
 const NEAR = 1e-6;
+const AT_MARKER = 0.35; // Within this distance a turn never cancels an interaction.
 
 export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
@@ -115,7 +116,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     const consider = (kind, o, x, z, extra) => {
       const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz); if (d > hand.use) return;
       const kept = kind === 'job' && o.i === keep;
-      const facing = kept || d < 0.35 ? 1 : (dx * fx + dz * fz) / d; if (facing < 0.2 && !(anyFace && kind === 'job')) return;
+      const facing = kept || d < AT_MARKER ? 1 : (dx * fx + dz * fz) / d; if (facing < 0.2 && !(anyFace && kind === 'job')) return;
       if (Math.hypot(nav.x[o.node] - s.x, nav.y[o.node] - s.z) > hand.reach || !clearLine(s.x, s.z, nav.x[o.node], nav.y[o.node])) return;
       const score = kept ? -1 : d + (1 - facing) * 1.5; if (score < bs) { bs = score; best = { kind, i: o.i, o, ...extra }; }
     };
@@ -156,7 +157,17 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       if (keeping && held === f.i && W.keep) return `${W.keep}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
       return `${W.hold}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
     }
-    if (f?.kind === 'hide') return f.open ? coverPrompt(W, atEdge, f.o, false, s.holding >= 0) : `${f.o.name}: ${f.o.shut}`;
+    if (f?.kind === 'hide') {
+      const h = f.o;
+      if (!f.open) return `${h.name}: ${h.shut}`;
+      // The exit puts us on the entry marker. Keep the grip live, but give
+      // directions the line back until the guard turns toward cover again.
+      if (Math.hypot(h.ex - s.x, h.ez - s.z) < AT_MARKER) {
+        const [fx, fz] = fwd();
+        if (fx * (h.x - s.x) + fz * (h.z - s.z) < 0) return '';
+      }
+      return coverPrompt(W, atEdge, h, false, s.holding >= 0);
+    }
     if (f?.kind === 'switch') {
       const r = night.R[f.o.room];
       // R451 (lead 931 and 953): a switch still set to on while the breaker is out says so, with the press that sets it off

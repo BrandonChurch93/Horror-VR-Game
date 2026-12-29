@@ -228,7 +228,7 @@ export function installXR(o) {
         lines.push({ text: direction, size: 0.24, bold: true, ink: w.coverCue ? '#a3e5c5' : '#ffce80', balance: true });
       } else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
     }
-    if (w.prompt) lines.push({ text: w.prompt, size: 0.28 });
+    if (w.prompt) lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1 });
     if (lines.length) prompt = { lines };
     return { screen, prompt };
   }
@@ -430,8 +430,13 @@ export function installXR(o) {
       // the dark shell of a hiding spot first: inside one the prompt lies on the shell, outside its opening (words.js)
       hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.hideEye ?? b.eye,
         physical: !!spot && G.things.tree?.i === spot.i });
-      // (R584) inside a spot named in words.inSpot.clear, the tablet down, while the body's own line for the hand at the edge is shown: how far the line keeps to the side away from the hand that uses (way.js's own side of the edge, by the role), along the front wall's own right; else 0
-      words.aside(spot && gb.state.phase === 'hidden' && hide.state.on && !gb.state.tablet && XR.words.inSpot.clear?.[spot.code] > 0 && way.atEdge(spot.code) && !!w.prompt && w.prompt === gb.state.prompt ? (([lx, lz]) => -Math.sign(lx * Math.cos(hide.state.look) - lz * Math.sin(hide.state.look)) * XR.words.inSpot.clear[spot.code])(way.edgeOf(spot, 'out').left2) : 0);
+      // Mirror the exit line with the working hand. A slide needs room
+      // through a wider turn than the sentry box's straight push.
+      const clear = spot && XR.words.inSpot.clear[spot.code];
+      if (clear && hide.state.on && !gb.state.tablet && way.atEdge(spot.code) && w.prompt && w.prompt === gb.state.prompt) {
+        const [lx, lz] = way.edgeOf(spot, 'out').left2, angle = hide.state.look;
+        words.aside(-Math.sign(lx * Math.cos(angle) - lz * Math.sin(angle)) * clear.offset, clear.turn);
+      } else words.aside(0);
       // (R583) what the prompt is about, for words.sooner: a fault (R566), or the way into an open hiding spot, only from outside, the hand empty, no timed line, and while the line shown is the body's own
       // (R614) or one light switch, named in words.sooner by its room and its place in the map's list of switches (corridor#6): on the same terms as the open hiding spot
       // (R648) or one hiding spot while it is shut, named in words.sooner by its code and the word shut (H21 shut): on the same terms as the open hiding spot

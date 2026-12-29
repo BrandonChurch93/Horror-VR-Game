@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Scene } from 'three';
 import { engine } from './lib/dock-throw-replay.mjs';
-import { map, rules, nav, world } from './lib/listener-walk.mjs';
+import { map, rules, nav, world, sim, blank } from './lib/listener-walk.mjs';
 import { makeBody } from '../src/game/body.js';
 import { atEdgeOf, wordsOf, coverPrompt, WORDS } from '../src/game/input.js';
 import { makeSource, makeInput } from '../src/xr/input.js';
@@ -16,11 +16,34 @@ const body = makeBody({ nav, map, rules, sight: world.sight, free });
 const way = makeWay({ game: { body, live: rules }, scene: new Scene(), lookOut: () => 0 });
 const source = makeSource({ input: makeInput(), way }), edge = atEdgeOf(source);
 const sentry = body.hides.find(h => h.code === 'H11'), curtain = body.hides.find(h => h.code === 'H19');
+const tree = body.hides.find(h => h.code === 'H15');
+const night = sim.openNight(structuredClone(rules), null, 1912, { tell: true, wish: false });
+function turnAtExit(W, edge) {
+  body.start();
+  body.words(W, null, edge);
+  way.hide();
+  assert(body.put(tree.ex, tree.ez, tree.x, tree.z));
+  body.step(blank, night);
+  assert.match(body.state.prompt, /hide.*Hollow tree trunk/);
+  body.step({ ...blank, turn: [Math.PI, 0], use: true }, night);
+  assert.equal(body.state.prompt, '');
+  assert.equal(body.state.focus.o, tree);
+  assert.equal(body.human().hide, tree.i); // only the hint changed, not the input
+  body.step({ ...blank, turn: [-Math.PI, 0] }, night);
+  assert.match(body.state.prompt, /hide.*Hollow tree trunk/);
+  assert.equal(night.hideOpen[curtain.i], 0);
+  assert(body.put(curtain.ex, curtain.ez, curtain.ex, curtain.ez - 1));
+  body.step(blank, night);
+  assert.equal(body.state.prompt, curtain.name + ': ' + curtain.shut);
+}
+turnAtExit(WORDS.keys, null);
 assert.equal(coverPrompt(WORDS.keys, null, sentry, false, false), 'E: hide in here (Sentry box)');
 assert.equal(coverPrompt(WORDS.keys, null, sentry, true, false), 'E: get out');
 for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
+  turnAtExit(W, edge);
+  assert.equal(coverPrompt(W, edge, tree, true, false), W.grab + ': slide ' + hand + ' to get out');
   for (const inside of [false, true]) {
     const b = inside ? { phase: 'hidden', hidden: sentry.i } : { phase: 'free', focus: { kind: 'hide', o: sentry, open: true } };
     const bar = way.edgeOf(sentry, inside ? 'out' : 'in').rest;
@@ -49,4 +72,4 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), idle);
   }
 }
-console.log('Cover prompts: keyboard, both hand settings, slide directions, missed squeeze and fresh grip in and out passed.');
+console.log('Cover prompts: keyboard, both hand settings, turn away and back, closed cover, slide directions, missed squeeze and fresh grip in and out passed.');
