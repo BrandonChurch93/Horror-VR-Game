@@ -18,17 +18,17 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H3', 64], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5', boiler = code === 'H7', alcove = code === 'H19';
-  const slide = booth || boiler || alcove, riser = code === 'H10';
+  const sheets = code === 'H4', slide = sheets || booth || boiler || alcove, riser = code === 'H10';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
   const staff = code === 'H6';
   const lid = code === 'H17';
   const west = code === 'H20', east = code === 'H3', lockable = west || east;
   const panelHeight = lockable ? .52 : 1.13, facing = Math.sign(h.ex-h.x);
-  const shell = scene.getObjectByName(h.room + (slide || riser || staff || lid || code === 'H22' ? '_metal' : '_wood'));
+  const shell = scene.getObjectByName(h.room + (sheets ? '_plaster' : slide || riser || staff || lid || code === 'H22' ? '_metal' : '_wood'));
   const count = shell.geometry.index.count;
   const door = buildCoverDoor(group, shell.geometry, h);
   assert.equal(count - shell.geometry.index.count, 3 * removed);
@@ -47,7 +47,26 @@ for (const [code, removed] of [['H3', 64], ['H5', 72], ['H6', 52], ['H7', 0], ['
     return ray.intersectObjects(meshes, false).length > 0;
   }
   const hidden = { phase: 'hidden', hidden: h.i };
-  if (alcove) {
+  if (sheets) {
+    assert.deepEqual([h.kind,h.entry], ['among','quiet']);
+    assert(blocked(h.eye) && !door.block && !door.takeDown);
+    assert.deepEqual(way.edgeOf(h, 'in').rest, [28.4,1.05,2.3]);
+    door.show(hidden, 1);
+    assert.equal(door.state().peeking, 1);
+    for (const dx of [-.032,.032]) {
+      // The Listener crosses the aisle at z=5.05, low to the ground.
+      for (const x of [27.267,28.4,29.067]) for (const y of [.58,.76,1.62])
+        assert(!blocked(h.eye,x-h.x-dx,5.05-h.z,dx,y-h.eye), 'sheet across patrol: '+[x,y,dx]);
+      assert(blocked(.22,.38,1,dx), 'hanging hem missing');
+    }
+    door.show(null);
+    const b = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
+    const grip = way.edgeOf(h,'in').rest;
+    way.step(b, { left:{ grip } }, { grab:true, closed:true, at:grip });
+    way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
+    assert(!way.state().drawn.open && !door.state().opening && blocked(h.eye));
+    way.hide();
+  } else if (alcove) {
     assert(door.state().hung && blocked(h.eye), 'velvet missing before entry');
     door.show(hidden, 1);
     assert.equal(door.state().peeking, 1);
@@ -210,6 +229,11 @@ for (const [code, removed] of [['H3', 64], ['H5', 72], ['H6', 52], ['H7', 0], ['
     way.hide();
     const b = inside ? { phase: 'hidden', hidden: h.i } : { phase: 'free', focus: { kind: 'hide', o: h, open: true } };
     const e = way.edgeOf(h, inside ? 'out' : 'in');
+    if (sheets) {
+      assert.equal(e.kind,'soft');
+      assert.equal(e.need,inside ? .15 : .2);
+      assert.equal(way.edgeHint(h,inside),light === 'right' ? 'left' : 'right');
+    }
     const name = slide ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
     const grip = group.getObjectByName(h.name + ' · ' + name + ' grip');
     if (slide || staff || lid || lockable) {
@@ -282,4 +306,4 @@ for (const [code, removed] of [['H3', 64], ['H5', 72], ['H6', 52], ['H7', 0], ['
   door.show(null);
   assert(blocked(panelHeight));
 }
-console.log('Wardrobe, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');
+console.log('Wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');

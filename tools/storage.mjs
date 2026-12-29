@@ -13,13 +13,27 @@ import { ownThings } from '../src/game/own.js';
 const { api } = await engine(true);
 const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(read('public/rooms/storage.glb')).buffer, '');
 const wood = scene.getObjectByName('storage_wood').geometry, initial = wood.index.count;
+const sheets = scene.getObjectByName('storage_plaster').geometry, plaster = sheets.index.count;
 const finished = ['storage'], own = ownThings(JSON.parse(read('data/rooms.json')),finished,map,rules.stage.switchAt);
 const body = makeBody({ nav,map,rules,sight:world.sight,free:new Uint8Array(read('data/free.u8')) });
-const things = api.buildThings({ body,map,nav,rules,own,finished,coverMeshes:{ storage:wood } });
+const things = api.buildThings({ body,map,nav,rules,own,finished,coverMeshes:{ storage:wood, sheets } });
 const { storage } = things, b = body.state;
 const door = things.coverDoors.get(body.hides.find(h=>h.code==='H3').i);
 assert(door && things.physicalCover(door.i));
 assert.equal(initial-wood.index.count,64*3);
+const drape = things.coverDoors.get(body.hides.find(h=>h.code==='H4').i);
+assert(drape && things.physicalCover(drape.i));
+assert.equal(plaster-sheets.index.count,72*3);
+assert.equal(things.coverDoors.size,2);
+for (const f of map.furn.filter(f=>f.room==='storage' && f.kind==='sheet')) {
+  // Every triangle on every figure survives removal of the fixed swag.
+  const p = sheets.attributes.position;
+  const near = i => Math.hypot(p.getX(i)-f.cx,p.getZ(i)-f.cy) < f.r+.01 && p.getY(i) < f.h+.01;
+  let kept = 0;
+  for (let i=0; i<sheets.index.count; i+=3)
+    if ([0,1,2].every(k=>near(sheets.index.getX(i+k)))) kept++;
+  assert.equal(kept,192,f.id);
+}
 const atRest = storage.state();
 assert(atRest.N5.angles.every(a=>a<0) && !atRest.N4.pieces);
 
@@ -85,4 +99,4 @@ for (const [code,at] of [['N4',[22.1,5.5]],['N5',[18.8,7.8]]]) {
     }
   }
 }
-console.log('Storage: quiet contact, single impact, shatter, clatter, Listener targets, two catches, door and retry reset passed.');
+console.log('Storage: five figures, both covers, quiet contact, single impact, shatter, clatter, Listener targets, two catches and retry reset passed.');

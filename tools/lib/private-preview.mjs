@@ -210,7 +210,7 @@ function transport(manifest, rate) {
       plant:plant ? { grate:plant.looseGrate, gap:plant.coverDoors.H7 } : undefined,
       staff:staff ? { chair:staff.staffChair, mugs:staff.makers.find(m => m.code === 'N10'), locker:staff.coverDoors.H6 } : undefined,
       antiquities:antiq ? { pottery:antiq.pottery, lid:antiq.coverDoors.H17 } : undefined,
-      storage:storage ? { displays:storage.storage, wardrobe:storage.coverDoors.H3 } : undefined,
+      storage:storage ? { displays:storage.storage, wardrobe:storage.coverDoors.H3, sheets:storage.coverDoors.H4 } : undefined,
       paintings:paintings ? { displays:paintings.gallery, curtain:paintings.coverDoors.H19,
         glasses:paintings.makers.find(m => m.code === 'N26'), confessional:paintings.coverDoors.H20 } : undefined,
       workshop:shop ? { trolley:shop.toolTrolley, tins:shop.makers.find(m => m.code === 'N7') } : undefined,

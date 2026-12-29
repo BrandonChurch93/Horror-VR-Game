@@ -156,5 +156,5 @@ export function buildSprayBooth(group, g, h) {
   floorLit(curtain.material);
   curtain.receiveShadow = true;
   root.add(curtain);
-  return trackedSlide(root, h, curtain, .975, 2.05, shutter);
+  return trackedSlide(root, h, curtain, .975, 2.05, { shutter });
 }

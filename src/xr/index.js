@@ -466,7 +466,7 @@ export function installXR(o) {
       // high position as the grip instruction, but only for the actual cue:
       // a repair count or hunter warning can be showing on the same route.
       const coverLine = !!w.coverCue || gb.state.phase === 'free' && fNow?.kind === 'hide' &&
-        (fNow.o.kind === 'shut' || fNow.o.kind === 'soft') && aboutNow !== 'H17' &&
+        way.kindOf(fNow.o) !== 'take' && aboutNow !== 'H17' &&
         !way.absent(fNow.o, !!fNow.open) && way.atEdge(fNow.o.code) &&
         !w.said && !!w.prompt && w.prompt === gb.state.prompt;
       // The grip offer changes to a throw instruction at the very same

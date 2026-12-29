@@ -11,8 +11,8 @@ import ROOMS from '../../data/rooms.json';
 // the player hides in, doing what the map's kind of spot asks for:
 //
 //   shut   (a locker, a cupboard, a crate with a loose side)   the grip closes on the edge and pulls it toward the body
-//   soft   (a curtain, a flap, plastic strips)                 the grip closes on the edge and draws it to the side
-//   among, under   (sheeted figures, a van, a trolley)         the grip closes on the edge: the hand takes it, no more
+//   soft   (curtains, the figures' sheet, plastic strips)      the grip closes on the edge and draws it to the side
+//   take   (the diorama, a van, a trolley)                    the grip closes on the edge: the hand takes it, no more
 //
 // For a spot one lies or crouches in the head need not come down (the lead's ruling, mail 249): the hand takes the edge,
 // the game sees its one `use`, and the view goes down as it does today (the game's own height for the spot, under black).
@@ -112,7 +112,9 @@ export function makeWay({ scene, game, lookOut }) {
 
   const side = () => (XR.hands.light === 'left' ? -1 : 1);      // +1: the hand that uses is the left one, and the edge stands to its side
   const far3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  const kindOf = (h) => (h.kind === 'shut' || h.kind === 'soft' ? h.kind : 'take');
+  // H4 has a sheet to draw, but the guard hides among the figures.
+  // Don't turn it into soft cover for the hunters in the simulation.
+  const kindOf = h => h.code === 'H4' || h.kind === 'soft' ? 'soft' : h.kind === 'shut' ? 'shut' : 'take';
   // (R396) is the thing a hand takes at spot h away tonight? `open`: what the game says of the spot in front of the body;
   // given none, the night's own table (null while there is no night: nothing is drawn then)
   const openNow = (h) => { const o = game.session?.night?.hideOpen; return o ? o[h.i] === 1 : null; };
@@ -324,8 +326,9 @@ export function makeWay({ scene, game, lookOut }) {
     const mode = inside ? 'out' : 'in';
     const c = cur?.code === h.code && cur.mode === mode ? cur : null;
     if (c?.open && was && near && !c.held && !c.spent) return 'retry';
-    if (h.kind === 'shut') return inside ? 'push' : 'pull';
-    if (h.kind !== 'soft') return 'take';
+    const kind = kindOf(h);
+    if (kind === 'shut') return inside ? 'push' : 'pull';
+    if (kind === 'take') return 'take';
     // Read the actual slide. A prop can dictate a particular starting
     // edge regardless of which hand is free; the inside faces out.
     const { way, out2 } = c ?? edgeOf(h, mode);
@@ -344,5 +347,5 @@ export function makeWay({ scene, game, lookOut }) {
     covers: Object.fromEntries(gb.hides.filter((h) => h.cover != null).map((h) => [h.code, { cover: h.cover, goneWhenShut: h.coverGoneWhenShut === true }])),
     panel: panel.visible ? { at: panel.position.toArray(), turn: (panel.rotation.y * 180) / Math.PI, wide: panel.scale.x } : null,
     bar: bar.visible ? bar.position.toArray() : null, inner: inner.visible ? inner.position.toArray() : null });
-  return { claims, step, holds, frame, hide, atEdge, edgeHint, edgeOf, grips, absent, state, group };
+  return { claims, step, holds, frame, hide, atEdge, edgeHint, edgeOf, kindOf, grips, absent, state, group };
 }

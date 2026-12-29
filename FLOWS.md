@@ -139,6 +139,14 @@
 - Follow the signs to the keypad, clear the alarm and take cover in the sentry box. Check the report for three repairs at 6 AM. Use a fresh trigger pull or Enter to start Night 2 in Security.
 - Checks: `node tools/storage.mjs` covers quiet passes, both impacts, pursuit and reset. `node tools/cover-doors.mjs` checks the doors, lock, both grips and view of a low hunter. `node tools/xrboard.mjs` checks the prompts on the turn.
 
+## Hide among the sheeted figures
+- Start: use `?seed=1180`. The Storage wardrobe is locked on this night. Follow the burst pipe alert to the valve. When the light turns green, turn right and sneak between the wall and the ends of the racks. At the last rack, turn right around it, then left toward the figures. Look left for HIDE over the striped sheets.
+- Listen for the hunt. Going to a full walk too early can bring the Listener right to the sheets. If it catches you halfway in, the cloth and entry fade should clear for the lunge. Retry at the report with X (A with the flashlight on the left) or R on desktop.
+- Keep to half stick tilt longer on the retry. At HIDE, stop and reach for the centre bar. Squeeze and slide about 20 cm in the direction of the arrow. A short slide should fall back when you release. Once inside, open your hand and watch the aisle through the gap. The flashlight should be off.
+- Wait for the Listener to pass before checking the tablet. Even if the cameras are offline, the compass should point you back toward the Security office. Lower the tablet. Take the inside grip and slide about 15 cm to step back out. On desktop, use E to get in, Tab to check the tablet, Tab again to lower it and E to leave.
+- Restart the recorder, check that the feed returns and take cover in the office locker. For the Antiquities alarm, pass the easel on the aisle side before turning toward the case. Swing the glass shut, turn the key and check for three repairs. Stay alive until 6 AM.
+- Checks: `node tools/storage.mjs` checks that all five figures are still there. `node tools/cover-doors.mjs` checks both hands, the view of the low patrol, release and blocked entry. `node tools/xrboard.mjs` checks the grip and boarded prompts as you turn.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.

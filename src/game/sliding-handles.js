@@ -36,9 +36,9 @@ function runner(root, inside, out, reach, width) {
   return { frame, place };
 }
 
-// Both rooms open along X. Their aisles face opposite directions: the
-// visible side of the enamel and the grip must agree for either hand.
-export function trackedSlide(root, h, curtain, width, crown, shutter = null) {
+// The covers slide along X. Aisles can face either direction. At H4 the
+// room supplies one centre grip instead of two mirrored starting points.
+export function trackedSlide(root, h, curtain, width, crown, { shutter, offset = .18 } = {}) {
   const out = Math.sign(h.ez - h.z), reach = Math.abs(h.ez - h.z) - .45;
   const slide = slidingCover(h, curtain.morphTargetInfluences);
   const inside = runner(root, true, out, reach, width), outside = runner(root, false, out, reach, width);
@@ -53,7 +53,7 @@ export function trackedSlide(root, h, curtain, width, crown, shutter = null) {
     // the live grip. Changing flashlight hands mirrors both tracks.
     const side = light === 'left' ? -out : out;
     inside.frame.visible = outside.frame.visible = false;
-    if (!here) outside.place(side * 0.18, -side, null);
+    if (!here) outside.place(side * offset, -side, null);
     else if (!caught && b.phase === 'hidden') inside.place(side * 0.15, side, null);
   }
   function follow(c, p, panel) {
