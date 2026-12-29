@@ -27,13 +27,14 @@ try {
   const frame = outer.frames()[1];
   const ready = () => window.__game?.screen()?.starts?.click && !document.querySelector('#opening')
     && !['checking', 'unknown'].includes(__game.screen().vrEntry?.state);
-  const idle = () => __game.screen().phase === 'title' && !__game.night() && !__game.screen().starts.key
+  const idle = () => __game.screen().phase === 'title' && __game.night().night === 0 && __game.night().step == null
+    && !__game.screen().starts.key
     && !document.querySelector('#night-title').outerHTML.includes(location.href);
   await frame.waitForFunction(ready);
   assert(await frame.evaluate(idle));
   assert(await frame.evaluate(() => origin === 'null' && __game.screen().vrEntry.state === 'tab'));
   const [tab] = await Promise.all([ctx.waitForEvent('page'), frame.locator('#open-vr-tab').click()]);
-  await tab.waitForURL(url);
+  await tab.waitForURL(u => u.href === url);
   await tab.waitForFunction(ready);
   assert.equal(ctx.pages().length, 2);
   assert.deepEqual(visits, [[url, undefined], [url, undefined]]);
