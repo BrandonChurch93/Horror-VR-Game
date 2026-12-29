@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { floorLit } from '../core/play.js';
 import { mulberry32 } from '../core/random.js';
-import { onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
+import { onHallRunner, TROLLEY_INSET, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { hardware } from './repair-hardware.js';
 
 const brass = '#cf9454', gilt = '#ffda8d', oak = '#61301d', wine = '#8a2230';
@@ -24,14 +24,14 @@ function finish(parts, name, roughness) {
 // The end of the serving shelf is just under the load. Park the long
 // axis towards the wall (+Z), leaving the other side of the runner free.
 function trolley(group, { x, y: z, on }) {
-  const p = hardware(group), rear = 0.91;
+  const p = hardware(group), centre = TROLLEY_INSET, rear = centre + 0.51;
   for (const h of [0.245, on]) {
-    p.box(oak, 0, h - 0.034, 0.4, 0.574, 0.06, 1.092);
-    p.box(brass, 0, h - 0.018, 0.4, 0.586, 0.018, 1.104);
-    p.box(wine, 0, h - 0.003, 0.4, 0.542, 0.006, 1.061);
+    p.box(oak, 0, h - 0.034, centre, 0.574, 0.06, 1.092);
+    p.box(brass, 0, h - 0.018, centre, 0.586, 0.018, 1.104);
+    p.box(wine, 0, h - 0.003, centre, 0.542, 0.006, 1.061);
     for (const s of sides) {
-      p.add(across(0.009, 1.02), gilt, s * 0.268, h + 0.058, 0.4);
-      p.add(along(0.009, 0.54), brass, 0, h + 0.058, 0.4 + s * 0.51);
+      p.add(across(0.009, 1.02), gilt, s * 0.268, h + 0.058, centre);
+      p.add(along(0.009, 0.54), brass, 0, h + 0.058, centre + s * 0.51);
       for (const d of [-0.11, rear]) p.add(rod(0.03, 0.081), brass, s * 0.268, h - 0.029, d);
     }
   }

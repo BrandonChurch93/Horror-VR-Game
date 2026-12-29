@@ -47,6 +47,7 @@
 - Pass on the right: the bottles stay upright. Cut close at a walk or sprint: the trolley rolls back, glass falls across the carpet and there is one crash. Keep running to the hollow tree.
 - On a fresh attempt, stop short of the trolley. Reach for the handle and squeeze your free grip. Swing toward the mammoth and release. On desktop, click to take, aim away from the tree and click to throw. Check the grip prompt, the empty shelf, the carrier in flight and a single crash at its landing, not at the trolley. Wait until the Listener follows the impact, then run to the tree. Moving too soon can still get you caught.
 - Expect: no duplicate jar, box or old shards. The carrier returns to the shelf at the start of a new attempt, even after a catch. The hand and the rug are empty.
+- Return trip: leave the bottles standing. When the tap alarm sounds, follow the compass from the sentry box through the Great Hall to the Lobby. The arrow should lead around the trolley without a crash, even at a sprint. You can still steer into it yourself.
 
 ## Find cover on the run
 - Start: default Night 1. Clear the Armour hall keypad and lower the tablet. On a separate visit, face the campaign tent before reaching its flap.

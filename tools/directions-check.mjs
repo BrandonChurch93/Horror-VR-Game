@@ -4,6 +4,7 @@ import { readFileSync as read } from 'node:fs';
 import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
+import { BODY_DT } from '../src/core/time.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
 import { makePaths } from '../src/sim/paths.js';
 
@@ -298,20 +299,38 @@ for (const x of [36, 32, 30, 26, 18, 12, 8.5]) {
 // are navigation tests, not game outcomes: no creatures or time limit.
 const controls = ['Breaker lever', 'Wall phone', 'Climate panel', 'Valve wheel', 'Hoist button', 'Reset keypad',
   'Case door', 'Window latch', 'Amp cupboard', 'Fire panel', 'Recorder', 'Tap handle'];
-function follow(job, x, z, source) {
+function follow(job, x, z, source, stride = 0.08, checkStep) {
   const b = { x, z, yaw: 0 };
   let steps = 0;
   const label = job.code + ' from ' + source;
   while (Math.hypot(b.x - job.x, b.z - job.z) > 0.8) {
     const angle = arrowAngle(directions(b, night).bearing);
     assert(Number.isFinite(angle) && steps++ < 1200, label + ' stalled ' + JSON.stringify(b));
-    const nx = b.x + Math.sin(angle) * 0.08, nz = b.z - Math.cos(angle) * 0.08;
+    const nx = b.x + Math.sin(angle) * stride, nz = b.z - Math.cos(angle) * stride;
     assert(floor.walkable(b.x, b.z, nx, nz), label + ' blocked ' + JSON.stringify(b));
+    checkStep?.(nx, nz);
     b.x = nx; b.z = nz;
   }
   assert.equal(directions(b, night).next, controls[job.i], label);
 }
 follow(jobs[5], 40.2, 1, 'Workshop climate panel');
+
+// A sprint from the sentry box used to follow the arrow straight into
+// the bottles. Check the five-degree compass every four movement steps.
+night.jobs = [{ code: 'J12', fixedAt: -1 }];
+const drinks = floor.makers.find(m => m.code === 'N21');
+for (const code of ['H11', 'H15']) {
+  const hide = floor.hides.find(h => h.code === code);
+  follow(jobs[11], hide.ex, hide.ez, hide.name, rules.player.run * 4 * BODY_DT, (x, z) => {
+    assert(Math.hypot(x - drinks.x, z - drinks.z) > drinks.knock + nav.res, 'arrow brushes bottles from ' + hide.name);
+    if (Math.abs(x - drinks.x) < drinks.knock) assert(z < drinks.z, 'arrow cuts through the trolley');
+  });
+}
+// This is steering, not an invisible wall. A player at the tray can
+// still collide with it deliberately and get directions back out.
+assert(floor.walkable(drinks.x - 1, drinks.z, drinks.x + 1, drinks.z));
+follow(jobs[11], drinks.x, drinks.z, 'trolley');
+
 let entrances = 0, officeRoutes = 0;
 for (const job of jobs) {
   night.jobs = [{ code: job.code, fixedAt: -1 }];
