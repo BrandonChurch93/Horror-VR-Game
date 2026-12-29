@@ -72,7 +72,8 @@
 - Look down at the trolley and crouch to the tins. Both eyes should see the complete direction, then the pickup and swing instructions above the handle. Check the tablet after the drop: the grip text should clear the camera keys, arrow and climate panel name. Lower it and reach for the handle again.
 - In VR, lower your free hand to the handle, squeeze, lift and release without swinging. Both tins should drop together, rock to a stop and be ready to take again. Pick them up, turn back to the open doors, swing and release. On desktop, click to take the tins, aim through the doors and click again.
 - Expect one clatter at each landing. A Listener close enough to hear the throw should head for the landing, not the guard. Sneak away, fix the climate panel and follow the green direction to the spray booth if it's open. New footfalls can give you away.
-- Run `node tools/workshop.mjs` for the clang, quiet approach, drop, throw, hunt and reset. Run `node tools/directions-check.mjs` for the repair and cover routes and `node tools/xrboard.mjs` for the crouching view.
+- At the booth, slide the grip toward the arrow. A partial slide should part the strips but settle back on release. A full slide lets you hide. In the gap, look down the aisle and check the next alarm on X. Lower the tablet and slide the inside grip to get out. E works both ways on desktop. A red CLOSED plate and a lowered shutter mean you need another hiding place.
+- Run `node tools/workshop.mjs` for the clang, quiet approach, drop, throw, hunt and reset. Run `node tools/directions-check.mjs` for the repair and cover routes, `node tools/cover-doors.mjs` for both hands and the sightlines, and `node tools/xrboard.mjs` for the crouching view.
 
 ## Let the Listener pass
 - Start: default night, tablet lowered in Security after the first alarm. Walk from the Lobby to the Great Hall as the warning music starts.

@@ -305,7 +305,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   buildRunner(group);
   const tree = finished.has('hall') ? buildHollowTree(group, wood, body.hides.find(h => h.code === 'H15')) : null;
   const coverDoors = new Map();
-  for (const [room, code] of [['armour', 'H11'], ['office', 'H22'], ['rest', 'H23']]) {
+  for (const [room, code] of [['workshop', 'H5'], ['armour', 'H11'], ['office', 'H22'], ['rest', 'H23']]) {
     if (!finished.has(room)) continue;
     const door = buildCoverDoor(group, coverMeshes[room], body.hides.find(h => h.code === code), oak);
     if (door) coverDoors.set(door.i, door);
@@ -319,13 +319,15 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     const dx = h.x - h.ex, dz = h.z - h.ez, d = Math.hypot(dx, dz) || 1;
     const frame = frameAt(h.ex + (dx / d) * Math.min(0.5, d * 0.5), 0, h.ez + (dz / d) * Math.min(0.5, d * 0.5), Math.atan2(dx, dz));
     const tall = h.posture === 'lie' ? 0.45 : h.posture === 'crouch' ? 0.9 : 1.9, shut = [];
-    const sign = signAt(i, h, frame, tree?.i === i ? 2.10 : coverDoors.get(i)?.crown);
+    const door = coverDoors.get(i);
+    const sign = signAt(i, h, frame, tree?.i === i ? 2.10 : door?.crown);
     for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
     for (const sx of [-0.4, 0.4]) shut.push({ k: B.add([0.06, tall, 0.06], '#7a5a36', 0.06), at: [sx, tall / 2, 0], rz: 0 });
     const worn = dress[i] ? dress[i].list.map((q) => ({ k: B.add(q.size, q.color, 0), at: q.at })) : [];     // R161: there on the nights the spot is open
     const set = (isOpen, inside = false) => {
       sign(isOpen, inside);
-      for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen });
+      door?.block?.(!isOpen);
+      for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen && !door?.block });
       for (const p of worn) B.place(p.k, ...p.at, { frame: dress[i].frame, shown: isOpen });
     };
     set(true);

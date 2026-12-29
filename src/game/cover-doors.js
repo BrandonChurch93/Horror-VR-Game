@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { floorLit } from '../core/play.js';
 import { hardware } from './repair-hardware.js';
 import { cutLockerFront, locker, lockerFront } from './office-locker.js';
+import { buildSprayBooth } from './spray-booth.js';
 
 // Replace the solid skin only in the two room meshes we know. Keep the
 // roof, adjoining partitions, head rail, and all their baked lighting.
@@ -216,6 +217,7 @@ const smooth = (k) => THREE.MathUtils.smoothstep(k, 0, 1);
 const full = Math.PI * 0.49;
 
 export function buildCoverDoor(group, mesh, h, oak = null) {
+  if (h?.code === 'H5') return buildSprayBooth(group, mesh, h);
   const s = { H11: watch, H22: locker, H23: stall }[h?.code];
   if (!s) return null;
   const box = s === watch, out = box ? 1 : -1;

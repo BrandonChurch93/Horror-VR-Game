@@ -510,6 +510,7 @@ export const XR = {
         // Drop below the vents on the turn (metres down per metre away).
         H22: { offset: 0.06, turn: [18, 40], peekSlope: 0.86 },
         H23: { offset: 0.06, turn: [18, 40] },
+        H5: { offset: 0.025, turn: [26, 54] },
         H15: { offset: 0.025, turn: [26, 54] },
       },
     },

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { floorLit } from '../core/play.js';
 import { mulberry32 } from '../core/random.js';
 import { hardware } from './repair-hardware.js';
+import { slidingCover } from './sliding-cover.js';
 
 // The room loader clones the baked wood into world coordinates. Remove
 // just the front six courses of the trunk in play. Keep every other
@@ -162,30 +163,5 @@ export function buildHollowTree(group, wood, h) {
   cloth.receiveShadow = true;
   root.add(cloth);
 
-  // The real hand supplies its fraction before the rules accept the
-  // slide. E and trigger-only entry animate from rest. Never close the
-  // gap on a head in transit, even if the hand has already let go.
-  const weights = cloth.morphTargetInfluences;
-  function set(open, peeking) {
-    weights[0] = open; weights[1] = peeking;
-  }
-  let last = 'free', held = 0;
-  function show(b, elapsed, caught) {
-    const phase = b?.hidden === h.i ? b.phase : 'free';
-    if (phase !== last) { held = weights[0]; last = phase; }
-    if (phase === 'free') set(0, 0);
-    else if (caught) set(1, 0);
-    else if (phase === 'hidden') {
-      const k = smooth(elapsed, 0, 0.32);
-      set(1 - k, k);
-    } else {
-      const k = Math.max(held, smooth(elapsed, 0, 0.19));
-      set(k, phase === 'exiting' ? 1 - k : 0);
-    }
-  }
-  function slide(fraction, inside) {
-    const k = inside ? Math.max(fraction, weights[0]) : fraction;
-    set(k, inside ? 1 - k : 0);
-  }
-  return { i: h.i, show, slide, state: () => ({ opening: weights[0], peeking: weights[1] }) };
+  return slidingCover(h, cloth.morphTargetInfluences);
 }

@@ -61,6 +61,7 @@ export async function makeGame(o) {
     armour: scene.getObjectByName('armour_wood')?.geometry,
     rest: scene.getObjectByName('rest_wood')?.geometry,
     office: scene.getObjectByName('office_metal')?.geometry,
+    workshop: scene.getObjectByName('workshop_metal')?.geometry,
   };
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
