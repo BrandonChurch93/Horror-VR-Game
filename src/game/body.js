@@ -1,4 +1,6 @@
 import { BODY_DT, RULES_DT, BODY_PER_RULE } from '../core/time.js';
+import { overStand } from '../core/donation-stand.js';
+import { onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, coverPrompt, fixWords } from './input.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
@@ -21,9 +23,14 @@ const AT_MARKER = 0.35; // Within this distance a turn never cancels an interact
 export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
   const order = { still: 0, sneak: 1, walk: 2, run: 3 };
+  const stand = map.noise.find(m => m.code === 'N29');
+  // The donation stand is low enough to see and throw over. It isn't
+  // baked into the walking grid, so give the top its own footprint.
+  const trayFloor = (x, z) => overStand(stand, x, z) ? stand.on : onHallRunner(x, z) ? WOOL_HEIGHT : 0;
   const isFree = (x, z) => { const i = Math.floor(x / res), j = Math.floor(z / res); return i >= 0 && j >= 0 && i < NX && j < NY && free[j * NX + i] === 1; };
   const ok = (x, z, margin = 0) => {
     const r = R + margin;
+    if (stand && overStand(stand, x, z, r + .055)) return false;
     return isFree(x - r, z - r) && isFree(x + r, z - r) && isFree(x - r, z + r) && isFree(x + r, z + r);
   };
   const blocked = (x, z) => { const i = Math.floor(x / res), j = Math.floor(z / res); return i < 0 || j < 0 || i >= NX || j >= NY || sight[j * NX + i] !== 0; };
@@ -76,6 +83,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // takes: what the hand takes from it, in the map's own words (R68): spray bottles from the cleaning cart, a gauntlet from the table of helmets
     return { i, code: m.code, name: m.name, takes: typeof mapNoise[m.code]?.throw === 'string' ? mapNoise[m.code].throw : '', kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
       tall: BOX_TALL, get air() { return flying.some((f) => f.i === i); },
+      support: m.code === stand?.code ? trayFloor : null,
       knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush),
       // how near the body must be to take it up: a thing in the middle of a wide table is taken by leaning over from the table's edge
       take: Math.max(hand.use, off + hand.lean) };
@@ -99,7 +107,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
       crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false, held: null, offer: -1,
       beam: null, beamFrom: null, hand: null });      // R500: the last night's hand light and hand are not this night's; the first step's own pose sets them, as it always did
-    for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = 0; m.moved = false; m.broken = false; }
+    for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = m.support?.(m.x, m.z) ?? 0; m.moved = false; m.broken = false; }
     acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; hideN = 0; flying = [];
   }
   start();
@@ -178,12 +186,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // The trolley is in the sprint line. Name the load in one line and
     // teach the release, not another squeeze, once the VR grip is shut.
     const load = makers[s.holding];
+    if (load?.code === 'N29') return W.swing ?? `${W.grab}: throw coin tray`;
     if (load?.code === 'N21') return W.swing ?? `${W.grab}: throw bottles`;
     const of = (m) => (m.takes ? `${m.takes} (${m.name})` : `(${m.name})`);
     if (load) return `${W.grab}: throw ${of(load)}`;
     const t = nearestThrowable();
     if (t) {
       s.offer = t.i;
+      if (t.code === 'N29') return `${W.grab}: take coin tray`;
       return t.code === 'N21' ? `${W.grab}: take bottles` : `${W.grab}: pick up ${of(t)}`;
     }
     return '';
@@ -196,11 +206,17 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   function advanceFlying() {
     for (const p of flying) {
       p.vy -= hand.gravity * BODY_DT;
+      const m = makers[p.i];
       const nx = p.x + p.vx * BODY_DT, nz = p.z + p.vz * BODY_DT;
-      if (blocked(nx, nz)) { p.vx = 0; p.vz = 0; } else { p.x = nx; p.z = nz; }
+      // A low throw against the stand drops beside it; a release above
+      // the pad lands on top. Both go through the single impact queue.
+      if (blocked(nx, nz) || (m.support && m.support(nx, nz) > p.y + NEAR)) {
+        p.vx = 0; p.vz = 0;
+      } else { p.x = nx; p.z = nz; }
       p.y += p.vy * BODY_DT;
-      const m = makers[p.i]; m.x = p.x; m.z = p.z; m.y = Math.max(0, p.y);
-      if (p.y <= 0) { p.done = true; m.y = 0; if (m.kind === 'shatter') m.broken = true; acc.throws.push({ i: p.i, x: p.x, y: p.z }); }
+      const floor = m.support?.(p.x, p.z) ?? 0;
+      m.x = p.x; m.z = p.z; m.y = Math.max(floor, p.y);
+      if (p.y <= floor) { p.done = true; if (m.kind === 'shatter') m.broken = true; acc.throws.push({ i: p.i, x: p.x, y: p.z }); }
     }
     if (flying.some((p) => p.done)) flying = flying.filter((p) => !p.done);
   }
@@ -312,6 +328,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       else if (carry) { m.x = carry[0]; m.y = carry[1]; m.z = carry[2]; }                                   // where the source says it is carried, its grip not tracked (R575)
       else if (s.hand) { m.x = s.hand[0]; m.y = Math.max(0, s.hand[1]); m.z = s.hand[2]; }                        // in the hand the source tells of
       else { m.x = s.x - cos * 0.25 - sin * 0.4; m.z = s.z + sin * 0.25 - cos * 0.4; m.y = s.eye - 0.45; }   // in the left hand
+      if (m.support) m.y = Math.max(m.y, m.support(m.x, m.z));
     }
     advanceFlying();
     // knocked by the body: only at a walk or a run, never at a sneak or a crouch

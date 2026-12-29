@@ -44,6 +44,12 @@
 - Expect: the haze takes the camera feed, not the instructions. Switching from Camera 1 to 2 changes the highlighted number and CAM, but not YOU, the next door or the repair. The large arrow turns with you, not the camera. The next door is distinct from the repair room. With the tablet down, brief directions return at each threshold. They leave room for danger, cover and hand prompts. Nothing steers or moves the player.
 - Repair: in VR, hold Reset with the free index finger, grip the dial and turn counterclockwise. On desktop, stand still and hold E. Verify the live feed returns after green, with no stale arrow or directions.
 
+## Throw the Lobby coin tray
+- Start: leave Security through the Lobby door, turn left and look along the west wall toward the ticket desk. The brass-handled tray on the donation stand should be in reach without blocking the way around the settee to the Great Hall.
+- Steps: take the tray with a click or the free grip. The stand should be empty, with one tray in hand. In VR, release a still grip to drop it, then take it again. Swing and release toward the far side of the Lobby, or aim and click again on desktop.
+- Expect: the tray leaves the hand, lands once and stays available where it fell. A nearby Listener should turn toward the clatter. Stay quiet and slip past it toward the Great Hall. Running can still bring it back to the guard.
+- Retry: after a catch, retry the same night and return to the stand. Expect one tray at the original height, nothing in hand and no second tray on the floor.
+
 ## Let the Listener pass
 - Start: default night, tablet lowered in Security after the first alarm. Walk from the Lobby to the Great Hall as the warning music starts.
 - Steps: keep walking once. Check that the first warning changes when the hunt starts, then disappears on a close approach. At the report, retry the same night. This time release the stick or movement keys when the warning asks you to stop.

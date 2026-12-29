@@ -3450,6 +3450,7 @@
    "x": 25.5,
    "y": 34.5,
    "name": "Donation box full of coins",
+   "on": 0.89,
    "kind": "clatter",
    "reach": "next",
    "throw": "coins",

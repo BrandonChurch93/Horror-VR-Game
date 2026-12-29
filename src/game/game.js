@@ -344,7 +344,7 @@ export async function makeGame(o) {
       // pieces: null until broken; then { as: 'shape' (a copy), 'glass' (the carrier spill) or 'patch', at: [x, y, z] }
       // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
       // tall, air (R413): how high what is drawn for it stands, in metres; is it in the air now (the body's list of flights)
-      // as: 'copy', 'carrier', 'chair', 'body', 'shape', 'room' or 'box' (things.js). hand: null, or the grip position and what it carries
+      // as: 'copy', 'carrier', 'tray', 'chair', 'body', 'shape', 'room' or 'box' (things.js). hand: null, or the grip position and what it carries
       hand: things.hand(), chair: things.chair?.state() ?? null,
       // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]
       covers: things.covers(), tree: things.tree?.state() ?? null,

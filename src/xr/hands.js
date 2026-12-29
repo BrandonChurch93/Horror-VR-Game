@@ -239,9 +239,10 @@ export function makeHands({ rig, game }) {
   // step a thing is held and at the step it is let go: input.js) and for the picture (frame(), below). null: no hand, no such
   // thing, or a body that tells no height (then all is as it was: the thing is stood on the hand by the rules).
   function footAt(h, i) {
-    const tall = body.makers[i]?.tall;
+    const maker = body.makers[i], tall = maker?.tall;
     if (!h || !Number.isFinite(tall)) return null;
-    return [h[0], Math.max(h[1] - tall, s.floor !== null ? XR.hide.handFloor : 0), h[2]];
+    const floor = maker.support?.(h[0], h[2]) ?? 0;
+    return [h[0], Math.max(h[1] - tall, floor, s.floor !== null ? XR.hide.handFloor : 0), h[2]];
   }
 
   // ---- the gloves (R336) ----
