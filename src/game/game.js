@@ -37,7 +37,11 @@ export async function makeGame(o) {
   // pick-up line was in that picture (another prompt, the tablet up on a flat page, no night). The keyboard and mouse read it at
   // the event of a click (input.js). It is put back to -1 where a night starts and where the source changes.
   let shownOffer = -1;
-  const keys = brain ? null : makeKeyboardMouse(canvas, { changed: () => { if (filler === keys) setSource(keys); }, hint: () => { if (filler === keys && phase === 'night') body.say(wordsOf(keys).look ?? ''); }, offer: () => shownOffer, set: settings ? settings.get : null, hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, lightOff: () => live.stage.hide.lightOff !== false, seconds: () => live.player.hideEnter } });     // the keyboard and mouse: game.setSource(null) gives the intent back to them
+  const keys = brain ? null : makeKeyboardMouse(canvas, {
+    changed: () => { if (filler === keys) setSource(keys); },
+    offer: () => shownOffer, set: settings ? settings.get : null,
+    hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, lightOff: () => live.stage.hide.lightOff !== false, seconds: () => live.player.hideEnter },
+  });
   let filler = brain ? makeBot({ sim, nav, body, skill: SKILLS[brain], rules: live }) : keys, seedNow = seed;
   // R470 (lead mails 956 and 958): a source that takes over a night that is on is not at the start of a night. A new night starts
   // lit, with start(seed) and nothing more. A change of source in a night gives the one that comes start(seed, handoff):
@@ -301,7 +305,7 @@ export async function makeGame(o) {
     const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && !promptShown;
     const clear = phase === 'night' && !saidNow && !tablet.group.visible &&
       clearForNotice(b, headYaw ?? v.yaw, drawn, teaching ? warning : null);
-    const notice = !clear ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind);
+    const notice = !clear ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
     // Keep the clock and alarm glass clear. A hand action, hunter warning,
     // repair confirmation or a view through a locker has its own placement.
     const byDesk = !!notice && !teaching && !notice.repair && b.phase === 'free' &&

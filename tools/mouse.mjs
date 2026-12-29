@@ -13,7 +13,7 @@
 //                                click on the view takes it again. On every other page: the click on Start throws nothing, no
 //                                promise fails unheard, the page writes no error of its own; the title's help names the drag;
 //                                the mouse moved with no button turns nothing; held down and dragged it turns the view by the
-//                                same angle a pixel as on `allowed`; the first press says the line; a click without a drag picks
+//                                same angle a pixel as on `allowed`; the first turn clears the tip; a click without a drag picks
 //                                up and throws, and a drag does neither; W walks, F and Tab switch as before; the page asks for
 //                                the mouse no more often than it says.
 //   --only frame,none            these pages alone
@@ -90,8 +90,8 @@ async function one(kind) {
   for (const [p, v] of [['wakes.0', 1e6], ['wakes.1', 1e6], ['wakes.2', 1e6]]) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
   const t0 = await screen(), m0 = await mouse();
   row.title = { help: t0.help, start: t0.start, settings: t0.settings?.line ?? null, mouse: m0 };
+  await F.locator('#play-desktop').click({ timeout: 90000 });
   await page.mouse.move(cx, cy);
-  await page.mouse.click(cx, cy);                                           // the real click on Start
   row.started = await within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 20);
   await wait(0.5);
   const t1 = await screen(), m1 = await mouse();
@@ -104,12 +104,15 @@ async function one(kind) {
   row.noButton = { yaw: r5((l1.yaw - l0.yaw) / PIXELS), pitch: r5(l1.pitch - l0.pitch) };
 
   // ---- held down and dragged: to the right, then down
+  if (refuses) await within(() => window.__game.night().t >= 4, null, 5);
   await page.mouse.move(cx, cy); await wait(0.2);
   const l2 = await look();
+  row.beforeFirstPress = (await screen()).said;
   await page.mouse.down(); await wait(0.2);
   row.saidAtTheFirstPress = (await screen()).said; row.mouseAtTheFirstPress = await mouse();
   await page.mouse.move(cx + PIXELS, cy, { steps: 8 }); await wait(0.3);
   const l3 = await look();
+  row.afterFirstTurn = (await screen()).said;
   await page.mouse.move(cx + PIXELS, cy + PIXELS / 2, { steps: 8 }); await wait(0.3);
   const l4 = await look();
   await page.mouse.up(); await wait(0.2);
@@ -185,11 +188,11 @@ try {
   say('every page was played to the end of its list', whole.length === CASES.length, { failed: Object.values(C).filter((c) => c.failed).map((c) => `${c.kind}: ${c.failed}`) });
   const helpIs = (h, W) => Array.isArray(h) && h[1] === W.help[0] && h[2] === W.help[1];
   if (A && !A.failed) {
-    say('allowed: the title has the keyboard\'s own lines; the click on Start takes the mouse; the page is not free, said no line and asked once',
-      helpIs(A.title.help, KEYS) && A.title.mouse.free === false && A.started && A.night.mouse.locked && !A.night.mouse.free && helpIs(A.night.help, KEYS) && A.night.said === '' && A.night.asks === 1,
+    say('allowed: the title names the mouse, Start takes it once and the opening never asks for a drag',
+      helpIs(A.title.help, KEYS) && A.title.mouse.free === false && A.started && A.night.mouse.locked && !A.night.mouse.free && helpIs(A.night.help, KEYS) && A.night.said !== DRAG.look && A.night.asks === 1,
       { title: A.title.mouse, night: A.night.mouse, asks: A.night.asks, help: A.night.help?.[1] });
-    say('allowed: the mouse turns the view with no button held, to the right and down, and held down too, by the same angle a pixel; no line is said at a press',
-      A.noButton.yaw < 0 && A.dragged.yaw === A.noButton.yaw && A.dragged.pitch < 0 && A.saidAtTheFirstPress === '', { noButton: A.noButton, heldDown: A.dragged, said: A.saidAtTheFirstPress });
+    say('allowed: the mouse turns the view with no button held, to the right and down, and held down too, by the same angle a pixel; no drag tip at a press',
+      A.noButton.yaw < 0 && A.dragged.yaw === A.noButton.yaw && A.dragged.pitch < 0 && A.saidAtTheFirstPress !== DRAG.look, { noButton: A.noButton, heldDown: A.dragged, said: A.saidAtTheFirstPress });
     say('allowed: a click picks the thing up and the next one throws it; W walks, F and Tab switch',
       !!A.thing && A.pickedUp && A.thrown && A.keys.walked > 0.3 && A.keys.flashlight[0] !== A.keys.flashlight[1] && A.keys.tablet[0] === false && A.keys.tablet[1] === true && A.keys.tablet[2] === false,
       { thing: A.thing, pickedUp: A.pickedUp, thrown: A.thrown, keys: A.keys });
@@ -207,7 +210,9 @@ try {
     say(`${k}: the mouse moved with no button held turns nothing; held down and dragged it turns the view to the right and down${A && !A.failed ? ', by the same angle a pixel as on the page that gives the mouse' : ''}; let go, it turns nothing again`,
       c.noButton.yaw === 0 && c.noButton.pitch === 0 && c.dragged.yaw < 0 && c.dragged.pitch < 0 && c.dragged.afterTheButtonCameUp.yaw === 0 && c.dragged.afterTheButtonCameUp.pitch === 0 && (!A || A.failed || (c.dragged.yaw === A.noButton.yaw && c.dragged.pitch === A.dragged.pitch)),
       { noButton: c.noButton, dragged: c.dragged, ...(A && !A.failed ? { onAllowed: { yaw: A.noButton.yaw, pitch: A.dragged.pitch } } : {}) });
-    say(`${k}: the first press on the view says the line`, c.saidAtTheFirstPress === DRAG.look, { said: c.saidAtTheFirstPress });
+    say(`${k}: the opening teaches the drag before pressing and clears on the turn`,
+      c.beforeFirstPress === DRAG.look && c.saidAtTheFirstPress === DRAG.look && c.afterFirstTurn === '',
+      { before: c.beforeFirstPress, held: c.saidAtTheFirstPress, turned: c.afterFirstTurn });
     say(`${k}: at a thing that can be thrown a drag takes nothing, a click without a drag picks it up, the next one throws it`, !!c.thing && c.afterADrag === null && c.pickedUp && c.thrown, { thing: c.thing, afterADrag: c.afterADrag, pickedUp: c.pickedUp, thrown: c.thrown, prompts: [c.promptAtTheThing, c.promptInTheHand] });
     say(`${k}: W walks, F switches the flashlight, Tab the tablet`, c.keys.walked > 0.3 && c.keys.flashlight[0] !== c.keys.flashlight[1] && c.keys.tablet[0] === false && c.keys.tablet[1] === true && c.keys.tablet[2] === false, { keys: c.keys });
     const most = none ? 0 : 2, own = c.linesOfThePage.filter((l) => !/pointer lock/i.test(l));

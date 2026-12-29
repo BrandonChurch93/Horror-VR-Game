@@ -6,8 +6,10 @@
 - Expect: the title explains the objective. Only Play starts the shift, in the Security office with the flashlight on.
 
 ## Find the tablet after the hint fades
+- In the private desktop game, wait for the Tab hint to give way to the mouse instruction. Drag with the left button: the instruction should disappear as you turn and stay gone on retry. A click without a drag still picks up or throws. With mouse capture or in VR, there is no drag instruction.
 - Clock in on the default night and leave the sticks alone. After the opening words fade, look just right of the Sculpture court door. With the flashlight on or off, the wall panel should show TABLET and a Tab key on desktop, an X button with the right flashlight or an A button with the left. Press the indicated control to check the Lobby feed. Press it again to lower the tablet.
 - Miss the first alarm announcement too. The panel should now point back to the Lobby in amber, not into the court. Raise the tablet: the compass should point behind you and the fault should say Workshop. Turn around to find the amber Lobby sign. The wall panel stays on the wall, never in your view as you turn.
+- Try this without dragging at all until you lower the tablet at the alarm. The first turn should change “Behind you: Lobby” to “Ahead: Lobby”, not replace the directions with a mouse instruction.
 - Check a court route and the local recorder fault as well. The arrow should point left into the court or back toward the recorder, not always to the Lobby. No arrow before a fault or after it clears. Retry should restore the quiet panel. Run `node tools/tablet-watch.mjs` for the shared display and switching checks.
 
 ## Read the shift desk

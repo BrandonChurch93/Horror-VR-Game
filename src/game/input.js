@@ -75,7 +75,7 @@ export const WORDS = {
 };
 // R393 (lead mail 497 of Dec 16, 2026): the keyboard's lines for a page that may not take the mouse (the browser said no, or
 // it cannot be asked: a page shown inside another one). The view is then turned by a drag with the left button, and a click
-// without a drag picks up and throws. Every other line is the keyboard's own. look: said once in the night when it begins.
+// without a drag picks up and throws. The opening can teach the drag before the player tries it.
 WORDS['keys, drag'] = {
   ...WORDS.keys,
   help: ['Drag with the left mouse button: look.  ' + WORDS.keys.help[0].slice(WORDS.keys.help[0].indexOf('W A S D')), WORDS.keys.help[1]],
@@ -288,8 +288,7 @@ export function blankIntent() {
 // has held the mouse before, or has been refused fewer than `asks` times: a page that is never given it is not asked for ever,
 // so that the browser's own line about it is not written at every press), and is free no longer once it has the mouse.
 // changed(): called when the page becomes free or stops being so, so that the title and the prompts can say which (words).
-// hint(): called at the first press on the view in a night on a free page that has never held the mouse: the game says the line `look`.
-export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, hide = null, set = null, changed = null, hint = null, offer = null } = {}) {
+export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, hide = null, set = null, changed = null, offer = null } = {}) {
   const keys = new Set(), fresh = new Set();     // fresh: pressed since the last read, so a tap between two slow pictures is not lost
   // held: every key that is down, night or not. A night starts with the walking keys that are down already (W held through the
   // click on Start walks at once); the keys that switch something (F, Tab, C, E, 1 to 9) count only from a press in the night.
@@ -321,7 +320,7 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
   };
   const up = (e) => { keys.delete(e.code); held.delete(e.code); };
   const can = typeof canvas.requestPointerLock === 'function', locked = () => document.pointerLockElement === canvas;
-  let free = !can, had = false, noes = 0, told = false, drag = null;     // drag: { moved } while the left button is down on the view of a free page
+  let free = !can, had = false, noes = 0, dragged = false, drag = null;     // drag: { moved } while the left button is down on the view of a free page
   let asked = false;                             // an asking is out: its refusal is counted once, though the browser may tell it twice (the promise and the event)
   const setFree = (v) => { if (free === v) return; free = v; drag = null; try { changed?.(v); } catch { /* the words are not worth a night */ } };
   const no = () => { if (locked()) return; if (asked) { asked = false; noes++; } setFree(true); };
@@ -340,12 +339,13 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
     if (!free || !drag) return;
     if (!(e.buttons & 1)) { drag = null; return; }          // let go where the page did not hear it
     drag.moved += Math.abs(e.movementX) + Math.abs(e.movementY); turned(e);
+    if (drag.moved > still) dragged = true;
   };
   const press = (e) => {
     if (!on) return;
     if (locked()) { if (e.button === 0) clicked(); return; }
     ask();
-    if (free && e.button === 0) { drag = { moved: 0 }; if (!had && !told) { told = true; try { hint?.(); } catch { /* as above */ } } }
+    if (free && e.button === 0) drag = { moved: 0 };
   };
   const release = (e) => { if (e.button !== 0 || !drag) return; if (on && free && drag.moved <= still) clicked(); drag = null; };
   addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', () => { keys.clear(); held.clear(); drag = null; });
@@ -357,12 +357,15 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
 
   return {
     name: 'keyboard and mouse', get words() { return free ? 'keys, drag' : 'keys'; },
+    // No drag lesson on a page with mouse capture. Once learned, keep
+    // its slot quiet, including on retry and when returning from VR.
+    get dragHint() { return !free || had ? null : dragged ? '' : WORDS['keys, drag'].look; },
     // for tests: is the page free (R393), has it held the mouse, how often it was refused in a row
     get mouse() { return { free, can, had, refused: noes, locked: locked(), dragging: !!drag }; },
     // a night starts with the flashlight on, the tablet down, standing. R470: a night taken over from another source (hand: the
     // game's handoff) keeps the flashlight as the body has it, on or off, and the phase of the last read, so that the
     // switching-off in hiding is neither missed nor made twice. F counts from the next press, as at the start of a night.
-    start(sd, hand) { on = true; drag = null; told = false; ask(); keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = hand ? !!hand.flashlight : true; tablet = false; crouch = false; cam = -1; click = false; clickWant = -1; phaseWas = hand ? hand.phaseWas ?? hand.phase ?? 'free' : 'free'; },
+    start(sd, hand) { on = true; drag = null; ask(); keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = hand ? !!hand.flashlight : true; tablet = false; crouch = false; cam = -1; click = false; clickWant = -1; phaseWas = hand ? hand.phaseWas ?? hand.phase ?? 'free' : 'free'; },
     stop() { on = false; drag = null; click = false; clickWant = -1; keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock?.(); },
     read(body) {
       const i = blankIntent();

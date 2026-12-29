@@ -411,7 +411,7 @@ export function makeRouteReminder() {
 // A short dispatch, never a waypoint glued to the player's field of view.
 // In quiet cover, announce a new fault without telling the guard to move.
 // The exit control keeps its own line. A raised tablet or danger wins.
-export function dispatch(session, b, directions, key, remind = false) {
+export function dispatch(session, b, directions, key, remind = false, dragHint = null) {
   const { night, cfg } = session;
   const hidden = b.phase === 'hidden';
   // Let the guard follow a thrown or sliding load to the landing
@@ -425,7 +425,13 @@ export function dispatch(session, b, directions, key, remind = false) {
     return { text: what + ' ahead' + DISPATCH_BREAK + action };
   }
   const latest = night.jobs.at(-1);
-  if (!latest) return !hidden && night.t < 8 ? { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' } : null;
+  if (!latest) {
+    if (hidden || night.t >= 8) return null;
+    // Share the opening, not the timed action channel. The first real drag
+    // clears the lesson immediately and can never mask a door or a warning.
+    if (key === 'Tab' && night.t >= 4 && dragHint !== null) return dragHint ? { text: dragHint } : null;
+    return { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' };
+  }
   const fixed = night.jobs.filter((j) => j.fixedAt >= 0);
   const lastFix = lastRepair(fixed);
   // Show the count (or the dawn objective) first. Interrupt the cue for

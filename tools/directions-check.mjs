@@ -4,6 +4,7 @@ import { readFileSync as read } from 'node:fs';
 import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
+import { WORDS } from '../src/game/input.js';
 import { BODY_DT } from '../src/core/time.js';
 import { brushDistance } from '../src/core/display-contact.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
@@ -66,11 +67,25 @@ for (const [m,x,z,name] of [[freight[0],22.1,5.5,'Crockery'],[freight[1],18.8,7.
 }
 const route = () => directions(body, night);
 assert.deepEqual(route(), { room: 'office', here: 'Security office' });
+const drag = WORDS['keys, drag'].look;
+{
+  const intro = (t, hint, key = 'Tab', change = {}) =>
+    dispatch({ ...session, night: { jobs: [], t } }, { ...body, ...change }, route(), key, false, hint)?.text;
+  assert.match(intro(3.75, drag), /Tab for cameras/);
+  assert.equal(intro(4, drag), drag);
+  assert.equal(intro(5, ''), undefined);
+  assert.equal(intro(8, drag), undefined);
+  for (const key of ['Tab', 'X', 'A']) assert(intro(5, null, key).includes(key + ' for cameras'));
+  for (const key of ['X', 'A']) assert.equal(intro(5, drag, key), intro(5, null, key));
+  for (const state of [{ tablet: true }, { prompt: 'E: Hide' }, { phase: 'hidden' }, { loadMoving: true }])
+    assert.equal(intro(5, drag, 'Tab', state), undefined);
+}
 night.jobs.push({ code: 'J4', brokeAt: 26, fixedAt: -1 });
 assert.equal(route().next, 'Lobby');
 assert.equal(route().turn, 'Behind you');
 const back = route().bearing;
 assert.match(dispatch(session, body, route(), 'Tab').text, /Burst pipe in Storage.*Behind you: Lobby/);
+assert.match(dispatch(session, body, route(), 'Tab', true, drag).text, /Behind you: Lobby/);
 assert.equal(dispatch(session, body, route(), 'X').route, true);
 const message = () => dispatch(session, body, route(), 'X');
 const notice = () => message()?.text ?? '';
