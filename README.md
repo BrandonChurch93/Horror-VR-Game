@@ -26,6 +26,8 @@ Open the local address Vite prints in a WebGL 2 browser. Choose **Play on deskto
 
 ## Check the cameras
 
+Turn right from the starting view to face the desk under the Lobby window. It shows the time, the oldest open alarm and how many repairs you’ve finished. Check the small plates on either side of the chair for the tablet button and camera status. You can read the desk without lifting the tablet. Walk around the chair or sneak past it. Clipping it at a walk or run makes a noise the Listener can hear.
+
 Raise the tablet in the Security office before the first alarm. The CAM row names the room on screen and shows the time. The YOU row gives your location and the number of repairs done. Try Camera 2: watch the aisles on either side of the mammoth. CAM changes from Lobby to Great Hall, but YOU stays in Security. You can keep moving. Looking at a feed never moves the guard or pauses the night.
 
 On desktop, press **Tab** to raise or lower the tablet and **1–9** to pick a feed. In VR, use X to raise or lower it and Y for the next feed. With the flashlight in your left hand, use A and B instead. Watch for movement, then lower the tablet. Its glow can give you away.

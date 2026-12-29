@@ -18,6 +18,7 @@ This is a playtest of the game alone, on the Quest. Use the playtest link you we
 
 What to know on this first walk:
 
+- Turn right to see the clock under the Lobby window. The desk shows the oldest open alarm and how many jobs you’ve fixed, even with the tablet down. The plate on the left shows your tablet button. The one on the right shows if the cameras are live, offline or seeing haze. Ease the stick partway to sneak past the rolling chair without a clatter.
 - Watch for the Statue's cracked bronze face, the Lamplighter's glowing lure and the Listener's wide ears. Each moves and catches you differently. The [chase guide](../../README.md#survive-a-chase) explains how to escape.
 - After a catch or at dawn, read the report. Retry and new night each turn green when ready. If one asks you to release a button, let go before pressing again. Press X to retry (A if the flashlight is on the left). The clock and your work reset. The same hiding places are open and alarms you reached ring again at the same times. Pull either trigger instead for a new night. No reload or headset exit is needed.
 - Before the first alarm, raise the tablet with X and press Y to switch from the Lobby to the Great Hall. With the flashlight on the left, use A and B instead. The CAM row shows the feed and the time. YOU shows your room and repair count. Check both sides of the mammoth for movement, then put the tablet away with the same button that raised it. The glow can attract the Lamplighter.

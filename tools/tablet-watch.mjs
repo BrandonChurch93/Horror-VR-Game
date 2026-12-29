@@ -1,9 +1,9 @@
-// node tools/tablet-watch.mjs — read the text and selected key the tablet
-// paints. Actual size, viewing angle and camera pictures need a browser.
+// Check both instruments. Actual size, viewing angle and the feeds need a browser.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PerspectiveCamera } from 'three';
+import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry } from 'three';
 import { buildTablet } from '../src/game/tablet.js';
+import { buildShiftDesk } from '../src/game/shift-desk.js';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const map = read('data/map.json'), rules = read('config/rules.json');
@@ -22,8 +22,13 @@ globalThis.document = { createElement(tag) {
   return { getContext: () => ink };
 } };
 const tablet = buildTablet({ map, rules, camera: new PerspectiveCamera(), renderer: {} });
+const panel = new Mesh(new PlaneGeometry(), new MeshBasicMaterial());
+new Group().add(panel);
+const desk = buildShiftDesk(panel, rules);
 delete globalThis.document;
-const [strip, outage, tiles] = paper;
+const [strip, outage, tiles, station] = paper;
+assert.equal(desk.words(), null);
+assert.equal(panel.geometry.index.count, 12);
 const night = { jobs: [], F: {} };
 const session = { night, clock: '12:00 AM', body: map, roomName: job => job.place };
 const here = 'Security office';
@@ -36,6 +41,16 @@ function check(key, number, route = {}) {
     session.clock, 'YOU', here, w.fixed + ' of 3 fixed']);
   assert.equal(w.here, here);
   assert.equal(w.total, 3);
+  desk.show(session, key);
+  const d = desk.words();
+  assert.deepEqual([d.clock, d.code, d.fixed, d.total, d.key],
+    [w.clock, w.jobs[0]?.code ?? null, w.fixed, w.total, key]);
+  const status = d.code ? [d.room, d.alarm] : [d.fixed === d.total ? 'All fixed' : 'No alarms'];
+  assert.deepEqual(station.lines, ['AM', ...(d.code ? ['!'] : []), ...status, d.fixed + '/' + d.total,
+    'Fixed', key, 'Tablet', 'Cameras', d.outage ?? 'Live'].map(s => s.toUpperCase()));
+  const version = panel.material.map.version;
+  desk.show(session, key);
+  assert.equal(panel.material.map.version, version);
   return w;
 }
 for (const [key, next] of [['X', 'Y'], ['A', 'B'], ['Tab', null]]) {
@@ -53,6 +68,7 @@ night.F.nocam = true;
 session.clock = '4:22 AM';
 const route = { code: 'J6', next: 'Sculpture court', turn: 'Ahead', door: 'D1', bearing: 0 };
 const a = check('A', 1, route), b = check('A', 2, route);
+assert.deepEqual([desk.words().room, desk.words().alarm, desk.words().outage], ['Armour hall', 'Motion sensor', 'offline']);
 assert.deepEqual(b.guide, a.guide);
 assert.equal(b.guide.lower, 'A: Lower');
 assert.deepEqual(strip.lines.slice(6), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
@@ -72,4 +88,17 @@ assert.equal(check('X', 2).fixed, 3);
 assert.equal(strip.lines[6], 'All fixed. Survive until 6 AM.');
 tablet.step({ on: false });
 assert.equal(tablet.words(), null);
-console.log('TABLET PASS: nine feeds, both VR hands and keyboard, three alarms, outage switching, restored directions, all fixed and lowered.');
+assert(station.lines.includes('ALL FIXED'));
+desk.show(null);
+assert.equal(desk.words(), null);
+assert.deepEqual(station.lines, []);
+night.jobs = [];
+session.clock = '12:00 AM';
+check('X', 1);
+assert.deepEqual(desk.words(), {clock: '12:00 AM', code: null, room: null, alarm: null, key: 'X', fixed: 0, total: 3, outage: null});
+night.jobs = [{code: 'J3', fixedAt: -1}];
+night.F.haze = true;
+session.clock = '12:25 AM';
+assert(check('X', 1, {code:'J3', next:'Lobby', turn:'Right', bearing:1}).noPicture);
+assert.deepEqual([desk.words().room, desk.words().alarm, desk.words().outage], ['Workshop', 'Climate alarm', 'haze']);
+console.log('TABLET + DESK PASS: nine feeds, both VR hands and keyboard, three alarms, outage, haze, all fixed, retry and idle texture.');

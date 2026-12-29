@@ -8,6 +8,7 @@ import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
+import { buildShiftDesk } from './shift-desk.js';
 import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, dispatch } from './directions.js';
 import { buildDoorSigns } from './door-signs.js';
 import { buildScreens, sameNotice, leftOut } from './screens.js';
@@ -64,6 +65,7 @@ export async function makeGame(o) {
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
   const directions = makeDirections(nav, sim, body), signs = buildDoorSigns(map, nav);
+  const desk = buildShiftDesk(scene.getObjectByName('office_glow'), live);
   const reminder = makeRouteReminder();
   const tabletKey = () => renderer.xr.isPresenting ? (lightOf(filler) === 'left' ? 'A' : 'X') : 'Tab';
   let route = null, remind = false, warning = null;
@@ -96,6 +98,8 @@ export async function makeGame(o) {
       for (const fn of soundListeners) fn(s, t, ses);
     });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
+    desk?.show(session, tabletKey());
+    things.chair?.reset();
     T = 0; end = null; shownOffer = -1; show('night');
   }
   // the one line on how the night went
@@ -158,6 +162,7 @@ export async function makeGame(o) {
     steps++; T++;
     if (phase === 'night') {
       session.step();
+      things.chair?.step(body.state, session.night.nmDone);
       at = [0, 1, 2].map((i) => standing(session.creature(i, 1), i));
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
       creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
@@ -212,6 +217,7 @@ export async function makeGame(o) {
   // the view for this picture. alpha: how far between the last two body steps
   function frame(alpha, headYaw) {
     const t = secs(steps) + alpha * BODY_DT, b = body.state;
+    desk?.show(phase === 'title' ? null : session, tabletKey());
     let v = body.view(alpha, t);
     // R452 (lead 956): the floor mist of the climate fault is told once a picture, before anything else is drawn, whatever the
     // screen. on: the rules' own haze (J3, night.F.haze) and a night being played; off on the title, at a catch, at dawn, at the
@@ -322,7 +328,7 @@ export async function makeGame(o) {
     state() { return session ? { phase, night: nightNo, caught: caught(), ...session.state() } : { phase, night: 0 }; },
     caught,
     // what is on the screen in words, for tests
-    screen() { return { phase, night: nightNo, nights, offer: shownOffer, route: route && { ...route }, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, tabletWords: tablet.words(), tabletTiles: tablet.group.visible ? tablet.tiles() : null, tabletFace: tablet.face(), feed: { ...tablet.cost } }; },
+    screen() { return { phase, night: nightNo, nights, offer: shownOffer, route: route && { ...route }, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), desk: desk?.words() ?? null, tablet: tablet.group.visible, tabletWords: tablet.words(), tabletTiles: tablet.group.visible ? tablet.tiles() : null, tabletFace: tablet.face(), feed: { ...tablet.cost } }; },
     log: () => tuning?.log() ?? null,
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({
@@ -334,8 +340,8 @@ export async function makeGame(o) {
       // pieces: null until broken; then { as: 'shape' (a copy), 'glass' (the carrier spill) or 'patch', at: [x, y, z] }
       // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
       // tall, air (R413): how high what is drawn for it stands, in metres; is it in the air now (the body's list of flights)
-      // as: 'copy', 'carrier', 'body', 'shape', 'room' or 'box' (things.js). hand: null, or the grip position and what it carries
-      hand: things.hand(),
+      // as: 'copy', 'carrier', 'chair', 'body', 'shape', 'room' or 'box' (things.js). hand: null, or the grip position and what it carries
+      hand: things.hand(), chair: things.chair?.state() ?? null,
       // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]
       covers: things.covers(), tree: things.tree?.state() ?? null,
       coverDoors: Object.fromEntries(Array.from(things.coverDoors.values(), d => [d.code, d.state()])),

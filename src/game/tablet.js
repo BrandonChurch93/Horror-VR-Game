@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FAULT, arrowAngle, turnText } from './directions.js';
+import { FAULT, arrowAngle, turnText, shiftLog } from './directions.js';
 
 // Even if the recorder or climate alarm came second, the guide can
 // describe any of the twelve repairs. These are the playable gestures,
@@ -306,16 +306,16 @@ export function buildTablet({ map, rules, renderer, camera }) {
     group.position.set(0, -LOW - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
     if (!on) { since = 1e9; due = false; shown = -1; said = null; return; }
     drawTiles(cam);
-    const night = session.night, F = night.F, c = map.cams[cam];
-    const left = night.jobs.filter((j) => j.fixedAt < 0), mine = (j) => session.body.jobs.find((q) => q.code === j.code);
+    const night = session.night, c = map.cams[cam];
+    const { clock, left, fixed, total, outage } = shiftLog(session, rules);
+    const mine = (j) => session.body.jobs.find((q) => q.code === j.code);
     const sheet = left.length ? 'Broken: ' + left.map((j) => `${mine(j).what} (${session.roomName(mine(j))})`).join('; ') : night.jobs.length ? 'Nothing broken right now.' : 'Nothing broken yet.';
     const names = left.map((j) => `${FAULT[j.code] ?? mine(j).what} (${session.roomName(mine(j))})`), fit = names.length > ROWS - 1 ? ROWS - 2 : names.length;
     const list = names.slice(0, fit);
     if (names.length > fit) list.push(`and ${names.length - fit} more`);
-    const dead = F.nocam ? ['No picture.', 'The camera server is down.'] : F.haze ? ['No picture.', 'The cameras see only haze.'] : null;
+    const dead = outage === 'offline' ? ['No picture.', 'The camera server is down.'] : outage === 'haze' ? ['No picture.', 'The cameras see only haze.'] : null;
     const first = dead && left.length ? mine(left[0]) : null;
     const guide = first && outageGuide(route, first, session.roomName(first), key);
-    const fixed = night.jobs.length - left.length, total = session.cfg?.jobs.count ?? rules.jobs.count;
     const controls = [];
     if (!left.length) {
       // The suggestion follows the camera selector, never a scheduled
@@ -324,8 +324,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
       const next = map.cams[(cam + 1) % N].name;
       controls.push(key === 'Tab' ? '1–' + N + ': Switch cameras' : (key === 'X' ? 'Y' : 'B') + ': Next · ' + next, key + ': Lower');
     }
-    writeStrip({ clock: session.clock, cam, list, route, fixed, total, guide, controls });
-    said = { clock: session.clock, camera: cam + 1, cameras: N, name: c.name, sheet, lines: strip.lines, directions: strip.directions, controls, fixed, total, here: route.here, noPicture: null,
+    writeStrip({ clock, cam, list, route, fixed, total, guide, controls });
+    said = { clock, camera: cam + 1, cameras: N, name: c.name, sheet, lines: strip.lines, directions: strip.directions, controls, fixed, total, here: route.here, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
     blank.visible = !!dead; screen.visible = !dead;
     // R527: no picture is drawn while the card is up, and the last one drawn is from before it. So the count to the next picture

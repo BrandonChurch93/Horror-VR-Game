@@ -5,6 +5,11 @@
 - Steps: open Controls, press Escape, open Settings and change mouse speed. Close Settings and choose Play on desktop.
 - Expect: the title explains the objective. Only Play starts the shift, in the Security office with the flashlight on.
 
+## Read the shift desk
+- Turn right from the starting view. The clock below the window should show the same minute as the tablet, no alarms and 0/3 fixed. The front left plate names Tab on desktop, X with the right flashlight or A with the left. Nothing on the desk reveals a future alarm.
+- Walk up to the chair. It should roll aside and swivel, not block the guard or leave a tray behind. Back away and let it settle. Sneaking past it should move it without the clatter. Run `node tools/office-chair.mjs` for the motion check.
+- On the default shift, wait for the Workshop alarm. The room and fault should replace NO ALARMS on the desk. Check the tablet, then lower it. HAZE should stay on the desk until the climate repair. On a retry, the desk should read midnight, 0/3 and LIVE, with the chair back at the desk.
+
 ## Check the cameras before an alarm
 - Start: clock in without changing the night. Stay in Security and raise the tablet with Tab, X in VR, or A if the flashlight is on the left.
 - Steps: read the Lobby feed. Select Camera 2 with 2 on desktop, Y in VR or B with the hands swapped. Check 9 and return to 1. Lower the tablet with the same button that raised it.

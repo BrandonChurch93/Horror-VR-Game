@@ -8,6 +8,16 @@ export const FAULT = {
   J7: 'Open case', J8: 'Window', J9: 'PA', J10: 'Fire panel', J11: 'Cameras', J12: 'Tap',
 };
 
+// The wired desk and the tablet read the same log, even with the video
+// feed down. Do not consult the schedule or remembered jobs on a retry.
+export function shiftLog(session, rules) {
+  const { jobs, F } = session.night;
+  const left = jobs.filter(j => j.fixedAt < 0);
+  return { clock: session.clock, left, fixed: jobs.length - left.length,
+    total: session.cfg?.jobs.count ?? rules.jobs.count,
+    outage: F.nocam ? 'offline' : F.haze ? 'haze' : null };
+}
+
 const CONTROL = {
   J1: 'Breaker lever', J2: 'Wall phone', J3: 'Climate panel', J4: 'Valve wheel',
   J5: 'Hoist button', J6: 'Reset keypad', J7: 'Case door', J8: 'Window latch',
