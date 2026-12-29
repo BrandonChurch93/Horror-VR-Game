@@ -295,6 +295,7 @@
 - Expect: the doors remain chained. The report lists the unfinished repairs and offers the same two choices. Retry and move away from the office before the first alarm. Check the first room and time against the previous attempt. If caught earlier on a later attempt, retry must still remember the alarms reached on the longer run.
 
 ## Open the game from a Quest preview
+- Run `node tools/lib/quest-launch-check.mjs` against the local private package to try the button with both the preview frame and the game response sandboxed.
 - Start: open the private game in a Quest Browser preview that cannot use VR. Choose Open game in new tab, not Play on desktop. The button must not appear on an ordinary desktop or phone, or in a tab that can already enter VR.
 - Expect: one new tab, same game and night settings, no connection back to the first tab and no referring address. Neither tab should start the clock. The menu must not print or copy the private address. If the browser blocks the tab, look for guidance on opening the preview separately.
 - Open VR controls in Quest Browser. Check the two sticks, triggers, grip, settings, tablet and camera buttons. Switch to Desktop settings and back. Neither action should start a night. With the flashlight on the left the tablet and camera buttons should read A and B. On desktop, Controls should still explain the mouse and keyboard.

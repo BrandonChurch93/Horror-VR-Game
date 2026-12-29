@@ -241,7 +241,7 @@ writeFileSync(join(out,wrapper),js);
 const html = join(out,'index.html');
 writeFileSync(html,read(html)
   .replace('<html lang="en">','<html lang="en" data-controls="committed">')
-  .replace('<head>','<head>\n<script src="./'+wrapper+'"></script>')
+  .replace('<title>', '<script src="./'+wrapper+'"></script>\n<title>')
   .replace('<body>', '<body>\n'+mount));
 console.log(JSON.stringify({rev,out,controls:'committed',input:'drag only',packedFiles:Object.keys(table).length,
   packs:files(join(out,'packs')).length,raw,encoded:sent,entries:files(out).length}));

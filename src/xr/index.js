@@ -168,16 +168,13 @@ export function installXR(o) {
     const blocked = 'Tab blocked. Try the preview’s own open-in-new-tab option or allow pop-ups and try again.';
     let next;
     try {
-      // A sandbox refusal can include the attempted URL in the console.
-      // Ask for a blank tab first. Let it navigate itself without a
-      // referrer or opener; the link never goes in either page's DOM.
+      // A blocked pop-up can log its destination, so ask for a blank tab.
+      // A sandboxed response can forbid reading that tab or writing its
+      // opener. Navigate only: index.html suppresses the referrer and the
+      // new tab disowns its opener before the game loads.
       next = window.open('', '_blank');
       if (!next) return blocked;
-      next.opener = null;
-      const link = next.document.createElement('a');
-      link.rel = 'noopener noreferrer';
-      link.href = location.href;
-      link.click();
+      next.location.replace(location.href);
       return 'Switch to the new tab and choose Enter VR.';
     } catch {
       next?.close();
