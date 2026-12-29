@@ -5,6 +5,7 @@ import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, di
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { BODY_DT } from '../src/core/time.js';
+import { brushDistance } from '../src/core/pottery-stands.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
 import { makePaths } from '../src/sim/paths.js';
 
@@ -21,11 +22,12 @@ const workshop = floor.makers.filter(m => m.code === 'N6' || m.code === 'N7');
 const corridor = floor.makers.filter(m => ['N12', 'N13', 'N14'].includes(m.code));
 const grate = floor.makers.find(m => m.code === 'N11');
 const staff = floor.makers.filter(m => m.code === 'N9' || m.code === 'N10');
-const hazards = [...restrooms, ...workshop, ...corridor, grate, ...staff];
-assert.equal(hazards.length, 10);
+const pottery = floor.makers.filter(m => ['N22','N23'].includes(m.code));
+const hazards = [...restrooms, ...workshop, ...corridor, grate, ...staff, ...pottery];
+assert.equal(hazards.length, 12);
 function clearOfNoise(x, z) {
   for (const m of hazards) {
-    assert(Math.hypot(x - m.x, z - m.z) > m.knock + nav.res, 'directions brush ' + m.name);
+    assert(brushDistance(m, x, z) > m.knock + nav.res, 'directions brush ' + m.name);
   }
 }
 const night = { jobs: [], t: 28 };
@@ -447,6 +449,28 @@ follow(jobs[0], grate.x, grate.z, 'on the steel');
   assert.equal(say('Tab'), '');
   n.t = 62;
   assert.match(say('Tab'), /Loose grate/);
+}
+
+night.jobs = [{ code: 'J7', fixedAt: -1 }];
+const glassCase = jobs.find(j => j.code === 'J7');
+for (const [x,z] of [[44.5,20.4],[44.5,18.4],[50.2,28.5],[46.8,28.3]]) {
+  follow(glassCase, x, z, 'Antiquities ' + [x,z], rules.player.run * 4 * BODY_DT, clearOfNoise);
+}
+for (const m of pottery) {
+  const n = { t: 56, jobs: [], nmDone: [] };
+  const b = { ...body, x: m.x, z: m.z + (m.code === 'N22' ? 1.1 : -1.4), yaw: m.code === 'N22' ? 0 : Math.PI };
+  const say = (key, change = {}) => {
+    const player = { ...b, ...change };
+    return dispatch({ ...session, night: n }, player, directions(player, n), key)?.text ?? '';
+  };
+  assert.match(say('Tab'), m.code === 'N22' ? /Amphora ahead.*Hold Z/ : /Clay pots ahead.*Hold Z/);
+  assert.match(say('X'), /Half tilt/);
+  for (const changes of [{ pace: 'sneak' }, { crouch: true }, { tablet: true }, { yaw: b.yaw + Math.PI }]) {
+    assert.equal(say('A', changes), '');
+  }
+  m.broken = true;
+  assert.equal(say('Tab'), '');
+  m.broken = false;
 }
 
 // A sprint from the sentry box used to follow the arrow straight into

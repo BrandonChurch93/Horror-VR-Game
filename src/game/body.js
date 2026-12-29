@@ -1,6 +1,7 @@
 import { BODY_DT, RULES_DT, BODY_PER_RULE } from '../core/time.js';
 import { overStand } from '../core/donation-stand.js';
 import { touchesStand } from '../core/guide-stand.js';
+import { onPotteryStand, brushDistance } from '../core/pottery-stands.js';
 import { onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { CART_TIP_STEPS } from './knock.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, coverPrompt, fixWords } from './input.js';
@@ -26,6 +27,8 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
   const order = { still: 0, sneak: 1, walk: 2, run: 3 };
   const stand = map.noise.find(m => m.code === 'N29');
+  const amphora = map.noise.find(m => m.code === 'N22');
+  const pots = map.noise.find(m => m.code === 'N23');
   const table = map.furn.find(f => f.id === 'staff_table');
   // Only the slab supports a drop. The map footprint includes the seats
   // on all four sides; their outside edges aren't part of the table.
@@ -49,6 +52,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const ok = (x, z, margin = 0) => {
     const r = R + margin;
     if (stand && overStand(stand, x, z, r + .055)) return false;
+    if (onPotteryStand(amphora, pots, x, z, r)) return false;
     return isFree(x - r, z - r) && isFree(x + r, z - r) && isFree(x - r, z + r) && isFree(x + r, z + r);
   };
   const blocked = (x, z) => { const i = Math.floor(x / res), j = Math.floor(z / res); return i < 0 || j < 0 || i >= NX || j >= NY || sight[j * NX + i] !== 0; };
@@ -404,7 +408,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       if (night.nmDone[m.i] && (m === guides || m === sprays || m === tools ||
           m.code === 'N9' || m.code === 'N13' || m.code === 'N14' || m.code === 'N33')) continue;
       if (m.kind === 'lure' || m.moved || m.broken || night.nmDone[m.i] > night.t || acc.bumps.includes(m.i)) continue;
-      if (Math.hypot(m.x - s.x, m.z - s.z) <= m.knock) { acc.bumps.push(m.i); if (m.kind === 'shatter') m.broken = true; }
+      if (brushDistance(m, s.x, s.z) <= m.knock) { acc.bumps.push(m.i); if (m.kind === 'shatter') m.broken = true; }
     }
     s.prompt = promptFor(night);
   }

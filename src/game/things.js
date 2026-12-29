@@ -27,6 +27,7 @@ import { buildPaintTins } from './paint-tins.js';
 import { buildCleaningCart } from './cleaning-cart.js';
 import { buildStackedChairs } from './stacked-chairs.js';
 import { buildStaffChair } from './staff-chair.js';
+import { buildPottery } from './antiquities.js';
 import { buildDripBucket } from './drip-bucket.js';
 import { buildLooseGrate } from './loose-grate.js';
 import { buildSheetedTrolley } from './sheeted-trolley.js';
@@ -313,7 +314,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const sheetedTrolley = finished.has('corridor') ? buildSheetedTrolley(group, body.hides.find(h => h.code === 'H9')) : null;
   const coverDoors = new Map();
   for (const [room, code, shell = room] of [['workshop', 'H5'], ['plant', 'H7'], ['corridor', 'H8'], ['corridor', 'H10', 'riser'],
-    ['armour', 'H11'], ['office', 'H22'], ['staff', 'H6'], ['rest', 'H23']]) {
+    ['armour', 'H11'], ['office', 'H22'], ['staff', 'H6'], ['rest', 'H23'], ['antiq', 'H17']]) {
     if (!finished.has(room)) continue;
     const door = buildCoverDoor(group, coverMeshes[shell], body.hides.find(h => h.code === code), oak);
     if (door) coverDoors.set(door.i, door);
@@ -436,6 +437,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const stackedChairs = finished.has('corridor') && chairs ? buildStackedChairs(group, chairs) : null;
   const dining = body.makers.find(m => m.code === 'N9');
   const staffChair = finished.has('staff') && dining ? buildStaffChair(group, dining) : null;
+  const pottery = finished.has('antiq') ? buildPottery(group, body.makers, map) : null;
   const bucket = body.makers.find(m => m.code === 'N14');
   const dripBucket = finished.has('corridor') && bucket ? buildDripBucket(group, bucket) : null;
   const grate = body.makers.find(m => m.code === 'N11');
@@ -451,6 +453,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     if (toolTrolley && m === tools) size[1] = toolTrolley.tall;
     if (stackedChairs && m === chairs) size[1] = stackedChairs.tall;
     if (staffChair && m === dining) size[1] = staffChair.tall;
+    if (pottery?.byCode[m.code]) size[1] = pottery.byCode[m.code].tall;
     if (dripBucket && m === bucket) size[1] = dripBucket.tall;
     if (m === seat) size[1] = chair.tall;
     if (m === brochures) size[1] = guideRack.tall;
@@ -481,6 +484,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     if (toolTrolley && v.code === tools.code) return 'tools';
     if (stackedChairs && v.code === chairs.code) return 'stack';
     if (staffChair && v.code === dining.code) return 'staffChair';
+    if (pottery?.byCode[v.code]) return 'pottery';
     if (dripBucket && v.code === bucket.code) return 'bucket';
     if (chair && v.code === seat.code) return 'chair';
     if (guideRack && v.code === brochures.code) return 'guides';
@@ -721,6 +725,13 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       v.handled.place(q, held, body.state.steps * BODY_DT);
       // A bump rattles the load without toppling it or disabling pickup.
       if (q.home && v.as !== 'sprays') v.drawn = 'standing';
+      return;
+    }
+    if (v.as === 'pottery') {
+      showCopy(v.code, false);
+      showCopy(v.code + '/broken', false);
+      v.pieces = q.broken ? { as: 'pottery', at: [q.x, v.low, q.z], count: pottery.byCode[v.code].count } : null;
+      B.place(v.shards, 0, 0, 0, { shown: false });
       return;
     }
     if (v.as === 'chair' || v.as === 'guides' || v.as === 'bin' || v.as === 'tools' || v.as === 'stack' ||
@@ -1019,6 +1030,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     cleaningCart?.show(alpha, seconds);
     stackedChairs?.show(alpha);
     staffChair?.show(alpha);
+    pottery?.show(b.steps + (alpha ?? 0));
     dripBucket?.show(alpha, seconds);
     looseGrate?.show(alpha);
     chair?.show(alpha);
@@ -1056,7 +1068,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // covers() (R396, for tests): the covering of each hiding spot that has one of the night's own, as the mesh has it now:
   // [{ code, cover, pieces: how many boxes it is made of, drawn: where each of them is drawn now ([x, y, z]; none on a shut night) }]
   const coversNow = () => body.hides.flatMap((h, i) => (h.cover ? [{ code: h.code, cover: h.cover, pieces: hides[i].worn.length, drawn: hides[i].worn.map((p) => B.drawnAt(p.k)).filter(Boolean) }] : []));
-  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, cleaningCart, stackedChairs, staffChair, dripBucket, looseGrate,
+  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, cleaningCart, stackedChairs, staffChair, pottery, dripBucket, looseGrate,
     sheetedTrolley, coverDoors, physicalCover, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     poseAmp: amp.pose,
     cameras: () => cams.map((c) => (left.by.has(c.code)

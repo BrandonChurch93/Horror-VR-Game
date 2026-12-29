@@ -200,12 +200,14 @@ function transport(manifest, rate) {
     const passage = n?.player?.room === 'corridor' ? g.things() : null;
     const plant = n?.player?.room === 'plant' ? g.things() : null;
     const staff = n?.player?.room === 'staff' ? g.things() : null;
+    const antiq = n?.player?.room === 'antiq' ? g.things() : null;
     return JSON.stringify({ phase:screen?.phase ?? 'loading', night:screen?.night, clock:n?.clock, step:n?.step,
       menu:screen?.title ? { report:screen.last, tip:screen.tip, start:screen.start, retry:screen.retry } : null,
       coordinates:'Metres, +x east, +z south. Camera indices start at 0.', player:n?.player,
       restrooms:n?.player?.room === 'rest' ? g.things().restrooms : undefined,
       plant:plant ? { grate:plant.looseGrate, gap:plant.coverDoors.H7 } : undefined,
       staff:staff ? { chair:staff.staffChair, mugs:staff.makers.find(m => m.code === 'N10'), locker:staff.coverDoors.H6 } : undefined,
+      antiquities:antiq ? { pottery:antiq.pottery, lid:antiq.coverDoors.H17 } : undefined,
       workshop:shop ? { trolley:shop.toolTrolley, tins:shop.makers.find(m => m.code === 'N7') } : undefined,
       corridor:passage ? { cart:passage.cleaningCart, sprays:passage.makers.find(m => m.code === 'N12'), cupboard:passage.coverDoors.H8,
         chairs:passage.stackedChairs, trolley:passage.sheetedTrolley,

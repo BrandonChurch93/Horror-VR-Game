@@ -415,7 +415,10 @@ export function installXR(o) {
       session.rig.rotation.set(0, r.yaw, 0);
       session.rig.updateMatrixWorld(true);
       const recess = ph === 'caught' ? interrupted(ph, gb.state, gb.hides[gb.state.hidden], G.caught()) : null;
-      const openLid = lid(recess, XR.hands.light === 'right' ? 'left' : 'right');
+      // The physical lid already clears the lunge. Keep the same catch
+      // framing, without swinging a second copy of the baked front.
+      const physicalLid = recess && G.things.physicalCover(gb.state.hidden);
+      const openLid = lid(physicalLid ? null : recess, XR.hands.light === 'right' ? 'left' : 'right') || physicalLid;
       if (ph === 'caught') catchOnHead(v, clock.alpha, openLid ? recess : null); else catchAim = null;
       hands.rest(wish, handFloor());                         // (a step of this picture may have moved the rig)
       hands.frame(wish, true, { x: body.state.head.x, y: body.state.head.y, z: body.state.head.z, q: _hq });

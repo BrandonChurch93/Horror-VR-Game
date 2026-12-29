@@ -18,13 +18,14 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H17', 58], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5', boiler = code === 'H7', slide = booth || boiler, riser = code === 'H10';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
   const staff = code === 'H6';
-  const shell = scene.getObjectByName(h.room + (slide || riser || staff || code === 'H22' ? '_metal' : '_wood'));
+  const lid = code === 'H17';
+  const shell = scene.getObjectByName(h.room + (slide || riser || staff || lid || code === 'H22' ? '_metal' : '_wood'));
   const count = shell.geometry.index.count;
   const door = buildCoverDoor(group, shell.geometry, h);
   assert.equal(count - shell.geometry.index.count, 3 * removed);
@@ -76,7 +77,20 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
     assert(!blocked(h.eye), code + ': aisle hidden at eye level');
     assert(blocked(1.13), code + ': solid lower door missing');
   }
-  if (code === 'H8' || riser) {
+  if (lid) {
+    for (const side of [-.032, .032]) {
+      assert(!blocked(h.eye, 0, 1, side), 'visor blocked');
+      assert(!blocked(h.eye, 48.77-h.x-side, h.z-27.63, side, -.26), 'Statue hidden at the case');
+      assert(!blocked(h.eye, 1, 0, side), 'side opening blocked');
+      assert(blocked(1.13, 1, 0, side) && blocked(h.eye, 0, -1, side), 'lining missing');
+    }
+    door.block(true);
+    door.show({ phase: 'entering', hidden: h.i }, 1);
+    assert(door.state().sealed && !door.state().opening && blocked(1.13));
+    door.block(false);
+    door.show(null);
+    assert(!door.state().sealed);
+  } else if (code === 'H8' || riser) {
     assert(way.edgeOf(h, 'out').way[0] * out < -0.99, 'inside grip must face along the aisle');
     assert.equal(way.edgeOf(h, 'in').way[2], out, 'outside handle must pull into the aisle');
     assert(blocked(1.62, 0, -1) && blocked(0.71, -1, 0) && blocked(0.71, 1, 0), 'cupboard lining missing');
@@ -122,7 +136,7 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
     const e = way.edgeOf(h, inside ? 'out' : 'in');
     const name = slide ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
     const grip = group.getObjectByName(h.name + ' · ' + name + ' grip');
-    if (slide || staff) {
+    if (slide || staff || lid) {
       door.show(b, 1, false, light);
       assert(grip.visible && grip.getWorldPosition(point).distanceTo(new Vector3(...e.rest)) < 1e-5,
         code + ': resting grip moved when the player approached');
@@ -131,7 +145,7 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
-    if (staff || code === 'H22' || code === 'H8' || riser || slide) {
+    if (staff || lid || code === 'H22' || code === 'H8' || riser || slide) {
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
@@ -192,4 +206,4 @@ for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], [
   door.show(null);
   assert(blocked(1.13));
 }
-console.log('Spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, office locker and stall: room cuts, sightlines, both grips, shutter, slide, push, pull, catch and reset passed.');
+console.log('Spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sarcophagus, office locker and stall: room cuts, sightlines, both grips, shutter, slide, push, pull, catch and reset passed.');
