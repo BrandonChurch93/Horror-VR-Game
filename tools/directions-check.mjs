@@ -36,6 +36,7 @@ assert.equal(route().next, 'Lobby');
 assert.equal(route().turn, 'Behind you');
 const back = route().bearing;
 assert.match(dispatch(session, body, route(), 'Tab').text, /Burst pipe in Storage.*Behind you: Lobby/);
+assert.equal(dispatch(session, body, route(), 'X').route, true);
 const message = () => dispatch(session, body, route(), 'X');
 const notice = () => message()?.text ?? '';
 assert.equal(message().repair, undefined);
@@ -51,6 +52,7 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
 for (const key of ['X', 'A', 'Tab']) {
   const alarm = () => dispatch(session, covered, route(), key)?.text;
   assert.equal(alarm(), 'Burst pipe in Storage   ·   ' + key + ': tablet');
+  assert(!dispatch(session, covered, route(), key).route);
   covered.tablet = true;
   assert.equal(alarm(), undefined);
   covered.tablet = false;

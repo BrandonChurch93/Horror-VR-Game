@@ -264,6 +264,9 @@ export function makeWords({ scene }) {
   // Start it square to the player; keep it still until the next step
   // or turn would take the controller name out of view.
   const SWITCH = { ...W.prompt, turnAway: 18, walkAway: 0.25 };
+  // The destination changes from a doorway to the repair as the guard
+  // turns into a room. Keep normal walking stability on straight runs.
+  const ROUTE = { ...W.prompt, turnAway: SWITCH.turnAway };
   const RAISED = { ...W.prompt, ...W.raised };
   // a larger board for a long text (the probe's result, probe.js): made the first time it is asked for, so that a game
   // that never shows one has nothing of it in the scene
@@ -559,11 +562,12 @@ export function makeWords({ scene }) {
       if (small.spot >= 0) small.placed = false;
       // Switching back to ordinary directions restores the low anchor
       // even if the player hasn't taken a step.
-      const pn = prompt?.raised ? RAISED : coverLine ? COVER : switchLine ? SWITCH : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
+      const pn = prompt?.raised ? RAISED : coverLine ? COVER : switchLine ? SWITCH :
+        prompt?.route ? ROUTE : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
       if (small.layout !== pn) { small.layout = pn; small.placed = false; }
       if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);
       else keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
-        lens, coverLine || switchLine || !!W.ends?.[about]);
+        lens, coverLine || switchLine || pn === ROUTE || !!W.ends?.[about]);
     }
     if (!hadPrompt) shelf = null;
     if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleLow = null;

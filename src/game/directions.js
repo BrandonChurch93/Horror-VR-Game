@@ -362,5 +362,5 @@ export function dispatch(session, b, directions, key, remind = false) {
   const alert = (FAULT[code] ?? job.what) + ' in ' + session.roomName(job);
   if (hidden) return { text: alert + DISPATCH_BREAK + key + ': tablet' };
   const hint = code !== directions.code ? key + ' for alarms' : directions.turn + ': ' + directions.next;
-  return { text: alert + DISPATCH_BREAK + hint };
+  return { text: alert + DISPATCH_BREAK + hint, route: code === directions.code };
 }
