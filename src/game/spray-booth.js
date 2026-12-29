@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { floorLit } from '../core/play.js';
 import { mulberry32 } from '../core/random.js';
 import { hardware } from './repair-hardware.js';
-import { slidingCover } from './sliding-cover.js';
+import { trackedSlide } from './sliding-handles.js';
 
 // The baked booth has an outside only. Take out the ten fixed slats,
 // including their little returns, but leave both posts, hood, exhaust
@@ -141,31 +141,6 @@ function strips(pose) {
   return g;
 }
 
-// The two stays telescope to the post on the slide side. They stop at
-// the handle so the player can look straight out between the two banks.
-function runner(root, inside) {
-  const frame = new THREE.Group(), car = hardware(frame), rods = hardware(frame), grip = hardware(frame);
-  root.add(frame);
-  const label = inside ? 'inside' : 'outside';
-  for (const dy of [-0.104, 0.104]) {
-    rods.add(new THREE.CylinderGeometry(0.009, 0.009, 1, 10).rotateZ(Math.PI / 2), rim, 0.5, dy, 0.033);
-    car.barrel(brass, 0, dy, 0.016, 0.017, 0.043);
-    car.box(yellow, 0.023, dy, 0.033, 0.071, 0.032, 0.032);
-  }
-  car.box(iron, 0.035, 0, 0.033, 0.032, 0.206, 0.033);
-  grip.barrel(iron, 0, 0, 0, 0.018, 0.208, true);
-  finish(car, label + ' slide');
-  const rail = finish(rods, label + ' rails'), bar = finish(grip, label + ' grip');
-  function place(x, sign, hand) {
-    frame.visible = true;
-    frame.position.set(x, inside ? 1.32 : 1.05, inside ? -0.35 : -1.05);
-    frame.scale.set(sign, 1, inside ? -1 : 1);
-    rail.scale.x = 0.975 - sign * x;
-    bar.visible = !hand;
-  }
-  return { frame, place };
-}
-
 export function buildSprayBooth(group, g, h) {
   if (h?.code !== 'H5' || !cutStrips(g)) return null;
   const root = new THREE.Group();
@@ -181,32 +156,5 @@ export function buildSprayBooth(group, g, h) {
   floorLit(curtain.material);
   curtain.receiveShadow = true;
   root.add(curtain);
-  const slide = slidingCover(h, curtain.morphTargetInfluences);
-  const inside = runner(root, true), outside = runner(root, false);
-  function block(shut) {
-    shutter.visible = shut;
-    curtain.visible = !shut;
-  }
-  function show(b, elapsed, caught) {
-    slide.show(b, elapsed, caught);
-    const here = b?.hidden === h.i && b.phase !== 'free';
-    inside.frame.visible = outside.frame.visible = false;
-    if (!here) outside.place(-0.18, 1, false);
-    else if (!caught && b.phase === 'hidden') inside.place(-0.15, -1, false);
-  }
-  function follow(c, p, panel) {
-    const exit = c.mode === 'out', sign = c.way[0];
-    if (c.open && !shutter.visible) slide.slide(c.d / c.need, exit);
-    (exit ? inside : outside).place(p[0] - h.x, sign, true);
-    if (exit) return;
-    panel.position.set(p[0] + sign * 0.135, p[1], p[2] + 0.03);
-    // The plate marks a slide along its local +X, away from the grip.
-    panel.rotation.set(0, sign > 0 ? 0 : Math.PI, 0);
-    panel.scale.set(0.17, 0.236, 0.012);
-    panel.visible = true;
-  }
-  block(false);
-  show(null);
-  return { i: h.i, code: h.code, crown: 2.05, show, follow, block,
-    state: () => ({ ...slide.state(), shutter: shutter.visible }) };
+  return trackedSlide(root, h, curtain, .975, 2.05, shutter);
 }

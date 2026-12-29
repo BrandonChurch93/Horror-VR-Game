@@ -61,11 +61,12 @@ export async function makeGame(o) {
     armour: scene.getObjectByName('armour_wood')?.geometry,
     corridor: scene.getObjectByName('corridor_wood')?.geometry,
     riser: scene.getObjectByName('corridor_metal')?.geometry,
+    plant: scene.getObjectByName('plant_metal')?.geometry,
     rest: scene.getObjectByName('rest_wood')?.geometry,
     office: scene.getObjectByName('office_metal')?.geometry,
     workshop: scene.getObjectByName('workshop_metal')?.geometry,
   };
-  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
+  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, lightHand: () => lightOf(filler), firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
   const directions = makeDirections(nav, sim, body), signs = buildDoorSigns(map, nav);
   const desk = buildShiftDesk(scene.getObjectByName('office_glow'), live);
@@ -111,6 +112,7 @@ export async function makeGame(o) {
     things.cleaningCart?.reset();
     things.stackedChairs?.reset();
     things.dripBucket?.reset();
+    things.looseGrate?.reset();
     T = 0; end = null; shownOffer = -1; show('night');
   }
   // the one line on how the night went
@@ -180,6 +182,7 @@ export async function makeGame(o) {
       things.cleaningCart?.step(session.night.nmDone);
       things.stackedChairs?.step(session.night.nmDone);
       things.dripBucket?.step(session.night.nmDone);
+      things.looseGrate?.step(session.night.nmDone);
       at = [0, 1, 2].map((i) => standing(session.creature(i, 1), i));
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
       creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
@@ -369,6 +372,7 @@ export async function makeGame(o) {
       cleaningCart: things.cleaningCart?.state() ?? null,
       stackedChairs: things.stackedChairs?.state() ?? null,
       dripBucket: things.dripBucket?.state() ?? null,
+      looseGrate: things.looseGrate?.state() ?? null,
       // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]
       covers: things.covers(), tree: things.tree?.state() ?? null,
       sheetedTrolley: things.sheetedTrolley?.state() ?? null,

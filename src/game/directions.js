@@ -102,10 +102,11 @@ export function makeDirections(nav, sim, body) {
     return null;
   }
 
-  // Give the carts, chairs, bucket, tins, bottles, map shelf, pedal and dryer sensor a
-  // wide berth. Use their home positions, never a thrown carrier or
-  // moving hand. Leave room behind the bottles for the deeper shelf.
-  const hazards = body.makers.filter(m => ['N6', 'N7', 'N12', 'N13', 'N14', 'N21', 'N28', 'N32', 'N33'].includes(m.code)).map(m => {
+  // Give the loose grate and noisy props a wide berth. Use their home
+  // positions, never a thrown carrier or moving hand. Leave room behind
+  // the bottles for the deeper shelf.
+  const grate = body.makers.find(m => m.code === 'N11');
+  const hazards = body.makers.filter(m => ['N6', 'N7', 'N11', 'N12', 'N13', 'N14', 'N21', 'N28', 'N32', 'N33'].includes(m.code)).map(m => {
     const at = nav.noise[m.i], inset = m.code === 'N21' ? TROLLEY_INSET : 0;
     return { cx: at.x, cz: at.y + inset, radius: m.knock + inset + nav.res };
   });
@@ -132,7 +133,9 @@ export function makeDirections(nav, sim, body) {
   let narrow;
   function approach(x, z, job, exit) {
     const tx = exit?.door.x ?? job.x, tz = exit?.door.y ?? job.z;
-    const near = Math.hypot(tx - x, tz - z) < (exit ? 0.8 : 0.45);
+    // Between the boilers the opening is narrower than a control panel's
+    // turn-in distance. Line up with its centre before facing the grip.
+    const near = Math.hypot(tx - x, tz - z) < (exit ? 0.8 : job.code === 'H7' ? 0.22 : 0.45);
     if (lane.walkable(x, z, tx, tz) || (near && body.walkable(x, z, tx, tz))) {
       // Aim through the threshold, not back at its centre as we cross.
       if (near && exit) {
@@ -178,6 +181,18 @@ export function makeDirections(nav, sim, body) {
       lastNode = from; lastJob = job; lastX = x; lastZ = z;
     }
     const at = { room: here.id, here: here.name };
+    // The compass steers around the paint, but a player cutting across
+    // the room may not see it below eye level. Check the actual stride
+    // when strafing or backing up, and the view when standing still.
+    if (here.id === 'plant' && grate && b.phase === 'free' && !b.crouch && b.pace !== 'sneak' &&
+        !(night.nmDone?.[grate.i] > night.t)) {
+      const dx = grate.x - x, dz = grate.z - z;
+      const stride = Math.hypot(x - b.px, z - b.pz);
+      const fx = stride > 1e-4 ? (x - b.px) / stride : -Math.sin(b.yaw);
+      const fz = stride > 1e-4 ? (z - b.pz) / stride : -Math.cos(b.yaw);
+      const ahead = dx * fx + dz * fz, across = dz * fx - dx * fz;
+      if (ahead > 0 && ahead <= 3.6 && Math.abs(across) < grate.knock) at.grateAhead = true;
+    }
     if (!aim) return at;
     // Recompute the bearing even on a stationary turn.
     const dx = aim[0] - x, dz = aim[1] - z;
@@ -368,6 +383,10 @@ export function dispatch(session, b, directions, key, remind = false) {
   // Let the guard follow a thrown or sliding load to the landing
   // without the route flashing across it as the grip opens.
   if (b.tablet || (!hidden && (b.phase !== 'free' || b.prompt || b.loadMoving))) return null;
+  if (!hidden && directions.grateAhead) {
+    const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';
+    return { text: 'Loose grate ahead' + DISPATCH_BREAK + action };
+  }
   const latest = night.jobs.at(-1);
   if (!latest) return !hidden && night.t < 8 ? { text: directions.here + DISPATCH_BREAK + key + ' for cameras and alarms' } : null;
   const fixed = night.jobs.filter((j) => j.fixedAt >= 0);

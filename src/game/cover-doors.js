@@ -3,6 +3,7 @@ import { floorLit } from '../core/play.js';
 import { hardware } from './repair-hardware.js';
 import { cutLockerFront, locker, lockerFront } from './office-locker.js';
 import { buildSprayBooth } from './spray-booth.js';
+import { buildBoilerGap } from './boiler-gap.js';
 import { buildCleanersCupboard } from './cleaners-cupboard.js';
 
 // Replace the solid skin only in the two room meshes we know. Keep the
@@ -219,6 +220,7 @@ const full = Math.PI * 0.49;
 
 export function buildCoverDoor(group, mesh, h, oak = null) {
   if (h?.code === 'H5') return buildSprayBooth(group, mesh, h);
+  if (h?.code === 'H7') return buildBoilerGap(group, mesh, h);
   if (h?.code === 'H8' || h?.code === 'H10') return buildCleanersCupboard(group, mesh, h);
   const s = { H11: watch, H22: locker, H23: stall }[h?.code];
   if (!s) return null;

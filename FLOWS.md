@@ -87,6 +87,13 @@
 - When the Riser cupboard is available, look for a turn toward it after the music fades. The cue should give way to switches and grip prompts. Look for the vented steel door on the south wall marked HIDE. Pull the handle toward you with your free grip (E on desktop). Let go. Check the tablet from cover, lower it and push the inside grip away to leave (E again). Pick up the compass route to the repair.
 - Run `node tools/drip-bucket.mjs` for the knock, spill, catch and quiet escape. `node tools/cover-doors.mjs` checks the opening and grips. `node tools/directions-check.mjs` checks both turns, a closed cupboard and the way to the breaker.
 
+## Cross the Plant room
+- Start: on a breaker night (seed 32), follow the amber signs from Security. Come through the Plant room door and look left. The striped circle around the loose grate starts outside the steel bars.
+- Aim across the circle. While the grate is ready to ring, the warning says to use half stick tilt or hold Z. Ease off before you cross the stripes. Sneaking or crouching should leave the bars still. Walk or run across instead and the bars kick up with the noise. They can ring again after six seconds.
+- Follow the compass around the circle to MAIN BREAKER. Lift the lever with the free hand (hold E on desktop). After green, turn back toward the gap between the boilers. The direction should lead into the middle of the opening, not into a casing.
+- At HIDE, squeeze the vertical handle and slide it across. Release it once inside. The hoses should part so you can see the aisle. Check the tablet, lower it and slide the inside grip to get out. On desktop, tap E to hide and tap E again to leave.
+- Checks: `node tools/loose-grate.mjs`, `node tools/cover-doors.mjs` and `node tools/directions-check.mjs`.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.

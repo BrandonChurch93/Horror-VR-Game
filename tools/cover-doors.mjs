@@ -18,12 +18,12 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H5', 72], ['H8', 190], ['H10', 256], ['H11', 4], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H5', 72], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
-  const booth = code === 'H5', riser = code === 'H10';
+  const booth = code === 'H5', boiler = code === 'H7', slide = booth || boiler, riser = code === 'H10';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
-  const shell = scene.getObjectByName(h.room + (booth || riser || code === 'H22' ? '_metal' : '_wood'));
+  const shell = scene.getObjectByName(h.room + (slide || riser || code === 'H22' ? '_metal' : '_wood'));
   const count = shell.geometry.index.count;
   const door = buildCoverDoor(group, shell.geometry, h);
   assert.equal(count - shell.geometry.index.count, 3 * removed);
@@ -35,13 +35,23 @@ for (const [code, removed] of [['H5', 72], ['H8', 190], ['H10', 256], ['H11', 4]
     room.updateMatrixWorld(true);
     shell.updateWorldMatrix(true, false);
     const ray = new Raycaster(new Vector3(h.x + dx, y, h.z),
-      new Vector3(x, dy, out * z).normalize(), 0, booth ? 1.35 : 1.1);
+      new Vector3(x, dy, out * z).normalize(), 0, boiler ? 1.85 : booth ? 1.35 : 1.1);
     const meshes = [shell];
     group.traverseVisible(m => { if (m.isMesh) meshes.push(m); });
     return ray.intersectObjects(meshes, false).length > 0;
   }
   const hidden = { phase: 'hidden', hidden: h.i };
-  if (booth) {
+  if (boiler) {
+    assert(blocked(h.eye), 'steam hoses missing before entry');
+    assert(!door.block && !door.state().shutter);
+    door.show(hidden, 1);
+    for (const dx of [-.032, .032]) for (const x of [-.135, 0, .135]) {
+      assert(!blocked(h.eye, x, 1, dx), 'hoses across aisle');
+      assert(!blocked(h.eye, x, 1, dx, -.28), 'hoses across low hunter');
+    }
+    assert(blocked(h.eye, 1, 0) && blocked(h.eye, -1, 0), 'boiler casing missing');
+    door.show(null);
+  } else if (booth) {
     assert(blocked(h.eye), 'vinyl missing before entry');
     door.show(hidden, 1);
     for (const dx of [-0.032, 0.032]) for (const x of [-0.42, 0, 0.42]) {
@@ -97,11 +107,18 @@ for (const [code, removed] of [['H5', 72], ['H8', 190], ['H10', 256], ['H11', 4]
     way.hide();
     const b = inside ? { phase: 'hidden', hidden: h.i } : { phase: 'free', focus: { kind: 'hide', o: h, open: true } };
     const e = way.edgeOf(h, inside ? 'out' : 'in');
+    const name = slide ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
+    const grip = group.getObjectByName(h.name + ' · ' + name + ' grip');
+    if (slide) {
+      door.show(b, 1, false, light);
+      assert(grip.visible && grip.getWorldPosition(point).distanceTo(new Vector3(...e.rest)) < 1e-5,
+        code + ': resting grip moved when the player approached');
+    }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
-    if (code === 'H22' || code === 'H8' || riser || booth) {
+    if (code === 'H22' || code === 'H8' || riser || slide) {
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
@@ -121,17 +138,15 @@ for (const [code, removed] of [['H5', 72], ['H8', 190], ['H10', 256], ['H11', 4]
       assert.deepEqual(state.bar, state.drawn.handle);
       assert.equal(state.inner, null);
       assert.equal(!!state.panel, !inside);
-      if (booth && !inside) {
+      if (slide && !inside) {
         // The plate's local +X is the slide axis. Its visible face decides
         // which side carries the mounting screws and which way the arrow points.
         const a = state.panel.turn * Math.PI / 180;
         const arrow = Math.sin(a) * e.out2[0] + Math.cos(a) * e.out2[1] > 0 ? 'right' : 'left';
-        assert.equal(arrow, way.edgeHint(h, false), 'spray booth arrow contradicts the grip prompt');
+        assert.equal(arrow, way.edgeHint(h, false), code + ': arrow contradicts the grip prompt');
         assert(Math.cos(a) * e.way[0] - Math.sin(a) * e.way[2] > 0.999, 'plate faces against the slide');
       }
       assert.equal(door.state().opening > 0, fraction > 0);
-      const name = booth ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
-      const grip = group.getObjectByName(h.name + ' · ' + name + ' grip');
       assert(!grip.visible && grip.getWorldPosition(point).distanceTo(new Vector3(...state.bar)) < 1e-5,
         code + ': fittings separated from the live bar');
     }
@@ -164,4 +179,4 @@ for (const [code, removed] of [['H5', 72], ['H8', 190], ['H10', 256], ['H11', 4]
   door.show(null);
   assert(blocked(1.13));
 }
-console.log('Spray booth, cleaning and Riser cupboards, sentry box, office locker and stall: room cuts, sightlines, both grips, shutter, slide, push, pull, catch and reset passed.');
+console.log('Spray booth, boiler gap, cleaning and Riser cupboards, sentry box, office locker and stall: room cuts, sightlines, both grips, shutter, slide, push, pull, catch and reset passed.');

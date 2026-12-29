@@ -19,8 +19,9 @@ const directions = makeDirections(nav, sim, floor);
 const restrooms = floor.makers.filter(m => m.code === 'N32' || m.code === 'N33');
 const workshop = floor.makers.filter(m => m.code === 'N6' || m.code === 'N7');
 const corridor = floor.makers.filter(m => ['N12', 'N13', 'N14'].includes(m.code));
-const hazards = [...restrooms, ...workshop, ...corridor];
-assert.equal(hazards.length, 7);
+const grate = floor.makers.find(m => m.code === 'N11');
+const hazards = [...restrooms, ...workshop, ...corridor, grate];
+assert.equal(hazards.length, 8);
 function clearOfNoise(x, z) {
   for (const m of hazards) {
     assert(Math.hypot(x - m.x, z - m.z) > m.knock + nav.res, 'directions brush ' + m.name);
@@ -100,7 +101,7 @@ night.jobs.length = 0;
 assert.equal(route().code, undefined);
 assert.equal(route().bearing, undefined);
 
-// The three retreats on the default night. Use the real open/closed
+// The default retreats and the boiler gap. Use the real open/closed
 // choices, but no creature data, and never emit an amber repair arrow.
 {
   const after = (code, seed = 1912) => ({
@@ -110,7 +111,9 @@ assert.equal(route().bearing, undefined);
   const climate = { ...body, x: 40.2, z: 1, yaw: 0 };
   const keypad = { ...body, x: 0.95, z: 23.35, yaw: Math.PI / 2 };
   const sink = { ...body, x: 37.9, z: 36.05, yaw: 0 };
+  const breaker = { ...body, x: 59, z: 2.6, yaw: -Math.PI / 2 };
   for (const [start, repair, destination, turn] of [
+    [breaker, 'J1', 'H7', 'Turn back right'],
     [climate, 'J3', 'H5', 'Turn left'],
     [keypad, 'J6', 'H11', 'Turn right'],
     [sink, 'J12', 'H23', 'Turn back left'],
@@ -129,7 +132,8 @@ assert.equal(route().bearing, undefined);
     assert.equal(cue('X').cover, destination);
     assert.equal(cue('X').repair, undefined);
     for (const field of ['door', 'bearing', 'code', 'next']) assert.equal(r[field], undefined);
-    for (const key of ['Tab', 'X', 'A']) assert.equal(say(key), 'Cover: ' + spot.name + '   ·   ' + turn);
+    const name = destination === 'H7' ? 'Boiler gap' : spot.name;
+    for (const key of ['Tab', 'X', 'A']) assert.equal(say(key), 'Cover: ' + name + '   ·   ' + turn);
     b.tablet = true;
     assert.equal(d().cover, undefined);
     assert.equal(say('X'), '');
@@ -405,6 +409,34 @@ for (const z of [10.7, 11.5, 12.3]) {
 }
 const riser = floor.hides.find(h => h.code === 'H10');
 follow(jobs[0], riser.ex, riser.ez, riser.name, rules.player.run * 4 * BODY_DT, clearOfNoise);
+
+// Both entrances, plus a detour by the bench where a straight run
+// to the breaker would cut across the loose steel.
+for (const offset of [-.4, 0, .4]) {
+  for (const [x,z] of [[55+offset,10], [50,5+offset], [51.7+offset,9.3]]) {
+    follow(jobs[0], x, z, 'Plant ' + [x,z], rules.player.run * 4 * BODY_DT, clearOfNoise);
+  }
+}
+assert(floor.walkable(grate.x, grate.z - 1, grate.x, grate.z + 1));
+follow(jobs[0], grate.x, grate.z, 'on the steel');
+{
+  const n = { t: 56, jobs: [], nmDone: [] };
+  const b = { ...body, x: 55, z: 9.8, yaw: Math.atan2(55-grate.x, 9.8-grate.z) };
+  const say = (key, changes = {}) => {
+    const player = { ...b, ...changes };
+    return dispatch({ ...session, night: n }, player, directions(player, n), key)?.text ?? '';
+  };
+  assert.match(say('Tab'), /Loose grate ahead.*Hold Z/);
+  for (const key of ['X', 'A']) assert.match(say(key), /Loose grate ahead.*Half tilt/);
+  assert.match(say('Tab', { yaw: 0, px: b.x + .02, pz: b.z + .02 }), /Loose grate/);
+  assert.equal(say('X', { px: b.x - .02, pz: b.z - .02 }), '');
+  for (const change of [{ yaw: 0 }, { yaw: b.yaw + Math.PI }, { prompt: 'Grip' }, { tablet: true },
+    { pace: 'sneak' }, { crouch: true }, { z: 10.4 }]) assert.equal(say('X', change), '');
+  n.nmDone[grate.i] = 62;
+  assert.equal(say('Tab'), '');
+  n.t = 62;
+  assert.match(say('Tab'), /Loose grate/);
+}
 
 // A sprint from the sentry box used to follow the arrow straight into
 // the bottles. Check the five-degree compass every four movement steps.
