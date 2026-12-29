@@ -1,4 +1,4 @@
-# Horror VR Game · Status 607 · Dec 29, 2026 MT
+# Horror VR Game · Status 608 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the [Lobby coats](../FLOWS.md#hide-in-the-lobby-coats) now slide along a brass rail. At the green HIDE sign, slide the grip 20 cm to the right. From inside, slide 15 cm toward your free hand to leave. On desktop use E both ways. A red CLOSED sign and a bare rail mean no cover. The prompt points to the Security office locker.
+- MEASURED: in scripted Quest 3 emulation on a managed T4 (`5520a29`, seed 1180), the Listener caught the guard entering at 12:22 AM. X restarted the same night. On the [quieter approach](../tools/lib/slip-route.mjs), the guard watched the Listener search at 12:23 with the flashlight off and return to patrol by 12:30, then left the coats at 12:31. The exit words now sit below the Listener’s face in both eyes during the close pass. All 69 VR text checks passed.
+- MEASURED: on a separate T4 night (`c5d47c8`, seed 19), the guard hid behind the coats, fixed the Workshop climate controls by 1:07 AM, the Armour hall keypad by 2:55 and the Security recorder by 4:51. From the locker the guard checked Camera 4 at 5:58. The chain fell at 6 AM with 3/3 fixed. Night 2 (seed 20) began in Security. The empty rail refused entry in VR on seed 666.
+- MEASURED: on T4 desktop, the guard checked Camera 1 from the coats on seed 19. On default Night 1 (seed 1912), the empty rail refused entry at 12:03 and the guard checked Camera 1 from the office locker at 12:08. Pictures 1966–1969 show the two rail states, catch, retry and separate win.
+- MEASURED: all 79 T4 captures matched their hashes. All 53 pictured instructions and 12 transition samples fit both eyes. The controller route on `5520a29` also reached dawn with 3/3. The 136 local preview payloads matched the committed game. A repeat desktop walk on the private preview timed out after starting in Security, so the complete desktop routes above are the T4 checks.
+
+### Earlier playable checks
+
 - MEASURED: the [gilded shrine in Antiquities](../FLOWS.md#hide-in-the-gilded-shrine) has two hinged jackal doors. Pull the centre grip 20 cm to hide, watch the side entrance over the doors and push the inside bar 15 cm to leave. Crossed wires and a red seal mean the shrine is unavailable. The upright sarcophagus is the alternative.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 (`2938b49`, seed 1180), the guard fixed the Storage pipe by 1:02 AM, the recorder by 2:59 and the display case by 5:42. The Statue saw the guard get in and caught them at 5:49 despite 3/3 repairs. X restarted the same night. On [retry](../tools/lib/shrine-route.mjs) the guard got inside 0.25 seconds earlier, watched the Statue pass at 5:50 and survived until the chain fell at 6 AM. Night 2 (seed 1181) started in Security.
 - MEASURED: on T4 desktop, E hid the guard, Tab then 5 showed Antiquities from cover and Tab then E returned the guard to the tomb at 12:19 AM. On seed 7 the wires blocked entry. Pictures 1962–1965 show both door states, the catch, the patrol and dawn.
 - MEASURED: all 72 stereo and 13 desktop captures matched their hashes. All 58 pictured prompts and 27 transition samples fit both eyes. The T4 run recorded no errors. Checks passed for both grips, refusals, both paths to the shrine, 65 VR text checks and directions from Security to all 12 repairs. All 136 local preview payloads matched the committed game.
 - MEASURED: the private preview served `2938b49` on default Night 1 (seed 1912). On desktop with Quest graphics, the guard walked from Security past the mammoth to Antiquities, hid at 12:16 AM, checked Camera 5 from inside at 12:17 and stepped back out at 12:18, before the first alarm. No browser errors were recorded.
-
-### Earlier playable checks
 
 - MEASURED: the [campaign tent in the Armour hall](../FLOWS.md#hide-in-the-campaign-tent) now has a sliding canvas front. Follow the green HIDE sign. Slide the grip 20 cm toward the hand you use, watch the aisle through the gap, then slide the inside grip 15 cm to leave. On default Night 1, crossed laces and a red CLOSED sign mark the unavailable tent. The sentry box is the alternative.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 (`6460fda`, seed 9), the guard let go at 199 mm and stayed outside. The Statue caught the guard at 2:31 AM with 1/3 fixed. X restarted Night 1 at midnight. On retry the keypad was clear by 12:56, the 201 mm slide got the guard inside by 1:05 and the phone alarm came through on the tablet at 2:15. On a separate wait in the tent, the Statue passed the opening at 2:31–2:33 with the flashlight off.
@@ -193,7 +199,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: replace the two blocks at the [Lobby cloakroom rail (H21)](../tools/lib/coat-route.mjs) with coats that part as the guard slides the grip. Leave a view of the Listener and the front window from inside. On nights when the rail is empty, give the player a clear way back to the office locker. [Build order](08-BUILD-ORDER.md).
+Next: make the [delivery van in the Loading dock (H2)](../FLOWS.md#throw-the-bottle-crate-and-hide-under-the-van) easy to read on the run. Show whether the space between the wheels is open or boarded up. If it is blocked, direct the guard to the crate with the loose side. Keep the lane and approaching creatures visible from underneath. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
