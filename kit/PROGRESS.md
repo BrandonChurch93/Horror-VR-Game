@@ -1,4 +1,4 @@
-# Horror VR Game · Status 598 · Dec 29, 2026 MT
+# Horror VR Game · Status 599 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,20 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: on the [escape from the Storage valve](../FLOWS.md#escape-from-the-storage-valve), the guard can pull open the oak wardrobe, watch the aisle and push back out. A padlock marks nights when the wardrobe is closed. The compass can direct the guard to the sheeted figures instead.
+- MEASURED: on `0db6eab` with scripted Quest 3 controllers on a managed T4 (Night 1, seed 1), the guard shut the gallery window at 12:49 AM and fixed the valve at 3:07 with the Listener hunting. Checking the tablet and sneaking got the guard inside at 3:14. The Listener caught the guard in the wardrobe at 3:15 with 2/3 repairs. X restarted the same night at midnight.
+- MEASURED: sprinting as soon as the valve went green on retry got the guard inside at 3:09. The Listener searched at 3:15 and was back on patrol at 3:19. Camera 3 showed the Armour hall alarm at 4:21. The guard pushed out at 4:27, cleared the keypad at 4:38, hid in the sentry box through 5:59 and won at 6 AM with 3/3. Night 2 (seed 2) started in Security.
+- MEASURED: on desktop, Z spared the tea set and the three leaning frames. Walking into each caused one crash. The chest fell apart, scattering 33 china fragments, and the frames tipped onto the floor. E opened the wardrobe, Tab and 8 selected Storage from cover, and E let the guard out. The T4 returned 65 stereo and 17 desktop pictures without reported errors. All 54 pictured prompts and 11 sampled transitions fit both eyes.
+- MEASURED: the first door crack hid the Listener on its diagonal approach. On `7aaa36f` the brass grilles let both eyes see the hunter, but the exit line crossed its face on a left glance. On `2f0d7c8` the same glance put the line below its face in both eyes. The focused T4 check reached the same 3:15 catch and returned 35 stereo pictures without reported errors. All 27 pictured prompts and eight sampled transitions fit both eyes. This check ended at the catch report, not dawn.
+- MEASURED: the private preview served `2f0d7c8`. Play on desktop started Night 1 in Security. Tab and 8 opened Camera 8. The local client reached Security without browser errors. All 136 local payloads matched, including 104 packed assets. Storage, cover and 33 VR board checks passed. Directions covered 96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes.
+
+### Earlier playable checks
+
 - MEASURED: the private preview opened at the title with the game and loader from `33ab310`. On nights without the curtain, the guard can [throw the glasses or hide in the confessional](../FLOWS.md#throw-the-glasses-and-hide-in-the-confessional). The oak doors swing with either grip. A padlocked bar marks a closed night. The prompt now follows the turn down to the handle.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 (Night 1, seed 1), the guard fixed the gallery window at 12:49 AM. A short pull left the guard outside. The Listener caught the guard at 12:58 with 1/3 repairs. X retried the same night at midnight. A full pull got the guard inside at 12:58. The Listener searched outside the lattice. At the closest pass a foreleg appears through the lower panel. The guard stayed hidden, read the Storage alarm on Camera 8 at 2:22 and pushed out at 2:23.
 - MEASURED: the Storage valve cleared at 3:07. The guard hid in the wardrobe at 3:12, read the Armour hall alarm at 4:21, finished the keypad at 4:38 and stayed in the sentry box through 5:59. The 6 AM report showed 3/3. Night 2 (seed 2) started in Security.
 - MEASURED: on a separate start the glasses shattered once in the aisle at 12:29 AM. The Listener hunted the landing instead of the guard, then searched at 12:32. A still release over the table left 36 fragments on the cloth at 0.90 m. The T4 returned 82 stereo and 7 desktop pictures. All 46 pictured prompts and 32 transition readings fit both eyes.
 - MEASURED: the combined run did not pass as written. All 21 feed flags coincided with the active Workshop climate alarm and the expected camera haze. The T4 desktop script timed out after pickup. In a separate desktop browser test, two clicks took and threw the glasses, the Listener followed the crash, E opened the doors, Tab and 8 selected the hazy Storage feed from cover, and E let the guard out at 12:52. Gallery, cover, 31 VR board checks and directions passed. All 136 local payloads matched the game, including 104 packed assets.
-
-### Earlier playable checks
 
 - MEASURED: the private preview served `636563f`. Play on desktop started the default night (1912) in Security. Tab, 2 and 6 showed the Great Hall and Paintings while YOU stayed in Security. On this night the curtain is missing and the confessional is available. The preview is back at the title.
 - MEASURED: the [escape from the gallery window](../FLOWS.md#escape-from-the-gallery-window) used the same package on a managed T4 with scripted Quest 3 controllers (seed 9). The guard fixed the keypad, phone and window by 4:24 AM. Sprinting from the window brought the Listener to the curtain at 4:27. It caught the guard partway in, with 3/3 repairs. The entry fade cleared at contact without moving the player’s eye height. Both eyes showed the lunge.
@@ -136,7 +143,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: follow the burst pipe repair into the [Storage wardrobe](../data/map.json) (H3). Give its doors working grips and a view of the Listener through the crack. Make the tea chest of crockery (N4) and leaning frames (N5) hazards the guard can see and sneak past on the way. Continue to the keypad and dawn. [Build order](08-BUILD-ORDER.md).
+Next: on nights when the wardrobe is locked, make the [sheeted figures](../data/map.json) (H4) a usable second escape from the valve. Let the guard slide the cloth, watch the aisle, check the tablet in cover and get back out. Then take the Loading dock route past the pallet jack, oil drum and crate of bottles. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
