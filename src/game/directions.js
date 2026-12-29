@@ -55,24 +55,35 @@ export function makeDirections(nav, sim, body) {
     i: h.i, code: h.code, name: SHORT_COVER[h.code] ?? h.name, node: h.node, room: nav.hides[h.i].room,
     x: h.ex, z: h.ez, wx: h.x, wz: h.z,
   }));
-  let offered, entrance;
+  let offered, entrance, closest, until;
   function nearbyCover(b, night, from, here) {
     const fixed = lastRepair(night.jobs);
-    if (!fixed || !night.hideOpen || night.t - fixed.fixedAt >= 8) return null;
+    if (!fixed || !night.hideOpen) return null;
     // Pick one door for this repair. A sidestep around a display should
     // not suddenly redirect the guard across the room to another one.
     if (offered !== fixed) {
+      if (night.t - fixed.fixedAt >= 8) return null;
       offered = fixed;
       entrance = null;
-      let shortest = Infinity;
+      until = fixed.fixedAt + 8;
+      closest = Infinity;
       for (const h of entrances) {
         if (!night.hideOpen[h.i] || h.room !== here.id) continue;
         const d = sim.dist(h.node, from);
-        if (d < shortest) { shortest = d; entrance = h; }
+        if (d < closest) { closest = d; entrance = h; }
       }
     }
-    if (b.phase !== 'free' || jobByCode.get(fixed.code)?.room !== here.id) entrance = null;
-    return !b.tablet && entrance && night.hideOpen[entrance.i] ? entrance : null;
+    if (night.t >= until || b.phase !== 'free' || jobByCode.get(fixed.code)?.room !== here.id) entrance = null;
+    if (!entrance || !night.hideOpen[entrance.i]) return null;
+    // A quiet crossing from the glass case takes longer than eight
+    // seconds. Keep guiding a guard who is closing the gap around the
+    // exhibits. Turning in place or retracing a step buys no extra time.
+    const distance = sim.dist(entrance.node, from);
+    if (distance <= closest - .4) {
+      closest = distance;
+      until = Math.max(until, night.t + 3);
+    }
+    return b.tablet ? null : entrance;
   }
   // Follow the *walkable* path until it crosses a threshold. A straight
   // bearing to Storage from the office would point through a solid wall.

@@ -183,6 +183,31 @@ assert.equal(route().bearing, undefined);
   assert.equal(directions(keypad, { jobs: [], t: 0 }).cover, undefined);
   const closed = after('J3', 1913); // no open cover in the Workshop
   assert.equal(directions({ ...body, x: 40.2, z: 1 }, closed).cover, undefined);
+
+  // Read the clear tablet, turn west, then back away from the Statue
+  // at sneak speed. The original cue died halfway across Antiquities.
+  const atCase = { ...body, x: 58.5, z: 23.2, yaw: Math.PI/2, pace: 'sneak' };
+  const n7 = after('J7', 7), guide = () => directions(atCase, n7).cover;
+  const lid = floor.hides.find(h => h.code === 'H17');
+  assert.equal(guide().code, lid.code);
+  atCase.tablet = true; n7.t += 1.25;
+  assert.equal(guide(), undefined);
+  atCase.tablet = false; n7.t += 2.75;
+  assert.equal(guide().turn, 'Bear left');
+  atCase.yaw = 0;
+  while (Math.hypot(lid.ex - atCase.x, lid.ez - atCase.z) > .44) {
+    const c = guide();
+    assert.equal(c?.code, lid.code, 'lost direction on quiet walk to the sarcophagus');
+    const angle = arrowAngle(c.bearing), stride = rules.player.sneak * 4 * BODY_DT;
+    const x = atCase.x + stride * Math.sin(angle), z = atCase.z - stride * Math.cos(angle);
+    assert(n7.t < 55 && floor.walkable(atCase.x, atCase.z, x, z));
+    clearOfNoise(x, z);
+    atCase.x = x; atCase.z = z; n7.t += 4 * BODY_DT;
+  }
+  assert(n7.t > 38);
+  n7.t += 3;
+  assert.equal(guide(), undefined);
+  assert.equal(directions({ ...body, x: 58.5, z: 23.2 }, after('J7')).cover.code, 'H18');
 }
 
 // The guard can learn a warning from the mix without seeing through
