@@ -143,7 +143,13 @@ export function buildScreens(projectName, hideView, settings = null) {
     if (enter) dialog.dataset.vr = 'ready';
     dialog.setAttribute('aria-labelledby', 'pause-name');
     dialog.setAttribute('aria-describedby', 'pause-place pause-progress pause-hint');
+    // Repeated Escape can send a non-cancelable close request. Only a
+    // deliberate resume can remove the pause menu, including on VR exit.
+    dialog.setAttribute('closedby', 'none');
     dialog.addEventListener('cancel', e => e.preventDefault());
+    dialog.addEventListener('keydown', e => {
+      if (e.code === 'Escape' || (e.repeat && (e.code === 'Enter' || e.code === 'Space'))) e.preventDefault();
+    });
     const top = header.cloneNode(true);
     top.querySelector('.shift-time').textContent = info.clock;
     const column = part('div', 'shift-menu');
@@ -183,7 +189,6 @@ export function buildScreens(projectName, hideView, settings = null) {
       expand(false);
       controls.addEventListener('click', () => expand(list.hidden));
       dialog.addEventListener('keydown', e => {
-        if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) e.preventDefault();
         if (e.code === 'Escape' && !list.hidden) { expand(false); controls.focus(); }
       });
       options.append(controls);

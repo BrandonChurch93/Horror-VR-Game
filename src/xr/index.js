@@ -177,6 +177,8 @@ export function installXR(o) {
     if (e.code !== 'KeyP' && e.code !== 'Escape') return;
     if (e.code === 'KeyP' && G.screens.desktopPaused) resumeDesktop();
     else pauseDesktop('key');
+    // The opening Escape must not also dismiss the newly focused dialog.
+    if (e.code === 'Escape' && G.screens.paused) e.preventDefault();
   });
 
   session.on('before', () => {

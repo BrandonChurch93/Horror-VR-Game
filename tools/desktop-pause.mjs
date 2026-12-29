@@ -125,6 +125,10 @@ try {
   await wait(z => Math.abs(__game.night().player.z - z) > .15, back.stable.guard.z);
   await page.keyboard.up('d');
   await press('Escape');
+  // Once browser activation has been consumed, a native close request
+  // can bypass a dialog's cancel listener. Resume must still be visible.
+  await press('Escape');
+  await press('Escape');
   const esc = await waitOnPause();
   await page.locator('#resume-desktop').click();
   const final = await resume(esc);
