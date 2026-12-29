@@ -1,4 +1,4 @@
-# Horror VR Game · Status 579 · Dec 28, 2026 MT
+# Horror VR Game · Status 580 · Dec 28, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,11 +11,16 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private preview served `5ada0e9` with the default night (1912). On desktop, Tab and 2, 9, 1 showed the Great Hall, Loading dock and Lobby. In two-eye Quest 3 emulation a trigger started the night, X raised the tablet, Y switched from Lobby to Great Hall and X lowered it. CAM changed while YOU stayed in Security. Camera 2 now looks over both aisles, the mammoth and the far door. No game-page errors. The hosted test used in-memory anchor storage for the emulator only.
+- MEASURED: on a managed T4 the Listener caught the scripted guard at 12:36 AM. On the same-night X retry, [the tablet](../FLOWS.md#check-the-cameras-before-an-alarm) offered the next camera at 12:24. At 12:25 the haze replaced the picture with a compass. Switching cameras kept the Lobby as the next door and the Workshop as the repair room. Camera 2 returned at 12:59 after the climate repair.
+- MEASURED: after the keypad repair the sentry box handle obscured “Turn left” in the first test. On `5ada0e9` both eyes showed the entire tap alert and direction above the handle at 4:23, then “3 of 3 fixed” in the middle stall at 5:25. The guard won at 6 AM and started Night 2 (1913) in Security. The run saved 33 stereo frames with no errors. Four prompt planes reached a frame edge by the keypad or sentry box, not a measurement of cropped letters.
+- MEASURED: `node tools/tablet-watch.mjs` passed all nine selections, both flashlight hands, keyboard, three open alarms, camera outage and recovery. Title, cover and button repair checks passed. The direction check covered 96,828 position and repair pairs, 23 doors, 46 faces, 34 entrances and 12 routes.
+
+### Earlier playable checks
+
 - MEASURED: the private preview served `cc26ea3` without a seed override. On [VR entry](../FLOWS.md#enter-vr) with the right trigger held, the board said “Release the trigger, then pull again”. Letting go brought up the green start prompt. A fresh pull started Night 1 in Security at midnight with the flashlight on. X raised and lowered Camera 1. Desktop play started in Security and Tab then 8 showed Storage. No game-page errors. The hosted headset test used Quest 3 emulation with in-memory anchor storage for the emulator only.
 - MEASURED: on the same package, a scripted two-eye run on a managed T4 went from the [first warning](../FLOWS.md#let-the-listener-pass) to a Listener catch at 12:36 AM. Holding X kept the report open. A fresh X [retried Night 1](../FLOWS.md#get-caught-and-retry) (1912). The guard fixed the Workshop panel, Armour hall keypad and Restrooms tap, hid in the sentry box and middle stall, and won at 6 AM. Holding a trigger kept the win report open. A fresh pull started Night 2 (1913) in Security.
 - MEASURED: the sampled title and report text fit both views. Four in-game prompt planes reached the frame edge near the keypad and sentry door; that check measures the whole panel, not the letters. No run errors. `node tools/title-controls.mjs` passed early pulls, held controls, both flashlight hands, Settings, reconnect, pause and retry. The browser text checks passed 10 of 10.
-
-### Earlier playable checks
 
 - MEASURED: in [the default night](../README.md#the-default-night) on `50c8d93`, a scripted player in two-eye Quest 3 emulation on a managed T4 was caught by the Listener at 12:36 AM. X retried Night 1 (seed 1912). The Workshop and Armour hall repairs cleared at 12:58 and 2:36. From the keypad the new [directions to cover](../FLOWS.md#find-cover-on-the-run) said “Turn right”, “Step right”, “Straight ahead” and “Turn left”. The guard squeezed too soon, saw “Release left grip. Squeeze again on the bar.” and got inside the sentry box at 2:41 after a fresh grip and pull.
 - MEASURED: the tap alert arrived in hiding at 4:22. The empty cloakroom rail showed CLOSED at 5:18. The guard fixed the tap at 5:22, hid in the middle stall at 5:25, won at 6 AM with 3 of 3 repairs and started Night 2 (1913). No run errors. In four pictures the text panel extended beyond an eye’s frame, but all the words were visible in both eyes. The close instructions cross the upper edge of the HIDE sign, not the handle.
@@ -39,7 +44,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Continue from clock-in to the [first alert](../FLOWS.md#follow-the-first-alarm-without-a-walkthrough). The clock, selected camera, guard’s room and job count are small under the VR feed. Make them easier to read at a glance and give a new guard something useful to try before the first alarm. Keep all nine camera buttons and don’t reveal a fault or a hunter early. [Build order](08-BUILD-ORDER.md).
+Next: make the [first chase](../FLOWS.md#let-the-listener-pass) playable for a guard who keeps moving after the warning. At 12:35 the Listener was close behind the guard beside the mammoth, visible on looking back. Give a runner a chance to spot and reach cover, lose pursuit and resume the Workshop route. Keep the quiet way past it, player-controlled turns and no enemy markers. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
