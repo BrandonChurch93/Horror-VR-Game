@@ -103,6 +103,14 @@
 - Inside, release the grip and watch through the vents. Wait for the patrol to pass before checking the tablet. Lower it, take the inside grip and push it away to step back out. On desktop, E gets in and E gets out.
 - Checks: `node tools/staff-room.mjs` covers the chair and mug impacts. `node tools/cover-doors.mjs` checks the actual steelwork and both grips. `node tools/directions-check.mjs` checks the approach to the phone and the turn toward the locker.
 
+## Escape from the Antiquities case
+- Start: add `?seed=7` to the local game address. The sarcophagus is open on this night and sealed on the default night. Silence the PA and [the Staff phone](#escape-from-the-staff-phone). When the case alarm appears, leave the locker and follow the amber signs to Antiquities. Look for a two-handled amphora on a stand near the entrance and three clay pots on a table near the painted sarcophagus.
+- Approach each display at half stick tilt or hold Z. Leave room for the wood. On a separate pass, brush each display at a walk. The amphora should scatter across the floor and the three pots should break on the table. Each display makes one crash. The supports stay solid. Retry restores the pots.
+- At the open case, grip the glass door and swing it shut. Release it, grip the key and turn your wrist a quarter turn counterclockwise. Hold until LOCKED. On desktop, hold E. Check for three repairs on the tablet and lower it.
+- Follow the cover direction around the exhibits. It should keep pointing to the upright sarcophagus as you sneak closer, but yield to an immediate threat. If the Statue gives chase, keep it in the beam and back away. Break its line of sight before you hide. A sealed lid means you need other cover, such as the shrine in the tomb.
+- At HIDE, grip the handle under the painted face and pull toward you. The lid should follow your hand. Release inside and look toward the clay pots as the Statue passes. The roof should clear its face in both eyes. Push the inside grip to leave. On desktop, use E to hide, Tab to check the cameras and E again to leave after lowering the tablet.
+- Checks: `node tools/antiquities.mjs` for the pottery, `node tools/cover-doors.mjs` for the lid and sightlines, and `node tools/directions-check.mjs` for both cover routes.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.

@@ -1,4 +1,4 @@
-# Horror VR Game · Status 595 · Dec 29, 2026 MT
+# Horror VR Game · Status 596 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,18 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private preview served `6093681`. Play on desktop started Night 1 (seed 1912) in Security. Tab and 2 showed the Great Hall while YOU still said Security office. The sarcophagus was sealed on this night. The preview is back at the title. The [Antiquities escape](../FLOWS.md#escape-from-the-antiquities-case) used seed 7 on the same package on a managed T4.
+- MEASURED: in scripted Quest 3 emulation the Lamplighter caught the guard at 3:20 AM with two repairs. X restarted the same night at midnight. On retry the guard silenced the PA and phone, left the Staff locker and locked the case. The tablet showed 3/3 at 5:17. The sarcophagus direction was still up 10 seconds after the repair, as the guard backed away. The Statue was chasing in the beam at 5:23. The left grip pulled the lid at 5:25. The guard was hidden at 5:26, with both displays intact through 5:59. The 6 AM win led to Night 2 (seed 8) in Security.
+- MEASURED: the old canopy cut across the Statue’s eyes. With the front corners trimmed, both eyes showed its full face at the closest sampled pass with the flashlight off. The entry still fades. All 83 sampled prompt panels fit both eyes (18 pictures and 65 transition readings). The T4 returned 25 stereo and 19 desktop pictures without reported game errors.
+- MEASURED: on desktop, Z let the guard slip past both displays. Walking into each caused one crash: 12 amphora pieces landed on the floor and 24 clay pot pieces on the table. E opened the lid, Tab showed the cameras from cover and E let the guard back out. Pottery, lid and 29 VR board checks passed. Directions covered 96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security. All 134 local payloads matched, including 104 packed assets.
+
+### Earlier playable checks
+
 - MEASURED: the private preview served `6cc3920`. The hosted keyboard walk reached the Sculpture court from Security on the default night (1912) before the browser test timed out. The preview is back at the title. The [Staff room escape](../FLOWS.md#escape-from-the-staff-phone) and dawn checks used the same build on a managed T4, not the hosted walk.
 - MEASURED: in scripted Quest 3 emulation (Night 1, seed 7), the guard silenced the PA, knocked the chair over once on the sprint to the phone and left the mugs intact. The four-second phone repair cleared at 2:59 AM. A short pull let the locker swing shut with the guard outside. The Lamplighter caught the guard at 3:20 with 2/3 repairs.
 - MEASURED: X restarted the same night at midnight with the chair upright. After the same crash and repairs, a full pull hid the guard at 3:03. The guard watched the Lamplighter through the vents at 4:23, read the Antiquities alarm on the tablet at 4:28 and pushed out at 4:51. The tablet showed 3/3 at 5:17. The guard hid in the sarcophagus at 5:26, won at 6 AM and started Night 2 (seed 8) in Security.
 - MEASURED: the grip instruction now sits below the HIDE sign and returns above the Lamplighter on the turn. All 73 sampled prompt panels fit both emulated eyes (19 pictures, 54 transition readings). The T4 returned 23 stereo and 16 desktop pictures without reported errors. On desktop, two clicks took and threw the mugs onto the table, the chair fell once, E opened the locker, Tab worked from cover and E let the guard out.
 - MEASURED: chair, mug, door, grip and 29 VR board checks passed. Directions covered 96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security. The local inventory checker now handles grouped downloads. All 134 payloads matched the game, including 104 packed assets.
-
-### Earlier playable checks
 
 - MEASURED: the private preview served `191e88d`. In the [Plant room](../FLOWS.md#cross-the-plant-room), a striped circle marks where the loose grate can ring. The compass points around it. Half stick tilt or Z lets you cross quietly. Walking makes the bars jump and can draw the Listener. After restoring power, slide the hoses aside to hide between the boilers.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 (Night 1, seed 32), the grate rang at 12:57 AM. The Listener hunted and caught the guard at 12:58. X restarted the same night. On that retry the guard crossed the centre quietly at 12:20, restored power at 12:26 and hid between the boilers at 12:29. The tablet showed the Restrooms tap at 2:24. The guard slid out at 2:25, fixed the tap at 3:08, hid in the middle stall, cleared the Armour hall keypad at 5:09 and reached dawn from the campaign tent. The 6 AM win with 3/3 repairs led to Night 2 (seed 33) in Security.
@@ -120,7 +125,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: make the escape from the [Antiquities case](../data/map.json) (J7) to the upright sarcophagus (H17) clear. Give the amphora on its stand (N22) and the table of clay pots (N23) distinct shapes and breaks. Keep a quiet route past them and a view of the pursuit from cover. [Build order](08-BUILD-ORDER.md).
+Next: make the [Paintings gallery](../data/map.json) route playable past the easel (N24) and rope posts (N25). Make each clatter match the object the player hits. Keep a quiet approach to the banging window (J8) and let the guard follow the pursuit from behind the drawings alcove curtain (H19). [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
