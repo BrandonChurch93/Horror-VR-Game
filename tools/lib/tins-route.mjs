@@ -114,6 +114,7 @@ export async function run(pool,rows,{hand='left',mount,observe,each,second,table
     ownThings(json('data/rooms.json'),finished,map,rules.stage.switchAt):null;
   const things=api.buildThings({body,map,nav,rules,own,finished}),game={body,live:rules,things,tablet};
   const actors=api.buildCreatures(map,rules),held=things.group.getObjectByName('held thing');
+  const tins=things.group.getObjectByName('N7 paint tins');
   eq([hz,per,i,o.code,o.kind,o.canThrow,o.takes,h.code,h.kind],lobby?
     [60,15,28,'N29','clatter',true,'coins','H21','soft']:[60,15,6,'N7','clatter',true,'tins','H5','soft']);
   scene.add(rig,tablet.group,things.group,props.group,props.copies,room.group,actors.group);
@@ -211,8 +212,17 @@ export async function run(pool,rows,{hand='left',mount,observe,each,second,table
       // The carried copy gets its real location here, not in things.show.
       scene.updateMatrixWorld(true);
       const state=hands.state,copy=api.copyAt(o.code);
-      eq([things.as(i),o.tall,copy.shown],['copy',.3377,true]);
-      if(b.holding===i&&state.heldFootAt)assert(vec(...copy.at).distanceTo(vec(...state.heldFootAt))<2e-6);
+      // In a loaded Workshop the painted pair replaces the GLB copy.
+      // Check its actual foot after applying the latest controller pose.
+      if(!lobby&&tins){
+        eq([things.as(i),o.tall,copy.shown],['tins',Math.fround(.3377),false]);
+        eq(tins.parent===held,b.holding===i);
+        if(b.holding===i&&state.heldFootAt)
+          assert(tins.getWorldPosition(vec()).distanceTo(vec(...state.heldFootAt))<2e-6);
+      }else{
+        eq([things.as(i),o.tall,copy.shown],['copy',.3377,true]);
+        if(b.holding===i&&state.heldFootAt)assert(vec(...copy.at).distanceTo(vec(...state.heldFootAt))<2e-6);
+      }
       poses.push(clean([b.steps,...rig.position.toArray(),rig.rotation.y,state.hand,state.offer,things.hand(),
         state.heldFootAt,state.gloves,hands.curls(),things.drawn(i),copy,cast[2]]));
       trial?.sync();

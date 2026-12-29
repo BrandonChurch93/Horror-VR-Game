@@ -123,26 +123,29 @@ night.jobs.length = 0;
 assert.equal(route().code, undefined);
 assert.equal(route().bearing, undefined);
 
-// The default retreats and the boiler gap. Use the real open/closed
-// choices, but no creature data, and never emit an amber repair arrow.
+// Use real open/closed choices, but no creature data, and never emit
+// an amber repair arrow. Check both retreats from the same valve.
 {
   const after = (code, seed = 1912) => ({
     jobs: [{ code, brokeAt: 10, fixedAt: 30 }], t: 30,
     hideOpen: sim.openNight(rules, null, seed, { tell: true }).hideOpen,
   });
   const climate = { ...body, x: 40.2, z: 1, yaw: 0 };
+  const valve = { ...body, x: 16.4, z: .9, yaw: 0 };
   const keypad = { ...body, x: 0.95, z: 23.35, yaw: Math.PI / 2 };
   const sink = { ...body, x: 37.9, z: 36.05, yaw: 0 };
   const breaker = { ...body, x: 59, z: 2.6, yaw: -Math.PI / 2 };
   const phone = { ...body, x: 42.9, z: 2.2, yaw: Math.PI / 2 };
-  for (const [start, repair, destination, turn] of [
+  for (const [start, repair, destination, turn, seed] of [
     [breaker, 'J1', 'H7', 'Turn back right'],
     [phone, 'J2', 'H6', 'Turn around'],
     [climate, 'J3', 'H5', 'Turn left'],
+    [valve, 'J4', 'H3', 'Turn around', 1],
+    [valve, 'J4', 'H4', 'Turn right', 2],
     [keypad, 'J6', 'H11', 'Turn right'],
     [sink, 'J12', 'H23', 'Turn back left'],
   ]) {
-    const b = { ...start }, n = after(repair);
+    const b = { ...start }, n = after(repair, seed);
     const d = () => directions(b, n);
     const cue = key => dispatch({ ...session, night: n }, b, d(), key);
     const say = key => cue(key)?.text ?? '';
@@ -156,7 +159,7 @@ assert.equal(route().bearing, undefined);
     assert.equal(cue('X').cover, destination);
     assert.equal(cue('X').repair, undefined);
     for (const field of ['door', 'bearing', 'code', 'next']) assert.equal(r[field], undefined);
-    const name = destination === 'H7' ? 'Boiler gap' : spot.name;
+    const name = ({ H7: 'Boiler gap', H4: 'Sheeted figures' })[destination] ?? spot.name;
     for (const key of ['Tab', 'X', 'A']) assert.equal(say(key), 'Cover: ' + name + '   ·   ' + turn);
     b.tablet = true;
     assert.equal(d().cover, undefined);
@@ -180,6 +183,7 @@ assert.equal(route().bearing, undefined);
       assert(++steps < 200 && floor.walkable(b.x, b.z, x, z), 'Blocked on the way to ' + spot.name);
       if (repair !== 'J6') clearOfNoise(x, z);
       b.x = x; b.z = z;
+      n.t += stride / rules.player.run;
     }
     b.phase = 'entering'; b.hidden = spot.i;
     assert.equal(d().cover, undefined);
