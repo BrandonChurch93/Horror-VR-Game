@@ -15,6 +15,8 @@ npm run dev
 
 Open the local address Vite prints in a WebGL 2 browser. Choose **Play on desktop**. You begin at the Security office. Fix all three faults and survive until 6 AM. You can be anywhere in the museum when the clock strikes six. The chain falls and the doors open onto the park if you made it. An unfinished job leaves the doors chained.
 
+On Intel HD/UHD and recognized software graphics the game starts with the lighter graphics, preparing just the office before clock-in. Your controls stay the same. To choose the full desktop effects instead, add `?tier=desktop` to the local address.
+
 | Action | Controls |
 | --- | --- |
 | Move and look | W A S D and mouse. If the page cannot hold the pointer, drag with the left button. |

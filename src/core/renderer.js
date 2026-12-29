@@ -20,6 +20,26 @@ export function makeRenderer(canvas, { capture, antialias = false }) {
   return r;
 }
 
+function rendererName(gl) {
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  return gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+}
+
+// The heavyweight post path lost its context on a UHD 630 while drawing every
+// room behind the title. Pick the existing direct path before fetching models,
+// with no second GL context. Unknown cards keep the desktop look.
+export function lightDesktop(renderer, mode, params, metaBrowser) {
+  if (mode !== 'live' || metaBrowser || params.has('tier') || params.get('probe') === '1') return false;
+  const gl = renderer.getContext();
+  return !gl.isContextLost() && /Intel.*\bU?HD Graphics\b|SwiftShader|llvmpipe|softpipe|Microsoft Basic Render Driver/i.test(rendererName(gl) ?? '');
+}
+
+// Keep the canvas at its CSS size and the controls at native resolution.
+// This caps only the 3D backing buffer, never an XR eye or a film frame.
+export function desktopRatio(width, height, ratio) {
+  return Math.min(ratio, Math.sqrt((1280 * 720) / Math.max(1, width * height)));
+}
+
 // What the graphics card says of itself. R415: a lost context answers every question with null. It is not described
 // as if it were there: the read fails in plain words, so a page that asks at its start (main.js: ready) does not say it
 // is ready on a context that draws nothing. A single answer that is null on a context that is not lost is given as null.
@@ -28,11 +48,11 @@ export function makeRenderer(canvas, { capture, antialias = false }) {
 export function glFacts(renderer) {
   const gl = renderer.getContext();
   if (gl.isContextLost()) throw new Error('the graphics were lost. Reload the page to try again.');
-  const ext = gl.getExtension('WEBGL_debug_renderer_info'), dims = gl.getParameter(gl.MAX_VIEWPORT_DIMS), losses = renderer.contextLosses ?? 0;
+  const dims = gl.getParameter(gl.MAX_VIEWPORT_DIMS), losses = renderer.contextLosses ?? 0;
   return {
     lost: false, losses,
     webgl2: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext,
-    card: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+    card: rendererName(gl),
     maxTexture: gl.getParameter(gl.MAX_TEXTURE_SIZE),
     maxRenderbuffer: gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
     maxViewport: dims ? Array.from(dims) : null,

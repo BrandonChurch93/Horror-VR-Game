@@ -6,7 +6,7 @@ import { runProbe, probeView } from './probe.js';
 
 // The start of the page on the Play settings: one call from src/main.js, last of the hooks: after the game is made and
 // the other helpers have put their things in the scene, and before the game's loop starts.
-//   - Behind a loading screen everything a night can show is drawn once (loading.js).
+//   - Behind a loading screen prepare the full night or just Security on limited desktop graphics (loading.js).
 //   - Then, in the game (live and bot modes), holding the pace begins (pace.js) and the answer is false: the page
 //     starts its loop.
 //   - On a probe page the probe's fixed walk runs in place of the game's loop (probe.js) and the answer is true: the
@@ -44,11 +44,13 @@ async function load({ renderer, scene, camera, app, params, drawView }) {
   if (lostSince(renderer)) throw lost();
   // what is built on the graphics card now: for a test to read at the start and again after a night
   (globalThis.__play ??= {}).built = () => ({ programs: renderer.info.programs?.length ?? 0, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries });
-  const tier = SHOW.tiers[app.info().tier];
+  const info = app.info(), tier = SHOW.tiers[info.tier];
   if (!wanted(tier, params)) { loadingScreen(false); return { tier, display: null, loaded: null }; }
   loadingScreen(true);
   const display = await displayMs(tier.draw.warm.pictures);   // read while nothing is drawn
-  const loaded = await warmUp({ renderer, scene, camera, drawView, view: probeView(MEASURE.probe, 0), tier });
+  const officeOnly = info.lightDesktop && params.get('warm') !== '1';
+  const view = officeOnly ? app.game.body.view(0, 0) : probeView(MEASURE.probe, 0);
+  const loaded = await warmUp({ renderer, scene, camera, drawView, view, tier, officeOnly });
   return { tier, display, loaded };
 }
 

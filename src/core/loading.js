@@ -78,11 +78,19 @@ export async function displayMs(pictures = 20) {
 }
 
 // view: a view as drawView takes it; drawView(view, n): draws it through the drawing path. tier: the setting's entry.
-export async function warmUp({ renderer, scene, camera, drawView, view, tier }) {
+export async function warmUp({ renderer, scene, camera, drawView, view, tier, officeOnly = false }) {
   const facts = { ran: false };
   (globalThis.__play ??= {}).loaded = () => facts;
   if (!tier?.draw?.warm) return facts;
   await nextPicture(); const began = await nextPicture();   // let the loading screen be seen before the work starts
+  if (officeOnly) {
+    // Compile the player's first view under the still, with normal culling.
+    // Do not start the shift or expose every hidden room and light at once.
+    drawView(view, 0);
+    const ended = await nextPicture();
+    const lost = renderer.getContext().isContextLost() || (renderer.contextLosses ?? 0) > 0;
+    return Object.assign(facts, { ran: !lost, lost, scope: 'office', passes: 1, ms: Math.round(ended - began) });
+  }
   const was = [], lights = [];
   const shownAsFound = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
   scene.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); if (o.isLight) lights.push([o, shownAsFound(o)]); });

@@ -11,7 +11,7 @@ import navUrl from '../data/nav.json?url';
 import sightUrl from '../data/sight.u8?url';
 import { Random } from './core/random.js';
 import { Clock, BODY_PER_RULE } from './core/time.js';
-import { makeRenderer, glFacts } from './core/renderer.js';
+import { makeRenderer, glFacts, lightDesktop, desktopRatio } from './core/renderer.js';
 import { buildGreybox, buildStandIns } from './world/greybox.js';
 import { loadRooms, roomsOf } from './world/rooms.js';
 import { loadAir } from './world/air.js';
@@ -47,15 +47,16 @@ for (const [k, v] of params) if (k.startsWith('look.')) {
 const noAir = params.get('air') === '0';
 // The first setting (R36). The address may name it (?tier=); capture mode draws the film; Meta's own browser, which is the browser
 // of a Quest headset, starts on `quest`, so that the models and reflection pictures loaded below are the ones the headset draws;
-// anything else starts on `desktop`. Meta's browser is told by the word OculusBrowser in its name (STATED by Meta's pages for
-// web developers, not tried on a headset here). If the Play settings supply a better test, it replaces this one line.
+// live desktops with limited graphics can also use the direct path, without changing how the player controls the game.
 const inMetaBrowser = !capture && /OculusBrowser/.test(globalThis.navigator?.userAgent ?? '');
-const firstTier = SHOW.tiers[params.get('tier')] ? params.get('tier') : capture ? 'film' : inMetaBrowser && SHOW.tiers.quest ? 'quest' : 'desktop';
+const requestedTier = SHOW.tiers[params.get('tier')] ? params.get('tier') : capture ? 'film' : inMetaBrowser && SHOW.tiers.quest ? 'quest' : 'desktop';
 installGrade();
 installLampFalloff();
 const random = new Random(seed);
 const clock = new Clock();
-const renderer = makeRenderer(canvas, { capture, antialias: SHOW.tiers[firstTier].draw.path === 'direct' });
+const renderer = makeRenderer(canvas, { capture, antialias: SHOW.tiers[requestedTier].draw.path === 'direct' });
+const compact = lightDesktop(renderer, mode, params, inMetaBrowser);
+const firstTier = compact ? 'quest' : requestedTier;
 const pipeline = makePipeline(renderer);
 const scene = new THREE.Scene();
 scene.background = null;
@@ -172,7 +173,8 @@ function setTier(name) {
 
 function setFormat(f) {
   format = { width: Math.round(f.width), height: Math.round(f.height) };
-  const pr = capture ? 1 : Math.min(window.devicePixelRatio || 1, 2) * (tier?.draw.pixelRatio ?? 1);
+  const ratio = capture ? 1 : Math.min(window.devicePixelRatio || 1, 2) * (tier?.draw.pixelRatio ?? 1);
+  const pr = compact && tierName === 'quest' && !renderer.xr.isPresenting ? desktopRatio(format.width, format.height, ratio) : ratio;
   renderer.setPixelRatio(pr);
   renderer.setSize(format.width, format.height, capture);
   if (!capture) { canvas.style.width = '100vw'; canvas.style.height = '100vh'; }
@@ -243,7 +245,7 @@ const app = {
   renderer,
   info: () => ({
     name: SHOW.project.name, commit: typeof __COMMIT__ === 'string' ? __COMMIT__ : 'dev', three: THREE.REVISION, mode, tier: tierName, seed,
-    format, take: take ? { name: take.name, frames: take.frames, fps: take.fps } : null, step: clock.step, gl: glFacts(renderer),
+    format, lightDesktop: compact, take: take ? { name: take.name, frames: take.frames, fps: take.fps } : null, step: clock.step, gl: glFacts(renderer),
     mirror: mirror ? mirror.facts : null,
     standIns: standIns.children.map((o) => ({ kind: o.name === 'lamp' ? 'lamplighter' : o.name, x: o.position.x, z: o.position.z, room: o.userData.room })),
   }),
