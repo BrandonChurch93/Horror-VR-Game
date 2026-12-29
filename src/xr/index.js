@@ -462,6 +462,7 @@ export function installXR(o) {
         (fNow.o.kind === 'shut' || fNow.o.kind === 'soft') && aboutNow !== 'H17' &&
         !way.absent(fNow.o, !!fNow.open) && way.atEdge(fNow.o.code) &&
         !w.said && !!w.prompt && w.prompt === gb.state.prompt;
+      const textTop = coverLine ? topNow - XR.words.coverInset * Math.PI / 180 : topNow;
       const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || coverLine) ? tabletDock() : null;
       words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
@@ -480,7 +481,7 @@ export function installXR(o) {
       // keeps its own clearance even after the button has been released.
       const aisleView = aboutNow === 'H17' && !gb.state.tablet && !G.tablet.group.visible
         ? promptEyes(renderer.xr.getCamera().cameras) : null;
-      words.frame({ coverLine, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: topNow < 1.5 ? Math.tan(topNow) : null });
+      words.frame({ coverLine, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: textTop < 1.5 ? Math.tan(textTop) : null });
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }

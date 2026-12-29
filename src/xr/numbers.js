@@ -492,11 +492,14 @@ export const XR = {
       // Metres away from the working hand, then the head angles (degrees)
       // at which the line starts and finishes sliding back under the gaze.
       clear: {
-        H11: { offset: 0.06, turn: [12, 35] },
-        H23: { offset: 0.06, turn: [12, 35] },
+        // The inside bar is 15 cm to the side and 35 cm ahead. Keep the
+        // first word beside the bar when looking straight at that grip.
+        H11: { offset: 0.06, turn: [18, 40] },
+        H23: { offset: 0.06, turn: [18, 40] },
         H15: { offset: 0.025, turn: [26, 54] },
       },
     },
+    coverInset: 3,      // degrees of space above the words when looking down to pull
     sooner: { J1: 18, J2: 18, J3: 18, J5: 18, J6: 18, J7: 18, J8: 18, J9: 18, J10: 18, J11: 18,
       J12: 18, H22: 22, 'corridor#6': 22, 'H21 shut': 22, H18: 22, H17: 22, H16: 22, H19: 22 },   // degrees before re-anchoring the prompt
                        // (R614) 'corridor#6': a light switch by its room and its place in the map's list (data/map.json, switches[6]: the Service corridor's, x 31.0, y 12.8). Its line lost letters at the eye's edge at 33.1 degrees of turn (the lead's visit, steps 4,568 and 4,569)

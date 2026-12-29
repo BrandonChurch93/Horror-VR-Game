@@ -58,7 +58,8 @@
 - Expect: the guard sees which way to turn for nearby open cover once the repair is clear. The prompt yields to alarms, hands, the tablet and danger. It does not move the guard, reveal a hunter or promise safety. With the torch off, a green HIDE sign with downward arrows marks a usable entrance. The boarded tent has a cross and CLOSED instead. Walls and exhibits obscure the signs. Neither the outside sign nor a direction to get back in blocks the view from hiding.
 - Retry: the same night keeps the same open entrances. A new night follows that night's boards, including missing cloth or coats, rather than the last night's signs.
 - In cover: let the tablet hand rest low. Read the final tap alarm from the sentry box, then the clear message in the middle stall. In both eyes the lower line should be clear of the dark rim and the exit handle. Lower the tablet and use the same grip to get out. No part of the room outside the opening should be revealed.
-- Run `node tools/cover-prompts.mjs` for entry, exit and an early squeeze with each hand setting. Run `node tools/directions-check.mjs` for the retreat from both repairs.
+- At the sentry box and middle stall: the two doors should part with the pull and close behind you. Look through the opening, then down at the inside grip. Check that the push instruction sits beside it. On desktop, press E again to leave. The moving panels should be visible, not covered by a flat black mask.
+- Run `node tools/cover-doors.mjs` for the room openings and handle positions, `node tools/cover-prompts.mjs` for entry, exit and a missed squeeze, and `node tools/directions-check.mjs` for the retreat from both repairs.
 
 ## Play the default night
 - Start: reload without a seed override (1912). Choose Enter VR, release both triggers and pull one at the green start prompt. Keep the flashlight in your right hand. The [example route](README.md#the-default-night) includes the clock readings.
