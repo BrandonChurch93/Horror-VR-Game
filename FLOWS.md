@@ -197,6 +197,7 @@
 - Checks: `node tools/cover-doors.mjs` for the room, slide and view, `node tools/cover-prompts.mjs` for hand and keyboard instructions, `node tools/xrboard.mjs` for both eyes and `node tools/campaign-route.mjs` for two runs from Security via the keypad.
 
 ## Hide in the gilded shrine
+- To try it before the first alarm on the default night, leave Security through the Lobby and head for the Great Hall. Pass to the right of the mammoth and follow the Antiquities sign. Go left around the giant stone head and through the low side entrance to the tomb. Look in the far left corner for two gold-trimmed jackal doors under a green HIDE sign. Walk up to the centre handle.
 - On Night 1 with `?seed=1180`, fix the burst pipe, restart the recorder and lock the open case in Antiquities. Lower the tablet. Go around the stone head, enter the tomb and look for two jackals under a green HIDE sign. If the Statue is already watching, freeze it with the flashlight and break its line of sight first.
 - Take the centre grip with your free hand and pull it 20 cm toward you. If you grabbed too early, let go, bring the glove back to the grip and squeeze again. Both doors should swing out. The flashlight goes off as you hide. Look right through the high opening to follow the Statue from the side entrance. If it saw you get in, the doors won't save you.
 - Let go inside. After the patrol passes, squeeze the inside bar and push 15 cm to leave, or wait here for dawn. On desktop use E to hide, Tab and 5 for the Antiquities camera, Tab to lower the tablet and E to leave.
