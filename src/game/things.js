@@ -30,6 +30,7 @@ import { buildStaffChair } from './staff-chair.js';
 import { buildPottery } from './antiquities.js';
 import { buildGallery } from './gallery.js';
 import { buildStorage } from './storage.js';
+import { buildDock } from './dock.js';
 import { buildDripBucket } from './drip-bucket.js';
 import { buildLooseGrate } from './loose-grate.js';
 import { buildSheetedTrolley } from './sheeted-trolley.js';
@@ -55,6 +56,7 @@ import { buildCoverDoor } from './cover-doors.js';
 //   'staffChair' the pulled-out chair at the staff table;
 //   'gallery' the portrait easel and the brass rope posts;
 //   'storage' the breakaway tea chest and stack of leaning frames;
+//   'dock' the hydraulic pallet jack and oil drum; 'bottles' the removable crate;
 //   'tools' the Workshop trolley, tipped from its castors onto its buffers;
 //   'chair' a rolling chair that swivels instead of toppling like the generic clatter tray;
 //   'guides' a literature rack with a yielding map shelf that tips onto its east side;
@@ -448,6 +450,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const pottery = finished.has('antiq') ? buildPottery(group, body.makers, map) : null;
   const gallery = finished.has('paintings') ? buildGallery(group, coverMeshes.paintings, body.makers, portrait) : null;
   const storage = finished.has('storage') ? buildStorage(group, body.makers) : null;
+  const dock = finished.has('dock') ? buildDock(group, body.makers) : null;
   const bucket = body.makers.find(m => m.code === 'N14');
   const dripBucket = finished.has('corridor') && bucket ? buildDripBucket(group, bucket) : null;
   const grate = body.makers.find(m => m.code === 'N11');
@@ -458,7 +461,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, BOX_TALL, 0.26];
     if (q === trolley) size[1] = drinks.tall;
     const handled = q === donation ? tray : m === paint ? tins : m === sprays ? cleaningCart?.bottles :
-      m === stems ? glasses : null;
+      m === stems ? glasses : m.code === 'N3' ? dock?.bottles : null;
     if (handled) size[1] = handled.tall;
     if (handled?.gripHeight) m.gripHeight = handled.gripHeight;
     if (toolTrolley && m === tools) size[1] = toolTrolley.tall;
@@ -467,6 +470,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     if (pottery?.byCode[m.code]) size[1] = pottery.byCode[m.code].tall;
     if (gallery?.byCode[m.code]) size[1] = gallery.byCode[m.code].tall;
     if (storage?.byCode[m.code]) size[1] = storage.byCode[m.code].tall;
+    if (dock?.byCode[m.code]) size[1] = dock.byCode[m.code].tall;
     if (dripBucket && m === bucket) size[1] = dripBucket.tall;
     if (m === seat) size[1] = chair.tall;
     if (m === brochures) size[1] = guideRack.tall;
@@ -494,13 +498,14 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const standsAs = (v) => {
     if (drinks && v.code === trolley.code) return 'carrier';
     if (v.handled) return v.handled === tray ? 'tray' : v.handled === tins ? 'tins' :
-      v.handled === glasses ? 'glasses' : 'sprays';
+      v.handled === glasses ? 'glasses' : v.handled === dock?.bottles ? 'bottles' : 'sprays';
     if (toolTrolley && v.code === tools.code) return 'tools';
     if (stackedChairs && v.code === chairs.code) return 'stack';
     if (staffChair && v.code === dining.code) return 'staffChair';
     if (pottery?.byCode[v.code]) return 'pottery';
     if (gallery?.byCode[v.code]) return 'gallery';
     if (storage?.byCode[v.code]) return 'storage';
+    if (dock?.byCode[v.code]) return 'dock';
     if (dripBucket && v.code === bucket.code) return 'bucket';
     if (chair && v.code === seat.code) return 'chair';
     if (guideRack && v.code === brochures.code) return 'guides';
@@ -739,7 +744,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     if (v.handled) {
       showCopy(v.code, false);
       v.pieces = v.handled.place(q, held, body.state.steps * BODY_DT) ?? null;
-      if (v.as === 'glasses') {
+      if (v.as === 'glasses' || v.as === 'bottles') {
         showCopy(v.code + '/broken', false);
         B.place(v.shards, 0, 0, 0, { shown: false });
         return;
@@ -757,7 +762,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       return;
     }
     if (v.as === 'chair' || v.as === 'guides' || v.as === 'bin' || v.as === 'tools' || v.as === 'stack' ||
-        v.as === 'staffChair' || v.as === 'bucket' || v.as === 'gallery') {
+        v.as === 'staffChair' || v.as === 'bucket' || v.as === 'gallery' || v.as === 'dock') {
       showCopy(v.code, false);
       if (v.as === 'chair') v.drawn = 'standing';
       return;
@@ -1056,6 +1061,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     pottery?.show(b.steps + (alpha ?? 0));
     gallery?.show(alpha);
     storage?.show(alpha);
+    dock?.show(alpha, seconds);
     dripBucket?.show(alpha, seconds);
     looseGrate?.show(alpha);
     chair?.show(alpha);
@@ -1093,7 +1099,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // covers() (R396, for tests): the covering of each hiding spot that has one of the night's own, as the mesh has it now:
   // [{ code, cover, pieces: how many boxes it is made of, drawn: where each of them is drawn now ([x, y, z]; none on a shut night) }]
   const coversNow = () => body.hides.flatMap((h, i) => (h.cover ? [{ code: h.code, cover: h.cover, pieces: hides[i].worn.length, drawn: hides[i].worn.map((p) => B.drawnAt(p.k)).filter(Boolean) }] : []));
-  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, cleaningCart, stackedChairs, staffChair, pottery, gallery, storage, dripBucket, looseGrate,
+  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, cleaningCart, stackedChairs, staffChair, pottery, gallery, storage, dock, dripBucket, looseGrate,
     sheetedTrolley, coverDoors, physicalCover, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     poseAmp: amp.pose,
     cameras: () => cams.map((c) => (left.by.has(c.code)

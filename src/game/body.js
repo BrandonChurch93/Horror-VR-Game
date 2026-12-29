@@ -2,7 +2,7 @@ import { BODY_DT, RULES_DT, BODY_PER_RULE } from '../core/time.js';
 import { overStand } from '../core/donation-stand.js';
 import { touchesStand } from '../core/guide-stand.js';
 import { onPotteryStand } from '../core/pottery-stands.js';
-import { brushDistance, touchesEasel, touchesStorage, ropeContact } from '../core/display-contact.js';
+import { brushDistance, touchesDock, touchesEasel, touchesStorage, ropeContact } from '../core/display-contact.js';
 import { onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { CART_TIP_STEPS } from './knock.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, coverPrompt, fixWords } from './input.js';
@@ -32,6 +32,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const pots = map.noise.find(m => m.code === 'N23');
   const table = map.furn.find(f => f.id === 'staff_table');
   const drinks = map.furn.find(f => f.room === 'paintings' && f.id === 'drinks');
+  // These are below the sight grid: a high throw can clear them, but
+  // a dropped crate should break on the wood rather than inside it.
+  const freight = map.furn.filter(f => f.room === 'dock' && (f.id === 'dock_bench' || f.id === 'pallets'));
+  function dockFloor(x, z) {
+    for (const f of freight)
+      if (x >= f.x0 && x <= f.x1 && z >= f.y0 && z <= f.y1) return f.h;
+    return onHallRunner(x, z) ? WOOL_HEIGHT : 0;
+  }
   const glassFloor = (x, z) => x >= drinks.x0 && x <= drinks.x1 &&
     z >= drinks.y0 && z <= drinks.y1 ? drinks.h : onHallRunner(x, z) ? WOOL_HEIGHT : 0;
   // Only the slab supports a drop. The map footprint includes the seats
@@ -109,7 +117,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // takes: what the hand takes from it, in the map's own words (R68): spray bottles from the cleaning cart, a gauntlet from the table of helmets
     return { i, code: m.code, name: m.name, takes: typeof mapNoise[m.code]?.throw === 'string' ? mapNoise[m.code].throw : '', kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
       tall: BOX_TALL, get air() { return flying.some((f) => f.i === i); },
-      support: m.code === stand?.code ? trayFloor : m.code === 'N12' && cart ? sprayFloor :
+      support: m.code === 'N3' ? dockFloor : m.code === stand?.code ? trayFloor : m.code === 'N12' && cart ? sprayFloor :
         m.code === 'N10' && table ? mugFloor : m.code === 'N26' && drinks ? glassFloor : null,
       knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush),
       // how near the body must be to take it up: a thing in the middle of a wide table is taken by leaning over from the table's edge
@@ -119,11 +127,15 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const guides = makers.find(m => m.code === 'N28');
   const easel = makers.find(m => m.code === 'N24');
   const storage = makers.filter(m => m.code === 'N4' || m.code === 'N5');
+  const dock = makers.filter(m => m.code === 'N1' || m.code === 'N2' || m.code === 'N3');
   const tools = makers.find(m => m.code === 'N6');
   const sprays = makers.find(m => m.code === 'N12');
   // Slide along an upright piece on a quiet pass. Once it has tipped
   // away, the guard can step over the empty patch without another hit.
   function uprightAt(x, z, night) {
+    for (const m of dock) {
+      if (!m.moved && !m.broken && !night.nmDone[m.i] && touchesDock(m.code, x - m.x, z - m.z, R)) return m;
+    }
     for (const m of storage) {
       if (!night.nmDone[m.i] && touchesStorage(m.code, x - m.x, z - m.z, R)) return m;
     }
@@ -239,6 +251,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // The trolley is in the sprint line. Name the load in one line and
     // teach the release, not another squeeze, once the VR grip is shut.
     const load = makers[s.holding];
+    if (load?.code === 'N3') return W.swing ? 'Swing and release to distract' : `${W.grab}: throw to distract`;
     if (load?.code === 'N7') return W.swing ?? `${W.grab}: throw paint tins`;
     if (load?.code === 'N10') return W.swing ?? `${W.grab}: throw mugs`;
     if (load?.code === 'N12') return W.swing ?? `${W.grab}: throw spray bottles`;
@@ -256,6 +269,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
         if (dx * fx + dz * fz < 0.2 * Math.hypot(dx, dz)) return '';
       }
       s.offer = t.i;
+      if (t.code === 'N3') return `${W.grab}: take bottle crate`;
       if (t.code === 'N7') return `${W.grab}: take paint tins`;
       if (t.code === 'N10') return `${W.grab}: take mugs`;
       if (t.code === 'N12') return `${W.grab}: take spray bottles`;
@@ -413,14 +427,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // knocked by the body: only at a walk or a run, never at a sneak or a crouch
     // Even starting a sprint against the shelf after a sneak can tip
     // it. Don't retrigger at the empty footprint after the cooldown.
-    if (pressed && want !== 'sneak' && !acc.bumps.includes(pressed.i)) {
+    if (pressed && !pressed.moved && want !== 'sneak' && !acc.bumps.includes(pressed.i)) {
       acc.bumps.push(pressed.i);
       if (pressed.kind === 'shatter') pressed.broken = true;
     }
     if (s.pace === 'walk' || s.pace === 'run') for (const m of makers) {
       // The rack, bin, bucket, chairs and both carts stay down. Don't
       // send the Listener back to an empty patch after the cooldown.
-      if (night.nmDone[m.i] && (m === guides || m === sprays || m === tools || m === easel || m.code === 'N25' ||
+      if (night.nmDone[m.i] && (m.code === 'N1' || m.code === 'N2' || m === guides || m === sprays || m === tools || m === easel || m.code === 'N25' ||
           m.code === 'N5' || m.code === 'N9' || m.code === 'N13' || m.code === 'N14' || m.code === 'N33')) continue;
       if (m.kind === 'lure' || m.moved || m.broken || night.nmDone[m.i] > night.t || acc.bumps.includes(m.i)) continue;
       if (brushDistance(m, s.x, s.z) <= m.knock) {

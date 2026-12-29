@@ -25,8 +25,9 @@ const staff = floor.makers.filter(m => m.code === 'N9' || m.code === 'N10');
 const pottery = floor.makers.filter(m => ['N22','N23'].includes(m.code));
 const gallery = floor.makers.filter(m => ['N24','N25','N26'].includes(m.code));
 const freight = floor.makers.filter(m => ['N4','N5'].includes(m.code));
-const hazards = [...restrooms, ...workshop, ...corridor, grate, ...staff, ...pottery, ...gallery, ...freight];
-assert.equal(hazards.length, 17);
+const dock = floor.makers.filter(m => ['N1','N2','N3'].includes(m.code));
+const hazards = [...restrooms, ...workshop, ...corridor, grate, ...staff, ...pottery, ...gallery, ...freight, ...dock];
+assert.equal(hazards.length, 20);
 function clearOfNoise(x, z) {
   for (const m of hazards) {
     assert(brushDistance(m, x, z) > m.knock + nav.res, 'directions brush ' + m.name);
@@ -35,6 +36,17 @@ function clearOfNoise(x, z) {
 const night = { jobs: [], t: 28 };
 const body = { jobs, phase: 'free', x: 23, z: 37.4, yaw: Math.PI / 2 };
 const session = { night, body, cfg: { jobs: { count: 3 } }, roomName: j => map.rooms.find(r => r.id === j.room).name };
+for (const [m,x,z,yaw,name] of [[dock[0],7,6.1,-Math.PI/2,'Pallet jack'],
+    [dock[1],2.8,9.2,Math.PI/2,'Oil drum'],[dock[2],11.3,6.5,Math.PI,'Bottles']]) {
+  const view = { ...body, x,z,yaw };
+  assert.equal(directions(view,night).dockAhead,m.code);
+  assert.match(dispatch(session,view,directions(view,night),'Tab').text,new RegExp(name+' ahead.*Hold Z'));
+  assert.match(dispatch(session,view,directions(view,night),'X').text,new RegExp(name+' ahead.*Half tilt'));
+  assert.equal(directions({...view,yaw:yaw+Math.PI,px:x+.06*Math.sin(yaw),pz:z+.06*Math.cos(yaw)},night).dockAhead,m.code);
+  assert(!directions({...view,pace:'sneak'},night).dockAhead);
+  assert(!directions(view,{...night,nmDone:{[m.i]:night.t-1}}).dockAhead);
+  assert(!dispatch(session,{...view,tablet:true},directions(view,night),'X'));
+}
 for (const [m,x,z,name] of [[freight[0],22.1,5.5,'Crockery'],[freight[1],18.8,7.8,'Frames']]) {
   const view = { ...body, x,z,yaw:0 };
   assert.match(dispatch(session,view,directions(view,night),'Tab').text,new RegExp(name+' ahead.*Hold Z'));

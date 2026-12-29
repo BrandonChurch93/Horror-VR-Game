@@ -281,7 +281,7 @@ async function test(){
         for(let k=0;k<8;k++)if(g.put(m.x+Math.cos(k*Math.PI/4)*.7,m.z+Math.sin(k*Math.PI/4)*.7,m.x,m.z))return true;
         return false;
       });
-      const can=staged&&await wait(()=>window.__game.screen().prompt.startsWith('Click: pick up'),null,20000);
+      const can=staged&&await wait(()=>window.__game.screen().prompt==='Click: take bottle crate',null,20000);
       mark('N3 fixture offers a pickup',can);
       if(!can)return;
       await present();await snap('pickup');

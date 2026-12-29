@@ -121,6 +121,7 @@ export async function makeGame(o) {
     things.pottery?.reset();
     things.gallery?.reset();
     things.storage?.reset();
+    things.dock?.reset();
     things.dripBucket?.reset();
     things.looseGrate?.reset();
     T = 0; end = null; shownOffer = -1; show('night');
@@ -195,6 +196,7 @@ export async function makeGame(o) {
       things.pottery?.step(body.state.steps);
       things.gallery?.step(session.night.nmDone);
       things.storage?.step(session.night.nmDone);
+      things.dock?.step(session.night.nmDone);
       things.dripBucket?.step(session.night.nmDone);
       things.looseGrate?.step(session.night.nmDone);
       at = [0, 1, 2].map((i) => standing(session.creature(i, 1), i));
@@ -389,6 +391,7 @@ export async function makeGame(o) {
       pottery: things.pottery?.state() ?? null,
       gallery: things.gallery?.state() ?? null,
       storage: things.storage?.state() ?? null,
+      dock: things.dock?.state() ?? null,
       dripBucket: things.dripBucket?.state() ?? null,
       looseGrate: things.looseGrate?.state() ?? null,
       // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]
