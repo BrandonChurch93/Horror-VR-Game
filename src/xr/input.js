@@ -377,6 +377,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // picks the lines. It is asked when the source is set: index.js gives the game the source again after a change of hands.
     words: 'headset',
     light: () => XR.hands.light,
+    snapDegrees: () => XR.turn.mode === 'snap' ? XR.turn.snap : 0,
     // R333: every hiding spot the hand gets into and out of at its edge (way.js); the night's prompt names the hand and what it does
     atEdge: way ? (code) => way.atEdge(code) : undefined,
     edgeHint: way?.edgeHint,
@@ -387,6 +388,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // share of the fault's seconds that is paid): 0 or 1, as the ring shows it. null: not known, and nothing is guessed
     handPart: fix ? (code, done) => fix.handPart(code, done) : undefined,
     handStageEnd: fix?.handStageEnd,
+    handApproach: fix?.approach,
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
     // (R432, a trial) The game calls this at a night's start and also when it gives this source the body in a night that is
     // on (src/game/game.js, setSource: the first picture of a session). A letting-go that waits (`hung`) is dropped with a

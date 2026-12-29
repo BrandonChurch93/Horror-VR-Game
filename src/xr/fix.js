@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
+import { snapTolerance } from '../game/directions.js';
 import ROOMS from '../../data/rooms.json';
 import { propBody } from '../world/props.js';
 import { BODY_PER_RULE, RULES_DT } from '../core/time.js';      // (R499) read only: how many body steps a step of the rules is, and its seconds
@@ -1184,5 +1185,17 @@ export function makeFix({ scene, game }) {
     const i = ends.findIndex((e) => done < e - 1e-9);
     return i < 0 ? ends.length - 1 : i;
   };
-  return { claims, step, holds, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd };
+  // A wall can be in focus well before its button is within arm's
+  // reach. A finger already on the part wins over the floor distance.
+  function approach(code, part) {
+    if (code !== 'J3' || part !== 0) return null;
+    const { face, on } = pieces.J3.parts[0], b = gb.state;
+    if (!face || on) return null;
+    const dx = face[0] - b.x, dz = face[2] - b.z;
+    const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
+    const angle = Math.atan2(dx * cos - dz * sin, -dx * sin - dz * cos);
+    if (Math.abs(angle) > snapTolerance(XR.turn.mode === 'snap' ? XR.turn.snap : 0)) return angle < 0 ? 'left' : 'right';
+    return Math.hypot(dx, dz) > F.pressPrompt ? 'closer' : null;
+  }
+  return { claims, step, holds, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
 }

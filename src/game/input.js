@@ -138,6 +138,7 @@ function headsetWords(uses, light, tablet, board) {
       `${tablet}: tablet. ${pause}: pause and controls`, `${board}: settings (here) or next camera`],
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
+    approach: { J3: { left: 'Turn left to Reset', right: 'Turn right to Reset', closer: 'Move closer to Reset' } },
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'],
       J9: [null, 'Take the plug and pull it straight out'],
       J5: `Hold lower button with your ${hand} index finger`,
@@ -242,6 +243,7 @@ export const byHandOf = (source) => {
   const by = (code) => !!source.byHand(code);
   if (typeof source.handPart === 'function') by.part = (code, done) => { try { return source.handPart(code, done); } catch { return null; } };
   if (typeof source.handStageEnd === 'function') by.stageEnd = (code, done) => source.handStageEnd(code, done);
+  if (typeof source.handApproach === 'function') by.approach = (code, part) => source.handApproach(code, part);
   return by;
 };
 // The words at a hiding spot the source's hand gets into and out of at the edge (R333), in place of the word for `use`:

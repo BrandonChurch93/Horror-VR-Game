@@ -50,7 +50,9 @@
 - Start: the private title, no options or seed in the address. Start Night 1 and stay in Security. Open the tablet with Tab on desktop or X in VR (A with a left-hand flashlight).
 - Steps: at the climate alarm, try another camera. Keep the tablet up until the original announcement has expired. Lower it and turn through the Lobby. Follow the amber names through the Great Hall and Service corridor. Check the tablet again in the Workshop.
 - Expect: the haze takes the camera feed, not the instructions. Switching from Camera 1 to 2 changes the highlighted number and CAM, but not YOU, the next door or the repair. The large arrow turns with you, not the camera. The next door is distinct from the repair room. With the tablet down, brief directions return at each threshold. They leave room for danger, cover and hand prompts. Nothing steers or moves the player.
-- Repair: in VR, hold Reset with the free index finger, grip the dial and turn counterclockwise. On desktop, stand still and hold E. Verify the live feed returns after green, with no stale arrow or directions.
+- Snap turns: try 30° and 45°. Follow “Turn” with one right-stick flick at a time. For “Forward left” or “Forward right”, tilt the left stick diagonally without turning. Head through the Lobby door and around the Workshop bench. Expect no left-right turn loop at a post.
+- Repair: in VR, lower the tablet and follow the turn or step toward Reset until the finger prompt appears. Hold Reset with the free index finger, grip the dial and turn counterclockwise. On desktop, stand still and hold E. Verify the live feed returns after green, with no stale arrow or directions.
+- Cover: the directions should take you to the spray booth opening before asking for the slide. Check both flashlight hands with `node tools/cover-prompts.mjs` and the handoff at Reset with `node tools/xrdial.mjs`.
 
 ## Throw the Lobby coin tray
 - Start: leave Security through the Lobby door, turn left and look along the west wall toward the ticket desk. The brass-handled tray on the donation stand should be in reach without blocking the way around the settee to the Great Hall.

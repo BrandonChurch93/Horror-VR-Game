@@ -336,7 +336,7 @@ export function makeWay({ scene, game, lookOut }) {
     if (c?.open && was && near && !c.held && !c.spent) return 'retry';
     // The floor marker can be in focus a full stride before the bar.
     // Leave the directions up until the guard or the actual glove arrives.
-    if (!inside && brassPull(h.code) && gb.state?.focus?.o === h && !(c && (near || c.held || c.spent))) {
+    if (!inside && (brassPull(h.code) || h.code === 'H5') && gb.state?.focus?.o === h && !(c && (near || c.held || c.spent))) {
       const [x, , z] = c ? at(c) : edgeOf(h, mode).rest;
       if (Math.hypot(gb.state.x - x, gb.state.z - z) > W.pullPrompt) return 'approach';
     }

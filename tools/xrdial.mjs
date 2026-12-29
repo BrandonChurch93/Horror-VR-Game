@@ -2,7 +2,7 @@
 // night (`handPart(code, done)`, src/xr/fix.js through src/xr/input.js): 0 while the count is in the reset button's share, 1
 // from the count at which the dial is due. A check of the answer alone, in node: no browser, no page, no headset. It builds
 // the real src/xr/fix.js and src/xr/input.js over a made-up game (the map's own faults, a night's job, the night's parts as
-// src/game/things.js grips() lists them). STATED, not seen: nothing here is drawn, pressed or turned.
+// src/game/things.js grips() lists them). Includes a simulated fingertip on Reset. No rendering or headset.
 //   node tools/xrdial.mjs            exit 0: every line passed
 // As in tools/xrpart.mjs and tools/xrspring.mjs the data files are read as JSON; src/world/props.js is one line that gives
 // the bodies this check puts on a made-up page (the dial, out from the Workshop's wall) and knows no other body.
@@ -170,7 +170,12 @@ for (const hand of ['right', 'left']) {                    // which hand holds t
 
   // 7. every other fault says what it said: nothing of J3's rides on another code (no part of theirs is posed on this page)
   for (const parts of [both(), null]) { const w = world({ parts, others: [{ code: 'J7', kind: 'turn', lo: 0, hi: 0.9, at: [0, 0, 0], progress: 0, body: 'x' }] }); w.picture(); const P = parts ? 'loaded' : 'fallback';
-    for (const code of ['J1', 'J2', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J11', 'J12']) ok(H + `${P}: no part as before: ${code}`, [0, 0.5, 0.6, 1].map((c) => w.fix.handPart(code, c)), [null, null, null, null]);
+    const partsAt = code => [0, 0.5, 0.6, 1].map(c => w.fix.handPart(code, c));
+    for (const code of ['J1', 'J2', 'J5', 'J6', 'J7', 'J8', 'J11', 'J12']) ok(H + `${P}: no part as before: ${code}`, partsAt(code), [null, null, null, null]);
+    // The wheel and hatch now offer their own instructions even when
+    // no room models are loaded. Neither should ever inherit Reset.
+    ok(H + P + ': reach for the rim throughout', partsAt('J4'), [0, 0, 0, 0]);
+    ok(H + P + ': reach for the hatch, then the plug', partsAt('J9'), [0, 4, 4, null]);
     const row10 = XR.fix.jobs.J10.list.map((b) => b.to);
     ok(H + `${P}: J10 (its own two plain buttons) as before`, [0, 0.5, 0.6, row10[0] - 0.01, row10[0], 1].map((c) => w.fix.handPart('J10', c)), [0, 0, 0, 0, 1, 1]);
     ok(H + `${P}: another fault's part is not counted as J3's`, w.fix.handPart('J3', 0.6), 1); }
@@ -179,7 +184,21 @@ for (const hand of ['right', 'left']) {                    // which hand holds t
   { const w = world({ parts: both() }); w.picture();
     const src = makeSource({ input: { wish: {} }, body: w.game.body, hands: {}, fix: w.fix, way: null });
     ok(H + 'source: byHand', ['J3', 'J1', 'J99'].map((c) => src.byHand(c)), [true, true, false]);
-    ok(H + 'source: handPart at the handoff', [src.handPart('J3', 0.55), src.handPart('J3', 0.6)], [0, 1]); }
+    ok(H + 'source: handPart at the handoff', [src.handPart('J3', 0.55), src.handPart('J3', 0.6)], [0, 1]);
+    const b = w.game.body.state, [x,y,z] = w.fix.state().pieces.J3.parts[0].face;
+    Object.assign(b, { phase: 'free', focus: { kind: 'job', o: J }, x, yaw: 0 });
+    const cue = (gap, yaw = 0, done = 0) => {
+      b.yaw = yaw; b.z = z + gap;
+      return src.handApproach('J3', src.handPart('J3', done));
+    };
+    ok(H + 'ask to close the gap, not to press from a distance', [cue(.701), cue(.699)], ['closer', null]);
+    ok(H + 'turn toward Reset before the last step', [cue(.8, -.8), cue(.8, .8)], ['left', 'right']);
+    ok(H + 'no Reset instruction at the dial', cue(.8, .8, .6), null);
+    const tip = [x, y, z - .009], grip = [x, y, z + .1];
+    ok(H + 'tracked finger reaches before the feet', w.fix.step(b, { left: { tip, grip } }, {}), true);
+    ok(H + 'finger contact overrides the approach', [cue(.77, -.8), cue(.77)], [null, null]);
+    w.fix.step(b, null, {});
+    ok(H + 'lifted finger restores the approach', cue(.77), 'closer'); }
 }
 
 const ms = Date.now() - t0;

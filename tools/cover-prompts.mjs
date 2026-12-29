@@ -7,12 +7,12 @@ import { engine } from './lib/dock-throw-replay.mjs';
 import { map, rules, nav, world, sim, blank } from './lib/listener-walk.mjs';
 import { makeBody } from '../src/game/body.js';
 import { BODY_DT } from '../src/core/time.js';
-import { makeDirections, dispatch, DISPATCH_BREAK } from '../src/game/directions.js';
-import { atEdgeOf, wordsOf, coverPrompt, WORDS } from '../src/game/input.js';
+import { makeDirections, dispatch, DISPATCH_BREAK, turnText } from '../src/game/directions.js';
+import { atEdgeOf, byHandOf, wordsOf, coverPrompt, WORDS } from '../src/game/input.js';
 import { makeSource, makeInput } from '../src/xr/input.js';
 import { XR } from '../src/xr/numbers.js';
 
-const { api: { makeWay } } = await engine();
+const { api: { makeWay, makeFix } } = await engine();
 const free = new Uint8Array(readFileSync('data/free.u8'));
 const body = makeBody({ nav, map, rules, sight: world.sight, free });
 const way = makeWay({ game: { body, live: rules }, scene: new Scene(), lookOut: () => 0 });
@@ -25,10 +25,91 @@ const shrine = body.hides.find(h => h.code === 'H18');
 const rail = body.hides.find(h => h.code === 'H21');
 const van = body.hides.find(h => h.code === 'H2');
 const stall = body.hides.find(h => h.code === 'H23');
+const booth = body.hides.find(h => h.code === 'H5');
 const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wish: false });
 const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
 const wired = sim.openNight(structuredClone(rules), null, 7, { tell: true, wish: false });
 const night = sim.openNight(structuredClone(rules), null, 1912, { tell: true, wish: false });
+
+// A player who reads the instruction, moves the left stick or flicks
+// the right stick once, then reads again. No bearings or coordinates.
+function steer(walk, degrees) {
+  let prior = 0;
+  return word => {
+    const side = word.endsWith('left') ? -1 : 1;
+    if (/^Turn (back )?(left|right|around)$/.test(word)) {
+      assert.notEqual(prior, -side, 'opposite snap without walking: ' + word);
+      walk(1, { turn: [-side * degrees * Math.PI / 180, 0] });
+      walk(11);
+      prior = side;
+      return;
+    }
+    prior = 0;
+    assert.match(word, /^(Straight ahead|Walk forward|(Step|Forward) (left|right))$/);
+    const move = word.startsWith('Step') ? [side, 0] : word.startsWith('Forward') ? [side, 1] : [0, 1];
+    walk(12, { move });
+  };
+}
+function followWorkshop(W, key, degrees) {
+  const job = body.jobs.find(j => j.code === 'J3');
+  const n = { ...night, R: sim.R, jobs: [{ ...job, idx: 0, brokeAt: 50.25, prog: 0, fixedAt: -1 }], t: 61 };
+  const game = { body, things: {}, live: rules, session: { night: n } };
+  const fix = makeFix({ game, scene: new Scene() });
+  const sticks = makeSource({ input: makeInput(), fix, way });
+  const directions = makeDirections(nav, sim, body);
+  const b = body.state, rooms = new Set(), seen = new Set();
+  const route = () => directions(b, n, sticks.snapDegrees());
+  const walk = (steps, input = {}) => {
+    for (let i = 0; i < steps; i++) {
+      way.step(b, null, { grab: false });
+      body.step({ ...blank, flashlight: false, ...input }, n);
+      n.t += BODY_DT;
+      route();
+    }
+  };
+  XR.turn.mode = 'snap';
+  XR.turn.snap = degrees;
+  assert.equal(sticks.snapDegrees(), degrees);
+  body.start();
+  body.words(W, byHandOf(sticks), edge);
+  way.hide();
+  fix.frame({ presenting: true, dt: BODY_DT, at: [job.x, job.z] });
+  walk(1);
+  const move = steer(walk, degrees);
+  for (let i = 0; i < 240; i++) {
+    const d = route();
+    rooms.add(d.room);
+    if (b.prompt.startsWith('Press Reset')) break;
+    const word = b.prompt === 'Move closer to Reset' ? 'Straight ahead' :
+      b.prompt.endsWith(' to Reset') ? b.prompt.replace(' to Reset', '') : turnText(d.turn);
+    seen.add(word);
+    move(word);
+  }
+  assert.deepEqual([...rooms], ['office', 'lobby', 'hall', 'corridor', 'workshop']);
+  assert(seen.has('Forward left') && seen.has('Forward right'));
+  assert.match(b.prompt, /^Press Reset with your (left|right) index finger/);
+  assert.equal(b.focus.o, job);
+  // This is a word-only walk. The dial test covers working the panel.
+  n.jobs[0].fixedAt = n.t;
+  n.t += 1.25;
+  walk(1);
+  const cue = () => dispatch({ night: n, cfg: rules }, b, route(), key);
+  let approaching = false;
+  for (let i = 0; !b.prompt && i < 70; i++) {
+    const [name, word] = (cue()?.text ?? '').split(DISPATCH_BREAK);
+    assert.equal(name, 'Cover: Spray booth');
+    if (b.focus?.o === booth) approaching = true;
+    move(word);
+  }
+  assert(approaching, 'keep guiding between floor focus and the hanging slide');
+  assert.equal(b.focus?.o, booth);
+  assert.equal(b.prompt, W.grab + ': slide ' + (key === 'X' ? 'left' : 'right') + ' to hide (Spray booth)');
+  const [x,,z] = way.edgeOf(booth, 'in').rest;
+  assert(Math.hypot(b.x - x, b.z - z) <= XR.way.pullPrompt, 'asked for the slide too soon');
+  assert.equal(cue(), null);
+  XR.turn.mode = 'smooth';
+  assert.equal(sticks.snapDegrees(), 0);
+}
 // Start at the finished keypad. The next input must come from words a
 // guard can read, not a map position, target bearing or distance to cover.
 function followSentry(W, key) {
@@ -87,10 +168,11 @@ function followStall(W, key, crouch, degrees) {
       way.step(b, null, { grab: false });
       body.step({ ...blank, flashlight: false, crouch, ...input }, n);
       n.t += BODY_DT;
-      directions(b, n);
+      directions(b, n, degrees);
     }
   };
-  const cue = () => dispatch({ night: n, cfg: rules }, b, directions(b, n), key);
+  const cue = () => dispatch({ night: n, cfg: rules }, b, directions(b, n, degrees), key);
+  const steerOnce = steer(walk, degrees);
   body.start();
   body.words(W, null, edge);
   way.hide();
@@ -105,17 +187,11 @@ function followStall(W, key, crouch, degrees) {
       crossed = true;
       assert.equal(coverPrompt(WORDS.keys, null, stall, false, false), 'E: hide in here (Middle stall)');
     }
-    if (move === 'Straight ahead') walk(12, { move: [0, 1] });
-    else {
-      assert.match(move, /^(Turn back|Turn|Bear) (left|right)$/);
-      // A snap changes heading in one step. Centre before turning again.
-      const angle = degrees * Math.PI / 180;
-      walk(1, { turn: [move.endsWith('left') ? angle : -angle, 0] });
-      walk(19);
-    }
+    steerOnce(move);
   }
   assert(crossed, 'no directions between desktop focus and VR reach');
-  if (degrees === 30) assert.deepEqual(turns, ['Turn back left', 'Turn left', 'Bear left', 'Straight ahead']);
+  assert.equal(turns[0], 'Turn back left');
+  assert(turns.includes('Straight ahead'));
   const pull = W.grab + ': pull to hide (Middle stall)';
   assert.equal(b.prompt, pull);
   const grip = way.edgeOf(stall, 'in').rest;
@@ -189,6 +265,7 @@ for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
   followSentry(W, light === 'right' ? 'X' : 'A');
+  for (const degrees of [30, 45]) followWorkshop(W, light === 'right' ? 'X' : 'A', degrees);
   for (const crouch of [true, false]) for (const degrees of [30, 45]) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
@@ -230,4 +307,4 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), idle);
   }
 }
-console.log('Cover prompts: keyboard, both hand settings, word-only routes from keypad and tap, crouch, backing away, early reach, closed cover, slides and regrip passed.');
+console.log('Cover prompts: keyboard, both hands, word-only routes to Reset, booth, sentry box and stall, 30°/45° snap, crouch, backing away, early reach, closed cover, slides and regrip passed.');

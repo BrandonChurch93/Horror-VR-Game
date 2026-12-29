@@ -29,6 +29,9 @@ const CONTROL = {
 // diagonal clears the Workshop bench; walking straight ahead does not.
 const compassTick = bearing => Math.round(bearing * 36 / Math.PI);
 export const arrowAngle = bearing => compassTick(bearing) * Math.PI / 36;
+// Accept the nearer of two headings plus one compass tick. The last
+// instruction at a control must allow the same turn as the route to it.
+export const snapTolerance = degrees => Math.max(30, degrees / 2 + 5) * Math.PI / 180;
 function turnFor(bearing) {
   const tick = compassTick(bearing), steps = Math.abs(tick);
   if (steps <= 3) return 'Ahead';
@@ -165,7 +168,9 @@ export function makeDirections(nav, sim, body) {
     // In the open aisle from the tap, face the stall before crossing
     // its floor marker. A late change of aim sends the guard right
     // across the door and then left again to find the pull.
-    const turnIn = exit ? .8 : job.code === 'H7' ? .22 : job.code === 'H23' ? 1.25 : .45;
+    // The slide at the booth starts off centre. Reach the opening
+    // before looking through it, or a diagonal can pass the handle.
+    const turnIn = exit ? .8 : job.code === 'H7' || job.code === 'H5' ? .22 : job.code === 'H23' ? 1.25 : .45;
     const near = Math.hypot(tx - x, tz - z) < turnIn;
     if (lane.walkable(x, z, tx, tz) || (near && body.walkable(x, z, tx, tz))) {
       // Aim through the threshold, not back at its centre as we cross.
@@ -193,8 +198,35 @@ export function makeDirections(nav, sim, body) {
     return bend && [bend[0], bend[1], true];
   }
 
+  // A snap can land on either side of the arrow. Steer shallow angles
+  // with the walking stick. At larger snap sizes allow at least half
+  // a snap plus a compass tick, so one turn can't ask for its opposite.
+  // Keep the actual bearing for the arrow. Never change player input.
+  function snapTurn(degrees, angle, distance, x, z, sin, cos) {
+    const side = angle < 0 ? 'left' : 'right';
+    if (Math.abs(angle) > snapTolerance(degrees)) {
+      const offset = Math.abs(angle) * 180 / Math.PI;
+      if (offset > 170) return 'Turn around';
+      return (offset > 135 ? 'Turn back ' : 'Turn ') + side;
+    }
+    const reach = Math.min(distance, 1.5);
+    const across = Math.abs(Math.sin(angle)) * reach;
+    // The nearest heading can still lead into a doorpost, the edge of
+    // an exhibit or a noisy prop. Check the next stretch, not a ray
+    // all the way to the far side of the room.
+    if (across <= .12 || (across < .43 && lane.walkable(x, z, x - sin * reach, z - cos * reach))) return 'Ahead';
+    const sign = Math.sign(angle);
+    const right = sign * cos, down = -sign * sin;
+    const stride = Math.min(.55, reach);
+    if (!lane.walkable(x, z, x + (right - sin) * stride / Math.SQRT2, z + (down - cos) * stride / Math.SQRT2)) {
+      if (lane.walkable(x, z, x - sin * stride, z - cos * stride)) return 'Ahead';
+      if (lane.walkable(x, z, x + right * stride, z + down * stride)) return 'Step ' + side;
+    }
+    return 'Forward ' + side;
+  }
+
   let lastNode, lastJob, exit, aim, lastX, lastZ;
-  return (b, night) => {
+  return (b, night, snapDegrees = 0) => {
     // A locker itself isn't walkable. Give the first turn out of cover.
     const hide = body.hides[b.hidden];
     const x = hide?.ex ?? b.x, z = hide?.ez ?? b.z;
@@ -242,7 +274,9 @@ export function makeDirections(nav, sim, body) {
     const dx = aim[0] - x, dz = aim[1] - z;
     const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
     const angle = Math.atan2(dx * cos - dz * sin, -dx * sin - dz * cos);
-    const turn = turnFor(angle);
+    const turn = snapDegrees > 0
+      ? snapTurn(snapDegrees, angle, Math.hypot(dx, dz), x, z, sin, cos)
+      : turnFor(angle);
     if (cover) {
       // No amber route, door, tablet arrow or extra alarm. Only the quiet
       // notice can use this turn. Name the side on an oblique turn back.
@@ -250,10 +284,10 @@ export function makeDirections(nav, sim, body) {
       let hint = turn === 'Behind you' && Math.abs(compassTick(angle)) < 34 ? 'Turn back ' + side : turnText(turn);
       // The clear crossing to the stall also works with 45° snap turns.
       // Accept the closest heading instead of alternating left and right.
-      if (cover.code === 'H23' && !aim[2] && Math.abs(angle) <= Math.PI / 8) hint = 'Straight ahead';
+      if (!snapDegrees && cover.code === 'H23' && !aim[2] && Math.abs(angle) <= Math.PI / 8) hint = 'Straight ahead';
       // There's no arrow to show a shallow diagonal here. At the keypad,
       // north looks right but runs into a suit of armour before the bend.
-      if (turn === 'Ahead' && aim[2]) {
+      if (!snapDegrees && turn === 'Ahead' && aim[2]) {
         const ahead = Math.min(2.5, Math.hypot(dx, dz));
         if (!body.walkable(x, z, x - sin * ahead, z - cos * ahead)) hint = 'Step ' + side;
       }

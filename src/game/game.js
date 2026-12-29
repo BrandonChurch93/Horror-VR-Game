@@ -115,7 +115,7 @@ export async function makeGame(o) {
     if (phase !== 'title' || (retry && (brain || !nightNo))) return;
     if (!retry) { nightNo++; knownJobs = []; }
     session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain, retryJobs: knownJobs });
-    route = directions(body.state, session.night);
+    route = directions(body.state, session.night, filler.snapDegrees?.());
     remind = reminder(body.state, session.night, route);
     signs.show(route);
     const tree = nav.hides.findIndex(h => h.code === 'H15');
@@ -224,7 +224,7 @@ export async function makeGame(o) {
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
       creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
       const b = body.state;
-      route = directions(b, session.night);
+      route = directions(b, session.night, filler.snapDegrees?.());
       remind = reminder(b, session.night, route, warning?.resume);
       signs.show(route);
       tablet.step({ on: b.tablet, cam: b.cam, session, route, key: tabletKey() });
