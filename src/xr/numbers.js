@@ -517,6 +517,7 @@ export const XR = {
         // to look up at it without losing the line on either side wall.
         H1: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
         H4: { offset: 0.025, turn: [26, 54], peekSlope: 0.86 },
+        H12: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H13: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H14: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
         H16: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
@@ -532,6 +533,7 @@ export const XR = {
       // Bring the controller name back in before it leaves the far eye.
       H20: 14, 'H20 shut': 14, H3: 14, 'H3 shut': 14,
       H4: 14, 'H4 shut': 14, H2: 14, 'H2 shut': 14, H1: 14, 'H1 shut': 14,
+      H12: 14, 'H12 shut': 14,
       H13: 14, 'H13 shut': 14, H14: 14, 'H14 shut': 14, H16: 14 },   // degrees before re-anchoring the prompt
                        // (R614) 'corridor#6': a light switch by its room and its place in the map's list (data/map.json, switches[6]: the Service corridor's, x 31.0, y 12.8). Its line lost letters at the eye's edge at 33.1 degrees of turn (the lead's visit, steps 4,568 and 4,569)
                        // (R648, the lead, Dec 23; a trial) 'H21 shut': a hiding spot while it is shut, by its code and the word shut (index.js): the Cloakroom rail with nothing on it, looked at from outside, the hand empty, no timed line, the line shown the body's own. Its line ran past the edge of both eyes at 30 degrees of turn (the lead's replay, step 579). The open rail and every other shut spot keep prompt.turnAway. Off: take 'H21 shut' out
@@ -544,11 +546,13 @@ export const XR = {
     // R697: include the open gallery curtain on entry. Leave the exit and the grip alone.
     ends: { J1: true, J2: true, J3: true, J5: true, J6: true, J7: true, J8: true, J9: true, J10: true,
       J11: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true, H2: true, 'H2 shut': true,
+      H12: true, 'H12 shut': true,
       H1: true, 'H1 shut': true, H13: true, 'H13 shut': true, H14: true, 'H14 shut': true },
     // One line below the opening. Gap in metres beyond the soft edge; heights
     // per metre to the wall. Leave the opening clear even in the safety fade.
     sill: {
       H1: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
+      H12: { gap: 0.01, aspect: 12, height: 0.069, least: 0.04, inside: 0.965, holdEnd: true },
       H13: { gap: 0.045, aspect: 12, height: 0.069, least: 0.04, inside: 0.965, holdEnd: true },
       H14: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
       H16: { gap: 0.0025, aspect: 12, height: 0.075, least: 0.044, inside: 0.992 },

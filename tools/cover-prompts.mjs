@@ -18,6 +18,7 @@ const source = makeSource({ input: makeInput(), way }), edge = atEdgeOf(source);
 const sentry = body.hides.find(h => h.code === 'H11'), curtain = body.hides.find(h => h.code === 'H19');
 const tree = body.hides.find(h => h.code === 'H15');
 const keeper = body.hides.find(h => h.code === 'H16');
+const tent = body.hides.find(h => h.code === 'H12');
 const night = sim.openNight(structuredClone(rules), null, 1912, { tell: true, wish: false });
 function turnAtExit(W, edge) {
   body.start();
@@ -36,10 +37,16 @@ function turnAtExit(W, edge) {
   assert(body.put(curtain.ex, curtain.ez, curtain.ex, curtain.ez - 1));
   body.step(blank, night);
   assert.equal(body.state.prompt, curtain.name + ': ' + curtain.shut);
+  assert.equal(night.hideOpen[tent.i], 0);
+  assert(body.put(tent.ex, tent.ez, tent.x, tent.z));
+  body.step(blank, night);
+  assert.equal(body.state.prompt, 'Campaign tent: laced shut');
 }
 turnAtExit(WORDS.keys, null);
 assert.equal(coverPrompt(WORDS.keys, null, sentry, false, false), 'E: hide in here (Sentry box)');
 assert.equal(coverPrompt(WORDS.keys, null, sentry, true, false), 'E: get out');
+assert.equal(coverPrompt(WORDS.keys, null, tent, false, false), 'E: hide in here (Campaign tent)');
+assert.equal(coverPrompt(WORDS.keys, null, tent, true, false), 'E: get out');
 for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
@@ -47,6 +54,8 @@ for (const light of ['left', 'right']) {
   assert.equal(coverPrompt(W, edge, tree, true, false), W.grab + ': slide ' + hand + ' to get out');
   assert.equal(coverPrompt(W, edge, keeper, false, false), W.grab + ': pull to hide (Inside the wolf diorama)');
   assert.equal(coverPrompt(W, edge, keeper, true, false), W.grab + ': push to get out');
+  assert.equal(coverPrompt(W, edge, tent, false, false), W.grab + ': slide ' + hand + ' to hide (Campaign tent)');
+  assert.equal(coverPrompt(W, edge, tent, true, false), W.grab + ': slide ' + hand + ' to get out');
   for (const inside of [false, true]) {
     const b = inside ? { phase: 'hidden', hidden: sentry.i } : { phase: 'free', focus: { kind: 'hide', o: sentry, open: true } };
     const bar = way.edgeOf(sentry, inside ? 'out' : 'in').rest;

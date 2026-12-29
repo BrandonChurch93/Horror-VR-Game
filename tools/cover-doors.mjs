@@ -20,18 +20,18 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H13', 0], ['H14', 286], ['H16', 16], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H12', 4], ['H13', 0], ['H14', 286], ['H16', 16], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5', boiler = code === 'H7', alcove = code === 'H19';
-  const scaffold = code === 'H13', sheets = code === 'H4';
-  const slide = sheets || booth || boiler || alcove || scaffold, riser = code === 'H10';
+  const scaffold = code === 'H13', sheets = code === 'H4', tent = code === 'H12';
+  const slide = sheets || booth || boiler || alcove || scaffold || tent, riser = code === 'H10';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
   const staff = code === 'H6', crate = code === 'H1', court = code === 'H14';
   const lid = code === 'H17', keeper = code === 'H16';
   const west = code === 'H20', east = code === 'H3', lockable = west || east;
   const panelHeight = lockable || court ? .52 : 1.13, facing = Math.sign(h.ex-h.x);
-  const shell = scene.getObjectByName(h.room + (court ? '_boards' : scaffold ? '_cloth' : sheets ? '_plaster' : slide || riser || staff || lid || code === 'H22' ? '_metal' : '_wood'));
+  const shell = scene.getObjectByName(h.room + (court ? '_boards' : scaffold ? '_cloth' : sheets || tent ? '_plaster' : slide || riser || staff || lid || code === 'H22' ? '_metal' : '_wood'));
   const count = shell.geometry.index.count, input = scaffold || court ? shell : shell.geometry;
   const door = buildCoverDoor(group, input, h);
   assert.equal(count - shell.geometry.index.count, 3 * removed);
@@ -42,10 +42,10 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   function blocked(y, x = 0, z = 1, dx = scaffold ? .14 : .032, dy = 0, lean = 0) {
     room.updateMatrixWorld(true);
     shell.updateWorldMatrix(true, false);
-    const across = lockable || scaffold || keeper;
+    const across = lockable || scaffold || keeper || tent;
     const origin = across ? new Vector3(h.x+facing*lean, y, h.z+dx) : new Vector3(h.x+dx, y, h.z+out*lean);
     const direction = across ? new Vector3(facing*z, dy, x) : new Vector3(x, dy, out*z);
-    const ray = new Raycaster(origin, direction.normalize(), 0, keeper ? 2.6 : court ? 1.9 : boiler || scaffold ? 1.85 : booth ? 1.35 : 1.1);
+    const ray = new Raycaster(origin, direction.normalize(), 0, keeper ? 2.6 : tent ? 2.5 : court ? 1.9 : boiler || scaffold ? 1.85 : booth ? 1.35 : 1.1);
     const meshes = [shell];
     // Include the fixed steel and deck, not just the two cloth skins.
     if (scaffold) scene.traverseVisible(m => { if (m.isMesh && m !== shell) meshes.push(m); });
@@ -81,6 +81,33 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
           }
         }
       }
+    }
+    door.show(null);
+  } else if (tent) {
+    const grip = way.edgeOf(h,'in').rest, laces = group.getObjectByName('Campaign tent · crossed laces');
+    assert.deepEqual(grip, [13,1.05,28]);
+    assert(blocked(h.eye) && blocked(2.08) && !laces.visible, 'canvas or gable missing');
+    door.block(true);
+    const b = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
+    way.step(b, { left:{ grip } }, { grab:true, closed:true, at:grip });
+    way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
+    assert(!way.state().drawn.open && !way.state().drawn.d && door.state().locked && laces.visible);
+    door.show({phase:'entering', hidden:h.i},1);
+    assert(!door.state().opening && blocked(h.eye), 'laced flap opened');
+    way.hide();
+    door.block(false);
+    door.show(null);
+    assert(!door.state().locked && !laces.visible, 'still laced after reset');
+    for (const light of ['left','right']) for (const eye of [-.032,.032]) {
+      door.show(hidden,1,false,light);
+      assert.equal(door.state().peeking,1);
+      // Both ends of the Statue's pass, and the Listener down at the seam.
+      for (const [x,z] of [[9.55,30.09],[9.42,29.92],[10.32,28.38],[10.72,27.41],[9.95,28]]) {
+        for (const y of [.76,1.62,2.85,3])
+          assert(!blocked(h.eye,z-h.z-eye,h.x-x,eye,y-h.eye), 'canvas across the patrol: '+[x,y,z,eye,light]);
+      }
+      assert(blocked(.21,.28,1,eye) && blocked(h.eye,0,-1,eye) && blocked(h.eye,1,0,eye) &&
+        blocked(h.eye,-1,0,eye) && blocked(h.eye,0,0,eye,1), 'tent hem, walls or ridge missing');
     }
     door.show(null);
   } else if (scaffold) {
@@ -351,7 +378,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     way.hide();
     const b = inside ? { phase: 'hidden', hidden: h.i } : { phase: 'free', focus: { kind: 'hide', o: h, open: true } };
     const e = way.edgeOf(h, inside ? 'out' : 'in');
-    if (sheets || scaffold) {
+    if (sheets || scaffold || tent) {
       assert.equal(e.kind,'soft');
       assert.equal(e.need,inside ? .15 : .2);
       assert.equal(way.edgeHint(h,inside),light === 'right' ? 'left' : 'right');
@@ -430,4 +457,4 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   door.show(null);
   assert(blocked(panelHeight));
 }
-console.log('Loose crate, wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sheeted scaffold, bronze crate, wolf diorama, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');
+console.log('Loose crate, wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, campaign tent, sheeted scaffold, bronze crate, wolf diorama, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');

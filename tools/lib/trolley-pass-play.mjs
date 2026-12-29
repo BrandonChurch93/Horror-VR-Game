@@ -76,6 +76,13 @@ export function campaign(api,plan){
   eq(hash(plan.rows.slice(0,305)),'202b9922d4841cbb75283f2bbe3d031b658c3f19c91240be967ca84a82d6503a');
   return playAtDoor(api,plan,9,'H16','H12');
 }
+// Same seed and rooms after the keeper door became a hinged pull.
+// Only the old stationary squeeze is different before the keypad.
+export function tentRun(api,plan){
+  eq([plan.seed,plan.cover,plan.next,plan.third,plan.timeline[304].k],[9,'H16','H12',undefined,7261]);
+  eq(hash(plan.rows.slice(0,305)),'cd77e6708d2d05c6e5b5983076eee6a3867b54eff53404830a7c547fd4b70b1b');
+  return playAtDoor(api,plan,9,'H16','H12');
+}
 // R693. The first two doors and the entire quicker phone repair are
 // prerequisites. Never select a hide based on what the player reached.
 export function staff(api,plan){

@@ -311,19 +311,23 @@ for (const shut of [false, true]) {
   for (const [about, text] of [['H20', 'Left grip: pull to hide (Confessional)'], ['H20 shut', 'Confessional: door locked'],
     ['H3', 'Left grip: pull to hide (Wardrobe)'], ['H3 shut', 'Wardrobe: locked'],
     ['H4', 'Right grip: slide right to hide (Among the sheeted figures)'], ['H4 shut', 'Among the sheeted figures: boarded off'],
+    ['H12', 'Left grip: slide left to hide (Campaign tent)'], ['H12 shut', 'Campaign tent: laced shut'],
     ['H13', 'Left grip: slide left to hide (Sheeted scaffold)'], ['H13 shut', 'Sheeted scaffold: boarded up'],
     ['H14', 'Left grip: pull to hide (The crate the bronze came in)'], ['H14 shut', 'The crate the bronze came in: lid screwed down'],
     ['H16', 'Left grip: pull to hide (Inside the wolf diorama)'],
     ['H1', 'Left grip: pull to hide (Crate with a loose side)'], ['H1 shut', 'Crate with a loose side: nailed shut']]) {
     const scaffold = about.startsWith('H13'), keeper = about === 'H16', east = scaffold || keeper || about.startsWith('H3');
     const crate = about.split(' ')[0] === 'H1', north = crate || about.startsWith('H4'), court = about.startsWith('H14');
-    const head = keeper ? [41.167, 1.7, 14.033] : court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
-    const { w } = make(), m = w.boards.small.mesh;
+    const tent = about.startsWith('H12'), at = about.endsWith(' shut') ? null : about;
+    const head = tent ? [12.491, 1.7, 28] : keeper ? [41.167, 1.7, 14.033] : court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
+    const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === about.split(' ')[0]);
+    const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...h, z:h.y, ez:h.ey }] }), m = w.boards.small.mesh;
     const prompt = { lines: [{ text, size: .28 }] }, { width, height } = m.geometry.parameters;
     let edge = 0;
     for (let step = 0; step <= 42; step++) {
-      const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = (court ? 1+u : north ? u-1 : east ? u : -u)*Math.PI / 2, pitch = -.19 - .49 * u;
-      w.frame({ head, yaw, pitch, prompt, about, coverLine: true, lens: promptLens(eyes, pitch, false, true) });
+      const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = (court ? 1+u : north ? u-1 : east ? u : -u)*Math.PI / 2;
+      const pitch = tent ? THREE.MathUtils.degToRad(-42*u) : -.19 - .49 * u;
+      w.frame({ head, yaw, pitch, prompt, about, at, coverLine: true, lens: promptLens(eyes, pitch, false, true) });
       for (const [i, eye] of eyes.entries()) {
         eye.rotation.set(pitch, yaw, 0, 'YXZ');
         eye.position.set(i ? .032 : -.032, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...head));
@@ -339,7 +343,7 @@ for (const shut of [false, true]) {
 }
 // Follow the Lamplighter from the crate and the low Listener through
 // the scaffold's diagonal opening. Both hands must keep the prompt.
-for (const code of ['H1', 'H13', 'H14', 'H16']) {
+for (const code of ['H1', 'H12', 'H13', 'H14', 'H16']) {
   const { makeHide } = await import('../src/xr/hide.js');
   const { hand, stage } = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json')));
   const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === code);
@@ -351,7 +355,9 @@ for (const code of ['H1', 'H13', 'H14', 'H16']) {
   const inside = (p, limit) => Math.abs(p.x) <= limit && Math.abs(p.y) <= limit && Math.abs(p.z) < 1;
   const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
   const shape = XR.words.sill[code], sill = shape ? { shape, eyes: { whole } } : null;
-  const poses = code === 'H16' ? [[0,0], [9,4], [24,5], [39,6], [-18,5], [-41,2], [0,-30], [0,-38]]
+  const slide = code === 'H12' || code === 'H13';
+  const poses = code === 'H12' ? [[0,0], [-23,8], [11,5], [0,3], [42,-9], [-15,-22], [0,-40], [0,-42]]
+    : code === 'H16' ? [[0,0], [9,4], [24,5], [39,6], [-18,5], [-41,2], [0,-30], [0,-38]]
     : code === 'H14' ? [[0,0], [-37,6], [-21,8], [-14,7], [0,6], [19,4], [36,6], [0,-38]]
     : code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40],
     [21.9,-23.26], [24.2,-15.5], [22.07,.52], [25.13,.7], [32.24,.54], [38.74,.52]]
@@ -359,12 +365,12 @@ for (const code of ['H1', 'H13', 'H14', 'H16']) {
     [-23.76,6.26], [-1.82,6.58], [17.66,6.08], [60,-2], [0,-32]];
   for (const [name, sign] of [['Left', 1], ['Right', -1]]) {
     const { w } = make(), m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
-    const action = code === 'H13' ? 'slide ' + name.toLowerCase() : 'push';
+    const action = slide ? 'slide ' + name.toLowerCase() : 'push';
     const prompt = { lines: [{ text: name + ' grip: ' + action + ' to get out', size: .28 }] };
     w.aside(sign * clear.offset, clear.turn, clear.peekSlope);
     const misses = [];
     for (const [turn, tilt] of poses) {
-      const yaw = shell.look + THREE.MathUtils.degToRad(code === 'H13' ? sign * turn : turn), pitch = THREE.MathUtils.degToRad(tilt);
+      const yaw = shell.look + THREE.MathUtils.degToRad(slide ? sign * turn : turn), pitch = THREE.MathUtils.degToRad(tilt);
       for (const [i, eye] of eyes.entries()) {
         eye.rotation.set(pitch, yaw, 0, 'YXZ');
         eye.position.set(i ? .0315 : -.0315, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...head));
@@ -377,7 +383,7 @@ for (const code of ['H1', 'H13', 'H14', 'H16']) {
       const underGap = w.boards.small.wall !== 0 || corners.every(p => p[1] < head[1] - shell.under - shell.soft.under);
       // At 35 cm, the near side of the inside bar projects 18 cm
       // off centre on the 50 cm front plane. Keep the entire line clear.
-      const besideGrip = code === 'H13'
+      const besideGrip = slide
         ? Math.abs(turn) > 26 || w.boards.small.along * sign - w.where().prompt.wide / 2 >= -.15
         : turn !== 0 || w.boards.small.along * sign >= clear.offset - 1e-6;
       if (!m.visible || !w.boards.small.fits || !whole(corners, 1) || !underGap || !besideGrip) misses.push([turn, tilt]);

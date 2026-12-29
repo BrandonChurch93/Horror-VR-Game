@@ -5,14 +5,14 @@ import { slidingCover } from './sliding-cover.js';
 
 // The two stays telescope to the post on the slide side. They stop at
 // the handle so the player can look straight out between the two banks.
-function runner(root, h, inside, width, offset, halfHeight = .104) {
+function runner(root, h, inside, width, offset, halfHeight = .104, inset = .45) {
   const frame = new THREE.Group(), car = hardware(frame), rods = hardware(frame), grip = hardware(frame);
   root.add(frame);
   // Local +Z faces the way in from the outside, the sightline from
   // inside. At the scaffold these are two different headings (way.edgeOf).
   const dx = (inside ? h.lx ?? h.ex : h.ex) - h.x, dz = (inside ? h.lz ?? h.ez : h.ez) - h.z;
   const length = Math.hypot(dx, dz), fx = dx / length, fz = dz / length;
-  const reach = inside ? .35 : length - .45;
+  const reach = inside ? .35 : length - inset;
   frame.rotation.y = Math.atan2(fx, fz);
   const iron = '#233035', rim = '#85958d', brass = '#b47638', yellow = '#efac55';
   const finish = (parts, label) => {
@@ -48,10 +48,11 @@ function runner(root, h, inside, width, offset, halfHeight = .104) {
   return { frame, place, follow };
 }
 
-// H4 supplies a centre grip instead of two mirrored starting points.
-export function trackedSlide(root, h, curtain, width, crown, { shutter, braces, offset = .18, insideStay } = {}) {
+// H4 and H12 supply centre grips. The tent has a surveyed grip 50 cm
+// from the approach point rather than the usual 45 cm.
+export function trackedSlide(root, h, curtain, width, crown, { shutter, braces, offset = .18, insideStay, inset } = {}) {
   const slide = slidingCover(h, curtain.morphTargetInfluences);
-  const inside = runner(root, h, true, width, offset, insideStay), outside = runner(root, h, false, width, offset);
+  const inside = runner(root, h, true, width, offset, insideStay), outside = runner(root, h, false, width, offset, undefined, inset);
   let locked = false;
   function block(shut) {
     locked = shut;

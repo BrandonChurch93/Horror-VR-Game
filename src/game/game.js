@@ -61,6 +61,7 @@ export async function makeGame(o) {
     hall: wood,
     dock: scene.getObjectByName('dock_wood')?.geometry,
     armour: scene.getObjectByName('armour_wood')?.geometry,
+    tent: scene.getObjectByName('armour_plaster')?.geometry,
     corridor: scene.getObjectByName('corridor_wood')?.geometry,
     riser: scene.getObjectByName('corridor_metal')?.geometry,
     plant: scene.getObjectByName('plant_metal')?.geometry,
