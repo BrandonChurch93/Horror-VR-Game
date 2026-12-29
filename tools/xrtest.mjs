@@ -1220,7 +1220,7 @@ try {
   //              (R483) At J1, the Plant room's breaker, not the map's words but the night's own line for a headset, which names
   //              the hand that lifts: the one that does not hold the flashlight, as the page said it was at that prompt
   //              (`settings.light` of window.__gameXR.state()). Exactly that sentence: the map's old words do not pass there.
-  const EDGE = /^Left (grip on|trigger at) the edge(, (drawn aside|pulled open|pushed open))?: /;
+  const EDGE = /^Left (grip|trigger): (pull|push|slide left|slide right|squeeze) to (hide \(|get out$)/;
   const fixWords = fault ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')).jobs.find((j) => j.code === fault.code)?.fix ?? null : null;
   const LIFT = { right: 'Lift the lever with your left hand', left: 'Lift the lever with your right hand' };      // by the flashlight's hand
   // (R524, the lead's mail of Dec 21, 2026) At J5, the Loading dock's hoist button, the night's own line since R523, for every
@@ -1232,8 +1232,8 @@ try {
   // pass at J11.
   const RECORDER = 'Hold the recorder button until the timer ends';
   const handWords = (p) => (fault?.code === 'J1' ? LIFT[p.light] ?? null : fault?.code === 'J5' ? HOIST : fault?.code === 'J11' ? RECORDER : fixWords);
-  const how = (p) => ([WORDS.use, WORDS.hold, WORDS.grab].some((w) => p.headset.startsWith(w + ':')) ? 'a button'
-    : N.way?.on && /hiding spot/.test(p.what) && EDGE.test(p.headset) ? 'an edge'
+  const how = (p) => (N.way?.on && /hiding spot/.test(p.what) ? (EDGE.test(p.headset) ? 'an edge' : null)
+    : [WORDS.use, WORDS.hold, WORDS.grab].some((w) => p.headset.startsWith(w + ':')) ? 'a button'
     : ownHand && p.what === 'at a fault' && handWords(p) && p.headset.startsWith(`${handWords(p)} (`) && /^\(\d+\.\d s\)$/.test(p.headset.slice(handWords(p).length + 1)) ? 'by hand' : null);
   const named = prompts.filter(how).length, keyed = prompts.filter((p) => [KEYS.use, KEYS.hold, KEYS.grab].some((w) => p.headset.startsWith(w + ':'))).length;
   check('the prompts are seen in the headset', prompts.length >= 5 && same && named === prompts.length && keyed === 0, prompts.map((p) => `${p.what} (${how(p) ?? 'NO HAND OR BUTTON NAMED'}): "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),

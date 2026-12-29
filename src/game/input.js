@@ -222,7 +222,27 @@ export const AT_EDGE = (W, kind, inside, full) => {
   return does ? `${by}, ${does}` : by;
 };
 // whether a source's hand gets into and out of the hiding spot `code` at its edge: a function the source carries, or nothing
-export const atEdgeOf = (source) => (typeof source?.atEdge === 'function' ? (code) => !!source.atEdge(code) : null);
+export const atEdgeOf = (source) => {
+  if (typeof source?.atEdge !== 'function') return null;
+  const edge = code => !!source.atEdge(code);
+  if (typeof source.edgeHint === 'function') edge.hint = (spot, inside) => source.edgeHint(spot, inside);
+  return edge;
+};
+
+// In VR the grip is already in use when carrying a distraction. Do not
+// ask the guard to let it go in order to try the handle again.
+export function coverPrompt(W, edge, h, inside, full) {
+  const byHand = h && edge?.(h.code);
+  const action = byHand && edge.hint?.(h, inside);
+  if (!action) {
+    const key = byHand ? AT_EDGE(W, h.kind, inside, full) : W.use;
+    return inside ? key + ': get out' : key + ': hide in here (' + h.name + ')';
+  }
+  const key = full ? W.use : W.grab;
+  if (action === 'retry') return 'Release ' + key.toLowerCase() + '. Squeeze again on the bar.';
+  const move = action === 'take' ? 'squeeze' : action === 'left' || action === 'right' ? 'slide ' + action : action;
+  return key + ': ' + move + (inside ? ' to get out' : ' to hide (' + h.name + ')');
+}
 // which hand holds a source's flashlight: 'left' when it says so (a word, or a function that gives it), else 'right'
 export const lightOf = (source) => ((typeof source?.light === 'function' ? source.light() : source?.light) === 'left' ? 'left' : 'right');
 export const wordsOf = (source) => {

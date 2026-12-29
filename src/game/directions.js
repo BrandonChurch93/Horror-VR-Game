@@ -260,7 +260,7 @@ export function dispatch(session, b, directions, key, remind = false) {
   // Show the count (or the dawn objective) first. Interrupt the cue for
   // another alarm, a hand prompt, the tablet or a nearby hunter.
   if (!hidden && directions.cover && lastFix && fixed.length === night.jobs.length && night.t - lastFix.fixedAt >= 1.25) {
-    return { text: 'Cover: ' + directions.cover.name + DISPATCH_BREAK + directions.cover.turn };
+    return { text: 'Cover: ' + directions.cover.name + DISPATCH_BREAK + directions.cover.turn, cover: directions.cover.code };
   }
   if (!hidden && lastFix && lastFix.fixedAt >= latest.brokeAt && night.t - lastFix.fixedAt < 4) {
     const text = fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + 'Survive until 6 AM'

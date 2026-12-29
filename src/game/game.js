@@ -244,7 +244,7 @@ export async function makeGame(o) {
     const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && !promptShown;
     const notice = !quiet ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind);
     screens.prompt(promptShown);
-    screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice?.text || '', notice?.repair);
+    screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice?.text || '', notice);
     shownOffer = promptShown !== '' ? b.offer : -1;                                            // R431: what this picture offers to pick up
     screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0, b.phase !== 'free' ? body.hides[b.hidden]?.kind : undefined);
     if (phase === 'caught') {

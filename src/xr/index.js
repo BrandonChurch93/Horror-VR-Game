@@ -199,7 +199,7 @@ export function installXR(o) {
   function pageWords() {
     const t = G.screens.text();
     return { title: t.title ? [t.name, t.last, t.start, t.help, t.tip, t.retry] : null,
-      words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, black: t.black, hidden: t.hidden };
+      words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, coverCue: t.coverCue, black: t.black, hidden: t.hidden };
   }
   function boards(w) {
     let screen = null, prompt = null;
@@ -225,7 +225,7 @@ export function installXR(o) {
         lines.push({ text: alarm + ' · ' + direction, size: 0.23, bold: true, ink: '#ffce80', gap: 0.22, balance: true });
       } else if (direction) {
         lines.push({ text: alarm, size: 0.23, balance: true, gap: 0.28 });
-        lines.push({ text: direction, size: 0.24, bold: true, ink: '#ffce80', balance: true });
+        lines.push({ text: direction, size: 0.24, bold: true, ink: w.coverCue ? '#a3e5c5' : '#ffce80', balance: true });
       } else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
     }
     if (w.prompt) lines.push({ text: w.prompt, size: 0.28 });
@@ -449,9 +449,10 @@ export function installXR(o) {
       // A switch alongside a marked door can come into reach while the
       // guard reads the next turn. Keep its hint off the camera and route.
       const switchLine = ownLine && fNow?.kind === 'switch';
-      // Put the instructions above the moving plate on approach, including
-      // a blocked handle. The sarcophagus keeps its low line on the retreat.
-      const coverLine = gb.state.phase === 'free' && fNow?.kind === 'hide' &&
+      // A turn can be on screen before the hand is in reach. Use the same
+      // high position as the grip instruction, but only for the actual cue:
+      // a repair count or hunter warning can be showing on the same route.
+      const coverLine = !!w.coverCue || gb.state.phase === 'free' && fNow?.kind === 'hide' &&
         (fNow.o.kind === 'shut' || fNow.o.kind === 'soft') && aboutNow !== 'H17' &&
         !way.absent(fNow.o, !!fNow.open) && way.atEdge(fNow.o.code) &&
         !w.said && !!w.prompt && w.prompt === gb.state.prompt;

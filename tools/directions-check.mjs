@@ -36,7 +36,7 @@ for (const [key, value] of [['tablet', true], ['phase', 'entering'], ['phase', '
 }
 // The exit prompt stays available; the notice must not send the player
 // out of cover, reopen the tablet, repeat a repair, or outlive the alert.
-const covered = { ...body, phase: 'hidden', prompt: 'Left grip on the edge, pushed open: get out' };
+const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out' };
 for (const key of ['X', 'A', 'Tab']) {
   const alarm = () => dispatch(session, covered, route(), key)?.text;
   assert.equal(alarm(), 'Burst pipe in Storage   ·   ' + key + ': tablet');
@@ -102,13 +102,17 @@ assert.equal(route().bearing, undefined);
   ]) {
     const b = { ...start }, n = after(repair);
     const d = () => directions(b, n);
-    const say = key => dispatch({ ...session, night: n }, b, d(), key)?.text ?? '';
+    const cue = key => dispatch({ ...session, night: n }, b, d(), key);
+    const say = key => cue(key)?.text ?? '';
     const spot = floor.hides.find(h => h.code === destination);
     assert.match(say('X'), /1 of 3 fixed/);
+    assert.equal(cue('X').cover, undefined);
     n.t += 1.25;
     const r = d();
     assert.equal(r.cover.code, destination);
     assert.equal(r.cover.turn, turn);
+    assert.equal(cue('X').cover, destination);
+    assert.equal(cue('X').repair, undefined);
     for (const field of ['door', 'bearing', 'code', 'next']) assert.equal(r[field], undefined);
     for (const key of ['Tab', 'X', 'A']) assert.equal(say(key), 'Cover: ' + spot.name + '   ·   ' + turn);
     b.tablet = true;

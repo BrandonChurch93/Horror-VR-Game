@@ -1,5 +1,5 @@
 import { BODY_DT, RULES_DT, BODY_PER_RULE } from '../core/time.js';
-import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, AT_EDGE, fixWords } from './input.js';
+import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, coverPrompt, fixWords } from './input.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
 // and four times a second tells the rules what it did (human(), the argument of the night's tick).
@@ -137,7 +137,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   // none. It is the very thing the pick-up line names, written where the line is made, so the words and the number cannot part.
   function promptFor(night) {
     const f = s.focus; s.offer = -1;
-    if (s.phase === 'hidden') { const h = hides[s.hidden]; return `${h && atEdge?.(h.code) ? AT_EDGE(W, h.kind, true, s.holding >= 0) : W.use}: get out`; }
+    if (s.phase === 'hidden') return coverPrompt(W, atEdge, hides[s.hidden], true, s.holding >= 0);
     if (s.phase !== 'free') return '';
     if (f?.kind === 'job') {
       // R301: a fault the source's hand fixes itself has the map's own fix words and the seconds left, and names no button
@@ -156,7 +156,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       if (keeping && held === f.i && W.keep) return `${W.keep}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
       return `${W.hold}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
     }
-    if (f?.kind === 'hide') return f.open ? `${atEdge?.(f.o.code) ? AT_EDGE(W, f.o.kind, false, s.holding >= 0) : W.use}: hide in here (${f.o.name})` : `${f.o.name}: ${f.o.shut}`;
+    if (f?.kind === 'hide') return f.open ? coverPrompt(W, atEdge, f.o, false, s.holding >= 0) : `${f.o.name}: ${f.o.shut}`;
     if (f?.kind === 'switch') {
       const r = night.R[f.o.room];
       // R451 (lead 931 and 953): a switch still set to on while the breaker is out says so, with the press that sets it off

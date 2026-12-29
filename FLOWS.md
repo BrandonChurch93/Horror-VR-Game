@@ -34,8 +34,10 @@
 ## Find cover on the run
 - Start: default Night 1. Clear the Armour hall keypad and lower the tablet. On a separate visit, face the campaign tent before reaching its flap.
 - Steps: turn from the keys, move around the suits of armour and run to the sentry box. At the last repair, turn back from the tap and head to the middle stall. Test the grip in VR and E on desktop.
+- In VR: close your hand before reaching the sentry box handle. The cue above the handle should change from a turn to a pull, then ask you to release the grip. Open your hand on the bar, grip again and pull. Once inside, let go and use a fresh grip to push out. When carrying an object, use the trigger instead of dropping it.
 - Expect: the guard sees which way to turn for nearby open cover once the repair is clear. The prompt yields to alarms, hands, the tablet and danger. It does not move the guard, reveal a hunter or promise safety. With the torch off, a green HIDE sign with downward arrows marks a usable entrance. The boarded tent has a cross and CLOSED instead. Walls and exhibits obscure the signs. Neither the outside sign nor a direction to get back in blocks the view from hiding.
 - Retry: the same night keeps the same open entrances. A new night follows that night's boards, including missing cloth or coats, rather than the last night's signs.
+- Run `node tools/cover-prompts.mjs` for entry, exit and an early squeeze with each hand setting. Run `node tools/directions-check.mjs` for the retreat from both repairs.
 
 ## Play the default night
 - Start: reload without a seed override (1912). Choose Enter VR and pull a trigger. Keep the flashlight in your right hand. The [example route](README.md#the-default-night) includes the clock readings.

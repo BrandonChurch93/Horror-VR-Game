@@ -1,0 +1,52 @@
+// node tools/cover-prompts.mjs — check the words against the actual VR
+// handle state without drawing a scene or changing the night.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Scene } from 'three';
+import { engine } from './lib/dock-throw-replay.mjs';
+import { map, rules, nav, world } from './lib/listener-walk.mjs';
+import { makeBody } from '../src/game/body.js';
+import { atEdgeOf, wordsOf, coverPrompt, WORDS } from '../src/game/input.js';
+import { makeSource, makeInput } from '../src/xr/input.js';
+import { XR } from '../src/xr/numbers.js';
+
+const { api: { makeWay } } = await engine();
+const free = new Uint8Array(readFileSync('data/free.u8'));
+const body = makeBody({ nav, map, rules, sight: world.sight, free });
+const way = makeWay({ game: { body, live: rules }, scene: new Scene(), lookOut: () => 0 });
+const source = makeSource({ input: makeInput(), way }), edge = atEdgeOf(source);
+const sentry = body.hides.find(h => h.code === 'H11'), curtain = body.hides.find(h => h.code === 'H19');
+assert.equal(coverPrompt(WORDS.keys, null, sentry, false, false), 'E: hide in here (Sentry box)');
+assert.equal(coverPrompt(WORDS.keys, null, sentry, true, false), 'E: get out');
+for (const light of ['left', 'right']) {
+  XR.hands.light = light;
+  const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
+  for (const inside of [false, true]) {
+    const b = inside ? { phase: 'hidden', hidden: sentry.i } : { phase: 'free', focus: { kind: 'hide', o: sentry, open: true } };
+    const bar = way.edgeOf(sentry, inside ? 'out' : 'in').rest;
+    const high = [bar[0], bar[1] + 0.6, bar[2]];
+    const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
+    const text = full => coverPrompt(W, edge, sentry, inside, full);
+    assert(coverPrompt(W, edge, curtain, inside, false).includes('slide ' + hand));
+    way.hide();
+    move(high, false);
+    const idle = text(false);
+    assert.equal(idle, W.grab + (inside ? ': push to get out' : ': pull to hide (Sentry box)'));
+    move(high, true, true);
+    assert.equal(text(false), idle);
+    move(bar, true);
+    assert(!way.holds());
+    for (const full of [false, true]) {
+      const button = hand + (full ? ' trigger' : ' grip');
+      assert.equal(text(full), 'Release ' + button + '. Squeeze again on the bar.');
+      assert(!coverPrompt(W, edge, curtain, inside, full).includes('Release'));
+      assert(!coverPrompt(W, edge, sentry, !inside, full).includes('Release'));
+    }
+    move(bar, false);
+    assert.equal(text(false), idle);
+    move(bar, true, true);
+    assert(way.holds());
+    assert.equal(text(false), idle);
+  }
+}
+console.log('Cover prompts: keyboard, both hand settings, slide directions, missed squeeze and fresh grip in and out passed.');

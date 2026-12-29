@@ -350,10 +350,24 @@ export function makeWay({ scene, game, lookOut, opening }) {
   function frame(a) { draw(a); coat(bar.visible && shown.code === COAT && shown.open && shown.way ? shown.way[2] * shown.d : 0); }
   function hide() { group.visible = false; cur = null; near = false; coat(0); }
 
-  // The words at a hiding spot are the night's (R333, src/game/input.js AT_EDGE): the source says `atEdge(code)`, and the
-  // night's prompt then names the hand at the edge and what it does there by the kind of spot. Every spot is such a one
-  // while the hand's way in is on (`way.on`); with it off the trigger gets in as before, and the night's word is its `use`.
+  // coverPrompt asks for a gesture only where the hand actually operates
+  // an edge. With hand entry off, the trigger is enough.
   const atEdge = (code) => !!W.on && gb.hides.some((h) => h.code === code);
+
+  // The eyes can find a different entrance on the same step as a squeeze.
+  // Do not let a miss at the previous handle follow the guard to this one.
+  function edgeHint(h, inside) {
+    const mode = inside ? 'out' : 'in';
+    const c = cur?.code === h.code && cur.mode === mode ? cur : null;
+    if (c?.open && was && near && !c.held && !c.spent) return 'retry';
+    if (h.kind === 'shut') return inside ? 'push' : 'pull';
+    if (h.kind !== 'soft') return 'take';
+    // Read the actual slide. A prop can dictate a particular starting
+    // edge regardless of which hand is free; the inside faces out.
+    const { way, out2 } = c ?? edgeOf(h, mode);
+    const side = way[2] * out2[0] - way[0] * out2[1];
+    return (inside ? -side : side) > 0 ? 'left' : 'right';
+  }
 
   // for the check: the edge in play (or the one drawn), where its handle is now, and what was last done
   const tell = (c) => (c ? { code: c.code, mode: c.mode, kind: c.kind, open: c.open, given: !!c.given, upright: !!c.upright, rest: [...c.rest], way: c.way ? [...c.way] : null, need: c.need, d: c.d, handle: at(c), held: c.held, spent: c.spent } : null);
@@ -366,5 +380,5 @@ export function makeWay({ scene, game, lookOut, opening }) {
     covers: Object.fromEntries(gb.hides.filter((h) => h.cover != null).map((h) => [h.code, { cover: h.cover, goneWhenShut: h.coverGoneWhenShut === true }])),
     panel: panel.visible ? { at: panel.position.toArray(), turn: (panel.rotation.y * 180) / Math.PI, wide: panel.scale.x } : null,
     bar: bar.visible ? bar.position.toArray() : null, inner: inner.visible ? inner.position.toArray() : null });
-  return { claims, step, holds, frame, hide, atEdge, edgeOf, grips, absent, state, group };
+  return { claims, step, holds, frame, hide, atEdge, edgeHint, edgeOf, grips, absent, state, group };
 }

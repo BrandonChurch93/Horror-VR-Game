@@ -263,7 +263,7 @@ try {
       if (!isOpen) {
         // shut for the night: the board says so, and the trigger takes nobody in
         const [q, inNow, toldSince] = await xr(async ([per, back, from, edge]) => { const X = window.__gameXR; await window.__t.press('left', 'trigger'); if (edge) await window.__fx.hide(); X.hold(true, per); const q = await X.after(per); X.hold(true, back); return [q, window.__game.night().player.hidden, window.__heard.slice(from)]; }, [30, PER, from, !!N_XR.way?.on]);
-        const good = q.game.phase === 'free' && inNow === null && said.startsWith(`${h.name}:`) && !said.includes('hide in here') && !toldSince.some((e) => e.what === 'in hiding');
+        const good = q.game.phase === 'free' && inNow === null && said.startsWith(`${h.name}:`) && !/to hide|hide in here/.test(said) && !toldSince.some((e) => e.what === 'in hiding');
         done.shut.push({ code: h.code, name: h.name, night: nightNo, ok: good, board: said, phase: q.game.phase, out: hand.out, ...(away ? { away, near: hand.st.hands.near ?? null, handFar: hand.far } : {}) });
         rec.tried.push(h.code); tell(`night ${nightNo}: ${h.code} shut, tried: ${good ? 'as it should be' : 'NOT as it should be'}`);
         continue;
@@ -290,7 +290,8 @@ try {
         lightUnder: (out2.counts.lightUnder ?? 0) - (c0.lightUnder ?? 0), beamUnder: (out2.counts.beamUnder ?? 0) - (c0.beamUnder ?? 0),
         out: out2.body.eye, outRig: out2.rig.y, changed: (out2.counts.lifts ?? 0) - (c0.lifts ?? 0), changedSeen: (out2.counts.liftsSeen ?? 0) - (c0.liftsSeen ?? 0), posture: (MAP_HIDES.find((q) => q.code === h.code) ?? nav.hides.find((q) => q.code === h.code)).posture };
       const good = inside.game.phase === 'hidden' && tellIn?.spot === h.code && rulesIn === h.code && outSt.game.phase === 'free' && !!tellOut && rulesOut === null && ok(outSt.game.x, outSt.game.z)
-        && said.includes('hide in here') && said.includes(h.name) && (!N_XR.way?.on || (trigAt === 'free' && wentIn.did && wentOut.did));
+        && said.includes(N_XR.way?.on ? 'to hide' : 'hide in here') && said.includes(h.name) && saidIn.includes('get out')
+        && (!N_XR.way?.on || (trigAt === 'free' && wentIn.did && wentOut.did));
       const was = done.hide.findIndex((q) => q.code === h.code); if (was >= 0) done.hide.splice(was, 1);
       done.hide.push({ code: h.code, name: h.name, night: nightNo, ok: good, byEdge: !!N_XR.way?.on, trigAt, wentIn, wentOut, board: said, boardInside: saidIn, in: inside.game.phase, told: tellIn?.spot ?? null, rules: rulesIn, outPhase: outSt.game.phase, toldOut: !!tellOut, out: hand.out, far: hand.far, nth: hand.nth, bodyFar: hand.bodyFar, stood: [r(s.game.x), r(s.game.z)], eye });
       rec.in.push(h.code); tell(`night ${nightNo}: ${h.code} in and out: ${good ? 'yes' : 'NO'}; the eye in there ${r(eye.in, 4)} m (the spot's ${eye.spot}), with the head 0.1 m higher ${r(eye.up, 4)} m (darkness ${r(eye.upDark, 2)}), the hands ${r(eye.left ?? NaN, 3)} and ${r(eye.right ?? NaN, 3)} m over the floor (their lowest points ${r(eye.low?.left ?? NaN, 3)} and ${r(eye.low?.right ?? NaN, 3)} m), the rig at ${r(eye.rig, 4)} m, out again ${r(eye.out, 4)} m`);
