@@ -228,6 +228,22 @@ function drawSill(board, text, aspect) {
   return 1;
 }
 
+// Top of a lens, expressed as the slope from the head in world space.
+// A hunter warning has a name above the instruction: allow for whichever
+// eye has less headroom, even if the two projections are asymmetric.
+function topAngle(camera) {
+  const m = camera.projectionMatrix.elements;
+  return Math.atan((1 + m[9]) / m[5]);
+}
+export function promptLens(cameras, pitch, hunter, cover) {
+  if (!cameras[0]) return null;
+  let angle = topAngle(cameras[0]);
+  if (hunter && cameras[1]) angle = Math.min(angle, topAngle(cameras[1]));
+  const inset = hunter ? XR.words.hunter.inset : cover ? XR.words.coverInset : 0;
+  const top = pitch + angle - THREE.MathUtils.degToRad(inset);
+  return top < 1.5 ? Math.tan(top) : null;
+}
+
 export function makeWords({ scene }) {
   const W = XR.words;
   const title = { ...W.screen, scale: W.titleScale };
@@ -244,6 +260,7 @@ export function makeWords({ scene }) {
   // (R647) the prompt's own numbers with the height of words.lifted
   const LIFT = { ...W.prompt, up: W.lifted ?? W.prompt.up };
   const COVER = { ...W.prompt, up: 0.285, turnAway: 22, walkAway: 0.25 };
+  const HUNTER = { ...W.prompt, ...W.hunter };
   // a larger board for a long text (the probe's result, probe.js): made the first time it is asked for, so that a game
   // that never shows one has nothing of it in the scene
   let wide = null;
@@ -496,7 +513,7 @@ export function makeWords({ scene }) {
     return { p, q, yaw: board.yaw, base: board.at, drop, corners };
   }
 
-  // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
+  // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines, hunter? } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
   function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, deskView = null, pitch = 0, sill = null, coverLine = false }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
@@ -525,9 +542,14 @@ export function makeWords({ scene }) {
     }
     else {
       if (small.spot >= 0) small.placed = false;
-      const pn = coverLine ? COVER : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
-      if ((small.up ?? W.prompt.up) !== pn.up) { small.up = pn.up; small.placed = false; }
-      keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
+      // A warning and a normal hand prompt share a rest height, not an
+      // anchor: a lowered warning must not pull the next prompt down.
+      const pn = prompt?.hunter ? HUNTER : coverLine ? COVER : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
+      if (small.layout !== pn) { small.layout = pn; small.placed = false; }
+      if (pn === HUNTER) {
+        keep(small, pn, head, yaw, pn.turnAway, 0, lens, true);
+        if (lens === null) small.mesh.position.y = small.rest;
+      } else keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
         pn === W.prompt ? null : lens, coverLine || !!W.ends?.[about]);
     }
     if (!hadPrompt) shelf = null;

@@ -20,7 +20,7 @@ const pen = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (s) => ({ widt
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => pen }) };
 
 const THREE = await import('three');
-const { makeWords } = await import(path.join(ROOT, 'src/xr/words.js'));
+const { makeWords, promptLens } = await import(path.join(ROOT, 'src/xr/words.js'));
 
 const NAME = 'xr words prompt', SCREEN = 'xr words screen';
 const taken = (scene) => { const seen = []; scene.traverseVisible((o) => { if (o.isMesh) seen.push(o.name); }); return seen; };
@@ -96,13 +96,48 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const all = fs.readdirSync(path.join(ROOT, 'src/xr')).filter((f) => f.endsWith('.js')).map((f) => [f, fs.readFileSync(path.join(ROOT, 'src/xr', f), 'utf8')]);
   const count = (s, t) => s.split(t).length - 1;
   const frames = all.map(([f, s]) => [f, count(s, 'G.frame(')]).filter(([, n]) => n);
-  const call = 'words.offCamera(() => G.frame(clock.alpha))';
+  const call = 'words.offCamera(() => G.frame(clock.alpha, body.state.look))';
   say(frames.length === 1 && frames[0][0] === 'index.js' && frames[0][1] === 1 && count(idx, call) === 1, 'the only call of the game\'s frame in src/xr/ is inside the cover', `${JSON.stringify(frames)}, the covered call ${count(idx, call)} time(s)`);
   const a = idx.indexOf(call), b = idx.indexOf('words.frame({', a), c = idx.indexOf('renderer.render(scene, camera)', a), d = idx.indexOf('hands.frame(wish, true', a);
   say(a > 0 && a < d && d < b && b < c, 'in a picture the cover ends before the hands, before words.frame() and before the eyes are drawn', `at characters ${a} < ${d} < ${b} < ${c}`);
   const body = wj.slice(wj.indexOf('function offCamera(run) {'), wj.indexOf('function hide()'));
   say(count(wj, 'function offCamera(run) {') === 1 && /try \{ return run\(\); \} finally \{ small\.mesh\.visible = was; \}/.test(body) && !/big|wide|state|getObjectByName|traverse|layers|position|key/.test(body.replace(/^\s*\/\/.*$/gm, '')), 'the cover is a try and a finally on the one switch of the one board, found by no name', `${body.split('\n').filter((l) => l.trim() && !l.trim().startsWith('//')).length} lines of code`);
-  say(count(idx, 'getObjectByName') === 0 && count(wj, 'getObjectByName') === 0, 'no board is looked up by its name', `getObjectByName in index.js ${count(idx, 'getObjectByName')}, in words.js ${count(wj, 'getObjectByName')}`);
+  // The separate sarcophagus lid helper looks up metal, not a board.
+  const draw = idx.slice(idx.indexOf('function frame(dt)'), idx.indexOf('function doors()'));
+  say(draw.includes(call) && !draw.includes('getObjectByName') && !wj.includes('getObjectByName'), 'no board is looked up by its name', `getObjectByName in frame ${count(draw, 'getObjectByName')}, in words.js ${count(wj, 'getObjectByName')}`);
+}
+// On the way past the Lobby map, both eyes must see the whole warning,
+// including the name. The right lens in this check has less headroom.
+{
+  const { w } = make();
+  const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
+  const lines = [{ text: 'The Listener hears footsteps' }, { text: 'Stop. Let it pass.' }];
+  const glance = (x, pitch, hunter) => {
+    const head = [x, 1.62, 34.067], yaw = Math.PI;
+    w.frame({ screen: null, prompt: { lines, hunter }, head, yaw, pitch, lens: promptLens(eyes, pitch, hunter, false) });
+    const m = w.boards.small.mesh;
+    const edges = [];
+    for (const [i, eye] of eyes.entries()) {
+      eye.position.set(x + (i ? -0.032 : 0.032), head[1], head[2]);
+      eye.rotation.set(pitch, yaw, 0, 'YXZ');
+      eye.updateMatrixWorld();
+      for (const u of [-0.5, 0.5]) for (const v of [-0.5, 0.5]) {
+        const p = m.localToWorld(new THREE.Vector3(u * m.geometry.parameters.width, v * m.geometry.parameters.height, 0)).project(eye);
+        edges.push(Math.abs(p.x), Math.abs(p.y));
+      }
+    }
+    return Math.max(...edges);
+  };
+  glance(34.9, -0.81, true);
+  const brush = glance(34.55, -1.1, true), clear = glance(34.2, -1.06, true);
+  say(brush < 0.9 && clear < 0.9, 'both lenses keep a margin as the guard looks down and sidesteps', [brush, clear].join(', '));
+  const lowered = w.where().prompt.y;
+  glance(34.2, 0, true);
+  const upright = w.where().prompt.y;
+  glance(34.2, -1.06, true);
+  glance(34.2, -1.06, false);
+  const ordinary = w.where().prompt.y;
+  say(lowered < upright && ordinary === upright, 'looking up and switching back to a hand prompt both restore the resting height', [lowered, upright, ordinary].join(', '));
 }
 const failed = lines.filter((l) => !l.pass).length;
 out.failed = failed;

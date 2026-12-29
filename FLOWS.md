@@ -54,7 +54,8 @@
 - Start: walk from Security into the Lobby. Pass the round settee toward the Restrooms. Find the brass GUIDES sign by the cloakroom and look down at the map sticking out from the shelves.
 - Walk across the map edge with the Listener close enough to hear. The rack should tip onto its side and clatter once. Backing over the empty footprint later should not knock a second rack over. The fallen guides should stay on the floor.
 - Retry the same night. Look for one upright rack. Brush the map at half stick tilt or hold Z while moving on desktop. The binding should give without a clatter. Follow the tablet compass toward the tap. It should leave the stand clear even at a sprint.
-- Run `node tools/guide-rack.mjs` for the two approaches and `node tools/directions-check.mjs` for the routes.
+- In VR, look down at the map during the warning. Both the name and the instruction should stay inside both eyes. Look back up: the words should return to their usual low position and clear as the Listener approaches.
+- Run `node tools/guide-rack.mjs` for the two approaches, `node tools/directions-check.mjs` for the routes and `node tools/xrboard.mjs` for warning placement.
 
 ## Let the Listener pass
 - Start: default night, tablet lowered in Security after the first alarm. Walk from the Lobby to the Great Hall as the warning music starts.

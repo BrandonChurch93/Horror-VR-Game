@@ -456,6 +456,9 @@ export const XR = {
     closing: { up: 1.25, side: 48, top: 160, pad: 32 }, // above the doorway, clear of the lock and the sunrise
     titleScale: 1.8,   // R663: enlarge only the title face, not its distance, anchor, recenter thresholds or the closing words
     prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
+    // Both lines of a brief hunter warning must survive a glance down
+    // at a noise maker and a sidestep past it. Keep the usual low rest.
+    hunter: { inset: 7, turnAway: 16, walkAway: 0.22 },
     // R727: metres below the normal anchor, for an initially outward entry
     // at the upright sarcophagus. Require the full plane in both eyes.
     aisle: { drop: 0.27, floor: 0.3, inside: 0.99 },

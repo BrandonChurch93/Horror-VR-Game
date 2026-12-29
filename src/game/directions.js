@@ -262,12 +262,12 @@ export function makeFirstWarning(arch) {
       const turned = b.x <= HALL_RUNNER.east || Math.sin(b.yaw) > 0.8;
       const advice = turned ? ['Follow the red carpet', 'Hide in the hollow tree']
         : ['The Listener heard you', 'Run left onto the red carpet'];
-      return { text: advice.join(DISPATCH_BREAK), toTree: turned };
+      return { text: advice.join(DISPATCH_BREAK), hunter: true, toTree: turned };
     }
     const advice = current === 'heard'
       ? ['The Listener heard you', headset ? 'Center stick, then ease back' : 'Sneak back: Z + S']
       : FIRST_WARNING[current];
-    return { text: advice.join(DISPATCH_BREAK) };
+    return { text: advice.join(DISPATCH_BREAK), hunter: true };
   };
 }
 

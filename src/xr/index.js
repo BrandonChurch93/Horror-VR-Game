@@ -6,7 +6,7 @@ import { makeSession } from './session.js';
 import { makeInput, makeSource, titleControls } from './input.js';
 import { makeBody } from './body.js';
 import { makeHands } from './hands.js';
-import { makeWords } from './words.js';
+import { makeWords, promptLens } from './words.js';
 import { makeTune } from './tune.js';
 import { makeSettings } from './settings.js';
 import { makeVeil } from './veil.js';
@@ -202,7 +202,8 @@ export function installXR(o) {
     if (keys) G.screens.vrTitle(keys);
     const t = G.screens.text();
     return { title: t.title ? t : null, keys,
-      words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, coverCue: t.coverCue, byDesk: t.byDesk, black: t.black, hidden: t.hidden };
+      words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, coverCue: t.coverCue,
+      hunterCue: t.hunterCue, byDesk: t.byDesk, black: t.black, hidden: t.hidden };
   }
   function boards(w) {
     let screen = null, prompt = null;
@@ -229,7 +230,7 @@ export function installXR(o) {
       } else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
     }
     if (w.prompt) lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1 });
-    if (lines.length) prompt = { lines };
+    if (lines.length) prompt = { lines, hunter: w.hunterCue };
     return { screen, prompt };
   }
 
@@ -447,8 +448,7 @@ export function installXR(o) {
       const aboutNow = atRepair ? fixed.code : fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && ownLine ? fNow.o?.code ?? null : fNow?.kind === 'hide' && !fNow.open && ownLine && fNow.o?.code ? fNow.o.code + ' shut' : fNow?.kind === 'switch' && ownLine ? fNow.o.room + '#' + fNow.o.i : null;
       // (R627) the open hiding spot the body stands free at (the game's own focus), for words.level: whatever the hand holds and whatever line is up
       const atNow = gb.state.phase === 'free' && fNow?.kind === 'hide' && fNow.open ? fNow.o?.code ?? null : null;
-      // (R628) for words.over: the highest angle over level that the eye still sees (the head's own pitch and the top of the left eye's picture), as its tan; none when that is straight up or past it
-      const eye0 = renderer.xr.getCamera().cameras[0], topNow = eye0 ? b.head.pitch + Math.atan((1 + eye0.projectionMatrix.elements[9]) / eye0.projectionMatrix.elements[5]) : 2;
+      const cameras = renderer.xr.getCamera().cameras;
       // Dock the open fault's own line (R639). The upright sarcophagus also
       // needs this clearance on the approach (R676), only for its own entry
       // instruction. The last moving tablet still counts after a release.
@@ -463,7 +463,7 @@ export function installXR(o) {
         (fNow.o.kind === 'shut' || fNow.o.kind === 'soft') && aboutNow !== 'H17' &&
         !way.absent(fNow.o, !!fNow.open) && way.atEdge(fNow.o.code) &&
         !w.said && !!w.prompt && w.prompt === gb.state.prompt;
-      const textTop = coverLine ? topNow - XR.words.coverInset * Math.PI / 180 : topNow;
+      const lens = promptLens(cameras, b.head.pitch, w.hunterCue, coverLine);
       const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || coverLine) ? tabletDock() : null;
       words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
@@ -472,19 +472,19 @@ export function installXR(o) {
       // and looking down to work. The green confirmation stays in place.
       const atPanel = (faultLine || atRepair) && XR.words.panelLine.jobs.includes(aboutNow);
       const repairView = ((ownLine && faultLine || atRepair) && aboutNow === 'J7') || atPanel
-        ? G.tablet.group.visible ? dock : promptEyes(renderer.xr.getCamera().cameras) : null;
+        ? G.tablet.group.visible ? dock : promptEyes(cameras) : null;
       // R687: only this hiding place's own exit prompt, never a notice or a moving tablet.
       const sill = spot && XR.words.sill?.[spot.code] && gb.state.phase === 'hidden' && hide.state.on &&
         !wish.panel.on && !gb.state.tablet && !G.tablet.group.visible && !w.said &&
         w.prompt && w.prompt === gb.state.prompt && way.atEdge(spot.code)
-        ? { shape: XR.words.sill[spot.code], eyes: promptEyes(renderer.xr.getCamera().cameras) } : null;
+        ? { shape: XR.words.sill[spot.code], eyes: promptEyes(cameras) } : null;
       // R726: the free, open H17 instruction only. The moving tablet
       // keeps its own clearance even after the button has been released.
       const aisleView = aboutNow === 'H17' && !gb.state.tablet && !G.tablet.group.visible
-        ? promptEyes(renderer.xr.getCamera().cameras) : null;
-      const deskView = w.byDesk ? promptEyes(renderer.xr.getCamera().cameras) : null;
-      words.frame({ coverLine, deskView, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens: textTop < 1.5 ? Math.tan(textTop) : null });
-      const eye = renderer.xr.getCamera().cameras[0];
+        ? promptEyes(cameras) : null;
+      const deskView = w.byDesk ? promptEyes(cameras) : null;
+      words.frame({ coverLine, deskView, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens });
+      const eye = cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }
       if (sat) { n.seats++; if (black < 1) n.seatsSeen++; }

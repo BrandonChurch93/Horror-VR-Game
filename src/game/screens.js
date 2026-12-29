@@ -268,7 +268,7 @@ export function buildScreens(projectName, hideView, settings = null) {
         start: setFor ? play.textContent : startCue ?? (report ? input.next : input.start),
         retry: report ? (setFor ? retry.textContent : retryCue ?? input.retry) : '',
         help: report && input.settings ? [input.settings] : [objective, ...input.help], prompt: prompt.textContent, said: said.textContent,
-        repair: notice?.repair ?? null, coverCue: notice?.cover ?? null, byDesk,
+        repair: notice?.repair ?? null, coverCue: notice?.cover ?? null, hunterCue: !!notice?.hunter, byDesk,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
         promptAt: span(prompt), saidAt: span(said), starts: { click: up && on && flat(), key: up && on && armed && flat() && vr !== 'failed' && !helpOpen && !setOpen }, settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };
     },
