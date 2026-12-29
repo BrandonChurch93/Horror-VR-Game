@@ -71,6 +71,8 @@ export async function makeGame(o) {
     confessional: scene.getObjectByName('paintings_wood')?.geometry,
     storage: scene.getObjectByName('storage_wood')?.geometry,
     sheets: scene.getObjectByName('storage_plaster')?.geometry,
+    // The scaffold moves the room's own cloth, including its inside skin.
+    sculpture: scene.getObjectByName('sculpture_cloth'),
     workshop: scene.getObjectByName('workshop_metal')?.geometry,
   };
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, lightHand: () => lightOf(filler), firstLight: o.firstLight, portrait: o.portrait, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });

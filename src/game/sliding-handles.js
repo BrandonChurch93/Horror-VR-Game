@@ -5,9 +5,15 @@ import { slidingCover } from './sliding-cover.js';
 
 // The two stays telescope to the post on the slide side. They stop at
 // the handle so the player can look straight out between the two banks.
-function runner(root, inside, out, reach, width) {
+function runner(root, h, inside, width, offset, halfHeight = .104) {
   const frame = new THREE.Group(), car = hardware(frame), rods = hardware(frame), grip = hardware(frame);
   root.add(frame);
+  // Local +Z faces the way in from the outside, the sightline from
+  // inside. At the scaffold these are two different headings (way.edgeOf).
+  const dx = (inside ? h.lx ?? h.ex : h.ex) - h.x, dz = (inside ? h.lz ?? h.ez : h.ez) - h.z;
+  const length = Math.hypot(dx, dz), fx = dx / length, fz = dz / length;
+  const reach = inside ? .35 : length - .45;
+  frame.rotation.y = Math.atan2(fx, fz);
   const iron = '#233035', rim = '#85958d', brass = '#b47638', yellow = '#efac55';
   const finish = (parts, label) => {
     const mesh = parts.finish(root.name + ' · ' + label, { emissive: '#090c10', roughness: 0.57 });
@@ -16,59 +22,67 @@ function runner(root, inside, out, reach, width) {
     return mesh;
   };
   const label = inside ? 'inside' : 'outside';
-  for (const dy of [-0.104, 0.104]) {
+  for (const dy of [-halfHeight, halfHeight]) {
     rods.add(new THREE.CylinderGeometry(0.009, 0.009, 1, 10).rotateZ(Math.PI / 2), rim, 0.5, dy, 0.033);
     car.barrel(brass, 0, dy, 0.016, 0.017, 0.043);
     car.box(yellow, 0.023, dy, 0.033, 0.071, 0.032, 0.032);
   }
-  car.box(iron, 0.035, 0, 0.033, 0.032, 0.206, 0.033);
-  grip.barrel(iron, 0, 0, 0, 0.018, 0.208, true);
+  car.box(iron, 0.035, 0, 0.033, 0.032, halfHeight * 2 - .002, 0.033);
+  grip.barrel(iron, 0, 0, 0, 0.018, halfHeight * 2, true);
   finish(car, label + ' slide');
   const rail = finish(rods, label + ' rails'), bar = finish(grip, label + ' grip');
-  function place(x, sign, hand) {
+  function place(side, hand) {
     frame.visible = true;
-    if (hand) frame.position.set(x, hand[1], hand[2] - root.position.z);
-    else frame.position.set(x, inside ? 1.32 : 1.05, out * (inside ? 0.35 : reach));
-    frame.scale.set(sign, 1, inside ? out : -out);
-    rail.scale.x = width - sign * x;
+    const x = side * (inside ? .15 : offset);
+    if (hand) frame.position.set(hand[0] - h.x, hand[1], hand[2] - h.z);
+    else frame.position.set(fx * reach + fz * x, inside ? h.eye - .30 : 1.05, fz * reach - fx * x);
+    const sign = inside ? side : -side;
+    frame.scale.set(sign, 1, inside ? 1 : -1);
+    rail.scale.x = width - sign * (fz * frame.position.x - fx * frame.position.z);
     bar.visible = !hand;
   }
-  return { frame, place };
+  function follow(c, p) {
+    const along = fz * c.way[0] - fx * c.way[2];
+    place(inside ? along : -along, p);
+  }
+  return { frame, place, follow };
 }
 
-// The covers slide along X. Aisles can face either direction. At H4 the
-// room supplies one centre grip instead of two mirrored starting points.
-export function trackedSlide(root, h, curtain, width, crown, { shutter, offset = .18 } = {}) {
-  const out = Math.sign(h.ez - h.z), reach = Math.abs(h.ez - h.z) - .45;
+// H4 supplies a centre grip instead of two mirrored starting points.
+export function trackedSlide(root, h, curtain, width, crown, { shutter, braces, offset = .18, insideStay } = {}) {
   const slide = slidingCover(h, curtain.morphTargetInfluences);
-  const inside = runner(root, true, out, reach, width), outside = runner(root, false, out, reach, width);
+  const inside = runner(root, h, true, width, offset, insideStay), outside = runner(root, h, false, width, offset);
+  let locked = false;
   function block(shut) {
-    if (shutter) shutter.visible = shut;
-    curtain.visible = !shut;
+    locked = shut;
+    if (shutter) { shutter.visible = shut; curtain.visible = !shut; }
+    if (braces) braces.visible = shut;
+    if (shut) slide.show(null);
   }
   function show(b, elapsed, caught, light) {
-    slide.show(b, elapsed, caught);
+    slide.show(locked ? null : b, elapsed, caught);
     const here = b?.hidden === h.i && b.phase !== 'free';
     // Match way.edgeOf even before the player is close enough to see
     // the live grip. Changing flashlight hands mirrors both tracks.
-    const side = light === 'left' ? -out : out;
+    const side = light === 'left' ? -1 : 1;
     inside.frame.visible = outside.frame.visible = false;
-    if (!here) outside.place(side * offset, -side, null);
-    else if (!caught && b.phase === 'hidden') inside.place(side * 0.15, side, null);
+    if (!here) outside.place(side);
+    else if (!caught && b.phase === 'hidden') inside.place(side);
   }
   function follow(c, p, panel) {
-    const exit = c.mode === 'out', sign = c.way[0];
-    if (c.open && curtain.visible) slide.slide(c.d / c.need, exit);
-    (exit ? inside : outside).place(p[0] - h.x, sign, p);
+    const exit = c.mode === 'out';
+    if (c.open && !locked && curtain.visible) slide.slide(c.d / c.need, exit);
+    (exit ? inside : outside).follow(c, p);
     if (exit) return;
-    panel.position.set(p[0] + sign * 0.135, p[1], p[2] - out * 0.03);
+    panel.position.set(p[0] + c.way[0] * .135 - c.out2[0] * .03, p[1], p[2] + c.way[2] * .135 - c.out2[1] * .03);
     // The plate marks a slide along its local +X, away from the grip.
-    panel.rotation.set(0, sign > 0 ? 0 : Math.PI, 0);
+    panel.rotation.set(0, Math.atan2(-c.way[2], c.way[0]), 0);
     panel.scale.set(0.17, 0.236, 0.012);
     panel.visible = true;
   }
   block(false);
   show(null);
-  return { i: h.i, code: h.code, crown, show, follow, block: shutter ? block : null,
-    state: () => ({ ...slide.state(), shutter: !!shutter?.visible }) };
+  return { i: h.i, code: h.code, crown, show, follow, block: shutter || braces ? block : null,
+    insideBar: insideStay && (insideStay + .016) * 2,
+    state: () => ({ ...slide.state(), shutter: !!shutter?.visible, ...(braces ? { locked } : {}) }) };
 }

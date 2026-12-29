@@ -392,10 +392,10 @@ export function installXR(o) {
       const railIn = entering === 'H21';
       if ((hiding && !railIn) || lifted || sat) cutOther = 1; else cutOther = Math.max(0, cutOther - dt / XR.dark.cut);
       if (ph === 'caught' && railIn) cut = Math.min(cut, cutOther);
-      // The Listener can stop the guard halfway through the Storage sheets
-      // or the gallery velvet. There's no turn to mask after contact. Keep
+      // The Listener can stop the guard halfway through the Storage sheets,
+      // scaffold or gallery velvet. There's no turn to mask after contact. Keep
       // the entry itself black, as well as any unrelated height or seat cut.
-      const sheetsIn = entering === 'H4' || entering === 'H19';
+      const sheetsIn = entering === 'H4' || entering === 'H13' || entering === 'H19';
       if ((hiding && !sheetsIn) || lifted || sat) cutWithoutSheets = 1;
       else cutWithoutSheets = Math.max(0, cutWithoutSheets - dt / XR.dark.cut);
       if (ph === 'caught' && sheetsIn && G.caught()?.who === 'listener') cut = Math.min(cut, cutWithoutSheets);

@@ -288,9 +288,11 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   for (const [about, text] of [['H20', 'Left grip: pull to hide (Confessional)'], ['H20 shut', 'Confessional: door locked'],
     ['H3', 'Left grip: pull to hide (Wardrobe)'], ['H3 shut', 'Wardrobe: locked'],
     ['H4', 'Right grip: slide right to hide (Among the sheeted figures)'], ['H4 shut', 'Among the sheeted figures: boarded off'],
+    ['H13', 'Left grip: slide left to hide (Sheeted scaffold)'], ['H13 shut', 'Sheeted scaffold: boarded up'],
     ['H1', 'Left grip: pull to hide (Crate with a loose side)'], ['H1 shut', 'Crate with a loose side: nailed shut']]) {
-    const east = about.startsWith('H3'), crate = about.split(' ')[0] === 'H1', north = crate || about.startsWith('H4');
-    const head = crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
+    const scaffold = about.startsWith('H13'), east = scaffold || about.startsWith('H3');
+    const crate = about.split(' ')[0] === 'H1', north = crate || about.startsWith('H4');
+    const head = scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
     const { w } = make(), m = w.boards.small.mesh;
     const prompt = { lines: [{ text, size: .28 }] }, { width, height } = m.geometry.parameters;
     let edge = 0;
@@ -310,25 +312,27 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     say(m.visible && edge < 1, about + ': both eyes keep the door instruction through the turn', edge);
   }
 }
-// From inside the loose crate, follow the Lamplighter across the jack
-// towards Storage. Looking up at its lamp used to lose the exit line.
-{
+// Follow the Lamplighter from the crate and the low Listener through
+// the scaffold's diagonal opening. Both hands must keep the prompt.
+for (const code of ['H1', 'H13']) {
   const { makeHide } = await import('../src/xr/hide.js');
   const { hand, stage } = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json')));
-  const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === 'H1');
-  const spot = { ...h, i: 0, z: h.y, ez: h.ey }, head = [spot.x, hand.eye, spot.z];
+  const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === code);
+  const spot = { ...h, i: 0, z: h.y, ez: h.ey, lx: h.look?.[0], lz: h.look?.[1] }, head = [spot.x, hand.eye, spot.z];
   const hide = makeHide({ scene: new THREE.Scene(), view: () => ({ ...stage.hide, fov: hand.fov }) });
   hide.frame({ spot, eye: head[1], physical: true });
-  const shell = hide.state, clear = XR.words.inSpot.clear.H1;
+  const shell = hide.state, clear = XR.words.inSpot.clear[code];
   const eyes = [90, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, .05, 50));
   const inside = (p, limit) => Math.abs(p.x) <= limit && Math.abs(p.y) <= limit && Math.abs(p.z) < 1;
   const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
-  const shape = XR.words.sill.H1, sill = shape ? { shape, eyes: { whole } } : null;
-  const poses = [[0,0], [-49,-4], [19,-6], [-66,-2], [-63,-2], [-42,-2], [-24,-2],
+  const shape = XR.words.sill[code], sill = shape ? { shape, eyes: { whole } } : null;
+  const poses = code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40]]
+    : [[0,0], [-49,-4], [19,-6], [-66,-2], [-63,-2], [-42,-2], [-24,-2],
     [-23.76,6.26], [-1.82,6.58], [17.66,6.08], [60,-2], [0,-32]];
   for (const [name, sign] of [['Left', 1], ['Right', -1]]) {
     const { w } = make(), m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
-    const prompt = { lines: [{ text: name + ' grip: push to get out', size: .28 }] };
+    const action = code === 'H13' ? 'slide ' + name.toLowerCase() : 'push';
+    const prompt = { lines: [{ text: name + ' grip: ' + action + ' to get out', size: .28 }] };
     w.aside(sign * clear.offset, clear.turn, clear.peekSlope);
     const misses = [];
     for (const [turn, tilt] of poses) {
@@ -346,7 +350,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       const besideGrip = turn !== 0 || w.boards.small.along * sign >= clear.offset - 1e-6;
       if (!m.visible || !w.boards.small.fits || !whole(corners, 1) || !underGap || !besideGrip) misses.push([turn, tilt]);
     }
-    say(!misses.length, name + ' grip: H1 exit fits both eyes below the opening through the patrol and push', JSON.stringify(misses));
+    say(!misses.length, name + ' grip: ' + code + ' exit fits both eyes below the opening through the patrol and ' + action, JSON.stringify(misses));
   }
 }
 const failed = lines.filter((l) => !l.pass).length;

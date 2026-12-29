@@ -1,0 +1,89 @@
+import * as T from 'three';
+import { floorLit } from '../core/play.js';
+import { hardware } from './repair-hardware.js';
+import { trackedSlide } from './sliding-handles.js';
+
+// The continuous wrap in room.py has an open seam down the east face.
+// Gather both skins there, not a second curtain in front of the old one.
+// The upper ties, returns, UV sets and existing rip stay on the room mesh.
+const span = 1.02;
+function fold(geometry, h, pass) {
+  const { position, normal } = geometry.attributes;
+  const p = position.clone(), n = normal.clone(), v = new T.Vector3();
+  const smooth = T.MathUtils.smoothstep;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i) - h.z;
+    if (x < h.x + 1.09 || Math.abs(z) >= span) continue;
+    // Leave the trailing hem down once the guard is in. The wide side
+    // faces the tear, the narrow side the path back to the mop bucket.
+    const gap = height => pass
+      ? .86 * (1 - smooth(height, 1.89, 2.74))
+      : (z > 0 ? .79 : .49) * smooth(height, .39, 1.04) * (1 - smooth(height, 1.75, 2.16));
+    const draw = gap(y), along = Math.sign(z) - z / span;
+    p.setZ(i, p.getZ(i) + draw * along);
+    // Inverse transpose of the gathered surface. Retain the smooth
+    // normals across the separately light-mapped quads and the two lips.
+    const squeeze = 1 - draw / span, slope = along * (gap(y + .001) - gap(y - .001)) / .002;
+    v.fromBufferAttribute(normal, i);
+    v.set(v.x * squeeze, v.y * squeeze - slope * v.z, v.z).normalize();
+    n.setXYZ(i, v.x, v.y, v.z);
+  }
+  return { position: p, normal: n };
+}
+
+function fittings(root, oak) {
+  const timber = hardware(root), pins = hardware(root), rail = hardware(root);
+  const iron = 0x2a373b, steel = 0x9b998e;
+  // Catches for the telescoping stays and a fixed top plate for the
+  // HIDE/CLOSED sign, independent of the two banks of loose canvas.
+  rail.box(iron, 1.303, 1.948, 0, .026, .189, .62);
+  for (const side of [-1, 1]) {
+    rail.box(iron, 1.202, 1.948, .268 * side, .202, .041, .026);
+    for (const y of [.946, 1.154]) {
+      rail.box(iron, 1.176, y, 1.02 * side, .228, .047, .052);
+      rail.box(steel, 1.272, y, 1.02 * side, .045, .06, .064);
+    }
+    // Cross the aisle above the grip and below the sign. Give the
+    // boards separate faces and nail heads, visible from either approach.
+    const x = side > 0 ? 1.305 : 1.34, angle = side * .59;
+    timber.add(new T.BoxGeometry(.034, .166, 2.59).rotateX(angle),
+      side > 0 ? 0xc99563 : 0xe3b784, x, 1.57, 0);
+    for (const u of [-1.20, 1.20]) {
+      const z = u * Math.cos(angle), y = 1.57 - u * Math.sin(angle);
+      pins.box(iron, x + .018, y, z, .006, .084, .067);
+      for (const dy of [-.024, .024])
+        pins.add(new T.CylinderGeometry(.011, .011, .014, 8).rotateZ(Math.PI/2), steel, x + .025, y + dy, z);
+    }
+  }
+  const brackets = rail.finish('Scaffold · grip stops'), boards = new T.Group();
+  boards.name = 'Scaffold · crossed boards';
+  root.add(boards);
+  const wood = timber.finish('Scaffold · blocking timbers', { map: oak, metalness: 0, roughness: .87 });
+  const { position, uv } = wood.geometry.attributes;
+  for (let i = 0; i < position.count; i++) uv.setXY(i, position.getZ(i), position.getY(i));
+  const nails = pins.finish('Scaffold · fasteners');
+  boards.add(wood, nails);
+  for (const mesh of [brackets, wood, nails]) {
+    floorLit(mesh.material);
+    mesh.receiveShadow = true;
+  }
+  return boards;
+}
+
+export function buildScaffoldSheets(group, cloth, h, oak) {
+  const g = cloth?.geometry;
+  // Two skins of 146 columns by 22 rows. Fall back to the ordinary
+  // hiding view if another room file doesn't provide this wrap.
+  if (!cloth?.isMesh || g.index?.count !== 38544 || g.attributes.position.count !== 25696 ||
+      !g.attributes.normal || g.morphAttributes.position) return null;
+  const poses = [fold(g, h, true), fold(g, h, false)];
+  for (const key of ['position', 'normal']) g.morphAttributes[key] = poses.map(pose => pose[key]);
+  cloth.updateMorphTargets();
+  const root = new T.Group();
+  root.name = h.name;
+  root.position.set(h.x, 0, h.z);
+  group.add(root);
+  // The exit faces across the search path. A full-height upper rail
+  // crosses the Listener's head at the near end of its pass.
+  return trackedSlide(root, h, cloth, span, 1.948, { braces: fittings(root, oak), insideStay: .064 });
+}

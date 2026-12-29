@@ -10,6 +10,7 @@ import { buildGalleryCurtain } from './gallery-curtain.js';
 import { confessional, cutConfessional, buildConfessional } from './confessional.js';
 import { wardrobe, cutWardrobe, buildWardrobe } from './wardrobe.js';
 import { buildStorageSheets } from './storage-sheets.js';
+import { buildScaffoldSheets } from './scaffold-sheets.js';
 import { looseCrate, cutLooseCrate, buildLooseCrate } from './loose-crate.js';
 
 // Replace the solid skin only in the two room meshes we know. Keep the
@@ -226,6 +227,7 @@ const smooth = (k) => THREE.MathUtils.smoothstep(k, 0, 1);
 const full = Math.PI * 0.49;
 
 export function buildCoverDoor(group, mesh, h, oak = null) {
+  if (h?.code === 'H13') return buildScaffoldSheets(group, mesh, h, oak);
   if (h?.code === 'H4') return buildStorageSheets(group, mesh, h);
   if (h?.code === 'H19') return buildGalleryCurtain(group, mesh, h);
   if (h?.code === 'H17') return buildSarcophagus(group, mesh, h);

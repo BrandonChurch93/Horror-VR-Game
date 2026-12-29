@@ -164,6 +164,14 @@
 - On `?seed=1` the two boards nailed across the gap mean the crate is shut. The grip stays red and neither panel should move. Use the van instead.
 - Checks: `node tools/cover-doors.mjs` covers the hinges, grip alignment and sightlines. `node tools/xrboard.mjs` checks the prompts on the approach and while watching the patrol from inside.
 
+## Hide in the sheeted scaffold
+- Start in Security on `?seed=19`. Go west through the office door into the Sculpture court. Look for the wet-floor sign near the mop bucket. The scaffold is against the far wall, beyond the bucket. If the Listener hears the bucket hit the floor, sprint straight to the sheets.
+- Stop at HIDE, facing the centre seam. Grip the bar with your free hand. Slide 20 cm left with the left hand or right with the right hand. The sheet should bunch to the sides. If you let go too soon, the folds fall back. Release the grip once you're in. On desktop, press E.
+- Keep the flashlight off and the tablet down. Look a little down and left through the tear. Wait for the Listener to cross in front of you and move away. Leave your hand open until you're ready to get out. A late entry can still lead to a catch. Press X at the report to retry with the same alarms (A with the flashlight on the left, R on desktop).
+- Check the tablet once the search passes. On desktop, use Tab, 4 and Tab to check the Sculpture court. Lower the tablet, squeeze the inside grip and slide 15 cm to the same hand's side. On desktop, press E again. Follow the Workshop alert through the Armour hall toward the Service corridor. See [the rest of this night](README.md#one-full-night-with-controllers).
+- On `?seed=1912`, crossed boards and a red grip mean the scaffold is shut. The grip shouldn't travel and the cloth shouldn't part. Look for the hiding crate instead.
+- Checks: `node tools/cover-doors.mjs` covers both grips, the moving sheet, the closed boards and sightlines through the cloth and posts. `node tools/xrboard.mjs` checks both eyes on approach, during the search and at the inside grip.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.

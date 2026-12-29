@@ -18,36 +18,77 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H13', 0], ['H17', 58], ['H19', 0], ['H20', 70], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5', boiler = code === 'H7', alcove = code === 'H19';
-  const sheets = code === 'H4', slide = sheets || booth || boiler || alcove, riser = code === 'H10';
+  const scaffold = code === 'H13', sheets = code === 'H4';
+  const slide = sheets || booth || boiler || alcove || scaffold, riser = code === 'H10';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
   const staff = code === 'H6', crate = code === 'H1';
   const lid = code === 'H17';
   const west = code === 'H20', east = code === 'H3', lockable = west || east;
   const panelHeight = lockable ? .52 : 1.13, facing = Math.sign(h.ex-h.x);
-  const shell = scene.getObjectByName(h.room + (sheets ? '_plaster' : slide || riser || staff || lid || code === 'H22' ? '_metal' : '_wood'));
-  const count = shell.geometry.index.count;
-  const door = buildCoverDoor(group, shell.geometry, h);
+  const shell = scene.getObjectByName(h.room + (scaffold ? '_cloth' : sheets ? '_plaster' : slide || riser || staff || lid || code === 'H22' ? '_metal' : '_wood'));
+  const count = shell.geometry.index.count, input = scaffold ? shell : shell.geometry;
+  const door = buildCoverDoor(group, input, h);
   assert.equal(count - shell.geometry.index.count, 3 * removed);
   coverDoors.set(h.i, door);
   // A second installation must not cut another hole or leave extra props.
-  assert.equal(buildCoverDoor(group, shell.geometry, h), null);
+  assert.equal(buildCoverDoor(group, input, h), null);
   assert.equal(group.children.length, coverDoors.size);
-  function blocked(y, x = 0, z = 1, dx = 0.032, dy = 0, lean = 0) {
+  function blocked(y, x = 0, z = 1, dx = scaffold ? .14 : .032, dy = 0, lean = 0) {
     room.updateMatrixWorld(true);
     shell.updateWorldMatrix(true, false);
-    const origin = lockable ? new Vector3(h.x+facing*lean, y, h.z+dx) : new Vector3(h.x+dx, y, h.z);
-    const direction = lockable ? new Vector3(facing*z, dy, x) : new Vector3(x, dy, out*z);
-    const ray = new Raycaster(origin, direction.normalize(), 0, boiler ? 1.85 : booth ? 1.35 : 1.1);
+    const across = lockable || scaffold;
+    const origin = across ? new Vector3(h.x+facing*lean, y, h.z+dx) : new Vector3(h.x+dx, y, h.z);
+    const direction = across ? new Vector3(facing*z, dy, x) : new Vector3(x, dy, out*z);
+    const ray = new Raycaster(origin, direction.normalize(), 0, boiler || scaffold ? 1.85 : booth ? 1.35 : 1.1);
     const meshes = [shell];
+    // Include the fixed steel and deck, not just the two cloth skins.
+    if (scaffold) scene.traverseVisible(m => { if (m.isMesh && m !== shell) meshes.push(m); });
     group.traverseVisible(m => { if (m.isMesh) meshes.push(m); });
     return ray.intersectObjects(meshes, false).length > 0;
   }
   const hidden = { phase: 'hidden', hidden: h.i };
-  if (sheets) {
+  if (scaffold) {
+    assert.deepEqual(way.edgeOf(h, 'in').rest, [2.8,1.05,31.32]);
+    assert(new Vector3(...way.edgeOf(h, 'in').way).equals(new Vector3(0,0,1)));
+    assert(blocked(h.eye) && shell.visible);
+    // All four returns of the wrap use the same mesh. Only the entry
+    // should move; neither the UVs nor the room triangles are replaced.
+    const g = shell.geometry, p = g.attributes.position;
+    for (const pose of g.morphAttributes.position) {
+      for (let i = 0; i < p.count; i++) {
+        if (p.getX(i) < 2.59 || Math.abs(p.getZ(i)-h.z) >= 1.02)
+          assert.deepEqual(new Vector3().fromBufferAttribute(pose,i), new Vector3().fromBufferAttribute(p,i));
+      }
+    }
+    for (const light of ['left','right']) for (const eye of [-.032,.032]) {
+      door.show(hidden, 1, false, light);
+      assert.equal(door.state().peeking, 1);
+      for (const [x,y,z] of [[6.45,1.62,31.55],[8.106,1.62,31.925],[7.885,1.62,30.767],
+        [3.45,.76,31.25],[3.45,.76,31.625],[3.354,.76,31.981],[3.21,.76,32.327],[h.lx,1.62,h.lz]]) {
+        assert(!blocked(h.eye, z-h.z-eye, x-h.x, eye, y-h.eye), 'scaffold across the patrol: '+[x,y,z,eye,light]);
+      }
+      assert(blocked(.28, .28, 1, eye) && blocked(h.eye, 0, -1, eye) &&
+        blocked(h.eye, 1, 0, eye) && blocked(h.eye, -1, 0, eye), 'scaffold hem or lining missing');
+    }
+    door.show(null);
+    door.block(true);
+    const grip = way.edgeOf(h, 'in').rest;
+    const b = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
+    way.step(b, { left:{ grip } }, { grab:true, closed:true, at:grip });
+    way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
+    assert(!way.state().drawn.open && !way.state().drawn.d && door.state().locked);
+    assert(blocked(1.57, 0, 1, 0), 'boards missing at the seam');
+    door.show({ phase:'entering', hidden:h.i }, 1);
+    assert(!door.state().opening && shell.visible, 'blocked sheet moved');
+    door.block(false);
+    door.show(null);
+    assert(!door.state().locked && !blocked(1.57, 0, 1, 0), 'boards stayed up after reset');
+    way.hide();
+  } else if (sheets) {
     assert.deepEqual([h.kind,h.entry], ['among','quiet']);
     assert(blocked(h.eye) && !door.block && !door.takeDown);
     assert.deepEqual(way.edgeOf(h, 'in').rest, [28.4,1.05,2.3]);
@@ -255,7 +296,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     way.hide();
     const b = inside ? { phase: 'hidden', hidden: h.i } : { phase: 'free', focus: { kind: 'hide', o: h, open: true } };
     const e = way.edgeOf(h, inside ? 'out' : 'in');
-    if (sheets) {
+    if (sheets || scaffold) {
       assert.equal(e.kind,'soft');
       assert.equal(e.need,inside ? .15 : .2);
       assert.equal(way.edgeHint(h,inside),light === 'right' ? 'left' : 'right');
@@ -333,4 +374,4 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   door.show(null);
   assert(blocked(panelHeight));
 }
-console.log('Loose crate, wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');
+console.log('Loose crate, wardrobe, sheeted figures, spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, sheeted scaffold, sarcophagus, gallery curtain, confessional, office locker and stall: room cuts, sightlines, both grips, lock, slide, push, pull, catch and reset passed.');

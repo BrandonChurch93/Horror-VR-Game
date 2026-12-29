@@ -267,7 +267,8 @@ export function makeWay({ scene, game, lookOut }) {
       // them by depth, not by the draw order of the fallback shell.
       bar.visible = true; tint(bar.material, color, glow);
       bar.position.fromArray(p); bar.rotation.set(0, 0, 0);
-      bar.scale.set(W.bar.thick, W.bar.long, W.bar.thick);
+      const length = c.mode === 'out' ? door?.insideBar ?? W.bar.long : W.bar.long;
+      bar.scale.set(W.bar.thick, length, W.bar.thick);
       if (door) {
         panel.geometry = box;
         door.follow(c, p, panel);
