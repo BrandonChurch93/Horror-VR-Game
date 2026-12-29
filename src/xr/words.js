@@ -243,6 +243,7 @@ export function promptLens(cameras, pitch, raised, cover) {
 export function makeWords({ scene, hides = [] }) {
   const W = XR.words;
   const staffLocker = hides.find(h => h.code === 'H6');
+  const scaffold = hides.find(h => h.code === 'H13');
   const van = hides.find(h => h.code === 'H2');
   const toVan = van && Math.atan2(van.ex - van.x, van.ez - van.z);
   const title = { ...W.screen, scale: W.titleScale };
@@ -333,7 +334,10 @@ export function makeWords({ scene, hides = [] }) {
     // working hand and the extra drop on a diagonal look out of cover.
     const centre = (r, h) => {
       const c0 = Math.min(w.ends[1] - r, Math.max(w.ends[0] + r, w.u ?? 0));
-      const c = c0 + front * ((asideM > 0 ? Math.max(c0, asideM) : Math.min(c0, asideM)) - c0);
+      // At the scaffold, keep the end nearest the grip in place as the
+      // opposite end is fitted to the lens. Mirror for the other hand.
+      const target = strip?.holdEnd ? asideM + Math.sign(asideM) * (r - w.dist * strip.height * strip.aspect / 2) : asideM;
+      const c = c0 + front * ((asideM > 0 ? Math.max(c0, target) : Math.min(c0, target)) - c0);
       let v = w.k === 0 ? -(lip + h / 2) : n.up * s;
       if (peekSlope && w.k !== 2) v -= (1 - front) * Math.max(0, peekSlope * Math.hypot(w.dist, c) + v);
       return { c, v };
@@ -578,12 +582,13 @@ export function makeWords({ scene, hides = [] }) {
       if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);
       else keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
         lens, coverLine || switchLine || pn === ROUTE || !!W.ends?.[about]);
-      // Keep the pull instruction below the Staff locker's HIDE plate
-      // (1.96 m). Use the board's heading, not each head movement. On a
-      // look back down the aisle keep the words above the approaching face.
-      if (pn === COVER && staffLocker && at === staffLocker.code) {
-        const ahead = (head[0] - staffLocker.x) * Math.sin(small.yaw) + (head[2] - staffLocker.z) * Math.cos(small.yaw);
-        if (ahead > 0) small.mesh.position.y = Math.min(small.mesh.position.y, 1.66);
+      // Keep the instruction below the HIDE or CLOSED plate. Use the
+      // board's heading, not each head movement. On a look back down
+      // the aisle keep the words above the approaching face.
+      const plate = at === 'H6' ? staffLocker : at === 'H13' || about === 'H13 shut' ? scaffold : null;
+      if (pn === COVER && plate) {
+        const ahead = (head[0] - plate.x) * Math.sin(small.yaw) + (head[2] - plate.z) * Math.cos(small.yaw);
+        if (ahead > 0) small.mesh.position.y = Math.min(small.mesh.position.y, plate === scaffold ? 1.57 : 1.66);
       }
     }
     if (!hadPrompt) shelf = null;

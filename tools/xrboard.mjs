@@ -281,6 +281,29 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   say(clear && back.y > 1.85 && front.y < 1.75, 'Staff grip clears HIDE without lowering the look-back prompt',
     JSON.stringify({ clear, back: back.y, front: front.y }));
 }
+// On the sprint past the bucket the board survives several steps before
+// it reanchors. Compare angular extents, not just the two world heights.
+for (const shut of [false, true]) {
+  const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === 'H13');
+  const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...h, z: h.y }] });
+  const about = shut ? 'H13 shut' : 'H13', at = shut ? null : h.code;
+  const text = shut ? 'Sheeted scaffold: boarded up' : 'Left grip: slide left to hide (Sheeted scaffold)';
+  const prompt = { lines: [{ text, size: .28 }] };
+  const place = (x, yaw) => {
+    w.frame({ head: [x, 1.62, 31.47], yaw, prompt, at, about, coverLine: true });
+    return w.where().prompt;
+  };
+  const misses = [];
+  for (let step = 0; step <= 15; step++) {
+    const x = 4.282 - step / 15, p = place(x, Math.PI / 2);
+    const slope = y => (y - 1.62) / (x - p.x);
+    if (slope(p.y + p.high / 2) >= (1.948 - .29 * 144 / 512 - 1.62) / (x - 2.822) ||
+        slope(p.y - p.high / 2) <= (1.168 - 1.62) / (x - 2.8)) misses.push(step);
+  }
+  const back = place(3.282, -Math.PI / 2), front = place(3.282, Math.PI / 2);
+  say(!misses.length && back.y > 1.85 && front.y < 1.62, about + ': grip cue clears the plate and lifts on a look back',
+    JSON.stringify({ misses, back: back.y, front: front.y }));
+}
 // Sprint north from the gallery window, then face the low grip on the
 // east wall. Check the outside corners through the turn, not just at rest.
 {
@@ -326,7 +349,8 @@ for (const code of ['H1', 'H13']) {
   const inside = (p, limit) => Math.abs(p.x) <= limit && Math.abs(p.y) <= limit && Math.abs(p.z) < 1;
   const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
   const shape = XR.words.sill[code], sill = shape ? { shape, eyes: { whole } } : null;
-  const poses = code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40]]
+  const poses = code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40],
+    [21.9,-23.26], [24.2,-15.5], [22.07,.52], [25.13,.7], [32.24,.54], [38.74,.52]]
     : [[0,0], [-49,-4], [19,-6], [-66,-2], [-63,-2], [-42,-2], [-24,-2],
     [-23.76,6.26], [-1.82,6.58], [17.66,6.08], [60,-2], [0,-32]];
   for (const [name, sign] of [['Left', 1], ['Right', -1]]) {
@@ -336,7 +360,7 @@ for (const code of ['H1', 'H13']) {
     w.aside(sign * clear.offset, clear.turn, clear.peekSlope);
     const misses = [];
     for (const [turn, tilt] of poses) {
-      const yaw = shell.look + THREE.MathUtils.degToRad(turn), pitch = THREE.MathUtils.degToRad(tilt);
+      const yaw = shell.look + THREE.MathUtils.degToRad(code === 'H13' ? sign * turn : turn), pitch = THREE.MathUtils.degToRad(tilt);
       for (const [i, eye] of eyes.entries()) {
         eye.rotation.set(pitch, yaw, 0, 'YXZ');
         eye.position.set(i ? .0315 : -.0315, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...head));
@@ -347,7 +371,11 @@ for (const code of ['H1', 'H13']) {
       for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
         corners.push(m.localToWorld(new THREE.Vector3(x, y, 0)).toArray());
       const underGap = w.boards.small.wall !== 0 || corners.every(p => p[1] < head[1] - shell.under - shell.soft.under);
-      const besideGrip = turn !== 0 || w.boards.small.along * sign >= clear.offset - 1e-6;
+      // At 35 cm, the near side of the inside bar projects 18 cm
+      // off centre on the 50 cm front plane. Keep the entire line clear.
+      const besideGrip = code === 'H13'
+        ? Math.abs(turn) > 26 || w.boards.small.along * sign - w.where().prompt.wide / 2 >= -.15
+        : turn !== 0 || w.boards.small.along * sign >= clear.offset - 1e-6;
       if (!m.visible || !w.boards.small.fits || !whole(corners, 1) || !underGap || !besideGrip) misses.push([turn, tilt]);
     }
     say(!misses.length, name + ' grip: ' + code + ' exit fits both eyes below the opening through the patrol and ' + action, JSON.stringify(misses));

@@ -517,7 +517,7 @@ export const XR = {
         // to look up at it without losing the line on either side wall.
         H1: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
         H4: { offset: 0.025, turn: [26, 54], peekSlope: 0.86 },
-        H13: { offset: 0.025, turn: [12, 34], peekSlope: 0.73 },
+        H13: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H23: { offset: 0.06, turn: [18, 40] },
         H5: { offset: 0.025, turn: [26, 54] },
         H15: { offset: 0.025, turn: [26, 54] },
@@ -547,7 +547,7 @@ export const XR = {
     // per metre to the wall. Leave the opening clear even in the safety fade.
     sill: {
       H1: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
-      H13: { gap: 0.01, aspect: 12, height: 0.069, least: 0.04, inside: 0.965 },
+      H13: { gap: 0.045, aspect: 12, height: 0.069, least: 0.04, inside: 0.965, holdEnd: true },
       H16: { gap: 0.0025, aspect: 12, height: 0.075, least: 0.044, inside: 0.992 },
     },
     // (R627) level: while the body stands free at this open hiding spot (the game's own focus), the prompt's board is kept no more than this many m over or under its own height under the eye (prompt.up). A stick crouch at the trolley (eye 1.62 to 1.00 m) left it 0.62 m too high: 2.5% over the top of both eyes at 30 degrees down (the lead's tape, seed 425, steps 16,839 to 16,842)
