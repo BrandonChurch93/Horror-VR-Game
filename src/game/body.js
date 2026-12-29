@@ -25,6 +25,17 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
   const order = { still: 0, sneak: 1, walk: 2, run: 3 };
   const stand = map.noise.find(m => m.code === 'N29');
+  const cart = map.furn.find(f => f.room === 'corridor' && f.id === 'cart');
+  let tipped = false;
+  // The cart is already on the walking grid. Only its load needs a
+  // landing surface. Once over, its back is the new shelf, extending
+  // from the same rear edge by the original height into the aisle.
+  function sprayFloor(x, z) {
+    if (cart && x >= cart.x0 && x <= cart.x1 && z >= cart.y0 &&
+        z <= (tipped ? cart.y0 + cart.h : cart.y1))
+      return tipped ? cart.y1 - cart.y0 : cart.h;
+    return onHallRunner(x, z) ? WOOL_HEIGHT : 0;
+  }
   // The donation stand is low enough to see and throw over. It isn't
   // baked into the walking grid, so give the top its own footprint.
   const trayFloor = (x, z) => overStand(stand, x, z) ? stand.on : onHallRunner(x, z) ? WOOL_HEIGHT : 0;
@@ -84,7 +95,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // takes: what the hand takes from it, in the map's own words (R68): spray bottles from the cleaning cart, a gauntlet from the table of helmets
     return { i, code: m.code, name: m.name, takes: typeof mapNoise[m.code]?.throw === 'string' ? mapNoise[m.code].throw : '', kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
       tall: BOX_TALL, get air() { return flying.some((f) => f.i === i); },
-      support: m.code === stand?.code ? trayFloor : null,
+      support: m.code === stand?.code ? trayFloor : m.code === 'N12' && cart ? sprayFloor : null,
       knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush),
       // how near the body must be to take it up: a thing in the middle of a wide table is taken by leaning over from the table's edge
       take: Math.max(hand.use, off + hand.lean) };
@@ -92,6 +103,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
 
   const guides = makers.find(m => m.code === 'N28');
   const tools = makers.find(m => m.code === 'N6');
+  const sprays = makers.find(m => m.code === 'N12');
   // Slide along an upright piece on a quiet pass. Once it has tipped
   // away, the guard can step over the empty patch without another hit.
   function uprightAt(x, z, night) {
@@ -118,6 +130,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
       crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false, held: null, offer: -1,
       beam: null, beamFrom: null, hand: null });      // R500: the last night's hand light and hand are not this night's; the first step's own pose sets them, as it always did
+    tipped = false;
     for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = m.support?.(m.x, m.z) ?? 0; m.moved = false; m.broken = false; }
     acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; hideN = 0; flying = [];
   }
@@ -198,6 +211,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // teach the release, not another squeeze, once the VR grip is shut.
     const load = makers[s.holding];
     if (load?.code === 'N7') return W.swing ?? `${W.grab}: throw paint tins`;
+    if (load?.code === 'N12') return W.swing ?? `${W.grab}: throw spray bottles`;
     if (load?.code === 'N29') return W.swing ?? `${W.grab}: throw coin tray`;
     if (load?.code === 'N21') return W.swing ?? `${W.grab}: throw bottles`;
     const of = (m) => (m.takes ? `${m.takes} (${m.name})` : `(${m.name})`);
@@ -206,6 +220,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     if (t) {
       s.offer = t.i;
       if (t.code === 'N7') return `${W.grab}: take paint tins`;
+      if (t.code === 'N12') return `${W.grab}: take spray bottles`;
       if (t.code === 'N29') return `${W.grab}: take coin tray`;
       return t.code === 'N21' ? `${W.grab}: take bottles` : `${W.grab}: pick up ${of(t)}`;
     }
@@ -236,6 +251,10 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
 
   // one body step. `i` is the intent, `night` the rules' night (read only here)
   function step(i, night) {
+    if (sprays && !tipped && night.nmDone[sprays.i]) {
+      tipped = true;
+      if (!sprays.moved) sprays.y = sprayFloor(sprays.x, sprays.z);
+    }
     s.steps++; s.px = s.x; s.pz = s.z; s.peye = s.eye;
     s.yaw += i.turn[0]; s.pitch = Math.max(-1.45, Math.min(1.45, s.pitch + i.turn[1]));
     s.beam = null; s.beamFrom = null; s.hand = i.hand ?? null; s.held = null;
@@ -357,9 +376,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // it. Don't retrigger at the empty footprint after the cooldown.
     if (pressed && want !== 'sneak' && !acc.bumps.includes(pressed.i)) acc.bumps.push(pressed.i);
     if (s.pace === 'walk' || s.pace === 'run') for (const m of makers) {
-      // The guide rack, pedal bin and tool trolley stay down. Don't
+      // The guide rack, pedal bin and both carts stay down. Don't
       // send the Listener back to an empty patch after the cooldown.
-      if ((m === guides || m.code === 'N33' || m.code === 'N6') && night.nmDone[m.i]) continue;
+      if ((m === guides || m === sprays || m.code === 'N33' || m === tools) && night.nmDone[m.i]) continue;
       if (m.kind === 'lure' || m.moved || m.broken || night.nmDone[m.i] > night.t || acc.bumps.includes(m.i)) continue;
       if (Math.hypot(m.x - s.x, m.z - s.z) <= m.knock) { acc.bumps.push(m.i); if (m.kind === 'shatter') m.broken = true; }
     }

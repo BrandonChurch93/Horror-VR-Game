@@ -59,6 +59,7 @@ export async function makeGame(o) {
   const wood = scene.getObjectByName('hall_wood')?.geometry;
   const coverMeshes = {
     armour: scene.getObjectByName('armour_wood')?.geometry,
+    corridor: scene.getObjectByName('corridor_wood')?.geometry,
     rest: scene.getObjectByName('rest_wood')?.geometry,
     office: scene.getObjectByName('office_metal')?.geometry,
     workshop: scene.getObjectByName('workshop_metal')?.geometry,
@@ -104,6 +105,7 @@ export async function makeGame(o) {
     things.guideRack?.reset();
     things.restrooms?.reset();
     things.toolTrolley?.reset();
+    things.cleaningCart?.reset();
     T = 0; end = null; shownOffer = -1; show('night');
   }
   // the one line on how the night went
@@ -170,6 +172,7 @@ export async function makeGame(o) {
       things.guideRack?.step(body.state, session.night.nmDone);
       things.restrooms?.step(session.night.nmDone);
       things.toolTrolley?.step(session.night.nmDone);
+      things.cleaningCart?.step(session.night.nmDone);
       at = [0, 1, 2].map((i) => standing(session.creature(i, 1), i));
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
       creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
@@ -351,11 +354,12 @@ export async function makeGame(o) {
       // pieces: null until broken; then { as: 'shape' (a copy), 'glass' (the carrier spill) or 'patch', at: [x, y, z] }
       // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
       // tall, air (R413): how high what is drawn for it stands, in metres; is it in the air now (the body's list of flights)
-      // as: 'copy', 'carrier', 'tray', 'tins', 'tools', 'chair', 'guides', 'bin', 'body', 'shape', 'room' or 'box' (things.js). hand: null, or the grip position and what it carries
+      // as: 'copy', 'carrier', 'tray', 'tins', 'sprays', 'tools', 'chair', 'guides', 'bin', 'body', 'shape', 'room' or 'box' (things.js). hand: null, or the grip position and what it carries
       hand: things.hand(), chair: things.chair?.state() ?? null,
       guideRack: things.guideRack?.state() ?? null,
       restrooms: things.restrooms?.state() ?? null,
       toolTrolley: things.toolTrolley?.state() ?? null,
+      cleaningCart: things.cleaningCart?.state() ?? null,
       // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]
       covers: things.covers(), tree: things.tree?.state() ?? null,
       coverDoors: Object.fromEntries(Array.from(things.coverDoors.values(), d => [d.code, d.state()])),

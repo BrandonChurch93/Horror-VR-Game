@@ -18,8 +18,9 @@ const { jobs } = floor;
 const directions = makeDirections(nav, sim, floor);
 const restrooms = floor.makers.filter(m => m.code === 'N32' || m.code === 'N33');
 const workshop = floor.makers.filter(m => m.code === 'N6' || m.code === 'N7');
-const hazards = [...restrooms, ...workshop];
-assert.equal(hazards.length, 4);
+const cart = floor.makers.find(m => m.code === 'N12');
+const hazards = [...restrooms, ...workshop, cart];
+assert.equal(hazards.length, 5);
 function clearOfNoise(x, z) {
   for (const m of hazards) {
     assert(Math.hypot(x - m.x, z - m.z) > m.knock + nav.res, 'directions brush ' + m.name);
@@ -329,6 +330,19 @@ function follow(job, x, z, source, stride = 0.08, checkStep) {
   assert.equal(directions(b, night).next, controls[job.i], label);
 }
 follow(jobs[5], 40.2, 1, 'Workshop climate panel');
+
+// Run the rounded compass past the cart in both directions, including
+// leaving the cleaner's cupboard and turning east toward the Workshop.
+const cleaner = floor.hides.find(h => h.code === 'H8');
+for (const [job, x, z] of [[jobs[5], 24, 11.4], [jobs[2], cleaner.ex, cleaner.ez]]) {
+  night.jobs = [{ code: job.code, fixedAt: -1 }];
+  let crossed = false;
+  follow(job, x, z, 'Service corridor', rules.player.run * 4 * BODY_DT, (px, pz) => {
+    clearOfNoise(px, pz);
+    if (Math.abs(px - cart.x) < .2 && pz < 13) crossed = true;
+  });
+  assert(crossed, 'missed the cleaning cart aisle');
+}
 
 // A sprint from the sentry box used to follow the arrow straight into
 // the bottles. Check the five-degree compass every four movement steps.

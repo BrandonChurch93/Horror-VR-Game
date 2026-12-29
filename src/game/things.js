@@ -24,6 +24,7 @@ import { buildGuideRack } from './guide-rack.js';
 import { buildRestrooms } from './restrooms.js';
 import { buildToolTrolley } from './tool-trolley.js';
 import { buildPaintTins } from './paint-tins.js';
+import { buildCleaningCart } from './cleaning-cart.js';
 import { buildHollowTree } from './hollow-tree.js';
 import { buildCoverDoor } from './cover-doors.js';
 
@@ -40,6 +41,7 @@ import { buildCoverDoor } from './cover-doors.js';
 //   'carrier' a removable load with its own trolley and broken glass, not the generic jar or its fragments;
 //   'tray' the reusable coin tray and the stand it leaves behind;
 //   'tins' the Workshop's reusable tins on one wooden grip;
+//   'sprays' the Service corridor cleaning cart and its removable wash and wax bottles;
 //   'tools' the Workshop trolley, tipped from its castors onto its buffers;
 //   'chair' a rolling chair that swivels instead of toppling like the generic clatter tray;
 //   'guides' a literature rack with a yielding map shelf that tips onto its east side;
@@ -48,11 +50,7 @@ import { buildCoverDoor } from './cover-doors.js';
 //           builds as loose bodies under the thing's code (data/props.json, data/statues.json): the night lays those on their
 //           side when the thing is knocked, and of a thing that breaks it leaves out the body that stands highest;
 //   'room'  an automatic fixture built into the room, including the dryer with its moving face;
-//   'shape' a piece of its room that the game shows and leaves out (world/rooms.js, showShape): the cleaning cart (N12) and the
-//           stacked chairs (N13) of the Service corridor (R293, mails 219, 220 and 225). The piece stands until the thing is
-//           knocked; from that step the night leaves it out and shows its second shape, a loose body of the night's under the
-//           thing's code (data/props.json: cart_fallen, chairs_fallen), a picture only. The night draws no box for the chairs.
-//           The spray bottles the hand takes from the cart stay the night's box: on the cart, and on it where it lies.
+//   'shape' a room piece swapped for a fallen prop when struck (stacked chairs or a fallback cart).
 //   'box'   the stand-in, on a page that holds no copies and no bodies (?props=0), for a thing the room shapes itself (own.js) and
 //           for those two on a page whose corridor has no such piece (never the copy, mail 225).
 // What a page holds is asked of the two files each time (a false is no error), so every setting gets what it can show.
@@ -305,7 +303,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   buildRunner(group);
   const tree = finished.has('hall') ? buildHollowTree(group, wood, body.hides.find(h => h.code === 'H15')) : null;
   const coverDoors = new Map();
-  for (const [room, code] of [['workshop', 'H5'], ['armour', 'H11'], ['office', 'H22'], ['rest', 'H23']]) {
+  for (const [room, code] of [['workshop', 'H5'], ['corridor', 'H8'], ['armour', 'H11'], ['office', 'H22'], ['rest', 'H23']]) {
     if (!finished.has(room)) continue;
     const door = buildCoverDoor(group, coverMeshes[room], body.hides.find(h => h.code === code), oak);
     if (door) coverDoors.set(door.i, door);
@@ -421,12 +419,16 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     PROPS.clang.place.find(p => p.code === tools.code).rot) : null;
   const tins = finished.has('workshop') && paint ? buildPaintTins(group,
     PROPS.clatter.place.find(p => p.code === paint.code).rot) : null;
+  const sprays = body.makers.find(m => m.code === 'N12');
+  const shelf = map.furn.find(f => f.room === 'corridor' && f.id === 'cart');
+  const cleaningCart = finished.has('corridor') && sprays && shelf ? buildCleaningCart(group, sprays, shelf) : null;
   const makers = body.makers.map((m) => {
     const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
     const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, BOX_TALL, 0.26];
     if (q === trolley) size[1] = drinks.tall;
-    const handled = q === donation ? tray : m === paint ? tins : null;
+    const handled = q === donation ? tray : m === paint ? tins : m === sprays ? cleaningCart?.bottles : null;
     if (handled) size[1] = handled.tall;
+    if (handled?.gripHeight) m.gripHeight = handled.gripHeight;
     if (toolTrolley && m === tools) size[1] = toolTrolley.tall;
     if (m === seat) size[1] = chair.tall;
     if (m === brochures) size[1] = guideRack.tall;
@@ -453,7 +455,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // is not carried.
   const standsAs = (v) => {
     if (drinks && v.code === trolley.code) return 'carrier';
-    if (v.handled) return v.handled === tray ? 'tray' : 'tins';
+    if (v.handled) return v.handled === tray ? 'tray' : v.handled === tins ? 'tins' : 'sprays';
     if (toolTrolley && v.code === tools.code) return 'tools';
     if (chair && v.code === seat.code) return 'chair';
     if (guideRack && v.code === brochures.code) return 'guides';
@@ -492,6 +494,12 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
         v.as = as;
       }
       if (as === 'copy') v.copy.rot = copyAt(v.code).home.rot;
+      if (as === 'sprays') {
+        // Room and loose props can arrive in either order. Keep both
+        // stand-ins out of the view, including on the title and retry.
+        if (listed(...ROOMS_SHAPE[v.code])) showShape(...ROOMS_SHAPE[v.code], false);
+        showProp('cart_fallen@N12', false);
+      }
       body.makers[v.i].tall = as === 'copy' ? v.copy.half * 2 : v.size[1];       // R413: the copy's height, else the night's box's (what the hand takes is the box)
       v.was = '';
     }
@@ -686,7 +694,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       showCopy(v.code, false);
       v.handled.place(q, held, body.state.steps * BODY_DT);
       // A bump rattles the load without toppling it or disabling pickup.
-      if (q.home) v.drawn = 'standing';
+      if (q.home && v.as !== 'sprays') v.drawn = 'standing';
       return;
     }
     if (v.as === 'chair' || v.as === 'guides' || v.as === 'bin' || v.as === 'tools') {
@@ -956,7 +964,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     body.makers.forEach((m, i) => {
       // a thing that was knocked and did not shatter lies fallen where it stood (R69): on its side and askew. It is a picture only: it
       // stops no body and no rule reads it. (The rules mark a knocked thing in nmDone; a thing that goes off by itself does not fall.)
-      const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, knocked = (m.kind === 'clang' || m.kind === 'clatter') && night.nmDone[i] > 0, fallen = home && !m.broken && knocked;
+      const v = makers[i], home = !m.moved, y = home && !m.support ? v.base : m.y, inHand = b.holding === i, knocked = (m.kind === 'clang' || m.kind === 'clatter') && night.nmDone[i] > 0, fallen = home && !m.broken && knocked;
       const fall = fallen && v.as === 'copy' && v.copy.lie ? fallOf(s, v.code, t, now, alpha) : fallen && v.as === 'copy' && v.copy.over ? fallOf(s, v.code, t, now, alpha, v.copy.over.secs, v.copy.over.push) : 1;      // R641: the leaning shield on its way over, a picture at a time; 1 for every other thing and state
       // A load can come to rest exactly where the hand let go. A
       // landing or a fresh knock still changes its animation there.
@@ -977,6 +985,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     tray?.show(seconds);
     tins?.show(seconds);
     toolTrolley?.show(alpha);
+    cleaningCart?.show(alpha, seconds);
     chair?.show(alpha);
     guideRack?.show(alpha);
     restrooms?.show(alpha);
@@ -1012,7 +1021,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // covers() (R396, for tests): the covering of each hiding spot that has one of the night's own, as the mesh has it now:
   // [{ code, cover, pieces: how many boxes it is made of, drawn: where each of them is drawn now ([x, y, z]; none on a shut night) }]
   const coversNow = () => body.hides.flatMap((h, i) => (h.cover ? [{ code: h.code, cover: h.cover, pieces: hides[i].worn.length, drawn: hides[i].worn.map((p) => B.drawnAt(p.k)).filter(Boolean) }] : []));
-  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, coverDoors, physicalCover, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, tree, chair, guideRack, restrooms, toolTrolley, cleaningCart, coverDoors, physicalCover, slideCoat, covers: coversNow, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     poseAmp: amp.pose,
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }

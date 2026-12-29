@@ -8,14 +8,17 @@ import { engine } from './lib/dock-throw-replay.mjs';
 import { XR } from '../src/xr/numbers.js';
 
 const { api: { makeWay } } = await engine();
-const hides = JSON.parse(readFileSync('data/nav.json')).hides.map((item, i) =>
-  ({ ...item, i, z: item.y, ez: item.ey, eye: 1.62 }));
+const map = JSON.parse(readFileSync('data/map.json'));
+const hides = JSON.parse(readFileSync('data/nav.json')).hides.map((item, i) => {
+  const [lx, lz] = map.hides.find(h => h.code === item.code).look ?? [item.ex, item.ey];
+  return { ...item, i, z: item.y, ez: item.ey, eye: 1.62, lx, lz };
+});
 const room = new Scene(), group = new Group(), coverDoors = new Map();
 room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
-  lookOut: h => Math.atan2(h.x - h.ex, h.z - h.ez) });
+  lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H5', 72], ['H11', 4], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H5', 72], ['H8', 190], ['H11', 4], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
@@ -62,7 +65,19 @@ for (const [code, removed] of [['H5', 72], ['H11', 4], ['H22', 977], ['H23', 38]
     assert(!blocked(h.eye), code + ': aisle hidden at eye level');
     assert(blocked(1.13), code + ': solid lower door missing');
   }
-  if (code === 'H11') {
+  if (code === 'H8') {
+    assert(way.edgeOf(h, 'out').way[0] < -0.99, 'the inside grip points west, not toward the entry');
+    assert(blocked(1.62, 0, -1) && blocked(0.71, -1, 0) && blocked(0.71, 1, 0), 'cupboard lining missing');
+    for (const [x, y, z] of [[h.lx, h.eye, h.lz], [7.45, 0.76, 11.45],
+      [13.45, 0.76, 11.45], [15.6, 1.30, 10.55], [10.45, 0.78, 11.55]]) {
+      const len = Math.hypot(x - h.x, z - h.z);
+      for (const side of [-0.032, 0.032]) {
+        const eye = new Vector3(h.x + side * (z - h.z) / len, h.eye, h.z - side * (x - h.x) / len);
+        const ray = new Raycaster(eye, new Vector3(x, y, z).sub(eye).normalize(), 0, 0.9);
+        assert(!ray.intersectObjects([shell, group], true).length, 'cupboard blocks ' + [x, y, z, side]);
+      }
+    }
+  } else if (code === 'H11') {
     assert(!blocked(0.71, -1, 0.78), 'Listener hidden in lower corner');
     assert(blocked(1.4, -1, 0.78), 'missing return above lower corner');
   } else if (code === 'H22') {
@@ -85,7 +100,7 @@ for (const [code, removed] of [['H5', 72], ['H11', 4], ['H22', 977], ['H23', 38]
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
-    if (code === 'H22' || booth) {
+    if (code === 'H22' || code === 'H8' || booth) {
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
@@ -148,4 +163,4 @@ for (const [code, removed] of [['H5', 72], ['H11', 4], ['H22', 977], ['H23', 38]
   door.show(null);
   assert(blocked(1.13));
 }
-console.log('Spray booth, sentry box, office locker and stall: room cuts, sightlines, both grips, shutter, slide, push, pull, catch and reset passed.');
+console.log('Spray booth, cleaning cupboard, sentry box, office locker and stall: room cuts, sightlines, both grips, shutter, slide, push, pull, catch and reset passed.');

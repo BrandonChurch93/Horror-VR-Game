@@ -58,6 +58,8 @@ Listen for each creature's warning music. The first time you hear it on its own,
 
 For an early distraction, turn left as you leave Security. Look for the [brass-handled coin tray](FLOWS.md#throw-the-lobby-coin-tray) on the donation stand. In VR, squeeze the handle with your free grip, swing and let go. On desktop, click to take the tray, aim and click again to throw. Throw away from the arch to the Great Hall. Wait for the Listener to follow the clatter, then sneak past. You can pick the tray up again.
 
+In the Service corridor, sneak up to the green cleaning cart. Walking into it tips it over. To [draw the Listener away from the cupboard](FLOWS.md#use-the-cleaning-cart), grip the handle between the spray bottles, swing toward the east end of the corridor and let go. On desktop, click to pick up, aim and click again. Move quietly the other way. At the cleaner’s cupboard, pull the front handle to hide, check both directions through the slats and push the inside bar to leave. Press E on desktop to get in or out.
+
 In the Workshop, the red tool trolley on your left tips over if you walk into it. To [draw the Listener away from the climate panel](FLOWS.md#distract-the-listener-in-the-workshop), take the pair of paint tins on the right instead. Grip the wooden handle, turn back toward the open doors and throw into the Service corridor. On desktop, click to pick up, aim and click again. Sneak away from the landing.
 
 On the way to the Restrooms, look for [GUIDES beside the cloakroom](FLOWS.md#pass-the-lobby-guide-rack). The open map sticks out into the aisle. Give it room or sneak past at half stick tilt (Z on desktop). Clip it at a walk or sprint and the whole rack goes over. If the Listener is nearby, move away quietly before it reaches the noise.
