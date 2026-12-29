@@ -1,4 +1,4 @@
-# Horror VR Game · Status 583 · Dec 28, 2026 MT
+# Horror VR Game · Status 584 · Dec 28, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,17 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private preview served `98dc8c0`. Play on desktop started Night 1 in Security at midnight. With the guard placed at each entrance for the keyboard check, E opened the [sentry box and middle stall](../FLOWS.md#find-cover-on-the-run). E again returned the guard to the aisle at each door. No game-page errors.
+- MEASURED: in scripted two-eye Quest 3 emulation on a managed T4, the Listener caught the direct walk at 12:36 AM. X retried Night 1 (1912). The guard escaped through the hollow tree, fixed the Workshop climate panel by 1:08 and the Armour hall keypad by 3:20. After an early squeeze, releasing and pulling the sentry box handle 20 cm opened both doors. The guard was inside at 3:24.
+- MEASURED: the tap alarm appeared at 4:22. Camera 2 showed the next turn at 4:23. The push instruction stayed beside the grip on a downward glance. Pushing out brought back “Left: Great Hall” at 5:13. The guard stopped the tap at 5:22 and checked “3 of 3 fixed” inside the middle stall at 5:25. The 6 AM win led to Night 2 (1913) in Security at midnight with no faults.
+- MEASURED: 68 stereo pictures, no run errors. In 50 samples the prompt panel reached a frame edge on one extra glance during the stall pull. Both lines of text remained visible in both eyes. `node tools/cover-doors.mjs` and `node tools/cover-prompts.mjs` passed the room openings, both hand settings, entry, exit, missed grip, catch and reset checks. `node tools/directions-check.mjs` passed 96,828 position and repair pairs, 23 doors, 46 faces, 34 entrances and 12 routes from Security.
+
+### Earlier playable checks
+
 - MEASURED: the private preview served `13cddb8`. Play on desktop started Night 1 in Security at midnight. With the guard positioned at [the hollow tree](../FLOWS.md#escape-down-the-carpet) for this check, E parted the curtains and gave a view down the carpet. E again returned the guard to the aisle without a second hide invitation. No game-page errors.
 - MEASURED: in a scripted two-eye Quest 3 run on a managed T4, the Listener caught the direct walk at 12:36 AM. X retried Night 1 (1912). On the sprint down the carpet the left grip opened the curtain with a 20 cm slide. The guard was inside at 12:36. Both eyes showed the Listener searching at the trolley at 12:38 and passing the column on patrol at 12:40. The exit words stayed clear of the handle on a left glance.
 - MEASURED: a fresh 15 cm slide at 12:45 brought back “Bear left: Service corridor” for the Workshop on the first step out. The guard fixed the climate panel, keypad and tap, hid in the sentry box and middle stall, won at 6 AM and started Night 2 (1913) in Security. A separate bottle throw also led to the tree and back to the Workshop direction. That check stopped on exit.
 - MEASURED: 84 stereo pictures, no run errors. The prompt plane reached the frame edge at three sentry box steps and on three extra glances from the tree. The exit words were visible in both eyes on those glances. `node tools/cover-prompts.mjs` passed keyboard and both hand settings, including turning away and back. `node tools/directions-check.mjs` passed 96,828 position and repair pairs, 23 doors, 46 faces, 34 entrances and 12 routes from Security.
-
-### Earlier playable checks
 
 - MEASURED: the private preview served `aee8bc5`. The [Great Hall trolley](../FLOWS.md#dodge-or-throw-the-bottles) now holds three bottles in a removable carrier. On desktop, with the guard positioned beside it for this check, one click took the bottles, dragging aimed without releasing, and the next click threw them. Tab and 2 showed the Great Hall tablet with the Service corridor direction during the outage. Tab lowered it. No game-page errors.
 - MEASURED: in two-eye Quest 3 emulation on a managed T4, the Listener caught the direct walk at 12:36 AM. X retried Night 1 (1912). Three scripted routes reached 6 AM with the Workshop climate panel, Armour hall keypad and Restrooms tap fixed: sprint into the trolley, stop in the Lobby and follow the compass, or throw the carrier. The sprint made one crash and the win led to Night 2 (1913) in Security.
@@ -59,7 +64,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: make the [sentry box escape](../FLOWS.md#find-cover-on-the-run) readable after the Armour hall keypad. From inside H11 the grip floats against a black strip. Tie the grip to a door the player can see and move, keep the aisle visible and leave the tap alert and tablet clear. The middle stall (H23) has the same floating grip on the final leg. [Build order](08-BUILD-ORDER.md).
+Next: make the Security office locker (H22) work as the first place to try hiding at midnight. Attach the grip to the moving locker door. Keep the office and an approaching Listener visible through the opening, then let the guard push out and follow the first alarm. Check the [return to the locker after a catch](../FLOWS.md#get-caught-and-retry) as part of play. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
