@@ -1,4 +1,4 @@
-# Horror VR Game · Status 616 · Dec 29, 2026 MT
+# Horror VR Game · Status 617 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: [pause in VR](../FLOWS.md#pause-in-vr) is in the private preview (`d391c69`). Tap A on the right flashlight controller, or X if the flashlight is on the left. The guide shows the clock, location, cover, objective, repair progress and controls for that hand. Tap again to resume. Centre the sticks and take a fresh grip before continuing.
+- MEASURED: in scripted Quest 3 emulation on a managed Tesla T4, the guard paused during a Listener chase at 12:34 AM. The Listener caught the guard at 12:36 after play resumed. X retried Night 1 (1912). Pausing over the Workshop panel showed 3.5 s left for the whole repair. On return, Reset alone had 1.5 s left. The dial turned green at 12:58.
+- MEASURED: later pauses kept Camera 2 up in the Workshop, the guard inside the spray booth at 1:14 and the guard crouched in the middle stall at 4:56. The keypad cleared at 2:35 and the tap at 4:52. The doors opened at 6 AM with 3/3 fixed. Night 2 (1913) started in Security. Leaving VR with the guide up kept the browser paused. On a separate left-handed start, X paused and resumed and A/B brought up Camera 2.
+- MEASURED: looking down 29° at Reset had cut off the clock. The corrected guide fit both eyes in all 48 paused samples across six stops. Head tracking continued while the clock, guard, hunters and repairs held still. Audio suspended and resumed. All 46 captures matched their hashes. No browser or XR errors on the corrected run. Pictures 2002–2005 show the chase, repair, left-hand controls and dawn. These are controlled inputs, not device performance measurements.
+- MEASURED: the hosted preview served `d391c69`. Desktop Play started Night 1 in Security and Tab opened and closed Camera 1. With a Quest browser identifier, the restricted frame showed the pause control and opened the same game in its own tab. Both clocks stayed stopped. No browser errors. The local Playwright client reached Security, all 136 packaged payloads matched the commit and all 74 board checks passed.
+
+### Earlier playable checks
+
 - MEASURED: [desktop pause and resume](../FLOWS.md#pause-on-desktop) is in the private preview (`7f7ca96`). Press P or Escape, or switch away from the game. Check Controls, then press P or choose Resume shift. Repeated Escape presses no longer dismiss the only way back. Keep the tab open; a reload starts over.
 - MEASURED: on a managed Tesla T4, scripted keyboard and mouse input played the default night in the packaged desktop game. Switching focus paused an active Listener chase at 12:34 AM. The Listener caught the guard at 12:35 after resuming. R retried Night 1 (1912). Stopping at the warning let it pass. P paused the Workshop repair with 3.3 s left. A fresh hold of E finished the repair at 12:58.
 - MEASURED: Escape paused the turn into the spray booth. P paused again inside with Camera 3 up. The guard fixed the keypad at 2:35, hid in the sentry box and shut off the tap at 4:51. Losing focus in the middle stall at 4:54 preserved the crouch and tablet showing 3/3. The doors opened at 6 AM. After the win report Enter started Night 2 (1913) in Security.
 - MEASURED: all five pauses kept the guard, hunters, clock and repairs unchanged for eight controlled frames each. Audio suspended and resumed. No browser or game errors on the T4 run. All 50 captures matched their hashes. Pictures 1998–2001 show the Listener, interrupted repair, cover and dawn. This was an input test with controlled timestamps, not a real-time frame rate measurement.
 - MEASURED: the hosted preview used drag-to-look. Resume restored Camera 2 in Security with the guard stationary, crouched and the flashlight off. The controls fit a 375 × 667 window. No browser errors. The local Playwright game client reached Security and all 136 packaged payloads matched the game commit.
-
-### Earlier playable checks
 
 - MEASURED: leaving VR during a night now [pauses the shift](../FLOWS.md#resume-an-interrupted-shift). The screen shows the time, night, room, hiding place and repairs. Choose Resume VR or Continue on desktop. Keep the tab open. This is not a save across a reload.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (`67efa76`), the Listener caught the guard at 12:36 AM. X retried Night 1 (1912). After the climate repair the guard left VR in the Workshop at 12:59. Canceling Resume VR and waiting for headset tracking left the shift paused. On a second interruption, Camera 2 came back raised, still showing the Great Hall from the Workshop.
@@ -246,7 +252,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: let a new player pause and check [controller help](../src/xr/HOW-TO-PLAY-IN-VR.md#the-controls) without leaving VR. Show the current task and the controls for the selected flashlight hand, then return to the same shift. Keep head tracking live without advancing the hunt. [Build order](08-BUILD-ORDER.md).
+Next: let a player who finds smooth turning uncomfortable switch to snap turning from the [VR pause guide](../FLOWS.md#pause-in-vr) without quitting the night or opening the developer tuning panel. Keep continuous stick movement and the same repair or hiding spot on resume. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
