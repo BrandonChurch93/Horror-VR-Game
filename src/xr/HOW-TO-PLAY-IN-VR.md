@@ -1,10 +1,10 @@
 # How to play Horror VR Game in VR
 
-For the Meta Quest 3 with its two Touch controllers. Written by the VR builder on Dec 11, 2026; the way in for the public playtest added on Dec 21, 2026.
+For the Meta Quest 3 with two Touch controllers. This is a private playtest.
 
-Nobody on the build has worn a headset for this. The game was driven through an emulated Quest 3 (`npm run xrtest`), which proves that the path works. Whether it is comfortable, whether the rooms feel the right size and whether the speeds feel right is UNKNOWN until you play. Every number can be changed in one table: `src/xr/numbers.js`.
+MEASURED: a scripted player completed Night 1 in Quest 3 emulation. UNKNOWN: access when signed out, performance, scale and comfort on a physical headset.
 
-For the very first try there is a card: fifteen things to try in order, each with its question and what to change on the spot. It is `src/xr/FIRST-WALK-IN-VR.md`.
+For help adjusting the controls, see [First walk in the headset](FIRST-WALK-IN-VR.md). To jump straight into the shift, start here.
 
 ## Open the game on the headset
 
@@ -14,7 +14,7 @@ This is a playtest of the game alone, on the Quest. Use the playtest link you we
 2. Open the link there as a tab of its own. If the link reaches you inside another page or app (an embedded preview), do not play in the preview: open the link in the Quest Browser itself. VR may not start from inside a preview. (STATED, from how browsers work: not tried.)
 3. On the title screen, choose **Enter VR**, not **Play on desktop**. If you only see desktop play, open the game in its own Quest Browser tab and check VR permissions.
 4. Allow the browser to use VR. If the request fails or you cancel it, the night has not started. You can choose **Enter VR** again.
-5. You stand in the museum. Wait for the board in front of you: the title is on it, and its line now reads "Pull a trigger to start the night". Then pull either trigger.
+5. Let go of both triggers. Give the title board a second to settle, then pull either trigger. If the board stays up, release and pull again. The shift starts in the Security office at midnight.
 
 What to know on this first walk:
 
@@ -31,7 +31,7 @@ To leave: press the Meta button on the right controller and leave the page, or t
 
 ### From your own PC (not tried on a real headset: STATED, from how the Quest Browser works)
 
-A headset only allows VR on a page that is either on `https` or on `localhost`. The simplest way without the public link:
+To test a local copy instead of the private preview:
 
 1. On the PC, in the project folder: `npm run dev`. The game is at `http://localhost:5173`.
 2. Connect the Quest 3 to the PC with a USB cable, with developer mode on, and run `adb reverse tcp:5173 tcp:5173`.
@@ -50,8 +50,8 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Flashlight on and off | Right trigger. The light is in your right hand and shines where the hand points. The Statue is held by the light of your hand: point the hand at it and it stands still, point the hand away and it comes, wherever you look. |
 | Use: a light switch, a lure (the bell on the ticket desk, the radio on the bench) | Face it, reach to it with the left hand and pull the left trigger. |
 | Get into a hiding spot | Face HIDE and reach for the ribbed part of the handle with your free hand. Squeeze the side grip. For PULL, draw the door about 20 cm toward you. For SLIDE, move the cloth about 20 cm along the arrow. On a bare bar, just squeeze. If you squeezed too soon, the prompt tells you which control to release. Keep your hand on the bar and squeeze again. Release inside. A padlock means the handle won't move. |
-| Get out of a hiding spot | The edge is in front of you inside, a little under your eyes. Left grip on it, then push the door about 15 cm away from you, or draw the cloth aside, or just close the grip on a bar. Your head need not come down under a low thing: the hand does it and the game brings the view. |
-| A hiding spot, with a thing in the left hand | The grip is holding the thing. Take the edge with the left trigger instead, and move the hand the same way. |
+| Get out of a hiding spot | Find the bar below the opening. Take it with a fresh squeeze. Push a door about 15 cm away, slide a cloth about 15 cm in the indicated direction, or just squeeze a bare bar. |
+| Hide while carrying an object | Keep holding the object with the grip. Use the trigger on that same controller to take the bar instead. The hand motion stays the same. |
 | Flashlight in a hiding spot | It goes off by itself once you are in. The right trigger puts it on again; it stays as you leave it when you get out. To keep it on, switch off the row "Flashlight off once hidden" of the tuning panel. |
 | Fix a fault | Lower the tablet. Drop anything in the hand opposite your flashlight. Use that hand’s index finger on buttons and its side grip on handles. Follow the amber mark to the next part. If you miss, open your grip before trying again. The meter keeps the time you’ve earned. Wait for green. |
 | Plant room · Breaker (J1) | Grip the low lever under MAIN BREAKER. Lift it to the top over three seconds. If you let go, find the ring where you left the lever and lift again. |

@@ -30,7 +30,7 @@ The arrow points to the first unfinished repair. It doesn't know where the creat
 
 Brief directions return when you lower the tablet, enter another room or leave cover. They give way to hand prompts and nearby hunters. A new alarm can still name the room while you're hiding. Wait until it's safe to check your route. The arrow disappears when there are no outstanding alarms.
 
-For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Then use a trigger at the title. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
+For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). Choose **Enter VR before starting the night**. Release both triggers, wait a second at the title and pull either trigger. If you pulled too early, let go and try again. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
 
 ## Fix an alarm
 
@@ -76,12 +76,12 @@ Retry puts you back in Security at midnight on the same night. The same hiding p
 <details>
 <summary>Show one route through the three repairs (spoilers)</summary>
 
-Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave the flashlight in your right hand and pull a trigger. These are clock readings from [one run with simulated controllers](FLOWS.md#play-the-default-night), not deadlines. Patrols can change with your movements. To try this night again, press X at the report instead of pulling a trigger.
+Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave the flashlight in your right hand and wait a second at the title before pulling either trigger. These are clock readings from [one run with simulated controllers](FLOWS.md#play-the-default-night), not deadlines. Patrols can change with your movements. To try this night again, press X at the report instead of pulling a trigger.
 
 1. **12:25 AM · Climate alarm.** Raise the tablet in Security. The picture gives way to a compass in the haze. Lower it with X and turn around for the Lobby. On this run, walking on after the warning meant a Listener catch at 12:36. On the retry, the guard let the stick return to centre at the warning, watched the Listener pass and waited until the Great Hall direction came back. Go through the Great Hall and Service corridor. In the Workshop, bear right around the bench to the amber CLIMATE sign. Press Reset with your left index finger for three seconds. Grip the lit dial and turn a quarter turn counterclockwise over two seconds. The panel turned green at 12:58. Check the restored camera, lower the tablet and switch off the flashlight.
 2. **2:19 AM · Motion sensor.** Walk back into the Service corridor and take the Armour hall door. Follow the amber KEYPAD sign. Press **1, 5, 9, Enter** with your index finger, one second each. Lift between presses. The strip above the panel shows the next key in amber and completed keys in green. Turn right from the keys, step right to clear the suits of armour and run north. Look for HIDE at the sentry box, grip the handle and pull it toward you. The guard was inside by 2:41.
 3. **4:22 AM · Tap in Restrooms.** You can read the alert from inside the sentry box. Check the route with X, lower the tablet and wait for a gap. On this run the guard pushed out around 5:12 and sprinted through the Great Hall and Lobby. Click the right stick to crouch at the running tap. Turn on the flashlight, grip the handle and turn your wrist a quarter turn clockwise. Keep holding until the water stops and the sign turns green.
-4. **5:22 AM · Get out of sight.** Switch off the flashlight, back away from the sink and turn back left. Pull open the middle stall under the green HIDE sign. The guard was hidden by 5:25. Stay alive until 6 AM. You don't have to reach the front doors yourself.
+4. **5:22 AM · Get out of sight.** Switch off the flashlight, back away from the sink, sidestep left and turn around. Pull open the middle stall under the green HIDE sign. The guard was hidden by 5:25. Stay alive until 6 AM. You don't have to reach the front doors yourself.
 
 On desktop, the same controls light up. Stand still and hold E for each repair instead of moving a virtual hand. Use E to enter and leave cover, Tab for the tablet and F for the flashlight.
 

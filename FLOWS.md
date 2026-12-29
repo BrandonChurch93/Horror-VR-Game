@@ -72,8 +72,8 @@
 
 ## Enter VR
 - Start: title in a WebXR browser.
-- Steps: choose Enter VR, pull a trigger, then raise and lower the tablet with X (A with the flashlight on the left).
-- Expect: two views, a fresh start, the same room signs and directions as desktop, and the camera controls available above the feed.
+- Steps: choose Enter VR. Release both triggers, wait a second at the title and pull either one. Raise and lower the tablet with X (A with the flashlight on the left).
+- Expect: two views, a fresh start in Security, the same room signs and directions as desktop, and the camera controls available above the feed. A trigger held from entry must not clock you in. If you squeeze in the first second, release and pull again after the title has settled.
 
 ## Shut off the burst pipe
 - Start: the Storage alarm on seed 666, approaching from the Service corridor.

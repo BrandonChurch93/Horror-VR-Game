@@ -1,4 +1,4 @@
-# Horror VR Game · Status 577 · Dec 28, 2026 MT
+# Horror VR Game · Status 578 · Dec 28, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,17 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: in [the default night](../README.md#the-default-night) on `50c8d93`, a scripted player in two-eye Quest 3 emulation on a managed T4 was caught by the Listener at 12:36 AM. X retried Night 1 (seed 1912). The Workshop and Armour hall repairs cleared at 12:58 and 2:36. From the keypad the new [directions to cover](../FLOWS.md#find-cover-on-the-run) said “Turn right”, “Step right”, “Straight ahead” and “Turn left”. The guard squeezed too soon, saw “Release left grip. Squeeze again on the bar.” and got inside the sentry box at 2:41 after a fresh grip and pull.
+- MEASURED: the tap alert arrived in hiding at 4:22. The empty cloakroom rail showed CLOSED at 5:18. The guard fixed the tap at 5:22, hid in the middle stall at 5:25, won at 6 AM with 3 of 3 repairs and started Night 2 (1913). No run errors. In four pictures the text panel extended beyond an eye’s frame, but all the words were visible in both eyes. The close instructions cross the upper edge of the HIDE sign, not the handle.
+- MEASURED: the packaged game started Night 1 in Security on keyboard with Quest graphics. The headset title requires one second and a fresh trigger press. The [headset guide](../src/xr/HOW-TO-PLAY-IN-VR.md#open-the-game-on-the-headset) now explains how to start if the first pull was too early. The private playtest remains separate from a physical headset check.
+- MEASURED: `node tools/cover-prompts.mjs` passed keyboard, both flashlight hands, slide direction, missed grip and re-grip inside and out. `node tools/directions-check.mjs` passed 96,828 position and repair pairs, 46 door faces, 34 entrances and 12 routes from Security. `node tools/button-repairs.mjs` passed the three interrupted button repairs.
+
+### Earlier playable checks
+
 - MEASURED: the private preview served `0bb7c41` with no seed or settings override. Play on desktop and Enter VR followed by a trigger both started Night 1 in Security at midnight. On desktop, Camera 2 showed the Great Hall while the tablet still named Security as the guard’s room. In Quest 3 emulation, X raised the tablet. At 12:25 the haze replaced Camera 1 with a compass naming the Lobby, the Workshop and the repair. Lowering the tablet brought back “Behind you: Lobby”. The hosted check used in-memory anchor storage only in the emulator.
 - MEASURED: in one scripted, two-eye session on a managed T4, continuing past the [first warning](../FLOWS.md#let-the-listener-pass) led to a Listener chase and a 12:36 AM catch. X retried the default night (seed 1912). Stopping in the Lobby let the Listener pass. The next direction returned after the music faded. In the Workshop the compass and text agreed on “Bear right”. Reset kept its progress through a release. Turning the dial restored Camera 2. VR counts down the current hand action, not the whole job.
 - MEASURED: on that [retry](../README.md#the-default-night), the climate panel was green at 12:58, the keypad at 2:36 and the tap at 5:22. The guard used the sentry box and middle stall, won at 6 AM with 3 of 3 repairs and started Night 2 (1913). The run reported no errors. The text planes reached the edge in two samples, entering Armour hall and pulling the sentry door. The actual words were visible in both eyes. This was a controller script, not a first-time human playtest.
 - MEASURED: on this build `node tools/directions-check.mjs` checked 96,828 combinations of floor position and repair, 12 routes from Security, 34 repair-room entrances and both sides of 23 doors. All passed. `node tools/button-repairs.mjs` passed interrupted fire panel, hoist and recorder repairs.
-
-### Earlier playable checks
 
 - MEASURED: the private preview served `a874f71`. Play on desktop and Enter VR followed by a trigger both started the default Night 1 (seed 1912) in Security at midnight. The hosted VR check used an emulated Quest 3 with in-memory anchor storage for the emulator only. Both eyes showed the office. X raised Camera 1 and lowered the tablet. The sunrise image loaded (HTTP 200).
 - MEASURED: on this package a managed T4 ran [a catch and a retry](../FLOWS.md#get-caught-and-retry) with emulated controllers. On seed 19 the Statue caught the guard at the recorder at 5:39 AM with all three repairs done. Holding X did not skip the report. A fresh X restarted Night 1 at midnight, hands empty and repairs reset, with the same open hiding spots, wake order and alarm times. On the retry the guard used the scaffold, trolley, sentry box and office locker. At 6 AM the chain fell and the doors opened onto the park. A trigger started Night 2 (seed 20) without leaving VR.
@@ -30,7 +35,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Make finding open cover during a chase as clear as finding a repair. Start with the run from the Armour hall keypad to the sentry box and the retreat from the running tap to the middle stall. Let a player tell usable cover from a blocked one before reaching for it, without revealing hunters or moving the player. Keep the [default night](../README.md#the-default-night) playable on both control schemes. [Build order](08-BUILD-ORDER.md).
+Make the [VR title](../FLOWS.md#enter-vr) show when the trigger is ready. If the player pulls too early, say to release and pull again. Preserve the protection against a held trigger starting a shift on entry, after Settings or on the report. Continue the first-time player path in the actual build. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
