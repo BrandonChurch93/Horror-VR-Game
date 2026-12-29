@@ -3,6 +3,7 @@
 // words.frame() reads it and before the eyes are drawn. Node only: no page, no browser, no emulator, no renderer, no picture.
 //
 //   node tools/xrboard.mjs          lines, the record out/xrboard.json; exit 1 if a line fails
+//   node tools/xrboard.mjs --no-write  leave an existing record alone
 //
 // What it is and is not. It runs the real src/xr/words.js on a three.js scene with a page canvas that draws nothing, and reads
 // the real text of src/xr/index.js. "What a drawing of the scene would take up" is stood in for by scene.traverseVisible():
@@ -111,6 +112,40 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   // The separate sarcophagus lid helper looks up metal, not a board.
   const draw = idx.slice(idx.indexOf('function frame(dt)'), idx.indexOf('function doors()'));
   say(draw.includes(call) && !draw.includes('getObjectByName') && !wj.includes('getObjectByName'), 'no board is looked up by its name', `getObjectByName in frame ${count(draw, 'getObjectByName')}, in words.js ${count(wj, 'getObjectByName')}`);
+}
+// The Workshop is played looking down at Reset. Check the actual guide
+// geometry at that angle, not just whether the ink fits its canvas.
+{
+  const { w } = make(), m = w.boards.big.mesh;
+  const screen = { key: 'pause', lines: [{ role: 'name', text: 'Shift paused' },
+    { role: 'control', text: 'X / Y: tablet / next camera' }] };
+  const head = [40.2, 1.62, 1.01], eyes = [90, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, .05, 50));
+  const guideView = { whole: (corners, limit) => corners.every(c => eyes.every(e => {
+    const p = new THREE.Vector3(...c).project(e);
+    return Math.abs(p.z) < 1 && Math.max(Math.abs(p.x), Math.abs(p.y)) <= limit;
+  })) };
+  let worst = 0;
+  function look(down, left) {
+    const pitch = THREE.MathUtils.degToRad(-down), yaw = THREE.MathUtils.degToRad(left);
+    for (const [i, eye] of eyes.entries()) {
+      eye.rotation.set(pitch, yaw, 0, 'YXZ');
+      eye.position.set(i ? .032 : -.032, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...head));
+      eye.updateMatrixWorld();
+    }
+    w.frame({ screen, head, yaw, pitch, guideView });
+    for (const x of [-.5, .5]) for (const y of [-.5, .5]) for (const eye of eyes) {
+      const p = m.localToWorld(new THREE.Vector3(x*m.geometry.parameters.width, y*m.geometry.parameters.height, 0)).project(eye);
+      worst = Math.max(worst, Math.abs(p.x), Math.abs(p.y));
+    }
+    return m.matrixWorld.clone();
+  }
+  const anchor = look(29, 0), nod = look(27, 2);
+  say(anchor.equals(nod), 'small nods leave the pause guide fixed in the room', anchor.equals(nod));
+  for (const [down, left] of [[29, 9], [40, 14], [68, 35], [0, 65], [-43, 65], [29, 0]]) look(down, left);
+  say(m.visible && worst < 1, 'both eyes see the complete guide at Reset, looking up and turning back', worst);
+  w.hide();
+  w.frame({ head, screen: TITLE, pitch: -.5, yaw: 0 });
+  say(m.rotation.x === 0 && m.position.y === head[1] + XR.words.screen.up, 'the title does not inherit the guide tilt', m.rotation.x);
 }
 // On the way past the Lobby map, both eyes must see the whole warning,
 // including the name. The right lens in this check has less headroom.
@@ -422,7 +457,9 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
 }
 const failed = lines.filter((l) => !l.pass).length;
 out.failed = failed;
-fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'out/xrboard.json'), JSON.stringify(out, null, 1));
+if (!process.argv.includes('--no-write')) {
+  fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'out/xrboard.json'), JSON.stringify(out, null, 1));
+}
 console.log(`${lines.length} lines, FAILED: ${failed}`);
 process.exit(failed ? 1 : 0);

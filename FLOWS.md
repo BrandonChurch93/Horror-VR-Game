@@ -311,7 +311,7 @@
 
 ## Pause in VR
 - Start a night with the flashlight in your right hand. The first office hint should say X for cameras, A to pause. Tap and release A by itself. The pause board should show the time, room, completed repairs and hand controls. Turn your head. The board should come back into view without the clock, sound or hunters running.
-- Tap A again with the sticks tilted. Centre them before moving or turning. Try during the Workshop repair: check the time left, resume, release and grip the dial again. Finish the job and raise Camera 2. Pause again. The room should still be Workshop, not Great Hall. The tablet should still show Camera 2 after you return.
+- Tap A again with the sticks tilted. Centre them before moving or turning. Try looking down at the Workshop panel while pressing Reset. Pause and check that both eyes see the clock and the last control. The pause time left includes the dial, not just Reset. Resume, finish the job and raise Camera 2. Pause again. The room should still be Workshop, not Great Hall. The tablet should still show Camera 2 after you return.
 - Pause inside the spray booth and later in the middle stall. Check the hiding place and the change to the survival goal after all three repairs. Tap to resume, stay crouched and watch for dawn. Leaving VR with the board up should put the same shift on hold in the browser instead.
 - Switch the flashlight to your left hand in Settings before a new night. Tap X to pause and resume. A opens the tablet, B advances the camera, and the right grip works the handles. The two sticks never swap.
 

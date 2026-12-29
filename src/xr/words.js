@@ -493,6 +493,29 @@ export function makeWords({ scene, hides = [] }) {
         p.y = Math.min(p.y, head[1] + ahead * lens.top - spread * Math.abs(lens.top) - n.height / 2);
     }
   }
+  // A player can pause while looking down at a dial or up at a latch.
+  // Set the guide square to that gaze once. Leave it fixed in the museum
+  // while reading, unless a turn or lean would crop it in either eye.
+  function keepGuide(board, head, yaw, pitch, view) {
+    const turn = THREE.MathUtils.degToRad(guide.turnAway);
+    if (board.placed && Math.abs(turnOf(yaw - board.yaw)) <= turn && Math.abs(pitch - board.pitch) <= turn &&
+        Math.hypot(head[0] - board.at[0], head[1] - board.atY, head[2] - board.at[1]) <= guide.walkAway &&
+        (!view || view.whole(board.corners, .96))) return;
+    put(board, guide, head, yaw);
+    board.pitch = pitch; board.atY = head[1];
+    const m = board.mesh;
+    m.rotation.set(pitch, yaw, 0, 'YXZ');
+    m.position.set(0, guide.up, -guide.far).applyQuaternion(m.quaternion).add(_p.fromArray(head));
+    // Leave extra space on a fresh placement so a small nod won't move it.
+    for (let scale = guide.scale; ; scale *= .9) {
+      m.scale.set(scale, scale, 1);
+      board.size = [guide.width * scale, guide.height * scale];
+      board.corners = [];
+      for (const x of [-.5, .5]) for (const y of [-.5, .5])
+        board.corners.push(_p.set(x * board.size[0], y * board.size[1], 0).applyQuaternion(m.quaternion).add(m.position).toArray());
+      if (!view || view.whole(board.corners, .9) || scale <= 1) break;
+    }
+  }
   function show(board, key, lines, back, strip = null) {
     const text = (strip ? 'sill:' + strip.aspect + ':' : '') + JSON.stringify(lines);
     if (board.key === text) return false;
@@ -568,7 +591,7 @@ export function makeWords({ scene, hides = [] }) {
 
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines, raised? } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, deskView = null, vanView = null, pitch = 0, sill = null, coverLine = false, switchLine = false }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, deskView = null, vanView = null, guideView = null, pitch = 0, sill = null, coverLine = false, switchLine = false }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -586,7 +609,8 @@ export function makeWords({ scene, hides = [] }) {
       state.prompt = prompt.lines.map((l) => l.text).join(' | '); state.promptLines = prompt.lines.map((l) => l.text);
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
     const layout = screen?.long ? W.long : screen?.key === 'title' ? title : screen?.key === 'pause' ? guide : screen?.key === 'words' ? closing : W.screen;
-    keep(on, layout, head, yaw, layout.turnAway, layout === guide ? .12 : 0);
+    if (layout === guide && on.mesh.visible) keepGuide(on, head, yaw, pitch, guideView);
+    else keep(on, layout, head, yaw);
     // (R640) under the dock the board's own place goes on as ever: what was kept of it (small.was) is given back before the usual rules run, so they go on from the very place they left, and the dock is laid over it afterwards, for this picture only. Undocked, the board is where it would have been with no dock at all. small.docked says which, for the check
     const held = !!small.docked; if (held || shelf) { small.mesh.position.copy(small.was.p); small.mesh.quaternion.copy(small.was.q); small.mesh.scale.copy(small.was.s); small.docked = false; }
     if (shell && small.mesh.visible) {

@@ -154,7 +154,7 @@ export function installXR(o) {
     if (job) {
       objective = (FAULT[job.code] ?? job.what) + ' in ' + G.session.roomName(job) + '.';
       if (inHeadset && alarm.prog > 0) {
-        objective += ' ' + Math.max(0, alarm.secs - alarm.prog).toFixed(1) + ' s left.';
+        objective += ' ' + Math.max(0, alarm.secs - alarm.prog).toFixed(1) + ' s left in total.';
       } else if (alarm === active && !mine) {
         const seconds = Math.max(0, alarm.secs - alarm.prog).toFixed(1);
         objective += ' Hold E again to continue (' + seconds + ' s left).';
@@ -194,7 +194,8 @@ export function installXR(o) {
     // guide follow the live head. No AI, hand actions, feeds or sound ticks.
     const h = body.state.head, rig = session.rig;
     const head = _v.set(h.x, h.y, h.z).applyMatrix4(rig.matrixWorld).toArray();
-    words.frame({ screen: guideBoard, head, yaw: rig.rotation.y + h.yaw });
+    words.frame({ screen: guideBoard, head, yaw: rig.rotation.y + h.yaw, pitch: h.pitch,
+      guideView: promptEyes(renderer.xr.getCamera().cameras) });
     veil.frame({ dark: Math.max(.5, cut, body.state.dark), moving: false, dt: 0 });
     for (const w of test.wants) { w.took = true; w.left = 0; }
     return drawEyes();
@@ -1079,8 +1080,9 @@ export function installXR(o) {
     // eye's own lens, not from the picture. For each eye: the board's left and right ends and its top and bottom as shares of the
     // picture (across from the left, down from the top: under 0 or over 1 is outside it), and `whole`: its four corners are all in
     // front of the eye and inside the picture. null: no prompt is up, or no headset is on. Nothing is drawn or changed.
-    promptIn: () => {
-      const m = words.boards.small.mesh; if (!m.visible || !session.presenting) return null;
+    promptIn: (board) => {
+      const m = board === 'pause' ? words.boards.big.mesh : words.boards.small.mesh;
+      if (!m.visible || !session.presenting || (board === 'pause' && !guideBoard)) return null;
       m.updateWorldMatrix(true, false); const w = m.geometry.parameters.width / 2, h = m.geometry.parameters.height / 2, to = new THREE.Matrix4(), p = new THREE.Vector4();
       return renderer.xr.getCamera().cameras.map((c) => {
         to.copy(c.matrixWorld).invert().premultiply(c.projectionMatrix).multiply(m.matrixWorld);
