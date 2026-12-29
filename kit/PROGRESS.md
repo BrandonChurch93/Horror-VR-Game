@@ -1,4 +1,4 @@
-# Horror VR Game · Status 585 · Dec 28, 2026 MT
+# Horror VR Game · Status 586 · Dec 28, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,17 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private preview served `4549da2`. Play on desktop started Night 1 in Security. A rightward mouse drag brought the [shift desk](../FLOWS.md#read-the-shift-desk) into view. At 12:29 AM the desk and raised tablet agreed on the time, Workshop climate alarm, camera haze and 0/3 fixed. Tab lowered the tablet and “Right: Lobby” returned above the desk. No game-page errors.
+- MEASURED: in scripted Quest 3 emulation on a managed T4, sneaking moved the chair silently. Walking into it moved it and made one clatter. At 12:25 the desk and tablet showed the Workshop alarm. The first version put the directions over the room name. In the revised stereo pictures the directions sit above the glass. The guard could see the Listener approach through the vents after a sprint to the locker. It caught the guard inside at 12:36.
+- MEASURED: X retried Night 1 (1912) at midnight with no alarms, 0/3 and the chair back in place. The guard slipped out of the locker, escaped through the hollow tree and fixed the climate panel at 1:08, the keypad at 3:20 and the tap at 5:22. The guard checked 3/3 from the middle stall at 5:25, won at 6 AM and started Night 2 (1913) at midnight. This was a scripted run, not a physical headset playtest.
+- MEASURED: 44 stereo pictures, no run errors. Prompt panels fit both eyes in 86 sampled views. The chair, tablet and desk, cover door and cover prompt checks passed. The direction check covered 96,828 position and repair pairs, 23 doors, 46 faces, 34 entrances and 12 routes from Security.
+
+### Earlier playable checks
+
 - MEASURED: the private preview served `b8ced10`. Play on desktop started in Security. With the guard positioned at the [office locker](../FLOWS.md#hide-in-the-security-office) for this check, E hid the guard behind the vents and E again returned the guard to the aisle. No game-page errors. In the local 390 × 844 check, Tab and 2 showed the Great Hall from inside the locker.
 - MEASURED: on a managed T4 in scripted two-eye Quest 3 emulation, the guard sprinted to the locker and hid at 12:35 AM. The Listener followed and caught the guard inside at 12:36. The exit instruction now drops below the sightline on a turn. The slats still hide part of the approach, but the doors fold clear of the face on the lunge. X retried Night 1 (1912) at midnight with the doors shut, hands free, tablet down and no faults.
 - MEASURED: a half pull or half push sprang shut on release. A full pull hid the guard at 12:03. At 12:25 the tablet showed the Workshop alarm and the route through the Lobby despite camera haze. Pushing out brought back “Right: Lobby” at 12:29. The guard escaped via the hollow tree, fixed the climate panel by 1:08 and keypad by 3:20, hid in the sentry box, stopped the tap by 5:22 and reached the middle stall at 5:25. The 6 AM win with three repairs led to Night 2 (1913) at midnight with no faults.
 - MEASURED: 84 stereo pictures, no run errors. `node tools/cover-doors.mjs` checked the sightlines from both eyes through the door meshes, including after a reset. The cover prompt and tablet checks passed. The direction check passed 96,828 position and repair pairs, 23 doors, 46 faces, 34 entrances and 12 routes from Security.
-
-### Earlier playable checks
 
 - MEASURED: the private preview served `98dc8c0`. Play on desktop started Night 1 in Security at midnight. With the guard placed at each entrance for the keyboard check, E opened the [sentry box and middle stall](../FLOWS.md#find-cover-on-the-run). E again returned the guard to the aisle at each door. No game-page errors.
 - MEASURED: in scripted two-eye Quest 3 emulation on a managed T4, the Listener caught the direct walk at 12:36 AM. X retried Night 1 (1912). The guard escaped through the hollow tree, fixed the Workshop climate panel by 1:08 and the Armour hall keypad by 3:20. After an early squeeze, releasing and pulling the sentry box handle 20 cm opened both doors. The guard was inside at 3:24.
@@ -69,7 +74,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: replace the flat white strip on the Security desk with a dim monitor panel that helps a new guard check the shift and spot the first alarm. Keep the Lobby window and the approaching Listener in view from the locker, and keep the desk in sync with the [tablet](../FLOWS.md#check-the-cameras-before-an-alarm) on retry. [Build order](08-BUILD-ORDER.md).
+Next: give the guard a recognizable distraction on the first walk out of Security. Replace the generic Lobby clatter prop with the [coin tray](../tools/lib/alms-object.mjs) at the donation box. Let the guard take it by hand or click, throw it away from the route and watch the Listener follow the landing. Keep the path to the Great Hall clear and restore the tray on retry. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
