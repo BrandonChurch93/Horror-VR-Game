@@ -248,6 +248,31 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   say(clear && back.y > 1.85 && front.y < 1.75, 'Staff grip clears HIDE without lowering the look-back prompt',
     JSON.stringify({ clear, back: back.y, front: front.y }));
 }
+// Sprint north from the gallery window, then face the low grip on the
+// east wall. Check the outside corners through the turn, not just at rest.
+{
+  const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, .05, 50));
+  const head = [58, 1.7, 32.2];
+  for (const [about, text] of [['H20', 'Left grip: pull to hide (Confessional)'], ['H20 shut', 'Confessional: door locked']]) {
+    const { w } = make(), m = w.boards.small.mesh;
+    const prompt = { lines: [{ text, size: .28 }] }, { width, height } = m.geometry.parameters;
+    let edge = 0;
+    for (let step = 0; step <= 42; step++) {
+      const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = -Math.PI / 2 * u, pitch = -.19 - .49 * u;
+      w.frame({ head, yaw, pitch, prompt, about, coverLine: true, lens: promptLens(eyes, pitch, false, true) });
+      for (const [i, eye] of eyes.entries()) {
+        eye.rotation.set(pitch, yaw, 0, 'YXZ');
+        eye.position.set(i ? .032 : -.032, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...head));
+        eye.updateMatrixWorld();
+        for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2]) {
+          const p = m.localToWorld(new THREE.Vector3(x, y, 0)).project(eye);
+          edge = Math.max(edge, Math.abs(p.x), Math.abs(p.y));
+        }
+      }
+    }
+    say(m.visible && edge < 1, about + ': both eyes keep the confessional instruction through the turn', edge);
+  }
+}
 const failed = lines.filter((l) => !l.pass).length;
 out.failed = failed;
 fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
