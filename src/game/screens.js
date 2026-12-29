@@ -95,6 +95,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   // Escape returns focus to a closed Controls or Settings disclosure.
   // The headset reads the same objective and live input labels from text().
   const title = el('main', 'display:none'); title.id = 'night-title';
+  title.className = 'shift-shell';
   const part = (tag, css, text) => { const e = el(tag, '', text); e.className = css; return e; };
   const still = part('img', 'museum-still');
   still.alt = ''; still.src = './court.jpg';
@@ -131,6 +132,47 @@ export function buildScreens(projectName, hideView, settings = null) {
   title.append(still, header, menu);
   root.append(hide, dot, said, prompt, black, words, title);
   document.body.append(root);
+
+  // This is not the title or a report. Keep the shift and its HUD intact
+  // underneath, with no path from a title key to a new night. The same
+  // WebXR button moves here so the request stays inside a user gesture.
+  let intermission = null;
+  const pauseVR = (info, enter, desktop) => {
+    if (intermission) return;
+    const dialog = part('dialog', 'shift-shell'); dialog.id = 'shift-pause';
+    dialog.dataset.vr = 'ready';
+    dialog.setAttribute('aria-labelledby', 'pause-name');
+    dialog.setAttribute('aria-describedby', 'pause-place pause-progress pause-hint');
+    dialog.addEventListener('cancel', e => e.preventDefault());
+    const top = header.cloneNode(true);
+    top.querySelector('.shift-time').textContent = info.clock;
+    const column = part('div', 'shift-menu');
+    const heading = part('h1', 'shift-name'); heading.id = 'pause-name';
+    heading.append(part('span', 'main-name', 'Shift paused'), part('span', 'sub-name', 'Night ' + info.night));
+    const place = part('p', 'shift-goal', [info.room, info.cover].filter(Boolean).join(' · '));
+    place.id = 'pause-place';
+    const progress = part('p', 'shift-brief', info.fixed + ' of ' + info.total + ' repairs complete.');
+    progress.id = 'pause-progress';
+    const choices = part('div', 'shift-actions');
+    const slot = part('div', 'vr-slot');
+    const flat = part('button', 'play-flat', 'Continue on desktop'); flat.id = 'resume-desktop';
+    flat.addEventListener('click', () => { if (!flat.disabled) desktop(); });
+    const status = part('p', 'shift-hint'); status.id = 'pause-hint';
+    status.setAttribute('role', 'status');
+    slot.append(enter);
+    choices.append(slot, flat);
+    column.append(heading, place, progress, choices, status);
+    dialog.append(still.cloneNode(), top, column);
+    root.append(dialog);
+    intermission = { dialog, flat, status, info };
+    dialog.showModal();
+  };
+  const closePause = () => {
+    if (!intermission) return;
+    intermission.dialog.close();
+    intermission.dialog.remove();
+    intermission = null;
+  };
 
   let onStart = null, onRetry = null, setOpen = false, helpOpen = false, setFor = true;
   let input = WORDS.keys, vr = 'unknown', titleKeys = null;
@@ -201,6 +243,13 @@ export function buildScreens(projectName, hideView, settings = null) {
     title.dataset.vr = state;
     retry.disabled = play.disabled = state === 'pending' || state === 'live';
     hint.textContent = message;
+    if (intermission) {
+      const { dialog, flat, status } = intermission;
+      dialog.dataset.vr = state;
+      flat.disabled = play.disabled;
+      status.textContent = state === 'ready' ? 'The clock and hunters have stopped. Keep this tab open.' :
+        state === 'failed' ? 'Still paused. Check VR permissions and try again.' : message;
+    }
     if (state === 'live') setOpen = helpOpen = false;
     setDraw();
   };
@@ -238,7 +287,8 @@ export function buildScreens(projectName, hideView, settings = null) {
   addEventListener('blur', () => { down.clear(); });           // a key let go while the page was not listening is not held against the next press
   const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   return {
-    root, source, vrSlot, vrStatus,
+    root, source, vrSlot, vrStatus, pauseVR, closePause,
+    get paused() { return !!intermission; },
     vrTitle(keys) { titleKeys = keys; },
     // for tests and for whoever opens the list without a click: settingsOpen(true | false); answers whether it is open now
     settingsOpen(on) { if (settings && setFor && on !== undefined) { helpOpen = false; setOpen = !!on; setDraw(); } return !!settings && setFor && setOpen; },
@@ -287,6 +337,7 @@ export function buildScreens(projectName, hideView, settings = null) {
       const startCue = (report ? input.nextCues : input.startCues)?.[keys?.start];
       const retryCue = input.retryCues?.[keys?.retry];
       return { title: up, name: projectName, last: last.textContent, tip: up ? tip : '',
+        pause: intermission ? { ...intermission.info, state: vr, hint: intermission.status.textContent } : null,
         vrEntry: up && setFor ? { state: vr, hint: hint.textContent, tab: launchTab ? tab.textContent : null } : null,
         start: setFor ? play.textContent : startCue ?? (report ? input.next : input.start),
         retry: report ? (setFor ? retry.textContent : retryCue ?? input.retry) : '',

@@ -374,7 +374,14 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
     // a night starts with the flashlight on, the tablet down, standing. R470: a night taken over from another source (hand: the
     // game's handoff) keeps the flashlight as the body has it, on or off, and the phase of the last read, so that the
     // switching-off in hiding is neither missed nor made twice. F counts from the next press, as at the start of a night.
-    start(sd, hand) { on = true; drag = null; ask(); keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = hand ? !!hand.flashlight : true; tablet = false; crouch = false; cam = -1; click = false; clickWant = -1; phaseWas = hand ? hand.phaseWas ?? hand.phase ?? 'free' : 'free'; },
+    start(sd, hand) {
+      on = true; drag = null; ask(); keys.clear(); fresh.clear();
+      for (const k of held) if (WALKING.test(k)) keys.add(k);
+      yaw = pitch = 0; flashlight = hand ? !!hand.flashlight : true;
+      tablet = !!hand?.tablet; crouch = !!hand?.crouch;
+      cam = -1; click = false; clickWant = -1;
+      phaseWas = hand?.phaseWas ?? hand?.phase ?? 'free';
+    },
     stop() { on = false; drag = null; click = false; clickWant = -1; keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock?.(); },
     read(body) {
       const i = blankIntent();

@@ -384,7 +384,8 @@ async function boot() {
   let last = 0, xr = null, pictures = 0;
   // for tests: they wait on the game's steps and count its pictures, not seconds. alpha (R405): how far the last picture was
   // into the next body step (0 to 1; 0 while the night is held), so a test can say where between two steps of the rules it stood
-  app.clock = () => ({ steps: clock.step, pictures, alpha: clock.alpha });
+  app.clock = () => ({ steps: clock.step, pictures, alpha: clock.alpha, paused: game.screens.paused });
+  const resetFrameTime = () => { last = 0; clock.alpha = clock.carry = 0; };
   // For tests only (R199): holdAt(n) holds the night once its rules step (night().step) is n or more. No step is taken from then
   // on and the same instant is drawn picture after picture, so a test can take its pictures of one step of the night, the same
   // step in every run. holdAt() lets the night go on. It gives back the step it holds at, or null. A player has no key for it;
@@ -396,7 +397,7 @@ async function boot() {
     pictures++;
     const dt = last ? (ms - last) / 1000 : 0;
     last = ms;
-    if (xr && xr.frame(dt)) return;                          // a headset is on: the VR code stepped and drew this picture
+    if (xr && xr.frame(dt)) return;                          // WebXR drew the frame or held the interrupted night
     if (speed > 1) {
       const was = game.phase, most = was === 'night' ? speed : Math.min(speed, 6);
       for (let k = 0; k < most && game.phase === was && !held(); k++) clock.advance(() => game.step());
@@ -419,7 +420,7 @@ async function boot() {
   //   VR (src/xr/, R9), live mode only. `player` is the game's body (game.body.state: x, z, yaw, pitch, eye).
   //     In a headset the night still steps: src/xr/index.js runs clock.feed(dt, () => game.step()), takes the game's picture of
   //     the instant from game.frame(clock.alpha), and the sticks reach the body through game.setSource(source), never by moving it.
-  if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, drawView, game, inMetaBrowser,
+  if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, resetFrameTime, setTier, tier: () => tierName, applyView, drawView, game, inMetaBrowser,
     player: game.body, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player, note });
   const sound = attachSound(game);                           // sound: plays each rules step's list (src/game/SOUNDS.md); off in capture mode and with ?sound=0
   // R308: the loudness the player set, as a share of the level the page starts with (1, or ?level=). Nothing is called while it

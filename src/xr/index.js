@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
-import { DISPATCH_BREAK } from '../game/directions.js';
+import { DISPATCH_BREAK, shiftLog } from '../game/directions.js';
 import { wordsOf } from '../game/input.js';
 import { makeSession } from './session.js';
 import { makeInput, makeSource, titleControls } from './input.js';
@@ -115,11 +115,35 @@ export function installXR(o) {
   // caught: decided by the lead, Dec 11) and the sound is told to rest, and to go on when the session is "visible" again (R33).
   const seen = { now: 'visible', resting: false, rests: 0, wakes: 0 };
   function visibility(s) {
-    seen.now = s ? s.visibilityState : 'visible';
+    if (s !== session.session) return; // late event from a previous visit
+    seen.now = G.screens.paused ? 'paused' : s?.visibilityState ?? 'visible';
     const rest = seen.now !== 'visible';
     if (rest === seen.resting) return;
+    o.resetFrameTime();
     seen.resting = rest; if (rest) { seen.rests++; input.away(); } else seen.wakes++;
     window.__sound?.rest?.(rest);
+  }
+
+  let pauseLook = null;
+  // The night lives in this tab. Do not give the keys the guard (or
+  // request pointer lock) merely because the browser ended immersion.
+  const resumeDesktop = () => {
+    if (!G.screens.paused || session.session || button.disabled) return;
+    G.screens.closePause();
+    pauseLook = null;
+    syncButton(G.phase);
+    G.setSource(null); mine = false;
+    visibility(null);
+    setEntry('ready', readyHint);
+  };
+  function pauseShift() {
+    if (G.screens.paused) return;
+    pauseLook = body.state.look;
+    const { clock, fixed, total } = shiftLog(G.session, live);
+    const { night, route } = G.screen();
+    const b = gb.state;
+    G.screens.pauseVR({ night, clock, fixed, total, room: route?.here ?? G.session.roomName(G.state().player),
+      cover: b.phase === 'hidden' ? gb.hides[b.hidden]?.name : null }, button, resumeDesktop);
   }
 
   session.on('before', () => {
@@ -129,11 +153,14 @@ export function installXR(o) {
     if (Number.isFinite(HX?.foveation)) renderer.xr.setFoveation(HX.foveation);
   });
   session.on('enter', (s) => {
-    setEntry('live', 'Follow the instructions in your headset.');
+    const resuming = G.screens.paused, crouch = wish.crouch;
+    setEntry('live', resuming ? 'Waiting for headset tracking…' : 'Follow the instructions in your headset.');
     n.titleSteps = 0;
     input.reset(); hands.reset(); source.reset(); placed = false; phaseWas = null; wish.flashlight = !!gb.state.torch;
+    if (resuming) { wish.crouch = crouch; wish.tablet = !!gb.state.tablet; }
     settings.begin();                                      // what the browser has kept of the player's own settings: read now, and at no other time
     s.addEventListener('visibilitychange', () => visibility(s));
+    visibility(s);
     if (Number.isFinite(HX?.rate) && s.updateTargetFrameRate && [...(s.supportedFrameRates ?? [])].includes(HX.rate)) s.updateTargetFrameRate(HX.rate).catch(() => {});
     pace.asked = null;
     if (probe.state.page) probe.start(s);
@@ -143,13 +170,14 @@ export function installXR(o) {
     lid(null);
     if (tierBefore && tierBefore !== 'quest') o.setTier(tierBefore);
     tierBefore = null;
-    setEntry('ready', readyHint);
     probe.stop();
-    veil.hide(); hide.hide(); fix.hide(); way.hide(); words.hide(); tune.close(); settings.end(); hands.reset(); source.reset(); visibility(null);
+    veil.hide(); hide.hide(); fix.hide(); way.hide(); words.hide(); tune.close(); settings.end(); hands.reset(); source.reset();
     body.seat(0); seatHead = null; seatWas = 0;
-    // the flat game goes on from where the body stands, facing the way the head faced: the body is the game's own
-    if (mine) { G.setSource(null); mine = false; }     // the keyboard and mouse again (R28)
     session.rig.position.set(0, 0, 0); session.rig.rotation.set(0, 0, 0);
+    if (mine && G.phase === 'night' && !probe.state.page) pauseShift();
+    else if (mine) { G.setSource(null); mine = false; }
+    visibility(null);
+    setEntry('ready', readyHint);
   });
 
   // One button and one session, whether starting from the menu or moving
@@ -183,7 +211,8 @@ export function installXR(o) {
   }
   const setEntry = (state, message) => {
     button.disabled = state === 'pending';
-    button.textContent = state === 'live' ? 'Leave VR' : button.disabled ? 'Entering VR…' : 'Enter VR';
+    button.textContent = state === 'live' ? 'Leave VR' : button.disabled ? 'Entering VR…' :
+      G.screens.paused ? 'Resume VR' : 'Enter VR';
     const openTab = offerTab() && (state === 'tab' || state === 'failed') ? openGame : null;
     G.screens.vrStatus(state, message, { headset: inMetaBrowser ? wordsOf(source) : null, openTab });
   };
@@ -198,15 +227,16 @@ export function installXR(o) {
     } catch {
       const message = 'Could not enter VR. ' + (offerTab() ? 'Try again here or open the game separately.' : 'Check headset permissions and try again.');
       setEntry('failed', message);
-      if ((G.phase !== 'title' || probe.state.page) && o.note) o.note.textContent = message;
+      if (!G.screens.paused && (G.phase !== 'title' || probe.state.page) && o.note) o.note.textContent = message;
       button.focus?.();
     }
   });
   if (probe.state.page) button.style.zIndex = '901';
-  G.onScreen((phase) => {
+  function syncButton(phase) {
     const parent = phase === 'title' && !probe.state.page ? G.screens.vrSlot : document.body;
     if (button.parentNode !== parent) parent.appendChild(button);
-  });
+  }
+  G.onScreen(syncButton);
   if (inMetaBrowser) setEntry('checking', 'Checking VR support…');
   session.supported().then((yes) => {
     if (yes) {
@@ -331,9 +361,13 @@ export function installXR(o) {
   const lowered = () => wish.crouch || (XR.hide.eye === false && gb.state.phase !== 'free' && G.phase === 'night' && !!gb.hides[gb.state.hidden] && eyeOf(gb.state.hidden) <= live.hand.crouch + 1e-9);
   function frame(dt) {
     fit.clear();
-    if (!session.presenting) return false;
+    if (!session.presenting) return G.screens.paused;
     const f = renderer.xr.getFrame(), space = renderer.xr.getReferenceSpace();
     const pose = f && space ? f.getViewerPose(space) : null;
+    if (G.screens.paused) {
+      if (!pose || session.session.visibilityState !== 'visible') return true;
+      dt = 0; // neither the permission sheet nor tracking time belongs to the night
+    }
     n.pictures++;
     if (pose) {
       paceFrame(pose, dt);
@@ -345,7 +379,18 @@ export function installXR(o) {
         takeSeat();                                          // a visit that starts seated: the rise is taken at this first picture, under the cut of the start
         // the sticks take over from the keys; in the middle of a night the game starts the new source, which stands the head over the body
         mine = G.setSource(source);
-        if (G.phase !== 'night') { const b = gb.state; body.place(b.x, b.z, b.yaw); }
+        if (G.screens.paused) {
+          // Same source and same night: no start, no replayed button edges.
+          // The replacement headset can have a completely new floor origin.
+          body.resume(gb.state, pauseLook, lowered(), spotNow());
+          // An existing transition keeps its fade. Do not start a new
+          // blackout and run the hunters while the player cannot see.
+          liftWas = body.state.lift; seatWas = body.state.seat;
+          pauseLook = null;
+          G.screens.closePause();
+          syncButton(G.phase);
+          visibility(session.session);
+        } else if (G.phase !== 'night') { const b = gb.state; body.place(b.x, b.z, b.yaw); }
       }
     }
     if (placed) {
@@ -677,7 +722,7 @@ export function installXR(o) {
       view: flatView ? { x: flatView.pos[0], z: flatView.pos[2], yaw: deg(flatView.yaw) } : null,      // the flat game's view of this instant
       tablet: { shown: G.tablet.shown, eyes: tabletInEyes() },
       headset: { ...headset, foveation: session.presenting ? renderer.xr.getFoveation() ?? null : null, rate: session.session?.frameRate ?? null },
-      seen: { ...seen },
+      seen: { ...seen }, paused: G.screens.paused,
       // holding the pace: the share asked of each eye, how often it changed, and the size each eye was drawn at
       pace: { share: share(), asked: pace.asked, asks: pace.asks, ticks: pace.ticks, can: pace.can, eyes: session.presenting ? renderer.xr.getCamera().cameras.map((e) => [e.viewport.z, e.viewport.w]) : [] },
       probe: { ...probe.state },
@@ -876,7 +921,10 @@ export function installXR(o) {
         return;
       }
       const to = clock.step + steps; let pic = -1;
-      const t = setInterval(() => { if (clock.step >= to) { if (pic < 0) pic = n.pictures; if (n.pictures > pic || !session.presenting) { clearInterval(t); res(state()); } } }, 5);
+      const t = setInterval(() => {
+        if (G.screens.paused && !session.presenting) { clearInterval(t); res(state()); return; }
+        if (clock.step >= to) { if (pic < 0) pic = n.pictures; if (n.pictures > pic || !session.presenting) { clearInterval(t); res(state()); } }
+      }, 5);
     }),
     // for the check only: stands the body at a place (the game's own test door, game.put) with the head over it, looking `lookDeg`
     place: (x, z, lookDeg = 180) => { const ok = G.put(x, z); if (ok) body.place(x, z, THREE.MathUtils.degToRad(lookDeg)); return ok && state(); },

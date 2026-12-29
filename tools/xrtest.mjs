@@ -1614,9 +1614,19 @@ try {
   const before = await state(), rulesBefore = await xr(() => window.__game.night().step);
   await xr(() => window.__gameXR.leave());
   await page.waitForFunction(() => !window.__gameXR.state().presenting, null, { timeout: T(120000) }).catch(() => {});
-  const after0 = await state(), later = await after(30), pg = await G(() => window.__game.screen());
+  const after0 = await state();
+  const waited = await page.evaluate(async () => {
+    const first = __game.clock();
+    for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
+    return { first, last: __game.clock(), dialog: document.querySelector('#shift-pause')?.open, sound: __gameXR.state().seen.resting };
+  });
+  check('after a VR exit the night waits for the player', waited.dialog && waited.sound && after0.paused &&
+    waited.last.paused && waited.first.steps === waited.last.steps && waited.last.pictures > waited.first.pictures,
+    `step ${waited.first.steps} -> ${waited.last.steps} across ${waited.last.pictures - waited.first.pictures} browser frames`);
+  await page.click('#resume-desktop', { timeout: T(120000) });
+  const later = await after(30), pg = await G(() => window.__game.screen());
   const carried = Math.hypot(later.game.x - before.game.x, later.game.z - before.game.z);
-  check('leaving VR gives the flat game back', pg.start !== WORDS.start && after0.presenting === false && later.step > after0.step && later.phase === 'night' && later.source === 'keyboard and mouse' && later.tier === flat.tier && later.canvas.width === flat.canvas.width && later.canvas.height === flat.canvas.height && carried < 0.001 && pg.phase === 'night' && !later.hands.tabletOnHand,
+  check('choosing desktop gives the flat game back', !pg.pause && pg.start !== WORDS.start && after0.presenting === false && later.step > after0.step && later.phase === 'night' && later.source === 'keyboard and mouse' && later.tier === flat.tier && later.canvas.width === flat.canvas.width && later.canvas.height === flat.canvas.height && carried < 0.001 && pg.phase === 'night' && !later.hands.tabletOnHand,
     `presenting ${after0.presenting}; the night goes on flat (step ${after0.step} -> ${later.step}, the game is at: ${later.phase}); the body is driven by: ${later.source}; setting ${before.tier} -> ${later.tier}; canvas ${before.canvas.width}x${before.canvas.height} -> ${later.canvas.width}x${later.canvas.height} (was ${flat.canvas.width}x${flat.canvas.height}); the body stands ${r(carried * 1000, 2)} mm from where it stood in VR; the tablet is back before the eyes: ${!later.hands.tabletOnHand}`);
   // the flat night holds the mouse, as it does in any flat night (src/game/input.js): Esc lets it go, and so does the check
   const held = await xr(() => { const h = !!document.pointerLockElement; document.exitPointerLock?.(); return h; });

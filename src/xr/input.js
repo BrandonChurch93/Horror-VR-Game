@@ -6,7 +6,7 @@ import { BODY_DT } from '../core/time.js';
 // makeInput() reads the sticks, the buttons and the hands once a picture into `wish`.
 // makeSource() is VR's source for the game's input interface (src/game/input.js): once every body step the game asks
 // read(body) and gets an intent. index.js hands it over with game.setSource() when a headset session starts, and gives
-// the keyboard and mouse back when it ends. VR decides nothing here: the body walks, the game picks the thing in front.
+// the keyboard and mouse back on a desktop resume. The body walks, the game picks the thing in front.
 //
 // Meta Quest Touch controllers, the WebXR standard layout:
 //   buttons 0 trigger, 1 grip, 3 stick click, 4 X (left) or A (right), 5 Y (left) or B (right); axes 2 and 3 the stick.
@@ -345,7 +345,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // (R432, a trial) The game calls this at a night's start and also when it gives this source the body in a night that is
     // on (src/game/game.js, setSource: the first picture of a session). A letting-go that waits (`hung`) is dropped with a
     // new night and kept in the same one; a trigger that is down now is an old pull (input.stale).
-    // (R470) In a night that is on the game gives a second value, handoff = { flashlight, phase, phaseWas }: the flashlight
+    // (R470) During a handoff the flashlight, tablet and crouch keep their state. The flashlight
     // stays as the body has it, on or off, and phaseWas is the body's phase at the last read of the source that leaves, so the
     // switching-off in hiding (R86, below) is neither missed nor made twice. With no handoff it is a new night: lit, 'free'.
     start(seed, handoff) {
@@ -353,7 +353,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       if (!handoff || seed !== night) hung = null;
       night = seed; input.stale?.();
       wish.flashlight = handoff ? !!handoff.flashlight : true;
-      wish.tablet = false; wish.crouch = false;
+      wish.tablet = !!handoff?.tablet; wish.crouch = !!handoff?.crouch;
       Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
       onStart?.(seed);
     },

@@ -205,6 +205,7 @@ function transport(manifest, rate) {
     const storage = n?.player?.room === 'storage' ? g.things() : null;
     const dock = n?.player?.room === 'dock' ? g.things() : null;
     return JSON.stringify({ phase:screen?.phase ?? 'loading', night:screen?.night, clock:n?.clock, step:n?.step,
+      pause:screen?.pause ?? null,
       menu:screen?.title ? { report:screen.last, tip:screen.tip, start:screen.start, retry:screen.retry, vr:screen.vrEntry,
         controls:screen.helpOpen ? screen.help : undefined } : null,
       coordinates:'Metres, +x east, +z south. Camera indices start at 0.', player:n?.player,
@@ -232,7 +233,7 @@ function transport(manifest, rate) {
     await g.ready;
     if (g.info().mode !== 'live') return;
     const end = g.clock().steps + Math.ceil(Math.max(0,ms)*rate/1000);
-    while (g.clock().steps < end) await frame();
+    while (!g.clock().paused && g.clock().steps < end) await frame();
   };
 }
 const js = '('+transport.toString()+')('+JSON.stringify(table)+','+BODY_HZ+');\n';

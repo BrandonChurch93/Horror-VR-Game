@@ -171,7 +171,15 @@ export function makeBody({ free, sight, grid, speeds, share }) {
     headOnMap(); still();
   }
 
-  function settle(inNight, lowered, inHide = false, spot = null) {
+  // Rebase a suspended shift on the new headset floor. There was no walk
+  // or posture change to animate while the player was outside VR.
+  function resume(b, look, lowered, spot) {
+    place(b.x, b.z, look);
+    settle(true, lowered, b.phase !== 'free', spot, true);
+    still();
+  }
+
+  function settle(inNight, lowered, inHide = false, spot = null, resume = false) {
     headOnMap();
     const stand = Math.max(s.standing + s.seat, XR.crouch.standingFloor);
     const H = XR.hide, held = H.eye !== false && !!spot && Number.isFinite(spot.eye) && spot.phase !== 'exiting';
@@ -187,7 +195,7 @@ export function makeBody({ free, sight, grid, speeds, share }) {
       if (s.hideEye !== null) { s.hideEye = null; s.lift = 0; s.ry = s.seat; s.pry = s.seat; }
       // a stick crouch (or, with `hide.eye` off, a low hiding spot) lowers the rig; a real crouch needs nothing done here
       const drop = s.seat + (lowered ? -(1 - share) * stand : 0), most = (stand * (1 - share) * BODY_DT) / XR.crouch.time;
-      s.ry += Math.max(-most, Math.min(most, drop - s.ry));
+      s.ry = resume ? drop : s.ry + Math.max(-most, Math.min(most, drop - s.ry));
     }
     s.low = !!lowered;
     s.eye = s.head.y + s.ry;
@@ -241,5 +249,5 @@ export function makeBody({ free, sight, grid, speeds, share }) {
   function rig(alpha) {
     return { x: s.prx + (s.rx - s.prx) * alpha, y: s.pry + (s.ry - s.pry) * alpha, z: s.prz + (s.rz - s.prz) * alpha, yaw: s.pyaw + (s.yaw - s.pyaw) * alpha };
   }
-  return { state: s, setHead, place, face, ask, after, idle, carry, rig, realCrouch, seat, solid, setSight: (g) => { seeGrid = g; } };
+  return { state: s, setHead, place, resume, face, ask, after, idle, carry, rig, realCrouch, seat, solid, setSight: (g) => { seeGrid = g; } };
 }

@@ -44,6 +44,8 @@ Brief directions return when you lower the tablet, enter another room or leave c
 
 For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). If the preview shows **Open game in new tab**, choose it and switch to that tab. Choose **Enter VR** before starting the night. Canceling the VR request leaves you at the title. Try again there.
 
+If VR ends mid-shift, [the night pauses](FLOWS.md#resume-an-interrupted-shift). Keep that tab open and choose **Resume VR** or **Continue on desktop**. The clock and hunters stay put even if you cancel a VR request. Closing or reloading the tab loses the night.
+
 Let go of both triggers. When the board says “Pull a trigger to start the night” in green, pull either one. If you pulled too early, follow the amber release instruction first. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
 
 ## Fix an alarm

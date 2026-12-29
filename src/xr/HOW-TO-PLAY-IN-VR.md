@@ -56,7 +56,9 @@ What to know on this first walk:
 - Nothing is measured on a real headset. The game was only driven through an emulated Quest 3. Comfort, sizes, speeds and reach are UNKNOWN until you play; "Tell the builder" at the end lists what to look for.
 - Settings. On the test page, reloading or closing the tab loses your settings. The Settings board says so there: "Settings reset when you reload or close this tab." (READ in the test page's own script and the board's: not tried on a headset.) The normal build can keep them for your next visit if the browser allows; there the board says which it is: "Kept in this browser for the next visit." or "Not saved: this browser refused. The rows marked * hold for this visit only."
 
-To leave: press the Meta button on the right controller and leave the page, or take the headset off and press **Leave VR** on the page. The flat game goes on from where you stood.
+If you leave VR during a shift, **keep the game tab open**. The pause screen shows the time, room, hiding place if you're in one, and completed repairs. The clock, hunters and sound stop. Select **Resume VR** to pick up where you left off. If you cancel the browser prompt, the shift stays paused. Choose **Continue on desktop** only if you want to use the keyboard and mouse instead.
+
+This is a pause in the current tab, not a saved game. Closing or reloading the page starts over.
 
 ### From your own PC (not tried on a real headset: STATED, from how the Quest Browser works)
 

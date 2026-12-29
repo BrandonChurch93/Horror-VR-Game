@@ -36,7 +36,7 @@ function listen({eye,per}){
    const g=window.__game,s=X.state(),b=document.getElementById('enter-vr'),bb=b.getBoundingClientRect();
    const xy=[Math.floor(bb.left+bb.width/2),Math.floor(bb.top+bb.height/2)];
    const n=s.phase==='night'?g.night():null;
-   return {xr:s.presenting,phase:s.phase,source:s.source,views:s.views,step:n?.step,seed:n?.seed,t:n?.t,
+   return {xr:s.presenting,paused:s.paused,phase:s.phase,source:s.source,views:s.views,step:n?.step,seed:n?.seed,t:n?.t,
     room:n?.player.room,pos:n?[n.player.x,n.player.z]:null,label:b.textContent,box:[bb.x,bb.y,bb.width,bb.height],
     xy,hit:who(document.elementFromPoint(...xy)),focus:who(document.activeElement),
     lock:who(document.pointerLockElement),mouse:g.mouse(),events:D.events.length,visible:document.visibilityState};
@@ -59,7 +59,7 @@ try{
    const data=await go(()=>({s:window.__buttonTest.read(),events:window.__buttonTest.events}));
    const row={id,...data.s};r.rows.push(row);r.events=data.events;save();
    eq(row.events,r.events.length);eq(row.visible,'visible');
-   eq(row.label,row.xr?'Leave VR':'Enter VR');
+   eq(row.label,row.xr?'Leave VR':row.paused?'Resume VR':'Enter VR');
    assert(row.box[2]>0&&row.box[3]>0&&row.xy.every((x,i)=>x>=0&&x<size[i]));
    eq(!!row.lock,row.mouse.locked);
    console.log('Read',id,row.phase,row.xr,row.room,row.step,row.label,'at',row.xy,'lock',row.lock,'focus',row.focus);
@@ -85,7 +85,7 @@ try{
    // This is not an attempt to click through the emulated headset.
    assert(from.xr);await mark(id);
    assert(await go(()=>window.__gameXR.leave()));
-   await until(()=>!window.__gameXR.state().presenting&&window.__gameXR.state().source==='keyboard and mouse');
+   await until(night=>!window.__gameXR.state().presenting&&window.__gameXR.state().paused===night,from.phase==='night');
    await settle();
    const to=await record(id);
    eq([to.phase,to.xr,to.step,to.pos],[from.phase,false,from.step,from.pos]);
@@ -134,7 +134,7 @@ try{
  const office=await record('office');eq([office.phase,office.room,office.seed,office.step],['night','office',1,anchor]);
  await eyePhoto('office',office);
  const flat=await end('exitNight',office);
- eq([flat.xr,flat.source,flat.step,flat.room],[false,'keyboard and mouse',anchor,'office']);
+ eq([flat.xr,flat.paused,flat.lock,flat.hit,flat.step,flat.room],[false,true,null,'enter-vr',anchor,'office']);
  await flatPhoto('flat',flat);
  const attempt=await click('ordinary',flat);
  let result=attempt,esc=null,released=null,recovery='not needed';

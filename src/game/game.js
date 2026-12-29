@@ -45,7 +45,7 @@ export async function makeGame(o) {
   let filler = brain ? makeBot({ sim, nav, body, skill: SKILLS[brain], rules: live }) : keys, seedNow = seed;
   // R470 (lead mails 956 and 958): a source that takes over a night that is on is not at the start of a night. A new night starts
   // lit, with start(seed) and nothing more. A change of source in a night gives the one that comes start(seed, handoff):
-  //   handoff = { flashlight, phase, phaseWas }: the body's flashlight as it is, the body's phase as it is, and the body's phase
+  //   Keep flashlight, tablet, crouch, the body's phase as it is, and the body's phase
   //   at the LAST READ of the source that leaves. The body can turn to 'hidden' in a step that no source has read yet, and the
   //   switching-off in hiding (R86) is made at the read that first sees 'hidden' after 'entering': with phaseWas the source that
   //   comes makes it, as the one that left would have. It is kept here and not asked of a source, so that it holds through two
@@ -55,7 +55,14 @@ export async function makeGame(o) {
   function setSource(next) {
     next ??= keys;
     if (brain || !next?.read) return false;
-    if (next !== filler) { if (phase === 'night') { filler.stop?.(); next.start?.(seedNow, { flashlight: body.state.torch, phase: body.state.phase, phaseWas: readPhase }); } filler = next; shownOffer = -1; }
+    if (next !== filler) {
+      if (phase === 'night') {
+        const { torch, tablet, crouch, phase } = body.state;
+        filler.stop?.();
+        next.start?.(seedNow, { flashlight: torch, tablet, crouch, phase, phaseWas: readPhase });
+      }
+      filler = next; shownOffer = -1;
+    }
     body.words(wordsOf(filler), byHandOf(filler), atEdgeOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
     return true;
   }

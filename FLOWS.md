@@ -309,6 +309,12 @@
 - Hold a trigger on entry or pull it during the first second. The board should ask you to release it, not start the shift. Pulling the other trigger before letting go should ask you to release both. Release both, then pull either one at the green prompt.
 - At the title open Settings with Y, swap the flashlight hand, and close with B. The board should now name the left flashlight, right grip, A for the tablet and B for Settings. A trigger held through closing Settings must be released before it can start a night.
 
+## Resume an interrupted shift
+- After the Workshop climate repair, end the immersive session without closing the tab. Expect Shift paused, Night 1, Workshop, the current time, one repair done and no mouse capture. Wait and press Escape. The clock, guard, creatures and audio must stay stopped.
+- Choose Resume VR, cancel the permission prompt and check that the same choices remain. Try again. Expect the same position and direction, not a title, a fresh start or a black view. Raise the tablet on Camera 2 and repeat. The camera should still be up and the next press should lower it.
+- Repeat inside the Workshop spray booth. Resume, slide back out and finish the keypad and tap. Repeat while crouching inside the middle stall. The room and cover on the pause screen should match the guard, not the selected camera. Check the tablet for 3/3 and stay hidden to 6 AM.
+- Start Night 2, leave VR and choose Continue on desktop. The clock should advance with the same night and keyboard controls. Leaving the title before clock-in should never open a shift pause.
+
 ## Shut off the burst pipe
 - Start: the Storage alarm on seed 666, approaching from the Service corridor.
 - Steps: enter Storage, follow the amber valve signs around the shelving and look down at the wheel. On desktop stand still and hold E. In VR squeeze the side grip on the rim with the hand opposite the flashlight, move that hand clockwise, then hold until green. Try releasing halfway and gripping again.
