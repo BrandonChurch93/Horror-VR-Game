@@ -1,5 +1,48 @@
 import * as THREE from 'three';
 import { border } from '../game/repair-labels.js';
+import { hardware } from '../game/repair-hardware.js';
+import { floorLit } from '../core/play.js';
+
+// Local +X faces the person at the grip; +Z is the travel, not
+// necessarily their left. The two rods run into the side of the trunk.
+// Neither rail continues through the centre of the player's view.
+export function treeGuide(parent, h) {
+  const root = new THREE.Group();
+  root.name = 'Hollow tree · curtain slide';
+  root.visible = false;
+  parent.add(root);
+  const brass = '#ce904b', gilt = '#ffdb8a';
+  const car = hardware(root), rails = hardware(root);
+  for (const s of [-1, 1]) {
+    const y = s * 0.104;
+    car.add(new THREE.CylinderGeometry(0.012, 0.012, 0.086, 10).rotateZ(Math.PI / 2), brass, -0.044, y, 0);
+    car.barrel(brass, -0.086, y, 0.019, 0.021, 0.065);
+    car.barrel(gilt, -0.086, y, 0.046, 0.022, 0.009);
+    rails.barrel(brass, -0.086, y, 0.5, 0.011, 1);
+  }
+  car.box(brass, -0.084, 0, 0.016, 0.026, 0.208, 0.036);
+  car.box(gilt, -0.077, 0, 0.111, 0.029, 0.101, 0.178);
+  car.box('#123d35', -0.061, 0, 0.111, 0.008, 0.089, 0.167);
+  const carriage = car.finish('Hollow tree · slide carriage');
+  const rods = rails.finish('Hollow tree · telescoping guides');
+  for (const m of [carriage, rods]) floorLit(m.material);
+  const p = hardware(root);
+  for (const z of [0.068, 0.118]) for (const s of [-1, 1]) {
+    p.add(new THREE.BoxGeometry(0.006, 0.014, 0.052).rotateX(s * 0.845), gilt, -0.054, s * 0.014, z + 0.02);
+  }
+  const arrows = p.finish('Hollow tree · direction of pull', { emissive: gilt, emissiveIntensity: 0.31 });
+  return {
+    hide() { root.visible = false; },
+    place(c, point) {
+      const inside = c.mode === 'out';
+      root.visible = true;
+      root.position.fromArray(point);
+      root.scale.set(inside ? -1 : 1, 1, c.way[2]);
+      rods.scale.z = 0.945 - (point[2] - h.z) * c.way[2];
+      arrows.visible = c.open;
+    },
+  };
+}
 
 // A single revolving profile for all the outside handholds. The grip
 // centre and long axis are the ones used by the hand, not a screen cue.

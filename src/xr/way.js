@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
-import { addCoverPlate, coverGrip } from './cover-hardware.js';
+import { addCoverPlate, coverGrip, treeGuide } from './cover-hardware.js';
 import ROOMS from '../../data/rooms.json';
 
 // Hiding by hand (the lead's mail 249 of Dec 14, the rough pass of Phase 5).
@@ -102,6 +102,8 @@ export function makeWay({ scene, game, lookOut }) {
   const mark = addCoverPlate(panel);
   const bar = new THREE.Mesh(coverGrip(), lit(GREY, 0.3)); bar.name = 'way edge';
   bar.material.vertexColors = true;
+  const tree = game.things?.tree;
+  const guide = tree && treeGuide(group, gb.hides[tree.i]);
   // the edge inside a spot: over the spot's dark shell (hide.js draws that over everything at 997), under the black of a cut (999)
   const inner = new THREE.Mesh(bar.geometry, new THREE.MeshBasicMaterial({ color: GREY, vertexColors: true, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
   inner.name = 'way edge inside'; inner.renderOrder = 998; inner.frustumCulled = false;
@@ -234,6 +236,7 @@ export function makeWay({ scene, game, lookOut }) {
   function draw({ presenting, dt, head, b }) {
     if (presenting && !added) { scene.add(group); added = true; }
     group.visible = !!presenting && W.on;
+    guide?.hide();
     panel.visible = bar.visible = inner.visible = false; shown = null;
     if (!group.visible || !b) return;
     if (cur && !cur.held && cur.d > 0) cur.d = Math.max(0, cur.d - (Math.max(0, dt) / W.back) * cur.need);      // let go: it falls shut again
@@ -256,6 +259,16 @@ export function makeWay({ scene, game, lookOut }) {
     const color = !c.open ? BLOCKED : c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : GREY;
     const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
+    if (guide && c.i === tree.i) {
+      // No overlay here: both grips fit on real rails. A glove, or
+      // the camera tablet, can correctly pass in front of either one.
+      bar.visible = true; tint(bar.material, color, glow);
+      bar.position.fromArray(p); bar.rotation.set(0, 0, 0);
+      bar.scale.set(W.bar.thick, W.bar.long, W.bar.thick);
+      guide.place(c, p);
+      if (c.open) tree.slide(c.d / c.need, c.mode === 'out');
+      return;
+    }
     if (c.mode === 'out') {
       // Keep the handle above the dark shell (997) but behind the tablet
       // case (997.25) throughout the lift and drop. Only the overlapping

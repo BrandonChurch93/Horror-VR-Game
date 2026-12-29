@@ -354,7 +354,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   // whether the body is free to take it (a hand that is full, a body in a hiding spot: state.holding, state.phase), and the body
   // makes its own choice at a grab AFTER the feet of that step have moved (tools/handanchor.mjs counts where the two differ).
   const takeable = () => nearestThrowable()?.i ?? -1;
-  return { state: s, start, step, human, view, put, switches, hides, jobs, makers, takeable, clearLine, walkable, ok, say, words(w, hand = null, edge = null) { W = w ?? WORDS.keys; byHand = typeof hand === 'function' ? hand : null; atEdge = typeof edge === 'function' ? edge : null; },
+  return { state: s, get hideTime() { return hideT; }, start, step, human, view, put, switches, hides, jobs, makers, takeable, clearLine, walkable, ok, say, words(w, hand = null, edge = null) { W = w ?? WORDS.keys; byHand = typeof hand === 'function' ? hand : null; atEdge = typeof edge === 'function' ? edge : null; },
     // for tests only (R245, R251): a hiding spot's own eye height for this page; null gives it back to the data's
     hideEye(code, metres) { const h = hides.find((q) => q.code === code); if (!h) return false; h.own = metres === null ? (typeof mapHide[code]?.eye === 'number' ? mapHide[code].eye : null) : metres; return true; } };
 }

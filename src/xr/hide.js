@@ -167,7 +167,7 @@ export function makeHide({ scene, view }) {
   }
   // once a picture. spot: the game's hiding spot (src/game/body.js, hides[i]) while the body is in it, else null;
   // eye: how high the eyes are over the floor now
-  function frame({ spot, eye }) {
+  function frame({ spot, eye, physical = false }) {
     if (!spot) { if (s.on) hide(); return; }
     if (s.on && s.i === spot.i) return;                       // it stands where it was put: nothing follows the head
     const w = opening(spot.kind), low = XR.hide.under?.[spot.code];
@@ -182,7 +182,9 @@ export function makeHide({ scene, view }) {
     const key = JSON.stringify(w);
     if (built !== key) { build(w); built = key; }
     const [ax, az, aimed] = aim(spot), look = lookOut(spot), d = Math.hypot(ax - spot.x, az - spot.z) || 1;
-    mesh.position.set(spot.x, eye, spot.z); mesh.rotation.set(0, look, 0); mesh.visible = true;
+    // Keep the prompt's frame of reference even when the room itself
+    // surrounds the player. Only the artificial dark shell is redundant.
+    mesh.position.set(spot.x, eye, spot.z); mesh.rotation.set(0, look, 0); mesh.visible = !physical;
     s.on = true; s.i = spot.i; s.look = look; s.aimed = aimed; s.wide = w.x[1] - w.x[0]; s.tall = w.y[1] - w.y[0]; s.over = w.y[1]; s.under = -w.y[0]; s.byBand = w.byBand; s.dim = w.black;
     s.left = -w.x[0]; s.right = w.x[1]; s.soft = { over: w.soft.y[1], under: w.soft.y[0], left: w.soft.x[0], right: w.soft.x[1] };
     s.room = Math.max(XR.hide.room, s.left + s.soft.left, s.right + s.soft.right); s.place = [spot.x, eye, spot.z];

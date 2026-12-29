@@ -48,9 +48,9 @@ export function buildScreens(projectName, hideView, settings = null) {
   // One slot at eye height for every spot as shipped; with stage.hide.byKind on, each kind of spot has its own shape (R63 b, stage.hide.views):
   // a band across the view (its four heights from the top) or, with upright, a gap down it (its four places from the left).
   const hide = el('div', 'position:absolute;inset:0;opacity:0'); let hideIs = '';
-  const hideLook = (kind) => {
+  const hideLook = (kind, physical) => {
     const V = (hideView.byKind && hideView.views?.[kind]) || hideView, [b0, b1, b2, b3] = V.band, dim = `rgba(0,0,0,${V.dim})`;
-    const g = `linear-gradient(${V.upright ? 'to right,' : ''}#000 0,#000 ${b0}%,${dim} ${b1}%,${dim} ${b2}%,#000 ${b3}%,#000 100%)`;
+    const g = physical ? 'transparent' : `linear-gradient(${V.upright ? 'to right,' : ''}#000 0,#000 ${b0}%,${dim} ${b1}%,${dim} ${b2}%,#000 ${b3}%,#000 100%)`;
     if (g !== hideIs) { hideIs = g; hide.style.background = g; }
     return V;
   };
@@ -242,7 +242,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     prompt(text) { show(prompt, text); },
     say(text, info = null) { notice = text ? info : null; show(said, text); },
     clearOf(top) { const t = Number.isFinite(top) ? top : null; if (t !== tabletTop) { tabletTop = t; placeSaid(); } },
-    black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k, kind) { lines(k, hideLook(kind)); hide.style.opacity = k; },
+    black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k, kind, physical = false) { lines(k, hideLook(kind, physical)); hide.style.opacity = k; },
     words(text, k) { set(words, text); words.style.opacity = k; },
     // what is on the screen in words. title: is the title up; name, last, start, help: its four lines (last is the line on the
     // night before, '' on the first); prompt, said: the two lines under the view; words: the closing words at dawn ('' when
