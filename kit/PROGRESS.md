@@ -1,4 +1,4 @@
-# Horror VR Game · Status 591 · Dec 29, 2026 MT
+# Horror VR Game · Status 592 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,17 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private preview served `8ec34fa`. Play on desktop started Night 1 (1912) in Security. A drag changed the view, with the graphics context intact at both readings. The [stacked chairs](../FLOWS.md#escape-past-the-stacked-chairs) now carry a yellow tag. Sneak past or knock them over and run for the striped trolley. The escape cue changes with your heading, calls for a sneak three metres out and gives way to the grip instruction.
+- MEASURED: in scripted Quest 3 emulation on a managed T4 with `8ec34fa`, the crash at 12:27 AM brought the Listener. Waiting led to a 12:28 catch. X reset Night 1 and the chairs. On the retry the guard hit the same stack, ran right, eased off to half tilt and squeezed the rail at 12:29. From under the sheet the guard saw the Listener search at 12:31, read the Workshop alert at 12:35 and got out at 12:43.
+- MEASURED: the guard fixed the climate panel by 12:55, read the motion alert from the spray booth, cleared the keypad by 3:00, hid in the sentry box, stopped the tap by 4:49 and checked 3/3 from the middle stall at 4:52. The 6 AM win led to Night 2 (1913) in Security. On desktop Z kept the stack upright, walking tipped it with one clatter, E got the guard under the sheet, Tab opened the cameras and E let the guard out.
+- MEASURED: the Workshop light switch instruction and the tap directions used to run off the edge of the view on turns. In `8ec34fa` directions re-centre sooner on turns and stay put on a straight step. All 103 sampled prompts fit both emulated eyes, including the Workshop switch at 12:46 and the turn into the Restrooms at 4:45. The T4 returned 106 stereo and 16 desktop pictures with no reported errors. All 28 local VR board checks passed, as did the chair fall, both trolley grips and the route check (96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security).
+
+### Earlier playable checks
+
 - MEASURED: the private owner preview served `ef2aeba`. Chrome on Intel UHD 630 had lost graphics before clock-in. With no special settings it now prepared one view of Security, started Night 1 on **Play on desktop** and responded to a drag with zero context losses. The sandbox drew slowly. This verified startup and input, not frame rate. The lighter start does not change Meta Browser's graphics.
 - MEASURED: in scripted Quest 3 emulation on a managed T4, hitting the [cleaning cart](../FLOWS.md#use-the-cleaning-cart) at 12:29 AM started a hunt. The Listener caught the guard at 12:30. X restarted Night 1 (1912) in Security at midnight with the cart upright. On the quiet approach the guard dropped the spray bottles back onto the cart, took them again and threw them east at 12:28. The Listener searched the landing instead of chasing the guard.
 - MEASURED: the guard pulled the cleaner’s cupboard open, hid at 12:34, checked the Workshop alarm from cover at 12:35 and pushed out at 12:41. The climate panel cleared by 1:04. After the motion alert in the spray booth, the guard finished the keypad at 3:00, hid in the sentry box and stopped the tap by 5:37. The tablet showed 3/3 in the middle stall at 5:40. The 6 AM win led to Night 2 (1913) in Security.
 - MEASURED: the T4 run on `ef2aeba` returned 121 stereo and 17 desktop pictures with no reported errors. All 75 sampled prompt panels fit both eyes. On desktop Z kept the cart quiet, walking tipped it once, two clicks took and threw the bottles, E opened and exited the cupboard and Tab worked inside. The cart, Workshop, cover doors, grip prompts and 26 board checks passed. Directions covered 96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security. This was not a physical headset test.
-
-### Earlier playable checks
 
 - MEASURED: the private preview served `7f9eb49`. Desktop play started in Security and dragging turned the camera without browser errors. In the [Workshop](../FLOWS.md#distract-the-listener-in-the-workshop) on a managed T4, sneaking kept the red tool trolley quiet. Walking into it tipped it with one clang. Two clicks picked up and threw the paint tins. E opened the spray booth, Tab showed the cameras from cover and E let the guard back out.
 - MEASURED: in scripted Quest 3 emulation on that package, the trolley clang at 12:46 AM brought the Listener through the Service corridor door. It caught the guard at 12:47. X restarted Night 1 (1912) at midnight with the trolley upright. On the retry the guard crept past, dropped the tins, gripped them again and threw them through the doorway. The Listener searched by the landing instead of hunting the guard.
@@ -99,7 +104,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: replace the plain block for the [stacked chairs](../data/map.json) (N13) farther east in the Service corridor. Make the danger visible before a collision, steer the repair compass clear of it and let a noisy guard run for cover. [Build order](08-BUILD-ORDER.md).
+Next: make the route to the Plant room readable on a first visit. Show the [bucket under the drip](../data/map.json) (N14, 57.2, 10.6) before the player runs into it. Keep the quiet route clear and give a chased guard a way back to the Riser cupboard (H10, 48.95, 12.5) when it is open. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
