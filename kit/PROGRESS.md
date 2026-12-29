@@ -1,4 +1,4 @@
-# Horror VR Game · Status 601 · Dec 29, 2026 MT
+# Horror VR Game · Status 602 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: when the van is boarded up, [pull open the loose crate](../FLOWS.md#hide-in-the-loose-crate) at the far end of the Loading dock. Both front panels swing out. Watch the lane through the front gap, then push the inside grip to leave. On seed 1, crossed boards and a red grip marked the nailed-shut crate. The same pull left the guard outside at 12:09 AM.
+- MEASURED: on `61dcb4d` in scripted Quest 3 emulation on a managed T4 (Night 1, seed 9), the hoist cleared at 12:30 AM. The guard was inside the crate at 12:36 and read the open-case alert from cover at 2:15. Leaving early and switching on the flashlight brought the Lamplighter straight to the guard. The 2:29 catch report showed 1/3 fixed.
+- MEASURED: X restarted the same night at midnight. The guard watched the Lamplighter pass, left at 2:42, locked the Antiquities case at 3:01 and hid in the sarcophagus at 3:09. The PA alert came through at 4:14. The guard pulled the plug at 4:32 and hid in the sheeted scaffold from 4:38 through 5:59. The chain fell at 6 AM with 3/3 fixed. Night 2 (seed 10) opened in Security at midnight.
+- MEASURED: looking up and turning in the crate clipped the exit cue in nine pictures and three sampled transitions on `7c761e7`. On `61dcb4d`, the line sat below the patrol and all 71 pictured prompts and 44 transition prompts fit both eyes. All 44 local VR text checks passed, including both grip hands. The T4 returned 91 stereo and 10 desktop pictures without reported errors.
+- MEASURED: on desktop, E opened the crate, Tab then 9 showed the dock from inside, and Tab then E let the guard out. The [private preview](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) served `61dcb4d`. Play on desktop started Night 1 in Security, 9 selected the Loading dock on the tablet and Tab lowered it. All 136 local payloads matched, including 104 packed assets.
+
+### Earlier playable checks
+
 - MEASURED: the [Loading dock route](../FLOWS.md#throw-the-bottle-crate-and-hide-under-the-van) now has a working pallet jack, rolling oil drum and six bottles in a throwable wooden carrier. On desktop, sneaking spared the jack and drum. Walking into each made one clang. A click picked up the bottles, a second click threw them, and one crash scattered 42 pieces. E hid the guard under the van, Tab then 9 showed the dock from cover and E let the guard out after lowering the tablet.
 - MEASURED: on `69422ac` with scripted Quest 3 controllers on a managed T4 (Night 1, seed 1), the Listener followed the glass at 12:27 AM, then the guard's footsteps. Walking to the van ended in a 12:29 catch with 0/3 fixed. X restarted the same night at midnight with the bottles intact. Sprinting as the same throw landed got the guard under the van by 12:29. The Listener searched beside the wheels and was back on patrol by 12:34. The guard was still hidden at 12:36.
 - MEASURED: on a separate start (seed 9), the guard reached the roller door without hitting the freight. Holding the lower hoist button with the left index finger for six seconds cleared the alarm at 12:30 AM (1/3). With the van boarded up, the next direction pointed back right to the loose crate. This check stopped at 12:31, not dawn.
 - MEASURED: two instructions clipped in the first run, and looking back at the van placed the grip text across the Listener's face. The revised layout keeps the hoist and van instructions in view and raises the grip text on the look back down the lane. All 42 pictured prompts and five sampled transitions fit both eyes. The T4 returned 57 stereo and 24 desktop pictures without reported errors. All 40 VR text checks passed.
 - MEASURED: the private preview served `69422ac`. Play on desktop started in Security, Tab opened the Lobby feed and 9 switched to the Loading dock. All 136 local payloads matched, including 104 packed assets. The local client reached the office without browser errors.
-
-### Earlier playable checks
 
 - MEASURED: when the wardrobe is locked, [slide the striped sheet and hide among the figures](../FLOWS.md#hide-among-the-sheeted-figures). The gap lets you watch the Listener without the exit prompt crossing its face. On desktop, E got the guard inside, Tab and 8 showed Storage from cover, and Tab then E let the guard out.
 - MEASURED: on `c88951e` with scripted Quest 3 controllers on a managed T4 (Night 1, seed 1180), the valve went green at 1:02 AM. The Listener caught the guard partway into the sheets at 1:11 with 1/3 repairs. X restarted the same night at midnight. Sneaking longer got the guard inside at 1:12. The Listener passed the opening at 1:16.
@@ -155,7 +161,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: continue from the roller door on seed 9. When the van (H2) is boarded up, make the [loose-sided crate (H1)](../data/map.json) easy to find, pull open and watch through. Leave cover for the next repair and continue toward dawn. [Build order](08-BUILD-ORDER.md).
+Next: continue from the PA cupboard in the Sculpture court. At the [sheeted scaffold (H13)](../tools/lib/court-scaffold.mjs), make the cloth slide with the grip, show boards on blocked nights and keep the hunter visible through the tear after a run past the mop bucket. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
