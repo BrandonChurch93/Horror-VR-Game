@@ -18,12 +18,13 @@ room.add(group);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const point = new Vector3();
-for (const [code, removed] of [['H5', 72], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H22', 977], ['H23', 38]]) {
+for (const [code, removed] of [['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5', boiler = code === 'H7', slide = booth || boiler, riser = code === 'H10';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
-  const shell = scene.getObjectByName(h.room + (slide || riser || code === 'H22' ? '_metal' : '_wood'));
+  const staff = code === 'H6';
+  const shell = scene.getObjectByName(h.room + (slide || riser || staff || code === 'H22' ? '_metal' : '_wood'));
   const count = shell.geometry.index.count;
   const door = buildCoverDoor(group, shell.geometry, h);
   assert.equal(count - shell.geometry.index.count, 3 * removed);
@@ -91,6 +92,18 @@ for (const [code, removed] of [['H5', 72], ['H7', 0], ['H8', 190], ['H10', 256],
   } else if (code === 'H11') {
     assert(!blocked(0.71, -1, 0.78), 'Listener hidden in lower corner');
     assert(blocked(1.4, -1, 0.78), 'missing return above lower corner');
+  } else if (staff) {
+    for (const dx of [-.032, .032]) {
+      const eye = new Vector3(h.x + dx, h.eye, h.z);
+      // Through both leaves at guard height, down at a low hunter and
+      // diagonally through the next bay to the far end of the counter.
+      for (const dest of [[49.1, 1.62, 3], [49.2, .76, 2.6], [46, 1.76, 3.2], [42.9, 1.48, 2.2]]) {
+        const ray = new Raycaster(eye, new Vector3(...dest).sub(eye).normalize(), 0, 1.85);
+        assert(!ray.intersectObjects([shell, group], true).length, 'staff sightline blocked: ' + dest);
+      }
+    }
+    assert(blocked(h.eye, 0, -1) && blocked(h.eye, 1, 0) && blocked(h.eye, 0, 0, 0, 1),
+      'staff locker back, return or roof missing');
   } else if (code === 'H22') {
     for (const dx of [-0.032, 0.032]) {
       const eye = new Vector3(h.x + dx, h.eye, h.z);
@@ -109,7 +122,7 @@ for (const [code, removed] of [['H5', 72], ['H7', 0], ['H8', 190], ['H10', 256],
     const e = way.edgeOf(h, inside ? 'out' : 'in');
     const name = slide ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
     const grip = group.getObjectByName(h.name + ' · ' + name + ' grip');
-    if (slide) {
+    if (slide || staff) {
       door.show(b, 1, false, light);
       assert(grip.visible && grip.getWorldPosition(point).distanceTo(new Vector3(...e.rest)) < 1e-5,
         code + ': resting grip moved when the player approached');
@@ -118,13 +131,13 @@ for (const [code, removed] of [['H5', 72], ['H7', 0], ['H8', 190], ['H10', 256],
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
-    if (code === 'H22' || code === 'H8' || riser || slide) {
+    if (staff || code === 'H22' || code === 'H8' || riser || slide) {
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
       assert(door.state().opening > 0);
       assert.equal(move(half, false), false);
-      door.show(b, 1);
+      door.show(b, 1, false, light);
       way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       assert(!way.holds() && !door.state().opening, code + ': short release left it open');
       move(e.rest, true, true);
@@ -132,7 +145,7 @@ for (const [code, removed] of [['H5', 72], ['H7', 0], ['H8', 190], ['H10', 256],
     }
     for (const fraction of [0, 0.5, 1]) {
       assert.equal(move(e.rest.map((p, i) => p + fraction * e.need * e.way[i]), true), fraction === 1);
-      door.show(b, 1);
+      door.show(b, 1, false, light);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
       const state = way.state();
       assert.deepEqual(state.bar, state.drawn.handle);
@@ -179,4 +192,4 @@ for (const [code, removed] of [['H5', 72], ['H7', 0], ['H8', 190], ['H10', 256],
   door.show(null);
   assert(blocked(1.13));
 }
-console.log('Spray booth, boiler gap, cleaning and Riser cupboards, sentry box, office locker and stall: room cuts, sightlines, both grips, shutter, slide, push, pull, catch and reset passed.');
+console.log('Spray booth, Staff locker, boiler gap, cleaning and Riser cupboards, sentry box, office locker and stall: room cuts, sightlines, both grips, shutter, slide, push, pull, catch and reset passed.');

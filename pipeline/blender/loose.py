@@ -56,8 +56,8 @@ def shatter(R):
 
 
 def mugs(R):
-    """A TRIAL, candidate B (request R596; the lead's mails 1071 and 1072 of Dec 22): the mugs on the Security office's
-    shelf (N31), a kind of its own with that one place. Four plain mugs standing in one another, each rim 6.5 cm over
+    """The mugs on the Staff table (N10) and Security office shelf (N31).
+    Four plain mugs standing in one another, each rim 6.5 cm over
     the rim below, 0.300 m high in all. Every mug is the same closed shape (under its foot, up the outside, over the
     rim, down the inside, across its floor), so none is open anywhere; a mug hangs 3 mm clear inside the one it stands in
     and 53 mm over that one's floor, so no face lies in the plane of another. Each has one loop handle, turned a quarter
@@ -256,8 +256,8 @@ def bust_broken(R):
 
 
 def mugs_broken(R):
-    """A TRIAL (request R598; the lead's mail 1073 of Dec 22): what is left of the mugs of N31 when they have shattered,
-    in place of the jar's foot and shards, under 'N31/broken'. The foot of the bottom mug, standing where the mugs
+    """What is left of either stack when shattered, under '<code>/broken'.
+    The foot of the bottom mug, standing where the mugs
     stood, broken off 4 cm up; the top 3 cm of a mug with its rim, lying level; three handles, each a loop broken off
     its mug, lying flat; four thin bits of wall. All of it lies within 0.21 m of the foot point and within the box of
     the jar's shards, on one level (the floor, or the top the mugs stood on), every part clear of the next. Turned
@@ -668,7 +668,7 @@ def _stand(kind):
 # A TRIAL (request R596; mail 1071): the things of the kind shatter that are the mugs, a kind of their own, and no jar.
 # The mugs stand where the jar stood, turned as it was. Since R598 (mail 1073) what is left when they break is their
 # own as well (mugs_broken below): shatter_broken leaves out the places of _MUGS, so 'N31/broken' is the mugs' debris.
-_MUGS = ('N31',)
+_MUGS = ('N10', 'N31')
 
 # A ROUGH shape (R629 and R630; mail 1098): the thing of the kind clang that is the gauntlet, a kind of its own, and no
 # pail. It stands where the pail stood, turned as it was.
@@ -741,7 +741,7 @@ LOOSE = [
     # and turned as the pedestal is (pipeline/blender/room.py, LOOSE, bust_pedestal). The court's own bodies stay in
     # the court's list; this is here because it is drawn as a copy and shown by its code, as the jar's shards are
     {'name': 'bust_broken', 'make': bust_broken, 'copies': True, 'place': [{'code': 'N19/broken', 'room': 'sculpture', 'x': 18.4, 'z': 34.8, 'y': 0.0, 'rot': -90.0}]},
-    # A TRIAL (R596; mail 1071): the mugs, a kind of its own with one place. It comes after every shape that was here
+    # The two stacks of mugs share a mesh. It comes after every shape that was here
     # before the trial, so that each of those keeps its number, and with it its file byte for byte (a shape's place on
     # the scan comes from its number); and it comes before its own debris, added after it by R598, so that the mugs keep
     # the number they had as the last of the list

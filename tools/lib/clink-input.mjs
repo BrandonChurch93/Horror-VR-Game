@@ -13,7 +13,7 @@ const eq=assert.deepStrictEqual,rad=Math.PI/180,W=XR.way;
 const V=(...a)=>new Vector3(...a),offset=V(...tape.offset);
 const read=p=>JSON.parse(readFileSync('data/'+p+'.json'));
 const handle=read('rooms').office.own_things.find(o=>o.code===H.code).grip;
-const mugs=read('props').mugs,shelf=mugs.place[0],M=map.noise[30];
+const mugs=read('props').mugs,shelf=mugs.place.find(p=>p.code==='N31'),M=map.noise[30];
 eq([M.code,M.x,M.y,M.kind,M.throw,H.code,handle,hz,per,seed],
    ['N31',shelf.x,shelf.z,'shatter','mugs','H22',[21.38,1.02,39.15],60,15,19]);
 eq([rules.player.run,rules.player.walk,rules.player.sneak,W.pull,XR.turn.smooth,

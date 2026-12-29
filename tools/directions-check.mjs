@@ -20,8 +20,9 @@ const restrooms = floor.makers.filter(m => m.code === 'N32' || m.code === 'N33')
 const workshop = floor.makers.filter(m => m.code === 'N6' || m.code === 'N7');
 const corridor = floor.makers.filter(m => ['N12', 'N13', 'N14'].includes(m.code));
 const grate = floor.makers.find(m => m.code === 'N11');
-const hazards = [...restrooms, ...workshop, ...corridor, grate];
-assert.equal(hazards.length, 8);
+const staff = floor.makers.filter(m => m.code === 'N9' || m.code === 'N10');
+const hazards = [...restrooms, ...workshop, ...corridor, grate, ...staff];
+assert.equal(hazards.length, 10);
 function clearOfNoise(x, z) {
   for (const m of hazards) {
     assert(Math.hypot(x - m.x, z - m.z) > m.knock + nav.res, 'directions brush ' + m.name);
@@ -112,8 +113,10 @@ assert.equal(route().bearing, undefined);
   const keypad = { ...body, x: 0.95, z: 23.35, yaw: Math.PI / 2 };
   const sink = { ...body, x: 37.9, z: 36.05, yaw: 0 };
   const breaker = { ...body, x: 59, z: 2.6, yaw: -Math.PI / 2 };
+  const phone = { ...body, x: 42.9, z: 2.2, yaw: Math.PI / 2 };
   for (const [start, repair, destination, turn] of [
     [breaker, 'J1', 'H7', 'Turn back right'],
+    [phone, 'J2', 'H6', 'Turn around'],
     [climate, 'J3', 'H5', 'Turn left'],
     [keypad, 'J6', 'H11', 'Turn right'],
     [sink, 'J12', 'H23', 'Turn back left'],
@@ -409,6 +412,14 @@ for (const z of [10.7, 11.5, 12.3]) {
 }
 const riser = floor.hides.find(h => h.code === 'H10');
 follow(jobs[0], riser.ex, riser.ez, riser.name, rules.player.run * 4 * BODY_DT, clearOfNoise);
+
+// Enter from the Workshop, Plant or Service corridor. The direct line
+// to the phone from the south cuts across the back of the loose chair.
+night.jobs = [{ code: 'J2', fixedAt: -1 }];
+for (const door of map.doors.filter(d => d.a === 'staff' || d.b === 'staff')) {
+  follow(jobs[1], door.x, door.y, 'Staff ' + door.code, rules.player.run * 4 * BODY_DT, clearOfNoise);
+}
+night.jobs = [{ code: 'J1', fixedAt: -1 }];
 
 // Both entrances, plus a detour by the bench where a straight run
 // to the breaker would cut across the loose steel.

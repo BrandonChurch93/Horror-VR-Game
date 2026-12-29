@@ -301,7 +301,7 @@ export function makeHands({ rig, game }) {
   }
 
   // once a picture, after the game has placed its things: put the shapes where the controllers are
-  // (R597, a TRIAL) The mugs of the office shelf (XR.cups) in the left glove. Held as every thing is (their top at the grip), the
+  // The Staff and Security stacks (XR.cups) use the same free-hand grip. Held as every thing is (their top at the grip), the
   // glove stood in the top mug. Here the glove alone is drawn in one level gesture whose lowest point stands XR.cups.gap over
   // the crest of the top mug, so no point of it is under the crest's plane. `left`, the thing, the source and the state are not
   // touched: only the glove's own group inside `left`. The anchor is the stack as it is drawn (also from a kept grip). Let go, the
@@ -312,7 +312,8 @@ export function makeHands({ rig, game }) {
   function cupFit(wish, L, b) {
     const C = XR.cups, g = gloves?.left;
     if (!g || !L || !C.on || !s.hand) return cupRest();
-    const m = b.holding >= 0 ? body.makers[b.holding] : null, fact = m && m.code === C.code && heldThing?.visible ? copyAt(C.code) : null;
+    const m = b.holding >= 0 ? body.makers[b.holding] : null;
+    const fact = m && C.codes.includes(m.code) && heldThing?.visible ? copyAt(m.code) : null;
     if (fact) {
       if (!cup.on) { cup.side = 0; cup.vs = -1; }
       cup.on = true; cup.u = 1; cup.i = b.holding; cup.ry = fact.turn[0]; cup.steps = b.steps;

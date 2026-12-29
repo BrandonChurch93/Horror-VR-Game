@@ -64,6 +64,7 @@ export async function makeGame(o) {
     plant: scene.getObjectByName('plant_metal')?.geometry,
     rest: scene.getObjectByName('rest_wood')?.geometry,
     office: scene.getObjectByName('office_metal')?.geometry,
+    staff: scene.getObjectByName('staff_metal')?.geometry,
     workshop: scene.getObjectByName('workshop_metal')?.geometry,
   };
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, lightHand: () => lightOf(filler), firstLight: o.firstLight, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
@@ -111,6 +112,7 @@ export async function makeGame(o) {
     things.toolTrolley?.reset();
     things.cleaningCart?.reset();
     things.stackedChairs?.reset();
+    things.staffChair?.reset();
     things.dripBucket?.reset();
     things.looseGrate?.reset();
     T = 0; end = null; shownOffer = -1; show('night');
@@ -181,6 +183,7 @@ export async function makeGame(o) {
       things.toolTrolley?.step(session.night.nmDone);
       things.cleaningCart?.step(session.night.nmDone);
       things.stackedChairs?.step(session.night.nmDone);
+      things.staffChair?.step(session.night.nmDone);
       things.dripBucket?.step(session.night.nmDone);
       things.looseGrate?.step(session.night.nmDone);
       at = [0, 1, 2].map((i) => standing(session.creature(i, 1), i));
@@ -371,6 +374,7 @@ export async function makeGame(o) {
       toolTrolley: things.toolTrolley?.state() ?? null,
       cleaningCart: things.cleaningCart?.state() ?? null,
       stackedChairs: things.stackedChairs?.state() ?? null,
+      staffChair: things.staffChair?.state() ?? null,
       dripBucket: things.dripBucket?.state() ?? null,
       looseGrate: things.looseGrate?.state() ?? null,
       // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]

@@ -34,7 +34,10 @@ function element(){
       // No font rasterizer. The board can consume a line, but no word
       // dimensions, fits, clipping, visibility or colours can be tested.
       return {fillRect:noop,strokeRect:noop,fillText:noop,strokeText:noop,
-        beginPath:noop,lineTo:noop,fill:noop,
+        beginPath:noop,moveTo:noop,lineTo:noop,fill:noop,stroke:noop,closePath:noop,
+        translate:noop,rotate:noop,arc:noop,roundRect:noop,drawImage:noop,
+        createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),
+        getImageData:(_x,_y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:noop,
         clearRect:noop,save:noop,restore:noop,scale:noop,measureText:()=>({width:0,
           actualBoundingBoxLeft:0,actualBoundingBoxRight:0,actualBoundingBoxAscent:0,actualBoundingBoxDescent:0})};
     }};

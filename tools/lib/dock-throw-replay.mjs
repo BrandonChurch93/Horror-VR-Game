@@ -57,8 +57,8 @@ export function decode(tape,k){
 // Use actual loaded copies: the fallback boxes need not have the jar's
 // height. Texture decoding is omitted here, not in the two-eye recording.
 async function models(loadProps,loadRooms){
-  const {shatter,shatter_broken,clatter}=json('data/props.json'),index={shatter,shatter_broken};
-  if(loadRooms)index.clatter=clatter;
+  const {shatter,shatter_broken,clatter,mugs,mugs_broken}=json('data/props.json'),index={shatter,shatter_broken};
+  if(loadRooms)Object.assign(index,{clatter,mugs,mugs_broken});
   const base='https://fixture.invalid/',files=new Map(Object.values(index).map(p=>[base+p.file,p]));
   const {fetch,ProgressEvent}=globalThis,proto=T.TextureLoader.prototype,load=proto.loadAsync;
   try{

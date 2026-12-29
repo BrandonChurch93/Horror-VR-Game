@@ -65,7 +65,7 @@ export const XR = {
                        // top mug; the rest of it is over the crest's plane, beside the stack. The controller's frame, the thing and the
                        // source are as they were: only the glove's own shape is moved, and only for this thing
     on: true,
-    code: 'N31',
+    codes: ['N10', 'N31'],
     curl: [0.45, 0.45, 0],   // the gesture: the first finger, the other three, the thumb (0 open to 1 closed)
     roll: -90, pitch: 0,     // degrees: the glove's own frame about its z (-90: palm down), then about x
     yaw: 80,                 // degrees: the glove's turn from the ray's (the other way with the hands changed over)
@@ -509,6 +509,7 @@ export const XR = {
         // The locker looks through the neighbouring bay at a low hunter.
         // Drop below the vents on the turn (metres down per metre away).
         H22: { offset: 0.06, turn: [18, 40], peekSlope: 0.86 },
+        H6: { offset: 0.06, turn: [18, 40], peekSlope: 0.86 },
         H23: { offset: 0.06, turn: [18, 40] },
         H5: { offset: 0.025, turn: [26, 54] },
         H15: { offset: 0.025, turn: [26, 54] },
@@ -516,7 +517,7 @@ export const XR = {
     },
     coverInset: 3,      // degrees of space above the words when looking down to pull
     sooner: { J1: 18, J2: 18, J3: 18, J5: 18, J6: 18, J7: 18, J8: 18, J9: 18, J10: 18, J11: 18,
-      J12: 18, H22: 22, 'corridor#6': 22, 'H21 shut': 22, H18: 22, H17: 22, H16: 22, H19: 22 },   // degrees before re-anchoring the prompt
+      J12: 18, H6: 22, H22: 22, 'corridor#6': 22, 'H21 shut': 22, H18: 22, H17: 22, H16: 22, H19: 22 },   // degrees before re-anchoring the prompt
                        // (R614) 'corridor#6': a light switch by its room and its place in the map's list (data/map.json, switches[6]: the Service corridor's, x 31.0, y 12.8). Its line lost letters at the eye's edge at 33.1 degrees of turn (the lead's visit, steps 4,568 and 4,569)
                        // (R648, the lead, Dec 23; a trial) 'H21 shut': a hiding spot while it is shut, by its code and the word shut (index.js): the Cloakroom rail with nothing on it, looked at from outside, the hand empty, no timed line, the line shown the body's own. Its line ran past the edge of both eyes at 30 degrees of turn (the lead's replay, step 579). The open rail and every other shut spot keep prompt.turnAway. Off: take 'H21 shut' out
     // (R650, the lead, Dec 23; a trial) ends: while the prompt is about this (the codes of sooner), the board is also put down again when the head has gone and turned so that an end of it stands further off the middle of the view, to the side, than the turn alone may bring it: the turn above and half the board's width as seen from prompt.far (22 + 20.56 = 42.56 degrees at the shut Cloakroom rail). No number of its own. With no travel it is the turn's own rule; travel alone, up to prompt.walkAway, never comes to it (38.8 degrees at most). At that rail 0.4 m of run with 20 degrees of turn left letters outside both eyes (the lead's replay, steps 2641 and 2642; WORKED OUT from those two numbers: an end 51.7 degrees off). Off: take 'H21 shut' out

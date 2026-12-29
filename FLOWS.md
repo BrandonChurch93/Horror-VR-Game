@@ -95,6 +95,14 @@
 - At HIDE, squeeze the vertical handle and slide it across. Release it once inside. The hoses should part so you can see the aisle. Check the tablet, lower it and slide the inside grip to get out. On desktop, tap E to hide and tap E again to leave.
 - Checks: `node tools/loose-grate.mjs`, `node tools/cover-doors.mjs` and `node tools/directions-check.mjs`.
 
+## Escape from the Staff phone
+- Start: on a phone night (seed 7), enter Staff from the Service corridor. Keep the table on your right and give the pulled-out chair room. Half stick tilt or Z lets you sneak past. Walking into the chair should tip it with a single crash. It stays down until a new attempt.
+- To make noise somewhere else, reach over the edge of the table for the stack of mugs. Squeeze, swing away from the locker and release. On desktop, click to take them and click again to throw. The mugs should break where they land, even on the tabletop. You cannot take the pieces.
+- Follow the alarm to the wall phone. Lift the handset up and away from the wall with your free grip, or hold E on desktop. Keep going until the four-second repair ends. The phone should disappear from the list, not the wall.
+- Turn around and cross the clear aisle between the kitchenette and the table. At the far end of the lockers, face the double door marked HIDE. Squeeze the outside handle and pull toward you. Release too soon and the doors swing shut with you still outside. Let go and try again.
+- Inside, release the grip and watch through the vents. Wait for the patrol to pass before checking the tablet. Lower it, take the inside grip and push it away to step back out. On desktop, E gets in and E gets out.
+- Checks: `node tools/staff-room.mjs` covers the chair and mug impacts. `node tools/cover-doors.mjs` checks the actual steelwork and both grips. `node tools/directions-check.mjs` checks the approach to the phone and the turn toward the locker.
+
 ## Distract the Listener in the Workshop
 - Start: enter from the Service corridor. The red tool trolley is on the left, near the spray booth. The two paint tins share a wooden handle on the right. The route to CLIMATE should miss both.
 - With the Listener close by, walk into the trolley. There is no pickup prompt. The trolley should tip from its wheels onto its stops with one clang. It stays down, even if you walk back through later. Stay by the noise to risk a catch.

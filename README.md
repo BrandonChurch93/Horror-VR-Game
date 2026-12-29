@@ -66,6 +66,8 @@ Farther east, give the strapped chairs room. If they crash and the Listener give
 
 On a breaker night, [enter the Plant room](FLOWS.md#cross-the-plant-room) and look left for a striped circle on the floor. Take the clear aisle to the right, or sneak across the grate at half stick tilt (Z on desktop). Walking over it can bring the Listener straight to you. After the breaker turns green, look for HIDE between the two boilers. Grip the handle and slide the hoses aside. Release the grip and watch the aisle. Slide the inside handle to leave. On desktop, press E to get in or out.
 
+In the Staff room, sneak past the pulled-out chair or it will crash to the floor. To distract the Listener, throw the stack of mugs away from the lockers. After you [silence the wall phone](FLOWS.md#escape-from-the-staff-phone), turn around and follow the aisle past the kitchenette. Pull the handle of the double locker marked HIDE, watch the patrol through the vents and push the inside grip to leave. On desktop, press E to get in or out.
+
 In the Workshop, the red tool trolley on your left tips over if you walk into it. To [draw the Listener away from the climate panel](FLOWS.md#distract-the-listener-in-the-workshop), take the pair of paint tins on the right instead. Grip the wooden handle, turn back toward the open doors and throw into the Service corridor. On desktop, click to pick up, aim and click again. Sneak away from the landing.
 
 On the way to the Restrooms, look for [GUIDES beside the cloakroom](FLOWS.md#pass-the-lobby-guide-rack). The open map sticks out into the aisle. Give it room or sneak past at half stick tilt (Z on desktop). Clip it at a walk or sprint and the whole rack goes over. If the Listener is nearby, move away quietly before it reaches the noise.

@@ -5,20 +5,23 @@ import { hardware } from './repair-hardware.js';
 // The three bays share a hollow body. The line from a guard in the middle
 // to the Lobby passes through the vents in the NEXT bay, not this one.
 // Retain the original sides, roof, back and the rest of office_metal.
-export function cutLockerFront(g) {
+export function cutLockerFront(g, staff = false) {
   const pos = g?.attributes?.position, idx = g?.index;
-  if (!pos || !idx || g.groups.length || idx.count !== 4356) return false;
+  if (!pos || !idx || g.groups.length || idx.count !== (staff ? 882 : 4356)) return false;
+  // Staff: one sheet spans the full bank behind the six false doors.
+  // Replace that whole front, retaining the surrounding baked shell.
+  const [left, right, near, far] = staff ? [46.8, 49.6, .88, .90] : [20.3, 22.1, 39.15, 39.175];
   const keep = [];
   for (let i = 0; i < idx.count; i += 3) {
     let front = true;
     for (let j = i; j < i + 3; j++) {
       const k = idx.getX(j), x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
-      front &&= x >= 20.29999 && x <= 22.10001 && y >= -0.00001 && y <= 1.90001
-        && z >= 39.14999 && z <= 39.17501;
+      front &&= x >= left - .00001 && x <= right + .00001 && y >= -.00001 && y <= 1.90001
+        && z >= near - .00001 && z <= far + .00001;
     }
     if (!front) keep.push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
   }
-  if (idx.count - keep.length !== 977 * 3) return false;
+  if (idx.count - keep.length !== (staff ? 52 : 977) * 3) return false;
   g.setIndex(keep);
   return true;
 }
@@ -30,9 +33,10 @@ export const locker = {
   // and the inside push into opposite faces at their respective heights.
   recess: 0.078,
 };
+export const staffLocker = { ...locker, name: 'Staff locker', hinge: .388, pull: .45 };
 
 const enamel = '#3f6866', edge = '#6a8b81', seam = '#182f31', dark = '#101f23';
-const { depth, hinge, recess, metal, rim } = locker;
+const { depth, metal, rim } = locker;
 const sides = [-1, 1];
 
 function finish(p, name) {
@@ -48,8 +52,8 @@ function rivet(p, x, y, z) {
 
 // Folded metal, not a decal on a solid door. Keep a wide, uninterrupted
 // band for the eyes and another clear view down to a crouching hunter.
-function grille(p, x, z, w) {
-  for (const y of [1.503, 1.713, 1.786]) {
+function grille(p, x, z, w, broad = false) {
+  for (const y of broad ? [1.748, 1.786] : [1.503, 1.713, 1.786]) {
     p.add(new THREE.BoxGeometry(w, 0.012, 0.018).rotateX(0.36), enamel, x, y, z);
     p.box(edge, x, y + 0.002, z - 0.009, w, 0.004, 0.003);
   }
@@ -112,7 +116,8 @@ function flank(root, side) {
   return { pin, door: leaf(bay, side) };
 }
 
-function leaf(root, side) {
+function leaf(root, side, model = locker) {
+  const { hinge, recess } = model;
   const pivot = new THREE.Group();
   pivot.position.set(side * hinge, 0, depth);
   root.add(pivot);
@@ -134,10 +139,13 @@ function leaf(root, side) {
     p.box(metal, x, height, -0.062, w - 0.018, 0.013, 0.006);
     for (const dx of [-0.116, 0.116]) rivet(p, x + dx, height, -0.057);
   }
-  grille(p, x, -0.009, w);
+  grille(p, x, -0.009, w, model === staffLocker);
   // No central post across the sightline. Each half is carried entirely
   // by its jamb, so the open pair also clears the approach to a catch.
-  for (const [a, b] of [[0.107, 1.397], [1.503, 1.837]]) {
+  // On the wider end bay the right eye looks straight across the left
+  // hinge toward the Staff table. Terminate the stile at the upper vent.
+  const top = model === staffLocker ? 1.74 : 1.503;
+  for (const [a, b] of [[0.107, 1.397], [top, 1.837]]) {
     p.box(seam, -side * 0.012, (a + b) / 2, -0.01, 0.019, b - a, 0.044);
   }
   p.box(enamel, -side * 0.013, 1.092, 0, 0.024, 0.607, 0.185);
@@ -145,7 +153,7 @@ function leaf(root, side) {
     p.barrel(locker.patina, 0, y, 0.011, 0.012, 0.089, true);
     for (const sign of sides) p.barrel(metal, 0, y + sign * 0.04, 0.011, 0.014, 0.008, true);
   }
-  finish(p, 'Office locker · ' + (side < 0 ? 'pull leaf' : 'return leaf'));
+  finish(p, model.name + ' · ' + (side < 0 ? 'pull leaf' : 'return leaf'));
   return pivot;
 }
 
@@ -159,4 +167,42 @@ export function lockerFront(root) {
     return angle; // counter-rotate the leaves to keep pointing out
   }
   return { leaves: bays.map(b => b.door), fold };
+}
+
+// Five narrow staff bays and one double-width end bay. The guard can
+// follow the patrol through the vents to the left without seeing through
+// the back, the roof or a solid door panel. All fixed hardware is one draw.
+export function staffFront(root) {
+  const p = hardware(root), centre = -1;
+  p.box(seam, centre, .95, -.337, 2.79, 1.89, .02);
+  p.box(dark, centre, 1.882, 0, 2.79, .018, .686);
+  p.box(dark, centre, .084, 0, 2.79, .024, .683);
+  p.box(seam, centre, .05, depth - .037, 2.8, .1, .024);
+  p.box(edge, centre, .098, depth - .016, 2.8, .012, .012);
+  p.box(enamel, centre, 1.87, depth - .016, 2.8, .06, .032);
+  p.box(edge, centre, 1.89, depth, 2.798, .008, .011);
+  for (const x of [-2.392, .392]) p.box(seam, x, .955, 0, .012, 1.89, .68);
+  for (let i = 0; i < 5; i++) {
+    const x = -2.2 + i * .4, z = depth - .018;
+    p.box(seam, x, .737, z, .4, 1.27, .028);
+    p.box(enamel, x, .737, z + .013, .387, 1.251, .008);
+    p.box(edge, x - .182, .736, z + .018, .005, 1.232, .004);
+    p.box(seam, x, .69, z + .018, .312, 1.052, .005);
+    p.box(enamel, x, .69, z + .022, .301, 1.041, .006);
+    vents(p, x, z + .024, .231);
+    grille(p, x, depth - .008, .396, true);
+    p.box(locker.patina, x + .112, 1.014, z + .026, .073, .131, .008);
+    p.barrel(metal, x + .112, 1.014, z + .037, .022, .019);
+    p.box(seam, x + .112, 1.014, z + .047, .006, .023, .004);
+    // Name-card frames, one empty slot, and small tabs on the keys.
+    p.box(metal, x, 1.285, z + .022, .206, .068, .011);
+    p.box(i === 2 ? dark : '#bead86', x, 1.285, z + .029, .19, .051, .005);
+    if (i !== 2) {
+      p.box(seam, x - .03, 1.29, z + .032, .069 + .009 * i, .006, .002);
+      p.box(seam, x - .045, 1.276, z + .032, .044, .004, .002);
+    }
+    for (const y of [.126, 1.852]) for (const dx of [-.163, .163]) rivet(p, x + dx, y, z + .021);
+  }
+  finish(p, 'Staff locker · bank');
+  return { leaves: sides.map(side => leaf(root, side, staffLocker)) };
 }

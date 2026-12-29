@@ -106,7 +106,7 @@ export function makeDirections(nav, sim, body) {
   // positions, never a thrown carrier or moving hand. Leave room behind
   // the bottles for the deeper shelf.
   const grate = body.makers.find(m => m.code === 'N11');
-  const hazards = body.makers.filter(m => ['N6', 'N7', 'N11', 'N12', 'N13', 'N14', 'N21', 'N28', 'N32', 'N33'].includes(m.code)).map(m => {
+  const hazards = body.makers.filter(m => ['N6', 'N7', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N21', 'N28', 'N32', 'N33'].includes(m.code)).map(m => {
     const at = nav.noise[m.i], inset = m.code === 'N21' ? TROLLEY_INSET : 0;
     return { cx: at.x, cz: at.y + inset, radius: m.knock + inset + nav.res };
   });

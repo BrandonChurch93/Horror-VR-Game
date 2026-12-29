@@ -26,6 +26,11 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
   const order = { still: 0, sneak: 1, walk: 2, run: 3 };
   const stand = map.noise.find(m => m.code === 'N29');
+  const table = map.furn.find(f => f.id === 'staff_table');
+  // Only the slab supports a drop. The map footprint includes the seats
+  // on all four sides; their outside edges aren't part of the table.
+  const mugFloor = (x, z) => x >= table.x0 + .35 && x <= table.x1 - .35 &&
+    z >= table.y0 + .35 && z <= table.y1 - .35 ? table.h : onHallRunner(x, z) ? WOOL_HEIGHT : 0;
   const cart = map.furn.find(f => f.room === 'corridor' && f.id === 'cart');
   let cartSettles = 0;
   // The cart is already on the walking grid. Only its load needs a
@@ -96,7 +101,8 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // takes: what the hand takes from it, in the map's own words (R68): spray bottles from the cleaning cart, a gauntlet from the table of helmets
     return { i, code: m.code, name: m.name, takes: typeof mapNoise[m.code]?.throw === 'string' ? mapNoise[m.code].throw : '', kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
       tall: BOX_TALL, get air() { return flying.some((f) => f.i === i); },
-      support: m.code === stand?.code ? trayFloor : m.code === 'N12' && cart ? sprayFloor : null,
+      support: m.code === stand?.code ? trayFloor : m.code === 'N12' && cart ? sprayFloor :
+        m.code === 'N10' && table ? mugFloor : null,
       knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush),
       // how near the body must be to take it up: a thing in the middle of a wide table is taken by leaning over from the table's edge
       take: Math.max(hand.use, off + hand.lean) };
@@ -220,6 +226,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // teach the release, not another squeeze, once the VR grip is shut.
     const load = makers[s.holding];
     if (load?.code === 'N7') return W.swing ?? `${W.grab}: throw paint tins`;
+    if (load?.code === 'N10') return W.swing ?? `${W.grab}: throw mugs`;
     if (load?.code === 'N12') return W.swing ?? `${W.grab}: throw spray bottles`;
     if (load?.code === 'N29') return W.swing ?? `${W.grab}: throw coin tray`;
     if (load?.code === 'N21') return W.swing ?? `${W.grab}: throw bottles`;
@@ -235,6 +242,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       }
       s.offer = t.i;
       if (t.code === 'N7') return `${W.grab}: take paint tins`;
+      if (t.code === 'N10') return `${W.grab}: take mugs`;
       if (t.code === 'N12') return `${W.grab}: take spray bottles`;
       if (t.code === 'N29') return `${W.grab}: take coin tray`;
       return t.code === 'N21' ? `${W.grab}: take bottles` : `${W.grab}: pick up ${of(t)}`;
@@ -391,10 +399,10 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // it. Don't retrigger at the empty footprint after the cooldown.
     if (pressed && want !== 'sneak' && !acc.bumps.includes(pressed.i)) acc.bumps.push(pressed.i);
     if (s.pace === 'walk' || s.pace === 'run') for (const m of makers) {
-      // The rack, bin, bucket, stacked chairs and both carts stay down. Don't
+      // The rack, bin, bucket, chairs and both carts stay down. Don't
       // send the Listener back to an empty patch after the cooldown.
       if (night.nmDone[m.i] && (m === guides || m === sprays || m === tools ||
-          m.code === 'N13' || m.code === 'N14' || m.code === 'N33')) continue;
+          m.code === 'N9' || m.code === 'N13' || m.code === 'N14' || m.code === 'N33')) continue;
       if (m.kind === 'lure' || m.moved || m.broken || night.nmDone[m.i] > night.t || acc.bumps.includes(m.i)) continue;
       if (Math.hypot(m.x - s.x, m.z - s.z) <= m.knock) { acc.bumps.push(m.i); if (m.kind === 'shatter') m.broken = true; }
     }
