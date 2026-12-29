@@ -1,4 +1,4 @@
-# Horror VR Game · Status 594 · Dec 29, 2026 MT
+# Horror VR Game · Status 595 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,18 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private preview served `6cc3920`. The hosted keyboard walk reached the Sculpture court from Security on the default night (1912) before the browser test timed out. The preview is back at the title. The [Staff room escape](../FLOWS.md#escape-from-the-staff-phone) and dawn checks used the same build on a managed T4, not the hosted walk.
+- MEASURED: in scripted Quest 3 emulation (Night 1, seed 7), the guard silenced the PA, knocked the chair over once on the sprint to the phone and left the mugs intact. The four-second phone repair cleared at 2:59 AM. A short pull let the locker swing shut with the guard outside. The Lamplighter caught the guard at 3:20 with 2/3 repairs.
+- MEASURED: X restarted the same night at midnight with the chair upright. After the same crash and repairs, a full pull hid the guard at 3:03. The guard watched the Lamplighter through the vents at 4:23, read the Antiquities alarm on the tablet at 4:28 and pushed out at 4:51. The tablet showed 3/3 at 5:17. The guard hid in the sarcophagus at 5:26, won at 6 AM and started Night 2 (seed 8) in Security.
+- MEASURED: the grip instruction now sits below the HIDE sign and returns above the Lamplighter on the turn. All 73 sampled prompt panels fit both emulated eyes (19 pictures, 54 transition readings). The T4 returned 23 stereo and 16 desktop pictures without reported errors. On desktop, two clicks took and threw the mugs onto the table, the chair fell once, E opened the locker, Tab worked from cover and E let the guard out.
+- MEASURED: chair, mug, door, grip and 29 VR board checks passed. Directions covered 96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security. The local inventory checker now handles grouped downloads. All 134 payloads matched the game, including 104 packed assets.
+
+### Earlier playable checks
+
 - MEASURED: the private preview served `191e88d`. In the [Plant room](../FLOWS.md#cross-the-plant-room), a striped circle marks where the loose grate can ring. The compass points around it. Half stick tilt or Z lets you cross quietly. Walking makes the bars jump and can draw the Listener. After restoring power, slide the hoses aside to hide between the boilers.
 - MEASURED: in scripted Quest 3 emulation on a managed T4 (Night 1, seed 32), the grate rang at 12:57 AM. The Listener hunted and caught the guard at 12:58. X restarted the same night. On that retry the guard crossed the centre quietly at 12:20, restored power at 12:26 and hid between the boilers at 12:29. The tablet showed the Restrooms tap at 2:24. The guard slid out at 2:25, fixed the tap at 3:08, hid in the middle stall, cleared the Armour hall keypad at 5:09 and reached dawn from the campaign tent. The 6 AM win with 3/3 repairs led to Night 2 (seed 33) in Security.
 - MEASURED: two checks expected the sneak hint to persist. On both frames the grate was still ahead but the nearby Listener took priority: “Stop. Let it pass.” The earlier frame showed the half-tilt hint. The next warning after the clang told the player to ease back. The text cleared as the Listener charged. All 64 sampled prompt panels fit both eyes. These were 57 pictures and 7 transition readings, not a physical headset test.
 - MEASURED: on the T4 desktop run, Z kept the bars still, walking made one clang, E got the guard into the gap, Tab raised and lowered the tablet and E let the guard out. Directions passed across 96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security.
-
-### Earlier playable checks
 
 - MEASURED: the private preview served `2f65693`. Play on desktop started Night 1 (1912) in Security. A drag changed the view with graphics intact. At the [Plant room door](../FLOWS.md#escape-the-clang-by-the-plant-room), the striped steel bucket under the leak tips, bounces and spills. The warning points away from the spill, not down the corridor into the Listener. It gives way to the approaching creature. Once the music fades, the turn points toward the Riser cupboard if it is open.
 - MEASURED: in scripted Quest 3 emulation on a managed T4, the clang at 1:13 AM drew the Listener. Staying by the bucket led to a catch at 1:15. X reset Night 1 and the bucket. On the same approach the guard sneaked back 1.1 m and stopped. The Listener passed at 1:15. The guard followed the cupboard direction at 1:24, pulled the door open with the left grip, hid at 1:31, checked the Workshop alert at 1:32 and pushed out by 1:36.
@@ -114,8 +120,8 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: give the player a clear escape from the [Staff room phone](../data/map.json) (J2) to the locker (H6). Make the chair (N9) and table mugs (N10) easy to spot, avoid or use to draw the Listener away. [Build order](08-BUILD-ORDER.md).
+Next: make the escape from the [Antiquities case](../data/map.json) (J7) to the upright sarcophagus (H17) clear. Give the amphora on its stand (N22) and the table of clay pots (N23) distinct shapes and breaks. Keep a quiet route past them and a view of the pursuit from cover. [Build order](08-BUILD-ORDER.md).
 
-- Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
+- Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
 - ElevenLabs: 0 of 0 credits. First playable headset candidate estimate: Dec 30, 2026 MT. Final film date unknown.

@@ -26,6 +26,9 @@ function files(at){
     if(p.endsWith('_2k.jpg'))continue;
     eq([mode,type],['100644','blob']);assert(!m.has(p));m.set(p,id);
   }
+  // Current builds load the court still from public, not the earlier
+  // screenshot in deliver. Keep that fallback for unbatched previews.
+  if(m.has('public/court.jpg'))for(const p of m.keys())if(p.startsWith('deliver/'))m.delete(p);
   return m;
 }
 const match=(s,re)=>{const a=[...s.matchAll(re)];eq(a.length,1,String(re));return a[0][1];};
@@ -81,26 +84,41 @@ export function inspect(tree,target='HEAD'){
     inventory.push({name,p,n:b.length,id,current:now.get(p)??null});now.delete(p);
   };
   let raw=0,encoded=0;
+  const batches=new Map();
   for(const [name,row] of Object.entries(packs)){
-    assert(clean(name)&&/\.(glb|exr|u8)$/.test(name));assert(Array.isArray(row)&&row.length===2);
-    const [path,n]=row;
+    assert(clean(name)&&/\.(glb|exr|u8)$/.test(name));assert(Array.isArray(row)&&(row.length===2||row.length===3));
+    const [path,n,index]=row;
     assert(Number.isSafeInteger(n)&&n>0&&n<64*1024**2);
-    const bytes=get(path);eq(path,'packs/'+sha(bytes).slice(0,20)+'.json');
-    const b64=JSON.parse(bytes);assert(typeof b64==='string');
+    // Count each download once and check each member with its own
+    // declared length and Git blob, as the loader decodes it.
+    if(!batches.has(path)){
+      const bytes=get(path);eq(path,'packs/'+sha(bytes).slice(0,20)+'.json');
+      encoded+=bytes.length;
+      batches.set(path,{data:JSON.parse(bytes),used:new Set()});
+    }
+    const {data,used}=batches.get(path);
+    if(row.length===3){
+      assert(Array.isArray(data)&&Number.isSafeInteger(index)&&index>=0&&index<data.length,name);
+      assert(!used.has(index),name);used.add(index);
+    } else assert(typeof data==='string',name);
+    const b64=row.length===3?data[index]:data;assert(typeof b64==='string');
     const compressed=Buffer.from(b64,'base64');eq(compressed.toString('base64'),b64);
     const b=gunzipSync(compressed,{maxOutputLength:n});eq(b.length,n);
     const u=name.match(/^assets\/(free|sight)-[\w-]+\.u8$/);
     if(u)referenced(name);
     track(name,u?'data/'+u[1]+'.u8':'public/'+name,b);
-    raw+=n;encoded+=bytes.length;
+    raw+=n;
   }
-  const covers=[...then.keys()].filter(p=>p.startsWith('deliver/'));eq(covers.length,1);
+  for(const [path,{data,used}] of batches)if(Array.isArray(data))eq(used.size,data.length,path);
+  const covers=[...then.keys()].filter(p=>p==='public/court.jpg'||p.startsWith('deliver/'));eq(covers.length,1);
+  const css=html.match(/href="\.\/(assets\/index-[\w-]+\.css)"/);
+  if(css)get(css[1]);
   for(const name of [...tree.keys()].sort()){
     if(seen.has(name))continue;
     const b=get(name);
     if(name==='court.jpg')track(name,covers[0],b);
     else if(/^assets\/nav-[\w-]+\.json$/.test(name)){referenced(name);track(name,'data/nav.json',b);}
-    else if(/^(rooms|tex)\/.*\.(jpg|png)$/.test(name))track(name,'public/'+name,b);
+    else if(name==='firstlight.jpg'||/^(rooms|tex)\/.*\.(jpg|png)$/.test(name))track(name,'public/'+name,b);
     else {assert(/^assets\/bank-worker-[\w-]+\.js$/.test(name),'Unexpected delivery file: '+name);referenced(name);}
   }
   eq([...then.keys()],[]);eq(seen.size,tree.size);
