@@ -631,7 +631,10 @@ export function installXR(o) {
         (gb.state.offer >= 0 || gb.state.holding >= 0);
       const raised = w.hunterCue || loadLine;
       const lens = promptLens(cameras, b.head.pitch, raised, coverLine);
-      const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || coverLine || loadLine) ? tabletDock() : null;
+      // Looking sideways in cover can put the exit line on the camera
+      // display. Use the actual slab even during the last part of a lift.
+      const exitLine = hide.state.on && !!w.prompt && w.prompt === gb.state.prompt;
+      const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || coverLine || loadLine || exitLine) ? tabletDock() : null;
       words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
       words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);

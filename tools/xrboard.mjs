@@ -491,6 +491,41 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
       if (!m.visible || !w.boards.small.fits || !whole(corners, 1) || !underGap || !besideGrip || !lowPass) misses.push([turn, tilt]);
     }
     say(!misses.length, name + ' grip: ' + code + ' exit fits both eyes below the opening through the patrol and ' + action, JSON.stringify(misses));
+    if (code !== 'H1') continue;
+    // Checking the case alarm from the dock crate. A whole prompt can
+    // still obscure the tablet's warning and count as it turns a corner.
+    w.aside(0);
+    const blocked = [];
+    for (const turn of [0, -60, -66, 60, 66, 0]) {
+      const yaw = shell.look + THREE.MathUtils.degToRad(turn), pitch = THREE.MathUtils.degToRad(-2);
+      const see = eyes.map((eye, i) => {
+        eye.rotation.set(pitch, yaw, 0, 'YXZ');
+        eye.position.set(i ? .0315 : -.0315, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...head));
+        eye.updateMatrixWorld();
+        return { m: new THREE.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse) };
+      });
+      const slab = [];
+      for (const x of [-.13, .13]) for (const y of [-.12, .12]) for (const z of [-.31, -.318])
+        slab.push(new THREE.Vector3(x - sign * .045, y + .01, z).applyQuaternion(eyes[0].quaternion).add(new THREE.Vector3(...head)).toArray());
+      const args = { head, yaw, pitch, shell, prompt };
+      w.frame(args);
+      const rest = m.position.clone(), scale = m.scale.clone();
+      w.dockAt({ head, see, whole, slab, moving: slab });
+      w.frame(args);
+      const plane = [];
+      for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
+        plane.push(m.localToWorld(new THREE.Vector3(x, y, 0)).toArray());
+      const separate = eyes.every(eye => {
+        const project = pt => new THREE.Vector3(...pt).project(eye).y;
+        return Math.min(...slab.map(project)) - Math.max(...plane.map(project)) >= XR.words.caseLine.slabGap - 1e-6;
+      });
+      if (!separate || !whole(plane, 1) || !m.visible || !scale.equals(m.scale) ||
+          rest.x !== m.position.x || rest.z !== m.position.z || (!turn && !rest.equals(m.position))) blocked.push(turn);
+      w.dockAt(null);
+      w.frame(args);
+      if (!rest.equals(m.position)) blocked.push('lower at ' + turn);
+    }
+    say(!blocked.length, name + ' grip: crate exit clears the tablet in both eyes and returns after lowering it', JSON.stringify(blocked));
   }
 }
 const failed = lines.filter((l) => !l.pass).length;

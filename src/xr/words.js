@@ -316,7 +316,7 @@ export function makeWords({ scene, hides = [] }) {
   // wherever he looks. Until xr-32 it lay under the middle of the opening and stayed, and a head turned 45 degrees had one end
   // of it outside the eye's picture. It still lies flat on the shell, in the wall's own plane (on the wall with the opening:
   // in the black under it, past its soft edge, so no part of it is ever in the opening), and it stops at the wall's ends.
-  // Only along the wall: its height does not follow the head. The wall is the one the middle of the view falls on; it
+  // Only along the wall, except to clear a visible tablet. The wall is the one the middle of the view falls on; it
   // changes at the shell's corners (from the wall with the opening: 55.7 degrees of turn with the band's opening; the old
   // rule went to the next wall at 55 degrees and came back at 35, and a board that stayed on a side wall would be cut in a
   // head turned back to 40), and a board at a corner stays on its wall until the view's middle is `edge` metres past the
@@ -355,6 +355,8 @@ export function makeWords({ scene, hides = [] }) {
       if (peekSlope && w.k !== 2) v -= (1 - front) * Math.max(0, peekSlope * Math.hypot(w.dist, c) + v);
       return { c, v };
     };
+    const point = (u, y) => [sh.place[0] + w.fx * w.dist + w.rx * u,
+      sh.place[1] + y, sh.place[2] + w.fz * w.dist + w.rz * u];
     if (strip) {
       // Keep a constant angular size on approach. If the bottom of either
       // lens gets too close, fit both ends together. Never lift the line
@@ -363,8 +365,6 @@ export function makeWords({ scene, hides = [] }) {
       const fits = (h) => {
         const r = h * strip.aspect / 2;
         const { c, v } = centre(r, h);
-        const point = (u, y) => [sh.place[0] + w.fx * w.dist + w.rx * u,
-          sh.place[1] + y, sh.place[2] + w.fz * w.dist + w.rz * u];
         return sill.eyes.whole([point(c - r, v + h/2), point(c + r, v + h/2),
           point(c - r, v - h/2), point(c + r, v - h/2)], strip.inside);
       };
@@ -400,10 +400,45 @@ export function makeWords({ scene, hides = [] }) {
     }
     const { c, v } = centre(wide / 2, high);
     board.mesh.position.set(sh.place[0] + w.fx * w.dist + w.rx * c, sh.place[1] + v, sh.place[2] + w.fz * w.dist + w.rz * c);
+    if (dockIs && !strip) {
+      const corners = [];
+      for (const u of [c - wide/2, c + wide/2]) for (const y of [v - high/2, v + high/2]) corners.push(point(u, y));
+      const drop = exitDrop(corners, dockIs);
+      // Stay on solid wall, above the sentry box's low corner window.
+      if (drop > 0 && (!sh.corner || v - high/2 - drop >= sh.corner.y[1] + sh.corner.soft + I.gap)) {
+        for (const p of corners) p[1] -= drop;
+        if (dockIs.whole(corners, 1)) board.mesh.position.y -= drop;
+      }
+    }
     board.mesh.rotation.set(0, w.a, 0);
     board.mesh.scale.set(strip ? wide / n.width : s, strip ? high / n.height : s, 1);
     board.yaw = w.a; board.at = [sh.place[0], sh.place[2]]; board.placed = true; board.wall = w.k; board.spot = sh.i; board.size = [wide, high]; board.along = c;
     return strip;
+  }
+  // Lower the whole line only as far as the more restrictive eye needs.
+  // Keeping the same wall, width and height also keeps the opening clear.
+  const slabBox = new THREE.Box2(), lineBox = new THREE.Box2(), clip = new THREE.Vector4();
+  function exitDrop(corners, d) {
+    let drop = 0;
+    for (const { m } of d.see) {
+      slabBox.makeEmpty(); lineBox.makeEmpty();
+      for (const row of [d.moving, corners]) for (const [x, y, z] of row) {
+        clip.set(x, y, z, 1).applyMatrix4(m);
+        if (!(clip.w > 0)) return 0;
+        (row === corners ? lineBox : slabBox).expandByPoint(clip.divideScalar(clip.w));
+      }
+      if (!lineBox.intersectsBox(slabBox)) continue;
+      const limit = slabBox.min.y - W.caseLine.slabGap;
+      // With head pitch, moving down changes both clip Y and W.
+      // Solve (Y - dy*m[5]) / (W - dy*m[7]) <= limit for each corner.
+      const slope = m.elements[5] - limit * m.elements[7];
+      if (!(slope > 0)) return 0;
+      for (const [x, y, z] of corners) {
+        clip.set(x, y, z, 1).applyMatrix4(m);
+        drop = Math.max(drop, (clip.y - limit * clip.w) / slope);
+      }
+    }
+    return drop;
   }
   // (R639) The prompt by the tablet: the board stands with its foot W.dock.gap over the highest point of the slab as the head sees it (the higher of the raised slab's, d.slab, and this picture's, d.moving),
   // at the raised one's range, square to the line from the head, over the slab's middle; where it is not whole in both eyes there (d.whole: within W.dock.inside to take a place, W.dock.out to keep it), at the
