@@ -217,8 +217,8 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   for (const [down, left] of [[29, 9], [40, 14], [68, 35], [0, 65], [-43, 65], [29, 0]]) look(down, left);
   say(m.visible && worst < 1, 'both eyes see the complete guide at Reset, looking up and turning back', worst);
   printed.length = 0;
-  screen.lines[1].text = '0/3 fixed   ·   The Listener heard you';
-  screen.lines[2].text = 'Run left onto the red carpet';
+  screen.lines[1].text = '0/3 fixed   ·   Listener! Left past the arch';
+  screen.lines[2].text = 'Run: click tilted left stick';
   screen.lines[5].text = 'Night 1: Lobby';
   look(5, 0);
   say(w.boards.big.fits && worst < 1 && w.state.screenLines.length === 13 &&

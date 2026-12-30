@@ -348,15 +348,15 @@ export function buildTablet({ map, rules, renderer, camera }) {
       const short = left.length > 1, next = map.cams[(cam + 1) % N].name;
       controls.push(key === 'Tab' ? '1–' + N + (short ? ': Cameras' : ': Switch cameras')
         : (key === 'X' ? 'Y' : 'B') + ': Next' + (short ? '' : ' · ' + next));
-      // The Lamplighter action itself names the button to close the tablet.
-      if (escape?.coverAction !== 'light') controls.push(key + ': Close');
+      // The light and entry warnings already name the close button.
+      if (escape?.coverAction !== 'light' && escape?.coverAction !== 'enter') controls.push(key + ': Close');
     }
     const onCard = hold && dead;
     writeStrip({ clock, cam, list, route: course, fixed, total, guide, controls, warning: onCard ? null : warning, active: !!left.length, hold });
     said = { clock, camera: cam + 1, cameras: N, name: c.name, sheet, lines: strip.lines, directions: strip.directions, controls, fixed, total, here: route.here, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
     if (warning) said.warning = warning;
-    if (escape) said.escapeHeading = escape.heading;
+    if (escape?.heading) said.escapeHeading = escape.heading;
     if (cover) said.coverCue = cover.code;
     blank.visible = !!dead; screen.visible = !dead;
     // R527: no picture is drawn while the card is up, and the last one drawn is from before it. So the count to the next picture

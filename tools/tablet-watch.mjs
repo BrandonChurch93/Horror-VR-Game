@@ -76,16 +76,16 @@ function check(key, number, route = {}, warning = null, stageEnd, escape) {
     // Check the words actually painted on both textures, not just the log.
     // A live feed doesn't show whatever was last painted on the outage card.
     const visible = [...(w.noPicture ? outage.lines : []), ...strip.lines].join(' · ');
-    assert.equal(visible.split(warning).length - 1, 1, visible);
+    if (warning) assert.equal(visible.split(warning).length - 1, 1, visible);
     assert.equal(visible.match(/\bclose\b/gi)?.length, 1, visible);
     assert(!visible.includes('Fix all by'));
     for (const word of ['Danger', 'Stay hidden', 'Hold still'])
-      assert.equal(visible.split(word).length - 1, Number(warning.includes(word)), visible);
+      assert.equal(visible.split(word).length - 1, Number(!!warning?.includes(word)), visible);
     assert(!w.guide && !strip.angles.length && (!w.noPicture || !outage.angles.length));
     assert.equal(w.escapeHeading, escape.heading);
     assert.deepEqual(strip.lines.slice(-w.controls.length), w.controls);
     assert.match(w.controls[0], key === 'Tab' ? /^1–9:/ : key === 'X' ? /^Y: Next/ : /^B: Next/);
-    assert.deepEqual(w.controls.slice(1), escape.coverAction === 'light' ? [] : [key + ': Close']);
+    assert.deepEqual(w.controls.slice(1), ['light', 'enter'].includes(escape.coverAction) ? [] : [key + ': Close']);
     for (const job of w.jobs) assert(strip.lines.includes(job.words));
   }
   assert.equal(w.total, 3);
@@ -382,7 +382,7 @@ for (const key of ['X', 'A', 'Tab']) {
   }
   hear([pulse], p, 59.5, key !== 'Tab', van);
   alarm.hear([pulse]);
-  assert.deepEqual(alarm.panel(p, key), { warning: null });
+  assert.deepEqual(alarm.panel(p, key), { warning: null, escape: {} });
   const plain = check(key, 9);
   assert.deepEqual(strip.angles, []);
   assert.equal(pauseTablet(plain, p, alarm), null);
@@ -434,7 +434,7 @@ for (const key of ['X', 'A', 'Tab']) {
 // the red curtains. A camera change shouldn't steer us back to the job.
 for (const key of ['X', 'A', 'Tab']) {
   const arch = map.doors.find(d => d.code === 'D16');
-  const player = { ...guard, pace: 'run', x: 29.547, z: 30.491, yaw: -.698, steps: 4081, saidUntil: 0 };
+  const player = { ...guard, pace: 'walk', x: 29.547, z: 30.491, yaw: -.698, steps: 4081, saidUntil: 0 };
   const hall = { room: 'hall', here: 'Great Hall', code: 'J3', next: 'Service corridor', door: 'D5', turn: 'Right', bearing: 2.176 };
   const chase = [pulse, sting('listener')], pursuit = [pulse, music('listener')];
   const hear = makeFirstWarning(arch), alarm = makeTabletWarning(hear.escape);
@@ -445,15 +445,22 @@ for (const key of ['X', 'A', 'Tab']) {
     return check(key, cam, hall, warning, null, escape);
   }
   const turn = read(chase, 68, 1);
-  assert.equal(turn.warning, 'Run left onto the red carpet');
+  assert.equal(turn.warning, key === 'Tab' ? 'Hold Shift to run' : 'Run: click tilted left stick');
   assert(turn.guide.angle < 0 && turn.guide.next === 'Red carpet');
-  assert.deepEqual(outage.lines.slice(0, 2), ['The Listener heard you', key + ': Close']);
-  assert.deepEqual(pauseTablet(turn, player, alarm), { objective: 'The Listener heard you',
-    action: turn.warning, desktop: turn.warning });
+  assert.deepEqual(outage.lines.slice(0, 2), ['Listener! Left past the arch', key + ': Close']);
+  assert.deepEqual(pauseTablet(turn, player, alarm), { objective: 'Listener! Left past the arch',
+    action: turn.warning, desktop: 'Hold Shift to run' });
   assert.deepEqual(strip.lines.slice(-2), ['Climate alarm (Workshop)', 'The cameras see only haze.']);
+  player.pace = 'run';
+  assert.equal(alarm.read(player, key), 'Through the arch, then left');
   Object.assign(player, { x: 29.245, z: 29.2, yaw: .901, focus: { kind: 'switch' }, prompt: 'Light on' });
-  assert.equal(read([pulse], 68.5, 2).warning, turn.warning);
-  Object.assign(player, { x: 27.848, z: 28.4, yaw: 1.419, focus: null, offer: 20, prompt: 'Pick up bottles' });
+  assert.equal(read([pulse], 68.5, 2).warning, 'Straight ahead: red carpet');
+  Object.assign(player, { x: 27.848, z: 28.4, yaw: 0, focus: null, offer: 20, prompt: 'Pick up bottles' });
+  const sidestep = read(pursuit, 68.75, 2);
+  assert.equal(sidestep.warning, 'Turn left to the red curtains');
+  assert.equal(sidestep.guide.angle, -Math.PI / 2);
+  assert.equal(sidestep.guide.next, 'Red curtains');
+  player.yaw = 1.419;
   assert.equal(read(pursuit, 69, 2).guide.next, 'Red curtains');
   Object.assign(player, { x: 24.52, z: 28.4, yaw: 1.57, offer: -1, prompt: '' });
   const hide = read(pursuit, 69.75, 3);
@@ -465,7 +472,10 @@ for (const key of ['X', 'A', 'Tab']) {
   assert(!outage.lines.includes(hall.next));
   assert.deepEqual(pauseTablet(hide, player, alarm), { objective: 'Follow the red carpet',
     action: hide.warning, desktop: hide.warning });
-  assert.equal(alarm.read({ ...player, yaw: -1.57 }, key), null);
+  const glance = alarm.panel({ ...player, yaw: -1.57 }, key);
+  assert.equal(glance.warning, null);
+  assert(!check(key, 3, hall, glance.warning, null, glance.escape).guide);
+  assert.deepEqual(outage.angles, []);
   assert.equal(alarm.read({ ...player, tablet: false }, key), null);
   const { warning, escape } = alarm.panel(player, key);
   night.F.haze = false;
@@ -478,7 +488,15 @@ for (const key of ['X', 'A', 'Tab']) {
   assert.deepEqual(strip.lines.slice(-2), ['Climate alarm (Workshop)', 'Motion sensor (Armour hall)']);
   assert.equal(two.guide.next, 'Red curtains');
   night.jobs.pop();
-  assert(!read(pursuit, 72, 1).warning); // no restart, no reversal
+  const bar = { ...player, x: 21.85, prompt: 'Slide to hide', focus: { kind: 'hide', open: true, o: { code: 'H15' } } };
+  const entry = alarm.panel(bar, key);
+  const reach = check(key, 1, hall, entry.warning, null, entry.escape);
+  assert.equal(reach.warning, key === 'Tab' ? 'Tab: close · E: hide' : key + ': close · Grip and slide');
+  assert.equal(alarm.read({ ...bar, holding: 0 }, key), key === 'Tab' ? 'Tab: close · E: hide' : key + ': close · Trigger and slide');
+  assert.deepEqual(pauseTablet(reach, bar, alarm), { objective: 'Hollow tree',
+    action: reach.warning, desktop: 'Tab: close · E: hide' });
+  const expired = read(pursuit, 72, 1);
+  assert(!expired.warning && !expired.guide); // no restart, no reversal
   const resume = read([], 73, 1);
   assert.equal(resume.guide.next, hall.next);
   assert.match(resume.guide.action, /Reset|hold E/);

@@ -422,8 +422,13 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     const turn = makeFirstWarning(arch);
     assert.match(turn(warning, b, 65.75, vr).text, /Stop/);
     const run = turn(chase, approach, 67.75, vr);
-    assert.deepEqual(pause(run), { objective: 'The Listener heard you',
-      action: 'Run left onto the red carpet', desktop: 'Run left onto the red carpet' });
+    assert.deepEqual(pause(run), { objective: 'Listener! Left past the arch',
+      action: vr ? 'Run: click tilted left stick' : 'Hold Shift to run', desktop: 'Hold Shift to run' });
+    const atSwitch = { ...approach, focus: { kind: 'switch' }, offer: -1, prompt: 'Light on' };
+    assert.equal(makeFirstWarning(arch)(chase, atSwitch, 67.75, vr).text, run.text);
+    assert.equal(makeFirstWarning(arch)(chase, { ...atSwitch, holding: 0 }, 67.75, vr), null);
+    const running = { ...approach, pace: 'run' };
+    assert.equal(pause(turn([...warning, hunted], running, 68, vr)).action, 'Through the arch, then left');
     assert.equal(pausedWarning({ said: '', hunterCue: true }, run), null);
     assert.equal(pausedWarning({ said: 'Climate alarm in Workshop', hunterCue: false }, run), null);
     assert.equal(pausedWarning({ tablet: true, tabletWords: null, said: run.text, hunterCue: true }, run), null);
@@ -441,9 +446,14 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     // On the way through the arch we first brush the light switch,
     // then the trolley. Neither should consume the directions to H15.
     const corner = { ...along, x: 29.41, z: 29.41, yaw: 0.80 };
-    assert.equal(turn(pursuit, { ...corner, focus: { kind: 'switch' }, offer: -1, prompt: 'Light on' }, 68.5, vr), null);
+    const onTurn = turn(pursuit, { ...corner, focus: atSwitch.focus, prompt: atSwitch.prompt }, 68.5, vr);
+    assert.equal(pause(onTurn).action, 'Straight ahead: red carpet');
+    assert(clearForNotice(corner, corner.yaw, [{ awake: true, x: 33.49, z: 27.49 }], onTurn));
     assert.match(turn(pursuit, { ...corner, x: 28.81, z: 28.61, yaw: 1.10 }, 68.75, vr).text, /red curtains/);
-    assert.equal(turn(pursuit, { ...along, offer: 20, prompt: 'Pick up bottles' }, 69, vr), null);
+    const bottles = { ...along, offer: 20, prompt: 'Pick up bottles' };
+    assert.equal(turn(pursuit, { ...bottles, pace: 'still' }, 68.9, vr), null);
+    assert.equal(pause(turn(pursuit, { ...bottles, yaw: 0 }, 69, vr)).action, 'Turn left to the red curtains');
+    assert.equal(pause(turn(pursuit, bottles, 69.1, vr)).action, 'Hide behind the red curtains');
     const tree = turn(pursuit, along, 69.25, vr);
     assert.equal(tree.hunter, true);
     assert.match(tree.text, /carpet.*red curtains/);

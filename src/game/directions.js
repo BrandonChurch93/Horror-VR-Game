@@ -423,9 +423,10 @@ function riserLeg(b, h) {
 }
 
 function escapeNotice(leg, key) {
-  if (leg.control) return controlCue(leg.heading, key, leg.control);
-  const lines = leg.after ? [leg.action, leg.after] : [leg.heading, leg.action];
-  return { text: lines.join(DISPATCH_BREAK), hunter: true, toTree: leg.turned };
+  const notice = leg.control ? controlCue(leg.heading, key, leg.control)
+    : { text: (leg.after ? [leg.action, leg.after] : [leg.heading, leg.action]).join(DISPATCH_BREAK), hunter: true };
+  if (leg.carpet) notice.carpet = true;
+  return notice;
 }
 
 function trolleyLeg(b, cover) {
@@ -469,23 +470,35 @@ function waitFromMix({ track, sting, hunted }) {
 }
 export const coverWait = sounds => waitFromMix(warningMix(sounds));
 
-// The first leg clears the Lobby arch before turning west. The second
-// follows the middle of the carpet, not the bearing to the next repair.
-// Use the same two landmarks for the view, the tablet and pause.
+// Crossing the edge of the runner doesn't mean the guard has finished
+// turning. A sidestep while looking straight into the hall still needs
+// a left turn. Only a look back gives up the escape bearing.
+const atArch = (arch, b) => arch && Math.abs(b.x - arch.x) <= arch.w / 2 &&
+  b.z >= HALL_RUNNER.north && b.z < arch.y + 1.5 && Math.cos(b.yaw) > .5;
+const sprint = key => key === 'Tab' ? 'Hold Shift to run' : 'Run: click tilted left stick';
+const atTree = b => b.tablet && b.focus?.kind === 'hide' && b.focus.open && b.focus.o?.code === 'H15';
+export const passingCarpetProp = b => (b.holding ?? -1) < 0 && (b.focus?.kind === 'switch' || b.offer >= 0);
+
 function carpetLeg(arch, b) {
   const { west, east, north, south } = HALL_RUNNER;
   const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
   if (b.z < north || b.z > arch.y + 1.5 || b.x > arch.x + arch.w / 2 || b.x < west ||
       (b.z >= arch.y && b.x < arch.x - arch.w / 2) || cos < -.5) return null;
-  const turned = b.x <= east || (b.z <= south && sin > .8);
-  if (turned && sin < .5) return null; // looking back at the chase
+  const middle = (north + south) / 2;
+  const along = b.x <= east || (b.z <= south && (sin > .8 || b.z <= middle));
+  if (along && sin < -.5) return null;
   const entry = b.z >= arch.y ? arch.x - arch.w / 2 + .55 : east;
-  return {
-    turned, ...compass(b, turned ? west : entry, (north + south) / 2),
-    next: turned ? 'Red curtains' : 'Red carpet',
-    heading: turned ? 'Follow the red carpet' : 'The Listener heard you',
-    action: turned ? 'Hide behind the red curtains' : 'Run left onto the red carpet',
-  };
+  const aim = compass(b, along ? west : entry, middle);
+  const goal = { ...aim, carpet: true, next: along ? 'Red curtains' : 'Red carpet' };
+  if (along) return { ...goal, heading: 'Follow the red carpet',
+    action: sin < .5 ? 'Turn left to the red curtains' : 'Hide behind the red curtains' };
+  // Give the run control before the click, not during a latched sprint.
+  // While still on the Lobby side, a hard left would run into the wall.
+  const outside = b.z >= arch.y;
+  if (b.pace !== 'run') return { ...goal, control: sprint,
+    heading: outside ? 'Listener! Left past the arch' : turnText(aim.turn) + ': red carpet' };
+  return { ...goal, heading: 'The Listener heard you',
+    action: outside ? 'Through the arch, then left' : turnText(aim.turn) + ': red carpet' };
 }
 
 // The tablet echoes the guard's audio, not the camera's room or the
@@ -542,8 +555,12 @@ export function makeTabletWarning(escapeLeg, toCover) {
       // back into the Listener. Only other hunts use the usual retreat.
       if (leg !== undefined) {
         const aim = leg?.cover ? toCover(b, leg.cover) : leg;
-        if (!aim) return { warning: null };
+        // The chase is still on. With no safe turn to show, leave the
+        // repair log in place but don't point back across the pursuit.
+        if (!aim) return cue === 'heard' ? { warning: null, escape: {} } : { warning: null };
         if (leg === HOLD_STILL) return { warning: leg.line, escape: { heading: leg.heading } };
+        if (leg.coverAction === 'enter') return { warning: leg.control(key),
+          escape: { heading: leg.heading, coverAction: leg.coverAction } };
         return { warning: leg.control?.(key) ?? leg.action,
           escape: { heading: leg.heading, next: leg.next, turn: aim.turn, bearing: aim.bearing } };
       }
@@ -570,7 +587,12 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
       return clearSpill(b, escape);
     if (cue !== 'heard') return undefined;
     if (!dock && !runner && escape?.code !== 'H9') return undefined;
-    if (current !== 'heard' || lastSound >= until) return null;
+    if (current !== 'heard') return null;
+    if (runner && atTree(b))
+      return { heading: 'Hollow tree', coverAction: 'enter',
+        control: k => k === 'Tab' ? 'Tab: close · E: hide'
+          : k + ': close · ' + (b.holding >= 0 ? 'Trigger' : 'Grip') + ' and slide' };
+    if (lastSound >= until) return null;
     if (dock || escape?.code === 'H9') {
       if (b.prompt) return null;
       return dock ? dockLeg(b, dock) : trolleyLeg(b, escape);
@@ -588,12 +610,11 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     const key = tabletKey ?? (() => headset ? 'X' : 'Tab');
     // Don't give contradictory advice when the music overlaps, interrupt
     // the player's hands, or tell a hiding guard to go back outside.
-    // The arch's light switch comes into reach briefly during the turn,
-    // then the bottles. Give each its own prompt without cancelling the
-    // four-second escape cue. At the tree, let the grip take over
-    // once the tablet is down.
-    const passing = runner && current === 'heard' && (b.focus?.kind === 'switch' || b.offer >= 0 ||
-      (b.tablet && b.focus?.kind === 'hide' && b.focus.o?.code === 'H15'));
+    // A switch can already be in reach on the single tick of the sting.
+    // Keep the escape alive past it and the drinks trolley, but yield to
+    // a held prop or to the actual tree grip once the tablet is down.
+    const carpet = (runner && current === 'heard') || (sting === 'listener' && atArch(arch, b));
+    const passing = carpet && (passingCarpetProp(b) || atTree(b));
     // A sting is one tick long. Keep its original four-second window
     // while the tablet is up, but never play it again on a later lift.
     const chase = sting === 'listener' || (current === 'heard' && hunted && !sting && (!track || track === 'listener'));
@@ -643,8 +664,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
       escape = crash;
       // Only suggest the left turn when actually facing into the Great
       // Hall from the Lobby. Don't send a returning guard the wrong way.
-      runner = who === 'heard' && arch && Math.abs(b.x - arch.x) <= arch.w / 2 &&
-        b.z >= HALL_RUNNER.north && b.z < arch.y + 1.5 && Math.cos(b.yaw) > 0.5;
+      runner = who === 'heard' && atArch(arch, b);
       shown.add(who); current = who; until = now + 4;
     }
     if ((!b.tablet || escape?.thing === 'N14') && (current === 'listener' || current === 'heard'))
@@ -661,7 +681,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     if (current === 'heard') {
       const leg = escapeLeg(b);
       if (leg !== undefined) {
-        if (!leg || b.prompt) return null;
+        if (!leg || (b.prompt && !(leg.carpet && b.pace !== 'still' && passingCarpetProp(b)))) return null;
         return escapeNotice(leg, key);
       }
     }
@@ -682,16 +702,16 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
 }
 
 // Keep the view clear at close range. Only the escape instruction may
-// stay up with a pursuer behind the guard, and only looking west along
-// the runner. Use this frame's head turn even between simulation steps.
+// stay up with a pursuer behind the guard. Use this frame's head turn
+// even between simulation steps, including during the turn at the arch.
 export function clearForNotice(b, look, hunters, advice) {
-  const toTree = advice?.toTree;
-  if (toTree && Math.sin(look) < 0.5) return false;
+  const carpet = advice?.carpet;
+  if (carpet && (Math.cos(look) < -.5 || (b.x <= HALL_RUNNER.east && Math.sin(look) < -.5))) return false;
   return !hunters.some(c => {
     if (!c.awake) return false;
     const dx = c.x - b.x, dz = c.z - b.z;
     if (dx * dx + dz * dz >= 36) return false;
-    return !toTree || dx * Math.sin(look) + dz * Math.cos(look) <= 0;
+    return !carpet || dx * Math.sin(look) + dz * Math.cos(look) <= 0;
   });
 }
 

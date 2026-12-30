@@ -9,7 +9,7 @@ import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
 import { buildShiftDesk } from './shift-desk.js';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, pausedWarning } from './directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, passingCarpetProp, dispatch, pausedWarning } from './directions.js';
 import { buildDoorSigns } from './door-signs.js';
 import { buildScreens, nightReport, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
@@ -318,7 +318,10 @@ export async function makeGame(o) {
     const gone = leftOut({ headset: renderer.xr.isPresenting, tablet: b.tablet, focus: b.focus, saidAbout: b.saidAbout });
     const prompt = phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) && !gone.prompt ? b.prompt : '';
     const saidNow = phase === 'night' && b.steps < b.saidUntil && !gone.said ? b.said : '';
-    const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && !prompt;
+    // A prop can come into reach between two sound ticks. Keep the turn
+    // while moving past it, never over the grip at the end of the run.
+    const passing = warning?.carpet && b.pace !== 'still' && passingCarpetProp(b);
+    const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && (!prompt || passing);
     const clear = phase === 'night' && !saidNow && !tablet.group.visible &&
       clearForNotice(b, headYaw ?? v.yaw, drawn, teaching ? warning : null);
     const notice = !clear ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
@@ -326,7 +329,7 @@ export async function makeGame(o) {
     // draw. A nearby creature or a raised tablet can veto the reminder.
     // In VR the free hand can still take the prop by its handle. Desktop
     // has a separate line and needs a visible offer for a click to work.
-    const coverOverPickup = renderer.xr.isPresenting && notice?.cover && b.offer >= 0;
+    const coverOverPickup = renderer.xr.isPresenting && (notice?.cover || notice?.carpet) && b.offer >= 0;
     const promptShown = (notice && b.focus?.kind === 'switch') || coverOverPickup ? '' : prompt;
     // Keep the clock and alarm glass clear. A hand action, hunter warning,
     // repair confirmation or a view through a locker has its own placement.
