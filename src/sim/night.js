@@ -147,9 +147,9 @@ function createSim(W) {
     if (only) for (const c of C) if (!only.includes(c.id)) c.wakeAt = 1e9;
     if (opt.wakeAll) for (const c of C) if (c.wakeAt < 1e9) c.wakeAt = 0;
     const S = C[0], L = C[1], E = C[2];
-    // Only for the report. Knowing a hiding place isn't proof of seeing
-    // the guard enter it: a search can discover soft cover later.
-    S.foundHideBy = null;
+    // For the report only. A search or a light can reveal a hiding place
+    // even when nobody saw the guard get in.
+    S.foundHideBy = L.foundHideBy = null;
     // jobs
     const jc = cfg.jobs.count, jobTimes = [];
     for (let i = 0; i < jc; i++) { const span = cfg.night - cfg.jobs.tail - cfg.jobs.first; jobTimes.push(cfg.jobs.first + (jc > 1 ? i * span / (jc - 1) : 0) + (rs() * 2 - 1) * cfg.jobs.jitter); }
@@ -306,8 +306,15 @@ function createSim(W) {
     }
     function lampStep(c) {
       const cl = cfg.lamp; let know = false;
-      if (P.hidden >= 0) { if ((P.flash || P.tablet) && c.eP <= cl.seeTablet && los(c.node, P.node) && c.knowsHide < 0) { c.knowsHide = P.hidden; log('found', { who: c.id, hide: hides[P.hidden].code }); } }
-      else know = lampSenses(c);
+      if (P.hidden >= 0) {
+        if (c.knowsHide < 0 && (P.flash || P.tablet) && c.eP <= cl.seeTablet && los(c.node, P.node)) {
+          // Only the first sighting counts. Closing the tablet or switching
+          // lights after this point doesn't make the hunter forget.
+          c.knowsHide = P.hidden;
+          c.foundHideBy = P.flash ? (P.tablet ? 'both' : 'flashlight') : 'tablet';
+          log('found', { who: c.id, hide: hides[P.hidden].code, how: c.foundHideBy });
+        }
+      } else know = lampSenses(c);
       c.sees = know;
       if (c.knowsHide >= 0 && P.hidden !== c.knowsHide) c.knowsHide = -1;
       if (know) { if (!HUNT[c.mode]) startEp(c, true); c.mode = 'chase'; c.last = P.node; }
@@ -376,17 +383,21 @@ function createSim(W) {
     }
     function finishEnter() {
       const idx = P.hideIdx, h = hides[idx]; P.hidden = idx; M.hides++; bs.hideT0 = st.t; bs.clearSince = -1;
+      S.foundHideBy = L.foundHideBy = null;
       let forced = false; for (const c of C) if (c.awake && c.dP <= 20) forced = true; if (forced) M.forcedHides++;
       ev.push({ node: h.node, r: h.noisy ? cfg.noise.hideEntry : cfg.listener.hearSneak, loud: false, byPlayer: true, hide: idx });
       if (S.awake && eu(S.node, h.node) <= (playerLit() ? cfg.statue.seeLit : cfg.statue.seeDark) && los(S.node, h.node)) {
         S.knowsHide = idx; S.foundHideBy = 'sight';
         log('found', { who: 'statue', hide: h.code, how: 'saw you get in' });
       }
-      if (L.awake && L.sees) { L.knowsHide = idx; log('found', { who: 'lamp', hide: h.code, how: 'saw you get in' }); }
+      if (L.awake && L.sees) {
+        L.knowsHide = idx; L.foundHideBy = 'sight';
+        log('found', { who: 'lamp', hide: h.code, how: 'saw you get in' });
+      }
       log('hide', { hide: h.code, forced });
     }
     function finishExit() {
-      P.hidden = -1; S.foundHideBy = null;
+      P.hidden = -1; S.foundHideBy = L.foundHideBy = null;
       log('unhide', {});
     }
     function workOn() {                    // one step of work on the fault in hand

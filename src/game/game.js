@@ -169,15 +169,14 @@ export async function makeGame(o) {
     const report = { night: nightNo, seed: session.seed, win: !!M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, clock: session.clock, jobs: M.jobs, jobsFixed: M.jobsFixed, order: M.order, shut: M.shut, line: lastLine };
     // Take the light states from the rules at contact. The body may
     // already have read another press, and the lunge hides the tablet.
-    if (M.caughtBy === 'statue') {
+    if (M.caughtBy === 'statue' || M.caughtBy === 'lamp') {
       // Before entry completes, a catch requires direct sight. After
       // that, use the observation for this hiding place, not current sight.
       const cover = M.catchWhile === 'getting in' ? 'entering'
         : M.catchWhile === 'hidden' ? session.night.C[end.who].foundHideBy : null;
-      report.atCatch = { flashlight: session.night.P.flash, cover };
-    } else if (M.caughtBy === 'lamp') {
       const { flash, tablet } = session.night.P;
-      report.atCatch = { flashlight: flash, tablet };
+      report.atCatch = { flashlight: flash, cover };
+      if (M.caughtBy === 'lamp') report.atCatch.tablet = tablet;
     } else if (M.caughtBy === 'listener') {
       // A catch requires fresh hearing. The guard may already have stopped
       // or the Listener may have turned toward a decoy since that sound.

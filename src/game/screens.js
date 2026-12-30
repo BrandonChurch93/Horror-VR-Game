@@ -28,12 +28,21 @@ export function nightReport(number, session, creatures) {
   return [`Night ${number} · 6 AM · Doors still chained`, fixed + '.' + label, ...missed].join('\n');
 }
 
-// Contact tells us what was lit, not what first drew the hunter.
+const SEEN_ENTERING = 'It saw you getting in.\nTurn a corner before you hide.';
+
+// In cover we know the first sighting. In the open we only know what
+// was lit at contact, not what first drew the hunter.
 // Only the observation is history. The controls belong to the next try.
 function lampTip(atCatch, key) {
   const controls = `In play: ${key} for tablet · ${FLASHLIGHT[key]} for beam`;
   if (!atCatch) return `The Lamplighter tracks light.\n${controls}`;
-  const { flashlight, tablet } = atCatch;
+  const { flashlight, tablet, cover } = atCatch;
+  if (cover === 'entering' || cover === 'sight') return SEEN_ENTERING;
+  if (cover === 'flashlight' || cover === 'tablet' || cover === 'both') {
+    const clue = cover === 'both' ? 'Your flashlight and tablet gave you away.'
+      : `Your ${cover} gave away your hiding spot.`;
+    return `${clue}\nKeep the beam off and the tablet closed.\n${controls}`;
+  }
   if (flashlight && tablet)
     return `Your flashlight and tablet were both lit.\nSwitch off the beam and close the tablet.\n${controls}`;
   if (flashlight)
@@ -72,8 +81,7 @@ function listenerTip(atCatch, key) {
 // Statue from there. In the open, a catch means no light held it.
 function statueTip(atCatch, key) {
   const { flashlight, cover } = atCatch ?? {};
-  if (cover === 'entering' || cover === 'sight')
-    return 'It saw you getting in.\nTurn a corner before you hide.';
+  if (cover === 'entering' || cover === 'sight') return SEEN_ENTERING;
   if (cover === 'search')
     return 'It found you while searching.\nMove farther away or try a locker.';
   if (flashlight === false)
