@@ -434,13 +434,15 @@ function turnAtExit(W, edge) {
   way.hide();
   assert(body.put(tree.ex, tree.ez, tree.x, tree.z));
   body.step(blank, night);
-  assert.match(body.state.prompt, /hide.*Hollow tree trunk/);
+  assert.equal(tree.name, 'Red curtains');
+  assert.notEqual(curtain.name, tree.name);
+  assert.match(body.state.prompt, /hide.*Red curtains/);
   body.step({ ...blank, turn: [Math.PI, 0], use: true }, night);
   assert.equal(body.state.prompt, '');
   assert.equal(body.state.focus.o, tree);
   assert.equal(body.human().hide, tree.i); // only the hint changed, not the input
   body.step({ ...blank, turn: [-Math.PI, 0] }, night);
-  assert.match(body.state.prompt, /hide.*Hollow tree trunk/);
+  assert.match(body.state.prompt, /hide.*Red curtains/);
   assert.equal(night.hideOpen[curtain.i], 0);
   assert(body.put(curtain.ex, curtain.ez, curtain.ex, curtain.ez - 1));
   body.step(blank, night);

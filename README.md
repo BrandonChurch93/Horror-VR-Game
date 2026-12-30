@@ -89,7 +89,9 @@ The warning music has [visual cues that work with the sound off](FLOWS.md#play-w
 
 In cover, look below the opening for “Danger · Stay hidden”. Open the tablet and the warning moves there, in place of the repair arrow. You can change cameras and read alarms, but the Lamplighter can see the glow. Close the tablet to see the warning by the exit again. You can leave early. Your own heartbeat won't keep the warning up, and a returning arrow doesn't mean the aisle is safe. Look before stepping out.
 
-If the Listener hears you, read the amber line on the tablet. At “Listener! Left past the arch”, click the tilted left stick once or hold Shift on desktop. Run through the arch before turning left. Follow the red carpet to the red curtains. If the tablet says “Listener: center stick” instead, let the left stick spring back to centre, then tilt it halfway back. Just easing up won't cancel a sprint. On desktop, release Shift and hold Z + S when prompted. Sneak away from your last footstep. Close the tablet before taking a grip.
+At “Listener! Left past the arch”, click the tilted left stick once or hold Shift on desktop. As soon as you sprint, follow the turn through the arch and left onto the red carpet. Look for **Red curtains** on the sign and tablet. Close the tablet before taking the grip.
+
+If the tablet says “Listener: center stick” instead, let the left stick spring back to centre, then tilt it halfway back. Just easing up won't cancel a sprint. On desktop, release Shift and hold Z + S when prompted. Sneak away from your last footstep.
 
 For an early distraction, turn left as you leave Security. Look for the [brass-handled coin tray](FLOWS.md#throw-the-lobby-coin-tray) on the donation stand. In VR, squeeze the handle with your free grip, swing and let go. On desktop, click to take the tray, aim and click again to throw. Throw away from the arch to the Great Hall. Wait for the Listener to follow the clatter, then sneak past. You can pick the tray up again.
 
@@ -123,7 +125,7 @@ If you see HIDE above [three hanging coats](FLOWS.md#hide-in-the-lobby-coats), g
 
 In the [Restrooms](FLOWS.md#cross-the-restrooms-quietly), keep to the middle of the doorway. The brass fan on the floor to your left is a pedal. Step on it at a walk and the bin goes over. Stop at the last tap, before the green hand dryer on the far wall. The dryer can give you away more than once. Sneak past either at half stick tilt or hold Z.
 
-If it hears you at the arch from the Lobby to the Great Hall, you can [run for the hollow tree](FLOWS.md#escape-down-the-carpet) when it's open. Click the tilted left stick once or hold Shift. Turn left just inside the arch. The compass points to the gold-edged red carpet, then the red curtains, instead of the repair. Run past the light switch and the drinks trolley. The carpet muffles your boots, not breaking glass. Stop at HIDE and close the tablet. Grip the striped bar and slide it toward your free hand in VR, or press E on desktop. Wait for the search to pass, then slide again or press E to leave. Sneak back toward the Service corridor.
+If it hears you at the arch from the Lobby to the Great Hall, [run for the red curtains](FLOWS.md#escape-down-the-carpet) if the way in is open. Click the tilted left stick once or hold Shift. Turn left just inside the arch. The compass points to the gold-edged red carpet, then the red curtains, instead of the repair. Run past the light switch and the drinks trolley. The carpet muffles your boots, not breaking glass. Stop at HIDE on the hollow tree and close the tablet. Grip the striped bar and slide it toward your free hand in VR, or press E on desktop. Wait for the search to pass, then slide again or press E to leave. Sneak back toward the Service corridor.
 
 Keep to the right of the brass trolley to slip past the bottles. To draw the Listener away instead, throw the carrier off the carpet toward the mammoth. In VR, reach for the handle with your free hand, squeeze the grip, swing and let go. On desktop, click to take the bottles, aim, then click again to throw. Stay still until you hear the crash and see the Listener turn. If you start running too soon it can follow your footsteps instead.
 
@@ -165,7 +167,7 @@ Retry puts you back in Security at midnight on the same night. The same hiding p
 <details>
 <summary>Show one route through the three repairs (spoilers)</summary>
 
-Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave the flashlight in your right hand and pull either trigger at the green start prompt. The times are examples, not deadlines. Steps 1–3 follow the [spray booth route](FLOWS.md#play-the-default-night). Steps 4–5 use the times from a second run that went via the [hollow tree](FLOWS.md#escape-down-the-carpet) and reached the same sentry box. Patrols react to your movements. To try this night again, press X at the report instead of pulling a trigger.
+Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave the flashlight in your right hand and pull either trigger at the green start prompt. The times are examples, not deadlines. Steps 1–3 follow the [spray booth route](FLOWS.md#play-the-default-night). Steps 4–5 use the times from a second run that went via the [red curtains](FLOWS.md#escape-down-the-carpet) and reached the same sentry box. Patrols react to your movements. To try this night again, press X at the report instead of pulling a trigger.
 
 1. **12:25 AM · Climate alarm.** Open the tablet in Security. The picture gives way to a compass in the haze. Close it with X and turn around for the Lobby. On this run, walking on after the warning meant a Listener catch at 12:36. On the retry, the guard let the stick return to centre at the warning, watched the Listener pass and waited until the Great Hall direction came back. Go through the Great Hall and Service corridor. In the Workshop, bear right around the bench to the amber CLIMATE sign. Press Reset with your left index finger for three seconds. Grip the lit dial and turn a quarter turn counterclockwise over two seconds. The panel turned green at 12:58.
 2. **1:05 AM · Spray booth.** After checking Cameras 2 and 3, close the tablet with X. Facing the panel, turn left. Follow the green directions at half stick tilt around the bench to the hanging strips. Grip the bar with your left hand and slide it left. Let go inside and watch the aisle through the gap.
@@ -198,7 +200,7 @@ Open the local site at `/?mode=live&tier=quest&seed=666`. This selects the light
 Try two routes. At the report, choose **Retry night** to keep the same first alarm.
 
 - Sneak toward the Service corridor and into Storage. Follow the left arrow on the crates, then turn into the aisle under the amber **Valve** sign. Stand still and hold E at the leaking pipe. You can look back while holding E. Even sneaking makes noise in the water.
-- Run for the hollow tree in the Great Hall and press E as soon as the hiding prompt appears. Wait for the search to pass, then press E again to get out. The flashlight switches off when you hide; press F outside if you want it back. The pipe still needs fixing.
+- Run for the red curtains on the hollow tree in the Great Hall and press E as soon as the hiding prompt appears. Wait for the search to pass, then press E again to get out. The flashlight switches off when you hide; press F outside if you want it back. The pipe still needs fixing.
 
 In VR, reach for the rim with the hand opposite the flashlight. Squeeze the side grip and move your hand clockwise around the wheel, about a third of a turn. Hold until the light turns green and the spray stops. If you let go, grip the rim again and finish the turn. The Listener can hear the repair.
 
@@ -206,7 +208,7 @@ In VR, reach for the rim with the hand opposite the flashlight. Squeeze the side
 
 Use the same address and choose **Enter VR** at the title. Start with either trigger. The left stick moves you; click it while moving to sprint, and let it return to centre to stop running. Turn with the right stick. These sticks stay the same when you swap the flashlight hand.
 
-1. Press X to check the tablet (A if the flashlight is in your left hand). Close it with the same button. Walk through the Lobby into the Great Hall. When the Listener closes in, back away, run around the pier and face the split in the hollow tree.
+1. Press X to check the tablet (A if the flashlight is in your left hand). Close it with the same button. Walk through the Lobby into the Great Hall. When the Listener closes in, back away, run around the pier and face the red curtains on the hollow tree.
 2. Look down at the cloth. With the flashlight in your right hand, reach across to the upright bar on the **right** of the cloth with your empty **left** hand. Squeeze the side grip there and slide the bar **20 cm left**. With your right hand free, start on the left and slide right. Squeezing alone won't hide you.
 3. Once inside, let go. Wait for the search to pass. Find the new bar just below eye level, squeeze again and slide **15 cm** toward that hand's side. Keeping the original grip squeezed won't get you out. The pipe is still broken.
 

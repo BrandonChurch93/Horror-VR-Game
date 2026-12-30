@@ -636,7 +636,8 @@ for (const key of ['X', 'A', 'Tab']) {
   const reach = check(key, 1, hall, entry.warning, null, entry.escape);
   assert.equal(reach.warning, key === 'Tab' ? 'Tab: close · E: hide' : key + ': close · Grip and slide');
   assert.equal(alarm.read({ ...bar, holding: 0 }, key), key === 'Tab' ? 'Tab: close · E: hide' : key + ': close · Trigger and slide');
-  assert.deepEqual(pauseTablet(reach, bar, alarm), { objective: 'Hollow tree',
+  assert.equal(reach.escapeHeading, 'Red curtains');
+  assert.deepEqual(pauseTablet(reach, bar, alarm), { objective: 'Red curtains',
     action: reach.warning, desktop: 'Tab: close · E: hide' });
   const expired = read(pursuit, 72, 1);
   assert(!expired.warning && !expired.guide); // no restart, no reversal

@@ -463,6 +463,15 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.equal(makeFirstWarning(arch)(chase, atSwitch, 67.75, vr).text, run.text);
     assert.equal(makeFirstWarning(arch)(chase, { ...atSwitch, holding: 0 }, 67.75, vr), null);
     const running = { ...approach, pace: 'run' };
+    // These changes happen on body steps without a second sound tick.
+    // The running step can also be the one that lowers the tablet.
+    const key = () => vr ? 'X' : 'Tab';
+    const live = state => turn.onFoot(state, key);
+    assert.equal(live(approach).text, run.text);
+    assert.equal(live({ ...running, tablet: true }), undefined);
+    assert.deepEqual(pause(live(running)), { objective: 'The Listener heard you',
+      action: 'Through the arch, then left', desktop: 'Through the arch, then left' });
+    assert.equal(live(approach).text, run.text);
     assert.equal(pause(turn([...warning, hunted], running, 68, vr)).action, 'Through the arch, then left');
     assert.equal(pausedWarning({ said: '', hunterCue: true }, run), null);
     assert.equal(pausedWarning({ said: 'Climate alarm in Workshop', hunterCue: false }, run), null);
@@ -481,11 +490,21 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     // On the way through the arch we first brush the light switch,
     // then the trolley. Neither should consume the directions to H15.
     const corner = { ...along, x: 29.41, z: 29.41, yaw: 0.80 };
+    const moving = { ...corner, focus: atSwitch.focus, prompt: atSwitch.prompt };
+    assert.equal(pause(live(moving)).action, 'Straight ahead: red carpet');
+    assert(passingWarning(moving, live(moving)));
+    assert.equal(live({ ...moving, pace: 'still' }), null);
     const onTurn = turn(pursuit, { ...corner, focus: atSwitch.focus, prompt: atSwitch.prompt }, 68.5, vr);
     assert.equal(pause(onTurn).action, 'Straight ahead: red carpet');
     assert(clearForNotice(corner, corner.yaw, [{ awake: true, x: 33.49, z: 27.49 }], onTurn));
     assert.match(turn(pursuit, { ...corner, x: 28.81, z: 28.61, yaw: 1.10 }, 68.75, vr).text, /red curtains/);
     const bottles = { ...along, offer: 20, prompt: 'Pick up bottles' };
+    assert.equal(pause(live({ ...bottles, yaw: 0 })).action, 'Turn left to the red curtains');
+    assert.equal(pause(live(bottles)).action, 'Hide behind the red curtains');
+    assert(passingWarning(bottles, live(bottles)));
+    assert.equal(live({ ...bottles, pace: 'still' }), null);
+    assert.equal(live({ ...along, yaw: -Math.PI / 2 }), null);
+    assert.equal(pause(live(along)).action, 'Hide behind the red curtains');
     assert.equal(turn(pursuit, { ...bottles, pace: 'still' }, 68.9, vr), null);
     assert.equal(pause(turn(pursuit, { ...bottles, yaw: 0 }, 69, vr)).action, 'Turn left to the red curtains');
     assert.equal(pause(turn(pursuit, bottles, 69.1, vr)).action, 'Hide behind the red curtains');
@@ -547,11 +566,27 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.equal(lower([music()], stopped, 546, vr), null);
     const withTree = makeFirstWarning(arch);
     assert.equal(withTree(first, { ...approach, tablet: true }, 50, vr), null);
+    assert.equal(pause(withTree.onFoot(running, key)).action, 'Through the arch, then left');
     assert.match(withTree(pursuit, along, 51, vr).text, /red curtains/);
     assert.equal(withTree.escape(along).action, pause(tree).action);
+    const bar = { ...along, x: 20.92, pace: 'still', offer: -1,
+      focus: { kind: 'hide', open: true, o: { code: 'H15' } },
+      prompt: (vr ? 'Left grip: slide left to hide' : 'E: hide in here') + ' (Red curtains)' };
+    assert.equal(withTree(pursuit, bar, 53, vr), null);
+    assert.equal(withTree.onFoot(bar, key), null);
+    assert.equal(withTree.escape({ ...bar, tablet: true }).heading, 'Red curtains');
+    const paused = prompt => pausedWarning({ prompt, said: '', tablet: false }, null, null, bar);
+    assert.deepEqual(paused(bar.prompt), { objective: 'Red curtains',
+      action: vr ? 'Left grip: slide left to hide' : 'E: hide in here', desktop: 'E: hide in here' });
+    assert.equal(paused(''), null);
+    assert.equal(paused('Release right grip. Squeeze again on the bar.').action,
+      'Release right grip. Squeeze again on the bar.');
+    assert.equal(pausedWarning({ prompt: bar.prompt }, null, null, { ...bar, focus: { ...bar.focus, open: false } }), null);
+    assert.equal(withTree.onFoot(along, key).text, tree.text);
     assert.equal(withTree(pursuit, { ...along, tablet: true }, 53.75, vr), null);
     assert.equal(withTree(pursuit, along, 54, vr), null);
     assert.equal(withTree.escape(along), null);
+    assert.equal(withTree.onFoot(along, key), undefined);
     for (const [sounds, block] of [
       [[music('lamp', 'listener'), hunted], {}], [[music()], {}],
       [pursuit, { phase: 'hidden' }], [pursuit, { prompt: 'Grip to hide' }],

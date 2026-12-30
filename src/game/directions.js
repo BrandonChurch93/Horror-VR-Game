@@ -1,5 +1,5 @@
 import { makeWalker } from './walk.js';
-import { HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
+import { HALL_COVER, HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
 import { displayOffsets } from '../core/display-contact.js';
 import { RULES_DT } from '../core/time.js';
 
@@ -438,6 +438,11 @@ export function pausedWarning(view, warning, tabletWarning, body) {
     const [line] = view.prompt.split(DISPATCH_BREAK);
     if (line === STAY_HIDDEN.line) return pausedDanger(STAY_HIDDEN);
   }
+  // At the last step the grip owns the line, not the chase or the
+  // Workshop alarm. Carry the actual hand, direction or retry onto pause.
+  if (!view.tablet && !view.said && view.prompt && body?.phase === 'free' && atCurtains(body)) {
+    return { objective: HALL_COVER, action: view.prompt.replace(' (' + HALL_COVER + ')', ''), desktop: 'E: hide in here' };
+  }
   if (view.tablet || !view.hunterCue || !view.said) return null;
   const [heading, move] = view.said.split(DISPATCH_BREAK);
   const action = move ?? heading;
@@ -527,7 +532,7 @@ export const coverWait = sounds => waitFromMix(warningMix(sounds));
 const atArch = (arch, b) => arch && Math.abs(b.x - arch.x) <= arch.w / 2 &&
   b.z >= HALL_RUNNER.north && b.z < arch.y + 1.5 && Math.cos(b.yaw) > .5;
 const sprint = key => key === 'Tab' ? 'Hold Shift to run' : 'Run: click tilted left stick';
-const atTree = b => b.tablet && b.focus?.kind === 'hide' && b.focus.open && b.focus.o?.code === 'H15';
+const atCurtains = b => b.focus?.kind === 'hide' && b.focus.open && b.focus.o?.code === 'H15';
 export const passingCarpetProp = b => (b.holding ?? -1) < 0 && (b.focus?.kind === 'switch' || b.offer >= 0);
 const atSwitch = b => (b.holding ?? -1) < 0 && b.focus?.kind === 'switch';
 // Check again at picture time. A switch may have come into reach since
@@ -546,7 +551,7 @@ function carpetLeg(arch, b) {
   if (along && sin < -.5) return null;
   const entry = b.z >= arch.y ? arch.x - arch.w / 2 + .55 : east;
   const aim = compass(b, along ? west : entry, middle);
-  const goal = { ...aim, carpet: true, next: along ? 'Red curtains' : 'Red carpet' };
+  const goal = { ...aim, carpet: true, next: along ? HALL_COVER : 'Red carpet' };
   if (along) return { ...goal, heading: 'Follow the red carpet',
     action: sin < .5 ? 'Turn left to the red curtains' : 'Hide behind the red curtains' };
   // Give the run control before the click, not during a latched sprint.
@@ -683,8 +688,8 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     if (cue !== 'heard') return undefined;
     if (!dock && !runner && escape?.code !== 'H9') return undefined;
     if (current !== 'heard') return null;
-    if (runner && atTree(b))
-      return { heading: 'Hollow tree', coverAction: 'enter',
+    if (runner && b.tablet && atCurtains(b))
+      return { heading: HALL_COVER, coverAction: 'enter',
         control: k => k === 'Tab' ? 'Tab: close · E: hide'
           : k + ': close · ' + (b.holding >= 0 ? 'Trigger' : 'Grip') + ' and slide' };
     if (lastSound >= until) return null;
@@ -693,6 +698,12 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
       return dock ? dockLeg(b, dock) : trolleyLeg(b, escape);
     }
     return carpetLeg(arch, b);
+  }
+  function escapeOnFoot(b, key) {
+    const leg = escapeLeg(b);
+    if (leg === undefined) return undefined;
+    if (!leg || (b.prompt && !(leg.carpet && b.pace !== 'still' && passingCarpetProp(b)))) return null;
+    return escapeNotice(leg, key);
   }
   function listen(sounds, b, now, headset, dockCover = null, inLane = true) {
     lastSound = now;
@@ -710,7 +721,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     // Keep the escape alive past it and the drinks trolley, but yield to
     // a held prop or to the actual tree grip once the tablet is down.
     const carpet = (runner && current === 'heard') || (sting === 'listener' && atArch(arch, b));
-    const passing = carpet && (passingCarpetProp(b) || atTree(b));
+    const passing = carpet && (passingCarpetProp(b) || atCurtains(b));
     // A sting is one tick long. Keep its original four-second window
     // while the tablet is up, but never play it again on a later lift.
     const chase = sting === 'listener' || (current === 'heard' && hunted && !sting && (!track || track === 'listener'));
@@ -805,11 +816,8 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     // toward the Listener. Point to this night's open cover only on
     // the actual chase, not when the glass merely draws its attention.
     if (current === 'heard') {
-      const leg = escapeLeg(b);
-      if (leg !== undefined) {
-        if (!leg || (b.prompt && !(leg.carpet && b.pace !== 'still' && passingCarpetProp(b)))) return null;
-        return escapeNotice(leg, key);
-      }
+      const notice = escapeOnFoot(b, key);
+      if (notice !== undefined) return notice;
     }
     if (current === 'lamp') return controlCue('The Lamplighter tracks light', key,
       k => b.torch ? FLASHLIGHT[k] + ': beam off' : 'Tablet closed. Beam off.');
@@ -835,6 +843,13 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   // Share the original chase window. Opening the tablet, changing
   // cameras or pausing must never start a second four-second hint.
   listen.escape = escapeLeg;
+  // The rules hear the sting before the body reads this step's stick.
+  // Undefined leaves the ordinary warning alone. Null clears the turn
+  // without inviting a repair direction during a glance back or a grip.
+  listen.onFoot = (b, key) => {
+    if (runner && current === 'heard' && lastSound < until && b.phase === 'free' && !b.tablet)
+      return escapeOnFoot(b, key);
+  };
   return listen;
 }
 

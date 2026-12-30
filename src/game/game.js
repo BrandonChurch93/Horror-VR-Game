@@ -99,7 +99,7 @@ export async function makeGame(o) {
   const desk = buildShiftDesk(scene.getObjectByName('office_glow'), live);
   const reminder = makeRouteReminder();
   const tabletKey = () => renderer.xr.isPresenting ? (lightOf(filler) === 'left' ? 'A' : 'X') : 'Tab';
-  let route = null, remind = false, warning = null, tabletWarning = null;
+  let route = null, remind = false, listen = null, warning = null, tabletWarning = null;
   scene.add(creatures.group, things.group, tablet.sight, signs.mesh);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
   const { doors } = things;
@@ -132,7 +132,7 @@ export async function makeGame(o) {
       const last = body.hides[session.night.P.hideIdx];
       return route.room === 'armour' && last?.code === 'H11' && body.walkable(b.x, b.z, last.ex, last.ez);
     };
-    const listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser, backToBox, tabletKey);
+    listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser, backToBox, tabletKey);
     warning = null;
     tabletWarning = makeTabletWarning(listen.escape, directions.toCover);
     session.onStep((s, t, ses) => {
@@ -233,6 +233,8 @@ export async function makeGame(o) {
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
       creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
       const b = body.state;
+      const escape = listen.onFoot(b, tabletKey);
+      if (escape !== undefined) warning = escape ?? { waiting: true };
       route = directions(b, session.night, filler.snapDegrees?.(), tabletWarning.statueChasing);
       remind = reminder(b, session.night, route, warning?.resume);
       signs.show(route);
@@ -324,7 +326,7 @@ export async function makeGame(o) {
     // A prop can come into reach between two sound ticks. Keep the turn
     // while moving past it, never over the grip at the end of the run.
     const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && (!prompt || passingWarning(b, warning));
-    const candidate = phase !== 'night' || saidNow || tablet.group.visible ? null
+    const candidate = phase !== 'night' || saidNow || tablet.group.visible || warning?.waiting ? null
       : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
     const notice = candidate && clearForNotice(b, headYaw ?? v.yaw, drawn, candidate) ? candidate : null;
     // Only replace a passing label if the turn actually made it to the

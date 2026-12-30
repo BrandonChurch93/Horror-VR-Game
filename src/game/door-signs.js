@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { HALL_COVER } from '../core/hall-runner.js';
 
 // One enamel label per destination in two finishes. A single draw covers
 // both approaches to every opening, with ordinary world depth and occlusion.
@@ -60,7 +61,7 @@ export function buildDoorSigns(map, nav) {
     return i;
   };
   const labels = [...nav.rooms, { name: 'Valve' }, { name: 'Valve', left: true },
-    { name: 'Hollow tree', left: true, runner: true }];
+    { name: HALL_COVER, left: true, runner: true }];
   const rows = labels.length;
   function plate(front, back, to) {
     const i = quad(...front);
