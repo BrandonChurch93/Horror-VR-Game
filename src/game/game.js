@@ -353,8 +353,10 @@ export async function makeGame(o) {
     // has a separate line and needs a visible offer for a click to work.
     const overPickup = renderer.xr.isPresenting && !notice?.keepPrompt &&
       (notice?.cover || notice?.carpet || notice?.route) && b.offer >= 0;
-    const overMarker = notice && !notice.keepPrompt && (b.focus?.kind === 'switch' ||
-      (notice.route && b.focus?.kind === 'hide' && b.phase === 'free'));
+    // Looking back at the Lamplighter clears the warning, not the
+    // danger. Don't replace it with a detour or a request for light.
+    const overMarker = (teaching && warning.flee) || (notice && !notice.keepPrompt &&
+      (b.focus?.kind === 'switch' || (notice.route && b.focus?.kind === 'hide' && b.phase === 'free')));
     // A fresh alarm already names the fault. Only yield the heading if
     // that notice actually got through, never the exit or a missed grip.
     const exitOnly = notice && b.phase === 'hidden' && coverStatus(prompt)?.exit;

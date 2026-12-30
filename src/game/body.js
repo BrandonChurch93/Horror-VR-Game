@@ -263,8 +263,13 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
       if (f.behind) return `${W.use}: Light the Lobby`;
       const r = night.R[f.o.room];
       // R451 (lead 931 and 953): a switch still set to on while the breaker is out says so, with the press that sets it off
-      if (night.roomLit[r] && night.F.dark) return `Power out · ${W.use}: switch off`;
-      return night.roomLit[r] ? `${W.use}: light off` : night.F.dark ? `${W.use}: light switch (the breaker is out)` : night.t < night.coolUntil[r] ? `${W.use}: light switch (the breaker is resting)` : `${W.use}: light on`;
+      if (night.roomLit[r]) return night.F.dark ? `Power out · ${W.use}: switch off` : `${W.use}: light off`;
+      if (night.F.dark) return `${W.use}: light switch (the breaker is out)`;
+      if (night.t < night.coolUntil[r]) return `${W.use}: light switch (the breaker is resting)`;
+      // A sprint past this plate would light another room. Mark the
+      // action, not the wording or the hand the player uses for it.
+      f.canLight = true;
+      return `${W.use}: light on`;
     }
     if (f?.kind === 'lure') return `${W.use}: set it going (${f.o.name})`;
     // The trolley is in the sprint line. Name the load in one line and

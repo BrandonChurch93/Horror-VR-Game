@@ -579,9 +579,15 @@ const LAMP_ESCAPE = 'The Lamplighter found you';
 const atCurtains = b => b.focus?.kind === 'hide' && b.focus.open && b.focus.o?.code === 'H15';
 export const passingCarpetProp = b => (b.holding ?? -1) < 0 && (b.focus?.kind === 'switch' || b.offer >= 0);
 const atSwitch = b => (b.holding ?? -1) < 0 && b.focus?.kind === 'switch';
+// A sealed crate can point back through the pursuit. A dark doorway
+// can suggest giving away the next room. Neither is an exit grip.
+const passingEscapeMarker = b => b.pace === 'run' && (b.holding ?? -1) < 0 && !b.loadMoving &&
+  ((b.focus?.kind === 'hide' && b.focus.open === false) ||
+   (b.focus?.kind === 'switch' && b.focus.canLight === true));
 // Check again at picture time. A switch may have come into reach since
 // the sound tick. A grip, a repair or a held prop still gets the line.
 export const passingWarning = (b, warning) =>
+  (warning.flee && passingEscapeMarker(b)) ||
   (warning.carpet && b.pace !== 'still' && passingCarpetProp(b)) ||
   ((warning.retreat || warning.holdStill) && atSwitch(b));
 
@@ -648,7 +654,8 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null) {
     return b.torch ? FLASHLIGHT[key] + ': beam off' : 'Run around a corner';
   }
   function onFoot(b, key) {
-    if (!fleeing || b.phase !== 'free' || b.tablet || b.prompt || b.holding >= 0 || b.loadMoving) return null;
+    if (!fleeing || b.phase !== 'free' || b.tablet || b.holding >= 0 || b.loadMoving) return null;
+    if (b.prompt && !passingEscapeMarker(b)) return null;
     const notice = controlCue(LAMP_ESCAPE, key, k => flee(b, k));
     notice.flee = true;
     return notice;

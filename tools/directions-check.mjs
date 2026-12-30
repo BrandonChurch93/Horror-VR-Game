@@ -234,6 +234,24 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
     assert(clearForNotice(feet, 0, near, hint));
     assert(!clearForNotice(feet, Math.PI, near, hint));
     assert.equal(pausedWarning({ hunterCue: true, said: hint.text }, hint).action, 'Run around a corner');
+    // The guard runs backwards past the bronze crate, then turns at
+    // the Restrooms. Keep a clear view when the hunter is in front.
+    for (const marker of [
+      { focus: { kind: 'hide', open: false }, prompt: 'Lid screwed down. Try the scaffold past the bucket' },
+      { focus: { kind: 'switch', canLight: true }, prompt: 'Light on' },
+    ]) {
+      const past = { ...feet, ...marker };
+      assert.equal(chase.onFoot(past, () => key).text, hint.text);
+      assert(passingWarning(past, hint));
+      assert(!clearForNotice(past, Math.PI, near, hint));
+      for (const change of [{ pace: 'still' }, { pace: 'walk' }, { pace: 'sneak' }, { holding: 0 }, { loadMoving: true },
+        { focus: { kind: 'switch' }, prompt: 'Light off' }, { focus: { kind: 'job' }, prompt: 'Repair' },
+        { focus: { kind: 'hide', open: true }, prompt: 'Pull to hide (Middle stall)' }]) {
+        const action = { ...past, ...change };
+        assert.equal(chase.onFoot(action, () => key), null);
+        assert(!passingWarning(action, hint));
+      }
+    }
     for (const hide of [{prompt: 'Grip'}, {holding: 2}, {loadMoving: true}])
       assert.equal(chase.onFoot({ ...feet, ...hide }, () => key), null);
   }

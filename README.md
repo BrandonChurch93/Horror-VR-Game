@@ -99,6 +99,8 @@ If the Lamplighter finds you, you can start your sprint during the push out. Til
 
 Turning on the room lights buys you time against the Statue, but it also draws the Lamplighter. It can spot you from across the lit room even with the flashlight off and the tablet closed. Pick your exit before you hit the switch. If “The Lamplighter found you” replaces the repair confirmation, start running. Get around a corner before you hide.
 
+One escape from the PA cupboard is to run past the bench, through Security and across the Lobby to the Restrooms. Keep the lights off. During a sprint away from the Lamplighter, a sealed crate won't send you back and a switch won't suggest lighting the next room. Watch for the middle stall grip and pull the door toward you.
+
 At “Listener! Left past the arch”, click the tilted left stick once or hold Shift on desktop. As soon as you sprint, follow the turn through the arch and left onto the red carpet. Look for **Red curtains** on the sign and tablet. Close the tablet before taking the grip.
 
 If the tablet says “Listener: center stick” instead, let the left stick spring back to centre, then tilt it halfway back. Just easing up won't cancel a sprint. On desktop, release Shift and hold Z + S when prompted. Sneak away from your last footstep.
