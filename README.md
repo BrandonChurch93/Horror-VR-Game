@@ -39,6 +39,8 @@ Open the tablet in the Security office before the first alarm. The CAM row names
 
 On desktop, press **Tab** to open or put away the tablet and **1–9** to pick a feed. In VR, press X for the tablet and Y for the next feed. With the flashlight in your left hand, use A and B instead.
 
+On desktop, [the tablet moves out of your way during a chase](FLOWS.md#see-past-the-tablet-in-a-chase). Look left for the feed, or below the aiming dot in a narrow window. You can still switch cameras. The larger view returns in hiding or when the pursuit ends. That doesn't mean you're safe: the Lamplighter can still see the glow.
+
 In VR, keep your tablet hand low and close to see the path ahead. Lift it or reach forward to read. **Lowering your hand leaves the screen lit.** Press X to close it, or A with the flashlight in your left hand.
 
 Between alarms, the line about screen glow is a reminder, not a sighting. The Lamplighter can spot the glow [even in hiding](FLOWS.md#hide-in-the-loose-crate). Changing cameras won't help.

@@ -111,8 +111,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
         if (ay > 0 && by > 0 && by / ay < s) s = by / ay;
       }
       if (aside && !e[8] && !e[9] && e[0] > 0 && e[5] > 0) {
-        // The mouse steers the beam. During a charge keep the sightline
-        // clear, even if the beam slips off the Statue. Take whichever
+        // On foot keep the path and beam clear throughout a chase,
+        // even if the beam slips off the Statue. Take whichever
         // leaves a bigger feed: the left 34% or the bottom 37% of the view.
         const halfX = AWAY / e[0], halfY = AWAY / e[5];
         const { width, height } = slab.geometry.parameters;

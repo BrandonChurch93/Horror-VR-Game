@@ -179,9 +179,12 @@ function listen(sounds) {
 const music = (...ids) => ({what:'music', near:ids.map(who => ({who}))});
 const sting = who => ({what:'sting', who});
 const pulse = {what:'heartbeat', hunted:true};
+assert.equal(warning.clearAim(guard), false);
 assert.equal(listen([{what:'creature', who:'statue', mode:'chase'}]), null);
+assert.equal(warning.clearAim(guard), false);
 const stop = listen([music('listener')]);
 assert.equal(stop, 'Listener: stop');
+assert.equal(warning.clearAim(guard), false);
 const warned = check('A', 2, route, stop, null, warning.panel(guard, 'A').escape);
 assert.deepEqual(pauseTablet(warned, guard), { objective: 'Danger', action: stop, desktop: stop });
 assert.equal(pauseTablet(b, guard), null); // the warning never reached this picture
@@ -203,8 +206,11 @@ for (const key of ['X', 'A', 'Tab']) {
   }
 }
 assert.equal(listen([music('listener'), pulse]), null);
+assert.equal(warning.clearAim(guard), true);
 const flee = listen([sting('listener'), pulse]);
 assert.equal(flee, 'Listener: hold Z + S');
+assert.equal(warning.clearAim(guard), true);
+assert.equal(warning.statueChasing, false);
 assert.equal(listen([pulse]), flee);
 assert.equal(listen([music('listener'), pulse]), flee);
 // A chase starts before the music. Re-read the controls and actual pace
@@ -228,10 +234,13 @@ assert.equal(listen([music('listener', 'lamp'), pulse]), null);
 assert.equal(listen([pulse]), null);
 assert.equal(listen([music('statue'), pulse, sting('lamp')]), null);
 assert.equal(listen([sting('lamp'), sting('statue'), pulse]), null);
+assert.equal(warning.clearAim(guard), true);
+assert.equal(warning.statueChasing, false);
 assert.equal(warning.read({ ...guard, phase: 'hidden' }, 'X'), 'Danger · Stay hidden');
 // One sound update. Raising the tablet or turning the beam on and off
 // must update the advice immediately, even behind a closed door.
 warning.hear([music('lamp')]);
+assert.equal(warning.clearAim(guard), false);
 for (const [key, beam] of [['Tab', 'F'], ['X', 'Right trigger'], ['A', 'Left trigger']]) {
   for (const phase of ['free', 'hidden']) {
     const player = { ...guard, phase, torch: true };
@@ -346,7 +355,7 @@ for (const [key, cam, trigger] of [['Tab',2,'F'], ['X',3,'Right trigger'], ['A',
   const { width, height, depth } = slab.geometry.parameters;
   const read = (clearAim) => tablet.step({ on: true, cam: 2, session, route: target, clearAim, ...p });
   const project = (x, y, z) => slab.localToWorld(new Vector3(x, y, z)).project(camera);
-  for (let i = 0; i < 20; i++) read(warning.statueChasing);
+  for (let i = 0; i < 20; i++) read(warning.clearAim(atPlate));
   for (const aspect of [16 / 9, 4 / 3, 1, 390 / 844, 21 / 9]) {
     camera.aspect = aspect; camera.updateProjectionMatrix();
     const top = tablet.top();
@@ -386,7 +395,36 @@ for (const [key, cam, trigger] of [['Tab',2,'F'], ['X',3,'Right trigger'], ['A',
   group.updateMatrix();
   assert.equal(group.position.x, 0);
   assert.equal(group.scale.x, 1);
-  console.log('DESKTOP AIM PASS: tablet clear of the beam in landscape and portrait, all nine tiles, headset and return.');
+  // Changing feeds, overlapping themes and losing a name aren't the
+  // end of an attack. Entering cover does give the guard the big view.
+  const other = makeTabletWarning();
+  function settle(player, cam) {
+    const panel = other.panel(player, 'Tab', target);
+    assert.equal(other.statueChasing, false);
+    assert.equal(panel.escape?.control, undefined);
+    assert.equal(panel.statueHold, undefined);
+    for (let i = 0; i < 20; i++) tablet.step({ on: true, session, cam, route: target,
+      ...panel, clearAim: other.clearAim(player) });
+    group.updateMatrix();
+    assert.equal(tablet.words().camera, cam + 1);
+    assert(!tablet.words().controls.includes('E: Light the Lobby'));
+  }
+  for (const sounds of [[sting('listener'), pulse], [sting('lamp'), pulse],
+    [music('lamp','listener'), pulse], [pulse]]) {
+    other.hear(sounds);
+    settle(atPlate, 1);
+    assert(project(width / 2, -height / 2, depth / 2).x < -0.15);
+    settle(atPlate, 8);
+    assert(project(width / 2, -height / 2, depth / 2).x < -0.15);
+    settle(inside, 8);
+    assert.equal(group.position.x, 0);
+    assert.equal(group.scale.x, 1);
+  }
+  other.hear([music('lamp'), {what:'heartbeat', hunted:false}]);
+  settle(atPlate, 0);
+  assert.equal(group.position.x, 0);
+  assert.equal(group.scale.x, 1);
+  console.log('DESKTOP AIM PASS: all three chases, overlapping cues, cover, patrol, nine tiles, landscape, portrait and headset.');
 }
 assert.equal(listen([pulse]), 'F: beam on');
 const retry = makeTabletWarning();

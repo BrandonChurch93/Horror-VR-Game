@@ -562,10 +562,13 @@ function carpetLeg(arch, b) {
 // location of a hunter. A chase sting can precede the music. Remember
 // who made it only while the heartbeat agrees and the mix stays clear.
 export function makeTabletWarning(escapeLeg, toCover) {
-  let pursuit = null, cue = null, wait = '', heldRoom = null;
+  let hunted = false, pursuit = null, cue = null, wait = '', heldRoom = null;
   function hear(sounds) {
     const mix = warningMix(sounds, pursuit === 'statue');
-    const { track, sting, hunted, mixed } = mix;
+    const { track, sting, mixed } = mix;
+    // A racing heart tells us to clear the view even if two themes
+    // overlap. It doesn't identify a hunter or enable a switch reach.
+    hunted = mix.hunted;
     wait = waitFromMix(mix);
     if (!hunted || mixed || (track && track !== pursuit)) pursuit = null;
     if (sting || pursuit !== 'statue' || (heldRoom && sounds.some(s =>
@@ -654,6 +657,7 @@ export function makeTabletWarning(escapeLeg, toCover) {
   // The four-second lesson can expire while the beam holds a pursuit.
   // Music alone never starts a detour, even if the guard is in the Lobby.
   return { hear, panel, read: (b, key, route) => panel(b, key, route).warning,
+    clearAim: b => b.phase === 'free' && hunted,
     get statueChasing() { return pursuit === 'statue'; } };
 }
 

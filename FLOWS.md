@@ -263,6 +263,12 @@
 - On a retry, [run for the red curtains](#escape-down-the-carpet). Expect one amber “Danger · Stay hidden” by the exit or on the tablet. Switch cameras, pause, resume and close it. Wait for the warning to disappear and look out before leaving. You can still choose to leave early.
 - At the [drip bucket](#escape-the-clang-by-the-plant-room), follow the step away from the spill before holding still. When the warning clears, check for the Riser cupboard if it is open. At the [loose crate](#hide-in-the-loose-crate), the Lamplighter’s light controls must take priority.
 
+## See past the tablet in a chase
+- On desktop, select Camera 2 and keep the tablet up as you walk through the Great Hall arch. A nearby patrol alone shouldn't shift the tablet. If the Listener hears you, look down the aisle. Its charge and the floor ahead should be visible past the tablet, even when the Workshop alarm clouds the cameras.
+- Switch feeds without closing the tablet. The picture, buttons and warning move together. The aiming dot stays clear. Overlapping music should not send the tablet back to the middle or invent a hunter's name.
+- Try a lit tablet on foot near the Lamplighter in the Loading dock. The same movement leaves the path clear. Turn off the beam with F and close the tablet with Tab to stop giving away light. Neither this chase nor the Listener's enables the Statue's reach behind you.
+- From cover, reopen the tablet. Expect the large view, all nine buttons and the current warning. Changing cameras doesn't hide the glow. In VR, the tablet follows your hand throughout.
+
 ## Let the Listener pass
 - Start: default night, tablet closed in Security after the first alarm. Walk from the Lobby to the Great Hall. Watch for “The Listener is near”.
 - Steps: keep walking once. Check that the first warning changes when the hunt starts, then disappears on a close approach. At the report, retry the same night. This time release the stick or movement keys when the warning asks you to stop.

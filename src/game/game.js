@@ -238,7 +238,7 @@ export async function makeGame(o) {
       signs.show(route);
       const key = tabletKey();
       tablet.step({ on: b.tablet, cam: b.cam, session, route, key, ...tabletWarning.panel(b, key, route),
-        clearAim: b.phase === 'free' && tabletWarning.statueChasing, stageEnd: filler.handStageEnd });
+        clearAim: tabletWarning.clearAim(b), stageEnd: filler.handStageEnd });
       if (session.over) endNight();
       return;
     }
