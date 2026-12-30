@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry } from 'three';
 import { buildTablet } from '../src/game/tablet.js';
 import { buildShiftDesk } from '../src/game/shift-desk.js';
-import { makeTabletWarning, pausedWarning } from '../src/game/directions.js';
+import { makeFirstWarning, makeTabletWarning, pausedWarning } from '../src/game/directions.js';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const map = read('data/map.json'), rules = read('config/rules.json');
@@ -50,8 +50,8 @@ assert(!desk.facing(23, 34, 0));
 const night = { jobs: [], F: {} };
 const session = { night, clock: '12:00 AM', body: map, roomName: job => job.place };
 const here = 'Security office';
-function check(key, number, route = {}, warning = null, stageEnd) {
-  tablet.step({ on: true, cam: number - 1, session, route: { here, ...route }, key, warning, stageEnd });
+function check(key, number, route = {}, warning = null, stageEnd, escape) {
+  tablet.step({ on: true, cam: number - 1, session, route: { here, ...route }, key, warning, stageEnd, escape });
   const w = tablet.words();
   assert.deepEqual(tiles.lit, [number]);
   assert.deepEqual(tablet.tiles().filter(t => t.shown).map(t => t.number), [number]);
@@ -244,7 +244,73 @@ const first = {room:'office', code:'J3', next:'Lobby', door:'D21', turn:'Behind 
 assert(check('X', 1, first).noPicture);
 assert.deepEqual([desk.words().room, desk.words().alarm, desk.words().outage], ['Workshop', 'Climate alarm', 'haze']);
 assert.equal(station.lines.at(-1), 'LOBBY');
+// Default-night poses, from the Lobby threshold through the trolley to
+// the red curtains. A camera change shouldn't steer us back to the job.
+for (const key of ['X', 'A', 'Tab']) {
+  const arch = map.doors.find(d => d.code === 'D16');
+  const player = { ...guard, pace: 'run', x: 29.547, z: 30.491, yaw: -.698, steps: 4081, saidUntil: 0 };
+  const hall = { room: 'hall', code: 'J3', next: 'Service corridor', door: 'D5', turn: 'Right', bearing: 2.176 };
+  const chase = [pulse, sting('listener')], pursuit = [pulse, music('listener')];
+  const hear = makeFirstWarning(arch), alarm = makeTabletWarning(hear.carpet);
+  function read(sounds, time, cam) {
+    assert.equal(hear(sounds, player, time, key !== 'Tab'), null);
+    alarm.hear(sounds);
+    const { warning, escape } = alarm.panel(player, key);
+    return check(key, cam, hall, warning, null, escape);
+  }
+  const turn = read(chase, 68, 1);
+  assert.equal(turn.warning, 'Run left onto the red carpet');
+  assert(turn.guide.angle < 0 && turn.guide.next === 'Red carpet');
+  assert.deepEqual(outage.lines.slice(0, 2), ['The Listener heard you', key + ': Lower']);
+  assert.deepEqual(pauseTablet(turn, player, alarm), { objective: 'The Listener heard you',
+    action: turn.warning, desktop: turn.warning });
+  assert.deepEqual(strip.lines.slice(-2), ['Climate alarm (Workshop)', 'The cameras see only haze.']);
+  Object.assign(player, { x: 29.245, z: 29.2, yaw: .901, focus: { kind: 'switch' }, prompt: 'Light on' });
+  assert.equal(read([pulse], 68.5, 2).warning, turn.warning);
+  Object.assign(player, { x: 27.848, z: 28.4, yaw: 1.419, focus: null, offer: 20, prompt: 'Pick up bottles' });
+  assert.equal(read(pursuit, 69, 2).guide.next, 'Red curtains');
+  Object.assign(player, { x: 24.52, z: 28.4, yaw: 1.57, offer: -1, prompt: '' });
+  const hide = read(pursuit, 69.75, 3);
+  assert.equal(hide.warning, 'Hide behind the red curtains');
+  assert.deepEqual(hide.directions.slice(1), ['AHEAD', 'Red curtains', '0 of 3 fixed']);
+  assert(Math.abs(hide.guide.angle) < 1e-6);
+  assert.deepEqual(hide.jobs, turn.jobs);
+  assert.equal(outage.lines[0], 'Follow the red carpet');
+  assert(!outage.lines.includes(hall.next));
+  assert.deepEqual(pauseTablet(hide, player, alarm), { objective: 'Follow the red carpet',
+    action: hide.warning, desktop: hide.warning });
+  assert.equal(alarm.read({ ...player, yaw: -1.57 }, key), null);
+  assert.equal(alarm.read({ ...player, tablet: false }, key), null);
+  const { warning, escape } = alarm.panel(player, key);
+  night.F.haze = false;
+  const live = check(key, 4, hall, warning, null, escape);
+  assert(!live.noPicture && !live.guide);
+  assert.equal(strip.lines.at(-1), 'Straight ahead  ·  Red curtains');
+  night.F.haze = true;
+  night.jobs.push({ code: 'J6', fixedAt: -1 });
+  const two = read(pursuit, 70.25, 4);
+  assert.deepEqual(strip.lines.slice(-2), ['Climate alarm (Workshop)', 'Motion sensor (Armour hall)']);
+  assert.equal(two.guide.next, 'Red curtains');
+  night.jobs.pop();
+  assert(!read(pursuit, 72, 1).warning); // no restart, no reversal
+  const resume = read([], 73, 1);
+  assert.equal(resume.guide.next, hall.next);
+  assert.match(resume.guide.action, /Reset|hold E/);
+  assert(!resume.warning && !resume.guide.alert);
+  const closed = makeFirstWarning(), ordinary = makeTabletWarning(closed.carpet);
+  Object.assign(player, { x: 29.547, z: 30.491, yaw: -.698 });
+  closed(chase, player, 68, key !== 'Tab');
+  ordinary.hear(chase);
+  assert.equal(ordinary.read(player, key), key === 'Tab' ? 'Listener: release Shift' : 'Listener: center stick');
+  const fresh = makeFirstWarning(arch), mixed = makeTabletWarning(fresh.carpet);
+  for (const [t, mix] of [[68, chase], [68.25, [pulse, music('listener', 'lamp')]], [68.5, pursuit]]) {
+    fresh(mix, player, t, true);
+    mixed.hear(mix);
+    if (t > 68) assert.equal(mixed.read(player, key), null);
+  }
+}
 // The wall arrow is fixed to the room, not to the view or another room's route.
+check('X', 2, first);
 const lit = panel.material.map.version;
 check('X', 2, {...first, turn:'Ahead', bearing:0});
 assert.equal(panel.material.map.version, lit);

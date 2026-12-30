@@ -174,6 +174,12 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   say(w.boards.big.fits && worst < 1 && w.state.screenLines.length === 13 &&
     printed.includes(screen.lines[1].text) && printed.includes(screen.lines[2].text) && !printed.includes(repair.vr),
     'the escape replaces the repair on the canvas without losing the controls', w.state.screenLines[2]);
+  screen.lines[1].text = '0/3 fixed   ·   Follow the red carpet';
+  screen.lines[2].text = 'Hide behind the red curtains';
+  screen.lines[5].text = 'Night 1: Great Hall';
+  look(0, 0);
+  say(w.boards.big.fits && worst < 1 && printed.includes(screen.lines[1].text) && printed.includes(screen.lines[2].text),
+    'the second escape leg names the visible curtains in both eyes', w.state.screenLines[2]);
   w.hide();
   w.frame({ head, screen: TITLE, pitch: -.5, yaw: 0 });
   say(m.rotation.x === 0 && m.position.y === head[1] + XR.words.screen.up, 'the title does not inherit the guide tilt', m.rotation.x);

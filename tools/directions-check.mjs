@@ -386,16 +386,17 @@ assert.equal(route().bearing, undefined);
     // then the trolley. Neither should consume the directions to H15.
     const corner = { ...along, x: 29.41, z: 29.41, yaw: 0.80 };
     assert.equal(turn(pursuit, { ...corner, focus: { kind: 'switch' }, offer: -1, prompt: 'Light on' }, 68.5, vr), null);
-    assert.match(turn(pursuit, { ...corner, x: 28.81, z: 28.61, yaw: 1.10 }, 68.75, vr).text, /hollow tree/);
+    assert.match(turn(pursuit, { ...corner, x: 28.81, z: 28.61, yaw: 1.10 }, 68.75, vr).text, /red curtains/);
     assert.equal(turn(pursuit, { ...along, offer: 20, prompt: 'Pick up bottles' }, 69, vr), null);
     const tree = turn(pursuit, along, 69.25, vr);
     assert.equal(tree.hunter, true);
-    assert.match(tree.text, /carpet.*hollow tree/);
-    assert.equal(pause(tree).action, 'Hide in the hollow tree');
+    assert.match(tree.text, /carpet.*red curtains/);
+    assert.equal(pause(tree).action, 'Hide behind the red curtains');
     assert(clearForNotice(along, along.yaw, [behind], tree));
     assert(!clearForNotice(along, -along.yaw, [behind], tree));
     assert(!clearForNotice(along, along.yaw, [behind, { ...behind, x: 24 }], tree));
     assert(!clearForNotice(along, along.yaw, [behind], null));
+    assert.equal(turn(pursuit, { ...along, yaw: -Math.PI / 2 }, 69.4, vr), null);
     assert.equal(turn(pursuit, { ...along, z: 27 }, 69.5, vr), null);
     assert.equal(turn(pursuit, { ...along, prompt: 'Slide to hide', offer: -1 }, 70, vr), null);
     assert.equal(turn(pursuit, along, 70.25, vr), null);
@@ -434,7 +435,11 @@ assert.equal(route().bearing, undefined);
     assert.equal(lower(pursuit, b, 538, vr), null);
     const withTree = makeFirstWarning(arch);
     assert.equal(withTree(first, { ...approach, tablet: true }, 50, vr), null);
-    assert.match(withTree(pursuit, along, 51, vr).text, /hollow tree/);
+    assert.match(withTree(pursuit, along, 51, vr).text, /red curtains/);
+    assert.equal(withTree.carpet(along).action, pause(tree).action);
+    assert.equal(withTree(pursuit, { ...along, tablet: true }, 53.75, vr), null);
+    assert.equal(withTree(pursuit, along, 54, vr), null);
+    assert.equal(withTree.carpet(along), null);
     for (const [sounds, block] of [
       [[music('lamp', 'listener'), hunted], {}], [[music()], {}],
       [pursuit, { phase: 'hidden' }], [pursuit, { prompt: 'Grip to hide' }],

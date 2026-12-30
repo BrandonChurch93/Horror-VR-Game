@@ -79,7 +79,7 @@ What protects you from one creature can give you away to another. The night repo
 
 Listen for each creature's warning music. The first time you hear it on its own, a brief hint can appear. “Listener: stop” means it's on patrol. Stand still and let it pass. When the music fades, the directions come back. That isn't an all-clear.
 
-If the Listener hears your sprint, get away from the sound of your last footstep. The tablet tells you what to do next. In VR, let the left stick return to centre, then tilt it halfway back. Just easing up on the stick won't cancel a sprint. On desktop, release Shift and hold Z + S. Once you're sneaking, head for cover. Lower the tablet to take the grip.
+If the Listener hears you, read the amber line on the tablet. At the Great Hall arch, “Run left onto the red carpet” means keep running. Follow the compass to the red curtains. If the tablet says “Listener: center stick” instead, let the left stick spring back to centre, then tilt it halfway back. Just easing up won't cancel a sprint. On desktop, release Shift and hold Z + S when prompted. Sneak away from your last footstep. Lower the tablet before taking a grip.
 
 For an early distraction, turn left as you leave Security. Look for the [brass-handled coin tray](FLOWS.md#throw-the-lobby-coin-tray) on the donation stand. In VR, squeeze the handle with your free grip, swing and let go. On desktop, click to take the tray, aim and click again to throw. Throw away from the arch to the Great Hall. Wait for the Listener to follow the clatter, then sneak past. You can pick the tray up again.
 
@@ -113,7 +113,7 @@ If you see HIDE above [three hanging coats](FLOWS.md#hide-in-the-lobby-coats), g
 
 In the [Restrooms](FLOWS.md#cross-the-restrooms-quietly), keep to the middle of the doorway. The brass fan on the floor to your left is a pedal. Step on it at a walk and the bin goes over. Stop at the last tap, before the green hand dryer on the far wall. The dryer can give you away more than once. Sneak past either at half stick tilt or hold Z.
 
-If it hears you at the arch from the Lobby to the Great Hall, you can also [run for the hollow tree](FLOWS.md#escape-down-the-carpet). Turn left just inside the arch. Follow the red carpet with the gold edge. It muffles your boots, not the glass on the trolley. Stop at HIDE. Slide the cloth toward your free hand in VR, or press E on desktop. Wait for the search to pass, then slide again or press E to leave. Sneak back toward the Service corridor.
+If it hears you at the arch from the Lobby to the Great Hall, you can [run for the hollow tree](FLOWS.md#escape-down-the-carpet) when it's open. Turn left just inside the arch. Follow the gold-edged red carpet. It muffles your boots, not the glass on the trolley. The compass briefly points to cover instead of the repair. Lower the tablet and stop at the red curtains marked HIDE. Slide the cloth toward your free hand in VR, or press E on desktop. Wait for the search to pass, then slide again or press E to leave. Sneak back toward the Service corridor.
 
 Keep to the right of the brass trolley to slip past the bottles. To draw the Listener away instead, throw the carrier off the carpet toward the mammoth. In VR, reach for the handle with your free hand, squeeze the grip, swing and let go. On desktop, click to take the bottles, aim, then click again to throw. Stay still until you hear the crash and see the Listener turn. If you start running too soon it can follow your footsteps instead.
 

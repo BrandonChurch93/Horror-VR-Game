@@ -131,7 +131,7 @@ export async function makeGame(o) {
     };
     const listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser, backToBox, tabletKey);
     warning = null;
-    tabletWarning = makeTabletWarning();
+    tabletWarning = makeTabletWarning(listen.carpet);
     session.onStep((s, t, ses) => {
       const inLane = route.room === 'dock' && body.state.z >= van.piece.y1;
       warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting, inLane ? dockCover : null);
@@ -236,7 +236,7 @@ export async function makeGame(o) {
       remind = reminder(b, session.night, route, warning?.resume);
       signs.show(route);
       const key = tabletKey();
-      tablet.step({ on: b.tablet, cam: b.cam, session, route, key, warning: tabletWarning.read(b, key),
+      tablet.step({ on: b.tablet, cam: b.cam, session, route, key, ...tabletWarning.panel(b, key),
         stageEnd: filler.handStageEnd });
       if (session.over) endNight();
       return;

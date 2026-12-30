@@ -135,7 +135,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // Only repaint after a new instruction or a five-degree turn. This
   // texture replaces a lost feed, never a working camera picture.
   function writeOutage(dead, guide, many) {
-    const text = guide ? [dead[1], guide.lower, guide.angle, guide.caption, guide.next, many, guide.action].join('\n') : dead.join('\n');
+    const title = guide?.alert ?? dead[1];
+    const text = guide ? [title, guide.lower, guide.angle, guide.caption, guide.next, many, guide.action].join('\n') : dead.join('\n');
     if (card.text === text) return;
     card.text = text;
     const g = card.g, amber = '#ffca76', pale = '#e2f6e9';
@@ -150,7 +151,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     if (guide) {
       g.fillStyle = '#372716'; g.fillRect(0, 0, 480, 46);
       g.fillStyle = amber; g.fillRect(0, 0, 6, 46);
-      line(dead[1], 18, 24, 22, amber, 315);
+      line(title, 18, 24, 22, amber, 315);
       g.textAlign = 'right'; line(guide.lower, 465, 24, 23, pale, 115);
       g.textAlign = 'left';
       // A single alarm leaves room for the repair action on the strip.
@@ -178,8 +179,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
     g.restore(); card.t.needsUpdate = true;
   }
 
-  // The guard's warning replaces only the location, never the feed's
-  // address, clock, repair count, compass or alarm list.
+  // The guard's warning replaces the location, never the camera,
+  // clock, repair count or alarm list. Show only one bearing at a time.
   const ROWS = 4;
   function writeStrip({ clock, cam, list, route, fixed, total, guide, controls, warning }) {
     const camera = 'CAM ' + (cam + 1), name = map.cams[cam].name;
@@ -289,7 +290,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // drawn through is, in degrees across the picture, read back from the lens itself (the map's cam_fov)
   const cost = { drawn: 0, calls: 0, triangles: 0, across: 0 };
   // One body step. on: the tablet is held up; cam: which camera; session: the night
-  function step({ on, cam, session, route = {}, key = 'Tab', warning = null, stageEnd }) {
+  function step({ on, cam, session, route = {}, key = 'Tab', warning = null, escape, stageEnd }) {
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
     group.visible = up > 0;
     group.position.set(0, -LOW - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
@@ -302,10 +303,15 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const names = left.map((j) => `${FAULT[j.code] ?? mine(j).what} (${session.roomName(mine(j))})`), fit = names.length > ROWS - 1 ? ROWS - 2 : names.length;
     const list = names.slice(0, fit);
     if (names.length > fit) list.push(`and ${names.length - fit} more`);
-    if (left.length > 1 && route.code === left[0].code) list[0] = 'Route: ' + list[0];
+    if (!escape && left.length > 1 && route.code === left[0].code) list[0] = 'Route: ' + list[0];
     const dead = outage === 'offline' ? ['No picture.', 'The camera server is down.'] : outage === 'haze' ? ['No picture.', 'The cameras see only haze.'] : null;
     const first = dead && left.length ? mine(left[0]) : null;
-    const guide = first && outageGuide(route, first, session.roomName(first), key, left[0], stageEnd);
+    // During the arch escape the normal bearing points back across the
+    // pursuit. Borrow the compass, not the repair log or the video feed.
+    const guide = dead && escape ? {
+      alert: escape.heading, caption: 'Escape  ·  ' + escape.turn, next: escape.next,
+      angle: arrowAngle(escape.bearing), lower: key + ': Lower', action: dead[1],
+    } : first && outageGuide(route, first, session.roomName(first), key, left[0], stageEnd);
     const controls = [];
     if (!left.length) {
       // The suggestion follows the camera selector, never a scheduled
@@ -314,7 +320,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
       const next = map.cams[(cam + 1) % N].name;
       controls.push(key === 'Tab' ? '1–' + N + ': Switch cameras' : (key === 'X' ? 'Y' : 'B') + ': Next · ' + next, key + ': Lower');
     }
-    writeStrip({ clock, cam, list, route, fixed, total, guide, controls, warning });
+    writeStrip({ clock, cam, list, route: escape ?? route, fixed, total, guide, controls, warning });
     said = { clock, camera: cam + 1, cameras: N, name: c.name, sheet, lines: strip.lines, directions: strip.directions, controls, fixed, total, here: route.here, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
     if (warning) said.warning = warning;
