@@ -213,7 +213,12 @@ export function installXR(o) {
       guideView: promptEyes(renderer.xr.getCamera().cameras) });
     veil.frame({ dark: Math.max(.5, cut, body.state.dark), moving: false, dt: 0 });
     for (const w of test.wants) { w.took = true; w.left = 0; }
-    return drawEyes();
+    // The frozen camera controls can stick out below the pause board.
+    // Hide them only for this draw; resume can precede the next body step.
+    const tablet = G.tablet.group, wasVisible = tablet.visible;
+    tablet.visible = false;
+    try { return drawEyes(); }
+    finally { tablet.visible = wasVisible; }
   }
 
   function pauseDesktop(reason) {
