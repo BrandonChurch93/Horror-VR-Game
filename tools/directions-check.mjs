@@ -169,6 +169,28 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
     { objective: 'Stay hidden', action: 'Tablet glow · X to close', desktop: 'Tablet glow · Tab to close' });
   glow.hear([music('listener', 'lamp')]);
   assert.deepEqual(glow.panel(raised, 'X'), { warning: wait, escape: { heading: 'Danger', coverAction: 'wait' } });
+  // Only confirmed discovery overrides the guard's mix. Darkness,
+  // changing hands and overlapping tracks can't bring the wait back.
+  const found = 'Spotted · Get out', exit = 'Exit: left grip + push';
+  const prompt = found + DISPATCH_BREAK + exit;
+  assert.deepEqual(coverStatus(prompt), { heading: found, exit, danger: true, compact: 'Spotted' });
+  const leave = { objective: 'Spotted', exit: true };
+  assert.deepEqual(pausedWarning({ hidden: 1, prompt }), leave);
+  assert.equal(pausedWarning({ hidden: .6, prompt }), null);
+  for (const sounds of [[music('lamp')], [music('statue')], [music('listener', 'lamp')], [pulse]]) {
+    const line = coverWait(sounds, true);
+    assert.equal(line, found);
+    assert.equal(dispatch({ ...session, coverWait: line }, covered, route(), 'X'), null);
+    glow.hear(sounds, line);
+    for (const key of ['X', 'A', 'Tab']) {
+      const { warning, escape } = glow.panel({ ...raised, torch: key !== 'A' }, key);
+      assert.equal(warning, key === 'Tab' ? 'Spotted · E to get out' : found);
+      assert.deepEqual(escape, { heading: 'Spotted', coverAction: 'exit' });
+      assert.deepEqual(pausedWarning({ hidden: 1, prompt: exit, tablet: true, tabletWords: { warning } }), leave);
+    }
+  }
+  glow.hear([pulse], '');
+  assert.equal(glow.read(raised, 'X'), null);
 }
 for (const key of ['X', 'A', 'Tab']) {
   const alarm = () => dispatch(session, covered, route(), key)?.text;

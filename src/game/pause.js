@@ -18,13 +18,7 @@ export function pauseInfo(session, view, warning, hands, inHeadset = false) {
     const vr = hands ? wordsOf(hands) : null;
     const repair = pausedRepair(job, alarm, vr, hands?.handStageEnd, b.crouch);
     objective = faultLocation(session, job.code) + '. ' + repair.time;
-    // The repair time belongs to the alarm. The controls belong to
-    // where the guard is now. E in cover would leave, not repair.
-    if (cover) {
-      const full = b.holding >= 0;
-      if (hands) action = coverPrompt(vr, atEdgeOf(hands), cover, true, full);
-      desktop = coverPrompt(WORDS.keys, null, cover, true, full);
-    } else if (b.phase === 'free') {
+    if (b.phase === 'free') {
       if (session.night.jobs[session.night.P.fixing] === alarm || b.focus?.o === job) {
         action = (b.focus?.o === job && b.focus.approach) || repair.vr;
         desktop = repair.desktop;
@@ -40,6 +34,13 @@ export function pauseInfo(session, view, warning, hands, inHeadset = false) {
     objective = fixed === total ? DAWN_GOAL + '.'
       : cover ? 'No active alarms. Wait for the next one.'
       : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
+  }
+  // A repair and a confirmed discovery both need the real way out.
+  // A nearby patrol alone still calls for staying put.
+  if (cover && (job || warning?.exit)) {
+    const full = b.holding >= 0;
+    if (hands) action = coverPrompt(wordsOf(hands), atEdgeOf(hands), cover, true, full);
+    desktop = coverPrompt(WORDS.keys, null, cover, true, full);
   }
   return { night, clock, fixed, total, objective, handAction: hands ? action : undefined,
     keyAction: inHeadset ? undefined : desktop, room: route?.here ?? session.roomName(session.state().player),

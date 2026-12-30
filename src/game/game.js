@@ -139,7 +139,7 @@ export async function makeGame(o) {
       const inDock = route.room === 'dock';
       warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting,
         inDock ? dockCover : null, body.state.z >= van.piece.y1);
-      tabletWarning.hear(s);
+      tabletWarning.hear(s, ses.coverWait);
       for (const fn of soundListeners) fn(s, t, ses);
     });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);

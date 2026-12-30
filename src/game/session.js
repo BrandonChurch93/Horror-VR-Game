@@ -59,6 +59,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   const listeners = [], inputs = [], story = [];
   let workWas = [];             // the count of the work on each fault (night.jobs: prog) before the last step of the rules
   let sub = 0, sounds = [], told = [], stingSeen = [-1, -1, -1], hourSeen = 0, crouched = false;
+  let foundInCover = false;
   body.start(); source.start?.(seed);
 
   // The sounds of one step of the rules, as plain things a sound maker can play. The list is described in src/game/SOUNDS.md.
@@ -141,7 +142,11 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     told = night.told ?? [];
     for (const e of told) story.push({ t: night.t, ...e });
     sounds = soundsOf();
-    nightView.coverWait = night.P.hidden >= 0 ? coverWait(sounds) : '';
+    // A sighting can precede 'hide' in the same step. Keep the confirmed
+    // discovery for this stay only, even when the guard goes dark.
+    const hidden = night.P.hidden >= 0;
+    foundInCover = hidden && (foundInCover || told.some(e => e.type === 'found'));
+    nightView.coverWait = hidden ? coverWait(sounds, foundInCover) : '';
     for (const fn of listeners) fn(sounds, told, session);
     // The scripted player thinks now what it wants for the next step of the rules, so that its body does it in the quarter second
     // before that step, as the simulator's player acts in the step it thinks in. A real player's night has no such head.

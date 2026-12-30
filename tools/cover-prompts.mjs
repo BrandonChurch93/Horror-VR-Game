@@ -622,7 +622,7 @@ passBottles(WORDS['headset, flashlight left'], 'A');
 // after a new sound while in cover or a tablet check during the search.
 const wait = coverWait([{ what: 'music', near: [{ who: 'listener' }] }]);
 assert.equal(wait, 'Danger · Stay hidden');
-function pauseUnderCover(spot, hands, full = false, headset = false, tablet = false, danger = false) {
+function pauseUnderCover(spot, hands, full = false, headset = false, tablet = false, danger = '') {
   // One job paid, one interrupted elsewhere. The camera is not the guard.
   const b = { phase: 'hidden', hidden: spot.i, holding: full ? 0 : -1 };
   const roomName = j => map.rooms.find(r => r.id === j.room).name;
@@ -630,8 +630,8 @@ function pauseUnderCover(spot, hands, full = false, headset = false, tablet = fa
     jobs: [{ code: 'J3', fixedAt: 70 }, { code: 'J12', prog: .75, fixedAt: -1 }] };
   const session = { body: { ...body, state: b }, night: n, clock: '4:35 AM', cfg: rules, roomName };
   const view = { night: 1, hidden: 1, route: { here: roomName(nav.hides[spot.i]) }, tablet,
-    tabletWords: { camera: 'Lobby', warning: danger ? wait : '' },
-    prompt: (danger && !tablet ? wait + DISPATCH_BREAK : '') + 'Exit: E' };
+    tabletWords: { camera: 'Lobby', warning: danger },
+    prompt: (danger && !tablet ? danger + DISPATCH_BREAK : '') + 'Exit: E' };
   return pauseInfo(session, view, pausedWarning(view, null, null, b), hands, headset);
 }
 function underCover(W, edge, spot, exit) {
@@ -664,10 +664,19 @@ function underCover(W, edge, spot, exit) {
       assert.equal(carried.handAction, ordinary.replace('grip', 'trigger'));
       assert.equal(carried.keyAction, undefined);
     }
-    const hunt = pauseUnderCover(spot, hands, false, false, tablet, true);
+    const hunt = pauseUnderCover(spot, hands, false, false, tablet, wait);
     assert.equal(hunt.objective, 'Danger');
     assert.equal(hunt.keyAction, 'Stay hidden');
     if (hands) assert.equal(hunt.handAction, hunt.keyAction);
+    const seen = pauseUnderCover(spot, hands, false, false, tablet, coverWait([], true));
+    assert.equal(seen.objective, 'Spotted');
+    assert.equal(seen.keyAction, 'E: get out');
+    if (hands) {
+      assert.equal(seen.handAction, ordinary);
+      const full = pauseUnderCover(spot, hands, true, true, tablet, coverWait([], true));
+      assert.equal(full.handAction, ordinary.replace('grip', 'trigger'));
+      assert.equal(full.keyAction, undefined);
+    }
   }
   for (const goal of ['3:36 AM · No active alarms', 'Repair: Tap in Restrooms', '5:15 AM · Survive until 6 AM']) {
     n.coverGoal = goal;
@@ -696,9 +705,10 @@ function underCover(W, edge, spot, exit) {
   n.coverGoal = '';
   body.step(blank, n);
   assert.equal(b.prompt, ordinary);
-  n.coverWait = wait;
-  for (const tablet of [false, true]) {
+  for (const cue of [wait, coverWait([], true)]) for (const tablet of [false, true]) {
+    n.coverWait = cue;
     body.step({ ...blank, tablet }, n);
+    assert.equal(b.prompt, (tablet ? '' : cue + DISPATCH_BREAK) + 'Exit: ' + exit);
     body.step({ ...blank, tablet, use: true }, n);
     assert(body.human().leave);
     body.step({ ...blank, tablet, use: true }, n);

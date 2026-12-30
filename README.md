@@ -91,7 +91,9 @@ What protects you from one creature can give you away to another. The night repo
 
 The warning music has [visual cues that work with the sound off](FLOWS.md#play-with-the-sound-off). When you see “The Listener is near” or “Listener: stop” on the tablet, release the stick or movement keys. If the Listener passes behind you [at the Workshop bench](FLOWS.md#from-the-hollow-tree-to-reset), “Danger · Hold still” means keep waiting. Turning to face a nearby hunter clears the words so you can see it. A blank view isn't an all-clear. Watch for the next turn to return.
 
-In cover, look below the opening for “Danger · Stay hidden”. Open the tablet and the warning moves there, in place of the repair arrow. You can change cameras and read alarms, but the Lamplighter can see the glow. Close the tablet to see the warning by the exit again. You can leave early. Your own heartbeat won't keep the warning up, and a returning arrow doesn't mean the aisle is safe. Look before stepping out.
+In cover, “Danger · Stay hidden” means a hunter is near. Watch through the opening. If you raise the tablet, the warning replaces the repair arrow. You can still read alarms and change cameras, but the Lamplighter can see the glow.
+
+“Spotted” means a hunter has found your hiding place. Try to get out now. In VR, follow the grip instruction beside the opening. On desktop, press E, even with the tablet up. Switching off the light won't make the hunter forget.
 
 At “Listener! Left past the arch”, click the tilted left stick once or hold Shift on desktop. As soon as you sprint, follow the turn through the arch and left onto the red carpet. Look for **Red curtains** on the sign and tablet. Close the tablet before taking the grip.
 
@@ -153,7 +155,7 @@ On desktop, face the entrance and press E at the prompt. In VR, use the ribbed h
 
 You can [check the shift from cover](FLOWS.md#watch-the-clock-from-cover) without lighting the tablet. “No active alarms” means you can wait for the next one. When an alarm sounds, look beside the exit for the fault and room. If two alarms overlap, the newest appears briefly, then the oldest unfinished repair stays in view.
 
-After all three repairs, look for the time and “Survive until 6 AM”. You can win without leaving. “Danger · Stay hidden” takes priority throughout the night. Watch the opening before stepping out: the warning fading doesn't mean the way is clear.
+After all three repairs, look for the time and “Survive until 6 AM”. You can win without leaving. Hunter warnings take priority over the clock. Watch the opening before stepping out: a warning fading doesn't mean the way is clear.
 
 ### Retry or change nights
 

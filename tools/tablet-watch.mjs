@@ -86,7 +86,7 @@ function check(key, number, route = {}, warning = null, stageEnd, escape, statue
     if (warning) assert.equal(visible.split(warning).length - 1, 1, visible);
     assert.equal(visible.match(/\bclose\b/gi)?.length, 1, visible);
     assert(!visible.includes('Fix all by'));
-    for (const word of ['Danger', 'Stay hidden', 'Hold still'])
+    for (const word of ['Danger', 'Stay hidden', 'Hold still', 'Spotted'])
       assert.equal(visible.split(word).length - 1, Number(!!warning?.includes(word)), visible);
     assert(!w.guide && !strip.angles.length && (!w.noPicture || !outage.angles.length));
     assert.equal(w.escapeHeading, escape.heading);
@@ -279,6 +279,20 @@ for (const sounds of [[pulse], [sting('listener'), pulse]]) {
 }
 warning.hear([{ what: 'heartbeat', hiding: true, hunted: false }]);
 assert.deepEqual(warning.panel(inside, 'X'), { warning: null });
+// The outage card and the live strip each need the same instruction,
+// never two warnings, a repair bearing or a missing tablet button.
+for (const nocam of [false, true]) {
+  night.F.nocam = nocam;
+  warning.hear([music('lamp')], 'Spotted · Get out');
+  for (const key of ['Tab', 'X', 'A']) {
+    const panel = warning.panel(inside, key);
+    const found = check(key, 8, route, panel.warning, null, panel.escape);
+    assert.equal(found.warning, key === 'Tab' ? 'Spotted · E to get out' : 'Spotted · Get out');
+    assert.equal(found.jobs.length, 3);
+    assert.deepEqual(pauseTablet(found, inside), { objective: 'Spotted', exit: true });
+    if (nocam) assert.deepEqual(outage.lines, ['The camera server is down.', ...panel.warning.split(' · ')]);
+  }
+}
 // All three alarms stay legible when the recorder fails. Keep the
 // guard's actual room, even with another camera selected, and pick up
 // light changes between two sound updates.

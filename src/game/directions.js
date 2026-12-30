@@ -409,9 +409,12 @@ export const FLASHLIGHT = { X: 'Right trigger', A: 'Left trigger', Tab: 'F' };
 // The warning itself lasts as long as the guard's danger signal. A
 // countdown would imply we know what the patrol will do next. Use the
 // same advice even when the device, rather than the game, is muted.
-const danger = action => ({ heading: 'Danger', action, line: 'Danger · ' + action });
+const danger = (action, heading = 'Danger') => ({ heading, action, line: heading + ' · ' + action });
 const STAY_HIDDEN = danger('Stay hidden');
 const HOLD_STILL = danger('Hold still');
+const SPOTTED = danger('Get out', 'Spotted');
+// The raised tablet hides the keyboard prompt. In VR the grip stays visible.
+const SPOTTED_KEYS = danger('E to get out', SPOTTED.heading);
 export const DAWN_GOAL = 'Survive until 6 AM';
 const NO_ALARMS = 'No active alarms';
 const REPAIR = 'Repair: ';
@@ -427,13 +430,14 @@ export function coverGoal(session) {
   return session.clock + ' · ' + (done ? DAWN_GOAL : NO_ALARMS);
 }
 
-// Only danger means "Wait". A quiet interval isn't an all-clear, and
-// narrow sills still need to name the destination after an alarm.
+// A patrol calls for waiting, a discovery for leaving. Keep the exit
+// control beside either warning even on a single-line sill.
 export function coverStatus(prompt) {
   if (!prompt?.includes(DISPATCH_BREAK)) return null;
   const [heading, exit] = prompt.split(DISPATCH_BREAK);
-  const danger = heading === STAY_HIDDEN.line;
-  const compact = danger ? 'Wait'
+  const found = heading === SPOTTED.line;
+  const danger = found || heading === STAY_HIDDEN.line;
+  const compact = found ? SPOTTED.heading : danger ? 'Wait'
     : heading.endsWith(' · ' + NO_ALARMS) ? 'No alarms'
     : heading.startsWith(REPAIR) ? heading.slice(REPAIR.length)
     : heading.replace(' AM · ' + DAWN_GOAL, ' / 6 AM');
@@ -457,8 +461,12 @@ function controlCue(heading, key, action) {
 // Start with what actually made it into the last picture. Never promote
 // a suppressed notice or a remembered sound to a new warning on pause.
 export function pausedWarning(view, warning, tabletWarning, body) {
-  if (view.tablet && view.tabletWords?.warning) {
-    const action = view.tabletWords.warning;
+  const inCover = view.hidden === 1 && coverStatus(view.prompt);
+  const tabletLine = view.tablet && view.tabletWords?.warning;
+  if (inCover?.heading === SPOTTED.line || tabletLine === SPOTTED.line || tabletLine === SPOTTED_KEYS.line)
+    return { objective: SPOTTED.heading, exit: true };
+  if (tabletLine) {
+    const action = tabletLine;
     if (action === STAY_HIDDEN.line) return pausedDanger(STAY_HIDDEN);
     if (action === HOLD_STILL.line) return pausedDanger(HOLD_STILL);
     const objective = view.tabletWords?.escapeHeading ?? view.tabletWords?.guide?.alert ?? '';
@@ -466,7 +474,7 @@ export function pausedWarning(view, warning, tabletWarning, body) {
   }
   // In cover the warning shares the exit prompt, not the pursuit
   // overlay. Don't send the guard back to an alarm on pause.
-  if (view.hidden === 1 && coverStatus(view.prompt)?.danger) return pausedDanger(STAY_HIDDEN);
+  if (inCover?.danger) return pausedDanger(STAY_HIDDEN);
   // At the last step the grip owns the line, not the chase or the
   // Workshop alarm. Carry the actual hand, direction or retry onto pause.
   if (!view.tablet && !view.said && view.prompt && body?.phase === 'free' && atCurtains(body)) {
@@ -553,7 +561,7 @@ function warningMix(sounds, statueChasing = false) {
 function waitFromMix({ track, sting, hunted }) {
   return track || sting || hunted ? STAY_HIDDEN.line : '';
 }
-export const coverWait = sounds => waitFromMix(warningMix(sounds));
+export const coverWait = (sounds, found = false) => found ? SPOTTED.line : waitFromMix(warningMix(sounds));
 
 // Crossing the edge of the runner doesn't mean the guard has finished
 // turning. A sidestep while looking straight into the hall still needs
@@ -597,13 +605,13 @@ function carpetLeg(arch, b) {
 // who made it only while the heartbeat agrees and the mix stays clear.
 export function makeTabletWarning(escapeLeg, toCover) {
   let hunted = false, pursuit = null, cue = null, wait = '', heldRoom = null;
-  function hear(sounds) {
+  function hear(sounds, coverCue) {
     const mix = warningMix(sounds, pursuit === 'statue');
     const { track, sting, mixed } = mix;
     // A racing heart tells us to clear the view even if two themes
     // overlap. It doesn't identify a hunter or enable a switch reach.
     hunted = mix.hunted;
-    wait = waitFromMix(mix);
+    wait = coverCue ?? waitFromMix(mix);
     if (!hunted || mixed || (track && track !== pursuit)) pursuit = null;
     if (sting || pursuit !== 'statue' || (heldRoom && sounds.some(s =>
       (s.what === 'fault starts' && s.job === 'J1') ||
@@ -643,8 +651,10 @@ export function makeTabletWarning(escapeLeg, toCover) {
     if (!b.tablet) return { warning: null };
     // Behind cover, a repair arrow can point straight back into the
     // search. Keep the log but withhold the bearing, even in haze.
-    // A clear Lamplighter cue still tells the guard which light to cut.
+    // Light advice is preventive. Once found, going dark won't undo it.
     if (b.phase === 'hidden' && wait) {
+      if (wait === SPOTTED.line) return { warning: key === 'Tab' ? SPOTTED_KEYS.line : SPOTTED.line,
+        escape: { heading: SPOTTED.heading, coverAction: 'exit' } };
       const light = ordinary(b, key);
       return light ? { warning: light, escape: { heading: STAY_HIDDEN.action, coverAction: 'light' } }
         : { warning: wait, escape: { heading: STAY_HIDDEN.heading, coverAction: 'wait' } };
