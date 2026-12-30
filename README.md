@@ -27,7 +27,9 @@ On Intel HD/UHD and recognized software graphics the game starts with the lighte
 | Distract a creature | Click to pick up an object, then click to throw it. |
 | Pause, adjust sound or check the controls | Press P or Escape. Choose Quieter or Louder for each step. Press P or choose Resume shift to return. |
 
-Switching away from the game or losing mouse capture [pauses the shift](FLOWS.md#pause-on-desktop). The hunters, clock and sound stop. The pause screen shows your room and hiding place. If a hunter warning is on screen or on the tablet, you'll see it instead of the repair instructions. You can open Controls without restarting. When you return, press movement keys again to move. To finish a repair, stand still at the panel, release E and hold it again. Keep the tab open: reloading starts over.
+Switching away from the game or losing mouse capture [pauses the shift](FLOWS.md#pause-on-desktop). The view freezes behind the menu, even if you’re watching a camera or looking out of a hiding place. The hunters, clock, repair timer and sound stop. The menu names the room you're in. If a hunter warning is on screen or on the tablet, you'll see it instead of the repair instructions. You can open Controls without restarting.
+
+When you return, press movement keys again to move. To finish a repair, stand still at the panel, release E and hold it again. Keep the tab open: reloading starts over.
 
 ## Check the cameras
 

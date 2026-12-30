@@ -130,6 +130,9 @@ export function buildScreens(projectName, hideView, settings = null) {
   // the black that closes the night, not under it (R81 b): they are at full strength from when they come until the title
   const words = el('div', GROUND.replace('display:none', 'display:block') + ';bottom:6%;font-size:clamp(15px,3.2vh,26px);opacity:0');
   const dot = el('div', 'position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:2px;background:rgba(216,210,196,.55);opacity:0');
+  // Hide the live instructions on pause, but keep the opening of a
+  // hiding spot exactly as narrow as it was in the last game picture.
+  dot.className = said.className = prompt.className = 'play-cue';
   // Enter and Space activate a focused button. R can also retry after
   // Escape returns focus to a closed Controls or Settings disclosure.
   // The headset reads the same objective and live input labels from text().
@@ -279,7 +282,10 @@ export function buildScreens(projectName, hideView, settings = null) {
       options.append(controls);
       column.append(options, list);
     }
-    dialog.append(still.cloneNode(), top, column);
+    // The desktop canvas already holds the player's last view. Only
+    // leaving immersive VR tears down that view along with the eyes.
+    if (enter) dialog.append(still.cloneNode());
+    dialog.append(top, column);
     root.append(dialog);
     intermission = { dialog, flat, status, info, enter };
     dialog.showModal();

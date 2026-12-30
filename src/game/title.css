@@ -52,6 +52,28 @@
   margin: 0;
   border: 0;
 }
+/* Leave the last composited frame in place, including the tablet and
+   any cover. Only the menu should give instructions while time is held. */
+body:has(#shift-pause[open]) :is(.play-cue, #note, #tuning),
+body:has(#shift-pause[open]) > #enter-vr { visibility: hidden; }
+body:has(#shift-pause[open]) #view { object-fit: cover; }
+#shift-pause:not([data-vr]), #shift-pause::backdrop { background: transparent; }
+#shift-pause:not([data-vr])::before {
+  background:
+    linear-gradient(90deg, #03060df7, #03060ddd calc(var(--inset) + var(--column) - 5vw),
+      #040811b0 calc(var(--inset) + var(--column)), transparent calc(var(--inset) + var(--column) + 15vw)),
+    linear-gradient(0deg, #02040985, transparent 24%, transparent 78%, #020409cb);
+}
+#shift-pause:not([data-vr]) { --column: clamp(352px, 31vw, 480px); }
+#shift-pause:not([data-vr]) .shift-menu { width: min(100%, var(--column)); }
+@media (min-width: 641px) {
+  #shift-pause:not([data-vr]) .shift-name { font-size: min(7vw, 12vh, 96px); }
+}
+@media (max-width: 640px) {
+  #shift-pause:not([data-vr])::before {
+    background: linear-gradient(0deg, #03060df0, #03060dc9 62%, #03060d73 85%, #03060dce);
+  }
+}
 .shift-shell .museum-still, .shift-shell::before {
   position: fixed;
   inset: 0;

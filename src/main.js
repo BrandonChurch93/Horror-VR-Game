@@ -326,8 +326,15 @@ async function boot() {
     return; // draws only when asked
   }
 
-  // a headset that is showing the game owns the picture's size: the window is fitted again when it lets go (R56)
-  const fit = () => { if (!renderer.xr.isPresenting) setFormat({ width: innerWidth, height: innerHeight }); };
+  // Resizing a WebGL canvas clears it. While the desktop menu is over
+  // the last frame, let CSS fit that frame and resize the buffer only
+  // when we can draw again. An immersive session owns its own size.
+  let fitPending = false;
+  const fit = () => {
+    if (renderer.xr.isPresenting) return;
+    fitPending = !!app.game?.screens.desktopPaused;
+    if (!fitPending) setFormat({ width: innerWidth, height: innerHeight });
+  };
   addEventListener('resize', fit); renderer.xr.addEventListener('sessionend', fit);
   fit();
 
@@ -404,6 +411,7 @@ async function boot() {
     const dt = last ? (ms - last) / 1000 : 0;
     last = ms;
     if (xr && xr.frame(dt)) return;                          // WebXR drew the frame or held the interrupted night
+    if (fitPending) fit();
     if (speed > 1) {
       const was = game.phase, most = was === 'night' ? speed : Math.min(speed, 6);
       for (let k = 0; k < most && game.phase === was && !held(); k++) clock.advance(() => game.step());

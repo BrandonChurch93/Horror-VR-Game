@@ -20,8 +20,11 @@ page.on('console', m => { if (m.type() === 'error') issues.push('browser error')
 page.on('response', r => { if (r.status() >= 400) issues.push(r.status()); });
 const state = () => page.evaluate(() => {
   const g = __game, s = g.screen(), n = g.night(), c = g.clock(), a = __sound.facts();
-  const dialog = document.querySelector('#shift-pause');
+  const dialog = document.querySelector('#shift-pause'), view = document.querySelector('#view');
   return { phase: s.phase, build: g.info().commit, mouse: g.mouse(), pause: s.pause,
+    still: !!dialog?.querySelector('.museum-still'), buffer: [view.width, view.height],
+    size: g.info().format, fit: getComputedStyle(view).objectFit,
+    cues: [...document.querySelectorAll('.play-cue')].map(e => getComputedStyle(e).visibility),
     visible: !!dialog?.matches(':modal'), focus: !!dialog?.contains(document.activeElement),
     same: !window.render_game_to_text || JSON.stringify(s.pause) === JSON.stringify(JSON.parse(render_game_to_text()).pause),
     paused: c.paused, frames: c.pictures, audio: a.context, level: a.level, gain: a.masterGain, camera: s.tabletWords?.camera,
@@ -35,6 +38,8 @@ const waitOnPause = async () => {
   await wait(() => __game.clock().paused && __sound.facts().context === 'suspended');
   const before = await state();
   assert(before.visible && before.focus && !before.mouse.locked && before.pause.state === 'desktop' && before.same);
+  assert(!before.still && before.fit === 'cover');
+  assert.deepEqual(before.cues, ['hidden', 'hidden', 'hidden']);
   await wait(n => __game.clock().pictures > n + 5, before.frames);
   const after = await state();
   assert.deepEqual(after.stable, before.stable);
@@ -45,6 +50,8 @@ const resume = async paused => {
     __sound.facts().context === 'running', paused.stable.step);
   const s = await state();
   assert(!s.pause && !s.visible && s.same);
+  assert.deepEqual(s.cues, ['visible', 'visible', 'visible']);
+  assert.deepEqual(s.size, page.viewportSize());
   assert.equal(s.stable.night, paused.stable.night);
   assert.equal(s.stable.seed, paused.stable.seed);
   return s;
@@ -56,6 +63,7 @@ try {
   await press('p');
   const title = await state();
   assert(!title.paused && title.phase === 'title');
+  assert(await page.locator('#night-title .museum-still').isVisible());
   await page.locator('#controls-line').click();
   assert.match(await page.locator('#controls-list').innerText(), /P: pause or resume/);
   await press('Escape');
@@ -89,6 +97,10 @@ try {
   assert.equal(paused.pause.room, 'Security office');
   assert.equal(paused.camera, 2);
   assert.equal(paused.pause.fixed, 0);
+  // Outside the menu the same tablet pixels should still be on screen
+  // when we come back from Controls and a portrait resize.
+  const scene = () => page.screenshot({ clip: { x: 610, y: 190, width: 405, height: 184 } });
+  const frozenScene = await scene();
   at = 'adjust volume at the paused camera';
   const meter = page.locator('#pause-volume > span');
   const quieter = page.getByRole('button', { name: 'Volume: quieter' });
@@ -120,6 +132,9 @@ try {
   await page.setViewportSize({ width: 375, height: 667 });
   await list.scrollIntoViewIfNeeded();
   assert(await page.locator('#shift-pause').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  const narrow = await waitOnPause();
+  assert.deepEqual(narrow.buffer, paused.buffer);
+  assert.deepEqual(narrow.stable, paused.stable);
   await shot('narrow');
   await press('Escape');
   assert(!(await list.isVisible()));
@@ -129,6 +144,7 @@ try {
     .every(el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth)));
   await page.setViewportSize({ width: 1040, height: 585 });
   assert.deepEqual((await waitOnPause()).stable, paused.stable);
+  assert(frozenScene.equals(await scene()), 'Paused camera changed through resize');
   at = 'resume with movement still down';
   await press('p');
   const back = await resume(paused);
@@ -156,14 +172,17 @@ try {
   await press('Escape');
   const esc = await waitOnPause();
   assert.equal(esc.pause.volume, .3);
+  await page.setViewportSize({ width: 880, height: 495 });
+  assert.deepEqual((await waitOnPause()).buffer, esc.buffer);
   await page.locator('#resume-desktop').click();
   const final = await resume(esc);
+  assert.notDeepEqual(final.buffer, esc.buffer);
   assert.equal(final.stable.guard.room, 'office');
   assert.deepEqual(issues, []);
   console.log(JSON.stringify({ build: first.build, mouse: first.mouse, phase: final.phase,
     paused: paused.pause, camera: back.camera, restored: back.stable.guard, audio: [paused.audio, back.audio],
     levels: [first.level, silent.level, quieterShift.level, back.level, final.level],
-    gains: [first.gain, back.gain, final.gain],
+    gains: [first.gain, back.gain, final.gain], buffers: [paused.buffer, narrow.buffer, final.buffer],
     steps: [paused.stable.step, back.stable.step, esc.stable.step, final.stable.step], issues }));
 } catch (e) {
   console.error(at, e.name, e.message.replace(/https?:\/\/\S+/g, '[address]').slice(0, 600),
