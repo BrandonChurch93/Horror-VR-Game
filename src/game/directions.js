@@ -512,8 +512,8 @@ export function makeTabletWarning(escapeLeg, toCover) {
   function ordinary(b, key) {
     if (!b.tablet) return null;
     if (cue === 'lamp' && (b.phase === 'free' || b.phase === 'hidden')) {
-      if (!b.torch) return 'Tablet glow · ' + key + ' to lower';
-      return FLASHLIGHT[key] + ': beam off · ' + key + ': lower';
+      if (!b.torch) return 'Tablet glow · ' + key + ' to close';
+      return FLASHLIGHT[key] + ': beam off · ' + key + ': close';
     }
     if (b.phase !== 'free') return null;
     if (cue === 'statue') return 'Statue: use beam or switch';
@@ -666,7 +666,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
       }
     }
     if (current === 'lamp') return controlCue('The Lamplighter tracks light', key,
-      k => b.torch ? FLASHLIGHT[k] + ': beam off' : 'Tablet down. Flashlight off.');
+      k => b.torch ? FLASHLIGHT[k] + ': beam off' : 'Tablet closed. Beam off.');
     if (current !== 'heard') return { text: FIRST_WARNING[current].join(DISPATCH_BREAK), hunter: true };
     // The sound sets the deadline. Read the live body when the hint is
     // drawn: the guard can slow down or clear a display between sounds.

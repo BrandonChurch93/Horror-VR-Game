@@ -92,6 +92,7 @@ function headsetWords(uses, light, tablet, board) {
   const hand = uses.toLowerCase();
   const pause = light === 'Right' ? 'A' : 'X';
   const changeTurn = light === 'Right' ? 'B' : 'Y';
+  const tabletControl = `${tablet}: open/close tablet`;
   const movement = ['Left stick: walk, tilt lightly to sneak, click to run', 'Right stick: turn, click to crouch'];
   const approach = (name, suffix = '') => ({ ['left' + suffix]: `Turn left to ${name}`,
     ['right' + suffix]: `Turn right to ${name}`, ['closer' + suffix]: `Move closer to ${name}` });
@@ -118,7 +119,7 @@ function headsetWords(uses, light, tablet, board) {
         controls: [movement[0], `Right stick: ${current}, click to crouch`,
           `${light} trigger: flashlight`, `${uses} trigger: use switches and lures`,
           `${uses} grip: grab a handle to repair or hide`, `${uses} finger: press buttons and keypad keys`,
-          `${tablet} / ${board}: tablet / next camera`],
+          `${tabletControl}. Lift to read. ${board}: next camera`],
       };
     },
     browserHelp: [
@@ -127,7 +128,7 @@ function headsetWords(uses, light, tablet, board) {
       'Right stick: turn. Click to crouch or stand.',
       `${light} trigger: flashlight. ${uses} trigger: switches and lures.`,
       `${uses} hand: press buttons. Grip handles to fix, pick up or hide.`,
-      `${tablet}: raise or lower the tablet. ${board}: next camera.`,
+      `${tablet}: open or close the tablet. Lift your ${hand} hand to read. ${board}: next camera.`,
       `${pause}: pause or resume. ${changeTurn} while paused: smooth or snap turn.`,
     ],
     startCues: { ...unavailable, wait, missing: 'Wake a controller to start',
@@ -139,7 +140,7 @@ function headsetWords(uses, light, tablet, board) {
     help: [...movement,
       `${light} trigger: flashlight`, `${uses} trigger: use switches and lures`,
       `${uses} grip: pick up or hide`, `${uses} hand: press buttons and turn handles`,
-      `${tablet}: tablet. ${pause}: pause and controls`, `${board}: settings (here) or next camera`],
+      `${tabletControl}. Lift ${hand} hand to read`, `${board}: settings here or next camera. ${pause}: pause`],
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
     approach: { J3: { ...approach('Reset'), ...approach('the dial', 'Dial') }, J6: approach('the keypad'),

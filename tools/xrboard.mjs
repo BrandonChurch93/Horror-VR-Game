@@ -128,7 +128,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const screen = { key: 'pause', lines: [{ role: 'name', text: 'Shift paused' },
     { role: 'start', text: 'Tap A to resume', state: 'ready' },
     { role: 'turn', text: 'Tap B for snap turn' },
-    { role: 'control', text: 'X / Y: tablet / next camera' }] };
+    { role: 'control', text: 'X: open/close tablet. Lift to read. Y: next camera' }] };
   const head = [40.2, 1.62, 1.01], eyes = [90, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, .05, 50));
   const guideView = { whole: (corners, limit) => corners.every(c => eyes.every(e => {
     const p = new THREE.Vector3(...c).project(e);
@@ -169,7 +169,8 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     ...['Night 1: Workshop   ·   Hidden in Spray booth', ...guide.controls].map(text => ({role:'control', text}))];
   look(27, 2);
   say(w.state.screenLines[2] === 'Right grip: Turn the dial counterclockwise' && w.state.screenLines.length === 13 &&
-    w.boards.big.fits && printed.includes(repair.vr), 'an interrupted repair fits with both buttons, place and all seven controls', w.state.screenLines[2]);
+    w.boards.big.fits && printed.includes(repair.vr) && printed.includes('open/close tablet. Lift to read. B: next camera'),
+    'an interrupted repair fits with both buttons, place and all seven controls', w.state.screenLines[2]);
   for (const [down, left] of [[29, 9], [40, 14], [68, 35], [0, 65], [-43, 65], [29, 0]]) look(down, left);
   say(m.visible && worst < 1, 'both eyes see the complete guide at Reset, looking up and turning back', worst);
   printed.length = 0;

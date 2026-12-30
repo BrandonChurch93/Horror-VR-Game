@@ -14,7 +14,7 @@ export function outageGuide(route, job, room, key, work = job, stageEnd) {
     caption: route.door ? 'Next door  ·  ' + turn : turn,
     next: route.next, goal: (FAULT[job.code] ?? job.what) + ' in ' + room,
     action: key === 'Tab' ? repair.desktop : repair.tablet,
-    lower: key + ': Lower',
+    lower: key + ': Close',
   };
 }
 
@@ -328,7 +328,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const hold = escape && !Number.isFinite(escape.bearing);
     const guide = hold ? null : dead && escape ? {
       alert: escape.heading, caption: 'Escape  ·  ' + escape.turn, next: escape.next,
-      angle: arrowAngle(escape.bearing), lower: key + ': Lower', action: dead[1],
+      angle: arrowAngle(escape.bearing), lower: key + ': Close', action: dead[1],
     } : first && outageGuide(route, first, session.roomName(first), key, left[0], stageEnd);
     // The requested hiding place borrows the strip's pointer, never
     // the alarm list. A hunter's warning or escape owns the strip first.
@@ -347,8 +347,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
       const short = left.length > 1, next = map.cams[(cam + 1) % N].name;
       controls.push(key === 'Tab' ? '1–' + N + (short ? ': Cameras' : ': Switch cameras')
         : (key === 'X' ? 'Y' : 'B') + ': Next' + (short ? '' : ' · ' + next));
-      // The Lamplighter action itself names the button to lower the tablet.
-      if (escape?.coverAction !== 'light') controls.push(key + ': Lower');
+      // The Lamplighter action itself names the button to close the tablet.
+      if (escape?.coverAction !== 'light') controls.push(key + ': Close');
     }
     const onCard = hold && dead;
     writeStrip({ clock, cam, list, route: course, fixed, total, guide, controls, warning: onCard ? null : warning, active: !!left.length, hold });

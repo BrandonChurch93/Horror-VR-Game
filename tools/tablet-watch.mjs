@@ -71,7 +71,7 @@ function check(key, number, route = {}, warning = null, stageEnd, escape) {
     // A live feed doesn't show whatever was last painted on the outage card.
     const visible = [...(w.noPicture ? outage.lines : []), ...strip.lines].join(' · ');
     assert.equal(visible.split(warning).length - 1, 1, visible);
-    assert.equal(visible.match(/\blower\b/gi)?.length, 1, visible);
+    assert.equal(visible.match(/\bclose\b/gi)?.length, 1, visible);
     assert(!visible.includes('Fix all by'));
     for (const word of ['Danger', 'Stay hidden', 'Hold still'])
       assert.equal(visible.split(word).length - 1, Number(warning.includes(word)), visible);
@@ -79,7 +79,7 @@ function check(key, number, route = {}, warning = null, stageEnd, escape) {
     assert.equal(w.escapeHeading, escape.heading);
     assert.deepEqual(strip.lines.slice(-w.controls.length), w.controls);
     assert.match(w.controls[0], key === 'Tab' ? /^1–9:/ : key === 'X' ? /^Y: Next/ : /^B: Next/);
-    assert.deepEqual(w.controls.slice(1), escape.coverAction === 'light' ? [] : [key + ': Lower']);
+    assert.deepEqual(w.controls.slice(1), escape.coverAction === 'light' ? [] : [key + ': Close']);
     for (const job of w.jobs) assert(strip.lines.includes(job.words));
   }
   assert.equal(w.total, 3);
@@ -103,7 +103,7 @@ for (const [key, next] of [['X', 'Y'], ['A', 'B'], ['Tab', null]]) {
     assert.equal(w.fixed, 0);
     assert.deepEqual(w.jobs, []);
     assert.deepEqual(strip.lines.slice(6), ['No alarms. Scan for movement.',
-      next ? next + ': Next · ' + map.cams[n % 9].name : '1–9: Switch cameras', key + ': Lower']);
+      next ? next + ': Next · ' + map.cams[n % 9].name : '1–9: Switch cameras', key + ': Close']);
   }
 }
 // A blocked grip points to a different, open hide. Changing cameras
@@ -142,7 +142,7 @@ assert.equal(a.coverCue, undefined);
 assert.deepEqual([desk.words().room, desk.words().alarm, desk.words().outage], ['Armour hall', 'Motion sensor', 'offline']);
 assert.equal(desk.words().door, 'D20');
 assert.deepEqual(b.guide, a.guide);
-assert.equal(b.guide.lower, 'A: Lower');
+assert.equal(b.guide.lower, 'A: Close');
 assert.deepEqual(strip.lines.slice(6), ['Route: Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
 assert.deepEqual(b.jobs.map(j => j.row), [2, 3, 4]);
 assert(outage.lines.includes(route.next) && outage.lines.includes('Hold each key: 1, 5, 9, Enter'));
@@ -222,14 +222,14 @@ for (const [key, beam] of [['Tab', 'F'], ['X', 'Right trigger'], ['A', 'Left tri
   for (const phase of ['free', 'hidden']) {
     const player = { ...guard, phase, torch: true };
     const both = warning.read(player, key);
-    assert.equal(both, beam + ': beam off · ' + key + ': lower');
+    assert.equal(both, beam + ': beam off · ' + key + ': close');
     const first = check(key, 1, route, both);
-    assert.deepEqual(pauseTablet(first, player), { objective: '', action: both, desktop: 'F: beam off · Tab: lower' });
+    assert.deepEqual(pauseTablet(first, player), { objective: '', action: both, desktop: 'F: beam off · Tab: close' });
     player.torch = false;
     const glow = warning.read(player, key);
-    assert.equal(glow, 'Tablet glow · ' + key + ' to lower');
+    assert.equal(glow, 'Tablet glow · ' + key + ' to close');
     const second = check(key, 9, route, glow);
-    assert.deepEqual(pauseTablet(second, player), { objective: '', action: glow, desktop: 'Tablet glow · Tab to lower' });
+    assert.deepEqual(pauseTablet(second, player), { objective: '', action: glow, desktop: 'Tablet glow · Tab to close' });
     assert.deepEqual(first.guide, second.guide);
     assert.deepEqual(second.jobs, b.jobs);
     assert.deepEqual(second.directions.slice(1), b.directions.slice(1));
@@ -242,9 +242,9 @@ for (const [key, beam] of [['Tab', 'F'], ['X', 'Right trigger'], ['A', 'Left tri
 for (const phase of ['entering', 'exiting']) assert.equal(warning.read({ ...guard, phase }, 'X'), null);
 const inside = { ...guard, phase: 'hidden' };
 warning.hear([sting('lamp'), pulse]);
-assert.equal(warning.read(inside, 'A'), 'Tablet glow · A to lower');
+assert.equal(warning.read(inside, 'A'), 'Tablet glow · A to close');
 warning.hear([pulse]);
-assert.equal(warning.read(inside, 'A'), 'Tablet glow · A to lower');
+assert.equal(warning.read(inside, 'A'), 'Tablet glow · A to close');
 for (const sounds of [[music('lamp', 'statue'), pulse], [music('statue')], [music('listener')]]) {
   warning.hear(sounds);
   assert.equal(warning.read(inside, 'A'), 'Danger · Stay hidden');
@@ -286,11 +286,11 @@ warning.hear([music('lamp')]);
 const glow = warning.panel(inside, 'X');
 const hiddenFeed = check('X', 9, way, glow.warning, null, glow.escape);
 assert.equal(hiddenFeed.camera, 9);
-assert.deepEqual(hiddenFeed.directions, ['Tablet glow · X to lower', '2 of 3 fixed']);
+assert.deepEqual(hiddenFeed.directions, ['Tablet glow · X to close', '2 of 3 fixed']);
 assert.deepEqual(strip.angles, []);
 assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Y: Next · ' + map.cams[0].name]);
 assert.deepEqual(pauseTablet(hiddenFeed, inside), { objective: 'Stay hidden',
-  action: 'Tablet glow · X to lower', desktop: 'Tablet glow · Tab to lower' });
+  action: 'Tablet glow · X to close', desktop: 'Tablet glow · Tab to close' });
 const bronze = listen([music('statue')]);
 assert.equal(bronze, 'Statue: use beam or switch');
 for (const [key, cam] of [['Tab',2], ['X',3], ['A',9]]) {
@@ -355,7 +355,7 @@ for (const key of ['X', 'A', 'Tab']) {
     assert(!feed.noPicture && !feed.guide && !feed.jobs.length);
     assert.deepEqual(strip.angles, [Math.PI / 2]);
     assert.deepEqual(strip.lines.slice(5), ['Turn right  ·  Delivery van', 'No alarms', ...feed.controls]);
-    assert.equal(feed.controls[1], key + ': Lower');
+    assert.equal(feed.controls[1], key + ': Close');
     assert.deepEqual(pauseTablet(feed, p, alarm), { objective: 'The Listener heard you',
       action: 'Sprint to the van', desktop: 'Sprint to the van' });
   }
@@ -426,7 +426,7 @@ for (const key of ['X', 'A', 'Tab']) {
   const turn = read(chase, 68, 1);
   assert.equal(turn.warning, 'Run left onto the red carpet');
   assert(turn.guide.angle < 0 && turn.guide.next === 'Red carpet');
-  assert.deepEqual(outage.lines.slice(0, 2), ['The Listener heard you', key + ': Lower']);
+  assert.deepEqual(outage.lines.slice(0, 2), ['The Listener heard you', key + ': Close']);
   assert.deepEqual(pauseTablet(turn, player, alarm), { objective: 'The Listener heard you',
     action: turn.warning, desktop: turn.warning });
   assert.deepEqual(strip.lines.slice(-2), ['Climate alarm (Workshop)', 'The cameras see only haze.']);

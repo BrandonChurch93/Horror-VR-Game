@@ -129,7 +129,7 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   assert.equal(escape.coverAction, 'light');
   assert.deepEqual(pausedWarning({ hidden: 1, prompt: 'Exit: left grip + push', tablet: true,
     tabletWords: { warning, escapeHeading: escape.heading } }, null, glow, raised),
-    { objective: 'Stay hidden', action: 'Tablet glow · X to lower', desktop: 'Tablet glow · Tab to lower' });
+    { objective: 'Stay hidden', action: 'Tablet glow · X to close', desktop: 'Tablet glow · Tab to close' });
   glow.hear([music('listener', 'lamp')]);
   assert.deepEqual(glow.panel(raised, 'X'), { warning: wait, escape: { heading: 'Danger', coverAction: 'wait' } });
 }
@@ -672,8 +672,8 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.match(lamp.text, vr ? /Right trigger: beam off/ : /F: beam off/);
     assert.equal(pause(lamp).desktop, 'F: beam off');
     light.torch = false;
-    assert.match(lamp.text, /Tablet down. Flashlight off/);
-    assert.equal(pause(lamp).desktop, 'Tablet down. Flashlight off.');
+    assert.match(lamp.text, /Tablet closed\. Beam off/);
+    assert.equal(pause(lamp).desktop, 'Tablet closed. Beam off.');
     assert.equal(fresh([music('lamp')], light, 139, vr), null);
   }
   let key = 'A';

@@ -14,15 +14,17 @@ Tilt the left stick a little to sneak, all the way to walk or click it while mov
 | Flashlight | Right trigger | Left trigger |
 | Use a switch or lure | Left trigger | Right trigger |
 | Pull, slide, turn or grab | Left grip | Right grip |
-| Raise or lower tablet / next camera | X / Y | A / B |
+| Open or put away tablet / next camera | X / Y | A / B |
 | Pause or resume / change turn mode while paused | A / B | X / Y |
 | Retry this night at the report | X | A |
 
+Keep your tablet hand low and close to see over the screen. Lift it or reach forward to read. The screen stays lit until you press X or A again.
+
 ## Survive until 6 AM
 
-1. Check the tablet for the first alarm. Follow the amber arrow, not the camera view. Lower the tablet to work. Touch buttons with your free index finger and grip handles with that hand. Green means the repair is done.
-2. At “The Listener is near” (“Listener: stop” on the tablet), centre the stick and hold still. If the Listener hears you, follow the escape prompt instead. Hold the flashlight on the Statue to stop it. For the Lamplighter, switch off the light and lower the tablet, even in cover.
-3. At **HIDE**, grip the striped bar. Pull a door, slide a curtain along its arrow or squeeze a bare bar. Release inside and watch the opening. “Stay hidden” appears by the exit or, if you raise the tablet, in place of the repair arrow. Check the room when the warning clears. Grip the inside bar again to leave.
+1. Check the tablet for the first alarm. Follow the amber arrow, not the camera view. Close the tablet to work. Touch buttons with your free index finger and grip handles with that hand. Green means the repair is done.
+2. At “The Listener is near” (“Listener: stop” on the tablet), centre the stick and hold still. If the Listener hears you, follow the escape prompt instead. Hold the flashlight on the Statue to stop it. For the Lamplighter, switch off the light and put the tablet away, even in cover.
+3. At **HIDE**, grip the striped bar. Pull a door, slide a curtain along its arrow or squeeze a bare bar. Release inside and watch the opening. “Stay hidden” appears by the exit or, if you open the tablet, in place of the repair arrow. Check the room when the warning clears. Grip the inside bar again to leave.
 4. Fix all three faults and stay alive until 6 AM. You don't have to reach the front doors. After a catch, retry with the button in the table or pull a trigger for a different night.
 
 [Setup and all twelve repairs](HOW-TO-PLAY-IN-VR.md) · [One route to dawn (spoilers)](../../README.md#the-default-night)
@@ -47,7 +49,7 @@ The board here means the tuning panel, not pause. Hold both buttons on the flash
 | 5 | Hold both hands up and point the flashlight. Pull the right trigger. | Do the gloves and the beam line up with your hands? | Nothing to switch. | Which way they are off (up, forward, turned), and by about how much. |
 | 6 | Reach toward a light switch with your free hand. Pull its trigger. | Is the reach natural? Did you feel a short buzz? | In Settings, choose whether the controller buzzes when it reaches something. | Whether you had to stretch, and whether the buzz was too weak or too strong. |
 | 7 | Pick up a mug or a bottle: left hand near it, hold the left grip. Swing and let go to throw. Then put one down with a still hand. | Does it leave the hand as you meant, and go about as far as you meant? | Nothing to switch. | Too weak or too strong (the table: `swing.gain`); or it fell when you meant to throw (`swing.over`, `swing.late`). |
-| 8 | Press X for the tablet. Hold it like a phone. Press Y to switch from the Lobby to the Great Hall. X lowers it. With the flashlight on the left use A, B, A instead. | Can you read the time and repair count? Does CAM change while YOU stays in your room? Can you see all nine numbers? | Nothing to switch. | Which words are hard to read, and if the tablet is too near or off the hand (the table: `tablet`). |
+| 8 | Press X for the tablet. Rest your hand close to your body, then raise it like a phone. Press Y to switch from the Lobby to the Great Hall. X puts the tablet away. With the flashlight on the left use A, B, A instead. | Can you see over the screen at rest? Can you read the time, repair count and nine numbers when you lift it? Does CAM change while YOU stays in your room? | Nothing to switch. | Which words are hard to read, and if the tablet is too near or off the hand (the table: `tablet`). |
 | 9 | Read the prompt boards as they come ("Left trigger: light on" at a switch, "Left grip: pick up" at a mug), and the title when a night ends. | Can you read them without moving your head to them? Do they get in the way of the room? | Nothing to switch. | Which board, and whether too small, too low or too near (the table: `words.prompt`, `words.screen`). |
 | 10 | Face a green HIDE sign. Red CLOSED signs mark blocked spots. Use the hand opposite your flashlight. Grip the striped bar. Pull a door 20 cm toward you, slide a cloth 20 cm along the arrow or just squeeze a bare bar. If you squeezed early, release and squeeze again on the bar. Let go inside. Look out and lean a little. To leave, grip the bar under the opening. Push a door 15 cm away, slide a cloth 15 cm in the direction shown, or squeeze the bar. If carrying something, use that hand’s trigger instead of its grip. | Can you see the bar and a creature outside as you read the instruction? With the flashlight in your right hand, look for “Left grip: push to get out” on a door or “Left grip: slide left to get out” on a curtain. Are the fade, change in eye height and turn toward the opening comfortable? Can you see the floor a few steps away? | The board: "Turn to the way out on hiding" and "Flashlight off once hidden". | Which spot, whether you sat or stood, and whether the view or text was too high, low, narrow or close. If you lean, note when the picture darkens. The table: `hide` and `words.inSpot`. |
 | 11 | Bring the board up (A and B held) and change one number. | Can you read every row? Is it at a good distance? | Nothing to switch. | Too small or too near (the table: `tune`). |

@@ -18,7 +18,11 @@ for (const light of ['right', 'left']) {
   const words = light === 'right' ? WORDS.headset : WORDS['headset, flashlight left'];
   const camera = light === 'right' ? 'Y' : 'B';
   const help = words.browserHelp.join('\n');
-  assert(help.includes(key + ': raise or lower the tablet') && help.includes(camera + ': next camera'));
+  assert(help.includes(key + ': open or close the tablet') && help.includes(camera + ': next camera'));
+  assert(help.includes('Lift your ' + hand + ' hand to read'));
+  const tabletHelp = key + ': open/close tablet. Lift ' + hand + ' hand to read';
+  assert(words.help.includes(tabletHelp));
+  assert(words.help.some(line => line.includes(camera + ': settings here or next camera')));
   assert(help.includes('press ' + camera + ' in VR'));
   assert(help.toLowerCase().includes(light + ' trigger: flashlight') && !/mouse|keyboard/i.test(help));
   const pause = light === 'right' ? 'A' : 'X';
@@ -30,7 +34,7 @@ for (const light of ['right', 'left']) {
     assert.equal(guide.hint, 'Tap ' + pause + ' to resume');
     assert.equal(guide.turn, mode);
     assert.equal(guide.turnHint, 'Tap ' + change + ' for ' + (mode === 'smooth' ? 'snap' : 'smooth') + ' turn');
-    assert(guide.controls.includes(key + ' / ' + camera + ': tablet / next camera'));
+    assert(guide.controls.includes(key + ': open/close tablet. Lift to read. ' + camera + ': next camera'));
     assert(guide.controls.join(' ').toLowerCase().includes(hand + ' grip: grab a handle'));
     assert(guide.controls[1].includes(mode === 'smooth' ? 'smooth turn (105°/s)' : 'snap turn (45°)'));
   }
