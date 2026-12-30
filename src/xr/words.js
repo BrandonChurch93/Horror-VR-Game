@@ -109,7 +109,9 @@ function drawTitle(board, lines) {
       for (const group of groups) {
         const px = Math.round(group.size * k);
         font(px, group.weight); group.font = g.font; group.lineHeight = Math.ceil(px * 1.18);
-        group.rows = balance(g, group.line.text, width, wrap(g, group.line.text, width));
+        // Keep the next attempt's controls on their own lines, above
+        // the buttons that actually work on this screen.
+        group.rows = group.line.text.split('\n').flatMap(row => balance(g, row, width, wrap(g, row, width)));
         height += group.lineHeight * group.rows.length;
       }
       if (height <= bottom - top || k < .55) break;

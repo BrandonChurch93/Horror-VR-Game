@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { BODY_DT } from '../src/core/time.js';
 import { WORDS } from '../src/game/input.js';
+import { retryTip } from '../src/game/screens.js';
 import { makeInput, titleControls } from '../src/xr/input.js';
 import { XR } from '../src/xr/numbers.js';
 import { makeSettings } from '../src/xr/settings.js';
 
 const ready = Math.ceil(XR.words.startAfter / BODY_DT);
+const dockLoss = { reason: 'caught', caughtBy: 'lamp', atCatch: { flashlight: false, tablet: true } };
 const pad = (handedness, pressed = []) => ({ handedness, gamepad: {
   axes: [0, 0, 0, 0],
   buttons: Array.from({ length: 6 }, (_, i) => ({ pressed: pressed.includes(i), value: Number(pressed.includes(i)) })),
@@ -56,6 +58,11 @@ for (const light of ['right', 'left']) {
   expect(frame([0], [], ready, false), 'held', null, 'start');
 
   // Reports keep retry separate from starting the next night.
+  const advice = retryTip(dockLoss, words.tabletKey);
+  assert(advice.includes('flashlight was off') && advice.includes(key + ' for tablet'));
+  assert(advice.toLowerCase().includes(light + ' trigger for beam') && !/retry|new night/i.test(advice));
+  assert.equal(words.retry, key + ': retry this night');
+  assert.equal(words.next, 'Either trigger: new night');
   expect(frame([], [0], ready - 1), 'early', 'wait');
   expect(frame([], [0]), 'held', 'ready');
   expect(frame([4], [0]), 'held', 'held', 'retry');

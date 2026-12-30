@@ -150,6 +150,8 @@ After a catch or at dawn, read the report. In VR, wait for the choice you want t
 | Retry night | X (A with the flashlight on the left) | **Retry night** or R |
 | New night | Either trigger | **New night**, Enter or Space |
 
+After a Lamplighter catch, the report tells you which lights were on when it reached you. That isn't necessarily what drew it over. “In play” names the controls for your next attempt: right trigger and X, left trigger and A, or F and Tab. On the report itself, use the choices in the table.
+
 Retry puts you back in Security at midnight on the same night. The same hiding places are available, and alarms you reached ring again in the same rooms at the same times. You start with no repairs done. Patrols react to what you do this time. Choosing a new night advances the night number and draws another shift.
 
 ## The default night

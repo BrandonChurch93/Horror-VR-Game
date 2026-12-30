@@ -173,7 +173,14 @@ export async function makeGame(o) {
     if (!brain && M.jobs.length > knownJobs.length) knownJobs = M.jobs.slice();
     lastLine = lineFor(M);
     end = { caught: M.reason === 'caught', win: !!M.win, who: ['statue', 'lamp', 'listener'].indexOf(M.caughtBy), yaw0: body.state.yaw, pitch0: body.state.pitch, from: null };
-    nights.push({ night: nightNo, seed: session.seed, win: !!M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, clock: session.clock, jobs: M.jobs, jobsFixed: M.jobsFixed, order: M.order, shut: M.shut, line: lastLine });
+    const report = { night: nightNo, seed: session.seed, win: !!M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, clock: session.clock, jobs: M.jobs, jobsFixed: M.jobsFixed, order: M.order, shut: M.shut, line: lastLine };
+    // Take the light states from the rules at contact. The body may
+    // already have read another press, and the lunge hides the tablet.
+    if (M.caughtBy === 'lamp') {
+      const { flash, tablet } = session.night.P;
+      report.atCatch = { flashlight: flash, tablet };
+    }
+    nights.push(report);
     tuning?.closed(session, nightNo, lastLine);
     source.stop?.();
     T = 0; screens.dot(0); show(end.caught ? 'caught' : 'dawn');

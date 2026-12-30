@@ -2,23 +2,34 @@
 // says what the hand can do, the black of a catch, the dark of a hiding spot, and the closing words at dawn.
 // Nothing here is made in capture mode.
 import { WORDS, isKeys } from './input.js';
-import { DISPATCH_BREAK } from './directions.js';
+import { DISPATCH_BREAK, FLASHLIGHT } from './directions.js';
 
-const counterplay = {
-  statue: 'Use your beam or a wall switch to freeze the Statue. Give it room as you pass.',
-  lamp: 'The Lamplighter tracks light. Switch off your flashlight and put the tablet away.',
-};
+// Contact tells us what was lit, not what first drew the hunter.
+// Only the observation is history. The controls belong to the next try.
+function lampTip(atCatch, key) {
+  const controls = `In play: ${key} for tablet · ${FLASHLIGHT[key]} for beam`;
+  if (!atCatch) return `The Lamplighter tracks light.\n${controls}`;
+  const { flashlight, tablet } = atCatch;
+  if (flashlight && tablet)
+    return `Your flashlight and tablet were both lit.\nSwitch off the beam and close the tablet.\n${controls}`;
+  if (flashlight)
+    return `Your flashlight was on. The tablet was closed.\nSwitch off the beam before it spots you.\n${controls}`;
+  if (tablet)
+    return `Your flashlight was off. The tablet was lit.\nClose the tablet to hide its glow.\n${controls}`;
+  return `Your flashlight and tablet were off.\nStay out of the Lamplighter’s glow.\n${controls}`;
+}
 
 // Use the actual result, not the wording of the report. A new start or a
 // successful dawn must not repeat advice from an earlier loss.
-export function retryTip(report, headset = false) {
+export function retryTip(report, key = 'Tab') {
   if (!report || report.win) return '';
-  if (report.reason === 'caught' && report.caughtBy === 'listener') {
-    return headset ? 'The Listener follows noise. Center the left stick, then tilt halfway back to sneak.'
-      : 'The Listener follows noise. Release Shift and hold Z + S to sneak back.';
-  }
-  if (report.reason === 'caught') return counterplay[report.caughtBy] ?? '';
-  return 'Check the tablet for unfinished repairs. Follow the amber signs before dawn.';
+  if (report.reason !== 'caught') return 'Check the tablet for unfinished repairs. Follow the amber signs before dawn.';
+  if (report.caughtBy === 'lamp') return lampTip(report.atCatch, key);
+  if (report.caughtBy === 'listener') return key === 'Tab'
+    ? 'The Listener follows noise. Release Shift and hold Z + S to sneak back.'
+    : 'The Listener follows noise. Center the left stick, then tilt halfway back to sneak.';
+  if (report.caughtBy === 'statue') return 'Use your beam or a wall switch to freeze the Statue. Give it room as you pass.';
+  return '';
 }
 
 // R396 B (lead mails 646 and 675 of Dec 16, 2026): the same notice is shown once. A shut hiding spot's line is the hand's prompt
@@ -230,8 +241,8 @@ export function buildScreens(projectName, hideView, settings = null) {
   const shortcut = () => !headsetWords && vr !== 'failed' && flat() && !helpOpen && !setOpen;
   const helpLines = () => setFor && headsetWords ? headsetWords.browserHelp : input.help;
   const setDraw = () => {
-    // The player can enter or leave VR on the report before retrying.
-    tip = retryTip(lastReport, !setFor);
+    // The player can swap hands, enter or leave VR on the same report.
+    tip = retryTip(lastReport, input.tabletKey);
     set(brief, tip || (onRetry ? 'Retry with the same alarms or start a new night.' : briefing));
     controls.textContent = headsetWords ? 'VR controls' : 'Controls';
     // Sound applies to VR too, but private preview preferences don't

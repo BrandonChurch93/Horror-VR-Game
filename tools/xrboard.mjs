@@ -11,7 +11,8 @@
 // So this proves the switch, its order and that nothing else of the board changes. It proves no pixel.
 import fs from 'node:fs';
 import path from 'node:path';
-import { closedCover } from '../src/game/input.js';
+import { closedCover, WORDS } from '../src/game/input.js';
+import { retryTip } from '../src/game/screens.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const coverMap = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides;
@@ -120,6 +121,26 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   // The separate sarcophagus lid helper looks up metal, not a board.
   const draw = idx.slice(idx.indexOf('function frame(dt)'), idx.indexOf('function doors()'));
   say(draw.includes(call) && !draw.includes('getObjectByName') && !wj.includes('getObjectByName'), 'no board is looked up by its name', `getObjectByName in frame ${count(draw, 'getObjectByName')}, in words.js ${count(wj, 'getObjectByName')}`);
+}
+// One catch, two ways to carry the flashlight. These are the individual
+// lines painted on the board, not just the unwrapped screen strings.
+{
+  const { w } = make();
+  const loss = { reason:'caught', caughtBy:'lamp', atCatch:{ flashlight:false, tablet:true } };
+  for (const input of [WORDS.headset, WORDS['headset, flashlight left']]) {
+    const tip = retryTip(loss, input.tabletKey);
+    const screen = { key:'title', lines:[
+      { role:'name', text:'Horror VR Game' },
+      { role:'report', text:'Night 1: the Lamplighter caught you at 2:28 AM, with 1 of 3 faults fixed.' },
+      { role:'tip', text:tip }, { role:'retry', text:input.retry, state:'ready' },
+      { role:'start', text:input.next, state:'ready' }, { role:'settings', text:input.settings },
+    ] };
+    printed.length = 0;
+    w.frame({ screen, head:[0,1.62,0], yaw:0, prompt:null });
+    const rows = [...tip.split('\n'), input.retry, input.next, input.settings];
+    say(w.boards.big.fits && rows.every((row,i) => printed.at(i-rows.length) === row),
+      'the light controls sit above retry and new night for ' + input.tabletKey, printed.slice(-rows.length).join(' / '));
+  }
 }
 // The Workshop is played looking down at Reset. Check the actual guide
 // geometry at that angle, not just whether the ink fits its canvas.

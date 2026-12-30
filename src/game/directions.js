@@ -356,7 +356,7 @@ const FIRST_WARNING = {
   statue: ['Light stops the Statue', 'Hold your beam on it'],
 };
 // The tablet button is on the hand opposite the flashlight.
-const FLASHLIGHT = { X: 'Right trigger', A: 'Left trigger', Tab: 'F' };
+export const FLASHLIGHT = { X: 'Right trigger', A: 'Left trigger', Tab: 'F' };
 
 // The warning itself lasts as long as the guard's danger signal. A
 // countdown would imply we know what the patrol will do next. Use the

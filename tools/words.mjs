@@ -27,7 +27,7 @@ const say = (check, ok, more = {}) => { if (!ok) pass = false; checks.push({ che
 const R = WORDS.headset, L = WORDS['headset, flashlight left'];
 {
   const was = { use: 'Left trigger', hold: 'Left trigger, held', grab: 'Left grip', start: 'Pull a trigger to start the night', tune: 'Tuning' };
-  const board = (light) => L === light ? ['B: settings','A: tablet'] : ['Y: settings','X: tablet'];
+  const board = (light) => L === light ? ['B: settings','A: open/close tablet'] : ['Y: settings','X: open/close tablet'];
   const controls = W => W.help.length === 8 && W.help[0].includes('sneak') && W.help[0].includes('click to run')
     && W.help[1].includes('click to crouch') && W.help.every(line => line.includes(': '))
     && W.help[5].includes('press buttons and turn handles') && !W.help.join(' ').includes('hold it to fix')
@@ -41,11 +41,30 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
     && retryTip({ reason: 'dawn', win: false }).includes('repairs') && !retryTip() && !retryTip({ win: true }));
   const loss = { reason: 'caught', caughtBy: 'listener', win: false };
   say('Listener retry names the active controls, not those of the last attempt',
-    /Release Shift.*Z \+ S/.test(retryTip(loss, false)) && /left stick.*halfway back/.test(retryTip(loss, true))
-    && !retryTip(loss, true).includes('Shift') && !retryTip(loss, false).includes('stick'));
+    /Release Shift.*Z \+ S/.test(retryTip(loss, WORDS.keys.tabletKey)) && [R, L].every(w =>
+      /left stick.*halfway back/.test(retryTip(loss, w.tabletKey)) && !retryTip(loss, w.tabletKey).includes('Shift')));
+  const lamp = { ...loss, caughtBy:'lamp' };
+  const variants = [
+    [false, true, 'Your flashlight was off. The tablet was lit.', 'Close the tablet'],
+    [true, false, 'Your flashlight was on. The tablet was closed.', 'Switch off the beam'],
+    [true, true, 'Your flashlight and tablet were both lit.', 'Switch off the beam and close the tablet'],
+    [false, false, 'Your flashlight and tablet were off.', 'Stay out of'],
+  ];
+  for (const [w, key, beam] of [[R, 'X', 'Right trigger'], [L, 'A', 'Left trigger'],
+    [WORDS.keys, 'Tab', 'F'], [WORDS['keys, drag'], 'Tab', 'F']]) {
+    const controls = `In play: ${key} for tablet · ${beam} for beam`;
+    const tip = atCatch => retryTip({ ...lamp, atCatch }, w.tabletKey);
+    say('Lamplighter: lights at contact, not an assumed cause, with ' + beam + ' and ' + key +
+      (w.look ? ' (drag)' : ''), w.tabletKey === key && tip() === 'The Lamplighter tracks light.\n' + controls
+      && variants.every(([flashlight, tablet, seen, advice]) => {
+        const [fact, action, keys, extra] = tip({ flashlight, tablet }).split('\n');
+        return fact === seen && action.startsWith(advice) && keys === controls && extra === undefined;
+      }));
+  }
   // the change-over as the VR builder carried it (src/xr/fix.js of xr-37, `over`), written out here again
   const OTHER = { Left: 'Right', Right: 'Left', left: 'right', right: 'left' };
-  const over = (t) => String(t).replace(/\b(Left|Right|left|right) (trigger|grip|finger|hand)/g, (m, h, w) => `${OTHER[h]} ${w}`).replace(/\bX: tablet/, 'A: tablet').replace(/\bY: settings/, 'B: settings').replace(/\bA: pause/, 'X: pause');
+  const over = (t) => String(t).replace(/\b(Left|Right|left|right) (trigger|grip|finger|hand)/g, (m, h, w) => `${OTHER[h]} ${w}`)
+    .replace(/^X: open\/close tablet/, 'A: open/close tablet').replace(/^Y: settings/, 'B: settings').replace(/\bA: pause/, 'X: pause');
   const same = ['use', 'hold', 'grab', 'start', 'tune', 'edge', 'edgeFull'].filter((k) => L[k] !== over(R[k]));
   say('with the flashlight in the left hand every line is what the VR builder\'s own change-over made of the first (the triggers, the grips, A for the tablet; the sticks stay), and the settings board is on B (R332)',
     same.length === 0 && controls(L) && L.help.every((line,i) => line === over(R.help[i])) && L.use === 'Right trigger' && L.help[2] === 'Left trigger: flashlight', { differ: same, lines: L });

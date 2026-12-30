@@ -66,6 +66,7 @@ import { KEYPAD } from './repair-guide.js';
 
 export const WORDS = {
   keys: {
+    tabletKey: 'Tab',
     use: 'E', hold: 'E, held', keep: 'Keep E held, stand still, look anywhere', grab: 'Click', start: 'Click to start the night',
     help: ['Mouse: look.  W A S D: walk.  Shift: run.  Z: sneak.  C: crouch.  F: flashlight.  P: pause or resume.', 'E: use, hide or leave cover.  Hold E to fix while standing still.  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.'],
     tune: 'Tuning (` hides and shows this, and frees the mouse; click the view to look around again)',
@@ -107,6 +108,7 @@ function headsetWords(uses, light, tablet, board) {
       second === 'plug' ? 'Pull the plug straight out' : `Turn the ${second} counterclockwise`] : []),
   ];
   return {
+    tabletKey: tablet,
     use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, finger: `${uses} index finger`, start: 'Pull a trigger to start the night',
     swing: 'Swing and release grip',
     retry: `${tablet}: retry this night`, next: 'Either trigger: new night', settings: `${board}: settings`,
