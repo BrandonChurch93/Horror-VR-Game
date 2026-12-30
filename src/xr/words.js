@@ -258,13 +258,17 @@ export function promptLens(cameras, pitch, raised, cover) {
 
 export function makeWords({ scene, hides = [] }) {
   const W = XR.words;
-  const staffLocker = hides.find(h => h.code === 'H6');
-  const tent = hides.find(h => h.code === 'H12');
-  const rail = hides.find(h => h.code === 'H21');
-  const scaffold = hides.find(h => h.code === 'H13');
-  const bronzeCrate = hides.find(h => h.code === 'H14');
-  const keeperDoor = hides.find(h => h.code === 'H16');
-  const shrine = hides.find(h => h.code === 'H18');
+  // Height of the prompt between the hand and the entrance sign.
+  // A closed spot has no open grip (at), only a refusal (about).
+  const limits = { H1: 1.66, H6: 1.66, H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66, H18: 1.66, H21: 1.57 };
+  const plates = new Map();
+  for (const h of hides) {
+    const limit = limits[h.code];
+    if (limit == null) continue;
+    const plate = { x: h.x, z: h.z, limit };
+    plates.set(h.code, plate);
+    plates.set(h.code + ' shut', plate);
+  }
   const van = hides.find(h => h.code === 'H2');
   const toVan = van && Math.atan2(van.ex - van.x, van.ez - van.z);
   const title = { ...W.screen, scale: W.titleScale };
@@ -690,15 +694,10 @@ export function makeWords({ scene, hides = [] }) {
       // Keep the instruction below the HIDE or CLOSED plate. Use the
       // board's heading, not each head movement. On a look back down
       // the aisle keep the words above the approaching face.
-      const plate = at === 'H6' ? staffLocker : at === 'H13' || about === 'H13 shut' ? scaffold
-        : at === 'H12' || about === 'H12 shut' ? tent
-        : at === 'H21' || about === 'H21 shut' ? rail
-        : at === 'H14' || about === 'H14 shut' ? bronzeCrate : at === 'H16' ? keeperDoor
-        : at === 'H18' || about === 'H18 shut' ? shrine : null;
-      if (pn === COVER && plate) {
+      const plate = pn === COVER && plates.get(at ?? about);
+      if (plate) {
         const ahead = (head[0] - plate.x) * Math.sin(small.yaw) + (head[2] - plate.z) * Math.cos(small.yaw);
-        if (ahead > 0) small.mesh.position.y = Math.min(small.mesh.position.y,
-          plate === scaffold || plate === tent || plate === rail ? 1.57 : 1.66);
+        if (ahead > 0) small.mesh.position.y = Math.min(small.mesh.position.y, plate.limit);
       }
     }
     if (!hadPrompt) shelf = null;

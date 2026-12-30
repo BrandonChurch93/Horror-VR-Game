@@ -385,28 +385,32 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       JSON.stringify({ above, below, reach, held }));
   }
 }
-// The phone escape approaches the double locker face on. The grip hint
-// must fit between the handle and sign, then lift on the look back.
-{
-  const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === 'H6');
+// Face the locker after the phone or the loose crate after the van.
+// The prompt must fit between the pull and sign, then lift on a look back.
+for (const about of ['H6', 'H1', 'H1 shut']) {
+  const h = coverMap.find(h => h.code === about.split(' ')[0]);
+  const dock = h.code === 'H1', shut = about.endsWith(' shut');
   const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...h, z: h.y }] });
-  const prompt = { lines: [{ text: 'Left grip: pull to hide (Staff locker)', size: .28 }] };
+  const text = shut ? refusal(h.code) : 'Left grip: pull to hide (' + h.name + ')';
+  const prompt = { lines: [{ text, size: .28 }] };
   const place = (z, yaw, eye) => {
-    w.frame({ prompt, head: [h.ex, eye, z], yaw, at: h.code, about: h.code, coverLine: true });
+    w.frame({ prompt, head: [h.ex, eye, z], yaw, at: shut ? null : h.code, about, coverLine: true });
     return w.where().prompt;
   };
-  const plateZ = (h.y + h.ey) / 2 + .072;
+  const plateZ = h.ey - Math.min(.5, (h.ey - h.y) / 2) + .072;
+  const bottom = (dock ? 2.013 : 1.96) - (dock ? .29 : .23) * 144 / 512;
+  const gripZ = dock ? h.ey - .70 : plateZ;
   const clear = [1.62, 1.8].every(eye => {
-    for (let i = 0; i <= 12; i++) {
-      const z = h.ey + (12 - i) / 15, p = place(z, 0, eye);
+    for (let i = dock ? 18 : 12; i >= 0; i--) {
+      const z = h.ey + i / 15, p = place(z, 0, eye);
       const slope = y => (y - eye) / (z - p.z);
-      if (slope(p.y + p.high / 2) >= (1.96 - .23 * 144 / 512 - eye) / (z - plateZ) ||
-          slope(p.y - p.high / 2) <= (1.19 - eye) / (z - plateZ)) return false;
+      if (slope(p.y + p.high / 2) >= (bottom - eye) / (z - plateZ) ||
+          slope(p.y - p.high / 2) <= (1.19 - eye) / (z - gripZ)) return false;
     }
     return true;
   });
   const back = place(h.ey, Math.PI, 1.62), front = place(h.ey, 0, 1.62);
-  say(clear && back.y > 1.85 && front.y < 1.75, 'Staff grip clears HIDE without lowering the look-back prompt',
+  say(clear && back.y > 1.85 && front.y < 1.75, about + ': cue clears the sign and grip without lowering the look-back prompt',
     JSON.stringify({ clear, back: back.y, front: front.y }));
 }
 // On the sprint past the bucket the board survives several steps before
