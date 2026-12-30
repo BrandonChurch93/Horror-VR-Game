@@ -86,20 +86,22 @@ export function complexion() {
 
 // Keep the pore map in the creature's own space. The dry ridges, wet
 // membranes and clear corneas are still batched together on each joint.
-export function hide() {
+export function hide(veinContrast=1) {
   const mat=complexion(), base=mat.onBeforeCompile;
   mat.bumpScale=.53;
   mat.customProgramCacheKey=()=>'hunter-dermis';
   mat.onBeforeCompile=shader=>{
     base(shader);
-    shader.fragmentShader=shader.fragmentShader
+    shader.uniforms.veinContrast={value:veinContrast};
+    shader.fragmentShader='uniform float veinContrast;\n'+shader.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 pores = texture2D(map, vMapUv*vec2(3.,4.) + vec2(.17,.42)).rgb;
         float flesh = smoothstep(.16,.26,vFinish);
         float capillary = max(0.,pores.r-pores.g);
+        float mottling = pores.g + 1.42 * (1. - veinContrast) * capillary;
         diffuseColor.rgb *= mix(vec3(1.), vec3(.82,.91,.99) *
-          clamp(.99 + (pores.g-.76)*1.56, .25, 1.28), flesh);
-        diffuseColor.gb *= 1. - capillary*flesh;
+          clamp(.99 + (mottling-.76)*1.56, .25, 1.28), flesh);
+        diffuseColor.gb *= 1. - veinContrast*capillary*flesh;
       `)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = clamp(roughnessFactor - .65*(pores.r-.76)*flesh, .115, .97);

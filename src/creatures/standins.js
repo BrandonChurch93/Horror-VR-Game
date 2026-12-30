@@ -311,7 +311,7 @@ export function buildCreatures(map, rules) {
       // Rear onto the hind legs but keep the open mouth aimed at the
       // guard. The ear tips flare apart rather than turning with a noise.
       r.animate(0, t, 0, 1, 0, e);
-      r.neck.rotation.set(.12 - .9 * e, .086 * Math.sin(t*7) * e, Math.sin(t * 21) * .075 * e);
+      r.neck.rotation.set(.12 - .505 * e, .086 * Math.sin(t*7) * e, Math.sin(t * 21) * .075 * e);
       r.ears.forEach((ear,j) => ear.rotation.set(.18 * e, (j ? 1 : -1) * .15 * e, 0));
     }
     // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.

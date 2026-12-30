@@ -277,19 +277,19 @@ function mouth(head, mat) {
   });
   const tongue = pivot(head, 'Listener tongue',0,-.079,-.034);
   const b = sculpt(tongue,mat,'Listener • forked groove and curled tip');
-  const taste=palette([0,0x2c0b10],[.2,0x774044],[.38,0xbb7e75],[.68,0xd5a69a],[1,0xc6947e]);
+  const taste=palette([0,0x2c0b10],[.19,0x9d5e5b],[.34,0xe3b4a9],[.68,0xf3ccbe],[1,0xe7ae9b]);
   b.sweep([[0,.026,.026,.025,.016],[0,.007,-.034,.045,.023],[.002,-.003,-.074,.047,.022],
     [.009,-.019,-.108,.037,.02],[.014,-.056,-.135,.031,.017],
     [.01,-.102,-.148,.026,.014],[-.009,-.139,-.155,.018,.011],
     [-.028,-.164,-.151,.009,.006],[-.031,-.177,-.143,.001,.001]],
-    taste,{sides:34,steps:5,rough:.257,
+    taste,{sides:34,steps:5,rough:.224,
       shape(p,x,y,t) {
         const groove=ridge(x*7)*(1-.86*t), papilla=Math.cos(t*109+4*Math.abs(x));
         p.x*=.86+.032*Math.sin(t*57);
         p.x-=.023*t*t;
         p.y-=y*(.006*groove-.0013*papilla);
         p.z+=y*(.006*groove-.0011*papilla);
-        return (.58+.36*t)*(.94+.11*papilla-.47*groove);
+        return (.69+.39*t)*(.94+.11*papilla-.47*groove);
       },
     });
   b.build();
@@ -357,11 +357,14 @@ export function listener(height) {
   const body = pivot(model, 'Listener chest',0,rest,0);
   const neck = pivot(body, 'Listener neck',0,.035,-.354);
   const head = bone(neck, 'Listener head',0,.042,-.225);
-  const mat = hide();
+  const mat = hide(.3);
   back(body,mat);
   const n = sculpt(neck,mat,'Listener • throat');
-  n.sweep([[0,.04,-.235,.061,.07],[0,.036,-.162,.09,.101],[0,.035,-.06,.121,.133],
-    [0,.028,.058,.154,.142]],skin,{plane:along,sides:16,steps:4,shape:ripple});
+  // Seat the neck inside the back of the skull, behind the throat's
+  // deepest ring (+.043 from the head), not across the open palate.
+  n.sweep([[0,.04,-.166,.061,.07],[0,.036,-.133,.09,.101],[0,.035,-.06,.121,.133],
+    [0,.028,.058,.154,.142]],palette([0,0x1d0b10],[.21,shade],[.42,skin]),
+    {plane:along,sides:16,steps:4,shape:ripple});
   n.build();
   const {jaw, halves, tongue} = mouth(head,mat);
   skull(head,mat,jaw,halves);
@@ -384,9 +387,10 @@ export function listener(height) {
         + shoulder.position.x*body.rotation.z - shoulder.position.z*body.rotation.x;
       const lead = (fore?.26:-.20)+w*sign*.208*moving;
       if (fore && bite>0) {
-        reach(mix(down,.19,bite),mix(lead,.15,bite),.62*bite);
-        shoulder.rotation.z = -.37*s*bite;
-        hand.rotation.y = .75*s*bite;
+        // Reach around the muzzle below the cupped ears, hooks inward.
+        reach(mix(down,.19,bite),mix(lead,.15,bite),.38*bite);
+        shoulder.rotation.z = -.4*s*bite;
+        hand.rotation.y = .94*s*bite;
       } else {
         reach(down-.106*lift,lead,-.35*lift);
         shoulder.rotation.z = 0;
