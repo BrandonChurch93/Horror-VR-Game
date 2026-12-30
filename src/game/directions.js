@@ -1,6 +1,7 @@
 import { makeWalker } from './walk.js';
 import { HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
 import { displayOffsets } from '../core/display-contact.js';
+import { RULES_DT } from '../core/time.js';
 
 // The guard and the camera being watched can be in different rooms.
 // Read only faults that have already sounded, in the same order as the tablet.
@@ -333,8 +334,13 @@ export function makeDirections(nav, sim, body) {
       return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
     }
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];
+    // Measure progress through the door we actually named. On the way
+    // west to Armour, passing the Great Hall shortcut can otherwise
+    // look like backtracking even as the signed door gets closer.
+    const remaining = exit ? sim.dist(exit.door.node, from) + sim.dist(job.node, exit.door.node)
+      : sim.dist(job.node, from);
     return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target,
-      turn, bearing: angle, remaining: sim.dist(job.node, from) };
+      turn, bearing: angle, remaining };
   }
   // The escape has already selected an open hide. Borrow the same safe
   // bends as the repair route without replacing its goal or its signs.
@@ -578,10 +584,11 @@ export function makeTabletWarning(escapeLeg, toCover) {
 export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   const shown = new Set();
   let current = '', until = -1, waited = false, runner = false, escape = null, lastSound = -1;
-  let dock = null;
+  let dock = null, quietAfter = -1;
   // Undefined is an ordinary pursuit. Null is a known escape that
   // should stay quiet, not fall back to advice to reverse course.
   function escapeLeg(b, cue = 'heard') {
+    if (cue === 'quiet' && waited && lastSound < quietAfter && b.pace === 'still') return HOLD_STILL;
     // The hunt can turn into a search while the music is still playing.
     // Keep the tablet off the repair route until it goes quiet.
     if (cue === 'quiet' && current === 'riser') return riserLeg(b, riser);
@@ -622,11 +629,23 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     const chase = sting === 'listener' || (current === 'heard' && hunted && !sting && (!track || track === 'listener'));
     const spill = escape?.thing === 'N14' && !sting && (!track || track === 'listener') &&
       (current === 'heard' || (current === 'riser' && !track && !hunted));
-    const still = b.pace === 'still' && track === 'listener' && !hunted && !sting;
+    // At a doorway the Listener can leave the mix for just one tick.
+    // Don't flash a repair turn at a stationary guard in that gap. A
+    // different hunter, a pursuit or a new action takes over immediately.
+    const still = b.pace === 'still' && !hunted && !sting &&
+      (track === 'listener' || (!track && waited && now < quietAfter));
     if (b.phase !== 'free' || (b.tablet && !chase && !spill && !still) || (b.prompt && !passing) || b.steps < b.saidUntil ||
         mixed) {
       current = ''; waited = false;
       return null;
+    }
+    // The same wait survives a lift or drop of the tablet. Only a real
+    // Listener cue can extend it, never the extra quiet tick itself.
+    if (still && !spill) {
+      if (track) quietAfter = now + 2 * RULES_DT;
+      if (current !== 'listener') current = '';
+      waited = true;
+      return b.tablet ? null : escapeNotice(HOLD_STILL, key);
     }
     if (!track && !hunted && !sting) {
       const resume = waited && b.pace === 'still';
@@ -641,14 +660,6 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
       }
       current = ''; waited = false;
       return resume && !b.tablet ? { resume: true } : null;
-    }
-    // Waiting isn't a second four-second lesson. A stationary guard can
-    // check a camera and lower it without losing the signal. Never tell
-    // them to stop on the noise they made, or during an ordinary chase.
-    if (still && !spill) {
-      if (current !== 'listener') current = '';
-      waited = true;
-      return b.tablet ? null : escapeNotice(HOLD_STILL, key);
     }
     // A sting can precede the music if a sprint carries a long way.
     // Once it heard you, don't keep advising you to stand on that spot.
@@ -703,13 +714,13 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   return listen;
 }
 
-// Keep a close hunter in view. A patrol passing behind a stationary
-// guard mustn't make "Hold still" appear to end early. Check the head
-// every frame so a glance back clears the view between simulation steps.
+// Keep a close hunter in view. Don't lose the turn around the armour
+// or end "Hold still" early just because the hunter is behind you.
+// Check the head every frame so a glance back clears the view immediately.
 export function clearForNotice(b, look, hunters, advice) {
   const carpet = advice?.carpet;
   if (carpet && (Math.cos(look) < -.5 || (b.x <= HALL_RUNNER.east && Math.sin(look) < -.5))) return false;
-  const allowBehind = carpet || (advice?.holdStill && b.pace === 'still');
+  const allowBehind = carpet || advice?.cover === 'H11' || (advice?.holdStill && b.pace === 'still');
   return !hunters.some(c => {
     if (!c.awake) return false;
     const dx = c.x - b.x, dz = c.z - b.z;
@@ -720,15 +731,20 @@ export function clearForNotice(b, look, hunters, advice) {
 
 const DELAYED_ALARM = 'delayed-alarm';
 const FOLLOWING = 'following';
-const SWITCH_STOP = 'switch-stop';
+const CONTROL_STOP = 'control-stop';
 const ringing = (job, now) => job?.fixedAt < 0 && now - job.brokeAt < 8;
-// The trolley stands across the route to the Workshop. Walking past
-// its floor marker is different from crouching or reaching for its bar.
-function passingOnRoute(b) {
-  if (!b.pace || b.pace === 'still' || b.holding >= 0) return false;
+// The Workshop tins, trolley and cleaner's cupboard all reach into
+// the route. Passing a floor marker isn't a request to use it.
+function besideControl(b) {
+  if (b.holding >= 0) return false;
   const f = b.focus;
-  return f?.kind === 'switch' || (!f && b.offer >= 0) ||
-    (f?.kind === 'hide' && f.o?.code === 'H9' && f.open && !b.crouch && !f.engaged);
+  if (f?.kind === 'switch') return true;
+  if (b.crouch) return false;
+  if (!f) return b.offer >= 0;
+  return f.kind === 'hide' && (f.o?.code === 'H8' || f.o?.code === 'H9') && f.open && !f.engaged;
+}
+function passingOnRoute(b) {
+  return b.pace && b.pace !== 'still' && besideControl(b);
 }
 
 // Notice transitions on simulation steps. Remember a missed alarm, not
@@ -776,10 +792,10 @@ export function makeRouteReminder() {
     if (free && route.code && b.pace && b.pace !== 'still') walkingUntil = night.t + .75;
     lastNight = night; room = route.room; code = route.code;
     reading = b.tablet; outside = b.phase === 'free';
-    // A snap can land on a switch with the left stick centred. Keep a
-    // single turn alongside the light control for the end of the stride.
-    if (night.t < walkingUntil && b.pace === 'still' && b.focus?.kind === 'switch' && b.holding < 0 &&
-        night.t < Math.max(until, followUntil, alarmUntil)) return SWITCH_STOP;
+    // Centring the stick to turn can land on a switch, prop or hide.
+    // Keep one turn alongside its control for the end of the stride.
+    if (night.t < walkingUntil && b.pace === 'still' && besideControl(b) &&
+        night.t < Math.max(until, followUntil, alarmUntil)) return CONTROL_STOP;
     if (night.t < alarmUntil) return DELAYED_ALARM;
     if (night.t < until) return true;
     return night.t < followUntil ? FOLLOWING : false;
@@ -795,7 +811,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // Let the guard follow a thrown or sliding load to the landing
   // without the route flashing across it as the grip opens.
   if (b.tablet || (hidden ? session.coverWait : b.phase !== 'free' || b.loadMoving)) return null;
-  if (remind === SWITCH_STOP) return { text: directions.turn + ': ' + directions.next, route: true, keepSwitch: true };
+  if (remind === CONTROL_STOP) return { text: directions.turn + ': ' + directions.next, route: true, keepPrompt: true };
   // Never disable use or grip. Hand the line back when the guard stops.
   const passing = remind && directions.code && passingOnRoute(b);
   // On a detour from a blocked grip, a nearby prop can stay in reach

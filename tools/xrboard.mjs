@@ -378,6 +378,9 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const trolley = view([33.57, 1.22, 7.12], 1.51, -1.06, route, false);
   say(trolley.inside, 'both climate lines survive the crouch at the trolley', JSON.stringify(trolley));
   const offer = 'Left grip: take paint tins', swing = 'Swing and release grip';
+  const junction = view([37.52, 1.62, 8.22], -5*Math.PI/4, 0,
+    'Ahead: Service corridor|' + offer, true);
+  say(junction.inside, 'turn and paint tins fit together at the Workshop bench', JSON.stringify(junction));
   const tins = (eye, pitch, text) => view([38.2, eye, 7.7], -Math.PI/2, pitch, text, true);
   tins(1.62, 0, offer);
   const down = tins(1.05, -1.05, offer), reach = tins(0.93, -0.91, offer), grip = tins(0.93, -0.91, swing);
@@ -394,6 +397,11 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const lights = [atDoor(35.687, 10.256, -50), atDoor(35.8, 10.05, -10), atDoor(35.981, 9.744, -40)];
   say(lights.every(p => p.inside && p.y === normal.y),
     'both eyes keep the trigger name on the turn through the Workshop door', JSON.stringify(lights));
+  const nearHide = (x, name) => view([x, 1.62, 11.4], Math.PI / 2, 0,
+    'Forward left: Armour hall|Right grip: ' + name, false, false, true);
+  const along = [nearHide(33.51, 'squeeze to hide (Trolley under a dust sheet)'),
+    nearHide(11.56, "pull to hide (Cleaner's cupboard)")];
+  say(along.every(p => p.inside), 'the turn and grip fit both eyes when stopping in the Service corridor', JSON.stringify(along));
   const toTap = (x, z, deg, next) => view([x, 1.62, z], THREE.MathUtils.degToRad(deg), 0,
     'Tap in Restrooms|Ahead: ' + next, false, false, true);
   const fromLobby = toTap(34.2, 37.24, 615, 'Restrooms');

@@ -322,16 +322,17 @@ export async function makeGame(o) {
     // while moving past it, never over the grip at the end of the run.
     const passing = warning?.carpet && b.pace !== 'still' && passingCarpetProp(b);
     const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && (!prompt || passing);
-    const clear = phase === 'night' && !saidNow && !tablet.group.visible &&
-      clearForNotice(b, headYaw ?? v.yaw, drawn, teaching ? warning : null);
-    const notice = !clear ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
+    const candidate = phase !== 'night' || saidNow || tablet.group.visible ? null
+      : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
+    const notice = candidate && clearForNotice(b, headYaw ?? v.yaw, drawn, candidate) ? candidate : null;
     // Only replace a passing label if the turn actually made it to the
     // screen. A nearby creature or a raised tablet can veto the reminder.
     // In VR the free hand can still take the prop by its handle. Desktop
     // has a separate line and needs a visible offer for a click to work.
-    const overPickup = renderer.xr.isPresenting && (notice?.cover || notice?.carpet || notice?.route) && b.offer >= 0;
-    const overMarker = (notice && !notice.keepSwitch && b.focus?.kind === 'switch') ||
-      (notice?.route && b.focus?.kind === 'hide' && b.phase === 'free');
+    const overPickup = renderer.xr.isPresenting && !notice?.keepPrompt &&
+      (notice?.cover || notice?.carpet || notice?.route) && b.offer >= 0;
+    const overMarker = notice && !notice.keepPrompt && (b.focus?.kind === 'switch' ||
+      (notice.route && b.focus?.kind === 'hide' && b.phase === 'free'));
     const promptShown = overMarker || overPickup ? '' : prompt;
     // Keep the clock and alarm glass clear. A hand action, hunter warning,
     // repair confirmation or a view through a locker has its own placement.

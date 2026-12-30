@@ -408,8 +408,9 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert.equal(cue(70, warning), '');
   b.tablet = false;
   assert.equal(cue(89.25, warning), holding);
-  assert.match(cue(89.5, [music()]), /Climate alarm in Workshop.*Great Hall/);
-  assert.equal(cue(94.5, [music()]), '');
+  assert.equal(cue(89.5, [music()]), holding);
+  assert.match(cue(89.75, [music()]), /Climate alarm in Workshop.*Great Hall/);
+  assert.equal(cue(94.75, [music()]), '');
   b.pace = 'walk';
   assert.equal(cue(95.75, warning), '');
 
@@ -430,6 +431,27 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert(!clearForNotice(bench, 0, [patrol, { ...patrol, z: 6 }], benchWait));
     assert(!clearForNotice(bench, 0, [patrol], null));
     assert.deepEqual(atBench([music()], bench, 133, vr), { resume: true });
+    // A one-tick break on the way back out cannot send the guard
+    // through the doorway. This also covers lifting or lowering the
+    // tablet inside that break; the next real warning wins immediately.
+    const nearPanel = makeFirstWarning(), tablet = makeTabletWarning(nearPanel.escape);
+    const check = (t, s, raised = false) => {
+      const guard = { ...bench, tablet: raised };
+      const alert = nearPanel(s, guard, t, vr);
+      tablet.hear(s);
+      if (!raised) return alert;
+      assert.equal(alert, null);
+      return tablet.panel(guard, vr ? 'X' : 'Tab');
+    };
+    assert.equal(check(342.5, warning, true).warning, 'Danger · Hold still');
+    assert.equal(check(342.75, [music()]).text, holding);
+    assert.equal(check(343, warning).text, holding);
+    const gap = check(343.25, [music()], true);
+    assert.equal(gap.warning, 'Danger · Hold still');
+    assert(!Number.isFinite(gap.escape.bearing));
+    assert.deepEqual(check(343.5, [music()]), { resume: true });
+    assert.equal(check(344, warning).text, holding);
+    assert.match(check(344.25, chase).text, /heard you/);
     const arch = map.doors.find(d => d.code === 'D16');
     const approach = { ...b, x: 29.25, z: 30.85, yaw: -0.7 };
     const turn = makeFirstWarning(arch);
@@ -750,7 +772,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   b.pace = 'still';
   const door = directions(b, n);
   const both = dispatch({ ...session, night: n }, b, door, 'X', remind(b, n, door));
-  assert(both.keepSwitch && both.route);
+  assert(both.keepPrompt && both.route);
   assert.equal(both.text, door.turn + ': Great Hall');
   n.t += .75;
   assert.equal(step(), '');
@@ -806,12 +828,17 @@ for (const key of ['Tab', 'X', 'A']) {
   assert.equal(at(110, 1).text, turn);
   const tins = { offer: 6, prompt: 'Take paint tins' };
   assert.equal(at(110, 1, tins).text, turn);
-  assert.equal(at(110, 1, { ...tins, pace: 'still' }), null);
-  assert.equal(at(110, 1, { holding: 6, prompt: 'Throw paint tins' }), null);
-  assert.equal(at(110, 1, { loadMoving: true }), null);
-  assert.equal(at(110, 1, { tablet: true }), null);
-  assert.match(at(110.25, 1).text, /^Climate alarm in Workshop/);
-  assert.equal(at(115.25, 1), null);
+  const stopped = { ...tins, pace: 'still' };
+  const shared = at(110.25, 1, stopped);
+  assert(shared.keepPrompt && shared.route);
+  assert.equal(shared.text, turn);
+  assert.equal(at(110.25, 1, { ...stopped, crouch: true }), null);
+  assert.equal(at(110.75, 1, stopped), null);
+  assert.equal(at(111, 1, { holding: 6, prompt: 'Throw paint tins' }), null);
+  assert.equal(at(111, 1, { loadMoving: true }), null);
+  assert.equal(at(111, 1, { tablet: true }), null);
+  assert.match(at(111.25, 1).text, /^Climate alarm in Workshop/);
+  assert.equal(at(116.25, 1), null);
 }
 
 // Sound off, looking at the locker when the alarm rings. The input
