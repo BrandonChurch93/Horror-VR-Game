@@ -425,7 +425,44 @@ function checkDetours() {
   assert.deepEqual(seen, new Set(map.hides.filter(h => h.blocked).map(h => h.code)));
   console.log('Closed cover:', seen.size, 'doors, open alternatives, tablet, expiry, fallback and alarm priority passed.');
 }
+// The turn past the boarded van falls within pickup reach of the bottles.
+// Taking them is still a choice, not the next step to the hiding crate.
+function passBottles(W, key) {
+  const n = { ...boarded, t: 67.5 }, session = { night: n, cfg: rules };
+  const directions = makeDirections(nav, sim, body), b = body.state;
+  const cue = () => dispatch(session, b, directions(b, n), key);
+  body.start();
+  body.words(W);
+  assert(body.put(van.ex, van.ez, van.x, van.z));
+  body.step({ ...blank, use: true }, n);
+  assert.equal(body.hides[b.coverRequest.to].code, 'H1');
+  assert(body.put(10.9, 7.7, 11.9, 7.7));
+  while (b.steps < b.saidUntil) body.step(blank, n);
+  n.t = 71.25;
+  const bottles = body.takeable();
+  assert.equal(body.makers[bottles]?.code, 'N3');
+  assert.equal(b.offer, bottles);
+  assert.equal(b.prompt, W.grab + ': take bottle crate');
+  assert.equal(cue()?.text, 'Cover: Loose crate' + DISPATCH_BREAK + 'Turn left');
+  assert.equal(dispatch(session, { ...b, coverRequest: null }, directions(b, n), key), null);
+  const hazard = dispatch(session, b, { ...directions(b, n), dockAhead: 'N1' }, key);
+  assert.match(hazard.text, /^Pallet jack ahead/);
+  body.step({ ...blank, turn: [Math.PI / 2, 0] }, n);
+  assert.equal(cue()?.text, 'Cover: Loose crate' + DISPATCH_BREAK + 'Straight ahead');
+  assert.equal(b.offer, bottles);
+  body.step({ ...blank, grab: true, want: bottles }, n);
+  assert.equal(b.holding, bottles);
+  assert.match(b.prompt, /to distract$/);
+  assert.equal(cue(), null);
+  body.step({ ...blank, throw: true }, n);
+  assert.equal(b.holding, -1);
+  assert(b.loadMoving);
+  assert.equal(cue(), null);
+}
 checkDetours();
+passBottles(WORDS.keys, 'Tab');
+passBottles(WORDS.headset, 'X');
+passBottles(WORDS['headset, flashlight left'], 'A');
 turnAtExit(WORDS.keys, null);
 assert.equal(coverPrompt(WORDS.keys, null, rail, false, false), 'E: hide in here (Cloakroom rail)');
 assert.equal(coverPrompt(WORDS.keys, null, sentry, false, false), 'E: hide in here (Sentry box)');

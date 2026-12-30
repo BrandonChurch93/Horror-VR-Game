@@ -59,7 +59,8 @@
 - Before the first alarm on the default night, look for the red CLOSED sign on the sheeted scaffold in the Sculpture court. The prompt names the crate by Security. Looking at a closed spot alone should not start turn directions.
 - Squeeze the blocked grip (E on desktop). You stay outside. Let go and turn away. Look for **Cover: Bronze crate** and follow the turns to the green HIDE sign. Grip and pull the loose front toward you. When you leave, the old detour should be gone.
 - If the coat rail is bare or the gallery curtain is missing, use the free trigger instead of squeezing at empty air. At the rail the alternative is through the door to Security. A raised tablet, an alarm or an urgent warning takes priority over the turn.
-- Try the [Loading dock crate](#hide-in-the-loose-crate) on another night. Nailed boards point to the van. If the van is boarded instead, look for the loose crate past the jack. Run `node tools/cover-prompts.mjs` for the prompts, alternatives and fallback when neither spot is available.
+- Try the [Loading dock crate](#hide-in-the-loose-crate) on another night. Nailed boards point to the van. If the van is boarded instead, look for the loose crate past the jack. Passing the bottles, follow “Turn left” then “Straight ahead” to the hiding crate. You can still take the bottles with a grip in VR or click the pickup prompt on desktop.
+- Run `node tools/cover-prompts.mjs` for the prompts, alternatives, pickup and fallback when neither spot is available.
 
 ## Throw the Lobby coin tray
 - Start: leave Security through the Lobby door, turn left and look along the west wall toward the ticket desk. The brass-handled tray on the donation stand should be in reach without blocking the way around the settee to the Great Hall.

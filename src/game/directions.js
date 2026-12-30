@@ -672,7 +672,11 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // Let the brief route reminder through while passing it. Stopping gives
   // the switch its prompt back; the trigger and E work either way.
   const passingSwitch = remind && directions.code && b.focus?.kind === 'switch' && b.pace !== 'still';
-  if (!hidden && b.prompt && !passingSwitch) return null;
+  // On a detour from a blocked grip, a nearby prop can stay in reach
+  // through the entire turn. Keep the requested turn, not an unsolicited
+  // pickup lesson. A held load, actual grip or active alarm still wins.
+  const passingPickup = b.offer >= 0 && b.coverRequest && directions.cover;
+  if (!hidden && b.prompt && !passingSwitch && !passingPickup) return null;
   if (!hidden && (directions.grateAhead || directions.potteryAhead || directions.galleryAhead || directions.storageAhead || directions.dockAhead)) {
     const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';
     const what = directions.grateAhead ? 'Loose grate' :
