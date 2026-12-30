@@ -26,7 +26,16 @@ assert(read(entry('dist')).includes(rev),'Run npm run build on this commit first
 assert.equal(execFileSync('git',['status','--porcelain','-uno','--','src','public','config','data','index.html','vite.config.js'],
   {encoding:'utf8'}).trim(),'', 'Use committed source, not an unrecorded local change');
 // Use the playable game's inputs, not a separate copy of the controls.
-const controls = {name:'private-drag-controls',enforce:'pre',transform(code,id) {
+const preview = {name:'private-play-context',enforce:'pre',transform(code,id) {
+  // The sandbox gives even the game-only tab an opaque origin. A URL on
+  // the host cannot start a worker there, and a module blob can fail too.
+  // Let Vite bundle the same makers into one self-contained classic worker.
+  // Only the constructor changes; inWorker still owns fallback and shutdown.
+  if (id===resolve('src/audio/bank.js')) {
+    const start = "const start = (Worker) => new Worker(new URL('./bank-worker.js', import.meta.url), { type: 'module' });";
+    assert(code.includes(start),'Check the sound bank worker constructor');
+    return {code:code.replace(start, "import BankWorker from './bank-worker.js?worker&inline';\nconst start = () => new BankWorker();"),map:null};
+  }
   // Compile only the owner's drag branch for this host. Unlike the normal
   // production game it must not request, listen for or exit mouse capture.
   if (id!==resolve('src/game/input.js') && id!==resolve('src/game/tune.js')) return null;
@@ -40,10 +49,11 @@ const controls = {name:'private-drag-controls',enforce:'pre',transform(code,id) 
 }};
 // The normal game can remember control preferences in a normal browser. In a
 // private preview those same settings last until the tab is reloaded, only.
-await build({ logLevel:'warn', plugins:[controls], build:{ outDir:out, copyPublicDir:false, emptyOutDir:true },
+await build({ logLevel:'warn', plugins:[preview], worker:{format:'iife'}, build:{ outDir:out, copyPublicDir:false, emptyOutDir:true },
   define:{ __HVG_PLAYTEST_TAB__:'true', 'globalThis.localStorage':'globalThis.__previewPreferences', 'window.localStorage':'globalThis.__previewPreferences' } });
 const entryText = read(entry(out));
 assert(entryText.includes(rev) && entryText.includes('Drag with the left mouse button'));
+assert(!files(out).some(name=>name.startsWith('assets/bank-worker-')),'The private worker must be self-contained');
 for(const f of files(out).filter(name=>/\.(js|html)$/.test(name))){
   assert(!/localStorage|sessionStorage|indexedDB|pointerlock|fullscreen/i.test(read(join(out,f))), 'Unsupported host API: '+f);
 }
