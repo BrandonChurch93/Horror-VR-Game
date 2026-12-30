@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
+import { statueTilt } from '../creatures/statue.js';
 import { DISPATCH_BREAK, FAULT, shiftLog } from '../game/directions.js';
 import { wordsOf } from '../game/input.js';
 import { pauseAlarm, pausedRepair } from '../game/repair-guide.js';
@@ -1254,8 +1255,7 @@ function lastHead(aim, yaw, face, c) {
   const head = new THREE.Matrix4().makeRotationY(yaw + Math.PI)
     .multiply(new THREE.Matrix4().makeRotationX(-0.5 - 0.3))
     .multiply(new THREE.Matrix4().makeRotationZ(Math.sin(t * 40) * 0.06))
-    .multiply(new THREE.Matrix4().makeRotationZ(.36 - .118))
-    .multiply(new THREE.Matrix4().makeRotationX(-.19 + .94))
+    .multiply(new THREE.Matrix4().makeRotationFromEuler(statueTilt(new THREE.Euler(),1)))
     .scale(new THREE.Vector3().setScalar(c.loom?.[0] ?? 1));
   head.setPosition(-sn * c.reach - cs * sx + Math.sin(t * 71) * 0.012,
     sy + Math.sin(t * 53) * 0.012, -cs * c.reach + sn * sx);

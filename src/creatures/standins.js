@@ -249,11 +249,11 @@ export function buildCreatures(map, rules) {
     const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
     // Feather the torch as the faces fill the view. Preserve the darkness
     // of the Statue's flicker and restore full output after every catch.
-    beamScale = 1 - (i === 0 ? .69 : .85) * e;
+    beamScale = 1 - (i === 0 ? .855 : .85) * e;
     spill.position.set(eye[0], eye[1], eye[2]);
     spill.distance = C.spill.reach;
     spill.decay = C.spill.fall;
-    spill.intensity = beam ? C.spill.candela * (1 - (i === 0 ? .39 : .72) * e) : 0;
+    spill.intensity = beam ? C.spill.candela * (1 - (i === 0 ? .65 : .72) * e) : 0;
     const dx = eye[0] - from[0], dz = eye[2] - from[1], d = Math.hypot(dx, dz) || 1;     // from: [x, z] on the map
     r.root.visible = true;
     r.root.rotation.set(0, yawToPlayer, 0);
@@ -350,7 +350,7 @@ export function buildCreatures(map, rules) {
   // rest, and turns on the sleeve's end. Through the lunge the wrist goes in a straight line from where it hangs to where
   // it ends, and the hand turns outward and up, never through pointing at the eyes. The fingers work a little while the
   // creature's own time runs (it holds as still as the rest of it while a light is on it). e: 0 to 1 through the lunge.
-  const REACH = { out: 0.31, down: 0.22, fore: 0.08, apart: 0.3, works: 0.06 };
+  const REACH = { out: 0.318, down: 0.087, fore: 0.076, apart: 0.105, works: 0.06 };
   const DOWN = new THREE.Vector3(0, -1, 0), ALONG = new THREE.Vector3(0, 0, 1);
   const headIn = new THREE.Vector3(), wristAt = new THREE.Vector3(), hangs = new THREE.Vector3(), toFigure = new THREE.Matrix4(), toBody = new THREE.Matrix4();
   const turned = new THREE.Quaternion(), ends = new THREE.Quaternion(), sleeveTurn = new THREE.Quaternion();
