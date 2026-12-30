@@ -241,10 +241,14 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   const line = { code: 'J8', room: 'storage' };
   const step = { ...guard, tablet: false, pace: 'run' };
   assert(!reminder(step, night, line, false, chase.escaping));
-  chase.hear([], '');
-  assert(!chase.escaping && !chase.panel(guard, 'X').escape);
+  // The guard can outrun the theme while the hunter is still searching.
+  // Restore both the repair bearing and the on-foot reminder on that tick.
+  const distant = [music(), { ...live, hiding: false }];
+  chase.hear(distant, '');
+  assert(!chase.escaping && !chase.onFoot(step, () => 'X'));
+  assert.deepEqual(chase.panel(guard, 'X'), { warning: null });
   assert(reminder(step, night, line, false, chase.escaping));
-  for (const end of [[], [music('lamp'), pulse], [...outside, entering],
+  for (const end of [[], distant, [music('lamp'), pulse], [...outside, entering],
     [...outside, { what: 'hunt ends', who: 'lamp' }], [live, music('lamp','listener')]]) {
     const w = warned();
     w.hear([...outside, out], '');

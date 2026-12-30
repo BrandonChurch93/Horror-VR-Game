@@ -30,18 +30,23 @@ export function nightReport(number, session, creatures) {
 
 const SEEN_ENTERING = 'It saw you getting in.\nTurn a corner before you hide.';
 
-// In cover we know the first sighting. In the open we only know what
-// was lit at contact, not what first drew the hunter.
+// In cover and on the way out, we know the first sighting. In an
+// unrelated chase we only know what was lit at contact.
 // Only the observation is history. The controls belong to the next try.
 function lampTip(atCatch, key) {
   const controls = `In play: ${key} for tablet · ${FLASHLIGHT[key]} for beam`;
   if (!atCatch) return `The Lamplighter tracks light.\n${controls}`;
-  const { flashlight, tablet, cover } = atCatch;
+  const { flashlight, tablet, cover, leftCover } = atCatch;
   if (cover === 'entering' || cover === 'sight') return SEEN_ENTERING;
-  if (cover === 'flashlight' || cover === 'tablet' || cover === 'both') {
-    const clue = cover === 'both' ? 'Your flashlight and tablet gave you away.'
-      : `Your ${cover} gave away your hiding spot.`;
-    return `${clue}\nKeep the beam off and the tablet closed.\n${controls}`;
+  const run = key === 'Tab' ? 'Hold Shift as you run around the corner.'
+    : 'Keep the left stick tilted through the turn.';
+  if (leftCover === 'sight') return 'It saw you getting in.\n' + run;
+  const light = cover ?? leftCover;
+  if (light === 'flashlight' || light === 'tablet' || light === 'both') {
+    const clue = light === 'both' ? 'Your flashlight and tablet gave you away.'
+      : `Your ${light} gave away your hiding spot.`;
+    const action = leftCover ? run : 'Keep the beam off and the tablet closed.';
+    return `${clue}\n${action}\n${controls}`;
   }
   if (flashlight && tablet)
     return `Your flashlight and tablet were both lit.\nSwitch off the beam and close the tablet.\n${controls}`;

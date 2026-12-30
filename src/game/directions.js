@@ -614,7 +614,9 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null) {
     // overlap. It doesn't identify a hunter or enable a switch reach.
     hunted = mix.hunted;
     wait = coverCue ?? waitFromMix(mix);
-    if (!hunted || mixed || (track && track !== pursuit) ||
+    // Its search can keep the heart racing long after the Lamplighter's
+    // theme has faded. Give back the turn before the next doorway.
+    if (!hunted || mixed || (track && track !== pursuit) || (fleeing && !track) ||
         sounds.some(s => s.what === 'hunt ends' && s.who === pursuit)) pursuit = null;
     if (sting || pursuit !== 'statue' || (heldRoom && sounds.some(s =>
       (s.what === 'fault starts' && s.job === 'J1') ||

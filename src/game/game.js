@@ -176,7 +176,11 @@ export async function makeGame(o) {
         : M.catchWhile === 'hidden' ? session.night.C[end.who].foundHideBy : null;
       const { flash, tablet } = session.night.P;
       report.atCatch = { flashlight: flash, cover };
-      if (M.caughtBy === 'lamp') report.atCatch.tablet = tablet;
+      if (M.caughtBy === 'lamp') {
+        report.atCatch.tablet = tablet;
+        const giveaway = session.night.C[end.who].ep?.leftCover;
+        if (!cover && giveaway) report.atCatch.leftCover = giveaway;
+      }
     } else if (M.caughtBy === 'listener') {
       // A catch requires fresh hearing. The guard may already have stopped
       // or the Listener may have turned toward a decoy since that sound.

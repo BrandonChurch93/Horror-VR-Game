@@ -384,6 +384,7 @@ function createSim(W) {
     function finishEnter() {
       const idx = P.hideIdx, h = hides[idx]; P.hidden = idx; M.hides++; bs.hideT0 = st.t; bs.clearSince = -1;
       S.foundHideBy = L.foundHideBy = null;
+      if (L.ep) L.ep.leftCover = null;
       let forced = false; for (const c of C) if (c.awake && c.dP <= 20) forced = true; if (forced) M.forcedHides++;
       ev.push({ node: h.node, r: h.noisy ? cfg.noise.hideEntry : cfg.listener.hearSneak, loud: false, byPlayer: true, hide: idx });
       if (S.awake && eu(S.node, h.node) <= (playerLit() ? cfg.statue.seeLit : cfg.statue.seeDark) && los(S.node, h.node)) {
@@ -397,6 +398,10 @@ function createSim(W) {
       log('hide', { hide: h.code, forced });
     }
     function finishExit() {
+      // Report the giveaway even if the guard makes it outside. It is
+      // history, not sight: only this pursuit remembers it, until the
+      // next hide or endEp. Never keep the hiding place marked as known.
+      if (L.ep && L.knowsHide === P.hidden) L.ep.leftCover = L.foundHideBy;
       P.hidden = -1; S.foundHideBy = L.foundHideBy = null;
       log('unhide', {});
     }

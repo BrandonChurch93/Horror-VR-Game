@@ -71,6 +71,39 @@ for (const cause of ['tablet', 'flashlight', 'both', 'sight']) {
   for (let i = 0; i < 40; i++) step();
   assert(!night.done && lamp.knowsHide === -1 && lamp.foundHideBy === null);
 }
+// Leave immediately but stop outside. The hunter can now catch the
+// guard by sight, without either light and without knowing the hide.
+for (const leftCover of ['tablet', 'flashlight', 'both', 'sight']) {
+  const { night, lamp, step } = hide(leftCover === 'sight');
+  step({ flash:leftCover === 'flashlight' || leftCover === 'both', tablet:leftCover !== 'flashlight' });
+  step({ leave:true });
+  for (let i = 0; i < 40 && !night.done; i++) step();
+  assert.equal(night.result.caughtBy, 'lamp');
+  assert(night.P.hidden < 0 && !night.P.flash && !night.P.tablet && lamp.sees);
+  assert.equal(lamp.knowsHide, -1);
+  assert.equal(lamp.foundHideBy, null);
+  assert.equal(lamp.ep.leftCover, leftCover);
+  for (const key of ['X', 'A', 'Tab']) {
+    const [what, how] = retryTip({ ...loss, atCatch:{ leftCover:lamp.ep.leftCover } }, key).split('\n');
+    assert.equal(what, advice(leftCover, key).split('\n')[0]);
+    assert.equal(how, key === 'Tab' ? 'Hold Shift as you run around the corner.'
+      : 'Keep the left stick tilted through the turn.');
+  }
+}
+{
+  const { night, lamp, step } = hide();
+  step({ tablet:true });
+  step({ leave:true });
+  while (night.P.exiting > 0 && !night.done) step();
+  assert.equal(lamp.ep.leftCover, 'tablet');
+  // Let this pursuit run out without entering a new hiding place.
+  const far = { x:nav.x[locker.node], y:nav.y[locker.node] };
+  for (let i = 0; i < 100 && lamp.ep && !night.done; i++) step(far);
+  assert(!night.done && !lamp.ep);
+  step({ x:nav.x[lamp.node], y:nav.y[lamp.node] });
+  assert.equal(night.result.caughtBy, 'lamp');
+  assert(!lamp.ep.leftCover);
+}
 {
   const { night, lamp, step } = hide();
   step({ tablet:true });
@@ -82,7 +115,8 @@ for (const cause of ['tablet', 'flashlight', 'both', 'sight']) {
   while (night.P.entering > 0 && !night.done) step();
   assert.equal(night.P.hidden, locker.i);
   assert.equal(lamp.foundHideBy, null);
+  assert(!lamp.ep?.leftCover);
 }
 assert.match(advice(null), /flashlight and tablet were off/);
 assert.equal(retryTip({ ...loss, win:true, atCatch:{ cover:'tablet' } }), '');
-console.log('PASS: interrupted and seen entry, first light despite later changes, dark cover, exit, re-entry and retry controls');
+console.log('PASS: seen entry, first light, dark cover, catch after exit, end of pursuit, re-entry and retry controls');
