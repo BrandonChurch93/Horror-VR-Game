@@ -275,6 +275,41 @@ const first = {room:'office', code:'J3', next:'Lobby', door:'D21', turn:'Behind 
 assert(check('X', 1, first).noPicture);
 assert.deepEqual([desk.words().room, desk.words().alarm, desk.words().outage], ['Workshop', 'Climate alarm', 'haze']);
 assert.equal(station.lines.at(-1), 'LOBBY');
+// After the bucket rings the guard must stop moving, even when the
+// cameras are down and the Workshop compass normally fills the screen.
+for (const key of ['X', 'A', 'Tab']) {
+  const riser = map.hides.find(h => h.code === 'H10');
+  const p = { ...guard, pace: 'still', x: 57.2, z: 11, yaw: 0, steps: 8853, saidUntil: 0 };
+  const hear = makeFirstWarning(null, null, { ...riser, ez: riser.ey, z: riser.y });
+  const alarm = makeTabletWarning(hear.escape);
+  function read(sounds, time, cam) {
+    assert.equal(hear(sounds, p, time, key !== 'Tab'), null);
+    alarm.hear(sounds);
+    const { warning, escape } = alarm.panel(p, key);
+    return check(key, cam, first, warning, null, escape);
+  }
+  const away = read([pulse, sting('listener'), { what: 'knocked', thing: 'N14', x: 57.2, z: 10.6 }], 147.5, 1);
+  assert.equal(away.guide.next, 'Away from drip');
+  assert.equal(Math.abs(away.guide.angle), Math.PI);
+  p.z = 12.1;
+  const wait = read([pulse, music('listener')], 149, 2);
+  assert(!wait.guide);
+  assert.deepEqual(outage.angles, []);
+  assert.deepEqual(strip.angles, []);
+  assert.deepEqual(outage.lines, ['Hold still  ·  ' + key + ': Lower', 'The cameras see only haze.']);
+  assert.deepEqual(strip.lines.slice(-2), ['Climate alarm (Workshop)', 'Hold still']);
+  assert.deepEqual(pauseTablet(wait, p, alarm), { objective: 'Hold still',
+    action: 'Wait for the music to fade', desktop: 'Wait for the music to fade' });
+  night.F.haze = false;
+  const search = read([music('listener')], 155, 9);
+  assert.deepEqual(search.directions, wait.directions);
+  assert.deepEqual(strip.angles, []);
+  assert(!search.noPicture);
+  night.F.haze = true;
+  const quiet = read([], 169, 9);
+  assert.equal(quiet.guide.next, 'Riser cupboard');
+  assert.equal(read([], 179, 9).guide.next, first.next);
+}
 // Default-night poses, from the Lobby threshold through the trolley to
 // the red curtains. A camera change shouldn't steer us back to the job.
 for (const key of ['X', 'A', 'Tab']) {

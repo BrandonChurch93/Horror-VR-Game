@@ -186,7 +186,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const camera = 'CAM ' + (cam + 1), name = map.cams[cam].name;
     const room = route.here || 'Security office', progress = fixed + ' of ' + total + ' fixed';
     const lines = [clock + '  ' + camera + '  ' + name, ...list];
-    const directions = [warning ?? 'You: ' + room, ...(route.next
+    const hold = !route.next && route.heading;
+    const directions = [warning ?? 'You: ' + room, ...(hold ? [hold, progress] : route.next
       ? [route.turn.toUpperCase(), route.next, progress]
       : [progress, fixed === total ? 'Survive until 6 AM' : 'Fix all by 6 AM'])];
     // The large compass already shows the bearing when cameras are out.
@@ -222,7 +223,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
         pointer(53, 177, 33);
         text(turnText(route.turn) + '  ·  ' + route.next, 104, 178, 52, amber, 636);
         text(list[0], 1005, 178, 44, mint, 245, 'right');
-      } else text(list[0], 18, 178, 53, pale, 988);
+      } else text(hold ? hold + '  ·  ' + list[0] : list[0], 18, 178, 53, pale, 988);
       text(controls[0], 18, 248, 50, mint, 694);
       text(controls[1], 1005, 248, 50, mint, 267, 'right');
     } else if (list.length === 1) {
@@ -231,7 +232,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
       else if (heading !== null) {
         pointer(53, 247, 33);
         text(turnText(route.turn) + '  ·  ' + route.next, 104, 248, 55, pale, 902);
-      } else text('Fix all by 6 AM', 18, 248, 50, pale, 988);
+      } else text(hold || 'Fix all by 6 AM', 18, 248, 50, pale, 988);
     } else {
       // With several alarms the amber one owns the bearing. Keep all
       // three room names visible. The outage card has its own pointer.
@@ -312,7 +313,10 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const first = dead && left.length ? mine(left[0]) : null;
     // During an escape the normal bearing can point back across the
     // pursuit. Borrow the compass, not the repair log or the video feed.
-    const guide = dead && escape ? {
+    // Waiting through the search has no bearing. Neither a default
+    // straight-ahead arrow nor the next repair is a safe direction.
+    const hold = escape && !Number.isFinite(escape.bearing);
+    const guide = hold ? null : dead && escape ? {
       alert: escape.heading, caption: 'Escape  ·  ' + escape.turn, next: escape.next,
       angle: arrowAngle(escape.bearing), lower: key + ': Lower', action: dead[1],
     } : first && outageGuide(route, first, session.roomName(first), key, left[0], stageEnd);
@@ -340,7 +344,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
     // made under it (a bot or a check that runs many steps to a picture). From that picture on the rule counts as before, and a
     // change of camera is drawn at once as before.
     if (dead) {
-      writeOutage(dead, guide, list.length > 1); said.noPicture = dead;
+      const cardLines = hold ? [escape.heading + '  ·  ' + key + ': Lower', dead[1]] : dead;
+      writeOutage(cardLines, guide, list.length > 1); said.noPicture = dead;
       if (guide) said.guide = guide;
       due = false; since = 1e9; lastAt = -1e9; return;
     }

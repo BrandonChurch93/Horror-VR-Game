@@ -378,21 +378,27 @@ export function pausedWarning(view, warning, tabletWarning, body) {
 // Step away from the north wall instead. Describe this in the direction
 // the player is looking, not where they were facing at the clang.
 function clearSpill(b, noise) {
+  const stop = noise.z + 1.45;
+  if (b.z >= stop) return { heading: 'Hold still', action: 'Wait for the music to fade' };
   const cos = Math.cos(b.yaw);
   const step = Math.abs(cos) > .7 ? (cos > 0 ? 'back' : 'forward') : Math.sin(b.yaw) > 0 ? 'left' : 'right';
-  const lines = b.z - noise.z < 1.45 ? ['The Listener heard you', 'Sneak ' + step + ', then stop']
-    : ['Hold still', 'Wait for the music to fade'];
-  return { text: lines.join(DISPATCH_BREAK), hunter: true };
+  return { ...compass(b, b.x, stop), next: 'Away from drip',
+    heading: 'The Listener heard you', action: 'Sneak ' + step + ', then stop' };
 }
 
-function toRiser(b, h, key) {
+function riserLeg(b, h) {
   if (b.x < h.ex - .8 || Math.abs(b.z - h.ez) > 1.4) return null;
-  const dx = h.ex - b.x, dz = (Math.abs(dx) < 1 ? h.z : h.ez) - b.z;
-  const cos = Math.cos(b.yaw), sin = Math.sin(b.yaw);
-  const turn = turnText(turnFor(Math.atan2(dx*cos - dz*sin, -dx*sin - dz*cos)));
-  if (turn === 'Straight ahead') return controlCue('Riser cupboard ahead', key,
-    k => k === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak');
-  return { text: turn + DISPATCH_BREAK + 'Sneak to the Riser cupboard', hunter: true };
+  const aim = compass(b, h.ex, Math.abs(h.ex - b.x) < 1 ? h.z : h.ez);
+  const goal = { ...aim, next: 'Riser cupboard' };
+  if (aim.turn === 'Ahead') return { ...goal, heading: 'Riser cupboard ahead',
+    control: k => k === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak' };
+  return { ...goal, heading: turnText(aim.turn), action: 'Sneak to the Riser cupboard' };
+}
+
+function escapeNotice(leg, key) {
+  if (leg.control) return controlCue(leg.heading, key, leg.control);
+  const lines = leg.after ? [leg.action, leg.after] : [leg.heading, leg.action];
+  return { text: lines.join(DISPATCH_BREAK), hunter: true, toTree: leg.turned };
 }
 
 function trolleyLeg(b, cover) {
@@ -459,7 +465,9 @@ export function makeTabletWarning(escapeLeg, toCover) {
     if (mixed) return;
     if (sting && hunted) pursuit = sting;
     if (hunted && !pursuit && !sting) return;
-    cue = sting ?? track ?? pursuit;
+    // True quiet can release the guard after a search. A confused or
+    // overlapping mix above cannot: it deliberately leaves cue null.
+    cue = sting ?? track ?? pursuit ?? 'quiet';
     if (cue === 'listener' && (sting || pursuit)) cue = 'heard';
   }
   // The player can change lights, pace or input devices between sound
@@ -483,8 +491,8 @@ export function makeTabletWarning(escapeLeg, toCover) {
     return null;
   }
   function panel(b, key) {
-    if (b.tablet && b.phase === 'free' && cue === 'heard' && escapeLeg) {
-      const leg = escapeLeg(b);
+    if (b.tablet && b.phase === 'free' && cue && escapeLeg) {
+      const leg = escapeLeg(b, cue);
       // A look back or an expired escape is not a new instruction to
       // back into the Listener. Only other hunts use the usual retreat.
       if (leg !== undefined) {
@@ -505,7 +513,13 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   let dock = null;
   // Undefined is an ordinary pursuit. Null is a known escape that
   // should stay quiet, not fall back to advice to reverse course.
-  function escapeLeg(b) {
+  function escapeLeg(b, cue = 'heard') {
+    // The hunt can turn into a search while the music is still playing.
+    // Keep the tablet off the repair route until it goes quiet.
+    if (cue === 'quiet' && current === 'riser') return riserLeg(b, riser);
+    if (current === 'heard' && escape?.thing === 'N14' && (cue === 'heard' || cue === 'listener'))
+      return clearSpill(b, escape);
+    if (cue !== 'heard') return undefined;
     if (!dock && !runner && escape?.code !== 'H9') return undefined;
     if (current !== 'heard' || lastSound >= until) return null;
     if (dock || escape?.code === 'H9') {
@@ -534,7 +548,9 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     // A sting is one tick long. Keep its original four-second window
     // while the tablet is up, but never play it again on a later lift.
     const chase = sting === 'listener' || (current === 'heard' && hunted && !sting && (!track || track === 'listener'));
-    if (b.phase !== 'free' || (b.tablet && !chase) || (b.prompt && !passing) || b.steps < b.saidUntil ||
+    const spill = escape?.thing === 'N14' && !sting && (!track || track === 'listener') &&
+      (current === 'heard' || (current === 'riser' && !track && !hunted));
+    if (b.phase !== 'free' || (b.tablet && !chase && !spill) || (b.prompt && !passing) || b.steps < b.saidUntil ||
         mixed) {
       current = ''; waited = false;
       return null;
@@ -547,11 +563,11 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
         current = 'riser'; until = now + 10;
       }
       if (current === 'riser' && now < until) {
-        const hint = toRiser(b, riser, key);
-        if (hint) return hint;
+        const leg = escapeLeg(b, 'quiet');
+        if (leg) return b.tablet ? null : escapeNotice(leg, key);
       }
       current = ''; waited = false;
-      return resume ? { resume: true } : null;
+      return resume && !b.tablet ? { resume: true } : null;
     }
     // A sting can precede the music if a sprint carries a long way.
     // Once it heard you, don't keep advising you to stand on that spot.
@@ -573,8 +589,9 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
         b.z >= HALL_RUNNER.north && b.z < arch.y + 1.5 && Math.cos(b.yaw) > 0.5;
       shown.add(who); current = who; until = now + 4;
     }
+    if ((!b.tablet || escape?.thing === 'N14') && (current === 'listener' || current === 'heard'))
+      waited = b.pace === 'still';
     if (!current || b.tablet) return null;
-    if (current === 'listener' || current === 'heard') waited = b.pace === 'still';
     if (now >= until) return waited ? { waiting: true } : null;
     // After the bottle throw, backing up takes the guard straight
     // toward the Listener. Point to this night's open cover only on
@@ -583,11 +600,8 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
       const leg = escapeLeg(b);
       if (leg !== undefined) {
         if (!leg || b.prompt) return null;
-        if (leg.control) return controlCue(leg.heading, key, leg.control);
-        const lines = leg.after ? [leg.action, leg.after] : [leg.heading, leg.action];
-        return { text: lines.join(DISPATCH_BREAK), hunter: true, toTree: leg.turned };
+        return escapeNotice(leg, key);
       }
-      if (escape?.thing === 'N14') return clearSpill(b, escape);
     }
     if (current === 'lamp') return controlCue('The Lamplighter tracks light', key,
       k => b.torch ? FLASHLIGHT[k] + ': beam off' : 'Tablet down. Flashlight off.');

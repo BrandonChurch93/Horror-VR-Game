@@ -570,6 +570,35 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.equal(west(quiet, { ...approaching, x: 49.7, prompt: 'Pull' }, 170, vr), null);
     assert.equal(west(quiet, approaching, 170.25, vr), null);
     assert.equal(makeFirstWarning(arch, trolley, riser)(rung, { ...spill, tablet: true }, 147, vr), null);
+    for (const cupboard of [riser, null]) {
+      const hear = makeFirstWarning(arch, trolley, cupboard);
+      const alarm = makeTabletWarning(hear.escape, directions.toCover);
+      const raised = (pose, t, sounds) => {
+        const player = { ...pose, tablet: true };
+        assert.equal(hear(sounds, player, t, vr), null);
+        alarm.hear(sounds);
+        return alarm.panel(player, vr ? 'X' : 'Tab');
+      };
+      const start = raised(spill, 147.5, rung);
+      assert.equal(start.warning, 'Sneak back, then stop');
+      assert.equal(start.escape.turn, 'Behind you');
+      const right = raised({ ...spill, yaw: -Math.PI/2 }, 148, pursuit);
+      assert.equal(right.warning, 'Sneak right, then stop');
+      assert.equal(arrowAngle(right.escape.bearing), Math.PI/2);
+      const halt = raised(still, 149, pursuit);
+      assert.equal(halt.warning, 'Wait for the music to fade');
+      assert.equal(halt.escape.heading, 'Hold still');
+      assert(!Number.isFinite(halt.escape.bearing));
+      assert.deepEqual(raised(still, 158, warning), halt);
+      const onward = raised(still, 169, quiet);
+      if (cupboard) {
+        assert.equal(onward.escape.next, 'Riser cupboard');
+        assert.equal(onward.escape.turn, 'Left');
+        assert.equal(raised(approaching, 170, quiet).warning, vr ? 'Half tilt to sneak' : 'Hold Z to sneak');
+        assert.match(hear(quiet, approaching, 170.25, vr).text, /Riser cupboard ahead/);
+        assert.equal(raised(approaching, 179, quiet).warning, null);
+      } else assert.deepEqual(onward, { warning: null });
+    }
     const shut = makeFirstWarning(arch, trolley);
     assert.doesNotMatch(shut(rung, spill, 148, vr).text, /cupboard|trolley/);
     assert.deepEqual(shut(quiet, still, 169, vr), { resume: true });
