@@ -293,6 +293,13 @@
 - With the flashlight off, follow “Cover: Sentry box”. Turn right, sidestep when asked and sprint on “Straight ahead”. Centre the stick at “Walk forward”, walk past the armour and step left when asked. The turn should stay visible with a hunter behind you and clear when you look back at it. The tent is laced shut on this night.
 - At the brass handle, use the free grip to pull about 20 cm toward you. Release once inside and watch through the slit. Use E on desktop. The next alarm is the running tap. If the exit still says “Stay hidden”, give the search time to pass.
 
+## From the sentry box to dawn
+- Start: read “Tap (Restrooms)” on the tablet from inside the sentry box. Expect two repairs and a left turn to the Great Hall. Close the tablet. When you choose to leave, squeeze the inside handle and push away. Look for “Left: Great Hall” as you step out. The exit prompt tells you how to leave, not that the aisle is safe.
+- With the tablet down, follow the turns past the mammoth toward the Lobby. If the Lamplighter warning appears, switch off the beam and stop. When the warning ends, the next turn should come back without another tablet press unless you're being chased. If the Listener hears the sprint, try the [Armour hall escape](#escape-the-listener-in-armour-hall).
+- Run past the CLOSED coat rail. Expect “Ahead: Restrooms”, not a detour to the Security locker. On a separate approach, stop and face the rail for its own message. If coats are present, reaching for the grip still lets you hide. On a sprint, the turn can stay up with a hunter behind you. Look back at the hunter and the words should disappear.
+- Slow down inside the Restrooms. Follow “Tap handle” to the counter, then the last step or sidestep until you see “Crouch at the tap”. Click the right stick. Grip the handle with the free hand and turn clockwise. Hold through the countdown until the water stops and TAP reads OFF. On desktop, stand still and hold E.
+- Release the handle and turn off the flashlight. Turn back left toward “Cover: Middle stall”. Walk on “Straight ahead” until the brass pull takes over. Pull toward you and release inside. The tablet should read “3 of 3 fixed”. Stay alive to 6 AM. Check that the chain drops, the report records a win and a fresh trigger starts Night 2 in Security.
+
 ## Dodge or throw the bottles
 - Start: turn left onto the red carpet from the Lobby arch. The brass drinks trolley stands on the left with the bottle carrier on the top shelf. The open strip of carpet runs to its right.
 - Pass on the right: the bottles stay upright. Cut close at a walk or sprint: the trolley rolls back, glass falls across the carpet and there is one crash. Keep running to the hollow tree.

@@ -1,4 +1,4 @@
-# Horror VR Game · Status 642 · Dec 30, 2026 MT
+# Horror VR Game · Status 643 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
-- MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) now serves `47a301b`. In the [Workshop to sentry box route](../FLOWS.md#from-the-workshop-to-the-sentry-box), “Hold still” no longer drops out for a single quiet tick. A turn stays visible as you pass the tins, trolley and cleaner’s cupboard. Stop to use one. Looking back at a nearby hunter clears the route from your view.
+- MEASURED: the private game serves `bae1f29`. On the [route from the sentry box to dawn](../FLOWS.md#from-the-sentry-box-to-dawn), running past the empty coat rail keeps “Ahead: Restrooms” instead of sending the guard back to Security. Stop or grip to use available cover. A hunter behind a runner no longer hides the turn. Looking back clears the words. The route returns after the Lamplighter warning if the guard stops with the flashlight and tablet off and isn't being chased.
+- MEASURED: in muted Quest 3 emulation on a managed Tesla T4, the Listener caught the guard at 12:36 AM. X retried Night 1 (1912) in Security at midnight with no repairs. The guard hid in the hollow tree at 12:38, fixed the climate panel at 1:16 and the keypad at 3:30, then hid in the sentry box at 3:36. The controller test chose the final stick movements from the displayed directions in simulation and replayed them in the packaged browser game, not from the previous sprint.
+- MEASURED: the guard read the tap alarm at 4:23 AM, waited an extra 40 seconds of play, pushed out and saw “Left: Great Hall” at 4:44. The turn at the mammoth came at 4:47 and the rail at 4:51. The guard crouched at 4:54, turned off the tap at 4:55 and confirmed all three repairs inside the middle stall at 4:59. At 6 AM the doors opened. The report counted three repairs and three hides. Night 2 (1913) started in Security with no jobs. A separate immediate sprint in simulation ended in a Listener catch in the Lobby. The win does not prove that a new player knows when to go.
+- MEASURED: all 29 captures matched their sizes and hashes. All 118 sampled prompt views fit their respective eyes. Pictures 2105–2108 are attached in the build chat. Directions passed 96,828 location pairs, both faces of 23 doors, 34 entrances and 12 routes from Security. The cover checks passed with both hands and both snap settings. All 97 VR board checks passed.
+- MEASURED: the hosted Quest-style frame and separate tab both reached the title. The separate tab opened without an opener or referrer and reached zero volume before clock-in. The local package matched all 136 game payloads. The desktop client reached Security on Enter after the title had settled. This was not a physical Quest session.
+
+### Earlier playable checks
+
+- MEASURED: in `47a301b` on the [Workshop to sentry box route](../FLOWS.md#from-the-workshop-to-the-sentry-box), “Hold still” no longer drops out for a single quiet tick. A turn stays visible as you pass the tins, trolley and cleaner’s cupboard. Stop to use one. Looking back at a nearby hunter clears the route from your view.
 - MEASURED: in muted Quest 3 emulation on a managed Tesla T4, `47a301b` ran from midnight in Security to 6 AM (seed 1912). At 2:51 AM, “Hold still” stayed visible when the guard lowered the tablet. At 2:57, “Behind you: Service corridor” appeared above the green panel. The controller script followed the displayed turns past the tins and cupboard, held 1, 5, 9 and Enter with the left index finger, got green at 3:30 and pulled the sentry box open. The guard was inside by 3:36. Pictures 2101–2104 are attached in the build chat.
 - MEASURED: the last sprint still used recorded stick inputs. The tap was off at 4:33 and the guard was in the middle stall at 4:36. The 6 AM report counted three repairs, three hides and a win. Night 2 (seed 1913) started in Security. This was a fresh start, not a retry or a physical headset test. All 22 stereo files matched their sizes and hashes. The prompts fit in all 82 sampled eye views.
 - MEASURED: in the first run on `43f08f0`, text crossed the green climate panel and the Workshop exit sign. In `47a301b` the turn sits above the panel. The pickup and turn share a lower position below the exit sign until you look down or grip. All 97 VR board checks passed, including both signs in both eyes. Directions passed 96,828 location pairs and both sides of 23 doors. All 136 local preview payloads matched the game commit.
 - MEASURED: the hosted Quest-style frame reached the title and offered “Open game in new tab”. The standard desktop check timed out after the title. A separate local Enter check started Night 1 in Security at 12:01 AM with no reported errors. UNKNOWN: the hosted separate-tab title and mute check was interrupted on this version.
-
-### Earlier playable checks
 
 - MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) on `e7a629c`, the [walk from the hollow tree to Reset](../FLOWS.md#from-the-hollow-tree-to-reset) now keeps the next turn visible as you get closer by a walkable route. Pass the trolley or paint tins to keep following the turn. Stop or reach for the trolley to hide. Reset now names the hand to move to the dial. The countdown and its unit stay together. Pictures 2097–2100 are attached in the build chat.
 - MEASURED: before the fix, “Hold still” went blank at step 7390 while the Listener warning was still active. In the muted Workshop check on a managed Tesla T4, the stationary guard saw “Hold still” at all 59 samples with the warning active, including step 7390. At the same pose after 15 seconds of play, the next sample showed “Bear right: Climate panel” without another tablet press. Looking back at a close hunter clears the words to keep it visible.
@@ -399,7 +405,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: take the last alarm from inside the sentry box. Follow the displayed directions and warnings through the Great Hall and Lobby to the running tap, not the saved sprint. Turn off the tap, find the middle stall by its prompts and reach the 6 AM report. Fix any place where the player loses the turn or cannot reach the handle.
+Next: leave the sentry box as soon as the tap alarm is read, without the scripted 40-second wait. Follow the first danger cue with the tablet down. Make the warning or escape clear enough to act on before the Listener reaches the guard, then get back to the tap and dawn. Keep the risk of a catch for a noisy or late escape.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
