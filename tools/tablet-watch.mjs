@@ -12,11 +12,11 @@ const paper = [];
 globalThis.document = { createElement(tag) {
   assert.equal(tag, 'canvas');
   const ink = {
-    lines: [], lit: [],
-    fillRect(x, y) { if (!x && !y) { this.lines = []; this.lit = []; } },
+    lines: [], lit: [], angles: [],
+    fillRect(x, y) { if (!x && !y) { this.lines = []; this.lit = []; this.angles = []; } },
     fillText(s) { this.lines.push(s); },
     strokeText(s) { this.lit.push(Number(s)); },
-    save() {}, restore() {}, scale() {}, rotate() {}, translate() {}, strokeRect() {},
+    save() {}, restore() {}, scale() {}, rotate(angle) { this.angles.push(angle); }, translate() {}, strokeRect() {},
     beginPath() {}, arc() {}, stroke() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {},
   };
   paper.push(ink);
@@ -237,6 +237,37 @@ night.jobs = [];
 session.clock = '12:00 AM';
 check('X', 1);
 assert.deepEqual(desk.words(), {clock: '12:00 AM', code: null, room: null, alarm: null, key: 'X', fixed: 0, total: 3, outage: null, next: null, door: null});
+// The live video has no outage card or alarm to carry a pointer.
+// Draw the escape on the strip, keep both camera controls, and use
+// the same objective on pause even if there are no outstanding jobs.
+for (const key of ['X', 'A', 'Tab']) {
+  const van = map.hides.find(h => h.code === 'H2');
+  const p = { ...guard, x: 8.95, z: 8.05, pace: 'run' };
+  const hear = makeFirstWarning();
+  const alarm = makeTabletWarning(hear.escape, (_p, code) => {
+    assert.equal(code, 'H2');
+    return { bearing: Math.PI / 2, turn: 'Right' };
+  });
+  const chase = [pulse, sting('listener')];
+  assert.equal(hear(chase, p, 55.5, key !== 'Tab', van), null);
+  alarm.hear(chase);
+  for (const cam of [1, 9]) {
+    const { warning, escape } = alarm.panel(p, key);
+    const feed = check(key, cam, {}, warning, null, escape);
+    assert(!feed.noPicture && !feed.guide && !feed.jobs.length);
+    assert.deepEqual(strip.angles, [Math.PI / 2]);
+    assert.deepEqual(strip.lines.slice(5), ['Turn right  ·  Delivery van', 'No alarms', ...feed.controls]);
+    assert.equal(feed.controls[1], key + ': Lower');
+    assert.deepEqual(pauseTablet(feed, p, alarm), { objective: 'The Listener heard you',
+      action: 'Sprint to the van', desktop: 'Sprint to the van' });
+  }
+  hear([pulse], p, 59.5, key !== 'Tab', van);
+  alarm.hear([pulse]);
+  assert.deepEqual(alarm.panel(p, key), { warning: null });
+  const plain = check(key, 9);
+  assert.deepEqual(strip.angles, []);
+  assert.equal(pauseTablet(plain, p, alarm), null);
+}
 night.jobs = [{code: 'J3', fixedAt: -1}];
 night.F.haze = true;
 session.clock = '12:25 AM';
@@ -251,7 +282,7 @@ for (const key of ['X', 'A', 'Tab']) {
   const player = { ...guard, pace: 'run', x: 29.547, z: 30.491, yaw: -.698, steps: 4081, saidUntil: 0 };
   const hall = { room: 'hall', code: 'J3', next: 'Service corridor', door: 'D5', turn: 'Right', bearing: 2.176 };
   const chase = [pulse, sting('listener')], pursuit = [pulse, music('listener')];
-  const hear = makeFirstWarning(arch), alarm = makeTabletWarning(hear.carpet);
+  const hear = makeFirstWarning(arch), alarm = makeTabletWarning(hear.escape);
   function read(sounds, time, cam) {
     assert.equal(hear(sounds, player, time, key !== 'Tab'), null);
     alarm.hear(sounds);
@@ -297,12 +328,12 @@ for (const key of ['X', 'A', 'Tab']) {
   assert.equal(resume.guide.next, hall.next);
   assert.match(resume.guide.action, /Reset|hold E/);
   assert(!resume.warning && !resume.guide.alert);
-  const closed = makeFirstWarning(), ordinary = makeTabletWarning(closed.carpet);
+  const closed = makeFirstWarning(), ordinary = makeTabletWarning(closed.escape);
   Object.assign(player, { x: 29.547, z: 30.491, yaw: -.698 });
   closed(chase, player, 68, key !== 'Tab');
   ordinary.hear(chase);
   assert.equal(ordinary.read(player, key), key === 'Tab' ? 'Listener: release Shift' : 'Listener: center stick');
-  const fresh = makeFirstWarning(arch), mixed = makeTabletWarning(fresh.carpet);
+  const fresh = makeFirstWarning(arch), mixed = makeTabletWarning(fresh.escape);
   for (const [t, mix] of [[68, chase], [68.25, [pulse, music('listener', 'lamp')]], [68.5, pursuit]]) {
     fresh(mix, player, t, true);
     mixed.hear(mix);

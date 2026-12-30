@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { WORDS } from '../src/game/input.js';
@@ -329,6 +329,27 @@ assert.equal(route().bearing, undefined);
   assert.equal(directions({ ...body, x: 58.5, z: 23.2 }, after('J7')).cover.code, 'H18');
 }
 
+// Follow the actual escape compass, not the direct line through the
+// pallet jack on nights when the van is boarded. Borrowing the arrow
+// must not move the normal repair goal.
+for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
+    ['H2', 8.95, 8.05, Math.PI / 2], ['H9', 27.13, 11.27, -Math.PI / 2]]) {
+  const h = floor.hides.find(h => h.code === code);
+  const b = { ...body, x, z, yaw, pace: 'run', tablet: true };
+  const start = { ...b }, shift = { jobs: [{ code: 'J3', fixedAt: -1 }] };
+  const original = directions(start, shift);
+  for (let i = 0; Math.hypot(b.x - h.ex, b.z - h.ez) > .45; i++) {
+    assert(i < 50, code + ' never reached entrance');
+    const { bearing } = directions.toCover(b, code);
+    const angle = arrowAngle(bearing) - yaw;
+    const tx = b.x + .2 * Math.sin(angle), tz = b.z - .2 * Math.cos(angle);
+    assert(floor.walkable(b.x, b.z, tx, tz), code + ' crosses an obstacle');
+    clearOfNoise(tx, tz);
+    b.x = tx; b.z = tz;
+  }
+  assert.deepEqual(directions(start, shift), original);
+}
+
 // The guard can learn a warning from the mix without seeing through
 // walls. Stand still, let it pass and pick up the route in the same room.
 {
@@ -436,10 +457,10 @@ assert.equal(route().bearing, undefined);
     const withTree = makeFirstWarning(arch);
     assert.equal(withTree(first, { ...approach, tablet: true }, 50, vr), null);
     assert.match(withTree(pursuit, along, 51, vr).text, /red curtains/);
-    assert.equal(withTree.carpet(along).action, pause(tree).action);
+    assert.equal(withTree.escape(along).action, pause(tree).action);
     assert.equal(withTree(pursuit, { ...along, tablet: true }, 53.75, vr), null);
     assert.equal(withTree(pursuit, along, 54, vr), null);
-    assert.equal(withTree.carpet(along), null);
+    assert.equal(withTree.escape(along), null);
     for (const [sounds, block] of [
       [[music('lamp', 'listener'), hunted], {}], [[music()], {}],
       [pursuit, { phase: 'hidden' }], [pursuit, { prompt: 'Grip to hide' }],
@@ -472,6 +493,54 @@ assert.equal(route().bearing, undefined);
     other([music()], stack, 45, vr);
     assert.match(other(crash, stack, 55.25, vr).text, /Run right to the trolley/);
     assert.equal(other(pursuit, { ...east, tablet: true }, 56, vr), null);
+    for (const key of vr ? ['X', 'A'] : ['Tab']) {
+      const heard = makeFirstWarning(arch, trolley);
+      const alarm = makeTabletWarning(heard.escape, directions.toCover);
+      function during(pose, t, audio, cover) {
+        const p = { ...pose, tablet: true };
+        assert.equal(heard(audio, p, t, vr, cover), null);
+        alarm.hear(audio);
+        return alarm.panel(p, key);
+      }
+      assert.equal(during(stack, 55.25, crash).warning, 'Run right to the trolley');
+      const sprint = during(east, 56, pursuit);
+      assert.equal(sprint.warning, 'Run to the striped trolley');
+      assert.equal(sprint.escape.next, 'Striped trolley');
+      assert.equal(sprint.escape.turn, 'Ahead');
+      assert.equal(alarm.read(east, key), null);
+      const near = { ...east, x: 30.13 };
+      const slow = during(near, 56.5, pursuit);
+      assert.equal(slow.warning, vr ? 'Center stick, then half tilt' : 'Release Shift and hold Z');
+      assert.equal(alarm.read({ ...near, tablet: true }, 'Tab'), 'Release Shift and hold Z');
+      assert.match(heard(pursuit, near, 57, vr).text, /Sneak up to the trolley/);
+      assert.equal(during(near, 59.25, pursuit).warning, null);
+      for (const cover of [van, loose]) {
+        const dock = makeFirstWarning(), tablet = makeTabletWarning(dock.escape, directions.toCover);
+        const p = { ...lane, tablet: true, x: 8.95 };
+        dock(chase, p, 60, vr, cover);
+        tablet.hear(chase);
+        const { warning, escape } = tablet.panel(p, key);
+        assert.equal(warning, cover === van ? 'Sprint to the van' : 'Loose crate by Storage');
+        assert.equal(escape.next, cover === van ? 'Delivery van' : 'Loose crate');
+        assert.equal(escape.bearing, directions.toCover(p, cover.code).bearing);
+        if (cover === van) assert.equal(tablet.read({ ...grip, tablet: true }, key), 'Hide between the wheels');
+        else {
+          const pastJack = { ...p, x: 10.9, z: 4.35, yaw: 0 };
+          dock(pursuit, pastJack, 61.5, vr, loose, false);
+          tablet.hear(pursuit);
+          assert.equal(tablet.panel(pastJack, key).escape.next, 'Loose crate');
+          assert.equal(tablet.panel(pastJack, key).escape.turn, 'Ahead');
+          assert.match(dock(pursuit, { ...pastJack, tablet: false }, 61.75, vr, loose, false).text, /Loose crate/);
+          const outside = makeFirstWarning();
+          outside(chase, pastJack, 60, vr, loose, false);
+          assert.equal(outside.escape(pastJack), undefined);
+        }
+        assert.equal(tablet.read({ ...p, prompt: 'Grip' }, key), null);
+        assert.equal(tablet.read({ ...p, phase: 'hidden' }, key), null);
+        tablet.hear([hunted, music('listener', 'lamp')]);
+        assert.equal(tablet.read(p, key), null);
+      }
+    }
     const riser = floor.hides.find(h => h.code === 'H10');
     const spill = { ...stack, x: 57.2, z: 11 };
     const clang = { what: 'knocked', thing: 'N14', kind: 'clang', x: 57.2, z: 10.6 };

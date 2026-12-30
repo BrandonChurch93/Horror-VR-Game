@@ -218,7 +218,11 @@ export function buildTablet({ map, rules, renderer, camera }) {
     g.fillStyle = active ? '#24190c' : '#0a1b15'; g.fillRect(0, 136, stripW, 152);
     g.fillStyle = active ? amber : '#537662'; g.fillRect(0, 136, stripW, 4);
     if (!active) {
-      text(list[0], 18, 178, 53, pale, 988);
+      if (heading !== null) {
+        pointer(53, 177, 33);
+        text(turnText(route.turn) + '  ·  ' + route.next, 104, 178, 52, amber, 636);
+        text(list[0], 1005, 178, 44, mint, 245, 'right');
+      } else text(list[0], 18, 178, 53, pale, 988);
       text(controls[0], 18, 248, 50, mint, 694);
       text(controls[1], 1005, 248, 50, mint, 267, 'right');
     } else if (list.length === 1) {
@@ -306,7 +310,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     if (!escape && left.length > 1 && route.code === left[0].code) list[0] = 'Route: ' + list[0];
     const dead = outage === 'offline' ? ['No picture.', 'The camera server is down.'] : outage === 'haze' ? ['No picture.', 'The cameras see only haze.'] : null;
     const first = dead && left.length ? mine(left[0]) : null;
-    // During the arch escape the normal bearing points back across the
+    // During an escape the normal bearing can point back across the
     // pursuit. Borrow the compass, not the repair log or the video feed.
     const guide = dead && escape ? {
       alert: escape.heading, caption: 'Escape  ·  ' + escape.turn, next: escape.next,
@@ -316,7 +320,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
     if (!left.length) {
       // The suggestion follows the camera selector, never a scheduled
       // alarm, the retry log or a creature. The guard can ignore it.
-      list.push(fixed === total ? 'All fixed. Survive until 6 AM.' : 'No alarms. Scan for movement.');
+      const quiet = fixed === total ? 'All fixed. Survive until 6 AM.' : 'No alarms. Scan for movement.';
+      list.push(escape ? (fixed === total ? 'All fixed' : 'No alarms') : quiet);
       const next = map.cams[(cam + 1) % N].name;
       controls.push(key === 'Tab' ? '1–' + N + ': Switch cameras' : (key === 'X' ? 'Y' : 'B') + ': Next · ' + next, key + ': Lower');
     }
@@ -324,6 +329,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     said = { clock, camera: cam + 1, cameras: N, name: c.name, sheet, lines: strip.lines, directions: strip.directions, controls, fixed, total, here: route.here, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
     if (warning) said.warning = warning;
+    if (escape) said.escapeHeading = escape.heading;
     blank.visible = !!dead; screen.visible = !dead;
     // R527: no picture is drawn while the card is up, and the last one drawn is from before it. So the count to the next picture
     // does not stand still under the card but is put where it is with the tablet down: the first step the card is gone asks for

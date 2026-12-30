@@ -131,10 +131,11 @@ export async function makeGame(o) {
     };
     const listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser, backToBox, tabletKey);
     warning = null;
-    tabletWarning = makeTabletWarning(listen.carpet);
+    tabletWarning = makeTabletWarning(listen.escape, directions.toCover);
     session.onStep((s, t, ses) => {
-      const inLane = route.room === 'dock' && body.state.z >= van.piece.y1;
-      warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting, inLane ? dockCover : null);
+      const inDock = route.room === 'dock';
+      warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting,
+        inDock ? dockCover : null, body.state.z >= van.piece.y1);
       tabletWarning.hear(s);
       for (const fn of soundListeners) fn(s, t, ses);
     });

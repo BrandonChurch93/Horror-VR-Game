@@ -40,6 +40,13 @@ function turnFor(bearing) {
   return 'Behind you';
 }
 
+function compass(b, x, z) {
+  const dx = x - b.x, dz = z - b.z;
+  const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
+  const bearing = Math.atan2(dx*cos - dz*sin, -dx*sin - dz*cos);
+  return { bearing, turn: turnFor(bearing) };
+}
+
 const TURN = { 'Behind you': 'Turn around', Left: 'Turn left', Right: 'Turn right', Ahead: 'Straight ahead' };
 export const turnText = turn => TURN[turn] ?? turn;
 const SHORT_COVER = {
@@ -239,7 +246,7 @@ export function makeDirections(nav, sim, body) {
   }
 
   let lastNode, lastJob, exit, aim, lastX, lastZ;
-  return (b, night, snapDegrees = 0) => {
+  function directions(b, night, snapDegrees = 0) {
     // A locker itself isn't walkable. Give the first turn out of cover.
     const hide = body.hides[b.hidden];
     const x = hide?.ex ?? b.x, z = hide?.ez ?? b.z;
@@ -319,7 +326,15 @@ export function makeDirections(nav, sim, body) {
     }
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];
     return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target, turn, bearing: angle };
+  }
+  // The escape has already selected an open hide. Borrow the same safe
+  // bends as the repair route without replacing its goal or its signs.
+  directions.toCover = (b, code) => {
+    const h = entrances.find(e => e.code === code);
+    const point = h && approach(b.x, b.z, h);
+    return point && compass(b, point[0], point[1]);
   };
+  return directions;
 }
 
 // Desktop uses one line. A headset can break at this same boundary without
@@ -350,7 +365,7 @@ function controlCue(heading, key, action) {
 export function pausedWarning(view, warning, tabletWarning, body) {
   if (view.tablet) {
     const action = view.tabletWords?.warning;
-    const objective = view.tabletWords?.guide?.alert ?? '';
+    const objective = view.tabletWords?.escapeHeading ?? view.tabletWords?.guide?.alert ?? '';
     return action ? { objective, action, desktop: tabletWarning.read(body, 'Tab') ?? action } : null;
   }
   if (!view.hunterCue || !view.said) return null;
@@ -380,22 +395,28 @@ function toRiser(b, h, key) {
   return { text: turn + DISPATCH_BREAK + 'Sneak to the Riser cupboard', hunter: true };
 }
 
-function toTrolley(b, cover, key) {
+function trolleyLeg(b, cover) {
   const remaining = cover.ex - b.x;
   if (remaining < 0 || Math.abs(b.z - cover.ez) > 1.4) return null;
   const forward = -Math.sin(b.yaw);
-  let lines;
+  const goal = { cover: cover.code, next: 'Striped trolley' };
   if (remaining <= 3) {
-    return controlCue('Sneak up to the trolley', key,
-      k => k === 'Tab' ? 'Release Shift and hold Z' : 'Center stick, then half tilt');
-  } else if (forward > .7) {
-    lines = ['Run to the striped trolley', 'Sneak the last few steps'];
-  } else {
-    const turn = forward < -.7 ? 'Turn back for the trolley'
-      : Math.cos(b.yaw) > 0 ? 'Run right to the trolley' : 'Run left to the trolley';
-    lines = ['The Listener heard you', turn];
+    return { ...goal, heading: 'Sneak up to the trolley',
+      control: k => k === 'Tab' ? 'Release Shift and hold Z' : 'Center stick, then half tilt' };
   }
-  return { text: lines.join(DISPATCH_BREAK), hunter: true };
+  const heading = 'The Listener heard you';
+  // The view has room for a preview of the next move. The tablet's
+  // one warning line must name the action to take *now*.
+  if (forward > .7) return { ...goal, heading, action: 'Run to the striped trolley', after: 'Sneak the last few steps' };
+  const action = forward < -.7 ? 'Turn back for the trolley'
+    : Math.cos(b.yaw) > 0 ? 'Run right to the trolley' : 'Run left to the trolley';
+  return { ...goal, heading, action };
+}
+
+function dockLeg(b, cover) {
+  const action = cover.code === 'H1' ? 'Loose crate by Storage'
+    : Math.abs(b.x - cover.ex) < 1.7 ? 'Hide between the wheels' : 'Sprint to the van';
+  return { cover: cover.code, next: SHORT_COVER[cover.code], heading: 'The Listener heard you', action };
 }
 
 function warningMix(sounds) {
@@ -418,11 +439,8 @@ function carpetLeg(arch, b) {
   const turned = b.x <= east || (b.z <= south && sin > .8);
   if (turned && sin < .5) return null; // looking back at the chase
   const entry = b.z >= arch.y ? arch.x - arch.w / 2 + .55 : east;
-  const dx = (turned ? west : entry) - b.x;
-  const dz = (north + south) / 2 - b.z;
-  const bearing = Math.atan2(dx*cos - dz*sin, -dx*sin - dz*cos);
   return {
-    turned, bearing, turn: turnFor(bearing),
+    turned, ...compass(b, turned ? west : entry, (north + south) / 2),
     next: turned ? 'Red curtains' : 'Red carpet',
     heading: turned ? 'Follow the red carpet' : 'The Listener heard you',
     action: turned ? 'Hide behind the red curtains' : 'Run left onto the red carpet',
@@ -432,7 +450,7 @@ function carpetLeg(arch, b) {
 // The tablet echoes the guard's audio, not the camera's room or the
 // location of a hunter. A chase sting can precede the music. Remember
 // who made it only while the heartbeat agrees and the mix stays clear.
-export function makeTabletWarning(carpet) {
+export function makeTabletWarning(escapeLeg, toCover) {
   let pursuit = null, cue = null;
   function hear(sounds) {
     const { track, sting, hunted, mixed } = warningMix(sounds);
@@ -465,11 +483,16 @@ export function makeTabletWarning(carpet) {
     return null;
   }
   function panel(b, key) {
-    if (b.tablet && b.phase === 'free' && cue === 'heard' && carpet) {
-      const leg = carpet(b);
+    if (b.tablet && b.phase === 'free' && cue === 'heard' && escapeLeg) {
+      const leg = escapeLeg(b);
       // A look back or an expired escape is not a new instruction to
       // back into the Listener. Only other hunts use the usual retreat.
-      if (leg !== undefined) return { warning: leg?.action ?? null, escape: leg };
+      if (leg !== undefined) {
+        const aim = leg?.cover ? toCover(b, leg.cover) : leg;
+        if (!aim) return { warning: null };
+        return { warning: leg.control?.(key) ?? leg.action,
+          escape: { heading: leg.heading, next: leg.next, turn: aim.turn, bearing: aim.bearing } };
+      }
     }
     return { warning: ordinary(b, key) };
   }
@@ -479,10 +502,26 @@ export function makeTabletWarning(carpet) {
 export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   const shown = new Set();
   let current = '', until = -1, waited = false, runner = false, escape = null, lastSound = -1;
-  function listen(sounds, b, now, headset, dockCover = null) {
+  let dock = null;
+  // Undefined is an ordinary pursuit. Null is a known escape that
+  // should stay quiet, not fall back to advice to reverse course.
+  function escapeLeg(b) {
+    if (!dock && !runner && escape?.code !== 'H9') return undefined;
+    if (current !== 'heard' || lastSound >= until) return null;
+    if (dock || escape?.code === 'H9') {
+      if (b.prompt) return null;
+      return dock ? dockLeg(b, dock) : trolleyLeg(b, escape);
+    }
+    return carpetLeg(arch, b);
+  }
+  function listen(sounds, b, now, headset, dockCover = null, inLane = true) {
     lastSound = now;
     const { track, sting, hunted, mixed } = warningMix(sounds);
     if (mixed || sting || !hunted) runner = false;
+    // Only start a dock escape in the bottle lane. The H1 entrance is
+    // beyond the jack, outside the lane but still in the Loading dock.
+    const toCrate = dock?.code === 'H1' && current === 'heard' && hunted && !mixed && !sting;
+    dock = inLane || toCrate ? dockCover : null;
     const key = tabletKey ?? (() => headset ? 'X' : 'Tab');
     // Don't give contradictory advice when the music overlaps, interrupt
     // the player's hands, or tell a hiding guard to go back outside.
@@ -540,16 +579,15 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     // After the bottle throw, backing up takes the guard straight
     // toward the Listener. Point to this night's open cover only on
     // the actual chase, not when the glass merely draws its attention.
-    if (current === 'heard' && dockCover) {
-      const turn = dockCover.code === 'H1' ? 'Loose crate by Storage'
-        : Math.abs(b.x - dockCover.ex) < 1.7 ? 'Hide between the wheels' : 'Sprint to the van';
-      return { text: 'The Listener heard you' + DISPATCH_BREAK + turn, hunter: true };
-    }
-    if (escape?.thing === 'N14') return clearSpill(b, escape);
-    if (escape) return toTrolley(b, escape, key);
-    if (runner) {
-      const leg = !b.prompt && carpetLeg(arch, b);
-      return leg ? { text: leg.heading + DISPATCH_BREAK + leg.action, hunter: true, toTree: leg.turned } : null;
+    if (current === 'heard') {
+      const leg = escapeLeg(b);
+      if (leg !== undefined) {
+        if (!leg || b.prompt) return null;
+        if (leg.control) return controlCue(leg.heading, key, leg.control);
+        const lines = leg.after ? [leg.action, leg.after] : [leg.heading, leg.action];
+        return { text: lines.join(DISPATCH_BREAK), hunter: true, toTree: leg.turned };
+      }
+      if (escape?.thing === 'N14') return clearSpill(b, escape);
     }
     if (current === 'lamp') return controlCue('The Lamplighter tracks light', key,
       k => b.torch ? FLASHLIGHT[k] + ': beam off' : 'Tablet down. Flashlight off.');
@@ -563,10 +601,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   }
   // Share the original chase window. Opening the tablet, changing
   // cameras or pausing must never start a second four-second hint.
-  listen.carpet = b => {
-    if (!runner) return undefined;
-    return current === 'heard' && lastSound < until ? carpetLeg(arch, b) : null;
-  };
+  listen.escape = escapeLeg;
   return listen;
 }
 
