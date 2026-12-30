@@ -1,7 +1,9 @@
 // The desk, wall and tablet share a log. Check the view and feeds in a browser.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry } from 'three';
+import { register } from 'node:module';
+import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Vector3 } from 'three';
+import { XR } from '../src/xr/numbers.js';
 import { buildTablet } from '../src/game/tablet.js';
 import { buildShiftDesk } from '../src/game/shift-desk.js';
 import { makeFirstWarning, makeTabletWarning, pausedWarning } from '../src/game/directions.js';
@@ -540,3 +542,47 @@ night.F = {};
 check('A', 2, first);
 assert.equal(station.lines.at(-1), 'CAMERAS + ALARMS');
 console.log('TABLET + DESK + WALL PASS: nine feeds, both VR hands and keyboard, both exits, recorder, outage, haze, hunter warnings, mixed cues, all fixed, retry and idle texture.');
+
+// Run the real holder with the same tablet, including its strip and camera row.
+// As in dock-throw-replay, load the model manifests the way Vite does.
+register('data:text/javascript,' + encodeURIComponent('export async function load(u,c,next){return next(u,u.endsWith(".json")?{...c,importAttributes:{type:"json"}}:c)}'));
+const { makeHands } = await import('../src/xr/hands.js');
+const rig = new Group(), body = { state: { holding: -1, phase: 'free' }, makers: [] };
+const hands = makeHands({ rig, game: { tablet, body, live: rules } });
+const slab = tablet.group.children[0], { width, height } = slab.geometry.parameters;
+function place(grip, q = new Quaternion(), turn = [0, 0, 0, 1]) {
+  const wish = { hands: { left: { grip, turn } }, curl: { left: { index: 0, rest: 0 } } };
+  hands.frame(wish, true, { x: 0, y: 0, z: 0, q });
+  assert.deepEqual(hands.state.hand, grip);
+  const inv = q.clone().invert();
+  for (const x of [-width / 2, width / 2]) for (const y of [-height / 2, height / 2]) {
+    const p = slab.localToWorld(new Vector3(x, y, 0)).applyQuaternion(inv);
+    assert(p.z < 0 && Math.max(Math.abs(p.x) + XR.tablet.eyes / 2, Math.abs(p.y)) / -p.z <= Math.tan(XR.tablet.inside * Math.PI / 180));
+  }
+  return tablet.group.getWorldPosition(new Vector3()).applyQuaternion(inv);
+}
+const light = XR.hands.light;
+for (const side of [-1, 1]) {
+  XR.hands.light = side < 0 ? 'right' : 'left';
+  // A relaxed hand during a downward glance in the corridor. The top edge
+  // should be below the search, not just below the horizon.
+  const down = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.45);
+  const grip = new Vector3(side * 0.104, -0.264, -0.336).applyQuaternion(down).toArray();
+  const carry = place(grip, down);
+  assert(carry.x * side > width / 2);
+  for (const x of [-width / 2, width / 2]) {
+    const top = slab.localToWorld(new Vector3(x, height / 2, 0)).applyQuaternion(down.clone().invert());
+    assert(top.y / -top.z < -0.22);
+  }
+  for (const turn of [[0, 0, 0, 1], [0, 0, Math.sin(0.44), Math.cos(0.44)]]) {
+    const held = [side * 0.05, -0.276, -0.37];
+    assert(place(held, undefined, turn).distanceTo(new Vector3(...held).add(new Vector3(0, XR.tablet.up, 0))) < 1e-5);
+    assert.equal(hands.state.tabletDrawnIn, 0);
+  }
+  body.state.phase = 'hidden';
+  assert(place(grip, down).y > 0); // clear the inside handle
+  body.state.phase = 'free';
+  assert(place(grip, down).distanceTo(carry) < 1e-5);
+}
+XR.hands.light = light;
+console.log('TABLET CARRY PASS: both sides, clear sightline, raised and rolled grip, cover and return.');

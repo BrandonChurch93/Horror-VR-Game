@@ -405,8 +405,14 @@ export const XR = {
                        // a lap that is 9 places a lap, twice round, 50 s. How the cuts feel is UNKNOWN: nobody on the build has a headset
     glide: false,      // ?xrprobeglide=1: the walk as the screen walks it, the view moving by itself throughout. Not for a person in a headset
   },
-  tablet: {            // the game's tablet in the left hand (hands.js)
-    up: 0.16,          // m: the middle of the tablet above the left grip, so that the hand does not cover it
+  tablet: {            // the game's tablet in the non-flashlight hand (hands.js)
+    up: 0.16,          // m: centre above the grip when raised to read
+    carry: {           // m in head space: keep a relaxed hand's screen below the path ahead
+      side: 0.19, drop: 0.27, depth: 0.57,
+      low: 0.11, lifted: 0.01,    // blend out as the over-grip centre approaches eye level
+      close: 0.275, extended: 0.36, // or the player reaches forward
+      level: 0.28,                // fraction of the tilt back toward the viewing plane
+    },
     inside: 38,        // degrees: every corner of the tablet is kept within this of straight ahead, across and up and down, for
                        // both eyes. The emulated headset's eye sees 45 each way; what a Quest 3's eye sees is UNKNOWN here
     eyes: 0.075,       // m: the eyes are taken to be this far apart for that (the wide end, so that it holds for anyone)

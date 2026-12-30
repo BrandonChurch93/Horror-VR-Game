@@ -25,11 +25,9 @@ import { loadHands } from '../world/hands.js';
 //                The stand-in lights a little when it is (a glove does not: the ruling of mail 353), and the left controller buzzes once, shortly, at the picture it comes
 //                within reach (`buzz` in numbers.js; the row "Buzz in the left hand when it reaches a thing" of the tuning board switches
 //                the buzz off). A controller that cannot buzz is asked nothing and nothing fails.
-//   the tablet   is the game's own tablet (src/game/tablet.js), held on the left hand instead of before the eyes.
-//                It stands over the hand and faces the head, upright, however the hand is turned. It cannot be half
-//                out of view: where the hand is too low, too far to the side or behind, the tablet is drawn in toward
-//                the middle of the view, only as far as it takes for the whole of it to be seen by both eyes
-//                (`tablet` in numbers.js). With the hand held up in front, as with a phone, it is over the hand.
+//   the tablet   is the game's own tablet (src/game/tablet.js). Carry it low on the side opposite the flashlight.
+//                Lift the hand or reach forward to read it above the grip. The face stays upright however the wrist
+//                turns. Draw in the corners only as far as needed for both eyes (`tablet` in numbers.js).
 //   a thing held is the game's own block ('held thing' in game.things.group). The game is told where the left hand is at
 //                every step and stands it on the hand; here it hangs from the hand (its top at the hand, as a crate is
 //                carried), and is put there again at every picture, so that it does not lag behind a hand that moves between two steps
@@ -79,19 +77,20 @@ export function makeHands({ rig, game }) {
   grip.position.set(0, -0.075, 0.05);
   const rightHand = makeHand(-1, [0.03, -0.085, 0.075], skin());
   right.add(head, grip, rightHand.group);
-  // Where the game's tablet is held: a place of its own in the headset's floor space, put over the left hand and
-  // turned to the head once a picture (frame, below). The game hangs its tablet 0.26 m in front of whatever holds it and
-  // 0.02 m low, facing back at it; `holder` is stood that far behind the tablet's place, on the line from the head.
+  // The tablet has its own holder in floor space. Undo the offsets of the raised tablet in game/tablet.js so its
+  // centre stays at the intended position as the holder turns.
   const holder = new THREE.Group(), AWAY = 0.26, LOW = 0.02;
   holder.name = 'xr tablet holder';
   rig.add(holder);
   const _c = new THREE.Vector3(), _h = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _m = new THREE.Matrix4();
+  const tabletUp = new THREE.Vector3();
   const _q = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _o = new THREE.Vector3(), _k = new THREE.Vector3(), _p = new THREE.Vector3();
   const slabSize = game.tablet.group.children[0]?.geometry?.parameters ?? { width: 0.26, height: 0.2 };   // the game's tablet, m
   // Stand the holder so that the tablet's middle is at `c` (floor space), facing the head at `_h`. Answers how far out the
   // worst corner is for either eye: the tangent of its angle from straight ahead, across or up and down.
-  function standAt(c) {
-    holder.quaternion.setFromRotationMatrix(_m.lookAt(_h, c, _up));              // its back to the head, its top up: no roll
+  function standAt(c, carry) {
+    holder.quaternion.setFromRotationMatrix(_m.lookAt(_h, c, tabletUp));
+    if (carry) holder.quaternion.slerp(_q, carry * XR.tablet.carry.level);
     holder.position.set(0, LOW, AWAY).applyQuaternion(holder.quaternion).add(c);
     let worst = 0;
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
@@ -412,24 +411,38 @@ export function makeHands({ rig, game }) {
     if (want === holder && head) {
       const T = XR.tablet, most = Math.tan((T.inside * Math.PI) / 180);
       _h.set(head.x, head.y, head.z); _q.copy(head.q); _qi.copy(_q).invert();
-      // where it would be over the hand, as the head sees it (x right, y up, -z ahead), and no nearer than `near` in front
+      // Where it would be over the grip in head space (x right, y up, -z ahead).
       _o.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).sub(_h).applyQuaternion(_qi);
+      // A low, close hand used to push the whole slab into the centre of both
+      // eyes. Carry it below the sightline on that hand's side instead. Lift
+      // OR extend to read at full size. Only poses drive this, never danger.
+      const C = T.carry, { smoothstep, lerp } = THREE.MathUtils;
+      const carry = inCover ? 0 : smoothstep(-_o.y, C.lifted, C.low) * (1 - smoothstep(-_o.z, C.close, C.extended));
+      tabletUp.copy(_up).applyQuaternion(_q).lerp(_up, 1 - carry);
+      if (carry) {
+        const side = XR.hands.light === 'left' ? 1 : -1;
+        _o.x = lerp(_o.x, side * Math.max(C.side, side * _o.x), carry);
+        _o.y = lerp(_o.y, -C.drop, carry);
+        _o.z = lerp(_o.z, -C.depth, carry);
+      }
       if (_o.z > -T.near) _o.z = -T.near;
       // A resting wrist would put the route over the exit handle and its
       // instruction. Raise the minimum in cover, not the hand or grab point.
       // The guard can still lift or move it sideways as usual.
       if (inCover) _o.y = Math.max(_o.y, LOW);
       const at = (k) => _c.set(_o.x * k, _o.y * k, _o.z).applyQuaternion(_q).add(_h);
-      s.tabletDrawnIn = inCover ? _p.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).distanceTo(at(1)) : 0;
-      if (standAt(at(1)) > most) {
+      const fit = (k) => standAt(at(k), carry);
+      let adjusted = inCover || carry > 0;
+      if (fit(1) > most) {
         // drawn in toward the middle of the view: the furthest out at which the whole of it is still seen
         let lo = 0, hi = 1;
-        for (let n = 0; n < 12; n++) { const k = (lo + hi) / 2; if (standAt(at(k)) > most) hi = k; else lo = k; }
-        standAt(at(lo));
-        s.tabletDrawnIn = _p.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).distanceTo(_c);      // m from its place over the hand
+        for (let n = 0; n < 12; n++) { const k = (lo + hi) / 2; if (fit(k) > most) hi = k; else lo = k; }
+        fit(lo);
+        adjusted = true;
       }
       // and its lower edge is not under the floor a resting hand has (drawn in toward a view that looks down it could be)
-      if (s.floor !== null && _c.y < s.floor + slabSize.height / 2) { _c.y = s.floor + slabSize.height / 2; standAt(_c); }
+      if (s.floor !== null && _c.y < s.floor + slabSize.height / 2) { _c.y = s.floor + slabSize.height / 2; standAt(_c, carry); }
+      s.tabletDrawnIn = adjusted ? _p.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).distanceTo(_c) : 0;
     }
     // a thing held: the game shows its block beside the body; in a headset it is in the left hand
     // (R575, a TRIAL) While the left grip has no place of its own (no left hand, or gripLost: `grip` is then the ray's) the
