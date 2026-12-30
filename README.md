@@ -79,7 +79,7 @@ What protects you from one creature can give you away to another. The night repo
 
 Listen for each creature's warning music. The first time you hear it on its own, a brief hint can appear. “Listener: stop” means it's on patrol. Stand still and let it pass. When the music fades, the directions come back. That isn't an all-clear.
 
-In cover, look below the opening. “Wait for the music to fade” means you can still hear danger. The tablet says “Stay hidden” instead of pointing you back into the search. You can still check alarms and change cameras, but the glow can give you away. The exit control stays available if you need to leave early. Your own heartbeat won't keep the warning up. Look again before following the arrow back out.
+In cover, look below the opening. “Wait for the music to fade” means you can still hear danger. Raise the tablet and the warning moves there, in place of the repair arrow. You can change cameras and read alarms, but the Lamplighter can see the glow. Lower the tablet to see the warning by the exit again. You can leave early. Your own heartbeat won't keep the warning up, and a returning arrow doesn't mean the aisle is safe. Look before stepping out.
 
 If the Listener hears you, read the amber line on the tablet. At the Great Hall arch, “Run left onto the red carpet” means keep running. Follow the compass to the red curtains. If the tablet says “Listener: center stick” instead, let the left stick spring back to centre, then tilt it halfway back. Just easing up won't cancel a sprint. On desktop, release Shift and hold Z + S when prompted. Sneak away from your last footstep. Lower the tablet before taking a grip.
 

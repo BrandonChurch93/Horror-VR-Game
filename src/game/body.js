@@ -212,7 +212,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   // none. It is the very thing the pick-up line names, written where the line is made, so the words and the number cannot part.
   function promptFor(night) {
     const f = s.focus; s.offer = -1;
-    if (s.phase === 'hidden') return coverPrompt(W, atEdge, hides[s.hidden], true, s.holding >= 0, night.coverWait);
+    if (s.phase === 'hidden') return coverPrompt(W, atEdge, hides[s.hidden], true, s.holding >= 0, night.coverWait, s.tablet);
     if (s.phase !== 'free') return '';
     if (f?.kind === 'job') {
       // R301: a fault the source's hand fixes itself has the map's own fix words and the seconds left, and names no button

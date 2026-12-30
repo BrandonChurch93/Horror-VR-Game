@@ -501,17 +501,20 @@ function underCover(W, edge, spot, exit) {
   n.coverWait = wait;
   for (const tablet of [false, true, false]) {
     body.step({ ...blank, tablet }, n);
-    assert.equal(b.prompt, wait + DISPATCH_BREAK + 'Exit: ' + exit);
+    assert.equal(b.prompt, (tablet ? '' : wait + DISPATCH_BREAK) + 'Exit: ' + exit);
     assert(!body.human().leave);
   }
   n.coverWait = '';
   body.step(blank, n);
   assert.equal(b.prompt, ordinary);
   n.coverWait = wait;
-  body.step({ ...blank, use: true }, n);
-  assert(body.human().leave);
-  body.step({ ...blank, use: true }, n);
-  assert(!body.human().leave);
+  for (const tablet of [false, true]) {
+    body.step({ ...blank, tablet }, n);
+    body.step({ ...blank, tablet, use: true }, n);
+    assert(body.human().leave);
+    body.step({ ...blank, tablet, use: true }, n);
+    assert(!body.human().leave);
+  }
   body.step(blank, { ...n, P: { ...n.P, exiting: 0.25 } });
   assert.equal(b.prompt, '');
 }
@@ -542,6 +545,7 @@ for (const light of ['left', 'right']) {
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, sentry, hand + ' grip + push');
   assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait + DISPATCH_BREAK + 'Exit: ' + hand + ' trigger + slide ' + hand);
+  assert.equal(coverPrompt(W, edge, tree, true, true, wait, true), 'Exit: ' + hand + ' trigger + slide ' + hand);
   assert.equal(coverPrompt(W, edge, van, true, true, wait), wait + DISPATCH_BREAK + 'Exit: squeeze ' + hand + ' trigger');
   assert.equal(coverPrompt(W, null, van, true, false, wait), wait + DISPATCH_BREAK + 'Exit: ' + W.use);
   assert.equal(coverPrompt(W, edge, rail, false, false), W.grab + ': slide right to hide (Cloakroom rail)');
@@ -572,6 +576,7 @@ for (const light of ['left', 'right']) {
       const button = hand + (full ? ' trigger' : ' grip');
       assert.equal(text(full), 'Release ' + button + '. Squeeze again on the bar.');
       assert.equal(coverPrompt(W, edge, sentry, inside, full, wait), text(full));
+      assert.equal(coverPrompt(W, edge, sentry, inside, full, wait, true), text(full));
       assert(!coverPrompt(W, edge, curtain, inside, full).includes('Release'));
       assert(!coverPrompt(W, edge, sentry, !inside, full).includes('Release'));
     }

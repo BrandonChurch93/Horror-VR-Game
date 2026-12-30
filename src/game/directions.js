@@ -520,7 +520,8 @@ export function makeTabletWarning(escapeLeg, toCover) {
     // search. Keep the log but withhold the bearing, even in haze.
     // A clear Lamplighter cue still tells the guard which light to cut.
     if (b.tablet && b.phase === 'hidden' && wait) {
-      return { warning: ordinary(b, key) ?? wait, escape: { heading: 'Stay hidden' } };
+      const light = ordinary(b, key);
+      return { warning: light ?? wait, escape: { heading: 'Stay hidden', coverAction: light ? 'light' : 'wait' } };
     }
     if (b.tablet && b.phase === 'free' && cue && escapeLeg) {
       const leg = escapeLeg(b, cue);

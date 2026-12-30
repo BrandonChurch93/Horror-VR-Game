@@ -125,9 +125,13 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   const glow = makeTabletWarning();
   glow.hear([music('lamp')]);
   const raised = { ...covered, tablet: true, torch: false };
-  const warning = glow.read(raised, 'X');
-  assert.deepEqual(pausedWarning({ ...hiding, tablet: true, tabletWords: { warning } }, null, glow, raised),
-    { objective: '', action: 'Tablet glow · X to lower', desktop: 'Tablet glow · Tab to lower' });
+  const { warning, escape } = glow.panel(raised, 'X');
+  assert.equal(escape.coverAction, 'light');
+  assert.deepEqual(pausedWarning({ hidden: 1, prompt: 'Exit: left grip + push', tablet: true,
+    tabletWords: { warning, escapeHeading: escape.heading } }, null, glow, raised),
+    { objective: 'Stay hidden', action: 'Tablet glow · X to lower', desktop: 'Tablet glow · Tab to lower' });
+  glow.hear([music('listener', 'lamp')]);
+  assert.deepEqual(glow.panel(raised, 'X'), { warning: wait, escape: { heading: 'Stay hidden', coverAction: 'wait' } });
 }
 for (const key of ['X', 'A', 'Tab']) {
   const alarm = () => dispatch(session, covered, route(), key)?.text;
@@ -564,7 +568,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
         }
         assert.equal(tablet.read({ ...p, prompt: 'Grip' }, key), null);
         assert.deepEqual(tablet.panel({ ...p, phase: 'hidden' }, key), {
-          warning: 'Wait for the music to fade', escape: { heading: 'Stay hidden' },
+          warning: 'Wait for the music to fade', escape: { heading: 'Stay hidden', coverAction: 'wait' },
         });
         tablet.hear([hunted, music('listener', 'lamp')]);
         assert.equal(tablet.read(p, key), null);
@@ -617,6 +621,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
       const halt = raised(still, 149, pursuit);
       assert.equal(halt.warning, 'Wait for the music to fade');
       assert.equal(halt.escape.heading, 'Hold still');
+      assert.equal(halt.escape.coverAction, undefined);
       assert(!Number.isFinite(halt.escape.bearing));
       assert.deepEqual(raised(still, 158, warning), halt);
       const onward = raised(still, 169, quiet);

@@ -20,7 +20,7 @@ Tilt the left stick a little to sneak, all the way to walk or click it while mov
 
 1. Check the tablet for the first alarm. Follow the amber arrow, not the camera view. Lower the tablet to work. Touch buttons with your free index finger and grip handles with that hand. Green means the repair is done.
 2. If the Listener hears you, follow the escape prompt. Hold the flashlight on the Statue to stop it. For the Lamplighter, switch off the light and lower the tablet, even in cover.
-3. At **HIDE**, grip the striped bar. Pull a door, slide a curtain along its arrow or squeeze a bare bar. Release inside. Watch the opening. While you hear the warning, “Stay hidden” replaces the tablet arrow. You can leave early with a fresh grip on the inside bar. Check the room even when the arrow comes back.
+3. At **HIDE**, grip the striped bar. Pull a door, slide a curtain along its arrow or squeeze a bare bar. Release inside and watch the opening. Look for the warning beside the exit or, if you raise the tablet, in place of the repair arrow. Grip the inside bar again to leave. Check the room even when the arrow comes back.
 4. Fix all three faults and stay alive until 6 AM. You don't have to reach the front doors. After a catch, retry with the button in the table or pull a trigger for a different night.
 
 [Setup and all twelve repairs](HOW-TO-PLAY-IN-VR.md) · [One route to dawn (spoilers)](../../README.md#the-default-night)

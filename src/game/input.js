@@ -300,13 +300,16 @@ export function closedCover(h, hides, hideOpen) {
 
 // In VR the grip is already in use when carrying a distraction. Do not
 // ask the guard to let it go in order to try the handle again.
-export function coverPrompt(W, edge, h, inside, full, wait = '') {
+export function coverPrompt(W, edge, h, inside, full, wait = '', tablet = false) {
   const byHand = h && edge?.(h.code);
   const action = byHand && edge.hint?.(h, inside);
   if (action === 'approach') return '';
+  // The raised tablet owns the warning. Keep the neutral exit label on
+  // the grip, including when the tablet is asking for lights out.
+  const exit = (tablet ? '' : wait + DISPATCH_BREAK) + 'Exit: ';
   if (!action) {
     const key = byHand ? AT_EDGE(W, h.kind, inside, full) : W.use;
-    if (inside && wait) return wait + DISPATCH_BREAK + 'Exit: ' + key;
+    if (inside && wait) return exit + key;
     return inside ? key + ': get out' : key + ': hide in here (' + h.name + ')';
   }
   const key = full ? W.use : W.grab;
@@ -314,7 +317,7 @@ export function coverPrompt(W, edge, h, inside, full, wait = '') {
   const move = action === 'take' ? 'squeeze' : action === 'left' || action === 'right' ? 'slide ' + action : action;
   // Keep the exit a control reference, not an order to leave. This is
   // still the handle's own prompt, with its usual clearance in VR.
-  if (inside && wait) return wait + DISPATCH_BREAK + 'Exit: ' +
+  if (inside && wait) return exit +
     (action === 'take' ? 'squeeze ' + key.toLowerCase() : key.toLowerCase() + ' + ' + move);
   return key + ': ' + move + (inside ? ' to get out' : ' to hide (' + h.name + ')');
 }
