@@ -461,11 +461,18 @@ function dockLeg(b, cover) {
   return { cover: cover.code, next: SHORT_COVER[cover.code], heading: 'The Listener heard you', action };
 }
 
-function warningMix(sounds) {
+function warningMix(sounds, statueChasing = false) {
   const tracks = sounds.find(s => s.what === 'music')?.near ?? [];
   const hunted = sounds.some(s => s.what === 'heartbeat' && s.hunted);
   const stings = sounds.filter(s => s.what === 'sting');
   const sting = stings[0]?.who, track = tracks[0]?.who;
+  // The beam won't alert a Listener. A distinct Statue charge over
+  // those two themes still calls for light. Never guess from two
+  // themes alone or tell the guard to light up near a Lamplighter.
+  if (hunted && tracks.length === 2 && tracks.some(t => t.who === 'statue') &&
+      tracks.some(t => t.who === 'listener') &&
+      (stings.length === 1 ? sting === 'statue' : !stings.length && statueChasing))
+    return { track: 'statue', sting, hunted, mixed: false };
   const mixed = tracks.length > 1 || stings.length > 1 || (sting && track && sting !== track);
   return { track, sting, hunted, mixed };
 }
@@ -486,6 +493,12 @@ const atArch = (arch, b) => arch && Math.abs(b.x - arch.x) <= arch.w / 2 &&
 const sprint = key => key === 'Tab' ? 'Hold Shift to run' : 'Run: click tilted left stick';
 const atTree = b => b.tablet && b.focus?.kind === 'hide' && b.focus.open && b.focus.o?.code === 'H15';
 export const passingCarpetProp = b => (b.holding ?? -1) < 0 && (b.focus?.kind === 'switch' || b.offer >= 0);
+const atSwitch = b => (b.holding ?? -1) < 0 && b.focus?.kind === 'switch';
+// Check again at picture time. A switch may have come into reach since
+// the sound tick. A grip, a repair or a held prop still gets the line.
+export const passingWarning = (b, warning) =>
+  (warning.carpet && b.pace !== 'still' && passingCarpetProp(b)) ||
+  ((warning.retreat || warning.holdStill) && atSwitch(b));
 
 function carpetLeg(arch, b) {
   const { west, east, north, south } = HALL_RUNNER;
@@ -515,7 +528,7 @@ function carpetLeg(arch, b) {
 export function makeTabletWarning(escapeLeg, toCover) {
   let pursuit = null, cue = null, wait = '';
   function hear(sounds) {
-    const mix = warningMix(sounds);
+    const mix = warningMix(sounds, pursuit === 'statue');
     const { track, sting, hunted, mixed } = mix;
     wait = waitFromMix(mix);
     if (!hunted || mixed || (track && track !== pursuit)) pursuit = null;
@@ -584,7 +597,12 @@ export function makeTabletWarning(escapeLeg, toCover) {
 export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   const shown = new Set();
   let current = '', until = -1, waited = false, runner = false, escape = null, lastSound = -1;
-  let dock = null, quietAfter = -1;
+  let dock = null, quietAfter = -1, stride = null, statueChasing = false;
+  // A Listener charges the noise, not the place where the guard stops.
+  // Measure from the last walk/run step, never from the hunter. Pacing
+  // on the spot, or centring the stick without moving, isn't a retreat.
+  const clearOfStep = b => stride && (b.pace === 'sneak' || b.pace === 'still') &&
+    Math.hypot(b.x - stride.x, b.z - stride.z) >= 1.5 && !backToBox?.(b);
   // Undefined is an ordinary pursuit. Null is a known escape that
   // should stay quiet, not fall back to advice to reverse course.
   function escapeLeg(b, cue = 'heard') {
@@ -594,6 +612,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     if (cue === 'quiet' && current === 'riser') return riserLeg(b, riser);
     if (current === 'heard' && escape?.thing === 'N14' && (cue === 'heard' || cue === 'listener'))
       return clearSpill(b, escape);
+    if (current === 'heard' && (cue === 'heard' || cue === 'listener') && clearOfStep(b)) return HOLD_STILL;
     if (cue !== 'heard') return undefined;
     if (!dock && !runner && escape?.code !== 'H9') return undefined;
     if (current !== 'heard') return null;
@@ -610,7 +629,8 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   }
   function listen(sounds, b, now, headset, dockCover = null, inLane = true) {
     lastSound = now;
-    const { track, sting, hunted, mixed } = warningMix(sounds);
+    const { track, sting, hunted, mixed } = warningMix(sounds, statueChasing && current === 'statue');
+    statueChasing = hunted && !mixed && (sting ? sting === 'statue' : statueChasing && track === 'statue');
     if (mixed || sting || !hunted) runner = false;
     // Only start a dock escape in the bottle lane. The H1 entrance is
     // beyond the jack, outside the lane but still in the Loading dock.
@@ -634,7 +654,8 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     // different hunter, a pursuit or a new action takes over immediately.
     const still = b.pace === 'still' && !hunted && !sting &&
       (track === 'listener' || (!track && waited && now < quietAfter));
-    if (b.phase !== 'free' || (b.tablet && !chase && !spill && !still) || (b.prompt && !passing) || b.steps < b.saidUntil ||
+    const bySwitch = atSwitch(b) && (still || (chase && !dock && !carpet && !spill && !escape));
+    if (b.phase !== 'free' || (b.tablet && !chase && !spill && !still && !statueChasing) || (b.prompt && !passing && !bySwitch) || b.steps < b.saidUntil ||
         mixed) {
       current = ''; waited = false;
       return null;
@@ -670,28 +691,41 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     let who = sting ?? track;
     if (sting === 'listener' || (current === 'heard' && (!who || who === 'listener'))) who = 'heard';
     else if (hunted && !sting && (who === 'listener' || who !== current)) who = '';
-    // The stack and pail fall only once. Teach each escape even after a
-    // different hunt, but never infer a chase from a noise alone.
+    // Proximity lessons play once. A fresh hunt sting is actionable
+    // every time, even if we escaped an earlier chase on the carpet.
+    // Neither a footstep nor the continuing heartbeat restarts a turn.
     const noise = sting === 'listener' && sounds.find(s => s.what === 'knocked');
     const crash = noise?.thing === 'N13' ? trolley : noise?.thing === 'N14' ? noise : null;
-    if (who !== current || crash || (sting && escape?.thing === 'N14')) {
+    const newChase = sting === 'listener' || sting === 'statue';
+    if (who !== current || newChase) {
       current = ''; waited = false;
-      if (!who || (shown.has(who) && !crash)) return null;
+      if (!who || (shown.has(who) && !newChase)) return null;
       if (who === 'heard') shown.add('listener');
       escape = crash;
       // Only suggest the left turn when actually facing into the Great
       // Hall from the Lobby. Don't send a returning guard the wrong way.
       runner = who === 'heard' && atArch(arch, b);
+      stride = null;
       shown.add(who); current = who; until = now + 4;
+    }
+    if (current === 'heard' && !runner && !dock && !escape) {
+      const step = sounds.find(s => s.what === 'steps' && (s.pace === 'walk' || s.pace === 'run'));
+      if (step) stride = now < until ? step : null;
     }
     if ((!b.tablet || escape?.thing === 'N14') && (current === 'listener' || current === 'heard'))
       waited = b.pace === 'still';
     if (!current || b.tablet) return null;
     // The last leg at the drip is a wait, not a timed turn. Only show
     // it after the player has actually cleared the spill.
-    if (spill && current === 'heard' && clearSpill(b, escape) === HOLD_STILL)
+    if (current === 'heard' && ((spill && clearSpill(b, escape) === HOLD_STILL) || clearOfStep(b)))
       return escapeNotice(HOLD_STILL, key);
     if (now >= until) {
+      // The beam can hold the Statue indefinitely. Give back the
+      // next turn once, rather than leaving the guard rooted in place.
+      if (current === 'statue' && statueChasing && b.torch) {
+        current = '';
+        return { resume: true };
+      }
       if (current === 'lamp') {
         // Retire the lesson even if the guard ran right through it.
         // A much later stop isn't a request to repeat the route.
@@ -712,13 +746,21 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     }
     if (current === 'lamp') return controlCue('The Lamplighter tracks light', key,
       k => b.torch ? FLASHLIGHT[k] + ': beam off' : 'Tablet closed. Beam off.');
+    if (current === 'statue' && statueChasing)
+      return controlCue('Light stops the Statue', key,
+        () => b.torch ? 'Keep it lit. Sneak past.' : 'Hold your beam on it');
     if (current !== 'heard') return { text: FIRST_WARNING[current].join(DISPATCH_BREAK), hunter: true };
     // The sound sets the deadline. Read the live body when the hint is
     // drawn: the guard can slow down or clear a display between sounds.
-    return controlCue('The Listener heard you', key, k => {
-      if (b.pace === 'sneak') return backToBox?.(b) ? 'Sneak to the sentry box' : 'Keep sneaking to cover';
+    const retreat = controlCue('The Listener heard you', key, k => {
+      if (b.pace === 'sneak') {
+        if (backToBox?.(b)) return 'Sneak to the sentry box';
+        return stride ? 'Sneak back, then stop' : 'Keep sneaking to cover';
+      }
       return k === 'Tab' ? 'Release Shift. Hold Z + S' : 'Center stick. Half tilt back';
     });
+    retreat.retreat = true;
+    return retreat;
   }
   // Share the original chase window. Opening the tablet, changing
   // cameras or pausing must never start a second four-second hint.

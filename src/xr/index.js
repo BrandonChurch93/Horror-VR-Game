@@ -652,6 +652,10 @@ export function installXR(o) {
       // A switch alongside a marked door can come into reach while the
       // guard reads the next turn. Keep its hint off the camera and route.
       const switchLine = ownLine && fNow?.kind === 'switch';
+      // The body can face the plate before the working glove can use it.
+      // Keep the plate's anchor and any outage or cooldown message intact.
+      if (switchLine && !hands.state.near && /: light (on|off)$/.test(w.prompt))
+        w.prompt = wordsOf(source).reachSwitch;
       // A turn can be on screen before the hand is in reach. Use the same
       // high position as the grip instruction, but only for the actual cue:
       // a repair count or hunter warning can be showing on the same route.

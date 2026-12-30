@@ -421,6 +421,12 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   // Workshop door. The guard turns 30 degrees and steps diagonally.
   const atDoor = (x, z, deg) => view([x, 1.62, z], THREE.MathUtils.degToRad(deg), 0, 'Left trigger: light on', false, true);
   const lights = [atDoor(35.687, 10.256, -50), atDoor(35.8, 10.05, -10), atDoor(35.981, 9.744, -40)];
+  for (const [layout, hand] of [['headset', 'left'], ['headset, flashlight left', 'right']]) {
+    const text = WORDS[layout].reachSwitch;
+    const plate = view([26.79, 1.62, 36.42], 1.70, -.32, text, false, true);
+    say(text === 'Reach for switch: ' + hand + ' hand' && plate.inside,
+      hand + ' glove named before the Lobby trigger is in reach', JSON.stringify(plate));
+  }
   say(lights.every(p => p.inside && p.y === normal.y),
     'both eyes keep the trigger name on the turn through the Workshop door', JSON.stringify(lights));
   const nearHide = (x, name) => view([x, 1.62, 11.4], Math.PI / 2, 0,

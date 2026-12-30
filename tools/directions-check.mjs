@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning, coverWait, DISPATCH_BREAK } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning, coverWait, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { WORDS } from '../src/game/input.js';
@@ -708,11 +708,55 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.doesNotMatch(fresh([...warning, hunted], b, 68, vr).text, /Stop/);
     assert.equal(fresh(warning, b, 81, vr), null);
     assert.equal(fresh([music()], b, 88, vr), null);
-    assert.equal(fresh(chase, b, 92, vr), null);
+    assert.match(fresh(chase, b, 92, vr).text, retreat);
+    assert.equal(fresh(pursuit, b, 96, vr), null);
+    // Coming back through the Great Hall, don't send the guard on to
+    // the tap just because the first chase already taught this lesson.
+    const doorway = { ...atSwitch, x: 18, z: 21, pace: 'run', tablet: false };
+    const footfall = (x, pace) => ({ what: 'steps', x, z: 21, pace });
+    const again = fresh([...chase, footfall(18, 'run')], doorway, 98, vr);
+    assert.match(again.text, retreat);
+    assert(passingWarning(doorway, again));
+    assert(!passingWarning({ ...doorway, holding: 1 }, again));
+    const slow = { ...doorway, pace: 'sneak', x: 17 };
+    assert.equal(pause(fresh(pursuit, slow, 98.5, vr)).action, 'Sneak back, then stop');
+    // Another loud step moves the stop point. A sneak doesn't.
+    fresh([...pursuit, footfall(17, 'walk')], { ...slow, pace: 'walk' }, 99, vr);
+    assert.notEqual(fresh(pursuit, { ...slow, x: 16 }, 99.5, vr).text, holding);
+    const clear = { ...slow, x: 15.5 };
+    const holdPoint = fresh([...pursuit, footfall(15.5, 'sneak')], clear, 100, vr);
+    assert.equal(holdPoint.text, holding);
+    assert(passingWarning(clear, holdPoint));
+    assert.equal(pause(holdPoint).action, 'Hold still');
+    const watch = makeTabletWarning(fresh.escape, directions.toCover);
+    const reading = { ...clear, pace: 'still', tablet: true };
+    assert.equal(fresh(pursuit, reading, 100.25, vr), null);
+    watch.hear(chase);
+    assert.deepEqual(watch.panel(reading, vr ? 'X' : 'Tab'),
+      { warning: 'Danger · Hold still', escape: { heading: 'Danger' } });
+    const staying = { ...reading, tablet: false };
+    assert.equal(fresh(warning, staying, 103, vr).text, holding);
+    assert.deepEqual(fresh([music()], { ...staying, prompt: '' }, 104, vr), { resume: true });
     const freeze = fresh([music('statue')], b, 120, vr);
     assert.deepEqual(pause(freeze), { objective: 'Light stops the Statue',
       action: 'Hold your beam on it', desktop: 'Hold your beam on it' });
     const light = { ...b, torch: true };
+    const both = [music('listener', 'statue'), hunted], charge = { what: 'sting', who: 'statue' };
+    const mixed = [...both, charge];
+    assert.equal(fresh(both, b, 124, vr), null);
+    assert.equal(pause(fresh(mixed, { ...b, torch: false }, 125, vr)).action, 'Hold your beam on it');
+    assert.equal(pause(fresh(both, light, 125.25, vr)).action, 'Keep it lit. Sneak past.');
+    assert.deepEqual(fresh(both, light, 129, vr), { resume: true });
+    assert.equal(fresh(both, light, 129.25, vr), null);
+    for (const sounds of [mixed, both]) {
+      watch.hear(sounds);
+      assert.equal(watch.read(reading, 'X'), 'Statue: use beam or switch');
+    }
+    for (const conflict of [[music('lamp', 'statue'), hunted, charge], [...mixed, chase.at(-1)], both]) {
+      assert.equal(fresh(conflict, b, 130, vr), null);
+      watch.hear(conflict);
+      assert.equal(watch.read(reading, 'X'), null);
+    }
     const lamp = fresh([music('lamp')], light, 135, vr);
     assert.match(lamp.text, vr ? /Right trigger: beam off/ : /F: beam off/);
     assert.equal(pause(lamp).desktop, 'F: beam off');

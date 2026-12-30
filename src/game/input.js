@@ -110,6 +110,7 @@ function headsetWords(uses, light, tablet, board) {
   return {
     tabletKey: tablet,
     use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, finger: `${uses} index finger`, start: 'Pull a trigger to start the night',
+    reachSwitch: `Reach for switch: ${hand} hand`,
     swing: 'Swing and release grip',
     retry: `${tablet}: retry this night`, next: 'Either trigger: new night', settings: `${board}: settings`,
     guide({ mode, smooth, snap }) {
