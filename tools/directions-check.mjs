@@ -785,6 +785,18 @@ for (const z of [10.7, 11.5, 12.3]) {
 const riser = floor.hides.find(h => h.code === 'H10');
 follow(jobs[0], riser.ex, riser.ez, riser.name, rules.player.run * 4 * BODY_DT, clearOfNoise);
 
+// From the Riser cupboard the Staff room is the next door, not the job.
+// Follow the same rounded arrow the guard gets after the search ends.
+night.jobs = [{ code: 'J3', fixedAt: -1 }];
+const insideRiser = { ...body, phase: 'hidden', hidden: riser.i, tablet: true };
+const fromRiser = directions(insideRiser, night);
+assert.deepEqual([fromRiser.room, fromRiser.door, fromRiser.next], ['corridor', 'D4', 'Staff room']);
+for (const key of ['X', 'A', 'Tab']) {
+  const g = outageGuide(fromRiser, jobs[2], 'Workshop', key);
+  assert.deepEqual([g.next, g.goal], ['Staff room', 'Climate alarm in Workshop']);
+}
+follow(jobs[2], riser.ex, riser.ez, riser.name, rules.player.run * 4 * BODY_DT, clearOfNoise);
+
 // Enter from the Workshop, Plant or Service corridor. The direct line
 // to the phone from the south cuts across the back of the loose chair.
 night.jobs = [{ code: 'J2', fixedAt: -1 }];
