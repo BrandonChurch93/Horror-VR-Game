@@ -128,6 +128,8 @@ Once inside, release the grip and watch the opening. “Danger · Stay hidden”
 
 In quiet cover, an alarm briefly names the fault and room alongside the instruction for getting out. Use X to check the tablet, or A if your flashlight is on the left. Close it before moving. The [default night](../../README.md#the-default-night) shows one way to follow these alarms from the Security office to dawn.
 
+After the last repair, leave the tablet closed. Look for the time and “Survive until 6 AM” by the inside grip. At narrow openings, “5:57 / 6 AM” means it's 5:57 and dawn is at 6. A warning takes priority, even with sound off. The clock doesn't mean a hunter has left. You can stay in cover through dawn.
+
 Your gloves follow the controllers. Pull the trigger to curl the index finger and squeeze the grip to close the others. Your free hand can buzz when you reach something you can use or pick up. The flashlight hand can buzz when you stop a charging Statue, once per hit. If your controllers don't vibrate, use the words on the tablet.
 
 ## Your settings

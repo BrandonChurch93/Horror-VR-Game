@@ -226,7 +226,7 @@ function draw(board, lines, { back }) {
 
 // R687. Keep the same prompt texture and the full instruction. Compensate
 // for the flatter plane in the canvas, not by stretching the letters.
-function drawSill(board, text, aspect) {
+function drawSill(board, { text, ink }, aspect) {
   const { canvas, g } = board, width = canvas.width, height = width / aspect;
   g.clearRect(0, 0, width, canvas.height);
   g.save();
@@ -243,7 +243,7 @@ function drawSill(board, text, aspect) {
     if (fits || px === 8) break;
   }
   const y = (height + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-  g.lineJoin = 'round'; g.strokeStyle = 'rgba(0, 0, 0, 0.85)'; g.fillStyle = '#e9e5d8';
+  g.lineJoin = 'round'; g.strokeStyle = 'rgba(0, 0, 0, 0.85)'; g.fillStyle = ink ?? '#e9e5d8';
   g.strokeText(text, width / 2, y); g.fillText(text, width / 2, y);
   g.restore();
   board.tex.needsUpdate = true;
@@ -605,7 +605,7 @@ export function makeWords({ scene, hides = [] }) {
     if (board.key === text) return false;
     board.key = text;
     const n = (key === 'title' || key === 'pause') && lines[0]?.role === 'name' ? drawTitle(board, lines)
-      : strip ? drawSill(board, lines[0].text, strip.aspect) : draw(board, lines, { back });
+      : strip ? drawSill(board, lines[0], strip.aspect) : draw(board, lines, { back });
     board.mesh.visible = n > 0;
     return true;
   }

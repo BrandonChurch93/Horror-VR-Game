@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning, coverWait, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning, coverWait, coverStatus, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { blankIntent, WORDS } from '../src/game/input.js';
@@ -107,6 +107,14 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   const music = (...ids) => ({ what: 'music', near: ids.map(who => ({ who })) });
   const wait = 'Danger · Stay hidden';
   const hiding = { hidden: 1, prompt: wait + DISPATCH_BREAK + 'Exit: left grip + push' };
+  assert.equal(coverStatus(hiding.prompt).compact, 'Wait');
+  assert.equal(coverStatus('Exit: left grip + push'), null);
+  for (const time of ['12:58', '5:15', '5:57']) {
+    const heading = time + ' AM · Survive until 6 AM', exit = 'Exit: right trigger + slide right';
+    const prompt = heading + DISPATCH_BREAK + exit;
+    assert.deepEqual(coverStatus(prompt), { heading, exit, danger: false, compact: time + ' / 6 AM' });
+    assert.equal(pausedWarning({ hidden: 1, prompt }), null);
+  }
   // The creature track includes information for spatial playback. It
   // must not give away a search outside the warning music.
   assert.equal(coverWait([music(), pulse, { what: 'creature', who: 'listener', mode: 'search', far: 1 }]), '');

@@ -407,6 +407,17 @@ export const FLASHLIGHT = { X: 'Right trigger', A: 'Left trigger', Tab: 'F' };
 const danger = action => ({ heading: 'Danger', action, line: 'Danger · ' + action });
 const STAY_HIDDEN = danger('Stay hidden');
 const HOLD_STILL = danger('Hold still');
+export const DAWN_GOAL = 'Survive until 6 AM';
+
+// The grip can share its space with either a warning or the museum clock.
+// Only the warning means "Wait", including on a one-line VR sill.
+export function coverStatus(prompt) {
+  if (!prompt?.includes(DISPATCH_BREAK)) return null;
+  const [heading, exit] = prompt.split(DISPATCH_BREAK);
+  const danger = heading === STAY_HIDDEN.line;
+  const compact = danger ? 'Wait' : heading.replace(' AM · ' + DAWN_GOAL, ' / 6 AM');
+  return { heading, exit, danger, compact };
+}
 
 function pausedDanger({ heading, action }) {
   return { objective: heading, action, desktop: action };
@@ -434,10 +445,7 @@ export function pausedWarning(view, warning, tabletWarning, body) {
   }
   // In cover the warning shares the exit prompt, not the pursuit
   // overlay. Don't send the guard back to an alarm on pause.
-  if (view.hidden === 1 && view.prompt?.includes(DISPATCH_BREAK)) {
-    const [line] = view.prompt.split(DISPATCH_BREAK);
-    if (line === STAY_HIDDEN.line) return pausedDanger(STAY_HIDDEN);
-  }
+  if (view.hidden === 1 && coverStatus(view.prompt)?.danger) return pausedDanger(STAY_HIDDEN);
   // At the last step the grip owns the line, not the chase or the
   // Workshop alarm. Carry the actual hand, direction or retry onto pause.
   if (!view.tablet && !view.said && view.prompt && body?.phase === 'free' && atCurtains(body)) {
@@ -1001,7 +1009,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     const count = fixed.length + ' of ' + cfg.jobs.count + ' fixed';
     const next = directions.code && session.body.jobs.find(j => j.code === directions.code);
     const text = next ? count + '. Next: ' + session.roomName(next) + DISPATCH_BREAK + directions.turn + ': ' + directions.next
-      : fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + 'Survive until 6 AM'
+      : fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + DAWN_GOAL
       : 'Repair complete' + DISPATCH_BREAK + count;
     // Focus clears at green. Let VR keep the confirmation off the same part
     // without trying to infer the finished job from the next route or text.

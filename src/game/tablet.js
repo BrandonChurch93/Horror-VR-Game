@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FAULT, arrowAngle, turnText, shiftLog } from './directions.js';
+import { DAWN_GOAL, FAULT, arrowAngle, turnText, shiftLog } from './directions.js';
 import { repairGuide } from './repair-guide.js';
 
 // The failed camera is not a map of the room on that camera. Give the
@@ -205,7 +205,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const lines = [clock + '  ' + camera + '  ' + name, ...list];
     const directions = [warning ?? 'You: ' + room, ...(hold ? [progress] : route.next
       ? [route.turn.toUpperCase(), route.next, progress]
-      : [progress, fixed === total ? 'Survive until 6 AM' : 'Fix all by 6 AM'])];
+      : [progress, fixed === total ? DAWN_GOAL : 'Fix all by 6 AM'])];
     // The large compass already shows the bearing when cameras are out.
     const heading = !guide && Number.isFinite(route.bearing) ? arrowAngle(route.bearing) : null;
     const key = [...lines, ...directions, ...controls, heading, guide?.action, active, statueHold].join('\n');
@@ -354,7 +354,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
       // Teach the cost of an open screen between alarms, not as a
       // proximity warning. The advice is the same on every camera.
       const busy = warning || escape || cover;
-      if (fixed === total) list.push(busy ? 'All fixed' : 'All fixed. Survive until 6 AM.');
+      if (fixed === total) list.push(busy ? 'All fixed' : 'All fixed. ' + DAWN_GOAL + '.');
       else list.push(busy ? 'No alarms' : 'This glow can reveal your hiding spot.');
     }
     if (!left.length || hold) {

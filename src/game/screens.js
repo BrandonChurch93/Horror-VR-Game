@@ -2,7 +2,7 @@
 // says what the hand can do, the black of a catch, the dark of a hiding spot, and the closing words at dawn.
 // Nothing here is made in capture mode.
 import { WORDS, isKeys } from './input.js';
-import { DISPATCH_BREAK, FAULT, FLASHLIGHT } from './directions.js';
+import { coverStatus, FAULT, FLASHLIGHT } from './directions.js';
 
 // The private loader shows the same briefing while the game starts.
 export const firstShift = {
@@ -403,7 +403,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     pictured() { if (armed || !on || !up()) return; clear = covered() ? 0 : clear + 1; if (clear >= 2) armed = true; },
     get titleUp() { return title.style.display !== 'none'; },
     prompt(text) {
-      if (prompt.textContent !== text) prompt.style.color = text.includes(DISPATCH_BREAK) ? '#ffce80' : '';
+      if (prompt.textContent !== text) prompt.style.color = coverStatus(text)?.danger ? '#ffce80' : '';
       show(prompt, text);
     },
     say(text, info = null, desk = false, pitch = 0) {

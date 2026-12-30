@@ -615,13 +615,27 @@ function underCover(W, edge, spot, exit) {
   body.step(blank, n);
   const ordinary = b.prompt;
   assert.match(ordinary, /get out$/);
+  n.coverGoal = '5:15 AM · Survive until 6 AM';
+  for (const tablet of [false, true, false]) {
+    body.step({ ...blank, tablet }, n);
+    assert.equal(b.prompt, (tablet ? '' : n.coverGoal + DISPATCH_BREAK) + 'Exit: ' + exit);
+    assert(!body.human().leave);
+  }
+  // A renewed search hides the goal. Returning to the clock should
+  // show the current minute, not the time before the warning.
   n.coverWait = wait;
+  n.coverGoal = '5:57 AM · Survive until 6 AM';
   for (const tablet of [false, true, false]) {
     body.step({ ...blank, tablet }, n);
     assert.equal(b.prompt, (tablet ? '' : wait + DISPATCH_BREAK) + 'Exit: ' + exit);
     assert(!body.human().leave);
   }
   n.coverWait = '';
+  body.step(blank, n);
+  assert.equal(b.prompt, n.coverGoal + DISPATCH_BREAK + 'Exit: ' + exit);
+  body.step({ ...blank, use: true }, n);
+  assert(body.human().leave);
+  n.coverGoal = '';
   body.step(blank, n);
   assert.equal(b.prompt, ordinary);
   n.coverWait = wait;
@@ -664,6 +678,8 @@ for (const light of ['left', 'right']) {
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, sentry, hand + ' grip + push');
+  underCover(W, edge, stall, hand + ' grip + push');
+  underCover(W, edge, tent, hand + ' grip + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait + DISPATCH_BREAK + 'Exit: ' + hand + ' trigger + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait, true), 'Exit: ' + hand + ' trigger + slide ' + hand);
   assert.equal(coverPrompt(W, edge, van, true, true, wait), wait + DISPATCH_BREAK + 'Exit: squeeze ' + hand + ' trigger');

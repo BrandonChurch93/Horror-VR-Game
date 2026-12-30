@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
 import { statueTilt } from '../creatures/statue.js';
-import { DISPATCH_BREAK, FAULT, shiftLog } from '../game/directions.js';
+import { coverStatus, DAWN_GOAL, DISPATCH_BREAK, FAULT, shiftLog } from '../game/directions.js';
 import { wordsOf } from '../game/input.js';
 import { pauseAlarm, pausedRepair } from '../game/repair-guide.js';
 import { makeSession } from './session.js';
@@ -154,7 +154,7 @@ export function installXR(o) {
     const job = alarm && gb.jobs.find(j => j.code === alarm.code);
     const coverCue = view.tablet ? view.tabletWords?.coverCue : view.coverCue;
     let handAction, keyAction;
-    let objective = fixed === total ? 'Survive until 6 AM.' : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
+    let objective = fixed === total ? DAWN_GOAL + '.' : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
     if (warning) {
       objective = warning.objective;
       if (mine) handAction = warning.action;
@@ -380,13 +380,14 @@ export function installXR(o) {
       else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
     }
     if (w.prompt) {
-      const [wait, exit] = w.hidden === 1 ? w.prompt.split(DISPATCH_BREAK) : [];
+      const status = w.hidden === 1 && coverStatus(w.prompt);
+      const ink = status?.danger ? '#ffce80' : undefined;
       // Narrow sills have room for one line only. Don't grow the board
       // into the opening or raise a second warning in front of a hunter.
-      if (exit && sill) lines.push({ text: 'Wait · ' + exit, size: 0.24, ink: '#ffce80' });
-      else if (exit) {
-        lines.push({ text: wait, size: 0.215, bold: true, ink: '#ffce80', gap: 0.32 });
-        lines.push({ text: exit, size: 0.215 });
+      if (status && sill) lines.push({ text: status.compact + ' · ' + status.exit, size: 0.24, ink });
+      else if (status) {
+        lines.push({ text: status.heading, size: 0.215, bold: true, ink, gap: 0.32 });
+        lines.push({ text: status.exit, size: 0.215 });
       } else lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1 });
     }
     if (lines.length) prompt = { lines, raised, route: w.routeCue };
