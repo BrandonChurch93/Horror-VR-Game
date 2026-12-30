@@ -156,37 +156,46 @@ function palette(...stops) {
   };
 }
 
-const eyeX=.063, eyeY=s=>.081+s*.0017;
-function socket(b,s) {
-  const X=eyeX*s,Y=eyeY(s),Z=-.083;
+const eyeX=.063, eyeY=s=>.081+s*.0017, eyeR=.0204;
+function socket(b,s,skin) {
+  const X=eyeX*s,Y=eyeY(s),Z=-.075;
   // The pupil is the pole of the cornea, not a second sphere. The two
   // axes converge a little, looking down the bridge of the nose.
-  const aim=new THREE.Vector3(s*.19,.19,1).normalize();
+  const aim=new THREE.Vector3(s*.19,.135,1).normalize();
   const ring=(z,r)=>[X+aim.x*z,Y+aim.y*z,Z+aim.z*z,r];
   const iris=palette([0,0x090707],[.13,0x110e0c],[.19,0x604e40],[.24,0xbdb8a5],
     [.33,0xe8e4d9],[.54,0xd9d0bf],[.69,0xaca08f],[1,0x452627]);
   b.sweep([ring(-.0201,0),ring(-.0200,.0013),ring(-.01995,.00185),
     ring(-.0198,.00265),ring(-.0192,.0059),ring(-.017,.0106),ring(-.013,.0155),
-    ring(-.007,.0191),ring(0,.0204),ring(.009,.018),ring(.016,.012),ring(.02,.001)],
+    ring(-.007,.0191),ring(0,eyeR),ring(.009,.018),ring(.016,.012),ring(.02,.001)],
     iris,{plane:aim.toArray(),sides:32,steps:2,rough:.144,
       shape(p,x,y,t,a){
         return (1-.09*y)*(.97+.09*Math.sin(a*15+2*s)*Math.exp(-square((t-.21)/.068)));
       }});
-  // A dark wet waterline rolling out into the bruised skin, with the
-  // inner corner higher and narrower than the outside. No eyebrow pieces.
-  const lid=palette([0,0x301d21],[.17,0x463031],[.29,0x261821],[.51,0x714c4a],
-    [.76,0x856964],[1,0xb4a797]);
-  b.sweep([[X,Y,Z+.003,.016,.014],[X,Y,Z-.007,.018,.015],
-    [X,Y,Z-.010,.020,.017],[X,Y,Z-.008,.021,.0185],
-    [X,Y,Z-.006,.024,.021],[X,Y-.002,Z-.003,.028,.026],
-    [X,Y-.005,Z+.007,.035,.035],[X,Y-.006,Z+.024,.044,.042]],lid,
-    {plane:depth,sides:48,steps:4,rough:t=>.17+.22*t,
+  // Roll a thin, open waterline over the cornea, then follow the cheek
+  // around the side of the skull. Neither end may cap the eye opening.
+  const lid=palette([0,0x24131c],[.12,0x4d282c],[.22,0x29151b],[.37,0x543236],
+    [.55,0x643e42],[.78,0x95756a],[1,0xb4a797]);
+  b.sweep([[X,Y,Z+.002,.0157,.0112],[X,Y,Z-.0018,.0163,.0116],
+    [X,Y,Z-.0021,.0173,.0128],[X,Y,Z-.0008,.0185,.0144],
+    [X,Y,Z-.0023,.021,.017],[X,Y-.002,Z-.001,.024,.021],
+    [X,Y-.004,Z-.002,.029,.028],[X,Y-.005,Z+.0025,.036,.034]],lid,
+    {plane:depth,sides:48,steps:4,startCap:false,endCap:false,rough:t=>.208+.162*t,
       shape(p,x,y,t,a) {
-        const outer=s*x, edge=THREE.MathUtils.smoothstep(t,.31,.93);
-        const fold=Math.sin(t*37+1.4*Math.sin(a*3)+s)*Math.max(0,-y);
-        p.y-=.0022*outer+.0021*(1-edge)*square(x)+.001*fold;
-        p.z+=outer*(.004+.019*edge)+.0012*fold+.0007*Math.sin(5*a-3*t);
-        return .78+.15*y+.14*fold+.055*Math.sin(11*a+4*t);
+        const outer=s*x, taper=THREE.MathUtils.smoothstep(t,.25,.89);
+        const fold=Math.sin(t*39+1.3*Math.sin(3*a)+s)*Math.max(0,-y);
+        p.y+=(.0022*outer-.0019*square(x)+.0013*y*y+.00065*s*Math.sin(3*a))*(1-taper);
+        const r2=square(p.x-X)+square(p.y-Y);
+        const rim=Z-Math.sqrt(Math.max(.000049,square(eyeR)-r2));
+        // Don't blend back through the globe at the narrow corners.
+        const edge=Math.max(THREE.MathUtils.smoothstep(r2,square(.019),square(.032)),
+          THREE.MathUtils.smoothstep(t,.76,.97));
+        const row=6+(p.y-.08)/.021;
+        const face=skin(row,Math.acos(p.x/skin(row,0)[0]));
+        p.z+=THREE.MathUtils.lerp(rim,face[2],edge)-Z
+          +t*(.00135*fold+.00068*Math.sin(7*a-3*t));
+        p.y=THREE.MathUtils.lerp(p.y,face[1],edge);
+        return .81+.12*y+.125*fold+.062*Math.sin(11*a+4*t);
       }});
 }
 
@@ -205,25 +214,29 @@ function crown(head,mat) {
         const side=Math.abs(p.x), front=Math.max(0,y),dy=p.y-eyeY(Math.sign(p.x));
         const eye=Math.exp(-square((side-eyeX)/.036)-square(dy/.032))*front;
         const bag=Math.exp(-square((side-eyeX)/.047)-square((dy+.017)/.028))*front;
-        const nose=Math.exp(-square(p.x/.034)-square((p.y-.069)/.043))*front;
-        const slit=Math.exp(-square((side-.010+.28*dy)/.0046)-square((dy+.004)/.011))*front;
+        const nose=Math.exp(-square(p.x/.032)-square((p.y-.061)/.037))*front;
+        const slit=Math.exp(-square((side-.010+.28*(p.y-.061))/.0046)-square((p.y-.061)/.009))*front;
         const temple=Math.exp(-square((side-.084)/.025)-square((p.y-.045)/.021))*front;
         const line=.065+.19*(p.y-.015);
         const cheek=Math.sin(662*(side-line)+1.2*Math.sin(p.y*63))*
           Math.exp(-square((side-line)/.019)-square((p.y-.019)/.029))*front;
         const wrinkles=Math.cos(24*a+28*t+Math.sin(a*8-12*t));
-        p.z+=.021*eye-.018*nose+.004*slit-.006*temple+.0014*cheek+.00075*wrinkles;
+        p.z+=.025*eye-.018*nose+.004*slit-.006*temple+.0014*cheek+.00075*wrinkles;
+        // Carve out the palate above the moving roof of the throat.
+        const roof=(1-THREE.MathUtils.smoothstep(side,.032,.061))*
+          (1-THREE.MathUtils.smoothstep(p.y,.019,.049))*THREE.MathUtils.smoothstep(-p.z,-.003,.061);
+        p.y+=.017*roof;
         pigment.copy(bone).lerp(bruise,Math.min(1,1.25*bag+.42*eye));
-        return .9-.29*eye-.11*(1-t)+.074*wrinkles-.22*cheek-.52*slit+.1*temple;
+        return (.9-.29*eye-.11*(1-t)+.074*wrinkles-.22*cheek-.52*slit+.1*temple)*(1-.87*roof);
       }});
   for(const s of sides) {
-    socket(b,s);
+    socket(b,s,skin);
     // Inset two slits into the actual triangulated nose. A sampled strip
     // follows the crease even when the guard is looking up at the face.
     const path=Array.from({length:13},(_,i)=>{
-      const t=i/12, a=Math.PI*.5-s*(.114-.05*t+.008*Math.sin(Math.PI*t));
-      const [x,y,z]=skin(5.36+.91*t+s*.03,a);
-      return [x,y,z+.0001,.0002+.00255*Math.sin(Math.PI*t)**.72,.0008];
+      const t=i/12, a=Math.PI*.5-s*(.111-.044*t+.006*Math.sin(Math.PI*t));
+      const [x,y,z]=skin(4.72+.79*t+s*.03,a);
+      return [x,y,z+.0001,.0002+.0029*Math.sin(Math.PI*t)**.72,.0008];
     });
     b.sweep(path,0x251317,{sides:9,steps:1,plane:up,rough:.5});
   }
@@ -316,52 +329,50 @@ function lampMap() {
   }
   membrane=new THREE.DataTexture(new Uint8Array(bytes.buffer),n,n);
   membrane.wrapS=membrane.wrapT=THREE.RepeatWrapping;
-  membrane.repeat.y=2.65;
   membrane.magFilter=THREE.LinearFilter;
   membrane.minFilter=THREE.LinearMipmapLinearFilter;
   membrane.generateMipmaps=membrane.needsUpdate=true;
   return membrane;
 }
 
-function lure(head,root,lampR,L,mat) {
+function lure(head,root,lampR,L) {
   const lean=pivot(head,'lure root',0,.151,-.041);
   const stalk=pivot(lean,'sway');
-  const b=sculpt(stalk,mat,'Lamplighter • fishing arch');
-  b.sweep([[.004,-.021,.012,.021],[0,.018,-.005,.018],
+  // The arch swells directly into the sac. The glow fades up the hanging
+  // end in local space; the tip pivot still aims the same gameplay light.
+  const tip=pivot(stalk,'amber sac',-.148,-.049,-.117);
+  const mat=hide(), skin=mat.onBeforeCompile;
+  mat.customProgramCacheKey=()=>'M47-lure';
+  mat.onBeforeCompile=shader=>{
+    skin(shader);
+    shader.uniforms.veins={value:lampMap()};
+    shader.vertexShader='varying float heat;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        heat=smoothstep(.097,.124,-position.x)*(1.-smoothstep(-.031,.025,position.y));`);
+    shader.fragmentShader='varying float heat; uniform sampler2D veins;\n'+shader.fragmentShader
+      .replace('#include <opaque_fragment>', `
+        float face=abs(dot(nonPerturbedNormal,normalize(vViewPosition)));
+        vec3 sac=texture2D(veins,vMapUv*vec2(1.,2.65)).rgb*vColor.rgb;
+        sac*=mix(vec3(.3,.16,.09),vec3(1.13,1.08,.98),smoothstep(.03,1.,face));
+        outgoingLight=mix(outgoingLight,sac+.28*totalSpecular,heat);
+        #include <opaque_fragment>`);
+  };
+  const b=sculpt(stalk,mat,'Lamplighter • fishing arch and amber sac');
+  b.sweep([[.004,-.021,.012,.023],[0,.018,-.005,.018],
     [-.021,.069,-.026,.011],[-.068,.098,-.056,.0096],
     [-.126,.078,-.084,.0088],[-.148,.042,-.103,.008],
-    [-.149,.009,-.114,.008],[-.148,-.014,-.117,.0105]],
-    palette([0,tendon],[.35,ash],[.7,0xb49e85],[1,0xb97539]),
-    {sides:20,steps:7,rough:.28,shape(p,x,y,t,a) {
-      const cord=Math.sin(a*6+t*4+.7*Math.sin(14*t));
-      p.x+=.0004*x*cord;
-      return .94+.082*cord+.043*Math.sin(14*a+52*t);
+    [-.149,.009,-.114,.008],[-.148,-.012,-.115,.0106],
+    [-.148,-.026,-.115,.018],[-.148,-.04,-.116,.028],
+    [-.148,-.055,-.117,.033],[-.148,-.069,-.118,.032],
+    [-.148,-.083,-.117,.024],[-.148,-.092,-.117,.012],[-.148,-.095,-.117,.0005]],
+    palette([0,tendon],[.2,ash],[.4,0xb49e85],[.57,0xff9b46],
+      [.74,0xffbf71],[.88,0xffac59],[1,0xd26d29]),
+    {sides:36,steps:5,rough:.27,shape(p,x,y,t,a) {
+      const cord=Math.sin(a*6+t*7+.7*Math.sin(22*t));
+      p.x+=.00036*x*cord;
+      return .95+.079*cord+.044*Math.sin(14*a+52*t)+.19*THREE.MathUtils.smoothstep(t,.4,.74);
     }});
-  b.build();
-
-  // Keep the brightest colour just inside the rim. At a grazing angle
-  // either eye sees amber skin rather than a flat disc of white light.
-  const tip=pivot(stalk,'amber sac',-.148,-.049,-.117);
-  const glass=new THREE.MeshBasicMaterial({vertexColors:true,map:lampMap()});
-  glass.customProgramCacheKey=()=>'M47-amber';
-  glass.onBeforeCompile=shader=>{
-    shader.vertexShader='varying float lambertView;\n'+shader.vertexShader
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        lambertView=abs(dot(normalize(normalMatrix*normal),normalize((modelViewMatrix*vec4(position,1.)).xyz)));`);
-    shader.fragmentShader='varying float lambertView;\n'+shader.fragmentShader
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        diffuseColor.rgb *= mix(vec3(.32,.16,.08),vec3(1.21,1.1,.96),smoothstep(.05,1.,lambertView));`);
-  };
-  const g=sculpt(tip,glass,'Lamplighter • amber lantern');
-  g.sweep([[0,-.046,0,.0005],[0,-.043,0,.012],[0,-.034,0,.024],
-    [0,-.02,-.001,.032],[0,-.006,0,.033],[0,.009,.001,.028],
-    [0,.023,.002,.018],[0,.037,.003,.011],[0,.047,.003,.008]],
-    palette([0,0xd26d29],[.22,0xffab52],[.43,0xffc16a],[.69,0xff9639],[1,0x93512b]),
-    {sides:48,plane:up,steps:5,shape(p,x,y,t,a) {
-      p.x*=1+.016*Math.sin(9*a-3*t);
-      return 1.12+.082*Math.sin(a*7+13*t)+.16*Math.sin(4*t);
-    }});
-  g.build().castShadow=false;
+  b.build().castShadow=false;
   const glow=new THREE.SpotLight(0xffb54a,L.candela,lampR*2,L.hood,L.soft,2);
   tip.add(glow); glow.target.position.set(0,0,-L.ahead); root.add(glow.target);
   return {lean,stalk,glow};
@@ -378,7 +389,7 @@ export function lamplighter(H,lampR,L) {
   head.rotation.x=Math.PI/2;
   crown(head,mat);
   const jaw=pivot(head,'hinge',0,.04,0),maw=scream(jaw,mat);
-  const lamp=lure(head,root,lampR,L,mat);
+  const lamp=lure(head,root,lampR,L);
   const arms=sides.map(s=>limb(body,mat,s,false,hip));
   const legs=sides.map(s=>limb(root,mat,s,true,hip));
   function expression(bite=0,t=0) {
