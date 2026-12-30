@@ -27,7 +27,7 @@ import { TAKES, spotTake } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
 import { makePipeline } from './core/pipeline.js';
 import { installPlayLightLoop, keepPlayLights } from './core/play.js';
-import { loadingStage } from './core/loading.js';
+import { paintStage } from './core/loading.js';
 import { installGrade, installLampFalloff, lampDecay, makeTorchCookie } from './core/look.js';
 import { attachSound } from './audio/index.js'; // HOOK
 import { startPlay } from './core/start.js'; // HOOK
@@ -290,7 +290,7 @@ async function boot() {
       loadTexture(base + 'rooms/keeper.jpg').catch(() => null),
   ]);
   const free = new Uint8Array(floor);
-  loadingStage('Setting up the galleries…');
+  await paintStage('Setting up the galleries…');
   built = rooms;
   scene.add(built.group);
   // whatever stands in a finished room and has no place on its baked sheet takes its soft light from that room's air
@@ -307,7 +307,7 @@ async function boot() {
   // Each finished room's reflection picture, drawn once now that the room stands complete in its own light:
   // polished stone, brass, steel and worn oak take their mirror light from it. ?mirror=0 leaves it out.
   if (params.get('mirror') !== '0' && built.ids.length) {
-    loadingStage('Lighting the Sculpture court…');
+    await paintStage('Lighting the Sculpture court…');
     mirror = makeMirror(renderer, MAP, LOOK, { size: SHOW.tiers[firstTier].draw.mirror ?? 256 });
     const inFinished = [...world.group.children, ...standIns.children].filter((o) => o.isMesh && finished[o.userData.room]);
     mirror.draw(scene, built, { hide: [standIns, props?.group, dust, ...inFinished], torch, moon });

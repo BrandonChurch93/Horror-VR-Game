@@ -44,6 +44,15 @@ export function loadingLost() {
 }
 const nextPicture = () => new Promise((done) => requestAnimationFrame((ms) => done(ms)));
 
+// DOM changes in the next animation callback still precede the same paint.
+// Leave one paint between the message and the long task it describes.
+export async function paintStage(words) {
+  loadingStage(words);
+  if (!screen) return;
+  await nextPicture();
+  return nextPicture();
+}
+
 // How long the display itself takes between pictures, in ms: the middle of `pictures` gaps between the times the
 // browser hands out while nothing is being drawn (the loading screen is up). Holding the pace needs it: no drawing
 // size brings pictures faster than the display shows them.
@@ -62,12 +71,7 @@ export async function warmUp({ renderer, scene, camera, drawView, applyView, pip
   (globalThis.__play ??= {}).loaded = () => facts;
   if (!tier?.draw?.warm) return facts;
   const lost = () => renderer.getContext().isContextLost() || (renderer.contextLosses ?? 0) > 0;
-  const paint = async words => {
-    loadingStage(words);
-    await nextPicture();
-    return nextPicture();
-  };
-  const began = await paint(officeOnly ? 'Opening the Security office…' : 'Preparing the exhibits…');
+  const began = await paintStage(officeOnly ? 'Opening the Security office…' : 'Preparing the exhibits…');
   const before = { programs: renderer.info.programs?.length ?? 0, ...renderer.info.memory };
   let passes = 0;
   if (!officeOnly && !lost()) {
@@ -91,7 +95,7 @@ export async function warmUp({ renderer, scene, camera, drawView, applyView, pip
       applyView(lit);
       await pipeline.compile(scene, camera);
       if (!lost()) {
-        await paint('Setting the gallery lights…');
+        await paintStage('Setting the gallery lights…');
         for (const shadow of kept) shadow.needsUpdate = true;
         drawView(lit, 0);
         passes++;
@@ -99,7 +103,7 @@ export async function warmUp({ renderer, scene, camera, drawView, applyView, pip
       // Quest grades the screen but draws the security feed into a linear
       // target. Desktop already draws the museum into a linear target.
       if (tablet && !lost()) {
-        await paint('Connecting the security cameras…');
+        await paintStage('Connecting the security cameras…');
         await pipeline.compile(scene, camera, tablet);
         if (!lost()) {
           renderer.setRenderTarget(tablet);
@@ -119,7 +123,7 @@ export async function warmUp({ renderer, scene, camera, drawView, applyView, pip
       for (const shadow of kept) shadow.needsUpdate = true;
       tablet?.dispose();
     }
-    if (!lost()) await paint('Opening the Security office…');
+    if (!lost()) await paintStage('Opening the Security office…');
   }
   if (!lost()) { drawView(view, 0); passes++; }
   const ended = await nextPicture();

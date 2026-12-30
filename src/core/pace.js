@@ -15,17 +15,28 @@ import { makeSteps } from './pacesteps.js';
 //     steps start again from the full size of the new setting.
 //   - In a headset the browser's own picture times stop and the window's size cannot change. The headset's code calls
 //     tick(ms) with the time the headset gives each frame and reads share() to size each eye.
-const state = { wanted: false, steps: null, draw: null, goal: 0, last: 0, base: 0, applied: 0, renderer: null, scene: null, display: null, changes: 0 };
+const state = { wanted: false, steps: null, draw: null, goal: 0, last: null, base: 0, applied: 0, renderer: null, scene: null, display: null, xrRate: null, changes: 0 };
 const size = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; return this; } };
 
 // the setting in force: the pipeline knows which `draw` entry it was last given
 function follow() {
   const draw = made.pipeline?.draws ?? null;
-  if (draw === state.draw) return;
+  // Meta Browser already uses Quest graphics on the flat menu. Its window
+  // and immersive session still have independent clocks. Zero means an
+  // immersive display with no reported rate; null means the flat window.
+  const xr = state.renderer?.xr;
+  const hz = xr?.isPresenting ? xr.getSession?.()?.frameRate : null;
+  const rate = xr?.isPresenting ? (Number.isFinite(hz) && hz > 0 ? hz : 0) : null;
+  if (draw === state.draw && rate === state.xrRate) return;
   state.draw = draw;
+  state.xrRate = rate;
+  state.last = null;
   const tier = Object.values(SHOW.tiers).find((t) => t.draw === draw);
   if (state.steps) state.changes += state.steps.changes;
-  state.steps = tier?.draw?.pace && tier.targetFps ? makeSteps(tier.draw.pace, (state.goal = Math.max(1000 / tier.targetFps, state.display ?? 0))) : null;
+  state.steps = null;
+  if (!tier?.draw?.pace || !tier.targetFps) return;
+  state.goal = rate === null ? Math.max(1000 / tier.targetFps, state.display ?? 0) : 1000 / (rate || tier.targetFps);
+  state.steps = makeSteps(tier.draw.pace, state.goal);
 }
 
 function apply() {
@@ -49,8 +60,8 @@ function apply() {
 export function tick(ms) {
   if (!state.wanted) return;
   follow();
-  const dt = ms - state.last; state.last = ms;
-  state.steps?.feed(dt);
+  if (state.last !== null) state.steps?.feed(ms - state.last);
+  state.last = ms;
   apply();
 }
 export const share = () => (state.wanted && state.steps ? state.steps.share : 1);
@@ -66,7 +77,7 @@ export function holdPace({ renderer, scene = null, params = new URLSearchParams(
   // tests only (tools/measure.mjs --pace): n pictures of dt ms each, as if the display had handed them out
   globalThis.__play.paceFeed = (dt, n = 1) => { if (state.wanted) { follow(); for (let i = 0; i < n; i++) state.steps?.feed(dt); apply(); } return paceFacts(); };
   if (!state.wanted) return paceFacts();
-  Object.assign(state, { renderer, scene, display, last: 0, base: renderer.getPixelRatio(), applied: renderer.getPixelRatio() });
+  Object.assign(state, { renderer, scene, display, last: null, base: renderer.getPixelRatio(), applied: renderer.getPixelRatio() });
   follow();
   const loop = (ms) => { if (!renderer.xr?.isPresenting) tick(ms); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
