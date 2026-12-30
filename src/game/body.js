@@ -26,7 +26,7 @@ const NEAR = 1e-6;
 const AT_MARKER = 0.35; // Within this distance a turn never cancels an interaction.
 const FACING = 0.2; // Minimum dot product for a target to be in front of the guard.
 
-export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
+export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachBehind = null }) {
   const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
   const order = { still: 0, sneak: 1, walk: 2, run: 3 };
   const stand = map.noise.find(m => m.code === 'N29');
@@ -184,7 +184,8 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     const consider = (kind, o, x, z, extra) => {
       const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz); if (d > hand.use) return;
       const kept = kind === 'job' && o.i === keep;
-      const facing = kept || d < AT_MARKER ? 1 : (dx * fx + dz * fz) / d; if (facing < FACING && !(anyFace && kind === 'job')) return;
+      const facing = kept || d < AT_MARKER ? 1 : (dx * fx + dz * fz) / d;
+      if (facing < FACING && !extra?.behind && !(anyFace && kind === 'job')) return;
       if (Math.hypot(nav.x[o.node] - s.x, nav.y[o.node] - s.z) > hand.reach || !clearLine(s.x, s.z, nav.x[o.node], nav.y[o.node])) return;
       const score = kept ? -1 : d + (1 - facing) * 1.5; if (score < bs) { bs = score; best = { kind, i: o.i, o, ...extra }; }
     };
@@ -192,6 +193,13 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     for (const o of switches) consider('switch', o, o.x, o.z);
     for (const o of hides) consider('hide', o, o.ex, o.ez, { open: night.hideOpen[o.i] === 1 });
     for (const o of makers) if (o.kind === 'lure') consider('lure', o, o.x, o.z);
+    // The mouse aims the beam and the view together. A free hand can
+    // reach back for the escape switch, never past a foreground action.
+    // Check both distances and the wall from the feet AFTER this step.
+    if (!best && reachBehind && !s.loadMoving && s.holding < 0) {
+      const plate = reachBehind(s, night);
+      if (plate) consider('switch', plate, plate.x, plate.z, { behind: true });
+    }
     return best;
   }
   function nearestThrowable() {
@@ -249,6 +257,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       return coverPrompt(W, atEdge, h, false, s.holding >= 0);
     }
     if (f?.kind === 'switch') {
+      if (f.behind) return `${W.use}: Light the Lobby`;
       const r = night.R[f.o.room];
       // R451 (lead 931 and 953): a switch still set to on while the breaker is out says so, with the press that sets it off
       if (night.roomLit[r] && night.F.dark) return `Power out · ${W.use}: switch off`;

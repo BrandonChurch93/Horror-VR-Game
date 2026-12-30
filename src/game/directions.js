@@ -230,7 +230,11 @@ export function makeDirections(nav, sim, body) {
       for (const aisle of [5, 9.25]) if (lane.walkable(x, z, tx, aisle)) return [tx, aisle, true];
     }
     let bend = walker.toward(x, z, tx, tz, 48);
-    if (!bend || !body.walkable(x, z, ...bend)) {
+    // The last sprint step can end inside the settee's steering margin.
+    // Don't point to a nearby grid square behind the player, then back
+    // again on the next stride. Use the walkable aisle itself.
+    const besideSeat = job === light && bend && Math.hypot(bend[0] - x, bend[1] - z) < 2 * nav.res;
+    if (!bend || besideSeat || !body.walkable(x, z, ...bend)) {
       // A player can tuck closer to an exhibit than the suggested path.
       narrow ??= makeWalker(body, nav);
       bend = narrow.toward(x, z, tx, tz);
@@ -265,6 +269,8 @@ export function makeDirections(nav, sim, body) {
     return 'Forward ' + side;
   }
 
+  const switchReady = (b, night) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
+    !night.F.dark && !night.roomLit[sim.R.lobby] && night.t >= night.coolUntil[sim.R.lobby];
   let lastNode, lastJob, exit, aim, lastX, lastZ;
   function directions(b, night, snapDegrees = 0, statueChasing = false) {
     // A locker itself isn't walkable. Give the first turn out of cover.
@@ -277,8 +283,7 @@ export function makeDirections(nav, sim, body) {
     if (alarm) entrance = null;
     const inLobby = statueChasing && light && here.id === light.room && b.phase === 'free';
     const lit = inLobby && !night.F.dark && night.roomLit[sim.R.lobby];
-    const divert = inLobby && !lit && !night.F.dark && night.t >= night.coolUntil[sim.R.lobby] &&
-      !(b.holding >= 0 || b.loadMoving);
+    const divert = inLobby && switchReady(b, night);
     const cover = alarm || divert ? null : nearbyCover(b, night, from, here);
     const job = divert ? light : cover ?? jobByCode.get(alarm?.code);
     const changed = lastNode !== from || lastJob !== job;
@@ -369,6 +374,10 @@ export function makeDirections(nav, sim, body) {
     return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target,
       turn, bearing: angle, remaining };
   }
+  // Only the Lobby side of the wall. Don't use the previous compass
+  // sample or the previous quarter-second tick to decide a key press.
+  directions.lobbySwitch = (b, night) => plate && switchReady(b, night) &&
+    nav.room[sim.nodeAt(b.x, b.z)] === sim.R.lobby ? plate : null;
   // The escape has already selected an open hide. Borrow the same safe
   // bends as the repair route without replacing its goal or its signs.
   directions.toCover = (b, code) => {
@@ -614,6 +623,10 @@ export function makeTabletWarning(escapeLeg, toCover) {
         : b.statueHold === 'beam' && b.torch ? { warning: 'Beam holds the Statue', statueHold: 'beam' }
         : { warning: b.torch ? 'Statue: aim again' : FLASHLIGHT[key] + ': beam on' };
       if (route?.room !== 'lobby' || !route.light) return light;
+      // The switch already owns E, with the tablet up or down. Retire
+      // the arrow instead of sending the player around to face the wall.
+      if (key === 'Tab' && atSwitch(b) && b.focus.o?.room === 'lobby')
+        return { ...light, escape: { heading: switchName, control: 'E: Light the Lobby' } };
       const notice = route.light === 'face' ? { warning: key + ': close · Face switch' } : light;
       return { ...notice, escape: { heading: switchName, next: route.next, turn: route.turn, bearing: route.bearing } };
     }

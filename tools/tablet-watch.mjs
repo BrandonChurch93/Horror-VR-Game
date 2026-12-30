@@ -88,7 +88,8 @@ function check(key, number, route = {}, warning = null, stageEnd, escape, statue
     assert(!w.guide && !strip.angles.length && (!w.noPicture || !outage.angles.length));
     assert.equal(w.escapeHeading, escape.heading);
     assert.deepEqual(strip.lines.slice(-w.controls.length), w.controls);
-    assert.match(w.controls[0], key === 'Tab' ? /^1–9:/ : key === 'X' ? /^Y: Next/ : /^B: Next/);
+    if (escape.control) assert.equal(w.controls[0], escape.control);
+    else assert.match(w.controls[0], key === 'Tab' ? /^1–9:/ : key === 'X' ? /^Y: Next/ : /^B: Next/);
     assert.deepEqual(w.controls.slice(1), ['light', 'enter'].includes(escape.coverAction) ? [] : [key + ': Close']);
     for (const job of w.jobs) assert(strip.lines.includes(job.words));
   }
@@ -320,6 +321,23 @@ for (const [key, cam, trigger] of [['Tab',2,'F'], ['X',3,'Right trigger'], ['A',
     assert.deepEqual(changed.directions.slice(1), tap.directions.slice(1));
     assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
   }
+}
+// At the Lobby plate the E action takes over the arrow, not the light
+// confirmation or the unfinished tap. A dead feed still shows the key.
+{
+  const target = { ...way, here: 'Lobby', room: 'lobby', light: 'walk', next: 'Switch by Security' };
+  const atPlate = { ...guard, torch: true, statueHold: 'beam', focus: { kind: 'switch', o: { room: 'lobby' } } };
+  const p = warning.panel(atPlate, 'Tab', target);
+  for (const offline of [false, true]) {
+    night.F.nocam = offline;
+    const frame = check('Tab', 3, target, p.warning, null, p.escape, p.statueHold);
+    assert.deepEqual(frame.controls, ['E: Light the Lobby', 'Tab: Close']);
+    assert.equal(frame.warning, 'Beam holds the Statue');
+    assert.equal(frame.statueHold, 'beam');
+    assert.equal(frame.fixed, 2);
+    assert(strip.lines.includes('Tap (Restrooms)'));
+  }
+  night.F.nocam = false;
 }
 assert.equal(listen([pulse]), 'F: beam on');
 const retry = makeTabletWarning();

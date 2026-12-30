@@ -177,7 +177,9 @@ If the Statue charges, aim at its chest. Pull the flashlight trigger (F on deskt
 
 Use a wall switch in the Statue’s room. In the Great Hall, look by the Lobby arch. In the Lobby, look for **Switch by Security** on the tablet. Follow the arrow around the round seat with the left stick or WASD. “Step right” means move sideways, not turn away. If the urn blocks the beam, “Statue: aim again” replaces the green line. Clear the urn and aim at the figure again. You don't need to toggle the flashlight.
 
-At “Face switch”, close the tablet. In VR, aim the flashlight independently while you turn and reach for the green plate with your free hand. Pull the named trigger at “light on”. On desktop, face the plate and press E. The compass goes back to the tap when the Lobby lights come on. If the power is out or the switch needs time to reset, rely on the beam.
+On desktop, keep the mouse aimed at the Statue and back up until you see “E: Light the Lobby”. Press E without turning around. You can leave the tablet up or close it with Tab. This reach behind you only works during a Statue chase, within arm’s reach of the dark Lobby’s switch.
+
+In VR, close the tablet at “Face switch”. Keep the flashlight aimed independently as you turn and reach for the green plate with your free hand. Pull the named trigger at “light on”. The compass goes back to the tap when the Lobby lights come on. If the power is out or the switch needs time to reset, rely on the beam.
 
 Wait for “Room lights hold it” before switching off the flashlight. “Check the Statue” means you’ve lost sight of it, not that the lights went out. Pass wide and keep moving. The Lamplighter can put the lights out. Slow down at the Restrooms, shut off the tap and hide in the middle stall.
 

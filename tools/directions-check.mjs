@@ -4,7 +4,7 @@ import { readFileSync as read } from 'node:fs';
 import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning, coverWait, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
-import { WORDS } from '../src/game/input.js';
+import { blankIntent, WORDS } from '../src/game/input.js';
 import { BODY_DT } from '../src/core/time.js';
 import { brushDistance } from '../src/core/display-contact.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
@@ -829,6 +829,11 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert.equal(route().turn, 'Step right');
   assert.equal(follow(guard, 'X').escape.next, 'Switch by Security');
   assert.equal(follow(guard, 'X').warning, 'Statue: aim again');
+  // A sprint can end beside the settee, inside the compass's extra
+  // margin. Don't reverse the next step back toward the charge.
+  for (const [x, z] of [[30.66, 31.2], [30.35, 31.168], [30.14, 31.13]]) {
+    assert.equal(route({ ...guard, x, z, yaw: -96 * Math.PI / 180 }).turn, 'Back up');
+  }
   const confirmed = follow({ ...guard, statueHold: 'beam' }, 'X');
   assert.equal(confirmed.warning, 'Beam holds the Statue');
   assert.equal(confirmed.statueHold, 'beam');
@@ -901,6 +906,78 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert(!alarm.statueChasing);
   assert.equal(route().next, 'Restrooms');
   assert.equal(follow(guard, 'X').escape, undefined);
+}
+
+// Backing into reach with a mouse. The beam and the view point together.
+// A held key on approach must not light the room or turn it off again.
+{
+  const alarm = makeTabletWarning();
+  const n = sim.openNight(rules, null, 1912, { tell: true });
+  const view = Object.assign(Object.create(n), { R: sim.R });
+  const player = makeBody({ nav, map, free, sight, rules,
+    reachBehind: (s, night) => alarm.statueChasing && guide.lobbySwitch(s, night) });
+  const guide = makeDirections(nav, sim, player), p = player.state;
+  const plate = player.switches.find(s => s.room === 'lobby');
+  const step = (use, tablet = false) => {
+    player.step({ ...blankIntent(), use, tablet, keep: true }, view);
+    return player.human();
+  };
+  player.start();
+  const near = () => assert(player.put(26.78, 35.62, 30, 30));
+  near();
+  const theme = { what: 'music', near: [{ who: 'statue' }] };
+  alarm.hear([theme]);
+  assert.equal(step(true).sw, -1, 'music alone is not a chase');
+  alarm.hear([theme, { what: 'heartbeat', hunted: true }, { what: 'sting', who: 'statue' }]);
+  assert(player.put(25.5, 36.7, 24, 36.7));
+  assert.equal(guide.lobbySwitch(p, view), null, 'Security side of wall');
+  assert.equal(step(false).sw, -1);
+  near();
+  n.F.dark = true;
+  assert.equal(step(true).sw, -1);
+  assert(!p.focus?.behind);
+  n.F.dark = false;
+  n.coolUntil[sim.R.lobby] = n.t + 1;
+  step(false);
+  assert.equal(step(true).sw, -1);
+  assert(!p.focus?.behind);
+  n.coolUntil[sim.R.lobby] = n.t;
+  assert(player.put(27.55, 36.5, 30, 30));
+  step(false);
+  assert.equal(step(true).sw, -1, 'outside arm’s reach');
+  near();
+  const yaw = p.yaw;
+  assert.equal(step(true, true).sw, -1, 'no new press');
+  assert(p.focus.behind);
+  const route = guide(p, n, 0, true);
+  const panel = alarm.panel({ ...p, statueHold: 'beam' }, 'Tab', route);
+  assert.equal(panel.warning, 'Beam holds the Statue');
+  assert.equal(panel.escape.control, 'E: Light the Lobby');
+  assert.equal(panel.escape.bearing, undefined);
+  assert.equal(step(false).sw, -1);
+  assert.equal(p.prompt, panel.escape.control);
+  const hand = step(true);
+  assert.equal(hand.sw, plate.i);
+  assert(hand.flash && p.yaw === yaw);
+  n.tick(hand);
+  assert(n.roomLitEff(sim.R.lobby));
+  assert.equal(step(true).sw, -1);
+  step(false);
+  assert.equal(step(true).sw, -1, 'never turn a lit room off behind you');
+  assert(!p.focus?.behind);
+  assert(player.put(p.x, p.z, plate.x, plate.z));
+  step(false);
+  assert.equal(p.prompt, 'E: light off');
+  assert.equal(step(true).sw, plate.i);
+  // A body without the keyboard fallback still has to face the control.
+  const vr = makeBody({ nav, map, free, sight, rules });
+  vr.start();
+  vr.words(WORDS.headset);
+  n.roomLit[sim.R.lobby] = 0;
+  assert(vr.put(26.78, 35.62, 30, 30));
+  vr.step({ ...blankIntent(), use: true }, view);
+  assert.equal(vr.human().sw, -1);
+  assert(!vr.state.focus?.behind);
 }
 
 // Use the actual night rather than inferring a hit from a trigger or switch.

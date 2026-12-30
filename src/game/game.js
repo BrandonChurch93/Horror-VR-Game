@@ -26,7 +26,10 @@ export async function makeGame(o) {
   const { scene, camera, renderer, canvas, map, seed } = o;
   const live = structuredClone(o.rules);                      // the numbers in force; the tuning panel changes these
   const { nav, sight, sim } = o.rulesWorld ?? await loadRulesWorld(o.navUrl, o.sightUrl);
-  const body = makeBody({ nav, map, free: o.free, sight, rules: live });
+  const body = makeBody({ nav, map, free: o.free, sight, rules: live,
+    reachBehind: (b, night) => filler === keys && !renderer.xr.isPresenting &&
+      tabletWarning?.statueChasing && directions.lobbySwitch(b, night),
+  });
   const brain = o.bot && SKILLS[o.bot] ? o.bot : null;
   // Whatever fills the intent (input.js). It can be changed while the game runs: game.setSource(vrSticks) is how a headset takes over.
   // R308: the player's own settings (mouse speed, up and down swapped, loudness), kept in the browser. None for a scripted player

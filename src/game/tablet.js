@@ -346,8 +346,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
     }
     if (!left.length || hold) {
       const short = left.length > 1, next = map.cams[(cam + 1) % N].name;
-      controls.push(key === 'Tab' ? '1–' + N + (short ? ': Cameras' : ': Switch cameras')
-        : (key === 'X' ? 'Y' : 'B') + ': Next' + (short ? '' : ' · ' + next));
+      controls.push(escape?.control ?? (key === 'Tab' ? '1–' + N + (short ? ': Cameras' : ': Switch cameras')
+        : (key === 'X' ? 'Y' : 'B') + ': Next' + (short ? '' : ' · ' + next)));
       // The light and entry warnings already name the close button.
       if (escape?.coverAction !== 'light' && escape?.coverAction !== 'enter') controls.push(key + ': Close');
     }
