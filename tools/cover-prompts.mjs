@@ -678,7 +678,11 @@ function underCover(W, edge, spot, exit) {
       assert.equal(full.keyAction, undefined);
     }
   }
-  for (const goal of ['3:36 AM · No active alarms', 'Repair: Tap in Restrooms', '5:15 AM · Survive until 6 AM']) {
+  for (const [goal, watched] of [
+    ['3:36 AM · No active alarms', wait],
+    ['Repair: Tap in Restrooms', wait],
+    ['5:15 AM · Survive until 6 AM', wait + ' · 5:15 / 6 AM'],
+  ]) {
     n.coverGoal = goal;
     for (const tablet of [false, true, false]) {
       body.step({ ...blank, tablet }, n);
@@ -686,17 +690,21 @@ function underCover(W, edge, spot, exit) {
       assert(!body.human().leave);
     }
     body.step(blank, { ...n, coverWait: wait });
-    assert.equal(b.prompt, wait + DISPATCH_BREAK + 'Exit: ' + exit);
+    assert.equal(b.prompt, watched + DISPATCH_BREAK + 'Exit: ' + exit);
   }
-  // A renewed search hides the goal. Returning to the clock should
-  // show the current minute, not the time before the warning.
+  // The minute advances during the warning, including while the tablet
+  // owns the clock. Discovery puts the exit first, never a suggestion to wait.
   n.coverWait = wait;
-  n.coverGoal = '5:57 AM · Survive until 6 AM';
-  for (const tablet of [false, true, false]) {
+  for (const [minute, tablet] of [['5:57', false], ['5:58', true], ['5:59', false]]) {
+    n.coverGoal = minute + ' AM · Survive until 6 AM';
     body.step({ ...blank, tablet }, n);
-    assert.equal(b.prompt, (tablet ? '' : wait + DISPATCH_BREAK) + 'Exit: ' + exit);
+    const heading = wait + ' · ' + minute + ' / 6 AM';
+    assert.equal(b.prompt, (tablet ? '' : heading + DISPATCH_BREAK) + 'Exit: ' + exit);
+    assert.equal(n.coverWait, wait);
     assert(!body.human().leave);
   }
+  body.step(blank, { ...n, coverWait: coverWait([], true) });
+  assert.equal(b.prompt, 'Spotted · Get out' + DISPATCH_BREAK + 'Exit: ' + exit);
   n.coverWait = '';
   body.step(blank, n);
   assert.equal(b.prompt, n.coverGoal + DISPATCH_BREAK + 'Exit: ' + exit);

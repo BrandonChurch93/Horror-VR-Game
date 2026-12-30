@@ -133,7 +133,7 @@ In quiet cover, look beside the exit. “No active alarms” means you can wait 
 
 You don't have to light the tablet to check for alarms. For directions, use X, or A if your flashlight is on the left. Close the tablet before moving. The [default night](../../README.md#the-default-night) shows one route from the Security office to dawn.
 
-After the last repair, leave the tablet closed. Look for the time and “Survive until 6 AM” by the inside grip. At narrow openings, “5:57 / 6 AM” means it's 5:57 and dawn is at 6. A warning takes priority, even with sound off. The clock doesn't mean a hunter has left. You can stay in cover through dawn.
+After the last repair, leave the tablet closed. Look for the time and “Survive until 6 AM” by the inside grip. The time stays beside “Stay hidden”, even with sound off. At narrow openings, “Wait · 5:57 / 6 AM” means it's 5:57 and dawn is at 6. It doesn't tell you when a hunter will leave. You can stay in cover through dawn unless you see “Spotted”. Then use the exit right away.
 
 Your gloves follow the controllers. Pull the trigger to curl the index finger and squeeze the grip to close the others. Your free hand can buzz when you reach something you can use or pick up. The flashlight hand can buzz when you stop a charging Statue, once per hit. If your controllers don't vibrate, use the words on the tablet.
 

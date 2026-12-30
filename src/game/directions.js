@@ -416,6 +416,8 @@ const SPOTTED = danger('Get out', 'Spotted');
 // The raised tablet hides the keyboard prompt. In VR the grip stays visible.
 const SPOTTED_KEYS = danger('E to get out', SPOTTED.heading);
 export const DAWN_GOAL = 'Survive until 6 AM';
+const DAWN_SUFFIX = ' AM · ' + DAWN_GOAL;
+const compactDawn = heading => heading.replace(DAWN_SUFFIX, ' / 6 AM');
 const NO_ALARMS = 'No active alarms';
 const REPAIR = 'Repair: ';
 
@@ -430,17 +432,25 @@ export function coverGoal(session) {
   return session.clock + ' · ' + (done ? DAWN_GOAL : NO_ALARMS);
 }
 
+// Only the wait for dawn belongs beside a warning. The tablet still
+// gets the original warning, and a spotted guard needs to get out now.
+export function coverHeading(warning, goal) {
+  if (warning === STAY_HIDDEN.line && goal?.endsWith(DAWN_SUFFIX))
+    return warning + ' · ' + compactDawn(goal);
+  return warning || goal;
+}
+
 // A patrol calls for waiting, a discovery for leaving. Keep the exit
 // control beside either warning even on a single-line sill.
 export function coverStatus(prompt) {
   if (!prompt?.includes(DISPATCH_BREAK)) return null;
   const [heading, exit] = prompt.split(DISPATCH_BREAK);
   const found = heading === SPOTTED.line;
-  const danger = found || heading === STAY_HIDDEN.line;
-  const compact = found ? SPOTTED.heading : danger ? 'Wait'
+  const danger = found || heading === STAY_HIDDEN.line || heading.startsWith(STAY_HIDDEN.line + ' · ');
+  const compact = found ? SPOTTED.heading : danger ? heading.replace(STAY_HIDDEN.line, 'Wait')
     : heading.endsWith(' · ' + NO_ALARMS) ? 'No alarms'
     : heading.startsWith(REPAIR) ? heading.slice(REPAIR.length)
-    : heading.replace(' AM · ' + DAWN_GOAL, ' / 6 AM');
+    : compactDawn(heading);
   return { heading, exit, danger, compact };
 }
 

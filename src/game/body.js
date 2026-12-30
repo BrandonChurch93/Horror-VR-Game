@@ -5,6 +5,7 @@ import { onPotteryStand } from '../core/pottery-stands.js';
 import { brushDistance, touchesDock, touchesEasel, touchesStorage, ropeContact } from '../core/display-contact.js';
 import { HALL_COVER, onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { CART_TIP_STEPS } from './knock.js';
+import { coverHeading } from './directions.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, closedCover, coverPrompt, fixWords } from './input.js';
 import { partSeconds } from './repair-guide.js';
 
@@ -222,7 +223,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
   // none. It is the very thing the pick-up line names, written where the line is made, so the words and the number cannot part.
   function promptFor(night) {
     const f = s.focus; s.offer = -1;
-    if (s.phase === 'hidden') return coverPrompt(W, atEdge, hides[s.hidden], true, s.holding >= 0, night.coverWait || night.coverGoal, s.tablet);
+    if (s.phase === 'hidden') return coverPrompt(W, atEdge, hides[s.hidden], true, s.holding >= 0, coverHeading(night.coverWait, night.coverGoal), s.tablet);
     if (s.phase !== 'free') return '';
     if (f?.kind === 'job') {
       // R301: a fault the source's hand fixes itself has the map's own fix words and the seconds left, and names no button
