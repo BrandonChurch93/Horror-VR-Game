@@ -67,15 +67,15 @@ function foundry(S) {
           vec3 baseTint = mix(uSuit, uMetal, metal);
           diffuseColor.rgb *= baseTint;
           float wet = metal * (1.0 - smoothstep(.15,.19,castSurface.x));
-          float cast = metal * (1.0 - wet);
-          float hollow = cast * (1.0 - smoothstep(.002,.018,diffuseColor.r));
-          diffuseColor.rgb *= max(.13, .94 + 1.8 * grain + cast * age.b * 1.05);
-          diffuseColor.rgb *= mix(vec3(1.),vec3(.44,.72,.70),cast * (1.0 - smoothstep(.25,.61,age.g)));`)
+          float alloyWeight = metal * (1.0 - wet);
+          float hollow = alloyWeight * (1.0 - smoothstep(.002,.018,diffuseColor.r));
+          diffuseColor.rgb *= max(.13, .94 + 1.8 * grain + alloyWeight * age.b * 1.05);
+          diffuseColor.rgb *= mix(vec3(1.),vec3(.44,.72,.70),alloyWeight * (1.0 - smoothstep(.25,.61,age.g)));`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-          roughnessFactor = clamp(castSurface.x + .6*hollow - cast*(grain*.47+age.b*.19), .12, .98);`)
-        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = cast * (.76 + .22 * hollow);')
+          roughnessFactor = clamp(castSurface.x + .6*hollow - alloyWeight*(grain*.47+age.b*.19), .12, .98);`)
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = alloyWeight * (.76 + .22 * hollow);')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-          normal = normalize(mix(nonPerturbedNormal,normal,cast * smoothstep(.19,.34,castSurface.x)));`)
+          normal = normalize(mix(nonPerturbedNormal,normal,alloyWeight * smoothstep(.19,.34,castSurface.x)));`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           float rim = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
           reflectedLight.indirectDiffuse += uDusk * (diffuseColor.rgb * (.6 + metal*.66 + 3.0 * rim * rim)
