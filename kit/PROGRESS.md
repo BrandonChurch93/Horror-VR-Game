@@ -1,4 +1,4 @@
-# Horror VR Game · Status 650 · Dec 30, 2026 MT
+# Horror VR Game · Status 651 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`12b25c0`) now has a [Listener](../src/creatures/listener.js) with cupped ears, hooked teeth and cheeks that stretch with the two halves of its jaw. The claws reach below the ears and the throat stays dark behind the tongue. The targets are [L7](../references/approved/creatures/L7-A.png) and catches [C7](../references/approved/catches/C7.png), [C8](../references/approved/catches/C8.png) and [C9](../references/approved/catches/C9.png).
+- MEASURED: on a managed Tesla T4, the scripted desktop run kept the charging Listener in sight beside Camera 3's red carpet arrow. It [caught the guard](../FLOWS.md#get-caught-and-retry) in the Great Hall at 12:35 AM. On retry the guard [let it pass](../FLOWS.md#let-the-listener-pass), hid three times, fixed all three faults, reached 6 AM and started Night 2.
+- MEASURED: in muted Quest 3 emulation on the T4 the catch came at 12:36 AM. Neither eye cut through the model in the five sampled poses. X restarted Night 1 (seed 1912) at midnight in Security. The guard [hid in the hollow tree](../FLOWS.md#escape-down-the-carpet) at 12:38 and watched the Listener search the carpet.
+- MEASURED: on that retry the Workshop alarm cleared at 1:16, the Armour hall keypad at 3:30 and the tap at 4:59. The guard hid in the sentry box between repairs, held the Statue in the beam, turned on the Lobby lights and reached the middle stall at 5:03. The report confirmed all three repairs at 6 AM. Night 2 (seed 1913) began at midnight in Security.
+- MEASURED: all 136 local payloads matched the committed game. The private Quest-style frame and separate tab reached the title. Muting the tab left both clocks stopped. No physical headset was connected. Pictures 2137–2140 are attached in the build chat.
+
+### Earlier playable checks
+
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`41a0144`) now has a Lamplighter with marbled skin, fitted eyelids, pin pupils and a veined amber bulb that grows out of the stalk. The teeth and wet strands follow the opening jaw. The pale strip behind the upper teeth is gone. The lower lids still have sharp edges against the cheeks in close-up.
 - MEASURED: in a scripted desktop chase on a managed Tesla T4 (seed 2), the head and jaws stayed visible beside Camera 9. Step 3375 was the last free step. The [catch](../FLOWS.md#get-caught-and-retry) came at 12:28 AM on step 3376, as before. The report named both the flashlight and tablet.
 - MEASURED: in muted Quest 3 emulation on the T4 (seed 9), the guard reset the hoist and hid in the [loose crate](../FLOWS.md#hide-in-the-loose-crate). The flashlight was off but the tablet was on. The Lamplighter caught the guard inside at 2:28 AM. The report identified the tablet. Neither eye clipped the model in five sampled poses.
 - MEASURED: X restarted Night 1 at midnight in Security. On the same approach, closing the tablet at 2:25 let the guard watch the patrol pass at 2:30 and check Camera 2 at 2:37. The case was locked by 3:01, the guard hid in the sarcophagus at 3:09 and the PA was off at 4:32. From the scaffold the tablet showed 3/3 fixed at 4:38. The retry reached 6 AM with three hides. Night 2 (seed 10) started in Security at midnight with no faults.
 - MEASURED: all 136 local payloads matched the committed game. The desktop package reached the Sculpture court. The hosted Quest-style frame and its separate tab reached the title on `41a0144`. Muting the tab started neither clock. The browser had no physical headset. Pictures 2133–2136 are attached in the build chat.
-
-### Earlier playable checks
 
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`cf82864`) has a worn bronze Statue with black tears, recessed eyes, a hinged jaw, fine metal teeth and hooked fingers. During the [catch at the recorder](../FLOWS.md#get-caught-and-retry), the cabinet no longer hides the mask or wrists in either eye. The player keeps control of the view. Normal room depth returns after the catch.
 - MEASURED: on `d00f3f1`, a scripted Quest 3 session on a managed Tesla T4 fixed the Workshop, Armour hall and Security office faults on Night 1 (seed 19). The Statue caught the guard at 5:39 AM. Holding X kept the report open. A fresh X retried the same night from midnight. The guard hid in the office locker at 5:08 AM on the retry, won at 6 AM with 3/3 fixed and started Night 2 (seed 20) without leaving VR. Neither eye clipped the model in five sampled lunge poses. A separate keyboard and mouse run (seed 5) ended with a Statue catch in the Sculpture court at 12:28 AM.
@@ -443,7 +449,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: bring the [Listener](../src/creatures/listener.js) closer to [L7](../references/approved/creatures/L7-A.png) and catches [C7](../references/approved/catches/C7.png), [C8](../references/approved/catches/C8.png) and [C9](../references/approved/catches/C9.png). Keep the ears and split jaws visible as it charges after a noisy sprint. Check the catch and the quiet escape in the playable game on desktop and in both emulated eyes, without steering the player's view.
+Next: improve the first visit, from opening the private game to walking out of Security. A local automated desktop click timed out, but Enter reached the Sculpture court and the T4 click worked. Check the normal [startup](../src/core/start.js) and [graphics preparation](../src/core/loading.js) on the cloud GPU: WebDriver skips the latter unless asked. Keep loading feedback visible, let the player choose when to clock in and avoid a stall on the first view in either eye. Do not interpret emulator timing as headset speed.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
