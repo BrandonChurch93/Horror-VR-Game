@@ -563,7 +563,9 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
           assert.equal(outside.escape(pastJack), undefined);
         }
         assert.equal(tablet.read({ ...p, prompt: 'Grip' }, key), null);
-        assert.equal(tablet.read({ ...p, phase: 'hidden' }, key), null);
+        assert.deepEqual(tablet.panel({ ...p, phase: 'hidden' }, key), {
+          warning: 'Wait for the music to fade', escape: { heading: 'Stay hidden' },
+        });
         tablet.hear([hunted, music('listener', 'lamp')]);
         assert.equal(tablet.read(p, key), null);
       }

@@ -4,7 +4,7 @@ For the Meta Quest 3 with two Touch controllers. This is a private playtest.
 
 MEASURED: a scripted player completed Night 1 in Quest 3 emulation. UNKNOWN: access when signed out, performance, scale and comfort on a physical headset.
 
-For help adjusting the controls, see [First walk in the headset](FIRST-WALK-IN-VR.md). To jump straight into the shift, start here.
+For a quick start and a side-by-side guide to both flashlight hands, see [First night on Quest 3](FIRST-WALK-IN-VR.md). This page covers setup and all twelve repairs.
 
 ## Open the game on the headset
 
@@ -30,7 +30,7 @@ What to know on this first walk:
 - Watch for the Statue's cracked bronze face, the Lamplighter's glowing lure and the Listener's wide ears. Each moves and catches you differently. The [chase guide](../../README.md#survive-a-chase) explains how to escape.
 - After a catch or at dawn, read the report. Retry and new night each turn green when ready. If one asks you to release a button, let go before pressing again. Press X to retry (A if the flashlight is on the left). The clock and your work reset. The same hiding places are open and alarms you reached ring again at the same times. Pull either trigger instead for a new night. No reload or headset exit is needed.
 - Before the first alarm, raise the tablet with X and press Y to switch from the Lobby to the Great Hall. With the flashlight on the left, use A and B instead. The CAM row shows the feed and the time. YOU shows your room and repair count. Check both sides of the mammoth for movement, then put the tablet away with the same button that raised it. The glow can attract the Lamplighter.
-- An amber warning can replace YOU. It follows what you hear, not the camera. The Lamplighter can see the tablet glow even in hiding. If the warning names a trigger, pull it to switch off the flashlight. Use X to lower the tablet (A with the flashlight on the left). Wait for the patrol to pass before checking again. If sounds overlap, listen and look around. The compass still points to the next repair.
+- An amber warning can replace YOU. It follows what you hear, not the camera. The Lamplighter can see the tablet glow even in hiding. If the warning names a trigger, pull it to switch off the flashlight. Use X to lower the tablet (A with the flashlight on the left). If sounds overlap, the tablet won’t guess which hunter you’re hearing. In cover, “Stay hidden” replaces the repair arrow until the warning fades. You can still change cameras, read the alarm and check the repair count.
 - After an alarm, the amber arrow follows your view, not the camera you selected. Even when the cameras fail, the large compass names the next door or control. Turn until the arrow points up. The alarm below the picture tells you what broke and where. Lower the tablet to work or hide. Brief directions return as you cross a doorway or leave cover.
 - If another alarm goes off, **New** names what just broke. **Route** marks the job the arrow is still guiding you to. If you [hid after finishing Reset](../../FLOWS.md#return-to-the-workshop-after-a-second-alarm), go back to the Workshop dial and turn it counterclockwise. You don't have to press Reset again. When the cameras come back, follow the new turn toward the next repair.
 - “Listener: stop” means stop and let it pass. If the amber line says “Run left onto the red carpet”, keep running. If it says “Listener: center stick”, let the left stick spring all the way back to centre to stop sprinting. At “half tilt back”, pull it halfway toward you. Sneak away from the sound you made. You can turn your head as you move. Directions returning after the music fades are not an all-clear. See [one route from midnight to dawn](../../README.md#the-default-night) for the first three repairs.
@@ -89,13 +89,13 @@ To test a local copy instead of the private preview:
 | Turn | Tilt the right stick left or right. Smooth turning continues while you hold it. Snap turns one step per push (30° by default). Let the stick centre before the next step. |
 | Change how you turn | With the light on the right, tap A to pause, B to change, A to resume. With the light on the left, tap X, Y, X. Use one button at a time. |
 | Crouch | Click the right stick (click again to stand), or really crouch. |
-| Flashlight on and off | Right trigger. The light is in your right hand and shines where the hand points. The Statue is held by the light of your hand: point the hand at it and it stands still, point the hand away and it comes, wherever you look. |
-| Use: a light switch, a lure (the bell on the ticket desk, the radio on the bench) | Face it, reach to it with the left hand and pull the left trigger. |
+| Flashlight on and off | Pull the trigger on the flashlight hand (right by default). Keep the beam on the Statue to stop it. You can look away as long as your hand keeps pointing at it. |
+| Use a light switch or lure | Face the switch, ticket bell or radio. Reach with the hand opposite the flashlight and pull its trigger. |
 | Get into a hiding spot | Face HIDE and reach for the ribbed part of the handle with your free hand. Squeeze the side grip. For PULL, draw the door about 20 cm toward you. For SLIDE, move the cloth about 20 cm along the arrow. On a bare bar, just squeeze. If you squeezed too soon, the prompt tells you which control to release. Keep your hand on the bar and squeeze again. Release inside. A padlock means the handle won't move. |
 | Find alternate cover | Face CLOSED to see which spot is open instead. Try the grip, release it and step away. If the curtain or coats are missing, use your free trigger. When no alarm or hunter needs your attention, the turn also appears on your tablet. Switch cameras and turn until the arrow points up. Lower the tablet before taking the next grip. |
 | Get out of a hiding spot | Find the bar below the opening. Take it with a fresh squeeze. Push a door about 15 cm away, slide a cloth about 15 cm in the indicated direction, or just squeeze a bare bar. |
 | Hide while carrying an object | Keep holding the object with the grip. Use the trigger on that same controller to take the bar instead. The hand motion stays the same. |
-| Flashlight in a hiding spot | It goes off by itself once you are in. The right trigger puts it on again; it stays as you leave it when you get out. To keep it on, switch off the row "Flashlight off once hidden" of the tuning panel. |
+| Flashlight in a hiding spot | It switches off when you hide. Pull the flashlight trigger to turn it back on. It stays as you leave it when you step out. To change the default, turn off “Flashlight off once hidden” in the tuning panel. |
 | Fix a fault | Lower the tablet. Drop anything in the hand opposite your flashlight. Use that hand’s index finger on buttons and its side grip on handles. Follow the amber mark to the next part. If you miss, open your grip before trying again. The meter keeps the time you’ve earned. Wait for green. |
 | Plant room · Breaker (J1) | Grip the low lever under MAIN BREAKER. Lift it to the top over three seconds. If you let go, find the ring where you left the lever and lift again. |
 | Staff room · Phone (J2) | Grip the handset, lift it up and away from the wall, then hold it out until CALL ENDED. Don’t bring it to your ear. The four-second meter keeps your progress even if the handset springs back. |
@@ -110,23 +110,25 @@ To test a local copy instead of the private preview:
 | Security office · Camera outage (J11) | Your tablet can still give directions. At the RECORDER sign, hold Restart with your index finger for eight seconds. When the panel reads CAMERAS ONLINE, raise the tablet and check the feed. |
 | Restrooms · Tap (J12) | Lower the tablet at the running water. Walk up to the counter. If asked to step sideways, slide the left stick that way to line up with the handle. Click the right stick to crouch. Grip the striped lever and turn your wrist a quarter turn clockwise as you look down. Keep holding until the sign turns green and the water stops. If you let go early, grip the lever again to finish. |
 | Pick up a thing to throw | Reach with the hand opposite the flashlight and hold its grip (the side button). The object stays in your hand while you hold the grip. For the Staff mugs, stand at the table’s edge and reach over the tabletop. |
-| Throw | Swing the left hand and let the grip go in the swing. The thing flies the way the hand was moving and as fast as it moved, up to 14 metres a second (the rules' number). A hand that is at rest when it opens lets the thing fall. So does a picture that comes more than a tenth of a second late: the headset then knows where the hand is, not how fast it moves. |
+| Throw | Swing the hand holding the object and release the grip during the swing. It flies in the direction of your hand. A still release or a gap in tracking can drop it at your feet instead. |
 | Put a thing down | Hold the hand still and let the grip go. It falls where the hand is, and it makes its noise where it lands. |
 | Tablet up and down | X, or A with the flashlight on the left. Raise the hand opposite your flashlight as if holding a phone. The tablet faces you. If your hand drops, it stays in view on that side. |
 | Next camera on the tablet | Y, or B with the flashlight on the left, while the tablet is up. After Camera 9 you return to Camera 1. |
 | Start the night | Pull either trigger when the board says “Pull a trigger to start the night”. |
 | Retry the same night | At the report, press X (A with the flashlight on the left). |
 | Start a different night | At the report, pull either trigger. |
-| Tuning panel up and away | Hold A and B on the right controller together for about half a second. |
-| Settings up and away | Y on the left controller, at the title. See "Your settings" below. |
+| Tuning panel up and away | Hold A and B on the right controller together for about half a second, or X and Y with the flashlight on the left. This does not pause the night. |
+| Settings up and away | At the VR title, press Y, or B with the flashlight on the left. See "Your settings" below. |
+
+Once inside, release the grip and watch the opening. “Wait for the music to fade” or “Wait and listen” means you can still hear danger. At narrow openings this shortens to “Wait”. The exit still works: squeeze the inside bar under the van or grip and slide the rail behind the red curtains. When the warning disappears, look again before stepping out.
 
 In quiet cover, an alarm briefly names the fault and room alongside the instruction for getting out. Use X to check the tablet, or A if your flashlight is on the left. Lower it before moving. The [default night](../../README.md#the-default-night) shows one way to follow these alarms from the Security office to dawn.
 
-Your hands are drawn as a pair of worn cotton gloves, and in the right hand is a flashlight with its lens at a right angle to its grip. Until the gloves' files have come, and if they do not come, plain shapes stand in for them: a palm, four fingers, a thumb and a stub of wrist. The first finger closes as you pull the trigger and the other three as you pull the grip. The left controller gives one short buzz when the left hand is near enough to something to take it or use it, so that you know it without looking at the hand; the plain stand-in also lights a little then, a glove does not. Whether the hands sit where your own hands are is UNKNOWN until you look.
+Your gloves follow the controllers. Pull the trigger to curl the index finger and squeeze the grip to close the others. The hand opposite your flashlight can give a short buzz when you reach something you can use or pick up.
 
 ## Your settings
 
-At the title, press Y on the left controller and a board called Settings comes up in front of you. It is the place for what you set for yourself. The normal build can keep it in this browser for your next visit, if the browser allows. On the test page it is lost when you reload or close the tab, and the board says so: "Settings reset when you reload or close this tab." Nothing on it changes a rule of the night, and there is no teleport on it or anywhere else.
+Press Y at the VR title, or B with the flashlight on the left. In a regular browser, settings can carry over to your next visit. In the private preview they reset when you reload or close the tab.
 
 | Row | What it does |
 |---|---|
@@ -135,7 +137,7 @@ At the title, press Y on the left controller and a board called Settings comes u
 | "Smooth turn, degrees a second" | How fast the smooth turn is with the stick fully over: 90 at first, from 30 to 180 in steps of 15. |
 | "Darkened edge while a stick moves the view" | "off" at first. On, the edge of the view goes dark while a stick walks or turns you. |
 | "Buzz in the hand when it reaches a thing" | "on" at first. |
-| "The flashlight is in" | "the right hand" at first, or "the left hand". The other hand then uses, takes, throws, fixes and carries the tablet. With the flashlight in the left hand the two controllers change places for all of that: the left trigger is the flashlight, the right trigger uses, the right grip takes and throws, A is the tablet and B the next camera, X and Y held together bring the tuning panel, and B at the title brings this board. The sticks stay as they are: the left one walks, the right one turns. The hands are drawn the other way round, and the words on the boards name the hands as they then are. Everything in "The controls" above is written for the flashlight in the right hand. |
+| "The flashlight is in" | Right hand by default. Choose Left to use the right hand for repairs, switches, grips, throws and the tablet. The buttons change immediately. See [both layouts](FIRST-WALK-IN-VR.md#keep-the-sticks-in-the-same-hands). The sticks do not swap. |
 | "You play" | "standing" at first: your eyes are at your own height. "seated": sit as you will play and set the row; the view goes black for a moment and comes up with your eyes at the height of a standing guard (1.62 m), and stays that much higher. The board says under its rows how high your head was and by how much the view is raised. If it is wrong (you moved in your seat, or the headset was in your hand), set the row to "standing" and to "seated" again. A click of the right stick still crouches. |
 | "Done" | Puts the board away. |
 
@@ -145,11 +147,11 @@ At the title, press Y on the left controller and a board called Settings comes u
 | The row's other value; a number down or up | Left stick left or right. Either trigger changes a row of two values as well. |
 | Away with it | Y again (B with the flashlight in the left hand), or a trigger on "Done". A trigger pulled while the board is up starts no night. |
 
-Whether the height of "seated" feels right, and whether a left-handed player finds everything where he wants it, is UNKNOWN: nobody on the build has a headset. A browser that keeps nothing (private browsing) forgets the settings when the page is closed, and so does the test page in any browser.
+The seated height and both hand layouts still need a physical headset check. If the seated view feels wrong, sit normally and switch from standing to seated again.
 
 ## The tuning panel
 
-Hold A and B together and the tuning panel comes up on a board in front of you. It is the flat page's own panel, with the same rows and the same numbers: a change made in the headset is a change in the game, and it is written in the night's log like any other.
+Hold both face buttons on the flashlight hand together for about half a second: A and B on the right or X and Y on the left. This opens the tuning panel, not the pause screen. The night keeps running.
 
 Five rows are the headset's own and are not on the flat page. They stand under the game's switches:
 
@@ -159,7 +161,7 @@ Five rows are the headset's own and are not on the flat page. They stand under t
 | "Snap step, degrees" | The size of one step: 30, and from 15 to 90 in steps of 15. |
 | "Smooth turn, degrees a second" | How fast the smooth turn is with the stick fully over: 90, and from 30 to 180 in steps of 15. |
 | "Darkened edge while a stick moves the view" | A switch. On, the edge of the view goes dark while a stick walks or turns you, and clears when you stop; the middle stays clear. Some people feel less ill with it. |
-| "Buzz in the left hand when it reaches a thing" | A switch, on at the start. The left controller gives one short buzz when your left hand comes near enough to something to take it or use it, and none while the hand stays there. Off, it never buzzes; the hand still lights. |
+| “Buzz in the left hand…” or “Buzz in the right hand…” | The controller opposite your flashlight can buzz once when you come within reach. Switch this off to disable it. |
 
 They are the same five numbers as the first five rows of "Your settings", and a change made here is kept in the same way: by the normal build if the browser allows, and on the test page only until you reload or close the tab. A browser that has kept nothing starts with smooth turn at 90 degrees a second, steps of 30 degrees, no darkened edge and the buzz on. They are not rules of the game, so they are not written in the night's log. Which values are comfortable is UNKNOWN until you try them.
 
@@ -167,10 +169,10 @@ They are the same five numbers as the first five rows of "Your settings", and a 
 |---|---|
 | To the row above or below | Left stick up or down. Hold it to go on. |
 | A number down or up | Left stick left or right. Hold it to go on. |
-| Press a row that is a button (Easy, Balanced, Hard, a switch such as the first night or "Snap turn", the save) | Left trigger. |
-| Away with it | Hold A and B together again. |
+| Choose a preset, toggle a switch or save | Pull the trigger opposite the flashlight. |
+| Close the panel | Hold the same pair of face buttons together again. |
 
-While the panel is up the left hand is the panel's: you do not walk, and the left trigger uses nothing in the museum. You can still turn, and the night goes on around you, so bring it up somewhere safe. "Save this night's log" asks the browser to download a file; whether the Quest Browser does that while you are in VR is UNKNOWN until it is tried.
+With the panel up, the left stick and the trigger opposite the flashlight operate the panel instead of walking or interacting. You can still turn. UNKNOWN: whether “Save this night’s log” downloads a file in Quest Browser during VR.
 
 There is no teleport. You move with the left stick and with your own steps: a real step in your room moves you in the museum as well, and never through a wall.
 
@@ -180,9 +182,9 @@ There is no teleport. You move with the left stick and with your own steps: a re
 - The title, the prompts and the line on how the night ended are on a board that stands in front of you. It does not ride on your head; if you turn away from it, it is put down in front of you again.
 - If you lean your head through a wall, the picture goes black until you step back. Nothing pushes you.
 - Getting into and out of a hiding spot, the start of a night, 6 AM at the front doors and the way back to the title are cuts: the picture goes black for a moment and comes up in the new place. Nothing glides you there.
-- In a hiding spot it is dark all round you, with one opening in front of your eyes. It shows as much as the flat page shows from a hiding spot: up and down the game's own band (about 25 degrees up and 26 down), so a creature that is low is seen as well as one that is tall, and to each side as far as the page shows in a view 16 wide by 9 high (about 54 degrees). For most spots it is on the side you came in by. Where the map names a place to look at from inside a spot, the opening is toward that place instead; the way out is where it was. You are turned to face the opening as you get in, while the picture is black (to get in without being turned, switch off the row "Turn to the way out on hiding" of the tuning panel, which is the same switch as on the flat page, or add `?xrhideturn=0` to the page's address; nothing turns you back when you get out). The opening stays where it is: turn your head or lean a little to look across the room through it; turned away from it you see black. The prompt ("Left trigger: get out") is not in the opening, so it never lies in front of a creature: it lies flat on the dark wall just under the opening (about 31 to 38 degrees under the level of your eyes, half a metre away), and if you turn to another wall of the dark it lies on that wall, low in the view. Whether it reads well there is not known yet.
-- In a hiding spot your eyes are at the spot's own height and not at yours: the height the game gives that spot, the same as on the flat page. It is 1.62 m over the floor in a spot you stand in and 1.0 m in one you crouch in, unless the map gives the spot a height of its own (lower still where you lie, as under the delivery van). So a tall player, a short one and a seated one see the same through the opening, and what the game has measured to be seen from a spot is what you see. It is done while the picture is black on the way in: the floor you stand on is raised or lowered once, by the spot's eye height less the height of your head at that moment; while the picture is black on the way out it is put back, and you are at your own height again. Nothing is moved while you can see. Inside, your head moves your eyes as it always does, one to one: lean 10 cm and you see from 10 cm further. If you rise or sink from the height you had when the black lifted, the picture darkens: from 20 cm on, black by 35 cm, and sooner where the floor or what is over you is nearer than that. Go back to where you were and it clears. The right stick's crouch does nothing inside a spot. One case to know: the height is taken at the last moment of the black, as you are then. If you duck as you get in and straighten up afterwards, your eyes rise above the spot's height by as much as you ducked, and the picture darkens; get out and get in again as you mean to stay. Your hands are raised or lowered with you, so in a spot they are where they are beside your own body. One thing more where the spot has lowered you: if you stand while the game has you lying or crouching, your hands at your sides would be under the game's floor. There a hand rests on the floor instead: it, the flashlight in it, the flashlight's light and the tablet are drawn no lower than about 5 cm over the floor, straight above where your hand is, and follow your hand again as soon as you lift it higher than that. Outside a hiding spot nothing of this is done. To keep your own eye height inside spots, add `?xrhideeye=0` to the page's address: a standing spot then shows what a player of your height sees, and a low spot lowers you by the difference between the game's standing and crouching eye. Whether the change of height under the black is felt at all in a headset is not known yet.
-- When a creature catches you, it is put on your head, so it fills your view wherever you look. For as long as it lunges your light is turned onto its head, whatever your right hand does.
+- Look through the opening to watch the room. At most hiding spots the opening faces the way you came in; at some it faces the action. Look just below it for the exit instruction. With an empty hand, take the inside grip. If you’re holding an object, use that hand’s trigger instead. You can leave even when the cue says to wait. To keep your heading on entry, turn off “Turn to the way out on hiding” in the tuning panel or add `?xrhideturn=0` to a local game address.
+- The game adjusts your view during the brief fade into cover. Under the van you see from near floor level without having to lie down. Stay at a comfortable height as you enter. Lean a little to look out. If the image darkens, return to your starting position. Crouching with the stick is disabled inside. Leaving restores your usual height. To try your own standing height in a local build, use `?xrhideeye=0`.
+- At a catch, the creature lunges into view. The light follows it through the lunge, whichever hand holds the flashlight.
 - If you take the headset off in the middle of a night, the night waits and the sound rests. Put it back on and it goes on. The same holds while the Meta menu is up over the game: your hands are the menu's then, so the night waits until you close it. (STATED from how a headset behaves; in the stand-in headset both are checked.)
 
 ## Options for one visit

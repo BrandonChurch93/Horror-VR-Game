@@ -180,7 +180,7 @@ assert.equal(listen([music('listener', 'lamp'), pulse]), null);
 assert.equal(listen([pulse]), null);
 assert.equal(listen([music('statue'), pulse, sting('lamp')]), null);
 assert.equal(listen([sting('lamp'), sting('statue'), pulse]), null);
-assert.equal(warning.read({ ...guard, phase: 'hidden' }, 'X'), null);
+assert.equal(warning.read({ ...guard, phase: 'hidden' }, 'X'), 'Wait and listen');
 // One sound update. Raising the tablet or turning the beam on and off
 // must update the advice immediately, even behind a closed door.
 warning.hear([music('lamp')]);
@@ -211,10 +211,16 @@ warning.hear([sting('lamp'), pulse]);
 assert.equal(warning.read(inside, 'A'), 'Tablet glow · A to lower');
 warning.hear([pulse]);
 assert.equal(warning.read(inside, 'A'), 'Tablet glow · A to lower');
-for (const sounds of [[music('lamp', 'statue'), pulse], [pulse], [music('statue')], [music('listener')], [sting('listener'), pulse]]) {
+for (const sounds of [[music('lamp', 'statue'), pulse], [music('statue')], [music('listener')]]) {
   warning.hear(sounds);
-  assert.equal(warning.read(inside, 'A'), null);
+  assert.equal(warning.read(inside, 'A'), 'Wait for the music to fade');
 }
+for (const sounds of [[pulse], [sting('listener'), pulse]]) {
+  warning.hear(sounds);
+  assert.equal(warning.read(inside, 'A'), 'Wait and listen');
+}
+warning.hear([{ what: 'heartbeat', hiding: true, hunted: false }]);
+assert.deepEqual(warning.panel(inside, 'X'), { warning: null });
 assert.equal(listen([music()]), null);
 check('A', 2, route);
 night.F.nocam = false;
@@ -228,10 +234,14 @@ assert.equal(tap.fixed, 2);
 assert.deepEqual(strip.lines.slice(6), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
 const way = { code: 'J12', next: 'Lobby', turn: 'Left', bearing: -Math.PI / 2 };
 warning.hear([music('lamp')]);
-const hiddenFeed = check('X', 9, way, warning.read(inside, 'X'));
+const glow = warning.panel(inside, 'X');
+const hiddenFeed = check('X', 9, way, glow.warning, null, glow.escape);
 assert.equal(hiddenFeed.camera, 9);
-assert.deepEqual(hiddenFeed.directions.slice(1), tap.directions.slice(1));
-assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
+assert.deepEqual(hiddenFeed.directions, ['Tablet glow · X to lower', 'Stay hidden', '2 of 3 fixed']);
+assert.deepEqual(strip.angles, []);
+assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Stay hidden']);
+assert.deepEqual(pauseTablet(hiddenFeed, inside), { objective: 'Stay hidden',
+  action: 'Tablet glow · X to lower', desktop: 'Tablet glow · Tab to lower' });
 const bronze = listen([music('statue')]);
 assert.equal(bronze, 'Statue: use beam or switch');
 for (const [key, cam] of [['Tab',2], ['X',3], ['A',9]]) {
@@ -393,6 +403,25 @@ for (const key of ['X', 'A', 'Tab']) {
   assert.equal(resume.guide.next, hall.next);
   assert.match(resume.guide.action, /Reset|hold E/);
   assert(!resume.warning && !resume.guide.alert);
+  // In the hollow tree the alarm is still live. Don't show the Service
+  // corridor arrow on the outage card or on the camera strip until quiet.
+  Object.assign(player, { phase: 'hidden', pace: 'still' });
+  for (const [cam, sounds] of [[3, pursuit], [4, [music('listener')]]]) {
+    const hidden = read(sounds, 77 + cam, cam);
+    assert.equal(hidden.warning, 'Wait for the music to fade');
+    assert.deepEqual(hidden.jobs, turn.jobs);
+    assert(!hidden.guide && hidden.noPicture);
+    assert.deepEqual(strip.angles, []);
+    assert.deepEqual(outage.angles, []);
+    assert.deepEqual(outage.lines, ['Stay hidden  ·  ' + key + ': Lower', 'The cameras see only haze.']);
+    assert.deepEqual(strip.lines.slice(-2), ['Climate alarm (Workshop)', 'Stay hidden']);
+    assert.deepEqual(pauseTablet(hidden, player, alarm), { objective: 'Stay hidden',
+      action: hidden.warning, desktop: hidden.warning });
+  }
+  const after = read([{what: 'heartbeat', hiding: true, hunted: false}], 90, 4);
+  assert(!after.warning && !after.escapeHeading);
+  assert.deepEqual(after.guide, resume.guide);
+  Object.assign(player, { phase: 'free', pace: 'run' });
   const closed = makeFirstWarning(), ordinary = makeTabletWarning(closed.escape);
   Object.assign(player, { x: 29.547, z: 30.491, yaw: -.698 });
   closed(chase, player, 68, key !== 'Tab');

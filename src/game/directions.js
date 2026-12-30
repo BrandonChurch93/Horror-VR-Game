@@ -451,11 +451,11 @@ function warningMix(sounds) {
 // A search can end before the music does. Use only the guard's mix,
 // never a creature's mode, path or position. A hidden guard has a
 // heartbeat even in an empty room. Only a hunted pulse counts here.
-export function coverWait(sounds) {
-  const { track, sting, hunted } = warningMix(sounds);
+function waitFromMix({ track, sting, hunted }) {
   if (track) return 'Wait for the music to fade';
   return sting || hunted ? 'Wait and listen' : '';
 }
+export const coverWait = sounds => waitFromMix(warningMix(sounds));
 
 // The first leg clears the Lobby arch before turning west. The second
 // follows the middle of the carpet, not the bearing to the next repair.
@@ -480,9 +480,11 @@ function carpetLeg(arch, b) {
 // location of a hunter. A chase sting can precede the music. Remember
 // who made it only while the heartbeat agrees and the mix stays clear.
 export function makeTabletWarning(escapeLeg, toCover) {
-  let pursuit = null, cue = null;
+  let pursuit = null, cue = null, wait = '';
   function hear(sounds) {
-    const { track, sting, hunted, mixed } = warningMix(sounds);
+    const mix = warningMix(sounds);
+    const { track, sting, hunted, mixed } = mix;
+    wait = waitFromMix(mix);
     if (!hunted || mixed || (track && track !== pursuit)) pursuit = null;
     cue = null;
     if (mixed) return;
@@ -514,6 +516,12 @@ export function makeTabletWarning(escapeLeg, toCover) {
     return null;
   }
   function panel(b, key) {
+    // Behind cover, a repair arrow can point straight back into the
+    // search. Keep the log but withhold the bearing, even in haze.
+    // A clear Lamplighter cue still tells the guard which light to cut.
+    if (b.tablet && b.phase === 'hidden' && wait) {
+      return { warning: ordinary(b, key) ?? wait, escape: { heading: 'Stay hidden' } };
+    }
     if (b.tablet && b.phase === 'free' && cue && escapeLeg) {
       const leg = escapeLeg(b, cue);
       // A look back or an expired escape is not a new instruction to

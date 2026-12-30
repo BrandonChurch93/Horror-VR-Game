@@ -54,9 +54,8 @@ function readPanel(t) {
   rows.push({ kind: 'number', own: OWN.snap, label: () => 'Snap step, degrees' });
   rows.push({ kind: 'number', own: OWN.smooth, label: () => 'Smooth turn, degrees a second' });
   rows.push({ kind: 'check', label: () => 'Darkened edge while a stick moves the view', get: () => XR.edge.on, set: (v) => { XR.edge.on = !!v; } });
-  // and one more of the headset's own: the short buzz in the left controller when the left hand comes within reach of a thing
-  // (hands.js). On at the start of a visit; this row switches it off and on
-  rows.push({ kind: 'check', label: () => 'Buzz in the left hand when it reaches a thing', get: () => XR.buzz.on, set: (v) => { XR.buzz.on = !!v; } });
+  // The reach buzz follows the working hand when the flashlight changes sides.
+  rows.push({ kind: 'check', label: () => 'Buzz in the ' + (XR.hands.light === 'left' ? 'right' : 'left') + ' hand when it reaches a thing', get: () => XR.buzz.on, set: (v) => { XR.buzz.on = !!v; } });
   for (const grp of R.groups) {
     rows.push({ kind: 'head', label: () => grp.head });
     for (const r of grp.rows) rows.push({ kind: 'number', path: r.path, label: () => r.label });
