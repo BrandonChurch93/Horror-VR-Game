@@ -148,7 +148,22 @@ export function buildCreatures(map, rules) {
       if (i === 0 && (c.lit || !c.awake)) return;                         // the Statue under a light, or not yet awake: nothing moves
       s.t += BODY_DT;
       s.moving += ((speed > 0.05 ? 1 : 0) - s.moving) * 0.15;
-      if (speed > 0.05) { s.yaw = turnTo(s.yaw, yawTo(c.vx, c.vz), 6 * BODY_DT); s.phase += (speed * BODY_DT / r.stride) * TAU; }
+      const walking = speed > 0.05;
+      let facing = walking ? yawTo(c.vx, c.vz) : s.yaw, focus = 0;
+      // The last path segment can run past the guard's shoulder. The
+      // Lamplighter's long neck magnifies that error. As it closes, turn
+      // from following the path to facing the guard, not the camera aim.
+      // Keep the same turn speed, footfalls and actual path.
+      if (i === 1 && c.mode === 'chase' && Array.isArray(eye) && eye.length === 3 && eye.every(Number.isFinite)) {
+        const dx = eye[0] - c.x, dz = eye[2] - c.z, d = Math.hypot(dx, dz);
+        if (d > 1e-6) {
+          focus = 1 - THREE.MathUtils.smoothstep(d, 2 * r.stride, 4 * r.stride);
+          const turn = yawTo(dx, dz) - facing;
+          facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * focus;
+        }
+      }
+      if (walking || focus) s.yaw = turnTo(s.yaw, facing, 6 * BODY_DT);
+      if (walking) s.phase += (speed * BODY_DT / r.stride) * TAU;
       const w = Math.sin(s.phase), w2 = Math.sin(s.phase * 2), m = s.moving, idle = 1 - m, t = s.t;
       const hunting = c.mode === 'chase' || c.mode === 'hunt' || c.mode === 'open' ? 1 : 0;
       if (i === 0) {
@@ -163,9 +178,10 @@ export function buildCreatures(map, rules) {
         r.legs[0].rotation.x = w * 0.6 * m; r.legs[1].rotation.x = -w * 0.6 * m;
         r.arms[0].rotation.x = -w * 0.4 * m - 0.2 + Math.sin(t * 1.3) * 0.08; r.arms[1].rotation.x = w * 0.4 * m - 0.2 + Math.sin(t * 1.3 + 2) * 0.08;
         r.body.rotation.x = -0.12 - 0.1 * hunting + Math.sin(t * 1.1) * 0.03; r.body.position.y = r.legs[0].position.y + Math.abs(w) * 0.03 * m + Math.sin(t * 1.6) * 0.012;
-        // the neck leads: it reaches forward and weaves, more when it hunts
-        r.neck.rotation.x = -0.5 - 0.25 * hunting + Math.sin(t * 0.9) * 0.1; r.neck.rotation.y = Math.sin(t * 0.55) * (0.45 - 0.2 * hunting);
-        r.n2.rotation.x = -0.55 + Math.sin(t * 0.9 + 0.8) * 0.12; r.n2.rotation.y = Math.sin(t * 0.55 + 0.7) * 0.3;
+        // Stalk with a sideways weave, then steady the jaws for the bite.
+        const weave = 1 - focus;
+        r.neck.rotation.x = -0.5 - 0.25 * hunting + Math.sin(t * 0.9) * 0.1; r.neck.rotation.y = Math.sin(t * 0.55) * (0.45 - 0.2 * hunting) * weave;
+        r.n2.rotation.x = -0.55 + Math.sin(t * 0.9 + 0.8) * 0.12; r.n2.rotation.y = Math.sin(t * 0.55 + 0.7) * 0.3 * weave;
         r.n3.rotation.x = -0.35 + Math.sin(t * 1.4) * 0.12; r.stalk.rotation.x = Math.sin(t * 2.1) * 0.25 + w2 * 0.1 * m; r.stalk.rotation.z = Math.sin(t * 1.7) * 0.2;
         r.glow.intensity = rules.stage.lantern.candela * (1 + Math.sin(t * 5.3) * 0.11 + Math.sin(t * 13.1) * 0.055);
         r.jaw.scale.setScalar(1);

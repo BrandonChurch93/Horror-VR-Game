@@ -266,7 +266,8 @@
 ## See past the tablet in a chase
 - On desktop, select Camera 2 and keep the tablet up as you walk through the Great Hall arch. A nearby patrol alone shouldn't shift the tablet. If the Listener hears you, look down the aisle. Its charge and the floor ahead should be visible past the tablet, even when the Workshop alarm clouds the cameras.
 - Switch feeds without closing the tablet. The picture, buttons and warning move together. The aiming dot stays clear. Overlapping music should not send the tablet back to the middle or invent a hunter's name.
-- Try a lit tablet on foot near the Lamplighter in the Loading dock. The same movement leaves the path clear. Turn off the beam with F and close the tablet with Tab to stop giving away light. Neither this chase nor the Listener's enables the Statue's reach behind you.
+- In the Loading dock, keep the Lamplighter in sight as you switch from Camera 9 to 8 and back. Its neck should stop swaying sideways as it closes, keeping its eyes and teeth clear of the tablet when you're facing it. Turning away shouldn't turn the view back for you.
+- Turn off the beam with F and close the tablet with Tab to stop giving away light. Neither this chase nor the Listener's enables the Statue's reach behind you. If caught with both lights on, check that the report names both.
 - From cover, reopen the tablet. Expect the large view, all nine buttons and the current warning. Changing cameras doesn't hide the glow. In VR, the tablet follows your hand throughout.
 
 ## Let the Listener pass

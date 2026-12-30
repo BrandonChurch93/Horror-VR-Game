@@ -5,6 +5,7 @@ import { register } from 'node:module';
 import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Vector3 } from 'three';
 import { XR } from '../src/xr/numbers.js';
 import { makeInput } from '../src/xr/input.js';
+import { buildCreatures } from '../src/creatures/standins.js';
 import { buildTablet } from '../src/game/tablet.js';
 import { buildShiftDesk } from '../src/game/shift-desk.js';
 import { makeFirstWarning, makeTabletWarning, pausedWarning } from '../src/game/directions.js';
@@ -419,6 +420,31 @@ for (const [key, cam, trigger] of [['Tab',2,'F'], ['X',3,'Right trigger'], ['A',
     settle(inside, 8);
     assert.equal(group.position.x, 0);
     assert.equal(group.scale.x, 1);
+  }
+  // The last straight path in the dock passes the guard's shoulder.
+  // A clear aiming dot alone didn't stop the neck swinging behind Camera 9.
+  other.hear([sting('lamp'), pulse]);
+  settle(atPlate, 8);
+  const edge = Math.max(...[-1, 1].flatMap(y => [-1, 1].map(z =>
+    project(width / 2, y * height / 2, z * depth / 2).x)));
+  const cast = buildCreatures(map, rules), lamp = cast.rigs[1];
+  const lens = camera.clone(false), eye = [8.09, rules.hand.eye, 3.105];
+  lens.position.fromArray(eye);
+  cast.face(1, 1, 0);
+  const approach = n => [{ awake: false, x: 0, z: 0, vx: 0, vz: 0 },
+    { awake: true, mode: 'chase', x: 6.24 + .0465 * n, z: 3.55 - .0015 * n, vx: 2.79, vz: -.09 }];
+  for (let n = 0; n <= 19; n++) {
+    cast.step(approach(n + 1), null, eye);
+    if (n !== 13 && n !== 19) continue;
+    cast.place(approach(n));
+    lens.rotation.set(...(n === 13 ? [-.099, 1.84] : [-.15, 2]), 0, 'YXZ');
+    lens.updateMatrixWorld();
+    const eyes = [-1, 1].map(s => lamp.head.localToWorld(new Vector3(.059 * s, .081 + .0025 * s, -.11)));
+    const mouth = lamp.maw.localToWorld(new Vector3(0, -.115, -.119));
+    for (const point of [...eyes, mouth]) {
+      const { x, y, z } = point.project(lens);
+      assert(x > edge && x < 1 && Math.abs(y) < 1 && Math.abs(z) < 1, 'Lamplighter lost behind tablet or out of frame');
+    }
   }
   other.hear([music('lamp'), {what:'heartbeat', hunted:false}]);
   settle(atPlate, 0);
