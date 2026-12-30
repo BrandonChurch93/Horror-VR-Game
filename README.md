@@ -27,7 +27,7 @@ On Intel HD/UHD and recognized software graphics the game starts with the lighte
 | Distract a creature | Click to pick up an object, then click to throw it. |
 | Pause or check the controls | Press P or Escape. Press P again or choose Resume shift to return. |
 
-Switching away from the game or losing mouse capture [pauses the shift](FLOWS.md#pause-on-desktop). The hunters, clock and sound stop. The pause screen shows your room, hiding place and current alarm. You can open Controls without restarting. When you return, press movement keys again and hold E again to finish a repair. Keep the tab open: reloading starts over.
+Switching away from the game or losing mouse capture [pauses the shift](FLOWS.md#pause-on-desktop). The hunters, clock and sound stop. The pause screen shows your room, hiding place and the time left on the repair. You can open Controls without restarting. When you return, press movement keys again to move. To finish a repair, stand still at the panel, release E and hold it again. Keep the tab open: reloading starts over.
 
 ## Check the cameras
 
@@ -51,9 +51,11 @@ For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first 
 
 During a shift, use the two buttons on the flashlight controller to [pause in VR](FLOWS.md#pause-in-vr) and change how the right stick turns you. With the light on the right, tap **A** to pause, **B** to switch between smooth and snap turns, then **A** to resume. With the light on the left, use **X**, **Y**, **X**. Tap one at a time.
 
-The board shows your location, alarm and controls. The **Right stick** line shows the current turn mode and speed or step size. The hunt stops while you read or change it. Centre both sticks before moving or turning and take a fresh grip to continue a repair. Walking and running always use the left stick.
+The board shows your location and the time left on the whole repair. Read the gold action line for which hand to use and what to do next. A time in parentheses is for that step alone. For example, if Reset has 1.5 seconds left and the total is 3.5 seconds, the last 2 seconds are for the dial. At the keypad, resume on the button named on the board.
 
-If VR ends mid-shift, [the night pauses](FLOWS.md#resume-an-interrupted-shift). Keep that tab open and choose **Resume VR** or **Continue on desktop**. The clock and hunters stay put even if you cancel a VR request. Closing or reloading the tab loses the night.
+The **Right stick** line shows the current turn mode and speed or step size. The hunt stops while you read or change it. Centre both sticks before moving or turning. Take a fresh grip to continue a turn or lift. Walking and running always use the left stick.
+
+If VR ends mid-shift, [the night pauses](FLOWS.md#resume-an-interrupted-shift). Keep that tab open. The pause screen gives separate VR and desktop instructions for the same repair. Choose **Resume VR** to use the hand action or **Continue on desktop** to use E. Canceling a VR request keeps the night on hold. Closing or reloading the tab loses it.
 
 Let go of both triggers. When the board says “Pull a trigger to start the night” in green, pull either one. If you pulled too early, follow the amber release instruction first. The build has been tested in emulation. Comfort and performance on a real headset are still unknown.
 
