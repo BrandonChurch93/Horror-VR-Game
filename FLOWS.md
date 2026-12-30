@@ -286,6 +286,13 @@
 - If the Listener passes while you check the tablet in the Workshop, “Danger · Hold still” takes priority over the compass. Close the tablet and stay still. Facing the bench, the warning should stay up while the Listener passes behind you. Look back at a nearby hunter and the words should clear your view. Once the warning ends, the turn to the climate panel should return without another tablet press.
 - At the panel: follow the last steps to Reset. Hold with the free index finger until “Reset done”, lift the finger, squeeze the indicated grip on the dial and turn counterclockwise. Keep the grip until green. On desktop stand still and hold E. Expect “1 of 3 fixed” and a clear camera feed.
 
+## From the Workshop to the sentry box
+- Start: on the default night, stay by the green climate panel until the Armour hall motion sensor trips. Check the tablet. If it says “Danger · Hold still”, close it and centre the stick. Wait for the next turn, not a brief pause in the sound. “Behind you: Service corridor” should appear above the panel without another press. Turn around.
+- Sneak past the paint tins and through the Service corridor. If you stop to turn by the tins, look for both the pickup and the direction below the door sign. Look down to take the tins or leave them alone. Keep walking past the striped trolley and cleaner’s cupboard for “Ahead: Armour hall”. Stop or reach for a hiding place to use it instead.
+- In Armour hall, follow “Reset keypad” past the cannon. Move closer if asked. Hold 1, 5, 9, then Enter with the free index finger, one second each. Lift the finger between keys. On desktop stand still and hold E. Green confirms the repair. Leave the tablet closed so its glow doesn't give you away.
+- With the flashlight off, follow “Cover: Sentry box”. Turn right, sidestep when asked and sprint on “Straight ahead”. Centre the stick at “Walk forward”, walk past the armour and step left when asked. The turn should stay visible with a hunter behind you and clear when you look back at it. The tent is laced shut on this night.
+- At the brass handle, use the free grip to pull about 20 cm toward you. Release once inside and watch through the slit. Use E on desktop. The next alarm is the running tap. If the exit still says “Stay hidden”, give the search time to pass.
+
 ## Dodge or throw the bottles
 - Start: turn left onto the red carpet from the Lobby arch. The brass drinks trolley stands on the left with the bottle carrier on the top shelf. The open strip of carpet runs to its right.
 - Pass on the right: the bottles stay upright. Cut close at a walk or sprint: the trolley rolls back, glass falls across the carpet and there is one crash. Keep running to the hollow tree.
