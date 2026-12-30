@@ -159,17 +159,16 @@ function transport(manifest, rate) {
   const assets = new Map(Object.entries(manifest).map(([name,meta])=>[here(name),[...meta,name]]));
   const load = window.fetch.bind(window);
   async function loadPack(name, retry = true) {
-    let reply;
+    // One retry per shared request, including a connection lost after headers.
     try {
-      reply = await load(here(name));
+      const reply = await load(here(name));
+      if (retry && [502, 503, 504].includes(reply.status)) return loadPack(name, false);
+      if (!reply.ok) throw new Error('Museum file '+name+' failed to load ('+reply.status+').');
+      return await reply.json();
     } catch (error) {
       if (retry && error.name === 'TypeError') return loadPack(name, false);
       throw error;
     }
-    // One retry per shared request, not one for every texture in it.
-    if (retry && [502, 503, 504].includes(reply.status)) return loadPack(name, false);
-    if (!reply.ok) throw new Error('Museum file '+name+' failed to load ('+reply.status+').');
-    return reply.json();
   }
   // A loader can abandon its own request, but not a sibling in the same pack.
   function member(name, signal) {
