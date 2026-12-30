@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
+import { DISPATCH_BREAK } from '../src/game/directions.js';
 import { WORDS, wordsOf, lightOf, AT_EDGE, atEdgeOf } from '../src/game/input.js';
 import { nightReport, retryTip } from '../src/game/screens.js';
 
@@ -137,14 +138,23 @@ try {
       await source('right', 'none'); await P.pass(0.2); row.notAtEdge = await prompt(); row.wantNotAtEdge = `${R.use}: hide in here (${h.name})`;
       await source('left', h.code); await P.pass(0.2); row.otherWay = await prompt(); row.wantOtherWay = `${AT_EDGE(L, kind, false, false)}: hide in here (${h.name})`;
       await source('right', 'all'); await P.pass(0.2);
-      await G(() => { window.__w.use = true; }); row.gotIn = await until(() => window.__game.screen().prompt.endsWith(': get out'), null, 8); await G(() => { window.__w.use = false; });
-      row.inside = await prompt(); row.wantInside = `${AT_EDGE(R, kind, true, false)}: get out`;
+      await G(() => { window.__w.use = true; });
+      row.gotIn = await until(code => window.__game.night().player.hidden === code &&
+        window.__game.screen().prompt.includes('Exit: '), h.code, 8);
+      // Read the prompt and clock together: a new minute can begin between
+      // browser calls. This quiet night has no alarms and the tablet is down.
+      const inside = await G(() => {
+        window.__w.use = false;
+        return { prompt: window.__game.screen().prompt, clock: window.__game.night().clock };
+      });
+      row.inside = inside.prompt;
+      row.wantInside = `${inside.clock} · No active alarms${DISPATCH_BREAK}Exit: ${AT_EDGE(R, kind, true, false)}`;
       await P.pass(0.3);
       await G(() => { window.__w.use = true; }); row.gotOut = await until(() => window.__game.night().player.hidden === null && !window.__game.night().player.gettingOut, null, 8); await G(() => { window.__w.use = false; });
       await P.pass(0.5);
       break;
     }
-    row.ok = !!row.code && row.outside === row.wantOutside && row.notAtEdge === row.wantNotAtEdge && row.otherWay === row.wantOtherWay && row.gotIn && row.inside === row.wantInside;
+    row.ok = !!row.code && row.outside === row.wantOutside && row.notAtEdge === row.wantNotAtEdge && row.otherWay === row.wantOtherWay && row.gotIn && row.inside === row.wantInside && row.gotOut;
     record.spots.push(row);
   }
   say(`at one open hiding spot of each of the ${kinds.length} kinds the prompt names what the hand does at the edge, outside and inside; for a source that does not say the spot is its hand's it names the trigger as before; with the hands the other way round it names the right hand`,

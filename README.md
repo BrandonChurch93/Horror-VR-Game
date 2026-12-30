@@ -164,6 +164,8 @@ After a catch or at dawn, read the report. In VR, wait for the choice you want t
 | Retry night | X (A with the flashlight on the left) | **Retry night** or R |
 | New night | Either trigger | **New night**, Enter or Space |
 
+After a Listener catch, the report names the last sound it heard you make, not necessarily the one that started the chase. If it heard you walking or running, release Shift and hold Z + S to sneak back, or center the left stick and tilt it halfway back. If it could hear you even while sneaking, stand still and let it pass. Your thrown distractions don't count as footsteps.
+
 After a Lamplighter catch, the report tells you which lights were on when it reached you. That isn't necessarily what drew it over. “In play” names the controls for your next attempt: right trigger and X, left trigger and A, or F and Tab. On the report itself, use the choices in the table.
 
 If the doors stay chained at 6 AM, the report pairs each missed repair with its room. Look for the same names on the tablet and follow the amber signs when each alarm sounds. Completed repairs don't appear in that list. A catch on a shorter attempt won't reveal later alarms.

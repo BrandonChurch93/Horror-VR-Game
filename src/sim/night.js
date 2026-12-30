@@ -143,7 +143,7 @@ function createSim(W) {
     const order = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = rs() * (i + 1) | 0;[order[i], order[j]] = [order[j], order[i]]; }
     const only = opt.only || null;
     const C = [0, 1, 2].map(i => ({ graceUntil: -1, i, id: CNAME[i], awake: false, wakeAt: cfg.wakes[order.indexOf(i)], node: wakeNode[i], prev: wakeNode[i], budget: 0, mode: 'dormant', last: wakeNode[i], tMode: 0, ringPos: 0, station: -1, lingerUntil: -1, wNode: -1,
-      knowsHide: -1, relief: 0, lit: false, loud: false, ep: null, pressed: false, sees: false, heardAt: -1e9, heardHide: -1 }));
+      knowsHide: -1, relief: 0, lit: false, loud: false, ep: null, pressed: false, sees: false, heardAt: -1e9, heardHide: -1, heardSound: null }));
     if (only) for (const c of C) if (!only.includes(c.id)) c.wakeAt = 1e9;
     if (opt.wakeAll) for (const c of C) if (c.wakeAt < 1e9) c.wakeAt = 0;
     const S = C[0], L = C[1], E = C[2];
@@ -175,6 +175,10 @@ function createSim(W) {
     let told = opt.tell ? [] : null;      // with opt.tell: what happened in this step, for the game's drawing and sound (see tick)
     const log = (type, o) => { if (events) events.push(Object.assign({ t: +st.t.toFixed(2), type }, o || {})); if (told) told.push(Object.assign({ type }, o || {})); };
     let ev = [];           // sounds made during this step
+    // Keep the origin with the exact event, even when several objects fall
+    // in one step. Don't change the events read by audio or replay traces.
+    const origin = new WeakMap();
+    function soundFrom(code, sound) { origin.set(sound, code); ev.push(sound); }
     let exitPhase = false, done = false, quietT = 0;
 
     function hopOf(ag) {
@@ -325,7 +329,10 @@ function createSim(W) {
       const hk = (F.mask ? cfg.noise.maskHear : 1) * (F.pa ? cfg.noise.paHear : 1);
       for (const e of ev) { const m = e.r * hk - (e.self ? c.dP : dist(c.node, e.node)); if (m < 0) continue; const sc = m + (e.loud ? 100 : 0); if (sc > bsc) { bsc = sc; best = e; } }
       if (best) {
-        if (best.byPlayer) { c.heardAt = st.t; c.heardHide = best.hide; }
+        if (best.byPlayer) {
+          c.heardAt = st.t; c.heardHide = best.hide;
+          c.heardSound = best.hide >= 0 ? 'hide' : origin.get(best) ?? best.what ?? null;
+        }
         if (events && (!c.lastHeardLog || st.t - c.lastHeardLog >= 1)) { c.lastHeardLog = st.t; log('heard', { what: best.what || (best.loud ? 'loud' : 'faint'), r: +(best.r * hk).toFixed(1), from: +(best.self ? c.dP : dist(c.node, best.node)).toFixed(1) }); }
         if (!HUNT[c.mode]) startEp(c, best.byPlayer); else if (best.byPlayer && c.ep && !c.ep.player) { c.ep.player = true; M.chases[c.i]++;
           // R441 (the lead, Dec 20, 2026): a search for some other sound (a thrown thing) that turns to the guard is a hunt of the
@@ -371,17 +378,17 @@ function createSim(W) {
     }
     function workOn() {                    // one step of work on the fault in hand
       const j = jobs[P.fixing];
-      if (j.loud) ev.push({ node: P.node, r: cfg.noise.fixLoud, loud: true, steady: true, byPlayer: true, hide: -1, what: 'loud job', self: true });
+      if (j.loud) soundFrom(j.code, { node: P.node, r: cfg.noise.fixLoud, loud: true, steady: true, byPlayer: true, hide: -1, what: 'loud job', self: true });
       j.prog += dt;
       if (j.prog >= j.secs) { j.fixedAt = st.t; M.jobsFixed++; M.fixDelay.push(st.t - j.brokeAt); P.fixing = -1; P.wantFix = -1; refreshFaults(); log('fixed', { job: j.code }); }
     }
     function knock(m, x) {
       const node = x === undefined ? m.node : nodeNear(x, m.y, m.node);
-      ev.push({ node, r: cfg.noise[m.reach], loud: true, byPlayer: true, hide: -1 });
+      soundFrom(m.code, { node, r: cfg.noise[m.reach], loud: true, byPlayer: true, hide: -1 });
       M.bumps++;
       log('bump', x === undefined ? { what: m.code } : { what: m.code, x });
     }
-    function bang(d) { fireDone[d.i] = st.t + 3; ev.push({ node: d.node, r: cfg.noise.fireDoor, loud: true, byPlayer: true, hide: -1 }); log('bang', { door: d.code }); }
+    function bang(d) { fireDone[d.i] = st.t + 3; soundFrom('door', { node: d.node, r: cfg.noise.fireDoor, loud: true, byPlayer: true, hide: -1 }); log('bang', { door: d.code }); }
     function playerStep() {
       P.moved = false;
       if (P.entering > 0) { P.entering -= dt; if (P.entering <= 0) finishEnter(); return; }

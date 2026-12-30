@@ -172,6 +172,12 @@ export async function makeGame(o) {
     if (M.caughtBy === 'lamp') {
       const { flash, tablet } = session.night.P;
       report.atCatch = { flashlight: flash, tablet };
+    } else if (M.caughtBy === 'listener') {
+      // A catch requires fresh hearing. The guard may already have stopped
+      // or the Listener may have turned toward a decoy since that sound.
+      const heard = session.night.C[end.who].heardSound;
+      const object = body.makers.find(m => m.code === heard && m.kind !== 'lure');
+      report.atCatch = object ? { heard, object: object.name } : { heard };
     }
     nights.push(report);
     tuning?.closed(session, nightNo, lastLine);

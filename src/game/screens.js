@@ -43,15 +43,38 @@ function lampTip(atCatch, key) {
   return `Your flashlight and tablet were off.\nStay out of the Lamplighter’s glow.\n${controls}`;
 }
 
+// Describe only the last sound the Listener picked out from the guard.
+// A dropped distraction can draw it away without giving away the guard.
+function listenerTip(atCatch, key) {
+  const { heard, object } = atCatch ?? {};
+  const keyboard = key === 'Tab';
+  if (object) {
+    const pass = keyboard ? 'Release Shift. Hold Z to sneak past.'
+      : 'Center the left stick. Tilt it halfway to sneak past.';
+    return 'It heard the ' + object.toLowerCase() + '.\n' + pass;
+  }
+  switch (heard) {
+    case 'sneak': return 'It heard even your quiet steps.\nStand still and let it pass.';
+    case 'hide': return 'It heard you slip into hiding.\nTake cover before it gets close.';
+    case 'switch': return 'It heard the switch click.\nWait for it to pass before switching lights.';
+    case 'door': return 'It heard the fire doors bang.\nLet it pass before you push through.';
+    case 'J4': return 'It heard the pipe valve turn.\nLet it pass before you start the repair.';
+    case 'J5': return 'It heard the roller door motor.\nLet it pass before you press the button.';
+  }
+  const clue = heard === 'run' ? 'It heard you running.'
+    : heard === 'walk' ? 'It heard you walking.' : 'The Listener follows noise.';
+  const retreat = keyboard ? 'Release Shift. Hold Z + S to sneak back.'
+    : 'Center the left stick. Tilt halfway back to sneak.';
+  return clue + '\n' + retreat;
+}
+
 // Use the actual result, not the wording of the report. A new start or a
 // successful dawn must not repeat advice from an earlier loss.
 export function retryTip(report, key = 'Tab') {
   if (!report || report.win) return '';
   if (report.reason !== 'caught') return `In play: ${key} for tablet · Follow the amber signs`;
   if (report.caughtBy === 'lamp') return lampTip(report.atCatch, key);
-  if (report.caughtBy === 'listener') return key === 'Tab'
-    ? 'The Listener follows noise. Release Shift and hold Z + S to sneak back.'
-    : 'The Listener follows noise. Center the left stick, then tilt halfway back to sneak.';
+  if (report.caughtBy === 'listener') return listenerTip(report.atCatch, key);
   if (report.caughtBy === 'statue') return 'Use your beam or a wall switch to freeze the Statue. Give it room as you pass.';
   return '';
 }

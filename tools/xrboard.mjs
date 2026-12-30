@@ -158,6 +158,28 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       'the light controls sit above retry and new night for ' + input.tabletKey, printed.slice(-rows.length).join(' / '));
   }
 }
+// The player can swap hands on this screen. Keep the observation and
+// the movement stick, but use the new hand's retry and settings buttons.
+{
+  const { w } = make();
+  const loss = { reason:'caught', caughtBy:'listener' };
+  for (const input of [WORDS.headset, WORDS['headset, flashlight left']]) {
+    for (const atCatch of [{ heard:'walk' }, { heard:'N5', object:'Picture frames leaning on a shelf' }]) {
+      const tip = retryTip({ ...loss, atCatch }, input.tabletKey);
+      const screen = { key:'title', lines:[
+        { role:'name', text:'Horror VR Game' },
+        { role:'report', text:'Night 1: The Listener caught you at 12:36 AM, with 0 of 3 faults fixed.' },
+        { role:'tip', text:tip }, { role:'retry', text:input.retry, state:'ready' },
+        { role:'start', text:input.next, state:'ready' }, { role:'settings', text:input.settings },
+      ] };
+      printed.length = 0;
+      w.frame({ screen, head:[0,1.62,0], yaw:0, prompt:null });
+      const rows = [...tip.split('\n'), input.retry, input.next, input.settings];
+      say(w.boards.big.fits && tip.includes('left stick') && rows.every((row,i) => printed.at(i-rows.length) === row),
+        'Listener ' + atCatch.heard + ' and both choices fit for ' + input.tabletKey, printed.slice(-rows.length).join(' / '));
+    }
+  }
+}
 // Three missed repairs must each occupy their own line without displacing either action.
 {
   const { w } = make();
