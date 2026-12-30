@@ -2,7 +2,7 @@
 
 Open the private playtest in Quest Browser. If you see **Open game in new tab**, choose it and switch to that tab. Choose **Enter VR**, allow VR, then release both triggers. Pull either trigger when the start message turns green. You clock in at midnight in Security.
 
-Playing without sound? In the tab that offers **Enter VR**, open **Sound & mouse** first and turn Loudness down to 0. The amber warnings work with the volume off.
+Playing without sound? To start muted, open **Sound & mouse** in the tab that offers **Enter VR** and set Loudness to 0. Already playing? Pause and tap the lower button on your tablet hand until the board says “Muted”. The amber warnings still work.
 
 ## Keep the sticks in the same hands
 
@@ -16,6 +16,7 @@ Tilt the left stick a little to sneak, all the way to walk or click it while mov
 | Pull, slide, turn or grab | Left grip | Right grip |
 | Open or put away tablet / next camera | X / Y | A / B |
 | Pause or resume / change turn mode while paused | A / B | X / Y |
+| Quieter / louder while paused | X / Y | A / B |
 | Retry this night at the report | X | A |
 
 Keep your tablet hand low and close to see over the screen. Lift it or reach forward to read. The glow can give you away even inside a hiding place. Lowering your hand leaves the screen lit. Press the same button again to close it.

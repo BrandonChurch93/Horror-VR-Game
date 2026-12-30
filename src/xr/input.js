@@ -22,6 +22,7 @@ import { BODY_DT } from '../core/time.js';
 //   X            tablet up and down; retry at a report  Y            the next camera, while the tablet is up
 //   A            tap during the shift for pause and controls; tap again to resume (X if the flashlight is in the left hand)
 //   B            while paused only, tap for smooth or snap turning (Y with the light in the left hand)
+//   X / Y        while paused only, quieter / louder (A / B with the light in the left hand)
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
 //   Y at the title  the settings board (settings.js); while it is up the left stick and either trigger are the board's
@@ -130,28 +131,31 @@ export function makeInput() {
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
   const dead = (v) => (Math.abs(v) < XR.stick.dead ? 0 : v);
 
-  // The flashlight hand's two buttons together are the tuning chord.
-  // Require a neutral sample, one button alone, then both up on the same
-  // controller. Neither half of a chord (in either order) is a guide tap.
-  let pauseSource = null, pauseDown = null;
+  // One button between neutral samples on the same controller. A held
+  // tablet or camera key on entry isn't a volume request. The tuning
+  // chord and presses overlapping on the two hands aren't taps either.
+  let pauseSource = null, volumeSource = null, pauseDown = null;
   let centreMove = false, centreTurn = false, openGripR = false;
-  function cancelPause() { pauseSource = null; pauseDown = null; }
+  function cancelPause() { pauseSource = volumeSource = pauseDown = null; }
   function guideAction(session, paused) {
-    let light;
+    let light = null, free = null;
     if (session && !wish.panel.on) for (const src of session.inputSources) {
-      if (src.handedness === XR.hands.light && src.gamepad?.buttons[4]) { light = src; break; }
+      if (!src.gamepad?.buttons[4]) continue;
+      if (src.handedness === XR.hands.light) light = src;
+      else if (paused && (src.handedness === 'right' || src.handedness === 'left')) free = src;
     }
     const lower = pressed(light?.gamepad, 4), upper = pressed(light?.gamepad, 5);
-    if (!light || (upper && (!paused || lower))) { cancelPause(); return null; }
-    if (light !== pauseSource) cancelPause();
-    if (lower || upper) {
-      const action = lower ? 'pause' : 'turn';
+    const less = pressed(free?.gamepad, 4), more = pressed(free?.gamepad, 5);
+    if (!light || (upper && !paused) || lower + upper + less + more > 1) { cancelPause(); return null; }
+    if (light !== pauseSource || free !== volumeSource) cancelPause();
+    if (lower || upper || less || more) {
+      const action = lower ? 'pause' : upper ? 'turn' : less ? 'quieter' : 'louder';
       if (pauseDown && pauseDown !== action) cancelPause();
       if (pauseSource) pauseDown = action;
       return null;
     }
     const tap = pauseDown;
-    pauseSource = light; pauseDown = null;
+    pauseSource = light; volumeSource = free; pauseDown = null;
     return tap;
   }
 

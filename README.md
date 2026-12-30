@@ -25,7 +25,7 @@ On Intel HD/UHD and recognized software graphics the game starts with the lighte
 | Use or hide | Press E at a prompt. Press it again to leave a hiding spot. |
 | Repair a fault | Stop at the prompt and hold E. You can look around while you work. |
 | Distract a creature | Click to pick up an object, then click to throw it. |
-| Pause or check the controls | Press P or Escape. Press P again or choose Resume shift to return. |
+| Pause, adjust sound or check the controls | Press P or Escape. Choose Quieter or Louder for each step. Press P or choose Resume shift to return. |
 
 Switching away from the game or losing mouse capture [pauses the shift](FLOWS.md#pause-on-desktop). The hunters, clock and sound stop. The pause screen shows your room and hiding place. If a hunter warning is on screen or on the tablet, you'll see it instead of the repair instructions. You can open Controls without restarting. When you return, press movement keys again to move. To finish a repair, stand still at the panel, release E and hold it again. Keep the tab open: reloading starts over.
 
@@ -58,6 +58,8 @@ Directions return when you close the tablet, enter another room or leave cover. 
 For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). If the preview shows **Open game in new tab**, choose it and switch to that tab. Choose **Enter VR** before starting the night. Canceling the VR request leaves you at the title. Try again there.
 
 During a shift, use the two buttons on the flashlight controller to [pause in VR](FLOWS.md#pause-in-vr) and change how the right stick turns you. With the light on the right, tap **A** to pause, **B** to switch between smooth and snap turns, then **A** to resume. With the light on the left, use **X**, **Y**, **X**. Tap one at a time.
+
+To [adjust volume](FLOWS.md#adjust-volume-without-leaving-the-night), pause and use the hand opposite the flashlight. Tap **X** for quieter or **Y** for louder (A or B with the flashlight on the left). Each tap changes one step. At zero the board says “Muted”. Resume to hear the new level. Those buttons now work the tablet and cameras again.
 
 If you [pause during a warning](FLOWS.md#pause-during-a-warning), read the gold line for your next move. At the Great Hall arch, for example, the Listener may send you running left onto the red carpet. Your repair count stays visible. If you leave VR, the browser shows both sets of controls when they differ.
 

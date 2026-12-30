@@ -6,7 +6,10 @@ import { retryTip } from '../src/game/screens.js';
 import { makeInput, titleControls } from '../src/xr/input.js';
 import { XR } from '../src/xr/numbers.js';
 import { makeSettings } from '../src/xr/settings.js';
+import { makeSettings as makeGameSettings } from '../src/game/settings.js';
+import { readFileSync } from 'node:fs';
 
+const table = JSON.parse(readFileSync(new URL('../config/rules.json', import.meta.url))).stage.settings;
 const ready = Math.ceil(XR.words.startAfter / BODY_DT);
 const dockLoss = { reason: 'caught', caughtBy: 'lamp', atCatch: { flashlight: false, tablet: true } };
 const pad = (handedness, pressed = []) => ({ handedness, gamepad: {
@@ -31,8 +34,15 @@ for (const light of ['right', 'left']) {
   assert(help.includes(pause + ': pause') && words.help.join(' ').includes(pause + ': pause'));
   const change = light === 'right' ? 'B' : 'Y';
   assert(help.includes(change + ' while paused: smooth or snap turn'));
+  assert(help.includes('Volume while paused: ' + key + ' quieter, ' + camera + ' louder.'));
+  const gameSettings = makeGameSettings(table);
+  const volumes = [];
+  gameSettings.onChange((name, value) => { assert.equal(name, 'loud'); volumes.push(value); });
   for (const mode of ['smooth', 'snap']) {
-    const guide = words.guide({ mode, smooth: 105, snap: 45 });
+    const turn = { mode, smooth: 105, snap: 45 };
+    assert.equal(words.guide(turn).volumeHint, null);
+    const guide = words.guide(turn, gameSettings.volume());
+    assert.equal(guide.volumeHint, 'Volume: 10 of 10   ·   ' + key + ' quieter   ·   ' + camera + ' louder');
     assert.equal(guide.hint, 'Tap ' + pause + ' to resume');
     assert.equal(guide.turn, mode);
     assert.equal(guide.turnHint, 'Tap ' + change + ' for ' + (mode === 'smooth' ? 'snap' : 'smooth') + ' turn');
@@ -106,6 +116,7 @@ for (const light of ['right', 'left']) {
   input.reset();
   assert(!tap([4]) && !tap([])); // already held on arrival
   assert(!tap([], [4]) && !tap([]));
+  assert(!tap([], [5]) && !tap([])); // next camera, not volume
   assert(!tap([5]) && !tap([])); // no changing turn during a chase
   assert(!tap([4]) && !tap([4]) && tap([]) === 'pause' && !tap([]));
   assert(!tap([4]) && !tap([4, 5]) && readPads().tune);
@@ -123,7 +134,27 @@ for (const light of ['right', 'left']) {
   assert(!tap([]) && !tap([4]) && tap([]) === 'pause');
 
   paused = true;
-  assert(!tap([], [5]) && !tap([])); // next camera isn't the turn control
+  assert(!tap([], [5]) && !tap([])); // camera key still down on entry
+  assert(!tap([], [4, 5]) && !tap([], [5]) && !tap([]));
+  assert(!tap([], [5]) && !tap([], [4]) && !tap([]));
+  assert(!tap([], [4]) && !tap([5], [4]) && !tap([5]) && !tap([]));
+  for (const cancel of [input.away, () => input.guideAction(null, paused),
+    () => input.guideAction({ inputSources: [lightPad] }, paused)]) {
+    assert(!tap([], [4])); cancel(); assert(!tap([], [4]) && !tap([]));
+  }
+  const changeVolume = (button, expected) => {
+    assert(!tap([], [button]) && !tap([], [button]));
+    const action = tap([]);
+    assert.equal(action, expected);
+    assert(!tap([]));
+    gameSettings.step('loud', action === 'louder' ? 1 : -1);
+  };
+  for (let i = 0; i < 11; i++) changeVolume(4, 'quieter');
+  assert.equal(gameSettings.volume().words, 'Volume: Muted');
+  assert.equal(gameSettings.rows()[2].words, 'Loudness: 0 of 10');
+  changeVolume(5, 'louder');
+  assert.deepEqual(volumes, [.9, .8, .7, .6, .5, .4, .3, .2, .1, 0, .1]);
+  assert.equal(gameSettings.volume().words, 'Volume: 1 of 10');
   assert(!tap([5]) && !tap([4, 5]) && !tap([4]) && !tap([]));
   assert(!tap([4]) && !tap([4, 5]) && !tap([5]) && !tap([]));
   assert(!tap([4]) && !tap([5]) && !tap([])); // no neutral frame
@@ -184,4 +215,4 @@ for (const light of ['right', 'left']) {
   settings.end();
   delete globalThis.window; delete globalThis.document;
 }
-console.log('TITLE PASS: both hands, wake, Settings, tuning, retry, new night, guide taps, saved turn modes and neutral sticks on resume.');
+console.log('TITLE PASS: both hands, wake, Settings, tuning, retry, new night, volume taps, saved turn modes and neutral sticks on resume.');

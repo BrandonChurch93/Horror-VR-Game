@@ -1,4 +1,4 @@
-// R308 (mail 250 of Dec 14, 2026): a short list of settings for a player at a keyboard and mouse, reached from the title:
+// Settings on the browser title. The volume row also works on both pause screens.
 //   mouse   how fast the mouse turns the view, as a share of the speed the game has always had (1: as it was)
 //   swap    look up and down swapped (false: as it was)
 //   loud    the loudness of the whole game, 0 to 1 (1: as it was)
@@ -17,6 +17,8 @@ export function makeSettings(table, store = null) {
   const now = { ...first }, heard = [];
   try { const kept = JSON.parse(store?.getItem(SETTINGS_KEY) ?? 'null'); if (kept && typeof kept === 'object') for (const k of Object.keys(first)) if (k in kept) now[k] = fit(k, kept[k]); } catch { /* nothing kept, or not ours: the first values */ }
   const keep = () => { try { store?.setItem(SETTINGS_KEY, JSON.stringify(now)); } catch { /* a browser that keeps nothing: the values hold for this page */ } };
+  const loudness = () => `${Math.round(now.loud / table.loud.step)} of ${Math.round(1 / table.loud.step)}`;
+  const volume = () => ({ name: 'loud', words: 'Volume: ' + (now.loud ? loudness() : 'Muted'), less: 'quieter', more: 'louder' });
   function set(name, v) {
     if (!(name in first)) return false;
     const to = fit(name, v); if (to === now[name]) return true;
@@ -24,7 +26,7 @@ export function makeSettings(table, store = null) {
     return true;
   }
   return {
-    get: () => ({ ...now }), first: () => ({ ...first }), set,
+    get: () => ({ ...now }), first: () => ({ ...first }), set, volume,
     // one step of a row: dir -1 (slower, quieter) or 1 (faster, louder); for `swap` any step swaps
     step: (name, dir) => set(name, name === 'swap' ? !now.swap : now[name] + dir * table[name].step),
     // fn(name, value) at every change
@@ -34,7 +36,7 @@ export function makeSettings(table, store = null) {
     rows: () => [
       { name: 'mouse', words: `Mouse speed: ${Math.round(now.mouse / table.mouse.step)} of ${Math.round(table.mouse.most / table.mouse.step)}`, less: 'slower', more: 'faster' },
       { name: 'swap', words: `Look up and down: ${now.swap ? 'swapped' : 'as usual'}`, less: null, more: 'swap' },
-      { name: 'loud', words: `Loudness: ${Math.round(now.loud / table.loud.step)} of ${Math.round(1 / table.loud.step)}`, less: 'quieter', more: 'louder' },
+      { ...volume(), words: 'Loudness: ' + loudness() },
     ],
   };
 }

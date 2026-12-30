@@ -292,7 +292,7 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
 }
 .option-row { justify-content: space-between; flex-wrap: wrap; gap: 8px; min-height: 50px; }
 .step-buttons { gap: 8px; }
-#night-title .step-buttons button {
+.shift-shell .step-buttons button {
   min-width: 84px;
   min-height: 40px;
   font-size: 14px;
@@ -301,7 +301,27 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   border-color: #dec28d70;
   text-transform: capitalize;
 }
-#night-title .step-buttons button:hover { background: #302819; border-color: var(--brass); }
+.shift-shell .step-buttons button:not([aria-disabled="true"]):hover { background: #302819; border-color: var(--brass); }
+#pause-volume {
+  margin: clamp(14px, 2.8vh, 30px) 0 0;
+  border-top: 1px solid #bd9f756b;
+  padding-top: 14px;
+  gap: 12px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+#pause-volume > span { flex: 1 0 8.75em; }
+#pause-volume > span::after {
+  content: "";
+  display: block;
+  max-width: 16em;
+  height: 4px;
+  margin-top: 7px;
+  background: linear-gradient(to right, var(--brass) var(--volume), #e2c18a42 var(--volume));
+  mask: repeating-linear-gradient(to right, black 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
+}
+#pause-volume button[aria-disabled="true"] { cursor: default; color: #989ca5; border-color: #dec28d40; }
+#shift-pause .shift-options { margin-top: 8px; }
 @media (max-width: 950px) {
   .shift-shell { --inset: 5vw; }
   .shift-shell::before {

@@ -218,30 +218,38 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const { wordsOf } = await import('../src/game/input.js');
   const { pausedRepair } = await import('../src/game/repair-guide.js');
   const words = wordsOf({ words: 'headset', light: 'left' });
-  const guide = words.guide({ mode: 'snap', smooth: 90, snap: 30 });
+  const guide = words.guide({ mode: 'snap', smooth: 90, snap: 30 },
+    { words: 'Volume: 10 of 10', less: 'quieter', more: 'louder' });
   const repair = pausedRepair({ code: 'J3', secs: 5 }, { prog: 3 }, words, () => 1, false);
   screen.lines = [screen.lines[0],
     { role: 'goal', text: '0/3 fixed   ·   Climate alarm in Workshop. ' + repair.time },
     { role: 'action', text: repair.vr },
     { role: 'start', text: guide.hint, state: 'ready' }, { role: 'turn', text: guide.turnHint },
+    { role: 'volume', text: guide.volumeHint },
     ...['Night 1: Workshop   ·   Hidden in Spray booth', ...guide.controls].map(text => ({role:'control', text}))];
   look(27, 2);
-  say(w.state.screenLines[2] === 'Right grip: Turn the dial counterclockwise' && w.state.screenLines.length === 13 &&
+  say(w.state.screenLines[2] === 'Right grip: Turn the dial counterclockwise' && w.state.screenLines.length === 14 &&
+    printed.includes('Volume: 10 of 10   ·   A quieter   ·   B louder') &&
     w.boards.big.fits && printed.includes(repair.vr) && printed.includes('open/close tablet. Lift to read. B: next camera'),
-    'an interrupted repair fits with both buttons, place and all seven controls', w.state.screenLines[2]);
+    'an interrupted repair fits with volume, turn, resume, place and all seven controls', w.state.screenLines[2]);
+  const atVolume = m.position.clone(), beforeLevel = w.boards.big.tex.version;
+  screen.lines[5].text = 'Volume: Muted   ·   A quieter   ·   B louder';
+  look(27, 2); look(27, 2);
+  say(atVolume.equals(m.position) && w.boards.big.tex.version === beforeLevel + 1 && printed.includes(screen.lines[5].text),
+    'muting repaints the setting once at the same point in the room', w.state.screenLines[5]);
   for (const [down, left] of [[29, 9], [40, 14], [68, 35], [0, 65], [-43, 65], [29, 0]]) look(down, left);
   say(m.visible && worst < 1, 'both eyes see the complete guide at Reset, looking up and turning back', worst);
   printed.length = 0;
   screen.lines[1].text = '0/3 fixed   ·   Listener! Left past the arch';
   screen.lines[2].text = 'Run: click tilted left stick';
-  screen.lines[5].text = 'Night 1: Lobby';
+  screen.lines[6].text = 'Night 1: Lobby';
   look(5, 0);
-  say(w.boards.big.fits && worst < 1 && w.state.screenLines.length === 13 &&
+  say(w.boards.big.fits && worst < 1 && w.state.screenLines.length === 14 &&
     printed.includes(screen.lines[1].text) && printed.includes(screen.lines[2].text) && !printed.includes(repair.vr),
     'the escape replaces the repair on the canvas without losing the controls', w.state.screenLines[2]);
   screen.lines[1].text = '0/3 fixed   ·   Follow the red carpet';
   screen.lines[2].text = 'Hide behind the red curtains';
-  screen.lines[5].text = 'Night 1: Great Hall';
+  screen.lines[6].text = 'Night 1: Great Hall';
   look(0, 0);
   say(w.boards.big.fits && worst < 1 && printed.includes(screen.lines[1].text) && printed.includes(screen.lines[2].text),
     'the second escape leg names the visible curtains in both eyes', w.state.screenLines[2]);

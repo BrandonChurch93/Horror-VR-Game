@@ -113,12 +113,13 @@ function headsetWords(uses, light, tablet, board) {
     reachSwitch: `Reach for switch: ${hand} hand`,
     swing: 'Swing and release grip',
     retry: `${tablet}: retry this night`, next: 'Either trigger: new night', settings: `${board}: settings`,
-    guide({ mode, smooth, snap }) {
+    guide({ mode, smooth, snap }, volume) {
       const stepped = mode === 'snap';
       const current = stepped ? `snap turn (${snap}°)` : `smooth turn (${smooth}°/s)`;
       return {
         hint: `Tap ${pause} to resume`, turn: mode,
         turnHint: `Tap ${changeTurn} for ${stepped ? 'smooth' : 'snap'} turn`,
+        volumeHint: volume ? `${volume.words}   ·   ${tablet} ${volume.less}   ·   ${board} ${volume.more}` : null,
         controls: [movement[0], `Right stick: ${current}, click to crouch`,
           `${light} trigger: flashlight`, `${uses} trigger: use switches and lures`,
           `${uses} grip: grab a handle to repair or hide`, `${uses} finger: press buttons and keypad keys`,
@@ -134,6 +135,7 @@ function headsetWords(uses, light, tablet, board) {
       `${tablet}: open or close the tablet. ${board}: next camera.`,
       `Lift your ${hand} hand to read. Lowering it leaves the screen lit.`,
       `${pause}: pause or resume. ${changeTurn} while paused: smooth or snap turn.`,
+      `Volume while paused: ${tablet} quieter, ${board} louder.`,
     ],
     startCues: { ...unavailable, wait, missing: 'Wake a controller to start',
       held: 'Release the trigger, then pull again', both: 'Release both triggers, then pull one' },

@@ -188,13 +188,14 @@ export function installXR(o) {
   let guideBoard = null;
   function updateGuide() {
     G.screens.vrGuide(shiftInfo(true), XR.turn);
-    const { night, room, cover, clock, fixed, total, objective, handAction, hint, turnHint, controls } = G.screens.guide;
+    const { night, room, cover, clock, fixed, total, objective, handAction, hint, turnHint, volumeHint, controls } = G.screens.guide;
     guideBoard = { key: 'pause', lines: [
       { role: 'name', text: 'Shift paused   ·   ' + clock },
       { role: 'goal', text: fixed + '/' + total + ' fixed' + (objective ? DISPATCH_BREAK + objective : '') },
       ...(handAction ? [{ role: 'action', text: handAction }] : []),
       { role: 'start', text: hint, state: 'ready' },
       { role: 'turn', text: turnHint },
+      ...(volumeHint ? [{ role: 'volume', text: volumeHint }] : []),
       { role: 'control', text: 'Night ' + night + ': ' + room + (cover ? '   ·   Hidden in ' + cover : '') },
       ...controls.map(text => ({ role: 'control', text })),
     ] };
@@ -509,6 +510,9 @@ export function installXR(o) {
         dt = 0;
       } else if (action === 'turn' && guideBoard) {
         settings.toggleTurn();
+        updateGuide();
+      } else if (guideBoard && G.settings && (action === 'quieter' || action === 'louder')) {
+        G.settings.step('loud', action === 'louder' ? 1 : -1);
         updateGuide();
       }
       if (guideBoard) return drawGuide();

@@ -24,7 +24,7 @@ const state = () => page.evaluate(() => {
   return { phase: s.phase, build: g.info().commit, mouse: g.mouse(), pause: s.pause,
     visible: !!dialog?.matches(':modal'), focus: !!dialog?.contains(document.activeElement),
     same: !window.render_game_to_text || JSON.stringify(s.pause) === JSON.stringify(JSON.parse(render_game_to_text()).pause),
-    paused: c.paused, frames: c.pictures, audio: a.context, camera: s.tabletWords?.camera,
+    paused: c.paused, frames: c.pictures, audio: a.context, level: a.level, gain: a.masterGain, camera: s.tabletWords?.camera,
     stable: { step: c.steps, time: n.t, night: s.night, seed: n.seed, guard: n.player, look: g.look(),
       hunters: n.creatures, jobs: n.faults, audioSteps: a.steps } };
 });
@@ -89,6 +89,25 @@ try {
   assert.equal(paused.pause.room, 'Security office');
   assert.equal(paused.camera, 2);
   assert.equal(paused.pause.fixed, 0);
+  at = 'adjust volume at the paused camera';
+  const meter = page.locator('#pause-volume > span');
+  const quieter = page.getByRole('button', { name: 'Volume: quieter' });
+  const louder = page.getByRole('button', { name: 'Volume: louder' });
+  assert.equal(paused.pause.volume, 1);
+  assert(await louder.isDisabled());
+  await quieter.click();
+  for (let n = 0; n < 10; n++) await press('Enter');
+  assert(await quieter.isDisabled() && await quieter.evaluate(b => document.activeElement === b));
+  assert.equal(await meter.textContent(), 'Volume: Muted');
+  const silent = await state();
+  assert(silent.same && silent.level === 0 && silent.pause.volume === 0 && silent.audio === 'suspended');
+  assert.deepEqual(silent.stable, paused.stable);
+  await louder.click();
+  await press('Space');
+  const quieterShift = await state();
+  assert.equal(await meter.textContent(), 'Volume: 2 of 10');
+  assert(quieterShift.same && quieterShift.pause.volume === .2 && quieterShift.level === .2 * first.level);
+  assert.deepEqual(quieterShift.stable, paused.stable);
   await shot('pause');
   await press('r');
   await press('Escape');
@@ -104,6 +123,10 @@ try {
   await shot('narrow');
   await press('Escape');
   assert(!(await list.isVisible()));
+  await louder.click();
+  assert.equal(await meter.textContent(), 'Volume: 3 of 10');
+  assert(await page.locator('#pause-volume').evaluate(row => [...row.querySelectorAll('button, span')]
+    .every(el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth)));
   await page.setViewportSize({ width: 1040, height: 585 });
   assert.deepEqual((await waitOnPause()).stable, paused.stable);
   at = 'resume with movement still down';
@@ -114,6 +137,8 @@ try {
     assert.equal(back.stable.guard[key], paused.stable.guard[key], key);
   }
   assert.equal(back.camera, 2);
+  assert.equal(back.level, .3 * first.level);
+  assert(first.gain > 0 && Math.abs(back.gain - .3 * first.gain) < 1e-6);
   await shot('camera');
   at = 'new input';
   await press('Tab');
@@ -130,12 +155,15 @@ try {
   await press('Escape');
   await press('Escape');
   const esc = await waitOnPause();
+  assert.equal(esc.pause.volume, .3);
   await page.locator('#resume-desktop').click();
   const final = await resume(esc);
   assert.equal(final.stable.guard.room, 'office');
   assert.deepEqual(issues, []);
   console.log(JSON.stringify({ build: first.build, mouse: first.mouse, phase: final.phase,
     paused: paused.pause, camera: back.camera, restored: back.stable.guard, audio: [paused.audio, back.audio],
+    levels: [first.level, silent.level, quieterShift.level, back.level, final.level],
+    gains: [first.gain, back.gain, final.gain],
     steps: [paused.stable.step, back.stable.step, esc.stable.step, final.stable.step], issues }));
 } catch (e) {
   console.error(at, e.name, e.message.replace(/https?:\/\/\S+/g, '[address]').slice(0, 600),

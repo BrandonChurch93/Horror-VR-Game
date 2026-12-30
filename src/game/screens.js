@@ -172,6 +172,40 @@ export function buildScreens(projectName, hideView, settings = null) {
   root.append(hide, dot, said, prompt, black, words, title);
   document.body.append(root);
 
+  // Use the title's setting and step size on pause, including after leaving VR.
+  // Change the readout in place so another key press stays on the same button.
+  function optionRow(r, inPause = false) {
+    const row = part('div', 'option-row'), label = part('span', '', r.words);
+    const steps = part('div', 'step-buttons');
+    label.setAttribute?.('aria-live', 'polite');
+    label.setAttribute?.('aria-atomic', 'true');
+    function refreshVolume() {
+      const { loud } = settings.get();
+      set(label, settings.volume().words);
+      label.style.setProperty('--volume', loud * 100 + '%');
+      // Keep focus at either limit, even if the player muted with Enter.
+      less.setAttribute('aria-disabled', String(loud === 0));
+      more.setAttribute('aria-disabled', String(loud === 1));
+    }
+    function step(text, dir) {
+      const b = part('button', '', text);
+      b.dataset.row = r.name; b.dataset.dir = dir;
+      b.setAttribute?.('aria-label', r.words.split(':')[0] + ': ' + text);
+      b.addEventListener('click', () => {
+        settings.step(r.name, dir);
+        if (inPause) refreshVolume();
+        else set(label, settings.rows().find(v => v.name === r.name).words);
+      });
+      return b;
+    }
+    const less = r.less && step(r.less, -1), more = step(r.more, 1);
+    if (less) steps.append(less);
+    steps.append(more);
+    row.append(label, steps);
+    if (inPause) { row.id = 'pause-volume'; refreshVolume(); }
+    return row;
+  }
+
   // This is not the title or a report. Keep the shift and its HUD intact
   // underneath, with no path from a title key to a new night. Only a
   // headset interruption needs the WebXR button in the dialog.
@@ -224,6 +258,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     }
     choices.append(flat);
     column.append(heading, place, progress, choices, status);
+    if (settings) column.append(optionRow(settings.volume(), true));
     if (!enter) {
       // Unlike Tab in the museum, looking up a key here is safe.
       const options = part('div', 'shift-options');
@@ -284,24 +319,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     expanded(setLine, setList, settings && setFor && setOpen);
     setLine.style.display = setFor ? '' : 'none';
     if (!settings || !setOpen || !setFor) return;
-    setList.replaceChildren(...settings.rows().map((r) => {
-      const row = part('div', 'option-row'), label = part('span', '', r.words);
-      const steps = part('div', 'step-buttons');
-      const step = (text, dir) => {
-        const b = part('button', '', text);
-        b.dataset.row = r.name; b.dataset.dir = dir;
-        b.setAttribute?.('aria-label', r.words.split(':')[0] + ': ' + text);
-        b.addEventListener('click', () => {
-          settings.step(r.name, dir);
-          label.textContent = settings.rows().find((v) => v.name === r.name).words;
-        });
-        return b;
-      };
-      if (r.less) steps.append(step(r.less, -1));
-      steps.append(step(r.more, 1));
-      row.append(label, steps);
-      return row;
-    }));
+    setList.replaceChildren(...settings.rows().map(r => optionRow(r)));
   };
   const toggle = (isHelp) => {
     helpOpen = isHelp && !helpOpen; setOpen = !isHelp && !setOpen;
@@ -377,7 +395,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     get paused() { return !!intermission || !!guide; },
     get guide() { return guide; },
     vrGuide(info, turn) {
-      guide = info ? { ...info, state: 'vr', ...input.guide(turn) } : null;
+      guide = info ? { ...info, state: 'vr', volume: settings?.get().loud, ...input.guide(turn, settings?.volume()) } : null;
     },
     get desktopPaused() { return !!intermission && !intermission.enter; },
     vrTitle(keys) { titleKeys = keys; },
@@ -430,7 +448,8 @@ export function buildScreens(projectName, hideView, settings = null) {
       const startCue = (report ? input.nextCues : input.startCues)?.[keys?.start];
       const retryCue = input.retryCues?.[keys?.retry];
       return { title: up, name: projectName, last: last.textContent, tip: up ? tip : '',
-        pause: intermission ? { ...intermission.info, state: intermission.enter ? vr : 'desktop', hint: intermission.status.textContent } : guide,
+        pause: intermission ? { ...intermission.info, state: intermission.enter ? vr : 'desktop',
+          volume: settings?.get().loud, hint: intermission.status.textContent } : guide,
         vrEntry: up && setFor ? { state: vr, hint: hint.textContent, tab: launchTab ? tab.textContent : null } : null,
         start: setFor ? play.textContent : startCue ?? (report ? input.next : input.start),
         retry: report ? (setFor ? retry.textContent : retryCue ?? input.retry) : '',

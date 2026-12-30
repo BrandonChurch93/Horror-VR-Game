@@ -154,13 +154,22 @@ function drawTitle(board, lines) {
       cue(entry('start'), actionY, margin, resume);
       cue(turn, actionY, margin + resume + gap, width - resume - gap);
     } else cue(entry('start'), actionY);
+    // Keep the pause-only buttons together above the in-play controls.
+    // The volume readout has its own slot so it never moves the guide.
+    const volume = entry('volume');
+    if (volume) {
+      g.fillStyle = '#20282b';
+      g.fillRect(margin, actionY + 39, width, 46);
+      fit(volume.text, 33, width - 32, 700);
+      text(volume.text, actionY + 64, ivory);
+    }
     // One column for the input and one for its action. Measure the
     // physical hand names again when the player swaps the flashlight.
     const rows = controls.map(l => {
       const i = l.text.indexOf(': ');
       return i < 0 ? ['', l.text] : [l.text.slice(0, i + 1), l.text.slice(i + 2)];
     });
-    const top = actionY + 41;
+    const top = actionY + (volume ? 94 : 41);
     const stride = (H - top - 28) / Math.max(1, rows.length);
     const px = Math.min(32, Math.floor(stride * .83));
     font(px, 700);

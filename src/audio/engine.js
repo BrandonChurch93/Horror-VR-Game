@@ -275,8 +275,14 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
     setClear: (who, dB, when, tau) => clear[who]?.gain.setTargetAtTime(dB, when, tau),
     setBus: (name, v, when, tau) => bus[name].gain.setTargetAtTime(v * N.bus[name], when, tau),
     setShut: (fn) => { shut = fn; },
-    setMaster: (v, when) => master.gain.setTargetAtTime(v * N.master.level, when, 0.02),
+    setMaster(v, when) {
+      // A fade cannot advance while the audio clock is stopped. Set the
+      // first sample on resume, especially when muting in the pause menu.
+      const value = v * N.master.level;
+      if (live && ctx.state === 'suspended') master.gain.setValueAtTime(value, when);
+      else master.gain.setTargetAtTime(value, when, 0.02);
+    },
     get ear() { return ear; },
-    facts: () => ({ voices: sounding.length, dropped, loops: [...loops.keys()], groups: [...groups.keys()], placed: placed.size, missing: [...missing], played: { ...played }, echoes: { made: Object.values(echoes).reduce((x, y) => x + y, 0), spare: Object.values(spare).reduce((x, y) => x + y.length, 0) } }),
+    facts: () => ({ masterGain: master.gain.value, voices: sounding.length, dropped, loops: [...loops.keys()], groups: [...groups.keys()], placed: placed.size, missing: [...missing], played: { ...played }, echoes: { made: Object.values(echoes).reduce((x, y) => x + y, 0), spare: Object.values(spare).reduce((x, y) => x + y.length, 0) } }),
   };
 }
