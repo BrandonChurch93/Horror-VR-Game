@@ -468,12 +468,17 @@ export function makeFirstWarning(arch, trolley, riser, backToBox) {
       return { text: advice.join(DISPATCH_BREAK), hunter: true, toTree: turned };
     }
     if (current !== 'heard') return { text: FIRST_WARNING[current].join(DISPATCH_BREAK), hunter: true };
-    // The player may already be sneaking when the tablet comes down.
-    // Don't tell them to stop again on the way back to cover.
-    const action = b.pace === 'sneak'
-      ? (backToBox?.(b) ? 'Sneak to the sentry box' : 'Keep sneaking to cover')
-      : (headset ? 'Center stick. Half tilt back' : 'Release Shift. Hold Z + S');
-    return { text: 'The Listener heard you' + DISPATCH_BREAK + action, hunter: true };
+    // The sound sets the deadline. Read the live body when the hint is
+    // drawn: the guard can slow down or clear a display between sounds.
+    return {
+      hunter: true,
+      get text() {
+        const action = b.pace === 'sneak'
+          ? (backToBox?.(b) ? 'Sneak to the sentry box' : 'Keep sneaking to cover')
+          : (headset ? 'Center stick. Half tilt back' : 'Release Shift. Hold Z + S');
+        return 'The Listener heard you' + DISPATCH_BREAK + action;
+      },
+    };
   };
 }
 

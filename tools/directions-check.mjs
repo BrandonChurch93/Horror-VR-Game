@@ -399,7 +399,17 @@ assert.equal(route().bearing, undefined);
     const sneak = { ...b, x: 7.76, z: 16.725, pace: 'sneak' };
     assert.equal(back(first, raised, 534, vr), null);
     assert.match(back(pursuit, sneak, 535, vr).text, /Keep sneaking to cover/);
-    assert.match(back(pursuit, { ...sneak, x: 6.895, z: 16.225 }, 535.75, vr).text, /Sneak to the sentry box/);
+    // The guard clears the display between the hunt update at body
+    // step 32145 and the picture ten steps later. No second sound.
+    const guard = { ...sneak, x: 7.039826, z: 16.308640 };
+    const hint = back(pursuit, guard, 535.75, vr);
+    assert.match(hint.text, /Keep sneaking to cover/);
+    Object.assign(guard, { x: 6.895489, z: 16.225307 });
+    assert.match(hint.text, /Sneak to the sentry box/);
+    guard.pace = 'run';
+    assert.match(hint.text, retreat);
+    Object.assign(guard, sneak);
+    assert.match(hint.text, /Keep sneaking to cover/);
     assert.equal(lower(pursuit, raised, 537, vr), null);
     assert.equal(lower(pursuit, b, 538, vr), null);
     const withTree = makeFirstWarning(arch);
