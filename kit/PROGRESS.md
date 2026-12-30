@@ -1,4 +1,4 @@
-# Horror VR Game · Status 645 · Dec 30, 2026 MT
+# Horror VR Game · Status 646 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`70b6407`) now tells you [when the light actually stops the Statue](../FLOWS.md#from-the-sentry-box-to-dawn). Green means the beam or room lights are holding it. If the urn cuts off the beam, “Statue: aim again” replaces green without losing the switch arrow or the tap alarm. A fresh beam stop requests one short pulse on the flashlight hand. The setting works with either hand and can be turned off.
+- MEASURED: in muted Quest 3 emulation on a managed Tesla T4, the Listener caught the guard at 12:36 AM. X retried Night 1 (1912) from midnight. The guard hid in the hollow tree, fixed the Workshop panel and Armour hall keypad, then left the sentry box at 4:24. The script used the tablet compass and a planned flashlight sweep, not a new player's aim.
+- MEASURED: the first beam stop registered at 4:42. At 4:50 the urn blocked the beam. The green line and a pulse returned when the guard aimed past it. The emulator accepted three beam pulses by 4:51 and none from the switch. At 4:52 the left trigger lit the Lobby. With the flashlight off, “Room lights hold it” gave way to “Check the Statue” at 4:53 when the view was blocked. Green returned at 4:54. Directions led to the tap throughout the lit crossing.
+- MEASURED: the last repair turned green at 4:59. The guard hid in the middle stall at 5:03 and survived until the chain dropped at 6 AM with 3/3 fixed. Night 2 (1913) started at midnight in Security with no faults. The original run flagged one test expectation: “Turn back right” at the stall. The recorded bearing was −167.53°, so “Turn around” was correct. After a half-turn in place the game said “Straight ahead”. The bearing-based check passed on the saved observations. No game change or second playthrough for that check.
+- MEASURED: the hosted Quest-style frame and its separate tab reached the title on `70b6407` before clock-in. The tab had no opener or referrer. The packaged desktop game started in Security. All 136 package payloads matched, as did the 23 distinct cloud JPGs. All 140 sampled prompt views fit. Tablet, pulse, cover and 101 VR board checks passed. Pictures 2117–2120 are attached in the build chat.
+
+### Earlier playable checks
+
 - MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`51af239`), the tablet guides you [around the round Lobby seat](../FLOWS.md#from-the-sentry-box-to-dawn) to the green switch by Security during a Statue chase. Move the stick with the arrow, not your head. The repair stays listed. Music alone, a power cut, a cooling switch or carrying something won't divert the arrow.
 - MEASURED: in muted Quest 3 emulation on a managed Tesla T4, the Listener caught the guard at 12:36 AM. X retried Night 1 (1912) at midnight in Security. On retry the guard hid in the hollow tree, fixed the Workshop panel and Armour hall keypad, and left the sentry box at 4:24. After a second Listener warning, the guard backed away, waited for the turn and faced the Statue at 4:42.
 - MEASURED: at 4:49 the tablet said “Step right”, then “Back right” and “Back up”. The script steered from the tablet’s five-degree arrow in simulation and replayed those inputs in the packaged game. It aimed the flashlight separately at the east aisle, then the Great Hall arch. At 4:50 the urn blocked the beam and the Statue moved before the guard caught it in the light again. This was not a first-time player or a physical headset.
 - MEASURED: at 4:51 the tablet said “X: close · Face switch”. The left glove reached the switch at 4:52. One trigger pull lit the Lobby. With the flashlight off, the Statue stayed lit and the arrow returned to the Restrooms. The guard fixed the tap at 4:59 and hid in the middle stall at 5:02. By 5:15 the danger warning had cleared. The chain dropped at 6 AM with 3/3 fixed. Night 2 (1913) opened at midnight in Security with no repairs.
 - MEASURED: both the hosted Quest-style frame and its separate tab loaded the same game code without starting the clock. The tab had no opener or referrer. Desktop Enter reached Security locally. All 136 package payloads matched. All 36 GPU files matched their sizes and hashes, including 34 distinct stereo views. All 140 sampled prompt views fit their eyes. Pictures 2113–2116 are attached in the build chat. Tablet, cover and 100 VR board checks passed. Directions passed 96,828 location and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security.
-
-### Earlier playable checks
 
 - MEASURED: in `92b23bb`, a new Listener chase interrupts directions even after an earlier escape. Centre the stick and sneak back. Once you are 1.5 m from the last noisy step, “Hold still” replaces the retreat cue on this route. A distinct Statue charge can cut through the Listener's music. The tablet won't guess from two themes alone or conflicting attacks.
 - MEASURED: in muted Quest 3 emulation on a managed Tesla T4, the Listener caught the guard at 12:36 AM. X retried Night 1 (1912) at midnight in Security. The guard hid in the hollow tree at 12:38, fixed the Workshop climate panel at 1:16 and the Armour hall keypad at 3:30, then hid in the sentry box at 3:36. On the [immediate exit](../FLOWS.md#from-the-sentry-box-to-dawn), the guard read the tap alarm at 4:23 and was outside at 4:24 without the extra 40 seconds. The Listener warning replaced the route at 4:28. After the guard backed away, “Hold still” appeared at 4:29 and “Ahead: Great Hall” returned at 4:38.
@@ -417,8 +423,8 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: make it clear when the flashlight actually stops the Statue. At the urn the tablet still said “Hold your beam” after the light missed. Give the player a way to tell when to aim again and when the room lights have taken over, without pointing through walls or losing the turn to the next repair.
+Next: make the Lobby escape work for a desktop visitor. The mouse turns both the view and the flashlight, unlike the separate VR hands. Help the player reach the switch and use E without having to keep the beam aimed in two directions. Keep the Statue visible and leave the VR reach alone.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
-- UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
+- UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
 - ElevenLabs: 0 of 0 credits. First playable headset candidate estimate: Dec 30, 2026 MT. Final film date unknown.
