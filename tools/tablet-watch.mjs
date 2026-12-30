@@ -8,7 +8,7 @@ import { makeInput } from '../src/xr/input.js';
 import { buildCreatures } from '../src/creatures/standins.js';
 import { buildTablet } from '../src/game/tablet.js';
 import { buildShiftDesk } from '../src/game/shift-desk.js';
-import { makeFirstWarning, makeTabletWarning, pausedWarning } from '../src/game/directions.js';
+import { makeFirstWarning, makeTabletWarning, pausedWarning, clearForNotice } from '../src/game/directions.js';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const map = read('data/map.json'), rules = read('config/rules.json');
@@ -596,6 +596,20 @@ for (const key of ['X', 'A', 'Tab']) {
   assert.deepEqual(strip.lines.slice(-2), ['Climate alarm (Workshop)', 'The cameras see only haze.']);
   player.pace = 'run';
   assert.equal(alarm.read(player, key), 'Through the arch, then left');
+  // First stride after lowering the feed. The tablet is still animating
+  // when the guard needs the next turn, not another sprint instruction.
+  const stride = { ...player, tablet: false, x: 29.707, z: 29.768, yaw: 37.5 * Math.PI / 180 };
+  const cue = hear.onFoot(stride, () => key);
+  assert.match(cue.text, /red carpet/);
+  assert.doesNotMatch(cue.text, /click|Shift/);
+  tablet.step({ on: false, cam: 0, session });
+  assert(tablet.group.visible);
+  const shows = (b, advice, hunters = []) => clearForNotice(b, b.yaw, hunters, advice, tablet.group.visible);
+  assert(shows(stride, cue));
+  assert(!shows({ ...stride, tablet: true }, cue));
+  assert(!shows({ ...stride, pace: 'walk' }, cue));
+  assert(!shows(stride, { route: true }));
+  assert(!shows(stride, cue, [{ awake: true, x: 29, z: 29 }]));
   Object.assign(player, { x: 29.245, z: 29.2, yaw: .901, focus: { kind: 'switch' }, prompt: 'Light on' });
   assert.equal(read([pulse], 68.5, 2).warning, 'Straight ahead: red carpet');
   Object.assign(player, { x: 27.848, z: 28.4, yaw: 0, focus: null, offer: 20, prompt: 'Pick up bottles' });
@@ -727,6 +741,8 @@ assert.equal(station.lines.at(-1), 'CAMERAS + ALARMS');
 console.log('TABLET + DESK + WALL PASS: nine feeds, both VR hands and keyboard, both exits, recorder, outage, haze, hunter warnings, mixed cues, all fixed, retry and idle texture.');
 
 // Run the real holder with the same tablet, including its strip and camera row.
+// Measure a fully raised tablet, independent of previous close/open steps.
+for (let i = 0; i < 60; i++) tablet.step({ on: true, cam: 0, session, key: 'X' });
 // As in dock-throw-replay, load the model manifests the way Vite does.
 register('data:text/javascript,' + encodeURIComponent('export async function load(u,c,next){return next(u,u.endsWith(".json")?{...c,importAttributes:{type:"json"}}:c)}'));
 const { makeHands } = await import('../src/xr/hands.js');

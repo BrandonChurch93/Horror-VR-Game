@@ -326,9 +326,9 @@ export async function makeGame(o) {
     // A prop can come into reach between two sound ticks. Keep the turn
     // while moving past it, never over the grip at the end of the run.
     const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && (!prompt || passingWarning(b, warning));
-    const candidate = phase !== 'night' || saidNow || tablet.group.visible || warning?.waiting ? null
+    const candidate = phase !== 'night' || saidNow || warning?.waiting ? null
       : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
-    const notice = candidate && clearForNotice(b, headYaw ?? v.yaw, drawn, candidate) ? candidate : null;
+    const notice = candidate && clearForNotice(b, headYaw ?? v.yaw, drawn, candidate, tablet.group.visible) ? candidate : null;
     // Only replace a passing label if the turn actually made it to the
     // screen. A nearby creature or a raised tablet can veto the reminder.
     // In VR the free hand can still take the prop by its handle. Desktop

@@ -856,8 +856,11 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
 // Keep a close hunter in view. Don't lose a running turn, the route
 // around the armour or "Hold still" when the hunter is behind you.
 // Check the head every frame so a glance back clears the view immediately.
-export function clearForNotice(b, look, hunters, advice) {
+export function clearForNotice(b, look, hunters, advice, tabletShown = false) {
   const carpet = advice?.carpet;
+  // The slab takes several steps to fold away after closing the feed.
+  // Only the running turn can come back early, never over an open feed.
+  if (b.tablet || (tabletShown && !(carpet && b.pace === 'run'))) return false;
   if (carpet && (Math.cos(look) < -.5 || (b.x <= HALL_RUNNER.east && Math.sin(look) < -.5))) return false;
   const allowBehind = carpet || advice?.light || advice?.cover === 'H11' || (advice?.holdStill && b.pace === 'still') ||
     (advice?.route && b.pace === 'run');
