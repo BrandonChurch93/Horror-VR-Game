@@ -1,4 +1,4 @@
-# Horror VR Game · Status 652 · Dec 30, 2026 MT
+# Horror VR Game · Status 653 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,18 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`fa05e2a`) prepares the climate mist and the VR tablet's live and hazy views from cover before clock-in. Changing the desktop drawing size reuses the light-shaft shader. The tablet restored its ordinary drawing order after both successful and interrupted preparation.
+- MEASURED: compared with `1432412`, new WebGL programs created between the ready title and Night 2 went from 3 to 0 on desktop and from 4 to 0 in Quest 3 emulation. Both private packages ran on a managed Tesla T4 with `?warm=1&pace=1`. The revised desktop drawing size stepped down twice. Neither run reported errors or a lost graphics context. These were scripted runs with controlled time. Long tasks still occurred; this is not a frame-rate or smoothness measurement.
+- MEASURED: the Listener caught the guard at 12:35 AM on desktop and 12:36 AM in muted emulation. Both retries started the same night (1912), used three hiding places, fixed the Workshop climate panel, Armour hall keypad and Restrooms tap, and reached 6 AM. Both started Night 2 (1913). On the [VR escape](../FLOWS.md#escape-down-the-carpet), the guard ran at 12:34, took the curtain grip at 12:35 and was hidden at 12:36. Camera 3 read “Danger · Stay hidden” at 12:39, Camera 4 showed the Service corridor route at 12:47, and the three repairs turned green at 1:16, 3:30 and 4:59.
+- MEASURED: all 136 local payloads matched the committed game. The hosted desktop, restricted Quest-style frame and separate tab each served the same game script. Desktop clock-in, switching from Camera 1 to 9 at 375 px and pausing at 12:14 AM worked; the clock reached 12:15 after resume. The new tab had no opener or referrer. Muting it started neither clock. This hosted check used no physical headset. Pictures 2145–2148 are attached in the build chat.
+
+### Earlier playable checks
+
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`1432412`) shows the night briefing while it prepares the galleries, lights and cameras. [Clock-in](../FLOWS.md#clock-in) is still the player's choice. The game prepares the real Security view before play and now keeps the flashlight and lantern slots even with the lights off.
 - MEASURED: in separate managed Tesla T4 runs of the private package with `?warm=1&pace=1`, the loading screen cleared at 16.6 s on desktop and 18.5 s in Quest 3 emulation. On the previous desktop build (`12b25c0`) the screen was still up at 70.8 s when the test stopped. That is not its completed load time. These are local package runs on the GPU, not hosted or headset timings.
 - MEASURED: a desktop click and an emulated right trigger each started Night 1 at midnight. Both guards walked from Security into the Sculpture court, turned the beam off and on, then opened and closed Camera 1. The renderer stayed at 109 programs on desktop and 193 in emulation from title through the feed. The two eye images were distinct. The frame target went from 16.7 ms in the browser to 13.9 ms at the emulator's reported 72 Hz and back to 16.7 ms on exit. This is a target, not achieved frame rate.
 - MEASURED: the private build's inline worker prepared all 220 existing sound cues in both T4 runs. All 136 local payloads matched. The local software client reached the court via Enter after its short click timeout. On the hosted desktop the click worked. Camera 1 switched to 9 in a 375 px window, the clock held at 12:14 AM during pause and advanced to 12:15 after resume with sound off.
 - MEASURED: the hosted desktop, restricted Quest-style frame and separate tab all served the matching game script. The new tab had no opener or referrer. Muting it left both title screens at Night 0. The hosted run used WebDriver without graphics warm-up or a physical headset. Pictures 2141–2144 are attached in the build chat. This step covered startup and early play, not another night to dawn.
-
-### Earlier playable checks
 
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`12b25c0`) now has a [Listener](../src/creatures/listener.js) with cupped ears, hooked teeth and cheeks that stretch with the two halves of its jaw. The claws reach below the ears and the throat stays dark behind the tongue. The targets are [L7](../references/approved/creatures/L7-A.png) and catches [C7](../references/approved/catches/C7.png), [C8](../references/approved/catches/C8.png) and [C9](../references/approved/catches/C9.png).
 - MEASURED: on a managed Tesla T4, the scripted desktop run kept the charging Listener in sight beside Camera 3's red carpet arrow. It [caught the guard](../FLOWS.md#get-caught-and-retry) in the Great Hall at 12:35 AM. On retry the guard [let it pass](../FLOWS.md#let-the-listener-pass), hid three times, fixed all three faults, reached 6 AM and started Night 2.
@@ -455,7 +460,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: take the first alarm route from Security through the Lobby to the Great Hall with normal graphics preparation and frame pacing on the cloud GPU. Keep the turn, sprint and flashlight responsive as the Listener appears. Follow the red carpet to cover, recover the Workshop directions and continue the same night through the keypad, tap and dawn. Fix what interrupts play, not the script.
+Next: keep the Great Hall escape instructions consistent from the arch to the grip. In the emulated run the click instruction was still up on a running step, and the prompt renamed the red curtains “Hollow tree trunk” at the handle. Give the turn as soon as sprint starts, use the visible landmark at the grip, and keep that same route clear on the tablet, on foot and after a pause. Preserve the original movement and pursuit.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
