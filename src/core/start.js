@@ -64,7 +64,8 @@ export async function startPlay(o) {
   const { tier, display, loaded } = await load(o);
   if (lostSince(o.renderer)) throw lost();
   if (!probing(o.params)) {
-    holdPace({ renderer: o.renderer, scene: o.scene, params: o.params, display });
+    holdPace({ renderer: o.renderer, scene: o.scene, params: o.params, display,
+      paused: () => !!o.app.game?.screens.desktopPaused });
     loadingScreen(false);
     return false;
   }

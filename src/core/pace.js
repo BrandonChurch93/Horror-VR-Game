@@ -70,16 +70,22 @@ export const paceFacts = () => ({ on: state.wanted && !!state.steps, share: shar
 
 // Called once when the page starts (start.js). display: the display's own time between pictures in ms (loading.js
 // displayMs), if it was read: no drawing size brings pictures faster than the display shows them.
-export function holdPace({ renderer, scene = null, params = new URLSearchParams(globalThis.location?.search ?? ''), display = null }) {
+export function holdPace({ renderer, scene = null, params = new URLSearchParams(globalThis.location?.search ?? ''), display = null, paused = () => false }) {
   const asked = params.get('pace');
   state.wanted = asked !== '0' && (asked === '1' || !globalThis.navigator?.webdriver);
   (globalThis.__play ??= {}).pace = paceFacts;
   // tests only (tools/measure.mjs --pace): n pictures of dt ms each, as if the display had handed them out
-  globalThis.__play.paceFeed = (dt, n = 1) => { if (state.wanted) { follow(); for (let i = 0; i < n; i++) state.steps?.feed(dt); apply(); } return paceFacts(); };
+  globalThis.__play.paceFeed = (dt, n = 1) => { if (state.wanted && !paused()) { follow(); for (let i = 0; i < n; i++) state.steps?.feed(dt); apply(); } return paceFacts(); };
   if (!state.wanted) return paceFacts();
   Object.assign(state, { renderer, scene, display, last: null, base: renderer.getPixelRatio(), applied: renderer.getPixelRatio() });
   follow();
-  const loop = (ms) => { if (!renderer.xr?.isPresenting) tick(ms); requestAnimationFrame(loop); };
+  const loop = (ms) => {
+    // The pause menu is cheap to draw. Its frames can't tell us how
+    // fast play runs, and a resolution change would erase the last view.
+    if (paused()) state.last = null;
+    else if (!renderer.xr?.isPresenting) tick(ms);
+    requestAnimationFrame(loop);
+  };
   requestAnimationFrame(loop);
   return paceFacts();
 }

@@ -333,6 +333,10 @@ async function boot() {
   const fit = () => {
     if (renderer.xr.isPresenting) return;
     fitPending = !!app.game?.screens.desktopPaused;
+    // Compare the viewport sizes, not the integer drawing buffer.
+    // At reduced resolution even rounding half a pixel can shift the
+    // whole image if we switch to cover without a change of aspect.
+    canvas.style.objectFit = fitPending && innerWidth * format.height !== innerHeight * format.width ? 'cover' : '';
     if (!fitPending) setFormat({ width: innerWidth, height: innerHeight });
   };
   addEventListener('resize', fit); renderer.xr.addEventListener('sessionend', fit);

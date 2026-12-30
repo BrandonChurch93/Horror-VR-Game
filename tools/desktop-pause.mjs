@@ -38,7 +38,9 @@ const waitOnPause = async () => {
   await wait(() => __game.clock().paused && __sound.facts().context === 'suspended');
   const before = await state();
   assert(before.visible && before.focus && !before.mouse.locked && before.pause.state === 'desktop' && before.same);
-  assert(!before.still && before.fit === 'cover');
+  assert(!before.still);
+  const { width, height } = page.viewportSize();
+  assert.equal(before.fit, width * before.size.height === height * before.size.width ? 'fill' : 'cover');
   assert.deepEqual(before.cues, ['hidden', 'hidden', 'hidden']);
   await wait(n => __game.clock().pictures > n + 5, before.frames);
   const after = await state();
@@ -50,6 +52,7 @@ const resume = async paused => {
     __sound.facts().context === 'running', paused.stable.step);
   const s = await state();
   assert(!s.pause && !s.visible && s.same);
+  assert.equal(s.fit, 'fill');
   assert.deepEqual(s.cues, ['visible', 'visible', 'visible']);
   assert.deepEqual(s.size, page.viewportSize());
   assert.equal(s.stable.night, paused.stable.night);
@@ -58,7 +61,9 @@ const resume = async paused => {
 };
 let at = 'load';
 try {
-  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  const entry = new URL(url);
+  entry.searchParams.set('pace', '1');
+  await page.goto(entry.href, { waitUntil: 'domcontentloaded' });
   await wait(() => window.__game?.screen()?.starts?.key && !document.querySelector('#opening'));
   await press('p');
   const title = await state();
@@ -101,6 +106,13 @@ try {
   // when we come back from Controls and a portrait resize.
   const scene = () => page.screenshot({ clip: { x: 610, y: 190, width: 405, height: 184 } });
   const frozenScene = await scene();
+  // Both slow and idle frames can resize an adaptive buffer and erase
+  // it. Neither can drive resolution changes with the menu up.
+  const pace = await page.evaluate(() => [__play.pace(), __play.paceFeed(80, 600), __play.paceFeed(4, 2400)]);
+  assert(pace[0].on);
+  assert.deepEqual(pace[1], pace[0]);
+  assert.deepEqual(pace[2], pace[0]);
+  assert(frozenScene.equals(await scene()), 'Pacing erased the paused view');
   at = 'adjust volume at the paused camera';
   const meter = page.locator('#pause-volume > span');
   const quieter = page.getByRole('button', { name: 'Volume: quieter' });
