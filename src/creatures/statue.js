@@ -79,7 +79,12 @@ function foundry(S) {
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           float rim = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
           reflectedLight.indirectDiffuse += uDusk * (diffuseColor.rgb * (.6 + metal*.66 + 3.0 * rim * rim)
-            + vec3(.055) * rim * rim * (1.0 - metal));`);
+            + vec3(.055) * rim * rim * (1.0 - metal));`)
+        .replace('#include <opaque_fragment>', `
+          // Worn brass holds a warm reflection even under the cold skylight.
+          // Leave the cloth, black recesses and wet oil highlights alone.
+          outgoingLight *= mix(vec3(1.), vec3(.95,.69,.42), alloyWeight * (1.0 - hollow));
+          #include <opaque_fragment>`);
   };
   if (S.floor) floorLit(material);
   return {mat:material, cloth:[cloth], metal:[metal]};
@@ -371,5 +376,5 @@ export function statue(H,S) {
     jaw.rotation.x=-.061*bite;
   }
   expression();
-  return {root,body,neck,head,jaw,arms,legs,shapes,expression,...finish,stride:1.5};
+  return {root,body,neck,head,jaw,arms,legs,shapes,expression,mesh,...finish,stride:1.5};
 }

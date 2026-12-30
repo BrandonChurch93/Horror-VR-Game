@@ -36,6 +36,31 @@ export function buildCreatures(map, rules) {
   // the start, dark, so that the picture's shaders are the same before a catch and in it; it burns only while a creature is in the face.
   const spill = new THREE.PointLight(rules.stage.catch.spill.color, 0, rules.stage.catch.spill.reach, rules.stage.catch.spill.fall); spill.name = 'flashlight spill at a catch'; spill.position.set(0, -50, 0); group.add(spill);
   let beamScale = 1;
+  // At contact the Statue follows the guard's gaze, which can point straight
+  // into a cabinet. Dim the room and start a fresh depth layer per eye, then
+  // draw the actual skinned figure, with its own depth test, before the XR
+  // fades. Keep the screen plane out of the measured skeleton and shadows.
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { shade: { value: 0 } },
+    vertexShader: 'void main() { gl_Position = vec4(position.xy, 1., 1.); }',
+    fragmentShader: 'uniform float shade; void main() { gl_FragColor = vec4(0., 0., 0., shade); }',
+    transparent: true, depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true, toneMapped: false,
+  }));
+  backdrop.name = 'Statue catch • room fade';
+  backdrop.renderOrder = 995;
+  backdrop.visible = backdrop.frustumCulled = false;
+  group.add(backdrop);
+  function focusStatue(active, progress = 0) {
+    backdrop.material.uniforms.shade.value = .94 * Math.sqrt(progress);
+    if (active === backdrop.visible) return;
+    // Late queue only for the lunge. Patrol and retry use normal room depth.
+    backdrop.visible = active;
+    const { mesh, mat } = rigs[0];
+    mesh.renderOrder = active ? 996 : 0;
+    mat.transparent = active;
+    mat.blending = active ? THREE.NoBlending : THREE.NormalBlending;
+    mat.needsUpdate = true;
+  }
   // What a part gives off by itself is written above as its share; config/rules.json stage.glow scales it for each creature
   // (kit/REQUESTS.md R16: a creature is seen, it does not shine). Read again for every picture, so the tuning panel can change it.
   const shares = rigs.map((r) => { const l = []; r.root.traverse((o) => { if (o.material?.emissiveIntensity > 0) l.push([o.material, o.material.emissiveIntensity]); }); return l; });
@@ -247,6 +272,7 @@ export function buildCreatures(map, rules) {
   // (the Statue's is not read: see below).
   function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave, lead = 1, pose = null) {
     const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
+    focusStatue(i === 0 && e > 0, e);
     // Feather the torch as the faces fill the view. Preserve the darkness
     // of the Statue's flicker and restore full output after every catch.
     beamScale = 1 - (i === 0 ? .855 : .85) * e;
@@ -337,21 +363,11 @@ export function buildCreatures(map, rules) {
     if (i === 1) keepClear(r.jaw, eye, C.clear);
     if (i === 0) reachOut(r, e, t, pose);
   }
-  // R461: the Statue's reach at a catch. Its arms hung from the shoulders and swung back, behind it, as it came (they turned
-  // the wrong way), and at the face the head covered both hands. Now the hands come up and out at its sides and end one to
-  // either side of its own jaw, between its face and the player's, the fingers up and a little apart. Where the middle of
-  // each hand ends is told from the middle of its head, in metres as it is drawn: REACH.out to the side, REACH.down below
-  // and REACH.fore toward the player. The head ends stage.catch.reach from the eyes and the hands go where the head goes,
-  // weave and all, so they end where they are clear of the eyes and of its own head in every catch, at any height of eye.
-  // It is the rig it was: each sleeve still hangs from its shoulder and each hand from its sleeve's end. The shoulders end
-  // nearer the eyes than a sleeve is long (it is drawn stage.catch.loom times its size) and a sleeve has no elbow, so in
-  // the catch a sleeve is drawn as long as the way from its shoulder to its wrist (its joint is made smaller, as R162 does
-  // a jaw; never longer than it is), pointing at the player, and a hand is drawn the size a hand is, not grown with the
-  // rest, and turns on the sleeve's end. Through the lunge the wrist goes in a straight line from where it hangs to where
-  // it ends, and the hand turns outward and up, never through pointing at the eyes. The fingers work a little while the
-  // creature's own time runs (it holds as still as the rest of it while a light is on it). e: 0 to 1 through the lunge.
-  const REACH = { out: 0.318, down: 0.087, fore: 0.076, apart: 0.105, works: 0.06 };
-  const DOWN = new THREE.Vector3(0, -1, 0), ALONG = new THREE.Vector3(0, 0, 1);
+  // C3: the wrists stay back beside the shoulders. Turn each palm toward
+  // the other so the hooked fingers reach past the jaw, not up in a wave.
+  // Palm centres are relative to the head, in metres independent of loom.
+  const REACH = { out: .365, down: .078, fore: .003, pitch: -.68, yaw: 1.52, roll: 2, works: .024 };
+  const DOWN = new THREE.Vector3(0, -1, 0), palm = new THREE.Vector3(), angles = new THREE.Euler(0, 0, 0, 'YXZ');
   const headIn = new THREE.Vector3(), wristAt = new THREE.Vector3(), hangs = new THREE.Vector3(), toFigure = new THREE.Matrix4(), toBody = new THREE.Matrix4();
   const turned = new THREE.Quaternion(), ends = new THREE.Quaternion(), sleeveTurn = new THREE.Quaternion();
   function reachOut(r, e, t, pose) {
@@ -362,11 +378,13 @@ export function buildCreatures(map, rules) {
     toBody.copy(r.body.matrix).invert();
     r.arms.forEach((arm, k) => {
       const side = k ? 1 : -1, hand = arm.children[0], span = long / g;     // span: the hand's own length, in the figure's frame (the figure is drawn g times its size, the hand is not)
-      // how the hand ends, in the figure's frame: turned about the line to the player until its fingers are up and a little out
-      const turn = side * (Math.PI - REACH.apart + Math.sin(t * 11 + k * 1.7) * REACH.works);
-      ends.setFromAxisAngle(ALONG, turn);
-      // where its wrist ends: the middle of the hand is told from the head, the wrist is half a hand back down from it
-      wristAt.set(headIn.x + side * REACH.out / g - Math.sin(turn) * span / 2, headIn.y - REACH.down / g + Math.cos(turn) * span / 2, headIn.z - REACH.fore / g).applyMatrix4(toBody).sub(arm.position);
+      const roll = REACH.roll + Math.sin(t * 11 + k * 1.7) * REACH.works;
+      ends.setFromEuler(angles.set(REACH.pitch, side * REACH.yaw, side * roll));
+      // Back out half a hand along its actual rotated axis. Moving the wrist
+      // with the turn keeps the sleeve attached and the fingertips off the mask.
+      palm.copy(DOWN).applyQuaternion(ends);
+      wristAt.set(headIn.x + side * REACH.out / g, headIn.y - (REACH.down + side * .024) / g, headIn.z - REACH.fore / g)
+        .addScaledVector(palm, -span / 2).applyMatrix4(toBody).sub(arm.position);
       if (wristAt.length() > -wrist) wristAt.setLength(-wrist);                                    // no further than the sleeve reaches
       hangs.set(0, wrist, 0); turned.copy(r.body.quaternion);
       if (pose) { hangs.applyQuaternion(pose.arms[k]); turned.multiply(pose.arms[k]); }
@@ -441,7 +459,7 @@ export function buildCreatures(map, rules) {
     dark();
   }
   // the catch is over, or the picture has gone black: the spill is put out
-  function dark() { beamScale = 1; spill.intensity = 0; spill.position.set(0, -50, 0); }
+  function dark() { focusStatue(false); beamScale = 1; spill.intensity = 0; spill.position.set(0, -50, 0); }
   // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
   // lunge has set it (applyView in src/main.js). In the flat game the two are always the same; in a headset a check can leave the
   // flashlight out of a picture, and the spill then goes with it.
