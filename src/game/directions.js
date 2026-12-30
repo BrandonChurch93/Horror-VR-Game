@@ -647,8 +647,12 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
       waited = true;
       return b.tablet ? null : escapeNotice(HOLD_STILL, key);
     }
+    // A guard who cuts both lights and stops can spend the entire turn
+    // reading the Lamplighter lesson. Restore the direction once, when
+    // the lesson ends or the sound goes quiet, never during a pursuit.
+    const darkStop = current === 'lamp' && !b.torch && !b.tablet && b.pace === 'still' && !hunted;
     if (!track && !hunted && !sting) {
-      const resume = waited && b.pace === 'still';
+      const resume = (waited && b.pace === 'still') || (darkStop && now <= until);
       // Only offer the retreat once the warning mix has actually gone
       // quiet. A closed cupboard, a new hunt or a hand prompt cancels it.
       if (current === 'heard' && escape?.thing === 'N14' && riser && resume) {
@@ -687,7 +691,15 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     // it after the player has actually cleared the spill.
     if (spill && current === 'heard' && clearSpill(b, escape) === HOLD_STILL)
       return escapeNotice(HOLD_STILL, key);
-    if (now >= until) return waited ? { waiting: true } : null;
+    if (now >= until) {
+      if (current === 'lamp') {
+        // Retire the lesson even if the guard ran right through it.
+        // A much later stop isn't a request to repeat the route.
+        current = '';
+        return darkStop ? { resume: true } : null;
+      }
+      return waited ? { waiting: true } : null;
+    }
     // After the bottle throw, backing up takes the guard straight
     // toward the Listener. Point to this night's open cover only on
     // the actual chase, not when the glass merely draws its attention.
@@ -714,13 +726,14 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   return listen;
 }
 
-// Keep a close hunter in view. Don't lose the turn around the armour
-// or end "Hold still" early just because the hunter is behind you.
+// Keep a close hunter in view. Don't lose a running turn, the route
+// around the armour or "Hold still" when the hunter is behind you.
 // Check the head every frame so a glance back clears the view immediately.
 export function clearForNotice(b, look, hunters, advice) {
   const carpet = advice?.carpet;
   if (carpet && (Math.cos(look) < -.5 || (b.x <= HALL_RUNNER.east && Math.sin(look) < -.5))) return false;
-  const allowBehind = carpet || advice?.cover === 'H11' || (advice?.holdStill && b.pace === 'still');
+  const allowBehind = carpet || advice?.cover === 'H11' || (advice?.holdStill && b.pace === 'still') ||
+    (advice?.route && b.pace === 'run');
   return !hunters.some(c => {
     if (!c.awake) return false;
     const dx = c.x - b.x, dz = c.z - b.z;
@@ -733,15 +746,16 @@ const DELAYED_ALARM = 'delayed-alarm';
 const FOLLOWING = 'following';
 const CONTROL_STOP = 'control-stop';
 const ringing = (job, now) => job?.fixedAt < 0 && now - job.brokeAt < 8;
-// The Workshop tins, trolley and cleaner's cupboard all reach into
-// the route. Passing a floor marker isn't a request to use it.
+// Passing a floor marker isn't a request to use it. In the Lobby even
+// an empty coat rail can otherwise redirect a runner to the office.
 function besideControl(b) {
   if (b.holding >= 0) return false;
   const f = b.focus;
   if (f?.kind === 'switch') return true;
   if (b.crouch) return false;
   if (!f) return b.offer >= 0;
-  return f.kind === 'hide' && (f.o?.code === 'H8' || f.o?.code === 'H9') && f.open && !f.engaged;
+  if (f.kind !== 'hide' || f.engaged) return false;
+  return f.o?.code === 'H21' || (f.open && (f.o?.code === 'H8' || f.o?.code === 'H9'));
 }
 function passingOnRoute(b) {
   return b.pace && b.pace !== 'still' && besideControl(b);

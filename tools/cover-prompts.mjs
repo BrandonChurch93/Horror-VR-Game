@@ -189,6 +189,9 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
   const distance = ([x,,z]) => Math.hypot(x - b.x, z - b.z);
   const hand = key === 'X' ? 'left' : 'right';
   let checkedContact = false;
+  // The alarm rang while the guard was still inside. As in live play,
+  // the first step back on the floor should bring up a fresh turn.
+  if (!fromPanel) remind({ ...b, phase: 'hidden' }, n, route());
   walk(1);
   if (fromPanel) {
     const music = [{ what: 'music', near: [{ who: 'listener' }] }];
@@ -211,11 +214,11 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
     const d = route();
     rooms.add(d.room);
     if (b.focus?.o !== job) {
-      if (fromPanel) {
+      if (fromPanel || !pad) {
         const shown = dispatch(session, b, d, key, reminder);
         assert(shown?.route, `Missing turn in ${d.here}: ${b.prompt || 'blank'} at ${b.x.toFixed(2)}, ${b.z.toFixed(2)} (${degrees}°)`);
         const line = shown.text.split(DISPATCH_BREAK).at(-1);
-        assert.match(line, /: (Service corridor|Armour hall|Reset keypad)$/);
+        assert.match(line, pad ? /: (Service corridor|Armour hall|Reset keypad)$/ : /: (Great Hall|Lobby|Restrooms|Tap handle)$/);
         move(turnText(line.split(': ')[0]));
       } else move(turnText(d.turn));
       continue;

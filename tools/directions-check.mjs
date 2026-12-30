@@ -720,6 +720,19 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.match(lamp.text, /Tablet closed\. Beam off/);
     assert.equal(pause(lamp).desktop, 'Tablet closed. Beam off.');
     assert.equal(fresh([music('lamp')], light, 139, vr), null);
+    const dark = { ...light, pace: 'still' }, lantern = [music('lamp')];
+    assert.equal(fresh(lantern, dark, 140, vr), null, 'no late turn after walking through the warning');
+    for (const [when, sounds] of [[138, []], [139, lantern]]) {
+      const lesson = makeFirstWarning();
+      assert.match(lesson(lantern, dark, 135, vr).text, /Tablet closed\. Beam off/);
+      assert.deepEqual(lesson(sounds, dark, when, vr), { resume: true });
+      assert.equal(lesson(sounds, dark, when + .25, vr), null);
+    }
+    for (const [guard, mix] of [[dark, [...lantern, hunted]], [{ ...dark, torch: true }, lantern]]) {
+      const lesson = makeFirstWarning();
+      assert(lesson(lantern, guard, 135, vr).hunter);
+      assert.equal(lesson(mix, guard, 139, vr), null);
+    }
   }
   let key = 'A';
   const light = { ...b, torch: true };
@@ -839,6 +852,42 @@ for (const key of ['Tab', 'X', 'A']) {
   assert.equal(at(111, 1, { tablet: true }), null);
   assert.match(at(111.25, 1).text, /^Climate alarm in Workshop/);
   assert.equal(at(116.25, 1), null);
+}
+
+// The Listener catches up on the run through the arch. A glance back
+// clears the turn in the same frame, before the next sound or step.
+{
+  const b = { ...body, x: 28.18, z: 28.32, yaw: -5 * Math.PI / 8, pace: 'run' };
+  const behind = { awake: true, x: 26, z: 25.3 };
+  const ahead = { awake: true, x: 30, z: 29 };
+  const turn = { route: true };
+  assert(clearForNotice(b, b.yaw, [behind], turn));
+  assert(!clearForNotice(b, b.yaw + Math.PI, [behind], turn));
+  assert(!clearForNotice(b, b.yaw, [behind, ahead], turn));
+  assert(!clearForNotice({ ...b, pace: 'walk' }, b.yaw, [behind], turn));
+  assert(!clearForNotice(b, b.yaw, [behind], { repair: 'J6' }));
+}
+
+// Do not trade the tap direction for a detour to Security as the guard
+// runs by the rail. Stopping or taking the handle still gets its own cue.
+for (const open of [false, true]) {
+  const o = floor.hides.find(h => h.code === 'H21');
+  const focus = { kind: 'hide', o, open };
+  const b = { ...body, x: 32.42, z: 34.95, yaw: Math.PI, pace: 'run', holding: -1, focus,
+    prompt: open ? 'Slide to hide' : 'Coat rail empty. Try the Security office locker' };
+  const n = { jobs: [{ code: 'J12', brokeAt: 525, fixedAt: -1 }], t: 582 };
+  const d = directions(b, n);
+  const remind = makeRouteReminder();
+  remind({ ...b, tablet: true }, n, d);
+  const see = view => dispatch({ ...session, night: n }, view, d, 'X', remind(view, n, d));
+  assert.match(see(b).text, /Ahead: Restrooms/);
+  assert.equal(see({ ...b, crouch: true }), null);
+  assert.equal(see({ ...b, holding: 1 }), null);
+  assert.equal(see({ ...b, focus: { ...focus, engaged: true } }), null);
+  b.pace = 'still';
+  assert(see(b).keepPrompt);
+  n.t += .75;
+  assert.equal(see(b), null);
 }
 
 // Sound off, looking at the locker when the alarm rings. The input
