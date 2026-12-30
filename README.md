@@ -127,7 +127,7 @@ Keep to the right of the brass trolley to slip past the bottles. To draw the Lis
 
 | Creature | What to try |
 | --- | --- |
-| Statue · cracked bronze face and black eye sockets | Hold the beam on it and back away. A wall switch can freeze it if it’s in the room you light. |
+| Statue · cracked bronze face and black eye sockets | Aim at its chest and back away. During a charge, “Beam holds the Statue” confirms a stop. A switch can freeze it in the room you light. |
 | Lamplighter · glowing lure over its jaws | Switch off the flashlight and close the tablet. It tracks light. |
 | Listener · low to the ground, with large ears | Throw a loose object away from your escape route, then sneak. It follows noise. |
 
@@ -173,11 +173,13 @@ Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave t
 
 You don't have to wait those 40 seconds. On an [immediate exit](FLOWS.md#from-the-sentry-box-to-dawn), the Listener can hear you again after the carpet chase. If the turn changes to “Center stick. Half tilt back”, release the stick completely, then pull halfway back. Sneak away from your last loud step. Stop at “Hold still” and wait for the next turn.
 
-If the Statue charges, hold the flashlight on its chest. A wall switch can stop it only in the room you light. In the Great Hall, look by the Lobby arch. If the chase reaches the Lobby, check the tablet for **Switch by Security**. Follow the arrow around the round seat with the left stick or WASD. “Step right” means move sideways, not turn away from the Statue.
+If the Statue charges, aim at its chest. Pull the flashlight trigger (F on desktop) if the beam is off. Look for “Beam holds the Statue” in green on the tablet. In VR the flashlight controller can pulse once when you stop it. Keep aiming as you move.
+
+Use a wall switch in the Statue’s room. In the Great Hall, look by the Lobby arch. In the Lobby, look for **Switch by Security** on the tablet. Follow the arrow around the round seat with the left stick or WASD. “Step right” means move sideways, not turn away. If the urn blocks the beam, “Statue: aim again” replaces the green line. Clear the urn and aim at the figure again. You don't need to toggle the flashlight.
 
 At “Face switch”, close the tablet. In VR, aim the flashlight independently while you turn and reach for the green plate with your free hand. Pull the named trigger at “light on”. On desktop, face the plate and press E. The compass goes back to the tap when the Lobby lights come on. If the power is out or the switch needs time to reset, rely on the beam.
 
-Once the room lights hold it, switch off the flashlight, back up and give it a wide berth. Clear the drinks trolley before you sprint across the Lobby. The Lamplighter can put the lights out, so keep moving. Slow down at the Restrooms, shut off the tap and hide in the middle stall.
+Wait for “Room lights hold it” before switching off the flashlight. “Check the Statue” means you’ve lost sight of it, not that the lights went out. Pass wide and keep moving. The Lamplighter can put the lights out. Slow down at the Restrooms, shut off the tap and hide in the middle stall.
 
 Still in Armour hall when the Listener hears you? If the warning says [“Sneak to the sentry box”](FLOWS.md#escape-the-listener-in-armour-hall), pull it open again and wait inside until the warning clears. Watch the aisle when you step out. If the Statue is already in Armour hall, use the switch on this side of the Great Hall doorway. Once the lights hold it, leave the tablet closed and sneak through the Great Hall before running across the Lobby.
 

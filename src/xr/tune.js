@@ -21,7 +21,7 @@ import { XR } from './numbers.js';
 //     left stick left and right   a number down or up by one step (held: it goes on)
 //     left trigger                presses a button row (a preset, a switch, the save)
 //   Five rows are not the game's but the headset's own, under the game's switches: "Snap turn" (R102), "Snap step, degrees",
-//   "Smooth turn, degrees a second", "Darkened edge while a stick moves the view" and "Buzz in the left hand when it reaches a thing".
+//   "Smooth turn, degrees a second", "Darkened edge while a stick moves the view" and "Buzz on reach and Statue hold".
 //   A player in a headset cannot write `?xrturn=snap`, `?xrsnap=45`, `?xrturnspeed=120`, `?xredge=1` or `?xrbuzz=0` into the page's
 //   address, so they are here. They set the
 //   same numbers the address sets (numbers.js), and the same the settings board of the title sets (settings.js), which keeps
@@ -54,8 +54,8 @@ function readPanel(t) {
   rows.push({ kind: 'number', own: OWN.snap, label: () => 'Snap step, degrees' });
   rows.push({ kind: 'number', own: OWN.smooth, label: () => 'Smooth turn, degrees a second' });
   rows.push({ kind: 'check', label: () => 'Darkened edge while a stick moves the view', get: () => XR.edge.on, set: (v) => { XR.edge.on = !!v; } });
-  // The reach buzz follows the working hand when the flashlight changes sides.
-  rows.push({ kind: 'check', label: () => 'Buzz in the ' + (XR.hands.light === 'left' ? 'right' : 'left') + ' hand when it reaches a thing', get: () => XR.buzz.on, set: (v) => { XR.buzz.on = !!v; } });
+  // Both pulses follow their respective hand roles when the flashlight changes sides.
+  rows.push({ kind: 'check', label: () => 'Buzz on reach and Statue hold', get: () => XR.buzz.on, set: (v) => { XR.buzz.on = !!v; } });
   for (const grp of R.groups) {
     rows.push({ kind: 'head', label: () => grp.head });
     for (const r of grp.rows) rows.push({ kind: 'number', path: r.path, label: () => r.label });

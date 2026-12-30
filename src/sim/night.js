@@ -165,7 +165,7 @@ function createSim(W) {
     function lightOn(r, sn) { roomLit[r] = 1; litUntil[r] = st.t + cfg.lights.hold; M.lightsOn++; ev.push({ node: sn, r: cfg.noise.sw, loud: false, byPlayer: true, hide: -1, what: 'switch' }); log('light', { room: nav.rooms[r].id }); }
     const tell = (type, o) => { if (told) told.push(Object.assign({ type }, o || {})); };   // for the game only: never part of a night's record
     const roomLitEff = r => roomLit[r] === 1 && !F.dark;
-    const P = { node: nav.start.node, prev: nav.start.node, budget: 0, mode: 'still', flash: false, tablet: false, aim: -1, fx: 0, fy: -1, hidden: -1, entering: 0, exiting: 0, wantHide: -1, wantFix: -1, target: nav.start.node, fixing: -1, moved: false, hideIdx: -1 };
+    const P = { node: nav.start.node, prev: nav.start.node, budget: 0, mode: 'still', flash: false, tablet: false, statueHold: null, aim: -1, fx: 0, fy: -1, hidden: -1, entering: 0, exiting: 0, wantHide: -1, wantFix: -1, target: nav.start.node, fixing: -1, moved: false, hideIdx: -1 };
     const bs = { aw: [false, false, false], awSince: [0, 0, 0], bel: [null, null, null], losSince: [-1, -1, -1], flashOn: rb() < B.flashDuty, flashBlock: 0, nextTablet: 5 + rb() * B.tabletEvery, tabletUntil: -1,
       sting: [-1, -1, -1], via: -1, viaT: -1e9, esc: null, escT: -1e9, hadHigh: false, panicUntil: -1, hideT0: 0, clearSince: -1, tripRun: false, jobSeen: -1, startAt: 0, waitSince: -1, idleHide: -1, act: 'idle', off: -1, offT: -1e9, loudWait: -1e9, losEnd: [-1e9, -1e9, -1e9], acq: [-1e9, -1e9, -1e9], holdT: -1e9, closing: [-1e9, -1e9, -1e9], dPrev: [1e9, 1e9, 1e9], doorWait: 0, cueT: [-1e9, -1e9, -1e9], eWait: -1, blockT: -1, passOn: false, stuck: 0 };
     const M = { win: false, alive: true, caughtBy: null, tCatch: -1, catchNode: -1, catchMode: null, catchWhile: null, warn: -1, others: 0, jobsFixed: 0, jobsBroken: 0, fixDelay: [], time: { hide: 0, fix: 0, flee: 0, avoid: 0, travel: 0, idle: 0 },
@@ -234,9 +234,16 @@ function createSim(W) {
     /* ---- The Statue: sees you; moves only while no light is on it ---- */
     function statueStep(c) {
       const cs = cfg.statue, r = ROOM[c.node];
-      let lit = roomLitEff(r) || beamOn(c);
+      const room = roomLitEff(r), beam = !room && beamOn(c);
+      let lit = room || beam;
       if (F.strobe && r === R.armour && (st.t % 1.2) < 0.6) lit = true;
       c.lit = lit;
+      // Only confirm the light that actually stopped this step. A beam
+      // can reach through an open arch. A wall switch isn't a detector
+      // for a figure behind the urn or in another room, nor is a strobe.
+      if (beam) P.statueHold = 'beam';
+      else if (room && P.hidden < 0 && ROOM[P.node] === r &&
+          (P.own ? clearLine(P.hx, P.hy, c.px, c.py) : los(c.node, P.node))) P.statueHold = 'room';
       let see = false;
       if (P.hidden < 0) { const e = c.eP; if (e <= (playerLit() ? cs.seeLit : cs.seeDark) && los(c.node, P.node)) see = true; }
       c.sees = see;
@@ -788,8 +795,11 @@ function createSim(W) {
       }
       else { opening(); if (human) { senses(); humanStep(human); } else { botStep(); playerStep(); } }
       sync();
+      P.statueHold = null;
       if (S.awake && st.t >= S.graceUntil) statueStep(S);
       if (L.awake && st.t >= L.graceUntil) lampStep(L);
+      // The Lamplighter can snuff the room in this very tick.
+      if (P.statueHold === 'room' && !roomLitEff(ROOM[S.node])) P.statueHold = null;
       if (E.awake && st.t >= E.graceUntil) listenerStep(E);
       // caught?
       sync();

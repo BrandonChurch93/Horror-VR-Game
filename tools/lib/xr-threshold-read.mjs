@@ -144,7 +144,7 @@ export function settings(r){
   const {tuning:t,comfort:c,buzz:b}=r,states=[b.a0,b.a1,b.a2,b.a3,b.a4,b.a5];
   eq([XR.turn.mode,XR.edge.on,t.labels.length,t.rows],['smooth',false,45,45]);
   eq(t.labels.slice(6,11),['Snap turn (the right stick turns in steps of 30 degrees)','Snap step, degrees',
-    'Smooth turn, degrees a second','Darkened edge while a stick moves the view','Buzz in the left hand when it reaches a thing']);
+    'Smooth turn, degrees a second','Darkened edge while a stick moves the view','Buzz on reach and Statue hold']);
   near(c.snap,XR.turn.snap+XR.settings.snap.step);
   near(c.smooth,XR.turn.smooth+XR.settings.smooth.step);near(c.edge,1);
   eq([b.room,b.has,b.off,b.on],['dock',true,false,true]);

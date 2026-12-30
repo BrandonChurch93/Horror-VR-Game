@@ -9,7 +9,7 @@ import { XR, asked } from './numbers.js';
 //   One step of the turn, degrees      15 to 90
 //   Smooth turn, degrees a second      30 to 180
 //   Darkened edge while a stick moves the view      off or on
-//   Buzz in the hand when it reaches a thing        on or off
+//   Buzz on reach and Statue hold                  on or off
 //   The flashlight is in               the right hand or the left hand (the other hand uses, takes, fixes and has the tablet)
 //   You play                           standing or seated
 //   Done
@@ -81,7 +81,7 @@ const ROWS = [
   { key: 'snap', kind: 'number', label: 'One step of the turn, degrees', lim: () => XR.settings.snap },
   { key: 'smooth', kind: 'number', label: 'Smooth turn, degrees a second', lim: () => XR.settings.smooth },
   { key: 'edge', kind: 'pick', label: 'Darkened edge while a stick moves the view', pair: [false, true], say: (v) => (v ? 'on' : 'off') },
-  { key: 'buzz', kind: 'pick', label: 'Buzz in the hand when it reaches a thing', pair: [true, false], say: (v) => (v ? 'on' : 'off') },
+  { key: 'buzz', kind: 'pick', label: 'Buzz on reach and Statue hold', pair: [true, false], say: (v) => (v ? 'on' : 'off') },
   { key: 'light', kind: 'pick', label: 'The flashlight is in', pair: ['right', 'left'], say: (v) => `the ${v} hand` },
   { key: 'seat', kind: 'pick', label: 'You play', pair: ['standing', 'seated'], say: (v) => v },
   { kind: 'button', label: 'Done' },

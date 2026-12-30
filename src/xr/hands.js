@@ -23,8 +23,8 @@ import { loadHands } from '../world/hands.js';
 //                the hand must be within `hand.reach` of it, measured on the map, for the trigger or the grip to count
 //                (for a thing to throw in the middle of a table: from the table's edge, `handReach` in numbers.js).
 //                The stand-in lights a little when it is (a glove does not: the ruling of mail 353), and the left controller buzzes once, shortly, at the picture it comes
-//                within reach (`buzz` in numbers.js; the row "Buzz in the left hand when it reaches a thing" of the tuning board switches
-//                the buzz off). A controller that cannot buzz is asked nothing and nothing fails.
+//                within reach. The flashlight hand can also pulse once when the beam stops a charging Statue.
+//                "Buzz on reach and Statue hold" controls both. A controller without haptics still works.
 //   the tablet   is the game's own tablet (src/game/tablet.js). Carry it low on the side opposite the flashlight.
 //                Lift the hand or reach forward to read it above the grip. The face stays upright however the wrist
 //                turns. Draw in the corners only as far as needed for both eyes (`tablet` in numbers.js).
@@ -177,15 +177,16 @@ export function makeHands({ rig, game }) {
     tabletDrawnIn: 0,           // m the tablet is drawn away from its place over the hand, to be wholly in view (0: it is over the hand)
     // the buzz: how often the hand came within reach with the buzz on (asked), how often the controller took it (given), how often
     // it had nothing to buzz with (none) or said no (refused); how many things that can buzz the left controller has at this picture
-    buzz: { asked: 0, given: 0, none: 0, refused: 0, can: 0 },
+    buzz: { asked: 0, given: 0, none: 0, refused: 0, can: 0,
+      beam: { asked: 0, given: 0, none: 0, refused: 0 } },
   };
   const _v = new THREE.Vector3();
-  let heldThing = null, inReach = false;
-  // what the left controller buzzes with: the WebXR gamepad's `hapticActuators` (the Quest Browser), or the gamepad's `vibrationActuator`
+  let heldThing = null, inReach = false, inBeam = false;
+  // Either controller's WebXR gamepad, when haptics are supported.
   const buzzer = (pad) => pad?.hapticActuators?.[0] ?? pad?.vibrationActuator ?? null;
   // one short buzz. It decides nothing and waits for nothing: a controller without one, or one that says no, is only counted
-  function buzz(pad) {
-    const B = XR.buzz, a = buzzer(pad), k = s.buzz;
+  function buzz(pad, k = s.buzz) {
+    const B = XR.buzz, a = buzzer(pad);
     k.asked++;
     if (!a) { k.none++; return; }
     try {
@@ -403,6 +404,12 @@ export function makeHands({ rig, game }) {
     s.buzz.can = pad?.hapticActuators?.length ?? (pad?.vibrationActuator ? 1 : 0);
     if (reach && !inReach && presenting && XR.buzz.on) buzz(pad);
     inReach = reach;
+    // Input maps the flashlight role to pads.right even after a swap.
+    // Only a fresh stop, never a steady hold, a wall light or a
+    // returning controller. Don't replay a missed pulse on enabling buzz.
+    const caught = !!game.beamHoldingStatue;
+    if (caught && !inBeam && presenting && Rr && XR.buzz.on) buzz(wish.pads?.right, s.buzz.beam);
+    inBeam = caught;
     // the tablet rides on the left hand while a headset is on and there is a left hand
     const want = presenting && L ? holder : tabletHome;
     if (tablet.parent !== want) want.add(tablet);
@@ -495,7 +502,7 @@ export function makeHands({ rig, game }) {
     } else { if (s.torch) showCopy('torch', false); s.torch = null; }
     head.visible = grip.visible = !real;
   }
-  function reset() { readInCover(false); torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  function reset() { readInCover(false); torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, rest, under, reset, load, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check

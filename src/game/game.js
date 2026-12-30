@@ -405,6 +405,8 @@ export async function makeGame(o) {
   return {
     step, frame, start: startNight, retry: retryNight, flashlightOut,
     get phase() { return phase; }, get session() { return session; }, get nights() { return nights; },
+    // Use the same confirmation even with the tablet down.
+    get beamHoldingStatue() { return phase === 'night' && tabletWarning.statueChasing && body.state.statueHold === 'beam'; },
     // the rules state of the night in play (or of the last one), with where the game is
     state() { return session ? { phase, night: nightNo, caught: caught(), ...session.state() } : { phase, night: 0 }; },
     caught,

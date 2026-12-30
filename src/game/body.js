@@ -156,17 +156,17 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const s = {
     x: 0, z: 0, px: 0, pz: 0, yaw: Math.PI, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0, crouch: false,
     holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false,
-    held: null, offer: -1, coverRequest: null,
+    held: null, offer: -1, coverRequest: null, statueHold: null,
     get loadMoving() { return flying.length > 0 || this.steps < cartSettles; },
   };
-  let acc = null, useWas = false, hideFrom = null, hideT = 0, hideN = 0, flying = [];
+  let acc = null, useWas = false, hideFrom = null, hideT = 0, hideN = 0, flying = [], lightTick = -1;
   const freshAcc = () => ({ pace: 'still', sw: -1, hide: -1, leave: false, fix: -1, bumps: [], throws: [], lures: [] });
 
   function start() {
     Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
       crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false, held: null, offer: -1,
-      coverRequest: null, beam: null, beamFrom: null, hand: null });      // R500: the last night's hand light and hand are not this night's; the first step's own pose sets them, as it always did
-    cartSettles = 0;
+      coverRequest: null, statueHold: null, beam: null, beamFrom: null, hand: null });      // R500: the last night's hand light and hand are not this night's; the first step's own pose sets them, as it always did
+    cartSettles = 0; lightTick = -1;
     for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = m.support?.(m.x, m.z) ?? 0; m.moved = false; m.broken = false; }
     acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; hideN = 0; flying = [];
   }
@@ -326,6 +326,10 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // in, getting into or getting out of a hiding spot: the rules keep the time, the body follows
     const was = s.phase;
     s.phase = P.entering > 0 ? 'entering' : P.exiting > 0 ? 'exiting' : P.hidden >= 0 ? 'hidden' : 'free';
+    // A trigger pull can cut a hold between two ticks of the night.
+    // Toggling it back on can't confirm a second hit until the next tick.
+    if (lightTick !== night.t) { lightTick = night.t; s.statueHold = P.statueHold ?? null; }
+    if (s.phase !== 'free' || (!s.torch && s.statueHold === 'beam')) s.statueHold = null;
     if (s.coverRequest && (s.phase !== 'free' || night.jobs.some(j => j.fixedAt < 0))) s.coverRequest = null;
     if (s.phase !== 'free') {
       const h = hides[P.hidden >= 0 ? P.hidden : P.hideIdx]; s.hidden = h.i;

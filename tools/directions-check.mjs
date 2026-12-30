@@ -744,14 +744,22 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     const both = [music('listener', 'statue'), hunted], charge = { what: 'sting', who: 'statue' };
     const mixed = [...both, charge];
     assert.equal(fresh(both, b, 124, vr), null);
-    assert.equal(pause(fresh(mixed, { ...b, torch: false }, 125, vr)).action, 'Hold your beam on it');
-    assert.equal(pause(fresh(both, light, 125.25, vr)).action, 'Keep it lit. Sneak past.');
+    assert.deepEqual(pause(fresh(mixed, { ...b, torch: false }, 125, vr)), {
+      objective: 'Light stops the Statue', action: vr ? 'Right trigger: beam on' : 'F: beam on', desktop: 'F: beam on' });
+    const firstAim = fresh(both, light, 125.25, vr);
+    assert.equal(pause(firstAim).action, 'Aim at its chest');
+    light.statueHold = 'beam';
+    assert.equal(pause(firstAim).action, 'Beam holds it. Sneak past.');
+    light.statueHold = 'room';
+    assert.equal(pause(firstAim).action, 'Room lights hold it');
+    light.statueHold = null;
     assert.deepEqual(fresh(both, light, 129, vr), { resume: true });
     assert.equal(fresh(both, light, 129.25, vr), null);
     for (const sounds of [mixed, both]) {
       watch.hear(sounds);
       assert(watch.statueChasing);
-      assert.equal(watch.read(reading, 'X'), 'Statue: use beam or switch');
+      assert.equal(watch.read({ ...reading, torch: false }, 'X'), 'Right trigger: beam on');
+      assert.equal(watch.read({ ...reading, torch: true, statueHold: 'beam' }, 'X'), 'Beam holds the Statue');
     }
     for (const conflict of [[music('lamp', 'statue'), hunted, charge], [...mixed, chase.at(-1)], both]) {
       assert.equal(fresh(conflict, b, 130, vr), null);
@@ -820,7 +828,11 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert.equal(route().light, 'walk');
   assert.equal(route().turn, 'Step right');
   assert.equal(follow(guard, 'X').escape.next, 'Switch by Security');
-  assert.equal(follow(guard, 'X').warning, 'Statue: hold your beam');
+  assert.equal(follow(guard, 'X').warning, 'Statue: aim again');
+  const confirmed = follow({ ...guard, statueHold: 'beam' }, 'X');
+  assert.equal(confirmed.warning, 'Beam holds the Statue');
+  assert.equal(confirmed.statueHold, 'beam');
+  assert.deepEqual(confirmed.escape, follow(guard, 'X').escape);
   for (const [key, trigger] of [['X', 'Right trigger'], ['A', 'Left trigger'], ['Tab', 'F']]) {
     const off = { ...guard, torch: false };
     const panel = follow(off, key);
@@ -835,13 +847,14 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     shift.F.dark = reason === 'power';
     shift.coolUntil[sim.R.lobby] = shift.t + (reason === 'cooldown' ? 1 : 0);
     assert.equal(route().next, 'Restrooms');
-    assert.deepEqual(follow(guard, 'A'), { warning: 'Statue: hold your beam' });
+    assert.deepEqual(follow(guard, 'A'), { warning: 'Statue: aim again' });
     assert.equal(follow({ ...guard, torch: false }, 'A').warning, 'Left trigger: beam on');
   }
   shift.t++;
   const down = { ...guard, tablet: false };
   const onFoot = p => dispatch({ ...session, night: shift }, p, route(p), 'X');
-  assert.match(onFoot(down).text, /Green switch by Security.*Step right/);
+  assert.match(onFoot(down).text, /Green switch by Security.*Step right · Aim again/);
+  assert.match(onFoot({ ...down, statueHold: 'beam' }).text, /Step right · Beam holds it/);
   const nearby = [{ awake: true, x: 34.1, z: 31.6 }];
   assert(!clearForNotice(down, down.yaw, nearby, onFoot(down)));
   assert(clearForNotice(down, down.yaw + Math.PI, nearby, onFoot(down)));
@@ -863,7 +876,24 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   shift.roomLit[sim.R.lobby] = 1;
   assert.equal(route().next, 'Restrooms');
   assert.equal(route().code, 'J12');
-  assert.deepEqual(follow(guard, 'X'), { warning: 'Statue: keep it lit' });
+  assert.deepEqual(follow(guard, 'X'), { warning: 'Statue: aim again' }, 'the switch alone proves nothing');
+  assert.deepEqual(follow({ ...guard, statueHold: 'room', torch: false }, 'X'),
+    { warning: 'Room lights hold it', statueHold: 'room' });
+  const blocked = { ...guard, torch: false };
+  alarm.hear([musicOnly, hunted, { what: 'light off', room: 'hall' }]);
+  assert.deepEqual(follow(blocked, 'X'), { warning: 'Check the Statue' });
+  assert.equal(route(blocked).next, 'Restrooms');
+  for (const dark of [{ what: 'light put out', room: 'lobby' }, { what: 'breaker pops', room: 'lobby' },
+      { what: 'light off', room: 'lobby' }, { what: 'fault starts', job: 'J1' }]) {
+    alarm.hear([musicOnly, hunted, dark]);
+    assert.deepEqual(follow(blocked, 'X'), { warning: 'Right trigger: beam on' });
+    follow({ ...blocked, tablet: false, statueHold: 'room' }, 'X');
+  }
+  const past = { ...guard, x: 34.12, z: 37.44, torch: false };
+  assert.equal(route(past).room, 'rest');
+  assert.deepEqual(follow(past, 'X'), { warning: 'Statue: use beam or switch' });
+  alarm.hear([musicOnly, hunted, charge]);
+  assert.deepEqual(follow(past, 'X'), { warning: 'Right trigger: beam on' });
   const away = { ...guard, tablet: false, yaw: -Math.PI / 2 };
   assert(resume(away, shift, route(away)));
   shift.roomLit[sim.R.lobby] = 0;
@@ -871,6 +901,42 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert(!alarm.statueChasing);
   assert.equal(route().next, 'Restrooms');
   assert.equal(follow(guard, 'X').escape, undefined);
+}
+
+// Use the actual night rather than inferring a hit from a trigger or switch.
+// A raised wrist and the court's stonework interrupt the line to the Statue.
+{
+  const n = sim.openNight(rules, null, 7, { only: ['statue'], wakeAll: true });
+  const statue = n.C[0], room = sim.R.sculpture, spot = sim.roomAnchor[room];
+  const sw = nav.switches.findIndex(s => s.room === 'sculpture'), plate = nav.switches[sw].node;
+  const at = node => ({ x: nav.x[node], y: nav.y[node] });
+  function step(node, extra) {
+    const { x, y } = at(node);
+    n.tick({ x, y, flash: true, fx: nav.x[statue.node] - x, fy: nav.y[statue.node] - y,
+      pace: 'still', fh: 1.4, fup: 0, ftall: [2, 2, 2], ...extra });
+    assert(!n.done);
+    return n.P.statueHold;
+  }
+  while (!statue.awake || n.t < statue.graceUntil + rules.dt) {
+    step(spot);
+    if (!statue.awake || n.t < statue.graceUntil) assert.equal(n.P.statueHold, null);
+  }
+  assert(n.P.own && statue.lit && n.P.statueHold === 'beam');
+  const start = n.posOf(statue);
+  assert.equal(step(spot), 'beam');
+  assert.deepEqual(n.posOf(statue), start);
+  assert.equal(step(spot, { fup: 8 }), null);
+  assert(!statue.lit);
+  assert.notDeepEqual(n.posOf(statue), start);
+  assert.equal(step(spot), 'beam');
+  assert.equal(step(plate, { sw }), null, 'lit but blocked, even in the same room');
+  assert(statue.lit && n.roomLitEff(room));
+  assert.equal(step(spot), 'room', 'room takes priority over the beam');
+  assert.equal(step(spot, { flash: false }), 'room');
+  assert.equal(step(nav.start.node, { flash: false }), null, 'no sight through the Security wall');
+  assert(statue.lit);
+  assert.equal(step(plate, { sw, flash: false }), null);
+  assert(!statue.lit && !n.roomLitEff(room));
 }
 
 // Leave the tablet open beyond the alarm, then put it away. The

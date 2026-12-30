@@ -1566,7 +1566,7 @@ try {
     // The hand lights a little when it can take or use something; a hand that is being looked away from does not show that.
     // The buzz says it to the hand itself. It is asked of the controller's own gamepad and decides nothing.
     {
-      const BZ = 'Buzz in the left hand when it reaches a thing';
+      const BZ = 'Buzz on reach and Statue hold';
       const bz = async () => { const t = await after(2); return { ...t.hands.buzz, near: t.hands.near?.kind ?? null, step: t.step }; };
       let z = null;
       for (const sw of things.switches.slice(0, 6)) {

@@ -52,9 +52,9 @@ What to know on this first walk:
 - At the east end of the [wolf diorama](../../FLOWS.md#hide-in-the-wolf-diorama) in the Great Hall, look for the brass paw print. Squeeze the upright grip and pull the door about 20 cm toward you. Release inside. Stay still and watch through the glass. The Statue may double back. Once it has passed, grip the bar below the glass and push it away about 15 cm to leave.
 - On the default night, follow the [sentry box](../../FLOWS.md#find-cover-on-the-run) directions from the keypad. Sprint along the open aisle. At “Walk forward”, centre the stick to stop running, then walk. Use the left stick for sideways steps. Line up with HIDE and walk up to the brass bar. Squeeze it with your free hand and pull about 20 cm. If you squeezed too soon, open your hand on the bar and squeeze again. Release inside. Read the tap alarm from cover, close the tablet and push the inner bar away to leave.
 - [Heard on the way out?](../../FLOWS.md#from-the-sentry-box-to-dawn) Centre the stick, then pull halfway back to sneak away from your last noisy step. Stop at “Hold still”. Wait for the turn to return. If the warning names the [sentry box](../../FLOWS.md#escape-the-listener-in-armour-hall), sneak back, pull it open and wait inside.
-- When the Statue charges, hold the beam on its chest. Look for a green switch in the same room as the Statue: by the Great Hall door in Armour hall, by the Lobby arch in the Great Hall, or beside Security in the Lobby.
-- In the Lobby, look for “Switch by Security” on the tablet. Keep your flashlight pointed at the Statue and move the left stick in the direction of the arrow. “Back right” means pull the stick diagonally back and right, not turn your head. The arrow guides you around the round seat. At “Face switch”, close the tablet with X (A with the flashlight on the left) and turn to the plate.
-- “Reach for switch” names your free hand. Move that glove up to the plate until the instruction names the trigger, then pull it. The tap route returns when the Lobby lights come on. Check that they hold the Statue before switching off the flashlight. Back away, pass wide and head for the Restrooms.
+- When the Statue charges, aim at its chest. If the beam is off, pull the flashlight trigger. A short pulse in that hand and “Beam holds the Statue” on the tablet tell you when you’ve stopped it. Keep aiming and look for a green switch in the Statue’s room: by the Great Hall door in Armour hall, by the Lobby arch in the Great Hall, or beside Security in the Lobby.
+- In the Lobby, follow “Switch by Security” on the tablet. Move the left stick with the arrow. “Back right” means pull diagonally back and right, not turn your head. If you see “Statue: aim again”, keep the flashlight on. Step clear of the urn and swing your wrist back toward the Statue. At “Face switch”, close the tablet with X (A with the flashlight on the left) and turn to the plate.
+- “Reach for switch” names your free hand. Move that glove up to the plate until the instruction names the trigger, then pull it. The tap route returns when the Lobby lights come on. Check for “Room lights hold it” before turning off the flashlight. If you lose sight of the Statue, the tablet says “Check the Statue” instead. Back away, pass wide and head for the Restrooms.
 - After the [Restrooms tap](../../FLOWS.md#play-the-default-night) turns green, let go and switch off the flashlight. Stay crouched and follow the turn toward HIDE over the middle stall. When the direction changes to “pull to hide”, grip the brass bar and pull about 20 cm toward you. Let go inside. Check the tablet with X (A with the flashlight on the left). To leave, close it, squeeze the inside bar and push away.
 - In the Armour hall, follow the glass cases to the [campaign tent](../../FLOWS.md#hide-in-the-campaign-tent). Crossed laces mean it's shut. If you see HIDE, grip the centre bar and slide it 20 cm left with your left hand or right with your right. Release inside and watch the aisle through the flap. When it's clear, close the tablet, squeeze the inside bar and slide it 15 cm toward the same side to leave.
 - In Paintings, ease back to half tilt near the easel, brass posts and drinks table. To distract the Listener, grip the handle above the four glasses. Swing down the aisle and release. Letting go with a still hand breaks the glasses right where you are.
@@ -128,7 +128,7 @@ Once inside, release the grip and watch the opening. “Danger · Stay hidden”
 
 In quiet cover, an alarm briefly names the fault and room alongside the instruction for getting out. Use X to check the tablet, or A if your flashlight is on the left. Close it before moving. The [default night](../../README.md#the-default-night) shows one way to follow these alarms from the Security office to dawn.
 
-Your gloves follow the controllers. Pull the trigger to curl the index finger and squeeze the grip to close the others. The hand opposite your flashlight can give a short buzz when you reach something you can use or pick up.
+Your gloves follow the controllers. Pull the trigger to curl the index finger and squeeze the grip to close the others. Your free hand can buzz when you reach something you can use or pick up. The flashlight hand can buzz when you stop a charging Statue, once per hit. If your controllers don't vibrate, use the words on the tablet.
 
 ## Your settings
 
@@ -140,7 +140,7 @@ Press Y at the VR title, or B with the flashlight on the left. In a regular brow
 | "One step of the turn, degrees" | The size of one step: 30 at first, from 15 to 90 in steps of 15. |
 | "Smooth turn, degrees a second" | How fast the smooth turn is with the stick fully over: 90 at first, from 30 to 180 in steps of 15. |
 | "Darkened edge while a stick moves the view" | "off" at first. On, the edge of the view goes dark while a stick walks or turns you. |
-| "Buzz in the hand when it reaches a thing" | "on" at first. |
+| "Buzz on reach and Statue hold" | On by default. Switch off to silence both pulses. |
 | "The flashlight is in" | Right hand by default. Choose Left to use the right hand for repairs, switches, grips, throws and the tablet. The buttons change immediately. See [both layouts](FIRST-WALK-IN-VR.md#keep-the-sticks-in-the-same-hands). The sticks do not swap. |
 | "You play" | "standing" at first: your eyes are at your own height. "seated": sit as you will play and set the row; the view goes black for a moment and comes up with your eyes at the height of a standing guard (1.62 m), and stays that much higher. The board says under its rows how high your head was and by how much the view is raised. If it is wrong (you moved in your seat, or the headset was in your hand), set the row to "standing" and to "seated" again. A click of the right stick still crouches. |
 | "Done" | Puts the board away. |
@@ -165,7 +165,7 @@ Five rows are the headset's own and are not on the flat page. They stand under t
 | "Snap step, degrees" | The size of one step: 30, and from 15 to 90 in steps of 15. |
 | "Smooth turn, degrees a second" | How fast the smooth turn is with the stick fully over: 90, and from 30 to 180 in steps of 15. |
 | "Darkened edge while a stick moves the view" | A switch. On, the edge of the view goes dark while a stick walks or turns you, and clears when you stop; the middle stays clear. Some people feel less ill with it. |
-| “Buzz in the left hand…” or “Buzz in the right hand…” | The controller opposite your flashlight can buzz once when you come within reach. Switch this off to disable it. |
+| “Buzz on reach and Statue hold” | Your free hand can pulse on reach and your flashlight hand on stopping the Statue. Both follow your hand selection. |
 
 They are the same five numbers as the first five rows of "Your settings", and a change made here is kept in the same way: by the normal build if the browser allows, and on the test page only until you reload or close the tab. A browser that has kept nothing starts with smooth turn at 90 degrees a second, steps of 30 degrees, no darkened edge and the buzz on. They are not rules of the game, so they are not written in the night's log. Which values are comfortable is UNKNOWN until you try them.
 
@@ -201,7 +201,7 @@ Add these to the end of the address:
 | `?xrsnap=45` | The size of one step, in degrees. In the headset: the row "Snap step, degrees". |
 | `?xrturnspeed=120` | Smooth turning speed, in degrees a second (it is 90). In the headset: the row "Smooth turn, degrees a second". |
 | `?xredge=1` | Darkens the edge of the view while a stick moves you. Off unless you ask for it. In the headset: the row "Darkened edge while a stick moves the view". |
-| `?xrbuzz=0` | The left controller does not buzz when the left hand comes within reach of a thing. In the headset: the row "Buzz in the left hand when it reaches a thing". |
+| `?xrbuzz=0` | Start with “Buzz on reach and Statue hold” off for both controllers. |
 | `?xrlight=left` | The flashlight is in the left hand for this visit, whatever "Your settings" has kept (`?xrlight=right`: in the right). |
 | `?xrseat=seated` | You play seated for this visit, whatever is kept (`?xrseat=standing`: standing). |
 | `?xrway=0` | Hiding as it was before the edges: left trigger with the hand at a hiding spot gets you in, left trigger gets you out. No edge is drawn. |

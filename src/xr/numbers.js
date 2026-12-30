@@ -7,7 +7,7 @@
 // What the player sets for himself (how the view turns, the darkened edge, the buzz, which hand holds the flashlight, seated or
 // standing) is on the settings board of the title (settings.js) and is kept in the browser from one visit to the next.
 // In the headset the same five are rows of the tuning board (tune.js): "Snap turn", "Smooth turn, degrees a second",
-// "Snap step, degrees", "Darkened edge while a stick moves the view" and "Buzz in the left hand when it reaches a thing".
+// "Snap step, degrees", "Darkened edge while a stick moves the view" and "Buzz on reach and Statue hold".
 import { ampLayout } from '../game/amp-layout.js';
 
 export const XR = {
@@ -52,9 +52,9 @@ export const XR = {
     reach: 0.35,       // m, measured on the map: the left hand this near a thing can take or use it
                        // (a thing in the middle of a piece of furniture: `handReach` below adds the rules' own lean)
   },
-  buzz: {              // one short buzz in the left controller at the picture the left hand comes within reach of a thing it can take or
-                       // use: the picture at which the hand lights (hands.js). None while it stays there; the next when it comes back
-    on: true,          // in the headset: the row "Buzz in the left hand when it reaches a thing" of the tuning board; in the address ?xrbuzz=0
+  buzz: {              // free hand: entering reach. Flashlight hand: stopping a charging Statue.
+                       // Pulse once on contact, not while held (hands.js).
+    on: true,          // headset: "Buzz on reach and Statue hold"; address: ?xrbuzz=0
     strength: 0.5,     // 0 to 1, of the most the controller gives
     time: 40,          // ms
                        // First values. Whether it is felt at all, or is too much, is UNKNOWN: nobody on the build has a headset, and the

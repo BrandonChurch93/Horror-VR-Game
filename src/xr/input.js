@@ -49,7 +49,7 @@ export function makeInput() {
     settings: false,           // a fresh press of the upper button of the hand that uses (Y): the title's settings board (index.js asks at the title only)
     panel: { on: false, x: 0, y: 0, press: false, any: false },   // while the tuning panel or the settings board is up (index.js sets `on`): the left stick, a fresh pull of the left trigger, and of either trigger (`any`)
     trigger: false, triggerPress: false, // held and fresh pull, outside a panel
-    pads: { left: null, right: null },    // the two controllers' own gamepads at this picture (hands.js asks the left one for its buzz)
+    pads: { left: null, right: null },    // roles after swapping: left for reach, right for a flashlight stop
     hands: { left: null, right: null },   // each: { pos, aim (a unit vector), turn (the pointing ray's turn, x y z w), grip, rot (the grip's turn) } in the headset's floor space
     curl: { left: { index: 0, rest: 0 }, right: { index: 0, rest: 0 } },   // how far the trigger and the grip are pulled, 0..1 (the drawn fingers follow)
     // (R575, a TRIAL) the left grip as last really told (the headset's floor space) for the thing the body holds, or null:

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Vector3 } from 'three';
 import { XR } from '../src/xr/numbers.js';
+import { makeInput } from '../src/xr/input.js';
 import { buildTablet } from '../src/game/tablet.js';
 import { buildShiftDesk } from '../src/game/shift-desk.js';
 import { makeFirstWarning, makeTabletWarning, pausedWarning } from '../src/game/directions.js';
@@ -15,7 +16,10 @@ globalThis.document = { createElement(tag) {
   assert.equal(tag, 'canvas');
   const ink = {
     lines: [], lit: [], angles: [],
-    fillRect(x, y) { if (!x && !y) { this.lines = []; this.lit = []; this.angles = []; } },
+    fillRect(x, y) {
+      if (!x && !y) { this.lines = []; this.lit = []; this.angles = []; this.signal = null; }
+      if (!x && y === 66) this.signal = this.fillStyle;
+    },
     fillText(s) { this.lines.push(s); },
     strokeText(s) { this.lit.push(Number(s)); },
     save() {}, restore() {}, scale() {}, rotate(angle) { this.angles.push(angle); }, translate() {}, strokeRect() {},
@@ -53,8 +57,8 @@ const night = { jobs: [], F: {} };
 const session = { night, clock: '12:00 AM', body: map, roomName: job => job.place };
 const here = 'Security office';
 const glowTip = 'This glow can reveal your hiding spot.';
-function check(key, number, route = {}, warning = null, stageEnd, escape) {
-  tablet.step({ on: true, cam: number - 1, session, route: { here, ...route }, key, warning, stageEnd, escape });
+function check(key, number, route = {}, warning = null, stageEnd, escape, statueHold) {
+  tablet.step({ on: true, cam: number - 1, session, route: { here, ...route }, key, warning, stageEnd, escape, statueHold });
   const w = tablet.words();
   assert.deepEqual(tiles.lit, [number]);
   assert.deepEqual(tablet.tiles().filter(t => t.shown).map(t => t.number), [number]);
@@ -300,16 +304,24 @@ assert.deepEqual(pauseTablet(hiddenFeed, inside), { objective: 'Stay hidden',
   action: 'Tablet glow · X to close', desktop: 'Tablet glow · Tab to close' });
 const bronze = listen([music('statue')]);
 assert.equal(bronze, 'Statue: use beam or switch');
-for (const [key, cam] of [['Tab',2], ['X',3], ['A',9]]) {
-  const advice = listen([music('statue'), pulse, sting('statue')]);
-  assert.equal(advice, bronze);
-  const changed = check(key, cam, way, advice);
-  assert.deepEqual(pauseTablet(changed, guard), { objective: '', action: bronze, desktop: bronze });
-  assert.equal(changed.camera, cam);
-  assert.deepEqual(changed.directions.slice(1), tap.directions.slice(1));
-  assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
+for (const [key, cam, trigger] of [['Tab',2,'F'], ['X',3,'Right trigger'], ['A',9,'Left trigger']]) {
+  warning.hear([music('statue'), pulse, sting('statue')]);
+  // Re-aim and hand off to the room without changing the camera.
+  for (const [torch, hold, line] of [[false, null, trigger + ': beam on'], [true, 'beam', 'Beam holds the Statue'],
+      [true, null, 'Statue: aim again'], [true, 'beam', 'Beam holds the Statue'], [false, 'room', 'Room lights hold it']]) {
+    const now = { ...guard, torch, statueHold: hold };
+    const p = warning.panel(now, key, way);
+    assert.equal(p.warning, line);
+    const changed = check(key, cam, way, p.warning, null, p.escape, p.statueHold);
+    assert.equal(changed.statueHold ?? null, hold);
+    assert.equal(strip.signal, hold ? '#a3dfbc' : '#ffb379');
+    assert.deepEqual(pauseTablet(changed, now), { objective: '', action: line, desktop: !hold && !torch ? 'F: beam on' : line });
+    assert.equal(changed.camera, cam);
+    assert.deepEqual(changed.directions.slice(1), tap.directions.slice(1));
+    assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
+  }
 }
-assert.equal(listen([pulse]), bronze);
+assert.equal(listen([pulse]), 'F: beam on');
 const retry = makeTabletWarning();
 retry.hear([pulse]);
 assert.equal(retry.read(guard, 'X'), null); // same seed, new attempt
@@ -587,7 +599,8 @@ console.log('TABLET + DESK + WALL PASS: nine feeds, both VR hands and keyboard, 
 register('data:text/javascript,' + encodeURIComponent('export async function load(u,c,next){return next(u,u.endsWith(".json")?{...c,importAttributes:{type:"json"}}:c)}'));
 const { makeHands } = await import('../src/xr/hands.js');
 const rig = new Group(), body = { state: { holding: -1, phase: 'free' }, makers: [] };
-const hands = makeHands({ rig, game: { tablet, body, live: rules } });
+const game = { tablet, body, live: rules, beamHoldingStatue: false };
+const hands = makeHands({ rig, game });
 const slab = tablet.group.children[0], { width, height } = slab.geometry.parameters;
 function place(grip, q = new Quaternion(), turn = [0, 0, 0, 1]) {
   const wish = { hands: { left: { grip, turn } }, curl: { left: { index: 0, rest: 0 } } };
@@ -625,3 +638,45 @@ for (const side of [-1, 1]) {
 }
 XR.hands.light = light;
 console.log('TABLET CARRY PASS: both sides, clear sightline, raised and rolled grip, cover and return.');
+
+// Feed two physical gamepads through the real hand swap. A fresh stop
+// belongs to the flashlight, while entering reach belongs to the other hand.
+const enabled = XR.buzz.on;
+for (const hand of ['right', 'left']) {
+  XR.hands.light = hand;
+  const pulses = [], input = makeInput();
+  const sources = ['left', 'right'].map(handedness => ({
+    handedness, targetRaySpace: { transform: { position: new Vector3(), orientation: new Quaternion() } },
+    gamepad: { axes: [0, 0, 0, 0], buttons: Array(6).fill({ value: 0, pressed: false }),
+      hapticActuators: [{ pulse(strength, time) {
+        pulses.push([handedness, strength, time]);
+        return Promise.resolve(true);
+      } }] },
+  }));
+  function draw(beam, tracked = true) {
+    game.beamHoldingStatue = beam;
+    const wish = input.read({ inputSources: sources }, {
+      getPose: target => !tracked && target === sources.find(s => s.handedness === hand).targetRaySpace ? null : target,
+    }, {}, 1 / 90);
+    hands.frame(wish, true);
+  }
+  draw(false);
+  draw(true); draw(true);
+  draw(false); draw(true); draw(true);
+  draw(false); draw(true, false); draw(true);
+  XR.buzz.on = false;
+  draw(false); draw(true);
+  XR.buzz.on = true;
+  draw(true); draw(false);
+  body.state.focus = { kind: 'switch', i: 0, o: { x: 0, z: 0 } };
+  draw(false); draw(false);
+  body.state.focus = null;
+  draw(false);
+  const pulse = side => [side, XR.buzz.strength, XR.buzz.time];
+  assert.deepEqual(pulses, [pulse(hand), pulse(hand), pulse(hand === 'left' ? 'right' : 'left')]);
+}
+XR.hands.light = light;
+XR.buzz.on = enabled;
+await Promise.resolve();
+assert.deepEqual(hands.state.buzz.beam, { asked: 4, given: 4, none: 0, refused: 0 });
+console.log('PULSE PASS: both flashlight hands, steady hold, second hit, tracking, opt-out and separate reach.');

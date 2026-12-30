@@ -553,12 +553,15 @@ function carpetLeg(arch, b) {
 // location of a hunter. A chase sting can precede the music. Remember
 // who made it only while the heartbeat agrees and the mix stays clear.
 export function makeTabletWarning(escapeLeg, toCover) {
-  let pursuit = null, cue = null, wait = '';
+  let pursuit = null, cue = null, wait = '', heldRoom = null;
   function hear(sounds) {
     const mix = warningMix(sounds, pursuit === 'statue');
     const { track, sting, hunted, mixed } = mix;
     wait = waitFromMix(mix);
     if (!hunted || mixed || (track && track !== pursuit)) pursuit = null;
+    if (sting || pursuit !== 'statue' || (heldRoom && sounds.some(s =>
+      (s.what === 'fault starts' && s.job === 'J1') ||
+      (s.room === heldRoom && ['light off', 'breaker pops', 'light put out'].includes(s.what))))) heldRoom = null;
     cue = null;
     if (mixed) return;
     if (sting && hunted) pursuit = sting;
@@ -588,6 +591,9 @@ export function makeTabletWarning(escapeLeg, toCover) {
     return null;
   }
   function panel(b, key, route) {
+    // Remember the guard's own successful switch, not where a hunter
+    // goes next. Don't order the beam back on just for leaving that room.
+    if (pursuit === 'statue' && b.phase === 'free' && b.statueHold === 'room' && route?.room) heldRoom = route.room;
     if (!b.tablet) return { warning: null };
     // Behind cover, a repair arrow can point straight back into the
     // search. Keep the log but withhold the bearing, even in haze.
@@ -597,13 +603,19 @@ export function makeTabletWarning(escapeLeg, toCover) {
       return light ? { warning: light, escape: { heading: STAY_HIDDEN.action, coverAction: 'light' } }
         : { warning: wait, escape: { heading: STAY_HIDDEN.heading, coverAction: 'wait' } };
     }
-    if (b.phase === 'free' && pursuit === 'statue' && route?.room === 'lobby') {
-      // A dark breaker or a switch in cooldown cannot stop the Statue.
-      // Keep the flashlight instruction without promising a usable plate.
-      const beam = b.torch ? 'Statue: hold your beam' : FLASHLIGHT[key] + ': beam on';
-      if (!route.light) return { warning: route.lobbyLit ? 'Statue: keep it lit' : beam };
-      const warning = route.light === 'face' ? key + ': close · Face switch' : beam;
-      return { warning, escape: { heading: switchName, next: route.next, turn: route.turn, bearing: route.bearing } };
+    if (b.phase === 'free' && pursuit === 'statue') {
+      // The rules confirm a stop, not the torch button, the room the
+      // camera is in or the switch state. Only a charge gets this cue.
+      // Crossing behind the urn can break sight of a lit Statue. Drop
+      // the confirmation without telling the guard to relight the beam.
+      if (heldRoom && route?.room && !route.light && !b.statueHold)
+        return { warning: route.room === heldRoom ? 'Check the Statue' : ordinary(b, key) };
+      const light = b.statueHold === 'room' ? { warning: 'Room lights hold it', statueHold: 'room' }
+        : b.statueHold === 'beam' && b.torch ? { warning: 'Beam holds the Statue', statueHold: 'beam' }
+        : { warning: b.torch ? 'Statue: aim again' : FLASHLIGHT[key] + ': beam on' };
+      if (route?.room !== 'lobby' || !route.light) return light;
+      const notice = route.light === 'face' ? { warning: key + ': close · Face switch' } : light;
+      return { ...notice, escape: { heading: switchName, next: route.next, turn: route.turn, bearing: route.bearing } };
     }
     if (b.phase === 'free' && cue && escapeLeg) {
       const leg = escapeLeg(b, cue);
@@ -760,7 +772,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     if (now >= until) {
       // The beam can hold the Statue indefinitely. Give back the
       // next turn once, rather than leaving the guard rooted in place.
-      if (current === 'statue' && statueChasing && b.torch) {
+      if (current === 'statue' && statueChasing && (b.torch || b.statueHold === 'room')) {
         current = '';
         return { resume: true };
       }
@@ -785,8 +797,11 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     if (current === 'lamp') return controlCue('The Lamplighter tracks light', key,
       k => b.torch ? FLASHLIGHT[k] + ': beam off' : 'Tablet closed. Beam off.');
     if (current === 'statue' && statueChasing)
-      return controlCue('Light stops the Statue', key,
-        () => b.torch ? 'Keep it lit. Sneak past.' : 'Hold your beam on it');
+      return controlCue('Light stops the Statue', key, k => {
+        if (b.statueHold === 'room') return 'Room lights hold it';
+        if (!b.torch) return FLASHLIGHT[k] + ': beam on';
+        return b.statueHold === 'beam' ? 'Beam holds it. Sneak past.' : 'Aim at its chest';
+      });
     if (current !== 'heard') return { text: FIRST_WARNING[current].join(DISPATCH_BREAK), hunter: true };
     // The sound sets the deadline. Read the live body when the hint is
     // drawn: the guard can slow down or clear a display between sounds.
@@ -917,7 +932,8 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // view is clear, repeat the sidestep on foot. Never hide the use prompt.
   if (directions.light) {
     const action = directions.light === 'face' ? directions.turn + ' to switch'
-      : b.torch ? directions.turn + ' · Hold the beam' : 'Aim the beam at the Statue';
+      : !b.torch ? 'Turn on the flashlight'
+      : directions.turn + (b.statueHold === 'beam' ? ' · Beam holds it' : ' · Aim again');
     return { text: switchName + DISPATCH_BREAK + action, hunter: true, light: true };
   }
   if (!hidden && (directions.grateAhead || directions.potteryAhead || directions.galleryAhead || directions.storageAhead || directions.dockAhead)) {

@@ -192,7 +192,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // A warning replaces the location only when it isn't on the card.
   // Keep the camera, clock, repair count and every alarm in either case.
   const ROWS = 4;
-  function writeStrip({ clock, cam, list, route, fixed, total, guide, controls, warning, active, hold }) {
+  function writeStrip({ clock, cam, list, route, fixed, total, guide, controls, warning, statueHold, active, hold }) {
     const camera = 'CAM ' + (cam + 1), name = map.cams[cam].name;
     const room = route.here || 'Security office', progress = fixed + ' of ' + total + ' fixed';
     const lines = [clock + '  ' + camera + '  ' + name, ...list];
@@ -201,7 +201,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
       : [progress, fixed === total ? 'Survive until 6 AM' : 'Fix all by 6 AM'])];
     // The large compass already shows the bearing when cameras are out.
     const heading = !guide && Number.isFinite(route.bearing) ? arrowAngle(route.bearing) : null;
-    const key = [...lines, ...directions, ...controls, heading, guide?.action, active].join('\n');
+    const key = [...lines, ...directions, ...controls, heading, guide?.action, active, statueHold].join('\n');
     if (strip.text === key) return;
     strip.text = key; strip.lines = lines; strip.directions = directions;
     const g = strip.g, amber = '#ffca76', pale = '#edf8ee', mint = '#a3dfbc';
@@ -216,8 +216,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
     text(name, 212, 35, 58, pale, 499);
     text(clock, 1005, 35, 58, pale, 273, 'right');
     if (warning) {
-      g.fillStyle = '#ffb379'; g.fillRect(0, 66, 720, 66);
-      text(warning, 18, 101, 54, '#271108', 684);
+      g.fillStyle = statueHold ? mint : '#ffb379'; g.fillRect(0, 66, 720, 66);
+      text(warning, 18, 101, 54, statueHold ? '#07110f' : '#271108', 684);
     } else {
       text('YOU', 18, 101, 49, mint, 176);
       text(room, 212, 101, 55, pale, 499);
@@ -305,7 +305,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // drawn through is, in degrees across the picture, read back from the lens itself (the map's cam_fov)
   const cost = { drawn: 0, calls: 0, triangles: 0, across: 0 };
   // One body step. on: the tablet is held up; cam: which camera; session: the night
-  function step({ on, cam, session, route = {}, key = 'Tab', warning = null, escape, stageEnd }) {
+  function step({ on, cam, session, route = {}, key = 'Tab', warning = null, statueHold, escape, stageEnd }) {
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
     group.visible = up > 0;
     group.position.set(0, -LOW - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
@@ -352,10 +352,11 @@ export function buildTablet({ map, rules, renderer, camera }) {
       if (escape?.coverAction !== 'light' && escape?.coverAction !== 'enter') controls.push(key + ': Close');
     }
     const onCard = hold && dead;
-    writeStrip({ clock, cam, list, route: course, fixed, total, guide, controls, warning: onCard ? null : warning, active: !!left.length, hold });
+    writeStrip({ clock, cam, list, route: course, fixed, total, guide, controls, warning: onCard ? null : warning, statueHold, active: !!left.length, hold });
     said = { clock, camera: cam + 1, cameras: N, name: c.name, sheet, lines: strip.lines, directions: strip.directions, controls, fixed, total, here: route.here, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
     if (warning) said.warning = warning;
+    if (statueHold) said.statueHold = statueHold;
     if (escape?.heading) said.escapeHeading = escape.heading;
     if (cover) said.coverCue = cover.code;
     blank.visible = !!dead; screen.visible = !dead;
