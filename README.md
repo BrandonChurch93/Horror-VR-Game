@@ -63,7 +63,7 @@ To [adjust volume](FLOWS.md#adjust-volume-without-leaving-the-night), pause and 
 
 If you [pause during a warning](FLOWS.md#pause-during-a-warning), read the gold line for your next move. At the Great Hall arch, for example, the Listener may send you running left onto the red carpet. Your repair count stays visible. If you leave VR, the browser shows both sets of controls when they differ.
 
-Once the warning clears, pause again to check your repair. The board shows your location and the time left on the whole job. The gold line tells you which hand to use and what to do next. A time in parentheses is for that step alone. For example, if Reset has 1.5 seconds left and the total is 3.5 seconds, the last 2 seconds are for the dial. At the keypad, resume on the button named on the board.
+Once the warning clears, pause again to check the alarm and the time left on the repair. If you're [hiding](FLOWS.md#watch-the-clock-from-cover), the action shows how to get out when you're ready. On foot it gives the next turn. At the panel it tells you which hand to use and what to do next. A time in parentheses is for that step alone. For example, if Reset has 1.5 seconds left and the total is 3.5 seconds, the last 2 seconds are for the dial. At the keypad, resume on the button named on the board.
 
 The **Right stick** line shows the current turn mode and speed or step size. The hunt stops while you read or change it. Centre both sticks before moving or turning. Take a fresh grip to continue a turn or lift. Walking and running always use the left stick.
 

@@ -10,7 +10,8 @@ import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { BODY_DT, BODY_PER_RULE } from '../src/core/time.js';
 import { makeDirections, makeRouteReminder, makeFirstWarning, makeTabletWarning,
-  dispatch, DISPATCH_BREAK, turnText, coverWait, clearForNotice } from '../src/game/directions.js';
+  dispatch, DISPATCH_BREAK, turnText, coverWait, clearForNotice, pausedWarning } from '../src/game/directions.js';
+import { pauseInfo } from '../src/game/pause.js';
 import { atEdgeOf, byHandOf, wordsOf, closedCover, coverPrompt, WORDS } from '../src/game/input.js';
 import { sameNotice, leftOut } from '../src/game/screens.js';
 import { makeSource, makeInput } from '../src/xr/input.js';
@@ -189,6 +190,7 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
   const distance = ([x,,z]) => Math.hypot(x - b.x, z - b.z);
   const hand = key === 'X' ? 'left' : 'right';
   let checkedContact = false;
+  const pause = (d, headset = true) => pauseInfo(session, { night: 1, route: d }, null, sticks, headset);
   // The alarm rang while the guard was still inside. As in live play,
   // the first step back on the floor should bring up a fresh turn.
   if (!fromPanel) remind({ ...b, phase: 'hidden' }, n, route());
@@ -213,7 +215,14 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
   for (let i = 0; i < 360; i++) {
     const d = route();
     rooms.add(d.room);
+    const guide = pause(d);
+    assert.equal(guide.room, d.here);
+    assert.equal(guide.cover, null);
+    assert.equal(guide.keyAction, undefined);
     if (b.focus?.o !== job) {
+      const turn = turnText(d.turn) + ': ' + d.next;
+      assert.equal(guide.handAction, turn);
+      assert.equal(pause(d, false).keyAction, turn);
       if (fromPanel || !pad) {
         const shown = dispatch(session, b, d, key, reminder);
         assert(shown?.route, `Missing turn in ${d.here}: ${b.prompt || 'blank'} at ${b.x.toFixed(2)}, ${b.z.toFixed(2)} (${degrees}°)`);
@@ -226,6 +235,7 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
     const match = /^(Move closer|Turn left|Turn right|Step left|Step right) to the (keypad|tap)$/.exec(b.prompt);
     if (!match) break;
     assert.equal(match[2], pad ? 'keypad' : 'tap');
+    assert.equal(guide.handAction, b.prompt, 'step into reach before asking for a hand action');
     if (!checkedContact && match[1] === 'Move closer') {
       const cue = () => fix.approach(code, fix.handPart(code, 0));
       assert.equal(cue(), 'closer');
@@ -253,6 +263,10 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
       fault.prog = i;
       walk(1);
       assert.equal(b.prompt, 'Hold ' + name + ' with your ' + hand + ' index finger (1.0 s)');
+      const handoff = pause(route(), false);
+      assert(handoff.handAction.startsWith(W.finger + ': Hold ' + name));
+      assert.equal(handoff.keyAction, 'Stand still and hold E to ' + (i ? 'finish.' : 'repair.'));
+      assert(handoff.objective.endsWith((4 - i).toFixed(1) + ' s left in total.'));
     }
     fault.fixedAt = n.t;
     n.t += 1.25;
@@ -273,8 +287,10 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
     assert.deepEqual([...rooms], ['armour', 'hall', 'lobby', 'rest']);
     assert.equal(first.body, 'tap_handle@J12');
     assert.match(b.prompt, /^Crouch at the tap/);
+    assert.equal(pause(route()).handAction, 'Crouch first. ' + W.grab + ': Turn the tap clockwise and hold');
     assert(distance(first.at) <= XR.fix.tapPrompt);
     walk(1, { crouch: true });
+    assert.equal(pause(route()).handAction, W.grab + ': Turn the tap clockwise and hold');
     assert.equal(b.prompt, 'Reach for the tap with your ' + hand + ' hand (2.0 s)');
     for (const side of [-1, 1]) {
       const x = first.at[0] + side * .4;
@@ -606,6 +622,18 @@ passBottles(WORDS['headset, flashlight left'], 'A');
 // after a new sound while in cover or a tablet check during the search.
 const wait = coverWait([{ what: 'music', near: [{ who: 'listener' }] }]);
 assert.equal(wait, 'Danger · Stay hidden');
+function pauseUnderCover(spot, hands, full = false, headset = false, tablet = false, danger = false) {
+  // One job paid, one interrupted elsewhere. The camera is not the guard.
+  const b = { phase: 'hidden', hidden: spot.i, holding: full ? 0 : -1 };
+  const roomName = j => map.rooms.find(r => r.id === j.room).name;
+  const n = { ...night, P: { ...night.P, hidden: spot.i, fixing: -1 },
+    jobs: [{ code: 'J3', fixedAt: 70 }, { code: 'J12', prog: .75, fixedAt: -1 }] };
+  const session = { body: { ...body, state: b }, night: n, clock: '4:35 AM', cfg: rules, roomName };
+  const view = { night: 1, hidden: 1, route: { here: roomName(nav.hides[spot.i]) }, tablet,
+    tabletWords: { camera: 'Lobby', warning: danger ? wait : '' },
+    prompt: (danger && !tablet ? wait + DISPATCH_BREAK : '') + 'Exit: E' };
+  return pauseInfo(session, view, pausedWarning(view, null, null, b), hands, headset);
+}
 function underCover(W, edge, spot, exit) {
   body.start();
   body.words(W, null, edge);
@@ -615,6 +643,32 @@ function underCover(W, edge, spot, exit) {
   body.step(blank, n);
   const ordinary = b.prompt;
   assert.match(ordinary, /get out$/);
+  const quiet = { body, night: n, cfg: rules, clock: '3:36 AM' };
+  const current = { night: 1, route: { here: 'Test room' } };
+  const read = () => pauseInfo(quiet, current, null, edge ? source : null, !!edge);
+  assert.equal(read().objective, 'No active alarms. Wait for the next one.');
+  assert.equal(read().handAction ?? read().keyAction, undefined);
+  quiet.night = { ...n, jobs: ['J3', 'J6', 'J12'].map(code => ({ code, fixedAt: 90 })) };
+  assert.equal(read().objective, 'Survive until 6 AM.');
+  assert.equal(read().handAction ?? read().keyAction, undefined);
+  for (const tablet of [true, false]) {
+    const hands = edge ? source : null;
+    const flat = pauseUnderCover(spot, hands, false, false, tablet);
+    assert.equal(flat.objective, 'Tap in Restrooms. 1.3 s left in total.');
+    assert.equal(flat.fixed, 1);
+    assert.equal(flat.cover, spot.name);
+    assert.equal(flat.keyAction, 'E: get out');
+    assert.equal(flat.handAction, hands ? ordinary : undefined);
+    if (hands) {
+      const carried = pauseUnderCover(spot, hands, true, true, tablet);
+      assert.equal(carried.handAction, ordinary.replace('grip', 'trigger'));
+      assert.equal(carried.keyAction, undefined);
+    }
+    const hunt = pauseUnderCover(spot, hands, false, false, tablet, true);
+    assert.equal(hunt.objective, 'Danger');
+    assert.equal(hunt.keyAction, 'Stay hidden');
+    if (hands) assert.equal(hunt.handAction, hunt.keyAction);
+  }
   for (const goal of ['3:36 AM · No active alarms', 'Repair: Tap in Restrooms', '5:15 AM · Survive until 6 AM']) {
     n.coverGoal = goal;
     for (const tablet of [false, true, false]) {
@@ -654,6 +708,7 @@ function underCover(W, edge, spot, exit) {
   assert.equal(b.prompt, '');
 }
 underCover(WORDS.keys, null, tree, 'E');
+underCover(WORDS.keys, null, booth, 'E');
 underCover(WORDS['keys, drag'], null, van, 'E');
 turnAtExit(WORDS.keys, null);
 assert.equal(coverPrompt(WORDS.keys, null, rail, false, false), 'E: hide in here (Cloakroom rail)');
@@ -681,6 +736,7 @@ for (const light of ['left', 'right']) {
   turnAtExit(W, edge);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
+  underCover(W, edge, booth, hand + ' grip + slide ' + hand);
   underCover(W, edge, sentry, hand + ' grip + push');
   underCover(W, edge, stall, hand + ' grip + push');
   underCover(W, edge, tent, hand + ' grip + slide ' + hand);
@@ -715,6 +771,7 @@ for (const light of ['left', 'right']) {
     for (const full of [false, true]) {
       const button = hand + (full ? ' trigger' : ' grip');
       assert.equal(text(full), 'Release ' + button + '. Squeeze again on the bar.');
+      if (inside) assert.equal(pauseUnderCover(sentry, source, full, true).handAction, text(full));
       assert.equal(coverPrompt(W, edge, sentry, inside, full, wait), text(full));
       assert.equal(coverPrompt(W, edge, sentry, inside, full, wait, true), text(full));
       assert(!coverPrompt(W, edge, curtain, inside, full).includes('Release'));

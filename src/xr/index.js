@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
 import { statueTilt } from '../creatures/statue.js';
-import { coverStatus, DAWN_GOAL, DISPATCH_BREAK, faultLocation, shiftLog } from '../game/directions.js';
+import { coverStatus, DISPATCH_BREAK } from '../game/directions.js';
 import { wordsOf } from '../game/input.js';
-import { pauseAlarm, pausedRepair } from '../game/repair-guide.js';
+import { pauseInfo } from '../game/pause.js';
 import { makeSession } from './session.js';
 import { makeInput, makeSource, titleControls } from './input.js';
 import { makeBody } from './body.js';
@@ -146,37 +146,8 @@ export function installXR(o) {
     setEntry('ready', readyHint);
   };
   function shiftInfo(inHeadset = false) {
-    const { clock, fixed, total, left } = shiftLog(G.session, live);
-    const view = G.screen(), { night, route } = view;
-    const warning = G.pauseWarning(view);
-    const b = gb.state;
-    const alarm = !warning && pauseAlarm(G.session.night, b, left);
-    const job = alarm && gb.jobs.find(j => j.code === alarm.code);
-    const coverCue = view.tablet ? view.tabletWords?.coverCue : view.coverCue;
-    let handAction, keyAction;
-    let objective = fixed === total ? DAWN_GOAL + '.'
-      : b.phase === 'hidden' ? 'No active alarms. Wait for the next one.'
-      : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
-    if (warning) {
-      objective = warning.objective;
-      if (mine) handAction = warning.action;
-      if (!inHeadset) keyAction = warning.desktop;
-    } else if (job) {
-      // On VR exit both choices are live until the guard picks one.
-      const vr = mine ? wordsOf(source) : null;
-      const repair = pausedRepair(job, alarm, vr, source.handStageEnd, b.crouch);
-      objective = faultLocation(G.session, job.code) + '. ' + repair.time;
-      handAction = repair.vr;
-      if (!inHeadset) keyAction = repair.desktop;
-    } else if (b.coverRequest && route?.cover && route.cover.code === coverCue) {
-      // Repeat only a requested turn the guard could actually see. Don't
-      // bring back a route hidden by a warning, a grip or a moving load.
-      objective = 'Cover: ' + route.cover.name;
-      if (mine) handAction = route.cover.turn;
-      if (!inHeadset) keyAction = route.cover.turn;
-    }
-    return { night, clock, fixed, total, objective, handAction, keyAction, room: route?.here ?? G.session.roomName(G.state().player),
-      cover: b.phase === 'hidden' ? gb.hides[b.hidden]?.name : null };
+    const view = G.screen();
+    return pauseInfo(G.session, view, G.pauseWarning(view), mine ? source : null, inHeadset);
   }
   function pauseShift() {
     if (G.screens.paused) return;

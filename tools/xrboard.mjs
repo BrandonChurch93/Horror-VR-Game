@@ -226,7 +226,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     { role: 'action', text: repair.vr },
     { role: 'start', text: guide.hint, state: 'ready' }, { role: 'turn', text: guide.turnHint },
     { role: 'volume', text: guide.volumeHint },
-    ...['Night 1: Workshop   ·   Hidden in Spray booth', ...guide.controls].map(text => ({role:'control', text}))];
+    ...['Night 1: Workshop', ...guide.controls].map(text => ({role:'control', text}))];
   look(27, 2);
   say(w.state.screenLines[2] === 'Right grip: Turn the dial counterclockwise' && w.state.screenLines.length === 14 &&
     printed.includes('Volume: 10 of 10   ·   A quieter   ·   B louder') &&
@@ -239,6 +239,14 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     'muting repaints the setting once at the same point in the room', w.state.screenLines[5]);
   for (const [down, left] of [[29, 9], [40, 14], [68, 35], [0, 65], [-43, 65], [29, 0]]) look(down, left);
   say(m.visible && worst < 1, 'both eyes see the complete guide at Reset, looking up and turning back', worst);
+  printed.length = 0;
+  screen.lines[1].text = '1/3 fixed   ·   Motion sensor in Armour hall. 4.0 s left in total.';
+  screen.lines[2].text = 'Right grip: slide right to get out';
+  screen.lines[6].text = 'Night 1: Workshop   ·   Hidden in Spray booth';
+  look(0, 0);
+  say(w.boards.big.fits && worst < 1 && [1, 2].every(i => printed.includes(screen.lines[i].text)) &&
+    printed.includes('Night 1:') && printed.includes('Workshop   ·   Hidden in Spray booth') &&
+    !printed.includes(repair.vr), 'both eyes keep the alarm, exit motion and current hiding place', w.state.screenLines[2]);
   printed.length = 0;
   screen.lines[1].text = '0/3 fixed   ·   Listener! Left past the arch';
   screen.lines[2].text = 'Run: click tilted left stick';

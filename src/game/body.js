@@ -233,7 +233,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
         const { code, secs, fix } = f.o, done = 1 - f.left / secs;
         const part = byHand.part?.(code, done);
         const cue = W.approach?.[code]?.[byHand.approach?.(code, part)];
-        if (cue) return cue;
+        // The marker can be in focus before the glove can reach. Keep
+        // this step for pause, even if tracking stops on headset exit.
+        if (cue) { f.approach = cue; return cue; }
         const end = byHand.stageEnd?.(code, done);
         const left = partSeconds(f.left, secs, end);
         return FIX_BY_HAND(byPartWords(W, code, part) ?? byHandWords(W, code, fix, done), left);
