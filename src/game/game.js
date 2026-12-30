@@ -230,11 +230,11 @@ export async function makeGame(o) {
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
       creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
       const b = body.state;
-      route = directions(b, session.night, filler.snapDegrees?.());
+      route = directions(b, session.night, filler.snapDegrees?.(), tabletWarning.statueChasing);
       remind = reminder(b, session.night, route, warning?.resume);
       signs.show(route);
       const key = tabletKey();
-      tablet.step({ on: b.tablet, cam: b.cam, session, route, key, ...tabletWarning.panel(b, key),
+      tablet.step({ on: b.tablet, cam: b.cam, session, route, key, ...tabletWarning.panel(b, key, route),
         stageEnd: filler.handStageEnd });
       if (session.over) endNight();
       return;

@@ -750,11 +750,13 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.equal(fresh(both, light, 129.25, vr), null);
     for (const sounds of [mixed, both]) {
       watch.hear(sounds);
+      assert(watch.statueChasing);
       assert.equal(watch.read(reading, 'X'), 'Statue: use beam or switch');
     }
     for (const conflict of [[music('lamp', 'statue'), hunted, charge], [...mixed, chase.at(-1)], both]) {
       assert.equal(fresh(conflict, b, 130, vr), null);
       watch.hear(conflict);
+      assert(!watch.statueChasing);
       assert.equal(watch.read(reading, 'X'), null);
     }
     const lamp = fresh([music('lamp')], light, 135, vr);
@@ -796,6 +798,79 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   const noSting = makeFirstWarning();
   assert.match(noSting(warning, b, 0, true).text, /Stop/);
   assert.equal(noSting([...warning, hunted], b, 1, true), null);
+
+  // Crossing from Great Hall with the tap still open. Follow the rounded
+  // needle, not a line through the seat, and look back across the aisle.
+  const plate = floor.switches.find(s => s.room === 'lobby');
+  const shift = { t: 580, jobs: [{ code: 'J12', brokeAt: 526, fixedAt: -1 }],
+    F: { dark: false }, coolUntil: { [sim.R.lobby]: 580 }, roomLit: {} };
+  const guard = { ...b, x: 29.55, z: 30.08, yaw: -109 * Math.PI / 180, torch: true, tablet: true };
+  const alarm = makeTabletWarning();
+  const route = (p = guard) => directions(p, shift, 0, alarm.statueChasing);
+  const follow = (p, key) => alarm.panel(p, key, route(p));
+  const musicOnly = music('statue'), charge = { what: 'sting', who: 'statue' };
+  for (const heard of [[musicOnly], [musicOnly, hunted], [music('statue', 'listener'), hunted]]) {
+    alarm.hear(heard);
+    assert(!alarm.statueChasing);
+    assert.equal(route().next, 'Restrooms');
+  }
+  alarm.hear([musicOnly, hunted, charge]);
+  assert.equal(route({ ...guard, z: 29.5 }).next, 'Lobby');
+  alarm.hear([musicOnly, hunted]);
+  assert.equal(route().light, 'walk');
+  assert.equal(route().turn, 'Step right');
+  assert.equal(follow(guard, 'X').escape.next, 'Switch by Security');
+  assert.equal(follow(guard, 'X').warning, 'Statue: hold your beam');
+  for (const [key, trigger] of [['X', 'Right trigger'], ['A', 'Left trigger'], ['Tab', 'F']]) {
+    const off = { ...guard, torch: false };
+    const panel = follow(off, key);
+    assert.equal(panel.warning, trigger + ': beam on');
+    const view = { tablet: true, tabletWords: { warning: panel.warning, escapeHeading: panel.escape.heading }, route: route() };
+    assert.equal(pausedWarning(view, null, alarm, off).desktop, 'F: beam on');
+  }
+  for (const block of [{ holding: 0 }, { loadMoving: true }, { phase: 'entering' }]) {
+    assert.equal(route({ ...guard, ...block }).next, 'Restrooms');
+  }
+  for (const reason of ['power', 'cooldown']) {
+    shift.F.dark = reason === 'power';
+    shift.coolUntil[sim.R.lobby] = shift.t + (reason === 'cooldown' ? 1 : 0);
+    assert.equal(route().next, 'Restrooms');
+    assert.deepEqual(follow(guard, 'A'), { warning: 'Statue: hold your beam' });
+    assert.equal(follow({ ...guard, torch: false }, 'A').warning, 'Left trigger: beam on');
+  }
+  shift.t++;
+  const down = { ...guard, tablet: false };
+  const onFoot = p => dispatch({ ...session, night: shift }, p, route(p), 'X');
+  assert.match(onFoot(down).text, /Green switch by Security.*Step right/);
+  const nearby = [{ awake: true, x: 34.1, z: 31.6 }];
+  assert(!clearForNotice(down, down.yaw, nearby, onFoot(down)));
+  assert(clearForNotice(down, down.yaw + Math.PI, nearby, onFoot(down)));
+  let steps = 0;
+  while (route().light === 'walk') {
+    const leg = follow(guard, 'X').escape;
+    const angle = guard.yaw - arrowAngle(leg.bearing);
+    const x = guard.x - .2 * Math.sin(angle), z = guard.z - .2 * Math.cos(angle);
+    assert(++steps < 50 && floor.walkable(guard.x, guard.z, x, z), 'Blocked on the switch detour');
+    guard.x = x; guard.z = z; guard.yaw += .04;
+  }
+  assert.equal(route().light, 'face');
+  assert(Math.hypot(plate.x - guard.x, plate.z - guard.z) <= .72);
+  for (const key of ['X', 'A', 'Tab']) assert.equal(follow(guard, key).warning, key + ': close · Face switch');
+  const ready = { ...guard, tablet: false, focus: { kind: 'switch', o: plate }, prompt: 'Left trigger: light on' };
+  assert.equal(onFoot(ready), null);
+  const resume = makeRouteReminder();
+  resume(ready, shift, route(ready));
+  shift.roomLit[sim.R.lobby] = 1;
+  assert.equal(route().next, 'Restrooms');
+  assert.equal(route().code, 'J12');
+  assert.deepEqual(follow(guard, 'X'), { warning: 'Statue: keep it lit' });
+  const away = { ...guard, tablet: false, yaw: -Math.PI / 2 };
+  assert(resume(away, shift, route(away)));
+  shift.roomLit[sim.R.lobby] = 0;
+  alarm.hear([musicOnly]);
+  assert(!alarm.statueChasing);
+  assert.equal(route().next, 'Restrooms');
+  assert.equal(follow(guard, 'X').escape, undefined);
 }
 
 // Leave the tablet open beyond the alarm, then put it away. The

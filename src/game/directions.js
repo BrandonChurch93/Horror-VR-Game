@@ -48,6 +48,12 @@ function compass(b, x, z) {
   return { bearing, turn: turnFor(bearing) };
 }
 
+// Walk relative to the guard's gaze. "Turn right" would pull a desktop
+// flashlight off the Statue. The stick and the arrow point the same way.
+const STRAFE = ['Walk forward', 'Forward right', 'Step right', 'Back right',
+  'Back up', 'Back left', 'Step left', 'Forward left'];
+const switchName = 'Green switch by Security';
+
 const TURN = { 'Behind you': 'Turn around', Left: 'Turn left', Right: 'Turn right', Ahead: 'Straight ahead' };
 export const turnText = turn => TURN[turn] ?? turn;
 const SHORT_COVER = {
@@ -60,6 +66,11 @@ const lastRepair = jobs => jobs.reduce((last, j) =>
 export function makeDirections(nav, sim, body) {
   const room = (node) => nav.rooms[nav.room[node]];
   const jobByCode = new Map(body.jobs.map((job) => [job.code, job]));
+  // The Lobby plate is on the east face of the Security wall. Walk to
+  // arm's length in front of it, not into the wall or the office door.
+  const plate = body.switches.find(s => s.room === 'lobby');
+  const light = plate && { room: plate.room, node: plate.node,
+    x: plate.x + .55, z: plate.z, wx: plate.x, wz: plate.z };
   const serviceDoors = new Map();
   for (const door of nav.doors) {
     if (door.a === 'corridor') serviceDoors.set(door.b, door);
@@ -255,7 +266,7 @@ export function makeDirections(nav, sim, body) {
   }
 
   let lastNode, lastJob, exit, aim, lastX, lastZ;
-  function directions(b, night, snapDegrees = 0) {
+  function directions(b, night, snapDegrees = 0, statueChasing = false) {
     // A locker itself isn't walkable. Give the first turn out of cover.
     const hide = body.hides[b.hidden];
     const x = hide?.ex ?? b.x, z = hide?.ez ?? b.z;
@@ -264,8 +275,12 @@ export function makeDirections(nav, sim, body) {
     const here = room(from);
     const alarm = night.jobs.find((j) => j.fixedAt < 0);
     if (alarm) entrance = null;
-    const cover = alarm ? null : nearbyCover(b, night, from, here);
-    const job = cover ?? jobByCode.get(alarm?.code);
+    const inLobby = statueChasing && light && here.id === light.room && b.phase === 'free';
+    const lit = inLobby && !night.F.dark && night.roomLit[sim.R.lobby];
+    const divert = inLobby && !lit && !night.F.dark && night.t >= night.coolUntil[sim.R.lobby] &&
+      !(b.holding >= 0 || b.loadMoving);
+    const cover = alarm || divert ? null : nearbyCover(b, night, from, here);
+    const job = divert ? light : cover ?? jobByCode.get(alarm?.code);
     const changed = lastNode !== from || lastJob !== job;
     if (changed) exit = firstExit(from, job);
     const close = aim && Math.hypot(aim[0] - x, aim[1] - z) < 2 * nav.res;
@@ -274,6 +289,18 @@ export function makeDirections(nav, sim, body) {
       lastNode = from; lastJob = job; lastX = x; lastZ = z;
     }
     const at = { room: here.id, here: here.name };
+    if (lit) at.lobbyLit = true;
+    // Borrow the route, not the repair log. No amber door until the
+    // guard lights the room or loses the pursuit. Face the actual plate
+    // only at the end of the sidestep; focus and reach still own use.
+    if (divert) {
+      if (!aim) return at;
+      const face = Math.hypot(plate.x - x, plate.z - z) <= .72;
+      const aimAt = face ? compass(b, plate.x, plate.z) : compass(b, aim[0], aim[1]);
+      const step = Math.round(arrowAngle(aimAt.bearing) * 4 / Math.PI);
+      return { ...at, light: face ? 'face' : 'walk', next: 'Switch by Security',
+        bearing: aimAt.bearing, turn: face ? turnText(aimAt.turn) : STRAFE[(step + 8) % 8] };
+    }
     // The compass steers around the paint, but a player cutting across
     // the room may not see it below eye level. Check the actual stride
     // when strafing or backing up, and the view when standing still.
@@ -394,7 +421,7 @@ export function pausedWarning(view, warning, tabletWarning, body) {
     if (action === STAY_HIDDEN.line) return pausedDanger(STAY_HIDDEN);
     if (action === HOLD_STILL.line) return pausedDanger(HOLD_STILL);
     const objective = view.tabletWords?.escapeHeading ?? view.tabletWords?.guide?.alert ?? '';
-    return { objective, action, desktop: tabletWarning.read(body, 'Tab') ?? action };
+    return { objective, action, desktop: tabletWarning.read(body, 'Tab', view.route) ?? action };
   }
   // In cover the warning shares the exit prompt, not the pursuit
   // overlay. Don't send the guard back to an alarm on pause.
@@ -560,7 +587,7 @@ export function makeTabletWarning(escapeLeg, toCover) {
     }
     return null;
   }
-  function panel(b, key) {
+  function panel(b, key, route) {
     if (!b.tablet) return { warning: null };
     // Behind cover, a repair arrow can point straight back into the
     // search. Keep the log but withhold the bearing, even in haze.
@@ -569,6 +596,14 @@ export function makeTabletWarning(escapeLeg, toCover) {
       const light = ordinary(b, key);
       return light ? { warning: light, escape: { heading: STAY_HIDDEN.action, coverAction: 'light' } }
         : { warning: wait, escape: { heading: STAY_HIDDEN.heading, coverAction: 'wait' } };
+    }
+    if (b.phase === 'free' && pursuit === 'statue' && route?.room === 'lobby') {
+      // A dark breaker or a switch in cooldown cannot stop the Statue.
+      // Keep the flashlight instruction without promising a usable plate.
+      const beam = b.torch ? 'Statue: hold your beam' : FLASHLIGHT[key] + ': beam on';
+      if (!route.light) return { warning: route.lobbyLit ? 'Statue: keep it lit' : beam };
+      const warning = route.light === 'face' ? key + ': close · Face switch' : beam;
+      return { warning, escape: { heading: switchName, next: route.next, turn: route.turn, bearing: route.bearing } };
     }
     if (b.phase === 'free' && cue && escapeLeg) {
       const leg = escapeLeg(b, cue);
@@ -591,7 +626,10 @@ export function makeTabletWarning(escapeLeg, toCover) {
       return { warning: b.pace === 'still' ? HOLD_STILL.line : 'Listener: stop', escape: { heading: HOLD_STILL.heading } };
     return { warning: ordinary(b, key) };
   }
-  return { hear, panel, read: (b, key) => panel(b, key).warning };
+  // The four-second lesson can expire while the beam holds a pursuit.
+  // Music alone never starts a detour, even if the guard is in the Lobby.
+  return { hear, panel, read: (b, key, route) => panel(b, key, route).warning,
+    get statueChasing() { return pursuit === 'statue'; } };
 }
 
 export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
@@ -774,7 +812,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
 export function clearForNotice(b, look, hunters, advice) {
   const carpet = advice?.carpet;
   if (carpet && (Math.cos(look) < -.5 || (b.x <= HALL_RUNNER.east && Math.sin(look) < -.5))) return false;
-  const allowBehind = carpet || advice?.cover === 'H11' || (advice?.holdStill && b.pace === 'still') ||
+  const allowBehind = carpet || advice?.light || advice?.cover === 'H11' || (advice?.holdStill && b.pace === 'still') ||
     (advice?.route && b.pace === 'run');
   return !hunters.some(c => {
     if (!c.awake) return false;
@@ -847,7 +885,7 @@ export function makeRouteReminder() {
     if (reset || code !== route.code) walkingUntil = -1;
     if (free && route.code && b.pace && b.pace !== 'still') walkingUntil = night.t + .75;
     lastNight = night; room = route.room; code = route.code;
-    reading = b.tablet; outside = b.phase === 'free';
+    reading = b.tablet || !!route.light; outside = b.phase === 'free';
     // Centring the stick to turn can land on a switch, prop or hide.
     // Keep one turn alongside its control for the end of the stride.
     if (night.t < walkingUntil && b.pace === 'still' && besideControl(b) &&
@@ -875,6 +913,13 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // pickup lesson. A held load, actual grip or active alarm still wins.
   const passingPickup = b.offer >= 0 && b.coverRequest && directions.cover;
   if (!hidden && b.prompt && !passing && !passingPickup) return null;
+  // No need to keep the tablet between the guard and the Statue. If the
+  // view is clear, repeat the sidestep on foot. Never hide the use prompt.
+  if (directions.light) {
+    const action = directions.light === 'face' ? directions.turn + ' to switch'
+      : b.torch ? directions.turn + ' · Hold the beam' : 'Aim the beam at the Statue';
+    return { text: switchName + DISPATCH_BREAK + action, hunter: true, light: true };
+  }
   if (!hidden && (directions.grateAhead || directions.potteryAhead || directions.galleryAhead || directions.storageAhead || directions.dockAhead)) {
     const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';
     const what = directions.grateAhead ? 'Loose grate' :

@@ -173,7 +173,9 @@ Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave t
 
 You don't have to wait those 40 seconds. On an [immediate exit](FLOWS.md#from-the-sentry-box-to-dawn), the Listener can hear you again after the carpet chase. If the turn changes to “Center stick. Half tilt back”, release the stick completely, then pull halfway back. Sneak away from your last loud step. Stop at “Hold still” and wait for the next turn.
 
-If the Statue charges, aim your flashlight at its chest and keep it there as you move. Use the green switch in the room the Statue is in. In the Great Hall, look by the Lobby arch. In the Lobby, go around the round seat to the switch beside Security. Reach with your free hand. When the prompt changes to “light on”, pull that trigger.
+If the Statue charges, hold the flashlight on its chest. A wall switch can stop it only in the room you light. In the Great Hall, look by the Lobby arch. If the chase reaches the Lobby, check the tablet for **Switch by Security**. Follow the arrow around the round seat with the left stick or WASD. “Step right” means move sideways, not turn away from the Statue.
+
+At “Face switch”, close the tablet. In VR, aim the flashlight independently while you turn and reach for the green plate with your free hand. Pull the named trigger at “light on”. On desktop, face the plate and press E. The compass goes back to the tap when the Lobby lights come on. If the power is out or the switch needs time to reset, rely on the beam.
 
 Once the room lights hold it, switch off the flashlight, back up and give it a wide berth. Clear the drinks trolley before you sprint across the Lobby. The Lamplighter can put the lights out, so keep moving. Slow down at the Restrooms, shut off the tap and hide in the middle stall.
 
