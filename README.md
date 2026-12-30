@@ -97,6 +97,8 @@ In cover, “Danger · Stay hidden” means a hunter is near. Watch through the 
 
 If the Lamplighter finds you, you can start your sprint during the push out. Tilt the left stick, click it once and keep it tilted through the turn. On desktop, hold Shift as you move. Run around a corner to break sight. The tablet keeps the repair list but drops the arrow during the escape. When the Lamplighter’s music fades, follow the repair signs again. It may still be searching.
 
+Turning on the room lights buys you time against the Statue, but it also draws the Lamplighter. It can spot you from across the lit room even with the flashlight off and the tablet closed. Pick your exit before you hit the switch. If you see the amber bulb coming, get around a corner before you hide.
+
 At “Listener! Left past the arch”, click the tilted left stick once or hold Shift on desktop. As soon as you sprint, follow the turn through the arch and left onto the red carpet. Look for **Red curtains** on the sign and tablet. Close the tablet before taking the grip.
 
 If the tablet says “Listener: center stick” instead, let the left stick spring back to centre, then tilt it halfway back. Just easing up won't cancel a sprint. On desktop, release Shift and hold Z + S when prompted. Sneak away from your last footstep.
@@ -176,7 +178,7 @@ After a Listener catch, the report names the last sound it heard you make, not n
 
 If the Lamplighter saw you getting in, turn a corner before you hide. If it found you inside, the report tells you which light gave you away. Switching off the beam or closing the tablet won't make it forget your hiding spot.
 
-In the open, the report tells you which lights were on at contact, not necessarily what drew the Lamplighter over. “In play” names the controls for your next attempt: right trigger and X, left trigger and A, or F and Tab. On the report itself, use the choices in the table.
+If you get out but it catches you in the same chase, the report still says what gave you away in cover. In a new chase in the open it tells you which of your lights were on at contact, not necessarily what drew the Lamplighter over. “In play” names the controls for your next attempt: right trigger and X, left trigger and A, or F and Tab. On the report itself, use the choices in the table.
 
 If the doors stay chained at 6 AM, the report pairs each missed repair with its room. Look for the same names on the tablet and follow the amber signs when each alarm sounds. Completed repairs don't appear in that list. A catch on a shorter attempt won't reveal later alarms.
 

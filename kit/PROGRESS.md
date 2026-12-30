@@ -1,4 +1,4 @@
-# Horror VR Game · Status 663 · Dec 30, 2026 MT
+# Horror VR Game · Status 664 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -13,12 +13,17 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`05d1577`) now guides the sprint out of the [Loading dock crate](../FLOWS.md#hide-in-the-loose-crate) after “Spotted”. The repair stays on the tablet but its arrow and signs give way to escape advice. Stopping to turn in the Service corridor led to a 2:31 AM catch. Both lights were off, but the report named the tablet that gave away the crate and suggested keeping the left stick tilted through the turn.
+- MEASURED: on a managed Tesla T4 in muted Quest 3 emulation, X retried Night 1 (seed 9) at midnight. Spotted at 2:27, the guard pushed out with the tablet still up, started sprinting and looked back at the Lamplighter 1.70 m away. Running through the turn broke sight. Directions to Antiquities returned at 2:33 while the hunter searched. The guard locked the case at 2:42 and hid in the upright sarcophagus at 2:49.
+- MEASURED: the court switch at 4:52 held the Statue and drew the Lamplighter toward the switch. At 4:58 the PA went green (3 of 3). Both personal lights were off, but the Lamplighter could see the guard from 10.52 m away in the lit court. It caught the guard at 4:59 before the scaffold slide. This was a later chase, not a win or a physical headset test. Pictures 2189–2192 are attached in the build chat.
+- MEASURED: the [report checks](../tools/lamp-report.mjs) kept the clue for one pursuit only. The [directions checks](../tools/directions-check.mjs) passed across 96,828 pairs, 23 doors, 34 entrances and 12 office routes. All 21 browser checks passed and 136 local payloads matched. The hosted desktop preview switched Camera 1 to 9 at 375 px and held 12:14 AM on pause through a resize. The restricted Quest-style preview opened the same build in a separate tab.
+
+### Earlier playable checks
+
 - MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`b495786`), [the Loading dock crate](../FLOWS.md#hide-in-the-loose-crate) no longer tells a spotted guard to wait. On a managed Tesla T4 in muted Quest 3 emulation, the tablet changed from a glow warning to “Spotted · Get out” at 2:27 AM. After closing it, the guard saw “Spotted · Exit: left grip + push” instead of “Wait”. Staying put led to a Lamplighter catch at 2:28 with one repair done. Pictures 2185–2188 are attached in the build chat.
 - MEASURED: both lights were off at contact, but the [night report](../FLOWS.md#get-caught-and-retry) remembered the tablet. Switching flashlight hands and returning to desktop kept the explanation and changed the controls to match. The [simulation test](../tools/lamp-report.mjs) also distinguished a witnessed entry, flashlight, both lights and an undiscovered hiding place. Cover, tablet and pause checks passed for keyboard and both hands, as did 115 headset text checks and 21 browser checks.
 - MEASURED: on the same Night 1 retry (seed 9), closing the tablet before discovery let the patrol pass. The crate correctly showed “Wait” at 2:28. The guard used the crate, upright sarcophagus and sheeted scaffold, repaired the roller door, case and PA, confirmed three repairs at 4:38, won at 6 AM and started Night 2 (seed 10). The GPU run reported no errors or lost graphics context. This was a scripted run, not a physical Quest.
 - MEASURED: all 136 local game payloads matched. The hosted desktop, restricted Quest-style frame and separate tab served the same game script without reported errors. Desktop switched from Camera 1 to 9 at 375 px, stayed paused in Security at 12:13 AM through a resize and resumed at volume 2 of 10. Muting the separate tab started neither clock.
-
-### Earlier playable checks
 
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`e45bbab`) prepares the [Statue’s close-up](../src/creatures/standins.js#L53) during full museum loading. On a managed Tesla T4, desktop and Quest 3 emulation each linked one new WebGL program during the first catch on `50ae5e5` and none on `e45bbab`. Both used the prepared program for the lunge and returned to the normal patrol program on retry. UNKNOWN: any change in frame time on a physical Quest.
 - MEASURED: the Statue caught the guard at 4:31 AM on desktop and 4:44 in emulated VR. The top of the head can leave the frame as the Statue rises. The mask and jaws were visible in both eyes during the dark flicker. Both scripted retries kept Night 1 (1912), hid three times, fixed the Workshop climate panel, Armour hall keypad and Restrooms tap, won at 6 AM and started Night 2 (1913). Pictures 2181–2184 are attached in the build chat.
@@ -511,7 +516,7 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: act on “Spotted” in the [loose crate](../FLOWS.md#hide-in-the-loose-crate). Try to grip, push out and sprint past the Lamplighter right away. UNKNOWN: whether that warning gives the guard a usable escape while the tablet is up. The successful retry above avoided discovery, not a chase after discovery. Fix any input or movement problem a player encounters.
+Next: explain the [wall switch tradeoff](../README.md#survive-a-chase) in the night report. The 4:59 report says to avoid the Lamplighter’s glow, but it saw the guard across the lit court. Record whether room lighting first revealed the guard in the open at [the sighting](../src/sim/night.js#L298), not from the lights at contact. Keep the crate clue separate and leave the hunter rules alone. Give the player a way to break sight after the PA repair.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
