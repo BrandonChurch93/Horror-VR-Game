@@ -56,7 +56,8 @@ async function load({ renderer, scene, camera, app, params, drawView, applyView,
   const display = await displayMs(tier.draw.warm.pictures);
   if (lostSince(renderer)) throw lost();
   const view = probing(params) ? probeView(MEASURE.probe, 0) : app.game.body.view(0, 0);
-  const loaded = await warmUp({ renderer, scene, camera, drawView, applyView, pipeline, view, tier, officeOnly, prepareCover });
+  const loaded = await warmUp({ renderer, scene, camera, drawView, applyView, pipeline, view, tier, officeOnly,
+    prepareLunge: app.game.creatures.prepareLunge, prepareCover });
   return { tier, display, loaded };
 }
 

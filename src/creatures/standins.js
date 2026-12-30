@@ -52,14 +52,24 @@ export function buildCreatures(map, rules) {
   group.add(backdrop);
   function focusStatue(active, progress = 0) {
     backdrop.material.uniforms.shade.value = .94 * Math.sqrt(progress);
-    if (active === backdrop.visible) return;
-    // Late queue only for the lunge. Patrol and retry use normal room depth.
     backdrop.visible = active;
+    lateStatue(active);
+  }
+  // Only the lunge draws after the room fade. During loading every object
+  // is visible, so the backdrop cannot tell us which queue the figure is in.
+  function lateStatue(active) {
     const { mesh, mat } = rigs[0];
+    if (active === mat.transparent) return;
     mesh.renderOrder = active ? 996 : 0;
     mat.transparent = active;
     mat.blending = active ? THREE.NoBlending : THREE.NormalBlending;
     mat.needsUpdate = true;
+  }
+  // Compile the real skinned figure without starting the fade or moving it.
+  async function prepareLunge(compile) {
+    const { mesh, mat } = rigs[0], wasLate = mat.transparent;
+    lateStatue(true);
+    try { await compile(mesh); } finally { lateStatue(wasLate); }
   }
   // What a part gives off by itself is written above as its share; config/rules.json stage.glow scales it for each creature
   // (kit/REQUESTS.md R16: a creature is seen, it does not shine). Read again for every picture, so the tuning panel can change it.
@@ -464,5 +474,5 @@ export function buildCreatures(map, rules) {
   // lunge has set it (applyView in src/main.js). In the flat game the two are always the same; in a headset a check can leave the
   // flashlight out of a picture, and the spill then goes with it.
   function flashlightDrawn(on) { if (!on) spill.intensity = 0; return beamScale; }
-  return { group, rigs, step, place, contactPose, lunge, dark, flashlightDrawn, reset, leaveOut, face, keep, onCamera, heights: [0, 1, 2].map(tallOf) };
+  return { group, rigs, step, place, contactPose, lunge, prepareLunge, dark, flashlightDrawn, reset, leaveOut, face, keep, onCamera, heights: [0, 1, 2].map(tallOf) };
 }

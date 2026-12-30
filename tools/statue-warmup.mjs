@@ -1,0 +1,76 @@
+// node tools/statue-warmup.mjs
+// Run the real loading and catch code with a recording compiler. The GPU
+// check in FLOWS.md separately observes which programs WebGL actually uses.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { register } from 'node:module';
+import { Scene, PerspectiveCamera, NormalBlending, NoBlending } from 'three';
+import { buildCreatures } from '../src/creatures/standins.js';
+
+// Read the visibility tables as Vite does in the game.
+register('data:text/javascript,' + encodeURIComponent('export async function load(u,c,next){return next(u,u.endsWith(".json")?{...c,importAttributes:{type:"json"}}:c)}'));
+const { warmUp } = await import('../src/core/loading.js');
+globalThis.requestAnimationFrame = done => done(performance.now());
+const read = path => JSON.parse(readFileSync(path, 'utf8'));
+const rules = read('config/rules.json'), creatures = buildCreatures(read('data/map.json'), rules);
+const scene = new Scene(), camera = new PerspectiveCamera();
+scene.add(creatures.group);
+const { mesh, mat, neck } = creatures.rigs[0];
+const fade = scene.getObjectByName('Statue catch • room fade');
+const shade = () => fade.material.uniforms.shade.value;
+const queue = () => [mesh.renderOrder, mat.transparent, mat.blending];
+const patrol = [0, false, NormalBlending], close = [fade.renderOrder + 1, true, NoBlending];
+const pose = neck.quaternion.toArray();
+
+async function prepare(path, mode, expected) {
+  let lost = false, target = null;
+  const calls = [];
+  const renderer = {
+    getContext: () => ({ isContextLost: () => lost }), info: { memory: {} },
+    getRenderTarget: () => target, setRenderTarget: t => { target = t; },
+    clear() {}, render() { assert(target.isWebGLRenderTarget); calls.push('feed draw'); },
+  };
+  const pipeline = {
+    async compile(world, lens, output, root) {
+      assert.equal(world, scene);
+      assert.equal(lens, camera);
+      assert(fade.visible && shade() === 0, 'loading exposes the unlit backdrop');
+      assert.deepEqual(neck.quaternion.toArray(), pose);
+      if (root) {
+        assert.equal(root, mesh);
+        assert.equal(output, undefined, 'use the default display target');
+        assert(root.isSkinnedMesh && root.material === mat);
+        calls.push('lunge');
+        await Promise.resolve();
+        assert.deepEqual(queue(), close);
+        if (mode === 'interrupt') throw Error('interrupted');
+      } else {
+        assert.deepEqual(queue(), patrol);
+        calls.push(output ? 'feed' : 'museum');
+        if (mode === 'lost') lost = true;
+      }
+    },
+  };
+  const run = () => warmUp({ renderer, scene, camera, pipeline, view: {}, tier: { draw: { path, warm: {} } },
+    prepareLunge: creatures.prepareLunge, officeOnly: mode === 'office', applyView() {},
+    drawView() { assert.deepEqual(queue(), patrol); calls.push(fade.visible ? 'museum draw' : 'office draw'); } });
+  if (mode === 'interrupt') await assert.rejects(run(), /interrupted/);
+  else assert.equal((await run()).lost, lost);
+  assert.deepEqual(calls, expected);
+  assert.deepEqual(queue(), patrol);
+  assert(!target && !fade.visible && shade() === 0);
+}
+
+await prepare('direct', 'interrupt', ['museum', 'lunge']);
+await prepare('direct', 'lost', ['museum']);
+await prepare('post', 'office', ['office draw']);
+await prepare('post', 'full', ['museum', 'lunge', 'museum draw', 'office draw']);
+await prepare('direct', 'full', ['museum', 'lunge', 'museum draw', 'feed', 'feed draw', 'office draw']);
+
+creatures.lunge(0, [0, -1], [0, rules.hand.eye, 0], Math.PI, .8, .4);
+assert(fade.visible && shade() > 0);
+assert.deepEqual(queue(), close);
+creatures.reset();
+assert.deepEqual(queue(), patrol);
+assert(!fade.visible && shade() === 0);
+console.log('PASS: one close-up compile, no extra draw, office skip, loss, interruption, catch and retry.');
