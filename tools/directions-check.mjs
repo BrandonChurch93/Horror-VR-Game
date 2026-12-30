@@ -755,6 +755,91 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert.equal(remind(b, retry, directions(b, retry)), false);
 }
 
+// Sound off, looking at the locker when the alarm rings. The input
+// stays available for longer than the ordinary announcement. Turning
+// away should reveal the live route once, not on every return.
+for (const key of ['Tab', 'X', 'A']) {
+  const remind = makeRouteReminder();
+  const b = { ...body, x: 23, z: 37.4, yaw: Math.PI / 2, pace: 'still',
+    prompt: 'Hide in the locker', focus: { kind: 'hide' }, steps: 0, saidUntil: -1 };
+  const n = { jobs: [], t: 50 };
+  function at(t, props = {}) {
+    n.t = t;
+    Object.assign(b, { steps: 60 * t }, props);
+    const d = directions(b, n);
+    const cue = remind(b, n, d);
+    return dispatch({ ...session, night: n }, b, d, key, cue)?.text ?? '';
+  }
+  const free = { prompt: '', focus: null };
+  const light = { prompt: 'Light on', focus: { kind: 'switch' } };
+  assert.equal(at(50), '');
+  n.jobs.push({ code: 'J3', brokeAt: 50.25, fixedAt: -1 });
+  assert.equal(at(50.25), '');
+  assert.equal(at(59), '');
+  assert.equal(at(60, { ...free, loadMoving: true }), '');
+  at(61, { loadMoving: false, saidUntil: 63 * 60 });
+  assert.match(at(63), /^Climate alarm in Workshop.*Behind you: Lobby$/);
+  assert.match(at(67.75, { yaw: -Math.PI / 2 }), /Ahead: Lobby$/);
+  assert.equal(at(68), '');
+  assert.equal(at(69, light), '');
+  assert.equal(at(70, free), '');
+
+  n.jobs.push({ code: 'J6', brokeAt: 100, fixedAt: -1 });
+  assert.equal(at(100, light), '');
+  assert.equal(at(109), '');
+  assert.match(at(110, { pace: 'walk' }), /^New: Motion sensor in Armour hall.*Route: Workshop · Ahead: Lobby$/);
+  assert.equal(at(111, { pace: 'still' }), '');
+  assert.match(at(114.75, free), /^New: Motion sensor/);
+  assert.equal(at(115), '');
+  assert.equal(remind(b, { jobs: [], t: 0 }, {}), false);
+
+  // A visible notification keeps its normal eight seconds. Reaching
+  // for the locker later doesn't bank another five.
+  n.jobs.length = 0;
+  at(49, free);
+  n.jobs.push({ code: 'J3', brokeAt: 50, fixedAt: -1 });
+  assert.match(at(50), /^Climate alarm in Workshop/);
+  assert.match(at(57.75), /Ahead: Lobby$/);
+  assert.equal(at(58), '');
+  assert.equal(at(59, light), '');
+  assert.equal(at(60, free), '');
+
+  // Wait through two alerts without opening the tablet. Only the
+  // newest is news; the original route remains the destination.
+  n.jobs.length = 0;
+  const locker = { pace: 'still', prompt: 'Hide in the locker', focus: { kind: 'hide' } };
+  at(75, locker);
+  n.jobs.push({ code: 'J3', brokeAt: 76, fixedAt: -1 });
+  assert.equal(at(76), '');
+  n.jobs.push({ code: 'J6', brokeAt: 101, fixedAt: -1 });
+  assert.equal(at(101), '');
+  assert.match(at(112, free), /^New: Motion sensor in Armour hall.*Route: Workshop · Ahead: Lobby$/);
+  assert.equal(at(117), '');
+  assert.equal(at(118, locker), '');
+  assert.equal(at(120, free), '');
+}
+
+// A tablet visit, hiding or finishing the job takes over from a
+// delayed alarm. Never carry the queued announcement into a retry.
+for (const interrupt of ['tablet', 'hide', 'repair', 'retry']) {
+  const remind = makeRouteReminder();
+  let n = { jobs: [], t: 50 };
+  const b = { ...body, x: 23, z: 37.4, yaw: 0, prompt: 'Grip' };
+  const step = () => remind(b, n, directions(b, n));
+  step();
+  n.jobs.push({ code: 'J3', brokeAt: 50.25, fixedAt: -1 });
+  n.t = 50.25; step();
+  if (interrupt === 'tablet') b.tablet = true;
+  if (interrupt === 'hide') b.phase = 'hidden';
+  if (interrupt === 'repair') n.jobs[0].fixedAt = 58;
+  if (interrupt === 'retry') n = { jobs: [], t: 0 };
+  n.t = 59; step();
+  b.tablet = false; b.phase = 'free';
+  assert.equal(step(), interrupt === 'tablet' || interrupt === 'hide');
+  n.t = 70; b.prompt = '';
+  assert.equal(step(), false);
+}
+
 // The three switches brushed on the first repair route mustn't blank the
 // next turn. The switch itself stays usable, and no other action gives way.
 for (const [x, z, degrees, next] of [

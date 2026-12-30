@@ -47,7 +47,9 @@ An amber warning replaces YOU when you hear a hunter nearby. It follows the soun
 
 When an alarm sounds, look for the amber sign over the next doorway. The tablet lists faults in the order they sounded. Turn until the arrow points up, then follow it around exhibits and through doorways. In the last room it names the control to look for by the red light. Directions stay available when the cameras go dark.
 
-If a second alarm sounds, **New** names the latest problem. **Route** marks the first unfinished repair, the one the arrow still points to. The arrow doesn't know where the creatures are. If haze or a server outage takes out the cameras, the blank picture becomes a large compass. It names the next door or control and tells you which part of the repair is left. Close the tablet to work.
+If an alarm rings while you're looking at a locker or a switch, you can still use it. [Step away from the prompt](FLOWS.md#catch-an-alarm-after-a-hand-prompt) to see the missed alarm and the next turn. If you see both **New** and **Route**, New names the latest problem. Follow Route to the first unfinished repair.
+
+The arrow doesn't know where the creatures are. If haze or a server outage takes out the cameras, the blank picture becomes a large compass. It names the next door or control and tells you which part of the repair is left. Close the tablet to work.
 
 Brief directions return when you close the tablet, enter another room or leave cover. They give way to hand prompts and nearby hunters. A new alarm can still name the room while you're hiding. Wait until it's safe to check your route. Once the alarms are clear, the arrow only appears for an escape or a [hiding place you asked for](#find-cover).
 

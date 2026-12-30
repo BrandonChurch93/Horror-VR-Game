@@ -32,6 +32,12 @@
 - Inside: look through the metal vents toward the desk and turn right to watch the Lobby entrance. No black screen mask, sign or hinge should cross the middle of the view. Look down for the exit grip and check the first alarm on the tablet. Close it, squeeze again and push out. The next direction should point to the Lobby, not back to the locker.
 - On a pursuit: the Listener can still hear a late entry. Check the approach through the vents and that a catch opens the door, then retry the same night. The door should be shut, the tablet closed and the hands free at midnight.
 
+## Catch an alarm after a hand prompt
+- In Security on the default night, mute the sound. Walk up to the middle locker before 12:25 AM. Stay outside with the hide prompt visible until 12:30. The desk should register the climate alarm without taking the prompt away.
+- Step back and face the Sculpture court. Look for “Climate alarm in Workshop” and “Behind you: Lobby”. Turn toward the Lobby and check that the direction follows you. After it fades, visiting the locker again shouldn't repeat the alarm.
+- Try the same thing at the green switch. Stop to see the light control, press it and walk away. You can still use the switch while passing it. If a second alarm rang, check that New names that alarm and Route still points to the first unfinished repair.
+- Open the tablet before stepping away, or hide and come back out. Expect the ordinary directions on return, not a second announcement. Check both flashlight hands and keyboard with `node tools/directions-check.mjs`.
+
 ## Check the first alarm
 - Start: a fresh night with seed 666.
 - Steps: open the tablet with Tab, check Camera 8, close it and wait for the first fault.

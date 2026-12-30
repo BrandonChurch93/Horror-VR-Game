@@ -695,13 +695,32 @@ export function clearForNotice(b, look, hunters, advice) {
   });
 }
 
-// Notice transitions on simulation steps, even when a switch, tablet or
-// nearby creature is taking priority. Only the expiry is kept: the turn
-// itself must follow the player's head, not the pose at the doorway.
+const DELAYED_ALARM = 'delayed-alarm';
+const ringing = (job, now) => job?.fixedAt < 0 && now - job.brokeAt < 8;
+const walkingPastSwitch = b => b.focus?.kind === 'switch' && b.pace !== 'still';
+
+// Notice transitions on simulation steps. Remember a missed alarm, not
+// its words: the next door and turn must follow the guard's current pose.
 export function makeRouteReminder() {
   let lastNight, room, code, reading, outside, until;
+  let lastJob, waiting = false, alarmUntil = -1;
   return (b, night, route, resume = false) => {
     const free = b.phase === 'free' && !b.tablet;
+    const latest = night.jobs.at(-1);
+    // Only queue an alarm if a hand prompt was already using the line
+    // when it rang. Revisiting a locker can't replay an earlier alert.
+    if (night !== lastNight || !free || !route.code || latest?.fixedAt >= 0) {
+      waiting = false;
+      alarmUntil = -1;
+    } else if (latest !== lastJob) {
+      waiting = !!b.prompt && ringing(latest, night.t);
+      alarmUntil = -1;
+    }
+    if (waiting && (!b.prompt || walkingPastSwitch(b)) && !b.loadMoving && !(b.steps < b.saidUntil)) {
+      waiting = false;
+      alarmUntil = night.t + 5;
+    }
+    lastJob = latest;
     if (night !== lastNight || !free || !route.code) until = -1;
     else if (reading || !outside || room !== route.room || resume) until = night.t + 5;
     else if (code !== route.code) {
@@ -711,7 +730,7 @@ export function makeRouteReminder() {
     }
     lastNight = night; room = route.room; code = route.code;
     reading = b.tablet; outside = b.phase === 'free';
-    return night.t < until;
+    return night.t < alarmUntil ? DELAYED_ALARM : night.t < until;
   };
 }
 
@@ -727,7 +746,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // A switch beside a doorway can stay in reach across the whole turn.
   // Let the brief route reminder through while passing it. Stopping gives
   // the switch its prompt back; the trigger and E work either way.
-  const passingSwitch = remind && directions.code && b.focus?.kind === 'switch' && b.pace !== 'still';
+  const passingSwitch = remind && directions.code && walkingPastSwitch(b);
   // On a detour from a blocked grip, a nearby prop can stay in reach
   // through the entire turn. Keep the requested turn, not an unsolicited
   // pickup lesson. A held load, actual grip or active alarm still wins.
@@ -769,7 +788,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     // without trying to infer the finished job from the next route or text.
     return { text, repair: lastFix.code };
   }
-  const fresh = latest.fixedAt < 0 && night.t - latest.brokeAt < 8;
+  const fresh = ringing(latest, night.t) || (remind === DELAYED_ALARM && latest.fixedAt < 0);
   if (!fresh && (!remind || hidden || !directions.code)) return null;
   const code = fresh ? latest.code : directions.code;
   const job = session.body.jobs.find((j) => j.code === code);
