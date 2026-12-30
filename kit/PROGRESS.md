@@ -1,4 +1,4 @@
-# Horror VR Game · Status 643 · Dec 30, 2026 MT
+# Horror VR Game · Status 644 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`92b23bb`), a new Listener chase interrupts directions even after an earlier escape. Centre the stick and sneak back. Once you are 1.5 m from the last noisy step, “Hold still” replaces the retreat cue on this route. A distinct Statue charge can cut through the Listener's music. The tablet won't guess from two themes alone or conflicting attacks.
+- MEASURED: in muted Quest 3 emulation on a managed Tesla T4, the Listener caught the guard at 12:36 AM. X retried Night 1 (1912) at midnight in Security. The guard hid in the hollow tree at 12:38, fixed the Workshop climate panel at 1:16 and the Armour hall keypad at 3:30, then hid in the sentry box at 3:36. On the [immediate exit](../FLOWS.md#from-the-sentry-box-to-dawn), the guard read the tap alarm at 4:23 and was outside at 4:24 without the extra 40 seconds. The Listener warning replaced the route at 4:28. After the guard backed away, “Hold still” appeared at 4:29 and “Ahead: Great Hall” returned at 4:38.
+- MEASURED: the Statue charged at 4:42. At the Lobby switch at 4:52, “Reach for switch: left hand” changed to “Left trigger: light on” once the free glove was close enough. One pull changed it to “light off”. At 4:53 the room lights held the Statue with the flashlight off. The tap was fixed at 4:59. At 5:03 the tablet showed 3/3 from the middle stall. At 6 AM the chain dropped. Night 2 (1913) started in Security at midnight with no repairs. The script used planned stick movements around the round seat and aimed the beam. This was not a new player or a physical headset test.
+- MEASURED: all 31 files matched their sizes and hashes, including 29 distinct stereo views. All 140 sampled prompt views fit their respective eyes. Pictures 2109–2112 are attached in the build chat. Tablet and cover checks passed, as did 99 VR board checks, including switch instructions for both flashlight hands.
+- MEASURED: the hosted Quest-style frame opened the same game in a separate tab without an opener or referrer. Both reached the title without starting the shift. The separate tab showed zero loudness after muting. Desktop play reached Security in the local package. Its 136 payloads matched the game commit.
+
+### Earlier playable checks
+
 - MEASURED: the private game serves `bae1f29`. On the [route from the sentry box to dawn](../FLOWS.md#from-the-sentry-box-to-dawn), running past the empty coat rail keeps “Ahead: Restrooms” instead of sending the guard back to Security. Stop or grip to use available cover. A hunter behind a runner no longer hides the turn. Looking back clears the words. The route returns after the Lamplighter warning if the guard stops with the flashlight and tablet off and isn't being chased.
 - MEASURED: in muted Quest 3 emulation on a managed Tesla T4, the Listener caught the guard at 12:36 AM. X retried Night 1 (1912) in Security at midnight with no repairs. The guard hid in the hollow tree at 12:38, fixed the climate panel at 1:16 and the keypad at 3:30, then hid in the sentry box at 3:36. The controller test chose the final stick movements from the displayed directions in simulation and replayed them in the packaged browser game, not from the previous sprint.
 - MEASURED: the guard read the tap alarm at 4:23 AM, waited an extra 40 seconds of play, pushed out and saw “Left: Great Hall” at 4:44. The turn at the mammoth came at 4:47 and the rail at 4:51. The guard crouched at 4:54, turned off the tap at 4:55 and confirmed all three repairs inside the middle stall at 4:59. At 6 AM the doors opened. The report counted three repairs and three hides. Night 2 (1913) started in Security with no jobs. A separate immediate sprint in simulation ended in a Listener catch in the Lobby. The win does not prove that a new player knows when to go.
 - MEASURED: all 29 captures matched their sizes and hashes. All 118 sampled prompt views fit their respective eyes. Pictures 2105–2108 are attached in the build chat. Directions passed 96,828 location pairs, both faces of 23 doors, 34 entrances and 12 routes from Security. The cover checks passed with both hands and both snap settings. All 97 VR board checks passed.
 - MEASURED: the hosted Quest-style frame and separate tab both reached the title. The separate tab opened without an opener or referrer and reached zero volume before clock-in. The local package matched all 136 game payloads. The desktop client reached Security on Enter after the title had settled. This was not a physical Quest session.
-
-### Earlier playable checks
 
 - MEASURED: in `47a301b` on the [Workshop to sentry box route](../FLOWS.md#from-the-workshop-to-the-sentry-box), “Hold still” no longer drops out for a single quiet tick. A turn stays visible as you pass the tins, trolley and cleaner’s cupboard. Stop to use one. Looking back at a nearby hunter clears the route from your view.
 - MEASURED: in muted Quest 3 emulation on a managed Tesla T4, `47a301b` ran from midnight in Security to 6 AM (seed 1912). At 2:51 AM, “Hold still” stayed visible when the guard lowered the tablet. At 2:57, “Behind you: Service corridor” appeared above the green panel. The controller script followed the displayed turns past the tins and cupboard, held 1, 5, 9 and Enter with the left index finger, got green at 3:30 and pulled the sentry box open. The guard was inside by 3:36. Pictures 2101–2104 are attached in the build chat.
@@ -405,7 +411,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: leave the sentry box as soon as the tap alarm is read, without the scripted 40-second wait. Follow the first danger cue with the tablet down. Make the warning or escape clear enough to act on before the Listener reaches the guard, then get back to the tap and dawn. Keep the risk of a catch for a noisy or late escape.
+Next: help a player find the green Lobby switch beside Security while keeping the beam on the Statue. The turn at the round seat still points to the Restrooms. Make the switch findable without memorised coordinates, keep the hunter visible and give the tap route back after the light comes on.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
