@@ -85,12 +85,39 @@ for (const [key, next] of [['X', 'Y'], ['A', 'B'], ['Tab', null]]) {
       next ? next + ': Next · ' + map.cams[n % 9].name : '1–9: Switch cameras', key + ': Lower']);
   }
 }
+// A blocked grip points to a different, open hide. Changing cameras
+// never changes the target or the guard's room. Turning changes the arrow.
+const detour = { cover: { code: 'H14', name: 'Bronze crate', turn: 'Turn right', bearing: Math.PI / 2 } };
+for (const key of ['X', 'A', 'Tab']) {
+  for (const cam of [1, 2, 9]) {
+    const controls = check(key, cam).controls;
+    const feed = check(key, cam, detour);
+    assert.equal(feed.coverCue, 'H14');
+    assert.deepEqual(feed.controls, controls);
+    assert.deepEqual(feed.jobs, []);
+    assert.deepEqual(feed.directions, ['You: ' + here, 'TURN RIGHT', 'Bronze crate', '0 of 3 fixed']);
+    assert.deepEqual(strip.lines.slice(6), ['Turn right  ·  Bronze crate', 'No alarms', ...controls]);
+    assert.deepEqual(strip.angles, [Math.PI / 2]);
+    const ahead = { cover: { ...detour.cover, turn: 'Straight ahead', bearing: 0 } };
+    check(key, cam, ahead);
+    assert.deepEqual(strip.angles, [0]);
+    assert.equal(strip.lines[6], 'Straight ahead  ·  Bronze crate');
+    const urgent = check(key, cam, detour, 'Statue: use beam or switch');
+    assert.equal(urgent.coverCue, undefined);
+    assert.deepEqual(strip.angles, []);
+    assert(!urgent.directions.includes('Bronze crate'));
+    assert(!strip.lines.some(line => line.includes('Bronze crate')));
+    assert.deepEqual(urgent.controls, controls);
+  }
+}
 // A later outage must not steal the bearing from the first alarm.
 night.jobs = ['J6', 'J12', 'J11'].map(code => ({ code, fixedAt: -1 }));
 night.F.nocam = true;
 session.clock = '4:22 AM';
 const route = { room: 'office', code: 'J6', next: 'Sculpture court', turn: 'Ahead', door: 'D20', bearing: 0 };
-const a = check('A', 1, route), b = check('A', 2, route);
+const a = check('A', 1, { ...route, ...detour }), b = check('A', 2, route);
+assert.deepEqual(a.directions, b.directions);
+assert.equal(a.coverCue, undefined);
 assert.deepEqual([desk.words().room, desk.words().alarm, desk.words().outage], ['Armour hall', 'Motion sensor', 'offline']);
 assert.equal(desk.words().door, 'D20');
 assert.deepEqual(b.guide, a.guide);
@@ -227,6 +254,8 @@ check('A', 9, way);
 night.jobs[1].fixedAt = 640;
 assert.equal(check('X', 2).fixed, 3);
 assert.equal(strip.lines[6], 'All fixed. Survive until 6 AM.');
+const afterRepairs = check('X', 2, detour);
+assert.deepEqual(strip.lines.slice(6), ['Turn right  ·  Bronze crate', 'All fixed', ...afterRepairs.controls]);
 tablet.step({ on: false });
 assert.equal(tablet.words(), null);
 assert(station.lines.includes('ALL FIXED'));
@@ -253,7 +282,8 @@ for (const key of ['X', 'A', 'Tab']) {
   alarm.hear(chase);
   for (const cam of [1, 9]) {
     const { warning, escape } = alarm.panel(p, key);
-    const feed = check(key, cam, {}, warning, null, escape);
+    const feed = check(key, cam, detour, warning, null, escape);
+    assert.equal(feed.coverCue, undefined);
     assert(!feed.noPicture && !feed.guide && !feed.jobs.length);
     assert.deepEqual(strip.angles, [Math.PI / 2]);
     assert.deepEqual(strip.lines.slice(5), ['Turn right  ·  Delivery van', 'No alarms', ...feed.controls]);

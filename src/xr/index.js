@@ -151,6 +151,7 @@ export function installXR(o) {
     const b = gb.state;
     const alarm = !warning && pauseAlarm(G.session.night, b, left);
     const job = alarm && gb.jobs.find(j => j.code === alarm.code);
+    const coverCue = view.tablet ? view.tabletWords?.coverCue : view.coverCue;
     let handAction, keyAction;
     let objective = fixed === total ? 'Survive until 6 AM.' : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
     if (warning) {
@@ -164,6 +165,12 @@ export function installXR(o) {
       objective = (FAULT[job.code] ?? job.what) + ' in ' + G.session.roomName(job) + '. ' + repair.time;
       handAction = repair.vr;
       if (!inHeadset) keyAction = repair.desktop;
+    } else if (b.coverRequest && route?.cover && route.cover.code === coverCue) {
+      // Repeat only a requested turn the guard could actually see. Don't
+      // bring back a route hidden by a warning, a grip or a moving load.
+      objective = 'Cover: ' + route.cover.name;
+      if (mine) handAction = route.cover.turn;
+      if (!inHeadset) keyAction = route.cover.turn;
     }
     return { night, clock, fixed, total, objective, handAction, keyAction, room: route?.here ?? G.session.roomName(G.state().player),
       cover: b.phase === 'hidden' ? gb.hides[b.hidden]?.name : null };

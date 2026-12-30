@@ -405,10 +405,26 @@ function checkDetours() {
       assert.equal(dispatch({ night: n, cfg: rules }, b, route, 'Tab'), null, 'duplicate while in reach');
       const away = { ...b, prompt: '', focus: null, pace: 'sneak', steps: b.saidUntil };
       assert.equal(dispatch({ night: n, cfg: rules }, away, route, 'Tab')?.cover, code);
-      assert.equal(directions({ ...away, tablet: true }, n).cover, undefined);
-      assert.equal(directions(away, n).cover.code, code);
-      assert.equal(directions({ ...away, x: to.ex, z: to.ez }, n).cover?.code, code);
-      assert.equal(directions(away, { ...n, t: n.t + 60 }).cover, undefined);
+      const reading = { ...away, tablet: true };
+      const panel = directions(reading, n);
+      assert.deepEqual(panel.cover, route.cover);
+      for (const field of ['door', 'code', 'next', 'bearing']) assert.equal(panel[field], undefined);
+      assert.equal(dispatch({ night: n, cfg: rules }, reading, panel, 'Tab'), null);
+      // Read past the original deadline, turning to face the first bend.
+      // Lowering once keeps the turn for five seconds, not indefinitely.
+      const later = { ...n, t: n.t + 9 };
+      const facing = { ...reading, yaw: reading.yaw - route.cover.bearing };
+      const ahead = directions(facing, later).cover;
+      assert.equal(ahead.code, code);
+      assert(Math.abs(ahead.bearing) < 1e-6);
+      assert.deepEqual(directions({ ...facing, tablet: false }, later).cover, ahead);
+      assert.equal(directions(reading, { ...n, t: n.t + 13 }).cover.code, code);
+      assert.equal(directions(reading, { ...n, t: n.t + 14 }).cover, undefined);
+      assert.equal(directions(away, { ...n, t: n.t + 15 }).cover, undefined);
+      const retry = makeDirections(nav, sim, body);
+      assert.equal(retry(away, n).cover.code, code);
+      assert.equal(retry({ ...away, x: to.ex, z: to.ez }, n).cover?.code, code);
+      assert.equal(retry(away, { ...n, t: n.t + 60 }).cover, undefined);
       const shut = n.hideOpen.slice();
       shut[to.i] = 0;
       const fallback = { text: h.name + ': ' + h.shut, to: -1 };

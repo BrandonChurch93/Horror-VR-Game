@@ -45,7 +45,7 @@ When an alarm sounds, look for the amber sign over the next doorway. The tablet 
 
 If a second alarm sounds, **New** names the latest problem. **Route** marks the first unfinished repair, the one the arrow still points to. The arrow doesn't know where the creatures are. If haze or a server outage takes out the cameras, the blank picture becomes a large compass. It names the next door or control and tells you which part of the repair is left. Lower the tablet to work.
 
-Brief directions return when you lower the tablet, enter another room or leave cover. They give way to hand prompts and nearby hunters. A new alarm can still name the room while you're hiding. Wait until it's safe to check your route. The arrow disappears when there are no outstanding alarms.
+Brief directions return when you lower the tablet, enter another room or leave cover. They give way to hand prompts and nearby hunters. A new alarm can still name the room while you're hiding. Wait until it's safe to check your route. Once the alarms are clear, the arrow only appears for an escape or a [hiding place you asked for](#find-cover).
 
 For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). If the preview shows **Open game in new tab**, choose it and switch to that tab. Choose **Enter VR** before starting the night. Canceling the VR request leaves you at the title. Try again there.
 
@@ -128,6 +128,8 @@ Keep to the right of the brass trolley to slip past the bottles. To draw the Lis
 Look for **HIDE** between two pairs of green arrows. A red **CLOSED** sign with crosses means you can't get in on this shift. You can read both signs with the flashlight off.
 
 If a spot is closed, face it to learn where else you can hide. Try the blocked handle (E on desktop), then step back. When no repair needs attention, a short **Cover** message gives you the turn to the open spot. The bare coat rail and missing curtain have no handle: use your free trigger instead. Watch for the green sign at the other end.
+
+Check a camera on the way. The arrow follows your turn, not the camera's view. If you pause while the direction is visible, the pause screen repeats it. An alarm or hunter warning takes priority.
 
 After a repair, a short message can point to open cover in the same room if no other alarm needs attention. Check the cameras right away and the turn will be there when you lower the tablet, even if you've turned around. It stays up longer if you keep getting closer, even at a sneak. It points to a hiding place, not a safe path past the hunters.
 

@@ -320,20 +320,27 @@ export function buildTablet({ map, rules, renderer, camera }) {
       alert: escape.heading, caption: 'Escape  ·  ' + escape.turn, next: escape.next,
       angle: arrowAngle(escape.bearing), lower: key + ': Lower', action: dead[1],
     } : first && outageGuide(route, first, session.roomName(first), key, left[0], stageEnd);
+    // The requested hiding place borrows the strip's pointer, never
+    // the alarm list. A hunter's warning or escape owns the strip first.
+    const cover = !escape && !warning && !left.length ? route.cover : null;
+    const course = cover
+      ? { here: route.here, next: cover.name, turn: cover.turn, bearing: cover.bearing }
+      : escape ?? route;
     const controls = [];
     if (!left.length) {
       // The suggestion follows the camera selector, never a scheduled
       // alarm, the retry log or a creature. The guard can ignore it.
       const quiet = fixed === total ? 'All fixed. Survive until 6 AM.' : 'No alarms. Scan for movement.';
-      list.push(escape ? (fixed === total ? 'All fixed' : 'No alarms') : quiet);
+      list.push(escape || cover ? (fixed === total ? 'All fixed' : 'No alarms') : quiet);
       const next = map.cams[(cam + 1) % N].name;
       controls.push(key === 'Tab' ? '1–' + N + ': Switch cameras' : (key === 'X' ? 'Y' : 'B') + ': Next · ' + next, key + ': Lower');
     }
-    writeStrip({ clock, cam, list, route: escape ?? route, fixed, total, guide, controls, warning });
+    writeStrip({ clock, cam, list, route: course, fixed, total, guide, controls, warning });
     said = { clock, camera: cam + 1, cameras: N, name: c.name, sheet, lines: strip.lines, directions: strip.directions, controls, fixed, total, here: route.here, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
     if (warning) said.warning = warning;
     if (escape) said.escapeHeading = escape.heading;
+    if (cover) said.coverCue = cover.code;
     blank.visible = !!dead; screen.visible = !dead;
     // R527: no picture is drawn while the card is up, and the last one drawn is from before it. So the count to the next picture
     // does not stand still under the card but is put where it is with the tablet down: the first step the card is gone asks for

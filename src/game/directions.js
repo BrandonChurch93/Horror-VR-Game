@@ -117,7 +117,9 @@ export function makeDirections(nav, sim, body) {
       closest = distance;
       until = Math.max(until, night.t + 3);
     }
-    return b.tablet ? null : entrance;
+    // A blocked grip asks for this route. Don't put unsolicited
+    // post-repair suggestions over a quiet camera check.
+    return b.tablet && !request ? null : entrance;
   }
   // Follow the *walkable* path until it crosses a threshold. A straight
   // bearing to Storage from the office would point through a solid wall.
@@ -304,14 +306,14 @@ export function makeDirections(nav, sim, body) {
       ? snapTurn(snapDegrees, angle, Math.hypot(dx, dz), x, z, sin, cos)
       : turnFor(angle);
     if (cover) {
-      // No amber route, door, tablet arrow or extra alarm. Only the quiet
-      // notice can use this turn. Name the side on an oblique turn back.
+      // Keep cover separate from alarm routes and amber door signs.
+      // Name the side on an oblique turn back.
       const side = angle < 0 ? 'left' : 'right';
       let hint = turn === 'Behind you' && Math.abs(compassTick(angle)) < 34 ? 'Turn back ' + side : turnText(turn);
       // The clear crossing to the stall also works with 45° snap turns.
       // Accept the closest heading instead of alternating left and right.
       if (!snapDegrees && cover.code === 'H23' && !aim[2] && Math.abs(angle) <= Math.PI / 8) hint = 'Straight ahead';
-      // There's no arrow to show a shallow diagonal here. At the keypad,
+      // There's no arrow on foot to show a shallow diagonal. At the keypad,
       // north looks right but runs into a suit of armour before the bend.
       if (!snapDegrees && turn === 'Ahead' && aim[2]) {
         const ahead = Math.min(2.5, Math.hypot(dx, dz));
