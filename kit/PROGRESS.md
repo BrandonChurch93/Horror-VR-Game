@@ -1,4 +1,4 @@
-# Horror VR Game · Status 653 · Dec 30, 2026 MT
+# Horror VR Game · Status 654 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,17 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: on the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`5cd7b32`), the first sprint step now gives the [carpet direction](../FLOWS.md#escape-down-the-carpet) instead of asking for another click. On `112cda0` the closing tablet still hid that turn. In the revised Quest 3 emulation, both eyes showed “Straight ahead: red carpet” at 12:34 AM while the tablet lowered, then “Hide behind the red curtains”. The turn stays off an open feed and clears when looking back at the hunter.
+- MEASURED: the sign, Camera 3, the grip and [pause](../FLOWS.md#pause-during-a-warning) now use “Red curtains”. Pausing at 12:35 AM held step 4271 and showed “Left grip: slide left to hide” in both eyes. After resuming, the guard slid into cover at 12:36 and got the Workshop route back on foot at 12:45. Pictures 2149–2152 are attached in the build chat.
+- MEASURED: in scripted runs of this package on a managed Tesla T4, the Listener caught the guard on desktop at 12:35 AM and in muted Quest 3 emulation at 12:36. Both retries kept Night 1 (1912), used three hiding places, made three repairs, won at 6 AM and entered Night 2 (1913). The emulated guard finished the Workshop at 1:16, the Armour hall keypad at 3:30 and the tap at 4:59.
+- MEASURED: all 136 local payloads matched the game commit. The hosted desktop, restricted Quest-style frame and separate tab served the matching script. At 375 px the desktop tablet switched from Camera 1 to 9. Pause held at 12:14 AM and the clock reached 12:15 after resume. The new tab had no opener or referrer. Muting it started neither clock. No physical headset was connected.
+
+### Earlier playable checks
+
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`fa05e2a`) prepares the climate mist and the VR tablet's live and hazy views from cover before clock-in. Changing the desktop drawing size reuses the light-shaft shader. The tablet restored its ordinary drawing order after both successful and interrupted preparation.
 - MEASURED: compared with `1432412`, new WebGL programs created between the ready title and Night 2 went from 3 to 0 on desktop and from 4 to 0 in Quest 3 emulation. Both private packages ran on a managed Tesla T4 with `?warm=1&pace=1`. The revised desktop drawing size stepped down twice. Neither run reported errors or a lost graphics context. These were scripted runs with controlled time. Long tasks still occurred; this is not a frame-rate or smoothness measurement.
 - MEASURED: the Listener caught the guard at 12:35 AM on desktop and 12:36 AM in muted emulation. Both retries started the same night (1912), used three hiding places, fixed the Workshop climate panel, Armour hall keypad and Restrooms tap, and reached 6 AM. Both started Night 2 (1913). On the [VR escape](../FLOWS.md#escape-down-the-carpet), the guard ran at 12:34, took the curtain grip at 12:35 and was hidden at 12:36. Camera 3 read “Danger · Stay hidden” at 12:39, Camera 4 showed the Service corridor route at 12:47, and the three repairs turned green at 1:16, 3:30 and 4:59.
 - MEASURED: all 136 local payloads matched the committed game. The hosted desktop, restricted Quest-style frame and separate tab each served the same game script. Desktop clock-in, switching from Camera 1 to 9 at 375 px and pausing at 12:14 AM worked; the clock reached 12:15 after resume. The new tab had no opener or referrer. Muting it started neither clock. This hosted check used no physical headset. Pictures 2145–2148 are attached in the build chat.
-
-### Earlier playable checks
 
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`1432412`) shows the night briefing while it prepares the galleries, lights and cameras. [Clock-in](../FLOWS.md#clock-in) is still the player's choice. The game prepares the real Security view before play and now keeps the flashlight and lantern slots even with the lights off.
 - MEASURED: in separate managed Tesla T4 runs of the private package with `?warm=1&pace=1`, the loading screen cleared at 16.6 s on desktop and 18.5 s in Quest 3 emulation. On the previous desktop build (`12b25c0`) the screen was still up at 70.8 s when the test stopped. That is not its completed load time. These are local package runs on the GPU, not hosted or headset timings.
@@ -460,7 +465,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: keep the Great Hall escape instructions consistent from the arch to the grip. In the emulated run the click instruction was still up on a running step, and the prompt renamed the red curtains “Hollow tree trunk” at the handle. Give the turn as soon as sprint starts, use the visible landmark at the grip, and keep that same route clear on the tablet, on foot and after a pause. Preserve the original movement and pursuit.
+Next: make the last wait in cover legible without lighting the tablet. After three repairs, the muted guard in the middle stall saw only “Left grip: push to get out” at both 5:15 and 5:57 AM. Show the time and the 6 AM goal alongside the exit control when the search has passed. Keep danger warnings first and the view out unobstructed. Never imply that a hiding spot is safe or that the player has to leave it to win.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
