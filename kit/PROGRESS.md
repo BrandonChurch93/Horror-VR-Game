@@ -1,4 +1,4 @@
-# Horror VR Game · Status 635 · Dec 30, 2026 MT
+# Horror VR Game · Status 636 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,18 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
-- MEASURED: the private preview serves `9bdbaf3`. Outside cover, rest the tablet hand low and close to see over the screen. Lift it or reach forward to read. Moving the hand does not switch off the screen. Press X to close, A with the flashlight on the left, or Tab on desktop. The [first-night guide](../src/xr/FIRST-WALK-IN-VR.md) and in-game controls now distinguish lifting from closing.
+- MEASURED: on the private preview (`cab3ffa`), a quiet tablet now says “This glow can reveal your hiding spot.” The [VR controls](../src/xr/FIRST-WALK-IN-VR.md) explain that lowering your hand leaves it lit. Close it with X, A with a left-hand flashlight, or Tab on desktop. The reminder doesn't signal a nearby hunter or replace an alarm, escape instruction or the 6 AM objective.
+- MEASURED: in muted, scripted Quest 3 emulation on a managed Tesla T4 (seed 9, right flashlight), the reminder appeared at 12:01 AM in Security. The 12:13 roller door alarm replaced it on the same feed. It returned with one repair done inside the [loose crate](../FLOWS.md#hide-in-the-loose-crate) at 12:39. At 2:25 Camera 2 showed “Tablet glow · X to close” and the open case alarm. With the beam off but the tablet lit, the Lamplighter caught the guard in the crate at 2:28. Pictures 2077–2079 show the change and the retry prompt.
+- MEASURED: X restarted Night 1 at midnight. Closing the tablet at the same encounter let the patrol pass. The guard checked Camera 2 again at 2:37, locked the case by 3:01, unplugged the PA by 4:32 and confirmed 3/3 from the scaffold at 4:38. The doors opened at 6 AM. Night 2 started in Security on seed 10. Picture 2080 shows the last check and sunrise.
+- MEASURED: the GPU check flagged three readings because it expected the tablet to sit directly over the grip even in cover. The two crate readings and one scaffold reading each showed the intended 74 mm lift, from 54 mm below eye level to 20 mm above. Both eyes contained the screen and exit instructions. The two readings outside cover needed no lift. All 20 captures matched their sizes and hashes.
+- MEASURED: on the hosted desktop game, Cameras 1 and 9 showed the reminder and Tab to close at 375 px. Pause, resume and a staged bottle pickup, drag and throw worked. A restricted Quest-style frame showed the new help and opened a separate game tab. Muting it started neither clock. Without a headset the tab reported VR unavailable. Local checks passed for all nine feeds, both hands, keyboard, 86 VR board checks, three button repairs and 96,828 direction pairs. All 136 local preview payloads matched the game commit.
+
+### Earlier playable checks
+
+- MEASURED: the private preview served `9bdbaf3`. Outside cover, rest the tablet hand low and close to see over the screen. Lift it or reach forward to read. Moving the hand does not switch off the screen. Press X to close, A with the flashlight on the left, or Tab on desktop. The [first-night guide](../src/xr/FIRST-WALK-IN-VR.md) and in-game controls now distinguish lifting from closing.
 - MEASURED: at the [spill by the Plant room](../FLOWS.md#escape-the-clang-by-the-plant-room) (1:15 AM, step 9058), both emulated eyes showed the Listener’s head and spine above the low tablet with either hand. The left-hand tablet still covered part of the jaw. The Listener was searching 1.6 m away. Camera 2 kept “Danger · Hold still” through pause and resume. Lifting the hand at 1:24 enlarged the cupboard directions without changing the camera, clock, head or hunters. Pictures 2073–2074 show the pass and turn.
 - MEASURED: on a managed Tesla T4 in scripted Quest 3 emulation (seed 1912), the right-flashlight run reached the Riser cupboard by 1:32. Camera 2 cleared after the Workshop repair at 1:48. The keypad and tap were fixed by 3:00 and 4:52. The report at 6 AM counted three repairs, four hides, one chase and one close call. Night 2 started in Security. The left-flashlight run covered the cupboard turn, not dawn. Both runs were muted. Pictures 2075–2076 show the route from cover, restored feed, last hide and dawn.
 - MEASURED: the hosted desktop check passed clock-in, Camera 9 at 375 px, pause, resume and a staged bottle pickup, drag and throw. A Quest-style restricted frame opened a separate game tab. Muting it started neither clock. Without a headset it reported VR unavailable. Local checks passed for both hands, keyboard, nine feeds, 86 VR board checks, three button repairs and 96,828 direction pairs. All 136 local preview payloads matched the game commit.
-
-### Earlier playable checks
 
 - MEASURED: [playing with the sound off](../FLOWS.md#play-with-the-sound-off) on `c21cbef` no longer requires listening for the music to fade. “Danger · Stay hidden” appears in cover. “Danger · Hold still” replaces the arrow when the guard stops for the Listener. When the warning ends, look around before moving. The next direction is not an all-clear.
 - MEASURED: three scripted Quest 3 runs on a managed Tesla T4 reached 6 AM with all three repairs and started Night 2 in Security. Loudness was zero at all 99 sampled game states. The runs logged no browser errors. All 37 captures matched their recorded sizes and hashes. These are emulated eyes, not headset measurements.
@@ -360,7 +366,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: teach the cost of an open tablet before the first [Lamplighter encounter](../FLOWS.md#hide-in-the-loose-crate). A new player who rests the hand low should know the screen is still lit, even in cover. Use a quiet moment, not another warning over a chase or repair. Keep hunter positions and timing private. [Build order](08-BUILD-ORDER.md).
+Next: make the [catch report](../README.md#retry-or-change-nights) useful on the next attempt. The Lamplighter tip says to put the tablet away but doesn't name the controls. Show the flashlight and tablet controls for the current hand or keyboard, separate from the retry and new-night choices. Keep the report short and avoid suggesting the flashlight was on if it wasn't. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
