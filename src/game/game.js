@@ -129,13 +129,13 @@ export async function makeGame(o) {
       const last = body.hides[session.night.P.hideIdx];
       return route.room === 'armour' && last?.code === 'H11' && body.walkable(b.x, b.z, last.ex, last.ez);
     };
-    const listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser, backToBox);
-    const listenOnTablet = makeTabletWarning();
-    warning = tabletWarning = null;
+    const listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser, backToBox, tabletKey);
+    warning = null;
+    tabletWarning = makeTabletWarning();
     session.onStep((s, t, ses) => {
       const inLane = route.room === 'dock' && body.state.z >= van.piece.y1;
       warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting, inLane ? dockCover : null);
-      tabletWarning = listenOnTablet(s, renderer.xr.isPresenting, body.state.pace);
+      tabletWarning.hear(s);
       for (const fn of soundListeners) fn(s, t, ses);
     });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
@@ -235,8 +235,8 @@ export async function makeGame(o) {
       route = directions(b, session.night, filler.snapDegrees?.());
       remind = reminder(b, session.night, route, warning?.resume);
       signs.show(route);
-      tablet.step({ on: b.tablet, cam: b.cam, session, route, key: tabletKey(),
-        warning: b.phase === 'free' ? tabletWarning : null });
+      const key = tabletKey();
+      tablet.step({ on: b.tablet, cam: b.cam, session, route, key, warning: tabletWarning.read(b, key) });
       if (session.over) endNight();
       return;
     }

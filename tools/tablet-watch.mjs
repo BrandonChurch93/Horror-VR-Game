@@ -100,7 +100,12 @@ assert.deepEqual(b.jobs.map(j => j.row), [2, 3, 4]);
 assert(outage.lines.includes(route.next) && outage.lines.includes('Hold each key: 1, 5, 9, Enter'));
 // A hunter on a distant feed is not a warning. Use only the guard's
 // music, sting and heartbeat, even with three faults and no picture.
-const listen = makeTabletWarning();
+const guard = { phase: 'free', tablet: true, torch: false, pace: 'walk' };
+const warning = makeTabletWarning();
+function listen(sounds) {
+  warning.hear(sounds);
+  return warning.read(guard, 'Tab');
+}
 const music = (...ids) => ({what:'music', near:ids.map(who => ({who}))});
 const sting = who => ({what:'sting', who});
 const pulse = {what:'heartbeat', hunted:true};
@@ -113,7 +118,7 @@ assert.deepEqual(warned.jobs, b.jobs);
 assert.deepEqual(warned.directions.slice(1), b.directions.slice(1));
 assert.deepEqual(strip.lines.slice(5), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
 assert.equal(listen([music('listener'), pulse]), null);
-const flee = listen([sting('listener'), pulse], false, 'walk');
+const flee = listen([sting('listener'), pulse]);
 assert.equal(flee, 'Listener: hold Z + S');
 assert.equal(listen([pulse]), flee);
 assert.equal(listen([music('listener'), pulse]), flee);
@@ -125,7 +130,7 @@ for (const [key, pace, line] of [
   ['Tab', 'run', 'release Shift'], ['Tab', 'still', 'hold Z + S'],
   ['Tab', 'sneak', 'keep sneaking'],
 ]) {
-  const message = listen([music('listener'), pulse], key !== 'Tab', pace);
+  const message = warning.read({ ...guard, pace }, key);
   assert.equal(message, 'Listener: ' + line);
   const change = check(key, 3, route, message);
   assert.deepEqual(change.directions.slice(1), b.directions.slice(1));
@@ -135,7 +140,39 @@ assert.equal(listen([music('listener', 'lamp'), pulse]), null);
 assert.equal(listen([pulse]), null);
 assert.equal(listen([music('statue'), pulse, sting('lamp')]), null);
 assert.equal(listen([sting('lamp'), sting('statue'), pulse]), null);
-assert.equal(listen([music('lamp')]), 'Lamplighter: go dark');
+assert.equal(warning.read({ ...guard, phase: 'hidden' }, 'X'), null);
+// One sound update. Raising the tablet or turning the beam on and off
+// must update the advice immediately, even behind a closed door.
+warning.hear([music('lamp')]);
+for (const [key, beam] of [['Tab', 'F'], ['X', 'Right trigger'], ['A', 'Left trigger']]) {
+  for (const phase of ['free', 'hidden']) {
+    const player = { ...guard, phase, torch: true };
+    const both = warning.read(player, key);
+    assert.equal(both, beam + ': beam off · ' + key + ': lower');
+    const first = check(key, 1, route, both);
+    player.torch = false;
+    const glow = warning.read(player, key);
+    assert.equal(glow, 'Tablet glow · ' + key + ' to lower');
+    const second = check(key, 9, route, glow);
+    assert.deepEqual(first.guide, second.guide);
+    assert.deepEqual(second.jobs, b.jobs);
+    assert.deepEqual(second.directions.slice(1), b.directions.slice(1));
+    player.tablet = false;
+    assert.equal(warning.read(player, key), null);
+    player.tablet = player.torch = true;
+    assert.equal(warning.read(player, key), both);
+  }
+}
+for (const phase of ['entering', 'exiting']) assert.equal(warning.read({ ...guard, phase }, 'X'), null);
+const inside = { ...guard, phase: 'hidden' };
+warning.hear([sting('lamp'), pulse]);
+assert.equal(warning.read(inside, 'A'), 'Tablet glow · A to lower');
+warning.hear([pulse]);
+assert.equal(warning.read(inside, 'A'), 'Tablet glow · A to lower');
+for (const sounds of [[music('lamp', 'statue'), pulse], [pulse], [music('statue')], [music('listener')], [sting('listener'), pulse]]) {
+  warning.hear(sounds);
+  assert.equal(warning.read(inside, 'A'), null);
+}
 assert.equal(listen([music()]), null);
 check('A', 2, route);
 night.F.nocam = false;
@@ -148,6 +185,11 @@ const tap = check('Tab', 2, { code: 'J12', next: 'Lobby', turn: 'Left', bearing:
 assert.equal(tap.fixed, 2);
 assert.deepEqual(strip.lines.slice(6), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
 const way = { code: 'J12', next: 'Lobby', turn: 'Left', bearing: -Math.PI / 2 };
+warning.hear([music('lamp')]);
+const hiddenFeed = check('X', 9, way, warning.read(inside, 'X'));
+assert.equal(hiddenFeed.camera, 9);
+assert.deepEqual(hiddenFeed.directions.slice(1), tap.directions.slice(1));
+assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
 const bronze = listen([music('statue')]);
 assert.equal(bronze, 'Statue: use beam or switch');
 for (const [key, cam] of [['Tab',2], ['X',3], ['A',9]]) {
@@ -159,7 +201,9 @@ for (const [key, cam] of [['Tab',2], ['X',3], ['A',9]]) {
   assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
 }
 assert.equal(listen([pulse]), bronze);
-assert.equal(makeTabletWarning()([pulse]), null); // same seed, new attempt
+const retry = makeTabletWarning();
+retry.hear([pulse]);
+assert.equal(retry.read(guard, 'X'), null); // same seed, new attempt
 assert.equal(listen([]), null);
 assert.equal(listen([pulse]), null);
 check('A', 9, way);

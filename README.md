@@ -39,7 +39,7 @@ Raise the tablet in the Security office before the first alarm. The CAM row name
 
 On desktop, press **Tab** to raise or lower the tablet and **1–9** to pick a feed. In VR, use X to raise or lower it and Y for the next feed. With the flashlight in your left hand, use A and B instead. Watch for movement, then lower the tablet. Its glow can give you away.
 
-Outside cover, a warning can replace YOU. It tells you how to react to the music or chase sound near **you**, not the creature on camera. Changing feeds won't shake it. If the sounds overlap, the tablet won't guess which one to follow. Getting your room name back doesn't mean you're safe.
+A warning can replace YOU. It follows the music or chase sound near **you**, not the creature on camera. The Lamplighter can spot the tablet's glow [even in hiding](FLOWS.md#hide-in-the-loose-crate). If the warning names two controls, switch off the flashlight first, then lower the tablet. Changing feeds won't help. If the sounds overlap, the tablet won't guess which one to follow. Getting your room name back doesn't mean you're safe.
 
 When an alarm sounds, look for the amber sign over the next doorway. The tablet lists faults in the order they sounded. Turn until the arrow points up, then follow it around exhibits and through doorways. In the last room it names the control to look for by the red light. Directions stay available when the cameras go dark.
 

@@ -317,9 +317,10 @@ export const DISPATCH_BREAK = '   ·   ';
 // and hunt stings as the mixer. Never look up a hunter's position or path.
 const FIRST_WARNING = {
   listener: ['The Listener is near', 'Stop. Let it pass.'],
-  lamp: ['The Lamplighter tracks light', 'Keep your flashlight off'],
   statue: ['Light stops the Statue', 'Hold your beam on it'],
 };
+// The tablet button is on the hand opposite the flashlight.
+const FLASHLIGHT = { X: 'Right trigger', A: 'Left trigger', Tab: 'F' };
 
 // At the dead end a sprint west can take you straight into the Listener.
 // Step away from the north wall instead. Describe this in the direction
@@ -372,29 +373,41 @@ function warningMix(sounds) {
 // location of a hunter. A chase sting can precede the music. Remember
 // who made it only while the heartbeat agrees and the mix stays clear.
 export function makeTabletWarning() {
-  let pursuit = null;
-  return (sounds, headset, pace) => {
+  let pursuit = null, cue = null;
+  function hear(sounds) {
     const { track, sting, hunted, mixed } = warningMix(sounds);
     if (!hunted || mixed || (track && track !== pursuit)) pursuit = null;
-    if (mixed) return null;
+    cue = null;
+    if (mixed) return;
     if (sting && hunted) pursuit = sting;
-    const who = sting ?? track ?? pursuit;
-    if (hunted && !pursuit && !sting) return null;
-    if (who === 'statue') return 'Statue: use beam or switch';
-    if (who === 'lamp') return 'Lamplighter: go dark';
-    if (who === 'listener') {
-      if (!sting && !pursuit) return 'Listener: stop';
+    if (hunted && !pursuit && !sting) return;
+    cue = sting ?? track ?? pursuit;
+    if (cue === 'listener' && (sting || pursuit)) cue = 'heard';
+  }
+  // The player can change lights, pace or input devices between sound
+  // updates. Only the Lamplighter can see a lit tablet inside cover.
+  function read(b, key) {
+    if (!b.tablet) return null;
+    if (cue === 'lamp' && (b.phase === 'free' || b.phase === 'hidden')) {
+      if (!b.torch) return 'Tablet glow · ' + key + ' to lower';
+      return FLASHLIGHT[key] + ': beam off · ' + key + ': lower';
+    }
+    if (b.phase !== 'free') return null;
+    if (cue === 'statue') return 'Statue: use beam or switch';
+    if (cue === 'listener') return 'Listener: stop';
+    if (cue === 'heard') {
       // A stick click latches the sprint until neutral. On a keyboard
       // Shift still wins if the player just adds Z to a sprint.
-      if (pace === 'sneak') return 'Listener: keep sneaking';
-      if (headset) return pace === 'still' ? 'Listener: half tilt back' : 'Listener: center stick';
-      return pace === 'run' ? 'Listener: release Shift' : 'Listener: hold Z + S';
+      if (b.pace === 'sneak') return 'Listener: keep sneaking';
+      if (key !== 'Tab') return b.pace === 'still' ? 'Listener: half tilt back' : 'Listener: center stick';
+      return b.pace === 'run' ? 'Listener: release Shift' : 'Listener: hold Z + S';
     }
     return null;
-  };
+  }
+  return { hear, read };
 }
 
-export function makeFirstWarning(arch, trolley, riser, backToBox) {
+export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   const shown = new Set();
   let current = '', until = -1, waited = false, runner = false, escape = null;
   return (sounds, b, now, headset, dockCover = null) => {
@@ -467,6 +480,14 @@ export function makeFirstWarning(arch, trolley, riser, backToBox) {
         : ['The Listener heard you', 'Run left onto the red carpet'];
       return { text: advice.join(DISPATCH_BREAK), hunter: true, toTree: turned };
     }
+    if (current === 'lamp') return {
+      hunter: true,
+      get text() {
+        const key = tabletKey?.() ?? (headset ? 'X' : 'Tab');
+        const action = b.torch ? FLASHLIGHT[key] + ': beam off' : 'Tablet down. Flashlight off.';
+        return 'The Lamplighter tracks light' + DISPATCH_BREAK + action;
+      },
+    };
     if (current !== 'heard') return { text: FIRST_WARNING[current].join(DISPATCH_BREAK), hunter: true };
     // The sound sets the deadline. Read the live body when the hint is
     // drawn: the guard can slow down or clear a display between sounds.
