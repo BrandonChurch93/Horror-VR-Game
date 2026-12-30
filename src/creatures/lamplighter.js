@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { complexion, pivot, sculpt, skinMap } from './sculpt.js';
+import { hide, palette, pivot, sculpt, skinMap } from './sculpt.js';
 
 // M47. The long neck is the moving spine of the old hunt, including
 // the lift in the last stride. Model the face in its own upright frame.
@@ -116,44 +116,6 @@ function limb(parent,mat,s,leg,hip) {
   }
   b.build();
   return joint;
-}
-
-// Keep the pore map in the creature's own space. The dry ridges, wet
-// membranes and clear corneas are still batched together on each joint.
-function hide() {
-  const mat=complexion(), base=mat.onBeforeCompile;
-  mat.bumpScale=.53;
-  mat.customProgramCacheKey=()=>'M47-dermis';
-  mat.onBeforeCompile=shader=>{
-    base(shader);
-    shader.fragmentShader=shader.fragmentShader
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 pores = texture2D(map, vMapUv*vec2(3.,4.) + vec2(.17,.42)).rgb;
-        float flesh = smoothstep(.16,.26,vFinish);
-        float capillary = max(0.,pores.r-pores.g);
-        diffuseColor.rgb *= mix(vec3(1.), vec3(.82,.91,.99) *
-          clamp(.99 + (pores.g-.76)*1.56, .25, 1.28), flesh);
-        diffuseColor.gb *= 1. - capillary*flesh;
-      `)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = clamp(roughnessFactor - .65*(pores.r-.76)*flesh, .115, .97);
-      `)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        normal = normalize(mix(nonPerturbedNormal,normal,flesh));
-      `);
-  };
-  return mat;
-}
-
-// Interpolate in linear light. sculpt() copies the colour into its vertex
-// buffer immediately, so rows can reuse the same scratch colour.
-function palette(...stops) {
-  const colors=stops.map(([,c])=>new THREE.Color(c)), out=new THREE.Color();
-  return t=>{
-    let i=1;
-    while(i<stops.length-1 && t>stops[i][0])i++;
-    return out.copy(colors[i-1]).lerp(colors[i],THREE.MathUtils.smoothstep(t,stops[i-1][0],stops[i][0]));
-  };
 }
 
 const eyeX=.063, eyeY=s=>.081+s*.0017, eyeR=.0204;

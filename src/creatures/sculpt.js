@@ -84,6 +84,44 @@ export function complexion() {
   return material;
 }
 
+// Keep the pore map in the creature's own space. The dry ridges, wet
+// membranes and clear corneas are still batched together on each joint.
+export function hide() {
+  const mat=complexion(), base=mat.onBeforeCompile;
+  mat.bumpScale=.53;
+  mat.customProgramCacheKey=()=>'hunter-dermis';
+  mat.onBeforeCompile=shader=>{
+    base(shader);
+    shader.fragmentShader=shader.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 pores = texture2D(map, vMapUv*vec2(3.,4.) + vec2(.17,.42)).rgb;
+        float flesh = smoothstep(.16,.26,vFinish);
+        float capillary = max(0.,pores.r-pores.g);
+        diffuseColor.rgb *= mix(vec3(1.), vec3(.82,.91,.99) *
+          clamp(.99 + (pores.g-.76)*1.56, .25, 1.28), flesh);
+        diffuseColor.gb *= 1. - capillary*flesh;
+      `)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor - .65*(pores.r-.76)*flesh, .115, .97);
+      `)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize(mix(nonPerturbedNormal,normal,flesh));
+      `);
+  };
+  return mat;
+}
+
+// Interpolate in linear light. sculpt() copies the colour into its vertex
+// buffer immediately, so rows can reuse the same scratch colour.
+export function palette(...stops) {
+  const colors=stops.map(([,c])=>new THREE.Color(c)), out=new THREE.Color();
+  return t=>{
+    let i=1;
+    while(i<stops.length-1 && t>stops[i][0])i++;
+    return out.copy(colors[i-1]).lerp(colors[i],THREE.MathUtils.smoothstep(t,stops[i-1][0],stops[i][0]));
+  };
+}
+
 // Cardinal spline through authored cross sections [x,y,z,radius,depth?].
 // 'plane' fixes their normal for a torso/skull; otherwise transport the
 // previous section's width axis along the bend without a twist at the tip.
