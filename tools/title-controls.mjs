@@ -19,8 +19,8 @@ for (const light of ['right', 'left']) {
   const camera = light === 'right' ? 'Y' : 'B';
   const help = words.browserHelp.join('\n');
   assert(help.includes(key + ': open or close the tablet') && help.includes(camera + ': next camera'));
-  assert(help.includes('Lift your ' + hand + ' hand to read'));
-  const tabletHelp = key + ': open/close tablet. Lift ' + hand + ' hand to read';
+  assert(help.includes('Lift your ' + hand + ' hand to read. Lowering it leaves the screen lit.'));
+  const tabletHelp = key + ': open/close tablet. Lift to read. Still lit when low';
   assert(words.help.includes(tabletHelp));
   assert(words.help.some(line => line.includes(camera + ': settings here or next camera')));
   assert(help.includes('press ' + camera + ' in VR'));

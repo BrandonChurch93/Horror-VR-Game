@@ -18,7 +18,7 @@ Tilt the left stick a little to sneak, all the way to walk or click it while mov
 | Pause or resume / change turn mode while paused | A / B | X / Y |
 | Retry this night at the report | X | A |
 
-Keep your tablet hand low and close to see over the screen. Lift it or reach forward to read. The screen stays lit until you press X or A again.
+Keep your tablet hand low and close to see over the screen. Lift it or reach forward to read. The glow can give you away even inside a hiding place. Lowering your hand leaves the screen lit. Press the same button again to close it.
 
 ## Survive until 6 AM
 

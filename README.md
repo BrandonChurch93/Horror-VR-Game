@@ -39,9 +39,11 @@ Open the tablet in the Security office before the first alarm. The CAM row names
 
 On desktop, press **Tab** to open or put away the tablet and **1–9** to pick a feed. In VR, press X for the tablet and Y for the next feed. With the flashlight in your left hand, use A and B instead.
 
-In VR, keep your tablet hand low and close to your body to see the path ahead. Lift that hand or reach forward to read the screen. **Carrying it low leaves it lit.** Press X to close it, or A if you hold the flashlight in your left hand.
+In VR, keep your tablet hand low and close to see the path ahead. Lift it or reach forward to read. **Lowering your hand leaves the screen lit.** Press X to close it, or A with the flashlight in your left hand.
 
-A warning can replace YOU. It follows the music or chase sound near **you**, not the creature on camera. The Lamplighter can spot the tablet's glow [even in hiding](FLOWS.md#hide-in-the-loose-crate). If the warning names two controls, switch off the flashlight first, then close the tablet. Changing feeds won't help. If the sounds overlap, the tablet won't guess which one to follow. Getting your room name back doesn't mean you're safe.
+Between alarms, the line about screen glow is a reminder, not a sighting. The Lamplighter can spot the glow [even in hiding](FLOWS.md#hide-in-the-loose-crate). Changing cameras won't help.
+
+An amber warning replaces YOU when you hear a hunter nearby. It follows the sounds around the guard, not the creature on camera. If it names two controls, switch off the flashlight first, then close the tablet. If sounds overlap, the tablet won't guess which hunter to follow. Getting your room name back doesn't mean you're safe.
 
 When an alarm sounds, look for the amber sign over the next doorway. The tablet lists faults in the order they sounded. Turn until the arrow points up, then follow it around exhibits and through doorways. In the last room it names the control to look for by the red light. Directions stay available when the cameras go dark.
 

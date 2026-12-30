@@ -52,6 +52,7 @@ assert(!desk.facing(23, 34, 0));
 const night = { jobs: [], F: {} };
 const session = { night, clock: '12:00 AM', body: map, roomName: job => job.place };
 const here = 'Security office';
+const glowTip = 'This glow can reveal your hiding spot.';
 function check(key, number, route = {}, warning = null, stageEnd, escape) {
   tablet.step({ on: true, cam: number - 1, session, route: { here, ...route }, key, warning, stageEnd, escape });
   const w = tablet.words();
@@ -66,6 +67,11 @@ function check(key, number, route = {}, warning = null, stageEnd, escape) {
   assert.equal(w.warning ?? null, warning);
   assert.equal(w.directions[0], onStrip ?? 'You: ' + room);
   assert.equal(w.here, room);
+  // Don't pair a general light tip with a live instruction, e.g. the
+  // Statue asking for the beam. Check the actual texture and text API.
+  const quiet = !warning && !escape && !route.cover && !w.jobs.length && w.fixed < w.total;
+  assert.equal(strip.lines.includes(glowTip), quiet);
+  assert.equal(w.lines.includes(glowTip), quiet);
   if (hold) {
     // Check the words actually painted on both textures, not just the log.
     // A live feed doesn't show whatever was last painted on the outage card.
@@ -102,7 +108,7 @@ for (const [key, next] of [['X', 'Y'], ['A', 'B'], ['Tab', null]]) {
     const w = check(key, n);
     assert.equal(w.fixed, 0);
     assert.deepEqual(w.jobs, []);
-    assert.deepEqual(strip.lines.slice(6), ['No alarms. Scan for movement.',
+    assert.deepEqual(strip.lines.slice(6), [glowTip,
       next ? next + ': Next · ' + map.cams[n % 9].name : '1–9: Switch cameras', key + ': Close']);
   }
 }
@@ -128,6 +134,7 @@ for (const key of ['X', 'A', 'Tab']) {
     assert.deepEqual(strip.angles, []);
     assert(!urgent.directions.includes('Bronze crate'));
     assert(!strip.lines.some(line => line.includes('Bronze crate')));
+    assert.equal(strip.lines[5], 'No alarms');
     assert.deepEqual(urgent.controls, controls);
   }
 }
@@ -324,14 +331,28 @@ assert.deepEqual(station.lines, []);
 night.jobs = [];
 session.clock = '12:00 AM';
 for (const key of ['X', 'A', 'Tab']) {
+  // The light risk is the same after a repair and inside a shut crate.
+  // A passing hunter gets the row, then a quiet feed gets its tip back.
+  night.jobs = [{ code: 'J5', fixedAt: 48 }];
+  const crate = { here: 'Loading dock' };
+  warning.hear([]);
+  const quiet = check(key, 9, crate);
+  assert.equal(quiet.fixed, 1);
+  assert.equal(quiet.controls.at(-1), key + ': Close');
+  assert.equal(pauseTablet(quiet, inside), null);
   for (const who of ['statue', 'lamp']) {
     warning.hear([music(who)]);
     const panel = warning.panel(inside, key);
-    const watch = check(key, 7, {}, panel.warning, null, panel.escape);
+    const watch = check(key, 7, crate, panel.warning, null, panel.escape);
     assert(!watch.noPicture && !watch.jobs.length);
     assert.equal(strip.lines[5], 'No alarms');
   }
+  warning.hear([]);
+  const clear = warning.panel(inside, key);
+  assert.equal(clear.warning, null);
+  assert.deepEqual(check(key, 9, crate, clear.warning, null, clear.escape).lines, quiet.lines);
 }
+night.jobs = [];
 check('X', 1);
 assert.deepEqual(desk.words(), {clock: '12:00 AM', code: null, room: null, alarm: null, key: 'X', fixed: 0, total: 3, outage: null, next: null, door: null});
 // The live video has no outage card or alarm to carry a pointer.

@@ -338,10 +338,11 @@ export function buildTablet({ map, rules, renderer, camera }) {
       : hold ? { here: route.here } : escape ?? route;
     const controls = [];
     if (!left.length) {
-      // The suggestion follows the camera selector, never a scheduled
-      // alarm, the retry log or a creature. The guard can ignore it.
-      const quiet = fixed === total ? 'All fixed. Survive until 6 AM.' : 'No alarms. Scan for movement.';
-      list.push(escape || cover ? (fixed === total ? 'All fixed' : 'No alarms') : quiet);
+      // Teach the cost of an open screen between alarms, not as a
+      // proximity warning. The advice is the same on every camera.
+      const busy = warning || escape || cover;
+      if (fixed === total) list.push(busy ? 'All fixed' : 'All fixed. Survive until 6 AM.');
+      else list.push(busy ? 'No alarms' : 'This glow can reveal your hiding spot.');
     }
     if (!left.length || hold) {
       const short = left.length > 1, next = map.cams[(cam + 1) % N].name;
