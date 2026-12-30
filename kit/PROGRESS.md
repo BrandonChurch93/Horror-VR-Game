@@ -1,4 +1,4 @@
-# Horror VR Game · Status 638 · Dec 30, 2026 MT
+# Horror VR Game · Status 639 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: a fresh visit to the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) stopped before the title when the browser blocked image requests for the museum. The private player now reads the WebGL images from the same packs as the rooms. The hosted script matched `a1d5634`, and the desktop player clocked in at midnight. All 136 local payloads matched the game commit.
+- MEASURED: on the muted hosted desktop, the [office locker](../FLOWS.md#catch-an-alarm-after-a-hand-prompt) stayed usable through the first alarm. After the original notice expired, stepping back showed “Climate alarm in Workshop · Behind you: Lobby”. The tablet also pointed to the Lobby. At 12:32 AM inside the Lobby the next turn was left to Great Hall.
+- MEASURED: the [Quest-style preview](../FLOWS.md#open-the-game-from-a-quest-preview) opened a separate tab. The hosted frame and tab both served the matching script. The browser stalled before confirming the standalone title, so that hosted result is UNKNOWN. In the separate managed GPU test of the package, both pages stayed at the title on opening. Muting the standalone tab left its clock stopped. The local Playwright client reached Security without browser errors on retry. Directions passed 96,828 pairs across 23 doors.
+- MEASURED: in muted Quest 3 emulation on a managed Tesla T4, the same default night (seed 1912) kept the left-grip prompt at 12:25 and 12:29 AM. Backing away brought the alarm back in both eyes. The turn changed to “Ahead: Lobby” at 12:31 and “Ahead: Great Hall” at 12:32. Pictures 2089–2090 show the prompt, alarm and route.
+- MEASURED: the Listener caught the guard at 12:36 AM. X restarted Night 1 at midnight. The guard hid in the hollow tree at 12:38, stepped out at 12:45, fixed the Workshop panel by 1:08 and the Armour hall keypad by 3:20, then hid in the sentry box. The tap was fixed by 5:22. From the middle stall the tablet showed three repairs at 5:25. The doors opened at 6 AM. Night 2 began in Security at midnight with no alarms. All 25 cloud captures matched their lengths and hashes. Pictures 2091–2092 show the catch, cover and dawn. This was a scripted run, not a physical Quest test.
+
+### Earlier playable checks
+
 - MEASURED: on `90c3d68`, the [6 AM report](../FLOWS.md#retry-after-a-missed-repair) lists each unfinished repair by room and tablet label. The desktop run from the office locker showed Storage — Burst pipe, Antiquities — Open case and Armour hall — Motion sensor. All three lines, Retry night and New night were visible at five window sizes, including 375 × 520 and 960 × 400. Picture 2085 is attached in the build chat.
 - MEASURED: in muted Quest 3 emulation on a managed Tesla T4 (seed 9), fixing the roller door alone left two rows: Antiquities — Open case and Sculpture court — PA. Leaving VR and returning kept the list and changed the tablet hint from X to Tab and back. On the first X retry the Lamplighter caught the guard in the dock crate at 2:28 AM. The catch report showed the lit tablet, not the old list or the future PA alarm. Both retries began in Security at midnight on Night 1 with no alarms.
 - MEASURED: on the second retry the guard closed the tablet, locked the case by 3:01 AM, unplugged the PA by 4:32 and checked all three repairs from the scaffold at 4:38. The doors opened at 6 AM. New night started Night 2 at midnight. Pictures 2086–2088 show the chained doors, catch and win.
 - MEASURED: all 19 cloud captures matched their lengths and hashes. The runner marked two checks failed because it required 100% type size. Both missed-repair boards reported a fit at 95%; the room names and controls are visible in both eyes. All 17 text checks and 90 VR board checks passed. The older `daybreak-check.mjs chained` replay stopped at its input hash in `after-cover-route.mjs` before testing dawn. The recorded hash is unchanged.
 - MEASURED: all 136 local payloads in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) package matched the game commit. UNKNOWN: the version served in a fresh hosted tab after the upload. The hosted browser check timed out.
-
-### Earlier playable checks
 
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) served `7afc72a`. A fresh desktop visit passed clock-in, camera switching, pause and resume. In a restricted Quest-style browser frame the standalone game opened in a separate tab. Muting it left both tabs at the title with neither clock running.
 - MEASURED: in muted Quest 3 emulation on a managed T4, the [Lamplighter report](../FLOWS.md#get-caught-and-retry) showed the flashlight off and the tablet lit at the 2:28 AM catch in the dock crate. It reports the lights at contact, not what first attracted the hunter. The same report showed X and right trigger, A and left trigger after switching hands, Tab and F on desktop, then X and right trigger back in VR.
@@ -376,7 +382,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: put the default night in a first-time player's hands. Start at the private Play it link without a seed override. Confirm the hosted revision and address anything that stops a new guard getting into VR, finding the first Workshop alarm or carrying the shift through dawn. Use the existing game, not a separate demo.
+Next: follow the first alarm from the Lobby into the Great Hall without a memorized route. Check what a new player sees when the Listener interrupts the Workshop directions, especially when looking for the red carpet and the hollow tree. Fix any missing turn or unclear action in the playable game. On the next private update, check the standalone hosted title without a second local renderer running.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
