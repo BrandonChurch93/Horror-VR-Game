@@ -52,6 +52,11 @@ const lastRepair = jobs => jobs.reduce((last, j) =>
 export function makeDirections(nav, sim, body) {
   const room = (node) => nav.rooms[nav.room[node]];
   const jobByCode = new Map(body.jobs.map((job) => [job.code, job]));
+  const serviceDoors = new Map();
+  for (const door of nav.doors) {
+    if (door.a === 'corridor') serviceDoors.set(door.b, door);
+    if (door.b === 'corridor') serviceDoors.set(door.a, door);
+  }
   // Route to the standing place in front of a door, never to the
   // unwalkable space inside. Up close the guard turns to the grip.
   const entrances = body.hides.map(h => ({
@@ -115,6 +120,14 @@ export function makeDirections(nav, sim, body) {
       const across = room(direct.na).id === job.room ? direct.na : direct.nb;
       const via = sim.dist(from, across) + sim.dist(across, job.node);
       if (via <= sim.dist(from, job.node) + 4) return { door: direct, there: room(across) };
+    } else if (serviceDoors.has(here.id) && serviceDoors.has(job.room)) {
+      // A single step back from the climate dial used to change the
+      // first sign from Storage to Service corridor. Prefer the two-door
+      // route when close, but keep the shortcut from the spray booth.
+      const door = serviceDoors.get(here.id);
+      const across = room(door.na).id === 'corridor' ? door.na : door.nb;
+      const via = sim.dist(across, from) + sim.dist(across, job.node);
+      if (via <= sim.dist(from, job.node) + 2) return { door, there: room(across) };
     }
     let n = from;
     for (let hops = 0; n !== job.node && hops < nav.N; hops++) {
@@ -577,8 +590,11 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     return { text: 'Cover: ' + directions.cover.name + DISPATCH_BREAK + directions.cover.turn, cover: directions.cover.code };
   }
   if (!hidden && lastFix && lastFix.fixedAt >= latest.brokeAt && night.t - lastFix.fixedAt < 4) {
-    const text = fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + 'Survive until 6 AM'
-      : 'Repair complete' + DISPATCH_BREAK + fixed.length + ' of ' + cfg.jobs.count + ' fixed';
+    const count = fixed.length + ' of ' + cfg.jobs.count + ' fixed';
+    const next = directions.code && session.body.jobs.find(j => j.code === directions.code);
+    const text = next ? count + '. Next: ' + session.roomName(next) + DISPATCH_BREAK + directions.turn + ': ' + directions.next
+      : fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + 'Survive until 6 AM'
+      : 'Repair complete' + DISPATCH_BREAK + count;
     // Focus clears at green. Let VR keep the confirmation off the same part
     // without trying to infer the finished job from the next route or text.
     return { text, repair: lastFix.code };
@@ -588,6 +604,14 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   const code = fresh ? latest.code : directions.code;
   const job = session.body.jobs.find((j) => j.code === code);
   const alert = (FAULT[code] ?? job.what) + ' in ' + session.roomName(job);
+  // A second alarm is news, not a change of destination. Keep the
+  // amber line on the same job as the tablet, wall and door signs.
+  if (directions.code && code !== directions.code) {
+    const room = session.roomName(session.body.jobs.find(j => j.code === directions.code));
+    const hint = hidden ? key + ': route to ' + room
+      : 'Route: ' + room + ' · ' + directions.turn + ': ' + directions.next;
+    return { text: 'New: ' + alert + DISPATCH_BREAK + hint, route: !hidden };
+  }
   if (hidden) return { text: alert + DISPATCH_BREAK + key + ': tablet' };
   const hint = code !== directions.code ? key + ' for alarms' : directions.turn + ': ' + directions.next;
   return { text: alert + DISPATCH_BREAK + hint, route: code === directions.code };

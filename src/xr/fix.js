@@ -1189,12 +1189,15 @@ export function makeFix({ scene, game }) {
   // These are directions only. Contact with the control wins.
   function approach(code, part) {
     const b = gb.state;
+    // After a break for cover, aim at the knob, not the already green
+    // button. A hand on the knob or holding it keeps its own prompt.
+    const dial = code === 'J3' && (part === 1 || part === 6);
     let dx = 0, dz = 0, far = 0, limit = F.pressPrompt;
-    if (code === 'J12' && (part === 0 || part === 1 || part === 5)) {
-      const { at } = pieces.J12.parts[0];
+    if (dial || (code === 'J12' && (part === 0 || part === 1 || part === 5))) {
+      const { at } = dial ? pieces.J3.parts[1] : pieces.J12.parts[0];
       dx = at[0] - b.x; dz = at[2] - b.z;
       far = Math.hypot(dx, dz);
-      limit = F.tapPrompt;
+      if (!dial) limit = F.tapPrompt;
     } else if (code === 'J6' || (code === 'J3' && part === 0)) {
       // Aim at the whole keypad, not a new direction between keys.
       for (const { face, on, kind } of pieces[code].parts) {
@@ -1209,14 +1212,16 @@ export function makeFix({ scene, game }) {
     }
     const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
     const angle = Math.atan2(dx * cos - dz * sin, -dx * sin - dz * cos);
-    if (Math.abs(angle) > snapTolerance(XR.turn.mode === 'snap' ? XR.turn.snap : 0)) return angle < 0 ? 'left' : 'right';
+    if (Math.abs(angle) > snapTolerance(XR.turn.mode === 'snap' ? XR.turn.snap : 0)) {
+      return (angle < 0 ? 'left' : 'right') + (dial ? 'Dial' : '');
+    }
     if (far <= limit) return null;
     // Already against the sink but off centre: move along the edge,
     // not straight into the basin. A diagonal heading can slide along it.
     if (code === 'J12' && Math.abs(sin) < .25 && !gb.ok(b.x, b.z - .04)) {
       return dx < 0 ? 'stepLeft' : 'stepRight';
     }
-    return 'closer';
+    return dial ? 'closerDial' : 'closer';
   }
   return { claims, step, holds, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
 }

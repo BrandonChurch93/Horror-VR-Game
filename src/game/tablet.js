@@ -19,17 +19,40 @@ const HAND_ACTION = {
   J12: 'Crouch, turn tap clockwise and hold',
 };
 
+const LAST_ACTION = {
+  J3: 'Reset done · Turn dial counterclockwise',
+  J7: 'Turn the key counterclockwise',
+  J8: 'Turn the latch counterclockwise',
+  J9: 'Pull the plug straight out',
+  J10: 'Hold Reset until green',
+};
+function repairAction(job, key, work, stageEnd) {
+  const done = work.prog / (work.secs ?? job.secs);
+  if (key === 'Tab') return done > 0 ? 'Stand still and hold E to finish' : 'Stand still and hold E to repair';
+  if (done > 0) {
+    if (job.code === 'J6') {
+      const keys = ['1', '5', '9', 'Enter'].slice(Math.floor(done * 4));
+      if (keys.length === 1) return 'Hold Enter until green';
+      return 'Hold each key: ' + keys.join(', ');
+    }
+    // The hand's timer knows the actual split between stages. In
+    // particular, Reset takes more than half the climate repair.
+    if (LAST_ACTION[job.code] && stageEnd?.(job.code, done) === 1) return LAST_ACTION[job.code];
+  }
+  return HAND_ACTION[job.code] ?? job.fix;
+}
+
 // The failed camera is not a map of the room on that camera. Give the
 // guard a bearing to the first outstanding job, even if a later job
 // caused the outage. Don't disclose anything about a hunter's position.
-export function outageGuide(route, job, room, key) {
+export function outageGuide(route, job, room, key, work = job, stageEnd) {
   if (!job || route.code !== job.code || !route.next || !Number.isFinite(route.bearing)) return null;
   const turn = turnText(route.turn);
   return {
     angle: arrowAngle(route.bearing),
     caption: route.door ? 'Next door  ·  ' + turn : turn,
     next: route.next, goal: (FAULT[job.code] ?? job.what) + ' in ' + room,
-    action: key === 'Tab' ? 'Stand still and hold E to repair' : HAND_ACTION[job.code] ?? job.fix,
+    action: repairAction(job, key, work, stageEnd),
     lower: key + ': Lower',
   };
 }
@@ -305,7 +328,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // drawn through is, in degrees across the picture, read back from the lens itself (the map's cam_fov)
   const cost = { drawn: 0, calls: 0, triangles: 0, across: 0 };
   // One body step. on: the tablet is held up; cam: which camera; session: the night
-  function step({ on, cam, session, route = {}, key = 'Tab', warning = null }) {
+  function step({ on, cam, session, route = {}, key = 'Tab', warning = null, stageEnd }) {
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
     group.visible = up > 0;
     group.position.set(0, -LOW - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
@@ -318,9 +341,10 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const names = left.map((j) => `${FAULT[j.code] ?? mine(j).what} (${session.roomName(mine(j))})`), fit = names.length > ROWS - 1 ? ROWS - 2 : names.length;
     const list = names.slice(0, fit);
     if (names.length > fit) list.push(`and ${names.length - fit} more`);
+    if (left.length > 1 && route.code === left[0].code) list[0] = 'Route: ' + list[0];
     const dead = outage === 'offline' ? ['No picture.', 'The camera server is down.'] : outage === 'haze' ? ['No picture.', 'The cameras see only haze.'] : null;
     const first = dead && left.length ? mine(left[0]) : null;
-    const guide = first && outageGuide(route, first, session.roomName(first), key);
+    const guide = first && outageGuide(route, first, session.roomName(first), key, left[0], stageEnd);
     const controls = [];
     if (!left.length) {
       // The suggestion follows the camera selector, never a scheduled

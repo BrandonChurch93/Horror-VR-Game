@@ -132,11 +132,19 @@ night.jobs.push({ code: 'J11', brokeAt: 28, fixedAt: -1 });
 assert.equal(route().code, 'J4');
 assert.match(outageGuide(route(), jobs[3], 'Storage', 'A').action, /rim.*clockwise/);
 assert.equal(outageGuide(route(), jobs[10], 'Security office', 'X'), null);
-assert.match(notice(), /Cameras in Security office.*X for alarms/);
+assert.match(notice(), /^New: Cameras in Security office.*Route: Storage · Behind you: Armour hall$/);
+assert.equal(message().route, true);
+for (const key of ['X', 'A', 'Tab']) {
+  const hidden = dispatch(session, covered, route(), key);
+  assert.equal(hidden.text, 'New: Cameras in Security office   ·   ' + key + ': route to Storage');
+  assert(!hidden.route);
+  assert(!dispatch(session, { ...covered, tablet: true }, route(), key));
+  assert(!dispatch(session, { ...body, prompt: 'Grip the rim' }, route(), key));
+}
 night.jobs[0].fixedAt = 28;
 assert.equal(route().code, 'J11');
 assert.match(outageGuide(route(), jobs[10], 'Security office', 'X').action, /Hold Restart/);
-assert.match(notice(), /Repair complete.*1 of 3 fixed/);
+assert.equal(notice(), '1 of 3 fixed. Next: Security office   ·   ' + route().turn + ': ' + route().next);
 assert.equal(message().repair, 'J4');
 night.jobs[1].fixedAt = 28;
 assert.equal(dispatch(session, covered, route(), 'X'), null);
@@ -600,6 +608,11 @@ for (const [x, z, degrees, next] of [
 // Coming out of the Workshop, the west end of this same corridor
 // opens directly into Armour. No turn south through the Great Hall.
 night.jobs = [{ code: 'J6', fixedAt: -1 }];
+for (const [x, z] of [[39.855, .9], [40.2, 1], [39.51, 1.1], [39, 2], [37.13, 8.61]]) {
+  const d = directions({ x, z, yaw: -Math.PI / 3 }, night, 30);
+  assert.deepEqual([d.room, d.next, d.door], ['workshop', 'Service corridor', 'D3']);
+}
+assert.equal(directions({ x: 31.3, z: 7.4, yaw: 0 }, night, 30).next, 'Storage');
 for (const x of [36, 32, 30, 26, 18, 12, 8.5]) {
   const d = directions({ x, z: 11.5, yaw: Math.PI / 2 }, night);
   assert.deepEqual([d.room, d.next, d.door], ['corridor', 'Armour hall', 'D10']);

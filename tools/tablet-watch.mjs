@@ -50,8 +50,8 @@ assert(!desk.facing(23, 34, 0));
 const night = { jobs: [], F: {} };
 const session = { night, clock: '12:00 AM', body: map, roomName: job => job.place };
 const here = 'Security office';
-function check(key, number, route = {}, warning = null) {
-  tablet.step({ on: true, cam: number - 1, session, route: { here, ...route }, key, warning });
+function check(key, number, route = {}, warning = null, stageEnd) {
+  tablet.step({ on: true, cam: number - 1, session, route: { here, ...route }, key, warning, stageEnd });
   const w = tablet.words();
   assert.deepEqual(tiles.lit, [number]);
   assert.deepEqual(tablet.tiles().filter(t => t.shown).map(t => t.number), [number]);
@@ -95,9 +95,15 @@ assert.deepEqual([desk.words().room, desk.words().alarm, desk.words().outage], [
 assert.equal(desk.words().door, 'D20');
 assert.deepEqual(b.guide, a.guide);
 assert.equal(b.guide.lower, 'A: Lower');
-assert.deepEqual(strip.lines.slice(6), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
+assert.deepEqual(strip.lines.slice(6), ['Route: Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
 assert.deepEqual(b.jobs.map(j => j.row), [2, 3, 4]);
 assert(outage.lines.includes(route.next) && outage.lines.includes('Hold each key: 1, 5, 9, Enter'));
+for (const [prog, action] of [[1.5, 'Hold each key: 5, 9, Enter'], [2, 'Hold each key: 9, Enter'], [3, 'Hold Enter until green']]) {
+  Object.assign(night.jobs[0], { prog, secs: 4 });
+  assert.equal(check('A', 2, route).guide.action, action);
+  assert.equal(outage.lines.at(-1), action);
+}
+night.jobs[0].prog = 0;
 // A hunter on a distant feed is not a warning. Use only the guard's
 // music, sting and heartbeat, even with three faults and no picture.
 const guard = { phase: 'free', tablet: true, torch: false, pace: 'walk' };
@@ -116,7 +122,7 @@ const warned = check('A', 2, route, stop);
 assert.deepEqual(warned.guide, b.guide);
 assert.deepEqual(warned.jobs, b.jobs);
 assert.deepEqual(warned.directions.slice(1), b.directions.slice(1));
-assert.deepEqual(strip.lines.slice(5), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
+assert.deepEqual(strip.lines.slice(5), ['Route: Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
 assert.equal(listen([music('listener'), pulse]), null);
 const flee = listen([sting('listener'), pulse]);
 assert.equal(flee, 'Listener: hold Z + S');
@@ -179,7 +185,7 @@ night.F.nocam = false;
 night.jobs[2].fixedAt = 545;
 const live = check('A', 2, route);
 assert(!live.noPicture && !live.guide && live.fixed === 1);
-assert.deepEqual(strip.lines.slice(6), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', route.turn, route.next]);
+assert.deepEqual(strip.lines.slice(6), ['Route: Motion sensor (Armour hall)', 'Tap (Restrooms)', route.turn, route.next]);
 night.jobs[0].fixedAt = 576;
 const tap = check('Tab', 2, { code: 'J12', next: 'Lobby', turn: 'Left', bearing: -Math.PI / 2 });
 assert.equal(tap.fixed, 2);
@@ -235,6 +241,30 @@ check('X', 2, {...first, room:'lobby', next:'Great Hall', door:'D16'});
 assert.equal(station.lines.at(-1), 'CAMERAS + ALARMS');
 check('X', 2, first);
 assert.equal(station.lines.at(-1), 'LOBBY');
+// With the clock, room and camera unchanged the control itself may
+// change. Check the actual printed line on both sides of the handoff.
+const climateEnd = (code, done) => code === 'J3' && done < 3/5 ? 3/5 : 1;
+Object.assign(night.jobs[0], { prog: 2.75, secs: 5 });
+assert.match(check('X', 2, first, null, climateEnd).guide.action, /^Hold Reset/);
+night.jobs[0].prog = 3;
+const dial = 'Reset done · Turn dial counterclockwise';
+assert.equal(check('X', 2, first, null, climateEnd).guide.action, dial);
+assert.equal(strip.lines.at(-1), dial);
+night.jobs.push({ code: 'J6', fixedAt: -1 });
+for (const key of ['A', 'X', 'Tab']) {
+  const w = check(key, 2, first, null, climateEnd);
+  assert.equal(w.guide.action, key === 'Tab' ? 'Stand still and hold E to finish' : dial);
+  assert.equal(outage.lines.at(-1), w.guide.action);
+  assert.deepEqual(strip.lines.slice(6), ['Route: Climate alarm (Workshop)', 'Motion sensor (Armour hall)']);
+  assert.equal(desk.words().code, 'J3');
+}
+night.jobs[0].fixedAt = 310;
+night.F.haze = false;
+const restored = check('X', 2, route);
+assert(!restored.noPicture && !restored.guide);
+assert.equal(restored.fixed, 1);
+assert.deepEqual(strip.lines.slice(6), ['Motion sensor (Armour hall)', 'Straight ahead  ·  Sculpture court']);
+assert.equal(desk.words().code, 'J6');
 night.F = {nocam:true};
 night.jobs = [{code:'J11', fixedAt:-1}];
 check('A', 2, {...first, code:'J11', door:null, next:'Recorder'});

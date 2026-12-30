@@ -91,7 +91,8 @@ function headsetWords(uses, light, tablet, board) {
   const pause = light === 'Right' ? 'A' : 'X';
   const changeTurn = light === 'Right' ? 'B' : 'Y';
   const movement = ['Left stick: walk, tilt lightly to sneak, click to run', 'Right stick: turn, click to crouch'];
-  const approach = name => ({ left: `Turn left to ${name}`, right: `Turn right to ${name}`, closer: `Move closer to ${name}` });
+  const approach = (name, suffix = '') => ({ ['left' + suffix]: `Turn left to ${name}`,
+    ['right' + suffix]: `Turn right to ${name}`, ['closer' + suffix]: `Move closer to ${name}` });
   const wait = 'Getting ready for midnight…';
   const unavailable = { paused: 'Shift paused', panel: '', tuning: light === 'Right' ? 'Release A and B' : 'Release X and Y',
     early: 'Release the trigger', earlyBoth: 'Release both triggers' };
@@ -139,7 +140,7 @@ function headsetWords(uses, light, tablet, board) {
       `${tablet}: tablet. ${pause}: pause and controls`, `${board}: settings (here) or next camera`],
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
-    approach: { J3: approach('Reset'), J6: approach('the keypad'),
+    approach: { J3: { ...approach('Reset'), ...approach('the dial', 'Dial') }, J6: approach('the keypad'),
       J12: { ...approach('the tap'), stepLeft: 'Step left to the tap', stepRight: 'Step right to the tap' } },
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'],
       J9: [null, 'Take the plug and pull it straight out'],

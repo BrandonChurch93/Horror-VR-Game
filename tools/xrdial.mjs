@@ -193,7 +193,9 @@ for (const hand of ['right', 'left']) {                    // which hand holds t
     };
     ok(H + 'ask to close the gap, not to press from a distance', [cue(.701), cue(.699)], ['closer', null]);
     ok(H + 'turn toward Reset before the last step', [cue(.8, -.8), cue(.8, .8)], ['left', 'right']);
-    ok(H + 'no Reset instruction at the dial', cue(.8, .8, .6), null);
+    ok(H + 'approach the dial, not Reset, on return', [cue(.8, .8, .6), cue(.8, -.8, .6), cue(.8, 0, .6), cue(.5, 0, .6)],
+      ['rightDial', 'leftDial', 'closerDial', null]);
+    ok(H + 'a dial in reach or held takes priority', [3, 4, 5].map(part => src.handApproach('J3', part)), [null, null, null]);
     const tip = [x, y, z - .009], grip = [x, y, z + .1];
     ok(H + 'tracked finger reaches before the feet', w.fix.step(b, { left: { tip, grip } }, {}), true);
     ok(H + 'finger contact overrides the approach', [cue(.77, -.8), cue(.77)], [null, null]);

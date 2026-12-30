@@ -236,7 +236,8 @@ export async function makeGame(o) {
       remind = reminder(b, session.night, route, warning?.resume);
       signs.show(route);
       const key = tabletKey();
-      tablet.step({ on: b.tablet, cam: b.cam, session, route, key, warning: tabletWarning.read(b, key) });
+      tablet.step({ on: b.tablet, cam: b.cam, session, route, key, warning: tabletWarning.read(b, key),
+        stageEnd: filler.handStageEnd });
       if (session.over) endNight();
       return;
     }
