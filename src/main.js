@@ -146,8 +146,8 @@ function fitMoon(rect, top) {
 fitMoon(null);
 const lights = { torch, moon };
 let dust = null;
-// R452: the floor mist of the climate fault (src/world/mist.js). mist: made by the game's first picture on a Play setting, never on
-// Film. mistNext: what the game said of it for the picture being made, kept until the flashlight of that picture is placed.
+// Keep the climate alarm's floor mist in the Play scene before warm-up.
+// mistNext waits for the flashlight pose of the picture being drawn.
 let mist = null, mistNext = null;
 
 let tierName = null, tier = null, take = null, format = { width: 1280, height: 720 }, samplesOverride = null;
@@ -157,6 +157,7 @@ function setTier(name) {
   if (!SHOW.tiers[name]) throw new Error('no such setting: ' + name);
   tierName = name; tier = SHOW.tiers[name];
   if (name === 'film') { mistNext = null; mist?.frame({ on: false, t: 0, since: 0 }); }   // R452: off at the switch itself, before any picture of the Film setting
+  else if (!capture && mode !== 'autopilot') mist ??= makeFloorMist({ scene, map: MAP, look: SHOW.look });
   const d = tier.draw;
   torch.shadow.mapSize.set(d.shadowSize, d.shadowSize);
   if (torch.shadow.map) { torch.shadow.map.dispose(); torch.shadow.map = null; }
@@ -356,14 +357,12 @@ async function boot() {
     // A camera's picture is small: it is drawn from the light copies of the casts where a setting keeps them beside the models
     // (R21, src/world/props.js). On a setting with no copies beside the models this does nothing.
     cameraPicture: (on) => props?.lightCopies?.(on),
-    // R452 (lead 956): the floor mist of the climate fault, said once a picture from the game's frame(). The setting is asked
-    // each picture. On a Play setting it is made at the first picture (the title's, so nothing is made when the haze comes on).
+    // The game's frame() reports the climate alarm once per picture.
     // Off is told at once, here: the game's frame() goes on to draw the tablet's camera picture, and a feed that is back after
     // the repair must not have the mist in it. On is kept for applyView: the mist reads the flashlight, and the flashlight of
     // this picture is placed there, after the game's frame(). On the Film setting none is made and a made one is told off.
     floorMist: (m) => {
       const film = tierName === 'film';
-      if (!film) mist ??= makeFloorMist({ scene, map: MAP, look: SHOW.look });
       if (film || !m.on) { mistNext = null; mist?.frame({ on: false, t: m.t, since: 0 }); } else mistNext = m;
     },
     hideFromCameras: ({ rooms, reach }) => {
@@ -440,7 +439,7 @@ async function boot() {
   //   Play settings:       the loading step behind its screen, then holding the pace; on a probe page (?mode=live&probe=1) the
   //     fixed walk and its words instead of the game's loop (src/core/start.js). Last of the hooks, so that what the others put
   //     in the scene is drawn once too.
-  if (await startPlay({ renderer, scene, camera, app, params, drawView, applyView, pipeline })) { ready(); return; }   // true: the probe has the page
+  if (await startPlay({ renderer, scene, camera, app, params, drawView, applyView, pipeline, prepareCover: xr?.hands.prepareCover })) { ready(); return; }   // true: the probe has the page
   // ==== END OF HOOKS ====
 
   renderer.setAnimationLoop(loop);                           // one loop with and without a headset

@@ -66,7 +66,7 @@ export async function displayMs(pictures = 20) {
 // compileAsync does not upload geometry or build the depth passes. Do a
 // single draw with the room switches open, then replace the moon shadow
 // with one that contains only what the first-time player is meant to see.
-export async function warmUp({ renderer, scene, camera, drawView, applyView, pipeline, view, tier, officeOnly = false }) {
+export async function warmUp({ renderer, scene, camera, drawView, applyView, pipeline, view, tier, officeOnly = false, prepareCover }) {
   const facts = { ran: false };
   (globalThis.__play ??= {}).loaded = () => facts;
   if (!tier?.draw?.warm) return facts;
@@ -94,6 +94,9 @@ export async function warmUp({ renderer, scene, camera, drawView, applyView, pip
     try {
       applyView(lit);
       await pipeline.compile(scene, camera);
+      // The in-cover tablet draws over the hiding-place mask. Its live
+      // feed and outage card need this ordering only on the VR display.
+      if (tablet && !lost()) await prepareCover?.(group => pipeline.compile(scene, camera, null, group));
       if (!lost()) {
         await paintStage('Setting the gallery lights…');
         for (const shadow of kept) shadow.needsUpdate = true;

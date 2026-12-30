@@ -257,13 +257,17 @@ export function makePipeline(renderer) {
       glow.push([new THREE.WebGLRenderTarget(w, h, opts), new THREE.WebGLRenderTarget(w, h, opts)]);
       if (Math.min(w, h) <= 4) break;
     }
+    // A change of drawing size replaces the targets, not the light shafts'
+    // shader. setAir binds the new depth texture on the next picture.
+    const torchSteps = draw.airTorchSteps ?? 12, moonSteps = draw.airMoonSteps ?? 12;
+    if (air && air.defines.TORCH_STEPS === torchSteps && air.defines.MOON_STEPS === moonSteps) return;
     air?.dispose();
     air = mat(AIR, {
       tDepth: { value: null }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: { value: new THREE.Vector3() },
       uSeed: { value: 0 }, uDensity: { value: 0.03 }, uMaxDist: { value: 60 }, uAmbient: { value: new THREE.Color() },
       uTPos: { value: new THREE.Vector3() }, uTDir: { value: new THREE.Vector3() }, uTColor: { value: new THREE.Color() }, uTConeCos: { value: 0 }, uTPenCos: { value: 0 }, uTTan: { value: 1 }, uTDist: { value: 40 }, uTSoft2: { value: 0.2 }, uTOn: { value: 0 }, uTShadowM: { value: new THREE.Matrix4() }, tTShadow: { value: null },
       uMDir: { value: new THREE.Vector3() }, uMColor: { value: new THREE.Color() }, uMSideA: { value: new THREE.Vector3() }, uMSideB: { value: new THREE.Vector3() }, uMSoft: { value: 0 }, uMOn: { value: 0 }, uMShadowM: { value: new THREE.Matrix4() }, tMShadow: { value: null },
-    }, { defines: { TORCH_STEPS: draw.airTorchSteps ?? 12, MOON_STEPS: draw.airMoonSteps ?? 12 } });
+    }, { defines: { TORCH_STEPS: torchSteps, MOON_STEPS: moonSteps } });
   }
 
   const _d = new THREE.Vector3(), _u = new THREE.Vector3(), _r = new THREE.Vector3(), _home = new THREE.Vector3();
@@ -323,10 +327,12 @@ export function makePipeline(renderer) {
 
     // compileAsync bypasses renderBufferDirect. Set the same dither before
     // it asks for programs, not a second set of programs on the first draw.
-    async compile(scene, camera, target = draw.path === 'direct' ? null : sceneRT) {
-      watchUnseen(scene);
-      watchJoined(scene);
-      if (draw.dither) scene.traverse(({ material }) => {
+    async compile(scene, camera, target = draw.path === 'direct' ? null : sceneRT, root = scene) {
+      if (root === scene) {
+        watchUnseen(scene);
+        watchJoined(scene);
+      }
+      if (draw.dither) root.traverse(({ material }) => {
         if (Array.isArray(material)) material.forEach(dither);
         else if (material) dither(material);
       });
@@ -339,7 +345,9 @@ export function makePipeline(renderer) {
       try {
         try {
           renderer.setRenderTarget(target);
-          submitted = renderer.compileAsync(scene, camera);
+          // A subtree uses the museum's lights and fog without compiling
+          // every material in the museum a second time.
+          submitted = renderer.compileAsync(root, camera, scene);
         } finally {
           renderer.setRenderTarget(previous);
         }

@@ -44,7 +44,7 @@ const lostSince = (renderer) => renderer.getContext().isContextLost() || (render
 // is made the main instruction (loading.js, loadingLost); the words are still written by the page, once
 const lost = () => { loadingLost(); return new Error(LOST); };
 
-async function load({ renderer, scene, camera, app, params, drawView, applyView, pipeline }) {
+async function load({ renderer, scene, camera, app, params, drawView, applyView, pipeline, prepareCover }) {
   if (lostSince(renderer)) throw lost();
   // what is built on the graphics card now: for a test to read at the start and again after a night
   (globalThis.__play ??= {}).built = () => ({ programs: renderer.info.programs?.length ?? 0, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries });
@@ -56,7 +56,7 @@ async function load({ renderer, scene, camera, app, params, drawView, applyView,
   const display = await displayMs(tier.draw.warm.pictures);
   if (lostSince(renderer)) throw lost();
   const view = probing(params) ? probeView(MEASURE.probe, 0) : app.game.body.view(0, 0);
-  const loaded = await warmUp({ renderer, scene, camera, drawView, applyView, pipeline, view, tier, officeOnly });
+  const loaded = await warmUp({ renderer, scene, camera, drawView, applyView, pipeline, view, tier, officeOnly, prepareCover });
   return { tier, display, loaded };
 }
 

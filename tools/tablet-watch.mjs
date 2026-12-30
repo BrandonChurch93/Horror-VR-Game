@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
-import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Vector3 } from 'three';
+import { Group, Mesh, MeshBasicMaterial, NoBlending, PerspectiveCamera, PlaneGeometry, Quaternion, Vector3 } from 'three';
 import { XR } from '../src/xr/numbers.js';
 import { makeInput } from '../src/xr/input.js';
 import { buildCreatures } from '../src/creatures/standins.js';
@@ -732,6 +732,20 @@ const { makeHands } = await import('../src/xr/hands.js');
 const rig = new Group(), body = { state: { holding: -1, phase: 'free' }, makers: [] };
 const game = { tablet, body, live: rules, beamHoldingStatue: false };
 const hands = makeHands({ rig, game });
+// A completed or interrupted warm-up must not leave the tablet in front
+// of the museum. Use the actual cover ordering, including the outage card.
+{
+  const surfaces = () => tablet.group.children.filter(m => m.isMesh)
+    .map(m => [m.renderOrder, m.material.transparent, m.material.blending, m.visible]);
+  const before = surfaces();
+  await hands.prepareCover(group => {
+    assert.equal(group, tablet.group);
+    assert.deepEqual(surfaces(), before.map(([order, , , visible]) => [997 + (order - 999) / 4, true, NoBlending, visible]));
+  });
+  assert.deepEqual(surfaces(), before);
+  await assert.rejects(hands.prepareCover(async () => { throw Error('interrupted'); }), /interrupted/);
+  assert.deepEqual(surfaces(), before);
+}
 const slab = tablet.group.children[0], { width, height } = slab.geometry.parameters;
 function place(grip, q = new Quaternion(), turn = [0, 0, 0, 1]) {
   const wish = { hands: { left: { grip, turn } }, curl: { left: { index: 0, rest: 0 } } };

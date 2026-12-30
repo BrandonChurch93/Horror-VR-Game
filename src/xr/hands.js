@@ -156,6 +156,13 @@ export function makeHands({ rig, game }) {
     }
     if (!on) reading = null;
   }
+  // Prepare the same surfaces that the player sees on the first X press
+  // in cover, without raising the tablet or requesting a camera feed.
+  async function prepareCover(compile) {
+    const wasReading = !!reading;
+    readInCover(true);
+    try { await compile(tablet); } finally { readInCover(wasReading); }
+  }
   const s = {
     hand: null,                 // the left hand on the map [x, y, z], or null when there is no left controller
     near: null,                 // what the left hand is near: { kind, i, far } (the game's thing in front), or null
@@ -503,7 +510,7 @@ export function makeHands({ rig, game }) {
     head.visible = grip.visible = !real;
   }
   function reset() { readInCover(false); torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
-  return { state: s, frame, rest, under, reset, load, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
+  return { state: s, frame, rest, under, reset, load, prepareCover, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check
     curls: () => { const of = (h) => [h.state.index, h.state.rest]; return { left: of(gloves ? gloves.left : leftHand), right: of(gloves ? gloves.right : rightHand) }; } };
