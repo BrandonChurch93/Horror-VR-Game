@@ -11,8 +11,9 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
-- MEASURED: in local game commit `7afc72a`, the [Lamplighter report](../FLOWS.md#get-caught-and-retry) records the beam and tablet at contact, not what first drew the hunter. Its in-play controls are X and right trigger, A and left trigger, or Tab and F. The choices to retry or start a new night stay separate. The desktop title and the 390 px Controls panel opened locally without a page error.
-- UNKNOWN: the outcome of the managed check and the new version on the private preview. Workspace commands stopped returning results during verification. The last tested preview was `cab3ffa`.
+- MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) served `7afc72a`. A fresh desktop visit passed clock-in, camera switching, pause and resume. In a restricted Quest-style browser frame the standalone game opened in a separate tab. Muting it left both tabs at the title with neither clock running.
+- MEASURED: in muted Quest 3 emulation on a managed T4, the [Lamplighter report](../FLOWS.md#get-caught-and-retry) showed the flashlight off and the tablet lit at the 2:28 AM catch in the dock crate. It reports the lights at contact, not what first attracted the hunter. The same report showed X and right trigger, A and left trigger after switching hands, Tab and F on desktop, then X and right trigger back in VR.
+- MEASURED: X restarted Night 1 at midnight. On the retry the guard closed the tablet at 2:25 AM, survived the patrol, finished all three repairs, reached 6 AM and started Night 2. All 15 captures matched their recorded lengths and hashes. Pictures 2081–2084 are in the build chat.
 
 ### Earlier playable checks
 
@@ -369,7 +370,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: recover the existing T4 run in `out/work/night637/7afc72a-report` (collector `collect.py`, call `fc-01MB32R9V4BFNY6RPF4A3JFDA0`) rather than resubmitting. Verify hand changes, desktop return and retry to dawn. Put the checked game on the same private link, check a fresh hosted visit and resume the [playable build](08-BUILD-ORDER.md).
+Next: when the doors stay chained at 6 AM, name the room of each missed repair in the desktop and VR night reports. Use only faults that actually went off and remain open. Keep a catch earlier in the night from revealing future alarms.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
