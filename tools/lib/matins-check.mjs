@@ -24,7 +24,7 @@ const first=hand=>[...(hand==='right'?[[3261,'H21','in'],[4763,'H21','out']]:[[3
 // both edges of each pulse, not just the final number of uses.
 const pulses=[[3261,false,true],[3262,true,false],[4763,false,true],[4765,true,false]];
 const won='Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.';
-const lost='Night 1: 6 AM came with 2 of 3 faults fixed. Still broken: the cameras drop out. The doors stayed chained.';
+const lost='Night 1 · 6 AM · Doors still chained\n2 of 3 faults fixed. Missed repair:\nSecurity office — Cameras';
 const caught='Night 1: The Listener caught you at 5:49 AM, with 3 of 3 faults fixed.';
 const seq=(n,step,from)=>Array.from({length:n},(_,i)=>from+i*step);
 export function check(r,p){

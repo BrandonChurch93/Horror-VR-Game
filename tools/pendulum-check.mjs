@@ -111,7 +111,7 @@ function ending(r,{hit,win}){
   const {proof:a,result,after,rays}=r,q=a.report,when=hit?240:450;
   const line=hit?'Night 1: The Lamplighter caught you at 4:17 AM, with 1 of 3 faults fixed.':
     win?'Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.':
-    'Night 1: 6 AM came with 2 of 3 faults fixed. Still broken: the cameras drop out. The doors stayed chained.';
+    'Night 1 · 6 AM · Doors still chained\n2 of 3 faults fixed. Missed repair:\nSecurity office — Cameras';
   eq([q.night,q.seed,q.jobs,q.win,q.caughtBy,q.reason,q.jobsFixed,q.endT,q.clock,q.line],
     [1,425,['J6','J1','J11'],win,hit?'lamp':null,hit?'caught':win?'dawn':'jobs left broken',
       hit?1:win?3:2,hit?515.5:719.75,hit?'4:17 AM':'6:00 AM',line]);

@@ -2,7 +2,25 @@
 // says what the hand can do, the black of a catch, the dark of a hiding spot, and the closing words at dawn.
 // Nothing here is made in capture mode.
 import { WORDS, isKeys } from './input.js';
-import { DISPATCH_BREAK, FLASHLIGHT } from './directions.js';
+import { DISPATCH_BREAK, FAULT, FLASHLIGHT } from './directions.js';
+
+// Both the browser and the board in VR read this snapshot. Only the
+// open alarms from this attempt belong here, never the retry schedule.
+export function nightReport(number, session, creatures) {
+  const { result } = session.night, total = session.cfg.jobs.count;
+  const fixed = `${result.jobsFixed} of ${total} faults fixed`;
+  if (result.reason === 'caught') {
+    const hunter = creatures.find(c => c.id === result.caughtBy);
+    return `Night ${number}: ${hunter.name} caught you at ${session.clock}, with ${fixed}.`;
+  }
+  if (result.win) return `Night ${number}: you made it to 6 AM with all ${total} faults fixed. The chain dropped from the front doors.`;
+  const missed = result.faultsAtEnd.map(code => {
+    const job = session.body.jobs.find(j => j.code === code);
+    return `${session.roomName(job)} — ${FAULT[code] ?? job.what}`;
+  });
+  const label = missed.length === 1 ? ' Missed repair:' : missed.length ? ' Missed repairs:' : '';
+  return [`Night ${number} · 6 AM · Doors still chained`, fixed + '.' + label, ...missed].join('\n');
+}
 
 // Contact tells us what was lit, not what first drew the hunter.
 // Only the observation is history. The controls belong to the next try.
@@ -23,7 +41,7 @@ function lampTip(atCatch, key) {
 // successful dawn must not repeat advice from an earlier loss.
 export function retryTip(report, key = 'Tab') {
   if (!report || report.win) return '';
-  if (report.reason !== 'caught') return 'Check the tablet for unfinished repairs. Follow the amber signs before dawn.';
+  if (report.reason !== 'caught') return `In play: ${key} for tablet · Follow the amber signs`;
   if (report.caughtBy === 'lamp') return lampTip(report.atCatch, key);
   if (report.caughtBy === 'listener') return key === 'Tab'
     ? 'The Listener follows noise. Release Shift and hold Z + S to sneak back.'
@@ -363,6 +381,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     title(line, fn, report, again = null) {
       onStart = fn; onRetry = again; lastReport = report; setOpen = helpOpen = false; setDraw();
       title.dataset.report = again ? 'yes' : 'no';
+      title.dataset.chained = report?.reason === 'jobs left broken' ? 'yes' : 'no';
       retry.style.display = again ? '' : 'none';
       set(play, again ? 'New night' : 'Play on desktop');
       set(last, line ?? '');

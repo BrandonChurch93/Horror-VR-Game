@@ -341,7 +341,9 @@
 
 ## Retry after a missed repair
 - Start: take cover in the office locker without doing any repairs. Wait until 6 AM.
-- Expect: the doors remain chained. The report lists the unfinished repairs and offers the same two choices. Retry and move away from the office before the first alarm. Check the first room and time against the previous attempt. If caught earlier on a later attempt, retry must still remember the alarms reached on the longer run.
+- Expect: the doors remain chained. The report shows the count, then one room and tablet label per open alarm in time order. Check that all three rows and both choices are readable on desktop and in both eyes. The tablet reminder names Tab, X or A for use in play, separate from the buttons for retry and a new night.
+- On seed 9, fix the roller door and wait inside the [loose crate](#hide-in-the-loose-crate) with both lights off until dawn. Expect 1 of 3, “Antiquities — Open case” and “Sculpture court — PA”, not the repaired Loading dock. Leave VR and return. The list must stay the same.
+- Retry. The job list should be empty at midnight. This time keep the tablet lit during the Lamplighter patrol. After the earlier catch, only the catch report should appear, with no missed list or hint of the later PA. Retry again and compare alarm rooms and times with the longer run. Finish all three repairs and survive until dawn. The win should have no missed list or loss tip. Choose New night and expect Night 2, not Night 4.
 
 ## Open the game from a Quest preview
 - Run `node tools/lib/quest-launch-check.mjs` against the local private package to try the button with both the preview frame and the game response sandboxed.

@@ -12,10 +12,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { closedCover, WORDS } from '../src/game/input.js';
-import { retryTip } from '../src/game/screens.js';
+import { nightReport, retryTip } from '../src/game/screens.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const coverMap = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides;
+const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json')));
+const coverMap = map.hides;
 function refusal(code) {
   const spot = coverMap.find(h => h.code === code);
   return closedCover(spot, coverMap, coverMap.map(h => Number(h !== spot))).text;
@@ -140,6 +141,27 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     const rows = [...tip.split('\n'), input.retry, input.next, input.settings];
     say(w.boards.big.fits && rows.every((row,i) => printed.at(i-rows.length) === row),
       'the light controls sit above retry and new night for ' + input.tabletKey, printed.slice(-rows.length).join(' / '));
+  }
+}
+// Three missed repairs must each occupy their own line without displacing either action.
+{
+  const { w } = make();
+  const result = { reason:'jobs left broken', jobsFixed:0, faultsAtEnd:['J3','J6','J12'] };
+  const report = nightReport(1, { night:{ result }, cfg:{ jobs:{ count:3 } }, body:map,
+    roomName:job => map.rooms.find(r => r.id === job.room).name }, map.creatures);
+  for (const input of [WORDS.headset, WORDS['headset, flashlight left']]) {
+    const tip = retryTip(result, input.tabletKey);
+    const screen = { key:'title', lines:[
+      { role:'name', text:'Horror VR Game' }, { role:'report', text:report }, { role:'tip', text:tip },
+      { role:'retry', text:input.retry, state:'ready' }, { role:'start', text:input.next, state:'ready' },
+      { role:'settings', text:input.settings },
+    ] };
+    printed.length = 0;
+    w.frame({ screen, head:[0,1.62,0], yaw:0, prompt:null });
+    const rows = ['Workshop — Climate alarm', 'Armour hall — Motion sensor', 'Restrooms — Tap',
+      tip, input.retry, input.next, input.settings];
+    say(w.boards.big.fits && rows.every((row,i) => printed.at(i-rows.length) === row),
+      'three missed rooms above both choices for ' + input.tabletKey, printed.slice(-rows.length).join(' / '));
   }
 }
 // The Workshop is played looking down at Reset. Check the actual guide

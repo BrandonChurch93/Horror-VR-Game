@@ -15,7 +15,7 @@ import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
 import { WORDS, wordsOf, lightOf, AT_EDGE, atEdgeOf } from '../src/game/input.js';
-import { retryTip } from '../src/game/screens.js';
+import { nightReport, retryTip } from '../src/game/screens.js';
 
 const a = args({});
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
@@ -38,7 +38,20 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
   const caught = caughtBy => retryTip({ reason: 'caught', caughtBy, win: false });
   say('advice follows the cause of the loss and clears for a fresh game or a win',
     caught('statue').includes('freeze') && caught('lamp').includes('light') && caught('listener').includes('noise')
-    && retryTip({ reason: 'dawn', win: false }).includes('repairs') && !retryTip() && !retryTip({ win: true }));
+    && !retryTip() && !retryTip({ win: true }));
+  const missed = { reason:'jobs left broken', win:false, jobsFixed:1, jobs:['J5','J7','J9'], faultsAtEnd:['J7','J9'] };
+  const report = result => nightReport(1, {
+    night:{ result }, cfg:{ jobs:{ count:3 } }, clock:'2:28 AM', body:map,
+    roomName:job => map.rooms.find(r => r.id === job.room).name,
+  }, map.creatures);
+  say('the chained-door report lists only open alarms in order, with the tablet names and the repair rooms',
+    report(missed) === 'Night 1 · 6 AM · Doors still chained\n1 of 3 faults fixed. Missed repairs:\nAntiquities — Open case\nSculpture court — PA'
+    && report({ ...missed, jobsFixed:2, faultsAtEnd:['J9'] }) === 'Night 1 · 6 AM · Doors still chained\n2 of 3 faults fixed. Missed repair:\nSculpture court — PA'
+    && report({ ...missed, faultsAtEnd:[] }) === 'Night 1 · 6 AM · Doors still chained\n1 of 3 faults fixed.'
+    && [R,L,WORDS.keys].every(w => retryTip(missed,w.tabletKey) === `In play: ${w.tabletKey} for tablet · Follow the amber signs`));
+  say('a catch on a shorter retry and a win never repeat the missed rooms',
+    report({ ...missed, reason:'caught', caughtBy:'lamp' }) === 'Night 1: The Lamplighter caught you at 2:28 AM, with 1 of 3 faults fixed.'
+    && report({ ...missed, reason:'dawn', win:true, jobsFixed:3 }) === 'Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.');
   const loss = { reason: 'caught', caughtBy: 'listener', win: false };
   say('Listener retry names the active controls, not those of the last attempt',
     /Release Shift.*Z \+ S/.test(retryTip(loss, WORDS.keys.tabletKey)) && [R, L].every(w =>

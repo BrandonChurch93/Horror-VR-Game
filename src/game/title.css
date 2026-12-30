@@ -208,6 +208,14 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   text-wrap: pretty;
   margin-bottom: 14px;
 }
+#night-title[data-chained="yes"] .shift-report {
+  white-space: pre-line;
+  font: 500 clamp(16px, 1.3vw, 20px)/1.5 system-ui, sans-serif;
+}
+#night-title[data-chained="yes"] .shift-report::first-line {
+  color: var(--brass);
+  font: 400 clamp(18px, 2vw, 30px)/1.65 Georgia, "Times New Roman", serif;
+}
 #night-title[data-report="yes"] .shift-actions button { padding-inline: 18px; gap: .6em; }
 #night-title[data-report="yes"] .play-flat {
   color: var(--ivory);

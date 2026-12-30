@@ -23,7 +23,7 @@ const corrected=[
   'f2b4d53e3e3e3c4756150f4738e8de0f7c5c8889ea57a836eaa4179fef869775'
 ];
 const failure='Night 1: The Lamplighter caught you at 4:17 AM, with 1 of 3 faults fixed.';
-const locked='Night 1: 6 AM came with 2 of 3 faults fixed. Still broken: the cameras drop out. The doors stayed chained.';
+const locked='Night 1 · 6 AM · Doors still chained\n2 of 3 faults fixed. Missed repair:\nSecurity office — Cameras';
 const success='Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.';
 
 // Independent tick ledger. The button credited at step k is the one

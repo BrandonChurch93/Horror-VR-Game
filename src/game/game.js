@@ -1,7 +1,7 @@
 import { BODY_DT, BODY_HZ, BODY_PER_RULE } from '../core/time.js';
 import { SKILLS } from '../sim/night.js';
 import { makeBody } from './body.js';
-import { loadRulesWorld, openSession, clockText } from './session.js';
+import { loadRulesWorld, openSession } from './session.js';
 import { makeKeyboardMouse, wordsOf, byHandOf, atEdgeOf, lightOf } from './input.js';
 import { makeBot } from './bot.js';
 import { buildCreatures } from '../creatures/standins.js';
@@ -11,11 +11,11 @@ import { buildTablet } from './tablet.js';
 import { buildShiftDesk } from './shift-desk.js';
 import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, pausedWarning } from './directions.js';
 import { buildDoorSigns } from './door-signs.js';
-import { buildScreens, sameNotice, leftOut } from './screens.js';
+import { buildScreens, nightReport, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
 import { buildTuning } from './tune.js';
 
-// The game: title, start, the night, caught or dawn, and back to the title with one line on how the night went.
+// The game: title, start, the night, caught or dawn, and back to the title with the night's report.
 // It steps 60 times a second from the fixed clock (step) and is asked for the picture's view once a frame (frame).
 //
 // opts: scene, camera, renderer, canvas, map, rules, free (the walking grid), navUrl, sightUrl, seed, project (the name),
@@ -156,22 +156,12 @@ export async function makeGame(o) {
     things.looseGrate?.reset();
     T = 0; end = null; shownOffer = -1; show('night');
   }
-  // the one line on how the night went
-  function lineFor(M) {
-    const when = clockText(M.endT, session.cfg.night), fixed = `${M.jobsFixed} of ${session.cfg.jobs.count} faults fixed`;
-    const what = (code) => { const w = body.jobs.find((j) => j.code === code).what; return w[0].toLowerCase() + w.slice(1); };
-    if (M.reason === 'caught') return `Night ${nightNo}: ${names[['statue', 'lamp', 'listener'].indexOf(M.caughtBy)]} caught you at ${when}, with ${fixed}.`;
-    if (M.win) return `Night ${nightNo}: you made it to 6 AM with all ${session.cfg.jobs.count} faults fixed. The chain dropped from the front doors.`;
-    // the list is empty only in a test night that puts a fault's time past six: by the rules' own times every fault has broken by then
-    const left = M.faultsAtEnd.map(what);
-    return `Night ${nightNo}: 6 AM came with ${fixed}.${left.length ? ` Still broken: ${left.join(', ')}.` : ''} The doors stayed chained.`;
-  }
   function endNight() {
     route = null;
     signs.show(null);
     const M = session.night.result;
     if (!brain && M.jobs.length > knownJobs.length) knownJobs = M.jobs.slice();
-    lastLine = lineFor(M);
+    lastLine = nightReport(nightNo, session, map.creatures);
     end = { caught: M.reason === 'caught', win: !!M.win, who: ['statue', 'lamp', 'listener'].indexOf(M.caughtBy), yaw0: body.state.yaw, pitch0: body.state.pitch, from: null };
     const report = { night: nightNo, seed: session.seed, win: !!M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, clock: session.clock, jobs: M.jobs, jobsFixed: M.jobsFixed, order: M.order, shut: M.shut, line: lastLine };
     // Take the light states from the rules at contact. The body may

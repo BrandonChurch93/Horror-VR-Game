@@ -100,18 +100,20 @@ function drawTitle(board, lines) {
   if (result) {
     // Reserve both action slots even while a button is settling. Give
     // long reports (three outstanding repairs) the full space above.
-    const groups = [{ line: result, size: 41, weight: 700, ink: gold }];
-    if (tip) groups.push({ line: tip, size: 34, weight: 400, ink: ivory });
+    const [headline, ...repairs] = result.text.split('\n');
+    const groups = [{ lines: [headline], size: 41, weight: 700, ink: gold }];
+    if (repairs.length) groups.push({ lines: repairs, size: 36, weight: 700, ink: ivory });
+    if (tip) groups.push({ lines: tip.text.split('\n'), size: 34, weight: 400, ink: ivory });
     const top = 92, bottom = H - 235;
     let height, k = 1;
     do {
-      height = tip ? 16 : 0;
+      height = 16 * (groups.length - 1);
       for (const group of groups) {
         const px = Math.round(group.size * k);
         font(px, group.weight); group.font = g.font; group.lineHeight = Math.ceil(px * 1.18);
         // Keep the next attempt's controls on their own lines, above
         // the buttons that actually work on this screen.
-        group.rows = group.line.text.split('\n').flatMap(row => balance(g, row, width, wrap(g, row, width)));
+        group.rows = group.lines.flatMap(row => balance(g, row, width, wrap(g, row, width)));
         height += group.lineHeight * group.rows.length;
       }
       if (height <= bottom - top || k < .55) break;

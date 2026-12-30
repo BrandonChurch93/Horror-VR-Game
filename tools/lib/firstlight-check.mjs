@@ -24,7 +24,7 @@ const phases=[[3301,'entering'],[3376,'hidden'],[3751,'exiting'],[3796,'free'],[
   [9781,'hidden'],[17281,'exiting'],[17326,'free'],[21136,'entering'],[21211,'hidden'],
   [32176,'exiting'],[32221,'free']];
 const won='Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.';
-const lost='Night 1: 6 AM came with 2 of 3 faults fixed. Still broken: the cameras drop out. The doors stayed chained.';
+const lost='Night 1 · 6 AM · Doors still chained\n2 of 3 faults fixed. Missed repair:\nSecurity office — Cameras';
 const second='a04c99f6613d67bc8dc2f13efbaffcd1bd062e6782f3cbf004598b453b89ffc8';
 const restart='d6582a2b01814ddc22dfb17804fc8d3f6d70fa2e87210b6b17fc652a18e64f56';
 
