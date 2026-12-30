@@ -359,15 +359,39 @@ function toTrolley(b, cover, headset) {
   return { text: lines.join(DISPATCH_BREAK), hunter: true };
 }
 
+function warningMix(sounds) {
+  const tracks = sounds.find(s => s.what === 'music')?.near ?? [];
+  const hunted = sounds.some(s => s.what === 'heartbeat' && s.hunted);
+  const stings = sounds.filter(s => s.what === 'sting');
+  const sting = stings[0]?.who, track = tracks[0]?.who;
+  const mixed = tracks.length > 1 || stings.length > 1 || (sting && track && sting !== track);
+  return { track, sting, hunted, mixed };
+}
+
+// The tablet echoes the guard's audio, not the camera's room or the
+// location of a hunter. A chase sting can precede the music. Remember
+// who made it only while the heartbeat agrees and the mix stays clear.
+export function makeTabletWarning() {
+  let pursuit = null;
+  return sounds => {
+    const { track, sting, hunted, mixed } = warningMix(sounds);
+    if (!hunted || mixed || (track && track !== pursuit)) pursuit = null;
+    if (mixed) return null;
+    if (sting && hunted) pursuit = sting;
+    const who = sting ?? track ?? pursuit;
+    if (hunted && !pursuit && !sting) return null;
+    if (who === 'statue') return 'Statue: use beam or switch';
+    if (who === 'lamp') return 'Lamplighter: go dark';
+    if (who === 'listener') return sting || pursuit ? 'Listener: sneak away' : 'Listener: stop';
+    return null;
+  };
+}
+
 export function makeFirstWarning(arch, trolley, riser) {
   const shown = new Set();
   let current = '', until = -1, waited = false, runner = false, escape = null;
   return (sounds, b, now, headset, dockCover = null) => {
-    const tracks = sounds.find(s => s.what === 'music')?.near ?? [];
-    const hunted = sounds.some(s => s.what === 'heartbeat' && s.hunted);
-    const stings = sounds.filter(s => s.what === 'sting');
-    const sting = stings[0]?.who;
-    const track = tracks[0]?.who;
+    const { track, sting, hunted, mixed } = warningMix(sounds);
     // Don't give contradictory advice when the music overlaps, interrupt
     // the player's hands, or tell a hiding guard to go back outside.
     // The arch's light switch comes into reach briefly during the turn,
@@ -375,7 +399,7 @@ export function makeFirstWarning(arch, trolley, riser) {
     // four-second escape cue. Reaching the tree itself still ends it.
     const passing = runner && current === 'heard' && (b.focus?.kind === 'switch' || b.offer >= 0);
     if (b.phase !== 'free' || b.tablet || (b.prompt && !passing) || b.steps < b.saidUntil ||
-        tracks.length > 1 || stings.length > 1 || (sting && track && sting !== track)) {
+        mixed) {
       current = ''; waited = false;
       return null;
     }

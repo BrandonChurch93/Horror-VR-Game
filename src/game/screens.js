@@ -4,7 +4,7 @@
 import { WORDS, isKeys } from './input.js';
 
 const counterplay = {
-  statue: 'Keep the Statue in your flashlight beam to freeze it. Back away before you turn.',
+  statue: 'Use your beam or a wall switch to freeze the Statue. Give it room as you pass.',
   lamp: 'The Lamplighter tracks light. Switch off your flashlight and put the tablet away.',
   listener: 'The Listener follows noise. Throw something to draw it away, then sneak past.',
 };

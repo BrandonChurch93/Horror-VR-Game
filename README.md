@@ -39,6 +39,8 @@ Raise the tablet in the Security office before the first alarm. The CAM row name
 
 On desktop, press **Tab** to raise or lower the tablet and **1–9** to pick a feed. In VR, use X to raise or lower it and Y for the next feed. With the flashlight in your left hand, use A and B instead. Watch for movement, then lower the tablet. Its glow can give you away.
 
+Outside cover, a warning can replace YOU. It tells you how to react to the music or chase sound near **you**, not the creature on camera. Changing feeds won't shake it. If the sounds overlap, the tablet won't guess which one to follow. Getting your room name back doesn't mean you're safe.
+
 When an alarm sounds, look for the amber sign over the next doorway. The tablet lists faults in the order they sounded. Turn until the arrow points up, then follow it around exhibits and through doorways. In the last room it names the control to look for by the red light. Directions stay available when the cameras go dark.
 
 The arrow points to the first unfinished repair. It doesn't know where the creatures are. If haze or a server outage takes out the cameras, the blank picture becomes a large compass. The big amber name is the next door or control. The amber alarm below the picture names the fault and its room. Lower the tablet to work.
@@ -109,7 +111,7 @@ Keep to the right of the brass trolley to slip past the bottles. To draw the Lis
 
 | Creature | What to try |
 | --- | --- |
-| Statue · cracked bronze face and black eye sockets | Keep the beam on it to freeze it. Back away before turning. |
+| Statue · cracked bronze face and black eye sockets | Hold the beam on it and back away. A wall switch can freeze it if it’s in the room you light. |
 | Lamplighter · glowing lure over its jaws | Switch off the flashlight and lower the tablet. It tracks light. |
 | Listener · low to the ground, with large ears | Throw a loose object away from your escape route, then sneak. It follows noise. |
 
@@ -144,6 +146,10 @@ Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave t
 3. **2:19 AM · Motion sensor.** Check the tablet from the booth. Lower it, grip the inside bar and slide left again. Walk through Storage and the Service corridor into Armour hall. Follow the amber KEYPAD sign. Press **1, 5, 9, Enter** with your index finger, one second each. Lift between presses. The next key is amber and completed keys are green. Turn right, step right and run up the aisle. At “Walk forward”, centre the stick to stop sprinting, then walk past the last suit of armour. Step left when prompted. Walk up to the brass bar under HIDE and [pull it toward you](FLOWS.md#find-cover-on-the-run). The guard was inside by 2:40.
 4. **4:22 AM · Tap in Restrooms.** You can read the alert from inside the sentry box. Check the route with X, lower the tablet and wait for a gap. On this run the guard pushed out at 4:43 and sprinted through the Great Hall and Lobby. Click the right stick to crouch at the running tap. Turn on the flashlight, grip the handle and turn your wrist a quarter turn clockwise. Keep holding until the water stops and the sign turns green.
 5. **4:52 AM · Get out of sight.** Let go of the tap and switch off the flashlight. Stay crouched. Turn left in place until you see “Straight ahead”. Walk toward the middle stall under HIDE. When the pull prompt appears, grip the brass bar and pull it toward you about 20 cm. Release inside and check all three repairs with X. Stay alive until 6 AM. You don't have to reach the front doors yourself.
+
+Leaving the sentry box as soon as you read the tap alarm? Walk into the Great Hall. If the Statue comes through the Lobby arch, lower the tablet and aim your flashlight at its chest. Keep it lit as you move to the green wall switch on the Great Hall side of the arch. Pull the trigger on your free hand. If the Statue is still moving, keep your beam on it: the switch only lights this room.
+
+Once the room lights hold it, switch off the flashlight, back up and give it a wide berth. Clear the drinks trolley before you sprint across the Lobby. The Lamplighter can put the lights out, so keep moving. Slow down at the Restrooms, shut off the tap and hide in the middle stall.
 
 On desktop, the same controls light up. Stand still and hold E for each repair instead of moving a virtual hand. Use E to enter and leave cover, Tab for the tablet and F for the flashlight.
 

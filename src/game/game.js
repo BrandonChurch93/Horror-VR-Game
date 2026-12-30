@@ -9,7 +9,7 @@ import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
 import { buildShiftDesk } from './shift-desk.js';
-import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, dispatch } from './directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch } from './directions.js';
 import { buildDoorSigns } from './door-signs.js';
 import { buildScreens, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
@@ -96,7 +96,7 @@ export async function makeGame(o) {
   const desk = buildShiftDesk(scene.getObjectByName('office_glow'), live);
   const reminder = makeRouteReminder();
   const tabletKey = () => renderer.xr.isPresenting ? (lightOf(filler) === 'left' ? 'A' : 'X') : 'Tab';
-  let route = null, remind = false, warning = null;
+  let route = null, remind = false, warning = null, tabletWarning = null;
   scene.add(creatures.group, things.group, tablet.sight, signs.mesh);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
   const { doors } = things;
@@ -124,10 +124,12 @@ export async function makeGame(o) {
     const van = body.hides.find(h => h.code === 'H2');
     const dockCover = session.night.hideOpen[van.i] ? van : body.hides.find(h => h.code === 'H1' && session.night.hideOpen[h.i]);
     const listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser);
-    warning = null;
+    const listenOnTablet = makeTabletWarning();
+    warning = tabletWarning = null;
     session.onStep((s, t, ses) => {
       const inLane = route.room === 'dock' && body.state.z >= van.piece.y1;
       warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting, inLane ? dockCover : null);
+      tabletWarning = listenOnTablet(s);
       for (const fn of soundListeners) fn(s, t, ses);
     });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
@@ -227,7 +229,8 @@ export async function makeGame(o) {
       route = directions(b, session.night, filler.snapDegrees?.());
       remind = reminder(b, session.night, route, warning?.resume);
       signs.show(route);
-      tablet.step({ on: b.tablet, cam: b.cam, session, route, key: tabletKey() });
+      tablet.step({ on: b.tablet, cam: b.cam, session, route, key: tabletKey(),
+        warning: b.phase === 'free' ? tabletWarning : null });
       if (session.over) endNight();
       return;
     }

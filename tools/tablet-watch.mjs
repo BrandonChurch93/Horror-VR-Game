@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry } from 'three';
 import { buildTablet } from '../src/game/tablet.js';
 import { buildShiftDesk } from '../src/game/shift-desk.js';
+import { makeTabletWarning } from '../src/game/directions.js';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const map = read('data/map.json'), rules = read('config/rules.json');
@@ -49,13 +50,16 @@ assert(!desk.facing(23, 34, 0));
 const night = { jobs: [], F: {} };
 const session = { night, clock: '12:00 AM', body: map, roomName: job => job.place };
 const here = 'Security office';
-function check(key, number, route = {}) {
-  tablet.step({ on: true, cam: number - 1, session, route: { here, ...route }, key });
+function check(key, number, route = {}, warning = null) {
+  tablet.step({ on: true, cam: number - 1, session, route: { here, ...route }, key, warning });
   const w = tablet.words();
   assert.deepEqual(tiles.lit, [number]);
   assert.deepEqual(tablet.tiles().filter(t => t.shown).map(t => t.number), [number]);
-  assert.deepEqual(strip.lines.slice(0, 6), ['CAM ' + number, map.cams[number - 1].name,
-    session.clock, 'YOU', here, w.fixed + ' of 3 fixed']);
+  const heading = ['CAM ' + number, map.cams[number - 1].name, session.clock,
+    ...(warning ? [warning] : ['YOU', here]), w.fixed + ' of 3 fixed'];
+  assert.deepEqual(strip.lines.slice(0, heading.length), heading);
+  assert.equal(w.warning ?? null, warning);
+  assert.equal(w.directions[0], warning ?? 'You: ' + here);
   assert.equal(w.here, here);
   assert.equal(w.total, 3);
   desk.show(session, key, route);
@@ -94,6 +98,32 @@ assert.equal(b.guide.lower, 'A: Lower');
 assert.deepEqual(strip.lines.slice(6), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
 assert.deepEqual(b.jobs.map(j => j.row), [2, 3, 4]);
 assert(outage.lines.includes(route.next) && outage.lines.includes('Hold each key: 1, 5, 9, Enter'));
+// A hunter on a distant feed is not a warning. Use only the guard's
+// music, sting and heartbeat, even with three faults and no picture.
+const listen = makeTabletWarning();
+const music = (...ids) => ({what:'music', near:ids.map(who => ({who}))});
+const sting = who => ({what:'sting', who});
+const pulse = {what:'heartbeat', hunted:true};
+assert.equal(listen([{what:'creature', who:'statue', mode:'chase'}]), null);
+const stop = listen([music('listener')]);
+assert.equal(stop, 'Listener: stop');
+const warned = check('A', 2, route, stop);
+assert.deepEqual(warned.guide, b.guide);
+assert.deepEqual(warned.jobs, b.jobs);
+assert.deepEqual(warned.directions.slice(1), b.directions.slice(1));
+assert.deepEqual(strip.lines.slice(5), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
+assert.equal(listen([music('listener'), pulse]), null);
+const flee = listen([sting('listener'), pulse]);
+assert.equal(flee, 'Listener: sneak away');
+assert.equal(listen([pulse]), flee);
+assert.equal(listen([music('listener'), pulse]), flee);
+assert.equal(listen([music('listener', 'lamp'), pulse]), null);
+assert.equal(listen([pulse]), null);
+assert.equal(listen([music('statue'), pulse, sting('lamp')]), null);
+assert.equal(listen([sting('lamp'), sting('statue'), pulse]), null);
+assert.equal(listen([music('lamp')]), 'Lamplighter: go dark');
+assert.equal(listen([music()]), null);
+check('A', 2, route);
 night.F.nocam = false;
 night.jobs[2].fixedAt = 545;
 const live = check('A', 2, route);
@@ -103,6 +133,22 @@ night.jobs[0].fixedAt = 576;
 const tap = check('Tab', 2, { code: 'J12', next: 'Lobby', turn: 'Left', bearing: -Math.PI / 2 });
 assert.equal(tap.fixed, 2);
 assert.deepEqual(strip.lines.slice(6), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
+const way = { code: 'J12', next: 'Lobby', turn: 'Left', bearing: -Math.PI / 2 };
+const bronze = listen([music('statue')]);
+assert.equal(bronze, 'Statue: use beam or switch');
+for (const [key, cam] of [['Tab',2], ['X',3], ['A',9]]) {
+  const advice = listen([music('statue'), pulse, sting('statue')]);
+  assert.equal(advice, bronze);
+  const changed = check(key, cam, way, advice);
+  assert.equal(changed.camera, cam);
+  assert.deepEqual(changed.directions.slice(1), tap.directions.slice(1));
+  assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
+}
+assert.equal(listen([pulse]), bronze);
+assert.equal(makeTabletWarning()([pulse]), null); // same seed, new attempt
+assert.equal(listen([]), null);
+assert.equal(listen([pulse]), null);
+check('A', 9, way);
 night.jobs[1].fixedAt = 640;
 assert.equal(check('X', 2).fixed, 3);
 assert.equal(strip.lines[6], 'All fixed. Survive until 6 AM.');
@@ -139,4 +185,4 @@ night.jobs[0].fixedAt = 51;
 night.F = {};
 check('A', 2, first);
 assert.equal(station.lines.at(-1), 'CAMERAS + ALARMS');
-console.log('TABLET + DESK + WALL PASS: nine feeds, both VR hands and keyboard, both exits, recorder, outage, haze, all fixed, retry and idle texture.');
+console.log('TABLET + DESK + WALL PASS: nine feeds, both VR hands and keyboard, both exits, recorder, outage, haze, hunter warnings, mixed cues, all fixed, retry and idle texture.');

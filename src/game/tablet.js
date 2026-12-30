@@ -194,14 +194,14 @@ export function buildTablet({ map, rules, renderer, camera }) {
     g.restore(); card.t.needsUpdate = true;
   }
 
-  // Keep the feed's address and the guard's position in fixed, separate
-  // rows. Only the lower half changes from watch duty to the alarm list.
+  // The guard's warning replaces only the location, never the feed's
+  // address, clock, repair count, compass or alarm list.
   const ROWS = 4;
-  function writeStrip({ clock, cam, list, route, fixed, total, guide, controls }) {
+  function writeStrip({ clock, cam, list, route, fixed, total, guide, controls, warning }) {
     const camera = 'CAM ' + (cam + 1), name = map.cams[cam].name;
     const room = route.here || 'Security office', progress = fixed + ' of ' + total + ' fixed';
     const lines = [clock + '  ' + camera + '  ' + name, ...list];
-    const directions = ['You: ' + room, ...(route.next
+    const directions = [warning ?? 'You: ' + room, ...(route.next
       ? [route.turn.toUpperCase(), route.next, progress]
       : [progress, fixed === total ? 'Survive until 6 AM' : 'Fix all by 6 AM'])];
     // The large compass already shows the bearing when cameras are out.
@@ -220,8 +220,13 @@ export function buildTablet({ map, rules, renderer, camera }) {
     text(camera, 18, 35, 51, mint, 176);
     text(name, 212, 35, 58, pale, 499);
     text(clock, 1005, 35, 58, pale, 273, 'right');
-    text('YOU', 18, 101, 49, mint, 176);
-    text(room, 212, 101, 55, pale, 499);
+    if (warning) {
+      g.fillStyle = '#ffb379'; g.fillRect(0, 66, 720, 66);
+      text(warning, 18, 101, 54, '#271108', 684);
+    } else {
+      text('YOU', 18, 101, 49, mint, 176);
+      text(room, 212, 101, 55, pale, 499);
+    }
     text(progress, 1005, 101, 50, mint, 273, 'right');
 
     const active = !controls.length;
@@ -300,7 +305,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // drawn through is, in degrees across the picture, read back from the lens itself (the map's cam_fov)
   const cost = { drawn: 0, calls: 0, triangles: 0, across: 0 };
   // One body step. on: the tablet is held up; cam: which camera; session: the night
-  function step({ on, cam, session, route = {}, key = 'Tab' }) {
+  function step({ on, cam, session, route = {}, key = 'Tab', warning = null }) {
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
     group.visible = up > 0;
     group.position.set(0, -LOW - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
@@ -324,9 +329,10 @@ export function buildTablet({ map, rules, renderer, camera }) {
       const next = map.cams[(cam + 1) % N].name;
       controls.push(key === 'Tab' ? '1–' + N + ': Switch cameras' : (key === 'X' ? 'Y' : 'B') + ': Next · ' + next, key + ': Lower');
     }
-    writeStrip({ clock, cam, list, route, fixed, total, guide, controls });
+    writeStrip({ clock, cam, list, route, fixed, total, guide, controls, warning });
     said = { clock, camera: cam + 1, cameras: N, name: c.name, sheet, lines: strip.lines, directions: strip.directions, controls, fixed, total, here: route.here, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
+    if (warning) said.warning = warning;
     blank.visible = !!dead; screen.visible = !dead;
     // R527: no picture is drawn while the card is up, and the last one drawn is from before it. So the count to the next picture
     // does not stand still under the card but is put where it is with the tablet down: the first step the card is gone asks for
