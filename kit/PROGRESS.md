@@ -1,4 +1,4 @@
-# Horror VR Game · Status 647 · Dec 30, 2026 MT
+# Horror VR Game · Status 648 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,17 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`d2c1a68`), the [desktop tablet moves aside](../FLOWS.md#see-past-the-tablet-in-a-chase) for all three hunters, including overlapping chase warnings. It stays large on patrol and in hiding. VR still follows the player's hand. Only the Statue chase allows reaching back for a room switch.
+- MEASURED: on `1d0fe1a`, a scripted keyboard and mouse run on a managed Tesla T4 kept the Listener in view beside the red carpet arrow on Camera 3. After the 12:35 AM catch, R retried Night 1 (1912) from midnight. The guard fixed the Workshop panel at 12:58, hid in the spray booth at 1:12, cleared the Armour hall keypad at 3:19 and entered the sentry box at 3:23. The Lobby lights stopped the Statue at 4:33. The tap was off at 4:38. From the middle stall, Camera 3 returned to the center at 4:42. The night ended at 6 AM with 3/3 fixed and three hides. Night 2 (1913) started in Security with no faults.
+- MEASURED: a separate Loading dock test on that build expected one more playable step at contact and flagged `lamp-grin`. The Lamplighter had already caught the guard, and its neck had swung behind the tablet on approach. On `d2c1a68` the hunter turns toward the guard without moving the player's view. In the repeated dock test on the T4, the guard switched 9 → 8 → 9 and both eyes and jaws stayed visible on the last free step. The catch still came at 12:28 AM on step 3376. The report identified both light sources. Only the dock sequence was replayed after the pose change.
+- MEASURED: the hosted Quest-style frame and separate tab reached the title. Muting the tab did not start the night. Enter started Night 1 in the local desktop package. All 136 payloads matched the game, and the tablet checks passed for all nine feeds, both VR hands, mixed warnings and beam pulses. Pictures 2125–2128 are attached in the build chat.
+
+### Earlier playable checks
+
 - MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`6ad36b8`), desktop players can [light the Lobby without looking away from the Statue](../FLOWS.md#from-the-sentry-box-to-dawn). During a chase the tablet moves to the left, or below the aiming dot in narrow windows. Back up until “E: Light the Lobby” appears. The switch still needs power, a free hand, a clear reach and a fresh press. Face it to turn the lights off again. VR keeps its separate hand and flashlight controls.
 - MEASURED: a scripted keyboard and mouse run on a managed Tesla T4 lost to the Listener at 12:35 AM. R retried Night 1 (1912) from midnight. The guard fixed the Workshop panel at 12:58, hid in the spray booth, fixed the Armour hall keypad at 3:19 and read the tap alert from the sentry box at 4:23. Movement and aim were planned, not a first-time player test.
 - MEASURED: Camera 3 stayed open as the beam stopped the Statue at 4:31, the urn blocked the beam at 4:32 and the guard aimed past it. At 4:33 one E press lit the Lobby with no change in position or aim. “Room lights hold it” stayed green with the flashlight off. Directions returned to the Restrooms. The tap was off at 4:38, the guard hid in the middle stall at 4:41 and the chain dropped at 6 AM with 3/3 fixed. Night 2 (1913) started in Security at midnight with no faults.
 - MEASURED: the hosted Quest-style frame and separate tab loaded matching game code at the title. The tab had no opener or referrer. Muting it started neither clock. Desktop Enter reached Security in the local package. All 136 payloads matched and all 16 distinct GPU pictures verified. Tablet checks covered five window shapes and nine buttons. Directions passed 96,828 position and repair pairs, both sides of 23 doors, 34 entrances and 12 routes from Security. Pictures 2121–2124 are attached in the build chat.
-
-### Earlier playable checks
 
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`70b6407`) now tells you [when the light actually stops the Statue](../FLOWS.md#from-the-sentry-box-to-dawn). Green means the beam or room lights are holding it. If the urn cuts off the beam, “Statue: aim again” replaces green without losing the switch arrow or the tap alarm. A fresh beam stop requests one short pulse on the flashlight hand. The setting works with either hand and can be turned off.
 - MEASURED: in muted Quest 3 emulation on a managed Tesla T4, the Listener caught the guard at 12:36 AM. X retried Night 1 (1912) from midnight. The guard hid in the hollow tree, fixed the Workshop panel and Armour hall keypad, then left the sentry box at 4:24. The script used the tablet compass and a planned flashlight sweep, not a new player's aim.
@@ -428,7 +433,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: keep the desktop tablet clear of the Listener and Lamplighter during a chase on foot. Keep the larger camera view in hiding and leave the VR grip alone. Then bring the approved Statue design and C3 catch into the playable museum.
+Next: refine the [existing Statue](../src/creatures/statue.js) against [S22](../references/approved/creatures/S22-A.png) and [C3](../references/approved/catches/C3.png). Give the bronze more wear, make the black tears and fine metal teeth catch the beam, and bring the reaching fingers into the edges of both eyes. Keep the hunter visible in the dark and leave head movement to the player.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
