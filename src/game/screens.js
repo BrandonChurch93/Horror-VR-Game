@@ -68,6 +68,23 @@ function listenerTip(atCatch, key) {
   return clue + '\n' + retreat;
 }
 
+// The flashlight can be switched on in hiding, but it can't freeze the
+// Statue from there. In the open, a catch means no light held it.
+function statueTip(atCatch, key) {
+  const { flashlight, cover } = atCatch ?? {};
+  if (cover === 'entering' || cover === 'sight')
+    return 'It saw you getting in.\nTurn a corner before you hide.';
+  if (cover === 'search')
+    return 'It found you while searching.\nMove farther away or try a locker.';
+  if (flashlight === false)
+    return `Your flashlight was off.\nAim at its chest to freeze it.\nIn play: ${FLASHLIGHT[key]} toggles the flashlight.`;
+  if (flashlight === true) {
+    const retreat = key === 'Tab' ? 'Hold S to back away.' : 'Pull the left stick back.';
+    return 'Your beam was on but didn’t hold it.\nAim at its chest. ' + retreat;
+  }
+  return 'Use your beam or a wall switch to freeze the Statue. Give it room as you pass.';
+}
+
 // Use the actual result, not the wording of the report. A new start or a
 // successful dawn must not repeat advice from an earlier loss.
 export function retryTip(report, key = 'Tab') {
@@ -75,7 +92,7 @@ export function retryTip(report, key = 'Tab') {
   if (report.reason !== 'caught') return `In play: ${key} for tablet · Follow the amber signs`;
   if (report.caughtBy === 'lamp') return lampTip(report.atCatch, key);
   if (report.caughtBy === 'listener') return listenerTip(report.atCatch, key);
-  if (report.caughtBy === 'statue') return 'Use your beam or a wall switch to freeze the Statue. Give it room as you pass.';
+  if (report.caughtBy === 'statue') return statueTip(report.atCatch, key);
   return '';
 }
 

@@ -66,6 +66,16 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
   ];
   for (const [w, key, beam] of [[R, 'X', 'Right trigger'], [L, 'A', 'Left trigger'],
     [WORDS.keys, 'Tab', 'F'], [WORDS['keys, drag'], 'Tab', 'F']]) {
+    const statue = { ...loss, caughtBy:'statue' };
+    const advice = atCatch => retryTip({ ...statue, atCatch }, w.tabletKey);
+    const off = advice({ flashlight:false }), on = advice({ flashlight:true });
+    say('Statue: flashlight toggle or retreat with ' + beam + (w.look ? ' (drag)' : ''),
+      off.startsWith('Your flashlight was off.') && off.includes('Aim at its chest') &&
+      off.includes('In play: ' + beam + ' toggles the flashlight.') &&
+      on.startsWith('Your beam was on') && on.includes('Aim at its chest') &&
+      on.endsWith(key === 'Tab' ? 'Hold S to back away.' : 'Pull the left stick back.') &&
+      !on.includes('toggles') && advice().includes('freeze') &&
+      retryTip({ ...statue, win:true, atCatch:{ flashlight:false } }, key) === '');
     const controls = `In play: ${key} for tablet · ${beam} for beam`;
     const tip = atCatch => retryTip({ ...lamp, atCatch }, w.tabletKey);
     say('Lamplighter: lights at contact, not an assumed cause, with ' + beam + ' and ' + key +

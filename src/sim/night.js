@@ -147,6 +147,9 @@ function createSim(W) {
     if (only) for (const c of C) if (!only.includes(c.id)) c.wakeAt = 1e9;
     if (opt.wakeAll) for (const c of C) if (c.wakeAt < 1e9) c.wakeAt = 0;
     const S = C[0], L = C[1], E = C[2];
+    // Only for the report. Knowing a hiding place isn't proof of seeing
+    // the guard enter it: a search can discover soft cover later.
+    S.foundHideBy = null;
     // jobs
     const jc = cfg.jobs.count, jobTimes = [];
     for (let i = 0; i < jc; i++) { const span = cfg.night - cfg.jobs.tail - cfg.jobs.first; jobTimes.push(cfg.jobs.first + (jc > 1 ? i * span / (jc - 1) : 0) + (rs() * 2 - 1) * cfg.jobs.jitter); }
@@ -263,7 +266,10 @@ function createSim(W) {
         case 'goto': if (advance(c, c.last, cs.chase, dt)) { c.mode = 'search'; c.tMode = st.t; c.wNode = -1; } break;
         case 'search':
           if (st.t - c.tMode >= cs.search) { endEp(c); break; }
-          if (P.hidden >= 0 && hides[P.hidden].soft && st.t - c.tMode >= cs.softFind && dist(c.last, hides[P.hidden].node) <= cs.softRange) { c.knowsHide = P.hidden; log('found', { who: c.id, hide: hides[P.hidden].code }); break; }
+          if (P.hidden >= 0 && hides[P.hidden].soft && st.t - c.tMode >= cs.softFind && dist(c.last, hides[P.hidden].node) <= cs.softRange) {
+            c.knowsHide = P.hidden; c.foundHideBy = 'search';
+            log('found', { who: c.id, hide: hides[P.hidden].code }); break;
+          }
           wanderStep(c, c.last, 6, cs.patrol * 1.5); break;
         case 'patrol': patrolStep(c, cs.patrol, cs.linger); break;
       }
@@ -372,9 +378,16 @@ function createSim(W) {
       const idx = P.hideIdx, h = hides[idx]; P.hidden = idx; M.hides++; bs.hideT0 = st.t; bs.clearSince = -1;
       let forced = false; for (const c of C) if (c.awake && c.dP <= 20) forced = true; if (forced) M.forcedHides++;
       ev.push({ node: h.node, r: h.noisy ? cfg.noise.hideEntry : cfg.listener.hearSneak, loud: false, byPlayer: true, hide: idx });
-      if (S.awake && eu(S.node, h.node) <= (playerLit() ? cfg.statue.seeLit : cfg.statue.seeDark) && los(S.node, h.node)) { S.knowsHide = idx; log('found', { who: 'statue', hide: h.code, how: 'saw you get in' }); }
+      if (S.awake && eu(S.node, h.node) <= (playerLit() ? cfg.statue.seeLit : cfg.statue.seeDark) && los(S.node, h.node)) {
+        S.knowsHide = idx; S.foundHideBy = 'sight';
+        log('found', { who: 'statue', hide: h.code, how: 'saw you get in' });
+      }
       if (L.awake && L.sees) { L.knowsHide = idx; log('found', { who: 'lamp', hide: h.code, how: 'saw you get in' }); }
       log('hide', { hide: h.code, forced });
+    }
+    function finishExit() {
+      P.hidden = -1; S.foundHideBy = null;
+      log('unhide', {});
     }
     function workOn() {                    // one step of work on the fault in hand
       const j = jobs[P.fixing];
@@ -392,7 +405,7 @@ function createSim(W) {
     function playerStep() {
       P.moved = false;
       if (P.entering > 0) { P.entering -= dt; if (P.entering <= 0) finishEnter(); return; }
-      if (P.exiting > 0) { P.exiting -= dt; if (P.exiting <= 0) { P.hidden = -1; log('unhide', {}); } return; }
+      if (P.exiting > 0) { P.exiting -= dt; if (P.exiting <= 0) finishExit(); return; }
       if (P.hidden >= 0) return;
       if (P.fixing >= 0) { workOn(); return; }
       const sp = P.mode === 'run' ? pl.run : P.mode === 'walk' ? pl.walk : P.mode === 'sneak' ? pl.sneak : 0;
@@ -467,7 +480,7 @@ function createSim(W) {
       if (P.entering > 0 || P.exiting > 0 || P.hidden >= 0) landed(h.throws);   // in a hiding spot, or on the way into or out of one: each of the lines below returns
       if (P.entering > 0) { P.mode = 'still'; bs.act = 'hide'; P.entering -= dt; if (P.entering <= 0) finishEnter(); return; }
       if (P.hidden >= 0 && P.exiting <= 0 && h.leave) leaveHide();
-      if (P.exiting > 0) { P.mode = 'still'; bs.act = 'hide'; P.exiting -= dt; if (P.exiting <= 0) { P.hidden = -1; log('unhide', {}); } return; }
+      if (P.exiting > 0) { P.mode = 'still'; bs.act = 'hide'; P.exiting -= dt; if (P.exiting <= 0) finishExit(); return; }
       if (P.hidden >= 0) { P.mode = 'still'; bs.act = 'hide'; return; }
       // where the body is
       const before = P.node, n = h.node >= 0 ? h.node : nodeNear(h.x, h.y, P.node);

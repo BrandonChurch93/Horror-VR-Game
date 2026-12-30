@@ -339,7 +339,7 @@ export function ending(v){
   eq(cue,[[t,{what:'scream',who:'statue'}],[t,{what:'catch hit',who:'statue',after:.82}]]);
   const line='Night 1: The Statue caught you at '+clock+', with 3 of '+rules.jobs.count+' faults fixed.';
   const item={night:1,seed:query.seed,win:false,reason:'caught',caughtBy:'statue',endT:t,clock,jobs:result.jobs,jobsFixed:3,
-    order:v.first.order,shut:v.first.hides.shut,line};
+    order:v.first.order,shut:v.first.hides.shut,line,atCatch:{flashlight:false,cover:null}};
   const office=[map.start.x,map.start.y],c=rules.stage.catch,until=(c.turn+c.face+c.black)*hz;
   const tail=v.rows.slice(v.rows.indexOf(end)),board=[];
   eq(tail.map(r=>r.label),['helmets','lunge-18','lunge-36','lunge-60','lunge-84','black-0','black-1','report']);
@@ -357,9 +357,9 @@ export function ending(v){
     near(r.rig.yaw,title?180:-90);
     if(title){
       eq([r.catch,r.caught,r.summaryLine,r.board.screen,r.board.screenLines],
-        [null,null,line,'title',['Horror VR Game',line,WORDS.headset.start,
-          'You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.',
-          ...WORDS.headset.help,'Grey-box stand-ins: nothing here is final.']]);
+        [null,null,line,'title',['Horror VR Game',line,
+          'Your flashlight was off.\nAim at its chest to freeze it.\nIn play: Right trigger toggles the flashlight.',
+          WORDS.headset.retry,WORDS.headset.next,WORDS.headset.settings]]);
     }else{
       eq([r.board.screen,r.board.screenLines,r.summaryLine],[null,[],'']);
       const x=(since-.5*c.turn)/(c.face*c.gutter/c.flickers),slot=Math.floor(x),p=x-slot;
