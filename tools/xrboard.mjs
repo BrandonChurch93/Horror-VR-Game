@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { closedCover, FIX_BY_HAND, WORDS } from '../src/game/input.js';
+import { coverHeading, coverStatus, DAWN_GOAL, DISPATCH_BREAK } from '../src/game/directions.js';
 import { nightReport, retryTip } from '../src/game/screens.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -136,6 +137,27 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     w.frame({ screen: null, prompt: { lines: [{ text, size: .28 }] }, head: [0, 1.62, 0], yaw: 0 });
     say(board.fits && printed.length === 2 && printed[0] === hold && printed.join(' ') === text,
       'Reset countdown stays with its unit at ' + seconds + ' s', printed.join(' / '));
+  }
+}
+// The old wrap stranded "6 AM" below the rest of the clock. Compare the
+// painted rows, not just the logical heading, with and without room for it.
+{
+  const { w } = make(), board = w.boards.small;
+  const warning = 'Danger · Stay hidden';
+  for (const [hand, minute] of [['left', '5:04'], ['right', '5:59']]) {
+    const exit = 'Exit: ' + hand + ' grip + push';
+    const heading = coverHeading(warning, minute + ' AM · ' + DAWN_GOAL);
+    const status = coverStatus(heading + DISPATCH_BREAK + exit);
+    for (const width of [375, 480]) {
+      const lines = [{ text: status.heading, size: .215, bold: true, gap: .32 }, { text: status.exit, size: .215 }];
+      board.canvas.width = width;
+      printed.length = 0;
+      w.hide();
+      w.frame({ screen: null, prompt: { lines }, head: [0, 1.62, 0], yaw: 0 });
+      const rows = width === 375 ? [warning, minute + ' / 6 AM', exit] : [heading, exit];
+      say(board.fits && board.small === 1 && JSON.stringify(printed) === JSON.stringify(rows),
+        'whole dawn clock and ' + hand + ' exit at ' + width + ' px', printed.join(' | '));
+    }
   }
 }
 // One catch, two ways to carry the flashlight. These are the individual

@@ -27,12 +27,15 @@ function makeBoard(scene, { width, height, name, px = PX }) {
 // lines: [{ text, size (a share of the board's height), bold, dim }]
 function wrap(g, text, max) {
   const out = []; let line = '';
-  // Treat a repair timer as one word. At the panel there's often room
-  // for the number on the first line but not its unit or closing bracket.
-  const words = String(text).match(/\(\d+(?:\.\d+)? s\)|\S+/g) ?? [];
+  // Keep a repair timer or the complete shift clock together. Attach the
+  // clock's separator to it so it can't be left hanging after "Stay hidden".
+  const words = String(text).match(/\(\d+(?:\.\d+)? s\)|(?:· )?\d{1,2}:\d{2} \/ \d{1,2} AM|\S+/g) ?? [];
   for (const word of words) {
     const tryLine = line ? line + ' ' + word : word;
-    if (line && g.measureText(tryLine).width > max) { out.push(line); line = word; } else line = tryLine;
+    if (line && g.measureText(tryLine).width > max) {
+      out.push(line);
+      line = word.replace(/^· /, '');
+    } else line = tryLine;
   }
   if (line) out.push(line);
   return out;
