@@ -12,7 +12,7 @@ import {parseArgs} from 'node:util';
 import {createServer} from 'vite';
 import {Group, Scene, Vector3} from 'three';
 import {makeBody} from '../../src/game/body.js';
-import {byHandOf, atEdgeOf, wordsOf} from '../../src/game/input.js';
+import {byHandOf, atEdgeOf, wordsOf, closedCover} from '../../src/game/input.js';
 import {sameNotice} from '../../src/game/screens.js';
 import {openSession} from '../../src/game/session.js';
 import {createSim} from '../../src/sim/night.js';
@@ -34,7 +34,7 @@ const xrFile = name => xr ? git('show', xr + ':' + name) : read(name);
 const index = xrFile('src/xr/index.js');
 const hook = index.includes("hands.noThingAt((f) => f.kind === 'hide' && way.absent(f.o, !!f.open))");
 assert.equal(hook, !before, 'check XR wiring before testing the modules');
-assert(read('src/game/game.js').includes("screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow)"));
+assert(read('src/game/game.js').includes("screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice?.text || ''"));
 // Use Vite's JSON/module loading with no server listening and no distribution build.
 const replaced = new Set();
 const server = await createServer({configFile: false, publicDir: false, appType: 'custom',
@@ -160,7 +160,7 @@ try {
     }
     if (action === 'centre' && observed) assert(ready.near && ready.buzz === 1);
     if (!open) {
-      const warning = h.name + ': ' + h.shut;
+      const warning = closedCover(h, body.hides, session.night.hideOpen).text;
       for (const s of [ready,press,pull,released]) {
         assert.equal(s.prompt,warning); assert.equal(s.extra,'');
         assert.equal(s.timed,s !== ready && press.use ? warning + '.' : '');

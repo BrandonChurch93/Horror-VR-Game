@@ -22,6 +22,7 @@ import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
 import { sameNotice } from '../src/game/screens.js';
+import { closedCover } from '../src/game/input.js';
 
 const a = args({ seed: 1 });
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
@@ -114,7 +115,7 @@ try {
     };
     for (const code of SPOTS) {
       const h = places.hides.find((q) => q.code === code), m = map.hides.find((q) => q.code === code);
-      const line = code === 'H21' ? 'Coat rail empty. Try the Security office locker' : `${h.name}: ${m.blocked}`;
+      const line = closedCover({ ...h, shut: m.blocked }, places.hides, places.hides.map(q => Number(!shut.includes(q.code)))).text;
       const row = { code, line, isShut: shut.includes(code), steps: [], pics: [] };
       run.spots.push(row);
       if (!row.isShut) continue;

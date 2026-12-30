@@ -54,6 +54,13 @@
 - Repair: in VR, lower the tablet and follow the turn or step toward Reset until the finger prompt appears. Hold Reset with the free index finger, grip the dial and turn counterclockwise. On desktop, stand still and hold E. Verify the live feed returns after green, with no stale arrow or directions.
 - Cover: the directions should take you to the spray booth opening before asking for the slide. Check both flashlight hands with `node tools/cover-prompts.mjs` and the handoff at Reset with `node tools/xrdial.mjs`.
 
+## Find another hiding place
+
+- Before the first alarm on the default night, look for the red CLOSED sign on the sheeted scaffold in the Sculpture court. The prompt names the crate by Security. Looking at a closed spot alone should not start turn directions.
+- Squeeze the blocked grip (E on desktop). You stay outside. Let go and turn away. Look for **Cover: Bronze crate** and follow the turns to the green HIDE sign. Grip and pull the loose front toward you. When you leave, the old detour should be gone.
+- If the coat rail is bare or the gallery curtain is missing, use the free trigger instead of squeezing at empty air. At the rail the alternative is through the door to Security. A raised tablet, an alarm or an urgent warning takes priority over the turn.
+- Try the [Loading dock crate](#hide-in-the-loose-crate) on another night. Nailed boards point to the van. If the van is boarded instead, look for the loose crate past the jack. Run `node tools/cover-prompts.mjs` for the prompts, alternatives and fallback when neither spot is available.
+
 ## Throw the Lobby coin tray
 - Start: leave Security through the Lobby door, turn left and look along the west wall toward the ticket desk. The brass-handled tray on the donation stand should be in reach without blocking the way around the settee to the Great Hall.
 - Steps: take the tray with a click or the free grip. The stand should be empty, with one tray in hand. In VR, release a still grip to drop it, then take it again. Swing and release toward the far side of the Lobby, or aim and click again on desktop.

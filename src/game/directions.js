@@ -51,7 +51,7 @@ const TURN = { 'Behind you': 'Turn around', Left: 'Turn left', Right: 'Turn righ
 export const turnText = turn => TURN[turn] ?? turn;
 const SHORT_COVER = {
   H1: 'Loose crate', H2: 'Delivery van', H4: 'Sheeted figures', H7: 'Boiler gap',
-  H14: 'Bronze crate', H18: 'Gilded shrine', H19: 'Curtained alcove',
+  H9: 'Striped trolley', H14: 'Bronze crate', H18: 'Gilded shrine', H19: 'Curtained alcove',
 };
 const lastRepair = jobs => jobs.reduce((last, j) =>
   j.fixedAt >= 0 && (!last || j.fixedAt >= last.fixedAt) ? j : last, null);
@@ -72,25 +72,31 @@ export function makeDirections(nav, sim, body) {
   }));
   let offered, entrance, closest, until, cameraCheck;
   function nearbyCover(b, night, from, here) {
-    const fixed = lastRepair(night.jobs);
-    if (!fixed || !night.hideOpen) return null;
-    // Pick one door for this repair. A sidestep around a display should
-    // not suddenly redirect the guard across the room to another one.
-    if (offered !== fixed) {
-      if (night.t - fixed.fixedAt >= 8) return null;
-      offered = fixed;
-      entrance = null;
-      until = fixed.fixedAt + 8;
+    const request = b.coverRequest;
+    const reason = request ?? lastRepair(night.jobs);
+    if (!reason || !night.hideOpen) return null;
+    // After a failed grip, use the door we just named. After a repair,
+    // pick one door and stick to it even on a detour around a display.
+    if (offered !== reason) {
+      const at = request ? request.at : reason.fixedAt;
+      if (night.t - at >= 8) return null;
+      offered = reason;
+      entrance = request ? entrances[request.to] : null;
+      until = at + 8;
       cameraCheck = 'ready';
-      closest = Infinity;
-      for (const h of entrances) {
+      closest = entrance ? sim.dist(entrance.node, from) : Infinity;
+      if (!request) for (const h of entrances) {
         if (!night.hideOpen[h.i] || h.room !== here.id) continue;
         const d = sim.dist(h.node, from);
         if (d < closest) { closest = d; entrance = h; }
       }
     }
     if (!entrance) return null;
-    if (b.phase !== 'free' || jobByCode.get(fixed.code)?.room !== here.id || !night.hideOpen[entrance.i] ||
+    // The spray booth, trolley and coat rail point through one doorway.
+    // A guard who takes a different exit has made their own choice.
+    const onRoute = request ? here.id === entrances[request.from].room || here.id === entrance.room
+      : jobByCode.get(reason.code)?.room === here.id;
+    if (b.phase !== 'free' || !onRoute || !night.hideOpen[entrance.i] ||
         (night.t >= until && cameraCheck !== 'reading')) {
       entrance = null;
       return null;
@@ -675,6 +681,14 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     return { text: what + ' ahead' + DISPATCH_BREAK + action };
   }
   const latest = night.jobs.at(-1);
+  const fixed = night.jobs.filter(j => j.fixedAt >= 0);
+  const lastFix = lastRepair(fixed);
+  // A rejected grip can come before the first alarm. Otherwise let the
+  // repair count (or the dawn objective) show before the turn to cover.
+  if (!hidden && directions.cover && fixed.length === night.jobs.length &&
+      (b.coverRequest || (lastFix && night.t - lastFix.fixedAt >= 1.25))) {
+    return { text: 'Cover: ' + directions.cover.name + DISPATCH_BREAK + directions.cover.turn, cover: directions.cover.code };
+  }
   if (!latest) {
     if (hidden || night.t >= 8) return null;
     // Share the opening, not the timed action channel. The first real drag
@@ -684,13 +698,6 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     const actions = key === 'Tab' ? 'Tab for cameras and alarms' + DISPATCH_BREAK + 'P to pause'
       : key + ' for cameras, ' + (key === 'X' ? 'A' : 'X') + ' to pause';
     return { text: directions.here + DISPATCH_BREAK + actions };
-  }
-  const fixed = night.jobs.filter((j) => j.fixedAt >= 0);
-  const lastFix = lastRepair(fixed);
-  // Show the count (or the dawn objective) first. Interrupt the cue for
-  // another alarm, a hand prompt, the tablet or a nearby hunter.
-  if (!hidden && directions.cover && lastFix && fixed.length === night.jobs.length && night.t - lastFix.fixedAt >= 1.25) {
-    return { text: 'Cover: ' + directions.cover.name + DISPATCH_BREAK + directions.cover.turn, cover: directions.cover.code };
   }
   if (!hidden && lastFix && lastFix.fixedAt >= latest.brokeAt && night.t - lastFix.fixedAt < 4) {
     const count = fixed.length + ' of ' + cfg.jobs.count + ' fixed';

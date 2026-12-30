@@ -11,8 +11,14 @@
 // So this proves the switch, its order and that nothing else of the board changes. It proves no pixel.
 import fs from 'node:fs';
 import path from 'node:path';
+import { closedCover } from '../src/game/input.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const coverMap = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides;
+function refusal(code) {
+  const spot = coverMap.find(h => h.code === code);
+  return closedCover(spot, coverMap, coverMap.map(h => Number(h !== spot))).text;
+}
 const lines = [], out = { when: new Date().toISOString(), lines };
 const say = (ok, name, measured) => { lines.push({ check: name, pass: !!ok, measured }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${measured}`); };
 
@@ -350,7 +356,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   // The van offers a squeeze, not a door pull. Turn down to the sill
   // while crouching and check both the offer and the blocked version.
   for (const [about, message] of [['H2', 'Left grip: squeeze to hide (Under the delivery van)'],
-    ['H2 shut', 'Van boarded up. Try the loose crate past the jack']]) {
+    ['H2 shut', refusal('H2')]]) {
     const turn = Array.from({ length: 13 }, (_, i) => {
       const u = i / 12;
       return view([3.802, 1.7 - .63 * u, 6.451], (1 - u) * Math.PI / 2,
@@ -409,7 +415,7 @@ for (const shut of [false, true]) {
   const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === 'H13');
   const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...h, z: h.y }] });
   const about = shut ? 'H13 shut' : 'H13', at = shut ? null : h.code;
-  const text = shut ? 'Sheeted scaffold: boarded up' : 'Left grip: slide left to hide (Sheeted scaffold)';
+  const text = shut ? refusal('H13') : 'Left grip: slide left to hide (Sheeted scaffold)';
   const prompt = { lines: [{ text, size: .28 }] };
   const place = (x, yaw) => {
     w.frame({ head: [x, 1.62, 31.47], yaw, prompt, at, about, coverLine: true });
@@ -430,16 +436,16 @@ for (const shut of [false, true]) {
 // east wall. Check the outside corners through the turn, not just at rest.
 {
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, .05, 50));
-  for (const [about, text] of [['H20', 'Left grip: pull to hide (Confessional)'], ['H20 shut', 'Confessional: door locked'],
-    ['H3', 'Left grip: pull to hide (Wardrobe)'], ['H3 shut', 'Wardrobe: locked'],
-    ['H4', 'Right grip: slide right to hide (Among the sheeted figures)'], ['H4 shut', 'Among the sheeted figures: boarded off'],
-    ['H12', 'Left grip: slide left to hide (Campaign tent)'], ['H12 shut', 'Campaign tent: laced shut'],
-    ['H13', 'Left grip: slide left to hide (Sheeted scaffold)'], ['H13 shut', 'Sheeted scaffold: boarded up'],
-    ['H14', 'Left grip: pull to hide (The crate the bronze came in)'], ['H14 shut', 'The crate the bronze came in: lid screwed down'],
+  for (const [about, text] of [['H20', 'Left grip: pull to hide (Confessional)'], ['H20 shut', refusal('H20')],
+    ['H3', 'Left grip: pull to hide (Wardrobe)'], ['H3 shut', refusal('H3')],
+    ['H4', 'Right grip: slide right to hide (Among the sheeted figures)'], ['H4 shut', refusal('H4')],
+    ['H12', 'Left grip: slide left to hide (Campaign tent)'], ['H12 shut', refusal('H12')],
+    ['H13', 'Left grip: slide left to hide (Sheeted scaffold)'], ['H13 shut', refusal('H13')],
+    ['H14', 'Left grip: pull to hide (The crate the bronze came in)'], ['H14 shut', refusal('H14')],
     ['H16', 'Left grip: pull to hide (Inside the wolf diorama)'],
-    ['H18', 'Left grip: pull to hide (Gilded shrine in the tomb)'], ['H18 shut', 'Gilded shrine in the tomb: doors wired shut'],
-    ['H21', 'Left grip: slide right to hide (Cloakroom rail)'], ['H21 shut', 'Coat rail empty. Try the Security office locker'],
-    ['H1', 'Left grip: pull to hide (Crate with a loose side)'], ['H1 shut', 'Crate with a loose side: nailed shut']]) {
+    ['H18', 'Left grip: pull to hide (Gilded shrine in the tomb)'], ['H18 shut', refusal('H18')],
+    ['H21', 'Left grip: slide right to hide (Cloakroom rail)'], ['H21 shut', refusal('H21')],
+    ['H1', 'Left grip: pull to hide (Crate with a loose side)'], ['H1 shut', refusal('H1')]]) {
     const scaffold = about.startsWith('H13'), keeper = about === 'H16', east = scaffold || keeper || about.startsWith('H3');
     const shrine = about.startsWith('H18'), crate = about.split(' ')[0] === 'H1';
     const north = crate || shrine || about.startsWith('H4'), court = about.startsWith('H14');

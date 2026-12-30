@@ -5,7 +5,7 @@ import { onPotteryStand } from '../core/pottery-stands.js';
 import { brushDistance, touchesDock, touchesEasel, touchesStorage, ropeContact } from '../core/display-contact.js';
 import { onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { CART_TIP_STEPS } from './knock.js';
-import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, coverPrompt, fixWords } from './input.js';
+import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, closedCover, coverPrompt, fixWords } from './input.js';
 import { partSeconds } from './repair-guide.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
@@ -155,7 +155,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const s = {
     x: 0, z: 0, px: 0, pz: 0, yaw: Math.PI, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0, crouch: false,
     holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false,
-    held: null, offer: -1,
+    held: null, offer: -1, coverRequest: null,
     get loadMoving() { return flying.length > 0 || this.steps < cartSettles; },
   };
   let acc = null, useWas = false, hideFrom = null, hideT = 0, hideN = 0, flying = [];
@@ -164,7 +164,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   function start() {
     Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
       crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false, held: null, offer: -1,
-      beam: null, beamFrom: null, hand: null });      // R500: the last night's hand light and hand are not this night's; the first step's own pose sets them, as it always did
+      coverRequest: null, beam: null, beamFrom: null, hand: null });      // R500: the last night's hand light and hand are not this night's; the first step's own pose sets them, as it always did
     cartSettles = 0;
     for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = m.support?.(m.x, m.z) ?? 0; m.moved = false; m.broken = false; }
     acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; hideN = 0; flying = [];
@@ -175,10 +175,6 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   // R426: `about` is what the timed line is about, kept beside it as saidAbout: 'shut spot' for the reason a hiding spot is shut,
   // '' for every other line. The picture reads it (screens.js, leftOut); no rule does, and the line and its time are as they were.
   function say(text, about = '') { s.said = text; s.saidAbout = about; s.saidUntil = s.steps + 150; }
-  // H22 is available every night. Use identical words on approach and
-  // on an attempted entry so the screen can suppress a duplicate notice.
-  const shutLine = h => h.code === 'H21' ? 'Coat rail empty. Try the Security office locker'
-    : h.code === 'H2' ? 'Van boarded up. Try the loose crate past the jack' : `${h.name}: ${h.shut}`;
 
   // the thing in front of the hand: near enough, in view, and with a clear line to its point of the walking grid (what the rules ask for)
   let held = -1, keeping = false;              // the fault the use key holds (its index in jobs), or -1; keeping: the intent keeps a hold (see the top)
@@ -238,7 +234,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     }
     if (f?.kind === 'hide') {
       const h = f.o;
-      if (!f.open) return shutLine(h);
+      if (!f.open) return closedCover(h, hides, night.hideOpen).text;
       // The exit puts us on the entry marker. Keep the grip live, but give
       // directions the line back until the guard turns toward cover again.
       if (Math.hypot(h.ex - s.x, h.ez - s.z) < AT_MARKER) {
@@ -324,6 +320,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // in, getting into or getting out of a hiding spot: the rules keep the time, the body follows
     const was = s.phase;
     s.phase = P.entering > 0 ? 'entering' : P.exiting > 0 ? 'exiting' : P.hidden >= 0 ? 'hidden' : 'free';
+    if (s.coverRequest && (s.phase !== 'free' || night.jobs.some(j => j.fixedAt < 0))) s.coverRequest = null;
     if (s.phase !== 'free') {
       const h = hides[P.hidden >= 0 ? P.hidden : P.hideIdx]; s.hidden = h.i;
       if (s.phase !== was) { hideT = 0; hideN = 0; hideFrom = [s.x, s.z]; }
@@ -370,7 +367,15 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     held = i.use && f?.kind === 'job' && s.pace === 'still' ? f.i : -1;
     if (press && f) {
       if (f.kind === 'switch') acc.sw = f.i;
-      else if (f.kind === 'hide') { if (f.open) acc.hide = f.i; else say(shutLine(f.o) + '.', 'shut spot'); }
+      else if (f.kind === 'hide') {
+        if (f.open) acc.hide = f.i;
+        else {
+          const { text, to } = closedCover(f.o, hides, night.hideOpen);
+          say(text + '.', 'shut spot');
+          // Don't redirect a passing glance or interfere with a repair.
+          s.coverRequest = to < 0 || night.jobs.some(j => j.fixedAt < 0) ? null : { from: f.i, to, at: night.t };
+        }
+      }
       else if (f.kind === 'lure') acc.lures.push(f.i);
     }
     acc.fix = i.use && f?.kind === 'job' && s.pace === 'still' ? f.job : -1;

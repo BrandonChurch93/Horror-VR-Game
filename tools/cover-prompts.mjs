@@ -10,7 +10,8 @@ import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { BODY_DT } from '../src/core/time.js';
 import { makeDirections, dispatch, DISPATCH_BREAK, turnText } from '../src/game/directions.js';
-import { atEdgeOf, byHandOf, wordsOf, coverPrompt, WORDS } from '../src/game/input.js';
+import { atEdgeOf, byHandOf, wordsOf, closedCover, coverPrompt, WORDS } from '../src/game/input.js';
+import { sameNotice, leftOut } from '../src/game/screens.js';
 import { makeSource, makeInput } from '../src/xr/input.js';
 import { XR } from '../src/xr/numbers.js';
 
@@ -329,16 +330,16 @@ function turnAtExit(W, edge) {
   assert.equal(night.hideOpen[curtain.i], 0);
   assert(body.put(curtain.ex, curtain.ez, curtain.ex, curtain.ez - 1));
   body.step(blank, night);
-  assert.equal(body.state.prompt, curtain.name + ': ' + curtain.shut);
+  assert.equal(body.state.prompt, 'Curtain gone. Try the confessional');
   assert.equal(night.hideOpen[tent.i], 0);
   assert(body.put(tent.ex, tent.ez, tent.x, tent.z));
   body.step(blank, night);
-  assert.equal(body.state.prompt, 'Campaign tent: laced shut');
+  assert.equal(body.state.prompt, 'Tent laced shut. Try the sentry box past the knight');
   assert.equal(night.hideOpen[shrine.i], 1);
   assert.equal(wired.hideOpen[shrine.i], 0);
   assert(body.put(shrine.ex, shrine.ez, shrine.x, shrine.z));
   body.step(blank, wired);
-  assert.equal(body.state.prompt, 'Gilded shrine in the tomb: doors wired shut');
+  assert.equal(body.state.prompt, 'Shrine wired shut. Try the upright sarcophagus');
   assert.equal(night.hideOpen[rail.i], 0);
   assert.equal(hung.hideOpen[rail.i], 1);
   assert.equal(night.hideOpen[body.hides.find(h => h.code === 'H22').i], 1);
@@ -361,6 +362,70 @@ function turnAtExit(W, edge) {
   body.step(blank, night);
   assert.equal(body.state.prompt, coverPrompt(W, edge, van, false, false));
 }
+// Use actual nightly draws. Check that the *named* alternative and the
+// subsequent walking directions agree, including the three doorway routes.
+function checkDetours() {
+  const targets = {
+    H1: ['H2', 'delivery van'], H2: ['H1', 'loose crate'],
+    H3: ['H4', 'figures'], H4: ['H3', 'wardrobe'],
+    H5: ['H9', 'trolley'], H9: ['H5', 'Workshop spray booth'],
+    H11: ['H12', 'tent'], H12: ['H11', 'sentry box'],
+    H13: ['H14', 'crate'], H14: ['H13', 'scaffold'],
+    H17: ['H18', 'shrine'], H18: ['H17', 'sarcophagus'],
+    H19: ['H20', 'confessional'], H20: ['H19', 'curtained alcove'],
+    H21: ['H22', 'Security office locker'],
+  };
+  const seen = new Set(), directions = makeDirections(nav, sim, body);
+  const b = body.state;
+  for (const seed of [1, 2, 3, 12]) {
+    const n = sim.openNight(structuredClone(rules), null, seed, { tell: true, wish: false });
+    for (const h of body.hides.filter(h => !n.hideOpen[h.i])) {
+      const [code, name] = targets[h.code];
+      seen.add(h.code);
+      body.start();
+      body.words(WORDS.keys);
+      assert.equal(b.coverRequest, null);
+      assert(body.put(h.ex, h.ez, h.x, h.z), h.code);
+      body.step(blank, n);
+      assert.equal(b.focus?.o, h);
+      assert(b.prompt.includes(name), b.prompt);
+      assert.equal(directions(b, n).cover, undefined, 'redirected a passing glance');
+      body.step({ ...blank, use: true }, n);
+      assert.equal(b.phase, 'free');
+      assert.equal(body.human().hide, -1);
+      assert.equal(b.said, b.prompt + '.');
+      assert(sameNotice(b.said, b.prompt));
+      assert.deepEqual(leftOut({ ...b, headset: true, tablet: true }), { prompt: true, said: true });
+      const to = body.hides.find(q => q.code === code);
+      assert.equal(n.hideOpen[to.i], 1, code);
+      assert.deepEqual(b.coverRequest, { from: h.i, to: to.i, at: n.t });
+      const route = directions(b, n);
+      assert.equal(route.cover?.code, code, h.code);
+      assert(Number.isFinite(route.cover.bearing));
+      assert.equal(dispatch({ night: n, cfg: rules }, b, route, 'Tab'), null, 'duplicate while in reach');
+      const away = { ...b, prompt: '', focus: null, pace: 'sneak', steps: b.saidUntil };
+      assert.equal(dispatch({ night: n, cfg: rules }, away, route, 'Tab')?.cover, code);
+      assert.equal(directions({ ...away, tablet: true }, n).cover, undefined);
+      assert.equal(directions(away, n).cover.code, code);
+      assert.equal(directions({ ...away, x: to.ex, z: to.ez }, n).cover?.code, code);
+      assert.equal(directions(away, { ...n, t: n.t + 60 }).cover, undefined);
+      const shut = n.hideOpen.slice();
+      shut[to.i] = 0;
+      const fallback = { text: h.name + ': ' + h.shut, to: -1 };
+      assert.deepEqual(closedCover(h, body.hides, shut), fallback);
+      assert.deepEqual(closedCover(h, [h], n.hideOpen), fallback);
+      const alarm = { ...n, jobs: [{ ...body.jobs[0], fixedAt: -1, idx: 0, prog: 0 }] };
+      body.step(blank, alarm);
+      assert.equal(b.coverRequest, null);
+      body.step({ ...blank, use: true }, alarm);
+      assert.equal(b.coverRequest, null);
+      assert.equal(directions(b, alarm).code, alarm.jobs[0].code);
+    }
+  }
+  assert.deepEqual(seen, new Set(map.hides.filter(h => h.blocked).map(h => h.code)));
+  console.log('Closed cover:', seen.size, 'doors, open alternatives, tablet, expiry, fallback and alarm priority passed.');
+}
+checkDetours();
 turnAtExit(WORDS.keys, null);
 assert.equal(coverPrompt(WORDS.keys, null, rail, false, false), 'E: hide in here (Cloakroom rail)');
 assert.equal(coverPrompt(WORDS.keys, null, sentry, false, false), 'E: hide in here (Sentry box)');

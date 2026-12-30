@@ -7,7 +7,7 @@ import { loadWorld } from './world-node.mjs';
 import { createSim } from '../../src/sim/night.js';
 import { makeBody } from '../../src/game/body.js';
 import { openSession } from '../../src/game/session.js';
-import { blankIntent } from '../../src/game/input.js';
+import { blankIntent, closedCover } from '../../src/game/input.js';
 import { BODY_DT, BODY_HZ, BODY_PER_RULE, RULES_DT } from '../../src/core/time.js';
 
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -85,7 +85,9 @@ function check(h, route, seed, action, pace, offset) {
   for (let i = 0; i <= offset; i++) go();
   assert(!focused(), 'started in use range');
   until(focused, [0, 1]);
-  assert(s.focus.open === open && s.prompt.includes(h.name), 'first prompt');
+  assert.equal(s.focus.open, open);
+  if (open) assert(s.prompt.includes(h.name), 'first prompt');
+  else assert.equal(s.prompt, closedCover(h, body.hides, n.hideOpen).text);
   phases.add(s.steps % BODY_PER_RULE);
   go(blank, true);
   // The direction back out, in the player's axes, as a key or stick would give it.
@@ -107,7 +109,7 @@ function check(h, route, seed, action, pace, offset) {
     assert(cues.length === 1 && cues[0].spot === h.code && cues[0].noisy === (nav.hides[h.i].entry === 'noisy'), 'entry cue');
   } else {
     const message = s.said;
-    assert(message.includes(h.name) && message.includes(h.shut), 'missing refusal');
+    assert.equal(message, s.prompt + '.', 'missing refusal');
     for (let i = 0; i < 2 * BODY_PER_RULE; i++) go();
     assert(!enter && !cues.length && s.phase === 'free' && n.P.hidden < 0 && n.P.entering <= 0, 'entered a shut spot');
     until(() => !focused(), back);

@@ -269,6 +269,34 @@ export const atEdgeOf = (source) => {
   return edge;
 };
 
+// The red grip should tell a fleeing guard where to go, not just why it
+// won't move. Link the words to the same entrance used for the next turn.
+const OTHER_COVER = {
+  H1:  ['H2',  'Crate nailed shut. Hide under the delivery van'],
+  H2:  ['H1',  'Van boarded up. Try the loose crate past the jack'],
+  H3:  ['H4',  'Wardrobe locked. Try the figures by Workshop'],
+  H4:  ['H3',  'Figures boarded off. Try the wardrobe by the dock'],
+  H5:  ['H9',  'Booth shutter down. Try the corridor trolley'],
+  H9:  ['H5',  'Trolley boarded up. Try the Workshop spray booth'],
+  H11: ['H12', 'Sentry box locked. Try the tent past the knight'],
+  H12: ['H11', 'Tent laced shut. Try the sentry box past the knight'],
+  H13: ['H14', 'Scaffold boarded up. Try the crate by Security'],
+  H14: ['H13', 'Lid screwed down. Try the scaffold past the bucket'],
+  H17: ['H18', 'Sarcophagus sealed. Try the shrine in the tomb'],
+  H18: ['H17', 'Shrine wired shut. Try the upright sarcophagus'],
+  H19: ['H20', 'Curtain gone. Try the confessional'],
+  H20: ['H19', 'Confessional locked. Try the curtained alcove'],
+  H21: ['H22', 'Coat rail empty. Try the Security office locker'],
+};
+export function closedCover(h, hides, hideOpen) {
+  const other = OTHER_COVER[h.code];
+  if (other) {
+    const to = hides.findIndex(spot => spot.code === other[0]);
+    if (to >= 0 && hideOpen?.[to] === 1) return { text: other[1], to };
+  }
+  return { text: `${h.name}: ${h.shut}`, to: -1 };
+}
+
 // In VR the grip is already in use when carrying a distraction. Do not
 // ask the guard to let it go in order to try the handle again.
 export function coverPrompt(W, edge, h, inside, full) {

@@ -127,6 +127,8 @@ Keep to the right of the brass trolley to slip past the bottles. To draw the Lis
 
 Look for **HIDE** between two pairs of green arrows. A red **CLOSED** sign with crosses means you can't get in on this shift. You can read both signs with the flashlight off.
 
+If a spot is closed, face it to learn where else you can hide. Try the blocked handle (E on desktop), then step back. When no repair needs attention, a short **Cover** message gives you the turn to the open spot. The bare coat rail and missing curtain have no handle: use your free trigger instead. Watch for the green sign at the other end.
+
 After a repair, a short message can point to open cover in the same room if no other alarm needs attention. Check the cameras right away and the turn will be there when you lower the tablet, even if you've turned around. It stays up longer if you keep getting closer, even at a sneak. It points to a hiding place, not a safe path past the hunters.
 
 On desktop, face the entrance and press E at the prompt. In VR, use the ribbed handle, not the sign. Grip and pull a door toward you, slide a cloth in the direction of its arrow, or squeeze a bare bar. Let go once inside. When you're ready to leave, take the handle again and push the door away, slide the cloth or squeeze the bar.
