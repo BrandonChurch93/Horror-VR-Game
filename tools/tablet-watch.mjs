@@ -28,7 +28,9 @@ globalThis.document = { createElement(tag) {
   paper.push(ink);
   return { getContext: () => ink };
 } };
-const tablet = buildTablet({ map, rules, camera: new PerspectiveCamera(), renderer: {} });
+const camera = new PerspectiveCamera(rules.hand.fov, 16 / 9, 0.01, 80);
+const renderer = { xr: { isPresenting: false } };
+const tablet = buildTablet({ map, rules, camera, renderer });
 const panel = new Mesh(new PlaneGeometry(), new MeshBasicMaterial());
 new Group().add(panel);
 const desk = buildShiftDesk(panel, rules);
@@ -338,6 +340,53 @@ for (const [key, cam, trigger] of [['Tab',2,'F'], ['X',3,'Right trigger'], ['A',
     assert(strip.lines.includes('Tap (Restrooms)'));
   }
   night.F.nocam = false;
+  // A charge begins with the tablet already up. Check what the camera
+  // actually sees, including a window resize before the next body step.
+  const { group } = tablet, slab = group.children[0];
+  const { width, height, depth } = slab.geometry.parameters;
+  const read = (clearAim) => tablet.step({ on: true, cam: 2, session, route: target, clearAim, ...p });
+  const project = (x, y, z) => slab.localToWorld(new Vector3(x, y, z)).project(camera);
+  for (let i = 0; i < 20; i++) read(warning.statueChasing);
+  for (const aspect of [16 / 9, 4 / 3, 1, 390 / 844, 21 / 9]) {
+    camera.aspect = aspect; camera.updateProjectionMatrix();
+    const top = tablet.top();
+    const corners = [];
+    for (const x of [-width / 2, width / 2]) for (const y of [-height / 2, height / 2])
+      for (const z of [-depth / 2, depth / 2]) corners.push(project(x, y, z));
+    assert(corners.every(p => Math.abs(p.x) < 1 && Math.abs(p.y) < 1));
+    assert(corners.every(p => (aspect > 1 ? p.x : p.y) < -0.15));
+    assert(Math.abs(top - (1 - Math.max(...corners.map(p => p.y))) * 50) < 1e-6);
+    for (const tile of tablet.tiles()) assert.equal(tablet.tileAt(...tile.at), tile.cam);
+  }
+  // No residual shift or scaling on a hand, or on a normal reading.
+  renderer.xr.isPresenting = true;
+  group.updateMatrix();
+  assert.equal(group.position.x, 0);
+  assert(Math.abs(group.position.y + 0.02) < 1e-6);
+  assert.equal(group.scale.x, 1);
+  renderer.xr.isPresenting = false;
+  const holder = new Group();
+  holder.add(group);
+  group.updateMatrix();
+  assert.equal(group.position.x, 0);
+  assert.equal(group.scale.x, 1);
+  camera.add(group);
+  camera.aspect = 16 / 9; camera.updateProjectionMatrix();
+  // A second look while still backing up comes from the same side.
+  for (let i = 0; i < 20; i++) {
+    tablet.step({ on: false });
+    if (group.visible) assert(project(width / 2, 0, depth / 2).x < 0);
+  }
+  assert.equal(tablet.top(), null);
+  for (let i = 0; i < 20; i++) {
+    read(true);
+    assert(project(width / 2, 0, depth / 2).x < 0);
+  }
+  for (let i = 0; i < 20; i++) read(false);
+  group.updateMatrix();
+  assert.equal(group.position.x, 0);
+  assert.equal(group.scale.x, 1);
+  console.log('DESKTOP AIM PASS: tablet clear of the beam in landscape and portrait, all nine tiles, headset and return.');
 }
 assert.equal(listen([pulse]), 'F: beam on');
 const retry = makeTabletWarning();

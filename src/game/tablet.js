@@ -89,22 +89,16 @@ export function buildTablet({ map, rules, renderer, camera }) {
   const face = () => ({ slab: part(slab), picture: part(screen), strip: part(bar), tiles: row ? part(row) : null });
   [slab, screen, bar, blank, ...(row ? [row] : [])].forEach((m, k) => { m.material.depthFunc = THREE.AlwaysDepth; m.renderOrder = 1000 + (m === slab ? 0 : m === blank ? 2 : 1); });
   camera.add(group);
-  // R435 (lead mails 884 and 895 of Dec 17, 2026): on a flat page too narrow for it the whole tablet is drawn smaller, by one
-  // scale for all its parts, so that when it is held up no part of the slab is past an edge of the page. The scale is the
-  // largest, and never over 1, at which each of the slab's eight corners (its front face is the nearer) is inside the view
-  // with the tablet at rest in front of the eyes (LOW under their line, AWAY in front, not tilted), worked out from the view
-  // camera's projection as it stands (its two scales and its two offsets), with no margin. It is 1, and so every matrix is
-  // what it was, wherever the slab fits (a page of 1280 by 720, a capture frame), on anything but the view's camera (a
-  // headset holds the tablet on a hand: src/xr/hands.js) and while a headset presents. It is one number for the whole of
-  // the raise and the lowering: the tilt of the way up does not change it. Nothing is kept: it is worked out again wherever
-  // three.js composes the group's matrix (every picture, and every reader of the tablet's place), so a page that changes its
-  // size, a picture drawn before any body step, and the first picture after a headset is taken off all have it. No rule,
-  // lens, distance or part of the face is changed; tiles(), tileAt() and face() are in the group's own space as before.
+  // Fit the raised tablet as one piece. Recompute at composition time so a
+  // resize or a change of headset doesn't need to wait for a body step.
+  // The row and its touch targets always stay in the same local space.
   const LOW = 0.02, slabAt = (() => { const q = slab.geometry.parameters, out = [];
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) out.push([sx * q.width / 2, slab.position.y + sy * q.height / 2, slab.position.z + sz * q.depth / 2]);
     return out; })();
+  let up = 0, aside = 0;
+  function pose(x = 0, y = -LOW) { group.position.set(x, y - (1 - up) * 0.3, -AWAY); }
   function fit() {
-    let s = 1;
+    let s = 1, cx = 0, cy = -LOW;
     const e = camera.projectionMatrix.elements;
     // a plain perspective lens only (three.js: x' = e0 x + e8 z, y' = e5 y + e9 z, w' = -z); any other is left as it is
     if (group.parent === camera && !renderer.xr?.isPresenting && e[11] === -1 && !e[1] && !e[3] && !e[4] && !e[7] && !e[12] && !e[13] && !e[15]) {
@@ -116,7 +110,20 @@ export function buildTablet({ map, rules, renderer, camera }) {
         if (ax > 0 && bx > 0 && bx / ax < s) s = bx / ax;
         if (ay > 0 && by > 0 && by / ay < s) s = by / ay;
       }
+      if (aside && !e[8] && !e[9] && e[0] > 0 && e[5] > 0) {
+        // The mouse steers the beam. During a charge keep the sightline
+        // clear, even if the beam slips off the Statue. Take whichever
+        // leaves a bigger feed: the left 34% or the bottom 37% of the view.
+        const halfX = AWAY / e[0], halfY = AWAY / e[5];
+        const { width, height } = slab.geometry.parameters;
+        const left = 0.68 * halfX / width, low = 0.74 * halfY / height;
+        const size = Math.min(s, 1.88 * halfX / width, Math.max(left, low));
+        if (left >= low) cx = -aside * (width * size / 2 + Math.min(0.26 * halfX, 0.46 * halfY));
+        cy += aside * (height * size / 2 - 0.92 * halfY + LOW);
+        s += aside * (size - s);
+      }
     }
+    if (group.visible) pose(cx, cy);
     if (group.scale.x !== s || group.scale.y !== s || group.scale.z !== s) group.scale.setScalar(s);
   }
   const compose = group.updateMatrix; group.updateMatrix = function () { fit(); compose.call(this); };
@@ -299,16 +306,22 @@ export function buildTablet({ map, rules, renderer, camera }) {
     seen.set(i, answer); return answer;
   }
 
-  let up = 0, since = 1e9, due = false, shown = -1, pictures = 0, last = -1, lastAt = -1e9;
+  let since = 1e9, due = false, shown = -1, pictures = 0, last = -1, lastAt = -1e9;
   let said = null;                                         // the words on the tablet now, for tests and for a board in a headset (R52); null with the tablet down
   // what the camera's picture cost the last time it was drawn, how many have been drawn, and (for tests) how wide the lens it was
   // drawn through is, in degrees across the picture, read back from the lens itself (the map's cam_fov)
   const cost = { drawn: 0, calls: 0, triangles: 0, across: 0 };
   // One body step. on: the tablet is held up; cam: which camera; session: the night
-  function step({ on, cam, session, route = {}, key = 'Tab', warning = null, statueHold, escape, stageEnd }) {
+  function step({ on, cam, session, route = {}, key = 'Tab', warning = null, statueHold, escape, stageEnd, clearAim = false }) {
+    // Raise and lower on the same side. Slide only if a charge begins
+    // or ends while reading, never in response to the hunter's position.
+    if (on) {
+      const goal = clearAim ? 1 : 0;
+      aside = !up || Math.abs(goal - aside) < 0.01 ? goal : aside + (goal - aside) * 0.35;
+    }
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
     group.visible = up > 0;
-    group.position.set(0, -LOW - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
+    pose(); group.rotation.x = -(1 - up) * 0.9;
     if (!on) { since = 1e9; due = false; shown = -1; said = null; return; }
     drawTiles(cam);
     const night = session.night, c = map.cams[cam];
@@ -418,7 +431,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     }
     return (1 - hi) * 50;
   }
-  function reset() { up = 0; since = 1e9; due = false; shown = -1; last = -1; said = null; group.visible = false; }
+  function reset() { up = aside = 0; since = 1e9; due = false; shown = -1; last = -1; said = null; group.visible = false; }
   // For tests only: the camera's picture is drawn again with the next picture of the view, though no step has gone by. A held
   // night (holdAt, R199) takes no step, so nothing else would draw it again after a test leaves a creature out or sets a gain
   // (tools/feed.mjs). false with the tablet down. A player has no key for it.
