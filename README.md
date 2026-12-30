@@ -95,6 +95,8 @@ In cover, “Danger · Stay hidden” means a hunter is near. Watch through the 
 
 “Spotted” means a hunter has found your hiding place. Try to get out now. In VR, follow the grip instruction beside the opening. On desktop, press E, even with the tablet up. Switching off the light won't make the hunter forget.
 
+If the Lamplighter finds you, you can start your sprint during the push out. Tilt the left stick, click it once and keep it tilted. On desktop, hold Shift as you move. Run around a corner to break sight. The tablet keeps the repair list but drops the arrow during the escape.
+
 At “Listener! Left past the arch”, click the tilted left stick once or hold Shift on desktop. As soon as you sprint, follow the turn through the arch and left onto the red carpet. Look for **Red curtains** on the sign and tablet. Close the tablet before taking the grip.
 
 If the tablet says “Listener: center stick” instead, let the left stick spring back to centre, then tilt it halfway back. Just easing up won't cancel a sprint. On desktop, release Shift and hold Z + S when prompted. Sneak away from your last footstep.

@@ -381,6 +381,8 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // picks the lines. It is asked when the source is set: index.js gives the game the source again after a change of hands.
     words: 'headset',
     light: () => XR.hands.light,
+    get sprintHeld() { return wish.pace === 'run'; },
+    get stickCrouch() { return wish.crouch; },
     snapDegrees: () => XR.turn.mode === 'snap' ? XR.turn.snap : 0,
     // R333: every hiding spot the hand gets into and out of at its edge (way.js); the night's prompt names the hand and what it does
     atEdge: way ? (code) => way.atEdge(code) : undefined,

@@ -449,6 +449,7 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, 
 
   return {
     name: 'keyboard and mouse', get words() { return free ? 'keys, drag' : 'keys'; },
+    get sprintHeld() { return keys.has('ShiftLeft') || keys.has('ShiftRight'); },
     // No drag lesson on a page with mouse capture. Once learned, keep
     // its slot quiet, including on retry and when returning from VR.
     get dragHint() { return !free || had ? null : dragged ? '' : WORDS['keys, drag'].look; },

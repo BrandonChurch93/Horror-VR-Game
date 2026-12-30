@@ -134,7 +134,7 @@ export async function makeGame(o) {
     };
     listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser, backToBox, tabletKey);
     warning = null;
-    tabletWarning = makeTabletWarning(listen.escape, directions.toCover);
+    tabletWarning = makeTabletWarning(listen.escape, directions.toCover, () => filler);
     session.onStep((s, t, ses) => {
       const inDock = route.room === 'dock';
       warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting,
@@ -244,11 +244,12 @@ export async function makeGame(o) {
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
       creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
       const b = body.state;
-      const escape = listen.onFoot(b, tabletKey);
+      const escaping = tabletWarning.escaping;
+      const escape = escaping ? tabletWarning.onFoot(b, tabletKey) : listen.onFoot(b, tabletKey);
       if (escape !== undefined) warning = escape ?? { waiting: true };
       route = directions(b, session.night, filler.snapDegrees?.(), tabletWarning.statueChasing);
-      remind = reminder(b, session.night, route, warning?.resume);
-      signs.show(route);
+      remind = reminder(b, session.night, route, warning?.resume, escaping);
+      signs.show(escaping ? null : route);
       const key = tabletKey();
       tablet.step({ on: b.tablet, cam: b.cam, session, route, key, ...tabletWarning.panel(b, key, route),
         clearAim: tabletWarning.clearAim(b), stageEnd: filler.handStageEnd });

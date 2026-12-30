@@ -191,6 +191,76 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   }
   glow.hear([pulse], '');
   assert.equal(glow.read(raised, 'X'), null);
+
+  // A confirmed discovery and its pursuit must belong to the same
+  // stay. The lamp's music by itself isn't an order to start running.
+  const live = { ...pulse, hunted: true }, lamp = { what: 'sting', who: 'lamp' };
+  const outside = [music('lamp'), { ...live, hiding: false }];
+  const out = { what: 'out of hiding' }, entering = { what: 'in hiding' };
+  const controls = { sprintHeld: false, stickCrouch: false };
+  const guard = { phase: 'free', x: 0, z: 0, pace: 'still', holding: -1, tablet: true };
+  const getOut = { ...guard, phase: 'exiting' };
+  const warned = () => {
+    const w = makeTabletWarning(null, null, () => controls);
+    w.hear([music('lamp'), live, lamp], found);
+    w.hear([music('lamp'), live], found);
+    return w;
+  };
+  const chase = warned();
+  assert(chase.escaping);
+  assert.deepEqual(chase.panel(getOut, 'A'), { warning: 'Run: click tilted left stick', escape: { heading: 'The Lamplighter found you' } });
+  assert.equal(chase.read(getOut, 'Tab'), 'Hold Shift to run');
+  controls.sprintHeld = true;
+  assert.equal(chase.read(getOut, 'X'), 'Run around a corner');
+  chase.hear([...outside, out], '');
+  assert.equal(chase.read(guard, 'X'), 'Run around a corner');
+  assert.equal(chase.onFoot(guard, () => 'X'), null);
+  controls.sprintHeld = false;
+  assert.equal(chase.read(guard, 'X'), 'Run: click tilted left stick');
+  assert.equal(chase.read({ ...guard, crouch: true }, 'X'), 'Stand up to run');
+  controls.stickCrouch = true;
+  assert.equal(chase.read({ ...guard, crouch: true }, 'A'), 'Stand: click right stick');
+  assert.equal(chase.read({ ...guard, crouch: true }, 'Tab'), 'C: stand up to run');
+  chase.hear(outside, '');
+  for (const [key, control] of [['X','Right trigger'], ['A','Left trigger'], ['Tab','F']]) {
+    const running = { ...guard, torch: true, pace: 'run' };
+    const panel = chase.panel(running, key);
+    assert.equal(panel.warning, control + ': beam off');
+    assert.equal(panel.escape.bearing, undefined);
+    const feet = { ...running, tablet: false, torch: false };
+    const hint = chase.onFoot(feet, () => key);
+    assert.equal(hint.text, 'The Lamplighter found you' + DISPATCH_BREAK + 'Run around a corner');
+    const near = [{ awake: true, x: 0, z: 1.7 }];
+    assert(clearForNotice(feet, 0, near, hint));
+    assert(!clearForNotice(feet, Math.PI, near, hint));
+    assert.equal(pausedWarning({ hunterCue: true, said: hint.text }, hint).action, 'Run around a corner');
+    for (const hide of [{prompt: 'Grip'}, {holding: 2}, {loadMoving: true}])
+      assert.equal(chase.onFoot({ ...feet, ...hide }, () => key), null);
+  }
+  const reminder = makeRouteReminder();
+  const line = { code: 'J8', room: 'storage' };
+  const step = { ...guard, tablet: false, pace: 'run' };
+  assert(!reminder(step, night, line, false, chase.escaping));
+  chase.hear([], '');
+  assert(!chase.escaping && !chase.panel(guard, 'X').escape);
+  assert(reminder(step, night, line, false, chase.escaping));
+  for (const end of [[], [music('lamp'), pulse], [...outside, entering],
+    [...outside, { what: 'hunt ends', who: 'lamp' }], [live, music('lamp','listener')]]) {
+    const w = warned();
+    w.hear([...outside, out], '');
+    assert(w.escaping);
+    w.hear(end, '');
+    w.hear(outside, '');
+    assert(!w.escaping);
+  }
+  for (const [sounds, line] of [[[music('lamp'), live], found], [[live, lamp], wait],
+    [[live, { what: 'sting', who: 'statue' }], found]]) {
+    const w = makeTabletWarning();
+    w.hear(sounds, line);
+    if (line === found) assert.equal(w.read(getOut, 'A'), 'Leaving cover');
+    w.hear([...outside, out], '');
+    assert(!w.escaping);
+  }
 }
 for (const key of ['X', 'A', 'Tab']) {
   const alarm = () => dispatch(session, covered, route(), key)?.text;

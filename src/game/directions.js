@@ -569,6 +569,7 @@ export const coverWait = (sounds, found = false) => found ? SPOTTED.line : waitF
 const atArch = (arch, b) => arch && Math.abs(b.x - arch.x) <= arch.w / 2 &&
   b.z >= HALL_RUNNER.north && b.z < arch.y + 1.5 && Math.cos(b.yaw) > .5;
 const sprint = key => key === 'Tab' ? 'Hold Shift to run' : 'Run: click tilted left stick';
+const LAMP_ESCAPE = 'The Lamplighter found you';
 const atCurtains = b => b.focus?.kind === 'hide' && b.focus.open && b.focus.o?.code === 'H15';
 export const passingCarpetProp = b => (b.holding ?? -1) < 0 && (b.focus?.kind === 'switch' || b.offer >= 0);
 const atSwitch = b => (b.holding ?? -1) < 0 && b.focus?.kind === 'switch';
@@ -603,27 +604,46 @@ function carpetLeg(arch, b) {
 // The tablet echoes the guard's audio, not the camera's room or the
 // location of a hunter. A chase sting can precede the music. Remember
 // who made it only while the heartbeat agrees and the mix stays clear.
-export function makeTabletWarning(escapeLeg, toCover) {
-  let hunted = false, pursuit = null, cue = null, wait = '', heldRoom = null;
+export function makeTabletWarning(escapeLeg, toCover, controls = () => null) {
+  let hunted = false, pursuit = null, cue = null, wait = '', heldRoom = null, fleeing = false;
   function hear(sounds, coverCue) {
     const mix = warningMix(sounds, pursuit === 'statue');
     const { track, sting, mixed } = mix;
+    const spotted = wait === SPOTTED.line;
     // A racing heart tells us to clear the view even if two themes
     // overlap. It doesn't identify a hunter or enable a switch reach.
     hunted = mix.hunted;
     wait = coverCue ?? waitFromMix(mix);
-    if (!hunted || mixed || (track && track !== pursuit)) pursuit = null;
+    if (!hunted || mixed || (track && track !== pursuit) ||
+        sounds.some(s => s.what === 'hunt ends' && s.who === pursuit)) pursuit = null;
     if (sting || pursuit !== 'statue' || (heldRoom && sounds.some(s =>
       (s.what === 'fault starts' && s.job === 'J1') ||
       (s.room === heldRoom && ['light off', 'breaker pops', 'light put out'].includes(s.what))))) heldRoom = null;
     cue = null;
+    if (!mixed && sting && hunted) pursuit = sting;
+    // Discovery belongs to one stay in cover. Carry it across the exit
+    // only for the same clear Lamplighter hunt, not an ordinary patrol.
+    fleeing = pursuit === 'lamp' && !sounds.some(s => s.what === 'in hiding') &&
+      (sounds.some(s => s.what === 'out of hiding') ? spotted : fleeing && !sting);
     if (mixed) return;
-    if (sting && hunted) pursuit = sting;
     if (hunted && !pursuit && !sting) return;
     // True quiet can release the guard after a search. A confused or
     // overlapping mix above cannot: it deliberately leaves cue null.
     cue = sting ?? track ?? pursuit ?? 'quiet';
     if (cue === 'listener' && (sting || pursuit)) cue = 'heard';
+  }
+  function flee(b, key) {
+    if (b.crouch) return key === 'Tab' ? 'C: stand up to run'
+      : controls()?.stickCrouch ? 'Stand: click right stick' : 'Stand up to run';
+    // A click during the push can latch the sprint before the feet move.
+    if (b.pace !== 'run' && !controls()?.sprintHeld) return sprint(key);
+    return b.torch ? FLASHLIGHT[key] + ': beam off' : 'Run around a corner';
+  }
+  function onFoot(b, key) {
+    if (!fleeing || b.phase !== 'free' || b.tablet || b.prompt || b.holding >= 0 || b.loadMoving) return null;
+    const notice = controlCue(LAMP_ESCAPE, key, k => flee(b, k));
+    notice.flee = true;
+    return notice;
   }
   // The player can change lights, pace or input devices between sound
   // updates. Only the Lamplighter can see a lit tablet inside cover.
@@ -659,6 +679,10 @@ export function makeTabletWarning(escapeLeg, toCover) {
       return light ? { warning: light, escape: { heading: STAY_HIDDEN.action, coverAction: 'light' } }
         : { warning: wait, escape: { heading: STAY_HIDDEN.heading, coverAction: 'wait' } };
     }
+    if (b.phase === 'exiting' && wait === SPOTTED.line && pursuit !== 'lamp')
+      return { warning: 'Leaving cover', escape: { heading: SPOTTED.heading } };
+    if ((b.phase === 'exiting' && wait === SPOTTED.line) || (b.phase === 'free' && fleeing))
+      return { warning: flee(b, key), escape: { heading: LAMP_ESCAPE } };
     if (b.phase === 'free' && pursuit === 'statue') {
       // The rules confirm a stop, not the torch button, the room the
       // camera is in or the switch state. Only a charge gets this cue.
@@ -700,7 +724,8 @@ export function makeTabletWarning(escapeLeg, toCover) {
   }
   // The four-second lesson can expire while the beam holds a pursuit.
   // Music alone never starts a detour, even if the guard is in the Lobby.
-  return { hear, panel, read: (b, key, route) => panel(b, key, route).warning,
+  return { hear, panel, onFoot, read: (b, key, route) => panel(b, key, route).warning,
+    get escaping() { return fleeing || wait === SPOTTED.line; },
     clearAim: b => b.phase === 'free' && hunted,
     get statueChasing() { return pursuit === 'statue'; } };
 }
@@ -901,7 +926,7 @@ export function clearForNotice(b, look, hunters, advice, tabletShown = false) {
   // Only the running turn can come back early, never over an open feed.
   if (b.tablet || (tabletShown && !(carpet && b.pace === 'run'))) return false;
   if (carpet && (Math.cos(look) < -.5 || (b.x <= HALL_RUNNER.east && Math.sin(look) < -.5))) return false;
-  const allowBehind = carpet || advice?.light || advice?.cover === 'H11' || (advice?.holdStill && b.pace === 'still') ||
+  const allowBehind = carpet || advice?.flee || advice?.light || advice?.cover === 'H11' || (advice?.holdStill && b.pace === 'still') ||
     (advice?.route && b.pace === 'run');
   return !hunters.some(c => {
     if (!c.awake) return false;
@@ -935,8 +960,8 @@ function passingOnRoute(b) {
 export function makeRouteReminder() {
   let lastNight, room, code, reading, outside, until, closest, followUntil;
   let lastJob, waiting = false, alarmUntil = -1, walkingUntil = -1;
-  return (b, night, route, resume = false) => {
-    const free = b.phase === 'free' && !b.tablet;
+  return (b, night, route, resume = false, escaping = false) => {
+    const free = b.phase === 'free' && !b.tablet && !escaping;
     const latest = night.jobs.at(-1);
     // Only queue an alarm if a hand prompt was already using the line
     // when it rang. Revisiting a locker can't replay an earlier alert.
@@ -974,7 +999,7 @@ export function makeRouteReminder() {
     if (reset || code !== route.code) walkingUntil = -1;
     if (free && route.code && b.pace && b.pace !== 'still') walkingUntil = night.t + .75;
     lastNight = night; room = route.room; code = route.code;
-    reading = b.tablet || !!route.light; outside = b.phase === 'free';
+    reading = b.tablet || !!route.light; outside = b.phase === 'free' && !escaping;
     // Centring the stick to turn can land on a switch, prop or hide.
     // Keep one turn alongside its control for the end of the stride.
     if (night.t < walkingUntil && b.pace === 'still' && besideControl(b) &&
