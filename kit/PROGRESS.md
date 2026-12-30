@@ -1,4 +1,4 @@
-# Horror VR Game · Status 661 · Dec 30, 2026 MT
+# Horror VR Game · Status 662 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -13,12 +13,16 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`e45bbab`) prepares the [Statue’s close-up](../src/creatures/standins.js#L53) during full museum loading. On a managed Tesla T4, desktop and Quest 3 emulation each linked one new WebGL program during the first catch on `50ae5e5` and none on `e45bbab`. Both used the prepared program for the lunge and returned to the normal patrol program on retry. UNKNOWN: any change in frame time on a physical Quest.
+- MEASURED: the Statue caught the guard at 4:31 AM on desktop and 4:44 in emulated VR. The top of the head can leave the frame as the Statue rises. The mask and jaws were visible in both eyes during the dark flicker. Both scripted retries kept Night 1 (1912), hid three times, fixed the Workshop climate panel, Armour hall keypad and Restrooms tap, won at 6 AM and started Night 2 (1913). Pictures 2181–2184 are attached in the build chat.
+- MEASURED: [loading checks](../tools/statue-warmup.mjs) cover the office-only skip, interruption, graphics loss and retry. Full loading still took two draws on desktop and three in emulated VR. All 136 local payloads matched. The hosted desktop, restricted Quest-style frame and separate tab opened the updated build. At 375 px the tablet switched from Camera 1 to 9. The office clock stayed at 12:14 AM through a paused resize at volume 2 of 10.
+
+### Earlier playable checks
+
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`50ae5e5`) now explains [why the Statue caught you](../FLOWS.md#get-caught-and-retry). At 4:31 AM in the Lobby on desktop, the beam was on but didn't hold it. The report said to aim at its chest and hold S to back away. At 4:44 in Quest 3 emulation, both eyes showed that the flashlight was off and named the right trigger. Pictures 2177–2180 are attached in the build chat.
 - MEASURED: the [Statue simulation](../tools/statue-report.mjs) distinguished being seen getting in from being found later in a search. It also covered an interrupted entry, the locker and re-entry. The report now suggests breaking sight before hiding or trying a locker, not aiming a beam from cover. All 115 VR text checks and 21 browser checks passed.
 - MEASURED: on a managed Tesla T4, both scripted retries kept Night 1 (1912), used three hiding places and repaired the Workshop climate panel, Armour hall keypad and Restrooms tap. Desktop and Quest 3 emulation reached 6 AM and started Night 2 (1913) without the old advice. No physical headset was used.
 - MEASURED: all 136 local payloads matched the game commit. The hosted desktop, restricted Quest-style frame and separate tab served the same script without reported errors. Camera 1 switched to 9 at 375 px. Security stayed paused at 12:15 AM through a resize and resumed at volume 2 of 10. The separate tab opened without an opener or referrer. Muting it started neither clock.
-
-### Earlier playable checks
 
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`4c0c92d`) now tells you [what the Listener heard](../FLOWS.md#get-caught-and-retry). At 12:35 AM the desktop guard had already stopped. The report said “It heard you walking. Release Shift. Hold Z + S to sneak back.” At 12:36 in Quest 3 emulation, both eyes showed the same walking clue with “Center the left stick. Tilt halfway back to sneak.” Pictures 2173–2176 are attached in the build chat.
 - MEASURED: the [sound selection test](../tools/listener-report.mjs) distinguished a crash from simultaneous footsteps and kept thrown distractions, the radio and the bell out of the guard's report. It also covered sneaking, hiding, switches, fire doors, noisy repairs and both flashlight hands. All 107 headset text checks and 17 browser checks passed.
@@ -502,7 +506,7 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: prepare the [Statue’s first lunge](../src/creatures/standins.js#L53) during [loading](../src/core/loading.js#L69) rather than at the scare. MEASURED: the T4 recorded one new WebGL program during the first Statue catch on each path (`desktopTrace.new` and `xrTrace.new` in the 661 receipt). UNKNOWN: whether this caused a visible hitch. Identify the program, then check that both eyes still see the face at contact and the normal patrol returns on retry.
+Next: tell a hidden guard why the Lamplighter found them. MEASURED: the simulation distinguishes [light inside cover](../src/sim/night.js#L309) from [seeing the guard enter](../src/sim/night.js#L385), but the [report](../src/game/game.js#L178) only remembers lights at contact. Preserve the actual discovery on that entry so [retry advice](../src/game/screens.js#L33) still makes sense if the guard closed the tablet or switched off the beam before the catch.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
