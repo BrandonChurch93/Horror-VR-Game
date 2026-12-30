@@ -39,6 +39,10 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
   say('advice follows the cause of the loss and clears for a fresh game or a win',
     caught('statue').includes('freeze') && caught('lamp').includes('light') && caught('listener').includes('noise')
     && retryTip({ reason: 'dawn', win: false }).includes('repairs') && !retryTip() && !retryTip({ win: true }));
+  const loss = { reason: 'caught', caughtBy: 'listener', win: false };
+  say('Listener retry names the active controls, not those of the last attempt',
+    /Release Shift.*Z \+ S/.test(retryTip(loss, false)) && /left stick.*halfway back/.test(retryTip(loss, true))
+    && !retryTip(loss, true).includes('Shift') && !retryTip(loss, false).includes('stick'));
   // the change-over as the VR builder carried it (src/xr/fix.js of xr-37, `over`), written out here again
   const OTHER = { Left: 'Right', Right: 'Left', left: 'right', right: 'left' };
   const over = (t) => String(t).replace(/\b(Left|Right|left|right) (trigger|grip|finger|hand)/g, (m, h, w) => `${OTHER[h]} ${w}`).replace(/\bX: tablet/, 'A: tablet').replace(/\bY: settings/, 'B: settings').replace(/\bA: pause/, 'X: pause');

@@ -123,13 +123,19 @@ export async function makeGame(o) {
     const riser = body.hides.find(h => h.code === 'H10' && session.night.hideOpen[h.i]);
     const van = body.hides.find(h => h.code === 'H2');
     const dockCover = session.night.hideOpen[van.i] ? van : body.hides.find(h => h.code === 'H1' && session.night.hideOpen[h.i]);
-    const listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser);
+    const backToBox = b => {
+      // The guard knows this door from the inside. Don't recommend a
+      // different night's box, or a straight return through a display.
+      const last = body.hides[session.night.P.hideIdx];
+      return route.room === 'armour' && last?.code === 'H11' && body.walkable(b.x, b.z, last.ex, last.ez);
+    };
+    const listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser, backToBox);
     const listenOnTablet = makeTabletWarning();
     warning = tabletWarning = null;
     session.onStep((s, t, ses) => {
       const inLane = route.room === 'dock' && body.state.z >= van.piece.y1;
       warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting, inLane ? dockCover : null);
-      tabletWarning = listenOnTablet(s);
+      tabletWarning = listenOnTablet(s, renderer.xr.isPresenting, body.state.pace);
       for (const fn of soundListeners) fn(s, t, ses);
     });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);

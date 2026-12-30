@@ -113,10 +113,24 @@ assert.deepEqual(warned.jobs, b.jobs);
 assert.deepEqual(warned.directions.slice(1), b.directions.slice(1));
 assert.deepEqual(strip.lines.slice(5), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
 assert.equal(listen([music('listener'), pulse]), null);
-const flee = listen([sting('listener'), pulse]);
-assert.equal(flee, 'Listener: sneak away');
+const flee = listen([sting('listener'), pulse], false, 'walk');
+assert.equal(flee, 'Listener: hold Z + S');
 assert.equal(listen([pulse]), flee);
 assert.equal(listen([music('listener'), pulse]), flee);
+// A chase starts before the music. Re-read the controls and actual pace
+// as the guard releases the stick, backs up, or switches to keyboard.
+for (const [key, pace, line] of [
+  ['X', 'run', 'center stick'], ['A', 'walk', 'center stick'],
+  ['X', 'still', 'half tilt back'], ['X', 'sneak', 'keep sneaking'],
+  ['Tab', 'run', 'release Shift'], ['Tab', 'still', 'hold Z + S'],
+  ['Tab', 'sneak', 'keep sneaking'],
+]) {
+  const message = listen([music('listener'), pulse], key !== 'Tab', pace);
+  assert.equal(message, 'Listener: ' + line);
+  const change = check(key, 3, route, message);
+  assert.deepEqual(change.directions.slice(1), b.directions.slice(1));
+  assert.deepEqual(change.jobs, b.jobs);
+}
 assert.equal(listen([music('listener', 'lamp'), pulse]), null);
 assert.equal(listen([pulse]), null);
 assert.equal(listen([music('statue'), pulse, sting('lamp')]), null);

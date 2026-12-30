@@ -382,7 +382,39 @@ assert.equal(route().bearing, undefined);
     assert.equal(turn(pursuit, { ...along, z: 27 }, 69.5, vr), null);
     assert.equal(turn(pursuit, { ...along, prompt: 'Slide to hide', offer: -1 }, 70, vr), null);
     assert.equal(turn(pursuit, along, 70.25, vr), null);
-    assert.match(makeFirstWarning(arch)(chase, { ...approach, yaw: Math.PI }, 67, vr).text, /ease back|Z \+ S/);
+    const retreat = vr ? /heard you.*Center stick\. Half tilt back/ : /heard you.*Release Shift\. Hold Z \+ S/;
+    assert.match(makeFirstWarning(arch)(chase, { ...approach, yaw: Math.PI }, 67, vr).text, retreat);
+    // The tablet owns the warning row. Dropping it during a chase
+    // hands off only the time left, even if the music starts later.
+    const raised = { ...b, tablet: true, pace: 'run' };
+    const first = [hunted, { what: 'sting', who: 'listener' }];
+    const lower = makeFirstWarning();
+    assert.equal(lower(first, raised, 534, vr), null);
+    assert.equal(lower([hunted], raised, 534.25, vr), null);
+    assert.equal(lower(pursuit, raised, 534.5, vr), null);
+    assert.match(lower(pursuit, b, 535, vr).text, retreat);
+    assert.match(lower(pursuit, { ...b, pace: 'sneak' }, 535.25, vr).text, /Keep sneaking to cover/);
+    const box = floor.hides.find(h => h.code === 'H11');
+    const back = makeFirstWarning(null, null, null, p => floor.walkable(p.x, p.z, box.ex, box.ez));
+    const sneak = { ...b, x: 7.76, z: 16.725, pace: 'sneak' };
+    assert.equal(back(first, raised, 534, vr), null);
+    assert.match(back(pursuit, sneak, 535, vr).text, /Keep sneaking to cover/);
+    assert.match(back(pursuit, { ...sneak, x: 6.895, z: 16.225 }, 535.75, vr).text, /Sneak to the sentry box/);
+    assert.equal(lower(pursuit, raised, 537, vr), null);
+    assert.equal(lower(pursuit, b, 538, vr), null);
+    const withTree = makeFirstWarning(arch);
+    assert.equal(withTree(first, { ...approach, tablet: true }, 50, vr), null);
+    assert.match(withTree(pursuit, along, 51, vr).text, /hollow tree/);
+    for (const [sounds, block] of [
+      [[music('lamp', 'listener'), hunted], {}], [[music()], {}],
+      [pursuit, { phase: 'hidden' }], [pursuit, { prompt: 'Grip to hide' }],
+      [pursuit, { steps: 2, saidUntil: 4 }],
+    ]) {
+      const interrupted = makeFirstWarning();
+      assert.equal(interrupted(first, raised, 534, vr), null);
+      assert.equal(interrupted(sounds, { ...raised, ...block }, 534.25, vr), null);
+      assert.equal(interrupted(pursuit, b, 534.5, vr), null);
+    }
     const trolley = floor.hides.find(h => h.code === 'H9');
     const stack = { ...b, x: 25.8, z: 11.27, yaw: 0, pace: 'still' };
     const crash = [...chase, { what: 'knocked', thing: 'N13', kind: 'clatter' }];
@@ -442,7 +474,7 @@ assert.equal(route().bearing, undefined);
     assert.equal(fresh([music('listener', 'lamp')], b, 61, vr), null);
     assert.equal(fresh([...warning, hunted, { what: 'sting', who: 'statue' }], b, 62, vr), null);
     assert.match(fresh(warning, b, 65.75, vr).text, /Stop/);
-    assert.match(fresh(chase, b, 67.75, vr).text, vr ? /heard you.*ease back/ : /heard you.*Z \+ S/);
+    assert.match(fresh(chase, b, 67.75, vr).text, retreat);
     assert.doesNotMatch(fresh([...warning, hunted], b, 68, vr).text, /Stop/);
     assert.equal(fresh(warning, b, 81, vr), null);
     assert.equal(fresh([music()], b, 88, vr), null);

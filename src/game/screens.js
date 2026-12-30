@@ -6,13 +6,16 @@ import { WORDS, isKeys } from './input.js';
 const counterplay = {
   statue: 'Use your beam or a wall switch to freeze the Statue. Give it room as you pass.',
   lamp: 'The Lamplighter tracks light. Switch off your flashlight and put the tablet away.',
-  listener: 'The Listener follows noise. Throw something to draw it away, then sneak past.',
 };
 
 // Use the actual result, not the wording of the report. A new start or a
 // successful dawn must not repeat advice from an earlier loss.
-export function retryTip(report) {
+export function retryTip(report, headset = false) {
   if (!report || report.win) return '';
+  if (report.reason === 'caught' && report.caughtBy === 'listener') {
+    return headset ? 'The Listener follows noise. Center the left stick, then tilt halfway back to sneak.'
+      : 'The Listener follows noise. Release Shift and hold Z + S to sneak back.';
+  }
   if (report.reason === 'caught') return counterplay[report.caughtBy] ?? '';
   return 'Check the tablet for unfinished repairs. Follow the amber signs before dawn.';
 }
@@ -111,7 +114,8 @@ export function buildScreens(projectName, hideView, settings = null) {
   const goal = part('p', 'shift-goal', objective);
   const briefing = 'Check your tablet for alarms. Follow the amber signs to each repair. Run or hide when the exhibits wake.';
   const brief = part('p', 'shift-brief', briefing);
-  let tip = '';
+  const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
+  let tip = '', lastReport = null;
   const actions = part('div', 'shift-actions');
   const vrSlot = part('div', 'vr-slot');
   const tab = part('button', 'vr-tab', 'Open game in new tab'); tab.id = 'open-vr-tab';
@@ -214,6 +218,9 @@ export function buildScreens(projectName, hideView, settings = null) {
   const shortcut = () => !headsetWords && vr !== 'failed' && flat() && !helpOpen && !setOpen;
   const helpLines = () => setFor && headsetWords ? headsetWords.browserHelp : input.help;
   const setDraw = () => {
+    // The player can enter or leave VR on the report before retrying.
+    tip = retryTip(lastReport, !setFor);
+    set(brief, tip || (onRetry ? 'Retry with the same alarms or start a new night.' : briefing));
     controls.textContent = headsetWords ? 'VR controls' : 'Controls';
     setLine.textContent = headsetWords ? 'Desktop settings' : 'Settings';
     help.textContent = helpLines().join('\n');
@@ -317,7 +324,6 @@ export function buildScreens(projectName, hideView, settings = null) {
   });
   addEventListener('keyup', (e) => { down.delete(e.code); });
   addEventListener('blur', () => { down.clear(); });           // a key let go while the page was not listening is not held against the next press
-  const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   return {
     root, source, vrSlot, vrStatus, pauseShift, closePause,
     get paused() { return !!intermission || !!guide; },
@@ -330,13 +336,11 @@ export function buildScreens(projectName, hideView, settings = null) {
     // for tests and for whoever opens the list without a click: settingsOpen(true | false); answers whether it is open now
     settingsOpen(on) { if (settings && setFor && on !== undefined) { helpOpen = false; setOpen = !!on; setDraw(); } return !!settings && setFor && setOpen; },
     title(line, fn, report, again = null) {
-      onStart = fn; onRetry = again; setOpen = helpOpen = false; setDraw();
+      onStart = fn; onRetry = again; lastReport = report; setOpen = helpOpen = false; setDraw();
       title.dataset.report = again ? 'yes' : 'no';
       retry.style.display = again ? '' : 'none';
       set(play, again ? 'New night' : 'Play on desktop');
-      tip = retryTip(report);
       set(last, line ?? '');
-      set(brief, tip || (again ? 'Retry with the same alarms or start a new night.' : briefing));
       title.style.display = 'flex'; title.scrollTop = 0;
       show(prompt, ''); show(said, ''); notice = null;
       words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0;

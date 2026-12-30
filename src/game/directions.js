@@ -373,7 +373,7 @@ function warningMix(sounds) {
 // who made it only while the heartbeat agrees and the mix stays clear.
 export function makeTabletWarning() {
   let pursuit = null;
-  return sounds => {
+  return (sounds, headset, pace) => {
     const { track, sting, hunted, mixed } = warningMix(sounds);
     if (!hunted || mixed || (track && track !== pursuit)) pursuit = null;
     if (mixed) return null;
@@ -382,12 +382,19 @@ export function makeTabletWarning() {
     if (hunted && !pursuit && !sting) return null;
     if (who === 'statue') return 'Statue: use beam or switch';
     if (who === 'lamp') return 'Lamplighter: go dark';
-    if (who === 'listener') return sting || pursuit ? 'Listener: sneak away' : 'Listener: stop';
+    if (who === 'listener') {
+      if (!sting && !pursuit) return 'Listener: stop';
+      // A stick click latches the sprint until neutral. On a keyboard
+      // Shift still wins if the player just adds Z to a sprint.
+      if (pace === 'sneak') return 'Listener: keep sneaking';
+      if (headset) return pace === 'still' ? 'Listener: half tilt back' : 'Listener: center stick';
+      return pace === 'run' ? 'Listener: release Shift' : 'Listener: hold Z + S';
+    }
     return null;
   };
 }
 
-export function makeFirstWarning(arch, trolley, riser) {
+export function makeFirstWarning(arch, trolley, riser, backToBox) {
   const shown = new Set();
   let current = '', until = -1, waited = false, runner = false, escape = null;
   return (sounds, b, now, headset, dockCover = null) => {
@@ -398,7 +405,10 @@ export function makeFirstWarning(arch, trolley, riser) {
     // then the bottles. Give each its own prompt without cancelling the
     // four-second escape cue. Reaching the tree itself still ends it.
     const passing = runner && current === 'heard' && (b.focus?.kind === 'switch' || b.offer >= 0);
-    if (b.phase !== 'free' || b.tablet || (b.prompt && !passing) || b.steps < b.saidUntil ||
+    // A sting is one tick long. Keep its original four-second window
+    // while the tablet is up, but never play it again on a later lift.
+    const chase = sting === 'listener' || (current === 'heard' && hunted && !sting && (!track || track === 'listener'));
+    if (b.phase !== 'free' || (b.tablet && !chase) || (b.prompt && !passing) || b.steps < b.saidUntil ||
         mixed) {
       current = ''; waited = false;
       return null;
@@ -437,7 +447,7 @@ export function makeFirstWarning(arch, trolley, riser) {
         b.z >= HALL_RUNNER.north && b.z < arch.y + 1.5 && Math.cos(b.yaw) > 0.5;
       shown.add(who); current = who; until = now + 4;
     }
-    if (!current) return null;
+    if (!current || b.tablet) return null;
     if (current === 'listener' || current === 'heard') waited = b.pace === 'still';
     if (now >= until) return waited ? { waiting: true } : null;
     // After the bottle throw, backing up takes the guard straight
@@ -457,10 +467,13 @@ export function makeFirstWarning(arch, trolley, riser) {
         : ['The Listener heard you', 'Run left onto the red carpet'];
       return { text: advice.join(DISPATCH_BREAK), hunter: true, toTree: turned };
     }
-    const advice = current === 'heard'
-      ? ['The Listener heard you', headset ? 'Center stick, then ease back' : 'Sneak back: Z + S']
-      : FIRST_WARNING[current];
-    return { text: advice.join(DISPATCH_BREAK), hunter: true };
+    if (current !== 'heard') return { text: FIRST_WARNING[current].join(DISPATCH_BREAK), hunter: true };
+    // The player may already be sneaking when the tablet comes down.
+    // Don't tell them to stop again on the way back to cover.
+    const action = b.pace === 'sneak'
+      ? (backToBox?.(b) ? 'Sneak to the sentry box' : 'Keep sneaking to cover')
+      : (headset ? 'Center stick. Half tilt back' : 'Release Shift. Hold Z + S');
+    return { text: 'The Listener heard you' + DISPATCH_BREAK + action, hunter: true };
   };
 }
 

@@ -198,7 +198,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const head = new THREE.Vector3(38.992, 1.42, 36.4);
   const aim = new THREE.Vector3(39.65, 1.23, 36.2).sub(head);
   const yaw = Math.atan2(-aim.x, -aim.z), pitch = Math.atan2(aim.y, Math.hypot(aim.x, aim.z));
-  const lines = [{ text: 'The Listener heard you' }, { text: 'Center stick, then ease back' }];
+  const lines = [{ text: 'The Listener heard you' }, { text: 'Center stick. Half tilt back' }];
   w.frame({ prompt: { lines, raised: true }, head: head.toArray(), yaw, pitch, lens: promptLens(eyes, pitch, true, false) });
   const board = w.boards.small.mesh;
   const { width, height } = board.geometry.parameters;

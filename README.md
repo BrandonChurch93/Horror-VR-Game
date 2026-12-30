@@ -71,7 +71,9 @@ See [the twelve repairs](src/xr/HOW-TO-PLAY-IN-VR.md#the-controls) for each gest
 
 What protects you from one creature can give you away to another. The night report gives a tip for the creature that caught you.
 
-Listen for each creature's warning music. The first time you hear it on its own, a brief hint can appear. If the Listener is on patrol, stop and let it pass. If it has already heard you, sneak away from the sound you made. In VR, release the left stick to end a sprint, then ease it back halfway. On desktop, release Shift and hold Z and S. If you wait for the music to fade, the next door comes back into view. That isn't an all-clear.
+Listen for each creature's warning music. The first time you hear it on its own, a brief hint can appear. “Listener: stop” means it's on patrol. Stand still and let it pass. When the music fades, the directions come back. That isn't an all-clear.
+
+If the Listener hears your sprint, get away from the sound of your last footstep. The tablet tells you what to do next. In VR, let the left stick return to centre, then tilt it halfway back. Just easing up on the stick won't cancel a sprint. On desktop, release Shift and hold Z + S. Once you're sneaking, head for cover. Lower the tablet to take the grip.
 
 For an early distraction, turn left as you leave Security. Look for the [brass-handled coin tray](FLOWS.md#throw-the-lobby-coin-tray) on the donation stand. In VR, squeeze the handle with your free grip, swing and let go. On desktop, click to take the tray, aim and click again to throw. Throw away from the arch to the Great Hall. Wait for the Listener to follow the clatter, then sneak past. You can pick the tray up again.
 
@@ -150,6 +152,8 @@ Start on a fresh page with no seed override (1912). Choose **Enter VR**, leave t
 Leaving the sentry box as soon as you read the tap alarm? Walk into the Great Hall. If the Statue comes through the Lobby arch, lower the tablet and aim your flashlight at its chest. Keep it lit as you move to the green wall switch on the Great Hall side of the arch. Pull the trigger on your free hand. If the Statue is still moving, keep your beam on it: the switch only lights this room.
 
 Once the room lights hold it, switch off the flashlight, back up and give it a wide berth. Clear the drinks trolley before you sprint across the Lobby. The Lamplighter can put the lights out, so keep moving. Slow down at the Restrooms, shut off the tap and hide in the middle stall.
+
+If you sprint out instead and the Listener hears you, [sneak back to the sentry box](FLOWS.md#escape-the-listener-in-armour-hall). Pull it open again and wait inside for the music to fade. Watch the aisle when you step out. If the Statue is already in Armour hall, use the switch on this side of the Great Hall doorway, not the distant Lobby switch. Once the lights hold it, leave the tablet down and sneak through the Great Hall before running across the Lobby.
 
 On desktop, the same controls light up. Stand still and hold E for each repair instead of moving a virtual hand. Use E to enter and leave cover, Tab for the tablet and F for the flashlight.
 
