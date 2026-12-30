@@ -283,6 +283,7 @@
 - Start: wait behind the red curtains until the Workshop route returns. Slide out facing the aisle. Close the tablet and sneak toward the Service corridor. On desktop hold Z; in VR use half tilt.
 - Follow the turns through the Service corridor, into the Workshop and around the bench. After the alarm text fades, just the next turn should remain as you get closer. Stop or double back and it should fade. Check the tablet and put it away to see the full reminder again.
 - At the doorway, pause for a snap turn. Look for the turn alongside the light control, then just the control. Walk past the striped trolley for the Workshop direction. Stop, crouch or reach down for the grip to hide instead. If you squeezed early, release and squeeze again at the bar. Stop at the paint tins to pick them up. Desktop keeps its click offer even on the move.
+- If the Listener passes while you check the tablet in the Workshop, “Danger · Hold still” takes priority over the compass. Close the tablet and stay still. When the warning ends, look for the next turn to the climate panel.
 - At the panel: follow the last steps to Reset. Hold with the free index finger until “Reset done”, lift the finger, squeeze the indicated grip on the dial and turn counterclockwise. Keep the grip until green. On desktop stand still and hold E. Expect “1 of 3 fixed” and a clear camera feed.
 
 ## Dodge or throw the bottles
@@ -319,7 +320,7 @@
 
 ## Return to the Workshop after a second alarm
 - Start the [default night](#play-the-default-night) with the flashlight on the right and 30° snap turns. In the Workshop hold Reset until the dial lights up. Leave the dial alone. Turn left and sneak around the bench to the spray booth. Slide the bar to hide and let go.
-- Stay inside until the Armour hall motion sensor goes off. The alert should name the new fault and say “X: route to Workshop”. Press X. Both faults should be listed, with Route beside the climate alarm. In the haze the compass should say “Reset done · Turn dial counterclockwise”. On desktop, Tab should show “Stand still and hold E to finish”.
+- Stay inside until the Armour hall motion sensor goes off. The alert should name the new fault and say “X: route to Workshop”. Press X. Both faults should be listed, with Route beside the climate alarm. In the haze the compass should say “Reset done · Grip dial, turn counterclockwise”. On desktop, Tab should show “Stand still and hold E to finish”.
 - Close the tablet. Slide the inside grip left and follow the compass back around the bench. The approach should point to the dial, not Reset. Turn it counterclockwise and hold until green. Look for “1 of 3 fixed”, Armour hall and the turn to the Service corridor. Check that the selected camera comes back with only the motion sensor left.
 - Step away from the dial. The first door should stay the Service corridor, then Armour hall once you step through. If you finished the panel before hiding, the shorter route from the booth still goes through Storage.
 - Watch for the Statue on the crossing. After a catch, press X to retry the same night. Try clicking the left stick as you leave the panel to get through the corridor before it catches up. Follow the keypad, sentry box, tap and middle stall steps to dawn.

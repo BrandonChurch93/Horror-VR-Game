@@ -11,7 +11,7 @@
 // So this proves the switch, its order and that nothing else of the board changes. It proves no pixel.
 import fs from 'node:fs';
 import path from 'node:path';
-import { closedCover, WORDS } from '../src/game/input.js';
+import { closedCover, FIX_BY_HAND, WORDS } from '../src/game/input.js';
 import { nightReport, retryTip } from '../src/game/screens.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -122,6 +122,21 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   // The separate sarcophagus lid helper looks up metal, not a board.
   const draw = idx.slice(idx.indexOf('function frame(dt)'), idx.indexOf('function doors()'));
   say(draw.includes(call) && !draw.includes('getObjectByName') && !wj.includes('getObjectByName'), 'no board is looked up by its name', `getObjectByName in frame ${count(draw, 'getObjectByName')}, in words.js ${count(wj, 'getObjectByName')}`);
+}
+// With the mock's 11 px letters, 288 px leaves room for "Keep Reset
+// pressed (1.8" but not " s)". Check the rows the player actually sees.
+{
+  const { w } = make();
+  const board = w.boards.small;
+  const hold = WORDS.headset.byPart.J3[2];
+  board.canvas.width = 288;
+  for (const seconds of [1.75, 0.25]) {
+    const text = FIX_BY_HAND(hold, seconds);
+    printed.length = 0;
+    w.frame({ screen: null, prompt: { lines: [{ text, size: .28 }] }, head: [0, 1.62, 0], yaw: 0 });
+    say(board.fits && printed.length === 2 && printed[0] === hold && printed.join(' ') === text,
+      'Reset countdown stays with its unit at ' + seconds + ' s', printed.join(' / '));
+  }
 }
 // One catch, two ways to carry the flashlight. These are the individual
 // lines painted on the board, not just the unwrapped screen strings.

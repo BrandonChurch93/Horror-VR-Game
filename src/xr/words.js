@@ -27,7 +27,10 @@ function makeBoard(scene, { width, height, name, px = PX }) {
 // lines: [{ text, size (a share of the board's height), bold, dim }]
 function wrap(g, text, max) {
   const out = []; let line = '';
-  for (const word of String(text).split(/\s+/)) {
+  // Treat a repair timer as one word. At the panel there's often room
+  // for the number on the first line but not its unit or closing bracket.
+  const words = String(text).match(/\(\d+(?:\.\d+)? s\)|\S+/g) ?? [];
+  for (const word of words) {
     const tryLine = line ? line + ' ' + word : word;
     if (line && g.measureText(tryLine).width > max) { out.push(line); line = word; } else line = tryLine;
   }
