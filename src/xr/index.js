@@ -3,6 +3,7 @@ import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
 import { DISPATCH_BREAK, FAULT, shiftLog } from '../game/directions.js';
 import { wordsOf } from '../game/input.js';
+import { pauseAlarm, pausedRepair } from '../game/repair-guide.js';
 import { makeSession } from './session.js';
 import { makeInput, makeSource, titleControls } from './input.js';
 import { makeBody } from './body.js';
@@ -147,20 +148,19 @@ export function installXR(o) {
     const { clock, fixed, total, left } = shiftLog(G.session, live);
     const { night, route } = G.screen();
     const b = gb.state;
-    const active = G.session.night.jobs[G.session.night.P.fixing];
-    const alarm = active?.fixedAt < 0 ? active : left[0];
+    const alarm = pauseAlarm(G.session.night, b, left);
     const job = alarm && gb.jobs.find(j => j.code === alarm.code);
+    let handAction, keyAction;
     let objective = fixed === total ? 'Survive until 6 AM.' : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
     if (job) {
-      objective = (FAULT[job.code] ?? job.what) + ' in ' + G.session.roomName(job) + '.';
-      if (inHeadset && alarm.prog > 0) {
-        objective += ' ' + Math.max(0, alarm.secs - alarm.prog).toFixed(1) + ' s left in total.';
-      } else if (alarm === active && !mine) {
-        const seconds = Math.max(0, alarm.secs - alarm.prog).toFixed(1);
-        objective += ' Hold E again to continue (' + seconds + ' s left).';
-      }
+      // On VR exit both choices are live until the guard picks one.
+      const vr = mine ? wordsOf(source) : null;
+      const repair = pausedRepair(job, alarm, vr, source.handStageEnd, b.crouch);
+      objective = (FAULT[job.code] ?? job.what) + ' in ' + G.session.roomName(job) + '. ' + repair.time;
+      handAction = repair.vr;
+      if (!inHeadset) keyAction = repair.desktop;
     }
-    return { night, clock, fixed, total, objective, room: route?.here ?? G.session.roomName(G.state().player),
+    return { night, clock, fixed, total, objective, handAction, keyAction, room: route?.here ?? G.session.roomName(G.state().player),
       cover: b.phase === 'hidden' ? gb.hides[b.hidden]?.name : null };
   }
   function pauseShift() {
@@ -173,10 +173,11 @@ export function installXR(o) {
   let guideBoard = null;
   function updateGuide() {
     G.screens.vrGuide(shiftInfo(true), XR.turn);
-    const { night, room, cover, clock, fixed, total, objective, hint, turnHint, controls } = G.screens.guide;
+    const { night, room, cover, clock, fixed, total, objective, handAction, hint, turnHint, controls } = G.screens.guide;
     guideBoard = { key: 'pause', lines: [
       { role: 'name', text: 'Shift paused   ·   ' + clock },
       { role: 'goal', text: fixed + '/' + total + ' fixed   ·   ' + objective },
+      ...(handAction ? [{ role: 'repair', text: handAction }] : []),
       { role: 'start', text: hint, state: 'ready' },
       { role: 'turn', text: turnHint },
       { role: 'control', text: 'Night ' + night + ': ' + room + (cover ? '   ·   Hidden in ' + cover : '') },

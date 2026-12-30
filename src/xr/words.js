@@ -77,12 +77,13 @@ function drawTitle(board, lines) {
     scale = Math.min(scale, size / px);
     return size;
   }
-  const name = entry('name').text;
+  const repair = entry('repair');
+  const name = entry('name').text, heading = repair ? 48 : 58;
   fit(name, 52, width * .76, 700, 'Georgia, "Times New Roman", serif');
-  text(name, 58, ivory);
+  text(name, heading, ivory);
   const side = Math.floor((width - g.measureText(name).width) / 2 - 28);
   g.fillStyle = rule;
-  g.fillRect(margin, 56, side, 3); g.fillRect(W - margin - side, 56, side, 3);
+  g.fillRect(margin, heading - 2, side, 3); g.fillRect(W - margin - side, heading - 2, side, 3);
 
   // A cue always states the action; the color isn't needed to play.
   function cue(line, y, x = margin, room = width) {
@@ -131,27 +132,35 @@ function drawTitle(board, lines) {
     if (settings) { fit(settings.text, 32, width, 700); text(settings.text, H - 46, gold); }
   } else {
     const goal = entry('goal');
-    if (goal) { fit(goal.text, 35, width); text(goal.text, 115, ivory); }
+    if (goal) { fit(goal.text, 35, width); text(goal.text, repair ? 98 : 115, ivory); }
+    // Separate the current gesture from the whole-job total. Leave all
+    // seven control rows and the room visible while reading the guide.
+    if (repair) {
+      fit(repair.text, 36, width, 700);
+      text(repair.text, 141, gold);
+    }
+    const actionY = repair ? 207 : 181;
     const turn = entry('turn');
     if (turn) {
       // Fixed slots: switching the mode changes the words, not the layout.
       const resume = Math.round(width * .43), gap = 16;
-      cue(entry('start'), 181, margin, resume);
-      cue(turn, 181, margin + resume + gap, width - resume - gap);
-    } else cue(entry('start'), 181);
+      cue(entry('start'), actionY, margin, resume);
+      cue(turn, actionY, margin + resume + gap, width - resume - gap);
+    } else cue(entry('start'), actionY);
     // One column for the input and one for its action. Measure the
     // physical hand names again when the player swaps the flashlight.
     const rows = controls.map(l => {
       const i = l.text.indexOf(': ');
       return i < 0 ? ['', l.text] : [l.text.slice(0, i + 1), l.text.slice(i + 2)];
     });
-    const stride = (H - 250) / Math.max(1, rows.length);
+    const top = actionY + 41;
+    const stride = (H - top - 28) / Math.max(1, rows.length);
     const px = Math.min(32, Math.floor(stride * .83));
     font(px, 700);
     const split = margin + Math.ceil(Math.max(0, ...rows.map(([key]) => g.measureText(key).width))) + 28;
     const valueSize = Math.min(px, ...rows.map(([, value]) => fit(value, px, W - margin - split)));
     for (const [i, [key, value]] of rows.entries()) {
-      const y = 222 + stride * (i + .5);
+      const y = top + stride * (i + .5);
       font(px, 700); text(key, y, gold, margin, 'left');
       font(valueSize); text(value, y, ivory, split, 'left');
     }

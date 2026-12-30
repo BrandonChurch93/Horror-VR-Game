@@ -1,46 +1,6 @@
 import * as THREE from 'three';
 import { FAULT, arrowAngle, turnText, shiftLog } from './directions.js';
-
-// Even if the recorder or climate alarm came second, the guide can
-// describe any of the twelve repairs. These are the playable gestures,
-// not the early map descriptions (for example, the valve takes one hand).
-const HAND_ACTION = {
-  J1: 'Grip the lever and lift it all the way',
-  J2: 'Lift the handset and hold it out',
-  J3: 'Hold Reset, turn dial counterclockwise',
-  J4: 'Grip the rim and turn clockwise',
-  J5: 'Hold the lower hoist button',
-  J6: 'Hold each key: 1, 5, 9, Enter',
-  J7: 'Shut case, turn key counterclockwise',
-  J8: 'Shut pane, turn latch counterclockwise',
-  J9: 'Open hatch, pull plug straight out',
-  J10: 'Hold Silence, then hold Reset',
-  J11: 'Hold Restart until green',
-  J12: 'Crouch, turn tap clockwise and hold',
-};
-
-const LAST_ACTION = {
-  J3: 'Reset done · Turn dial counterclockwise',
-  J7: 'Turn the key counterclockwise',
-  J8: 'Turn the latch counterclockwise',
-  J9: 'Pull the plug straight out',
-  J10: 'Hold Reset until green',
-};
-function repairAction(job, key, work, stageEnd) {
-  const done = work.prog / (work.secs ?? job.secs);
-  if (key === 'Tab') return done > 0 ? 'Stand still and hold E to finish' : 'Stand still and hold E to repair';
-  if (done > 0) {
-    if (job.code === 'J6') {
-      const keys = ['1', '5', '9', 'Enter'].slice(Math.floor(done * 4));
-      if (keys.length === 1) return 'Hold Enter until green';
-      return 'Hold each key: ' + keys.join(', ');
-    }
-    // The hand's timer knows the actual split between stages. In
-    // particular, Reset takes more than half the climate repair.
-    if (LAST_ACTION[job.code] && stageEnd?.(job.code, done) === 1) return LAST_ACTION[job.code];
-  }
-  return HAND_ACTION[job.code] ?? job.fix;
-}
+import { repairGuide } from './repair-guide.js';
 
 // The failed camera is not a map of the room on that camera. Give the
 // guard a bearing to the first outstanding job, even if a later job
@@ -48,11 +8,12 @@ function repairAction(job, key, work, stageEnd) {
 export function outageGuide(route, job, room, key, work = job, stageEnd) {
   if (!job || route.code !== job.code || !route.next || !Number.isFinite(route.bearing)) return null;
   const turn = turnText(route.turn);
+  const repair = repairGuide(job, work, stageEnd);
   return {
     angle: arrowAngle(route.bearing),
     caption: route.door ? 'Next door  ·  ' + turn : turn,
     next: route.next, goal: (FAULT[job.code] ?? job.what) + ' in ' + room,
-    action: repairAction(job, key, work, stageEnd),
+    action: key === 'Tab' ? repair.desktop : repair.tablet,
     lower: key + ': Lower',
   };
 }

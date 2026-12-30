@@ -6,6 +6,7 @@ import { brushDistance, touchesDock, touchesEasel, touchesStorage, ropeContact }
 import { onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { CART_TIP_STEPS } from './knock.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, coverPrompt, fixWords } from './input.js';
+import { partSeconds } from './repair-guide.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
 // and four times a second tells the rules what it did (human(), the argument of the night's tick).
@@ -228,9 +229,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
         const cue = W.approach?.[code]?.[byHand.approach?.(code, part)];
         if (cue) return cue;
         const end = byHand.stageEnd?.(code, done);
-        // Subtract the time for later parts. Keep the whole-job clock
-        // for a single hold or a source that doesn't report an endpoint.
-        const left = end > done && end < 1 ? f.left - (1 - end) * secs : f.left;
+        const left = partSeconds(f.left, secs, end);
         return FIX_BY_HAND(byPartWords(W, code, part) ?? byHandWords(W, code, fix, done), left);
       }
       // while a kept hold is on, the words say what keeps it: the key down and the feet still; the view is free (W.keep, input.js)

@@ -149,6 +149,19 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   look(27, 2);
   say(changed.equals(anchor) && w.boards.big.tex.version === version + 1 && w.state.screenLines.includes(screen.lines[2].text),
     'changing turn redraws the guide once without moving it', w.boards.big.tex.version - version);
+  const { wordsOf } = await import('../src/game/input.js');
+  const { pausedRepair } = await import('../src/game/repair-guide.js');
+  const words = wordsOf({ words: 'headset', light: 'left' });
+  const guide = words.guide({ mode: 'snap', smooth: 90, snap: 30 });
+  const repair = pausedRepair({ code: 'J3', secs: 5 }, { prog: 3 }, words, () => 1, false);
+  screen.lines = [screen.lines[0],
+    { role: 'goal', text: '0/3 fixed   ·   Climate alarm in Workshop. ' + repair.time },
+    { role: 'repair', text: repair.vr },
+    { role: 'start', text: guide.hint, state: 'ready' }, { role: 'turn', text: guide.turnHint },
+    ...['Night 1: Workshop   ·   Hidden in Spray booth', ...guide.controls].map(text => ({role:'control', text}))];
+  look(27, 2);
+  say(w.state.screenLines[2] === 'Right grip: Turn the dial counterclockwise' && w.state.screenLines.length === 13 &&
+    w.boards.big.fits, 'an interrupted repair fits with both buttons, place and all seven controls', w.state.screenLines[2]);
   for (const [down, left] of [[29, 9], [40, 14], [68, 35], [0, 65], [-43, 65], [29, 0]]) look(down, left);
   say(m.visible && worst < 1, 'both eyes see the complete guide at Reset, looking up and turning back', worst);
   w.hide();

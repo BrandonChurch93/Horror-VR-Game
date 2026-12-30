@@ -99,6 +99,14 @@
   gap: .22em;
 }
 #shift-pause .sub-name { font-size: max(13px, .17em); }
+#shift-pause .shift-brief { max-width: 48ch; text-wrap: pretty; }
+#shift-pause .pause-action {
+  display: block;
+  margin-top: .35em;
+  color: var(--brass);
+  font-weight: 500;
+}
+#shift-pause .pause-action strong { color: var(--ivory); }
 .main-name {
   margin-left: -.035em;
   letter-spacing: -.035em;

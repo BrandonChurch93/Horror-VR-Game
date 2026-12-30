@@ -61,6 +61,7 @@
 // start: the title's line; help: the lines under it; tune: the tuning panel's title, which names the key that shows it (R46;
 // left out, the title is the one word "Tuning").
 import { BODY_HZ } from '../core/time.js';
+import { KEYPAD } from './repair-guide.js';
 
 export const WORDS = {
   keys: {
@@ -104,7 +105,7 @@ function headsetWords(uses, light, tablet, board) {
       second === 'plug' ? 'Pull the plug straight out' : `Turn the ${second} counterclockwise`] : []),
   ];
   return {
-    use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, start: 'Pull a trigger to start the night',
+    use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, finger: `${uses} index finger`, start: 'Pull a trigger to start the night',
     swing: 'Swing and release grip',
     retry: `${tablet}: retry this night`, next: 'Either trigger: new night', settings: `${board}: settings`,
     guide({ mode, smooth, snap }) {
@@ -146,7 +147,7 @@ function headsetWords(uses, light, tablet, board) {
       J9: [null, 'Take the plug and pull it straight out'],
       J5: `Hold lower button with your ${hand} index finger`,
       J11: `Hold Restart with your ${hand} index finger`,
-      J6: ['1', '5', '9', 'Enter'].map(key => `Hold ${key} with your ${hand} index finger`) },
+      J6: KEYPAD.map(key => `Hold ${key} with your ${hand} index finger`) },
     byPart: { J10: ['Silence', 'Reset'].map(key => `Hold ${key} with your ${hand} index finger`),
       J1: grip('lever', 'Lift the lever all the way up'),
       J2: grip('handset', 'Lift up and away from the wall'),
