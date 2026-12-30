@@ -335,6 +335,29 @@ const FIRST_WARNING = {
 // The tablet button is on the hand opposite the flashlight.
 const FLASHLIGHT = { X: 'Right trigger', A: 'Left trigger', Tab: 'F' };
 
+// The same sound can call for a different button on desktop. A handoff
+// needs both readings, without replaying the sound or starting a new hint.
+function controlCue(heading, key, action) {
+  return {
+    hunter: true,
+    get text() { return heading + DISPATCH_BREAK + action(key()); },
+    get desktopAction() { return action('Tab'); },
+  };
+}
+
+// Start with what actually made it into the last picture. Never promote
+// a suppressed notice or a remembered sound to a new warning on pause.
+export function pausedWarning(view, warning, tabletWarning, body) {
+  if (view.tablet) {
+    const action = view.tabletWords?.warning;
+    return action ? { objective: '', action, desktop: tabletWarning.read(body, 'Tab') ?? action } : null;
+  }
+  if (!view.hunterCue || !view.said) return null;
+  const [heading, move] = view.said.split(DISPATCH_BREAK);
+  const action = move ?? heading;
+  return { objective: move ? heading : '', action, desktop: warning?.desktopAction ?? action };
+}
+
 // At the dead end a sprint west can take you straight into the Listener.
 // Step away from the north wall instead. Describe this in the direction
 // the player is looking, not where they were facing at the clang.
@@ -346,23 +369,24 @@ function clearSpill(b, noise) {
   return { text: lines.join(DISPATCH_BREAK), hunter: true };
 }
 
-function toRiser(b, h, headset) {
+function toRiser(b, h, key) {
   if (b.x < h.ex - .8 || Math.abs(b.z - h.ez) > 1.4) return null;
   const dx = h.ex - b.x, dz = (Math.abs(dx) < 1 ? h.z : h.ez) - b.z;
   const cos = Math.cos(b.yaw), sin = Math.sin(b.yaw);
   const turn = turnText(turnFor(Math.atan2(dx*cos - dz*sin, -dx*sin - dz*cos)));
-  const lines = turn === 'Straight ahead' ? ['Riser cupboard ahead', headset ? 'Half tilt to sneak' : 'Hold Z to sneak']
-    : [turn, 'Sneak to the Riser cupboard'];
-  return { text: lines.join(DISPATCH_BREAK), hunter: true };
+  if (turn === 'Straight ahead') return controlCue('Riser cupboard ahead', key,
+    k => k === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak');
+  return { text: turn + DISPATCH_BREAK + 'Sneak to the Riser cupboard', hunter: true };
 }
 
-function toTrolley(b, cover, headset) {
+function toTrolley(b, cover, key) {
   const remaining = cover.ex - b.x;
   if (remaining < 0 || Math.abs(b.z - cover.ez) > 1.4) return null;
   const forward = -Math.sin(b.yaw);
   let lines;
   if (remaining <= 3) {
-    lines = ['Sneak up to the trolley', headset ? 'Center stick, then half tilt' : 'Release Shift and hold Z'];
+    return controlCue('Sneak up to the trolley', key,
+      k => k === 'Tab' ? 'Release Shift and hold Z' : 'Center stick, then half tilt');
   } else if (forward > .7) {
     lines = ['Run to the striped trolley', 'Sneak the last few steps'];
   } else {
@@ -425,6 +449,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   let current = '', until = -1, waited = false, runner = false, escape = null;
   return (sounds, b, now, headset, dockCover = null) => {
     const { track, sting, hunted, mixed } = warningMix(sounds);
+    const key = tabletKey ?? (() => headset ? 'X' : 'Tab');
     // Don't give contradictory advice when the music overlaps, interrupt
     // the player's hands, or tell a hiding guard to go back outside.
     // The arch's light switch comes into reach briefly during the turn,
@@ -447,7 +472,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
         current = 'riser'; until = now + 10;
       }
       if (current === 'riser' && now < until) {
-        const hint = toRiser(b, riser, headset);
+        const hint = toRiser(b, riser, key);
         if (hint) return hint;
       }
       current = ''; waited = false;
@@ -485,7 +510,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
       return { text: 'The Listener heard you' + DISPATCH_BREAK + turn, hunter: true };
     }
     if (escape?.thing === 'N14') return clearSpill(b, escape);
-    if (escape) return toTrolley(b, escape, headset);
+    if (escape) return toTrolley(b, escape, key);
     if (runner) {
       if (b.prompt || b.z < HALL_RUNNER.north || b.z > arch.y + 1.5 || b.x > arch.x + arch.w / 2 || Math.cos(b.yaw) < -0.5) return null;
       const turned = b.x <= HALL_RUNNER.east || Math.sin(b.yaw) > 0.8;
@@ -493,26 +518,15 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
         : ['The Listener heard you', 'Run left onto the red carpet'];
       return { text: advice.join(DISPATCH_BREAK), hunter: true, toTree: turned };
     }
-    if (current === 'lamp') return {
-      hunter: true,
-      get text() {
-        const key = tabletKey?.() ?? (headset ? 'X' : 'Tab');
-        const action = b.torch ? FLASHLIGHT[key] + ': beam off' : 'Tablet down. Flashlight off.';
-        return 'The Lamplighter tracks light' + DISPATCH_BREAK + action;
-      },
-    };
+    if (current === 'lamp') return controlCue('The Lamplighter tracks light', key,
+      k => b.torch ? FLASHLIGHT[k] + ': beam off' : 'Tablet down. Flashlight off.');
     if (current !== 'heard') return { text: FIRST_WARNING[current].join(DISPATCH_BREAK), hunter: true };
     // The sound sets the deadline. Read the live body when the hint is
     // drawn: the guard can slow down or clear a display between sounds.
-    return {
-      hunter: true,
-      get text() {
-        const action = b.pace === 'sneak'
-          ? (backToBox?.(b) ? 'Sneak to the sentry box' : 'Keep sneaking to cover')
-          : (headset ? 'Center stick. Half tilt back' : 'Release Shift. Hold Z + S');
-        return 'The Listener heard you' + DISPATCH_BREAK + action;
-      },
-    };
+    return controlCue('The Listener heard you', key, k => {
+      if (b.pace === 'sneak') return backToBox?.(b) ? 'Sneak to the sentry box' : 'Keep sneaking to cover';
+      return k === 'Tab' ? 'Release Shift. Hold Z + S' : 'Center stick. Half tilt back';
+    });
   };
 }
 

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry } from 'three';
 import { buildTablet } from '../src/game/tablet.js';
 import { buildShiftDesk } from '../src/game/shift-desk.js';
-import { makeTabletWarning } from '../src/game/directions.js';
+import { makeTabletWarning, pausedWarning } from '../src/game/directions.js';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const map = read('data/map.json'), rules = read('config/rules.json');
@@ -108,6 +108,8 @@ night.jobs[0].prog = 0;
 // music, sting and heartbeat, even with three faults and no picture.
 const guard = { phase: 'free', tablet: true, torch: false, pace: 'walk' };
 const warning = makeTabletWarning();
+const pauseTablet = (tabletWords, body, sounds = warning) =>
+  pausedWarning({ tablet: true, tabletWords }, null, sounds, body);
 function listen(sounds) {
   warning.hear(sounds);
   return warning.read(guard, 'Tab');
@@ -119,6 +121,8 @@ assert.equal(listen([{what:'creature', who:'statue', mode:'chase'}]), null);
 const stop = listen([music('listener')]);
 assert.equal(stop, 'Listener: stop');
 const warned = check('A', 2, route, stop);
+assert.deepEqual(pauseTablet(warned, guard), { objective: '', action: stop, desktop: stop });
+assert.equal(pauseTablet(b, guard), null); // the warning never reached this picture
 assert.deepEqual(warned.guide, b.guide);
 assert.deepEqual(warned.jobs, b.jobs);
 assert.deepEqual(warned.directions.slice(1), b.directions.slice(1));
@@ -139,6 +143,9 @@ for (const [key, pace, line] of [
   const message = warning.read({ ...guard, pace }, key);
   assert.equal(message, 'Listener: ' + line);
   const change = check(key, 3, route, message);
+  const desktop = pace === 'run' ? 'release Shift' : pace === 'sneak' ? 'keep sneaking' : 'hold Z + S';
+  assert.deepEqual(pauseTablet(change, { ...guard, pace }),
+    { objective: '', action: message, desktop: 'Listener: ' + desktop });
   assert.deepEqual(change.directions.slice(1), b.directions.slice(1));
   assert.deepEqual(change.jobs, b.jobs);
 }
@@ -156,10 +163,12 @@ for (const [key, beam] of [['Tab', 'F'], ['X', 'Right trigger'], ['A', 'Left tri
     const both = warning.read(player, key);
     assert.equal(both, beam + ': beam off · ' + key + ': lower');
     const first = check(key, 1, route, both);
+    assert.deepEqual(pauseTablet(first, player), { objective: '', action: both, desktop: 'F: beam off · Tab: lower' });
     player.torch = false;
     const glow = warning.read(player, key);
     assert.equal(glow, 'Tablet glow · ' + key + ' to lower');
     const second = check(key, 9, route, glow);
+    assert.deepEqual(pauseTablet(second, player), { objective: '', action: glow, desktop: 'Tablet glow · Tab to lower' });
     assert.deepEqual(first.guide, second.guide);
     assert.deepEqual(second.jobs, b.jobs);
     assert.deepEqual(second.directions.slice(1), b.directions.slice(1));
@@ -202,6 +211,7 @@ for (const [key, cam] of [['Tab',2], ['X',3], ['A',9]]) {
   const advice = listen([music('statue'), pulse, sting('statue')]);
   assert.equal(advice, bronze);
   const changed = check(key, cam, way, advice);
+  assert.deepEqual(pauseTablet(changed, guard), { objective: '', action: bronze, desktop: bronze });
   assert.equal(changed.camera, cam);
   assert.deepEqual(changed.directions.slice(1), tap.directions.slice(1));
   assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Turn left  ·  Lobby']);
@@ -210,6 +220,7 @@ assert.equal(listen([pulse]), bronze);
 const retry = makeTabletWarning();
 retry.hear([pulse]);
 assert.equal(retry.read(guard, 'X'), null); // same seed, new attempt
+assert.equal(pauseTablet(check('X', 1, way), guard, retry), null);
 assert.equal(listen([]), null);
 assert.equal(listen([pulse]), null);
 check('A', 9, way);

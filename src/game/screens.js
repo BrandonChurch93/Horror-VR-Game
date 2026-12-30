@@ -169,8 +169,11 @@ export function buildScreens(projectName, hideView, settings = null) {
       line.append(text);
       progress.append(line);
     };
-    if (info.handAction) action('VR', info.handAction);
-    if (info.keyAction) action(enter ? 'Desktop' : '', info.keyAction);
+    if (info.handAction && info.handAction === info.keyAction) action('', info.handAction);
+    else {
+      if (info.handAction) action('VR', info.handAction);
+      if (info.keyAction) action(enter ? 'Desktop' : '', info.keyAction);
+    }
     const choices = part('div', 'shift-actions');
     const flat = part('button', 'play-flat', enter ? 'Continue on desktop' : 'Resume shift'); flat.id = 'resume-desktop';
     flat.addEventListener('click', () => { if (!flat.disabled) desktop(); });

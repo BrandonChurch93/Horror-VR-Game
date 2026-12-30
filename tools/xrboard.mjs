@@ -22,7 +22,9 @@ const measureText = s => {
   return { width, actualBoundingBoxLeft: width/2, actualBoundingBoxRight: width/2,
     actualBoundingBoxAscent: 14, actualBoundingBoxDescent: 4 };
 };
-const pen = new Proxy({ measureText }, { get: (t, k) => k in t ? t[k] : () => {}, set: (t, k, v) => { t[k] = v; return true; } });
+const printed = [];
+const pen = new Proxy({ measureText, fillText(text) { printed.push(text); } },
+  { get: (t, k) => k in t ? t[k] : () => {}, set: (t, k, v) => { t[k] = v; return true; } });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => pen }) };
 
 const THREE = await import('three');
@@ -156,14 +158,22 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const repair = pausedRepair({ code: 'J3', secs: 5 }, { prog: 3 }, words, () => 1, false);
   screen.lines = [screen.lines[0],
     { role: 'goal', text: '0/3 fixed   ·   Climate alarm in Workshop. ' + repair.time },
-    { role: 'repair', text: repair.vr },
+    { role: 'action', text: repair.vr },
     { role: 'start', text: guide.hint, state: 'ready' }, { role: 'turn', text: guide.turnHint },
     ...['Night 1: Workshop   ·   Hidden in Spray booth', ...guide.controls].map(text => ({role:'control', text}))];
   look(27, 2);
   say(w.state.screenLines[2] === 'Right grip: Turn the dial counterclockwise' && w.state.screenLines.length === 13 &&
-    w.boards.big.fits, 'an interrupted repair fits with both buttons, place and all seven controls', w.state.screenLines[2]);
+    w.boards.big.fits && printed.includes(repair.vr), 'an interrupted repair fits with both buttons, place and all seven controls', w.state.screenLines[2]);
   for (const [down, left] of [[29, 9], [40, 14], [68, 35], [0, 65], [-43, 65], [29, 0]]) look(down, left);
   say(m.visible && worst < 1, 'both eyes see the complete guide at Reset, looking up and turning back', worst);
+  printed.length = 0;
+  screen.lines[1].text = '0/3 fixed   ·   The Listener heard you';
+  screen.lines[2].text = 'Run left onto the red carpet';
+  screen.lines[5].text = 'Night 1: Lobby';
+  look(5, 0);
+  say(w.boards.big.fits && worst < 1 && w.state.screenLines.length === 13 &&
+    printed.includes(screen.lines[1].text) && printed.includes(screen.lines[2].text) && !printed.includes(repair.vr),
+    'the escape replaces the repair on the canvas without losing the controls', w.state.screenLines[2]);
   w.hide();
   w.frame({ head, screen: TITLE, pitch: -.5, yaw: 0 });
   say(m.rotation.x === 0 && m.position.y === head[1] + XR.words.screen.up, 'the title does not inherit the guide tilt', m.rotation.x);

@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { WORDS } from '../src/game/input.js';
@@ -357,12 +357,20 @@ assert.equal(route().bearing, undefined);
   b.pace = 'walk';
   assert.equal(cue(95.75, warning), '');
 
+  // Read the words the player saw. A pending sound, route direction or
+  // suppressed close-range notice is not an invitation to reveal a hunter.
+  const pause = notice => pausedWarning({ hunterCue: notice.hunter, said: notice.text }, notice);
   for (const vr of [true, false]) {
     const arch = map.doors.find(d => d.code === 'D16');
     const approach = { ...b, x: 29.25, z: 30.85, yaw: -0.7 };
     const turn = makeFirstWarning(arch);
     assert.match(turn(warning, b, 65.75, vr).text, /Stop/);
-    assert.match(turn(chase, approach, 67.75, vr).text, /heard you.*Run left onto the red carpet/);
+    const run = turn(chase, approach, 67.75, vr);
+    assert.deepEqual(pause(run), { objective: 'The Listener heard you',
+      action: 'Run left onto the red carpet', desktop: 'Run left onto the red carpet' });
+    assert.equal(pausedWarning({ said: '', hunterCue: true }, run), null);
+    assert.equal(pausedWarning({ said: 'Climate alarm in Workshop', hunterCue: false }, run), null);
+    assert.equal(pausedWarning({ tablet: true, tabletWords: null, said: run.text, hunterCue: true }, run), null);
     const along = { ...approach, x: 27, z: 28.4, yaw: Math.PI / 2, pace: 'run' };
     const pursuit = [...warning, hunted];
     const dockAlarm = makeFirstWarning(), lane = { ...along, x: 9.95, z: 8.05 };
@@ -383,6 +391,7 @@ assert.equal(route().bearing, undefined);
     const tree = turn(pursuit, along, 69.25, vr);
     assert.equal(tree.hunter, true);
     assert.match(tree.text, /carpet.*hollow tree/);
+    assert.equal(pause(tree).action, 'Hide in the hollow tree');
     assert(clearForNotice(along, along.yaw, [behind], tree));
     assert(!clearForNotice(along, -along.yaw, [behind], tree));
     assert(!clearForNotice(along, along.yaw, [behind, { ...behind, x: 24 }], tree));
@@ -416,8 +425,11 @@ assert.equal(route().bearing, undefined);
     assert.match(hint.text, /Sneak to the sentry box/);
     guard.pace = 'run';
     assert.match(hint.text, retreat);
+    assert.deepEqual(pause(hint), { objective: 'The Listener heard you',
+      action: vr ? 'Center stick. Half tilt back' : 'Release Shift. Hold Z + S', desktop: 'Release Shift. Hold Z + S' });
     Object.assign(guard, sneak);
     assert.match(hint.text, /Keep sneaking to cover/);
+    assert.equal(pause(hint).desktop, 'Keep sneaking to cover');
     assert.equal(lower(pursuit, raised, 537, vr), null);
     assert.equal(lower(pursuit, b, 538, vr), null);
     const withTree = makeFirstWarning(arch);
@@ -444,6 +456,7 @@ assert.equal(route().bearing, undefined);
     assert(!clearForNotice(east, east.yaw, [{ awake: true, x: 30, z: 11.4 }], hurry));
     const stop = away(pursuit, { ...east, x: 30.13 }, 56.5, vr);
     assert.match(stop.text, vr ? /Sneak.*half tilt/ : /Sneak.*hold Z/);
+    assert.equal(pause(stop).desktop, 'Release Shift and hold Z');
     assert.equal(away(pursuit, { ...east, x: 32.29, prompt: 'Squeeze to hide' }, 58.25, vr), null);
     assert.equal(away(pursuit, east, 58.5, vr), null);
     assert.match(makeFirstWarning(arch, trolley)(crash, { ...stack, yaw: Math.PI }, 55, vr).text, /Run left/);
@@ -477,7 +490,9 @@ assert.equal(route().bearing, undefined);
     assert.match(west(quiet, { ...still, yaw: -Math.PI/2 }, 162.25, vr).text, /Turn around.*Riser/);
     assert.match(west(quiet, { ...still, yaw: Math.PI }, 162.5, vr).text, /Turn right.*Riser/);
     const approaching = { ...still, pace: 'sneak', yaw: Math.PI/2, x: 51.9 };
-    assert.match(west(quiet, approaching, 168, vr).text, vr ? /Riser.*Half tilt/ : /Riser.*Hold Z/);
+    const tip = west(quiet, approaching, 168, vr);
+    assert.match(tip.text, vr ? /Riser.*Half tilt/ : /Riser.*Hold Z/);
+    assert.equal(pause(tip).desktop, 'Hold Z to sneak');
     assert.equal(west(quiet, { ...approaching, x: 49.7, prompt: 'Pull' }, 170, vr), null);
     assert.equal(west(quiet, approaching, 170.25, vr), null);
     assert.equal(makeFirstWarning(arch, trolley, riser)(rung, { ...spill, tablet: true }, 147, vr), null);
@@ -497,12 +512,16 @@ assert.equal(route().bearing, undefined);
     assert.equal(fresh(warning, b, 81, vr), null);
     assert.equal(fresh([music()], b, 88, vr), null);
     assert.equal(fresh(chase, b, 92, vr), null);
-    assert.match(fresh([music('statue')], b, 120, vr).text, /Hold your beam/);
+    const freeze = fresh([music('statue')], b, 120, vr);
+    assert.deepEqual(pause(freeze), { objective: 'Light stops the Statue',
+      action: 'Hold your beam on it', desktop: 'Hold your beam on it' });
     const light = { ...b, torch: true };
     const lamp = fresh([music('lamp')], light, 135, vr);
     assert.match(lamp.text, vr ? /Right trigger: beam off/ : /F: beam off/);
+    assert.equal(pause(lamp).desktop, 'F: beam off');
     light.torch = false;
     assert.match(lamp.text, /Tablet down. Flashlight off/);
+    assert.equal(pause(lamp).desktop, 'Tablet down. Flashlight off.');
     assert.equal(fresh([music('lamp')], light, 139, vr), null);
   }
   let key = 'A';
@@ -513,7 +532,10 @@ assert.equal(route().bearing, undefined);
   assert.equal(tell(near, { ...light, tablet: true }, 10, true), null);
   const lamp = tell(near, light, 11, true);
   assert.match(lamp.text, /Lamplighter tracks light.*Left trigger: beam off/);
+  const headsetWords = { hunterCue: true, said: lamp.text };
   key = 'Tab';
+  assert.deepEqual(pausedWarning(headsetWords, lamp), { objective: 'The Lamplighter tracks light',
+    action: 'Left trigger: beam off', desktop: 'F: beam off' });
   assert.match(lamp.text, /F: beam off/);
   assert.equal(tell([music('lamp', 'listener')], light, 12, true), null);
   assert.equal(tell(near, light, 13, true), null);

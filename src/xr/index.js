@@ -146,13 +146,18 @@ export function installXR(o) {
   };
   function shiftInfo(inHeadset = false) {
     const { clock, fixed, total, left } = shiftLog(G.session, live);
-    const { night, route } = G.screen();
+    const view = G.screen(), { night, route } = view;
+    const warning = G.pauseWarning(view);
     const b = gb.state;
-    const alarm = pauseAlarm(G.session.night, b, left);
+    const alarm = !warning && pauseAlarm(G.session.night, b, left);
     const job = alarm && gb.jobs.find(j => j.code === alarm.code);
     let handAction, keyAction;
     let objective = fixed === total ? 'Survive until 6 AM.' : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
-    if (job) {
+    if (warning) {
+      objective = warning.objective;
+      if (mine) handAction = warning.action;
+      if (!inHeadset) keyAction = warning.desktop;
+    } else if (job) {
       // On VR exit both choices are live until the guard picks one.
       const vr = mine ? wordsOf(source) : null;
       const repair = pausedRepair(job, alarm, vr, source.handStageEnd, b.crouch);
@@ -176,8 +181,8 @@ export function installXR(o) {
     const { night, room, cover, clock, fixed, total, objective, handAction, hint, turnHint, controls } = G.screens.guide;
     guideBoard = { key: 'pause', lines: [
       { role: 'name', text: 'Shift paused   ·   ' + clock },
-      { role: 'goal', text: fixed + '/' + total + ' fixed   ·   ' + objective },
-      ...(handAction ? [{ role: 'repair', text: handAction }] : []),
+      { role: 'goal', text: fixed + '/' + total + ' fixed' + (objective ? DISPATCH_BREAK + objective : '') },
+      ...(handAction ? [{ role: 'action', text: handAction }] : []),
       { role: 'start', text: hint, state: 'ready' },
       { role: 'turn', text: turnHint },
       { role: 'control', text: 'Night ' + night + ': ' + room + (cover ? '   ·   Hidden in ' + cover : '') },

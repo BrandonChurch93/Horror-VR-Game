@@ -77,8 +77,8 @@ function drawTitle(board, lines) {
     scale = Math.min(scale, size / px);
     return size;
   }
-  const repair = entry('repair');
-  const name = entry('name').text, heading = repair ? 48 : 58;
+  const action = entry('action');
+  const name = entry('name').text, heading = action ? 48 : 58;
   fit(name, 52, width * .76, 700, 'Georgia, "Times New Roman", serif');
   text(name, heading, ivory);
   const side = Math.floor((width - g.measureText(name).width) / 2 - 28);
@@ -132,14 +132,14 @@ function drawTitle(board, lines) {
     if (settings) { fit(settings.text, 32, width, 700); text(settings.text, H - 46, gold); }
   } else {
     const goal = entry('goal');
-    if (goal) { fit(goal.text, 35, width); text(goal.text, repair ? 98 : 115, ivory); }
-    // Separate the current gesture from the whole-job total. Leave all
-    // seven control rows and the room visible while reading the guide.
-    if (repair) {
-      fit(repair.text, 36, width, 700);
-      text(repair.text, 141, gold);
+    if (goal) { fit(goal.text, 35, width); text(goal.text, action ? 98 : 115, ivory); }
+    // Escape and repair actions share the gold line. Leave the room and
+    // all seven control rows in view.
+    if (action) {
+      fit(action.text, 36, width, 700);
+      text(action.text, 141, gold);
     }
-    const actionY = repair ? 207 : 181;
+    const actionY = action ? 207 : 181;
     const turn = entry('turn');
     if (turn) {
       // Fixed slots: switching the mode changes the words, not the layout.
