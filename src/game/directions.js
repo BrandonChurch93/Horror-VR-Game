@@ -427,6 +427,7 @@ function escapeNotice(leg, key) {
   const notice = leg.control ? controlCue(leg.heading, key, leg.control)
     : { text: (leg.after ? [leg.action, leg.after] : [leg.heading, leg.action]).join(DISPATCH_BREAK), hunter: true };
   if (leg.carpet) notice.carpet = true;
+  if (leg === HOLD_STILL) notice.holdStill = true;
   return notice;
 }
 
@@ -702,17 +703,18 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   return listen;
 }
 
-// Keep the view clear at close range. Only the escape instruction may
-// stay up with a pursuer behind the guard. Use this frame's head turn
-// even between simulation steps, including during the turn at the arch.
+// Keep a close hunter in view. A patrol passing behind a stationary
+// guard mustn't make "Hold still" appear to end early. Check the head
+// every frame so a glance back clears the view between simulation steps.
 export function clearForNotice(b, look, hunters, advice) {
   const carpet = advice?.carpet;
   if (carpet && (Math.cos(look) < -.5 || (b.x <= HALL_RUNNER.east && Math.sin(look) < -.5))) return false;
+  const allowBehind = carpet || (advice?.holdStill && b.pace === 'still');
   return !hunters.some(c => {
     if (!c.awake) return false;
     const dx = c.x - b.x, dz = c.z - b.z;
     if (dx * dx + dz * dz >= 36) return false;
-    return !carpet || dx * Math.sin(look) + dz * Math.cos(look) <= 0;
+    return !allowBehind || dx * Math.sin(look) + dz * Math.cos(look) <= 0;
   });
 }
 

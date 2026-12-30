@@ -417,6 +417,19 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   // suppressed close-range notice is not an invitation to reveal a hunter.
   const pause = notice => pausedWarning({ hunterCue: notice.hunter, said: notice.text }, notice);
   for (const vr of [true, false]) {
+    // At the Workshop bench the Listener crosses the corridor behind
+    // the guard, close enough to suppress a normal turn. Keep the wait
+    // cue for a muted player. Clear it on a glance back, not a step later.
+    const bench = { ...b, x: 37.045, z: 8.268, yaw: 0, pace: 'still' };
+    const patrol = { awake: true, x: 41.23, z: 12.05 };
+    const atBench = makeFirstWarning();
+    const benchWait = atBench(warning, bench, 123, vr);
+    assert.equal(benchWait.text, holding);
+    assert(clearForNotice(bench, 0, [patrol], benchWait));
+    assert(!clearForNotice(bench, Math.PI, [patrol], benchWait));
+    assert(!clearForNotice(bench, 0, [patrol, { ...patrol, z: 6 }], benchWait));
+    assert(!clearForNotice(bench, 0, [patrol], null));
+    assert.deepEqual(atBench([music()], bench, 133, vr), { resume: true });
     const arch = map.doors.find(d => d.code === 'D16');
     const approach = { ...b, x: 29.25, z: 30.85, yaw: -0.7 };
     const turn = makeFirstWarning(arch);
