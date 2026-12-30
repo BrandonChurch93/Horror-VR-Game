@@ -126,7 +126,9 @@ To test a local copy instead of the private preview:
 
 Once inside, release the grip and watch the opening. “Danger · Stay hidden” shortens to “Wait” at narrow openings. Open the tablet to move the warning there. Close it and the warning returns beside the exit if the danger signal is still active. The exit always works: squeeze the inside bar under the van or grip and slide the rail behind the red curtains. Look again before stepping out.
 
-In quiet cover, an alarm briefly names the fault and room alongside the instruction for getting out. Use X to check the tablet, or A if your flashlight is on the left. Close it before moving. The [default night](../../README.md#the-default-night) shows one way to follow these alarms from the Security office to dawn.
+In quiet cover, look beside the exit. “No active alarms” means you can wait for the next one. When an alarm sounds, the fault and room appear there. After the short alert, the oldest unfinished repair stays in view. At narrow openings, look for “No alarms” or just the fault and room.
+
+You don't have to light the tablet to check for alarms. For directions, use X, or A if your flashlight is on the left. Close the tablet before moving. The [default night](../../README.md#the-default-night) shows one route from the Security office to dawn.
 
 After the last repair, leave the tablet closed. Look for the time and “Survive until 6 AM” by the inside grip. At narrow openings, “5:57 / 6 AM” means it's 5:57 and dawn is at 6. A warning takes priority, even with sound off. The clock doesn't mean a hunter has left. You can stay in cover through dawn.
 

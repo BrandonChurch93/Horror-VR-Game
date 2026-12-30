@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning, coverWait, coverStatus, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning, coverGoal, coverWait, coverStatus, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { blankIntent, WORDS } from '../src/game/input.js';
@@ -103,6 +103,35 @@ for (const [key, value] of [['tablet', true], ['phase', 'entering'], ['phase', '
 // out of cover, reopen the tablet, repeat a repair, or outlive the alert.
 const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out' };
 {
+  const attempt = { ...session, clock: '12:00 AM', night: { jobs: [], result: { jobsFixed: 0 } } };
+  const exit = 'Exit: left grip + push';
+  function expectGoal(heading, compact) {
+    assert.equal(coverGoal(attempt), heading);
+    const prompt = heading + DISPATCH_BREAK + exit;
+    assert.deepEqual(coverStatus(prompt), { heading, exit, danger: false, compact });
+    assert.equal(pausedWarning({ hidden: 1, prompt }), null);
+  }
+  expectGoal('12:00 AM · No active alarms', 'No alarms');
+  const first = { code: 'J3', fixedAt: -1 }, second = { code: 'J6', fixedAt: -1 };
+  attempt.night.jobs.push(first, second);
+  expectGoal('Repair: Climate alarm in Workshop', 'Climate alarm in Workshop');
+  first.fixedAt = 120; attempt.night.result.jobsFixed++;
+  expectGoal('Repair: Motion sensor in Armour hall', 'Motion sensor in Armour hall');
+  second.fixedAt = 420; attempt.night.result.jobsFixed++;
+  attempt.clock = '3:36 AM';
+  expectGoal('3:36 AM · No active alarms', 'No alarms');
+  assert.equal(coverGoal({ ...attempt, cfg: { exit: true, jobs: { count: 3 } } }), '');
+  assert.equal(coverGoal({ ...attempt, cfg: { jobs: { count: 0 } } }), '');
+  const tap = { code: 'J12', fixedAt: -1 };
+  attempt.night.jobs.push(tap);
+  expectGoal('Repair: Tap in Restrooms', 'Tap in Restrooms');
+  tap.fixedAt = 598; attempt.night.result.jobsFixed++;
+  attempt.clock = '5:15 AM';
+  expectGoal('5:15 AM · Survive until 6 AM', '5:15 / 6 AM');
+  attempt.night.done = true;
+  assert.equal(coverGoal(attempt), '');
+}
+{
   const pulse = { what: 'heartbeat', hiding: true, hunted: false };
   const music = (...ids) => ({ what: 'music', near: ids.map(who => ({ who })) });
   const wait = 'Danger · Stay hidden';
@@ -151,6 +180,7 @@ for (const key of ['X', 'A', 'Tab']) {
 }
 night.t = 34;
 assert.equal(dispatch(session, covered, route(), 'X'), null);
+assert.equal(coverGoal(session), 'Repair: Burst pipe in Storage');
 night.t = 28;
 body.yaw *= -1;
 assert.equal(route().turn, 'Ahead');
@@ -169,6 +199,7 @@ assert.deepEqual(storage(12.6, 5), ['Valve aisle', 'Right']);
 assert.deepEqual(storage(16.4, 1), ['Valve wheel', 'Ahead']);
 night.jobs.push({ code: 'J11', brokeAt: 28, fixedAt: -1 });
 assert.equal(route().code, 'J4');
+assert.equal(coverGoal(session), 'Repair: Burst pipe in Storage');
 assert.match(outageGuide(route(), jobs[3], 'Storage', 'A').action, /rim.*clockwise/);
 assert.equal(outageGuide(route(), jobs[10], 'Security office', 'X'), null);
 assert.match(notice(), /^New: Cameras in Security office.*Route: Storage · Behind you: Armour hall$/);

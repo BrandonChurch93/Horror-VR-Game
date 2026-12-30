@@ -1,7 +1,7 @@
 import { makeWorld, createSim, SKILLS } from '../sim/night.js';
 import { makePaths } from '../sim/paths.js';
 import { BODY_PER_RULE, RULES_DT } from '../core/time.js';
-import { coverWait, DAWN_GOAL } from './directions.js';
+import { coverGoal, coverWait } from './directions.js';
 
 // The night in the browser: the rules' world, one night of it, and what the drawing and the sound need from each step.
 
@@ -158,12 +158,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   // what the body may read of the rules (it never writes)
   const nightView = {
     coverWait: '',
-    // A quiet interval between alarms isn't the end of the repairs.
-    // Read this attempt's fixes, not the retry schedule or a second timer.
-    get coverGoal() {
-      return !night.done && !cfg.exit && cfg.jobs.count > 0 && night.result.jobsFixed === cfg.jobs.count
-        ? clockNow() + ' · ' + DAWN_GOAL : '';
-    },
+    get coverGoal() { return coverGoal(session); },
     get P() { return night.P; }, get jobs() { return night.jobs; }, get hideOpen() { return night.hideOpen; }, get nmDone() { return night.nmDone; },
     get roomLit() { return night.roomLit; }, get coolUntil() { return night.coolUntil; }, get F() { return night.F; }, get t() { return night.t; }, R: sim.R,
   };

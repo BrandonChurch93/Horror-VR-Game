@@ -9,7 +9,7 @@ import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
 import { buildShiftDesk } from './shift-desk.js';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, passingWarning, dispatch, pausedWarning } from './directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, coverStatus, passingWarning, dispatch, pausedWarning } from './directions.js';
 import { buildDoorSigns } from './door-signs.js';
 import { buildScreens, nightReport, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
@@ -337,7 +337,10 @@ export async function makeGame(o) {
       (notice?.cover || notice?.carpet || notice?.route) && b.offer >= 0;
     const overMarker = notice && !notice.keepPrompt && (b.focus?.kind === 'switch' ||
       (notice.route && b.focus?.kind === 'hide' && b.phase === 'free'));
-    const promptShown = overMarker || overPickup ? '' : prompt;
+    // A fresh alarm already names the fault. Only yield the heading if
+    // that notice actually got through, never the exit or a missed grip.
+    const exitOnly = notice && b.phase === 'hidden' && coverStatus(prompt)?.exit;
+    const promptShown = overMarker || overPickup ? '' : exitOnly || prompt;
     // Keep the clock and alarm glass clear. A hand action, hunter warning,
     // repair confirmation or a view through a locker has its own placement.
     const byDesk = !!notice && !teaching && !notice.repair && b.phase === 'free' &&

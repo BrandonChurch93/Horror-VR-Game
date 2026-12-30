@@ -10,6 +10,11 @@ export const FAULT = {
   J7: 'Open case', J8: 'Window', J9: 'PA', J10: 'Fire panel', J11: 'Cameras', J12: 'Tap',
 };
 
+export function faultLocation(session, code) {
+  const job = session.body.jobs.find(j => j.code === code);
+  return (FAULT[code] ?? job.what) + ' in ' + session.roomName(job);
+}
+
 // The wired desk and the tablet read the same log, even with the video
 // feed down. Do not consult the schedule or remembered jobs on a retry.
 export function shiftLog(session, rules) {
@@ -408,14 +413,30 @@ const danger = action => ({ heading: 'Danger', action, line: 'Danger · ' + acti
 const STAY_HIDDEN = danger('Stay hidden');
 const HOLD_STILL = danger('Hold still');
 export const DAWN_GOAL = 'Survive until 6 AM';
+const NO_ALARMS = 'No active alarms';
+const REPAIR = 'Repair: ';
 
-// The grip can share its space with either a warning or the museum clock.
-// Only the warning means "Wait", including on a one-line VR sill.
+// Only jobs that have actually sounded are in night.jobs. Keep the
+// tablet's oldest outstanding repair, even if a newer one just rang.
+export function coverGoal(session) {
+  const { night, cfg } = session;
+  if (night.done || cfg.exit || !cfg.jobs.count) return '';
+  const outstanding = night.jobs.find(j => j.fixedAt < 0);
+  if (outstanding) return REPAIR + faultLocation(session, outstanding.code);
+  const done = night.result.jobsFixed === cfg.jobs.count;
+  return session.clock + ' · ' + (done ? DAWN_GOAL : NO_ALARMS);
+}
+
+// Only danger means "Wait". A quiet interval isn't an all-clear, and
+// narrow sills still need to name the destination after an alarm.
 export function coverStatus(prompt) {
   if (!prompt?.includes(DISPATCH_BREAK)) return null;
   const [heading, exit] = prompt.split(DISPATCH_BREAK);
   const danger = heading === STAY_HIDDEN.line;
-  const compact = danger ? 'Wait' : heading.replace(' AM · ' + DAWN_GOAL, ' / 6 AM');
+  const compact = danger ? 'Wait'
+    : heading.endsWith(' · ' + NO_ALARMS) ? 'No alarms'
+    : heading.startsWith(REPAIR) ? heading.slice(REPAIR.length)
+    : heading.replace(' AM · ' + DAWN_GOAL, ' / 6 AM');
   return { heading, exit, danger, compact };
 }
 
@@ -1019,8 +1040,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   if (!fresh && (!remind || hidden || !directions.code)) return null;
   if (!fresh && remind === FOLLOWING) return { text: directions.turn + ': ' + directions.next, route: true };
   const code = fresh ? latest.code : directions.code;
-  const job = session.body.jobs.find((j) => j.code === code);
-  const alert = (FAULT[code] ?? job.what) + ' in ' + session.roomName(job);
+  const alert = faultLocation(session, code);
   // A second alarm is news, not a change of destination. Keep the
   // amber line on the same job as the tablet, wall and door signs.
   if (directions.code && code !== directions.code) {

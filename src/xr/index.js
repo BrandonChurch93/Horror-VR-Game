@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
 import { statueTilt } from '../creatures/statue.js';
-import { coverStatus, DAWN_GOAL, DISPATCH_BREAK, FAULT, shiftLog } from '../game/directions.js';
+import { coverStatus, DAWN_GOAL, DISPATCH_BREAK, faultLocation, shiftLog } from '../game/directions.js';
 import { wordsOf } from '../game/input.js';
 import { pauseAlarm, pausedRepair } from '../game/repair-guide.js';
 import { makeSession } from './session.js';
@@ -154,7 +154,9 @@ export function installXR(o) {
     const job = alarm && gb.jobs.find(j => j.code === alarm.code);
     const coverCue = view.tablet ? view.tabletWords?.coverCue : view.coverCue;
     let handAction, keyAction;
-    let objective = fixed === total ? DAWN_GOAL + '.' : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
+    let objective = fixed === total ? DAWN_GOAL + '.'
+      : b.phase === 'hidden' ? 'No active alarms. Wait for the next one.'
+      : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
     if (warning) {
       objective = warning.objective;
       if (mine) handAction = warning.action;
@@ -163,7 +165,7 @@ export function installXR(o) {
       // On VR exit both choices are live until the guard picks one.
       const vr = mine ? wordsOf(source) : null;
       const repair = pausedRepair(job, alarm, vr, source.handStageEnd, b.crouch);
-      objective = (FAULT[job.code] ?? job.what) + ' in ' + G.session.roomName(job) + '. ' + repair.time;
+      objective = faultLocation(G.session, job.code) + '. ' + repair.time;
       handAction = repair.vr;
       if (!inHeadset) keyAction = repair.desktop;
     } else if (b.coverRequest && route?.cover && route.cover.code === coverCue) {

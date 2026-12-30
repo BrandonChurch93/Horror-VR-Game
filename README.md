@@ -147,7 +147,9 @@ After a repair, a short message can point to open cover in the same room if no o
 
 On desktop, face the entrance and press E at the prompt. In VR, use the ribbed handle, not the sign. Grip and pull a door toward you, slide a cloth in the direction of its arrow, or squeeze a bare bar. Let go once inside. When you're ready to leave, take the handle again and push the door away, slide the cloth or squeeze the bar.
 
-Once all three repairs are done, you can [watch the clock from cover](FLOWS.md#watch-the-clock-from-cover) without lighting the tablet. Look beside the exit control for the time and “Survive until 6 AM”. A danger warning takes the clock’s place. Keep watching the opening: the clock coming back doesn't mean the way is clear. You can win without leaving.
+You can [check the shift from cover](FLOWS.md#watch-the-clock-from-cover) without lighting the tablet. “No active alarms” means you can wait for the next one. When an alarm sounds, look beside the exit for the fault and room. If two alarms overlap, the newest appears briefly, then the oldest unfinished repair stays in view.
+
+After all three repairs, look for the time and “Survive until 6 AM”. You can win without leaving. “Danger · Stay hidden” takes priority throughout the night. Watch the opening before stepping out: the warning fading doesn't mean the way is clear.
 
 ### Retry or change nights
 

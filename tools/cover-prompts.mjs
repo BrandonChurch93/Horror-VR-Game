@@ -615,11 +615,15 @@ function underCover(W, edge, spot, exit) {
   body.step(blank, n);
   const ordinary = b.prompt;
   assert.match(ordinary, /get out$/);
-  n.coverGoal = '5:15 AM · Survive until 6 AM';
-  for (const tablet of [false, true, false]) {
-    body.step({ ...blank, tablet }, n);
-    assert.equal(b.prompt, (tablet ? '' : n.coverGoal + DISPATCH_BREAK) + 'Exit: ' + exit);
-    assert(!body.human().leave);
+  for (const goal of ['3:36 AM · No active alarms', 'Repair: Tap in Restrooms', '5:15 AM · Survive until 6 AM']) {
+    n.coverGoal = goal;
+    for (const tablet of [false, true, false]) {
+      body.step({ ...blank, tablet }, n);
+      assert.equal(b.prompt, (tablet ? '' : goal + DISPATCH_BREAK) + 'Exit: ' + exit);
+      assert(!body.human().leave);
+    }
+    body.step(blank, { ...n, coverWait: wait });
+    assert.equal(b.prompt, wait + DISPATCH_BREAK + 'Exit: ' + exit);
   }
   // A renewed search hides the goal. Returning to the clock should
   // show the current minute, not the time before the warning.
