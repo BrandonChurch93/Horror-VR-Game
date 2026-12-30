@@ -5,7 +5,7 @@ import { complexion, pivot, sculpt, skinMap } from './sculpt.js';
 // the lift in the last stride. Model the face in its own upright frame.
 const up=[0,1,0], depth=[0,0,1], sides=[-1,1], tau=Math.PI*2;
 const ash=0xc1b7a6, ridge=0xdcd1bd, tendon=0x988877, shadow=0x615051;
-const lip=0x93675c, enamel=0xf4e7c9, wet=0xb69c87;
+const enamel=0xf4e7c9, wet=0xb69c87;
 const square=x=>x*x;
 const fold=(p,x,y,t,f)=>{
   const sinew=Math.sin(f*7+Math.sin(10*t+f))+.3*Math.cos(16*f+7*t);
@@ -118,138 +118,248 @@ function limb(parent,mat,s,leg,hip) {
   return joint;
 }
 
+// Keep the pore map in the creature's own space. The dry ridges, wet
+// membranes and clear corneas are still batched together on each joint.
+function hide() {
+  const mat=complexion(), base=mat.onBeforeCompile;
+  mat.bumpScale=.53;
+  mat.customProgramCacheKey=()=>'M47-dermis';
+  mat.onBeforeCompile=shader=>{
+    base(shader);
+    shader.fragmentShader=shader.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 pores = texture2D(map, vMapUv*vec2(3.,4.) + vec2(.17,.42)).rgb;
+        float flesh = smoothstep(.16,.26,vFinish);
+        float capillary = max(0.,pores.r-pores.g);
+        diffuseColor.rgb *= mix(vec3(1.), vec3(.82,.91,.99) *
+          clamp(.99 + (pores.g-.76)*1.56, .25, 1.28), flesh);
+        diffuseColor.gb *= 1. - capillary*flesh;
+      `)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor - .65*(pores.r-.76)*flesh, .115, .97);
+      `)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize(mix(nonPerturbedNormal,normal,flesh));
+      `);
+  };
+  return mat;
+}
+
+// Interpolate in linear light. sculpt() copies the colour into its vertex
+// buffer immediately, so rows can reuse the same scratch colour.
+function palette(...stops) {
+  const colors=stops.map(([,c])=>new THREE.Color(c)), out=new THREE.Color();
+  return t=>{
+    let i=1;
+    while(i<stops.length-1 && t>stops[i][0])i++;
+    return out.copy(colors[i-1]).lerp(colors[i],THREE.MathUtils.smoothstep(t,stops[i-1][0],stops[i][0]));
+  };
+}
+
+const eyeX=.063, eyeY=s=>.081+s*.0017;
+function socket(b,s) {
+  const X=eyeX*s,Y=eyeY(s),Z=-.083;
+  // The pupil is the pole of the cornea, not a second sphere. The two
+  // axes converge a little, looking down the bridge of the nose.
+  const aim=new THREE.Vector3(s*.19,.19,1).normalize();
+  const ring=(z,r)=>[X+aim.x*z,Y+aim.y*z,Z+aim.z*z,r];
+  const iris=palette([0,0x090707],[.13,0x110e0c],[.19,0x604e40],[.24,0xbdb8a5],
+    [.33,0xe8e4d9],[.54,0xd9d0bf],[.69,0xaca08f],[1,0x452627]);
+  b.sweep([ring(-.0201,0),ring(-.0200,.0013),ring(-.01995,.00185),
+    ring(-.0198,.00265),ring(-.0192,.0059),ring(-.017,.0106),ring(-.013,.0155),
+    ring(-.007,.0191),ring(0,.0204),ring(.009,.018),ring(.016,.012),ring(.02,.001)],
+    iris,{plane:aim.toArray(),sides:32,steps:2,rough:.144,
+      shape(p,x,y,t,a){
+        return (1-.09*y)*(.97+.09*Math.sin(a*15+2*s)*Math.exp(-square((t-.21)/.068)));
+      }});
+  // A dark wet waterline rolling out into the bruised skin, with the
+  // inner corner higher and narrower than the outside. No eyebrow pieces.
+  const lid=palette([0,0x301d21],[.17,0x463031],[.29,0x261821],[.51,0x714c4a],
+    [.76,0x856964],[1,0xb4a797]);
+  b.sweep([[X,Y,Z+.003,.016,.014],[X,Y,Z-.007,.018,.015],
+    [X,Y,Z-.010,.020,.017],[X,Y,Z-.008,.021,.0185],
+    [X,Y,Z-.006,.024,.021],[X,Y-.002,Z-.003,.028,.026],
+    [X,Y-.005,Z+.007,.035,.035],[X,Y-.006,Z+.024,.044,.042]],lid,
+    {plane:depth,sides:48,steps:4,rough:t=>.17+.22*t,
+      shape(p,x,y,t,a) {
+        const outer=s*x, edge=THREE.MathUtils.smoothstep(t,.31,.93);
+        const fold=Math.sin(t*37+1.4*Math.sin(a*3)+s)*Math.max(0,-y);
+        p.y-=.0022*outer+.0021*(1-edge)*square(x)+.001*fold;
+        p.z+=outer*(.004+.019*edge)+.0012*fold+.0007*Math.sin(5*a-3*t);
+        return .78+.15*y+.14*fold+.055*Math.sin(11*a+4*t);
+      }});
+}
+
 function crown(head,mat) {
   const b=sculpt(head,mat,'Lamplighter • milky eyes and nasal cleft');
-  // Recess the base of the skull behind the back of the throat. The
-  // bite stretches the mouth independently, right up to the cheekbones.
-  b.sweep([[0,-.071,.089,.032,.015],[0,-.022,.073,.068,.023],
-    [0,.012,.041,.092,.052],[0,.039,-.008,.112,.111],[0,.077,.004,.115,.115],
-    [0,.115,.01,.108,.112],[0,.145,.018,.091,.098],[0,.176,.031,.046,.055],[0,.181,.034,.004,.004]],
-    ash,{plane:up,sides:56,steps:6,tiles:2,rough:.38,shape(p,x,y,t,f) {
-      const eye=Math.exp(-square((Math.abs(p.x)-.062)/.039)-square((p.y-.086)/.033))*Math.max(0,y);
-      const nose=Math.exp(-square(p.x/.028)-square((p.y-.062)/.033))*Math.max(0,y);
-      const crease=Math.cos(19*f+17*t+Math.sin(f*7-14*t));
-      const brow=Math.exp(-square((Math.abs(p.x)-.055)/.048)-square((p.y-.117+.19*Math.abs(p.x))/.016))*Math.max(0,y);
-      p.z+=.018*eye-.019*nose+.0015*crease-.014*brow;
-      return .87-.67*eye-.21*(1-t)+.086*crease+.12*brow;
-    }});
-  for(const s of sides){
-    // A wet lower lid half wraps the eyeball. Small irises stay fixed
-    // to the whites as the entire head swings towards the guard.
-    const X=.062*s, Y=.083+s*.0025, Z=-.078;
-    b.oval(X,Y,Z,.034,.032,.022,0x362123,.48,21);
-    b.oval(X,Y,Z-.011,.024,.022,.021,0xd9cfba,.2,28);
-    b.oval(X-s*.003,Y-.002,Z-.031,.0036,.0035,.0012,0x594a38,.27,12);
-    b.oval(X-s*.003,Y-.002,Z-.032,.002,.002,.0009,0x080606,.18,12);
-    b.oval(X-s*.0024,Y-.0013,Z-.0328,.0006,.0007,.0004,0xfff7de,.09,7);
-    for(const upper of [false,true]){
-      const path=Array.from({length:25},(_,j)=>{
-        const t=Math.PI*j/24,x=Math.cos(t),y=Math.sin(t);
-        return [X+s*.033*x,Y+(upper?.016:-.014)*y-.008*x,
-          -.079+.024*x-.018*y+.001*Math.cos(7*t+s),(.002+(upper?.009:.006)*y)*(.91+.16*Math.sin(6*t+s))];
-      });
-      b.sweep(path,upper?0x846457:0x623c39,{axis:depth,sides:9,steps:1,rough:.32});
-    }
-    b.sweep([[s*.016,.09,-.113,.006],[s*.032,.121,-.097,.009],
-      [s*.06,.139,-.078,.008],[s*.103,.115,-.031,.008],[s*.114,.077,-.008,.002]],
-      ridge,{sides:9,steps:3,rough:.45});
-    b.sweep([[s*.01,.05,-.128,.005],[s*.011,.056,-.131,.011],
-      [s*.016,.065,-.123,.009],[s*.022,.08,-.113,.006],[s*.028,.086,-.103,.002]],
-      wet,{steps:3,sides:9,rough:.27});
-    b.sweep([[s*.014,.05,-.134,.0011],[s*.014,.057,-.138,.0037],
-      [s*.018,.067,-.129,.0024],[s*.019,.072,-.119,.00045]],0x291715,{sides:7,steps:2});
-    for(let j=0;j<3;j++){
-      b.sweep([[s*(.027+j*.004),.061-j*.004,-.115,.0012],[s*.053,.057-j*.006,-.106,.0047],
-        [s*.078,.049-j*.004,-.084,.006],[s*.102,.031-j*.009,-.054,.0032],
-        [s*.101,-.013-j*.008,-.038,.0008]],
-        j===1?shadow:0xa17e68,{steps:4,sides:7,rough:.32});
-    }
+  const pigment=new THREE.Color(), bone=new THREE.Color(0xc3bcaf), bruise=new THREE.Color(0x502d37);
+  // The snout, eye hollows, cheek creases and forehead share a surface.
+  // Keep the back of the skull behind the open throat at every jaw angle.
+  const skin=b.sweep([[0,-.065,.089,.03,.013],[0,-.02,.066,.068,.024],
+    [0,.003,.031,.089,.057],[0,.021,.001,.101,.108],[0,.041,-.005,.111,.112],
+    [0,.059,-.001,.113,.112],[0,.08,.001,.113,.112],[0,.102,.003,.111,.112],
+    [0,.125,.008,.105,.108],[0,.153,.016,.089,.095],[0,.18,.028,.056,.062],
+    [0,.192,.03,.003,.003]],()=>pigment,
+    {plane:up,sides:104,steps:6,tiles:2,rough:.285,sampleSurface:true,
+      shape(p,x,y,t,a) {
+        const side=Math.abs(p.x), front=Math.max(0,y),dy=p.y-eyeY(Math.sign(p.x));
+        const eye=Math.exp(-square((side-eyeX)/.036)-square(dy/.032))*front;
+        const bag=Math.exp(-square((side-eyeX)/.047)-square((dy+.017)/.028))*front;
+        const nose=Math.exp(-square(p.x/.034)-square((p.y-.069)/.043))*front;
+        const slit=Math.exp(-square((side-.010+.28*dy)/.0046)-square((dy+.004)/.011))*front;
+        const temple=Math.exp(-square((side-.084)/.025)-square((p.y-.045)/.021))*front;
+        const line=.065+.19*(p.y-.015);
+        const cheek=Math.sin(662*(side-line)+1.2*Math.sin(p.y*63))*
+          Math.exp(-square((side-line)/.019)-square((p.y-.019)/.029))*front;
+        const wrinkles=Math.cos(24*a+28*t+Math.sin(a*8-12*t));
+        p.z+=.021*eye-.018*nose+.004*slit-.006*temple+.0014*cheek+.00075*wrinkles;
+        pigment.copy(bone).lerp(bruise,Math.min(1,1.25*bag+.42*eye));
+        return .9-.29*eye-.11*(1-t)+.074*wrinkles-.22*cheek-.52*slit+.1*temple;
+      }});
+  for(const s of sides) {
+    socket(b,s);
+    // Inset two slits into the actual triangulated nose. A sampled strip
+    // follows the crease even when the guard is looking up at the face.
+    const path=Array.from({length:13},(_,i)=>{
+      const t=i/12, a=Math.PI*.5-s*(.114-.05*t+.008*Math.sin(Math.PI*t));
+      const [x,y,z]=skin(5.36+.91*t+s*.03,a);
+      return [x,y,z+.0001,.0002+.00255*Math.sin(Math.PI*t)**.72,.0008];
+    });
+    b.sweep(path,0x251317,{sides:9,steps:1,plane:up,rough:.5});
   }
   b.build();
 }
 
-// One continuous surface runs from the dark pharynx out over the gum
-// and back to the cheek. Its opening is not a black decal. The two
-// ends close at the back of the skull, never across the aperture.
+// A single folded surface runs up the gullet, across the teeth and
+// back down the outside of the chin. Tooth roots and threads follow
+// the same deformed edge. The two caps are behind the mouth.
 function scream(jaw,mat) {
   const maw=pivot(jaw,'throat');
   const b=sculpt(maw,mat,'Lamplighter • open throat and curved teeth');
-  const mid=-.115;
-  const arch=(x,y)=>[.068*x*(1+.16*y),mid+.115*y,-.119-.01*y+.011*x*x];
-  b.sweep([[0,mid,.038,.013,.023],[0,mid,-.02,.024,.039],
-    [0,mid,-.054,.036,.067],[0,mid,-.077,.047,.086],
-    [0,mid,-.103,.055,.101],[0,mid,-.117,.063,.112],[0,mid,-.12,.068,.115],
-    [0,mid,-.116,.075,.122],[0,mid,-.095,.08,.13],[0,mid,-.061,.083,.125],
-    [0,mid,.006,.074,.116],[0,mid,.043,.054,.091],[0,mid,.057,.004,.034]],
-    t=>t<.16?0x0c0508:t<.24?0x311018:t<.33?0x55282d:t<.414?0x75493f:t<.61?lip:t<.72?wet:ash,
-    {plane:depth,steps:5,sides:64,tiles:2,rough:t=>.25+.69*(1-smooth(.13,.41,t)),
-      shape(p,x,y,t,f) {
-        const outer=Math.min(1,t*2.6);
-        const throat=Math.sin(t*95+Math.sin(3*f+10*t)*1.2)*(1-smooth(.32,.51,t));
-        const purse=Math.sin(f*30+.4*Math.cos(7*f+23*t)) * smooth(.28,.5,t);
-        const r=.0028*throat+.00146*purse+.0012*Math.cos(f*9-31*t);
-        p.x=p.x*(1+.16*y*outer)+x*r;
-        p.y+=r*y-.003*x;
-        p.z+=outer*(-.01*y+.011*x*x)-.0014*purse+.019*t*y;
-        return .84+.165*throat+.11*purse+.075*Math.sin(9*f+17*t)-.11*x*x;
+  const gum=palette([0,0x070407],[.18,0x140c10],[.32,0x45232c],[.4,0x714748],
+    [.49,0x995e5b],[.55,0xaa8377],[.66,0xb5a396],[.85,ash],[1,shadow]);
+  const smooth=(a,d,v)=>THREE.MathUtils.smoothstep(v,a,d);
+  const wide=v=>Math.sign(v)*Math.abs(v)**.74;
+  const surface=b.sweep([[0,-.101,.048,.006,.012],[0,-.099,.014,.017,.032],
+    [0,-.107,-.023,.024,.054],[0,-.113,-.048,.032,.076],
+    [0,-.122,-.074,.041,.101],[0,-.127,-.097,.048,.117],
+    [0,-.128,-.112,.052,.124],[0,-.128,-.122,.056,.128],
+    [0,-.128,-.123,.061,.133],[0,-.126,-.114,.066,.138],
+    [0,-.117,-.089,.071,.142],[0,-.098,-.052,.077,.142],
+    [0,-.084,-.017,.078,.136],[0,-.07,.013,.068,.123],
+    [0,-.056,.044,.046,.092],[0,-.05,.066,.002,.026]],gum,
+    {plane:depth,steps:7,sides:88,tiles:2,sampleSurface:true,
+      rough:t=>.265+.54*(1-smooth(.12,.37,t)),
+      shape(p,x,y,t,a) {
+        const lip=smooth(.11,.46,t), outer=smooth(.56,.81,t);
+        const wall=smooth(.08,.26,t)*(1-smooth(.4,.49,t));
+        const rib=Math.sin(181*t+1.36*Math.sin(3*a+5*t)+3.4*Math.abs(x))*wall;
+        const crimp=Math.cos(36*a+1.5*Math.sin(a*5+19*t))*smooth(.38,.47,t)*(1-smooth(.54,.67,t));
+        const muscle=Math.sin(19*a+.8*Math.sin(6*a+19*t))*smooth(.54,.67,t);
+        const radial=.0023*rib+.0009*crimp+.0017*muscle+.0007*Math.cos(a*11-24*t);
+        const jawWidth=.951+.122*y+.045*y*y+.28*outer*Math.max(0,y+.42);
+        p.x*=jawWidth*(1+lip*(Math.abs(x)>.00001?wide(x)/x-1:0));
+        p.x+=x*radial+.0025*Math.sin(t*12)*square(y);
+        p.y+=radial*y-.0016*x+.083*lip*(wide(y)-y);
+        p.z+=lip*(-.009*y+.008*x*x)-.0015*crimp+.0022*muscle-.0012*rib;
+        return (.83+.26*rib+.093*crimp+.13*muscle+.064*Math.sin(7*a+27*t))*
+          (1-wall*(.25+.52*y));
       }});
-  function smooth(a,d,v){return THREE.MathUtils.smoothstep(v,a,d);}
-  const tooth=(a,i,upper)=>{
-    const u=Math.cos(a),v=Math.sin(a),[x,y,z]=arch(u,v);
-    const h=(upper?.038:.025)*(.69+.37*Math.abs(v)+.21*Math.sin(i*12.1+2.2));
-    const w=.0046+.0014*Math.sin(i*3.1+3)+.0008*Math.abs(v);
-    const point=(t,r)=>[x-t*h*u*.68+.001*t*Math.sin(i),y-t*h*v,z+.003-.005*Math.sin(t*2.75)+.011*t*t,w*r];
-    b.sweep([point(-.14,.85),point(0,1.12),point(.22,.89),point(.69,.359),point(1,.029)],
-      t=>t<.17?0xbe9079:t<.45?0xd2b999:enamel,{sides:8,steps:2,rough:.2});
-  };
-  for(let i=0;i<17;i++)tooth(.324+i*(Math.PI-.648)/16,i,true);
-  for(let i=0;i<23;i++)tooth(Math.PI+.07+i*(Math.PI-.14)/22,i,false);
-  for (const s of sides){
-    b.sweep([[s*.04,-.201,-.074,.005],[s*.064,-.162,-.083,.012],
-      [s*.081,-.094,-.076,.012],[s*.091,-.035,-.067,.017],
-      [s*.094,.015,-.033,.024],[s*.078,.047,-.03,.014]],tendon,
-      {sides:14,steps:5,rough:.34,shape:fold});
-    for(let i=0;i<4;i++){
-      const u=s*(.42+i*.137),v=Math.sqrt(1-u*u);
-      const [x,y,z]=arch(u,v),[a,d,f]=arch(u*.89,-Math.sqrt(1-square(u*.89)));
-      const t=i===3?.91:.32+.19*Math.cos(i*8+s);
-      b.sweep([[x,y,z,.0016],[x*.979,y-.012,z-.003,.00066],
-        [x*.86,y+(d-y)*t*.8,z+.009,.00035],[x+(a-x)*t,y+(d-y)*t,f,.00075]],
-        wet,{sides:5,steps:3,rough:.09});
-    }
+  const toothColor=palette([0,0x815449],[.26,0xb68f76],[.64,0xd8c5a6],[1,enamel]);
+  function tooth(angle,i,top) {
+    const a=angle+.018*Math.sin(i*5.9), u=Math.cos(a),v=Math.sin(a);
+    const [x,y,z]=surface(6.87,a);
+    const length=(top?.032:.015)*(.69+.31*Math.abs(v)+.23*Math.sin(17.1*i+.4));
+    const w=(top?.00384:.00265)*(.93+.17*Math.cos(i*2.3));
+    const point=(t,r)=>[x+length*t*(-u*(top?.31:.69)+.105*Math.sin(5*i)),
+      y-length*t*(top?.56+.44*v:v-.13),
+      z+.002-.005*Math.sin(t*2.7)+.006*t*t,w*r];
+    b.sweep([point(-.14,.89),point(0,1.05),point(.27,.78),point(.72,.343),point(1,.025)],
+      toothColor,{sides:8,steps:2,rough:.19});
   }
+  for(let i=0;i<15;i++)tooth(.7+i*(Math.PI-1.4)/14,i,true);
+  for(let i=0;i<27;i++)tooth(Math.PI+.02+i*(Math.PI-.04)/26,i,false);
+
+  // Break the strands at different heights. A few tiny menisci catch
+  // the beam, while most of each filament disappears against the throat.
+  const thread=(path)=>b.sweep(path,0x987e71,{steps:3,sides:5,rough:.12});
+  for(const [a,len,bow] of [[.68,.97,.004],[.96,.47,-.008],[1.16,.54,.004],
+    [1.25,.16,.003],[1.86,.78,-.006],[2.04,.28,.003],[2.29,.98,-.004],[2.47,.68,.004]]) {
+    const [x,y,z]=surface(6.93,a), [dx,dy,dz]=surface(6.89,tau-a);
+    const point=(t,w)=>[x+(dx-x)*t+bow*Math.sin(Math.PI*t),y+(dy-y)*t,z+(dz-z)*t+.004*Math.sin(t*4),w];
+    thread([point(0,.0011),point(.05,.00054),point(len*.52,.00022),point(len-.018,.00028),point(len,.00058)]);
+    const end=point(len,0);
+    b.oval(...end.slice(0,3),.00089,.0016,.00085,wet,.135,7);
+  }
+  const [x,y,z]=surface(8.56,Math.PI*1.5);
+  thread([[x,y+.006,z,.0027],[x+.001,y-.006,z,.0013],[x,y-.023,z,.00048],
+    [x-.001,y-.045,z,.00054],[x-.001,y-.052,z,.0016]]);
+  b.oval(x-.001,y-.053,z,.0025,.004,.0026,0x978271,.134,9);
   b.build();
   return maw;
+}
+
+// A branching network in the luminous membrane. Wrap around the bulb
+// horizontally and keep the pattern locked to the swinging stem.
+let membrane;
+function lampMap() {
+  if(membrane)return membrane;
+  const src=skinMap().image, n=src.width, bytes=new Uint8ClampedArray(n*n*4);
+  const cell=(x,y)=>4*((x&255)+n*(y&255));
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const k=cell(i,j),a=tau*i/n, v=j/n, grain=src.data[k]/255-.76;
+    const edge=Math.abs(Math.sin(6*a+1.4*Math.sin(a*3+14*v)+.65*Math.cos(5*a-25*v)+grain*3));
+    const fork=Math.abs(Math.sin(9*a-16*v+.67*Math.cos(2*a+23*v)+grain*4));
+    const vein=Math.max(0,1-6*edge)+.56*Math.max(0,1-9*fork)*Math.max(0,1-1.5*edge);
+    const cloud=1+grain*.44;
+    bytes.set([238*cloud-74*vein,212*cloud-148*vein,181*cloud-155*vein,255],k);
+  }
+  membrane=new THREE.DataTexture(new Uint8Array(bytes.buffer),n,n);
+  membrane.wrapS=membrane.wrapT=THREE.RepeatWrapping;
+  membrane.repeat.y=2.65;
+  membrane.magFilter=THREE.LinearFilter;
+  membrane.minFilter=THREE.LinearMipmapLinearFilter;
+  membrane.generateMipmaps=membrane.needsUpdate=true;
+  return membrane;
 }
 
 function lure(head,root,lampR,L,mat) {
   const lean=pivot(head,'lure root',0,.151,-.041);
   const stalk=pivot(lean,'sway');
   const b=sculpt(stalk,mat,'Lamplighter • fishing arch');
-  b.sweep([[.004,-.021,.012,.023],[0,.018,-.005,.02],
-    [-.022,.068,-.025,.013],[-.068,.098,-.056,.01],
-    [-.127,.079,-.084,.009],[-.148,.041,-.104,.008],
-    [-.149,.006,-.115,.009],[-.148,-.015,-.117,.012]],
-    t=>t<.2?tendon:t<.78?ash:0xbe8349,{sides:14,steps:5,rough:.31});
-  for (let i=0;i<5;i++){
-    const a=tau*i/5, x=Math.cos(a), z=Math.sin(a);
-    b.sweep([[-.149,.004,-.115,.004],[-.149+.009*x,-.013,-.117+.009*z,.004],
-      [-.149+.023*x,-.03,-.118+.023*z,.0025],[-.149+.029*x,-.046,-.121+.029*z,.0004]],
-      0xce7935,{steps:3,sides:6,rough:.37});
-  }
+  b.sweep([[.004,-.021,.012,.021],[0,.018,-.005,.018],
+    [-.021,.069,-.026,.011],[-.068,.098,-.056,.0096],
+    [-.126,.078,-.084,.0088],[-.148,.042,-.103,.008],
+    [-.149,.009,-.114,.008],[-.148,-.014,-.117,.0105]],
+    palette([0,tendon],[.35,ash],[.7,0xb49e85],[1,0xb97539]),
+    {sides:20,steps:7,rough:.28,shape(p,x,y,t,a) {
+      const cord=Math.sin(a*6+t*4+.7*Math.sin(14*t));
+      p.x+=.0004*x*cord;
+      return .94+.082*cord+.043*Math.sin(14*a+52*t);
+    }});
   b.build();
-  // The translucent-looking mottled shell is the only luminous part.
-  // Keep its single hooded light aimed out at the floor, not at the guard.
+
+  // Keep the brightest colour just inside the rim. At a grazing angle
+  // either eye sees amber skin rather than a flat disc of white light.
   const tip=pivot(stalk,'amber sac',-.148,-.049,-.117);
-  const glass=new THREE.MeshBasicMaterial({vertexColors:true,map:skinMap()});
+  const glass=new THREE.MeshBasicMaterial({vertexColors:true,map:lampMap()});
+  glass.customProgramCacheKey=()=>'M47-amber';
+  glass.onBeforeCompile=shader=>{
+    shader.vertexShader='varying float lambertView;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        lambertView=abs(dot(normalize(normalMatrix*normal),normalize((modelViewMatrix*vec4(position,1.)).xyz)));`);
+    shader.fragmentShader='varying float lambertView;\n'+shader.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        diffuseColor.rgb *= mix(vec3(.32,.16,.08),vec3(1.21,1.1,.96),smoothstep(.05,1.,lambertView));`);
+  };
   const g=sculpt(tip,glass,'Lamplighter • amber lantern');
-  g.sweep([[0,-.041,0,.005],[0,-.038,0,.019],[0,-.022,-.001,.032],
-    [0,-.004,0,.034],[0,.014,.001,.029],[0,.029,.002,.016],[0,.039,.003,.007]],
-    t=>t<.13?0xf59124:t<.31?0xffbe4b:t<.58?0xffdf81:t<.78?0xffad36:0xb76923,
-    {sides:32,plane:up,steps:5,shape(p,x,y,t,a) {
-      p.x*=1+.025*Math.sin(11*a-4*t);
-      const vein=Math.max(0,1-10*Math.abs(Math.sin(5*a-1.8*Math.sin(t*11+a))));
-      return 1.4+.71*Math.max(0,y)-1.01*vein+.16*Math.sin(a*13+14*t);
+  g.sweep([[0,-.046,0,.0005],[0,-.043,0,.012],[0,-.034,0,.024],
+    [0,-.02,-.001,.032],[0,-.006,0,.033],[0,.009,.001,.028],
+    [0,.023,.002,.018],[0,.037,.003,.011],[0,.047,.003,.008]],
+    palette([0,0xd26d29],[.22,0xffab52],[.43,0xffc16a],[.69,0xff9639],[1,0x93512b]),
+    {sides:48,plane:up,steps:5,shape(p,x,y,t,a) {
+      p.x*=1+.016*Math.sin(9*a-3*t);
+      return 1.12+.082*Math.sin(a*7+13*t)+.16*Math.sin(4*t);
     }});
   g.build().castShadow=false;
   const glow=new THREE.SpotLight(0xffb54a,L.candela,lampR*2,L.hood,L.soft,2);
@@ -258,7 +368,7 @@ function lure(head,root,lampR,L,mat) {
 }
 
 export function lamplighter(H,lampR,L) {
-  const root=new THREE.Group(), mat=complexion(), hip=H*.5;
+  const root=new THREE.Group(), mat=hide(), hip=H*.5;
   const body=pivot(root,'rib cage',0,hip,0);
   trunk(body,mat);
   const neck=pivot(body,'neck',0,H*.27,-.14),n2=pivot(neck,'crest',0,.3),n3=pivot(n2,'atlas',0,.3);
@@ -273,8 +383,8 @@ export function lamplighter(H,lampR,L) {
   const legs=sides.map(s=>limb(root,mat,s,true,hip));
   function expression(bite=0,t=0) {
     const open=.5+.5*Math.sin(t*13.1);
-    jaw.rotation.x=-.028-.024*Math.sin(t*2.4)-(.13+.045*open)*bite;
-    maw.scale.set(1+.13*bite,.9+.018*Math.sin(t*2.3)+(.24+.071*open)*bite,1);
+    jaw.rotation.x=-.018-.014*Math.sin(t*2.4)-(.068+.028*open)*bite;
+    maw.scale.set(1+.065*bite,.87+.018*Math.sin(t*2.3)+(.187+.062*open)*bite,1);
   }
   expression();
   return {root,body,neck,n2,n3,head,jaw,maw,...lamp,arms,legs,expression,stride:.95};
