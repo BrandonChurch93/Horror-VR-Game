@@ -1,9 +1,10 @@
 # Main flows
 
 ## Clock in
-- Start: open the game in a fresh browser.
-- Steps: open Controls, press Escape, open Settings and change mouse speed. Close Settings and choose Play on desktop.
-- Expect: the title explains the objective. Only Play starts the shift, in the Security office with the flashlight on.
+- Open the private game in a fresh browser. Read the objective while the museum loads. The briefing should stay put as the status changes from rooms and lighting to opening Security. The start buttons take the place of the loading message. The clock and hunters must wait for you.
+- On desktop, open Controls, press Escape, open Settings and change mouse speed. Close Settings and choose Play on desktop. Check for midnight in Security with the flashlight on. Walk straight through the Sculpture court door, switch the beam off and back on with F, then open and close the Lobby feed with Tab.
+- In Quest Browser, open a separate game tab if prompted and choose Enter VR. Release the triggers and wait for the green start message. Pull once, release and use the left stick to walk into the court. With the default hands, toggle the light twice with the right trigger and check Camera 1 with X. The start pull should not turn off the light.
+- For an automated cloud GPU run, use `?warm=1&pace=1` to exercise graphics preparation and frame pacing. WebDriver normally skips both. Time from navigation until the loading screen disappears, not until the title first exists behind it. Keep the browser's frame interval, the immersive refresh target and measured device performance separate.
 
 ## Find the tablet after the hint fades
 - In the private desktop game, wait for the Tab hint to give way to the mouse instruction. Drag with the left button: the instruction should disappear as you turn and stay gone on retry. A click without a drag still picks up or throws. With mouse capture or in VR, there is no drag instruction.
