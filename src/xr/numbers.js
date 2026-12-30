@@ -497,6 +497,9 @@ export const XR = {
           approach: { far: 1.2, left: 0, up: 0.56, tilt: 25 },
           working: { far: 1.25, left: 0.68, up: -0.82, tilt: -33 },
         },
+        // The low centre line crosses the fingertip on the lower keys.
+        // Keep the countdown beside the keypad through the last press.
+        J6: { working: { far: 1.24, left: 0.78, up: -0.85, tilt: -34 } },
         J8: { approach: { far: 1.28, left: 0.53, up: -0.2, tilt: -9 } },
         J9: { approach: { far: 1.14, left: -0.18, up: -0.9, tilt: -38 } },
       },

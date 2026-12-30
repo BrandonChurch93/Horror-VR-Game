@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RULES_DT } from '../core/time.js';
 import { lettering, amber, green, bone, black, border, meter } from './repair-labels.js';
 
@@ -17,15 +18,21 @@ export function buildKeypad(places) {
   const display = plate(300, 90, 0.235, 0.0075);
   const face = plate(376, 334, -0.008, -0.0025);
   const labels = ['1', '5', '9', 'ENTER'];
+  // The fronts lean DOWN. At arm's length a standing guard mostly sees
+  // the tops. Wrap each luminous legend over that lip in one draw, just
+  // clear of the metal. Only the room's original key drives contact.
+  const surface = new THREE.PlaneGeometry(0.016, 0.020);
+  const cap = mergeGeometries([
+    surface.clone().rotateX(Math.atan2(12, 16)).translate(0, 0.0003, 0.0266),
+    surface.rotateX(-Math.PI / 2).translate(0, 0.0083, 0.0226),
+  ]);
   const caps = places.map((p, i) => {
-    // Each cap leans forward 12 mm over 16 mm of rise. The legend
-    // travels with that face, behind the VR targeting ring.
-    const { g, mesh } = plate(15, 19, p.y - group.position.y, 0.027);
+    const { g, mesh } = plate(16, 20, p.y - group.position.y, 0);
+    mesh.geometry = cap;
     mesh.position.x = group.position.z - p.z;
-    mesh.rotation.x = Math.atan2(12, 16);
-    g.fillStyle = '#14191c'; g.fillRect(0, 0, 15, 19);
-    g.font = 'bold 17px Arial, sans-serif'; g.fillStyle = '#ffffff';
-    g.fillText(i === 3 ? 'E' : labels[i], 7.5, 10, 14);
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 16, 20);
+    g.font = '900 18px Arial, sans-serif'; g.fillStyle = black;
+    g.fillText(i === 3 ? 'E' : labels[i], 8, 11, 14);
     return mesh;
   });
   function draw(next, count, ticks) {
@@ -33,17 +40,21 @@ export function buildKeypad(places) {
     sign.mat.color.set(standby ? '#544d46' : done ? '#8f877e' : '#ffffff');
     const d = display.g;
     d.fillStyle = black; d.fillRect(0, 0, 300, 90);
-    let left = 6;
+    // Plain sequence, not a second row of tappable-looking buttons.
+    d.fillStyle = bone; d.font = 'bold 18px Arial, sans-serif';
+    d.fillText('RESET CODE', 150, 17);
+    d.fillStyle = '#78847f';
+    for (const x of [54, 110, 166]) {
+      d.beginPath(); d.moveTo(x - 5, 47); d.lineTo(x + 5, 55); d.lineTo(x - 5, 63); d.fill();
+    }
     for (const [i, word] of labels.entries()) {
-      const width = i === 3 ? 114 : 52;
-      const color = i < next ? green : i === next ? amber : '#99a3a0';
-      d.fillStyle = color; d.fillRect(left, 10, width, 70);
-      if (i !== next) { d.fillStyle = black; d.fillRect(left + 3, 13, width - 6, 64); }
-      d.fillStyle = i === next ? black : color;
-      d.font = '900 ' + (i === 3 ? 28 : 51) + 'px Arial, sans-serif';
-      d.fillText(word, left + width / 2, 48, width - 9);
-      left += width + 6;
-      caps[i].material.color.set(color);
+      const x = i === 3 ? 235 : 26 + 56 * i;
+      const color = i < next ? green : i === next ? amber : null;
+      d.fillStyle = color ?? '#99a3a0';
+      d.font = '900 ' + (i === 3 ? 29 : 42) + 'px Arial, sans-serif';
+      d.fillText(word, x, 57, i === 3 ? 108 : 36);
+      if (i === next) d.fillRect(x - 12, 78, 24, 4);
+      caps[i].material.color.set(color ?? (standby ? '#364143' : '#768887'));
     }
     const g = face.g;
     border(g, 376, 334, '#20282b', '#a18f6e');
@@ -64,7 +75,7 @@ export function buildKeypad(places) {
   function show(keys, job) {
     group.visible = keys.length === caps.length && keys.every(m => m.body);
     if (!group.visible) return;
-    for (let i = 0; i < caps.length; i++) caps[i].position.z = 0.027 + keys[i].out.value;
+    for (let i = 0; i < caps.length; i++) caps[i].position.z = keys[i].out.value;
     const next = !job ? -1 : job.fixedAt >= 0 ? caps.length : keys.findIndex(m => m.out.inTurn);
     const count = job ? Math.round(job.prog / RULES_DT) : 0;
     if (next === lastKey && count === lastCount) return;

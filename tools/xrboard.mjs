@@ -238,7 +238,8 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       return Math.abs(p.x) <= lim && Math.abs(p.y) <= lim && Math.abs(p.z) < 1;
     }));
     const vanView = about === 'H2' || about === 'H2 shut' ? { head, whole } : null;
-    w.frame({ head, yaw, pitch, about, vanView, switchLine, prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, false) });
+    const repairView = XR.words.panelLine.jobs.includes(about) ? { head, whole } : null;
+    w.frame({ head, yaw, pitch, about, vanView, repairView, switchLine, prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, false) });
     const pts = [];
     for (const eye of eyes) {
       for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
@@ -246,6 +247,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     }
     return {
       inside: m.visible && pts.every(p => Math.abs(p.x) < 0.92 && Math.abs(p.y) < 0.92 && Math.abs(p.z) < 1),
+      right: Math.max(...pts.map(p => p.x)),
       bottom: Math.min(...pts.map(p => p.y)), top: Math.max(...pts.map(p => p.y)), y: m.position.y,
     };
   };
@@ -261,6 +263,20 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     const first = office(92 + sign * 30, buttons), second = office(92 + sign * 60, buttons);
     say(steady && [start, first, second].every(p => p.inside && p.y === start.y),
       buttons + ': steady on a glance and whole in both eyes after each snap', JSON.stringify({steady, first, second}));
+  }
+  // The two snap approaches to the wall on the default shift. Project
+  // the actual keypad, not the fallback four-button arrangement.
+  const props = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/props.json')));
+  const keys = ['1', '5', '9', 'enter'].map(k => props['reset_key_' + k].place.find(p => p.code === 'J6'));
+  for (const [x, z, deg, hand] of [[0.62619, 23.24454, 120, 'left'], [0.52355, 23.11371, 135, 'right']]) {
+    w.hide();
+    const pad = text => view([x, 1.62, z], THREE.MathUtils.degToRad(deg), -0.56, text, false, false, false, 'J6');
+    const press = pad('Hold 1 with your ' + hand + '|index finger (1.0 s)'), anchor = m.position.clone();
+    const enter = pad('Hold Enter with your ' + hand + '|index finger (0.5 s)');
+    const left = Math.min(...eyes.flatMap(eye => keys.map(k =>
+      new THREE.Vector3(k.x + 0.032, k.y, k.z).project(eye).x)));
+    say([press, enter].every(v => v.inside && v.right < left - 0.08) && m.position.equals(anchor),
+      hand + ' index: steady countdown clear of all four keys in both eyes', JSON.stringify({ right: enter.right, left }));
   }
   w.hide();
   const route = 'Climate alarm in Workshop|Behind you: Climate panel';
