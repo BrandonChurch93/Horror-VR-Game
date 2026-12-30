@@ -1,4 +1,4 @@
-# Horror VR Game · Status 662 · Dec 30, 2026 MT
+# Horror VR Game · Status 663 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -13,11 +13,16 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`b495786`), [the Loading dock crate](../FLOWS.md#hide-in-the-loose-crate) no longer tells a spotted guard to wait. On a managed Tesla T4 in muted Quest 3 emulation, the tablet changed from a glow warning to “Spotted · Get out” at 2:27 AM. After closing it, the guard saw “Spotted · Exit: left grip + push” instead of “Wait”. Staying put led to a Lamplighter catch at 2:28 with one repair done. Pictures 2185–2188 are attached in the build chat.
+- MEASURED: both lights were off at contact, but the [night report](../FLOWS.md#get-caught-and-retry) remembered the tablet. Switching flashlight hands and returning to desktop kept the explanation and changed the controls to match. The [simulation test](../tools/lamp-report.mjs) also distinguished a witnessed entry, flashlight, both lights and an undiscovered hiding place. Cover, tablet and pause checks passed for keyboard and both hands, as did 115 headset text checks and 21 browser checks.
+- MEASURED: on the same Night 1 retry (seed 9), closing the tablet before discovery let the patrol pass. The crate correctly showed “Wait” at 2:28. The guard used the crate, upright sarcophagus and sheeted scaffold, repaired the roller door, case and PA, confirmed three repairs at 4:38, won at 6 AM and started Night 2 (seed 10). The GPU run reported no errors or lost graphics context. This was a scripted run, not a physical Quest.
+- MEASURED: all 136 local game payloads matched. The hosted desktop, restricted Quest-style frame and separate tab served the same game script without reported errors. Desktop switched from Camera 1 to 9 at 375 px, stayed paused in Security at 12:13 AM through a resize and resumed at volume 2 of 10. Muting the separate tab started neither clock.
+
+### Earlier playable checks
+
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`e45bbab`) prepares the [Statue’s close-up](../src/creatures/standins.js#L53) during full museum loading. On a managed Tesla T4, desktop and Quest 3 emulation each linked one new WebGL program during the first catch on `50ae5e5` and none on `e45bbab`. Both used the prepared program for the lunge and returned to the normal patrol program on retry. UNKNOWN: any change in frame time on a physical Quest.
 - MEASURED: the Statue caught the guard at 4:31 AM on desktop and 4:44 in emulated VR. The top of the head can leave the frame as the Statue rises. The mask and jaws were visible in both eyes during the dark flicker. Both scripted retries kept Night 1 (1912), hid three times, fixed the Workshop climate panel, Armour hall keypad and Restrooms tap, won at 6 AM and started Night 2 (1913). Pictures 2181–2184 are attached in the build chat.
 - MEASURED: [loading checks](../tools/statue-warmup.mjs) cover the office-only skip, interruption, graphics loss and retry. Full loading still took two draws on desktop and three in emulated VR. All 136 local payloads matched. The hosted desktop, restricted Quest-style frame and separate tab opened the updated build. At 375 px the tablet switched from Camera 1 to 9. The office clock stayed at 12:14 AM through a paused resize at volume 2 of 10.
-
-### Earlier playable checks
 
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`50ae5e5`) now explains [why the Statue caught you](../FLOWS.md#get-caught-and-retry). At 4:31 AM in the Lobby on desktop, the beam was on but didn't hold it. The report said to aim at its chest and hold S to back away. At 4:44 in Quest 3 emulation, both eyes showed that the flashlight was off and named the right trigger. Pictures 2177–2180 are attached in the build chat.
 - MEASURED: the [Statue simulation](../tools/statue-report.mjs) distinguished being seen getting in from being found later in a search. It also covered an interrupted entry, the locker and re-entry. The report now suggests breaking sight before hiding or trying a locker, not aiming a beam from cover. All 115 VR text checks and 21 browser checks passed.
@@ -506,7 +511,7 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: tell a hidden guard why the Lamplighter found them. MEASURED: the simulation distinguishes [light inside cover](../src/sim/night.js#L309) from [seeing the guard enter](../src/sim/night.js#L385), but the [report](../src/game/game.js#L178) only remembers lights at contact. Preserve the actual discovery on that entry so [retry advice](../src/game/screens.js#L33) still makes sense if the guard closed the tablet or switched off the beam before the catch.
+Next: act on “Spotted” in the [loose crate](../FLOWS.md#hide-in-the-loose-crate). Try to grip, push out and sprint past the Lamplighter right away. UNKNOWN: whether that warning gives the guard a usable escape while the tablet is up. The successful retry above avoided discovery, not a chase after discovery. Fix any input or movement problem a player encounters.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
