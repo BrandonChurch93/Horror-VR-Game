@@ -9,7 +9,7 @@ import { map, rules, nav, world, sim, blank } from './lib/listener-walk.mjs';
 import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { BODY_DT } from '../src/core/time.js';
-import { makeDirections, dispatch, DISPATCH_BREAK, turnText } from '../src/game/directions.js';
+import { makeDirections, dispatch, DISPATCH_BREAK, turnText, coverWait } from '../src/game/directions.js';
 import { atEdgeOf, byHandOf, wordsOf, closedCover, coverPrompt, WORDS } from '../src/game/input.js';
 import { sameNotice, leftOut } from '../src/game/screens.js';
 import { makeSource, makeInput } from '../src/xr/input.js';
@@ -486,6 +486,37 @@ checkDetours();
 passBottles(WORDS.keys, 'Tab');
 passBottles(WORDS.headset, 'X');
 passBottles(WORDS['headset, flashlight left'], 'A');
+// Wait is advice. The same first press still requests the exit, including
+// after a new sound while in cover or a tablet check during the search.
+const wait = coverWait([{ what: 'music', near: [{ who: 'listener' }] }]);
+function underCover(W, edge, spot, exit) {
+  body.start();
+  body.words(W, null, edge);
+  way.hide();
+  const n = { ...night, P: { ...night.P, entering: 0, exiting: 0, hidden: spot.i }, coverWait: '' };
+  const b = body.state;
+  body.step(blank, n);
+  const ordinary = b.prompt;
+  assert.match(ordinary, /get out$/);
+  n.coverWait = wait;
+  for (const tablet of [false, true, false]) {
+    body.step({ ...blank, tablet }, n);
+    assert.equal(b.prompt, wait + DISPATCH_BREAK + 'Exit: ' + exit);
+    assert(!body.human().leave);
+  }
+  n.coverWait = '';
+  body.step(blank, n);
+  assert.equal(b.prompt, ordinary);
+  n.coverWait = wait;
+  body.step({ ...blank, use: true }, n);
+  assert(body.human().leave);
+  body.step({ ...blank, use: true }, n);
+  assert(!body.human().leave);
+  body.step(blank, { ...n, P: { ...n.P, exiting: 0.25 } });
+  assert.equal(b.prompt, '');
+}
+underCover(WORDS.keys, null, tree, 'E');
+underCover(WORDS['keys, drag'], null, van, 'E');
 turnAtExit(WORDS.keys, null);
 assert.equal(coverPrompt(WORDS.keys, null, rail, false, false), 'E: hide in here (Cloakroom rail)');
 assert.equal(coverPrompt(WORDS.keys, null, sentry, false, false), 'E: hide in here (Sentry box)');
@@ -507,6 +538,12 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
+  underCover(W, edge, van, 'squeeze ' + hand + ' grip');
+  underCover(W, edge, tree, hand + ' grip + slide ' + hand);
+  underCover(W, edge, sentry, hand + ' grip + push');
+  assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait + DISPATCH_BREAK + 'Exit: ' + hand + ' trigger + slide ' + hand);
+  assert.equal(coverPrompt(W, edge, van, true, true, wait), wait + DISPATCH_BREAK + 'Exit: squeeze ' + hand + ' trigger');
+  assert.equal(coverPrompt(W, null, van, true, false, wait), wait + DISPATCH_BREAK + 'Exit: ' + W.use);
   assert.equal(coverPrompt(W, edge, rail, false, false), W.grab + ': slide right to hide (Cloakroom rail)');
   assert.equal(coverPrompt(W, edge, rail, true, false), W.grab + ': slide ' + hand + ' to get out');
   assert.equal(coverPrompt(W, edge, tree, true, false), W.grab + ': slide ' + hand + ' to get out');
@@ -534,6 +571,7 @@ for (const light of ['left', 'right']) {
     for (const full of [false, true]) {
       const button = hand + (full ? ' trigger' : ' grip');
       assert.equal(text(full), 'Release ' + button + '. Squeeze again on the bar.');
+      assert.equal(coverPrompt(W, edge, sentry, inside, full, wait), text(full));
       assert(!coverPrompt(W, edge, curtain, inside, full).includes('Release'));
       assert(!coverPrompt(W, edge, sentry, !inside, full).includes('Release'));
     }

@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning, coverWait, DISPATCH_BREAK } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { WORDS } from '../src/game/input.js';
@@ -102,6 +102,33 @@ for (const [key, value] of [['tablet', true], ['phase', 'entering'], ['phase', '
 // The exit prompt stays available; the notice must not send the player
 // out of cover, reopen the tablet, repeat a repair, or outlive the alert.
 const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out' };
+{
+  const pulse = { what: 'heartbeat', hiding: true, hunted: false };
+  const music = (...ids) => ({ what: 'music', near: ids.map(who => ({ who })) });
+  const wait = 'Wait for the music to fade';
+  const hiding = { hidden: 1, prompt: wait + DISPATCH_BREAK + 'Exit: left grip + push' };
+  // The creature track includes information for spatial playback. It
+  // must not give away a search outside the warning music.
+  assert.equal(coverWait([music(), pulse, { what: 'creature', who: 'listener', mode: 'search', far: 1 }]), '');
+  assert.equal(coverWait([{ ...pulse, hunted: true }]), 'Wait and listen');
+  assert.equal(coverWait([{ what: 'sting', who: 'listener' }, pulse]), 'Wait and listen');
+  for (const track of [music('listener'), music('lamp'), music('statue'), music('listener', 'lamp')]) {
+    const cue = coverWait([track, pulse]);
+    assert.equal(cue, wait);
+    assert.equal(dispatch({ ...session, coverWait: cue }, covered, route(), 'X'), null);
+  }
+  for (const tablet of [false, true]) {
+    assert.deepEqual(pausedWarning({ ...hiding, tablet }), { objective: 'Stay hidden', action: wait, desktop: wait });
+  }
+  assert.equal(pausedWarning({ ...hiding, hidden: 0.6 }), null);
+  assert.equal(pausedWarning({ hidden: 1, prompt: covered.prompt }), null);
+  const glow = makeTabletWarning();
+  glow.hear([music('lamp')]);
+  const raised = { ...covered, tablet: true, torch: false };
+  const warning = glow.read(raised, 'X');
+  assert.deepEqual(pausedWarning({ ...hiding, tablet: true, tabletWords: { warning } }, null, glow, raised),
+    { objective: '', action: 'Tablet glow · X to lower', desktop: 'Tablet glow · Tab to lower' });
+}
 for (const key of ['X', 'A', 'Tab']) {
   const alarm = () => dispatch(session, covered, route(), key)?.text;
   assert.equal(alarm(), 'Burst pipe in Storage   ·   ' + key + ': tablet');

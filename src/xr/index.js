@@ -353,7 +353,7 @@ export function installXR(o) {
       words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, routeCue: t.routeCue, coverCue: t.coverCue,
       hunterCue: t.hunterCue, byDesk: t.byDesk, black: t.black, hidden: t.hidden };
   }
-  function boards(w, raised) {
+  function boards(w, raised, sill) {
     let screen = null, prompt = null;
     if (w.title) {
       const { name, last, start, help, tip, retry } = w.title;
@@ -377,7 +377,16 @@ export function installXR(o) {
         lines.push({ text: direction, size: 0.24, bold: true, ink: w.coverCue ? '#a3e5c5' : '#ffce80', balance: true });
       } else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
     }
-    if (w.prompt) lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1 });
+    if (w.prompt) {
+      const [wait, exit] = w.hidden === 1 ? w.prompt.split(DISPATCH_BREAK) : [];
+      // Narrow sills have room for one line only. Don't grow the board
+      // into the opening or raise a second warning in front of a hunter.
+      if (exit && sill) lines.push({ text: 'Wait · ' + exit, size: 0.24 });
+      else if (exit) {
+        lines.push({ text: wait, size: 0.215, bold: true, ink: '#ffce80', gap: 0.32 });
+        lines.push({ text: exit, size: 0.215 });
+      } else lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1 });
+    }
     if (lines.length) prompt = { lines, raised, route: w.routeCue };
     return { screen, prompt };
   }
@@ -673,7 +682,7 @@ export function installXR(o) {
       const vanView = (aboutNow === 'H2' || aboutNow === 'H2 shut') && !gb.state.tablet && !G.tablet.group.visible
         ? promptEyes(cameras) : null;
       const deskView = w.byDesk ? promptEyes(cameras) : null;
-      words.frame({ coverLine, switchLine, deskView, vanView, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w, raised)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens });
+      words.frame({ coverLine, switchLine, deskView, vanView, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w, raised, sill)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens });
       const eye = cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }

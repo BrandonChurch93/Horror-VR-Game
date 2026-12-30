@@ -1,6 +1,7 @@
 import { makeWorld, createSim, SKILLS } from '../sim/night.js';
 import { makePaths } from '../sim/paths.js';
 import { BODY_PER_RULE, RULES_DT } from '../core/time.js';
+import { coverWait } from './directions.js';
 
 // The night in the browser: the rules' world, one night of it, and what the drawing and the sound need from each step.
 
@@ -140,6 +141,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     told = night.told ?? [];
     for (const e of told) story.push({ t: night.t, ...e });
     sounds = soundsOf();
+    nightView.coverWait = night.P.hidden >= 0 ? coverWait(sounds) : '';
     for (const fn of listeners) fn(sounds, told, session);
     // The scripted player thinks now what it wants for the next step of the rules, so that its body does it in the quarter second
     // before that step, as the simulator's player acts in the step it thinks in. A real player's night has no such head.
@@ -155,6 +157,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
 
   // what the body may read of the rules (it never writes)
   const nightView = {
+    coverWait: '',
     get P() { return night.P; }, get jobs() { return night.jobs; }, get hideOpen() { return night.hideOpen; }, get nmDone() { return night.nmDone; },
     get roomLit() { return night.roomLit; }, get coolUntil() { return night.coolUntil; }, get F() { return night.F; }, get t() { return night.t; }, R: sim.R,
   };
@@ -211,6 +214,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     night, body, source, seed, brain, cfg, step, state, creature, work, ruledCreature: (i, alpha) => creature(i, alpha, ruled), R: sim.R, roomIds,
     roomName: (o) => map.rooms.find((r) => r.id === o.room)?.name ?? o.room,
     get sounds() { return sounds; }, get told() { return told; }, get inputs() { return inputs; }, get story() { return story; },
+    get coverWait() { return nightView.coverWait; },
     get over() { return night.done; }, get clock() { return clockNow(); },
     // fn(sounds, told, session) is called after every step of the rules: the sound maker's way in
     onStep(fn) { listeners.push(fn); return () => listeners.splice(listeners.indexOf(fn), 1); },

@@ -79,6 +79,8 @@ What protects you from one creature can give you away to another. The night repo
 
 Listen for each creature's warning music. The first time you hear it on its own, a brief hint can appear. “Listener: stop” means it's on patrol. Stand still and let it pass. When the music fades, the directions come back. That isn't an all-clear.
 
+In cover, look below the opening. “Wait for the music to fade” means you can still hear danger. Keep watching the room. The exit control stays there if you need to leave early. Your own heartbeat won't keep the warning up.
+
 If the Listener hears you, read the amber line on the tablet. At the Great Hall arch, “Run left onto the red carpet” means keep running. Follow the compass to the red curtains. If the tablet says “Listener: center stick” instead, let the left stick spring back to centre, then tilt it halfway back. Just easing up won't cancel a sprint. On desktop, release Shift and hold Z + S when prompted. Sneak away from your last footstep. Lower the tablet before taking a grip.
 
 For an early distraction, turn left as you leave Security. Look for the [brass-handled coin tray](FLOWS.md#throw-the-lobby-coin-tray) on the donation stand. In VR, squeeze the handle with your free grip, swing and let go. On desktop, click to take the tray, aim and click again to throw. Throw away from the arch to the Great Hall. Wait for the Listener to follow the clatter, then sneak past. You can pick the tray up again.

@@ -371,12 +371,18 @@ function controlCue(heading, key, action) {
 // Start with what actually made it into the last picture. Never promote
 // a suppressed notice or a remembered sound to a new warning on pause.
 export function pausedWarning(view, warning, tabletWarning, body) {
-  if (view.tablet) {
+  if (view.tablet && view.tabletWords?.warning) {
     const action = view.tabletWords?.warning;
     const objective = view.tabletWords?.escapeHeading ?? view.tabletWords?.guide?.alert ?? '';
-    return action ? { objective, action, desktop: tabletWarning.read(body, 'Tab') ?? action } : null;
+    return { objective, action, desktop: tabletWarning.read(body, 'Tab') ?? action };
   }
-  if (!view.hunterCue || !view.said) return null;
+  // In cover the warning shares the exit prompt, not the pursuit
+  // overlay. Don't send the guard back to an alarm on pause.
+  if (view.hidden === 1 && view.prompt?.includes(DISPATCH_BREAK)) {
+    const [action] = view.prompt.split(DISPATCH_BREAK);
+    return { objective: 'Stay hidden', action, desktop: action };
+  }
+  if (view.tablet || !view.hunterCue || !view.said) return null;
   const [heading, move] = view.said.split(DISPATCH_BREAK);
   const action = move ?? heading;
   return { objective: move ? heading : '', action, desktop: warning?.desktopAction ?? action };
@@ -440,6 +446,15 @@ function warningMix(sounds) {
   const sting = stings[0]?.who, track = tracks[0]?.who;
   const mixed = tracks.length > 1 || stings.length > 1 || (sting && track && sting !== track);
   return { track, sting, hunted, mixed };
+}
+
+// A search can end before the music does. Use only the guard's mix,
+// never a creature's mode, path or position. A hidden guard has a
+// heartbeat even in an empty room. Only a hunted pulse counts here.
+export function coverWait(sounds) {
+  const { track, sting, hunted } = warningMix(sounds);
+  if (track) return 'Wait for the music to fade';
+  return sting || hunted ? 'Wait and listen' : '';
 }
 
 // The first leg clears the Lobby arch before turning west. The second
@@ -669,7 +684,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   const hidden = b.phase === 'hidden';
   // Let the guard follow a thrown or sliding load to the landing
   // without the route flashing across it as the grip opens.
-  if (b.tablet || (!hidden && (b.phase !== 'free' || b.loadMoving))) return null;
+  if (b.tablet || (hidden ? session.coverWait : b.phase !== 'free' || b.loadMoving)) return null;
   // A switch beside a doorway can stay in reach across the whole turn.
   // Let the brief route reminder through while passing it. Stopping gives
   // the switch its prompt back; the trigger and E work either way.
