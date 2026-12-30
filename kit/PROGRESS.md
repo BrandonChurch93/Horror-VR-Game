@@ -1,4 +1,4 @@
-# Horror VR Game · Status 640 · Dec 30, 2026 MT
+# Horror VR Game · Status 641 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,18 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) on `e7a629c`, the [walk from the hollow tree to Reset](../FLOWS.md#from-the-hollow-tree-to-reset) now keeps the next turn visible as you get closer by a walkable route. Pass the trolley or paint tins to keep following the turn. Stop or reach for the trolley to hide. Reset now names the hand to move to the dial. The countdown and its unit stay together. Pictures 2097–2100 are attached in the build chat.
+- MEASURED: before the fix, “Hold still” went blank at step 7390 while the Listener warning was still active. In the muted Workshop check on a managed Tesla T4, the stationary guard saw “Hold still” at all 59 samples with the warning active, including step 7390. At the same pose after 15 seconds of play, the next sample showed “Bear right: Climate panel” without another tablet press. Looking back at a close hunter clears the words to keep it visible.
+- MEASURED: a separate muted run of this build in scripted Quest 3 emulation (seed 1912) went from midnight in Security to the hollow tree at 12:38 AM. The guard waited at the bench from 1:00 to 1:08, finished the dial and saw Camera 4 restored at 1:16, cleared the keypad at 3:20 and hid in the sentry box at 3:25. After the tap repair at 5:22 the tablet counted three fixes from the middle stall. At 6 AM the chain dropped and the doors opened. Night 2 (1913) started in Security at midnight with no jobs. Both the focused and whole-night checks passed. All 21 pictures from those two checks matched their lengths and hashes.
+- MEASURED: the hosted Quest-style browser reached the title in the frame and in its own tab. Without a headset it showed “VR unavailable”. All 136 local payloads matched the game commit. Local checks passed for 96,828 direction pairs, both sides of 23 doors, cover prompts, tablet controls and carry, 408 hand readings across 12 repairs, 92 VR board checks and 201 dial checks.
+- MEASURED: the earlier `422fb22` run included a Listener catch at 12:36 AM, X retry and a win, but flagged four expectations. Two expected directions during a danger warning. Two sampled Reset a quarter second too early. The focused run on `0b3bfb3` exposed the separate warning gap fixed in `e7a629c`. The passing whole night on `e7a629c` was a fresh start, not that retry or a physical headset test.
+
+### Earlier playable checks
+
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) now [guides the first escape](../FLOWS.md#escape-down-the-carpet) from the Lobby arch to the hollow tree. On `8c52632`, the tablet and pause screen tell you to turn left past the arch and click the tilted left stick to run. On desktop, hold Shift. The compass stops pointing to the repair during pursuit.
 - MEASURED: in muted Quest 3 emulation on a managed Tesla T4 (seed 1912), the Listener caught the guard at 12:36 AM. X restarted the same night at midnight. On retry, both eyes showed “Straight ahead: red carpet” at the switch and “Hide behind the red curtains” at the bottles instead of offering the light or pickup. At HIDE, the tablet said “X: close · Grip and slide”. Pictures 2093–2095 show the turn and slide.
 - MEASURED: from the hollow tree at 12:38 AM the guard could see the Listener and “Danger · Stay hidden”. The warning survived pause and resume. At 12:44 the tablet pointed to the Service corridor again (picture 2096). The guard left at 12:45, fixed the Workshop panel by 1:08, the Armour hall keypad by 3:20 and the tap by 5:22. The front doors opened at 6 AM. Night 2 began in Security at midnight. This was a scripted run, not a physical headset test.
 - MEASURED: the [hosted Quest-style browser check](../FLOWS.md#open-the-game-from-a-quest-preview) reached the title in the frame and the separate tab on `8c52632`. Muting the tab left the game at the title. With no headset attached, the browser reported VR unavailable. The separate local desktop client clocked in at Security. All 136 local payloads matched the game commit, and all 23 cloud captures matched their lengths and hashes. Directions passed 96,828 location pairs, tablet and carry checks passed, and all 90 VR board checks passed.
-
-### Earlier playable checks
 
 - MEASURED: a fresh visit to the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) stopped before the title when the browser blocked image requests for the museum. The private player now reads the WebGL images from the same packs as the rooms. The hosted script matched `a1d5634`, and the desktop player clocked in at midnight. All 136 local payloads matched the game commit.
 - MEASURED: on the muted hosted desktop, the [office locker](../FLOWS.md#catch-an-alarm-after-a-hand-prompt) stayed usable through the first alarm. After the original notice expired, stepping back showed “Climate alarm in Workshop · Behind you: Lobby”. The tablet also pointed to the Lobby. At 12:32 AM inside the Lobby the next turn was left to Great Hall.
@@ -387,7 +393,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: leave the hollow tree after the search and follow only the in-game directions through the Service corridor to the Workshop. Can a new player get around the bench, find Reset, then switch from pressing the button to gripping and turning the dial? Fix any missing turn or unclear action in the playable game.
+Next: follow the motion sensor alert from the Workshop to the Armour hall keypad and sentry box. The winning script moved at 2:51 AM despite “Hold still”. Follow that warning instead, then use only the next turn and hand prompts. Make sure the player can find the right aisle, press 1, 5, 9 and Enter and reach cover without knowing the route.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.

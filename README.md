@@ -51,7 +51,7 @@ If an alarm rings while you're looking at a locker or a switch, you can still us
 
 The arrow doesn't know where the creatures are. If haze or a server outage takes out the cameras, the blank picture becomes a large compass. It names the next door or control and tells you which part of the repair is left. Close the tablet to work.
 
-Brief directions return when you close the tablet, enter another room or leave cover. They give way to hand prompts and nearby hunters. A new alarm can still name the room while you're hiding. Wait until it's safe to check your route. Once the alarms are clear, the arrow only appears for an escape or a [hiding place you asked for](#find-cover).
+Directions return when you close the tablet, enter another room or leave cover. As you make progress, the full alarm gives way to just the next turn. Stop at the striped trolley to hide or at the paint tins to take them. The controls still work as you pass. A new alarm can name the room while you're hiding. Once the alarms are clear, the arrow only appears for an escape or a [hiding place you asked for](#find-cover).
 
 For Quest 3, follow the [headset setup](src/xr/HOW-TO-PLAY-IN-VR.md) and [first walk](src/xr/FIRST-WALK-IN-VR.md). If the preview shows **Open game in new tab**, choose it and switch to that tab. Choose **Enter VR** before starting the night. Canceling the VR request leaves you at the title. Try again there.
 
@@ -83,7 +83,7 @@ See [the twelve repairs](src/xr/HOW-TO-PLAY-IN-VR.md#the-controls) for each gest
 
 What protects you from one creature can give you away to another. The night report gives a tip for the creature that caught you.
 
-The warning music has [visual cues that work with the sound off](FLOWS.md#play-with-the-sound-off). When you see “The Listener is near” or “Listener: stop” on the tablet, release the stick or movement keys. “Danger · Hold still” means keep waiting. Look around: the floating text clears for a close encounter. The directions come back when the warning ends, not when a timer runs out.
+The warning music has [visual cues that work with the sound off](FLOWS.md#play-with-the-sound-off). When you see “The Listener is near” or “Listener: stop” on the tablet, release the stick or movement keys. If the Listener passes behind you [at the Workshop bench](FLOWS.md#from-the-hollow-tree-to-reset), “Danger · Hold still” means keep waiting. Turning to face a nearby hunter clears the words so you can see it. A blank view isn't an all-clear. Watch for the next turn to return.
 
 In cover, look below the opening for “Danger · Stay hidden”. Open the tablet and the warning moves there, in place of the repair arrow. You can change cameras and read alarms, but the Lamplighter can see the glow. Close the tablet to see the warning by the exit again. You can leave early. Your own heartbeat won't keep the warning up, and a returning arrow doesn't mean the aisle is safe. Look before stepping out.
 

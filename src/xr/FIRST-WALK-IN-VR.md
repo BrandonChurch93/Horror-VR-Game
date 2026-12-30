@@ -22,8 +22,8 @@ Keep your tablet hand low and close to see over the screen. Lift it or reach for
 
 ## Survive until 6 AM
 
-1. Check the tablet for the first alarm. Follow the amber arrow, not the camera view. Close the tablet to work. Touch buttons with your free index finger and grip handles with that hand. Green means the repair is done.
-2. At “The Listener is near” (“Listener: stop” on the tablet), centre the stick and hold still. If the Listener hears you, follow the escape prompt instead. Hold the flashlight on the Statue to stop it. For the Lamplighter, switch off the light and put the tablet away, even in cover.
+1. Check the tablet for the first alarm. Follow the amber arrow, not the camera view. Close the tablet and follow the turns on foot. At the climate panel, hold Reset with your free index finger. When Reset turns green, lift your finger, grip the dial with that hand and turn it counterclockwise until the panel says RESTORED.
+2. At “The Listener is near” (“Listener: stop” on the tablet), centre the stick. If you see “Hold still”, wait for the directions to return. Looking at a nearby hunter clears the words, not the danger. If the Listener hears you, follow the escape prompt instead. Hold the flashlight on the Statue to stop it. For the Lamplighter, switch off the light and put the tablet away, even in cover.
 3. At **HIDE**, grip the striped bar. Pull a door, slide a curtain along its arrow or squeeze a bare bar. Release inside and watch the opening. “Stay hidden” appears by the exit or, if you open the tablet, in place of the repair arrow. Check the room when the warning clears. Grip the inside bar again to leave.
 4. Fix all three faults and stay alive until 6 AM. You don't have to reach the front doors. After a catch, retry with the button in the table or pull a trigger for a different night.
 
