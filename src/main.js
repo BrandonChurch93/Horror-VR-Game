@@ -14,6 +14,7 @@ import { Clock, BODY_PER_RULE } from './core/time.js';
 import { makeRenderer, glFacts, lightDesktop, desktopRatio } from './core/renderer.js';
 import { buildGreybox, buildStandIns } from './world/greybox.js';
 import { loadRooms, roomsOf } from './world/rooms.js';
+import { loadTexture } from './world/texture.js';
 import { loadAir } from './world/air.js';
 import { fetchPropFiles, loadProps } from './world/props.js';
 import { makeMirror } from './world/mirror.js';
@@ -281,9 +282,9 @@ async function boot() {
     loadAir(finished, base, LOOK, { baked }),
     capture || mode === 'autopilot' ? null : loadRulesWorld(navUrl, sightUrl),
     mine ? fetchPropFiles(mine, base, draw) : null,
-    capture || mode === 'autopilot' ? null : new THREE.TextureLoader().loadAsync(base + 'firstlight.jpg').catch(() => null),
+    capture || mode === 'autopilot' ? null : loadTexture(base + 'firstlight.jpg').catch(() => null),
     capture || mode === 'autopilot' || !finished.paintings ? null :
-      new THREE.TextureLoader().loadAsync(base + 'rooms/keeper.jpg').catch(() => null),
+      loadTexture(base + 'rooms/keeper.jpg').catch(() => null),
   ]);
   const free = new Uint8Array(floor);
   built = rooms;

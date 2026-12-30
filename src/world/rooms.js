@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import { surfacesFor, fetchSurfaces, shapeSurfaces } from './materials.js';
+import { loadTexture } from './texture.js';
 import { airLit } from './air.js';
 import { takeCanvases } from './gallery-hang.js';
 import { floorLit, ownStandIns } from '../core/play.js';
@@ -202,7 +203,7 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
     Promise.all(ids.map((id) => loader.loadAsync(base + index[id].file))),
     inTurn(),
     Promise.all(ids.map((id) => (baked && index[id].light ? new EXRLoader().loadAsync(base + index[id].light.one) : null))),
-    index.paintings && !plain ? new THREE.TextureLoader().loadAsync(base + 'rooms/studies.jpg').catch(() => null) : null,
+    index.paintings && !plain ? loadTexture(base + 'rooms/studies.jpg').catch(() => null) : null,
   ]);
   // The rooms' pieces that the game shows and leaves out are known by their meshes' names in the room's file,
   // <room>_<shape>__<part> (so a new file of a room is drawn right before its new record is folded). Their materials

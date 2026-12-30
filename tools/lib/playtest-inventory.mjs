@@ -86,7 +86,8 @@ export function inspect(tree,target='HEAD'){
   let raw=0,encoded=0;
   const batches=new Map();
   for(const [name,row] of Object.entries(packs)){
-    assert(clean(name)&&/\.(glb|exr|u8)$/.test(name));assert(Array.isArray(row)&&(row.length===2||row.length===3));
+    const image = name==='firstlight.jpg'||/^(rooms|tex)\/.*\.(jpg|png)$/.test(name);
+    assert(clean(name)&&(image||/\.(glb|exr|u8)$/.test(name)));assert(Array.isArray(row)&&(row.length===2||row.length===3));
     const [path,n,index]=row;
     assert(Number.isSafeInteger(n)&&n>0&&n<64*1024**2);
     // Count each download once and check each member with its own

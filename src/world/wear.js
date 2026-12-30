@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadTexture } from './texture.js';
 
 // Wear on a finished room's own surfaces. The look: old and used, no clean, new surface anywhere (kit/04-LOOK.md).
 // Two tiling pictures made by pipeline/assets/grime.py are laid over a surface by where it stands in the room, not by
@@ -155,7 +156,7 @@ let blank = null;
 // it is read without smaller copies, which would mix one piece of the layout with its neighbours.
 export function loadWearSheet(url) {
   if (!sheets.has(url)) {
-    sheets.set(url, new THREE.TextureLoader().loadAsync(url).then((t) => {
+    sheets.set(url, loadTexture(url).then((t) => {
       t.colorSpace = THREE.NoColorSpace;
       t.generateMipmaps = false;
       t.minFilter = THREE.LinearFilter;
@@ -170,7 +171,7 @@ export function loadWearSheet(url) {
 // The two wear pictures (public/tex/grime). They hold amounts, not colours.
 export function loadWear(base = './', aniso = 4) {
   if (!pictures) {
-    const get = (name) => new THREE.TextureLoader().loadAsync(`${base}tex/grime/${name}_1k.png`).then((t) => {
+    const get = (name) => loadTexture(`${base}tex/grime/${name}_1k.png`).then((t) => {
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.colorSpace = THREE.NoColorSpace;
       t.anisotropy = aniso;

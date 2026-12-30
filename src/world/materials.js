@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import MATS from '../../data/materials.json';
 import { loadWear, loadWearSheet, worn } from './wear.js';
+import { loadTexture } from './texture.js';
 
 // Scanned surfaces for finished rooms. data/materials.json says which texture each part of a room wears;
 // the files come from `npm run textures` (public/tex/<id>/<map>_<1k|2k>.jpg).
@@ -12,7 +13,7 @@ const come = new Map();    // the same files, once they have come: for a materia
 function load(base, id, map, res, aniso) {
   const key = `${id}/${map}_${res}`;
   if (!cache.has(key)) {
-    cache.set(key, new THREE.TextureLoader().loadAsync(`${base}tex/${id}/${map}_${res}.jpg`).then((t) => {
+    cache.set(key, loadTexture(`${base}tex/${id}/${map}_${res}.jpg`).then((t) => {
       const size = MATS.textures[id].size;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(1 / size, 1 / size);

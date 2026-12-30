@@ -53,6 +53,7 @@ mkdirSync(join(out,'packs'),{ recursive:true });
 // and lightmaps independent. Every member is compressed on its own, so the
 // browser need not decode a second model to get at the one it asked for.
 function batchFor(name) {
+  if (/\.(jpg|png)$/.test(name)) return 'textures';
   if (name.endsWith('.u8')) return 'grids';
   if (name.startsWith('props/')) return 'props';
   if (name.startsWith('hands/')) return 'hands';
@@ -72,13 +73,15 @@ for (const name of production) {
   const ext = extname(name);
   if (name === 'index.html' || ['.js','.json','.css'].includes(ext)) continue;
   const src = join('dist', name), dest = join(out, name);
-  if (['.jpg','.png'].includes(ext)) {
-    if (name.endsWith('_2k.jpg')) continue;
+  if (name.endsWith('_2k.jpg')) continue;
+  // Only the loading and title still is an ordinary HTML image. WebGL
+  // pictures need a readable origin even in a sandboxed game-only tab.
+  if (name === 'court.jpg') {
     mkdirSync(dirname(dest),{ recursive:true });
     copyFileSync(src,dest);
     continue;
   }
-  assert(['.exr','.glb','.u8'].includes(ext), 'Unrecognised asset: '+name);
+  assert(['.exr','.glb','.u8','.png','.jpg'].includes(ext), 'Unrecognised asset: '+name);
   const bytes = readFileSync(src);
   if (existsSync(dest)) {
     assert(readFileSync(dest).equals(bytes), 'Build mismatch: '+name);
@@ -155,8 +158,16 @@ function transport(manifest, rate) {
   const here = path => new URL(path,document.baseURI).href;
   const assets = new Map(Object.entries(manifest).map(([name,meta])=>[here(name),[...meta,name]]));
   const load = window.fetch.bind(window);
-  async function loadPack(name) {
-    const reply = await load(here(name));
+  async function loadPack(name, retry = true) {
+    let reply;
+    try {
+      reply = await load(here(name));
+    } catch (error) {
+      if (retry && error.name === 'TypeError') return loadPack(name, false);
+      throw error;
+    }
+    // One retry per shared request, not one for every texture in it.
+    if (retry && [502, 503, 504].includes(reply.status)) return loadPack(name, false);
     if (!reply.ok) throw new Error('Museum file '+name+' failed to load ('+reply.status+').');
     return reply.json();
   }
@@ -191,7 +202,8 @@ function transport(manifest, rate) {
         ? 'Preparing lights and cameras…' : 'Loading rooms · '+received.size+' of '+roomFiles.length;
     }
     const decoded = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(decoded,{headers:{'Content-Type':'application/octet-stream','Content-Length':String(length)}});
+    const type = asset.endsWith('.jpg') ? 'image/jpeg' : asset.endsWith('.png') ? 'image/png' : 'application/octet-stream';
+    return new Response(decoded,{headers:{'Content-Type':type,'Content-Length':String(length)}});
   };
   // Mirror the existing read-only player state for the browser QA client.
   window.render_game_to_text = () => {
