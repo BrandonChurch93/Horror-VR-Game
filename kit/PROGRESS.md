@@ -1,4 +1,4 @@
-# Horror VR Game · Status 637 · Dec 30, 2026 MT
+# Horror VR Game · Status 638 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,11 +11,17 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: on `90c3d68`, the [6 AM report](../FLOWS.md#retry-after-a-missed-repair) lists each unfinished repair by room and tablet label. The desktop run from the office locker showed Storage — Burst pipe, Antiquities — Open case and Armour hall — Motion sensor. All three lines, Retry night and New night were visible at five window sizes, including 375 × 520 and 960 × 400. Picture 2085 is attached in the build chat.
+- MEASURED: in muted Quest 3 emulation on a managed Tesla T4 (seed 9), fixing the roller door alone left two rows: Antiquities — Open case and Sculpture court — PA. Leaving VR and returning kept the list and changed the tablet hint from X to Tab and back. On the first X retry the Lamplighter caught the guard in the dock crate at 2:28 AM. The catch report showed the lit tablet, not the old list or the future PA alarm. Both retries began in Security at midnight on Night 1 with no alarms.
+- MEASURED: on the second retry the guard closed the tablet, locked the case by 3:01 AM, unplugged the PA by 4:32 and checked all three repairs from the scaffold at 4:38. The doors opened at 6 AM. New night started Night 2 at midnight. Pictures 2086–2088 show the chained doors, catch and win.
+- MEASURED: all 19 cloud captures matched their lengths and hashes. The runner marked two checks failed because it required 100% type size. Both missed-repair boards reported a fit at 95%; the room names and controls are visible in both eyes. All 17 text checks and 90 VR board checks passed. The older `daybreak-check.mjs chained` replay stopped at its input hash in `after-cover-route.mjs` before testing dawn. The recorded hash is unchanged.
+- MEASURED: all 136 local payloads in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) package matched the game commit. UNKNOWN: the version served in a fresh hosted tab after the upload. The hosted browser check timed out.
+
+### Earlier playable checks
+
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) served `7afc72a`. A fresh desktop visit passed clock-in, camera switching, pause and resume. In a restricted Quest-style browser frame the standalone game opened in a separate tab. Muting it left both tabs at the title with neither clock running.
 - MEASURED: in muted Quest 3 emulation on a managed T4, the [Lamplighter report](../FLOWS.md#get-caught-and-retry) showed the flashlight off and the tablet lit at the 2:28 AM catch in the dock crate. It reports the lights at contact, not what first attracted the hunter. The same report showed X and right trigger, A and left trigger after switching hands, Tab and F on desktop, then X and right trigger back in VR.
 - MEASURED: X restarted Night 1 at midnight. On the retry the guard closed the tablet at 2:25 AM, survived the patrol, finished all three repairs, reached 6 AM and started Night 2. All 15 captures matched their recorded lengths and hashes. Pictures 2081–2084 are in the build chat.
-
-### Earlier playable checks
 
 - MEASURED: on the private preview (`cab3ffa`), a quiet tablet now says “This glow can reveal your hiding spot.” The [VR controls](../src/xr/FIRST-WALK-IN-VR.md) explain that lowering your hand leaves it lit. Close it with X, A with a left-hand flashlight, or Tab on desktop. The reminder doesn't signal a nearby hunter or replace an alarm, escape instruction or the 6 AM objective.
 - MEASURED: in muted, scripted Quest 3 emulation on a managed Tesla T4 (seed 9, right flashlight), the reminder appeared at 12:01 AM in Security. The 12:13 roller door alarm replaced it on the same feed. It returned with one repair done inside the [loose crate](../FLOWS.md#hide-in-the-loose-crate) at 12:39. At 2:25 Camera 2 showed “Tablet glow · X to close” and the open case alarm. With the beam off but the tablet lit, the Lamplighter caught the guard in the crate at 2:28. Pictures 2077–2079 show the change and the retry prompt.
@@ -370,7 +376,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: when the doors stay chained at 6 AM, name the room of each missed repair in the desktop and VR night reports. Use only faults that actually went off and remain open. Keep a catch earlier in the night from revealing future alarms.
+Next: put the default night in a first-time player's hands. Start at the private Play it link without a seed override. Confirm the hosted revision and address anything that stops a new guard getting into VR, finding the first Workshop alarm or carrying the shift through dawn. Use the existing game, not a separate demo.
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
