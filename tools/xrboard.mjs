@@ -37,7 +37,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 
 const THREE = await import('three');
 const { XR } = await import('../src/xr/numbers.js');
-const { makeWords, promptLens } = await import(path.join(ROOT, 'src/xr/words.js'));
+const { facingFixedPanel, makeWords, promptLens, raisedPrompt } = await import(path.join(ROOT, 'src/xr/words.js'));
 
 const NAME = 'xr words prompt', SCREEN = 'xr words screen';
 const taken = (scene) => { const seen = []; scene.traverseVisible((o) => { if (o.isMesh) seen.push(o.name); }); return seen; };
@@ -377,10 +377,36 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   view([33.57, 1.62, 7.12], 1.51, 0, route, false);
   const trolley = view([33.57, 1.22, 7.12], 1.51, -1.06, route, false);
   say(trolley.inside, 'both climate lines survive the crouch at the trolley', JSON.stringify(trolley));
+  // On the next alarm the guard is still at the completed panel.
+  // Project the enamel CLIMATE sign and the bottom of the control face
+  // (climate.js) into both eyes, not just the prompt rectangle.
+  const use = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'))).hand.use;
+  const reset = props.climate_reset.place.find(p => p.code === 'J3');
+  const jobs = map.jobs.map(j => ({ ...j, wz: j.wy }));
+  const fromPanel = (look, hz = 1.007, fixedAt = 151.75) =>
+    facingFixedPanel({ hx: 40.197, hz, look }, jobs, [{ code: 'J3', fixedAt }, { code: 'J6', fixedAt: -1 }], use);
+  const alert = 'Motion sensor in Armour hall|Behind you: Service corridor';
+  const atPanel = pitch => view([40.197, 1.62, 1.007], 0, pitch, alert, false, false, true, fromPanel(0));
+  const projectedY = (x, y, z) => eyes.map(eye => new THREE.Vector3(x, y, z).project(eye).y);
+  const up = atPanel(0);
+  const signTop = Math.max(...projectedY(reset.x, reset.y + .43 + .069, reset.z - .071));
+  const downAtPanel = atPanel(-.95);
+  const panelBottom = Math.min(...projectedY(reset.x, reset.y + .03 - .215, reset.z + .0015));
+  say(up.inside && up.bottom > signTop && downAtPanel.inside && downAtPanel.top < panelBottom,
+    'turn clears the climate sign and restored panel in both eyes', JSON.stringify({ up, signTop, downAtPanel, panelBottom }));
+  say(fromPanel(0) === 'J3' && !fromPanel(Math.PI / 2) && !fromPanel(0, 2) && !fromPanel(0, 1.007, -1),
+    'only a nearby completed panel in front of the guard borrows the repair layout', fromPanel(0));
   const offer = 'Left grip: take paint tins', swing = 'Swing and release grip';
+  const shared = { routeCue: true, hunterCue: false };
   const junction = view([37.52, 1.62, 8.22], -5*Math.PI/4, 0,
-    'Ahead: Service corridor|' + offer, true);
-  say(junction.inside, 'turn and paint tins fit together at the Workshop bench', JSON.stringify(junction));
+    'Ahead: Service corridor|' + offer, raisedPrompt(shared, true, -1, 0), false, true);
+  const door = map.doors.find(d => d.code === 'D3');
+  const signBottom = Math.min(...[-.8, .8].flatMap(x =>
+    projectedY(door.x + x, map.door_h + .34 - .15, door.y - map.wall - .083)));
+  say(junction.inside && junction.top < signBottom, 'turn and paint tins stay below the Service corridor sign in both eyes',
+    JSON.stringify({ junction, signBottom }));
+  say(raisedPrompt(shared, true, -1, -.95) && raisedPrompt(shared, true, 0, 0) &&
+    raisedPrompt({ hunterCue: true }, false, -1, 0), 'looking down, gripping or seeing danger still raises the prompt', 'high slot');
   const tins = (eye, pitch, text) => view([38.2, eye, 7.7], -Math.PI/2, pitch, text, true);
   tins(1.62, 0, offer);
   const down = tins(1.05, -1.05, offer), reach = tins(0.93, -0.91, offer), grip = tins(0.93, -0.91, swing);

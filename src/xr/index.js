@@ -8,7 +8,7 @@ import { makeSession } from './session.js';
 import { makeInput, makeSource, titleControls } from './input.js';
 import { makeBody } from './body.js';
 import { makeHands } from './hands.js';
-import { makeWords, promptLens } from './words.js';
+import { facingFixedPanel, makeWords, promptLens, raisedPrompt } from './words.js';
 import { makeTune } from './tune.js';
 import { makeSettings } from './settings.js';
 import { makeVeil } from './veil.js';
@@ -634,7 +634,14 @@ export function installXR(o) {
       const fNow = gb.state.focus, ownLine = gb.state.phase === 'free' && gb.state.holding < 0 && !wish.panel.on && !w.said && !!w.prompt && w.prompt === gb.state.prompt;
       const fixed = w.repair && XR.words.over?.[w.repair] != null ? gb.jobs.find(j => j.code === w.repair) : null;
       const atRepair = fixed && Math.hypot(gb.state.x - fixed.wx, gb.state.z - fixed.wz) <= live.hand.use;
-      const aboutNow = atRepair ? fixed.code : fNow?.kind === 'job' ? fNow.o?.code ?? null : fNow?.kind === 'hide' && fNow.open && ownLine ? fNow.o?.code ?? null : fNow?.kind === 'hide' && !fNow.open && ownLine && fNow.o?.code ? fNow.o.code + ' shut' : fNow?.kind === 'switch' && ownLine ? fNow.o.room + '#' + fNow.o.i : null;
+      const routePanel = ph === 'night' && w.routeCue && !w.prompt && !fNow
+        ? facingFixedPanel(b, gb.jobs, G.session.night.jobs, live.hand.use) : null;
+      const aboutNow = atRepair ? fixed.code
+        : fNow?.kind === 'job' ? fNow.o?.code ?? null
+        : fNow?.kind === 'hide' && fNow.open && ownLine ? fNow.o?.code ?? null
+        : fNow?.kind === 'hide' && !fNow.open && ownLine && fNow.o?.code ? fNow.o.code + ' shut'
+        : fNow?.kind === 'switch' && ownLine ? fNow.o.room + '#' + fNow.o.i
+        : routePanel;
       // (R627) the open hiding spot the body stands free at (the game's own focus), for words.level: whatever the hand holds and whatever line is up
       const atNow = gb.state.phase === 'free' && fNow?.kind === 'hide' && fNow.open ? fNow.o?.code ?? null : null;
       const cameras = renderer.xr.getCamera().cameras;
@@ -657,7 +664,7 @@ export function installXR(o) {
       // and re-grip. A switch, repair or hide still gets its own layout.
       const loadLine = gb.state.phase === 'free' && !fNow && !!w.prompt && w.prompt === gb.state.prompt &&
         (gb.state.offer >= 0 || gb.state.holding >= 0);
-      const raised = w.hunterCue || loadLine;
+      const raised = raisedPrompt(w, loadLine, gb.state.holding, b.head.pitch);
       const lens = promptLens(cameras, b.head.pitch, raised, coverLine);
       // Looking sideways in cover can put the exit line on the camera
       // display. Use the actual slab even during the last part of a lift.
@@ -668,7 +675,7 @@ export function installXR(o) {
       words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);
       // The case and wall panels have two places for text: approaching
       // and looking down to work. The green confirmation stays in place.
-      const atPanel = (faultLine || atRepair) && XR.words.panelLine.jobs.includes(aboutNow);
+      const atPanel = (faultLine || atRepair || routePanel) && XR.words.panelLine.jobs.includes(aboutNow);
       const repairView = ((ownLine && faultLine || atRepair) && aboutNow === 'J7') || atPanel
         ? G.tablet.group.visible ? dock : promptEyes(cameras) : null;
       // R687: only this hiding place's own exit prompt, never a notice or a moving tablet.

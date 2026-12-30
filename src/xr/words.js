@@ -263,6 +263,28 @@ export function promptLens(cameras, pitch, raised, cover) {
   return { top: top < 1.5 ? Math.tan(top) : null, bottom: bottom > -1.5 ? Math.tan(bottom) : null };
 }
 
+// Focus ends at green, but a later alarm can arrive while the guard
+// still faces the same panel. Reuse its two anchors until turning away.
+export function facingFixedPanel(head, jobs, faults, reach) {
+  for (const fault of faults) {
+    if (!(fault.fixedAt >= 0) || !XR.words.panelLine.jobs.includes(fault.code)) continue;
+    const panel = jobs.find(j => j.code === fault.code);
+    if (!panel) continue;
+    const dx = head.hx - panel.wx, dz = head.hz - panel.wz;
+    const d = Math.hypot(dx, dz);
+    if (d <= reach && dx * Math.sin(head.look) + dz * Math.cos(head.look) >= d * Math.SQRT1_2)
+      return panel.code;
+  }
+  return null;
+}
+
+// A brief pickup offer shares the low turn, not the space occupied
+// by the door sign. Looking down to take it or gripping it lifts the
+// words above the hand. A hunter warning always has the high slot.
+export function raisedPrompt(w, loadLine, holding, pitch) {
+  return w.hunterCue || (loadLine && (!w.routeCue || holding >= 0 || pitch <= -Math.PI / 6));
+}
+
 export function makeWords({ scene, hides = [] }) {
   const W = XR.words;
   // Height of the prompt between the hand and the entrance sign.
