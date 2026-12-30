@@ -156,10 +156,10 @@ for (const aim of [[11.3,10],[11.3,3]]) {
   const { hits,to } = start(p);
   to(p.arrive);
   to(grab);
-  assert.match(b.prompt,/take bottle crate/);
+  assert.equal(b.prompt, 'Click: take bottles');
   to(grab+hz);
   assert.equal(b.holding,crate.i);
-  assert.match(b.prompt,/throw to distract/);
+  assert.equal(b.prompt, 'Click: throw to distract');
   to(grab+hz+1);
   assert(crate.air && b.holding<0 && !crate.broken);
   to(p.end);

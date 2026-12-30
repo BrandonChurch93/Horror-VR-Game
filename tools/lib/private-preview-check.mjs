@@ -281,7 +281,7 @@ async function test(){
         for(let k=0;k<8;k++)if(g.put(m.x+Math.cos(k*Math.PI/4)*.7,m.z+Math.sin(k*Math.PI/4)*.7,m.x,m.z))return true;
         return false;
       });
-      const can=staged&&await wait(()=>window.__game.screen().prompt==='Click: take bottle crate',null,20000);
+      const can=staged&&await wait(()=>window.__game.screen().prompt==='Click: take bottles',null,20000);
       mark('N3 fixture offers a pickup',can);
       if(!can)return;
       await present();await snap('pickup');
@@ -290,6 +290,8 @@ async function test(){
       mark('one click picks up N3',held);
       if(!held)return;
       const heldView=await state();
+      mark('the held bottles explain the distraction',
+        await wait(()=>window.__game.screen().prompt==='Click: throw to distract',null,20000));
       await page.mouse.down();
       await page.mouse.move(cx-43,cy+7,{steps:2});
       await page.mouse.up();

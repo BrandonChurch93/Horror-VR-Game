@@ -271,13 +271,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
         if (dx * fx + dz * fz < 0.2 * Math.hypot(dx, dz)) return '';
       }
       s.offer = t.i;
-      if (t.code === 'N3') return `${W.grab}: take bottle crate`;
+      // On the dock the tablet can be pointing to the loose crate for cover.
+      if (t.code === 'N3' || t.code === 'N21') return `${W.grab}: take bottles`;
       if (t.code === 'N7') return `${W.grab}: take paint tins`;
       if (t.code === 'N10') return `${W.grab}: take mugs`;
       if (t.code === 'N12') return `${W.grab}: take spray bottles`;
       if (t.code === 'N29') return `${W.grab}: take coin tray`;
       if (t.code === 'N26') return `${W.grab}: take glasses`;
-      return t.code === 'N21' ? `${W.grab}: take bottles` : `${W.grab}: pick up ${of(t)}`;
+      return `${W.grab}: pick up ${of(t)}`;
     }
     return '';
   }

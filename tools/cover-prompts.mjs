@@ -458,7 +458,7 @@ function passBottles(W, key) {
   const bottles = body.takeable();
   assert.equal(body.makers[bottles]?.code, 'N3');
   assert.equal(b.offer, bottles);
-  assert.equal(b.prompt, W.grab + ': take bottle crate');
+  assert.equal(b.prompt, W.grab + ': take bottles');
   assert.equal(cue()?.text, 'Cover: Loose crate' + DISPATCH_BREAK + 'Turn left');
   assert.equal(dispatch(session, { ...b, coverRequest: null }, directions(b, n), key), null);
   const hazard = dispatch(session, b, { ...directions(b, n), dockAhead: 'N1' }, key);
@@ -468,12 +468,19 @@ function passBottles(W, key) {
   assert.equal(b.offer, bottles);
   body.step({ ...blank, grab: true, want: bottles }, n);
   assert.equal(b.holding, bottles);
-  assert.match(b.prompt, /to distract$/);
+  assert.equal(b.prompt, key === 'Tab' ? 'Click: throw to distract' : 'Swing and release to distract');
   assert.equal(cue(), null);
   body.step({ ...blank, throw: true }, n);
   assert.equal(b.holding, -1);
   assert(b.loadMoving);
   assert.equal(cue(), null);
+  for (let i = 0; b.loadMoving && i < 2 / BODY_DT; i++) {
+    n.t += BODY_DT;
+    body.step(blank, n);
+  }
+  assert(body.makers[bottles].broken);
+  assert.equal(b.offer, -1);
+  assert.equal(cue()?.text, 'Cover: Loose crate' + DISPATCH_BREAK + 'Straight ahead');
 }
 checkDetours();
 passBottles(WORDS.keys, 'Tab');

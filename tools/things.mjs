@@ -353,10 +353,12 @@ try {
       say('each noise maker stands as high as the map says: its own line where it has one (R232), else its furniture or the floor', rows232.length === 33 && wrong.length === 0,
         { byItsOwnLine: given.map((r) => `${r.code} ${r.name}: stands at ${r.stands} m, its pieces lie at ${r.shards} m`), onTheFloor: rows232.filter((r) => r.stands === 0).length, wrong: wrong.map((r) => `${r.code} stands ${r.stands} wanted ${r.want}, pieces ${r.shards} wanted ${r.wantShards}`) });
     }
+    const shortNames = { N3: 'bottles', N7: 'paint tins', N10: 'mugs', N12: 'spray bottles',
+      N21: 'bottles', N26: 'glasses', N29: 'coin tray' };
     for (const m of things.makers.filter((q) => q.canThrow)) {
       const row = { code: m.code, name: m.name, kind: m.kind, how: 'thrown', ok: false };
-      const bottles = m.code === 'N21';
-      const offer = bottles ? '^Click: take bottles$' : '^Click: pick up ' + esc(m.takes) + ' \\(' + esc(m.name) + '\\)$';
+      const load = shortNames[m.code];
+      const offer = load ? '^Click: take ' + esc(load) + '$' : '^Click: pick up ' + esc(m.takes) + ' \\(' + esc(m.name) + '\\)$';
       const words = await N.stand([m.x, m.z], m.from, offer, m.take);
       if (words) {
         const mk = await N.mark();
@@ -369,7 +371,7 @@ try {
         }
         const throwWords = await N.prompt();
         const let_go = held && await N.click(() => window.__game.night().player.holding === null, null);
-        const release = bottles ? 'Click: throw bottles' : `Click: throw ${m.takes} (${m.name})`;
+        const release = m.code === 'N3' ? 'Click: throw to distract' : 'Click: throw ' + (load ?? `${m.takes} (${m.name})`);
         row.words = words; row.ok = let_go && !!m.takes && throwWords === release && await N.heard('landed', 'thing', m.code, mk, 10);
       } else row.note = 'no words to pick it up';
       rows.push(row); console.log(JSON.stringify(row));
