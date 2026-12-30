@@ -240,6 +240,37 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   const reminder = makeRouteReminder();
   const line = { code: 'J8', room: 'storage' };
   const step = { ...guard, tablet: false, pace: 'run' };
+  // At the final PA pull both themes are playing, but only the
+  // Lamplighter sounds a new chase. Music alone can't start it.
+  const court = [music('statue', 'lamp'), { ...live, hiding: false }];
+  const bronze = { what: 'sting', who: 'statue' };
+  for (const [sounds, lit] of [[court, true], [[...court, lamp], false],
+    [[...court, lamp, bronze], true], [[music('lamp'), pulse, lamp], true],
+    [[music('statue'), live, lamp], true]]) {
+    const w = makeTabletWarning();
+    w.hear(sounds, '', lit);
+    assert(!w.escaping);
+    w.hear(court, '', true);
+    assert(!w.escaping);
+  }
+  for (const end of [[live], [music('statue'), live], [...court, bronze],
+    [...court, entering], [...court, { what: 'hunt ends', who: 'lamp' }]]) {
+    const w = makeTabletWarning();
+    w.hear([music('statue'), live, bronze], '');
+    assert(w.statueChasing);
+    w.hear([...court, lamp], '', true);
+    assert(w.escaping && !w.statueChasing);
+    assert.equal(w.read(guard, 'Tab'), 'Hold Shift to run');
+    assert.equal(w.onFoot({ ...guard, tablet: false }, () => 'A').text,
+      'The Lamplighter found you' + DISPATCH_BREAK + 'Run: click tilted left stick');
+    w.hear([music('lamp', 'statue'), live], '', true);
+    assert.equal(w.onFoot(step, () => 'X').text,
+      'The Lamplighter found you' + DISPATCH_BREAK + 'Run around a corner');
+    assert(!w.onFoot({ ...step, prompt: 'Left grip' }, () => 'X'));
+    w.hear(end, '', true);
+    w.hear(court, '', true);
+    assert(!w.escaping);
+  }
   assert(!reminder(step, night, line, false, chase.escaping));
   // The guard can outrun the theme while the hunter is still searching.
   // Restore both the repair bearing and the on-foot reminder on that tick.

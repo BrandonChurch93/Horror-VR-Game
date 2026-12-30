@@ -329,6 +329,23 @@ assert.deepEqual(strip.angles, []);
 assert.deepEqual(strip.lines.slice(5), ['Tap (Restrooms)', 'Y: Next · ' + map.cams[0].name]);
 assert.deepEqual(pauseTablet(hiddenFeed, inside), { objective: 'Stay hidden',
   action: 'Tablet glow · X to close', desktop: 'Tablet glow · Tab to close' });
+// A clear Lamplighter sting in the room light replaces the turn, not
+// the repairs. Pausing offers the keyboard equivalent of the stick click.
+{
+  const lit = makeTabletWarning();
+  const mix = [music('statue', 'lamp'), pulse];
+  lit.hear([...mix, sting('lamp')], '', true);
+  for (const key of ['X', 'A', 'Tab']) {
+    const { warning, escape } = lit.panel(guard, key, way);
+    const feed = check(key, 9, way, warning, null, escape);
+    assert(!feed.guide && feed.fixed === 2 && strip.lines.includes('Tap (Restrooms)'));
+    assert.deepEqual(pauseTablet(feed, guard, lit), { objective: 'The Lamplighter found you',
+      action: key === 'Tab' ? 'Hold Shift to run' : 'Run: click tilted left stick', desktop: 'Hold Shift to run' });
+    lit.hear(mix, '', true);
+  }
+  lit.hear([pulse], '');
+  assert.equal(lit.read(guard, 'Tab'), null);
+}
 const bronze = listen([music('statue')]);
 assert.equal(bronze, 'Statue: use beam or switch');
 for (const [key, cam, trigger] of [['Tab',2,'F'], ['X',3,'Right trigger'], ['A',9,'Left trigger']]) {

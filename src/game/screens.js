@@ -30,8 +30,8 @@ export function nightReport(number, session, creatures) {
 
 const SEEN_ENTERING = 'It saw you getting in.\nTurn a corner before you hide.';
 
-// In cover and on the way out, we know the first sighting. In an
-// unrelated chase we only know what was lit at contact.
+// A witnessed entry or a light inside cover takes precedence over
+// what started an earlier chase in the open.
 // Only the observation is history. The controls belong to the next try.
 function lampTip(atCatch, key) {
   const controls = `In play: ${key} for tablet · ${FLASHLIGHT[key]} for beam`;
@@ -48,6 +48,8 @@ function lampTip(atCatch, key) {
     const action = leftCover ? run : 'Keep the beam off and the tablet closed.';
     return `${clue}\n${action}\n${controls}`;
   }
+  if (atCatch.roomLights)
+    return 'The room lights gave you away.\nThey hold the Statue, not the Lamplighter.\nRun around a corner before you hide.';
   if (flashlight && tablet)
     return `Your flashlight and tablet were both lit.\nSwitch off the beam and close the tablet.\n${controls}`;
   if (flashlight)

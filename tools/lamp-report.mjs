@@ -119,4 +119,56 @@ for (const leftCover of ['tablet', 'flashlight', 'both', 'sight']) {
 }
 assert.match(advice(null), /flashlight and tablet were off/);
 assert.equal(retryTip({ ...loss, win:true, atCatch:{ cover:'tablet' } }), '');
-console.log('PASS: seen entry, first light, dark cover, catch after exit, end of pursuit, re-entry and retry controls');
+
+// The switch is in reach; the hunter has an unobstructed view of it.
+// Trigger the ordinary switch, sight, search and contact rules.
+const sw = nav.switches.findIndex(s => s.room === 'sculpture');
+function inCourt(distance = 8) {
+  const night = sim.openNight({ ...rules, wakeClear:0 }, null, 1912,
+    { only:['lamp'], wakeAll:true });
+  const lamp = night.C.find(c => c.id === 'lamp'), g = nav.switches[sw].node;
+  lamp.node = sim.roomNodes[sim.R.sculpture].find(p => sim.eu(g, p) >= distance
+    && sim.dist(g, p) < distance + 1 && sim.los(g, p));
+  assert(lamp.node >= 0);
+  const step = input => night.tick({ x:nav.x[g], y:nav.y[g], ...input });
+  return { night, lamp, step };
+}
+for (const [distance, input, first] of [
+  [8, {}, 'room'], [8, { flash:true }, 'flashlight'], [8, { tablet:true }, 'tablet'],
+  [8, { flash:true, tablet:true }, 'flashlight'], [3, {}, 'glow'],
+]) {
+  const { night, lamp, step } = inCourt(distance);
+  step({ sw, ...input });
+  assert(night.roomLit[sim.R.sculpture]);
+  assert.equal(lamp.sees, true);
+  assert.equal(lamp.ep.firstLight, first);
+  step({ sw }); // lights out before it arrives
+  assert.equal(lamp.sees, first === 'glow');
+  step({ tablet:true }); // a closer sighting must not replace the first
+  for (let i = 0; i < 25 && !night.done; i++) step();
+  assert.equal(night.result.caughtBy, 'lamp');
+  assert(!night.roomLit[sim.R.sculpture] && !night.P.flash && !night.P.tablet);
+  assert.equal(lamp.ep.firstLight, first);
+  assert.equal(night.result.chases[lamp.i], 1);
+}
+{
+  const { night, lamp, step } = inCourt();
+  step({ sw });
+  assert.equal(lamp.ep.firstLight, 'room');
+  step({ sw });
+  const far = { x:nav.x[locker.node], y:nav.y[locker.node] };
+  for (let i = 0; i < 100 && lamp.ep && !night.done; i++) step(far);
+  assert(!night.done && !lamp.ep);
+  step({ x:nav.x[lamp.node], y:nav.y[lamp.node] });
+  assert.equal(night.result.caughtBy, 'lamp');
+  assert.equal(lamp.ep.firstLight, 'glow');
+}
+for (const key of ['Tab', 'X', 'A']) {
+  const tip = more => retryTip({ ...loss, atCatch:{ roomLights:true, ...more } }, key);
+  assert.match(tip({ flashlight:true }), /^The room lights gave you away\.\nThey hold the Statue, not the Lamplighter\.\nRun around a corner before you hide\.$/);
+  assert.equal(tip({ cover:'sight' }), advice('sight', key));
+  assert.equal(tip({ cover:'entering' }), advice('entering', key));
+  assert.equal(tip({ cover:'flashlight' }), advice('flashlight', key));
+  assert.match(tip({ leftCover:'tablet' }), /^Your tablet gave away your hiding spot\./);
+}
+console.log('PASS: cover entry and exit, re-entry, room vs devices and bulb, blackout, fresh pursuit and retry controls');

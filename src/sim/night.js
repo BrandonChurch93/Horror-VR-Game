@@ -298,14 +298,14 @@ function createSim(W) {
     function lampSenses(c) {
       // Keep Round 15 and the node-driven ghost on their original rays.
       const e = c.eP, l = e <= 45 && (P.own ? lampLine(c.px, c.py, P.px, P.py) : los(c.node, P.node));
-      if (P.flash && ((l && e <= cfg.lamp.seeFlash) || c.dP <= cfg.lamp.glow)) return true;
-      if (P.tablet && l && e <= cfg.lamp.seeTablet) return true;
-      if (l && e <= cfg.lamp.lampR) return true;
-      if (l && roomLitEff(ROOM[P.node]) && ROOM[c.node] === ROOM[P.node]) return true;
-      return false;
+      if (P.flash && ((l && e <= cfg.lamp.seeFlash) || c.dP <= cfg.lamp.glow)) return 'flashlight';
+      if (P.tablet && l && e <= cfg.lamp.seeTablet) return 'tablet';
+      if (l && e <= cfg.lamp.lampR) return 'glow';
+      if (l && roomLitEff(ROOM[P.node]) && ROOM[c.node] === ROOM[P.node]) return 'room';
+      return null;
     }
     function lampStep(c) {
-      const cl = cfg.lamp; let know = false;
+      const cl = cfg.lamp; let sight = null;
       if (P.hidden >= 0) {
         if (c.knowsHide < 0 && (P.flash || P.tablet) && c.eP <= cl.seeTablet && los(c.node, P.node)) {
           // Only the first sighting counts. Closing the tablet or switching
@@ -314,10 +314,18 @@ function createSim(W) {
           c.foundHideBy = P.flash ? (P.tablet ? 'both' : 'flashlight') : 'tablet';
           log('found', { who: c.id, hide: hides[P.hidden].code, how: c.foundHideBy });
         }
-      } else know = lampSenses(c);
-      c.sees = know;
+      } else sight = lampSenses(c);
+      c.sees = !!sight;
       if (c.knowsHide >= 0 && P.hidden !== c.knowsHide) c.knowsHide = -1;
-      if (know) { if (!HUNT[c.mode]) startEp(c, true); c.mode = 'chase'; c.last = P.node; }
+      if (c.sees) {
+        // A lit room can reveal the guard well beyond the bulb. Remember
+        // the first sighting, not each closer look on the way to contact.
+        if (!HUNT[c.mode]) {
+          startEp(c, true);
+          c.ep.firstLight = sight;
+        }
+        c.mode = 'chase'; c.last = P.node;
+      }
       else if (c.mode === 'chase') c.mode = 'goto';
       if (c.knowsHide >= 0) { if (!HUNT[c.mode]) startEp(c, true); c.mode = 'open'; c.last = hides[c.knowsHide].node; }
       else if (c.mode === 'open') c.mode = 'goto';

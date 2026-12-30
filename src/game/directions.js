@@ -539,7 +539,7 @@ function dockLeg(b, cover) {
   return { cover: cover.code, next: SHORT_COVER[cover.code], heading: 'The Listener heard you', action };
 }
 
-function warningMix(sounds, statueChasing = false) {
+function warningMix(sounds, statueChasing = false, roomHunt = false) {
   const tracks = sounds.find(s => s.what === 'music')?.near ?? [];
   const hunted = sounds.some(s => s.what === 'heartbeat' && s.hunted);
   const stings = sounds.filter(s => s.what === 'sting');
@@ -547,10 +547,16 @@ function warningMix(sounds, statueChasing = false) {
   // The beam won't alert a Listener. A distinct Statue charge over
   // those two themes still calls for light. Never guess from two
   // themes alone or tell the guard to light up near a Lamplighter.
-  if (hunted && tracks.length === 2 && tracks.some(t => t.who === 'statue') &&
-      tracks.some(t => t.who === 'listener') &&
-      (stings.length === 1 ? sting === 'statue' : !stings.length && statueChasing))
-    return { track: 'statue', sting, hunted, mixed: false };
+  if (hunted && tracks.length === 2 && tracks.some(t => t.who === 'statue')) {
+    if (tracks.some(t => t.who === 'listener') &&
+        (stings.length === 1 ? sting === 'statue' : !stings.length && statueChasing))
+      return { track: 'statue', sting, hunted, mixed: false };
+    // Room lights can hold the Statue while exposing the guard to the
+    // Lamplighter. Don't let the Statue's theme bury a distinct chase.
+    if (roomHunt && tracks.some(t => t.who === 'lamp') &&
+        (!stings.length || (stings.length === 1 && sting === 'lamp')))
+      return { track: 'lamp', sting, hunted, mixed: false };
+  }
   const mixed = tracks.length > 1 || stings.length > 1 || (sting && track && sting !== track);
   return { track, sting, hunted, mixed };
 }
@@ -606,8 +612,8 @@ function carpetLeg(arch, b) {
 // who made it only while the heartbeat agrees and the mix stays clear.
 export function makeTabletWarning(escapeLeg, toCover, controls = () => null) {
   let hunted = false, pursuit = null, cue = null, wait = '', heldRoom = null, fleeing = false;
-  function hear(sounds, coverCue) {
-    const mix = warningMix(sounds, pursuit === 'statue');
+  function hear(sounds, coverCue, roomHunt = false) {
+    const mix = warningMix(sounds, pursuit === 'statue', roomHunt);
     const { track, sting, mixed } = mix;
     const spotted = wait === SPOTTED.line;
     // A racing heart tells us to clear the view even if two themes
@@ -623,10 +629,10 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null) {
       (s.room === heldRoom && ['light off', 'breaker pops', 'light put out'].includes(s.what))))) heldRoom = null;
     cue = null;
     if (!mixed && sting && hunted) pursuit = sting;
-    // Discovery belongs to one stay in cover. Carry it across the exit
-    // only for the same clear Lamplighter hunt, not an ordinary patrol.
+    // Only a fresh sting can start the run in the open. Leaving cover
+    // still requires a discovery during that stay, not a nearby patrol.
     fleeing = pursuit === 'lamp' && !sounds.some(s => s.what === 'in hiding') &&
-      (sounds.some(s => s.what === 'out of hiding') ? spotted : fleeing && !sting);
+      (sounds.some(s => s.what === 'out of hiding') ? spotted : sting ? roomHunt : fleeing);
     if (mixed) return;
     if (hunted && !pursuit && !sting) return;
     // True quiet can release the guard after a search. A confused or

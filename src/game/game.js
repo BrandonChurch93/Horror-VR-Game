@@ -135,11 +135,12 @@ export async function makeGame(o) {
     listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser, backToBox, tabletKey);
     warning = null;
     tabletWarning = makeTabletWarning(listen.escape, directions.toCover, () => filler);
+    const lamp = session.night.C.find(c => c.id === 'lamp');
     session.onStep((s, t, ses) => {
       const inDock = route.room === 'dock';
       warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting,
         inDock ? dockCover : null, body.state.z >= van.piece.y1);
-      tabletWarning.hear(s, ses.coverWait);
+      tabletWarning.hear(s, ses.coverWait, lamp.ep?.firstLight === 'room');
       for (const fn of soundListeners) fn(s, t, ses);
     });
     creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
@@ -178,8 +179,9 @@ export async function makeGame(o) {
       report.atCatch = { flashlight: flash, cover };
       if (M.caughtBy === 'lamp') {
         report.atCatch.tablet = tablet;
-        const giveaway = session.night.C[end.who].ep?.leftCover;
-        if (!cover && giveaway) report.atCatch.leftCover = giveaway;
+        const hunt = session.night.C[end.who].ep;
+        if (!cover && hunt?.leftCover) report.atCatch.leftCover = hunt.leftCover;
+        else if (!cover && hunt?.firstLight === 'room') report.atCatch.roomLights = true;
       }
     } else if (M.caughtBy === 'listener') {
       // A catch requires fresh hearing. The guard may already have stopped
