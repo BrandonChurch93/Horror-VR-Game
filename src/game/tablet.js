@@ -134,10 +134,10 @@ export function buildTablet({ map, rules, renderer, camera }) {
   }
   // Only repaint after a new instruction or a five-degree turn. This
   // texture replaces a lost feed, never a working camera picture.
-  function writeOutage(dead, guide, many, coverWarning) {
+  function writeOutage(dead, guide, many, warning) {
     const title = guide?.alert ?? dead[1];
     const text = guide ? [title, guide.lower, guide.angle, guide.caption, guide.next, many, guide.action].join('\n')
-      : [coverWarning, ...dead].join('\n');
+      : [warning, ...dead].join('\n');
     if (card.text === text) return;
     card.text = text;
     const g = card.g, amber = '#ffca76', pale = '#e2f6e9';
@@ -149,14 +149,14 @@ export function buildTablet({ map, rules, renderer, camera }) {
       g.font = 'bold ' + size + 'px system-ui, sans-serif';
       g.fillStyle = ink; g.fillText(words, x, y, width);
     };
-    if (coverWarning) {
+    if (warning) {
       // One instruction in place of the compass. Keep the camera fault
       // separate from the guard's warning, and the controls on the strip.
       g.fillStyle = '#132d24'; g.fillRect(0, 0, 480, 50);
       line(dead[1], 18, 26, 24, pale, 444);
       g.fillStyle = amber; g.fillRect(0, 50, 480, 3);
       g.textAlign = 'center';
-      const parts = coverWarning.split(' · ');
+      const parts = warning.split(' · ');
       parts.forEach((part, i) => line(part, 240, 161 + (i - (parts.length - 1) / 2) * 56, 38, amber, 444));
     } else if (guide) {
       g.fillStyle = '#372716'; g.fillRect(0, 0, 480, 46);
@@ -192,13 +192,11 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // A warning replaces the location only when it isn't on the card.
   // Keep the camera, clock, repair count and every alarm in either case.
   const ROWS = 4;
-  function writeStrip({ clock, cam, list, route, fixed, total, guide, controls, warning, active }) {
+  function writeStrip({ clock, cam, list, route, fixed, total, guide, controls, warning, active, hold }) {
     const camera = 'CAM ' + (cam + 1), name = map.cams[cam].name;
     const room = route.here || 'Security office', progress = fixed + ' of ' + total + ' fixed';
     const lines = [clock + '  ' + camera + '  ' + name, ...list];
-    const inCover = !!route.coverAction;
-    const hold = !inCover && !route.next && route.heading;
-    const directions = [warning ?? 'You: ' + room, ...(inCover ? [progress] : hold ? [hold, progress] : route.next
+    const directions = [warning ?? 'You: ' + room, ...(hold ? [progress] : route.next
       ? [route.turn.toUpperCase(), route.next, progress]
       : [progress, fixed === total ? 'Survive until 6 AM' : 'Fix all by 6 AM'])];
     // The large compass already shows the bearing when cameras are out.
@@ -228,12 +226,12 @@ export function buildTablet({ map, rules, renderer, camera }) {
 
     g.fillStyle = active ? '#24190c' : '#0a1b15'; g.fillRect(0, 136, stripW, 152);
     g.fillStyle = active ? amber : '#537662'; g.fillRect(0, 136, stripW, 4);
-    if (!active || (inCover && list.length === 1)) {
+    if (!active || (hold && list.length === 1)) {
       if (heading !== null) {
         pointer(53, 177, 33);
         text(turnText(route.turn) + '  ·  ' + route.next, 104, 178, 52, amber, 636);
         text(list[0], 1005, 178, 44, mint, 245, 'right');
-      } else text(hold ? hold + '  ·  ' + list[0] : list[0], 18, 178, 53, active ? amber : pale, 988);
+      } else text(list[0], 18, 178, 53, active ? amber : pale, 988);
       text(controls[0], 18, 248, 50, mint, 694);
       if (controls[1]) text(controls[1], 1005, 248, 50, mint, 267, 'right');
     } else if (list.length === 1) {
@@ -242,15 +240,15 @@ export function buildTablet({ map, rules, renderer, camera }) {
       else if (heading !== null) {
         pointer(53, 247, 33);
         text(turnText(route.turn) + '  ·  ' + route.next, 104, 248, 55, pale, 902);
-      } else text(hold || 'Fix all by 6 AM', 18, 248, 50, pale, 988);
+      } else text('Fix all by 6 AM', 18, 248, 50, pale, 988);
     } else {
       // With several alarms the amber one owns the bearing. Keep all
       // three room names visible. The outage card has its own pointer.
-      const height = 144 / list.length, side = heading !== null || inCover;
+      const height = 144 / list.length, side = heading !== null || hold;
       list.forEach((line, i) => text(line, 16, 142 + (i + 0.5) * height,
         list.length === 3 ? 41 : 48, i === 0 ? amber : pale, side ? 606 : 990));
       if (side) { g.fillStyle = '#85643c'; g.fillRect(639, 152, 3, 124); }
-      if (inCover) {
+      if (hold) {
         controls.forEach((control, i) => text(control, 661, 181 + i * 65, 46, mint, 345));
       } else if (heading !== null) {
         pointer(688, 181, 32);
@@ -335,10 +333,9 @@ export function buildTablet({ map, rules, renderer, camera }) {
     // The requested hiding place borrows the strip's pointer, never
     // the alarm list. A hunter's warning or escape owns the strip first.
     const cover = !escape && !warning && !left.length ? route.cover : null;
-    const inCover = escape?.coverAction;
     const course = cover
       ? { here: route.here, next: cover.name, turn: cover.turn, bearing: cover.bearing }
-      : inCover ? { ...escape, here: route.here } : escape ?? route;
+      : hold ? { here: route.here } : escape ?? route;
     const controls = [];
     if (!left.length) {
       // The suggestion follows the camera selector, never a scheduled
@@ -346,15 +343,15 @@ export function buildTablet({ map, rules, renderer, camera }) {
       const quiet = fixed === total ? 'All fixed. Survive until 6 AM.' : 'No alarms. Scan for movement.';
       list.push(escape || cover ? (fixed === total ? 'All fixed' : 'No alarms') : quiet);
     }
-    if (!left.length || inCover) {
+    if (!left.length || hold) {
       const short = left.length > 1, next = map.cams[(cam + 1) % N].name;
       controls.push(key === 'Tab' ? '1–' + N + (short ? ': Cameras' : ': Switch cameras')
         : (key === 'X' ? 'Y' : 'B') + ': Next' + (short ? '' : ' · ' + next));
       // The Lamplighter action itself names the button to lower the tablet.
-      if (inCover !== 'light') controls.push(key + ': Lower');
+      if (escape?.coverAction !== 'light') controls.push(key + ': Lower');
     }
-    const onCard = inCover && dead;
-    writeStrip({ clock, cam, list, route: course, fixed, total, guide, controls, warning: onCard ? null : warning, active: !!left.length });
+    const onCard = hold && dead;
+    writeStrip({ clock, cam, list, route: course, fixed, total, guide, controls, warning: onCard ? null : warning, active: !!left.length, hold });
     said = { clock, camera: cam + 1, cameras: N, name: c.name, sheet, lines: strip.lines, directions: strip.directions, controls, fixed, total, here: route.here, noPicture: null,
       jobs: left.map((j, i) => ({ code: j.code, words: names[i], row: i < fit ? i + 2 : null })) };
     if (warning) said.warning = warning;
@@ -370,8 +367,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     // made under it (a bot or a check that runs many steps to a picture). From that picture on the rule counts as before, and a
     // change of camera is drawn at once as before.
     if (dead) {
-      const cardLines = hold && !inCover ? [escape.heading + '  ·  ' + key + ': Lower', dead[1]] : dead;
-      writeOutage(cardLines, guide, list.length > 1, onCard ? warning : null); said.noPicture = dead;
+      writeOutage(dead, guide, list.length > 1, onCard ? warning : null); said.noPicture = dead;
       if (guide) said.guide = guide;
       due = false; since = 1e9; lastAt = -1e9; return;
     }

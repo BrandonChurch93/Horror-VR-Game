@@ -33,6 +33,7 @@ try {
   await frame.waitForFunction(ready);
   assert(await frame.evaluate(idle));
   assert(await frame.evaluate(() => origin === 'null' && __game.screen().vrEntry.state === 'tab'));
+  assert.equal(await frame.locator('#settings-line').textContent(), 'Desktop settings');
   // Opening the last line of controller help must not scroll the title
   // header out of the frame or push a launch button onto another row.
   for (const [width, height] of [[1280,720], [1600,800]]) {
@@ -69,8 +70,18 @@ try {
   assert(await frame.evaluate(idle) && await tab.evaluate(idle));
   assert(await tab.evaluate(() => !window.opener && !document.referrer && !__game.screen().vrEntry.tab
     && __game.info().tier === 'quest' && __game.info().seed === 19));
+  // Set volume in the actual game tab, not the preview we came from.
+  assert.equal(await tab.locator('#settings-line').textContent(), 'Sound & mouse');
+  await tab.locator('#settings-line').click();
+  const quieter = tab.getByRole('button', {name: 'Loudness: quieter', exact:true});
+  for (let i = 0; i < 10; i++) await quieter.click();
+  assert.match(await tab.locator('#settings-list').innerText(), /Loudness: 0 of 10/);
+  await tab.locator('#settings-line').click();
+  assert(await tab.evaluate(() => !__game.screen().settings.open && __sound.facts().level === 0));
+  assert(await tab.evaluate(idle) && await frame.evaluate(idle));
+  assert(await frame.evaluate(() => __sound.facts().level === 1));
   assert.deepEqual(errors, []);
-  console.log('QUEST LAUNCH PASS: one standalone tab, preserved options, no opener or referrer, both clocks stopped.');
+  console.log('QUEST LAUNCH PASS: one standalone tab, volume off only there, no opener or referrer, both clocks stopped.');
 } finally {
   await browser?.close();
   await site.close();

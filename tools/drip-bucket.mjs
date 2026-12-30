@@ -99,7 +99,7 @@ function attempt(when, outcome) {
   if (outcome === 'caught') eq(night.result.caughtBy, 'listener');
   if (outcome === 'escape') {
     assert.match(warnings[0], /Sneak back, then stop/);
-    assert(warnings.some(t => t.includes('Wait for the music')));
+    assert(warnings.some(t => t.includes('Hold still')));
     assert(warnings.some(t => t.includes('Riser cupboard ahead')));
     eq([s.over, b.phase, b.hidden], [false, 'hidden', h.i]);
   }

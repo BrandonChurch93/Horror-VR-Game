@@ -2,6 +2,8 @@
 
 Open the private playtest in Quest Browser. If you see **Open game in new tab**, choose it and switch to that tab. Choose **Enter VR**, allow VR, then release both triggers. Pull either trigger when the start message turns green. You clock in at midnight in Security.
 
+Playing without sound? In the tab that offers **Enter VR**, open **Sound & mouse** first and turn Loudness down to 0. The amber warnings work with the volume off.
+
 ## Keep the sticks in the same hands
 
 Tilt the left stick a little to sneak, all the way to walk or click it while moving to run. Let it spring back to stop running. The right stick turns. Click it to crouch or stand.
@@ -19,8 +21,8 @@ Tilt the left stick a little to sneak, all the way to walk or click it while mov
 ## Survive until 6 AM
 
 1. Check the tablet for the first alarm. Follow the amber arrow, not the camera view. Lower the tablet to work. Touch buttons with your free index finger and grip handles with that hand. Green means the repair is done.
-2. If the Listener hears you, follow the escape prompt. Hold the flashlight on the Statue to stop it. For the Lamplighter, switch off the light and lower the tablet, even in cover.
-3. At **HIDE**, grip the striped bar. Pull a door, slide a curtain along its arrow or squeeze a bare bar. Release inside and watch the opening. Look for the warning beside the exit or, if you raise the tablet, in place of the repair arrow. Grip the inside bar again to leave. Check the room even when the arrow comes back.
+2. At “The Listener is near” (“Listener: stop” on the tablet), centre the stick and hold still. If the Listener hears you, follow the escape prompt instead. Hold the flashlight on the Statue to stop it. For the Lamplighter, switch off the light and lower the tablet, even in cover.
+3. At **HIDE**, grip the striped bar. Pull a door, slide a curtain along its arrow or squeeze a bare bar. Release inside and watch the opening. “Stay hidden” appears by the exit or, if you raise the tablet, in place of the repair arrow. Check the room when the warning clears. Grip the inside bar again to leave.
 4. Fix all three faults and stay alive until 6 AM. You don't have to reach the front doors. After a catch, retry with the button in the table or pull a trigger for a different night.
 
 [Setup and all twelve repairs](HOW-TO-PLAY-IN-VR.md) · [One route to dawn (spoilers)](../../README.md#the-default-night)

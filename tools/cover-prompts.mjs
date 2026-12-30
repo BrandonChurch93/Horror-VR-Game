@@ -489,6 +489,7 @@ passBottles(WORDS['headset, flashlight left'], 'A');
 // Wait is advice. The same first press still requests the exit, including
 // after a new sound while in cover or a tablet check during the search.
 const wait = coverWait([{ what: 'music', near: [{ who: 'listener' }] }]);
+assert.equal(wait, 'Danger · Stay hidden');
 function underCover(W, edge, spot, exit) {
   body.start();
   body.words(W, null, edge);

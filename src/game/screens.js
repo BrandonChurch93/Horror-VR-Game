@@ -2,6 +2,7 @@
 // says what the hand can do, the black of a catch, the dark of a hiding spot, and the closing words at dawn.
 // Nothing here is made in capture mode.
 import { WORDS, isKeys } from './input.js';
+import { DISPATCH_BREAK } from './directions.js';
 
 const counterplay = {
   statue: 'Use your beam or a wall switch to freeze the Statue. Give it room as you pass.',
@@ -233,7 +234,9 @@ export function buildScreens(projectName, hideView, settings = null) {
     tip = retryTip(lastReport, !setFor);
     set(brief, tip || (onRetry ? 'Retry with the same alarms or start a new night.' : briefing));
     controls.textContent = headsetWords ? 'VR controls' : 'Controls';
-    setLine.textContent = headsetWords ? 'Desktop settings' : 'Settings';
+    // Sound applies to VR too, but private preview preferences don't
+    // cross tabs. Offer it by name where the headset can actually start.
+    setLine.textContent = !headsetWords ? 'Settings' : vr === 'tab' ? 'Desktop settings' : 'Sound & mouse';
     help.textContent = helpLines().join('\n');
     for (const [button, keys] of [[play, 'Enter Space'], [retry, 'R']]) {
       if (shortcut() && (button !== retry || onRetry)) button.setAttribute?.('aria-keyshortcuts', keys);
@@ -364,7 +367,10 @@ export function buildScreens(projectName, hideView, settings = null) {
     open() { on = true; },
     pictured() { if (armed || !on || !up()) return; clear = covered() ? 0 : clear + 1; if (clear >= 2) armed = true; },
     get titleUp() { return title.style.display !== 'none'; },
-    prompt(text) { show(prompt, text); },
+    prompt(text) {
+      if (prompt.textContent !== text) prompt.style.color = text.includes(DISPATCH_BREAK) ? '#ffce80' : '';
+      show(prompt, text);
+    },
     say(text, info = null, desk = false, pitch = 0) {
       notice = text ? info : null;
       byDesk = desk;

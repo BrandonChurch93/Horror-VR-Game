@@ -56,22 +56,25 @@ function check(key, number, route = {}, warning = null, stageEnd, escape) {
   assert.deepEqual(tiles.lit, [number]);
   assert.deepEqual(tablet.tiles().filter(t => t.shown).map(t => t.number), [number]);
   const room = route.here ?? here;
-  const onStrip = escape?.coverAction && w.noPicture ? null : warning;
+  const hold = escape && !Number.isFinite(escape.bearing);
+  const onStrip = hold && w.noPicture ? null : warning;
   const heading = ['CAM ' + number, map.cams[number - 1].name, session.clock,
     ...(onStrip ? [onStrip] : ['YOU', room]), w.fixed + ' of 3 fixed'];
   assert.deepEqual(strip.lines.slice(0, heading.length), heading);
   assert.equal(w.warning ?? null, warning);
   assert.equal(w.directions[0], onStrip ?? 'You: ' + room);
   assert.equal(w.here, room);
-  if (escape?.coverAction) {
+  if (hold) {
     // Check the words actually painted on both textures, not just the log.
     // A live feed doesn't show whatever was last painted on the outage card.
     const visible = [...(w.noPicture ? outage.lines : []), ...strip.lines].join(' · ');
     assert.equal(visible.split(warning).length - 1, 1, visible);
     assert.equal(visible.match(/\blower\b/gi)?.length, 1, visible);
-    assert(!visible.includes('Stay hidden') && !visible.includes('Fix all by'));
+    assert(!visible.includes('Fix all by'));
+    for (const word of ['Danger', 'Stay hidden', 'Hold still'])
+      assert.equal(visible.split(word).length - 1, Number(warning.includes(word)), visible);
     assert(!w.guide && !strip.angles.length && (!w.noPicture || !outage.angles.length));
-    assert.equal(w.escapeHeading, 'Stay hidden');
+    assert.equal(w.escapeHeading, escape.heading);
     assert.deepEqual(strip.lines.slice(-w.controls.length), w.controls);
     assert.match(w.controls[0], key === 'Tab' ? /^1–9:/ : key === 'X' ? /^Y: Next/ : /^B: Next/);
     assert.deepEqual(w.controls.slice(1), escape.coverAction === 'light' ? [] : [key + ': Lower']);
@@ -163,13 +166,26 @@ const pulse = {what:'heartbeat', hunted:true};
 assert.equal(listen([{what:'creature', who:'statue', mode:'chase'}]), null);
 const stop = listen([music('listener')]);
 assert.equal(stop, 'Listener: stop');
-const warned = check('A', 2, route, stop);
-assert.deepEqual(pauseTablet(warned, guard), { objective: '', action: stop, desktop: stop });
+const warned = check('A', 2, route, stop, null, warning.panel(guard, 'A').escape);
+assert.deepEqual(pauseTablet(warned, guard), { objective: 'Danger', action: stop, desktop: stop });
 assert.equal(pauseTablet(b, guard), null); // the warning never reached this picture
-assert.deepEqual(warned.guide, b.guide);
+assert(!warned.guide);
 assert.deepEqual(warned.jobs, b.jobs);
-assert.deepEqual(warned.directions.slice(1), b.directions.slice(1));
-assert.deepEqual(strip.lines.slice(5), ['Route: Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)']);
+assert.deepEqual(warned.directions, ['You: Security office', '0 of 3 fixed']);
+assert.deepEqual(strip.lines.slice(6), ['Motion sensor (Armour hall)', 'Tap (Restrooms)', 'Cameras (Security office)', ...warned.controls]);
+// Keep the warning on the guard's tablet even if the selected camera
+// is elsewhere. Do not reveal a bearing to a hunter or to an alarm.
+for (const key of ['X', 'A', 'Tab']) {
+  const still = { ...guard, pace: 'still' };
+  const panel = warning.panel(still, key);
+  assert.equal(panel.warning, 'Danger · Hold still');
+  for (const cam of [1, 9]) {
+    const reading = check(key, cam, route, panel.warning, null, panel.escape);
+    assert.deepEqual(outage.lines, ['The camera server is down.', 'Danger', 'Hold still']);
+    assert.deepEqual(reading.jobs, b.jobs);
+    assert.deepEqual(pauseTablet(reading, still), { objective: 'Danger', action: 'Hold still', desktop: 'Hold still' });
+  }
+}
 assert.equal(listen([music('listener'), pulse]), null);
 const flee = listen([sting('listener'), pulse]);
 assert.equal(flee, 'Listener: hold Z + S');
@@ -196,7 +212,7 @@ assert.equal(listen([music('listener', 'lamp'), pulse]), null);
 assert.equal(listen([pulse]), null);
 assert.equal(listen([music('statue'), pulse, sting('lamp')]), null);
 assert.equal(listen([sting('lamp'), sting('statue'), pulse]), null);
-assert.equal(warning.read({ ...guard, phase: 'hidden' }, 'X'), 'Wait and listen');
+assert.equal(warning.read({ ...guard, phase: 'hidden' }, 'X'), 'Danger · Stay hidden');
 // One sound update. Raising the tablet or turning the beam on and off
 // must update the advice immediately, even behind a closed door.
 warning.hear([music('lamp')]);
@@ -229,11 +245,11 @@ warning.hear([pulse]);
 assert.equal(warning.read(inside, 'A'), 'Tablet glow · A to lower');
 for (const sounds of [[music('lamp', 'statue'), pulse], [music('statue')], [music('listener')]]) {
   warning.hear(sounds);
-  assert.equal(warning.read(inside, 'A'), 'Wait for the music to fade');
+  assert.equal(warning.read(inside, 'A'), 'Danger · Stay hidden');
 }
 for (const sounds of [[pulse], [sting('listener'), pulse]]) {
   warning.hear(sounds);
-  assert.equal(warning.read(inside, 'A'), 'Wait and listen');
+  assert.equal(warning.read(inside, 'A'), 'Danger · Stay hidden');
 }
 warning.hear([{ what: 'heartbeat', hiding: true, hunted: false }]);
 assert.deepEqual(warning.panel(inside, 'X'), { warning: null });
@@ -376,13 +392,14 @@ for (const key of ['X', 'A', 'Tab']) {
   assert(!wait.guide);
   assert.deepEqual(outage.angles, []);
   assert.deepEqual(strip.angles, []);
-  assert.deepEqual(outage.lines, ['Hold still  ·  ' + key + ': Lower', 'The cameras see only haze.']);
-  assert.deepEqual(strip.lines.slice(-2), ['Climate alarm (Workshop)', 'Hold still']);
-  assert.deepEqual(pauseTablet(wait, p, alarm), { objective: 'Hold still',
-    action: 'Wait for the music to fade', desktop: 'Wait for the music to fade' });
+  assert.deepEqual(outage.lines, ['The cameras see only haze.', 'Danger', 'Hold still']);
+  assert.deepEqual(strip.lines.slice(6), ['Climate alarm (Workshop)', ...wait.controls]);
+  assert.deepEqual(pauseTablet(wait, p, alarm), { objective: 'Danger',
+    action: 'Hold still', desktop: 'Hold still' });
   night.F.haze = false;
   const search = read([music('listener')], 155, 9);
-  assert.deepEqual(search.directions, wait.directions);
+  assert.deepEqual(search.directions, ['Danger · Hold still', '0 of 3 fixed']);
+  assert.equal(search.warning, wait.warning);
   assert.deepEqual(strip.angles, []);
   assert(!search.noPicture);
   night.F.haze = true;
@@ -448,16 +465,16 @@ for (const key of ['X', 'A', 'Tab']) {
   Object.assign(player, { phase: 'hidden', pace: 'still' });
   for (const [cam, sounds] of [[3, pursuit], [4, [music('listener')]]]) {
     const hidden = read(sounds, 77 + cam, cam);
-    assert.equal(hidden.warning, 'Wait for the music to fade');
+    assert.equal(hidden.warning, 'Danger · Stay hidden');
     assert.deepEqual(hidden.jobs, turn.jobs);
     assert(!hidden.guide && hidden.noPicture);
     assert.deepEqual(strip.angles, []);
     assert.deepEqual(outage.angles, []);
-    assert.deepEqual(outage.lines, ['The cameras see only haze.', hidden.warning]);
+    assert.deepEqual(outage.lines, ['The cameras see only haze.', 'Danger', 'Stay hidden']);
     assert.deepEqual(strip.lines.slice(6), ['Climate alarm (Workshop)', ...hidden.controls]);
     assert.deepEqual(hidden.directions, ['You: Great Hall', '0 of 3 fixed']);
-    assert.deepEqual(pauseTablet(hidden, player, alarm), { objective: 'Stay hidden',
-      action: hidden.warning, desktop: hidden.warning });
+    assert.deepEqual(pauseTablet(hidden, player, alarm), { objective: 'Danger',
+      action: 'Stay hidden', desktop: 'Stay hidden' });
   }
   night.F.haze = false;
   const liveWait = read([music('listener')], 82, 4);

@@ -381,7 +381,7 @@ export function installXR(o) {
       const [wait, exit] = w.hidden === 1 ? w.prompt.split(DISPATCH_BREAK) : [];
       // Narrow sills have room for one line only. Don't grow the board
       // into the opening or raise a second warning in front of a hunter.
-      if (exit && sill) lines.push({ text: 'Wait · ' + exit, size: 0.24 });
+      if (exit && sill) lines.push({ text: 'Wait · ' + exit, size: 0.24, ink: '#ffce80' });
       else if (exit) {
         lines.push({ text: wait, size: 0.215, bold: true, ink: '#ffce80', gap: 0.32 });
         lines.push({ text: exit, size: 0.215 });

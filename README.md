@@ -77,9 +77,9 @@ See [the twelve repairs](src/xr/HOW-TO-PLAY-IN-VR.md#the-controls) for each gest
 
 What protects you from one creature can give you away to another. The night report gives a tip for the creature that caught you.
 
-Listen for each creature's warning music. The first time you hear it on its own, a brief hint can appear. “Listener: stop” means it's on patrol. Stand still and let it pass. When the music fades, the directions come back. That isn't an all-clear.
+The warning music has [visual cues that work with the sound off](FLOWS.md#play-with-the-sound-off). When you see “The Listener is near” or “Listener: stop” on the tablet, release the stick or movement keys. “Danger · Hold still” means keep waiting. Look around: the floating text clears for a close encounter. The directions come back when the warning ends, not when a timer runs out.
 
-In cover, look below the opening. “Wait for the music to fade” means you can still hear danger. Raise the tablet and the warning moves there, in place of the repair arrow. You can change cameras and read alarms, but the Lamplighter can see the glow. Lower the tablet to see the warning by the exit again. You can leave early. Your own heartbeat won't keep the warning up, and a returning arrow doesn't mean the aisle is safe. Look before stepping out.
+In cover, look below the opening for “Danger · Stay hidden”. Raise the tablet and the warning moves there, in place of the repair arrow. You can change cameras and read alarms, but the Lamplighter can see the glow. Lower the tablet to see the warning by the exit again. You can leave early. Your own heartbeat won't keep the warning up, and a returning arrow doesn't mean the aisle is safe. Look before stepping out.
 
 If the Listener hears you, read the amber line on the tablet. At the Great Hall arch, “Run left onto the red carpet” means keep running. Follow the compass to the red curtains. If the tablet says “Listener: center stick” instead, let the left stick spring back to centre, then tilt it halfway back. Just easing up won't cancel a sprint. On desktop, release Shift and hold Z + S when prompted. Sneak away from your last footstep. Lower the tablet before taking a grip.
 
@@ -165,7 +165,7 @@ Leaving the sentry box as soon as you read the tap alarm? Walk into the Great Ha
 
 Once the room lights hold it, switch off the flashlight, back up and give it a wide berth. Clear the drinks trolley before you sprint across the Lobby. The Lamplighter can put the lights out, so keep moving. Slow down at the Restrooms, shut off the tap and hide in the middle stall.
 
-If you sprint out instead and the Listener hears you, [sneak back to the sentry box](FLOWS.md#escape-the-listener-in-armour-hall). Pull it open again and wait inside for the music to fade. Watch the aisle when you step out. If the Statue is already in Armour hall, use the switch on this side of the Great Hall doorway, not the distant Lobby switch. Once the lights hold it, leave the tablet down and sneak through the Great Hall before running across the Lobby.
+If you sprint out instead and the Listener hears you, [sneak back to the sentry box](FLOWS.md#escape-the-listener-in-armour-hall). Pull it open again and wait inside until the warning clears. Watch the aisle when you step out. If the Statue is already in Armour hall, use the switch on this side of the Great Hall doorway, not the distant Lobby switch. Once the lights hold it, leave the tablet down and sneak through the Great Hall before running across the Lobby.
 
 On desktop, the same controls light up. Stand still and hold E for each repair instead of moving a virtual hand. Use E to enter and leave cover, Tab for the tablet and F for the flashlight.
 

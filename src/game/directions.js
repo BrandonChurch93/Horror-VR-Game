@@ -358,6 +358,17 @@ const FIRST_WARNING = {
 // The tablet button is on the hand opposite the flashlight.
 const FLASHLIGHT = { X: 'Right trigger', A: 'Left trigger', Tab: 'F' };
 
+// The warning itself lasts as long as the guard's danger signal. A
+// countdown would imply we know what the patrol will do next. Use the
+// same advice even when the device, rather than the game, is muted.
+const danger = action => ({ heading: 'Danger', action, line: 'Danger · ' + action });
+const STAY_HIDDEN = danger('Stay hidden');
+const HOLD_STILL = danger('Hold still');
+
+function pausedDanger({ heading, action }) {
+  return { objective: heading, action, desktop: action };
+}
+
 // The same sound can call for a different button on desktop. A handoff
 // needs both readings, without replaying the sound or starting a new hint.
 function controlCue(heading, key, action) {
@@ -372,15 +383,17 @@ function controlCue(heading, key, action) {
 // a suppressed notice or a remembered sound to a new warning on pause.
 export function pausedWarning(view, warning, tabletWarning, body) {
   if (view.tablet && view.tabletWords?.warning) {
-    const action = view.tabletWords?.warning;
+    const action = view.tabletWords.warning;
+    if (action === STAY_HIDDEN.line) return pausedDanger(STAY_HIDDEN);
+    if (action === HOLD_STILL.line) return pausedDanger(HOLD_STILL);
     const objective = view.tabletWords?.escapeHeading ?? view.tabletWords?.guide?.alert ?? '';
     return { objective, action, desktop: tabletWarning.read(body, 'Tab') ?? action };
   }
   // In cover the warning shares the exit prompt, not the pursuit
   // overlay. Don't send the guard back to an alarm on pause.
   if (view.hidden === 1 && view.prompt?.includes(DISPATCH_BREAK)) {
-    const [action] = view.prompt.split(DISPATCH_BREAK);
-    return { objective: 'Stay hidden', action, desktop: action };
+    const [line] = view.prompt.split(DISPATCH_BREAK);
+    if (line === STAY_HIDDEN.line) return pausedDanger(STAY_HIDDEN);
   }
   if (view.tablet || !view.hunterCue || !view.said) return null;
   const [heading, move] = view.said.split(DISPATCH_BREAK);
@@ -393,7 +406,7 @@ export function pausedWarning(view, warning, tabletWarning, body) {
 // the player is looking, not where they were facing at the clang.
 function clearSpill(b, noise) {
   const stop = noise.z + 1.45;
-  if (b.z >= stop) return { heading: 'Hold still', action: 'Wait for the music to fade' };
+  if (b.z >= stop) return HOLD_STILL;
   const cos = Math.cos(b.yaw);
   const step = Math.abs(cos) > .7 ? (cos > 0 ? 'back' : 'forward') : Math.sin(b.yaw) > 0 ? 'left' : 'right';
   return { ...compass(b, b.x, stop), next: 'Away from drip',
@@ -452,8 +465,7 @@ function warningMix(sounds) {
 // never a creature's mode, path or position. A hidden guard has a
 // heartbeat even in an empty room. Only a hunted pulse counts here.
 function waitFromMix({ track, sting, hunted }) {
-  if (track) return 'Wait for the music to fade';
-  return sting || hunted ? 'Wait and listen' : '';
+  return track || sting || hunted ? STAY_HIDDEN.line : '';
 }
 export const coverWait = sounds => waitFromMix(warningMix(sounds));
 
@@ -505,7 +517,6 @@ export function makeTabletWarning(escapeLeg, toCover) {
     }
     if (b.phase !== 'free') return null;
     if (cue === 'statue') return 'Statue: use beam or switch';
-    if (cue === 'listener') return 'Listener: stop';
     if (cue === 'heard') {
       // A stick click latches the sprint until neutral. On a keyboard
       // Shift still wins if the player just adds Z to a sprint.
@@ -516,24 +527,30 @@ export function makeTabletWarning(escapeLeg, toCover) {
     return null;
   }
   function panel(b, key) {
+    if (!b.tablet) return { warning: null };
     // Behind cover, a repair arrow can point straight back into the
     // search. Keep the log but withhold the bearing, even in haze.
     // A clear Lamplighter cue still tells the guard which light to cut.
-    if (b.tablet && b.phase === 'hidden' && wait) {
+    if (b.phase === 'hidden' && wait) {
       const light = ordinary(b, key);
-      return { warning: light ?? wait, escape: { heading: 'Stay hidden', coverAction: light ? 'light' : 'wait' } };
+      return light ? { warning: light, escape: { heading: STAY_HIDDEN.action, coverAction: 'light' } }
+        : { warning: wait, escape: { heading: STAY_HIDDEN.heading, coverAction: 'wait' } };
     }
-    if (b.tablet && b.phase === 'free' && cue && escapeLeg) {
+    if (b.phase === 'free' && cue && escapeLeg) {
       const leg = escapeLeg(b, cue);
       // A look back or an expired escape is not a new instruction to
       // back into the Listener. Only other hunts use the usual retreat.
       if (leg !== undefined) {
         const aim = leg?.cover ? toCover(b, leg.cover) : leg;
         if (!aim) return { warning: null };
+        if (leg === HOLD_STILL) return { warning: leg.line, escape: { heading: leg.heading } };
         return { warning: leg.control?.(key) ?? leg.action,
           escape: { heading: leg.heading, next: leg.next, turn: aim.turn, bearing: aim.bearing } };
       }
     }
+    // Do not pair a stop instruction with an arrow to keep walking.
+    if (b.phase === 'free' && cue === 'listener')
+      return { warning: b.pace === 'still' ? HOLD_STILL.line : 'Listener: stop', escape: { heading: HOLD_STILL.heading } };
     return { warning: ordinary(b, key) };
   }
   return { hear, panel, read: (b, key) => panel(b, key).warning };
@@ -582,7 +599,8 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     const chase = sting === 'listener' || (current === 'heard' && hunted && !sting && (!track || track === 'listener'));
     const spill = escape?.thing === 'N14' && !sting && (!track || track === 'listener') &&
       (current === 'heard' || (current === 'riser' && !track && !hunted));
-    if (b.phase !== 'free' || (b.tablet && !chase && !spill) || (b.prompt && !passing) || b.steps < b.saidUntil ||
+    const still = b.pace === 'still' && track === 'listener' && !hunted && !sting;
+    if (b.phase !== 'free' || (b.tablet && !chase && !spill && !still) || (b.prompt && !passing) || b.steps < b.saidUntil ||
         mixed) {
       current = ''; waited = false;
       return null;
@@ -601,6 +619,14 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
       current = ''; waited = false;
       return resume && !b.tablet ? { resume: true } : null;
     }
+    // Waiting isn't a second four-second lesson. A stationary guard can
+    // check a camera and lower it without losing the signal. Never tell
+    // them to stop on the noise they made, or during an ordinary chase.
+    if (still && !spill) {
+      if (current !== 'listener') current = '';
+      waited = true;
+      return b.tablet ? null : escapeNotice(HOLD_STILL, key);
+    }
     // A sting can precede the music if a sprint carries a long way.
     // Once it heard you, don't keep advising you to stand on that spot.
     let who = sting ?? track;
@@ -612,7 +638,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     const crash = noise?.thing === 'N13' ? trolley : noise?.thing === 'N14' ? noise : null;
     if (who !== current || crash || (sting && escape?.thing === 'N14')) {
       current = ''; waited = false;
-      if (!who || (shown.has(who) && !crash) || (who === 'listener' && b.pace === 'still')) return null;
+      if (!who || (shown.has(who) && !crash)) return null;
       if (who === 'heard') shown.add('listener');
       escape = crash;
       // Only suggest the left turn when actually facing into the Great
@@ -624,6 +650,10 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     if ((!b.tablet || escape?.thing === 'N14') && (current === 'listener' || current === 'heard'))
       waited = b.pace === 'still';
     if (!current || b.tablet) return null;
+    // The last leg at the drip is a wait, not a timed turn. Only show
+    // it after the player has actually cleared the spill.
+    if (spill && current === 'heard' && clearSpill(b, escape) === HOLD_STILL)
+      return escapeNotice(HOLD_STILL, key);
     if (now >= until) return waited ? { waiting: true } : null;
     // After the bottle throw, backing up takes the guard straight
     // toward the Listener. Point to this night's open cover only on

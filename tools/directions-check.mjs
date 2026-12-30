@@ -105,20 +105,20 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
 {
   const pulse = { what: 'heartbeat', hiding: true, hunted: false };
   const music = (...ids) => ({ what: 'music', near: ids.map(who => ({ who })) });
-  const wait = 'Wait for the music to fade';
+  const wait = 'Danger · Stay hidden';
   const hiding = { hidden: 1, prompt: wait + DISPATCH_BREAK + 'Exit: left grip + push' };
   // The creature track includes information for spatial playback. It
   // must not give away a search outside the warning music.
   assert.equal(coverWait([music(), pulse, { what: 'creature', who: 'listener', mode: 'search', far: 1 }]), '');
-  assert.equal(coverWait([{ ...pulse, hunted: true }]), 'Wait and listen');
-  assert.equal(coverWait([{ what: 'sting', who: 'listener' }, pulse]), 'Wait and listen');
+  assert.equal(coverWait([{ ...pulse, hunted: true }]), wait);
+  assert.equal(coverWait([{ what: 'sting', who: 'listener' }, pulse]), wait);
   for (const track of [music('listener'), music('lamp'), music('statue'), music('listener', 'lamp')]) {
     const cue = coverWait([track, pulse]);
     assert.equal(cue, wait);
     assert.equal(dispatch({ ...session, coverWait: cue }, covered, route(), 'X'), null);
   }
   for (const tablet of [false, true]) {
-    assert.deepEqual(pausedWarning({ ...hiding, tablet }), { objective: 'Stay hidden', action: wait, desktop: wait });
+    assert.deepEqual(pausedWarning({ ...hiding, tablet }), { objective: 'Danger', action: 'Stay hidden', desktop: 'Stay hidden' });
   }
   assert.equal(pausedWarning({ ...hiding, hidden: 0.6 }), null);
   assert.equal(pausedWarning({ hidden: 1, prompt: covered.prompt }), null);
@@ -131,7 +131,7 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
     tabletWords: { warning, escapeHeading: escape.heading } }, null, glow, raised),
     { objective: 'Stay hidden', action: 'Tablet glow · X to lower', desktop: 'Tablet glow · Tab to lower' });
   glow.hear([music('listener', 'lamp')]);
-  assert.deepEqual(glow.panel(raised, 'X'), { warning: wait, escape: { heading: 'Stay hidden', coverAction: 'wait' } });
+  assert.deepEqual(glow.panel(raised, 'X'), { warning: wait, escape: { heading: 'Danger', coverAction: 'wait' } });
 }
 for (const key of ['X', 'A', 'Tab']) {
   const alarm = () => dispatch(session, covered, route(), key)?.text;
@@ -401,9 +401,13 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   };
   assert.match(cue(65.75, warning), /The Listener is near.*Stop/);
   b.pace = 'still';
-  assert.match(cue(67.75, warning), /Let it pass/);
-  assert.equal(cue(69.75, warning), '');
-  assert.equal(cue(89.25, warning), '');
+  const holding = 'Danger' + DISPATCH_BREAK + 'Hold still';
+  assert.equal(cue(67.75, warning), holding);
+  assert.equal(cue(69.75, warning), holding);
+  b.tablet = true;
+  assert.equal(cue(70, warning), '');
+  b.tablet = false;
+  assert.equal(cue(89.25, warning), holding);
   assert.match(cue(89.5, [music()]), /Climate alarm in Workshop.*Great Hall/);
   assert.equal(cue(94.5, [music()]), '');
   b.pace = 'walk';
@@ -485,6 +489,17 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.equal(pause(hint).desktop, 'Keep sneaking to cover');
     assert.equal(lower(pursuit, raised, 537, vr), null);
     assert.equal(lower(pursuit, b, 538, vr), null);
+    // Being motionless is not enough. During a hunt the Listener is
+    // coming to the noise. Don't renew an expired turn or tell us to stop.
+    const stopped = { ...b, pace: 'still' };
+    assert.deepEqual(lower(pursuit, stopped, 539, vr), { waiting: true });
+    assert.equal(lower(warning, stopped, 541, vr).text, holding);
+    assert.deepEqual(pause(lower(warning, stopped, 542, vr)),
+      { objective: 'Danger', action: 'Hold still', desktop: 'Hold still' });
+    assert.equal(lower(warning, { ...stopped, tablet: true }, 543, vr), null);
+    assert.equal(lower(warning, stopped, 544, vr).text, holding);
+    assert.deepEqual(lower([music()], stopped, 545, vr), { resume: true });
+    assert.equal(lower([music()], stopped, 546, vr), null);
     const withTree = makeFirstWarning(arch);
     assert.equal(withTree(first, { ...approach, tablet: true }, 50, vr), null);
     assert.match(withTree(pursuit, along, 51, vr).text, /red curtains/);
@@ -568,7 +583,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
         }
         assert.equal(tablet.read({ ...p, prompt: 'Grip' }, key), null);
         assert.deepEqual(tablet.panel({ ...p, phase: 'hidden' }, key), {
-          warning: 'Wait for the music to fade', escape: { heading: 'Stay hidden', coverAction: 'wait' },
+          warning: 'Danger · Stay hidden', escape: { heading: 'Danger', coverAction: 'wait' },
         });
         tablet.hear([hunted, music('listener', 'lamp')]);
         assert.equal(tablet.read(p, key), null);
@@ -588,10 +603,10 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.match(west(pursuit, { ...spill, yaw: Math.PI/2 }, 143.75, vr).text, /Sneak left/);
     const still = { ...spill, z: 12.1 };
     const wait = west(pursuit, still, 144.5, vr);
-    assert.match(wait.text, /Hold still.*music/);
+    assert.equal(wait.text, holding);
     assert(!clearForNotice(still, Math.PI/2, [{ awake: true, x: 52, z: 11.5 }], wait));
-    assert.deepEqual(west(pursuit, still, 149, vr), { waiting: true });
-    assert.deepEqual(west(warning, still, 159, vr), { waiting: true });
+    assert.equal(west(pursuit, still, 149, vr).text, holding);
+    assert.equal(west(warning, still, 159, vr).text, holding);
     const quiet = [music()];
     assert.match(west(quiet, still, 162, vr).text, /Turn left.*Riser cupboard/);
     assert.match(west(quiet, { ...still, yaw: -Math.PI/2 }, 162.25, vr).text, /Turn around.*Riser/);
@@ -619,8 +634,8 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
       assert.equal(right.warning, 'Sneak right, then stop');
       assert.equal(arrowAngle(right.escape.bearing), Math.PI/2);
       const halt = raised(still, 149, pursuit);
-      assert.equal(halt.warning, 'Wait for the music to fade');
-      assert.equal(halt.escape.heading, 'Hold still');
+      assert.equal(halt.warning, 'Danger · Hold still');
+      assert.equal(halt.escape.heading, 'Danger');
       assert.equal(halt.escape.coverAction, undefined);
       assert(!Number.isFinite(halt.escape.bearing));
       assert.deepEqual(raised(still, 158, warning), halt);
