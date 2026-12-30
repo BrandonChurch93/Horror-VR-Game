@@ -552,9 +552,9 @@ assert.equal(station.lines.at(-1), 'LOBBY');
 // change. Check the actual printed line on both sides of the handoff.
 const climateEnd = (code, done) => code === 'J3' && done < 3/5 ? 3/5 : 1;
 Object.assign(night.jobs[0], { prog: 2.75, secs: 5 });
-assert.match(check('X', 2, first, null, climateEnd).guide.action, /^Hold Reset/);
+assert.match(check('X', 2, first, null, climateEnd).guide.action, /^Hold Reset.*Grip dial.*counterclockwise/);
 night.jobs[0].prog = 3;
-const dial = 'Reset done · Turn dial counterclockwise';
+const dial = 'Reset done · Grip dial, turn counterclockwise';
 assert.equal(check('X', 2, first, null, climateEnd).guide.action, dial);
 assert.equal(strip.lines.at(-1), dial);
 night.jobs.push({ code: 'J6', fixedAt: -1 });

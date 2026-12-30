@@ -235,6 +235,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     if (f?.kind === 'hide') {
       const h = f.o;
       if (!f.open) return closedCover(h, hides, night.hideOpen).text;
+      if (atEdge?.engaged?.(h)) f.engaged = true;
       // The exit puts us on the entry marker. Keep the grip live, but give
       // directions the line back until the guard turns toward cover again.
       if (Math.hypot(h.ex - s.x, h.ez - s.z) < AT_MARKER) {

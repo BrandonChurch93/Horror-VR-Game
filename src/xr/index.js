@@ -375,7 +375,8 @@ export function installXR(o) {
       } else if (direction) {
         lines.push({ text: alarm, size: 0.23, balance: true, gap: 0.28 });
         lines.push({ text: direction, size: 0.24, bold: true, ink: w.coverCue ? '#a3e5c5' : '#ffce80', balance: true });
-      } else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
+      } else if (w.routeCue) lines.push({ text: alarm, size: 0.24, bold: true, ink: '#ffce80', balance: true });
+      else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
     }
     if (w.prompt) {
       const [wait, exit] = w.hidden === 1 ? w.prompt.split(DISPATCH_BREAK) : [];

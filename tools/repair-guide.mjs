@@ -40,7 +40,8 @@ for (const j of jobs) for (let prog = 0; prog < j.secs; prog += .25) {
 assert.equal(say('J3', 1.5).vr, 'Left index finger: Hold Reset (1.5 s)');
 assert.equal(say('J3', 2.75).vr, 'Left index finger: Hold Reset (0.3 s)');
 assert.equal(say('J3', 3, 'left').vr, 'Right grip: Turn the dial counterclockwise');
-assert.equal(repairGuide(job('J3'), { prog: 3 }, handStageEnd).tablet, 'Reset done · Turn dial counterclockwise');
+assert.equal(repairGuide(job('J3'), { prog: 2.75 }, handStageEnd).tablet, 'Hold Reset. Grip dial, turn counterclockwise');
+assert.equal(repairGuide(job('J3'), { prog: 3 }, handStageEnd).tablet, 'Reset done · Grip dial, turn counterclockwise');
 for (const [i, key] of ['1', '5', '9', 'Enter'].entries()) {
   const at = say('J6', i + .5);
   assert.equal(at.vr, 'Left index finger: Hold ' + key + (i === 3 ? '' : ' (0.5 s)'));

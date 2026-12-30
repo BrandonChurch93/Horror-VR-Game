@@ -327,6 +327,7 @@ export function makeWay({ scene, game, lookOut }) {
   // coverPrompt asks for a gesture only where the hand actually operates
   // an edge. With hand entry off, the trigger is enough.
   const atEdge = (code) => !!W.on && gb.hides.some((h) => h.code === code);
+  const atHandle = h => cur?.mode === 'in' && cur.i === h.i && (near || cur.held || cur.spent);
 
   // The eyes can find a different entrance on the same step as a squeeze.
   // Do not let a miss at the previous handle follow the guard to this one.
@@ -361,5 +362,5 @@ export function makeWay({ scene, game, lookOut }) {
     covers: Object.fromEntries(gb.hides.filter((h) => h.cover != null).map((h) => [h.code, { cover: h.cover, goneWhenShut: h.coverGoneWhenShut === true }])),
     panel: panel.visible ? { at: panel.position.toArray(), turn: (panel.rotation.y * 180) / Math.PI, wide: panel.scale.x } : null,
     bar: bar.visible ? bar.position.toArray() : null, inner: inner.visible ? inner.position.toArray() : null });
-  return { claims, step, holds, frame, hide, atEdge, edgeHint, edgeOf, kindOf, grips, absent, state, group };
+  return { claims, step, holds, frame, hide, atEdge, atHandle, edgeHint, edgeOf, kindOf, grips, absent, state, group };
 }

@@ -710,7 +710,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
 // reminder is short, follows a stationary turn, and yields to the hand.
 {
   const remind = makeRouteReminder();
-  const b = { ...body, x: 23, z: 37.4, yaw: Math.PI / 2, tablet: true };
+  const b = { ...body, x: 23, z: 37.4, yaw: Math.PI / 2, tablet: true, holding: -1 };
   const n = { jobs: [{ code: 'J3', brokeAt: 50.25, fixedAt: -1 }], t: 51 };
   const step = () => {
     const d = directions(b, n);
@@ -735,6 +735,11 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   b.pace = 'walk';
   assert.match(step(), /Great Hall$/);
   b.pace = 'still';
+  const door = directions(b, n);
+  const both = dispatch({ ...session, night: n }, b, door, 'X', remind(b, n, door));
+  assert(both.keepSwitch && both.route);
+  assert.equal(both.text, door.turn + ': Great Hall');
+  n.t += .75;
   assert.equal(step(), '');
   b.prompt = ''; b.focus = null;
   assert.match(step(), /Great Hall$/);
@@ -763,6 +768,37 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert.equal(guide('X'), null);
   const retry = { t: 0, jobs: [] };
   assert.equal(remind(b, retry, directions(b, retry)), false);
+}
+
+// Distance is left to walk on the floor grid. A turn or a backtrack
+// doesn't buy more time. Catch up, then pass the old closest point.
+for (const key of ['Tab', 'X', 'A']) {
+  const remind = makeRouteReminder();
+  const b = { ...body, x: 30, z: 12.7, yaw: -1, pace: 'sneak', holding: -1, offer: -1 };
+  const n = { jobs: [{ code: 'J3', brokeAt: 50.25, fixedAt: -1 }], t: 104 };
+  const d = directions(b, n);
+  assert(d.remaining > 0 && Number.isFinite(d.remaining));
+  function at(t, walked, patch = {}) {
+    n.t = t;
+    const view = { ...b, ...patch };
+    const route = { ...d, remaining: d.remaining - walked };
+    return dispatch({ ...session, night: n }, view, route, key, remind(view, n, route));
+  }
+  assert.equal(at(104, 0), null);
+  assert.equal(at(105, .25), null);
+  const turn = d.turn + ': Workshop';
+  assert.equal(at(106, .5).text, turn);
+  assert.equal(at(108, .25).text, turn);
+  assert.equal(at(109, .5, { pace: 'still' }), null);
+  assert.equal(at(110, 1).text, turn);
+  const tins = { offer: 6, prompt: 'Take paint tins' };
+  assert.equal(at(110, 1, tins).text, turn);
+  assert.equal(at(110, 1, { ...tins, pace: 'still' }), null);
+  assert.equal(at(110, 1, { holding: 6, prompt: 'Throw paint tins' }), null);
+  assert.equal(at(110, 1, { loadMoving: true }), null);
+  assert.equal(at(110, 1, { tablet: true }), null);
+  assert.match(at(110.25, 1).text, /^Climate alarm in Workshop/);
+  assert.equal(at(115.25, 1), null);
 }
 
 // Sound off, looking at the locker when the alarm rings. The input

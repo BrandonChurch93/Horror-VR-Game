@@ -159,7 +159,7 @@ function headsetWords(uses, light, tablet, board) {
       J7: grip('case handle', 'Swing the door shut', 'key'),
       J8: grip('window pull', 'Swing the window shut', 'latch'),
       J9: grip('brass handle', 'Pull the hatch open to the left', 'plug'),
-      J3: [`Press Reset with your ${hand} index finger`, `Reach for the dial with your ${hand} hand`,
+      J3: [`Press Reset with your ${hand} index finger`, `Reset done. ${uses} hand to the dial`,
         'Keep Reset pressed', `Squeeze ${hand} grip on the dial`, 'Turn the dial counterclockwise',
         `Hold ${hand} grip until green`, `Grip the dial again with your ${hand} hand`],
       J4: [`${uses} hand: reach for the rim`, `Squeeze ${hand} side grip`, `Move ${hand} hand clockwise`,
@@ -270,6 +270,7 @@ export const AT_EDGE = (W, kind, inside, full) => {
 export const atEdgeOf = (source) => {
   if (typeof source?.atEdge !== 'function') return null;
   const edge = code => !!source.atEdge(code);
+  if (typeof source.atHandle === 'function') edge.engaged = spot => source.atHandle(spot);
   if (typeof source.edgeHint === 'function') edge.hint = (spot, inside) => source.edgeHint(spot, inside);
   return edge;
 };

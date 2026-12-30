@@ -333,7 +333,8 @@ export function makeDirections(nav, sim, body) {
       return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
     }
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];
-    return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target, turn, bearing: angle };
+    return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target,
+      turn, bearing: angle, remaining: sim.dist(job.node, from) };
   }
   // The escape has already selected an open hide. Borrow the same safe
   // bends as the repair route without replacing its goal or its signs.
@@ -716,41 +717,70 @@ export function clearForNotice(b, look, hunters, advice) {
 }
 
 const DELAYED_ALARM = 'delayed-alarm';
+const FOLLOWING = 'following';
+const SWITCH_STOP = 'switch-stop';
 const ringing = (job, now) => job?.fixedAt < 0 && now - job.brokeAt < 8;
-const walkingPastSwitch = b => b.focus?.kind === 'switch' && b.pace !== 'still';
+// The trolley stands across the route to the Workshop. Walking past
+// its floor marker is different from crouching or reaching for its bar.
+function passingOnRoute(b) {
+  if (!b.pace || b.pace === 'still' || b.holding >= 0) return false;
+  const f = b.focus;
+  return f?.kind === 'switch' || (!f && b.offer >= 0) ||
+    (f?.kind === 'hide' && f.o?.code === 'H9' && f.open && !b.crouch && !f.engaged);
+}
 
 // Notice transitions on simulation steps. Remember a missed alarm, not
 // its words: the next door and turn must follow the guard's current pose.
 export function makeRouteReminder() {
-  let lastNight, room, code, reading, outside, until;
-  let lastJob, waiting = false, alarmUntil = -1;
+  let lastNight, room, code, reading, outside, until, closest, followUntil;
+  let lastJob, waiting = false, alarmUntil = -1, walkingUntil = -1;
   return (b, night, route, resume = false) => {
     const free = b.phase === 'free' && !b.tablet;
     const latest = night.jobs.at(-1);
     // Only queue an alarm if a hand prompt was already using the line
     // when it rang. Revisiting a locker can't replay an earlier alert.
-    if (night !== lastNight || !free || !route.code || latest?.fixedAt >= 0) {
+    const reset = night !== lastNight || !free || !route.code;
+    if (reset || latest?.fixedAt >= 0) {
       waiting = false;
       alarmUntil = -1;
     } else if (latest !== lastJob) {
       waiting = !!b.prompt && ringing(latest, night.t);
       alarmUntil = -1;
     }
-    if (waiting && (!b.prompt || walkingPastSwitch(b)) && !b.loadMoving && !(b.steps < b.saidUntil)) {
+    if (waiting && (!b.prompt || passingOnRoute(b)) && !b.loadMoving && !(b.steps < b.saidUntil)) {
       waiting = false;
       alarmUntil = night.t + 5;
     }
     lastJob = latest;
-    if (night !== lastNight || !free || !route.code) until = -1;
-    else if (reading || !outside || room !== route.room || resume) until = night.t + 5;
+    const returning = reading || !outside || room !== route.room || resume;
+    if (reset) until = -1;
+    else if (returning) until = night.t + 5;
     else if (code !== route.code) {
       // After finishing one of several open jobs, let the confirmation
       // play before naming the next door. New alarms have their own cue.
       until = code ? night.t + 8 : -1;
     }
+    // A quiet crossing of the Great Hall outlasts the alarm. Keep just
+    // the next turn while closing the walkable distance. Looking around
+    // or pacing over the same patch of floor never extends the message.
+    if (reset || returning || code !== route.code) {
+      closest = route.remaining;
+      followUntil = -1;
+    } else if (route.remaining <= closest - .4) {
+      closest = route.remaining;
+      followUntil = night.t + 3;
+    }
+    if (reset || code !== route.code) walkingUntil = -1;
+    if (free && route.code && b.pace && b.pace !== 'still') walkingUntil = night.t + .75;
     lastNight = night; room = route.room; code = route.code;
     reading = b.tablet; outside = b.phase === 'free';
-    return night.t < alarmUntil ? DELAYED_ALARM : night.t < until;
+    // A snap can land on a switch with the left stick centred. Keep a
+    // single turn alongside the light control for the end of the stride.
+    if (night.t < walkingUntil && b.pace === 'still' && b.focus?.kind === 'switch' && b.holding < 0 &&
+        night.t < Math.max(until, followUntil, alarmUntil)) return SWITCH_STOP;
+    if (night.t < alarmUntil) return DELAYED_ALARM;
+    if (night.t < until) return true;
+    return night.t < followUntil ? FOLLOWING : false;
   };
 }
 
@@ -763,15 +793,14 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // Let the guard follow a thrown or sliding load to the landing
   // without the route flashing across it as the grip opens.
   if (b.tablet || (hidden ? session.coverWait : b.phase !== 'free' || b.loadMoving)) return null;
-  // A switch beside a doorway can stay in reach across the whole turn.
-  // Let the brief route reminder through while passing it. Stopping gives
-  // the switch its prompt back; the trigger and E work either way.
-  const passingSwitch = remind && directions.code && walkingPastSwitch(b);
+  if (remind === SWITCH_STOP) return { text: directions.turn + ': ' + directions.next, route: true, keepSwitch: true };
+  // Never disable use or grip. Hand the line back when the guard stops.
+  const passing = remind && directions.code && passingOnRoute(b);
   // On a detour from a blocked grip, a nearby prop can stay in reach
   // through the entire turn. Keep the requested turn, not an unsolicited
   // pickup lesson. A held load, actual grip or active alarm still wins.
   const passingPickup = b.offer >= 0 && b.coverRequest && directions.cover;
-  if (!hidden && b.prompt && !passingSwitch && !passingPickup) return null;
+  if (!hidden && b.prompt && !passing && !passingPickup) return null;
   if (!hidden && (directions.grateAhead || directions.potteryAhead || directions.galleryAhead || directions.storageAhead || directions.dockAhead)) {
     const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';
     const what = directions.grateAhead ? 'Loose grate' :
@@ -810,6 +839,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   }
   const fresh = ringing(latest, night.t) || (remind === DELAYED_ALARM && latest.fixedAt < 0);
   if (!fresh && (!remind || hidden || !directions.code)) return null;
+  if (!fresh && remind === FOLLOWING) return { text: directions.turn + ': ' + directions.next, route: true };
   const code = fresh ? latest.code : directions.code;
   const job = session.body.jobs.find((j) => j.code === code);
   const alert = (FAULT[code] ?? job.what) + ' in ' + session.roomName(job);

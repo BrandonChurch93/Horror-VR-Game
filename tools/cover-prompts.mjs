@@ -9,7 +9,7 @@ import { map, rules, nav, world, sim, blank } from './lib/listener-walk.mjs';
 import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { BODY_DT } from '../src/core/time.js';
-import { makeDirections, dispatch, DISPATCH_BREAK, turnText, coverWait } from '../src/game/directions.js';
+import { makeDirections, makeRouteReminder, dispatch, DISPATCH_BREAK, turnText, coverWait } from '../src/game/directions.js';
 import { atEdgeOf, byHandOf, wordsOf, closedCover, coverPrompt, WORDS } from '../src/game/input.js';
 import { sameNotice, leftOut } from '../src/game/screens.js';
 import { makeSource, makeInput } from '../src/xr/input.js';
@@ -60,21 +60,24 @@ function steer(walk, degrees) {
     walk(12, { move });
   };
 }
-function followWorkshop(W, key, degrees) {
+function followWorkshop(W, key, degrees, fromTree = false) {
   const job = body.jobs.find(j => j.code === 'J3');
-  const n = { ...night, R: sim.R, jobs: [{ ...job, idx: 0, brokeAt: 50.25, prog: 0, fixedAt: -1 }], t: 61 };
-  const game = { body, things: {}, live: rules, session: { night: n } };
+  const n = { ...night, P: { ...night.P }, R: sim.R, jobs: [{ ...job, idx: 0, brokeAt: 50.25, prog: 0, fixedAt: -1 }], t: fromTree ? 91 : 61 };
+  const session = { night: n, body, cfg: rules, roomName: j => map.rooms.find(r => r.id === j.room).name };
+  const game = { body, things: {}, live: rules, session };
   const fix = makeFix({ game, scene: new Scene() });
   const sticks = makeSource({ input: makeInput(), fix, way });
   const directions = makeDirections(nav, sim, body);
   const b = body.state, rooms = new Set(), seen = new Set();
   const route = () => directions(b, n, sticks.snapDegrees());
+  const remember = makeRouteReminder();
+  let reminder;
   const walk = (steps, input = {}) => {
     for (let i = 0; i < steps; i++) {
       way.step(b, null, { grab: false });
-      body.step({ ...blank, flashlight: false, ...input }, n);
+      body.step({ ...blank, flashlight: false, pace: fromTree ? 'sneak' : 'walk', ...input }, n);
       n.t += BODY_DT;
-      route();
+      reminder = remember(b, n, route());
     }
   };
   XR.turn.mode = 'snap';
@@ -84,21 +87,42 @@ function followWorkshop(W, key, degrees) {
   body.words(W, byHandOf(sticks), edge);
   way.hide();
   fix.frame({ presenting: true, dt: BODY_DT, at: [job.x, job.z] });
+  if (fromTree) {
+    // Start inside, looking out into the aisle. The body's exit puts
+    // us back on the floor. No waypoints or bearings after that.
+    n.P.hidden = tree.i;
+    walk(1, { turn: [-Math.PI / 2 - b.yaw, 0] });
+    n.P.hidden = -1;
+  }
   walk(1);
   const move = steer(walk, degrees);
   for (let i = 0; i < 240; i++) {
     const d = route();
     rooms.add(d.room);
     if (b.prompt.startsWith('Press Reset')) break;
-    const word = b.prompt === 'Move closer to Reset' ? 'Straight ahead' :
-      b.prompt.endsWith(' to Reset') ? b.prompt.replace(' to Reset', '') : turnText(d.turn);
+    let word;
+    if (b.prompt.endsWith(' to Reset')) {
+      word = b.prompt === 'Move closer to Reset' ? 'Straight ahead' : b.prompt.replace(' to Reset', '');
+    } else if (fromTree) {
+      const shown = dispatch(session, b, d, key, reminder);
+      assert(shown?.route, `Missing turn at ${n.t.toFixed(2)} in ${d.here}: ${b.prompt || 'blank'} (${degrees}°)`);
+      const line = shown.text.split(DISPATCH_BREAK).at(-1);
+      assert.match(line, /: (Service corridor|Workshop|Climate panel)$/);
+      word = turnText(line.split(': ')[0]);
+      seen.add(shown.text.includes(DISPATCH_BREAK) ? 'alarm' : 'turn only');
+    } else word = turnText(d.turn);
     seen.add(word);
     move(word);
   }
-  assert.deepEqual([...rooms], ['office', 'lobby', 'hall', 'corridor', 'workshop']);
-  assert(seen.has('Forward left') && seen.has('Forward right'));
+  assert.deepEqual([...rooms], fromTree ? ['hall', 'corridor', 'workshop'] : ['office', 'lobby', 'hall', 'corridor', 'workshop']);
+  if (fromTree) assert(seen.has('alarm') && seen.has('turn only'));
+  else assert(seen.has('Forward left') && seen.has('Forward right'));
   assert.match(b.prompt, /^Press Reset with your (left|right) index finger/);
   assert.equal(b.focus.o, job);
+  if (fromTree) {
+    XR.turn.mode = 'smooth';
+    return;
+  }
   // This is a word-only walk. The dial test covers working the panel.
   n.jobs[0].fixedAt = n.t;
   n.t += 1.25;
@@ -313,6 +337,43 @@ function followStall(W, key, crouch, degrees) {
   way.step(b, { left: { grip } }, { grab: false });
   assert.equal(coverPrompt(W, edge, stall, false, false), pull);
   assert.equal(coverPrompt(W, edge, stall, true, false), W.grab + ': push to get out');
+}
+// Standing up and moving past the trolley is not a request to hide.
+// Closing the hand too soon, reaching the bar or crouching is different.
+function passTrolley(W, key) {
+  const h = body.hides.find(h => h.code === 'H9');
+  const n = { ...night, t: 112, R: sim.R, jobs: [{ ...body.jobs[2], idx: 0, brokeAt: 50.25, prog: 0, fixedAt: -1 }] };
+  assert.equal(n.hideOpen[h.i], 1);
+  const b = body.state, directions = makeDirections(nav, sim, body);
+  const session = { night: n, body, cfg: rules, roomName: () => 'Workshop' };
+  const cue = () => dispatch(session, b, directions(b, n), key, true);
+  body.start(); body.words(W, null, edge); way.hide();
+  assert(body.put(h.ex, h.ez + .25, h.x, h.z));
+  const pace = { ...blank, pace: 'sneak', move: [1, 0] };
+  body.step(pace, n);
+  assert.equal(b.focus?.o, h);
+  assert.match(b.prompt, /hide.*Trolley/);
+  assert(cue()?.route);
+  body.step(blank, n);
+  assert.equal(cue(), null);
+  body.step({ ...pace, crouch: true }, n);
+  assert.equal(cue(), null);
+  const grip = way.edgeOf(h, 'in').rest;
+  const move = (at, grab, closed = false) => {
+    const use = way.step(b, { left: { grip: at } }, { grab, closed, at });
+    body.step({ ...pace, use }, n);
+    assert.equal(b.focus?.o, h);
+  };
+  move([grip[0], grip[1] + .6, grip[2]], true, true);
+  assert(cue()?.route);
+  move(grip, true);
+  assert.match(b.prompt, /^Release .* grip\. Squeeze again on the bar\./);
+  assert.equal(cue(), null);
+  move(grip, false);
+  assert.equal(cue(), null);
+  move(grip, true, true);
+  assert.equal(body.human().hide, h.i);
+  assert.equal(cue(), null);
 }
 function turnAtExit(W, edge) {
   body.start();
@@ -532,10 +593,12 @@ assert.equal(coverPrompt(WORDS.keys, null, shrine, true, false), 'E: get out');
 for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
+  passTrolley(W, light === 'right' ? 'X' : 'A');
   followSentry(W, light === 'right' ? 'X' : 'A');
   for (const degrees of [30, 45]) {
     const key = light === 'right' ? 'X' : 'A';
     followWorkshop(W, key, degrees);
+    followWorkshop(W, key, degrees, true);
     for (const code of ['J6', 'J12']) followAlarm(W, key, degrees, code);
   }
   for (const crouch of [true, false]) for (const degrees of [30, 45]) {
@@ -588,4 +651,4 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), idle);
   }
 }
-console.log('Cover prompts: keyboard, both hands, word-only routes to Reset, booth, keypad, sentry box, tap and stall, 30°/45° snap, crouch, sidesteps, backing away, early reach, closed cover, slides and regrip passed.');
+console.log('Cover prompts: keyboard, both hands, word-only routes from Security and the tree to Reset, booth, keypad, sentry box, tap and stall, 30°/45° snap, trolley grip, crouch, sidesteps, backing away, early reach, closed cover, slides and regrip passed.');

@@ -380,6 +380,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     snapDegrees: () => XR.turn.mode === 'snap' ? XR.turn.snap : 0,
     // R333: every hiding spot the hand gets into and out of at its edge (way.js); the night's prompt names the hand and what it does
     atEdge: way ? (code) => way.atEdge(code) : undefined,
+    atHandle: way?.atHandle,
     edgeHint: way?.edgeHint,
     // R326 (R301): a fault of the table `fix.jobs` is one the hand fixes itself, at the piece, with no button held. The night's
     // prompt for it is then the map's own fix words and the seconds left

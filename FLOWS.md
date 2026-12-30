@@ -279,6 +279,12 @@
 - Leaving cover: once the search has passed, face the aisle as you exit. The next repair direction should return without another invitation to hide. Turn back to the cover while still in reach to see the grip instruction again.
 - Expect: steps soften on the carpet, not on the stone. Knocking glass makes a separate crash. In VR the switch and bottle pickup prompts should not interrupt the turn as you run past. Stop at the bottles for the pickup prompt. Desktop keeps its separate click offer. Looking back at the Listener clears the direction immediately, as does reaching the grip with the tablet closed. Getting in and out takes a deliberate action and the guard can still be caught. No automatic turn, teleport or hunter marker. Stopping in the Lobby remains an alternative.
 
+## From the hollow tree to Reset
+- Start: wait behind the red curtains until the Workshop route returns. Slide out facing the aisle. Close the tablet and sneak toward the Service corridor. On desktop hold Z; in VR use half tilt.
+- Follow the turns through the Service corridor, into the Workshop and around the bench. After the alarm text fades, just the next turn should remain as you get closer. Stop or double back and it should fade. Check the tablet and put it away to see the full reminder again.
+- At the doorway, pause for a snap turn. Look for the turn alongside the light control, then just the control. Walk past the striped trolley for the Workshop direction. Stop, crouch or reach down for the grip to hide instead. If you squeezed early, release and squeeze again at the bar. Stop at the paint tins to pick them up. Desktop keeps its click offer even on the move.
+- At the panel: follow the last steps to Reset. Hold with the free index finger until “Reset done”, lift the finger, squeeze the indicated grip on the dial and turn counterclockwise. Keep the grip until green. On desktop stand still and hold E. Expect “1 of 3 fixed” and a clear camera feed.
+
 ## Dodge or throw the bottles
 - Start: turn left onto the red carpet from the Lobby arch. The brass drinks trolley stands on the left with the bottle carrier on the top shelf. The open strip of carpet runs to its right.
 - Pass on the right: the bottles stay upright. Cut close at a walk or sprint: the trolley rolls back, glass falls across the carpet and there is one crash. Keep running to the hollow tree.

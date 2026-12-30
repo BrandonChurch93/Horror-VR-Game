@@ -22,7 +22,7 @@ const STEPS = {
 // the next gesture. Never send the guard back to an already green button.
 const OVERVIEW = {
   J1: 'Grip the lever and lift it all the way',
-  J3: 'Hold Reset, turn dial counterclockwise',
+  J3: 'Hold Reset. Grip dial, turn counterclockwise',
   J4: 'Grip the rim and turn clockwise',
   J7: 'Shut case, turn key counterclockwise',
   J8: 'Shut pane, turn latch counterclockwise',
@@ -50,7 +50,7 @@ export function repairGuide(job, work, stageEnd) {
     : done > 0 && end === 1 ? steps.length - 1 : 0;
   const [control, action] = steps[index];
   let tablet = index === 0 ? OVERVIEW[code] ?? action : action;
-  if (code === 'J3' && index === 1) tablet = 'Reset done · Turn dial counterclockwise';
+  if (code === 'J3' && index === 1) tablet = 'Reset done · Grip dial, turn counterclockwise';
   if (code === 'J6') tablet = index === KEYPAD.length - 1 ? 'Hold Enter until green' : 'Hold each key: ' + KEYPAD.slice(index).join(', ');
   return { desktop, tablet, control, action, end };
 }

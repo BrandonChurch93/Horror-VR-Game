@@ -325,12 +325,14 @@ export async function makeGame(o) {
     const clear = phase === 'night' && !saidNow && !tablet.group.visible &&
       clearForNotice(b, headYaw ?? v.yaw, drawn, teaching ? warning : null);
     const notice = !clear ? null : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
-    // Only replace the switch label if we actually have directions to
-    // draw. A nearby creature or a raised tablet can veto the reminder.
+    // Only replace a passing label if the turn actually made it to the
+    // screen. A nearby creature or a raised tablet can veto the reminder.
     // In VR the free hand can still take the prop by its handle. Desktop
     // has a separate line and needs a visible offer for a click to work.
-    const coverOverPickup = renderer.xr.isPresenting && (notice?.cover || notice?.carpet) && b.offer >= 0;
-    const promptShown = (notice && b.focus?.kind === 'switch') || coverOverPickup ? '' : prompt;
+    const overPickup = renderer.xr.isPresenting && (notice?.cover || notice?.carpet || notice?.route) && b.offer >= 0;
+    const overMarker = (notice && !notice.keepSwitch && b.focus?.kind === 'switch') ||
+      (notice?.route && b.focus?.kind === 'hide' && b.phase === 'free');
+    const promptShown = overMarker || overPickup ? '' : prompt;
     // Keep the clock and alarm glass clear. A hand action, hunter warning,
     // repair confirmation or a view through a locker has its own placement.
     const byDesk = !!notice && !teaching && !notice.repair && b.phase === 'free' &&
