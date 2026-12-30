@@ -1,4 +1,4 @@
-# Horror VR Game · Status 658 · Dec 30, 2026 MT
+# Horror VR Game · Status 659 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -8,15 +8,22 @@ Dec 28, via Partner: retire the builder-written rules and waits. Put a whole hea
 
 Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on headset. Keep building through repairs, chases, hiding, retry and dawn. This is not approval for public release or a final film.
 
+Dec 30, via Partner (STATED): Brandon misses videos posted only in individual chats. Share each new gameplay clip, preview or cut here and send Partner its private link right away with what changed, measured dimensions, fps, duration and decode result. Route review requests and decisions there too. Routine updates and stills stay here.
+
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`f03dbe0`), [desktop pause](../FLOWS.md#pause-on-desktop) holds the last view of play instead of replacing it with the Sculpture court title picture. The Listener stayed in mid-charge at 12:35 AM. The Workshop panel still had 3.3 seconds left on resume at 12:56. The spray booth kept its restricted view at 2:34 and the beam held the Statue in the Lobby at 4:33. Pictures 2169–2172 are attached in the build chat.
+- MEASURED: on a managed Tesla T4, all seven desktop scenes matched the last frame pixel for pixel when the menu was hidden for comparison. The exposed area stayed still with the menu up. The Workshop held 85% drawing resolution through 600 additional paused frames. The desktop browser test kept Camera 2 through a portrait resize and resumed crouched with the flashlight off.
+- MEASURED: the Listener caught the scripted guard at 12:35 AM on desktop and 12:36 in Quest 3 emulation. Both retried Night 1 (1912), hid three times, fixed the Workshop climate panel, Armour hall keypad and Restrooms tap, reached 6 AM and started Night 2 (1913). Neither run used a physical headset.
+- MEASURED: all 136 local payloads matched the game commit. The hosted desktop, restricted Quest-style frame and separate tab each served the matching game script without reported errors. Desktop switched from Camera 1 to 9 at 375 px, kept the Security office view through a resize and resumed at volume 2 of 10. The separate tab opened without an opener or referrer. Muting it started neither clock.
+
+### Earlier playable checks
+
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`af8cc04`) now gives [pause instructions for where the guard is](../FLOWS.md#watch-the-clock-from-cover). At 2:24 AM in the Workshop spray booth on desktop, pause named the Armour hall motion sensor and its 4.0 seconds of work, but said “E: get out”. At 2:34, “Danger” and “Stay hidden” replaced the alarm and exit advice.
 - MEASURED: in Quest 3 emulation the Restrooms alarm stayed on pause as the instruction changed from “Left grip: push to get out” in the sentry box at 4:22 AM to “Turn left: Great Hall” at 4:24. At 4:57 the guard had to move closer to the tap. At 4:58 pause said to crouch, turn clockwise with the left grip and hold. All four pauses held the game still for six samples each and fit both eyes. The tap cleared at 4:59. Pictures 2165–2168 are attached in the build chat.
 - MEASURED: on a managed Tesla T4 the Listener caught the scripted guard at 12:35 AM on desktop and 12:36 in emulation. Both retried Night 1 (1912), hid three times, fixed the Workshop climate panel, Armour hall keypad and Restrooms tap, won at 6 AM and started Night 2 (1913). Keyboard and both hands passed the cover checks. All 103 headset text checks passed. The repair guide passed 408 hand-specific readings across 12 repairs.
 - MEASURED: all 136 local payloads matched the game commit. The hosted desktop, restricted Quest-style frame and separate tab served the matching game script with no reported errors. At 375 px the desktop tablet switched from Camera 1 to 9. The guard paused in Security at 12:12 AM, changed volume and resumed at 2 of 10. The new tab opened without an opener or referrer. Muting it started neither night. This browser had no physical headset.
-
-### Earlier playable checks
 
 - MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`e9e4266`) lets you [adjust volume during pause](../FLOWS.md#adjust-volume-without-leaving-the-night). On desktop press P, then choose Quieter or Louder. In VR use the hand opposite the flashlight: X/Y with the light on the right, A/B with it on the left. The lower button turns sound down, the upper one turns it up. The pause screen and title share one setting.
 - MEASURED: on a managed Tesla T4, desktop went from 10 to 4 at 12:56 AM. The Workshop panel had 3.3 seconds left both before and after. At 2:24 the guard muted the game inside the spray booth and resumed there with zero master gain and the Armour hall alarm still active. In Quest 3 emulation, volume went from muted to 3 at the red curtains, back to muted in the sentry box and up to 4 in the middle stall. The clock, hunters, repair progress and camera stayed put during adjustments. Pictures 2161–2164 are attached in the build chat.
@@ -485,7 +492,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: keep the guard’s actual view behind desktop pause so the player can see where they will resume. MEASURED: [the dialog](../src/game/screens.js#L282) copies the Sculpture court title still (`court.jpg`) even when the label says Security office or Workshop · Spray booth. Leave the title alone. Hold the room, hunters, clock and repair progress still while the menu is open.
+Next: make the Listener’s retry tip useful after a noisy mistake. MEASURED: [the tip](../src/game/screens.js#L48) always says it follows noise. [The simulation](../src/sim/night.js#L323) already picks the sound it heard. Name the most recent player sound it actually followed when known, not a guess at what started the chase. Keep a fallback and give the correct next move on keyboard or with either flashlight hand. Leave pursuit unchanged.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.

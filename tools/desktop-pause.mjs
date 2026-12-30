@@ -39,12 +39,15 @@ const waitOnPause = async () => {
   const before = await state();
   assert(before.visible && before.focus && !before.mouse.locked && before.pause.state === 'desktop' && before.same);
   assert(!before.still);
-  const { width, height } = page.viewportSize();
-  assert.equal(before.fit, width * before.size.height === height * before.size.width ? 'fill' : 'cover');
   assert.deepEqual(before.cues, ['hidden', 'hidden', 'hidden']);
   await wait(n => __game.clock().pictures > n + 5, before.frames);
   const after = await state();
   assert.deepEqual(after.stable, before.stable);
+  // setViewportSize can return before the browser delivers resize.
+  // Check the fit once it has drawn, and keep the original buffer.
+  const { width, height } = page.viewportSize();
+  assert.equal(after.fit, width * after.size.height === height * after.size.width ? 'fill' : 'cover');
+  assert.deepEqual(after.buffer, before.buffer);
   return after;
 };
 const resume = async paused => {
