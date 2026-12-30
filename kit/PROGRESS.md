@@ -1,4 +1,4 @@
-# Horror VR Game · Status 623 · Dec 29, 2026 MT
+# Horror VR Game · Status 624 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,13 +11,19 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private build (`c2ad7ce`) distinguishes [a new alarm from the repair in progress](../FLOWS.md#return-to-the-workshop-after-a-second-alarm). The tablet marks the oldest open alarm as Route. During a camera outage it shows the remaining action. After Reset, the Workshop hand prompts point to the dial. At green, the next alert gives the destination and the first turn. From the panel the route stays on the Service corridor. From the spray booth the Storage shortcut is still available.
+- MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (Night 1, seed 1912, right flashlight, 30° snap), the guard finished Reset by 12:58 AM and hid in the spray booth. At 2:19 the Armour hall motion sensor sounded. At 2:20 the tablet listed both faults and said “Reset done · Turn dial counterclockwise”. The three seconds of progress held across 433 input samples in each attempt. The climate panel was green by 2:27 and Camera 2 showed the Great Hall at 2:28 with only the motion sensor left.
+- MEASURED: the Statue caught the walking guard in the Service corridor at 2:36 with 1/3 fixed. X restarted the same night at midnight. After the same first 728 inputs, the guard sprinted through the corridor, finished the keypad and hid in the sentry box by 2:43. The guard left at 4:55, sneaked through the Lobby, turned off the tap at 5:12 and hid in the middle stall by 5:16. The doors opened at 6 AM with 3/3 fixed, three hides and one chase. Night 2 (1913) started in Security. Pictures 2030–2033 show both alarms, the return to the dial, the catch and the retry.
+- MEASURED: both eyes contained the full prompt in all 114 sampled views. All 49 stereo files matched their hashes. The hosted preview served `c2ad7ce`. Desktop Play and Tab worked, and the title and all nine camera buttons fit a 375 px window. A restricted Quest-style frame opened the same game in a separate tab without an opener or referrer. No browser errors. This browser had no physical headset.
+- MEASURED: all 136 local payloads matched. The tablet, cover, interrupted buttons, 201 dial checks, 81 VR text checks and 96,828 direction pairs passed.
+
+### Earlier playable checks
+
 - MEASURED: the private build (`25a3bd6`) now warns about [tablet glow in hiding](../FLOWS.md#hide-in-the-loose-crate) when the guard hears the Lamplighter alone. If the flashlight is on, the warning names both controls. Switching off the beam leaves the tablet warning, not an all-clear. Changing cameras keeps the warning, repair count and route. Hunter detection is unchanged.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (Night 1, seed 9, smooth turns, right flashlight), the guard repaired the hoist and hid in the Loading dock crate. At 2:25 AM the tablet showed “Tablet glow · X to lower”. With both lights on it read “Right trigger: beam off · X: lower”. The warning changed back on the next step after the trigger pull. Keeping Camera 2 up led to the Lamplighter forcing the crate open and catching the guard at 2:28 with 1/3 fixed.
 - MEASURED: X restarted Night 1 in Security at midnight. With the same inputs up to the choice, the guard lowered the tablet at 2:25, watched the Lamplighter cross the opening at 2:29–2:30 and checked Camera 2 again at 2:37. The guard locked the Antiquities case, hid in the sarcophagus, unplugged the Sculpture court PA and hid in the scaffold. At 6 AM the doors opened with 3/3 fixed and three hides. Night 2 (seed 10) started in Security. Pictures 2026–2029 show the controls, catch, patrol on retry and dawn.
 - MEASURED: on `f2492cc`, turning in the crate put the exit instruction across the tablet. The correction checks both eyes and lowers the line on the same wall only when needed. In the corrected T4 run it cleared the screen on the turn. All 123 sampled prompt panels fit both views, all 47 stereo images matched their hashes and the run reported no errors.
 - MEASURED: the hosted preview served `25a3bd6`. Desktop Play started in Security and Tab raised and lowered the Lobby feed. A restricted Quest-style frame opened the same title in a new tab without an opener or referrer. No browser errors. This browser had no headset. All 136 local payloads matched. Tablet, cover, 81 VR text checks and 96,828 direction pairs passed.
-
-### Earlier playable checks
 
 - MEASURED: the [Listener escape](../FLOWS.md#escape-the-listener-in-armour-hall) in the private preview (`e27d2ab`) now follows the guard’s pace. In VR, centre the left stick to break the sprint, then tilt halfway back. On desktop, release Shift and hold Z + S. Lowering the tablet during the first four seconds of pursuit keeps the hint. It names the sentry box only after the guard has used it and the way back is clear.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (Night 1, 1912, 30° turns, right flashlight), the guard fixed the Workshop controls and Armour hall keypad, then left the sentry box on the tap alarm. “Listener: center stick” appeared at 4:27 AM. Continuing the sprint led to a catch in the Great Hall at 4:30 with 2/3 fixed. X restarted the same night at midnight in Security.
@@ -288,7 +294,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: help a guard who falls behind on the [default night](../FLOWS.md#play-the-default-night). Leave the Workshop repair partway through to hide. When the Armour hall alarm sounds, make it clear which repair the compass points to, how to finish the interrupted job and where to go when the cameras return. Follow the remaining alerts to dawn. [Build order](08-BUILD-ORDER.md).
+Next: make the [pause screen](../FLOWS.md#pause-in-vr) tell a returning player what to do with their hands. The total time left doesn't say whether to press Reset, turn the dial or pick up at the next keypad button. Show the current action alongside the remaining time and keep the instructions right if the player resumes on desktop. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.

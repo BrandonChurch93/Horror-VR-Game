@@ -43,7 +43,7 @@ A warning can replace YOU. It follows the music or chase sound near **you**, not
 
 When an alarm sounds, look for the amber sign over the next doorway. The tablet lists faults in the order they sounded. Turn until the arrow points up, then follow it around exhibits and through doorways. In the last room it names the control to look for by the red light. Directions stay available when the cameras go dark.
 
-The arrow points to the first unfinished repair. It doesn't know where the creatures are. If haze or a server outage takes out the cameras, the blank picture becomes a large compass. The big amber name is the next door or control. The amber alarm below the picture names the fault and its room. Lower the tablet to work.
+If a second alarm sounds, **New** names the latest problem. **Route** marks the first unfinished repair, the one the arrow still points to. The arrow doesn't know where the creatures are. If haze or a server outage takes out the cameras, the blank picture becomes a large compass. It names the next door or control and tells you which part of the repair is left. Lower the tablet to work.
 
 Brief directions return when you lower the tablet, enter another room or leave cover. They give way to hand prompts and nearby hunters. A new alarm can still name the room while you're hiding. Wait until it's safe to check your route. The arrow disappears when there are no outstanding alarms.
 
@@ -64,6 +64,8 @@ Follow the amber mark on the control. On desktop, stop and hold E for the whole 
 - For haze, find CLIMATE in the Workshop. Hold Reset until the dial lights up, then turn the dial counterclockwise. For a server outage, find RECORDER in Security. Hold Restart until the light goes green.
 - For the fire alarm, hold Silence on the left before Reset on the right. For the roller door, use the lower button under HOIST.
 - For the open case, window or PA, move the door first. Release it and follow the amber mark to the key, latch or plug.
+
+Had to [hide after pressing Reset](FLOWS.md#return-to-the-workshop-after-a-second-alarm)? Go straight to the dial when you get back. You don't need to press the button again. On desktop, stand still at the panel and hold E to finish. When the light turns green, look for the next room and the first turn.
 
 See [the twelve repairs](src/xr/HOW-TO-PLAY-IN-VR.md#the-controls) for each gesture. A night picks three. Green means that job is done, not that the room is safe.
 
