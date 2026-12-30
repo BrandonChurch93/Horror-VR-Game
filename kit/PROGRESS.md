@@ -1,4 +1,4 @@
-# Horror VR Game · Status 625 · Dec 29, 2026 MT
+# Horror VR Game · Status 626 · Dec 29, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,14 +11,21 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the private build (`2fa6da0`) keeps [the warning the guard just saw](../FLOWS.md#pause-during-a-warning) on pause. A visible hunter or tablet warning takes priority over a repair. Pausing does not reveal a hunter the live view did not warn about. The browser shows an instruction once if the headset and keyboard actions match.
+- MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (Night 1, seed 1912, smooth turning, right flashlight), the Listener caught the guard at 12:36 AM. X restarted the same night in Security at midnight. At 12:34 on retry, both the live view and pause board said “The Listener heard you” and “Run left onto the red carpet”. The guard [sprinted to the hollow tree](../FLOWS.md#escape-down-the-carpet) and watched the search at 12:38. The Listener was back on patrol by 12:42.
+- MEASURED: back in the Great Hall at 12:46, pause showed the Workshop alarm again: 5.0 s total, 3.0 s on Reset. Neither pause advanced the simulation. The Workshop panel was green and Camera 2 restored by 1:08. The guard fixed the keypad by 3:20, hid in the sentry box, fixed the tap by 5:22 and hid in the middle stall. At 6 AM the chain dropped with 3/3 fixed. Night 2 (1913) opened in Security. Pictures 2038–2041 show the catch, escape cue, curtain and dawn.
+- MEASURED: in a separate run, leaving VR and canceling Resume VR held the shift at 12:34 with one copy of the escape instruction. Continue on desktop resumed at the same location. In keyboard play, losing focus and opening Controls kept the warning. After a catch at 12:35 and R to retry, pausing at the Workshop showed 3.3 s left. A fresh E hold finished the job by 12:58.
+- MEASURED: the hosted preview served `2fa6da0`. Play, Tab, P, Controls and resume worked. The title and all nine camera buttons fit at 375 px. A restricted Quest-style frame opened a separate tab without an opener or referrer. This browser had no physical headset.
+- MEASURED: all 35 GPU pictures matched their hashes, including 22 stereo views. All 136 local payloads matched. The 83 VR text checks, 408 repair readings, tablet, title controls, interrupted button repairs and 96,828 direction pairs passed.
+
+### Earlier playable checks
+
 - MEASURED: the private build (`5e1ec70`) shows [which hand to use and where to resume a repair](../FLOWS.md#pause-in-vr). The alarm gives the total time left. The gold line gives the next press or grip, with a separate countdown if another step follows. The panel in use takes priority over an older alarm. On leaving VR, the browser shows both the hand action and the desktop E instruction.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (Night 1, seed 1912, right flashlight), the Listener caught the guard at 12:36 AM. X restarted the same night in Security at midnight. On retry, the board showed 1.5 s left on Reset and 3.5 s in total at 12:56. At 12:57 it showed only the dial with 2.0 s left. Camera 2 was back by 12:59.
 - MEASURED: after hiding in the spray booth, the guard paused on 5, 9 and Enter, finished the keypad and hid in the sentry box. At the tap, “Crouch first” cleared on crouching. All three repairs were done by 4:52 AM. From the middle stall at 4:56 the board said “Survive until 6 AM.” The chain dropped at dawn and Night 2 (1913) opened in Security. All ten VR pauses held the simulation step. Pictures 2034–2037 show the prompts, handoff, catch and win.
 - MEASURED: in a [separate handoff](../FLOWS.md#resume-an-interrupted-shift), leaving VR at the dial and canceling Resume VR kept 3 of 5 seconds of work. Holding E on desktop finished the job. In a keyboard-only run, the pause screen showed 3.3 s left and asked for a fresh E press. The panel went green after that press.
 - MEASURED: the hosted preview served `5e1ec70`. Play, Tab, P, Controls and resume worked. The title and all nine camera buttons fit at 375 px. A restricted Quest-style frame opened the same title in a separate tab without an opener or referrer. No browser errors. This browser had no physical headset.
 - MEASURED: all 60 returned images matched their hashes, including 47 stereo views. All 136 local payloads matched. The repair guide passed 408 readings across both hands and 12 jobs. The 82 VR text checks, tablet, title controls, interrupted buttons and 96,828 direction pairs passed.
-
-### Earlier playable checks
 
 - MEASURED: the private build (`c2ad7ce`) distinguishes [a new alarm from the repair in progress](../FLOWS.md#return-to-the-workshop-after-a-second-alarm). The tablet marks the oldest open alarm as Route. During a camera outage it shows the remaining action. After Reset, the Workshop hand prompts point to the dial. At green, the next alert gives the destination and the first turn. From the panel the route stays on the Service corridor. From the spray booth the Storage shortcut is still available.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (Night 1, seed 1912, right flashlight, 30° snap), the guard finished Reset by 12:58 AM and hid in the spray booth. At 2:19 the Armour hall motion sensor sounded. At 2:20 the tablet listed both faults and said “Reset done · Turn dial counterclockwise”. The three seconds of progress held across 433 input samples in each attempt. The climate panel was green by 2:27 and Camera 2 showed the Great Hall at 2:28 with only the motion sensor left.
@@ -301,7 +308,7 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: put the escape cue ahead of the repair during an active chase. MEASURED: at 12:34 AM in the Lobby, the guard saw “The Listener heard you” and “Run left onto the red carpet”. The [pause board](../FLOWS.md#pause-in-vr) instead said to hold Reset in the Workshop. The escape cue returned on resume. Keep the warning the player already had, without revealing unseen hunters, then bring the repair back when the danger passes. [Build order](08-BUILD-ORDER.md).
+Next: keep the [red carpet escape](../FLOWS.md#escape-down-the-carpet) clear with the tablet up. MEASURED: in a direct check of the two warning functions with the recorded running pose at step 4191 and a Listener pursuit cue, the live view said to follow the carpet to the tree but the tablet said “Listener: center stick” or “Listener: release Shift”. Keep the sprint advice consistent and identify the red curtains the player can see in picture 2040. [Build order](08-BUILD-ORDER.md).
 
 - Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort and actual device performance. The preview is private, not a public release.
