@@ -9,7 +9,6 @@ import assert from 'node:assert/strict';
 const [mode,which,expected] = process.argv.slice(2);
 const external = process.env.PRIVATE_PREVIEW_URL;
 const run = process.env.QA_RUN || 'review';
-const { limits } = JSON.parse(readFileSync('config/showcase.json','utf8'));
 assert(/^[a-zA-Z0-9-]+$/.test(run) && /^[0-9a-f]{7,40}$/.test(expected));
 assert(['prod','preview','hosted'].includes(which));
 assert(['client','full','layout','frame','framed','quick','turn','stride'].includes(mode));
@@ -64,7 +63,8 @@ async function test(){
   // compositor later than the DOM, especially with software WebGL in an iframe.
   const confirmShot=async(label,observe)=>{
     const attempts=[];
-    for(let i=1;i<=limits.retries;i++){
+    // Allow one more composite for the outer frame, independent of film settings.
+    for(let i=1;i<=2;i++){
       await present();
       const jpg=await page.screenshot({type:'jpeg',quality:92,timeout:90000});
       const result=await observe(jpg.toString('base64'));
@@ -142,7 +142,9 @@ async function test(){
           const range=document.createRange();range.selectNodeContents(el);
           const text=range.getBoundingClientRect(),r=el.getBoundingClientRect();
           const active=el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
-          return {key:el.innerText,active,rect:[r.left,r.top,r.right,r.bottom],
+          // CSS capitalizes these labels. Compare the original button text
+          // with the game's labels and check the rendered ink separately.
+          return {key:el.textContent,active,rect:[r.left,r.top,r.right,r.bottom],
             box:[text.x,text.y,text.width,text.height].map(Math.round),ink:rgb(getComputedStyle(el).color)};
         });
         const expected=window.__game.screen().settings.rows.flatMap(r=>[r.less,r.more].filter(Boolean));
@@ -281,27 +283,37 @@ async function test(){
         for(let k=0;k<8;k++)if(g.put(m.x+Math.cos(k*Math.PI/4)*.7,m.z+Math.sin(k*Math.PI/4)*.7,m.x,m.z))return true;
         return false;
       });
-      const can=staged&&await wait(()=>window.__game.screen().prompt==='Click: take bottles',null,20000);
-      mark('N3 fixture offers a pickup',can);
-      if(!can)return;
+      // A dock draw can take longer than the old wall-clock timeout in a
+      // software-rendered iframe. As for W and Tab, count actual game steps.
+      const dockState=()=>game.evaluate(()=>{
+        const g=window.__game,s=g.screen(),p=g.night()?.player;
+        return {phase:s.phase,room:p?.room,prompt:s.prompt,held:p?.holding,dock:g.things().dock.N3};
+      });
+      const offer=staged&&await trace.within(()=>window.__game.screen().prompt==='Click: take bottles');
+      mark('N3 fixture offers a pickup',staged&&offer.ok,{staged,observed:offer,...await dockState()});
+      if(!offer.ok)return;
       await present();await snap('pickup');
       await page.mouse.click(cx,cy);
-      const held=await wait(()=>window.__game.night().player.holding==='N3',null,20000);
-      mark('one click picks up N3',held);
-      if(!held)return;
+      const held=await trace.within(()=>window.__game.night().player.holding==='N3');
+      mark('one click picks up N3',held.ok,{observed:held,...await dockState()});
+      if(!held.ok)return;
       const heldView=await state();
       mark('the held bottles explain the distraction',
-        await wait(()=>window.__game.screen().prompt==='Click: throw to distract',null,20000));
+        (await trace.within(()=>window.__game.screen().prompt==='Click: throw to distract')).ok);
       await page.mouse.down();
       await page.mouse.move(cx-43,cy+7,{steps:2});
       await page.mouse.up();
-      const turned=await wait(y=>Math.abs(window.__game.look().yaw-y)>.001,heldView.look.yaw,18000);
       const tick=(await state()).night.step;
-      const settled=await wait(n=>window.__game.night().step>n,tick,16000);
-      mark('drag while carrying does not throw',turned&&settled&&(await state()).night.player.holding==='N3');
+      const turn=await trace.within(([yaw,n])=>Math.abs(window.__game.look().yaw-yaw)>.001&&
+        window.__game.night().step>n,[heldView.look.yaw,tick]);
+      const carry=await dockState();
+      mark('drag while carrying does not throw',turn.ok&&carry.held==='N3'&&carry.dock.full,
+        {observed:turn,...carry});
       await present();await snap('carrying');
       await page.mouse.click(cx,cy);
-      mark('one more click throws N3',await wait(()=>window.__game.night().player.holding===null,null,20000));
+      const landed=await trace.within(()=>window.__game.night().player.holding===null&&
+        !window.__game.things().dock.N3.full&&window.__game.things().dock.N3.pieces>0);
+      mark('one more click throws N3 and the bottles break',landed.ok,{observed:landed,...await dockState()});
       await present();await snap('after-throw');
     }
   }finally{
