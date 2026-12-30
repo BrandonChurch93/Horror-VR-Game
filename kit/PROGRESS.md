@@ -1,4 +1,4 @@
-# Horror VR Game · Status 656 · Dec 30, 2026 MT
+# Horror VR Game · Status 657 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -11,12 +11,17 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`e9e4266`) lets you [adjust volume during pause](../FLOWS.md#adjust-volume-without-leaving-the-night). On desktop press P, then choose Quieter or Louder. In VR use the hand opposite the flashlight: X/Y with the light on the right, A/B with it on the left. The lower button turns sound down, the upper one turns it up. The pause screen and title share one setting.
+- MEASURED: on a managed Tesla T4, desktop went from 10 to 4 at 12:56 AM. The Workshop panel had 3.3 seconds left both before and after. At 2:24 the guard muted the game inside the spray booth and resumed there with zero master gain and the Armour hall alarm still active. In Quest 3 emulation, volume went from muted to 3 at the red curtains, back to muted in the sentry box and up to 4 in the middle stall. The clock, hunters, repair progress and camera stayed put during adjustments. Pictures 2161–2164 are attached in the build chat.
+- MEASURED: the Listener caught the scripted guard at 12:35 AM on desktop and 12:36 in emulation. Both retries kept Night 1 (1912), used three hiding places, repaired the climate panel, keypad and tap, won at 6 AM and started Night 2 (1913). Desktop was still muted and emulation kept 4 of 10. Both flashlight hands passed the control tests. All 102 headset text checks passed.
+- MEASURED: all 136 local payloads matched the game commit. The hosted desktop, restricted Quest-style frame and separate tab served the same game script. Desktop switched from Camera 1 to 9 at 375 px. At 12:14 AM the player raised the volume from muted to 3 and lowered it to 2. Play advanced to 12:15 with master gain 0.18. The frame showed both volume buttons. The new tab had no opener or referrer. Muting it started neither night. This browser had no physical headset.
+
+### Earlier playable checks
+
 - MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`4d4b13a`), you can [check alarms from cover](../FLOWS.md#watch-the-clock-from-cover) without lighting the tablet. The exit now shows the clock and “No active alarms” between jobs. After an alert fades, it names the oldest unfinished repair and room. Hunter warnings come first. Only three completed repairs bring up the dawn goal.
 - MEASURED: with sound off in Quest 3 emulation the red curtains showed danger at 12:36 AM and the Workshop repair as the tablet lowered at 12:45. At 3:36 the sentry box showed no active alarms with both lights off. Pause showed 2 of 3 fixed and the shift held still for six samples. At 4:22 the Restrooms tap appeared once beside the exit. At 4:23 Camera 4 took over the directions and the exit stayed visible. On desktop the spray booth showed the Armour hall repair at 2:24, danger at 2:34 and the repair again at 2:42. Pictures 2157–2160 are attached in the build chat.
 - MEASURED: on a managed Tesla T4, the Listener caught the scripted guard at 12:35 AM on desktop and 12:36 in emulation. Both retried Night 1 (1912), hid three times, fixed all three faults, won at 6 AM and started Night 2 (1913). In emulation the Workshop climate panel cleared at 1:16, the Armour hall keypad at 3:30 and the tap at 4:59. Cover checks passed with keyboard and both hands. The directions check covered 96,828 position and repair pairs.
 - MEASURED: all 136 local payloads matched the game commit. The hosted desktop, restricted Quest-style frame and separate tab served the same game script. On a 375 px desktop view, Camera 1 switched to 9. The clock paused at 12:14 AM and reached 12:15 after resume. The separate tab had no opener or referrer. Muting it started neither clock. This browser had no physical headset.
-
-### Earlier playable checks
 
 - MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`ebb9ba7`), you can [watch the clock from cover](../FLOWS.md#watch-the-clock-from-cover) after the third repair without lighting the tablet. A search replaces the clock with “Danger · Stay hidden”. The exit stays available. Opening the tablet leaves one clock, on the feed.
 - MEASURED: in muted Quest 3 emulation the middle stall showed a warning at 5:03 AM, then “5:15 AM · Survive until 6 AM” above the exit grip. Pause held 5:15 and 3 of 3 repairs across six samples. Camera 4 agreed on the time and count. With the flashlight and tablet off at 5:57, the clock and grip were visible below the opening in both eyes. On desktop the time was visible at 4:56 and the warning took its place at 5:04 and 5:57. Pictures 2153–2156 are attached in the build chat.
@@ -475,8 +480,8 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 ### Next in the playable build
 
-Next: let the guard change the game's volume from pause without leaving VR or restarting on desktop. Right now the headset player has to set loudness in the browser before clock-in. Use the existing sound setting, keep the shift frozen while adjusting it and resume in the same hiding place or repair with the chosen volume. No new audio is needed.
+Next: make pause explain how to leave cover when a repair is in another room. MEASURED: at 2:24 AM the desktop pause screen in the Workshop spray booth said “Stand still and hold E to repair” for the Armour hall sensor. E there exits the booth. Keep the alarm and room, put danger first, and give the exit key or the correct grip motion until the player can use the panel.
 
-- Rebuild the private package with `npm run build && node tools/lib/private-preview.mjs`. Compare its files to the committed game with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover the controls, steering, catches, retry and dawn.
+- With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
 - ElevenLabs: 0 of 0 credits. First playable headset candidate estimate: Dec 30, 2026 MT. Final film date unknown.
