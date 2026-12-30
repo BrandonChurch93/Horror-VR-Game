@@ -26,6 +26,8 @@ import { installXR } from './xr/index.js'; // HOOK
 import { TAKES, spotTake } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
 import { makePipeline } from './core/pipeline.js';
+import { installPlayLightLoop, keepPlayLights } from './core/play.js';
+import { loadingStage } from './core/loading.js';
 import { installGrade, installLampFalloff, lampDecay, makeTorchCookie } from './core/look.js';
 import { attachSound } from './audio/index.js'; // HOOK
 import { startPlay } from './core/start.js'; // HOOK
@@ -53,6 +55,7 @@ const inMetaBrowser = !capture && /OculusBrowser|\bQuest\b/i.test(globalThis.nav
 const requestedTier = SHOW.tiers[params.get('tier')] ? params.get('tier') : capture ? 'film' : inMetaBrowser && SHOW.tiers.quest ? 'quest' : 'desktop';
 installGrade();
 installLampFalloff();
+if (!capture && requestedTier !== 'film') installPlayLightLoop();
 const random = new Random(seed);
 const clock = new Clock();
 const renderer = makeRenderer(canvas, { capture, antialias: SHOW.tiers[requestedTier].draw.path === 'direct' });
@@ -287,6 +290,7 @@ async function boot() {
       loadTexture(base + 'rooms/keeper.jpg').catch(() => null),
   ]);
   const free = new Uint8Array(floor);
+  loadingStage('Setting up the galleries…');
   built = rooms;
   scene.add(built.group);
   // whatever stands in a finished room and has no place on its baked sheet takes its soft light from that room's air
@@ -303,6 +307,7 @@ async function boot() {
   // Each finished room's reflection picture, drawn once now that the room stands complete in its own light:
   // polished stone, brass, steel and worn oak take their mirror light from it. ?mirror=0 leaves it out.
   if (params.get('mirror') !== '0' && built.ids.length) {
+    loadingStage('Lighting the Sculpture court…');
     mirror = makeMirror(renderer, MAP, LOOK, { size: SHOW.tiers[firstTier].draw.mirror ?? 256 });
     const inFinished = [...world.group.children, ...standIns.children].filter((o) => o.isMesh && finished[o.userData.room]);
     mirror.draw(scene, built, { hide: [standIns, props?.group, dust, ...inFinished], torch, moon });
@@ -374,6 +379,7 @@ async function boot() {
     },
   });
   standIns.visible = false;                                  // the game has its own, which move
+  if (!film) keepPlayLights(scene, torch, game.creatures.rigs[1].root);
   catchSpill = game.creatures.flashlightDrawn;
   flashlightOut = game.flashlightOut;
   app.game = game;
@@ -434,7 +440,7 @@ async function boot() {
   //   Play settings:       the loading step behind its screen, then holding the pace; on a probe page (?mode=live&probe=1) the
   //     fixed walk and its words instead of the game's loop (src/core/start.js). Last of the hooks, so that what the others put
   //     in the scene is drawn once too.
-  if (await startPlay({ renderer, scene, camera, app, params, drawView })) { ready(); return; }   // true: the probe has the page
+  if (await startPlay({ renderer, scene, camera, app, params, drawView, applyView, pipeline })) { ready(); return; }   // true: the probe has the page
   // ==== END OF HOOKS ====
 
   renderer.setAnimationLoop(loop);                           // one loop with and without a headset

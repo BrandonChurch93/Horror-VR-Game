@@ -225,12 +225,15 @@ export function makePipeline(renderer) {
   // See-through materials are left alone: one that only adds light would be lifted by the half step it cannot go down.
   // The Film setting and the desktop setting do not name it and nothing of theirs is touched.
   const dithered = new WeakSet(), drawThing = renderer.renderBufferDirect;
-  renderer.renderBufferDirect = function (cam, sc, geometry, material, object, group) {
+  function dither(material) {
     const want = draw?.dither === true && !material.transparent && !material.isMeshDepthMaterial && !material.isMeshDistanceMaterial;
     if (want ? material.dithering !== true : dithered.has(material)) {
       if (want) dithered.add(material); else dithered.delete(material);
       material.dithering = want; material.needsUpdate = true;
     }
+  }
+  renderer.renderBufferDirect = function (cam, sc, geometry, material, object, group) {
+    dither(material);
     return drawThing.call(this, cam, sc, geometry, material, object, group);
   };
   let last = null;
@@ -317,6 +320,34 @@ export function makePipeline(renderer) {
       build();
     },
     setSize(w, h) { if (w !== W || h !== H) { W = w; H = h; build(); } },
+
+    // compileAsync bypasses renderBufferDirect. Set the same dither before
+    // it asks for programs, not a second set of programs on the first draw.
+    async compile(scene, camera, target = draw.path === 'direct' ? null : sceneRT) {
+      watchUnseen(scene);
+      watchJoined(scene);
+      if (draw.dither) scene.traverse(({ material }) => {
+        if (Array.isArray(material)) material.forEach(dither);
+        else if (material) dither(material);
+      });
+      // Select the same output encoding as the draw. Only the synchronous
+      // submission reads the target. Do not hold it across a resize.
+      const previous = renderer.getRenderTarget();
+      let submitted, stop;
+      const interrupted = new Promise(resolve => { stop = resolve; });
+      renderer.domElement.addEventListener('webglcontextlost', stop);
+      try {
+        try {
+          renderer.setRenderTarget(target);
+          submitted = renderer.compileAsync(scene, camera);
+        } finally {
+          renderer.setRenderTarget(previous);
+        }
+        await Promise.race([submitted, interrupted]);
+      } finally {
+        renderer.domElement.removeEventListener('webglcontextlost', stop);
+      }
+    },
 
     // frame: the frame number (seeds the grain and the sample pattern); lights: { torch, moon }
     render(scene, camera, lights, frame = 0, opts = {}) { try { this.draw(scene, camera, lights, frame, opts); } finally { counts.end(); } },

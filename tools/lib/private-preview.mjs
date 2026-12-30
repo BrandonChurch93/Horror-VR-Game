@@ -10,6 +10,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { build } from 'vite';
 import { BODY_HZ } from '../../src/core/time.js';
+import { firstShift } from '../../src/game/screens.js';
 
 const out = 'out/work/play-preview';
 const hash = data => createHash('sha256').update(data).digest('hex').slice(0,20);
@@ -107,15 +108,21 @@ assert(Object.keys(table).some(k=>k.includes('rooms/sculpture.')) && Object.keys
 // controls, renderer and all played frames stay in the game. Do not present
 // an invented percentage: the two tiers load different subsets of the pack.
 assert(existsSync(join(out,'court.jpg')), 'Missing court loading still');
-const mount = `<style>
-#opening{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;justify-content:flex-end;
-padding:clamp(24px,6vw,100px);color:#eee8da;background:#050913 linear-gradient(0deg,rgba(2,4,11,.96),transparent 60%)}
-#opening img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.86;z-index:-2}
-#opening:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#03060df5,transparent 57%);z-index:-1}
-#opening h1{font:600 clamp(30px,4.2vw,68px)/1.1 Georgia,serif;letter-spacing:.035em;margin:0 0 .4em}
-#opening p{font:400 clamp(15px,1.25vw,19px)/1.45 system-ui,sans-serif;margin:0;color:#c6beae}
-</style>
-<div id="opening" role="status"><img src="./court.jpg" alt=""><h1>Horror VR Game</h1><p>Loading the museum…</p></div>`;
+const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const title = escape(JSON.parse(read('config/showcase.json')).project.name);
+const [main, ...rest] = title.split(' ');
+const mount = `<div id="opening" class="shift-shell">
+  <img class="museum-still" src="./court.jpg" fetchpriority="high" alt="">
+  <header class="shift-header"><div class="museum-mark">Museum Security</div><div class="shift-time">Midnight – 6 AM</div></header>
+  <div class="shift-menu">
+    <h1 class="shift-name" aria-label="${title}"><span class="main-name">${main}</span><span class="sub-name">${rest.join(' ')}</span></h1>
+    <div class="shift-goal">${escape(firstShift.objective)}</div>
+    <div class="shift-brief">${escape(firstShift.briefing)}</div>
+    <div class="shift-actions"><p role="status" aria-atomic="true">Loading the museum…</p></div>
+    <div class="shift-hint">The night won’t start until you’re ready.</div>
+    <div class="shift-options" aria-hidden="true"></div>
+  </div>
+</div>`;
 
 // This function runs in the page, before Vite's module. Match only exact local
 // paths in the pack list. Image tags, scripts and ordinary JSON load normally.
@@ -131,7 +138,10 @@ function transport(manifest, rate) {
     failed = true;
     release();
     const text = document.querySelector('#opening p');
-    if (text) text.textContent = 'The museum could not load. Refresh this tab in a WebGL 2 browser.';
+    if (text) {
+      document.getElementById('opening').dataset.error = '';
+      text.textContent = 'The museum could not load. Refresh this tab in a WebGL 2 browser.';
+    }
   };
   addEventListener('error', error);
   addEventListener('DOMContentLoaded', () => {
@@ -198,7 +208,7 @@ function transport(manifest, rate) {
       received.add(asset);
       const status = document.querySelector('#opening p');
       if (status) status.textContent = received.size === roomFiles.length
-        ? 'Preparing lights and cameras…' : 'Loading rooms · '+received.size+' of '+roomFiles.length;
+        ? 'Loading models and lighting…' : 'Loading rooms · '+received.size+' of '+roomFiles.length;
     }
     const decoded = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
     const type = asset.endsWith('.jpg') ? 'image/jpeg' : asset.endsWith('.png') ? 'image/png' : 'application/octet-stream';

@@ -27,7 +27,13 @@ const mode0 = params0.get('mode') ?? 'live';
 const probing = (params) => (params.get('mode') ?? 'live') === 'probe' || params.get('probe') === '1';
 const tier0 = SHOW.tiers[params0.get('tier')] ?? SHOW.tiers.desktop;
 const wanted = (tier, params) => !!tier?.draw?.warm && params.get('warm') !== '0' && (params.get('warm') === '1' || !globalThis.navigator?.webdriver);
-if (globalThis.document && mode0 !== 'capture' && mode0 !== 'autopilot' && wanted(tier0, params0)) loadingScreen(true);
+// Sample the display while the museum files are in flight. No start key
+// is armed until the real view has been drawn and the loading cover lifts.
+let displayReading;
+if (globalThis.document && mode0 !== 'capture' && mode0 !== 'autopilot' && wanted(tier0, params0)) {
+  loadingScreen(true);
+  displayReading = displayMs(tier0.draw.warm.pictures);
+}
 
 // R415: a graphics context that was lost while the page loaded is not started on, whether or not it has come back:
 // what was drawn once and kept, and everything the loading step built, went with it. The page's own start then says
@@ -40,17 +46,17 @@ const lostSince = (renderer) => renderer.getContext().isContextLost() || (render
 // is made the main instruction (loading.js, loadingLost); the words are still written by the page, once
 const lost = () => { loadingLost(); return new Error(LOST); };
 
-async function load({ renderer, scene, camera, app, params, drawView }) {
+async function load({ renderer, scene, camera, app, params, drawView, applyView, pipeline }) {
   if (lostSince(renderer)) throw lost();
   // what is built on the graphics card now: for a test to read at the start and again after a night
   (globalThis.__play ??= {}).built = () => ({ programs: renderer.info.programs?.length ?? 0, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries });
   const info = app.info(), tier = SHOW.tiers[info.tier];
   if (!wanted(tier, params)) { loadingScreen(false); return { tier, display: null, loaded: null }; }
   loadingScreen(true);
-  const display = await displayMs(tier.draw.warm.pictures);   // read while nothing is drawn
+  const display = await (displayReading ?? displayMs(tier.draw.warm.pictures));
   const officeOnly = info.lightDesktop && params.get('warm') !== '1';
-  const view = officeOnly ? app.game.body.view(0, 0) : probeView(MEASURE.probe, 0);
-  const loaded = await warmUp({ renderer, scene, camera, drawView, view, tier, officeOnly });
+  const view = probing(params) ? probeView(MEASURE.probe, 0) : app.game.body.view(0, 0);
+  const loaded = await warmUp({ renderer, scene, camera, drawView, applyView, pipeline, view, tier, officeOnly });
   return { tier, display, loaded };
 }
 

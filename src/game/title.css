@@ -18,6 +18,30 @@
   scrollbar-color: #76694d #060911;
 }
 .shift-shell *, .shift-shell { box-sizing: border-box; }
+/* Leave the title and brief in place as the real controls appear. There
+   are no covered buttons on this screen, just the current loading task. */
+#opening { position: fixed; display: flex; z-index: 9999; }
+#opening .shift-actions p {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  gap: 14px;
+  color: var(--brass);
+  font-weight: 550;
+}
+#opening:not([data-error]) .shift-actions p::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e2c18a55;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: check-in 1.15s linear infinite;
+}
+@keyframes check-in { to { transform: rotate(360deg); } }
+#opening .shift-options { min-height: 44px; }
+#opening[data-error] .shift-hint { display: none; }
 #shift-pause[open] {
   position: fixed;
   display: flex;
@@ -298,7 +322,8 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   .shift-menu { margin-bottom: 0; padding-block: 64px 0; }
   #shift-pause .shift-name { font-size: min(14vw, 76px); margin-bottom: 22px; }
   #shift-pause .vr-slot { flex-basis: 100%; }
-  #night-title .shift-name { font-size: clamp(66px, 19vw, 104px); margin-bottom: 26px; }
+  :is(#opening, #night-title) .shift-name { font-size: clamp(66px, 19vw, 104px); margin-bottom: 26px; }
+  #opening .shift-actions p { min-height: 50px; }
   .shift-actions { gap: 10px; }
   .vr-slot, .shift-actions .play-flat, .shift-actions .retry-flat { flex: 1 1 auto; }
   #night-title[data-report="yes"] .vr-slot { flex-basis: 100%; }
@@ -313,7 +338,8 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   .shift-shell { padding-block: 16px; }
   .shift-menu { padding-block: 22px 0; margin-bottom: auto; }
   #shift-pause .shift-name { font-size: min(13.5vw, 12vh); margin-bottom: 16px; }
-  #night-title .shift-name { margin-bottom: 16px; font-size: clamp(45px, 12vh, 76px); }
+  :is(#opening, #night-title) .shift-name { margin-bottom: 16px; font-size: clamp(45px, 12vh, 76px); }
+  #opening .shift-actions p { min-height: 46px; }
   .shift-brief, .shift-hint, .shift-options { margin-top: 6px; }
   .shift-actions { margin-top: 16px; }
   .shift-shell .shift-actions button { min-height: 46px; }
@@ -331,5 +357,6 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #opening:not([data-error]) .shift-actions p::before { animation: none; }
   .shift-shell button, body > #enter-vr { transition: none; }
 }

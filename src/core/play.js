@@ -1,5 +1,65 @@
 import * as THREE from 'three';
 
+// The night has many unshadowed, local lights. Expanding the entire physical
+// lighting calculation once per lamp in every shader is expensive even when
+// every lamp is off. WebGL 2 can index the structs directly. Only samplers
+// (point shadows) need three's original constant-index path. Leave it intact
+// for those lights and for capture. Same attenuation, order and room mask.
+export function installPlayLightLoop() {
+  const chunk = THREE.ShaderChunk.lights_fragment_begin;
+  if (chunk.includes('HV_ROOM_LIGHTS')) return;
+  const loop = /#pragma unroll_loop_start\s+for \( int i = 0; i < NUM_POINT_LIGHTS; i \+\+ \) \{[\s\S]*?#pragma unroll_loop_end/;
+  const old = chunk.match(loop)?.[0];
+  const direct = old?.match(/RE_Direct\( [^;]+;/)?.[0];
+  if (!direct) throw new Error('The point light loop in three has changed');
+  THREE.ShaderChunk.lights_fragment_begin = chunk.replace(loop, `
+    #if NUM_POINT_LIGHT_SHADOWS == 0
+      for ( int k = 0; k < NUM_POINT_LIGHTS; k ++ ) {
+        #ifdef HV_ROOM_LIGHTS
+          if ( ( ( vPlayOwn >> k ) & 1 ) == 0 ) continue;
+        #endif
+        if ( pointLights[ k ].color == vec3( 0.0 ) ) continue;
+        getPointLightInfo( pointLights[ k ], geometryPosition, directLight );
+        if ( directLight.visible ) { ${direct} }
+      }
+    #else
+      ${old}
+    #endif`);
+}
+
+// Keep two spot slots in the play renderer. Toggling a beam or waking the
+// Lamplighter must not change the shader of every surface in the museum.
+// Only the renderer sees the dark slots: the mist, air, tablet logic, XR
+// checks and catch spill still read the real flashlight switch.
+export function keepPlayLights(scene, torch, lantern) {
+  const dark = new THREE.SpotLight(0x000000, 0);
+  dark.name = 'sleeping lantern';
+  dark.visible = false;
+  lantern.parent.add(dark);
+  const before = scene.onBeforeRender, after = scene.onAfterRender;
+  const stack = [];
+  scene.onBeforeRender = function (...args) {
+    before.apply(this, args);
+    stack.push({ dark: dark.visible, visible: torch.visible, power: torch.intensity, update: torch.shadow.autoUpdate });
+    dark.visible = !lantern.visible;
+    if (!torch.visible) {
+      torch.visible = true;
+      torch.intensity = 0;
+      // A new tier may not yet have a depth texture. Allocate once; do not
+      // keep drawing the shadow of the extinguished flashlight.
+      torch.shadow.autoUpdate = !torch.shadow.map;
+    }
+  };
+  scene.onAfterRender = function (...args) {
+    const saved = stack.pop();
+    dark.visible = saved.dark;
+    torch.visible = saved.visible;
+    torch.intensity = saved.power;
+    torch.shadow.autoUpdate = saved.update;
+    after.apply(this, args);
+  };
+}
+
 // What the Play settings (quest, desktop) add to a frame so that a player's eyes can always see: the look says
 // "Never fully black. A low blue floor of light keeps every silhouette readable, so a creature in view can always be seen".
 //   floorLight     a low light from everywhere on the grey-box rooms' surfaces, which have no baked light of their own
@@ -144,6 +204,7 @@ export function ownStandIns(material, rects, { windows = true, each = false } = 
     ].join('\n'));
     shader.fragmentShader = swap(swap(shader.fragmentShader, '#include <common>', [
       '#include <common>',
+      '#define HV_ROOM_LIGHTS',
       'flat varying int vPlayOwn;',
     ].join('\n')), '#include <lights_fragment_begin>', swap(THREE.ShaderChunk.lights_fragment_begin,
       'getPointLightInfo( pointLight, geometryPosition, directLight );', [

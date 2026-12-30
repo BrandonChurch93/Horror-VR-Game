@@ -4,6 +4,12 @@
 import { WORDS, isKeys } from './input.js';
 import { DISPATCH_BREAK, FAULT, FLASHLIGHT } from './directions.js';
 
+// The private loader shows the same briefing while the game starts.
+export const firstShift = {
+  objective: 'Fix three faults and survive until 6 AM.',
+  briefing: 'Check your tablet for alarms. Follow the amber signs to each repair. Run or hide when the exhibits wake.',
+};
+
 // Both the browser and the board in VR read this snapshot. Only the
 // open alarms from this attempt belong here, never the retry schedule.
 export function nightReport(number, session, creatures) {
@@ -140,9 +146,8 @@ export function buildScreens(projectName, hideView, settings = null) {
   name.append(part('span', 'main-name', main), part('span', 'sub-name', rest.join(' ')));
   name.setAttribute?.('aria-label', projectName);
   const last = part('p', 'shift-report');
-  const objective = 'Fix three faults and survive until 6 AM.';
+  const { objective, briefing } = firstShift;
   const goal = part('p', 'shift-goal', objective);
-  const briefing = 'Check your tablet for alarms. Follow the amber signs to each repair. Run or hide when the exhibits wake.';
   const brief = part('p', 'shift-brief', briefing);
   const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   let tip = '', lastReport = null;
