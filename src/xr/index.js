@@ -601,10 +601,14 @@ export function installXR(o) {
       // the dark shell of a hiding spot first: inside one the prompt lies on the shell, outside its opening (words.js)
       hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.hideEye ?? b.eye,
         physical: !!spot && G.things.physicalCover(spot.i) });
+      // A fresh alarm replaces the heading, not the grip instruction.
+      // game.js then sends only the exit part of the body's prompt.
+      const exitLine = hide.state.on && !!w.prompt && (w.prompt === gb.state.prompt ||
+        (!!w.said && w.prompt === coverStatus(gb.state.prompt)?.exit));
       // Mirror the exit line with the working hand. A slide needs room
       // through a wider turn than the sentry box's straight push.
       const clear = spot && XR.words.inSpot.clear[spot.code];
-      if (clear && hide.state.on && !gb.state.tablet && way.atEdge(spot.code) && w.prompt && w.prompt === gb.state.prompt) {
+      if (clear && exitLine && !gb.state.tablet && way.atEdge(spot.code)) {
         const [lx, lz] = way.edgeOf(spot, 'out').left2, angle = hide.state.look;
         const slope = !G.tablet.group.visible && G.things.physicalCover(spot.i) ? clear.peekSlope : 0;
         words.aside(-Math.sign(lx * Math.cos(angle) - lz * Math.sin(angle)) * clear.offset, clear.turn, slope);
@@ -667,7 +671,6 @@ export function installXR(o) {
       const lens = promptLens(cameras, b.head.pitch, raised, coverLine);
       // Looking sideways in cover can put the exit line on the camera
       // display. Use the actual slab even during the last part of a lift.
-      const exitLine = hide.state.on && !!w.prompt && w.prompt === gb.state.prompt;
       const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || w.bellControl || coverLine || loadLine || exitLine) ? tabletDock() : null;
       words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
@@ -677,11 +680,12 @@ export function installXR(o) {
       const atPanel = (faultLine || atRepair || routePanel) && XR.words.panelLine.jobs.includes(aboutNow);
       const repairView = ((ownLine && faultLine || atRepair) && aboutNow === 'J7') || atPanel
         ? G.tablet.group.visible ? dock : promptEyes(cameras) : null;
-      // R687: only this hiding place's own exit prompt, never a notice or a moving tablet.
-      const sill = spot && XR.words.sill?.[spot.code] && gb.state.phase === 'hidden' && hide.state.on &&
-        !wish.panel.on && !gb.state.tablet && !G.tablet.group.visible && !w.said &&
-        w.prompt && w.prompt === gb.state.prompt && way.atEdge(spot.code)
-        ? { shape: XR.words.sill[spot.code], eyes: promptEyes(cameras) } : null;
+      // The tent's sliding rail has space for a second row below the
+      // grip. Wait for the tablet to finish moving before using it.
+      const shape = spot && XR.words.sill?.[spot.code];
+      const sill = shape && exitLine && gb.state.phase === 'hidden' && way.atEdge(spot.code) &&
+        !wish.panel.on && !gb.state.tablet && !G.tablet.group.visible && (!w.said || shape.rail?.slide)
+        ? { shape, eyes: promptEyes(cameras) } : null;
       // R726: the free, open H17 instruction only. The moving tablet
       // keeps its own clearance even after the button has been released.
       const aisleView = aboutNow === 'H17' && !gb.state.tablet && !G.tablet.group.visible

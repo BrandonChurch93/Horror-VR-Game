@@ -242,29 +242,33 @@ function draw(board, lines, { back }) {
 
 // R687. Keep the same prompt texture and the full instruction. Compensate
 // for the flatter plane in the canvas, not by stretching the letters.
-function drawSill(board, { text, ink }, aspect) {
+function drawSill(board, lines, aspect) {
   const { canvas, g } = board, width = canvas.width, height = width / aspect;
+  const rowHeight = height / lines.length, start = Math.round(rowHeight * 0.75);
   g.clearRect(0, 0, width, canvas.height);
   g.save();
   g.scale(1, canvas.height / height);
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const start = Math.round(height * 0.75);
-  let px = start, m, fits;
-  for (; px >= 8; px--) {
-    g.font = `400 ${px}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
-    m = g.measureText(text);
-    g.lineWidth = px * 0.18;
-    fits = Math.max(m.actualBoundingBoxLeft, m.actualBoundingBoxRight) * 2 + g.lineWidth <= width - 16 &&
-      m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + g.lineWidth <= height - 8;
-    if (fits || px === 8) break;
+  g.lineJoin = 'round'; g.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+  board.fits = true; board.small = 1;
+  for (const [i, { text, ink, bold, dim }] of lines.entries()) {
+    let px = start, m, fits;
+    for (; px >= 8; px--) {
+      g.font = `${bold ? 700 : 400} ${px}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+      m = g.measureText(text);
+      g.lineWidth = px * 0.18;
+      fits = Math.max(m.actualBoundingBoxLeft, m.actualBoundingBoxRight) * 2 + g.lineWidth <= width - 16 &&
+        m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + g.lineWidth <= rowHeight - 8;
+      if (fits || px === 8) break;
+    }
+    const y = i * rowHeight + (rowHeight + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    g.fillStyle = ink ?? (dim ? 'rgba(190, 186, 174, 0.8)' : '#e9e5d8');
+    g.strokeText(text, width / 2, y); g.fillText(text, width / 2, y);
+    board.fits &&= fits; board.small = Math.min(board.small, px / start);
   }
-  const y = (height + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-  g.lineJoin = 'round'; g.strokeStyle = 'rgba(0, 0, 0, 0.85)'; g.fillStyle = ink ?? '#e9e5d8';
-  g.strokeText(text, width / 2, y); g.fillText(text, width / 2, y);
   g.restore();
   board.tex.needsUpdate = true;
-  board.fits = fits; board.small = px / start;
-  return 1;
+  return lines.length;
 }
 
 // The upper and lower rims can be different in each eye. Use the
@@ -656,7 +660,7 @@ export function makeWords({ scene, hides = [] }) {
     if (board.key === text) return false;
     board.key = text;
     const n = (key === 'title' || key === 'pause') && lines[0]?.role === 'name' ? drawTitle(board, lines)
-      : strip ? drawSill(board, lines[0], strip.aspect) : draw(board, lines, { back });
+      : strip ? drawSill(board, lines, strip.aspect) : draw(board, lines, { back });
     board.mesh.visible = n > 0;
     return true;
   }
@@ -736,7 +740,14 @@ export function makeWords({ scene, hides = [] }) {
       if (fresh || !hadScreen) on.placed = false;
       state.screen = screen.key; state.screenLines = screen.lines.map((l) => l.text);
     } else { on.mesh.visible = false; on.key = null; state.screen = null; state.screenLines = []; }
-    const onSill = shell && sill && prompt?.lines.length === 1 && !on.mesh.visible;
+    const onSill = shell && sill && !on.mesh.visible && (prompt?.lines.length === 1 ||
+      (sill.shape.rail?.slide && prompt?.lines.length === 2));
+    if (onSill && prompt.lines.length === 2) {
+      // Fit the two rows as one rectangle. Keep the width of the exit
+      // instruction and grow down from the lip, never into the opening.
+      const { shape } = sill;
+      sill = { ...sill, shape: { ...shape, aspect: shape.aspect / 2, height: shape.height * 2, least: shape.least * 2 } };
+    }
     if (prompt && prompt.lines.length && !on.mesh.visible) {
       if (onSill) small.mesh.visible = true; // select the front or side layout after finding the wall
       else show(small, null, prompt.lines, false);

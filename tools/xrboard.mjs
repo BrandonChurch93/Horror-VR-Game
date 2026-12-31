@@ -800,7 +800,7 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
   const atSpot = (side, under, far) => [head[0] + side*cos - far*sin, head[1] - under, head[2] - side*sin - far*cos];
   const bounds = (points, eye) => new THREE.Box2().setFromPoints(points.map(p => new THREE.Vector3(...p).project(eye)));
   const poses = tent ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42],
-      [19,-32], [27,-38], [34,-36], [0,0,.18], [0,-39,.18], [23,-33,.18], [32,1,.12], [39,-31,.18], [48,-31,.18]]
+      [19,-30], [19,-32], [20,-34], [26,-34], [27,-38], [34,-36], [0,0,.18], [0,-39,.18], [23,-33,.18], [32,1,.12], [39,-31,.18], [48,-31,.18]]
     : code === 'H18' ? [[0,0], [-76,4], [-68,6], [-52,6], [-39,5], [-32,5], [0,-32], [0,-42]]
     : code === 'H21' ? [[0,0], [-36,-12], [-22,-9], [14,-13], [24,-14], [31,-21],
       [-5,-29], [6,-30], [18,-30], [29,-30], [1,-22], [20,-36], [0,-39]]
@@ -826,7 +826,18 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
         for (const y of [-bar.long/2, bar.long/2]) for (const z of [-r, r])
           stroke.push(atSpot(-sign * (rod.aside + (tent ? d : 0)) + x, rod.under + y, rod.far + z + (keeper ? d : 0)));
     }
-    for (const [turn, tilt, lean = 0] of poses) {
+    // A new phone alarm replaces the tent's status, not the exit action.
+    // Alternate the two layouts so the canvas must actually paint both
+    // lines again at every angle, including a glance down at the glove.
+    const views = [prompt], alarmMisses = [];
+    if (tent) {
+      const input = sign > 0 ? WORDS.headset : WORDS['headset, flashlight left'];
+      const edge = Object.assign(() => true, { hint: () => ({ slide: name.toLowerCase(), slideLeft: .079 }) });
+      const exit = coverStatus(coverPrompt(input, edge, h, true, false, 'No alarms')).exit;
+      views.push({ lines: [{ text: 'Phone in Staff room · ' + input.tabletKey + ': tablet', ink: '#ffce80', bold: true },
+        { text: exit, size: .28 }] });
+    }
+    for (const [turn, tilt, lean = 0] of poses) for (const label of views) {
       const yaw = shell.look + THREE.MathUtils.degToRad(slide || keeper ? sign * turn : turn), pitch = THREE.MathUtils.degToRad(tilt);
       const view = atSpot(0, 0, lean);
       for (const [i, eye] of eyes.entries()) {
@@ -834,7 +845,8 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
         eye.position.set(i ? .0315 : -.0315, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...view));
         eye.updateMatrixWorld();
       }
-      w.frame({ head: view, yaw, pitch, shell, prompt, sill });
+      printed.length = 0;
+      w.frame({ head: view, yaw, pitch, shell, prompt: label, sill });
       const corners = [];
       for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
         corners.push(m.localToWorld(new THREE.Vector3(x, y, 0)).toArray());
@@ -847,10 +859,17 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
       // While watching the low pass, keep the whole line beneath the
       // bottom of the inside bar as projected onto the 50 cm plane.
       const lowPass = code !== 'H21' || tilt > -22 || corners.every(p => p[1] < head[1] - .55);
-      if (!m.visible || !w.boards.small.fits || !whole(corners, stroke.length ? shape.inside : 1) || !underGap || !besideGrip || !lowPass)
-        misses.push([turn, tilt, lean]);
+      const clearView = m.visible && w.boards.small.fits && whole(corners, stroke.length ? shape.inside : 1) &&
+        underGap && besideGrip && lowPass;
+      if (label !== prompt) {
+        const size = w.where().prompt;
+        if (!clearView || Math.abs(size.wide / size.high - shape.aspect / 2) > 1e-6 ||
+          printed.length !== 2 || printed[0] !== label.lines[0].text || printed[1] !== name + ' grip held: ' + action + ' 8 cm')
+          alarmMisses.push([turn, tilt, lean, ...printed]);
+      } else if (!clearView) misses.push([turn, tilt, lean]);
     }
     say(!misses.length, name + ' grip: ' + code + ' exit fits both eyes below the opening through the patrol and ' + action, JSON.stringify(misses));
+    if (tent) say(!alarmMisses.length, name + ' grip: tent phone alert and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
     if (code !== 'H1') continue;
     // Checking the case alarm from the dock crate. A whole prompt can
     // still obscure the tablet's warning and count as it turns a corner.
