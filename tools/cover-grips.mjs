@@ -6,6 +6,8 @@ import { Group, Scene, Vector3, Box3, Triangle } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildCoverDoor } from '../src/game/cover-doors.js';
 import { buildHollowTree } from '../src/game/hollow-tree.js';
+import { buildDeliveryVan } from '../src/game/delivery-van.js';
+import { buildSheetedTrolley } from '../src/game/sheeted-trolley.js';
 import { gloves } from './lib/pintle-hands.mjs';
 import { makeBody } from '../src/game/body.js';
 import { XR } from '../src/xr/numbers.js';
@@ -102,33 +104,61 @@ const { mesh } = glove, { attributes } = mesh.geometry;
 // the return and its rails are perpendicular to the door. Test every
 // exposed face, not just the hardware attached to the current grip.
 const freight = new Set(['H1', 'H8', 'H10', 'H14']);
-function checkFist(h, fist, root = scene.getObjectByName(h.name)) {
+function checkFist(h, fist, root = scene.getObjectByName(h.name), shaft) {
   const tri = new Triangle();
   let faces = 0;
   root.traverseVisible(m => {
     if (!m.isMesh) return;
-    const { index, attributes: { position } } = m.geometry;
+    const { index } = m.geometry;
     for (let i = 0; i < index.count; i += 3) {
-      tri.setFromAttributeAndIndices(position, index.getX(i), index.getX(i+1), index.getX(i+2));
-      for (const v of [tri.a, tri.b, tri.c]) v.applyMatrix4(m.matrixWorld);
-      assert(!fist.intersectsTriangle(tri), h.code + ' glove in ' + m.name + ' at ' + way.state().cur.d);
+      if (shaft?.rod === m && i >= shaft.first && i < shaft.first + shaft.count) continue;
+      // Include the sheet at its current lift rather than its rest pose.
+      m.getVertexPosition(index.getX(i), tri.a).applyMatrix4(m.matrixWorld);
+      m.getVertexPosition(index.getX(i+1), tri.b).applyMatrix4(m.matrixWorld);
+      m.getVertexPosition(index.getX(i+2), tri.c).applyMatrix4(m.matrixWorld);
+      if (fist.intersectsTriangle(tri)) {
+        const piece = m.userData.parts?.find(p => i >= p.first && i < p.first + p.count);
+        assert.fail(h.code + ' glove in ' + m.name + ' ' + (piece?.piece ?? '') + ' at ' + way.state().cur.d);
+      }
       faces++;
     }
   });
   assert(faces > 0);
+}
+// The return rods are shared by both hands. In bar space the selected
+// half must extend to both collars, even under the angled trolley.
+function checkRail(h, inside, inverse) {
+  const van = h.code === 'H2';
+  const name = van ? (inside ? 'H2 · transit van fittings' : 'H2 · low grip')
+    : (inside ? 'H9 · brass and enamel porter frame' : 'H9 · canvas lift');
+  const part = van ? (inside ? 'inside grip' : 'outside grip') : (inside ? 'inside handle' : 'grip');
+  const rod = scene.getObjectByName(name), p = rod.geometry.attributes.position;
+  const { start, end, first, count } = rod.userData.parts.find(q => q.piece === part);
+  const v = new Vector3(), bounds = new Box3();
+  for (let i = start; i < end; i++)
+    bounds.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(rod.matrixWorld).sub(bar.position).applyQuaternion(inverse));
+  assert(bounds.min.y < -bar.scale.y / 2 && bounds.max.y > bar.scale.y / 2, h.code + ' short rail');
+  const centre = bounds.getCenter(v);
+  assert(Math.hypot(centre.x, centre.z) < .0001, h.code + ' grip off the rail');
+  assert(bar.material.isMeshBasicMaterial && bar.material.depthTest && bar.material.vertexColors);
+  assert.equal(way.state().inner, null, 'second handle over the view');
+  return { rod, first, count, root: scene.getObjectByName(van ? 'H2 · delivery van' : 'H9 sheeted trolley') };
 }
 function fitted(h, inside) {
   scene.updateMatrixWorld(true);
   // An axis-aligned box around a swinging plate includes the empty
   // wedge in front of it. Check in plate space, including the enamel.
   const mounts = [], toPlate = plate.matrixWorld.clone().invert();
-  let localMounts, leafSpace, lid;
+  let localMounts, leafSpace, lid, shaft;
   const fist = new Box3();
   const backing = new Box3();
   const sign = new Box3(new Vector3(-.5, -.5, -.56), new Vector3(.5, .5, .56));
   const v = new Vector3(), u = new Vector3(), gaps = { hand: 1, thumb: 1, index: 1, middle: 1, ring: 1, little: 1 };
-  assert(bar.visible && plate.visible === (!inside && h !== tree));
-  if (h === tree) {
+  const inverse = bar.quaternion.clone().invert(), rail = way.kindOf(h) === 'take';
+  assert(bar.visible && plate.visible === (!inside && h !== tree && !rail));
+  if (rail) {
+    shaft = checkRail(h, inside, inverse);
+  } else if (h === tree) {
     const guide = way.group.getObjectByName('Hollow tree · curtain slide');
     assert(guide.visible && guide.position.distanceTo(bar.position) < 1e-5);
     assert(guide.getObjectByName('Hollow tree · direction of pull').visible);
@@ -220,17 +250,18 @@ function fitted(h, inside) {
     mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
     const test = localMounts ? u.copy(v).applyMatrix4(localMounts) : v;
     assert(!mounts.some(m => m.containsPoint(test)), h.code + ' knuckle inside a mounting');
-    if (freight.has(h.code) || h === tree) fist.expandByPoint(v);
+    if (rail || freight.has(h.code) || h === tree) fist.expandByPoint(v);
     else if (lid) fist.expandByPoint(u.copy(v).applyMatrix4(leafSpace));
     else if (leafSpace) assert(!backing.containsPoint(u.copy(v).applyMatrix4(leafSpace)),
       h.code + ' glove inside the ' + (inside ? 'push' : 'pull') + ' backing at ' + way.state().cur.d);
     assert(!plate.visible || !sign.containsPoint(u.copy(v).applyMatrix4(toPlate)), h.code + ' glove in plate');
-    v.sub(bar.position);
+    v.sub(bar.position).applyQuaternion(inverse);
     assert(Math.abs(v.y) < .08, 'glove at end socket');
     const gap = Math.hypot(v.x, v.z) - bar.scale.x * .508;
     const part = mesh.skeleton.bones[attributes.skinIndex.getX(i)].name.replace(/\d+$/, '');
     gaps[part] = Math.min(gaps[part], gap);
   }
+  if (rail) checkFist(h, fist, shaft.root, shaft);
   if (freight.has(h.code)) checkFist(h, fist);
   if (h === tree) checkFist(h, fist, way.group.getObjectByName('Hollow tree · curtain slide'));
   if (lid) {
@@ -268,7 +299,8 @@ function exercise(h, door, light, inside) {
   rig.rotation.y = inside ? -.4 : 2.7;
   rig.updateMatrixWorld(true);
   function draw(fraction, grab, closed = false, lift = .03) {
-    const pos = new Vector3(...edge.rest).addScaledVector(new Vector3(...edge.way), edge.need * fraction);
+    const pos = new Vector3(...edge.rest);
+    if (edge.way) pos.addScaledVector(new Vector3(...edge.way), edge.need * fraction);
     pos.y += lift; // The hand may grasp above the centre of the shaft.
     const grip = pos.toArray(), local = rig.worldToLocal(pos.clone()).toArray();
     const pulse = way.step(b, { left: { grip } }, { grab, closed, at: grip });
@@ -277,9 +309,9 @@ function exercise(h, door, light, inside) {
     assert(pos.distanceTo(new Vector3(...hands.state.hand)) < 1e-8);
     assert.deepEqual(hands.shapes.left.position.toArray(), local);
     assert.deepEqual(hands.shapes.left.quaternion.toArray(), turn);
-    door.show(b, 1, false, light);
+    door.show?.(b, 1, false, light);
     way.frame({ presenting: true, dt: 1, head: [b.x, b.z], b });
-    if (way.holds()) {
+    if (way.holds() && b.focus?.open !== false) {
       assert.deepEqual([...hands.curls().left, glove.state.thumb], XR.way.slide.curl);
       fitted(h, inside);
     } else {
@@ -288,10 +320,45 @@ function exercise(h, door, light, inside) {
     }
     return pulse;
   }
-  draw(0, true, true, .16);
-  draw(0, true);
+  assert(!draw(0, true, true, .16));
+  assert(!draw(0, true));
   assert(!way.holds());
   draw(0, false);
+  if (edge.kind === 'take') {
+    assert.equal(edge.way, null);
+    assert.equal(edge.need, 0);
+    const colors = bar.geometry.attributes.color;
+    const tint = (test) => {
+      for (let i = 0; i < colors.count; i++)
+        if (test(colors.getX(i), colors.getY(i), colors.getZ(i))) return true;
+      return false;
+    };
+    assert(way.state().near && tint((r,g,b) => r > .6 && g > .25 && b < .05), 'missing amber reach');
+    assert(draw(0, true, true) && way.holds());
+    assert(tint((r,g,b) => g > .55 && r < .2 && b > .15), 'missing green confirmation');
+    assert(!draw(0, true) && way.holds());
+    assert.deepEqual(bar.position.toArray(), edge.rest);
+    assert.equal(way.state().cur.d, 0);
+    if (!inside) {
+      // Keep squeezing from the entrance through to the exit grip.
+      b.phase = 'hidden'; b.hidden = h.i; b.focus = null;
+      const grip = way.edgeOf(h, 'out').rest;
+      assert(!way.step(b, { left: { grip } }, { grab: true, closed: false, at: grip }));
+      assert(!way.holds() && way.edgeHint(h, true) === 'release');
+      assert(!way.step(b, { left: { grip } }, { grab: false, closed: false, at: grip }));
+      assert.equal(way.edgeHint(h, true), 'take');
+      b.phase = 'free'; b.hidden = -1; b.focus = { kind: 'hide', o: h, open: false };
+      door.block?.(true);
+      assert(draw(0, true, true), 'blocked notice');
+      assert(!way.state().last.open && !way.barGrip(b, edge.rest));
+      assert.equal(bar.material.color.getHex(), 0xcd4435);
+      door.block?.(false);
+    }
+    draw(0, false);
+    assert(!way.holds());
+    way.hide();
+    return;
+  }
   assert(!draw(0, true, true) && way.holds());
   for (const part of [.1, .25, .5]) assert(!draw(part, true) && way.holds());
   draw(.5, false);
@@ -328,4 +395,9 @@ await mount('H20', 'wood');
 await mount('H21', 'wood');
 await mount('H22', 'metal');
 await mount('H23', 'wood');
-console.log('All hinged and sliding hiding places including the Great Hall carriage: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
+for (const [code, key, build] of [['H2', 'deliveryVan', buildDeliveryVan], ['H9', 'sheetedTrolley', buildSheetedTrolley]]) {
+  const h = body.hides.find(o => o.code === code);
+  const rail = game.things[key] = build(scene, h);
+  for (const light of ['right', 'left']) for (const inside of [false, true]) exercise(h, rail, light, inside);
+}
+console.log('All hinged, sliding and squeeze-only hiding places: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

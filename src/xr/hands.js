@@ -397,11 +397,14 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
   const S = XR.way.slide;
   const wrap = new THREE.Matrix4().makeRotationX(S.pitch * RAD)
     .multiply(new THREE.Matrix4().makeTranslation(...S.offset));
-  function barFit({ point, yaw }) {
+  // Roll the same wrap onto a low rail before mirroring the hand.
+  // Both palms come down from above, including on the angled exit rail.
+  const overhand = new THREE.Matrix4().makeRotationZ(-Math.PI / 2).multiply(wrap);
+  function barFit({ point, yaw, horizontal }) {
     const g = gloves.left;
     g.curl(...S.curl);
     _cm.makeRotationY(yaw).scale(_cs.set(left.scale.x, 1, 1)).setPosition(...point);
-    _cn.copy(left.matrixWorld).invert().multiply(_cm).multiply(wrap)
+    _cn.copy(left.matrixWorld).invert().multiply(_cm).multiply(horizontal ? overhand : wrap)
       .decompose(g.group.position, g.group.quaternion, _cs);
   }
   // A button press can advance a job but never counts as a grip. Use the

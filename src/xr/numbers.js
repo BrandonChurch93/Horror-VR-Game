@@ -455,14 +455,14 @@ export const XR = {
                        // the side away from the hand that uses, as the stand-in's does); further off, it reaches from the place
                        // toward the line, over the opening
     grip: 0.14,        // m, in space: the hand this near the edge when it closes takes it
-    pullPrompt: .65, // m across the floor to a banded grip. Tracked contact wins sooner.
+    pullPrompt: .65, // m across the floor to a moving grip. Tracked contact wins sooner.
     pull: 0.2,         // m: how far the edge is pulled toward the body (shut) or drawn to the side (soft) for the game's one `use`
     hold: 0.3,         // m, in space: a hand further than this from the edge's way has let go
     back: 0.4,         // s: an edge let go before the end falls shut again in this time
     seen: 4,           // m on the map: walking, the edge of the nearest spot within this is drawn (one spot at a time)
     leaf: { tall: 0.5, thick: 0.02 },      // m: the plain leaf or cloth
     bar: { long: 0.24, thick: 0.035 },     // m: the bar a hand takes
-    slide: {           // Slides and door pulls: register the palm around the upright ribs, then mirror for the other hand.
+    slide: {           // Fit the glove to the ribs, roll for a horizontal squeeze, then mirror for the other hand.
       curl: [.58, .638, 1],
       offset: [-.0317, 0, .0235],
       pitch: 9,
