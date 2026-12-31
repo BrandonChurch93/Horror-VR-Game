@@ -955,6 +955,40 @@ function pullIn(W, spot, full) {
   assert(!label().includes('held'));
   way.hide();
 }
+// The outside hand can stay closed while the inside rail replaces it.
+// Only the next squeeze is an attempt to leave.
+function holdThroughEntry(W, full) {
+  way.hide();
+  const b = { phase: 'free', hidden: -1, holding: full ? 0 : -1,
+    focus: { kind: 'hide', o: tree, open: true } };
+  const press = (grip, grab, closed = false) =>
+    way.step(b, { left: { grip } }, { grab, closed, at: grip });
+  const enter = way.edgeOf(tree, 'in'), exit = way.edgeOf(tree, 'out');
+  const tip = e => e.rest.map((v, i) => v + e.need * e.way[i]);
+  const prompt = tablet => coverPrompt(W, edge, tree, true, full, wait, tablet);
+  const release = 'Release ' + (full ? W.use : W.grab).toLowerCase();
+  press(enter.rest, false);
+  assert.equal(press(enter.rest, true, true), false);
+  assert.equal(press(tip(enter), true), true);
+  b.phase = 'entering'; b.hidden = tree.i; b.focus = null;
+  assert.equal(press(tip(enter), true), null);
+  b.phase = 'hidden';
+  assert.equal(press(exit.rest, true), false);
+  assert.equal(prompt(), wait + DISPATCH_BREAK + release);
+  assert.equal(prompt(true), release);
+  assert.equal(press(tip(exit), true), false);
+  assert.equal(way.state().cur.d, 0);
+  press(exit.rest, false);
+  assert(prompt().includes('Exit: '));
+  const far = exit.rest.map((v, i) => i === 1 ? v + .5 : v);
+  assert.equal(press(far, true, true), false);
+  assert.equal(press(exit.rest, true), false);
+  assert.equal(prompt(), wait + DISPATCH_BREAK + 'Missed · ' + release);
+  press(exit.rest, false);
+  assert.equal(press(exit.rest, true, true), false);
+  assert.equal(press(tip(exit), true), true);
+  way.hide();
+}
 // A closed hand that missed the slide mustn't get the same instruction
 // as a confirmed grip. Read actual progress on both sides of the fabric.
 function fittedSlide(h, W, hand, inside, full) {
@@ -1037,6 +1071,7 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
+  for (const full of [false, true]) holdThroughEntry(W, full);
   for (const h of [confessional, wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) for (const inside of [false, true]) queuedGrip(W, h, inside);
   // A patrol takes priority over a repair, even after release.
   for (const h of [wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) queuedGrip(W, h, true, wait);

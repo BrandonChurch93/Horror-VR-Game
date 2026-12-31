@@ -324,6 +324,7 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
     return inside ? key + ': get out' : key + ': hide in here (' + h.name + ')';
   }
   const key = full ? W.use : W.grab;
+  if (action === 'release') return prefix + 'Release ' + key.toLowerCase();
   const wait = inside && waitingInCover(heading);
   const distance = action.slideLeft ?? (inside ? action.pushLeft : action.pullLeft);
   if (distance != null) {

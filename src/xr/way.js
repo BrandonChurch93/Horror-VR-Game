@@ -215,13 +215,18 @@ export function makeWay({ scene, game, lookOut }) {
   // step, and no level takes anything, whatever it was at the step before (in this session or in one that has ended).
   // A caller that tells the level alone (`closed` not told at all: the checks of tools/lib) is answered as before, from
   // the level at its last step (`was`) and flags.fresh; nothing in the page asks it that way.
-  let was = false;
+  // Cue only: the entrance is gone during the transition, but the same
+  // squeeze may still be down when the inside handle comes into view.
+  let was = false, entryGrip = null;
   function step(b, hands, flags) {
     const told = !!flags && 'closed' in flags, grab = !!flags?.grab;
     const closed = told ? !!flags.closed && grab : grab && !was && flags?.fresh !== false, opened = told && !!flags.opened; was = grab;
     const c = claims(b);
-    if (!c) { cur = null; near = false; return null; }
     const hand = hands?.left?.grip ?? null;
+    if (entryGrip && (!grab || opened || closed || !hand || hands.left.gripLost || flags?.lost ||
+      entryGrip.side !== side() || entryGrip.full !== (b.holding >= 0) ||
+      entryGrip.i !== (b.phase === 'free' ? c?.i : b.hidden))) entryGrip = null;
+    if (!c) { cur = null; near = false; return null; }
     if (!hand) { near = false; c.held = false; return null; }
     // (R593) a left hand whose controller has a grip space with no place told at this step (gripLost, input.js: `grip` is
     // the ray's place) is at no place of the edge: it takes nothing, moves nothing and ends nothing, and a hold that was on
@@ -235,7 +240,12 @@ export function makeWay({ scene, game, lookOut }) {
     if (flags?.lost) c.held = false;
     if (!c.held) { if (closed && near && (!told || (!!flags.at && far3(flags.at, at(c)) <= W.grip))) c.held = true; else return false; }
     if (c.spent) return false;
-    const pulse = () => { c.spent = true; pulses++; last = { code: c.code, mode: c.mode, kind: c.kind, open: c.open, step: b.steps }; return true; };
+    const pulse = () => {
+      if (c.open && c.mode === 'in') entryGrip = { i: c.i, side: side(), full: b.holding >= 0 };
+      c.spent = true; pulses++;
+      last = { code: c.code, mode: c.mode, kind: c.kind, open: c.open, step: b.steps };
+      return true;
+    };
     if (!c.open || !c.way) return pulse();                 // only taken; or shut for the night: the game says its own line
     const along = (hand[0] - c.rest[0]) * c.way[0] + (hand[2] - c.rest[2]) * c.way[2], d = Math.max(0, Math.min(c.need, along));
     if (far3(hand, at(c, d)) > W.hold) { c.held = false; return false; }      // off its way: it has let go
@@ -350,7 +360,7 @@ export function makeWay({ scene, game, lookOut }) {
   // (R652, the lead, Dec 23; draw only) the night's own coat at the Cloakroom rail (H21) goes with the bar: once a picture the game is told how far along the rail (+z of the map, m) the outside bar of the open rail stands from its rest: the bar's own way times how far it is drawn (d: stopped at way.pull by step, and falling back after a let-go, in draw). 0 whenever that bar is not the one drawn (no headset picture, another spot, the rail shut, inside the spot, going in) and at hide(): the coat is home. A game without the hook (game.things.slideCoat) is told nothing. Nothing is read back: the grip, the bar, the panel and the one use are as they were
   const COAT = 'H21', coat = (d) => { game.things?.slideCoat?.(d); };
   function frame(a) { draw(a); coat(bar.visible && shown.code === COAT && shown.open && shown.way ? shown.way[2] * shown.d : 0); }
-  function hide() { group.visible = false; cur = null; near = false; coat(0); }
+  function hide() { group.visible = false; cur = null; near = false; entryGrip = null; coat(0); }
 
   // coverPrompt asks for a gesture only where the hand actually operates
   // an edge. With hand entry off, the trigger is enough.
@@ -360,6 +370,7 @@ export function makeWay({ scene, game, lookOut }) {
   // The eyes can find a different entrance on the same step as a squeeze.
   // Do not let a miss at the previous handle follow the guard to this one.
   function edgeHint(h, inside) {
+    if (inside && entryGrip && entryGrip.i === h.i) return 'release';
     const mode = inside ? 'out' : 'in';
     const c = cur?.code === h.code && cur.mode === mode ? cur : null;
     if (c?.open && was && near && !c.held && !c.spent) return 'retry';
