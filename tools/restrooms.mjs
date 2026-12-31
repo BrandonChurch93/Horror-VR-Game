@@ -2,11 +2,12 @@
 // and the original pail loaded. Only player inputs cause a noise.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { Box3, Matrix4 } from 'three';
+import { Box3, Matrix4, Raycaster, Vector3 } from 'three';
 import { blank, hz, map, nav, rules, sim, world, per } from './lib/listener-walk.mjs';
 import { prepare } from './lib/tins-route.mjs';
 import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
+import { buildDoorSigns } from '../src/game/door-signs.js';
 import { openSession } from '../src/game/session.js';
 
 const { api, room } = await prepare('N29', true, { rest:true });
@@ -25,6 +26,48 @@ const near = (a, n) => assert(Math.abs(a - n) < .00001, a + ' != ' + n);
 function extent(o) {
   o.updateWorldMatrix(true, true);
   return new Box3().setFromObject(o, true);
+}
+// Check the actual projecting cornice and sign faces, not just the
+// navigation rectangles. The node fixture needs no pixels in its atlas.
+function labels() {
+  const old = globalThis.document, noop = () => {};
+  const ctx = { fillRect:noop, fillText:noop, beginPath:noop, lineTo:noop, fill:noop };
+  globalThis.document = { createElement:() => ({ getContext:() => ctx }) };
+  try { return buildDoorSigns(map, nav).mesh; }
+  finally { if (old) globalThis.document = old; else delete globalThis.document; }
+}
+const trim = things.group.getObjectByName('Restrooms trim'), plaster = room.group.getObjectByName('rest_plaster');
+const casing = extent(trim), signs = labels();
+assert.equal(trim.userData.room, 'rest');
+near(casing.min.x, 34.15); near(casing.max.x, 39.85);
+near(casing.min.z, 35.15); near(casing.max.z, 39.85);
+assert(casing.min.y >= 0 && casing.max.y <= 3);
+function sight(a, b, meshes) {
+  const start = new Vector3(...a), delta = new Vector3(...b).sub(start);
+  const ray = new Raycaster(start, delta.clone().normalize(), 0, delta.length());
+  return ray.intersectObjects(meshes, false)[0]?.object;
+}
+const doors = map.doors.filter(d => d.a === 'rest' || d.b === 'rest');
+eq(doors.map(d => d.code), ['D22', 'D23']);
+for (const door of doors) {
+  for (const dz of [-.69, 0, .69]) for (const y of [.1, 1.62, 2.09]) {
+    eq(sight([37, y, door.y+dz], [door.x, y, door.y+dz], [trim, plaster]), undefined);
+  }
+  for (const eye of [-.032, .032]) for (const dz of [-.78, 0, .78]) for (const y of [2.31, 2.44, 2.575]) {
+    const face = door.x + Math.sign(37-door.x)*(map.wall+.128);
+    const hit = sight([36.5, 1.62, 37.45+eye], [face, y, door.y+dz], [signs, trim, plaster]);
+    assert(hit === signs, door.code + ': obscured sign at ' + [eye, dz, y]);
+  }
+}
+for (const eye of [-.032, .032]) {
+  const at = [36.5+eye, 1.62, 37.45];
+  for (const target of [[37.93, .82, 35.195], [36.705, 1.015, 38.407], [34.25, rules.stage.switchAt, 38.5]]) {
+    eq(sight(at, target, [trim]), undefined);
+  }
+  for (const x of [34.3, 36.5, 39.7]) eq(sight([36.5+eye, 1.62, 39.1], [x, 1.60, 37.5], [trim]), undefined);
+}
+for (const x of [36.56, 37, 37.44]) for (const z of [37.38, 37.5, 37.62]) {
+  eq(sight([x, 1.62, z], [x, 2.92, z], [trim]), undefined);
 }
 assert(drum.isMesh && grille.isMesh && !bin.canThrow && !dryer.canThrow);
 eq([things.as(bin.i), things.as(dryer.i)], ['bin', 'room']);
@@ -134,4 +177,4 @@ start();
 move(15, 0, -1, 'run'); move(per);
 eq(knocks, [['N33', 'clang']]);
 start();
-console.log('RESTROOMS PASS: quiet crossing, pedal and lid, one clang, fall, five shutters, fan tail, cooldown, restart and retry.');
+console.log('RESTROOMS PASS: both signs and doorways, stall and tap sightlines, switch, lamp, quiet crossing, pedal and lid, one clang, fall, five shutters, fan tail, cooldown, restart and retry.');

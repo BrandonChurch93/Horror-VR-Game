@@ -108,7 +108,8 @@
 - Approach the dryer at a walk. The shutters should open over the turning fan and close as it spins down. A Listener within earshot can follow the noise. If you return after the motor has cooled down, walking across the sensor can start it again.
 - Look down at the dryer as the warning music starts. “The Listener is near” means stop and let it pass. “The Listener heard you” means move away quietly. In VR both lines should stay above the shutters. Turn back toward the door: the warning should disappear before the close encounter.
 - Retry the same night. Expect a standing bin and closed dryer. Half stick tilt or Z should let you pass either quietly. On the tap alarm, follow the compass through the middle of the door, turn off the water and take the middle stall. Even at a sprint the directions should keep you off the grille and away from the sensor.
-- Run `node tools/restrooms.mjs` for the two noises and reset, `node tools/directions-check.mjs` for the route and `node tools/cover-doors.mjs` for the stall opening.
+- Look up on entry. The pale-ribbed doorway ahead should say PAINTINGS. After shutting off the tap, turn past the tiled wall to the brass pull between the two padlocks. From the aisle on the way out, look for the gold fan over LOBBY. Both signs should be whole under the ceiling trim. The green switch beside the Lobby should still light the centre fitting.
+- Run `node tools/restrooms.mjs` for both doorways, signs, trim sightlines, noises and reset, `node tools/directions-check.mjs` for the route and `node tools/cover-doors.mjs` for the stall opening.
 
 ## Use the cleaning cart
 - Start: in the Service corridor, find the green cart with blue and amber spray bottles. Walk into it. The cart should fall from its wheels onto its bumper with one clatter. The pickup cue should return when the bottles settle on top and disappear when you turn away. Stay by the noise when the Listener is close to risk a catch.

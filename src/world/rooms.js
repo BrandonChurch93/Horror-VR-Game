@@ -5,6 +5,7 @@ import { surfacesFor, fetchSurfaces, shapeSurfaces } from './materials.js';
 import { loadTexture } from './texture.js';
 import { airLit } from './air.js';
 import { takeCanvases } from './gallery-hang.js';
+import { restroomTile } from './restroom-tile.js';
 import { floorLit, ownStandIns } from '../core/play.js';
 import MAP from '../../data/map.json';
 
@@ -278,6 +279,7 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
         }
       }
       const m = new THREE.Mesh(geo, surfaces[i][part] ?? materialFor(part, sky));
+      if (id === 'rest' && part === 'plaster' && !plain) restroomTile(m.material);
       if (light && geo.getAttribute('uv1') && m.material.isMeshStandardMaterial) {
         bakedLight(m.material, light, look);
         // A rough room keeps the Play settings' low floor of light (kit/04: never fully black) that it had as a

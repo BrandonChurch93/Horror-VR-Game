@@ -82,7 +82,10 @@ export function buildDoorSigns(map, nav) {
     const w = arch ? 1.23 : 0.8, h = w * H / W;
     const point = (u, v, away) => [d.x + nx * away + nz * u, high + v, d.y + nz * away - nx * u];
     const corners = (depth) => [point(-w, -h, depth), point(w, -h, depth), point(w, h, depth), point(-w, h, depth)];
-    faces.set(d.code + ':' + from, plate(corners(map.wall + 0.083), corners(map.wall - 0.003), to));
+    // The projecting crown inside the Restrooms is 120 mm deep. A
+    // flush label loses its top border when seen from the aisle.
+    const proud = from === 'rest' ? .129 : .083;
+    faces.set(d.code + ':' + from, plate(corners(map.wall + proud), corners(map.wall - 0.003), to));
   }
   // The crate is straight ahead of the Service corridor. Point left
   // along the wall, then mark both spans of the aisle and the pipe.

@@ -23,6 +23,7 @@ import { buildOfficeChair } from './office-chair.js';
 import { buildGuideRack } from './guide-rack.js';
 import { buildRestrooms } from './restrooms.js';
 import { buildSinkWall } from './sink-wall.js';
+import { buildRestroomShell } from './restroom-shell.js';
 import { buildToolTrolley } from './tool-trolley.js';
 import { buildPaintTins } from './paint-tins.js';
 import { buildCleaningCart } from './cleaning-cart.js';
@@ -439,6 +440,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     roomOf.rest, map.wall, PROPS.clang.place.find(p => p.code === bin.code).rot, rules.hand.body) : null;
   const sinks = finished.has('rest') && map.furn.find(f => f.room === 'rest' && f.id === 'sinks');
   const mirror = sinks ? buildSinkWall(group, sinks, rigs) : null;
+  if (finished.has('rest')) buildRestroomShell(group, roomOf.rest);
   const tools = body.makers.find(m => m.code === 'N6');
   const paint = body.makers.find(m => m.code === 'N7');
   const toolTrolley = finished.has('workshop') && tools ? buildToolTrolley(group, tools,
