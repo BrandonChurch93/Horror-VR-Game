@@ -5,6 +5,7 @@ import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder,
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { blankIntent, WORDS } from '../src/game/input.js';
+import { clockText } from '../src/game/session.js';
 import { BODY_DT } from '../src/core/time.js';
 import { brushDistance } from '../src/core/display-contact.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
@@ -154,6 +155,48 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   expectGoal('5:15 AM · Survive until 6 AM', '5:15 / 6 AM');
   attempt.night.done = true;
   assert.equal(coverGoal(attempt), '');
+}
+{
+  // Leave cover without raising the tablet. Use the live shift clock,
+  // including the last tick when the rules have already called dawn.
+  const fixes = ['J2', 'J6', 'J12'].map((code, i) => ({ code, brokeAt: 40 + i * 240, fixedAt: 80 + i * 240 }));
+  const shift = { t: 710, jobs: fixes, result: { jobsFixed: 3 } };
+  const run = { ...session, night: shift, cfg: rules, get clock() { return clockText(shift.t, this.cfg.night); } };
+  const check = (key = 'X', change = {}, guide = {}) => dispatch(run, { ...body, ...change }, guide, key);
+  for (const key of ['X', 'A', 'Tab']) {
+    shift.t = 709.75;
+    assert.equal(check(key), null);
+    for (const [t, minute] of [[710, '55'], [715.5, '57'], [716, '58'], [719.5, '59']]) {
+      shift.t = t;
+      const text = '5:' + minute + ' AM · Survive until 6 AM';
+      assert.equal(coverGoal(run), text);
+      assert.deepEqual(check(key), { text, dawnCue: true });
+    }
+    for (const change of [{ tablet: true }, { prompt: 'Grip to hide' }, { loadMoving: true },
+      { phase: 'entering' }, { phase: 'hidden' }, { phase: 'exiting' }])
+      assert.equal(check(key, change), null);
+    assert.match(check(key, {}, { grateAhead: true }).text, /^Loose grate ahead/);
+    assert.equal(check(key, {}, { cover: { code: 'H23', name: 'Middle stall', turn: 'Left' } }).cover, 'H23');
+    const cue = check(key);
+    assert.equal(noticeInView(body, body.yaw, [], cue, true), null, 'tablet is still lowering');
+    const close = { awake: true, x: body.x, z: body.z - 2 };
+    assert.equal(noticeInView(body, body.yaw, [close], cue, false), null);
+    assert.equal(noticeInView(body, body.yaw, [], cue, false), cue);
+  }
+  shift.t = 719.75; shift.done = true;
+  assert.equal(check(), null);
+  shift.done = false; shift.t = 716;
+  run.cfg = { ...rules, exit: true };
+  assert.equal(check(), null);
+  run.cfg = rules;
+  const last = fixes.pop();
+  assert.equal(check(), null, 'not all alarms have sounded');
+  fixes.push({ ...last, fixedAt: -1 });
+  assert.equal(check(), null, 'an unresolved alarm still owns the night');
+  fixes[2].fixedAt = 715;
+  assert.equal(check().repair, 'J12', 'last repair confirmation wins');
+  shift.t = 719;
+  assert.equal(check().text, '5:59 AM · Survive until 6 AM');
 }
 {
   const pulse = { what: 'heartbeat', hiding: true, hunted: false };

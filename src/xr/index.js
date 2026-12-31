@@ -326,7 +326,7 @@ export function installXR(o) {
     const t = G.screens.text();
     return { title: t.title ? t : null, keys,
       words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, routeCue: t.routeCue, coverCue: t.coverCue,
-      hunterCue: t.hunterCue, offPlate: t.offPlate, byDesk: t.byDesk, black: t.black, hidden: t.hidden };
+      hunterCue: t.hunterCue, dawnCue: t.dawnCue, offPlate: t.offPlate, byDesk: t.byDesk, black: t.black, hidden: t.hidden };
   }
   function boards(w, raised, sill) {
     let screen = null, prompt = null;
@@ -351,6 +351,7 @@ export function installXR(o) {
         lines.push({ text: alarm, size: 0.23, balance: true, gap: 0.28 });
         lines.push({ text: direction, size: 0.24, bold: true, ink: w.coverCue ? '#a3e5c5' : '#ffce80', balance: true });
       } else if (w.routeCue) lines.push({ text: alarm, size: 0.24, bold: true, ink: '#ffce80', balance: true, oneRow: w.offPlate != null });
+      else if (w.dawnCue) lines.push({ text: w.said, size: 0.215, bold: true, oneRow: true });
       else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
     }
     if (w.prompt) {

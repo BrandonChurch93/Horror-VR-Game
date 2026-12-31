@@ -6,6 +6,11 @@ export const BODY_PER_RULE = BODY_HZ / RULES_HZ;
 export const BODY_DT = 1 / BODY_HZ;
 export const RULES_DT = 1 / RULES_HZ;
 
+// The museum clock runs from midnight to 6 AM. Count whole minutes
+// before splitting off the hour so every display changes on the same tick.
+export const SHIFT_HOURS = 6;
+export const shiftMinute = (t, nightSeconds) => Math.floor((t * SHIFT_HOURS * 60) / nightSeconds);
+
 export class Clock {
   constructor() { this.reset(); }
   reset() { this.step = 0; this.alpha = 0; this.carry = 0; }

@@ -1,7 +1,7 @@
 import { makeWalker } from './walk.js';
 import { HALL_COVER, HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
 import { displayOffsets } from '../core/display-contact.js';
-import { RULES_DT } from '../core/time.js';
+import { RULES_DT, SHIFT_HOURS, shiftMinute } from '../core/time.js';
 
 // The guard and the camera being watched can be in different rooms.
 // Read only faults that have already sounded, in the same order as the tablet.
@@ -468,6 +468,8 @@ const SPOTTED = danger('Get out', 'Spotted');
 // The raised tablet hides the keyboard prompt. In VR the grip stays visible.
 const SPOTTED_KEYS = danger('E to get out', SPOTTED.heading);
 export const DAWN_GOAL = 'Survive until 6 AM';
+const FINAL_MINUTES = 5;
+const dawnClock = session => session.clock + ' · ' + DAWN_GOAL;
 const DAWN_SUFFIX = ' AM · ' + DAWN_GOAL;
 const compactDawn = heading => heading.replace(DAWN_SUFFIX, ' / 6 AM');
 const NO_ALARMS = 'No active alarms';
@@ -481,7 +483,7 @@ export function coverGoal(session) {
   const outstanding = night.jobs.find(j => j.fixedAt < 0);
   if (outstanding) return REPAIR + faultLocation(session, outstanding.code);
   const done = night.result.jobsFixed === cfg.jobs.count;
-  return session.clock + ' · ' + (done ? DAWN_GOAL : NO_ALARMS);
+  return done ? dawnClock(session) : session.clock + ' · ' + NO_ALARMS;
 }
 
 // Only the wait for dawn belongs beside a warning. The tablet still
@@ -1230,6 +1232,14 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     // without trying to infer the finished job from the next route or text.
     return { text, repair: lastFix.code };
   }
+  // A guard who steps out just before dawn shouldn't have to light the
+  // tablet to see the time. Use only an empty line, never a turn or a
+  // control. The normal sight check clears it for a nearby hunter.
+  if (!hidden && !b.prompt && !fresh && !directions.code && !night.done && !cfg.exit &&
+      cfg.jobs.count > 0 && fixed.length === cfg.jobs.count && fixed.length === night.jobs.length &&
+      night.result?.jobsFixed === fixed.length && night.t < cfg.night &&
+      shiftMinute(night.t, cfg.night) >= SHIFT_HOURS * 60 - FINAL_MINUTES)
+    return { text: dawnClock(session), dawnCue: true };
   if (!fresh && (!remind || hidden || !directions.code)) return null;
   if (confirmed) return { text: beamOff ? 'Lights hold it · ' + turn + DISPATCH_BREAK + beamOff
     : 'Room lights hold the Statue' + DISPATCH_BREAK + turn, route: true };

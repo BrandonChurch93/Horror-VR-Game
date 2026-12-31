@@ -1,6 +1,6 @@
 import { makeWorld, createSim, SKILLS } from '../sim/night.js';
 import { makePaths } from '../sim/paths.js';
-import { BODY_PER_RULE, RULES_DT } from '../core/time.js';
+import { BODY_PER_RULE, RULES_DT, SHIFT_HOURS as HOURS, shiftMinute } from '../core/time.js';
 import { coverGoal, coverWait } from './directions.js';
 
 // The night in the browser: the rules' world, one night of it, and what the drawing and the sound need from each step.
@@ -17,12 +17,12 @@ export async function loadRulesWorld(navUrl, sightUrl) {
 }
 
 // "2:14 AM": two minutes of the night are one hour on the clocks
-export const HOURS = 6;                                        // the night's clock runs from 12 AM to 6 AM
+export { HOURS };
 // R450: the whole minutes of the clock are counted first, from the seconds gone: times 360 and only then divided by the night's
 // length, floored once. Hours and minutes are cut from that whole number. (Before, the hours were cut off as a fraction and the
 // minutes floored from what was left: 12.999999999999998 gave 12, and the minute came a step of the rules late.)
 export function clockText(t, nightSeconds) {
-  const minutes = Math.floor((t * HOURS * 60) / nightSeconds), h = Math.floor(minutes / 60), m = minutes % 60;
+  const minutes = shiftMinute(t, nightSeconds), h = Math.floor(minutes / 60), m = minutes % 60;
   return `${h === 0 ? 12 : h}:${String(m).padStart(2, '0')} AM`;
 }
 
