@@ -4,7 +4,7 @@ import { showCopy, placeCopy, turnCopy, copyAt } from '../world/copies.js';
 import { loadHands } from '../world/hands.js';
 
 // The hands in VR. The fingers point the way the controller points and the palm faces inward, as a hand on a controller
-// does. The first finger follows the trigger unless wrapped around the tap. The others follow the grip.
+// does. The first finger follows the trigger unless wrapped around a handle. The others follow the grip.
 // How a real controller sits in a real hand against these shapes is UNKNOWN until Brandon wears the headset.
 //
 // What is drawn (R336): a pair of worn cotton gloves, the Play settings builder's (src/world/hands.js, public/hands/: one mesh
@@ -372,14 +372,18 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     _cn.copy(left.matrixWorld).invert().multiply(_cm).decompose(_cp, _cq, _cs);
     o.position.copy(_cp).multiplyScalar(w); o.quaternion.identity().slerp(_cq, w);
   }
-  // Only a grip accepted by the repair can start this pose. The job goes
-  // green and leaves focus before the player lets go. Keep that same grip
-  // through shutoff, not across a tracking gap, another squeeze or a retry.
-  let heldTap = null;
-  function tapPose(b) {
+  // A button press can advance a job but never counts as a grip. Use the
+  // repair's own hold, including the free hand on the valve rim. At green
+  // the job leaves focus first; keep that pose only for this job and grip.
+  let heldRepair = null;
+  function repairPose(b) {
     const jobs = game.session.night.jobs;
-    if (b.focus?.o?.code === 'J12' && holdsRepair(b)) return jobs[b.focus.job];
-    return heldTap?.fixedAt >= 0 && jobs[heldTap.idx] === heldTap ? heldTap : null;
+    if (b.focus?.kind === 'job') {
+      const job = jobs[b.focus.job];
+      if (holdsRepair(b)) return job;
+      if (job !== heldRepair) return null;
+    }
+    return heldRepair?.fixedAt >= 0 && jobs[heldRepair.idx] === heldRepair ? heldRepair : null;
   }
   // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }
   function frame(wish, presenting, head) {
@@ -389,8 +393,8 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     // While carrying an object the trigger works the door instead.
     const gripping = presenting && game.phase === 'night' && b.holding < 0 &&
       wish.grab && L && !L.gripLost && !wish.fresh?.gap && !wish.fresh?.opened;
-    heldTap = gripping && b.phase === 'free' ? tapPose(b) : null;
-    const onHandle = heldTap || (gripping && holdsCover());
+    heldRepair = gripping && b.phase === 'free' ? repairPose(b) : null;
+    const onHandle = heldRepair || (gripping && holdsCover());
     left.visible = !!L; right.visible = !!Rr;
     left.scale.x = right.scale.x = XR.hands.light === 'left' ? -1 : 1;      // the hands changed over: each shape as its mirror picture
     // the right fist is closed on the torch; its first finger lies along the head and closes on the trigger
@@ -526,7 +530,7 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     } else { if (s.torch) showCopy('torch', false); s.torch = null; }
     head.visible = grip.visible = !real;
   }
-  function reset() { heldTap = null; readInCover(false); torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  function reset() { heldRepair = null; readInCover(false); torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, rest, under, reset, load, prepareCover, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check
