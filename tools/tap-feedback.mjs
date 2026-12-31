@@ -2,7 +2,7 @@
 // tap. Record the label paint in memory instead of requiring WebGL here.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Group, MathUtils, Scene, Vector3 } from 'three';
+import { Group, MathUtils, Raycaster, Scene, ShaderLib, Vector3 } from 'three';
 import { engine } from './lib/dock-throw-replay.mjs';
 import { mount } from './lib/tree-xr-armour.mjs';
 import { map, nav, rules, sim, world } from './lib/listener-walk.mjs';
@@ -12,6 +12,7 @@ import { TAP_STEP } from '../src/game/repair-guide.js';
 import { openSession } from '../src/game/session.js';
 import { ownThings } from '../src/game/own.js';
 import { buildTap } from '../src/game/tap.js';
+import { buildCreatures } from '../src/creatures/standins.js';
 import { amber, green } from '../src/game/repair-labels.js';
 import { RULES_DT } from '../src/core/time.js';
 
@@ -21,7 +22,8 @@ const body = makeBody({ map, nav, rules, sight: world.sight, free: readFileSync(
 const session = openSession({ map, nav, rules, sim, body, seed: 1912, source: {} });
 const finished = map.rooms.map(r => r.id);
 const own = ownThings(JSON.parse(readFileSync('data/rooms.json')), finished, map, rules.stage.switchAt);
-const things = api.buildThings({ body, map, nav, rules, own, finished });
+const { rigs } = buildCreatures(map, rules);
+const things = api.buildThings({ body, map, nav, rules, own, finished, rigs });
 const pivot = JSON.parse(readFileSync('data/props.json')).tap_handle.place.find(p => p.code === 'J12');
 const paint = {
   scale() {}, beginPath() {}, moveTo() {}, lineTo() {}, arc() {}, stroke() {}, fill() {},
@@ -60,6 +62,35 @@ function check(word, bars, color) {
 }
 near(draw(0), 0);
 assert.equal(water.visible, false);
+
+// The glass follows the same posed joints the player sees. An actor in
+// the next room, asleep, or absent on the next frame must leave no trace.
+const vanity = things.group.getObjectByName('Restrooms vanity');
+const glass = vanity.getObjectByName('Restrooms silvered glass');
+const shader = { ...ShaderLib.standard, uniforms: {} };
+glass.material.onBeforeCompile(shader);
+const { uHip, uMask } = shader.uniforms;
+const pass = rigs.map(({ root }, id) => {
+  const x = 36 + id, z = 37.5;
+  root.position.set(x, 0, z);
+  return { id, x, z, awake: true };
+});
+things.show(session, 0, 0, pass);
+for (const [i, actor] of rigs.entries()) {
+  near(uHip.value[i].distanceTo(actor.body.getWorldPosition(new Vector3())), 0);
+  near(uMask.value[i].distanceTo(actor.head.getWorldPosition(new Vector3())), 0);
+}
+things.show(session, 0, 0, [{ ...pass[0], x: 33 }, { ...pass[1], awake: false }]);
+assert(uHip.value.every(v => v.z === 0));
+
+// Trace the stream, not a guessed point on the counter. It must land
+// on the inner glaze just at the bottom of the visible jet.
+vanity.updateWorldMatrix(true, true);
+const stream = water.children[0], basin = vanity.getObjectByName('Glazed basins');
+const down = new Raycaster(stream.getWorldPosition(new Vector3()), new Vector3(0, -1, 0));
+const [hit] = down.intersectObject(basin);
+assert.equal(basin.userData.parts.find(p => hit.faceIndex * 3 < p.first + p.count)?.piece, 'bowl');
+assert(Math.abs(hit.distance - stream.geometry.parameters.height / 2) < .001);
 const fixed = spout.matrixWorld.clone(), jet = water.matrixWorld.clone();
 const full = rules.stage.tellLight.tap.candela;
 session.night.jobs.push(job);
@@ -166,4 +197,4 @@ assert.equal(things.tellLight().code, 'J3'); // Never divert a live repair's lam
 tap.show(null, null, 0);
 assert.equal(tap.group.visible, false);
 things.leaveTo(null);
-console.log('Tap: desktop E, TURN/HOLD, missed grip, tracking gap, regrip, curl through OFF, release, moving needle, fixed nozzle, water and lamp fade passed.');
+console.log('Tap: mirror patrol and clearing, stream landing, desktop E, TURN/HOLD, missed grip, tracking gap, regrip, curl through OFF, release, moving needle, fixed nozzle, water and lamp fade passed.');

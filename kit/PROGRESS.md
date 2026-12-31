@@ -1,4 +1,4 @@
-# Horror VR Game · Status 685 · Dec 31, 2026 MT
+# Horror VR Game · Status 686 · Dec 31, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -14,12 +14,17 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
   The private “Play it” link is in the build chat. The source repository is public.
+- MEASURED: private game `8b76f9b` replaces the bare [Restrooms counter](../src/game/sink-wall.js) with three glazed basins, drains, green tile, brass trim and a tarnished mirror. The glass shows hazy outlines of the stalls and awake hunters in the room. At darkness 3 the Statue’s mask remained visible in both eyes as it bent to look into the middle stall at 5:30 AM. Pictures 2277–2280 are attached in the build chat.
+- MEASURED: in both scripted Quest 3 layouts on a managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down), water ran through TURN and HOLD, then stopped at green OFF at 5:01 AM. Both runs reached the stall at 5:04, pushed out at 5:57, won at 6 AM with the phone, keypad and tap fixed, then started Night 2 at midnight in Security with no jobs carried over.
+- MEASURED: all 98 shared samples matched `7e48c8f` for guard and hunter positions, clock, jobs, tap, water, lights, hiding and outcome. All 50 stereo captures had distinct lit views and all 208 sampled prompt bounds fit. The [tap check](../tools/tap-feedback.mjs) traced the stream to within 1 mm of the inside of the bowl and checked the mirror against all three hunters, including when they leave, sleep or disappear. The [bin and dryer check](../tools/restrooms.mjs) passed.
+- MEASURED: the private desktop, restricted Quest-style frame and separate tab served the same game code and Antiquities lighting as the local package. Desktop started in Security, switched to Camera 9 at 375 px and resumed after pause. Without a headset the separate tab showed Quest Browser permission advice. Muting it started neither clock.
+
+### Earlier playable checks
+
 - MEASURED: in private game `7e48c8f`, after all three repairs the guard can [watch the last five minutes on foot](../FLOWS.md#watch-the-clock-from-cover) without lighting the tablet. The clock and “Survive until 6 AM” share one line from 5:55 AM when no warning, route or action needs it. At 5:30 the Statue still prompted “Danger · Stay hidden”. At 5:57 the stall exit instruction disappeared on stepping out, but the clock stayed. Pictures 2273–2276 are attached in the build chat.
 - MEASURED: at 5:57, 5:58 and 5:59 AM, both controller layouts showed the complete line in both eyes where `bcf171d` showed nothing. It cleared at dawn and stayed off the report. Both scripted Quest 3 runs on the managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down) fixed the Staff phone, Armour hall keypad and Restrooms tap, won at 6 AM and started Night 2 at midnight in Security with no jobs carried over.
 - MEASURED: the two builds matched at all 112 shared samples for guard position, hunters, clock, jobs, lights, hiding, tablet and outcome. All 50 stereo captures had two distinct lit views. All 192 sampled eye bounds for prompts fit. The [directions check](../tools/directions-check.mjs) passed for keyboard and both controller layouts. All 155 [headset text checks](../tools/xrboard.mjs) passed.
 - MEASURED: the private desktop, restricted Quest-style frame and separate tab served matching game code and Antiquities lighting. Desktop started in Security, switched to Camera 9 at 375 px and resumed after pause. With no headset the separate tab showed Quest Browser permission advice. Muting it started neither clock.
-
-### Earlier playable checks
 
 - MEASURED: in private game `bcf171d`, the [Staff locker exit](../FLOWS.md#take-cover-with-the-flashlight-off) now lights up like the sentry box and middle stall. Amber means within reach. Two blue bands at each end confirm a grip. The words count down from 15 cm as the hand pushes. At 7.5 cm of travel the label reads “push 8 cm”. The Armour hall alarm stayed visible at 2:19 AM. Pictures 2269–2272 are attached in the build chat.
 - MEASURED: at 5:30 AM the [Statue looked into the stall](../FLOWS.md#watch-the-clock-from-cover). Both eyes showed its face, “Danger · Stay hidden”, the clock and “8 cm left” without an instruction to push. Releasing halfway let the door close without an exit or a sighting. The warning cleared by 5:56. A fresh push at 5:57 sent one exit signal with either hand.
@@ -622,8 +627,9 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: make the Restrooms sink wall look like part of the museum. Pictures 2273–2275 show a bare counter and the [blank mirror stand-in](../pipeline/blender/rooms/rest.py) directly behind the Statue. Give the [sink wall and mirror](../src/game/restrooms.js) a worn finish and clearer edges at darkness 3. Keep the [tap signal](../src/game/tap.js), water and glove visible up close and the Statue’s mask easy to see from the middle stall.
+Next: make the middle stall easy to pick out on the turn away from the tap. Use the [room layout](../references/rooms/room_rest.jpg) and the new basin finish to detail the plain flanking stalls, fittings and surrounding surfaces. Keep the [moving doors and brass pull](../src/game/cover-doors.js), the opening around the Statue’s mask and the exit bar clear at darkness 3.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
+- The local staging cache for `8b76f9b` was folded after the hosted checks. To reuse that exact local package, run `node out/work/night686/staging.mjs expand` first. For a new build, use the rebuild command instead. The private game does not use this local cache.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
 - ElevenLabs: 0 of 0 credits. First playable candidate available privately Dec 30, 2026 MT. Final game and film finish estimate: UNKNOWN.
