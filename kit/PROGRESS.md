@@ -1,4 +1,4 @@
-# Horror VR Game · Status 692 · Dec 31, 2026 MT
+# Horror VR Game · Status 693 · Dec 31, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -14,13 +14,19 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
   The private “Play it” link is in the build chat. The source repository is public.
+- MEASURED: in private game `71576fb`, the amber [Workshop arrow](../FLOWS.md#from-the-hollow-tree-to-reset) is visible from the Great Hall through the Service doors with the flashlight off. The floor stripe bends past the striped trolley to the Workshop. The [corridor check](../tools/service-turn.mjs) passed 282 sightline tests across both eyes, including the trolley handle, switch, doors and the view down the lane toward approaching hunters. Pictures 2304–2307 are attached in the build chat.
+- MEASURED: the old VR grip hint crossed the trolley’s HIDE sign. It now names the free hand above the sign when standing and sits between the sign and the bar when crouching. The [cover prompt checks](../tools/cover-prompts.mjs) passed, as did all 161 [VR text checks](../tools/xrboard.mjs). All 62 stereo captures had two lit, distinct views. All 322 sampled instruction bounds fit the eye being tested.
+- MEASURED: on separate approaches with the flashlight on and off, the guard saw the arrow at 1:05 AM, entered the corridor at 1:07, stood and crouched at the trolley at 1:08–1:09, reached the Workshop door at 1:11 and saw “Bear right: Climate panel” at 1:13. On the [chase route](../FLOWS.md#escape-down-the-carpet), the guard hid behind the red curtains at 12:36 and reached the corridor at 12:55.
+- MEASURED: both full nights in scripted Quest 3 emulation on a managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down) fixed the Staff phone, Armour hall keypad and Restrooms tap by 5:01 AM. Both entered the middle stall at 5:04, left at 5:57, won at 6 AM and started Night 2 in Security at midnight with no active jobs. No directions were missing or mismatched in 811 right-hand and 814 left-hand samples. Player, hunter, timing, repair, hiding and outcome data matched `f75a374` at all 98 common full-night samples.
+- MEASURED: the private desktop, restricted Quest-style frame and separate tab served matching game code and Antiquities lighting. Desktop switched to Camera 9 at 375 px, paused at 12:10 AM and resumed after resizing. Without a headset, the separate tab showed Quest Browser permission advice and stayed at the title.
+
+### Earlier playable checks
+
 - MEASURED: in private game `63efb2a`, brass and green floor lines split around the mammoth and meet at the Service doors. Red banners mark the escape to the curtains. The [Great Hall check](../tools/hall-shell.mjs) passed 184 sightline tests across both eyes, including the Listener before and after the cart moves. Pictures 2300–2303 are attached in the build chat.
 - MEASURED: on [two quiet approaches](../FLOWS.md#let-the-listener-pass), the guard stopped at 12:54 AM. At 12:57 the Listener passed without text across it, 2.17 m away with the right-hand flashlight on and 4.42 m away on the opposite aisle with the left-hand light off. Directions returned at 1:03. Both routes reached the Service corridor at 1:07.
 - MEASURED: in a [separate chase](../FLOWS.md#escape-down-the-carpet), the guard sprinted at 4 m/s past the cart at 12:34 AM and hid behind the curtains at 12:36. At 12:39 the guard could see the Listener searching 4.55 m away above the “Danger · Stay hidden” warning. The Workshop reminder returned at 12:44. The guard stepped out at 12:45 and reached the corridor at 12:55.
 - MEASURED: both full nights in scripted Quest 3 emulation on a managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down) fixed the Staff phone, Armour hall keypad and Restrooms tap by 5:01 AM, left the middle stall at 5:57, won at 6 AM and started Night 2 in Security at midnight with no active jobs. No direction was missing or mismatched in 811 right-hand and 814 left-hand samples. Player, hunter, timing, repair, hiding and outcome data matched `a9911c4` at the 98 common full-night samples.
 - MEASURED: all 71 stereo captures had two lit, distinct eye views. All 278 sampled prompts fit within the eye being tested. The private desktop, restricted Quest-style frame and separate tab served matching game code and Antiquities lighting. Desktop switched to Camera 9 at 375 px, paused at 12:10 AM and resumed after a resize. Without a headset, the separate tab showed Quest Browser permission advice and stayed at the title.
-
-### Earlier playable checks
 
 - MEASURED: in private game `a9911c4`, a jade and brass arch frames the amber Great Hall sign. On the [quiet route](../FLOWS.md#let-the-listener-pass) neither flashlight setting rang the bell. The Listener passed the still guard at 12:36 AM. Workshop directions returned at 12:45, then pointed to the Service corridor at 12:46. Pictures 2296–2297 are attached in the build chat.
 - MEASURED: at the [ticket desk](../FLOWS.md#use-the-ticket-bell), reaching changed the instruction from the free hand to its trigger. Each hand rang the brass bell once in a separate visit. “Danger / Hold still” cleared before the Listener rose over the counter at 12:32 AM. It searched the desk and returned to patrol without catching the guard. Pictures 2298–2299 show the bell and the encounter.
@@ -658,9 +664,9 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: make the [Service corridor turn toward the Workshop](../FLOWS.md#from-the-hollow-tree-to-reset) easy to spot from the Great Hall. Keep the striped trolley recognisable as cover and preserve the view of approaching hunters at darkness 3.
+Next: replace the plain white block on the Workshop table with the [sheeted altarpiece](../data/map.json) (`work_sheeted` on `work_table`). Keep the [path to the right](../FLOWS.md#from-the-hollow-tree-to-reset) open and the climate panel visible around the table at darkness 3.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
-- After upload the local staging cache for `63efb2a` retained only the Antiquities lighting pack for the host check. To reuse that exact package, run `node out/work/night692/staging.mjs expand` with room for the remaining packs. For a new game revision, use the rebuild command instead. The hosted game does not rely on these local files.
+- After upload the local staging cache for `71576fb` retained only the Antiquities lighting pack for the host check. To reuse that exact package, run `node out/work/night693/staging.mjs expand` with room for the remaining packs. For a new game revision, use the rebuild command instead. The hosted game does not rely on these local files.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
 - ElevenLabs: 0 of 0 credits. First playable candidate available privately Dec 30, 2026 MT. Final game and film finish estimate: UNKNOWN.
