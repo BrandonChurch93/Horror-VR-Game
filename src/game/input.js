@@ -339,6 +339,9 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
   // still the handle's own prompt, with its usual clearance in VR.
   if (inside && heading) return exit +
     (action === 'take' ? 'squeeze ' + key.toLowerCase() : key.toLowerCase() + ' + ' + move);
+  // The striped trolley already carries a HIDE plate. Keep the squeeze
+  // on one line so the Workshop turn can stay beside it at full size.
+  if (!inside && action === 'take' && h.code === 'H9') return key + ': squeeze to hide';
   return key + ': ' + move + (inside ? ' to get out' : ' to hide (' + h.name + ')');
 }
 // which hand holds a source's flashlight: 'left' when it says so (a word, or a function that gives it), else 'right'

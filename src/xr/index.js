@@ -651,10 +651,13 @@ export function installXR(o) {
       // A turn can be on screen before the hand is in reach. Use the same
       // high position as the grip instruction, but only for the actual cue:
       // a repair count or hunter warning can be showing on the same route.
-      const coverLine = !!w.coverCue || gb.state.phase === 'free' && fNow?.kind === 'hide' &&
-        way.kindOf(fNow.o) !== 'take' && aboutNow !== 'H17' &&
-        !way.absent(fNow.o, !!fNow.open) && way.atEdge(fNow.o.code) &&
-        !w.said && !!w.prompt && w.prompt === gb.state.prompt;
+      // A squeeze at the open trolley shares the board with a passing
+      // turn. Both lines must clear the HIDE plate above its low bar.
+      const entryLine = gb.state.phase === 'free' && fNow?.kind === 'hide' &&
+        !!w.prompt && w.prompt === gb.state.prompt && way.atEdge(fNow.o.code);
+      const coverLine = !!w.coverCue || entryLine && (atNow === 'H9'
+        ? !w.said || !!w.routeCue
+        : !w.said && way.kindOf(fNow.o) !== 'take' && aboutNow !== 'H17' && !way.absent(fNow.o, !!fNow.open));
       // The grip offer changes to a throw instruction at the very same
       // handle. Keep them together above the load, including on a drop
       // and re-grip. A switch, repair or hide still gets its own layout.

@@ -331,6 +331,9 @@ export function makeWords({ scene, hides = [] }) {
   // (R647) the prompt's own numbers with the height of words.lifted
   const LIFT = { ...W.prompt, up: W.lifted ?? W.prompt.up };
   const COVER = { ...W.prompt, up: 0.285, turnAway: 22, walkAway: 0.25 };
+  // From a crouch the upper slot crosses the HIDE plate. Use the
+  // clear strip of canvas between the 0.80 m grip and 1.30 m sign.
+  const LOW_TROLLEY = { ...COVER, fixedY: 1.03 };
   // A switch takes over from the compass on the turn through a door.
   // Start it square to the player; keep it still until the next step
   // or turn would take the controller name out of view.
@@ -581,7 +584,7 @@ export function makeWords({ scene, hides = [] }) {
       board.rest = THREE.MathUtils.clamp(board.rest, y - level, y + level);
     }
     const p = board.mesh.position;
-    p.y = board.rest;
+    p.y = n.fixedY ?? board.rest;
     if (lens !== null) {
       // On a turn the ends are at different depths. Respect the first
       // end to leave the view, including when the slope changes sign.
@@ -735,7 +738,11 @@ export function makeWords({ scene, hides = [] }) {
       // need the same clearance as directions. The ordinary 35° anchor
       // can lose the first button on a single 30° snap.
       const freeHint = !about && !at && prompt?.lines.length > 1;
-      const pn = prompt?.raised ? RAISED : coverLine || alongVan ? COVER : switchLine ? SWITCH :
+      // Once below the sign, stand clear of its top before switching
+      // back. Small head movements shouldn't bounce the instruction.
+      const lowTrolley = coverLine && at === 'H9' &&
+        head[1] < (hadPrompt && small.layout === LOW_TROLLEY ? 1.39 : 1.30);
+      const pn = prompt?.raised ? RAISED : lowTrolley ? LOW_TROLLEY : coverLine || alongVan ? COVER : switchLine ? SWITCH :
         prompt?.route || freeHint ? ROUTE : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
       if (small.layout !== pn) { small.layout = pn; small.placed = false; }
       if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);

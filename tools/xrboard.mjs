@@ -431,7 +431,8 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...van, z: van.y, ez: van.ey }] });
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
   const m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
-  const view = (head, yaw, pitch, text, raised, switchLine = false, direction = false, about = null, dawn = false) => {
+  const view = (head, yaw, pitch, text, raised, switchLine = false, direction = false, about = null, dawn = false,
+    { at = null, coverLine = false } = {}) => {
     const lines = text.split('|').map(text => ({ text, size: 0.28 }));
     for (const [i, eye] of eyes.entries()) {
       eye.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -445,7 +446,8 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     const vanView = about === 'H2' || about === 'H2 shut' ? { head, whole } : null;
     const repairView = XR.words.panelLine.jobs.includes(about) ? { head, whole } : null;
     const dawnView = dawn ? { head, whole } : null;
-    w.frame({ head, yaw, pitch, about, vanView, repairView, dawnView, switchLine, prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, false) });
+    w.frame({ head, yaw, pitch, about, at, coverLine, vanView, repairView, dawnView, switchLine,
+      prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, coverLine) });
     const pts = [];
     for (const eye of eyes) {
       for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
@@ -587,11 +589,40 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   }
   say(lights.every(p => p.inside && p.y === normal.y),
     'both eyes keep the trigger name on the turn through the Workshop door', JSON.stringify(lights));
-  const nearHide = (x, name) => view([x, 1.62, 11.4], Math.PI / 2, 0,
-    'Forward left: Armour hall|Right grip: ' + name, false, false, true);
-  const along = [nearHide(33.51, 'squeeze to hide (Trolley under a dust sheet)'),
-    nearHide(11.56, "pull to hide (Cleaner's cupboard)")];
+  const nearHide = (x, name, at) => view([x, 1.62, 11.4], Math.PI / 2, 0,
+    'Forward left: Armour hall|Right grip: ' + name, false, false, true, null, false, { at, coverLine: at === 'H9' });
+  const along = [nearHide(33.51, 'squeeze to hide', 'H9'),
+    nearHide(11.56, "pull to hide (Cleaner's cupboard)", 'H8')];
   say(along.every(p => p.inside), 'the turn and grip fit both eyes when stopping in the Service corridor', JSON.stringify(along));
+  // From D11 to D3, look down at the sheet from the side, then at
+  // the brass lift. Project the full board, not just the line centre.
+  const sheetView = (x, y, deg, pitch, text) => {
+    const p = view([x, y, 11.76], THREE.MathUtils.degToRad(deg), pitch, text, false, false,
+      text.includes('|'), null, false, { at: 'H9', coverLine: true });
+    const gaps = eyes.map(eye => {
+      const project = (x,y,z) => new THREE.Vector3(x,y,z).project(eye).y;
+      const top = [], bottom = [];
+      for (const u of [-width/2, width/2]) for (const v of [-height/2, height/2])
+        (v > 0 ? top : bottom).push(m.localToWorld(new THREE.Vector3(u,v,0)).project(eye).y);
+      const edge = .29 * 144 / 512;
+      const plate = [32.3-.29, 32.3+.29];
+      const above = Math.min(...bottom) - Math.max(...plate.map(x => project(x,1.30+edge,11.047)));
+      const below = Math.min(...plate.map(x => project(x,1.30-edge,11.047))) - Math.max(...top);
+      const grip = Math.min(...bottom) - Math.max(...[32.3-.145,32.3+.145].map(x => project(x,.85,10.95)));
+      return Math.min(grip, Math.max(above, below));
+    });
+    return { inside: p.inside, gaps };
+  };
+  for (const hand of ['Left', 'Right']) {
+    const grip = hand + ' grip: squeeze to hide';
+    w.hide();
+    const views = [sheetView(31.555,1.62,327.064,-.41,'Bear right: Workshop|' + grip),
+      sheetView(32.305,1.62,360.286,-.7,'Right: Workshop|' + grip),
+      sheetView(32.305,1,360.286,-.52,grip), sheetView(32.305,1,360.286,-.24,grip),
+      sheetView(32.305,1.62,360.286,-.7,grip)];
+    say(views.every(v => v.inside && v.gaps.every(g => g > 0)),
+      hand + ' grip: Workshop turn and trolley instruction clear the sign and bar in both eyes', JSON.stringify(views));
+  }
   const toTap = (x, z, deg, next) => view([x, 1.62, z], THREE.MathUtils.degToRad(deg), 0,
     'Tap in Restrooms|Ahead: ' + next, false, false, true);
   const fromLobby = toTap(34.2, 37.24, 615, 'Restrooms');

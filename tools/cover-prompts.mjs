@@ -450,7 +450,12 @@ function passControl(W, key, code) {
   const pace = { ...blank, pace: 'sneak', move: [1, 0] };
   body.step(pace, n);
   assert.equal(b.focus?.o, h);
-  assert(b.prompt.endsWith('hide (' + h.name + ')'), b.prompt);
+  if (code === 'H9') {
+    assert.equal(b.prompt, W.grab + ': squeeze to hide');
+    assert.equal(coverPrompt(W, edge, h, false, true), W.use + ': squeeze to hide');
+    assert.equal(coverPrompt(W, edge, h, true, false), W.grab + ': squeeze to get out');
+    assert.equal(coverPrompt(WORDS.keys, null, h, false, false), 'E: hide in here (' + h.name + ')');
+  } else assert(b.prompt.endsWith('hide (' + h.name + ')'), b.prompt);
   assert(cue()?.route);
   body.step(blank, n);
   assert(cue()?.keepPrompt);
