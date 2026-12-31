@@ -1,7 +1,7 @@
 // node tools/cover-doors.mjs — use the game's room meshes, not test cubes.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Group, Raycaster, Scene, Vector3 } from 'three';
+import { Box3, Group, Raycaster, Scene, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildCoverDoor } from '../src/game/cover-doors.js';
 import { buildHollowTree } from '../src/game/hollow-tree.js';
@@ -477,7 +477,46 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       }
     }
     assert(blocked(1.62, 0, -1) && blocked(1.62, 1, 0), 'locker back or side missing');
-  } else if (code === 'H23') assert(!blocked(0.08), 'no gap under stall');
+  } else if (code === 'H23') {
+    const stall = group.getObjectByName(h.name);
+    const surround = stall.getObjectByName(h.name + ' · fixed surround');
+    const pull = stall.getObjectByName(h.name + ' · pull grip');
+    const contact = way.edgeOf(h, 'in').rest;
+    assert.deepEqual(contact, [36.705, 1.015, 38.407]);
+    assert(pull.getWorldPosition(point).distanceTo(new Vector3(...contact)) < 1e-5);
+    for (const dx of [-.032, .032]) {
+      assert(!blocked(.08, 0, 1, dx), 'no gap under stall');
+      // From both eyes, through the closed leaves to the patrol aisle.
+      for (const across of [-.48, 0, .48]) for (const y of [1.43, h.eye, 1.78])
+        assert(!blocked(h.eye, across - dx, 1.55, dx, y - h.eye), 'stall hides the mask');
+      const eye = new Vector3(h.ex + dx, h.eye, h.ez);
+      const ray = new Raycaster(eye, new Vector3(...contact).sub(eye).normalize());
+      assert.equal(ray.intersectObjects([shell, stall], true)[0]?.object.name, pull.name, 'obstructed stall pull');
+    }
+    // Test each fixed part separately: a box around the whole batch would
+    // span all three doors. Include sockets, stays and both bars in the swing.
+    const parts = surround.userData.parts.map(({ piece, start, end }) => {
+      const box = new Box3();
+      for (let i = start; i < end; i++)
+        box.expandByPoint(point.fromBufferAttribute(surround.geometry.attributes.position, i));
+      return { piece, box: box.applyMatrix4(surround.matrixWorld) };
+    });
+    const locks = parts.filter(p => p.piece === 'padlock');
+    assert.equal(locks.length, 2);
+    assert(locks.some(p => p.box.max.x < h.x) && locks.some(p => p.box.min.x > h.x));
+    for (const t of [0, .05, .1, .15, .2]) {
+      door.show({ phase: 'entering', hidden: h.i }, t);
+      stall.updateWorldMatrix(true, true);
+      for (const side of ['west', 'east']) {
+        const leaf = stall.getObjectByName(h.name + ' · ' + side + ' hinge');
+        const swing = new Box3().setFromObject(leaf, true);
+        for (const { piece, box } of parts)
+          assert(!swing.intersectsBox(box), side + ' stall leaf hits ' + piece);
+      }
+    }
+    assert(!blocked(1.13) && !blocked(.23), 'stall blocked in transit');
+    door.show(null);
+  }
 
   if (code === 'H11' || code === 'H23') {
     const fittings = ['grip', 'sockets'].map(name => group.getObjectByName(h.name + ' · pull ' + name));
@@ -502,7 +541,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     }
     const name = slide || keeper ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
     const grip = group.getObjectByName((keeper ? 'Wolf diorama' : h.name) + ' · ' + name + ' grip');
-    if (slide || staff || lid || lockable || crate || court || keeper || shrine) {
+    if (slide || staff || lid || lockable || crate || court || keeper || shrine || code === 'H23') {
       door.show(b, 1, false, light);
       assert(grip.visible && grip.getWorldPosition(point).distanceTo(new Vector3(...e.rest)) < 1e-5,
         code + ': resting grip moved when the player approached');
@@ -548,7 +587,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
-    if (staff || lid || lockable || crate || court || keeper || shrine || code === 'H22' || code === 'H8' || riser || slide) {
+    if (staff || lid || lockable || crate || court || keeper || shrine || code === 'H22' || code === 'H23' || code === 'H8' || riser || slide) {
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });

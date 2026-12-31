@@ -19,9 +19,10 @@ export function hardware(parent) {
     add(g, ink, x, y, z);
   }
   function finish(name, options = {}) {
-    const mesh = new THREE.Mesh(mergeGeometries(pieces), new THREE.MeshStandardMaterial({
+    const material = options.isMaterial ? options : new THREE.MeshStandardMaterial({
       vertexColors: true, roughness: 0.56, metalness: 0.19, emissive: '#070503', ...options,
-    }));
+    });
+    const mesh = new THREE.Mesh(mergeGeometries(pieces), material);
     mesh.name = name;
     parent?.add(mesh);
     return mesh;

@@ -17,6 +17,7 @@ import { buildScaffoldSheets } from './scaffold-sheets.js';
 import { looseCrate, cutLooseCrate, buildLooseCrate } from './loose-crate.js';
 import { courtCrate, cutCourtCrate, buildCourtCrate } from './court-crate.js';
 import { buildKeeperDoor } from './keeper-door.js';
+import { buildStallFront } from './stall-front.js';
 
 // Replace the solid skin only in the two room meshes we know. Keep the
 // roof, adjoining partitions, head rail, and all their baked lighting.
@@ -135,7 +136,7 @@ function lining(root, s, oak) {
   finish(p, s.name + ' · lining', s === watch ? oak : null);
 }
 
-function makeLeaf(root, s, side, oak) {
+function makeLeaf(root, s, side, oak, paint) {
   const pivot = new THREE.Group();
   pivot.name = s.name + (side < 0 ? ' · west hinge' : ' · east hinge');
   pivot.position.set(side * radius, 0, s.depth);
@@ -178,7 +179,8 @@ function makeLeaf(root, s, side, oak) {
     trim.box(s.patina, -side * 0.056, y, 0.032, 0.103, 0.034, 0.016);
     stud(trim, s.rim, -side * 0.093, y, 0.043, 0.007, 0.007);
   }
-  finish(p, pivot.name + ' · panels', s === watch ? oak : null);
+  if (paint) p.finish(pivot.name + ' · panels', paint).receiveShadow = true;
+  else finish(p, pivot.name + ' · panels', oak);
   finish(trim, pivot.name + ' · fittings', null, true);
   return pivot;
 }
@@ -266,10 +268,11 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   root.rotation.y = Math.atan2(h.ex - h.x, h.ez - h.z);
   group.add(root);
   if (!isLocker && !lockable) lining(root, s, oak);
+  const paint = s === stall ? buildStallFront(root) : null;
   const bank = shrine ? buildGildedShrine(root) : court ? buildCourtCrate(root, mesh, cut, h, oak)
     : crate ? buildLooseCrate(root, oak) : cabinet ? buildWardrobe(root, oak) : lattice ? buildConfessional(root, oak)
     : staff ? staffFront(root) : isLocker ? lockerFront(root) : null;
-  const leaves = bank?.leaves ?? sides.map(side => makeLeaf(root, s, side, oak));
+  const leaves = bank?.leaves ?? sides.map(side => makeLeaf(root, s, side, oak, paint));
   const leaf = side => leaves[side > 0 ? 1 : 0];
   const pull = handle(s, false, box || staff || lockable ? 1.05 : isLocker ? 1.02 : 1.015), push = handle(s, true, h.eye - 0.30);
   const local = new THREE.Vector3(), badge = new THREE.Vector3();
@@ -288,6 +291,10 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     if (staff || lockable) {
       outer = light === 'right' ? -1 : 1;
       inner = -outer;
+    } else if (s === stall) {
+      // The pull stays on the room's fixed mark. Put the push bar on
+      // the free hand's side even before the headset draws a live grip.
+      inner = light === 'right' ? 1 : -1;
     }
     const phase = b?.hidden !== h.i || b.phase === 'free' ? 'free' : caught ? 'caught' : b.phase;
     if (phase !== last) { held = opening; last = phase; }
