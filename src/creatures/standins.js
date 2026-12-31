@@ -22,10 +22,12 @@ export function buildCreatures(map, rules) {
   const wake = map.creatures.find((c) => c.id === 'statue').wake;
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
   const roof = map.furn.find(f => f.id === 'tomb_roof' && f.roof && f.shape === 'rect');
+  const stall = map.hides?.find(h => h.obj === 'stalls');
+  const aisle = stall && map.doors?.find(d => d.wall === 'v' && d.x > stall.x && (d.a === stall.room || d.b === stall.room));
   // how each one faces before it has taken a step: on its plinth the Statue faces into the court (R95), from the moment it is
   // built or set back, so that a picture taken before the game's first body step has it facing as every later one does
   const faces0 = (i) => (i === 0 ? yawTo(...rules.stage.plinthFaces) : 0);
-  const st = rigs.map((_, i) => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, has: false }));
+  const st = rigs.map((_, i) => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, glance: 0, has: false }));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
   // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
   // adds nothing): in a dark room a pale body then stands out from a darker wall by being pale, not by shining. Not the
@@ -125,6 +127,39 @@ export function buildCreatures(map, rules) {
     r.arms[1].rotation.x = mix(r.arms[1].rotation.x, 0.38 - pitch + 0.19 * sway);
     return fold;
   }
+  // The walk towards Paintings shows a profile above the partition. Coming
+  // back, double over and glance through the opening without breaking stride.
+  // Aim at the door, occupied or not. The feet, senses and patrol never change.
+  function inspectStall(r, s, c, sway) {
+    if (!aisle) return 0;
+    // When folded, the mask leads the feet by almost the whole spine.
+    const ahead = c.x - stall.x - r.neck.position.y;
+    const side = Math.abs(c.z - aisle.y);
+    let want = 0;
+    if (c.mode === 'patrol' && Math.abs(ahead) < 1.8 && side < .24) {
+      const smooth = THREE.MathUtils.smoothstep;
+      want = (1 - smooth(Math.abs(ahead), .46, 1.8)) * (1 - smooth(side, .08, .24))
+        * smooth(Math.sin(s.yaw), .98, 1) * s.moving;
+    }
+    // Ease back up if the patrol breaks into a hunt. The light hold skips
+    // this step entirely, and a catch inherits the last pose via contactPose.
+    const reach = 4 * BODY_DT;
+    const k = s.glance += THREE.MathUtils.clamp(want - s.glance, -reach, reach);
+    if (!k) return 0;
+    const mix = (from, to) => from + (to - from) * k;
+    const pitch = -1.60 + .023 * sway;
+    const turn = THREE.MathUtils.smoothstep(.55 - ahead, 0, .46);
+    r.body.rotation.x = mix(r.body.rotation.x, pitch);
+    r.body.rotation.z = mix(r.body.rotation.z, .18);
+    r.neck.rotation.x = mix(r.neck.rotation.x, -pitch - .06);
+    r.neck.rotation.y = mix(r.neck.rotation.y, .38 + turn * (1 - THREE.MathUtils.clamp(ahead, -.21, .36)));
+    r.neck.rotation.z = mix(r.neck.rotation.z, .16 - .31 * turn);
+    // Let the sleeves swing out in front. Hanging vertically here would
+    // drag the long bronze fingertips through the tile.
+    r.arms[0].rotation.x = mix(r.arms[0].rotation.x, .71 - pitch - .11 * sway);
+    r.arms[1].rotation.x = mix(r.arms[1].rotation.x, .71 - pitch + .11 * sway);
+    return k;
+  }
   // The last free pose belongs to this catch, not to the most recently drawn picture.
   // Capture on the body step even if the next few display frames are skipped.
   function contactPose() {
@@ -208,7 +243,7 @@ export function buildCreatures(map, rules) {
         r.body.rotation.x = -0.08 * m - hunting * 0.12 + Math.sin(t * 0.7) * 0.025 * idle; r.body.rotation.z = Math.sin(t * 0.45) * 0.03 * idle + w * 0.03 * m;
         r.neck.rotation.y = Math.sin(t * 0.6) * 0.5 * idle; r.neck.rotation.z = Math.sin(t * 0.37 + 0.6) * 0.16 * idle + 0.1 * hunting; r.neck.rotation.x = 0.1 + w2 * 0.03 * m;
         if (eye && (c.mode === 'chase' || c.mode === 'hunt')) rear(r, s, c, eye);                 // R586: it rears as it closes
-        s.fold = stoop(r, s, c, w * m, eye);
+        s.fold = stoop(r, s, c, w * m, eye) || inspectStall(r, s, c, w * m);
       } else if (i === 1) {
         r.legs[0].rotation.x = w * 0.6 * m; r.legs[1].rotation.x = -w * 0.6 * m;
         r.arms[0].rotation.x = -w * 0.4 * m - 0.2 + Math.sin(t * 1.3) * 0.08; r.arms[1].rotation.x = w * 0.4 * m - 0.2 + Math.sin(t * 1.3 + 2) * 0.08;
@@ -454,7 +489,7 @@ export function buildCreatures(map, rules) {
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
   function reset() {
     rigs[0].heldByBeam(false);
-    st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, has: false }));
+    st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, glance: 0, has: false }));
     for (const r of rigs) {
       r.body.rotation.set(0, 0, 0);
       r.jaw?.rotation.set(0, 0, 0);
