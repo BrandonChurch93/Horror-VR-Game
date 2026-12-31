@@ -16,6 +16,11 @@ const slideSill = () => ({
   gap: 0.01, aspect: 10, height: 0.06, least: 0.0225, inside: 0.965, belowGrip: 0.515,
   rail: { far: 0.665, turn: 31, back: 29, wing: 73, slide: true },
 });
+// A straight push projects a narrower stroke than a sideways slide.
+const pushSill = () => ({
+  gap: 0.01, aspect: 10, height: 0.06, least: 0.0225, inside: 0.95, belowGrip: 0.68,
+  rail: { far: 0.625, turn: 22, back: 20, wing: 54 },
+});
 
 export const XR = {
   stick: {
@@ -561,6 +566,7 @@ export const XR = {
         H16: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
         H18: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
         H19: { offset: 0.135, turn: [27, 47], peekSlope: 0.73 },
+        H20: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
         H21: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H23: { offset: 0.06, turn: [18, 40] },
         H5: { offset: 0.025, turn: [26, 54] },
@@ -587,6 +593,7 @@ export const XR = {
     // When the curtain is gone the turn to the boards still needs the alternative route.
     ends: { J1: true, J2: true, J3: true, J5: true, J6: true, J7: true, J8: true, J9: true, J10: true,
       J11: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true, 'H19 shut': true, H2: true, 'H2 shut': true,
+      H20: true, 'H20 shut': true,
       H12: true, 'H12 shut': true, 'H18 shut': true, H21: true,
       H1: true, 'H1 shut': true, H13: true, 'H13 shut': true, H14: true, 'H14 shut': true },
     // One line below the opening. Gap in metres beyond the soft edge; heights
@@ -600,10 +607,10 @@ export const XR = {
       H14: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
       // The keeper's spring rod stands in front of the glass. Set
       // the line on the lower rail, to either side of its whole stroke.
-      H16: { gap: 0.01, aspect: 10, height: 0.06, least: 0.0225, inside: 0.95, belowGrip: 0.68,
-        rail: { far: 0.625, turn: 22, back: 20, wing: 54 } },
+      H16: pushSill(),
       H18: { gap: 0.01, aspect: 12, height: 0.069, least: 0.032, inside: 0.965, holdEnd: true },
       H19: slideSill(),
+      H20: pushSill(),
       // The Listener walks right up to the coats. Put the exit cue
       // under the grip, not across its face when the guard looks down.
       H21: { gap: 0.01, aspect: 12, height: 0.069, least: 0.032, inside: 0.965, holdEnd: true, belowGrip: 0.65 },

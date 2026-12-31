@@ -93,7 +93,8 @@ function fitted(h, inside) {
   // An axis-aligned box around a swinging plate includes the empty
   // wedge in front of it. Check in plate space, including the enamel.
   const mounts = [], toPlate = plate.matrixWorld.clone().invert();
-  let localMounts;
+  let localMounts, leafSpace;
+  const backing = new Box3();
   const sign = new Box3(new Vector3(-.5, -.5, -.56), new Vector3(.5, .5, .56));
   const v = new Vector3(), u = new Vector3(), gaps = { hand: 1, thumb: 1, index: 1, middle: 1, ring: 1, little: 1 };
   assert(bar.visible && plate.visible !== inside);
@@ -141,11 +142,27 @@ function fitted(h, inside) {
     mounts.push(back, ...posts, ...sockets);
     assert(mounts.every(part => !part.isEmpty()));
   } else {
-    const grip = scene.getObjectByName(h.name + ' · pull grip');
+    const fitting = h.name + (inside ? ' · push ' : ' · pull ');
+    const grip = scene.getObjectByName(fitting + 'grip');
     assert(!grip.visible, 'two handles drawn');
     assert(grip.getWorldPosition(v).distanceTo(bar.position) < 1e-5, 'glove off the hinge arc');
+    if (h.code === 'H20') {
+      // The open lattice has a solid oak pad with a raised brass and
+      // enamel face under each handle. Measure in the swinging leaf,
+      // not a world box that cuts across the hand on the full pull.
+      const leaf = grip.parent.parent;
+      leafSpace = leaf.matrixWorld.clone().invert();
+      for (const part of ['carved oak', 'open lattice']) {
+        const p = leaf.getObjectByName('Confessional · ' + part).geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          v.fromBufferAttribute(p, i);
+          if (Math.abs(v.y - grip.parent.position.y) < .12 && Math.abs(v.x) > .1) backing.expandByPoint(v);
+        }
+      }
+      assert(!backing.isEmpty());
+    }
     for (const part of ['sockets', 'stays']) {
-      const m = scene.getObjectByName(h.name + ' · pull ' + part), p = m.geometry.attributes.position;
+      const m = scene.getObjectByName(fitting + part), p = m.geometry.attributes.position;
       const ends = [new Box3(), new Box3()];
       for (let i = 0; i < p.count; i++)
         ends[Number(p.getY(i) > 0)].expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld));
@@ -157,6 +174,8 @@ function fitted(h, inside) {
     mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
     const test = localMounts ? u.copy(v).applyMatrix4(localMounts) : v;
     assert(!mounts.some(m => m.containsPoint(test)), h.code + ' knuckle inside a mounting');
+    if (leafSpace) assert(!backing.containsPoint(u.copy(v).applyMatrix4(leafSpace)),
+      h.code + ' glove inside the ' + (inside ? 'push' : 'pull') + ' backing at ' + way.state().cur.d);
     assert(inside || !sign.containsPoint(u.copy(v).applyMatrix4(toPlate)), h.code + ' glove in plate');
     v.sub(bar.position);
     assert(Math.abs(v.y) < .08, 'glove at end socket');
@@ -176,7 +195,7 @@ async function mount(code, surface) {
   game.things.coverDoors = new Map([[h.i, door]]);
   for (const light of ['right', 'left']) {
     exercise(h, door, light, false);
-    if (code === 'H5' || code === 'H12' || code === 'H16' || code === 'H19') exercise(h, door, light, true);
+    if (['H5', 'H12', 'H16', 'H19', 'H20'].includes(code)) exercise(h, door, light, true);
   }
 }
 function exercise(h, door, light, inside) {
@@ -234,5 +253,6 @@ await mount('H11', 'wood');
 await mount('H12', 'plaster');
 await mount('H16', 'wood');
 await mount('H19', 'metal');
+await mount('H20', 'wood');
 await mount('H23', 'wood');
-console.log('Booth, tent and gallery slides, Staff locker, sentry box, keeper door and stall pulls: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
+console.log('Booth, tent and gallery slides, Staff locker, sentry box, keeper door, confessional and stall: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

@@ -416,6 +416,22 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     }
     assert(!blocked(1.05), 'bar fitted on an open night');
     door.block(true);
+    if (west) {
+      const bolt = group.getObjectByName('Confessional · padlocked bar');
+      const b = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
+      for (const light of ['left','right']) {
+        XR.hands.light = light;
+        const grip = way.edgeOf(h,'in').rest;
+        way.step(b, { left:{ grip } }, { grab:true, closed:true, at:grip });
+        way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
+        assert(bolt.visible && !way.state().drawn.open && !way.state().drawn.d);
+        assert(live.visible && live.material === finish && live.material.color.getHex() === 0xcd4435);
+        assert.equal(way.barGrip(b, grip), null, 'locked pull fitted the glove');
+        assert.equal(typeof way.edgeHint(h, false), 'string', 'padlock offered pull progress');
+        assert(!door.state().opening && blocked(1.05), 'locked doors moved');
+        way.hide();
+      }
+    }
     door.show({ phase: 'entering', hidden:h.i }, 1);
     assert(door.state().locked && !door.state().opening && blocked(1.05));
     door.block(false);
@@ -535,7 +551,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     door.show(null);
   }
 
-  if (code === 'H11' || code === 'H23') {
+  if (code === 'H11' || code === 'H23' || west) {
     const fittings = ['grip', 'sockets'].map(name => group.getObjectByName(h.name + ' · pull ' + name));
     door.mark(false);
     const shut = fittings.map(m => m.material.emissive.getHex());
@@ -564,7 +580,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const banded = booth || tent || alcove || staff || keeper || code === 'H11' || code === 'H23';
+    const banded = booth || tent || alcove || staff || keeper || west || code === 'H11' || code === 'H23';
     if (banded) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];

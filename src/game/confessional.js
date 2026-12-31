@@ -3,7 +3,9 @@ import { floorLit } from '../core/play.js';
 import { hardware } from './repair-hardware.js';
 
 export const confessional = {
-  name: 'Confessional', depth: .59, hinge: .396, pull: .65, offset: .18,
+  // The brass and enamel stand 32 mm proud of the oak. Set the
+  // leaves back from the fixed grip to clear the curled fingertips.
+  name: 'Confessional', depth: .565, hinge: .396, pull: .65, offset: .18,
   shadow: '#331b1b', metal: '#c18847', rim: '#ffd89a', patina: '#675331',
 };
 const oak = '#78442d', walnut = '#46241f', recess = '#2b1719', glint = '#e3ab63';

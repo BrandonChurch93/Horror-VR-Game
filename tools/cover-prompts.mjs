@@ -26,6 +26,7 @@ const source = makeSource({ input: makeInput(), way }), edge = atEdgeOf(source);
 const sentry = body.hides.find(h => h.code === 'H11'), curtain = body.hides.find(h => h.code === 'H19');
 const tree = body.hides.find(h => h.code === 'H15');
 const keeper = body.hides.find(h => h.code === 'H16');
+const confessional = body.hides.find(h => h.code === 'H20');
 const tent = body.hides.find(h => h.code === 'H12');
 const shrine = body.hides.find(h => h.code === 'H18');
 const rail = body.hides.find(h => h.code === 'H21');
@@ -774,7 +775,8 @@ function pushOut(W, spot, full) {
     way.step(b, { left: { grip: at(d), gripLost } }, { grab, closed, at: at(d) });
   const key = full ? W.use : W.grab;
   const label = (heading, tablet = false) => coverPrompt(W, edge, spot, true, full, heading, tablet);
-  const alarm = spot === locker ? 'Repair: Motion sensor in Armour hall' : 'Repair: Tap in Restrooms';
+  const alarm = spot === locker ? 'Repair: Motion sensor in Armour hall'
+    : spot === confessional ? 'Repair: Burst pipe in Storage' : 'Repair: Tap in Restrooms';
   const alert = wait + ' · 5:59 / 6 AM';
   const spotted = coverWait([], true);
   assert.equal(need, .15);
@@ -935,7 +937,8 @@ for (const light of ['left', 'right']) {
   underCover(W, edge, locker, hand + ' grip + push');
   underCover(W, edge, sentry, hand + ' grip + push');
   underCover(W, edge, stall, hand + ' grip + push');
-  for (const spot of [locker, sentry, stall]) for (const full of [false, true]) {
+  underCover(W, edge, confessional, hand + ' grip + push');
+  for (const spot of [locker, sentry, stall, confessional]) for (const full of [false, true]) {
     pullIn(W, spot, full);
     pushOut(W, spot, full);
   }

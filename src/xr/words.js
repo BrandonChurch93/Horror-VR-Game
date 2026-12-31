@@ -309,7 +309,7 @@ export function makeWords({ scene, hides = [] }) {
   const W = XR.words;
   // Height of the prompt between the hand and the entrance sign.
   // A closed spot has no open grip (at), only a refusal (about).
-  const limits = { H1: 1.66, H6: 1.66, H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66, H18: 1.66, H19: 1.57, H21: 1.57 };
+  const limits = { H1: 1.66, H6: 1.66, H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66, H18: 1.66, H19: 1.57, H20: 1.66, H21: 1.57 };
   const plates = new Map();
   for (const h of hides) {
     const limit = limits[h.code];
@@ -404,9 +404,8 @@ export function makeWords({ scene, hides = [] }) {
     let w = board.spot === sh.i && board.wall >= 0 ? wall(board.wall) : null;
     if (!w || !on(w, I.edge)) w = [0, 1, 2, 3].map(k => wall(k)).find((q) => on(q, 0)) ?? w ?? wall(((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4);
     const strip = w.k === 0 && sill?.shape, rail = asideM && strip?.rail;
-    // The exit bar projects across the middle of a pan at the wolf
-    // case, tent and curtain. Use the other end of the rail on a turn past
-    // it; never sweep the lettering across a hand.
+    // Use the other end of the rail when looking past an exit bar;
+    // never sweep the lettering across the working hand.
     let railEnd = 0;
     if (rail) {
       const side = Math.sign(asideM), turn = side * turnOf(yaw - sh.look);

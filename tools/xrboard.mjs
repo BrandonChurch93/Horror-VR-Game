@@ -784,7 +784,7 @@ for (const shut of [false, true]) {
 }
 // Follow the Lamplighter from the crate and the low Listener through
 // the scaffold's diagonal opening. Both hands must keep the prompt.
-for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H19', 'H21']) {
+for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H19', 'H20', 'H21']) {
   const { makeHide } = await import('../src/xr/hide.js');
   const { hand, stage } = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json')));
   const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === code);
@@ -796,7 +796,7 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H19', 'H21']) {
   const inside = (p, limit) => Math.abs(p.x) <= limit && Math.abs(p.y) <= limit && Math.abs(p.z) < 1;
   const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
   const shape = XR.words.sill[code], sill = shape ? { shape, eyes: { whole } } : null;
-  const tent = code === 'H12', keeper = code === 'H16';
+  const tent = code === 'H12', pushBar = code === 'H16' || code === 'H20';
   const track = tent || code === 'H19';
   const slide = track || code === 'H13' || code === 'H21';
   const sin = Math.sin(shell.look), cos = Math.cos(shell.look);
@@ -807,7 +807,7 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H19', 'H21']) {
     : code === 'H18' ? [[0,0], [-76,4], [-68,6], [-52,6], [-39,5], [-32,5], [0,-32], [0,-42]]
     : code === 'H21' ? [[0,0], [-36,-12], [-22,-9], [14,-13], [24,-14], [31,-21],
       [-5,-29], [6,-30], [18,-30], [29,-30], [1,-22], [20,-36], [0,-39]]
-    : keeper ? [[0,0], [9,4], [14,3], [24,5], [32,3], [39,6], [49,4], [-18,5], [-41,2], [0,-30], [0,-38], [23,-34],
+    : pushBar ? [[0,0], [9,4], [14,3], [24,5], [32,3], [39,6], [49,4], [-18,5], [-41,2], [0,-30], [0,-38], [23,-34],
       [0,0,.18], [32,4,.18], [36,5,.18], [37,5,.18], [49,4,.18], [37,-34,.18], [32,-34,.18], [0,-38,.18]]
     : code === 'H14' ? [[0,0], [-37,6], [-21,8], [-14,7], [0,6], [19,4], [36,6], [0,-38]]
     : code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40],
@@ -821,13 +821,13 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H19', 'H21']) {
     w.aside(sign * clear.offset, clear.turn, clear.peekSlope);
     const misses = [];
     // Bound the collars at both ends of the stroke. Both cloth grips slide
-    // sideways, the keeper rod pushes away. Project for each eye.
+    // sideways, the keeper and confessional bars push away.
     const stroke = [];
-    if (keeper || track) {
+    if (pushBar || track) {
       const { inside: rod, bar } = XR.way, r = bar.thick * .62;
       for (const d of [0, rod.push]) for (const x of [-r, r])
         for (const y of [-bar.long/2, bar.long/2]) for (const z of [-r, r])
-          stroke.push(atSpot(-sign * (rod.aside + (track ? d : 0)) + x, rod.under + y, rod.far + z + (keeper ? d : 0)));
+          stroke.push(atSpot(-sign * (rod.aside + (track ? d : 0)) + x, rod.under + y, rod.far + z + (pushBar ? d : 0)));
     }
     // A new phone alarm replaces the tent's status, not the exit action.
     // Alternate the two layouts so the canvas must actually paint both
@@ -843,7 +843,7 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H19', 'H21']) {
       else views.push({ lines: [{ text: compact + ' · ' + exit, size: .24, ink: '#ffce80' }] });
     }
     for (const [turn, tilt, lean = 0] of poses) for (const label of views) {
-      const yaw = shell.look + THREE.MathUtils.degToRad(slide || keeper ? sign * turn : turn), pitch = THREE.MathUtils.degToRad(tilt);
+      const yaw = shell.look + THREE.MathUtils.degToRad(slide || pushBar ? sign * turn : turn), pitch = THREE.MathUtils.degToRad(tilt);
       const view = atSpot(0, 0, lean);
       for (const [i, eye] of eyes.entries()) {
         eye.rotation.set(pitch, yaw, 0, 'YXZ');

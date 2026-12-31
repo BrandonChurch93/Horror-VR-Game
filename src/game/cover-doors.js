@@ -219,7 +219,8 @@ function handle(s, inside, y) {
   const root = new THREE.Group();
   const plate = hardware(root), stays = hardware(root), grip = hardware(root);
   const name = s.name + (inside ? ' · push' : ' · pull');
-  const face = inside ? -1 : 1, ends = inside ? [-0.091, 0.060] : [-0.094, 0.094];
+  const face = inside ? -1 : 1;
+  const ends = inside && s !== confessional ? [-0.091, 0.060] : [-0.094, 0.094];
   for (const dy of ends) {
     stud(plate, s.shadow, 0, dy, face * 0.032, 0.032, 0.018);
     stud(plate, s.metal, 0, dy, face * 0.044, 0.026, 0.011);
@@ -235,7 +236,7 @@ function handle(s, inside, y) {
   const sockets = finish(plate, name + ' sockets', null, true);
   const link = finish(stays, name + ' stays', null, true);
   const bar = finish(grip, name + ' grip', null, true);
-  if (!inside && (s === watch || s === stall)) {
+  if (!inside && (s === watch || s === stall || s === confessional)) {
     // Pale brass on the outside of the door, visible before the headset
     // replaces the bar with its moving grip. The sockets stay on the leaf.
     place.mark = open => {
