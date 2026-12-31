@@ -5,7 +5,7 @@ import { slidingCover } from './sliding-cover.js';
 
 // A fitted glove closes around these slides. Keep their mounting and
 // the moving grip in agreement about which bars need knuckle room.
-export const bandedSlide = code => code === 'H5' || code === 'H12' || code === 'H19';
+export const bandedSlide = code => code === 'H4' || code === 'H5' || code === 'H12' || code === 'H19';
 
 // The two stays telescope to the post on the slide side. They stop at
 // the handle so the player can look straight out between the two banks.

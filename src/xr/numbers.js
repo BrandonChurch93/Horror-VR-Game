@@ -10,8 +10,8 @@
 // "Snap step, degrees", "Darkened edge while a stick moves the view" and "Buzz on reach and Statue hold".
 import { ampLayout } from '../game/amp-layout.js';
 
-// The tent and drawings alcove have the same lateral bar. Reserve the
-// entire stroke, but measure the lip from each opening's own lower edge.
+// The Storage sheets, tent and drawings alcove share a lateral bar.
+// Reserve its stroke, measuring the lip from each opening's lower edge.
 const slideSill = () => ({
   gap: 0.01, aspect: 10, height: 0.06, least: 0.0225, inside: 0.965, belowGrip: 0.515,
   rail: { far: 0.665, turn: 31, back: 29, wing: 73, slide: true },
@@ -559,7 +559,7 @@ export const XR = {
         // The Lamplighter crosses the dock at head height. Leave room
         // to look up at it without losing the line on either side wall.
         H1: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
-        H4: { offset: 0.025, turn: [26, 54], peekSlope: 0.86 },
+        H4: { offset: 0.135, turn: [27, 47], peekSlope: 0.73 },
         H12: { offset: 0.135, turn: [27, 47], peekSlope: 0.73 },
         H13: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H14: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
@@ -593,7 +593,7 @@ export const XR = {
     // When the curtain is gone the turn to the boards still needs the alternative route.
     ends: { J1: true, J2: true, J3: true, J5: true, J6: true, J7: true, J8: true, J9: true, J10: true,
       J11: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true, 'H19 shut': true, H2: true, 'H2 shut': true,
-      H3: true, 'H3 shut': true, H20: true, 'H20 shut': true,
+      H3: true, 'H3 shut': true, H4: true, 'H4 shut': true, H20: true, 'H20 shut': true,
       H12: true, 'H12 shut': true, 'H18 shut': true, H21: true,
       H1: true, 'H1 shut': true, H13: true, 'H13 shut': true, H14: true, 'H14 shut': true },
     // One line below the opening. Gap in metres beyond the soft edge; heights
@@ -603,6 +603,8 @@ export const XR = {
       // The wide wardrobe can carry the alarm and the changing push
       // distance on separate rows below the brass grille.
       H3: { ...pushSill(), twoRows: true },
+      // Keep the repair and the moving hand below the low patrol gap.
+      H4: { ...slideSill(), twoRows: true },
       // Looking up the aisle at an angle can clip the far end. Let the
       // line fit the lens without sliding its near end across the grip.
       H12: slideSill(),

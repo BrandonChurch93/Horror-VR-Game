@@ -98,7 +98,7 @@ function fitted(h, inside) {
   const sign = new Box3(new Vector3(-.5, -.5, -.56), new Vector3(.5, .5, .56));
   const v = new Vector3(), u = new Vector3(), gaps = { hand: 1, thumb: 1, index: 1, middle: 1, ring: 1, little: 1 };
   assert(bar.visible && plate.visible !== inside);
-  if (h.code === 'H5' || h.code === 'H12' || h.code === 'H19') {
+  if (h.code === 'H4' || h.code === 'H5' || h.code === 'H12' || h.code === 'H19') {
     const name = h.name + ' · ' + (inside ? 'inside' : 'outside') + ' slide';
     const car = scene.getObjectByName(name), p = car.geometry.attributes.position;
     // Measure the last box separately from the end sockets.
@@ -195,7 +195,7 @@ async function mount(code, surface) {
   game.things.coverDoors = new Map([[h.i, door]]);
   for (const light of ['right', 'left']) {
     exercise(h, door, light, false);
-    if (['H3', 'H5', 'H12', 'H16', 'H19', 'H20'].includes(code)) exercise(h, door, light, true);
+    if (['H3', 'H4', 'H5', 'H12', 'H16', 'H19', 'H20'].includes(code)) exercise(h, door, light, true);
   }
 }
 function exercise(h, door, light, inside) {
@@ -248,6 +248,7 @@ function exercise(h, door, light, inside) {
   way.hide();
 }
 await mount('H3', 'wood');
+await mount('H4', 'plaster');
 await mount('H5', 'metal');
 await mount('H6', 'metal');
 await mount('H11', 'wood');
@@ -256,4 +257,4 @@ await mount('H16', 'wood');
 await mount('H19', 'metal');
 await mount('H20', 'wood');
 await mount('H23', 'wood');
-console.log('Wardrobe, booth, tent and gallery slides, Staff locker, sentry box, keeper door, confessional and stall: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
+console.log('Wardrobe, Storage sheets, booth, tent and gallery slides, Staff locker, sentry box, keeper door, confessional and stall: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

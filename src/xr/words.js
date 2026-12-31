@@ -309,7 +309,7 @@ export function makeWords({ scene, hides = [] }) {
   const W = XR.words;
   // Height of the prompt between the hand and the entrance sign.
   // A closed spot has no open grip (at), only a refusal (about).
-  const limits = { H1: 1.66, H3: 1.66, H6: 1.66, H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66,
+  const limits = { H1: 1.66, H3: 1.66, H4: 1.57, H6: 1.66, H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66,
     H18: 1.66, H19: 1.57, H20: 1.66, H21: 1.57 };
   const plates = new Map();
   for (const h of hides) {
