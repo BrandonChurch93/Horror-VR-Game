@@ -140,7 +140,7 @@ export async function makeGame(o) {
     session.onStep((s, t, ses) => {
       const inDock = route.room === 'dock';
       warning = listen(s, body.state, ses.night.t, renderer.xr.isPresenting,
-        inDock ? dockCover : null, body.state.z >= van.piece.y1);
+        inDock ? dockCover : null, body.state.z >= van.piece.y1, route.code);
       tabletWarning.hear(s, ses.coverWait, lamp.ep?.firstLight === 'room');
       for (const fn of soundListeners) fn(s, t, ses);
     });

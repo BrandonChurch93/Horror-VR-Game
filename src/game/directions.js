@@ -582,13 +582,17 @@ function warningMix(sounds, statueChasing = false, roomHunt = false) {
   const hunted = sounds.some(s => s.what === 'heartbeat' && s.hunted);
   const stings = sounds.filter(s => s.what === 'sting');
   const sting = stings[0]?.who, track = tracks[0]?.who;
-  // The beam won't alert a Listener. A distinct Statue charge over
-  // those two themes still calls for light. Never guess from two
-  // themes alone or tell the guard to light up near a Lamplighter.
+  // Another hunt can keep the heartbeat racing after this charge ends,
+  // even while the Statue's music is the only theme still playing.
+  if (hunted && statueChasing && !sting && sounds.some(s => s.what === 'hunt ends' && s.who === 'statue'))
+    return { track, sting, hunted, mixed: true };
+  // A Statue charge can precede its music. The Listener's theme
+  // doesn't make the beam unsafe; the Lamplighter's does. Only a
+  // single sting starts this advice, not music or a racing heart.
+  if (hunted && tracks.every(t => t.who === 'listener' || t.who === 'statue') &&
+      (stings.length === 1 ? sting === 'statue' : !stings.length && statueChasing))
+    return { track: 'statue', sting, hunted, mixed: false };
   if (hunted && tracks.length === 2 && tracks.some(t => t.who === 'statue')) {
-    if (tracks.some(t => t.who === 'listener') &&
-        (stings.length === 1 ? sting === 'statue' : !stings.length && statueChasing))
-      return { track: 'statue', sting, hunted, mixed: false };
     // Room lights can hold the Statue while exposing the guard to the
     // Lamplighter. Don't let the Statue's theme bury a distinct chase.
     if (roomHunt && tracks.some(t => t.who === 'lamp') &&
@@ -825,7 +829,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     if (!leg || (b.prompt && !(leg.carpet && b.pace !== 'still' && passingCarpetProp(b)))) return null;
     return escapeNotice(leg, key);
   }
-  function listen(sounds, b, now, headset, dockCover = null, inLane = true) {
+  function listen(sounds, b, now, headset, dockCover = null, inLane = true, repair = null) {
     lastSound = now;
     const { track, sting, hunted, mixed } = warningMix(sounds, statueChasing && current === 'statue');
     statueChasing = hunted && !mixed && (sting ? sting === 'statue' : statueChasing && track === 'statue');
@@ -892,22 +896,26 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     let who = sting ?? track;
     if (sting === 'listener' || (current === 'heard' && (!who || who === 'listener'))) who = 'heard';
     else if (hunted && !sting && (who === 'listener' || who !== current)) who = '';
-    // Proximity lessons play once. A fresh hunt sting is actionable
-    // every time, even if we escaped an earlier chase on the carpet.
-    // Neither a footstep nor the continuing heartbeat restarts a turn.
+    // A new repair can send a moving guard straight back into the
+    // Listener's music. Interrupt that route once, not at every doorway
+    // or every dip in the mix. A fresh pursuit always takes precedence.
     const noise = sting === 'listener' && sounds.find(s => s.what === 'knocked');
     const crash = noise?.thing === 'N13' ? trolley : noise?.thing === 'N14' ? noise : null;
     const newChase = sting === 'listener' || sting === 'statue';
     if (who !== current || newChase) {
       current = ''; waited = false;
-      if (!who || (shown.has(who) && !newChase)) return null;
-      if (who === 'heard') shown.add('listener');
+      const listener = who === 'listener' || who === 'heard';
+      const lesson = listener && repair ? 'listener:' + repair : who;
+      if (!who || (shown.has(lesson) && !newChase)) return null;
+      // A chase teaches the same lesson. Finishing a repair and heading
+      // for cover must not replay it just because the route code cleared.
+      if (listener) shown.add('listener');
       escape = crash;
       // Only suggest the left turn when actually facing into the Great
       // Hall from the Lobby. Don't send a returning guard the wrong way.
       runner = who === 'heard' && atArch(arch, b);
       stride = null;
-      shown.add(who); current = who; until = now + 4;
+      shown.add(lesson); current = who; until = now + 4;
     }
     if (current === 'heard' && !runner && !dock && !escape) {
       const step = sounds.find(s => s.what === 'steps' && (s.pace === 'walk' || s.pace === 'run'));
@@ -920,13 +928,20 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     // it after the player has actually cleared the spill.
     if (current === 'heard' && ((spill && clearSpill(b, escape) === HOLD_STILL) || clearOfStep(b)))
       return escapeNotice(HOLD_STILL, key);
-    if (now >= until) {
-      // The beam can hold the Statue indefinitely. Give back the
-      // next turn once, rather than leaving the guard rooted in place.
-      if (current === 'statue' && statueChasing && (b.torch || b.statueHold === 'room')) {
+    if (current === 'statue' && statueChasing) {
+      // Switching the beam on doesn't mean it's on target. Don't send
+      // the guard toward the next door while the Statue is charging.
+      if (now >= until && (b.statueHold === 'room' || (b.torch && b.statueHold === 'beam'))) {
         current = '';
         return { resume: true };
       }
+      return controlCue('Light stops the Statue', key, k => {
+        if (b.statueHold === 'room') return 'Room lights hold it';
+        if (!b.torch) return FLASHLIGHT[k] + ': beam on';
+        return b.statueHold === 'beam' ? 'Beam holds it. Sneak past.' : 'Aim at its chest';
+      });
+    }
+    if (now >= until) {
       if (current === 'lamp') {
         // Retire the lesson even if the guard ran right through it.
         // A much later stop isn't a request to repeat the route.
@@ -944,12 +959,6 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     }
     if (current === 'lamp') return controlCue('The Lamplighter tracks light', key,
       k => b.torch ? FLASHLIGHT[k] + ': beam off' : 'Tablet closed. Beam off.');
-    if (current === 'statue' && statueChasing)
-      return controlCue('Light stops the Statue', key, k => {
-        if (b.statueHold === 'room') return 'Room lights hold it';
-        if (!b.torch) return FLASHLIGHT[k] + ': beam on';
-        return b.statueHold === 'beam' ? 'Beam holds it. Sneak past.' : 'Aim at its chest';
-      });
     if (current !== 'heard') return { text: FIRST_WARNING[current].join(DISPATCH_BREAK), hunter: true };
     // The sound sets the deadline. Read the live body when the hint is
     // drawn: the guard can slow down or clear a display between sounds.

@@ -683,6 +683,28 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   // suppressed close-range notice is not an invitation to reveal a hunter.
   const pause = notice => pausedWarning({ hunterCue: notice.hunter, said: notice.text }, notice);
   for (const vr of [true, false]) {
+    // Muted, walking back down the corridor after the Staff phone:
+    // a new repair gets a fresh stop cue, not a turn into the Listener.
+    const returningGuard = { ...b, x: 28.79, z: 12.074, yaw: Math.PI / 2, pace: 'sneak' };
+    const returning = makeFirstWarning();
+    const pass = (t, code, mix = warning, patch = {}) =>
+      returning(mix, { ...returningGuard, ...patch }, t, vr, null, true, code);
+    const stopCue = 'The Listener is near' + DISPATCH_BREAK + 'Stop. Let it pass.';
+    assert.equal(pass(65.75, 'J2').text, stopCue);
+    assert.equal(pass(70, 'J2', []), null);
+    assert.equal(pass(120, 'J2'), null);
+    assert.equal(pass(160, null), null, 'cover is not a new repair');
+    assert.equal(pass(279, 'J6', warning, { phase: 'hidden' }), null);
+    assert.equal(pass(305, 'J6', warning, { tablet: true }), null);
+    assert.equal(pass(306, 'J6', warning, { prompt: 'Hold 1' }), null);
+    assert.equal(pass(307, 'J6', [music('statue', 'listener')]), null);
+    assert.equal(pass(308.25, 'J6').text, stopCue);
+    assert.equal(pass(308.5, 'J6', warning, { pace: 'still' }).text, holding);
+    assert.deepEqual(pass(330, 'J6', [], { pace: 'still' }), { resume: true });
+    assert.equal(pass(332, 'J6'), null);
+    assert.match(pass(540, 'J12', chase).text, /heard you/);
+    assert.equal(pass(560, 'J12', []), null);
+    assert.equal(pass(562, 'J12'), null, 'no second lesson after a hunt');
     // At the Workshop bench the Listener crosses the corridor behind
     // the guard, close enough to suppress a normal turn. Keep the wait
     // cue for a muted player. Clear it on a glance back, not a step later.
@@ -1045,7 +1067,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
       assert.equal(fresh(warning, { ...b, ...block }, 60, vr), null);
     }
     assert.equal(fresh([music('listener', 'lamp')], b, 61, vr), null);
-    assert.equal(fresh([...warning, hunted, { what: 'sting', who: 'statue' }], b, 62, vr), null);
+    assert.equal(fresh([music('lamp'), hunted, { what: 'sting', who: 'statue' }], b, 62, vr), null);
     assert.match(fresh(warning, b, 65.75, vr).text, /Stop/);
     assert.match(fresh(chase, b, 67.75, vr).text, retreat);
     assert.doesNotMatch(fresh([...warning, hunted], b, 68, vr).text, /Stop/);
@@ -1086,6 +1108,29 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     const light = { ...b, torch: true };
     const both = [music('listener', 'statue'), hunted], charge = { what: 'sting', who: 'statue' };
     const mixed = [...both, charge];
+    // In Great Hall the Statue starts its pursuit at the tail of the
+    // Listener's theme. Its own music comes in after a gap. The same
+    // trigger advice should survive the gap and stop at a real conflict.
+    const onFoot = makeFirstWarning(), onCamera = makeTabletWarning();
+    const darkHall = { ...b, torch: false, pace: 'sneak' };
+    const inHand = { ...darkHall, tablet: true };
+    const beam = vr ? 'Right trigger: beam on' : 'F: beam on';
+    for (const [i, sounds] of [[...warning, hunted, charge], [hunted], [...warning, hunted], both].entries()) {
+      assert.equal(pause(onFoot(sounds, darkHall, 563.25 + .25 * i, vr)).action, beam);
+      onCamera.hear(sounds);
+      assert.equal(onCamera.read(inHand, vr ? 'X' : 'Tab'), beam);
+    }
+    assert.equal(pause(onFoot(both, darkHall, 567.25, vr)).action, beam);
+    assert.equal(pause(onFoot(both, { ...darkHall, torch: true }, 567.5, vr)).action, 'Aim at its chest');
+    const gone = [music('statue'), hunted, { what: 'hunt ends', who: 'statue' }];
+    assert.equal(onFoot(gone, darkHall, 567.75, vr), null);
+    onCamera.hear(gone);
+    assert(!onCamera.statueChasing);
+    for (const conflict of [[music('lamp'), hunted, charge], [...chase, charge], [...warning, hunted]]) {
+      assert.equal(onFoot(conflict, darkHall, 568, vr), null);
+      onCamera.hear(conflict);
+      assert.equal(onCamera.read(inHand, vr ? 'X' : 'Tab'), null);
+    }
     assert.equal(fresh(both, b, 124, vr), null);
     assert.deepEqual(pause(fresh(mixed, { ...b, torch: false }, 125, vr)), {
       objective: 'Light stops the Statue', action: vr ? 'Right trigger: beam on' : 'F: beam on', desktop: 'F: beam on' });
@@ -1096,8 +1141,12 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     light.statueHold = 'room';
     assert.equal(pause(firstAim).action, 'Room lights hold it');
     light.statueHold = null;
-    assert.deepEqual(fresh(both, light, 129, vr), { resume: true });
-    assert.equal(fresh(both, light, 129.25, vr), null);
+    assert.equal(pause(fresh(both, light, 129, vr)).action, 'Aim at its chest');
+    assert.deepEqual(fresh(both, { ...light, statueHold: 'beam' }, 129.25, vr), { resume: true });
+    assert.equal(fresh(both, light, 129.5, vr), null);
+    const atWall = makeFirstWarning();
+    atWall(mixed, darkHall, 125, vr);
+    assert.deepEqual(atWall(both, { ...darkHall, statueHold: 'room' }, 129, vr), { resume: true });
     for (const sounds of [mixed, both]) {
       watch.hear(sounds);
       assert(watch.statueChasing);
