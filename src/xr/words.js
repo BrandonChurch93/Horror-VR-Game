@@ -27,9 +27,9 @@ function makeBoard(scene, { width, height, name, px = PX }) {
 // lines: [{ text, size (a share of the board's height), bold, dim }]
 function wrap(g, text, max) {
   const out = []; let line = '';
-  // Keep a repair timer or the complete shift clock together. Attach the
-  // clock's separator to it so it can't be left hanging after "Stay hidden".
-  const words = String(text).match(/\(\d+(?:\.\d+)? s\)|(?:· )?\d{1,2}:\d{2} \/ \d{1,2} AM|\S+/g) ?? [];
+  // Treat timers, the shift clock with its separator and each short grip
+  // motion as units. Wrap before "pull 20 cm", not before the "cm".
+  const words = String(text).match(/\(\d+(?:\.\d+)? s\)|(?:· )?\d{1,2}:\d{2} \/ \d{1,2} AM|(?:pull |push |slide (?:left|right) )?\d+ cm(?: left)?\b|\S+/g) ?? [];
   for (const word of words) {
     const tryLine = line ? line + ' ' + word : word;
     if (line && g.measureText(tryLine).width > max) {

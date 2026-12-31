@@ -139,6 +139,22 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       'Reset countdown stays with its unit at ' + seconds + ' s', printed.join(' / '));
   }
 }
+// At the door the old layout put "cm" on its own line. Keep the whole
+// motion readable as the count drops through single digits.
+{
+  const { w } = make(), board = w.boards.small;
+  board.canvas.width = 306;
+  for (const hand of ['Left', 'Right']) {
+    const held = hand + ' grip held:';
+    for (const motion of ['pull 20 cm', 'pull 10 cm', 'pull 1 cm', 'push 15 cm', 'slide left 10 cm', 'slide right 1 cm', '8 cm left']) {
+      const text = held + ' ' + motion;
+      printed.length = 0;
+      w.frame({ screen: null, prompt: { lines: [{ text, size: .28 }] }, head: [0, 1.62, 0], yaw: 0 });
+      say(board.fits && board.small === 1 && printed.length === 2 && printed[0] === held && printed[1] === motion,
+        'Whole grip motion: ' + text, printed.join(' / '));
+    }
+  }
+}
 // Model a wide headset font. A short control can fit at the second
 // reduction, but a long destination must still wrap rather than vanish.
 {
