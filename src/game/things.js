@@ -23,7 +23,7 @@ import { buildOfficeChair } from './office-chair.js';
 import { buildOfficeShell } from './office-shell.js';
 import { buildLobbyShell } from './lobby-shell.js';
 import { buildHallShell } from './hall-shell.js';
-import { buildServiceTurn } from './service-turn.js';
+import { buildServiceTurn, buildStorageAisle } from './service-turn.js';
 import { buildGuideRack } from './guide-rack.js';
 import { buildRestrooms } from './restrooms.js';
 import { buildSinkWall } from './sink-wall.js';
@@ -342,11 +342,12 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     const frame = frameAt(h.ex + (dx / d) * Math.min(0.5, d * 0.5), 0, h.ez + (dz / d) * Math.min(0.5, d * 0.5), Math.atan2(dx, dz));
     const tall = h.posture === 'lie' ? 0.45 : h.posture === 'crouch' ? 0.9 : 1.9, shut = [];
     const door = deliveryVan?.i === i ? deliveryVan : coverDoors.get(i);
-    const sign = signAt(i, h, frame, tree?.i === i ? 2.10 : sheetedTrolley?.i === i ? 1.30 : door?.crown, door?.signWidth);
     if (!door?.block) {
       for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([door?.takeDown ? 2.33 : 1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
       for (const sx of [-0.4, 0.4]) shut.push({ k: B.add([0.06, tall, 0.06], '#7a5a36', 0.06), at: [sx, tall / 2, 0], rz: 0 });
     }
+    const sign = signAt(i, h, frame, tree?.i === i ? 2.10 : sheetedTrolley?.i === i ? 1.30 : door?.crown,
+      door?.signWidth, h.code === 'H4' ? shut[2] : null);
     const worn = dress[i] ? dress[i].list.map((q) => ({ k: B.add(q.size, q.color, 0), at: q.at })) : [];     // R161: there on the nights the spot is open
     const set = (isOpen, inside = false) => {
       sign(isOpen, inside);
@@ -438,6 +439,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   if (finished.has('lobby')) buildLobbyShell(group, roomOf.lobby);
   if (finished.has('hall')) buildHallShell(group, roomOf.hall);
   if (finished.has('corridor')) buildServiceTurn(group, roomOf.corridor);
+  if (finished.has('storage')) buildStorageAisle(group, roomOf.storage, map.furn);
   if (finished.has('workshop')) buildAltarpiece(group, coverMeshes.altarpiece, roomOf.workshop, map.furn);
   const chair = seat && buildOfficeChair(group, seat, PROPS.clatter.place.find(p => p.code === seat.code).rot);
   const brochures = body.makers.find(m => m.code === 'N28');

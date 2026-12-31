@@ -62,6 +62,7 @@ export function buildDoorSigns(map, nav) {
     return i;
   };
   const labels = [...nav.rooms, { name: 'Valve' }, { name: 'Valve', left: true },
+    { name: 'Service', left: true },
     { name: 'Workshop', right: true }, { name: HALL_COVER, left: true, runner: true }];
   const rows = labels.length;
   function plate(front, back, to) {
@@ -83,12 +84,12 @@ export function buildDoorSigns(map, nav) {
     const w = arch ? 1.23 : 0.8, h = w * H / W;
     const point = (u, v, away) => [d.x + nx * away + nz * u, high + v, d.y + nz * away - nx * u];
     const corners = (depth) => [point(-w, -h, depth), point(w, -h, depth), point(w, h, depth), point(-w, h, depth)];
-    // Keep the faces outside the projecting cornices at either end
-    // of the hall. The plates on the reverse side keep their old depth.
+    // The plaster above the doors projects 120 mm past the wall except
+    // in the dock. The hall and the service turn have deeper surrounds.
     const proud = from === 'lobby' && d.code === 'D16' ? .193
       : from === 'hall' && d.code === 'D11' ? .158
       : from === 'corridor' && (d.code === 'D3' || d.code === 'D11') ? .149
-      : from === 'rest' || from === 'office' ? .129 : .083;
+      : !arch && from !== 'dock' ? .129 : .083;
     faces.set(d.code + ':' + from, plate(corners(map.wall + proud), corners(map.wall - 0.003), to));
   }
   function wallPlate(x, y, z, width, depth, row) {
@@ -99,16 +100,25 @@ export function buildDoorSigns(map, nav) {
   // The crate is straight ahead of the Service corridor. Point left
   // along the wall, then mark both spans of the aisle and the pipe.
   const valve = [], pipe = map.jobs.find(j => j.code === 'J4');
+  const pile = map.furn.find(f => f.id === 'crate_pile');
   if (pipe) {
     const tag = (x, y, z, width, left = false) =>
       valve.push(wallPlate(x, y, z, width, .04, nav.rooms.length + Number(left)));
-    const pile = map.furn.find(f => f.id === 'crate_pile');
     tag((pile.x0 + pile.x1) / 2, 1.44, pile.y1, 1.25, true);
     for (const id of ['rack_s0', 'rack_n0']) {
       const rack = map.furn.find(f => f.id === id);
       tag(pipe.wx, rack.h - 0.13, rack.y1, 2 * (pipe.wx - rack.x1) + 0.2);
     }
     tag(pipe.wx, 1.79, pipe.wy + 0.16, 0.72);
+  }
+  // From the spray booth the D2 lintel is hidden by two rows of
+  // shelving. Put a repeater on the east face of the same crate pile.
+  const service = faces.get('D2:storage');
+  if (service && pile) {
+    const z = (pile.y0 + pile.y1) / 2, w = (pile.y1 - pile.y0) / 2 - .08;
+    const y = 1.53, h = w * H / W;
+    const face = x => [[x,y-h,z+w], [x,y-h,z-w], [x,y+h,z-w], [x,y+h,z+w]];
+    service.repeater = plate(face(pile.x1 + .043), face(pile.x1 - .03), rows - 3);
   }
   // D3 is edge-on from the Great Hall. Read the right turn through
   // the open D11 leaves, before reaching the switch or the trolley.
@@ -130,12 +140,13 @@ export function buildDoorSigns(map, nav) {
   surface.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
   const coords = new THREE.Float32BufferAttribute(uv, 2);
   surface.setAttribute('uv', coords);
-  function setFace({ i, to }, lit) {
+  function setFace({ i, to, repeater }, lit) {
     const u = lit ? 0.5 : 0, v = 1 - to / rows;
     coords.setXY(i, u, v - 1 / rows);
     coords.setXY(i + 1, u + 0.5, v - 1 / rows);
     coords.setXY(i + 2, u + 0.5, v);
     coords.setXY(i + 3, u, v);
+    if (repeater) setFace(repeater, lit);
   }
   for (const face of faces.values()) setFace(face, false);
   for (const face of valve) setFace(face, false);

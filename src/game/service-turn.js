@@ -10,7 +10,7 @@ const sides = [-1,1];
 
 // Painted pinstripes turn twice, clear of the trolley and the fire
 // leaves. No arrowheads here: coming back the other way is just as valid.
-function paint({ add }) {
+function paint(p) {
   const sections = [[0,2670,1,0]];
   for (let i=0; i<=12; i++) {
     const a = i*Math.PI/24, x = Math.cos(a), z = Math.sin(a);
@@ -21,6 +21,12 @@ function paint({ add }) {
     sections.push([5380+620*x,990+620*z,x,z]);
   }
   sections.push([6000,876,1,0]);
+  pinstripes(p, sections);
+}
+
+// Each section is the centre of a strip and the unit normal across it
+// in the floor plane. Share the same five strokes between rooms.
+function pinstripes({ add }, sections) {
   for (const [lo,hi,tint] of [[-128,-105,brass],[-83,-31,enamel],[-31,31,cream],[31,83,enamel],[105,128,brass]]) {
     const pos = [], idx = [];
     for (const [i,[x,z,nx,nz]] of sections.entries()) {
@@ -34,6 +40,71 @@ function paint({ add }) {
     g.computeVertexNormals();
     add(g,tint,'floor paint');
   }
+}
+
+// Coming out of D7, take the aisle between the second and third rack
+// from the left, not the dead end against the crates. Run along the back
+// wall before bending into D2. Keep the paint inside both thresholds.
+function storageLine(p) {
+  const sections = [[29820,5000,0,-1]];
+  const arc = (x,z,r,west) => {
+    for (let i=0; i<=12; i++) {
+      const a = i*Math.PI/24, s = Math.sin(a), c = Math.cos(a);
+      sections.push(west ? [x-r*s,z-r*c,-s,-c] : [x+r*c,z+r*s,-c,-s]);
+    }
+  };
+  arc(26800,7400,2400,true);
+  arc(23400,8200,1000,false);
+  arc(21550,9750,550,true);
+  sections.push([21000,9820,-1,0]);
+  pinstripes(p, sections);
+}
+
+// Folded steel end guards with a double brass witness mark, repeated
+// around the blind corner. The archive cases sit on the actual 600 mm
+// shelf pitch and stop short of the tall solid divider in each bay.
+function stacks({ bar }, rack) {
+  const x = (rack.x0+rack.x1)*500, z = rack.y0*1000;
+  for (const s of sides) {
+    const end = s < 0 ? z : rack.y1*1000;
+    bar('end panel',enamel,x,1200,end+s*3,754,2320,6);
+    for (const t of sides) {
+      bar('corner iron',iron,x+t*358,1200,end+s*11,54,2348,12);
+      bar('corner wear',steel,x+t*378,1200,end+s*18,8,2330,4);
+      bar('kick',jade,x,315+t*118,end+s*11,660,23,12);
+      bar('marker',brass,x,1550+t*36,end+s*10,660,26,10);
+    }
+    bar('face',iron,x,945,end+s*9,598,870,6);
+    bar('recess',enamel,x,945,end+s*13,546,816,4);
+    for (let i=0; i<4; i++) bar('vent',jade,x,1975+i*51,end+s*14,452,17,20);
+  }
+  // Mix sealed boxes and empty bays. Don't fill the open end sightline
+  // with another tall object or change what can be crossed in a chase.
+  const bay = Number(rack.id.at(-1));
+  for (const s of sides) for (let row=0; row<4; row++) {
+    const marks = (bay*3 + row*5 + s + 1) % 7;
+    if (marks === 0 || marks === 4) continue;
+    const bottom = row ? 600*row : 100, h = 238 + 38*(marks%4);
+    const mid = z + 425 + (marks%3)*610, w = 492 + 41*marks;
+    const tint = [copper,0x805633,0x69604e,0x405956][marks%4];
+    bar('archive case',tint,x+s*194,bottom+h/2,mid,323,h,w);
+    bar('rim',iron,x+s*194,bottom+h,mid,341,30,w+16);
+    for (const t of sides)
+      bar('binding',marks%2 ? iron : jade,x+s*358,bottom+h/2,mid+t*(w/2-65),11,h,28);
+    bar('card holder',brass,x+s*360,bottom+h*.63,mid,14,84,143);
+    bar('card',cream,x+s*369,bottom+h*.63,mid,5,62,115);
+    bar('recessed pull',ink,x+s*360,bottom+h*.27,mid,14,39,156);
+  }
+}
+
+export function buildStorageAisle(parent, room, furniture) {
+  const trim = form('Storage aisle', trimMaterial(room), [24000,0,5000], p => {
+    storageLine(p);
+    for (const rack of furniture)
+      if (['rack_s2', 'rack_s3', 'rack_s4'].includes(rack.id)) stacks(p, rack);
+  });
+  trim.userData.room = room.id;
+  parent.add(trim);
 }
 
 // A shallow stamped casing around the enamel arrow. The lower intake
