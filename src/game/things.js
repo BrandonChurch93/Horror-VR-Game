@@ -37,8 +37,9 @@ import { buildLooseGrate } from './loose-grate.js';
 import { buildSheetedTrolley } from './sheeted-trolley.js';
 import { buildHollowTree } from './hollow-tree.js';
 import { buildCoverDoor } from './cover-doors.js';
+import { buildLightSwitches } from './light-switches.js';
 
-// Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
+// Things the night draws rather than the rooms: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
 // front doors. Drawn in a night only; never in capture frames.
 //
@@ -71,7 +72,8 @@ import { buildCoverDoor } from './cover-doors.js';
 //           for those two on a page whose corridor has no such piece (never the copy, mail 225).
 // What a page holds is asked of the two files each time (a false is no error), so every setting gets what it can show.
 //
-// Every other thing is a box, and all the boxes are drawn together (R22): one mesh of many copies of one box for the things that
+// The switches share two meshes for their faces and moving keys. All the boxes, including their backings and lamps, are drawn
+// together (R22): one mesh of many copies of one box for the things that
 // cast no shadow, and one for the noise makers, which do. Each copy has its own place, size, colour and glow (how much of its
 // own colour it gives off: 0 for a dull thing, 1 for a tell-tale that shows in the dark). That is 2 draws where there were over 300
 // (and one more while a thing is in the hand).
@@ -191,16 +193,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const K = boxes(body.makers.length, 'night things: noise makers', true);
   group.add(B.mesh, K.mesh);
 
-  // ---- light switches: a plate on the wall with a small green tell-tale, so it can be found in the dark.
-  // The tell-tale is a band round all four sides of the plate, so it shows whichever way the switch's wall runs (R198).
-  // The sizes of the boxes and of the flat marks that stand for them where a room draws the thing: a stand-in's size, not a number of the kit.
-  const BAND = { switch: [0.16, 0.045, 0.16], fault: [0.36, 0.1, 0.36] }, MARK = { switch: [0.05, 0.03, 0.012], fault: [0.12, 0.05, 0.012], lens: [0.03, 0.05, 0.012], camera: [0.05, 0.05, 0.012] }, FIT = [0.9, 0.06, 0.25], STRIP = [0.8, 0.012, 0.18];
-  const nth = {};
-  const switches = nav.switches.map((s) => {
-    const plate = B.add([0.14, 0.2, 0.14], '#8d8a82', 0.04), dot = B.add(BAND.switch, '#3dff7a', 1);
-    nth[s.room] = (nth[s.room] ?? 0) + 1;
-    return { plate, dot, room: s.room, code: `${s.room} switch ${nth[s.room]}`, x: s.x, z: s.y, was: '#3dff7a' };
-  });
+  const switches = buildLightSwitches(group, B, nav.switches, roomOf, st.switchAt);
+  const BAND = { fault: [0.36, 0.1, 0.36] }, MARK = { fault: [0.12, 0.05, 0.012], lens: [0.03, 0.05, 0.012], camera: [0.05, 0.05, 0.012] }, FIT = [0.9, 0.06, 0.25], STRIP = [0.8, 0.012, 0.18];
 
   // ---- a fitting under every lamp spot: it glows while its room is lit, so a lit room shows as lit from far off
   const fittings = [];
@@ -592,11 +586,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const flat = (k, size, l, shown = true) => { if (!l.tell) { B.place(k, 0, 0, 0, { shown: false }); return; } B.size[k] = size; B.place(k, l.tell[0] + l.face[0] * size[2] / 2, l.tell[1], l.tell[2] + l.face[1] * size[2] / 2, { ry: Math.atan2(l.face[0], l.face[1]), shown }); };   // no place for it in the record: the room shows the thing's state itself, the night draws no tell-tale
   function leaveTo(taken) {
     left = { by: taken?.by ?? new Map(), fittings: taken?.fittings ?? {} };
-    for (const w of switches) {
-      const l = left.by.get(w.code);
-      if (l) { B.place(w.plate, 0, 0, 0, { shown: false }); flat(w.dot, MARK.switch, l); }
-      else { B.size[w.dot] = BAND.switch; B.place(w.plate, w.x, st.switchAt, w.z); B.place(w.dot, w.x, st.switchAt + 0.05, w.z); }
-    }
+    switches.place(left.by, flat);
     for (const f of fittings) {
       const under = left.fittings[f.room];
       if (under == null) { B.size[f.k] = FIT; B.place(f.k, f.x, f.y, f.z); }
@@ -998,7 +988,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     if (coat.d) slideCoat(0);          // R652: the slid coat is back at rest before anything of this picture is drawn (above)
     const night = s.night, F = night.F, R = s.R;
     const blink = (t * 2) % 1 < 0.5;
-    for (const w of switches) { const r = R[w.room], on = night.roomLitEff(r), rest = !night.roomLit[r] && t < night.coolUntil[r], col = on ? '#fff2c0' : F.dark ? '#301010' : rest ? '#ff8a20' : '#3dff7a'; if (w.was !== col) { w.was = col; B.tint(w.dot, col); } }
+    switches.show(night, R, t, now);
     // lamps to the lit rooms nearest the player first
     // a lamp spot may have a strength of its own (stage.lamp.candelaOf, by the spot's code: mail 240); the others have stage.lamp.candela
     const b = body.state, lit = [];
