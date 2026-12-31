@@ -584,13 +584,13 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     }
     const name = slide || keeper ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
     const grip = group.getObjectByName((keeper ? 'Wolf diorama' : h.name) + ' · ' + name + ' grip');
-    if (slide || staff || lid || lockable || crate || court || keeper || shrine || code === 'H23') {
+    if (slide || staff || lid || lockable || crate || court || keeper || shrine || code === 'H22' || code === 'H23') {
       door.show(b, 1, false, light);
       assert(grip.visible && grip.getWorldPosition(point).distanceTo(new Vector3(...e.rest)) < 1e-5,
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const banded = sheets || booth || tent || alcove || staff || keeper || lockable || code === 'H11' || code === 'H23';
+    const banded = sheets || booth || tent || alcove || staff || keeper || lockable || code === 'H11' || code === 'H22' || code === 'H23';
     if (banded) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];

@@ -36,6 +36,8 @@ const van = body.hides.find(h => h.code === 'H2');
 const stall = body.hides.find(h => h.code === 'H23');
 const booth = body.hides.find(h => h.code === 'H5');
 const locker = body.hides.find(h => h.code === 'H6');
+const officeLocker = body.hides.find(h => h.code === 'H22');
+const caseAlarm = 'Repair: Open case in Antiquities';
 const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wish: false });
 const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
 const wired = sim.openNight(structuredClone(rules), null, 7, { tell: true, wish: false });
@@ -777,6 +779,7 @@ function queuedGrip(W, h, inside, warning = '') {
   way.hide();
   const b = body.state;
   const coverGoal = h === wardrobe ? 'Repair: Motion sensor in Armour hall'
+    : h === officeLocker ? caseAlarm
     : h === sheets ? 'Repair: Cameras in Security office' : 'Repair: Burst pipe in Storage';
   const draw = h === sheets ? figuresNight : night;
   assert(draw.hideOpen[h.i], h.code + ' must be available on the test night');
@@ -821,6 +824,7 @@ function pushOut(W, spot, full) {
   const key = full ? W.use : W.grab;
   const label = (heading, tablet = false) => coverPrompt(W, edge, spot, true, full, heading, tablet);
   const alarm = spot === locker || spot === wardrobe ? 'Repair: Motion sensor in Armour hall'
+    : spot === officeLocker ? caseAlarm
     : spot === confessional ? 'Repair: Burst pipe in Storage' : 'Repair: Tap in Restrooms';
   const alert = wait + ' · 5:59 / 6 AM';
   const spotted = coverWait([], true);
@@ -951,6 +955,7 @@ function fittedSlide(h, W, hand, inside, full) {
 }
 underCover(WORDS.keys, null, tree, 'E');
 underCover(WORDS.keys, null, wardrobe, 'E');
+underCover(WORDS.keys, null, officeLocker, 'E');
 underCover(WORDS.keys, null, sheets, 'E');
 underCover(WORDS.keys, null, booth, 'E');
 underCover(WORDS['keys, drag'], null, van, 'E');
@@ -965,6 +970,8 @@ assert.equal(coverPrompt(WORDS.keys, null, shrine, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, confessional, false, false, '', false, true), 'E: hide in here (Confessional)');
 assert.equal(coverPrompt(WORDS.keys, null, wardrobe, false, false), 'E: hide in here (Wardrobe)');
 assert.equal(coverPrompt(WORDS['keys, drag'], null, wardrobe, true, false), 'E: get out');
+assert.equal(coverPrompt(WORDS.keys, null, officeLocker, false, false), 'E: hide in here (Office locker)');
+assert.equal(coverPrompt(WORDS['keys, drag'], null, officeLocker, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, sheets, false, false), 'E: hide in here (Among the sheeted figures)');
 assert.equal(coverPrompt(WORDS['keys, drag'], null, sheets, true, false), 'E: get out');
 for (const light of ['left', 'right']) {
@@ -983,13 +990,13 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
-  for (const h of [confessional, wardrobe, sheets]) for (const inside of [false, true]) queuedGrip(W, h, inside);
+  for (const h of [confessional, wardrobe, sheets, officeLocker]) for (const inside of [false, true]) queuedGrip(W, h, inside);
   // A patrol takes priority over a repair, even after release.
-  for (const h of [wardrobe, sheets]) queuedGrip(W, h, true, wait);
+  for (const h of [wardrobe, sheets, officeLocker]) queuedGrip(W, h, true, wait);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);
-  for (const spot of [locker, sentry, stall, confessional, wardrobe]) {
+  for (const spot of [locker, sentry, stall, confessional, wardrobe, officeLocker]) {
     underCover(W, edge, spot, hand + ' grip + push');
     for (const full of [false, true]) {
       pullIn(W, spot, full);

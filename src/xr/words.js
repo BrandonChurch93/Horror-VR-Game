@@ -310,7 +310,7 @@ export function makeWords({ scene, hides = [] }) {
   // Height of the prompt between the hand and the entrance sign.
   // A closed spot has no open grip (at), only a refusal (about).
   const limits = { H1: 1.66, H3: 1.66, H4: 1.57, H6: 1.66, H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66,
-    H18: 1.66, H19: 1.57, H20: 1.66, H21: 1.57 };
+    H18: 1.66, H19: 1.57, H20: 1.66, H21: 1.57, H22: 1.66 };
   const plates = new Map();
   for (const h of hides) {
     const limit = limits[h.code];
@@ -404,7 +404,10 @@ export function makeWords({ scene, hides = [] }) {
     const on = (w, more) => w.u !== null && w.u >= w.ends[0] - more && w.u <= w.ends[1] + more;
     let w = board.spot === sh.i && board.wall >= 0 ? wall(board.wall) : null;
     if (!w || !on(w, I.edge)) w = [0, 1, 2, 3].map(k => wall(k)).find((q) => on(q, 0)) ?? w ?? wall(((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4);
-    const strip = w.k === 0 && sill?.shape, rail = asideM && strip?.rail;
+    // Keep the alert and the push distance on separate rows when the
+    // player turns toward a side vent. Only the front has a moving grip.
+    const strip = (w.k === 0 || sill?.shape.twoRows) ? sill?.shape : null;
+    const rail = w.k === 0 && asideM && strip?.rail;
     // Use the other end of the rail when looking past an exit bar;
     // never sweep the lettering across the working hand.
     let railEnd = 0;
@@ -430,6 +433,7 @@ export function makeWords({ scene, hides = [] }) {
     let lip = sh.under + sh.soft.under + (strip ? strip.gap : I.gap);
     const T = asideTurn, t = w.k === 0 && asideM && T ? Math.min(1, Math.max(0, (T[1] - Math.abs(turnOf(yaw - w.a)) * 180 / Math.PI) / (T[1] - T[0]))) : 0;
     const front = rail ? 1 : t * t * (3 - 2 * t);
+    let slope = peekSlope;
     // Test the same centre we draw, including the offset away from the
     // working hand and the extra drop on a diagonal look out of cover.
     const centre = (r, h) => {
@@ -440,7 +444,7 @@ export function makeWords({ scene, hides = [] }) {
         : strip?.holdEnd ? asideM + Math.sign(asideM) * (r - w.dist * strip.height * strip.aspect / 2) : asideM;
       const c = board.wing ? target : c0 + front * ((asideM > 0 ? Math.max(c0, target) : Math.min(c0, target)) - c0);
       let v = w.k === 0 ? -(lip + h / 2) : n.up * s;
-      if (peekSlope && w.k !== 2) v -= (1 - front) * Math.max(0, peekSlope * Math.hypot(w.dist, c) + v);
+      if (slope && w.k !== 2) v -= (1 - front) * Math.max(0, slope * Math.hypot(w.dist, c) + v);
       return { c, v };
     };
     const point = (u, y) => [sh.place[0] + w.fx * w.dist + w.rx * u,
@@ -468,10 +472,20 @@ export function makeWords({ scene, hides = [] }) {
       // Fit rail lettering before lowering it. A glance past the
       // grip shouldn't jump to the smallest type.
       if (rail && sill.eyes && !fits(high)) high = fitHeight();
+      // The side vents need the deepest drop that both eyes can read.
+      // At eye level, narrowing the text alone can still lose a whole row.
+      if ((w.k === 1 || w.k === 3) && slope && sill.eyes && !fits(high)) {
+        let lo = 0, hi = slope;
+        for (let i = 0; i < 7; i++) {
+          slope = (lo + hi) / 2;
+          if (fits(high)) lo = slope; else hi = slope;
+        }
+        slope = lo;
+      }
       // The coats have no solid lower panel. Keep the words down by
       // the hem, letting them rise only as far as needed for both eyes.
       // On a sideways glance the far end can still need the width fit.
-      if (sill.eyes && strip.belowGrip > lip) {
+      if (w.k === 0 && sill.eyes && strip.belowGrip > lip) {
         const edge = lip;
         lip = strip.belowGrip;
         if (!fits(high)) {

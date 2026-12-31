@@ -33,8 +33,9 @@
 
 ## Hide in the Security office
 - Start: clock in on Night 1. Turn back toward the lockers beside the Sculpture court door. Follow HIDE to the middle one.
-- Steps: in VR, take the striped grip, draw the door partway and release. The door should close without pulling the guard inside. Take it again and pull the full distance. On desktop use E to enter and E again to leave.
-- Inside: look through the metal vents toward the desk and turn right to watch the Lobby entrance. No black screen mask, sign or hinge should cross the middle of the view. Look down for the exit grip and check the first alarm on the tablet. Close it, squeeze again and push out. The next direction should point to the Lobby, not back to the locker.
+- Steps: in VR, reach for the middle handle until the ends turn amber. Squeeze with your free hand. Check for blue bands, pull partway and let go. The door should spring shut without pulling you inside. Squeeze again and pull 20 cm toward you. Release at green. On desktop use E to enter and E again to leave.
+- Inside: watch the desk through the vents, then look right toward the Lobby. Check the first alarm on the tablet and close it. The alarm and distance should stay clear of the vents and the bar on your free hand’s side. During “Stay hidden”, release before green to stay inside. Once clear, squeeze again and push 15 cm away. Release at “Getting out”. The next direction should point to the Lobby, not back to the locker.
+- After restarting the recorder on seed 1180, check the Lobby camera and take cover in the same locker. The next alert should name the open case in Antiquities. Watch the distance count down under the alert as you push out.
 - On a pursuit: the Listener can still hear a late entry. Check the approach through the vents and that a catch opens the door, then retry the same night. The door should be shut, the tablet closed and the hands free at midnight.
 
 ## Watch the Statue enter Security

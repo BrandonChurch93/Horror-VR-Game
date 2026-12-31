@@ -551,7 +551,7 @@ export const XR = {
         H11: { offset: 0.06, turn: [18, 40] },
         // The locker looks through the neighbouring bay at a low hunter.
         // Drop below the vents on the turn (metres down per metre away).
-        H22: { offset: 0.06, turn: [18, 40], peekSlope: 0.86 },
+        H22: { offset: 0.145, turn: [8, 26], peekSlope: 0.86 },
         H6: { offset: 0.06, turn: [18, 40], peekSlope: 0.86 },
         // The valve aisle comes into view through the wardrobe grille
         // earlier than a locker vent. Clear the low approach on the turn.
@@ -575,7 +575,7 @@ export const XR = {
     },
     coverInset: 3,      // degrees of space above the words when looking down to pull
     sooner: { J1: 18, J2: 18, J3: 18, J5: 18, J6: 18, J7: 18, J8: 18, J9: 18, J10: 18, J11: 18,
-      J12: 18, H6: 22, H22: 22, 'corridor#6': 22, 'H21 shut': 14, H18: 14, 'H18 shut': 14, H17: 22, H19: 14, 'H19 shut': 14,
+      J12: 18, H6: 22, H22: 14, 'corridor#6': 22, 'H21 shut': 14, H18: 14, 'H18 shut': 14, H17: 22, H19: 14, 'H19 shut': 14,
       // The turns from the window and valve end looking down at a brass pull.
       // Bring the controller name back in before it leaves the far eye.
       H20: 14, 'H20 shut': 14, H3: 14, 'H3 shut': 14,
@@ -594,7 +594,7 @@ export const XR = {
     ends: { J1: true, J2: true, J3: true, J5: true, J6: true, J7: true, J8: true, J9: true, J10: true,
       J11: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true, 'H19 shut': true, H2: true, 'H2 shut': true,
       H3: true, 'H3 shut': true, H4: true, 'H4 shut': true, H20: true, 'H20 shut': true,
-      H12: true, 'H12 shut': true, 'H18 shut': true, H21: true,
+      H12: true, 'H12 shut': true, 'H18 shut': true, H21: true, H22: true,
       H1: true, 'H1 shut': true, H13: true, 'H13 shut': true, H14: true, 'H14 shut': true },
     // One line below the opening. Gap in metres beyond the soft edge; heights
     // per metre to the wall. Leave the opening clear even in the safety fade.
@@ -619,6 +619,9 @@ export const XR = {
       // The Listener walks right up to the coats. Put the exit cue
       // under the grip, not across its face when the guard looks down.
       H21: { gap: 0.01, aspect: 12, height: 0.069, least: 0.032, inside: 0.965, holdEnd: true, belowGrip: 0.65 },
+      // The guard watches the Lobby through the next bay. Keep the
+      // alarm separate from the distance while the push moves away.
+      H22: { ...pushSill(), twoRows: true },
     },
     // (R627) level: while the body stands free at this open hiding spot (the game's own focus), the prompt's board is kept no more than this many m over or under its own height under the eye (prompt.up). A stick crouch at the trolley (eye 1.62 to 1.00 m) left it 0.62 m too high: 2.5% over the top of both eyes at 30 degrees down (the lead's tape, seed 425, steps 16,839 to 16,842)
     level: { H9: 0.4 },

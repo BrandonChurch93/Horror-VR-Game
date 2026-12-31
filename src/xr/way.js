@@ -57,8 +57,8 @@ import ROOMS from '../../data/rooms.json';
 
 const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x322f28, BLOCKED = 0xcd4435;
 const brassPull = code => code === 'H3' || code === 'H11' || code === 'H16' || code === 'H20' || code === 'H23';
-// The Staff locker has a steel pull, but the same grip and travel cues.
-const hingedBar = code => code === 'H6' || brassPull(code);
+// Both steel lockers use the same grip and travel cues as the brass doors.
+const hingedBar = code => code === 'H6' || code === 'H22' || brassPull(code);
 const bandedGrip = code => bandedSlide(code) || hingedBar(code);
 
 // (R354, room builder B with rooms-b-41; asked as R302) Where a room's record says what a hand takes at a spot, the edge stands

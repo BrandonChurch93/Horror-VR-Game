@@ -214,7 +214,7 @@ function makeLeaf(root, s, side, oak, paint) {
 
 // These doors take the same full-length grip on both faces. The
 // shorter returns on other doors put the upper stay across the palm.
-const fullPush = s => s === wardrobe || s === confessional;
+const fullPush = s => s === wardrobe || s === confessional || s === locker;
 
 // Both grips are real objects on the door, including on the flat page.
 // When the headset supplies a live grip we keep the sockets, move the two
@@ -324,7 +324,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     if (staff || lockable) {
       outer = light === 'right' ? -1 : 1;
       inner = -outer;
-    } else if (s === stall) {
+    } else if (s === stall || s === locker) {
       // The pull stays on the room's fixed mark. Put the push bar on
       // the free hand's side even before the headset draws a live grip.
       inner = light === 'right' ? 1 : -1;

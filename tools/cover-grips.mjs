@@ -195,7 +195,7 @@ async function mount(code, surface) {
   game.things.coverDoors = new Map([[h.i, door]]);
   for (const light of ['right', 'left']) {
     exercise(h, door, light, false);
-    if (['H3', 'H4', 'H5', 'H12', 'H16', 'H19', 'H20'].includes(code)) exercise(h, door, light, true);
+    if (['H3', 'H4', 'H5', 'H12', 'H16', 'H19', 'H20', 'H22'].includes(code)) exercise(h, door, light, true);
   }
 }
 function exercise(h, door, light, inside) {
@@ -256,5 +256,6 @@ await mount('H12', 'plaster');
 await mount('H16', 'wood');
 await mount('H19', 'metal');
 await mount('H20', 'wood');
+await mount('H22', 'metal');
 await mount('H23', 'wood');
-console.log('Wardrobe, Storage sheets, booth, tent and gallery slides, Staff locker, sentry box, keeper door, confessional and stall: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
+console.log('Wardrobe, Storage sheets, booth, tent and gallery slides, Staff and Security lockers, sentry box, keeper door, confessional and stall: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
