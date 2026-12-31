@@ -93,7 +93,7 @@ export async function makeGame(o) {
     courtCrate: scene.getObjectByName('sculpture_boards'),
     workshop: scene.getObjectByName('workshop_metal')?.geometry,
   };
-  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, lightHand: () => lightOf(filler), firstLight: o.firstLight, portrait: o.portrait, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
+  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, oak, wood, coverMeshes, rigs: creatures.rigs, lightHand: () => lightOf(filler), firstLight: o.firstLight, portrait: o.portrait, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
   const directions = makeDirections(nav, sim, body), signs = buildDoorSigns(map, nav);
   const desk = buildShiftDesk(scene.getObjectByName('office_glow'), live);

@@ -22,6 +22,7 @@ import { buildCoinTray } from './coin-tray.js';
 import { buildOfficeChair } from './office-chair.js';
 import { buildGuideRack } from './guide-rack.js';
 import { buildRestrooms } from './restrooms.js';
+import { buildSinkWall } from './sink-wall.js';
 import { buildToolTrolley } from './tool-trolley.js';
 import { buildPaintTins } from './paint-tins.js';
 import { buildCleaningCart } from './cleaning-cart.js';
@@ -116,7 +117,7 @@ function boxes(count, name, shadows) {
 }
 const frameAt = (x, y, z, ry = 0, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0)), new THREE.Vector3(1, 1, 1));
 
-export function buildThings({ map, nav, rules, body, oak = null, wood = null, coverMeshes = {}, lightHand = () => 'right', firstLight = null, portrait = null, own = null, finished: drawn = [] }) {
+export function buildThings({ map, nav, rules, body, oak = null, wood = null, coverMeshes = {}, rigs = null, lightHand = () => 'right', firstLight = null, portrait = null, own = null, finished: drawn = [] }) {
   const finished = new Set(drawn);
   const group = new THREE.Group(); group.name = 'night things';
   const st = rules.stage, roomOf = Object.fromEntries(map.rooms.map((r) => [r.id, r]));
@@ -436,6 +437,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // grey-box fallback on pages that don't load the Restrooms.
   const restrooms = finished.has('rest') && bin && dryer ? buildRestrooms(group, bin, dryer,
     roomOf.rest, map.wall, PROPS.clang.place.find(p => p.code === bin.code).rot, rules.hand.body) : null;
+  const sinks = finished.has('rest') && map.furn.find(f => f.room === 'rest' && f.id === 'sinks');
+  const mirror = sinks ? buildSinkWall(group, sinks, rigs) : null;
   const tools = body.makers.find(m => m.code === 'N6');
   const paint = body.makers.find(m => m.code === 'N7');
   const toolTrolley = finished.has('workshop') && tools ? buildToolTrolley(group, tools,
@@ -967,6 +970,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   function settle() {
     tree?.show(null);
     sheetedTrolley?.show(null);
+    mirror?.([], false);
     for (const door of coverDoors.values()) door.show(null);
     if (coat.d) slideCoat(0);          // R652: no slid coat before a night (above)
     fit();
@@ -997,6 +1001,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     const night = s.night, F = night.F, R = s.R;
     const blink = (t * 2) % 1 < 0.5;
     switches.show(night, R, t, now);
+    mirror?.(walkers, night.roomLitEff(R.rest));
     // lamps to the lit rooms nearest the player first
     // a lamp spot may have a strength of its own (stage.lamp.candelaOf, by the spot's code: mail 240); the others have stage.lamp.candela
     const b = body.state, lit = [];
