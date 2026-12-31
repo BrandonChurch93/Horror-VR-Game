@@ -1,4 +1,4 @@
-# Horror VR Game · Status 684 · Dec 31, 2026 MT
+# Horror VR Game · Status 685 · Dec 31, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -14,12 +14,17 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
   The private “Play it” link is in the build chat. The source repository is public.
+- MEASURED: in private game `7e48c8f`, after all three repairs the guard can [watch the last five minutes on foot](../FLOWS.md#watch-the-clock-from-cover) without lighting the tablet. The clock and “Survive until 6 AM” share one line from 5:55 AM when no warning, route or action needs it. At 5:30 the Statue still prompted “Danger · Stay hidden”. At 5:57 the stall exit instruction disappeared on stepping out, but the clock stayed. Pictures 2273–2276 are attached in the build chat.
+- MEASURED: at 5:57, 5:58 and 5:59 AM, both controller layouts showed the complete line in both eyes where `bcf171d` showed nothing. It cleared at dawn and stayed off the report. Both scripted Quest 3 runs on the managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down) fixed the Staff phone, Armour hall keypad and Restrooms tap, won at 6 AM and started Night 2 at midnight in Security with no jobs carried over.
+- MEASURED: the two builds matched at all 112 shared samples for guard position, hunters, clock, jobs, lights, hiding, tablet and outcome. All 50 stereo captures had two distinct lit views. All 192 sampled eye bounds for prompts fit. The [directions check](../tools/directions-check.mjs) passed for keyboard and both controller layouts. All 155 [headset text checks](../tools/xrboard.mjs) passed.
+- MEASURED: the private desktop, restricted Quest-style frame and separate tab served matching game code and Antiquities lighting. Desktop started in Security, switched to Camera 9 at 375 px and resumed after pause. With no headset the separate tab showed Quest Browser permission advice. Muting it started neither clock.
+
+### Earlier playable checks
+
 - MEASURED: in private game `bcf171d`, the [Staff locker exit](../FLOWS.md#take-cover-with-the-flashlight-off) now lights up like the sentry box and middle stall. Amber means within reach. Two blue bands at each end confirm a grip. The words count down from 15 cm as the hand pushes. At 7.5 cm of travel the label reads “push 8 cm”. The Armour hall alarm stayed visible at 2:19 AM. Pictures 2269–2272 are attached in the build chat.
 - MEASURED: at 5:30 AM the [Statue looked into the stall](../FLOWS.md#watch-the-clock-from-cover). Both eyes showed its face, “Danger · Stay hidden”, the clock and “8 cm left” without an instruction to push. Releasing halfway let the door close without an exit or a sighting. The warning cleared by 5:56. A fresh push at 5:57 sent one exit signal with either hand.
 - MEASURED: both scripted Quest 3 runs on a managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down) fixed the Staff phone, Armour hall keypad and Restrooms tap. Both won at 6 AM and started Night 2 at midnight in Security with no jobs carried over. The flashlight-right run matched 811 of 811 directions and flashlight-left matched 814 of 814. All 46 stereo captures had two distinct, lit views. No sampled prompt bounds were clipped.
 - MEASURED: [grips](../tools/cover-grips.mjs) passed inside and out at all 23 hiding places in both layouts. [Doors](../tools/cover-doors.mjs), [prompts](../tools/cover-prompts.mjs) and all 155 [headset text checks](../tools/xrboard.mjs) passed. The local package matched the game commit. The private desktop, restricted Quest-style frame and separate tab served matching code and Antiquities lighting. Desktop started in Security, switched to Camera 9 at 375 px and resumed after pause. The separate tab showed Quest Browser permission advice without a headset. Muting it started neither clock.
-
-### Earlier playable checks
 
 - MEASURED: in private game `b92cc5f`, an amber ring at each end of the [sentry box and middle stall handles](../FLOWS.md#take-cover-with-the-flashlight-off) shows when the free glove is close. Two pale blue bands at each end confirm a grip. As the hand pushes, more ribs light up toward the glove. Holding still does not advance the lights. Letting go early clears them. Pictures 2265–2268 are attached in the build chat.
 - MEASURED: with either hand the guard left the sentry box at 4:24 AM and the middle stall at 5:57. At both doors the grip took before any travel. At 7.5 cm the guard was still hidden. Completing the 15 cm push sent one exit signal. By 5:58 the guard was back on foot. [Grip](../tools/cover-grips.mjs), [door](../tools/cover-doors.mjs) and [prompt](../tools/cover-prompts.mjs) checks passed, including grips at all 23 hiding places inside and out.
@@ -617,7 +622,7 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: let a player who leaves cover just before dawn see how long they have to survive without lighting the tablet. MEASURED: in both runs the clock showed at 5:57 AM inside the stall but no clock or goal appeared on foot at 5:58 or 5:59. Carry the [dawn objective](../src/game/directions.js) into that last stretch after all repairs. Yield to hunters, controls and the tablet. Leave the 6 AM reveal and the new shift clear.
+Next: make the Restrooms sink wall look like part of the museum. Pictures 2273–2275 show a bare counter and the [blank mirror stand-in](../pipeline/blender/rooms/rest.py) directly behind the Statue. Give the [sink wall and mirror](../src/game/restrooms.js) a worn finish and clearer edges at darkness 3. Keep the [tap signal](../src/game/tap.js), water and glove visible up close and the Statue’s mask easy to see from the middle stall.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
