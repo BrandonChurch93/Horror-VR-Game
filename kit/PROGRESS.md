@@ -1,4 +1,4 @@
-# Horror VR Game · Status 718 · Dec 31, 2026 MT
+# Horror VR Game · Status 719 · Dec 31, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -14,13 +14,18 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
   The private “Play it” link is in the build chat. The source repository is public.
+- MEASURED: in `ffcc8a1`, “Stay hidden” remains while you can still choose to wait. Once the game accepts the exit, the grip, keyboard, tablet and pause screen say “Getting out” instead. Releasing the grip cannot undo the choice. “Spotted” still means the hunter found you. See [leaving cover](../README.md) and the [play checks](../FLOWS.md). Pictures 2408–2411 are attached in the build chat.
+- MEASURED: the same controller inputs as `97e4b32` in scripted Quest 3 emulation on a managed Tesla T4 put the guard under the van during a Listener hunt (seed 1). The guard watched it pass the wheels and checked Camera 9 for the Loading dock. At 12:37 AM the warning was still there before the squeeze (step 4491). On squeeze and release (4492–4493), both eyes showed only “Getting out”, not the old conflicting instructions. At 12:38 the guard was back on foot with a right turn to the Service corridor for the open case in Antiquities. This run ended there, not at dawn.
+- MEASURED: 34 stereo captures, no recorded GPU run errors. All 32 pictured prompts and 25 transition prompts fit both eyes; the sets overlap. The [cover](../tools/cover-prompts.mjs), [directions](../tools/directions-check.mjs) and [tablet](../tools/tablet-watch.mjs) checks now cover the interval between the exit input and the guard moving.
+- MEASURED: the private desktop preview showed Camera 9 at 375 px wide and Camera 2 in the Security office. The simulated Quest browser reached the title in a separate tab. The packaged desktop game started with Enter and reached the Sculpture court at 12:11 AM. UNKNOWN: launch and performance on a physical Quest.
+
+### Earlier playable checks
+
 - MEASURED: in `97e4b32`, either glove closes over the low bar under the [delivery van](../FLOWS.md#throw-the-bottle-crate-and-hide-under-the-van) (H2) or [striped trolley](../FLOWS.md#escape-past-the-stacked-chairs) (H9). Amber means in reach. One squeeze turns the bar green without a pull or slide. Release and squeeze the inside bar to leave. Pictures 2404–2407 are attached in the build chat.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4, walking to the van got the guard caught by the Listener at 12:29 AM. X restarted the same night (seed 1) at midnight in Security. Sprinting on retry reached the bar at 12:28. The guard watched the Listener pass the wheels and was back on foot at 12:38.
 - MEASURED: on a separate night (seed 1912), the guard took the trolley bar at 12:29, left at 12:43, fixed the Workshop climate panel, Armour hall keypad and Restrooms tap, then survived in the middle stall until 6 AM. Night 2 started in Security at midnight with no active faults.
 - MEASURED: [both hands at all 23 hiding spots](../tools/cover-grips.mjs) and all 259 [VR text checks](../tools/xrboard.mjs) passed. The main run produced 88 stereo captures; all 73 pictured and 64 transition prompts fit both eyes. Its only failed assertion expected Camera 9 one tap late. A 33-capture follow-up on the same build confirmed the tablet retained Camera 2, reached Camera 9 (Loading dock) on the seventh Y press and wrapped to Camera 1 (Lobby) on the eighth.
 - MEASURED: the private preview package matched the game inputs. The desktop check reached the Sculpture court and the simulated Quest browser opened the game in a separate tab. UNKNOWN: physical headset launch and performance.
-
-### Earlier playable checks
 
 - MEASURED: `16d823e` fits either glove to the sliding grips at the [boiler gap](../FLOWS.md#cross-the-plant-room) (H7), [sheeted scaffold](../FLOWS.md#hide-in-the-sheeted-scaffold) (H13), [hollow tree](../FLOWS.md#from-the-hollow-tree-to-reset) (H15) and [Lobby coats](../FLOWS.md#hide-in-the-lobby-coats) (H21). Amber marks reach, blue bands show travel and green confirms the full 20 cm slide in or 15 cm slide out. The sleeves no longer cover the amber grip. Holding on after a successful entry gives a release reminder instead of “Missed”. Pictures 2400–2403 are attached in the build chat.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4, the Listener caught the guard entering the coats at 12:22 AM (seed 1180). X restarted the same night at midnight in Security with no active jobs. On retry the left glove slid the coats right, the guard watched the Listener search the Lobby through the sleeves, then used a fresh grip to slide left and leave at 12:31 AM.
@@ -825,9 +830,9 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: fix the conflicting exit prompt in [coverPrompt](../src/game/input.js) and check [cover directions](../src/game/directions.js). MEASURED: under the van at 12:37 AM (seed 1, step 4492), the grip was accepted but the player saw “Danger · Stay hidden” alongside “Getting out”. Keep the warning while the player can still choose to wait. Once the exit starts, stop telling them to stay.
+Next: make the glove visible against the dark interior without brightening the museum. MEASURED: picture 2410 shows the glove nearly disappearing under the van and the [rail](../src/xr/way.js) turning amber on release even though “Getting out” is still on screen. Keep the green confirmation until the exit starts, without holding the fingers shut or changing how a partial push cancels.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
-- The local staging cache for `97e4b32` retains only the Antiquities lighting pack for the host check. To reuse the 47-file package, run `node out/work/night718/staging.mjs expand` with room for the other packs, or use `stream` for the in-memory GPU test. All 41 packs matched the saved hashes. For a new game revision use the rebuild command instead. The hosted game does not rely on these local files.
+- The local staging cache for `ffcc8a1` retains only the Antiquities lighting pack for the host check. Do not deploy the folded cache. To reuse the 47-file package, run `node out/work/night719/staging.mjs expand` with room for the other packs, or use `stream` for the in-memory GPU test. All 41 packs matched the saved hashes. For a new game revision use the rebuild command instead. The hosted game does not rely on these local files.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
 - ElevenLabs: 0 of 0 credits. First playable candidate available privately Dec 30, 2026 MT. Final game and film finish estimate: UNKNOWN.
