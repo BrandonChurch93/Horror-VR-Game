@@ -835,7 +835,8 @@ for (const code of ['H1', 'H3', 'H12', 'H13', 'H14', 'H16', 'H18', 'H19', 'H20',
     // A new phone alarm replaces the tent's status, not the exit action.
     // Alternate the two layouts so the canvas must actually paint both
     // lines again at every angle, including a glance down at the glove.
-    const views = [prompt], alarmMisses = [];
+    const views = [prompt], alarmMisses = [], warningMisses = [];
+    let warningView;
     if (track || wardrobe) {
       const input = sign > 0 ? WORDS.headset : WORDS['headset, flashlight left'];
       const edge = Object.assign(() => true, { hint: () => wardrobe ? { pushLeft: .079 } : { slide: name.toLowerCase(), slideLeft: .079 } });
@@ -845,6 +846,13 @@ for (const code of ['H1', 'H3', 'H12', 'H13', 'H14', 'H16', 'H18', 'H19', 'H20',
       if (wardrobe) {
         views.push({ lines: [{ text: heading, size: .215, bold: true }, { text: exit, size: .215 }] });
         views.push({ lines: [{ text: compact + ' · ' + input.tabletKey + ': tablet', ink: '#ffce80', bold: true }, { text: exit, size: .28 }] });
+        // The Listener can pass the grille while a second hunter keeps
+        // the warning up. Show progress, not an instruction to push.
+        const watched = coverHeading('Danger · Stay hidden', heading);
+        const status = coverStatus(coverPrompt(input, edge, h, true, false, watched));
+        warningView = { lines: [{ text: status.heading, size: .215, bold: true, ink: '#ffce80', gap: .32 },
+          { text: status.exit, size: .215 }] };
+        views.push(warningView);
       } else if (tent) views.push({ lines: [{ text: 'Phone in Staff room · ' + input.tabletKey + ': tablet', ink: '#ffce80', bold: true },
         { text: exit, size: .28 }] });
       else views.push({ lines: [{ text: compact + ' · ' + exit, size: .24, ink: '#ffce80' }] });
@@ -876,15 +884,17 @@ for (const code of ['H1', 'H3', 'H12', 'H13', 'H14', 'H16', 'H18', 'H19', 'H20',
       if (label !== prompt) {
         const size = w.where().prompt;
         const exit = name + ' grip held: ' + action + ' 8 cm';
-        const expected = tent || wardrobe ? [label.lines[0].text, exit] : ['Wait · 5:59 / 6 AM · ' + name + ' grip held: 8 cm to go'];
+        const expected = label === warningView ? ['Danger · Stay hidden', name + ' grip held: 8 cm left']
+          : tent || wardrobe ? [label.lines[0].text, exit] : ['Wait · 5:59 / 6 AM · ' + name + ' grip held: 8 cm to go'];
         if (!clearView || Math.abs(size.wide / size.high - shape.aspect / expected.length) > 1e-6 ||
           JSON.stringify(printed) !== JSON.stringify(expected))
-          alarmMisses.push([turn, tilt, lean, ...printed]);
+          (label === warningView ? warningMisses : alarmMisses).push([turn, tilt, lean, ...printed]);
       } else if (!clearView) misses.push([turn, tilt, lean]);
     }
     say(!misses.length, name + ' grip: ' + code + ' exit fits both eyes below the opening through the patrol and ' + action, JSON.stringify(misses));
     if (tent) say(!alarmMisses.length, name + ' grip: tent phone alert and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
     if (wardrobe) say(!alarmMisses.length, name + ' grip: wardrobe motion sensor alert and push distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
+    if (wardrobe) say(!warningMisses.length, name + ' grip: wardrobe warning and neutral distance clear the full stroke in both eyes', JSON.stringify(warningMisses));
     if (code === 'H19') say(!alarmMisses.length, name + ' grip: gallery 5:59 clock, warning and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
     if (code !== 'H1') continue;
     // Checking the case alarm from the dock crate. A whole prompt can

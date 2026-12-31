@@ -769,13 +769,13 @@ function underCover(W, edge, spot, exit) {
 }
 // The grip can go green and open again before the very next rules tick.
 // The action must still appear once, without asking for a second stroke.
-function queuedGrip(W, h, inside) {
+function queuedGrip(W, h, inside, warning = '') {
   body.start();
   body.words(W, null, edge);
   way.hide();
   const b = body.state;
   const coverGoal = h === wardrobe ? 'Repair: Motion sensor in Armour hall' : 'Repair: Burst pipe in Storage';
-  const n = { ...night, P: { ...night.P, hidden: inside ? h.i : -1 }, coverGoal };
+  const n = { ...night, P: { ...night.P, hidden: inside ? h.i : -1 }, coverGoal, coverWait: warning };
   if (!inside) assert(body.put(h.ex, h.ez, h.x, h.z));
   body.step(blank, n);
   const { rest, way: dir, need } = way.edgeOf(h, inside ? 'out' : 'in');
@@ -787,8 +787,10 @@ function queuedGrip(W, h, inside) {
   };
   const idle = move(0, false);
   move(0, true, true);
-  assert.match(move(need - .001, true), /held: (pull|push) 1 cm$/);
-  const pending = inside ? n.coverGoal + DISPATCH_BREAK + 'Getting out' : 'Getting in';
+  const heading = inside ? (warning || coverGoal) + DISPATCH_BREAK : '';
+  const distance = warning ? '1 cm left' : inside ? 'push 1 cm' : 'pull 1 cm';
+  assert.equal(move(need - .001, true), heading + W.grab + ' held: ' + distance);
+  const pending = inside ? heading + 'Getting out' : 'Getting in';
   assert.equal(move(need, true), pending);
   assert.equal(move(need, false), pending);
   const action = body.human();
@@ -972,6 +974,8 @@ for (const light of ['left', 'right']) {
   }
   turnAtExit(W, edge);
   for (const h of [confessional, wardrobe]) for (const inside of [false, true]) queuedGrip(W, h, inside);
+  // A patrol takes priority over the keypad alarm, even after release.
+  queuedGrip(W, wardrobe, true, wait);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);
