@@ -3,6 +3,10 @@ import { hardware } from './repair-hardware.js';
 import { floorLit } from '../core/play.js';
 import { slidingCover } from './sliding-cover.js';
 
+// A fitted glove closes around these slides. Keep their mounting and
+// the moving grip in agreement about which bars need knuckle room.
+export const bandedSlide = code => code === 'H5' || code === 'H12';
+
 // The two stays telescope to the post on the slide side. They stop at
 // the handle so the player can look straight out between the two banks.
 function runner(root, h, inside, width, offset, halfHeight = .104, inset = .45) {
@@ -27,9 +31,9 @@ function runner(root, h, inside, width, offset, halfHeight = .104, inset = .45) 
     car.barrel(brass, 0, dy, 0.016, 0.017, 0.043);
     car.box(yellow, 0.023, dy, 0.033, 0.071, 0.032, 0.032);
   }
-  // Leave room for the guard's knuckles between the booth's stays.
+  // Leave room for the guard's knuckles between the stays.
   // The narrower return tucks behind the direction plate on the outside.
-  if (h.code === 'H5') car.box(iron, .057, 0, .041, .018, halfHeight * 2 - .002, .013);
+  if (bandedSlide(h.code)) car.box(iron, .057, 0, .041, .018, halfHeight * 2 - .002, .013);
   else car.box(iron, .035, 0, .033, .032, halfHeight * 2 - .002, .033);
   grip.barrel(iron, 0, 0, 0, 0.018, halfHeight * 2, true);
   finish(car, label + ' slide');

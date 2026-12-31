@@ -160,6 +160,9 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     way.step(b, { left:{ grip } }, { grab:true, closed:true, at:grip });
     way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
     assert(!way.state().drawn.open && !way.state().drawn.d && door.state().locked && laces.visible);
+    assert(live.visible && live.material === finish && live.material.color.getHex() === 0xcd4435);
+    assert.equal(way.barGrip(b, grip), null, 'closed flap fitted the glove');
+    assert.equal(typeof way.edgeHint(h, false), 'string', 'blocked slide offered progress');
     door.show({phase:'entering', hidden:h.i},1);
     assert(!door.state().opening && blocked(h.eye), 'laced flap opened');
     way.hide();
@@ -550,7 +553,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const banded = booth || staff || keeper || code === 'H11' || code === 'H23';
+    const banded = booth || tent || staff || keeper || code === 'H11' || code === 'H23';
     if (banded) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];
@@ -563,7 +566,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       move(e.rest, true); // Already closed before reaching the handle.
       draw();
       assert(!way.holds() && way.state().near);
-      if (keeper) assert.equal(way.edgeHint(h, inside), 'retry');
+      assert.equal(way.edgeHint(h, inside), 'retry');
       const amber = color.array.slice();
       assert.notDeepEqual(amber, idle);
       assert.deepEqual(pushBands(), [0, 0]);
@@ -571,13 +574,13 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       move(e.rest, true, true);
       draw();
       assert.deepEqual(pushBands(), [2, 0]);
-      const remaining = () => way.edgeHint(h, inside)[inside ? 'pushLeft' : 'pullLeft'];
-      if (keeper) assert.equal(remaining(), inside ? .15 : .20);
+      const remaining = () => way.edgeHint(h, inside)[slide ? 'slideLeft' : inside ? 'pushLeft' : 'pullLeft'];
+      assert.equal(remaining(), inside ? .15 : .20);
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       draw();
       assert.deepEqual(pushBands(), [5, 0]);
-      if (keeper) assert(Math.abs(remaining() - e.need / 2) < 1e-6);
+      assert(Math.abs(remaining() - e.need / 2) < 1e-6);
       const version = color.version;
       draw();
       assert.equal(color.version, version, 'holding still must not advance or repaint the ribs');

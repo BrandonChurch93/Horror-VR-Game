@@ -44,7 +44,7 @@ function fittings(root) {
     // pair of brass stays on the side walls for the inside hand.
     p.barrel(oak,-1.567,.88,z,.047,1.76,true);
     for (const y of [.09,.946,1.154,1.714]) p.barrel(brass,-1.567,y,z,.052,.047,true);
-    for (const y of [1.256,1.384]) beam([-.315,y,z],[-.411,y,z],brass,.022);
+    for (const y of [1.216,1.424]) beam([-.315,y,z],[-.411,y,z],brass,.022);
     beam([-1.574,eaves,z],[-1.574,ridge,0],oak,.045);
     beam([-1.615,eaves,z],[-1.615,ridge,0],brass,.008);
     p.box(leather,-1.622,crown+.07,.17*s,.056,.23,.048);
@@ -164,5 +164,5 @@ export function buildCampaignTent(group, plaster, h) {
   canvas.name = 'Campaign tent · split canvas';
   canvas.receiveShadow = canvas.castShadow = true;
   floorLit(canvas.material); root.add(canvas);
-  return trackedSlide(root,h,canvas,half,crown,{ offset: 0, inset: .5, braces: laces, insideStay: .064 });
+  return trackedSlide(root,h,canvas,half,crown,{ offset: 0, inset: .5, braces: laces });
 }

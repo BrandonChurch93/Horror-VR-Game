@@ -23,7 +23,9 @@ for (const mode of ['short', 'run']) {
   const at = label => frames.find(f => f.label === label);
   const bar = at('takeFlap');
   assert.equal(bar.cur.kind, 'soft');
-  assert.match(bar.prompt, /slide left to hide \(Campaign tent\)/);
+  assert.match(at('touchFlap').prompt, /slide left to hide \(Campaign tent\)/);
+  for (const [label, left] of [['takeFlap', 20], ['middleFlap', 10], ['shortFlap', 1]])
+    assert.equal(at(label).prompt, 'Left grip held: slide left ' + left + ' cm');
   assert.equal(Math.round(at('middleFlap').cur.d * 1000), 100);
   assert.equal(Math.round(at('shortFlap').cur.d * 1000), 199);
   assert.equal(at('shortFlap').pulses, bar.pulses);
@@ -43,7 +45,7 @@ for (const mode of ['short', 'run']) {
     assert.deepEqual(summary.changes.slice(-2).map(([step,,state]) => [step,state]),
       [[enter,'entering'], [hidden,'hidden']]);
     assert.equal(reading.hidden, 11);
-    assert.match(at('phone').prompt, /slide left to get out/);
+    assert.equal(at('phone').prompt, 'Exit: left grip + slide left');
     assert.equal(summary.result, null);
     const pass = beats.find(b => b.step === 18240);
     assert.equal(pass.hidden, 11);

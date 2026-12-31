@@ -794,12 +794,13 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
   const inside = (p, limit) => Math.abs(p.x) <= limit && Math.abs(p.y) <= limit && Math.abs(p.z) < 1;
   const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
   const shape = XR.words.sill[code], sill = shape ? { shape, eyes: { whole } } : null;
-  const slide = code === 'H12' || code === 'H13' || code === 'H21';
-  const keeper = code === 'H16';
+  const tent = code === 'H12', keeper = code === 'H16';
+  const slide = tent || code === 'H13' || code === 'H21';
   const sin = Math.sin(shell.look), cos = Math.cos(shell.look);
   const atSpot = (side, under, far) => [head[0] + side*cos - far*sin, head[1] - under, head[2] - side*sin - far*cos];
   const bounds = (points, eye) => new THREE.Box2().setFromPoints(points.map(p => new THREE.Vector3(...p).project(eye)));
-  const poses = code === 'H12' ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42]]
+  const poses = tent ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42],
+      [19,-32], [27,-38], [34,-36], [0,0,.18], [0,-39,.18], [23,-33,.18], [32,1,.12], [39,-31,.18], [48,-31,.18]]
     : code === 'H18' ? [[0,0], [-76,4], [-68,6], [-52,6], [-39,5], [-32,5], [0,-32], [0,-42]]
     : code === 'H21' ? [[0,0], [-36,-12], [-22,-9], [14,-13], [24,-14], [31,-21],
       [-5,-29], [6,-30], [18,-30], [29,-30], [1,-22], [20,-36], [0,-39]]
@@ -816,13 +817,14 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
     const prompt = { lines: [{ text: name + ' grip: ' + action + ' to get out', size: .28 }] };
     w.aside(sign * clear.offset, clear.turn, clear.peekSlope);
     const misses = [];
-    // Enclose the keeper rod's collars and full straight stroke in
-    // world space. A centre offset misses both parallax and head turns.
+    // Bound the collars at both ends of the stroke. The tent slides
+    // sideways, the keeper rod pushes away. Project for each eye.
     const stroke = [];
-    if (keeper) {
+    if (keeper || tent) {
       const { inside: rod, bar } = XR.way, r = bar.thick * .62;
-      for (const x of [-r, r]) for (const y of [-bar.long/2, bar.long/2]) for (const z of [-r, rod.push + r])
-        stroke.push(atSpot(-sign * rod.aside + x, rod.under + y, rod.far + z));
+      for (const d of [0, rod.push]) for (const x of [-r, r])
+        for (const y of [-bar.long/2, bar.long/2]) for (const z of [-r, r])
+          stroke.push(atSpot(-sign * (rod.aside + (tent ? d : 0)) + x, rod.under + y, rod.far + z + (keeper ? d : 0)));
     }
     for (const [turn, tilt, lean = 0] of poses) {
       const yaw = shell.look + THREE.MathUtils.degToRad(slide || keeper ? sign * turn : turn), pitch = THREE.MathUtils.degToRad(tilt);
@@ -839,13 +841,13 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
       const underGap = w.boards.small.wall !== 0 || corners.every(p => p[1] < head[1] - shell.under - shell.soft.under);
       // At 35 cm, the near side of the inside bar projects 18 cm
       // off centre on the 50 cm front plane. Keep the entire line clear.
-      const besideGrip = keeper ? eyes.every(e => !bounds(corners, e).intersectsBox(bounds(stroke, e)))
+      const besideGrip = stroke.length ? eyes.every(e => !bounds(corners, e).intersectsBox(bounds(stroke, e)))
         : slide ? Math.abs(turn) > 26 || w.boards.small.along * sign - w.where().prompt.wide / 2 >= -.15
         : turn !== 0 || w.boards.small.along * sign >= clear.offset - 1e-6;
       // While watching the low pass, keep the whole line beneath the
       // bottom of the inside bar as projected onto the 50 cm plane.
       const lowPass = code !== 'H21' || tilt > -22 || corners.every(p => p[1] < head[1] - .55);
-      if (!m.visible || !w.boards.small.fits || !whole(corners, keeper ? shape.inside : 1) || !underGap || !besideGrip || !lowPass)
+      if (!m.visible || !w.boards.small.fits || !whole(corners, stroke.length ? shape.inside : 1) || !underGap || !besideGrip || !lowPass)
         misses.push([turn, tilt, lean]);
     }
     say(!misses.length, name + ' grip: ' + code + ' exit fits both eyes below the opening through the patrol and ' + action, JSON.stringify(misses));

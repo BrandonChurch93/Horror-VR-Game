@@ -97,15 +97,18 @@ function fitted(h, inside) {
   const sign = new Box3(new Vector3(-.5, -.5, -.56), new Vector3(.5, .5, .56));
   const v = new Vector3(), u = new Vector3(), gaps = { hand: 1, thumb: 1, index: 1, middle: 1, ring: 1, little: 1 };
   assert(bar.visible && plate.visible !== inside);
-  if (h.code === 'H5') {
+  if (h.code === 'H5' || h.code === 'H12') {
     const name = h.name + ' · ' + (inside ? 'inside' : 'outside') + ' slide';
     const car = scene.getObjectByName(name), p = car.geometry.attributes.position;
     // Measure the last box separately from the end sockets.
     assert(car.parent.visible);
-    const brace = new Box3();
+    const brace = new Box3(), sockets = [new Box3(), new Box3()];
+    for (let i = 0; i < p.count - 24; i++)
+      sockets[Number(p.getY(i) > 0)].expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(car.matrixWorld));
     for (let i = p.count - 24; i < p.count; i++)
       brace.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(car.matrixWorld));
-    mounts.push(brace);
+    assert(sockets.every(end => !end.isEmpty()));
+    mounts.push(brace, ...sockets);
   } else if (h.code === 'H16' && inside) {
     const grip = scene.getObjectByName('Wolf diorama · inside grip');
     assert(!grip.visible && grip.getWorldPosition(v).distanceTo(bar.position) < 1e-5);
@@ -173,7 +176,7 @@ async function mount(code, surface) {
   game.things.coverDoors = new Map([[h.i, door]]);
   for (const light of ['right', 'left']) {
     exercise(h, door, light, false);
-    if (code === 'H5' || code === 'H16') exercise(h, door, light, true);
+    if (code === 'H5' || code === 'H12' || code === 'H16') exercise(h, door, light, true);
   }
 }
 function exercise(h, door, light, inside) {
@@ -228,6 +231,7 @@ function exercise(h, door, light, inside) {
 await mount('H5', 'metal');
 await mount('H6', 'metal');
 await mount('H11', 'wood');
+await mount('H12', 'plaster');
 await mount('H16', 'wood');
 await mount('H23', 'wood');
-console.log('Booth slides, Staff locker, sentry box, keeper door and stall pulls: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
+console.log('Booth and tent slides, Staff locker, sentry box, keeper door and stall pulls: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

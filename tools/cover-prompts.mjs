@@ -862,17 +862,17 @@ function pullIn(W, spot, full) {
   way.hide();
 }
 // A closed hand that missed the slide mustn't get the same instruction
-// as a confirmed grip. Read actual progress from either side of the vinyl.
-function boothSlide(W, hand, inside, full) {
+// as a confirmed grip. Read actual progress on both sides of the fabric.
+function fittedSlide(h, W, hand, inside, full) {
   way.hide();
-  const b = inside ? { phase: 'hidden', hidden: booth.i }
-    : { phase: 'free', focus: { kind: 'hide', o: booth, open: true } };
-  const { rest, way: dir, need } = way.edgeOf(booth, inside ? 'out' : 'in');
+  const b = inside ? { phase: 'hidden', hidden: h.i }
+    : { phase: 'free', focus: { kind: 'hide', o: h, open: true } };
+  const { rest, way: dir, need } = way.edgeOf(h, inside ? 'out' : 'in');
   const move = (d, grab, closed = false) => {
     const grip = rest.map((x, i) => x + dir[i] * d);
     return way.step(b, { left: { grip } }, { grab, closed, at: grip });
   };
-  const label = (heading, tablet) => coverPrompt(W, edge, booth, inside, full, heading, tablet);
+  const label = (heading, tablet) => coverPrompt(W, edge, h, inside, full, heading, tablet);
   const key = full ? W.use : W.grab;
   const held = key + ' held: slide ' + hand + ' ';
   const alarm = 'Repair: Motion sensor in Armour hall';
@@ -890,7 +890,7 @@ function boothSlide(W, hand, inside, full) {
     assert.equal(label(alarm), alarm + DISPATCH_BREAK + held + '8 cm');
     assert.equal(label(alarm, true), held + '8 cm');
     assert.equal(label(wait), wait + DISPATCH_BREAK + key + ' held: 8 cm left');
-    assert.equal(pauseUnderCover(booth, source, full, true).handAction, held + '8 cm');
+    assert.equal(pauseUnderCover(h, source, full, true).handAction, held + '8 cm');
   }
   move(need / 2, false);
   assert.equal(label(), idle);
@@ -939,7 +939,8 @@ for (const light of ['left', 'right']) {
     pullIn(W, spot, full);
     pushOut(W, spot, full);
   }
-  for (const inside of [false, true]) for (const full of [false, true]) boothSlide(W, hand, inside, full);
+  for (const h of [booth, tent]) for (const inside of [false, true]) for (const full of [false, true])
+    fittedSlide(h, W, hand, inside, full);
   underCover(W, edge, tent, hand + ' grip + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait + DISPATCH_BREAK + 'Exit: ' + hand + ' trigger + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait, true), 'Exit: ' + hand + ' trigger + slide ' + hand);

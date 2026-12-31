@@ -400,20 +400,20 @@ export function makeWords({ scene, hides = [] }) {
     let w = board.spot === sh.i && board.wall >= 0 ? wall(board.wall) : null;
     if (!w || !on(w, I.edge)) w = [0, 1, 2, 3].map(k => wall(k)).find((q) => on(q, 0)) ?? w ?? wall(((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4);
     const strip = w.k === 0 && sill?.shape, rail = asideM && strip?.rail;
-    // The wolf case has real glass instead of a black shell. The exit
-    // bar projects across the middle of a pan. Use the other end of the
-    // rail on a turn past it; never sweep the lettering across a hand.
+    // The exit bar projects across the middle of a pan at the wolf
+    // case and the tent. Use the other end of the rail on a turn past
+    // it; never sweep the lettering across a hand.
     let railEnd = 0;
     if (rail) {
       const side = Math.sign(asideM), turn = side * turnOf(yaw - sh.look);
-      // When leaning in, the near and fully pushed ends of the rod move
-      // through different angles. Keep the adjacent text edge at each
-      // end, switching sides at the middle of the apparent travel.
+      // Leaning in changes the angles to the two ends of the stroke.
+      // The largest angle is at rest for a push, at full travel for
+      // a slide. Anchor to the stroke, not to the moving grip.
       const lean = THREE.MathUtils.clamp(far - w.gone, 0, XR.hide.leanFrom);
       const rod = XR.way.inside, radius = XR.way.bar.thick * .62;
       const change = (x, d) => Math.atan2(x, d - lean) - Math.atan2(x, d);
-      const near = change(rod.aside + radius, rod.far - radius);
-      const deep = change(rod.aside - radius, rod.far + rod.push + radius);
+      const near = change(rod.aside + radius + (rail.slide ? rod.push : 0), rod.far - radius);
+      const deep = change(rod.aside - radius, rod.far + radius + (rail.slide ? 0 : rod.push));
       const swap = board.wing && board.spot === sh.i ? rail.back : rail.turn;
       board.wing = turn >= THREE.MathUtils.degToRad(swap) + (near + deep) / 2;
       const angle = board.wing ? side * (THREE.MathUtils.degToRad(rail.wing) + near) : 0;
@@ -461,8 +461,8 @@ export function makeWords({ scene, hides = [] }) {
         }
         return lo;
       };
-      // On the keeper rail, fit the lettering before lowering it. A
-      // glance past the spring rod shouldn't jump to the smallest type.
+      // Fit rail lettering before lowering it. A glance past the
+      // grip shouldn't jump to the smallest type.
       if (rail && sill.eyes && !fits(high)) high = fitHeight();
       // The coats have no solid lower panel. Keep the words down by
       // the hem, letting them rise only as far as needed for both eyes.

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { XR } from './numbers.js';
 import { addCoverPlate, coverGrip, pushGrip, treeGuide } from './cover-hardware.js';
 import { keeperRadius } from '../game/keeper-door.js';
+import { bandedSlide } from '../game/sliding-handles.js';
 import ROOMS from '../../data/rooms.json';
 
 // Hiding by hand (the lead's mail 249 of Dec 14, the rough pass of Phase 5).
@@ -58,7 +59,7 @@ const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x322f28, BLO
 const brassPull = code => code === 'H11' || code === 'H16' || code === 'H23';
 // The Staff locker has a steel pull, but the same grip and travel cues.
 const hingedBar = code => code === 'H6' || brassPull(code);
-const bandedGrip = code => code === 'H5' || hingedBar(code);
+const bandedGrip = code => bandedSlide(code) || hingedBar(code);
 
 // (R354, room builder B with rooms-b-41; asked as R302) Where a room's record says what a hand takes at a spot, the edge stands
 // there and not at the stand-in place: a line `{ "code": "H22", "grip": [x, up, z] }` in the room's `own_things`
@@ -368,7 +369,7 @@ export function makeWay({ scene, game, lookOut }) {
     }
     // The floor marker can be in focus a full stride before the bar.
     // Leave the directions up until the guard or the actual glove arrives.
-    if (!inside && bandedGrip(h.code) && gb.state?.focus?.o === h && !(c && (near || c.held || c.spent))) {
+    if (!inside && bandedGrip(h.code) && gb.state?.focus?.o === h && gb.state.focus.open && !(c && (near || c.held || c.spent))) {
       const [x, , z] = c ? at(c) : edgeOf(h, mode).rest;
       if (Math.hypot(gb.state.x - x, gb.state.z - z) > W.pullPrompt) return 'approach';
     }
@@ -380,7 +381,7 @@ export function makeWay({ scene, game, lookOut }) {
     const { way, out2 } = c ?? edgeOf(h, mode);
     const side = way[2] * out2[0] - way[0] * out2[1];
     const slide = (inside ? -side : side) > 0 ? 'left' : 'right';
-    if (c?.code === 'H5' && c.open && c.held && !c.spent) return { slide, slideLeft: c.need - c.d };
+    if (c?.open && bandedSlide(c.code) && c.held && !c.spent) return { slide, slideLeft: c.need - c.d };
     return slide;
   }
 

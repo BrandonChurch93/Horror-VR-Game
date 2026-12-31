@@ -443,14 +443,14 @@ export const XR = {
                        // the side away from the hand that uses, as the stand-in's does); further off, it reaches from the place
                        // toward the line, over the opening
     grip: 0.14,        // m, in space: the hand this near the edge when it closes takes it
-    pullPrompt: .65, // m across the floor to a brass pull, booth slide or Staff locker handle. Tracked contact wins sooner.
+    pullPrompt: .65, // m across the floor to a banded grip. Tracked contact wins sooner.
     pull: 0.2,         // m: how far the edge is pulled toward the body (shut) or drawn to the side (soft) for the game's one `use`
     hold: 0.3,         // m, in space: a hand further than this from the edge's way has let go
     back: 0.4,         // s: an edge let go before the end falls shut again in this time
     seen: 4,           // m on the map: walking, the edge of the nearest spot within this is drawn (one spot at a time)
     leaf: { tall: 0.5, thick: 0.02 },      // m: the plain leaf or cloth
     bar: { long: 0.24, thick: 0.035 },     // m: the bar a hand takes
-    slide: {           // Booth and door pulls: register the palm around the upright ribs, then mirror for the other hand.
+    slide: {           // Slides and door pulls: register the palm around the upright ribs, then mirror for the other hand.
       curl: [.58, .638, 1],
       offset: [-.0317, 0, .0235],
       pitch: 9,
@@ -548,7 +548,7 @@ export const XR = {
         // to look up at it without losing the line on either side wall.
         H1: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
         H4: { offset: 0.025, turn: [26, 54], peekSlope: 0.86 },
-        H12: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
+        H12: { offset: 0.135, turn: [27, 47], peekSlope: 0.73 },
         H13: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H14: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
         H16: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
@@ -587,7 +587,10 @@ export const XR = {
       H1: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
       // Looking up the aisle at an angle can clip the far end. Let the
       // line fit the lens without sliding its near end across the grip.
-      H12: { gap: 0.01, aspect: 12, height: 0.069, least: 0.032, inside: 0.965, holdEnd: true },
+      // The tent grip goes sideways, toward the canvas, not away
+      // from the eye. Leave room all the way out to the end stop.
+      H12: { gap: 0.01, aspect: 10, height: 0.06, least: 0.0225, inside: 0.965, belowGrip: 0.515,
+        rail: { far: 0.665, turn: 31, back: 29, wing: 73, slide: true } },
       H13: { gap: 0.045, aspect: 12, height: 0.069, least: 0.04, inside: 0.965, holdEnd: true },
       H14: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
       // The keeper's spring rod stands in front of the glass. Set
