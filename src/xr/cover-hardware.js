@@ -69,6 +69,44 @@ export function coverGrip() {
   return g.setAttribute('color', colors);
 }
 
+// An inside push bar has to read with the light out. Keep the turned
+// profile and shade it once around the shaft, from either side of the
+// museum. The collars and ribs are part of the same depth-tested draw.
+export function pushGrip() {
+  const geometry = coverGrip();
+  const material = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const { position: p, color } = geometry.attributes;
+  const brass = new THREE.Color(0xd4a462), lip = new THREE.Color(0xffdf9f), groove = new THREE.Color(0x5a3922);
+  const reach = new THREE.Color(0xffb334), hold = new THREE.Color(0xa1f8ff), done = new THREE.Color(0x69ed94);
+  const bands = [];
+  for (let i = 0; i < p.count; i++) {
+    const h = Math.abs(p.getY(i)), x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z) || 1;
+    const glint = ((0.383 * x + 0.924 * z) / r) ** 20;
+    const shade = 0.11 + 0.25 * Math.abs(z) / r + 0.68 * glint + 0.38 * (x / r) ** 12;
+    const collar = h > 0.4 && h < 0.49, rim = h > 0.323 && h < 0.35;
+    const rib = h < 0.323 && r > 0.5;
+    const metal = collar || rim ? lip : rib || h > 0.49 ? brass : groove;
+    color.setXYZ(i, metal.r * shade, metal.g * shade, metal.b * shade);
+    // Count inwards from both ends so the glove can't hide the first
+    // movement. Zero is the outer collar; the narrow lip confirms contact.
+    if (collar || rim || rib) bands.push({ i, metal, shade, rank: collar ? 0 : rim ? 1 : 2 + Math.floor((0.324 - h) / 0.054) });
+  }
+  let last = -1, previous = null;
+  function show(c, near) {
+    const ink = c.spent ? done : c.held ? hold : near ? reach : null;
+    const count = c.spent ? 8 : c.held ? 2 + Math.floor(6 * c.d / c.need + 1e-8) : near ? 1 : 0;
+    if (last === count && previous === ink) return;
+    last = count; previous = ink;
+    for (const { i, metal, shade, rank } of bands) {
+      const lit = rank < count, paint = lit ? ink : metal;
+      const k = lit ? 0.6 + 0.38 * shade : shade;
+      color.setXYZ(i, paint.r * k, paint.g * k, paint.b * k);
+    }
+    color.needsUpdate = true;
+  }
+  return { geometry, material, show };
+}
+
 // The legend turns with the actual hinge. The player can approach a
 // closed spot before it's near enough for the text prompt. Don't invite
 // a pull there; the cross also distinguishes it without relying on red.

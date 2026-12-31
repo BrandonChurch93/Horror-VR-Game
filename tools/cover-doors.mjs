@@ -21,6 +21,19 @@ room.add(group);
 const hideOpen = new Uint8Array(hides.length).fill(1);
 const way = makeWay({ scene: room, game: { body: { hides }, things: { coverDoors }, session: { night: { hideOpen } } },
   lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
+const live = way.group.getObjectByName('way edge'), outside = live.geometry, finish = live.material;
+// Read the actual lathe colours, not a second copy of the grip state.
+// Two rows bound each collar, lip and raised rib on either end.
+function pushBands() {
+  const { position, color } = live.geometry.attributes;
+  const blue = new Set(), green = new Set();
+  for (let i = 0; i < color.count; i++) {
+    const y = position.getY(i), r = color.getX(i), g = color.getY(i), b = color.getZ(i);
+    if (b > r && b > g) blue.add(y);
+    if (g > r && g > b) green.add(y);
+  }
+  return [blue.size / 4, green.size / 4];
+}
 const point = new Vector3();
 for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], ['H6', 52], ['H7', 0], ['H8', 190], ['H10', 256], ['H11', 4], ['H12', 4], ['H13', 0], ['H14', 286], ['H16', 16], ['H17', 58], ['H18', 114], ['H19', 0], ['H20', 70], ['H21', 0], ['H22', 977], ['H23', 38]]) {
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
@@ -495,6 +508,43 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
+    const push = inside && (code === 'H11' || code === 'H23');
+    if (push) {
+      const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
+      const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];
+      move(miss, true, true);
+      draw();
+      assert(!way.holds() && !way.state().near);
+      assert(live.visible && live.material.depthTest && live.material.depthWrite && !live.material.transparent);
+      assert.deepEqual(live.geometry.attributes.position.array, outside.attributes.position.array);
+      const color = live.geometry.attributes.color, idle = color.array.slice();
+      move(e.rest, true); // Already closed before reaching the handle.
+      draw();
+      assert(!way.holds() && way.state().near);
+      const amber = color.array.slice();
+      assert.notDeepEqual(amber, idle);
+      assert.deepEqual(pushBands(), [0, 0]);
+      move(e.rest, false);
+      move(e.rest, true, true);
+      draw();
+      assert.deepEqual(pushBands(), [2, 0]);
+      const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
+      assert.equal(move(half, true), false);
+      draw();
+      assert.deepEqual(pushBands(), [5, 0]);
+      const version = color.version;
+      draw();
+      assert.equal(color.version, version, 'holding still must not advance or repaint the ribs');
+      move(half, false);
+      draw();
+      assert(!way.holds() && !way.state().cur.d);
+      assert.deepEqual(color.array, amber);
+      coverDoors.delete(h.i);
+      draw();
+      assert(!live.visible && way.state().inner);
+      assert.equal(way.group.getObjectByName('way edge inside').geometry, outside);
+      coverDoors.set(h.i, door);
+    }
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
@@ -515,6 +565,11 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       door.show(b, 1, false, light);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
       const state = way.state();
+      if (push) assert.deepEqual(pushBands(), fraction === 1 ? [0, 8] : [2 + fraction * 6, 0]);
+      else {
+        assert.equal(live.material, finish, code + ': wrong material after changing grips');
+        assert.equal(live.geometry, outside);
+      }
       if ((crate || shrine) && !inside) assert.equal(door.state().outside, light === 'right' ? 1 : -1);
       if (court) assert.equal(inside ? door.state().inside : door.state().outside, (light === 'right') === inside ? 1 : -1);
       assert.deepEqual(state.bar, state.drawn.handle);

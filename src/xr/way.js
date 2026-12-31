@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
-import { addCoverPlate, coverGrip, treeGuide } from './cover-hardware.js';
+import { addCoverPlate, coverGrip, pushGrip, treeGuide } from './cover-hardware.js';
 import { keeperRadius } from '../game/keeper-door.js';
 import ROOMS from '../../data/rooms.json';
 
@@ -100,8 +100,9 @@ export function makeWay({ scene, game, lookOut }) {
   const ELL = { 1: ell(1), '-1': ell(-1) };
   const panel = new THREE.Mesh(box, lit(CLOTH, 0.12)); panel.name = 'way panel';
   const mark = addCoverPlate(panel);
-  const bar = new THREE.Mesh(coverGrip(), lit(GREY, 0.3)); bar.name = 'way edge';
-  bar.material.vertexColors = true;
+  const grip = coverGrip(), finish = lit(GREY, 0.3), push = pushGrip();
+  finish.vertexColors = true;
+  const bar = new THREE.Mesh(grip, finish); bar.name = 'way edge';
   const tree = game.things?.tree;
   const guide = tree && treeGuide(group, gb.hides[tree.i]);
   // the edge inside a spot: over the spot's dark shell (hide.js draws that over everything at 997), under the black of a cut (999)
@@ -269,10 +270,15 @@ export function makeWay({ scene, game, lookOut }) {
     const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
     const door = game.things?.coverDoors?.get(c.i);
+    const insideBrass = door && c.mode === 'out' && brassPull(c.code);
+    bar.geometry = insideBrass ? push.geometry : grip;
+    bar.material = insideBrass ? push.material : finish;
+    if (insideBrass) push.show(c, c === cur && near);
+    else tint(finish, color, glow);
     if (door || (guide && c.i === tree.i)) {
       // Both grips have real fittings. The glove and the tablet occlude
       // them by depth, not by the draw order of the fallback shell.
-      bar.visible = true; tint(bar.material, color, glow);
+      bar.visible = true;
       bar.position.fromArray(p); bar.rotation.set(0, 0, 0);
       const length = c.mode === 'out' ? door?.insideBar ?? W.bar.long : W.bar.long;
       bar.scale.set(W.bar.thick, length, W.bar.thick);
@@ -296,7 +302,7 @@ export function makeWay({ scene, game, lookOut }) {
       if (c.kind === 'take') inner.rotation.set(0, Math.atan2(-c.left2[1], c.left2[0]), -Math.PI / 2);
       return;
     }
-    bar.visible = true; tint(bar.material, color, glow);
+    bar.visible = true;
     bar.position.set(p[0], p[1], p[2]); bar.rotation.set(0, 0, 0);
     const across = Math.atan2(-c.left2[1], c.left2[0]);                       // the turn that lays a box's x along the player's left
     // only taken: the bar lies across, as the rim or hem of what is taken does; on the room's own upright pull (R427, edgeOf)
