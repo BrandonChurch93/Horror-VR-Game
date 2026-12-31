@@ -332,7 +332,7 @@ assert.deepEqual(pauseTablet(hiddenFeed, inside), { objective: 'Stay hidden',
 // A clear Lamplighter sting in the room light replaces the turn, not
 // the repairs. Pausing offers the keyboard equivalent of the stick click.
 {
-  const lit = makeTabletWarning();
+  const lit = makeTabletWarning(null, null, undefined, b => b.escapeLine);
   const mix = [music('statue', 'lamp'), pulse];
   lit.hear([...mix, sting('lamp')], '', true);
   for (const key of ['X', 'A', 'Tab']) {
@@ -341,6 +341,14 @@ assert.deepEqual(pauseTablet(hiddenFeed, inside), { objective: 'Stay hidden',
     assert(!feed.guide && feed.fixed === 2 && strip.lines.includes('Tap (Restrooms)'));
     assert.deepEqual(pauseTablet(feed, guard, lit), { objective: 'The Lamplighter found you',
       action: key === 'Tab' ? 'Hold Shift to run' : 'Run: click tilted left stick', desktop: 'Hold Shift to run' });
+    for (const line of ['Restrooms behind you', 'Middle stall on your right', 'Middle stall ahead']) {
+      const runner = { ...guard, pace: 'run', escapeLine: line };
+      const panel = lit.panel(runner, key, way);
+      assert.equal(panel.warning, line);
+      const runningFeed = check(key, 9, way, panel.warning, null, panel.escape);
+      assert.deepEqual(pauseTablet(runningFeed, runner, lit),
+        { objective: 'The Lamplighter found you', action: line, desktop: line });
+    }
     lit.hear(mix, '', true);
   }
   lit.hear([pulse], '');

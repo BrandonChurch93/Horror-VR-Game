@@ -268,6 +268,42 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   // Lamplighter sounds a new chase. Music alone can't start it.
   const court = [music('statue', 'lamp'), { ...live, hiding: false }];
   const bronze = { what: 'sting', who: 'statue' };
+  {
+    const open = floor.hides.map(h => h.code === 'H23');
+    const alarm = makeTabletWarning(null, null, () => controls, b => directions.stallEscape(b, open));
+    alarm.hear([...court, lamp], '', true);
+    // One eastbound sprint. Looking back is not the same as turning
+    // around and running back. These are body poses, not the last route.
+    const run = (x, degrees, z = 37.5) => ({ ...step, x, px: x - .06, z, pz: z, yaw: degrees * Math.PI / 180 });
+    const lobby = run(29.38, 90);
+    const action = (b, key = 'X') => alarm.onFoot(b, () => key)?.text.split(DISPATCH_BREAK)[1];
+    for (const [b, line] of [
+      [run(22, 270), 'Restrooms ahead'], [run(26.58, 90), 'Restrooms behind you'],
+      [lobby, 'Restrooms behind you'], [run(31.72, 0), 'Restrooms on your right'],
+      [run(32.98, 180), 'Restrooms on your left'], [run(34.31, 120), 'Middle stall on your left'],
+      [run(34.31, 270), 'Middle stall on your right'], [run(36.51, 169.5), 'Middle stall ahead'],
+      [{ ...run(36.49, 180, 37.72), px: 36.5, pz: 37.66 }, 'Middle stall ahead'],
+    ]) {
+      assert.equal(action(b), line);
+      assert.equal(alarm.panel({ ...b, tablet: true }, 'A').warning, line);
+      const hint = alarm.onFoot(b, () => 'X');
+      assert.equal(pausedWarning({ hunterCue: true, said: hint.text }, hint).desktop, line);
+    }
+    for (const b of [run(19, 90), run(29, 90, 36), run(37.6, 180),
+        { ...lobby, px: 29.44 }, { ...lobby, px: lobby.x }, { ...lobby, pz: 37.3 }])
+      assert.equal(action(b), 'Run around a corner');
+    for (const [key, torch] of [['X', 'Right trigger'], ['A', 'Left trigger'], ['Tab', 'F']]) {
+      assert.equal(action({ ...lobby, torch: true }, key), torch + ': beam off');
+      assert.equal(action({ ...run(36.5, 180, 37.95), focus: { kind: 'hide', open: true },
+        prompt: 'Pull to hide (Middle stall)' }, key), undefined);
+    }
+    assert(!clearForNotice(lobby, lobby.yaw, [{ awake: true, x: 25, z: 37.5 }], alarm.onFoot(lobby, () => 'X')));
+    open.fill(false);
+    assert.equal(action(lobby), 'Run around a corner');
+    assert.equal(action(run(34.31, 120)), 'Run around a corner');
+    alarm.hear([], '');
+    assert.equal(action(lobby), undefined);
+  }
   for (const [sounds, lit] of [[court, true], [[...court, lamp], false],
     [[...court, lamp, bronze], true], [[music('lamp'), pulse, lamp], true],
     [[music('statue'), live, lamp], true]]) {

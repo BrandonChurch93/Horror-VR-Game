@@ -139,6 +139,21 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       'Reset countdown stays with its unit at ' + seconds + ' s', printed.join(' / '));
   }
 }
+// Turning the head during a sprint changes the direction, not the
+// heading. Leave both intact on the same two rows without a third line.
+{
+  const { w } = make(), board = w.boards.small;
+  const heading = 'The Lamplighter found you';
+  for (const goal of ['Restrooms', 'Middle stall']) for (const side of ['behind you', 'on your left', 'on your right', 'ahead']) {
+    const action = goal + ' ' + side;
+    const lines = [{ text: heading, size: .23, gap: .28, balance: true },
+      { text: action, size: .24, bold: true, ink: '#ffce80', balance: true }];
+    printed.length = 0;
+    w.frame({ screen: null, prompt: { lines }, head: [0, 1.62, 0], yaw: 0 });
+    say(board.fits && printed.length === 2 && printed[0] === heading && printed[1] === action,
+      'Sprint with ' + action, printed.join(' / '));
+  }
+}
 // The old wrap stranded "6 AM" below the rest of the clock. Compare the
 // painted rows, not just the logical heading, with and without room for it.
 {

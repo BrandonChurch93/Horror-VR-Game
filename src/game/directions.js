@@ -390,6 +390,28 @@ export function makeDirections(nav, sim, body) {
     const point = h && approach(b.x, b.z, h);
     return point && compass(b, point[0], point[1]);
   };
+  // These three doorways line up. Use the guard's last actual stride,
+  // not the direction of the headset: you can watch the chase behind
+  // you all the way across the Lobby. Never point a westbound guard back.
+  const office = nav.doors.find(d => d.code === 'D20');
+  const rest = nav.doors.find(d => d.code === 'D22');
+  const stall = entrances.find(h => h.code === 'H23');
+  directions.stallEscape = (b, open) => {
+    if (!office || !rest || !stall || !open?.[stall.i] || b.phase !== 'free' || b.pace !== 'run') return null;
+    const dx = b.x - b.px, dz = b.z - b.pz;
+    const atTurn = Math.abs(b.x - stall.x) < .5;
+    if (b.x < office.x || b.x > stall.x + .5 || Math.abs(b.z - rest.y) > rest.w / 2 ||
+        !(dx > Math.abs(dz) || (atTurn && dz > Math.abs(dx) && b.z < stall.z))) return null;
+    const inside = b.x >= rest.x;
+    // Aim through the last doorway until we cross it. Inside, name the
+    // actual door, not the patch of floor that disappears underfoot.
+    const x = inside ? stall.x : rest.x + .6, z = inside ? stall.z : rest.y;
+    if (!body.walkable(b.x, b.z, x, z)) return null;
+    const { bearing } = compass(b, inside ? stall.wx : x, inside ? stall.wz : z);
+    const side = Math.abs(bearing) <= Math.PI / 6 ? 'ahead' : Math.abs(bearing) >= 3 * Math.PI / 4
+      ? 'behind you' : bearing < 0 ? 'on your left' : 'on your right';
+    return (inside ? stall.name : 'Restrooms') + ' ' + side;
+  };
   return directions;
 }
 
@@ -626,7 +648,7 @@ function carpetLeg(arch, b) {
 // The tablet echoes the guard's audio, not the camera's room or the
 // location of a hunter. A chase sting can precede the music. Remember
 // who made it only while the heartbeat agrees and the mix stays clear.
-export function makeTabletWarning(escapeLeg, toCover, controls = () => null) {
+export function makeTabletWarning(escapeLeg, toCover, controls = () => null, escapeHint) {
   let hunted = false, pursuit = null, cue = null, wait = '', heldRoom = null, fleeing = false;
   function hear(sounds, coverCue, roomHunt = false) {
     const mix = warningMix(sounds, pursuit === 'statue', roomHunt);
@@ -661,7 +683,8 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null) {
       : controls()?.stickCrouch ? 'Stand: click right stick' : 'Stand up to run';
     // A click during the push can latch the sprint before the feet move.
     if (b.pace !== 'run' && !controls()?.sprintHeld) return sprint(key);
-    return b.torch ? FLASHLIGHT[key] + ': beam off' : 'Run around a corner';
+    if (b.torch) return FLASHLIGHT[key] + ': beam off';
+    return escapeHint?.(b) ?? 'Run around a corner';
   }
   function onFoot(b, key) {
     if (!fleeing || b.phase !== 'free' || b.tablet || b.holding >= 0 || b.loadMoving) return null;

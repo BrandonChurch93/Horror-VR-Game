@@ -134,7 +134,8 @@ export async function makeGame(o) {
     };
     listen = makeFirstWarning(session.night.hideOpen[tree] ? map.doors.find(d => d.code === 'D16') : null, trolley, riser, backToBox, tabletKey);
     warning = null;
-    tabletWarning = makeTabletWarning(listen.escape, directions.toCover, () => filler);
+    tabletWarning = makeTabletWarning(listen.escape, directions.toCover, () => filler,
+      b => directions.stallEscape(b, session.night.hideOpen));
     const lamp = session.night.C.find(c => c.id === 'lamp');
     session.onStep((s, t, ses) => {
       const inDock = route.room === 'dock';
