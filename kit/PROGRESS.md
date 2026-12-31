@@ -1,4 +1,4 @@
-# Horror VR Game · Status 673 · Dec 30, 2026 MT
+# Horror VR Game · Status 674 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -13,11 +13,16 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: in `bf0571f`, either free glove closes around the [Restrooms tap](../FLOWS.md#from-the-sentry-box-to-dawn) only when the game accepts the grip. The index finger stays curled when the water stops and the dial turns green, even after the prompt disappears. It opens when you let go. Pictures 2229–2232 are attached in the build chat.
+- MEASURED: two scripted Quest 3 runs on a managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down) matched all 811 directions with the flashlight on the right and all 814 with it on the left. Both showed a closed glove at step 36136 (5:01 AM, OFF, water stopped, no focus) and an open glove on release at step 36137. Both hid in the middle stall at 5:04, won at 6 AM with the Staff phone, Armour hall keypad and tap fixed, then started Night 2 in Security.
+- MEASURED: the [tap test](../tools/tap-feedback.mjs) passed missed grips, tracking loss, regrip, shutoff and release. Button repairs, the repair guide, cover prompts, 16 light switches and 96,828 direction pairs passed. The local package matches the game commit.
+- MEASURED: the private preview showed Camera 9 on a 375 px desktop view and Quest Browser permission advice in a separate tab without headset hardware. The combined host check did not pass: it reported a blocked cross-origin request for the Antiquities lighting pack. A local replay of that request with one simulated network failure recovered the original 988,908 bytes for both readers on one retry. UNKNOWN: whether that specific hosted request recovered.
+
+### Earlier playable checks
+
 - MEASURED: in the private game (`e045493`), the [Restrooms tap](../FLOWS.md#from-the-sentry-box-to-dawn) has a striped amber grip, a fixed silver spout and a moving dial above the glove. The dial changes from TURN to HOLD when the wrist has turned far enough. Water runs until all eight bars fill and OFF turns green. The local work light then fades without turning on the room lights. Pictures 2225–2228 are attached in the build chat.
 - MEASURED: on a managed Tesla T4, scripted Quest 3 runs with the flashlight on the right and left matched 811 and 814 directions respectively (Night 1, seed 1912, smooth sticks, muted, tablet down). Both reached the sink at 4:59 AM with the flashlight off. At seven bars the dial showed TURN, then HOLD with 0.3 s displayed and water still running. At 5:01 the water stopped and the Staff phone, Armour hall keypad and tap counted as 3 of 3. Both runs reached the middle stall at 5:04, won at 6 AM and started Night 2 in Security.
 - MEASURED: [tap checks](../tools/tap-feedback.mjs) passed for desktop E, early release and regrip, needle movement, water and light fade. The repair guide, switches, cover prompts and directions passed. The private desktop, restricted Quest-style frame and its separate tab served the same game script as the local package. Desktop clock-in, Camera 9 at 375 px, pause and resume passed. Without headset hardware the separate tab showed the Quest Browser permissions advice, not a VR session.
-
-### Earlier playable checks
 
 - MEASURED: the private game (`5823a46`) now has a labelled ivory ON/OFF rocker below a separate indicator. Green means ready, warm white means lit, amber means wait and dark red means no power. A tripped breaker darkens the indicator without changing the rocker position. The [switch checks](../tools/light-switches.mjs) passed for 16 mounts, including the three linked Service corridor switches, pause, cooldown, power loss and reset. Pictures 2221–2224 are attached in the build chat.
 - MEASURED: in the [Great Hall escape](../FLOWS.md#from-the-staff-locker-to-the-motion-sensor) on a managed Tesla T4 (scripted Quest 3 emulation, Night 1 seed 1912, smooth sticks, muted, tablet down), both flashlight layouts named the free hand and its trigger at 4:48 AM. At 4:49 the Hall lights held the Statue after the flashlight went off. The exit changed from “Left: Lobby” to “Ahead: Lobby” beside the trigger control, then to “Bear left: Restrooms” at 4:50.
@@ -561,7 +566,7 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: curl the free glove’s pointing index finger around the tap when the player grips it (pictures 2226–2228). In `src/xr/hands.js` that finger follows only the trigger. Use the actual J12 grip for the pose on either hand, keeping it closed through shutoff until release even when focus clears. Keep the tracked wrist, reach, grip input, button presses and other objects unchanged. Reset props between controller runs as in `out/work/night673/probe.mjs`.
+Next: close the glove on hiding-place handles for either hand. MEASURED: both runs still showed a pointing finger (`[0,1]`) during accepted pulls at the Staff locker H6, sentry box H11 and middle stall H23, and pushes out of H6 and H11. Use the shared `way.holds()` in [way.js](../src/xr/way.js), not every squeeze. Keep the tracked wrist, reach, gesture distances, trigger and button presses unchanged. Check the Antiquities pack on the next private upload.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
