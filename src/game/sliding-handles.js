@@ -27,7 +27,10 @@ function runner(root, h, inside, width, offset, halfHeight = .104, inset = .45) 
     car.barrel(brass, 0, dy, 0.016, 0.017, 0.043);
     car.box(yellow, 0.023, dy, 0.033, 0.071, 0.032, 0.032);
   }
-  car.box(iron, 0.035, 0, 0.033, 0.032, halfHeight * 2 - .002, 0.033);
+  // Leave room for the guard's knuckles between the booth's stays.
+  // The narrower return tucks behind the direction plate on the outside.
+  if (h.code === 'H5') car.box(iron, .057, 0, .041, .018, halfHeight * 2 - .002, .013);
+  else car.box(iron, .035, 0, .033, .032, halfHeight * 2 - .002, .033);
   grip.barrel(iron, 0, 0, 0, 0.018, halfHeight * 2, true);
   finish(car, label + ' slide');
   const rail = finish(rods, label + ' rails'), bar = finish(grip, label + ' grip');

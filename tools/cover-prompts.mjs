@@ -817,6 +817,47 @@ function pushOut(W, spot, full) {
   assert.equal(move(need, true), false);
   way.hide();
 }
+// A closed hand that missed the slide mustn't get the same instruction
+// as a confirmed grip. Read actual progress from either side of the vinyl.
+function boothSlide(W, hand, inside, full) {
+  way.hide();
+  const b = inside ? { phase: 'hidden', hidden: booth.i }
+    : { phase: 'free', focus: { kind: 'hide', o: booth, open: true } };
+  const { rest, way: dir, need } = way.edgeOf(booth, inside ? 'out' : 'in');
+  const move = (d, grab, closed = false) => {
+    const grip = rest.map((x, i) => x + dir[i] * d);
+    return way.step(b, { left: { grip } }, { grab, closed, at: grip });
+  };
+  const label = (heading, tablet) => coverPrompt(W, edge, booth, inside, full, heading, tablet);
+  const key = full ? W.use : W.grab;
+  const held = key + ' held: slide ' + hand + ' ';
+  const alarm = 'Repair: Motion sensor in Armour hall';
+  move(0, false);
+  const idle = label();
+  move(.5, true, true);
+  move(0, true);
+  assert(label().startsWith('Release ' + key.toLowerCase()));
+  move(0, false);
+  assert.equal(move(0, true, true), false);
+  assert.equal(label(), held + (inside ? '15' : '20') + ' cm');
+  assert.equal(move(need / 2, true), false);
+  assert.equal(label(), held + (inside ? '8' : '10') + ' cm');
+  if (inside) {
+    assert.equal(label(alarm), alarm + DISPATCH_BREAK + held + '8 cm');
+    assert.equal(label(alarm, true), held + '8 cm');
+    assert.equal(label(wait), wait + DISPATCH_BREAK + key + ' held: 8 cm left');
+    assert.equal(pauseUnderCover(booth, source, full, true).handAction, held + '8 cm');
+  }
+  move(need / 2, false);
+  assert.equal(label(), idle);
+  move(need / 2, true, true);
+  move(need - .001, true);
+  assert.equal(label(), held + '1 cm');
+  assert.equal(move(need, true), true);
+  assert(!label().includes('held'));
+  assert.equal(move(need, true), false);
+  way.hide();
+}
 underCover(WORDS.keys, null, tree, 'E');
 underCover(WORDS.keys, null, booth, 'E');
 underCover(WORDS['keys, drag'], null, van, 'E');
@@ -851,6 +892,7 @@ for (const light of ['left', 'right']) {
   underCover(W, edge, sentry, hand + ' grip + push');
   underCover(W, edge, stall, hand + ' grip + push');
   for (const spot of [locker, sentry, stall]) for (const full of [false, true]) pushOut(W, spot, full);
+  for (const inside of [false, true]) for (const full of [false, true]) boothSlide(W, hand, inside, full);
   underCover(W, edge, tent, hand + ' grip + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait + DISPATCH_BREAK + 'Exit: ' + hand + ' trigger + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait, true), 'Exit: ' + hand + ' trigger + slide ' + hand);

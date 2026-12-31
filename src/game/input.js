@@ -324,11 +324,13 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
   }
   const key = full ? W.use : W.grab;
   const wait = inside && waitingInCover(heading);
-  if (inside && action.pushLeft != null) {
+  if ((inside && action.pushLeft != null) || action.slideLeft != null) {
     // Whole centimetres keep controller jitter off the label. Don't
     // promise zero while the latch still needs the last few millimetres.
-    const cm = Math.max(1, Math.ceil(action.pushLeft * 100 - 1e-5)) + ' cm';
-    return prefix + key + ' held: ' + (wait ? cm + ' left' : 'push ' + cm);
+    const distance = action.slideLeft ?? action.pushLeft;
+    const cm = Math.max(1, Math.ceil(distance * 100 - 1e-5)) + ' cm';
+    const move = action.slide ? 'slide ' + action.slide : 'push';
+    return prefix + key + ' held: ' + (wait ? cm + ' left' : move + ' ' + cm);
   }
   if (wait && action === 'push') return prefix + 'Exit bar: ' + key.toLowerCase();
   if (inside && heading && action === 'retry')

@@ -40,7 +40,7 @@ import { loadHands } from '../world/hands.js';
 // The hands decide nothing about the night: they only say whether the hand is near enough to ask.
 
 // game: src/game/game.js (body.makers, body.hides, tablet, things); rig: the headset's floor in the world
-export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = () => false }) {
+export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = () => false, slideGrip }) {
   const mat = (color, glow = 0) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, emissive: color, emissiveIntensity: glow });
   const skin = () => mat(0x8a8478, 0.03);
   // One hand, in the pointing ray's own frame: -z the way it points, y up, x to the right. side: +1 the left hand (its palm
@@ -392,6 +392,18 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     _cn.copy(left.matrixWorld).invert().multiply(_cm).multiply(pinch)
       .decompose(g.group.position, g.group.quaternion, _cs);
   }
+  // Seat the shaft in the palm, not through the knuckles. Only move
+  // the skin; neither the tracked hand nor the stroke follows the fit.
+  const S = XR.way.slide;
+  const wrap = new THREE.Matrix4().makeRotationX(S.pitch * RAD)
+    .multiply(new THREE.Matrix4().makeTranslation(...S.offset));
+  function slideFit({ point, yaw }) {
+    const g = gloves.left;
+    g.curl(...S.curl);
+    _cm.makeRotationY(yaw).scale(_cs.set(left.scale.x, 1, 1)).setPosition(...point);
+    _cn.copy(left.matrixWorld).invert().multiply(_cm).multiply(wrap)
+      .decompose(g.group.position, g.group.quaternion, _cs);
+  }
   // A button press can advance a job but never counts as a grip. Use the
   // repair's own hold, including the free hand on the valve rim. At green
   // the job leaves focus first; keep that pose only for this job and grip.
@@ -540,6 +552,10 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     }
     cupFit(wish, presenting ? L : null, b);
     if (heldRepair?.code === 'J3' && gloves && s.hand) dialFit();
+    else if (!heldRepair && onHandle && gloves && s.hand) {
+      const pose = slideGrip?.(b, s.hand);
+      if (pose) slideFit(pose);
+    }
   }
   // (R325) The model of the flashlight in the right hand: the copy 'torch' stands upright on its tail cap and its lens looks
   // along -z, as the right hand's own frame does, so it is turned as the controller is (and as the rig is turned in the world)

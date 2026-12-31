@@ -233,6 +233,9 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     way.step(b, { left:{ grip } }, { grab:true, closed:true, at:grip });
     way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
     assert(!way.state().drawn.open && !door.state().opening && blocked(h.eye));
+    assert.equal(live.material, finish);
+    assert.equal(live.material.color.getHex(), 0xcd4435);
+    assert.equal(way.slideGrip(b, grip), null);
     way.hide();
   } else if (alcove) {
     assert(door.state().hung && blocked(h.eye), 'velvet missing before entry');
@@ -534,7 +537,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     way.hide();
     const b = inside ? { phase: 'hidden', hidden: h.i } : { phase: 'free', focus: { kind: 'hide', o: h, open: true } };
     const e = way.edgeOf(h, inside ? 'out' : 'in');
-    if (sheets || scaffold || tent || rail) {
+    if (sheets || scaffold || tent || rail || booth) {
       assert.equal(e.kind,'soft');
       assert.equal(e.need,inside ? .15 : .2);
       assert.equal(way.edgeHint(h,inside),rail && !inside ? 'right' : light === 'right' ? 'left' : 'right');
@@ -547,8 +550,8 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const push = inside && (staff || code === 'H11' || code === 'H23');
-    if (push) {
+    const banded = booth || (inside && (staff || code === 'H11' || code === 'H23'));
+    if (banded) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];
       move(miss, true, true);
@@ -580,8 +583,14 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       assert.deepEqual(color.array, amber);
       coverDoors.delete(h.i);
       draw();
-      assert(!live.visible && way.state().inner);
-      assert.equal(way.group.getObjectByName('way edge inside').geometry, outside);
+      if (inside) {
+        assert(!live.visible && way.state().inner);
+        assert.equal(way.group.getObjectByName('way edge inside').geometry, outside);
+      } else {
+        assert(live.visible && !way.state().inner);
+        assert.equal(live.geometry, outside);
+        assert.equal(live.material, finish);
+      }
       coverDoors.set(h.i, door);
     }
     move(e.rest, false);
@@ -604,7 +613,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       door.show(b, 1, false, light);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
       const state = way.state();
-      if (push) assert.deepEqual(pushBands(), fraction === 1 ? [0, 8] : [2 + fraction * 6, 0]);
+      if (banded) assert.deepEqual(pushBands(), fraction === 1 ? [0, 8] : [2 + fraction * 6, 0]);
       else {
         assert.equal(live.material, finish, code + ': wrong material after changing grips');
         assert.equal(live.geometry, outside);
@@ -619,7 +628,8 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         // which side carries the mounting screws and which way the arrow points.
         const a = state.panel.turn * Math.PI / 180;
         const arrow = Math.sin(a) * e.out2[0] + Math.cos(a) * e.out2[1] > 0 ? 'right' : 'left';
-        assert.equal(arrow, way.edgeHint(h, false), code + ': arrow contradicts the grip prompt');
+        const hint = way.edgeHint(h, false);
+        assert.equal(arrow, hint.slide ?? hint, code + ': arrow contradicts the grip prompt');
         assert(Math.cos(a) * e.way[0] - Math.sin(a) * e.way[2] > 0.999, 'plate faces against the slide');
       }
       assert.equal(door.state().opening > 0, fraction > 0);

@@ -241,6 +241,19 @@ export function makeWay({ scene, game, lookOut }) {
   }
   // does the grip that closed at this step belong to the edge (and so takes up no thing)?
   const holds = () => !!cur?.held;
+  // Hands draw before the hardware. Sample the accepted stroke, not
+  // last frame's mesh or the controller that may have missed it.
+  function slideGrip(b, hand) {
+    const c = cur;
+    if (!c?.held || !c.open || c.code !== 'H5' || !game.things?.coverDoors?.has(c.i)) return null;
+    const inside = c.mode === 'out';
+    if (inside ? b.phase !== 'hidden' || b.hidden !== c.i
+      : b.phase !== 'free' || b.focus?.kind !== 'hide' || b.focus.o.i !== c.i) return null;
+    const point = at(c);
+    if (far3(hand, point) > W.hold) return null;
+    const [x, z] = c.out2;
+    return { point, yaw: inside ? Math.atan2(-x, -z) : Math.atan2(x, z) };
+  }
 
   const tint = (m, color, glow) => { m.color.setHex(color); if (m.emissive) { m.emissive.setHex(color); m.emissiveIntensity = glow; } };
   // Once a picture. dt: seconds since the last; head: [x, z] where the head is on the map; b: the game's body
@@ -272,10 +285,10 @@ export function makeWay({ scene, game, lookOut }) {
     const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
     const door = game.things?.coverDoors?.get(c.i);
-    const insideBrass = door && c.mode === 'out' && brassPush(c.code);
-    bar.geometry = insideBrass ? push.geometry : grip;
-    bar.material = insideBrass ? push.material : finish;
-    if (insideBrass) push.show(c, c === cur && near);
+    const banded = door && ((c.mode === 'out' && brassPush(c.code)) || (c.code === 'H5' && c.open));
+    bar.geometry = banded ? push.geometry : grip;
+    bar.material = banded ? push.material : finish;
+    if (banded) push.show(c, c === cur && near);
     else tint(finish, color, glow);
     if (door || (guide && c.i === tree.i)) {
       // Both grips have real fittings. The glove and the tablet occlude
@@ -360,7 +373,9 @@ export function makeWay({ scene, game, lookOut }) {
     // edge regardless of which hand is free; the inside faces out.
     const { way, out2 } = c ?? edgeOf(h, mode);
     const side = way[2] * out2[0] - way[0] * out2[1];
-    return (inside ? -side : side) > 0 ? 'left' : 'right';
+    const slide = (inside ? -side : side) > 0 ? 'left' : 'right';
+    if (c?.code === 'H5' && c.open && c.held && !c.spent) return { slide, slideLeft: c.need - c.d };
+    return slide;
   }
 
   // for the check: the edge in play (or the one drawn), where its handle is now, and what was last done
@@ -374,5 +389,5 @@ export function makeWay({ scene, game, lookOut }) {
     covers: Object.fromEntries(gb.hides.filter((h) => h.cover != null).map((h) => [h.code, { cover: h.cover, goneWhenShut: h.coverGoneWhenShut === true }])),
     panel: panel.visible ? { at: panel.position.toArray(), turn: (panel.rotation.y * 180) / Math.PI, wide: panel.scale.x } : null,
     bar: bar.visible ? bar.position.toArray() : null, inner: inner.visible ? inner.position.toArray() : null });
-  return { claims, step, holds, frame, hide, atEdge, atHandle, edgeHint, edgeOf, kindOf, grips, absent, state, group };
+  return { claims, step, holds, slideGrip, frame, hide, atEdge, atHandle, edgeHint, edgeOf, kindOf, grips, absent, state, group };
 }

@@ -2,7 +2,10 @@
 // rendered fingers. The hand can miss a bar even with a full squeeze.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Group, Scene } from 'three';
+import { Group, Scene, Vector3, Box3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { buildSprayBooth } from '../src/game/spray-booth.js';
+import { gloves } from './lib/pintle-hands.mjs';
 import { makeBody } from '../src/game/body.js';
 import { XR } from '../src/xr/numbers.js';
 import { engine } from './lib/dock-throw-replay.mjs';
@@ -14,7 +17,7 @@ scene.add(rig, tablet.group);
 const body = makeBody({ map, nav, rules, sight: world.sight, free: readFileSync('data/free.u8') });
 const game = { body, live: rules, tablet, phase: 'night', session: { night: { jobs: [] } }, things: { group: new Group() } };
 const way = api.makeWay({ game, scene, lookOut: () => 0 });
-const hands = api.makeHands({ game, rig, holdsCover: way.holds });
+const hands = api.makeHands({ game, rig, holdsCover: way.holds, slideGrip: way.slideGrip });
 const b = body.state, turn = [0, .6, 0, .8];
 
 function picture(grip, expected, { grab = true, index = 0, rest = Number(grab), presenting = true,
@@ -77,3 +80,88 @@ for (const light of ['right', 'left']) {
   }
 }
 console.log('Cover grips:', body.hides.length, 'spots, inside and out, both hands, misses, regrips, tracking gaps, carrying and release passed.');
+
+// Mount the actual booth after testing fallback hands. Draw the fitted
+// glove BEFORE way.frame, just as the game does on a moving grip.
+const h = body.hides.find(o => o.code === 'H5');
+const workshop = await new GLTFLoader().parseAsync(Uint8Array.from(readFileSync('public/rooms/workshop.glb')).buffer, '');
+const door = buildSprayBooth(scene, workshop.scene.getObjectByName('workshop_metal').geometry, h);
+game.things.coverDoors = new Map([[h.i, door]]);
+const { left: glove } = await gloves();
+await hands.load();
+assert.equal(hands.state.gloves, 'on');
+const bar = way.group.getObjectByName('way edge'), plate = way.group.getObjectByName('way panel');
+const { mesh } = glove, { attributes } = mesh.geometry;
+function fitted(inside) {
+  scene.updateMatrixWorld(true);
+  const name = h.name + ' · ' + (inside ? 'inside' : 'outside') + ' slide';
+  const car = scene.getObjectByName(name), p = car.geometry.attributes.position;
+  // The upright is the last box. Measure it separately from the two
+  // end sockets: the box around the whole assembly encloses the grip.
+  const brace = new Box3(), sign = new Box3().setFromObject(plate);
+  const v = new Vector3(), gaps = { hand: 1, thumb: 1, index: 1, middle: 1, ring: 1, little: 1 };
+  for (let i = p.count - 24; i < p.count; i++)
+    brace.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(car.matrixWorld));
+  assert(bar.visible && car.parent.visible && plate.visible !== inside);
+  for (let i = 0; i < attributes.position.count; i++) {
+    mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
+    assert(!brace.containsPoint(v) && (inside || !sign.containsPoint(v)), 'knuckle inside a mounting');
+    v.sub(bar.position);
+    assert(Math.abs(v.y) < .08, 'glove at end socket');
+    const gap = Math.hypot(v.x, v.z) - bar.scale.x * .508;
+    const part = mesh.skeleton.bones[attributes.skinIndex.getX(i)].name.replace(/\d+$/, '');
+    gaps[part] = Math.min(gaps[part], gap);
+  }
+  for (const [part, gap] of Object.entries(gaps))
+    assert(gap >= 0 && gap < .001, part + ' clearance at slide: ' + gap);
+}
+
+for (const light of ['right', 'left']) for (const inside of [false, true]) {
+  XR.hands.light = light;
+  b.phase = inside ? 'hidden' : 'free';
+  b.hidden = inside ? h.i : -1;
+  b.focus = inside ? null : { kind: 'hide', o: h, open: true };
+  const edge = way.edgeOf(h, inside ? 'out' : 'in');
+  rig.position.set(h.x, .03, inside ? h.z : h.ez);
+  rig.rotation.y = inside ? -.4 : 2.7;
+  rig.updateMatrixWorld(true);
+  function draw(fraction, grab, closed = false, lift = .03) {
+    const pos = new Vector3(...edge.rest).addScaledVector(new Vector3(...edge.way), edge.need * fraction);
+    pos.y += lift; // The hand may grasp above the centre of the shaft.
+    const grip = pos.toArray(), local = rig.worldToLocal(pos.clone()).toArray();
+    const pulse = way.step(b, { left: { grip } }, { grab, closed, at: grip });
+    const wish = { hands: { left: { grip: local, turn } }, grab, curl: { left: { index: 0, rest: +grab } } };
+    hands.frame(wish, true, null);
+    assert(pos.distanceTo(new Vector3(...hands.state.hand)) < 1e-8);
+    assert.deepEqual(hands.shapes.left.position.toArray(), local);
+    assert.deepEqual(hands.shapes.left.quaternion.toArray(), turn);
+    door.show(b, 1, false, light);
+    way.frame({ presenting: true, dt: 1, head: [b.x, b.z], b });
+    if (way.holds()) {
+      assert.deepEqual([...hands.curls().left, glove.state.thumb], XR.way.slide.curl);
+      fitted(inside);
+    } else {
+      assert.equal(glove.group.position.length(), 0);
+      assert.equal(glove.group.quaternion.w, 1);
+    }
+    return pulse;
+  }
+  draw(0, true, true, .16);
+  draw(0, true);
+  assert(!way.holds());
+  draw(0, false);
+  assert(!draw(0, true, true) && way.holds());
+  assert(!draw(.5, true) && way.holds());
+  draw(.5, false);
+  assert(!way.holds() && !door.state().opening);
+  draw(0, true, true);
+  draw(.5, true, false, .31);
+  assert(!way.holds());
+  draw(0, false);
+  draw(0, true, true);
+  assert(draw(1, true));
+  assert(!draw(1, true));
+  draw(1, false);
+  way.hide();
+}
+console.log('Spray booth: both gloves on both slides, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
