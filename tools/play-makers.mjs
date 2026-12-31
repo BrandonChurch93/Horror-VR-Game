@@ -98,8 +98,9 @@ export async function run(ctx, opt = {}) {
         const r = (res[n.code] = { seed, wait: m, stoodAt: A ? [A.x, A.z] : null, from: A?.from ?? null, how: 'E' });
         if (!A) { r.noPlace = true; continue; }
         r.put = await P.put(A.x, A.z, mx, mz);
-        r.sawPrompt = await P.screenIs((name) => { const q = window.__game.screen().prompt; return /set it going/.test(q) && q.includes(name); }, n.name, 8 * m);
-        r.prompt = (await P.screen()).prompt; r.promptNamesIt = r.prompt.includes(n.name);
+        const label = n.code === 'N27' ? 'ring ticket bell' : `set it going (${n.name})`;
+        r.sawPrompt = await P.screenIs(text => window.__game.screen().prompt === text, 'E: ' + label, 8 * m);
+        r.prompt = (await P.screen()).prompt; r.promptNamesIt = r.prompt.includes(label);
         await P.tap('KeyE');
         const st = await P.until((e, c) => [].concat(e.sounds['lure starts'] ?? []).some((k) => k.thing === c), n.code, 12 * m, s0);
         r.starts = st ? list(st.sounds['lure starts']).find((k) => k.thing === n.code) : null;

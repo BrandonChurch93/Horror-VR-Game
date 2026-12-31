@@ -149,7 +149,7 @@ function headsetWords(uses, light, tablet, board) {
       `${tabletControl}. Lift to read. Still lit when low`, `${board}: settings here or next camera. ${pause}: pause`],
     tune: 'Tuning',
     edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
-    approach: { J3: { ...approach('Reset'), ...approach('the dial', 'Dial') }, J6: approach('the keypad'),
+    approach: { J2: approach('the handset'), J3: { ...approach('Reset'), ...approach('the dial', 'Dial') }, J6: approach('the keypad'),
       J12: { ...approach('the tap'), stepLeft: 'Step left to the tap', stepRight: 'Step right to the tap' } },
     byHand: { J1: `Lift the lever with your ${uses.toLowerCase()} hand`, J7: [null, 'Turn the key until the light is green'],
       J9: [null, 'Take the plug and pull it straight out'],

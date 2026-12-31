@@ -142,7 +142,8 @@ export async function run(ctx, opt = {}) {
         const A = standAt(n.x, n.y, H.bump + 0.1, H.use - 0.2, true); o.stoodAt = A ? [A.x, A.z] : null; if (!A) return { ...o, note: 'no place to stand by it' };
         const s0 = await P.stepNow(); await P.put(A.x, A.z, n.x, n.y); o.putAtStep = s0 - woke.step;
         if (!quiet) {
-          o.stepsToThePrompt = (await stepUntil(P, (e, name) => { const q = window.__game.screen().prompt; return /set it going/.test(q) && q.includes(name); }, n.name, 8 * m)).steps;
+          const label = n.code === 'N27' ? 'ring ticket bell' : `set it going (${n.name})`;
+          o.stepsToThePrompt = (await stepUntil(P, (e, text) => window.__game.screen().prompt === text, 'E: ' + label, 8 * m)).steps;
           o.prompt = (await P.screen()).prompt; await P.tap('KeyE');
           noise = (await stepUntil(P, (e, c) => [].concat(e.sounds['lure starts'] ?? []).some((k) => k.thing === c), n.code, 12 * m)).entry;
           o.sound = noise ? list(noise.sounds['lure starts']).find((k) => k.thing === n.code) : null;

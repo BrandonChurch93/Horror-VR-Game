@@ -21,7 +21,7 @@ const grid = loadWorld('data', { losTable: false, keep: 1500 }), { nav, sight } 
 const map = json('data/map.json'), rules = json('config/rules.json'), free = read('data/free.u8');
 const bell = nav.noise.find(v => v.code === 'N27'), doors = ['D1', 'D6', 'D11'];
 const near = (x, y) => assert(Math.abs(x-y) < 1e-7, x + ' vs ' + y);
-const label = WORDS.headset.use + ': set it going (' + bell.name + ')';
+const label = WORDS.headset.use + ': ring ticket bell';
 const offsets = [-0.5, -0.1, 0.1, 0.5];
 function point(code, o) {
   const d = map.doors.find(v => v.code === code);

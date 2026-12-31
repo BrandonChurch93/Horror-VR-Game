@@ -141,7 +141,7 @@ export const XR = {
     trip: 0.15,        // s: how long the drawn piece takes to fall back the whole way when the fault breaks
     seen: 8,           // m on the map: a piece is drawn only while the head is this near it. A piece is 2 to 8 shapes, and each shape
                        // is two draw calls in a two-eye picture; the budget of the setting `quest` is 200 (config/showcase.json, tiers.quest.budget.calls)
-    pressPrompt: .7,   // m on the floor to Reset or the farthest keypad key. A tracked fingertip can still press sooner.
+    pressPrompt: .7,   // m on the floor to Reset, the dial, handset or farthest key. Tracked contact wins sooner.
     tapPrompt: .88,    // m on the floor to the tap. The counter stops the guard about .83 m from the spindle.
     press: 0.05,       // m: a button: the tip of the left hand's first finger this near the button's middle line is on it
     in: 0.006,         // m: a button counts as pressed once the tip is this far past its face at rest
@@ -437,7 +437,7 @@ export const XR = {
                        // the side away from the hand that uses, as the stand-in's does); further off, it reaches from the place
                        // toward the line, over the opening
     grip: 0.14,        // m, in space: the hand this near the edge when it closes takes it
-    pullPrompt: .65, // m across the floor to a brass pull or the booth slide, not the floor marker. A tracked hand can still take it sooner.
+    pullPrompt: .65, // m across the floor to a brass pull, booth slide or Staff locker handle. Tracked contact wins sooner.
     pull: 0.2,         // m: how far the edge is pulled toward the body (shut) or drawn to the side (soft) for the game's one `use`
     hold: 0.3,         // m, in space: a hand further than this from the edge's way has let go
     back: 0.4,         // s: an edge let go before the end falls shut again in this time

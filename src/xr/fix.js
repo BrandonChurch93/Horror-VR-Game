@@ -1193,7 +1193,14 @@ export function makeFix({ scene, game }) {
     // button. A hand on the knob or holding it keeps its own prompt.
     const dial = code === 'J3' && (part === 1 || part === 6);
     let dx = 0, dz = 0, far = 0, limit = F.pressPrompt;
-    if (dial || (code === 'J12' && (part === 0 || part === 1 || part === 5))) {
+    if (code === 'J2' && part === 0) {
+      // The marker comes into view from the aisle, well before the
+      // handset. Follow the mounted grip, not the wall or alert light.
+      const t = pieces.J2.parts[0];
+      if (!t.handle || (t.far != null && t.far <= F.grip)) return null;
+      dx = t.handle[0] - b.x; dz = t.handle[2] - b.z;
+      far = Math.hypot(dx, dz);
+    } else if (dial || (code === 'J12' && (part === 0 || part === 1 || part === 5))) {
       const { at } = dial ? pieces.J3.parts[1] : pieces.J12.parts[0];
       dx = at[0] - b.x; dz = at[2] - b.z;
       far = Math.hypot(dx, dz);

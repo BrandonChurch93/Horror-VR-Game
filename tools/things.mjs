@@ -378,7 +378,8 @@ try {
     }
     for (const m of things.makers.filter((q) => q.kind === 'lure')) {
       const row = { code: m.code, name: m.name, kind: m.kind, how: 'set going', ok: false };
-      const mk = await N.mark(), words = await N.stand([m.x, m.z], m.from, '^E: set it going \\(' + esc(m.name));
+      const label = m.code === 'N27' ? 'ring ticket bell' : `set it going (${m.name})`;
+      const mk = await N.mark(), words = await N.stand([m.x, m.z], m.from, '^E: ' + esc(label));
       if (words) { await tap('KeyE'); row.ok = await N.heard('lure starts', 'thing', m.code, mk, 6); } else row.note = 'no words to set it going';
       rows.push(row); console.log(JSON.stringify(row));
     }

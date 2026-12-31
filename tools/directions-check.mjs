@@ -696,6 +696,26 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert(!clearForNotice(bench, 0, [patrol, { ...patrol, z: 6 }], benchWait));
     assert(!clearForNotice(bench, 0, [patrol], null));
     assert.deepEqual(atBench([music()], bench, 133, vr), { resume: true });
+    // On the walk from the phone to the locker, the guard turns and
+    // takes one step as the wait appears. The mix hears that last step
+    // on the next tick, after the stick has already been released.
+    const aisle = { ...bench, x: 43.499, z: 1.941, yaw: -Math.PI / 2 };
+    const step = { ...aisle, pace: 'sneak', x: 43.749 };
+    const locker = makeFirstWarning();
+    assert.match(locker(warning, step, 70, vr).text, /Listener is near/);
+    assert.equal(locker([music()], step, 75, vr), null);
+    assert.equal(locker(warning, aisle, 151.75, vr).text, holding);
+    assert.equal(locker(warning, step, 152, vr).text, holding);
+    const atRest = { ...step, pace: 'still' };
+    assert.equal(locker(warning, atRest, 152.25, vr).text, holding);
+    assert.equal(locker([music()], atRest, 152.5, vr).text, holding);
+    assert.deepEqual(locker([music()], atRest, 152.75, vr), { resume: true });
+    // A sustained stride gives up the wait. A fresh hunt never waits.
+    assert.equal(locker(warning, atRest, 153, vr).text, holding);
+    assert.equal(locker(warning, step, 153.25, vr).text, holding);
+    assert.equal(locker(warning, step, 153.5, vr), null);
+    assert.equal(locker(warning, atRest, 154, vr).text, holding);
+    assert.match(locker(chase, step, 154.25, vr).text, /heard you/);
     // A one-tick break on the way back out cannot send the guard
     // through the doorway. This also covers lifting or lowering the
     // tablet inside that break; the next real warning wins immediately.
@@ -1582,6 +1602,39 @@ for (const [x, z, degrees, next] of [
     assert.equal(cue({ pace: 'walk', tablet: true }), null);
     for (const kind of ['job', 'hide', 'lure']) assert.equal(cue({ pace: 'walk', focus: { kind } }), null);
   }
+}
+
+// The path from the court clips the ticket bell at the desk. Follow
+// the turn without losing the optional ring or overriding danger.
+for (const key of ['Tab', 'X', 'A']) {
+  const n = { jobs: [{ code: 'J2', brokeAt: 50.25, fixedAt: -1 }], t: 62.75 };
+  const b = { ...body, x: 24.213, z: 32.655, yaw: -1.537, pace: 'sneak', holding: -1,
+    focus: { kind: 'lure', o: floor.makers.find(m => m.code === 'N27') },
+    prompt: (key === 'Tab' ? 'E' : key === 'X' ? 'Left trigger' : 'Right trigger') + ': ring ticket bell' };
+  const d = directions(b, n), remind = makeRouteReminder();
+  assert.equal(d.door, 'D16');
+  const cue = (p = b, hint = true) => dispatch({ ...session, night: n }, p, d, key, hint);
+  const both = { text: 'Ahead: Great Hall', route: true, keepPrompt: true };
+  for (const pace of ['walk', 'sneak', 'run']) assert.deepEqual(cue({ ...b, pace }), both);
+  assert.equal(cue(b, false), null);
+  for (const props of [{ holding: 2 }, { tablet: true }, { focus: { kind: 'lure', o: { code: 'N8' } } }])
+    assert.equal(cue({ ...b, ...props }), null);
+  const before = { ...b, x: 23.5, prompt: '', focus: null };
+  remind(before, n, directions(before, n));
+  n.t += .75;
+  assert.deepEqual(cue(b, remind(b, n, d)), both);
+  b.pace = 'still'; n.t += .25;
+  assert.deepEqual(cue(b, remind(b, n, d)), both);
+  n.t += .5;
+  assert.equal(cue(b, remind(b, n, d)), null);
+  const hear = makeFirstWarning();
+  const danger = hear([{ what: 'music', near: [{ who: 'listener' }] }], b, n.t, key !== 'Tab');
+  assert(danger?.holdStill && passingWarning(b, danger));
+  assert(hear([{ what: 'music', near: [] }], b, n.t += .25, key !== 'Tab')?.holdStill);
+  const calm = hear([{ what: 'music', near: [] }], b, n.t += .25, key !== 'Tab');
+  assert(calm?.resume);
+  assert.deepEqual(cue(b, remind(b, n, d, calm.resume)), both);
+  assert(!clearForNotice(b, b.yaw, [{ awake: true, x: 26, z: 32 }], both));
 }
 
 // Coming out of the Workshop, the west end of this same corridor

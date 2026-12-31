@@ -617,6 +617,8 @@ const LAMP_ESCAPE = 'The Lamplighter found you';
 const atCurtains = b => b.focus?.kind === 'hide' && b.focus.open && b.focus.o?.code === 'H15';
 export const passingCarpetProp = b => (b.holding ?? -1) < 0 && (b.focus?.kind === 'switch' || b.offer >= 0);
 const atSwitch = b => (b.holding ?? -1) < 0 && b.focus?.kind === 'switch';
+const atTicketBell = b => b.focus?.kind === 'lure' && b.focus.o?.code === 'N27';
+const byButton = b => atSwitch(b) || ((b.holding ?? -1) < 0 && atTicketBell(b));
 // A sealed crate can point back through the pursuit. A dark doorway
 // can suggest giving away the next room. Neither is an exit grip.
 const passingEscapeMarker = b => b.pace === 'run' && (b.holding ?? -1) < 0 && !b.loadMoving &&
@@ -627,7 +629,7 @@ const passingEscapeMarker = b => b.pace === 'run' && (b.holding ?? -1) < 0 && !b
 export const passingWarning = (b, warning) =>
   (warning.flee && passingEscapeMarker(b)) ||
   (warning.carpet && b.pace !== 'still' && passingCarpetProp(b)) ||
-  ((warning.retreat || warning.holdStill) && atSwitch(b));
+  ((warning.retreat || warning.holdStill) && byButton(b));
 
 function carpetLeg(arch, b) {
   const { west, east, north, south } = HALL_RUNNER;
@@ -845,24 +847,24 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     const chase = sting === 'listener' || (current === 'heard' && hunted && !sting && (!track || track === 'listener'));
     const spill = escape?.thing === 'N14' && !sting && (!track || track === 'listener') &&
       (current === 'heard' || (current === 'riser' && !track && !hunted));
-    // At a doorway the Listener can leave the mix for just one tick.
-    // Don't flash a repair turn at a stationary guard in that gap. A
-    // different hunter, a pursuit or a new action takes over immediately.
-    // The switch is still in reach on the first quiet tick. Let the
-    // wait finish there so the guard gets the turn back, not just "light on".
-    const listening = b.pace === 'still' && !hunted && !sting &&
+    // Sound reads the previous stride. Allow one tick for a final step
+    // or a gap in the Listener mix without flashing a turn. A hunt or
+    // different hunter still takes over immediately. At a switch or
+    // bell, keep the first quiet tick so the turn can return on release.
+    const settling = waited && now < quietAfter;
+    const listening = (b.pace === 'still' || settling) && !hunted && !sting &&
       (track === 'listener' || (!track && waited));
-    const still = listening && (track === 'listener' || now < quietAfter);
-    const bySwitch = atSwitch(b) && (listening || (chase && !dock && !carpet && !spill && !escape));
-    if (b.phase !== 'free' || (b.tablet && !chase && !spill && !still && !statueChasing) || (b.prompt && !passing && !bySwitch) || b.steps < b.saidUntil ||
+    const still = listening && (track === 'listener' || settling);
+    const warnAtButton = byButton(b) && (listening || (chase && !dock && !carpet && !spill && !escape));
+    if (b.phase !== 'free' || (b.tablet && !chase && !spill && !still && !statueChasing) || (b.prompt && !passing && !warnAtButton) || b.steps < b.saidUntil ||
         mixed) {
       current = ''; waited = false;
       return null;
     }
     // The same wait survives a lift or drop of the tablet. Only a real
-    // Listener cue can extend it, never the extra quiet tick itself.
+    // Listener cue while stopped can extend it, never the grace tick.
     if (still && !spill) {
-      if (track) quietAfter = now + 2 * RULES_DT;
+      if (track && b.pace === 'still') quietAfter = now + 2 * RULES_DT;
       if (current !== 'listener') current = '';
       waited = true;
       return b.tablet ? null : escapeNotice(HOLD_STILL, key);
@@ -1002,7 +1004,7 @@ const ringing = (job, now) => job?.fixedAt < 0 && now - job.brokeAt < 8;
 function besideControl(b) {
   if (b.holding >= 0) return false;
   const f = b.focus;
-  if (f?.kind === 'switch') return true;
+  if (f?.kind === 'switch' || atTicketBell(b)) return true;
   if (b.crouch) return false;
   if (!f) return b.offer >= 0;
   if (f.kind !== 'hide' || f.engaged) return false;
@@ -1055,9 +1057,9 @@ export function makeRouteReminder() {
     }
     if (reset || code !== route.code) walkingUntil = -1;
     if (free && route.code && b.pace && b.pace !== 'still') walkingUntil = night.t + .75;
-    // A long Listener stop at a switch outlasts the walking grace period.
-    // Share the returning turn with the switch until the guard moves.
-    else if (free && route.code && resume && atSwitch(b)) walkingUntil = until;
+    // Waiting out the Listener at a switch or the ticket desk may take
+    // longer than a pause to turn. Share the returning cue with the button.
+    else if (free && route.code && resume && byButton(b)) walkingUntil = until;
     lastNight = night; room = route.room; code = route.code;
     reading = b.tablet || !!route.light; outside = b.phase === 'free' && !escaping;
     // Centring the stick to turn can land on a switch, prop or hide.
@@ -1079,9 +1081,12 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // Let the guard follow a thrown or sliding load to the landing
   // without the route flashing across it as the grip opens.
   if (b.tablet || (hidden ? session.coverWait : b.phase !== 'free' || b.loadMoving)) return null;
-  if (remind === CONTROL_STOP) return { text: directions.turn + ': ' + directions.next, route: true, keepPrompt: true };
   // Never disable use or grip. Hand the line back when the guard stops.
   const passing = remind && directions.code && passingOnRoute(b);
+  // The ticket bell is on the path from the court to Great Hall. Keep
+  // the optional distraction and the live turn to one line each.
+  if (remind === CONTROL_STOP || (passing && atTicketBell(b)))
+    return { text: directions.turn + ': ' + directions.next, route: true, keepPrompt: true };
   // On a detour from a blocked grip, a nearby prop can stay in reach
   // through the entire turn. Keep the requested turn, not an unsolicited
   // pickup lesson. A held load, actual grip or active alarm still wins.

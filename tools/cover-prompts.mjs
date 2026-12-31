@@ -32,14 +32,15 @@ const rail = body.hides.find(h => h.code === 'H21');
 const van = body.hides.find(h => h.code === 'H2');
 const stall = body.hides.find(h => h.code === 'H23');
 const booth = body.hides.find(h => h.code === 'H5');
+const locker = body.hides.find(h => h.code === 'H6');
 const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wish: false });
 const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
 const wired = sim.openNight(structuredClone(rules), null, 7, { tell: true, wish: false });
 const night = sim.openNight(structuredClone(rules), null, 1912, { tell: true, wish: false });
-// Use the same four moving key faces and tap lever the browser loads.
+// Use the same moving key faces, handset and tap lever the browser loads.
 const scene = new Scene(), finished = map.rooms.map(r => r.id);
 const own = ownThings(JSON.parse(readFileSync('data/rooms.json')), finished, map, rules.stage.switchAt);
-scene.add(await mount(api, ['tap_handle']));
+scene.add(await mount(api, ['tap_handle', 'phone_handset']));
 const things = api.buildThings({ body, map, nav, rules, own, finished });
 scene.add(things.group);
 
@@ -151,7 +152,7 @@ function followWorkshop(W, key, degrees, fromTree = false) {
 // Use tablet directions until we see local instructions. The actual
 // position of the mounted controls only checks the result of the walk.
 function followAlarm(W, key, degrees, code, fromPanel = false) {
-  const pad = code === 'J6', exit = pad ? booth : sentry;
+  const pad = code === 'J6', phone = code === 'J2', exit = pad ? booth : sentry;
   const job = body.jobs.find(j => j.code === code);
   const fault = { ...job, idx: 0, brokeAt: 10, prog: 0, fixedAt: -1 };
   const n = { ...night, R: sim.R, jobs: [fault], t: 32 };
@@ -178,7 +179,11 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
   body.start();
   body.words(W, byHandOf(sticks), edge);
   way.hide();
-  if (fromPanel) {
+  if (phone) {
+    // Coming up the aisle from Workshop, the alarm marker is already
+    // in focus, but the grip is off to the left and over a metre away.
+    assert(body.put(42.899, 3.188, 42.866, 2.188));
+  } else if (fromPanel) {
     const panel = body.jobs.find(j => j.code === 'J3');
     assert(body.put(panel.x, panel.z, panel.wx, panel.wz));
   } else assert(body.put(exit.ex, exit.ez, exit.ex, 2 * exit.ez - exit.z));
@@ -195,6 +200,7 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
   // the first step back on the floor should bring up a fresh turn.
   if (!fromPanel) remind({ ...b, phase: 'hidden' }, n, route());
   walk(1);
+  if (phone) assert.equal(b.prompt, 'Turn left to the handset');
   if (fromPanel) {
     const music = [{ what: 'music', near: [{ who: 'listener' }] }];
     walk(1, { tablet: true });
@@ -232,16 +238,21 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
       } else move(turnText(d.turn));
       continue;
     }
-    const match = /^(Move closer|Turn left|Turn right|Step left|Step right) to the (keypad|tap)$/.exec(b.prompt);
+    const match = /^(Move closer|Turn left|Turn right|Step left|Step right) to the (keypad|tap|handset)$/.exec(b.prompt);
     if (!match) break;
-    assert.equal(match[2], pad ? 'keypad' : 'tap');
+    assert.equal(match[2], pad ? 'keypad' : phone ? 'handset' : 'tap');
     assert.equal(guide.handAction, b.prompt, 'step into reach before asking for a hand action');
+    if (phone) assert.equal(pause(d, false).keyAction, 'Stand still and hold E to repair.');
     if (!checkedContact && match[1] === 'Move closer') {
       const cue = () => fix.approach(code, fix.handPart(code, 0));
       assert.equal(cue(), 'closer');
       if (pad) {
         const tip = first.face.map((v, i) => v - first.looks[i] * .01);
         assert(fix.step(b, { left: { tip, grip: first.face } }, {}));
+      } else if (phone) {
+        assert(distance(first.handle) > XR.fix.pressPrompt);
+        fix.step(b, { left: { grip: first.handle, rot: [0, 0, 0, 1] } }, {});
+        assert.equal(fix.handPart(code, 0), 0, 'contact without a squeeze');
       } else {
         fix.step(b, { left: { grip: first.at, rot: [0, 0, 0, 1] } }, {});
         assert.equal(fix.handPart(code, 0), 2);
@@ -255,7 +266,28 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
   }
   assert(checkedContact);
   assert.equal(b.focus?.o, job);
-  if (pad) {
+  if (phone) {
+    assert.equal(first.body, 'phone_handset@J2');
+    assert(distance(first.handle) <= XR.fix.pressPrompt);
+    assert.equal(b.prompt, 'Grip the handset with your ' + hand + ' hand (4.0 s)');
+    assert.match(pause(route()).handAction, /Lift.*handset/);
+    fault.prog = 4;
+    fault.fixedAt = n.t;
+    n.t += 1.25;
+    walk(1);
+    const handle = way.edgeOf(locker, 'in').rest;
+    let passedMarker = false;
+    for (let i = 0; !b.prompt && i < 60; i++) {
+      const [name, word] = (dispatch(session, b, route(), key)?.text ?? '').split(DISPATCH_BREAK);
+      assert.equal(name, 'Cover: Staff locker');
+      if (b.focus?.o === locker && distance(handle) > XR.way.pullPrompt) passedMarker = true;
+      move(word);
+    }
+    assert(passedMarker, 'keep guiding past the floor marker to the Staff locker handle');
+    assert.equal(b.focus?.o, locker);
+    assert.equal(b.prompt, W.grab + ': pull to hide (Staff locker)');
+    assert(distance(handle) <= XR.way.pullPrompt, 'asked for the locker pull too soon');
+  } else if (pad) {
     assert.deepEqual([...rooms], fromPanel ? ['workshop', 'corridor', 'armour'] : ['workshop', 'storage', 'corridor', 'armour']);
     assert.equal(control.parts.length, 4);
     assert(control.parts.every(k => distance(k.face) <= XR.fix.pressPrompt));
@@ -746,7 +778,7 @@ for (const light of ['left', 'right']) {
     followWorkshop(W, key, degrees);
     followWorkshop(W, key, degrees, true);
     followAlarm(W, key, degrees, 'J6', true);
-    for (const code of ['J6', 'J12']) followAlarm(W, key, degrees, code);
+    for (const code of ['J2', 'J6', 'J12']) followAlarm(W, key, degrees, code);
   }
   for (const crouch of [true, false]) for (const degrees of [30, 45]) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
@@ -802,4 +834,4 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), idle);
   }
 }
-console.log('Cover prompts: keyboard, both hands, word-only routes to Reset and from the panel to the keypad and sentry box, booth, tap and stall, 30°/45° snap, trolley and cupboard grips, crouch, sidesteps, backing away, early reach, closed cover, slides and regrip passed.');
+console.log('Cover prompts: keyboard, both hands, word-only routes to the Staff phone and locker, Reset, booth, keypad and sentry box, tap and stall, 30°/45° snap, trolley and cupboard grips, crouch, sidesteps, backing away, early reach, closed cover, slides and regrip passed.');

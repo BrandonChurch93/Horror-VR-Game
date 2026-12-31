@@ -272,7 +272,8 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
       f.canLight = true;
       return `${W.use}: light on`;
     }
-    if (f?.kind === 'lure') return `${W.use}: set it going (${f.o.name})`;
+    if (f?.kind === 'lure') return f.o.code === 'N27'
+      ? `${W.use}: ring ticket bell` : `${W.use}: set it going (${f.o.name})`;
     // The trolley is in the sprint line. Name the load in one line and
     // teach the release, not another squeeze, once the VR grip is shut.
     const load = makers[s.holding];
