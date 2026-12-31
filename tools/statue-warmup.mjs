@@ -27,16 +27,36 @@ const pose = neck.quaternion.toArray();
 function casting() {
   const shader = { ...ShaderLib.standard, uniforms: {} };
   mat.onBeforeCompile(shader);
+  const src = shader.fragmentShader, hold = src.indexOf('if (uBeamHold * uPlayerView');
+  assert(hold > src.indexOf('getShadow( spotShadowMap') && src.indexOf('getShadow( spotShadowMap') >= 0);
+  assert(hold < src.indexOf('#undef SPOT_LIGHT_MAP_INDEX'));
   return shader.uniforms;
 }
 const player = casting();
+const figure = { awake: true, lit: true, x: 0, z: -8 };
+const contact = (reason, expected, change = {}) => {
+  creatures.place([{ ...figure, ...change }], reason);
+  assert.equal(player.uBeamHold.value, expected);
+};
 assert.equal(player.uPlayerView.value, 1);
+assert.equal(player.uBeamHold.value, 0);
+contact('beam', 1);
 creatures.onCamera(true);
 const cameraFeed = casting();
+assert.equal(cameraFeed.uBeamHold, player.uBeamHold);
 assert.equal(player.uPlayerView.value, 0);
 assert.equal(cameraFeed.uPlayerView.value, 0);
 creatures.onCamera(false);
 assert.equal(cameraFeed.uPlayerView.value, 1);
+assert.equal(cameraFeed.uBeamHold.value, 1);
+contact('room', 0);
+contact('beam', 0, { lit: false });
+contact('beam', 0, { awake: false });
+contact('beam', 1);
+contact(null, 0); // released or hidden even if still lit on the previous rules step
+contact('beam', 1);
+creatures.reset();
+assert.equal(player.uBeamHold.value, 0);
 assert.equal(player.uMetal.value.getHexString(), rules.stage.statue.bronze.slice(1));
 
 async function prepare(path, mode, expected) {
@@ -84,10 +104,12 @@ await prepare('post', 'office', ['office draw']);
 await prepare('post', 'full', ['museum', 'lunge', 'museum draw', 'office draw']);
 await prepare('direct', 'full', ['museum', 'lunge', 'museum draw', 'feed', 'feed draw', 'office draw']);
 
+contact('beam', 1);
 creatures.lunge(0, [0, -1], [0, rules.hand.eye, 0], Math.PI, .8, .4);
+assert.equal(player.uBeamHold.value, 0);
 assert(fade.visible && shade() > 0);
 assert.deepEqual(queue(), close);
 creatures.reset();
 assert.deepEqual(queue(), patrol);
 assert(!fade.visible && shade() === 0);
-console.log('PASS: camera and player lighting, one close-up compile, no extra draw, office skip, loss, interruption, catch and retry.');
+console.log('PASS: beam vs room, infrared and player lighting, one close-up compile, no extra draw, office skip, loss, interruption, catch and retry.');

@@ -323,7 +323,7 @@ export async function makeGame(o) {
     }
     const nt = session.night.t + (phase === 'night' ? 0 : secs(T));
     const drawn = phase === 'night' ? [0, 1, 2].map((i) => standing(session.creature(i, alpha), i)) : at;
-    creatures.place(drawn);
+    creatures.place(drawn, phase === 'night' ? b.statueHold : null);
     // who walks now, for the leaves of the fire doors: the player where the eye is, and each creature that is awake where it is drawn.
     // R305: the two hands of a source that tells where they are (a headset) are two more: a hand pushes a leaf as a walker does and
     // no more. The left hand is the intent's `hand`, the right the place its `beam` is held from (input.js); keys give neither.

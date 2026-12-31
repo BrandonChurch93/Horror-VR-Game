@@ -244,7 +244,7 @@ export function buildCreatures(map, rules) {
   // the rules never have it. Any creature's model can carry it: its dark cloth goes in `cloth`, its metal in `metal`.
   const feedParts = rigs.flatMap((r) => [...(r.cloth ?? []).map((m) => [m, 'cloth']), ...(r.metal ?? []).map((m) => [m, 'metal'])]), own = feedParts.map(([m]) => m.color.clone());
   function onCamera(on, tint = null) {
-    rigs[0].onCamera(on); // infrared replaces the player's distant skylight reflection
+    rigs[0].onCamera(on); // infrared replaces the player's sky and beam reflections
     const lum = tint ? 0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b : 1;
     feedParts.forEach(([m, key], i) => {
       const k = on ? rules.stage.feed[key] ?? 0 : 0;
@@ -264,7 +264,9 @@ export function buildCreatures(map, rules) {
   const out = new Set();                                  // for tests only: creatures left out of the picture (leaveOut)
   const leaveOut = (i, off) => { if (off) out.add(i); else out.delete(i); return true; };
   // puts each one where it is for this picture
-  function place(at) {
+  function place(at, statueHold = null) {
+    // A room or strobe can stop it too. Never infer a hit from stillness.
+    rigs[0].heldByBeam(statueHold === 'beam' && at[0].awake && at[0].lit);
     glow();
     at.forEach((c, i) => {
       const r = rigs[i], s = st[i];
@@ -282,6 +284,7 @@ export function buildCreatures(map, rules) {
   // lead: 0 to 1 through the time before the lunge starts (the first half of the turn), in which a body that stands too near backs off
   // (the Statue's is not read: see below).
   function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave, lead = 1, pose = null) {
+    rigs[0].heldByBeam(false);
     const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
     focusStatue(i === 0 && e > 0, e);
     // Feather the torch as the faces fill the view. Preserve the darkness
@@ -450,6 +453,7 @@ export function buildCreatures(map, rules) {
   const headAt = new THREE.Vector3(), headTrue = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
   function reset() {
+    rigs[0].heldByBeam(false);
     st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, has: false }));
     for (const r of rigs) {
       r.body.rotation.set(0, 0, 0);

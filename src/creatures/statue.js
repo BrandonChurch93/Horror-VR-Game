@@ -46,21 +46,48 @@ function castingMap() {
   return casting;
 }
 
+// Work with the light that actually reached this fragment in this eye,
+// after the lens pattern and the shadow test. Only the player's spotlight
+// has a map. The Lamplighter and the spare dark spot must never count.
+function castingLights() {
+  const chunk = THREE.ShaderChunk.lights_fragment_begin;
+  const map = chunk.indexOf('#undef SPOT_LIGHT_MAP_INDEX');
+  const lit = chunk.indexOf('RE_Direct(', map);
+  if (map < 0 || lit < 0) throw new Error('The flashlight loop in three has changed');
+  return chunk.slice(0, map) + chunk.slice(map + '#undef SPOT_LIGHT_MAP_INDEX'.length, lit) + `
+    #if ( SPOT_LIGHT_MAP_INDEX < NUM_SPOT_LIGHT_MAPS )
+      if (uBeamHold * uPlayerView > .5 && directLight.visible) {
+        // Broaden the return on worn metal and raised folds. Keep the
+        // sockets black and let the regular lamp take over at arm's length.
+        float facing = saturate(dot(normal, directLight.direction));
+        float glint = pow4(facing);
+        vec3 lamp = directLight.color / (.085 + directLight.color.r);
+        vec3 brass = alloyWeight * (1.0 - hollow) * diffuseColor.rgb * (.75 + 1.6 * glint);
+        vec3 folds = (1.0 - metal) * (vec3(.049 + .058 * glint) + diffuseColor.rgb * .45);
+        reflectedLight.directSpecular += lamp * facing * (brass + folds)
+          * smoothstep(1.0, 5.0, length(vViewPosition));
+      }
+    #endif
+    #undef SPOT_LIGHT_MAP_INDEX
+    ` + chunk.slice(lit);
+}
+
 function foundry(S) {
   const cloth = {color:new THREE.Color(S.suit)}, metal = {color:new THREE.Color(S.bronze)};
-  const playerView = {value:1};
+  const playerView = {value:1}, beamHold = {value:0};
   const material = new THREE.MeshStandardMaterial({
     vertexColors:true, bumpMap:castingMap(), bumpScale:.48, roughness:1,
   });
-  material.customProgramCacheKey = () => 'S22-scored-casting-sky';
+  material.customProgramCacheKey = () => 'S22-scored-casting-beam';
   material.onBeforeCompile = sh => {
     sh.uniforms.uSuit = {value:cloth.color};
     sh.uniforms.uMetal = {value:metal.color};
     sh.uniforms.uDusk = PLAY.floor;
     sh.uniforms.uPlayerView = playerView;
+    sh.uniforms.uBeamHold = beamHold;
     sh.vertexShader = 'attribute float finish; attribute float castPart; varying vec2 castSurface;\n' +
       sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncastSurface = vec2(finish,castPart);');
-    sh.fragmentShader = 'uniform vec3 uSuit, uMetal, uDusk; uniform float uPlayerView; varying vec2 castSurface;\n' +
+    sh.fragmentShader = 'uniform vec3 uSuit, uMetal, uDusk; uniform float uPlayerView, uBeamHold; varying vec2 castSurface;\n' +
       sh.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec3 age = texture2D(bumpMap, vBumpMapUv).rgb;
@@ -78,6 +105,7 @@ function foundry(S) {
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = alloyWeight * (.76 + .22 * hollow);')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           normal = normalize(mix(nonPerturbedNormal,normal,alloyWeight * smoothstep(.19,.34,castSurface.x)));`)
+        .replace('#include <lights_fragment_begin>', castingLights())
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           float rim = 1.0 - saturate(dot(normal, geometryViewDir));
           reflectedLight.indirectDiffuse += uDusk * (diffuseColor.rgb * (.6 + metal*.66 + 3.0 * rim * rim)
@@ -100,7 +128,9 @@ function foundry(S) {
           #include <opaque_fragment>`);
   };
   if (S.floor) floorLit(material);
-  return {mat:material, cloth:[cloth], metal:[metal], onCamera(on) { playerView.value = on ? 0 : 1; }};
+  return {mat:material, cloth:[cloth], metal:[metal],
+    onCamera(on) { playerView.value = on ? 0 : 1; },
+    heldByBeam(on) { beamHold.value = on ? 1 : 0; }};
 }
 
 // Lifted lapels, double points, tie, sagging pockets and the split coat tails.
