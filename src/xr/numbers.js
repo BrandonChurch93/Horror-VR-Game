@@ -60,6 +60,12 @@ export const XR = {
                        // First values. Whether it is felt at all, or is too much, is UNKNOWN: nobody on the build has a headset, and the
                        // emulated controller only says that it was asked
   },
+  dial: {              // Workshop: pinch the lower rim at the middle of the quarter turn.
+    curl: [0.30, 0.70, 0.81],              // index, other fingers, thumb
+    offset: [-0.030, -0.0852, 0.048],      // m from the centre of the knob face
+    pitch: 33.7, yaw: 29.5, roll: 21.7,   // degrees, ZYX, before mirroring
+    middle: -45,                            // knob angle in degrees
+  },
   cups: {              // (R597, a TRIAL) the mugs of the office shelf in the glove of the hand that takes (hands.js, cupFit). The glove is
                        // drawn level, palm down, in one gesture, and the lowest point of that gesture stands `gap` over the crest of the
                        // top mug; the rest of it is over the crest's plane, beside the stack. The controller's frame, the thing and the

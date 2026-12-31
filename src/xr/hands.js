@@ -372,6 +372,26 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     _cn.copy(left.matrixWorld).invert().multiply(_cm).decompose(_cp, _cq, _cs);
     o.position.copy(_cp).multiplyScalar(w); o.quaternion.identity().slerp(_cq, w);
   }
+  // Only the glove follows the visible knob. Mirror the pinch before
+  // turning it, so either hand travels counterclockwise in the room.
+  // The controller, tablet and repair still use the original grip.
+  const D = XR.dial;
+  const pinch = new THREE.Matrix4()
+    .makeRotationFromEuler(_ce.set(D.pitch * RAD, D.yaw * RAD, D.roll * RAD, 'ZYX'))
+    .setPosition(...D.offset);
+  function dialFit() {
+    const dial = game.things.grips().find(p => p.body === 'climate_dial@J3');
+    if (!dial) return;
+    const [x, y, z] = dial.at;
+    // Green may outlive focus. Don't leave the glove on the wall if
+    // the player walks away with the grip still squeezed.
+    if (Math.hypot(s.hand[0] - x, s.hand[1] - y, s.hand[2] - z) > XR.fix.hold) return;
+    const g = gloves.left;
+    g.curl(...D.curl);
+    _cm.makeRotationZ((dial.value - D.middle) * RAD).scale(_cs.set(left.scale.x, 1, 1)).setPosition(x, y, z);
+    _cn.copy(left.matrixWorld).invert().multiply(_cm).multiply(pinch)
+      .decompose(g.group.position, g.group.quaternion, _cs);
+  }
   // A button press can advance a job but never counts as a grip. Use the
   // repair's own hold, including the free hand on the valve rim. At green
   // the job leaves focus first; keep that pose only for this job and grip.
@@ -519,6 +539,7 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
       }
     }
     cupFit(wish, presenting ? L : null, b);
+    if (heldRepair?.code === 'J3' && gloves && s.hand) dialFit();
   }
   // (R325) The model of the flashlight in the right hand: the copy 'torch' stands upright on its tail cap and its lens looks
   // along -z, as the right hand's own frame does, so it is turned as the controller is (and as the rig is turned in the world)

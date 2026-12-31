@@ -2,13 +2,14 @@
 // controller, then check what gets drawn without changing the input pose.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Group, Scene } from 'three';
+import { Group, Quaternion, Ray, Scene, Vector3 } from 'three';
 import { RULES_DT } from '../src/core/time.js';
 import { makeBody } from '../src/game/body.js';
 import { openSession } from '../src/game/session.js';
 import { ownThings } from '../src/game/own.js';
 import { XR } from '../src/xr/numbers.js';
 import { engine } from './lib/dock-throw-replay.mjs';
+import { gloves } from './lib/pintle-hands.mjs';
 import { mount } from './lib/tree-xr-armour.mjs';
 import { map, nav, rules, sim, world } from './lib/listener-walk.mjs';
 
@@ -30,8 +31,8 @@ const b = body.state, jobs = session.night.jobs, turn = [0, 0, 0, 1];
 
 // Advance only the repair clock between stages. The room supplies the
 // moving contact points and the controller decides whether the hand held.
-function stage(job, index) {
-  things.show(session, 0, 0, [], 0);
+function stage(job, index, now = 0) {
+  things.show(session, now, 0, [], now);
   fix.frame({ presenting: true, dt: job.secs, at: [b.x, b.z] });
   const p = fix.state().pieces[job.code];
   assert.equal(p.real, job.code !== 'J9'); // PA uses the interactive hatch and plug.
@@ -166,4 +167,106 @@ for (const light of ['right', 'left']) {
   assert.deepEqual([grabs, presses], [11, 9]);
   checkPhone();
   console.log(light, 'flashlight:', body.jobs.length, 'repairs,', grabs, 'grips and', presses, 'finger presses; phone regrip, green, spring and light fade passed.');
+}
+
+// Check the shipped skin, not the fallback fist. In particular, a
+// correct controller pose alone doesn't tell us if the glove hides
+// the 9 x 31 mm coloured pointer on the front of the dial.
+const { left: glove } = await gloves();
+await hands.load();
+assert.equal(hands.state.gloves, 'on');
+const { mesh } = glove, { index, attributes } = mesh.geometry;
+const zAxis = new Vector3(0, 0, 1);
+function checkRim(dial) {
+  scene.updateMatrixWorld(true);
+  const centre = new Vector3(...dial.at), vertices = [];
+  const nearest = { index3: Infinity, thumb3: Infinity };
+  for (let i = 0; i < attributes.position.count; i++) {
+    const v = mesh.getVertexPosition(i, new Vector3()).applyMatrix4(mesh.matrixWorld).sub(centre);
+    vertices.push(v);
+    const gap = Math.hypot(v.x, v.y) - .035;
+    assert(v.z >= -.030 && (v.z >= 0 || gap >= 0), 'glove inside panel or knob');
+    const bone = mesh.skeleton.bones[attributes.skinIndex.getX(i)].name;
+    // Count contact on the side wall, not a fingertip over the face.
+    if (bone in nearest && v.z <= -.002 && v.z >= -.028) nearest[bone] = Math.min(nearest[bone], gap);
+  }
+  for (const finger in nearest) assert(nearest[finger] < .001, finger + ' off rim');
+  const ray = new Ray(), hit = new Vector3();
+  for (const dx of [-.032, .032]) {
+    ray.origin.set(40.20 + dx, 1.62, 1).sub(centre);
+    for (const x of [-.0045, 0, .0045]) for (const y of [.0005, .016, .0315]) {
+      const point = new Vector3(x, y, .009).applyAxisAngle(zAxis, dial.value * Math.PI / 180);
+      ray.direction.subVectors(point, ray.origin).normalize();
+      const distance = ray.origin.distanceToSquared(point);
+      for (let i = 0; i < index.count; i += 3) {
+        const a = vertices[index.getX(i)], b = vertices[index.getX(i + 1)], c = vertices[index.getX(i + 2)];
+        if (ray.intersectTriangle(a, b, c, false, hit))
+          assert(ray.origin.distanceToSquared(hit) >= distance, 'glove blocks pointer at ' + dial.value);
+      }
+    }
+  }
+}
+
+for (const light of ['right', 'left']) {
+  XR.hands.light = light;
+  const o = body.jobs.find(p => p.code === 'J3');
+  const job = jobs[0] = { idx: 0, code: o.code, secs: o.secs, prog: 3, fixedAt: -1 };
+  b.focus = { kind: 'job', job: 0, o };
+  // Advance picture time, too, so the knob can return from standby.
+  const { at } = stage(job, 1, job.prog);
+  const grip = new Vector3(...at);
+  const dial = () => things.grips().find(p => p.body === 'climate_dial@J3');
+  rig.position.set(40.20, .08, 1);
+  function draw(where, grab, closed = false) {
+    rig.rotation.y = (light === 'right' ? 1 : -1) * job.prog / 9;
+    rig.updateMatrixWorld(true);
+    const angle = (90 + dial().value) * Math.PI / 180;
+    const wrist = new Quaternion().setFromAxisAngle(zAxis, angle);
+    const world = { grip: where.toArray(), tip: where.toArray(), rot: wrist.toArray() };
+    const local = { grip: rig.worldToLocal(where.clone()).toArray(),
+      turn: rig.quaternion.clone().invert().multiply(wrist).toArray() };
+    const wish = { hands: { left: local }, grab, curl: { left: { index: 0, rest: Number(grab) } } };
+    const before = structuredClone(wish);
+    fix.step(b, { left: world }, { closed, grab, full: false });
+    hands.frame(wish, true, null);
+    assert.deepEqual(wish, before);
+    assert.deepEqual(hands.shapes.left.position.toArray(), before.hands.left.grip);
+    assert.deepEqual(hands.shapes.left.quaternion.toArray(), before.hands.left.turn);
+    assert(where.distanceTo(new Vector3(...hands.state.hand)) < 1e-8);
+  }
+  function ordinary() {
+    assert.equal(glove.group.position.length(), 0);
+    assert.equal(glove.group.quaternion.w, 1);
+  }
+  draw(grip, false);
+  ordinary();
+  const angles = new Set();
+  for (job.prog = 3; job.prog < job.secs; job.prog += RULES_DT) {
+    stage(job, 1, job.prog);
+    draw(grip, true, job.prog === 3);
+    assert(fix.holds(b));
+    assert.deepEqual([glove.state.index, glove.state.rest, glove.state.thumb], XR.dial.curl);
+    checkRim(dial());
+    angles.add(dial().value);
+    if (job.prog === 4) {
+      draw(grip, false);
+      ordinary();
+      draw(grip, true, true);
+      checkRim(dial());
+    }
+  }
+  assert.equal(angles.size, 8);
+  assert(angles.has(-90) && angles.has(0));
+  job.fixedAt = job.secs;
+  b.focus = null;
+  stage(job, -1, job.prog);
+  draw(grip, true);
+  checkRim(dial());
+  draw(grip.clone().addScaledVector(zAxis, XR.fix.hold + .01), true);
+  ordinary();
+  draw(grip, false);
+  ordinary();
+  assert.deepEqual(hands.curls().left, [0, 0]);
+  console.log(light, 'flashlight: both fingertips on the rim, both eyes clear at', angles.size,
+    'dial angles, regrip and green; tracked pose, release and withdrawal passed.');
 }
