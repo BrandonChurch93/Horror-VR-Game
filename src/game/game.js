@@ -258,7 +258,9 @@ export async function makeGame(o) {
       if (escape !== undefined) warning = escape ?? { waiting: true };
       route = directions(b, session.night, filler.snapDegrees?.(), tabletWarning.needsStatueLight, warning?.holdStill);
       remind = reminder(b, session.night, route, warning?.resume, escaping);
-      signs.show(escaping ? null : route);
+      // Keep the museum names, but don't light a way out while the
+      // same warning is telling the guard to stay hidden or hold still.
+      signs.show(escaping || session.coverWait || warning?.holdStill ? null : route);
       const key = tabletKey();
       tablet.step({ on: b.tablet, cam: b.cam, session, route, key, ...tabletWarning.panel(b, key, route),
         clearAim: tabletWarning.clearAim(b), stageEnd: filler.handStageEnd });

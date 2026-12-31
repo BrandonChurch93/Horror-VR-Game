@@ -1,4 +1,4 @@
-// Service threshold to J6, then H11. Exercise the real baked batch and the
+// Service threshold to J6, then H11 and out to D13. Exercise the baked batch and
 // player's walking grid, not just a bounding box around the new art.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
@@ -6,7 +6,7 @@ import { Box3, Matrix4, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { engine } from './lib/dock-throw-replay.mjs';
 import { map, nav, rules, sim, world } from './lib/listener-walk.mjs';
-import { sight, thingsFixture } from './lib/room-trim.mjs';
+import { sight, signFixture, thingsFixture } from './lib/room-trim.mjs';
 import { makeBody } from '../src/game/body.js';
 import { openSession } from '../src/game/session.js';
 import { ownThings } from '../src/game/own.js';
@@ -76,6 +76,8 @@ const grid = read('data/free.u8'), at = (x,z) => Math.floor(z/nav.res)*nav.NX + 
 const { position, normal } = trim.geometry.attributes;
 const exhibits = map.furn.filter(f=>f.room==='armour').map(box);
 const cases = map.furn.filter(f=>f.id.startsWith('case_a')||f.id==='cannon').map(f=>box(f).expandByScalar(.025));
+const niche = niches.find(f=>f.id==='wsuit0');
+cases.push(box(niche).expandByScalar(.02));
 const paths = trim.userData.parts.filter(o=>o.piece==='floor paint');
 assert.equal(paths.length,5);
 let samples = 0, clearance = Infinity;
@@ -111,7 +113,30 @@ const centre = i => vertex(i,from).lerp(vertex(i+1,to),.5).clone();
 assert(centre(stripe.start).distanceTo(new Vector3(8.5,0,13.33))<.01);
 assert(centre(stripe.end-2).distanceTo(new Vector3(sensor.x,0,sensor.y))<.01);
 
-const solid = [...exhibits3D];
+// Looking south from H11, the start of the lettering must be on
+// the east side of the panel. Both faces should highlight together.
+const {mesh:doors,show} = signFixture();
+const {position:pos,uv} = doors.geometry.attributes;
+const face = (x,z) => {
+  for (let i=0;i<pos.count;i+=24)
+    if (Math.abs((pos.getX(i)+pos.getX(i+2))/2-x)<.001 &&
+        Math.abs((pos.getZ(i)+pos.getZ(i+2))/2-z)<.001) return i;
+  assert.fail('Missing plate at '+[x,z]);
+};
+const arrow = face(.6,15.83), arch = face(16.767,21.5), court = face(8.5,29.767);
+assert(pos.getX(arrow)>pos.getX(arrow+1) && uv.getX(arrow)<uv.getX(arrow+1));
+const rows = i => uv.getY(i+2)-uv.getY(i);
+assert(Math.abs(rows(arrow)-2*rows(arch))<1e-6);
+function highlight(room,door,expected) {
+  show(door ? {code:'J12',room,door} : null);
+  assert.deepEqual([arrow,arch,court].map(i=>uv.getX(i)*2),expected);
+}
+highlight('armour','D15',[0,0,1]);
+highlight('armour','D13',[1,1,0]);
+highlight(null,null,[0,0,0]);
+highlight('armour','D13',[1,1,0]);
+highlight('hall','D16',[0,0,0]);
+const solid = [...exhibits3D,doors];
 scene.traverse(m=>{ if (m.isMesh) solid.push(m); });
 scene.updateMatrixWorld(true);
 let rays = 0;
@@ -158,21 +183,40 @@ for (const name of ['1','5','9','enter']) {
 }
 // Stick turn, right sidestep, sprint, slow down past the last niche,
 // then step left and walk to the grip. Sample the player's actual grid.
+function walk(route) {
+  let run = 0, gap = Infinity;
+  for (let i=1; i<route.length; i++) {
+    from.set(route[i-1][0],0,route[i-1][1]);
+    to.set(route[i][0],0,route[i][1]);
+    const n = Math.ceil(from.distanceTo(to)/.025);
+    for (let j=0; j<=n; j++) {
+      p.lerpVectors(from,to,j/n);
+      for (const dx of [-radius,radius]) for (const dz of [-radius,radius])
+        assert.equal(grid[at(p.x+dx,p.z+dz)],1,'blocked on approach at '+p.toArray());
+      for (const f of exhibits) gap = Math.min(gap,f.distanceToPoint(p));
+      run++;
+    }
+  }
+  return {run,gap};
+}
 const route = [[.769,23.24],[1.369,23.24],[1.369,17.24],[1.369,15.44],[1.069,15.44],[1.069,14.873]];
-let run = 0, gap = Infinity;
-for (let i=1; i<route.length; i++) {
-  from.set(route[i-1][0],0,route[i-1][1]);
-  to.set(route[i][0],0,route[i][1]);
-  const n = Math.ceil(from.distanceTo(to)/.025);
-  for (let j=0; j<=n; j++) {
-    p.lerpVectors(from,to,j/n);
-    for (const dx of [-radius,radius]) for (const dz of [-radius,radius])
-      assert.equal(grid[at(p.x+dx,p.z+dz)],1,'blocked on approach at '+p.toArray());
-    for (const f of exhibits) gap = Math.min(gap,f.distanceToPoint(p));
-    run++;
+const {run,gap} = walk(route);
+assert(gap>.35);
+// From the push, turn left and sneak along the sword case. Round
+// its east end and pass between the mounted knight and the north rank.
+const east = [[.9,15.05],[2.286,15.624],[4.036,15.624],[5.96,16.007],[6.441,16.102],
+  [8.208,17.87],[10.153,19.815],[13.618,21.25],[17.118,21.25]];
+const exit = walk(east);
+assert(exit.gap>radius);
+for (let i=1;i<east.length;i++) {
+  const a=east[i-1],b=east[i];
+  for (const y of [1.1,1.72]) {
+    check(a,[b[0],y,b[1]],undefined,'hunter on exit');
+    check(b,[a[0],y,a[1]],undefined,'hunter in pursuit');
   }
 }
-assert(gap>.35);
+for (const view of east.slice(4,-1))
+  for (const z of [20.6,21.5,22.4]) check(view,[16.77,3.95,z],doors,'Great Hall arch');
 const sentry = body.hides.find(h=>h.code==='H11');
 const signs = group.getObjectByName('Hiding place signs'), plate = signs.geometry;
 const lamps = group.getObjectByName('Sentry box · lamps');
@@ -210,6 +254,9 @@ for (const [seed,open] of [[1912,true],[1180,false],[1912,true]]) {
   things.show(s,0);
   group.updateMatrixWorld(true);
   assert(omitted() && lamps.material.emissive.g<.01);
+  for (const view of [[sentry.x,sentry.z],east[0]])
+    for (const x of [.33,.6,.87]) for (const y of [1.53,1.69])
+      for (const eye of [1.5,1.62,1.74]) check(view,[x,y,15.833],doors,'Great Hall arrow',eye);
   for (const z of [16.2,18.6,21,23.24]) for (const height of [1.4,1.72])
     check([sentry.x,sentry.z],[1.369,height,z],undefined,'sentry slit');
   Object.assign(body.state,{phase:'free',hidden:-1});
@@ -219,4 +266,5 @@ for (const [seed,open] of [[1912,true],[1180,false],[1912,true]]) {
 console.log('Armour hall:',samples,'walking samples, minimum gap',clearance.toFixed(3),'m,',rays,
   'stereo sight rays; cover, mount, Camera 3, hunters and reset clear.',
   run,'samples to H11, minimum gap',gap.toFixed(3),'m.',
+  exit.run,'samples from H11 to D13, minimum gap',exit.gap.toFixed(3),'m.',
   exhibits3D.map(m=>[m.name,m.geometry.index.count/3,m.count??1]));

@@ -4,6 +4,7 @@ import { HALL_COVER } from '../core/hall-runner.js';
 // One enamel label per destination in two finishes. A single draw covers
 // both approaches to every opening, with ordinary world depth and occlusion.
 const W = 512, H = 96;
+const span = r => r.stacked ? 2 : 1;
 function makeAtlas(rooms) {
   const sheet = document.createElement('canvas');
   sheet.width = 2 * W;
@@ -12,10 +13,11 @@ function makeAtlas(rooms) {
   g.textBaseline = 'middle';
   g.textAlign = 'center';
   for (const [i, r] of rooms.entries()) for (const lit of [false, true]) {
-    const x = lit ? W : 0, y = i * H;
+    if (!r) continue; // second row of a tall plate
+    const x = lit ? W : 0, y = i * H, h = H * span(r);
     const box = (pad, ink) => {
       g.fillStyle = ink;
-      g.fillRect(x + pad, y + pad, W - 2 * pad, H - 2 * pad);
+      g.fillRect(x + pad, y + pad, W - 2 * pad, h - 2 * pad);
     };
     box(0, '#0b0e12');
     box(4, lit ? '#ffdc96' : '#846b47');
@@ -23,9 +25,23 @@ function makeAtlas(rooms) {
     box(11, r.runner ? '#761e2b' : lit ? '#ffb842' : '#111c22');
     // Inlaid brass rule, corner fixings and a stamped small-cap legend.
     g.fillStyle = lit ? '#724009' : '#735e40';
-    for (const u of [23, W - 27]) for (const v of [21, H - 25]) g.fillRect(x + u, y + v, 4, 4);
-    for (const v of [15, H - 17]) g.fillRect(x + 44, y + v, W - 88, 2);
+    for (const u of [23, W - 27]) for (const v of [21, h - 25]) g.fillRect(x + u, y + v, 4, 4);
+    for (const v of [15, h - 17]) g.fillRect(x + 44, y + v, W - 88, 2);
     g.fillStyle = r.runner ? '#ffdf99' : lit ? '#1c130c' : '#c2ad86';
+    if (r.stacked) {
+      // The end of the armour case is too narrow for a lintel. Keep
+      // the arrow as tall as both lines so it reads from inside H11.
+      g.font = 'bold 68px Georgia, "DejaVu Serif", serif';
+      g.letterSpacing = '4px';
+      const [top, bottom] = r.name.toUpperCase().split(' ');
+      g.fillText(top, x + 331, y + 64, 276);
+      g.fillText(bottom, x + 331, y + 134, 276);
+      g.beginPath();
+      for (const [u,v] of [[35,96],[108,34],[108,79],[174,79],[164,96],[174,113],[108,113],[108,158]])
+        g.lineTo(x + u, y + v);
+      g.fill();
+      continue;
+    }
     g.font = 'bold 42px Georgia, "DejaVu Serif", serif';
     g.letterSpacing = r.name.length <= 10 ? '4px' : '1px';
     // Set the legend within its own column, clear of the arrow even if
@@ -66,6 +82,8 @@ export function buildDoorSigns(map, nav) {
   const shopRow = labels.push({ name: 'Workshop', right: true }) - 1;
   const treeRow = labels.push({ name: HALL_COVER, left: true, runner: true }) - 1;
   const armourRow = labels.push({ name: 'Armour hall', right: true }) - 1;
+  const greatRow = labels.length;
+  labels.push({ name: 'Great Hall', stacked: true }, null);
   const rows = labels.length;
   function plate(front, back, to) {
     const i = quad(...front);
@@ -97,7 +115,7 @@ export function buildDoorSigns(map, nav) {
   function wallPlate(x, y, z, width, depth, row) {
     // Reverse both winding and lettering on the south wall. To a guard
     // looking out of Storage, right is west (decreasing world X).
-    const side = Math.sign(depth), w = side * width / 2, h = width / 2 * H / W;
+    const side = Math.sign(depth), w = side * width / 2, h = width / 2 * H / W * span(labels[row]);
     const corners = d => [[x - w, y - h, d], [x + w, y - h, d], [x + w, y + h, d], [x - w, y + h, d]];
     return plate(corners(z + depth), corners(z - side * .01), row);
   }
@@ -134,6 +152,13 @@ export function buildDoorSigns(map, nav) {
   const storage = nav.doors.find(d => d.code === 'D2');
   const armour = nav.doors.find(d => d.code === 'D10');
   const west = storage && armour && wallPlate(storage.x - .3, 1.68, armour.y - map.wall, 1.28, -.13, armourRow);
+  // Looking south through the sentry slit, east is left. Repeat D13
+  // on the solid end panel; the nearer D15 sign leads to the court.
+  const great = faces.get('D13:armour'), niche = map.furn.find(f => f.id === 'wsuit0');
+  if (great && niche) {
+    great.repeater = wallPlate((niche.x0 + niche.x1) / 2, 1.61, niche.y0,
+      niche.x1 - niche.x0 - .06, -.02, greatRow);
+  }
   // A permanent exhibit direction on the Lobby side, visible before
   // the carpet comes into view. Only the tree itself says HIDE or CLOSED.
   const arch = nav.doors.find(d => d.code === 'D16');
@@ -150,9 +175,9 @@ export function buildDoorSigns(map, nav) {
   const coords = new THREE.Float32BufferAttribute(uv, 2);
   surface.setAttribute('uv', coords);
   function setFace({ i, to, repeater }, lit) {
-    const u = lit ? 0.5 : 0, v = 1 - to / rows;
-    coords.setXY(i, u, v - 1 / rows);
-    coords.setXY(i + 1, u + 0.5, v - 1 / rows);
+    const u = lit ? 0.5 : 0, v = 1 - to / rows, bottom = v - span(labels[to]) / rows;
+    coords.setXY(i, u, bottom);
+    coords.setXY(i + 1, u + 0.5, bottom);
     coords.setXY(i + 2, u + 0.5, v);
     coords.setXY(i + 3, u, v);
     if (repeater) setFace(repeater, lit);

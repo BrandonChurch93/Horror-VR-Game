@@ -226,6 +226,24 @@ function aisle(p,furniture) {
     const t = path.getTangent(i/64);
     return [x,z,-t.z,t.x];
   }));
+  // The first niche faces east. Dress its solid north return, visible
+  // through the sentry slit, with the same sun as the mounted knight.
+  const end = furniture.find(f => f.id === 'wsuit0');
+  if (end) {
+    const x = (end.x0+end.x1)*500, z = end.y0*1000;
+    for (const s of sides) {
+      bar('niche stile',bronze,x+s*327,1010,z-5,22,1810,12);
+      bar('niche thread',gold,x+s*327,1010,z-13,6,1808,5);
+      for (const y of [1470,1750])
+        bar('sign clasp',ochre,x+s*308,y,z-13,43,23,12);
+      for (let k=0;k<3;k++) {
+        const w = 119-k*27;
+        bar('sun ray',k ? ochre : gold,x+s*(157+w/2),1194-k*54,z-7,w,15,9,0,s*.15);
+      }
+    }
+    for (const y of [1469,1751]) bar('sign rail',gold,x,y,z-8,594,9,12);
+    shield(add,x,1157,z-9,Math.PI,.54,true);
+  }
   for (const f of furniture.filter(o => o.room==='armour' && o.id.startsWith('case_a'))) {
     const x = (f.x0+f.x1)*500, z = (f.y0+f.y1)*500, w = (f.x1-f.x0)*1000, d = (f.y1-f.y0)*1000;
     for (const s of sides) {
