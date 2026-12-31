@@ -41,7 +41,7 @@ function paint(p) {
 
 // Each section is the centre of a strip and the unit normal across it
 // in the floor plane. Share the same five strokes between rooms.
-function pinstripes({ add }, sections) {
+export function pinstripes({ add }, sections) {
   for (const [lo,hi,tint] of [[-128,-105,brass],[-83,-31,enamel],[-31,31,cream],[31,83,enamel],[105,128,brass]]) {
     const pos = [], idx = [];
     for (const [i,[x,z,nx,nz]] of sections.entries()) {

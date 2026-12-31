@@ -1,28 +1,7 @@
 import * as T from 'three';
 import { mulberry32 } from '../core/random.js';
-import { form } from './pressed-metal.js';
+import { clearIsland, form } from './pressed-metal.js';
 import { trimMaterial } from './small-room.js';
-
-// The Workshop bake batches the old work_sheeted with the walls and
-// the figure across the aisle. Only cut a complete, isolated island:
-// five quads plus the three 24-sided courses in rooms/workshop.py.
-function removeBlock(g, top, f) {
-  const p = g?.attributes?.position, index = g?.index;
-  if (!p || !index || g.groups.length) return false;
-  const inside = i => p.getX(i) >= f.x0 - .001 && p.getX(i) <= f.x1 + .001 &&
-    p.getZ(i) >= f.y0 - .001 && p.getZ(i) <= f.y1 + .001 &&
-    p.getY(i) >= top - .001 && p.getY(i) <= f.h + .001;
-  const keep = [];
-  for (let j = 0; j < index.count; j += 3) {
-    const a = index.getX(j), b = index.getX(j+1), c = index.getX(j+2);
-    const count = Number(inside(a)) + Number(inside(b)) + Number(inside(c));
-    if (!count) keep.push(a,b,c);
-    else if (count !== 3) return false;
-  }
-  if (index.count - keep.length !== (10 + 3*24*2)*3) return false;
-  g.setIndex(keep);
-  return true;
-}
 
 const sides = [-1, 1], tau = Math.PI * 2;
 const gold = 0xd2a05c, tarnish = 0x8c5d32, oak = 0x573525, recess = 0x241b1c;
@@ -179,7 +158,8 @@ function shroud(room) {
 export function buildAltarpiece(group, plaster, room, furniture) {
   const f = furniture.find(o => o.id === 'work_sheeted');
   const table = furniture.find(o => o.id === 'work_table');
-  if (!f || !table || !removeBlock(plaster,table.h,f)) return null;
+  // Five quads plus the three 24-sided courses in rooms/workshop.py.
+  if (!f || !table || !clearIsland(plaster,f,table.h,10 + 3*24*2)) return null;
   const piece = new T.Group();
   piece.name = f.name; piece.userData.room = room.id;
   piece.position.set((f.x0+f.x1)/2,table.h,(f.y0+f.y1)/2);

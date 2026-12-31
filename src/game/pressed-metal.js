@@ -11,6 +11,27 @@ export function finish(roughness,metalness){
   return material;
 }
 
+// Baked room meshes batch many exhibits. Only replace a whole island:
+// if a triangle crosses the outline, or the count changed, leave the
+// original index intact. Positions are in museum coordinates, in metres.
+export function clearIsland(g, f, bottom, triangles) {
+  const p = g?.attributes?.position, index = g?.index;
+  if (!p || !index || g.groups.length) return false;
+  const inside = i => p.getX(i) >= f.x0 - .001 && p.getX(i) <= f.x1 + .001 &&
+    p.getZ(i) >= f.y0 - .001 && p.getZ(i) <= f.y1 + .001 &&
+    p.getY(i) >= bottom - .001 && p.getY(i) <= f.h + .001;
+  const keep = [];
+  for (let j = 0; j < index.count; j += 3) {
+    const a = index.getX(j), b = index.getX(j+1), c = index.getX(j+2);
+    const count = Number(inside(a)) + Number(inside(b)) + Number(inside(c));
+    if (!count) keep.push(a,b,c);
+    else if (count !== 3) return false;
+  }
+  if (index.count - keep.length !== triangles*3) return false;
+  g.setIndex(keep);
+  return true;
+}
+
 // Names and element ranges survive the merge so a check can point to
 // the actual face that touches a tile rather than a guessed cylinder.
 export function form(name,material,origin,make){
