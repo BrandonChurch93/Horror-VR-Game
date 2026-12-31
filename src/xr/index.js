@@ -50,7 +50,6 @@ export function installXR(o) {
   // which things cannot be seen over (walls, tall cases); until it is read, whatever is not free to walk counts as a wall
   fetch(sightUrl).then((r) => r.arrayBuffer()).then((b) => body.setSight(new Uint8Array(b))).catch(() => {});
   const fix = makeFix({ scene, game: G });                                           // the faults a hand does itself: the piece it moves, drawn in the headset only
-  const hands = makeHands({ rig: session.rig, game: G, holdsRepair: fix.holds });
   const words = makeWords({ scene, hides: gb.hides });
   const veil = makeVeil(camera);
   const lid = lidFor(scene, rejoin);
@@ -62,6 +61,7 @@ export function installXR(o) {
     return { dim: Number.isFinite(v.dim) ? v.dim : XR.hide.dim, band, upright: !!v.upright, fov: Number.isFinite(live.hand?.fov) ? live.hand.fov : 75 };
   } });
   const way = makeWay({ scene, game: G, lookOut: (h) => hide.lookOut(h) });           // hiding by hand: the edge a hand takes at a spot, outside and inside
+  const hands = makeHands({ rig: session.rig, game: G, holdsRepair: fix.holds, holdsCover: way.holds });
   hands.noThingAt((f) => f.kind === 'hide' && way.absent(f.o, !!f.open));              // (R396) the coats or the curtain away on a shut night: the hand is near no thing there
   const tune = makeTune({ scene, tuning: () => G.tuning });                          // the game's tuning panel on a board (A and B held together)
   // The player's own settings, on a board at the title (settings.js; the lead's mail 249): how the view turns, the darkened edge,

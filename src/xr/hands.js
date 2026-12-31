@@ -40,7 +40,7 @@ import { loadHands } from '../world/hands.js';
 // The hands decide nothing about the night: they only say whether the hand is near enough to ask.
 
 // game: src/game/game.js (body.makers, body.hides, tablet, things); rig: the headset's floor in the world
-export function makeHands({ rig, game, holdsRepair = () => false }) {
+export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = () => false }) {
   const mat = (color, glow = 0) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, emissive: color, emissiveIntensity: glow });
   const skin = () => mat(0x8a8478, 0.03);
   // One hand, in the pointing ray's own frame: -z the way it points, y up, x to the right. side: +1 the left hand (its palm
@@ -376,9 +376,7 @@ export function makeHands({ rig, game, holdsRepair = () => false }) {
   // green and leaves focus before the player lets go. Keep that same grip
   // through shutoff, not across a tracking gap, another squeeze or a retry.
   let heldTap = null;
-  function tapPose(wish, presenting, hand, b) {
-    if (!presenting || game.phase !== 'night' || b.phase !== 'free' || b.holding >= 0 ||
-        !wish.grab || !hand || hand.gripLost || wish.fresh?.gap) return null;
+  function tapPose(b) {
     const jobs = game.session.night.jobs;
     if (b.focus?.o?.code === 'J12' && holdsRepair(b)) return jobs[b.focus.job];
     return heldTap?.fixedAt >= 0 && jobs[heldTap.idx] === heldTap ? heldTap : null;
@@ -386,7 +384,13 @@ export function makeHands({ rig, game, holdsRepair = () => false }) {
   // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }
   function frame(wish, presenting, head) {
     const L = wish.hands.left, Rr = wish.hands.right, b = body.state;
-    heldTap = tapPose(wish, presenting, L, b);
+    // The free hand is logical left in both layouts. Follow the actual
+    // handle, not proximity or a squeeze carried in from outside its reach.
+    // While carrying an object the trigger works the door instead.
+    const gripping = presenting && game.phase === 'night' && b.holding < 0 &&
+      wish.grab && L && !L.gripLost && !wish.fresh?.gap && !wish.fresh?.opened;
+    heldTap = gripping && b.phase === 'free' ? tapPose(b) : null;
+    const onHandle = heldTap || (gripping && holdsCover());
     left.visible = !!L; right.visible = !!Rr;
     left.scale.x = right.scale.x = XR.hands.light === 'left' ? -1 : 1;      // the hands changed over: each shape as its mirror picture
     // the right fist is closed on the torch; its first finger lies along the head and closes on the trigger
@@ -399,7 +403,7 @@ export function makeHands({ rig, game, holdsRepair = () => false }) {
     if (L) {
       left.position.set(L.grip[0], L.grip[1], L.grip[2]); left.quaternion.set(L.turn[0], L.turn[1], L.turn[2], L.turn[3]);
       const { index, rest } = wish.curl.left;
-      (gloves ? gloves.left : leftHand).curl(heldTap ? Math.max(index, rest) : index, Math.max(rest, b.holding >= 0 ? 0.6 : 0));
+      (gloves ? gloves.left : leftHand).curl(onHandle ? Math.max(index, rest) : index, Math.max(rest, b.holding >= 0 ? 0.6 : 0));
       left.updateMatrixWorld(true);
       _v.set(L.grip[0], L.grip[1], L.grip[2]).applyMatrix4(rig.matrixWorld);
       s.hand = [_v.x, _v.y, _v.z];
