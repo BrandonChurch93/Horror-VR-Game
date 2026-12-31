@@ -1,4 +1,4 @@
-# Horror VR Game · Status 676 · Dec 30, 2026 MT
+# Horror VR Game · Status 677 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -13,12 +13,17 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
-- MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`91a182d`), the free glove closes when you take a repair handle and keeps pointing for button presses. The [Staff phone](../FLOWS.md#escape-from-the-staff-phone) stays in the closed glove when the panel turns green. It swings back to the hook when you let go, and the work light fades. Pictures 2237–2240 are attached in the build chat.
+- MEASURED: the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`cb2c421`) now shows the [Armour hall keypad](../FLOWS.md#from-the-staff-locker-to-the-motion-sensor) above the glove as two rows of lights. An amber ring marks the next metal key. It fills when the press counts. Four bars track one second per key. Lifting early keeps the earned bars. The VR sequence is still 1 → 5 → 9 → Enter. On desktop, hold E. Pictures 2241–2244 are attached in the build chat.
+- MEASURED: with either glove, the panel showed HOLD 1 at 3:03 AM, HOLDING 5 with three bars at 3:04, HOLD 9 with an empty meter at 3:05 and green RESET OK at 3:06. The [grip](../tools/repair-grips.mjs), [button](../tools/button-repairs.mjs) and [repair guide](../tools/repair-guide.mjs) checks passed, including all 12 repairs with each flashlight hand and 408 handed guide readings.
+- MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down), the game matched 811 of 811 directions with the flashlight on the right and 814 of 814 on the left. Both runs fixed the Staff phone, keypad and tap, hid in the middle stall at 5:04 AM, won at 6 AM and started Night 2 at midnight in Security with zero repairs.
+- MEASURED: the local package matched the game commit. The private desktop, restricted Quest-style frame and separate tab served matching code and Antiquities lighting on the first request. Camera 9 opened at 375 px. In the separate tab without a headset, the title showed Quest Browser permission advice and muting left both clocks stopped.
+
+### Earlier playable checks
+
+- MEASURED: in `91a182d`, the free glove closes when you take a repair handle and keeps pointing for button presses. The [Staff phone](../FLOWS.md#escape-from-the-staff-phone) stays in the closed glove when the panel turns green. It swings back to the hook when you let go, and the work light fades. Pictures 2237–2240 are attached in the build chat.
 - MEASURED: the [repair grip test](../tools/repair-grips.mjs) passed all 12 jobs with each flashlight hand (11 grips and 9 finger presses per layout), including a second grip after releasing the phone early. On the managed Tesla T4, the first version returned the receiver from 44.8° to 0° while still held. With the fix, both runs reached 45° at green (1:18 AM) and returned to 0° with the glove open a quarter second later. The finger stayed extended on 5 at 3:04.
 - MEASURED: scripted Quest 3 emulation on that GPU (seed 1912, smooth sticks, muted, tablet down) matched 811 of 811 directions with the flashlight on the right and 814 of 814 on the left. Both runs fixed the phone, keypad and tap, hid in the middle stall at 5:04 AM, won at 6 AM and started Night 2 in Security with zero repairs.
 - MEASURED: the local package matched the game commit. Desktop, the restricted Quest-style frame and its separate tab each served the matching script and Antiquities lighting on the first request. A desktop click started Night 1. Camera 1 switched to 9 at 375 px and sound resumed after pause. Without a physical headset the separate tab displayed Quest Browser permission advice.
-
-### Earlier playable checks
 
 - MEASURED: in `a10fbdf`, the free glove closes around a hiding-place handle when the grip takes. An early squeeze leaves the index finger pointing. The [grip check](../tools/cover-grips.mjs) passed at all 23 hiding places from both sides with either hand, including misses, tracking gaps, carrying and release. Pictures 2233–2236 are attached in the build chat.
 - MEASURED: two scripted Quest 3 runs on a managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down) matched 811 of 811 directions with the flashlight on the right and 814 of 814 on the left. Both showed the fingers closing for the [Staff locker](../FLOWS.md#escape-from-the-staff-phone), sentry box and middle stall pulls, opening on release, and closing for the pushes out of the locker and box. Both fixed the phone, keypad and tap, hid in the stall at 5:04 AM, won at 6 AM and started Night 2 in Security.
@@ -575,7 +580,7 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: make the [Armour hall keypad](../src/game/keypad.js) easier to use at arm’s length. Picture 2240 shows the fingertip covering the small 5 key. Keep the reset sequence above the hand and make the next contact and accepted press easier to see with either hand. Preserve the physical key positions and the [working route](../FLOWS.md#from-the-staff-locker-to-the-motion-sensor).
+Next: make the [Statue](../src/creatures/statue.js) easier to spot on the first turn in the Great Hall. In picture 2244 the figure blends into the Antiquities doorway while the flashlight hits a pillar. MEASURED: at 4:42 AM the Statue was charging from 19.62 m away. At 4:43 the beam held it at 14.03 m. Keep darkness 3, the player's control of the beam and the [chase and escape](../FLOWS.md#from-the-staff-locker-to-the-motion-sensor) unchanged.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
