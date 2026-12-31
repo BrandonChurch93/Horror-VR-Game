@@ -35,7 +35,8 @@
 - Start: clock in on Night 1. Turn back toward the lockers beside the Sculpture court door. Follow HIDE to the middle one.
 - Steps: in VR, reach for the middle handle until the ends turn amber. Squeeze with your free hand. Check for blue bands, pull partway and let go. The door should spring shut without pulling you inside. Squeeze again and pull 20 cm toward you. Release at green. On desktop use E to enter and E again to leave.
 - Inside: watch the desk through the vents, then look right toward the Lobby. Check the first alarm on the tablet and close it. The alarm and distance should stay clear of the vents and the bar on your free hand’s side. During “Stay hidden”, release before green to stay inside. Once clear, squeeze again and push 15 cm away. Release at “Getting out”. The next direction should point to the Lobby, not back to the locker.
-- After restarting the recorder on seed 1180, check the Lobby camera and take cover in the same locker. The next alert should name the open case in Antiquities. Watch the distance count down under the alert as you push out.
+- After restarting the recorder on seed 1180, check the Lobby camera and take cover in the same locker. The next alert should name the open case in Antiquities. Raise the tablet to check the job, then lower it. The case reminder returns above the bar.
+- If the Statue approaches, “Danger · Stay hidden” takes the reminder’s place. With the door 8 cm out, check for “7 cm left” rather than “push 7 cm”. The desk through the vents should still show the case. Let go to stay inside or finish the push: “Getting out” should hold through release, then the case route should return on foot.
 - On a pursuit: the Listener can still hear a late entry. Check the approach through the vents and that a catch opens the door, then retry the same night. The door should be shut, the tablet closed and the hands free at midnight.
 
 ## Watch the Statue enter Security

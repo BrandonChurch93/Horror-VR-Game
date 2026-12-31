@@ -795,6 +795,20 @@ function queuedGrip(W, h, inside, warning = '') {
   };
   const idle = move(0, false);
   move(0, true, true);
+  if (inside && h === officeLocker && !warning) {
+    // A patrol can approach and leave while the guard holds the bar
+    // still. Change the advice, not the progress or the outstanding job.
+    const music = { what: 'music', near: [] };
+    const mix = [music, { what: 'heartbeat', hiding: true, hunted: false }, { what: 'fault', job: 'J7' }];
+    const held = caseAlarm + DISPATCH_BREAK + W.grab + ' held: push 7 cm';
+    assert.equal(move(.08, true), held);
+    music.near.push({ who: 'statue' });
+    n.coverWait = coverWait(mix);
+    assert.equal(move(.08, true), wait + DISPATCH_BREAK + W.grab + ' held: 7 cm left');
+    music.near.pop();
+    n.coverWait = coverWait(mix);
+    assert.equal(move(.08, true), held);
+  }
   const heading = inside ? (warning || coverGoal) + DISPATCH_BREAK : '';
   const hand = XR.hands.light === 'right' ? 'left' : 'right';
   const distance = h === sheets ? (warning ? '1 cm to go' : 'slide ' + hand + ' 1 cm')
