@@ -48,6 +48,39 @@ function antler(head, side, high) {
   }
 }
 
+// The dark bridge runs into the nose. Grade the jaw and the hollows
+// around the eyes on the hide itself; a pale rim on the glass eyes
+// caught the entire flashlight beam even from the opposite aisle.
+function face(head, coat) {
+  const skull = sweep([[-96,1,39,42],[-58,0,96,86],[12,2,109,96],[48,0,103,91],
+    [78,-7,90,81],[109,-20,73,69],[151,-30,62,57],[207,-44,54,52],
+    [248,-50,51,53],[282,-51,43,48],[302,-47,25,36]],16);
+  const base = new T.Color(coat), ridge = new T.Color(umber), jaw = new T.Color(0xd6b181);
+  head(paint(skull,(_,x,y,z) => {
+    const height = y + .22*x;
+    const bridge = Math.max(0, Math.min(1,(height-8)/59));
+    const socket = Math.hypot((x-66)/74,(y-12)/54,(Math.abs(z)-85)/42);
+    const cheek = Math.max(0, Math.min(1,(-height-23)/38));
+    return base.clone().lerp(ridge,bridge*.72).lerp(jaw,cheek*(x>116 ? .75 : .32))
+      .multiplyScalar(1-.81*Math.max(0,1-socket));
+  }),0xffffff,'head');
+  head(sweep([[117,-74,10,30],[196,-85,20,44],[252,-89,19,46],
+    [278,-84,16,39],[297,-73,8,26]],10),0xd6b181,'chin');
+  head(sweep([[257,-42,15,34],[281,-39,28,49],[305,-41,26,44],
+    [319,-43,13,29]],10),0x2b2121,'nose');
+  for (const s of pair) {
+    head(sweep([[18,34,3,6,79*s],[43,40,12,14,81*s],[65,37,11,14,75*s],
+      [101,17,2,6,64*s]],6),coat,'brow');
+    head(sweep([[33,17,2,5,90*s],[53,14,13,10,87*s],[70,11,15,13,82*s],
+      [84,7,10,11,78*s],[105,-5,2,5,69*s]],8),0x38221c,'socket');
+    head(oval(64,12,90*s,20,11,9,-.21),0x110f10,'eye');
+    head(oval(68,15,98*s,2.8,2.1,1.7),0xd1bea1,'catchlight');
+    head(oval(301,-36,42*s,12,6,6,.37),0x100e0d,'nostril');
+    head(sweep([[187,-68,1,2,43*s],[231,-77,3,4,46*s],
+      [274,-76,3,4,42*s],[303,-65,2,3,29*s]],5),0x39261d,'mouth');
+  }
+}
+
 function mount(add, [name,x,z,angle,size,coat,hx,hy,pitch,turn]) {
   const low = name==='grazing hind', high = name==='high stag';
   const put = (g,c,part) => add(g.scale(size,size,size).rotateY(-angle*Math.PI/180)
@@ -73,9 +106,12 @@ function mount(add, [name,x,z,angle,size,coat,hx,hy,pitch,turn]) {
     [533,1257,109,92],[621,1320,88,83]] :
     low ? [[282,909,157,142],[442,817,156,124],[576,673,114,103],[684,505,93,85],[811,377,78,77]] :
     [[257,891,173,155],[411,976,181,151],[555,1030,149,135],[681,1107,102,96],[780,1135,87,85]];
-  put(paint(sweep(neck,12),i => {
+  put(paint(sweep(neck,12),(i,x,y) => {
     const light = .5+.5*Math.cos(2*Math.PI*i/12);
-    return new T.Color(low ? 0xdeb382 : 0x573025).lerp(new T.Color(coat),light*.76);
+    const shoulder = Math.max(0,Math.min(1,(525-x)/240));
+    const throat = Math.max(0,Math.min(1,1-Math.hypot(x-hx,y-hy)/176));
+    return new T.Color(low ? 0xdeb382 : 0x573025).lerp(new T.Color(coat),
+      Math.max(shoulder, light*.76, throat*.83));
   }),0xffffff,'neck');
 
   // The nearer and farther limbs bear weight at different angles.
@@ -100,18 +136,12 @@ function mount(add, [name,x,z,angle,size,coat,hx,hy,pitch,turn]) {
 
   // Nose and eyes move with the skull, not the shoulder. The raised
   // animal looks out into the aisle; the hind noses the bracken.
-  head(sweep([[-96,1,39,42],[-58,0,96,86],[18,0,107,96],[76,-9,92,81],
-    [141,-28,65,60],[232,-49,53,54],[287,-54,41,48],[304,-47,23,36]],12),coat,'head');
-  head(oval(206,-90,0,92,22,47,-.14),ivory,'chin');
-  head(oval(290,-43,0,34,31,50,-.11),black,'nose');
+  face(head,coat);
   for (const s of pair) {
     head(sweep([[-35,48,24,20,55*s],[-82,91,47,33,105*s],
       [-146,134,40,31,161*s],[-203,164,4,6,199*s]],8),umber,'ear');
     head(sweep([[-36,59,8,11,78*s],[-72,104,29,24,120*s],
       [-125,136,25,20,172*s],[-184,161,3,4,195*s]],7),0xddb284,'inner ear');
-    head(oval(60,10,83*s,48,31,11,-.24),ivory,'brow');
-    head(oval(67,8,89*s,32,21,13,-.24),black,'eye');
-    head(oval(69,12,100*s,6,6,3),0xffedc8,'catchlight');
     if (!low) antler(head,s,high);
   }
 }
