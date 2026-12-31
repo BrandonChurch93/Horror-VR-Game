@@ -10,6 +10,13 @@
 // "Snap step, degrees", "Darkened edge while a stick moves the view" and "Buzz on reach and Statue hold".
 import { ampLayout } from '../game/amp-layout.js';
 
+// The tent and drawings alcove have the same lateral bar. Reserve the
+// entire stroke, but measure the lip from each opening's own lower edge.
+const slideSill = () => ({
+  gap: 0.01, aspect: 10, height: 0.06, least: 0.0225, inside: 0.965, belowGrip: 0.515,
+  rail: { far: 0.665, turn: 31, back: 29, wing: 73, slide: true },
+});
+
 export const XR = {
   stick: {
     dead: 0.15,        // tilt under this is no tilt (0..1): a stick at rest is never exactly 0
@@ -553,6 +560,7 @@ export const XR = {
         H14: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
         H16: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
         H18: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
+        H19: { offset: 0.135, turn: [27, 47], peekSlope: 0.73 },
         H21: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H23: { offset: 0.06, turn: [18, 40] },
         H5: { offset: 0.025, turn: [26, 54] },
@@ -561,7 +569,7 @@ export const XR = {
     },
     coverInset: 3,      // degrees of space above the words when looking down to pull
     sooner: { J1: 18, J2: 18, J3: 18, J5: 18, J6: 18, J7: 18, J8: 18, J9: 18, J10: 18, J11: 18,
-      J12: 18, H6: 22, H22: 22, 'corridor#6': 22, 'H21 shut': 14, H18: 14, 'H18 shut': 14, H17: 22, H19: 22,
+      J12: 18, H6: 22, H22: 22, 'corridor#6': 22, 'H21 shut': 14, H18: 14, 'H18 shut': 14, H17: 22, H19: 14, 'H19 shut': 14,
       // The turns from the window and valve end looking down at a brass pull.
       // Bring the controller name back in before it leaves the far eye.
       H20: 14, 'H20 shut': 14, H3: 14, 'H3 shut': 14,
@@ -576,9 +584,9 @@ export const XR = {
     // R676: use those same limits for the open upright sarcophagus on the way in.
     // Keep the grip, text size, exit instruction and the rest of the museum unchanged.
     // R687: the same recentering on the run to the wolf diorama pull.
-    // R697: include the open gallery curtain on entry. Leave the exit and the grip alone.
+    // When the curtain is gone the turn to the boards still needs the alternative route.
     ends: { J1: true, J2: true, J3: true, J5: true, J6: true, J7: true, J8: true, J9: true, J10: true,
-      J11: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true, H2: true, 'H2 shut': true,
+      J11: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true, 'H19 shut': true, H2: true, 'H2 shut': true,
       H12: true, 'H12 shut': true, 'H18 shut': true, H21: true,
       H1: true, 'H1 shut': true, H13: true, 'H13 shut': true, H14: true, 'H14 shut': true },
     // One line below the opening. Gap in metres beyond the soft edge; heights
@@ -587,10 +595,7 @@ export const XR = {
       H1: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
       // Looking up the aisle at an angle can clip the far end. Let the
       // line fit the lens without sliding its near end across the grip.
-      // The tent grip goes sideways, toward the canvas, not away
-      // from the eye. Leave room all the way out to the end stop.
-      H12: { gap: 0.01, aspect: 10, height: 0.06, least: 0.0225, inside: 0.965, belowGrip: 0.515,
-        rail: { far: 0.665, turn: 31, back: 29, wing: 73, slide: true } },
+      H12: slideSill(),
       H13: { gap: 0.045, aspect: 12, height: 0.069, least: 0.04, inside: 0.965, holdEnd: true },
       H14: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
       // The keeper's spring rod stands in front of the glass. Set
@@ -598,6 +603,7 @@ export const XR = {
       H16: { gap: 0.01, aspect: 10, height: 0.06, least: 0.0225, inside: 0.95, belowGrip: 0.68,
         rail: { far: 0.625, turn: 22, back: 20, wing: 54 } },
       H18: { gap: 0.01, aspect: 12, height: 0.069, least: 0.032, inside: 0.965, holdEnd: true },
+      H19: slideSill(),
       // The Listener walks right up to the coats. Put the exit cue
       // under the grip, not across its face when the guard looks down.
       H21: { gap: 0.01, aspect: 12, height: 0.069, least: 0.032, inside: 0.965, holdEnd: true, belowGrip: 0.65 },

@@ -253,7 +253,18 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     }
     door.show(null);
     door.takeDown(true);
+    hideOpen[h.i] = 0;
+    const closed = { phase: 'free', focus: { kind: 'hide', o: h, open: false } };
+    const grip = way.edgeOf(h, 'in').rest;
+    assert(way.absent(h));
+    door.show(closed, 1);
+    way.step(closed, { left: { grip } }, { grab: true, closed: true, at: grip });
+    way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b: closed });
+    assert(!way.state().drawn && !way.holds() && !live.visible && !way.state().inner, 'grip without a curtain');
+    assert.equal(way.barGrip(closed, grip), null);
     assert(!door.state().hung && !blocked(h.eye), 'cloth stayed in boarded opening');
+    way.hide();
+    hideOpen[h.i] = 1;
     door.takeDown(false);
     assert(blocked(h.eye), 'missing on next night');
   } else if (boiler) {
@@ -540,7 +551,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     way.hide();
     const b = inside ? { phase: 'hidden', hidden: h.i } : { phase: 'free', focus: { kind: 'hide', o: h, open: true } };
     const e = way.edgeOf(h, inside ? 'out' : 'in');
-    if (sheets || scaffold || tent || rail || booth) {
+    if (sheets || scaffold || tent || rail || booth || alcove) {
       assert.equal(e.kind,'soft');
       assert.equal(e.need,inside ? .15 : .2);
       assert.equal(way.edgeHint(h,inside),rail && !inside ? 'right' : light === 'right' ? 'left' : 'right');
@@ -553,7 +564,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const banded = booth || tent || staff || keeper || code === 'H11' || code === 'H23';
+    const banded = booth || tent || alcove || staff || keeper || code === 'H11' || code === 'H23';
     if (banded) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];

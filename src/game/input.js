@@ -330,7 +330,10 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
     // promise zero while the latch still needs the last few millimetres.
     const cm = Math.max(1, Math.ceil(distance * 100 - 1e-5)) + ' cm';
     const move = action.slide ? 'slide ' + action.slide : inside ? 'push' : 'pull';
-    return prefix + key + ' held: ' + (wait ? cm + ' left' : move + ' ' + cm);
+    // When the guard should wait, report progress without urging an
+    // exit. "8 cm left" could send a right-handed slide the wrong way.
+    const remaining = cm + (action.slide ? ' to go' : ' left');
+    return prefix + key + ' held: ' + (wait ? remaining : move + ' ' + cm);
   }
   if (wait && action === 'push') return prefix + 'Exit bar: ' + key.toLowerCase();
   if (inside && heading && action === 'retry')

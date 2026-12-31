@@ -680,7 +680,7 @@ export function installXR(o) {
       const atPanel = (faultLine || atRepair || routePanel) && XR.words.panelLine.jobs.includes(aboutNow);
       const repairView = ((ownLine && faultLine || atRepair) && aboutNow === 'J7') || atPanel
         ? G.tablet.group.visible ? dock : promptEyes(cameras) : null;
-      // The tent's sliding rail has space for a second row below the
+      // The tent and curtain rails have space for a second row below the
       // grip. Wait for the tablet to finish moving before using it.
       const shape = spot && XR.words.sill?.[spot.code];
       const sill = shape && exitLine && gb.state.phase === 'hidden' && way.atEdge(spot.code) &&

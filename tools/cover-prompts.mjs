@@ -889,7 +889,7 @@ function fittedSlide(h, W, hand, inside, full) {
   if (inside) {
     assert.equal(label(alarm), alarm + DISPATCH_BREAK + held + '8 cm');
     assert.equal(label(alarm, true), held + '8 cm');
-    assert.equal(label(wait), wait + DISPATCH_BREAK + key + ' held: 8 cm left');
+    assert.equal(label(wait), wait + DISPATCH_BREAK + key + ' held: 8 cm to go');
     assert.equal(pauseUnderCover(h, source, full, true).handAction, held + '8 cm');
   }
   move(need / 2, false);
@@ -939,9 +939,10 @@ for (const light of ['left', 'right']) {
     pullIn(W, spot, full);
     pushOut(W, spot, full);
   }
-  for (const h of [booth, tent]) for (const inside of [false, true]) for (const full of [false, true])
+  for (const h of [booth, tent, curtain]) for (const inside of [false, true]) for (const full of [false, true])
     fittedSlide(h, W, hand, inside, full);
   underCover(W, edge, tent, hand + ' grip + slide ' + hand);
+  underCover(W, edge, curtain, hand + ' grip + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait + DISPATCH_BREAK + 'Exit: ' + hand + ' trigger + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait, true), 'Exit: ' + hand + ' trigger + slide ' + hand);
   assert.equal(coverPrompt(W, edge, van, true, true, wait), wait + DISPATCH_BREAK + 'Exit: squeeze ' + hand + ' trigger');

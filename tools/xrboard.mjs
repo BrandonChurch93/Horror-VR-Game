@@ -146,7 +146,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   board.canvas.width = 306;
   for (const hand of ['Left', 'Right']) {
     const held = hand + ' grip held:';
-    for (const motion of ['pull 20 cm', 'pull 10 cm', 'pull 1 cm', 'push 15 cm', 'slide left 10 cm', 'slide right 1 cm', '8 cm left']) {
+    for (const motion of ['pull 20 cm', 'pull 10 cm', 'pull 1 cm', 'push 15 cm', 'slide left 10 cm', 'slide right 1 cm', '8 cm left', '15 cm to go']) {
       const text = held + ' ' + motion;
       printed.length = 0;
       w.frame({ screen: null, prompt: { lines: [{ text, size: .28 }] }, head: [0, 1.62, 0], yaw: 0 });
@@ -752,20 +752,22 @@ for (const shut of [false, true]) {
     ['H14', 'Left grip: pull to hide (The crate the bronze came in)'], ['H14 shut', refusal('H14')],
     ['H16', 'Left grip: pull to hide (Inside the wolf diorama)'],
     ['H18', 'Left grip: pull to hide (Gilded shrine in the tomb)'], ['H18 shut', refusal('H18')],
+    ['H19', 'Left grip: slide left to hide (Curtained drawings alcove)'], ['H19 shut', refusal('H19')],
     ['H21', 'Left grip: slide right to hide (Cloakroom rail)'], ['H21 shut', refusal('H21')],
     ['H1', 'Left grip: pull to hide (Crate with a loose side)'], ['H1 shut', refusal('H1')]]) {
     const scaffold = about.startsWith('H13'), keeper = about === 'H16', east = scaffold || keeper || about.startsWith('H3');
     const shrine = about.startsWith('H18'), crate = about.split(' ')[0] === 'H1';
     const north = crate || shrine || about.startsWith('H4'), court = about.startsWith('H14');
     const tent = about.startsWith('H12'), rail = about.startsWith('H21'), at = about.endsWith(' shut') ? null : about;
-    const head = rail ? [32.4, 1.7, 35.833] : shrine ? [57.606, 1.7, 18.106] : tent ? [12.491, 1.7, 28] : keeper ? [41.167, 1.7, 14.033] : court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
     const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === about.split(' ')[0]);
+    const alcove = h.code === 'H19';
+    const head = alcove ? [h.ex, 1.7, h.ey] : rail ? [32.4, 1.7, 35.833] : shrine ? [57.606, 1.7, 18.106] : tent ? [12.491, 1.7, 28] : keeper ? [41.167, 1.7, 14.033] : court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
     const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...h, z:h.y, ez:h.ey }] }), m = w.boards.small.mesh;
     const prompt = { lines: [{ text, size: .28 }] }, { width, height } = m.geometry.parameters;
     let edge = 0;
     for (let step = 0; step <= 42; step++) {
-      const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = (court ? 1+u : north ? u-1 : east ? u : -u)*Math.PI / 2;
-      const pitch = tent || shrine || rail ? THREE.MathUtils.degToRad(-42*u) : -.19 - .49 * u;
+      const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = (court || alcove ? 1+u : north ? u-1 : east ? u : -u)*Math.PI / 2;
+      const pitch = tent || shrine || rail || alcove ? THREE.MathUtils.degToRad(-42*u) : -.19 - .49 * u;
       w.frame({ head, yaw, pitch, prompt, about, at, coverLine: true, lens: promptLens(eyes, pitch, false, true) });
       for (const [i, eye] of eyes.entries()) {
         eye.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -782,7 +784,7 @@ for (const shut of [false, true]) {
 }
 // Follow the Lamplighter from the crate and the low Listener through
 // the scaffold's diagonal opening. Both hands must keep the prompt.
-for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
+for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H19', 'H21']) {
   const { makeHide } = await import('../src/xr/hide.js');
   const { hand, stage } = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json')));
   const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === code);
@@ -795,11 +797,12 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
   const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
   const shape = XR.words.sill[code], sill = shape ? { shape, eyes: { whole } } : null;
   const tent = code === 'H12', keeper = code === 'H16';
-  const slide = tent || code === 'H13' || code === 'H21';
+  const track = tent || code === 'H19';
+  const slide = track || code === 'H13' || code === 'H21';
   const sin = Math.sin(shell.look), cos = Math.cos(shell.look);
   const atSpot = (side, under, far) => [head[0] + side*cos - far*sin, head[1] - under, head[2] - side*sin - far*cos];
   const bounds = (points, eye) => new THREE.Box2().setFromPoints(points.map(p => new THREE.Vector3(...p).project(eye)));
-  const poses = tent ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42],
+  const poses = track ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42],
       [19,-30], [19,-32], [20,-34], [26,-34], [27,-38], [34,-36], [0,0,.18], [0,-39,.18], [23,-33,.18], [32,1,.12], [39,-31,.18], [48,-31,.18]]
     : code === 'H18' ? [[0,0], [-76,4], [-68,6], [-52,6], [-39,5], [-32,5], [0,-32], [0,-42]]
     : code === 'H21' ? [[0,0], [-36,-12], [-22,-9], [14,-13], [24,-14], [31,-21],
@@ -817,25 +820,27 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
     const prompt = { lines: [{ text: name + ' grip: ' + action + ' to get out', size: .28 }] };
     w.aside(sign * clear.offset, clear.turn, clear.peekSlope);
     const misses = [];
-    // Bound the collars at both ends of the stroke. The tent slides
+    // Bound the collars at both ends of the stroke. Both cloth grips slide
     // sideways, the keeper rod pushes away. Project for each eye.
     const stroke = [];
-    if (keeper || tent) {
+    if (keeper || track) {
       const { inside: rod, bar } = XR.way, r = bar.thick * .62;
       for (const d of [0, rod.push]) for (const x of [-r, r])
         for (const y of [-bar.long/2, bar.long/2]) for (const z of [-r, r])
-          stroke.push(atSpot(-sign * (rod.aside + (tent ? d : 0)) + x, rod.under + y, rod.far + z + (keeper ? d : 0)));
+          stroke.push(atSpot(-sign * (rod.aside + (track ? d : 0)) + x, rod.under + y, rod.far + z + (keeper ? d : 0)));
     }
     // A new phone alarm replaces the tent's status, not the exit action.
     // Alternate the two layouts so the canvas must actually paint both
     // lines again at every angle, including a glance down at the glove.
     const views = [prompt], alarmMisses = [];
-    if (tent) {
+    if (track) {
       const input = sign > 0 ? WORDS.headset : WORDS['headset, flashlight left'];
       const edge = Object.assign(() => true, { hint: () => ({ slide: name.toLowerCase(), slideLeft: .079 }) });
-      const exit = coverStatus(coverPrompt(input, edge, h, true, false, 'No alarms')).exit;
-      views.push({ lines: [{ text: 'Phone in Staff room · ' + input.tabletKey + ': tablet', ink: '#ffce80', bold: true },
+      const heading = tent ? 'No alarms' : coverHeading('Danger · Stay hidden', '5:59 AM · ' + DAWN_GOAL);
+      const { compact, exit } = coverStatus(coverPrompt(input, edge, h, true, false, heading));
+      if (tent) views.push({ lines: [{ text: 'Phone in Staff room · ' + input.tabletKey + ': tablet', ink: '#ffce80', bold: true },
         { text: exit, size: .28 }] });
+      else views.push({ lines: [{ text: compact + ' · ' + exit, size: .24, ink: '#ffce80' }] });
     }
     for (const [turn, tilt, lean = 0] of poses) for (const label of views) {
       const yaw = shell.look + THREE.MathUtils.degToRad(slide || keeper ? sign * turn : turn), pitch = THREE.MathUtils.degToRad(tilt);
@@ -863,13 +868,16 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
         underGap && besideGrip && lowPass;
       if (label !== prompt) {
         const size = w.where().prompt;
-        if (!clearView || Math.abs(size.wide / size.high - shape.aspect / 2) > 1e-6 ||
-          printed.length !== 2 || printed[0] !== label.lines[0].text || printed[1] !== name + ' grip held: ' + action + ' 8 cm')
+        const exit = name + ' grip held: ' + action + ' 8 cm';
+        const expected = tent ? [label.lines[0].text, exit] : ['Wait · 5:59 / 6 AM · ' + name + ' grip held: 8 cm to go'];
+        if (!clearView || Math.abs(size.wide / size.high - shape.aspect / expected.length) > 1e-6 ||
+          JSON.stringify(printed) !== JSON.stringify(expected))
           alarmMisses.push([turn, tilt, lean, ...printed]);
       } else if (!clearView) misses.push([turn, tilt, lean]);
     }
     say(!misses.length, name + ' grip: ' + code + ' exit fits both eyes below the opening through the patrol and ' + action, JSON.stringify(misses));
     if (tent) say(!alarmMisses.length, name + ' grip: tent phone alert and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
+    if (code === 'H19') say(!alarmMisses.length, name + ' grip: gallery 5:59 clock, warning and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
     if (code !== 'H1') continue;
     // Checking the case alarm from the dock crate. A whole prompt can
     // still obscure the tablet's warning and count as it turns a corner.

@@ -29,7 +29,7 @@ function wrap(g, text, max) {
   const out = []; let line = '';
   // Treat timers, the shift clock with its separator and each short grip
   // motion as units. Wrap before "pull 20 cm", not before the "cm".
-  const words = String(text).match(/\(\d+(?:\.\d+)? s\)|(?:· )?\d{1,2}:\d{2} \/ \d{1,2} AM|(?:pull |push |slide (?:left|right) )?\d+ cm(?: left)?\b|\S+/g) ?? [];
+  const words = String(text).match(/\(\d+(?:\.\d+)? s\)|(?:· )?\d{1,2}:\d{2} \/ \d{1,2} AM|(?:pull |push |slide (?:left|right) )?\d+ cm(?: left| to go)?\b|\S+/g) ?? [];
   for (const word of words) {
     const tryLine = line ? line + ' ' + word : word;
     if (line && g.measureText(tryLine).width > max) {
@@ -309,7 +309,7 @@ export function makeWords({ scene, hides = [] }) {
   const W = XR.words;
   // Height of the prompt between the hand and the entrance sign.
   // A closed spot has no open grip (at), only a refusal (about).
-  const limits = { H1: 1.66, H6: 1.66, H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66, H18: 1.66, H21: 1.57 };
+  const limits = { H1: 1.66, H6: 1.66, H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66, H18: 1.66, H19: 1.57, H21: 1.57 };
   const plates = new Map();
   for (const h of hides) {
     const limit = limits[h.code];
@@ -405,7 +405,7 @@ export function makeWords({ scene, hides = [] }) {
     if (!w || !on(w, I.edge)) w = [0, 1, 2, 3].map(k => wall(k)).find((q) => on(q, 0)) ?? w ?? wall(((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4);
     const strip = w.k === 0 && sill?.shape, rail = asideM && strip?.rail;
     // The exit bar projects across the middle of a pan at the wolf
-    // case and the tent. Use the other end of the rail on a turn past
+    // case, tent and curtain. Use the other end of the rail on a turn past
     // it; never sweep the lettering across a hand.
     let railEnd = 0;
     if (rail) {
