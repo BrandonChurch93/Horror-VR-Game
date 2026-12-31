@@ -34,6 +34,9 @@ const lid = body.hides.find(h => h.code === 'H17');
 const shrine = body.hides.find(h => h.code === 'H18');
 const antiquities = h => h === lid || h === shrine;
 const rail = body.hides.find(h => h.code === 'H21');
+const boiler = body.hides.find(h => h.code === 'H7');
+const scaffold = body.hides.find(h => h.code === 'H13');
+const slides = [sheets, boiler, scaffold, tree, rail];
 const van = body.hides.find(h => h.code === 'H2');
 const stall = body.hides.find(h => h.code === 'H23');
 const booth = body.hides.find(h => h.code === 'H5');
@@ -794,7 +797,8 @@ function queuedGrip(W, h, inside, warning = '') {
     : h === officeLocker ? caseAlarm
     : antiquities(h) ? dawnClock
     : h === sheets ? 'Repair: Cameras in Security office' : 'Repair: Burst pipe in Storage';
-  const draw = h.code === 'H1' ? boarded : h === lid ? wired : h === sheets || h === shrine ? figuresNight : night;
+  const draw = h.code === 'H1' ? boarded : h === lid ? wired : h === sheets || h === shrine ? figuresNight
+    : h === rail || h === scaffold ? hung : night;
   assert(draw.hideOpen[h.i], h.code + ' must be available on the test night');
   const n = { ...draw, P: { ...draw.P, hidden: inside ? h.i : -1 }, coverGoal, coverWait: warning };
   if (!inside) assert(body.put(h.ex, h.ez, h.x, h.z));
@@ -827,7 +831,8 @@ function queuedGrip(W, h, inside, warning = '') {
   const watched = warning === wait && antiquities(h) ? wait + ' · 5:59 / 6 AM' : warning;
   const heading = inside ? (watched || coverGoal) + DISPATCH_BREAK : '';
   const hand = XR.hands.light === 'right' ? 'left' : 'right';
-  const distance = h === sheets ? (warning ? '1 cm to go' : 'slide ' + hand + ' 1 cm')
+  const slide = h === rail && !inside ? 'right' : hand;
+  const distance = slides.includes(h) ? (warning ? '1 cm to go' : 'slide ' + slide + ' 1 cm')
     : warning ? '1 cm left' : inside ? 'push 1 cm' : 'pull 1 cm';
   assert.equal(move(need - .001, true), heading + W.grab + ' held: ' + distance);
   const pending = inside ? heading + 'Getting out' : 'Getting in';
@@ -963,7 +968,7 @@ function fittedSlide(h, W, hand, inside, full) {
   };
   const label = (heading, tablet) => coverPrompt(W, edge, h, inside, full, heading, tablet);
   const key = full ? W.use : W.grab;
-  const held = key + ' held: slide ' + hand + ' ';
+  const held = key + ' held: slide ' + (h === rail && !inside ? 'right' : hand) + ' ';
   const alarm = h === sheets ? 'Repair: Cameras in Security office' : 'Repair: Motion sensor in Armour hall';
   move(0, false);
   const idle = label();
@@ -1032,9 +1037,9 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
-  for (const h of [confessional, wardrobe, sheets, officeLocker, lid, shrine, ...freight]) for (const inside of [false, true]) queuedGrip(W, h, inside);
+  for (const h of [confessional, wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) for (const inside of [false, true]) queuedGrip(W, h, inside);
   // A patrol takes priority over a repair, even after release.
-  for (const h of [wardrobe, sheets, officeLocker, lid, shrine, ...freight]) queuedGrip(W, h, true, wait);
+  for (const h of [wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) queuedGrip(W, h, true, wait);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);
@@ -1045,7 +1050,7 @@ for (const light of ['left', 'right']) {
       pushOut(W, spot, full);
     }
   }
-  for (const h of [sheets, booth, tent, curtain]) for (const inside of [false, true]) for (const full of [false, true])
+  for (const h of [...slides, booth, tent, curtain]) for (const inside of [false, true]) for (const full of [false, true])
     fittedSlide(h, W, hand, inside, full);
   underCover(W, edge, sheets, hand + ' grip + slide ' + hand);
   underCover(W, edge, tent, hand + ' grip + slide ' + hand);

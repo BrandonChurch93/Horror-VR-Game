@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { floorLit } from '../core/play.js';
 import { hardware } from './repair-hardware.js';
-import { trackedSlide } from './sliding-handles.js';
+import { lowSlideStay, trackedSlide } from './sliding-handles.js';
 
 // The continuous wrap in room.py has an open seam down the east face.
 // Gather both skins there, not a second curtain in front of the old one.
@@ -85,5 +85,5 @@ export function buildScaffoldSheets(group, cloth, h, oak) {
   group.add(root);
   // The exit faces across the search path. A full-height upper rail
   // crosses the Listener's head at the near end of its pass.
-  return trackedSlide(root, h, cloth, span, 1.948, { braces: fittings(root, oak), insideStay: .064 });
+  return trackedSlide(root, h, cloth, span, 1.948, { braces: fittings(root, oak), insideStay: lowSlideStay });
 }

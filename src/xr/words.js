@@ -309,8 +309,8 @@ export function makeWords({ scene, hides = [] }) {
   const W = XR.words;
   // Height of the prompt between the hand and the entrance sign.
   // A closed spot has no open grip (at), only a refusal (about).
-  const limits = { H1: 1.66, H3: 1.66, H4: 1.57, H6: 1.66, H8: 1.66, H10: 1.66,
-    H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66,
+  const limits = { H1: 1.66, H3: 1.66, H4: 1.57, H6: 1.66, H7: 1.57, H8: 1.66, H10: 1.66,
+    H12: 1.57, H13: 1.57, H14: 1.66, H15: 1.57, H16: 1.66,
     H18: 1.66, H19: 1.57, H20: 1.66, H21: 1.57, H22: 1.66 };
   const plates = new Map();
   for (const h of hides) {
@@ -439,10 +439,8 @@ export function makeWords({ scene, hides = [] }) {
     // working hand and the extra drop on a diagonal look out of cover.
     const centre = (r, h) => {
       const c0 = Math.min(w.ends[1] - r, Math.max(w.ends[0] + r, w.u ?? 0));
-      // At the scaffold, keep the end nearest the grip in place as the
-      // opposite end is fitted to the lens. Mirror for the other hand.
-      const target = rail ? railEnd + Math.sign(asideM) * (board.wing ? -r : r)
-        : strip?.holdEnd ? asideM + Math.sign(asideM) * (r - w.dist * strip.height * strip.aspect / 2) : asideM;
+      // Fit the far end to the lens without moving the near end onto the grip.
+      const target = rail ? railEnd + Math.sign(asideM) * (board.wing ? -r : r) : asideM;
       const c = board.wing ? target : c0 + front * ((asideM > 0 ? Math.max(c0, target) : Math.min(c0, target)) - c0);
       let v = w.k === 0 ? -(lip + h / 2) : n.up * s;
       if (slope && w.k !== 2) v -= (1 - front) * Math.max(0, slope * Math.hypot(w.dist, c) + v);

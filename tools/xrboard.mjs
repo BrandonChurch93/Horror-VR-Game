@@ -748,22 +748,24 @@ for (const shut of [false, true]) {
   for (const [about, text] of [['H20', 'Left grip: pull to hide (Confessional)'], ['H20 shut', refusal('H20')],
     ['H3', 'Left grip: pull to hide (Wardrobe)'], ['H3 shut', refusal('H3')],
     ['H4', 'Right grip: slide right to hide (Among the sheeted figures)'], ['H4 shut', refusal('H4')],
+    ['H7', 'Right grip: slide right to hide (Gap between the boilers)'],
     ['H12', 'Left grip: slide left to hide (Campaign tent)'], ['H12 shut', refusal('H12')],
     ['H13', 'Left grip: slide left to hide (Sheeted scaffold)'], ['H13 shut', refusal('H13')],
     ['H14', 'Left grip: pull to hide (The crate the bronze came in)'], ['H14 shut', refusal('H14')],
+    ['H15', 'Left grip: slide left to hide (Red curtains)'],
     ['H16', 'Left grip: pull to hide (Inside the wolf diorama)'],
     ['H18', 'Left grip: pull to hide (Gilded shrine in the tomb)'], ['H18 shut', refusal('H18')],
     ['H19', 'Left grip: slide left to hide (Curtained drawings alcove)'], ['H19 shut', refusal('H19')],
     ['H21', 'Left grip: slide right to hide (Cloakroom rail)'], ['H21 shut', refusal('H21')],
     ['H22', 'Right grip: pull to hide (Office locker)'],
     ['H1', 'Left grip: pull to hide (Crate with a loose side)'], ['H1 shut', refusal('H1')]]) {
-    const scaffold = about.startsWith('H13'), keeper = about === 'H16', east = scaffold || keeper || about.startsWith('H3');
+    const scaffold = about.startsWith('H13'), keeper = about === 'H16', east = scaffold || keeper || about.startsWith('H3') || about === 'H15';
     const shrine = about.startsWith('H18'), crate = about.split(' ')[0] === 'H1';
-    const north = crate || shrine || about.startsWith('H4'), court = about.startsWith('H14');
+    const north = crate || shrine || about.startsWith('H4') || about === 'H7', court = about.startsWith('H14');
     const tent = about.startsWith('H12'), rail = about.startsWith('H21'), at = about.endsWith(' shut') ? null : about;
     const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === about.split(' ')[0]);
     const office = h.code === 'H22', alcove = h.code === 'H19';
-    const head = alcove || office ? [h.ex, 1.7, h.ey] : rail ? [32.4, 1.7, 35.833] : shrine ? [57.606, 1.7, 18.106] : tent ? [12.491, 1.7, 28] : keeper ? [41.167, 1.7, 14.033] : court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
+    const head = alcove || office || about === 'H7' || about === 'H15' ? [h.ex, 1.7, h.ey] : rail ? [32.4, 1.7, 35.833] : shrine ? [57.606, 1.7, 18.106] : tent ? [12.491, 1.7, 28] : keeper ? [41.167, 1.7, 14.033] : court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
     const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...h, z:h.y, ez:h.ey }] }), m = w.boards.small.mesh;
     const prompt = { lines: [{ text, size: .28 }] }, { width, height } = m.geometry.parameters;
     let edge = 0;
@@ -787,7 +789,7 @@ for (const shut of [false, true]) {
 }
 // Follow the Lamplighter from the crate and the low Listener through
 // the scaffold's diagonal opening. Both hands must keep the prompt.
-for (const code of ['H1', 'H3', 'H4', 'H8', 'H10', 'H12', 'H13', 'H14', 'H16', 'H17', 'H18', 'H19', 'H20', 'H21', 'H22']) {
+for (const code of ['H1', 'H3', 'H4', 'H7', 'H8', 'H10', 'H12', 'H13', 'H14', 'H15', 'H16', 'H17', 'H18', 'H19', 'H20', 'H21', 'H22']) {
   const { makeHide } = await import('../src/xr/hide.js');
   const { hand, stage } = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json')));
   const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === code);
@@ -803,8 +805,8 @@ for (const code of ['H1', 'H3', 'H4', 'H8', 'H10', 'H12', 'H13', 'H14', 'H16', '
   const crates = code === 'H1' || code === 'H14', cupboards = code === 'H8' || code === 'H10';
   const antiquities = code === 'H17' || code === 'H18', pushAlarm = wardrobe || office || antiquities || crates || cupboards;
   const pushBar = pushAlarm || code === 'H16' || code === 'H20';
-  const sheets = code === 'H4', track = tent || sheets || code === 'H19';
-  const slide = track || code === 'H13' || code === 'H21';
+  const sheets = code === 'H4', slideAlarm = sheets || ['H7', 'H13', 'H15', 'H21'].includes(code);
+  const slide = tent || slideAlarm || code === 'H19';
   const sin = Math.sin(shell.look), cos = Math.cos(shell.look);
   const atSpot = (side, under, far) => [head[0] + side*cos - far*sin, head[1] - under, head[2] - side*sin - far*cos];
   // On a sharp turn one end of the grip can be behind the eye. Test
@@ -817,7 +819,7 @@ for (const code of ['H1', 'H3', 'H4', 'H8', 'H10', 'H12', 'H13', 'H14', 'H16', '
     return bar.every(p => p.x < min.x * p.w) || bar.every(p => p.x > max.x * p.w) ||
       bar.every(p => p.y < min.y * p.w) || bar.every(p => p.y > max.y * p.w);
   };
-  const poses = track ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42],
+  const poses = slide && code !== 'H13' && code !== 'H21' ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42],
       [19,-30], [19,-32], [20,-34], [26,-34], [27,-38], [34,-36], [0,0,.18], [0,-39,.18], [23,-33,.18], [32,1,.12], [39,-31,.18], [48,-31,.18]]
     : antiquities ? [[0,0], [-76,4], [-68,6], [-52,6], [-39,5], [-32,5], [0,-32], [0,-42],
       [76,4], [68,6], [52,6], [39,5], [32,5], [-68,6,.18], [68,6,.18], [0,0,.18],
@@ -843,6 +845,7 @@ for (const code of ['H1', 'H3', 'H4', 'H8', 'H10', 'H12', 'H13', 'H14', 'H16', '
   if (office) poses.push([0,-25], [-41,-19], [41,-19], [-67,-9], [-67,0], [-76,5],
     [67,-9], [67,0], [76,5], [23,-36], [0,-36]);
   if (sheets) poses.push([-52,-18], [-24,-24], [-18,-26], [-4,-28], [3,-28], [11,-24]);
+  if (slideAlarm && !sheets) poses.push([0,0,.18], [0,-39,.18], [24,-27,.15], [-25,-14], [40,-16], [-36,-22]);
   for (const [name, sign] of [['Left', 1], ['Right', -1]]) {
     const { w } = make(), m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
     const action = slide ? 'slide ' + name.toLowerCase() : 'push';
@@ -852,18 +855,18 @@ for (const code of ['H1', 'H3', 'H4', 'H8', 'H10', 'H12', 'H13', 'H14', 'H16', '
     // Bound the collars at both ends of the stroke. The cloth grips slide
     // sideways; the hinged doors push away.
     const stroke = [];
-    if (pushBar || track) {
+    if (pushBar || slide) {
       const { inside: rod, bar } = XR.way, r = bar.thick * .62;
       for (const d of [0, rod.push]) for (const x of [-r, r])
         for (const y of [-bar.long/2, bar.long/2]) for (const z of [-r, r])
-          stroke.push(atSpot(-sign * (rod.aside + (track ? d : 0)) + x, rod.under + y, rod.far + z + (pushBar ? d : 0)));
+          stroke.push(atSpot(-sign * (rod.aside + (slide ? d : 0)) + x, rod.under + y, rod.far + z + (pushBar ? d : 0)));
     }
     // A new phone alarm replaces the tent's status, not the exit action.
     // Alternate the two layouts so the canvas must actually paint both
     // lines again at every angle, including a glance down at the glove.
     const views = [prompt], alarmMisses = [], warningMisses = [];
     let warningView;
-    if (track || pushAlarm) {
+    if (slide || pushAlarm) {
       const input = sign > 0 ? WORDS.headset : WORDS['headset, flashlight left'];
       const edge = Object.assign(() => true, { hint: () => pushAlarm ? { pushLeft: .079 } : { slide: name.toLowerCase(), slideLeft: .079 } });
       const heading = wardrobe ? 'Repair: Motion sensor in Armour hall'
@@ -871,10 +874,11 @@ for (const code of ['H1', 'H3', 'H4', 'H8', 'H10', 'H12', 'H13', 'H14', 'H16', '
         : cupboards ? 'Repair: Climate panel in Workshop'
         : office ? 'Repair: Open case in Antiquities'
         : antiquities ? '5:59 AM · ' + DAWN_GOAL
-        : sheets ? 'Repair: Cameras in Security office'
+        : sheets || code === 'H7' ? 'Repair: Cameras in Security office'
+        : slideAlarm ? 'Repair: Climate panel in Workshop'
         : tent ? 'No alarms' : coverHeading('Danger · Stay hidden', '5:59 AM · ' + DAWN_GOAL);
       const { compact, exit } = coverStatus(coverPrompt(input, edge, h, true, false, heading));
-      if (pushAlarm || sheets) {
+      if (pushAlarm || slideAlarm) {
         views.push({ lines: [{ text: heading, size: .215, bold: true }, { text: exit, size: .215 }] });
         views.push({ lines: [{ text: compact + ' · ' + input.tabletKey + ': tablet', ink: '#ffce80', bold: true }, { text: exit, size: .28 }] });
         // During a patrol, show progress without prompting a push or slide.
@@ -916,7 +920,7 @@ for (const code of ['H1', 'H3', 'H4', 'H8', 'H10', 'H12', 'H13', 'H14', 'H16', '
         const exit = name + ' grip held: ' + action + ' 8 cm';
         const warning = antiquities ? 'Danger · Stay hidden · 5:59 / 6 AM' : 'Danger · Stay hidden';
         const expected = label === warningView ? [warning, name + ' grip held: 8 cm ' + (slide ? 'to go' : 'left')]
-          : tent || pushAlarm || sheets ? [label.lines[0].text, exit] : ['Wait · 5:59 / 6 AM · ' + name + ' grip held: 8 cm to go'];
+          : tent || pushAlarm || slideAlarm ? [label.lines[0].text, exit] : ['Wait · 5:59 / 6 AM · ' + name + ' grip held: 8 cm to go'];
         if (!clearView || Math.abs(size.wide / size.high - shape.aspect / expected.length) > 1e-6 ||
           JSON.stringify(printed) !== JSON.stringify(expected))
           (label === warningView ? warningMisses : alarmMisses).push([turn, tilt, lean, ...printed]);
@@ -934,8 +938,8 @@ for (const code of ['H1', 'H3', 'H4', 'H8', 'H10', 'H12', 'H13', 'H14', 'H16', '
     if (office) say(!warningMisses.length, name + ' grip: Security warning and neutral distance clear both eyes through the Lobby turn', JSON.stringify(warningMisses));
     if (antiquities) say(!alarmMisses.length, name + ' grip: ' + code + ' dawn clock and push distance clear the lookout and stroke', JSON.stringify(alarmMisses));
     if (antiquities) say(!warningMisses.length, name + ' grip: ' + code + ' warning keeps the clock and neutral distance through both side turns', JSON.stringify(warningMisses));
-    if (sheets) say(!alarmMisses.length, name + ' grip: Storage camera alert and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
-    if (sheets) say(!warningMisses.length, name + ' grip: Storage warning and neutral distance clear the full stroke in both eyes', JSON.stringify(warningMisses));
+    if (slideAlarm) say(!alarmMisses.length, name + ' grip: ' + code + ' repair and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
+    if (slideAlarm) say(!warningMisses.length, name + ' grip: ' + code + ' warning and neutral distance clear the full stroke in both eyes', JSON.stringify(warningMisses));
     if (code === 'H19') say(!alarmMisses.length, name + ' grip: gallery 5:59 clock, warning and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
     if (code !== 'H1') continue;
     // Checking the case alarm from the dock crate. A whole prompt can

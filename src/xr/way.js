@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { XR } from './numbers.js';
 import { addCoverPlate, coverGrip, pushGrip, treeGuide } from './cover-hardware.js';
 import { keeperRadius } from '../game/keeper-door.js';
-import { bandedSlide } from '../game/sliding-handles.js';
 import ROOMS from '../../data/rooms.json';
 
 // Hiding by hand (the lead's mail 249 of Dec 14, the rough pass of Phase 5).
@@ -56,9 +55,9 @@ import ROOMS from '../../data/rooms.json';
 // night's own table, `hideOpen` (the session's night, read only), as the body reads it for the thing in front (body.js).
 
 const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x322f28, BLOCKED = 0xcd4435;
-// Every hinged entrance has a progress grip. Use the gesture, including
-// the keeper door, so the hand, distance and bands can't get out of sync.
-const bandedGrip = c => c.kind === 'shut' || bandedSlide(c.code);
+// Every measured stroke has a progress grip. The low take-only
+// entrances have no stroke, so they keep their horizontal bars.
+const bandedGrip = kind => kind === 'shut' || kind === 'soft';
 const brassPull = c => c.kind === 'shut' && c.code !== 'H6' && c.code !== 'H22';
 
 // (R354, room builder B with rooms-b-41; asked as R302) Where a room's record says what a hand takes at a spot, the edge stands
@@ -109,6 +108,8 @@ export function makeWay({ scene, game, lookOut }) {
   const bar = new THREE.Mesh(grip, finish); bar.name = 'way edge';
   const tree = game.things?.tree;
   const guide = tree && treeGuide(group, gb.hides[tree.i]);
+  // The Great Hall curtain has its own carriage, not a door panel.
+  const atTree = c => guide && c.i === tree.i;
   // the edge inside a spot: over the spot's dark shell (hide.js draws that over everything at 997), under the black of a cut (999)
   const inner = new THREE.Mesh(bar.geometry, new THREE.MeshBasicMaterial({ color: GREY, vertexColors: true, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
   inner.name = 'way edge inside'; inner.renderOrder = 998; inner.frustumCulled = false;
@@ -247,11 +248,11 @@ export function makeWay({ scene, game, lookOut }) {
   // last frame's mesh or the controller that may have missed it.
   function barGrip(b, hand) {
     const c = cur;
-    if (!c?.held || !c.open || !bandedGrip(c)) return null;
+    if (!c?.held || !c.open || !bandedGrip(c.kind)) return null;
     const door = game.things?.coverDoors?.get(c.i);
-    if (!door) return null;
+    if (!door && !atTree(c)) return null;
     const inside = c.mode === 'out';
-    if (inside && c.kind === 'shut' && !door.fittedPush) return null;
+    if (inside && c.kind === 'shut' && !door?.fittedPush) return null;
     if (inside ? b.phase !== 'hidden' || b.hidden !== c.i
       : b.phase !== 'free' || b.focus?.kind !== 'hide' || b.focus.o.i !== c.i) return null;
     const point = at(c);
@@ -290,12 +291,13 @@ export function makeWay({ scene, game, lookOut }) {
     const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
     const door = game.things?.coverDoors?.get(c.i);
-    const banded = door && c.open && bandedGrip(c);
+    const mounted = door || atTree(c);
+    const banded = mounted && c.open && bandedGrip(c.kind);
     bar.geometry = banded ? push.geometry : grip;
     bar.material = banded ? push.material : finish;
     if (banded) push.show(c, c === cur && near);
     else tint(finish, color, glow);
-    if (door || (guide && c.i === tree.i)) {
+    if (mounted) {
       // Both grips have real fittings. The glove and the tablet occlude
       // them by depth, not by the draw order of the fallback shell.
       bar.visible = true;
@@ -368,7 +370,7 @@ export function makeWay({ scene, game, lookOut }) {
     const kind = kindOf(h);
     // The floor marker can be in focus a full stride before the bar.
     // Leave the directions up until the guard or the actual glove arrives.
-    if (!inside && (kind === 'shut' || bandedSlide(h.code)) && gb.state?.focus?.o === h && gb.state.focus.open && !(c && (near || c.held || c.spent))) {
+    if (!inside && bandedGrip(kind) && gb.state?.focus?.o === h && gb.state.focus.open && !(c && (near || c.held || c.spent))) {
       const [x, , z] = c ? at(c) : edgeOf(h, mode).rest;
       if (Math.hypot(gb.state.x - x, gb.state.z - z) > W.pullPrompt) return 'approach';
     }
@@ -379,7 +381,7 @@ export function makeWay({ scene, game, lookOut }) {
     const { way, out2 } = c ?? edgeOf(h, mode);
     const side = way[2] * out2[0] - way[0] * out2[1];
     const slide = (inside ? -side : side) > 0 ? 'left' : 'right';
-    if (c?.open && bandedSlide(c.code) && c.held && !c.spent) return { slide, slideLeft: c.need - c.d };
+    if (c?.open && c.held && !c.spent) return { slide, slideLeft: c.need - c.d };
     return slide;
   }
 

@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { floorLit } from '../core/play.js';
 import { mulberry32 } from '../core/random.js';
 import { hardware } from './repair-hardware.js';
-import { trackedSlide } from './sliding-handles.js';
+import { lowSlideStay, trackedSlide } from './sliding-handles.js';
 
 const brass = 0xc89354, light = 0xf1ce8a, hide = 0x3c241e, oak = 0x562e21;
 const smooth = T.MathUtils.smoothstep;
@@ -161,6 +161,6 @@ export function buildCloakroom(group, wood, h) {
   floorLit(coats.material); coats.receiveShadow = coats.castShadow = true;
   coats.name = 'Cloakroom · overcoats'; root.add(coats);
   return trackedSlide(root,h,coats,.60,1.89,{
-    removable:true, offset:.255, outsideSide:-1, inset:.64, insideStay:.064,
+    removable:true, offset:.255, outsideSide:-1, inset:.64, insideStay:lowSlideStay,
   });
 }

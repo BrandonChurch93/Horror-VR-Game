@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { Group, Scene, Vector3, Box3, Triangle } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildCoverDoor } from '../src/game/cover-doors.js';
+import { buildHollowTree } from '../src/game/hollow-tree.js';
 import { gloves } from './lib/pintle-hands.mjs';
 import { makeBody } from '../src/game/body.js';
 import { XR } from '../src/xr/numbers.js';
@@ -16,6 +17,15 @@ const scene = new Scene(), rig = new Group(), tablet = { group: new Group() };
 scene.add(rig, tablet.group);
 const body = makeBody({ map, nav, rules, sight: world.sight, free: readFileSync('data/free.u8') });
 const game = { body, live: rules, tablet, phase: 'night', session: { night: { jobs: [] } }, things: { group: new Group() } };
+async function loadShell(room, surface) {
+  const bytes = readFileSync('public/rooms/' + room + '.glb');
+  const gltf = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
+  return gltf.scene.getObjectByName(room + '_' + surface);
+}
+// This guide is installed once at start-up, not in the cover door map.
+const tree = body.hides.find(h => h.code === 'H15');
+game.things.tree = buildHollowTree(scene, (await loadShell('hall', 'wood')).geometry, tree);
+assert(game.things.tree);
 const way = api.makeWay({ game, scene, lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const hands = api.makeHands({ game, rig, holdsCover: way.holds, barGrip: way.barGrip });
 const b = body.state, turn = [0, .6, 0, .8];
@@ -92,10 +102,10 @@ const { mesh } = glove, { attributes } = mesh.geometry;
 // the return and its rails are perpendicular to the door. Test every
 // exposed face, not just the hardware attached to the current grip.
 const freight = new Set(['H1', 'H8', 'H10', 'H14']);
-function checkFist(h, fist) {
+function checkFist(h, fist, root = scene.getObjectByName(h.name)) {
   const tri = new Triangle();
   let faces = 0;
-  scene.getObjectByName(h.name).traverseVisible(m => {
+  root.traverseVisible(m => {
     if (!m.isMesh) return;
     const { index, attributes: { position } } = m.geometry;
     for (let i = 0; i < index.count; i += 3) {
@@ -117,17 +127,27 @@ function fitted(h, inside) {
   const backing = new Box3();
   const sign = new Box3(new Vector3(-.5, -.5, -.56), new Vector3(.5, .5, .56));
   const v = new Vector3(), u = new Vector3(), gaps = { hand: 1, thumb: 1, index: 1, middle: 1, ring: 1, little: 1 };
-  assert(bar.visible && plate.visible !== inside);
-  if (h.code === 'H4' || h.code === 'H5' || h.code === 'H12' || h.code === 'H19') {
+  assert(bar.visible && plate.visible === (!inside && h !== tree));
+  if (h === tree) {
+    const guide = way.group.getObjectByName('Hollow tree · curtain slide');
+    assert(guide.visible && guide.position.distanceTo(bar.position) < 1e-5);
+    assert(guide.getObjectByName('Hollow tree · direction of pull').visible);
+    assert.equal(guide.scale.z, way.state().cur.way[2]);
+    assert.equal(guide.scale.x, inside ? -1 : 1);
+    assert(bar.material.vertexColors && bar.material.isMeshBasicMaterial);
+  } else if (way.kindOf(h) === 'soft') {
     const name = h.name + ' · ' + (inside ? 'inside' : 'outside') + ' slide';
     const car = scene.getObjectByName(name), p = car.geometry.attributes.position;
     // Measure the last box separately from the end sockets.
     assert(car.parent.visible);
+    // The inside grip at the scaffold faces diagonally across the court.
+    // Keep the sockets in the carriage's axes, not their larger world bounds.
+    localMounts = car.matrixWorld.clone().invert();
     const brace = new Box3(), sockets = [new Box3(), new Box3()];
     for (let i = 0; i < p.count - 24; i++)
-      sockets[Number(p.getY(i) > 0)].expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(car.matrixWorld));
+      sockets[Number(p.getY(i) > 0)].expandByPoint(v.fromBufferAttribute(p, i));
     for (let i = p.count - 24; i < p.count; i++)
-      brace.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(car.matrixWorld));
+      brace.expandByPoint(v.fromBufferAttribute(p, i));
     assert(sockets.every(end => !end.isEmpty()));
     mounts.push(brace, ...sockets);
   } else if (h.code === 'H16' && inside) {
@@ -200,11 +220,11 @@ function fitted(h, inside) {
     mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
     const test = localMounts ? u.copy(v).applyMatrix4(localMounts) : v;
     assert(!mounts.some(m => m.containsPoint(test)), h.code + ' knuckle inside a mounting');
-    if (freight.has(h.code)) fist.expandByPoint(v);
+    if (freight.has(h.code) || h === tree) fist.expandByPoint(v);
     else if (lid) fist.expandByPoint(u.copy(v).applyMatrix4(leafSpace));
     else if (leafSpace) assert(!backing.containsPoint(u.copy(v).applyMatrix4(leafSpace)),
       h.code + ' glove inside the ' + (inside ? 'push' : 'pull') + ' backing at ' + way.state().cur.d);
-    assert(inside || !sign.containsPoint(u.copy(v).applyMatrix4(toPlate)), h.code + ' glove in plate');
+    assert(!plate.visible || !sign.containsPoint(u.copy(v).applyMatrix4(toPlate)), h.code + ' glove in plate');
     v.sub(bar.position);
     assert(Math.abs(v.y) < .08, 'glove at end socket');
     const gap = Math.hypot(v.x, v.z) - bar.scale.x * .508;
@@ -212,6 +232,7 @@ function fitted(h, inside) {
     gaps[part] = Math.min(gaps[part], gap);
   }
   if (freight.has(h.code)) checkFist(h, fist);
+  if (h === tree) checkFist(h, fist, way.group.getObjectByName('Hollow tree · curtain slide'));
   if (lid) {
     // A single bound around the whole relief would fill the recess
     // between the beads. Test the swept fist against the actual faces.
@@ -228,14 +249,13 @@ function fitted(h, inside) {
 
 async function mount(code, surface) {
   const h = body.hides.find(o => o.code === code), room = nav.hides[h.i].room;
-  const bytes = readFileSync('public/rooms/' + room + '.glb');
-  const gltf = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
-  const shell = gltf.scene.getObjectByName(room + '_' + surface);
-  const door = buildCoverDoor(scene, code === 'H14' ? shell : shell.geometry, h);
-  game.things.coverDoors = new Map([[h.i, door]]);
+  const shell = h === tree ? null : await loadShell(room, surface);
+  const door = h === tree ? game.things.tree
+    : buildCoverDoor(scene, code === 'H14' || code === 'H13' ? shell : shell.geometry, h);
+  game.things.coverDoors = new Map(h === tree ? [] : [[h.i, door]]);
   for (const light of ['right', 'left']) {
     exercise(h, door, light, false);
-    if (door.fittedPush || ['H4', 'H5', 'H12', 'H19'].includes(code)) exercise(h, door, light, true);
+    if (door.fittedPush || way.kindOf(h) === 'soft') exercise(h, door, light, true);
   }
 }
 function exercise(h, door, light, inside) {
@@ -292,16 +312,20 @@ await mount('H3', 'wood');
 await mount('H4', 'plaster');
 await mount('H5', 'metal');
 await mount('H6', 'metal');
+await mount('H7', 'metal');
 await mount('H8', 'wood');
 await mount('H10', 'metal');
 await mount('H11', 'wood');
 await mount('H12', 'plaster');
+await mount('H13', 'cloth');
 await mount('H14', 'boards');
+await mount('H15');
 await mount('H16', 'wood');
 await mount('H17', 'metal');
 await mount('H18', 'metal');
 await mount('H19', 'metal');
 await mount('H20', 'wood');
+await mount('H21', 'wood');
 await mount('H22', 'metal');
 await mount('H23', 'wood');
-console.log('Both crates and cupboards, wardrobe, Storage sheets, booth, tent and gallery slides, Staff and Security lockers, sentry box, keeper door, sarcophagus, gilded shrine, confessional and stall: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
+console.log('All hinged and sliding hiding places including the Great Hall carriage: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

@@ -584,7 +584,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     way.hide();
     const b = inside ? { phase: 'hidden', hidden: h.i } : { phase: 'free', focus: { kind: 'hide', o: h, open: true } };
     const e = way.edgeOf(h, inside ? 'out' : 'in');
-    if (sheets || scaffold || tent || rail || booth || alcove) {
+    if (slide) {
       assert.equal(e.kind,'soft');
       assert.equal(e.need,inside ? .15 : .2);
       assert.equal(way.edgeHint(h,inside),rail && !inside ? 'right' : light === 'right' ? 'left' : 'right');
@@ -597,8 +597,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const banded = !slide || sheets || booth || tent || alcove;
-    if (banded) {
+    {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];
       move(miss, true, true);
@@ -664,11 +663,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       door.show(b, 1, false, light);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });
       const state = way.state();
-      if (banded) assert.deepEqual(pushBands(), fraction === 1 ? [0, 8] : [2 + fraction * 6, 0]);
-      else {
-        assert.equal(live.material, finish, code + ': wrong material after changing grips');
-        assert.equal(live.geometry, outside);
-      }
+      assert.deepEqual(pushBands(), fraction === 1 ? [0, 8] : [2 + fraction * 6, 0]);
       if ((crate || shrine) && !inside) assert.equal(door.state().outside, light === 'right' ? 1 : -1);
       if (court) assert.equal(inside ? door.state().inside : door.state().outside, (light === 'right') === inside ? 1 : -1);
       assert.deepEqual(state.bar, state.drawn.handle);
