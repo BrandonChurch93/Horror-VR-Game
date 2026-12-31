@@ -64,6 +64,13 @@
 - Repair: in VR, close the tablet and follow the turn or step toward Reset until the finger prompt appears. Hold Reset with the free index finger, grip the dial and turn counterclockwise. On desktop, stand still and hold E. Verify the live feed returns after green, with no stale arrow or directions.
 - Cover: the directions should take you to the spray booth opening before asking for the slide. Check both flashlight hands with `node tools/cover-prompts.mjs` and the handoff at Reset with `node tools/xrdial.mjs`.
 
+## Explore the court before the first alarm
+
+- Walk straight out of Security at midnight. Leave the tablet down. Look toward the plaster bust by the office door or the mop bucket by the wet-floor sign. Walk or back toward it. Expect the warning to follow your stride. Tilt the stick halfway or hold Z to sneak. The warning clears. A dented bucket can sound again, a broken bust can't.
+- If the phone rings near the entrance, take the Lobby turn past the bust. If the climate alarm sounds among the casts, head for Armour hall, then Great Hall. The turn should lead clear of the bucket. Follow the next door, not a straight line to the Workshop.
+- Sprint past the exhibits. If the Listener hears you, center the stick, tilt halfway back and stop when asked. Wait for the turn to the Service corridor. If the warning returns at the green switch, hold still. The Workshop turn should come back alongside the light control without a step or a tablet press.
+- Hold Reset and turn the dial counterclockwise. If “Hold still” interrupts the way to the spray booth, wait and follow the returning direction. At the opening, squeeze the free grip and slide left. Let go inside. On desktop use E to enter.
+
 ## Find another hiding place
 
 - Before the first alarm on the default night, look for the red CLOSED sign on the sheeted scaffold in the Sculpture court. The prompt names the crate by Security. Looking at a closed spot alone should not start turn directions.

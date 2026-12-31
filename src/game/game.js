@@ -254,7 +254,7 @@ export async function makeGame(o) {
       const escaping = tabletWarning.escaping;
       const escape = escaping ? tabletWarning.onFoot(b, tabletKey) : listen.onFoot(b, tabletKey);
       if (escape !== undefined) warning = escape ?? { waiting: true };
-      route = directions(b, session.night, filler.snapDegrees?.(), tabletWarning.statueChasing);
+      route = directions(b, session.night, filler.snapDegrees?.(), tabletWarning.statueChasing, warning?.holdStill);
       remind = reminder(b, session.night, route, warning?.resume, escaping);
       signs.show(escaping ? null : route);
       const key = tabletKey();

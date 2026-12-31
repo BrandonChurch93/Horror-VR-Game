@@ -23,12 +23,13 @@ const workshop = floor.makers.filter(m => m.code === 'N6' || m.code === 'N7');
 const corridor = floor.makers.filter(m => ['N12', 'N13', 'N14'].includes(m.code));
 const grate = floor.makers.find(m => m.code === 'N11');
 const staff = floor.makers.filter(m => m.code === 'N9' || m.code === 'N10');
+const court = floor.makers.filter(m => m.code === 'N18' || m.code === 'N19');
 const pottery = floor.makers.filter(m => ['N22','N23'].includes(m.code));
 const gallery = floor.makers.filter(m => ['N24','N25','N26'].includes(m.code));
 const freight = floor.makers.filter(m => ['N4','N5'].includes(m.code));
 const dock = floor.makers.filter(m => ['N1','N2','N3'].includes(m.code));
-const hazards = [...restrooms, ...workshop, ...corridor, grate, ...staff, ...pottery, ...gallery, ...freight, ...dock];
-assert.equal(hazards.length, 20);
+const hazards = [...restrooms, ...workshop, ...corridor, grate, ...staff, ...court, ...pottery, ...gallery, ...freight, ...dock];
+assert.equal(hazards.length, 22);
 function clearOfNoise(x, z) {
   for (const m of hazards) {
     assert(brushDistance(m, x, z) > m.knock + nav.res, 'directions brush ' + m.name);
@@ -37,6 +38,29 @@ function clearOfNoise(x, z) {
 const night = { jobs: [], t: 28 };
 const body = { jobs, phase: 'free', x: 23, z: 37.4, yaw: Math.PI / 2 };
 const session = { night, body, cfg: { jobs: { count: 3 } }, roomName: j => map.rooms.find(r => r.id === j.room).name };
+// In the court, look at a cast while backing toward the hazard. Warn
+// about the stride, not the gaze, and only while it can make a sound.
+for (const m of court) {
+  const name = m.code === 'N18' ? 'Mop bucket' : 'Plaster bust';
+  const view = { ...body, x: m.x, z: m.z + 2, yaw: 0 };
+  const n = { jobs: [], t: 28, nmDone: [] };
+  const say = (key, change = {}) => {
+    const player = { ...view, ...change };
+    return dispatch({ ...session, night: n }, player, directions(player, n), key)?.text ?? '';
+  };
+  assert(floor.ok(view.x, view.z));
+  assert.equal(say('Tab'), name + ' ahead' + DISPATCH_BREAK + 'Hold Z to sneak');
+  for (const key of ['X', 'A']) {
+    assert.equal(say(key, { yaw: Math.PI, px: view.x, pz: view.z + .05, pace: 'run' }),
+      name + ' ahead' + DISPATCH_BREAK + 'Half tilt to sneak');
+  }
+  for (const change of [{ px: view.x, pz: view.z - .05 }, { yaw: Math.PI }, { pace: 'sneak' },
+    { crouch: true }, { tablet: true }, { prompt: 'Grip' }]) assert.equal(say('X', change), '');
+  n.nmDone[m.i] = 34;
+  assert.equal(say('X'), '');
+  n.t = 34;
+  assert.equal(!!say('X'), m.code === 'N18');
+}
 for (const [m,x,z,yaw,name] of [[dock[0],7,6.1,-Math.PI/2,'Pallet jack'],
     [dock[1],2.8,9.2,Math.PI/2,'Oil drum'],[dock[2],11.3,6.5,Math.PI,'Bottles']]) {
   const view = { ...body, x,z,yaw };
@@ -514,6 +538,21 @@ assert.equal(route().bearing, undefined);
   const closed = after('J3', 1913); // no open cover in the Workshop
   assert.equal(directions({ ...body, x: 40.2, z: 1 }, closed).cover, undefined);
 
+  // A post-repair wait for the Listener can last longer than the
+  // original offer. Only a genuine stop during a live turn buys time.
+  for (const pace of ['still', 'walk']) {
+    const n = after('J3'), guard = { ...climate, pace };
+    const guide = hold => directions(guard, n, 0, false, hold).cover;
+    assert.equal(guide(false).code, 'H5');
+    for (const t of [36, 39, 42]) { n.t = t; guide(true); }
+    n.t = 42.5;
+    assert.equal(guide(false)?.code, pace === 'still' ? 'H5' : undefined);
+    n.t = 47;
+    assert.equal(guide(false), undefined);
+    n.t = 48;
+    assert.equal(guide(true), undefined);
+  }
+
   // The guard reads the restored camera past the original deadline,
   // then lowers it facing a different way. Only this first check buys time.
   const reading = { ...climate, tablet: true };
@@ -676,6 +715,29 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.equal(gap.warning, 'Danger · Hold still');
     assert(!Number.isFinite(gap.escape.bearing));
     assert.deepEqual(check(343.5, [music()]), { resume: true });
+
+    // At the corridor light plate, waiting out the Listener takes
+    // longer than the walking prompt. Don't lose the turn on release.
+    const plate = { ...b, x: 29.887, z: 12.917, yaw: -.727, focus: { kind: 'switch' },
+      pace: 'sneak', prompt: vr ? 'Left trigger: light on' : 'E: light on' };
+    const hear = makeFirstWarning(), turnBack = makeRouteReminder();
+    const shift = { jobs: n.jobs, t: 116 };
+    function atPlate(t, sounds) {
+      shift.t = t;
+      const notice = hear(sounds, plate, t, vr);
+      const route = directions(plate, shift);
+      const reminder = turnBack(plate, shift, route, notice?.resume);
+      return notice?.text ? notice : dispatch({ ...session, night: shift }, plate, route, vr ? 'X' : 'Tab', reminder);
+    }
+    atPlate(116, []);
+    plate.pace = 'still';
+    assert.equal(atPlate(116.25, warning).text, holding);
+    assert.equal(atPlate(122.75, warning).text, holding);
+    assert.equal(atPlate(123, [music()]).text, holding);
+    const returned = { text: 'Ahead: Workshop', route: true, keepPrompt: true };
+    assert.deepEqual(atPlate(123.25, [music()]), returned);
+    assert.deepEqual(atPlate(127, [music()]), returned);
+    assert.equal(atPlate(128.25, [music()]), null);
     assert.equal(check(344, warning).text, holding);
     assert.match(check(344.25, chase).text, /heard you/);
     const arch = map.doors.find(d => d.code === 'D16');
@@ -1554,6 +1616,15 @@ function follow(job, x, z, source, stride = 0.08, checkStep) {
   assert.equal(directions(b, night).next, controls[job.i], label);
 }
 follow(jobs[5], 40.2, 1, 'Workshop climate panel');
+
+// Night 1 can call the player out of the Sculpture court from either
+// side of the casts. Test the actual rounded bearings back to each job.
+for (const [job, x, z, next] of [[jobs[2], 11.5, 35, 'Armour hall'],
+  [jobs[1], 17.836, 37.572, 'Lobby'], [jobs[1], 16.004, 37.633, 'Lobby']]) {
+  night.jobs = [{ code: job.code, fixedAt: -1 }];
+  assert.equal(directions({ x, z, yaw: 0 }, night).next, next);
+  follow(job, x, z, 'Sculpture court ' + [x, z], rules.player.run * 4 * BODY_DT, clearOfNoise);
+}
 
 // Run the rounded compass past the cart and chairs from the western hides.
 const cleaner = floor.hides.find(h => h.code === 'H8');

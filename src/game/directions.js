@@ -88,7 +88,7 @@ export function makeDirections(nav, sim, body) {
     x: h.ex, z: h.ez, wx: h.x, wz: h.z,
   }));
   let offered, entrance, closest, until, cameraCheck;
-  function nearbyCover(b, night, from, here) {
+  function nearbyCover(b, night, from, here, holdStill) {
     const request = b.coverRequest;
     const reason = request ?? lastRepair(night.jobs);
     if (!reason || !night.hideOpen) return null;
@@ -118,6 +118,9 @@ export function makeDirections(nav, sim, body) {
       entrance = null;
       return null;
     }
+    // Don't spend the turn while the Listener is telling the guard to
+    // wait. Only extend a live offer, never revive a door we passed.
+    if (holdStill && b.pace === 'still' && !b.tablet) until = Math.max(until, night.t + 5);
     // Checking the restored feeds can use up the whole turn. Reserve it
     // once, only while the offer is live. Recompute it from the guard's
     // current position and heading on lowering, not the pose at green.
@@ -178,13 +181,13 @@ export function makeDirections(nav, sim, body) {
   // Give the loose grate and noisy props a wide berth. Use their home
   // positions, never a thrown carrier or moving hand. Leave room behind
   // the bottles for the deeper shelf.
-  const hazards = body.makers.filter(m => ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N21', 'N22', 'N23', 'N24', 'N25', 'N26', 'N28', 'N32', 'N33'].includes(m.code)).flatMap(m => {
+  const hazards = body.makers.filter(m => ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N18', 'N19', 'N21', 'N22', 'N23', 'N24', 'N25', 'N26', 'N28', 'N32', 'N33'].includes(m.code)).flatMap(m => {
     const at = nav.noise[m.i], inset = m.code === 'N21' ? TROLLEY_INSET : 0;
     return displayOffsets(m.code).map(([dx, dz]) => ({
       m, cx: at.x + dx, cz: at.y + dz + inset, radius: m.knock + inset + nav.res,
     }));
   });
-  const low = hazards.filter(({ m }) => ['N1', 'N2', 'N3', 'N4', 'N5', 'N11', 'N22', 'N23', 'N24', 'N25', 'N26'].includes(m.code));
+  const low = hazards.filter(({ m }) => ['N1', 'N2', 'N3', 'N4', 'N5', 'N11', 'N18', 'N19', 'N22', 'N23', 'N24', 'N25', 'N26'].includes(m.code));
   function pastHazards(x, z, tx, tz) {
     const dx = tx - x, dz = tz - z;
     for (const { cx, cz, radius } of hazards) {
@@ -277,7 +280,7 @@ export function makeDirections(nav, sim, body) {
   const switchReady = (b, night) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
     !night.F.dark && !night.roomLit[sim.R.lobby] && night.t >= night.coolUntil[sim.R.lobby];
   let lastNode, lastJob, exit, aim, lastX, lastZ;
-  function directions(b, night, snapDegrees = 0, statueChasing = false) {
+  function directions(b, night, snapDegrees = 0, statueChasing = false, holdStill = false) {
     // A locker itself isn't walkable. Give the first turn out of cover.
     const hide = body.hides[b.hidden];
     const x = hide?.ex ?? b.x, z = hide?.ez ?? b.z;
@@ -289,7 +292,7 @@ export function makeDirections(nav, sim, body) {
     const inLobby = statueChasing && light && here.id === light.room && b.phase === 'free';
     const lit = inLobby && !night.F.dark && night.roomLit[sim.R.lobby];
     const divert = inLobby && switchReady(b, night);
-    const cover = alarm || divert ? null : nearbyCover(b, night, from, here);
+    const cover = alarm || divert ? null : nearbyCover(b, night, from, here, holdStill);
     const job = divert ? light : cover ?? jobByCode.get(alarm?.code);
     const changed = lastNode !== from || lastJob !== job;
     if (changed) exit = firstExit(from, job);
@@ -314,13 +317,15 @@ export function makeDirections(nav, sim, body) {
     // The compass steers around the paint, but a player cutting across
     // the room may not see it below eye level. Check the actual stride
     // when strafing or backing up, and the view when standing still.
-    if ((here.id === 'dock' || here.id === 'storage' || here.id === 'plant' || here.id === 'antiq' || here.id === 'paintings') && b.phase === 'free' && !b.crouch && b.pace !== 'sneak') {
+    if ((here.id === 'dock' || here.id === 'storage' || here.id === 'plant' || here.id === 'sculpture' || here.id === 'antiq' || here.id === 'paintings') && b.phase === 'free' && !b.crouch && b.pace !== 'sneak') {
       const stride = Math.hypot(x - b.px, z - b.pz);
       const fx = stride > 1e-4 ? (x - b.px) / stride : -Math.sin(b.yaw);
       const fz = stride > 1e-4 ? (z - b.pz) / stride : -Math.cos(b.yaw);
       let nearestDock = Infinity;
       for (const { m, cx, cz } of low) {
-        if (m.broken || m.moved || night.nmDone?.[m.i] > (m.code === 'N11' ? night.t : 0)) continue;
+        // The grate and mop bucket can sound again after their cooldown.
+        const repeats = m.code === 'N11' || m.code === 'N18';
+        if (m.broken || m.moved || night.nmDone?.[m.i] > (repeats ? night.t : 0)) continue;
         const dx = cx - x, dz = cz - z;
         const ahead = dx * fx + dz * fz, across = dz * fx - dx * fz;
         if (ahead <= 0 || ahead > 3.6 || Math.abs(across) >= m.knock) continue;
@@ -330,6 +335,7 @@ export function makeDirections(nav, sim, body) {
             if (ahead < nearestDock) { at.dockAhead = m.code; nearestDock = ahead; }
           }
           else if (m.code === 'N4' || m.code === 'N5') at.storageAhead = m.code;
+          else if (m.code === 'N18' || m.code === 'N19') at.sculptureAhead = m.code;
           else if (m.code === 'N24' || m.code === 'N25' || m.code === 'N26') at.galleryAhead = m.code;
           else at.potteryAhead = m.code;
         }
@@ -842,9 +848,12 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     // At a doorway the Listener can leave the mix for just one tick.
     // Don't flash a repair turn at a stationary guard in that gap. A
     // different hunter, a pursuit or a new action takes over immediately.
-    const still = b.pace === 'still' && !hunted && !sting &&
-      (track === 'listener' || (!track && waited && now < quietAfter));
-    const bySwitch = atSwitch(b) && (still || (chase && !dock && !carpet && !spill && !escape));
+    // The switch is still in reach on the first quiet tick. Let the
+    // wait finish there so the guard gets the turn back, not just "light on".
+    const listening = b.pace === 'still' && !hunted && !sting &&
+      (track === 'listener' || (!track && waited));
+    const still = listening && (track === 'listener' || now < quietAfter);
+    const bySwitch = atSwitch(b) && (listening || (chase && !dock && !carpet && !spill && !escape));
     if (b.phase !== 'free' || (b.tablet && !chase && !spill && !still && !statueChasing) || (b.prompt && !passing && !bySwitch) || b.steps < b.saidUntil ||
         mixed) {
       current = ''; waited = false;
@@ -1046,6 +1055,9 @@ export function makeRouteReminder() {
     }
     if (reset || code !== route.code) walkingUntil = -1;
     if (free && route.code && b.pace && b.pace !== 'still') walkingUntil = night.t + .75;
+    // A long Listener stop at a switch outlasts the walking grace period.
+    // Share the returning turn with the switch until the guard moves.
+    else if (free && route.code && resume && atSwitch(b)) walkingUntil = until;
     lastNight = night; room = route.room; code = route.code;
     reading = b.tablet || !!route.light; outside = b.phase === 'free' && !escaping;
     // Centring the stick to turn can land on a switch, prop or hide.
@@ -1083,11 +1095,12 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
       : directions.turn + (b.statueHold === 'beam' ? ' · Beam holds it' : ' · Aim again');
     return { text: switchName + DISPATCH_BREAK + action, hunter: true, light: true };
   }
-  if (!hidden && (directions.grateAhead || directions.potteryAhead || directions.galleryAhead || directions.storageAhead || directions.dockAhead)) {
+  if (!hidden && (directions.grateAhead || directions.potteryAhead || directions.galleryAhead || directions.storageAhead || directions.dockAhead || directions.sculptureAhead)) {
     const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';
     const what = directions.grateAhead ? 'Loose grate' :
-      ({ N1: 'Pallet jack', N2: 'Oil drum', N3: 'Bottles', N4: 'Crockery', N5: 'Frames', N22: 'Amphora', N23: 'Clay pots', N24: 'Easel', N25: 'Rope posts', N26: 'Glasses' })
-        [directions.dockAhead ?? directions.storageAhead ?? directions.potteryAhead ?? directions.galleryAhead];
+      ({ N1: 'Pallet jack', N2: 'Oil drum', N3: 'Bottles', N4: 'Crockery', N5: 'Frames', N18: 'Mop bucket', N19: 'Plaster bust',
+        N22: 'Amphora', N23: 'Clay pots', N24: 'Easel', N25: 'Rope posts', N26: 'Glasses' })
+        [directions.dockAhead ?? directions.storageAhead ?? directions.sculptureAhead ?? directions.potteryAhead ?? directions.galleryAhead];
     return { text: what + ' ahead' + DISPATCH_BREAK + action };
   }
   const latest = night.jobs.at(-1);
