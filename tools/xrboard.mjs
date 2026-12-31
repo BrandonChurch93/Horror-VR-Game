@@ -431,7 +431,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...van, z: van.y, ez: van.ey }] });
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
   const m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
-  const view = (head, yaw, pitch, text, raised, switchLine = false, direction = false, about = null) => {
+  const view = (head, yaw, pitch, text, raised, switchLine = false, direction = false, about = null, dawn = false) => {
     const lines = text.split('|').map(text => ({ text, size: 0.28 }));
     for (const [i, eye] of eyes.entries()) {
       eye.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -444,7 +444,8 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     }));
     const vanView = about === 'H2' || about === 'H2 shut' ? { head, whole } : null;
     const repairView = XR.words.panelLine.jobs.includes(about) ? { head, whole } : null;
-    w.frame({ head, yaw, pitch, about, vanView, repairView, switchLine, prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, false) });
+    const dawnView = dawn ? { head, whole } : null;
+    w.frame({ head, yaw, pitch, about, vanView, repairView, dawnView, switchLine, prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, false) });
     const pts = [];
     for (const eye of eyes) {
       for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
@@ -469,6 +470,25 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     say(steady && [start, first, second].every(p => p.inside && p.y === start.y),
       buttons + ': steady on a glance and whole in both eyes after each snap', JSON.stringify({steady, first, second}));
   }
+  // After leaving the middle stall the guard looks from the Lobby sign
+  // up to the ceiling trim, then back to the light switch at 5:59.
+  const clock = (deg, pitch, minute = 58) => view([36.5, 1.62, 37.45],
+    THREE.MathUtils.degToRad(deg), pitch, '5:' + minute + ' AM · ' + DAWN_GOAL,
+    false, false, false, null, true);
+  w.hide();
+  const lobby = clock(91.15, .01), atLobby = m.position.clone();
+  clock(87, .01);
+  const clockStill = m.position.equals(atLobby);
+  const lamp = clock(68.79, .34), wall = clock(114.70, -.03, 59);
+  say(clockStill && [lobby, lamp, wall].every(v => v.inside),
+    'clock stays put on a glance and fits both eyes at the lamp and switch', JSON.stringify({ clockStill, lamp, wall }));
+  const sweep = [];
+  for (const sign of [-1, 1]) {
+    w.hide();
+    for (let i = 0; i <= 24; i++) sweep.push(clock(91 + sign * i, .34 * i / 24));
+  }
+  say(sweep.every(v => v.inside), 'clock stays inside both eyes through slow turns in either direction',
+    sweep.filter(v => !v.inside).length + ' outside');
   // The two snap approaches to the wall on the default shift. Project
   // the actual keypad, not the fallback four-button arrangement.
   const props = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/props.json')));

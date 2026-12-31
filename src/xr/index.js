@@ -681,7 +681,8 @@ export function installXR(o) {
       const vanView = (aboutNow === 'H2' || aboutNow === 'H2 shut') && !gb.state.tablet && !G.tablet.group.visible
         ? promptEyes(cameras) : null;
       const deskView = w.byDesk ? promptEyes(cameras) : null;
-      words.frame({ coverLine, switchLine, deskView, vanView, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w, raised, sill)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens });
+      const dawnView = w.dawnCue ? promptEyes(cameras) : null;
+      words.frame({ coverLine, switchLine, deskView, dawnView, vanView, aisle: aisleView ? { view: aisleView, spot: fNow.o } : null, sill, repairView, pitch: b.head.pitch, ...(wish.panel.on ? { screen: null, prompt: null } : boards(w, raised, sill)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null, about: aboutNow, at: atNow, lens });
       const eye = cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }

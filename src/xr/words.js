@@ -593,6 +593,13 @@ export function makeWords({ scene, hides = [] }) {
         p.y = Math.min(p.y, head[1] + ahead * lens.top - spread * Math.abs(lens.top) - n.height / 2);
     }
   }
+  function boardCorners(board) {
+    const m = board.mesh, points = board.corners ??= [[], [], [], []];
+    let i = 0;
+    for (const x of [-.5, .5]) for (const y of [-.5, .5])
+      _p.set(x * board.size[0], y * board.size[1], 0).applyQuaternion(m.quaternion).add(m.position).toArray(points[i++]);
+    return points;
+  }
   // A player can pause while looking down at a dial or up at a latch.
   // Set the guide square to that gaze once. Leave it fixed in the museum
   // while reading, unless a turn or lean would crop it in either eye.
@@ -610,10 +617,8 @@ export function makeWords({ scene, hides = [] }) {
     for (let scale = guide.scale; ; scale *= .9) {
       m.scale.set(scale, scale, 1);
       board.size = [guide.width * scale, guide.height * scale];
-      board.corners = [];
-      for (const x of [-.5, .5]) for (const y of [-.5, .5])
-        board.corners.push(_p.set(x * board.size[0], y * board.size[1], 0).applyQuaternion(m.quaternion).add(m.position).toArray());
-      if (!view || view.whole(board.corners, .9) || scale <= 1) break;
+      const points = boardCorners(board);
+      if (!view || view.whole(points, .9) || scale <= 1) break;
     }
   }
   function show(board, key, lines, back, strip = null) {
@@ -691,7 +696,7 @@ export function makeWords({ scene, hides = [] }) {
 
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines, raised? } or null;
   // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
-  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, deskView = null, vanView = null, guideView = null, pitch = 0, sill = null, coverLine = false, switchLine = false }) {
+  function frame({ screen, prompt, head, yaw, shell = null, about = null, at = null, lens = null, aisle = null, repairView = null, deskView = null, dawnView = null, vanView = null, guideView = null, pitch = 0, sill = null, coverLine = false, switchLine = false }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -736,6 +741,14 @@ export function makeWords({ scene, hides = [] }) {
       if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);
       else keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
         lens, coverLine || switchLine || pn === ROUTE || !!W.ends?.[about]);
+      // On foot the time is at the far left of one long line. Looking up
+      // and across can clip that end before the usual turn limit. Keep
+      // the world anchor until either lens runs out of room, then place
+      // it square to this heading and recalculate height for this pitch.
+      if (dawnView && small.mesh.visible && !dawnView.whole(boardCorners(small), .92)) {
+        small.placed = false;
+        keep(small, pn, head, yaw, pn.turnAway, 0, lens);
+      }
       // Keep the instruction below the HIDE or CLOSED plate. Use the
       // board's heading, not each head movement. On a look back down
       // the aisle keep the words above the approaching face.
