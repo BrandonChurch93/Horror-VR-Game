@@ -46,9 +46,9 @@ function turnFor(bearing) {
   return 'Behind you';
 }
 
-function compass(b, x, z) {
+function compass(b, x, z, look = b.yaw) {
   const dx = x - b.x, dz = z - b.z;
-  const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
+  const sin = Math.sin(look), cos = Math.cos(look);
   const bearing = Math.atan2(dx*cos - dz*sin, -dx*sin - dz*cos);
   return { bearing, turn: turnFor(bearing) };
 }
@@ -57,7 +57,8 @@ function compass(b, x, z) {
 // flashlight off the Statue. The stick and the arrow point the same way.
 const STRAFE = ['Walk forward', 'Forward right', 'Step right', 'Back right',
   'Back up', 'Back left', 'Step left', 'Forward left'];
-const switchName = 'Green switch by Security';
+const switchName = room => room === 'hall' ? 'Green switch by arch' : 'Green switch by Security';
+export const lightRoom = room => room === 'hall' ? 'Light Great Hall' : 'Light the Lobby';
 
 const TURN = { 'Behind you': 'Turn around', Left: 'Turn left', Right: 'Turn right', Ahead: 'Straight ahead' };
 export const turnText = turn => TURN[turn] ?? turn;
@@ -76,6 +77,9 @@ export function makeDirections(nav, sim, body) {
   const plate = body.switches.find(s => s.room === 'lobby');
   const light = plate && { room: plate.room, node: plate.node,
     x: plate.x + .55, z: plate.z, wx: plate.x, wz: plate.z };
+  const hallPlate = body.switches.find(s => s.room === 'hall');
+  const hallLight = hallPlate && { room: hallPlate.room, node: hallPlate.node,
+    x: hallPlate.x, z: hallPlate.z - .55, wx: hallPlate.x, wz: hallPlate.z };
   const serviceDoors = new Map();
   for (const door of nav.doors) {
     if (door.a === 'corridor') serviceDoors.set(door.b, door);
@@ -277,10 +281,19 @@ export function makeDirections(nav, sim, body) {
     return 'Forward ' + side;
   }
 
-  const switchReady = (b, night) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
-    !night.F.dark && !night.roomLit[sim.R.lobby] && night.t >= night.coolUntil[sim.R.lobby];
-  let lastNode, lastJob, exit, aim, lastX, lastZ;
-  function directions(b, night, snapDegrees = 0, statueChasing = false, holdStill = false) {
+  const switchReady = (b, night, room) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
+    !night.F.dark && !night.roomLit[sim.R[room]] && night.t >= night.coolUntil[sim.R[room]];
+  // The short way to the arch puts the stone pier between the guard
+  // and the beam. Stay in the case aisle, then clear the drinks trolley
+  // on the switch side. From other aisles use the usual walkable bends.
+  function pastPier(x, z) {
+    if (x < 25.95 && lane.walkable(x, z, 26.05, 25.1)) return [26.05, 25.1];
+    if (x < hallLight.x - .15 && z < 27.25 && lane.walkable(x, z, hallLight.x, 27.25))
+      return [hallLight.x, 27.25];
+    return approach(x, z, hallLight);
+  }
+  let lastNode, lastJob, exit, aim, lastX, lastZ, hallDetour;
+  function directions(b, night, snapDegrees = 0, needsLight = false, holdStill = false) {
     // A locker itself isn't walkable. Give the first turn out of cover.
     const hide = body.hides[b.hidden];
     const x = hide?.ex ?? b.x, z = hide?.ez ?? b.z;
@@ -289,16 +302,23 @@ export function makeDirections(nav, sim, body) {
     const here = room(from);
     const alarm = night.jobs.find((j) => j.fixedAt < 0);
     if (alarm) entrance = null;
-    const inLobby = statueChasing && light && here.id === light.room && b.phase === 'free';
+    const inLobby = needsLight && light && here.id === light.room && b.phase === 'free';
     const lit = inLobby && !night.F.dark && night.roomLit[sim.R.lobby];
-    const divert = inLobby && switchReady(b, night);
+    const divert = inLobby && switchReady(b, night, 'lobby');
     const cover = alarm || divert ? null : nearbyCover(b, night, from, here, holdStill);
     const job = divert ? light : cover ?? jobByCode.get(alarm?.code);
     const changed = lastNode !== from || lastJob !== job;
     if (changed) exit = firstExit(from, job);
+    // First find and stop the charge. Only borrow a route already going
+    // through this arch. A missed wrist turn then gets "Aim again".
+    const useHall = needsLight && hallLight && here.id === 'hall' && exit?.there.id === 'lobby' &&
+      alarm && !holdStill && switchReady(b, night, 'hall') &&
+      (hallDetour === alarm || (b.torch && b.statueHold === 'beam'));
+    const reroute = !!useHall !== !!hallDetour;
+    hallDetour = useHall ? alarm : null;
     const close = aim && Math.hypot(aim[0] - x, aim[1] - z) < 2 * nav.res;
-    if (changed || Math.hypot(x - lastX, z - lastZ) >= (close ? nav.res / 4 : nav.res)) {
-      aim = job && (exit || job.room === here.id) ? approach(x, z, job, exit) : null;
+    if (changed || reroute || Math.hypot(x - lastX, z - lastZ) >= (close ? nav.res / 4 : nav.res)) {
+      aim = useHall ? pastPier(x, z) : job && (exit || job.room === here.id) ? approach(x, z, job, exit) : null;
       lastNode = from; lastJob = job; lastX = x; lastZ = z;
     }
     const at = { room: here.id, here: here.name };
@@ -306,12 +326,13 @@ export function makeDirections(nav, sim, body) {
     // Borrow the route, not the repair log. No amber door until the
     // guard lights the room or loses the pursuit. Face the actual plate
     // only at the end of the sidestep; focus and reach still own use.
-    if (divert) {
+    if (divert || useHall) {
       if (!aim) return at;
-      const face = Math.hypot(plate.x - x, plate.z - z) <= .72;
-      const aimAt = face ? compass(b, plate.x, plate.z) : compass(b, aim[0], aim[1]);
+      const target = useHall ? hallPlate : plate;
+      const face = Math.hypot(target.x - x, target.z - z) <= .72;
+      const aimAt = face ? compass(b, target.x, target.z) : compass(b, aim[0], aim[1]);
       const step = Math.round(arrowAngle(aimAt.bearing) * 4 / Math.PI);
-      return { ...at, light: face ? 'face' : 'walk', next: 'Switch by Security',
+      return { ...at, light: face ? 'face' : 'walk', next: useHall ? 'Switch by arch' : 'Switch by Security',
         bearing: aimAt.bearing, turn: face ? turnText(aimAt.turn) : STRAFE[(step + 8) % 8] };
     }
     // The compass steers around the paint, but a player cutting across
@@ -385,10 +406,13 @@ export function makeDirections(nav, sim, body) {
     return { ...at, code: job.code, door: exit?.door.code ?? null, next: exit?.there.name ?? target,
       turn, bearing: angle, remaining };
   }
-  // Only the Lobby side of the wall. Don't use the previous compass
-  // sample or the previous quarter-second tick to decide a key press.
-  directions.lobbySwitch = (b, night) => plate && switchReady(b, night) &&
-    nav.room[sim.nodeAt(b.x, b.z)] === sim.R.lobby ? plate : null;
+  // Check the side of the wall and the power at the actual key press,
+  // not at the last compass sample. Never reach across the arch.
+  directions.escapeSwitch = (b, night) => {
+    const room = nav.room[sim.nodeAt(b.x, b.z)];
+    const target = room === sim.R.lobby ? plate : room === sim.R.hall && hallDetour ? hallPlate : null;
+    return target && switchReady(b, night, target.room) ? target : null;
+  };
   // The escape has already selected an open hide. Borrow the same safe
   // bends as the repair route without replacing its goal or its signs.
   directions.toCover = (b, code) => {
@@ -425,8 +449,8 @@ export function makeDirections(nav, sim, body) {
 // separating "Behind you" from the name of the door.
 export const DISPATCH_BREAK = '   ·   ';
 
-// Teach the sound, not the patrol path. Listen to the same warning layers
-// and hunt stings as the mixer. Never look up a hunter's position or path.
+// A first lesson comes from the mix, never from a patrol's position.
+// Only a confirmed charge can get a turn when the picture is drawn.
 const FIRST_WARNING = {
   listener: ['The Listener is near', 'Stop. Let it pass.'],
   statue: ['Light stops the Statue', 'Hold your beam on it'],
@@ -727,7 +751,9 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null, esc
   function panel(b, key, route) {
     // Remember the guard's own successful switch, not where a hunter
     // goes next. Don't order the beam back on just for leaving that room.
-    if (pursuit === 'statue' && b.phase === 'free' && b.statueHold === 'room' && route?.room) heldRoom = route.room;
+    // The hold lasts until the next rules tick. A sprint can cross an
+    // arch in that interval; the new room did not stop the Statue.
+    if (pursuit === 'statue' && b.phase === 'free' && b.statueHold === 'room' && route?.room) heldRoom ??= route.room;
     if (!b.tablet) return { warning: null };
     // Behind cover, a repair arrow can point straight back into the
     // search. Keep the log but withhold the bearing, even in haze.
@@ -753,13 +779,14 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null, esc
       const light = b.statueHold === 'room' ? { warning: 'Room lights hold it', statueHold: 'room' }
         : b.statueHold === 'beam' && b.torch ? { warning: 'Beam holds the Statue', statueHold: 'beam' }
         : { warning: b.torch ? 'Statue: aim again' : FLASHLIGHT[key] + ': beam on' };
-      if (route?.room !== 'lobby' || !route.light) return light;
+      if (!route?.light) return light;
       // The switch already owns E, with the tablet up or down. Retire
       // the arrow instead of sending the player around to face the wall.
-      if (key === 'Tab' && atSwitch(b) && b.focus.o?.room === 'lobby')
-        return { ...light, escape: { heading: switchName, control: 'E: Light the Lobby' } };
+      const heading = switchName(route.room);
+      if (key === 'Tab' && atSwitch(b) && b.focus.o?.room === route.room)
+        return { ...light, escape: { heading, control: 'E: ' + lightRoom(route.room) } };
       const notice = route.light === 'face' ? { warning: key + ': close · Face switch' } : light;
-      return { ...notice, escape: { heading: switchName, next: route.next, turn: route.turn, bearing: route.bearing } };
+      return { ...notice, escape: { heading, next: route.next, turn: route.turn, bearing: route.bearing } };
     }
     if (b.phase === 'free' && cue && escapeLeg) {
       const leg = escapeLeg(b, cue);
@@ -787,7 +814,9 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null, esc
   return { hear, panel, onFoot, read: (b, key, route) => panel(b, key, route).warning,
     get escaping() { return fleeing || wait === SPOTTED.line; },
     clearAim: b => b.phase === 'free' && hunted,
-    get statueChasing() { return pursuit === 'statue'; } };
+    get statueChasing() { return pursuit === 'statue'; },
+    // Don't send the guard to a second switch while the first one holds.
+    get needsStatueLight() { return pursuit === 'statue' && !heldRoom; } };
 }
 
 export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
@@ -935,11 +964,14 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
         current = '';
         return { resume: true };
       }
-      return controlCue('Light stops the Statue', key, k => {
+      const action = k => {
         if (b.statueHold === 'room') return 'Room lights hold it';
         if (!b.torch) return FLASHLIGHT[k] + ': beam on';
         return b.statueHold === 'beam' ? 'Beam holds it. Sneak past.' : 'Aim at its chest';
-      });
+      };
+      const cue = controlCue('Light stops the Statue', key, action);
+      cue.turnToStatue = side => controlCue('Statue: turn ' + side, key, action);
+      return cue;
     }
     if (now >= until) {
       if (current === 'lamp') {
@@ -1002,6 +1034,21 @@ export function clearForNotice(b, look, hunters, advice, tabletShown = false) {
     if (dx * dx + dz * dz >= 36) return false;
     return !allowBehind || dx * Math.sin(look) + dz * Math.cos(look) <= 0;
   });
+}
+
+// Look can change between sound ticks. Point at the figure in this
+// picture, not its next path node or the controller's beam. Change only
+// the heading: keep the live trigger, aim instruction and pause fallback.
+export function noticeInView(b, look, hunters, advice, tabletShown, clearLine) {
+  if (!advice || !clearForNotice(b, look, hunters, advice, tabletShown)) return null;
+  if (!advice.turnToStatue || b.statueHold) return advice;
+  const statue = hunters[0];
+  if (!statue?.awake || statue.id !== 'statue' || statue.mode !== 'chase' || statue.lit) return advice;
+  const { bearing, turn } = compass(b, statue.x, statue.z, look);
+  // Leave enough room for a snap turn to finish without sending the
+  // guard straight back the other way. Never point through a wall.
+  if (Math.abs(bearing) <= snapTolerance(0) || !clearLine(b.x, b.z, statue.x, statue.z)) return advice;
+  return advice.turnToStatue(turn === 'Behind you' ? 'around' : bearing < 0 ? 'left' : 'right');
 }
 
 const DELAYED_ALARM = 'delayed-alarm';
@@ -1092,14 +1139,19 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   if (b.tablet || (hidden ? session.coverWait : b.phase !== 'free' || b.loadMoving)) return null;
   // Never disable use or grip. Hand the line back when the guard stops.
   const passing = remind && directions.code && passingOnRoute(b);
-  // The ticket bell is on the path from the court to Great Hall. Keep
-  // the optional distraction and the live turn to one line each.
-  if (remind === CONTROL_STOP || (passing && atTicketBell(b)))
+  // Turning away after the room catches the Statue can bring the plate
+  // back into focus. Keep the exit turn beside "light off", as at the bell.
+  const leavingSwitch = remind && directions.code && b.statueHold === 'room' &&
+    atSwitch(b) && b.focus.o?.room === directions.room;
+  if (remind === CONTROL_STOP || leavingSwitch || (passing && atTicketBell(b)))
     return { text: directions.turn + ': ' + directions.next, route: true, keepPrompt: true };
   // On a detour from a blocked grip, a nearby prop can stay in reach
   // through the entire turn. Keep the requested turn, not an unsolicited
   // pickup lesson. A held load, actual grip or active alarm still wins.
-  const passingPickup = b.offer >= 0 && b.coverRequest && directions.cover;
+  // The trolley is within pickup distance on the last sidestep to the
+  // arch. Keep aiming while passing it. Stop for the ordinary grip.
+  const passingPickup = b.offer >= 0 && ((b.coverRequest && directions.cover) ||
+    (directions.light && !b.focus && passingOnRoute(b)));
   if (!hidden && b.prompt && !passing && !passingPickup) return null;
   // No need to keep the tablet between the guard and the Statue. If the
   // view is clear, repeat the sidestep on foot. Never hide the use prompt.
@@ -1107,7 +1159,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     const action = directions.light === 'face' ? directions.turn + ' to switch'
       : !b.torch ? 'Turn on the flashlight'
       : directions.turn + (b.statueHold === 'beam' ? ' · Beam holds it' : ' · Aim again');
-    return { text: switchName + DISPATCH_BREAK + action, hunter: true, light: true };
+    return { text: switchName(directions.room) + DISPATCH_BREAK + action, hunter: true, light: true };
   }
   if (!hidden && (directions.grateAhead || directions.potteryAhead || directions.galleryAhead || directions.storageAhead || directions.dockAhead || directions.sculptureAhead)) {
     const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';

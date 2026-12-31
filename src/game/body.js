@@ -5,7 +5,7 @@ import { onPotteryStand } from '../core/pottery-stands.js';
 import { brushDistance, touchesDock, touchesEasel, touchesStorage, ropeContact } from '../core/display-contact.js';
 import { HALL_COVER, onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { CART_TIP_STEPS } from './knock.js';
-import { coverHeading } from './directions.js';
+import { coverHeading, lightRoom } from './directions.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, closedCover, coverPrompt, fixWords } from './input.js';
 import { partSeconds } from './repair-guide.js';
 
@@ -261,7 +261,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
       return coverPrompt(W, atEdge, h, false, s.holding >= 0);
     }
     if (f?.kind === 'switch') {
-      if (f.behind) return `${W.use}: Light the Lobby`;
+      if (f.behind) return `${W.use}: ${lightRoom(f.o.room)}`;
       const r = night.R[f.o.room];
       // R451 (lead 931 and 953): a switch still set to on while the breaker is out says so, with the press that sets it off
       if (night.roomLit[r]) return night.F.dark ? `Power out · ${W.use}: switch off` : `${W.use}: light off`;

@@ -9,7 +9,7 @@ import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
 import { buildShiftDesk } from './shift-desk.js';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, coverStatus, passingWarning, dispatch, pausedWarning } from './directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, noticeInView, coverStatus, passingWarning, dispatch, pausedWarning } from './directions.js';
 import { buildDoorSigns } from './door-signs.js';
 import { buildScreens, nightReport, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
@@ -28,7 +28,7 @@ export async function makeGame(o) {
   const { nav, sight, sim } = o.rulesWorld ?? await loadRulesWorld(o.navUrl, o.sightUrl);
   const body = makeBody({ nav, map, free: o.free, sight, rules: live,
     reachBehind: (b, night) => filler === keys && !renderer.xr.isPresenting &&
-      tabletWarning?.statueChasing && directions.lobbySwitch(b, night),
+      tabletWarning?.needsStatueLight && directions.escapeSwitch(b, night),
   });
   const brain = o.bot && SKILLS[o.bot] ? o.bot : null;
   // Whatever fills the intent (input.js). It can be changed while the game runs: game.setSource(vrSticks) is how a headset takes over.
@@ -254,7 +254,7 @@ export async function makeGame(o) {
       const escaping = tabletWarning.escaping;
       const escape = escaping ? tabletWarning.onFoot(b, tabletKey) : listen.onFoot(b, tabletKey);
       if (escape !== undefined) warning = escape ?? { waiting: true };
-      route = directions(b, session.night, filler.snapDegrees?.(), tabletWarning.statueChasing, warning?.holdStill);
+      route = directions(b, session.night, filler.snapDegrees?.(), tabletWarning.needsStatueLight, warning?.holdStill);
       remind = reminder(b, session.night, route, warning?.resume, escaping);
       signs.show(escaping ? null : route);
       const key = tabletKey();
@@ -347,13 +347,13 @@ export async function makeGame(o) {
     const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && (!prompt || passingWarning(b, warning));
     const candidate = phase !== 'night' || saidNow || warning?.waiting ? null
       : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
-    const notice = candidate && clearForNotice(b, headYaw ?? v.yaw, drawn, candidate, tablet.group.visible) ? candidate : null;
+    const notice = noticeInView(b, headYaw ?? v.yaw, drawn, candidate, tablet.group.visible, body.clearLine);
     // Only replace a passing label if the turn actually made it to the
     // screen. A nearby creature or a raised tablet can veto the reminder.
     // In VR the free hand can still take the prop by its handle. Desktop
     // has a separate line and needs a visible offer for a click to work.
     const overPickup = renderer.xr.isPresenting && !notice?.keepPrompt &&
-      (notice?.cover || notice?.carpet || notice?.route) && b.offer >= 0;
+      (notice?.cover || notice?.carpet || notice?.route || notice?.light) && b.offer >= 0;
     // A close hunter clears the warning, not the danger. Don't replace
     // it with a detour, a request for light or a suggestion to ring the bell.
     const overMarker = (teaching && (warning.flee || warning.holdStill || warning.retreat)) || (notice && !notice.keepPrompt &&

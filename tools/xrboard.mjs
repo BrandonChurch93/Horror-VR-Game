@@ -505,9 +505,18 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const sidesteps = ['Forward right · Beam holds it', 'Forward right · Aim again', 'Turn on the flashlight', 'Turn around to switch']
     .map(move => view([27.79, 1.62, 34.41], -.47, -.09, 'Green switch by Security|' + move, true));
   say(sidesteps.every(p => p.inside), 'Lobby switch directions fit both eyes', JSON.stringify(sidesteps));
+  const aisle = ['Walk forward · Beam holds it', 'Forward right · Beam holds it', 'Step right · Aim again', 'Turn right to switch']
+    .map(move => view([28.128, 1.62, 28.26], -Math.PI/2, -.09, 'Green switch by arch|' + move, true));
+  const leave = view([28.128, 1.62, 29.26], -8.247, -.09, 'Ahead: Lobby|Left trigger: light off', false, true);
+  say(aisle.every(p => p.inside) && leave.inside, 'Great Hall sidesteps and exit beside the switch fit both eyes',
+    JSON.stringify([...aisle, leave]));
   const holds = ['Right trigger: beam on', 'Left trigger: beam on', 'Aim at its chest', 'Beam holds it. Sneak past.', 'Room lights hold it']
     .map(action => view([21.50, 1.62, 25.47], -1.96, -.09, 'Light stops the Statue|' + action, true));
   say(holds.every(p => p.inside), 'Statue warnings and confirmations fit both eyes', JSON.stringify(holds));
+  const charges = [['left', -8.639], ['right', 0], ['around', Math.PI/2]].flatMap(([side, yaw]) =>
+    ['Right trigger: beam on', 'Left trigger: beam on', 'Aim at its chest'].map(action =>
+      view([21.007, 1.62, 25.139], yaw, -.09, 'Statue: turn ' + side + '|' + action, true)));
+  say(charges.every(p => p.inside), 'Great Hall turns and flashlight actions fit both eyes', JSON.stringify(charges));
   for (const [layout, hand] of [['headset', 'left'], ['headset, flashlight left', 'right']]) {
     const text = WORDS[layout].reachSwitch;
     const plate = view([26.79, 1.62, 36.42], 1.70, -.32, text, false, true);

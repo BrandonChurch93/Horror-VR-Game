@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, dispatch, arrowAngle, pausedWarning, coverGoal, coverHeading, coverWait, coverStatus, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, noticeInView, dispatch, arrowAngle, pausedWarning, coverGoal, coverHeading, coverWait, coverStatus, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { blankIntent, WORDS } from '../src/game/input.js';
@@ -1121,7 +1121,33 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
       assert.equal(onCamera.read(inHand, vr ? 'X' : 'Tab'), beam);
     }
     assert.equal(pause(onFoot(both, darkHall, 567.25, vr)).action, beam);
-    assert.equal(pause(onFoot(both, { ...darkHall, torch: true }, 567.5, vr)).action, 'Aim at its chest');
+    // Same Great Hall stride. Look around with the head, not the body
+    // or the flashlight. No sound tick or camera movement is needed.
+    const player = { ...darkHall, x: 21.007, z: 25.139, yaw: -8.639 };
+    const statue = { id: 'statue', awake: true, mode: 'chase', x: 29.3, z: 24.5, lit: false };
+    const cue = onFoot(both, player, 567.5, vr);
+    const show = (look, target = statue, advice = cue) =>
+      noticeInView(player, look, [target], advice, false, floor.clearLine);
+    assert.deepEqual(pause(show(player.yaw)), { objective: 'Statue: turn left', action: beam, desktop: 'F: beam on' });
+    assert.equal(pause(show(0)).objective, 'Statue: turn right');
+    assert.equal(pause(show(Math.PI/2)).objective, 'Statue: turn around');
+    assert.equal(show(-Math.PI/2), cue);
+    assert.equal(show(-Math.PI/2 + Math.PI/8), cue);
+    assert.equal(player.yaw, -8.639);
+    assert.equal(show(player.yaw, statue, freeze), freeze, 'no turn on music alone');
+    assert.equal(show(player.yaw, { ...statue, x: 26 }), null, 'leave close view clear');
+    assert.equal(noticeInView(player, player.yaw, [statue], cue, true, floor.clearLine), null);
+    assert.equal(noticeInView(player, player.yaw, [statue], cue, false, () => false), cue);
+    for (const patch of [{ awake: false }, { mode: 'patrol' }, { mode: 'goto' }, { lit: true }, { id: 'lamp' }])
+      assert.equal(show(player.yaw, { ...statue, ...patch }), cue);
+    player.torch = true;
+    assert.deepEqual(pause(show(player.yaw)), { objective: 'Statue: turn left', action: 'Aim at its chest', desktop: 'Aim at its chest' });
+    player.statueHold = 'beam';
+    assert.equal(show(player.yaw), cue);
+    assert.equal(pause(cue).action, 'Beam holds it. Sneak past.');
+    player.statueHold = 'room';
+    assert.equal(show(player.yaw), cue);
+    assert.equal(pause(cue).action, 'Room lights hold it');
     const gone = [music('statue'), hunted, { what: 'hunt ends', who: 'statue' }];
     assert.equal(onFoot(gone, darkHall, 567.75, vr), null);
     onCamera.hear(gone);
@@ -1203,10 +1229,10 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   // needle, not a line through the seat, and look back across the aisle.
   const plate = floor.switches.find(s => s.room === 'lobby');
   const shift = { t: 580, jobs: [{ code: 'J12', brokeAt: 526, fixedAt: -1 }],
-    F: { dark: false }, coolUntil: { [sim.R.lobby]: 580 }, roomLit: {} };
+    F: { dark: false }, coolUntil: { [sim.R.lobby]: 580, [sim.R.hall]: 580 }, roomLit: {} };
   const guard = { ...b, x: 29.55, z: 30.08, yaw: -109 * Math.PI / 180, torch: true, tablet: true };
   const alarm = makeTabletWarning();
-  const route = (p = guard) => directions(p, shift, 0, alarm.statueChasing);
+  const route = (p = guard) => directions(p, shift, 0, alarm.needsStatueLight);
   const follow = (p, key) => alarm.panel(p, key, route(p));
   const musicOnly = music('statue'), charge = { what: 'sting', who: 'statue' };
   for (const heard of [[musicOnly], [musicOnly, hunted], [music('statue', 'listener'), hunted]]) {
@@ -1216,6 +1242,43 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   }
   alarm.hear([musicOnly, hunted, charge]);
   assert.equal(route({ ...guard, z: 29.5 }).next, 'Lobby');
+  // Don't turn toward the plate until the guard has actually stopped
+  // the charge. Side-step around the pier without turning the beam.
+  const aisle = { ...guard, x: 21.007, z: 25.139, yaw: -Math.PI / 2, tablet: false, pace: 'sneak' };
+  const step = p => dispatch({ ...session, night: shift }, p, route(p), 'X', true);
+  assert.equal(route(aisle).next, 'Lobby');
+  aisle.statueHold = 'beam';
+  assert.equal(route(aisle).turn, 'Walk forward');
+  assert.equal(route(aisle).next, 'Switch by arch');
+  const bend = { ...aisle, x: 26.007 };
+  assert.equal(route(bend).turn, 'Forward right');
+  assert.match(step({ ...bend, statueHold: null }).text, /Forward right · Aim again/);
+  const cart = { ...bend, x: 28.128, z: 28.26, offer: 0, prompt: 'Left grip: take bottles' };
+  assert.match(step(cart).text, /Green switch by arch.*Step right · Beam holds it/);
+  assert.equal(step({ ...cart, pace: 'still' }), null);
+  assert.equal(step({ ...cart, holding: 0, offer: -1 }), null);
+  const wall = { ...aisle, x: 28.128, z: 29.26 };
+  assert.match(step(wall).text, /Turn right to switch/);
+  const reached = { ...wall, pace: 'still', focus: { kind: 'switch', o: directions.escapeSwitch(wall, shift) },
+    prompt: 'Left trigger: light on' };
+  assert.equal(reached.focus.o.room, 'hall');
+  assert.equal(step(reached), null);
+  assert.equal(follow({ ...reached, tablet: true }, 'Tab').escape.control, 'E: Light Great Hall');
+  shift.roomLit[sim.R.hall] = 1;
+  const lit = { ...reached, statueHold: 'room', torch: false, yaw: -8.247, prompt: 'Left trigger: light off' };
+  assert.equal(route(lit).next, 'Lobby');
+  follow(lit, 'X');
+  assert.deepEqual(step(lit), { text: 'Ahead: Lobby', route: true, keepPrompt: true });
+  assert(!alarm.needsStatueLight);
+  follow({ ...guard, statueHold: 'room' }, 'X');
+  assert.equal(route().next, 'Restrooms', 'holding across the arch must not send the guard to another switch');
+  alarm.hear([musicOnly, hunted, { what: 'light off', room: 'hall' }]);
+  assert.equal(route().next, 'Switch by Security', 'the original room lost power');
+  follow(lit, 'X');
+  assert.equal(route().next, 'Restrooms');
+  alarm.hear([musicOnly, hunted, charge]);
+  assert.equal(route().next, 'Switch by Security', 'a new charge needs its own light');
+  shift.roomLit[sim.R.hall] = 0;
   alarm.hear([musicOnly, hunted]);
   assert.equal(route().light, 'walk');
   assert.equal(route().turn, 'Step right');
@@ -1307,7 +1370,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   const n = sim.openNight(rules, null, 1912, { tell: true });
   const view = Object.assign(Object.create(n), { R: sim.R });
   const player = makeBody({ nav, map, free, sight, rules,
-    reachBehind: (s, night) => alarm.statueChasing && guide.lobbySwitch(s, night) });
+    reachBehind: (s, night) => alarm.needsStatueLight && guide.escapeSwitch(s, night) });
   const guide = makeDirections(nav, sim, player), p = player.state;
   const plate = player.switches.find(s => s.room === 'lobby');
   const step = (use, tablet = false) => {
@@ -1322,7 +1385,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert.equal(step(true).sw, -1, 'music alone is not a chase');
   alarm.hear([theme, { what: 'heartbeat', hunted: true }, { what: 'sting', who: 'statue' }]);
   assert(player.put(25.5, 36.7, 24, 36.7));
-  assert.equal(guide.lobbySwitch(p, view), null, 'Security side of wall');
+  assert.equal(guide.escapeSwitch(p, view), null, 'Security side of wall');
   assert.equal(step(false).sw, -1);
   near();
   n.F.dark = true;
