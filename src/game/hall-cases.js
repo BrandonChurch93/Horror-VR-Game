@@ -74,14 +74,15 @@ function surface(points, index) {
 // Sweep a changing oval along a curve in the plane of the mount.
 // An ammonite grows outwards, so both the whorl and the aperture
 // widen together. Leave the grooves between its ribs in the dark.
-function sweep(rows, n) {
+// The fifth value, when present, shifts a ring sideways (tines, ears).
+export function sweep(rows, n) {
   const pos = [], idx = [];
-  for (const [i,[x,y,r,w]] of rows.entries()) {
+  for (const [i,[x,y,r,w,z=0]] of rows.entries()) {
     const a = rows[Math.max(0,i-1)], b = rows[Math.min(i+1,rows.length-1)];
     const t = Math.atan2(b[1]-a[1],b[0]-a[0]);
     for (let j=0; j<n; j++) {
       const u = tau*j/n, d = r*Math.cos(u);
-      pos.push(x-d*Math.sin(t),y+d*Math.cos(t),w*Math.sin(u));
+      pos.push(x-d*Math.sin(t),y+d*Math.cos(t),z+w*Math.sin(u));
       const k = i*n+j, next = i*n+(j+1)%n;
       if (i) idx.push(k-n,next-n,k, k,next-n,next);
     }

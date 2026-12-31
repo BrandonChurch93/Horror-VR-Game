@@ -37,11 +37,13 @@ export function clearIsland(g, f, bottom, triangles) {
 export function form(name,material,origin,make){
   const pos=[],nor=[],rgb=[],ix=[],parts=[];
   function add(g,tint,piece){
-    const {position:p,normal:n}=g.attributes,k=g.index;
+    const {position:p,normal:n,color:paint}=g.attributes,k=g.index;
     const c=new T.Color(tint),start=pos.length/3,first=ix.length;
     for(let j=0;j<p.count;j++){
       pos.push((p.getX(j)-origin[0])/1000,(p.getY(j)-origin[1])/1000,(p.getZ(j)-origin[2])/1000);
-      nor.push(n.getX(j),n.getY(j),n.getZ(j));rgb.push(c.r,c.g,c.b);
+      nor.push(n.getX(j),n.getY(j),n.getZ(j));
+      if (paint) rgb.push(c.r*paint.getX(j),c.g*paint.getY(j),c.b*paint.getZ(j));
+      else rgb.push(c.r,c.g,c.b);
     }
     for(let j=0;j<k.count;j++)ix.push(start+k.getX(j));
     parts.push({piece,tint,start,end:pos.length/3,first,count:ix.length-first});g.dispose();

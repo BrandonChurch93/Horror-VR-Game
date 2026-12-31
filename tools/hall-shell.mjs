@@ -10,6 +10,7 @@ import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { HALL_RUNNER, WOOL_HEIGHT } from '../src/core/hall-runner.js';
 import { hallCases } from '../src/game/hall-cases.js';
+import { deerCase } from '../src/game/hall-deer.js';
 
 const { api, room } = await prepare('N29', true);
 const finished = room.ids;
@@ -24,9 +25,13 @@ assert.equal(cases.length,4);
 const original = plaster.index, empty = wood.clone().setIndex([]);
 hallCases({},cases,empty,plaster);
 assert.equal(plaster.index,original);
+const westCase = map.furn.find(f => f.id==='diorama_w');
+assert.equal(deerCase(cases,plaster),null);
+assert.equal(deerCase([{...westCase,x1:26}],plaster),null);
+assert.equal(plaster.index,original);
 const things = api.buildThings({ body, map, nav, rules, own, finished, wood,
   coverMeshes:{ hall:wood, specimens:plaster } });
-assert.equal(plaster.index.count, (5232-402-410-414-398)*3);
+assert.equal(plaster.index.count, (5232-402-410-414-398-880)*3);
 assert.equal(wood.index.count, (4384-216-16-70-50-60-60)*3); // tree, keeper door, four trays
 assert(glass.material.transparent && Math.abs(glass.material.opacity-.22)<.001);
 assert.equal(glass.geometry.index,panes);
@@ -39,7 +44,10 @@ assert(home.on > 0);
 load.position.set(home.x,home.on,home.y);
 const walls = ['hall_plaster','hall_wood','hall_case','hall_floor','lobby_plaster']
   .map(name => room.group.getObjectByName(name));
-const solid = [trim, signs, find('Lobby trim'), cloth, find('Hollow tree · lining and cornice'), cart, load, ...walls];
+const deer = find('Great Hall · deer diorama');
+assert.equal(deer.userData.room,'hall');
+assert.equal(deer.material,trim.material);
+const solid = [trim, deer, signs, find('Lobby trim'), cloth, find('Hollow tree · lining and cornice'), cart, load, ...walls];
 for (const m of solid) m.updateWorldMatrix(true, true);
 assert.equal(trim.userData.room, 'hall');
 assert.equal(things.tree.i, body.hides.find(h => h.code === 'H15').i);
@@ -93,6 +101,37 @@ for (const { piece,start,end } of parts) {
 }
 
 let rays = 0;
+const gallery = box([westCase.x0+.04,.9,westCase.y0+.04],[westCase.x1-.04,westCase.h-.03,westCase.y1-.04]);
+const animals = deer.userData.parts, vertices = deer.geometry.attributes.position;
+assert(deer.geometry.index.array instanceof Uint16Array);
+for (const a of Object.values(deer.geometry.attributes)) assert(a.array.every(Number.isFinite));
+for (const {piece,start,end} of animals) {
+  const shape = new Box3();
+  for (let i=start;i<end;i++)
+    shape.expandByPoint(p.fromBufferAttribute(vertices,i).applyMatrix4(deer.matrixWorld));
+  assert(gallery.containsBox(shape),piece+' outside the case: '+JSON.stringify(shape));
+  if (!/^(grazing hind|high stag|level stag) /.test(piece)) continue;
+  assert(shape.max.y<westCase.h-.18,piece+' obscured by head rail');
+  if (!piece.endsWith(' head') && !piece.endsWith(' body')) continue;
+  const target = shape.getCenter(new Vector3());
+  for (const dx of [-.032,.032]) {
+    const eye = new Vector3(target.x+dx,1.62,15.82);
+    const ray = new Raycaster(eye,target.clone().sub(eye).normalize(),0,3);
+    const hits = ray.intersectObjects(solid,false);
+    assert(hits[0]?.object===glass,piece+' missing front pane');
+    const hit = hits.find(h => h.object!==glass);
+    assert(hit?.object===deer,piece+' blocked by '+hit?.object.name);
+    const face = hit.faceIndex*3;
+    const part = animals.find(t => t.first<=face && t.first+t.count>face);
+    assert.equal(part.piece,piece);
+    rays++;
+  }
+}
+assert.equal(rays,12);
+assert.equal(animals.filter(t=>t.piece.endsWith(' leg')).length,12);
+assert.equal(animals.filter(t=>t.piece.endsWith(' antler')).length,4);
+assert.equal(animals.filter(t=>t.piece.endsWith(' eye')).length,6);
+console.log('Deer:',deer.geometry.index.count/3,'triangles,',vertices.count,'vertices;',rays,'rays through glass');
 // At the offset of the walk past the south case, both eyes must see
 // the specimen itself through the glass, not a rail, stalk or card.
 for (const b of interiors) assert.equal(exhibits.filter(e => b.containsPoint(e.foot)).length,7);
