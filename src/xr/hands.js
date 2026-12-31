@@ -385,16 +385,24 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     }
     return heldRepair?.fixedAt >= 0 && jobs[heldRepair.idx] === heldRepair ? heldRepair : null;
   }
-  // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }
-  function frame(wish, presenting, head) {
-    const L = wish.hands.left, Rr = wish.hands.right, b = body.state;
-    // The free hand is logical left in both layouts. Follow the actual
-    // handle, not proximity or a squeeze carried in from outside its reach.
-    // While carrying an object the trigger works the door instead.
-    const gripping = presenting && game.phase === 'night' && b.holding < 0 &&
+  // The free hand is logical left in both layouts. While carrying an
+  // object the trigger works the door instead.
+  function gripping(wish, presenting) {
+    const L = wish.hands.left;
+    return presenting && game.phase === 'night' && body.state.holding < 0 &&
       wish.grab && L && !L.gripLost && !wish.fresh?.gap && !wish.fresh?.opened;
-    heldRepair = gripping && b.phase === 'free' ? repairPose(b) : null;
-    const onHandle = heldRepair || (gripping && holdsCover());
+  }
+  // Sample once before the museum is drawn. The glove and the handset
+  // must see the same release even on a picture between two body steps.
+  function repairGrip(wish, presenting) {
+    const b = body.state;
+    return gripping(wish, presenting) && b.phase === 'free' ? repairPose(b) : null;
+  }
+  // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }
+  function frame(wish, presenting, head, repair = repairGrip(wish, presenting)) {
+    const L = wish.hands.left, Rr = wish.hands.right, b = body.state;
+    heldRepair = repair;
+    const onHandle = heldRepair || (gripping(wish, presenting) && holdsCover());
     left.visible = !!L; right.visible = !!Rr;
     left.scale.x = right.scale.x = XR.hands.light === 'left' ? -1 : 1;      // the hands changed over: each shape as its mirror picture
     // the right fist is closed on the torch; its first finger lies along the head and closes on the trigger
@@ -532,7 +540,7 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
   }
   function reset() { heldRepair = null; readInCover(false); torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, rest, under, reset, load, prepareCover, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
-    shapes: { left, right, holder },
+    repairGrip, shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check
     curls: () => { const of = (h) => [h.state.index, h.state.rest]; return { left: of(gloves ? gloves.left : leftHand), right: of(gloves ? gloves.right : rightHand) }; } };
 }

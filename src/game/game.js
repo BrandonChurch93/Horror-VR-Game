@@ -304,7 +304,7 @@ export async function makeGame(o) {
   }
   const turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
   // the view for this picture. alpha: how far between the last two body steps
-  function frame(alpha, headYaw) {
+  function frame(alpha, headYaw, repair = null) {
     const t = secs(steps) + alpha * BODY_DT, b = body.state;
     desk?.show(phase === 'title' ? null : session, tabletKey(), route);
     let v = body.view(alpha, t);
@@ -329,7 +329,7 @@ export async function makeGame(o) {
     // no more. The left hand is the intent's `hand`, the right the place its `beam` is held from (input.js); keys give neither.
     const bs = body.state, hands = phase === 'night' ? [['left hand', bs.hand], ['right hand', bs.beamFrom]].filter(([, p]) => p).map(([id, p]) => ({ id, x: p[0], z: p[2] })) : [];
     const escape = phase === 'dawn' && end.win ? Math.min(1, secs(T + alpha) / live.stage.dawn.doors) : 0;
-    things.show(session, nt, escape, [{ id: 'player', x: v.pos[0], z: v.pos[2] }, ...hands, ...drawn.map((c, i) => ({ id: i, x: c.x, z: c.z, awake: c.awake })).filter((c) => c.awake)], t, phase === 'night' ? alpha : undefined);
+    things.show(session, nt, escape, [{ id: 'player', x: v.pos[0], z: v.pos[2] }, ...hands, ...drawn.map((c, i) => ({ id: i, x: c.x, z: c.z, awake: c.awake })).filter((c) => c.awake)], t, phase === 'night' ? alpha : undefined, repair);
     // R416: on a flat page the timed line stands clear of the tablet held up in front of the view (screens.js, clearOf). A headset's
     // view is left as it was: there the tablet covers nothing.
     screens.clearOf(phase === 'night' && !renderer.xr.isPresenting ? tablet.top() : null);
@@ -479,7 +479,7 @@ export async function makeGame(o) {
       // boots: R331, the lamps of the faults that the night lights: [{ code, body, mesh, shown, found, lit (0 dark, 1 lit), glows, strength, built, alsoWornBy }]
       boots: things.boots(),
       // tellLight: { code, at, strength, colour, reach, hand, marks }. The shared repair lamp may follow a grip (hand).
-      // After the last repair at the sink it fades out; the green mark stays.
+      // At the sink and phone it fades out if no other fault needs it; the green mark stays.
       tellLight: things.tellLight(),
       // glass: the glass of the leaves: { found, shows (0 to 1, how much of it shows now), built }
       glass: things.glass(),

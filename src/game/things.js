@@ -242,7 +242,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     return !l ? [f.x, 1.37 + out, f.z] : l.light ? l.light
       : l.tell ? [l.tell[0] + l.face[0] * out, l.tell[1], l.tell[2] + l.face[1] * out] : null;
   };
-  function tellGlows(night, broken, blink, b, tapFade) {
+  function tellGlows(night, broken, blink, b, fading, fade) {
     const j = night.P.fixing >= 0 ? night.jobs.find((q) => q.idx === night.P.fixing && q.fixedAt < 0) : null;
     const m = j && HL.codes.includes(j.code) ? moved.find((q) => q.code === j.code && q.body && q.out.inTurn) : null;
     if (m) {
@@ -253,9 +253,9 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     }
     tellHand = null;
     let best = null;
-    // A short, steady pool over the rim lights the backs of both gloves.
-    // Share the existing lamp; no extra shader light and no change to sight.
-    for (const f of faults) if (TL.codes.includes(f.code) && (broken.has(f.code) || (f.code === 'J12' && tapFade > 0))) {
+    // The last repair shares the existing lamp. No extra shader light
+    // and no change to what sees the player.
+    for (const f of faults) if (TL.codes.includes(f.code) && (broken.has(f.code) || (f.code === fading && fade > 0))) {
       const lamp = lampFor[f.code] ?? TL;
       const p = tellPlace(f, lamp.out);
       if (!p) continue;
@@ -268,7 +268,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       tellLamp.color.set(lamp.color);
       tellLamp.position.fromArray(p);
       tellLamp.position.y += lamp.up ?? 0;
-      const strength = code === 'J12' && tapFade > 0 ? tapFade : (blink ? 1 : lamp.low ?? 1);
+      const strength = code === fading ? fade : (blink ? 1 : lamp.low ?? 1);
       tellLamp.intensity = lamp.candela * strength;
       tellLamp.distance = lamp.reach;
     }
@@ -885,7 +885,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   }
   // s: the session, or null before a night (every part at `to`: nothing is broken). now: the game's own seconds. alpha: how far
   // the picture is through the current body step (none: the count as it stands)
-  function moveParts(s, now, alpha) {
+  function moveParts(s, now, alpha, repair = null) {
     if (!moved.length) return;
     const night = s?.night ?? null;
     const jump = night !== moveNight || moveT === null || now === undefined || now < moveT, dt = jump ? 0 : now - moveT;
@@ -897,7 +897,13 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       m.out.inTurn = !!j && count >= m.lo && count < m.hi;    // R369: the count of the broken fault is in this part's share now
       // a part that goes back by itself (a button, a key) is in only while the hand is at the work and the work is in its share
       let in_, want;
-      if (m.only || !j) {
+      // At the top of its lift the phone reaches its stop a rules tick
+      // before green. Keep it there through green only for the glove
+      // that lifted it. Opening the grip uses the usual spring return.
+      if (m.name === 'phone_handset@J2' && repair?.code === m.code && repair === night.jobs[repair.idx] &&
+          work >= m.hi && (!j || night.P.fixing === j.idx)) {
+        want = 1;
+      } else if (m.only || !j) {
         in_ = !m.back || (!!j && night.P.fixing === j.idx && work < m.hi);
         want = in_ ? Math.max(0, Math.min(1, (work - m.lo) / (m.hi - m.lo))) : 0;
       } else {
@@ -984,8 +990,9 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // s: the session; t: seconds of the night; escape: 0 to 1 through a winning door sequence, otherwise 0.
   // walkers: [{ id, x, z }], everybody who walks now (the player and the creatures that are awake): for the leaves of the fire doors. now: the game's own seconds, for their swing.
   // alpha: how far this picture is through the current body step, for the parts a fix moves (none: the count as it stands).
+  // repair: the actual job still in the free glove, or null outside a VR grip.
   // A box is written again only when what it shows has changed.
-  function show(s, t, escape = 0, walkers = [], now = undefined, alpha = undefined) {
+  function show(s, t, escape = 0, walkers = [], now = undefined, alpha = undefined, repair = null) {
     if (coat.d) slideCoat(0);          // R652: the slid coat is back at rest before anything of this picture is drawn (above)
     const night = s.night, F = night.F, R = s.R;
     const blink = (t * 2) % 1 < 0.5;
@@ -1017,7 +1024,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     });
     fit();
     crateAs(!!night.C.find((c) => c.id === 'listener')?.awake);
-    moveParts(s, now, alpha);
+    moveParts(s, now, alpha, night.done ? null : repair);
     valve.show(wheel?.body && wheel.out, broken.has('J4') && !night.done, now ?? t);
     climate.show(reset, dial, night.jobs.find(j => j.code === 'J3'));
     keypad.show(keys, night.jobs.find(j => j.code === 'J6'));
@@ -1029,9 +1036,10 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     // Fade the small work light on the game's clock, not wall time. The
     // shutoff, green plate, room lights and what hunters see don't wait.
     const sub = alpha === undefined ? 0 : (Math.max(0, b.steps - 1) % BODY_PER_RULE + alpha) * BODY_DT;
-    const tapFade = !night.done && !broken.size && tapJob?.fixedAt >= 0
-      ? 1 - THREE.MathUtils.smoothstep(t - tapJob.fixedAt + sub, RULES_DT, 1.5) : 0;
-    tellGlows(night, broken, blink, b, tapFade);
+    const last = !night.done && !broken.size
+      ? night.jobs.find(j => (j.code === 'J12' || j.code === 'J2') && j.fixedAt >= 0 && t - j.fixedAt < 1.5) : null;
+    const fade = last ? 1 - THREE.MathUtils.smoothstep(t - last.fixedAt + sub, RULES_DT, 1.5) : 0;
+    tellGlows(night, broken, blink, b, last?.code, fade);
     bootGlows(night, t);
     let wrote = false;
     body.makers.forEach((m, i) => {

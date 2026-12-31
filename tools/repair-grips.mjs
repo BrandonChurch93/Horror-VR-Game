@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Group, Scene } from 'three';
+import { RULES_DT } from '../src/core/time.js';
 import { makeBody } from '../src/game/body.js';
 import { openSession } from '../src/game/session.js';
 import { ownThings } from '../src/game/own.js';
@@ -36,6 +37,67 @@ function stage(job, index) {
   assert.equal(p.real, job.code !== 'J9'); // PA uses the interactive hatch and plug.
   assert.equal(p.turn, index, job.code);
   return p.parts[index];
+}
+
+// Run the Staff receiver through the real quarter-second repair ticks.
+// Draw the room before the glove, as in the headset. Never use the
+// displayed finger pose to decide whether a tick counts.
+function checkPhone() {
+  const o = body.jobs.find(p => p.code === 'J2'), night = session.night;
+  const job = jobs[0] = { ...nav.jobs.find(p => p.code === 'J2'), idx: 0, brokeAt: night.t, prog: 0, fixedAt: -1 };
+  b.focus = { kind: 'job', job: job.idx, o };
+  const { way, sweep } = stage(job, 0);
+  const full = rules.stage.tellLight.phone.candela, trip = rules.stage.move.trip;
+  const receiver = () => things.grips().find(p => p.code === 'J2');
+  let pressing = false;
+  function draw(t, grip, grab) {
+    const left = { grip, tip: grip, rot: turn, turn };
+    const wish = { hands: { left }, curl: { left: { index: 0, rest: Number(grab) } }, grab };
+    const repair = hands.repairGrip(wish, true);
+    things.show(session, t, 0, [], t, undefined, repair);
+    hands.frame(wish, true, null, repair);
+    fix.frame({ presenting: true, dt: RULES_DT, at: [o.x, o.z] });
+    assert.equal(hands.curls().left[0], Number(!!repair));
+    return receiver().value;
+  }
+  function tick(i, grab = true) {
+    const grip = way[i], left = { grip, tip: grip, rot: turn, turn };
+    const use = fix.step(b, { left }, { grab, closed: grab && !pressing, full: false });
+    pressing = grab;
+    night.tick({ ...body.human(), x: o.x, y: o.z, fix: use ? job.idx : -1 });
+    if (job.fixedAt >= 0) b.focus = null;
+    return draw(night.t, grip, grab);
+  }
+  for (let i = 0; i < 8; i++) tick(i);
+  assert.equal(job.prog, 2);
+  assert(receiver().value > 0 && receiver().value < sweep);
+  assert.equal(tick(8, false), 0);
+  assert.equal(tick(0), 0); // Take it again on the hook, not halfway up.
+  assert.equal(job.prog, 2);
+  for (let i = 9; i <= 15; i++) tick(i);
+  assert.equal(job.prog, job.secs - RULES_DT);
+  assert.equal(receiver().value, sweep);
+  assert.equal(tick(16), sweep);
+  assert.equal(job.fixedAt, night.t);
+  assert.equal(things.tellLight().strength, full);
+  assert.equal(tick(16), sweep);
+  assert.deepEqual(hands.curls().left, [1, 1]);
+  assert(Math.hypot(...receiver().at.map((x, i) => x - way[16][i])) < 1e-6);
+  // Opening the grip between samples starts the spring immediately.
+  assert.equal(draw(night.t + trip / 2, way[16], false), sweep / 2);
+  assert.deepEqual(hands.curls().left, [0, 0]);
+  assert.equal(tick(16, false), 0);
+  const fading = things.tellLight().strength;
+  assert(fading > 0 && fading < full);
+  draw(night.t, way[16], false); // Same game time while paused.
+  assert.equal(things.tellLight().strength, fading);
+  assert.equal(tick(0), 0); // A fresh squeeze cannot lift a fixed phone.
+  assert.deepEqual(hands.curls().left, [0, 1]);
+  draw(job.fixedAt + 1.5, way[0], false);
+  assert.equal(things.tellLight().strength, 0);
+  // Without a tracked grip the desktop handset returns on its own.
+  things.show(session, 0, 0, [], 0);
+  assert.equal(receiver().value, 0);
 }
 
 for (const light of ['right', 'left']) {
@@ -102,5 +164,6 @@ for (const light of ['right', 'left']) {
     }
   }
   assert.deepEqual([grabs, presses], [11, 9]);
-  console.log(light, 'flashlight:', body.jobs.length, 'repairs,', grabs, 'grips and', presses, 'finger presses passed.');
+  checkPhone();
+  console.log(light, 'flashlight:', body.jobs.length, 'repairs,', grabs, 'grips and', presses, 'finger presses; phone regrip, green, spring and light fade passed.');
 }

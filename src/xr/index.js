@@ -529,7 +529,8 @@ export function installXR(o) {
       // the game's own picture of this instant: the creatures, the things, the tablet's camera picture, the page's words.
       // (The tablet draws a camera's picture in there: the game itself keeps the headset's eyes out of that one drawing, R29.)
       // (R507: nor the headset's prompt of the picture before: words.js leaves its board out of that drawing and puts it back at once)
-      const v = words.offCamera(() => G.frame(clock.alpha, body.state.look));
+      const repair = hands.repairGrip(wish, true);
+      const v = words.offCamera(() => G.frame(clock.alpha, body.state.look, repair));
       flatView = v;
       if (stoodAt) { const c = G.creatures.rigs[stoodAt.who].root; c.position.x = stoodAt.x; c.position.z = stoodAt.z; c.rotation.y = stoodAt.yaw; c.visible = true; }   // the check's door `stand`
       const ph = G.phase;
@@ -586,7 +587,7 @@ export function installXR(o) {
       const openLid = lid(physicalLid ? null : recess, XR.hands.light === 'right' ? 'left' : 'right') || physicalLid;
       if (ph === 'caught') catchOnHead(v, clock.alpha, openLid ? recess : null); else catchAim = null;
       hands.rest(wish, handFloor());                         // (a step of this picture may have moved the rig)
-      hands.frame(wish, true, { x: body.state.head.x, y: body.state.head.y, z: body.state.head.z, q: _hq });
+      hands.frame(wish, true, { x: body.state.head.x, y: body.state.head.y, z: body.state.head.z, q: _hq }, repair);
       fix.frame({ presenting: true, dt, at: [body.state.hx, body.state.hz] });                   // the piece a hand moves, as far as the game has counted
       way.frame({ presenting: ph === 'night', dt, head: [body.state.hx, body.state.hz], b: gb.state });   // the edge of a hiding spot, as far as the hand has moved it
       flashlight(v);
