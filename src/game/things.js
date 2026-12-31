@@ -20,6 +20,7 @@ import { buildRunner } from './runner.js';
 import { buildDrinks, buildGlasses } from './drinks.js';
 import { buildCoinTray } from './coin-tray.js';
 import { buildOfficeChair } from './office-chair.js';
+import { buildOfficeShell } from './office-shell.js';
 import { buildGuideRack } from './guide-rack.js';
 import { buildRestrooms } from './restrooms.js';
 import { buildSinkWall } from './sink-wall.js';
@@ -429,6 +430,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const donation = map.noise.find(n => n.code === 'N29');
   const tray = donation && buildCoinTray(group, donation);
   const seat = body.makers.find(m => m.code === 'N30');
+  const officeClock = finished.has('office') ? buildOfficeShell(group, roomOf.office) : null;
   const chair = seat && buildOfficeChair(group, seat, PROPS.clatter.place.find(p => p.code === seat.code).rot);
   const brochures = body.makers.find(m => m.code === 'N28');
   const guideRack = brochures && buildGuideRack(group, brochures, map, rules.hand.body);
@@ -970,6 +972,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
 
   // every noise maker written again as it last stood (before a night: standing at home)
   function settle() {
+    officeClock?.(0);
     tree?.show(null);
     sheetedTrolley?.show(null);
     mirror?.([], false);
@@ -1001,6 +1004,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   function show(s, t, escape = 0, walkers = [], now = undefined, alpha = undefined, repair = null) {
     if (coat.d) slideCoat(0);          // R652: the slid coat is back at rest before anything of this picture is drawn (above)
     const night = s.night, F = night.F, R = s.R;
+    officeClock?.(s.minute ?? 0);
     const blink = (t * 2) % 1 < 0.5;
     switches.show(night, R, t, now);
     mirror?.(walkers, night.roomLitEff(R.rest));

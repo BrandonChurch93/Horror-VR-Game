@@ -17,6 +17,8 @@
 - Check a court route and the local recorder fault as well. The arrow should point left into the court or back toward the recorder, not always to the Lobby. No arrow before a fault or after it clears. Retry should restore the quiet panel. Run `node tools/tablet-watch.mjs` for the shared display and switching checks.
 
 ## Read the shift desk
+- Clock in facing the fluted stone doorway to Sculpture court. The brass clock is on the left, between the door and the lockers. The tablet button is on the right. Turn around: the stepped brass fan marks the Lobby exit, just as it does in the Restrooms. Neither doorway should lose its sign or narrow the view into the next room.
+- Watch the long hand advance, then compare it with the tablet. The short hand should move between hours, not jump. Both return to twelve when you start over. Run `node tools/office-shell.mjs` to check the clock and both eyes’ sightlines.
 - Turn right from the starting view. The clock below the window should show the same minute as the tablet, no alarms and 0/3 fixed. The front left plate names Tab on desktop, X with the right flashlight or A with the left. Nothing on the desk reveals a future alarm.
 - Look level, then at the clock and down at the chair. The directions should leave the alarm glass clear and stay in both eyes. Turn away from the desk and check that the ordinary low directions return.
 - Walk up to the chair. It should roll aside and swivel, not block the guard or leave a tray behind. Back away and let it settle. Sneaking past it should move it without the clatter. Run `node tools/office-chair.mjs` for the motion check.

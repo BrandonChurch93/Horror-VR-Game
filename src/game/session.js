@@ -22,7 +22,10 @@ export { HOURS };
 // length, floored once. Hours and minutes are cut from that whole number. (Before, the hours were cut off as a fraction and the
 // minutes floored from what was left: 12.999999999999998 gave 12, and the minute came a step of the rules late.)
 export function clockText(t, nightSeconds) {
-  const minutes = shiftMinute(t, nightSeconds), h = Math.floor(minutes / 60), m = minutes % 60;
+  return minuteText(shiftMinute(t, nightSeconds));
+}
+function minuteText(minutes) {
+  const h = Math.floor(minutes / 60), m = minutes % 60;
   return `${h === 0 ? 12 : h}:${String(m).padStart(2, '0')} AM`;
 }
 
@@ -184,7 +187,8 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
 
   // The clock. A night that is not ended by a catch ends at 6 AM: the rules' last step is a quarter second before it (5:59 AM),
   // and the title and the closing words say 6 AM, so the night's record says 6:00 AM too (R81 a). A catch keeps its own time.
-  const clockNow = () => clockText(night.done && night.result.reason !== 'caught' ? Math.max(cfg.night, night.t) : night.t, cfg.night);
+  const minuteNow = () => shiftMinute(night.done && night.result.reason !== 'caught' ? Math.max(cfg.night, night.t) : night.t, cfg.night);
+  const clockNow = () => minuteText(minuteNow());
   // the rules state, for tests (window.__game.night()) and the tuning panel's log
   function state() {
     const P = night.P, b = body.state, M = night.result;
@@ -221,7 +225,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     roomName: (o) => map.rooms.find((r) => r.id === o.room)?.name ?? o.room,
     get sounds() { return sounds; }, get told() { return told; }, get inputs() { return inputs; }, get story() { return story; },
     get coverWait() { return nightView.coverWait; },
-    get over() { return night.done; }, get clock() { return clockNow(); },
+    get over() { return night.done; }, get clock() { return clockNow(); }, get minute() { return minuteNow(); },
     // fn(sounds, told, session) is called after every step of the rules: the sound maker's way in
     onStep(fn) { listeners.push(fn); return () => listeners.splice(listeners.indexOf(fn), 1); },
   };
