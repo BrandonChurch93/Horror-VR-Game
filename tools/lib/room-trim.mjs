@@ -6,13 +6,15 @@ import { map, nav } from './listener-walk.mjs';
 
 // Check the actual projecting cornice and sign faces, not just the
 // navigation rectangles. The node fixture needs no pixels in its atlas.
-export function labels() {
+export function signFixture() {
   const old = globalThis.document, noop = () => {};
   const ctx = { fillRect:noop, fillText:noop, beginPath:noop, lineTo:noop, fill:noop };
   globalThis.document = { createElement:() => ({ getContext:() => ctx }) };
-  try { return buildDoorSigns(map, nav).mesh; }
+  try { return buildDoorSigns(map, nav); }
   finally { if (old) globalThis.document = old; else delete globalThis.document; }
 }
+
+export function labels() { return signFixture().mesh; }
 
 export function sight(a, b, meshes) {
   const start = new Vector3(...a), delta = new Vector3(...b).sub(start);

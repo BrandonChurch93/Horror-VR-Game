@@ -30,11 +30,12 @@ function makeAtlas(rooms) {
     g.letterSpacing = r.name.length <= 10 ? '4px' : '1px';
     // Set the legend within its own column, clear of the arrow even if
     // the browser substitutes a wider serif face.
-    const start = r.left ? 140 : 44, end = W - 44;
+    const start = r.left ? 140 : 44, end = W - (r.right ? 140 : 44);
     g.fillText(r.name.toUpperCase(), x + (start + end) / 2, y + 50, end - start);
-    if (r.left) {
+    if (r.left || r.right) {
       g.beginPath();
-      for (const [u, v] of [[48, 48], [78, 24], [78, 41], [124, 41], [124, 55], [78, 55], [78, 72]]) g.lineTo(x + u, y + v);
+      for (const [u, v] of [[48, 48], [78, 24], [78, 41], [124, 41], [124, 55], [78, 55], [78, 72]])
+        g.lineTo(x + (r.right ? W - u : u), y + v);
       g.fill();
     } else if (lit) {
       // Two downward chevrons also distinguish the exit without colour.
@@ -61,7 +62,7 @@ export function buildDoorSigns(map, nav) {
     return i;
   };
   const labels = [...nav.rooms, { name: 'Valve' }, { name: 'Valve', left: true },
-    { name: HALL_COVER, left: true, runner: true }];
+    { name: 'Workshop', right: true }, { name: HALL_COVER, left: true, runner: true }];
   const rows = labels.length;
   function plate(front, back, to) {
     const i = quad(...front);
@@ -86,18 +87,21 @@ export function buildDoorSigns(map, nav) {
     // of the hall. The plates on the reverse side keep their old depth.
     const proud = from === 'lobby' && d.code === 'D16' ? .193
       : from === 'hall' && d.code === 'D11' ? .158
+      : from === 'corridor' && (d.code === 'D3' || d.code === 'D11') ? .149
       : from === 'rest' || from === 'office' ? .129 : .083;
     faces.set(d.code + ':' + from, plate(corners(map.wall + proud), corners(map.wall - 0.003), to));
+  }
+  function wallPlate(x, y, z, width, depth, row) {
+    const w = width / 2, h = w * H / W;
+    const corners = d => [[x - w, y - h, d], [x + w, y - h, d], [x + w, y + h, d], [x - w, y + h, d]];
+    return plate(corners(z + depth), corners(z - .01), row);
   }
   // The crate is straight ahead of the Service corridor. Point left
   // along the wall, then mark both spans of the aisle and the pipe.
   const valve = [], pipe = map.jobs.find(j => j.code === 'J4');
-  function tag(x, y, z, width, left = false) {
-    const w = width / 2, h = w * H / W;
-    const corners = d => [[x - w, y - h, d], [x + w, y - h, d], [x + w, y + h, d], [x - w, y + h, d]];
-    valve.push(plate(corners(z + 0.04), corners(z - 0.01), nav.rooms.length + Number(left)));
-  }
   if (pipe) {
+    const tag = (x, y, z, width, left = false) =>
+      valve.push(wallPlate(x, y, z, width, .04, nav.rooms.length + Number(left)));
     const pile = map.furn.find(f => f.id === 'crate_pile');
     tag((pile.x0 + pile.x1) / 2, 1.44, pile.y1, 1.25, true);
     for (const id of ['rack_s0', 'rack_n0']) {
@@ -106,17 +110,20 @@ export function buildDoorSigns(map, nav) {
     }
     tag(pipe.wx, 1.79, pipe.wy + 0.16, 0.72);
   }
+  // D3 is edge-on from the Great Hall. Read the right turn through
+  // the open D11 leaves, before reaching the switch or the trolley.
+  const hall = nav.doors.find(d => d.code === 'D11');
+  const shop = nav.doors.find(d => d.code === 'D3');
+  const turn = hall && shop && wallPlate(hall.x, 1.69, shop.y + map.wall, 1.7, .072, rows - 2);
   // A permanent exhibit direction on the Lobby side, visible before
   // the carpet comes into view. Only the tree itself says HIDE or CLOSED.
   const arch = nav.doors.find(d => d.code === 'D16');
   let tree;
   if (arch) {
     const x = arch.x - arch.w / 2 - 1.26, y = 1.63, z = arch.y + map.wall;
-    const w = 0.77, h = w * H / W;
-    const corners = d => [[x - w, y - h, d], [x + w, y - h, d], [x + w, y + h, d], [x - w, y + h, d]];
     // Keep the last letters clear of the left pier when looking back
     // along the wall from under the arch.
-    tree = plate(corners(z + 0.15), corners(z - 0.01), rows - 1);
+    tree = wallPlate(x, y, z, 1.54, .15, rows - 1);
   }
   const surface = new THREE.BufferGeometry();
   surface.setIndex(triangles);
@@ -132,24 +139,29 @@ export function buildDoorSigns(map, nav) {
   }
   for (const face of faces.values()) setFace(face, false);
   for (const face of valve) setFace(face, false);
+  if (turn) setFace(turn, false);
   if (tree) setFace(tree, false);
   const mesh = new THREE.Mesh(surface, new THREE.MeshBasicMaterial({
     map: makeAtlas(labels), color: new THREE.Color(0.38, 0.38, 0.38),
   }));
   mesh.name = 'Museum door signs';
-  let active, pipeLit = false;
+  let active, pipeLit = false, turnLit = false;
   function show(route) {
     const next = route?.door ? faces.get(route.door + ':' + route.room) : undefined;
     const leak = route?.code === 'J4';
-    if (active === next && pipeLit === leak) return;
+    const climate = route?.code === 'J3' && ((route.room === 'hall' && route.door === 'D11') ||
+      (route.room === 'corridor' && route.door === 'D3'));
+    if (active === next && pipeLit === leak && turnLit === climate) return;
     if (active !== next) {
       if (active) setFace(active, false);
       if (next) setFace(next, true);
     }
     if (pipeLit !== leak) for (const face of valve) setFace(face, leak);
+    if (turn && turnLit !== climate) setFace(turn, climate);
     coords.needsUpdate = true;
     active = next;
     pipeLit = leak;
+    turnLit = climate;
   }
   return { mesh, show };
 }
