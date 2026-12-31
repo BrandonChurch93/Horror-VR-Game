@@ -165,11 +165,35 @@ function grip(v){
   eq(g('check').words.jobs,[]);
   const a=g('alarm').words;
   eq([a.camera,a.cameras,a.name,a.jobs.map(o=>o.code),a.noPicture],[1,9,'Lobby',['J6'],null]);
-  eq(a.lines.at(-1),'Broken: Motion sensor (Armour hall)');eq(events(v,'break'),[285.25]);
+  eq(a.lines.at(-1),'Motion sensor (Armour hall)');eq(events(v,'break'),[285.25]);
   eq([g('outside').phase,g('outside').x,g('outside').z,g('outside').opening],['free',H.ex,H.ey,null]);
   approx(g('end').x-H.ex,3);approx(g('end').z,H.ey);
   eq([g('end').phase,g('end').k,g('end').t,g('end').tablet,g('end').pulses],['free',17576,292.75,false,4]);
   return {samples,gaze,pane:shell.at,alarm:a.lines,end:[stamp(g('end').x),stamp(g('end').z)]};
+}
+
+// All routes start with the same Workshop fix. Check the actual parts,
+// their travel and the alarm, not a digest of floating-point poses.
+function checkClimate({p,repair}){
+  const l=p.labels,start=l['hover-reset'],end=l.finish,done=l['turn-90'];
+  eq(repair.map(r=>r[0]),p.timeline.filter(q=>q.k>=start&&q.k<=end).map(q=>q.k));
+  eq([start,done,end],[13035,222.75*hz+1,13488]);
+  let prior=-90;
+  for(const [k,real,adopted,drawn,parts,light] of repair){
+    const [[button,depth,pressed],[dial,angle,held]]=parts;
+    eq([real,adopted,drawn,parts.length,button,pressed,dial],
+      [true,true,false,2,'climate_reset@J3',null,'climate_dial@J3'], 'parts '+k);
+    // The reset advances for three seconds and springs back at the dial.
+    const travel=k>l.press&&k<=l.release?(k-l.press-1)/(3*hz):0;
+    approx(depth,-.01*travel);
+    eq(held,k>=l['hold-dial']&&k<done,'dial grip '+k);
+    if(k<=l['hold-dial'])eq(angle,-90);
+    else if(k<done)assert(angle>=prior&&angle<0,'dial turn '+k);
+    else eq(angle,0);
+    prior=angle;
+    const blink=Math.floor((k-1)/per)%2===0?'#ff2a1a':'#400000';
+    eq(light,k<done?blink:'#30d060','repair light '+k);
+  }
 }
 
 export function test(v){
@@ -177,7 +201,7 @@ export function test(v){
   eq([v.end,v.report?.endT??null,v.report?.caughtBy??null],[caught?'caught':'night',t,caught?'listener':null]);
   if(caught)eq([v.report.jobs,v.report.win,v.steps.length],[['J3'],false,t*hz+1]);
   eq(at(v,222.75).events,[{type:'fixed',job:'J3'}]);
-  eq(hash(v.repair),'1ffa360d5cff48f5f5db1df80e0957f4add8da940be312fdcbf0468d5aff798e');
+  checkClimate(v);
   eq(v.repair.at(-1),[13488,true,true,false,[['climate_reset@J3',0,null],['climate_dial@J3',0,false]],'#30d060']);
   return {mode,commands,body:hash(v.steps),rules:hash(v.beats),session:v.state,result:t,
     steps:v.steps.length,ticks:v.beats.length,changes:v.changes.slice(4),

@@ -65,7 +65,7 @@ export async function visit({lib,device},ref,watch=()=>{}){
   scene.add(camera,await room(lib.api),await mount(lib.api,['climate_dial','climate_reset','torch']));
   const host=setup({navigator,location:{search:'?'+new URLSearchParams(query)},
     window:{__headset:true,localStorage:{getItem:()=>null}}});
-  let ctrl,vr,torch,serial=0;
+  let ctrl,vr,torch,serial=0,frameResets=0;
   try{
     const game=await museum(lib.makeGame,scene,camera,d,seed),b=game.body.state;
     const steps=[],beats=[],starts=[],screens=[],next=[],calls=[],log=[],ages=[],cover=[];
@@ -80,6 +80,7 @@ export async function visit({lib,device},ref,watch=()=>{}){
     });
     game.onSounds((s,e,n)=>(serial===1?beats:next).push(callback(game,s,e,n)));
     vr=lib.installXR({game:observed,renderer:d,scene,camera,clock,tier:()=>query.tier,free,grid:nav,
+      resetFrameTime:()=>{frameResets++;},
       applyView:v=>{torch={...v.torch};}});
     ctrl=window.__gameXR;
     assert(await ctrl.enter());await vr.hands.load();
@@ -142,10 +143,15 @@ export async function visit({lib,device},ref,watch=()=>{}){
       assert(cover.some(x=>x[1]===0));
       for(const q of cover)eq(q[2],cover[0][2]);
     }else eq(cover,[]);
-    const state=hash(game.session.state());
+    // Finishing this tape while in play must keep the night parked for
+    // Resume VR. Only an explicit desktop resume should hand it to keys.
+    const active=game.session,state=hash(active.state()),beforeLeave=frameResets;
+    eq(game.screens.paused,false);
     assert(await ctrl.leave());assert(await ctrl.leave());
-    eq([game.source.name,camera.parent===scene,vr.session.presenting,hash(game.session.state())],
-      ['keyboard and mouse',true,false,state]);
+    assert.strictEqual(game.session,active);
+    eq(frameResets-beforeLeave,1);
+    eq([game.screens.paused,game.screens.desktopPaused,game.source.name,camera.parent===scene,
+      vr.session.presenting,hash(game.session.state())],[true,false,'VR sticks and hands',true,false,state]);
     eq([hash(p.rows),hash(tape.rows)],[p.commands,tape.original]);
     return {mode,room:roomHash,commands:p.commands,played:tape.original,frames:log.length,short:tape.short,
       steps:last,rules:beats.length,body:hash(steps),events:hash(beats),seal,calls,starts,screens,

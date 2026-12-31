@@ -28,6 +28,8 @@ const local=new Map(['nav.json','sight.u8'].map(k=>[base+k,read('data/'+k)]));
 const noop=()=>{};
 function element(){
   return {style:{},dataset:{},append:noop,appendChild:noop,addEventListener:noop,
+    // Leaving a live headset night builds a pause dialog, not a title.
+    setAttribute:noop,cloneNode:element,querySelector:element,showModal:noop,close:noop,remove:noop,
     getBoundingClientRect:()=>({top:0,bottom:0}),clientHeight:0,
     getContext(kind){
       eq(kind,'2d');
@@ -45,7 +47,8 @@ function element(){
 export function setup(extra={}){
   const used=[],light=XR.hands.light,options=[...asked],env={
     fetch:async url=>{assert(local.has(url),String(url));used.push(url);return new Response(local.get(url));},
-    addEventListener:noop,document:{createElement:element,body:element(),getElementById:()=>null},
+    addEventListener:noop,document:{createElement:element,body:element(),getElementById:()=>null,
+      hidden:false,addEventListener:noop},
     getComputedStyle:()=>({paddingTop:'0',paddingBottom:'0'}),...extra
   };
   const orig=Object.getOwnPropertyDescriptors(globalThis);
