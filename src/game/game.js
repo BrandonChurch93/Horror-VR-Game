@@ -73,6 +73,7 @@ export async function makeGame(o) {
   const wood = scene.getObjectByName('hall_wood')?.geometry;
   const coverMeshes = {
     hall: wood,
+    specimens: scene.getObjectByName('hall_plaster')?.geometry,
     lobby: scene.getObjectByName('lobby_wood')?.geometry,
     dock: scene.getObjectByName('dock_wood')?.geometry,
     armour: scene.getObjectByName('armour_wood')?.geometry,

@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { form } from './pressed-metal.js';
 import { trimMaterial } from './small-room.js';
+import { hallCases } from './hall-cases.js';
 
 const ink = 0x121f27, enamel = 0x183738, jade = 0x386360, patina = 0x6d9186;
 const bronze = 0x63452e, brass = 0xa67841, gold = 0xd7b274, ivory = 0xffebc3;
@@ -172,12 +173,13 @@ function service({ bar, add }) {
   }
 }
 
-export function buildHallShell(parent, room) {
+export function buildHallShell(parent, room, furniture, wood, plaster) {
   const trim = form('Great Hall trim', trimMaterial(room), [0,0,0], p => {
     aisle(p);
     plinth(p);
     piers(p);
     service(p);
+    hallCases(p, furniture, wood, plaster);
   });
   trim.position.set(30,0,21.5);
   trim.userData.room = room.id;

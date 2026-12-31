@@ -438,7 +438,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const seat = body.makers.find(m => m.code === 'N30');
   const officeClock = finished.has('office') ? buildOfficeShell(group, roomOf.office) : null;
   if (finished.has('lobby')) buildLobbyShell(group, roomOf.lobby);
-  if (finished.has('hall')) buildHallShell(group, roomOf.hall);
+  if (finished.has('hall')) buildHallShell(group, roomOf.hall, map.furn, wood, coverMeshes.specimens);
   if (finished.has('corridor')) buildServiceTurn(group, roomOf.corridor);
   if (finished.has('storage')) buildStorageAisle(group, roomOf.storage, map.furn);
   if (finished.has('armour')) buildArmourAisle(group, coverMeshes.knight, roomOf.armour, map.furn);

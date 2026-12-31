@@ -2,20 +2,35 @@
 // Check the model actually drawn, not just the walkable floor plan.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { Box3, Vector3 } from 'three';
+import { Box3, Raycaster, Vector3 } from 'three';
 import { map, nav, rules, world } from './lib/listener-walk.mjs';
 import { prepare } from './lib/tins-route.mjs';
 import { labels, sight } from './lib/room-trim.mjs';
 import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { HALL_RUNNER, WOOL_HEIGHT } from '../src/core/hall-runner.js';
+import { hallCases } from '../src/game/hall-cases.js';
 
 const { api, room } = await prepare('N29', true);
 const finished = room.ids;
 const own = ownThings(JSON.parse(read('data/rooms.json')), finished, map, rules.stage.switchAt);
 const body = makeBody({ nav, map, rules, sight:world.sight, free:new Uint8Array(read('data/free.u8')) });
 const wood = room.group.getObjectByName('hall_wood').geometry;
-const things = api.buildThings({ body, map, nav, rules, own, finished, wood });
+const plaster = room.group.getObjectByName('hall_plaster').geometry;
+const glass = room.group.getObjectByName('hall_case'), panes = glass.geometry.index;
+const cases = map.furn.filter(f => f.room === 'hall' && /^case_h[0-3]$/.test(f.id));
+assert.equal(cases.length,4);
+// On an unfamiliar wood batch, keep the original plaster as well.
+const original = plaster.index, empty = wood.clone().setIndex([]);
+hallCases({},cases,empty,plaster);
+assert.equal(plaster.index,original);
+const things = api.buildThings({ body, map, nav, rules, own, finished, wood,
+  coverMeshes:{ hall:wood, specimens:plaster } });
+assert.equal(plaster.index.count, (5232-402-410-414-398)*3);
+assert.equal(wood.index.count, (4384-216-16-70-50-60-60)*3); // tree, keeper door, four trays
+assert(glass.material.transparent && Math.abs(glass.material.opacity-.22)<.001);
+assert.equal(glass.geometry.index,panes);
+assert.equal(panes.count,46*3);
 const find = name => things.group.getObjectByName(name);
 const trim = find('Great Hall trim'), cloth = find('Hollow tree · split velvet'), signs = labels();
 const cart = find('Great Hall · reception trolley'), load = find('N21 · bottles and stemware');
@@ -35,11 +50,17 @@ const box = (a,b) => new Box3(new Vector3(...a),new Vector3(...b));
 const service = box([29.301,.01,12.7],[30.699,2.099,13.5]);
 const { west,east,north,south } = HALL_RUNNER;
 const rug = box([west,0,north],[east,WOOL_HEIGHT,south]);
-const footprints = map.furn.filter(f => f.room === 'hall' && /^(pier\d|dais)$/.test(f.id))
+const footprints = map.furn.filter(f => f.room === 'hall' && /^(pier\d|dais|case_h[0-3])$/.test(f.id))
   .map(f => box([f.x0,0,f.y0],[f.x1,f.tall ?? f.h,f.y1]));
 const { position,normal } = trim.geometry.attributes;
 const parts = trim.userData.parts, p = new Vector3();
-assert.equal(footprints.length,9);
+assert.equal(footprints.length,13);
+for (const a of Object.values(trim.geometry.attributes)) assert(a.array.every(Number.isFinite));
+assert(trim.geometry.index.array instanceof Uint16Array);
+const interiors = cases.map(f => box([f.x0+.015,.4,f.y0+.015],[f.x1-.015,.985,f.y1-.015]));
+const exhibits = [];
+for (const piece of ['specimen bed','specimen foot','specimen rest','specimen stalk'])
+  assert.equal(parts.filter(t => t.piece === piece).length,piece === 'specimen bed' ? 4 : 28);
 assert.equal(parts.filter(t => t.piece === 'ivory tusk').length,2);
 assert.equal(parts.filter(t => t.piece === 'aisle inlay').length,12);
 for (const { piece,start,end } of parts) {
@@ -61,9 +82,42 @@ for (const { piece,start,end } of parts) {
   assert(!service.intersectsBox(bounds), piece + ' narrows the Service doorway');
   if (piece !== 'aisle inlay' && bounds.max.z > 13.5)
     assert(footprints.some(b => b.containsBox(bounds)), piece + ' projects into the aisle');
+  if (/^(specimen |catalogue plate|mineral cup)/.test(piece))
+    assert(interiors.some(b => b.containsBox(bounds)), piece + ' outside glass');
+  if (piece === 'specimen foot') exhibits.push({ foot:bounds.getCenter(new Vector3()), shape:new Box3() });
+  if (/^specimen (skull|bone|horn|shell|quartz|egg)$/.test(piece)) {
+    const item = exhibits.at(-1);
+    item.shape.union(bounds);
+    item.piece = piece;
+  }
 }
 
 let rays = 0;
+// At the offset of the walk past the south case, both eyes must see
+// the specimen itself through the glass, not a rail, stalk or card.
+for (const b of interiors) assert.equal(exhibits.filter(e => b.containsPoint(e.foot)).length,7);
+for (const { foot,shape,piece } of exhibits) {
+  assert(!shape.isEmpty(), 'empty specimen mount at '+foot.toArray());
+  const target = shape.getCenter(new Vector3());
+  // The bone shaft runs diagonally through dead centre. On the
+  // taller samples sight above the stalk and into the curved horn.
+  if (piece !== 'specimen bone') target.y += .035;
+  if (piece === 'specimen horn') target.x = foot.x-.035;
+  for (const offset of [-.032,.032]) {
+    const eye = new Vector3(foot.x+offset,1.62,foot.z+1.139);
+    const ray = new Raycaster(eye,target.clone().sub(eye).normalize(),0,1.8);
+    const hits = ray.intersectObjects(solid,false);
+    const hit = hits.find(h => h.object!==glass);
+    const label = piece+' at '+foot.toArray();
+    assert(hits[0]?.object===glass, label+' not behind glass');
+    assert(hit?.object===trim, label+' first opaque hit: '+(hit?.object.name || 'none'));
+    const face = hit.faceIndex*3;
+    const first = parts.find(t => t.first<=face && t.first+t.count>face);
+    assert.equal(first.piece,piece,label+' behind '+first.piece);
+    assert(shape.containsPoint(hit.point),label+' wrong mount');
+    rays++;
+  }
+}
 function visible([x,z], target, expected, name) {
   const dx = target[0]-x, dz = target[2]-z;
   for (const offset of [-.032,.032]) {
@@ -87,6 +141,16 @@ for (const at of [[30,28.8],[30,26.8]]) {
   visible(at,[25.39,3.4,26],trim,'red pennant facing the aisle');
 }
 visible([30,28.8],[25,3.4,26.39],trim,'red pennant facing the arch');
+// From Armour hall: first sight at the arch, then holding the beam
+// beside the shells. The existing pier occludes D16 mid-stride.
+const height = map.creatures.find(c => c.id==='statue').tall;
+for (const y of [height*.75,height-.2]) {
+  visible([17.118,21.25],[30.05,y,15.95],undefined,'Statue by pillar');
+  for (const x of [21.007,23.007,24.257])
+    visible([x,25.139],[34.66,y,23.51],undefined,'Statue in beam');
+}
+for (const at of [[19.946,24.078],[21.007,25.139],[28.128,29.26]])
+  for (const x of [28.96,30,31.04]) visible(at,[x,map.arch_h+.46,30-map.wall-.082],signs,'Lobby');
 // Head and chest along the approach, the sprint and the return pass.
 function listener(at, x, z) {
   for (const y of [1.2,1.4,1.65]) visible(at,[x,y,z],undefined,'Listener');
@@ -104,5 +168,5 @@ listener([24.52,28.4],27.4,28.5);
 things.tree.show({ hidden:things.tree.i, phase:'hidden' },1);
 const tree = body.hides[things.tree.i];
 for (const [x,z] of [[27.8,28.6],[26.5,28],[25.1,27.3]]) listener([tree.x,tree.z],x,z);
-console.log('Great Hall:',parts.length,'parts,',trim.geometry.index.count/3,'triangles,',rays,
-  'stereo sight rays; carpet, aisles and Service entrance clear');
+console.log('Great Hall:',parts.length,'parts,',trim.geometry.index.count/3,'triangles,',position.count,
+  'vertices,',exhibits.length,'specimens,',rays,'stereo sight rays; carpet, aisles and Service entrance clear');
