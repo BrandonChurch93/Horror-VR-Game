@@ -346,7 +346,8 @@ export async function makeGame(o) {
     // while moving past it, never over the grip at the end of the run.
     const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && (!prompt || passingWarning(b, warning));
     const candidate = phase !== 'night' || saidNow || warning?.waiting ? null
-      : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
+      : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint,
+        tabletWarning.holdsStatue(b, route, drawn[0], body.clearLine));
     const notice = noticeInView(b, headYaw ?? v.yaw, drawn, candidate, tablet.group.visible, body.clearLine, live.flash.range);
     // Only replace a passing label if the turn actually made it to the
     // screen. A nearby creature or a raised tablet can veto the reminder.

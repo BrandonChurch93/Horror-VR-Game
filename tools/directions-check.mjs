@@ -1247,9 +1247,14 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   const route = (p = guard) => directions(p, shift, 0, alarm.needsStatueLight);
   const follow = (p, key) => alarm.panel(p, key, route(p));
   const musicOnly = music('statue'), charge = { what: 'sting', who: 'statue' };
+  const frozen = { id: 'statue', awake: true, mode: 'chase', lit: true, x: 34.657, z: 23.505 };
+  const held = (p, target = frozen, sight = floor.clearLine) => alarm.holdsStatue(p, route(p), target, sight);
   for (const heard of [[musicOnly], [musicOnly, hunted], [music('statue', 'listener'), hunted]]) {
     alarm.hear(heard);
     assert(!alarm.statueChasing);
+    const musicGuard = { ...guard, tablet: false, statueHold: 'room', z: 29.5 };
+    follow(musicGuard, 'X');
+    assert(!held(musicGuard), 'music and a lit figure are not a confirmed charge');
     assert.equal(route().next, 'Restrooms');
   }
   alarm.hear([musicOnly, hunted, charge]);
@@ -1257,7 +1262,10 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   // Don't turn toward the plate until the guard has actually stopped
   // the charge. Side-step around the pier without turning the beam.
   const aisle = { ...guard, x: 21.007, z: 25.139, yaw: -Math.PI / 2, tablet: false, pace: 'sneak' };
-  const step = p => dispatch({ ...session, night: shift }, p, route(p), 'X', true);
+  const step = (p, sight = floor.clearLine) => {
+    const leg = route(p);
+    return dispatch({ ...session, night: shift }, p, leg, 'X', true, null, alarm.holdsStatue(p, leg, frozen, sight));
+  };
   assert.equal(route(aisle).next, 'Lobby');
   aisle.statueHold = 'beam';
   assert.equal(route(aisle).turn, 'Walk forward');
@@ -1280,15 +1288,30 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   const lit = { ...reached, statueHold: 'room', torch: false, yaw: -8.247, prompt: 'Left trigger: light off' };
   assert.equal(route(lit).next, 'Lobby');
   follow(lit, 'X');
-  assert.deepEqual(step(lit), { text: 'Ahead: Lobby', route: true, keepPrompt: true });
+  assert.deepEqual(step(lit), { text: 'Lights hold it · Ahead: Lobby', route: true, keepPrompt: true });
+  assert.deepEqual(step(lit, () => false), { text: 'Ahead: Lobby', route: true, keepPrompt: true });
+  const glance = { ...lit, focus: null, prompt: '', yaw: -7.104 };
+  assert.deepEqual(step(glance), { text: 'Room lights hold the Statue' + DISPATCH_BREAK + 'Right: Lobby', route: true });
+  assert.equal(step(glance, () => false).text, 'Tap in Restrooms' + DISPATCH_BREAK + 'Right: Lobby');
+  assert.equal(step({ ...glance, statueHold: null }).text, 'Tap in Restrooms' + DISPATCH_BREAK + 'Right: Lobby');
+  assert.equal(step({ ...glance, tablet: true }), null);
+  assert(!held({ ...glance, phase: 'entering' }));
+  for (const change of [{ id: 'lamp' }, { awake: false }, { lit: false }, { mode: 'goto' }])
+    assert(!held(glance, { ...frozen, ...change }));
+  shift.jobs.push({ code: 'J6', brokeAt: shift.t, fixedAt: -1 });
+  assert.match(step(glance).text, /^New: .*Armour hall.*Route: Restrooms.*Right: Lobby/);
+  shift.jobs.pop();
   assert(!alarm.needsStatueLight);
   follow({ ...guard, statueHold: 'room' }, 'X');
+  assert(!held({ ...guard, statueHold: 'room' }, frozen, () => true), 'do not carry the hall stop into the Lobby');
   assert.equal(route().next, 'Restrooms', 'holding across the arch must not send the guard to another switch');
   alarm.hear([musicOnly, hunted, { what: 'light off', room: 'hall' }]);
+  assert(!held(lit), 'switching off clears a stale hold');
   assert.equal(route().next, 'Switch by Security', 'the original room lost power');
   follow(lit, 'X');
   assert.equal(route().next, 'Restrooms');
   alarm.hear([musicOnly, hunted, charge]);
+  assert(!held(lit), 'a second charge cannot inherit the stop');
   assert.equal(route().next, 'Switch by Security', 'a new charge needs its own light');
   shift.roomLit[sim.R.hall] = 0;
   alarm.hear([musicOnly, hunted]);

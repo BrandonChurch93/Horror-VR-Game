@@ -809,9 +809,17 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null, esc
       return { warning: b.pace === 'still' ? HOLD_STILL.line : 'Listener: stop', escape: { heading: HOLD_STILL.heading } };
     return { warning: ordinary(b, key) };
   }
+  // The switch may still be in reach after the chase ends. Confirm only
+  // a stop credited by the rules in this room. Between rules ticks a
+  // step behind a pier can already hide the figure in this picture.
+  function holdsStatue(b, route, statue, clearLine) {
+    return pursuit === 'statue' && b.phase === 'free' && b.statueHold === 'room' &&
+      heldRoom !== null && heldRoom === route?.room && statue?.id === 'statue' &&
+      statue.awake && statue.mode === 'chase' && statue.lit && clearLine(b.x, b.z, statue.x, statue.z);
+  }
   // The four-second lesson can expire while the beam holds a pursuit.
   // Music alone never starts a detour, even if the guard is in the Lobby.
-  return { hear, panel, onFoot, read: (b, key, route) => panel(b, key, route).warning,
+  return { hear, panel, onFoot, holdsStatue, read: (b, key, route) => panel(b, key, route).warning,
     get escaping() { return fleeing || wait === SPOTTED.line; },
     clearAim: b => b.phase === 'free' && hunted,
     get statueChasing() { return pursuit === 'statue'; },
@@ -1135,7 +1143,7 @@ export function makeRouteReminder() {
 // A short dispatch, never a waypoint glued to the player's field of view.
 // In quiet cover, announce a new fault without telling the guard to move.
 // The exit control keeps its own line. A raised tablet or danger wins.
-export function dispatch(session, b, directions, key, remind = false, dragHint = null) {
+export function dispatch(session, b, directions, key, remind = false, dragHint = null, roomHold = false) {
   const { night, cfg } = session;
   const hidden = b.phase === 'hidden';
   // Let the guard follow a thrown or sliding load to the landing
@@ -1147,8 +1155,14 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // back into focus. Keep the exit turn beside "light off", as at the bell.
   const leavingSwitch = remind && directions.code && b.statueHold === 'room' &&
     atSwitch(b) && b.focus.o?.room === directions.room;
-  if (remind === CONTROL_STOP || leavingSwitch || (passing && atTicketBell(b)))
-    return { text: directions.turn + ': ' + directions.next, route: true, keepPrompt: true };
+  const latest = night.jobs.at(-1);
+  const fresh = ringing(latest, night.t) || (remind === DELAYED_ALARM && latest?.fixedAt < 0);
+  if (remind === CONTROL_STOP || leavingSwitch || (passing && atTicketBell(b))) {
+    // The trigger keeps the second line. A single-spaced dot stays on
+    // the same line as the turn, unlike the headset's DISPATCH_BREAK.
+    const prefix = leavingSwitch && roomHold && !fresh ? 'Lights hold it · ' : '';
+    return { text: prefix + directions.turn + ': ' + directions.next, route: true, keepPrompt: true };
+  }
   // On a detour from a blocked grip, a nearby prop can stay in reach
   // through the entire turn. Keep the requested turn, not an unsolicited
   // pickup lesson. A held load, actual grip or active alarm still wins.
@@ -1173,7 +1187,6 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
         [directions.dockAhead ?? directions.storageAhead ?? directions.sculptureAhead ?? directions.potteryAhead ?? directions.galleryAhead];
     return { text: what + ' ahead' + DISPATCH_BREAK + action };
   }
-  const latest = night.jobs.at(-1);
   const fixed = night.jobs.filter(j => j.fixedAt >= 0);
   const lastFix = lastRepair(fixed);
   // A rejected grip can come before the first alarm. Otherwise let the
@@ -1202,8 +1215,8 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     // without trying to infer the finished job from the next route or text.
     return { text, repair: lastFix.code };
   }
-  const fresh = ringing(latest, night.t) || (remind === DELAYED_ALARM && latest.fixedAt < 0);
   if (!fresh && (!remind || hidden || !directions.code)) return null;
+  if (!fresh && roomHold) return { text: 'Room lights hold the Statue' + DISPATCH_BREAK + directions.turn + ': ' + directions.next, route: true };
   if (!fresh && remind === FOLLOWING) return { text: directions.turn + ': ' + directions.next, route: true };
   const code = fresh ? latest.code : directions.code;
   const alert = faultLocation(session, code);
