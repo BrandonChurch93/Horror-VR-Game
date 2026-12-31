@@ -219,11 +219,18 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
   let W = WORDS.keys;                          // the words of whatever fills the intent now (game.js sets them with the source)
   let byHand = null;                           // R301: (code) => is this fault fixed by the source's hand itself; null: none is
   let atEdge = null;                           // R333: (code) => is this hiding spot one the source's hand gets into and out of at its edge; null: none is
+  function coverLine(h, inside, night) {
+    // A completed grip can open again before human() hands the action
+    // to the rules. Follow that queued action, not the glove's pose.
+    const pending = inside ? acc.leave : acc.hide === h.i;
+    const heading = inside ? coverHeading(night.coverWait, night.coverGoal) : '';
+    return coverPrompt(W, atEdge, h, inside, s.holding >= 0, heading, s.tablet, pending);
+  }
   // R431: `offer` is the number (in makers, from 0) of the thing the prompt offers to pick up, and -1 with any other prompt or
   // none. It is the very thing the pick-up line names, written where the line is made, so the words and the number cannot part.
   function promptFor(night) {
     const f = s.focus; s.offer = -1;
-    if (s.phase === 'hidden') return coverPrompt(W, atEdge, hides[s.hidden], true, s.holding >= 0, coverHeading(night.coverWait, night.coverGoal), s.tablet);
+    if (s.phase === 'hidden') return coverLine(hides[s.hidden], true, night);
     if (s.phase !== 'free') return '';
     if (f?.kind === 'job') {
       // R301: a fault the source's hand fixes itself has the map's own fix words and the seconds left, and names no button
@@ -261,7 +268,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
         const dx = h.x - s.x, dz = h.z - s.z;
         if (fx * dx + fz * dz < FACING * Math.hypot(dx, dz)) return '';
       }
-      return coverPrompt(W, atEdge, h, false, s.holding >= 0);
+      return coverLine(h, false, night);
     }
     if (f?.kind === 'switch') {
       if (f.behind) return `${W.use}: ${lightRoom(f.o.room)}`;

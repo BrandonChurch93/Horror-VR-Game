@@ -748,6 +748,7 @@ function underCover(W, edge, spot, exit) {
   body.step(blank, n);
   assert.equal(b.prompt, n.coverGoal + DISPATCH_BREAK + 'Exit: ' + exit);
   body.step({ ...blank, use: true }, n);
+  assert.equal(b.prompt, n.coverGoal + DISPATCH_BREAK + (edge ? 'Getting out' : 'Exit: ' + exit));
   assert(body.human().leave);
   n.coverGoal = '';
   body.step(blank, n);
@@ -757,12 +758,45 @@ function underCover(W, edge, spot, exit) {
     body.step({ ...blank, tablet }, n);
     assert.equal(b.prompt, (tablet ? '' : cue + DISPATCH_BREAK) + (cue === wait ? waitLabel : 'Exit: ' + exit));
     body.step({ ...blank, tablet, use: true }, n);
+    assert.equal(b.prompt, (tablet ? '' : cue + DISPATCH_BREAK) + (edge ? 'Getting out' : 'Exit: ' + exit));
     assert(body.human().leave);
     body.step({ ...blank, tablet, use: true }, n);
     assert(!body.human().leave);
   }
   body.step(blank, { ...n, P: { ...n.P, exiting: 0.25 } });
   assert.equal(b.prompt, '');
+}
+// The grip can go green and open again before the very next rules tick.
+// The action must still appear once, without asking for a second stroke.
+function queuedGrip(W, inside) {
+  body.start();
+  body.words(W, null, edge);
+  way.hide();
+  const h = confessional, b = body.state;
+  const n = { ...night, P: { ...night.P, hidden: inside ? h.i : -1 }, coverGoal: 'Repair: Burst pipe in Storage' };
+  if (!inside) assert(body.put(h.ex, h.ez, h.x, h.z));
+  body.step(blank, n);
+  const { rest, way: dir, need } = way.edgeOf(h, inside ? 'out' : 'in');
+  const move = (d, grab, closed = false) => {
+    const grip = rest.map((v, i) => v + dir[i] * d);
+    const use = way.step(b, { left: { grip } }, { grab, closed, at: grip });
+    body.step({ ...blank, use }, n);
+    return b.prompt;
+  };
+  const idle = move(0, false);
+  move(0, true, true);
+  assert.match(move(need - .001, true), /held: (pull|push) 1 cm$/);
+  const pending = inside ? n.coverGoal + DISPATCH_BREAK + 'Getting out' : 'Getting in';
+  assert.equal(move(need, true), pending);
+  assert.equal(move(need, false), pending);
+  const action = body.human();
+  assert.equal(action.hide, inside ? -1 : h.i);
+  assert.equal(action.leave, inside);
+  assert.equal(move(0, false), idle);
+  const next = body.human();
+  assert.equal(next.hide, -1);
+  assert(!next.leave);
+  way.hide();
 }
 // Drive the same inside bar as the controller. Confirm the clock, alarm
 // and warning survive changing the hand instruction on that very step.
@@ -915,6 +949,7 @@ assert.equal(coverPrompt(WORDS.keys, null, tent, false, false), 'E: hide in here
 assert.equal(coverPrompt(WORDS.keys, null, tent, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, shrine, false, false), 'E: hide in here (Gilded shrine in the tomb)');
 assert.equal(coverPrompt(WORDS.keys, null, shrine, true, false), 'E: get out');
+assert.equal(coverPrompt(WORDS.keys, null, confessional, false, false, '', false, true), 'E: hide in here (Confessional)');
 for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
@@ -931,6 +966,7 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
+  for (const inside of [false, true]) queuedGrip(W, inside);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);
