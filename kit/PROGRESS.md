@@ -1,4 +1,4 @@
-# Horror VR Game · Status 689 · Dec 31, 2026 MT
+# Horror VR Game · Status 690 · Dec 31, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -14,12 +14,17 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
   The private “Play it” link is in the build chat. The source repository is public.
+- MEASURED: in private game `d6220b4`, the [Statue ducks into Security](../FLOWS.md#watch-the-statue-enter-security). At 5:48 AM both emulated eyes saw the mask under the Lobby sign at 3.25 m, where the old frame hid it. A quarter second later it rose on the office side at 2.46 m. The [movement check](../tools/office-statue.mjs) passed in both directions at the Lobby and Sculpture court doors. Pictures 2293–2295 are attached in the build chat.
+- MEASURED: in the separate office chase the beam held the Statue at 1.66 m from 5:48 to 5:49 AM. Turning it off led to a catch at 5:49. The report explained how to aim at its chest. X restarted Night 1 in Security at midnight with the same seed and no active faults.
+- MEASURED: both scripted Quest 3 runs on a managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down) fixed the Staff phone, Armour hall keypad and Restrooms tap by 5:01 AM, left the stall at 5:57, won at 6 AM and started Night 2 in Security. No directions were missing or mismatched in 811 right-hand and 814 left-hand samples. All 154 shared samples matched `0d43f96` for player, hunters, timing, repairs, hiding and outcome.
+- MEASURED: across the visits and nights, 57 stereo captures had distinct, lit views and all 222 sampled prompt bounds fit. The private desktop, restricted Quest-style frame and separate tab served matching code and Antiquities lighting. Desktop switched to Camera 9 at 375 px and resumed after a resize. Without a headset, the separate tab showed Quest Browser permission advice.
+
+### Earlier playable checks
+
 - MEASURED: in private game `0d43f96`, fluted stone frames the Sculpture court exit at [clock-in](../FLOWS.md#read-the-shift-desk). A brass fan marks the Lobby behind the guard. The [Security office](../src/game/office-shell.js) now has a framed observation window, panelled ceiling and a wall clock that follows the shift. The tablet sign and view into the court remain clear. Pictures 2289–2292 are attached in the build chat.
 - MEASURED: in separate scripted Quest 3 office visits on a managed Tesla T4, both flashlight layouts followed the Workshop alert to the amber Lobby sign and entered the office locker at 12:29 AM. In a chase the Lobby lintel hid the Statue’s mask at 3.25 m. A quarter second later the head appeared above the sign at 2.46 m. The flashlight held the Statue at the same spot 1.66 m away at 5:48 and 5:49 AM.
 - MEASURED: both full runs (seed 1912, smooth sticks, muted, tablet down) fixed the Staff phone, Armour hall keypad and Restrooms tap by 5:01 AM. The Statue passed the middle stall at 5:30. Both guards pushed out at 5:57, won at 6 AM and started Night 2 in Security at midnight with no active jobs. No directions were missing or mismatched in 811 right-hand and 814 left-hand samples.
 - MEASURED: across the office visits, chase and full nights, all 51 stereo captures had distinct, lit views. All 220 sampled prompt bounds fit. The [office](../tools/office-shell.mjs), [Restrooms](../tools/restrooms.mjs), chair and tablet checks passed. On the private preview, desktop switched from Camera 1 to 9 at 375 px and resumed after a resize. The restricted Quest-style frame opened the game in a separate tab. Without a headset it showed Quest Browser permission advice.
-
-### Earlier playable checks
 
 - MEASURED: in private game `8ea9483`, the [Restrooms](../src/game/restroom-shell.js) have worn green [tile](../src/world/restroom-tile.js), a diamond border, ceiling trim, a light fitting and a vent. A stepped brass fan marks the way back to the Lobby. Pale ribs frame the Paintings doorway. The running tap and the lit middle stall pull are visible together from the Lobby entrance. Pictures 2285–2288 are attached in the build chat.
 - MEASURED: looking up from the Lobby sign cut off the first digit of the [on-foot clock](../FLOWS.md#watch-the-clock-from-cover) in the right eye. The clock now stays put on a small glance and moves back into view before either eye loses the line. The ceiling and switch turns at 5:58 and 5:59 AM showed the full time in both eyes. The 50 stereo captures and 74 other samples matched `6c51fb6` for player, hunters, timing, repairs, water, lights, hiding and outcome. Complete prompt bounds improved from 208 of 212 to 212 of 212.
@@ -642,9 +647,9 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: make the [Statue](../src/creatures/standins.js) stoop under the low Security doorways from the Lobby (D21) and Sculpture court (D20). Keep the mask visible through the opening, let it rise after clearing the frame and preserve the chase timing, flashlight hold and full height elsewhere. Compare the 5:48 AM approach with `threat-visitor-2788` and `threat-visitor-2789` in `out/work/night689/0d43f96-office/`.
+Next: improve the first view of the Lobby from Security. Use the ticket desk and the Great Hall arch to make the Workshop route easy to follow at darkness 3. Keep the amber direction clear and leave a sightline to the [Listener on the first approach](../FLOWS.md#let-the-listener-pass).
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
-- The local staging cache for `0d43f96` was folded after the hosted checks. To reuse that exact local package, run `node out/work/night689/staging.mjs expand` first. For a new build, use the rebuild command instead. The private game does not use this local cache.
+- The local staging cache for `d6220b4` was folded after upload. To reuse that exact package, run `node out/work/night690/staging.mjs expand` with room for the 41 packs (64,765,411 bytes). For a new build, use the rebuild command instead. The desktop cache is restored. The private game does not use the local caches.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
 - ElevenLabs: 0 of 0 credits. First playable candidate available privately Dec 30, 2026 MT. Final game and film finish estimate: UNKNOWN.
