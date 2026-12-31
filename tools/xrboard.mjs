@@ -579,6 +579,11 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     const plate = view([26.79, 1.62, 36.42], 1.70, -.32, text, false, true);
     say(text === 'Reach for switch: ' + hand + ' hand' && plate.inside,
       hand + ' glove named before the Lobby trigger is in reach', JSON.stringify(plate));
+    const reach = WORDS[layout].reachBell;
+    const bell = [reach, WORDS[layout].use + ': ring ticket bell'].map(action =>
+      view([24.5, 1.62, 32.15], 0, -.46, 'Right: Great Hall|' + action, true, false, true));
+    say(reach === 'Reach for bell: ' + hand + ' hand' && bell.every(p => p.inside),
+      hand + ' glove and trigger beside the Great Hall turn at the ticket desk', JSON.stringify(bell));
   }
   say(lights.every(p => p.inside && p.y === normal.y),
     'both eyes keep the trigger name on the turn through the Workshop door', JSON.stringify(lights));

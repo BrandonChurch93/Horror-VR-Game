@@ -6,7 +6,7 @@ import { map, nav } from './listener-walk.mjs';
 
 // Check the actual projecting cornice and sign faces, not just the
 // navigation rectangles. The node fixture needs no pixels in its atlas.
-function labels() {
+export function labels() {
   const old = globalThis.document, noop = () => {};
   const ctx = { fillRect:noop, fillText:noop, beginPath:noop, lineTo:noop, fill:noop };
   globalThis.document = { createElement:() => ({ getContext:() => ctx }) };

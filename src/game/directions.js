@@ -650,7 +650,7 @@ const LAMP_ESCAPE = 'The Lamplighter found you';
 const atCurtains = b => b.focus?.kind === 'hide' && b.focus.open && b.focus.o?.code === 'H15';
 export const passingCarpetProp = b => (b.holding ?? -1) < 0 && (b.focus?.kind === 'switch' || b.offer >= 0);
 const atSwitch = b => (b.holding ?? -1) < 0 && b.focus?.kind === 'switch';
-const atTicketBell = b => b.focus?.kind === 'lure' && b.focus.o?.code === 'N27';
+export const atTicketBell = b => b.focus?.kind === 'lure' && b.focus.o?.code === 'N27';
 const byButton = b => atSwitch(b) || ((b.holding ?? -1) < 0 && atTicketBell(b));
 // A sealed crate can point back through the pursuit. A dark doorway
 // can suggest giving away the next room. Neither is an exit grip.

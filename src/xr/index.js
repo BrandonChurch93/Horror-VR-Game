@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
 import { statueTilt } from '../creatures/statue.js';
-import { coverStatus, DISPATCH_BREAK } from '../game/directions.js';
+import { atTicketBell, coverStatus, DISPATCH_BREAK } from '../game/directions.js';
 import { wordsOf } from '../game/input.js';
 import { pauseInfo } from '../game/pause.js';
 import { makeSession } from './session.js';
@@ -363,7 +363,7 @@ export function installXR(o) {
       else if (status) {
         lines.push({ text: status.heading, size: 0.215, bold: true, ink, gap: 0.32 });
         lines.push({ text: status.exit, size: 0.215 });
-      } else lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1, oneRow: w.switchControl });
+      } else lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1, oneRow: w.switchControl || w.bellControl });
     }
     if (lines.length) prompt = { lines, raised, route: w.routeCue };
     return { screen, prompt };
@@ -643,6 +643,11 @@ export function installXR(o) {
         if (w.offPlate != null) w.prompt = w.offPlate;
         else if (switchLine) w.prompt = wordsOf(source).reachSwitch;
       }
+      // The desk comes into focus a step before the glove can ring the
+      // bell. Change only the offered action, never the adjoining turn
+      // or a warning that has already cleared the action altogether.
+      w.bellControl = atTicketBell(gb.state) && !!w.prompt && w.prompt === gb.state.prompt;
+      if (w.bellControl && !hands.state.near) w.prompt = wordsOf(source).reachBell;
       // A turn can be on screen before the hand is in reach. Use the same
       // high position as the grip instruction, but only for the actual cue:
       // a repair count or hunter warning can be showing on the same route.
@@ -655,12 +660,12 @@ export function installXR(o) {
       // and re-grip. A switch, repair or hide still gets its own layout.
       const loadLine = gb.state.phase === 'free' && !fNow && !!w.prompt && w.prompt === gb.state.prompt &&
         (gb.state.offer >= 0 || gb.state.holding >= 0);
-      const raised = raisedPrompt(w, loadLine, gb.state.holding, b.head.pitch);
+      const raised = w.bellControl || raisedPrompt(w, loadLine, gb.state.holding, b.head.pitch);
       const lens = promptLens(cameras, b.head.pitch, raised, coverLine);
       // Looking sideways in cover can put the exit line on the camera
       // display. Use the actual slab even during the last part of a lift.
       const exitLine = hide.state.on && !!w.prompt && w.prompt === gb.state.prompt;
-      const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || coverLine || loadLine || exitLine) ? tabletDock() : null;
+      const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || w.bellControl || coverLine || loadLine || exitLine) ? tabletDock() : null;
       words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
       words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);

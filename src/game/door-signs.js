@@ -82,9 +82,10 @@ export function buildDoorSigns(map, nav) {
     const w = arch ? 1.23 : 0.8, h = w * H / W;
     const point = (u, v, away) => [d.x + nx * away + nz * u, high + v, d.y + nz * away - nx * u];
     const corners = (depth) => [point(-w, -h, depth), point(w, -h, depth), point(w, h, depth), point(-w, h, depth)];
-    // Clear the projecting stone and brass surrounds in Security and
-    // the Restrooms. A flush sign loses its top border from the aisle.
-    const proud = from === 'rest' || from === 'office' ? .129 : .083;
+    // The Lobby cornice sticks out across the top of the Great Hall
+    // plate. Mount it just beyond the brass cheeks, on this side only.
+    const proud = from === 'lobby' && d.code === 'D16' ? .193
+      : from === 'rest' || from === 'office' ? .129 : .083;
     faces.set(d.code + ':' + from, plate(corners(map.wall + proud), corners(map.wall - 0.003), to));
   }
   // The crate is straight ahead of the Service corridor. Point left
@@ -112,7 +113,9 @@ export function buildDoorSigns(map, nav) {
     const x = arch.x - arch.w / 2 - 1.26, y = 1.63, z = arch.y + map.wall;
     const w = 0.77, h = w * H / W;
     const corners = d => [[x - w, y - h, d], [x + w, y - h, d], [x + w, y + h, d], [x - w, y + h, d]];
-    tree = plate(corners(z + 0.04), corners(z - 0.01), rows - 1);
+    // Keep the last letters clear of the left pier when looking back
+    // along the wall from under the arch.
+    tree = plate(corners(z + 0.15), corners(z - 0.01), rows - 1);
   }
   const surface = new THREE.BufferGeometry();
   surface.setIndex(triangles);

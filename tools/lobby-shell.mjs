@@ -1,0 +1,64 @@
+// First walk from Security. Use the shipped walls, furniture and sign
+// faces, including the projecting bits that don't affect navigation.
+import assert from 'node:assert/strict';
+import { readFileSync as read } from 'node:fs';
+import { Box3, Vector3 } from 'three';
+import { map, nav, rules, world } from './lib/listener-walk.mjs';
+import { prepare } from './lib/tins-route.mjs';
+import { labels, sight } from './lib/room-trim.mjs';
+import { makeBody } from '../src/game/body.js';
+import { ownThings } from '../src/game/own.js';
+
+const { api, room } = await prepare('N29', true);
+const finished = room.ids;
+const own = ownThings(JSON.parse(read('data/rooms.json')), finished, map, rules.stage.switchAt);
+const body = makeBody({ nav, map, rules, sight:world.sight, free:new Uint8Array(read('data/free.u8')) });
+const things = api.buildThings({ body, map, nav, rules, own, finished });
+const trim = things.group.getObjectByName('Lobby trim'), signs = labels();
+const solid = [trim, things.group.getObjectByName('Security trim'),
+  ...['lobby_plaster','lobby_wood','office_plaster','office_wood','office_metal','hall_plaster']
+    .map(name => room.group.getObjectByName(name))];
+for (const m of [...solid, signs]) m.updateWorldMatrix(true, true);
+assert.equal(trim.userData.room, 'lobby');
+const door = nav.doors.find(d => d.code === 'D16');
+const bell = nav.noise.find(n => n.code === 'N27');
+assert.deepEqual([door.x, door.y, door.w, map.arch_h], [30,30,3,3.5]);
+assert.deepEqual([bell.x, bell.y], [24.5,31.4]);
+const p = new Vector3(), parts = trim.userData.parts;
+const opening = new Box3(new Vector3(28.501,0,29.5), new Vector3(31.499,3.499,30.5));
+const desk = new Box3(new Vector3(22.6,0,31), new Vector3(26.4,1.35,31.8));
+for (const part of parts) {
+  const bounds = new Box3();
+  for (let i=part.start; i<part.end; i++)
+    bounds.expandByPoint(p.fromBufferAttribute(trim.geometry.attributes.position,i).applyMatrix4(trim.matrixWorld));
+  assert(!opening.intersectsBox(bounds), part.piece + ' blocks the arch');
+  if (bounds.max.z > 31) assert(desk.containsBox(bounds), part.piece + ' extends past the desk');
+}
+assert.equal(parts.filter(o => o.piece === 'diamond').length, 5);
+assert.equal(parts.filter(o => o.piece === 'bell surround').length, 3);
+const office = [23,37.4], entry = [27.3,37.5], aisle = [28.3,34.25];
+const corner = [28.55,32.34], arch = [29.15,30.88], front = [24.5,32.15];
+let rays=0;
+function visible(from, target, expect, what) {
+  const [x,z] = from, dx = target[0]-x, dz = target[2]-z;
+  for (const offset of [-.032,.032]) {
+    const e = offset / Math.hypot(dx,dz);
+    const hit = sight([x-dz*e,1.62,z+dx*e],target,[signs,...solid]);
+    assert(hit === expect, what + ' from ' + from + ' to ' + target + ' hit ' + (hit?.name || 'nothing'));
+    rays++;
+  }
+}
+for (const at of [entry,aisle,corner,arch]) {
+  for (const x of [28.78,30,31.22]) for (const y of [3.74,3.96,4.18])
+    visible(at,[x,y,30.33],signs,'Great Hall');
+  for (const x of [26.49,27.24,27.99]) visible(at,[x,1.63,30.29],signs,'red curtains');
+  for (const y of [1.2,1.4,1.65]) visible(at,[31.2,y,28.9],undefined,'Listener');
+}
+for (const at of [office,aisle,corner,arch,front])
+  visible(at,[bell.x,1.167,bell.y],undefined,'bell');
+for (const [i,letter] of [...'TICKETS'].entries()) {
+  assert(parts.some(o => o.piece === 'letter ' + letter));
+  visible(office,[24.5+(i-3)*.25,2.32,30.24],trim,letter);
+}
+console.log('Lobby:', parts.length, 'parts,', trim.geometry.index.count/3, 'triangles,', rays,
+  'stereo sight rays, arch and ticket desk clear');
