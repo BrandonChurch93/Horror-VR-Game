@@ -372,11 +372,12 @@ export function listener(height) {
   const limbs = [true,false].flatMap(front=>sides.map(s=>limb(body,s,front,mat)));
   const legs = limbs.map(l=>l.shoulder);
   const shapes = [{name:'head',joint:head.name,on:head,at:[0,.034,0],ball:[.127,.147,.152]}];
-  function animate(phase,t,moving,hunt,search,bite=0) {
+  function animate(phase,t,moving,hunt,search,bite=0,rise=0) {
     const w = Math.sin(phase), breath = Math.sin(t*2.2);
-    body.position.y = rest + .013 * breath + .027 * Math.sin(phase*2)*moving - .052*search;
-    body.rotation.set(.024*Math.sin(t*1.1)+.49*bite,0,w*.055*moving + Math.sin(t*.8)*.023*(1-moving));
-    const gape = .14 + .063*breath + .12*hunt + (.375+.09*Math.sin(t*13))*bite;
+    moving *= 1-rise;
+    body.position.y = rest + .013 * breath + .027 * Math.sin(phase*2)*moving - .052*search*(1-rise) + .47*rise;
+    body.rotation.set(.024*Math.sin(t*1.1)+.49*bite+1.04*rise,0,w*.055*moving + Math.sin(t*.8)*.023*(1-moving));
+    const gape = .14 + .063*breath + .12*hunt + (.375+.09*Math.sin(t*13))*bite + .18*rise;
     jaw.rotation.x = -gape;
     jaw.scale.setScalar(1);
     halves.forEach((j,i)=> { j.rotation.y = (i? -1:1) * (.16+.32*bite+.037*bite*Math.sin(t*13+i*.6)); });
@@ -386,7 +387,17 @@ export function listener(height) {
       const down = body.position.y + shoulder.position.y - .08
         + shoulder.position.x*body.rotation.z - shoulder.position.z*body.rotation.x;
       const lead = (fore?.26:-.20)+w*sign*.208*moving;
-      if (fore && bite>0) {
+      if (rise>0) {
+        // Solve relative to the pitched chest. Keep the hind claws on
+        // the tile; tuck the front pair, then unfold them over the lip.
+        const pitch = body.rotation.x, cs = Math.cos(pitch), sn = Math.sin(pitch);
+        const over = THREE.MathUtils.smoothstep(rise,.82,1);
+        const y = body.position.y + shoulder.position.y*cs - shoulder.position.z*sn + shoulder.position.x*body.rotation.z;
+        const plant = .08 + .106*lift + (fore ? 1.14*rise : 0);
+        const forward = fore ? mix(lead,-.22,rise) + .69*over : mix(lead,-.05,rise);
+        reach((y-plant)*cs+forward*sn, forward*cs-(y-plant)*sn, -pitch-.35*lift);
+        shoulder.rotation.z = hand.rotation.y = 0;
+      } else if (fore && bite>0) {
         // Reach around the muzzle below the cupped ears, hooks inward.
         reach(mix(down,.19,bite),mix(lead,.15,bite),.38*bite);
         shoulder.rotation.z = -.4*s*bite;

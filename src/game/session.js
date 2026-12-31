@@ -176,12 +176,16 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   const ease = (u) => u * u * (3 - 2 * u);
   // how far a picture is between the last two steps of the rules (0 to 1), `alpha` of the way through the current body step
   const between = (alpha) => Math.min(1, (((sub + BODY_PER_RULE - 1) % BODY_PER_RULE) + alpha) / BODY_PER_RULE);
+  // The lure's nav node is on the floor behind the desk. Aim the picture
+  // at the bell itself, never at the guard or the floor waypoint.
+  const bell = noiseAt.N27 && { x: noiseAt.N27.x, z: noiseAt.N27.y };
   function creature(i, alpha, from = places) {
     const c = night.C[i], p = from[i], w = wakeAt[i], k = between(alpha);
     if (!c.awake) return { id: c.id, awake: false, mode: c.mode, lit: c.lit, x: w.x, z: w.y, vx: 0, vz: 0, up: 1, heard: -1 };
     const e0 = ease(p.b0), e1 = ease(p.b1);
     const x0 = w.x + (p.x0 - w.x) * e0, z0 = w.y + (p.z0 - w.y) * e0, x1 = w.x + (p.x1 - w.x) * e1, z1 = w.y + (p.z1 - w.y) * e1;
     return { id: c.id, awake: true, mode: c.mode, lit: c.lit, x: x0 + (x1 - x0) * k, z: z0 + (z1 - z0) * k, vx: (x1 - x0) / RULES_DT, vz: (z1 - z0) / RULES_DT,
+      bell: c.i === 2 && bell && c.last === noiseAt.N27.node && !c.ep?.player && (c.mode === 'hunt' || c.mode === 'search') ? bell : null,
       up: 1 - (e0 + (e1 - e0) * k), heard: c.i === 2 && c.heardAt > night.t - 1 ? c.last : -1 };
   }
 

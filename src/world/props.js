@@ -10,6 +10,25 @@ import PROPS from '../../data/props.json';
 import STATUES from '../../data/statues.json';
 import LIGHT from '../../data/light.json';
 
+// The ticket bell is small enough to disappear against the oak when the
+// beam goes past it. Reflect a narrow, world-fixed strip of window light
+// in the brass. The other metal props keep their worn iron surface.
+function ticketBrass() {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffc968, roughness: .29, metalness: .56 });
+  m.name = 'ticket brass';
+  m.customProgramCacheKey = () => 'ticket-brass';
+  m.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      vec3 glint = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+      float pane = pow(max(0., dot(glint, normalize(vec3(-.48, .73, .49)))), 16.);
+      float rim = smoothstep(.84, 1., 1. - abs(glint.y - .18));
+      totalEmissiveRadiance += diffuseColor.rgb * (.038 + .085 * max(glint.y, 0.) + .21 * rim + .61 * pane);
+    `);
+  };
+  return m;
+}
+
 // Loose props: the things that can be knocked over, carried or broken (the noise makers, the throwables).
 // Each is a model file of its own, built by `pipeline/blender/room.py --props 1` about its own foot point and
 // listed in data/props.json with the places it stands. A prop has no place on a room's baked sheet: it takes its
@@ -204,14 +223,16 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
     for (const place of index[id].place) {
       const body = new THREE.Group();
       body.name = `${id}@${place.code}`;
+      const bell = body.name === 'bell@N27';
+      const surfaceKey = p => `${bell ? 'ticket-brass' : p.surface}@${place.room}`;
       body.position.set(place.x, place.y ?? 0, place.z);   // y: what it stands on (a statue on its pedestal), 0 for the floor
       body.rotation.y = THREE.MathUtils.degToRad(place.rot ?? 0);
       // side: the longest side of the record's box, metres (setSmall above)
       body.userData = { prop: id, code: place.code, room: place.room, night: !!index[id].night, side: Math.max(...index[id].box[1].map((v, k) => v - index[id].box[0][k])) };
       for (const p of parts) {
-        const key = `${p.surface}@${place.room}`;
+        const key = surfaceKey(p);
         if (!surfaces.has(key)) {
-          const m = await propSurface(p.surface, { base, res, aniso });
+          const m = bell ? ticketBrass() : await propSurface(p.surface, { base, res, aniso });
           if (air) air.lit(m, place.room);
           surfaces.set(key, m);
         }
@@ -226,7 +247,7 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
       if (light) {
         const full = [...body.children], copy = [];
         for (const p of light) {
-          const mesh = new THREE.Mesh(p.geo, surfaces.get(`${p.surface}@${place.room}`) ?? full[0].material);
+          const mesh = new THREE.Mesh(p.geo, surfaces.get(surfaceKey(p)) ?? full[0].material);
           mesh.name = `${id}__${p.piece}__${p.surface}__light`;
           mesh.userData = { prop: id, piece: p.piece, part: p.surface, room: place.room, lightCopy: true };
           mesh.castShadow = !NO_SHADOW.has(p.surface);

@@ -75,7 +75,7 @@
 
 - Walk straight out of Security at midnight. Leave the tablet down. Look toward the plaster bust by the office door or the mop bucket by the wet-floor sign. Walk or back toward it. Expect the warning to follow your stride. Tilt the stick halfway or hold Z to sneak. The warning clears. A dented bucket can sound again, a broken bust can't.
 - If the phone rings near the entrance, take the Lobby turn past the bust. If the climate alarm sounds among the casts, head for Armour hall, then Great Hall. The turn should lead clear of the bucket. Follow the next door, not a straight line to the Workshop.
-- On the phone route, pass the ticket desk. “Ahead: Great Hall” should share the view with “ring ticket bell”. Keep moving to leave the bell alone, or use the free trigger (E on desktop) to lure the Listener. Follow the turns through Great Hall to the [Staff phone](#escape-from-the-staff-phone).
+- On the phone route, pass the [ticket desk](#use-the-ticket-bell). Keep the Great Hall turn while the bell is in reach. Leave the bell alone and follow the turns through Great Hall to the [Staff phone](#escape-from-the-staff-phone).
 - Sprint past the exhibits. If the Listener hears you, center the stick, tilt halfway back and stop when asked. Wait for the turn to the Service corridor. If the warning returns at the green switch, hold still. The Workshop turn should come back alongside the light control without a step or a tablet press.
 - Hold Reset and turn the dial counterclockwise. If “Hold still” interrupts the way to the spray booth, wait and follow the returning direction. At the opening, squeeze the free grip and slide left. Let go inside. On desktop use E to enter.
 
@@ -315,6 +315,13 @@
 - In the Loading dock, keep the Lamplighter in sight as you switch from Camera 9 to 8 and back. Its neck should stop swaying sideways as it closes, keeping its eyes and teeth clear of the tablet when you're facing it. Turning away shouldn't turn the view back for you.
 - Turn off the beam with F and close the tablet with Tab to stop giving away light. Neither this chase nor the Listener's enables the Statue's reach behind you. If caught with both lights on, check that the report names both.
 - From cover, reopen the tablet. Expect the large view, all nine buttons and the current warning. Changing cameras doesn't hide the glow. In VR, the tablet follows your hand throughout.
+
+## Use the ticket bell
+- Start in Security. Look through the office window for TICKETS. After the Workshop alarm, take the Lobby exit and turn left. The ticket desk is to the left of the Great Hall arch. The amber sign marks the route, not the ticket desk.
+- To pass quietly, keep to the right of the desk without pressing anything. Look up at the arch, then down the aisle. Try it with the flashlight off as well. [Stop for the Listener](#let-the-listener-pass) and watch it cross the opening. When the turn comes back, sneak into Great Hall and look for the Service corridor.
+- To draw it away, face the bell in the middle of the counter. Keep the tablet down. In VR, leave your free hand at your side. Expect “Reach for bell” and the name of that hand alongside the route. Reach forward until the instruction changes to “ring ticket bell”. Pull that trigger once and release. With the flashlight on the left, use the right hand instead. On desktop press E.
+- Watch the other side of the counter. If the Listener hears the ring, the warning should replace the bell prompt. Stand still. It can search the desk without catching you. The bell is a distraction, not a repair.
+- Checks: `node tools/lobby-shell.mjs` tests the opening, desk and sightlines from both eyes. `node tools/xrboard.mjs --no-write` checks the turn, hand and trigger text together.
 
 ## Let the Listener pass
 - Start: default night, tablet closed in Security after the first alarm. Walk from the Lobby to the Great Hall. Watch for “The Listener is near”.
