@@ -970,7 +970,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
         return b.statueHold === 'beam' ? 'Beam holds it. Sneak past.' : 'Aim at its chest';
       };
       const cue = controlCue('Light stops the Statue', key, action);
-      cue.turnToStatue = side => controlCue('Statue: turn ' + side, key, action);
+      cue.statueHeading = heading => controlCue(heading, key, action);
       return cue;
     }
     if (now >= until) {
@@ -1039,16 +1039,20 @@ export function clearForNotice(b, look, hunters, advice, tabletShown = false) {
 // Look can change between sound ticks. Point at the figure in this
 // picture, not its next path node or the controller's beam. Change only
 // the heading: keep the live trigger, aim instruction and pause fallback.
-export function noticeInView(b, look, hunters, advice, tabletShown, clearLine) {
+export function noticeInView(b, look, hunters, advice, tabletShown, clearLine, flashRange) {
   if (!advice || !clearForNotice(b, look, hunters, advice, tabletShown)) return null;
-  if (!advice.turnToStatue || b.statueHold) return advice;
+  if (!advice.statueHeading || b.statueHold) return advice;
   const statue = hunters[0];
   if (!statue?.awake || statue.id !== 'statue' || statue.mode !== 'chase' || statue.lit) return advice;
-  const { bearing, turn } = compass(b, statue.x, statue.z, look);
+  if (!clearLine(b.x, b.z, statue.x, statue.z)) return advice;
   // Leave enough room for a snap turn to finish without sending the
-  // guard straight back the other way. Never point through a wall.
-  if (Math.abs(bearing) <= snapTolerance(0) || !clearLine(b.x, b.z, statue.x, statue.z)) return advice;
-  return advice.turnToStatue(turn === 'Behind you' ? 'around' : bearing < 0 ? 'left' : 'right');
+  // guard straight back the other way. Finish the turn before aiming.
+  const { bearing, turn } = compass(b, statue.x, statue.z, look);
+  if (Math.abs(bearing) > snapTolerance(0))
+    return advice.statueHeading('Statue: turn ' + (turn === 'Behind you' ? 'around' : bearing < 0 ? 'left' : 'right'));
+  // The beam travels straight through the arch, not along the chase path.
+  return b.torch && Math.hypot(statue.x - b.x, statue.z - b.z) > flashRange
+    ? advice.statueHeading('Statue out of range') : advice;
 }
 
 const DELAYED_ALARM = 'delayed-alarm';

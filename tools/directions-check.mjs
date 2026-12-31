@@ -1126,8 +1126,8 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     const player = { ...darkHall, x: 21.007, z: 25.139, yaw: -8.639 };
     const statue = { id: 'statue', awake: true, mode: 'chase', x: 29.3, z: 24.5, lit: false };
     const cue = onFoot(both, player, 567.5, vr);
-    const show = (look, target = statue, advice = cue) =>
-      noticeInView(player, look, [target], advice, false, floor.clearLine);
+    const show = (look, target = statue, advice = cue, range = rules.flash.range) =>
+      noticeInView(player, look, [target], advice, false, floor.clearLine, range);
     assert.deepEqual(pause(show(player.yaw)), { objective: 'Statue: turn left', action: beam, desktop: 'F: beam on' });
     assert.equal(pause(show(0)).objective, 'Statue: turn right');
     assert.equal(pause(show(Math.PI/2)).objective, 'Statue: turn around');
@@ -1136,13 +1136,25 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.equal(player.yaw, -8.639);
     assert.equal(show(player.yaw, statue, freeze), freeze, 'no turn on music alone');
     assert.equal(show(player.yaw, { ...statue, x: 26 }), null, 'leave close view clear');
-    assert.equal(noticeInView(player, player.yaw, [statue], cue, true, floor.clearLine), null);
-    assert.equal(noticeInView(player, player.yaw, [statue], cue, false, () => false), cue);
+    assert.equal(noticeInView(player, player.yaw, [statue], cue, true, floor.clearLine, rules.flash.range), null);
+    assert.equal(noticeInView(player, player.yaw, [statue], cue, false, () => false, rules.flash.range), cue);
     for (const patch of [{ awake: false }, { mode: 'patrol' }, { mode: 'goto' }, { lit: true }, { id: 'lamp' }])
       assert.equal(show(player.yaw, { ...statue, ...patch }), cue);
+    const facing = -Math.PI/2, far = { ...statue, x: 39.9, z: 21.83 };
+    assert.equal(show(facing, far), cue, 'switch the beam on first');
     player.torch = true;
     assert.deepEqual(pause(show(player.yaw)), { objective: 'Statue: turn left', action: 'Aim at its chest', desktop: 'Aim at its chest' });
+    assert.equal(pause(show(player.yaw, far)).objective, 'Statue: turn left', 'turn first even at long range');
+    assert.deepEqual(pause(show(facing, far)), {
+      objective: 'Statue out of range', action: 'Aim at its chest', desktop: 'Aim at its chest' });
+    assert.equal(noticeInView(player, facing, [far], cue, false, () => false, rules.flash.range), cue, 'no range through walls');
+    assert.equal(show(facing, far, cue, 20), cue, 'live flashlight tuning');
+    // Whole coordinates make the inclusive 14 m boundary exact.
+    const edge = { ...statue, x: 35, z: player.z, far: 14.3 };
+    assert.equal(noticeInView({ ...player, x: 21 }, facing, [edge], cue, false, floor.clearLine, 14), cue, 'inclusive straight-line range');
+    assert.equal(show(facing, { ...statue, x: 34.66, z: 23.51, far: 14.03 }), cue, 'inside range around the pier');
     player.statueHold = 'beam';
+    assert.equal(show(facing, far), cue, 'the actual hold takes priority');
     assert.equal(show(player.yaw), cue);
     assert.equal(pause(cue).action, 'Beam holds it. Sneak past.');
     player.statueHold = 'room';

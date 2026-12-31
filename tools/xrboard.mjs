@@ -114,7 +114,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const all = fs.readdirSync(path.join(ROOT, 'src/xr')).filter((f) => f.endsWith('.js')).map((f) => [f, fs.readFileSync(path.join(ROOT, 'src/xr', f), 'utf8')]);
   const count = (s, t) => s.split(t).length - 1;
   const frames = all.map(([f, s]) => [f, count(s, 'G.frame(')]).filter(([, n]) => n);
-  const call = 'words.offCamera(() => G.frame(clock.alpha, body.state.look))';
+  const call = 'words.offCamera(() => G.frame(clock.alpha, body.state.look, repair))';
   say(frames.length === 1 && frames[0][0] === 'index.js' && frames[0][1] === 1 && count(idx, call) === 1, 'the only call of the game\'s frame in src/xr/ is inside the cover', `${JSON.stringify(frames)}, the covered call ${count(idx, call)} time(s)`);
   const a = idx.indexOf(call), b = idx.indexOf('words.frame({', a), c = idx.indexOf('renderer.render(scene, camera)', a), d = idx.indexOf('hands.frame(wish, true', a);
   say(a > 0 && a < d && d < b && b < c, 'in a picture the cover ends before the hands, before words.frame() and before the eyes are drawn', `at characters ${a} < ${d} < ${b} < ${c}`);
@@ -512,6 +512,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     JSON.stringify([...aisle, leave]));
   const holds = ['Right trigger: beam on', 'Left trigger: beam on', 'Aim at its chest', 'Beam holds it. Sneak past.', 'Room lights hold it']
     .map(action => view([21.50, 1.62, 25.47], -1.96, -.09, 'Light stops the Statue|' + action, true));
+  holds.push(view([21.007, 1.62, 25.139], -Math.PI/2, -.09, 'Statue out of range|Aim at its chest', true));
   say(holds.every(p => p.inside), 'Statue warnings and confirmations fit both eyes', JSON.stringify(holds));
   const charges = [['left', -8.639], ['right', 0], ['around', Math.PI/2]].flatMap(([side, yaw]) =>
     ['Right trigger: beam on', 'Left trigger: beam on', 'Aim at its chest'].map(action =>

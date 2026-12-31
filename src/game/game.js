@@ -347,7 +347,7 @@ export async function makeGame(o) {
     const teaching = warning && !warning.resume && b.phase === 'free' && !b.tablet && (!prompt || passingWarning(b, warning));
     const candidate = phase !== 'night' || saidNow || warning?.waiting ? null
       : teaching ? warning : dispatch(session, b, route, tabletKey(), remind, filler.dragHint);
-    const notice = noticeInView(b, headYaw ?? v.yaw, drawn, candidate, tablet.group.visible, body.clearLine);
+    const notice = noticeInView(b, headYaw ?? v.yaw, drawn, candidate, tablet.group.visible, body.clearLine, live.flash.range);
     // Only replace a passing label if the turn actually made it to the
     // screen. A nearby creature or a raised tablet can veto the reminder.
     // In VR the free hand can still take the prop by its handle. Desktop
