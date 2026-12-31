@@ -9,7 +9,7 @@ import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
 import { buildShiftDesk } from './shift-desk.js';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, noticeInView, coverStatus, passingWarning, dispatch, pausedWarning } from './directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, noticeInView, coverStatus, passingWarning, dispatch, pausedWarning, signRoute } from './directions.js';
 import { buildDoorSigns } from './door-signs.js';
 import { buildScreens, nightReport, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
@@ -258,11 +258,10 @@ export async function makeGame(o) {
       if (escape !== undefined) warning = escape ?? { waiting: true };
       route = directions(b, session.night, filler.snapDegrees?.(), tabletWarning.needsStatueLight, warning?.holdStill);
       remind = reminder(b, session.night, route, warning?.resume, escaping);
-      // Keep the museum names, but don't light a way out while the
-      // same warning is telling the guard to stay hidden or hold still.
-      signs.show(escaping || session.coverWait || warning?.holdStill ? null : route);
       const key = tabletKey();
-      tablet.step({ on: b.tablet, cam: b.cam, session, route, key, ...tabletWarning.panel(b, key, route),
+      const panel = tabletWarning.panel(b, key, route);
+      signs.show(signRoute(route, warning, panel, session.coverWait, escaping));
+      tablet.step({ on: b.tablet, cam: b.cam, session, route, key, ...panel,
         clearAim: tabletWarning.clearAim(b), stageEnd: filler.handStageEnd });
       if (session.over) endNight();
       return;

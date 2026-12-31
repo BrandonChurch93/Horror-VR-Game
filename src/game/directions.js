@@ -459,9 +459,15 @@ export const DISPATCH_BREAK = '   ·   ';
 // A first lesson comes from the mix, never from a patrol's position.
 // Only a confirmed charge can get a turn when the picture is drawn.
 const FIRST_WARNING = {
-  listener: ['The Listener is near', 'Stop. Let it pass.'],
-  statue: ['Light stops the Statue', 'Hold your beam on it'],
+  listener: { text: 'The Listener is near' + DISPATCH_BREAK + 'Stop. Let it pass.', hunter: true, stop: true },
+  statue: { text: 'Light stops the Statue' + DISPATCH_BREAK + 'Hold your beam on it', hunter: true },
 };
+// A moving guard gets "Stop" before the stick centres. Don't treat
+// this as a stationary wait for switch prompts or cover routing.
+// A raised tablet can also take over the bearing for an escape.
+export function signRoute(route, warning, panel, coverWait, escaping) {
+  return escaping || coverWait || warning?.stop || warning?.holdStill || panel?.escape ? null : route;
+}
 // The tablet button is on the hand opposite the flashlight.
 export const FLASHLIGHT = { X: 'Right trigger', A: 'Left trigger', Tab: 'F' };
 
@@ -1011,7 +1017,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     }
     if (current === 'lamp') return controlCue('The Lamplighter tracks light', key,
       k => b.torch ? FLASHLIGHT[k] + ': beam off' : 'Tablet closed. Beam off.');
-    if (current !== 'heard') return { text: FIRST_WARNING[current].join(DISPATCH_BREAK), hunter: true };
+    if (current !== 'heard') return FIRST_WARNING[current];
     // The sound sets the deadline. Read the live body when the hint is
     // drawn: the guard can slow down or clear a display between sounds.
     const retreat = controlCue('The Listener heard you', key, k => {

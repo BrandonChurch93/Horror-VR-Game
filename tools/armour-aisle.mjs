@@ -9,6 +9,7 @@ import { map, nav, rules, sim, world } from './lib/listener-walk.mjs';
 import { sight, signFixture, thingsFixture } from './lib/room-trim.mjs';
 import { makeBody } from '../src/game/body.js';
 import { openSession } from '../src/game/session.js';
+import { makeFirstWarning, makeTabletWarning, signRoute } from '../src/game/directions.js';
 import { ownThings } from '../src/game/own.js';
 import { clearIsland } from '../src/game/pressed-metal.js';
 
@@ -136,6 +137,32 @@ highlight('armour','D13',[1,1,0]);
 highlight(null,null,[0,0,0]);
 highlight('armour','D13',[1,1,0]);
 highlight('hall','D16',[0,0,0]);
+// At the Lobby arch the amber exit used to compete with the first
+// "Stop" until the guard actually stopped. Exercise the real sign UVs.
+const lobby = face(30,29.767), toLobby = {code:'J12',room:'hall',door:'D16'};
+for (const key of ['Tab','X','A']) {
+  const listen = makeFirstWarning(), tablet = makeTabletWarning(listen.escape);
+  let time = 0;
+  const checkLight = (near,pace,raised,lit) => {
+    const guard = { phase:'free', pace, tablet:raised };
+    const mix = [{what:'music',near:near ? [{who:'listener'}] : []}];
+    const notice = listen(mix,guard,time+=.25,key!=='Tab',null,true,toLobby.code);
+    tablet.hear(mix);
+    const panel = tablet.panel(guard,key,toLobby);
+    show(signRoute(toLobby,notice,panel,'',false));
+    assert.equal(uv.getX(lobby)*2,Number(lit));
+    return raised ? panel.warning : notice;
+  };
+  checkLight(false,'sneak',false,true);
+  const stop = checkLight(true,'sneak',false,false);
+  assert.match(stop.text,/Stop\. Let it pass\./);
+  assert(!stop.holdStill);
+  assert.equal(checkLight(true,'sneak',true,false),'Listener: stop');
+  assert.equal(checkLight(true,'still',true,false),'Danger · Hold still');
+  assert(checkLight(true,'still',false,false).holdStill);
+  assert(checkLight(false,'still',false,false).holdStill);
+  assert(checkLight(false,'still',false,true).resume);
+}
 const solid = [...exhibits3D,doors];
 scene.traverse(m=>{ if (m.isMesh) solid.push(m); });
 scene.updateMatrixWorld(true);
