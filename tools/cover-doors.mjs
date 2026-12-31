@@ -508,7 +508,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const push = inside && (code === 'H11' || code === 'H23');
+    const push = inside && (staff || code === 'H11' || code === 'H23');
     if (push) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];

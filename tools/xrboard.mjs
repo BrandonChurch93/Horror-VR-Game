@@ -11,7 +11,7 @@
 // So this proves the switch, its order and that nothing else of the board changes. It proves no pixel.
 import fs from 'node:fs';
 import path from 'node:path';
-import { closedCover, FIX_BY_HAND, WORDS } from '../src/game/input.js';
+import { closedCover, coverPrompt, FIX_BY_HAND, WORDS } from '../src/game/input.js';
 import { coverHeading, coverStatus, DAWN_GOAL, DISPATCH_BREAK } from '../src/game/directions.js';
 import { nightReport, retryTip } from '../src/game/screens.js';
 
@@ -186,10 +186,13 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
 {
   const { w } = make(), board = w.boards.small;
   const warning = 'Danger · Stay hidden';
-  for (const [hand, minute] of [['left', '5:04'], ['right', '5:59']]) {
-    const exit = 'Exit: ' + hand + ' grip + push';
+  const stall = coverMap.find(h => h.code === 'H23');
+  for (const [input, minute] of [[WORDS.headset, '5:04'], [WORDS['headset, flashlight left'], '5:59']])
+    for (const full of [false, true]) for (const action of ['push', 'retry', { pushLeft: .15 }]) {
+    const edge = Object.assign(() => true, { hint: () => action });
     const heading = coverHeading(warning, minute + ' AM · ' + DAWN_GOAL);
-    const status = coverStatus(heading + DISPATCH_BREAK + exit);
+    const status = coverStatus(coverPrompt(input, edge, stall, true, full, heading));
+    const exit = status.exit;
     for (const width of [375, 480]) {
       const lines = [{ text: status.heading, size: .215, bold: true, gap: .32 }, { text: status.exit, size: .215 }];
       board.canvas.width = width;
@@ -198,7 +201,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       w.frame({ screen: null, prompt: { lines }, head: [0, 1.62, 0], yaw: 0 });
       const rows = width === 375 ? [warning, minute + ' / 6 AM', exit] : [heading, exit];
       say(board.fits && board.small === 1 && JSON.stringify(printed) === JSON.stringify(rows),
-        'whole dawn clock and ' + hand + ' exit at ' + width + ' px', printed.join(' | '));
+        'whole dawn clock and ' + exit + ' at ' + width + ' px', printed.join(' | '));
     }
   }
 }

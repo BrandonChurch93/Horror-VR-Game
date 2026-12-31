@@ -61,7 +61,7 @@
 // start: the title's line; help: the lines under it; tune: the tuning panel's title, which names the key that shows it (R46;
 // left out, the title is the one word "Tuning").
 import { BODY_HZ } from '../core/time.js';
-import { DISPATCH_BREAK } from './directions.js';
+import { DISPATCH_BREAK, waitingInCover } from './directions.js';
 import { KEYPAD } from './repair-guide.js';
 
 export const WORDS = {
@@ -314,13 +314,24 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
   if (action === 'approach') return '';
   // The raised tablet owns the clock and warnings. Keep the neutral
   // exit label on the grip, even when it's asking for lights out.
-  const exit = (tablet ? '' : heading + DISPATCH_BREAK) + 'Exit: ';
+  const prefix = inside && heading && !tablet ? heading + DISPATCH_BREAK : '';
+  const exit = prefix + 'Exit: ';
   if (!action) {
     const key = byHand ? AT_EDGE(W, h.kind, inside, full) : W.use;
     if (inside && heading) return exit + key;
     return inside ? key + ': get out' : key + ': hide in here (' + h.name + ')';
   }
   const key = full ? W.use : W.grab;
+  const wait = inside && waitingInCover(heading);
+  if (inside && action.pushLeft != null) {
+    // Whole centimetres keep controller jitter off the label. Don't
+    // promise zero while the latch still needs the last few millimetres.
+    const cm = Math.max(1, Math.ceil(action.pushLeft * 100 - 1e-5)) + ' cm';
+    return prefix + key + ' held: ' + (wait ? cm + ' left' : 'push ' + cm);
+  }
+  if (wait && action === 'push') return prefix + 'Exit bar: ' + key.toLowerCase();
+  if (inside && heading && action === 'retry')
+    return prefix + (wait ? 'Missed · Release ' + key.toLowerCase() : 'Release ' + key.toLowerCase() + '. Retry.');
   if (action === 'retry') return 'Release ' + key.toLowerCase() + '. Squeeze again on the bar.';
   const move = action === 'take' ? 'squeeze' : action === 'left' || action === 'right' ? 'slide ' + action : action;
   // Keep the exit a control reference, not an order to leave. This is

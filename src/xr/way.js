@@ -56,6 +56,8 @@ import ROOMS from '../../data/rooms.json';
 
 const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x322f28, BLOCKED = 0xcd4435;
 const brassPull = code => code === 'H11' || code === 'H23';
+// The Staff locker still has its own steel pull on the outside.
+const brassPush = code => code === 'H6' || brassPull(code);
 
 // (R354, room builder B with rooms-b-41; asked as R302) Where a room's record says what a hand takes at a spot, the edge stands
 // there and not at the stand-in place: a line `{ "code": "H22", "grip": [x, up, z] }` in the room's `own_things`
@@ -270,7 +272,7 @@ export function makeWay({ scene, game, lookOut }) {
     const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
     const door = game.things?.coverDoors?.get(c.i);
-    const insideBrass = door && c.mode === 'out' && brassPull(c.code);
+    const insideBrass = door && c.mode === 'out' && brassPush(c.code);
     bar.geometry = insideBrass ? push.geometry : grip;
     bar.material = insideBrass ? push.material : finish;
     if (insideBrass) push.show(c, c === cur && near);
@@ -341,6 +343,9 @@ export function makeWay({ scene, game, lookOut }) {
     const mode = inside ? 'out' : 'in';
     const c = cur?.code === h.code && cur.mode === mode ? cur : null;
     if (c?.open && was && near && !c.held && !c.spent) return 'retry';
+    // Read the same stroke as the moving door. A closed glove alone
+    // isn't a grip, nor is a bar falling back after a release.
+    if (inside && c?.open && c.kind === 'shut' && c.held && !c.spent) return { pushLeft: c.need - c.d };
     // The floor marker can be in focus a full stride before the bar.
     // Leave the directions up until the guard or the actual glove arrives.
     const guideToGrip = brassPull(h.code) || h.code === 'H5' || h.code === 'H6';

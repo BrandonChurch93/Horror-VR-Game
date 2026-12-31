@@ -508,9 +508,11 @@
 - In VR with the flashlight off, check that the glove is lit at the wheel and the time and confirmation sit clear of both arrows. Opening the tablet still gives its camera buttons priority.
 
 ## Take cover with the flashlight off
-- Start: the default shift in VR. Approach the Armour hall sentry box after the keypad and the middle stall after the tap. Look down before you reach the door.
+- Start: the default shift in VR. Approach the Staff locker after the phone, the Armour hall sentry box after the keypad and the middle stall after the tap. Look down before you reach the door.
 - Expect: HIDE is fixed above the entrance and PULL turns with the moving plate in either eye. The bright, ribbed part on the indicated side is the grip, not the middle of the plate. Close the grip on it and pull toward you until the door gives. Release inside, then grip and push to leave. The exit bar must leave the view through the opening clear.
-- Inside the sentry box and middle stall, reach with either free hand. An amber ring at each end means close, not held. A fresh squeeze gives two pale blue bands at each end. Push and the ribs light from the ends toward your hand. Hold still and they stop. Let go early and the bands clear as the door returns. The glove and tablet should hide the metal where they overlap it.
+- Inside all three, reach with either free hand. An amber ring at each end means close, not held. A fresh squeeze gives two pale blue bands at each end. Push and the ribs light from the ends toward your hand. Hold still and they stop. Let go early and the bands clear as the door returns. The glove and tablet should hide the metal where they overlap it.
+- With the flashlight on the right, expect “Left grip held: push 15 cm”, then “push 8 cm” halfway. Pull back and the number goes up. A release or tracking loss clears “held”. Only the full push gets you out. Swap hands and try carrying something: the prompt should name the right trigger, not the grip that’s holding the object.
+- During “Stay hidden”, the label gives the distance left without asking you to push. “Spotted” still calls for escape. Keep the alarm or the clock visible above the hand instruction. Raise the tablet to check that the heading appears only once.
 - Try the scaffold on seed 19. Slide the edge in the direction of the arrow instead of pulling. When a spot is boarded up the handle should stay red, including before you can reach it. Do not show a handle where the entire curtain or row of coats is missing.
 
 ## Finish a shift

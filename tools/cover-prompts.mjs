@@ -10,7 +10,7 @@ import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { BODY_DT, BODY_PER_RULE } from '../src/core/time.js';
 import { makeDirections, makeRouteReminder, makeFirstWarning, makeTabletWarning,
-  dispatch, DISPATCH_BREAK, turnText, coverWait, clearForNotice, pausedWarning } from '../src/game/directions.js';
+  dispatch, DISPATCH_BREAK, turnText, coverWait, coverStatus, clearForNotice, pausedWarning } from '../src/game/directions.js';
 import { pauseInfo } from '../src/game/pause.js';
 import { atEdgeOf, byHandOf, wordsOf, closedCover, coverPrompt, WORDS } from '../src/game/input.js';
 import { sameNotice, leftOut } from '../src/game/screens.js';
@@ -667,6 +667,7 @@ function pauseUnderCover(spot, hands, full = false, headset = false, tablet = fa
   return pauseInfo(session, view, pausedWarning(view, null, null, b), hands, headset);
 }
 function underCover(W, edge, spot, exit) {
+  const waitLabel = exit.endsWith(' + push') ? 'Exit bar: ' + W.grab.toLowerCase() : 'Exit: ' + exit;
   body.start();
   body.words(W, null, edge);
   way.hide();
@@ -722,7 +723,7 @@ function underCover(W, edge, spot, exit) {
       assert(!body.human().leave);
     }
     body.step(blank, { ...n, coverWait: wait });
-    assert.equal(b.prompt, watched + DISPATCH_BREAK + 'Exit: ' + exit);
+    assert.equal(b.prompt, watched + DISPATCH_BREAK + waitLabel);
   }
   // The minute advances during the warning, including while the tablet
   // owns the clock. Discovery puts the exit first, never a suggestion to wait.
@@ -731,7 +732,7 @@ function underCover(W, edge, spot, exit) {
     n.coverGoal = minute + ' AM · Survive until 6 AM';
     body.step({ ...blank, tablet }, n);
     const heading = wait + ' · ' + minute + ' / 6 AM';
-    assert.equal(b.prompt, (tablet ? '' : heading + DISPATCH_BREAK) + 'Exit: ' + exit);
+    assert.equal(b.prompt, (tablet ? '' : heading + DISPATCH_BREAK) + waitLabel);
     assert.equal(n.coverWait, wait);
     assert(!body.human().leave);
   }
@@ -748,7 +749,7 @@ function underCover(W, edge, spot, exit) {
   for (const cue of [wait, coverWait([], true)]) for (const tablet of [false, true]) {
     n.coverWait = cue;
     body.step({ ...blank, tablet }, n);
-    assert.equal(b.prompt, (tablet ? '' : cue + DISPATCH_BREAK) + 'Exit: ' + exit);
+    assert.equal(b.prompt, (tablet ? '' : cue + DISPATCH_BREAK) + (cue === wait ? waitLabel : 'Exit: ' + exit));
     body.step({ ...blank, tablet, use: true }, n);
     assert(body.human().leave);
     body.step({ ...blank, tablet, use: true }, n);
@@ -756,6 +757,60 @@ function underCover(W, edge, spot, exit) {
   }
   body.step(blank, { ...n, P: { ...n.P, exiting: 0.25 } });
   assert.equal(b.prompt, '');
+}
+// Drive the same inside bar as the controller. Confirm the clock, alarm
+// and warning survive changing the hand instruction on that very step.
+function pushOut(W, spot, full) {
+  way.hide();
+  const b = { phase: 'hidden', hidden: spot.i };
+  const { rest, way: dir, need } = way.edgeOf(spot, 'out');
+  const at = d => rest.map((x, i) => x + dir[i] * d);
+  const move = (d, grab, closed = false, gripLost = false) =>
+    way.step(b, { left: { grip: at(d), gripLost } }, { grab, closed, at: at(d) });
+  const key = full ? W.use : W.grab;
+  const label = (heading, tablet = false) => coverPrompt(W, edge, spot, true, full, heading, tablet);
+  const alarm = spot === locker ? 'Repair: Motion sensor in Armour hall' : 'Repair: Tap in Restrooms';
+  const alert = wait + ' · 5:59 / 6 AM';
+  const spotted = coverWait([], true);
+  assert.equal(need, .15);
+  move(0, false);
+  const idle = label(alarm);
+  assert.equal(idle, alarm + DISPATCH_BREAK + 'Exit: ' + key.toLowerCase() + ' + push');
+  assert.equal(label(alert), alert + DISPATCH_BREAK + 'Exit bar: ' + key.toLowerCase());
+  move(0, true, true);
+  assert.equal(label(alarm), alarm + DISPATCH_BREAK + key + ' held: push 15 cm');
+  assert.equal(label(wait), wait + DISPATCH_BREAK + key + ' held: 15 cm left');
+  assert.equal(move(need / 2, true), false);
+  const held = key + ' held: push 8 cm';
+  assert.equal(label(alarm), alarm + DISPATCH_BREAK + held);
+  assert.equal(label(alarm, true), held);
+  assert.equal(label(spotted), spotted + DISPATCH_BREAK + held);
+  assert.equal(pauseUnderCover(spot, source, full, true, false, spotted).handAction, held);
+  assert.equal(pauseUnderCover(spot, source, full, true, false, wait).handAction, 'Stay hidden');
+  const still = key + ' held: 8 cm left';
+  assert.equal(label(alert, true), still);
+  assert.deepEqual(coverStatus(label(alert)), { heading: alert, danger: true, compact: 'Wait · 5:59 / 6 AM', exit: still });
+  assert(!coverPrompt(W, edge, spot === locker ? stall : locker, true, full, alarm).includes('held'));
+  assert(!coverPrompt(W, edge, spot, false, full).includes('held'));
+  move(need / 2, true, false, true);
+  assert.equal(label(alarm), idle);
+  move(need / 2, true);
+  assert.equal(label(alert), alert + DISPATCH_BREAK + 'Missed · Release ' + key.toLowerCase());
+  assert.equal(label(alarm), alarm + DISPATCH_BREAK + 'Release ' + key.toLowerCase() + '. Retry.');
+  move(need / 2, false);
+  assert.equal(label(alarm), idle);
+  move(need / 2, true, true);
+  assert.equal(label(alarm), alarm + DISPATCH_BREAK + held);
+  move(.12, true);
+  assert.equal(label(alarm, true), key + ' held: push 3 cm');
+  move(.11, true);
+  assert.equal(label(alarm, true), key + ' held: push 4 cm');
+  assert.equal(move(.149, true), false);
+  assert.equal(label(alarm, true), key + ' held: push 1 cm');
+  assert.equal(move(need, true), true);
+  assert(!label(alarm).includes('held'));
+  assert.equal(move(need, true), false);
+  way.hide();
 }
 underCover(WORDS.keys, null, tree, 'E');
 underCover(WORDS.keys, null, booth, 'E');
@@ -787,8 +842,10 @@ for (const light of ['left', 'right']) {
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);
+  underCover(W, edge, locker, hand + ' grip + push');
   underCover(W, edge, sentry, hand + ' grip + push');
   underCover(W, edge, stall, hand + ' grip + push');
+  for (const spot of [locker, sentry, stall]) for (const full of [false, true]) pushOut(W, spot, full);
   underCover(W, edge, tent, hand + ' grip + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait + DISPATCH_BREAK + 'Exit: ' + hand + ' trigger + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait, true), 'Exit: ' + hand + ' trigger + slide ' + hand);
@@ -822,8 +879,9 @@ for (const light of ['left', 'right']) {
       const button = hand + (full ? ' trigger' : ' grip');
       assert.equal(text(full), 'Release ' + button + '. Squeeze again on the bar.');
       if (inside) assert.equal(pauseUnderCover(sentry, source, full, true).handAction, text(full));
-      assert.equal(coverPrompt(W, edge, sentry, inside, full, wait), text(full));
-      assert.equal(coverPrompt(W, edge, sentry, inside, full, wait, true), text(full));
+      const miss = 'Missed · Release ' + button;
+      assert.equal(coverPrompt(W, edge, sentry, inside, full, wait), inside ? wait + DISPATCH_BREAK + miss : text(full));
+      assert.equal(coverPrompt(W, edge, sentry, inside, full, wait, true), inside ? miss : text(full));
       assert(!coverPrompt(W, edge, curtain, inside, full).includes('Release'));
       assert(!coverPrompt(W, edge, sentry, !inside, full).includes('Release'));
     }
@@ -831,7 +889,7 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), idle);
     move(bar, true, true);
     assert(way.holds());
-    assert.equal(text(false), idle);
+    assert.equal(text(false), inside ? W.grab + ' held: push 15 cm' : idle);
   }
 }
 console.log('Cover prompts: keyboard, both hands, word-only routes to the Staff phone and locker, Reset, booth, keypad and sentry box, tap and stall, 30°/45° snap, trolley and cupboard grips, crouch, sidesteps, backing away, early reach, closed cover, slides and regrip passed.');

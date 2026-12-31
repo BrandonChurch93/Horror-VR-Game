@@ -492,13 +492,16 @@ export function coverHeading(warning, goal) {
   return warning || goal;
 }
 
+// A patrol calls for waiting even when the dawn clock shares its line.
+export const waitingInCover = heading => heading === STAY_HIDDEN.line || heading.startsWith(STAY_HIDDEN.line + ' · ');
+
 // A patrol calls for waiting, a discovery for leaving. Keep the exit
 // control beside either warning even on a single-line sill.
 export function coverStatus(prompt) {
   if (!prompt?.includes(DISPATCH_BREAK)) return null;
   const [heading, exit] = prompt.split(DISPATCH_BREAK);
   const found = heading === SPOTTED.line;
-  const danger = found || heading === STAY_HIDDEN.line || heading.startsWith(STAY_HIDDEN.line + ' · ');
+  const danger = found || waitingInCover(heading);
   const compact = found ? SPOTTED.heading : danger ? heading.replace(STAY_HIDDEN.line, 'Wait')
     : heading.endsWith(' · ' + NO_ALARMS) ? 'No alarms'
     : heading.startsWith(REPAIR) ? heading.slice(REPAIR.length)
