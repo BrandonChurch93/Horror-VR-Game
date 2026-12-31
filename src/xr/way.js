@@ -56,8 +56,9 @@ import ROOMS from '../../data/rooms.json';
 
 const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x322f28, BLOCKED = 0xcd4435;
 const brassPull = code => code === 'H11' || code === 'H23';
-// The Staff locker still has its own steel pull on the outside.
-const brassPush = code => code === 'H6' || brassPull(code);
+// The Staff locker has a steel pull, but the same grip and travel cues.
+const hingedBar = code => code === 'H6' || brassPull(code);
+const bandedGrip = code => code === 'H5' || hingedBar(code);
 
 // (R354, room builder B with rooms-b-41; asked as R302) Where a room's record says what a hand takes at a spot, the edge stands
 // there and not at the stand-in place: a line `{ "code": "H22", "grip": [x, up, z] }` in the room's `own_things`
@@ -243,10 +244,11 @@ export function makeWay({ scene, game, lookOut }) {
   const holds = () => !!cur?.held;
   // Hands draw before the hardware. Sample the accepted stroke, not
   // last frame's mesh or the controller that may have missed it.
-  function slideGrip(b, hand) {
+  function barGrip(b, hand) {
     const c = cur;
-    if (!c?.held || !c.open || c.code !== 'H5' || !game.things?.coverDoors?.has(c.i)) return null;
+    if (!c?.held || !c.open || !bandedGrip(c.code) || !game.things?.coverDoors?.has(c.i)) return null;
     const inside = c.mode === 'out';
+    if (inside && hingedBar(c.code)) return null; // The shorter push has different stays.
     if (inside ? b.phase !== 'hidden' || b.hidden !== c.i
       : b.phase !== 'free' || b.focus?.kind !== 'hide' || b.focus.o.i !== c.i) return null;
     const point = at(c);
@@ -285,7 +287,7 @@ export function makeWay({ scene, game, lookOut }) {
     const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
     const door = game.things?.coverDoors?.get(c.i);
-    const banded = door && ((c.mode === 'out' && brassPush(c.code)) || (c.code === 'H5' && c.open));
+    const banded = door && c.open && bandedGrip(c.code);
     bar.geometry = banded ? push.geometry : grip;
     bar.material = banded ? push.material : finish;
     if (banded) push.show(c, c === cur && near);
@@ -358,11 +360,13 @@ export function makeWay({ scene, game, lookOut }) {
     if (c?.open && was && near && !c.held && !c.spent) return 'retry';
     // Read the same stroke as the moving door. A closed glove alone
     // isn't a grip, nor is a bar falling back after a release.
-    if (inside && c?.open && c.kind === 'shut' && c.held && !c.spent) return { pushLeft: c.need - c.d };
+    if (c?.open && c.kind === 'shut' && c.held && !c.spent) {
+      if (inside) return { pushLeft: c.need - c.d };
+      if (hingedBar(c.code)) return { pullLeft: c.need - c.d };
+    }
     // The floor marker can be in focus a full stride before the bar.
     // Leave the directions up until the guard or the actual glove arrives.
-    const guideToGrip = brassPull(h.code) || h.code === 'H5' || h.code === 'H6';
-    if (!inside && guideToGrip && gb.state?.focus?.o === h && !(c && (near || c.held || c.spent))) {
+    if (!inside && bandedGrip(h.code) && gb.state?.focus?.o === h && !(c && (near || c.held || c.spent))) {
       const [x, , z] = c ? at(c) : edgeOf(h, mode).rest;
       if (Math.hypot(gb.state.x - x, gb.state.z - z) > W.pullPrompt) return 'approach';
     }
@@ -389,5 +393,5 @@ export function makeWay({ scene, game, lookOut }) {
     covers: Object.fromEntries(gb.hides.filter((h) => h.cover != null).map((h) => [h.code, { cover: h.cover, goneWhenShut: h.coverGoneWhenShut === true }])),
     panel: panel.visible ? { at: panel.position.toArray(), turn: (panel.rotation.y * 180) / Math.PI, wide: panel.scale.x } : null,
     bar: bar.visible ? bar.position.toArray() : null, inner: inner.visible ? inner.position.toArray() : null });
-  return { claims, step, holds, slideGrip, frame, hide, atEdge, atHandle, edgeHint, edgeOf, kindOf, grips, absent, state, group };
+  return { claims, step, holds, barGrip, frame, hide, atEdge, atHandle, edgeHint, edgeOf, kindOf, grips, absent, state, group };
 }

@@ -450,7 +450,7 @@ export const XR = {
     seen: 4,           // m on the map: walking, the edge of the nearest spot within this is drawn (one spot at a time)
     leaf: { tall: 0.5, thick: 0.02 },      // m: the plain leaf or cloth
     bar: { long: 0.24, thick: 0.035 },     // m: the bar a hand takes
-    slide: {           // Spray booth: register the palm around the upright ribs, then mirror for the other hand.
+    slide: {           // Booth and door pulls: register the palm around the upright ribs, then mirror for the other hand.
       curl: [.58, .638, 1],
       offset: [-.0317, 0, .0235],
       pitch: 9,

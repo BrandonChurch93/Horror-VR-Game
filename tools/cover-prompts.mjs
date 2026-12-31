@@ -817,6 +817,50 @@ function pushOut(W, spot, full) {
   assert.equal(move(need, true), false);
   way.hide();
 }
+// The pull counts along the outward path, not around the hinge. Letting
+// go, missing, losing tracking or finishing must clear the held text.
+function pullIn(W, spot, full) {
+  way.hide();
+  const b = { phase: 'free', focus: { kind: 'hide', o: spot, open: true } };
+  const { rest, way: dir, need } = way.edgeOf(spot, 'in');
+  const move = (d, grab, closed = false, gripLost = false) => {
+    const grip = rest.map((v, i) => v + dir[i] * d);
+    return way.step(b, { left: { grip, gripLost } }, { grab, closed, at: grip });
+  };
+  const label = () => coverPrompt(W, edge, spot, false, full);
+  const key = full ? W.use : W.grab, held = key + ' held: pull ';
+  assert.equal(need, .2);
+  move(0, false);
+  const idle = label();
+  assert.equal(idle, key + ': pull to hide (' + spot.name + ')');
+  move(.5, true, true);
+  move(0, true);
+  assert(label().startsWith('Release ' + key.toLowerCase()));
+  move(0, false);
+  assert.equal(move(0, true, true), false);
+  assert.equal(label(), held + '20 cm');
+  assert.equal(move(.1, true), false);
+  assert.equal(label(), held + '10 cm');
+  move(.1, false);
+  assert.equal(label(), idle);
+  move(.1, true, true);
+  assert.equal(label(), held + '10 cm');
+  move(.1, true, false, true);
+  assert(!label().includes('held'));
+  move(.1, false);
+  move(.1, true, true);
+  move(.199, true);
+  assert.equal(label(), held + '1 cm');
+  assert.equal(move(need, true), true);
+  assert(!label().includes('held'));
+  assert.equal(move(need, true), false);
+  way.hide();
+  b.focus.open = false;
+  move(0, false);
+  move(0, true, true);
+  assert(!label().includes('held'));
+  way.hide();
+}
 // A closed hand that missed the slide mustn't get the same instruction
 // as a confirmed grip. Read actual progress from either side of the vinyl.
 function boothSlide(W, hand, inside, full) {
@@ -891,7 +935,10 @@ for (const light of ['left', 'right']) {
   underCover(W, edge, locker, hand + ' grip + push');
   underCover(W, edge, sentry, hand + ' grip + push');
   underCover(W, edge, stall, hand + ' grip + push');
-  for (const spot of [locker, sentry, stall]) for (const full of [false, true]) pushOut(W, spot, full);
+  for (const spot of [locker, sentry, stall]) for (const full of [false, true]) {
+    pullIn(W, spot, full);
+    pushOut(W, spot, full);
+  }
   for (const inside of [false, true]) for (const full of [false, true]) boothSlide(W, hand, inside, full);
   underCover(W, edge, tent, hand + ' grip + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait + DISPATCH_BREAK + 'Exit: ' + hand + ' trigger + slide ' + hand);
@@ -936,7 +983,7 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), idle);
     move(bar, true, true);
     assert(way.holds());
-    assert.equal(text(false), inside ? W.grab + ' held: push 15 cm' : idle);
+    assert.equal(text(false), W.grab + (inside ? ' held: push 15 cm' : ' held: pull 20 cm'));
   }
 }
 console.log('Cover prompts: keyboard, both hands, word-only routes to the Staff phone and locker, Reset, booth, keypad and sentry box, tap and stall, 30°/45° snap, trolley and cupboard grips, crouch, sidesteps, backing away, early reach, closed cover, slides and regrip passed.');

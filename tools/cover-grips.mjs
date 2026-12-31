@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Group, Scene, Vector3, Box3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { buildSprayBooth } from '../src/game/spray-booth.js';
+import { buildCoverDoor } from '../src/game/cover-doors.js';
 import { gloves } from './lib/pintle-hands.mjs';
 import { makeBody } from '../src/game/body.js';
 import { XR } from '../src/xr/numbers.js';
@@ -17,7 +17,7 @@ scene.add(rig, tablet.group);
 const body = makeBody({ map, nav, rules, sight: world.sight, free: readFileSync('data/free.u8') });
 const game = { body, live: rules, tablet, phase: 'night', session: { night: { jobs: [] } }, things: { group: new Group() } };
 const way = api.makeWay({ game, scene, lookOut: () => 0 });
-const hands = api.makeHands({ game, rig, holdsCover: way.holds, slideGrip: way.slideGrip });
+const hands = api.makeHands({ game, rig, holdsCover: way.holds, barGrip: way.barGrip });
 const b = body.state, turn = [0, .6, 0, .8];
 
 function picture(grip, expected, { grab = true, index = 0, rest = Number(grab), presenting = true,
@@ -81,31 +81,47 @@ for (const light of ['right', 'left']) {
 }
 console.log('Cover grips:', body.hides.length, 'spots, inside and out, both hands, misses, regrips, tracking gaps, carrying and release passed.');
 
-// Mount the actual booth after testing fallback hands. Draw the fitted
+// Mount the actual doors after testing fallback hands. Draw the fitted
 // glove BEFORE way.frame, just as the game does on a moving grip.
-const h = body.hides.find(o => o.code === 'H5');
-const workshop = await new GLTFLoader().parseAsync(Uint8Array.from(readFileSync('public/rooms/workshop.glb')).buffer, '');
-const door = buildSprayBooth(scene, workshop.scene.getObjectByName('workshop_metal').geometry, h);
-game.things.coverDoors = new Map([[h.i, door]]);
 const { left: glove } = await gloves();
 await hands.load();
 assert.equal(hands.state.gloves, 'on');
 const bar = way.group.getObjectByName('way edge'), plate = way.group.getObjectByName('way panel');
 const { mesh } = glove, { attributes } = mesh.geometry;
-function fitted(inside) {
+function fitted(h, inside) {
   scene.updateMatrixWorld(true);
-  const name = h.name + ' · ' + (inside ? 'inside' : 'outside') + ' slide';
-  const car = scene.getObjectByName(name), p = car.geometry.attributes.position;
-  // The upright is the last box. Measure it separately from the two
-  // end sockets: the box around the whole assembly encloses the grip.
-  const brace = new Box3(), sign = new Box3().setFromObject(plate);
-  const v = new Vector3(), gaps = { hand: 1, thumb: 1, index: 1, middle: 1, ring: 1, little: 1 };
-  for (let i = p.count - 24; i < p.count; i++)
-    brace.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(car.matrixWorld));
-  assert(bar.visible && car.parent.visible && plate.visible !== inside);
+  // An axis-aligned box around a swinging plate includes the empty
+  // wedge in front of it. Check in plate space, including the enamel.
+  const mounts = [], toPlate = plate.matrixWorld.clone().invert();
+  const sign = new Box3(new Vector3(-.5, -.5, -.56), new Vector3(.5, .5, .56));
+  const v = new Vector3(), u = new Vector3(), gaps = { hand: 1, thumb: 1, index: 1, middle: 1, ring: 1, little: 1 };
+  assert(bar.visible && plate.visible !== inside);
+  if (h.code === 'H5') {
+    const name = h.name + ' · ' + (inside ? 'inside' : 'outside') + ' slide';
+    const car = scene.getObjectByName(name), p = car.geometry.attributes.position;
+    // Measure the last box separately from the end sockets.
+    assert(car.parent.visible);
+    const brace = new Box3();
+    for (let i = p.count - 24; i < p.count; i++)
+      brace.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(car.matrixWorld));
+    mounts.push(brace);
+  } else {
+    const grip = scene.getObjectByName(h.name + ' · pull grip');
+    assert(!grip.visible, 'two handles drawn');
+    assert(grip.getWorldPosition(v).distanceTo(bar.position) < 1e-5, 'glove off the hinge arc');
+    for (const part of ['sockets', 'stays']) {
+      const m = scene.getObjectByName(h.name + ' · pull ' + part), p = m.geometry.attributes.position;
+      const ends = [new Box3(), new Box3()];
+      for (let i = 0; i < p.count; i++)
+        ends[Number(p.getY(i) > 0)].expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld));
+      assert(ends.every(end => !end.isEmpty()));
+      mounts.push(...ends);
+    }
+  }
   for (let i = 0; i < attributes.position.count; i++) {
     mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
-    assert(!brace.containsPoint(v) && (inside || !sign.containsPoint(v)), 'knuckle inside a mounting');
+    assert(!mounts.some(m => m.containsPoint(v)), h.code + ' knuckle inside a mounting');
+    assert(inside || !sign.containsPoint(u.copy(v).applyMatrix4(toPlate)), h.code + ' glove in plate');
     v.sub(bar.position);
     assert(Math.abs(v.y) < .08, 'glove at end socket');
     const gap = Math.hypot(v.x, v.z) - bar.scale.x * .508;
@@ -113,10 +129,21 @@ function fitted(inside) {
     gaps[part] = Math.min(gaps[part], gap);
   }
   for (const [part, gap] of Object.entries(gaps))
-    assert(gap >= 0 && gap < .001, part + ' clearance at slide: ' + gap);
+    assert(gap >= 0 && gap < .001, h.code + ' ' + part + ' clearance at grip: ' + gap);
 }
 
-for (const light of ['right', 'left']) for (const inside of [false, true]) {
+async function mount(code, surface) {
+  const h = body.hides.find(o => o.code === code), room = nav.hides[h.i].room;
+  const bytes = readFileSync('public/rooms/' + room + '.glb');
+  const gltf = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
+  const door = buildCoverDoor(scene, gltf.scene.getObjectByName(room + '_' + surface).geometry, h);
+  game.things.coverDoors = new Map([[h.i, door]]);
+  for (const light of ['right', 'left']) {
+    exercise(h, door, light, false);
+    if (code === 'H5') exercise(h, door, light, true);
+  }
+}
+function exercise(h, door, light, inside) {
   XR.hands.light = light;
   b.phase = inside ? 'hidden' : 'free';
   b.hidden = inside ? h.i : -1;
@@ -139,7 +166,7 @@ for (const light of ['right', 'left']) for (const inside of [false, true]) {
     way.frame({ presenting: true, dt: 1, head: [b.x, b.z], b });
     if (way.holds()) {
       assert.deepEqual([...hands.curls().left, glove.state.thumb], XR.way.slide.curl);
-      fitted(inside);
+      fitted(h, inside);
     } else {
       assert.equal(glove.group.position.length(), 0);
       assert.equal(glove.group.quaternion.w, 1);
@@ -151,7 +178,7 @@ for (const light of ['right', 'left']) for (const inside of [false, true]) {
   assert(!way.holds());
   draw(0, false);
   assert(!draw(0, true, true) && way.holds());
-  assert(!draw(.5, true) && way.holds());
+  for (const part of [.1, .25, .5]) assert(!draw(part, true) && way.holds());
   draw(.5, false);
   assert(!way.holds() && !door.state().opening);
   draw(0, true, true);
@@ -159,9 +186,14 @@ for (const light of ['right', 'left']) for (const inside of [false, true]) {
   assert(!way.holds());
   draw(0, false);
   draw(0, true, true);
+  for (const part of [.75, .9, .99]) assert(!draw(part, true) && way.holds());
   assert(draw(1, true));
   assert(!draw(1, true));
   draw(1, false);
   way.hide();
 }
-console.log('Spray booth: both gloves on both slides, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
+await mount('H5', 'metal');
+await mount('H6', 'metal');
+await mount('H11', 'wood');
+await mount('H23', 'wood');
+console.log('Booth slides, Staff locker, sentry box and stall pulls: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

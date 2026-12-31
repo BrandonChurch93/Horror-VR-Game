@@ -69,7 +69,7 @@ export function coverGrip() {
   return g.setAttribute('color', colors);
 }
 
-// Push bars and the booth slide have to read with the light out. Keep the turned
+// Door bars and the booth slide have to read with the light out. Keep the turned
 // profile and shade it once around the shaft, from either side of the
 // museum. The collars and ribs are part of the same depth-tested draw.
 export function pushGrip() {
