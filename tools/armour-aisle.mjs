@@ -18,10 +18,13 @@ const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(read('public
 const metal = scene.getObjectByName('armour_metal').geometry;
 const room = map.rooms.find(o=>o.id==='armour'), finished = [room.id];
 const horse = map.furn.find(f=>f.id==='horse');
+const swords = map.furn.filter(f=>f.room===room.id && f.name==='Sword case');
+assert.equal(swords.length,2);
 const original = metal.index;
 assert.equal(original.count,4710*3);
 assert(!clearIsland(metal,horse,0,327));
 assert(!clearIsland(metal,{...horse,x1:8.5},0,328));
+assert(!clearIsland(metal,swords[0],.43,151));
 assert.equal(metal.index,original);
 const body = makeBody({ nav, map, rules, sight:world.sight, free:new Uint8Array(read('data/free.u8')) });
 const own = ownThings(JSON.parse(read('data/rooms.json')), finished, map, rules.stage.switchAt);
@@ -30,7 +33,7 @@ const coverMeshes = { armour:scene.getObjectByName('armour_wood').geometry, knig
 const things = thingsFixture(() => api.buildThings({ body, map, nav, rules, own, finished, coverMeshes }));
 const { group } = things;
 const trim = group.getObjectByName('Armour hall inlay and fittings');
-assert.equal(metal.index.count,(4710-328-11*278)*3);
+assert.equal(metal.index.count,(4710-328-11*278-2*152)*3);
 const mount = group.getObjectByName(horse.name), base = group.getObjectByName('Sun pedestal');
 const ranks = group.children.filter(m=>m.name.startsWith('Standing guard '));
 const exhibits3D = [trim, mount, base, ...ranks];
@@ -59,6 +62,13 @@ for (const row of ranks) {
     assert(axis.distanceTo(new Vector3(...expected))<.001,f.id+' faces into the oak');
     const at = (x,y,z) => new Vector3(x,y,z).applyMatrix4(m);
     guards.push({row,at});
+    for (const [eye,target] of [[[.13,1.12,-1],[.13,1.12,-.42]],[[-1,.25,0],[-.34,.25,0]]]) {
+      const ray = new Raycaster(at(...eye),at(...target).sub(at(...eye)).normalize(),0,.7);
+      const hit = ray.intersectObject(row,false)[0];
+      assert.equal(hit?.instanceId,i,f.id+' reverse panel');
+      const part = row.userData.parts.find(p=>hit.faceIndex*3>=p.first && hit.faceIndex*3<p.first+p.count);
+      assert.equal(part.piece,'oak panel');
+    }
     for (const [x,y,name] of [[.055,1.70,'helm'],[.04,1.612,'eye slit'],[0,1.062,'stone'],[0,.45,'blade']]) {
       const hit = new Raycaster(at(x,y,.9),axis.clone().negate(),0,.92).intersectObject(row,false)[0];
       assert.equal(hit?.instanceId,i);
@@ -84,6 +94,29 @@ assert.equal(paths.length,5);
 let samples = 0, clearance = Infinity;
 const p = new Vector3(), from = new Vector3(), to = new Vector3();
 const vertex = (i,v) => v.fromBufferAttribute(position,i).applyMatrix4(trim.matrixWorld);
+// A blade must be raised inside its bay. The third case keeps its four
+// original helmets. Check the actual merged triangles, not the plan.
+const blades = trim.userData.parts.filter(p=>p.piece==='sword facet');
+const beds = trim.userData.parts.filter(p=>p.piece==='velvet bed');
+assert.equal(beds.length,4);
+const tips = new Map();
+for (const {start,end} of blades) {
+  const tip = vertex(end-1,new Vector3());
+  const f = swords.find(f=>box(f).containsPoint(tip));
+  assert(f);
+  const inner = box(f).expandByScalar(-.04);
+  inner.min.y = .45;
+  inner.max.y = .90;
+  for (let i=start;i<end;i++) assert(inner.containsPoint(vertex(i,p)));
+  const id = tip.toArray().join(',');
+  if (!tips.has(id)) {
+    const base = vertex(start,new Vector3());
+    assert(tip.y>base.y+.08);
+    tips.set(id,{f,x:(base.x+tip.x)/2,z:tip.z});
+  }
+}
+assert.equal(tips.size,8);
+for (const f of swords) assert.equal([...tips.values()].filter(t=>t.f===f).length,4);
 const radius = rules.hand.body;
 for (const {piece,start,end} of trim.userData.parts) {
   if (piece !== 'floor paint') {
@@ -167,6 +200,20 @@ const solid = [...exhibits3D,doors];
 scene.traverse(m=>{ if (m.isMesh) solid.push(m); });
 scene.updateMatrixWorld(true);
 let rays = 0;
+// The room loader makes the pane transparent. Looking down from the
+// aisle, each eye should meet a blade through it, not a rail or a rest.
+const opaque = solid.filter(m=>m.name!=='armour_case');
+for (const {f,x,z} of tips.values()) {
+  for (const eye of [-.032,.032]) {
+    const origin = new Vector3(x+eye,1.62,f.y0-.78);
+    const dir = new Vector3(x,z<(f.y0+f.y1)/2 ? .745 : .66,z).sub(origin);
+    const hit = new Raycaster(origin,dir.normalize(),0,2.1).intersectObjects(opaque,false)[0];
+    assert(hit?.object===trim,f.id+' blade blocked by '+hit?.object.name);
+    assert(blades.some(p=>hit.faceIndex*3>=p.first && hit.faceIndex*3<p.first+p.count),
+      f.id+' missing blade at '+[x,z]);
+    rays++;
+  }
+}
 function check([x,z], target, expected, label, height=1.62) {
   const dx = target[0]-x, dz = target[2]-z;
   for (const offset of [-.032,.032]) {
@@ -290,7 +337,7 @@ for (const [seed,open] of [[1912,true],[1180,false],[1912,true]]) {
   things.show(s,0);
   assert(!omitted() && lamps.material.emissive.g>.1);
 }
-console.log('Armour hall:',samples,'walking samples, minimum gap',clearance.toFixed(3),'m,',rays,
+console.log('Armour hall:',tips.size,'raised swords,',samples,'walking samples, minimum gap',clearance.toFixed(3),'m,',rays,
   'stereo sight rays; cover, mount, Camera 3, hunters and reset clear.',
   run,'samples to H11, minimum gap',gap.toFixed(3),'m.',
   exit.run,'samples from H11 to D13, minimum gap',exit.gap.toFixed(3),'m.',

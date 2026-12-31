@@ -8,7 +8,63 @@ const shadow = 0x10171e, mail = 0x394454, steel = 0x859cae, bright = 0xc1d1d9;
 const bronze = 0x936034, brass = 0xe8ae61, gilt = 0xffdb8c, leather = 0x552a21;
 const liveries = [0x94232c, 0x23555b, 0x77322a];
 
-function harness({ add, bar, pin }, type) {
+// The run out of the sentry box looks at the backs of the north rank.
+// Turn clipped oak panels around the centre of the original 700 mm
+// cabinet, not the harness (80 mm nearer the front). Reuse its instances.
+function panelling({add,bar}, type) {
+  const wood = [0x764231,0x633928,0x804c36][type], lip = 0xa96a3d;
+  function panel(yaw,y,h) {
+    function corners(inset,depth) {
+      const w = 283-inset, r = h-inset, c = 54-inset*.56;
+      return [[-w+c,-r],[w-c,-r],[w,-r+c],[w,r-c],[w-c,r],[-w+c,r],[-w,r-c],[-w,-r+c]]
+        .map(([x,v])=>[x,y+v,350+depth]);
+    }
+    const put = (pos,ix,tint,name) => {
+      const g = new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(pos.flat(),3));
+      g.setIndex(ix);
+      g.computeVertexNormals();
+      add(g.rotateY(yaw).translate(0,0,-80),tint,name);
+    };
+    let outer = corners(0,2);
+    for (const [inset,depth,tint] of [[17,11,lip],[25,11,bronze],[45,4,leather]]) {
+      const inner = corners(inset,depth), ix = [];
+      for (let a=0; a<8; a++) {
+        const b = (a+1)%8;
+        ix.push(a,b,a+8,a+8,b,b+8);
+      }
+      put([...outer,...inner],ix,tint,'panel bevel');
+      outer = inner;
+    }
+    const ix = [];
+    for (let i=1; i<7; i++) ix.push(0,i,i+1);
+    put(outer,ix,wood,'oak panel');
+  }
+  // Leave the +X side free for the brass sun and Great Hall sign on
+  // the first west cabinet. The front already has a frame and velvet.
+  for (const yaw of [Math.PI,-Math.PI/2]) {
+    panel(yaw,245,206);
+    panel(yaw,1153,629);
+  }
+  for (const s of sides) {
+    bar('rear stile',bronze,s*320,925,-433,38,1868,10);
+    bar('rear bead',brass,s*320,925,-440,9,1868,6);
+    bar('side stile',bronze,-353,925,-80+s*320,10,1868,38);
+    bar('side bead',brass,-360,925,-80+s*320,6,1868,9);
+  }
+  for (const y of [-34,488,1880]) {
+    bar('rear rail',bronze,0,y,-434,700,29,11);
+    bar('rear inlay',brass,0,y+8,-441,698,7,6);
+  }
+  bar('side inlay',brass,-355,496,-80,12,7,599);
+  // Echo the diamond on the sword-case apron, not a pickup light.
+  bar('rear lozenge',lip,0,1153,-437,156,156,8,0,Math.PI/4);
+  bar('rear enamel',liveries[type],0,1153,-442,123,123,5,0,Math.PI/4);
+}
+
+function harness(parts, type) {
+  const { add, bar, pin } = parts;
+  panelling(parts,type);
   const paint = liveries[type], enamel = [0x4b647a, 0x384856, 0x786350][type];
   // Sweep elliptical sections from hem to crown. A separate peak and
   // drop at the front put a crease in the breast and a lip on the visor.

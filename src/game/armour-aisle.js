@@ -215,7 +215,70 @@ function pedestal({bar,add}) {
   }
 }
 
-function aisle(p,furniture) {
+// Both low cabinets have two pairs of swords. Tilt the blade toward
+// the long side of the glass: a horizontal edge vanishes on approach.
+// Work along the blade from the guard; all dimensions here are in mm.
+function sword({add,pin,bar}, x, y, z, direction, long) {
+  const length = long ? 860 : 620, span = long ? 41 : 34;
+  const rise = long ? .24 : .18, roll = long ? .73 : .61;
+  const pose = new T.Matrix4().makeRotationFromEuler(new T.Euler(
+    direction*roll, direction < 0 ? Math.PI : 0, rise, 'YZX'
+  )).setPosition(x,y,z);
+  const point = (u,v=0,w=0) => new T.Vector3(u,v,w).applyMatrix4(pose).toArray();
+
+  // Separate bevels and a narrow central groove. Keep the ridge hard
+  // and taper every face to one point, including the underside.
+  const rows = [[0,span,10],[length*.16,span-3,10],[length*.79,span*.64,6]];
+  const profile = [[-1,0],[-.72,.77],[-.12,1],[.12,1],[.72,.77],[1,0]];
+  for (const side of sides) {
+    const tones = [silver,blue,slate,steel,0xf4fafc];
+    for (const [i,tint] of tones.entries()) {
+      const pos = [], indices = [];
+      for (const [u,r,t] of rows) {
+        for (const [v,w] of [profile[i],profile[i+1]]) pos.push(u,v*r,side*t*w);
+      }
+      pos.push(length,0,0);
+      for (const [a,b,c] of [[0,2,1],[1,2,3],[2,4,3],[3,4,5],[4,6,5]])
+        indices.push(a,side>0 ? b : c,side>0 ? c : b);
+      add(surface(pos,indices).applyMatrix4(pose),tint,'sword facet');
+    }
+    const wing = long ? 133 : 104;
+    pin('quillon',gold,point(-7),point(19,side*wing),14,7);
+    pin('quillon end',gilt,point(19,side*wing,-17),point(19,side*wing,17),20,8);
+  }
+  const grip = long ? 184 : 144;
+  pin('leather grip',long ? oxblood : jade,point(-grip),point(-10),21,8);
+  for (const u of [-grip+12,-grip*.68,-grip*.39,-26])
+    pin('grip wire',ochre,point(u-4),point(u+4),23,8);
+  for (const [u,r] of [[-grip,40],[0,34]]) {
+    pin('hilt',gold,point(u,0,-23),point(u,0,23),r,10);
+    pin('hilt inlay',long ? red : blue,point(u,0,-25),point(u,0,25),r*.58,8);
+    pin('hilt stud',gilt,point(u,0,-27),point(u,0,27),r*.25,6);
+  }
+  // The saddles follow the sloping spine. No backing board across
+  // the glass: keep sight through the upper part of the case.
+  for (const u of [74,length*.69]) {
+    const [a,h] = point(u);
+    bar('rest foot',bronze,a,459,z,91,20,135);
+    bar('rest post',slate,a,(464+h)/2,z,18,h-464,23);
+    bar('rest saddle',ochre,a,h-19,z,22,14,86);
+  }
+}
+
+function swordCase(p, x, z) {
+  for (const bay of sides) {
+    const centre = x+bay*696;
+    p.bar('velvet bed',0x551925,centre,425,z,1320,48,808);
+    for (const s of sides) {
+      p.bar('bed border',ochre,centre,450,z+s*373,1274,4,9);
+      p.bar('bed end',ochre,centre+s*634,450,z,9,4,740);
+    }
+    sword(p,centre-bay*333,641,z-186,bay,true);
+    sword(p,centre+bay*210,606,z+186,-bay,false);
+  }
+}
+
+function aisle(p,furniture,metal) {
   const {bar,pin,add} = p;
   // A continuous inlay rather than another floating route marker.
   // Round both corners so neither brass edge cuts into an exhibit.
@@ -246,13 +309,24 @@ function aisle(p,furniture) {
   }
   for (const f of furniture.filter(o => o.room==='armour' && o.id.startsWith('case_a'))) {
     const x = (f.x0+f.x1)*500, z = (f.y0+f.y1)*500, w = (f.x1-f.x0)*1000, d = (f.y1-f.y0)*1000;
+    // Only remove intact blade islands; the rails, glass and separate
+    // helmet collection stay in the original room batches.
+    if ((f.id==='case_a1' || f.id==='case_a2') && clearIsland(metal,f,.43,152))
+      swordCase(p,x,z);
     for (const s of sides) {
+      bar('end apron',bronze,x+s*w/2,240,z,9,252,d-78);
+      bar('end field',hide,x+s*(w/2+5),240,z,4,207,d-122);
+      for (const y of [142,338]) bar('end fillet',ochre,x+s*(w/2+8),y,z,4,9,d-118);
       for (const y of [93,397,988]) {
         const tint = y===397?gold:ochre;
         bar('case rail',tint,x,y,z+s*d/2,w+6,18,8);
         bar('case return',tint,x+s*w/2,y,z,8,18,d);
       }
       for (const u of sides) {
+        bar('apron',bronze,x+s*w/4,240,z+u*d/2,w/2-60,252,9);
+        bar('apron field',hide,x+s*w/4,240,z+u*(d/2+5),w/2-106,207,4);
+        bar('apron plate',ochre,x+s*w/4,240,z+u*(d/2+9),104,104,7,0,Math.PI/4);
+        bar('apron centre',oxblood,x+s*w/4,240,z+u*(d/2+13),72,72,4,0,Math.PI/4);
         bar('case corner',bronze,x+s*(w/2-17),689,z+u*d/2,24,562,7);
         bar('corner cap',gold,x+s*(w/2-17),943,z+u*d/2,34,59,12);
       }
@@ -281,7 +355,7 @@ function aisle(p,furniture) {
 export function buildArmourAisle(group, metal, room, furniture) {
   const f = furniture.find(o => o.id==='horse');
   const material = trimMaterial(room);
-  const trim = form('Armour hall inlay and fittings',material,[5000,0,20000],p => aisle(p,furniture));
+  const trim = form('Armour hall inlay and fittings',material,[5000,0,20000],p => aisle(p,furniture,metal));
   trim.userData.room = room.id;
   group.add(trim);
   buildStandingGuard(group, metal, material, room, furniture);
