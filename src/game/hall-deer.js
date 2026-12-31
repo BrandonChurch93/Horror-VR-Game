@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { clearIsland, form } from './pressed-metal.js';
 import { sweep } from './hall-cases.js';
+import { lining, oval, paint } from './hall-diorama.js';
 
 const pair = [-1,1], ivory = 0xf2d8a6, umber = 0x503124, black = 0x191414;
 const herd = [
@@ -12,19 +13,6 @@ const herd = [
   ['high stag',24900,13950,160,.92,0xa96132,625,1320,-.08,-.50],
   ['grazing hind',26700,14100,195,.84,0xc8915e,810,380,-1.21,-.16],
 ];
-
-function paint(g, colourAt) {
-  const p = g.attributes.position, paint = new T.Float32BufferAttribute(new Float32Array(p.count*3),3);
-  for (let i=0;i<p.count;i++) {
-    const c = colourAt(i,p.getX(i),p.getY(i),p.getZ(i));
-    paint.setXYZ(i,c.r,c.g,c.b);
-  }
-  return g.setAttribute('color',paint);
-}
-
-function oval(x,y,z,a,b,c,tilt=0) {
-  return new T.SphereGeometry(1,8,5).scale(a,b,c).rotateZ(tilt).translate(x,y,z);
-}
 
 // A flattened crown with a brow tine, two forward points and the
 // fork at the back. Splay it in depth so the beams separate on a turn.
@@ -209,22 +197,6 @@ function undergrowth(add) {
   }
 }
 
-function lining({bar,pin}) {
-  const brass=0xd3a259, enamel=0x193738;
-  for (const s of pair) {
-    const x=23400+3930*s, y=1760+834*s;
-    bar('reveal',enamel,x,1760,14726,48,1712,42);
-    bar('reveal',enamel,23400,y,14726,7812,44,42);
-    bar('bead',brass,x-17*s,1760,14751,9,1696,8);
-    bar('bead',brass,23400,y-16*s,14751,7824,9,8);
-    for (const t of pair) {
-      const corner=1760+818*t;
-      pin('corner brace',brass,[x-17*s,corner-168*t,14751],[x-185*s,corner,14751],6,6);
-      bar('corner stud',brass,x-68*s,corner-51*t,14751,28,28,8,0,Math.PI/4);
-    }
-  }
-}
-
 export function deerCase(furniture, plaster, material) {
   const f = furniture.find(q => q.room==='hall' && q.id==='diorama_w');
   if (!f) return null;
@@ -234,7 +206,7 @@ export function deerCase(furniture, plaster, material) {
   if (!clearIsland(plaster,inside,.836,880)) return null;
   return form('Great Hall · deer diorama',material,[0,0,0],parts => {
     const {add} = parts;
-    lining(parts);
+    lining(parts,19440,27360);
     valley(add);
     undergrowth(add);
     for (const pose of herd) mount(add,pose);

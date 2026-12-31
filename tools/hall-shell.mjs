@@ -11,6 +11,7 @@ import { ownThings } from '../src/game/own.js';
 import { HALL_RUNNER, WOOL_HEIGHT } from '../src/core/hall-runner.js';
 import { hallCases } from '../src/game/hall-cases.js';
 import { deerCase } from '../src/game/hall-deer.js';
+import { wolfCase } from '../src/game/hall-wolves.js';
 
 const { api, room } = await prepare('N29', true);
 const finished = room.ids;
@@ -26,12 +27,15 @@ const original = plaster.index, empty = wood.clone().setIndex([]);
 hallCases({},cases,empty,plaster);
 assert.equal(plaster.index,original);
 const westCase = map.furn.find(f => f.id==='diorama_w');
+const eastCase = map.furn.find(f => f.id==='diorama_e');
 assert.equal(deerCase(cases,plaster),null);
 assert.equal(deerCase([{...westCase,x1:26}],plaster),null);
+assert.equal(wolfCase(cases,plaster),null);
+assert.equal(wolfCase([{...eastCase,x1:35}],plaster),null);
 assert.equal(plaster.index,original);
 const things = api.buildThings({ body, map, nav, rules, own, finished, wood,
   coverMeshes:{ hall:wood, specimens:plaster } });
-assert.equal(plaster.index.count, (5232-402-410-414-398-880)*3);
+assert.equal(plaster.index.count, (5232-402-410-414-398-880-476)*3);
 assert.equal(wood.index.count, (4384-216-16-70-50-60-60)*3); // tree, keeper door, four trays
 assert(glass.material.transparent && Math.abs(glass.material.opacity-.22)<.001);
 assert.equal(glass.geometry.index,panes);
@@ -45,9 +49,8 @@ load.position.set(home.x,home.on,home.y);
 const walls = ['hall_plaster','hall_wood','hall_case','hall_floor','lobby_plaster']
   .map(name => room.group.getObjectByName(name));
 const deer = find('Great Hall · deer diorama');
-assert.equal(deer.userData.room,'hall');
-assert.equal(deer.material,trim.material);
-const solid = [trim, deer, signs, find('Lobby trim'), cloth, find('Hollow tree · lining and cornice'), cart, load, ...walls];
+const wolves = find('Great Hall · wolf diorama');
+const solid = [trim, deer, wolves, signs, find('Lobby trim'), cloth, find('Hollow tree · lining and cornice'), cart, load, ...walls];
 for (const m of solid) m.updateWorldMatrix(true, true);
 assert.equal(trim.userData.room, 'hall');
 assert.equal(things.tree.i, body.hides.find(h => h.code === 'H15').i);
@@ -101,37 +104,77 @@ for (const { piece,start,end } of parts) {
 }
 
 let rays = 0;
-const gallery = box([westCase.x0+.04,.9,westCase.y0+.04],[westCase.x1-.04,westCase.h-.03,westCase.y1-.04]);
-const animals = deer.userData.parts, vertices = deer.geometry.attributes.position;
-assert(deer.geometry.index.array instanceof Uint16Array);
-for (const a of Object.values(deer.geometry.attributes)) assert(a.array.every(Number.isFinite));
-for (const {piece,start,end} of animals) {
-  const shape = new Box3();
-  for (let i=start;i<end;i++)
-    shape.expandByPoint(p.fromBufferAttribute(vertices,i).applyMatrix4(deer.matrixWorld));
-  assert(gallery.containsBox(shape),piece+' outside the case: '+JSON.stringify(shape));
-  if (!/^(grazing hind|high stag|level stag) /.test(piece)) continue;
-  assert(shape.max.y<westCase.h-.18,piece+' obscured by head rail');
-  if (!piece.endsWith(' head') && !piece.endsWith(' body')) continue;
-  const target = shape.getCenter(new Vector3());
-  for (const dx of [-.032,.032]) {
-    const eye = new Vector3(target.x+dx,1.62,15.82);
-    const ray = new Raycaster(eye,target.clone().sub(eye).normalize(),0,3);
-    const hits = ray.intersectObjects(solid,false);
-    assert(hits[0]?.object===glass,piece+' missing front pane');
-    const hit = hits.find(h => h.object!==glass);
-    assert(hit?.object===deer,piece+' blocked by '+hit?.object.name);
-    const face = hit.faceIndex*3;
-    const part = animals.find(t => t.first<=face && t.first+t.count>face);
-    assert.equal(part.piece,piece);
-    rays++;
+const keeper = body.hides.find(h => h.code==='H16');
+const passage = box([38.08,0,13.65],[40.548,2,14.35]);
+function checkDiorama(mesh, f, poses) {
+  assert.equal(mesh.userData.room,'hall');
+  assert.equal(mesh.material,trim.material);
+  const end=f===eastCase ? 40.5 : f.x1-.04;
+  const gallery=box([f.x0+.04,.9,f.y0+.04],[end,f.h-.03,f.y1-.04]);
+  const animals=mesh.userData.parts, vertices=mesh.geometry.attributes.position;
+  assert(mesh.geometry.index.array instanceof Uint16Array);
+  for (const a of Object.values(mesh.geometry.attributes)) assert(a.array.every(Number.isFinite));
+  const startRays=rays;
+  for (const {piece,start,end} of animals) {
+    const shape = new Box3();
+    for (let i=start;i<end;i++)
+      shape.expandByPoint(p.fromBufferAttribute(vertices,i).applyMatrix4(mesh.matrixWorld));
+    assert(gallery.containsBox(shape),piece+' outside the case: '+JSON.stringify(shape));
+    assert(!shape.intersectsBox(passage),piece+' obstructs keeper passage');
+    if (!poses.some(pose=>piece.startsWith(pose+' '))) continue;
+    assert(shape.max.y<f.h-.18,piece+' obscured by head rail');
+    if (!piece.endsWith(' head') && !piece.endsWith(' body')) continue;
+    const target = shape.getCenter(new Vector3());
+    for (const dx of [-.032,.032]) {
+      const eye = new Vector3(target.x+dx,1.62,15.82);
+      const ray = new Raycaster(eye,target.clone().sub(eye).normalize(),0,3);
+      const hits = ray.intersectObjects(solid,false);
+      assert(hits[0]?.object===glass,piece+' missing front pane');
+      const hit = hits.find(h => h.object!==glass);
+      assert(hit?.object===mesh,piece+' blocked by '+hit?.object.name);
+      const face = hit.faceIndex*3;
+      const part = animals.find(t => t.first<=face && t.first+t.count>face);
+      // The two wolves facing the glass present a brow or a nose
+      // before the skull. It must still be the same animal's face.
+      if (mesh===wolves && piece.endsWith(' head'))
+        assert.equal(part.piece.replace(/ (brow|nose)$/,' head'),piece);
+      else assert.equal(part.piece,piece);
+      rays++;
+    }
+  }
+  assert.equal(rays-startRays,12);
+  for (const pose of poses) {
+    const count = name => animals.filter(t=>t.piece===pose+' '+name).length;
+    assert.equal(count('leg'),4);
+    assert.equal(count('eye'),2);
+    assert.equal(count('ear'),2);
+    assert.equal(count('antler'),pose.endsWith('stag') ? 2 : 0);
+    if (mesh===wolves) {
+      assert.equal(count('brush'),1);
+      assert.equal(count('paw'),4);
+    }
+  }
+  console.log(mesh.name+':',mesh.geometry.index.count/3,'triangles,',vertices.count,'vertices;',rays-startRays,'rays through glass');
+}
+checkDiorama(deer,westCase,['high stag','level stag','grazing hind']);
+checkDiorama(wolves,eastCase,['howling','stalking','watching']);
+// The keeper door has its own motion check. Include the room, remounted
+// animals and framing here: nothing opaque between the guard and the
+// Statue as it crosses the case on the way out and the way back.
+const before=rays;
+for (const offset of [-.032,.032]) for (const lean of [0,.18]) {
+  const eye = new Vector3(keeper.x+offset,keeper.eye,keeper.z+lean);
+  for (const [x,z] of [[38.55,16.92],[39.25,15.45],[38.75,15.45],[37.55,15.45],[36.35,15.45]]) {
+    for (const y of [1.48,1.85,2.12]) {
+      const dir = new Vector3(x,y,z).sub(eye);
+      const ray = new Raycaster(eye,dir.clone().normalize(),0,dir.length());
+      const hit=ray.intersectObjects(solid,false).find(h=>h.object!==glass);
+      assert(!hit,'Statue behind '+hit?.object.name+' at '+[offset,lean,x,y,z]);
+      rays++;
+    }
   }
 }
-assert.equal(rays,12);
-assert.equal(animals.filter(t=>t.piece.endsWith(' leg')).length,12);
-assert.equal(animals.filter(t=>t.piece.endsWith(' antler')).length,4);
-assert.equal(animals.filter(t=>t.piece.endsWith(' eye')).length,6);
-console.log('Deer:',deer.geometry.index.count/3,'triangles,',vertices.count,'vertices;',rays,'rays through glass');
+console.log('H16:',rays-before,'clear Statue views, upright and leaning');
 // At the offset of the walk past the south case, both eyes must see
 // the specimen itself through the glass, not a rail, stalk or card.
 for (const b of interiors) assert.equal(exhibits.filter(e => b.containsPoint(e.foot)).length,7);
