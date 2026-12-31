@@ -4,7 +4,7 @@ import { showCopy, placeCopy, turnCopy, copyAt } from '../world/copies.js';
 import { loadHands } from '../world/hands.js';
 
 // The hands in VR. The fingers point the way the controller points and the palm faces inward, as a hand on a controller
-// does. The first finger closes as far as the trigger is pulled, the other three (and the thumb) as far as the grip is.
+// does. The first finger follows the trigger unless wrapped around the tap. The others follow the grip.
 // How a real controller sits in a real hand against these shapes is UNKNOWN until Brandon wears the headset.
 //
 // What is drawn (R336): a pair of worn cotton gloves, the Play settings builder's (src/world/hands.js, public/hands/: one mesh
@@ -40,7 +40,7 @@ import { loadHands } from '../world/hands.js';
 // The hands decide nothing about the night: they only say whether the hand is near enough to ask.
 
 // game: src/game/game.js (body.makers, body.hides, tablet, things); rig: the headset's floor in the world
-export function makeHands({ rig, game }) {
+export function makeHands({ rig, game, holdsRepair = () => false }) {
   const mat = (color, glow = 0) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, emissive: color, emissiveIntensity: glow });
   const skin = () => mat(0x8a8478, 0.03);
   // One hand, in the pointing ray's own frame: -z the way it points, y up, x to the right. side: +1 the left hand (its palm
@@ -372,9 +372,21 @@ export function makeHands({ rig, game }) {
     _cn.copy(left.matrixWorld).invert().multiply(_cm).decompose(_cp, _cq, _cs);
     o.position.copy(_cp).multiplyScalar(w); o.quaternion.identity().slerp(_cq, w);
   }
+  // Only a grip accepted by the repair can start this pose. The job goes
+  // green and leaves focus before the player lets go. Keep that same grip
+  // through shutoff, not across a tracking gap, another squeeze or a retry.
+  let heldTap = null;
+  function tapPose(wish, presenting, hand, b) {
+    if (!presenting || game.phase !== 'night' || b.phase !== 'free' || b.holding >= 0 ||
+        !wish.grab || !hand || hand.gripLost || wish.fresh?.gap) return null;
+    const jobs = game.session.night.jobs;
+    if (b.focus?.o?.code === 'J12' && holdsRepair(b)) return jobs[b.focus.job];
+    return heldTap?.fixedAt >= 0 && jobs[heldTap.idx] === heldTap ? heldTap : null;
+  }
   // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }
   function frame(wish, presenting, head) {
     const L = wish.hands.left, Rr = wish.hands.right, b = body.state;
+    heldTap = tapPose(wish, presenting, L, b);
     left.visible = !!L; right.visible = !!Rr;
     left.scale.x = right.scale.x = XR.hands.light === 'left' ? -1 : 1;      // the hands changed over: each shape as its mirror picture
     // the right fist is closed on the torch; its first finger lies along the head and closes on the trigger
@@ -386,7 +398,8 @@ export function makeHands({ rig, game }) {
     torch(Rr && presenting ? Rr : null);
     if (L) {
       left.position.set(L.grip[0], L.grip[1], L.grip[2]); left.quaternion.set(L.turn[0], L.turn[1], L.turn[2], L.turn[3]);
-      (gloves ? gloves.left : leftHand).curl(wish.curl.left.index, Math.max(wish.curl.left.rest, b.holding >= 0 ? 0.6 : 0));      // closed on a thing held, as far as its size lets it
+      const { index, rest } = wish.curl.left;
+      (gloves ? gloves.left : leftHand).curl(heldTap ? Math.max(index, rest) : index, Math.max(rest, b.holding >= 0 ? 0.6 : 0));
       left.updateMatrixWorld(true);
       _v.set(L.grip[0], L.grip[1], L.grip[2]).applyMatrix4(rig.matrixWorld);
       s.hand = [_v.x, _v.y, _v.z];
@@ -509,7 +522,7 @@ export function makeHands({ rig, game }) {
     } else { if (s.torch) showCopy('torch', false); s.torch = null; }
     head.visible = grip.visible = !real;
   }
-  function reset() { readInCover(false); torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  function reset() { heldTap = null; readInCover(false); torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, rest, under, reset, load, prepareCover, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check

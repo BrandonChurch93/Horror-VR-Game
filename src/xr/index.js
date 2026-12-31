@@ -49,7 +49,8 @@ export function installXR(o) {
   const body = makeBody({ free: o.free, sight: null, grid: o.grid, speeds: live.player, share: live.hand.crouch / live.hand.eye });
   // which things cannot be seen over (walls, tall cases); until it is read, whatever is not free to walk counts as a wall
   fetch(sightUrl).then((r) => r.arrayBuffer()).then((b) => body.setSight(new Uint8Array(b))).catch(() => {});
-  const hands = makeHands({ rig: session.rig, game: G });
+  const fix = makeFix({ scene, game: G });                                           // the faults a hand does itself: the piece it moves, drawn in the headset only
+  const hands = makeHands({ rig: session.rig, game: G, holdsRepair: fix.holds });
   const words = makeWords({ scene, hides: gb.hides });
   const veil = makeVeil(camera);
   const lid = lidFor(scene, rejoin);
@@ -60,7 +61,6 @@ export function installXR(o) {
     const h = live.stage?.hide ?? {}, v = (h.byKind && h.views?.[kind]) || h, band = Array.isArray(v.band) && v.band.length === 4 && v.band.every(Number.isFinite) ? v.band : null;
     return { dim: Number.isFinite(v.dim) ? v.dim : XR.hide.dim, band, upright: !!v.upright, fov: Number.isFinite(live.hand?.fov) ? live.hand.fov : 75 };
   } });
-  const fix = makeFix({ scene, game: G });                                           // the faults a hand does itself: the piece it moves, drawn in the headset only
   const way = makeWay({ scene, game: G, lookOut: (h) => hide.lookOut(h) });           // hiding by hand: the edge a hand takes at a spot, outside and inside
   hands.noThingAt((f) => f.kind === 'hide' && way.absent(f.o, !!f.open));              // (R396) the coats or the curtain away on a shut night: the hand is near no thing there
   const tune = makeTune({ scene, tuning: () => G.tuning });                          // the game's tuning panel on a board (A and B held together)

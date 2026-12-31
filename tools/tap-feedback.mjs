@@ -2,7 +2,7 @@
 // tap. Record the label paint in memory instead of requiring WebGL here.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MathUtils, Vector3 } from 'three';
+import { Group, MathUtils, Scene, Vector3 } from 'three';
 import { engine } from './lib/dock-throw-replay.mjs';
 import { mount } from './lib/tree-xr-armour.mjs';
 import { map, nav, rules, sim, world } from './lib/listener-walk.mjs';
@@ -110,8 +110,47 @@ check('CLOSE', 7, amber);
 step(true, TAP_STEP.hold);
 draw(2.9);
 check('HOLD', 7, amber);
+// Use the mounted part's real grip test. A squeeze alone, even one
+// carried back into reach, must not curl the pointing finger.
+const rig = new Group(), scene = new Scene(), tablet = { group: new Group() };
+scene.add(rig, tablet.group);
+const game = { body, session, things, tablet, live: rules, phase: 'night' };
+const fix = api.makeFix({ game, scene });
+const hands = api.makeHands({ game, rig, holdsRepair: fix.holds });
+fix.frame({ presenting: true, dt: 1, at: [body.state.x, body.state.z] });
+const at = things.grips().find(p => p.code === 'J12').at;
+const away = [at[0] + 1, at[1], at[2]], turn = [0, 0, 0, 1];
+const tip = [...hands.tip()];
+function squeeze(grip, closed, grab, expected, { gap = false, trigger = 0, rest = Number(grab) } = {}) {
+  const left = { grip, rot: turn, turn };
+  const curl = { index: trigger, rest };
+  fix.step(body.state, { left }, { closed, grab, full: false, gap });
+  hands.frame({ hands: { left }, curl: { left: curl }, grab, fresh: { gap } }, true, null);
+  assert.deepEqual(hands.curls().left, [expected, rest]);
+  assert.deepEqual(curl, { index: trigger, rest });
+  assert.deepEqual(hands.tip(), tip);
+  assert.deepEqual(hands.state.hand, grip);
+}
+squeeze(away, true, true, 0);
+squeeze(at, false, true, 0);
+squeeze(at, false, false, .4, { trigger: .4 });
+squeeze(at, true, true, 1);
+squeeze(at, false, true, .8, { trigger: .2, rest: .8 });
+squeeze(at, false, true, .9, { trigger: .9, rest: .8 });
+squeeze(at, false, true, 0, { gap: true });
+squeeze(at, false, true, 0);
+squeeze(at, false, false, 0);
+squeeze(at, true, true, 1);
+assert.equal(job.prog, job.secs - RULES_DT);
 job.prog = job.secs;
 job.fixedAt = 3;
+body.step({ ...blankIntent(), crouch: true }, view);
+assert.notEqual(body.state.focus?.o.code, 'J12');
+squeeze(at, false, true, 1);
+assert.equal(fix.holds(body.state), false);
+squeeze(at, false, false, .3, { trigger: .3 });
+squeeze(at, true, true, 0);
+hands.reset();
 near(draw(3), full);
 check('OFF', 8, green);
 near(draw(3.25), full);
@@ -127,4 +166,4 @@ assert.equal(things.tellLight().code, 'J3'); // Never divert a live repair's lam
 tap.show(null, null, 0);
 assert.equal(tap.group.visible, false);
 things.leaveTo(null);
-console.log('Tap: desktop E, wrist TURN/HOLD/release at seven bars, moving needle, fixed nozzle, water, green OFF and lamp fade passed.');
+console.log('Tap: desktop E, TURN/HOLD, missed grip, tracking gap, regrip, curl through OFF, release, moving needle, fixed nozzle, water and lamp fade passed.');
