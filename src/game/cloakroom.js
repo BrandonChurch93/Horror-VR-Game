@@ -147,13 +147,16 @@ export function buildCloakroom(group, wood, h) {
   const root = new T.Group();
   root.name = h.name; root.position.set(h.x,0,h.z); group.add(root);
   headboard(root);
+  // At rest the two outer coats face farther down the aisle, their
+  // cuffs behind the brass runners. Keep the open and peek poses:
+  // they leave a view of the Lobby all the way to the front glass.
   const cloth = mergeGeometries([
     coat({ wool:0x73433e, facing:0x422932, piping:0xc89366, hem:.38, button:brass,
-      rest:[-.396,.81,-.72,.086], pass:[-.478,.51,-.97,.117], peek:[-.455,.59,-.95,.12] }),
+      rest:[-.396,.70,-.38,.136], pass:[-.478,.51,-.97,.117], peek:[-.455,.59,-.95,.12] }),
     coat({ wool:0x36535b, facing:0x1e323a, piping:0xad9579, hem:.59, button:0x849693,
-      rest:[.409,.78,.74,.079], pass:[.522,.42,1.13,.129], peek:[.529,.43,1.16,.135] }),
+      rest:[.409,.67,.39,.133], pass:[.522,.42,1.13,.129], peek:[.529,.43,1.16,.135] }),
     coat({ wool:0xaa7547, facing:0x684126, piping:0xd2a367, hem:.286, button:hide,
-      rest:[0,1,.016,.071], pass:[.382,.52,.75,.092], peek:[.409,.59,.81,.143] }),
+      rest:[0,1,.016,.11], pass:[.382,.52,.75,.092], peek:[.409,.59,.81,.143] }),
   ]);
   const coats = new T.Mesh(cloth,new T.MeshStandardMaterial({
     vertexColors:true, map:tweed(), roughness:.91, side:T.DoubleSide, emissive:0x0a0909,

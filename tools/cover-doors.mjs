@@ -118,6 +118,25 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     assert.deepEqual(edge.rest,[33.04,1.05,35.595]);
     assert.equal(edge.way[2],1);
     assert(blocked(1.38) && blocked(.70) && coats.visible && grip.parent.visible);
+    // The first sleeve used to hide the amber grip at the end of the
+    // Lobby run. A player must see both collars before moving the rail.
+    for (const eye of [-.032,.032]) {
+      const from = new Vector3(h.ex,1.62,h.ez - 1/60 + eye); // seed 1180, step 2664
+      for (const dy of [-.097,0,.097]) for (const dz of [-.016,0,.016]) {
+        const to = new Vector3(...edge.rest).add(new Vector3(0,dy,dz)).sub(from);
+        const ray = new Raycaster(from,to.clone().normalize(),0,to.length());
+        assert(!ray.intersectObject(coats,false).length,'coat hides grip: '+[eye,dy,dz]);
+      }
+    }
+    // Check the far cuff too: neither runner should pass through a
+    // sleeve, even on the opposite side of the direction plate.
+    const runners = new Box3().setFromObject(group.getObjectByName(h.name+' · outside rails'));
+    const cloth = coats.geometry.attributes.position;
+    for (let i=0; i<cloth.count; i++) {
+      const v = point.fromBufferAttribute(cloth,i).applyMatrix4(coats.matrixWorld);
+      if (v.y >= runners.min.y && v.y <= runners.max.y)
+        assert(v.x > runners.max.x, 'sleeve in front of runner: '+v.toArray());
+    }
     hideOpen[h.i] = 0;
     door.block(true);
     const closed = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
