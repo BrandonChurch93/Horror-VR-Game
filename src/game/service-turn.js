@@ -22,6 +22,21 @@ function paint(p) {
   }
   sections.push([6000,876,1,0]);
   pinstripes(p, sections);
+
+  // From Storage turn west, keeping the stripe in the lane beyond
+  // the cleaning cart. Bend south again only after the cupboard.
+  // Both lines stop short of the full sweep of the moving doors.
+  const west = [[-9000,876,-1,0]];
+  for (let i=0; i<=12; i++) {
+    const a = i*Math.PI/24, c = Math.cos(a), s = Math.sin(a);
+    west.push([-9590+590*c,970+590*s,-c,-s]);
+  }
+  for (let i=0; i<=12; i++) {
+    const a = i*Math.PI/24, c = Math.cos(a), s = Math.sin(a);
+    west.push([-20810-690*s,2250-690*c,-s,-c]);
+  }
+  west.push([-21500,2670,-1,0]);
+  pinstripes(p, west);
 }
 
 // Each section is the centre of a strip and the unit normal across it
@@ -143,10 +158,43 @@ function intake({ bar, pin }) {
   }
 }
 
+// The red return opposite Storage is a folded leaf, not an exit. Give
+// it steel straps, a kick plate and a shallow frame for the enamel map
+// arrow. All of it lies within the footprint of the held-open door.
+function foldedLeaf({ bar, pin }) {
+  const x = -9300, red = 0x833e32, oxblood = 0x552727;
+  bar('painted steel',red,x,1050,2636,1380,2080,8);
+  bar('kick plate',iron,x,174,2622,1322,270,20);
+  bar('sill',steel,x,308,2608,1322,14,9);
+  bar('sign back',iron,x,1680,2610,1354,316,44);
+  bar('sign seat',oxblood,x,1680,2582,1312,276,12);
+  for (const s of sides) {
+    bar('brass fold',brass,x,1680+s*139,2577,1316,12,12);
+    bar('rolled edge',oxblood,x+s*668,899,2620,33,1160,24);
+    bar('panel',oxblood,x+s*302,655,2627,555,518,10);
+    bar('pressing',red,x+s*302,655,2619,506,466,6);
+    for (const t of sides) {
+      const u = x+s*658, y = 1680+t*106;
+      pin('sign nut',brass,[u,y,2589],[u,y,2575],11,6);
+    }
+  }
+  for (const y of [1035,1960]) {
+    bar('strap',iron,x,y,2614,1356,78,36);
+    bar('strap edge',steel,x,y+32,2593,1350,9,6);
+    pin('hinge',steel,[x-674,y-86,2596],[x-674,y+86,2596],21,10);
+    for (const u of [-570,-510,510,570])
+      pin('rivet',brass,[x+u,y,2596],[x+u,y,2586],12,6);
+  }
+}
+
 function skirting({ bar }) {
-  // Leave the wall behind the dust sheet bare and break the rail
-  // before the light switch on the Great Hall side.
-  for (const [a,b,side] of [[-1360,1510,1],[3100,4510,1],[1280,7510,-1]]) {
+  // Break the rails at the cupboard, carts, fixed leaves, moving
+  // door swings and light switches. No trim behind a hiding place.
+  for (const [a,b,side] of [
+    [-1360,1510,1],[3100,4510,1],[1280,7510,-1],
+    [-22560,-20100,1],[-19000,-15100,1],[-13700,-11480,1],
+    [-20040,-10080,-1],[-8520,-6480,-1],
+  ]) {
     const z = d => (side > 0 ? 0 : 2700)+side*d, x = (a+b)/2, w = b-a;
     bar('wainscot',enamel,x,568,z(8),w,880,16);
     bar('kick',iron,x,184,z(26),w,190,18);
@@ -164,10 +212,10 @@ function skirting({ bar }) {
   }
 }
 
-// Keep all the projecting parts of the two lintels above the 2.1 m
+// Keep all the projecting parts of the lintels above the 2.1 m
 // opening. The folded fire leaves already use the wall beside each jamb.
 function lintels({ bar }) {
-  for (const [x,side] of [[0,-1],[6000,1]]) {
+  for (const [x,side] of [[0,-1],[6000,1],[-9000,1],[-21500,-1]]) {
     const z = d => (side > 0 ? 0 : 2700)+side*d;
     bar('head',iron,x,2202,z(90),1860,194,30);
     bar('rebate',enamel,x,2202,z(109),1710,126,14);
@@ -188,6 +236,7 @@ export function buildServiceTurn(parent, room) {
     paint(p);
     skirting(p);
     intake(p);
+    foldedLeaf(p);
     lintels(p);
   });
   trim.userData.room = room.id;

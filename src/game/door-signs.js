@@ -61,9 +61,11 @@ export function buildDoorSigns(map, nav) {
     for (let n = 0; n < 4; n++) uv.push(0.002, 0.96);
     return i;
   };
-  const labels = [...nav.rooms, { name: 'Valve' }, { name: 'Valve', left: true },
-    { name: 'Service', left: true },
-    { name: 'Workshop', right: true }, { name: HALL_COVER, left: true, runner: true }];
+  const labels = [...nav.rooms, { name: 'Valve' }, { name: 'Valve', left: true }];
+  const serviceRow = labels.push({ name: 'Service', left: true }) - 1;
+  const shopRow = labels.push({ name: 'Workshop', right: true }) - 1;
+  const treeRow = labels.push({ name: HALL_COVER, left: true, runner: true }) - 1;
+  const armourRow = labels.push({ name: 'Armour hall', right: true }) - 1;
   const rows = labels.length;
   function plate(front, back, to) {
     const i = quad(...front);
@@ -88,14 +90,16 @@ export function buildDoorSigns(map, nav) {
     // in the dock. The hall and the service turn have deeper surrounds.
     const proud = from === 'lobby' && d.code === 'D16' ? .193
       : from === 'hall' && d.code === 'D11' ? .158
-      : from === 'corridor' && (d.code === 'D3' || d.code === 'D11') ? .149
+      : from === 'corridor' && ['D2','D3','D10','D11'].includes(d.code) ? .149
       : !arch && from !== 'dock' ? .129 : .083;
     faces.set(d.code + ':' + from, plate(corners(map.wall + proud), corners(map.wall - 0.003), to));
   }
   function wallPlate(x, y, z, width, depth, row) {
-    const w = width / 2, h = w * H / W;
+    // Reverse both winding and lettering on the south wall. To a guard
+    // looking out of Storage, right is west (decreasing world X).
+    const side = Math.sign(depth), w = side * width / 2, h = width / 2 * H / W;
     const corners = d => [[x - w, y - h, d], [x + w, y - h, d], [x + w, y + h, d], [x - w, y + h, d]];
-    return plate(corners(z + depth), corners(z - .01), row);
+    return plate(corners(z + depth), corners(z - side * .01), row);
   }
   // The crate is straight ahead of the Service corridor. Point left
   // along the wall, then mark both spans of the aisle and the pipe.
@@ -118,13 +122,18 @@ export function buildDoorSigns(map, nav) {
     const z = (pile.y0 + pile.y1) / 2, w = (pile.y1 - pile.y0) / 2 - .08;
     const y = 1.53, h = w * H / W;
     const face = x => [[x,y-h,z+w], [x,y-h,z-w], [x,y+h,z-w], [x,y+h,z+w]];
-    service.repeater = plate(face(pile.x1 + .043), face(pile.x1 - .03), rows - 3);
+    service.repeater = plate(face(pile.x1 + .043), face(pile.x1 - .03), serviceRow);
   }
   // D3 is edge-on from the Great Hall. Read the right turn through
   // the open D11 leaves, before reaching the switch or the trolley.
   const hall = nav.doors.find(d => d.code === 'D11');
   const shop = nav.doors.find(d => d.code === 'D3');
-  const turn = hall && shop && wallPlate(hall.x, 1.69, shop.y + map.wall, 1.7, .072, rows - 2);
+  const turn = hall && shop && wallPlate(hall.x, 1.69, shop.y + map.wall, 1.7, .072, shopRow);
+  // The fixed red leaf opposite D2 is 60 mm proud of the wall. Keep
+  // the face on its casing, behind the player and any passing hunter.
+  const storage = nav.doors.find(d => d.code === 'D2');
+  const armour = nav.doors.find(d => d.code === 'D10');
+  const west = storage && armour && wallPlate(storage.x - .3, 1.68, armour.y - map.wall, 1.28, -.13, armourRow);
   // A permanent exhibit direction on the Lobby side, visible before
   // the carpet comes into view. Only the tree itself says HIDE or CLOSED.
   const arch = nav.doors.find(d => d.code === 'D16');
@@ -133,7 +142,7 @@ export function buildDoorSigns(map, nav) {
     const x = arch.x - arch.w / 2 - 1.26, y = 1.63, z = arch.y + map.wall;
     // Keep the last letters clear of the left pier when looking back
     // along the wall from under the arch.
-    tree = wallPlate(x, y, z, 1.54, .15, rows - 1);
+    tree = wallPlate(x, y, z, 1.54, .15, treeRow);
   }
   const surface = new THREE.BufferGeometry();
   surface.setIndex(triangles);
@@ -151,28 +160,35 @@ export function buildDoorSigns(map, nav) {
   for (const face of faces.values()) setFace(face, false);
   for (const face of valve) setFace(face, false);
   if (turn) setFace(turn, false);
+  if (west) setFace(west, false);
   if (tree) setFace(tree, false);
   const mesh = new THREE.Mesh(surface, new THREE.MeshBasicMaterial({
     map: makeAtlas(labels), color: new THREE.Color(0.38, 0.38, 0.38),
   }));
   mesh.name = 'Museum door signs';
-  let active, pipeLit = false, turnLit = false;
+  let active, pipeLit = false, corner;
   function show(route) {
     const next = route?.door ? faces.get(route.door + ':' + route.room) : undefined;
     const leak = route?.code === 'J4';
     const climate = route?.code === 'J3' && ((route.room === 'hall' && route.door === 'D11') ||
       (route.room === 'corridor' && route.door === 'D3'));
-    if (active === next && pipeLit === leak && turnLit === climate) return;
+    const sensor = route?.code === 'J6' && ((route.room === 'storage' && route.door === 'D2') ||
+      (route.room === 'corridor' && route.door === 'D10'));
+    const arrow = climate ? turn : sensor ? west : undefined;
+    if (active === next && pipeLit === leak && corner === arrow) return;
     if (active !== next) {
       if (active) setFace(active, false);
       if (next) setFace(next, true);
     }
     if (pipeLit !== leak) for (const face of valve) setFace(face, leak);
-    if (turn && turnLit !== climate) setFace(turn, climate);
+    if (corner !== arrow) {
+      if (corner) setFace(corner, false);
+      if (arrow) setFace(arrow, true);
+    }
     coords.needsUpdate = true;
     active = next;
     pipeLit = leak;
-    turnLit = climate;
+    corner = arrow;
   }
   return { mesh, show };
 }

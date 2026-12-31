@@ -1,4 +1,4 @@
-// Follow the floor line through D11, past H9 and back into D3.
+// Follow the two floor lines: D11 past H9 to D3, D2 past H8 to D10.
 // Use the production room meshes, leaf dimensions and label atlas.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
@@ -13,7 +13,8 @@ const { api, room, props } = await prepare('N29', true, { workshop:true });
 const finished = room.ids;
 const own = ownThings(JSON.parse(read('data/rooms.json')), finished, map, rules.stage.switchAt);
 const body = makeBody({ nav, map, rules, sight:world.sight, free:new Uint8Array(read('data/free.u8')) });
-const things = api.buildThings({ body, map, nav, rules, own, finished });
+const coverMeshes = { corridor:room.group.getObjectByName('corridor_wood').geometry };
+const things = api.buildThings({ body, map, nav, rules, own, finished, coverMeshes });
 const find = name => things.group.getObjectByName(name);
 const trim = find('Service turn'), lift = find('H9 · canvas lift'), cloth = find('H9 · gathered dust sheet');
 const rocker = find('Room light rockers'), h = body.hides.find(o => o.code === 'H9');
@@ -22,11 +23,16 @@ assert.equal(things.sheetedTrolley.i, h.i);
 assert.equal(trim.userData.room, 'corridor');
 const leaf = props.copies.getObjectByName('copies: leaf metal');
 const solid = [trim, signs, leaf, lift, cloth, find('Great Hall trim'), rocker, find('Room light bezels')];
+const cleaner = body.hides.find(o => o.code === 'H8');
+const cupboard = find(cleaner.name), pull = find(cleaner.name + ' · pull grip');
+const cart = find('N12 cleaning cart');
+cupboard.traverse(m => { if (m.isMesh) solid.push(m); });
+solid.push(cart, things.cleaningCart.bottles.load);
 room.group.traverse(m => {
   if (m.isMesh && /^(hall|corridor|workshop)_(plaster|floor|wood|metal)$/.test(m.name)) solid.push(m);
 });
-const doors = nav.doors.filter(d => ['D11','D3'].includes(d.code));
-assert.equal(doors.length, 2);
+const doors = nav.doors.filter(d => ['D11','D3','D2','D10','D1'].includes(d.code));
+assert.equal(doors.length, 5);
 assert.deepEqual(map.switches.find(s => s.room === 'corridor' && s.x === 31), {room:'corridor', x:31, y:12.8});
 for (const d of doors) {
   api.showCopy(d.code);
@@ -44,9 +50,26 @@ const area = (a,b) => new Box3(new Vector3(...a),new Vector3(...b));
 const sheet = area([h.piece.x0,0,h.piece.y0],[h.piece.x1,h.piece.h,h.piece.y1]);
 const light = area([30.9,1.12,12.69],[31.1,1.38,12.85]);
 const lane = area([29.3,.01,11.02],[36.7,2.1,12.57]);
+const westLight = area([7.1,1.12,12.69],[7.3,1.38,12.85]);
+const westLane = area([7.8,.01,11.02],[21.7,2.1,12.57]);
+const obstacles = [sheet, light, lane, westLight, westLane, new Box3().setFromObject(cupboard,true),
+  new Box3().setFromObject(cart,true)];
 const { position, normal } = trim.geometry.attributes, p = new Vector3();
 const parts = trim.userData.parts;
-assert.equal(parts.filter(t => t.piece === 'floor paint').length,5);
+const strips = parts.filter(t => t.piece === 'floor paint');
+assert.equal(strips.length,10);
+// The centre stroke runs from the Storage exit to the middle of the
+// Armour opening. Follow it with the same foot clearance as the player.
+const west = strips[7];
+let previous;
+for (let i=west.start; i<west.end; i+=2) {
+  const mid = new Vector3().fromBufferAttribute(position,i).lerp(p.fromBufferAttribute(position,i+1),.5)
+    .applyMatrix4(trim.matrixWorld);
+  if (previous) assert(body.walkable(previous.x,previous.z,mid.x,mid.z), 'stripe cuts through an obstacle');
+  if (i===west.start) assert(Math.abs(mid.x-21)<.001 && mid.z<11.1);
+  if (i===west.end-2) assert(Math.abs(mid.x-8.5)<.001 && mid.z>12.8);
+  previous = mid;
+}
 for (const { piece, start, end } of parts) {
   const paint = piece === 'floor paint';
   // Test the strip between every pair of cross-sections separately.
@@ -57,7 +80,7 @@ for (const { piece, start, end } of parts) {
       if (paint) assert(normal.getY(i) > .99 && p.y > 0 && p.y < .005);
     }
     assert(box.min.z >= 10.14999 && box.max.z <= 12.85001 && box.max.y < 3, piece);
-    for (const obstacle of [sheet, light, lane]) assert(!box.intersectsBox(obstacle), piece);
+    for (const obstacle of obstacles) assert(!box.intersectsBox(obstacle), piece);
     for (const h of hinges) {
       if (box.min.y > max.y+h.y) continue;
       assert(box.distanceToPoint(p.set(h.x,box.min.y,h.z)) > reach, piece + ' in a door swing');
@@ -85,6 +108,21 @@ route('J6','corridor','D11',[0,0,0,1]);
 route('J3','hall','D11',[1,1,0,0]);
 route(null,null,null,[0,0,0,0]);
 
+const arm = faceAt(20.7,12.72);
+assert(pos.getX(arm)>pos.getX(arm+1) && uv.getX(arm)<uv.getX(arm+1), 'west must read as right');
+const westFaces = [faceAt(21,9.721),arm,faceAt(8.5,12.701),faceAt(21,10.299),faceAt(30,10.222)];
+function westRoute(code,room,door,expected) {
+  show(code ? {code,room,door} : null);
+  assert.deepEqual(westFaces.map(i => uv.getX(i)*2),expected);
+}
+westRoute('J6','storage','D2',[1,1,0,0,0]);
+westRoute('J6','corridor','D10',[0,1,1,0,0]);
+westRoute('J6','armour',null,[0,0,0,0,0]);
+westRoute('J4','corridor','D2',[0,0,0,1,0]);
+westRoute('J6','corridor','D10',[0,1,1,0,0]);
+westRoute('J3','corridor','D3',[0,0,0,0,1]);
+westRoute(null,null,null,[0,0,0,0,0]);
+
 let rays = 0;
 function visible([x,z], target, expected, label) {
   const dx = target[0]-x, dz = target[2]-z;
@@ -99,7 +137,11 @@ for (const at of [[30,16.9],[30,14.53],[30,13.3],[30,12.35]]) {
   for (const x of [29.18,30,30.82]) for (const y of [1.55,1.69,1.83])
     visible(at,[x,y,10.221],signs,'Workshop arrow');
 }
-for (const [x,z,side] of [[30,12.702,-1],[36,10.298,1]]) {
+for (const at of [[21,8.85],[21,9.6],[21.035,10.139],[20.86,10.32],[20.17,10.60]]) {
+  for (const x of [20.08,20.7,21.32]) for (const y of [1.58,1.68,1.78])
+    visible(at,[x,y,12.721],signs,'Armour arrow');
+}
+for (const [x,z,side] of [[30,12.702,-1],[36,10.298,1],[21,10.298,1],[8.5,12.702,-1]]) {
   for (const at of [[x,11.55],[x-1.7,11.55],[x+1.7,11.55]]) {
     for (const u of [-.78,0,.78]) for (const y of [2.31,2.44,2.575])
       visible(at,[x+u,y,z],signs,'lintel');
@@ -112,9 +154,16 @@ for (const at of [[30,12.35],[31,11.76],[32.3,11.4],[33.5,11.76]]) {
   visible(at,[32.3,1.08,10.75],cloth,'striped sheet');
 }
 visible([30.9,12.1],[31,1.25,12.8],rocker,'corridor switch');
+visible([7.3,12.1],[7.2,1.25,12.8],rocker,'Armour side switch');
+for (const at of [[11.2,12.04],[10.45,12.04],[10.45,11.4],[9.53,12.42]])
+  visible(at,pull.getWorldPosition(new Vector3()).toArray(),pull,'cupboard pull');
+for (const at of [[20.17,10.60],[16.7,12.04],[13.95,12.04],[10.45,12.04],[8.85,12.60]]) {
+  for (const x of [6,24]) for (const y of [.85,1.2,1.65,2])
+    visible(at,[x,y,11.5],undefined,'hunter in west lane');
+}
 for (const at of [[30,11.78],[32.3,11.4],[35.9,11.65]]) {
   for (const x of [27,39]) for (const y of [.85,1.2,1.65,2])
     visible(at,[x,y,11.5],undefined,'approaching hunter');
 }
 console.log('Service corridor:',parts.length,'parts,',trim.geometry.index.count/3,'triangles,',rays,
-  'stereo sight rays; both fire doors, trolley, light and route transitions clear');
+  'stereo sight rays; door swings, trolley, cart, cupboard, switches and both turns clear');
