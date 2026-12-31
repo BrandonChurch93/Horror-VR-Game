@@ -7,19 +7,10 @@ import {pathToFileURL} from 'node:url';
 import {XR,asked} from '../../src/xr/numbers.js';
 import {equipment,play} from './crosshand-game.mjs';
 import {order,ends,pair,inputs} from './crosshand-live.mjs';
+import {traces as seals} from './clasp-live.mjs';
 import {hz,per,hash,map} from './listener-walk.mjs';
 
 const eq=assert.deepStrictEqual;
-// Fixed before the hand swap: the full R722 movement and rules logs
-// (clasp-live), not a fresh recording graded against itself.
-const seals={
-  run:['822d70501f451b409cee759bafabad4f73d5730df58f066cbd16f8a6763cd53e',
-       'b8999fd16c244b45cb8da51faa7b0f67339c0ad6502cc59e0bcc224eb4c55d8b'],
-  sneak:['69f8b39e14aeea9eb7f3b16064db0a2c66bb74175c24f74412a99db7f05840f1',
-         '0bc9ec8f99bfd2688f01eedbaacc46dcb355616e79a846748c0a01610229d260'],
-  beam:['487bc022abf1929fae1398adb2127fe8aaf9b5e035ea57a47adacc7749f8036e',
-        'df64cd307d6fa0e02480da1880e1592d05d39f7590541eae5906f031224b4b7a']
-};
 const clocks={run:'5:20 AM',sneak:'5:25 AM',beam:'6:00 AM'};
 const title=t=>t[0].toUpperCase()+t.slice(1);
 const gripPhases=[[3466,'entering',1],[3541,'hidden',1],[17731,'exiting',1],[17776,'free',-1],
@@ -62,15 +53,23 @@ function verify(v,p,proof){
   eq(v.tablet,proof.tablet.map((k,i)=>[k,i%2===0,0]));
   eq(repairParts.map(t=>t.slice(0,3)),[[18722,'J9',0],[18814,'J9',1],[21332,'J2',0],
     [37771,'J7',0],[37876,'J7',1]]);
-  eq([charges.length,new Map(charges).size],[517,517]);
+  const creditedSteps=new Map(charges);
+  eq([charges.length,creditedSteps.size],[515,515]);
+  for(const k of [18870,21570])eq([creditedSteps.has(k),creditedSteps.has(k+1)],[true,false]);
   const credited=charges.filter((a,i)=>!i||charges[i-1][1]!==a[1]);
   eq(credited,[[18723,1],[21332,0],[37771,2]]);
   eq(firstNight.find(t=>t.focus==='H17')?.k,offer);
-  eq(at(offer).prompt,title(hand)+' grip on the edge, pulled open: hide in here (Upright sarcophagus)');
+  // Floor focus can precede reach. Keep directions until the guard
+  // gets close; the hand cue must be present before the squeeze.
+  eq(at(offer).prompt,'');
+  const grip=title(hand)+' grip';
+  eq(at(l['H17-ready']).prompt,grip+': pull to hide (Upright sarcophagus)');
   const held=firstNight.filter(t=>t.cur?.code==='H17'&&t.cur.mode==='in'&&t.cur.held);
   const pull=held.map(t=>[t.k,Math.round(t.cur.d*1000),t.cur.spent]);
   eq(pull,[[-13,0],[-10,50],[-7,100],[-4,150],[-1,199],[0,200],[2,200]].map(
     ([j,mm])=>[open+j,mm,j>=0]));
+  eq(held.map(t=>t.prompt),[20,15,10,5,1].map(n=>grip+' held: pull '+n+' cm')
+    .concat('Getting in','Getting in'));
   for(const t of held)eq([p.rows[t.i][hand].buttons[1],t.cur.need,t.cur.open,t.panel.wide],
     [1,XR.way.pull,true,2*XR.way.aside]);
   eq([drop,at(drop).cur.held,at(entry).phase,at(entry).hidden,at(last).ph],

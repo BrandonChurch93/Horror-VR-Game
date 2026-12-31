@@ -13,7 +13,9 @@ import {play} from './turnkey-play.mjs';
 const eq=assert.deepStrictEqual,round=x=>+x.toFixed(6);
 export const first=958,start=38089;
 const tape='7b344ea7f463a368c0a6ca030af67c06d59b57080c11cc4951e271fc26d074eb';
-const movement='87f2b9d0b50dc93414a634894870fa76cbcbdf6c962d54be9fd16bc31786f2a7';
+// The PA and phone now let go of use on the first step after credit,
+// even when a single controller reading straddles the repair boundary.
+export const movement='ecb3d9e3fb087626d867638e7528c8e6837d104f6e35776235f3e012e40a088f';
 const calls='99678283aaf528b892653e6252f0b1eb5888c02ef8b7b62761fa9bb0e55be0ad';
 const end=map.hides.find(x=>x.code==='H17');
 eq([hz,per,split,dawn,end.ex,end.ey],[60,15,36259,43186,46.8,28.3]);

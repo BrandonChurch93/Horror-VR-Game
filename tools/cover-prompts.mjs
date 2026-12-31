@@ -30,7 +30,9 @@ const confessional = body.hides.find(h => h.code === 'H20');
 const wardrobe = body.hides.find(h => h.code === 'H3');
 const sheets = body.hides.find(h => h.code === 'H4');
 const tent = body.hides.find(h => h.code === 'H12');
+const lid = body.hides.find(h => h.code === 'H17');
 const shrine = body.hides.find(h => h.code === 'H18');
+const antiquities = h => h === lid || h === shrine;
 const rail = body.hides.find(h => h.code === 'H21');
 const van = body.hides.find(h => h.code === 'H2');
 const stall = body.hides.find(h => h.code === 'H23');
@@ -38,7 +40,7 @@ const booth = body.hides.find(h => h.code === 'H5');
 const locker = body.hides.find(h => h.code === 'H6');
 const officeLocker = body.hides.find(h => h.code === 'H22');
 const caseAlarm = 'Repair: Open case in Antiquities';
-const shrineClock = '5:59 AM · Survive until 6 AM';
+const dawnClock = '5:59 AM · Survive until 6 AM';
 const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wish: false });
 const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
 const wired = sim.openNight(structuredClone(rules), null, 7, { tell: true, wish: false });
@@ -513,6 +515,7 @@ function turnAtExit(W, edge) {
   assert.equal(body.state.prompt, 'Tent laced shut. Try the sentry box past the knight');
   assert.equal(night.hideOpen[shrine.i], 1);
   assert.equal(wired.hideOpen[shrine.i], 0);
+  assert.equal(wired.hideOpen[lid.i], 1);
   assert(body.put(shrine.ex, shrine.ez, shrine.x, shrine.z));
   body.step(blank, wired);
   assert.equal(body.state.prompt, 'Shrine wired shut. Try the upright sarcophagus');
@@ -781,9 +784,9 @@ function queuedGrip(W, h, inside, warning = '') {
   const b = body.state;
   const coverGoal = h === wardrobe ? 'Repair: Motion sensor in Armour hall'
     : h === officeLocker ? caseAlarm
-    : h === shrine ? shrineClock
+    : antiquities(h) ? dawnClock
     : h === sheets ? 'Repair: Cameras in Security office' : 'Repair: Burst pipe in Storage';
-  const draw = h === sheets || h === shrine ? figuresNight : night;
+  const draw = h === lid ? wired : h === sheets || h === shrine ? figuresNight : night;
   assert(draw.hideOpen[h.i], h.code + ' must be available on the test night');
   const n = { ...draw, P: { ...draw.P, hidden: inside ? h.i : -1 }, coverGoal, coverWait: warning };
   if (!inside) assert(body.put(h.ex, h.ez, h.x, h.z));
@@ -797,7 +800,7 @@ function queuedGrip(W, h, inside, warning = '') {
   };
   const idle = move(0, false);
   move(0, true, true);
-  if (inside && (h === officeLocker || h === shrine) && !warning) {
+  if (inside && (h === officeLocker || antiquities(h)) && !warning) {
     // A patrol can approach and leave while the guard holds the bar
     // still. Keep the dawn clock, but suppress an outstanding repair.
     const music = { what: 'music', near: [] };
@@ -807,13 +810,13 @@ function queuedGrip(W, h, inside, warning = '') {
     assert.equal(move(.08, true), held);
     music.near.push({ who: 'statue' });
     n.coverWait = coverWait(mix);
-    const danger = h === shrine ? wait + ' · 5:59 / 6 AM' : wait;
+    const danger = antiquities(h) ? wait + ' · 5:59 / 6 AM' : wait;
     assert.equal(move(.08, true), danger + DISPATCH_BREAK + W.grab + ' held: 7 cm left');
     music.near.pop();
     n.coverWait = coverWait(mix);
     assert.equal(move(.08, true), held);
   }
-  const watched = warning === wait && h === shrine ? wait + ' · 5:59 / 6 AM' : warning;
+  const watched = warning === wait && antiquities(h) ? wait + ' · 5:59 / 6 AM' : warning;
   const heading = inside ? (watched || coverGoal) + DISPATCH_BREAK : '';
   const hand = XR.hands.light === 'right' ? 'left' : 'right';
   const distance = h === sheets ? (warning ? '1 cm to go' : 'slide ' + hand + ' 1 cm')
@@ -844,7 +847,7 @@ function pushOut(W, spot, full) {
   const label = (heading, tablet = false) => coverPrompt(W, edge, spot, true, full, heading, tablet);
   const alarm = spot === locker || spot === wardrobe ? 'Repair: Motion sensor in Armour hall'
     : spot === officeLocker ? caseAlarm
-    : spot === shrine ? shrineClock
+    : antiquities(spot) ? dawnClock
     : spot === confessional ? 'Repair: Burst pipe in Storage' : 'Repair: Tap in Restrooms';
   const alert = wait + ' · 5:59 / 6 AM';
   const spotted = coverWait([], true);
@@ -910,6 +913,11 @@ function pullIn(W, spot, full) {
   move(0, false);
   assert.equal(move(0, true, true), false);
   assert.equal(label(), held + '20 cm');
+  // Backing away on the beam route shifts the midpoint by under 0.5 mm.
+  assert.equal(move(.0994, true), false);
+  assert.equal(label(), held + '11 cm');
+  assert.equal(move(.09955, true), false);
+  assert.equal(label(), held + '10 cm');
   assert.equal(move(.1, true), false);
   assert.equal(label(), held + '10 cm');
   move(.1, false);
@@ -921,6 +929,8 @@ function pullIn(W, spot, full) {
   move(.1, false);
   move(.1, true, true);
   move(.199, true);
+  assert.equal(label(), held + '1 cm');
+  assert.equal(move(.1996, true), false);
   assert.equal(label(), held + '1 cm');
   assert.equal(move(need, true), true);
   assert(!label().includes('held'));
@@ -976,6 +986,7 @@ function fittedSlide(h, W, hand, inside, full) {
 underCover(WORDS.keys, null, tree, 'E');
 underCover(WORDS.keys, null, wardrobe, 'E');
 underCover(WORDS.keys, null, officeLocker, 'E');
+underCover(WORDS.keys, null, lid, 'E');
 underCover(WORDS.keys, null, shrine, 'E');
 underCover(WORDS.keys, null, sheets, 'E');
 underCover(WORDS.keys, null, booth, 'E');
@@ -986,6 +997,8 @@ assert.equal(coverPrompt(WORDS.keys, null, sentry, false, false), 'E: hide in he
 assert.equal(coverPrompt(WORDS.keys, null, sentry, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, tent, false, false), 'E: hide in here (Campaign tent)');
 assert.equal(coverPrompt(WORDS.keys, null, tent, true, false), 'E: get out');
+assert.equal(coverPrompt(WORDS.keys, null, lid, false, false), 'E: hide in here (Upright sarcophagus)');
+assert.equal(coverPrompt(WORDS.keys, null, lid, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, shrine, false, false), 'E: hide in here (Gilded shrine in the tomb)');
 assert.equal(coverPrompt(WORDS.keys, null, shrine, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, confessional, false, false, '', false, true), 'E: hide in here (Confessional)');
@@ -1011,13 +1024,13 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
-  for (const h of [confessional, wardrobe, sheets, officeLocker, shrine]) for (const inside of [false, true]) queuedGrip(W, h, inside);
+  for (const h of [confessional, wardrobe, sheets, officeLocker, lid, shrine]) for (const inside of [false, true]) queuedGrip(W, h, inside);
   // A patrol takes priority over a repair, even after release.
-  for (const h of [wardrobe, sheets, officeLocker, shrine]) queuedGrip(W, h, true, wait);
+  for (const h of [wardrobe, sheets, officeLocker, lid, shrine]) queuedGrip(W, h, true, wait);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);
-  for (const spot of [locker, sentry, stall, confessional, wardrobe, officeLocker, shrine]) {
+  for (const spot of [locker, sentry, stall, confessional, wardrobe, officeLocker, lid, shrine]) {
     underCover(W, edge, spot, hand + ' grip + push');
     for (const full of [false, true]) {
       pullIn(W, spot, full);
@@ -1038,6 +1051,8 @@ for (const light of ['left', 'right']) {
   assert.equal(coverPrompt(W, edge, tree, true, false), W.grab + ': slide ' + hand + ' to get out');
   assert.equal(coverPrompt(W, edge, keeper, false, false), W.grab + ': pull to hide (Inside the wolf diorama)');
   assert.equal(coverPrompt(W, edge, keeper, true, false), W.grab + ': push to get out');
+  assert.equal(coverPrompt(W, edge, lid, false, false), W.grab + ': pull to hide (Upright sarcophagus)');
+  assert.equal(coverPrompt(W, edge, lid, true, false), W.grab + ': push to get out');
   assert.equal(coverPrompt(W, edge, shrine, false, false), W.grab + ': pull to hide (Gilded shrine in the tomb)');
   assert.equal(coverPrompt(W, edge, shrine, true, false), W.grab + ': push to get out');
   assert.equal(coverPrompt(W, edge, tent, false, false), W.grab + ': slide ' + hand + ' to hide (Campaign tent)');

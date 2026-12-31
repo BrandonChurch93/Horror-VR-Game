@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {Quaternion,Vector3} from 'three';
-import {first,start} from './turnkey-after.mjs';
+import {first,start,movement as body} from './turnkey-after.mjs';
 import {schedule} from './turnkey-live.mjs';
 import {play} from './turnkey-play.mjs';
 import {gripOffset} from './tree-xr-route.mjs';
@@ -13,7 +13,7 @@ import {engine} from './dock-throw-replay.mjs';
 const eq=assert.deepStrictEqual,f=x=>Math.fround(x)||0;
 export const order=['run','sneak','beam'];
 export const before='7b344ea7f463a368c0a6ca030af67c06d59b57080c11cc4951e271fc26d074eb';
-export const body='87f2b9d0b50dc93414a634894870fa76cbcbdf6c962d54be9fd16bc31786f2a7';
+export {body};
 export const rules='99678283aaf528b892653e6252f0b1eb5888c02ef8b7b62761fa9bb0e55be0ad';
 const q=a=>new Quaternion(...a).normalize();
 const palm=(h,side)=>new Vector3(...gripOffset(side)).applyQuaternion(q(h.rot)).add(new Vector3(...h.pos));
@@ -81,6 +81,9 @@ export function route(mode,{aim=[49.55,23.85],delay=0,grasp=24,release=3}={}){
 
 export function inspect(v){
   const {steps,beats,frames,summary:s,plan:p}=v;
+  // steps[0] is step 1. A held grip must not claim another step
+  // after completing the PA or phone, even inside the same packet.
+  for(const k of [18870,21570])eq([steps[k-1][9],steps[k][9]],[true,false],'repair release at '+k);
   eq([hash(steps.slice(0,start)),hash(beats.filter(b=>b.step<start))],[body,rules]);
   const late=frames.filter(r=>r.k>start),firstOffer=late.find(r=>r.focus==='H17');
   const hand=late.filter(r=>r.cur?.code==='H17'&&r.cur.mode==='in'&&(r.label||r.cur.held))

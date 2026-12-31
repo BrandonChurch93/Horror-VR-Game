@@ -106,10 +106,15 @@ function paintedLid(parent, name) {
   const oval = (color, x,y,z, w,h,d) => p.add(new THREE.SphereGeometry(1, 20, 12).scale(w,h,d), color,x,y,z);
   const stripe = (color, x,y,z, w,h,angle,depth = .012) =>
     p.add(new THREE.BoxGeometry(w,h,depth).rotateZ(angle), color,x,y,z);
-  p.box(blueBlack, 0,.755,0, 1.064,1.285,.058);
-  p.box(wood, 0,.736,.034, .977,1.212,.018);
-  p.box(bronze, 0,1.382,.036, 1.032,.025,.021);
+  // Rebate the lining behind the inside bar. The fingers curl back
+  // toward the lid, especially at the far end of the push.
+  p.box(blueBlack, 0,.755,-.009, 1.064,1.285,.04);
+  p.box(wood, 0,.736,.012, .977,1.212,.008);
+  p.box(bronze, 0,1.382,.016, 1.032,.025,.021);
   for (const s of sides) {
+    // The top pin sits just above the rim. Tie its foot to the lining
+    // under either cheek without carrying a post across the eye slit.
+    p.box(bronze, s*.15,1.396,.006, .058,.106,.019);
     p.box(bronze, s*.505,.754,-.03, .036,1.279,.026);
     p.box(gilt, s*.475,.754,-.039, .008,1.274,.012);
     // Flared, striped lappets and a fine edge on the inside.
@@ -139,8 +144,11 @@ function paintedLid(parent, name) {
     const r = .232 + row*.031;
     for (let i = -11; i <= 11; i++) {
       const a = .103*i;
-      stripe(i%4 === 0 ? bronze : color, r*Math.sin(a), 1.424-r*Math.cos(a), -.064,
-        r*.095,.028,a,.023);
+      // Inlay the centre of the collar flush in the hand well. Leave
+      // the relief and alternating colours on the wings of the mask.
+      const x = r*Math.sin(a), inlay = Math.abs(x) < .14;
+      stripe(i%4 === 0 ? bronze : color, x, 1.424-r*Math.cos(a), inlay ? -.027 : -.064,
+        r*.095,.028,a,inlay ? .007 : .023);
     }
   }
   // Gold death mask, cheekbones and lower lids; the bridge stops
@@ -149,8 +157,8 @@ function paintedLid(parent, name) {
   oval(bronze, 0,1.284,-.127, .076,.017,.021);
   oval(lip, 0,1.279,-.13, .06,.008,.02);
   oval(gilt, 0,1.42,-.13, .038,.088,.036);
-  p.box(blue, 0,1.188,-.111, .068,.153,.062);
-  for (let j = 0; j < 5; j++) p.box(gilt, 0,1.128 + j*.03,-.142, .072,.009,.007);
+  p.box(blue, 0,1.225,-.111, .068,.082,.062);
+  for (let j = 0; j < 5; j++) p.box(gilt, 0,1.19 + j*.017,-.142, .072,.007,.007);
   for (const s of sides) {
     oval(bronze, s*.196,1.428,-.042, .045,.068,.027);
     line(p,blueBlack, [[s*.018,1.493,-.093],[s*.102,1.449,-.124],[s*.177,1.465,-.108],[s*.262,1.51,-.064]],.012);
@@ -160,11 +168,13 @@ function paintedLid(parent, name) {
 
 function grip(parent, name, direction) {
   const p = hardware(parent), socket = hardware(parent);
-  p.barrel(gilt, 0,0,0, .016,.164,true);
+  // Match the live ribbed bar, leaving room for a closed fist between
+  // the pins. The shaft swaps out on approach, the mounts stay put.
+  p.barrel(gilt, 0,0,0, .0175,.239,true);
   for (const s of sides) {
-    p.barrel(glaze, 0,s*.055,0, .018,.013,true);
-    socket.barrel(bronze, 0,s*.088, -direction*.029, .016,.073);
-    socket.barrel(gilt, 0,s*.088, -direction*.056, .027,.018);
+    p.barrel(glaze, 0,s*.104,0, .021,.014,true);
+    socket.barrel(bronze, 0,s*.104, -direction*.029, .014,.073);
+    socket.barrel(gilt, 0,s*.104, -direction*.056, .021,.018);
   }
   const bar = finish(p, name + ' grip'), mount = finish(socket, name + ' pins');
   return (where, live) => {
@@ -231,7 +241,7 @@ export function buildSarcophagus(group, mesh, h) {
     panel.visible = true;
   }
   set(0);
-  return { code: h.code, i: h.i, show, follow, crown: 2,
+  return { code: h.code, i: h.i, show, follow, crown: 2, fittedPush: true,
     block(locked) { seal.visible = locked; if (locked) set(0); },
     state: () => ({ opening, outside: outer, inside: -outer, sealed: seal.visible }) };
 }

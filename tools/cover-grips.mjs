@@ -2,7 +2,7 @@
 // rendered fingers. The hand can miss a bar even with a full squeeze.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Group, Scene, Vector3, Box3 } from 'three';
+import { Group, Scene, Vector3, Box3, Triangle } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildCoverDoor } from '../src/game/cover-doors.js';
 import { gloves } from './lib/pintle-hands.mjs';
@@ -93,7 +93,8 @@ function fitted(h, inside) {
   // An axis-aligned box around a swinging plate includes the empty
   // wedge in front of it. Check in plate space, including the enamel.
   const mounts = [], toPlate = plate.matrixWorld.clone().invert();
-  let localMounts, leafSpace;
+  let localMounts, leafSpace, lid;
+  const fist = new Box3();
   const backing = new Box3();
   const sign = new Box3(new Vector3(-.5, -.5, -.56), new Vector3(.5, .5, .56));
   const v = new Vector3(), u = new Vector3(), gaps = { hand: 1, thumb: 1, index: 1, middle: 1, ring: 1, little: 1 };
@@ -163,7 +164,11 @@ function fitted(h, inside) {
       }
       assert(!backing.isEmpty());
     }
-    for (const part of ['sockets', 'stays']) {
+    if (h.code === 'H17') {
+      lid = grip.parent.getObjectByName(h.name + ' · painted mask').geometry;
+      leafSpace = grip.parent.matrixWorld.clone().invert();
+    }
+    for (const part of lid ? ['pins'] : ['sockets', 'stays']) {
       const m = scene.getObjectByName(fitting + part), p = m.geometry.attributes.position;
       const ends = [new Box3(), new Box3()];
       for (let i = 0; i < p.count; i++)
@@ -176,7 +181,8 @@ function fitted(h, inside) {
     mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
     const test = localMounts ? u.copy(v).applyMatrix4(localMounts) : v;
     assert(!mounts.some(m => m.containsPoint(test)), h.code + ' knuckle inside a mounting');
-    if (leafSpace) assert(!backing.containsPoint(u.copy(v).applyMatrix4(leafSpace)),
+    if (lid) fist.expandByPoint(u.copy(v).applyMatrix4(leafSpace));
+    else if (leafSpace) assert(!backing.containsPoint(u.copy(v).applyMatrix4(leafSpace)),
       h.code + ' glove inside the ' + (inside ? 'push' : 'pull') + ' backing at ' + way.state().cur.d);
     assert(inside || !sign.containsPoint(u.copy(v).applyMatrix4(toPlate)), h.code + ' glove in plate');
     v.sub(bar.position);
@@ -184,6 +190,16 @@ function fitted(h, inside) {
     const gap = Math.hypot(v.x, v.z) - bar.scale.x * .508;
     const part = mesh.skeleton.bones[attributes.skinIndex.getX(i)].name.replace(/\d+$/, '');
     gaps[part] = Math.min(gaps[part], gap);
+  }
+  if (lid) {
+    // A single bound around the whole relief would fill the recess
+    // between the beads. Test the swept fist against the actual faces.
+    const tri = new Triangle(), p = lid.attributes.position, idx = lid.index;
+    assert(!fist.isEmpty() && idx.count);
+    for (let i = 0; i < idx.count; i += 3) {
+      tri.setFromAttributeAndIndices(p, idx.getX(i), idx.getX(i+1), idx.getX(i+2));
+      assert(!fist.intersectsTriangle(tri), 'H17 fist in lid at ' + way.state().cur.d + ': ' + tri.a.toArray());
+    }
   }
   for (const [part, gap] of Object.entries(gaps))
     assert(gap >= 0 && gap < .001, h.code + ' ' + part + ' clearance at grip: ' + gap);
@@ -197,7 +213,7 @@ async function mount(code, surface) {
   game.things.coverDoors = new Map([[h.i, door]]);
   for (const light of ['right', 'left']) {
     exercise(h, door, light, false);
-    if (['H3', 'H4', 'H5', 'H12', 'H16', 'H18', 'H19', 'H20', 'H22'].includes(code)) exercise(h, door, light, true);
+    if (['H3', 'H4', 'H5', 'H12', 'H16', 'H17', 'H18', 'H19', 'H20', 'H22'].includes(code)) exercise(h, door, light, true);
   }
 }
 function exercise(h, door, light, inside) {
@@ -256,9 +272,10 @@ await mount('H6', 'metal');
 await mount('H11', 'wood');
 await mount('H12', 'plaster');
 await mount('H16', 'wood');
+await mount('H17', 'metal');
 await mount('H18', 'metal');
 await mount('H19', 'metal');
 await mount('H20', 'wood');
 await mount('H22', 'metal');
 await mount('H23', 'wood');
-console.log('Wardrobe, Storage sheets, booth, tent and gallery slides, Staff and Security lockers, sentry box, keeper door, gilded shrine, confessional and stall: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
+console.log('Wardrobe, Storage sheets, booth, tent and gallery slides, Staff and Security lockers, sentry box, keeper door, sarcophagus, gilded shrine, confessional and stall: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

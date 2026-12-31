@@ -592,7 +592,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const banded = sheets || booth || tent || alcove || staff || keeper || lockable || shrine || code === 'H11' || code === 'H22' || code === 'H23';
+    const banded = sheets || booth || tent || alcove || staff || keeper || lockable || lid || shrine || code === 'H11' || code === 'H22' || code === 'H23';
     if (banded) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];

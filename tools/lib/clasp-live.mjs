@@ -28,12 +28,13 @@ const sight={
   // Observe the original display instead and check 39106 in the trace.
   beam:[38210,38431,38626,38761,38831,38926,39121,39181,39361,39421,39661,39901,40801]
 };
-const traces={
-  run:['822d70501f451b409cee759bafabad4f73d5730df58f066cbd16f8a6763cd53e',
+// Same decision logs. Only the two post-repair use bits changed.
+export const traces={
+  run:['d858a959f82265c19332f8a52292f5da88d5db69c6e4259323dfab848b781a3b',
        'b8999fd16c244b45cb8da51faa7b0f67339c0ad6502cc59e0bcc224eb4c55d8b'],
-  sneak:['69f8b39e14aeea9eb7f3b16064db0a2c66bb74175c24f74412a99db7f05840f1',
+  sneak:['b07d427d2577b7e3171404f2938972777ab901d08f8f50542d8f5b77e620e67b',
          '0bc9ec8f99bfd2688f01eedbaacc46dcb355616e79a846748c0a01610229d260'],
-  beam:['487bc022abf1929fae1398adb2127fe8aaf9b5e035ea57a47adacc7749f8036e',
+  beam:['ce6f103512c265148d99a3e8873f35a6af94c3e58f3fae9045139b5efbd52267',
         'df64cd307d6fa0e02480da1880e1592d05d39f7590541eae5906f031224b4b7a']
 };
 export function schedule(mode){

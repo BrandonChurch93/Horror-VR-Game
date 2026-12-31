@@ -327,9 +327,10 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
   const wait = inside && waitingInCover(heading);
   const distance = action.slideLeft ?? (inside ? action.pushLeft : action.pullLeft);
   if (distance != null) {
-    // Whole centimetres keep controller jitter off the label. Don't
-    // promise zero while the latch still needs the last few millimetres.
-    const cm = Math.max(1, Math.ceil(distance * 100 - 1e-5)) + ' cm';
+    // Round away sub-millimetre drift before counting whole centimetres.
+    // Only the latch can finish a stroke, never show zero while still held.
+    const mm = Math.round(distance * 1000);
+    const cm = Math.max(1, Math.ceil(mm / 10)) + ' cm';
     const move = action.slide ? 'slide ' + action.slide : inside ? 'push' : 'pull';
     // When the guard should wait, report progress without urging an
     // exit. "8 cm left" could send a right-handed slide the wrong way.
