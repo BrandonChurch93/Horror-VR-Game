@@ -390,28 +390,51 @@ export function makeWords({ scene, hides = [] }) {
     const I = W.inSpot, far = XR.hide.far, R = sh.room, hx = head[0] - sh.place[0], hz = head[2] - sh.place[2];
     // wall k (0 the one with the opening, then round to the left): how far it is from the spot's place, from where to where it
     // reaches along itself (to its own right), and where the middle of the view meets it (null: the head looks away from it)
-    const wall = (k) => {
-      const a = sh.look + k * Math.PI / 2, fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a), d = turnOf(yaw - a);
-      const dist = k === 0 ? far : R, ends = k === 1 ? [-R, far] : k === 3 ? [-far, R] : [-R, R], gone = dist - (hx * fx + hz * fz);
+    const wall = (k, a = sh.look + k * Math.PI / 2, dist = k === 0 ? far : R) => {
+      const fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a), d = turnOf(yaw - a);
+      const ends = k === 1 ? [-R, far] : k === 3 ? [-far, R] : [-R, R], gone = dist - (hx * fx + hz * fz);
       const u = Math.cos(d) > 1e-3 && gone > 0 ? hx * rx + hz * rz - gone * Math.tan(d) : null;
       return { k, a, fx, fz, rx, rz, dist, ends, u, gone };
     };
     const on = (w, more) => w.u !== null && w.u >= w.ends[0] - more && w.u <= w.ends[1] + more;
     let w = board.spot === sh.i && board.wall >= 0 ? wall(board.wall) : null;
-    if (!w || !on(w, I.edge)) w = [0, 1, 2, 3].map(wall).find((q) => on(q, 0)) ?? w ?? wall(((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4);
-    const s = w.dist / n.far, strip = w.k === 0 && sill?.shape;
+    if (!w || !on(w, I.edge)) w = [0, 1, 2, 3].map(k => wall(k)).find((q) => on(q, 0)) ?? w ?? wall(((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4);
+    const strip = w.k === 0 && sill?.shape, rail = asideM && strip?.rail;
+    // The wolf case has real glass instead of a black shell. The exit
+    // bar projects across the middle of a pan. Use the other end of the
+    // rail on a turn past it; never sweep the lettering across a hand.
+    let railEnd = 0;
+    if (rail) {
+      const side = Math.sign(asideM), turn = side * turnOf(yaw - sh.look);
+      // When leaning in, the near and fully pushed ends of the rod move
+      // through different angles. Keep the adjacent text edge at each
+      // end, switching sides at the middle of the apparent travel.
+      const lean = THREE.MathUtils.clamp(far - w.gone, 0, XR.hide.leanFrom);
+      const rod = XR.way.inside, radius = XR.way.bar.thick * .62;
+      const change = (x, d) => Math.atan2(x, d - lean) - Math.atan2(x, d);
+      const near = change(rod.aside + radius, rod.far - radius);
+      const deep = change(rod.aside - radius, rod.far + rod.push + radius);
+      const swap = board.wing && board.spot === sh.i ? rail.back : rail.turn;
+      board.wing = turn >= THREE.MathUtils.degToRad(swap) + (near + deep) / 2;
+      const angle = board.wing ? side * (THREE.MathUtils.degToRad(rail.wing) + near) : 0;
+      w = wall(0, sh.look + angle, rail.far + lean * Math.cos(angle));
+      const half = rail.far * strip.height * strip.aspect / 2;
+      railEnd = board.wing ? lean * Math.sin(angle) + side * half : asideM - side * (half + rail.far * deep);
+    } else board.wing = false;
+    const s = w.dist / n.far;
     let wide = n.width * s, high = n.height * s;
     let lip = sh.under + sh.soft.under + (strip ? strip.gap : I.gap);
     const T = asideTurn, t = w.k === 0 && asideM && T ? Math.min(1, Math.max(0, (T[1] - Math.abs(turnOf(yaw - w.a)) * 180 / Math.PI) / (T[1] - T[0]))) : 0;
-    const front = t * t * (3 - 2 * t);
+    const front = rail ? 1 : t * t * (3 - 2 * t);
     // Test the same centre we draw, including the offset away from the
     // working hand and the extra drop on a diagonal look out of cover.
     const centre = (r, h) => {
       const c0 = Math.min(w.ends[1] - r, Math.max(w.ends[0] + r, w.u ?? 0));
       // At the scaffold, keep the end nearest the grip in place as the
       // opposite end is fitted to the lens. Mirror for the other hand.
-      const target = strip?.holdEnd ? asideM + Math.sign(asideM) * (r - w.dist * strip.height * strip.aspect / 2) : asideM;
-      const c = c0 + front * ((asideM > 0 ? Math.max(c0, target) : Math.min(c0, target)) - c0);
+      const target = rail ? railEnd + Math.sign(asideM) * (board.wing ? -r : r)
+        : strip?.holdEnd ? asideM + Math.sign(asideM) * (r - w.dist * strip.height * strip.aspect / 2) : asideM;
+      const c = board.wing ? target : c0 + front * ((asideM > 0 ? Math.max(c0, target) : Math.min(c0, target)) - c0);
       let v = w.k === 0 ? -(lip + h / 2) : n.up * s;
       if (peekSlope && w.k !== 2) v -= (1 - front) * Math.max(0, peekSlope * Math.hypot(w.dist, c) + v);
       return { c, v };
@@ -430,6 +453,17 @@ export function makeWords({ scene, hides = [] }) {
           point(c - r, v - h/2), point(c + r, v - h/2)], strip.inside);
       };
       high = range * strip.height;
+      const fitHeight = () => {
+        let lo = range * strip.least, hi = high;
+        if (fits(lo)) for (let i = 0; i < 8; i++) {
+          const mid = (lo + hi) / 2;
+          if (fits(mid)) lo = mid; else hi = mid;
+        }
+        return lo;
+      };
+      // On the keeper rail, fit the lettering before lowering it. A
+      // glance past the spring rod shouldn't jump to the smallest type.
+      if (rail && sill.eyes && !fits(high)) high = fitHeight();
       // The coats have no solid lower panel. Keep the words down by
       // the hem, letting them rise only as far as needed for both eyes.
       // On a sideways glance the far end can still need the width fit.
@@ -449,14 +483,7 @@ export function makeWords({ scene, hides = [] }) {
           lip = lo;
         }
       }
-      if (sill.eyes && !fits(high)) {
-        let lo = range * strip.least, hi = high;
-        if (fits(lo)) for (let i = 0; i < 8; i++) {
-          const mid = (lo + hi) / 2;
-          if (fits(mid)) lo = mid; else hi = mid;
-        }
-        high = lo;
-      }
+      if (!rail && sill.eyes && !fits(high)) high = fitHeight();
       wide = high * strip.aspect;
     }
     const { c, v } = centre(wide / 2, high);

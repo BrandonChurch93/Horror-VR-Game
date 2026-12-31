@@ -551,7 +551,7 @@ export const XR = {
         H12: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H13: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H14: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
-        H16: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
+        H16: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
         H18: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
         H21: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H23: { offset: 0.06, turn: [18, 40] },
@@ -590,7 +590,10 @@ export const XR = {
       H12: { gap: 0.01, aspect: 12, height: 0.069, least: 0.032, inside: 0.965, holdEnd: true },
       H13: { gap: 0.045, aspect: 12, height: 0.069, least: 0.04, inside: 0.965, holdEnd: true },
       H14: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
-      H16: { gap: 0.0025, aspect: 12, height: 0.075, least: 0.044, inside: 0.992 },
+      // The keeper's spring rod stands in front of the glass. Set
+      // the line on the lower rail, to either side of its whole stroke.
+      H16: { gap: 0.01, aspect: 10, height: 0.06, least: 0.0225, inside: 0.95, belowGrip: 0.68,
+        rail: { far: 0.625, turn: 22, back: 20, wing: 54 } },
       H18: { gap: 0.01, aspect: 12, height: 0.069, least: 0.032, inside: 0.965, holdEnd: true },
       // The Listener walks right up to the coats. Put the exit cue
       // under the grip, not across its face when the guard looks down.

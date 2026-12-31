@@ -116,10 +116,12 @@ function doorLeaf(root, oak) {
     metal.box(iron,-.082,y,-.05,.158,.047,.014);
     for (const u of [.048,.129]) metal.barrel(worn,-u,y,-.04,.009,.008);
   }
-  metal.box(iron,-keeperRadius,1.02,-.053,.093,.321,.016);
+  // Recess the backplate into the oak so curled fingers can pass
+  // behind the pull. Keep the shaft and hinge radius fixed.
+  metal.box(iron,-keeperRadius,1.02,-.058,.093,.321,.016);
   for (const dy of [-.1,.1]) {
-    metal.barrel(brass,-keeperRadius,1.02+dy,-.042,.032,.01);
-    metal.barrel(worn,-keeperRadius,1.02+dy,-.019,.012,.044);
+    metal.barrel(brass,-keeperRadius,1.02+dy,-.047,.032,.01);
+    metal.barrel(worn,-keeperRadius,1.02+dy,-.0215,.012,.049);
     pull.barrel(worn,0,dy,0,.021,.017,true);
   }
   pull.barrel(brass,0,0,0,.0175,.231,true);

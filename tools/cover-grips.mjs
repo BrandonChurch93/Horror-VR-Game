@@ -16,7 +16,7 @@ const scene = new Scene(), rig = new Group(), tablet = { group: new Group() };
 scene.add(rig, tablet.group);
 const body = makeBody({ map, nav, rules, sight: world.sight, free: readFileSync('data/free.u8') });
 const game = { body, live: rules, tablet, phase: 'night', session: { night: { jobs: [] } }, things: { group: new Group() } };
-const way = api.makeWay({ game, scene, lookOut: () => 0 });
+const way = api.makeWay({ game, scene, lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
 const hands = api.makeHands({ game, rig, holdsCover: way.holds, barGrip: way.barGrip });
 const b = body.state, turn = [0, .6, 0, .8];
 
@@ -93,6 +93,7 @@ function fitted(h, inside) {
   // An axis-aligned box around a swinging plate includes the empty
   // wedge in front of it. Check in plate space, including the enamel.
   const mounts = [], toPlate = plate.matrixWorld.clone().invert();
+  let localMounts;
   const sign = new Box3(new Vector3(-.5, -.5, -.56), new Vector3(.5, .5, .56));
   const v = new Vector3(), u = new Vector3(), gaps = { hand: 1, thumb: 1, index: 1, middle: 1, ring: 1, little: 1 };
   assert(bar.visible && plate.visible !== inside);
@@ -105,6 +106,37 @@ function fitted(h, inside) {
     for (let i = p.count - 24; i < p.count; i++)
       brace.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(car.matrixWorld));
     mounts.push(brace);
+  } else if (h.code === 'H16' && inside) {
+    const grip = scene.getObjectByName('Wolf diorama · inside grip');
+    assert(!grip.visible && grip.getWorldPosition(v).distanceTo(bar.position) < 1e-5);
+    localMounts = grip.matrixWorld.clone().invert();
+    for (const part of ['push rod', 'inside release pedestal']) {
+      const m = scene.getObjectByName('Wolf diorama · ' + part), p = m.geometry.attributes.position;
+      const box = new Box3();
+      for (let i = 0; i < p.count; i++)
+        box.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).applyMatrix4(localMounts));
+      mounts.push(box);
+    }
+  } else if (h.code === 'H16') {
+    // These fittings swing with the door. Work in the pull's own axes,
+    // never in the larger world box swept out by the two posts.
+    const grip = scene.getObjectByName('Wolf diorama · outside grip');
+    const metal = scene.getObjectByName('Wolf diorama · hinges and paw medallion');
+    assert(!grip.visible && grip.parent === metal.parent);
+    assert(grip.getWorldPosition(v).distanceTo(bar.position) < 1e-5, 'keeper pull off the hinge arc');
+    localMounts = grip.matrixWorld.clone().invert();
+    const p = metal.geometry.attributes.position;
+    const back = new Box3(), posts = [new Box3(), new Box3()], sockets = [new Box3(), new Box3()];
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).sub(grip.position);
+      if (Math.abs(v.x) > .06) continue; // hinges and paw
+      const end = Number(v.y > 0);
+      if (Math.abs(v.y) > .15) back.expandByPoint(v);
+      else if (Math.abs(v.z + .0215) > .0244 && Math.abs(v.z + .0215) < .0246) posts[end].expandByPoint(v);
+      else sockets[end].expandByPoint(v);
+    }
+    mounts.push(back, ...posts, ...sockets);
+    assert(mounts.every(part => !part.isEmpty()));
   } else {
     const grip = scene.getObjectByName(h.name + ' · pull grip');
     assert(!grip.visible, 'two handles drawn');
@@ -120,7 +152,8 @@ function fitted(h, inside) {
   }
   for (let i = 0; i < attributes.position.count; i++) {
     mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
-    assert(!mounts.some(m => m.containsPoint(v)), h.code + ' knuckle inside a mounting');
+    const test = localMounts ? u.copy(v).applyMatrix4(localMounts) : v;
+    assert(!mounts.some(m => m.containsPoint(test)), h.code + ' knuckle inside a mounting');
     assert(inside || !sign.containsPoint(u.copy(v).applyMatrix4(toPlate)), h.code + ' glove in plate');
     v.sub(bar.position);
     assert(Math.abs(v.y) < .08, 'glove at end socket');
@@ -140,7 +173,7 @@ async function mount(code, surface) {
   game.things.coverDoors = new Map([[h.i, door]]);
   for (const light of ['right', 'left']) {
     exercise(h, door, light, false);
-    if (code === 'H5') exercise(h, door, light, true);
+    if (code === 'H5' || code === 'H16') exercise(h, door, light, true);
   }
 }
 function exercise(h, door, light, inside) {
@@ -195,5 +228,6 @@ function exercise(h, door, light, inside) {
 await mount('H5', 'metal');
 await mount('H6', 'metal');
 await mount('H11', 'wood');
+await mount('H16', 'wood');
 await mount('H23', 'wood');
-console.log('Booth slides, Staff locker, sentry box and stall pulls: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
+console.log('Booth slides, Staff locker, sentry box, keeper door and stall pulls: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

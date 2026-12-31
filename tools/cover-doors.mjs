@@ -550,7 +550,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const banded = booth || staff || code === 'H11' || code === 'H23';
+    const banded = booth || staff || keeper || code === 'H11' || code === 'H23';
     if (banded) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];
@@ -563,6 +563,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       move(e.rest, true); // Already closed before reaching the handle.
       draw();
       assert(!way.holds() && way.state().near);
+      if (keeper) assert.equal(way.edgeHint(h, inside), 'retry');
       const amber = color.array.slice();
       assert.notDeepEqual(amber, idle);
       assert.deepEqual(pushBands(), [0, 0]);
@@ -570,10 +571,13 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       move(e.rest, true, true);
       draw();
       assert.deepEqual(pushBands(), [2, 0]);
+      const remaining = () => way.edgeHint(h, inside)[inside ? 'pushLeft' : 'pullLeft'];
+      if (keeper) assert.equal(remaining(), inside ? .15 : .20);
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       draw();
       assert.deepEqual(pushBands(), [5, 0]);
+      if (keeper) assert(Math.abs(remaining() - e.need / 2) < 1e-6);
       const version = color.version;
       draw();
       assert.equal(color.version, version, 'holding still must not advance or repaint the ribs');

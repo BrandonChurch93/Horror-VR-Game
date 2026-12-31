@@ -795,11 +795,16 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
   const whole = (points, lim) => points.every(p => eyes.every(e => inside(new THREE.Vector3(...p).project(e), lim)));
   const shape = XR.words.sill[code], sill = shape ? { shape, eyes: { whole } } : null;
   const slide = code === 'H12' || code === 'H13' || code === 'H21';
+  const keeper = code === 'H16';
+  const sin = Math.sin(shell.look), cos = Math.cos(shell.look);
+  const atSpot = (side, under, far) => [head[0] + side*cos - far*sin, head[1] - under, head[2] - side*sin - far*cos];
+  const bounds = (points, eye) => new THREE.Box2().setFromPoints(points.map(p => new THREE.Vector3(...p).project(eye)));
   const poses = code === 'H12' ? [[0,0], [-23,8], [11,5], [0,3], [0,7], [30,3], [42,-9], [-15,-22], [0,-40], [0,-42]]
     : code === 'H18' ? [[0,0], [-76,4], [-68,6], [-52,6], [-39,5], [-32,5], [0,-32], [0,-42]]
     : code === 'H21' ? [[0,0], [-36,-12], [-22,-9], [14,-13], [24,-14], [31,-21],
       [-5,-29], [6,-30], [18,-30], [29,-30], [1,-22], [20,-36], [0,-39]]
-    : code === 'H16' ? [[0,0], [9,4], [24,5], [39,6], [-18,5], [-41,2], [0,-30], [0,-38]]
+    : keeper ? [[0,0], [9,4], [14,3], [24,5], [32,3], [39,6], [49,4], [-18,5], [-41,2], [0,-30], [0,-38], [23,-34],
+      [0,0,.18], [32,4,.18], [36,5,.18], [37,5,.18], [49,4,.18], [37,-34,.18], [32,-34,.18], [0,-38,.18]]
     : code === 'H14' ? [[0,0], [-37,6], [-21,8], [-14,7], [0,6], [19,4], [36,6], [0,-38]]
     : code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40],
     [21.9,-23.26], [24.2,-15.5], [22.07,.52], [25.13,.7], [32.24,.54], [38.74,.52]]
@@ -811,27 +816,37 @@ for (const code of ['H1', 'H12', 'H13', 'H14', 'H16', 'H18', 'H21']) {
     const prompt = { lines: [{ text: name + ' grip: ' + action + ' to get out', size: .28 }] };
     w.aside(sign * clear.offset, clear.turn, clear.peekSlope);
     const misses = [];
-    for (const [turn, tilt] of poses) {
-      const yaw = shell.look + THREE.MathUtils.degToRad(slide ? sign * turn : turn), pitch = THREE.MathUtils.degToRad(tilt);
+    // Enclose the keeper rod's collars and full straight stroke in
+    // world space. A centre offset misses both parallax and head turns.
+    const stroke = [];
+    if (keeper) {
+      const { inside: rod, bar } = XR.way, r = bar.thick * .62;
+      for (const x of [-r, r]) for (const y of [-bar.long/2, bar.long/2]) for (const z of [-r, rod.push + r])
+        stroke.push(atSpot(-sign * rod.aside + x, rod.under + y, rod.far + z));
+    }
+    for (const [turn, tilt, lean = 0] of poses) {
+      const yaw = shell.look + THREE.MathUtils.degToRad(slide || keeper ? sign * turn : turn), pitch = THREE.MathUtils.degToRad(tilt);
+      const view = atSpot(0, 0, lean);
       for (const [i, eye] of eyes.entries()) {
         eye.rotation.set(pitch, yaw, 0, 'YXZ');
-        eye.position.set(i ? .0315 : -.0315, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...head));
+        eye.position.set(i ? .0315 : -.0315, 0, 0).applyQuaternion(eye.quaternion).add(new THREE.Vector3(...view));
         eye.updateMatrixWorld();
       }
-      w.frame({ head, yaw, pitch, shell, prompt, sill });
+      w.frame({ head: view, yaw, pitch, shell, prompt, sill });
       const corners = [];
       for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
         corners.push(m.localToWorld(new THREE.Vector3(x, y, 0)).toArray());
       const underGap = w.boards.small.wall !== 0 || corners.every(p => p[1] < head[1] - shell.under - shell.soft.under);
       // At 35 cm, the near side of the inside bar projects 18 cm
       // off centre on the 50 cm front plane. Keep the entire line clear.
-      const besideGrip = slide
-        ? Math.abs(turn) > 26 || w.boards.small.along * sign - w.where().prompt.wide / 2 >= -.15
+      const besideGrip = keeper ? eyes.every(e => !bounds(corners, e).intersectsBox(bounds(stroke, e)))
+        : slide ? Math.abs(turn) > 26 || w.boards.small.along * sign - w.where().prompt.wide / 2 >= -.15
         : turn !== 0 || w.boards.small.along * sign >= clear.offset - 1e-6;
       // While watching the low pass, keep the whole line beneath the
       // bottom of the inside bar as projected onto the 50 cm plane.
       const lowPass = code !== 'H21' || tilt > -22 || corners.every(p => p[1] < head[1] - .55);
-      if (!m.visible || !w.boards.small.fits || !whole(corners, 1) || !underGap || !besideGrip || !lowPass) misses.push([turn, tilt]);
+      if (!m.visible || !w.boards.small.fits || !whole(corners, keeper ? shape.inside : 1) || !underGap || !besideGrip || !lowPass)
+        misses.push([turn, tilt, lean]);
     }
     say(!misses.length, name + ' grip: ' + code + ' exit fits both eyes below the opening through the patrol and ' + action, JSON.stringify(misses));
     if (code !== 'H1') continue;
