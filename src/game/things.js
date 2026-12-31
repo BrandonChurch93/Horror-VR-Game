@@ -1027,7 +1027,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     moveParts(s, now, alpha, night.done ? null : repair);
     valve.show(wheel?.body && wheel.out, broken.has('J4') && !night.done, now ?? t);
     climate.show(reset, dial, night.jobs.find(j => j.code === 'J3'));
-    keypad.show(keys, night.jobs.find(j => j.code === 'J6'));
+    const keyJob = night.jobs.find(j => j.code === 'J6');
+    keypad.show(keys, keyJob, b.focus?.keypad, !night.done && night.P.fixing === keyJob?.idx);
     for (const { code, panel, parts } of panels) panel.show(parts, night.jobs.find(j => j.code === code));
     const pa = night.jobs.find(j => j.code === 'J9');
     amp.show(left.by.has('J9'), pa, pa ? s.work(pa, alpha) : 0);

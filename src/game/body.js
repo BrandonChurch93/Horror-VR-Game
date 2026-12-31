@@ -411,6 +411,11 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
       else if (f.kind === 'lure') acc.lures.push(f.i);
     }
     acc.fix = i.use && f?.kind === 'job' && s.pace === 'still' ? f.job : -1;
+    // Keep the current press on this step's focus, not the rules tally:
+    // human() consumes the tally at a tick and a finger can lift between ticks.
+    if (f?.kind === 'job' && f.o.code === 'J6') {
+      f.keypad = { keyboard: !byHand?.('J6'), pressing: acc.fix === f.job };
+    }
     // Lead mail 816 (R413): a source may say with its grab which thing its hand was offered (`want`: the thing's number in
     // makers, from 0). The body, its feet moved, still makes its own choice, the only one there is; `want` can only refuse it:
     // with a `want` that is not that very number nothing is taken at this step (another thing, a thing the body has no choice
