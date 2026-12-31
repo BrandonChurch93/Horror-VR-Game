@@ -564,7 +564,7 @@ export const XR = {
         H13: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
         H14: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
         H16: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
-        H18: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
+        H18: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
         H19: { offset: 0.135, turn: [27, 47], peekSlope: 0.73 },
         H20: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
         H21: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
@@ -613,7 +613,9 @@ export const XR = {
       // The keeper's spring rod stands in front of the glass. Set
       // the line on the lower rail, to either side of its whole stroke.
       H16: pushSill(),
-      H18: { gap: 0.01, aspect: 12, height: 0.069, least: 0.032, inside: 0.965, holdEnd: true },
+      // The Statue crosses the side opening. Keep the clock and warning
+      // above the push distance on the lower panel as the guard turns.
+      H18: { ...pushSill(), twoRows: true },
       H19: slideSill(),
       H20: pushSill(),
       // The Listener walks right up to the coats. Put the exit cue

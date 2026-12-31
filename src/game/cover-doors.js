@@ -214,7 +214,7 @@ function makeLeaf(root, s, side, oak, paint) {
 
 // These doors take the same full-length grip on both faces. The
 // shorter returns on other doors put the upper stay across the palm.
-const fullPush = s => s === wardrobe || s === confessional || s === locker;
+const fullPush = s => s === wardrobe || s === confessional || s === locker || s === gildedShrine;
 
 // Both grips are real objects on the door, including on the flat page.
 // When the headset supplies a live grip we keep the sockets, move the two
@@ -240,7 +240,7 @@ function handle(s, inside, y) {
   const sockets = finish(plate, name + ' sockets', null, true);
   const link = finish(stays, name + ' stays', null, true);
   const bar = finish(grip, name + ' grip', null, true);
-  if (!inside && (s === watch || s === stall || s === confessional || s === wardrobe)) {
+  if (!inside && (s === watch || s === stall || s === confessional || s === wardrobe || s === gildedShrine)) {
     // Pale brass on the outside of the door, visible before the headset
     // replaces the bar with its moving grip. The sockets stay on the leaf.
     place.mark = open => {

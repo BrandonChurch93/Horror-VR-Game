@@ -56,7 +56,7 @@ import ROOMS from '../../data/rooms.json';
 // night's own table, `hideOpen` (the session's night, read only), as the body reads it for the thing in front (body.js).
 
 const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x322f28, BLOCKED = 0xcd4435;
-const brassPull = code => code === 'H3' || code === 'H11' || code === 'H16' || code === 'H20' || code === 'H23';
+const brassPull = code => code === 'H3' || code === 'H11' || code === 'H16' || code === 'H18' || code === 'H20' || code === 'H23';
 // Both steel lockers use the same grip and travel cues as the brass doors.
 const hingedBar = code => code === 'H6' || code === 'H22' || brassPull(code);
 const bandedGrip = code => bandedSlide(code) || hingedBar(code);

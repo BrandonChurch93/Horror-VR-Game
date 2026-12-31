@@ -317,6 +317,8 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
     door.show({ phase:'entering', hidden:h.i },1);
     assert(!way.state().drawn.open && !way.state().drawn.d && door.state().locked && seal.visible);
+    assert.equal(way.barGrip(b, grip), null, 'a sealed shrine must not take the glove');
+    assert.equal(live.material, finish);
     assert.equal(door.state().opening, 0);
     way.hide();
     door.block(false);
@@ -561,7 +563,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     door.show(null);
   }
 
-  if (code === 'H11' || code === 'H23' || lockable) {
+  if (code === 'H11' || code === 'H23' || lockable || shrine) {
     const fittings = ['grip', 'sockets'].map(name => group.getObjectByName(h.name + ' · pull ' + name));
     door.mark(false);
     const shut = fittings.map(m => m.material.emissive.getHex());
@@ -590,7 +592,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const banded = sheets || booth || tent || alcove || staff || keeper || lockable || code === 'H11' || code === 'H22' || code === 'H23';
+    const banded = sheets || booth || tent || alcove || staff || keeper || lockable || shrine || code === 'H11' || code === 'H22' || code === 'H23';
     if (banded) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];

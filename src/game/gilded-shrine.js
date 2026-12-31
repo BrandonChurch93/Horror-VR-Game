@@ -99,7 +99,9 @@ function leaf(root, side) {
     p.box(gold, x(.27), y+.017, -.035, .51, .007, .006);
   }
   for (const u of [.036,.503]) p.box(patina, x(u), .743, -.027, .033, 1.17, .018);
-  p.box(metal, x(.15), 1.296, -.022, .079, .22, .023);
+  // Carry the full upper socket behind the push bar at 1.414 m.
+  // Keep the metal local to the handle, not across the lookout.
+  p.box(metal, x(.15), 1.32, -.022, .079, .268, .023);
   finish(p, side < 0 ? 'west guardian' : 'east guardian');
   return pivot;
 }

@@ -38,6 +38,7 @@ const booth = body.hides.find(h => h.code === 'H5');
 const locker = body.hides.find(h => h.code === 'H6');
 const officeLocker = body.hides.find(h => h.code === 'H22');
 const caseAlarm = 'Repair: Open case in Antiquities';
+const shrineClock = '5:59 AM · Survive until 6 AM';
 const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wish: false });
 const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
 const wired = sim.openNight(structuredClone(rules), null, 7, { tell: true, wish: false });
@@ -780,8 +781,9 @@ function queuedGrip(W, h, inside, warning = '') {
   const b = body.state;
   const coverGoal = h === wardrobe ? 'Repair: Motion sensor in Armour hall'
     : h === officeLocker ? caseAlarm
+    : h === shrine ? shrineClock
     : h === sheets ? 'Repair: Cameras in Security office' : 'Repair: Burst pipe in Storage';
-  const draw = h === sheets ? figuresNight : night;
+  const draw = h === sheets || h === shrine ? figuresNight : night;
   assert(draw.hideOpen[h.i], h.code + ' must be available on the test night');
   const n = { ...draw, P: { ...draw.P, hidden: inside ? h.i : -1 }, coverGoal, coverWait: warning };
   if (!inside) assert(body.put(h.ex, h.ez, h.x, h.z));
@@ -795,21 +797,24 @@ function queuedGrip(W, h, inside, warning = '') {
   };
   const idle = move(0, false);
   move(0, true, true);
-  if (inside && h === officeLocker && !warning) {
+  if (inside && (h === officeLocker || h === shrine) && !warning) {
     // A patrol can approach and leave while the guard holds the bar
-    // still. Change the advice, not the progress or the outstanding job.
+    // still. Keep the dawn clock, but suppress an outstanding repair.
     const music = { what: 'music', near: [] };
-    const mix = [music, { what: 'heartbeat', hiding: true, hunted: false }, { what: 'fault', job: 'J7' }];
-    const held = caseAlarm + DISPATCH_BREAK + W.grab + ' held: push 7 cm';
+    const mix = [music, { what: 'heartbeat', hiding: true, hunted: false }];
+    if (h === officeLocker) mix.push({ what: 'fault', job: 'J7' });
+    const held = coverGoal + DISPATCH_BREAK + W.grab + ' held: push 7 cm';
     assert.equal(move(.08, true), held);
     music.near.push({ who: 'statue' });
     n.coverWait = coverWait(mix);
-    assert.equal(move(.08, true), wait + DISPATCH_BREAK + W.grab + ' held: 7 cm left');
+    const danger = h === shrine ? wait + ' · 5:59 / 6 AM' : wait;
+    assert.equal(move(.08, true), danger + DISPATCH_BREAK + W.grab + ' held: 7 cm left');
     music.near.pop();
     n.coverWait = coverWait(mix);
     assert.equal(move(.08, true), held);
   }
-  const heading = inside ? (warning || coverGoal) + DISPATCH_BREAK : '';
+  const watched = warning === wait && h === shrine ? wait + ' · 5:59 / 6 AM' : warning;
+  const heading = inside ? (watched || coverGoal) + DISPATCH_BREAK : '';
   const hand = XR.hands.light === 'right' ? 'left' : 'right';
   const distance = h === sheets ? (warning ? '1 cm to go' : 'slide ' + hand + ' 1 cm')
     : warning ? '1 cm left' : inside ? 'push 1 cm' : 'pull 1 cm';
@@ -839,6 +844,7 @@ function pushOut(W, spot, full) {
   const label = (heading, tablet = false) => coverPrompt(W, edge, spot, true, full, heading, tablet);
   const alarm = spot === locker || spot === wardrobe ? 'Repair: Motion sensor in Armour hall'
     : spot === officeLocker ? caseAlarm
+    : spot === shrine ? shrineClock
     : spot === confessional ? 'Repair: Burst pipe in Storage' : 'Repair: Tap in Restrooms';
   const alert = wait + ' · 5:59 / 6 AM';
   const spotted = coverWait([], true);
@@ -970,6 +976,7 @@ function fittedSlide(h, W, hand, inside, full) {
 underCover(WORDS.keys, null, tree, 'E');
 underCover(WORDS.keys, null, wardrobe, 'E');
 underCover(WORDS.keys, null, officeLocker, 'E');
+underCover(WORDS.keys, null, shrine, 'E');
 underCover(WORDS.keys, null, sheets, 'E');
 underCover(WORDS.keys, null, booth, 'E');
 underCover(WORDS['keys, drag'], null, van, 'E');
@@ -1004,13 +1011,13 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
-  for (const h of [confessional, wardrobe, sheets, officeLocker]) for (const inside of [false, true]) queuedGrip(W, h, inside);
+  for (const h of [confessional, wardrobe, sheets, officeLocker, shrine]) for (const inside of [false, true]) queuedGrip(W, h, inside);
   // A patrol takes priority over a repair, even after release.
-  for (const h of [wardrobe, sheets, officeLocker]) queuedGrip(W, h, true, wait);
+  for (const h of [wardrobe, sheets, officeLocker, shrine]) queuedGrip(W, h, true, wait);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);
-  for (const spot of [locker, sentry, stall, confessional, wardrobe, officeLocker]) {
+  for (const spot of [locker, sentry, stall, confessional, wardrobe, officeLocker, shrine]) {
     underCover(W, edge, spot, hand + ' grip + push');
     for (const full of [false, true]) {
       pullIn(W, spot, full);
