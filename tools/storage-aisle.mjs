@@ -6,7 +6,7 @@ import { Box3, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { engine } from './lib/dock-throw-replay.mjs';
 import { map, nav, rules, sim, world } from './lib/listener-walk.mjs';
-import { sight, signFixture } from './lib/room-trim.mjs';
+import { sight, signFixture, thingsFixture } from './lib/room-trim.mjs';
 import { makeBody } from '../src/game/body.js';
 import { openSession } from '../src/game/session.js';
 import { ownThings } from '../src/game/own.js';
@@ -19,19 +19,7 @@ const body = makeBody({ nav, map, rules, sight:world.sight, free:new Uint8Array(
 const coverMeshes = { storage:scene.getObjectByName('storage_wood').geometry,
   sheets:scene.getObjectByName('storage_plaster').geometry };
 
-// Exercise atlas placement without requiring a browser for texture pixels.
-const old = globalThis.document, words = [];
-const gradient = () => ({ addColorStop() {} });
-const pen = new Proxy({
-  fillText(text){ words.push(text); },
-  getImageData(x,y,w,h){ return { data:new Uint8ClampedArray(w*h*4) }; },
-  createLinearGradient:gradient, createRadialGradient:gradient,
-}, { get:(target,name) => name in target ? target[name] : () => {} });
-globalThis.document = { createElement:() => ({ getContext:() => pen }) };
-let things;
-try { things = api.buildThings({ body, map, nav, rules, own, finished, coverMeshes }); }
-finally { if (old) globalThis.document = old; else delete globalThis.document; }
-assert.deepEqual(words.filter(w => ['HIDE','CLOSED','NO HIDING'].includes(w)), ['HIDE','CLOSED','NO HIDING']);
+const things = thingsFixture(() => api.buildThings({ body, map, nav, rules, own, finished, coverMeshes }));
 const find = name => things.group.getObjectByName(name);
 const trim = find('Storage aisle'), covers = find('Hiding place signs'), rocker = find('Room light rockers');
 assert.equal(trim.userData.room,'storage');

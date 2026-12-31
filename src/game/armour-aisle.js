@@ -5,6 +5,7 @@ import * as T from 'three';
 import { clearIsland, form } from './pressed-metal.js';
 import { trimMaterial } from './small-room.js';
 import { pinstripes } from './service-turn.js';
+import { buildStandingGuard } from './armour-guard.js';
 
 const sides = [-1,1], tau = 2*Math.PI;
 const black = 0x14191e, slate = 0x324349, jade = 0x36605c, bronze = 0x825032;
@@ -265,6 +266,7 @@ export function buildArmourAisle(group, metal, room, furniture) {
   const trim = form('Armour hall inlay and fittings',material,[5000,0,20000],p => aisle(p,furniture));
   trim.userData.room = room.id;
   group.add(trim);
+  buildStandingGuard(group, metal, material, room, furniture);
   // Only replace the 328 triangles in the original closed block,
   // horse, rider and lance. Keep the rest of the baked metal batch.
   if (f && clearIsland(metal,f,0,328)) {

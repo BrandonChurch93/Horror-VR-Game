@@ -16,6 +16,24 @@ export function signFixture() {
 
 export function labels() { return signFixture().mesh; }
 
+// Exercise the real atlas placement code; node doesn't need texture pixels.
+export function thingsFixture(build) {
+  const old = globalThis.document, words = [];
+  const gradient = () => ({ addColorStop() {} });
+  const pen = new Proxy({
+    fillText(text){ words.push(text); },
+    getImageData(x,y,w,h){ return { data:new Uint8ClampedArray(w*h*4) }; },
+    createLinearGradient:gradient, createRadialGradient:gradient,
+  }, { get:(target,name) => name in target ? target[name] : () => {} });
+  globalThis.document = { createElement:() => ({ getContext:() => pen }) };
+  try {
+    const things = build();
+    const signs = ['HIDE','CLOSED','NO HIDING'];
+    assert.deepEqual(words.filter(w => signs.includes(w)), signs);
+    return things;
+  } finally { if (old) globalThis.document = old; else delete globalThis.document; }
+}
+
 export function sight(a, b, meshes) {
   const start = new Vector3(...a), delta = new Vector3(...b).sub(start);
   const ray = new Raycaster(start, delta.clone().normalize(), 0, delta.length());

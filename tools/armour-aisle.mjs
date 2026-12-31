@@ -1,33 +1,72 @@
-// Service threshold to J6. Exercise the real baked batch and the
+// Service threshold to J6, then H11. Exercise the real baked batch and the
 // player's walking grid, not just a bounding box around the new art.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { Box3, Group, Vector3 } from 'three';
+import { Box3, Matrix4, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { map, nav, rules, world } from './lib/listener-walk.mjs';
-import { sight } from './lib/room-trim.mjs';
-import { buildArmourAisle } from '../src/game/armour-aisle.js';
+import { engine } from './lib/dock-throw-replay.mjs';
+import { map, nav, rules, sim, world } from './lib/listener-walk.mjs';
+import { sight, thingsFixture } from './lib/room-trim.mjs';
+import { makeBody } from '../src/game/body.js';
+import { openSession } from '../src/game/session.js';
+import { ownThings } from '../src/game/own.js';
 import { clearIsland } from '../src/game/pressed-metal.js';
 
+const { api } = await engine(true);
 const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(read('public/rooms/armour.glb')).buffer,'');
 const metal = scene.getObjectByName('armour_metal').geometry;
-const room = map.rooms.find(o=>o.id==='armour'), group = new Group();
+const room = map.rooms.find(o=>o.id==='armour'), finished = [room.id];
 const horse = map.furn.find(f=>f.id==='horse');
 const original = metal.index;
 assert.equal(original.count,4710*3);
 assert(!clearIsland(metal,horse,0,327));
 assert(!clearIsland(metal,{...horse,x1:8.5},0,328));
 assert.equal(metal.index,original);
-const trim = buildArmourAisle(group,metal,room,map.furn);
-assert.equal(metal.index.count,4382*3);
+const body = makeBody({ nav, map, rules, sight:world.sight, free:new Uint8Array(read('data/free.u8')) });
+const own = ownThings(JSON.parse(read('data/rooms.json')), finished, map, rules.stage.switchAt);
+const coverMeshes = { armour:scene.getObjectByName('armour_wood').geometry, knight:metal,
+  tent:scene.getObjectByName('armour_plaster').geometry };
+const things = thingsFixture(() => api.buildThings({ body, map, nav, rules, own, finished, coverMeshes }));
+const { group } = things;
+const trim = group.getObjectByName('Armour hall inlay and fittings');
+assert.equal(metal.index.count,(4710-328-11*278)*3);
 const mount = group.getObjectByName(horse.name), base = group.getObjectByName('Sun pedestal');
-assert(mount && base);
-for (const m of group.children) {
+const ranks = group.children.filter(m=>m.name.startsWith('Standing guard '));
+const exhibits3D = [trim, mount, base, ...ranks];
+assert.equal(ranks.length,3);
+for (const m of exhibits3D) {
   assert.equal(m.userData.room,room.id);
   m.updateWorldMatrix(true,true);
   for (const a of Object.values(m.geometry.attributes)) assert(a.array.every(Number.isFinite));
 }
 const box = f => new Box3(new Vector3(f.x0,0,f.y0),new Vector3(f.x1,f.h,f.y1));
+const niches = map.furn.filter(f=>f.room===room.id && f.name==='Suit of armour');
+assert.equal(niches.length,11);
+const remaining = new Set(niches);
+const guards = [];
+for (const row of ranks) {
+  assert(row.isInstancedMesh);
+  for (let i=0; i<row.count; i++) {
+    const m = new Matrix4();
+    row.getMatrixAt(i,m);
+    const bounds = row.geometry.boundingBox.clone().applyMatrix4(m);
+    const f = [...remaining].find(f=>box(f).expandByScalar(.016).containsBox(bounds));
+    assert(f,'armour outside case at '+bounds.min.toArray());
+    remaining.delete(f);
+    const axis = new Vector3(0,0,1).transformDirection(m);
+    const expected = f.id.startsWith('w') ? [1,0,0] : [0,0,f.y0<21 ? 1 : -1];
+    assert(axis.distanceTo(new Vector3(...expected))<.001,f.id+' faces into the oak');
+    const at = (x,y,z) => new Vector3(x,y,z).applyMatrix4(m);
+    guards.push({row,at});
+    for (const [x,y,name] of [[.055,1.70,'helm'],[.04,1.612,'eye slit'],[0,1.062,'stone'],[0,.45,'blade']]) {
+      const hit = new Raycaster(at(x,y,.9),axis.clone().negate(),0,.92).intersectObject(row,false)[0];
+      assert.equal(hit?.instanceId,i);
+      const part = row.userData.parts.find(p=>hit.faceIndex*3>=p.first && hit.faceIndex*3<p.first+p.count);
+      assert.equal(part.piece,name,f.id+' '+name+' obscured by '+part.piece);
+    }
+  }
+}
+assert.equal(remaining.size,0);
 const foot = box(horse);
 foot.max.y = room.ceil-.6; // strobe above the sculpture
 assert(foot.containsBox(new Box3().setFromObject(mount,true)));
@@ -72,7 +111,7 @@ const centre = i => vertex(i,from).lerp(vertex(i+1,to),.5).clone();
 assert(centre(stripe.start).distanceTo(new Vector3(8.5,0,13.33))<.01);
 assert(centre(stripe.end-2).distanceTo(new Vector3(sensor.x,0,sensor.y))<.01);
 
-const solid = [...group.children];
+const solid = [...exhibits3D];
 scene.traverse(m=>{ if (m.isMesh) solid.push(m); });
 scene.updateMatrixWorld(true);
 let rays = 0;
@@ -84,6 +123,10 @@ function check([x,z], target, expected, label, height=1.62) {
     assert(hit===expected,label+' from '+[x,z]+' to '+target+' hit '+(hit?.name||'nothing'));
     rays++;
   }
+}
+for (const {row,at} of guards) {
+  const {x,z} = at(0,0,1);
+  for (const y of [.45,1.062,1.70]) check([x,z],at(.01,y,.08).toArray(),row,'suit in niche');
 }
 for (const view of [[8.66,13.06],[8.18,14.21],[7.41,16.06],[6.69,17.05],[5.63,18.37]]) {
   check(view,[8.5,.93,21.5],base,'pedestal');
@@ -110,9 +153,70 @@ for (const [a,b] of [[[8.5,13.33],[7.41,16.06]],[[7.41,16.06],[6.34,17.66]],
 const props = JSON.parse(read('data/props.json'));
 for (const name of ['1','5','9','enter']) {
   const {x,y,z} = props['reset_key_'+name].place.find(p=>p.code==='J6');
-  for (const a of [[2.32,20.46],[1.84,21.62],[1.18,22.95],[sensor.x,sensor.y]])
+  for (const a of [[2.32,20.46],[1.84,21.62],[1.18,22.95],[sensor.x,sensor.y],[.769,23.24]])
     check(a,[x+.034,y,z],undefined,'key '+name);
+}
+// Stick turn, right sidestep, sprint, slow down past the last niche,
+// then step left and walk to the grip. Sample the player's actual grid.
+const route = [[.769,23.24],[1.369,23.24],[1.369,17.24],[1.369,15.44],[1.069,15.44],[1.069,14.873]];
+let run = 0, gap = Infinity;
+for (let i=1; i<route.length; i++) {
+  from.set(route[i-1][0],0,route[i-1][1]);
+  to.set(route[i][0],0,route[i][1]);
+  const n = Math.ceil(from.distanceTo(to)/.025);
+  for (let j=0; j<=n; j++) {
+    p.lerpVectors(from,to,j/n);
+    for (const dx of [-radius,radius]) for (const dz of [-radius,radius])
+      assert.equal(grid[at(p.x+dx,p.z+dz)],1,'blocked on approach at '+p.toArray());
+    for (const f of exhibits) gap = Math.min(gap,f.distanceToPoint(p));
+    run++;
+  }
+}
+assert(gap>.35);
+const sentry = body.hides.find(h=>h.code==='H11');
+const signs = group.getObjectByName('Hiding place signs'), plate = signs.geometry;
+const lamps = group.getObjectByName('Sentry box · lamps');
+const omitted = () => new Set(plate.index.array.slice(sentry.i*6,sentry.i*6+6)).size===1;
+solid.push(signs,things.boxes.all);
+group.getObjectByName(sentry.name).traverse(m=>{ if(m.isMesh) solid.push(m); });
+for (const [seed,open] of [[1912,true],[1180,false],[1912,true]]) {
+  const s = openSession({nav,map,rules,sim,body,seed,source:{}});
+  assert.equal(s.night.hideOpen[sentry.i],Number(open));
+  things.show(s,0);
+  group.updateMatrixWorld(true);
+  assert(!omitted());
+  assert.equal(Math.round(3*plate.attributes.uv.getX(4*sentry.i)),open?0:1);
+  assert.equal(lamps.material.emissive.g>.1,open);
+  // Aim at the bottom corners of the actual lettering and symbols.
+  // A ray just to the centre can pass while the oak clips the H.
+  const sign = new Vector3().fromBufferAttribute(plate.attributes.position,4*sentry.i)
+    .lerp(new Vector3().fromBufferAttribute(plate.attributes.position,4*sentry.i+2),.5);
+  assert(Math.abs(sign.x-sentry.x)<.001 && Math.abs(sign.z-14.622)<.001);
+  const approach = Array.from({length:27},(_,i)=>[1.369,23.24-i*.3]);
+  for (const a of [...approach,route[4]]) {
+    for (const dx of [-.28,0,.28]) for (const height of [1.5,1.62])
+      check(a,[sign.x+dx,sign.y-.085,sign.z-.002],signs,open?'HIDE':'CLOSED',height);
+    for (const dx of [-.414,.414])
+      check(a,[sign.x+dx,sign.y-.06,sign.z-.002],signs,'arrow or cross');
+  }
+  for (const side of [-1,1]) for (const a of [route[3],route[4]])
+    check(a,[sentry.x+side*.468,1.54,14.56],lamps,'sentry lamp');
+  if (!open) continue;
+  for (const z of [16.2,18.6,21,23.24]) for (const height of [.78,1.4,1.72]) {
+    check(route[4],[1.369,height,z],undefined,'hunter behind');
+    check([1.369,z],[1.069,height,15.44],undefined,'hunter ahead');
+  }
+  Object.assign(body.state,{phase:'hidden',hidden:sentry.i});
+  things.show(s,0);
+  group.updateMatrixWorld(true);
+  assert(omitted() && lamps.material.emissive.g<.01);
+  for (const z of [16.2,18.6,21,23.24]) for (const height of [1.4,1.72])
+    check([sentry.x,sentry.z],[1.369,height,z],undefined,'sentry slit');
+  Object.assign(body.state,{phase:'free',hidden:-1});
+  things.show(s,0);
+  assert(!omitted() && lamps.material.emissive.g>.1);
 }
 console.log('Armour hall:',samples,'walking samples, minimum gap',clearance.toFixed(3),'m,',rays,
   'stereo sight rays; cover, mount, Camera 3, hunters and reset clear.',
-  group.children.map(m=>[m.name,m.geometry.index.count/3]));
+  run,'samples to H11, minimum gap',gap.toFixed(3),'m.',
+  exhibits3D.map(m=>[m.name,m.geometry.index.count/3,m.count??1]));

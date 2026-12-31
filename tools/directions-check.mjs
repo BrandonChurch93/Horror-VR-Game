@@ -39,6 +39,24 @@ function clearOfNoise(x, z) {
 const night = { jobs: [], t: 28 };
 const body = { jobs, phase: 'free', x: 23, z: 37.4, yaw: Math.PI / 2 };
 const session = { night, body, cfg: { jobs: { count: 3 } }, roomName: j => map.rooms.find(r => r.id === j.room).name };
+// At the Service door, an oblique walk clears the jamb partway through
+// the last cell. Input batching must not add a turn back to the right.
+for (const steps of [1, 3, 15]) {
+  const way = makeDirections(nav, sim, floor);
+  const alarm = { jobs: [{ code: 'J6', fixedAt: -1 }] };
+  const p = { ...body, x: 9.02662, z: 12.420944, yaw: 3 * Math.PI / 4 };
+  const start = way(p, alarm);
+  assert.equal(start.door, 'D10');
+  assert.equal(start.turn, 'Ahead');
+  const stride = .25 / Math.SQRT2 / steps;
+  for (let i = 0; i < steps; i++) {
+    p.x -= stride; p.z += stride;
+    way(p, alarm);
+  }
+  assert.equal(way(p, alarm).turn, 'Bear left');
+  p.yaw += Math.PI / 8;
+  assert.equal(way(p, alarm).turn, 'Ahead');
+}
 // In the court, look at a cast while backing toward the hazard. Warn
 // about the stride, not the gaze, and only while it can make a sound.
 for (const m of court) {

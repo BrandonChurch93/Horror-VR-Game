@@ -212,6 +212,7 @@ export function makeDirections(nav, sim, body) {
   };
   // Build the grid at load, not during the guard's first chase.
   const walker = makeWalker(lane, nav);
+  const doorTurnIn = .8;
   let narrow;
   function approach(x, z, job, exit) {
     const tx = exit?.door.x ?? job.x, tz = exit?.door.y ?? job.z;
@@ -222,7 +223,7 @@ export function makeDirections(nav, sim, body) {
     // across the door and then left again to find the pull.
     // The slide at the booth starts off centre. Reach the opening
     // before looking through it, or a diagonal can pass the handle.
-    const turnIn = exit ? .8 : job.code === 'H7' || job.code === 'H5' ? .22 : job.code === 'H23' ? 1.25 : .45;
+    const turnIn = exit ? doorTurnIn : job.code === 'H7' || job.code === 'H5' ? .22 : job.code === 'H23' ? 1.25 : .45;
     const near = Math.hypot(tx - x, tz - z) < turnIn;
     if (lane.walkable(x, z, tx, tz) || (near && body.walkable(x, z, tx, tz))) {
       // Aim through the threshold, not back at its centre as we cross.
@@ -316,8 +317,14 @@ export function makeDirections(nav, sim, body) {
       (hallDetour === alarm || (b.torch && b.statueHold === 'beam'));
     const reroute = !!useHall !== !!hallDetour;
     hallDetour = useHall ? alarm : null;
-    const close = aim && Math.hypot(aim[0] - x, aim[1] - z) < 2 * nav.res;
-    if (changed || reroute || Math.hypot(x - lastX, z - lastZ) >= (close ? nav.res / 4 : nav.res)) {
+    const gap = aim ? Math.hypot(aim[0] - x, aim[1] - z) : Infinity;
+    // A diagonal step can clear the near jamb within one grid cell.
+    // While aiming at the sill, check for the turn through the opening
+    // on that step, not a stride later when the guard has already turned.
+    const atSill = exit && gap < doorTurnIn && aim[0] === exit.door.x && aim[1] === exit.door.y;
+    const moved = atSill ? x !== lastX || z !== lastZ
+      : Math.hypot(x - lastX, z - lastZ) >= (gap < 2 * nav.res ? nav.res / 4 : nav.res);
+    if (changed || reroute || moved) {
       aim = useHall ? pastPier(x, z) : job && (exit || job.room === here.id) ? approach(x, z, job, exit) : null;
       lastNode = from; lastJob = job; lastX = x; lastZ = z;
     }

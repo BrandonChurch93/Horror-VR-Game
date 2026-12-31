@@ -49,7 +49,7 @@ function cutDoor(g, box) {
 }
 
 const watch = {
-  name: 'Sentry box', depth: 0.515, base: 0.018,
+  name: 'Sentry box', depth: 0.515, base: 0.018, crown: 2.55, signWidth: 0.94,
   stile: '#865336', shade: '#372523', paint: '#752832', inset: '#521d27',
   metal: '#9d7142', rim: '#ecc17c', shadow: '#382422', patina: '#59412e',
 };
@@ -81,6 +81,33 @@ function stud(p, color, x, y, z, r, length, upright = false) {
   const g = new THREE.CylinderGeometry(r, r, length, 8);
   if (!upright) g.rotateX(Math.PI / 2);
   p.add(g, color, x, y, z);
+}
+
+// The last niche is two metres tall. Mount the legend on two straps
+// above the gable to clear it on the run. The green lamps sit on the
+// fixed stiles, outside both the door swing and the low corner slit.
+function watchLamps(root) {
+  const brass = hardware(root), glass = hardware(root);
+  for (const side of sides) {
+    const x = side * .468;
+    brass.box(watch.patina, x, 1.54, .615, .121, .854, .044);
+    brass.box(watch.metal, x, 1.54, .64, .088, .791, .017);
+    brass.box(watch.shadow, x, 1.54, .651, .069, .66, .018);
+    glass.add(new THREE.CylinderGeometry(.024, .024, .522, 8), '#7ec59e', x, 1.54, .669);
+    for (const s of sides) {
+      stud(brass, watch.metal, x, 1.54 + s * .278, .669, .039, .048, true);
+      stud(brass, watch.rim, x, 1.54 + s * .26, .669, .041, .011, true);
+      stud(brass, watch.rim, x, 1.54 + s * .362, .65, .016, .019);
+      stud(brass, watch.patina, x, 1.54 + s * .17, .669, .028, .014, true);
+    }
+    brass.box(watch.patina, x, 2.199, .615, .084, .48, .044);
+    brass.box(watch.metal, x, 2.199, .64, .046, .48, .018);
+    for (const y of [2.025, 2.342]) stud(brass, watch.rim, x, y, .65, .015, .017);
+    brass.box(watch.rim, 0, watch.crown + side * .145, .695, .998, .014, .052);
+  }
+  finish(brass, 'Sentry box · lamp cages', null, true);
+  const lamps = finish(glass, 'Sentry box · lamps');
+  return on => lamps.material.emissive.setHex(on ? 0x499b77 : 0x080909);
 }
 
 // Local +Z points out of cover. In the box the low opening wraps around
@@ -115,7 +142,7 @@ function lining(root, s, oak) {
     for (let i = -2; i <= 2; i++) p.box(s.shade, i * 0.19, 1.018, -0.553, 0.018, 2.036, 0.024);
     p.box(s.shade, 0, 2, 0.55, 1.2, 0.1, 0.145);
     p.box(s.stile, 0, 1.953, 0.55, 1.18, 0.02, 0.16);
-    p.box(s.shade, 0, 1.991, 0.668, 0.594, 0.18, 0.104);
+    p.box(s.shade, 0, s.crown, .658, s.signWidth + .046, .294, .124);
   }
   for (const sign of sides) {
     p.box(s.shade, sign * 0.366, 1.035, d - 0.012, 0.031, 1.84, 0.066);
@@ -268,6 +295,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   root.rotation.y = Math.atan2(h.ex - h.x, h.ez - h.z);
   group.add(root);
   if (!isLocker && !lockable) lining(root, s, oak);
+  const light = box && watchLamps(root);
   const paint = s === stall ? buildStallFront(root) : null;
   const bank = shrine ? buildGildedShrine(root) : court ? buildCourtCrate(root, mesh, cut, h, oak)
     : crate ? buildLooseCrate(root, oak) : cabinet ? buildWardrobe(root, oak) : lattice ? buildConfessional(root, oak)
@@ -337,8 +365,9 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
     panel.visible = true;
   }
   set(0);
-  return { code: h.code, i: h.i, show, follow, crown: shrine ? 2.025 : court ? 2.185 : crate ? 2.013 : cabinet ? 2.095 : lattice ? 2.265 : box ? 1.991 : isLocker ? 1.96 : 2.006,
-    mark: pull.mark,
+  return { code: h.code, i: h.i, show, follow, crown: shrine ? 2.025 : court ? 2.185 : crate ? 2.013 : cabinet ? 2.095 : lattice ? 2.265 : box ? s.crown : isLocker ? 1.96 : 2.006,
+    signWidth: s.signWidth,
+    mark: box ? (open, inside) => { pull.mark(open); light(open && !inside); } : pull.mark,
     block: lockable ? locked => { bank.bolt.visible = locked; if (locked) set(0); } : undefined,
     state: () => ({ opening, inside: inner, outside: outer, ...(lockable ? { locked: bank.bolt.visible } : {}) }) };
 }
