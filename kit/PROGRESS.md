@@ -1,4 +1,4 @@
-# Horror VR Game · Status 711 · Dec 31, 2026 MT
+# Horror VR Game · Status 712 · Dec 31, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -14,13 +14,19 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
   The private “Play it” link is in the build chat. The source repository is public.
+- MEASURED: in `63a4899`, either glove can slide the bar at the [sheeted figures in Storage](../FLOWS.md#hide-among-the-sheeted-figures) (H4). Amber means in reach. Blue bands fill as you slide toward your free hand: 20 cm to enter, 15 cm to leave. Release early to cancel. Green confirms the slide, not a safe aisle. The warning or repair stays above the distance, below the gap. Pictures 2380–2383 are attached in the build chat.
+- MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (seed 1180, smooth sticks, right flashlight, muted), the wardrobe was locked. Both attempts fixed the valve at 1:02 AM. Walking too soon brought the Listener to the sheets. It caught the guard during entry at 1:11. X restarted the same night at midnight. Sneaking longer got the guard inside at 1:12 with a clear view of the Listener passing at 1:15–1:16.
+- MEASURED: the tablet showed the camera outage from cover at 2:28 AM. At 2:29 the Security repair stayed visible above 15, 11 and 6 cm left, then “Getting out” through release. Directions to the Workshop returned on foot. The recorder was fixed at 2:59 and the Lobby feed was back at 3:00. The guard hid in the office locker at 3:06, got the Antiquities alert at 4:28, fixed the case by 5:42 and reached 6 AM with all three repairs. Night 2 started in Security at midnight with no jobs (seed 1181).
+- MEASURED: all 90 stereo captures had two lit eyes with different hashes. All 140 captured prompt bounds and 124 transition bounds fit their views (overlapping samples). No GPU test errors. Both hands passed the grip checks across 23 spots. The door, prompt, Storage and aisle checks passed, as did all 199 [VR text checks](../tools/xrboard.mjs).
+- MEASURED: local desktop play reached the Sculpture court at 12:09 AM. The hosted Quest-style frame and its separate tab reached the matching title. The tab reported VR unavailable without a headset. UNKNOWN: physical Quest launch.
+
+### Earlier playable checks
+
 - MEASURED: in `24b0bcf`, either glove can take the [Storage wardrobe handle](../FLOWS.md#escape-from-the-storage-valve). It turns amber in reach, blue during the pull and green at 20 cm. Push the inside bar 15 cm to leave. The padlock sits behind the red grip on a locked night. The warning and distance sit below the grille so you can watch the aisle. Pictures 2376–2379 are in the build chat.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (seed 1, smooth sticks, right flashlight, muted), both attempts fixed the window at 12:49 AM and the valve at 3:07. Checking Camera 8 and sneaking got the guard inside H3 at 3:14. The Listener caught the guard there at 3:15. X restarted the same night at midnight with no jobs. Sprinting from the valve on retry got the guard inside at 3:09. The Listener passed the grille at 3:15 and was back on patrol by 3:20.
 - MEASURED: Camera 3 showed both the motion sensor and “Danger · Stay hidden” at 4:22 AM. At 4:27 the Lamplighter was in warning range. The warning stayed above 15, 8 and 1 cm left, then “Getting out” through release. Directions returned on foot at 4:28. The guard fixed the keypad at 4:38, hid in the sentry box at 4:41 and reached 6 AM. The report kept the two-repair catch and three-repair win. Night 2 started in Security at midnight with no jobs (seed 2).
 - MEASURED: the original GPU test flagged eight mismatches because it expected the repair instead of danger during the push. Checking the saved inputs, prompts and captures against the active hunter warning confirmed the countdown and release. Both hands passed the door, grip, prompt and [VR text checks](../tools/xrboard.mjs) (193 text checks, no failures). All 73 stereo captures decoded with two different, lit eyes and all 250 sampled prompt bounds fit.
 - MEASURED: the desktop package reached the Sculpture court at 12:10 AM. The restricted Quest-style preview and its separate tab reached the matching title. The tab reported VR unavailable without a physical headset. UNKNOWN: launch on an actual Quest.
-
-### Earlier playable checks
 
 - MEASURED: in `343c5c9`, the brass [confessional handle](../FLOWS.md#throw-the-glasses-and-hide-in-the-confessional) shows amber when either glove can reach it, blue as it moves and green at a full 20 cm pull or 15 cm push. Across hand-operated hiding places, releasing at green now leaves “Getting in” or “Getting out” on screen instead of asking for a second grip. Green confirms the movement, not that the hunter missed you. Pictures 2372–2375 are in the build chat.
 - MEASURED: in scripted Quest 3 emulation on a managed Tesla T4 (seed 1, smooth sticks, right flashlight, muted), the guard latched the window at 12:49 AM. Letting go at 199 mm left the guard outside. The Listener caught the guard at 12:58. X restarted the same night at midnight. On retry the left grip counted down through 20, 11 and 1 cm. The full pull got the guard inside H20. The Listener searched outside the brass lattice and returned to patrol at 1:03.
@@ -786,9 +792,9 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: with the wardrobe locked on seed 1180, follow the route from the repaired valve to the [sheeted figures](../FLOWS.md#hide-among-the-sheeted-figures) (H4). Make the grip and sideways slide clear for either hand, both entering and leaving. Keep the gap clear for the Listener and the recorder outage visible from cover.
+Next: after restoring the cameras on seed 1180, take cover in the [Security office locker](../FLOWS.md#hide-in-the-security-office) (H22). Show how far to pull or push with either hand. Keep the vents clear so the player can watch the desk and Lobby doorway, and keep the Antiquities alert readable while pushing out.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
-- After upload the local staging cache for `24b0bcf` retained only the Antiquities lighting pack for the host check. To reuse that exact 47-file package, run `node out/work/night711/staging.mjs expand` from the repository root with room for the remaining packs. The checksums for all 41 packs reconstructed from 134 inputs matched. For a new game revision, use the rebuild command instead. The hosted game does not rely on these local files.
+- After upload the local staging cache for `63a4899` retained only the Antiquities lighting pack for the host check. To reuse that exact 47-file package, run `node out/work/night712/staging.mjs expand` from the repository root with room for the remaining packs. The GPU run verified all 41 packs. For a new game revision, use the rebuild command instead. The hosted game does not rely on these local files.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
 - ElevenLabs: 0 of 0 credits. First playable candidate available privately Dec 30, 2026 MT. Final game and film finish estimate: UNKNOWN.
