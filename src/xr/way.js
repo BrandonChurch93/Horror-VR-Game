@@ -56,7 +56,7 @@ import ROOMS from '../../data/rooms.json';
 // night's own table, `hideOpen` (the session's night, read only), as the body reads it for the thing in front (body.js).
 
 const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x322f28, BLOCKED = 0xcd4435;
-const brassPull = code => code === 'H11' || code === 'H16' || code === 'H20' || code === 'H23';
+const brassPull = code => code === 'H3' || code === 'H11' || code === 'H16' || code === 'H20' || code === 'H23';
 // The Staff locker has a steel pull, but the same grip and travel cues.
 const hingedBar = code => code === 'H6' || brassPull(code);
 const bandedGrip = code => bandedSlide(code) || hingedBar(code);
@@ -247,11 +247,11 @@ export function makeWay({ scene, game, lookOut }) {
   // last frame's mesh or the controller that may have missed it.
   function barGrip(b, hand) {
     const c = cur;
-    if (!c?.held || !c.open || !bandedGrip(c.code) || !game.things?.coverDoors?.has(c.i)) return null;
+    if (!c?.held || !c.open || !bandedGrip(c.code)) return null;
+    const door = game.things?.coverDoors?.get(c.i);
+    if (!door) return null;
     const inside = c.mode === 'out';
-    // Only the keeper rod and confessional have room for a full palm
-    // between the stays on the inside of a hinged door.
-    if (inside && hingedBar(c.code) && c.code !== 'H16' && c.code !== 'H20') return null;
+    if (inside && hingedBar(c.code) && !door.fittedPush) return null;
     if (inside ? b.phase !== 'hidden' || b.hidden !== c.i
       : b.phase !== 'free' || b.focus?.kind !== 'hide' || b.focus.o.i !== c.i) return null;
     const point = at(c);

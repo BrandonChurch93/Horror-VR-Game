@@ -212,6 +212,10 @@ function makeLeaf(root, s, side, oak, paint) {
   return pivot;
 }
 
+// These doors take the same full-length grip on both faces. The
+// shorter returns on other doors put the upper stay across the palm.
+const fullPush = s => s === wardrobe || s === confessional;
+
 // Both grips are real objects on the door, including on the flat page.
 // When the headset supplies a live grip we keep the sockets, move the two
 // stays to the actual hand target, and let way.js draw the one lit bar.
@@ -220,7 +224,7 @@ function handle(s, inside, y) {
   const plate = hardware(root), stays = hardware(root), grip = hardware(root);
   const name = s.name + (inside ? ' · push' : ' · pull');
   const face = inside ? -1 : 1;
-  const ends = inside && s !== confessional ? [-0.091, 0.060] : [-0.094, 0.094];
+  const ends = inside && !fullPush(s) ? [-0.091, 0.060] : [-0.094, 0.094];
   for (const dy of ends) {
     stud(plate, s.shadow, 0, dy, face * 0.032, 0.032, 0.018);
     stud(plate, s.metal, 0, dy, face * 0.044, 0.026, 0.011);
@@ -236,7 +240,7 @@ function handle(s, inside, y) {
   const sockets = finish(plate, name + ' sockets', null, true);
   const link = finish(stays, name + ' stays', null, true);
   const bar = finish(grip, name + ' grip', null, true);
-  if (!inside && (s === watch || s === stall || s === confessional)) {
+  if (!inside && (s === watch || s === stall || s === confessional || s === wardrobe)) {
     // Pale brass on the outside of the door, visible before the headset
     // replaces the bar with its moving grip. The sockets stay on the leaf.
     place.mark = open => {
@@ -367,7 +371,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   }
   set(0);
   return { code: h.code, i: h.i, show, follow, crown: shrine ? 2.025 : court ? 2.185 : crate ? 2.013 : cabinet ? 2.095 : lattice ? 2.265 : box ? s.crown : isLocker ? 1.96 : 2.006,
-    signWidth: s.signWidth,
+    signWidth: s.signWidth, fittedPush: fullPush(s),
     mark: box ? (open, inside) => { pull.mark(open); light(open && !inside); } : pull.mark,
     block: lockable ? locked => { bank.bolt.visible = locked; if (locked) set(0); } : undefined,
     state: () => ({ opening, inside: inner, outside: outer, ...(lockable ? { locked: bank.bolt.visible } : {}) }) };

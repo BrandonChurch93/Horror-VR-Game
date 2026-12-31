@@ -148,13 +148,19 @@ export function buildWardrobe(root, grain) {
   finish(p,'cedar lining',grain);
   finish(t,'corner beads');
   const lock = hardware(root);
-  lock.box(black,0,1.05,.57,.605,.068,.035);
+  // The iron passes behind either red grip, not through its ribs.
+  // Only the central staple stands proud to carry the shackle.
+  lock.box(black,0,1.05,.552,.605,.068,.035);
+  for (const y of [1.022,1.078]) lock.box(brass,0,y,.57,.54,.006,.005);
   for (const s of sides) {
     lock.box(brass,s*.275,1.05,.553,.064,.116,.108);
     lock.barrel(gold,s*.275,1.05,.61,.014,.012);
   }
-  lock.add(new THREE.TorusGeometry(.05,.012,6,16),brass,0,1.036,.612);
+  lock.barrel(gold,0,1.05,.592,.021,.081);
+  lock.barrel(brass,0,1.05,.635,.028,.012);
+  lock.add(new THREE.TorusGeometry(.05,.012,6,24),brass,0,1.036,.612);
   lock.box(gold,0,.965,.616,.139,.106,.069);
+  for (const s of sides) lock.box(brass,0,.965+s*.042,.651,.137,.007,.005);
   lock.barrel(black,0,.975,.653,.015,.01);
   lock.box(black,0,.955,.654,.015,.031,.009);
   const bolt = finish(lock,'padlock');

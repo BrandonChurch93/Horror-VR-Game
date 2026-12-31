@@ -359,7 +359,7 @@ export function installXR(o) {
       const ink = status?.danger ? '#ffce80' : undefined;
       // Narrow sills have room for one line only. Don't grow the board
       // into the opening or raise a second warning in front of a hunter.
-      if (status && sill) lines.push({ text: status.compact + ' · ' + status.exit, size: 0.24, ink });
+      if (status && sill && !sill.shape.twoRows) lines.push({ text: status.compact + ' · ' + status.exit, size: 0.24, ink });
       else if (status) {
         lines.push({ text: status.heading, size: 0.215, bold: true, ink, gap: 0.32 });
         lines.push({ text: status.exit, size: 0.215 });
@@ -680,11 +680,11 @@ export function installXR(o) {
       const atPanel = (faultLine || atRepair || routePanel) && XR.words.panelLine.jobs.includes(aboutNow);
       const repairView = ((ownLine && faultLine || atRepair) && aboutNow === 'J7') || atPanel
         ? G.tablet.group.visible ? dock : promptEyes(cameras) : null;
-      // The tent and curtain rails have space for a second row below the
-      // grip. Wait for the tablet to finish moving before using it.
+      // A fresh alert needs space for a second row. Wait until the
+      // tablet finishes moving before drawing either row on the sill.
       const shape = spot && XR.words.sill?.[spot.code];
       const sill = shape && exitLine && gb.state.phase === 'hidden' && way.atEdge(spot.code) &&
-        !wish.panel.on && !gb.state.tablet && !G.tablet.group.visible && (!w.said || shape.rail?.slide)
+        !wish.panel.on && !gb.state.tablet && !G.tablet.group.visible && (!w.said || shape.rail?.slide || shape.twoRows)
         ? { shape, eyes: promptEyes(cameras) } : null;
       // R726: the free, open H17 instruction only. The moving tablet
       // keeps its own clearance even after the button has been released.

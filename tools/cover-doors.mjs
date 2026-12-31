@@ -416,8 +416,8 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     }
     assert(!blocked(1.05), 'bar fitted on an open night');
     door.block(true);
-    if (west) {
-      const bolt = group.getObjectByName('Confessional · padlocked bar');
+    {
+      const bolt = group.getObjectByName(east ? 'Wardrobe · padlock' : 'Confessional · padlocked bar');
       const b = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
       for (const light of ['left','right']) {
         XR.hands.light = light;
@@ -426,6 +426,16 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
         assert(bolt.visible && !way.state().drawn.open && !way.state().drawn.d);
         assert(live.visible && live.material === finish && live.material.color.getHex() === 0xcd4435);
+        if (east) {
+          // Looking in from the aisle, the iron strap must be behind
+          // the back of the grip even at the two raised trim edges.
+          const gripBox = new Box3().setFromObject(live);
+          for (const y of [1.022, 1.05, 1.078]) {
+            const ray = new Raycaster(new Vector3(h.ex, y, grip[2]), new Vector3(-1, 0, 0));
+            const strap = ray.intersectObject(bolt)[0];
+            assert(strap && strap.point.x < gripBox.min.x, 'wardrobe lock clips the red grip');
+          }
+        }
         assert.equal(way.barGrip(b, grip), null, 'locked pull fitted the glove');
         assert.equal(typeof way.edgeHint(h, false), 'string', 'padlock offered pull progress');
         assert(!door.state().opening && blocked(1.05), 'locked doors moved');
@@ -551,7 +561,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     door.show(null);
   }
 
-  if (code === 'H11' || code === 'H23' || west) {
+  if (code === 'H11' || code === 'H23' || lockable) {
     const fittings = ['grip', 'sockets'].map(name => group.getObjectByName(h.name + ' · pull ' + name));
     door.mark(false);
     const shut = fittings.map(m => m.material.emissive.getHex());
@@ -580,7 +590,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const banded = booth || tent || alcove || staff || keeper || west || code === 'H11' || code === 'H23';
+    const banded = booth || tent || alcove || staff || keeper || lockable || code === 'H11' || code === 'H23';
     if (banded) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];

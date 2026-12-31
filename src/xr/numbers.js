@@ -555,7 +555,7 @@ export const XR = {
         H6: { offset: 0.06, turn: [18, 40], peekSlope: 0.86 },
         // The valve aisle comes into view through the wardrobe grille
         // earlier than a locker vent. Clear the low approach on the turn.
-        H3: { offset: 0.06, turn: [8, 26], peekSlope: 0.88 },
+        H3: { offset: 0.145, turn: [8, 26], peekSlope: 0.88 },
         // The Lamplighter crosses the dock at head height. Leave room
         // to look up at it without losing the line on either side wall.
         H1: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
@@ -593,13 +593,16 @@ export const XR = {
     // When the curtain is gone the turn to the boards still needs the alternative route.
     ends: { J1: true, J2: true, J3: true, J5: true, J6: true, J7: true, J8: true, J9: true, J10: true,
       J11: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true, 'H19 shut': true, H2: true, 'H2 shut': true,
-      H20: true, 'H20 shut': true,
+      H3: true, 'H3 shut': true, H20: true, 'H20 shut': true,
       H12: true, 'H12 shut': true, 'H18 shut': true, H21: true,
       H1: true, 'H1 shut': true, H13: true, 'H13 shut': true, H14: true, 'H14 shut': true },
     // One line below the opening. Gap in metres beyond the soft edge; heights
     // per metre to the wall. Leave the opening clear even in the safety fade.
     sill: {
       H1: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
+      // The wide wardrobe can carry the alarm and the changing push
+      // distance on separate rows below the brass grille.
+      H3: { ...pushSill(), twoRows: true },
       // Looking up the aisle at an angle can clip the far end. Let the
       // line fit the lens without sliding its near end across the grip.
       H12: slideSill(),

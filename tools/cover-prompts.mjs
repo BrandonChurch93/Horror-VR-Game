@@ -27,6 +27,7 @@ const sentry = body.hides.find(h => h.code === 'H11'), curtain = body.hides.find
 const tree = body.hides.find(h => h.code === 'H15');
 const keeper = body.hides.find(h => h.code === 'H16');
 const confessional = body.hides.find(h => h.code === 'H20');
+const wardrobe = body.hides.find(h => h.code === 'H3');
 const tent = body.hides.find(h => h.code === 'H12');
 const shrine = body.hides.find(h => h.code === 'H18');
 const rail = body.hides.find(h => h.code === 'H21');
@@ -768,12 +769,13 @@ function underCover(W, edge, spot, exit) {
 }
 // The grip can go green and open again before the very next rules tick.
 // The action must still appear once, without asking for a second stroke.
-function queuedGrip(W, inside) {
+function queuedGrip(W, h, inside) {
   body.start();
   body.words(W, null, edge);
   way.hide();
-  const h = confessional, b = body.state;
-  const n = { ...night, P: { ...night.P, hidden: inside ? h.i : -1 }, coverGoal: 'Repair: Burst pipe in Storage' };
+  const b = body.state;
+  const coverGoal = h === wardrobe ? 'Repair: Motion sensor in Armour hall' : 'Repair: Burst pipe in Storage';
+  const n = { ...night, P: { ...night.P, hidden: inside ? h.i : -1 }, coverGoal };
   if (!inside) assert(body.put(h.ex, h.ez, h.x, h.z));
   body.step(blank, n);
   const { rest, way: dir, need } = way.edgeOf(h, inside ? 'out' : 'in');
@@ -809,7 +811,7 @@ function pushOut(W, spot, full) {
     way.step(b, { left: { grip: at(d), gripLost } }, { grab, closed, at: at(d) });
   const key = full ? W.use : W.grab;
   const label = (heading, tablet = false) => coverPrompt(W, edge, spot, true, full, heading, tablet);
-  const alarm = spot === locker ? 'Repair: Motion sensor in Armour hall'
+  const alarm = spot === locker || spot === wardrobe ? 'Repair: Motion sensor in Armour hall'
     : spot === confessional ? 'Repair: Burst pipe in Storage' : 'Repair: Tap in Restrooms';
   const alert = wait + ' · 5:59 / 6 AM';
   const spotted = coverWait([], true);
@@ -939,6 +941,7 @@ function fittedSlide(h, W, hand, inside, full) {
   way.hide();
 }
 underCover(WORDS.keys, null, tree, 'E');
+underCover(WORDS.keys, null, wardrobe, 'E');
 underCover(WORDS.keys, null, booth, 'E');
 underCover(WORDS['keys, drag'], null, van, 'E');
 turnAtExit(WORDS.keys, null);
@@ -950,6 +953,8 @@ assert.equal(coverPrompt(WORDS.keys, null, tent, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, shrine, false, false), 'E: hide in here (Gilded shrine in the tomb)');
 assert.equal(coverPrompt(WORDS.keys, null, shrine, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, confessional, false, false, '', false, true), 'E: hide in here (Confessional)');
+assert.equal(coverPrompt(WORDS.keys, null, wardrobe, false, false), 'E: hide in here (Wardrobe)');
+assert.equal(coverPrompt(WORDS['keys, drag'], null, wardrobe, true, false), 'E: get out');
 for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
@@ -966,17 +971,16 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
-  for (const inside of [false, true]) queuedGrip(W, inside);
+  for (const h of [confessional, wardrobe]) for (const inside of [false, true]) queuedGrip(W, h, inside);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);
-  underCover(W, edge, locker, hand + ' grip + push');
-  underCover(W, edge, sentry, hand + ' grip + push');
-  underCover(W, edge, stall, hand + ' grip + push');
-  underCover(W, edge, confessional, hand + ' grip + push');
-  for (const spot of [locker, sentry, stall, confessional]) for (const full of [false, true]) {
-    pullIn(W, spot, full);
-    pushOut(W, spot, full);
+  for (const spot of [locker, sentry, stall, confessional, wardrobe]) {
+    underCover(W, edge, spot, hand + ' grip + push');
+    for (const full of [false, true]) {
+      pullIn(W, spot, full);
+      pushOut(W, spot, full);
+    }
   }
   for (const h of [booth, tent, curtain]) for (const inside of [false, true]) for (const full of [false, true])
     fittedSlide(h, W, hand, inside, full);

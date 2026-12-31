@@ -208,5 +208,5 @@ export function buildKeeperDoor(group, wood, h, oak) {
     panel.visible = true;
   }
   show(null);
-  return { code:h.code, i:h.i, show, follow, crown:2.13, state:() => ({ opening, inside:side }) };
+  return { code:h.code, i:h.i, show, follow, crown:2.13, fittedPush:true, state:() => ({ opening, inside:side }) };
 }

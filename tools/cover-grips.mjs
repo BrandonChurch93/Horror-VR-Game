@@ -146,14 +146,14 @@ function fitted(h, inside) {
     const grip = scene.getObjectByName(fitting + 'grip');
     assert(!grip.visible, 'two handles drawn');
     assert(grip.getWorldPosition(v).distanceTo(bar.position) < 1e-5, 'glove off the hinge arc');
-    if (h.code === 'H20') {
-      // The open lattice has a solid oak pad with a raised brass and
-      // enamel face under each handle. Measure in the swinging leaf,
+    if (h.code === 'H20' || h.code === 'H3') {
+      // Measure the raised wood and metal pad in the swinging leaf,
       // not a world box that cuts across the hand on the full pull.
       const leaf = grip.parent.parent;
       leafSpace = leaf.matrixWorld.clone().invert();
-      for (const part of ['carved oak', 'open lattice']) {
-        const p = leaf.getObjectByName('Confessional · ' + part).geometry.attributes.position;
+      const parts = h.code === 'H3' ? ['panel', 'sunburst and strap hinges'] : ['carved oak', 'open lattice'];
+      for (const part of parts) {
+        const p = leaf.getObjectByName(h.name + ' · ' + part).geometry.attributes.position;
         for (let i = 0; i < p.count; i++) {
           v.fromBufferAttribute(p, i);
           if (Math.abs(v.y - grip.parent.position.y) < .12 && Math.abs(v.x) > .1) backing.expandByPoint(v);
@@ -195,7 +195,7 @@ async function mount(code, surface) {
   game.things.coverDoors = new Map([[h.i, door]]);
   for (const light of ['right', 'left']) {
     exercise(h, door, light, false);
-    if (['H5', 'H12', 'H16', 'H19', 'H20'].includes(code)) exercise(h, door, light, true);
+    if (['H3', 'H5', 'H12', 'H16', 'H19', 'H20'].includes(code)) exercise(h, door, light, true);
   }
 }
 function exercise(h, door, light, inside) {
@@ -247,6 +247,7 @@ function exercise(h, door, light, inside) {
   draw(1, false);
   way.hide();
 }
+await mount('H3', 'wood');
 await mount('H5', 'metal');
 await mount('H6', 'metal');
 await mount('H11', 'wood');
@@ -255,4 +256,4 @@ await mount('H16', 'wood');
 await mount('H19', 'metal');
 await mount('H20', 'wood');
 await mount('H23', 'wood');
-console.log('Booth, tent and gallery slides, Staff locker, sentry box, keeper door, confessional and stall: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
+console.log('Wardrobe, booth, tent and gallery slides, Staff locker, sentry box, keeper door, confessional and stall: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

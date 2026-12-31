@@ -309,7 +309,8 @@ export function makeWords({ scene, hides = [] }) {
   const W = XR.words;
   // Height of the prompt between the hand and the entrance sign.
   // A closed spot has no open grip (at), only a refusal (about).
-  const limits = { H1: 1.66, H6: 1.66, H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66, H18: 1.66, H19: 1.57, H20: 1.66, H21: 1.57 };
+  const limits = { H1: 1.66, H3: 1.66, H6: 1.66, H12: 1.57, H13: 1.57, H14: 1.66, H16: 1.66,
+    H18: 1.66, H19: 1.57, H20: 1.66, H21: 1.57 };
   const plates = new Map();
   for (const h of hides) {
     const limit = limits[h.code];
@@ -740,7 +741,7 @@ export function makeWords({ scene, hides = [] }) {
       state.screen = screen.key; state.screenLines = screen.lines.map((l) => l.text);
     } else { on.mesh.visible = false; on.key = null; state.screen = null; state.screenLines = []; }
     const onSill = shell && sill && !on.mesh.visible && (prompt?.lines.length === 1 ||
-      (sill.shape.rail?.slide && prompt?.lines.length === 2));
+      ((sill.shape.rail?.slide || sill.shape.twoRows) && prompt?.lines.length === 2));
     if (onSill && prompt.lines.length === 2) {
       // Fit the two rows as one rectangle. Keep the width of the exit
       // instruction and grow down from the lip, never into the opening.
