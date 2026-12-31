@@ -37,6 +37,11 @@
 - Inside: look through the metal vents toward the desk and turn right to watch the Lobby entrance. No black screen mask, sign or hinge should cross the middle of the view. Look down for the exit grip and check the first alarm on the tablet. Close it, squeeze again and push out. The next direction should point to the Lobby, not back to the locker.
 - On a pursuit: the Listener can still hear a late entry. Check the approach through the vents and that a catch opens the door, then retry the same night. The door should be shut, the tablet closed and the hands free at midnight.
 
+## Watch the Statue enter Security
+- From clock-in, turn toward the Lobby. Watch the Statue lower its mask below the brass fan before the shoulders reach the posts. Its fingers should trail clear of the floor. It should stand tall again past the doorway. Look for the same movement at the stone Sculpture court door.
+- Aim the flashlight at its chest. The Statue should freeze in its current pose. Let the light go out and watch the first flash of the catch: it should carry on from the last stride, not snap upright. Retry and look back into the court for the upright Statue.
+- Run `node tools/office-statue.mjs` for both crossings and the 5:48 AM Lobby chase with and without the beam. Use `node tools/office-shell.mjs` for the door frames and signs.
+
 ## Catch an alarm after a hand prompt
 - In Security on the default night, mute the sound. Walk up to the middle locker before 12:25 AM. Stay outside with the hide prompt visible until 12:30. The desk should register the climate alarm without taking the prompt away.
 - Step back and face the Sculpture court. Look for “Climate alarm in Workshop” and “Behind you: Lobby”. Turn toward the Lobby and check that the direction follows you. After it fades, visiting the locker again shouldn't repeat the alarm.

@@ -22,12 +22,14 @@ export function buildCreatures(map, rules) {
   const wake = map.creatures.find((c) => c.id === 'statue').wake;
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
   const roof = map.furn.find(f => f.id === 'tomb_roof' && f.roof && f.shape === 'rect');
+  const officeDoors = (map.doors ?? []).filter(d => d.kind === 'door' && d.wall === 'v' &&
+    (d.a === 'office' || d.b === 'office') && map.door_h < tall.statue);
   const stall = map.hides?.find(h => h.obj === 'stalls');
   const aisle = stall && map.doors?.find(d => d.wall === 'v' && d.x > stall.x && (d.a === stall.room || d.b === stall.room));
   // how each one faces before it has taken a step: on its plinth the Statue faces into the court (R95), from the moment it is
   // built or set back, so that a picture taken before the game's first body step has it facing as every later one does
   const faces0 = (i) => (i === 0 ? yawTo(...rules.stage.plinthFaces) : 0);
-  const st = rigs.map((_, i) => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, glance: 0, has: false }));
+  const st = rigs.map((_, i) => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, brace: 0, glance: 0, has: false }));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
   // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
   // adds nothing): in a dark room a pale body then stands out from a darker wall by being pale, not by shining. Not the
@@ -127,6 +129,45 @@ export function buildCreatures(map, rules) {
     r.arms[1].rotation.x = mix(r.arms[1].rotation.x, 0.38 - pitch + 0.19 * sway);
     return fold;
   }
+  // The path from the Lobby runs along a jamb before it turns. Start
+  // turning the shoulders sooner so the leading mask goes between the
+  // posts. The usual turn limit still applies; the footpath is untouched.
+  function throughDoor(d, c, yaw) {
+    const dx = d.x - c.x, dz = d.y - c.z, forward = -Math.sin(yaw);
+    const smooth = THREE.MathUtils.smoothstep;
+    const aim = smooth(dx * forward, 0, .75) * smooth(Math.abs(forward), .45, .85)
+      * (1 - smooth(Math.abs(dx), 1.2, 2.4)) * (1 - smooth(Math.abs(dz), d.w / 2, d.w));
+    const turn = yawTo(Math.sign(forward) * Math.max(.95, Math.abs(dx)), dz) - yaw;
+    return yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) * aim;
+  }
+  function duck(r, s, c, door, sway, eye) {
+    if (!door) return 0;
+    const smooth = THREE.MathUtils.smoothstep;
+    // Watch the space between the feet and the leading shoulders, not
+    // the room ID. Stay low until the back has cleared the architrave.
+    const across = Math.abs(c.x - door.x - .65 * Math.sin(s.yaw));
+    const fold = (1 - smooth(across, .85, 2.25)) *
+      (1 - smooth(Math.abs(c.z - door.y), door.w / 2, door.w));
+    if (!fold) return 0;
+    const mix = (a, b) => a + (b - a) * fold;
+    // Rock back about the ankles as the chest comes forward. If the
+    // guard is right in the opening, take more of the reach out of the
+    // spine. Lift the shoulders by the same amount the hips drop.
+    const far = Array.isArray(eye) && eye.length === 3 && eye.every(Number.isFinite)
+      ? Math.hypot(eye[0] - c.x, eye[2] - c.z) : Infinity;
+    const brace = .25 + .58 * (1 - smooth(far, .35, 1.7));
+    const drop = r.body.position.y * (1 - Math.cos(brace));
+    const pitch = -Math.acos(drop / r.neck.position.y) + .025 * sway;
+    s.brace = fold * brace;
+    for (const leg of r.legs) leg.rotation.x *= 1 - s.brace;
+    r.body.rotation.x = mix(r.body.rotation.x, pitch - brace);
+    r.neck.rotation.x = mix(r.neck.rotation.x, .11 - pitch);
+    // Sweep the long sleeves back past the knees rather than drag
+    // the fingertips through the floor or swing them into the posts.
+    r.arms[0].rotation.x = mix(r.arms[0].rotation.x, -.82 - pitch - .08 * sway);
+    r.arms[1].rotation.x = mix(r.arms[1].rotation.x, -.82 - pitch + .08 * sway);
+    return fold;
+  }
   // The walk towards Paintings shows a profile above the partition. Coming
   // back, double over and glance through the opening without breaking stride.
   // Aim at the door, occupied or not. The feet, senses and patrol never change.
@@ -165,7 +206,7 @@ export function buildCreatures(map, rules) {
   function contactPose() {
     const r = rigs[0], s = st[0];
     if (!s.fold) return null;
-    return { yaw: s.yaw, body: r.body.rotation.clone(), neck: r.neck.rotation.clone(),
+    return { yaw: s.yaw, brace: s.brace, body: r.body.rotation.clone(), neck: r.neck.rotation.clone(),
       arms: r.arms.map(a => a.quaternion.clone()), legs: r.legs.map(l => l.rotation.x) };
   }
   // R625B (lead 1094, a trial; the stand-in's own pose, no number of the kit): the Lamplighter as it closes on a player who
@@ -220,6 +261,8 @@ export function buildCreatures(map, rules) {
       s.moving += ((speed > 0.05 ? 1 : 0) - s.moving) * 0.15;
       const walking = speed > 0.05;
       let facing = walking ? yawTo(c.vx, c.vz) : s.yaw, focus = 0;
+      const door = i === 0 && officeDoors.find(d => Math.abs(c.x - d.x) < 3 && Math.abs(c.z - d.y) < d.w);
+      if (door && walking) facing = throughDoor(door, c, facing);
       // The last path segment can run past the guard's shoulder. The
       // Lamplighter's long neck magnifies that error. As it closes, turn
       // from following the path to facing the guard, not the camera aim.
@@ -243,7 +286,9 @@ export function buildCreatures(map, rules) {
         r.body.rotation.x = -0.08 * m - hunting * 0.12 + Math.sin(t * 0.7) * 0.025 * idle; r.body.rotation.z = Math.sin(t * 0.45) * 0.03 * idle + w * 0.03 * m;
         r.neck.rotation.y = Math.sin(t * 0.6) * 0.5 * idle; r.neck.rotation.z = Math.sin(t * 0.37 + 0.6) * 0.16 * idle + 0.1 * hunting; r.neck.rotation.x = 0.1 + w2 * 0.03 * m;
         if (eye && (c.mode === 'chase' || c.mode === 'hunt')) rear(r, s, c, eye);                 // R586: it rears as it closes
-        s.fold = stoop(r, s, c, w * m, eye) || inspectStall(r, s, c, w * m);
+        s.brace = 0;
+        s.fold = duck(r, s, c, door, w * m, eye) || stoop(r, s, c, w * m, eye) || inspectStall(r, s, c, w * m);
+        r.plant(s.brace);
       } else if (i === 1) {
         r.legs[0].rotation.x = w * 0.6 * m; r.legs[1].rotation.x = -w * 0.6 * m;
         r.arms[0].rotation.x = -w * 0.4 * m - 0.2 + Math.sin(t * 1.3) * 0.08; r.arms[1].rotation.x = w * 0.4 * m - 0.2 + Math.sin(t * 1.3 + 2) * 0.08;
@@ -307,7 +352,8 @@ export function buildCreatures(map, rules) {
       const r = rigs[i], s = st[i];
       r.root.visible = (c.awake || i === 0) && !out.has(i);                 // the other two wait in their crates until they wake
       r.root.position.set(c.x, i === 0 ? plinth * (c.awake ? c.up ?? 0 : 1) : 0, c.z);       // up: how much of the step down from the plinth is still to come
-      r.root.rotation.set(0, s.yaw, 0);
+      if (i === 0) r.root.rotation.set(s.brace, s.yaw, 0, 'YXZ');
+      else r.root.rotation.set(0, s.yaw, 0);
     });
   }
   // the catch: creature i comes to the face. eye: [x, y, z] of the player's eyes; k: 0 to 1 through the lunge; t: seconds, for the shake.
@@ -343,10 +389,11 @@ export function buildCreatures(map, rules) {
       // No pop upright at the first flash. As it advances between flashes it can
       // unfold into the ordinary reach: its head is already dropping to eye height.
       const turn = yawToPlayer - pose.yaw;
-      r.root.rotation.y = pose.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) * e;
+      r.root.rotation.set(pose.brace * (1 - e), pose.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) * e, 0, 'YXZ');
       r.body.rotation.set(pose.body.x * (1 - e) - 0.5 * e, 0, pose.body.z * (1 - e));
       r.neck.rotation.set(pose.neck.x * (1 - e) - 0.3 * e, pose.neck.y * (1 - e), pose.neck.z * (1 - e) + Math.sin(t * 40) * 0.06 * e);
       r.legs.forEach((l, j) => { l.rotation.x = pose.legs[j] * (1 - e); });
+      r.plant(r.root.rotation.x);
     }
     if (i === 1) {
       r.neck.rotation.set(-.9, 0, 0);
@@ -489,7 +536,7 @@ export function buildCreatures(map, rules) {
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
   function reset() {
     rigs[0].heldByBeam(false);
-    st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, glance: 0, has: false }));
+    st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, fold: 0, brace: 0, glance: 0, has: false }));
     for (const r of rigs) {
       r.body.rotation.set(0, 0, 0);
       r.jaw?.rotation.set(0, 0, 0);
@@ -499,6 +546,8 @@ export function buildCreatures(map, rules) {
       r.root.scale.setScalar(1);
     }
     armsBack(rigs[0]);
+    rigs[0].root.rotation.set(0, faces0(0), 0, 'YXZ');
+    rigs[0].plant(0);
     rigs[0].neck.rotation.set(0, 0, 0);
     for (const leg of rigs[0].legs) leg.rotation.x = 0;
     rigs[0].expression();

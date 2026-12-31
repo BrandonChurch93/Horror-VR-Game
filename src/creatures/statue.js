@@ -172,6 +172,7 @@ function tailor(b,h) {
   }
   for (let i=0;i<4;i++) b.oval(-.007,.23+i*.121,-.093-.012*Math.abs(i-1),.013,.013,.007,0x806850,.38,10);
 }
+const toe = -.224, heel = .077;
 function clothes(arm, leg, s, length, hip) {
   const fold = (p,x,y,t,a)=>{
     const band = Math.sin(t*74+3*x+1.4*y)*(.6+.4*Math.cos(t*12));
@@ -192,9 +193,9 @@ function clothes(arm, leg, s, length, hip) {
     [s*.025,-.693,-.01,.065,.079],[s*.024,-.624,-.009,.067,.072],
     [s*.011,-.38,.007,.074,.083],[0,-.118,.011,.082,.089],[0,.073,0,.075,.085]],coat,
     {plane:up,sides:18,steps:5,rough:.95,shape:fold});
-  const foot = [[s*.105,-hip+.042,-.224,.012,.018],[s*.082,-hip+.04,-.172,.068,.032],
+  const foot = [[s*.105,-hip+.042,toe,.012,.018],[s*.082,-hip+.04,-.172,.068,.032],
     [s*.058,-hip+.062,-.044,.078,.055],[s*.058,-hip+.087,.024,.067,.078],
-    [s*.053,-hip+.052,.077,.055,.045]];
+    [s*.053,-hip+.052,heel,.055,.045]];
   leg.sweep(foot,0x221919,{sides:15,steps:3,rough:.47,plane:[0,0,1]});
   leg.sweep(foot.map(([x,,z,w])=>[x,-hip+.014,z,w+.006,.014]),0x191415,{sides:12,rough:.81,plane:[0,0,1]});
 }
@@ -411,6 +412,18 @@ export function statue(H,S) {
   mesh.castShadow=mesh.receiveShadow=true;
   root.add(mesh); mesh.bind(new THREE.Skeleton(bones));
   mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,hip,0),H);
+  // The casting has one rigid bone per leg. When the hips rock back,
+  // foreshorten the supporting trouser leg just enough to plant whichever
+  // end of the sole is lower. Leave the swinging foot free to lift.
+  function plant(brace) {
+    const bend=THREE.MathUtils.smoothstep(brace,0,.06);
+    for (const leg of legs) {
+      if (!bend) { leg.scale.y=1; continue; }
+      const pitch=brace+leg.rotation.x, tip=Math.sin(pitch);
+      const height=hip*Math.cos(brace)-Math.max(heel*tip,toe*tip);
+      leg.scale.y=1-bend*Math.max(0,1-height/(hip*Math.cos(pitch)));
+    }
+  }
   function expression(bite=0) {
     // Only the dark portion of the flicker changes bite. Keep the eyes
     // trained on the guard while the shoulders pitch forward.
@@ -419,5 +432,5 @@ export function statue(H,S) {
     jaw.rotation.x=-.061*bite;
   }
   expression();
-  return {root,body,neck,head,jaw,arms,legs,shapes,expression,mesh,...finish,stride:1.5};
+  return {root,body,neck,head,jaw,arms,legs,shapes,expression,plant,mesh,...finish,stride:1.5};
 }
