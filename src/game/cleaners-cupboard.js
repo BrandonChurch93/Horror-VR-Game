@@ -25,6 +25,9 @@ function removeCase(g, h, riser) {
 const oak = '#613e2c', dark = '#281e19', bead = '#99623b', green = '#235551';
 const brass = '#bc8746', edge = '#ebc382', bronze = '#725230', sides = [-1, 1];
 const pin = 0.412, full = Math.PI * 0.49;
+// The diagonal 15 cm push carries the far glove past the end of the
+// side grille. Keep the rail behind both fists, even at full travel.
+const returnRail = -0.61;
 const smooth = t => THREE.MathUtils.smoothstep(t, 0, 1);
 
 function finish(p, name, metal = false) {
@@ -159,18 +162,23 @@ function hardwareBar(parent, name, push) {
   }
   const grip = finish(p, name + ' grip', true), link = finish(bracket, name + ' stays', true);
   if (push) link.rotation.y = Math.PI/2;
-  return (at, active) => {
+  function place(at, active) {
     grip.visible = !active;
     grip.position.copy(at);
     link.position.copy(at);
     if (push) {
-      link.position.x = -0.53;
-      link.scale.z = at.x + 0.53;
+      link.position.x = returnRail;
+      link.scale.z = at.x - returnRail;
     } else {
       link.position.z = 0.019;
       link.scale.z = at.z - 0.019;
     }
+  }
+  if (!push) place.mark = open => {
+    grip.material.emissive.setHex(open ? 0x948465 : 0x191207);
+    link.material.emissive.setHex(open ? 0x6a4e2f : 0x191207);
   };
+  return place;
 }
 
 export function buildCleanersCupboard(group, mesh, h) {
@@ -192,8 +200,11 @@ export function buildCleanersCupboard(group, mesh, h) {
   }
   const pull = hardwareBar(door, h.name + ' · pull', false), push = hardwareBar(root, h.name + ' · push', true);
   const rail = hardware(root);
-  for (const y of [1.225, 1.415]) rail.box(bronze, -0.533, y, 0.045, 0.019, 0.023, 0.425);
-  for (const z of [-0.147, 0.237]) rail.box(brass, -0.533, 1.266, z, 0.023, 0.347, 0.019);
+  for (const y of [1.225, 1.415]) rail.box(bronze, returnRail, y, 0.045, 0.019, 0.023, 0.425);
+  for (const z of [-0.147, 0.237]) {
+    rail.box(brass, returnRail, 1.266, z, 0.023, 0.347, 0.019);
+    rail.box(bronze, (returnRail - .427)/2, 1.098, z, -.427 - returnRail, .024, .02);
+  }
   finish(rail, h.name + ' · latch rails', true);
   const point = new THREE.Vector3(), pad = new THREE.Vector3(), stamp = new THREE.Vector3();
   const length = Math.hypot(h.lx-h.x, h.lz-h.z), dx = out*(h.lx-h.x)/length, dz = out*(h.lz-h.z)/length;
@@ -210,7 +221,11 @@ export function buildCleanersCupboard(group, mesh, h) {
     else pad.set(dx * 0.35 + inner * dz * 0.15, h.eye-0.3, dz * 0.35 - inner * dx * 0.15);
     push(pad, contact === 'out');
   }
-  function show(b, elapsed = 0, caught = false) {
+  function show(b, elapsed = 0, caught = false, light = 'right') {
+    // The front faces the aisle; the push bar faces down it. Set both
+    // stays on the free hand's side before the live XR grip takes over.
+    inner = light === 'right' ? 1 : -1;
+    outer = -inner;
     const phase = b?.hidden !== h.i ? 'free' : caught ? 'caught' : b.phase;
     if (phase !== last) { held = opening; last = phase; }
     if (phase === 'free') set(0);
@@ -236,6 +251,6 @@ export function buildCleanersCupboard(group, mesh, h) {
     panel.visible = true;
   }
   set(0);
-  return { code: h.code, i: h.i, show, follow, crown: 2,
+  return { code: h.code, i: h.i, show, follow, crown: 2, fittedPush: true, mark: pull.mark,
     state: () => ({ opening, inside: inner, outside: outer }) };
 }

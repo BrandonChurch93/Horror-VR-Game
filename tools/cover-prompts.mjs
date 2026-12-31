@@ -39,6 +39,7 @@ const stall = body.hides.find(h => h.code === 'H23');
 const booth = body.hides.find(h => h.code === 'H5');
 const locker = body.hides.find(h => h.code === 'H6');
 const officeLocker = body.hides.find(h => h.code === 'H22');
+const freight = body.hides.filter(h => ['H1', 'H8', 'H10', 'H14'].includes(h.code));
 const caseAlarm = 'Repair: Open case in Antiquities';
 const dawnClock = '5:59 AM · Survive until 6 AM';
 const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wish: false });
@@ -464,7 +465,14 @@ function passControl(W, key, code) {
     assert.equal(coverPrompt(W, edge, h, false, true), W.use + ': squeeze to hide');
     assert.equal(coverPrompt(W, edge, h, true, false), W.grab + ': squeeze to get out');
     assert.equal(coverPrompt(WORDS.keys, null, h, false, false), 'E: hide in here (' + h.name + ')');
-  } else assert(b.prompt.endsWith('hide (' + h.name + ')'), b.prompt);
+  } else {
+    // The floor marker can be in focus before the bar is within reach.
+    assert.equal(b.prompt, '');
+    assert(cue()?.route);
+    for (let i = 0; i < 8; i++) body.step({ ...pace, move: [0, 1] }, n);
+    assert(b.prompt.endsWith('hide (' + h.name + ')'), b.prompt);
+    body.step(pace, n);
+  }
   assert(cue()?.route);
   body.step(blank, n);
   assert(cue()?.keepPrompt);
@@ -786,7 +794,7 @@ function queuedGrip(W, h, inside, warning = '') {
     : h === officeLocker ? caseAlarm
     : antiquities(h) ? dawnClock
     : h === sheets ? 'Repair: Cameras in Security office' : 'Repair: Burst pipe in Storage';
-  const draw = h === lid ? wired : h === sheets || h === shrine ? figuresNight : night;
+  const draw = h.code === 'H1' ? boarded : h === lid ? wired : h === sheets || h === shrine ? figuresNight : night;
   assert(draw.hideOpen[h.i], h.code + ' must be available on the test night');
   const n = { ...draw, P: { ...draw.P, hidden: inside ? h.i : -1 }, coverGoal, coverWait: warning };
   if (!inside) assert(body.put(h.ex, h.ez, h.x, h.z));
@@ -1024,13 +1032,13 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
-  for (const h of [confessional, wardrobe, sheets, officeLocker, lid, shrine]) for (const inside of [false, true]) queuedGrip(W, h, inside);
+  for (const h of [confessional, wardrobe, sheets, officeLocker, lid, shrine, ...freight]) for (const inside of [false, true]) queuedGrip(W, h, inside);
   // A patrol takes priority over a repair, even after release.
-  for (const h of [wardrobe, sheets, officeLocker, lid, shrine]) queuedGrip(W, h, true, wait);
+  for (const h of [wardrobe, sheets, officeLocker, lid, shrine, ...freight]) queuedGrip(W, h, true, wait);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);
-  for (const spot of [locker, sentry, stall, confessional, wardrobe, officeLocker, lid, shrine]) {
+  for (const spot of [locker, sentry, stall, confessional, wardrobe, officeLocker, lid, shrine, ...freight]) {
     underCover(W, edge, spot, hand + ' grip + push');
     for (const full of [false, true]) {
       pullIn(W, spot, full);

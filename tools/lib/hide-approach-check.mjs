@@ -97,7 +97,9 @@ function check(h, route, seed, action, pace, offset) {
   if (open) {
     until(() => s.phase === 'hidden');
     for (let i = 0; i < BODY_HZ; i++) {
-      assert(s.hidden === h.i && n.P.hidden === h.i && s.prompt.includes('get out'), 'not hidden');
+      assert.equal(s.hidden, h.i, 'body not hidden');
+      assert.equal(n.P.hidden, h.i, 'rules not hidden');
+      assert(s.prompt.endsWith('Exit: E'), 'missing keyboard exit: ' + s.prompt);
       go();
     }
     go(blank, true);

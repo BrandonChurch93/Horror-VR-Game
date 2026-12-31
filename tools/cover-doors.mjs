@@ -39,7 +39,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   const h = hides.find(h => h.code === code), out = Math.sign(h.ez - h.z);
   const booth = code === 'H5', boiler = code === 'H7', alcove = code === 'H19';
   const scaffold = code === 'H13', sheets = code === 'H4', tent = code === 'H12';
-  const rail = code === 'H21';
+  const rail = code === 'H21', cupboard = code === 'H8' || code === 'H10';
   const slide = sheets || booth || boiler || alcove || scaffold || tent || rail, riser = code === 'H10';
   const bytes = readFileSync('public/rooms/' + h.room + '.glb');
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
@@ -381,9 +381,14 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     door.block(true);
     const b = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
     const grip = way.edgeOf(h,'in').rest;
-    way.step(b,{ left:{ grip } },{ grab:true, closed:true, at:grip });
+    assert(way.step(b,{ left:{ grip } },{ grab:true, closed:true, at:grip }));
     way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
     assert(!way.state().drawn.open && blocked(h.eye), 'no nails across the blocked crate');
+    assert.equal(live.material, finish);
+    assert.equal(live.material.color.getHex(), 0xcd4435);
+    assert.equal(way.state().drawn.d, 0);
+    assert.equal(way.barGrip(b, grip), null);
+    assert(!way.step(b, { left: { grip } }, { grab: true, closed: false, at: grip }));
     door.show({ phase:'entering', hidden:h.i },1);
     assert(door.state().locked && !door.state().opening);
     door.block(false);
@@ -563,8 +568,8 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     door.show(null);
   }
 
-  if (code === 'H11' || code === 'H23' || lockable || shrine) {
-    const fittings = ['grip', 'sockets'].map(name => group.getObjectByName(h.name + ' · pull ' + name));
+  if (code === 'H11' || code === 'H23' || lockable || shrine || crate || court || cupboard) {
+    const fittings = ['grip', cupboard ? 'stays' : 'sockets'].map(name => group.getObjectByName(h.name + ' · pull ' + name));
     door.mark(false);
     const shut = fittings.map(m => m.material.emissive.getHex());
     door.mark(true);
@@ -586,13 +591,13 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     }
     const name = slide || keeper ? (inside ? 'inside' : 'outside') : (inside ? 'push' : 'pull');
     const grip = group.getObjectByName((keeper ? 'Wolf diorama' : h.name) + ' · ' + name + ' grip');
-    if (slide || staff || lid || lockable || crate || court || keeper || shrine || code === 'H22' || code === 'H23') {
+    if (code !== 'H11') {
       door.show(b, 1, false, light);
       assert(grip.visible && grip.getWorldPosition(point).distanceTo(new Vector3(...e.rest)) < 1e-5,
         code + ': resting grip moved when the player approached');
     }
     const move = (grip, grab, closed = false) => way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    const banded = sheets || booth || tent || alcove || staff || keeper || lockable || lid || shrine || code === 'H11' || code === 'H22' || code === 'H23';
+    const banded = !slide || sheets || booth || tent || alcove;
     if (banded) {
       const draw = () => way.frame({ presenting: true, dt: 1, head: [h.ex, h.ez], b });
       const miss = [e.rest[0] + .5, e.rest[1], e.rest[2]];
@@ -642,7 +647,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     move(e.rest, false);
     move(e.rest, true, true);
     assert(way.holds());
-    if (staff || lid || lockable || crate || court || keeper || shrine || code === 'H22' || code === 'H23' || code === 'H8' || riser || slide) {
+    if (code !== 'H11') {
       const half = e.rest.map((v, i) => v + e.way[i] * e.need / 2);
       assert.equal(move(half, true), false);
       way.frame({ presenting: true, dt: 1 / 60, head: [h.ex, h.ez], b });

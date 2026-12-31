@@ -56,10 +56,10 @@ import ROOMS from '../../data/rooms.json';
 // night's own table, `hideOpen` (the session's night, read only), as the body reads it for the thing in front (body.js).
 
 const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x322f28, BLOCKED = 0xcd4435;
-const brassPull = code => code === 'H3' || code === 'H11' || code === 'H16' || code === 'H17' || code === 'H18' || code === 'H20' || code === 'H23';
-// Both steel lockers use the same grip and travel cues as the brass doors.
-const hingedBar = code => code === 'H6' || code === 'H22' || brassPull(code);
-const bandedGrip = code => bandedSlide(code) || hingedBar(code);
+// Every hinged entrance has a progress grip. Use the gesture, including
+// the keeper door, so the hand, distance and bands can't get out of sync.
+const bandedGrip = c => c.kind === 'shut' || bandedSlide(c.code);
+const brassPull = c => c.kind === 'shut' && c.code !== 'H6' && c.code !== 'H22';
 
 // (R354, room builder B with rooms-b-41; asked as R302) Where a room's record says what a hand takes at a spot, the edge stands
 // there and not at the stand-in place: a line `{ "code": "H22", "grip": [x, up, z] }` in the room's `own_things`
@@ -247,11 +247,11 @@ export function makeWay({ scene, game, lookOut }) {
   // last frame's mesh or the controller that may have missed it.
   function barGrip(b, hand) {
     const c = cur;
-    if (!c?.held || !c.open || !bandedGrip(c.code)) return null;
+    if (!c?.held || !c.open || !bandedGrip(c)) return null;
     const door = game.things?.coverDoors?.get(c.i);
     if (!door) return null;
     const inside = c.mode === 'out';
-    if (inside && hingedBar(c.code) && !door.fittedPush) return null;
+    if (inside && c.kind === 'shut' && !door.fittedPush) return null;
     if (inside ? b.phase !== 'hidden' || b.hidden !== c.i
       : b.phase !== 'free' || b.focus?.kind !== 'hide' || b.focus.o.i !== c.i) return null;
     const point = at(c);
@@ -285,12 +285,12 @@ export function makeWay({ scene, game, lookOut }) {
     }
     if (!c || (b.phase !== 'free' && b.phase !== 'hidden')) return;
     shown = c;
-    const idle = c.mode === 'in' && brassPull(c.code) ? 0xffe6ad : GREY;
+    const idle = c.mode === 'in' && brassPull(c) ? 0xffe6ad : GREY;
     const color = !c.open ? BLOCKED : c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : idle;
     const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
     const door = game.things?.coverDoors?.get(c.i);
-    const banded = door && c.open && bandedGrip(c.code);
+    const banded = door && c.open && bandedGrip(c);
     bar.geometry = banded ? push.geometry : grip;
     bar.material = banded ? push.material : finish;
     if (banded) push.show(c, c === cur && near);
@@ -363,17 +363,15 @@ export function makeWay({ scene, game, lookOut }) {
     if (c?.open && was && near && !c.held && !c.spent) return 'retry';
     // Read the same stroke as the moving door. A closed glove alone
     // isn't a grip, nor is a bar falling back after a release.
-    if (c?.open && c.kind === 'shut' && c.held && !c.spent) {
-      if (inside) return { pushLeft: c.need - c.d };
-      if (hingedBar(c.code)) return { pullLeft: c.need - c.d };
-    }
+    if (c?.open && c.kind === 'shut' && c.held && !c.spent)
+      return inside ? { pushLeft: c.need - c.d } : { pullLeft: c.need - c.d };
+    const kind = kindOf(h);
     // The floor marker can be in focus a full stride before the bar.
     // Leave the directions up until the guard or the actual glove arrives.
-    if (!inside && bandedGrip(h.code) && gb.state?.focus?.o === h && gb.state.focus.open && !(c && (near || c.held || c.spent))) {
+    if (!inside && (kind === 'shut' || bandedSlide(h.code)) && gb.state?.focus?.o === h && gb.state.focus.open && !(c && (near || c.held || c.spent))) {
       const [x, , z] = c ? at(c) : edgeOf(h, mode).rest;
       if (Math.hypot(gb.state.x - x, gb.state.z - z) > W.pullPrompt) return 'approach';
     }
-    const kind = kindOf(h);
     if (kind === 'shut') return inside ? 'push' : 'pull';
     if (kind === 'take') return 'take';
     // Read the actual slide. A prop can dictate a particular starting

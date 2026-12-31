@@ -558,11 +558,15 @@ export const XR = {
         H3: { offset: 0.145, turn: [8, 26], peekSlope: 0.88 },
         // The Lamplighter crosses the dock at head height. Leave room
         // to look up at it without losing the line on either side wall.
-        H1: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
+        H1: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
         H4: { offset: 0.135, turn: [27, 47], peekSlope: 0.73 },
+        // The push bars face down the corridor, not out the doors.
+        // Drop the warnings below the Listener at the side grilles.
+        H8: { offset: 0.145, turn: [8, 26], peekSlope: 0.86 },
+        H10: { offset: 0.145, turn: [8, 26], peekSlope: 0.86 },
         H12: { offset: 0.135, turn: [27, 47], peekSlope: 0.73 },
         H13: { offset: 0.067, turn: [27, 47], peekSlope: 0.73 },
-        H14: { offset: 0.06, turn: [8, 26], peekSlope: 0.56 },
+        H14: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
         H16: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
         H17: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
         H18: { offset: 0.145, turn: [8, 26], peekSlope: 0.56 },
@@ -581,7 +585,7 @@ export const XR = {
       // Bring the controller name back in before it leaves the far eye.
       H20: 14, 'H20 shut': 14, H3: 14, 'H3 shut': 14,
       H4: 14, 'H4 shut': 14, H2: 14, 'H2 shut': 14, H1: 14, 'H1 shut': 14,
-      H12: 14, 'H12 shut': 14, H21: 14,
+      H8: 14, H10: 14, H12: 14, 'H12 shut': 14, H21: 14,
       H13: 14, 'H13 shut': 14, H14: 14, 'H14 shut': 14, H16: 14 },   // degrees before re-anchoring the prompt
                        // (R614) 'corridor#6': a light switch by its room and its place in the map's list (data/map.json, switches[6]: the Service corridor's, x 31.0, y 12.8). Its line lost letters at the eye's edge at 33.1 degrees of turn (the lead's visit, steps 4,568 and 4,569)
                        // (R648, the lead, Dec 23; a trial) 'H21 shut': a hiding spot while it is shut, by its code and the word shut (index.js): the Cloakroom rail with nothing on it, looked at from outside, the hand empty, no timed line, the line shown the body's own. Its line ran past the edge of both eyes at 30 degrees of turn (the lead's replay, step 579). The open rail and every other shut spot keep prompt.turnAway. Off: take 'H21 shut' out
@@ -595,22 +599,24 @@ export const XR = {
     ends: { J1: true, J2: true, J3: true, J5: true, J6: true, J7: true, J8: true, J9: true, J10: true,
       J11: true, J12: true, 'H21 shut': true, H18: true, H17: true, H16: true, H19: true, 'H19 shut': true, H2: true, 'H2 shut': true,
       H3: true, 'H3 shut': true, H4: true, 'H4 shut': true, H20: true, 'H20 shut': true,
-      H12: true, 'H12 shut': true, 'H18 shut': true, H21: true, H22: true,
+      H8: true, H10: true, H12: true, 'H12 shut': true, 'H18 shut': true, H21: true, H22: true,
       H1: true, 'H1 shut': true, H13: true, 'H13 shut': true, H14: true, 'H14 shut': true },
-    // One line below the opening. Gap in metres beyond the soft edge; heights
+    // Text below the opening. Gap in metres beyond the soft edge; heights
     // per metre to the wall. Leave the opening clear even in the safety fade.
     sill: {
-      H1: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
+      H1: { ...pushSill(), twoRows: true },
       // The wide wardrobe can carry the alarm and the changing push
       // distance on separate rows below the brass grille.
       H3: { ...pushSill(), twoRows: true },
       // Keep the repair and the moving hand below the low patrol gap.
       H4: { ...slideSill(), twoRows: true },
+      H8: { ...pushSill(), twoRows: true },
+      H10: { ...pushSill(), twoRows: true },
       // Looking up the aisle at an angle can clip the far end. Let the
       // line fit the lens without sliding its near end across the grip.
       H12: slideSill(),
       H13: { gap: 0.045, aspect: 12, height: 0.069, least: 0.04, inside: 0.965, holdEnd: true },
-      H14: { gap: 0.01, aspect: 10.5, height: 0.07, least: 0.04, inside: 0.965 },
+      H14: { ...pushSill(), twoRows: true },
       // The keeper's spring rod stands in front of the glass. Set
       // the line on the lower rail, to either side of its whole stroke.
       H16: pushSill(),
