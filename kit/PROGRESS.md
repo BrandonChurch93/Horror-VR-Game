@@ -1,4 +1,4 @@
-# Horror VR Game · Status 672 · Dec 30, 2026 MT
+# Horror VR Game · Status 673 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -13,12 +13,16 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: in the private game (`e045493`), the [Restrooms tap](../FLOWS.md#from-the-sentry-box-to-dawn) has a striped amber grip, a fixed silver spout and a moving dial above the glove. The dial changes from TURN to HOLD when the wrist has turned far enough. Water runs until all eight bars fill and OFF turns green. The local work light then fades without turning on the room lights. Pictures 2225–2228 are attached in the build chat.
+- MEASURED: on a managed Tesla T4, scripted Quest 3 runs with the flashlight on the right and left matched 811 and 814 directions respectively (Night 1, seed 1912, smooth sticks, muted, tablet down). Both reached the sink at 4:59 AM with the flashlight off. At seven bars the dial showed TURN, then HOLD with 0.3 s displayed and water still running. At 5:01 the water stopped and the Staff phone, Armour hall keypad and tap counted as 3 of 3. Both runs reached the middle stall at 5:04, won at 6 AM and started Night 2 in Security.
+- MEASURED: [tap checks](../tools/tap-feedback.mjs) passed for desktop E, early release and regrip, needle movement, water and light fade. The repair guide, switches, cover prompts and directions passed. The private desktop, restricted Quest-style frame and its separate tab served the same game script as the local package. Desktop clock-in, Camera 9 at 375 px, pause and resume passed. Without headset hardware the separate tab showed the Quest Browser permissions advice, not a VR session.
+
+### Earlier playable checks
+
 - MEASURED: the private game (`5823a46`) now has a labelled ivory ON/OFF rocker below a separate indicator. Green means ready, warm white means lit, amber means wait and dark red means no power. A tripped breaker darkens the indicator without changing the rocker position. The [switch checks](../tools/light-switches.mjs) passed for 16 mounts, including the three linked Service corridor switches, pause, cooldown, power loss and reset. Pictures 2221–2224 are attached in the build chat.
 - MEASURED: in the [Great Hall escape](../FLOWS.md#from-the-staff-locker-to-the-motion-sensor) on a managed Tesla T4 (scripted Quest 3 emulation, Night 1 seed 1912, smooth sticks, muted, tablet down), both flashlight layouts named the free hand and its trigger at 4:48 AM. At 4:49 the Hall lights held the Statue after the flashlight went off. The exit changed from “Left: Lobby” to “Ahead: Lobby” beside the trigger control, then to “Bear left: Restrooms” at 4:50.
 - MEASURED: the first paired test flagged “Move closer” instead of “Crouch” on the left-flashlight route. Its input script reused the previous run’s turned handle and stopped 0.894 m from the open grip, outside the 0.88 m prompt range. Resetting props between scripted runs fixed the test, not the game. The fresh left run passed on the same package. No change to reach, hand tracking or timing.
 - MEASURED: the original right and corrected left runs matched all 811 and 814 expected directions respectively. Both showed “Crouch at the tap” at 4:59, cleared the tap at 5:01, hid in the middle stall at 5:04, reached 6 AM with the Staff phone, Armour hall keypad and Restrooms tap repaired, then started Night 2 (1913) in Security. The private preview showed Camera 9 with all nine controls at 375 px and the separate tab showed the Quest Browser permissions advice. The local package matched the game commit (47 files, 134 packed assets).
-
-### Earlier playable checks
 
 - MEASURED: in the private game (`cd17b41`), a charging Statue outside the guard’s view now gets a short turn instruction. It follows where you look, not where you aim the flashlight. It never turns the camera, and it doesn’t point through walls. Once the beam holds, [the Great Hall escape](../FLOWS.md#from-the-staff-locker-to-the-motion-sensor) guides the left stick past the pier and trolley to the green switch. Stop to get the bottle pickup prompt back. Pictures 2217–2220 are attached in the build chat.
 - MEASURED: in scripted, muted Quest 3 emulation on a managed Tesla T4, both attempts at Night 1 (seed 1912, smooth sticks, right flashlight, tablet down) cleared the Staff phone at 1:18 AM and the Armour hall keypad at 3:06. Both left the sentry box at 4:24. Facing the Lobby door at 4:41 gave “Statue: turn left” with “Right trigger: beam on”. Missing with the beam kept “Aim at its chest” at 4:43. The Statue caught the guard at 4:45 with two repairs. X retried the same night at midnight.
@@ -557,7 +561,7 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: make the Restrooms tap easier to find and turn with the flashlight off. At 5:01 the green OFF sign is clear, but the glove, lever and spout merge into a dark shape. Show where to grip and which way the lever moves while the hand is on it. Keep darkness level 3, the existing reach and wrist turn, and the last hold before the water stops. Use the reset between controller runs in `out/work/night672/probe.mjs`.
+Next: curl the free glove’s pointing index finger around the tap when the player grips it (pictures 2226–2228). In `src/xr/hands.js` that finger follows only the trigger. Use the actual J12 grip for the pose on either hand, keeping it closed through shutoff until release even when focus clears. Keep the tracked wrist, reach, grip input, button presses and other objects unchanged. Reset props between controller runs as in `out/work/night673/probe.mjs`.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
