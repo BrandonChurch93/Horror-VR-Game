@@ -29,6 +29,7 @@ import { buildRestrooms } from './restrooms.js';
 import { buildSinkWall } from './sink-wall.js';
 import { buildRestroomShell } from './restroom-shell.js';
 import { buildToolTrolley } from './tool-trolley.js';
+import { buildAltarpiece } from './altarpiece.js';
 import { buildPaintTins } from './paint-tins.js';
 import { buildCleaningCart } from './cleaning-cart.js';
 import { buildStackedChairs } from './stacked-chairs.js';
@@ -437,6 +438,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   if (finished.has('lobby')) buildLobbyShell(group, roomOf.lobby);
   if (finished.has('hall')) buildHallShell(group, roomOf.hall);
   if (finished.has('corridor')) buildServiceTurn(group, roomOf.corridor);
+  if (finished.has('workshop')) buildAltarpiece(group, coverMeshes.altarpiece, roomOf.workshop, map.furn);
   const chair = seat && buildOfficeChair(group, seat, PROPS.clatter.place.find(p => p.code === seat.code).rot);
   const brochures = body.makers.find(m => m.code === 'N28');
   const guideRack = brochures && buildGuideRack(group, brochures, map, rules.hand.body);

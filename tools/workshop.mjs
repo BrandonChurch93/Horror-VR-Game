@@ -2,18 +2,23 @@
 // to the player's pose, the patrol, the doors or the night clock.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { Box3, Vector3 } from 'three';
+import { Box3, Group, Vector3 } from 'three';
 import { blank, hz, map, nav, rules, sim, world, per, pathTo } from './lib/listener-walk.mjs';
 import { prepare } from './lib/tins-route.mjs';
 import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { openSession } from '../src/game/session.js';
+import { sight } from './lib/room-trim.mjs';
+import { buildAltarpiece } from '../src/game/altarpiece.js';
 
 const { api, room } = await prepare('N29', true, { workshop:true });
 const finished = room.ids;
 const own = ownThings(JSON.parse(read('data/rooms.json')), finished, map, rules.stage.switchAt);
 const body = makeBody({ nav, map, rules, sight:world.sight, free:new Uint8Array(read('data/free.u8')) });
-const things = api.buildThings({ body, map, nav, rules, own, finished });
+const plaster = room.group.getObjectByName('workshop_plaster');
+const original = plaster.geometry.clone();
+const coverMeshes = { altarpiece:plaster.geometry, workshop:room.group.getObjectByName('workshop_metal').geometry };
+const things = api.buildThings({ body, map, nav, rules, own, finished, coverMeshes });
 const b = body.state, cart = things.toolTrolley;
 const tool = body.makers.find(m => m.code === 'N6'), paint = body.makers.find(m => m.code === 'N7');
 const trolley = things.group.getObjectByName('N6 Workshop tool trolley');
@@ -24,6 +29,68 @@ const near = (a, expected) => assert(Math.abs(a - expected) < .00001, a + ' != '
 const bottom = mesh => new Box3().setFromObject(mesh, true).min.y;
 const sounds = [];
 let intent, session;
+
+const sheet = map.furn.find(o => o.id === 'work_sheeted');
+const table = map.furn.find(o => o.id === 'work_table');
+const piece = things.group.getObjectByName(sheet.name);
+assert.equal(piece.userData.room, 'workshop');
+assert(things.physicalCover(body.hides.find(h => h.code === 'H5').i));
+const bounds = new Box3().setFromObject(piece, true);
+near(bounds.min.y, table.h);
+assert(bounds.max.y <= sheet.h && bounds.max.y > sheet.h-.01);
+assert(bounds.min.x >= sheet.x0 && bounds.max.x <= sheet.x1);
+assert(bounds.min.z >= sheet.y0 && bounds.max.z <= sheet.y1);
+assert.equal(original.index.count - plaster.geometry.index.count, 154*3);
+for (const key of Object.keys(original.attributes)) {
+  eq(plaster.geometry.attributes[key].array, original.attributes[key].array);
+}
+// Leave a different bake (or a missing room) intact rather than
+// substituting a second mesh on top or cutting holes in the walls.
+const other = new Group(), workshop = map.rooms.find(r => r.id === 'workshop');
+assert.equal(buildAltarpiece(other, null, workshop, map.furn), null);
+const unchanged = plaster.geometry.index;
+assert.equal(buildAltarpiece(other, plaster.geometry, workshop, map.furn), null);
+assert.equal(plaster.geometry.index, unchanged);
+assert.equal(other.children.length, 0);
+const solids = [...piece.children];
+room.group.traverse(o => {
+  if (o.isMesh && /^workshop_(plaster|wood|metal)$/.test(o.name)) solids.push(o);
+});
+for (const m of solids) m.updateWorldMatrix(true,true);
+let tests = 0;
+for (const eye of [-.032,.032]) {
+  // Cover the same sight grid at crouching, standing and tall head heights.
+  for (const y of [1.04,1.62,1.75]) {
+    for (const x of [35.1,35.5,36,36.5,36.9]) {
+      assert(!body.clearLine(x+eye,7,x,3));
+      assert(sight([x+eye,y,7],[x,y,3],piece.children));
+      ++tests;
+    }
+    for (const z of [4.4,4.9,5.4]) {
+      assert(!body.clearLine(33,z+eye,39,z));
+      assert(sight([33,y,z+eye],[39,y,z],piece.children));
+      ++tests;
+    }
+    // The sheet over the upright figure is a different island.
+    assert.equal(sight([40.6+eye,y,8],[40.6,y,6],[plaster]),plaster);
+    ++tests;
+  }
+  // See the ground, mask and halo through the lifted front hem.
+  for (const y of [1.13,1.47,1.68]) {
+    assert.equal(sight([36+eye,1.62,7.4],[36,y,5.31],solids)?.name,'Workshop · the silent triptych');
+    ++tests;
+  }
+  const controls = JSON.parse(read('data/props.json'));
+  for (const [x,z] of [[36,9.15],[36.3,7.65],[37.2,6.95],[38.46,6.31],[38.9,5.2],[39.76,3.25]]) {
+    for (const id of ['climate_reset','climate_dial']) {
+      const part = controls[id].place.find(p => p.code==='J3');
+      const hit = sight([x+eye,1.62,z],[part.x,part.y,part.z+.04],solids);
+      assert(!hit, id+' blocked at '+[x,z,eye]+' by '+hit?.name);
+      ++tests;
+    }
+  }
+}
+console.log('ALTARPIECE PASS:', tests, 'stereo sight checks; spray booth, separate figure and climate route intact.');
 
 function step(n, input = {}) {
   intent = { ...blank, ...input };
