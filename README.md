@@ -159,6 +159,8 @@ After a repair, a short message can point to open cover in the same room if no o
 
 On desktop, face the entrance and press E at the prompt. In VR, use the ribbed handle, not the sign. Grip and pull a door toward you, slide a cloth in the direction of its arrow, or squeeze a bare bar. Let go once inside. When you're ready to leave, take the handle again and push the door away, slide the cloth or squeeze the bar.
 
+At the [wolf exhibit](FLOWS.md#hide-in-the-wolf-diorama), turn right around the glass and look for the brass paw. Amber ends mean you can reach the handle. Blue bands mean you're holding it. Pull toward you until the handle turns green. The number shows how far you still have to pull. Green confirms the door opened, not that you escaped the Statue's notice.
+
 You can [check the shift from cover](FLOWS.md#watch-the-clock-from-cover) without lighting the tablet. “No active alarms” means you can wait for the next one. When an alarm sounds, look beside the exit for the fault and room. If two alarms overlap, the newest appears briefly, then the oldest unfinished repair stays in view.
 
 After all three repairs, look for the time and “Survive until 6 AM”. You can win without leaving. The clock stays beside “Stay hidden” while a hunter is near. If you see “Spotted” instead, get out. Watch the opening before stepping out: a warning fading doesn't mean the way is clear.
