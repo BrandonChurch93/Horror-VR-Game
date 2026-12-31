@@ -1,4 +1,4 @@
-# Horror VR Game · Status 674 · Dec 30, 2026 MT
+# Horror VR Game · Status 675 · Dec 30, 2026 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -13,12 +13,16 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
+- MEASURED: in the [private game](https://www.perplexity.ai/computer/a/horror-vr-game-gImNjtzWS7KTjQJkMfoS8g) (`a10fbdf`), the free glove closes around a hiding-place handle when the grip takes. An early squeeze leaves the index finger pointing. The [grip check](../tools/cover-grips.mjs) passed at all 23 hiding places from both sides with either hand, including misses, tracking gaps, carrying and release. Pictures 2233–2236 are attached in the build chat.
+- MEASURED: two scripted Quest 3 runs on a managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down) matched 811 of 811 directions with the flashlight on the right and 814 of 814 on the left. Both showed the fingers closing for the [Staff locker](../FLOWS.md#escape-from-the-staff-phone), sentry box and middle stall pulls, opening on release, and closing for the pushes out of the locker and box. Both fixed the phone, keypad and tap, hid in the stall at 5:04 AM, won at 6 AM and started Night 2 in Security.
+- MEASURED: the local package matched the game commit. Desktop, the restricted Quest-style frame and its separate tab each served the matching script and Antiquities lighting on the first request. Each lighting pack decoded to the same 988,908 bytes as the local file. Camera 9 at 375 px, pause and resume passed. Without headset hardware the separate tab displayed Quest Browser permission advice. This was a new upload, not a replay of the previous failed request.
+
+### Earlier playable checks
+
 - MEASURED: in `bf0571f`, either free glove closes around the [Restrooms tap](../FLOWS.md#from-the-sentry-box-to-dawn) only when the game accepts the grip. The index finger stays curled when the water stops and the dial turns green, even after the prompt disappears. It opens when you let go. Pictures 2229–2232 are attached in the build chat.
 - MEASURED: two scripted Quest 3 runs on a managed Tesla T4 (seed 1912, smooth sticks, muted, tablet down) matched all 811 directions with the flashlight on the right and all 814 with it on the left. Both showed a closed glove at step 36136 (5:01 AM, OFF, water stopped, no focus) and an open glove on release at step 36137. Both hid in the middle stall at 5:04, won at 6 AM with the Staff phone, Armour hall keypad and tap fixed, then started Night 2 in Security.
 - MEASURED: the [tap test](../tools/tap-feedback.mjs) passed missed grips, tracking loss, regrip, shutoff and release. Button repairs, the repair guide, cover prompts, 16 light switches and 96,828 direction pairs passed. The local package matches the game commit.
 - MEASURED: the private preview showed Camera 9 on a 375 px desktop view and Quest Browser permission advice in a separate tab without headset hardware. The combined host check did not pass: it reported a blocked cross-origin request for the Antiquities lighting pack. A local replay of that request with one simulated network failure recovered the original 988,908 bytes for both readers on one retry. UNKNOWN: whether that specific hosted request recovered.
-
-### Earlier playable checks
 
 - MEASURED: in the private game (`e045493`), the [Restrooms tap](../FLOWS.md#from-the-sentry-box-to-dawn) has a striped amber grip, a fixed silver spout and a moving dial above the glove. The dial changes from TURN to HOLD when the wrist has turned far enough. Water runs until all eight bars fill and OFF turns green. The local work light then fades without turning on the room lights. Pictures 2225–2228 are attached in the build chat.
 - MEASURED: on a managed Tesla T4, scripted Quest 3 runs with the flashlight on the right and left matched 811 and 814 directions respectively (Night 1, seed 1912, smooth sticks, muted, tablet down). Both reached the sink at 4:59 AM with the flashlight off. At seven bars the dial showed TURN, then HOLD with 0.3 s displayed and water still running. At 5:01 the water stopped and the Staff phone, Armour hall keypad and tap counted as 3 of 3. Both runs reached the middle stall at 5:04, won at 6 AM and started Night 2 in Security.
@@ -566,8 +570,8 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: close the glove on hiding-place handles for either hand. MEASURED: both runs still showed a pointing finger (`[0,1]`) during accepted pulls at the Staff locker H6, sentry box H11 and middle stall H23, and pushes out of H6 and H11. Use the shared `way.holds()` in [way.js](../src/xr/way.js), not every squeeze. Keep the tracked wrist, reach, gesture distances, trigger and button presses unchanged. Check the Antiquities pack on the next private upload.
+Next: close the glove on confirmed repair handles, starting with the Staff handset. MEASURED: both runs still showed a pointing index finger (`[0,1]`) on the held `phone_handset@J2` at steps 9135, 9255 and 9360 and at the green signal at 9375. Release at 9390 gave `[0,0]`. Use the existing `fix.holds(b)` in [fix.js](../src/xr/fix.js). Keep the index extended on finger buttons and preserve the tap grip through green until release.
 
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
-- ElevenLabs: 0 of 0 credits. First playable headset candidate estimate: Dec 30, 2026 MT. Final film date unknown.
+- ElevenLabs: 0 of 0 credits. First playable candidate available privately Dec 30, 2026 MT. Final game and film finish estimate: UNKNOWN.
