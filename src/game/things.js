@@ -22,6 +22,7 @@ import { buildCoinTray } from './coin-tray.js';
 import { buildOfficeChair } from './office-chair.js';
 import { buildOfficeShell } from './office-shell.js';
 import { buildLobbyShell } from './lobby-shell.js';
+import { buildHallShell } from './hall-shell.js';
 import { buildGuideRack } from './guide-rack.js';
 import { buildRestrooms } from './restrooms.js';
 import { buildSinkWall } from './sink-wall.js';
@@ -433,6 +434,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const seat = body.makers.find(m => m.code === 'N30');
   const officeClock = finished.has('office') ? buildOfficeShell(group, roomOf.office) : null;
   if (finished.has('lobby')) buildLobbyShell(group, roomOf.lobby);
+  if (finished.has('hall')) buildHallShell(group, roomOf.hall);
   const chair = seat && buildOfficeChair(group, seat, PROPS.clatter.place.find(p => p.code === seat.code).rot);
   const brochures = body.makers.find(m => m.code === 'N28');
   const guideRack = brochures && buildGuideRack(group, brochures, map, rules.hand.body);

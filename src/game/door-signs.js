@@ -82,9 +82,10 @@ export function buildDoorSigns(map, nav) {
     const w = arch ? 1.23 : 0.8, h = w * H / W;
     const point = (u, v, away) => [d.x + nx * away + nz * u, high + v, d.y + nz * away - nx * u];
     const corners = (depth) => [point(-w, -h, depth), point(w, -h, depth), point(w, h, depth), point(-w, h, depth)];
-    // The Lobby cornice sticks out across the top of the Great Hall
-    // plate. Mount it just beyond the brass cheeks, on this side only.
+    // Keep the faces outside the projecting cornices at either end
+    // of the hall. The plates on the reverse side keep their old depth.
     const proud = from === 'lobby' && d.code === 'D16' ? .193
+      : from === 'hall' && d.code === 'D11' ? .158
       : from === 'rest' || from === 'office' ? .129 : .083;
     faces.set(d.code + ':' + from, plate(corners(map.wall + proud), corners(map.wall - 0.003), to));
   }
