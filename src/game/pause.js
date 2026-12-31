@@ -1,4 +1,4 @@
-import { DAWN_GOAL, faultLocation, shiftLog, turnText } from './directions.js';
+import { DAWN_GOAL, GETTING_OUT, faultLocation, shiftLog, turnText } from './directions.js';
 import { atEdgeOf, coverPrompt, wordsOf, WORDS } from './input.js';
 import { pauseAlarm, pausedRepair } from './repair-guide.js';
 
@@ -32,12 +32,15 @@ export function pauseInfo(session, view, warning, hands, inHeadset = false) {
     action = desktop = route.cover.turn;
   } else {
     objective = fixed === total ? DAWN_GOAL + '.'
+      : b.exitQueued ? 'No active alarms.'
       : cover ? 'No active alarms. Wait for the next one.'
       : inHeadset ? 'Watch the tablet for alarms.' : 'No active alarms.';
   }
   // A repair and a confirmed discovery both need the real way out.
   // A nearby patrol alone still calls for staying put.
-  if (cover && (job || warning?.exit)) {
+  if (b.exitQueued) {
+    action = desktop = GETTING_OUT;
+  } else if (cover && (job || warning?.exit)) {
     const full = b.holding >= 0;
     if (hands) action = coverPrompt(wordsOf(hands), atEdgeOf(hands), cover, true, full);
     desktop = coverPrompt(WORDS.keys, null, cover, true, full);

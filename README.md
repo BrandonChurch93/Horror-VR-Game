@@ -93,7 +93,7 @@ The warning music has [visual cues that work with the sound off](FLOWS.md#play-w
 
 In cover, “Danger · Stay hidden” means a hunter is near. Watch through the opening. If you raise the tablet, the warning replaces the repair arrow. You can still read alarms and change cameras, but the Lamplighter can see the glow.
 
-“Spotted” means a hunter has found your hiding place. Try to get out now. In VR, follow the grip instruction beside the opening. On desktop, press E, even with the tablet up. Switching off the light won't make the hunter forget.
+“Spotted” means a hunter has found your hiding place. Try to get out now. In VR, follow the grip instruction beside the opening. On desktop, press E, even with the tablet up. Switching off the light won't make the hunter forget. If you see “Spotted” with “Getting out”, the hunter still knows where you are. Start moving as soon as you're clear.
 
 If the Lamplighter finds you, you can start your sprint during the push out. Tilt the left stick, click it once and keep it tilted through the turn. On desktop, hold Shift as you move. Run around a corner to break sight. The tablet keeps the repair list but drops the arrow during the escape. When the Lamplighter’s music fades, follow the repair signs again. It may still be searching.
 
@@ -160,6 +160,8 @@ Check a camera on the way. The arrow follows your turn, not the camera's view. I
 After a repair, a short message can point to open cover in the same room if no other alarm needs attention. Check the cameras right away and the turn will be there when you close the tablet, even if you've turned around. It stays up longer if you keep getting closer, even at a sneak. It points to a hiding place, not a safe path past the hunters.
 
 On desktop, face the entrance and press E at the prompt. In VR, use the ribbed handle, not the sign. Grip and pull a door toward you, slide a cloth in the direction of its arrow, or squeeze a bare bar. Let go once inside. When you're ready to leave, take the handle again and push the door away, slide the cloth or squeeze the bar.
+
+Let go partway through a push or slide to stay inside. Once you see “Getting out”, you can release the grip. The game has accepted the exit. You don't need a second squeeze or another press of E. Check the opening before you commit: “Getting out” is not an all-clear.
 
 At the [wolf exhibit](FLOWS.md#hide-in-the-wolf-diorama), turn right around the glass and look for the brass paw. Amber ends mean you can reach the handle. Blue bands mean you're holding it. Pull toward you until the handle turns green. The number shows how far you still have to pull. Green confirms the door opened, not that you escaped the Statue's notice.
 

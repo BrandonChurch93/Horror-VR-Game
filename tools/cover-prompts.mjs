@@ -768,8 +768,12 @@ function underCover(W, edge, spot, exit) {
   body.step(blank, n);
   assert.equal(b.prompt, n.coverGoal + DISPATCH_BREAK + 'Exit: ' + exit);
   body.step({ ...blank, use: true }, n);
-  assert.equal(b.prompt, n.coverGoal + DISPATCH_BREAK + (edge ? 'Getting out' : 'Exit: ' + exit));
+  assert.equal(b.prompt, n.coverGoal + DISPATCH_BREAK + 'Getting out');
+  assert.equal(read().handAction ?? read().keyAction, 'Getting out');
+  assert.equal(read().objective, 'Survive until 6 AM.');
   assert(body.human().leave);
+  assert(!b.exitQueued);
+  quiet.night = n;
   n.coverGoal = '';
   body.step(blank, n);
   assert.equal(b.prompt, ordinary);
@@ -778,7 +782,11 @@ function underCover(W, edge, spot, exit) {
     body.step({ ...blank, tablet }, n);
     assert.equal(b.prompt, (tablet ? '' : cue + DISPATCH_BREAK) + (cue === wait ? waitLabel : 'Exit: ' + exit));
     body.step({ ...blank, tablet, use: true }, n);
-    assert.equal(b.prompt, (tablet ? '' : cue + DISPATCH_BREAK) + (edge ? 'Getting out' : 'Exit: ' + exit));
+    const leaving = cue === wait || tablet ? 'Getting out' : 'Spotted' + DISPATCH_BREAK + 'Getting out';
+    assert.equal(b.prompt, leaving);
+    assert(b.exitQueued);
+    assert.equal(read().handAction ?? read().keyAction, 'Getting out');
+    assert.equal(read().objective, 'No active alarms.');
     assert(body.human().leave);
     body.step({ ...blank, tablet, use: true }, n);
     assert(!body.human().leave);
@@ -835,10 +843,25 @@ function queuedGrip(W, h, inside, warning = '') {
   const distance = slides.includes(h) ? (warning ? '1 cm to go' : 'slide ' + slide + ' 1 cm')
     : warning ? '1 cm left' : inside ? 'push 1 cm' : 'pull 1 cm';
   assert.equal(move(need - .001, true), heading + W.grab + ' held: ' + distance);
-  const pending = inside ? heading + 'Getting out' : 'Getting in';
+  assert(!b.exitQueued);
+  const facts = warning === wait ? (antiquities(h) ? '5:59 / 6 AM' + DISPATCH_BREAK : '') : heading;
+  const pending = inside ? facts + 'Getting out' : 'Getting in';
   assert.equal(move(need, true), pending);
   assert.equal(move(need, false), pending);
+  assert.equal(b.exitQueued, inside);
+  if (inside) {
+    // Pause after the glove opens, before the next rules tick. A
+    // player leaving the headset needs no second press on either input.
+    const session = { body, cfg: rules, clock: '4:35 AM', roomName: () => 'Restrooms',
+      night: { ...n, jobs: [{ code: 'J12', prog: .75, fixedAt: -1 }] } };
+    const view = { night: 1, hidden: 1, prompt: b.prompt, route: { here: h.name } };
+    const paused = pauseInfo(session, view, pausedWarning(view, null, null, b), source);
+    assert.equal(paused.objective, 'Tap in Restrooms. 1.3 s left in total.');
+    assert.equal(paused.handAction, 'Getting out');
+    assert.equal(paused.keyAction, paused.handAction);
+  }
   const action = body.human();
+  assert(!b.exitQueued);
   assert.equal(action.hide, inside ? -1 : h.i);
   assert.equal(action.leave, inside);
   assert.equal(move(0, false), idle);
@@ -1073,7 +1096,7 @@ for (const light of ['left', 'right']) {
   turnAtExit(W, edge);
   for (const full of [false, true]) holdThroughEntry(W, full);
   for (const h of [confessional, wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) for (const inside of [false, true]) queuedGrip(W, h, inside);
-  // A patrol takes priority over a repair, even after release.
+  // A patrol takes priority until the stroke is complete.
   for (const h of [wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) queuedGrip(W, h, true, wait);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
@@ -1137,4 +1160,4 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), W.grab + (inside ? ' held: push 15 cm' : ' held: pull 20 cm'));
   }
 }
-console.log('Cover prompts: keyboard, both hands, word-only routes to the Staff phone and locker, Reset, booth, keypad and sentry box, tap and stall, 30°/45° snap, trolley and cupboard grips, crouch, sidesteps, backing away, early reach, closed cover, slides and regrip passed.');
+console.log('Cover prompts: keyboard, both hands, word-only routes to the Staff phone and locker, Reset, booth, keypad and sentry box, tap and stall, 30°/45° snap, trolley and cupboard grips, crouch, sidesteps, backing away, early reach, closed cover, slides, regrip and queued exits through pause passed.');

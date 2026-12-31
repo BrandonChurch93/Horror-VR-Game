@@ -478,6 +478,8 @@ const danger = (action, heading = 'Danger') => ({ heading, action, line: heading
 const STAY_HIDDEN = danger('Stay hidden');
 const HOLD_STILL = danger('Hold still');
 const SPOTTED = danger('Get out', 'Spotted');
+export const GETTING_OUT = 'Getting out';
+const SPOTTED_LEAVING = danger(GETTING_OUT, SPOTTED.heading);
 // The raised tablet hides the keyboard prompt. In VR the grip stays visible.
 const SPOTTED_KEYS = danger('E to get out', SPOTTED.heading);
 export const DAWN_GOAL = 'Survive until 6 AM';
@@ -508,14 +510,23 @@ export function coverHeading(warning, goal) {
 }
 
 // A patrol calls for waiting even when the dawn clock shares its line.
-export const waitingInCover = heading => heading === STAY_HIDDEN.line || heading.startsWith(STAY_HIDDEN.line + ' · ');
+const WAIT_WITH_CLOCK = STAY_HIDDEN.line + ' · ';
+export const waitingInCover = heading => heading === STAY_HIDDEN.line || heading.startsWith(WAIT_WITH_CLOCK);
+
+// Keep the facts (a discovery, the clock or a fault), not instructions
+// to wait or press again after the guard has committed to leaving.
+export function exitHeading(heading) {
+  if (heading === SPOTTED.line) return SPOTTED.heading;
+  if (heading === STAY_HIDDEN.line) return '';
+  return heading.startsWith(WAIT_WITH_CLOCK) ? heading.slice(WAIT_WITH_CLOCK.length) : heading;
+}
 
 // A patrol calls for waiting, a discovery for leaving. Keep the exit
 // control beside either warning even on a single-line sill.
 export function coverStatus(prompt) {
   if (!prompt?.includes(DISPATCH_BREAK)) return null;
   const [heading, exit] = prompt.split(DISPATCH_BREAK);
-  const found = heading === SPOTTED.line;
+  const found = heading === SPOTTED.line || heading === SPOTTED.heading;
   const danger = found || waitingInCover(heading);
   const compact = found ? SPOTTED.heading : danger ? heading.replace(STAY_HIDDEN.line, 'Wait')
     : heading.endsWith(' · ' + NO_ALARMS) ? 'No alarms'
@@ -543,6 +554,8 @@ function controlCue(heading, key, action) {
 export function pausedWarning(view, warning, tabletWarning, body) {
   const inCover = view.hidden === 1 && coverStatus(view.prompt);
   const tabletLine = view.tablet && view.tabletWords?.warning;
+  if (body?.exitQueued) return inCover?.heading === SPOTTED.heading || tabletLine === SPOTTED_LEAVING.line
+    ? pausedDanger(SPOTTED_LEAVING) : null;
   if (inCover?.heading === SPOTTED.line || tabletLine === SPOTTED.line || tabletLine === SPOTTED_KEYS.line)
     return { objective: SPOTTED.heading, exit: true };
   if (tabletLine) {
@@ -773,6 +786,9 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null, esc
     // arch in that interval; the new room did not stop the Statue.
     if (pursuit === 'statue' && b.phase === 'free' && b.statueHold === 'room' && route?.room) heldRoom ??= route.room;
     if (!b.tablet) return { warning: null };
+    // The desktop prompt is hidden by the tablet. Confirm the exit on
+    // the feed as well, without pointing back through the search.
+    if (b.exitQueued) return { warning: wait === SPOTTED.line ? SPOTTED_LEAVING.line : GETTING_OUT, escape: {} };
     // Behind cover, a repair arrow can point straight back into the
     // search. Keep the log but withhold the bearing, even in haze.
     // Light advice is preventive. Once found, going dark won't undo it.

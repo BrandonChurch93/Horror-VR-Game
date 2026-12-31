@@ -260,6 +260,12 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
     { objective: 'Stay hidden', action: 'Tablet glow · X to close', desktop: 'Tablet glow · Tab to close' });
   glow.hear([music('listener', 'lamp')]);
   assert.deepEqual(glow.panel(raised, 'X'), { warning: wait, escape: { heading: 'Danger', coverAction: 'wait' } });
+  const leaving = { ...raised, exitQueued: true };
+  for (const key of ['X', 'A', 'Tab']) {
+    assert.deepEqual(glow.panel(leaving, key), { warning: 'Getting out', escape: {} });
+    assert.equal(pausedWarning({ ...hiding, tablet: true, tabletWords: { warning: 'Getting out' } }, null, glow, leaving), null);
+  }
+  assert.deepEqual(glow.panel({ ...leaving, tablet: false }, 'X'), { warning: null });
   // Only confirmed discovery overrides the guard's mix. Darkness,
   // changing hands and overlapping tracks can't bring the wait back.
   const found = 'Spotted · Get out', exit = 'Exit: left grip + push';
@@ -267,6 +273,10 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   assert.deepEqual(coverStatus(prompt), { heading: found, exit, danger: true, compact: 'Spotted' });
   const leave = { objective: 'Spotted', exit: true };
   assert.deepEqual(pausedWarning({ hidden: 1, prompt }), leave);
+  const underway = { objective: 'Spotted', action: 'Getting out', desktop: 'Getting out' };
+  const committed = 'Spotted' + DISPATCH_BREAK + 'Getting out';
+  assert.deepEqual(coverStatus(committed), { heading: 'Spotted', exit: 'Getting out', danger: true, compact: 'Spotted' });
+  assert.deepEqual(pausedWarning({ hidden: 1, prompt: committed }, null, glow, leaving), underway);
   assert.equal(pausedWarning({ hidden: .6, prompt }), null);
   for (const sounds of [[music('lamp')], [music('statue')], [music('listener', 'lamp')], [pulse]]) {
     const line = coverWait(sounds, true);
@@ -278,10 +288,14 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
       assert.equal(warning, key === 'Tab' ? 'Spotted · E to get out' : found);
       assert.deepEqual(escape, { heading: 'Spotted', coverAction: 'exit' });
       assert.deepEqual(pausedWarning({ hidden: 1, prompt: exit, tablet: true, tabletWords: { warning } }), leave);
+      const queued = glow.panel(leaving, key);
+      assert.deepEqual(queued, { warning: 'Spotted · Getting out', escape: {} });
+      assert.deepEqual(pausedWarning({ hidden: 1, tablet: true, tabletWords: queued }, null, glow, leaving), underway);
     }
   }
   glow.hear([pulse], '');
   assert.equal(glow.read(raised, 'X'), null);
+  assert.equal(glow.read(leaving, 'X'), 'Getting out');
 
   // A confirmed discovery and its pursuit must belong to the same
   // stay. The lamp's music by itself isn't an order to start running.

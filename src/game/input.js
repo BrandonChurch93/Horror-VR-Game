@@ -61,7 +61,7 @@
 // start: the title's line; help: the lines under it; tune: the tuning panel's title, which names the key that shows it (R46;
 // left out, the title is the one word "Tuning").
 import { BODY_HZ } from '../core/time.js';
-import { DISPATCH_BREAK, waitingInCover } from './directions.js';
+import { DISPATCH_BREAK, GETTING_OUT, exitHeading, waitingInCover } from './directions.js';
 import { KEYPAD } from './repair-guide.js';
 
 export const WORDS = {
@@ -313,8 +313,10 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
   const byHand = h && edge?.(h.code);
   // The raised tablet owns the clock and warnings. Keep the neutral
   // exit label on the grip, even when it's asking for lights out.
+  if (inside && pending) heading = exitHeading(heading);
   const prefix = inside && heading && !tablet ? heading + DISPATCH_BREAK : '';
-  if (byHand && pending) return prefix + (inside ? 'Getting out' : 'Getting in');
+  if (inside && pending) return prefix + GETTING_OUT;
+  if (byHand && pending) return 'Getting in';
   const action = byHand && edge.hint?.(h, inside);
   if (action === 'approach') return '';
   const exit = prefix + 'Exit: ';

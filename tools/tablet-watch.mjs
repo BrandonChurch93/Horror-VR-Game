@@ -291,6 +291,22 @@ for (const nocam of [false, true]) {
     assert.equal(found.jobs.length, 3);
     assert.deepEqual(pauseTablet(found, inside), { objective: 'Spotted', exit: true });
     if (nocam) assert.deepEqual(outage.lines, ['The camera server is down.', ...panel.warning.split(' · ')]);
+    const leaving = { ...inside, exitQueued: true };
+    const queued = warning.panel(leaving, key);
+    const accepted = check(key, 8, route, queued.warning, null, queued.escape);
+    assert.equal(accepted.warning, 'Spotted · Getting out');
+    assert.deepEqual(pauseTablet(accepted, leaving), { objective: 'Spotted', action: 'Getting out', desktop: 'Getting out' });
+    assert.equal(accepted.jobs.length, 3);
+    if (nocam) assert.deepEqual(outage.lines, ['The camera server is down.', 'Spotted', 'Getting out']);
+  }
+  warning.hear([music('listener')]);
+  for (const key of ['Tab', 'X', 'A']) {
+    const leaving = { ...inside, exitQueued: true };
+    const queued = warning.panel(leaving, key);
+    const accepted = check(key, 8, route, queued.warning, null, queued.escape);
+    assert.equal(accepted.warning, 'Getting out');
+    assert.equal(pauseTablet(accepted, leaving), null);
+    assert.equal(warning.read(inside, key), 'Danger · Stay hidden');
   }
 }
 // All three alarms stay legible when the recorder fails. Keep the
