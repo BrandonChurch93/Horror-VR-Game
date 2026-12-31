@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
-import { Scene, PerspectiveCamera, NormalBlending, NoBlending } from 'three';
+import { Scene, PerspectiveCamera, NormalBlending, NoBlending, ShaderLib } from 'three';
 import { buildCreatures } from '../src/creatures/standins.js';
 
 // Read the visibility tables as Vite does in the game.
@@ -21,6 +21,23 @@ const shade = () => fade.material.uniforms.shade.value;
 const queue = () => [mesh.renderOrder, mat.transparent, mat.blending];
 const patrol = [0, false, NormalBlending], close = [fade.renderOrder + 1, true, NoBlending];
 const pose = neck.quaternion.toArray();
+
+// A tablet draw borrows the same casting as the player. Both programs
+// must use the current view, even if one compiled with the feed active.
+function casting() {
+  const shader = { ...ShaderLib.standard, uniforms: {} };
+  mat.onBeforeCompile(shader);
+  return shader.uniforms;
+}
+const player = casting();
+assert.equal(player.uPlayerView.value, 1);
+creatures.onCamera(true);
+const cameraFeed = casting();
+assert.equal(player.uPlayerView.value, 0);
+assert.equal(cameraFeed.uPlayerView.value, 0);
+creatures.onCamera(false);
+assert.equal(cameraFeed.uPlayerView.value, 1);
+assert.equal(player.uMetal.value.getHexString(), rules.stage.statue.bronze.slice(1));
 
 async function prepare(path, mode, expected) {
   let lost = false, target = null;
@@ -73,4 +90,4 @@ assert.deepEqual(queue(), close);
 creatures.reset();
 assert.deepEqual(queue(), patrol);
 assert(!fade.visible && shade() === 0);
-console.log('PASS: one close-up compile, no extra draw, office skip, loss, interruption, catch and retry.');
+console.log('PASS: camera and player lighting, one close-up compile, no extra draw, office skip, loss, interruption, catch and retry.');

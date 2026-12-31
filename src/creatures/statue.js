@@ -48,17 +48,19 @@ function castingMap() {
 
 function foundry(S) {
   const cloth = {color:new THREE.Color(S.suit)}, metal = {color:new THREE.Color(S.bronze)};
+  const playerView = {value:1};
   const material = new THREE.MeshStandardMaterial({
     vertexColors:true, bumpMap:castingMap(), bumpScale:.48, roughness:1,
   });
-  material.customProgramCacheKey = () => 'S22-scored-casting';
+  material.customProgramCacheKey = () => 'S22-scored-casting-sky';
   material.onBeforeCompile = sh => {
     sh.uniforms.uSuit = {value:cloth.color};
     sh.uniforms.uMetal = {value:metal.color};
     sh.uniforms.uDusk = PLAY.floor;
+    sh.uniforms.uPlayerView = playerView;
     sh.vertexShader = 'attribute float finish; attribute float castPart; varying vec2 castSurface;\n' +
       sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncastSurface = vec2(finish,castPart);');
-    sh.fragmentShader = 'uniform vec3 uSuit, uMetal, uDusk; varying vec2 castSurface;\n' +
+    sh.fragmentShader = 'uniform vec3 uSuit, uMetal, uDusk; uniform float uPlayerView; varying vec2 castSurface;\n' +
       sh.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec3 age = texture2D(bumpMap, vBumpMapUv).rgb;
@@ -77,9 +79,20 @@ function foundry(S) {
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           normal = normalize(mix(nonPerturbedNormal,normal,alloyWeight * smoothstep(.19,.34,castSurface.x)));`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-          float rim = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
+          float rim = 1.0 - saturate(dot(normal, geometryViewDir));
           reflectedLight.indirectDiffuse += uDusk * (diffuseColor.rgb * (.6 + metal*.66 + 3.0 * rim * rim)
-            + vec3(.055) * rim * rim * (1.0 - metal));`)
+            + vec3(.055) * rim * rim * (1.0 - metal));
+
+          // At the far doorway the shoulders are only a few pixels wide.
+          // Broaden the skylight reflection on the folds and worn bronze,
+          // not on oil or eye sockets. World up in view space follows
+          // neither a head tilt nor the flashlight. No fill at the catch.
+          float farView = uPlayerView * smoothstep(4.0, 12.0, length(vViewPosition));
+          float sky = saturate(.28 + .72 * dot(nonPerturbedNormal, viewMatrix[1].xyz));
+          vec3 skylight = mix(uDusk, vec3(uDusk.g), .7);
+          float clothSheen = (1.0 - metal) * (.05 + .28 * sky + .27 * rim);
+          vec3 bronze = diffuseColor.rgb * alloyWeight * (1.0 - hollow) * (2.1 + 4.0 * sky + 1.2 * rim);
+          reflectedLight.indirectSpecular += farView * skylight * (clothSheen + bronze);`)
         .replace('#include <opaque_fragment>', `
           // Worn brass holds a warm reflection even under the cold skylight.
           // Leave the cloth, black recesses and wet oil highlights alone.
@@ -87,7 +100,7 @@ function foundry(S) {
           #include <opaque_fragment>`);
   };
   if (S.floor) floorLit(material);
-  return {mat:material, cloth:[cloth], metal:[metal]};
+  return {mat:material, cloth:[cloth], metal:[metal], onCamera(on) { playerView.value = on ? 0 : 1; }};
 }
 
 // Lifted lapels, double points, tie, sagging pockets and the split coat tails.

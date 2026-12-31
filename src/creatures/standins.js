@@ -244,6 +244,7 @@ export function buildCreatures(map, rules) {
   // the rules never have it. Any creature's model can carry it: its dark cloth goes in `cloth`, its metal in `metal`.
   const feedParts = rigs.flatMap((r) => [...(r.cloth ?? []).map((m) => [m, 'cloth']), ...(r.metal ?? []).map((m) => [m, 'metal'])]), own = feedParts.map(([m]) => m.color.clone());
   function onCamera(on, tint = null) {
+    rigs[0].onCamera(on); // infrared replaces the player's distant skylight reflection
     const lum = tint ? 0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b : 1;
     feedParts.forEach(([m, key], i) => {
       const k = on ? rules.stage.feed[key] ?? 0 : 0;
