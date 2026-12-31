@@ -208,7 +208,7 @@ try {
     const free = (room, seconds) => until((r) => { const n = window.__game.night(); return !n.lit.includes(r) && !n.resting.includes(r); }, room, seconds);
     const waiting = [];
     const trySwitch = async (sw) => {
-      const m = await N.mark(), words = await N.stand([sw.x, sw.z], sw.node, '^E: light on');
+      const m = await N.mark(), words = await N.stand([sw.x, sw.z], sw.node, '^E: room light on');
       if (words) await tap('KeyE');
       const lit = !!words && await until((r) => window.__game.night().lit.includes(r), sw.room, 3), sound = lit && await N.heard('light on', 'room', sw.room, m, 4);
       done.push({ i: sw.i, room: sw.room, words, lit, sound, at: (await state()).clock });
@@ -219,7 +219,7 @@ try {
     for (const sw of waiting) { if (!(await free(sw.room, 120))) { done.push({ i: sw.i, room: sw.room, words: null, lit: false, sound: false, note: 'the room\'s breaker did not come back in 2 minutes' }); continue; } await trySwitch(sw); }
     say('each of the 16 light switches lights its room, and the sound is sent', done.length === 16 && done.every((d) => d.lit && d.sound), { lit: done.filter((d) => d.lit).length, of: 16, rooms: rooms.size, failed: done.filter((d) => !d.lit).map((d) => d.room) });
     // off by hand, and the breaker then rests
-    { const sw = waiting.at(-1) ?? things.switches[0], m = await N.mark(), words = await N.stand([sw.x, sw.z], sw.node, '^E: light off');
+    { const sw = waiting.at(-1) ?? things.switches[0], m = await N.mark(), words = await N.stand([sw.x, sw.z], sw.node, '^E: room light off');
       if (words) await tap('KeyE');
       const off = !!words && await until((r) => !window.__game.night().lit.includes(r), sw.room, 3), sound = off && await N.heard('light off', 'room', sw.room, m, 4);
       const m2 = await N.mark(), rest = await N.stand([sw.x, sw.z], sw.node, '^E: light switch \\(the breaker is resting\\)');

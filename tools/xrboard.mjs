@@ -139,6 +139,33 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       'Reset countdown stays with its unit at ' + seconds + ' s', printed.join(' / '));
   }
 }
+// Model a wide headset font. A short control can fit at the second
+// reduction, but a long destination must still wrap rather than vanish.
+{
+  const { w } = make(), board = w.boards.small;
+  pen.measureText = function (text) {
+    const px = Number(this.font.match(/(\d+)px/)[1]);
+    return { width: text.length * px * (this.font.startsWith('700') ? .58 : .50) };
+  };
+  try {
+    const turn = 'Lights hold it · Ahead: Lobby';
+    for (const [cue, action] of [
+      ['', 'Reach for switch: right hand'], ['', 'Right trigger: room light on'],
+      [turn, 'Right trigger: room light off'], [turn, 'Left trigger: beam off'], [turn, ''],
+      ['Lights hold it · Bear right: Service corridor', 'Right trigger: beam off']
+    ]) {
+      const lines = [{ text: cue, size: .24, bold: true, oneRow: true, balance: true },
+        { text: action, size: .28, oneRow: true }].filter(l => l.text);
+      printed.length = 0;
+      w.frame({ screen: null, prompt: { lines }, head: [0, 1.62, 0], yaw: 0 });
+      const expected = lines.map(l => l.text);
+      const long = cue.includes('corridor');
+      say(board.fits && printed.join(' ') === expected.join(' ') &&
+        (long ? printed.length > expected.length : printed.length === expected.length && board.small >= .84),
+        'Switch control and turn: ' + expected.join(' / '), printed.join(' / '));
+    }
+  } finally { pen.measureText = measureText; }
+}
 // Turning the head during a sprint changes the direction, not the
 // heading. Leave both intact on the same two rows without a third line.
 {
@@ -500,7 +527,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   say(normal.inside && normal.y === 1.62 + XR.words.prompt.up, 'letting go restores the low directions', normal.y);
   // The route from the sheeted trolley curves past the switch at the
   // Workshop door. The guard turns 30 degrees and steps diagonally.
-  const atDoor = (x, z, deg) => view([x, 1.62, z], THREE.MathUtils.degToRad(deg), 0, 'Left trigger: light on', false, true);
+  const atDoor = (x, z, deg) => view([x, 1.62, z], THREE.MathUtils.degToRad(deg), 0, 'Left trigger: room light on', false, true);
   const lights = [atDoor(35.687, 10.256, -50), atDoor(35.8, 10.05, -10), atDoor(35.981, 9.744, -40)];
   const sidesteps = ['Forward right · Beam holds it', 'Forward right · Aim again', 'Turn on the flashlight', 'Turn around to switch']
     .map(move => view([27.79, 1.62, 34.41], -.47, -.09, 'Green switch by Security|' + move, true));
@@ -508,8 +535,10 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const aisle = ['Walk forward · Beam holds it', 'Forward right · Beam holds it', 'Step right · Aim again', 'Turn right to switch']
     .map(move => view([28.128, 1.62, 28.26], -Math.PI/2, -.09, 'Green switch by arch|' + move, true));
   const leave = ['Left', 'Right'].flatMap(hand => [
-    view([28.128, 1.62, 29.26], -9.292, -.48, 'Lights hold it · Left: Lobby|' + hand + ' trigger: light off', false, true),
-    view([28.128, 1.62, 29.26], -8.247, -.09, 'Lights hold it · Ahead: Lobby|' + hand + ' trigger: light off', false, true)
+    view([28.128, 1.62, 29.26], -9.292, -.48, 'Lights hold it · Left: Lobby|' + hand + ' trigger: room light off', false, true),
+    view([28.128, 1.62, 29.26], -9.292, -.48, 'Lights hold it · Left: Lobby|' + hand + ' trigger: beam off', false),
+    view([28.128, 1.62, 29.26], -7.104, -.09, 'Lights hold it · Right: Lobby|' + hand + ' trigger: beam off', false),
+    view([28.128, 1.62, 29.26], -8.247, -.09, 'Lights hold it · Ahead: Lobby|' + hand + ' trigger: room light off', false, true)
   ]);
   leave.push(view([28.128, 1.62, 29.26], -Math.PI/2, -.09, 'Room lights hold the Statue|Bear right: Lobby', false));
   say([...aisle, ...leave].every(p => p.inside), 'Great Hall sidesteps, room hold and exit beside the switch fit both eyes',

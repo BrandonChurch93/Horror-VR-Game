@@ -61,7 +61,7 @@ export async function run(ctx, opt = {}) {
       await fresh();
       const sw = (await P.things()).switches.find((s) => s.room === CAMS[i].room);
       await P.put(sw.node[0], sw.node[1], sw.x, sw.z);
-      const sees = await P.screenIs((want) => window.__game.screen().prompt === want, 'E: light on', 8 * 2 ** k);
+      const sees = await P.screenIs((want) => window.__game.screen().prompt === want, 'E: room light on', 8 * 2 ** k);
       const prompt = (await P.screen()).prompt;
       await P.tap('KeyE');
       const on = await P.until((e, room) => e.lit.includes(room), CAMS[i].room, 12 * 2 ** k, state.step);

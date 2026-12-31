@@ -326,7 +326,7 @@ export function installXR(o) {
     const t = G.screens.text();
     return { title: t.title ? t : null, keys,
       words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, routeCue: t.routeCue, coverCue: t.coverCue,
-      hunterCue: t.hunterCue, byDesk: t.byDesk, black: t.black, hidden: t.hidden };
+      hunterCue: t.hunterCue, offPlate: t.offPlate, byDesk: t.byDesk, black: t.black, hidden: t.hidden };
   }
   function boards(w, raised, sill) {
     let screen = null, prompt = null;
@@ -350,7 +350,7 @@ export function installXR(o) {
       } else if (direction) {
         lines.push({ text: alarm, size: 0.23, balance: true, gap: 0.28 });
         lines.push({ text: direction, size: 0.24, bold: true, ink: w.coverCue ? '#a3e5c5' : '#ffce80', balance: true });
-      } else if (w.routeCue) lines.push({ text: alarm, size: 0.24, bold: true, ink: '#ffce80', balance: true });
+      } else if (w.routeCue) lines.push({ text: alarm, size: 0.24, bold: true, ink: '#ffce80', balance: true, oneRow: w.offPlate != null });
       else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
     }
     if (w.prompt) {
@@ -362,7 +362,7 @@ export function installXR(o) {
       else if (status) {
         lines.push({ text: status.heading, size: 0.215, bold: true, ink, gap: 0.32 });
         lines.push({ text: status.exit, size: 0.215 });
-      } else lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1 });
+      } else lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1, oneRow: w.switchControl });
     }
     if (lines.length) prompt = { lines, raised, route: w.routeCue };
     return { screen, prompt };
@@ -634,8 +634,14 @@ export function installXR(o) {
       const switchLine = ownLine && fNow?.kind === 'switch';
       // The body can face the plate before the working glove can use it.
       // Keep the plate's anchor and any outage or cooldown message intact.
-      if (switchLine && !hands.state.near && /: light (on|off)$/.test(w.prompt))
-        w.prompt = wordsOf(source).reachSwitch;
+      w.switchControl = fNow?.kind === 'switch' && (fNow.canLight || fNow.canDarken) &&
+        !!w.prompt && w.prompt === gb.state.prompt;
+      if (w.switchControl && !hands.state.near) {
+        // Use this picture's glove pose, not the previous simulation step.
+        // After the beam is off, leave the exit turn alone on the board.
+        if (w.offPlate != null) w.prompt = w.offPlate;
+        else if (switchLine) w.prompt = wordsOf(source).reachSwitch;
+      }
       // A turn can be on screen before the hand is in reach. Use the same
       // high position as the grip instruction, but only for the actual cue:
       // a repair count or hunter warning can be showing on the same route.

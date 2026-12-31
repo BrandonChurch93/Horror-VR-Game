@@ -199,18 +199,22 @@ function draw(board, lines, { back }) {
   let rows = [], total = 0, k = 1;
   for (;;) {
     rows = []; total = 0;
+    let splitControl = false;
     for (const l of lines) {
       if (!l || !l.text) continue;
       const px = Math.max(8, Math.round(H * (l.size ?? 0.08) * k));
       g.font = `${l.bold ? '700' : '400'} ${px}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
       const width = W - 2 * pad, wrapped = wrap(g, l.text, width);
+      // Don't strand "off" or the hand name on its own row at a switch.
+      // Try two smaller sizes before wrapping a genuinely long instruction.
+      if (l.oneRow && wrapped.length > 1 && k > 0.85) splitControl = true;
       const group = l.balance ? balance(g, l.text, width, wrapped) : wrapped;
       for (const t of group) rows.push({ t, px, font: g.font, dim: !!l.dim, ink: l.ink, left: l.left, gap: l.gap ?? 0.45 });
       if (group.length && l.after != null) rows.at(-1).gap = l.after;
     }
     for (const r of rows) total += r.px * (1 + r.gap);
     if (rows.length) total -= rows.at(-1).px * rows.at(-1).gap;      // no gap under the last line
-    if (total <= room || k < 0.4) break;
+    if ((!splitControl && total <= room) || k < 0.4) break;
     k *= 0.92;
   }
   let y = Math.max(pad * 0.4, (H - total) / 2);

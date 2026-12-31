@@ -1,10 +1,10 @@
 // The words that tell the player what E does (the prompt), by hand, on the picture the player gets. Two things the lead saw
 // in a scripted night and passed on as R54 (Dec 11, 6:23 PM MT), held here as lines:
-//   light-off-S<n>   at each of the 16 switches with the room's light on, the prompt ("E: light off") can be read on the
+//   light-off-S<n>   at each of the 16 switches with the room's light on, the prompt ("E: room light off") can be read on the
 //                    picture. My measure, not the kit's: the reader of words (tesseract) is given the plate the words stand
 //                    on as it is, three times bigger and nothing brightened, and must give back the prompt's words (two
 //                    letters wrong allowed). The line also gives how far the words stand from the plate, as a ratio
-//                    (see `ink` in play-lib), with the room dark ("E: light on") and with it lit.
+//                    (see `ink` in play-lib), with the room dark ("E: room light on") and with it lit.
 //   tablet-prompt    stood at an open hiding spot with the tablet lifted, the prompt for E is not on the picture (the lead's
 //                    reading in R54: no prompt while the tablet is up). The line gives what the state says and what the reader
 //                    of words finds where the prompt is drawn.
@@ -30,7 +30,7 @@ export async function run(ctx, opt = {}) {
   const WHO = opt.who ? opt.who.split(',') : null;
   const readAt = async (P, name) => {
     const png = await P.png(opt.shots ? name : undefined), prompt = (await P.screen()).prompt, want = prompt.replace(/^E:\s*/, '');
-    const k = await ink(ctx, png, plateOf(prompt || 'E: light off')), text = words(k.png);
+    const k = await ink(ctx, png, plateOf(prompt || 'E: room light off')), text = words(k.png);
     const wide = words((await ink(ctx, png, BOX)).png);
     return { prompt, read: text, readsIt: prompt ? holds(text, want) : null, readInTheWholeStrip: wide, theWholeStripReadsIt: prompt ? holds(wide, want) : null, ground: k.ground, ink: k.ink, ratio: k.ratio };
   };

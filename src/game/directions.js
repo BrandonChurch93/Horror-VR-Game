@@ -1152,16 +1152,28 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // Never disable use or grip. Hand the line back when the guard stops.
   const passing = remind && directions.code && passingOnRoute(b);
   // Turning away after the room catches the Statue can bring the plate
-  // back into focus. Keep the exit turn beside "light off", as at the bell.
+  // back into focus. Keep the exit turn beside the room light control.
   const leavingSwitch = remind && directions.code && b.statueHold === 'room' &&
     atSwitch(b) && b.focus.o?.room === directions.room;
   const latest = night.jobs.at(-1);
   const fresh = ringing(latest, night.t) || (remind === DELAYED_ALARM && latest?.fixedAt < 0);
+  const turn = directions.turn + ': ' + directions.next;
+  // A lit switch alone is not proof that the Statue is stopped. Only
+  // offer the other trigger while the same-room hold is still in sight.
+  const confirmed = !fresh && roomHold && b.statueHold === 'room';
+  const beamOff = confirmed && b.torch ? FLASHLIGHT[key] + ': beam off' : '';
   if (remind === CONTROL_STOP || leavingSwitch || (passing && atTicketBell(b))) {
-    // The trigger keeps the second line. A single-spaced dot stays on
-    // the same line as the turn, unlike the headset's DISPATCH_BREAK.
-    const prefix = leavingSwitch && roomHold && !fresh ? 'Lights hold it · ' : '';
-    return { text: prefix + directions.turn + ': ' + directions.next, route: true, keepPrompt: true };
+    const cue = { text: turn, route: true, keepPrompt: true };
+    if (leavingSwitch && confirmed) {
+      cue.text = 'Lights hold it · ' + turn;
+      // Desktop can show F above E. In VR the glove at the plate gets
+      // the wall action; withdrawing it frees the line for the beam.
+      if (b.focus.canDarken) {
+        if (key !== 'Tab') cue.offPlate = beamOff;
+        else if (beamOff) cue.text += DISPATCH_BREAK + beamOff;
+      }
+    }
+    return cue;
   }
   // On a detour from a blocked grip, a nearby prop can stay in reach
   // through the entire turn. Keep the requested turn, not an unsolicited
@@ -1216,8 +1228,9 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     return { text, repair: lastFix.code };
   }
   if (!fresh && (!remind || hidden || !directions.code)) return null;
-  if (!fresh && roomHold) return { text: 'Room lights hold the Statue' + DISPATCH_BREAK + directions.turn + ': ' + directions.next, route: true };
-  if (!fresh && remind === FOLLOWING) return { text: directions.turn + ': ' + directions.next, route: true };
+  if (confirmed) return { text: beamOff ? 'Lights hold it · ' + turn + DISPATCH_BREAK + beamOff
+    : 'Room lights hold the Statue' + DISPATCH_BREAK + turn, route: true };
+  if (!fresh && remind === FOLLOWING) return { text: turn, route: true };
   const code = fresh ? latest.code : directions.code;
   const alert = faultLocation(session, code);
   // A second alarm is news, not a change of destination. Keep the

@@ -761,7 +761,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     // At the corridor light plate, waiting out the Listener takes
     // longer than the walking prompt. Don't lose the turn on release.
     const plate = { ...b, x: 29.887, z: 12.917, yaw: -.727, focus: { kind: 'switch' },
-      pace: 'sneak', prompt: vr ? 'Left trigger: light on' : 'E: light on' };
+      pace: 'sneak', prompt: vr ? 'Left trigger: room light on' : 'E: room light on' };
     const hear = makeFirstWarning(), turnBack = makeRouteReminder();
     const shift = { jobs: n.jobs, t: 116 };
     function atPlate(t, sounds) {
@@ -1262,9 +1262,9 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   // Don't turn toward the plate until the guard has actually stopped
   // the charge. Side-step around the pier without turning the beam.
   const aisle = { ...guard, x: 21.007, z: 25.139, yaw: -Math.PI / 2, tablet: false, pace: 'sneak' };
-  const step = (p, sight = floor.clearLine) => {
+  const step = (p, sight = floor.clearLine, key = 'X') => {
     const leg = route(p);
-    return dispatch({ ...session, night: shift }, p, leg, 'X', true, null, alarm.holdsStatue(p, leg, frozen, sight));
+    return dispatch({ ...session, night: shift }, p, leg, key, true, null, alarm.holdsStatue(p, leg, frozen, sight));
   };
   assert.equal(route(aisle).next, 'Lobby');
   aisle.statueHold = 'beam';
@@ -1280,18 +1280,36 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   const wall = { ...aisle, x: 28.128, z: 29.26 };
   assert.match(step(wall).text, /Turn right to switch/);
   const reached = { ...wall, pace: 'still', focus: { kind: 'switch', o: directions.escapeSwitch(wall, shift) },
-    prompt: 'Left trigger: light on' };
+    prompt: 'Left trigger: room light on' };
   assert.equal(reached.focus.o.room, 'hall');
   assert.equal(step(reached), null);
   assert.equal(follow({ ...reached, tablet: true }, 'Tab').escape.control, 'E: Light Great Hall');
   shift.roomLit[sim.R.hall] = 1;
-  const lit = { ...reached, statueHold: 'room', torch: false, yaw: -8.247, prompt: 'Left trigger: light off' };
+  const lit = { ...reached, focus: { ...reached.focus, canDarken: true }, statueHold: 'room',
+    torch: false, yaw: -8.247, prompt: 'Left trigger: room light off' };
   assert.equal(route(lit).next, 'Lobby');
   follow(lit, 'X');
-  assert.deepEqual(step(lit), { text: 'Lights hold it · Ahead: Lobby', route: true, keepPrompt: true });
+  assert.deepEqual(step(lit), { text: 'Lights hold it · Ahead: Lobby', route: true, keepPrompt: true, offPlate: '' });
   assert.deepEqual(step(lit, () => false), { text: 'Ahead: Lobby', route: true, keepPrompt: true });
   const glance = { ...lit, focus: null, prompt: '', yaw: -7.104 };
   assert.deepEqual(step(glance), { text: 'Room lights hold the Statue' + DISPATCH_BREAK + 'Right: Lobby', route: true });
+  for (const [key, beam, wall] of [['X', 'Right trigger', 'Left trigger'], ['A', 'Left trigger', 'Right trigger'], ['Tab', 'F', 'E']]) {
+    const atPlate = { ...lit, torch: true, prompt: wall + ': room light off' };
+    const away = { ...glance, torch: true };
+    const action = beam + ': beam off';
+    const cue = step(atPlate, floor.clearLine, key);
+    assert(cue.keepPrompt);
+    assert.equal(cue.text, 'Lights hold it · Ahead: Lobby' + (key === 'Tab' ? DISPATCH_BREAK + action : ''));
+    assert.equal(cue.offPlate, key === 'Tab' ? undefined : action);
+    assert.deepEqual(step(away, floor.clearLine, key), { text: 'Lights hold it · Right: Lobby' + DISPATCH_BREAK + action, route: true });
+    assert(!noticeInView(atPlate, 0, [{ awake: true, x: atPlate.x, z: atPlate.z - 1 }], cue));
+    assert.equal(step(atPlate, () => false, key).offPlate, undefined);
+    assert(!step(away, () => false, key).text.includes('beam off'));
+    assert(!step({ ...away, statueHold: 'beam' }, floor.clearLine, key).text.includes('beam off'));
+    assert.equal(step({ ...away, tablet: true }, floor.clearLine, key), null);
+    assert.equal(atPlate.prompt, wall + ': room light off');
+    assert(atPlate.torch && away.torch);
+  }
   assert.equal(step(glance, () => false).text, 'Tap in Restrooms' + DISPATCH_BREAK + 'Right: Lobby');
   assert.equal(step({ ...glance, statueHold: null }).text, 'Tap in Restrooms' + DISPATCH_BREAK + 'Right: Lobby');
   assert.equal(step({ ...glance, tablet: true }), null);
@@ -1300,6 +1318,8 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert(!held(glance, { ...frozen, ...change }));
   shift.jobs.push({ code: 'J6', brokeAt: shift.t, fixedAt: -1 });
   assert.match(step(glance).text, /^New: .*Armour hall.*Route: Restrooms.*Right: Lobby/);
+  assert.equal(step({ ...lit, torch: true }).offPlate, undefined);
+  assert(!step({ ...glance, torch: true }).text.includes('beam off'));
   shift.jobs.pop();
   assert(!alarm.needsStatueLight);
   follow({ ...guard, statueHold: 'room' }, 'X');
@@ -1364,7 +1384,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert.equal(route().light, 'face');
   assert(Math.hypot(plate.x - guard.x, plate.z - guard.z) <= .72);
   for (const key of ['X', 'A', 'Tab']) assert.equal(follow(guard, key).warning, key + ': close · Face switch');
-  const ready = { ...guard, tablet: false, focus: { kind: 'switch', o: plate }, prompt: 'Left trigger: light on' };
+  const ready = { ...guard, tablet: false, focus: { kind: 'switch', o: plate }, prompt: 'Left trigger: room light on' };
   assert.equal(onFoot(ready), null);
   const resume = makeRouteReminder();
   resume(ready, shift, route(ready));
@@ -1457,7 +1477,8 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert(!p.focus?.behind);
   assert(player.put(p.x, p.z, plate.x, plate.z));
   step(false);
-  assert.equal(p.prompt, 'E: light off');
+  assert.equal(p.prompt, 'E: room light off');
+  assert(p.focus.canDarken && !p.focus.canLight);
   assert.equal(step(true).sw, plate.i);
   // A body without the keyboard fallback still has to face the control.
   const vr = makeBody({ nav, map, free, sight, rules });
@@ -1529,7 +1550,7 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert.match(step(), /Ahead: Lobby/);
   n.t = 68;
   assert.equal(step(), '');
-  b.x = 27; b.prompt = 'Left trigger: light on';
+  b.x = 27; b.prompt = 'Left trigger: room light on';
   b.focus = { kind: 'switch' }; b.pace = 'still';
   assert.equal(step(), '');
   b.pace = 'walk';
@@ -1735,7 +1756,7 @@ for (const [x, z, degrees, next] of [
   [35.97, 9.60, -40.67, 'Climate panel']
 ]) {
   const n = { jobs: [{ code: 'J3', brokeAt: 50.25, fixedAt: -1 }], t: 64 };
-  const b = { ...body, x, z, yaw: degrees * Math.PI / 180, focus: { kind: 'switch' }, prompt: 'E: light on' };
+  const b = { ...body, x, z, yaw: degrees * Math.PI / 180, focus: { kind: 'switch' }, prompt: 'E: room light on' };
   const d = directions(b, n);
   assert.equal(d.next, next);
   for (const key of ['Tab', 'X', 'A']) {

@@ -209,9 +209,9 @@ Use a wall switch in the Statue’s room. In the Great Hall, look by the Lobby a
 
 On desktop, the tablet moves left during a Statue chase, or down in a narrow window. Keep the mouse aimed at the Statue and back up until you see “E: Light the Lobby”. Press E without turning around. You can leave the tablet up or close it with Tab. This reach behind you only works during a Statue chase, within arm’s reach of the dark Lobby’s switch.
 
-In VR, close the tablet at “Face switch”. Keep the flashlight aimed independently as you turn and reach for the green plate with your free hand. Pull the named trigger at “light on”. The compass goes back to the tap when the Lobby lights come on. If the power is out or the switch needs time to reset, rely on the beam.
+In VR, close the tablet at “Face switch”. Keep aiming the flashlight at the Statue as you turn to the green plate. Pull the free trigger at “room light on”, then draw your glove back. The compass goes back to the tap when the Lobby lights come on. If the power is out or the switch needs time to reset, rely on the beam.
 
-Wait for “Room lights hold it” before switching off the flashlight. “Check the Statue” means you’ve lost sight of it, not that the lights went out. Pass wide and keep moving. The Lamplighter can put the lights out. Slow down at the Restrooms, shut off the tap and hide in the middle stall.
+Wait for “Lights hold it” beside the turn or “Room lights hold it” on the tablet. Use the flashlight trigger (F on desktop) for “beam off”. The other trigger (E) turns the room lights off and can set the Statue moving again. “Check the Statue” means you’ve lost sight of it, not that the lights went out. Pass wide and keep moving. The Lamplighter can put the lights out. Slow down at the Restrooms, shut off the tap and hide in the middle stall.
 
 Still in Armour hall when the Listener hears you? If the warning says [“Sneak to the sentry box”](FLOWS.md#escape-the-listener-in-armour-hall), pull it open again and wait inside until the warning clears. Watch the aisle when you step out. If the Statue is already in Armour hall, use the switch on this side of the Great Hall doorway. Once the lights hold it, leave the tablet closed and sneak through the Great Hall before running across the Lobby.
 

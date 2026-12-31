@@ -383,7 +383,7 @@ try {
         if (resting(s)) { const w0 = s.step; await holdAt(60); s = await until((q) => !resting(q) || q.phase !== 'night', (RULES.lights.cool + 5) * 60, 60); await holdAt(PER); s = await after(1); waited = (s.step - w0) / 60; }
         const hand = await handFor(s, sw.x, sw.z, XR.hand.reach, (q) => q.hands.near?.kind === 'switch' && q.hands.near.i === sw.i);
         if (!hand) return { i: sw.i, room: sw.room, ok: false, why: 'the hand was not taken as at it' };
-        const said = board(hand.st), want = said.endsWith('light on') ? 'light on' : said.endsWith('light off') ? 'light off' : 'dead switch', from = await heardSoFar();
+        const said = board(hand.st), want = said.endsWith('room light on') ? 'light on' : said.endsWith('room light off') ? 'light off' : 'dead switch', from = await heardSoFar();
         if (!done.switch.length) await shot('switch');
         await press('left', 'trigger');
         const w = await waitHeard(from, { what: ['light on', 'light off', 'dead switch'], key: 'room', val: sw.room }, 120), told = w.got, lit = w.night.lit.includes(sw.room);

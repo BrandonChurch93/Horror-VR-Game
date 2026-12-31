@@ -267,13 +267,17 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
       if (f.behind) return `${W.use}: ${lightRoom(f.o.room)}`;
       const r = night.R[f.o.room];
       // R451 (lead 931 and 953): a switch still set to on while the breaker is out says so, with the press that sets it off
-      if (night.roomLit[r]) return night.F.dark ? `Power out · ${W.use}: switch off` : `${W.use}: light off`;
+      if (night.roomLit[r]) {
+        if (night.F.dark) return `Power out · ${W.use}: switch off`;
+        f.canDarken = true;
+        return `${W.use}: room light off`;
+      }
       if (night.F.dark) return `${W.use}: light switch (the breaker is out)`;
       if (night.t < night.coolUntil[r]) return `${W.use}: light switch (the breaker is resting)`;
       // A sprint past this plate would light another room. Mark the
       // action, not the wording or the hand the player uses for it.
       f.canLight = true;
-      return `${W.use}: light on`;
+      return `${W.use}: room light on`;
     }
     if (f?.kind === 'lure') return f.o.code === 'N27'
       ? `${W.use}: ring ticket bell` : `${W.use}: set it going (${f.o.name})`;

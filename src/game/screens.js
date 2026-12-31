@@ -516,6 +516,7 @@ export function buildScreens(projectName, hideView, settings = null) {
         retry: report ? (setFor ? retry.textContent : retryCue ?? input.retry) : '',
         help: report && input.settings ? [input.settings] : [objective, ...helpLines()], helpOpen, prompt: prompt.textContent, said: said.textContent,
         repair: notice?.repair ?? null, routeCue: !!notice?.route, coverCue: notice?.cover ?? null, hunterCue: !!notice?.hunter, byDesk,
+        offPlate: notice?.offPlate ?? null,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
         promptAt: span(prompt), saidAt: span(said), starts: { click: up && on && flat(), key: up && on && armed && shortcut() }, settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };
     },
