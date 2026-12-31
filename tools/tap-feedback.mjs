@@ -1,0 +1,130 @@
+// node tools/tap-feedback.mjs — feed the real mounted lever pose to the
+// tap. Record the label paint in memory instead of requiring WebGL here.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { MathUtils, Vector3 } from 'three';
+import { engine } from './lib/dock-throw-replay.mjs';
+import { mount } from './lib/tree-xr-armour.mjs';
+import { map, nav, rules, sim, world } from './lib/listener-walk.mjs';
+import { makeBody } from '../src/game/body.js';
+import { blankIntent, WORDS } from '../src/game/input.js';
+import { TAP_STEP } from '../src/game/repair-guide.js';
+import { openSession } from '../src/game/session.js';
+import { ownThings } from '../src/game/own.js';
+import { buildTap } from '../src/game/tap.js';
+import { amber, green } from '../src/game/repair-labels.js';
+import { RULES_DT } from '../src/core/time.js';
+
+const { api } = await engine();
+await mount(api, ['tap_handle']);
+const body = makeBody({ map, nav, rules, sight: world.sight, free: readFileSync('data/free.u8') });
+const session = openSession({ map, nav, rules, sim, body, seed: 1912, source: {} });
+const finished = map.rooms.map(r => r.id);
+const own = ownThings(JSON.parse(readFileSync('data/rooms.json')), finished, map, rules.stage.switchAt);
+const things = api.buildThings({ body, map, nav, rules, own, finished });
+const pivot = JSON.parse(readFileSync('data/props.json')).tap_handle.place.find(p => p.code === 'J12');
+const paint = {
+  scale() {}, beginPath() {}, moveTo() {}, lineTo() {}, arc() {}, stroke() {}, fill() {},
+  fillText(word) { this.words.push(word); },
+  fillRect(x, y, w, h) {
+    if (x === 0 && y === 0) { this.words = []; this.bars = []; }
+    if (h === 26) this.bars.push(this.fillStyle);
+  },
+};
+globalThis.document = { createElement: () => ({ getContext: () => paint }) };
+const tap = buildTap(pivot);
+delete globalThis.document;
+const part = name => tap.group.getObjectByName('East tap ' + name);
+const grip = part('grip'), dial = part('dial'), spout = part('spout'), water = part('water');
+const near = (a, b) => assert(Math.abs(a - b) < .00001, a + ' vs ' + b);
+const job = { idx: 0, code: 'J12', secs: 2, prog: 0, fixedAt: -1 };
+// Without interpolation, t is an exact rules tick (no body substeps).
+function draw(t, alpha) {
+  things.show(session, t, 0, [], t, alpha);
+  const out = things.grips().find(p => p.code === 'J12');
+  tap.show({ body: true, out }, session.night.jobs[0], t, body.state.focus?.tapStep);
+  tap.group.updateMatrixWorld();
+  near(grip.rotation.y, MathUtils.degToRad(out.value));
+  near(dial.rotation.z, grip.rotation.y);
+  const contact = grip.localToWorld(new Vector3(.06, .017, 0));
+  near(contact.distanceTo(new Vector3(...out.at)), 0);
+  return things.tellLight().strength;
+}
+function check(word, bars, color) {
+  assert.deepEqual(paint.words, ['TAP', word]);
+  assert.equal(paint.bars.length, 8);
+  assert.equal(paint.bars.filter(c => c === color).length, bars);
+  assert.equal('#' + grip.material.color.getHexString(), color);
+  assert.equal('#' + dial.material.color.getHexString(), color);
+  assert.equal(water.visible, word !== 'OFF');
+}
+near(draw(0), 0);
+assert.equal(water.visible, false);
+const fixed = spout.matrixWorld.clone(), jet = water.matrixWorld.clone();
+const full = rules.stage.tellLight.tap.candela;
+session.night.jobs.push(job);
+const view = Object.assign(Object.create(session.night), { R: sim.R });
+assert(body.put(37.78, 36.05, pivot.x, pivot.z));
+function step(use, gesture) {
+  const desktop = gesture === undefined;
+  body.words(desktop ? WORDS.keys : WORDS.headset,
+    desktop ? null : Object.assign(code => code === 'J12', { part: () => gesture }));
+  body.step({ ...blankIntent(), crouch: !desktop, use, keep: desktop }, view);
+  assert.equal(body.state.focus?.o.code, 'J12');
+  assert.equal(body.human().fix, use ? job.idx : -1);
+  return body.state.prompt;
+}
+near(draw(1), full);
+near(grip.rotation.y, 0);
+check('CLOSE', 0, amber);
+assert.match(step(true), /^Keep E held/);
+draw(1);
+check('HOLD', 0, amber);
+step(false);
+draw(1);
+check('CLOSE', 0, amber);
+job.prog = 1;
+assert.match(step(true, TAP_STEP.turn), /^Turn the tap clockwise/);
+near(draw(2), full);
+assert(grip.rotation.y < 0 && grip.rotation.y > -Math.PI / 2);
+check('TURN', 4, amber);
+// Two pictures between ticks: the geometry moves, the texture stays put.
+const words = paint.words, start = dial.rotation.z;
+tap.show({ body: true, out: { value: -55, progress: 55 / 90 } }, job, 2.1, TAP_STEP.turn);
+near(dial.rotation.z, MathUtils.degToRad(-55));
+near(grip.rotation.y, dial.rotation.z);
+assert(dial.rotation.z < start && paint.words === words);
+job.prog = job.secs - RULES_DT;
+near(draw(2.75), full);
+near(grip.rotation.y, -Math.PI / 2);
+check('TURN', 7, amber);
+// The same seven ticks can mean keep turning, hold, or take it again.
+assert.match(step(true, TAP_STEP.hold), /^Hold left grip until green/);
+draw(2.8);
+check('HOLD', 7, amber);
+assert(water.children[0].scale.x > 0);
+assert(spout.matrixWorld.equals(fixed) && water.matrixWorld.equals(jet));
+assert.match(step(false, TAP_STEP.regrip), /^Grip the tap again/);
+draw(2.85);
+check('CLOSE', 7, amber);
+step(true, TAP_STEP.hold);
+draw(2.9);
+check('HOLD', 7, amber);
+job.prog = job.secs;
+job.fixedAt = 3;
+near(draw(3), full);
+check('OFF', 8, green);
+near(draw(3.25), full);
+const mid = draw(3.75, 0);
+assert(mid > 0 && mid < full);
+near(draw(3.75, 0), mid); // No clock advance on a repeated picture.
+assert(draw(3.75, .5) < mid);
+near(draw(4.5), 0);
+check('OFF', 8, green);
+session.night.jobs.push({ ...job, idx: 1, code: 'J3', fixedAt: -1, prog: 0 });
+draw(3.25);
+assert.equal(things.tellLight().code, 'J3'); // Never divert a live repair's lamp.
+tap.show(null, null, 0);
+assert.equal(tap.group.visible, false);
+things.leaveTo(null);
+console.log('Tap: desktop E, wrist TURN/HOLD/release at seven bars, moving needle, fixed nozzle, water, green OFF and lamp fade passed.');

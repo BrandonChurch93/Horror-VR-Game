@@ -217,7 +217,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // R356 (mail 385 of Dec 15, way A; found by room builder C under R348): the breaker lever of the Plant room could not be found
   // in the dark, the tell-tale being a mark that lights nothing. A fault named in stage.tellLight.codes has a small light of its
   // own at its tell-tale while it is broken, in step with the mark's blink (full while the mark is bright, the share `low` while
-  // it is dark), and none while it is not broken: the night level of its room is as it was. One lamp, always in the scene and
+  // it is dark). At the tap it fades as the hand comes away. One lamp, always in the scene and
   // dark when not used, so the picture's shaders never change; with several such faults broken it is at the one nearest the
   // player. It stands `out` metres before the mark, out into the room along the way the room's line says the wall faces; where
   // the night's own box stands, as far above its band; where the room's line names a place for it (`light`), there. A fault whose
@@ -242,7 +242,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     return !l ? [f.x, 1.37 + out, f.z] : l.light ? l.light
       : l.tell ? [l.tell[0] + l.face[0] * out, l.tell[1], l.tell[2] + l.face[1] * out] : null;
   };
-  function tellGlows(night, broken, blink, b) {
+  function tellGlows(night, broken, blink, b, tapFade) {
     const j = night.P.fixing >= 0 ? night.jobs.find((q) => q.idx === night.P.fixing && q.fixedAt < 0) : null;
     const m = j && HL.codes.includes(j.code) ? moved.find((q) => q.code === j.code && q.body && q.out.inTurn) : null;
     if (m) {
@@ -255,7 +255,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     let best = null;
     // A short, steady pool over the rim lights the backs of both gloves.
     // Share the existing lamp; no extra shader light and no change to sight.
-    for (const f of faults) if (TL.codes.includes(f.code) && broken.has(f.code)) {
+    for (const f of faults) if (TL.codes.includes(f.code) && (broken.has(f.code) || (f.code === 'J12' && tapFade > 0))) {
       const lamp = lampFor[f.code] ?? TL;
       const p = tellPlace(f, lamp.out);
       if (!p) continue;
@@ -268,7 +268,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       tellLamp.color.set(lamp.color);
       tellLamp.position.fromArray(p);
       tellLamp.position.y += lamp.up ?? 0;
-      tellLamp.intensity = lamp.candela * (blink ? 1 : lamp.low ?? 1);
+      const strength = code === 'J12' && tapFade > 0 ? tapFade : (blink ? 1 : lamp.low ?? 1);
+      tellLamp.intensity = lamp.candela * strength;
       tellLamp.distance = lamp.reach;
     }
     else if (tellCode !== null) tellOff();
@@ -1023,8 +1024,14 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     for (const { code, panel, parts } of panels) panel.show(parts, night.jobs.find(j => j.code === code));
     const pa = night.jobs.find(j => j.code === 'J9');
     amp.show(left.by.has('J9'), pa, pa ? s.work(pa, alpha) : 0);
-    tap.show(handle, night.jobs.find(j => j.code === 'J12'), now ?? t);
-    tellGlows(night, broken, blink, b);          // after the parts are posed: a hand at the fix has the lamp at the grip of the part in turn (R368)
+    const tapJob = night.jobs.find(j => j.code === 'J12');
+    tap.show(handle, tapJob, now ?? t, b.focus?.tapStep);
+    // Fade the small work light on the game's clock, not wall time. The
+    // shutoff, green plate, room lights and what hunters see don't wait.
+    const sub = alpha === undefined ? 0 : (Math.max(0, b.steps - 1) % BODY_PER_RULE + alpha) * BODY_DT;
+    const tapFade = !night.done && !broken.size && tapJob?.fixedAt >= 0
+      ? 1 - THREE.MathUtils.smoothstep(t - tapJob.fixedAt + sub, RULES_DT, 1.5) : 0;
+    tellGlows(night, broken, blink, b, tapFade);
     bootGlows(night, t);
     let wrote = false;
     body.makers.forEach((m, i) => {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
 import { snapTolerance } from '../game/directions.js';
+import { TAP_STEP } from '../game/repair-guide.js';
 import ROOMS from '../../data/rooms.json';
 import { propBody } from '../world/props.js';
 import { BODY_PER_RULE, RULES_DT } from '../core/time.js';      // (R499) read only: how many body steps a step of the rules is, and its seconds
@@ -1151,10 +1152,10 @@ export function makeFix({ scene, game }) {
     if (code === 'J12') {
       const p = pieces.J12, t = p?.parts[0];
       if (!p?.real || t?.kind !== 'knob' || !(nightJob(code)?.fixedAt < 0)) return null;
-      if (t.held) return atStop(t) ? 4 : 3;
-      if (t.far != null && t.far <= F.grip) return 2;
-      if (p.kat != null) return 5;
-      return game.body.state.crouch ? 1 : 0;
+      if (t.held) return atStop(t) ? TAP_STEP.hold : TAP_STEP.turn;
+      if (t.far != null && t.far <= F.grip) return TAP_STEP.grip;
+      if (p.kat != null) return TAP_STEP.regrip;
+      return game.body.state.crouch ? TAP_STEP.reach : TAP_STEP.crouch;
     }
     if (code === 'J4') {
       // L is the use role, even with the torch in the left hand. Measure
@@ -1200,7 +1201,7 @@ export function makeFix({ scene, game }) {
       if (!t.handle || (t.far != null && t.far <= F.grip)) return null;
       dx = t.handle[0] - b.x; dz = t.handle[2] - b.z;
       far = Math.hypot(dx, dz);
-    } else if (dial || (code === 'J12' && (part === 0 || part === 1 || part === 5))) {
+    } else if (dial || (code === 'J12' && (part === TAP_STEP.crouch || part === TAP_STEP.reach || part === TAP_STEP.regrip))) {
       const { at } = dial ? pieces.J3.parts[1] : pieces.J12.parts[0];
       dx = at[0] - b.x; dz = at[2] - b.z;
       far = Math.hypot(dx, dz);

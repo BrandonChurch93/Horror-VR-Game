@@ -7,7 +7,7 @@ import { HALL_COVER, onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { CART_TIP_STEPS } from './knock.js';
 import { coverHeading, lightRoom } from './directions.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, closedCover, coverPrompt, fixWords } from './input.js';
-import { partSeconds } from './repair-guide.js';
+import { partSeconds, TAP_STEP } from './repair-guide.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
 // and four times a second tells the rules what it did (human(), the argument of the night's tick).
@@ -233,6 +233,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
       if (byHand?.(f.o.code)) {
         const { code, secs, fix } = f.o, done = 1 - f.left / secs;
         const part = byHand.part?.(code, done);
+        if (code === 'J12') f.tapStep = part;
         const cue = W.approach?.[code]?.[byHand.approach?.(code, part)];
         // The marker can be in focus before the glove can reach. Keep
         // this step for pause, even if tracking stops on headset exit.
@@ -241,6 +242,8 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
         const left = partSeconds(f.left, secs, end);
         return FIX_BY_HAND(byPartWords(W, code, part) ?? byHandWords(W, code, fix, done), left);
       }
+      // A keyboard player holds E throughout; there is no wrist turn.
+      if (f.o.code === 'J12' && held === f.i) f.tapStep = TAP_STEP.hold;
       // while a kept hold is on, the words say what keeps it: the key down and the feet still; the view is free (W.keep, input.js)
       if (keeping && held === f.i && W.keep) return `${W.keep}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
       return `${W.hold}: ${f.o.fix} (${f.left.toFixed(1)} s)`;

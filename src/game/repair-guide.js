@@ -1,6 +1,9 @@
 // Both the tablet and the pause guide read the work the night has already
 // credited. A controller's current pose (or lack of tracking) isn't progress.
 export const KEYPAD = ['1', '5', '9', 'Enter'];
+// Indices of the live J12 prompts. The plate and headset must agree even
+// when the wrist changes direction between two ticks of the repair timer.
+export const TAP_STEP = { crouch: 0, reach: 1, grip: 2, turn: 3, hold: 4, regrip: 5 };
 const press = name => ['finger', 'Hold ' + name];
 const grip = action => ['grab', action];
 const STEPS = {
