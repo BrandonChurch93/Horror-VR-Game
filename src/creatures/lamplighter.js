@@ -118,46 +118,56 @@ function limb(parent,mat,s,leg,hip) {
   return joint;
 }
 
-const eyeX=.063, eyeY=s=>.081+s*.0017, eyeR=.0204;
+const eyeX=.063, eyeY=s=>.081+s*.0017, eyeR=.0214;
 function socket(b,s,skin) {
-  const X=eyeX*s,Y=eyeY(s),Z=-.075;
+  const X=eyeX*s,Y=eyeY(s),Z=-.084;
   // The pupil is the pole of the cornea, not a second sphere. The two
   // axes converge a little, looking down the bridge of the nose.
-  const aim=new THREE.Vector3(s*.19,.135,1).normalize();
-  const ring=(z,r)=>[X+aim.x*z,Y+aim.y*z,Z+aim.z*z,r];
-  const iris=palette([0,0x090707],[.13,0x110e0c],[.19,0x604e40],[.24,0xbdb8a5],
-    [.33,0xe8e4d9],[.54,0xd9d0bf],[.69,0xaca08f],[1,0x452627]);
-  b.sweep([ring(-.0201,0),ring(-.0200,.0013),ring(-.01995,.00185),
-    ring(-.0198,.00265),ring(-.0192,.0059),ring(-.017,.0106),ring(-.013,.0155),
-    ring(-.007,.0191),ring(0,eyeR),ring(.009,.018),ring(.016,.012),ring(.02,.001)],
-    iris,{plane:aim.toArray(),sides:32,steps:2,rough:.144,
-      shape(p,x,y,t,a){
-        return (1-.09*y)*(.97+.09*Math.sin(a*15+2*s)*Math.exp(-square((t-.21)/.068)));
-      }});
-  // Roll a thin, open waterline over the cornea, then follow the cheek
-  // around the side of the skull. Neither end may cap the eye opening.
-  const lid=palette([0,0x24131c],[.12,0x4d282c],[.22,0x29151b],[.37,0x543236],
-    [.55,0x643e42],[.78,0x95756a],[1,0xb4a797]);
-  b.sweep([[X,Y,Z+.002,.0157,.0112],[X,Y,Z-.0018,.0163,.0116],
-    [X,Y,Z-.0021,.0173,.0128],[X,Y,Z-.0008,.0185,.0144],
-    [X,Y,Z-.0023,.021,.017],[X,Y-.002,Z-.001,.024,.021],
-    [X,Y-.004,Z-.002,.029,.028],[X,Y-.005,Z+.0025,.036,.034]],lid,
-    {plane:depth,sides:48,steps:4,startCap:false,endCap:false,rough:t=>.208+.162*t,
+  const aim=new THREE.Vector3(s*.17,.078,1).normalize();
+  const globe=[0,3,5.6,6.5,8.5,12,16,20,27,36,46,58,74,96,124,151,179].map(deg=>{
+    const a=deg*tau/360,z=-eyeR*Math.cos(a);
+    return [X+aim.x*z,Y+aim.y*z,Z+aim.z*z,eyeR*Math.sin(a)];
+  });
+  const iris=palette([0,0x060508],[.173,0x100c10],[.23,0x73685b],[.31,0xb5b7a8],
+    [.38,0x95947e],[.44,0xeee9d8],[.56,0xe8e0d0],[.68,0xc4a799],[.8,0x693b3c],[1,0x321a22]);
+  const milk=new THREE.Color(), blood=new THREE.Color(0x9f4943);
+  b.sweep(globe,()=>milk,{plane:aim.toArray(),sides:48,steps:2,rough:.145,
+    shape(p,x,y,t,a) {
+      const vessel=Math.sin(7*a+1.4*Math.sin(3*a+s+11*t)+.33*Math.sin(47*t+5*a));
+      const stain=THREE.MathUtils.smoothstep(t,.42,.66)*Math.max(0,1-3.6*Math.abs(vessel));
+      milk.copy(iris(t)).lerp(blood,.69*stain);
+      const fibre=.25*Math.sin(a*19+2*s+7*t)*Math.exp(-square((t-.3)/.083));
+      const rim=THREE.MathUtils.smoothstep(Math.hypot(p.x-X,p.y-Y),.009,.019);
+      return (.94+fibre-.45*rim)*(1-.13*y);
+    }});
+
+  // A rolled wet edge with a pinched inner corner. The lower lid sags
+  // under the globe; the upper one folds back into the brow. Keep both
+  // borders open and blend the last fold into the actual skull surface.
+  const lid=palette([0,0x290e18],[.093,0xac6258],[.19,0x603638],[.29,0x321822],
+    [.4,0x754341],[.51,0x502c34],[.64,0x895853],[.74,0x624047],[.89,0x967368],[1,0xb4a797]);
+  b.sweep([[X,Y,Z+.0012,.0173,.0157],[X,Y,Z-.0015,.0178,.016],
+    [X,Y,Z-.002,.0186,.0169],[X,Y,Z-.0006,.0195,.018],
+    [X,Y,Z-.0026,.021,.0194],[X,Y,Z-.0009,.022,.021],
+    [X,Y-.001,Z-.0038,.024,.023],[X,Y-.002,Z-.001,.027,.025],
+    [X,Y-.003,Z-.0028,.03,.028],[X,Y-.004,Z+.0001,.034,.031],
+    [X,Y-.005,Z+.0028,.039,.036]],lid,
+    {plane:depth,sides:48,steps:3,startCap:false,endCap:false,rough:t=>.17+.21*t,
       shape(p,x,y,t,a) {
-        const outer=s*x, taper=THREE.MathUtils.smoothstep(t,.25,.89);
-        const fold=Math.sin(t*39+1.3*Math.sin(3*a)+s)*Math.max(0,-y);
-        p.y+=(.0022*outer-.0019*square(x)+.0013*y*y+.00065*s*Math.sin(3*a))*(1-taper);
+        const outer=s*x, lower=Math.max(0,-y), upper=Math.max(0,y);
+        const pull=1-THREE.MathUtils.smoothstep(t,.28,.93);
+        const wrinkle=Math.sin(4*a+s+13*t)+.37*Math.sin(11*a+2*s-9*t);
+        p.y+=(.0014*outer-.0011*square(x)-.00165*lower+.00053*wrinkle)*pull;
+        p.x+=s*(.0019*lower*(1-t)-.0009*upper+.00061*Math.sin(5*a+s))*pull;
         const r2=square(p.x-X)+square(p.y-Y);
-        const rim=Z-Math.sqrt(Math.max(.000049,square(eyeR)-r2));
-        // Don't blend back through the globe at the narrow corners.
-        const edge=Math.max(THREE.MathUtils.smoothstep(r2,square(.019),square(.032)),
-          THREE.MathUtils.smoothstep(t,.76,.97));
+        const rim=Z-Math.sqrt(Math.max(.000052,square(eyeR)-r2));
+        const edge=THREE.MathUtils.smoothstep(t,.32,.96);
         const row=6+(p.y-.08)/.021;
-        const face=skin(row,Math.acos(p.x/skin(row,0)[0]));
-        p.z+=THREE.MathUtils.lerp(rim,face[2],edge)-Z
-          +t*(.00135*fold+.00068*Math.sin(7*a-3*t));
+        const face=skin(row,Math.acos(THREE.MathUtils.clamp(p.x/skin(row,0)[0],-1,1)));
+        const lip=Math.sin(t*Math.PI)*(.00083*wrinkle-.0042*upper-.0015*lower);
+        p.z+=THREE.MathUtils.lerp(rim,face[2],edge)-Z+lip;
         p.y=THREE.MathUtils.lerp(p.y,face[1],edge);
-        return .81+.12*y+.125*fold+.062*Math.sin(11*a+4*t);
+        return .82+.105*y+.11*wrinkle+.073*Math.sin(17*a+14*t);
       }});
 }
 
@@ -174,7 +184,9 @@ function crown(head,mat) {
     {plane:up,sides:104,steps:6,tiles:2,rough:.285,sampleSurface:true,
       shape(p,x,y,t,a) {
         const side=Math.abs(p.x), front=Math.max(0,y),dy=p.y-eyeY(Math.sign(p.x));
-        const eye=Math.exp(-square((side-eyeX)/.036)-square(dy/.032))*front;
+        const orbit=square((side-eyeX)/.033)+square(dy/.031);
+        const eye=Math.exp(-square(orbit))*front;
+        const brow=Math.exp(-square((side-eyeX)/.038)-square((dy-.034+.1*(side-eyeX))/.011))*front;
         const bag=Math.exp(-square((side-eyeX)/.047)-square((dy+.017)/.028))*front;
         const nose=Math.exp(-square(p.x/.032)-square((p.y-.061)/.037))*front;
         const slit=Math.exp(-square((side-.010+.28*(p.y-.061))/.0046)-square((p.y-.061)/.009))*front;
@@ -183,7 +195,7 @@ function crown(head,mat) {
         const cheek=Math.sin(662*(side-line)+1.2*Math.sin(p.y*63))*
           Math.exp(-square((side-line)/.019)-square((p.y-.019)/.029))*front;
         const wrinkles=Math.cos(24*a+28*t+Math.sin(a*8-12*t));
-        p.z+=.025*eye-.018*nose+.004*slit-.006*temple+.0014*cheek+.00075*wrinkles;
+        p.z+=.031*eye-.006*brow-.018*nose+.004*slit-.006*temple+.0014*cheek+.00075*wrinkles;
         // Carve out the palate above the moving roof of the throat.
         const roof=(1-THREE.MathUtils.smoothstep(side,.032,.061))*
           (1-THREE.MathUtils.smoothstep(p.y,.019,.049))*THREE.MathUtils.smoothstep(-p.z,-.003,.061);
@@ -280,17 +292,44 @@ let membrane;
 function lampMap() {
   if(membrane)return membrane;
   const src=skinMap().image, n=src.width, bytes=new Uint8ClampedArray(n*n*4);
-  const cell=(x,y)=>4*((x&255)+n*(y&255));
+  // Grow the vessels once, not in the fragment shader. Each fork starts
+  // on its parent; the thin tips end in clear membrane instead of a grid.
+  const vessels=new Float32Array(n*n);
+  let seed=47;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+  function vein(x,y,dir,slope,length,width,depth) {
+    const branches=depth?2+Math.floor(rand()*3):0;
+    let fork=0, bend=0;
+    for(let j=0;j<length && y>=0 && y<n;j++,y+=dir) {
+      const t=j/length,r=width*(1-.93*t),spread=3*r+1;
+      for(let i=Math.floor(x-spread);i<=x+spread;i++) {
+        const k=n*y+THREE.MathUtils.euclideanModulo(i,n);
+        const d=Math.abs(i-x)/(r+.27);
+        vessels[k]=Math.max(vessels[k],Math.min(1,r*2)*(.78*Math.exp(-d*d)+.28*Math.exp(-.17*d*d)));
+      }
+      if(fork<branches && t>(fork+.6)/branches) {
+        const turn=(fork++%2?1:-1)*(.24+.36*rand());
+        vein(x,y,dir,slope*.25+turn,length*(.16+.26*rand()),width*.52,depth-1);
+      }
+      bend=.88*bend+.18*(rand()-.5);
+      x+=slope+bend+(rand()-.5)*.61;
+    }
+  }
+  for(let i=0;i<9;i++) {
+    vein(n*(i+.6*rand())/9,0,1,.29*(rand()-.5),n*(.53+.46*rand()),1.6+1.3*rand(),2);
+    vein(n*(i+.7*rand())/9,n-1,-1,.33*(rand()-.5),n*(.15+.35*rand()),.82+rand(),1);
+  }
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    const k=cell(i,j),a=tau*i/n, v=j/n, grain=src.data[k]/255-.76;
-    const edge=Math.abs(Math.sin(6*a+1.4*Math.sin(a*3+14*v)+.65*Math.cos(5*a-25*v)+grain*3));
-    const fork=Math.abs(Math.sin(9*a-16*v+.67*Math.cos(2*a+23*v)+grain*4));
-    const vein=Math.max(0,1-6*edge)+.56*Math.max(0,1-9*fork)*Math.max(0,1-1.5*edge);
-    const cloud=1+grain*.44;
-    bytes.set([238*cloud-74*vein,212*cloud-148*vein,181*cloud-155*vein,255],k);
+    const cell=j*n+i, k=4*cell,a=tau*i/n, v=j/n,grain=src.data[k]/255-.76;
+    const cloud=.93+grain*.76+.083*Math.sin(5*a+9*v+2*Math.cos(a*3-23*v));
+    const vessel=Math.min(1,vessels[cell]);
+    bytes[k]=cloud*(255-238*vessel);
+    bytes[k+1]=cloud*(227-225*vessel);
+    bytes[k+2]=cloud*(168-166*vessel);
+    bytes[k+3]=255;
   }
   membrane=new THREE.DataTexture(new Uint8Array(bytes.buffer),n,n);
-  membrane.wrapS=membrane.wrapT=THREE.RepeatWrapping;
+  membrane.wrapS=THREE.RepeatWrapping;
   membrane.magFilter=THREE.LinearFilter;
   membrane.minFilter=THREE.LinearMipmapLinearFilter;
   membrane.generateMipmaps=membrane.needsUpdate=true;
@@ -308,27 +347,29 @@ function lure(head,root,lampR,L) {
   mat.onBeforeCompile=shader=>{
     skin(shader);
     shader.uniforms.veins={value:lampMap()};
-    shader.vertexShader='varying float heat;\n'+shader.vertexShader
+    shader.vertexShader='varying vec2 sacUV; varying float heat;\n'+shader.vertexShader
       .replace('#include <begin_vertex>', `#include <begin_vertex>
+        sacUV=vec2(uv.x,(.009-position.y)/.104);
         heat=smoothstep(.097,.124,-position.x)*(1.-smoothstep(-.031,.025,position.y));`);
-    shader.fragmentShader='varying float heat; uniform sampler2D veins;\n'+shader.fragmentShader
+    shader.fragmentShader='varying vec2 sacUV; varying float heat; uniform sampler2D veins;\n'+shader.fragmentShader
       .replace('#include <opaque_fragment>', `
         float face=abs(dot(nonPerturbedNormal,normalize(vViewPosition)));
-        vec3 sac=texture2D(veins,vMapUv*vec2(1.,2.65)).rgb*vColor.rgb;
-        sac*=mix(vec3(.3,.16,.09),vec3(1.13,1.08,.98),smoothstep(.03,1.,face));
-        outgoingLight=mix(outgoingLight,sac+.28*totalSpecular,heat);
+        vec3 sac=texture2D(veins,sacUV).rgb*vColor.rgb;
+        float core=smoothstep(.17,.62,sacUV.y)*(1.-smoothstep(.74,1.,sacUV.y));
+        sac*=mix(vec3(.18,.054,.025),vec3(1.27,1.08,.9),face*face*(.31+.69*core));
+        outgoingLight=mix(outgoingLight,sac+min(.15*totalSpecular,vec3(.21)),heat);
         #include <opaque_fragment>`);
   };
   const b=sculpt(stalk,mat,'Lamplighter • fishing arch and amber sac');
   b.sweep([[.004,-.021,.012,.023],[0,.018,-.005,.018],
     [-.021,.069,-.026,.011],[-.068,.098,-.056,.0096],
     [-.126,.078,-.084,.0088],[-.148,.042,-.103,.008],
-    [-.149,.009,-.114,.008],[-.148,-.012,-.115,.0106],
-    [-.148,-.026,-.115,.018],[-.148,-.04,-.116,.028],
-    [-.148,-.055,-.117,.033],[-.148,-.069,-.118,.032],
-    [-.148,-.083,-.117,.024],[-.148,-.092,-.117,.012],[-.148,-.095,-.117,.0005]],
-    palette([0,tendon],[.2,ash],[.4,0xb49e85],[.57,0xff9b46],
-      [.74,0xffbf71],[.88,0xffac59],[1,0xd26d29]),
+    [-.149,.009,-.114,.007],[-.148,-.012,-.115,.0091],
+    [-.148,-.026,-.115,.015],[-.148,-.04,-.116,.024],
+    [-.148,-.055,-.117,.032],[-.148,-.069,-.118,.0325],
+    [-.148,-.083,-.117,.025],[-.148,-.092,-.117,.014],[-.148,-.095,-.117,.0005]],
+    palette([0,tendon],[.2,ash],[.4,0x92715e],[.57,0xe47427],
+      [.74,0xffc45c],[.88,0xffa934],[1,0xb94319]),
     {sides:36,steps:5,rough:.27,shape(p,x,y,t,a) {
       const cord=Math.sin(a*6+t*7+.7*Math.sin(22*t));
       p.x+=.00036*x*cord;
