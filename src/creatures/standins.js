@@ -360,7 +360,7 @@ export function buildCreatures(map, rules) {
         r.plant(s.brace);
       } else if (i === 1) {
         r.legs[0].rotation.x = w * 0.6 * m; r.legs[1].rotation.x = -w * 0.6 * m;
-        r.arms[0].rotation.x = -w * 0.4 * m - 0.2 + Math.sin(t * 1.3) * 0.08; r.arms[1].rotation.x = w * 0.4 * m - 0.2 + Math.sin(t * 1.3 + 2) * 0.08;
+        r.swing(w * m, t);
         r.body.rotation.x = -0.12 - 0.1 * hunting + Math.sin(t * 1.1) * 0.03; r.body.position.y = r.legs[0].position.y + Math.abs(w) * 0.03 * m + Math.sin(t * 1.6) * 0.012;
         // Stalk with a sideways weave, then steady the jaws for the bite.
         const weave = 1 - focus;
@@ -494,6 +494,9 @@ export function buildCreatures(map, rules) {
     const grown = r.root.scale.x;
     r.root.position.set(from[0], 0, from[1]);
     r.root.scale.setScalar(1); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headTrue);
+    // Bend around the existing bite path, not the player's line of sight.
+    // Measure its starting point first; put() anchors the bent rig to it.
+    if (i === 1) r.coil(e, t, st[i]);
     const short = (eye[0] - headTrue.x) * (dx / d) + (eye[2] - headTrue.z) * (dz / d), room = Math.max(0, C.reach - short), stood = from, hx0 = headTrue.x, hz0 = headTrue.z;
     const face = C.reach, w = (weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
     const tx = eye[0] - (dx / d) * face - (dz / d) * sx, ty = eye[1] + sy + (i === 2 ? .055 : 0), tz = eye[2] - (dz / d) * face + (dx / d) * sx;   // centre the Listener's mouth rather than its crown
@@ -642,8 +645,8 @@ export function buildCreatures(map, rules) {
     for (const leg of rigs[0].legs) leg.rotation.x = 0;
     rigs[0].expression();
     rigs[1].expression();
-    rigs[1].n2.rotation.z = 0;
-    rigs[1].n3.rotation.y = 0;
+    const lamp = rigs[1];
+    for (const joint of [lamp.neck, lamp.n2, lamp.n3, ...lamp.arms]) joint.rotation.set(0, 0, 0);
     rigs[2].resetPose();
     dark();
   }

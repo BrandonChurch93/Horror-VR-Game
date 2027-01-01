@@ -29,8 +29,14 @@ function trunk(body,mat) {
         [s*w*.85,y+.016,z+.052,.014],[s*w,y+.038,z+.091,.011],
         [s*w*.83,y+.048,z+.163,.006]],i%2?0xb3a28c:ash,{steps:3,sides:8});
     }
+    // The collarbone forks under the skin where the shoulder rolls forward.
     b.sweep([[s*.012,.382,-.202,.01],[s*.071,.413,-.205,.02],
-      [s*.16,.452,-.168,.019],[s*.205,.412,-.144,.018]],ridge,{sides:9,steps:3});
+      [s*.146,.455,-.178,.022],[s*.189,.453,-.144,.029],
+      [s*.216,.415,-.132,.02],[s*.221,.391,-.14,.006]],ridge,
+      {sides:12,steps:4,rough:.34,shape:fold});
+    b.sweep([[s*.028,.464,-.207,.009],[s*.076,.459,-.202,.022],
+      [s*.129,.428,-.191,.018],[s*.173,.368,-.163,.004]],
+      palette([0,shadow],[.48,ash],[1,tendon]),{sides:10,steps:4,rough:.38});
     b.sweep([[s*.074,.344,.028,.017],[s*.098,.43,.017,.056],
       [s*.088,.487,-.047,.029],[s*.06,.536,-.159,.012]],ash,{sides:11,steps:4});
   }
@@ -42,17 +48,33 @@ function trunk(body,mat) {
 function spine(joint,mat,base) {
   const b=sculpt(joint,mat,base?'Lamplighter • nape':'Lamplighter • arched throat');
   const r=base?.086:.074;
-  b.sweep([[0,-.061,0,r*.64,r*.74],[0,-.024,0,r,r],
+  const pigment=new THREE.Color(), pale=new THREE.Color(ash), seam=new THREE.Color(0x613b44);
+  const skin=b.sweep([[0,-.061,0,r*.64,r*.74],[0,-.024,0,r,r],
     [0,.041,.006,r*1.03,r*1.14],[0,.134,.012,r*.93,r*1.04],
     [0,.225,.008,r*.88,r*.96],[0,.286,.003,r*.91,r*.98],
-    [0,.319,-.008,r*.87,r*.91],[0,.354,-.028,r*.44,r*.53]],ash,{
-      plane:up,sides:36,steps:9,rough:.43,tiles:2,
+    [0,.319,-.008,r*.87,r*.91],[0,.354,-.028,r*.44,r*.53]],()=>pigment,{
+      plane:up,sides:40,steps:11,rough:.34,tiles:2,sampleSurface:true,
       shape(p,x,y,t,a) {
-        const crease=Math.sin(p.y*202+2.2*x+.68*Math.sin(a*2+t*12));
-        const line=.0033*crease*(1+.45*y)+.0018*Math.sin(a*14+t*6);
+        // Short pinched troughs under much wider rolls. Break the rhythm
+        // where the two lengthwise cords pull the folds up behind the ear.
+        const pull=Math.sin(3*a+t*7)+(base?.5:-.6)*x;
+        const wave=p.y*(base?142:177)+2.5*x+1.1*y+.85*pull+.59*Math.sin(27*p.y-2*a);
+        const trough=square(.5+.5*Math.cos(wave)), lip=Math.sin(wave-.4);
+        const bunch=Math.sin(Math.PI*t)*(.83+.24*y+.21*Math.sin(5*a-8*t));
+        const line=(.005*lip-.007*trough)*bunch+.0024*Math.sin(10*a+1.4*pull);
         p.x+=x*line; p.z-=y*line;
-        return .85+.18*crease-.13*y+.09*Math.cos(11*a+3*t);
+        pigment.copy(pale).lerp(seam,.59*trough*bunch+.08*(1-y));
+        return .86+(.16*lip-.32*trough)*bunch+.075*Math.cos(11*a+3*t);
       }});
+  for(const s of sides) for(let i=0;i<2;i++){
+    const cord=Array.from({length:31},(_,j)=>{
+      const t=j/30, a=tau/4+s*(.42+.44*i+.53*t+.066*Math.sin(6*t+i));
+      const [x,y,z]=skin(.92+5.16*t,a);
+      const w=.001+(.008-i*.003)*Math.sin(Math.PI*t)**.64;
+      return [x-w*.47*Math.cos(a),y,z+w*.47*Math.sin(a),w,w*.92];
+    });
+    b.sweep(cord,i?tendon:ridge,{steps:1,sides:7,plane:up,rough:.27});
+  }
   for(let i=0;i<9;i++){
     const d=i/9, y=.009+.3*d, z=r*(.99-.135*d)+.007*Math.sin(d*3.4);
     b.sweep([[0,y-.014,z-.009,.017,.012],[0,y,z+.004,.019,.019],
@@ -181,7 +203,7 @@ function crown(head,mat) {
     [0,.059,-.001,.113,.112],[0,.08,.001,.113,.112],[0,.102,.003,.111,.112],
     [0,.125,.008,.105,.108],[0,.153,.016,.089,.095],[0,.18,.028,.056,.062],
     [0,.192,.03,.003,.003]],()=>pigment,
-    {plane:up,sides:104,steps:6,tiles:2,rough:.285,sampleSurface:true,
+    {plane:up,sides:104,steps:8,tiles:2,rough:t=>.31+.078*THREE.MathUtils.smoothstep(t,.64,.93),sampleSurface:true,
       shape(p,x,y,t,a) {
         const side=Math.abs(p.x), front=Math.max(0,y),dy=p.y-eyeY(Math.sign(p.x));
         const orbit=square((side-eyeX)/.033)+square(dy/.031);
@@ -195,13 +217,22 @@ function crown(head,mat) {
         const cheek=Math.sin(662*(side-line)+1.2*Math.sin(p.y*63))*
           Math.exp(-square((side-line)/.019)-square((p.y-.019)/.029))*front;
         const wrinkles=Math.cos(24*a+28*t+Math.sin(a*8-12*t));
-        p.z+=.031*eye-.006*brow-.018*nose+.004*slit-.006*temple+.0014*cheek+.00075*wrinkles;
+        // A crooked arch over each socket and a furrow pinched up from
+        // the bridge. The ridges share the skull surface with the lids.
+        const arch=dy-.042+.21*(side-eyeX)+.003*Math.sin(89*p.x+1);
+        const gather=front*Math.exp(-square((side-.047)/.052)-square((arch-.006)/.022));
+        const crease=Math.cos(arch*418+1.3*Math.sin(71*p.x+53*p.y));
+        const bridge=front*Math.exp(-square(p.x/.03)-square((p.y-.115)/.033));
+        const scowl=Math.cos(316*(side-.14*(p.y-.108))+.8*Math.sin(122*p.y+37*p.x));
+        const hollow=gather*square(.5+.5*crease)+bridge*square(.5+.5*scowl);
+        p.z+=.031*eye-.011*brow-.018*nose+.004*slit-.006*temple+.0014*cheek+.00075*wrinkles
+          +.0034*gather*crease+.0026*bridge*scowl+.0016*hollow;
         // Carve out the palate above the moving roof of the throat.
         const roof=(1-THREE.MathUtils.smoothstep(side,.032,.061))*
           (1-THREE.MathUtils.smoothstep(p.y,.019,.049))*THREE.MathUtils.smoothstep(-p.z,-.003,.061);
         p.y+=.017*roof;
-        pigment.copy(bone).lerp(bruise,Math.min(1,1.25*bag+.42*eye));
-        return (.9-.29*eye-.11*(1-t)+.074*wrinkles-.22*cheek-.52*slit+.1*temple)*(1-.87*roof);
+        pigment.copy(bone).lerp(bruise,Math.min(1,1.25*bag+.42*eye+.28*gather+.4*hollow));
+        return (.9-.29*eye-.11*(1-t)+.074*wrinkles-.22*cheek-.52*slit+.1*temple+.13*brow-.32*hollow)*(1-.87*roof);
       }});
   for(const s of sides) {
     socket(b,s,skin);
@@ -430,11 +461,32 @@ export function lamplighter(H,lampR,L) {
   const lamp=lure(head,root,lampR,L);
   const arms=sides.map(s=>limb(body,mat,s,false,hip));
   const legs=sides.map(s=>limb(root,mat,s,true,hip));
+  function swing(stride,time,reach=0,hook=0) {
+    const left=-stride*.4-.2+Math.sin(time*1.3)*.08;
+    const right=stride*.4-.2+Math.sin(time*1.3+2)*.08;
+    arms[0].rotation.set(THREE.MathUtils.lerp(left,.45,reach),0,-.19*reach);
+    arms[1].rotation.set(right*(1-reach)+.64*hook,0,.34*hook);
+  }
+  const aim=new THREE.Quaternion(), bend=new THREE.Quaternion();
+  function coil(bite,t,step) {
+    const hook=bite*(1+.075*Math.sin(7*t));
+    // Blend from the last stride, never from the preceding display frame.
+    swing(Math.sin(step.phase)*step.moving,step.t,bite,hook);
+    if (!bite) return;
+    // Drive the near shoulder out opposite the lamp. The tip bends back
+    // by the exact compound turn, so the teeth and lure keep their aim.
+    aim.copy(neck.quaternion).multiply(n2.quaternion).multiply(n3.quaternion);
+    neck.rotation.x+=.26*bite;
+    neck.rotation.z=.31*hook;
+    n2.rotation.z+=.83*hook;
+    bend.copy(neck.quaternion).multiply(n2.quaternion);
+    n3.quaternion.copy(bend.invert()).multiply(aim);
+  }
   function expression(bite=0,t=0) {
     const open=.5+.5*Math.sin(t*13.1);
     jaw.rotation.x=-.018-.014*Math.sin(t*2.4)-(.068+.028*open)*bite;
     maw.scale.set(1+.065*bite,.87+.018*Math.sin(t*2.3)+(.187+.062*open)*bite,1);
   }
   expression();
-  return {root,body,neck,n2,n3,head,jaw,maw,...lamp,arms,legs,expression,stride:.95};
+  return {root,body,neck,n2,n3,head,jaw,maw,...lamp,arms,legs,expression,swing,coil,stride:.95};
 }
