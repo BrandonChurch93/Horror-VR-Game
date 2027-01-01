@@ -1,12 +1,14 @@
 // The change from public galleries to the service wing. Millimetres
 // from the wall opposite D11. One draw for the whole turn, no colliders.
 import * as T from 'three';
+import { CASE_SIGN } from '../core/service-sign.js';
 import { form } from './pressed-metal.js';
 import { trimMaterial } from './small-room.js';
 
 const ink = 0x111d23, iron = 0x26383d, enamel = 0x27514e, jade = 0x50786f;
 const steel = 0x839691, copper = 0x925435, brass = 0xbf8b48, cream = 0xe5cb90;
 const sides = [-1,1];
+const origin = [30,0,10.15];
 
 // Painted pinstripes turn twice, clear of the trolley and the fire
 // leaves. No arrowheads here: coming back the other way is just as valid.
@@ -187,12 +189,34 @@ function foldedLeaf({ bar, pin }) {
   }
 }
 
+// A flush frame opposite the Loading dock and a suspended, double-sided
+// indicator over the Antiquities turn. The letters live in door-signs.
+function antiquities({ bar, pin }) {
+  const dock = -24000, door = (CASE_SIGN.x-origin[0])*1000;
+  const mid = (CASE_SIGN.z-origin[2])*1000, y = CASE_SIGN.y*1000, w = CASE_SIGN.halfWidth*1000;
+  bar('dock back',iron,dock,1680,2675,1700,364,50);
+  for (const s of sides) {
+    bar('dock bead',brass,dock,1680+s*157,2641,1620,14,24);
+    bar('dock cheek',enamel,dock+s*825,1680,2643,46,352,20);
+    for (const t of sides)
+      pin('dock bolt',steel,[dock+s*825,1680+t*119,2634],[dock+s*825,1680+t*119,2625],11,6);
+
+    const z = mid+s*604;
+    bar('ceiling foot',iron,door,2988,z,150,24,140);
+    pin('hanger',steel,[door,y+170,z],[door,2976,z],13,8);
+    bar('hanger shoe',brass,door,y+193,z,74,46,88);
+    bar('indicator edge',enamel,door,y,mid+s*(w+11),92,330,22);
+    bar('indicator rim',iron,door,y+s*174,mid,102,18,2*w+50);
+    bar('indicator bead',brass,door,y+s*181,mid,106,7,2*w+56);
+  }
+}
+
 function skirting({ bar }) {
   // Break the rails at the cupboard, carts, fixed leaves, moving
   // door swings and light switches. No trim behind a hiding place.
   for (const [a,b,side] of [
     [-1360,1510,1],[3100,4510,1],[1280,7510,-1],
-    [-22560,-20100,1],[-19000,-15100,1],[-13700,-11480,1],
+    [-22560,-20200,1],[-19000,-15100,1],[-13700,-11480,1],
     [-20040,-10080,-1],[-8520,-6480,-1],
   ]) {
     const z = d => (side > 0 ? 0 : 2700)+side*d, x = (a+b)/2, w = b-a;
@@ -215,7 +239,7 @@ function skirting({ bar }) {
 // Keep all the projecting parts of the lintels above the 2.1 m
 // opening. The folded fire leaves already use the wall beside each jamb.
 function lintels({ bar }) {
-  for (const [x,side] of [[0,-1],[6000,1],[-9000,1],[-21500,-1]]) {
+  for (const [x,side] of [[0,-1],[6000,1],[-9000,1],[-21500,-1],[21500,-1]]) {
     const z = d => (side > 0 ? 0 : 2700)+side*d;
     bar('head',iron,x,2202,z(90),1860,194,30);
     bar('rebate',enamel,x,2202,z(109),1710,126,14);
@@ -237,9 +261,10 @@ export function buildServiceTurn(parent, room) {
     skirting(p);
     intake(p);
     foldedLeaf(p);
+    antiquities(p);
     lintels(p);
   });
   trim.userData.room = room.id;
-  trim.position.set(30,0,10.15);
+  trim.position.set(...origin);
   parent.add(trim);
 }

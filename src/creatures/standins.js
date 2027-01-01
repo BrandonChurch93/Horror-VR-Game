@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BODY_DT } from '../core/time.js';
 import { floorLit } from '../core/play.js';
+import { CASE_SIGN } from '../core/service-sign.js';
 import { statue } from './statue.js';
 import { lamplighter } from './lamplighter.js';
 import { listener } from './listener.js';
@@ -22,8 +23,9 @@ export function buildCreatures(map, rules) {
   const wake = map.creatures.find((c) => c.id === 'statue').wake;
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
   const roof = map.furn.find(f => f.id === 'tomb_roof' && f.roof && f.shape === 'rect');
-  const officeDoors = (map.doors ?? []).filter(d => d.kind === 'door' && d.wall === 'v' &&
-    (d.a === 'office' || d.b === 'office') && map.door_h < tall.statue);
+  const lowDoors = (map.doors ?? []).filter(d => d.kind === 'door' && map.door_h < tall.statue &&
+    (d.a === 'office' || d.b === 'office' || d.code === 'D1' || d.code === 'D12'));
+  const hasSign = lowDoors.some(d => d.code === 'D12');
   const stall = map.hides?.find(h => h.obj === 'stalls');
   const aisle = stall && map.doors?.find(d => d.wall === 'v' && d.x > stall.x && (d.a === stall.room || d.b === stall.room));
   // how each one faces before it has taken a step: on its plinth the Statue faces into the court (R95), from the moment it is
@@ -133,21 +135,38 @@ export function buildCreatures(map, rules) {
   // turning the shoulders sooner so the leading mask goes between the
   // posts. The usual turn limit still applies; the footpath is untouched.
   function throughDoor(d, c, yaw) {
-    const dx = d.x - c.x, dz = d.y - c.z, forward = -Math.sin(yaw);
+    const horizontal = d.wall === 'h', dx = d.x - c.x, dz = d.y - c.z;
+    const across = horizontal ? dz : dx, offset = horizontal ? dx : dz;
+    const forward = horizontal ? -Math.cos(yaw) : -Math.sin(yaw);
     const smooth = THREE.MathUtils.smoothstep;
-    const aim = smooth(dx * forward, 0, .75) * smooth(Math.abs(forward), .45, .85)
-      * (1 - smooth(Math.abs(dx), 1.2, 2.4)) * (1 - smooth(Math.abs(dz), d.w / 2, d.w));
-    const turn = yawTo(Math.sign(forward) * Math.max(.95, Math.abs(dx)), dz) - yaw;
+    const aim = smooth(across * forward, 0, .75) * smooth(Math.abs(forward), .45, .85)
+      * (1 - smooth(Math.abs(across), 1.2, 2.4)) * (1 - smooth(Math.abs(offset), d.w / 2, d.w));
+    const lead = Math.sign(forward) * Math.max(.95, Math.abs(across));
+    const turn = (horizontal ? yawTo(dx, lead) : yawTo(lead, dz)) - yaw;
     return yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) * aim;
   }
   function duck(r, s, c, door, sway, eye) {
-    if (!door) return 0;
+    const bySign = hasSign && Math.abs(c.x - CASE_SIGN.x) < 3 && Math.abs(c.z - CASE_SIGN.z) < 4;
+    if (!door && !bySign) return 0;
     const smooth = THREE.MathUtils.smoothstep;
     // Watch the space between the feet and the leading shoulders, not
     // the room ID. Stay low until the back has cleared the architrave.
-    const across = Math.abs(c.x - door.x - .65 * Math.sin(s.yaw));
-    const fold = (1 - smooth(across, .85, 2.25)) *
-      (1 - smooth(Math.abs(c.z - door.y), door.w / 2, door.w));
+    const x = c.x - .65 * Math.sin(s.yaw), z = c.z - .65 * Math.cos(s.yaw);
+    let fold = 0;
+    if (door) {
+      const horizontal = door.wall === 'h';
+      const across = horizontal ? z - door.y : x - door.x;
+      const offset = horizontal ? c.x - door.x : c.z - door.y;
+      fold = (1 - smooth(Math.abs(across), .85, 2.25)) *
+        (1 - smooth(Math.abs(offset), door.w / 2, door.w));
+    }
+    if (bySign) {
+      // Duck on either approach along the corridor. On a turn into
+      // Antiquities keep the deeper bend; don't rise between the two.
+      const beyond = Math.max(0, Math.abs(z - CASE_SIGN.z) - CASE_SIGN.halfWidth);
+      const distance = Math.hypot(x - CASE_SIGN.x, beyond);
+      fold = Math.max(fold, 1 - smooth(distance, .72, 2.15));
+    }
     if (!fold) return 0;
     const mix = (a, b) => a + (b - a) * fold;
     // Rock back about the ankles as the chest comes forward. If the
@@ -261,7 +280,9 @@ export function buildCreatures(map, rules) {
       s.moving += ((speed > 0.05 ? 1 : 0) - s.moving) * 0.15;
       const walking = speed > 0.05;
       let facing = walking ? yawTo(c.vx, c.vz) : s.yaw, focus = 0;
-      const door = i === 0 && officeDoors.find(d => Math.abs(c.x - d.x) < 3 && Math.abs(c.z - d.y) < d.w);
+      const door = i === 0 && lowDoors.find(d => d.wall === 'h'
+        ? Math.abs(c.x - d.x) < d.w && Math.abs(c.z - d.y) < 3
+        : Math.abs(c.x - d.x) < 3 && Math.abs(c.z - d.y) < d.w);
       if (door && walking) facing = throughDoor(door, c, facing);
       // The last path segment can run past the guard's shoulder. The
       // Lamplighter's long neck magnifies that error. As it closes, turn

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { HALL_COVER } from '../core/hall-runner.js';
+import { CASE_SIGN } from '../core/service-sign.js';
 
 // One enamel label per destination in two finishes. A single draw covers
 // both approaches to every opening, with ordinary world depth and occlusion.
@@ -82,17 +83,19 @@ export function buildDoorSigns(map, nav) {
   const shopRow = labels.push({ name: 'Workshop', right: true }) - 1;
   const treeRow = labels.push({ name: HALL_COVER, left: true, runner: true }) - 1;
   const armourRow = labels.push({ name: 'Armour hall', right: true }) - 1;
+  const eastRow = labels.push({ name: 'Antiquities', left: true }) - 1;
+  const southRow = labels.push({ name: 'Antiquities', right: true }) - 1;
   const greatRow = labels.length;
   labels.push({ name: 'Great Hall', stacked: true }, null);
   const rows = labels.length;
-  function plate(front, back, to) {
+  function plate(front, back, to, reverse) {
     const i = quad(...front);
-    quad(...back.slice().reverse());
+    const rear = quad(back[1], back[0], back[3], back[2]);
     for (let k = 0; k < 4; k++) {
       const j = (k + 1) % 4;
       quad(back[k], back[j], front[j], front[k]);
     }
-    return { i, to };
+    return { i, to, repeater: reverse == null ? undefined : { i: rear, to: reverse } };
   }
   for (const d of nav.doors) for (const node of [d.na, d.nb]) {
     const from = nav.rooms[nav.room[node]].id;
@@ -108,7 +111,7 @@ export function buildDoorSigns(map, nav) {
     // in the dock. The hall and the service turn have deeper surrounds.
     const proud = from === 'lobby' && d.code === 'D16' ? .193
       : from === 'hall' && d.code === 'D11' ? .158
-      : from === 'corridor' && ['D2','D3','D10','D11'].includes(d.code) ? .149
+      : from === 'corridor' && ['D2','D3','D10','D11','D12'].includes(d.code) ? .149
       : !arch && from !== 'dock' ? .129 : .083;
     faces.set(d.code + ':' + from, plate(corners(map.wall + proud), corners(map.wall - 0.003), to));
   }
@@ -152,6 +155,18 @@ export function buildDoorSigns(map, nav) {
   const storage = nav.doors.find(d => d.code === 'D2');
   const armour = nav.doors.find(d => d.code === 'D10');
   const west = storage && armour && wallPlate(storage.x - .3, 1.68, armour.y - map.wall, 1.28, -.13, armourRow);
+  // Leaving the van, east reads as left. At the far end the Riser
+  // cupboard hides the turn and the lintel is edge-on along the lane.
+  // The hanging board points south on both approaches to the same door.
+  const dock = nav.doors.find(d => d.code === 'D1');
+  const gallery = nav.doors.find(d => d.code === 'D12');
+  const east = dock && gallery && wallPlate(dock.x, 1.68, gallery.y - map.wall, 1.6, -.07, eastRow);
+  const entrance = faces.get('D12:corridor');
+  if (entrance) {
+    const { x, y, z, halfWidth:w } = CASE_SIGN, h = w * H / W;
+    const face = u => [[u,y-h,z-w], [u,y-h,z+w], [u,y+h,z+w], [u,y+h,z-w]];
+    entrance.repeater = plate(face(x - .044), face(x + .044), southRow, eastRow);
+  }
   // Looking south through the sentry slit, east is left. Repeat D13
   // on the solid end panel; the nearer D15 sign leads to the court.
   const great = faces.get('D13:armour'), niche = map.furn.find(f => f.id === 'wsuit0');
@@ -186,6 +201,7 @@ export function buildDoorSigns(map, nav) {
   for (const face of valve) setFace(face, false);
   if (turn) setFace(turn, false);
   if (west) setFace(west, false);
+  if (east) setFace(east, false);
   if (tree) setFace(tree, false);
   const mesh = new THREE.Mesh(surface, new THREE.MeshBasicMaterial({
     map: makeAtlas(labels), color: new THREE.Color(0.38, 0.38, 0.38),
@@ -199,7 +215,9 @@ export function buildDoorSigns(map, nav) {
       (route.room === 'corridor' && route.door === 'D3'));
     const sensor = route?.code === 'J6' && ((route.room === 'storage' && route.door === 'D2') ||
       (route.room === 'corridor' && route.door === 'D10'));
-    const arrow = climate ? turn : sensor ? west : undefined;
+    const openCase = route?.code === 'J7' && ((route.room === 'dock' && route.door === 'D1') ||
+      (route.room === 'corridor' && route.door === 'D12'));
+    const arrow = climate ? turn : sensor ? west : openCase ? east : undefined;
     if (active === next && pipeLit === leak && corner === arrow) return;
     if (active !== next) {
       if (active) setFace(active, false);
