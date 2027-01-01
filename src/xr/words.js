@@ -806,7 +806,9 @@ export function makeWords({ scene, hides = [] }) {
       // back. Small head movements shouldn't bounce the instruction.
       const lowTrolley = coverLine && at === 'H9' &&
         head[1] < (hadPrompt && small.layout === LOW_TROLLEY ? 1.39 : 1.30);
-      const lidRoute = lid && prompt?.cover === 'H17' && !about && !at && facingLid(head, yaw);
+      // Focus can reach the lid before the glove can. Keep the same
+      // anchor until the actual grip instruction replaces the turn.
+      const lidRoute = lid && prompt?.cover === lid.code && !about && (!at || at === lid.code) && facingLid(head, yaw);
       const pn = prompt?.raised ? RAISED : lowTrolley ? LOW_TROLLEY : lidRoute ? LID_ROUTE : coverLine || alongVan ? COVER : switchLine ? SWITCH :
         prompt?.route || freeHint ? ROUTE : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
       if (small.layout !== pn) { small.layout = pn; small.placed = false; }

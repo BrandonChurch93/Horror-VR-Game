@@ -645,8 +645,13 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   // board in each lens, including steps between anchor changes.
   const lid = hides.find(h => h.code === 'H17');
   const yawToLid = THREE.MathUtils.degToRad(-247.546);
-  const toLid = (head, pitch, yaw = yawToLid) => view(head, yaw, pitch,
-    'Cover: ' + lid.name + '|Straight ahead', false, false, false, null, false, { coverLine: true, cover: lid.code });
+  const toLid = (head, pitch, yaw = yawToLid) => {
+    // On the last step the body focuses the entrance before the glove
+    // reaches the pull. The same directions are still on screen.
+    const at = Math.hypot(head[0] - lid.ex, head[2] - lid.ez) <= use ? lid.code : null;
+    return view(head, yaw, pitch, 'Cover: ' + lid.name + '|Straight ahead',
+      false, false, false, null, false, { at, coverLine: true, cover: lid.code });
+  };
   for (const y of [1.4, 1.62, 1.8]) {
     w.hide();
     const far = toLid([49.816, y, 26.984], -.16);
