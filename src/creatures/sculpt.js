@@ -171,7 +171,9 @@ export function sculpt(parent, material, name) {
       for (let j = 0; j <= sides; j++) {
         const f = j === sides ? 0 : tau * j / sides, x = Math.cos(f), y = Math.sin(f);
         point.copy(at).addScaledVector(u, a * x).addScaledVector(v, b * y);
-        const tone = shape?.(point, x, y, t, f) ?? 1;
+        // The last two arguments are read-only section axes. A groove can
+        // follow the local surface even where the sweep bends away from Z.
+        const tone = shape?.(point, x, y, t, f, u, v) ?? 1;
         vertex(point, typeof color === 'function' ? color(t, x, y) : color, tone, sheen, tiles * j / sides, offset * 4);
         if (i && j) {
           const k = start + j, p = k - sides - 1;
