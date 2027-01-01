@@ -400,12 +400,22 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
   // Roll the same wrap onto a low rail before mirroring the hand.
   // Both palms come down from above, including on the angled exit rail.
   const overhand = new THREE.Matrix4().makeRotationZ(-Math.PI / 2).multiply(wrap);
-  function barFit({ point, yaw, horizontal }) {
+  const openPalm = new THREE.Matrix4().makeRotationX(S.reach.pitch * RAD)
+    .setPosition(0, S.reach.up, S.reach.back).multiply(overhand);
+  function barFit({ point, yaw, horizontal, reach }) {
     const g = gloves.left;
-    g.curl(...S.curl);
     _cm.makeRotationY(yaw).scale(_cs.set(left.scale.x, 1, 1)).setPosition(...point);
-    _cn.copy(left.matrixWorld).invert().multiply(_cm).multiply(horizontal ? overhand : wrap)
-      .decompose(g.group.position, g.group.quaternion, _cs);
+    _cn.copy(left.matrixWorld).invert().multiply(_cm);
+    if (reach != null) {
+      // Keep the analog finger curls and ease only the skin back to
+      // the tracked pose as the hand leaves the rail.
+      _cn.multiply(openPalm).decompose(_cp, _cq, _cs);
+      g.group.position.copy(_cp).multiplyScalar(reach);
+      g.group.quaternion.identity().slerp(_cq, reach);
+    } else {
+      g.curl(...S.curl);
+      _cn.multiply(horizontal ? overhand : wrap).decompose(g.group.position, g.group.quaternion, _cs);
+    }
   }
   // A button press can advance a job but never counts as a grip. Use the
   // repair's own hold, including the free hand on the valve rim. At green
@@ -456,8 +466,8 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
       s.hand = [_v.x, _v.y, _v.z];
     } else s.hand = null;
     // Left always means the free hand here, including the mirrored layout.
-    if (gloves) gloves.left.setBounce(presenting && game.phase === 'night' && b.holding < 0 &&
-      L && !L.gripLost && !wish.fresh?.gap ? barBounce(b, s.hand) : 0);
+    const free = presenting && game.phase === 'night' && b.holding < 0 && L && !L.gripLost && !wish.fresh?.gap;
+    if (gloves) gloves.left.setBounce(free ? barBounce(b, s.hand) : 0);
     const f = b.focus, d = focusFar(b);
     s.near = f && d <= XR.hand.reach && !noThing(f) ? { kind: f.kind, i: f.i, far: d } : null;      // (R396) a thing that is away tonight is no thing a hand is near: no buzz, no light
     s.offer = b.holding < 0 ? offered() : -1;      // (R413) which thing: the one the body would take, or -1
@@ -558,8 +568,8 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     }
     cupFit(wish, presenting ? L : null, b);
     if (heldRepair?.code === 'J3' && gloves && s.hand) dialFit();
-    else if (!heldRepair && onHandle && gloves && s.hand) {
-      const pose = barGrip?.(b, s.hand);
+    else if (!heldRepair && gloves && free && (onHandle || (!wish.grab && !cup.u))) {
+      const pose = barGrip?.(b, s.hand, !wish.grab);
       if (pose) barFit(pose);
     }
   }

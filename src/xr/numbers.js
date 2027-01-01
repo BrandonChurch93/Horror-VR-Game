@@ -466,6 +466,9 @@ export const XR = {
       curl: [.58, .638, 1],
       offset: [-.0317, 0, .0235],
       pitch: 9,
+      // Degrees and metres in the rail frame. Open fingers hang on
+      // the player's side of the shaft, clear of the van and canvas.
+      reach: { pitch: -63, up: .022, back: .074 },
     },
     inside: {          // the edge inside a spot, for getting out
       far: 0.35,       // m in front of the spot's place, the way the eyes look out

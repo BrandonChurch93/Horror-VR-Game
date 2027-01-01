@@ -260,26 +260,29 @@ export function makeWay({ scene, game, lookOut }) {
   const holds = () => !!cur?.held;
   // Light can reach an open glove before it closes, and after it lets go.
   // Sample the same moving grip as step(), without claiming a hold.
+  const proximity = distance => 1 - THREE.MathUtils.smoothstep(distance, W.grip, W.hold);
   function barBounce(b, hand) {
     if (cur?.mode !== 'out' || b.phase !== 'hidden' || b.hidden !== cur.i) return 0;
-    return 1 - THREE.MathUtils.smoothstep(far3(hand, at(cur)), W.grip, W.hold);
+    return proximity(far3(hand, at(cur)));
   }
-  // Hands draw before the hardware. Sample the accepted stroke, not
-  // last frame's mesh or the controller that may have missed it.
-  function barGrip(b, hand) {
+  // Hands draw before the hardware. Only the fixed horizontal rails
+  // guide an open palm. A closed hand still needs an accepted grip.
+  function barGrip(b, hand, reaching = false) {
     const c = cur;
-    if (!c?.held || !c.open) return null;
-    const door = game.things?.coverDoors?.get(c.i);
+    if (!c?.open) return null;
     const horizontal = atRail(c);
+    if (reaching ? !horizontal : !c.held) return null;
+    const door = game.things?.coverDoors?.get(c.i);
     if (!horizontal && !(hasStroke(c.kind) && (door || atTree(c)))) return null;
     const inside = c.mode === 'out';
     if (inside && c.kind === 'shut' && !door?.fittedPush) return null;
     if (inside ? b.phase !== 'hidden' || b.hidden !== c.i
       : b.phase !== 'free' || b.focus?.kind !== 'hide' || b.focus.o.i !== c.i) return null;
-    const point = at(c);
-    if (far3(hand, point) > W.hold) return null;
+    const point = at(c), distance = far3(hand, point);
+    if (distance > W.hold) return null;
     const [x, z] = c.out2;
-    return { point, yaw: inside ? Math.atan2(-x, -z) : Math.atan2(x, z), horizontal };
+    return { point, yaw: inside ? Math.atan2(-x, -z) : Math.atan2(x, z), horizontal,
+      reach: reaching ? proximity(distance) : null };
   }
 
   const tint = (m, color, glow) => { m.color.setHex(color); if (m.emissive) { m.emissive.setHex(color); m.emissiveIntensity = glow; } };
