@@ -150,7 +150,8 @@ export function buildDoorSigns(map, nav) {
   // the open D11 leaves, before reaching the switch or the trolley.
   const hall = nav.doors.find(d => d.code === 'D11');
   const shop = nav.doors.find(d => d.code === 'D3');
-  const turn = hall && shop && wallPlate(hall.x, 1.69, shop.y + map.wall, 1.7, .072, shopRow);
+  const turnWidth = 1.7;
+  const turn = hall && shop && wallPlate(hall.x, 1.69, shop.y + map.wall, turnWidth, .072, shopRow);
   // The fixed red leaf opposite D2 is 60 mm proud of the wall. Keep
   // the face on its casing, behind the player and any passing hunter.
   const storage = nav.doors.find(d => d.code === 'D2');
@@ -212,11 +213,13 @@ export function buildDoorSigns(map, nav) {
   }));
   mesh.name = 'Museum door signs';
   let active, pipeLit = false, corner, dockFace;
-  function show(route) {
+  function show(route, guardX = -Infinity) {
     const next = route?.door ? faces.get(route.door + ':' + route.room) : undefined;
     const leak = route?.code === 'J4';
-    const climate = route?.code === 'J3' && ((route.room === 'hall' && route.door === 'D11') ||
-      (route.room === 'corridor' && route.door === 'D3'));
+    // The wall arrow is for the turn out of Great Hall. Beyond its east
+    // edge, especially looking back from the trolley, light only D3.
+    const climate = turn && route?.code === 'J3' && ((route.room === 'hall' && route.door === 'D11') ||
+      (route.room === 'corridor' && route.door === 'D3' && guardX <= hall.x + turnWidth / 2));
     const fromDock = route?.room === 'dock' && route.door === 'D1';
     const toArmour = route?.code === 'J6' && route.room === 'corridor' && route.door === 'D10';
     const fromStorage = route?.code === 'J6' && route.room === 'storage' && route.door === 'D2';

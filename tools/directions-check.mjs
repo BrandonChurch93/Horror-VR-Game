@@ -526,7 +526,8 @@ for (const key of ['X', 'A', 'Tab']) {
 night.jobs[0].fixedAt = 28;
 assert.equal(route().code, 'J11');
 assert.match(outageGuide(route(), jobs[10], 'Security office', 'X').action, /Hold Restart/);
-assert.equal(notice(), '1 of 3 fixed. Next: Security office   ·   ' + route().turn + ': ' + route().next);
+assert.equal(route().next, 'Security office');
+assert.equal(notice(), '1 of 3 fixed. Next: Security office' + DISPATCH_BREAK + 'Straight ahead');
 assert.equal(message().repair, 'J4');
 night.jobs[1].fixedAt = 28;
 assert.equal(dispatch(session, covered, route(), 'X'), null);
@@ -1752,6 +1753,26 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
   assert.equal(remind(b, retry, directions(b, retry)), false);
 }
 
+// Leaving the striped trolley looking away from D3. Name the alarm
+// room once. Keep naming a different first door and the panel inside.
+for (const key of ['Tab', 'X', 'A']) {
+  const b = { ...body, x: 32.3, z: 11.4, yaw: 96.772 * Math.PI / 180, pace: 'still', holding: -1, offer: -1 };
+  const n = { jobs: [{ code: 'J3', brokeAt: 50.25, fixedAt: -1 }], t: 5252 * BODY_DT };
+  const show = (view, remind = true) => dispatch({ ...session, night: n }, view, directions(view, n), key, remind);
+  const heading = 'Climate alarm in Workshop' + DISPATCH_BREAK;
+  assert.equal(directions(b, n).door, 'D3');
+  assert.deepEqual(show(b), { text: heading + 'Turn around', route: true });
+  assert.equal(show({ ...b, yaw: 0 }).text, heading + 'Turn right');
+  assert.equal(show({ ...b, yaw: Math.PI }).text, heading + 'Turn left');
+  assert.equal(show({ ...b, x: 30, z: 14, yaw: 0 }).text, heading + 'Ahead: Service corridor');
+  assert.match(show({ ...b, x: 36, z: 9.5, yaw: 0 }).text, /: Climate panel$/);
+  assert.equal(show({ ...b, tablet: true }), null);
+  n.jobs[0].brokeAt = n.t;
+  assert.equal(show(b, false).text, heading + 'Turn around');
+  n.jobs.push({ code: 'J6', brokeAt: n.t, fixedAt: -1 });
+  assert.equal(show(b).text, 'New: Motion sensor in Armour hall' + DISPATCH_BREAK + 'Route: Workshop · Turn around');
+}
+
 // Distance is left to walk on the floor grid. A turn or a backtrack
 // doesn't buy more time. Catch up, then pass the old closest point.
 for (const key of ['Tab', 'X', 'A']) {
@@ -1784,7 +1805,7 @@ for (const key of ['Tab', 'X', 'A']) {
   assert.equal(at(111, 1, { holding: 6, prompt: 'Throw paint tins' }), null);
   assert.equal(at(111, 1, { loadMoving: true }), null);
   assert.equal(at(111, 1, { tablet: true }), null);
-  assert.match(at(111.25, 1).text, /^Climate alarm in Workshop/);
+  assert.equal(at(111.25, 1).text, 'Climate alarm in Workshop' + DISPATCH_BREAK + 'Straight ahead');
   assert.equal(at(116.25, 1), null);
 }
 
@@ -1814,7 +1835,7 @@ for (const open of [false, true]) {
   const remind = makeRouteReminder();
   remind({ ...b, tablet: true }, n, d);
   const see = view => dispatch({ ...session, night: n }, view, d, 'X', remind(view, n, d));
-  assert.match(see(b).text, /Ahead: Restrooms/);
+  assert.equal(see(b).text, 'Tap in Restrooms' + DISPATCH_BREAK + 'Straight ahead');
   assert.equal(see({ ...b, crouch: true }), null);
   assert.equal(see({ ...b, holding: 1 }), null);
   assert.equal(see({ ...b, focus: { ...focus, engaged: true } }), null);
@@ -1924,7 +1945,9 @@ for (const [x, z, degrees, next] of [
     const cue = (props, remind = true) => dispatch({ ...session, night: n }, { ...b, ...props }, d, key, remind);
     for (const pace of ['sneak', 'walk', 'run']) {
       const message = cue({ pace });
-      assert(message.route && message.text.endsWith('Ahead: ' + next));
+      assert(message.route);
+      assert.equal(message.text, 'Climate alarm in Workshop' + DISPATCH_BREAK +
+        (next === 'Workshop' ? 'Straight ahead' : 'Ahead: ' + next));
       assert.equal(cue({ pace }, false), null);
     }
     assert.equal(cue({ pace: 'still' }), null);

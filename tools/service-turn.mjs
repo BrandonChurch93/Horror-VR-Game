@@ -109,12 +109,17 @@ const faceAt = (x,z) => {
   assert.fail('Missing sign at ' + [x,z]);
 };
 const faces = [faceAt(30,13.308),faceAt(30,10.222),faceAt(36,10.299),faceAt(30,12.701)];
-function route(code, room, door, expected) {
-  show(code ? {code,room,door} : null);
+function route(code, room, door, expected, guardX) {
+  show(code ? {code,room,door} : null, guardX);
   assert.deepEqual(faces.map(i => uv.getX(i)*2), expected);
 }
-route('J3','hall','D11',[1,1,0,0]);
-route('J3','corridor','D3',[0,1,1,0]);
+route('J3','hall','D11',[1,1,0,0],32.3);
+route('J3','corridor','D3',[0,1,1,0],30.01);
+// Same destination, now looking back from the trolley. Dim only the
+// arrow across from Great Hall, and restore it on a return to the arch.
+route('J3','corridor','D3',[0,0,1,0],32.3);
+route('J3','corridor','D3',[0,0,1,0],35.9);
+route('J3','corridor','D3',[0,1,1,0],30.5);
 route('J3','workshop',null,[0,0,0,0]);
 route('J4','hall','D11',[1,0,0,0]);
 route('J6','corridor','D11',[0,0,0,1]);

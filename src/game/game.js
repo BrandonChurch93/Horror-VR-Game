@@ -123,7 +123,7 @@ export async function makeGame(o) {
     session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain, retryJobs: knownJobs });
     route = directions(body.state, session.night, filler.snapDegrees?.());
     remind = reminder(body.state, session.night, route);
-    signs.show(route);
+    signs.show(route, body.state.x);
     const tree = nav.hides.findIndex(h => h.code === 'H15');
     const trolley = body.hides.find(h => h.code === 'H9' && session.night.hideOpen[h.i]);
     const riser = body.hides.find(h => h.code === 'H10' && session.night.hideOpen[h.i]);
@@ -262,7 +262,7 @@ export async function makeGame(o) {
       remind = reminder(b, session.night, route, warning?.resume, escaping);
       const key = tabletKey();
       const panel = tabletWarning.panel(b, key, route);
-      signs.show(signRoute(route, warning, panel, session.coverWait, escaping));
+      signs.show(signRoute(route, warning, panel, session.coverWait, escaping), b.x);
       tablet.step({ on: b.tablet, cam: b.cam, session, route, key, ...panel,
         clearAim: tabletWarning.clearAim(b), stageEnd: filler.handStageEnd });
       if (session.over) endNight();

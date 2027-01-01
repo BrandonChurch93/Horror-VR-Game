@@ -10,9 +10,14 @@ export const FAULT = {
   J7: 'Open case', J8: 'Window', J9: 'PA', J10: 'Fire panel', J11: 'Cameras', J12: 'Tap',
 };
 
-export function faultLocation(session, code) {
+function faultDetails(session, code) {
   const job = session.body.jobs.find(j => j.code === code);
-  return (FAULT[code] ?? job.what) + ' in ' + session.roomName(job);
+  const room = session.roomName(job);
+  return { room, alert: (FAULT[code] ?? job.what) + ' in ' + room };
+}
+
+export function faultLocation(session, code) {
+  return faultDetails(session, code).alert;
 }
 
 // The wired desk and the tablet read the same log, even with the video
@@ -1238,6 +1243,12 @@ export function makeRouteReminder() {
   };
 }
 
+// If the heading already names the very next room, give one action.
+// Otherwise name the intermediate door or the control inside the room.
+function routeTurn({ turn, next }, namedRoom) {
+  return namedRoom && next === namedRoom ? turnText(turn) : turn + ': ' + next;
+}
+
 // A short dispatch, never a waypoint glued to the player's field of view.
 // In quiet cover, announce a new fault without telling the guard to move.
 // The exit control keeps its own line. A raised tablet or danger wins.
@@ -1255,7 +1266,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     atSwitch(b) && b.focus.o?.room === directions.room;
   const latest = night.jobs.at(-1);
   const fresh = ringing(latest, night.t) || (remind === DELAYED_ALARM && latest?.fixedAt < 0);
-  const turn = directions.turn + ': ' + directions.next;
+  const turn = routeTurn(directions);
   // A lit switch alone is not proof that the Statue is stopped. Only
   // offer the other trigger while the same-room hold is still in sight.
   const confirmed = !fresh && roomHold && b.statueHold === 'room';
@@ -1318,7 +1329,8 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   if (!hidden && lastFix && lastFix.fixedAt >= latest.brokeAt && night.t - lastFix.fixedAt < 4) {
     const count = fixed.length + ' of ' + cfg.jobs.count + ' fixed';
     const next = directions.code && session.body.jobs.find(j => j.code === directions.code);
-    const text = next ? count + '. Next: ' + session.roomName(next) + DISPATCH_BREAK + directions.turn + ': ' + directions.next
+    const room = next && session.roomName(next);
+    const text = next ? count + '. Next: ' + room + DISPATCH_BREAK + routeTurn(directions, room)
       : fixed.length === cfg.jobs.count ? 'All faults fixed' + DISPATCH_BREAK + DAWN_GOAL
       : 'Repair complete' + DISPATCH_BREAK + count;
     // Focus clears at green. Let VR keep the confirmation off the same part
@@ -1338,16 +1350,16 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     : 'Room lights hold the Statue' + DISPATCH_BREAK + turn, route: true };
   if (!fresh && remind === FOLLOWING) return { text: turn, route: true };
   const code = fresh ? latest.code : directions.code;
-  const alert = faultLocation(session, code);
+  const { alert, room: alarmRoom } = faultDetails(session, code);
   // A second alarm is news, not a change of destination. Keep the
   // amber line on the same job as the tablet, wall and door signs.
   if (directions.code && code !== directions.code) {
     const room = session.roomName(session.body.jobs.find(j => j.code === directions.code));
     const hint = hidden ? key + ': route to ' + room
-      : 'Route: ' + room + ' · ' + directions.turn + ': ' + directions.next;
+      : 'Route: ' + room + ' · ' + routeTurn(directions, room);
     return { text: 'New: ' + alert + DISPATCH_BREAK + hint, route: !hidden };
   }
   if (hidden) return { text: alert + DISPATCH_BREAK + key + ': tablet' };
-  const hint = code !== directions.code ? key + ' for alarms' : directions.turn + ': ' + directions.next;
+  const hint = code !== directions.code ? key + ' for alarms' : routeTurn(directions, alarmRoom);
   return { text: alert + DISPATCH_BREAK + hint, route: code === directions.code };
 }
