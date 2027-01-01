@@ -321,6 +321,7 @@ export function makeWords({ scene, hides = [] }) {
     plates.set(h.code + ' shut', plate);
   }
   const van = hides.find(h => h.code === 'H2');
+  const lid = hides.find(h => h.code === 'H17');
   const toVan = van && Math.atan2(van.ex - van.x, van.ez - van.z);
   const title = { ...W.screen, scale: W.titleScale };
   const guide = { ...title, turnAway: 12, walkAway: 0.22 };
@@ -337,6 +338,15 @@ export function makeWords({ scene, hides = [] }) {
   // (R647) the prompt's own numbers with the height of words.lifted
   const LIFT = { ...W.prompt, up: W.lifted ?? W.prompt.up };
   const COVER = { ...W.prompt, up: 0.285, turnAway: 22, walkAway: 0.25 };
+  // On the diagonal from the pots the entrance sign is in view before
+  // the grip is offered. Leave room for both the sign and the brass pull.
+  const LID_ROUTE = { ...COVER };
+  function facingLid(head, yaw) {
+    const dx = head[0] - lid.x, dz = head[2] - lid.z, d = Math.hypot(dx, dz);
+    const near = small.layout === LID_ROUTE;
+    return d < (near ? 3.2 : 3) &&
+      dx * Math.sin(yaw) + dz * Math.cos(yaw) > d * (near ? .5 : Math.SQRT1_2);
+  }
   // From a crouch the upper slot crosses the HIDE plate. Use the
   // clear strip of canvas between the 0.80 m grip and 1.30 m sign.
   const LOW_TROLLEY = { ...COVER, fixedY: 1.03 };
@@ -364,7 +374,10 @@ export function makeWords({ scene, hides = [] }) {
   function put(board, n, head, yaw) {
     // in front of the head, level, facing it
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
-    board.mesh.position.set(head[0] + fx * n.far, Math.max(0.3, head[1] + n.up), head[2] + fz * n.far);
+    // Aim halfway from eye level to the middle of the clear strip.
+    // Only set it when placing the anchor, before the two-lens clamp.
+    const y = n === LID_ROUTE ? (head[1] + 1.55) / 2 : head[1] + n.up;
+    board.mesh.position.set(head[0] + fx * n.far, Math.max(0.3, y), head[2] + fz * n.far);
     const scale = n.scale ?? 1;
     board.mesh.rotation.set(0, yaw, 0); board.mesh.scale.set(scale, scale, 1);
     board.yaw = yaw; board.at = [head[0], head[2]]; board.placed = true; board.wall = -1; board.spot = -1; board.size = [n.width * scale, n.height * scale]; board.rest = board.mesh.position.y;
@@ -793,7 +806,8 @@ export function makeWords({ scene, hides = [] }) {
       // back. Small head movements shouldn't bounce the instruction.
       const lowTrolley = coverLine && at === 'H9' &&
         head[1] < (hadPrompt && small.layout === LOW_TROLLEY ? 1.39 : 1.30);
-      const pn = prompt?.raised ? RAISED : lowTrolley ? LOW_TROLLEY : coverLine || alongVan ? COVER : switchLine ? SWITCH :
+      const lidRoute = lid && prompt?.cover === 'H17' && !about && !at && facingLid(head, yaw);
+      const pn = prompt?.raised ? RAISED : lowTrolley ? LOW_TROLLEY : lidRoute ? LID_ROUTE : coverLine || alongVan ? COVER : switchLine ? SWITCH :
         prompt?.route || freeHint ? ROUTE : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
       if (small.layout !== pn) { small.layout = pn; small.placed = false; }
       if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);

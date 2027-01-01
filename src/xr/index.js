@@ -365,7 +365,7 @@ export function installXR(o) {
         lines.push({ text: status.exit, size: 0.215 });
       } else lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1, oneRow: w.switchControl || w.bellControl });
     }
-    if (lines.length) prompt = { lines, raised, route: w.routeCue };
+    if (lines.length) prompt = { lines, raised, route: w.routeCue, cover: w.coverCue };
     return { screen, prompt };
   }
 

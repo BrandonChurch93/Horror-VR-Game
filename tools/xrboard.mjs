@@ -443,12 +443,13 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
 // floor pickup. Keep the world anchor through the grip and stand up
 // without taking a step. The right lens has the lower top edge.
 {
-  const van = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'))).hides.find(h => h.code === 'H2');
-  const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...van, z: van.y, ez: van.ey }] });
+  const hides = coverMap.filter(h => h.code === 'H2' || h.code === 'H17').map(h => ({ ...h, z: h.y, ez: h.ey }));
+  const van = hides.find(h => h.code === 'H2');
+  const w = makeWords({ scene: new THREE.Scene(), hides });
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
   const m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
   const view = (head, yaw, pitch, text, raised, switchLine = false, direction = false, about = null, dawn = false,
-    { at = null, coverLine = false } = {}) => {
+    { at = null, coverLine = false, cover = null } = {}) => {
     const lines = text.split('|').map(text => ({ text, size: 0.28 }));
     for (const [i, eye] of eyes.entries()) {
       eye.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -463,7 +464,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     const repairView = XR.words.panelLine.jobs.includes(about) ? { head, whole } : null;
     const dawnView = dawn ? { head, whole } : null;
     w.frame({ head, yaw, pitch, about, at, coverLine, vanView, repairView, dawnView, switchLine,
-      prompt: { lines, raised, route: direction }, lens: promptLens(eyes, pitch, raised, coverLine) });
+      prompt: { lines, raised, route: direction, cover }, lens: promptLens(eyes, pitch, raised, coverLine) });
     const pts = [];
     for (const eye of eyes) {
       for (const x of [-width/2, width/2]) for (const y of [-height/2, height/2])
@@ -638,6 +639,37 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       sheetView(32.305,1.62,360.286,-.7,grip)];
     say(views.every(v => v.inside && v.gaps.every(g => g > 0)),
       hand + ' grip: Workshop turn and trolley instruction clear the sign and bar in both eyes', JSON.stringify(views));
+  }
+  // Seed 1: the diagonal from the pots to H17 starts before any grip
+  // is in reach. Compare both ends of the angled sign to the entire
+  // board in each lens, including steps between anchor changes.
+  const lid = hides.find(h => h.code === 'H17');
+  const yawToLid = THREE.MathUtils.degToRad(-247.546);
+  const toLid = (head, pitch, yaw = yawToLid) => view(head, yaw, pitch,
+    'Cover: ' + lid.name + '|Straight ahead', false, false, false, null, false, { coverLine: true, cover: lid.code });
+  for (const y of [1.4, 1.62, 1.8]) {
+    w.hide();
+    const far = toLid([49.816, y, 26.984], -.16);
+    let clearance = Infinity, inside = true;
+    for (let step = 0; step <= 48; step++) {
+      const head = [48.707 - Math.sin(yawToLid) * step/60, y, 27.442 - Math.cos(yawToLid) * step/60];
+      const pose = toLid(head, step < 24 ? -.16 : -.25);
+      inside &&= pose.inside;
+      for (const eye of eyes) {
+        const project = (x, y, z) => new THREE.Vector3(x, y, z).project(eye).y;
+        const edge = (u, v) => m.localToWorld(new THREE.Vector3(u*width/2, v*height/2, 0)).project(eye).y;
+        const sign = Math.min(...[-.29,.29].map(dx => project(lid.x + dx, 2 - .29*144/512, lid.z - .572)));
+        const pull = Math.max(...[-.021,.021].map(dx => project(lid.x + dx, 1.17, lid.z - .5)));
+        clearance = Math.min(clearance, sign - Math.max(edge(-1,1), edge(1,1)), Math.min(edge(-1,-1), edge(1,-1)) - pull);
+      }
+    }
+    const near = [47.968, y, 27.748];
+    const back = toLid(near, -.16, yawToLid + Math.PI);
+    const front = toLid(near, -.25);
+    const warning = view(near, yawToLid, -.25, 'Danger|Hold still', true);
+    say(inside && clearance > 0 && far.y === back.y && front.y < back.y && warning.y > back.y,
+      'H17: the cover turn clears the sign and pull in both eyes at ' + y + ' m, not lowered on a look back or warning',
+      JSON.stringify({ inside, clearance, far: far.y, back: back.y, front: front.y, warning: warning.y }));
   }
   const toTap = (x, z, deg, next) => view([x, 1.62, z], THREE.MathUtils.degToRad(deg), 0,
     'Tap in Restrooms|Ahead: ' + next, false, false, true);
