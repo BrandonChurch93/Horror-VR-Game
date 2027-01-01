@@ -395,6 +395,89 @@ function mouth(head, mat) {
   return {jaw, halves, tongue};
 }
 
+// The muscle bows out below the elbow. Roll the paired cords into the
+// same hide as it narrows, rather than laying tubes over the wrist.
+function forearm(shin,s,[a,h,d]) {
+  const paint = palette([0,fold],[.21,skin],[.4,light],[.65,skin],[.85,0xd4a399],[1,fold]);
+  shin.sweep([[0,.017,.021,.026,.031],[0,0,0,.052,.051],
+    [s*.013,h*.14,d*.13,.066,.068],[s*.034,h*.31,d*.29,.062,.069],
+    [s*.043,h*.5,d*.47,.046,.052],[s*.038,h*.68,d*.66,.032,.038],
+    [s*.031,h*.83,d*.81,.028,.031],[a,h*.94,d*.93,.038,.034],
+    [a,h,d,.036,.035],[a,h-.014,d-.018,.016,.016]],paint,{
+    sides:24,steps:3,rough:.315,
+    shape(p,x,y,t,f,u,v) {
+      const across = x*s + .26*y*Math.sin(5*t);
+      const cord = ridge((across+.37)/.24) + .82*ridge((across-.34)/.21);
+      const flex = smooth(.12,.36,t)*(1-smooth(.76,.94,t));
+      const at = t+.022*x*s-.013*y;
+      const crease = ridge((at-.735)/.021)+.82*ridge((at-.828)/.024);
+      const belly = ridge((t-.32)/.19)*Math.cos(3*f*s+4*t);
+      const relief = .005*belly + flex*(.006*cord-.002) - .003*crease;
+      p.addScaledVector(u,x*relief).addScaledVector(v,y*relief);
+      return .93 + .13*belly + .21*flex*(cord-.27) - .31*crease;
+    },
+  });
+}
+
+// The last ring of the palm splits into four loops. Each finger starts
+// on its own loop, including the two shared corners of each web. There
+// are no caps or intersecting cylinders between the wrist and the nails.
+function forepalm(palm,s) {
+  const paint = palette([0,fold],[.2,0xdbac9e],[.51,light],[.78,0xe1b4a6],[1,0xbd827a]);
+  const path = [[0,.008,.027,.022,.019],[0,0,0,.039,.037],
+    [s*.002,-.013,-.023,.048,.034],[s*.005,-.026,-.042,.065,.03],
+    [s*.006,-.034,-.058,.078,.025],[s*.006,-.036,-.078,.08,.021]];
+  const ring = palm.sweep(path,paint,{
+    plane:front,sides:64,steps:3,rough:.29,endCap:false,sampleSurface:true,
+    shape(p,x,y,t) {
+      // Unwrap each face from the outside edge to the short inner digit.
+      const lane = Math.acos(s*x)*4/Math.PI, i = Math.min(3,Math.floor(lane));
+      const angle = Math.PI*(lane-i), lobe = Math.sin(angle);
+      const spread = smooth(.18,.83,t), split = smooth(.67,1,t);
+      const tendon = spread*(1-split);
+      const crease = ridge((t-.33-.045*x*s-.018*y)/.043);
+      const knuckle = .006+.04*(1.5-i)+.02*Math.cos(angle);
+      p.x = mix(p.x,s*knuckle,spread);
+      p.y = mix(p.y-y*(.009*lobe*lobe*tendon-.0035*crease),-.036-Math.sign(y)*.021*lobe,split);
+      const edge = sq((p.x*s-.006)/.08);
+      p.y -= .006*edge*spread;
+      p.z += .016*edge*spread + .006*split*(1-lobe);
+      return .97 + .24*tendon*lobe - .35*spread*sq(1-lobe) - .26*crease;
+    },
+  });
+  const flesh = palette([0,0xbd827a],[.16,0xedc5af],[.33,0xce9081],[.49,0xe2b9a6],
+    [.68,0xc3847c],[.81,0xeab29c],[.93,0x9e6156],[1,0x4b2629]);
+  return (i,x,z)=>{
+    const k=i-1.5, base=s*(.006+.04*k), joint=mix(base,x,.48);
+    const start=-.078+.016*sq(k*.5), reach=t=>mix(start,z,t);
+    const rootY=-.036-.006*sq(k*.5);
+    palm.sweep([[base,rootY,start,.02,.021],[mix(base,x,.2),rootY,reach(.23),.019,.019],
+      [joint,-.039,reach(.44),.021,.021],[mix(base,x,.66),-.047,reach(.62),.015,.016],
+      [mix(base,x,.83),-.051,reach(.8),.014,.015],[x,-.049,z+.008,.022,.021],
+      [x,-.045,z-.003,.019,.018],[x,-.045,z+.003,.012,.012]],flesh,{
+      plane:front,sides:16,steps:3,startCap:false,endCap:false,rough:t=>.32-.075*smooth(.36,.78,t),
+      shape(p,u,v,t) {
+        if (t<.3) {
+          // Ease out of the arch over the first joint. Each loop takes
+          // one quarter of the palm's arc on each side of the hand.
+          const lane = s>0 ? 3-i : i;
+          const angle = (lane*Math.PI+Math.acos(u))*.25;
+          const root = ring(path.length-1,v<0 ? -angle : angle);
+          const arch = 1-smooth(0,.3,t);
+          p.x += (root[0]-base-.02*u)*arch;
+          p.y += (root[1]-rootY+.021*v)*arch;
+          p.z += (root[2]-start)*arch;
+        }
+        const at=t+.027*s*u+.014*v;
+        const line = ridge((at-.383)/.036)+.85*ridge((at-.568)/.032);
+        const cord = ridge(u/.29)*Math.sin(Math.PI*t);
+        p.y += v*(.0018*line-.0023*cord);
+        return .95 + .18*cord - .31*line - .25*sq(u)*(1-smooth(0,.25,t));
+      },
+    });
+  };
+}
+
 function limb(body, s, fore, mat) {
   const label = (fore ? 'fore' : 'hind') + (s<0 ? ' left' : ' right');
   const shoulder = pivot(body, label, s*(fore?.158:.121),fore?.095:.126,fore?-.293:.347);
@@ -410,14 +493,18 @@ function limb(body, s, fore, mat) {
     [x*.92,y*.68,z*.71-.029,.02],[x+s*.035,y,z,.006]],light,{sides:8});
   top.build();
   const shin = sculpt(elbow,mat,'Listener • '+label+' radius');
-  shin.sweep([[0,.02,0,.027],[0,0,0,.049],[a*.32,h*.24,d*.22,.056],
-    [a*.62,h*.61,d*.63,.032],[a*.9,h*.89,d*.91,.023],[a,h,d,.029]],
-    (t)=>t<.8 ? skin : fold,{sides:12,steps:3,shape:ripple});
-  shin.sweep([[s*.028,0,0,.006],[a*.31+s*.044,h*.3,d*.24,.012],
-    [a*.72+s*.025,h*.66,d*.65,.01],[a+s*.019,h,d,.004]],light,{sides:7});
+  if (fore) forearm(shin,s,end);
+  else {
+    shin.sweep([[0,.02,0,.027],[0,0,0,.049],[a*.32,h*.24,d*.22,.056],
+      [a*.62,h*.61,d*.63,.032],[a*.9,h*.89,d*.91,.023],[a,h,d,.029]],
+      (t)=>t<.8 ? skin : fold,{sides:12,steps:3,shape:ripple});
+    shin.sweep([[s*.028,0,0,.006],[a*.31+s*.044,h*.3,d*.24,.012],
+      [a*.72+s*.025,h*.66,d*.65,.01],[a+s*.019,h,d,.004]],light,{sides:7});
+  }
   shin.build();
   const palm = sculpt(hand,mat,'Listener • '+label+' claws');
-  palm.sweep([[0,.016,.01,.017],[0,0,0,.026],[0,-.031,-.027,.046,.029],
+  const finger = fore && forepalm(palm,s);
+  if (!fore) palm.sweep([[0,.016,.01,.017],[0,0,0,.026],[0,-.031,-.027,.046,.029],
     [s*.008,-.045,-.064,.069,.02],[s*.009,-.046,-.08,.052,.009]],skin,{sides:12});
   const size = fore ? 1 : .7;
   const digits=palette([0,shade],[.27,skin],[.53,light],[.71,fold],[.86,0xd3a595],[1,0x724440]);
@@ -425,10 +512,11 @@ function limb(body, s, fore, mat) {
   for (let i=0; i<4; i++) {
     const k = i-1.5, pad = s*k*.035, x = s*(k*.074+.013)*size;
     const z = -(i===0?.119:i===3?.159:.191)*size;
-    palm.sweep([[0,-.011,-.01,.011],[pad,-.038,-.061,.02],
+    if (fore) finger(i,x,z);
+    else palm.sweep([[0,-.011,-.01,.011],[pad,-.038,-.061,.02],
       [mix(pad,x,.39),-.035,z*.65,.014],[mix(pad,x,.61),-.041,z*.76,.017],
       [mix(pad,x,.84),-.055,z*.87,.013],[x,-.049,z+.006,.021],
-      [x,-.045,z-.005,.016]],digits,{sides:fore?12:8,steps:2,rough:.335,shape:ripple});
+      [x,-.045,z-.005,.016]],digits,{sides:8,steps:2,rough:.335,shape:ripple});
     const tip = fore ? (i===0 ? .075 : .147 - .012 * Math.abs(k)) : .042;
     const flare=s*k*tip, bow=fore?.023:.009;
     palm.sweep([[x,-.051,z+.015,.01],[x,-.045,z,.0165,.017],
