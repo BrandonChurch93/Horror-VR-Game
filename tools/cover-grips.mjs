@@ -29,7 +29,7 @@ const tree = body.hides.find(h => h.code === 'H15');
 game.things.tree = buildHollowTree(scene, (await loadShell('hall', 'wood')).geometry, tree);
 assert(game.things.tree);
 const way = api.makeWay({ game, scene, lookOut: h => Math.atan2(h.x - h.lx, h.z - h.lz) });
-const hands = api.makeHands({ game, rig, holdsCover: way.holds, barGrip: way.barGrip });
+const hands = api.makeHands({ game, rig, holdsCover: way.holds, barGrip: way.barGrip, barBounce: way.barBounce });
 const b = body.state, turn = [0, .6, 0, .8];
 
 function picture(grip, expected, { grab = true, index = 0, rest = Number(grab), presenting = true,
@@ -95,11 +95,26 @@ console.log('Cover grips:', body.hides.length, 'spots, inside and out, both hand
 
 // Mount the actual doors after testing fallback hands. Draw the fitted
 // glove BEFORE way.frame, just as the game does on a moving grip.
-const { left: glove } = await gloves();
+const { left: glove, right: torchHand } = await gloves();
 await hands.load();
 assert.equal(hands.state.gloves, 'on');
 const bar = way.group.getObjectByName('way edge'), plate = way.group.getObjectByName('way panel');
 const { mesh } = glove, { attributes } = mesh.geometry;
+const exits = new Set();
+function tint(test) {
+  const colors = bar.geometry.attributes.color;
+  for (let i = 0; i < colors.count; i++)
+    if (test(colors.getX(i), colors.getY(i), colors.getZ(i))) return true;
+  return false;
+}
+const amber = () => tint((r, g, b) => r > .6 && g > .25 && b < .05);
+const green = () => tint((r, g, b) => g > .55 && r < .2 && b > .15);
+// No room lattice in this fixture. Read just the reflected part that
+// the renderer sends to the fabric, not an extra light in the scene.
+function air(hand = glove) {
+  hand.mesh.onBeforeRender();
+  return hand.mesh.material.userData.air.value;
+}
 // A hand at the crate seam can touch either leaf; in the cupboards
 // the return and its rails are perpendicular to the door. Test every
 // exposed face, not just the hardware attached to the current grip.
@@ -286,7 +301,7 @@ async function mount(code, surface) {
   game.things.coverDoors = new Map(h === tree ? [] : [[h.i, door]]);
   for (const light of ['right', 'left']) {
     exercise(h, door, light, false);
-    if (door.fittedPush || way.kindOf(h) === 'soft') exercise(h, door, light, true);
+    exercise(h, door, light, true);
   }
 }
 function exercise(h, door, light, inside) {
@@ -295,6 +310,7 @@ function exercise(h, door, light, inside) {
   b.hidden = inside ? h.i : -1;
   b.focus = inside ? null : { kind: 'hide', o: h, open: true };
   const edge = way.edgeOf(h, inside ? 'out' : 'in');
+  const night = { P: { hidden: h.i }, nmDone: [], jobs: [] };
   rig.position.set(h.x, .03, inside ? h.z : h.ez);
   rig.rotation.y = inside ? -.4 : 2.7;
   rig.updateMatrixWorld(true);
@@ -304,6 +320,7 @@ function exercise(h, door, light, inside) {
     pos.y += lift; // The hand may grasp above the centre of the shaft.
     const grip = pos.toArray(), local = rig.worldToLocal(pos.clone()).toArray();
     const pulse = way.step(b, { left: { grip } }, { grab, closed, at: grip });
+    if (inside) body.step({ turn: [0, 0], use: pulse }, night);
     const wish = { hands: { left: { grip: local, turn } }, grab, curl: { left: { index: 0, rest: +grab } } };
     hands.frame(wish, true, null);
     assert(pos.distanceTo(new Vector3(...hands.state.hand)) < 1e-8);
@@ -320,22 +337,41 @@ function exercise(h, door, light, inside) {
     }
     return pulse;
   }
+  function released(fraction) {
+    assert(!draw(fraction, false));
+    assert(!way.holds() && !way.state().cur.spent);
+    assert.deepEqual([...hands.curls().left, glove.state.thumb], [0, 0, 0]);
+    if (!inside) return;
+    assert(b.exitQueued && green() && !amber(), h.code + ' lost green on release');
+    assert(air().some(Boolean));
+    assert(body.human().leave && !b.exitQueued);
+    assert(!draw(0, false) && amber() && !green() && !body.human().leave);
+    exits.add(h.code + ':' + light);
+  }
   assert(!draw(0, true, true, .16));
   assert(!draw(0, true));
   assert(!way.holds());
   draw(0, false);
+  assert(way.state().near && amber() && !green(), h.code + ' missing amber reach');
+  assert(!air(torchHand).some(Boolean));
+  if (inside) {
+    const top = air()[7];
+    assert(top > air()[1] && air()[1] > air()[10] && air()[10] > 0);
+    draw(0, false, false, .22);
+    assert(air()[7] > 0 && air()[7] < top);
+    draw(0, false, false, .31);
+    assert(!air().some(Boolean));
+    draw(0, false);
+    assert(air().some(Boolean));
+    hands.reset();
+    assert(!air().some(Boolean));
+    draw(0, false);
+  } else assert(!air().some(Boolean));
   if (edge.kind === 'take') {
     assert.equal(edge.way, null);
     assert.equal(edge.need, 0);
-    const colors = bar.geometry.attributes.color;
-    const tint = (test) => {
-      for (let i = 0; i < colors.count; i++)
-        if (test(colors.getX(i), colors.getY(i), colors.getZ(i))) return true;
-      return false;
-    };
-    assert(way.state().near && tint((r,g,b) => r > .6 && g > .25 && b < .05), 'missing amber reach');
     assert(draw(0, true, true) && way.holds());
-    assert(tint((r,g,b) => g > .55 && r < .2 && b > .15), 'missing green confirmation');
+    assert(green(), 'missing green confirmation');
     assert(!draw(0, true) && way.holds());
     assert.deepEqual(bar.position.toArray(), edge.rest);
     assert.equal(way.state().cur.d, 0);
@@ -354,8 +390,7 @@ function exercise(h, door, light, inside) {
       assert.equal(bar.material.color.getHex(), 0xcd4435);
       door.block?.(false);
     }
-    draw(0, false);
-    assert(!way.holds());
+    released(0);
     way.hide();
     return;
   }
@@ -363,6 +398,7 @@ function exercise(h, door, light, inside) {
   for (const part of [.1, .25, .5]) assert(!draw(part, true) && way.holds());
   draw(.5, false);
   assert(!way.holds() && !door.state().opening);
+  assert(!b.exitQueued && amber() && !green(), h.code + ' accepted a partial stroke');
   draw(0, true, true);
   draw(.5, true, false, .31);
   assert(!way.holds());
@@ -371,7 +407,7 @@ function exercise(h, door, light, inside) {
   for (const part of [.75, .9, .99]) assert(!draw(part, true) && way.holds());
   assert(draw(1, true));
   assert(!draw(1, true));
-  draw(1, false);
+  released(1);
   way.hide();
 }
 await mount('H1', 'wood');
@@ -400,4 +436,6 @@ for (const [code, key, build] of [['H2', 'deliveryVan', buildDeliveryVan], ['H9'
   const rail = game.things[key] = build(scene, h);
   for (const light of ['right', 'left']) for (const inside of [false, true]) exercise(h, rail, light, inside);
 }
+assert.equal(exits.size, body.hides.length * 2);
+console.log(exits.size, 'exit grips: green through release with open fingers, amber after a short stroke, reflected light confined to the free glove.');
 console.log('All hinged, sliding and squeeze-only hiding places: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

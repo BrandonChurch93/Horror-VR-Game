@@ -21,6 +21,10 @@ import { loadWear } from './wear.js';
 // Closed fully (1) the fingers make a fist with nothing in it; round a grip they stop sooner: the caller says how far.
 
 const FACES = ['Xp', 'Xn', 'Yp', 'Yn', 'Zp', 'Zn'];
+// Soft return from the inside grip: top of the knuckles, sides, then
+// very little underneath. Preserve brighter room light and the cloth's
+// own stain, wear and occlusion. No extra lamp or emissive pass.
+const BAR_RETURN = [.38, .38, .86, .09, .38, .38];
 const SET = { base: './', res: '1k', aniso: 4, air: null, parent: null };
 let made = null;
 
@@ -100,9 +104,17 @@ async function one(side) {
   mesh.frustumCulled = false;            // its box is the open hand's; a closed one near the view's edge must not be cut
   mesh.userData = { hand: side };
   const six = material.userData.air.value;
+  let bounce = 0;
+  function setBounce(level) { bounce = level; }
   mesh.onBeforeRender = () => {
     P.setFromMatrixPosition(group.matrixWorld);
     if (SET.air) SET.air.at(roomAt(P.x, P.z), P.x, P.y, P.z, six); else six.fill(0);
+    if (bounce > 0) for (let f = 0; f < FACES.length; f++) {
+      const i = f * 3, light = bounce * BAR_RETURN[f];
+      six[i] = Math.max(six[i], light * .72);
+      six[i + 1] = Math.max(six[i + 1], light);
+      six[i + 2] = Math.max(six[i + 2], light * 1.35);
+    }
   };
   group.name = `hand ${side}`;
   group.add(root);
@@ -128,7 +140,7 @@ async function one(side) {
     }
   }
   curl(0, 0);
-  return { side, group, mesh, curl, state, triangles: fact.triangles };
+  return { side, group, mesh, curl, setBounce, state, triangles: fact.triangles };
 }
 
 // both hands, loaded once; a second call gives the same pair

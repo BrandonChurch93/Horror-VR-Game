@@ -92,9 +92,9 @@ export function pushGrip() {
     if (collar || rim || rib) bands.push({ i, metal, shade, rank: collar ? 0 : rim ? 1 : 2 + Math.floor((0.324 - h) / 0.054) });
   }
   let last = -1, previous = null;
-  function show(c, near) {
-    const ink = c.spent ? done : c.held ? hold : near ? reach : null;
-    const count = c.spent ? 8 : c.held ? 2 + Math.floor(6 * c.d / c.need + 1e-8) : near ? 1 : 0;
+  function show(c, near, confirmed) {
+    const ink = confirmed ? done : c.held ? hold : near ? reach : null;
+    const count = confirmed ? 8 : c.held ? 2 + Math.floor(6 * c.d / c.need + 1e-8) : near ? 1 : 0;
     if (last === count && previous === ink) return;
     last = count; previous = ink;
     for (const { i, metal, shade, rank } of bands) {

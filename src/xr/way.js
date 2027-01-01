@@ -258,6 +258,12 @@ export function makeWay({ scene, game, lookOut }) {
   }
   // does the grip that closed at this step belong to the edge (and so takes up no thing)?
   const holds = () => !!cur?.held;
+  // Light can reach an open glove before it closes, and after it lets go.
+  // Sample the same moving grip as step(), without claiming a hold.
+  function barBounce(b, hand) {
+    if (cur?.mode !== 'out' || b.phase !== 'hidden' || b.hidden !== cur.i) return 0;
+    return 1 - THREE.MathUtils.smoothstep(far3(hand, at(cur)), W.grip, W.hold);
+  }
   // Hands draw before the hardware. Sample the accepted stroke, not
   // last frame's mesh or the controller that may have missed it.
   function barGrip(b, hand) {
@@ -302,8 +308,11 @@ export function makeWay({ scene, game, lookOut }) {
     if (!c || (b.phase !== 'free' && b.phase !== 'hidden')) return;
     shown = c;
     const idle = c.mode === 'in' && brassPull(c) ? 0xffe6ad : GREY;
-    const color = !c.open ? BLOCKED : c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : idle;
-    const glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
+    // Releasing the grip opens the fingers right away. Only the rules
+    // tick starting the exit consumes the accepted press.
+    const confirmed = c.spent || (c.mode === 'out' && b.exitQueued);
+    const color = !c.open ? BLOCKED : confirmed ? GREEN : c.held || (c === cur && near) ? AMBER : idle;
+    const glow = confirmed || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);
     const door = game.things?.coverDoors?.get(c.i);
     const horizontal = atRail(c);
@@ -311,7 +320,7 @@ export function makeWay({ scene, game, lookOut }) {
     const banded = mounted && c.open;
     bar.geometry = banded ? push.geometry : grip;
     bar.material = banded ? push.material : finish;
-    if (banded) push.show(c, c === cur && near);
+    if (banded) push.show(c, c === cur && near, confirmed);
     else tint(finish, color, glow);
     if (mounted) {
       // Both grips have real fittings. The glove and the tablet occlude
@@ -415,5 +424,5 @@ export function makeWay({ scene, game, lookOut }) {
     covers: Object.fromEntries(gb.hides.filter((h) => h.cover != null).map((h) => [h.code, { cover: h.cover, goneWhenShut: h.coverGoneWhenShut === true }])),
     panel: panel.visible ? { at: panel.position.toArray(), turn: (panel.rotation.y * 180) / Math.PI, wide: panel.scale.x } : null,
     bar: bar.visible ? bar.position.toArray() : null, inner: inner.visible ? inner.position.toArray() : null });
-  return { claims, step, holds, barGrip, frame, hide, atEdge, atHandle, edgeHint, edgeOf, kindOf, grips, absent, state, group };
+  return { claims, step, holds, barGrip, barBounce, frame, hide, atEdge, atHandle, edgeHint, edgeOf, kindOf, grips, absent, state, group };
 }

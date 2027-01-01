@@ -40,7 +40,7 @@ import { loadHands } from '../world/hands.js';
 // The hands decide nothing about the night: they only say whether the hand is near enough to ask.
 
 // game: src/game/game.js (body.makers, body.hides, tablet, things); rig: the headset's floor in the world
-export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = () => false, barGrip }) {
+export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = () => false, barGrip, barBounce = () => 0 }) {
   const mat = (color, glow = 0) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, emissive: color, emissiveIntensity: glow });
   const skin = () => mat(0x8a8478, 0.03);
   // One hand, in the pointing ray's own frame: -z the way it points, y up, x to the right. side: +1 the left hand (its palm
@@ -455,6 +455,9 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
       _v.set(L.grip[0], L.grip[1], L.grip[2]).applyMatrix4(rig.matrixWorld);
       s.hand = [_v.x, _v.y, _v.z];
     } else s.hand = null;
+    // Left always means the free hand here, including the mirrored layout.
+    if (gloves) gloves.left.setBounce(presenting && game.phase === 'night' && b.holding < 0 &&
+      L && !L.gripLost && !wish.fresh?.gap ? barBounce(b, s.hand) : 0);
     const f = b.focus, d = focusFar(b);
     s.near = f && d <= XR.hand.reach && !noThing(f) ? { kind: f.kind, i: f.i, far: d } : null;      // (R396) a thing that is away tonight is no thing a hand is near: no buzz, no light
     s.offer = b.holding < 0 ? offered() : -1;      // (R413) which thing: the one the body would take, or -1
@@ -578,7 +581,7 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     } else { if (s.torch) showCopy('torch', false); s.torch = null; }
     head.visible = grip.visible = !real;
   }
-  function reset() { heldRepair = null; readInCover(false); torch(null); cupRest(); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  function reset() { heldRepair = null; readInCover(false); torch(null); cupRest(); gloves?.left.setBounce(0); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, rest, under, reset, load, prepareCover, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     repairGrip, shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check
