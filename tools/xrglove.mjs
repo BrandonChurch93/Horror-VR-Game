@@ -2,7 +2,7 @@
 // The gloves in place of the block hands (R336; the lead's mails 249 and of Dec 14, 11:34 PM MT). The gloves are the Play
 // settings builder's (src/world/hands.js, public/hands/, data/hands.json); where they stand, how far their fingers close and
 // where the finger's end is for a button are src/xr/'s (numbers.js: `torch.inHand`, `torch.fist`, `torch.finger`,
-// `torch.thumb`, `fix.tipGlove`). Two parts:
+// `torch.thumb`, `torch.wrap`, `fix.tipGlove`). Two parts:
 //
 //   1. from the files, with no browser (a second or two): the two gloves and the torch's model are read as the page reads
 //      them, the fingers closed by the recipe of data/hands.json, and every point of the glove measured: where the end of the
@@ -31,7 +31,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { gloves } from './lib/pintle-hands.mjs';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { installHand } from './xrfixdo.mjs';
 import { XR } from '../src/xr/numbers.js';
@@ -53,25 +53,16 @@ const measure = (text) => { measures.push(text); console.log(`MEASURE  ${text}`)
 
 // ================= 1. from the files =================
 globalThis.self ??= globalThis;
-const readGlb = (file) => { const buf = fs.readFileSync(path.join(ROOT, 'public', file)); return new Promise((ok, no) => new GLTFLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '', ok, no)); };
-const v = new THREE.Vector3(), Q = new THREE.Quaternion();
-// a glove as src/world/hands.js makes it: the same bones, the same lines to close about, the same recipe
-async function glove(side) {
-  const root = (await readGlb(HANDS[side].file)).scene, group = new THREE.Group(); let mesh = null;
-  root.traverse((o) => { if (o.isSkinnedMesh) mesh = o; });
-  group.add(root); group.updateMatrixWorld(true);
-  const facing = new THREE.Vector3(side === 'left' ? 1 : -1, 0, 0), bones = {};
-  root.traverse((o) => { if (o.isBone) bones[o.name] = o; });
-  const fingers = ['thumb', 'index', 'middle', 'ring', 'little'].map((name) => {
-    const three = [1, 2, 3].map((i) => bones[name + i]);
-    const along = new THREE.Vector3().setFromMatrixPosition(three[2].matrixWorld).sub(new THREE.Vector3().setFromMatrixPosition(three[0].matrixWorld)).normalize();
-    const toPalm = along.clone().cross(facing).normalize(), down = new THREE.Vector3(-1, 0, 0);
-    return { name, bend: HANDS.bend[name === 'thumb' ? 'thumb' : 'finger'], joints: three.map((b, i) => ({ bone: b, rest: b.quaternion.clone(), about: (name === 'thumb' && i > 0 ? down : toPalm).clone().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()) })) };
-  });
-  const curl = (index = 0, rest = 0, thumb = rest) => {
-    for (const f of fingers) { const k = HANDS.rest + (1 - HANDS.rest) * (f.name === 'thumb' ? thumb : f.name === 'index' ? index : rest); f.joints.forEach((j, i) => j.bone.quaternion.copy(j.rest).multiply(Q.setFromAxisAngle(j.about, f.bend[i] * k))); }
+// Use the same curl and the same meshed lamp as the game, not another
+// implementation of the rig or the retired placeholder GLB.
+const v = new THREE.Vector3();
+function glove({ side, group, mesh, curl: pose }) {
+  const bones = Object.fromEntries(mesh.skeleton.bones.map((bone) => [bone.name, bone]));
+  function curl(...args) {
+    pose(...args);
     group.updateMatrixWorld(true);
-  };
+    mesh.skeleton.update();
+  }
   const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, names = mesh.skeleton.bones.map((b) => b.name);
   // the bone each point follows most, and how much
   const owner = [], weight = [];
@@ -92,7 +83,7 @@ const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(path.jo
   const same = ['left', 'right'].map((s) => ({ side: s, bytes: fs.statSync(path.join(ROOT, 'public', HANDS[s].file)).size, sha: sha(HANDS[s].file) }));
   say(same.every((q) => q.bytes === HANDS[q.side].bytes && q.sha === HANDS[q.side].sha256), 'the two gloves\' files are the ones of their record (data/hands.json)',
     same.map((q) => `${HANDS[q.side].file}: ${q.bytes} bytes, sha256 ${q.sha.slice(0, 12)}${q.sha === HANDS[q.side].sha256 ? ', as recorded' : ', NOT as recorded'}`).join('; '));
-  const L = await glove('left'), R = await glove('right');
+  const pair = await gloves(), L = glove(pair.left), R = glove(pair.right);
   // the open hand, as the page draws it with the trigger and the grip at rest
   L.curl(0, 0); R.curl(0, 0);
   const eL = L.end(), eR = R.end(), want = XR.fix.tipGlove;
@@ -101,35 +92,64 @@ const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(path.jo
     `the left glove: ${eL.map((x) => r(x, 4)).join(', ')} m in the hand's own frame, ${mm(far3(eL, want))} mm from the number (${want.join(', ')}); the right glove, its mirror picture: ${eR.map((x) => r(x, 4)).join(', ')}, ${mm(far3(eR, [-want[0], want[1], want[2]]))} mm; the stand-in's finger ended at ${XR.fix.tip.join(', ')}`,
     'the middle of the points of the finger\'s last piece that lie within 4 mm of the furthest along it; passes within 1 mm');
 
-  // the torch's model: upright on its tail cap, its grip a cylinder about the upright line through its foot point
-  const tp = []; { const sc = (await readGlb('props/torch.glb')).scene; sc.updateMatrixWorld(true); sc.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) tp.push(v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).clone()); }); }
-  const top = Math.max(...tp.map((p) => p.y));
-  // how thick the grip is: the ring of most points between the tail cap and the head
-  const rings = {}; for (const p of tp) if (p.y > 0.022 && p.y < 0.6 * top) { const k = Math.hypot(p.x, p.z).toFixed(4); rings[k] = (rings[k] ?? 0) + 1; }
-  const GRIP = +Object.entries(rings).sort((p, q) => q[1] - p[1])[0][0];
-  // where the head begins: the lowest point further from the line than the grip and the tail cap are, and in front (the lens looks along -z)
-  const headFrom = Math.min(...tp.filter((p) => p.z < -(GRIP + 0.006)).map((p) => p.y));
-  const IN = XR.torch.inHand, lineX = IN[0], lineZ = IN[2], foot = IN[1], gripTop = foot + headFrom;
-  // of each part of the right glove (the palm, the thumb, each finger): how far its nearest point is from the grip's skin
-  // (less than 0: inside the grip). Only points at the grip's height count.
-  const parts = (g) => { const least = {}; for (let i = 0; i < g.points; i++) { const p = g.at(i); if (p.y < foot || p.y > gripTop) continue; const f = g.owner[i].replace(/[0-9]/, ''), d = Math.hypot(p.x - lineX, p.z - lineZ) - GRIP; if (!(f in least) || d < least[f]) least[f] = d; } return least; };
-  const TT = XR.torch, FOUR = ['index', 'middle', 'ring', 'little'];
-  R.curl(TT.fist, TT.fist, TT.thumb); const held = parts(R);
-  R.curl(TT.finger, TT.fist, TT.thumb); const atRest = parts(R);
-  R.curl(0.75, 0.75, 0.75); const makers = parts(R);
-  out.files.grip = { thick: GRIP, top: r(gripTop, 4), held, atRest, makers };
-  say(Math.abs(held.hand) < 0.002, 'the palm of the glove that holds the torch lies on the torch\'s grip (`torch.inHand`)',
-    `the grip's skin is ${mm(GRIP)} mm from its line, and the grip ${mm(headFrom)} mm high under the head; its line stands at ${lineX}, ${lineZ} of the hand's frame, its foot ${-foot} m under the palm's middle; the palm's nearest point is ${mm(held.hand)} mm from the grip's skin`,
-    'less than 0: inside the grip; passes within 2 mm either way');
-  say(FOUR.every((f) => held[f] > -0.004 && held[f] < 0.004), 'closed as far as `torch.fist`, the four fingers lie on the grip',
-    `at ${TT.fist} of a fist: ${FOUR.map((f) => `${f} ${mm(held[f])} mm`).join(', ')} from the grip's skin; at the maker's 0.75 (given "from pictures only", not measured against a grip): ${FOUR.map((f) => `${f} ${mm(makers[f])} mm`).join(', ')}`,
-    'less than 0: inside the grip; passes within 4 mm either way');
-  say(atRest.index > 0.005 && atRest.index < 0.03, 'with the trigger at rest the first finger is lifted off the grip (`torch.finger`), and comes down on it as the trigger is pulled',
-    `at ${TT.finger}: ${mm(atRest.index)} mm off the grip; pulled, at ${TT.fist}: ${mm(held.index)} mm`, 'passes between 5 and 30 mm off');
-  // the thumb crosses the top of the grip and the neck of the head: how much of it is inside the torch, for the number and for 0.75
-  const thumbIn = (t) => { R.curl(TT.fist, TT.fist, t); let n = 0, all = 0, deep = 0; for (let i = 0; i < R.points; i++) { if (!R.owner[i].startsWith('thumb')) continue; all++; const p = R.at(i); if (p.y < foot || p.y > foot + top) continue; const d = Math.hypot(p.x - lineX, p.z - lineZ) - (p.y < gripTop ? GRIP : GRIP + 0.006); if (d < 0) { n++; deep = Math.min(deep, d); } } return { n, all, deep }; };
-  const th = thumbIn(TT.thumb), th75 = thumbIn(0.75);
-  measure(`the thumb of the glove that holds the torch crosses the top of the grip: at \`torch.thumb\` ${TT.thumb}, ${th.n} of its ${th.all} points are inside the torch, ${mm(-th.deep)} mm at the deepest; at 0.75, ${th75.n} points, ${mm(-th75.deep)} mm (the head over the grip taken as 6 mm thicker than the grip)`);
+  // Keep the controller ray in the middle of the lens, and the model
+  // inside the floor box used by either controller layout.
+  const TT = XR.torch, lamp = pair.metal.geometry;
+  const { position, normal, color, uv } = lamp.attributes;
+  const pts = Array.from({ length: position.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(position, i));
+  const box = new THREE.Box3().setFromPoints(pts), limits = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/props.json'))).torch.box;
+  const lens = new THREE.Vector3(0, TT.up, -TT.ahead);
+  const axis = pts.some((p, i) => p.distanceTo(lens) < 1e-7 && normal.getZ(i) < -.999);
+  const bounds = [box.min, box.max].every((p, i) => far3(p.toArray(), limits[i]) < 1e-7);
+  const face = new THREE.Triangle(), n = new THREE.Vector3();
+  let badFaces = 0;
+  for (let i = 0; i < lamp.index.count; i += 3) {
+    const [a, b, c] = lamp.index.array.subarray(i, i + 3);
+    face.set(pts[a], pts[b], pts[c]).getNormal(n);
+    if (![a, b, c].every(k => n.dot(v.fromBufferAttribute(normal, k)) > .98)) badFaces++;
+  }
+  const attrs = [color, normal, uv].every(attr => attr?.count === pts.length && attr.array.every(Number.isFinite));
+  say(axis && bounds && attrs && !badFaces, 'indexed lamp: lens, floor bounds, vertex colours and winding',
+    `${lamp.index.count / 3} triangles, ${badFaces} misaligned; lens on ray: ${axis}, fits box: ${bounds}, attributes: ${attrs}`);
+
+  // Use the actual polygon at the rubber grip rather than a perfect
+  // cylinder. Each side's outward plane lies between two neighbouring
+  // points on the ring. Negative clearance means a vertex is inside.
+  const ring = pts.filter(p => Math.abs(p.y - .032) < 1e-7);
+  const grip = [...new Map(ring.map(p => [[p.x, p.z].join(), p])).values()];
+  const GRIP = Math.hypot(grip[0].x, grip[0].z), foot = new THREE.Vector3(...TT.inHand);
+  const sides = grip.map((p, i) => {
+    const dir = p.clone().add(grip[(i + 1) % grip.length]).setY(0).normalize();
+    return new THREE.Plane().setFromNormalAndCoplanarPoint(dir, p);
+  });
+  const parts = (g) => {
+    const least = {};
+    for (let i = 0; i < g.points; i++) {
+      const p = g.at(i).sub(foot), f = g.owner[i].replace(/[0-9]/, '');
+      if (p.y < .024 || p.y > .128) continue;
+      const d = Math.max(...sides.map(side => side.distanceToPoint(p)));
+      least[f] = Math.min(least[f] ?? Infinity, d);
+    }
+    return least;
+  };
+  const fingers = ['thumb', 'index', 'middle', 'ring', 'little'];
+  const describe = sample => fingers.map(f => f + ' ' + mm(sample[f]) + ' mm').join(', ');
+  R.curl(TT.fist, TT.fist, TT.thumb);
+  const before = parts(R);
+  const poses = [0, .25, .5, .75, 1].map(pull => {
+    R.curl(TT.finger + pull * (TT.fist - TT.finger), TT.fist, TT.thumb, TT.wrap);
+    return parts(R);
+  });
+  const held = poses.at(-1), atRest = poses[0];
+  out.files.grip = { thick: GRIP, sides: sides.length, held, atRest, before, poses };
+  say(sides.length >= 3 && Math.abs(GRIP - .018) < 1e-7 && Math.abs(held.hand) < .002,
+    'palm against the grip', `${sides.length} sides, ${mm(GRIP)} mm radius, ${mm(held.hand)} mm to the nearest face`);
+  say(fingers.every(f => Math.abs(held[f]) < .0005), 'all five digits within half a millimetre of the grip',
+    describe(held), 'unfitted: ' + describe(before) + '; negative is inside');
+  const fixed = fingers.filter(f => f !== 'index');
+  say(atRest.index > .005 && atRest.index < .03 && poses.every((p, i) =>
+    (!i || p.index < poses[i - 1].index) && fixed.every(f => Math.abs(p[f] - held[f]) < 1e-7)),
+  'only the index closes as the trigger moves', poses.map(p => mm(p.index)).join(' → ') + ' mm');
   tell('the files are measured');
 }
 

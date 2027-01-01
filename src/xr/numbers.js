@@ -115,12 +115,19 @@ export const XR = {
     inHand: [-0.032, -0.076, -0.02],   // m: the torch's foot point in the frame of the hand that holds it (the palm's middle at the
                        // origin, the fingers along -z, y up; the right hand's, its palm to -x). STATED by the gloves' maker, from pictures
                        // only. MEASURED against the model's grip (18 mm about its line), tools/xrglove.mjs: the palm lies on it (0.1 mm)
-    fist: 0.65,        // how far the three fingers under the first are closed on the grip (0 open, 1 a fist with nothing in it). The
-                       // maker's word was "about 0.75 (from pictures only; not measured against a grip)". MEASURED, tools/xrglove.mjs:
-                       // at 0.75 the ends of the fingers are 9 to 11 mm inside the grip; at 0.65 they lie on it (2.4 mm in to 2.1 mm off)
-    finger: 0.5,       // the first finger with the trigger at rest: lifted 14 mm off the grip. It closes to `fist` as the trigger is pulled
-    thumb: 1,          // the thumb. It crosses the top of the grip wherever it is; closed, the least of it is inside the torch
-                       // (MEASURED, tools/xrglove.mjs: 14 of its 168 points, 5.4 mm at the deepest; at 0.75: 31 points, 11.2 mm)
+    fist: 0.65,        // nominal closure; the index follows the trigger from finger to fist
+    finger: 0.5,
+    thumb: 1,
+    // Additional curl per joint from knuckle to pad, only for the lamp.
+    // Bend more at the knuckle and less in the middle so the fingers wrap
+    // the 18 mm radius instead of touching it at the tips of a loose claw.
+    wrap: {
+      thumb:  [.24,  .12,  .48],
+      index:  [.31, -.36, -.09],
+      middle: [.31, -.25, -.09],
+      ring:   [.31, -.33, -.07],
+      little: [.29, -.44, -.18],
+    },
   },
   seat: {              // seated or standing (the settings board; the lead's mail 249)
     mode: 'standing',  // 'standing': the eye is at the player's own height (1 unit is 1 metre), as it has been.

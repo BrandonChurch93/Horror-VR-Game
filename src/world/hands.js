@@ -143,11 +143,15 @@ async function one(side) {
     return { name, bend: HANDS.bend[name === 'thumb' ? 'thumb' : 'finger'], joints: three.map((b, i) => ({ bone: b, rest: b.quaternion.clone(), about: (name === 'thumb' && i > 0 ? down : toPalm).clone().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()) })) };
   });
   const state = { index: 0, rest: 0, thumb: 0 };
-  function curl(index = 0, rest = 0, thumb = rest) {
+  function curl(index = 0, rest = 0, thumb = rest, wrap = null) {
     Object.assign(state, { index, rest, thumb });
     for (const f of fingers) {
-      const a = HANDS.rest + (1 - HANDS.rest) * (f.name === 'thumb' ? thumb : f.name === 'index' ? index : rest);
-      f.joints.forEach((j, i) => j.bone.quaternion.copy(j.rest).multiply(Q.setFromAxisAngle(j.about, f.bend[i] * a)));
+      const pull = f.name === 'thumb' ? thumb : f.name === 'index' ? index : rest;
+      const bias = wrap?.[f.name];
+      f.joints.forEach((j, i) => {
+        const a = HANDS.rest + (1 - HANDS.rest) * (pull + (bias ? bias[i] : 0));
+        j.bone.quaternion.copy(j.rest).multiply(Q.setFromAxisAngle(j.about, f.bend[i] * a));
+      });
     }
   }
   curl(0, 0);

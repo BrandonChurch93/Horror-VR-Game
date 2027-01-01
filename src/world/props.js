@@ -5,6 +5,7 @@ import { airLit } from './air.js';
 import { mirrorLit } from './mirror.js';
 import { rejoin } from './joined.js';
 import { makeCopies } from './copies.js';
+import { flashlightGeometry } from './flashlight.js';
 import { handsSet } from './hands.js';
 import PROPS from '../../data/props.json';
 import STATUES from '../../data/statues.json';
@@ -177,7 +178,7 @@ export async function fetchPropFiles(index, base, draw) {
   const fileOf = (id) => (draw?.lightCopies && LIGHT[id] ? LIGHT[id].file : index[id].file);
   const both = (id) => !draw?.lightCopies && draw?.shadowCopies && LIGHT[id];
   const [files, copies] = await Promise.all([
-    Promise.all(ids.map((id) => loader.loadAsync(base + fileOf(id)))),
+    Promise.all(ids.map((id) => id === 'torch' ? null : loader.loadAsync(base + fileOf(id)))),
     Promise.all(ids.map((id) => (both(id) ? loader.loadAsync(base + LIGHT[id].file) : null))),
   ]);
   return { ids, files, copies };
@@ -197,6 +198,8 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
   const { ids, files, copies } = models ?? await fetchPropFiles(index, base, draw);
   // the parts of one model file, each moved to the model's own foot point
   const partsOf = (file, id) => {
+    // The turned lamp replaces the rough GLB without changing its placement record.
+    if (id === 'torch') return [{ geo: flashlightGeometry(), piece: id, surface: 'metal' }];
     const meshes = [];
     file.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
     meshes.sort((a, b) => (a.name < b.name ? -1 : 1));

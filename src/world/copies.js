@@ -249,8 +249,9 @@ export async function makeCopies(kinds, { surface, air = null } = {}) {
     const kind = { id, meshes: [], matrix, light, mid: new THREE.Vector3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2), list: [],
       reach: 0.001, sphere: new THREE.Sphere(new THREE.Vector3(), -1) };
     for (const name of [...new Set(parts.map((p) => p.surface))].sort()) {
-      // one mesh a surface: its parts joined, with the points, the facing and the scan's place of each and nothing else
-      const geo = mergeGeometries(parts.filter((p) => p.surface === name).map((p) => {
+      // The lamp is already a single indexed surface, including its enamel,
+      // rubber and brass colours. Other models share the plain merge path.
+      const geo = id === 'torch' ? parts[0].geo : mergeGeometries(parts.filter((p) => p.surface === name).map((p) => {
         const g = new THREE.BufferGeometry();
         for (const a of ['position', 'normal', 'uv']) g.setAttribute(a, p.geo.getAttribute(a));
         g.setIndex(p.geo.getIndex());
@@ -260,7 +261,10 @@ export async function makeCopies(kinds, { surface, air = null } = {}) {
       for (let i = 0; i < at.count; i++) kind.reach = Math.max(kind.reach, Math.hypot(at.getX(i) - kind.mid.x, at.getY(i) - kind.mid.y, at.getZ(i) - kind.mid.z) + 0.001);
       FACES.forEach((f, i) => geo.setAttribute('copyAir' + f, light[i]));
       const lit = copyLit(await surface(name));
-      if (id === 'torch') lit.defines.HV_HANDHELD = 1;
+      if (id === 'torch') {
+        lit.defines.HV_HANDHELD = 1;
+        lit.vertexColors = true;
+      }
       // a surface that carries its wear in the model's own point colours (the scanned casts): a copy's mesh carries no
       // point colours, and with none a point's colour reads as black. So a copy wears such a surface clean
       // (the broken bust's lumps were drawn near black in the flashlight, Dec 14)

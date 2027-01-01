@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import {readFileSync as read} from 'node:fs';
 import {register} from 'node:module';
 import * as T from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {flashlightGeometry} from '../../src/world/flashlight.js';
 import {XR} from '../../src/xr/numbers.js';
 import {sha} from './listener-walk.mjs';
 import {triangles} from './pass-room.mjs';
 const eq=assert.deepStrictEqual,L=XR.torch;
-const hands=JSON.parse(read('data/hands.json')),lamp=JSON.parse(read('data/props.json')).torch;
+const hands=JSON.parse(read('data/hands.json'));
 const V=(...a)=>new T.Vector3(...a);
 function asset(f){
   const b=read('public/'+f.file);eq([b.length,sha(b)],[f.bytes,f.sha256]);return b;
@@ -29,9 +29,8 @@ export async function gloves(){
     tex.loadAsync=async()=>new T.Texture();
     handsSet({base});
     const pair=await loadHands();eq(todo.size,0);
-    const {scene}=await new GLTFLoader().parseAsync(Uint8Array.from(asset(lamp)).buffer,'');
-    const parts=[];scene.traverse(o=>{if(o.isMesh)parts.push(o);});eq(parts.length,1);
-    return {...pair,light:scene,metal:parts[0]};
+    const metal=new T.Mesh(flashlightGeometry());
+    return {...pair,light:new T.Group().add(metal),metal};
   }finally{globalThis.fetch=fetch;globalThis.ProgressEvent=ProgressEvent;tex.loadAsync=load;}
 }
 export function handsAt(r,pool){
@@ -49,7 +48,8 @@ export function handsAt(r,pool){
   }
   function glove(side,point,q){
     const {group,curl,mesh}=pool[side],[i,j]=fit.curls[side];
-    curl(i,j,side==='right'?L.thumb:j);pose(group,point,q);mesh.skeleton.update();
+    if(side==='right')curl(i,j,L.thumb,L.wrap);else curl(i,j);
+    pose(group,point,q);mesh.skeleton.update();
     const g=mesh.geometry,vertices=Array.from({length:g.attributes.position.count},(_,i)=>
       mesh.getVertexPosition(i,V()).applyMatrix4(mesh.matrixWorld));
     const rows=[];

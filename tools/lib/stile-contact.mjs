@@ -4,9 +4,11 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {XR} from '../../src/xr/numbers.js';
+import {flashlightGeometry} from '../../src/world/flashlight.js';
 import {pivot,radius,proud,width,high,rise,stroke,target,rail,crack,extension,forward} from './stile-pull.mjs';
 
 const eq=assert.deepStrictEqual,V=(...a)=>new T.Vector3(...a),W=XR.way;
+const lampIndices=flashlightGeometry().index.count;
 export const mm=x=>Math.round(x*1e6)/1000+0;
 export const near=(a,b)=>assert(Math.abs(a-b)<1e-8,a+' vs '+b);
 const cube=new T.Box3(V(-.5,-.5,-.5),V(.5,.5,.5));
@@ -56,7 +58,7 @@ export function testMesh(mesh){
   const mat=mesh.matrixWorld.clone();
   if(mesh.isSkinnedMesh)mesh.skeleton.update();
   else{
-    eq([mesh.name,mesh.isInstancedMesh,mesh.count,index.count],['copies: torch metal',true,1,1512]);
+    eq([mesh.name,mesh.isInstancedMesh,mesh.count,index.count],['copies: torch metal',true,1,lampIndices]);
     const instance=new T.Matrix4();
     mesh.getMatrixAt(0,instance);mat.multiply(instance);
     // Three stores the instance transform as 32-bit floats. Check its

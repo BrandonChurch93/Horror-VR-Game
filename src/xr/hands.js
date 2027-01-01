@@ -273,7 +273,7 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     // the box each glove lies in, as BOX above: read off the frames, which the controllers have turned by now
     const boxed = (h, sets) => { const b = new THREE.Box3(), c = new THREE.Box3(); _box.add(h.group); for (const set of sets) { h.curl(...set); _box.updateMatrixWorld(true); b.union(c.setFromObject(_box, true)); } h.curl(0, 0); _box.remove(h.group); return b; };
     BOX.left = boxed(pair.left, [[0, 0], [1, 1]]);
-    BOX.right = boxed(pair.right, [[T.finger, T.fist, T.thumb], [T.fist, T.fist, T.thumb]]).union(TORCH_BOX);
+    BOX.right = boxed(pair.right, [[T.finger, T.fist, T.thumb, T.wrap], [T.fist, T.fist, T.thumb, T.wrap]]).union(TORCH_BOX);
     left.remove(leftHand.group); right.remove(rightHand.group);
     left.add(pair.left.group); right.add(pair.right.group);
     // Cloth follows the hand, never the reverse: leave it out of both floor boxes.
@@ -462,7 +462,8 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     // (the glove: closed on the grip as far as the grip lets it, `torch.fist`; the first finger lifted, and down on the trigger)
     if (Rr) {
       right.position.set(Rr.pos[0], Rr.pos[1], Rr.pos[2]); right.quaternion.set(Rr.turn[0], Rr.turn[1], Rr.turn[2], Rr.turn[3]);
-      if (gloves) gloves.right.curl(T.finger + (T.fist - T.finger) * wish.curl.right.index, T.fist, T.thumb); else rightHand.curl(0.45 + 0.55 * wish.curl.right.index, 1);
+      if (gloves) gloves.right.curl(T.finger + (T.fist - T.finger) * wish.curl.right.index, T.fist, T.thumb, T.wrap);
+      else rightHand.curl(0.45 + 0.55 * wish.curl.right.index, 1);
     }
     torch(Rr && presenting ? Rr : null);
     if (L) {

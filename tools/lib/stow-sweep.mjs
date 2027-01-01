@@ -162,7 +162,7 @@ async function volumes(){
       r=Math.max(r,m.getVertexPosition(j,pt).applyMatrix4(m.matrixWorld).add(offset).length());
     assert(r>0&&Number.isFinite(r));return {n,r};
   }
-  pair.left.curl(0,0);pair.right.curl(T.finger,T.fist,T.thumb);
+  pair.left.curl(0,0);pair.right.curl(T.finger,T.fist,T.thumb,T.wrap);
   for(const k of ['left','right'])pair[k].group.updateMatrixWorld(true);
   pair.light.updateMatrixWorld(true);
   return {glove:radius(pair.left.mesh,v()),fist:radius(pair.right.mesh,fist),torch:radius(pair.metal,foot)};
