@@ -287,6 +287,21 @@ export function makeDirections(nav, sim, body) {
     return 'Forward ' + side;
   }
 
+  // The walkable bend can be straight ahead while the doorway itself
+  // is on the side wall. Preview that turn, not a turn into the jamb.
+  function doorSide(door, x, z, sin, cos) {
+    const dx = door.x - x, dz = door.y - z;
+    const horizontal = door.wall === 'h';
+    const along = horizontal ? dx : dz, forward = horizontal ? -sin : -cos;
+    if (Math.hypot(dx, dz) > 4 || Math.abs(along) <= door.w / 2 ||
+        Math.abs(forward) < Math.cos(Math.PI / 6) || along * forward <= 0) return;
+    const right = dx * cos - dz * sin;
+    const wall = horizontal ? -dz * sin : dx * cos;
+    // Looking directly into the opening or already turned past it.
+    if (Math.abs(right) <= nav.res || right * wall <= 0) return;
+    return right < 0 ? 'left' : 'right';
+  }
+
   const switchReady = (b, night, room) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
     !night.F.dark && !night.roomLit[sim.R[room]] && night.t >= night.coolUntil[sim.R[room]];
   // The short way to the arch puts the stone pier between the guard
@@ -410,6 +425,10 @@ export function makeDirections(nav, sim, body) {
       return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
     }
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];
+    if (turn === 'Ahead' && exit?.door.kind === 'door' && b.phase === 'free') {
+      const side = doorSide(exit.door, x, z, sin, cos);
+      if (side) at.doorSide = side;
+    }
     // Measure progress through the door we actually named. On the way
     // west to Armour, passing the Great Hall shortcut can otherwise
     // look like backtracking even as the signed door gets closer.
@@ -1169,6 +1188,7 @@ export function noticeInView(b, look, hunters, advice, tabletShown, clearLine, f
 const DELAYED_ALARM = 'delayed-alarm';
 const FOLLOWING = 'following';
 const CONTROL_STOP = 'control-stop';
+const LEAVING_TROLLEY = 'leaving-trolley';
 const ringing = (job, now) => job?.fixedAt < 0 && now - job.brokeAt < 8;
 // Passing a floor marker isn't a request to use it. In the Lobby even
 // an empty coat rail can otherwise redirect a runner to the office.
@@ -1178,7 +1198,7 @@ function besideControl(b) {
   if (f?.kind === 'switch' || atTicketBell(b)) return true;
   if (b.crouch) return false;
   if (!f) return b.offer >= 0;
-  if (f.kind !== 'hide' || f.engaged) return false;
+  if (f.kind !== 'hide' || f.engaged || (f.i >= 0 && b.entryQueued === f.i)) return false;
   return f.o?.code === 'H21' || (f.open && (f.o?.code === 'H8' || f.o?.code === 'H9'));
 }
 function passingOnRoute(b) {
@@ -1189,7 +1209,7 @@ function passingOnRoute(b) {
 // its words: the next door and turn must follow the guard's current pose.
 export function makeRouteReminder() {
   let lastNight, room, code, reading, outside, until, closest, followUntil;
-  let lastJob, waiting = false, alarmUntil = -1, walkingUntil = -1;
+  let lastJob, lastHide, waiting = false, alarmUntil = -1, walkingUntil = -1;
   return (b, night, route, resume = false, escaping = false) => {
     const free = b.phase === 'free' && !b.tablet && !escaping;
     const latest = night.jobs.at(-1);
@@ -1209,6 +1229,10 @@ export function makeRouteReminder() {
     }
     lastJob = latest;
     const returning = reading || !outside || room !== route.room || resume;
+    // The body clears hidden on the first free step. Only the original
+    // exit reminder owns this marker, never a later tablet check or night.
+    if (b.phase !== 'free') lastHide = b.hidden;
+    else if (reset || (outside && (returning || code !== route.code))) lastHide = -1;
     if (reset) until = -1;
     else if (returning) until = night.t + 5;
     else if (code !== route.code) {
@@ -1233,6 +1257,10 @@ export function makeRouteReminder() {
     else if (free && route.code && resume && byButton(b)) walkingUntil = until;
     lastNight = night; room = route.room; code = route.code;
     reading = b.tablet || !!route.light; outside = b.phase === 'free' && !escaping;
+    // Turning across the sheet on the way out isn't a second request
+    // to hide. A reach, crouch or committed squeeze still owns the line.
+    if (night.t < until && lastHide >= 0 && b.focus?.i === lastHide &&
+        b.focus.o?.code === 'H9' && besideControl(b)) return LEAVING_TROLLEY;
     // Centring the stick to turn can land on a switch, prop or hide.
     // Keep one turn alongside its control for the end of the stride.
     if (night.t < walkingUntil && b.pace === 'still' && besideControl(b) &&
@@ -1245,8 +1273,9 @@ export function makeRouteReminder() {
 
 // If the heading already names the very next room, give one action.
 // Otherwise name the intermediate door or the control inside the room.
-function routeTurn({ turn, next }, namedRoom) {
-  return namedRoom && next === namedRoom ? turnText(turn) : turn + ': ' + next;
+function routeTurn({ turn, next, doorSide }, namedRoom) {
+  if (!namedRoom || next !== namedRoom) return turn + ': ' + next;
+  return doorSide ? 'Door ahead on the ' + doorSide : turnText(turn);
 }
 
 // A short dispatch, never a waypoint glued to the player's field of view.
@@ -1259,7 +1288,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // without the route flashing across it as the grip opens.
   if (b.tablet || (hidden ? session.coverWait : b.phase !== 'free' || b.loadMoving)) return null;
   // Never disable use or grip. Hand the line back when the guard stops.
-  const passing = remind && directions.code && passingOnRoute(b);
+  const passing = remind && directions.code && (remind === LEAVING_TROLLEY || passingOnRoute(b));
   // Turning away after the room catches the Statue can bring the plate
   // back into focus. Keep the exit turn beside the room light control.
   const leavingSwitch = remind && directions.code && b.statueHold === 'room' &&

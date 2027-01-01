@@ -1764,6 +1764,23 @@ for (const key of ['Tab', 'X', 'A']) {
   assert.deepEqual(show(b), { text: heading + 'Turn around', route: true });
   assert.equal(show({ ...b, yaw: 0 }).text, heading + 'Turn right');
   assert.equal(show({ ...b, yaw: Math.PI }).text, heading + 'Turn left');
+  // The corridor bend and the opening are different points. Facing
+  // east the door is left, facing west it's right; neither is a snap.
+  for (const [x, z, yaw, side] of [[32.549, 11.378, -85, 'left'], [34.69, 10.76, -75, 'left'], [37.31, 10.76, 75, 'right']]) {
+    const view = { ...b, x, z, yaw: yaw * Math.PI / 180 };
+    const a = directions(view, n);
+    assert.equal(a.door, 'D3');
+    assert.equal(a.turn, 'Ahead');
+    assert.equal(a.doorSide, side);
+    for (const snap of [0, 30, 45]) {
+      const route = directions(view, n, snap);
+      assert.equal(route.turn, a.turn);
+      assert.equal(route.bearing, a.bearing);
+      assert.equal(dispatch({ ...session, night: n }, view, route, key, true).text, heading + 'Door ahead on the ' + side);
+    }
+  }
+  assert.equal(show({ ...b, x: 36, z: 11.5, yaw: 0 }).text, heading + 'Straight ahead');
+  assert.equal(show({ ...b, x: 34.69, z: 10.76, yaw: -Math.PI / 3 }).text, heading + 'Straight ahead');
   assert.equal(show({ ...b, x: 30, z: 14, yaw: 0 }).text, heading + 'Ahead: Service corridor');
   assert.match(show({ ...b, x: 36, z: 9.5, yaw: 0 }).text, /: Climate panel$/);
   assert.equal(show({ ...b, tablet: true }), null);
@@ -1771,6 +1788,40 @@ for (const key of ['Tab', 'X', 'A']) {
   assert.equal(show(b, false).text, heading + 'Turn around');
   n.jobs.push({ code: 'J6', brokeAt: n.t, fixedAt: -1 });
   assert.equal(show(b).text, 'New: Motion sensor in Armour hall' + DISPATCH_BREAK + 'Route: Workshop · Turn around');
+}
+
+// Only the just-vacated trolley yields a stationary marker to the turn.
+// There is no second timer, and no delay before E or a grip can re-enter.
+for (const key of ['Tab', 'X', 'A']) {
+  const h = floor.hides.find(h => h.code === 'H9');
+  const n = { jobs: [{ code: 'J3', brokeAt: 50.25, fixedAt: -1 }], t: 86 };
+  const b = { ...body, x: h.ex, z: h.ez, yaw: 0, pace: 'still', holding: -1, offer: -1,
+    prompt: 'Hide', focus: { kind: 'hide', i: h.i, o: h, open: true } };
+  const remind = makeRouteReminder();
+  const cue = (t, patch = {}, current = n) => {
+    current.t = t;
+    const view = { ...b, ...patch }, route = directions(view, current);
+    return dispatch({ ...session, night: current }, view, route, key, remind(view, current, route));
+  };
+  const out = { phase: 'exiting', hidden: h.i };
+  const right = { text: 'Climate alarm in Workshop' + DISPATCH_BREAK + 'Turn right', route: true };
+  assert.equal(cue(86, out), null);
+  assert.deepEqual(cue(87), right);
+  assert.deepEqual(cue(88, { pace: 'sneak' }), right);
+  assert.deepEqual(cue(88.25), right);
+  for (const patch of [{ crouch: true }, { holding: 0 }, { loadMoving: true },
+    { focus: { ...b.focus, engaged: true } }, { entryQueued: h.i, pace: 'walk' },
+    { focus: { ...b.focus, open: false } }]) assert.equal(cue(89, patch), null);
+  assert.deepEqual(cue(91.99), right);
+  assert.equal(cue(92), null);
+  cue(93, out);
+  assert.deepEqual(cue(94), right);
+  assert.equal(cue(95, { tablet: true }), null);
+  assert.equal(cue(96), null);
+  cue(97, { ...out, hidden: floor.hides.find(o => o.code === 'H8').i });
+  assert.equal(cue(98), null);
+  cue(99, out);
+  assert.equal(cue(100, {}, { ...n }), null);
 }
 
 // Distance is left to walk on the floor grid. A turn or a backtrack
@@ -1835,7 +1886,10 @@ for (const open of [false, true]) {
   const remind = makeRouteReminder();
   remind({ ...b, tablet: true }, n, d);
   const see = view => dispatch({ ...session, night: n }, view, d, 'X', remind(view, n, d));
-  assert.equal(see(b).text, 'Tap in Restrooms' + DISPATCH_BREAK + 'Straight ahead');
+  // Facing south past the coats, the Restrooms door is on the east wall.
+  assert.equal(d.door, 'D22');
+  assert.equal(d.turn, 'Ahead');
+  assert.equal(see(b).text, 'Tap in Restrooms' + DISPATCH_BREAK + 'Door ahead on the left');
   assert.equal(see({ ...b, crouch: true }), null);
   assert.equal(see({ ...b, holding: 1 }), null);
   assert.equal(see({ ...b, focus: { ...focus, engaged: true } }), null);

@@ -77,6 +77,19 @@ function steer(walk, degrees) {
     walk(12, { move });
   };
 }
+// The destination may already be in the alarm heading. Read the
+// visible action, not the route object, even on that last approach.
+function readTurn(text, room, targets) {
+  const lines = text.split(DISPATCH_BREAK), line = lines.at(-1);
+  if (line.includes(': ')) {
+    const [turn, next] = line.split(': ');
+    assert(targets.includes(next), text);
+    return turnText(turn);
+  }
+  assert.equal(lines.length, 2, text);
+  assert(lines[0].endsWith(' in ' + room), text);
+  return /^Door ahead on the (left|right)$/.test(line) ? 'Straight ahead' : line;
+}
 function followWorkshop(W, key, degrees, fromTree = false) {
   const job = body.jobs.find(j => j.code === 'J3');
   const n = { ...night, P: { ...night.P }, R: sim.R, jobs: [{ ...job, idx: 0, brokeAt: 50.25, prog: 0, fixedAt: -1 }], t: fromTree ? 91 : 61 };
@@ -123,9 +136,7 @@ function followWorkshop(W, key, degrees, fromTree = false) {
     } else if (fromTree) {
       const shown = dispatch(session, b, d, key, reminder);
       assert(shown?.route, `Missing turn at ${n.t.toFixed(2)} in ${d.here}: ${b.prompt || 'blank'} (${degrees}°)`);
-      const line = shown.text.split(DISPATCH_BREAK).at(-1);
-      assert.match(line, /: (Service corridor|Workshop|Climate panel)$/);
-      word = turnText(line.split(': ')[0]);
+      word = readTurn(shown.text, 'Workshop', ['Service corridor', 'Workshop', 'Climate panel']);
       seen.add(shown.text.includes(DISPATCH_BREAK) ? 'alarm' : 'turn only');
     } else word = turnText(d.turn);
     seen.add(word);
@@ -246,9 +257,8 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
       if (fromPanel || !pad) {
         const shown = dispatch(session, b, d, key, reminder);
         assert(shown?.route, `Missing turn in ${d.here}: ${b.prompt || 'blank'} at ${b.x.toFixed(2)}, ${b.z.toFixed(2)} (${degrees}°)`);
-        const line = shown.text.split(DISPATCH_BREAK).at(-1);
-        assert.match(line, pad ? /: (Service corridor|Armour hall|Reset keypad)$/ : /: (Great Hall|Lobby|Restrooms|Tap handle)$/);
-        move(turnText(line.split(': ')[0]));
+        move(readTurn(shown.text, session.roomName(job), pad ? ['Service corridor', 'Armour hall', 'Reset keypad']
+          : ['Great Hall', 'Lobby', 'Restrooms', 'Tap handle']));
       } else move(turnText(d.turn));
       continue;
     }
@@ -463,6 +473,41 @@ function followStall(W, key, crouch, degrees) {
   way.step(b, { left: { grip } }, { grab: false });
   assert.equal(coverPrompt(W, edge, stall, false, false), pull);
   assert.equal(coverPrompt(W, edge, stall, true, false), W.grab + ': push to get out');
+}
+// Stop on the actual exit marker and turn back across the sheet. It
+// should stay usable throughout the turn, even before walking a step.
+function leaveTrolley(W, key) {
+  const b = body.state, h = trolley;
+  const n = { ...night, P: { ...night.P, hidden: h.i }, t: 87, R: sim.R,
+    jobs: [{ ...body.jobs.find(j => j.code === 'J3'), idx: 0, brokeAt: 50.25, prog: 0, fixedAt: -1 }] };
+  const session = { night: n, body, cfg: rules, roomName: () => 'Workshop' };
+  const directions = makeDirections(nav, sim, body), remind = makeRouteReminder();
+  const step = (input = {}) => {
+    body.step({ ...blank, ...input }, n);
+    const d = directions(b, n);
+    return dispatch(session, b, d, key, remind(b, n, d));
+  };
+  body.start(); body.words(W, null, edge); way.hide();
+  step({ turn: [Math.PI / 2 - b.yaw, 0] });
+  n.P.hidden = -1;
+  assert.equal(step().text, 'Climate alarm in Workshop' + DISPATCH_BREAK + 'Turn around');
+  n.t += 1;
+  const right = { text: 'Climate alarm in Workshop' + DISPATCH_BREAK + 'Turn right', route: true };
+  assert.deepEqual(step({ turn: [-b.yaw, 0] }), right);
+  assert.equal(b.focus.o, h);
+  assert.equal(b.prompt, W.grab + ': squeeze to hide');
+  assert.equal(step({ crouch:true }), null);
+  assert.deepEqual(step(), right);
+  const grip = way.edgeOf(h, 'in').rest;
+  const reach = grab => way.step(b, { left: { grip } }, { grab, closed: grab, at: grip });
+  assert.equal(step({ use: reach(false) }), null);
+  assert(b.focus.engaged);
+  assert.equal(step({ use: reach(true) }), null);
+  assert.equal(b.entryQueued, h.i);
+  way.step(b, null, { grab: false });
+  assert.equal(step(), null);
+  assert.equal(b.prompt, 'Getting in');
+  assert.equal(body.human().hide, h.i);
 }
 // Centre the stick for a snap beside each hiding place in the lane.
 // Closing the hand too soon, reaching the bar or crouching is different.
@@ -1138,6 +1183,7 @@ assert.equal(coverPrompt(WORDS['keys, drag'], null, sheets, true, false), 'E: ge
 for (const light of ['left', 'right']) {
   XR.hands.light = light;
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
+  leaveTrolley(W, light === 'right' ? 'X' : 'A');
   for (const code of ['H8', 'H9']) passControl(W, light === 'right' ? 'X' : 'A', code);
   followSentry(W, light === 'right' ? 'X' : 'A');
   for (const degrees of [30, 45]) {
