@@ -317,9 +317,9 @@ export function makeWay({ scene, game, lookOut }) {
     if (!c || (b.phase !== 'free' && b.phase !== 'hidden')) return;
     shown = c;
     const idle = c.mode === 'in' && brassPull(c) ? 0xffe6ad : GREY;
-    // Releasing the grip opens the fingers right away. Only the rules
-    // tick starting the exit consumes the accepted press.
-    const confirmed = c.spent || (c.mode === 'out' && b.exitQueued);
+    // The hand can open before the next rules tick. Keep the confirmation
+    // on the accepted grip, never a different entrance now in reach.
+    const confirmed = c.spent || (c.mode === 'out' ? b.exitQueued : b.entryQueued === c.i);
     const color = !c.open ? BLOCKED : confirmed ? GREEN : c.held || (c === cur && near) ? AMBER : idle;
     const glow = confirmed || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
     const p = at(c);

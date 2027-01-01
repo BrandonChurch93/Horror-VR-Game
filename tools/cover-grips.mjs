@@ -10,9 +10,10 @@ import { buildDeliveryVan } from '../src/game/delivery-van.js';
 import { buildSheetedTrolley } from '../src/game/sheeted-trolley.js';
 import { gloves } from './lib/pintle-hands.mjs';
 import { makeBody } from '../src/game/body.js';
+import { atEdgeOf, WORDS } from '../src/game/input.js';
 import { XR } from '../src/xr/numbers.js';
 import { engine } from './lib/dock-throw-replay.mjs';
-import { map, nav, rules, world } from './lib/listener-walk.mjs';
+import { blank, map, nav, rules, world } from './lib/listener-walk.mjs';
 
 const { api } = await engine();
 const scene = new Scene(), rig = new Group(), tablet = { group: new Group() };
@@ -100,7 +101,7 @@ await hands.load();
 assert.equal(hands.state.gloves, 'on');
 const bar = way.group.getObjectByName('way edge'), plate = way.group.getObjectByName('way panel');
 const { mesh } = glove, { attributes } = mesh.geometry;
-const exits = new Set(), palms = new Set();
+const entries = new Set(), exits = new Set(), palms = new Set();
 let closestPalm = Infinity;
 function tint(test) {
   const colors = bar.geometry.attributes.color;
@@ -318,11 +319,13 @@ async function mount(code, surface) {
 }
 function exercise(h, door, light, inside) {
   XR.hands.light = light;
-  b.phase = inside ? 'hidden' : 'free';
-  b.hidden = inside ? h.i : -1;
-  b.focus = inside ? null : { kind: 'hide', o: h, open: true };
+  body.start();
+  body.words(light === 'right' ? WORDS.headset : WORDS['headset, flashlight left'], null, atEdgeOf(way));
+  const night = { P: { hidden: inside ? h.i : -1 }, hideOpen: body.hides.map(() => 1), nmDone: [], jobs: [] };
+  if (!inside) assert(body.put(h.ex, h.ez, h.x, h.z));
+  body.step(blank, night);
+  assert.equal(inside ? b.hidden : b.focus?.o.i, h.i);
   const edge = way.edgeOf(h, inside ? 'out' : 'in');
-  const night = { P: { hidden: h.i }, nmDone: [], jobs: [] };
   rig.position.set(h.x, .03, inside ? h.z : h.ez);
   rig.rotation.y = inside ? -.4 : 2.7;
   rig.updateMatrixWorld(true);
@@ -333,7 +336,7 @@ function exercise(h, door, light, inside) {
     pos.y += lift; // The hand may grasp above the centre of the shaft.
     const grip = pos.toArray(), local = rig.worldToLocal(pos.clone()).toArray();
     const pulse = way.step(b, { left: { grip } }, { grab, closed, at: grip });
-    if (inside) body.step({ turn: [0, 0], use: pulse }, night);
+    body.step({ ...blank, use: pulse }, night);
     const wish = { hands: { left: { grip: local, turn } }, grab, curl: { left: { index, rest } } };
     hands.frame(wish, true, null);
     assert(pos.distanceTo(new Vector3(...hands.state.hand)) < 1e-8);
@@ -354,15 +357,36 @@ function exercise(h, door, light, inside) {
     return pulse;
   }
   function released(fraction) {
+    const pending = inside ? 'Getting out' : 'Getting in';
+    assert.equal(b.prompt, pending);
     assert(!draw(fraction, false));
     assert(!way.holds() && !way.state().cur.spent);
     assert.deepEqual([...hands.curls().left, glove.state.thumb], [0, 0, 0]);
-    if (!inside) return;
-    assert(b.exitQueued && green() && !amber(), h.code + ' lost green on release');
-    assert(air().some(Boolean));
-    assert(body.human().leave && !b.exitQueued);
-    assert(!draw(0, false) && amber() && !green() && !body.human().leave);
-    exits.add(h.code + ':' + light);
+    assert.equal(b.prompt, pending);
+    assert(green() && !amber(), h.code + ' lost green on release: ' + pending);
+    assert.equal(b.entryQueued, inside ? -1 : h.i);
+    if (inside || rail) assert(air().some(Boolean));
+    if (!inside && h.code === 'H9') {
+      // Another open rail must not inherit the trolley's pending entry.
+      const van = body.hides.find(o => o.code === 'H2');
+      assert(body.put(van.ex, van.ez, van.x, van.z));
+      body.step(blank, night);
+      assert(!way.step(b, { left: { grip: way.edgeOf(van, 'in').rest } }, { grab: false }));
+      way.frame({ presenting: true, dt: 0, b });
+      assert.equal(way.state().drawn.code, van.code);
+      assert(amber() && !green() && b.prompt !== pending);
+      assert(body.put(h.ex, h.ez, h.x, h.z));
+      body.step(blank, night);
+    }
+    assert.equal(b.exitQueued, inside);
+    const use = body.human();
+    assert.equal(use.hide, inside ? -1 : h.i);
+    assert.equal(use.leave, inside);
+    assert.equal(b.entryQueued, -1);
+    assert(!draw(0, false) && amber() && !green() && b.prompt !== pending);
+    const next = body.human();
+    assert(!b.exitQueued && !next.leave && next.hide === -1);
+    (inside ? exits : entries).add(h.code + ':' + light);
   }
   assert(!draw(0, true, true, .16));
   assert(!draw(0, true));
@@ -431,23 +455,29 @@ function exercise(h, door, light, inside) {
     assert(way.holds() && green());
     assert.deepEqual([...hands.curls().left, glove.state.thumb], [0, 0, 0]);
     fitted(h, inside, true);
+    released(0);
     if (!inside) {
-      // Keep squeezing from the entrance through to the exit grip.
-      b.phase = 'hidden'; b.hidden = h.i; b.focus = null;
+      // On a separate attempt keep squeezing through to the exit grip.
+      assert(draw(0, true, true) && body.human().hide === h.i);
+      night.P.hidden = h.i;
+      body.step(blank, night);
       const grip = way.edgeOf(h, 'out').rest;
       assert(!way.step(b, { left: { grip } }, { grab: true, closed: false, at: grip }));
       assert(!way.holds() && way.edgeHint(h, true) === 'release');
       assert(!way.step(b, { left: { grip } }, { grab: false, closed: false, at: grip }));
       assert.equal(way.edgeHint(h, true), 'take');
-      b.phase = 'free'; b.hidden = -1; b.focus = { kind: 'hide', o: h, open: false };
+      night.P.hidden = -1;
+      night.hideOpen[h.i] = 0;
+      body.step(blank, night);
       door.block?.(true);
       assert(draw(0, true, true), 'blocked notice');
       assert(!way.state().last.open && !way.barGrip(b, edge.rest));
       assert(!air().some(Boolean), 'blocked entrance lit the glove');
       assert.equal(bar.material.color.getHex(), 0xcd4435);
+      assert(!draw(0, false) && body.human().hide === -1);
+      assert.equal(bar.material.color.getHex(), 0xcd4435);
       door.block?.(false);
     }
-    released(0);
     way.hide();
     return;
   }
@@ -455,7 +485,8 @@ function exercise(h, door, light, inside) {
   for (const part of [.1, .25, .5]) assert(!draw(part, true) && way.holds());
   draw(.5, false);
   assert(!way.holds() && !door.state().opening);
-  assert(!b.exitQueued && amber() && !green(), h.code + ' accepted a partial stroke');
+  const partial = body.human();
+  assert(!partial.leave && partial.hide === -1 && amber() && !green(), h.code + ' accepted a partial stroke');
   draw(0, true, true);
   draw(.5, true, false, .31);
   assert(!way.holds());
@@ -493,8 +524,9 @@ for (const [code, key, build] of [['H2', 'deliveryVan', buildDeliveryVan], ['H9'
   const rail = game.things[key] = build(scene, h);
   for (const light of ['right', 'left']) for (const inside of [false, true]) exercise(h, rail, light, inside);
 }
+assert.equal(entries.size, body.hides.length * 2);
 assert.equal(exits.size, body.hides.length * 2);
 assert.equal(palms.size, 8);
 console.log(palms.size, 'open rail poses: nearest sampled glove vertex', (closestPalm * 1000).toFixed(2), 'mm clear of ribs.');
-console.log(exits.size, 'exit grips: green through release with open fingers, amber after a short stroke, reflected light confined to the free glove.');
+console.log(entries.size, 'entry and', exits.size, 'exit grips: green through release with open fingers, amber after a short stroke, reflected light confined to the free glove.');
 console.log('All hinged, sliding and squeeze-only hiding places: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

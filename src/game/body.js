@@ -159,8 +159,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
     x: 0, z: 0, px: 0, pz: 0, yaw: Math.PI, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0, crouch: false,
     holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false,
     held: null, offer: -1, coverRequest: null, statueHold: null,
-    // The next rules tick consumes this press. Releasing the grip or
-    // opening the tablet in the meantime cannot cancel it.
+    // The next rules tick consumes the entry index (-1 for none) or exit.
+    // Releasing the grip or opening the tablet meanwhile cannot cancel it.
+    get entryQueued() { return acc.hide; },
     get exitQueued() { return acc.leave; },
     get loadMoving() { return flying.length > 0 || this.steps < cartSettles; },
   };
@@ -225,7 +226,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
   function coverLine(h, inside, night) {
     // A completed grip can open again before human() hands the action
     // to the rules. Follow that queued action, not the glove's pose.
-    const pending = inside ? s.exitQueued : acc.hide === h.i;
+    const pending = inside ? s.exitQueued : s.entryQueued === h.i;
     const heading = inside ? coverHeading(night.coverWait, night.coverGoal) : '';
     return coverPrompt(W, atEdge, h, inside, s.holding >= 0, heading, s.tablet, pending);
   }
