@@ -1208,9 +1208,12 @@ export function makeFix({ scene, game }) {
       if (!dial) limit = F.tapPrompt;
     } else if (code === 'J6' || (code === 'J3' && part === 0)) {
       // Aim at the whole keypad, not a new direction between keys.
+      const tip = code === 'J6' && seen?.left?.tip;
       for (const { face, on, kind } of pieces[code].parts) {
         if (kind !== 'button') continue;
-        if (!face || on) return null;
+        // Lifting between keys doesn't mean the player has stepped
+        // away. A nearby finger keeps the instruction, not the press.
+        if (!face || on || (tip && far3(tip, face) <= F.press)) return null;
         const x = face[0] - b.x, z = face[2] - b.z;
         dx += x; dz += z;
         far = Math.max(far, Math.hypot(x, z));

@@ -260,6 +260,26 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
       const cue = () => fix.approach(code, fix.handPart(code, 0));
       assert.equal(cue(), 'closer');
       if (pad) {
+        // Even when the farthest key is beyond the approach threshold,
+        // a free finger lifted to move between keys is already in reach.
+        const keys = ['1', '5', '9', 'Enter'];
+        for (const [i, part] of control.parts.entries()) {
+          fault.prog = i;
+          const above = part.face.map((v, j) => v + part.looks[j] * .028);
+          const prior = control.parts[Math.max(0, i - 1)];
+          const halfway = above.map((v, j) => (v + prior.face[j] + prior.looks[j] * .028) / 2);
+          for (const tip of [halfway, above]) {
+            assert.equal(fix.step(b, { left: { tip, grip: tip } }, {}), false, 'no credit for hovering');
+            walk(1);
+            assert.equal(b.prompt, 'Hold ' + keys[i] + ' with your ' + hand + ' index finger (1.0 s)');
+          }
+          fix.step(b, { left: { tip: above, grip: above, gripLost: true } }, {});
+          assert.equal(cue(), 'closer', 'tracking loss must not leave a finger over the keys');
+        }
+        fault.prog = 0;
+        const away = first.face.map((v, j) => v + first.looks[j] * .16);
+        fix.step(b, { left: { tip: away, grip: away } }, {});
+        assert.equal(cue(), 'closer', 'withdrawn hand beyond reach');
         const tip = first.face.map((v, i) => v - first.looks[i] * .01);
         assert(fix.step(b, { left: { tip, grip: first.face } }, {}));
       } else if (phone) {

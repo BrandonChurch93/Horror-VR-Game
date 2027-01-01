@@ -1948,6 +1948,17 @@ for (const [x, z] of [[39.855, .9], [40.2, 1], [39.51, 1.1], [39, 2], [37.13, 8.
   assert.deepEqual([d.room, d.next, d.door], ['workshop', 'Service corridor', 'D3']);
 }
 assert.equal(directions({ x: 31.3, z: 7.4, yaw: 0 }, night, 30).next, 'Storage');
+// From the wardrobe, approach through the Loading dock. On this side
+// of Armour hall, D10 is to the left rather than to the right.
+for (const [x,z,yaw,room,door,turn] of [
+  [13.75,7.6,-Math.PI/2,'storage','D6','Left'],
+  [5.95,9.47,Math.PI,'dock','D1','Ahead'],
+  [5.95,11.6,Math.PI,'corridor','D10','Left'],
+  [8.55,11.6,-Math.PI/2,'corridor','D10','Right'],
+]) {
+  const d = directions({x,z,yaw},night);
+  assert.deepEqual([d.room,d.door,d.turn],[room,door,turn]);
+}
 for (const x of [36, 32, 30, 26, 18, 12, 8.5]) {
   const d = directions({ x, z: 11.5, yaw: Math.PI / 2 }, night);
   assert.deepEqual([d.room, d.next, d.door], ['corridor', 'Armour hall', 'D10']);

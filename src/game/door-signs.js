@@ -83,6 +83,7 @@ export function buildDoorSigns(map, nav) {
   const shopRow = labels.push({ name: 'Workshop', right: true }) - 1;
   const treeRow = labels.push({ name: HALL_COVER, left: true, runner: true }) - 1;
   const armourRow = labels.push({ name: 'Armour hall', right: true }) - 1;
+  const dockArmourRow = labels.push({ name: 'Armour hall', left: true }) - 1;
   const eastRow = labels.push({ name: 'Antiquities', left: true }) - 1;
   const southRow = labels.push({ name: 'Antiquities', right: true }) - 1;
   const greatRow = labels.length;
@@ -161,6 +162,9 @@ export function buildDoorSigns(map, nav) {
   const dock = nav.doors.find(d => d.code === 'D1');
   const gallery = nav.doors.find(d => d.code === 'D12');
   const east = dock && gallery && wallPlate(dock.x, 1.68, gallery.y - map.wall, 1.6, -.07, eastRow);
+  // D10 is left from the dock but right from Storage. Reuse the
+  // Antiquities plate at D1 rather than hanging two arrows together.
+  const dockArmour = east && armour && { ...east, to: dockArmourRow };
   const entrance = faces.get('D12:corridor');
   if (entrance) {
     const { x, y, z, halfWidth:w } = CASE_SIGN, h = w * H / W;
@@ -207,18 +211,20 @@ export function buildDoorSigns(map, nav) {
     map: makeAtlas(labels), color: new THREE.Color(0.38, 0.38, 0.38),
   }));
   mesh.name = 'Museum door signs';
-  let active, pipeLit = false, corner;
+  let active, pipeLit = false, corner, dockFace;
   function show(route) {
     const next = route?.door ? faces.get(route.door + ':' + route.room) : undefined;
     const leak = route?.code === 'J4';
     const climate = route?.code === 'J3' && ((route.room === 'hall' && route.door === 'D11') ||
       (route.room === 'corridor' && route.door === 'D3'));
-    const sensor = route?.code === 'J6' && ((route.room === 'storage' && route.door === 'D2') ||
-      (route.room === 'corridor' && route.door === 'D10'));
-    const openCase = route?.code === 'J7' && ((route.room === 'dock' && route.door === 'D1') ||
+    const fromDock = route?.room === 'dock' && route.door === 'D1';
+    const toArmour = route?.code === 'J6' && route.room === 'corridor' && route.door === 'D10';
+    const fromStorage = route?.code === 'J6' && route.room === 'storage' && route.door === 'D2';
+    const openCase = route?.code === 'J7' && (fromDock ||
       (route.room === 'corridor' && route.door === 'D12'));
-    const arrow = climate ? turn : sensor ? west : openCase ? east : undefined;
-    if (active === next && pipeLit === leak && corner === arrow) return;
+    const arrow = climate ? turn : (fromStorage || toArmour) ? west : undefined;
+    const dockArrow = toArmour || (fromDock && route.code === 'J6') ? dockArmour : openCase ? east : undefined;
+    if (active === next && pipeLit === leak && corner === arrow && dockFace === dockArrow) return;
     if (active !== next) {
       if (active) setFace(active, false);
       if (next) setFace(next, true);
@@ -228,10 +234,12 @@ export function buildDoorSigns(map, nav) {
       if (corner) setFace(corner, false);
       if (arrow) setFace(arrow, true);
     }
+    if (east && dockFace !== dockArrow) setFace(dockArrow ?? east, !!dockArrow);
     coords.needsUpdate = true;
     active = next;
     pipeLit = leak;
     corner = arrow;
+    dockFace = dockArrow;
   }
   return { mesh, show };
 }

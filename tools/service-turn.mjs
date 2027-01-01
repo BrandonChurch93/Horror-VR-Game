@@ -1,5 +1,5 @@
 // Follow the two floor lines: D11 past H9 to D3, D2 past H8 to D10.
-// From the Loading dock turn left, pass H10 and turn right into D12.
+// From the Loading dock turn left for D10, or pass H10 and turn right into D12.
 // Use the production room meshes, leaf dimensions and label atlas.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
@@ -141,7 +141,7 @@ const eastFaces = [faceAt(6,9.767),dock,front,rear,faceAt(51.5,12.701)];
 // Read the actual arrow tip from each face's atlas cell, including the
 // reverse. A mirrored word could otherwise make a wrong arrow look right.
 const atlas = signs.material.map.image;
-function checkArrow(i,axis,sign,left) {
+function checkArrow(i,axis,sign,left,name='ANTIQUITIES') {
   const a = new Vector3().fromBufferAttribute(pos,i);
   const b = new Vector3().fromBufferAttribute(pos,i+1);
   assert((b[axis]-a[axis])*sign>0 && b.y===a.y && pos.getY(i+2)>a.y);
@@ -149,7 +149,7 @@ function checkArrow(i,axis,sign,left) {
   const inside = ({x,y}) => x>uv.getX(i)*atlas.width && x<uv.getX(i+1)*atlas.width &&
     y>(1-uv.getY(i+2))*atlas.height && y<(1-uv.getY(i))*atlas.height;
   const words = lettering.filter(inside), points = tips.filter(inside);
-  assert.deepEqual(words.map(w=>w.text),['ANTIQUITIES']);
+  assert.deepEqual(words.map(w=>w.text),[name]);
   assert.equal(points.length,1);
   assert.equal(points[0].x<words[0].x,left);
 }
@@ -166,6 +166,32 @@ caseRoute(null,null,null,[0,0,0,0,0]);
 caseRoute('J7','corridor','D12',[0,1,1,1,1]);
 caseRoute('J7','antiq',null,[0,0,0,0,0]);
 caseRoute('J4','dock','D1',[1,0,0,0,0]);
+
+// Both alerts use D1. A change of destination alone must update the
+// lettering, and a cleared route must restore the unlit museum sign.
+const dockSensor = () => {
+  show({code:'J6',room:'dock',door:'D1'});
+  assert.deepEqual(eastFaces.map(i=>uv.getX(i)*2),[1,1,0,0,0]);
+  assert.deepEqual(westFaces.map(i=>uv.getX(i)*2),[0,0,0,0,0]);
+  checkArrow(dock,'x',-1,true,'ARMOUR HALL');
+};
+caseRoute('J7','dock','D1',[1,1,0,0,0]);
+dockSensor();
+const version = uv.version;
+dockSensor();
+assert.equal(uv.version,version);
+westRoute('J6','corridor','D10',[0,1,1,0,0]);
+assert.deepEqual(eastFaces.map(i=>uv.getX(i)*2),[0,1,0,0,0]);
+checkArrow(dock,'x',-1,true,'ARMOUR HALL');
+checkArrow(arm,'x',-1,false,'ARMOUR HALL');
+caseRoute('J6','armour',null,[0,0,0,0,0]);
+westRoute('J6','storage','D2',[1,1,0,0,0]);
+assert.equal(uv.getX(dock),0);
+checkArrow(dock,'x',-1,true);
+dockSensor();
+caseRoute('J7','dock','D1',[1,1,0,0,0]);
+dockSensor();
+caseRoute(null,null,null,[0,0,0,0,0]);
 
 let rays = 0;
 function visible([x,z], target, expected, label) {
@@ -185,7 +211,7 @@ for (const at of [[21,8.85],[21,9.6],[21.035,10.139],[20.86,10.32],[20.17,10.60]
   for (const x of [20.08,20.7,21.32]) for (const y of [1.58,1.68,1.78])
     visible(at,[x,y,12.721],signs,'Armour arrow');
 }
-for (const at of [[5.57,8.95],[5.8,9.50],[5.88,10.10],[6.15,10.24]]) {
+for (const at of [[5.57,8.95],[5.8,9.50],[5.88,10.10],[6.15,10.24],[5.95,11.6]]) {
   for (const x of [5.25,6,6.75]) for (const y of [1.56,1.68,1.8])
     visible(at,[x,y,12.781],signs,'dock arrow');
 }
@@ -223,4 +249,4 @@ for (const at of [[30,11.78],[32.3,11.4],[35.9,11.65]]) {
     visible(at,[x,y,11.5],undefined,'approaching hunter');
 }
 console.log('Service corridor:',parts.length,'parts,',trim.geometry.index.count/3,'triangles,',rays,
-  'stereo sight rays; door swings, trolley, cart, cupboards, switches and all three routes clear');
+  'stereo sight rays; door swings, trolley, cart, cupboards, switches and all four routes clear');
