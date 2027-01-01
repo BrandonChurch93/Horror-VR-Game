@@ -222,17 +222,24 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   const wait = 'Danger · Stay hidden';
   const hiding = { hidden: 1, prompt: wait + DISPATCH_BREAK + 'Exit: left grip + push' };
   assert.equal(coverStatus(hiding.prompt).compact, 'Wait');
+  const pauseWait = { objective: 'Danger', action: 'Stay hidden', desktop: 'Stay hidden' };
+  assert.deepEqual(coverStatus(wait), { heading: wait, exit: '', danger: true, compact: 'Wait' });
+  assert.deepEqual(pausedWarning({ hidden: 1, prompt: wait }), pauseWait);
+  assert.equal(coverStatus(''), null);
+  assert.equal(coverStatus('Getting out'), null);
   assert.equal(coverStatus('Exit: left grip + push'), null);
   for (const time of ['12:58', '5:15', '5:57', '5:59']) {
     const heading = time + ' AM · Survive until 6 AM', exit = 'Exit: right trigger + slide right';
     const prompt = heading + DISPATCH_BREAK + exit;
     assert.deepEqual(coverStatus(prompt), { heading, exit, danger: false, compact: time + ' / 6 AM' });
     assert.equal(pausedWarning({ hidden: 1, prompt }), null);
-    const watched = coverHeading(wait, heading) + DISPATCH_BREAK + exit;
+    const watch = coverHeading(wait, heading);
+    assert.deepEqual(coverStatus(watch), { heading: watch, exit: '', danger: true, compact: 'Wait · ' + time + ' / 6 AM' });
+    assert.deepEqual(pausedWarning({ hidden: 1, prompt: watch }), pauseWait);
+    const watched = watch + DISPATCH_BREAK + exit;
     assert.deepEqual(coverStatus(watched), { heading: wait + ' · ' + time + ' / 6 AM', exit,
       danger: true, compact: 'Wait · ' + time + ' / 6 AM' });
-    assert.deepEqual(pausedWarning({ hidden: 1, prompt: watched }),
-      { objective: 'Danger', action: 'Stay hidden', desktop: 'Stay hidden' });
+    assert.deepEqual(pausedWarning({ hidden: 1, prompt: watched }), pauseWait);
     assert.equal(coverHeading(coverWait([], true), heading), 'Spotted · Get out');
   }
   // The creature track includes information for spatial playback. It

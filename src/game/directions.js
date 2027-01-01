@@ -521,11 +521,11 @@ export function exitHeading(heading) {
   return heading.startsWith(WAIT_WITH_CLOCK) ? heading.slice(WAIT_WITH_CLOCK.length) : heading;
 }
 
-// A patrol calls for waiting, a discovery for leaving. Keep the exit
-// control beside either warning even on a single-line sill.
+// A patrol at a one-squeeze exit leaves only the warning and, near
+// dawn, the clock. Pause and the desktop colour still need its status.
 export function coverStatus(prompt) {
-  if (!prompt?.includes(DISPATCH_BREAK)) return null;
-  const [heading, exit] = prompt.split(DISPATCH_BREAK);
+  if (!prompt || (!prompt.includes(DISPATCH_BREAK) && !waitingInCover(prompt))) return null;
+  const [heading, exit = ''] = prompt.split(DISPATCH_BREAK);
   const found = heading === SPOTTED.line || heading === SPOTTED.heading;
   const danger = found || waitingInCover(heading);
   const compact = found ? SPOTTED.heading : danger ? heading.replace(STAY_HIDDEN.line, 'Wait')

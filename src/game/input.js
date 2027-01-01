@@ -316,14 +316,19 @@ const entryTarget = h => ' (' + h.name + ')' + (h.entry === 'noisy' ? LOUD_ENTRY
 // ask the guard to let it go in order to try the handle again.
 export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = false, pending = false) {
   const byHand = h && edge?.(h.code);
-  // The raised tablet owns the clock and warnings. Keep the neutral
-  // exit label on the grip, even when it's asking for lights out.
+  // The raised tablet owns the clock and warnings. Feedback about a
+  // held, missed or completed grip still belongs at the handle.
   if (inside && pending) heading = exitHeading(heading);
   const prefix = inside && heading && !tablet ? heading + DISPATCH_BREAK : '';
   if (inside && pending) return prefix + GETTING_OUT;
   if (byHand && pending) return 'Getting in';
   const action = byHand && edge.hint?.(h, inside);
   if (action === 'approach') return '';
+  const wait = inside && waitingInCover(heading);
+  // Under the van and trolley, one squeeze (or E) commits the exit.
+  // Don't invite it during a search. The input and the rail stay live.
+  if (wait && (action === 'take' || (!action && h?.kind === 'under')))
+    return tablet ? '' : heading;
   const exit = prefix + 'Exit: ';
   if (!action) {
     const key = byHand ? AT_EDGE(W, h.kind, inside, full) : W.use;
@@ -332,7 +337,6 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
   }
   const key = full ? W.use : W.grab;
   if (action === 'release') return prefix + 'Release ' + key.toLowerCase();
-  const wait = inside && waitingInCover(heading);
   const distance = action.slideLeft ?? (inside ? action.pushLeft : action.pullLeft);
   if (distance != null) {
     // Round away sub-millimetre drift before counting whole centimetres.

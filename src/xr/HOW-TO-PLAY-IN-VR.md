@@ -145,7 +145,9 @@ To test a local copy instead of the private preview:
 
 The handle stays green when you open your hand at “Getting in”. You don't have to squeeze again. Green confirms the move, not that the hunter lost you. Let go halfway through a pull or slide and you'll stay outside.
 
-Once inside, watch the opening. “Danger · Stay hidden” shortens to “Wait” at narrow openings. Open the tablet to move the warning there. Close it and the warning returns beside the exit if the danger signal is still active. The exit always works: squeeze the inside bar under the van or grip and slide the rail behind the red curtains. Look again before stepping out.
+Once inside, watch the opening. “Danger · Stay hidden” shortens to “Wait” at narrow openings. Open the tablet to move the warning there. Close it and the warning returns beside the exit if the danger signal is still active.
+
+Under the van or the striped trolley, the warning takes the place of the exit instruction. A single squeeze on the inside bar still takes you out. The instruction comes back when the warning clears or a hunter spots you. Behind the red curtains, grip and slide the rail instead.
 
 In quiet cover, look beside the exit. “No active alarms” means you can wait for the next one. When an alarm sounds, the fault and room appear there. After the short alert, the oldest unfinished repair stays in view. At narrow openings, look for “No alarms” or just the fault and room.
 

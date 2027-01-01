@@ -38,6 +38,7 @@ const boiler = body.hides.find(h => h.code === 'H7');
 const scaffold = body.hides.find(h => h.code === 'H13');
 const slides = [sheets, boiler, scaffold, tree, rail];
 const van = body.hides.find(h => h.code === 'H2');
+const trolley = body.hides.find(h => h.code === 'H9');
 const stall = body.hides.find(h => h.code === 'H23');
 const booth = body.hides.find(h => h.code === 'H5');
 const locker = body.hides.find(h => h.code === 'H6');
@@ -709,11 +710,15 @@ function pauseUnderCover(spot, hands, full = false, headset = false, tablet = fa
   const session = { body: { ...body, state: b }, night: n, clock: '4:35 AM', cfg: rules, roomName };
   const view = { night: 1, hidden: 1, route: { here: roomName(nav.hides[spot.i]) }, tablet,
     tabletWords: { camera: 'Lobby', warning: danger },
-    prompt: (danger && !tablet ? danger + DISPATCH_BREAK : '') + 'Exit: E' };
+    prompt: coverPrompt(wordsOf(hands), hands ? edge : null, spot, true, full, danger, tablet) };
   return pauseInfo(session, view, pausedWarning(view, null, null, b), hands, headset);
 }
 function underCover(W, edge, spot, exit) {
   const waitLabel = exit.endsWith(' + push') ? 'Exit bar: ' + W.grab.toLowerCase() : 'Exit: ' + exit;
+  function duringSearch(heading, tablet = false) {
+    if (spot === van || spot === trolley) return tablet ? '' : heading;
+    return (tablet ? '' : heading + DISPATCH_BREAK) + waitLabel;
+  }
   body.start();
   body.words(W, null, edge);
   way.hide();
@@ -769,7 +774,7 @@ function underCover(W, edge, spot, exit) {
       assert(!body.human().leave);
     }
     body.step(blank, { ...n, coverWait: wait });
-    assert.equal(b.prompt, watched + DISPATCH_BREAK + waitLabel);
+    assert.equal(b.prompt, duringSearch(watched));
   }
   // The minute advances during the warning, including while the tablet
   // owns the clock. Discovery puts the exit first, never a suggestion to wait.
@@ -778,7 +783,7 @@ function underCover(W, edge, spot, exit) {
     n.coverGoal = minute + ' AM · Survive until 6 AM';
     body.step({ ...blank, tablet }, n);
     const heading = wait + ' · ' + minute + ' / 6 AM';
-    assert.equal(b.prompt, (tablet ? '' : heading + DISPATCH_BREAK) + waitLabel);
+    assert.equal(b.prompt, duringSearch(heading, tablet));
     assert.equal(n.coverWait, wait);
     assert(!body.human().leave);
   }
@@ -800,7 +805,7 @@ function underCover(W, edge, spot, exit) {
   for (const cue of [wait, coverWait([], true)]) for (const tablet of [false, true]) {
     n.coverWait = cue;
     body.step({ ...blank, tablet }, n);
-    assert.equal(b.prompt, (tablet ? '' : cue + DISPATCH_BREAK) + (cue === wait ? waitLabel : 'Exit: ' + exit));
+    assert.equal(b.prompt, cue === wait ? duringSearch(cue, tablet) : (tablet ? '' : cue + DISPATCH_BREAK) + 'Exit: ' + exit);
     body.step({ ...blank, tablet, use: true }, n);
     const leaving = cue === wait || tablet ? 'Getting out' : 'Spotted' + DISPATCH_BREAK + 'Getting out';
     assert.equal(b.prompt, leaving);
@@ -1018,20 +1023,21 @@ function pullIn(W, spot, full) {
 }
 // The outside hand can stay closed while the inside rail replaces it.
 // Only the next squeeze is an attempt to leave.
-function holdThroughEntry(W, full) {
+function holdThroughEntry(W, full, spot) {
   way.hide();
   const b = { phase: 'free', hidden: -1, holding: full ? 0 : -1,
-    focus: { kind: 'hide', o: tree, open: true } };
+    focus: { kind: 'hide', o: spot, open: true } };
   const press = (grip, grab, closed = false) =>
     way.step(b, { left: { grip } }, { grab, closed, at: grip });
-  const enter = way.edgeOf(tree, 'in'), exit = way.edgeOf(tree, 'out');
-  const tip = e => e.rest.map((v, i) => v + e.need * e.way[i]);
-  const prompt = tablet => coverPrompt(W, edge, tree, true, full, wait, tablet);
+  const enter = way.edgeOf(spot, 'in'), exit = way.edgeOf(spot, 'out');
+  const squeeze = spot === van || spot === trolley;
+  const tip = e => squeeze ? e.rest : e.rest.map((v, i) => v + e.need * e.way[i]);
+  const prompt = tablet => coverPrompt(W, edge, spot, true, full, wait, tablet);
   const release = 'Release ' + (full ? W.use : W.grab).toLowerCase();
   press(enter.rest, false);
-  assert.equal(press(enter.rest, true, true), false);
-  assert.equal(press(tip(enter), true), true);
-  b.phase = 'entering'; b.hidden = tree.i; b.focus = null;
+  assert.equal(press(enter.rest, true, true), squeeze);
+  if (!squeeze) assert.equal(press(tip(enter), true), true);
+  b.phase = 'entering'; b.hidden = spot.i; b.focus = null;
   assert.equal(press(tip(enter), true), null);
   b.phase = 'hidden';
   assert.equal(press(exit.rest, true), false);
@@ -1040,14 +1046,21 @@ function holdThroughEntry(W, full) {
   assert.equal(press(tip(exit), true), false);
   assert.equal(way.state().cur.d, 0);
   press(exit.rest, false);
-  assert(prompt().includes('Exit: '));
+  if (squeeze) {
+    assert.equal(prompt(), wait);
+    assert.equal(prompt(true), '');
+    const control = 'Exit: squeeze ' + (full ? W.use : W.grab).toLowerCase();
+    for (const heading of [caseAlarm, coverWait([], true)])
+      assert.equal(coverPrompt(W, edge, spot, true, full, heading), heading + DISPATCH_BREAK + control);
+  } else assert(prompt().includes('Exit: '));
   const far = exit.rest.map((v, i) => i === 1 ? v + .5 : v);
   assert.equal(press(far, true, true), false);
   assert.equal(press(exit.rest, true), false);
   assert.equal(prompt(), wait + DISPATCH_BREAK + 'Missed · ' + release);
+  assert.equal(prompt(true), 'Missed · ' + release);
   press(exit.rest, false);
-  assert.equal(press(exit.rest, true, true), false);
-  assert.equal(press(tip(exit), true), true);
+  assert.equal(press(exit.rest, true, true), squeeze);
+  if (!squeeze) assert.equal(press(tip(exit), true), true);
   way.hide();
 }
 // A closed hand that missed the slide mustn't get the same instruction
@@ -1104,6 +1117,7 @@ underCover(WORDS.keys, null, shrine, 'E');
 underCover(WORDS.keys, null, sheets, 'E');
 underCover(WORDS.keys, null, booth, 'E');
 underCover(WORDS['keys, drag'], null, van, 'E');
+underCover(WORDS.keys, null, trolley, 'E');
 turnAtExit(WORDS.keys, null);
 assert.equal(coverPrompt(WORDS.keys, null, rail, false, false), 'E: hide in here (Cloakroom rail)');
 assert.equal(coverPrompt(WORDS.keys, null, sentry, false, false), 'E: hide in here (Sentry box)');
@@ -1137,11 +1151,17 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
-  for (const full of [false, true]) holdThroughEntry(W, full);
+  for (const spot of [tree, van, trolley]) for (const full of [false, true]) holdThroughEntry(W, full, spot);
   for (const h of [confessional, wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) for (const inside of [false, true]) queuedGrip(W, h, inside);
   // A patrol takes priority until the stroke is complete.
   for (const h of [sentry, wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) queuedGrip(W, h, true, wait);
-  underCover(W, edge, van, 'squeeze ' + hand + ' grip');
+  for (const spot of [van, trolley]) {
+    underCover(W, edge, spot, 'squeeze ' + hand + ' grip');
+    assert.equal(coverPrompt(W, null, spot, true, false, wait), wait);
+    assert.equal(coverPrompt(W, null, spot, true, false, caseAlarm), caseAlarm + DISPATCH_BREAK + 'Exit: ' + W.use);
+    assert.equal(coverPrompt(W, edge, spot, true, true, wait + ' · 5:59 / 6 AM', false, true),
+      '5:59 / 6 AM' + DISPATCH_BREAK + 'Getting out');
+  }
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);
   for (const spot of [locker, sentry, stall, confessional, wardrobe, officeLocker, lid, shrine, ...freight]) {
@@ -1158,8 +1178,6 @@ for (const light of ['left', 'right']) {
   underCover(W, edge, curtain, hand + ' grip + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait + DISPATCH_BREAK + 'Exit: ' + hand + ' trigger + slide ' + hand);
   assert.equal(coverPrompt(W, edge, tree, true, true, wait, true), 'Exit: ' + hand + ' trigger + slide ' + hand);
-  assert.equal(coverPrompt(W, edge, van, true, true, wait), wait + DISPATCH_BREAK + 'Exit: squeeze ' + hand + ' trigger');
-  assert.equal(coverPrompt(W, null, van, true, false, wait), wait + DISPATCH_BREAK + 'Exit: ' + W.use);
   assert.equal(coverPrompt(W, edge, rail, false, false), W.grab + ': slide right to hide (Cloakroom rail)');
   assert.equal(coverPrompt(W, edge, rail, true, false), W.grab + ': slide ' + hand + ' to get out');
   assert.equal(coverPrompt(W, edge, tree, true, false), W.grab + ': slide ' + hand + ' to get out');

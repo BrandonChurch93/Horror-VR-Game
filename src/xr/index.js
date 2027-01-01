@@ -360,7 +360,8 @@ export function installXR(o) {
       const ink = status?.danger ? '#ffce80' : undefined;
       // Narrow sills have room for one line only. Don't grow the board
       // into the opening or raise a second warning in front of a hunter.
-      if (status && sill && !sill.shape.twoRows) lines.push({ text: status.compact + ' · ' + status.exit, size: 0.24, ink });
+      if (status && !status.exit) lines.push({ text: status.heading, size: 0.24, bold: true, ink });
+      else if (status && sill && !sill.shape.twoRows) lines.push({ text: status.compact + ' · ' + status.exit, size: 0.24, ink });
       else if (status) {
         lines.push({ text: status.heading, size: 0.215, bold: true, ink, gap: 0.32 });
         lines.push({ text: status.exit, size: 0.215 });
