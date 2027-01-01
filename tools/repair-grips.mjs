@@ -353,16 +353,44 @@ for (const light of ['right', 'left']) {
   }
   assert.equal(angles.size, 8);
   assert(angles.has(-90) && angles.has(0));
+  const panel = rules.stage.tellLight.panel, alarm = things.tellLight();
+  assert.equal(alarm.code, 'J3');
+  assert.equal(alarm.colour, panel.color);
+  assert.equal(alarm.strength, panel.candela);
   job.fixedAt = job.secs;
   b.focus = null;
   stage(job, -1, job.prog);
   draw(grip, true);
   checkRim(dial());
+  const restored = things.tellLight();
+  assert.equal(restored.marks.find(f => f.code === 'J3').colour, '#30d060');
+  assert.equal(restored.colour, panel.restored);
+  assert.notEqual(restored.colour, alarm.colour);
+  assert.deepEqual(restored.at, alarm.at);
+  assert.equal(restored.reach, alarm.reach);
+  assert.equal(restored.strength, alarm.strength);
   draw(grip.clone().addScaledVector(zAxis, XR.fix.hold + .01), true);
   ordinary();
   draw(grip, false);
   ordinary();
   assert.deepEqual(hands.curls().left, [0, 0]);
+  function lampAfter(dt, alpha) {
+    const t = job.fixedAt + dt;
+    things.show(session, t, 0, [], t, alpha);
+    return things.tellLight();
+  }
+  assert.equal(lampAfter(RULES_DT).strength, panel.candela);
+  const mid = lampAfter(.75, 0);
+  assert(mid.strength > 0 && mid.strength < panel.candela);
+  assert.equal(mid.colour, restored.colour);
+  assert.equal(lampAfter(.75, 0).strength, mid.strength); // Paused picture.
+  assert(lampAfter(.75, .5).strength < mid.strength);
+  assert.equal(lampAfter(1.5).strength, 0);
+  jobs.push({ ...job, idx: 1, code: 'J6', prog: 0, fixedAt: -1 });
+  const next = lampAfter(.25); // A live panel always takes the shared lamp back.
+  assert.equal(next.code, 'J6');
+  assert.equal(next.colour, panel.color);
+  jobs.pop();
   console.log(light, 'flashlight: both fingertips on the rim, both eyes clear at', angles.size,
-    'dial angles, regrip and green; tracked pose, release and withdrawal passed.');
+    'dial angles; regrip, green, release, withdrawal, light fade and alarm priority passed.');
 }

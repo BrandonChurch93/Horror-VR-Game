@@ -225,7 +225,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   // R356 (mail 385 of Dec 15, way A; found by room builder C under R348): the breaker lever of the Plant room could not be found
   // in the dark, the tell-tale being a mark that lights nothing. A fault named in stage.tellLight.codes has a small light of its
   // own at its tell-tale while it is broken, in step with the mark's blink (full while the mark is bright, the share `low` while
-  // it is dark). At the tap it fades as the hand comes away. One lamp, always in the scene and
+  // it is dark). At the tap, phone and climate dial it fades as the hand comes away. One lamp, always in the scene and
   // dark when not used, so the picture's shaders never change; with several such faults broken it is at the one nearest the
   // player. It stands `out` metres before the mark, out into the room along the way the room's line says the wall faces; where
   // the night's own box stands, as far above its band; where the room's line names a place for it (`light`), there. A fault whose
@@ -273,7 +273,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     if (best) {
       const { code, lamp, p } = best;
       tellCode = code;
-      tellLamp.color.set(lamp.color);
+      // The climate panel changes from amber to green under the player's hand.
+      tellLamp.color.set(code === fading ? lamp.restored ?? lamp.color : lamp.color);
       tellLamp.position.fromArray(p);
       tellLamp.position.y += lamp.up ?? 0;
       const strength = code === fading ? fade : (blink ? 1 : lamp.low ?? 1);
@@ -1061,7 +1062,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     // shutoff, green plate, room lights and what hunters see don't wait.
     const sub = alpha === undefined ? 0 : (Math.max(0, b.steps - 1) % BODY_PER_RULE + alpha) * BODY_DT;
     const last = !night.done && !broken.size
-      ? night.jobs.find(j => (j.code === 'J12' || j.code === 'J2') && j.fixedAt >= 0 && t - j.fixedAt < 1.5) : null;
+      ? night.jobs.find(j => (j.code === 'J12' || j.code === 'J2' || j.code === 'J3') && j.fixedAt >= 0 && t - j.fixedAt < 1.5) : null;
     const fade = last ? 1 - THREE.MathUtils.smoothstep(t - last.fixedAt + sub, RULES_DT, 1.5) : 0;
     tellGlows(night, broken, blink, b, last?.code, fade);
     bootGlows(night, t);
