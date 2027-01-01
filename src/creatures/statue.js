@@ -158,6 +158,28 @@ function foundry(S) {
     heldByBeam(on) { beamHold.value = on ? 1 : 0; }};
 }
 
+// Cut the two points separately. One has curled out of the jacket, the
+// other is tucked in. Oil collects in the fold and bleeds down from the jaw.
+function collar(b,h,s) {
+  const loose=s<0, tip=loose ? .158 : .132;
+  const linen=palette([0,0x715137],[.16,0xb59360],[.4,0xc6a97b],
+    [.62,0x9d7e58],[.79,0x644832],[1,0x31231e]);
+  b.sweep([[s*(loose ? .092 : .079),h-tip,loose ? -.151 : -.137,.001,.0015],
+    [s*.073,h-.105,-.141,.013,.004],[s*.056,h-.064,-.136,.032,.007],
+    [s*.054,h-.014,-.112,.036,.009],[s*.065,h+.022,-.077,.027,.012],
+    [s*.038,h+.081,-.036,.031,.015]],linen,{
+      plane:up,sides:20,steps:5,rough:.87,
+      shape(p,x,y,t){
+        const u=s*x, front=Math.max(0,y), flare=Math.sin(t*Math.PI);
+        const line=u+.38-.35*t+.09*Math.sin(14*t+s);
+        const crease=Math.exp(-sq(5*line)), hem=Math.abs(x)**8;
+        const stain=Math.exp(-sq(9*(line-.17)))*Math.min(1,t*(loose?3:1.6));
+        p.z+=flare*(.009*crease-.006*hem+.007*u*s+.002*Math.sin(33*t+4*x));
+        p.y+=flare*(u*.014+.003*Math.sin(19*t+5*x+s));
+        return (1-.42*crease-.33*hem)*(1-.88*stain*front)*(.93+.1*Math.cos(29*t-7*u));
+      }});
+}
+
 // Lifted lapels, double points, tie, sagging pockets and the split coat tails.
 function tailor(b,h) {
   b.sweep([[0,-.142,.013,.175,.123],[0,-.115,.009,.184,.126],
@@ -174,19 +196,28 @@ function tailor(b,h) {
       }});
   b.sweep([[0,h-.415,-.094,.006,.012],[0,h-.21,-.104,.048,.016],
     [0,h-.064,-.089,.076,.026],[0,h+.025,-.038,.081,.074],
-    [0,h+.098,-.01,.06,.054]],shirt,{plane:up,rough:.85,sides:14});
+    [0,h+.098,-.01,.06,.054]],palette([0,0x645044],[.43,0x9b805e],[.56,0x775638],
+      [.73,0x503525],[1,0x261c19]),{plane:up,rough:.9,sides:18,steps:4,
+        shape(p,x,y,t){
+          const pleat=Math.sin(11*x+3*t)*Math.max(0,y);
+          p.z+=.004*pleat;
+          return .88-.19*pleat-.36*x*x;
+        }});
   b.sweep([[0,h-.418,-.103,.012,.006],[.007,h-.28,-.119,.022,.009],
     [-.003,h-.13,-.127,.013,.006],[0,h-.085,-.124,.017,.014],
     [0,h-.058,-.115,.027,.019],[0,h-.046,-.108,.017,.012]],0x2e2524,{plane:up,rough:.51});
   for (const s of sides) {
-    b.sweep([[s*.044,h-.146,-.121,.005,.005],[s*.055,h-.065,-.122,.033,.014],
-      [s*.057,h+.019,-.083,.038,.026],[s*.036,h+.081,-.037,.034,.018]],0xcbb390,
-      {sides:7,steps:2,rough:.83,plane:up});
+    collar(b,h,s);
     for (const [a,d] of [[.004,-.035],[.129,.04]]) {
       const y=h-.34+a;
       b.sweep([[s*.004,y-.153,-.11,.001,.002],[s*.057,y-.02,-.119,.027,.014],
         [s*(.113+d*.4),y+.13,-.095,.051,.017],[s*.132,y+.154,-.086,.047,.013]],
-        weave,{sides:8,steps:3,rough:.77,plane:up});
+        weave,{sides:12,steps:4,rough:.84,plane:up,
+          shape(p,x,y,t){
+            const roll=Math.sin(4*x+2*t*s), edge=Math.abs(x)**6;
+            p.z+=.009*roll*Math.sin(Math.PI*t);
+            return .81-.24*roll+.77*edge;
+          }});
     }
     b.sweep([[s*.011,h-.48,-.113,.003],[s*.112,h-.18,-.129,.008],
       [s*.087,h-.117,-.14,.006],[s*.161,h-.134,-.118,.003]],seam,{sides:5,steps:2,rough:.83});
@@ -205,13 +236,22 @@ function clothes(arm, leg, s, length, hip) {
     p.x += x*(.003*Math.sin(6*a+t)+.004*band);
     return .94+.22*Math.sin(7*a-t)+.19*band;
   };
-  arm.sweep([[0,-length+.029,0,.042,.049],[0,-length+.048,.001,.051,.052],
-    [s*.006,-.83,.017,.046,.054],[s*.015,-.57,.054,.041,.051],
-    [s*.014,-.48,.045,.049,.058],[0,-.18,.011,.056,.073],
-    [0,-.032,0,.065,.081],[-s*.019,.019,0,.056,.072],[-s*.057,.033,.01,.012,.018]],
-    coat,{plane:up,sides:14,steps:4,tiles:2,rough:.89,shape:fold});
+  arm.sweep([[0,-length+.024,0,.046,.049],[0,-length+.048,.001,.052,.055],
+    [s*.006,-.83,.012,.051,.059],[s*.015,-.57,.034,.049,.057],
+    [s*.014,-.48,.032,.057,.065],[0,-.18,.011,.069,.081],
+    [0,-.032,0,.078,.092],[-s*.019,.031,0,.065,.081],[-s*.057,.052,.01,.016,.022]],
+    palette([0,seam],[.049,coat],[.56,0x252323],[.79,weave],[.91,coat],[1,seam]),
+    {plane:up,sides:20,steps:5,tiles:2,rough:.92,shape(p,x,y,t,a){
+      const wool=fold(p,x,y,t,a);
+      const stitch=Math.exp(-sq(5*(y+.15+.1*Math.sin(10*t))))*Math.max(0,s*x);
+      const tuck=Math.sin(5*a+13*t+s)*Math.sin(Math.PI*t);
+      p.x+=x*(.005*tuck+.002*stitch);
+      p.z-=y*.006*tuck;
+      return wool*(1+.5*stitch+.22*tuck);
+    }});
   arm.sweep([[0,-length-.006,0,.039,.039],[0,-length+.021,0,.043,.044],
-    [0,-length+.061,0,.046,.048]],shirt,{plane:up,sides:14,rough:.86});
+    [0,-length+.061,0,.046,.048]],palette([0,0x554032],[.53,shirt],[1,0x6e5742]),
+    {plane:up,sides:14,rough:.86});
   for (let j=0;j<3;j++) arm.oval(s*.048,-length+.07+j*.028,.014,.008,.009,.009,0x70533e);
   leg.sweep([[s*.061,-hip+.085,0,.067,.078],[s*.058,-hip+.163,.001,.078,.096],
     [s*.047,-hip+.31,.014,.061,.071],[s*.037,-.83,.02,.059,.07],
@@ -434,7 +474,7 @@ export function statue(H,S) {
   }
   const body=bone(root,'body',0,hip,0), neck=bone(body,'neck',0,h+.04,0);
   const head=bone(neck,'head',0,H-sh-.24,0), jaw=bone(head,'chin',0,0,0);
-  const arms=[],legs=[];
+  const arms=[],sleeves=[],legs=[];
   function piece(j,metal,box,at,ball) {
     const b=sculpt();
     pieces.push({b,j,metal});
@@ -449,10 +489,13 @@ export function statue(H,S) {
   mask(piece(head,true,null,[0,0,0],[.17,.249,.204]),piece(jaw,true,[.19,.125,.15],[0,-.112,-.072]),hinge);
   pieces.push({b:hinge,j:head,metal:true});
   for (const [i,s] of sides.entries()) {
-    const a=bone(body,'arms '+i,s*.225,h-.03,0), hand=bone(a,'hands '+i,0,0,0);
+    // Both share the shoulder rotation, but only the cloth foreshortens.
+    // Keep the original part names on the bones that actually carry skin.
+    const a=bone(body,'shoulder '+i,s*.225,h-.03,0), hand=bone(a,'hands '+i,0,0,0);
+    const sleeve=bone(a,'arms '+i,0,0,0);
     const leg=bone(root,'legs '+i,s*.085,hip,0);
-    arms.push(a); legs.push(leg);
-    clothes(piece(a,false,[.124,wrist,.14],[0,-wrist/2,0]),
+    arms.push(a); sleeves.push(sleeve); legs.push(leg);
+    clothes(piece(sleeve,false,[.156,wrist,.184],[0,-wrist/2,0]),
       piece(leg,false,[.18,hip,.23],[s*.031,-hip/2,0]),s,wrist,hip);
     fingers(piece(hand,true,S.hand,[0,-reach+S.hand[1]/2,0]),s,wrist,S.hand[1]);
   }
@@ -501,5 +544,5 @@ export function statue(H,S) {
     jaw.rotation.x=-.061*bite;
   }
   expression();
-  return {root,body,neck,head,jaw,arms,legs,shapes,expression,plant,mesh,...finish,stride:1.5};
+  return {root,body,neck,head,jaw,arms,sleeves,legs,shapes,expression,plant,mesh,...finish,stride:1.5};
 }

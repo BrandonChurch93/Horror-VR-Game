@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
-import { Scene, PerspectiveCamera, NormalBlending, NoBlending, ShaderLib } from 'three';
+import { Scene, PerspectiveCamera, NormalBlending, NoBlending, ShaderLib, Vector3 } from 'three';
 import { buildCreatures } from '../src/creatures/standins.js';
 
 // Read the visibility tables as Vite does in the game.
@@ -117,11 +117,40 @@ await prepare('post', 'full', ['museum', 'lunge', 'museum draw', 'office draw'])
 await prepare('direct', 'full', ['museum', 'lunge', 'museum draw', 'feed', 'feed draw', 'office draw']);
 
 contact('beam', 1);
-creatures.lunge(0, [0, -1], [0, rules.hand.eye, 0], Math.PI, .8, .4);
+const statue = creatures.rigs[0];
+const wrist = (part, sign) => new Vector3(0, part.at[1] + sign * part.box[1] / 2, 0)
+  .applyMatrix4(part.on.matrixWorld);
+const sleeves = statue.arms.map((arm, i) => {
+  const cloth = statue.shapes.find(s => s.name === 'arms ' + i);
+  const hand = statue.shapes.find(s => s.name === 'hands ' + i);
+  assert.equal(hand.on, arm.children[0]);
+  const bone = mesh.skeleton.bones.indexOf(cloth.on);
+  const indices = mesh.geometry.attributes.skinIndex;
+  assert(bone >= 0 && indices.array.some((v, j) => !(j % 4) && v === bone), 'coat is skinned to the tested joint');
+  return { cloth, hand };
+});
+function checkSuit(rest = false) {
+  statue.root.updateMatrixWorld(true);
+  for (const { cloth, hand } of sleeves) {
+    const scale = new Vector3().setFromMatrixScale(cloth.on.matrixWorld).divideScalar(statue.root.scale.x);
+    assert(Math.abs(scale.x - 1) < 1e-8 && Math.abs(scale.z - 1) < 1e-8, 'sleeve keeps its girth');
+    assert(rest ? Math.abs(scale.y - 1) < 1e-8 : scale.y > 0 && scale.y <= 1 + 1e-8);
+    assert(wrist(cloth, -1).distanceTo(wrist(hand, 1)) < 1e-8, 'wrist stays at the cuff');
+    const size = new Vector3().setFromMatrixScale(hand.on.matrixWorld);
+    assert(size.distanceTo(new Vector3(1, 1, 1)) < 1e-8, 'hand retains its size');
+  }
+}
+checkSuit(true);
+for (const k of [0, .4, .8, 1]) {
+  creatures.lunge(0, [0, -1], [0, rules.hand.eye, 0], Math.PI, k, .5 * k);
+  checkSuit();
+  if (k === .8) assert(sleeves.every(({ cloth }) => cloth.on.scale.y < .2), 'exercise the tightly bent pose');
+}
 assert.equal(player.uBeamHold.value, 0);
 assert(fade.visible && shade() > 0);
 assert.deepEqual(queue(), close);
 creatures.reset();
+checkSuit(true);
 assert.deepEqual(queue(), patrol);
 assert(!fade.visible && shade() === 0);
-console.log('PASS: beam vs room, infrared and player lighting, one close-up compile, no extra draw, office skip, loss, interruption, catch and retry.');
+console.log('PASS: beam vs room, infrared and player lighting, one close-up compile, no extra draw, office skip, loss, interruption, sleeve width, wrist anchors, catch and retry.');

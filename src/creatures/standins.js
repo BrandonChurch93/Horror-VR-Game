@@ -563,21 +563,33 @@ export function buildCreatures(map, rules) {
       hangs.set(0, wrist, 0); turned.copy(r.body.quaternion);
       if (pose) { hangs.applyQuaternion(pose.arms[k]); turned.multiply(pose.arms[k]); }
       wristAt.sub(hangs).multiplyScalar(e).add(hangs);                                           // from where it hangs, in a straight line
-      const far = wristAt.length(), size = far / -wrist;
-      arm.quaternion.setFromUnitVectors(DOWN, wristAt.divideScalar(far || 1)); arm.scale.setScalar(size);
-      // the hand: from as it hangs on the body to as it ends, then into the sleeve's frame, and its size
+      const far = wristAt.length();
+      arm.quaternion.setFromUnitVectors(DOWN, wristAt.divideScalar(far || 1));
+      // The wrist almost meets the shoulder mid-lunge. Compress the cloth
+      // along its length only; a uniform scale turns the sleeve into a wire.
+      r.sleeves[k].scale.y = far / -wrist;
+      // The hand is a sibling of the sleeve, so it stays rigid when turned.
       turned.slerp(ends, e).premultiply(sleeveTurn.copy(r.body.quaternion).invert()).premultiply(sleeveTurn.copy(arm.quaternion).invert());
-      hand.quaternion.copy(turned); hand.scale.setScalar(span / long / size);
-      hand.position.set(0, wrist, 0).applyQuaternion(turned).multiplyScalar(-hand.scale.x); hand.position.y += wrist;   // it stays on the sleeve's end
+      hand.quaternion.copy(turned); hand.scale.setScalar(span / long);
+      hand.position.set(0, wrist, 0).applyQuaternion(turned).multiplyScalar(-hand.scale.x);
+      hand.position.y -= far;
     });
   }
-  // the Statue's arms as they are outside a catch: the sleeves hang at their own length, each hand on its sleeve's end
   // R475: the boxes and balls of a creature that do not swing on a joint of their own in a catch (not its lamp, lip or mouth)
   function hard(r) {
     if (!r.hard) { const own = new Set(); for (const j of [r.stalk, r.jaw, r.maw]) j?.traverse((m) => own.add(m)); r.hard = []; r.root.traverse((m) => { if (m.isMesh && !own.has(m)) r.hard.push(m); }); }
     return r.hard;
   }
-  function armsBack(r) { for (const arm of r.arms) { const hand = arm.children[0]; arm.rotation.set(0, 0, 0); arm.scale.setScalar(1); hand.position.set(0, 0, 0); hand.quaternion.identity(); hand.scale.setScalar(1); } }
+  function armsBack(r) {
+    r.arms.forEach((arm, k) => {
+      const hand = arm.children[0];
+      arm.rotation.set(0, 0, 0);
+      r.sleeves[k].scale.y = 1;
+      hand.position.set(0, 0, 0);
+      hand.quaternion.identity();
+      hand.scale.setScalar(1);
+    });
+  }
   const eyeAt = new THREE.Vector3(), toPart = new THREE.Matrix4(), inPart = new THREE.Vector3(), onPart = new THREE.Vector3();
   // metres from the eyes (eyeAt) to the nearest point of the boxes and balls that hang from a joint, as they are drawn now
   function nearest(joint) {
