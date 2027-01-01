@@ -117,6 +117,7 @@ export function onwardToPanel(name){
 export async function mount(api,extra=[]){
   const bag=Object.fromEntries([...keys,'valve_wheel','shatter','shatter_broken',...extra].map(k=>[k,props[k]]));
   const root='https://fixture.invalid/',files=new Map(Object.values(bag).map(m=>[root+m.file,m]));
+  if(bag.torch)assert(files.delete(root+bag.torch.file)); // The lamp is built in memory.
   const {fetch,ProgressEvent}=globalThis,texture=T.TextureLoader.prototype,load=texture.loadAsync;
   try{
     globalThis.fetch=async req=>{

@@ -942,6 +942,31 @@ export function makeFix({ scene, game }) {
   // does the grip that closed at this step belong to a piece (and so takes up no thing)?
   const holds = (b) => !!claims(b)?.parts.some((t) => t.held || t.L?.held);
 
+  // Picture only. Follow the whole keypad between keys, not the ring or
+  // the last step's press. At green let this same hand withdraw naturally.
+  function buttonReach(b, tip, previous) {
+    const p = claims(b) ?? (!b.focus && previous?.fixedAt >= 0 && pieces[previous.code]);
+    if (!p) return null;
+    const job = nightJob(p.code);
+    if (!job) return null;
+    if (job.fixedAt >= 0) {
+      if (job !== previous) return null;
+    } else {
+      // The count can advance a picture before the ring. Keep pointing
+      // across a key change, but not from the Workshop reset to its dial.
+      const done = job.prog / job.secs, now = p.parts[p.turn];
+      const stage = due(p, now, done) ? now : p.parts.find(t => due(p, t, done));
+      if (stage?.kind !== 'button') return null;
+    }
+    let distance = Infinity;
+    for (const t of p.parts) if (t.kind === 'button') {
+      const [x, y, z] = t.face;
+      distance = Math.min(distance, Math.hypot(tip.x - x, tip.y - y, tip.z - z));
+    }
+    const { near, far } = XR.point;
+    return distance < far ? { job, mix: 1 - THREE.MathUtils.smoothstep(distance, near, far) } : null;
+  }
+
   // Once a picture. dt: seconds since the last picture as the game's clock counts them; at: [x, z] where the head is on the map
   function frame({ presenting, dt, at }) {
     if (presenting && !added) { scene.add(group); added = true; }
@@ -1234,5 +1259,5 @@ export function makeFix({ scene, game }) {
     }
     return dial ? 'closerDial' : 'closer';
   }
-  return { claims, step, holds, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
+  return { claims, step, holds, buttonReach, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
 }

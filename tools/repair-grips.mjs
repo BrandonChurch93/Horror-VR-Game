@@ -18,7 +18,7 @@ const scene = new Scene(), rig = new Group(), tablet = { group: new Group() };
 scene.add(rig, tablet.group, await mount(api, [
   'breaker_lever', 'phone_handset', 'climate_reset', 'climate_dial', 'hoist_button',
   'case_door', 'case_key', 'window_leaf', 'window_latch', 'fire_silence', 'fire_reset',
-  'recorder_restart', 'tap_handle',
+  'recorder_restart', 'tap_handle', 'torch',
 ]));
 const body = makeBody({ map, nav, rules, sight: world.sight, free: readFileSync('data/free.u8') });
 const session = openSession({ map, nav, rules, sim, body, seed: 1912, source: {} });
@@ -26,7 +26,8 @@ const finished = map.rooms.map(r => r.id);
 const own = ownThings(JSON.parse(readFileSync('data/rooms.json')), finished, map, rules.stage.switchAt);
 const things = api.buildThings({ body, map, nav, rules, own, finished });
 const game = { body, session, things, tablet, live: rules, phase: 'night' };
-const fix = api.makeFix({ game, scene }), hands = api.makeHands({ game, rig, holdsRepair: fix.holds });
+const fix = api.makeFix({ game, scene });
+const hands = api.makeHands({ game, rig, holdsRepair: fix.holds, buttonReach: fix.buttonReach });
 const b = body.state, jobs = session.night.jobs, turn = [0, 0, 0, 1];
 
 // Advance only the repair clock between stages. The room supplies the
@@ -120,7 +121,8 @@ for (const light of ['right', 'left']) {
         const use = fix.step(b, { left }, { grab, closed, gap, full: false });
         const curl = { index: 0, rest: Number(grab) };
         hands.frame({ hands: { left }, curl: { left: curl }, grab, fresh: { gap } }, true, null);
-        assert.deepEqual(hands.curls().left, [index, Number(grab)], label);
+        const pointing = button && !(job.code === 'J3' && job.prog > 0);
+        assert.deepEqual(hands.curls().left, [index, grab ? 1 : pointing ? XR.point.rest : 0], label);
         assert.deepEqual(hands.state.hand, at, label);
         assert.equal(hands.shapes.left.scale.x, light === 'right' ? 1 : -1);
         assert.equal(curl.index, 0);
@@ -169,14 +171,95 @@ for (const light of ['right', 'left']) {
   console.log(light, 'flashlight:', body.jobs.length, 'repairs,', grabs, 'grips and', presses, 'finger presses; phone regrip, green, spring and light fade passed.');
 }
 
-// Check the shipped skin, not the fallback fist. In particular, a
-// correct controller pose alone doesn't tell us if the glove hides
-// the 9 x 31 mm coloured pointer on the front of the dial.
+// Check the shipped skin, not the fallback fist.
 const { left: glove } = await gloves();
 await hands.load();
 assert.equal(hands.state.gloves, 'on');
 const { mesh } = glove, { index, attributes } = mesh.geometry;
 const zAxis = new Vector3(0, 0, 1);
+
+// Interpolate the actual skin in a turned, lifted rig. A point changes
+// neither the open fingertip used by the controller nor the other hand.
+for (const light of ['right', 'left']) {
+  XR.hands.light = light;
+  hands.reset();
+  rig.rotation.y = light === 'right' ? .63 : -.42;
+  rig.position.set(1, .08, 23.4);
+  rig.updateMatrixWorld(true);
+  const o = body.jobs.find(p => p.code === 'J6');
+  const job = jobs[0] = { idx: 0, code: o.code, secs: o.secs, prog: 0, fixedAt: -1 };
+  b.focus = { kind: 'job', job: 0, o };
+  const key = stage(job, 0), face = new Vector3(...key.face), out = new Vector3(...key.looks);
+  const wrist = new Quaternion().setFromUnitVectors(zAxis, out);
+  const local = rig.quaternion.clone().invert().multiply(wrist);
+  const right = { pos: [.23, 1.31, -.34], turn };
+  let lamp, error = 0, clearance = Infinity;
+  function reach(distance, mix, trigger = 0, gripLost = false, target = face) {
+    const tip = target.clone().addScaledVector(out, distance);
+    const at = tip.clone().sub(new Vector3(...hands.tip()).applyQuaternion(wrist));
+    const left = { grip: rig.worldToLocal(at.clone()).toArray(), turn: local.toArray(), gripLost };
+    const wish = { hands: { left, right }, curl: { left: { index: trigger, rest: 0 }, right: { index: .4 } } };
+    const use = fix.step(b, { left: { grip: at.toArray(), rot: wrist.toArray(), tip: tip.toArray(), gripLost } }, {});
+    const before = structuredClone(wish), state = fix.state().pieces.J6;
+    hands.frame(wish, true, null);
+    assert.deepEqual(wish, before);
+    assert.deepEqual(fix.state().pieces.J6, state);
+    assert(at.distanceTo(new Vector3(...hands.state.hand)) < 1e-8);
+    const drawn = hands.drawnAt();
+    assert(drawn.torchInHand);
+    const other = [hands.curls().right, drawn.torchInHand, hands.state.torch];
+    lamp ??= structuredClone(other);
+    assert.deepEqual(other, lamp);
+    const { index, rest, thumb } = glove.state;
+    assert(Math.abs(index - trigger * (1 - mix)) < 1e-6);
+    assert(Math.abs(rest - XR.point.rest * mix) < 1e-6);
+    assert(Math.abs(thumb - XR.point.thumb * mix) < 1e-6);
+    if (mix === 1) {
+      error = Math.max(error, tip.distanceTo(new Vector3(...drawn.end)));
+      assert(error < .0004);
+      // Measure the nearest point of each curled digit to the plane
+      // of the keys, including the thumb, not just the bone origins.
+      const v = new Vector3(), fingers = new Set();
+      for (let i = 0; i < attributes.position.count; i++) {
+        const bone = mesh.skeleton.bones[attributes.skinIndex.getX(i)].name;
+        const finger = bone.match(/^(thumb|middle|ring|little)/)?.[1];
+        if (!finger) continue;
+        fingers.add(finger);
+        mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
+        clearance = Math.min(clearance, v.sub(face).dot(out));
+      }
+      assert.equal(fingers.size, 4);
+      assert(clearance > 0, 'a second finger reaches the key plane');
+    }
+    return use;
+  }
+  assert(!reach(.25, 0, 1));
+  assert(!reach(.18, .5, 1));
+  assert(!reach(.028, 1));
+  assert(!reach(-.005, 1));
+  assert(reach(-.008, 1, 1));
+  assert(!reach(-.008, 0, 1, true));
+  assert(!reach(.028, 1));
+  const next = new Vector3(...fix.state().pieces.J6.parts[1].face);
+  job.prog = key.to * job.secs;
+  assert(!reach(.028, 1, 0, false, face.clone().lerp(next, .5)));
+  job.prog = .75 * job.secs;
+  const enter = stage(job, 3, job.prog);
+  face.fromArray(enter.face);
+  assert(reach(-.008, 1));
+  job.fixedAt = job.prog = job.secs;
+  b.focus = null;
+  assert(!reach(-.008, 1));
+  assert(!reach(.18, .5));
+  assert(!reach(.25, 0));
+  assert(!reach(.028, 0)); // A fixed panel should not acquire the hand again.
+  console.log(light, 'flashlight: hover, press, tracking loss, key change, green and release passed;',
+    'largest drawn index error', (1000 * error).toFixed(3), 'mm; other fingers at least',
+    (1000 * clearance).toFixed(2), 'mm clear.');
+}
+
+// A correct controller pose alone doesn't tell us if the glove hides
+// the 9 x 31 mm coloured pointer on the front of the dial.
 function checkRim(dial) {
   scene.updateMatrixWorld(true);
   const centre = new Vector3(...dial.at), vertices = [];
@@ -210,13 +293,26 @@ function checkRim(dial) {
 for (const light of ['right', 'left']) {
   XR.hands.light = light;
   const o = body.jobs.find(p => p.code === 'J3');
-  const job = jobs[0] = { idx: 0, code: o.code, secs: o.secs, prog: 3, fixedAt: -1 };
+  const job = jobs[0] = { idx: 0, code: o.code, secs: o.secs, prog: 0, fixedAt: -1 };
   b.focus = { kind: 'job', job: 0, o };
+  rig.position.set(40.20, .08, 1);
+  rig.rotation.y = 0;
+  rig.updateMatrixWorld(true);
+  const reset = stage(job, 0);
+  const tip = new Vector3(...reset.face).addScaledVector(new Vector3(...reset.looks), -.008);
+  const atReset = tip.clone().sub(new Vector3(...hands.tip()));
+  const wish = { hands: { left: { grip: rig.worldToLocal(atReset.clone()).toArray(), turn } },
+    curl: { left: { index: 0, rest: 0 } } };
+  assert(fix.step(b, { left: { grip: atReset.toArray(), rot: turn, tip: tip.toArray() } }, {}));
+  hands.frame(wish, true, null);
+  assert.deepEqual(hands.curls().left, [0, XR.point.rest]);
+  job.prog = reset.to * job.secs;
+  hands.frame(wish, true, null); // A rules tick ahead of the visible ring.
+  assert.deepEqual(hands.curls().left, [0, 0]);
   // Advance picture time, too, so the knob can return from standby.
   const { at } = stage(job, 1, job.prog);
   const grip = new Vector3(...at);
   const dial = () => things.grips().find(p => p.body === 'climate_dial@J3');
-  rig.position.set(40.20, .08, 1);
   function draw(where, grab, closed = false) {
     rig.rotation.y = (light === 'right' ? 1 : -1) * job.prog / 9;
     rig.updateMatrixWorld(true);

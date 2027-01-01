@@ -72,6 +72,10 @@ export const XR = {
                        // First values. Whether it is felt at all, or is too much, is UNKNOWN: nobody on the build has a headset, and the
                        // emulated controller only says that it was asked
   },
+  point: {             // Glove pose only. Button contact is still measured by fix.in, press and through.
+    near: .13, far: .23,  // m from the closest cap: fully pointing, then back to the player's normal grip
+    rest: .88, thumb: .55,
+  },
   dial: {              // Workshop: pinch the lower rim at the middle of the quarter turn.
     curl: [0.30, 0.70, 0.81],              // index, other fingers, thumb
     offset: [-0.030, -0.0852, 0.048],      // m from the centre of the knob face
