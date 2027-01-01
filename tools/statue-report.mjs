@@ -2,7 +2,10 @@
 // Put the Statue near a guard, then use the real sight, light, entry,
 // search and contact rules. No trace log is required for the report.
 import assert from 'node:assert/strict';
-import { nav, sim, rules } from './lib/listener-walk.mjs';
+import { readFileSync } from 'node:fs';
+import { blank, map, nav, per, sim, rules, world } from './lib/listener-walk.mjs';
+import { makeBody } from '../src/game/body.js';
+import { openSession } from '../src/game/session.js';
 import { retryTip } from '../src/game/screens.js';
 
 function approach(guard, distance) {
@@ -80,12 +83,85 @@ for (const [distance, cause] of [[near, 'sight'], [far, 'search']]) {
   assert.equal(statue.foundHideBy, null);
 }
 
+// Use actual queued presses and the warning the player had before
+// requesting the exit. Place a patrol on either side of dark sight range.
+const free = new Uint8Array(readFileSync('data/free.u8'));
+function sentry({ spotted = false, warned = true, seen = true } = {}) {
+  const body = makeBody({ nav, map, rules, sight:world.sight, free });
+  const intent = { ...blank, flashlight:false };
+  const s = openSession({ sim, nav, map, rules, seed:1, body, source:{ read:() => intent } });
+  assert.equal(s.statueSawExit, false);
+  const h = body.hides.find(h => h.code === 'H11');
+  Object.assign(body.state, { x:h.ex, z:h.ez, yaw:0 });
+  const tick = (use = false) => {
+    intent.use = use;
+    for (let i = 0; i < per && !s.over; i++) s.step();
+  };
+  function until(test) {
+    for (let i = 0; i < 80 && !s.over && !test(); i++) tick();
+    assert(test());
+  }
+  const statue = s.night.C[0];
+  function patrol(inSight) {
+    const d = rules.statue.seeDark + (inSight ? -.5 : 2);
+    const node = nav.x.findIndex((_, p) => sim.eu(h.node, p) > d &&
+      sim.eu(h.node, p) < d + .4 && sim.dist(h.node, p) < d + 1 && sim.los(h.node, p));
+    assert(node >= 0);
+    Object.assign(statue, { awake:true, mode:'patrol', node, station:node, lingerUntil:30 });
+  }
+  const P = s.night.P;
+  tick(true);
+  until(() => P.entering > 0 && P.entering <= rules.dt);
+  if (spotted) patrol(true);
+  tick();
+  assert.equal(P.hidden, h.i);
+  if (warned && !spotted) patrol(seen);
+  tick();
+  assert.equal(s.coverWait, spotted ? 'Spotted · Get out' : warned ? 'Danger · Stay hidden' : '');
+  tick(true);
+  if (!warned) patrol(true); // approached after the press
+  tick();
+  assert(P.exiting > 0 && !s.statueSawExit);
+  until(() => P.hidden < 0);
+  assert(s.told.some(e => e.type === 'unhide'));
+  assert.equal(statue.sees, seen);
+  assert.equal(s.statueSawExit, warned && !spotted && seen);
+  return { s, tick, until, patrol, statue };
+}
+for (const scenario of [{}, { spotted:true }, { warned:false }, { seen:false }]) {
+  const { s, until, patrol } = sentry(scenario);
+  const sawExit = s.statueSawExit;
+  if (scenario.seen === false) patrol(true); // later sight, not on exit
+  until(() => s.over);
+  assert.equal(s.night.result.caughtBy, 'statue');
+  assert.equal(s.statueSawExit, sawExit);
+}
+{
+  const { s, tick, until } = sentry();
+  tick(true);
+  until(() => s.night.P.hidden >= 0);
+  assert(!s.statueSawExit && s.coverWait === 'Spotted · Get out');
+}
+{
+  const { s, until, statue } = sentry();
+  Object.assign(s.body.state, { x:map.start.x, z:map.start.y });
+  until(() => !statue.ep);
+  assert(!s.statueSawExit && s.told.some(e => e.type === 'giveup'));
+}
+for (const flashlight of [false, true]) {
+  const report = { reason:'caught', caughtBy:'statue', atCatch:{ flashlight, sawExit:true } };
+  for (const key of ['Tab', 'X', 'A'])
+    assert.equal(retryTip(report, key), 'It saw you leave cover.\nWait until “Stay hidden” clears.');
+  assert.equal(retryTip({ ...report, win:true }), '');
+  assert(!retryTip({ ...report, caughtBy:'lamp' }).includes('leave cover'));
+}
 for (const cover of ['entering', 'sight', 'search']) {
   for (const flashlight of [false, true]) {
     const tip = retryTip({ reason:'caught', caughtBy:'statue', atCatch:{ flashlight, cover } });
+    assert.equal(retryTip({ reason:'caught', caughtBy:'statue', atCatch:{ flashlight, cover, sawExit:true } }), tip);
     assert(!/beam|flashlight|chest/.test(tip), tip);
     assert.equal(tip.includes('saw you'), cover !== 'search', tip);
     assert(tip.includes(cover === 'search' ? 'try a locker' : 'Turn a corner'), tip);
   }
 }
-console.log('PASS: held beam, beam off and on, interrupted entry, witnessed entry, later discovery, locker and re-entry');
+console.log('PASS: held beam, beam off and on, entry, search, locker, warned exit, later sight, re-entry and pursuit reset');

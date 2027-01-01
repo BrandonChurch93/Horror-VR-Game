@@ -266,6 +266,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     ['Listener', { heard:'walk' }], ['Listener', { heard:'N5', object:'Picture frames leaning on a shelf' }],
     ['Statue', { flashlight:false }], ['Statue', { flashlight:true }],
     ['Statue', { cover:'sight' }], ['Statue', { cover:'search' }],
+    ['Statue', { flashlight:false, sawExit:true }],
   ];
   for (const input of [WORDS.headset, WORDS['headset, flashlight left']]) {
     for (const [name, atCatch] of catches) {
@@ -279,7 +280,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       printed.length = 0;
       w.frame({ screen, head:[0,1.62,0], yaw:0, prompt:null });
       const rows = [...tip.split('\n'), input.retry, input.next, input.settings];
-      const detail = atCatch.heard ?? atCatch.cover ?? (atCatch.flashlight ? 'beam on' : 'beam off');
+      const detail = atCatch.heard ?? atCatch.cover ?? (atCatch.sawExit ? 'early exit' : atCatch.flashlight ? 'beam on' : 'beam off');
       say(w.boards.big.fits && tip && (!atCatch.heard || tip.includes('left stick')) &&
         rows.every((row,i) => printed.at(i-rows.length) === row),
         `${name} ${detail} and both choices fit for ${input.tabletKey}`, printed.slice(-rows.length).join(' / '));

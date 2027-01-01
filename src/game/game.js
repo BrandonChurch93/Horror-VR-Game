@@ -181,6 +181,7 @@ export async function makeGame(o) {
         : M.catchWhile === 'hidden' ? session.night.C[end.who].foundHideBy : null;
       const { flash, tablet } = session.night.P;
       report.atCatch = { flashlight: flash, cover };
+      if (M.caughtBy === 'statue' && !cover && session.statueSawExit) report.atCatch.sawExit = true;
       if (M.caughtBy === 'lamp') {
         report.atCatch.tablet = tablet;
         const hunt = session.night.C[end.who].ep;

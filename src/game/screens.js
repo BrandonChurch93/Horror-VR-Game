@@ -87,10 +87,12 @@ function listenerTip(atCatch, key) {
 // The flashlight can be switched on in hiding, but it can't freeze the
 // Statue from there. In the open, a catch means no light held it.
 function statueTip(atCatch, key) {
-  const { flashlight, cover } = atCatch ?? {};
+  const { flashlight, cover, sawExit } = atCatch ?? {};
   if (cover === 'entering' || cover === 'sight') return SEEN_ENTERING;
   if (cover === 'search')
     return 'It found you while searching.\nMove farther away or try a locker.';
+  if (sawExit)
+    return 'It saw you leave cover.\nWait until “Stay hidden” clears.';
   if (flashlight === false)
     return `Your flashlight was off.\nAim at its chest to freeze it.\nIn play: ${FLASHLIGHT[key]} toggles the flashlight.`;
   if (flashlight === true) {

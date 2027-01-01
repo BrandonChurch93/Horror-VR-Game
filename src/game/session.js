@@ -1,7 +1,7 @@
 import { makeWorld, createSim, SKILLS } from '../sim/night.js';
 import { makePaths } from '../sim/paths.js';
 import { BODY_PER_RULE, RULES_DT, SHIFT_HOURS as HOURS, shiftMinute } from '../core/time.js';
-import { coverGoal, coverWait } from './directions.js';
+import { coverGoal, coverWait, waitingInCover } from './directions.js';
 
 // The night in the browser: the rules' world, one night of it, and what the drawing and the sound need from each step.
 
@@ -63,6 +63,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   let workWas = [];             // the count of the work on each fault (night.jobs: prog) before the last step of the rules
   let sub = 0, sounds = [], told = [], stingSeen = [-1, -1, -1], hourSeen = 0, crouched = false;
   let foundInCover = false;
+  let warnedExit = false, statueExitHunt = null;
   body.start(); source.start?.(seed);
 
   // The sounds of one step of the rules, as plain things a sound maker can play. The list is described in src/game/SOUNDS.md.
@@ -125,6 +126,10 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     const h = body.human();
     inputs.push(h);
     workWas = night.jobs.map((j) => j.prog);
+    // The push or key press starts the exit several steps before the
+    // guard is exposed. Remember the warning the player had at that press.
+    if (h.leave && night.P.hidden >= 0 && night.P.exiting <= 0)
+      warnedExit = waitingInCover(nightView.coverWait);
     night.tick(h);
     night.C.forEach((c, i) => {
       const p = places[i], q = ruled[i], f = trail[i], [x, z] = night.posOf(c), [nx, nz] = nodePlace(c.node);
@@ -149,6 +154,16 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     // discovery for this stay only, even when the guard goes dark.
     const hidden = night.P.hidden >= 0;
     foundInCover = hidden && (foundInCover || told.some(e => e.type === 'found'));
+    // A spotted guard was told to get out. Otherwise only a sighting on
+    // the exit itself counts, and only for that particular pursuit.
+    const statue = night.C[0];
+    if (statueExitHunt && (hidden || statue.ep !== statueExitHunt)) statueExitHunt = null;
+    if (foundInCover) warnedExit = false;
+    if (warnedExit && !hidden) {
+      if (told.some(e => e.type === 'unhide') && statue.sees && statue.mode === 'chase')
+        statueExitHunt = statue.ep;
+      warnedExit = false;
+    }
     nightView.coverWait = hidden ? coverWait(sounds, foundInCover) : '';
     for (const fn of listeners) fn(sounds, told, session);
     // The scripted player thinks now what it wants for the next step of the rules, so that its body does it in the quarter second
@@ -229,6 +244,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     roomName: (o) => map.rooms.find((r) => r.id === o.room)?.name ?? o.room,
     get sounds() { return sounds; }, get told() { return told; }, get inputs() { return inputs; }, get story() { return story; },
     get coverWait() { return nightView.coverWait; },
+    get statueSawExit() { return !!statueExitHunt; },
     get over() { return night.done; }, get clock() { return clockNow(); }, get minute() { return minuteNow(); },
     // fn(sounds, told, session) is called after every step of the rules: the sound maker's way in
     onStep(fn) { listeners.push(fn); return () => listeners.splice(listeners.indexOf(fn), 1); },
