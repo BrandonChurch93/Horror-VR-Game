@@ -258,26 +258,32 @@ export function makeWay({ scene, game, lookOut }) {
   }
   // does the grip that closed at this step belong to the edge (and so takes up no thing)?
   const holds = () => !!cur?.held;
+  // Focus can change between the input step and the picture. Neither
+  // light nor fingers should follow a grip the player just left.
+  function activeGrip(b, c) {
+    if (!c?.open) return false;
+    return c.mode === 'out' ? b.phase === 'hidden' && b.hidden === c.i
+      : b.phase === 'free' && b.focus?.kind === 'hide' && b.focus.open && b.focus.o.i === c.i;
+  }
   // Light can reach an open glove before it closes, and after it lets go.
-  // Sample the same moving grip as step(), without claiming a hold.
+  // Outside, only the two low rails return light. A bar drawn for a
+  // nearby hiding place alone isn't enough.
   const proximity = distance => 1 - THREE.MathUtils.smoothstep(distance, W.grip, W.hold);
   function barBounce(b, hand) {
-    if (cur?.mode !== 'out' || b.phase !== 'hidden' || b.hidden !== cur.i) return 0;
+    if (!activeGrip(b, cur) || (cur.mode === 'in' && !atRail(cur))) return 0;
     return proximity(far3(hand, at(cur)));
   }
   // Hands draw before the hardware. Only the fixed horizontal rails
   // guide an open palm. A closed hand still needs an accepted grip.
   function barGrip(b, hand, reaching = false) {
     const c = cur;
-    if (!c?.open) return null;
+    if (!activeGrip(b, c)) return null;
     const horizontal = atRail(c);
     if (reaching ? !horizontal : !c.held) return null;
     const door = game.things?.coverDoors?.get(c.i);
     if (!horizontal && !(hasStroke(c.kind) && (door || atTree(c)))) return null;
     const inside = c.mode === 'out';
     if (inside && c.kind === 'shut' && !door?.fittedPush) return null;
-    if (inside ? b.phase !== 'hidden' || b.hidden !== c.i
-      : b.phase !== 'free' || b.focus?.kind !== 'hide' || b.focus.o.i !== c.i) return null;
     const point = at(c), distance = far3(hand, point);
     if (distance > W.hold) return null;
     const [x, z] = c.out2;

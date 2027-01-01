@@ -370,12 +370,12 @@ function exercise(h, door, light, inside) {
   draw(0, false);
   assert(way.state().near && amber() && !green(), h.code + ' missing amber reach');
   assert(!air(torchHand).some(Boolean));
-  if (inside) {
+  if (inside || rail) {
     const top = air()[7];
     assert(top > air()[1] && air()[1] > air()[10] && air()[10] > 0);
-    draw(0, false, false, .22);
-    assert(air()[7] > 0 && air()[7] < top);
-    draw(0, false, false, .31);
+    draw(0, false, false, (XR.way.grip + XR.way.hold) / 2);
+    assert.equal(air()[7], top / 2);
+    draw(0, false, false, XR.way.hold + .01);
     assert(!air().some(Boolean));
     draw(0, false);
     assert(air().some(Boolean));
@@ -403,14 +403,26 @@ function exercise(h, door, light, inside) {
     };
     unchanged({ ...open, fresh: { gap: true } });
     unchanged({ ...open, hands: { left: { ...left, gripLost: true } } });
+    unchanged({ ...open, hands: {} });
     unchanged(open, false);
     game.phase = 'title'; unchanged(); game.phase = 'night';
     b.holding = 0; unchanged(); b.holding = -1;
+    if (!inside) {
+      // The last input step still says open; the picture has newer focus.
+      const focus = b.focus;
+      b.focus = null; unchanged();
+      b.focus = { ...focus, kind: 'switch' }; unchanged();
+      b.focus = { ...focus, o: tree }; unchanged();
+      b.focus = { ...focus, open: false }; unchanged();
+      b.focus = focus;
+      b.phase = 'entering'; unchanged(); b.phase = 'free';
+    }
     assert(!draw(0, false) && !way.holds() && amber());
     assert.equal(edge.way, null);
     assert.equal(edge.need, 0);
     assert(draw(0, true, true) && way.holds());
     assert(green(), 'missing green confirmation');
+    assert(air().some(Boolean) && !air(torchHand).some(Boolean));
     assert(!draw(0, true) && way.holds());
     assert.deepEqual(bar.position.toArray(), edge.rest);
     assert.equal(way.state().cur.d, 0);
@@ -431,6 +443,7 @@ function exercise(h, door, light, inside) {
       door.block?.(true);
       assert(draw(0, true, true), 'blocked notice');
       assert(!way.state().last.open && !way.barGrip(b, edge.rest));
+      assert(!air().some(Boolean), 'blocked entrance lit the glove');
       assert.equal(bar.material.color.getHex(), 0xcd4435);
       door.block?.(false);
     }

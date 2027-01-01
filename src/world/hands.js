@@ -21,7 +21,7 @@ import { loadWear } from './wear.js';
 // Closed fully (1) the fingers make a fist with nothing in it; round a grip they stop sooner: the caller says how far.
 
 const FACES = ['Xp', 'Xn', 'Yp', 'Yn', 'Zp', 'Zn'];
-// Soft return from the inside grip: top of the knuckles, sides, then
+// Soft return from a nearby grip: top of the knuckles, sides, then
 // very little underneath. Preserve brighter room light and the cloth's
 // own stain, wear and occlusion. No extra lamp or emissive pass.
 const BAR_RETURN = [.38, .38, .86, .09, .38, .38];
