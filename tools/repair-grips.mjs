@@ -178,6 +178,43 @@ assert.equal(hands.state.gloves, 'on');
 const { mesh } = glove, { index, attributes } = mesh.geometry;
 const zAxis = new Vector3(0, 0, 1);
 
+// Both panels use one lamp. The repair itself must be complete at
+// green, even while the old lamp still lights the withdrawing hand.
+function checkPanelFade(job, alarm) {
+  const panel = rules.stage.tellLight.panel;
+  assert.equal(alarm.code, job.code);
+  assert.equal(alarm.colour, panel.color);
+  assert.equal(alarm.strength, panel.candela);
+  const restored = things.tellLight();
+  assert.equal(restored.marks.find(f => f.code === job.code).colour, '#30d060');
+  assert.equal(restored.code, job.code);
+  assert.equal(restored.colour, panel.restored);
+  assert.notEqual(restored.colour, alarm.colour);
+  assert.deepEqual(restored.at, alarm.at);
+  assert.equal(restored.reach, alarm.reach);
+  assert.equal(restored.strength, alarm.strength);
+  function lampAfter(dt, alpha) {
+    const t = job.fixedAt + dt;
+    things.show(session, t, 0, [], t, alpha);
+    return things.tellLight();
+  }
+  assert.equal(lampAfter(RULES_DT).strength, panel.candela);
+  const mid = lampAfter(.75, 0);
+  assert(mid.strength > 0 && mid.strength < panel.candela);
+  assert.equal(mid.colour, restored.colour);
+  assert.equal(lampAfter(.75, 0).strength, mid.strength); // Paused picture.
+  assert(lampAfter(.75, .5).strength < mid.strength);
+  const dark = lampAfter(1.5);
+  assert.equal(dark.strength, 0);
+  assert.equal(dark.marks.find(f => f.code === job.code).colour, '#30d060');
+  const other = job.code === 'J3' ? 'J6' : 'J3';
+  jobs.push({ ...job, idx: 1, code: other, prog: 0, fixedAt: -1 });
+  const next = lampAfter(.25); // A live panel always takes the shared lamp back.
+  assert.equal(next.code, other);
+  assert.equal(next.colour, panel.color);
+  jobs.pop();
+}
+
 // Interpolate the actual skin in a turned, lifted rig. A point changes
 // neither the open fingertip used by the controller nor the other hand.
 for (const light of ['right', 'left']) {
@@ -247,13 +284,16 @@ for (const light of ['right', 'left']) {
   const enter = stage(job, 3, job.prog);
   face.fromArray(enter.face);
   assert(reach(-.008, 1));
+  const alarm = things.tellLight();
   job.fixedAt = job.prog = job.secs;
   b.focus = null;
+  stage(job, -1, job.prog);
   assert(!reach(-.008, 1));
   assert(!reach(.18, .5));
   assert(!reach(.25, 0));
   assert(!reach(.028, 0)); // A fixed panel should not acquire the hand again.
-  console.log(light, 'flashlight: hover, press, tracking loss, key change, green and release passed;',
+  checkPanelFade(job, alarm);
+  console.log(light, 'flashlight: hover, press, tracking loss, key change, green, release and light fade passed;',
     'largest drawn index error', (1000 * error).toFixed(3), 'mm; other fingers at least',
     (1000 * clearance).toFixed(2), 'mm clear.');
 }
@@ -353,44 +393,18 @@ for (const light of ['right', 'left']) {
   }
   assert.equal(angles.size, 8);
   assert(angles.has(-90) && angles.has(0));
-  const panel = rules.stage.tellLight.panel, alarm = things.tellLight();
-  assert.equal(alarm.code, 'J3');
-  assert.equal(alarm.colour, panel.color);
-  assert.equal(alarm.strength, panel.candela);
+  const alarm = things.tellLight();
   job.fixedAt = job.secs;
   b.focus = null;
   stage(job, -1, job.prog);
   draw(grip, true);
   checkRim(dial());
-  const restored = things.tellLight();
-  assert.equal(restored.marks.find(f => f.code === 'J3').colour, '#30d060');
-  assert.equal(restored.colour, panel.restored);
-  assert.notEqual(restored.colour, alarm.colour);
-  assert.deepEqual(restored.at, alarm.at);
-  assert.equal(restored.reach, alarm.reach);
-  assert.equal(restored.strength, alarm.strength);
   draw(grip.clone().addScaledVector(zAxis, XR.fix.hold + .01), true);
   ordinary();
   draw(grip, false);
   ordinary();
   assert.deepEqual(hands.curls().left, [0, 0]);
-  function lampAfter(dt, alpha) {
-    const t = job.fixedAt + dt;
-    things.show(session, t, 0, [], t, alpha);
-    return things.tellLight();
-  }
-  assert.equal(lampAfter(RULES_DT).strength, panel.candela);
-  const mid = lampAfter(.75, 0);
-  assert(mid.strength > 0 && mid.strength < panel.candela);
-  assert.equal(mid.colour, restored.colour);
-  assert.equal(lampAfter(.75, 0).strength, mid.strength); // Paused picture.
-  assert(lampAfter(.75, .5).strength < mid.strength);
-  assert.equal(lampAfter(1.5).strength, 0);
-  jobs.push({ ...job, idx: 1, code: 'J6', prog: 0, fixedAt: -1 });
-  const next = lampAfter(.25); // A live panel always takes the shared lamp back.
-  assert.equal(next.code, 'J6');
-  assert.equal(next.colour, panel.color);
-  jobs.pop();
+  checkPanelFade(job, alarm);
   console.log(light, 'flashlight: both fingertips on the rim, both eyes clear at', angles.size,
     'dial angles; regrip, green, release, withdrawal, light fade and alarm priority passed.');
 }
