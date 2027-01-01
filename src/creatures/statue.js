@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PLAY, floorLit } from '../core/play.js';
-import { sculpt, skinMap } from './sculpt.js';
+import { palette, sculpt, skinMap } from './sculpt.js';
 
 // S22. One skinned draw, including the clothes, oil trails and the two
 // combs of teeth. The lower comb hangs from the moving chin, not the skull.
@@ -10,7 +10,8 @@ const gold = 0xa38f79, edge = 0xb89e7e, worn = 0x695647, pitch = 0x0c090a;
 const coat = 0x29282a, seam = 0x444044, weave = 0x353337, shirt = 0xb39c7c;
 
 // Rest-space casting marks, not screen noise. Red carries relief, green the
-// darker alloy, blue the bright lip of each scratch. Tile across the seam.
+// darker alloy, blue the bright lip of each scratch. Keep the old cloth
+// weave in alpha, so the blows that shape the metal never dent the suit.
 let casting;
 function castingMap() {
   if (casting) return casting;
@@ -23,17 +24,41 @@ function castingMap() {
     const k=index(x,y), u=Math.floor(x*size/n), v=Math.floor(y*size/n);
     const age=src.data[4*(u+size*v)+1], grain=rand()-.5;
     const pit=rand()>.979 ? 79 : 0;
-    pixels[k]=124+grain*68+.39*(age-177)-pit;
-    pixels[k+1]=age+grain*39-pit;
-    pixels[k+3]=255;
+    pixels[k]=145+grain*52-pit;
+    pixels[k+1]=203+grain*42-pit;
+    pixels[k+3]=age+grain*39-pit;
   }
+  // A shallow peen leaves a burnished high edge and a dull depression.
+  // Overlap the strikes at two sizes and pit the casting between them.
+  // Address each tap through index() so even the largest crosses the seam.
+  function peen(count,min,max,depth,stain) {
+    for(let i=0;i<count;i++){
+      const x=n*rand(),y=n*rand(),rx=min+(max-min)*rand(),ry=rx*(.62+.72*rand());
+      const amount=.44+.56*rand(), skew=.66*rand()-.33;
+      for(let j=Math.floor(y-ry);j<=y+ry;j++){
+        const v=(j-y)/ry, cx=x+skew*rx*v;
+        for(let l=Math.floor(cx-rx);l<=cx+rx;l++){
+          const d=sq((l-cx)/rx)+v*v;
+          if(d>=1)continue;
+          const k=index(l,j), bowl=(1-d)*(1-d)*amount;
+          const lip=Math.max(0,1-5*Math.abs(d-.73))*amount;
+          pixels[k]+=depth*(.28*lip-bowl);
+          pixels[k+1]+=stain*(.18*lip-bowl);
+          pixels[k+2]+=depth*.42*lip;
+        }
+      }
+    }
+  }
+  peen(370,7,24,21,59);
+  peen(5100,2,6,76,46);
+  peen(1900,.9,2.6,128,158);
   for (let i=0;i<1380;i++) {
     let x=n*rand(),y=n*rand(),a=rand()*Math.PI*2;
     const bend=(rand()-.5)*.018, length=3+62*rand()**4;
     for (let j=0;j<length;j++){
       const k=index(Math.floor(x),Math.floor(y));
       const cut=Math.sin(Math.PI*j/length);
-      pixels[k]-=cut*83; pixels[k+1]-=cut*69;
+      pixels[k]-=cut*83; pixels[k+1]-=cut*69; pixels[k+3]-=cut*69;
       pixels[index(Math.floor(x)+1,Math.floor(y)+1)+2]+=cut*182;
       x+=Math.cos(a); y+=Math.sin(a); a+=bend;
     }
@@ -76,9 +101,9 @@ function foundry(S) {
   const cloth = {color:new THREE.Color(S.suit)}, metal = {color:new THREE.Color(S.bronze)};
   const playerView = {value:1}, beamHold = {value:0};
   const material = new THREE.MeshStandardMaterial({
-    vertexColors:true, bumpMap:castingMap(), bumpScale:.48, roughness:1,
+    vertexColors:true, bumpMap:castingMap(), bumpScale:.88, roughness:1,
   });
-  material.customProgramCacheKey = () => 'S22-scored-casting-beam';
+  material.customProgramCacheKey = () => 'S22-hammered-casting-beam';
   material.onBeforeCompile = sh => {
     sh.uniforms.uSuit = {value:cloth.color};
     sh.uniforms.uMetal = {value:metal.color};
@@ -90,21 +115,21 @@ function foundry(S) {
     sh.fragmentShader = 'uniform vec3 uSuit, uMetal, uDusk; uniform float uPlayerView, uBeamHold; varying vec2 castSurface;\n' +
       sh.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
-          vec3 age = texture2D(bumpMap, vBumpMapUv).rgb;
+          vec4 age = texture2D(bumpMap, vBumpMapUv);
           float metal = castSurface.y;
-          float grain = age.g - .69;
+          float grain = mix(age.a,age.g,metal) - .69;
           vec3 baseTint = mix(uSuit, uMetal, metal);
           diffuseColor.rgb *= baseTint;
           float wet = metal * (1.0 - smoothstep(.15,.19,castSurface.x));
           float alloyWeight = metal * (1.0 - wet);
           float hollow = alloyWeight * (1.0 - smoothstep(.002,.018,diffuseColor.r));
-          diffuseColor.rgb *= max(.13, .94 + 1.8 * grain + alloyWeight * age.b * 1.05);
-          diffuseColor.rgb *= mix(vec3(1.),vec3(.44,.72,.70),alloyWeight * (1.0 - smoothstep(.25,.61,age.g)));`)
+          diffuseColor.rgb *= max(.13, .94 + (1.8 + alloyWeight) * grain + alloyWeight * age.b * 1.27);
+          diffuseColor.rgb *= mix(vec3(1.),vec3(.54,.73,.68),alloyWeight * (1.0 - smoothstep(.22,.56,age.g)));`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           roughnessFactor = clamp(castSurface.x + .6*hollow - alloyWeight*(grain*.47+age.b*.19), .12, .98);`)
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = alloyWeight * (.76 + .22 * hollow);')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-          normal = normalize(mix(nonPerturbedNormal,normal,alloyWeight * smoothstep(.19,.34,castSurface.x)));`)
+          normal = normalize(mix(nonPerturbedNormal,normal,alloyWeight * smoothstep(.19,.31,castSurface.x)));`)
         .replace('#include <lights_fragment_begin>', castingLights())
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           float rim = 1.0 - saturate(dot(normal, geometryViewDir));
@@ -124,7 +149,7 @@ function foundry(S) {
         .replace('#include <opaque_fragment>', `
           // Worn brass holds a warm reflection even under the cold skylight.
           // Leave the cloth, black recesses and wet oil highlights alone.
-          outgoingLight *= mix(vec3(1.), vec3(.95,.69,.42), alloyWeight * (1.0 - hollow));
+          outgoingLight *= mix(vec3(1.), vec3(.98,.77,.54), alloyWeight * (1.0 - hollow));
           #include <opaque_fragment>`);
   };
   if (S.floor) floorLit(material);
@@ -205,19 +230,36 @@ function fingers(b,s,wrist,len) {
   b.sweep([[0,y(.48),0,.036,.021],[s*.006,y(.374),0,.068,.027],[0,y(.26),-.005,.061,.029],
     [0,y(.14),.009,.041,.026],[0,y(.06),.002,.032,.027],[0,y(-.057),0,.03,.029]],
     gold,{plane:up,sides:16,steps:3,rough:.35});
+  // Keep the long splayed silhouette. Cast each finger as one piece,
+  // widening over the knuckles and cutting back into the inside of each
+  // bend. The polished pads turn out of the dark creases toward the eyes.
   for (let i=0;i<4;i++) {
     const n=i-1.5, x=s*n*.033, end=[.891,1,.964,.84][i];
+    const knuckle=.407+(end-.407)*.435, last=end-.079;
+    const cast=palette([0,worn],[.19,edge],[.31,0x87725c],[.375,edge],
+      [.4375,0x524333],[.53,gold],[.625,edge],[.6875,0x4f4133],[.8,gold],[.94,edge],[1,worn]);
     b.sweep([[x*.3,y(.092),-.015,.004],[x*.61,y(.24),-.033,.009],
-      [x*.84,y(.338),-.027,.012],[x,y(.408),-.004,.02],
-      [x*1.43,y(.55),-.014,.013],[x*1.53,y(.63),-.024,.016],
-      [x*1.65+s*.009,y((end+.65)*.5),-.048,.013],
-      [x*1.77+s*.026,y(end-.062),-.074,.014],
-      [x*1.82+s*.061,y(end-.014),-.107,.011],[x*1.81+s*.082,y(end),-.118,.004]],
-      i%2?0x99836c:gold,{steps:3,sides:10,rough:.32});
+      [x*.84,y(.338),-.027,.012],[x,y(.408),-.004,.021,.024],
+      [x*1.24,y(.465),-.006,.015],[x*1.39,y(knuckle-.045),-.012,.013],
+      [x*1.5,y(knuckle),-.018,.019,.021],[x*1.54,y(knuckle+.018),-.024,.012,.014],
+      [x*1.57+s*.004,y(knuckle+.041),-.029,.014],
+      [x*1.65+s*.009,y(last-.046),-.045,.012],
+      [x*1.76+s*.021,y(last),-.064,.017,.018],[x*1.78+s*.028,y(last+.018),-.074,.011,.013],
+      [x*1.79+s*.04,y(end-.036),-.087,.013,.015],
+      [x*1.81+s*.057,y(end-.016),-.105,.014,.015],
+      [x*1.81+s*.07,y(end-.005),-.114,.012],
+      [x*1.81+s*.078,y(end),-.117,.008],[x*1.81+s*.082,y(end),-.118,.001]],
+      cast,{steps:2,sides:10,rough:t=>t>.75?.285:.345,
+        shape(p,u,v,t,a) {
+          const line=Math.max(0,1-28*Math.min(Math.abs(t-7/16),Math.abs(t-11/16)));
+          return (.94+.1*Math.sin(3*a+7*t+i))*(1-line*(.48-.4*v));
+        }});
   }
-  b.sweep([[s*-.028,y(.21),0,.023],[s*-.067,y(.285),-.018,.022],
-    [s*-.112,y(.381),-.042,.016],[s*-.132,y(.487),-.056,.016],[s*-.132,y(.56),-.072,.004]],
-    gold,{sides:10,steps:4,rough:.31});
+  b.sweep([[s*-.028,y(.21),0,.023],[s*-.067,y(.285),-.018,.024],
+    [s*-.104,y(.361),-.04,.016],[s*-.12,y(.41),-.045,.021],
+    [s*-.123,y(.432),-.049,.014],[s*-.132,y(.483),-.056,.017],
+    [s*-.134,y(.529),-.063,.016],[s*-.133,y(.55),-.069,.011],[s*-.132,y(.56),-.072,.001]],
+    palette([0,worn],[.375,edge],[.5,0x48392d],[.69,gold],[1,edge]),{sides:10,steps:2,rough:.32});
 }
 
 // S22 and C3 share the same tilted casting. Pitch first in the parent
@@ -232,7 +274,7 @@ function mask(b,chin,hinge) {
     [0,-.024,.015,.116,.100],[0,.009,-.011,.129,.134],
     [0,.039,-.011,.134,.139],[0,.107,-.003,.136,.14],[0,.162,.011,.112,.116],
     [0,.193,.017,.068,.065],[0,.203,.016,.004,.004]],gold,{
-    plane:up,rough:.38,sides:96,steps:10,tiles:2,sampleSurface:true,
+    plane:up,rough:.345,sides:96,steps:10,tiles:2,sampleSurface:true,
     shape(p,x,y,t,a){
       const r=aperture(p.x,p.y), front=Math.max(0,y);
       const bowl=1-THREE.MathUtils.smoothstep(r,.59,1.08);
@@ -241,7 +283,7 @@ function mask(b,chin,hinge) {
       const cheek=Math.exp(-sq((Math.abs(p.x)-.097)/.027)-sq((p.y-.048)/.03));
       const dent=Math.sin(17*a+8*t)*Math.cos(18*t+3*a)+.25*Math.cos(31*a-39*t);
       p.z+=front*(.025*bowl-.016*bridge-.012*tip-.007*cheek)+.001*dent;
-      const weather=.81+.12*dent+.21*bridge-.29*Math.exp(-sq((r-1.05)/.22));
+      const weather=.91+.15*dent+.24*bridge-.45*Math.exp(-sq((r-1.09)/.25));
       return weather*(y>0 ? .002+.998*THREE.MathUtils.smoothstep(r,.88,1.06) : 1);
     }});
 
@@ -272,14 +314,21 @@ function mask(b,chin,hinge) {
     [0,.009,-.056,.113,.078]],soot,{plane:up,sides:36,steps:4,rough:.96});
   for(const s of sides){
     const eye=(a,r,lift)=>onMask(s*(.061+.031*r*Math.cos(a)),.092+.032*r*Math.sin(a),lift);
-    b.sweep(arc(48,u=>[...eye(u*Math.PI*2,1.03,.001),.0042+.00065*Math.sin(u*19+s)]),
-      gold,{steps:1,sides:10,rough:.29,axis:[0,0,1]});
-    b.sweep(arc(48,u=>[...eye(u*Math.PI*2,1.19,0),.00125]),
-      worn,{steps:1,sides:6,rough:.43,axis:[0,0,1]});
-    b.sweep(arc(29,u=>[...eye(3.4+2.58*u,1.03,.004),.00024+.0043*Math.sin(u*Math.PI)**.63]),
+    // The lip is rubbed bare along the brow, chipped at the splits and
+    // almost covered in oil at the bottom. The recess itself stays black.
+    const notch=u=>Math.max(0,1-38*Math.min(Math.abs(u-(s<0?.31:.21)),Math.abs(u-.46)));
+    b.sweep(arc(48,u=>{
+      const a=2*Math.PI*u;
+      return [...eye(a,1.04,.0015),.0054+.00063*Math.sin(3*a+s)+.00049*Math.cos(13*a)-.002*notch(u)];
+    }),palette([0,worn],[.19,edge],[.4,gold],[.6,0x49392e],[.81,0x30231a],[1,worn]),
+      {steps:1,sides:10,rough:u=>.31+.16*notch(u),axis:[0,0,1],
+        shape:(p,x,y,u)=>(.79-.6*notch(u))*(1+.28*x)});
+    b.sweep(arc(48,u=>[...eye(u*Math.PI*2,1.22,0),.00155]),
+      0x4e3b2c,{steps:1,sides:6,rough:.43,axis:[0,0,1]});
+    b.sweep(arc(29,u=>[...eye(3.4+2.58*u,1.03,.005),.00024+.0049*Math.sin(u*Math.PI)**.63]),
       pitch,{steps:1,sides:9,rough:.135,axis:[0,0,1]});
     for(const [i,a] of [3.97,4.58,4.92,5.32,5.68].entries()){
-      const [x,y]=eye(a,1.04,0), d=[.002,.0014,.0041,.00093,.0013][i];
+      const [x,y]=eye(a+.045*s,1.04,0), d=[.0023,.00165,.0046,.00093,.0013][i];
       const stop=i===3?.04:i===4?.035:.006+.021*sq(x/.115);
       const stream=arc(17,u=>{
         const X=x+s*(.002*Math.sin(8*u+i)+(.006+i*.0007)*u);
@@ -323,28 +372,48 @@ function mask(b,chin,hinge) {
   const lower=u=>[.085*u,-.117+.047*u*u,-.14+.068*u*u];
   for(const low of [false,true]){
     const target=low?chin:b, sign=low?1:-1, rim=low?lower:upper;
-    target.sweep(arc(36,t=>[...rim(2*t-1),.0058]),worn,{axis:[0,0,1],sides:9,steps:1,rough:.32});
+    target.sweep(arc(54,t=>{
+      const [x,y,z]=rim(2*t-1);
+      return [x,y+.00092*Math.sin(87*t),z,.0058+.0011*Math.cos(t*67)+.00069*Math.sin(t*112)];
+    }),worn,{axis:[0,0,1],sides:9,steps:1,rough:.36,
+      shape:(p,x,y,t)=>.78+.22*Math.sin(t*118+2*x)+.12*Math.sin(207*t)});
     if(low) target.sweep(arc(36,t=>{
       const [x,y,z]=rim(2*t-1);
       return [x,y-.002,z-.005,.003+.0012*Math.sin(t*52)];
     }),pitch,{axis:[0,0,1],sides:8,steps:1,rough:.14});
     const count=low?17:19;
     for(let i=0;i<count;i++){
-      const u=(i+.53+.085*Math.sin(i*4.2))*2/count-1, [x,y,z]=rim(u);
-      const l=(low?.041:.061)*(.96+.16*Math.sin(i*8+.6)+.086*Math.sin(i*3.1));
-      const r=(low?.00372:.00443)+.00054*Math.cos(i*4.5);
-      target.sweep([[x,y-sign*.003,z,r*.68],[x,y,z-.001,r],
-        [x*.995,y+sign*l*.19,z-.002,r*.89],[x*.979,y+sign*l*.67,z-.002,r*.47],
-        [x*.956+.0013*Math.cos(i*2),y+sign*l,z+.001,.00015]],
-        i%3?edge:gold,{steps:2,sides:9,rough:t=>.201+.18*(1-t)**6});
+      const phase=i+sign*2, u=(i+.5+.082*Math.sin(phase*4.2))*2/count-1, [x,y,z]=rim(u);
+      const l=(low?.041:.061)*(.98+.19*Math.sin(phase*8+.6)+.13*Math.sin(phase*2.46));
+      const r=(low?.0037:.00418)+.00057*Math.cos(phase*4.5);
+      const hook=.0031*Math.sin(phase*5.44), rake=.0034*Math.cos(phase*2.58);
+      const stain=.5+.5*Math.sin(phase*3.67);
+      const enamel=palette([0,pitch],[.19,0x35251b],[.4,stain>.65?worn:gold],
+        [.6,stain<.3?edge:0x967c5d],[.8,stain>.78?0x4e3928:gold],[1,edge]);
+      target.sweep([[x,y,z,r*.7],[x,y+sign*.006,z-.002,r*1.13],
+        [x*.997,y+sign*l*.27,z-.0025,r*.91],
+        [x*.989+hook*.21,y+sign*l*.52,z-.003+rake*.3,r*.62],
+        [x*.974+hook*.56,y+sign*l*.79,z-.002+rake*.66,r*.29],
+        [x*.953+hook,y+sign*l,z+.001+rake,.00014]],
+        enamel,{steps:2,sides:8,rough:t=>.227+.22*(1-t)**4+.059*stain,
+          shape:(p,x,y,t,a)=>.83+.17*Math.cos(2*a+phase+4*t)});
+      if(!low && (i===5||i===11||i===16)){
+        // These drops hang from the actual needle tips, not the moving jaw.
+        const X=x*.953+hook,Y=y-l,Z=z+.001+rake, drop=i===5?.052:i===11?.029:.043;
+        b.sweep([[X,Y+.006,Z,.00081],[X,Y-.004,Z,.00062],
+          [X+.001,Y-drop*.75,Z-.001,.00042],[X+.002,Y-drop,Z-.001,.00089]],
+          0x49382b,{sides:6,steps:2,rough:.133});
+        b.oval(X+.002,Y-drop,Z-.001,.00165,.0038,.00165,0x4c3c31,.134,7);
+      }
     }
   }
   for(const u of [-.76,-.49,.025,.57,.84]){
     const start=upper(u),end=lower(u-.034);
     hinge.sweep(arc(14,t=>{
       const [x,y,z]=start.map((v,i)=>v+(end[i]-v)*t);
-      return [x+.0017*Math.sin(6*t+u),y,z-.0042,.00036+.0011*(2*t-1)**6];
-    }),0x332820,{sides:6,steps:1,rough:.128});
+      const r=.00055+.00023*Math.cos(9*u)+.0016*(2*t-1)**6;
+      return [x+.0021*Math.sin(6*t+u),y,z-.0042,r];
+    }),0x503f32,{sides:6,steps:1,rough:.135});
   }
   for(const [u,len] of [[-.85,.028],[-.31,.038],[.01,.067],[.45,.024],[.74,.039]]){
     const [x,y,z]=lower(u),r=.002+.0016*Math.cos(u*14);

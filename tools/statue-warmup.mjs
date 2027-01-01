@@ -16,6 +16,18 @@ const rules = read('config/rules.json'), creatures = buildCreatures(read('data/m
 const scene = new Scene(), camera = new PerspectiveCamera();
 scene.add(creatures.group);
 const { mesh, mat, neck } = creatures.rigs[0];
+// The close-up adds geometry inside the original draw. Separate submeshes
+// would miss the lunge's render order and disappear behind the room fade.
+const castingMeshes = [];
+creatures.rigs[0].root.traverse(o => { if (o.isMesh) castingMeshes.push(o); });
+assert.equal(castingMeshes.length, 1);
+assert.equal(castingMeshes[0], mesh);
+assert(mesh.isSkinnedMesh && mesh.material === mat && !Array.isArray(mat));
+assert.equal(mesh.geometry.groups.length, 0);
+for (const [name, attr] of Object.entries(mesh.geometry.attributes)) {
+  assert.equal(attr.count, mesh.geometry.attributes.position.count, name);
+  assert(attr.array.every(Number.isFinite), name);
+}
 const fade = scene.getObjectByName('Statue catch • room fade');
 const shade = () => fade.material.uniforms.shade.value;
 const queue = () => [mesh.renderOrder, mat.transparent, mat.blending];
