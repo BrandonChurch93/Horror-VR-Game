@@ -10,7 +10,7 @@ import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { BODY_DT, BODY_PER_RULE } from '../src/core/time.js';
 import { makeDirections, makeRouteReminder, makeFirstWarning, makeTabletWarning,
-  dispatch, DISPATCH_BREAK, turnText, coverWait, coverStatus, clearForNotice, pausedWarning } from '../src/game/directions.js';
+  dispatch, DISPATCH_BREAK, turnText, coverWait, coverGoal, coverStatus, coverDeparture, clearForNotice, pausedWarning } from '../src/game/directions.js';
 import { pauseInfo } from '../src/game/pause.js';
 import { atEdgeOf, byHandOf, wordsOf, closedCover, coverPrompt, WORDS } from '../src/game/input.js';
 import { sameNotice, leftOut } from '../src/game/screens.js';
@@ -821,9 +821,30 @@ function underCover(W, edge, spot, exit) {
   way.hide();
   const n = { ...night, P: { ...night.P, entering: 0, exiting: 0, hidden: spot.i }, coverWait: '' };
   const b = body.state;
+  if (spot === sentry) assert(body.put(spot.ex, spot.ez, spot.ex, 2 * spot.ez - spot.z));
   body.step(blank, n);
   const ordinary = b.prompt;
   assert.match(ordinary, /get out$/);
+  if (spot === sentry) {
+    // Head up, looking through the slit when the alarm starts. Read
+    // the first turn at the bar without ever pressing the tablet key.
+    const key = edge ? XR.hands.light === 'right' ? 'X' : 'A' : 'Tab';
+    const alarm = { ...n, t: 525, jobs: [{ code: 'J12', brokeAt: 525, fixedAt: -1 }] };
+    const session = { body, night: alarm, cfg: rules, roomName: j => map.rooms.find(r => r.id === j.room).name };
+    alarm.coverGoal = coverGoal(session);
+    const directions = makeDirections(nav, sim, body);
+    for (const tablet of [false, true, false]) {
+      body.step({ ...blank, tablet }, alarm);
+      const route = directions(b, alarm);
+      assert.equal(route.door, 'D13');
+      assert.equal(dispatch(session, b, route, key), null, 'no tablet reminder over the turn');
+      const plan = coverDeparture(coverStatus(b.prompt), route);
+      if (tablet) assert.equal(plan, null);
+      else assert.deepEqual([plan.heading, plan.turn, plan.exit],
+        ['Tap in Restrooms', 'Left: Great Hall', 'Exit: ' + exit]);
+      assert(!body.human().leave);
+    }
+  }
   const quiet = { body, night: n, cfg: rules, clock: '3:36 AM' };
   const current = { night: 1, route: { here: 'Test room' } };
   const read = () => pauseInfo(quiet, current, null, edge ? source : null, !!edge);
@@ -1221,6 +1242,8 @@ underCover(WORDS.keys, null, lid, 'E');
 underCover(WORDS.keys, null, shrine, 'E');
 underCover(WORDS.keys, null, sheets, 'E');
 underCover(WORDS.keys, null, booth, 'E');
+underCover(WORDS.keys, null, sentry, 'E');
+underCover(WORDS['keys, drag'], null, sentry, 'E');
 underCover(WORDS['keys, drag'], null, van, 'E');
 underCover(WORDS.keys, null, trolley, 'E');
 turnAtExit(WORDS.keys, null);

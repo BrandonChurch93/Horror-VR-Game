@@ -600,14 +600,19 @@ export function coverStatus(prompt) {
 
 // The route starts at the spot's walkable exit and follows the current
 // gaze. Only attach it to the matching repair, never a warning or clock.
+function routedFault(status, route) {
+  if (!status?.exit || !status.heading.startsWith(REPAIR) || !route?.turn || !route.next) return null;
+  const fault = FAULT[route.code];
+  return fault && status.compact.startsWith(fault + ' in ') ? fault : null;
+}
+
 // Keep the original compact label for sills that only fit one line.
 export function coverDeparture(status, route) {
-  if (!status?.exit || !status.heading.startsWith(REPAIR) || !route?.turn || !route.next) return null;
+  const fault = routedFault(status, route);
+  if (!fault) return null;
   // A missed grip or an unfinished push needs its own feedback. On
   // green keep the turn in place while the exit changes to “Getting out”.
   if (status.exit !== GETTING_OUT && !status.exit.startsWith('Exit: ')) return null;
-  const fault = FAULT[route.code];
-  if (!fault || !status.compact.startsWith(fault + ' in ')) return null;
   const heading = status.compact === fault + ' in ' + route.next ? fault : status.compact;
   return { ...status, heading, turn: route.turn + ': ' + route.next };
 }
@@ -1428,7 +1433,12 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
       : 'Route: ' + room + ' · ' + routeTurn(directions, room);
     return { text: 'New: ' + alert + DISPATCH_BREAK + hint, route: !hidden };
   }
-  if (hidden) return { text: alert + DISPATCH_BREAK + key + ': tablet' };
+  if (hidden) {
+    // The bar already names this fault. Leave room for the turn from
+    // the first ring, or the live grip feedback while pushing out.
+    if (routedFault(coverStatus(b.prompt), directions)) return null;
+    return { text: alert + DISPATCH_BREAK + key + ': tablet' };
+  }
   const hint = code !== directions.code ? key + ' for alarms' : routeTurn(directions, alarmRoom);
   return { text: alert + DISPATCH_BREAK + hint, route: code === directions.code };
 }

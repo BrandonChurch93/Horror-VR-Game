@@ -487,6 +487,18 @@ for (const key of ['X', 'A', 'Tab']) {
   const alarm = () => dispatch(session, covered, route(), key)?.text;
   assert.equal(alarm(), 'Burst pipe in Storage   ·   ' + key + ': tablet');
   assert(!dispatch(session, covered, route(), key).route);
+  const prefix = coverGoal(session) + DISPATCH_BREAK;
+  const idle = key === 'Tab' ? 'Exit: E' : 'Exit: ' + (key === 'X' ? 'left' : 'right') + ' grip + push';
+  for (const line of [idle, 'Getting out', 'Left grip held: push 5 cm', 'Release left grip. Retry.']) {
+    const guard = { ...covered, prompt: prefix + line };
+    assert.equal(dispatch(session, guard, route(), key), null);
+    const plan = coverDeparture(coverStatus(guard.prompt), route());
+    if (line === idle || line === 'Getting out') assert.equal(plan.exit, line);
+    else assert.equal(plan, null, 'never replace a grip correction with a turn');
+  }
+  const ready = { ...covered, prompt: prefix + idle };
+  assert.equal(dispatch(session, ready, { ...route(), turn: '' }, key).text, alarm());
+  assert.equal(dispatch({ ...session, coverWait: 'Danger · Stay hidden' }, ready, route(), key), null);
   covered.tablet = true;
   assert.equal(alarm(), undefined);
   covered.tablet = false;
@@ -518,7 +530,8 @@ assert.equal(outageGuide(route(), jobs[10], 'Security office', 'X'), null);
 assert.match(notice(), /^New: Cameras in Security office.*Route: Storage · Behind you: Armour hall$/);
 assert.equal(message().route, true);
 for (const key of ['X', 'A', 'Tab']) {
-  const hidden = dispatch(session, covered, route(), key);
+  const guard = { ...covered, prompt: coverGoal(session) + DISPATCH_BREAK + 'Exit: E' };
+  const hidden = dispatch(session, guard, route(), key);
   assert.equal(hidden.text, 'New: Cameras in Security office   ·   ' + key + ': route to Storage');
   assert(!hidden.route);
   assert(!dispatch(session, { ...covered, tablet: true }, route(), key));
