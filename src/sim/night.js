@@ -1,5 +1,6 @@
 import { onHallRunner } from '../core/hall-runner.js';
 import { ropeContact } from '../core/display-contact.js';
+import { ARMOUR_STOP } from '../core/armour-patrol.js';
 
 /* Horror VR Game: the night rules. The Round 15 simulator with a physical player for the browser and Node.
    `npm run balance -- --original` plays the same nights through the frozen Round 15 file and through this one and compares every result.
@@ -183,6 +184,7 @@ function createSim(W) {
     const origin = new WeakMap();
     function soundFrom(code, sound) { origin.set(sound, code); ev.push(sound); }
     let exitPhase = false, done = false, quietT = 0;
+    let sweepArmour = false;
 
     function hopOf(ag) {
       if (ag.hop !== undefined) return ag.hop;                // a real body: the link it stands on, found from its own place (humanStep)
@@ -233,9 +235,27 @@ function createSim(W) {
       const ns = (c.i === 0 && poseNodes[r] && rc() < 0.7) ? poseNodes[r] : roomNodes[r];
       return ns[rc() * ns.length | 0];
     }
+    function finishStop(c) {
+      c.station = -1;
+      // Once the motion sensor is the last repair, extend one completed
+      // Armour stop in the last hour. Never divert a hunt or a cancelled
+      // patrol. The west aisle is a landmark, not the guard's location.
+      if (c !== S || !sweepArmour || ROOM[c.node] !== R.armour ||
+          st.t < cfg.night * 5 / 6 || st.t >= cfg.night || st.t < c.relief) return;
+      const aisle = nodeAt(ARMOUR_STOP.x, ARMOUR_STOP.z);
+      if (aisle < 0 || ROOM[aisle] !== R.armour || aisle === c.node || C.some(o => o !== c && o.awake &&
+          (HUNT[o.mode] || ROOM[o.station] === R.armour || dist(aisle, o.node) <= cfg.music))) return;
+      sweepArmour = false;
+      c.pressed = true; // reserve this pass, then rejoin the ring
+      c.station = aisle;
+      c.lingerUntil = -1;
+    }
     function patrolStep(c, speed, linger) {
       if (c.station < 0) { c.station = pickStation(c); c.lingerUntil = -1; }
-      if (c.node === c.station || advance(c, c.station, speed, dt)) { if (c.lingerUntil < 0) c.lingerUntil = st.t + linger[0] + rc() * (linger[1] - linger[0]); else if (st.t >= c.lingerUntil) c.station = -1; }
+      if (c.node === c.station || advance(c, c.station, speed, dt)) {
+        if (c.lingerUntil < 0) c.lingerUntil = st.t + linger[0] + rc() * (linger[1] - linger[0]);
+        else if (st.t >= c.lingerUntil) finishStop(c);
+      }
     }
 
     /* ---- The Statue: sees you; moves only while no light is on it ---- */
@@ -417,7 +437,11 @@ function createSim(W) {
       const j = jobs[P.fixing];
       if (j.loud) soundFrom(j.code, { node: P.node, r: cfg.noise.fixLoud, loud: true, steady: true, byPlayer: true, hide: -1, what: 'loud job', self: true });
       j.prog += dt;
-      if (j.prog >= j.secs) { j.fixedAt = st.t; M.jobsFixed++; M.fixDelay.push(st.t - j.brokeAt); P.fixing = -1; P.wantFix = -1; refreshFaults(); log('fixed', { job: j.code }); }
+      if (j.prog >= j.secs) {
+        j.fixedAt = st.t; M.jobsFixed++; M.fixDelay.push(st.t - j.brokeAt);
+        if (P.own && j.code === 'J6' && M.jobsFixed === jobTimes.length) sweepArmour = true;
+        P.fixing = -1; P.wantFix = -1; refreshFaults(); log('fixed', { job: j.code });
+      }
     }
     function knock(m, x) {
       const node = x === undefined ? m.node : nodeNear(x, m.y, m.node);
