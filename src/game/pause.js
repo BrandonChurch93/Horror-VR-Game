@@ -23,7 +23,7 @@ export function pauseInfo(session, view, warning, hands, inHeadset = false) {
         action = (b.focus?.o === job && b.focus.approach) || repair.vr;
         desktop = repair.desktop;
       } else if (route?.code === job.code && route.turn && route.next) {
-        action = desktop = turnText(route.turn) + ': ' + route.next;
+        action = desktop = route.bend?.cue ?? turnText(route.turn) + ': ' + route.next;
       }
     }
   } else if (b.coverRequest && route?.cover && route.cover.code === cue) {

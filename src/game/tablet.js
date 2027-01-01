@@ -11,8 +11,8 @@ export function outageGuide(route, job, room, key, work = job, stageEnd) {
   const repair = repairGuide(job, work, stageEnd);
   return {
     angle: arrowAngle(route.bearing),
-    caption: route.door ? 'Next door  ·  ' + turn : turn,
-    next: route.next, goal: (FAULT[job.code] ?? job.what) + ' in ' + room,
+    caption: route.bend?.first ?? (route.door ? 'Next door  ·  ' + turn : turn),
+    next: route.bend?.after ?? route.next, goal: (FAULT[job.code] ?? job.what) + ' in ' + room,
     action: key === 'Tab' ? repair.desktop : repair.tablet,
     lower: key + ': Close',
   };
@@ -203,8 +203,9 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const camera = 'CAM ' + (cam + 1), name = map.cams[cam].name;
     const room = route.here || 'Security office', progress = fixed + ' of ' + total + ' fixed';
     const lines = [clock + '  ' + camera + '  ' + name, ...list];
+    const turn = route.bend?.first ?? route.turn, next = route.bend?.after ?? route.next;
     const directions = [warning ?? 'You: ' + room, ...(hold ? [progress] : route.next
-      ? [route.turn.toUpperCase(), route.next, progress]
+      ? [turn.toUpperCase(), next, progress]
       : [progress, fixed === total ? DAWN_GOAL : 'Fix all by 6 AM'])];
     // The large compass already shows the bearing when cameras are out.
     const heading = !guide && Number.isFinite(route.bearing) ? arrowAngle(route.bearing) : null;
@@ -246,7 +247,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
       if (guide) text(guide.action, 18, 248, 49, pale, 988);
       else if (heading !== null) {
         pointer(53, 247, 33);
-        text(turnText(route.turn) + '  ·  ' + route.next, 104, 248, 55, pale, 902);
+        text(turnText(turn) + '  ·  ' + next, 104, 248, 55, pale, 902);
       } else text('Fix all by 6 AM', 18, 248, 50, pale, 988);
     } else {
       // With several alarms the amber one owns the bearing. Keep all
@@ -259,8 +260,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
         controls.forEach((control, i) => text(control, 661, 181 + i * 65, 46, mint, 345));
       } else if (heading !== null) {
         pointer(688, 181, 32);
-        text(route.turn, 734, 181, 46, pale, 272);
-        text(route.next, 661, 246, 51, amber, 345);
+        text(turn, 734, 181, 46, pale, 272);
+        text(next, 661, 246, 51, amber, 345);
       }
     }
     function pointer(x, y, radius) {

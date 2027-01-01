@@ -36,11 +36,11 @@ const antiquities = h => h === lid || h === shrine;
 const rail = body.hides.find(h => h.code === 'H21');
 const boiler = body.hides.find(h => h.code === 'H7');
 const scaffold = body.hides.find(h => h.code === 'H13');
-const slides = [sheets, boiler, scaffold, tree, rail];
+const booth = body.hides.find(h => h.code === 'H5');
+const slides = [sheets, boiler, scaffold, tree, rail, booth];
 const van = body.hides.find(h => h.code === 'H2');
 const trolley = body.hides.find(h => h.code === 'H9');
 const stall = body.hides.find(h => h.code === 'H23');
-const booth = body.hides.find(h => h.code === 'H5');
 const locker = body.hides.find(h => h.code === 'H6');
 const officeLocker = body.hides.find(h => h.code === 'H22');
 const freight = body.hides.filter(h => ['H1', 'H8', 'H10', 'H14'].includes(h.code));
@@ -81,6 +81,12 @@ function steer(walk, degrees) {
 // visible action, not the route object, even on that last approach.
 function readTurn(text, room, targets) {
   const lines = text.split(DISPATCH_BREAK), line = lines.at(-1);
+  // Follow the first instruction until the rack is behind us. The
+  // preview of the left bend isn't a second stick input at the door.
+  if (targets.includes('Service corridor')) {
+    if (line === 'Past rack, then left') return 'Straight ahead';
+    if (line === 'Forward right past rack, then left') return 'Forward right';
+  }
   if (line.includes(': ')) {
     const [turn, next] = line.split(': ');
     assert(targets.includes(next), text);
@@ -254,10 +260,10 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
     assert.equal(guide.cover, null);
     assert.equal(guide.keyAction, undefined);
     if (b.focus?.o !== job) {
-      const turn = turnText(d.turn) + ': ' + d.next;
+      const turn = d.bend?.cue ?? turnText(d.turn) + ': ' + d.next;
       assert.equal(guide.handAction, turn);
       assert.equal(pause(d, false).keyAction, turn);
-      if (fromPanel || !pad) {
+      if (fromPanel || !pad || d.bend) {
         const shown = dispatch(session, b, d, key, reminder);
         assert(shown?.route, `Missing turn in ${d.here}: ${b.prompt || 'blank'} at ${b.x.toFixed(2)}, ${b.z.toFixed(2)} (${degrees}°)`);
         move(readTurn(shown.text, session.roomName(job), pad ? ['Service corridor', 'Armour hall', 'Reset keypad']
@@ -762,10 +768,9 @@ function pauseUnderCover(spot, hands, full = false, headset = false, tablet = fa
   return pauseInfo(session, view, pausedWarning(view, null, null, b), hands, headset);
 }
 function underCover(W, edge, spot, exit) {
-  const waitLabel = exit.endsWith(' + push') ? 'Exit bar: ' + W.grab.toLowerCase() : 'Exit: ' + exit;
   function duringSearch(heading, tablet = false) {
-    if (spot === van || spot === trolley) return tablet ? '' : heading;
-    return (tablet ? '' : heading + DISPATCH_BREAK) + waitLabel;
+    if (!exit.endsWith(' + push')) return tablet ? '' : heading;
+    return (tablet ? '' : heading + DISPATCH_BREAK) + 'Exit bar: ' + W.grab.toLowerCase();
   }
   body.start();
   body.words(W, null, edge);
@@ -1071,7 +1076,7 @@ function pullIn(W, spot, full) {
 }
 // The outside hand can stay closed while the inside rail replaces it.
 // Only the next squeeze is an attempt to leave.
-function holdThroughEntry(W, full, spot) {
+function holdThroughEntry(W, hand, full, spot) {
   way.hide();
   const b = { phase: 'free', hidden: -1, holding: full ? 0 : -1,
     focus: { kind: 'hide', o: spot, open: true } };
@@ -1094,13 +1099,12 @@ function holdThroughEntry(W, full, spot) {
   assert.equal(press(tip(exit), true), false);
   assert.equal(way.state().cur.d, 0);
   press(exit.rest, false);
-  if (squeeze) {
-    assert.equal(prompt(), wait);
-    assert.equal(prompt(true), '');
-    const control = 'Exit: squeeze ' + (full ? W.use : W.grab).toLowerCase();
-    for (const heading of [caseAlarm, coverWait([], true)])
-      assert.equal(coverPrompt(W, edge, spot, true, full, heading), heading + DISPATCH_BREAK + control);
-  } else assert(prompt().includes('Exit: '));
+  assert.equal(prompt(), wait);
+  assert.equal(prompt(true), '');
+  const key = (full ? W.use : W.grab).toLowerCase();
+  const control = squeeze ? 'Exit: squeeze ' + key : 'Exit: ' + key + ' + slide ' + hand;
+  for (const heading of [caseAlarm, coverWait([], true)])
+    assert.equal(coverPrompt(W, edge, spot, true, full, heading), heading + DISPATCH_BREAK + control);
   const far = exit.rest.map((v, i) => i === 1 ? v + .5 : v);
   assert.equal(press(far, true, true), false);
   assert.equal(press(exit.rest, true), false);
@@ -1128,9 +1132,14 @@ function fittedSlide(h, W, hand, inside, full) {
   const alarm = h === sheets ? 'Repair: Cameras in Security office' : 'Repair: Motion sensor in Armour hall';
   move(0, false);
   const idle = label();
+  if (inside) {
+    assert.equal(label(wait), wait);
+    assert.equal(label(wait, true), '');
+  }
   move(.5, true, true);
   move(0, true);
   assert(label().startsWith('Release ' + key.toLowerCase()));
+  if (inside) assert.equal(label(wait), wait + DISPATCH_BREAK + 'Missed · Release ' + key.toLowerCase());
   move(0, false);
   assert.equal(move(0, true, true), false);
   assert.equal(label(), held + (inside ? '15' : '20') + ' cm');
@@ -1149,6 +1158,10 @@ function fittedSlide(h, W, hand, inside, full) {
   }
   move(need / 2, false);
   assert.equal(label(), idle);
+  if (inside) {
+    assert.equal(label(wait), wait);
+    assert.equal(label(alarm), alarm + DISPATCH_BREAK + 'Exit: ' + key.toLowerCase() + ' + slide ' + hand);
+  }
   move(need / 2, true, true);
   move(need - .001, true);
   assert.equal(label(), held + '1 cm');
@@ -1200,7 +1213,7 @@ for (const light of ['left', 'right']) {
     followStall(W, light === 'right' ? 'X' : 'A', crouch, degrees);
   }
   turnAtExit(W, edge);
-  for (const spot of [tree, van, trolley]) for (const full of [false, true]) holdThroughEntry(W, full, spot);
+  for (const spot of [tree, booth, van, trolley]) for (const full of [false, true]) holdThroughEntry(W, hand, full, spot);
   for (const h of [confessional, wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) for (const inside of [false, true]) queuedGrip(W, h, inside);
   // A patrol takes priority until the stroke is complete.
   for (const h of [sentry, wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) queuedGrip(W, h, true, wait);
@@ -1220,13 +1233,13 @@ for (const light of ['left', 'right']) {
       pushOut(W, spot, full);
     }
   }
-  for (const h of [...slides, booth, tent, curtain]) for (const inside of [false, true]) for (const full of [false, true])
+  for (const h of [...slides, tent, curtain]) for (const inside of [false, true]) for (const full of [false, true])
     fittedSlide(h, W, hand, inside, full);
   underCover(W, edge, sheets, hand + ' grip + slide ' + hand);
   underCover(W, edge, tent, hand + ' grip + slide ' + hand);
   underCover(W, edge, curtain, hand + ' grip + slide ' + hand);
-  assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait + DISPATCH_BREAK + 'Exit: ' + hand + ' trigger + slide ' + hand);
-  assert.equal(coverPrompt(W, edge, tree, true, true, wait, true), 'Exit: ' + hand + ' trigger + slide ' + hand);
+  assert.equal(coverPrompt(W, edge, tree, true, true, wait), wait);
+  assert.equal(coverPrompt(W, edge, tree, true, true, wait, true), '');
   assert.equal(coverPrompt(W, edge, rail, false, false), W.grab + ': slide right to hide (Cloakroom rail)');
   assert.equal(coverPrompt(W, edge, rail, true, false), W.grab + ': slide ' + hand + ' to get out');
   assert.equal(coverPrompt(W, edge, tree, true, false), W.grab + ': slide ' + hand + ' to get out');

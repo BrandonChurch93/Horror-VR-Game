@@ -325,9 +325,10 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
   const action = byHand && edge.hint?.(h, inside);
   if (action === 'approach') return '';
   const wait = inside && waitingInCover(heading);
-  // Under the van and trolley, one squeeze (or E) commits the exit.
-  // Don't invite it during a search. The input and the rail stay live.
-  if (wait && (action === 'take' || (!action && h?.kind === 'under')))
+  // A search isn't an invitation to press E, squeeze or start sliding.
+  // Only suppress the idle hint. An actual stroke still needs its
+  // cancellation distance, and an entry grip or a miss needs release.
+  if (wait && (!action || action === 'take' || action === 'left' || action === 'right'))
     return tablet ? '' : heading;
   const exit = prefix + 'Exit: ';
   if (!action) {

@@ -78,6 +78,8 @@ export function makeDirections(nav, sim, body) {
   const room = (node) => nav.rooms[nav.room[node]];
   const jobByCode = new Map(body.jobs.map((job) => [job.code, job]));
   const workTable = body.furniture.find(f => f.id === 'work_table');
+  const firstRack = body.furniture.find(f => f.id === 'rack_s4');
+  const storageEntry = nav.doors.find(d => d.code === 'D7');
   // The Lobby plate is on the east face of the Security wall. Walk to
   // arm's length in front of it, not into the wall or the office door.
   const plate = body.switches.find(s => s.room === 'lobby');
@@ -433,6 +435,19 @@ export function makeDirections(nav, sim, body) {
       return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
     }
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];
+    // Coming from Workshop, the lit SERVICE arrow describes the second
+    // bend. First clear the end of the nearest rack. Keep the compass on
+    // the walking line and preserve the diagonal stick cue in snap mode.
+    if (b.phase === 'free' && here.id === 'storage' && exit?.door.code === 'D2' &&
+        firstRack && storageEntry && x >= firstRack.x0 && z < firstRack.y0 &&
+        z >= storageEntry.y - storageEntry.w / 2 && aim[2] && dx < 0 && sin > .5) {
+      if (turn === 'Forward right') {
+        at.bend = { first: turn, after: 'Left after rack', cue: 'Forward right past rack, then left' };
+      } else if (turn === 'Ahead' || turn === 'Bear right') {
+        const first = turn === 'Ahead' ? 'Past rack' : 'Right of rack';
+        at.bend = { first, after: 'Then left to Service', cue: first + ', then left' };
+      }
+    }
     if (turn === 'Ahead' && exit?.door.kind === 'door' && b.phase === 'free') {
       const side = doorSide(exit.door, x, z, sin, cos);
       if (side) at.doorSide = side;
@@ -553,7 +568,7 @@ export function exitHeading(heading) {
   return heading.startsWith(WAIT_WITH_CLOCK) ? heading.slice(WAIT_WITH_CLOCK.length) : heading;
 }
 
-// A patrol at a one-squeeze exit leaves only the warning and, near
+// A patrol at an idle exit can leave only the warning and, near
 // dawn, the clock. Pause and the desktop colour still need its status.
 export function coverStatus(prompt) {
   if (!prompt || (!prompt.includes(DISPATCH_BREAK) && !waitingInCover(prompt))) return null;
@@ -1281,7 +1296,8 @@ export function makeRouteReminder() {
 
 // If the heading already names the very next room, give one action.
 // Otherwise name the intermediate door or the control inside the room.
-function routeTurn({ turn, next, doorSide }, namedRoom) {
+function routeTurn({ turn, next, doorSide, bend }, namedRoom) {
+  if (bend) return bend.cue;
   if (!namedRoom || next !== namedRoom) return turn + ': ' + next;
   return doorSide ? 'Door ahead on the ' + doorSide : turnText(turn);
 }

@@ -2072,6 +2072,35 @@ for (const [x, z] of [[39.855, .9], [40.2, 1], [39.51, 1.1], [39, 2], [37.13, 8.
   assert.deepEqual([d.room, d.next, d.door], ['workshop', 'Service corridor', 'D3']);
 }
 assert.equal(directions({ x: 31.3, z: 7.4, yaw: 0 }, night, 30).next, 'Storage');
+// From the spray booth through D7, the rack hides the first left turn
+// to Service. Follow the actual aisle, not the sign beyond the shelf.
+{
+  const b = { phase: 'free', x: 29.70509, z: 5.30109, yaw: 125 * Math.PI / 180 };
+  for (const snap of [0, 30, 45]) {
+    const d = directions(b, night, snap);
+    assert.deepEqual([d.room, d.door, d.next, d.turn],
+      ['storage', 'D2', 'Service corridor', snap ? 'Forward right' : 'Bear right']);
+    assert(Math.abs(d.bearing - .4662274) < .0001);
+    const hint = snap ? 'Forward right past rack, then left' : 'Right of rack, then left';
+    const card = outageGuide(d, jobs[5], 'Armour hall', 'X');
+    assert.deepEqual([card.caption, card.next, card.angle], snap
+      ? ['Forward right', 'Left after rack', arrowAngle(d.bearing)]
+      : ['Right of rack', 'Then left to Service', arrowAngle(d.bearing)]);
+    for (const key of ['Tab', 'X', 'A']) {
+      assert.equal(dispatch(session, b, d, key, true).text.split(DISPATCH_BREAK).at(-1), hint);
+    }
+    const straight = directions({ ...b, yaw: Math.PI / 2 }, night, snap);
+    assert.equal(straight.bend.cue, 'Past rack, then left');
+    assert(!directions({ ...b, x: 27.6 }, night, snap).bend);
+    assert(!directions({ ...b, yaw: -Math.PI / 2 }, night, snap).bend);
+    assert(!directions(b, { jobs: [{ code: 'J4', fixedAt: -1 }] }, snap).bend);
+    if (snap) {
+      const turn = directions({ ...b, yaw: 3 * Math.PI / 4 }, night, snap);
+      assert.equal(turn.turn, 'Turn right');
+      assert(!turn.bend);
+    }
+  }
+}
 // From the wardrobe, approach through the Loading dock. On this side
 // of Armour hall, D10 is to the left rather than to the right.
 for (const [x,z,yaw,room,door,turn] of [

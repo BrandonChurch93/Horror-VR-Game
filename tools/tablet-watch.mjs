@@ -146,6 +146,39 @@ for (const key of ['X', 'A', 'Tab']) {
     assert.deepEqual(urgent.controls, controls);
   }
 }
+// The SERVICE arrow beyond the rack marks the second turn. Check both
+// parts on the actual textures, not just the exported route description.
+{
+  const rack = { here: 'Storage', room: 'storage', code: 'J6', next: 'Service corridor',
+    door: 'D2', turn: 'Bear right', bearing: .4662274 };
+  for (const key of ['Tab', 'A', 'X']) {
+    const snap = key === 'A';
+    const first = snap ? 'Forward right' : 'Right of rack';
+    const after = snap ? 'Left after rack' : 'Then left to Service';
+    const approach = { ...rack, turn: snap ? first : rack.turn, bend: { first, after } };
+    night.jobs = [{ code: 'J6', fixedAt: -1 }];
+    const one = check(key, 8, approach);
+    assert.deepEqual(one.directions.slice(1, 3), [first.toUpperCase(), after]);
+    assert.equal(strip.lines.at(-1), first + '  ·  ' + after);
+    const compass = strip.angles.at(-1);
+    assert(compass > 0);
+    night.jobs.push({ code: 'J12', fixedAt: -1 });
+    check(key, 8, approach);
+    assert.deepEqual(strip.lines.slice(-2), [first, after]);
+    assert.deepEqual(strip.angles, [compass]);
+    night.jobs.push({ code: 'J11', fixedAt: -1 });
+    night.F.nocam = true;
+    const dark = check(key, 8, approach);
+    assert.equal(dark.guide.angle, compass);
+    assert(outage.lines.includes(first.toUpperCase()) && outage.lines.includes(after));
+    assert(!strip.angles.length && outage.angles.at(-1) === compass);
+    night.F.nocam = false;
+    night.jobs.pop();
+    check(key, 8, { ...rack, turn: 'Left', bearing: -Math.PI / 2 });
+    assert.deepEqual(strip.lines.slice(-2), ['Left', rack.next]);
+    assert(strip.angles.at(-1) < 0);
+  }
+}
 // A later outage must not steal the bearing from the first alarm.
 night.jobs = ['J6', 'J12', 'J11'].map(code => ({ code, fixedAt: -1 }));
 night.F.nocam = true;
