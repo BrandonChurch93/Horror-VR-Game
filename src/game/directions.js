@@ -79,6 +79,8 @@ export function makeDirections(nav, sim, body) {
   const jobByCode = new Map(body.jobs.map((job) => [job.code, job]));
   const workTable = body.furniture.find(f => f.id === 'work_table');
   const firstRack = body.furniture.find(f => f.id === 'rack_s4');
+  const turnRack = body.furniture.find(f => f.id === 'rack_s3');
+  const backRack = body.furniture.find(f => f.id === 'rack_s2');
   const storageEntry = nav.doors.find(d => d.code === 'D7');
   // The Lobby plate is on the east face of the Security wall. Walk to
   // arm's length in front of it, not into the wall or the office door.
@@ -305,6 +307,29 @@ export function makeDirections(nav, sim, body) {
     return right < 0 ? 'left' : 'right';
   }
 
+  // The SERVICE arrow faces Workshop. It points down the striped gap
+  // between s3 and s2, not the first gap after s4. Preview the next
+  // corner only when lined up; keep steering corrections and the compass.
+  function storageBend(x, z, sin, cos, dx, dz, turn, side) {
+    if (!firstRack || !turnRack || !backRack || !storageEntry) return;
+    if (z > backRack.y1 && side === 'left')
+      return { first: 'Service door', after: 'Ahead on left', cue: 'Service door ahead on the left' };
+    if (!aim[2] || z < storageEntry.y - storageEntry.w / 2) return;
+    if (z < firstRack.y0 && dx < 0 && sin > .5 && x >= firstRack.x0) {
+      if (turn === 'Forward right')
+        return { first: turn, after: 'Left after rack', cue: 'Forward right past rack, then left' };
+      if (turn === 'Ahead' || turn === 'Bear right') {
+        const first = turn === 'Ahead' ? 'Past rack' : 'Right of rack';
+        return { first, after: 'Then left to Service', cue: first + ', then left' };
+      }
+    }
+    if (x <= backRack.x1 || x >= firstRack.x0) return;
+    if (z < turnRack.y0 && dx < 0 && sin > Math.SQRT1_2 && (turn === 'Ahead' || turn === 'Bear left'))
+      return { first: 'Follow stripe', after: 'Left to Service', cue: 'Follow the stripe left' };
+    if (x < turnRack.x0 && z <= backRack.y1 && dz > 0 && cos < -Math.SQRT1_2 && turn === 'Ahead')
+      return { first: 'Between racks', after: 'Then right', cue: 'Between racks, then right' };
+  }
+
   const switchReady = (b, night, room) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
     !night.F.dark && !night.roomLit[sim.R[room]] && night.t >= night.coolUntil[sim.R[room]];
   // The short way to the arch puts the stone pier between the guard
@@ -435,22 +460,13 @@ export function makeDirections(nav, sim, body) {
       return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
     }
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];
-    // Coming from Workshop, the lit SERVICE arrow describes the second
-    // bend. First clear the end of the nearest rack. Keep the compass on
-    // the walking line and preserve the diagonal stick cue in snap mode.
-    if (b.phase === 'free' && here.id === 'storage' && exit?.door.code === 'D2' &&
-        firstRack && storageEntry && x >= firstRack.x0 && z < firstRack.y0 &&
-        z >= storageEntry.y - storageEntry.w / 2 && aim[2] && dx < 0 && sin > .5) {
-      if (turn === 'Forward right') {
-        at.bend = { first: turn, after: 'Left after rack', cue: 'Forward right past rack, then left' };
-      } else if (turn === 'Ahead' || turn === 'Bear right') {
-        const first = turn === 'Ahead' ? 'Past rack' : 'Right of rack';
-        at.bend = { first, after: 'Then left to Service', cue: first + ', then left' };
-      }
-    }
     if (turn === 'Ahead' && exit?.door.kind === 'door' && b.phase === 'free') {
       const side = doorSide(exit.door, x, z, sin, cos);
       if (side) at.doorSide = side;
+    }
+    if (b.phase === 'free' && here.id === 'storage' && exit?.door.code === 'D2') {
+      const bend = storageBend(x, z, sin, cos, dx, dz, turn, at.doorSide);
+      if (bend) at.bend = bend;
     }
     // Measure progress through the door we actually named. On the way
     // west to Armour, passing the Great Hall shortcut can otherwise

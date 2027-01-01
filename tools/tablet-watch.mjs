@@ -174,6 +174,18 @@ for (const key of ['X', 'A', 'Tab']) {
     assert(!strip.angles.length && outage.angles.at(-1) === compass);
     night.F.nocam = false;
     night.jobs.pop();
+    // Keep Camera 8 up while the direction changes. Two successive
+    // forward bearings can land on the same tick with a different cue.
+    for (const [first, after, bearing] of [
+      ['Follow stripe', 'Left to Service', -.07227],
+      ['Between racks', 'Then right', .00708],
+      ['Service door', 'Ahead on left', -.00796],
+    ]) {
+      const view = check(key, 8, { ...rack, turn: 'Ahead', bearing, bend: { first, after } });
+      assert.deepEqual(view.directions.slice(1, 3), [first.toUpperCase(), after]);
+      assert.deepEqual(strip.lines.slice(-2), [first, after]);
+      assert.equal(Math.abs(strip.angles[0]), Math.abs(bearing) < .04 ? 0 : Math.PI / 36);
+    }
     check(key, 8, { ...rack, turn: 'Left', bearing: -Math.PI / 2 });
     assert.deepEqual(strip.lines.slice(-2), ['Left', rack.next]);
     assert(strip.angles.at(-1) < 0);

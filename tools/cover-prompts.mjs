@@ -81,10 +81,11 @@ function steer(walk, degrees) {
 // visible action, not the route object, even on that last approach.
 function readTurn(text, room, targets) {
   const lines = text.split(DISPATCH_BREAK), line = lines.at(-1);
-  // Follow the first instruction until the rack is behind us. The
-  // preview of the left bend isn't a second stick input at the door.
+  // Walk along the stripe to the bend; wait for an actual turn
+  // command before snapping. A preview isn't a second stick input.
   if (targets.includes('Service corridor')) {
-    if (line === 'Past rack, then left') return 'Straight ahead';
+    if (['Past rack, then left', 'Follow the stripe left', 'Between racks, then right',
+      'Service door ahead on the left'].includes(line)) return 'Straight ahead';
     if (line === 'Forward right past rack, then left') return 'Forward right';
   }
   if (line.includes(': ')) {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
 import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, noticeInView, dispatch, arrowAngle, pausedWarning, coverGoal, coverHeading, coverWait, coverStatus, coverDeparture, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
+import { pauseInfo } from '../src/game/pause.js';
 import { makeBody } from '../src/game/body.js';
 import { blankIntent, WORDS } from '../src/game/input.js';
 import { clockText } from '../src/game/session.js';
@@ -2099,6 +2100,37 @@ assert.equal(directions({ x: 31.3, z: 7.4, yaw: 0 }, night, 30).next, 'Storage')
       assert.equal(turn.turn, 'Turn right');
       assert(!turn.bend);
     }
+    // Positions on the walk from the booth to Service. The stripe
+    // turns at the second opening, not the first one past the rack.
+    const way = makeDirections(nav, sim, floor);
+    for (const [x, z, yaw, cue] of [
+      [28.47408, 5.51815, 100, 'Past rack, then left'],
+      [26.98833, 5.71376, 95, 'Follow the stripe left'],
+      [25.50258, 5.90936, 95, 'Follow the stripe left'],
+      [24.5128, 7.2334, 155, 'Between racks, then right'],
+      [23.26487, 9.13353, 100, 'Service door ahead on the left'],
+    ]) {
+      const guard = { ...b, x, z, yaw: yaw * Math.PI / 180 };
+      const route = way(guard, night, snap);
+      assert.deepEqual([route.door, route.next, route.bend?.cue], ['D2', 'Service corridor', cue]);
+      const guide = outageGuide(route, jobs[5], 'Armour hall', 'A');
+      assert.deepEqual([guide.caption, guide.next, guide.angle],
+        [route.bend.first, route.bend.after, arrowAngle(route.bearing)]);
+      const current = { ...session, body: { ...body, state: guard }, night: { ...night, F: {}, P: { fixing: -1 } } };
+      const paused = pauseInfo(current, { night: 1, route }, null, { words: WORDS.keys });
+      assert.deepEqual([paused.keyAction, paused.handAction], [cue, cue]);
+      for (const key of ['Tab', 'A', 'X'])
+        assert.equal(dispatch(session, guard, route, key, true).text.split(DISPATCH_BREAK).at(-1), cue);
+      assert(!way({ ...guard, yaw: guard.yaw + Math.PI }, night, snap).bend);
+      assert(!directions(guard, { jobs: [{ code: 'J4', fixedAt: -1 }] }, snap).bend);
+    }
+    // A correction around the last shelf takes precedence over the preview.
+    const corner = way({ ...b, x: 23.65, z: 8.67, yaw: 155 * Math.PI / 180 }, night, snap);
+    assert.equal(corner.turn, snap ? 'Turn left' : 'Left');
+    assert(!corner.bend);
+    const through = way({ ...b, x: 20.92821, z: 10.21159, yaw: 120 * Math.PI / 180 }, night, snap);
+    assert.equal(through.next, 'Armour hall');
+    assert(!through.bend);
   }
 }
 // From the wardrobe, approach through the Loading dock. On this side
