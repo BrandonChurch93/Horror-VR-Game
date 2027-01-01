@@ -9,7 +9,7 @@ import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
 import { buildShiftDesk } from './shift-desk.js';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, noticeInView, coverStatus, passingWarning, dispatch, pausedWarning, signRoute } from './directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, noticeInView, coverStatus, coverDeparture, passingWarning, dispatch, pausedWarning, signRoute } from './directions.js';
 import { buildDoorSigns } from './door-signs.js';
 import { buildScreens, nightReport, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
@@ -366,13 +366,16 @@ export async function makeGame(o) {
       (b.focus?.kind === 'switch' || (notice.route && b.focus?.kind === 'hide' && b.phase === 'free')));
     // A fresh alarm already names the fault. Only yield the heading if
     // that notice actually got through, never the exit or a missed grip.
-    const exitOnly = notice && b.phase === 'hidden' && coverStatus(prompt)?.exit;
+    const inside = b.phase === 'hidden' && coverStatus(prompt);
+    const exitOnly = notice && inside?.exit;
     const promptShown = overMarker || overPickup ? '' : exitOnly || prompt;
+    const departure = inside && promptShown && !notice && !saidNow && !session.coverWait &&
+      !b.tablet && !tablet.group.visible ? coverDeparture(inside, route) : null;
     // Keep the clock and alarm glass clear. A hand action, hunter warning,
     // repair confirmation or a view through a locker has its own placement.
     const byDesk = !!notice && !teaching && !notice.repair && b.phase === 'free' &&
       route.room === 'office' && desk?.facing(b.x, b.z, headYaw ?? v.yaw);
-    screens.prompt(promptShown);
+    screens.prompt(promptShown, departure);
     screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow || notice?.text || '', notice, byDesk, v.pitch);
     shownOffer = promptShown !== '' ? b.offer : -1;                                            // R431: what this picture offers to pick up
     const covered = phase === 'night' && b.phase !== 'free';

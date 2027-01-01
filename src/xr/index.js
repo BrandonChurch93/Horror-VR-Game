@@ -327,7 +327,7 @@ export function installXR(o) {
     const t = G.screens.text();
     return { title: t.title ? t : null, keys,
       words: t.closing ? t.words : '', prompt: t.prompt, said: t.said, repair: t.repair, routeCue: t.routeCue, coverCue: t.coverCue,
-      hunterCue: t.hunterCue, dawnCue: t.dawnCue, offPlate: t.offPlate, byDesk: t.byDesk, black: t.black, hidden: t.hidden };
+      hunterCue: t.hunterCue, dawnCue: t.dawnCue, offPlate: t.offPlate, byDesk: t.byDesk, black: t.black, hidden: t.hidden, departure: t.departure };
   }
   function boards(w, raised, sill) {
     let screen = null, prompt = null;
@@ -356,13 +356,20 @@ export function installXR(o) {
       else lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });
     }
     if (w.prompt) {
-      const status = w.hidden === 1 && coverStatus(w.prompt);
+      const status = w.hidden === 1 && (w.departure ?? coverStatus(w.prompt));
       const ink = status?.danger ? '#ffce80' : undefined;
       // Narrow sills have room for one line only. Don't grow the board
       // into the opening or raise a second warning in front of a hunter.
       if (status && !status.exit) lines.push({ text: status.heading, size: 0.24, bold: true, ink });
       else if (status && sill && !sill.shape.twoRows) lines.push({ text: status.compact + ' · ' + status.exit, size: 0.24, ink });
-      else if (status) {
+      else if (status?.turn && sill) {
+        lines.push({ text: status.heading + ' · ' + status.turn, size: 0.215, bold: true, ink: '#ffce80', gap: 0.32 });
+        lines.push({ text: status.exit, size: 0.215 });
+      } else if (status?.turn) {
+        lines.push({ text: status.heading, size: 0.205, balance: true, gap: 0.16 });
+        lines.push({ text: status.turn, size: 0.215, bold: true, ink: '#ffce80', balance: true, gap: 0.24 });
+        lines.push({ text: status.exit, size: 0.215 });
+      } else if (status) {
         lines.push({ text: status.heading, size: 0.215, bold: true, ink, gap: 0.32 });
         lines.push({ text: status.exit, size: 0.215 });
       } else if (w.prompt.endsWith(LOUD_ENTRY)) {
@@ -607,7 +614,7 @@ export function installXR(o) {
         physical: !!spot && G.things.physicalCover(spot.i) });
       // A fresh alarm replaces the heading, not the grip instruction.
       // game.js then sends only the exit part of the body's prompt.
-      const exitLine = hide.state.on && !!w.prompt && (w.prompt === gb.state.prompt ||
+      const exitLine = hide.state.on && !!w.prompt && (!!w.departure || w.prompt === gb.state.prompt ||
         (!!w.said && w.prompt === coverStatus(gb.state.prompt)?.exit));
       // Mirror the exit line with the working hand. A slide needs room
       // through a wider turn than the sentry box's straight push.

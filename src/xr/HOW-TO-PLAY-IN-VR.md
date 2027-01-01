@@ -149,7 +149,7 @@ Once inside, watch the opening. “Danger · Stay hidden” shortens to “Wait�
 
 Under the van or the striped trolley, the warning takes the place of the exit instruction. A single squeeze on the inside bar still takes you out. The instruction comes back when the warning clears or a hunter spots you. Behind the red curtains, grip and slide the rail instead.
 
-In quiet cover, look beside the exit. “No active alarms” means you can wait for the next one. When an alarm sounds, the fault and room appear there. After the short alert, the oldest unfinished repair stays in view. At narrow openings, look for “No alarms” or just the fault and room.
+In quiet cover, look beside the exit. “No active alarms” means you can wait for the next one. After a short alert, the oldest unfinished repair stays in view. Check the turn before you squeeze. “Behind you: Workshop” means turn around once you’re out. If the next door leads to another room, you’ll see both the repair location and which door to take first. Narrow openings show just the fault and room or “No alarms”.
 
 You don't have to light the tablet to check for alarms. For directions, use X, or A if your flashlight is on the left. Close the tablet before moving. The [default night](../../README.md#the-default-night) shows one route from the Security office to dawn.
 

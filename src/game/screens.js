@@ -2,7 +2,7 @@
 // says what the hand can do, the black of a catch, the dark of a hiding spot, and the closing words at dawn.
 // Nothing here is made in capture mode.
 import { WORDS, isKeys } from './input.js';
-import { coverStatus, FAULT, FLASHLIGHT } from './directions.js';
+import { coverStatus, DISPATCH_BREAK, FAULT, FLASHLIGHT } from './directions.js';
 
 // The private loader shows the same briefing while the game starts.
 export const firstShift = {
@@ -170,6 +170,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   // it stays are untouched. A line that a hiding spot's black has placed (R234, below) stays where that put it.
   const OVER = 1;
   let saidMid = null, tabletTop = null, saidIs = 'null 22', notice = null, byDesk = false, deskHigh = false;
+  let departure = null;
   const placeSaid = () => {
     const mid = saidMid ?? (deskHigh ? 14 : null);
     const home = mid === null && tabletTop !== null ? Math.max(22, +(100 - tabletTop + OVER).toFixed(2)) : 22, key = mid + ' ' + home;
@@ -472,7 +473,7 @@ export function buildScreens(projectName, hideView, settings = null) {
       set(play, again ? 'New night' : 'Play on desktop');
       set(last, line ?? '');
       title.style.display = 'flex'; title.scrollTop = 0;
-      show(prompt, ''); show(said, ''); notice = null;
+      show(prompt, ''); show(said, ''); notice = departure = null;
       words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0;
     },
     night() {
@@ -483,7 +484,9 @@ export function buildScreens(projectName, hideView, settings = null) {
     open() { on = true; },
     pictured() { if (armed || !on || !up()) return; clear = covered() ? 0 : clear + 1; if (clear >= 2) armed = true; },
     get titleUp() { return title.style.display !== 'none'; },
-    prompt(text) {
+    prompt(text, plan = null) {
+      departure = plan;
+      if (plan) text = plan.heading + ' · ' + plan.turn + DISPATCH_BREAK + plan.exit;
       if (prompt.textContent !== text) prompt.style.color = coverStatus(text)?.danger ? '#ffce80' : '';
       show(prompt, text);
     },
@@ -518,7 +521,7 @@ export function buildScreens(projectName, hideView, settings = null) {
         retry: report ? (setFor ? retry.textContent : retryCue ?? input.retry) : '',
         help: report && input.settings ? [input.settings] : [objective, ...helpLines()], helpOpen, prompt: prompt.textContent, said: said.textContent,
         repair: notice?.repair ?? null, routeCue: !!notice?.route, coverCue: notice?.cover ?? null, hunterCue: !!notice?.hunter, byDesk,
-        dawnCue: !!notice?.dawnCue, offPlate: notice?.offPlate ?? null,
+        dawnCue: !!notice?.dawnCue, offPlate: notice?.offPlate ?? null, departure,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
         promptAt: span(prompt), saidAt: span(said), starts: { click: up && on && flat(), key: up && on && armed && shortcut() }, settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };
     },

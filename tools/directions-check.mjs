@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, noticeInView, dispatch, arrowAngle, pausedWarning, coverGoal, coverHeading, coverWait, coverStatus, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, noticeInView, dispatch, arrowAngle, pausedWarning, coverGoal, coverHeading, coverWait, coverStatus, coverDeparture, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { makeBody } from '../src/game/body.js';
 import { blankIntent, WORDS } from '../src/game/input.js';
@@ -158,7 +158,26 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   const first = { code: 'J3', fixedAt: -1 }, second = { code: 'J6', fixedAt: -1 };
   attempt.night.jobs.push(first, second);
   expectGoal('Repair: Climate alarm in Workshop', 'Climate alarm in Workshop');
+  const workshop = { code: 'J3', turn: 'Behind you', next: 'Workshop' };
+  const fromCover = (line, route = workshop, heading = coverGoal(attempt)) =>
+    coverDeparture(coverStatus(heading + DISPATCH_BREAK + line), route);
+  const grip = 'Exit: squeeze left grip';
+  const direct = { heading: 'Climate alarm', compact: 'Climate alarm in Workshop',
+    exit: grip, danger: false, turn: 'Behind you: Workshop' };
+  assert.deepEqual(fromCover(grip), direct);
+  assert.deepEqual(fromCover('Getting out'), { ...direct, exit: 'Getting out' });
+  assert.deepEqual(fromCover('Exit: E', { ...workshop, turn: 'Ahead' }),
+    { ...direct, exit: 'Exit: E', turn: 'Ahead: Workshop' });
+  assert.deepEqual(fromCover(exit, { ...workshop, turn: 'Right', next: 'Service corridor' }),
+    { ...direct, exit, heading: 'Climate alarm in Workshop', turn: 'Right: Service corridor' });
+  for (const heading of ['Danger · Stay hidden', 'Spotted · Get out', '12:12 AM · No active alarms', '5:59 AM · Survive until 6 AM'])
+    assert.equal(fromCover(grip, workshop, heading), null);
+  for (const line of ['Release left grip', 'Left grip held: push 8 cm', ''])
+    assert.equal(fromCover(line), null);
+  for (const route of [null, { ...workshop, code: 'J6' }, { ...workshop, next: '' }, { ...workshop, turn: '' }])
+    assert.equal(fromCover(grip, route), null);
   first.fixedAt = 120; attempt.night.result.jobsFixed++;
+  assert.equal(fromCover(grip), null, 'no stale Workshop turn when the next alarm takes over');
   expectGoal('Repair: Motion sensor in Armour hall', 'Motion sensor in Armour hall');
   second.fixedAt = 420; attempt.night.result.jobsFixed++;
   attempt.clock = '3:36 AM';

@@ -171,7 +171,7 @@ Let go partway through a push or slide to stay inside. Once you see “Getting o
 
 At the [wolf exhibit](FLOWS.md#hide-in-the-wolf-diorama), turn right around the glass and look for the brass paw. Amber ends mean you can reach the handle. Blue bands mean you're holding it. Pull toward you until the handle turns green. The number shows how far you still have to pull.
 
-You can [check the shift from cover](FLOWS.md#watch-the-clock-from-cover) without lighting the tablet. “No active alarms” means you can wait for the next one. When an alarm sounds, look beside the exit for the fault and room. If two alarms overlap, the newest appears briefly, then the oldest unfinished repair stays in view.
+You can [check the shift from cover](FLOWS.md#watch-the-clock-from-cover) without lighting the tablet. “No active alarms” means you can wait for the next one. If two alarms overlap, the newest appears briefly, then the oldest unfinished repair stays in view. When it’s quiet, look beside the exit for your first turn. “Behind you: Workshop” means turn around once you’re out. You still choose when to leave.
 
 After all three repairs, look for the time and “Survive until 6 AM”. You can win without leaving. The clock stays beside “Stay hidden” while a hunter is near. If you see “Spotted” instead, get out. Watch the opening before stepping out: a warning fading doesn't mean the way is clear.
 

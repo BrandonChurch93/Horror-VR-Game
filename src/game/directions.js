@@ -535,6 +535,20 @@ export function coverStatus(prompt) {
   return { heading, exit, danger, compact };
 }
 
+// The route starts at the spot's walkable exit and follows the current
+// gaze. Only attach it to the matching repair, never a warning or clock.
+// Keep the original compact label for sills that only fit one line.
+export function coverDeparture(status, route) {
+  if (!status?.exit || !status.heading.startsWith(REPAIR) || !route?.turn || !route.next) return null;
+  // A missed grip or an unfinished push needs its own feedback. On
+  // green keep the turn in place while the exit changes to “Getting out”.
+  if (status.exit !== GETTING_OUT && !status.exit.startsWith('Exit: ')) return null;
+  const fault = FAULT[route.code];
+  if (!fault || !status.compact.startsWith(fault + ' in ')) return null;
+  const heading = status.compact === fault + ' in ' + route.next ? fault : status.compact;
+  return { ...status, heading, turn: route.turn + ': ' + route.next };
+}
+
 function pausedDanger({ heading, action }) {
   return { objective: heading, action, desktop: action };
 }
