@@ -217,72 +217,107 @@ function crown(head,mat) {
   b.build();
 }
 
-// A single folded surface runs up the gullet, across the teeth and
-// back down the outside of the chin. Tooth roots and threads follow
-// the same deformed edge. The two caps are behind the mouth.
-function scream(jaw,mat) {
+// The unshadowed catch light used to leave a continuous white reflection
+// all the way down the gullet. Bake how much of the opening each fold
+// can see, including the shadow below the roof, into the moving jaw.
+function scream(jaw) {
   const maw=pivot(jaw,'throat');
+  const mat=hide(), skin=mat.onBeforeCompile, aperture=[];
+  mat.customProgramCacheKey=()=>'M47-mouth';
+  mat.onBeforeCompile=shader=>{
+    skin(shader);
+    shader.vertexShader='attribute float aperture; varying float mouthLight;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nmouthLight = aperture;');
+    shader.fragmentShader='varying float mouthLight;\n'+shader.fragmentShader
+      .replace('#include <opaque_fragment>', 'outgoingLight *= mouthLight;\n#include <opaque_fragment>');
+  };
   const b=sculpt(maw,mat,'Lamplighter • open throat and curved teeth');
-  const gum=palette([0,0x070407],[.18,0x140c10],[.32,0x45232c],[.4,0x714748],
-    [.49,0x995e5b],[.55,0xaa8377],[.66,0xb5a396],[.85,ash],[1,shadow]);
+  const gum=palette([0,0x080407],[.15,0x25141b],[.27,0x58323c],[.37,0x6c4449],
+    [.425,0x4a252d],[.48,0x9b605b],[.55,0xaa8377],[.66,0xb5a396],[.85,ash],[1,shadow]);
   const smooth=(a,d,v)=>THREE.MathUtils.smoothstep(v,a,d);
   const wide=v=>Math.sign(v)*Math.abs(v)**.74;
-  const surface=b.sweep([[0,-.101,.048,.006,.012],[0,-.099,.014,.017,.032],
-    [0,-.107,-.023,.024,.054],[0,-.113,-.048,.032,.076],
-    [0,-.122,-.074,.041,.101],[0,-.127,-.097,.048,.117],
+  // One surface from the closed back of the throat out over the lip
+  // and down the chin. Returns exact attachment points on the triangles.
+  const surface=b.sweep([[0,-.101,.048,.006,.012],[0,-.104,.023,.018,.037],
+    [0,-.110,-.008,.029,.061],[0,-.116,-.036,.038,.084],
+    [0,-.122,-.064,.045,.104],[0,-.127,-.091,.05,.117],
     [0,-.128,-.112,.052,.124],[0,-.128,-.122,.056,.128],
     [0,-.128,-.123,.061,.133],[0,-.126,-.114,.066,.138],
     [0,-.117,-.089,.071,.142],[0,-.098,-.052,.077,.142],
     [0,-.084,-.017,.078,.136],[0,-.07,.013,.068,.123],
     [0,-.056,.044,.046,.092],[0,-.05,.066,.002,.026]],gum,
     {plane:depth,steps:7,sides:88,tiles:2,sampleSurface:true,
-      rough:t=>.265+.54*(1-smooth(.12,.37,t)),
+      rough:t=>.255+.4*(1-smooth(.10,.32,t))+.07*smooth(.56,.82,t),
       shape(p,x,y,t,a) {
         const lip=smooth(.11,.46,t), outer=smooth(.56,.81,t);
-        const wall=smooth(.08,.26,t)*(1-smooth(.4,.49,t));
-        const rib=Math.sin(181*t+1.36*Math.sin(3*a+5*t)+3.4*Math.abs(x))*wall;
-        const crimp=Math.cos(36*a+1.5*Math.sin(a*5+19*t))*smooth(.38,.47,t)*(1-smooth(.54,.67,t));
+        const floor=smooth(-.26,.96,-y), wall=smooth(.04,.14,t)*(1-smooth(.34,.43,t));
+        // Broad, broken crescents. Roll the ridge toward the opening as
+        // well as inward so its wet edge catches light from either eye.
+        const phase=124*t+1.42*Math.sin(2*a+9*t)-3*x*x+.43*Math.sin(7*a-16*t);
+        const rib=wall*Math.sin(phase)*(.77+.21*Math.sin(5*a+35*t)+.09*Math.sin(13*a-7*t));
+        const relief=(.00135+.00235*floor)*rib;
+        const crimp=Math.cos(31*a+1.5*Math.sin(a*5+19*t))*smooth(.38,.47,t)*(1-smooth(.54,.67,t));
         const muscle=Math.sin(19*a+.8*Math.sin(6*a+19*t))*smooth(.54,.67,t);
-        const radial=.0023*rib+.0009*crimp+.0017*muscle+.0007*Math.cos(a*11-24*t);
+        const radial=-relief+.00075*crimp+.0017*muscle+.0007*Math.cos(a*11-24*t);
         const jawWidth=.951+.122*y+.045*y*y+.28*outer*Math.max(0,y+.42);
         p.x*=jawWidth*(1+lip*(Math.abs(x)>.00001?wide(x)/x-1:0));
         p.x+=x*radial+.0025*Math.sin(t*12)*square(y);
         p.y+=radial*y-.0016*x+.083*lip*(wide(y)-y);
-        p.z+=lip*(-.009*y+.008*x*x)-.0015*crimp+.0022*muscle-.0012*rib;
-        return (.83+.26*rib+.093*crimp+.13*muscle+.064*Math.sin(7*a+27*t))*
-          (1-wall*(.25+.52*y));
+        p.z+=lip*(-.009*y+.008*x*x)-.001*crimp+.0022*muscle-.84*relief;
+        const recess=smooth(.045,.41,t)*(.035+.48*floor)*(.62+.34*rib);
+        aperture.push(Math.round(255*THREE.MathUtils.lerp(.009+recess,1,smooth(.40,.475,t))));
+        return .83+.27*rib+.093*crimp+.13*muscle+.064*Math.sin(7*a+27*t);
       }});
-  const toothColor=palette([0,0x815449],[.26,0xb68f76],[.64,0xd8c5a6],[1,enamel]);
-  function tooth(angle,i,top) {
-    const a=angle+.018*Math.sin(i*5.9), u=Math.cos(a),v=Math.sin(a);
-    const [x,y,z]=surface(6.87,a);
-    const length=(top?.032:.015)*(.69+.31*Math.abs(v)+.23*Math.sin(17.1*i+.4));
-    const w=(top?.00384:.00265)*(.93+.17*Math.cos(i*2.3));
-    const point=(t,r)=>[x+length*t*(-u*(top?.31:.69)+.105*Math.sin(5*i)),
-      y-length*t*(top?.56+.44*v:v-.13),
-      z+.002-.005*Math.sin(t*2.7)+.006*t*t,w*r];
-    b.sweep([point(-.14,.89),point(0,1.05),point(.27,.78),point(.72,.343),point(1,.025)],
-      toothColor,{sides:8,steps:2,rough:.19});
+  // Swollen socket, narrow blood line, then a hook of stained enamel.
+  // Each socket starts buried in the rim, even on the long side walls.
+  const toothColor=palette([0,0x612e39],[.16,0xaa6c63],[.26,0x92534f],[.36,0x6a3430],
+    [.43,0xaa7f64],[.59,0xcab393],[.84,enamel],[1,0xbda897]);
+  function tooth(a,length,w,bend,top) {
+    const u=Math.cos(a), v=Math.sin(a), [x,y,z]=surface(6.94,a);
+    const rake=.73+.21*Math.sin(18*a);
+    const point=(t,r)=>[
+      x-length*u*t*(top?.14+.28*t:.57+.48*t)+bend*t*(1.65-t),
+      y+length*t*(top?-.63-.37*v:.26-.69*v),
+      z+.0015+length*t*(rake*t-.46),w*r,w*r*.87];
+    b.sweep([point(-.23,.71),point(-.06,1.25),point(.068,1.21),point(.125,.89),
+      point(.17,.81),point(.32,.77),point(.59,.5),point(.83,.245),point(1,.022)],
+      toothColor,{sides:top?10:8,steps:1,rough:t=>t<.38?.235:.162,
+        shape(p,c,s,t,f) {
+          return (.79+.13*Math.sin(23*a)+.075*Math.cos(3*f+2*t))*(1-.32*t*t);
+        }});
+    return point(.94,0);
   }
-  for(let i=0;i<15;i++)tooth(.7+i*(Math.PI-1.4)/14,i,true);
-  for(let i=0;i<27;i++)tooth(Math.PI+.02+i*(Math.PI-.04)/26,i,false);
+  // Angle, exposed reach, root radius and lateral bend (millimetres).
+  const upper=[[.60,24,4.1,1],[.736,29,4.3,-2],[.87,34,4.6,2],[1.014,26,4.1,-1],
+    [1.17,39,4.6,3],[1.319,31,4.8,-2],[1.486,36,5.5,1],[1.625,30,5.4,-3],
+    [1.789,38,4.7,2],[1.952,32,4.8,1],[2.106,24,4,-2],[2.23,34,4.3,-3],
+    [2.381,27,4.2,2],[2.51,21,3.9,-1]];
+  const tips=upper.map(([a,l,w,bend])=>tooth(a,l*.001,w*.001,bend*.001,true));
+  for(let i=-16;i<=16;i++) {
+    const q=i/16,a=1.5*Math.PI+1.59*q+.19*Math.sin(Math.PI*q)+.009*Math.sin(i*3.7);
+    tooth(a,.014+.0026*Math.cos(2.46*i)-.003*q*q,.00335+.0005*Math.sin(4*i),
+      .0014*Math.sin(1.7*i),false);
+  }
 
-  // Break the strands at different heights. A few tiny menisci catch
-  // the beam, while most of each filament disappears against the throat.
-  const thread=(path)=>b.sweep(path,0x987e71,{steps:3,sides:5,rough:.12});
-  for(const [a,len,bow] of [[.68,.97,.004],[.96,.47,-.008],[1.16,.54,.004],
-    [1.25,.16,.003],[1.86,.78,-.006],[2.04,.28,.003],[2.29,.98,-.004],[2.47,.68,.004]]) {
-    const [x,y,z]=surface(6.93,a), [dx,dy,dz]=surface(6.89,tau-a);
+  // Draw the saliva from the bent tips, not through the fangs. Two
+  // strands still bridge the jaws; the others break into hanging beads.
+  const thread=path=>b.sweep(path,0x856b60,{steps:3,sides:6,rough:.12});
+  for(const [i,len,bow] of [[0,1,.004],[2,.41,-.006],[3,.62,-.003],[5,.06,.001],
+    [8,.27,.004],[9,.49,.003],[11,1,-.004],[12,.54,.003]]) {
+    const [x,y,z]=tips[i], [dx,dy,dz]=surface(6.89,tau-upper[i][0]);
     const point=(t,w)=>[x+(dx-x)*t+bow*Math.sin(Math.PI*t),y+(dy-y)*t,z+(dz-z)*t+.004*Math.sin(t*4),w];
-    thread([point(0,.0011),point(.05,.00054),point(len*.52,.00022),point(len-.018,.00028),point(len,.00058)]);
-    const end=point(len,0);
-    b.oval(...end.slice(0,3),.00089,.0016,.00085,wet,.135,7);
+    thread([point(0,.00091),point(len*.13,.00046),point(len*.54,.00025),point(len*.94,.00034),point(len,.00082)]);
+    const end=point(len===1?.64:len,0);
+    b.oval(...end.slice(0,3),.00102,.002,.001,wet,.135,7);
   }
   const [x,y,z]=surface(8.56,Math.PI*1.5);
   thread([[x,y+.006,z,.0027],[x+.001,y-.006,z,.0013],[x,y-.023,z,.00048],
     [x-.001,y-.045,z,.00054],[x-.001,y-.052,z,.0016]]);
   b.oval(x-.001,y-.053,z,.0025,.004,.0026,0x978271,.134,9);
-  b.build();
+  const mesh=b.build(), g=mesh.geometry;
+  const light=new Uint8Array(g.attributes.position.count).fill(255);
+  light.set(aperture);
+  g.setAttribute('aperture',new THREE.BufferAttribute(light,1,true));
   return maw;
 }
 
@@ -391,7 +426,7 @@ export function lamplighter(H,lampR,L) {
   const head=pivot(n3,'skull',0,.06,-.08);
   head.rotation.x=Math.PI/2;
   crown(head,mat);
-  const jaw=pivot(head,'hinge',0,.04,0),maw=scream(jaw,mat);
+  const jaw=pivot(head,'hinge',0,.04,0),maw=scream(jaw);
   const lamp=lure(head,root,lampR,L);
   const arms=sides.map(s=>limb(body,mat,s,false,hip));
   const legs=sides.map(s=>limb(root,mat,s,true,hip));
