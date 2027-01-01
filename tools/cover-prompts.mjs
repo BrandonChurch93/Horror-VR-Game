@@ -344,7 +344,7 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
   } else if (pad) {
     assert.deepEqual([...rooms], fromPanel ? ['workshop', 'corridor', 'armour'] : ['workshop', 'storage', 'corridor', 'armour']);
     assert.equal(control.parts.length, 4);
-    assert(control.parts.every(k => distance(k.face) <= XR.fix.pressPrompt));
+    assert(control.parts.every(k => distance(k.face) <= XR.fix.keypadPrompt), 'all four keys must be in reach');
     for (const [i, name] of ['1', '5', '9', 'Enter'].entries()) {
       fault.prog = i;
       walk(1);
@@ -388,6 +388,49 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
     }
   }
   XR.turn.mode = 'smooth';
+}
+// Seed 1912, smooth stick stop at 2:57 AM. The guard completed all four
+// presses here without another step. Check the words before the hand rises.
+function keypadStop(W, hand) {
+  const job = body.jobs.find(j => j.code === 'J6');
+  const fault = { ...job, idx: 0, brokeAt: 10, prog: 0, fixedAt: -1 };
+  const n = { ...night, R: sim.R, jobs: [fault], t: 32 };
+  const session = { night: n, cfg: rules, R: sim.R, work: j => j.prog, body,
+    roomName: j => map.rooms.find(r => r.id === j.room).name };
+  const fix = makeFix({ game: { body, things, live: rules, session }, scene });
+  const sticks = makeSource({ input: makeInput(), fix, way });
+  const directions = makeDirections(nav, sim, body), b = body.state;
+  XR.turn.mode = 'smooth';
+  body.start();
+  body.words(W, byHandOf(sticks), edge);
+  way.hide();
+  const x = .9504504956707689, z = 23.348691889173203;
+  const look = (stand, faceX, faceZ) => {
+    assert(body.put(stand, z, faceX, faceZ));
+    things.show(session, n.t, 0, [], n.t);
+    fix.frame({ presenting: true, dt: BODY_DT, at: [job.x, job.z] });
+    body.step({ ...blank, flashlight: false }, n);
+    assert.equal(b.focus?.o, job);
+    const route = directions(b, n, sticks.snapDegrees());
+    return pauseInfo(session, { night: 1, route }, null, sticks, true).handAction;
+  };
+  const action = look(x, 0, z);
+  assert.equal(directions(b, n, 0).remaining, 0);
+  const pad = fix.state().pieces.J6;
+  assert(pad.real && pad.parts.length === 4 && pad.pressed === -1);
+  assert.equal(fault.prog, 0);
+  assert.equal(b.prompt, 'Hold 1 with your ' + hand + ' index finger (1.0 s)');
+  assert(action.startsWith(W.finger + ': Hold 1'));
+  // Facing the floor marker keeps the job in focus but leaves the
+  // mounted keys to the left.
+  assert.equal(look(x, job.x, job.z), 'Turn left to the keypad');
+  // Far enough back that 1 is still near but Enter isn't. Checking only
+  // the first key would strand the player halfway through the code.
+  const back = pad.parts[0].face[0] + XR.fix.keypadPrompt - .003;
+  const distances = pad.parts.map(({ face }) => Math.hypot(face[0] - back, face[2] - z));
+  assert(distances[0] < XR.fix.keypadPrompt && distances[3] > XR.fix.keypadPrompt);
+  assert.equal(look(back, 0, z), 'Move closer to the keypad');
+  assert.equal(b.prompt, 'Move closer to the keypad');
 }
 // Start at the finished keypad. The next input must come from words a
 // guard can read, not a map position, target bearing or distance to cover.
@@ -1202,6 +1245,7 @@ for (const light of ['left', 'right']) {
   const W = wordsOf(source), hand = light === 'right' ? 'left' : 'right';
   leaveTrolley(W, light === 'right' ? 'X' : 'A');
   for (const code of ['H8', 'H9']) passControl(W, light === 'right' ? 'X' : 'A', code);
+  keypadStop(W, hand);
   followSentry(W, light === 'right' ? 'X' : 'A');
   for (const degrees of [30, 45]) {
     const key = light === 'right' ? 'X' : 'A';

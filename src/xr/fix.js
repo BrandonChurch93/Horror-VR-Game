@@ -1233,6 +1233,7 @@ export function makeFix({ scene, game }) {
       if (!dial) limit = F.tapPrompt;
     } else if (code === 'J6' || (code === 'J3' && part === 0)) {
       // Aim at the whole keypad, not a new direction between keys.
+      if (code === 'J6') limit = F.keypadPrompt;
       const tip = code === 'J6' && seen?.left?.tip;
       for (const { face, on, kind } of pieces[code].parts) {
         if (kind !== 'button') continue;
