@@ -65,18 +65,32 @@ float hvSpotFalloff( const in float d, const in float cutoff, const in float dec
 	if ( cutoff > 0.0 ) f *= pow2( saturate( 1.0 - pow4( d / cutoff ) ) );
 	return f;
 }
+
+// The short repair fills stand out in the aisle so they light the controls.
+// A glove can pass through the source. Treat it as a broad emitter on the
+// hands and torch only, retaining the original cutoff and colour.
+float hvPointFalloff( const in float d, const in float cutoff, const in float decay ) {
+	#ifdef HV_HANDHELD
+		if ( cutoff > 0.0 && cutoff <= 1.25 && decay == 2.0 ) {
+			return pow2( saturate( 1.0 - pow4( d / cutoff ) ) ) / ( d * d + 0.8 * 0.8 );
+		}
+	#endif
+	return getDistanceAttenuation( d, cutoff, decay );
+}
 `;
 let lampPatched = false;
 export function installLampFalloff() {
   if (lampPatched) return;
-  lampPatched = true;
   const line = 'light.color *= getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );';
+  const point = 'light.color *= getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay );';
   const before = 'float getSpotAttenuation(';
   const src = THREE.ShaderChunk.lights_pars_begin;
-  if (!src.includes(line) || !src.includes(before)) throw new Error('lamp fall-off: the spot-light lines of three r187 were not found');
+  if (!src.includes(line) || !src.includes(point) || !src.includes(before)) throw new Error('lamp fall-off: the light lines of three r187 were not found');
   THREE.ShaderChunk.lights_pars_begin = src
     .replace(before, LAMP_GLSL + before)
+    .replace(point, point.replace('getDistanceAttenuation', 'hvPointFalloff'))
     .replace(line, 'light.color *= hvSpotFalloff( lightDistance, spotLight.distance, spotLight.decay );');
+  lampPatched = true;
 }
 export const lampDecay = (soft) => 2 + Math.max(0, soft ?? 0) ** 2;
 

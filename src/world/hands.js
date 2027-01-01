@@ -36,6 +36,7 @@ export function handsSet(o) { Object.assign(SET, o); }
 // stained, green grimy), turns them into colour with the rooms' grime picture laid on the open hand: a
 // stain's edge is ragged, the cloth is uneven and specked. The numbers are the recipe's (data/hands.json, wear).
 function handLit(material, grime) {
+  material.defines.HV_HANDHELD = 1;
   const six = { value: new Float32Array(18) }, W = HANDS.wear;
   const wear = { handGrime: { value: grime }, handStain: { value: new THREE.Vector3(...W.stain) }, handDirt: { value: new THREE.Vector3(...W.grime) }, handWear: { value: new THREE.Vector2(W.blotch, W.specks) } };
   material.onBeforeCompile = (shader) => {

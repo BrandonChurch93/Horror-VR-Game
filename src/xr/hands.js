@@ -41,7 +41,11 @@ import { loadHands } from '../world/hands.js';
 
 // game: src/game/game.js (body.makers, body.hides, tablet, things); rig: the headset's floor in the world
 export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = () => false, barGrip, barBounce = () => 0 }) {
-  const mat = (color, glow = 0) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, emissive: color, emissiveIntensity: glow });
+  const mat = (color, glow = 0) => {
+    const material = new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, emissive: color, emissiveIntensity: glow });
+    material.defines.HV_HANDHELD = 1;
+    return material;
+  };
   const skin = () => mat(0x8a8478, 0.03);
   // One hand, in the pointing ray's own frame: -z the way it points, y up, x to the right. side: +1 the left hand (its palm
   // faces +x, inward), -1 the right. at: where the palm's middle is in that frame.
