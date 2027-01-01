@@ -317,37 +317,51 @@ function mandible(hinge,mat,s) {
   const b=sculpt(hinge,mat,'Listener • mandible '+s);
   const gum=palette([0,0x42171a],[.23,0x894541],[.46,0xb16b60],
     [.68,0xd59584],[.86,0xdbb5a3],[1,0xb1948b]);
+  // Section, offset across the jaw, width and remaining crown height
+  // (radii and heights in mm). The jaw narrows and doubles back at the
+  // tip; bring the little incisors round the bend, away from the edge.
+  const sockets=[
+    [2.94,.46,5.4,9.7],[3.28,.49,5.8,8.3],[3.67,.44,6.5,10.4],
+    [4.04,.48,6.1,8.6],[4.41,.49,5.8,9.5],[4.78,.45,5.6,7.1],
+    [5.17,.46,5.9,10.2],[5.62,.43,5.3,8.7],[6.1,.32,4.6,6.9],
+  ].map(([row,offset,r,h],i)=>[row+.031*Math.sin(i*5+s),offset+.034*Math.cos(i*4+s),
+    r*.001,h*.001*(1+.16*Math.sin(i*2.3+s))]);
   const rim=b.sweep([[s*.006,-.001,.048,.01,.018],[s*.009,-.013,.011,.027,.035],
     [s*.006,-.032,-.036,.031,.025],[-s*.003,-.04,-.074,.036,.021],
     [-s*.013,-.049,-.109,.045,.02],[-s*.02,-.056,-.142,.041,.017],
     [-s*.023,-.06,-.164,.024,.013],[-s*.026,-.059,-.174,.003,.002]],
-    (t,x,y)=>gum(.43+.29*s*x+.32*y+.07*t+.21*x*x),
-    {plane:front,sides:32,steps:6,sampleSurface:true,rough:t=>.33-.12*smooth(.19,.56,t),
+    (t,x,y)=>gum(.46+.16*s*x+.21*y+.09*t+.24*x*x),
+    {plane:front,sides:40,steps:10,sampleSurface:true,rough:t=>.33-.13*smooth(.19,.56,t),
       shape(p,x,y,t,f) {
-        const top=smooth(0,.5,-y)*smooth(.13,.42,t)*(1-smooth(.85,1,t));
-        const lip=ridge((Math.abs(x)-.71)*5);
-        const fold=Math.sin(53*t+2.8*s*x+1.2*Math.cos(3*f+8*t)+s)*Math.sin(Math.PI*t);
-        p.y+=top*(.01*lip-.004+.0017*fold)+.0019*fold*y;
-        p.x+=.0024*fold*x;
-        return .78+.17*fold+.21*lip+.06*Math.cos(f*7-18*t);
+        const top=smooth(0,.52,-y)*smooth(.13,.41,t)*(1-smooth(.87,1,t));
+        const across=s*x, outer=ridge((across-.76)*5.3), inner=ridge((across+.69)*4.7);
+        const fold=Math.sin(54*t+2.8*across+1.2*Math.cos(3*f+8*t)+s)*Math.sin(Math.PI*t);
+        // Carve the root hollows into the same surface that carries the
+        // cheek and the teeth, leaving ridges of tissue between crowns.
+        let hollow=0;
+        if(top>0) for(const [row,offset] of sockets)
+          hollow+=ridge((7*t-row)*6.8)*ridge((across-offset)*5.1);
+        const pleat=Math.sin(116*t+4*across+1.8*fold)*ridge(2.4*across);
+        p.y+=top*(.012*outer+.008*inner-.0024-.0037*hollow+.0014*pleat)+.0015*fold*y;
+        p.x+=.0019*fold*x;
+        return .88+.11*fold+top*(.12*pleat+.18*outer+.12*inner-.32*hollow);
       },
     });
-  const ivory=palette([0,0x64362a],[.28,0xa16a50],[.64,0xe1bf91],[.83,0xf1daae],[1,0xa07a56]);
-  for(let i=0;i<9;i++) {
-    const t=i/8, row=2.94+3.14*t+.046*Math.sin(i*5+s);
-    const [x,y,z]=rim(row,-Math.acos(s*(.64+.045*Math.cos(i*4+s))));
-    const r=.0065*(1+.1*Math.cos(i*2+s)-.19*Math.abs(t-.46)), h=r*(1.86+.22*Math.sin(i*7+s));
-    const a=x-s*.54*r, d=z+.2*r;
-    b.sweep([[x,y-r,z,.66*r],[x,y,z,r],[a,y+.56*h,d,1.05*r],
-      [a,y+.86*h,d,.81*r],[a,y+h,d,.5*r],[a,y+.74*h,d,.09*r]],ivory,
-      {plane:up,sides:10,steps:2,rough:.19,shape(p,u,v,t,f) {
-        const notch=Math.cos(3*f+i+s)*smooth(.27,.8,t);
-        p.y+=r*.16*notch;
-        return .92+.14*notch;
+  const ivory=palette([0,0x64362a],[.34,0xa16a50],[.63,0xe1bf91],[.8,0xe9cd9f],[1,0x915e40]);
+  for(const [i,[row,offset,r,h]] of sockets.entries()) {
+    const t=i/8, [x,y,z]=rim(row,-Math.acos(s*offset));
+    const a=x-s*r*(.31+.21*Math.cos(i+s)), d=z+r*.3*Math.sin(3*i+s);
+    b.sweep([[x,y-r,z,.65*r],[x,y,z,.93*r],[a,y+.56*h,d,r],
+      [a,y+.87*h,d,.88*r],[a,y+h,d,.52*r],[a,y+.72*h,d,.1*r]],ivory,
+      {plane:up,sides:10,steps:2,rough:.2,shape(p,u,v,t,f) {
+        const notch=Math.cos(3*f+i+s)*smooth(.29,.79,t);
+        p.y+=r*(.21*notch+.18*u*s-.12*v)*smooth(.2,.72,t);
+        p.z+=r*.1*notch*v;
+        return .89+.13*notch;
       }});
-    const [u,v,w]=rim(row-.14,-Math.acos(-s*(.66-.07*t)));
-    fang(b,u,v-.002,w,r*.74,h*(1.1+.24*t),-s*(.008+.006*t),.003+.003*t,
-      .29+.26*Math.sin(8*i+s));
+    const [u,v,w]=rim(row-.12,-Math.acos(-s*(.6-.17*t*t)));
+    fang(b,u,v-.003,w,r*.79,h*(1.28+.25*t),-s*(.007+.004*t),.003+.003*t,
+      .43+.26*Math.sin(8*i+s));
   }
   b.build();
   return rim;
