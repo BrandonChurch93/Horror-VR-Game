@@ -317,6 +317,11 @@ function mandible(hinge,mat,s) {
   const b=sculpt(hinge,mat,'Listener • mandible '+s);
   const gum=palette([0,0x42171a],[.23,0x894541],[.46,0xb16b60],
     [.68,0xd59584],[.86,0xdbb5a3],[1,0xb1948b]);
+  // The rear of the split swings inward as the tips spread. Roll the
+  // inner gum under the throat lining, clear of the cheek attachment
+  // on the outside. Ease out before the first tooth samples row 2.79.
+  const heel=t=>smooth(0,.13,t)*(1-smooth(.23,.38,t));
+  const recess=(t,across)=>heel(t)*smooth(-.52,.94,-across);
   // Section, offset across the jaw, width and remaining crown height
   // (radii and heights in mm). The jaw narrows and doubles back at the
   // tip; bring the little incisors round the bend, away from the edge.
@@ -330,8 +335,8 @@ function mandible(hinge,mat,s) {
     [s*.006,-.032,-.036,.031,.025],[-s*.003,-.04,-.074,.036,.021],
     [-s*.013,-.049,-.109,.045,.02],[-s*.02,-.056,-.142,.041,.017],
     [-s*.023,-.06,-.164,.024,.013],[-s*.026,-.059,-.174,.003,.002]],
-    (t,x,y)=>gum(.46+.16*s*x+.21*y+.09*t+.24*x*x),
-    {plane:front,sides:40,steps:10,sampleSurface:true,rough:t=>.33-.13*smooth(.19,.56,t),
+    (t,x,y)=>gum(.46+.16*s*x+.21*y+.09*t+.24*x*x-.29*recess(t,s*x)),
+    {plane:front,sides:40,steps:10,sampleSurface:true,rough:t=>.33-.13*smooth(.19,.56,t)+.21*heel(t),
       shape(p,x,y,t,f) {
         const top=smooth(0,.52,-y)*smooth(.13,.41,t)*(1-smooth(.87,1,t));
         const across=s*x, outer=ridge((across-.76)*5.3), inner=ridge((across+.69)*4.7);
@@ -342,9 +347,11 @@ function mandible(hinge,mat,s) {
         if(top>0) for(const [row,offset] of sockets)
           hollow+=ridge((7*t-row)*6.8)*ridge((across-offset)*5.1);
         const pleat=Math.sin(116*t+4*across+1.8*fold)*ridge(2.4*across);
-        p.y+=top*(.012*outer+.008*inner-.0024-.0037*hollow+.0014*pleat)+.0015*fold*y;
-        p.x+=.0019*fold*x;
-        return .88+.11*fold+top*(.12*pleat+.18*outer+.12*inner-.32*hollow);
+        const tuck=recess(t,across);
+        p.y+=top*(.012*outer+.008*inner-.0024-.0037*hollow+.0014*pleat)+.0015*fold*y
+          -.009*tuck*smooth(-.12,.75,-y);
+        p.x+=.0019*fold*x+s*.014*tuck;
+        return (.88+.11*fold+top*(.12*pleat+.18*outer+.12*inner-.32*hollow))*(1-.87*tuck);
       },
     });
   const ivory=palette([0,0x64362a],[.34,0xa16a50],[.63,0xe1bf91],[.8,0xe9cd9f],[1,0x915e40]);
