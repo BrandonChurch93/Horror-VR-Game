@@ -35,13 +35,13 @@ export function handsSet(o) { Object.assign(SET, o); }
 // and, where the mesh carries the wear's two amounts as a colour at each point (pipeline/blender/hands.py, worn: red
 // stained, green grimy), turns them into colour with the rooms' grime picture laid on the open hand: a
 // stain's edge is ragged, the cloth is uneven and specked. The numbers are the recipe's (data/hands.json, wear).
-function handLit(material, grime) {
+function handLit(material, grime, six = { value: new Float32Array(18) }) {
   material.defines.HV_HANDHELD = 1;
-  const six = { value: new Float32Array(18) }, W = HANDS.wear;
+  const W = HANDS.wear;
   const wear = { handGrime: { value: grime }, handStain: { value: new THREE.Vector3(...W.stain) }, handDirt: { value: new THREE.Vector3(...W.grime) }, handWear: { value: new THREE.Vector2(W.blotch, W.specks) } };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.handAir = six;
-    Object.assign(shader.uniforms, wear);
+    if (grime) Object.assign(shader.uniforms, wear);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nuniform vec3 handAir[ 6 ];\nvarying vec3 vHandAir;\nvarying vec3 vHandAt;\nvarying vec3 vHandN;')
       .replace('#include <defaultnormal_vertex>', [
@@ -56,7 +56,7 @@ function handLit(material, grime) {
       ].join('\n'));
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vHandAir;\nvarying vec3 vHandAt;\nvarying vec3 vHandN;\nuniform sampler2D handGrime;\nuniform vec3 handStain;\nuniform vec3 handDirt;\nuniform vec2 handWear;')
-      .replace('#include <color_fragment>', [
+      .replace('#include <color_fragment>', grime ? [
         '#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )',
         '{',
         // the grime picture is laid on the open hand from two sides (the palm's and the first finger's), each a little
@@ -73,7 +73,7 @@ function handLit(material, grime) {
         '\tdiffuseColor.rgb *= hTone * mix( vec3( 1.0 ), handDirt, hDirt ) * mix( vec3( 1.0 ), handStain, hStain );',
         '}',
         '#endif',
-      ].join('\n'))
+      ].join('\n') : '#include <color_fragment>')
       .replace('#include <lights_fragment_maps>', [
         '#if defined( RE_IndirectDiffuse )',
         '\tirradiance = vHandAir;',
@@ -81,9 +81,19 @@ function handLit(material, grime) {
         '#include <lights_fragment_maps>',
       ].join('\n'));
   };
-  material.customProgramCacheKey = () => 'hand-air';
+  material.customProgramCacheKey = () => grime ? 'hand-air' : 'sleeve-air';
   material.userData.air = six;
   return material;
+}
+
+// Same weave and room sample as the attached hand, no new texture or light.
+// Sleeve vertex colours are the actual cloth and stitching, not wear masks.
+export function sleeveCloth(glove) {
+  const source = glove.mesh.material, material = source.clone();
+  material.name = 'uniform ' + source.name;
+  material.vertexColors = true;
+  material.normalScale.multiplyScalar(.75);
+  return handLit(material, null, source.userData.air);
 }
 
 const P = new THREE.Vector3(), Q = new THREE.Quaternion();

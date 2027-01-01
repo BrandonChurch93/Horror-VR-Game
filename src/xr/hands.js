@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { XR, handReach } from './numbers.js';
 import { showCopy, placeCopy, turnCopy, copyAt } from '../world/copies.js';
 import { loadHands } from '../world/hands.js';
+import { makeSleeve } from './sleeve.js';
 
 // The hands in VR. The fingers point the way the controller points and the palm faces inward, as a hand on a controller
 // does. The first finger follows the trigger unless wrapped around a handle. The others follow the grip.
@@ -264,7 +265,7 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
   // A glove has no light of its own, in reach of a thing or not (the lead's ruling of mail 353, Dec 15: "No glow is added and the
   // glove gets no light of its own"): what the stand-in's glow said, the buzz says to the hand and the prompt in words.
   const T = XR.torch;
-  let gloves = null, asked = null;
+  let gloves = null, asked = null, freeSleeve, lampSleeve;
   const _box = new THREE.Group();
   function wear(pair) {
     const at = [-T.inHand[0], -T.up - T.inHand[1], T.ahead - T.inHand[2]];
@@ -275,7 +276,10 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     BOX.right = boxed(pair.right, [[T.finger, T.fist, T.thumb], [T.fist, T.fist, T.thumb]]).union(TORCH_BOX);
     left.remove(leftHand.group); right.remove(rightHand.group);
     left.add(pair.left.group); right.add(pair.right.group);
-    if (noShapes) for (const h of [pair.left, pair.right]) h.group.traverse((q) => { q.userData.xrMask ??= q.layers.mask; q.layers.set(31); });   // (the check's door is open: left out as the rest is)
+    // Cloth follows the hand, never the reverse: leave it out of both floor boxes.
+    freeSleeve = makeSleeve(left, pair.left, -1);
+    lampSleeve = makeSleeve(right, pair.right, 1);
+    if (noShapes) for (const h of [left, right]) h.traverse((q) => { q.userData.xrMask ??= q.layers.mask; q.layers.set(31); });   // (the check's door is open: left out as the rest is)
     gloves = pair; s.drawn = 'gloves'; s.gloves = 'on';
   }
   // asks for the gloves, once. It waits for nothing: the blocks are drawn until they are there
@@ -575,6 +579,12 @@ export function makeHands({ rig, game, holdsRepair = () => false, holdsCover = (
     else if (!heldRepair && gloves && free && (onHandle || (!wish.grab && !cup.u))) {
       const pose = barGrip?.(b, s.hand, !wish.grab);
       if (pose) barFit(pose);
+    }
+    if (gloves) {
+      // A missing glove can briefly warm up behind the head. Do not
+      // stretch a sleeve back to it from the player's shoulder.
+      freeSleeve(presenting && L && head, s.floor);
+      lampSleeve(presenting && Rr && head, s.floor);
     }
   }
   // (R325) The model of the flashlight in the right hand: the copy 'torch' stands upright on its tail cap and its lens looks
