@@ -483,7 +483,7 @@ export function buildCreatures(map, rules) {
       r.ears.forEach((ear,j) => ear.rotation.set(.18 * e, (j ? 1 : -1) * .15 * e, 0));
     }
     // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.
-    // The head goes in a straight line from where it is at its true size to its end place (R126): the creature grows as it
+    // Interpolate the head from its true-size pose, not the root: the creature grows as it
     // comes, and a head carried on a neck that grows swings out ahead of the body, past the player's own head and back, when
     // only the body's place is moved. So the head is measured twice, at its true size and at the size it is drawn at now.
     // A catch can come from very near (the rules catch inside a metre), and a head that reaches out ahead of its body (the
@@ -503,7 +503,13 @@ export function buildCreatures(map, rules) {
       from = [stood[0] - (dx / d) * back, stood[1] - (dz / d) * back]; headTrue.x = hx0 - (dx / d) * back; headTrue.z = hz0 - (dz / d) * back;
       r.root.position.set(from[0], 0, from[1]);
       r.root.scale.setScalar(grown); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headAt);
-      const hx = headTrue.x + (tx - headTrue.x) * e - headAt.x, hy = headTrue.y + (ty - headTrue.y) * e - headAt.y, hz = headTrue.z + (tz - headTrue.z) * e - headAt.z;
+      // The tall Statue ducks before it reaches. Bring the sockets into
+      // view as the jaw opens, still moving only between flashes. A mask
+      // already below the eyes rises normally out of its inspection pose.
+      const drop = i === 0 && headTrue.y > ty ? 1 - (1 - e) ** 3 : e;
+      const hx = headTrue.x + (tx - headTrue.x) * e - headAt.x;
+      const hy = headTrue.y + (ty - headTrue.y) * drop - headAt.y;
+      const hz = headTrue.z + (tz - headTrue.z) * e - headAt.z;
       r.root.position.set(from[0] + hx + Math.sin(t * 71) * 0.012 * e, hy + Math.sin(t * 53) * 0.012 * e, from[1] + hz);
     };
     put(lead);
