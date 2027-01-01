@@ -408,16 +408,18 @@ export function makeHands({ rig, game, holdsRepair = () => false, buttonReach, h
   // Roll the same wrap onto a low rail before mirroring the hand.
   // Both palms come down from above, including on the angled exit rail.
   const overhand = new THREE.Matrix4().makeRotationZ(-Math.PI / 2).multiply(wrap);
-  const openPalm = new THREE.Matrix4().makeRotationX(S.reach.pitch * RAD)
+  const openRail = new THREE.Matrix4().makeRotationX(S.reach.pitch * RAD)
     .setPosition(0, S.reach.up, S.reach.back).multiply(overhand);
+  const openPush = new THREE.Matrix4().makeRotationY(S.pushReach.yaw * RAD)
+    .setPosition(0, S.pushReach.up, S.pushReach.back).multiply(wrap);
   function barFit({ point, yaw, horizontal, reach }) {
     const g = gloves.left;
     _cm.makeRotationY(yaw).scale(_cs.set(left.scale.x, 1, 1)).setPosition(...point);
     _cn.copy(left.matrixWorld).invert().multiply(_cm);
     if (reach != null) {
       // Keep the analog finger curls and ease only the skin back to
-      // the tracked pose as the hand leaves the rail.
-      _cn.multiply(openPalm).decompose(_cp, _cq, _cs);
+      // the tracked pose as the hand leaves the bar.
+      _cn.multiply(horizontal ? openRail : openPush).decompose(_cp, _cq, _cs);
       g.group.position.copy(_cp).multiplyScalar(reach);
       g.group.quaternion.identity().slerp(_cq, reach);
     } else {

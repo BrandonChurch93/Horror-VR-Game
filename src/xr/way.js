@@ -273,17 +273,17 @@ export function makeWay({ scene, game, lookOut }) {
     if (!activeGrip(b, cur) || (cur.mode === 'in' && !atRail(cur))) return 0;
     return proximity(far3(hand, at(cur)));
   }
-  // Hands draw before the hardware. Only the fixed horizontal rails
-  // guide an open palm. A closed hand still needs an accepted grip.
+  // Guide an open palm at the low rails and fitted inside pushes only.
+  // A closed hand still needs an accepted grip, even on a returning bar.
   function barGrip(b, hand, reaching = false) {
     const c = cur;
-    if (!activeGrip(b, c)) return null;
+    if (!activeGrip(b, c) || (!reaching && !c.held)) return null;
     const horizontal = atRail(c);
-    if (reaching ? !horizontal : !c.held) return null;
+    const inside = c.mode === 'out', push = inside && c.kind === 'shut';
+    if (reaching && !horizontal && !push) return null;
     const door = game.things?.coverDoors?.get(c.i);
     if (!horizontal && !(hasStroke(c.kind) && (door || atTree(c)))) return null;
-    const inside = c.mode === 'out';
-    if (inside && c.kind === 'shut' && !door?.fittedPush) return null;
+    if (push && !door?.fittedPush) return null;
     const point = at(c), distance = far3(hand, point);
     if (distance > W.hold) return null;
     const [x, z] = c.out2;

@@ -94,8 +94,8 @@ for (const light of ['right', 'left']) {
 }
 console.log('Cover grips:', body.hides.length, 'spots, inside and out, both hands, misses, regrips, tracking gaps, carrying and release passed.');
 
-// Mount the actual doors after testing fallback hands. Draw the fitted
-// glove BEFORE way.frame, just as the game does on a moving grip.
+// Mount the actual doors after testing fallback hands. As in the game,
+// let the hardware spring back before fitting the drawn glove.
 const { left: glove, right: torchHand } = await gloves();
 await hands.load();
 assert.equal(hands.state.gloves, 'on');
@@ -275,7 +275,7 @@ function fitted(h, inside, openPalm = false) {
     assert(!plate.visible || !sign.containsPoint(u.copy(v).applyMatrix4(toPlate)), h.code + ' glove in plate');
     v.sub(bar.position);
     if (openPalm) assert((v.x * outward[0] + v.z * outward[1]) * (inside ? -1 : 1) > 0,
-      h.code + ' open finger behind rail');
+      h.code + ' open finger behind bar');
     v.applyQuaternion(inverse);
     assert(Math.abs(v.y) < .08, 'glove at end socket');
     const gap = Math.hypot(v.x, v.z) - bar.scale.x * .508;
@@ -330,7 +330,8 @@ function exercise(h, door, light, inside) {
   rig.rotation.y = inside ? -.4 : 2.7;
   rig.updateMatrixWorld(true);
   const rail = edge.kind === 'take';
-  function draw(fraction, grab, closed = false, lift = .03, index = 0, rest = +grab) {
+  const push = inside && edge.kind === 'shut' && door.fittedPush;
+  function draw(fraction, grab, closed = false, lift = .03, index = 0, rest = +grab, dt = 1) {
     const pos = new Vector3(...edge.rest);
     if (edge.way) pos.addScaledVector(new Vector3(...edge.way), edge.need * fraction);
     pos.y += lift; // The hand may grasp above the centre of the shaft.
@@ -338,18 +339,19 @@ function exercise(h, door, light, inside) {
     const pulse = way.step(b, { left: { grip } }, { grab, closed, at: grip });
     body.step({ ...blank, use: pulse }, night);
     const wish = { hands: { left: { grip: local, turn } }, grab, curl: { left: { index, rest } } };
+    door.show?.(b, 1, false, light);
+    way.frame({ presenting: true, dt, head: [b.x, b.z], b });
     hands.frame(wish, true, null);
     assert(pos.distanceTo(new Vector3(...hands.state.hand)) < 1e-8);
     assert.deepEqual(hands.shapes.left.position.toArray(), local);
     assert.deepEqual(hands.shapes.left.quaternion.toArray(), turn);
-    door.show?.(b, 1, false, light);
-    way.frame({ presenting: true, dt: 1, head: [b.x, b.z], b });
+    const distance = pos.distanceTo(bar.position);
     if (way.holds() && b.focus?.open !== false) {
       assert.deepEqual([...hands.curls().left, glove.state.thumb], XR.way.slide.curl);
       fitted(h, inside);
-    } else if (rail && !grab && way.state().cur.open && lift < XR.way.hold) {
+    } else if ((rail || push) && !grab && way.state().cur.open && distance < XR.way.hold) {
       assert.deepEqual([...hands.curls().left, glove.state.thumb], [index, rest, rest]);
-      if (lift <= XR.way.grip) fitted(h, inside, true);
+      if (distance <= XR.way.grip) fitted(h, inside, true);
     } else {
       assert.equal(glove.group.position.length(), 0);
       assert.equal(glove.group.quaternion.w, 1);
@@ -407,7 +409,7 @@ function exercise(h, door, light, inside) {
     assert(!air().some(Boolean));
     draw(0, false);
   } else assert(!air().some(Boolean));
-  if (rail) {
+  if (rail || push) {
     const skin = glove.group, tracked = hands.shapes.left;
     const neutral = new Quaternion(), near = skin.getWorldPosition(new Vector3()), angle = skin.quaternion.angleTo(neutral);
     const halfway = (XR.way.grip + XR.way.hold) / 2;
@@ -431,7 +433,10 @@ function exercise(h, door, light, inside) {
     unchanged(open, false);
     game.phase = 'title'; unchanged(); game.phase = 'night';
     b.holding = 0; unchanged(); b.holding = -1;
-    if (!inside) {
+    if (inside) {
+      b.hidden = -1; unchanged(); b.hidden = h.i;
+      b.phase = 'leaving'; unchanged(); b.phase = 'hidden';
+    } else {
       // The last input step still says open; the picture has newer focus.
       const focus = b.focus;
       b.focus = null; unchanged();
@@ -442,6 +447,8 @@ function exercise(h, door, light, inside) {
       b.phase = 'entering'; unchanged(); b.phase = 'free';
     }
     assert(!draw(0, false) && !way.holds() && amber());
+  }
+  if (rail) {
     assert.equal(edge.way, null);
     assert.equal(edge.need, 0);
     assert(draw(0, true, true) && way.holds());
@@ -451,7 +458,8 @@ function exercise(h, door, light, inside) {
     assert.deepEqual(bar.position.toArray(), edge.rest);
     assert.equal(way.state().cur.d, 0);
     // Release can arrive on a picture before the next body tick.
-    hands.frame({ ...open, fresh: { opened: true } }, true, null);
+    hands.frame({ hands: { left: { grip: hands.shapes.left.position.toArray(), turn } }, grab: false,
+      curl: { left: { index: 0, rest: 0 } }, fresh: { opened: true } }, true, null);
     assert(way.holds() && green());
     assert.deepEqual([...hands.curls().left, glove.state.thumb], [0, 0, 0]);
     fitted(h, inside, true);
@@ -483,6 +491,13 @@ function exercise(h, door, light, inside) {
   }
   assert(!draw(0, true, true) && way.holds());
   for (const part of [.1, .25, .5]) assert(!draw(part, true) && way.holds());
+  if (push) {
+    // The hand stays put while the released bar travels towards it.
+    const dt = 5 / 60, d = edge.need * (.5 - dt / XR.way.back);
+    assert(!draw(.5, false, false, .03, 0, 0, dt));
+    assert(!way.holds() && Math.abs(way.state().cur.d - d) < 1e-8);
+    assert(bar.position.distanceTo(new Vector3(...edge.rest).addScaledVector(new Vector3(...edge.way), d)) < 1e-8);
+  }
   draw(.5, false);
   assert(!way.holds() && !door.state().opening);
   const partial = body.human();
@@ -526,7 +541,8 @@ for (const [code, key, build] of [['H2', 'deliveryVan', buildDeliveryVan], ['H9'
 }
 assert.equal(entries.size, body.hides.length * 2);
 assert.equal(exits.size, body.hides.length * 2);
-assert.equal(palms.size, 8);
-console.log(palms.size, 'open rail poses: nearest sampled glove vertex', (closestPalm * 1000).toFixed(2), 'mm clear of ribs.');
+const pushes = body.hides.filter(h => way.kindOf(h) === 'shut').length;
+assert.equal(palms.size, 8 + 2 * pushes);
+console.log(palms.size, 'open poses on rails and', pushes, 'inside pushes: nearest sampled glove vertex', (closestPalm * 1000).toFixed(2), 'mm clear of ribs.');
 console.log(entries.size, 'entry and', exits.size, 'exit grips: green through release with open fingers, amber after a short stroke, reflected light confined to the free glove.');
 console.log('All hinged, sliding and squeeze-only hiding places: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
