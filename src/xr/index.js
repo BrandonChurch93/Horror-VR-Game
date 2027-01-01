@@ -3,7 +3,7 @@ import { rejoin } from '../world/joined.js';
 import { BODY_DT } from '../core/time.js';
 import { statueTilt } from '../creatures/statue.js';
 import { atTicketBell, coverStatus, DISPATCH_BREAK } from '../game/directions.js';
-import { wordsOf } from '../game/input.js';
+import { LOUD_ENTRY, wordsOf } from '../game/input.js';
 import { pauseInfo } from '../game/pause.js';
 import { makeSession } from './session.js';
 import { makeInput, makeSource, titleControls } from './input.js';
@@ -363,6 +363,8 @@ export function installXR(o) {
       else if (status) {
         lines.push({ text: status.heading, size: 0.215, bold: true, ink, gap: 0.32 });
         lines.push({ text: status.exit, size: 0.215 });
+      } else if (w.prompt.endsWith(LOUD_ENTRY)) {
+        lines.push({ text: w.prompt, size: 0.24, balance: true, ink: '#ffce80' });
       } else lines.push({ text: w.prompt, size: 0.28, balance: w.hidden === 1, oneRow: w.switchControl || w.bellControl });
     }
     if (lines.length) prompt = { lines, raised, route: w.routeCue, cover: w.coverCue };

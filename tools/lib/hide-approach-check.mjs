@@ -86,8 +86,10 @@ function check(h, route, seed, action, pace, offset) {
   assert(!focused(), 'started in use range');
   until(focused, [0, 1]);
   assert.equal(s.focus.open, open);
-  if (open) assert(s.prompt.includes(h.name), 'first prompt');
-  else assert.equal(s.prompt, closedCover(h, body.hides, n.hideOpen).text);
+  if (open) {
+    assert(s.prompt.includes(h.name), 'first prompt');
+    assert.equal(s.prompt.endsWith(' · Opens loudly'), nav.hides[h.i].entry === 'noisy', h.code);
+  } else assert.equal(s.prompt, closedCover(h, body.hides, n.hideOpen).text);
   phases.add(s.steps % BODY_PER_RULE);
   go(blank, true);
   // The direction back out, in the player's axes, as a key or stick would give it.

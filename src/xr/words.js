@@ -29,7 +29,7 @@ function wrap(g, text, max) {
   const out = []; let line = '';
   // Treat timers, the shift clock with its separator and each short grip
   // motion as units. Wrap before "pull 20 cm", not before the "cm".
-  const words = String(text).match(/\(\d+(?:\.\d+)? s\)|(?:· )?\d{1,2}:\d{2} \/ \d{1,2} AM|(?:pull |push |slide (?:left|right) )?\d+ cm(?: left| to go)?\b|\S+/g) ?? [];
+  const words = String(text).match(/\(\d+(?:\.\d+)? s\)|(?:· )?(?:\d{1,2}:\d{2} \/ \d{1,2} AM|Opens loudly)|(?:pull |push |slide (?:left|right) )?\d+ cm(?: left| to go)?\b|\S+/g) ?? [];
   for (const word of words) {
     const tryLine = line ? line + ' ' + word : word;
     if (line && g.measureText(tryLine).width > max) {

@@ -307,6 +307,11 @@ export function closedCover(h, hides, hideOpen) {
   return { text: `${h.name}: ${h.shut}`, to: -1 };
 }
 
+// Warn before the player commits. The night decides whether anyone
+// actually hears the entry; this is not a sighting or a chase alert.
+export const LOUD_ENTRY = ' · Opens loudly';
+const entryTarget = h => ' (' + h.name + ')' + (h.entry === 'noisy' ? LOUD_ENTRY : '');
+
 // In VR the grip is already in use when carrying a distraction. Do not
 // ask the guard to let it go in order to try the handle again.
 export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = false, pending = false) {
@@ -323,7 +328,7 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
   if (!action) {
     const key = byHand ? AT_EDGE(W, h.kind, inside, full) : W.use;
     if (inside && heading) return exit + key;
-    return inside ? key + ': get out' : key + ': hide in here (' + h.name + ')';
+    return inside ? key + ': get out' : key + ': hide in here' + entryTarget(h);
   }
   const key = full ? W.use : W.grab;
   if (action === 'release') return prefix + 'Release ' + key.toLowerCase();
@@ -352,7 +357,7 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
   // The striped trolley already carries a HIDE plate. Keep the squeeze
   // on one line so the Workshop turn can stay beside it at full size.
   if (!inside && action === 'take' && h.code === 'H9') return key + ': squeeze to hide';
-  return key + ': ' + move + (inside ? ' to get out' : ' to hide (' + h.name + ')');
+  return key + ': ' + move + (inside ? ' to get out' : ' to hide' + entryTarget(h));
 }
 // which hand holds a source's flashlight: 'left' when it says so (a word, or a function that gives it), else 'right'
 export const lightOf = (source) => ((typeof source?.light === 'function' ? source.light() : source?.light) === 'left' ? 'left' : 'right');

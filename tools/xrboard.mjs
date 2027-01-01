@@ -139,6 +139,23 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       'Reset countdown stays with its unit at ' + seconds + ' s', printed.join(' / '));
   }
 }
+// The risk belongs to the entry offer, not the warning/exit pair. Keep
+// it readable even when there isn't room after the name of the cover.
+{
+  const { w } = make(), board = w.boards.small;
+  board.canvas.width = 368;
+  const edge = Object.assign(() => true, { hint: () => 'pull' });
+  for (const spot of coverMap.filter(h => h.entry === 'noisy')) {
+    for (const input of [WORDS.headset, WORDS['headset, flashlight left']]) {
+      const text = coverPrompt(input, edge, spot, false, false);
+      printed.length = 0;
+      w.frame({ screen: null, prompt: { lines: [{ text, size: .24, balance: true }] }, head: [0, 1.62, 0], yaw: 0 });
+      say(!coverStatus(text) && board.fits && printed.at(-1)?.endsWith('Opens loudly') &&
+        printed.join(' ').replace(' · ', ' ') === text.replace(' · ', ' '),
+        spot.code + ': noise warning stays together for ' + input.grab, printed.join(' / '));
+    }
+  }
+}
 // At the door the old layout put "cm" on its own line. Keep the whole
 // motion readable as the count drops through single digits.
 {
@@ -732,8 +749,8 @@ for (const about of ['H6', 'H22', 'H1', 'H1 shut']) {
   const h = coverMap.find(h => h.code === about.split(' ')[0]);
   const dock = h.code === 'H1', shut = about.endsWith(' shut');
   const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...h, z: h.y }] });
-  const text = shut ? refusal(h.code) : 'Left grip: pull to hide (' + h.name + ')';
-  const prompt = { lines: [{ text, size: .28 }] };
+  const text = shut ? refusal(h.code) : 'Left grip: pull to hide (' + h.name + ')' + (dock ? '' : ' · Opens loudly');
+  const prompt = { lines: [{ text, size: dock ? .28 : .24, balance: !dock }] };
   const place = (z, yaw, eye) => {
     w.frame({ prompt, head: [h.ex, eye, z], yaw, at: shut ? null : h.code, about, coverLine: true });
     return w.where().prompt;
@@ -783,18 +800,18 @@ for (const shut of [false, true]) {
 {
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, .05, 50));
   for (const [about, text] of [['H20', 'Left grip: pull to hide (Confessional)'], ['H20 shut', refusal('H20')],
-    ['H3', 'Left grip: pull to hide (Wardrobe)'], ['H3 shut', refusal('H3')],
+    ['H3', 'Left grip: pull to hide (Wardrobe) · Opens loudly'], ['H3 shut', refusal('H3')],
     ['H4', 'Right grip: slide right to hide (Among the sheeted figures)'], ['H4 shut', refusal('H4')],
     ['H7', 'Right grip: slide right to hide (Gap between the boilers)'],
     ['H12', 'Left grip: slide left to hide (Campaign tent)'], ['H12 shut', refusal('H12')],
     ['H13', 'Left grip: slide left to hide (Sheeted scaffold)'], ['H13 shut', refusal('H13')],
-    ['H14', 'Left grip: pull to hide (The crate the bronze came in)'], ['H14 shut', refusal('H14')],
+    ['H14', 'Left grip: pull to hide (The crate the bronze came in) · Opens loudly'], ['H14 shut', refusal('H14')],
     ['H15', 'Left grip: slide left to hide (Red curtains)'],
     ['H16', 'Left grip: pull to hide (Inside the wolf diorama)'],
     ['H18', 'Left grip: pull to hide (Gilded shrine in the tomb)'], ['H18 shut', refusal('H18')],
     ['H19', 'Left grip: slide left to hide (Curtained drawings alcove)'], ['H19 shut', refusal('H19')],
     ['H21', 'Left grip: slide right to hide (Cloakroom rail)'], ['H21 shut', refusal('H21')],
-    ['H22', 'Right grip: pull to hide (Office locker)'],
+    ['H22', 'Right grip: pull to hide (Office locker) · Opens loudly'],
     ['H1', 'Left grip: pull to hide (Crate with a loose side)'], ['H1 shut', refusal('H1')]]) {
     const scaffold = about.startsWith('H13'), keeper = about === 'H16', east = scaffold || keeper || about.startsWith('H3') || about === 'H15';
     const shrine = about.startsWith('H18'), crate = about.split(' ')[0] === 'H1';
@@ -804,7 +821,8 @@ for (const shut of [false, true]) {
     const office = h.code === 'H22', alcove = h.code === 'H19';
     const head = alcove || office || about === 'H7' || about === 'H15' ? [h.ex, 1.7, h.ey] : rail ? [32.4, 1.7, 35.833] : shrine ? [57.606, 1.7, 18.106] : tent ? [12.491, 1.7, 28] : keeper ? [41.167, 1.7, 14.033] : court ? [16.204, 1.62, 37.627] : scaffold ? [3.28, 1.7, 31.47] : crate ? [10.9, 1.7, 2.35] : north ? [28.4, 1.7, 2.75] : east ? [13.75, 1.7, 7.6] : [58, 1.7, 32.2];
     const w = makeWords({ scene: new THREE.Scene(), hides: [{ ...h, z:h.y, ez:h.ey }] }), m = w.boards.small.mesh;
-    const prompt = { lines: [{ text, size: .28 }] }, { width, height } = m.geometry.parameters;
+    const loud = text.endsWith(' · Opens loudly');
+    const prompt = { lines: [{ text, size: loud ? .24 : .28, balance: loud }] }, { width, height } = m.geometry.parameters;
     let edge = 0;
     for (let step = 0; step <= 42; step++) {
       const u = THREE.MathUtils.smoothstep(step, 0, 42), yaw = (court || alcove || office ? 1+u : north ? u-1 : east ? u : -u)*Math.PI / 2;

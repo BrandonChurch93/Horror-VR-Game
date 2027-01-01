@@ -63,7 +63,7 @@ function verify(v,p,proof){
   // gets close; the hand cue must be present before the squeeze.
   eq(at(offer).prompt,'');
   const grip=title(hand)+' grip';
-  eq(at(l['H17-ready']).prompt,grip+': pull to hide (Upright sarcophagus)');
+  eq(at(l['H17-ready']).prompt,grip+': pull to hide (Upright sarcophagus) · Opens loudly');
   const held=firstNight.filter(t=>t.cur?.code==='H17'&&t.cur.mode==='in'&&t.cur.held);
   const pull=held.map(t=>[t.k,Math.round(t.cur.d*1000),t.cur.spent]);
   eq(pull,[[-13,0],[-10,50],[-7,100],[-4,150],[-1,199],[0,200],[2,200]].map(

@@ -85,7 +85,7 @@ for(const [k,,,,,prompt] of feet){
   else offers.push({prompt,start:k,end:k});
 }
 eq(offers,[
-  {prompt:'E: hide in here (The crate the bronze came in)',start:32077,end:32078},
+  {prompt:'E: hide in here (The crate the bronze came in) · Opens loudly',start:32077,end:32078},
   {prompt:'E: hide in here (Middle stall)',start:32379,end:32386}
 ]);
 eq(route.doors.map(d=>d.k),[32142,32232,32352]);

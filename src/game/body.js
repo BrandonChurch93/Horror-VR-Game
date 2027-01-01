@@ -94,7 +94,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
   // everything a hand can act on, with its place in the rules' lists
   const switches = nav.switches.map((s, i) => ({ i, x: s.x, z: s.y, node: s.node, room: s.room }));
   const hides = nav.hides.map((h, i) => ({ i, code: h.code, x: h.x, z: h.y, ex: h.ex, ez: h.ey, node: h.node,
-    name: h.code === 'H15' ? HALL_COVER : h.name, posture: mapHide[h.code]?.posture ?? h.posture,
+    name: h.code === 'H15' ? HALL_COVER : h.name, entry: h.entry, posture: mapHide[h.code]?.posture ?? h.posture,
     // R251: how high the eye is in the spot (m). Its own height where the map gives one (data/map.json, hides, `eye`), else the
     // number of its posture in config/rules.json: hand.eye standing, hand.crouch for any other. Read when asked, so that a
     // change by a test or the panel holds. The headset's rig reads it here too. No rule reads it.

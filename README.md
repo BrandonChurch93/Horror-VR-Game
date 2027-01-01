@@ -91,6 +91,8 @@ What protects you from one creature can give you away to another. The night repo
 
 The warning music has [visual cues that work with the sound off](FLOWS.md#play-with-the-sound-off). When you see “The Listener is near” or “Listener: stop” on the tablet, release the stick or movement keys. If the Listener passes behind you [at the Workshop bench](FLOWS.md#from-the-hollow-tree-to-reset), “Danger · Hold still” means keep waiting. Turning to face a nearby hunter clears the words so you can see it. A blank view isn't an all-clear. Watch for the next turn to return.
 
+“Opens loudly” beside a hiding prompt means the Listener can hear you get in, even if you sneaked up. If you have time, let it pass or look for another green HIDE sign. A door without the warning is quieter, not silent.
+
 In cover, “Danger · Stay hidden” means a hunter is near. Watch through the opening. If you raise the tablet, the warning replaces the repair arrow. You can still read alarms and change cameras, but the Lamplighter can see the glow.
 
 “Spotted” means a hunter has found your hiding place. Try to get out now. In VR, follow the grip instruction beside the opening. On desktop, press E, even with the tablet up. Switching off the light won't make the hunter forget. If you see “Spotted” with “Getting out”, the hunter still knows where you are. Start moving as soon as you're clear.

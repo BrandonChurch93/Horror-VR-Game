@@ -298,7 +298,7 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
     }
     assert(passedMarker, 'keep guiding past the floor marker to the Staff locker handle');
     assert.equal(b.focus?.o, locker);
-    assert.equal(b.prompt, W.grab + ': pull to hide (Staff locker)');
+    assert.equal(b.prompt, W.grab + ': pull to hide (Staff locker) · Opens loudly');
     assert(distance(handle) <= XR.way.pullPrompt, 'asked for the locker pull too soon');
   } else if (pad) {
     assert.deepEqual([...rooms], fromPanel ? ['workshop', 'corridor', 'armour'] : ['workshop', 'storage', 'corridor', 'armour']);
@@ -942,7 +942,8 @@ function pullIn(W, spot, full) {
   assert.equal(need, .2);
   move(0, false);
   const idle = label();
-  assert.equal(idle, key + ': pull to hide (' + spot.name + ')');
+  const warning = ['H3', 'H6', 'H14', 'H17', 'H22'].includes(spot.code) ? ' · Opens loudly' : '';
+  assert.equal(idle, key + ': pull to hide (' + spot.name + ')' + warning);
   move(.5, true, true);
   move(0, true);
   assert(label().startsWith('Release ' + key.toLowerCase()));
@@ -1067,14 +1068,14 @@ assert.equal(coverPrompt(WORDS.keys, null, sentry, false, false), 'E: hide in he
 assert.equal(coverPrompt(WORDS.keys, null, sentry, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, tent, false, false), 'E: hide in here (Campaign tent)');
 assert.equal(coverPrompt(WORDS.keys, null, tent, true, false), 'E: get out');
-assert.equal(coverPrompt(WORDS.keys, null, lid, false, false), 'E: hide in here (Upright sarcophagus)');
+assert.equal(coverPrompt(WORDS.keys, null, lid, false, false), 'E: hide in here (Upright sarcophagus) · Opens loudly');
 assert.equal(coverPrompt(WORDS.keys, null, lid, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, shrine, false, false), 'E: hide in here (Gilded shrine in the tomb)');
 assert.equal(coverPrompt(WORDS.keys, null, shrine, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, confessional, false, false, '', false, true), 'E: hide in here (Confessional)');
-assert.equal(coverPrompt(WORDS.keys, null, wardrobe, false, false), 'E: hide in here (Wardrobe)');
+assert.equal(coverPrompt(WORDS.keys, null, wardrobe, false, false), 'E: hide in here (Wardrobe) · Opens loudly');
 assert.equal(coverPrompt(WORDS['keys, drag'], null, wardrobe, true, false), 'E: get out');
-assert.equal(coverPrompt(WORDS.keys, null, officeLocker, false, false), 'E: hide in here (Office locker)');
+assert.equal(coverPrompt(WORDS.keys, null, officeLocker, false, false), 'E: hide in here (Office locker) · Opens loudly');
 assert.equal(coverPrompt(WORDS['keys, drag'], null, officeLocker, true, false), 'E: get out');
 assert.equal(coverPrompt(WORDS.keys, null, sheets, false, false), 'E: hide in here (Among the sheeted figures)');
 assert.equal(coverPrompt(WORDS['keys, drag'], null, sheets, true, false), 'E: get out');
@@ -1122,7 +1123,7 @@ for (const light of ['left', 'right']) {
   assert.equal(coverPrompt(W, edge, tree, true, false), W.grab + ': slide ' + hand + ' to get out');
   assert.equal(coverPrompt(W, edge, keeper, false, false), W.grab + ': pull to hide (Inside the wolf diorama)');
   assert.equal(coverPrompt(W, edge, keeper, true, false), W.grab + ': push to get out');
-  assert.equal(coverPrompt(W, edge, lid, false, false), W.grab + ': pull to hide (Upright sarcophagus)');
+  assert.equal(coverPrompt(W, edge, lid, false, false), W.grab + ': pull to hide (Upright sarcophagus) · Opens loudly');
   assert.equal(coverPrompt(W, edge, lid, true, false), W.grab + ': push to get out');
   assert.equal(coverPrompt(W, edge, shrine, false, false), W.grab + ': pull to hide (Gilded shrine in the tomb)');
   assert.equal(coverPrompt(W, edge, shrine, true, false), W.grab + ': push to get out');
