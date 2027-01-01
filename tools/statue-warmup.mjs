@@ -28,11 +28,24 @@ for (const [name, attr] of Object.entries(mesh.geometry.attributes)) {
   assert.equal(attr.count, mesh.geometry.attributes.position.count, name);
   assert(attr.array.every(Number.isFinite), name);
 }
-const fade = scene.getObjectByName('Statue catch • room fade');
+const [statue, lamp, listener] = creatures.rigs;
+const parts = [];
+listener.root.traverse(o => { if (o.isMesh) parts.push(o); });
+assert(parts.some(o => o.isSkinnedMesh) && parts.some(o => !o.isSkinnedMesh));
+assert(parts.every(o => o.material === listener.mat));
+const fade = scene.getObjectByName('Catch • room fade');
 const shade = () => fade.material.uniforms.shade.value;
 const queue = () => [mesh.renderOrder, mat.transparent, mat.blending];
 const patrol = [0, false, NormalBlending], close = [fade.renderOrder + 1, true, NoBlending];
 const pose = neck.quaternion.toArray();
+function queues(subject = null) {
+  assert.deepEqual(queue(), subject === statue ? close : patrol);
+  for (const o of parts) {
+    const m = o.material;
+    assert.deepEqual([o.renderOrder, m.transparent, m.blending], subject === listener ? close : patrol, o.name);
+    assert(m.depthTest && m.depthWrite, o.name);
+  }
+}
 
 // A tablet draw borrows the same casting as the player. Both programs
 // must use the current view, even if one compiled with the feed active.
@@ -86,15 +99,16 @@ async function prepare(path, mode, expected) {
       assert(fade.visible && shade() === 0, 'loading exposes the unlit backdrop');
       assert.deepEqual(neck.quaternion.toArray(), pose);
       if (root) {
-        assert.equal(root, mesh);
+        const subject = root === statue.root ? statue : listener;
+        assert.equal(root, subject.root);
         assert.equal(output, undefined, 'use the default display target');
-        assert(root.isSkinnedMesh && root.material === mat);
-        calls.push('lunge');
+        calls.push(root.name);
         await Promise.resolve();
-        assert.deepEqual(queue(), close);
-        if (mode === 'interrupt') throw Error('interrupted');
+        queues(subject);
+        if (mode === 'interrupt ' + root.name) throw Error('interrupted');
+        if (mode === 'lost after statue') lost = true;
       } else {
-        assert.deepEqual(queue(), patrol);
+        queues();
         calls.push(output ? 'feed' : 'museum');
         if (mode === 'lost') lost = true;
       }
@@ -102,22 +116,23 @@ async function prepare(path, mode, expected) {
   };
   const run = () => warmUp({ renderer, scene, camera, pipeline, view: {}, tier: { draw: { path, warm: {} } },
     prepareLunge: creatures.prepareLunge, officeOnly: mode === 'office', applyView() {},
-    drawView() { assert.deepEqual(queue(), patrol); calls.push(fade.visible ? 'museum draw' : 'office draw'); } });
-  if (mode === 'interrupt') await assert.rejects(run(), /interrupted/);
+    drawView() { queues(); calls.push(fade.visible ? 'museum draw' : 'office draw'); } });
+  if (mode.startsWith('interrupt ')) await assert.rejects(run(), /interrupted/);
   else assert.equal((await run()).lost, lost);
   assert.deepEqual(calls, expected);
-  assert.deepEqual(queue(), patrol);
+  queues();
   assert(!target && !fade.visible && shade() === 0);
 }
 
-await prepare('direct', 'interrupt', ['museum', 'lunge']);
+await prepare('direct', 'interrupt statue', ['museum', 'statue']);
+await prepare('direct', 'interrupt listener', ['museum', 'statue', 'listener']);
 await prepare('direct', 'lost', ['museum']);
+await prepare('direct', 'lost after statue', ['museum', 'statue']);
 await prepare('post', 'office', ['office draw']);
-await prepare('post', 'full', ['museum', 'lunge', 'museum draw', 'office draw']);
-await prepare('direct', 'full', ['museum', 'lunge', 'museum draw', 'feed', 'feed draw', 'office draw']);
+await prepare('post', 'full', ['museum', 'statue', 'listener', 'museum draw', 'office draw']);
+await prepare('direct', 'full', ['museum', 'statue', 'listener', 'museum draw', 'feed', 'feed draw', 'office draw']);
 
 contact('beam', 1);
-const statue = creatures.rigs[0];
 const wrist = (part, sign) => new Vector3(0, part.at[1] + sign * part.box[1] / 2, 0)
   .applyMatrix4(part.on.matrixWorld);
 const sleeves = statue.arms.map((arm, i) => {
@@ -148,9 +163,43 @@ for (const k of [0, .4, .8, 1]) {
 }
 assert.equal(player.uBeamHold.value, 0);
 assert(fade.visible && shade() > 0);
-assert.deepEqual(queue(), close);
+queues(statue);
 creatures.reset();
 checkSuit(true);
-assert.deepEqual(queue(), patrol);
+queues();
 assert(!fade.visible && shade() === 0);
-console.log('PASS: beam vs room, infrared and player lighting, one close-up compile, no extra draw, office skip, loss, interruption, sleeve width, wrist anchors, catch and retry.');
+
+const at = [statue, lamp, listener].map((rig, i) => ({
+  awake: true, mode: rig === listener ? 'hunt' : 'patrol', x: i - 2, z: -3, vx: 0, vz: 1,
+}));
+const eye = [0, rules.hand.eye, 0];
+function hunt() {
+  creatures.step(at, null, eye);
+  creatures.place(at);
+  assert(listener.root.visible && !fade.visible && shade() === 0);
+  queues();
+}
+const attack = (i, k) => creatures.lunge(i, [0, -1], eye, Math.PI, k, .5 * k);
+hunt();
+attack(2, 0);
+queues();
+assert(!fade.visible);
+attack(2, .5);
+queues(listener);
+assert(fade.visible && shade() > 0 && shade() < .94);
+const version = listener.mat.version;
+attack(2, 1);
+assert.equal(listener.mat.version, version, 'no per-frame program change');
+assert.equal(shade(), .94);
+queues(listener);
+creatures.dark();
+queues();
+assert(!fade.visible && shade() === 0);
+attack(2, 1);
+creatures.reset();
+hunt();
+attack(1, 1);
+queues();
+assert(!fade.visible && shade() === 0, 'the Lamplighter keeps normal room depth');
+creatures.reset();
+console.log('PASS: beam vs room, infrared and player lighting, Statue and Listener close-ups, no extra warmup draw, office skip, loss, interruption, sleeve width, wrist anchors, hunt, catch and retry.');

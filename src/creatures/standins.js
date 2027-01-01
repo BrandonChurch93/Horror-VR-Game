@@ -45,40 +45,43 @@ export function buildCreatures(map, rules) {
   // the start, dark, so that the picture's shaders are the same before a catch and in it; it burns only while a creature is in the face.
   const spill = new THREE.PointLight(rules.stage.catch.spill.color, 0, rules.stage.catch.spill.reach, rules.stage.catch.spill.fall); spill.name = 'flashlight spill at a catch'; spill.position.set(0, -50, 0); group.add(spill);
   let beamScale = 1;
-  // At contact the Statue follows the guard's gaze, which can point straight
-  // into a cabinet. Dim the room and start a fresh depth layer per eye, then
-  // draw the actual skinned figure, with its own depth test, before the XR
-  // fades. Keep the screen plane out of the measured skeleton and shadows.
+  // A catch follows the guard's gaze, even looking into a cabinet or down
+  // at the van grip. Dim the room and start a fresh depth layer per eye
+  // before the XR fades. The figure still tests against its own depth, so
+  // teeth, ears and reaching hands occlude each other in stereo.
+  const closeups = [rigs[0], rigs[2]];
   const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: { shade: { value: 0 } },
     vertexShader: 'void main() { gl_Position = vec4(position.xy, 1., 1.); }',
     fragmentShader: 'uniform float shade; void main() { gl_FragColor = vec4(0., 0., 0., shade); }',
     transparent: true, depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true, toneMapped: false,
   }));
-  backdrop.name = 'Statue catch • room fade';
+  backdrop.name = 'Catch • room fade';
   backdrop.renderOrder = 995;
   backdrop.visible = backdrop.frustumCulled = false;
   group.add(backdrop);
-  function focusStatue(active, progress = 0) {
-    backdrop.material.uniforms.shade.value = .94 * Math.sqrt(progress);
+  function focusCatch(rig = null, progress = 0) {
+    const active = progress > 0 && closeups.includes(rig);
+    backdrop.material.uniforms.shade.value = active ? .94 * Math.sqrt(progress) : 0;
     backdrop.visible = active;
-    lateStatue(active);
+    for (const subject of closeups) late(subject, active && subject === rig);
   }
-  // Only the lunge draws after the room fade. During loading every object
-  // is visible, so the backdrop cannot tell us which queue the figure is in.
-  function lateStatue(active) {
-    const { mesh, mat } = rigs[0];
+  // Each rig shares a single opaque material. Queue all its parts together
+  // only on the switch into or out of a close-up, not on every frame.
+  function late({ root, mat }, active) {
     if (active === mat.transparent) return;
-    mesh.renderOrder = active ? 996 : 0;
+    root.traverse(o => { if (o.isMesh && o.material === mat) o.renderOrder = active ? 996 : 0; });
     mat.transparent = active;
     mat.blending = active ? THREE.NoBlending : THREE.NormalBlending;
     mat.needsUpdate = true;
   }
-  // Compile the real skinned figure without starting the fade or moving it.
+  // Compile both the rigid and skinned parts without starting a catch.
   async function prepareLunge(compile) {
-    const { mesh, mat } = rigs[0], wasLate = mat.transparent;
-    lateStatue(true);
-    try { await compile(mesh); } finally { lateStatue(wasLate); }
+    for (const rig of closeups) {
+      const wasLate = rig.mat.transparent;
+      late(rig, true);
+      try { await compile(rig.root); } finally { late(rig, wasLate); }
+    }
   }
   // What a part gives off by itself is written above as its share; config/rules.json stage.glow scales it for each creature
   // (kit/REQUESTS.md R16: a creature is seen, it does not shine). Read again for every picture, so the tuning panel can change it.
@@ -439,7 +442,7 @@ export function buildCreatures(map, rules) {
   function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave, lead = 1, pose = null) {
     rigs[0].heldByBeam(false);
     const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
-    focusStatue(i === 0 && e > 0, e);
+    focusCatch(r, e);
     // Feather the torch as the faces fill the view. Preserve the darkness
     // of the Statue's flicker and restore full output after every catch.
     beamScale = 1 - (i === 0 ? .855 : .85) * e;
@@ -654,7 +657,7 @@ export function buildCreatures(map, rules) {
     dark();
   }
   // the catch is over, or the picture has gone black: the spill is put out
-  function dark() { focusStatue(false); beamScale = 1; spill.intensity = 0; spill.position.set(0, -50, 0); }
+  function dark() { focusCatch(); beamScale = 1; spill.intensity = 0; spill.position.set(0, -50, 0); }
   // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
   // lunge has set it (applyView in src/main.js). In the flat game the two are always the same; in a headset a check can leave the
   // flashlight out of a picture, and the spill then goes with it.

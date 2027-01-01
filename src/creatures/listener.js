@@ -467,5 +467,5 @@ export function listener(height) {
     animate(0,0,0,0,0);
   }
   resetPose();
-  return { root, body, neck, head, jaw, ears, legs, shapes, animate, resetPose, stride: .94 };
+  return { root, mat, body, neck, head, jaw, ears, legs, shapes, animate, resetPose, stride: .94 };
 }

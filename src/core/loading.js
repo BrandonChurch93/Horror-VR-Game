@@ -94,9 +94,9 @@ export async function warmUp({ renderer, scene, camera, drawView, applyView, pip
     try {
       applyView(lit);
       await pipeline.compile(scene, camera);
-      // The Statue's close-up uses the main view's target, never a tablet
-      // feed. Prepare only its second material variant, not another draw.
-      if (!lost()) await prepareLunge?.(mesh => pipeline.compile(scene, camera, undefined, mesh));
+      // The Statue and Listener close-ups use the main view, never the
+      // tablet. Compile just those subtrees; don't draw the museum again.
+      if (!lost()) await prepareLunge?.(root => !lost() && pipeline.compile(scene, camera, undefined, root));
       // The in-cover tablet draws over the hiding-place mask. Its live
       // feed and outage card need this ordering only on the VR display.
       if (tablet && !lost()) await prepareCover?.(group => pipeline.compile(scene, camera, null, group));
