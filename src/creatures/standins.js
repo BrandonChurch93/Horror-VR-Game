@@ -472,7 +472,6 @@ export function buildCreatures(map, rules) {
       r.n2.rotation.set(-.3, 0, Math.sin(t * 40) * .08 * e);
       r.n3.rotation.set(-.1, Math.sin(t * 6.1) * .18 * e, 0);
       r.lean.rotation.x = (C.lampBack ?? 0) * e;
-      r.expression(e,t);
     }
     if (i === 1 && eye.every(Number.isFinite) && t < C.turn) { const nod = r.neck.rotation.x, tip = r.n3.rotation.x, g = Math.max(0, t / C.turn), up = craned(r, d, 0, eye[1]) * (1 - g * g * (3 - 2 * g)); r.neck.rotation.x = nod + up; r.n3.rotation.x = tip - up; }   // R625B: the lunge starts with the neck as lifted as it came, and lets it go
     if (i === 2) {
@@ -496,7 +495,10 @@ export function buildCreatures(map, rules) {
     r.root.scale.setScalar(1); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headTrue);
     // Bend around the existing bite path, not the player's line of sight.
     // Measure its starting point first; put() anchors the bent rig to it.
-    if (i === 1) r.coil(e, t, st[i]);
+    if (i === 1) {
+      r.coil(e, t, st[i]);
+      r.expression(e,t);
+    }
     const short = (eye[0] - headTrue.x) * (dx / d) + (eye[2] - headTrue.z) * (dz / d), room = Math.max(0, C.reach - short), stood = from, hx0 = headTrue.x, hz0 = headTrue.z;
     const face = C.reach, w = (weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
     const tx = eye[0] - (dx / d) * face - (dz / d) * sx, ty = eye[1] + sy + (i === 2 ? .055 : 0), tz = eye[2] - (dz / d) * face + (dx / d) * sx;   // centre the Listener's mouth rather than its crown
@@ -612,7 +614,8 @@ export function buildCreatures(map, rules) {
         // in the part's own frame also follows the two independent jaws.
         if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
         inPart.copy(eyeAt).applyMatrix4(toPart.copy(m.matrixWorld).invert());
-        m.geometry.boundingBox.clampPoint(inPart, onPart).applyMatrix4(m.matrixWorld);
+        const box = m.isSkinnedMesh && m.boundingBox ? m.boundingBox : m.geometry.boundingBox;
+        box.clampPoint(inPart, onPart).applyMatrix4(m.matrixWorld);
         best = Math.min(best, onPart.distanceTo(eyeAt));
       }
     });
@@ -644,9 +647,9 @@ export function buildCreatures(map, rules) {
     rigs[0].neck.rotation.set(0, 0, 0);
     for (const leg of rigs[0].legs) leg.rotation.x = 0;
     rigs[0].expression();
-    rigs[1].expression();
     const lamp = rigs[1];
     for (const joint of [lamp.neck, lamp.n2, lamp.n3, ...lamp.arms]) joint.rotation.set(0, 0, 0);
+    lamp.expression();
     rigs[2].resetPose();
     dark();
   }
