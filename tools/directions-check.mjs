@@ -604,7 +604,7 @@ assert.equal(route().bearing, undefined);
       continue;
     }
     b.yaw -= r.cover.bearing;
-    assert.equal(d().cover.turn, 'Straight ahead');
+    assert.equal(d().cover.turn, repair === 'J3' ? 'Pass right of the table' : 'Straight ahead');
     b.yaw = 0;
     let steps = 0;
     while (Math.hypot(spot.ex - b.x, spot.ez - b.z) > 0.44) {
@@ -667,9 +667,9 @@ assert.equal(route().bearing, undefined);
   }
   const resumed = directions(facing, checked);
   assert.equal(resumed.cover.code, 'H5');
-  assert.equal(resumed.cover.turn, 'Straight ahead');
+  assert.equal(resumed.cover.turn, 'Pass right of the table');
   for (const key of ['Tab', 'X', 'A'])
-    assert.match(dispatch({ ...session, night: checked }, facing, resumed, key).text, /Spray booth.*Straight ahead/);
+    assert.match(dispatch({ ...session, night: checked }, facing, resumed, key).text, /Spray booth.*Pass right of the table/);
   assert(!clearForNotice(facing, facing.yaw, [{ awake: true, x: 39, z: 2 }]));
   assert.equal(dispatch({ ...session, night: checked }, { ...facing, prompt: 'Grip' }, resumed, 'X'), null);
   checked.t = 46;
@@ -677,6 +677,27 @@ assert.equal(route().bearing, undefined);
   assert.equal(directions(reading, checked).cover, undefined);
   checked.t = 47;
   assert.equal(directions(climate, checked).cover, undefined);
+  // The Storage sign is straight ahead in the aisle; the booth isn't.
+  // Sample the recorded return, the actual left and the final approach.
+  const retreat = after('J3');
+  retreat.t = 31.25;
+  for (const [x, z, yaw, turn] of [
+    [40.1994, 1.00159, 125.715, 'Pass right of the table'],
+    [38.7372, 1.64772, 110.715, 'Pass right of the table'],
+    [34.80874, 3.13335, 110.715, 'Left before Storage'],
+    [33.3, 3.63, 110.715, 'Bear left'],
+    [31.3, 6.2, 180, 'Straight ahead'],
+    [34.8, 6.7, 90, 'Straight ahead'], // other side of the table
+  ]) {
+    const guard = { ...climate, x, z, yaw: yaw * Math.PI / 180 };
+    const cue = directions(guard, retreat).cover;
+    assert.equal(cue.code, 'H5');
+    assert.equal(cue.turn, turn);
+    if (turn === 'Left before Storage' || turn === 'Pass right of the table') {
+      assert(Math.abs(cue.bearing) < .2, 'Keep steering along the aisle until the corner');
+      for (const snap of [30, 45]) assert.deepEqual(directions(guard, retreat, snap).cover, cue);
+    }
+  }
   for (const interruption of ['late', 'leave', 'enter', 'shut', 'alarm']) {
     const n = after('J3');
     assert.equal(directions(climate, n).cover.code, 'H5');

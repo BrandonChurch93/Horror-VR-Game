@@ -72,7 +72,7 @@ function steer(walk, degrees) {
       return;
     }
     prior = 0;
-    assert.match(word, /^(Straight ahead|Walk forward|(Step|Forward) (left|right))$/);
+    assert.match(word, /^(Straight ahead|Walk forward|Pass right of the table|Left before Storage|(Step|Forward) (left|right))$/);
     const move = word.startsWith('Step') ? [side, 0] : word.startsWith('Forward') ? [side, 1] : [0, 1];
     walk(12, { move });
   };
@@ -157,12 +157,15 @@ function followWorkshop(W, key, degrees, fromTree = false) {
   walk(1);
   const cue = () => dispatch({ night: n, cfg: rules }, b, route(), key);
   let approaching = false;
+  const landmarks = new Set();
   for (let i = 0; !b.prompt && i < 70; i++) {
     const [name, word] = (cue()?.text ?? '').split(DISPATCH_BREAK);
     assert.equal(name, 'Cover: Spray booth');
+    if (word === 'Pass right of the table' || word === 'Left before Storage') landmarks.add(word);
     if (b.focus?.o === booth) approaching = true;
     move(word);
   }
+  assert.deepEqual([...landmarks], ['Pass right of the table', 'Left before Storage']);
   assert(approaching, 'keep guiding between floor focus and the hanging slide');
   assert.equal(b.focus?.o, booth);
   assert.equal(b.prompt, W.grab + ': slide ' + (key === 'X' ? 'left' : 'right') + ' to hide (Spray booth)');

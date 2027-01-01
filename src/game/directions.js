@@ -77,6 +77,7 @@ const lastRepair = jobs => jobs.reduce((last, j) =>
 export function makeDirections(nav, sim, body) {
   const room = (node) => nav.rooms[nav.room[node]];
   const jobByCode = new Map(body.jobs.map((job) => [job.code, job]));
+  const workTable = body.furniture.find(f => f.id === 'work_table');
   // The Lobby plate is on the east face of the Security wall. Walk to
   // arm's length in front of it, not into the wall or the office door.
   const plate = body.switches.find(s => s.room === 'lobby');
@@ -421,6 +422,13 @@ export function makeDirections(nav, sim, body) {
         } else if (z > cover.z && body.walkable(x, z, x, cover.z)) {
           hint = 'Walk forward';
         }
+      }
+      // From Climate the straight stretch runs past the draped table
+      // toward the Storage sign, not through that door. Preview the left
+      // at the far end. Keep the actual turn once the booth is in reach.
+      if (cover.code === 'H5' && here.id === 'workshop' && aim[2] && hint === 'Straight ahead' &&
+          workTable && z < workTable.y0 && dx < 0 && sin > 0) {
+        hint = x > workTable.x0 + 1.25 ? 'Pass right of the table' : 'Left before Storage';
       }
       return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
     }
