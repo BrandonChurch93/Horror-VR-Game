@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { hide, palette, pivot, sculpt } from './sculpt.js';
+import { hide, palette, pivot, profile, sculpt } from './sculpt.js';
 
 // L7. One metre high, facing -Z. The ridges under the hide are part of
 // the silhouette, as are the folds of the ears and the hooks on the toes.
@@ -11,22 +11,26 @@ const smooth = (lo,hi,t) => THREE.MathUtils.smoothstep(t,lo,hi);
 const ridge = t => Math.exp(-t*t);
 const ripple = (p, x, y, t, f) => .93 + .07 * Math.sin(f * 3 + 9*t) + .025 * Math.sin(15*f - 4*t);
 
-// The long nails reach outside the beam. Reflect a strip of the cold
-// room fill in the horn and saliva, not in the skin. Use the world-space
-// reflection, so the glint slides around a hook as the wrist turns.
+// The long nails reach outside the beam. A small patch of reflected sky
+// slides across them as the wrist turns; scratches stay stuck to the horn.
+// A stripe spanning the whole sky drew a white loop around every knuckle.
 function listenerHide() {
   const mat=hide(.3), base=mat.onBeforeCompile;
-  mat.customProgramCacheKey=()=>'L7-wet-horn';
+  mat.customProgramCacheKey=()=>'L7-horn-grain';
   mat.onBeforeCompile=shader=>{
     base(shader);
     shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       float polish = 1. - smoothstep(.14, .18, vFinish);
       vec3 sky = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
-      float stripe = 1. - smoothstep(.015, .19, abs(sky.y - .48 + .24 * sky.x));
+      float grain = .64 * (mottling - .76) + .36 * (sampledDiffuseColor.r - .76);
+      float gloss = smoothstep(-.105, .086, grain);
+      float glint = smoothstep(.924, .997, dot(sky, vec3(-.53, .65, .544)) + .14 * grain);
+      float pane = smoothstep(.76, .99, dot(sky, vec3(.64, .715, -.28)) + .22 * grain);
       float edge = 1. - saturate(dot(normal, geometryViewDir));
-      vec3 lightStrip = mix(skinSky, vec3(skinSky.g), .68);
-      reflectedLight.indirectSpecular += polish * lightStrip *
-        (.065 + .33 * max(sky.y, 0.) + .8 * edge * edge + 3.2 * stripe * stripe);
+      vec3 fill = mix(skinSky, vec3(skinSky.g), .87);
+      reflectedLight.indirectSpecular += polish * fill *
+        (.023 + .084 * max(sky.y, 0.) + .31 * edge * edge * edge
+          + (.23 + .77 * gloss) * (.88 * glint + .35 * pane));
     `);
   };
   return mat;
@@ -65,103 +69,144 @@ function back(body, mat) {
   b.build();
 }
 
+// Roll the membrane itself up into each ridge. The width is measured
+// across the cup, where one section is about .62 of a half-width tall.
+// Curves are sampled once during construction, never on animation frames.
+function earFold(path) {
+  const points=Array.from({length:8*(path.length-1)+1},(_,i)=>profile(path,i/8,3));
+  return (section,u)=>{
+    let d=12;
+    for(const [row,x,r] of points)
+      d=Math.min(d,(sq(.62*(section-row))+sq(u-x))/sq(r));
+    return Math.exp(-d);
+  };
+}
+
 function pinna(head, s, mat) {
   const joint = pivot(head, 'Listener ear '+s, s*.092,.034,.017);
   const e = sculpt(joint, mat, 'Listener • folded ear '+s);
   // The rim folds back on itself. The cartilage and branching vessels
   // below are pinned to this same cup, even when the ears turn apart.
-  const flesh = palette([0,0x482527],[.21,0x97524c],[.43,0xcf857b],
-    [.68,0xe3a69a],[.88,0xecd0b9],[1,0xc49e92]);
+  const flesh = palette([0,0x361618],[.21,0x9b4740],[.43,0xd57a6a],
+    [.68,0xf4ac94],[.88,0xeec4ab],[1,0xc49e92]);
+  const curl=earFold([[1.31,-.34,.09],[1.78,.02,.18],[2.31,.16,.2],
+    [2.86,.11,.16],[3.28,-.13,.155],[3.45,-.45,.12],[3.39,-.64,.07]]);
+  const fork=earFold([[2.04,.07,.13],[2.8,.32,.17],[3.52,.39,.15],
+    [4.09,.21,.16],[4.5,-.09,.12],[4.67,-.41,.07]]);
+  const ledge=earFold([[1.95,-.55,.08],[2.25,-.32,.145],[2.58,-.29,.13],
+    [2.81,-.44,.1],[2.87,-.61,.065]]);
   const cup = e.sweep([[s*.013,-.059,.009,.009,.007],
     [s*.034,-.045,.006,.043,.018],[s*.056,-.015,.009,.059,.024],
     [s*.071,.023,.01,.072,.027],[s*.094,.069,.019,.088,.025],
     [s*.128,.11,.032,.092,.019],[s*.156,.145,.044,.079,.016],
     [s*.19,.169,.051,.055,.012],[s*.214,.181,.053,.022,.008],
     [s*.222,.182,.055,.001,.001]],
-    (t,x,y) => y<0 ? fold : flesh(.43 + .47*x*x + .18*t
-      - .59*ridge((t-.313)*6.4)*ridge((s*x+.42)*2)), {
-      plane:up, sides:48, steps:5, rough:.345, sampleSurface:true,
+    (t,x,y) => y<0 ? fold : flesh(.46 + .43*x*x + .17*t
+      - .61*ridge((t-.313)*6.4)*ridge((s*x+.42)*2)
+      + .086*ridge((t-.61)*7)*ridge((s*x-.03)*2.1)), {
+      plane:up, sides:64, steps:7, rough:t=>.29+.064*t, sampleSurface:true,
       shape(p,x,y,t) {
         const u=s*x, w=Math.sin(t*Math.PI), lip=ridge((Math.abs(u)-.856)*7);
-        const furrow=Math.sin(28*t+u*3.2+Math.sin(10*t+u*5))+.46*Math.cos(47*t+5*u);
+        const furrow=Math.sin(28*t+u*3.2+Math.sin(10*t+u*5))+.46*Math.cos(47*t+5*u+s*.32);
         const canal=ridge((t-.313)*7.6)*ridge((u+.44)*2.9);
-        p.z += w*(.028*(1-x*x) - .028*x*x + .021*canal + .005*furrow
-          - .019*lip*(.86+.14*u)) - .008*ridge((t-.826)*9);
+        const row=t*9+.098*furrow+s*.048, q=u+.026*Math.sin(t*19+s);
+        const relief=y>0&&row<5.4 ? smooth(0,.45,y) * (
+          1-(1-curl(row,q))*(1-.77*fork(row,q))+.73*ledge(row,q)) : 0;
+        p.z += w*(.028*(1-x*x) - .027*x*x + .024*canal + .0042*furrow
+          - .017*lip*(.86+.14*u)) - .008*ridge((t-.826)*9) - .016*relief;
         p.x += s*w*(.008*x*x*Math.sin(21*t+.27*s)+.009*ridge((t-.48)*15));
         p.y += w*(.011*u*u*Math.sin(t*15+u)+.006*u) + .009*s*t*t;
-        return .79+.14*lip+.092*furrow-.41*canal+.049*Math.cos(t*41-7*u);
+        return .83+.115*lip+.086*furrow-.48*canal+.23*relief+.048*Math.cos(t*41-7*u);
       },
     });
-  function trace(path,color,rough=.36,vein=false) {
-    const points=[];
-    for(let i=1;i<path.length;i++) {
-      const a=path[i-1], d=path[i];
-      const n=Math.ceil(4*(Math.abs(d[0]-a[0])+Math.abs(d[1]-a[1])));
-      for(let j=i===1?0:1;j<=n;j++) {
-        const u=j/n, p=cup(mix(a[0],d[0],u),Math.acos(s*mix(a[1],d[1],u)));
-        const r=mix(a[2],d[2],u);
-        p[2] += r*(vein?.31:.27);
-        points.push([...p,r]);
-      }
-    }
-    e.sweep(points,color,{sides:vein?5:9,steps:1,rough,axis:[0,0,1]});
+  // Interpolate in the folded surface's coordinates, not across empty
+  // space between two points on the skin. Submerge most of each vein.
+  function vein(path,color) {
+    const points=Array.from({length:(path.length-1)*7+1},(_,i)=>{
+      const [row,u,r]=profile(path,i/7,3);
+      const [x,y,z]=cup(row,Math.acos(s*u));
+      return [x,y,z+r*.54,r];
+    });
+    e.sweep(points,color,{sides:5,steps:1,rough:.39,axis:along});
   }
-  trace([[1.35,-.21,.001],[1.9,.14,.008],[2.48,.19,.009],
-    [3.1,.02,.008],[3.38,-.24,.008],[3.57,-.52,.003]],0xda9e90);
-  trace([[2.55,.19,.008],[3.39,.41,.007],[4.27,.16,.005],
-    [4.68,-.11,.005],[4.84,-.36,.001]],0xe0a494);
-  trace([[2.05,-.5,.001],[2.29,-.37,.007],[2.55,-.41,.009],[2.87,-.68,.001]],fold);
-  trace([[2.28,-.32,.001],[2.71,-.31,.007],[3.01,-.4,.006],[3.17,-.5,.0005]],0x482227,.6);
-  trace([[3.7,.24,.001],[4.43,.48,.0015],[5,.45,.0011],[5.51,.23,.0009],
-    [6.15,.34,.0007],[6.64,.23,.00046],[7.73,.35,.0001]],0xaa5e59,.46,true);
-  trace([[5.4,.28,.0009],[5.78,.02,.0008],[6.12,-.06,.0005],[6.49,-.44,.0001]],0xb66e69,.44,true);
-  trace([[4.39,.45,.0009],[4.8,.59,.0007],[5.03,.71,.0001]],0x9a5652,.44,true);
+  vein([[3.7,.24,.0003],[4.43,.48,.0013],[5,.45,.0011],[5.51,.23,.00095],
+    [6.15,.34,.00076],[6.64,.23,.00054],[7.73,.35,.0001]],0xb16658);
+  vein([[5.51,.23,.0009],[5.78,.02,.0008],[6.12,-.06,.0005],[6.49,-.44,.0001]],0xc67c6e);
+  vein([[4.43,.48,.00095],[4.8,.59,.0007],[5.03,.71,.0001]],0xb06256);
+  vein([[5.8,.02,.00065],[5.51,-.17,.00058],[5.29,-.49,.00014]],0xbe6d62);
+  vein([[6.15,.34,.00072],[6.52,.54,.00042],[7.01,.69,.0001]],0xbc7363);
   e.build();
   return joint;
 }
 
-const enamel=palette([0,0x6e463c],[.27,0xb9926c],[.53,0xe4cc9f],[1,0xf3e3bf]);
-function fang(b,x,y,z,r,h,dx,dz) {
-  b.sweep([[x,y-.13*h,z+.002,r*.77],[x,y+.11*h,z,r],
-    [x+.13*dx,y+.45*h,z-.003,r*.74],[x+.57*dx,y+.79*h,z+.3*dz-.002,r*.35],
-    [x+dx,y+h,z+dz,.00014]],enamel,{sides:9,steps:2,rough:.185});
+const enamel=palette([0,0x5c3027],[.23,0x94664e],[.42,0xd8b586],[.74,0xf1dfb9],[1,0xe4d5ad]);
+function fang(b,x,y,z,r,h,dx,dz,wear=0) {
+  const bow=r*(.47+.21*Math.sin(x*126+z*71));
+  b.sweep([[x-.08*dx,y-.31*h,z+.001,r*.64],[x,y+.068*h,z,r],
+    [x+.19*dx,y+.42*h,z-bow,r*.77],[x+.59*dx,y+.78*h,z+.37*dz-bow*.65,r*(.36+.13*wear)],
+    [x+dx,y+h,z+dz,r*(.025+.32*wear)]],(t,u,v)=>enamel(t+.05*v-.06*wear),
+    {sides:10,steps:2,rough:t=>.204-.03*t+.04*wear,
+      shape(p,u,v,t,f) {
+        const chip=wear*smooth(.7,1,t);
+        p.y+=r*chip*(.36*u-.12*v);
+        return .93+.066*Math.cos(4*f+1.7*t+x*137)-.21*chip;
+      }});
 }
 
-// From the centre of the upper lip to either corner of the smile.
-function lip(a) {
-  const x = Math.sin(a), f = Math.cos(a);
-  return [.098*x, .016-.055*x*x+.0036*Math.cos(a*36+.55)+.0014*Math.sin(17*a),
-    -.013-.127*f-.0065*f**5+.0021*Math.sin(43*a)];
-}
+// Angle around the blind crown, then radius, length, inward hook,
+// backsweep and root drop in millimetres, and wear at the tip. Leave
+// a notch at the centre; the two rows have grown and worn differently.
+const upperTeeth=[
+  [-1.32,4.2,15,7,3,1.2,.66],[-1.17,4.8,22,9,4,2.2,.05],[-1.05,5.3,24,7,7,1,.23],
+  [-.89,5.8,35,10,8,3.7,0],[-.745,4.9,23,6,5,1.4,.65],[-.579,7.2,48,11,10,2.7,0],
+  [-.39,5.9,35,5,11,1.3,.1],[-.251,4.6,21,-1,6,2.5,.77],[-.115,6.1,31,6,9,.6,.1],
+  [.132,6.5,37,4,11,1,0],[.289,4.9,28,6,7,3,.2],[.438,6.4,43,3,9,1.3,0],
+  [.61,6.7,39,11,13,3.4,.19],[.749,4.9,18,4,5,1.1,.91],[.904,5.6,30,8,9,2.6,.07],
+  [1.06,4.9,28,11,6,2,0],[1.219,4.3,17,6,4,1.2,.56],[1.345,4.1,18,7,5,1.9,.17],
+];
 
 function skull(head, mat, jaw, halves) {
   const name='Listener • blind crown, upper palate and fangs';
   const b = sculpt(head, mat, name);
-  const mask=palette([0,0x9e665e],[.084,0xc49383],[.19,0xc4a699],
-    [.45,0xcdbaad],[.77,0xdecfc1],[1,0xb8a398]);
-  const surface=b.sweep([[0,.016,-.013,.098,.127],[0,.024,-.014,.107,.13],
+  // Continue the skull around the gum and back into the palate. These
+  // first three sections replace the cylinders formerly on each root.
+  const mask=palette([0,0x441916],[1.1,0x88473c],[2,0xb8796a],[3,0xc28c7d],
+    [4.5,0xc4a699],[6.6,0xcdbaad],[9.16,0xdecfc1],[11,0xb8a398]);
+  const surface=b.sweep([[0,.019,-.012,.08,.11],[0,.012,-.013,.093,.123],
+    [0,.0125,-.013,.099,.13],[0,.018,-.013,.103,.131],[0,.024,-.014,.107,.13],
     [0,.039,-.012,.118,.133],[0,.059,-.009,.125,.134],
     [0,.082,.001,.129,.13],[0,.11,.013,.121,.121],
     [0,.143,.022,.101,.102],[0,.169,.029,.062,.067],[0,.182,.034,.003,.003]],
-    mask,{plane:up,sides:112,steps:6,tiles:2,rough:t=>.265+.076*t,
+    t=>mask(11*t),{plane:up,sides:144,steps:5,tiles:2,rough:t=>.222+.119*t,
       sampleSurface:true,startCap:false,
-      shape(p,x,y,t,f) {
-        const a=Math.atan2(x,y), u=Math.abs(a), edge=lip(a);
+      shape(p,x,y,v,f) {
+        const row=v*11, t=Math.max(0,(row-3)/8);
+        const a=Math.atan2(x,y), u=Math.abs(a);
         const arch=(1-t)**2.8, muzzle=ridge((t-.16)*5.6);
         const furrow= ridge((u-.74-.56*t-.047*Math.sin(20*t))*10);
         const muscle= ridge((u-1.12-.38*t)*4.7);
-        const crimp=Math.cos(36*a+.55+1.36*Math.sin(18*t+a*4))*ridge((t-.071)*8);
+        const crimp=Math.cos(32*a+.55+1.74*Math.sin(18*t+a*4))*ridge((row-3.72)*.94);
         const drape=Math.cos(u*37-18*t+1.43*Math.sin(t*19+u*4))*muscle*muzzle;
         const nasal=ridge((u-.117)*21)*ridge((t-.344)*16);
         const archway=ridge((u-.33)*4)*ridge((t-.395+.137*u)*14);
-        p.y += (edge[1]-.016)*arch - .021*muscle*arch + .0025*crimp*t;
-        p.z += (edge[2]+.013+.127*y)*arch - .007*muzzle*y**5
-          + .014*furrow*muzzle + .0045*nasal + .005*archway
-          - .0034*crimp - .005*drape - .0022*Math.cos(8*f-11*t);
+        let swell=0,drop=0;
+        if(row<5.6&&u<1.6) for(const [angle,r,,,,sag] of upperTeeth) {
+          const root=ridge((a-angle)/(.011*r));
+          swell+=root;
+          drop+=root*sag*.001;
+        }
+        const shoulder=swell*ridge((row-2.4)*.83);
+        const scallop=ridge((row-1.4)*1.03);
+        const notch=ridge(a*14);
+        p.y += (-.055*x*x-.019*muscle+.0015*Math.cos(12*a+.55)+.0012*Math.sin(17*a))*arch
+          + (.003*notch-drop)*scallop + .0016*crimp*t;
+        p.z += (-.0065*y**5+.0016*Math.sin(28*a))*arch - .007*muzzle*y**5
+          + .014*furrow*muzzle + .0045*nasal + .005*archway - .0039*shoulder*y
+          - .0023*crimp - .005*drape - .0019*Math.cos(8*f-11*t);
         p.x *= 1 + .086*muscle*muzzle + .046*drape - .105*furrow*muzzle
-          + .012*Math.sin(14*f+11*t) + .009*Math.cos(7*f-24*t);
+          + .012*Math.sin(14*f+11*t) + .009*Math.cos(7*f-24*t) + .036*shoulder;
         return .86-.38*furrow*muzzle+.14*crimp+.145*drape-.53*nasal
-          -.094*archway-.17*x*x+.056*Math.sin(f*7+t*15)-.1*arch;
+          -.094*archway-.17*x*x+.056*Math.sin(f*7+t*15)-.1*arch+.16*shoulder-.18*scallop*swell;
       },
     });
   // The two breathing slits sit in dimples rather than circles on top
@@ -169,29 +214,22 @@ function skull(head, mat, jaw, halves) {
   for(const s of sides) {
     const slot=Array.from({length:9},(_,i)=>{
       const u=i/8, a=s*(.096+.043*u+.006*Math.sin(4*u));
-      const [x,y,z]=surface(2.58+.35*u,Math.PI/2-a);
+      const [x,y,z]=surface(5.58+.35*u,Math.PI/2-a);
       return [x,y,z-.00033,.00019+.0013*Math.sin(Math.PI*u)];
     });
     b.sweep(slot,0x311c1d,{plane:up,sides:8,steps:1,rough:.66});
-    const gum=palette([0,0xc5a398],[.48,0xb98879],[.84,0x88554d],[1,0x4e2626]);
-    for(let i=0;i<9;i++) {
-      const a=s*([.087,.235,.406,.582,.754,.91,1.061,1.205,1.333][i]+.013*Math.sin(i*9+s));
-      const [x,y,z]=lip(a);
-      const len=[.033,.024,.042,.054,.027,.036,.029,.02,.017][i]*(1+.12*Math.sin(i*7+s));
-      const r=(i===3?.0074:.00565)*(1+.13*Math.cos(i*3+s));
-      const dx=-s*(.002+.009*Math.sin(a*a+.12))+.0026*Math.sin(27*a);
-      const dz=.005+.007*Math.cos(a);
-      b.sweep([[x*1.07,y+.023,z+.015,.003],[x*1.02,y+.011,z+.007,r*1.81],
-        [x,y+.002,z+.005,r*1.47],[x,y-.003,z+.003,r*.95]],
-        gum,{sides:10,steps:3,rough:.28,shape:ripple});
-      fang(b,x,y,z+.003,r,-len,dx,dz);
-      if(i===3 || i===(s<0?6:1) || (s<0 && i===2)) {
-        const end=y-len, d=end-(i===3?.057:.034)-s*.012, tip=z+.003+dz;
-        b.sweep([[x+dx*.87,end+.004,tip-.003,.00095],[x+dx,end,tip,.00051],
-          [x+dx+.001*s,end-.009,tip+.002,.00035],[x+dx-.003*s,d+.009,tip+.008,.00027],
-          [x+dx-.004*s,d+.004,tip+.009,.00087],[x+dx-.004*s,d+.0017,tip+.009,.00158],
-          [x+dx-.004*s,d,tip+.009,.00022]],0xa08a7e,{sides:7,steps:2,rough:.13});
-      }
+  }
+  for(const [i,[a,r,len,hook,back,,wear]] of upperTeeth.entries()) {
+    // Root and saliva both follow the finished geometry, including wear.
+    const s=Math.sign(a), dx=-s*hook*.001, dz=back*.001;
+    const [x,y,z]=surface(1.25,Math.PI/2-a);
+    fang(b,x,y,z,r*.001,-len*.001,dx,dz,wear);
+    if([2,5,6,10,12].includes(i)) {
+      const end=y-len*.001, d=end-(len>37?.057:.034)-s*.012, tip=z+dz;
+      b.sweep([[x+dx*.87,end+.004,tip-.003,.00095],[x+dx,end,tip,.00051],
+        [x+dx+.001*s,end-.009,tip+.002,.00035],[x+dx-.003*s,d+.009,tip+.008,.00027],
+        [x+dx-.004*s,d+.004,tip+.009,.00087],[x+dx-.004*s,d+.0017,tip+.009,.00158],
+        [x+dx-.004*s,d,tip+.009,.00022]],0xa08a7e,{sides:7,steps:2,rough:.13});
     }
   }
   lining(head,mat,b,name,jaw,halves);
@@ -308,7 +346,8 @@ function mandible(hinge,mat,s) {
         return .92+.14*notch;
       }});
     const [u,v,w]=rim(row-.14,-Math.acos(-s*(.66-.07*t)));
-    fang(b,u,v-.002,w,r*.74,h*(1.1+.24*t),-s*(.008+.006*t),.003+.003*t);
+    fang(b,u,v-.002,w,r*.74,h*(1.1+.24*t),-s*(.008+.006*t),.003+.003*t,
+      .29+.26*Math.sin(8*i+s));
   }
   b.build();
   return rim;

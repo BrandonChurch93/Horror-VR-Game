@@ -125,13 +125,14 @@ export function palette(...stops) {
 }
 
 // Cardinal spline through authored cross sections [x,y,z,radius,depth?].
+// Use three channels for a curve drawn on a surface [row,offset,width].
 // 'plane' fixes their normal for a torso/skull; otherwise transport the
 // previous section's width axis along the bend without a twist at the tip.
-function profile(path, row) {
+export function profile(path, row, channels = 5) {
   const i = Math.min(Math.floor(row), path.length - 2), t = row - i;
   const a = path[Math.max(i - 1, 0)], b = path[i], c = path[i + 1], d = path[Math.min(i + 2, path.length - 1)];
   const p = [];
-  for (let j = 0; j < 5; j++) {
+  for (let j = 0; j < channels; j++) {
     const lo = b[j] ?? b[3], hi = c[j] ?? c[3];
     const m = (hi - (a[j] ?? a[3])) / 2, n = ((d[j] ?? d[3]) - lo) / 2;
     p.push(lo + t * (m + t * (3 * (hi - lo) - 2 * m - n + t * (2 * (lo - hi) + m + n))));
