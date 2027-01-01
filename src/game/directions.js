@@ -658,6 +658,29 @@ function warningMix(sounds, statueChasing = false, roomHunt = false) {
   return { track, sting, hunted, mixed };
 }
 
+// The Statue can keep the heart racing long after the aiming lesson
+// expires. Only its own confirmed hunt can explain that pulse while a
+// Listener passes. A second hunt can start out of range of its sting.
+function makeHuntMix() {
+  const hunts = new Set();
+  return (sounds, statueChasing, roomHunt) => {
+    const mix = warningMix(sounds, statueChasing, roomHunt);
+    if (!mix.hunted) hunts.clear();
+    else for (const s of sounds) {
+      if (s.what === 'hunt starts') hunts.add(s.who);
+      if (s.what === 'hunt ends') hunts.delete(s.who);
+    }
+    if (!mix.sting && hunts.size === 1 && hunts.has('statue')) {
+      const themes = sounds.find(s => s.what === 'music')?.near ?? [];
+      if (themes.every(t => t.who === 'statue' || t.who === 'listener')) {
+        mix.statueOnly = true;
+        mix.listenerNear = themes.some(t => t.who === 'listener');
+      }
+    }
+    return mix;
+  };
+}
+
 // A search can end before the music does. Use only the guard's mix,
 // never a creature's mode, path or position. A hidden guard has a
 // heartbeat even in an empty room. Only a hunted pulse counts here.
@@ -716,9 +739,12 @@ function carpetLeg(arch, b) {
 // location of a hunter. A chase sting can precede the music. Remember
 // who made it only while the heartbeat agrees and the mix stays clear.
 export function makeTabletWarning(escapeLeg, toCover, controls = () => null, escapeHint) {
+  const readMix = makeHuntMix();
+  let passingListener = false;
   let hunted = false, pursuit = null, cue = null, wait = '', heldRoom = null, fleeing = false;
   function hear(sounds, coverCue, roomHunt = false) {
-    const mix = warningMix(sounds, pursuit === 'statue', roomHunt);
+    const mix = readMix(sounds, pursuit === 'statue', roomHunt);
+    passingListener = mix.listenerNear;
     const { track, sting, mixed } = mix;
     const spotted = wait === SPOTTED.line;
     // A racing heart tells us to clear the view even if two themes
@@ -779,6 +805,9 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null, esc
     }
     return null;
   }
+  function stopForListener(b) {
+    return { warning: b.pace === 'still' ? HOLD_STILL.line : 'Listener: stop', escape: { heading: HOLD_STILL.heading } };
+  }
   function panel(b, key, route) {
     // Remember the guard's own successful switch, not where a hunter
     // goes next. Don't order the beam back on just for leaving that room.
@@ -803,6 +832,9 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null, esc
       return { warning: 'Leaving cover', escape: { heading: SPOTTED.heading } };
     if ((b.phase === 'exiting' && wait === SPOTTED.line) || (b.phase === 'free' && fleeing))
       return { warning: flee(b, key), escape: { heading: LAMP_ESCAPE } };
+    // Suppress the bearing, not the pursuit. Losing the room hold must
+    // immediately give the beam or switch advice back.
+    if (b.phase === 'free' && passingListener && b.statueHold === 'room') return stopForListener(b);
     if (b.phase === 'free' && pursuit === 'statue') {
       // The rules confirm a stop, not the torch button, the room the
       // camera is in or the switch state. Only a charge gets this cue.
@@ -839,8 +871,7 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null, esc
       }
     }
     // Do not pair a stop instruction with an arrow to keep walking.
-    if (b.phase === 'free' && cue === 'listener')
-      return { warning: b.pace === 'still' ? HOLD_STILL.line : 'Listener: stop', escape: { heading: HOLD_STILL.heading } };
+    if (b.phase === 'free' && cue === 'listener') return stopForListener(b);
     return { warning: ordinary(b, key) };
   }
   // The switch may still be in reach after the chase ends. Confirm only
@@ -863,6 +894,8 @@ export function makeTabletWarning(escapeLeg, toCover, controls = () => null, esc
 
 export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   const shown = new Set();
+  const readMix = makeHuntMix();
+  let roomWait = false;
   let current = '', until = -1, waited = false, runner = false, escape = null, lastSound = -1;
   let dock = null, quietAfter = -1, stride = null, statueChasing = false;
   // A Listener charges the noise, not the place where the guard stops.
@@ -900,9 +933,9 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     if (!leg || (b.prompt && !(leg.carpet && b.pace !== 'still' && passingCarpetProp(b)))) return null;
     return escapeNotice(leg, key);
   }
-  function listen(sounds, b, now, headset, dockCover = null, inLane = true, repair = null) {
+  function listen(sounds, b, now, headset, dockCover = null, inLane = true, repair = null, statueHold = b.statueHold) {
     lastSound = now;
-    const { track, sting, hunted, mixed } = warningMix(sounds, statueChasing && current === 'statue');
+    const { track, sting, hunted, mixed, statueOnly, listenerNear } = readMix(sounds, statueChasing && current === 'statue');
     statueChasing = hunted && !mixed && (sting ? sting === 'statue' : statueChasing && track === 'statue');
     if (mixed || sting || !hunted) runner = false;
     // Only start a dock escape in the bottle lane. The H1 entrance is
@@ -910,6 +943,18 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     const toCrate = dock?.code === 'H1' && current === 'heard' && hunted && !mixed && !sting;
     dock = inLane || toCrate ? dockCover : null;
     const key = tabletKey ?? (() => headset ? 'X' : 'Tab');
+    // The room holds the Statue without aiming. Wait out the other
+    // theme, then restore the turn once, even if the Statue is audible.
+    // Don't consume or restart the aiming lesson, or cover a hand action.
+    const pinned = statueOnly && statueHold === 'room' && b.phase === 'free' && !b.loadMoving && !(b.holding >= 0) &&
+      !(b.steps < b.saidUntil) && (!b.prompt || (b.pace === 'still' && byButton(b)));
+    const resume = roomWait && pinned && !listenerNear && b.pace === 'still';
+    roomWait = pinned && listenerNear;
+    if (roomWait) {
+      if (b.tablet) return null;
+      return b.pace === 'still' ? escapeNotice(HOLD_STILL, key) : FIRST_WARNING.listener;
+    }
+    if (resume && !b.tablet) return { resume: true };
     // Don't give contradictory advice when the music overlaps, interrupt
     // the player's hands, or tell a hiding guard to go back outside.
     // A switch can already be in reach on the single tick of the sting.
@@ -1002,7 +1047,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     if (current === 'statue' && statueChasing) {
       // Switching the beam on doesn't mean it's on target. Don't send
       // the guard toward the next door while the Statue is charging.
-      if (now >= until && (b.statueHold === 'room' || (b.torch && b.statueHold === 'beam'))) {
+      if (now >= until && (statueHold === 'room' || (b.torch && statueHold === 'beam'))) {
         current = '';
         return { resume: true };
       }
@@ -1069,12 +1114,17 @@ export function clearForNotice(b, look, hunters, advice, tabletShown = false) {
   if (b.tablet || (tabletShown && !(carpet && b.pace === 'run'))) return false;
   if (carpet && (Math.cos(look) < -.5 || (b.x <= HALL_RUNNER.east && Math.sin(look) < -.5))) return false;
   const allowBehind = carpet || advice?.flee || advice?.light || advice?.cover === 'H11' || (advice?.holdStill && b.pace === 'still') ||
+    (advice?.stop && b.statueHold === 'room') ||
     (advice?.route && b.pace === 'run');
   return !hunters.some(c => {
     if (!c.awake) return false;
     const dx = c.x - b.x, dz = c.z - b.z;
     if (dx * dx + dz * dz >= 36) return false;
-    return !allowBehind || dx * Math.sin(look) + dz * Math.cos(look) <= 0;
+    // A close, pinned Statue behind the guard mustn't eat the turn
+    // back to the repair after the Listener goes quiet. Check each
+    // hunter separately: that exception never applies to the patrol.
+    const pinned = advice?.route && b.statueHold === 'room' && c.id === 'statue' && c.lit && c.mode === 'chase';
+    return !(allowBehind || pinned) || dx * Math.sin(look) + dz * Math.cos(look) <= 0;
   });
 }
 

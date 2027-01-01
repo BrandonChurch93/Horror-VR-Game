@@ -1260,6 +1260,66 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     const atWall = makeFirstWarning();
     atWall(mixed, darkHall, 125, vr);
     assert.deepEqual(atWall(both, { ...darkHall, statueHold: 'room' }, 129, vr), { resume: true });
+    // From Great Hall to Storage with the volume down. The Statue
+    // chase outlives its first lesson. A second theme isn't a second
+    // hunter, but a second hunt can start without a nearby sting.
+    {
+      const foot = makeFirstWarning(), camera = makeTabletWarning(foot.escape, directions.toCover);
+      const start = who => ({ what: 'hunt starts', who });
+      const end = who => ({ what: 'hunt ends', who });
+      const bronze = [music('statue'), hunted];
+      const corridor = { ...darkHall, x: 26.55, z: 11.79, yaw: Math.PI / 2, torch: true, statueHold: 'room' };
+      const stopped = { ...corridor, pace: 'still' };
+      const open = { ...stopped, tablet: true };
+      const route = { room: 'corridor', next: 'Storage', bearing: 0, door: 'D2', code: 'J4', turn: 'Ahead' };
+      const tick = (t, sounds, feet, hold) => {
+        camera.hear(sounds);
+        return foot(sounds, feet, t, vr, null, true, route.code, hold);
+      };
+      const first = tick(297.25, [...bronze, start('statue'), charge], darkHall);
+      assert.equal(pause(first).action, beam);
+      assert.deepEqual(tick(301.25, bronze, light, 'beam'), { resume: true });
+      assert.equal(tick(319.75, both, light, 'beam'), null);
+      // The fresh rules hold arrives before the body updates.
+      const stop = tick(322, both, { ...corridor, statueHold: 'beam' }, 'room');
+      assert.equal(stop.text, stopCue);
+      const frozen = { id: 'statue', x: 29.08, z: 12.29, mode: 'chase', awake: true, lit: true };
+      const passing = { id: 'listener', x: 26.34, z: 11.79, awake: true };
+      const visible = (p, advice, targets, yaw = p.yaw) => clearForNotice(p, yaw, targets, advice);
+      assert(visible(corridor, stop, [frozen]));
+      assert(!visible(corridor, stop, [frozen, passing]));
+      const hold = tick(322.25, both, stopped);
+      assert.equal(hold.text, holding);
+      assert(visible(stopped, hold, [frozen]));
+      assert(!visible(stopped, hold, [frozen, passing]));
+      assert(!visible(stopped, hold, [frozen], -stopped.yaw));
+      assert.equal(tick(323, both, open), null);
+      assert.deepEqual(camera.panel(open, key(), route), { warning: 'Danger · Hold still', escape: { heading: 'Danger' } });
+      assert.equal(camera.read({ ...open, pace: 'walk' }, key(), route), 'Listener: stop');
+      assert.equal(camera.read({ ...open, statueHold: 'beam' }, key(), route), 'Beam holds the Statue');
+      assert.equal(camera.read({ ...open, statueHold: null }, key(), route), 'Check the Statue');
+      assert(camera.statueChasing);
+      assert.equal(tick(333.5, both, stopped).text, holding);
+      assert.deepEqual(tick(336, bronze, stopped), { resume: true });
+      assert.equal(tick(336.25, bronze, stopped), null);
+      assert.deepEqual(camera.panel(open, key(), route), { warning: 'Room lights hold it', statueHold: 'room' });
+      const turn = { route: true };
+      assert(visible(stopped, turn, [frozen]));
+      assert(!visible(stopped, turn, [frozen], -stopped.yaw));
+      assert(!visible({ ...stopped, statueHold: 'beam' }, turn, [frozen]));
+      assert(!visible(stopped, turn, [frozen, { ...passing, x: 28 }]));
+      for (const patch of [{ prompt: 'Grip' }, { phase: 'hidden' }, { holding: 1 }, { loadMoving: true }])
+        assert.equal(tick(337, both, { ...stopped, ...patch }), null);
+      assert.equal(tick(338, both, stopped, null), null);
+      assert.equal(tick(339, [music('lamp', 'listener', 'statue'), hunted], stopped), null);
+      assert.equal(tick(340, both, stopped).text, holding);
+      assert.equal(tick(341, [...both, start('listener')], stopped), null);
+      assert.equal(tick(342, both, stopped), null);
+      assert.notEqual(camera.read(open, key(), route), 'Danger · Hold still');
+      assert.equal(tick(343, [...both, end('listener')], stopped).text, holding);
+      assert.equal(tick(344, [...both, end('statue'), start('listener')], stopped), null);
+      assert.equal(tick(345, both, stopped), null);
+    }
     for (const sounds of [mixed, both]) {
       watch.hear(sounds);
       assert(watch.statueChasing);
