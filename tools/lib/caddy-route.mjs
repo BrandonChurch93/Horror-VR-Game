@@ -30,6 +30,7 @@ export async function prepare({withBucket=false}={}){
   const pieces={cart_fallen,chairs_fallen,torch,clatter,...(withBucket && {clang})};
   const base='https://fixture.invalid/',assets=[corridor,...Object.values(pieces)];
   const files=new Map(assets.map(p=>[base+p.file,p]));
+  assert(files.delete(base+pieces.torch.file)); // Placement stays in the manifest; the lamp is built in memory.
   const {fetch,ProgressEvent}=globalThis,proto=T.TextureLoader.prototype,load=proto.loadAsync;
   try{
     globalThis.fetch=async request=>{

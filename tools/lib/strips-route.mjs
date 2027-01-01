@@ -41,6 +41,7 @@ export async function museum({storage=false,armour=false}={}){
   // call, including thrown things, the fire doors and the actual latch.
   const base='https://fixture.invalid/',assets=[...Object.values(rooms),...Object.values(items)];
   const files=new Map(assets.map(p=>[base+p.file,p]));
+  assert(files.delete(base+items.torch.file)); // Placement stays in the manifest; the lamp is built in memory.
   const {fetch,ProgressEvent}=globalThis,proto=T.TextureLoader.prototype,load=proto.loadAsync;
   try{
     globalThis.fetch=async req=>{

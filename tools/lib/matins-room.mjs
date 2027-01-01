@@ -29,6 +29,7 @@ export async function lab(){
     .filter(([k,p])=>k==='torch'||p.place.some(v=>Object.hasOwn(rooms,v.room))));
   const assets=[...Object.values(rooms),...Object.values(items)],files=new Map(assets.map(p=>[base+p.file,p]));
   eq([files.size,hash(assets.map(p=>[p.file,p.sha256]))],[36,'30c2f53d1c4f34fee73d0c01e7690b048f6711338d39a9a6472a57d86628b9f8']);
+  assert(files.delete(base+items.torch.file)); // Placement stays in the manifest; the lamp is built in memory.
   const proto=T.TextureLoader.prototype,old=proto.loadAsync;
   const host=setup({fetch:async req=>{
     const p=files.get(req.url);assert(p&&files.delete(req.url));

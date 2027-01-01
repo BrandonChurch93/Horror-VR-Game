@@ -21,6 +21,7 @@ export async function fixtures(){
   const list=[...Object.values(rooms),...Object.values(items)];
   const assets=list.map(p=>[p.file,p.sha256]),files=new Map(list.map(p=>[base+p.file,p]));
   eq([files.size,assets.length,hash(assets)],[42,42,seal]);
+  assert(files.delete(base+items.torch.file)); // Placement stays in the manifest; the lamp is built in memory.
   const {fetch,ProgressEvent}=globalThis,proto=T.TextureLoader.prototype,old=proto.loadAsync;
   try{
     globalThis.fetch=async req=>{
