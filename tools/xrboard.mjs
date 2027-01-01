@@ -237,11 +237,13 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     const edge = Object.assign(() => true, { hint: () => action });
     const heading = coverHeading(warning, minute + ' AM · ' + DAWN_GOAL);
     const status = coverStatus(coverPrompt(input, edge, stall, true, full, heading));
-    const exit = status.exit;
+    const exit = status.exit, ink = status.danger ? '#ffce80' : undefined;
     const release = 'Release ' + (full ? input.use : input.grab).toLowerCase() + ' to stay';
-    const controls = action.pushLeft ? [release, '15 cm to exit'] : [exit];
+    const controls = action === 'push' ? [] : action.pushLeft ? [release, '15 cm to exit'] : [exit];
     for (const width of [375, 480]) {
-      const lines = [{ text: status.heading, size: .215, bold: true, gap: .32 }, { text: status.exit, size: .215 }];
+      const lines = exit
+        ? [{ text: status.heading, size: .215, bold: true, ink, gap: .32 }, { text: exit, size: .215 }]
+        : [{ text: status.heading, size: .24, bold: true, ink }];
       board.canvas.width = width;
       printed.length = 0;
       w.hide();
@@ -251,7 +253,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       // A missed squeeze or open hand must still fit at the original size.
       const minScale = rows.length === 4 ? .92 ** 3 : 1;
       say(board.fits && board.small >= minScale && JSON.stringify(printed) === JSON.stringify(rows),
-        'whole dawn clock and ' + exit + ' at ' + width + ' px', printed.join(' | '));
+        'whole dawn clock ' + (exit ? 'and ' + exit : 'without an exit hint') + ' at ' + width + ' px', printed.join(' | '));
     }
   }
 }

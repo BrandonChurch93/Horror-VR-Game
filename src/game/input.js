@@ -325,10 +325,9 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
   const action = byHand && edge.hint?.(h, inside);
   if (action === 'approach') return '';
   const wait = inside && waitingInCover(heading);
-  // A search isn't an invitation to press E, squeeze or start sliding.
-  // Only suppress the idle hint. An actual stroke still needs its
-  // cancellation distance, and an entry grip or a miss needs release.
-  if (wait && (!action || action === 'take' || action === 'left' || action === 'right'))
+  // A search isn't an invitation to leave. Hide only idle exit hints:
+  // a held stroke needs its cancellation distance, a miss needs release.
+  if (wait && (!action || action === 'take' || action === 'push' || action === 'left' || action === 'right'))
     return tablet ? '' : heading;
   const exit = prefix + 'Exit: ';
   if (!action) {
@@ -350,7 +349,6 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
     const move = action.slide ? 'slide ' + action.slide : inside ? 'push' : 'pull';
     return prefix + key + ' held: ' + move + ' ' + cm;
   }
-  if (wait && action === 'push') return prefix + 'Exit bar: ' + key.toLowerCase();
   if (inside && heading && action === 'retry')
     return prefix + (wait ? 'Missed · Release ' + key.toLowerCase() : 'Release ' + key.toLowerCase() + '. Retry.');
   if (action === 'retry') return 'Release ' + key.toLowerCase() + '. Squeeze again on the bar.';

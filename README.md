@@ -165,9 +165,9 @@ On desktop, face the entrance and press E at the prompt. In VR, use the ribbed h
 
 Let go at green. The grip stays green while “Getting in” is visible, even as your fingers open. You don't need to squeeze again. Green confirms the move, not that you escaped the hunter. To leave, take the inside handle and push the door away, slide the cloth or squeeze the bar.
 
-Under the van or the striped trolley, “Danger · Stay hidden” replaces the exit instruction until the warning clears or you’re spotted. You can still risk leaving with one squeeze of the inside bar or one press of E.
+“Danger · Stay hidden” replaces the exit instruction while a hunter is nearby. Watch the gap. After the last repair you can still read the clock without raising the tablet. If the warning clears, the usual controls return. If it changes to “Spotted · Get out”, leave right away.
 
-Let go partway through a push or slide to stay inside. Once you see “Getting out”, you can release the grip. The game has accepted the exit. You don't need a second squeeze or another press of E. Check the opening before you commit: “Getting out” is not an all-clear.
+You can still risk leaving during the warning. If you start a push or slide, the bar shows how far you have to go. Let go before green to stay inside. Under the van or striped trolley, one squeeze commits you to leaving. On desktop, one press of E does the same in any hiding place. “Getting out” confirms the move, not that the way is clear.
 
 At the [wolf exhibit](FLOWS.md#hide-in-the-wolf-diorama), turn right around the glass and look for the brass paw. Amber ends mean you can reach the handle. Blue bands mean you're holding it. Pull toward you until the handle turns green. The number shows how far you still have to pull.
 

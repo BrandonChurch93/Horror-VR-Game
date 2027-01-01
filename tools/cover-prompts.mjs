@@ -812,10 +812,6 @@ function pauseUnderCover(spot, hands, full = false, headset = false, tablet = fa
   return pauseInfo(session, view, pausedWarning(view, null, null, b), hands, headset);
 }
 function underCover(W, edge, spot, exit) {
-  function duringSearch(heading, tablet = false) {
-    if (!exit.endsWith(' + push')) return tablet ? '' : heading;
-    return (tablet ? '' : heading + DISPATCH_BREAK) + 'Exit bar: ' + W.grab.toLowerCase();
-  }
   body.start();
   body.words(W, null, edge);
   way.hide();
@@ -892,7 +888,7 @@ function underCover(W, edge, spot, exit) {
       assert(!body.human().leave);
     }
     body.step(blank, { ...n, coverWait: wait });
-    assert.equal(b.prompt, duringSearch(watched));
+    assert.equal(b.prompt, watched);
   }
   // The minute advances during the warning, including while the tablet
   // owns the clock. Discovery puts the exit first, never a suggestion to wait.
@@ -901,7 +897,7 @@ function underCover(W, edge, spot, exit) {
     n.coverGoal = minute + ' AM · Survive until 6 AM';
     body.step({ ...blank, tablet }, n);
     const heading = wait + ' · ' + minute + ' / 6 AM';
-    assert.equal(b.prompt, duringSearch(heading, tablet));
+    assert.equal(b.prompt, tablet ? '' : heading);
     assert.equal(n.coverWait, wait);
     assert(!body.human().leave);
   }
@@ -923,7 +919,9 @@ function underCover(W, edge, spot, exit) {
   for (const cue of [wait, coverWait([], true)]) for (const tablet of [false, true]) {
     n.coverWait = cue;
     body.step({ ...blank, tablet }, n);
-    assert.equal(b.prompt, cue === wait ? duringSearch(cue, tablet) : (tablet ? '' : cue + DISPATCH_BREAK) + 'Exit: ' + exit);
+    const heading = tablet ? '' : cue;
+    const shown = cue === wait ? heading : [heading, 'Exit: ' + exit].filter(Boolean).join(DISPATCH_BREAK);
+    assert.equal(b.prompt, shown);
     body.step({ ...blank, tablet, use: true }, n);
     const leaving = cue === wait || tablet ? 'Getting out' : 'Spotted' + DISPATCH_BREAK + 'Getting out';
     assert.equal(b.prompt, leaving);
@@ -1045,7 +1043,8 @@ function pushOut(W, spot, full) {
   move(0, false);
   const idle = label(alarm);
   assert.equal(idle, alarm + DISPATCH_BREAK + 'Exit: ' + key.toLowerCase() + ' + push');
-  assert.equal(label(alert), alert + DISPATCH_BREAK + 'Exit bar: ' + key.toLowerCase());
+  assert.equal(label(alert), alert, 'open hand at the push bar');
+  assert.equal(label(alert, true), '', 'only the tablet shows the warning');
   move(0, true, true);
   assert.equal(label(alarm), alarm + DISPATCH_BREAK + key + ' held: push 15 cm');
   const release = 'Release ' + key.toLowerCase() + ' to stay · ';
@@ -1062,7 +1061,9 @@ function pushOut(W, spot, full) {
   assert.deepEqual(coverStatus(label(alert)), { heading: alert, danger: true, compact: 'Wait · 5:59 / 6 AM', exit: still });
   assert.equal(label(spotted, true), held);
   assert.equal(move(need / 2, false), false);
-  assert.equal(label(alert), alert + DISPATCH_BREAK + 'Exit bar: ' + key.toLowerCase());
+  assert.equal(label(alert), alert, 'release cancels the push without suggesting another');
+  assert.equal(label(alert, true), '');
+  assert.equal(label(spotted), spotted + DISPATCH_BREAK + 'Exit: ' + key.toLowerCase() + ' + push');
   assert.equal(move(need / 2, true, true), false);
   assert.equal(label(alarm), alarm + DISPATCH_BREAK + held);
   assert(!coverPrompt(W, edge, spot === locker ? stall : locker, true, full, alarm).includes('held'));
