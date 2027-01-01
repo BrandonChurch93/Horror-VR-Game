@@ -182,9 +182,11 @@ After a catch or at dawn, read the report. In VR, wait for the choice you want t
 | Retry night | X (A with the flashlight on the left) | **Retry night** or R |
 | New night | Either trigger | **New night**, Enter or Space |
 
-After a Statue catch, check whether your flashlight was off or the beam was on but not holding it. You start each retry with the flashlight on. Keep the beam on its chest and back away with S or the left stick. In play, F or the trigger on your flashlight hand switches it on and off.
+If the Statue caught you in the open, the report tells you whether the flashlight was off or the beam failed to hold it. You start each retry with the flashlight on. Keep the beam on its chest and back away with S or the left stick. In play, F or the trigger on your flashlight hand switches it on and off.
 
 If it saw you getting in, turn a corner before you hide next time. If it found you while searching, get farther away or try a locker. You can't freeze it from inside a hiding place.
+
+“It saw you leave cover” means you stepped out under a “Stay hidden” warning and the Statue saw you as you emerged. On retry, wait for the warning to clear and check the opening before you push out. If all three repairs are done, you can stay inside until dawn. If the warning changes to “Spotted”, get out now.
 
 After a Listener catch, the report names the last sound it heard you make, not necessarily the one that started the chase. If it heard you walking or running, release Shift and hold Z + S to sneak back, or center the left stick and tilt it halfway back. If it could hear you even while sneaking, stand still and let it pass. Your thrown distractions don't count as footsteps.
 
