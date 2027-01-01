@@ -851,7 +851,7 @@ function queuedGrip(W, h, inside, warning = '') {
     music.near.push({ who: 'statue' });
     n.coverWait = coverWait(mix);
     const danger = antiquities(h) ? wait + ' · 5:59 / 6 AM' : wait;
-    assert.equal(move(.08, true), danger + DISPATCH_BREAK + W.grab + ' held: 7 cm left');
+    assert.equal(move(.08, true), danger + DISPATCH_BREAK + 'Release ' + W.grab.toLowerCase() + ' to stay · 7 cm to exit');
     music.near.pop();
     n.coverWait = coverWait(mix);
     assert.equal(move(.08, true), held);
@@ -860,9 +860,20 @@ function queuedGrip(W, h, inside, warning = '') {
   const heading = inside ? (watched || coverGoal) + DISPATCH_BREAK : '';
   const hand = XR.hands.light === 'right' ? 'left' : 'right';
   const slide = h === rail && !inside ? 'right' : hand;
-  const distance = slides.includes(h) ? (warning ? '1 cm to go' : 'slide ' + slide + ' 1 cm')
-    : warning ? '1 cm left' : inside ? 'push 1 cm' : 'pull 1 cm';
-  assert.equal(move(need - .001, true), heading + W.grab + ' held: ' + distance);
+  if (warning === wait) {
+    // Let go partway and keep moving with an open hand. Neither
+    // crossing the latch nor the next rules tick should let us out.
+    assert.equal(move(need / 2, true), heading + 'Release ' + W.grab.toLowerCase() + ' to stay · 8 cm to exit');
+    assert.equal(move(need / 2, false), idle);
+    assert.equal(move(need, false), idle);
+    assert(!b.exitQueued && !body.human().leave);
+    assert.equal(b.hidden, h.i);
+    move(need / 2, true, true);
+  }
+  const motion = slides.includes(h) ? 'slide ' + slide : inside ? 'push' : 'pull';
+  const last = warning === wait ? 'Release ' + W.grab.toLowerCase() + ' to stay · 1 cm to exit'
+    : W.grab + ' held: ' + motion + ' 1 cm';
+  assert.equal(move(need - .001, true), heading + last);
   assert(!b.exitQueued);
   const facts = warning === wait ? (antiquities(h) ? '5:59 / 6 AM' + DISPATCH_BREAK : '') : heading;
   const pending = inside ? facts + 'Getting out' : 'Getting in';
@@ -914,7 +925,8 @@ function pushOut(W, spot, full) {
   assert.equal(label(alert), alert + DISPATCH_BREAK + 'Exit bar: ' + key.toLowerCase());
   move(0, true, true);
   assert.equal(label(alarm), alarm + DISPATCH_BREAK + key + ' held: push 15 cm');
-  assert.equal(label(wait), wait + DISPATCH_BREAK + key + ' held: 15 cm left');
+  const release = 'Release ' + key.toLowerCase() + ' to stay · ';
+  assert.equal(label(wait), wait + DISPATCH_BREAK + release + '15 cm to exit');
   assert.equal(move(need / 2, true), false);
   const held = key + ' held: push 8 cm';
   assert.equal(label(alarm), alarm + DISPATCH_BREAK + held);
@@ -922,9 +934,14 @@ function pushOut(W, spot, full) {
   assert.equal(label(spotted), spotted + DISPATCH_BREAK + held);
   assert.equal(pauseUnderCover(spot, source, full, true, false, spotted).handAction, held);
   assert.equal(pauseUnderCover(spot, source, full, true, false, wait).handAction, 'Stay hidden');
-  const still = key + ' held: 8 cm left';
+  const still = release + '8 cm to exit';
   assert.equal(label(alert, true), still);
   assert.deepEqual(coverStatus(label(alert)), { heading: alert, danger: true, compact: 'Wait · 5:59 / 6 AM', exit: still });
+  assert.equal(label(spotted, true), held);
+  assert.equal(move(need / 2, false), false);
+  assert.equal(label(alert), alert + DISPATCH_BREAK + 'Exit bar: ' + key.toLowerCase());
+  assert.equal(move(need / 2, true, true), false);
+  assert.equal(label(alarm), alarm + DISPATCH_BREAK + held);
   assert(!coverPrompt(W, edge, spot === locker ? stall : locker, true, full, alarm).includes('held'));
   assert(!coverPrompt(W, edge, spot, false, full).includes('held'));
   move(need / 2, true, false, true);
@@ -1061,7 +1078,12 @@ function fittedSlide(h, W, hand, inside, full) {
   if (inside) {
     assert.equal(label(alarm), alarm + DISPATCH_BREAK + held + '8 cm');
     assert.equal(label(alarm, true), held + '8 cm');
-    assert.equal(label(wait), wait + DISPATCH_BREAK + key + ' held: 8 cm to go');
+    const still = 'Release ' + key.toLowerCase() + ' to stay · 8 cm to exit';
+    assert.equal(label(wait), wait + DISPATCH_BREAK + still);
+    assert.equal(label(wait, true), still);
+    const spotted = coverWait([], true);
+    assert.equal(label(spotted), spotted + DISPATCH_BREAK + held + '8 cm');
+    assert.equal(label(spotted, true), held + '8 cm');
     assert.equal(pauseUnderCover(h, source, full, true).handAction, held + '8 cm');
   }
   move(need / 2, false);
@@ -1118,7 +1140,7 @@ for (const light of ['left', 'right']) {
   for (const full of [false, true]) holdThroughEntry(W, full);
   for (const h of [confessional, wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) for (const inside of [false, true]) queuedGrip(W, h, inside);
   // A patrol takes priority until the stroke is complete.
-  for (const h of [wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) queuedGrip(W, h, true, wait);
+  for (const h of [sentry, wardrobe, ...slides, officeLocker, lid, shrine, ...freight]) queuedGrip(W, h, true, wait);
   underCover(W, edge, van, 'squeeze ' + hand + ' grip');
   underCover(W, edge, tree, hand + ' grip + slide ' + hand);
   underCover(W, edge, booth, hand + ' grip + slide ' + hand);

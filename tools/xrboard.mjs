@@ -160,15 +160,27 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
 // motion readable as the count drops through single digits.
 {
   const { w } = make(), board = w.boards.small;
-  board.canvas.width = 306;
   for (const hand of ['Left', 'Right']) {
+    board.canvas.width = 306;
     const held = hand + ' grip held:';
-    for (const motion of ['pull 20 cm', 'pull 10 cm', 'pull 1 cm', 'push 15 cm', 'slide left 10 cm', 'slide right 1 cm', '8 cm left', '15 cm to go']) {
+    for (const motion of ['pull 20 cm', 'pull 10 cm', 'pull 1 cm', 'push 15 cm', 'slide left 10 cm', 'slide right 1 cm']) {
       const text = held + ' ' + motion;
       printed.length = 0;
       w.frame({ screen: null, prompt: { lines: [{ text, size: .28 }] }, head: [0, 1.62, 0], yaw: 0 });
       say(board.fits && board.small === 1 && printed.length === 2 && printed[0] === held && printed[1] === motion,
         'Whole grip motion: ' + text, printed.join(' / '));
+    }
+    board.canvas.width = 384;
+    const input = hand === 'Left' ? WORDS.headset : WORDS['headset, flashlight left'];
+    const box = coverMap.find(h => h.code === 'H11');
+    for (const full of [false, true]) for (const cm of [15, 8, 1]) {
+      const edge = Object.assign(() => true, { hint: () => ({ pushLeft: cm / 100 }) });
+      const { exit } = coverStatus(coverPrompt(input, edge, box, true, full, 'Danger · Stay hidden'));
+      const release = 'Release ' + hand.toLowerCase() + (full ? ' trigger' : ' grip') + ' to stay';
+      printed.length = 0;
+      w.frame({ screen: null, prompt: { lines: [{ text: exit, size: .215 }] }, head: [0, 1.62, 0], yaw: 0 });
+      say(board.fits && board.small === 1 && printed.length === 2 && printed[0] === release && printed[1] === cm + ' cm to exit',
+        'Sentry box: keep release and exit distance intact: ' + exit, printed.join(' / '));
     }
   }
 }
@@ -226,14 +238,19 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     const heading = coverHeading(warning, minute + ' AM · ' + DAWN_GOAL);
     const status = coverStatus(coverPrompt(input, edge, stall, true, full, heading));
     const exit = status.exit;
+    const release = 'Release ' + (full ? input.use : input.grab).toLowerCase() + ' to stay';
+    const controls = action.pushLeft ? [release, '15 cm to exit'] : [exit];
     for (const width of [375, 480]) {
       const lines = [{ text: status.heading, size: .215, bold: true, gap: .32 }, { text: status.exit, size: .215 }];
       board.canvas.width = width;
       printed.length = 0;
       w.hide();
       w.frame({ screen: null, prompt: { lines }, head: [0, 1.62, 0], yaw: 0 });
-      const rows = width === 375 ? [warning, minute + ' / 6 AM', exit] : [heading, exit];
-      say(board.fits && board.small === 1 && JSON.stringify(printed) === JSON.stringify(rows),
+      const rows = width === 375 ? [warning, minute + ' / 6 AM', ...controls] : [heading, ...controls];
+      // On the narrow board only, four rows need three 8% type reductions.
+      // A missed squeeze or open hand must still fit at the original size.
+      const minScale = rows.length === 4 ? .92 ** 3 : 1;
+      say(board.fits && board.small >= minScale && JSON.stringify(printed) === JSON.stringify(rows),
         'whole dawn clock and ' + exit + ' at ' + width + ' px', printed.join(' | '));
     }
   }
@@ -937,7 +954,7 @@ for (const code of ['H1', 'H3', 'H4', 'H7', 'H8', 'H10', 'H12', 'H13', 'H14', 'H
       if (pushAlarm || slideAlarm) {
         views.push({ lines: [{ text: heading, size: .215, bold: true }, { text: exit, size: .215 }] });
         views.push({ lines: [{ text: compact + ' · ' + input.tabletKey + ': tablet', ink: '#ffce80', bold: true }, { text: exit, size: .28 }] });
-        // During a patrol, show progress without prompting a push or slide.
+        // During a patrol, name the control to release and keep the distance.
         const watched = coverHeading('Danger · Stay hidden', heading);
         const status = coverStatus(coverPrompt(input, edge, h, true, false, watched));
         warningView = { lines: [{ text: status.heading, size: .215, bold: true, ink: '#ffce80', gap: .32 },
@@ -975,8 +992,9 @@ for (const code of ['H1', 'H3', 'H4', 'H7', 'H8', 'H10', 'H12', 'H13', 'H14', 'H
         const size = w.where().prompt;
         const exit = name + ' grip held: ' + action + ' 8 cm';
         const warning = antiquities ? 'Danger · Stay hidden · 5:59 / 6 AM' : 'Danger · Stay hidden';
-        const expected = label === warningView ? [warning, name + ' grip held: 8 cm ' + (slide ? 'to go' : 'left')]
-          : tent || pushAlarm || slideAlarm ? [label.lines[0].text, exit] : ['Wait · 5:59 / 6 AM · ' + name + ' grip held: 8 cm to go'];
+        const cancel = 'Release ' + name.toLowerCase() + ' grip to stay · 8 cm to exit';
+        const expected = label === warningView ? [warning, cancel]
+          : tent || pushAlarm || slideAlarm ? [label.lines[0].text, exit] : ['Wait · 5:59 / 6 AM · ' + cancel];
         if (!clearView || Math.abs(size.wide / size.high - shape.aspect / expected.length) > 1e-6 ||
           JSON.stringify(printed) !== JSON.stringify(expected))
           (label === warningView ? warningMisses : alarmMisses).push([turn, tilt, lean, ...printed]);
@@ -985,17 +1003,17 @@ for (const code of ['H1', 'H3', 'H4', 'H7', 'H8', 'H10', 'H12', 'H13', 'H14', 'H
     say(!misses.length, name + ' grip: ' + code + ' exit fits both eyes below the opening through the patrol and ' + action, JSON.stringify(misses));
     if (crates || cupboards) {
       say(!alarmMisses.length, name + ' grip: ' + code + ' repair and push distance clear both eyes and the stroke', JSON.stringify(alarmMisses));
-      say(!warningMisses.length, name + ' grip: ' + code + ' danger and neutral distance leave the patrol in view', JSON.stringify(warningMisses));
+      say(!warningMisses.length, name + ' grip: ' + code + ' danger and release cue leave the patrol in view', JSON.stringify(warningMisses));
     }
     if (tent) say(!alarmMisses.length, name + ' grip: tent phone alert and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
     if (wardrobe) say(!alarmMisses.length, name + ' grip: wardrobe motion sensor alert and push distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
-    if (wardrobe) say(!warningMisses.length, name + ' grip: wardrobe warning and neutral distance clear the full stroke in both eyes', JSON.stringify(warningMisses));
+    if (wardrobe) say(!warningMisses.length, name + ' grip: wardrobe warning and release cue clear the full stroke in both eyes', JSON.stringify(warningMisses));
     if (office) say(!alarmMisses.length, name + ' grip: Security case alert and push distance clear both eyes through the Lobby turn', JSON.stringify(alarmMisses));
-    if (office) say(!warningMisses.length, name + ' grip: Security warning and neutral distance clear both eyes through the Lobby turn', JSON.stringify(warningMisses));
+    if (office) say(!warningMisses.length, name + ' grip: Security warning and release cue clear both eyes through the Lobby turn', JSON.stringify(warningMisses));
     if (antiquities) say(!alarmMisses.length, name + ' grip: ' + code + ' dawn clock and push distance clear the lookout and stroke', JSON.stringify(alarmMisses));
-    if (antiquities) say(!warningMisses.length, name + ' grip: ' + code + ' warning keeps the clock and neutral distance through both side turns', JSON.stringify(warningMisses));
+    if (antiquities) say(!warningMisses.length, name + ' grip: ' + code + ' warning keeps the clock and release cue through both side turns', JSON.stringify(warningMisses));
     if (slideAlarm) say(!alarmMisses.length, name + ' grip: ' + code + ' repair and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
-    if (slideAlarm) say(!warningMisses.length, name + ' grip: ' + code + ' warning and neutral distance clear the full stroke in both eyes', JSON.stringify(warningMisses));
+    if (slideAlarm) say(!warningMisses.length, name + ' grip: ' + code + ' warning and release cue clear the full stroke in both eyes', JSON.stringify(warningMisses));
     if (code === 'H19') say(!alarmMisses.length, name + ' grip: gallery 5:59 clock, warning and slide distance clear the full stroke in both eyes', JSON.stringify(alarmMisses));
     if (code !== 'H1') continue;
     // Checking the case alarm from the dock crate. A whole prompt can

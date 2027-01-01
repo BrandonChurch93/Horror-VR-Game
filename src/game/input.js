@@ -339,11 +339,11 @@ export function coverPrompt(W, edge, h, inside, full, heading = '', tablet = fal
     // Only the latch can finish a stroke, never show zero while still held.
     const mm = Math.round(distance * 1000);
     const cm = Math.max(1, Math.ceil(mm / 10)) + ' cm';
+    // Only a held, unfinished exit can still be cancelled. A spotted
+    // guard needs the direction instead, even halfway through a slide.
+    if (wait) return prefix + 'Release ' + key.toLowerCase() + ' to stay · ' + cm + ' to exit';
     const move = action.slide ? 'slide ' + action.slide : inside ? 'push' : 'pull';
-    // When the guard should wait, report progress without urging an
-    // exit. "8 cm left" could send a right-handed slide the wrong way.
-    const remaining = cm + (action.slide ? ' to go' : ' left');
-    return prefix + key + ' held: ' + (wait ? remaining : move + ' ' + cm);
+    return prefix + key + ' held: ' + move + ' ' + cm;
   }
   if (wait && action === 'push') return prefix + 'Exit bar: ' + key.toLowerCase();
   if (inside && heading && action === 'retry')

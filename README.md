@@ -93,7 +93,7 @@ The warning music has [visual cues that work with the sound off](FLOWS.md#play-w
 
 “Opens loudly” beside a hiding prompt means the Listener can hear you get in, even if you sneaked up. If you have time, let it pass or look for another green HIDE sign. A door without the warning is quieter, not silent.
 
-In cover, “Danger · Stay hidden” means a hunter is near. Watch through the opening. If you raise the tablet, the warning replaces the repair arrow. You can still read alarms and change cameras, but the Lamplighter can see the glow.
+In cover, “Danger · Stay hidden” means a hunter is near. If you’ve started pushing a door or sliding a curtain in VR, release the indicated grip or trigger before the bar turns green to stay inside. Watch through the opening. Raising the tablet replaces the repair arrow with the warning. You can still read alarms and change cameras, but the Lamplighter can see the glow.
 
 “Spotted” means a hunter has found your hiding place. Try to get out now. In VR, follow the grip instruction beside the opening. On desktop, press E, even with the tablet up. Switching off the light won't make the hunter forget. If you see “Spotted” with “Getting out”, the hunter still knows where you are. Start moving as soon as you're clear.
 
