@@ -1,4 +1,4 @@
-# Horror VR Game · Status 736 · Jan 1, 2027 MT
+# Horror VR Game · Status 737 · Jan 1, 2027 MT
 
 In progress. Phase 0 is done. The current work is the playable night (Phases 2–5), not a review. Nothing is waiting on Brandon.
 
@@ -10,16 +10,23 @@ Dec 28, via Partner: aim for Wednesday, Dec 30 for the first whole night on head
 
 Dec 30, via Partner (STATED): Brandon misses videos posted only in individual chats. Share each new gameplay clip, preview or cut here and send Partner its private link right away with what changed, measured dimensions, fps, duration and decode result. Route review requests and decisions there too. Routine updates and stills stay here.
 
+Jan 1, via Partner (STATED): avoid random stops. Keep the model and effort Brandon selected. MEASURED: the replacement build wake-up is active every 15 minutes in this chat, with no end date or model or effort override.
+
 ## Playable night
 
 - STATED scope: one full night, with three repairs, pursuit, hiding, dawn or a catch, a report and a fresh start. The rooms, creatures and sound are still works in progress.
   The private “Play it” link is in the build chat. The source repository is public.
+- MEASURED: `d8e68ef` brings the [Statue’s mask](../src/creatures/standins.js) down earlier as its jaw opens. It still advances between flashes, without steering the headset camera or changing the final reach. At the sentry box, both sockets and the full mouth now fit in both eyes in the dark frame that cut through the eyes in picture 2459. Pictures 2462–2464 show the lit frame, the dark frame and the final reach.
+- MEASURED: 371 checks passed on a managed Tesla T4 with 41 packs verified, 49 stereo pairs and no reported errors. Across 19 lunge samples, none of the 2,432 sampled rays found a near-plane cut, and neither eye was inside a tested shape. The nearest sampled surfaces were 0.234 m left and 0.239 m right, beyond the 0.05 m near plane. The office, Service corridor, Armour hall, warmup and Statue report tests passed.
+- MEASURED: in muted Quest 3 emulation on seed 1 with smooth sticks, pushing out early still led to a 5:48 AM Statue catch and the exit warning on the report. X restarted Night 1 at midnight. Releasing halfway kept the guard hidden. A 5:59 sprint led to a 6 AM win with three repairs, four hides, three chases and two close calls. Night 2 started in Security.
+- MEASURED: the private launch check passed on desktop, in a restricted Quest-style frame and in its separate tab. All three loaded the expected code and Antiquities lighting. The separate tab reached the title, reported VR unsupported without a headset and let the player mute it without starting either clock. This was a browser check, not a hardware test.
+
+### Earlier playable checks
+
 - MEASURED: `c2e51ec` tells a hidden VR player how to [cancel a push or slide](../src/game/input.js) during danger. The prompt names the hand and control in use, for example “Release left grip to stay · 8 cm to exit”. The warning and clock stay in view. Once spotted, the player gets escape directions instead. A completed push still says “Getting out”.
 - MEASURED: on a managed Tesla T4 in muted Quest 3 emulation, both attempts reached the same 77 mm push inside the Armour hall sentry box at 5:47 AM. Finishing it exposed the guard to a 5:48 Statue catch. X restarted Night 1 at midnight in Security. Releasing at that same point on retry let the bar return to rest. The Statue bent to look in at 5:48, 2.29 m away by the walking route, but did not spot the guard.
 - MEASURED: by 5:58 the warning was gone. At 5:59 the same grip position read “Left grip held: push 8 cm”. The guard finished the push, sprinted into the aisle and won at 6 AM with three repairs, four hides, three chases and two close calls. Night 2 started at midnight in Security with no active jobs or stale advice. Pictures 2458–2461 in the build chat show the choice, early catch, view after release and later push.
 - MEASURED: 295 GPU checks passed with 41 packs verified and no errors. All 36 stereo pairs had distinct lit 800 × 800 views and no sampled prompt plane was clipped. All 282 [VR text checks](../tools/xrboard.mjs), [cover prompts](../tools/cover-prompts.mjs), 60 patrol poses and Statue report checks passed. The private preview showed Camera 9 at 375 px and Camera 2 on desktop. The simulated Quest launch opened the same code in a separate tab and reported “VR unavailable” without a headset.
-
-### Earlier playable checks
 
 - MEASURED: `75beb27` changes the [Statue catch report](../src/game/screens.js) to “It saw you leave cover. Wait until ‘Stay hidden’ clears.” The [session](../src/game/session.js) checks the warning when the player commits to leaving, then checks if the Statue sees the guard emerge. Only a catch in that pursuit gets this advice. Getting spotted inside, going back into cover or a later hunt cannot carry the exit advice forward.
 - MEASURED: on a managed Tesla T4 in muted Quest 3 emulation, seed 1, smooth sticks and right flashlight, the guard pushed out of the Armour hall sentry box during “Stay hidden” at 5:47 AM. The Statue caught the guard at 5:48 with all three repairs done. The report named the exit, not the flashlight. X restarted Night 1 at midnight in Security.
@@ -926,11 +933,11 @@ Dec 30, via Partner (STATED): Brandon misses videos posted only in individual ch
 
 ### Next in the playable build
 
-Next: bring the Statue’s eyes into view as its jaw opens. MEASURED: in picture 2459 the top of both eye views cuts through the mask above the teeth. Adjust the [lunge pose](../src/creatures/standins.js), not the player’s camera. Preserve the reach, the moment of contact and the freedom to look away.
+Next: compare picture 2464 with [C3](../references/approved/catches/C3.png). Give the [Statue](../src/creatures/statue.js) weathered bronze, uneven tooth tips and less smooth fingers. Keep the single skinned mesh, the new lunge and the player’s own view.
 
-- `out/work/night736/plans.mjs` uses the original `out/work/night728/night.json.gz` controller recording via night734 and changes only the end of the retry. Keep the recording intact; do not use `--write`. The local `out/work/night736/c2e51ec-release/` folder has `early-lunge-35.jpg`, `late-before-release.jpg`, `late-stare.jpg`, `late-centre.jpg` and `receipt.json.xz`. The other catch frames are on the managed GPU volume `horror-vr-night-736`.
+- `out/work/night737/plans.mjs` uses the original `out/work/night728/night.json.gz` controller recording via night734 and changes only the end of the retry. Keep the recording intact; do not use `--write`. The local `out/work/night737/d8e68ef-lunge/` folder includes `early-lunge-32.jpg`, `early-lunge-35.jpg`, `early-lunge-50.jpg` and `receipt.json.xz`.
 - With little local space, rebuild using `node --input-type=module -e "import {build} from 'vite'; await build({build:{copyPublicDir:false}})" && cp -al public/. dist/ && node tools/lib/private-preview.mjs`. This links the unchanged public assets instead of copying them. Compare with `node tools/lib/playtest-inventory.mjs out/work/play-preview HEAD --require-current`. The [player checks](../FLOWS.md) cover controls, steering, catches, retry and dawn.
-- The local staging cache for `c2e51ec` retains only the Antiquities lighting pack for the host check. Do not deploy the folded cache. To reuse the 47-file package, run `node out/work/night723/staging.mjs expand` with room for the other packs, or use `stream` for the in-memory GPU test. For a new game revision use the rebuild command instead. The hosted game does not rely on these local files.
-- MEASURED: the 408 temporary captures were restored and hash-checked. The inactive local Blender support files are losslessly archived; recovery instructions are at the top of `out/work/night736/stow-cache.mjs`.
+- The local staging cache for `d8e68ef` retains only the Antiquities lighting pack for the host check. Do not deploy the folded cache. Hold `node out/work/night723/cache-window.mjs` open with stdin, rebuild for a new revision or run `node out/work/night723/staging.mjs expand` for the same 47 files. After upload, run `node out/work/night723/staging.mjs fold`, then send the waiting process a newline to restore the temporary captures. Use `stream` for the in-memory GPU test.
+- MEASURED: 397 temporary captures were restored and hash-checked. The inactive local Blender support files are losslessly archived; recovery instructions are at the top of `out/work/night736/stow-cache.mjs`.
 - UNKNOWN: signed-out access on Quest, headset comfort, physical controller vibration and actual device performance. The preview is private, not a public release.
 - ElevenLabs: 0 of 0 credits. First playable candidate available privately Dec 30, 2026 MT. Final game and film finish estimate: UNKNOWN.
