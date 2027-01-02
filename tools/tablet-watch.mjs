@@ -892,10 +892,13 @@ const hands = makeHands({ rig, game });
   assert.deepEqual(surfaces(), before);
 }
 const slab = tablet.group.children[0], { width, height } = slab.geometry.parameters;
-function place(grip, q = new Quaternion(), turn = [0, 0, 0, 1]) {
+function drawHand(grip, q, turn = [0, 0, 0, 1]) {
   const wish = { hands: { left: { grip, turn } }, curl: { left: { index: 0, rest: 0 } } };
   hands.frame(wish, true, { x: 0, y: 0, z: 0, q });
   assert.deepEqual(hands.state.hand, grip);
+}
+function place(grip, q = new Quaternion(), turn) {
+  drawHand(grip, q, turn);
   const inv = q.clone().invert();
   for (const x of [-width / 2, width / 2]) for (const y of [-height / 2, height / 2]) {
     const p = slab.localToWorld(new Vector3(x, y, 0)).applyQuaternion(inv);
@@ -925,9 +928,39 @@ for (const side of [-1, 1]) {
   assert(place(grip, down).y > 0); // clear the inside handle
   body.state.phase = 'free';
   assert(place(grip, down).distanceTo(carry) < 1e-5);
+
+  // Reach across the body to the case key. The tablet is still drawn
+  // four ticks after dismissal, when a fresh squeeze can take the key.
+  const look = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -33 * Math.PI / 180);
+  const inv = look.clone().invert(), reach = [-side * .156, -.37, -.71];
+  const key = new Vector3(-side * .076, -.37, -.68).applyQuaternion(inv);
+  const open = place(reach, look);
+  body.state.focus = { kind: 'job', o: { code: 'J7', wx: reach[0], wz: reach[2] } };
+  body.state.tablet = true;
+  assert(place(reach, look).distanceTo(open) < 1e-5);
+  body.state.tablet = false;
+  for (let i = 0; i < 4; i++) tablet.step({ on: false, cam: 0, session });
+  drawHand(reach, look);
+  const tucked = slab.getWorldPosition(new Vector3()).applyQuaternion(inv);
+  assert(tablet.group.visible && side * (tucked.x - open.x) > width && tucked.y < open.y);
+  for (const eye of [-XR.tablet.eyes / 2, XR.tablet.eyes / 2]) {
+    const corners = [];
+    for (const x of [-width / 2, width / 2]) for (const y of [-height / 2, height / 2])
+      for (const z of [-.004, .004]) corners.push(slab.localToWorld(new Vector3(x, y, z)).applyQuaternion(inv));
+    const across = p => side * (p.x - eye) / -p.z, up = p => p.y / -p.z;
+    assert(corners.every(p => p.z < 0));
+    assert(Math.min(...corners.map(across)) > across(key) + .05 ||
+      Math.max(...corners.map(up)) < up(key) - .05, 'tablet covers the key on a fresh grip');
+  }
+  drawHand(reach, look);
+  assert(slab.getWorldPosition(new Vector3()).applyQuaternion(inv).equals(tucked), 'redraw advanced the tuck');
+  body.state.tablet = true;
+  for (let i = 0; i < 60; i++) tablet.step({ on: true, cam: 0, session, key: 'X' });
+  assert(place(reach, look).distanceTo(open) < 1e-5);
+  body.state.focus = null;
 }
 XR.hands.light = light;
-console.log('TABLET CARRY PASS: both sides, clear sightline, raised and rolled grip, cover and return.');
+console.log('TABLET CARRY PASS: both sides, raised and rolled grip, cover, case key clearance in both eyes, redraw and return.');
 
 // Feed two physical gamepads through the real hand swap. A fresh stop
 // belongs to the flashlight, while entering reach belongs to the other hand.

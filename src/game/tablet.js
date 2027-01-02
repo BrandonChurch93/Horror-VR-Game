@@ -446,5 +446,6 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // watch/alarm list; jobs.row indexes that list after the header (1-based).
   // here, fixed, total and directions describe the guard, not the lens.
   // controls are the quiet hints. guide is the outage compass, if any.
-  return { group, sight, step, draw, reset, again, lens, aim, sees, cost, tiles, tileAt, face, top, words: () => (said ? { ...said } : null), get shown() { return shown; } };
+  return { group, sight, step, draw, reset, again, lens, aim, sees, cost, tiles, tileAt, face, top,
+    words: () => (said ? { ...said } : null), get shown() { return shown; }, get lowered() { return 1 - up; } };
 }

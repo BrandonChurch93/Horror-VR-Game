@@ -683,7 +683,10 @@ export function installXR(o) {
       const lens = promptLens(cameras, b.head.pitch, raised, coverLine);
       // Looking sideways in cover can put the exit line on the camera
       // display. Use the actual slab even during the last part of a lift.
-      const dock = XR.words.dock && (faultLine || aboutNow === 'H17' || switchLine || w.bellControl || coverLine || loadLine || exitLine) ? tabletDock() : null;
+      // Once dismissed at the case, the screen drops to the hip. Keep
+      // the repair line above the lock instead of following it down.
+      const stowingCase = aboutNow === 'J7' && !gb.state.tablet;
+      const dock = XR.words.dock && !stowingCase && (faultLine || aboutNow === 'H17' || switchLine || w.bellControl || coverLine || loadLine || exitLine) ? tabletDock() : null;
       words.dockAt(dock);
       // (R647) for words.lifted: the body's timed line for a shut hiding spot while it is the only line shown (no prompt, no panel), by its own end (saidUntil), and whether the game's tablet is drawn in this picture; else none. Not by the focus: the head may have turned away
       words.liftAt(XR.words.lifted != null && !wish.panel.on && !!w.said && !w.prompt && w.said === gb.state.said && gb.state.saidAbout === 'shut spot' ? gb.state.saidUntil : null, G.tablet.group.visible);
@@ -691,7 +694,7 @@ export function installXR(o) {
       // and looking down to work. The green confirmation stays in place.
       const atPanel = (faultLine || atRepair || routePanel) && XR.words.panelLine.jobs.includes(aboutNow);
       const repairView = ((ownLine && faultLine || atRepair) && aboutNow === 'J7') || atPanel
-        ? G.tablet.group.visible ? dock : promptEyes(cameras) : null;
+        ? G.tablet.group.visible && !stowingCase ? dock : promptEyes(cameras) : null;
       // A fresh alert needs space for a second row. Wait until the
       // tablet finishes moving before drawing either row on the sill.
       const shape = spot && XR.words.sill?.[spot.code];

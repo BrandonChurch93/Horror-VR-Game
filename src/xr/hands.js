@@ -593,6 +593,17 @@ export function makeHands({ rig, game, holdsRepair = () => false, heldPart = () 
       }
       // and its lower edge is not under the floor a resting hand has (drawn in toward a view that looks down it could be)
       if (s.floor !== null && _c.y < s.floor + slabSize.height / 2) { _c.y = s.floor + slabSize.height / 2; standAt(_c, carry); }
+      // The free hand can already be on the lock as the screen folds.
+      // Take the slab down to that hip, not straight across the key.
+      // Use the tablet's own animation so redraws don't advance the tuck.
+      if (!b.tablet && tablet.visible && b.phase === 'free' && f?.o?.code === 'J7') {
+        const stow = T.caseStow, side = XR.hands.light === 'left' ? 1 : -1;
+        const t = smoothstep(game.tablet.lowered, 0, stow.by);
+        _p.set(side * stow.side, -stow.drop, 0).multiplyScalar(t).applyQuaternion(_q);
+        holder.position.add(_p);
+        _c.add(_p);
+        adjusted = true;
+      }
       s.tabletDrawnIn = adjusted ? _p.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).distanceTo(_c) : 0;
     }
     // a thing held: the game shows its block beside the body; in a headset it is in the left hand

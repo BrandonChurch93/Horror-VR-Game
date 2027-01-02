@@ -82,10 +82,10 @@ export const XR = {
     pitch: 33.7, yaw: 29.5, roll: 21.7,   // degrees, ZYX, before mirroring
     middle: -45,                            // knob angle in degrees
   },
-  caseKey: {           // Antiquities: pads on opposite sides of the 18 mm bow, before the turn.
-    curl: [.42, .91, .94],
-    offset: [-.00356, -.02209, .09568],    // m from the key grip in the lock's frame
-    pitch: 8.465, yaw: 52.824, roll: -5.031, // degrees, ZYX, before mirroring
+  caseKey: {           // Pinch the 18 mm bow from below so the cuff stays clear at the end of the turn.
+    curl: [.39, .91, .82],
+    offset: [-.022668, .003561, .101403],  // m from the key grip in the lock's frame
+    pitch: 3.8796, yaw: 47.2163, roll: -105.9389, // degrees, ZYX, before mirroring
   },
   cups: {              // (R597, a TRIAL) the mugs of the office shelf in the glove of the hand that takes (hands.js, cupFit). The glove is
                        // drawn level, palm down, in one gesture, and the lowest point of that gesture stands `gap` over the crest of the
@@ -442,6 +442,7 @@ export const XR = {
   },
   tablet: {            // the game's tablet in the non-flashlight hand (hands.js)
     up: 0.16,          // m: centre above the grip when raised to read
+    caseStow: { side: .36, drop: .42, by: .78 }, // extra metres toward the hip while putting it away at the case
     carry: {           // m in head space: keep a relaxed hand's screen below the path ahead
       side: 0.19, drop: 0.27, depth: 0.57,
       low: 0.11, lifted: 0.01,    // blend out as the over-grip centre approaches eye level
@@ -559,11 +560,12 @@ export const XR = {
       },
     },
     // R678: leave the open glass door clear. Metres relative to the eyes at placement,
-    // angles in degrees. Look down to read below the door; look up farther to switch back.
+    // angles in degrees. On a downward look, keep the line above the
+    // entire swing of the brass pull and the key on the fixed post.
     caseLine: {
       down: 28, back: 22, inside: 0.99, floor: 0.3, slabGap: 0.04, // gap in half-eye heights
       approach: { far: 1.81, left: 1.32, up: -1.31, tilt: -20 },
-      working: { far: 0.5, left: 0.13, up: -1.25, tilt: -46 },
+      working: { far: 1.28, left: 0, up: -0.18, tilt: -8 },
     },
     long: { width: 2.4, height: 1.6, far: 2.2, up: 0, turnAway: 60, walkAway: 1.0 },         // m; a long text: the probe's result (probe.js)
     inSpot: {

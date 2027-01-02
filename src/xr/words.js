@@ -820,11 +820,12 @@ export function makeWords({ scene, hides = [] }) {
       if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);
       else keep(small, pn, head, yaw, W.sooner?.[about] ?? pn.turnAway, W.level?.[at] ?? 0,
         lens, coverLine || switchLine || pn === ROUTE || !!W.ends?.[about]);
-      // On foot the time is at the far left of one long line. Looking up
-      // and across can clip that end before the usual turn limit. Keep
-      // the world anchor until either lens runs out of room, then place
-      // it square to this heading and recalculate height for this pitch.
-      if (dawnView && small.mesh.visible && !dawnView.whole(boardCorners(small), .92)) {
+      // A turn can crop the clock or the first grip word before the
+      // usual turn limit. Check the case's ordinary anchor too: lifting
+      // the tablet can leave no room to dock above it. Re-centre that
+      // fallback only when an eye runs out of room.
+      const edgeView = dawnView ?? (about === 'J7' ? dockIs : null);
+      if (edgeView && small.mesh.visible && !edgeView.whole(boardCorners(small), .92)) {
         small.placed = false;
         keep(small, pn, head, yaw, pn.turnAway, 0, lens);
       }

@@ -433,7 +433,9 @@ function checkContact(part, mirror) {
       assert(z > .002, 'glove inside the lock barrel');
       assert(Math.abs(x) >= .009 || Math.abs(y) >= .024 || z >= .033, 'glove inside the key');
       if (bone in closest && Math.abs(y) < .022 && z < .033) {
-        const side = bone === 'thumb3' ? mirror : -mirror;
+        // The wrist approaches from below. The left thumb sits on
+        // the negative face, and the right thumb on the positive one.
+        const side = bone === 'thumb3' ? -mirror : mirror;
         if (x * side > 0) closest[bone] = Math.min(closest[bone], x * side - .009);
       }
     } else {
