@@ -2291,13 +2291,13 @@ follow(jobs[5], 40.2, 1, 'Workshop climate panel');
 // Follow the stripe through the gap, including after a dark patrol wait.
 for (const snap of [0, 30, 45]) {
   const way = makeDirections(nav, sim, floor);
-  for (const [x, z, yaw, cue] of [
+  for (const [x, z, yaw, cue, heading] of [
     [8.5, 15.6, 180, 'Ahead, then right at the knight'],
     [8.5, 18, 180, 'Step right at the knight'],
     [7.1, 18, 90, 'To the gap, then left'],
     [5.9, 18, 90, 'Turn left at the gap'],
-    [5.9, 18, 180, 'Past the cannon, then right'],
-    [5.9, 23.2, 180, 'Turn right to the keypad'],
+    [5.9, 18, 180, 'Past the cannon, then right', 0],
+    [5.9, 23.2, 180, 'Turn right to the keypad', Math.PI / 2],
     [5.9, 23.35, 90, 'Follow stripe to keypad'],
   ]) {
     const guard = { ...body, x, z, yaw: yaw * Math.PI / 180 };
@@ -2306,6 +2306,8 @@ for (const snap of [0, 30, 45]) {
     const guide = outageGuide(route, jobs[5], 'Armour hall', 'X');
     assert.deepEqual([guide.caption, guide.next, guide.angle],
       [route.bend.first, route.bend.after, arrowAngle(route.bearing)]);
+    // Test the five-degree compass arrow the player sees, not the raw bearing.
+    if (heading !== undefined) assert(guide.angle === heading, cue);
     const current = { ...session, body: { ...body, state: guard }, night: { ...night, F: {}, P: { fixing: -1 } } };
     const paused = pauseInfo(current, { night: 1, route }, null, { words: WORDS.keys });
     assert.deepEqual([paused.keyAction, paused.handAction], [cue, cue]);
