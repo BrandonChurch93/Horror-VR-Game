@@ -57,13 +57,15 @@ function runner(root, h, inside, width, offset, halfHeight = .104, inset = .45) 
 // H4 and H12 supply centre grips. The cloakroom has a single off-centre
 // grip: changing flashlight hands swaps only the inside slide.
 export function trackedSlide(root, h, curtain, width, crown, {
-  shutter, braces, offset = .18, insideStay, inset, outsideSide, removable = false,
+  shutter, braces, offset = .18, insideStay, inset, outsideSide, outsideMarker, removable = false,
 } = {}) {
   const slide = slidingCover(h, curtain.morphTargetInfluences);
   const inside = runner(root, h, true, width, offset, insideStay), outside = runner(root, h, false, width, offset, undefined, inset);
+  const marker = outsideMarker?.(outside.frame);
   let locked = false;
   function block(shut) {
     locked = shut;
+    if (marker) marker.visible = !locked;
     if (shutter) { shutter.visible = shut; curtain.visible = !shut; }
     if (removable) {
       curtain.visible = !shut;
@@ -79,6 +81,7 @@ export function trackedSlide(root, h, curtain, width, crown, {
     // the live grip. Changing flashlight hands mirrors both tracks.
     const side = light === 'left' ? -1 : 1;
     inside.frame.visible = outside.frame.visible = false;
+    if (marker) marker.visible = !locked && !here;
     if (locked && removable) return;
     if (!here) outside.place(outsideSide ?? side);
     else if (!caught && b.phase === 'hidden') inside.place(side);
@@ -89,6 +92,7 @@ export function trackedSlide(root, h, curtain, width, crown, {
     if (c.open && !locked && curtain.visible) slide.slide(c.d / c.need, exit);
     (exit ? inside : outside).follow(c, p);
     if (exit) return;
+    if (marker) marker.visible = c.open && !locked;
     panel.position.set(p[0] + c.way[0] * .135 - c.out2[0] * .03, p[1], p[2] + c.way[2] * .135 - c.out2[1] * .03);
     // The plate marks a slide along its local +X, away from the grip.
     panel.rotation.set(0, Math.atan2(-c.way[2], c.way[0]), 0);
@@ -98,6 +102,7 @@ export function trackedSlide(root, h, curtain, width, crown, {
   block(false);
   show(null);
   return { i: h.i, code: h.code, crown, show, follow, block: shutter || braces || removable ? block : null,
+    get fittedEntry() { return !!marker && !locked; },
     insideBar: insideStay && (insideStay + .016) * 2,
     state: () => ({ ...slide.state(), shutter: !!shutter?.visible, ...(braces ? { locked } : {}),
       ...(removable ? { hung: curtain.visible } : {}) }) };

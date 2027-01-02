@@ -61,6 +61,16 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   }
   const count = shell.geometry.index.count, input = scaffold || court ? shell : shell.geometry;
   const door = buildCoverDoor(group, input, h);
+  const tab = scaffold && group.getObjectByName('Scaffold · grip chevrons');
+  function checkTab(edge) {
+    assert(tab.visible && tab.parent.visible && door.fittedEntry);
+    tab.updateWorldMatrix(true, false);
+    const bounds = new Box3().setFromObject(tab, true), centre = bounds.getCenter(new Vector3());
+    // Over the actual collar, on the same side as this hand. Do not
+    // float a second arrow at the old position during a slide.
+    assert(Math.abs(centre.z - edge[2]) < 1e-5 && Math.abs(centre.x - edge[0]) < .03);
+    assert(bounds.min.y <= edge[1] + .12 && bounds.max.y > edge[1] + .22);
+  }
   assert.equal(count - shell.geometry.index.count, 3 * removed);
   coverDoors.set(h.i, door);
   // A second installation must not cut another hole or leave extra props.
@@ -203,6 +213,8 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
   } else if (scaffold) {
     assert.deepEqual(way.edgeOf(h, 'in').rest, [2.8,1.05,31.32]);
     assert(new Vector3(...way.edgeOf(h, 'in').way).equals(new Vector3(0,0,1)));
+    assert(tab.material.isMeshBasicMaterial && tab.material.vertexColors && tab.material.depthTest && tab.material.depthWrite);
+    assert.equal(tab.parent, group.getObjectByName(h.name + ' · outside slide').parent);
     assert(blocked(h.eye) && shell.visible);
     // All four returns of the wrap use the same mesh. Only the entry
     // should move; neither the UVs nor the room triangles are replaced.
@@ -214,7 +226,16 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       }
     }
     for (const light of ['left','right']) for (const eye of [-.032,.032]) {
+      XR.hands.light = light;
+      door.show(null, 0, false, light);
+      const rest = way.edgeOf(h, 'in').rest;
+      checkTab(rest);
+      const origin = new Vector3(h.ex, h.eye, h.ez + eye);
+      const target = new Vector3(rest[0] - .004, rest[1] + .19, rest[2]);
+      const ray = new Raycaster(origin, target.clone().sub(origin).normalize());
+      assert.equal(ray.intersectObjects([tab, shell])[0]?.object, tab, 'cloth across scaffold grip tab');
       door.show(hidden, 1, false, light);
+      assert(!tab.parent.visible && !tab.visible);
       assert.equal(door.state().peeking, 1);
       for (const [x,y,z] of [[6.45,1.62,31.55],[8.106,1.62,31.925],[7.885,1.62,30.767],
         [3.45,.76,31.25],[3.45,.76,31.625],[3.354,.76,31.981],[3.21,.76,32.327],[h.lx,1.62,h.lz]]) {
@@ -225,16 +246,19 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     }
     door.show(null);
     door.block(true);
+    assert(!tab.visible && !door.fittedEntry);
     const grip = way.edgeOf(h, 'in').rest;
     const b = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
     way.step(b, { left:{ grip } }, { grab:true, closed:true, at:grip });
     way.frame({ presenting:true, dt:1, head:[h.ex,h.ez], b });
     assert(!way.state().drawn.open && !way.state().drawn.d && door.state().locked);
+    assert(!tab.visible && !way.barGrip(b, grip, true) && !way.barBounce(b, grip));
     assert(blocked(1.57, 0, 1, 0), 'boards missing at the seam');
     door.show({ phase:'entering', hidden:h.i }, 1);
     assert(!door.state().opening && shell.visible, 'blocked sheet moved');
     door.block(false);
     door.show(null);
+    checkTab(grip);
     assert(!door.state().locked && !blocked(1.57, 0, 1, 0), 'boards stayed up after reset');
     way.hide();
   } else if (sheets) {
@@ -649,6 +673,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       move(half, false);
       draw();
       assert(!way.holds() && !way.state().cur.d);
+      if (scaffold && !inside) checkTab(e.rest);
       assert.deepEqual(color.array, amber);
       coverDoors.delete(h.i);
       draw();
@@ -686,6 +711,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       if ((crate || shrine) && !inside) assert.equal(door.state().outside, light === 'right' ? 1 : -1);
       if (court) assert.equal(inside ? door.state().inside : door.state().outside, (light === 'right') === inside ? 1 : -1);
       assert.deepEqual(state.bar, state.drawn.handle);
+      if (scaffold && !inside) checkTab(state.bar);
       assert.equal(state.inner, null);
       assert.equal(!!state.panel, !inside);
       if (slide && !inside) {

@@ -70,6 +70,28 @@ function fittings(root, oak) {
   return boards;
 }
 
+// Echo the HIDE plate just above the top socket. The bar itself can
+// sit below the guard's view on the turn from the PA. Local -Z faces
+// the aisle, even when the flashlight hand reverses the slide.
+function gripTab(frame) {
+  const tab = hardware(frame);
+  tab.box(0x75512e, 0, .126, .016, .029, .028, .016);
+  tab.box(0x433424, 0, .182, .016, .096, .110, .011);
+  tab.box(0xb09057, 0, .182, .010, .092, .106, .004);
+  tab.box(0x0c3a30, 0, .182, .007, .086, .100, .003);
+  for (const x of [-.035, .035]) {
+    tab.barrel(0xbda16e, x, .222, .005, .0035, .003);
+    tab.box(0x392a1c, x, .222, .003, .005, .001, .002);
+  }
+  for (const y of [.173, .207]) {
+    const v = new T.PlaneGeometry(.062, .014, 2, 1).rotateY(Math.PI);
+    const p = v.attributes.position;
+    for (const i of [1, 4]) p.setY(i, p.getY(i) - .022);
+    tab.add(v, 0x73dca8, 0, y, .004);
+  }
+  return tab.finish('Scaffold · grip chevrons', new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+}
+
 export function buildScaffoldSheets(group, cloth, h, oak) {
   const g = cloth?.geometry;
   // Two skins of 146 columns by 22 rows. Fall back to the ordinary
@@ -85,5 +107,7 @@ export function buildScaffoldSheets(group, cloth, h, oak) {
   group.add(root);
   // The exit faces across the search path. A full-height upper rail
   // crosses the Listener's head at the near end of its pass.
-  return trackedSlide(root, h, cloth, span, 1.948, { braces: fittings(root, oak), insideStay: lowSlideStay });
+  return trackedSlide(root, h, cloth, span, 1.948, {
+    braces: fittings(root, oak), insideStay: lowSlideStay, outsideMarker: gripTab,
+  });
 }

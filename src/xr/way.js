@@ -266,21 +266,22 @@ export function makeWay({ scene, game, lookOut }) {
       : b.phase === 'free' && b.focus?.kind === 'hide' && b.focus.open && b.focus.o.i === c.i;
   }
   // Light can reach an open glove before it closes, and after it lets go.
-  // Outside, only the two low rails return light. A bar drawn for a
-  // nearby hiding place alone isn't enough.
+  // Outside, only the two low rails and the marked scaffold slide
+  // return light. A bar drawn for a nearby hiding place isn't enough.
   const proximity = distance => 1 - THREE.MathUtils.smoothstep(distance, W.grip, W.hold);
+  const markedSlide = c => c.mode === 'in' && c.kind === 'soft' && game.things?.coverDoors?.get(c.i)?.fittedEntry;
   function barBounce(b, hand) {
-    if (!activeGrip(b, cur) || (cur.mode === 'in' && !atRail(cur))) return 0;
+    if (!activeGrip(b, cur) || (cur.mode === 'in' && !atRail(cur) && !markedSlide(cur))) return 0;
     return proximity(far3(hand, at(cur)));
   }
-  // Guide an open palm at the low rails and fitted inside pushes only.
+  // Guide an open palm at the low rails, marked slide and fitted pushes.
   // A closed hand still needs an accepted grip, even on a returning bar.
   function barGrip(b, hand, reaching = false) {
     const c = cur;
     if (!activeGrip(b, c) || (!reaching && !c.held)) return null;
     const horizontal = atRail(c);
     const inside = c.mode === 'out', push = inside && c.kind === 'shut';
-    if (reaching && !horizontal && !push) return null;
+    if (reaching && !horizontal && !push && !markedSlide(c)) return null;
     const door = game.things?.coverDoors?.get(c.i);
     if (!horizontal && !(hasStroke(c.kind) && (door || atTree(c)))) return null;
     if (push && !door?.fittedPush) return null;
