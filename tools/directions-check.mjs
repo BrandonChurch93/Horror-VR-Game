@@ -2246,7 +2246,7 @@ follow(jobs[5], 40.2, 1, 'Workshop climate panel');
       [47.47, 31.13, 90, 'Easel', 'Pass the wall, then left to Lobby'],
       [45.67, 31.13, 90, 'Easel', 'Pass the wall, then left to Lobby'],
       [44.53, 31.13, 90, 'Easel', snap ? 'Turn left: Lobby' : 'Left: Lobby'],
-      [44.53, 31.13, 180, null, 'Follow stripe, then right to Lobby'],
+      [44.53, 31.13, 180, null, 'Step forward, then right to Lobby'],
       [44.53, 32.53, 180, null, snap ? 'Turn right: Lobby' : 'Right: Lobby'],
       [44.53, 32.53, 90, null, 'Ahead: Lobby'],
     ]) {
@@ -2274,6 +2274,35 @@ follow(jobs[5], 40.2, 1, 'Workshop climate panel');
         assert.deepEqual([paused.keyAction, paused.handAction], [cue, cue]);
       }
       assert(!way({ ...b, yaw: b.yaw + Math.PI }, night, snap).bend);
+    }
+    // The player can ignore the first suggestion and take the other
+    // branch. Don't direct them through the seat or back to the fork.
+    for (const [sign, pass, back] of [[-1, 'right', 'left'], [1, 'left', 'right']]) {
+      const aisle = sign < 0 ? 30.9 : 34.27;
+      const outward = sign < 0 ? 0 : 180;
+      const steer = snap ? 'Turn ' : 'Bear ';
+      for (const [x, z, yaw, cue] of [
+        [32.53, sign < 0 ? 32.53 : 32.7, 90, steer + pass + ' around the seat'],
+        [32.53, aisle, outward, 'Turn ' + back + ' past the seat'],
+        [32.53, aisle, 90, 'Past the seat, then bear ' + back],
+        [27.53, aisle, 90, 'Turn ' + back + ' onto stripe'],
+        [27.53, aisle, 180 - outward, 'Step forward, then ' + pass + ' to arch'],
+      ]) {
+        const b = { ...guard, x, z, yaw: yaw * Math.PI / 180, pace: 'run' };
+        const d = way(b, night, snap);
+        assert.deepEqual([d.door, d.next, d.bend?.cue], ['D18', 'Sculpture court', cue]);
+        for (const key of ['Tab', 'X', 'A']) {
+          assert.equal(dispatch(session, b, d, key, true).text.split(DISPATCH_BREAK).at(-1), cue);
+          assert(!dispatch(session, { ...b, tablet: true }, d, key, true));
+          const guide = outageGuide(d, pa, d.next, key);
+          assert.deepEqual([guide.caption, guide.next, guide.angle], [d.bend.first, d.bend.after, arrowAngle(d.bearing)]);
+        }
+        const current = { ...session, body: { ...body, state: b }, night: { ...night, F: {}, P: { fixing: -1 } } };
+        const paused = pauseInfo(current, { night: 1, route: d }, null, { words: WORDS.keys });
+        assert.deepEqual([paused.keyAction, paused.handAction], [cue, cue]);
+        assert(!way({ ...b, yaw: b.yaw + Math.PI }, night, snap).bend);
+      }
+      assert(!way({ ...guard, x: 27.53, z: 32.53, yaw: Math.PI / 2 }, night, snap).bend);
     }
   }
   const back = { ...guard, x: 47, z: 31.13, px: 47.06, pz: 31.13, yaw: -Math.PI / 2 };

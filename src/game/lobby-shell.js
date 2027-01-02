@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { form } from './pressed-metal.js';
 import { trimMaterial } from './small-room.js';
+import { pinstripes } from './service-turn.js';
 
 const ink = 0x102027, enamel = 0x1a393b, jade = 0x34605c, green = 0x5c7a70;
 const bronze = 0x744931, brass = 0xb28247, gold = 0xe3c186, ivory = 0xf8e7bb;
@@ -145,6 +146,31 @@ function counter({ bar, add, pin }) {
   for (const z of [1530,1632,1740]) bar('stamp', red, roll, 1109, z, 47, 2, 47, 0);
 }
 
+// The gallery stripe divides around the urn, then rejoins before the
+// ticket desk. The cross bands terminate the strokes without overlapping
+// faces at the forks. No arrows: the same aisle leads back to Paintings.
+function courtInlay(p) {
+  const east = 34300, west = 27000, z = 32500;
+  pinstripes(p, [[39820,z,0,-1], [east+128,z,0,-1]]);
+  pinstripes(p, [[west-128,z,0,-1], [20180,z,0,-1]]);
+  for (const x of [east, west])
+    pinstripes(p, [[x,z+332,1,0], [x,z-332,1,0]]);
+  for (const side of sides) {
+    const lane = [], fork = z + side*166, aisle = 32600 + side*1760;
+    // Horizontal tangents at both ends keep the brass edges continuous.
+    function sweep(from, to, a, b) {
+      for (let i=0; i<=20; i++) {
+        const u = i/20, slope = (b-a)*6*u*(1-u)/(to-from);
+        const scale = 1/Math.hypot(1,slope);
+        lane.push([from+(to-from)*u, a+(b-a)*u*u*(3-2*u), slope*scale, -scale]);
+      }
+    }
+    sweep(east-128, 30800, fork, aisle);
+    sweep(29200, west+128, aisle, fork);
+    pinstripes(p, lane);
+  }
+}
+
 export function buildLobbyShell(parent, room) {
   const trim = form('Lobby trim', trimMaterial(room), [0,0,0], p => {
     portal(p);
@@ -152,5 +178,8 @@ export function buildLobbyShell(parent, room) {
   });
   trim.userData.room = room.id;
   trim.position.set(30, 0, 30);
-  parent.add(trim);
+  const inlay = form('Lobby · court inlay', trim.material, [30000,0,32500], courtInlay);
+  inlay.userData.room = room.id;
+  inlay.castShadow = false;
+  parent.add(trim, inlay);
 }

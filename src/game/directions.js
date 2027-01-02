@@ -91,6 +91,9 @@ export function makeDirections(nav, sim, body, grips) {
   const galleryArch = nav.doors.find(d => d.code === 'D17');
   const galleryWall = body.furniture.find(f => f.id === 'part1');
   const easelTurn = galleryWall && [galleryWall.x0 - .68, galleryWall.y0 - .05, true];
+  const seat = body.furniture.find(f => f.id === 'settee');
+  const courtArch = nav.doors.find(d => d.code === 'D18');
+  const courtTurn = seat && courtArch && [seat.cx - 2.8, courtArch.y, true];
   // The Lobby plate is on the east face of the Security wall. Walk to
   // arm's length in front of it, not into the wall or the office door.
   const plate = body.switches.find(s => s.room === 'lobby');
@@ -251,6 +254,12 @@ export function makeDirections(nav, sim, body, grips) {
     if (easelTurn && exit?.door.code === 'D19' && exit.there.id === 'lobby' &&
         Math.abs(x - easelTurn[0]) < .38 && z > easelTurn[1] - 1.5 && z < easelTurn[1] - .35 &&
         lane.walkable(x, z, easelTurn[0], easelTurn[1])) return easelTurn;
+    // A shallow bearing to the arch reads as "Ahead" on foot, straight
+    // at the donation box or behind the desk. Rejoin the stripe first,
+    // but only once the player can clear the seat on their chosen side.
+    if (courtTurn && exit?.door === courtArch && exit.there.id === 'sculpture' &&
+        x >= courtTurn[0] && x < seat.cx && Math.abs(z - tz) > .42 && Math.abs(z - tz) < 2.4 &&
+        lane.walkable(x, z, courtTurn[0], tz)) return courtTurn;
     // Between the boilers the opening is narrower than a control panel's
     // turn-in distance. Line up with its centre before facing the grip.
     // In the open aisle from the tap, face the stall before crossing
@@ -365,7 +374,44 @@ export function makeDirections(nav, sim, body, grips) {
         (turn === 'Ahead' || turn === 'Bear left' || turn === 'Forward left'))
       return { first: 'Pass the wall', after: 'Then left to Lobby', cue: 'Pass the wall, then left to Lobby' };
     if (aim === easelTurn && cos < -.9 && turn === 'Ahead')
-      return { first: 'Follow stripe', after: 'Then right to Lobby', cue: 'Follow stripe, then right to Lobby' };
+      return { first: 'Step forward', after: 'Then right to Lobby', cue: 'Step forward, then right to Lobby' };
+  }
+
+  // The urn hides the Sculpture court arch. Name the side selected by
+  // the walkable route on approach, then the way back in from the aisle
+  // the player actually chose. Never substitute a bend for a look back.
+  function lobbyBend(x, z, sin, cos, turn) {
+    if (!seat || x < seat.cx - 3 || x > seat.cx + 6 || Math.abs(z - seat.cy) > 2.15) return;
+    const wide = Math.abs(z - seat.cy) >= seat.r + .3;
+    const back = z > seat.cy ? 'right' : 'left';
+    const action = turnText(turn);
+    if (aim === courtTurn) {
+      const side = back === 'right' ? 'left' : 'right';
+      if (cos * Math.sign(z - seat.cy) > .9 && turn === 'Ahead')
+        return { first: 'Step forward', after: 'Then ' + side + ' to arch', cue: 'Step forward, then ' + side + ' to arch' };
+      if (sin > .94 && action.endsWith(' ' + back))
+        return { first: action, after: 'Onto stripe', cue: action + ' onto stripe' };
+    }
+    if (wide && x > seat.cx + seat.r && x < seat.cx + 4 &&
+        cos * Math.sign(z - seat.cy) < -.9 && action === 'Turn ' + back)
+      return { first: action, after: 'Past the seat', cue: action + ' past the seat' };
+    if (sin < .94 || aim[0] >= x) return;
+    if (x > seat.cx && !wide && aim[2]) {
+      const side = aim[1] < seat.cy ? 'right' : 'left';
+      if (turn === 'Ahead')
+        return { first: 'Round seat', after: 'Pass on the ' + side, cue: 'Pass ' + side + ' of the round seat' };
+      if (action.endsWith(' ' + side))
+        return { first: action, after: 'Around the seat', cue: action + ' around the seat' };
+    }
+    if (!wide) return;
+    if (x > seat.cx && x < seat.cx + 4 && turn === 'Ahead')
+      return { first: 'Past the seat', after: 'Then bear ' + back, cue: 'Past the seat, then bear ' + back };
+    if (x <= seat.cx) {
+      if (turn === 'Ahead')
+        return { first: 'Follow stripe', after: 'Sculpture court', cue: 'Follow stripe to Sculpture court' };
+      if (action.endsWith(' ' + back))
+        return { first: action, after: 'To the arch', cue: action + ' to the arch' };
+    }
   }
 
   const switchReady = (b, night, room) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
@@ -514,6 +560,10 @@ export function makeDirections(nav, sim, body, grips) {
     }
     if (b.phase === 'free' && here.id === 'paintings' && exit?.door.code === 'D19') {
       const bend = galleryBend(x, z, sin, cos, turn);
+      if (bend) at.bend = bend;
+    }
+    if (b.phase === 'free' && here.id === 'lobby' && exit?.door.code === 'D18') {
+      const bend = lobbyBend(x, z, sin, cos, turn);
       if (bend) at.bend = bend;
     }
     // Measure progress through the door we actually named. On the way
