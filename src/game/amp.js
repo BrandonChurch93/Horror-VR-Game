@@ -18,6 +18,41 @@ function powerLead(group, socket) {
 
 const brass = '#ce9450', gilt = '#f2cc86', iron = '#252928', black = '#110f0d';
 
+// On the 60 mm oak stile, above the cupboard knob. The oval, screws
+// and stepped bezel share the fixed socket plate's draw call. Only the
+// glass changes colour, independently of the hatch or flashlight.
+export function buildAmpPilot(controls, base) {
+  const x = .267, y = .156, z = .28 - ampLayout.off;
+  const oval = new THREE.CylinderGeometry(.026, .027, .004, 24)
+    .rotateX(Math.PI / 2).scale(1, 1.7, 1);
+  base.add(oval, '#73502d', x, y, z + .0015);
+  for (const side of [-1, 1]) {
+    base.barrel(gilt, x, y + side * .035, z + .004, .004, .002);
+    base.box(black, x, y + side * .035, z + .005, .006, .001, .0005);
+  }
+  base.barrel(iron, x, y, z + .006, .025, .006);
+  base.barrel(brass, x, y, z + .010, .024, .005);
+  base.barrel(gilt, x, y, z + .013, .022, .002);
+  base.barrel(black, x, y, z + .014, .0195, .002);
+
+  // Grade the dome out to a dark edge without a texture or extra light.
+  const glass = new THREE.SphereGeometry(1, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2);
+  const p = glass.attributes.position;
+  const tint = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3);
+  for (let i = 0; i < p.count; i++) {
+    const k = .24 + .94 * p.getZ(i) ** 2 + .12 * p.getY(i);
+    tint.setXYZ(i, k, k, k);
+  }
+  glass.setAttribute('color', tint).scale(.0175, .0175, .012);
+  const pilot = new THREE.Mesh(glass, new THREE.MeshBasicMaterial({
+    color: '#200000', vertexColors: true, toneMapped: false,
+  }));
+  pilot.name = 'PA pilot glass';
+  pilot.position.set(x, y, z + .0148);
+  controls.add(pilot);
+  return pilot;
+}
+
 export function buildAmpHatch(controls, oak) {
   const [leaf] = ampLayout.parts;
   const boards = hardware(controls), middle = leaf.w / 2;
@@ -94,6 +129,7 @@ export function buildAmp(job, oak = null) {
   base.barrel(black, socket.a[0], 0, -0.041, 0.049, 0.006);
   base.barrel(brass, 0.086, -0.1, -0.047, 0.015, 0.014);
   for (const dir of [-1, 1]) base.barrel(gilt, socket.a[0] + dir * 0.012, 0, -0.037, 0.004, 0.004);
+  const pilot = buildAmpPilot(controls, base);
   base.finish('Vented socket plate');
   const door = buildAmpHatch(controls, oak);
   const connector = hardware(controls);
@@ -108,7 +144,7 @@ export function buildAmp(job, oak = null) {
   sign.mesh.scale.setScalar(0.81);
   const ring = gripMark(controls);
   const start = new THREE.Vector3(...socket.a), end = new THREE.Vector3(...socket.b);
-  let turn = -1;
+  let turn = -1, lastColour = null;
   function pose(share) {
     if (!group.visible) return false;
     const swing = THREE.MathUtils.clamp(share / leaf.ends, 0, 1);
@@ -125,12 +161,16 @@ export function buildAmp(job, oak = null) {
     if (turn === 1) { ring.position.copy(plug.position); ring.position.z += 0.037; }
     return true;
   }
-  function show(mounted, repair, work) {
+  function show(mounted, repair, work, colour = '#200000') {
     group.visible = mounted;
     if (!mounted) return;
+    if (colour !== lastColour) {
+      pilot.material.color.set(colour);
+      lastColour = colour;
+    }
     turn = repair?.fixedAt < 0 ? Number(repair.prog / repair.secs >= leaf.ends) : -1;
     sign.show(repair, turn);
     pose(!repair ? 0 : repair.fixedAt >= 0 ? 1 : work / repair.secs);
   }
-  return { group, show, pose };
+  return { group, show, pose, pilot };
 }

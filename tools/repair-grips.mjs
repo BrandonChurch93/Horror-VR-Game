@@ -7,7 +7,8 @@ import { RULES_DT } from '../src/core/time.js';
 import { makeBody } from '../src/game/body.js';
 import { buildCaseKey, buildCasePull, casePull } from '../src/game/case-hardware.js';
 import { ampLayout, ampPull } from '../src/game/amp-layout.js';
-import { buildAmpHatch } from '../src/game/amp.js';
+import { buildAmpHatch, buildAmpPilot } from '../src/game/amp.js';
+import { hardware } from '../src/game/repair-hardware.js';
 import { openSession } from '../src/game/session.js';
 import { ownThings } from '../src/game/own.js';
 import { XR } from '../src/xr/numbers.js';
@@ -558,6 +559,18 @@ for (const light of ['right', 'left']) {
 // Seed 9, facing the PA in the west wall. The controller can lead either
 // animated part. Check the glove in the moving door's own frame.
 const panel = new Group(), hatch = buildAmpHatch(panel, null);
+const mounting = hardware(panel), pilot = buildAmpPilot(panel, mounting);
+const bezel = mounting.finish('PA pilot mount');
+bezel.geometry.computeBoundingBox();
+const { min: back, max: front } = bezel.geometry.boundingBox;
+assert(back.x > .237 && front.x < .297, 'pilot overhangs oak stile');
+assert(back.z + ampLayout.off <= .28 && front.z > pilot.position.z, 'pilot detached from oak or bezel');
+function checkPilot(vertices, shape, eye, local, label) {
+  for (const x of [-.012, 0, .012]) {
+    const target = new Vector3(x, 0, .008).applyMatrix4(pilot.matrixWorld).applyMatrix4(local);
+    checkSightline(vertices, shape.geometry.index, eye, target, label + ': pilot behind ' + shape.name);
+  }
+}
 const [leaf] = ampLayout.parts;
 function checkHatch(part, closed, label) {
   hatch.rotation.y = -part.angle * Math.PI / 180;
@@ -582,6 +595,7 @@ function checkHatch(part, closed, label) {
     // Lower edge of each of the eight lamps on the fixed 81% enamel sign.
     for (const dx of [-.032, .032]) {
       const eye = new Vector3(dx, 1.62, 0).applyMatrix4(rig.matrixWorld).applyMatrix4(toHatch);
+      checkPilot(vertices, shape, eye, toHatch, label);
       for (let lamp = 0; lamp < 8; lamp++) {
         const x = .034 + .81 * (lamp - 3.5) * .0515;
         const target = new Vector3(x, .302 - .81 * .071, .283 - ampLayout.off)
@@ -623,6 +637,7 @@ function checkPlug(held, slide, label) {
     // Centre, edges and corners of the 8 x 28 mm stripe on the plug face.
     for (const dx of [-.032, .032]) {
       const eye = new Vector3(dx, 1.62, 0).applyMatrix4(rig.matrixWorld).applyMatrix4(toPlug);
+      checkPilot(vertices, shape, eye, toPlug, label);
       for (const x of [-.004, 0, .004]) for (const y of [-.014, 0, .014])
         checkSightline(vertices, shape.geometry.index, eye, new Vector3(x, y, .0325), label + ': blocked plug');
     }
@@ -707,7 +722,7 @@ for (const light of ['right', 'left']) {
   assert.equal(job.prog, job.secs / 2);
   const start = stage(job, 1, job.prog).handle;
   const pull = (mm, ...args) => pose([start[0] + mm / 1000, start[1], start[2]], ...args);
-  console.log(light, 'flashlight: four fingers within 1 mm of hatch, eight lamps clear in both eyes;',
+  console.log(light, 'flashlight: four fingers within 1 mm of hatch, pilot and eight lamps clear in both eyes;',
     'regrip, lost tracking and separate plug grip passed. Fingertip shift (mm) on squeeze/release:',
     [reach.distanceTo(take), stop.distanceTo(letGo)].map(d => (d * 1000).toFixed(1)));
   const open = pull(0, false, false);

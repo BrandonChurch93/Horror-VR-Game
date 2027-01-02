@@ -245,8 +245,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   let tellCode = null, tellHand = null;
   const tellPlace = (f, out) => {
     const l = left.by.get(f.code);
-    // The PA warning lamp is beside the cupboard. Light the hatch
-    // itself from the aisle, not the blank wall next to it.
+    // Keep the work light centred on the hatch. The pilot on the
+    // right stile blinks independently of this pool of light.
     if (l && f.code === 'J9') return [f.x + l.face[0] * out, 1.55, f.z + l.face[1] * out];
     return !l ? [f.x, 1.37 + out, f.z] : l.light ? l.light
       : l.tell ? [l.tell[0] + l.face[0] * out, l.tell[1], l.tell[2] + l.face[1] * out] : null;
@@ -289,7 +289,8 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     // for tests (lead mails 616 and 621 of Dec 16, 2026): the colour of the tell-tale of EVERY fault as it is in the drawing now,
     // read back from the mesh (bright red in one half of the blink, dark red in the other, while broken), also of a fault
     // that has no light of its own (not in `marks`). A reading only: nothing is lit or drawn by it.
-    tells: faults.map((f) => ({ code: f.code, colour: B.colourOf(f.tell), set: f.was })),
+    tells: faults.map((f) => ({ code: f.code, colour: f === paFault && amp.pilot && amp.group.visible
+      ? '#' + amp.pilot.material.color.getHexString() : B.colourOf(f.tell), set: f.was })),
     // R453, for tests: the second mark (`lens`) of every fault that has one, read back from the mesh: its colour, whether it is
     // drawn, the middle of the box and its size as the box's own matrix has them (metres: along the wall, upright, off the
     // wall), the way it is turned (degrees about the upright) and its glow. A reading only.
@@ -619,7 +620,11 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
       const l = left.by.get(f.code);
       if (f.lens && !l?.lens) { f.lens = false; B.size[f.b] = BODY.size; B.tint(f.b, BODY.colour); B.glow(f.b, BODY.glow); }     // the body box is a body box again
       if (l?.lens) { f.lens = true; B.tint(f.b, f.was); B.glow(f.b, 1); flat(f.b, MARK.lens, { tell: l.lens, face: l.face }); flat(f.tell, MARK.fault, l); }   // R453
-      else if (l) { B.place(f.b, 0, 0, 0, { shown: false }); flat(f.tell, MARK.fault, l); }
+      else if (l) {
+        B.place(f.b, 0, 0, 0, { shown: false });
+        // Keep the flat fallback only when there is no mounted pilot.
+        flat(f.tell, MARK.fault, l, f !== paFault || !amp.pilot);
+      }
       else { B.size[f.tell] = BAND.fault; B.place(f.b, f.x, 1.25, f.z); B.place(f.tell, f.x, 1.37, f.z); }
     }
     partsOf(left.by);
@@ -870,6 +875,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     panels.push({ code, panel, parts: [] });
   }
   const amp = buildAmp(map.jobs.find(j => j.code === 'J9'), oak);
+  const paFault = faults.find(f => f.code === 'J9');
   group.add(amp.group);
   let wheel, reset, dial, handle, keys = [];
   const _mq = new THREE.Quaternion(), _ma = new THREE.Vector3(), _mg = new THREE.Vector3();
@@ -1057,7 +1063,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     keypad.show(keys, keyJob, b.focus?.keypad, !night.done && night.P.fixing === keyJob?.idx);
     for (const { code, panel, parts } of panels) panel.show(parts, night.jobs.find(j => j.code === code));
     const pa = night.jobs.find(j => j.code === 'J9');
-    amp.show(left.by.has('J9'), pa, pa ? s.work(pa, alpha) : 0);
+    amp.show(left.by.has('J9'), pa, pa ? s.work(pa, alpha) : 0, paFault.was);
     const tapJob = night.jobs.find(j => j.code === 'J12');
     tap.show(handle, tapJob, now ?? t, b.focus?.tapStep);
     // Fade the small work light on the game's clock, not wall time. The
