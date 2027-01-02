@@ -419,8 +419,20 @@ export function makeHands({ rig, game, holdsRepair = () => false, buttonReach, h
     if (reach != null) {
       // Keep the analog finger curls and ease only the skin back to
       // the tracked pose as the hand leaves the bar.
+      let arc = 0;
+      if (!horizontal) {
+        // Retreat along the bar's player-facing normal, in controller
+        // space. A spring moving back into a still palm isn't a retreat.
+        const normal = _v.setFromMatrixColumn(_cn, 2);
+        const back = -_cp.setFromMatrixPosition(_cn).dot(normal);
+        const R = S.pushReach, away = THREE.MathUtils.smoothstep(back, R.releaseFrom, R.releaseTo);
+        reach *= 1 - away;
+        // Clear the ribs as the fingers turn, with no offset at either end.
+        arc = 4 * R.arc * reach * away;
+      }
       _cn.multiply(horizontal ? openRail : openPush).decompose(_cp, _cq, _cs);
       g.group.position.copy(_cp).multiplyScalar(reach);
+      if (arc) g.group.position.addScaledVector(_v, arc);
       g.group.quaternion.identity().slerp(_cq, reach);
     } else {
       g.curl(...S.curl);

@@ -483,7 +483,7 @@ export const XR = {
       reach: { pitch: -63, up: .022, back: .074 },
       // Sweep open fingers across the near face of an upright push
       // bar. Keep the heel of the glove clear of the cupboard doors.
-      pushReach: { yaw: -45, up: .008, back: .079 },
+      pushReach: { yaw: -45, up: .008, back: .079, releaseFrom: .05, releaseTo: .15, arc: .04 },
     },
     inside: {          // the edge inside a spot, for getting out
       far: 0.35,       // m in front of the spot's place, the way the eyes look out

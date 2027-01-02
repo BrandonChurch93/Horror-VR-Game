@@ -102,7 +102,7 @@ assert.equal(hands.state.gloves, 'on');
 const bar = way.group.getObjectByName('way edge'), plate = way.group.getObjectByName('way panel');
 const { mesh } = glove, { attributes } = mesh.geometry;
 const entries = new Set(), exits = new Set(), palms = new Set();
-let closestPalm = Infinity;
+let closestPalm = Infinity, closestRetreat = Infinity, retreats = 0;
 function tint(test) {
   const colors = bar.geometry.attributes.color;
   for (let i = 0; i < colors.count; i++)
@@ -306,6 +306,39 @@ function fitted(h, inside, openPalm = false) {
     assert(gap >= 0 && gap < .001, h.code + ' ' + part + ' clearance at grip: ' + gap);
 }
 
+// Draw an open hand back to the player's side as in the stall. Use the
+// actual bar normal so the same motion works on rotated doors and either hand.
+function withdraw(h, edge) {
+  const [x, z] = edge.out2, [sx, sz] = edge.left2;
+  const turn = rig.quaternion.clone().invert()
+    .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.atan2(-x, -z))).toArray();
+  const v = new Vector3(), wrist = new Vector3();
+  const start = way.state().pulses;
+  for (let i = 0; i <= 16; i++) {
+    const back = i * .01, side = back * .5;
+    const pos = new Vector3(...edge.rest).add(new Vector3(sx * side - x * back, -.74 * back, sz * side - z * back));
+    const left = { grip: rig.worldToLocal(pos.clone()).toArray(), turn };
+    assert(!way.step(b, { left: { grip: pos.toArray() } }, { grab: false }));
+    way.frame({ presenting: true, dt: 1 / 60, head: [b.x, b.z], b });
+    hands.frame({ hands: { left }, grab: false, curl: { left: { index: 0, rest: 0 } } }, true, null);
+    assert(pos.distanceTo(v.fromArray(hands.state.hand)) < 1e-8);
+    assert(!way.holds() && way.state().pulses === start);
+    scene.updateMatrixWorld(true);
+    mesh.skeleton.update();
+    for (let j = 0; j < attributes.position.count; j++) {
+      mesh.getVertexPosition(j, v).applyMatrix4(mesh.matrixWorld).sub(bar.position);
+      if (Math.abs(v.y) > bar.scale.y / 2) continue;
+      const gap = Math.hypot(v.x, v.z) - bar.scale.x * .508;
+      assert(gap > .002, h.code + ' open finger on brass at ' + back + ' m: ' + gap);
+      closestRetreat = Math.min(closestRetreat, gap);
+    }
+    glove.group.getWorldPosition(wrist);
+    if (i === 13) assert(wrist.distanceTo(pos) < .015, h.code + ' wrist still hanging on bar');
+    if (i === 16) assert(wrist.distanceTo(pos) < 1e-8 && glove.group.quaternion.w === 1);
+  }
+  retreats++;
+}
+
 async function mount(code, surface) {
   const h = body.hides.find(o => o.code === code), room = nav.hides[h.i].room;
   const shell = h === tree ? null : await loadShell(room, surface);
@@ -412,6 +445,8 @@ function exercise(h, door, light, inside) {
   if (rail || push) {
     const skin = glove.group, tracked = hands.shapes.left;
     const neutral = new Quaternion(), near = skin.getWorldPosition(new Vector3()), angle = skin.quaternion.angleTo(neutral);
+    if (push) withdraw(h, edge);
+    // Lifting vertically still uses the rail's ordinary distance fade.
     const halfway = (XR.way.grip + XR.way.hold) / 2;
     assert(!draw(0, false, false, halfway));
     const mid = tracked.getWorldPosition(new Vector3()).lerp(near, .5);
@@ -543,6 +578,8 @@ assert.equal(entries.size, body.hides.length * 2);
 assert.equal(exits.size, body.hides.length * 2);
 const pushes = body.hides.filter(h => way.kindOf(h) === 'shut').length;
 assert.equal(palms.size, 8 + 2 * pushes);
+assert.equal(retreats, 2 * pushes);
+console.log(retreats, 'open hand retreats: nearest sampled vertex', (closestRetreat * 1000).toFixed(2), 'mm clear of ribs.');
 console.log(palms.size, 'open poses on rails and', pushes, 'inside pushes: nearest sampled glove vertex', (closestPalm * 1000).toFixed(2), 'mm clear of ribs.');
 console.log(entries.size, 'entry and', exits.size, 'exit grips: green through release with open fingers, amber after a short stroke, reflected light confined to the free glove.');
 console.log('All hinged, sliding and squeeze-only hiding places: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');
