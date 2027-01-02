@@ -184,6 +184,8 @@ After a catch or at dawn, read the report. In VR, wait for the choice you want t
 | Retry night | X (A with the flashlight on the left) | **Retry night** or R |
 | New night | Either trigger | **New night**, Enter or Space |
 
+If you survive, the 6 AM report shows how many repairs you finished, how often the hunters chased you and how many times you hid. A chase counts as a close call if the hunter got within four metres along its path. “1 chase · 1 close call” means the same hunter nearly caught you, not that you were chased twice. Hiding counts when you get inside, not when you take the grip.
+
 If the Statue caught you in the open, the report tells you whether the flashlight was off or the beam failed to hold it. You start each retry with the flashlight on. Keep the beam on its chest and back away with S or the left stick. In play, F or the trigger on your flashlight hand switches it on and off.
 
 If it saw you getting in, turn a corner before you hide next time. If it found you while searching, get farther away or try a locker. You can't freeze it from inside a hiding place.

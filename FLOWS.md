@@ -610,6 +610,8 @@ For VR hiding checks, green means the game accepted the move. You can let go as 
 - Steps: hide or try a repair, reach dawn or get caught, then start again at the report.
 - Expect: the report describes the outcome. The next shift begins with no old repair, route or tablet left up.
 - Compare two dawns: after three repairs, both pins retract. The brass lock hits the Lobby tile while the ends of the chain are still up. Watch the links settle outwards as the doors open to daylight. The impact should not shake the view.
+- On a win, look for “You survived”, the repair total and the chases, close calls and completed hides for this attempt. A close call is part of a chase. Releasing the exit bar halfway and staying inside should not add another hide. No missed repairs or catch advice should appear.
+- Leave VR at the report. The desktop totals should match the board. Check that **Retry night**, **New night** and **Enter VR** are visible. Return to VR without starting a night. The same numbers should still be there, with X to retry (A for a left-hand flashlight) and either trigger to start the next night. Pull a trigger and check the empty repair list at midnight in Security.
 - After a missed repair, the doors stay shut with the chain hanging between them. In VR the message is above the doors. On desktop it is below them. Returning for another shift should restore the dark park, the pins and the hanging chain.
 
 ## Hear the Listener
