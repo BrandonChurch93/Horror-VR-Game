@@ -80,7 +80,7 @@ const SHORT_COVER = {
 const lastRepair = jobs => jobs.reduce((last, j) =>
   j.fixedAt >= 0 && (!last || j.fixedAt >= last.fixedAt) ? j : last, null);
 
-export function makeDirections(nav, sim, body) {
+export function makeDirections(nav, sim, body, grips) {
   const room = (node) => nav.rooms[nav.room[node]];
   const jobByCode = new Map(body.jobs.map((job) => [job.code, job]));
   const workTable = body.furniture.find(f => f.id === 'work_table');
@@ -424,8 +424,13 @@ export function makeDirections(nav, sim, body) {
       }
     }
     if (!aim) return at;
-    // Recompute the bearing even on a stationary turn.
-    const dx = aim[0] - x, dz = aim[1] - z;
+    // Only the final look moves from the door to the key. Keep the
+    // walkable approach and all intermediate turns. The guard can shut
+    // the door without moving, so don't cache this with the walking path.
+    const keyDue = caseKeyDue(job, alarm, body.handStageEnd);
+    const key = keyDue && !exit && aim[0] === job.wx && aim[1] === job.wz
+      ? grips?.().find(g => g.body === 'case_key@J7')?.at : null;
+    const dx = (key?.[0] ?? aim[0]) - x, dz = (key?.[2] ?? aim[1]) - z;
     const sin = Math.sin(b.yaw), cos = Math.cos(b.yaw);
     const angle = Math.atan2(dx * cos - dz * sin, -dx * sin - dz * cos);
     const turn = snapDegrees > 0
@@ -466,7 +471,7 @@ export function makeDirections(nav, sim, body) {
       return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
     }
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle'
-      : caseKeyDue(job, alarm, body.handStageEnd) ? 'Case key' : CONTROL[job.code];
+      : keyDue ? 'Case key' : CONTROL[job.code];
     if (turn === 'Ahead' && exit?.door.kind === 'door' && b.phase === 'free') {
       const side = doorSide(exit.door, x, z, sin, cos);
       if (side) at.doorSide = side;

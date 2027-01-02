@@ -2305,6 +2305,29 @@ const glassCase = jobs.find(j => j.code === 'J7');
   assert.match(paused.objective, /^Shut and lock the case/);
   assert.match(paused.handAction, /Swing the case door shut/);
 }
+// Seed 9: the guard doesn't take a step between the two grips. Pointing
+// at the door centre would send the hand left, away from the key.
+{
+  const guard = { ...body, x: 58 + 8 / 15, z: 23 + 17 / 60, yaw: 614 * Math.PI / 180 };
+  const work = { code: 'J7', fixedAt: -1, secs: 3, prog: 1.25 };
+  const n = { t: 360, jobs: [work] };
+  const key = { body: 'case_key@J7', at: [59.1688, 1.25, 23.545] };
+  const mounted = makeDirections(nav, sim, floor, () => [key]);
+  const door = mounted(guard, n);
+  assert.equal(door.turn, 'Bear left');
+  work.prog = 1.5;
+  const lock = mounted(guard, n);
+  assert.equal(lock.next, 'Case key');
+  assert.equal(lock.turn, 'Ahead');
+  assert(Math.abs(lock.bearing - .11136) < .00001);
+  assert.equal(directions(guard, n).bearing, door.bearing); // no mounted prop
+  const away = { ...guard, x: 10.9, z: 2.35, yaw: Math.PI };
+  const leaving = mounted(away, n);
+  assert.equal(leaving.next, 'Storage');
+  work.prog = 0;
+  assert.deepEqual(mounted(away, n), leaving);
+  assert.deepEqual(mounted(guard, n), door);
+}
 for (const [x,z] of [[44.5,20.4],[44.5,18.4],[50.2,28.5],[46.8,28.3]]) {
   follow(glassCase, x, z, 'Antiquities ' + [x,z], rules.player.run * 4 * BODY_DT, clearOfNoise);
 }
