@@ -521,11 +521,13 @@ export const XR = {
       approach: { far: 1.25, left: 0, up: 0.13, tilt: 6 },
       working: { far: 0.4, left: 0, up: -1.09, tilt: -70 },
     },
-    // Keep directions above the alarm glass. Looking steeply down at
-    // the chair switches to a second fixed position, beneath the desk.
+    // Clear the TICKETS plaque through the Security window. If the
+    // guard looks down, use the lower ledge above the clock, then the
+    // space below the desk when looking steeply down at the chair.
     deskLine: {
       down: 32, back: 28, inside: 0.98, floor: 0.26, turnAway: 18, walkAway: 0.22,
-      approach: { far: 1.3, left: 0, up: 0.13, tilt: 6 },
+      approach: { far: 1.3, left: 0, up: 0.48, tilt: 20 },
+      fallback: { far: 1.3, left: 0, up: 0.13, tilt: 6 },
       working: { far: 0.56, left: 0, up: -1.28, tilt: -66 },
     },
     // Clear the amber nameplate on approach and the switches when the

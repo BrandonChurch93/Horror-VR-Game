@@ -505,6 +505,14 @@ export function buildScreens(projectName, hideView, settings = null) {
       show(prompt, text);
     },
     say(text, info = null, desk = false, pitch = 0) {
+      // Keep each key with its action on narrow screens. Preserve the
+      // original textContent for VR and rebuild only when the cue changes.
+      if (info?.clockIn && text && text !== said.textContent) {
+        const [heading, cameras, pause] = text.split(DISPATCH_BREAK);
+        if (pause) said.replaceChildren(part('span', 'clock-label', heading),
+          part('span', 'clock-sep', DISPATCH_BREAK), part('span', 'clock-key', cameras),
+          part('span', 'clock-sep', DISPATCH_BREAK), part('span', 'clock-key', pause));
+      }
       notice = text ? info : null;
       byDesk = desk;
       const high = desk && pitch > (deskHigh ? -0.7 : -0.6);

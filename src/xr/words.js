@@ -714,10 +714,15 @@ export function makeWords({ scene, hides = [] }) {
     return true;
   }
   function panelShelf(view, pitch, yaw, c) {
-    const n = W.prompt, h = view.head;
     const down = -THREE.MathUtils.radToDeg(pitch);
     const slot = down >= (shelf?.slot === c.working ? c.back : c.down) ? c.working : c.approach;
-    if (slot === c.approach && h[1] < (c.minApproachEye ?? 0)) return null;
+    if (slot === c.approach && view.head[1] < (c.minApproachEye ?? 0)) return null;
+    const fit = fixedShelf(view, yaw, c, slot);
+    if (!fit && slot === c.approach && c.fallback) return fixedShelf(view, yaw, c, c.fallback);
+    return fit;
+  }
+  function fixedShelf(view, yaw, c, slot) {
+    const n = W.prompt, h = view.head;
     if (shelf && shelf.slot === slot && Math.hypot(h[0] - shelf.at[0], h[1] - shelf.at[1], h[2] - shelf.at[2]) <= (c.walkAway ?? n.walkAway) &&
         Math.abs(turnOf(yaw - shelf.yaw)) <= THREE.MathUtils.degToRad(c.turnAway ?? n.turnAway) && view.whole(shelf.corners, 1)) return shelf;
     const sin = Math.sin(yaw), cos = Math.cos(yaw);

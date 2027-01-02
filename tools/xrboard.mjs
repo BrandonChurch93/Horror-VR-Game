@@ -506,7 +506,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
   const m = w.boards.small.mesh, { width, height } = m.geometry.parameters;
   const view = (head, yaw, pitch, text, raised, switchLine = false, direction = false, about = null, dawn = false,
-    { at = null, coverLine = false, cover = null } = {}) => {
+    { at = null, coverLine = false, cover = null, desk = false } = {}) => {
     const lines = text.split('|').map(text => ({ text, size: 0.28 }));
     for (const [i, eye] of eyes.entries()) {
       eye.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -520,7 +520,8 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     const vanView = about === 'H2' || about === 'H2 shut' ? { head, whole } : null;
     const repairView = XR.words.panelLine.jobs.includes(about) ? { head, whole } : null;
     const dawnView = dawn ? { head, whole } : null;
-    w.frame({ head, yaw, pitch, about, at, coverLine, vanView, repairView, dawnView, switchLine,
+    const deskView = desk ? { head, whole } : null;
+    w.frame({ head, yaw, pitch, about, at, coverLine, vanView, repairView, dawnView, deskView, switchLine,
       prompt: { lines, raised, route: direction, cover }, lens: promptLens(eyes, pitch, raised, coverLine) });
     const pts = [];
     for (const eye of eyes) {
@@ -551,6 +552,23 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
         [start, first, second].every(p => p.inside && p.y === start.y),
         label + ', ' + buttons + ': two steady rows inside both eyes after each snap', JSON.stringify({rows, steady, first, second}));
     }
+  }
+  // Look right at the desk before the controls expire. Even the lower
+  // edge of the board must clear the brass rim of the Lobby plaque.
+  for (const eyeHeight of [1.62, 1.7]) {
+    w.hide();
+    const desk = (pitch, yaw = 3) => view([23, eyeHeight, 37.4],
+      THREE.MathUtils.degToRad(yaw), THREE.MathUtils.degToRad(pitch),
+      'Night 1 (retry) · Security office|A for cameras, X to pause', false, false, false, null, false, { desk: true });
+    const level = desk(0), anchor = m.position.clone();
+    const rim = eyes.flatMap(eye => [23.26, 25.74].map(x => new THREE.Vector3(x, 2.571, 30.224).project(eye).y));
+    const gap = level.bottom - Math.max(...rim);
+    const glance = desk(-4, 8), steady = m.position.equals(anchor);
+    const time = desk(-25), chair = desk(-48), back = desk(0);
+    say(gap > 0 && steady && [level, glance, time, chair, back].every(v => v.inside) &&
+      level.y > time.y && time.y > eyeHeight && chair.y < eyeHeight && back.y === level.y,
+      'desk at ' + eyeHeight + ' m: both eyes clear TICKETS and keep the controls on the look down',
+      JSON.stringify({ gap, steady, level, time, chair, back }));
   }
   // After leaving the middle stall the guard looks from the Lobby sign
   // up to the ceiling trim, then back to the light switch at 5:59.

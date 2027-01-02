@@ -56,6 +56,15 @@
    any cover. Only the menu should give instructions while time is held. */
 body:has(#shift-pause[open]) :is(.play-cue, #note, #tuning),
 body:has(#shift-pause[open]) > #enter-vr { visibility: hidden; }
+.play-cue .clock-key { display: inline-block; max-width: 100%; }
+@media (max-width: 760px) {
+  .play-cue .clock-label { display: block; }
+  .play-cue .clock-label + .clock-sep { display: none; }
+}
+@media (max-width: 370px) {
+  .play-cue .clock-key { display: block; }
+  .play-cue .clock-sep { display: none; }
+}
 #shift-pause:not([data-vr]), #shift-pause::backdrop { background: transparent; }
 #shift-pause:not([data-vr])::before {
   background:
