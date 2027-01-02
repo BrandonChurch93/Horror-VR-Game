@@ -37,7 +37,7 @@ const pen = new Proxy({ measureText, fillText(text) { printed.push(text); } },
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => pen }) };
 
 const THREE = await import('three');
-const { XR } = await import('../src/xr/numbers.js');
+const { XR, insideGripUnder } = await import('../src/xr/numbers.js');
 const { facingFixedPanel, makeWords, promptLens, raisedPrompt } = await import(path.join(ROOT, 'src/xr/words.js'));
 
 const NAME = 'xr words prompt', SCREEN = 'xr words screen';
@@ -980,6 +980,7 @@ for (const code of ['H1', 'H3', 'H4', 'H7', 'H8', 'H10', 'H12', 'H13', 'H14', 'H
       [0,0,.18], [32,4,.18], [36,5,.18], [37,5,.18], [49,4,.18], [37,-34,.18], [32,-34,.18], [0,-38,.18]]
     : code === 'H14' ? [[0,0], [-37,6], [-21,8], [-14,7], [0,6], [19,4], [36,6], [0,-38]]
     : code === 'H13' ? [[0,0], [32,-18], [26,0], [8,-23], [-8,-28], [40,-25], [0,-40],
+    [33,-20], [22,-20], [11,-20], [0,-20], [-11,-20], [24,-17], [23,-48],
     [21.9,-23.26], [24.2,-15.5], [22.07,.52], [25.13,.7], [32.24,.54], [38.74,.52]]
     : [[0,0], [-49,-4], [19,-6], [-66,-2], [-63,-2], [-42,-2], [-24,-2],
     [-23.76,6.26], [-1.82,6.58], [17.66,6.08], [60,-2], [0,-32]];
@@ -1009,7 +1010,7 @@ for (const code of ['H1', 'H3', 'H4', 'H7', 'H8', 'H10', 'H12', 'H13', 'H14', 'H
       const { inside: rod, bar } = XR.way, r = bar.thick * .62;
       for (const d of [0, rod.push]) for (const x of [-r, r])
         for (const y of [-bar.long/2, bar.long/2]) for (const z of [-r, r])
-          stroke.push(atSpot(-sign * (rod.aside + (slide ? d : 0)) + x, rod.under + y, rod.far + z + (pushBar ? d : 0)));
+          stroke.push(atSpot(-sign * (rod.aside + (slide ? d : 0)) + x, insideGripUnder(code) + y, rod.far + z + (pushBar ? d : 0)));
     }
     // A new phone alarm replaces the tent's status, not the exit action.
     // Alternate the two layouts so the canvas must actually paint both

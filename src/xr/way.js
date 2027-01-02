@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { XR } from './numbers.js';
+import { XR, insideGripUnder } from './numbers.js';
 import { addCoverPlate, coverGrip, pushGrip, treeGuide } from './cover-hardware.js';
 import { keeperRadius } from '../game/keeper-door.js';
 import ROOMS from '../../data/rooms.json';
@@ -162,7 +162,7 @@ export function makeWay({ scene, game, lookOut }) {
       return { kind, rest: [px, y, pz], way: null, need: 0, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s] };
     }
     const yaw = lookOut(h), dx = -Math.sin(yaw), dz = -Math.cos(yaw), lx = dz, lz = -dx, I = W.inside;        // the way the eyes look out; its left
-    const y = Math.max(XR.hide.handFloor + I.least, h.eye - I.under);
+    const y = Math.max(XR.hide.handFloor + I.least, h.eye - insideGripUnder(h.code));
     const rest = [h.x + dx * I.far + lx * s * I.aside, y, h.z + dz * I.far + lz * s * I.aside];
     if (kind === 'shut') return { kind, rest, way: [dx, 0, dz], need: I.push, mid: rest, out2: [dx, dz], left2: [lx * s, lz * s] };
     if (kind === 'soft') return { kind, rest, way: [lx * s, 0, lz * s], need: I.push, mid: rest, out2: [dx, dz], left2: [lx * s, lz * s] };

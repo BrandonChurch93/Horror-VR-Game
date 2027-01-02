@@ -7,6 +7,29 @@ import { lowSlideStay, trackedSlide } from './sliding-handles.js';
 // Gather both skins there, not a second curtain in front of the old one.
 // The upper ties, returns, UV sets and existing rip stay on the room mesh.
 const span = 1.02;
+
+// The lower east rail in the baked court bisects a crawling Listener.
+// Drop the complete tube and both couplers to the foot of the standards.
+// The cross rails end in the same area: match the rings and clamp corners,
+// not a bounding box that would stretch the ends of the other tubes.
+function lowerRail(cloth, h) {
+  const steel = cloth.parent?.getObjectByName('sculpture_steel')?.geometry;
+  const p = steel?.attributes.position;
+  if (!p || p.count !== 4012 || steel.index?.count !== 6018) return;
+  const tube = [], ends = [[], []], near = (a, b) => Math.abs(a - b) < .0001;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) - h.x, y = p.getY(i) - .998, z = p.getZ(i) - h.z;
+    if (near(Math.abs(z), 1.078) && near(Math.hypot(x - 1.076, y), .024)) tube.push(i);
+    else if (near(Math.abs(x - 1.052), .036) && near(Math.abs(y), .034) &&
+        near(Math.abs(Math.abs(z) - 1.028), .034)) ends[Number(z > 0)].push(i);
+  }
+  if (tube.length !== 56 || ends.some(end => end.length !== 24)) return;
+  for (const i of [...tube, ...ends[0], ...ends[1]]) p.setY(i, p.getY(i) - .6);
+  p.needsUpdate = true;
+  steel.computeBoundingBox();
+  steel.computeBoundingSphere();
+}
+
 function fold(geometry, h, pass) {
   const { position, normal } = geometry.attributes;
   const p = position.clone(), n = normal.clone(), v = new T.Vector3();
@@ -14,11 +37,15 @@ function fold(geometry, h, pass) {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i) - h.z;
     if (x < h.x + 1.09 || Math.abs(z) >= span) continue;
-    // Leave the trailing hem down once the guard is in. The wide side
-    // faces the tear, the narrow side the path back to the mop bucket.
-    const gap = height => pass
-      ? .86 * (1 - smooth(height, 1.89, 2.74))
-      : (z > 0 ? .79 : .49) * smooth(height, .39, 1.04) * (1 - smooth(height, 1.75, 2.16));
+    // Gather the low right fold around the Listener's pass. Leave the
+    // hem, shoulder-height tear and overhead ties in place. The passage
+    // must open at least as far as the tear during an exit slide.
+    const gap = height => {
+      const low = z > 0 ? 1 - smooth(height, .96, 1.44) : 0;
+      return pass
+        ? (.86 + .11 * low) * (1 - smooth(height, 1.89, 2.74))
+        : (z > 0 ? .79 + .18 * low : .49) * smooth(height, .31, .57) * (1 - smooth(height, 1.75, 2.16));
+    };
     const draw = gap(y), along = Math.sign(z) - z / span;
     p.setZ(i, p.getZ(i) + draw * along);
     // Inverse transpose of the gathered surface. Retain the smooth
@@ -121,6 +148,7 @@ export function buildScaffoldSheets(group, cloth, h, oak) {
   // hiding view if another room file doesn't provide this wrap.
   if (!cloth?.isMesh || g.index?.count !== 38544 || g.attributes.position.count !== 25696 ||
       !g.attributes.normal || g.morphAttributes.position) return null;
+  lowerRail(cloth, h);
   const poses = [fold(g, h, true), fold(g, h, false)];
   for (const key of ['position', 'normal']) g.morphAttributes[key] = poses.map(pose => pose[key]);
   cloth.updateMorphTargets();

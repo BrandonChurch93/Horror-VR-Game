@@ -60,6 +60,8 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     original = shell.geometry.index.array;
   }
   const count = shell.geometry.index.count, input = scaffold || court ? shell : shell.geometry;
+  const steel = scaffold && scene.getObjectByName('sculpture_steel').geometry.attributes.position;
+  const beforeRail = steel && steel.clone();
   const door = buildCoverDoor(group, input, h);
   const tab = scaffold && group.getObjectByName('Scaffold · grip chevrons');
   function checkTab(edge) {
@@ -211,6 +213,13 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     }
     door.show(null);
   } else if (scaffold) {
+    // This court's east tube and its two clamps only. The other rails
+    // meet them at the corners but must not move with them.
+    for (let i = 0; i < steel.count; i++) {
+      const original = new Vector3().fromBufferAttribute(beforeRail, i);
+      if (i >= 568 && i < 672) original.y -= .6;
+      assert(original.distanceTo(point.fromBufferAttribute(steel, i)) < 1e-6, 'scaffold steel at vertex ' + i);
+    }
     const plate = group.getObjectByName('Scaffold · turn chevrons');
     assert(plate.visible && plate.material.depthTest && plate.material.depthWrite);
     assert.equal(plate.parent, tab.parent.parent, 'turn plate must not slide with the grip');
@@ -247,10 +256,13 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       door.show(hidden, 1, false, light);
       assert(!plate.visible && !tab.parent.visible && !tab.visible);
       assert.equal(door.state().peeking, 1);
-      for (const [x,y,z] of [[6.45,1.62,31.55],[8.106,1.62,31.925],[7.885,1.62,30.767],
-        [3.45,.76,31.25],[3.45,.76,31.625],[3.354,.76,31.981],[3.21,.76,32.327],[h.lx,1.62,h.lz]]) {
-        assert(!blocked(h.eye, z-h.z-eye, x-h.x, eye, y-h.eye), 'scaffold across the patrol: '+[x,y,z,eye,light]);
-      }
+      for (const [x,z] of [[6.45,31.55],[8.106,31.925],[7.885,30.767],[h.lx,h.lz]])
+        assert(!blocked(h.eye, z-h.z-eye, x-h.x, eye, 1.62-h.eye), 'scaffold across the patrol: '+[x,z,eye,light]);
+      // The bucket chase on seed 19. Track the low pass left to right,
+      // then the return toward the bucket, not just the top of the head.
+      for (const [x,z] of [[3.45,31.25],[3.45,31.625],[3.354,31.981],[3.21,32.327],[3.07,32.67],[4.53,31.58]])
+        for (const y of [.4,.55,.65,.76])
+          assert(!blocked(h.eye, z-h.z-eye, x-h.x, eye, y-h.eye), 'scaffold across the Listener: '+[x,y,z,eye,light]);
       assert(blocked(.28, .28, 1, eye) && blocked(h.eye, 0, -1, eye) &&
         blocked(h.eye, 1, 0, eye) && blocked(h.eye, -1, 0, eye), 'scaffold hem or lining missing');
     }

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { hardware } from './repair-hardware.js';
 import { floorLit } from '../core/play.js';
 import { slidingCover } from './sliding-cover.js';
+import { insideGripUnder } from '../xr/numbers.js';
 
 // The scaffold and coats look down on a low patrol. Space the compact
 // sockets beyond the full glove without raising the rail into that view.
@@ -41,7 +42,7 @@ function runner(root, h, inside, width, offset, halfHeight = .104, inset = .45) 
     frame.visible = true;
     const x = side * (inside ? .15 : offset);
     if (hand) frame.position.set(hand[0] - h.x, hand[1], hand[2] - h.z);
-    else frame.position.set(fx * reach + fz * x, inside ? h.eye - .30 : 1.05, fz * reach - fx * x);
+    else frame.position.set(fx * reach + fz * x, inside ? h.eye - insideGripUnder(h.code) : 1.05, fz * reach - fx * x);
     const sign = inside ? side : -side;
     frame.scale.set(sign, 1, inside ? 1 : -1);
     rail.scale.x = width - sign * (fz * frame.position.x - fx * frame.position.z);

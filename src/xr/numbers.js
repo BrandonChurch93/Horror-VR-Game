@@ -504,6 +504,7 @@ export const XR = {
     inside: {          // the edge inside a spot, for getting out
       far: 0.35,       // m in front of the spot's place, the way the eyes look out
       under: 0.3,      // m under the spot's eye
+      underBySpot: { H13: .415 }, // keep the scaffold slide below the Listener's low pass
       aside: 0.15,     // m to the side of the hand that uses
       least: 0.1,      // m over the height a resting hand is held to (`hide.handFloor`): no lower, so that a hand on the floor takes it
       push: 0.15,      // m: how far it is pushed away from the body (shut) or drawn to the side (soft)
@@ -705,6 +706,9 @@ export const XR = {
 // the same more. Without it the hand had to be 0.90 m out from the middle of the body for those mugs (MEASURED on the map,
 // tools/xrreach.mjs); with it 0.55 m. Whether that is easy by hand is UNKNOWN until Brandon plays.
 export const handReach = (take, use) => XR.hand.reach + Math.max(0, take - use);
+
+// The stationary carriage and tracked glove must meet at the same height.
+export const insideGripUnder = code => XR.way.inside.underBySpot[code] ?? XR.way.inside.under;
 
 // options for one visit, from the page's address
 // (`asked`: which of the player's own settings the address named. Those hold for the visit, whatever the browser has kept: settings.js)
