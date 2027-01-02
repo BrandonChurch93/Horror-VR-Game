@@ -244,6 +244,13 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     nightNo, retry,
     night, body, source, seed, brain, cfg, step, state, creature, work, ruledCreature: (i, alpha) => creature(i, alpha, ruled), R: sim.R, roomIds,
     roomName: (o) => map.rooms.find((r) => r.id === o.room)?.name ?? o.room,
+    // Use the guard's node on the contact tick, not the hunter's target,
+    // the alarm route or the camera position during the lunge.
+    get catchRoom() {
+      const { reason, catchNode } = night.result;
+      if (reason !== 'caught' || !Number.isInteger(catchNode) || catchNode < 0 || catchNode >= nav.room.length) return null;
+      return nav.rooms[nav.room[catchNode]]?.name ?? null;
+    },
     get sounds() { return sounds; }, get told() { return told; }, get inputs() { return inputs; }, get story() { return story; },
     get coverWait() { return nightView.coverWait; },
     get statueSawExit() { return !!statueExitHunt; },

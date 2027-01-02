@@ -17,6 +17,8 @@ export function nightReport(number, session, creatures) {
   const fixed = `${result.jobsFixed} of ${total} faults fixed`;
   if (result.reason === 'caught') {
     const hunter = creatures.find(c => c.id === result.caughtBy);
+    const room = session.catchRoom;
+    if (room) return `Night ${number} · ${session.clock} · ${room}\n${hunter.name} caught you · ${fixed}`;
     return `Night ${number}: ${hunter.name} caught you at ${session.clock}, with ${fixed}.`;
   }
   if (result.win) {
@@ -482,7 +484,6 @@ export function buildScreens(projectName, hideView, settings = null) {
     title(line, fn, report, again = null) {
       onStart = fn; onRetry = again; lastReport = report; setOpen = helpOpen = false; setDraw();
       title.dataset.report = again ? 'yes' : 'no';
-      title.dataset.dawn = report?.win || report?.reason === 'jobs left broken' ? 'yes' : 'no';
       retry.style.display = again ? '' : 'none';
       set(play, again ? 'New night' : 'Play on desktop');
       set(last, line ?? '');

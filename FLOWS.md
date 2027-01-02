@@ -513,6 +513,7 @@ For VR hiding checks, green means the game accepted the move. You can let go as 
 
 ## Get caught and retry
 - Start: let the Statue approach in the Sculpture court, the Lamplighter in the Loading dock or the Listener in Storage.
+- Check the room beside the night and time. It should be where the guard was caught, not where the hunt began or where an alarm is sounding. On seed 1, walk by the van while the case alarm is active: look for Loading dock, not Antiquities. Check the hunter, repairs, what gave you away and both choices in VR and again after leaving VR.
 - After a Night 1 catch, retry and check for “Night 1 (retry) · Security office” at midnight. At the next report choose New night instead. Check for “Night 2 · Security office” with no retry label and no repairs carried over.
 - Steps: face the creature as it closes in. Keep the tablet button down through the catch. On the report, expect an amber release instruction for retry and, with both triggers up, a separate green new-night prompt. Release the tablet button. Once retry turns green, press it again (X, or A with the flashlight on the left). On desktop choose Retry night or press R.
 - Expect: a bronze face and reaching hands, a hanging bulb and open jaws, or broad ears and split jaws. Only the matching escape tip appears. Neither a win nor a fresh night keeps the previous tip.

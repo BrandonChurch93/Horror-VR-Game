@@ -117,6 +117,7 @@ export function reference(seed){
   const end=session.state(),trace=plain({feet,rows});
   assert.equal(end.result?.reason,'caught');
   assert.equal(end.result.caughtBy,who);
+  assert.equal(session.catchRoom,map.rooms.find(r=>r.id===end.player.room).name);
   assert(Math.hypot(b.x-after[0],b.z-after[1])<1e-6);
   const log=fromLogs(trace,who),steps=log.body;
   assert.equal(log.caught,end.t);

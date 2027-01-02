@@ -261,18 +261,21 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
 // lines painted on the board, not just the unwrapped screen strings.
 {
   const { w } = make();
-  const loss = { reason:'caught', caughtBy:'lamp', atCatch:{ flashlight:false, tablet:true } };
+  const loss = { reason:'caught', caughtBy:'lamp', jobsFixed:1, atCatch:{ flashlight:false, tablet:true } };
+  const report = nightReport(1, { night:{ result:loss }, cfg:{ jobs:{ count:3 } }, clock:'2:28 AM',
+    catchRoom:'Service corridor' }, map.creatures);
   for (const input of [WORDS.headset, WORDS['headset, flashlight left']]) {
     const tip = retryTip(loss, input.tabletKey);
     const screen = { key:'title', lines:[
       { role:'name', text:'Horror VR Game' },
-      { role:'report', text:'Night 1: the Lamplighter caught you at 2:28 AM, with 1 of 3 faults fixed.' },
+      { role:'report', text:report },
       { role:'tip', text:tip }, { role:'retry', text:input.retry, state:'ready' },
       { role:'start', text:input.next, state:'ready' }, { role:'settings', text:input.settings },
     ] };
     printed.length = 0;
     w.frame({ screen, head:[0,1.62,0], yaw:0, prompt:null });
-    const rows = [...tip.split('\n'), input.retry, input.next, input.settings];
+    const rows = ['Night 1 · 2:28 AM · Service corridor', 'The Lamplighter caught you · 1 of 3 faults fixed',
+      ...tip.split('\n'), input.retry, input.next, input.settings];
     say(w.boards.big.fits && rows.every((row,i) => printed.at(i-rows.length) === row),
       'the light controls sit above retry and new night for ' + input.tabletKey, printed.slice(-rows.length).join(' / '));
   }
@@ -289,16 +292,20 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   ];
   for (const input of [WORDS.headset, WORDS['headset, flashlight left']]) {
     for (const [name, atCatch] of catches) {
-      const tip = retryTip({ reason:'caught', caughtBy:name.toLowerCase(), atCatch }, input.tabletKey);
+      const result = { reason:'caught', caughtBy:name.toLowerCase(), jobsFixed:0, atCatch };
+      const tip = retryTip(result, input.tabletKey);
+      const report = nightReport(1, { night:{ result }, cfg:{ jobs:{ count:3 } }, clock:'12:36 AM',
+        catchRoom:'Sculpture court' }, map.creatures);
       const screen = { key:'title', lines:[
         { role:'name', text:'Horror VR Game' },
-        { role:'report', text:`Night 1: The ${name} caught you at 12:36 AM, with 0 of 3 faults fixed.` },
+        { role:'report', text:report },
         { role:'tip', text:tip }, { role:'retry', text:input.retry, state:'ready' },
         { role:'start', text:input.next, state:'ready' }, { role:'settings', text:input.settings },
       ] };
       printed.length = 0;
       w.frame({ screen, head:[0,1.62,0], yaw:0, prompt:null });
-      const rows = [...tip.split('\n'), input.retry, input.next, input.settings];
+      const rows = ['Night 1 · 12:36 AM · Sculpture court', `The ${name} caught you · 0 of 3 faults fixed`,
+        ...tip.split('\n'), input.retry, input.next, input.settings];
       const detail = atCatch.heard ?? atCatch.cover ?? (atCatch.sawExit ? 'early exit' : atCatch.flashlight ? 'beam on' : 'beam off');
       say(w.boards.big.fits && tip && (!atCatch.heard || tip.includes('left stick')) &&
         rows.every((row,i) => printed.at(i-rows.length) === row),

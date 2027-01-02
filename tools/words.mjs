@@ -42,8 +42,8 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
     caught('statue').includes('freeze') && caught('lamp').includes('light') && caught('listener').includes('noise')
     && !retryTip() && !retryTip({ win: true }));
   const missed = { reason:'jobs left broken', win:false, jobsFixed:1, jobs:['J5','J7','J9'], faultsAtEnd:['J7','J9'] };
-  const report = result => nightReport(1, {
-    night:{ result }, cfg:{ jobs:{ count:3 } }, clock:'2:28 AM', body:map,
+  const report = (result, catchRoom) => nightReport(1, {
+    night:{ result }, cfg:{ jobs:{ count:3 } }, clock:'2:28 AM', body:map, catchRoom,
     roomName:job => map.rooms.find(r => r.id === job.room).name,
   }, map.creatures);
   say('the chained-door report lists only open alarms in order, with the tablet names and the repair rooms',
@@ -53,6 +53,11 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
     && [R,L,WORDS.keys].every(w => retryTip(missed,w.tabletKey) === `In play: ${w.tabletKey} for tablet · Follow the amber signs`));
   const won = { ...missed, reason:'dawn', win:true, jobsFixed:3 };
   const dawn = 'Night 1 · 6 AM · You survived\n3 of 3 faults fixed';
+  say('each hunter reports the guard’s room at contact, not the alarm rooms; dawn never repeats it',
+    map.creatures.every(({ id, name }) =>
+      report({ ...missed, reason:'caught', caughtBy:id }, 'Loading dock') ===
+        `Night 1 · 2:28 AM · Loading dock\n${name} caught you · 1 of 3 faults fixed`)
+    && report(won, 'Loading dock') === dawn && report(missed, 'Loading dock') === report(missed));
   say('a catch on a shorter retry and a win never repeat the missed rooms',
     report({ ...missed, reason:'caught', caughtBy:'lamp' }) === 'Night 1: The Lamplighter caught you at 2:28 AM, with 1 of 3 faults fixed.'
     && report(won) === dawn);

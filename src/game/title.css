@@ -185,10 +185,16 @@ body:has(#shift-pause[open]) > #enter-vr { visibility: hidden; }
 }
 .sub-name::after { margin-left: -.28em; }
 #night-title .shift-report:not(:empty) {
-  margin-bottom: 1.1em;
-  color: var(--brass);
-  line-height: 1.45;
   max-width: 43ch;
+  margin-bottom: 14px;
+  color: var(--ivory);
+  white-space: pre-line;
+  text-wrap: pretty;
+  font: 500 clamp(16px, 1.3vw, 20px)/1.5 system-ui, sans-serif;
+}
+#night-title .shift-report::first-line {
+  color: var(--brass);
+  font: 400 clamp(18px, 2vw, 30px)/1.65 Georgia, "Times New Roman", serif;
 }
 .shift-goal { font: 400 clamp(22px, 1.85vw, 32px)/1.25 Georgia, "Times New Roman", serif; text-wrap: balance; }
 .shift-shell .shift-brief {
@@ -256,20 +262,6 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
    place of the initial objective. Keep room for the headset button. */
 #night-title[data-report="yes"] .shift-goal { display: none; }
 #night-title[data-report="yes"] .shift-brief { max-width: 48ch; white-space: pre-line; text-wrap: pretty; }
-#night-title[data-report="yes"] .shift-report {
-  color: var(--ivory);
-  font: 400 clamp(22px, 1.85vw, 32px)/1.25 Georgia, "Times New Roman", serif;
-  text-wrap: pretty;
-  margin-bottom: 14px;
-}
-#night-title[data-dawn="yes"] .shift-report {
-  white-space: pre-line;
-  font: 500 clamp(16px, 1.3vw, 20px)/1.5 system-ui, sans-serif;
-}
-#night-title[data-dawn="yes"] .shift-report::first-line {
-  color: var(--brass);
-  font: 400 clamp(18px, 2vw, 30px)/1.65 Georgia, "Times New Roman", serif;
-}
 #night-title[data-report="yes"] .shift-actions button { padding-inline: 18px; gap: .6em; }
 #night-title[data-report="yes"] .play-flat {
   color: var(--ivory);
@@ -393,6 +385,14 @@ body > #enter-vr { position: fixed; right: 16px; bottom: 14px; z-index: 5; min-h
   .shift-brief, .shift-hint, .shift-options { margin-top: 6px; }
   .shift-actions { margin-top: 16px; }
   .shift-shell .shift-actions button { min-height: 46px; }
+}
+/* In a short window keep the museum header, but give the large wordmark's
+   space to the report and both restart choices. */
+@media (max-height: 480px) {
+  #night-title[data-report="yes"] .shift-name { display: none; }
+  #night-title[data-report="yes"] .shift-menu { padding-top: 12px; }
+  #night-title[data-report="yes"] .shift-report { margin-bottom: 6px; }
+  #night-title[data-report="yes"] .shift-actions { margin-top: 12px; }
 }
 /* Leave room for all seven controller lines or the three settings rows.
    Keep the normal title at rest, and let very short windows scroll. */
