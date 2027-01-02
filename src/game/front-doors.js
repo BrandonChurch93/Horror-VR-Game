@@ -1,29 +1,11 @@
 import * as THREE from 'three';
-import forged from '../../data/front-chain.json';
+import { buildFrontChain } from './front-chain.js';
 import { hardware } from './repair-hardware.js';
 import { floorLit } from '../core/play.js';
 
 const bronze = '#966435', gold = '#ebc181', iron = '#39332e';
 const hinge = 1.47, pinX = hinge - 0.68;
 const smooth = THREE.MathUtils.smoothstep;
-
-// Local to the lobby's south wall. A single moving mesh, including all
-// nine threaded links, the bow, the bevelled case and the keyhole.
-function lock() {
-  const g = new THREE.BufferGeometry(), ink = new THREE.Color();
-  const rgb = new Float32Array(forged.colour.length * 3);
-  forged.colour.forEach((hex, i) => ink.set(hex).toArray(rgb, i * 3));
-  g.setAttribute('position', new THREE.Float32BufferAttribute(forged.xyz.map(v => v / forged.units), 3));
-  g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
-  g.setIndex(forged.triangles);
-  g.computeVertexNormals();
-  g.computeBoundingBox();
-  const mesh = new THREE.Mesh(g, floorLit(new THREE.MeshStandardMaterial({
-    vertexColors: true, metalness: 0.39, roughness: 0.32,
-  })));
-  mesh.name = 'front door chain';
-  return mesh;
-}
 
 // Both leaves use the same geometry. Positive local X runs from the
 // hinge to the seam. Leave the top lights open onto the view outside.
@@ -156,8 +138,7 @@ export function buildFrontDoors(parent, doors, oak, firstLight) {
     root.add(half);
   });
   const pins = pair.map(o => o.getObjectByName('Release pin'));
-  const chain = lock(), seat = chain.geometry.boundingBox.max.z;
-  root.add(chain);
+  const chain = buildFrontChain(root);
   let last = -1, spill = 0;
   // One clock drives pin withdrawal, gravity, sunrise and the swing.
   // Zero is also the loss, title, retry and ordinary play pose.
@@ -165,9 +146,7 @@ export function buildFrontDoors(parent, doors, oak, firstLight) {
     if (t === last) return spill;
     last = t;
     const release = smooth(t, 0.24, 0.30);
-    const fall = THREE.MathUtils.clamp((t - 0.30) / 0.4, 0, 1) ** 2;
-    chain.position.set(0, THREE.MathUtils.lerp(1.15, seat, fall), -0.32 - forged.travel * fall);
-    chain.rotation.x = Math.PI / 2 * fall;
+    chain(t);
     pair.forEach((half, i) => {
       pins[i].scale.z = 1 - 0.99 * release;
       half.rotation.y = (i ? -1 : 1) * 1.68 * smooth(t, i ? 0.70 : 0.73, i ? 0.95 : 0.99);

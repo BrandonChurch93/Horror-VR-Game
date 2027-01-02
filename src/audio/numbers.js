@@ -156,7 +156,7 @@ export const N = {
   landed: 0.85,            // a thrown thing coming down, beside the same thing knocked
   hum: 1,
   scream: { clear: 0.04 }, // s for everything else to stop under a scream
-  dawn: { clear: 1.5, chainAt: 1.2 },
+  dawn: { clear: 1.5, chainAt: 1.2, chainRun: 1.3 }, // s until the links ring, then until the lock strikes
   bed: { fade: 1.2, of: { hall: 'hall', armour: 'gallery', antiq: 'gallery', sculpture: 'gallery', paintings: 'gallery', corridor: 'corridor', plant: 'plant', dock: 'dock', storage: 'back', workshop: 'back', staff: 'back', lobby: 'lobby', office: 'lobby', rest: 'rest' } },
 
   // how loud each cue plays, in dB, by the start of its name (the longest match wins). Hits are measured from a peak

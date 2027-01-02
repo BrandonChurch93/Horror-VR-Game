@@ -3,6 +3,7 @@
 // nine thrown things landing, the two lures, the fire door, dawn and the chain. All made of tones, noise and hits.
 import { SR, zeros, white, brown, lp, hp, bp, shape, gain, tone, modes, add, addWrap, mix, fade, drive, loopOf, fit, swell, pluck, noiseHit, between, cents } from '../synth.js';
 import { mulberry32 } from '../../core/random.js';
+import { N } from '../numbers.js';
 
 const TAU = Math.PI * 2;
 const sq = (t, hz, duty = 0.5) => ((t * hz) % 1 < duty ? 1 : 0);
@@ -266,7 +267,7 @@ const others = {
   // the catch hit, apart from the scream: a blow with nothing before it: a boom falling in pitch, a crack, a low clang dying.
   // The list has it land inside the scream (0.4 to 0.82 s in), so its level (numbers.js) is what keeps the two from bending the master
   'catch.hit': (r) => mix(1.6, [[shape(tone(1.2, (t) => 42 + 110 * Math.exp(-t / 0.05), 'sin'), pluck(0.001, 0.32)), 0, 1.6], [shape(hp(white(0.12, r), 700), pluck(0.0003, 0.015)), 0, 1], [noiseHit(r, 0.5, 240, 0.7, 0.12), 0, 0.8], [metal(r, 1.4, 96, 0.5, 0.8, 6), 0.002, 0.5]]),
-  'dawn.chain': (r) => chain(r, 1.3, true),
+  'dawn.chain': (r) => chain(r, N.dawn.chainRun, true),
   'doors.unchain': (r) => chain(r, 0.8, false),
 };
 
