@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { Group, Quaternion, Ray, Scene, Vector3 } from 'three';
 import { RULES_DT } from '../src/core/time.js';
 import { makeBody } from '../src/game/body.js';
+import { buildCaseKey, buildCasePull, casePull } from '../src/game/case-hardware.js';
 import { openSession } from '../src/game/session.js';
 import { ownThings } from '../src/game/own.js';
 import { XR } from '../src/xr/numbers.js';
@@ -27,7 +28,7 @@ const own = ownThings(JSON.parse(readFileSync('data/rooms.json')), finished, map
 const things = api.buildThings({ body, map, nav, rules, own, finished });
 const game = { body, session, things, tablet, live: rules, phase: 'night' };
 const fix = api.makeFix({ game, scene });
-const hands = api.makeHands({ game, rig, holdsRepair: fix.holds, buttonReach: fix.buttonReach });
+const hands = api.makeHands({ game, rig, holdsRepair: fix.holds, heldPart: fix.heldPart, buttonReach: fix.buttonReach });
 const b = body.state, jobs = session.night.jobs, turn = [0, 0, 0, 1];
 
 // Advance only the repair clock between stages. The room supplies the
@@ -407,4 +408,112 @@ for (const light of ['right', 'left']) {
   checkPanelFade(job, alarm);
   console.log(light, 'flashlight: both fingertips on the rim, both eyes clear at', angles.size,
     'dial angles; regrip, green, release, withdrawal, light fade and alarm priority passed.');
+}
+
+// Visually fitting the hand must not steer the controller or advance the
+// alarm. Measure the skinned vertices in each moving part's local frame.
+const metal = new Group(), pull = buildCasePull(metal), key = buildCaseKey(metal);
+assert.deepEqual(metal.children, [pull, key]);
+function checkContact(part, mirror) {
+  const lock = part.body === 'case_key@J7', fixture = lock ? key : pull;
+  fixture.position.fromArray(part.at);
+  fixture.rotation.set(0, -Math.PI / 2, 0);
+  if (lock) fixture.rotateZ(part.value * Math.PI / 180);
+  else fixture.rotateY(part.value * Math.PI / 180);
+  fixture.updateMatrixWorld(true);
+  scene.updateMatrixWorld(true);
+  const local = fixture.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
+  const closest = lock ? { index3: Infinity, thumb3: Infinity }
+    : { index3: Infinity, middle3: Infinity, ring3: Infinity, little3: Infinity };
+  const v = new Vector3();
+  for (let i = 0; i < attributes.position.count; i++) {
+    const bone = mesh.skeleton.bones[attributes.skinIndex.getX(i)].name;
+    const { x, y, z } = mesh.getVertexPosition(i, v).applyMatrix4(local);
+    if (lock) {
+      assert(z > .002, 'glove inside the lock barrel');
+      assert(Math.abs(x) >= .009 || Math.abs(y) >= .024 || z >= .033, 'glove inside the key');
+      if (bone in closest && Math.abs(y) < .022 && z < .033) {
+        const side = bone === 'thumb3' ? mirror : -mirror;
+        if (x * side > 0) closest[bone] = Math.min(closest[bone], x * side - .009);
+      }
+    } else {
+      const gap = Math.hypot(x - casePull.x, z - casePull.z) - casePull.radius;
+      assert(z > 0 && gap >= 0, 'glove inside the glass or shaft');
+      if (bone in closest && Math.abs(y) < .060) closest[bone] = Math.min(closest[bone], gap);
+    }
+  }
+  for (const [finger, gap] of Object.entries(closest))
+    assert(gap < .001, finger + ' off ' + part.body + ': ' + gap);
+}
+
+for (const light of ['right', 'left']) {
+  XR.hands.light = light;
+  const mirror = light === 'right' ? 1 : -1, o = body.jobs.find(p => p.code === 'J7');
+  const job = jobs[0] = { idx: 0, code: o.code, secs: o.secs, prog: 0, fixedAt: -1 };
+  b.focus = { kind: 'job', job: 0, o };
+  rig.position.set(o.x, .04, o.z);
+  rig.rotation.y = -1.84;
+  rig.updateMatrixWorld(true);
+  let down = false;
+  function draw(at, grab, gap = false) {
+    const wrist = new Quaternion().setFromAxisAngle(new Vector3(-1, 0, 0), job.prog);
+    const hand = { grip: rig.worldToLocal(new Vector3(...at)).toArray(),
+      turn: rig.quaternion.clone().invert().multiply(wrist).toArray() };
+    const wish = { hands: { left: hand }, fresh: { gap }, grab, curl: { left: { index: 0, rest: +grab } } };
+    const before = structuredClone(wish);
+    fix.step(b, { left: { grip: at, tip: at, rot: wrist.toArray() } }, { closed: grab && !down, grab, gap, full: false });
+    down = grab;
+    hands.frame(wish, true, null);
+    assert.deepEqual(wish, before);
+    assert.deepEqual(hands.shapes.left.position.toArray(), hand.grip);
+    assert.deepEqual(hands.shapes.left.quaternion.toArray(), hand.turn);
+    assert(new Vector3(...hands.state.hand).distanceTo(new Vector3(...at)) < 1e-8);
+    return fix.heldPart(b);
+  }
+  function unfitted() {
+    assert.equal(glove.group.position.length(), 0);
+    assert.equal(glove.group.quaternion.w, 1);
+  }
+  const first = stage(job, 0);
+  draw(first.handle, false);
+  unfitted();
+  for (; job.prog < first.to * job.secs; job.prog += RULES_DT) {
+    const door = stage(job, 0, job.prog);
+    const held = draw(door.handle, true);
+    assert.equal(held.body, 'case_door@J7');
+    checkContact(held, mirror);
+  }
+  const { at } = stage(job, 1, job.prog);
+  const grip = [at[0] - .0834, at[1], at[2]];
+  assert.equal(draw(grip, true), null); // A closed hand can't inherit the key.
+  unfitted();
+  draw(grip, false);
+  let held;
+  for (; job.prog < job.secs; job.prog += RULES_DT) {
+    stage(job, 1, job.prog);
+    held = draw(grip, true);
+    assert.equal(held.body, 'case_key@J7');
+    checkContact(held, mirror);
+    if (job.prog === 2) {
+      assert.equal(draw(grip, true, true), null);
+      unfitted();
+      assert.equal(draw(grip, true), null);
+      draw(grip, false);
+      checkContact(draw(grip, true), mirror);
+    }
+  }
+  job.fixedAt = job.prog;
+  b.focus = null;
+  stage(job, -1, job.prog);
+  assert.equal(draw(grip, true), null);
+  assert.equal(held.value, 90);
+  checkContact(held, mirror);
+  draw([at[0] - XR.fix.hold - .01, at[1], at[2]], true);
+  unfitted();
+  draw(grip, true);
+  unfitted();
+  draw(grip, false);
+  assert.deepEqual(hands.curls().left, [0, 0]);
+  console.log(light, 'flashlight: four fingers on the moving case pull, opposite pads on the key within 1 mm;',
+    'fresh grip, tracking gap, green and withdrawal passed.');
 }

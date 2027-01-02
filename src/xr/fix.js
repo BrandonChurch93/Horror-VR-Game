@@ -940,7 +940,11 @@ export function makeFix({ scene, game }) {
     return p.use;
   }
   // does the grip that closed at this step belong to a piece (and so takes up no thing)?
-  const holds = (b) => !!claims(b)?.parts.some((t) => t.held || t.L?.held);
+  const heldPiece = (b) => claims(b)?.parts.find((t) => t.held || t.L?.held);
+  const holds = (b) => !!heldPiece(b);
+  // The displayed stage can advance before the old grip opens. Never
+  // infer that the hand has taken the next part from the ring alone.
+  const heldPart = (b) => heldPiece(b)?.real ?? null;
 
   // Picture only. Follow the whole keypad between keys, not the ring or
   // the last step's press. At green let this same hand withdraw naturally.
@@ -1260,5 +1264,5 @@ export function makeFix({ scene, game }) {
     }
     return dial ? 'closerDial' : 'closer';
   }
-  return { claims, step, holds, buttonReach, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
+  return { claims, step, holds, heldPart, buttonReach, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
 }

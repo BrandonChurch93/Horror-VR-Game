@@ -82,6 +82,11 @@ export const XR = {
     pitch: 33.7, yaw: 29.5, roll: 21.7,   // degrees, ZYX, before mirroring
     middle: -45,                            // knob angle in degrees
   },
+  caseKey: {           // Antiquities: pads on opposite sides of the 18 mm bow, before the turn.
+    curl: [.42, .91, .94],
+    offset: [-.00356, -.02209, .09568],    // m from the key grip in the lock's frame
+    pitch: 8.465, yaw: 52.824, roll: -5.031, // degrees, ZYX, before mirroring
+  },
   cups: {              // (R597, a TRIAL) the mugs of the office shelf in the glove of the hand that takes (hands.js, cupFit). The glove is
                        // drawn level, palm down, in one gesture, and the lowest point of that gesture stands `gap` over the crest of the
                        // top mug; the rest of it is over the crest's plane, beside the stack. The controller's frame, the thing and the
