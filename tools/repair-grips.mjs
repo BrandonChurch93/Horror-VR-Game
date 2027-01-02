@@ -28,7 +28,8 @@ const own = ownThings(JSON.parse(readFileSync('data/rooms.json')), finished, map
 const things = api.buildThings({ body, map, nav, rules, own, finished });
 const game = { body, session, things, tablet, live: rules, phase: 'night' };
 const fix = api.makeFix({ game, scene });
-const hands = api.makeHands({ game, rig, holdsRepair: fix.holds, heldPart: fix.heldPart, buttonReach: fix.buttonReach });
+const hands = api.makeHands({ game, rig, holdsRepair: fix.holds, heldPart: fix.heldPart,
+  buttonReach: fix.buttonReach, plugReach: fix.plugReach });
 const b = body.state, jobs = session.night.jobs, turn = [0, 0, 0, 1];
 
 // Advance only the repair clock between stages. The room supplies the
@@ -555,8 +556,10 @@ for (const light of ['right', 'left']) {
 // Seed 9, facing the PA in the west wall. The controller can move ahead
 // of the animated plug. Measure the pinch against the slide, not the grip.
 function checkPlug(held, slide, label) {
-  assert.equal(held.body, 'amp_plug@J9');
-  assert.deepEqual(held.at, slide.handle);
+  if (held) {
+    assert.equal(held.body, 'amp_plug@J9');
+    assert.deepEqual(held.at, slide.handle);
+  }
   scene.updateMatrixWorld(true);
   const toPlug = rig.matrixWorld.clone().setPosition(...slide.handle).invert();
   const sleeve = hands.shapes.left.getObjectByName('uniform sleeve');
@@ -584,7 +587,7 @@ function checkPlug(held, slide, label) {
         checkSightline(vertices, shape.geometry.index, eye, new Vector3(x, y, .0325), label + ': blocked plug');
     }
   }
-  for (const [bone, gap] of Object.entries(closest)) assert(gap < .001, label + ': ' + bone + ' off plug by ' + gap);
+  if (held) for (const [bone, gap] of Object.entries(closest)) assert(gap < .001, label + ': ' + bone + ' off plug by ' + gap);
   checkWrist(label);
 }
 
@@ -599,12 +602,13 @@ for (const light of ['right', 'left']) {
   const head = { x: 0, y: 1.62, z: 0, q: new Quaternion().setFromEuler(new Euler(-13 * Math.PI / 180, 0, 0)) };
   const start = stage(job, 1, job.prog).handle;
   let down = false, held;
-  function pull(mm, grab, counts) {
+  function pull(mm, grab, counts, { gap = false, index = 0, rest = +grab, clear = false } = {}) {
     const at = [start[0] + mm / 1000, start[1], start[2]];
     const hand = { grip: rig.worldToLocal(new Vector3(...at)).toArray(), turn };
-    const wish = { hands: { left: hand }, grab, curl: { left: { index: 0, rest: +grab } } };
+    const wish = { hands: { left: hand }, grab, fresh: { gap }, curl: { left: { index, rest } } };
+    const before = structuredClone(wish);
     const use = fix.step(b, { left: { grip: at, tip: at, rot: rig.quaternion.toArray() } },
-      { closed: grab && !down, grab, full: false });
+      { closed: grab && !down, grab, gap, full: false });
     down = grab;
     assert.equal(use, counts, light + ' flashlight at ' + mm + ' mm');
     if (job.fixedAt < 0) held = fix.heldPart(b);
@@ -616,26 +620,51 @@ for (const light of ['right', 'left']) {
       things.show(session, job.prog, 0, [], job.prog, undefined, repair);
       fix.frame({ presenting: true, dt: RULES_DT / 3, at: [o.x, o.z] });
       hands.frame(wish, true, head, repair);
+      assert.deepEqual(wish, before);
       assert.deepEqual(hands.shapes.left.position.toArray(), hand.grip);
       assert.deepEqual(hands.shapes.left.quaternion.toArray(), turn);
       assert(new Vector3(...hands.state.hand).distanceTo(new Vector3(...at)) < 1e-8);
       const slide = fix.state().pieces.J9.parts[1];
-      if (grab) checkPlug(held, slide, light + ' flashlight at ' + slide.local);
-      else assert.equal(glove.group.position.length(), 0);
+      if (gap || clear) {
+        assert.equal(glove.group.position.length(), 0);
+        assert.equal(glove.group.quaternion.w, 1);
+      } else {
+        if (grab) assert(held);
+        else {
+          assert(!slide.held);
+          assert.deepEqual(hands.curls().left, [index, rest]);
+        }
+        checkPlug(grab ? held : null, slide, light + ' flashlight at ' + slide.local);
+      }
     }
+    return new Vector3(...hands.drawnAt().end);
   }
-  pull(0, true, false);
+  const open = pull(0, false, false);
+  pull(0, false, false, { index: .21, rest: .22 });
+  const close = pull(0, true, false);
+  assert(open.distanceTo(close) < .05, 'glove jumps on squeeze');
   pull(30, true, true);
   pull(60, true, true);
+  pull(60, false, false);
+  pull(60, false, false, { gap: true });
   pull(60, false, false);
   pull(60, true, false);
   pull(90, true, true);
   pull(104, true, false);
-  pull(105, true, true);
+  const green = pull(105, true, true);
   assert.equal(job.fixedAt, job.secs);
   assert.equal(fix.state().pieces.J9.parts[1].local, 1);
-  pull(105, false, false);
-  assert.deepEqual(hands.curls().left, [0, 0]);
+  const released = pull(105, false, false);
+  assert(released.distanceTo(green) < .05, 'glove jumps on release');
+  let last = released;
+  for (const mm of [120, 140, 160, 180, 200, 220, 240]) {
+    const back = pull(mm, false, false);
+    assert(back.x > last.x, 'fingertip reversed on withdrawal at ' + mm + ' mm');
+    last = back;
+  }
+  pull(321, false, false, { clear: true });
+  pull(120, false, false, { clear: true }); // Don't reclaim a finished repair.
   console.log(light, 'flashlight: PA rim contact within 1 mm, both eyes clear of glove and sleeve;',
-    'halfway regrip, 105 mm pull, green and release passed.');
+    'halfway regrip, 105 mm pull, green, release and withdrawal passed.',
+    'Fingertip shift (mm) on squeeze/release:', [open.distanceTo(close), released.distanceTo(green)].map(d => (1000 * d).toFixed(1)));
 }

@@ -91,6 +91,11 @@ export const XR = {
     curl: [.22, .80, .96],
     offset: [-.041384, -.063920, .075852], // m from the moving plug centre, in the wall frame
     pitch: 44.8314, yaw: 31.7716, roll: 6.2671, // degrees, ZYX, before mirroring
+    reach: {           // Open fingertips beside the rim, not through the socket.
+      offset: [-.032122, -.098523, .106177],
+      pitch: 36.066, yaw: 35.593, roll: -5.509,
+      dip: .05,        // m below the straight blend as the fingers unfold
+    },
   },
   cups: {              // (R597, a TRIAL) the mugs of the office shelf in the glove of the hand that takes (hands.js, cupFit). The glove is
                        // drawn level, palm down, in one gesture, and the lowest point of that gesture stands `gap` over the crest of the

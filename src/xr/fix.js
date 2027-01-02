@@ -952,6 +952,21 @@ export function makeFix({ scene, game }) {
     return t?.real ?? t?.fit ?? null;
   }
 
+  // Only guide an open glove once the hatch is open. After green the
+  // ring and focus disappear, but the same hand can still be withdrawing.
+  function plugReach(b, grip, previous) {
+    const p = claims(b) ?? (!b.focus && previous?.fixedAt >= 0 && pieces[previous.code]);
+    if (p?.code !== 'J9') return null;
+    const job = nightJob(p.code);
+    if (!job || (job.fixedAt >= 0 && job !== previous)) return null;
+    const part = (job.fixedAt >= 0 ? p.parts.at(-1) : p.parts[p.turn])?.fit;
+    if (!part) return null;
+    const distance = far3(grip, part.at);
+    // Fade linearly: a faster turn halfway back sends the extended
+    // fingertip toward the cabinet even while the wrist is retreating.
+    return distance < F.hold ? { job, part, mix: 1 - distance / F.hold } : null;
+  }
+
   // Picture only. Follow the whole keypad between keys, not the ring or
   // the last step's press. At green let this same hand withdraw naturally.
   function buttonReach(b, tip, previous) {
@@ -1270,5 +1285,5 @@ export function makeFix({ scene, game }) {
     }
     return dial ? 'closerDial' : 'closer';
   }
-  return { claims, step, holds, heldPart, buttonReach, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
+  return { claims, step, holds, heldPart, buttonReach, plugReach, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
 }
