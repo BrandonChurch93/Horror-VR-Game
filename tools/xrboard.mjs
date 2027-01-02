@@ -507,7 +507,7 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
 // floor pickup. Keep the world anchor through the grip and stand up
 // without taking a step. The right lens has the lower top edge.
 {
-  const hides = coverMap.filter(h => h.code === 'H2' || h.code === 'H17').map(h => ({ ...h, z: h.y, ez: h.ey }));
+  const hides = coverMap.filter(h => ['H2', 'H9', 'H17'].includes(h.code)).map(h => ({ ...h, z: h.y, ez: h.ey }));
   const van = hides.find(h => h.code === 'H2');
   const w = makeWords({ scene: new THREE.Scene(), hides });
   const eyes = [96, 88].map(fov => new THREE.PerspectiveCamera(fov, 1, 0.05, 50));
@@ -695,6 +695,39 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   }
   say(lights.every(p => p.inside && p.y === normal.y),
     'both eyes keep the trigger name on the turn through the Workshop door', JSON.stringify(lights));
+  // After the climate repair with the booth closed, read between D3
+  // and TROLLEY 09. Check each lens separately: their FOVs differ.
+  const arrowZ = map.doors.find(d => d.code === 'D11').y - map.wall - .07;
+  const lintelZ = door.y - map.wall - .129;
+  const toSheet = (z, y, danger = false) => view([door.x, y, z], Math.PI, -Math.PI/20,
+    danger ? 'Danger|Hold still' : 'Cover: Striped trolley|Through Service, then right',
+    danger, false, false, null, false, { cover: 'H9', coverLine: true });
+  for (const y of [1.4, 1.62, 1.8]) {
+    w.hide();
+    let gap = Infinity, inside = true;
+    for (let step = 0; step <= 96; step++) {
+      const z = 6.6 + step * .05;
+      inside = toSheet(z, y).inside && inside;
+      const arrow = projectedY(door.x, 1.4 + .75 * 96/512, arrowZ);
+      for (const [i, eye] of eyes.entries()) {
+        // With the head tipped down, the lintel passes behind the
+        // near plane before the guard's feet cross the threshold.
+        const lintel = new THREE.Vector3(door.x, map.door_h + .34 - .15, lintelZ).project(eye);
+        for (const x of [-width/2, width/2]) {
+          const edge = v => m.localToWorld(new THREE.Vector3(x, v, 0)).project(eye).y;
+          gap = Math.min(gap, edge(-height/2) - arrow[i]);
+          if (Math.abs(lintel.z) <= 1) gap = Math.min(gap, lintel.y - edge(height/2));
+        }
+      }
+    }
+    say(inside && gap > 0, 'striped trolley at ' + y + ' m: both signs clear on the walk out of the Workshop',
+      JSON.stringify({ inside, gap }));
+  }
+  w.hide();
+  const planned = toSheet(6.6, 1.62), danger = toSheet(6.6, 1.62, true), restored = toSheet(6.6, 1.62);
+  say(danger.inside && danger.bottom > planned.top && restored.y === planned.y,
+    'danger still gets the high slot and gives it back without a step', JSON.stringify({planned, danger, restored}));
+  w.hide();
   const nearHide = (x, name, at) => view([x, 1.62, 11.4], Math.PI / 2, 0,
     'Forward left: Armour hall|Right grip: ' + name, false, false, true, null, false, { at, coverLine: at === 'H9' });
   const along = [nearHide(33.51, 'squeeze to hide', 'H9'),

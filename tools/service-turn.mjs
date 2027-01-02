@@ -226,7 +226,7 @@ function visible([x,z], target, expected, label) {
   }
 }
 for (const at of [[36,6.6],[36,9.2],[36,9.77],[36,10.02],[36,11.4]]) {
-  for (const x of [35.3,36,36.7]) for (const y of [1.49,1.6,1.71])
+  for (const x of [35.3,36,36.7]) for (const y of [1.29,1.4,1.51])
     visible(at,[x,y,12.781],signs,'Trolley arrow');
 }
 for (const at of [[30,16.9],[30,14.53],[30,13.3],[30,12.35]]) {

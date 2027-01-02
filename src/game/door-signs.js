@@ -159,7 +159,8 @@ export function buildDoorSigns(map, nav) {
   const turn = hall && shop && wallPlate(hall.x, 1.69, shop.y + map.wall, turnWidth, .072, shopRow);
   // From the Workshop, west reads as right. Keep the arrow on the far
   // wall behind passing hunters, aligned with the turn in the floor stripe.
-  const trolley = hall && shop && wallPlate(shop.x, 1.6, hall.y - map.wall, 1.5, -.07, trolleyRow);
+  // Just above the dado leaves room below D3's lintel for both VR lines.
+  const trolley = hall && shop && wallPlate(shop.x, 1.4, hall.y - map.wall, 1.5, -.07, trolleyRow);
   // The fixed red leaf opposite D2 is 60 mm proud of the wall. Keep
   // the face on its casing, behind the player and any passing hunter.
   const storage = nav.doors.find(d => d.code === 'D2');

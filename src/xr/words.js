@@ -321,6 +321,7 @@ export function makeWords({ scene, hides = [] }) {
     plates.set(h.code + ' shut', plate);
   }
   const van = hides.find(h => h.code === 'H2');
+  const trolley = hides.find(h => h.code === 'H9');
   const lid = hides.find(h => h.code === 'H17');
   const toVan = van && Math.atan2(van.ex - van.x, van.ez - van.z);
   const title = { ...W.screen, scale: W.titleScale };
@@ -338,6 +339,9 @@ export function makeWords({ scene, hides = [] }) {
   // (R647) the prompt's own numbers with the height of words.lifted
   const LIFT = { ...W.prompt, up: W.lifted ?? W.prompt.up };
   const COVER = { ...W.prompt, up: 0.285, turnAway: 22, walkAway: 0.25 };
+  // Leaving the Workshop, read between the Service lintel and the
+  // green trolley arrow. The usual high slot covers the doorway name.
+  const TROLLEY_ROUTE = { ...COVER, far: 1.32, up: .12, walkAway: .2 };
   // On the diagonal from the pots the entrance sign is in view before
   // the grip is offered. Leave room for both the sign and the brass pull.
   const LID_ROUTE = { ...COVER };
@@ -375,7 +379,13 @@ export function makeWords({ scene, hides = [] }) {
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     // Aim halfway from eye level to the middle of the clear strip.
     // Only set it when placing the anchor, before the two-lens clamp.
-    const y = n === LID_ROUTE ? (head[1] + 1.55) / 2 : head[1] + n.up;
+    let y = n === LID_ROUTE ? (head[1] + 1.55) / 2 : head[1] + n.up;
+    if (n === TROLLEY_ROUTE) {
+      // Raise the next anchor as the lintel clears. By the threshold
+      // the arrow fills the view and the ordinary high slot fits again.
+      const approach = THREE.MathUtils.smoothstep(trolley.z - head[2], 1, 4);
+      y = head[1] + THREE.MathUtils.lerp(COVER.up, n.up + (1.62 - head[1]) * .28, approach);
+    }
     board.mesh.position.set(head[0] + fx * n.far, Math.max(0.3, y), head[2] + fz * n.far);
     const scale = n.scale ?? 1;
     board.mesh.rotation.set(0, yaw, 0); board.mesh.scale.set(scale, scale, 1);
@@ -818,10 +828,12 @@ export function makeWords({ scene, hides = [] }) {
       // back. Small head movements shouldn't bounce the instruction.
       const lowTrolley = coverLine && at === 'H9' &&
         head[1] < (hadPrompt && small.layout === LOW_TROLLEY ? 1.39 : 1.30);
+      const pastWorkshop = trolley && prompt?.cover === trolley.code && !at && head[2] < trolley.z;
       // Focus can reach the lid before the glove can. Keep the same
       // anchor until the actual grip instruction replaces the turn.
       const lidRoute = lid && prompt?.cover === lid.code && !about && (!at || at === lid.code) && facingLid(head, yaw);
-      const pn = prompt?.raised ? RAISED : lowTrolley ? LOW_TROLLEY : lidRoute ? LID_ROUTE : coverLine || alongVan ? COVER : switchLine ? SWITCH :
+      const pn = prompt?.raised ? RAISED : lowTrolley ? LOW_TROLLEY : pastWorkshop ? TROLLEY_ROUTE :
+        lidRoute ? LID_ROUTE : coverLine || alongVan ? COVER : switchLine ? SWITCH :
         prompt?.route || freeHint ? ROUTE : OVER[about] ?? (lift !== null ? LIFT : W.prompt);
       if (small.layout !== pn) { small.layout = pn; small.placed = false; }
       if (pn === RAISED) keep(small, pn, head, yaw, pn.turnAway, pn.level, lens, true);
