@@ -146,6 +146,13 @@ const sensor = map.jobs.find(j=>j.code==='J6'), stripe = paths[2];
 const centre = i => vertex(i,from).lerp(vertex(i+1,to),.5).clone();
 assert(centre(stripe.start).distanceTo(new Vector3(8.5,0,13.33))<.01);
 assert(centre(stripe.end-2).distanceTo(new Vector3(sensor.x,0,sensor.y))<.01);
+// The straight run beside the cannon is the one the tablet now points down.
+const inlay = [];
+for (let i=stripe.start; i<stripe.end; i+=2) inlay.push(centre(i));
+const gapStart = inlay.findIndex(p => Math.abs(p.z-18.64)<.001);
+const gapEnd = inlay.findIndex(p => Math.abs(p.z-22.35)<.001);
+assert(gapStart>0 && gapEnd>gapStart);
+assert(inlay.slice(gapStart,gapEnd+1).every(p=>Math.abs(p.x-5.9)<.001));
 
 // Looking south from H11, the start of the lettering must be on
 // the east side of the panel. Both faces should highlight together.

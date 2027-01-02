@@ -6,6 +6,7 @@ import { clearIsland, form } from './pressed-metal.js';
 import { trimMaterial } from './small-room.js';
 import { pinstripes } from './service-turn.js';
 import { buildStandingGuard } from './armour-guard.js';
+import { KEYPAD_AISLE } from '../core/keypad-aisle.js';
 
 const sides = [-1,1], tau = 2*Math.PI;
 const black = 0x14191e, slate = 0x324349, jade = 0x36605c, bronze = 0x825032;
@@ -280,15 +281,24 @@ function swordCase(p, x, z) {
 
 function aisle(p,furniture,metal) {
   const {bar,pin,add} = p;
-  // A continuous inlay rather than another floating route marker.
-  // Round both corners so neither brass edge cuts into an exhibit.
-  const path = new T.CatmullRomCurve3([[8500,13330],[8300,14100],[7430,15970],
-    [6710,17120],[6150,17880],[4880,18810],[3250,19550],[2150,20330],
-    [1740,21720],[1320,22740],[896,23295]].map(([x,z])=>new T.Vector3(x,0,z)));
-  pinstripes(p, path.getPoints(64).map(({x,z},i) => {
-    const t = path.getTangent(i/64);
-    return [x,z,-t.z,t.x];
-  }));
+  // Round the three compass bends with tangent quarter circles. Leave
+  // a straight run between the cannon muzzle and the knight's pedestal.
+  const { knight, crossing, gap, panel } = KEYPAD_AISLE;
+  const path = [[knight*1000,13330,-1,0]];
+  for (let i=0; i<=12; i++) {
+    const a = i*Math.PI/24, s = Math.sin(a), c = Math.cos(a);
+    path.push([knight*1000-640*(1-c),crossing*1000-640*(1-s),-c,-s]);
+  }
+  for (let i=0; i<=12; i++) {
+    const a = i*Math.PI/24, s = Math.sin(a), c = Math.cos(a);
+    path.push([gap*1000+640*(1-s),crossing*1000+640*(1-c),-s,-c]);
+  }
+  for (let i=0; i<=12; i++) {
+    const a = i*Math.PI/24, s = Math.sin(a), c = Math.cos(a);
+    path.push([gap*1000-950*(1-c),panel*1000-950*(1-s),-c,-s]);
+  }
+  path.push([896,panel*1000,0,-1]);
+  pinstripes(p,path);
   // The first niche faces east. Dress its solid north return, visible
   // through the sentry slit, with the same sun as the mounted knight.
   const end = furniture.find(f => f.id === 'wsuit0');

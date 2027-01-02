@@ -1,5 +1,6 @@
 import { makeWalker } from './walk.js';
 import { COURT_AISLE } from '../core/court-aisle.js';
+import { KEYPAD_AISLE } from '../core/keypad-aisle.js';
 import { HALL_COVER, HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
 import { displayOffsets } from '../core/display-contact.js';
 import { RULES_DT, DAWN_CUE_MINUTE, shiftMinute } from '../core/time.js';
@@ -282,6 +283,18 @@ export function makeDirections(nav, sim, body, grips) {
         (Math.abs(z - aisle) < .16 && pastHazards(x, z, lastCast[0], aisle) &&
           body.walkable(x, z, lastCast[0], aisle))) return lastCast;
   }
+  // From Service the shortest grid route cuts west in front of the
+  // cannon. Keep the arrow on the inlay instead. Preserve the guard's
+  // line on each straight so a snap doesn't point back at a missed corner.
+  function keypadApproach(x, z) {
+    const { knight, crossing, gap, panel } = KEYPAD_AISLE;
+    if (Math.abs(x - knight) < .85 && z < crossing - .2 &&
+        lane.walkable(x, z, x, crossing)) return [x, crossing, true];
+    if (x > gap + .3 && x < knight + .85 && z >= crossing - .2 && z < crossing + 1.6 &&
+        lane.walkable(x, z, gap, z)) return [gap, z, true];
+    if (Math.abs(x - gap) < .65 && z >= crossing - .2 && z < panel - .32 &&
+        lane.walkable(x, z, x, panel)) return [x, panel, true];
+  }
   function approach(x, z, job, exit) {
     const tx = exit?.door.x ?? job.x, tz = exit?.door.y ?? job.z;
     if (job === trolley && workshopDoor) {
@@ -320,6 +333,10 @@ export function makeDirections(nav, sim, body, grips) {
         lane.walkable(x, z, courtTurn[0], tz)) return courtTurn;
     if (!exit && job.code === 'J9' && courtArch) {
       const target = ampApproach(x, z);
+      if (target) return target;
+    }
+    if (!exit && job.code === 'J6') {
+      const target = keypadApproach(x, z);
       if (target) return target;
     }
     // From the PA, a diagonal points straight through the cast on a
@@ -504,6 +521,30 @@ export function makeDirections(nav, sim, body, grips) {
       return { first: 'Follow stripe', after: 'Then turn right', cue: 'Follow stripe, then turn right' };
   }
 
+  function keypadBend(x, z, sin, cos, turn) {
+    const { knight, crossing, gap, panel } = KEYPAD_AISLE;
+    const action = turnText(turn);
+    if (aim[2] && aim[1] === crossing && Math.abs(aim[0] - knight) < .85 && cos < -.9 && turn === 'Ahead')
+      return { first: 'Straight ahead', after: 'Right at knight', cue: 'Ahead, then right at the knight' };
+    if (aim[2] && aim[0] === gap && aim[1] < panel) {
+      if (cos < -.97 && action === 'Turn right')
+        return { first: 'Step right', after: 'At the knight', cue: 'Step right at the knight' };
+      if (sin > .9 && turn === 'Ahead')
+        return { first: 'To the gap', after: 'Then turn left', cue: 'To the gap, then left' };
+    }
+    if (aim[2] && aim[1] === panel) {
+      if (sin > .9 && action === 'Turn left')
+        return { first: action, after: 'Past the cannon', cue: 'Turn left at the gap' };
+      if (cos < -.9 && turn === 'Ahead')
+        return { first: 'Past the cannon', after: 'Then turn right', cue: 'Past the cannon, then right' };
+    }
+    if (aim[2] || Math.abs(z - panel) > .55 || x < 2 || x > gap + .65) return;
+    if (Math.abs(x - gap) < .65 && cos < -.9 && action === 'Turn right')
+      return { first: action, after: 'Reset keypad', cue: 'Turn right to the keypad' };
+    if (sin > .9 && turn === 'Ahead')
+      return { first: 'Follow stripe', after: 'Reset keypad', cue: 'Follow stripe to keypad' };
+  }
+
   const switchReady = (b, night, room) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
     !night.F.dark && !night.roomLit[sim.R[room]] && night.t >= night.coolUntil[sim.R[room]];
   // The short way to the arch puts the stone pier between the guard
@@ -667,6 +708,10 @@ export function makeDirections(nav, sim, body, grips) {
     }
     if (b.phase === 'free' && here.id === 'sculpture' && job.code === 'J9') {
       const bend = courtBend(x, z, sin, cos, turn);
+      if (bend) at.bend = bend;
+    }
+    if (b.phase === 'free' && here.id === 'armour' && job.code === 'J6') {
+      const bend = keypadBend(x, z, sin, cos, turn);
       if (bend) at.bend = bend;
     }
     // Measure progress through the door we actually named. On the way
@@ -1473,7 +1518,7 @@ function passingOnRoute(b) {
 // Notice transitions on simulation steps. Remember a missed alarm, not
 // its words: the next door and turn must follow the guard's current pose.
 export function makeRouteReminder() {
-  let lastNight, room, code, reading, outside, until, closest, followUntil;
+  let lastNight, room, code, reading, outside, until, closest, followUntil, darkSince;
   let lastJob, lastHide, waiting = false, alarmUntil = -1, walkingUntil = -1;
   return (b, night, route, resume = false, escaping = false) => {
     const free = b.phase === 'free' && !b.tablet && !escaping;
@@ -1514,6 +1559,17 @@ export function makeRouteReminder() {
     } else if (route.remaining <= closest - .4) {
       closest = route.remaining;
       followUntil = night.t + 3;
+    }
+    // Waiting in the dark can outlast the direction. Give the short
+    // turn back on the first stride, not while watching a patrol or on
+    // each glance. The ordinary hunter and grip checks still own the view.
+    const darkBend = !reset && !returning && code === route.code && route.bend &&
+      !b.torch && !b.prompt && !b.loadMoving && !(b.holding >= 0) && !(b.steps < b.saidUntil);
+    if (darkBend && b.pace === 'still') darkSince ??= night.t;
+    else {
+      if (darkBend && b.pace && darkSince != null && night.t - darkSince >= 3)
+        followUntil = night.t + 3;
+      darkSince = null;
     }
     if (reset || code !== route.code) walkingUntil = -1;
     if (free && route.code && b.pace && b.pace !== 'still') walkingUntil = night.t + .75;

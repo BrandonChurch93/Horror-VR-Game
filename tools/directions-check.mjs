@@ -2287,6 +2287,53 @@ function follow(job, x, z, source, stride = 0.08, checkStep) {
 }
 follow(jobs[5], 40.2, 1, 'Workshop climate panel');
 
+// The reset panel is due west, but the cannon blocks that turn.
+// Follow the stripe through the gap, including after a dark patrol wait.
+for (const snap of [0, 30, 45]) {
+  const way = makeDirections(nav, sim, floor);
+  for (const [x, z, yaw, cue] of [
+    [8.5, 15.6, 180, 'Ahead, then right at the knight'],
+    [8.5, 18, 180, 'Step right at the knight'],
+    [7.1, 18, 90, 'To the gap, then left'],
+    [5.9, 18, 90, 'Turn left at the gap'],
+    [5.9, 18, 180, 'Past the cannon, then right'],
+    [5.9, 23.2, 180, 'Turn right to the keypad'],
+    [5.9, 23.35, 90, 'Follow stripe to keypad'],
+  ]) {
+    const guard = { ...body, x, z, yaw: yaw * Math.PI / 180 };
+    const route = way(guard, night, snap);
+    assert.deepEqual([route.room, route.next, route.bend?.cue], ['armour', 'Reset keypad', cue]);
+    const guide = outageGuide(route, jobs[5], 'Armour hall', 'X');
+    assert.deepEqual([guide.caption, guide.next, guide.angle],
+      [route.bend.first, route.bend.after, arrowAngle(route.bearing)]);
+    const current = { ...session, body: { ...body, state: guard }, night: { ...night, F: {}, P: { fixing: -1 } } };
+    const paused = pauseInfo(current, { night: 1, route }, null, { words: WORDS.keys });
+    assert.deepEqual([paused.keyAction, paused.handAction], [cue, cue]);
+    for (const key of ['Tab', 'A', 'X'])
+      assert.equal(dispatch(session, guard, route, key, true).text.split(DISPATCH_BREAK).at(-1), cue);
+    assert(!way({ ...guard, yaw: guard.yaw + Math.PI }, night, snap).bend);
+  }
+}
+{
+  const n = { ...night, t: 324 };
+  const guard = { ...body, x: 5.9, z: 18, yaw: Math.PI, pace: 'still', torch: false };
+  const route = directions(guard, n);
+  const remind = makeRouteReminder();
+  const turn = (time, b) => {
+    n.t = time;
+    return dispatch({ ...session, night: n }, b, route, 'X', remind(b, n, route));
+  };
+  turn(324, guard);
+  turn(324.25, guard);
+  assert.equal(turn(329.5, guard), null);
+  const running = { ...guard, pace: 'run' };
+  const cue = turn(334, running);
+  assert.equal(cue.text, 'Past the cannon, then right');
+  assert(!clearForNotice(running, guard.yaw, [{ awake: true, x: 5.9, z: 23 }], cue));
+  assert(clearForNotice(running, guard.yaw, [{ awake: true, x: 5.9, z: 26.7 }], cue));
+  assert.equal(turn(337, running), null, 'no repeat without another wait or forward progress');
+}
+
 // The alarm, first free stride and east turn must name the same arch.
 // Keep the alternate route when the player actually walks west.
 {
