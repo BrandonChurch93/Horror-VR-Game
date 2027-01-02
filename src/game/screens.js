@@ -10,8 +10,8 @@ export const firstShift = {
   briefing: 'Check your tablet for alarms. Follow the amber signs to each repair. Run or hide when the exhibits wake.',
 };
 
-// Both the browser and the board in VR read this snapshot. Only the
-// open alarms from this attempt belong here, never the retry schedule.
+// Both the browser and the board in VR read this snapshot. Use only the
+// completed attempt, never a previous catch or the next alarm schedule.
 export function nightReport(number, session, creatures) {
   const { result } = session.night, total = session.cfg.jobs.count;
   const fixed = `${result.jobsFixed} of ${total} faults fixed`;
@@ -19,7 +19,21 @@ export function nightReport(number, session, creatures) {
     const hunter = creatures.find(c => c.id === result.caughtBy);
     return `Night ${number}: ${hunter.name} caught you at ${session.clock}, with ${fixed}.`;
   }
-  if (result.win) return `Night ${number}: you made it to 6 AM with all ${total} faults fixed. The chain dropped from the front doors.`;
+  if (result.win) {
+    const { chases, closeCalls, hides } = result;
+    const rows = [`Night ${number} · 6 AM · You survived`, fixed];
+    // A missing counter in an older result isn't a zero. A chase can
+    // also be a close call, so never add those two counts together.
+    const counted = n => Number.isSafeInteger(n) && n >= 0;
+    const tally = (n, label) => `${n} ${label}${n === 1 ? '' : 's'}`;
+    const events = [];
+    if (Array.isArray(chases) && chases.length === creatures.length && [...chases].every(counted))
+      events.push(tally(chases.reduce((sum, n) => sum + n, 0), 'chase'));
+    if (counted(closeCalls)) events.push(tally(closeCalls, 'close call'));
+    if (counted(hides)) events.push(hides === 0 ? 'You never hid' : hides === 1 ? 'You hid once' : `You hid ${hides} times`);
+    if (events.length) rows.push(events.join(' · '));
+    return rows.join('\n');
+  }
   const missed = result.faultsAtEnd.map(code => {
     const job = session.body.jobs.find(j => j.code === code);
     return `${session.roomName(job)} — ${FAULT[code] ?? job.what}`;
@@ -468,7 +482,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     title(line, fn, report, again = null) {
       onStart = fn; onRetry = again; lastReport = report; setOpen = helpOpen = false; setDraw();
       title.dataset.report = again ? 'yes' : 'no';
-      title.dataset.chained = report?.reason === 'jobs left broken' ? 'yes' : 'no';
+      title.dataset.dawn = report?.win || report?.reason === 'jobs left broken' ? 'yes' : 'no';
       retry.style.display = again ? '' : 'none';
       set(play, again ? 'New night' : 'Play on desktop');
       set(last, line ?? '');

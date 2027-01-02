@@ -6,6 +6,7 @@
 //                                gets in and out at the edge; the title and the prompts at one hiding spot of each kind.
 //   --tier quest | desktop       the setting (else the page's own)
 //   --dist                       the built game in dist/ (else the dev server)
+//   --node-only                  wording checks only; no browser or record
 // Ends `WORDS PASS` or `WORDS FAIL`, exit 0 or 1. Record: --record path (default out/words.json).
 //
 // What a test may do that a player cannot, and nothing else: `put` stands the player at a place, `set` puts the three wakes off,
@@ -50,9 +51,18 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
     && report({ ...missed, jobsFixed:2, faultsAtEnd:['J9'] }) === 'Night 1 · 6 AM · Doors still chained\n2 of 3 faults fixed. Missed repair:\nSculpture court — PA'
     && report({ ...missed, faultsAtEnd:[] }) === 'Night 1 · 6 AM · Doors still chained\n1 of 3 faults fixed.'
     && [R,L,WORDS.keys].every(w => retryTip(missed,w.tabletKey) === `In play: ${w.tabletKey} for tablet · Follow the amber signs`));
+  const won = { ...missed, reason:'dawn', win:true, jobsFixed:3 };
+  const dawn = 'Night 1 · 6 AM · You survived\n3 of 3 faults fixed';
   say('a catch on a shorter retry and a win never repeat the missed rooms',
     report({ ...missed, reason:'caught', caughtBy:'lamp' }) === 'Night 1: The Lamplighter caught you at 2:28 AM, with 1 of 3 faults fixed.'
-    && report({ ...missed, reason:'dawn', win:true, jobsFixed:3 }) === 'Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.');
+    && report(won) === dawn);
+  say('survival counts belong to this attempt, including a quiet shift and repeated chases by the same hunter',
+    report({ ...won, chases:[0,0,1], closeCalls:1, hides:4 }) === dawn + '\n1 chase · 1 close call · You hid 4 times'
+    && report({ ...won, chases:[2,1,1], closeCalls:2, hides:1 }) === dawn + '\n4 chases · 2 close calls · You hid once'
+    && report({ ...won, chases:[0,0,0], closeCalls:0, hides:0 }) === dawn + '\n0 chases · 0 close calls · You never hid');
+  say('a partial record never invents zeroes or counts only some of the hunters',
+    report({ ...won, chases:[2], hides:1 }) === dawn + '\nYou hid once'
+    && report({ ...won, chases:[0,,1], closeCalls:null, hides:-1 }) === dawn);
   const loss = { reason: 'caught', caughtBy: 'listener', win: false };
   say('Listener retry names the active controls, not those of the last attempt',
     /Release Shift.*Z \+ S/.test(retryTip(loss, WORDS.keys.tabletKey)) && [R, L].every(w =>
@@ -106,6 +116,10 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
   say('a table without the line edge (the keyboard\'s) keeps its word for use, and a source without atEdge has none', AT_EDGE(WORDS.keys, 'shut', false, false) === 'E' && atEdgeOf({}) === null && atEdgeOf({ atEdge: (c) => c === 'H1' })('H1') === true && atEdgeOf({ atEdge: (c) => c === 'H1' })('H2') === false);
 }
 
+if (a['node-only']) {
+  console.log(`WORDS (Node) ${pass ? 'PASS' : 'FAIL'}: ${checks.filter(c => c.ok).length} of ${checks.length} checks.`);
+  process.exit(pass ? 0 : 1);
+}
 // ---- in the game
 const site = await serve({ dist: !!a.dist }), browser = await launch();
 const record = { spots: [] };

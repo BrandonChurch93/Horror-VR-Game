@@ -306,6 +306,26 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     }
   }
 }
+// The last attempt's numbers sit above the two choices, even on a hand swap.
+{
+  const { w } = make();
+  const result = { reason:'dawn', win:true, jobsFixed:3, chases:[0,0,1], closeCalls:1, hides:4 };
+  const report = nightReport(1, { night:{ result }, cfg:{ jobs:{ count:3 } } }, map.creatures);
+  for (const input of [WORDS.headset, WORDS['headset, flashlight left']]) {
+    const screen = { key:'title', lines:[
+      { role:'name', text:'Horror VR Game' }, { role:'report', text:report },
+      { role:'retry', text:input.retry, state:'ready' }, { role:'start', text:input.next, state:'ready' },
+      { role:'settings', text:input.settings },
+    ] };
+    printed.length = 0;
+    w.frame({ screen, head:[0,1.62,0], yaw:0, prompt:null });
+    const rows = ['Night 1 · 6 AM · You survived', '3 of 3 faults fixed', '1 chase · 1 close call · You hid 4 times',
+      input.retry, input.next, input.settings];
+    say(!retryTip(result, input.tabletKey) && w.boards.big.fits && w.boards.big.small === 1 &&
+      rows.every((row,i) => printed.at(i-rows.length) === row),
+      'winning shift and both choices for ' + input.tabletKey, printed.slice(-rows.length).join(' / '));
+  }
+}
 // Three missed repairs must each occupy their own line without displacing either action.
 {
   const { w } = make();
