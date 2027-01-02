@@ -471,7 +471,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
   const dining = body.makers.find(m => m.code === 'N9');
   const staffChair = finished.has('staff') && dining ? buildStaffChair(group, dining) : null;
   const pottery = finished.has('antiq') ? buildPottery(group, body.makers, map) : null;
-  const gallery = finished.has('paintings') ? buildGallery(group, coverMeshes.paintings, body.makers, portrait) : null;
+  const gallery = finished.has('paintings') ? buildGallery(group, coverMeshes.paintings, body.makers, portrait, roomOf.paintings) : null;
   const storage = finished.has('storage') ? buildStorage(group, body.makers) : null;
   const dock = finished.has('dock') ? buildDock(group, body.makers) : null;
   const bucket = body.makers.find(m => m.code === 'N14');

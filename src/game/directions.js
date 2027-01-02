@@ -89,6 +89,8 @@ export function makeDirections(nav, sim, body, grips) {
   const backRack = body.furniture.find(f => f.id === 'rack_s2');
   const storageEntry = nav.doors.find(d => d.code === 'D7');
   const galleryArch = nav.doors.find(d => d.code === 'D17');
+  const galleryWall = body.furniture.find(f => f.id === 'part1');
+  const easelTurn = galleryWall && [galleryWall.x0 - .68, galleryWall.y0 - .05, true];
   // The Lobby plate is on the east face of the Security wall. Walk to
   // arm's length in front of it, not into the wall or the office door.
   const plate = body.switches.find(s => s.room === 'lobby');
@@ -243,6 +245,12 @@ export function makeDirections(nav, sim, body, grips) {
   let narrow;
   function approach(x, z, job, exit) {
     const tx = exit?.door.x ?? job.x, tz = exit?.door.y ?? job.z;
+    // At the end of the wall, the diagonal just misses the easel, but
+    // turning west on a snap can hit it. Aim through the short straight
+    // between the curves until a westward step also clears the frame.
+    if (easelTurn && exit?.door.code === 'D19' && exit.there.id === 'lobby' &&
+        Math.abs(x - easelTurn[0]) < .38 && z > easelTurn[1] - 1.5 && z < easelTurn[1] - .35 &&
+        lane.walkable(x, z, easelTurn[0], easelTurn[1])) return easelTurn;
     // Between the boilers the opening is narrower than a control panel's
     // turn-in distance. Line up with its centre before facing the grip.
     // In the open aisle from the tap, face the stall before crossing
@@ -345,6 +353,19 @@ export function makeDirections(nav, sim, body, grips) {
       return { first: 'Follow stripe', after: 'Left to Service', cue: 'Follow the stripe left' };
     if (x < turnRack.x0 && z <= backRack.y1 && dz > 0 && cos < -Math.SQRT1_2 && turn === 'Ahead')
       return { first: 'Between racks', after: 'Then right', cue: 'Between racks, then right' };
+  }
+
+  // Looking west from the ropes, the easel is visible through the gap
+  // long before it is possible to turn left. Preview the bend only on
+  // this approach. The actual walkable bearing still drives the arrow.
+  function galleryBend(x, z, sin, cos, turn) {
+    if (!galleryWall || z >= galleryWall.y0 || z < galleryWall.y0 - 2) return;
+    const edge = galleryWall.x0;
+    if (sin > .9 && x >= edge - .3 && x < galleryWall.x1 + 3.6 &&
+        (turn === 'Ahead' || turn === 'Bear left' || turn === 'Forward left'))
+      return { first: 'Pass the wall', after: 'Then left to Lobby', cue: 'Pass the wall, then left to Lobby' };
+    if (aim === easelTurn && cos < -.9 && turn === 'Ahead')
+      return { first: 'Follow stripe', after: 'Then right to Lobby', cue: 'Follow stripe, then right to Lobby' };
   }
 
   const switchReady = (b, night, room) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
@@ -489,6 +510,10 @@ export function makeDirections(nav, sim, body, grips) {
     }
     if (b.phase === 'free' && here.id === 'storage' && exit?.door.code === 'D2') {
       const bend = storageBend(x, z, sin, cos, dx, dz, turn, at.doorSide);
+      if (bend) at.bend = bend;
+    }
+    if (b.phase === 'free' && here.id === 'paintings' && exit?.door.code === 'D19') {
+      const bend = galleryBend(x, z, sin, cos, turn);
       if (bend) at.bend = bend;
     }
     // Measure progress through the door we actually named. On the way
@@ -1408,6 +1433,11 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
       ({ N1: 'Pallet jack', N2: 'Oil drum', N3: 'Bottles', N4: 'Crockery', N5: 'Frames', N18: 'Mop bucket', N19: 'Plaster bust',
         N22: 'Amphora', N23: 'Clay pots', N24: 'Easel', N25: 'Rope posts', N26: 'Glasses' })
         [directions.dockAhead ?? directions.storageAhead ?? directions.sculptureAhead ?? directions.potteryAhead ?? directions.galleryAhead];
+    // Keep the amber row for steering. Use the current bearing rather
+    // than a fixed right/left: the player may be strafing or backing up.
+    if (directions.door === 'D19' && directions.room === 'paintings' &&
+        (directions.galleryAhead === 'N25' || directions.galleryAhead === 'N24'))
+      return { text: what + ' · ' + action + DISPATCH_BREAK + turn };
     return { text: what + ' ahead' + DISPATCH_BREAK + action };
   }
   const fixed = night.jobs.filter(j => j.fixedAt >= 0);

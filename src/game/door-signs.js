@@ -88,6 +88,7 @@ export function buildDoorSigns(map, nav) {
   const southRow = labels.push({ name: 'Antiquities', right: true }) - 1;
   const greatRow = labels.length;
   labels.push({ name: 'Great Hall', stacked: true }, null);
+  const lobbyRow = labels.push({ name: 'Lobby', right: true }) - 1;
   const rows = labels.length;
   function plate(front, back, to, reverse) {
     const i = quad(...front);
@@ -178,6 +179,12 @@ export function buildDoorSigns(map, nav) {
   if (great && niche) {
     great.repeater = wallPlate((niche.x0 + niche.x1) / 2, 1.61, niche.y0,
       niche.x1 - niche.x0 - .06, -.02, greatRow);
+  }
+  // The D19 lintel is hidden by the first partition from Antiquities.
+  // Use the clear band above the shipwreck, not the painting or ropes.
+  const lobby = faces.get('D19:paintings'), wreck = map.furn.find(f => f.id === 'part2');
+  if (lobby && wreck) {
+    lobby.repeater = wallPlate((wreck.x0 + wreck.x1) / 2, wreck.h - .21, wreck.y0, 1.6, -.04, lobbyRow);
   }
   // A permanent exhibit direction on the Lobby side, visible before
   // the carpet comes into view. Only the tree itself says HIDE or CLOSED.

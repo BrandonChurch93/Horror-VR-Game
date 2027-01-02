@@ -10,6 +10,7 @@ import { makeBody } from '../src/game/body.js';
 import { ownThings } from '../src/game/own.js';
 import { openSession } from '../src/game/session.js';
 import { takeCanvases } from '../src/world/gallery-hang.js';
+import { brushDistance } from '../src/core/display-contact.js';
 
 const near = (a,b) => assert(Math.abs(a-b)<1e-5, a+' != '+b);
 const { api } = await engine(true);
@@ -57,6 +58,30 @@ assert.equal(cast-metal.index.count,320*3);
 assert.equal(things.covers().find(h=>h.code==='H19').pieces,0);
 const stand = gallery.byCode.N24.mesh, canvas = stand.getObjectByName('The Night Keeper');
 assert(canvas && gallery.byCode.N24.state().painted);
+// Sample the actual strip edges, not an ideal line between door centres.
+// The wall, portrait feet and the full rope span must all clear the player.
+const stripe = things.group.getObjectByName('Paintings · arch inlay');
+assert(stripe && !stripe.castShadow);
+const paint = stripe.geometry.attributes, spans = stripe.userData.parts;
+assert.equal(spans.length, 5);
+const displays = body.makers.filter(m => ['N24', 'N25'].includes(m.code));
+for (const { start, end } of spans) {
+  for (let j = start; j < end; j++) {
+    const point = i => new Vector3().fromBufferAttribute(paint.position, i).add(stripe.position);
+    const v = point(j);
+    near(v.y, .004);
+    near(paint.normal.getY(j), 1);
+    if (j < start+2) { near(v.z, 30.18); continue; }
+    if (j >= end-2) near(v.x, 40.18);
+    const a = point(j-2), length = a.distanceTo(v);
+    assert(length > 0 && body.walkable(a.x, a.z, v.x, v.z));
+    const steps = Math.ceil(length / nav.res);
+    for (let t = 0; t <= steps; t++) {
+      const { x, z } = a.clone().lerp(v, t / steps);
+      for (const m of displays) assert(brushDistance(m, x, z) > m.knock + nav.res, m.code + ' intersects stripe');
+    }
+  }
+}
 const seen = new Set();
 for (const [code, at, x] of [['N24',[43.8,32.5],43.8],['N25',[49.4,32.3],49.5],
   ['N25',[51.3,32.3],51.3],['N25',[53.2,32.2],53]]) {

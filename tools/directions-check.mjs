@@ -2237,6 +2237,50 @@ follow(jobs[5], 40.2, 1, 'Workshop climate panel');
   }
   assert.equal(directions({ ...guard, x: lid.ex - 1 }, night).door, 'D14');
   follow(pa, lid.ex, lid.ez, 'sarcophagus', rules.player.run * 4 * BODY_DT, clearOfNoise);
+  // The rope warning used to erase the right turn, and the portrait
+  // warning erased the left. Keep both, including on a snap-turn walk.
+  for (const snap of [0, 30, 45]) {
+    const way = makeDirections(nav, sim, floor);
+    for (const [x, z, yaw, noise, cue] of [
+      [51.53, 31.13, 180, 'Rope posts', snap ? 'Turn right: Lobby' : 'Right: Lobby'],
+      [47.47, 31.13, 90, 'Easel', 'Pass the wall, then left to Lobby'],
+      [45.67, 31.13, 90, 'Easel', 'Pass the wall, then left to Lobby'],
+      [44.53, 31.13, 90, 'Easel', snap ? 'Turn left: Lobby' : 'Left: Lobby'],
+      [44.53, 31.13, 180, null, 'Follow stripe, then right to Lobby'],
+      [44.53, 32.53, 180, null, snap ? 'Turn right: Lobby' : 'Right: Lobby'],
+      [44.53, 32.53, 90, null, 'Ahead: Lobby'],
+    ]) {
+      const b = { ...guard, x, z, yaw: yaw * Math.PI / 180, pace: 'run' };
+      const d = way(b, night, snap);
+      assert.deepEqual([d.door, d.next], ['D19', 'Lobby']);
+      const quiet = { ...b, pace: 'sneak' };
+      const safe = way(quiet, night, snap);
+      assert(!safe.galleryAhead);
+      const low = { ...b, crouch: true, pace: 'walk' };
+      const duck = way(low, night, snap);
+      assert(!duck.galleryAhead);
+      for (const key of ['Tab', 'X', 'A']) {
+        const text = dispatch(session, b, d, key, true).text;
+        const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';
+        assert.deepEqual(text.split(DISPATCH_BREAK), [noise ? noise + ' · ' + action : 'PA in Sculpture court', cue]);
+        assert.equal(dispatch(session, quiet, safe, key, true).text.split(DISPATCH_BREAK).at(-1), cue);
+        assert.equal(dispatch(session, low, duck, key, true).text.split(DISPATCH_BREAK).at(-1), cue);
+      }
+      if (d.bend) {
+        const guide = outageGuide(d, pa, 'Sculpture court', 'A');
+        assert.deepEqual([guide.caption, guide.next, guide.angle], [d.bend.first, d.bend.after, arrowAngle(d.bearing)]);
+        const current = { ...session, body: { ...body, state: b }, night: { ...night, F: {}, P: { fixing: -1 } } };
+        const paused = pauseInfo(current, { night: 1, route: d }, null, { words: WORDS.keys });
+        assert.deepEqual([paused.keyAction, paused.handAction], [cue, cue]);
+      }
+      assert(!way({ ...b, yaw: b.yaw + Math.PI }, night, snap).bend);
+    }
+  }
+  const back = { ...guard, x: 47, z: 31.13, px: 47.06, pz: 31.13, yaw: -Math.PI / 2 };
+  assert.match(dispatch(session, back, directions(back, night), 'X').text, /Easel .*Behind you: Lobby/);
+  const noAlarm = { ...night, jobs: [] };
+  assert.match(dispatch({ ...session, night: noAlarm }, back, directions(back, noAlarm), 'X').text, /Easel ahead.*Half tilt/);
+  assert(!dispatch(session, { ...back, tablet: true }, directions(back, night), 'X'));
   night.jobs = [{ code: 'J4', fixedAt: -1 }];
   assert.equal(directions(guard, night).door, 'D14', 'burst pipe still goes via Great Hall');
 }

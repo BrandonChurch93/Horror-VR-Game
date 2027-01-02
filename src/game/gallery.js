@@ -3,6 +3,8 @@ import { floorLit } from '../core/play.js';
 import { POSTS } from '../core/display-contact.js';
 import { finish, form } from './pressed-metal.js';
 import { animateKnock } from './knock.js';
+import { pinstripes } from './service-turn.js';
+import { trimMaterial } from './small-room.js';
 
 const walnut = 0x542c1e, oak = 0x995934, ebony = 0x281a17;
 const brass = 0xc78940, gilt = 0xf3c06d, patina = 0x72502f;
@@ -179,7 +181,30 @@ function posts(group, maker) {
   }) };
 }
 
-export function buildGallery(group, metal, makers, portrait) {
+// Brass and enamel in the parquet between the two arches. The S turn
+// fits between the portrait's feet and the end of the partition. No
+// arrows in the floor: it also leads back to Antiquities on other jobs.
+function galleryInlay(room) {
+  const path = [[51500,30180,-1,0]];
+  function arc(x,z,r,start,end,joined=false) {
+    const side = Math.sign(start-end);
+    for (let i=joined ? 1 : 0; i<=12; i++) {
+      const a = start + (end-start)*i/12, c = Math.cos(a), s = Math.sin(a);
+      path.push([x+r*c,z+r*s,side*c,side*s]);
+    }
+  }
+  arc(50850,30600,650,0,quarter);
+  arc(45370,31950,700,-quarter,-Math.PI);
+  // The two curves share the steering point at (44.67, 31.95).
+  arc(44120,31950,550,0,quarter,true);
+  path.push([40180,32500,0,-1]);
+  const mesh = form('Paintings · arch inlay', trimMaterial(room), [46000,0,31000], p => pinstripes(p,path));
+  mesh.castShadow = false;
+  return mesh;
+}
+
+export function buildGallery(group, metal, makers, portrait, room) {
+  group.add(galleryInlay(room));
   const painting = makers.find(m => m.code === 'N24'), rope = makers.find(m => m.code === 'N25');
   const byCode = {};
   if (painting) byCode.N24 = easel(group,painting,portrait);
