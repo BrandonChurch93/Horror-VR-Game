@@ -26,11 +26,13 @@ function pass(crateOpen, eye = null, finish = 2 * hz) {
     const head = lamp.head.getWorldPosition(new Vector3());
     const forward = new Vector3(0, 0, -1).transformDirection(lamp.head.matrixWorld);
     const sweep = lamp.crateSweep.clone();
+    const amber = lamp.spill.strength.value;
+    assert.equal(lamp.spill.frame.value, lamp.glow.parent.matrixWorld, 'spill must follow the visible bulb');
     const target = lamp.glow.target.getWorldPosition(new Vector3());
     const facing = forward.dot(seam.clone().sub(head).normalize());
     const prev = samples.get(i - 1);
     if (prev) assert(prev.forward.angleTo(forward) < .15, 'abrupt turn');
-    samples.set(i, { forward, facing, head, sweep, target, pose: pose() });
+    samples.set(i, { forward, facing, head, sweep, amber, target, pose: pose() });
   }
   return samples;
 }
@@ -42,11 +44,13 @@ assert(first.sweep.z > 0 && first.sweep.x < middle.sweep.x && middle.sweep.x < f
 assert(first.sweep.x < seam.x && face.sweep.x > seam.x && first.facing < .9);
 assert(Math.abs(middle.target.x - middle.sweep.x) < .001 && Math.abs(middle.target.z - seam.z) < .001);
 assert(face.facing > .97 && face.head.y > 1.30 && face.head.y < 1.91);
-assert(closed.get(0).facing < .9 && [...closed.values()].every(v => v.sweep.z === 0));
+assert(first.amber > 0 && face.amber > first.amber && open.get(hz).amber < face.amber);
+assert(closed.get(0).facing < .9 && [...closed.values()].every(v => v.sweep.z === 0 && v.amber === 0));
 assert.deepEqual(open.get(2 * hz), closed.get(2 * hz), 'did not resume the stride');
 pass(true, null, 0);
 actors.reset();
 assert.equal(lamp.crateSweep.length(), 0);
+assert.equal(lamp.spill.strength.value, 0);
 assert(lamp.glow.target.position.equals(aim));
 assert(pose().flat().every((v, i) => v === (i % 4 === 3 ? 1 : 0)), 'pose leaked into retry');
 console.log('H1, sweep X (m) and face toward gap:', first.sweep.x, middle.sweep.x, face.sweep.x, face.facing);

@@ -219,6 +219,34 @@ function socket(b,s,skin) {
       }});
 }
 
+// Local spill from the swinging sac, not the lowered cone that sweeps
+// the dock. Use its live transform so the reflection follows the stalk
+// in either eye. Only the face and moving jaw receive this light.
+function lanternSkin(spill) {
+  const mat=hide(), skin=mat.onBeforeCompile;
+  mat.customProgramCacheKey=()=>'M47-face';
+  mat.onBeforeCompile=shader=>{
+    skin(shader);
+    shader.uniforms.sacFrame=spill.frame;
+    shader.uniforms.sacSpill=spill.strength;
+    shader.vertexShader='uniform mat4 sacFrame; varying vec3 toSac;\n'+shader.vertexShader
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        toSac=(viewMatrix*sacFrame[3]).xyz-mvPosition.xyz;`);
+    shader.fragmentShader='uniform float sacSpill; varying vec3 toSac;\n'+shader.fragmentShader
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        if (sacSpill>0.) {
+          vec3 ray=normalize(toSac);
+          vec3 amber=vec3(1.,.43,.12)*(.006*sacSpill/(.016+dot(toSac,toSac)));
+          float wrap=max(0.,.32+.68*dot(normal,ray));
+          reflectedLight.directDiffuse+=amber*diffuseColor.rgb*wrap;
+          float wet=1.-smoothstep(.18,.34,vFinish);
+          float glint=saturate(dot(normal,normalize(ray+geometryViewDir)));
+          reflectedLight.directSpecular+=amber*wet*wrap*pow(glint,24.);
+        }`);
+  };
+  return mat;
+}
+
 function crown(head,mat) {
   const b=sculpt(head,mat,'Lamplighter • milky eyes and nasal cleft');
   const pigment=new THREE.Color(), bone=new THREE.Color(0xc3bcaf), bruise=new THREE.Color(0x502d37);
@@ -277,9 +305,9 @@ function crown(head,mat) {
 // The unshadowed catch light used to leave a continuous white reflection
 // all the way down the gullet. Bake how much of the opening each fold
 // can see, including the shadow below the roof, into the moving jaw.
-function scream(jaw) {
+function scream(jaw,spill) {
   const maw=pivot(jaw,'throat');
-  const mat=hide(), skin=mat.onBeforeCompile, aperture=[];
+  const mat=lanternSkin(spill), skin=mat.onBeforeCompile, aperture=[];
   mat.customProgramCacheKey=()=>'M47-mouth';
   mat.onBeforeCompile=shader=>{
     skin(shader);
@@ -472,13 +500,15 @@ function lure(head,root,lampR,L) {
   tip.add(glow); glow.target.position.set(0,0,-L.ahead); root.add(glow.target);
   // World X, Z and strength of the spill on the two loose panels.
   const crateSweep=new THREE.Vector3();
+  const spill={frame:{value:tip.matrixWorld},strength:{value:0}};
   const home=glow.position.clone();
   function restLure() {
     glow.position.copy(home);
     glow.target.position.set(0,0,-L.ahead);
     crateSweep.set(0,0,0);
+    spill.strength.value=0;
   }
-  return {lean,stalk,glow,crateSweep,restLure};
+  return {lean,stalk,glow,crateSweep,spill,restLure};
 }
 
 export function lamplighter(H,lampR,L) {
@@ -491,9 +521,9 @@ export function lamplighter(H,lampR,L) {
   const n3=pivot(n2,'atlas',0,n2.position.y), curve=spine(neck,n2,mat);
   const head=pivot(n3,'skull',0,.06,-.08);
   head.rotation.x=Math.PI/2;
-  crown(head,mat);
-  const jaw=pivot(head,'hinge',0,.04,0),maw=scream(jaw);
   const lamp=lure(head,root,lampR,L);
+  crown(head,lanternSkin(lamp.spill));
+  const jaw=pivot(head,'hinge',0,.04,0),maw=scream(jaw,lamp.spill);
   const arms=sides.map(s=>limb(body,mat,s,false,hip));
   const legs=sides.map(s=>limb(root,mat,s,true,hip));
   function swing(stride,time,reach=0,hook=0) {
@@ -510,6 +540,7 @@ export function lamplighter(H,lampR,L) {
     lamp.stalk.rotation.y=sweep*(.22-.54*across);
     lamp.stalk.rotation.z+=sweep*(.32-.16*across);
     lamp.glow.position.y-=.68*sweep;
+    lamp.spill.strength.value=lamp.glow.intensity*(.22*sweep+.78*glance);
     if (!glance) return;
     // Leave the feet pointing down the aisle. Distribute the twist
     // through the ribs and both links of the throat, then solve the
