@@ -52,6 +52,10 @@ for (const [i, key] of ['1', '5', '9', 'Enter'].entries()) {
 const caseEnd = (_, done) => done < .5 ? .5 : 1;
 assert.match(say('J7', 1.25, 'left', false, caseEnd).vr, /Swing the case door shut/);
 assert.match(say('J7', 1.5, 'left', false, caseEnd).vr, /Right grip: Turn the key/);
+assert.match(repairGuide(job('J7'), { prog: 1.25 }).action, /door shut/);
+assert.equal(repairGuide(job('J7'), { prog: 1.5 }).tablet, 'Turn the key counterclockwise');
+assert.match(repairGuide(job('J7'), { prog: 1.5 }, handStageEnd).action, /door shut/);
+assert.equal(repairGuide(job('J7'), { prog: 2 }, handStageEnd).tablet, 'Turn the key counterclockwise');
 assert.match(say('J8', 1.75).vr, /pane/);
 assert.match(say('J8', 2).vr, /latch/);
 assert.match(say('J9', 1).vr, /plug/);

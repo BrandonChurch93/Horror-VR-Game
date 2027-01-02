@@ -79,7 +79,8 @@ Follow the amber mark on the control. On desktop, stop and hold E for the whole 
 
 - For haze, find CLIMATE in the Workshop. Hold Reset until the dial lights up, then turn the dial counterclockwise. For a server outage, find RECORDER in Security. Hold Restart until the light goes green.
 - For the fire alarm, hold Silence on the left before Reset on the right. For the roller door, use the lower button under HOIST.
-- For the open case, window or PA, move the door first. Release it and follow the amber mark to the key, latch or plug.
+- In Antiquities, swing the glass door shut. When the alarm changes to “Turn the case key”, let go of the door, grip the key and turn it counterclockwise. If you were chased away after closing the door, go straight to the key. On desktop, keep holding E through both steps.
+- For the window or PA, move the pane or hatch first. Release it and follow the amber mark to the latch or plug.
 
 Had to [hide after pressing Reset](FLOWS.md#return-to-the-workshop-after-a-second-alarm)? Go straight to the dial when you get back. You don't need to press the button again. On desktop, stand still at the panel and hold E to finish. When the light turns green, look for the next room and the first turn.
 

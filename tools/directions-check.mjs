@@ -2268,6 +2268,43 @@ follow(jobs[0], grate.x, grate.z, 'on the steel');
 
 night.jobs = [{ code: 'J7', fixedAt: -1 }];
 const glassCase = jobs.find(j => j.code === 'J7');
+// Same door, same room and alarm. Returning from cover after the swing
+// must point at the key, not ask for the door again or hide the exit.
+{
+  const guard = { ...body, x: glassCase.x - .4, z: glassCase.z, yaw: -Math.PI / 2 };
+  const work = { code: 'J7', fixedAt: -1, brokeAt: 28, secs: 3 };
+  const n = { t: 29, jobs: [work], F: {}, P: { fixing: 0 } };
+  const current = { ...session, night: n, body: { ...body, state: guard } };
+  const turn = { code: 'J7', turn: 'Ahead', next: 'Storage' };
+  const exit = 'Exit: left grip + push';
+  for (const [prog, action, next] of [[1.25, 'Shut and lock the case', 'Case door'],
+    [1.5, 'Turn the case key', 'Case key'], [2.75, 'Turn the case key', 'Case key']]) {
+    work.prog = prog;
+    const goal = action + ' in Antiquities';
+    const here = directions(guard, n);
+    assert.equal(here.next, next);
+    assert.equal(dispatch(current, guard, here, 'X', true).text.split(DISPATCH_BREAK)[0], goal);
+    assert.equal(coverGoal(current), 'Repair: ' + goal);
+    const prompt = coverGoal(current) + DISPATCH_BREAK + exit;
+    assert.deepEqual(coverDeparture(coverStatus(prompt), turn),
+      { heading: goal, compact: goal, exit, danger: false, turn: 'Ahead: Storage' });
+    assert.equal(dispatch(current, { ...guard, phase: 'hidden', prompt }, turn, 'X'), null);
+    assert.equal(coverDeparture(coverStatus(prompt), { ...turn, code: 'J3' }), null);
+    assert.equal(coverDeparture(coverStatus('Danger · Stay hidden' + DISPATCH_BREAK + exit), turn), null);
+    const pause = pauseInfo(current, { night: 1, route: here }, null, { words: 'headset', light: 'right' });
+    assert.equal(pause.objective, goal + '. ' + (3 - prog).toFixed(1) + ' s left in total.');
+    assert.match(pause.handAction, prog < 1.5 ? /Swing the case door shut/ : /Turn the key counterclockwise/);
+    assert.equal(outageGuide(here, glassCase, 'Antiquities', 'X', work).goal, goal);
+  }
+  work.prog = 1.5;
+  const fallback = (_, done) => done < 2 / 3 ? 2 / 3 : 1;
+  const other = { ...current.body, handStageEnd: fallback };
+  assert.equal(coverGoal({ ...current, body: other }), 'Repair: Shut and lock the case in Antiquities');
+  const paused = pauseInfo(current, { night: 1, route: directions(guard, n) }, null,
+    { words: 'headset', light: 'right', handStageEnd: fallback });
+  assert.match(paused.objective, /^Shut and lock the case/);
+  assert.match(paused.handAction, /Swing the case door shut/);
+}
 for (const [x,z] of [[44.5,20.4],[44.5,18.4],[50.2,28.5],[46.8,28.3]]) {
   follow(glassCase, x, z, 'Antiquities ' + [x,z], rules.player.run * 4 * BODY_DT, clearOfNoise);
 }

@@ -7,7 +7,7 @@ import { HALL_COVER, onHallRunner, WOOL_HEIGHT } from '../core/hall-runner.js';
 import { CART_TIP_STEPS } from './knock.js';
 import { coverHeading, lightRoom } from './directions.js';
 import { WORDS, FIX_BY_HAND, byHandWords, byPartWords, closedCover, coverPrompt, fixWords } from './input.js';
-import { partSeconds, TAP_STEP } from './repair-guide.js';
+import { CASE_TASK, caseKeyDue, partSeconds, TAP_STEP } from './repair-guide.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
 // and four times a second tells the rules what it did (human(), the argument of the night's tick).
@@ -255,9 +255,10 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
       }
       // A keyboard player holds E throughout; there is no wrist turn.
       if (f.o.code === 'J12' && held === f.i) f.tapStep = TAP_STEP.hold;
+      const action = caseKeyDue(f.o, night.jobs[f.job]) ? CASE_TASK.key : f.o.fix;
       // while a kept hold is on, the words say what keeps it: the key down and the feet still; the view is free (W.keep, input.js)
-      if (keeping && held === f.i && W.keep) return `${W.keep}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
-      return `${W.hold}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
+      if (keeping && held === f.i && W.keep) return `${W.keep}: ${action} (${f.left.toFixed(1)} s)`;
+      return `${W.hold}: ${action} (${f.left.toFixed(1)} s)`;
     }
     if (f?.kind === 'hide') {
       const h = f.o;
@@ -554,6 +555,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, reachB
   // makes its own choice at a grab AFTER the feet of that step have moved (tools/handanchor.mjs counts where the two differ).
   const takeable = () => nearestThrowable()?.i ?? -1;
   return { state: s, get hideTime() { return hideT; }, start, step, human, view, put, switches, hides, jobs, makers, furniture: map.furn,
+    get handStageEnd() { return byHand?.stageEnd; },
     takeable, clearLine, walkable, ok, say, words(w, hand = null, edge = null) { W = w ?? WORDS.keys; byHand = typeof hand === 'function' ? hand : null; atEdge = typeof edge === 'function' ? edge : null; },
     // for tests only (R245, R251): a hiding spot's own eye height for this page; null gives it back to the data's
     hideEye(code, metres) { const h = hides.find((q) => q.code === code); if (!h) return false; h.own = metres === null ? (typeof mapHide[code]?.eye === 'number' ? mapHide[code].eye : null) : metres; return true; } };

@@ -2,7 +2,7 @@
 // says what the hand can do, the black of a catch, the dark of a hiding spot, and the closing words at dawn.
 // Nothing here is made in capture mode.
 import { WORDS, isKeys } from './input.js';
-import { coverStatus, DISPATCH_BREAK, FAULT, FLASHLIGHT } from './directions.js';
+import { coverStatus, DISPATCH_BREAK, faultLabel, FLASHLIGHT } from './directions.js';
 
 // The private loader shows the same briefing while the game starts.
 export const firstShift = {
@@ -38,7 +38,8 @@ export function nightReport(number, session, creatures) {
   }
   const missed = result.faultsAtEnd.map(code => {
     const job = session.body.jobs.find(j => j.code === code);
-    return `${session.roomName(job)} — ${FAULT[code] ?? job.what}`;
+    const work = session.night.jobs?.find(j => j.code === code);
+    return `${session.roomName(job)} — ${faultLabel(job, work, session.body.handStageEnd)}`;
   });
   const label = missed.length === 1 ? ' Missed repair:' : missed.length ? ' Missed repairs:' : '';
   return [`Night ${number} · 6 AM · Doors still chained`, fixed + '.' + label, ...missed].join('\n');

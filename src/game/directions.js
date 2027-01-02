@@ -2,22 +2,28 @@ import { makeWalker } from './walk.js';
 import { HALL_COVER, HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
 import { displayOffsets } from '../core/display-contact.js';
 import { RULES_DT, DAWN_CUE_MINUTE, shiftMinute } from '../core/time.js';
+import { CASE_TASK, caseKeyDue } from './repair-guide.js';
 
 // The guard and the camera being watched can be in different rooms.
 // Read only faults that have already sounded, in the same order as the tablet.
 export const FAULT = {
   J1: 'Breaker', J2: 'Phone', J3: 'Climate alarm', J4: 'Burst pipe', J5: 'Roller door', J6: 'Motion sensor',
-  J7: 'Open case', J8: 'Window', J9: 'PA', J10: 'Fire panel', J11: 'Cameras', J12: 'Tap',
+  J7: CASE_TASK.door, J8: 'Window', J9: 'PA', J10: 'Fire panel', J11: 'Cameras', J12: 'Tap',
 };
 
-function faultDetails(session, code) {
-  const job = session.body.jobs.find(j => j.code === code);
-  const room = session.roomName(job);
-  return { room, alert: (FAULT[code] ?? job.what) + ' in ' + room };
+export function faultLabel(job, work, stageEnd) {
+  return caseKeyDue(job, work, stageEnd) ? CASE_TASK.key : FAULT[job.code] ?? job.what;
 }
 
-export function faultLocation(session, code) {
-  return faultDetails(session, code).alert;
+function faultDetails(session, code, stageEnd = session.body.handStageEnd) {
+  const job = session.body.jobs.find(j => j.code === code);
+  const work = session.night.jobs.find(j => j.code === code && j.fixedAt < 0);
+  const room = session.roomName(job);
+  return { room, alert: faultLabel(job, work, stageEnd) + ' in ' + room };
+}
+
+export function faultLocation(session, code, stageEnd) {
+  return faultDetails(session, code, stageEnd).alert;
 }
 
 // The wired desk and the tablet read the same log, even with the video
@@ -459,7 +465,8 @@ export function makeDirections(nav, sim, body) {
       }
       return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
     }
-    const target = job.code === 'J4' && aim[2] ? 'Valve aisle' : CONTROL[job.code];
+    const target = job.code === 'J4' && aim[2] ? 'Valve aisle'
+      : caseKeyDue(job, alarm, body.handStageEnd) ? 'Case key' : CONTROL[job.code];
     if (turn === 'Ahead' && exit?.door.kind === 'door' && b.phase === 'free') {
       const side = doorSide(exit.door, x, z, sin, cos);
       if (side) at.doorSide = side;
@@ -601,7 +608,8 @@ export function coverStatus(prompt) {
 // gaze. Only attach it to the matching repair, never a warning or clock.
 function routedFault(status, route) {
   if (!status?.exit || !status.heading.startsWith(REPAIR) || !route?.turn || !route.next) return null;
-  const fault = FAULT[route.code];
+  const fault = route.code === 'J7' && status.compact.startsWith(CASE_TASK.key + ' in ')
+    ? CASE_TASK.key : FAULT[route.code];
   return fault && status.compact.startsWith(fault + ' in ') ? fault : null;
 }
 

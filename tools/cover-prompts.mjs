@@ -44,7 +44,7 @@ const stall = body.hides.find(h => h.code === 'H23');
 const locker = body.hides.find(h => h.code === 'H6');
 const officeLocker = body.hides.find(h => h.code === 'H22');
 const freight = body.hides.filter(h => ['H1', 'H8', 'H10', 'H14'].includes(h.code));
-const caseAlarm = 'Repair: Open case in Antiquities';
+const caseAlarm = 'Repair: Shut and lock the case in Antiquities';
 const dawnClock = '5:59 AM · Survive until 6 AM';
 const boarded = sim.openNight(structuredClone(rules), null, 9, { tell: true, wish: false });
 const hung = sim.openNight(structuredClone(rules), null, 19, { tell: true, wish: false });
@@ -57,6 +57,24 @@ const own = ownThings(JSON.parse(readFileSync('data/rooms.json')), finished, map
 scene.add(await mount(api, ['tap_handle', 'phone_handset']));
 const things = api.buildThings({ body, map, nav, rules, own, finished });
 scene.add(things.group);
+
+// A keyboard hold spans the change of part. The case is the second
+// alarm in this shift, not the seventh row of the museum job list.
+for (const words of [WORDS.keys, WORDS['keys, drag']]) {
+  const job = body.jobs.find(j => j.code === 'J7');
+  const work = { ...job, idx: 1, brokeAt: 10, prog: 0, fixedAt: -1 };
+  const n = { ...boarded, t: 32, jobs: [{ code: 'J5', idx: 0, fixedAt: 5 }, work] };
+  body.start();
+  body.words(words);
+  assert(body.put(job.x, job.z, job.wx, job.wz));
+  for (const [prog, use, task] of [[0, false, 'Shut and lock the case'], [1.25, true, 'Shut and lock the case'],
+    [1.5, true, 'Turn the case key'], [1.5, false, 'Turn the case key'], [1.75, true, 'Turn the case key']]) {
+    work.prog = prog;
+    body.step({ ...blank, keep: true, use }, n);
+    assert.equal(body.state.prompt, (use ? words.keep : words.hold) + ': ' + task + ' (' + (3 - prog).toFixed(1) + ' s)');
+    assert.equal(body.human().fix, use ? 1 : -1);
+  }
+}
 
 // A player who reads the instruction, moves the left stick or flicks
 // the right stick once, then reads again. No bearings or coordinates.

@@ -62,7 +62,7 @@
 // left out, the title is the one word "Tuning").
 import { BODY_HZ } from '../core/time.js';
 import { DISPATCH_BREAK, GETTING_OUT, exitHeading, waitingInCover } from './directions.js';
-import { KEYPAD } from './repair-guide.js';
+import { CASE_TASK, KEYPAD } from './repair-guide.js';
 
 export const WORDS = {
   keys: {
@@ -241,7 +241,7 @@ export const FIX_WORDS = {
   J1: 'Lift the breaker lever', J2: 'Lift and hold the handset',
   J3: 'Reset the climate panel', J4: 'Turn the wheel valve shut',
   J5: 'Hold the hoist button until the alarm stops', J6: 'Reset the motion sensor',
-  J7: 'Shut and lock the case', J8: 'Close and latch the window',
+  J7: CASE_TASK.door, J8: 'Close and latch the window',
   J9: 'Open the hatch and unplug the PA', J11: 'Hold the recorder button until the timer ends',
 };
 export const fixWords = (code, ofTheMap) => FIX_WORDS[code] ?? ofTheMap ?? 'Fix it';

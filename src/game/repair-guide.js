@@ -1,6 +1,7 @@
 // Both the tablet and the pause guide read the work the night has already
 // credited. A controller's current pose (or lack of tracking) isn't progress.
 export const KEYPAD = ['1', '5', '9', 'Enter'];
+export const CASE_TASK = { door: 'Shut and lock the case', key: 'Turn the case key' };
 // Indices of the live J12 prompts. The plate and headset must agree even
 // when the wrist changes direction between two ticks of the repair timer.
 export const TAP_STEP = { crouch: 0, reach: 1, grip: 2, turn: 3, hold: 4, regrip: 5 };
@@ -41,16 +42,26 @@ export function partSeconds(left, secs, end) {
   return later < left ? left - later : left;
 }
 
-export function repairGuide(job, work, stageEnd) {
+function currentStep(job, work, stageEnd) {
   const { code } = job, steps = STEPS[code];
-  const done = work.prog > 0 ? work.prog / (work.secs ?? job.secs) : 0;
-  const desktop = done > 0 ? 'Stand still and hold E to finish' : 'Stand still and hold E to repair';
-  if (!steps) return { desktop, tablet: job.fix };
-  // Ask the mounted hardware, not a halfway estimate: Reset takes more
-  // than half its job. The four keypad buttons have equal shares.
-  const end = stageEnd?.(code, done);
+  const done = work?.prog > 0 ? work.prog / (work.secs ?? job.secs) : 0;
+  // Prefer the actual hardware boundary. Without a headset, the glass
+  // door and key each take half the repair. Other panels are not 50/50.
+  const end = stageEnd?.(code, done) ?? (code === 'J7' ? (done < .5 ? .5 : 1) : undefined);
   const index = code === 'J6' ? Math.min(KEYPAD.length - 1, Math.floor(done * KEYPAD.length))
     : done > 0 && end === 1 ? steps.length - 1 : 0;
+  return { index, end };
+}
+
+export function caseKeyDue(job, work, stageEnd) {
+  return job.code === 'J7' && currentStep(job, work, stageEnd).index === 1;
+}
+
+export function repairGuide(job, work, stageEnd) {
+  const { code } = job, steps = STEPS[code];
+  const desktop = work?.prog > 0 ? 'Stand still and hold E to finish' : 'Stand still and hold E to repair';
+  if (!steps) return { desktop, tablet: job.fix };
+  const { index, end } = currentStep(job, work, stageEnd);
   const [control, action] = steps[index];
   let tablet = index === 0 ? OVERVIEW[code] ?? action : action;
   if (code === 'J3' && index === 1) tablet = 'Reset done · Grip dial, turn counterclockwise';

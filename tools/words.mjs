@@ -42,12 +42,13 @@ const R = WORDS.headset, L = WORDS['headset, flashlight left'];
     caught('statue').includes('freeze') && caught('lamp').includes('light') && caught('listener').includes('noise')
     && !retryTip() && !retryTip({ win: true }));
   const missed = { reason:'jobs left broken', win:false, jobsFixed:1, jobs:['J5','J7','J9'], faultsAtEnd:['J7','J9'] };
-  const report = (result, catchRoom) => nightReport(1, {
-    night:{ result }, cfg:{ jobs:{ count:3 } }, clock:'2:28 AM', body:map, catchRoom,
+  const report = (result, catchRoom, jobs) => nightReport(1, {
+    night:{ result, jobs }, cfg:{ jobs:{ count:3 } }, clock:'2:28 AM', body:map, catchRoom,
     roomName:job => map.rooms.find(r => r.id === job.room).name,
   }, map.creatures);
   say('the chained-door report lists only open alarms in order, with the tablet names and the repair rooms',
-    report(missed) === 'Night 1 · 6 AM · Doors still chained\n1 of 3 faults fixed. Missed repairs:\nAntiquities — Open case\nSculpture court — PA'
+    report(missed) === 'Night 1 · 6 AM · Doors still chained\n1 of 3 faults fixed. Missed repairs:\nAntiquities — Shut and lock the case\nSculpture court — PA'
+    && report(missed, null, [{ code: 'J7', prog: 1.5 }]).endsWith('Antiquities — Turn the case key\nSculpture court — PA')
     && report({ ...missed, jobsFixed:2, faultsAtEnd:['J9'] }) === 'Night 1 · 6 AM · Doors still chained\n2 of 3 faults fixed. Missed repair:\nSculpture court — PA'
     && report({ ...missed, faultsAtEnd:[] }) === 'Night 1 · 6 AM · Doors still chained\n1 of 3 faults fixed.'
     && [R,L,WORDS.keys].every(w => retryTip(missed,w.tabletKey) === `In play: ${w.tabletKey} for tablet · Follow the amber signs`));

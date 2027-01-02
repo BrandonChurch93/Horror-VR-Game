@@ -996,9 +996,9 @@ for (const code of ['H1', 'H3', 'H4', 'H7', 'H8', 'H10', 'H12', 'H13', 'H14', 'H
       const input = sign > 0 ? WORDS.headset : WORDS['headset, flashlight left'];
       const edge = Object.assign(() => true, { hint: () => pushAlarm ? { pushLeft: .079 } : { slide: name.toLowerCase(), slideLeft: .079 } });
       const heading = wardrobe ? 'Repair: Motion sensor in Armour hall'
-        : crates ? 'Repair: Open case in Antiquities'
+        : crates ? 'Repair: Shut and lock the case in Antiquities'
         : cupboards ? 'Repair: Climate panel in Workshop'
-        : office ? 'Repair: Open case in Antiquities'
+        : office ? 'Repair: Shut and lock the case in Antiquities'
         : antiquities ? '5:59 AM · ' + DAWN_GOAL
         : sheets || code === 'H7' ? 'Repair: Cameras in Security office'
         : slideAlarm ? 'Repair: Climate panel in Workshop'

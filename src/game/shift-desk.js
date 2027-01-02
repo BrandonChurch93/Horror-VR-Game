@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { floorLit } from '../core/play.js';
-import { FAULT, shiftLog } from './directions.js';
+import { faultLabel, shiftLog } from './directions.js';
 import { hardware } from './repair-hardware.js';
 
 // Keep the desk instrument below the one-metre sill. From the locker
@@ -235,10 +235,11 @@ export function buildShiftDesk(panel, rules) {
       // Never show a hint for a future job, or an exit from another room.
       const here = code && route?.room === 'office' && route.code === code;
       const next = here ? route.next : null, door = here ? route.door : null;
-      if (last && last.clock === clock && last.fixed === fixed && last.total === total &&
-          last.code === code && last.key === key && last.outage === outage && last.next === next && last.door === door) return;
       const job = code && session.body.jobs.find(j => j.code === code);
-      last = { clock, code, room: job ? session.roomName(job) : null, alarm: FAULT[code] ?? job?.what ?? null,
+      const alarm = job ? faultLabel(job, left[0], session.body.handStageEnd) : null;
+      if (last && last.clock === clock && last.fixed === fixed && last.total === total &&
+          last.code === code && last.alarm === alarm && last.key === key && last.outage === outage && last.next === next && last.door === door) return;
+      last = { clock, code, room: job ? session.roomName(job) : null, alarm,
         key, fixed, total, outage, next, door };
     }
     paint(g, last);

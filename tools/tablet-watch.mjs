@@ -120,6 +120,34 @@ for (const [key, next] of [['X', 'Y'], ['A', 'B'], ['Tab', null]]) {
       next ? next + ': Next · ' + map.cams[n % 9].name : '1–9: Switch cameras', key + ': Close']);
   }
 }
+// Repaint once at the door/key boundary even while the minute, alarm
+// and camera stay the same. A new attempt can't inherit a closed case.
+{
+  const work = { code: 'J7', fixedAt: -1, prog: 0 };
+  const route = { code: 'J7', room: 'office', next: 'Lobby', door: 'D1', turn: 'Left', bearing: -.9 };
+  night.jobs = [work];
+  for (const key of ['Tab', 'X', 'A']) {
+    for (const [prog, alarm] of [[0, 'Shut and lock the case'], [1.25, 'Shut and lock the case'],
+      [1.5, 'Turn the case key'], [2.75, 'Turn the case key']]) {
+      work.prog = prog;
+      const w = check(key, 2, route);
+      const line = alarm + ' (Antiquities)';
+      assert.equal(w.sheet, 'Broken: ' + line);
+      assert.equal(w.jobs[0].words, line);
+      assert(strip.lines.includes(line));
+      assert.equal(desk.words().alarm, alarm);
+    }
+    night.F.nocam = true;
+    const card = check(key, 2, route);
+    assert.equal(card.guide.goal, 'Turn the case key in Antiquities');
+    assert.match(card.guide.action, key === 'Tab' ? /hold E to finish/ : /key counterclockwise/);
+    night.F.nocam = false;
+  }
+  work.fixedAt = 3;
+  assert.deepEqual(check('X', 2).jobs, []);
+  assert.equal(desk.words().alarm, null);
+  night.jobs = [];
+}
 // A blocked grip points to a different, open hide. Changing cameras
 // never changes the target or the guard's room. Turning changes the arrow.
 const detour = { cover: { code: 'H14', name: 'Bronze crate', turn: 'Turn right', bearing: Math.PI / 2 } };

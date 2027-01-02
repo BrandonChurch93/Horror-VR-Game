@@ -16,8 +16,9 @@ export function pauseInfo(session, view, warning, hands, inHeadset = false) {
     ({ objective, action, desktop } = warning);
   } else if (job) {
     const vr = hands ? wordsOf(hands) : null;
-    const repair = pausedRepair(job, alarm, vr, hands?.handStageEnd, b.crouch);
-    objective = faultLocation(session, job.code) + '. ' + repair.time;
+    const stageEnd = hands?.handStageEnd ?? body.handStageEnd;
+    const repair = pausedRepair(job, alarm, vr, stageEnd, b.crouch);
+    objective = faultLocation(session, job.code, stageEnd) + '. ' + repair.time;
     if (b.phase === 'free') {
       if (session.night.jobs[session.night.P.fixing] === alarm || b.focus?.o === job) {
         action = (b.focus?.o === job && b.focus.approach) || repair.vr;

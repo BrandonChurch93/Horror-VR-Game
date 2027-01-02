@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DAWN_GOAL, FAULT, arrowAngle, turnText, shiftLog } from './directions.js';
+import { DAWN_GOAL, faultLabel, arrowAngle, turnText, shiftLog } from './directions.js';
 import { repairGuide } from './repair-guide.js';
 
 // The failed camera is not a map of the room on that camera. Give the
@@ -12,7 +12,7 @@ export function outageGuide(route, job, room, key, work = job, stageEnd) {
   return {
     angle: arrowAngle(route.bearing),
     caption: route.bend?.first ?? (route.door ? 'Next door  ·  ' + turn : turn),
-    next: route.bend?.after ?? route.next, goal: (FAULT[job.code] ?? job.what) + ' in ' + room,
+    next: route.bend?.after ?? route.next, goal: faultLabel(job, work, stageEnd) + ' in ' + room,
     action: key === 'Tab' ? repair.desktop : repair.tablet,
     lower: key + ': Close',
   };
@@ -328,8 +328,13 @@ export function buildTablet({ map, rules, renderer, camera }) {
     const night = session.night, c = map.cams[cam];
     const { clock, left, fixed, total, outage } = shiftLog(session, rules);
     const mine = (j) => session.body.jobs.find((q) => q.code === j.code);
-    const sheet = left.length ? 'Broken: ' + left.map((j) => `${mine(j).what} (${session.roomName(mine(j))})`).join('; ') : night.jobs.length ? 'Nothing broken right now.' : 'Nothing broken yet.';
-    const names = left.map((j) => `${FAULT[j.code] ?? mine(j).what} (${session.roomName(mine(j))})`), fit = names.length > ROWS - 1 ? ROWS - 2 : names.length;
+    const names = left.map(j => {
+      const job = mine(j);
+      return `${faultLabel(job, j, stageEnd)} (${session.roomName(job)})`;
+    });
+    const sheet = left.length ? 'Broken: ' + left.map((j, i) => j.code === 'J7' ? names[i]
+      : `${mine(j).what} (${session.roomName(mine(j))})`).join('; ') : night.jobs.length ? 'Nothing broken right now.' : 'Nothing broken yet.';
+    const fit = names.length > ROWS - 1 ? ROWS - 2 : names.length;
     const list = names.slice(0, fit);
     if (names.length > fit) list.push(`and ${names.length - fit} more`);
     if (!escape && left.length > 1 && route.code === left[0].code) list[0] = 'Route: ' + list[0];
