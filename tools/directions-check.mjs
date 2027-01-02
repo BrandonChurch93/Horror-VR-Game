@@ -7,7 +7,7 @@ import { pauseInfo } from '../src/game/pause.js';
 import { makeBody } from '../src/game/body.js';
 import { blankIntent, WORDS } from '../src/game/input.js';
 import { clockText, makeCoverSignal } from '../src/game/session.js';
-import { BODY_DT } from '../src/core/time.js';
+import { BODY_DT, RULES_DT } from '../src/core/time.js';
 import { brushDistance } from '../src/core/display-contact.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
 import { makePaths } from '../src/sim/paths.js';
@@ -883,7 +883,37 @@ for (const [code, x, z, yaw] of [['H1', 8.95, 8.05, Math.PI / 2],
     assert.equal(pass(332, 'J6'), null);
     assert.match(pass(540, 'J12', chase).text, /heard you/);
     assert.equal(pass(560, 'J12', []), null);
-    assert.equal(pass(562, 'J12'), null, 'no second lesson after a hunt');
+    assert.equal(pass(562, 'J12'), null, 'a gap in readings is not a new approach');
+    // Same Workshop alarm, from the scaffold sprint to the cleaning cart.
+    // Replay the guard's mix, including a single dip and a single stray beat.
+    const corridor = makeFirstWarning();
+    const atCart = (t, mix = warning, pace = 'sneak') =>
+      corridor(mix, { ...returningGuard, pace }, t, vr, null, true, 'J3');
+    const silent = [music()];
+    assert.match(atCart(128.5, chase, 'run').text, /heard you/);
+    for (let t = 151; t < 180.75; t += RULES_DT) assert.equal(atCart(t, silent), null);
+    assert.equal(atCart(180.75), null);
+    assert.equal(atCart(181).text, stopCue);
+    for (let t = 181.25; t < 184.25; t += RULES_DT)
+      atCart(t, warning, t >= 182.75 && t <= 183.5 ? 'still' : 'sneak');
+    assert.equal(atCart(184.25, silent), null);
+    assert.equal(atCart(184.5), null);
+    for (let t = 184.75; t < 186.5; t += RULES_DT) assert.equal(atCart(t, silent), null);
+    assert.equal(atCart(186.5), null, 'a lone beat does not replay the warning');
+    for (let t = 186.75; t <= 187.5; t += RULES_DT) {
+      const stop = atCart(t);
+      assert.equal(stop.text, stopCue);
+      assert.equal(stop.stop, true);
+      assert.equal(pause(stop).action, 'Stop. Let it pass.');
+    }
+    for (let t = 187.75; t <= 197.5; t += RULES_DT)
+      assert.equal(atCart(t, warning, 'still').text, holding);
+    assert.equal(atCart(197.75).text, holding);
+    assert.equal(atCart(198), null, 'let the guard sneak on without a second lesson');
+    assert.equal(atCart(198.25, silent), null);
+    assert.equal(atCart(198.5), null);
+    assert.equal(atCart(198.75), null);
+    assert.match(atCart(199, chase).text, /heard you/);
     // At the Workshop bench the Listener crosses the corridor behind
     // the guard, close enough to suppress a normal turn. Keep the wait
     // cue for a muted player. Clear it on a glance back, not a step later.

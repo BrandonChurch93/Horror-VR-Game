@@ -880,7 +880,8 @@ function dockLeg(b, cover) {
 }
 
 function warningMix(sounds, statueChasing = false, roomHunt = false) {
-  const tracks = sounds.find(s => s.what === 'music')?.near ?? [];
+  const music = sounds.find(s => s.what === 'music');
+  const tracks = music?.near ?? [];
   const hunted = sounds.some(s => s.what === 'heartbeat' && s.hunted);
   const stings = sounds.filter(s => s.what === 'sting');
   const sting = stings[0]?.who, track = tracks[0]?.who;
@@ -902,7 +903,8 @@ function warningMix(sounds, statueChasing = false, roomHunt = false) {
       return { track: 'lamp', sting, hunted, mixed: false };
   }
   const mixed = tracks.length > 1 || stings.length > 1 || (sting && track && sting !== track);
-  return { track, sting, hunted, mixed };
+  const quiet = music?.near?.length === 0 && !hunted && !stings.length;
+  return { track, sting, hunted, mixed, quiet };
 }
 
 // The Statue can keep the heart racing long after the aiming lesson
@@ -1145,6 +1147,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
   let roomWait = false;
   let current = '', until = -1, waited = false, runner = false, escape = null, lastSound = -1;
   let dock = null, quietAfter = -1, stride = null, statueChasing = false;
+  let silentFor = 0, freshPass = false;
   // A Listener charges the noise, not the place where the guard stops.
   // Measure from the last walk/run step, never from the hunter. Pacing
   // on the spot, or centring the stick without moving, isn't a retreat.
@@ -1181,8 +1184,16 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     return escapeNotice(leg, key);
   }
   function listen(sounds, b, now, headset, dockCover = null, inLane = true, repair = null, statueHold = b.statueHold) {
+    const consecutive = now === lastSound + RULES_DT;
     lastSound = now;
-    const { track, sting, hunted, mixed, statueOnly, listenerNear } = readMix(sounds, statueChasing && current === 'statue');
+    const { track, sting, hunted, mixed, quiet, statueOnly, listenerNear } = readMix(sounds, statueChasing && current === 'statue');
+    // A chase can end long before the repair. Count actual quiet music
+    // ticks, not elapsed time. Require the Listener alone on two beats
+    // after the gap so a flicker at the edge of earshot can't replay Stop.
+    const solo = consecutive && track === 'listener' && !mixed && !hunted && !sting;
+    const returning = solo && freshPass;
+    freshPass = solo && (freshPass || silentFor >= 1.5);
+    silentFor = quiet ? (consecutive ? silentFor : 0) + RULES_DT : 0;
     statueChasing = hunted && !mixed && (sting ? sting === 'statue' : statueChasing && track === 'statue');
     if (mixed || sting || !hunted) runner = false;
     // Only start a dock escape in the bottle lane. The H1 entrance is
@@ -1231,6 +1242,7 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     // The same wait survives a lift or drop of the tablet. Only a real
     // Listener cue while stopped can extend it, never the grace tick.
     if (still && !spill) {
+      freshPass = false;
       if (track && b.pace === 'still') quietAfter = now + 2 * RULES_DT;
       if (current !== 'listener') current = '';
       waited = true;
@@ -1259,9 +1271,8 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
     let who = sting ?? track;
     if (sting === 'listener' || (current === 'heard' && (!who || who === 'listener'))) who = 'heard';
     else if (hunted && !sting && (who === 'listener' || who !== current)) who = '';
-    // A new repair can send a moving guard straight back into the
-    // Listener's music. Interrupt that route once, not at every doorway
-    // or every dip in the mix. A fresh pursuit always takes precedence.
+    // Interrupt a repair route once per approach. A fresh pursuit
+    // always takes precedence, even if the guard just saw Stop.
     const noise = sting === 'listener' && sounds.find(s => s.what === 'knocked');
     const crash = noise?.thing === 'N13' ? trolley : noise?.thing === 'N14' ? noise : null;
     const newChase = sting === 'listener' || sting === 'statue';
@@ -1269,10 +1280,14 @@ export function makeFirstWarning(arch, trolley, riser, backToBox, tabletKey) {
       current = ''; waited = false;
       const listener = who === 'listener' || who === 'heard';
       const lesson = listener && repair ? 'listener:' + repair : who;
-      if (!who || (shown.has(lesson) && !newChase)) return null;
+      const repeatStop = repair && who === 'listener' && returning;
+      if (!who || (shown.has(lesson) && !newChase && !repeatStop)) return null;
       // A chase teaches the same lesson. Finishing a repair and heading
       // for cover must not replay it just because the route code cleared.
-      if (listener) shown.add('listener');
+      if (listener) {
+        shown.add('listener');
+        freshPass = false;
+      }
       escape = crash;
       // Only suggest the left turn when actually facing into the Great
       // Hall from the Lobby. Don't send a returning guard the wrong way.
