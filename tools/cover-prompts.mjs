@@ -90,7 +90,7 @@ function steer(walk, degrees) {
       return;
     }
     prior = 0;
-    assert.match(word, /^(Straight ahead|Straight to the sheet|Walk forward|Pass right of the table|Left before Storage|(Step|Forward) (left|right))$/);
+    assert.match(word, /^(Straight ahead|Straight to the sheet|Walk forward|Pass right of the table|Left before Storage|Through Service, then right|(Step|Forward) (left|right))$/);
     const move = word.startsWith('Step') ? [side, 0] : word.startsWith('Forward') ? [side, 1] : [0, 1];
     walk(12, { move });
   };
@@ -115,9 +115,9 @@ function readTurn(text, room, targets) {
   assert(lines[0].endsWith(' in ' + room), text);
   return /^Door ahead on the (left|right)$/.test(line) ? 'Straight ahead' : line;
 }
-function followWorkshop(W, key, degrees, fromTree = false) {
+function followWorkshop(W, key, degrees, fromTree = false, shift = night) {
   const job = body.jobs.find(j => j.code === 'J3');
-  const n = { ...night, P: { ...night.P }, R: sim.R, jobs: [{ ...job, idx: 0, brokeAt: 50.25, prog: 0, fixedAt: -1 }], t: fromTree ? 91 : 61 };
+  const n = { ...shift, P: { ...shift.P }, R: sim.R, jobs: [{ ...job, idx: 0, brokeAt: 50.25, prog: 0, fixedAt: -1 }], t: fromTree ? 91 : 61 };
   const session = { night: n, body, cfg: rules, roomName: j => map.rooms.find(r => r.id === j.room).name };
   const game = { body, things: {}, live: rules, session };
   const fix = makeFix({ game, scene: new Scene() });
@@ -130,7 +130,8 @@ function followWorkshop(W, key, degrees, fromTree = false) {
   const walk = (steps, input = {}) => {
     for (let i = 0; i < steps; i++) {
       way.step(b, null, { grab: false });
-      body.step({ ...blank, flashlight: false, pace: fromTree ? 'sneak' : 'walk', ...input }, n);
+      const sneak = fromTree || (shift === hung && n.jobs[0].fixedAt >= 0);
+      body.step({ ...blank, flashlight: false, pace: sneak ? 'sneak' : 'walk', ...input }, n);
       n.t += BODY_DT;
       reminder = remember(b, n, route());
     }
@@ -181,6 +182,24 @@ function followWorkshop(W, key, degrees, fromTree = false) {
   n.t += 1.25;
   walk(1);
   const cue = () => dispatch({ night: n, cfg: rules }, b, route(), key);
+  if (shift === hung) {
+    assert(!n.hideOpen[booth.i] && n.hideOpen[trolley.i]);
+    const turns = [];
+    for (let i = 0; i < 130 && b.prompt !== W.grab + ': squeeze to hide'; i++) {
+      const [name, word] = (cue()?.text ?? '').split(DISPATCH_BREAK);
+      assert.equal(name, 'Cover: Striped trolley', [degrees, b.x, b.z, b.prompt, turns.slice(-6)].join(' '));
+      turns.push(word);
+      move(word);
+    }
+    const preview = turns.indexOf('Through Service, then right');
+    assert(turns.indexOf('Step right') >= 0 && turns.indexOf('Step right') < preview);
+    assert(turns.indexOf('Turn right', preview) > preview);
+    assert.equal(b.focus?.o, trolley);
+    assert.equal(b.prompt, W.grab + ': squeeze to hide');
+    assert.equal(cue(), null);
+    XR.turn.mode = 'smooth';
+    return;
+  }
   let approaching = false;
   const landmarks = new Set();
   for (let i = 0; !b.prompt && i < 70; i++) {
@@ -1326,6 +1345,7 @@ for (const light of ['left', 'right']) {
     const key = light === 'right' ? 'X' : 'A';
     followScaffold(W, key, degrees);
     followWorkshop(W, key, degrees);
+    followWorkshop(W, key, degrees, false, hung);
     followWorkshop(W, key, degrees, true);
     followAlarm(W, key, degrees, 'J6', true);
     for (const code of ['J2', 'J6', 'J12']) followAlarm(W, key, degrees, code);
@@ -1404,4 +1424,4 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), W.grab + (inside ? ' held: push 15 cm' : ' held: pull 20 cm'));
   }
 }
-console.log('Cover prompts: keyboard, both hands, word-only routes to the Staff phone and locker, Reset, booth, keypad and sentry box, tap and stall, PA to scaffold, 30°/45° snap, trolley and cupboard grips, crouch, sidesteps, backing away, early reach, closed cover, slides, regrip and queued exits through pause passed.');
+console.log('Cover prompts: keyboard, both hands, word-only routes to the Staff phone and locker, Reset, booth or striped trolley, keypad and sentry box, tap and stall, PA to scaffold, 30°/45° snap, trolley and cupboard grips, crouch, sidesteps, backing away, early reach, closed cover, slides, regrip and queued exits through pause passed.');

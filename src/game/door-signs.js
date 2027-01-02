@@ -13,7 +13,8 @@ function makeAtlas(rooms) {
   const g = sheet.getContext('2d');
   g.textBaseline = 'middle';
   g.textAlign = 'center';
-  for (const [i, r] of rooms.entries()) for (const lit of [false, true]) {
+  for (const [i, label] of rooms.entries()) for (const lit of [false, true]) {
+    const r = !lit && label?.idle ? label.idle : label;
     if (!r) continue; // second row of a tall plate
     const x = lit ? W : 0, y = i * H, h = H * span(r);
     const box = (pad, ink) => {
@@ -23,12 +24,12 @@ function makeAtlas(rooms) {
     box(0, '#0b0e12');
     box(4, lit ? '#ffdc96' : '#846b47');
     box(8, '#221f18');
-    box(11, r.runner ? '#761e2b' : lit ? '#ffb842' : '#111c22');
+    box(11, r.cover ? '#135341' : r.runner ? '#761e2b' : lit ? '#ffb842' : '#111c22');
     // Inlaid brass rule, corner fixings and a stamped small-cap legend.
-    g.fillStyle = lit ? '#724009' : '#735e40';
+    g.fillStyle = r.cover ? '#e4c488' : lit ? '#724009' : '#735e40';
     for (const u of [23, W - 27]) for (const v of [21, h - 25]) g.fillRect(x + u, y + v, 4, 4);
     for (const v of [15, h - 17]) g.fillRect(x + 44, y + v, W - 88, 2);
-    g.fillStyle = r.runner ? '#ffdf99' : lit ? '#1c130c' : '#c2ad86';
+    g.fillStyle = r.cover ? '#fff2d4' : r.runner ? '#ffdf99' : lit ? '#1c130c' : '#c2ad86';
     if (r.stacked) {
       // The end of the armour case is too narrow for a lintel. Keep
       // the arrow as tall as both lines so it reads from inside H11.
@@ -50,6 +51,7 @@ function makeAtlas(rooms) {
     const start = r.left ? 140 : 44, end = W - (r.right ? 140 : 44);
     g.fillText(r.name.toUpperCase(), x + (start + end) / 2, y + 50, end - start);
     if (r.left || r.right) {
+      if (r.cover) g.fillStyle = '#83ffc1';
       g.beginPath();
       for (const [u, v] of [[48, 48], [78, 24], [78, 41], [124, 41], [124, 55], [78, 55], [78, 72]])
         g.lineTo(x + (r.right ? W - u : u), y + v);
@@ -89,6 +91,8 @@ export function buildDoorSigns(map, nav) {
   const greatRow = labels.length;
   labels.push({ name: 'Great Hall', stacked: true }, null);
   const lobbyRow = labels.push({ name: 'Lobby', right: true }) - 1;
+  const trolleyRow = labels.push({ name: 'Trolley 09', right: true, cover: true,
+    idle: { name: 'Service corridor' } }) - 1;
   const rows = labels.length;
   function plate(front, back, to, reverse) {
     const i = quad(...front);
@@ -153,6 +157,9 @@ export function buildDoorSigns(map, nav) {
   const shop = nav.doors.find(d => d.code === 'D3');
   const turnWidth = 1.7;
   const turn = hall && shop && wallPlate(hall.x, 1.69, shop.y + map.wall, turnWidth, .072, shopRow);
+  // From the Workshop, west reads as right. Keep the arrow on the far
+  // wall behind passing hunters, aligned with the turn in the floor stripe.
+  const trolley = hall && shop && wallPlate(shop.x, 1.6, hall.y - map.wall, 1.5, -.07, trolleyRow);
   // The fixed red leaf opposite D2 is 60 mm proud of the wall. Keep
   // the face on its casing, behind the player and any passing hunter.
   const storage = nav.doors.find(d => d.code === 'D2');
@@ -212,6 +219,7 @@ export function buildDoorSigns(map, nav) {
   for (const face of faces.values()) setFace(face, false);
   for (const face of valve) setFace(face, false);
   if (turn) setFace(turn, false);
+  if (trolley) setFace(trolley, false);
   if (west) setFace(west, false);
   if (east) setFace(east, false);
   if (tree) setFace(tree, false);
@@ -232,7 +240,8 @@ export function buildDoorSigns(map, nav) {
     const fromStorage = route?.code === 'J6' && route.room === 'storage' && route.door === 'D2';
     const openCase = route?.code === 'J7' && (fromDock ||
       (route.room === 'corridor' && route.door === 'D12'));
-    const arrow = climate ? turn : (fromStorage || toArmour) ? west : undefined;
+    const arrow = route?.cover?.code === 'H9' ? trolley
+      : climate ? turn : (fromStorage || toArmour) ? west : undefined;
     const dockArrow = toArmour || (fromDock && route.code === 'J6') ? dockArmour : openCase ? east : undefined;
     if (active === next && pipeLit === leak && corner === arrow && dockFace === dockArrow) return;
     if (active !== next) {

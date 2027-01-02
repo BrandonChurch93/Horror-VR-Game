@@ -1,7 +1,7 @@
 // node tools/directions-check.mjs — the playable grid and alarm list, no renderer.
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
-import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, noticeInView, dispatch, arrowAngle, pausedWarning, coverGoal, coverHeading, coverWait, coverStatus, coverDeparture, passingWarning, DISPATCH_BREAK } from '../src/game/directions.js';
+import { makeDirections, makeFirstWarning, makeTabletWarning, makeRouteReminder, clearForNotice, noticeInView, dispatch, arrowAngle, pausedWarning, coverGoal, coverHeading, coverWait, coverStatus, coverDeparture, passingWarning, signRoute, DISPATCH_BREAK } from '../src/game/directions.js';
 import { outageGuide } from '../src/game/tablet.js';
 import { pauseInfo } from '../src/game/pause.js';
 import { makeBody } from '../src/game/body.js';
@@ -693,8 +693,41 @@ assert.equal(route().bearing, undefined);
   assert.equal(directions(keypad, busy).cover, undefined);
   assert.equal(directions(keypad, busy).code, 'J12');
   assert.equal(directions(keypad, { jobs: [], t: 0 }).cover, undefined);
-  const closed = after('J3', 1913); // no open cover in the Workshop
-  assert.equal(directions({ ...body, x: 40.2, z: 1 }, closed).cover, undefined);
+  // A shuttered booth, not a new alarm. Guide through the Workshop
+  // door to the striped sheet. Never turn the amber repair arrow on.
+  const closed = after('J3', 1913);
+  const cart = floor.hides.find(h => h.code === 'H9');
+  assert.equal(directions(climate, closed).cover.code, 'H9');
+  closed.t += 1.25;
+  const through = { ...climate, x: 36, z: 8.8, yaw: Math.PI, pace: 'sneak' };
+  const hint = directions(through, closed);
+  assert.equal(hint.cover.turn, 'Through Service, then right');
+  assert.equal(hint.door, undefined);
+  assert.equal(signRoute(hint, { holdStill: true }), null);
+  assert.equal(signRoute(hint, { stop: true }), null);
+  for (const prop of [{ focus: { kind: 'switch' } }, { offer: 0 }]) {
+    const guard = { ...through, ...prop, prompt: 'Use' };
+    const cue = key => dispatch({ ...session, night: closed }, guard, hint, key);
+    for (const key of ['Tab', 'X', 'A']) assert.equal(cue(key).cover, 'H9');
+    guard.pace = 'still';
+    assert.equal(cue('X'), null);
+    guard.pace = 'walk'; guard.holding = 0;
+    assert.equal(cue('X'), null);
+  }
+  const turnIn = { ...through, z: cart.ez };
+  assert.equal(directions(turnIn, closed).cover.turn, 'Turn right');
+  assert.equal(directions({ ...turnIn, x: 38 }, closed).cover, undefined);
+  assert.equal(directions(turnIn, closed).cover, undefined);
+  const noCart = after('J3', 19);
+  noCart.hideOpen = noCart.hideOpen.slice();
+  noCart.hideOpen[cart.i] = 0;
+  assert.equal(directions(climate, noCart).cover, undefined);
+  const nextCall = after('J3', 19);
+  assert.equal(directions(climate, nextCall).cover.code, 'H9');
+  nextCall.jobs.push({ code: 'J6', brokeAt: 31, fixedAt: -1 });
+  nextCall.t = 31;
+  assert.equal(directions(through, nextCall).code, 'J6');
+  assert.equal(directions(through, nextCall).cover, undefined);
 
   // A post-repair wait for the Listener can last longer than the
   // original offer. Only a genuine stop during a live turn buys time.

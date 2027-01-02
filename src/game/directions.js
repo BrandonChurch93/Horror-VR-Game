@@ -119,6 +119,9 @@ export function makeDirections(nav, sim, body, grips) {
     i: h.i, code: h.code, name: SHORT_COVER[h.code] ?? h.name, node: h.node, room: nav.hides[h.i].room,
     x: h.ex, z: h.ez, wx: h.x, wz: h.z,
   }));
+  const trolley = entrances.find(h => h.code === 'H9');
+  const workshopDoor = serviceDoors.get('workshop');
+  const workshopAisle = workTable && workTable.y1 + .7;
   let offered, entrance, closest, until, cameraCheck;
   function nearbyCover(b, night, from, here, holdStill) {
     const request = b.coverRequest;
@@ -139,12 +142,21 @@ export function makeDirections(nav, sim, body, grips) {
         const d = sim.dist(h.node, from);
         if (d < closest) { closest = d; entrance = h; }
       }
+      // A shut spray booth leaves no cover in the Workshop. Offer the
+      // same alternative as a grip on its shutter, not the red tool cart.
+      if (!request && !entrance && reason.code === 'J3' && here.id === 'workshop' &&
+          workshopDoor && trolley && night.hideOpen[trolley.i]) {
+        entrance = trolley;
+        closest = sim.dist(trolley.node, from);
+      }
     }
     if (!entrance) return null;
     // The spray booth, trolley and coat rail point through one doorway.
     // A guard who takes a different exit has made their own choice.
     const onRoute = request ? here.id === entrances[request.from].room || here.id === entrance.room
-      : jobByCode.get(reason.code)?.room === here.id;
+      : jobByCode.get(reason.code)?.room === here.id ||
+        (reason.code === 'J3' && entrance === trolley && here.id === 'corridor' &&
+          b.x >= trolley.x - 1 && b.x <= workshopDoor.x + 1);
     if (b.phase !== 'free' || !onRoute || !night.hideOpen[entrance.i] ||
         (night.t >= until && cameraCheck !== 'reading')) {
       entrance = null;
@@ -272,6 +284,28 @@ export function makeDirections(nav, sim, body, grips) {
   }
   function approach(x, z, job, exit) {
     const tx = exit?.door.x ?? job.x, tz = exit?.door.y ?? job.z;
+    if (job === trolley && workshopDoor) {
+      // Cross between the table and the tins, then face the door. A
+      // diagonal from the bench puts a 45° snap at the light switch.
+      if (exit?.door === workshopDoor && workTable) {
+        const end = workTable.x1 + 1, bend = workTable.y0 - 1.3;
+        if (x > end + .2 && z < bend - .2 && lane.walkable(x, z, end, bend))
+          return [end, bend, true];
+        // Once clear of the table, keep the guard's line. Aiming back
+        // at the exact corner asks for a snap beside the paint tins.
+        const along = Math.abs(x - end) < .6 ? x : end;
+        if (x > workTable.x1 && z < workshopAisle - .22 && lane.walkable(x, z, along, workshopAisle))
+          return [along, workshopAisle, true];
+        if (x > tx + .15 && z <= workshopAisle + .6 && lane.walkable(x, z, tx, workshopAisle))
+          return [tx, workshopAisle, true];
+        if (Math.abs(x - tx) < .4 && lane.walkable(x, z, tx, trolley.z))
+          return [tx, trolley.z];
+      }
+      // Keep going to the stripe even after the room changes. Turning
+      // west on the threshold can still catch the doorpost.
+      if (!exit && Math.abs(x - workshopDoor.x) < 1 && z < tz - .12 &&
+          lane.walkable(x, z, x, tz)) return [x, tz, true];
+    }
     // At the end of the wall, the diagonal just misses the easel, but
     // turning west on a snap can hit it. Aim through the short straight
     // between the curves until a westward step also clears the frame.
@@ -603,6 +637,13 @@ export function makeDirections(nav, sim, body, grips) {
       if (cover.code === 'H5' && here.id === 'workshop' && aim[2] && hint === 'Straight ahead' &&
           workTable && z < workTable.y0 && dx < 0 && sin > 0) {
         hint = x > workTable.x0 + 1.25 ? 'Pass right of the table' : 'Left before Storage';
+      }
+      if (cover === trolley && exit?.door === workshopDoor) {
+        // Keep facing the Service door during the crossing. A turn in
+        // place would give the line to the tins before the second snap.
+        if (aim[2] && aim[0] === workshopDoor.x && Math.abs(z - workshopAisle) < .3 &&
+            cos < -.97 && lane.walkable(x, z, aim[0], z)) hint = 'Step right';
+        if (!aim[2] && hint === 'Straight ahead') hint = 'Through Service, then right';
       }
       return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
     }
@@ -1543,9 +1584,11 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   // pickup lesson. A held load, actual grip or active alarm still wins.
   // The trolley is within pickup distance on the last sidestep to the
   // arch. Keep aiming while passing it. Stop for the ordinary grip.
+  const passingToTrolley = directions.cover?.code === 'H9' && passingOnRoute(b) &&
+    (atSwitch(b) || !b.focus);
   const passingPickup = b.offer >= 0 && ((b.coverRequest && directions.cover) ||
     (directions.light && !b.focus && passingOnRoute(b)));
-  if (!hidden && b.prompt && !passing && !passingPickup) return null;
+  if (!hidden && b.prompt && !passing && !passingPickup && !passingToTrolley) return null;
   // No need to keep the tablet between the guard and the Statue. If the
   // view is clear, repeat the sidestep on foot. Never hide the use prompt.
   if (directions.light) {

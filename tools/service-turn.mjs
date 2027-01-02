@@ -158,6 +158,23 @@ function checkArrow(i,axis,sign,left,name='ANTIQUITIES') {
   assert.equal(points.length,1);
   assert.equal(points[0].x<words[0].x,left);
 }
+// From the Workshop, the trolley lies to the right. The inactive face
+// mustn't offer a closed trolley, even as another route takes over.
+const trolley = faceAt(36,12.78);
+for (const cue of [{room:'workshop',cover:{code:'H9'}},null,
+  {room:'corridor',cover:{code:'H9'}},{room:'workshop',cover:{code:'H5'}}]) {
+  show(cue);
+  const active = cue?.cover.code === 'H9';
+  assert.equal(uv.getX(trolley)*2,Number(active));
+  assert(faces.every(i => !uv.getX(i)));
+  if (active) checkArrow(trolley,'x',-1,false,'TROLLEY 09');
+  else {
+    const onPlate = ({x,y}) => x<atlas.width/2 &&
+      y>(1-uv.getY(trolley+2))*atlas.height && y<(1-uv.getY(trolley))*atlas.height;
+    assert.deepEqual(lettering.filter(onPlate).map(w=>w.text),['SERVICE CORRIDOR']);
+    assert(!tips.some(onPlate));
+  }
+}
 function caseRoute(code,room,door,expected) {
   show(code ? {code,room,door} : null);
   assert.deepEqual(eastFaces.map(i => uv.getX(i)*2),expected);
@@ -207,6 +224,10 @@ function visible([x,z], target, expected, label) {
     assert(hit === expected, label + ' from ' + [x,z] + ' to ' + target + ' hit ' + (hit?.name || 'nothing'));
     rays++;
   }
+}
+for (const at of [[36,6.6],[36,9.2],[36,9.77],[36,10.02],[36,11.4]]) {
+  for (const x of [35.3,36,36.7]) for (const y of [1.49,1.6,1.71])
+    visible(at,[x,y,12.781],signs,'Trolley arrow');
 }
 for (const at of [[30,16.9],[30,14.53],[30,13.3],[30,12.35]]) {
   for (const x of [29.18,30,30.82]) for (const y of [1.55,1.69,1.83])
