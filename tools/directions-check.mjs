@@ -646,16 +646,30 @@ assert.equal(route().bearing, undefined);
     if (repair === 'J6') {
       // No compass accompanies green cover text. The walk from the keys
       // using only those words and the real grip is in cover-prompts.mjs.
-      b.yaw = 0;
-      assert.equal(d().cover.turn, 'Step right');
-      b.x = 1.45;
-      assert.equal(d().cover.turn, 'Straight ahead');
-      b.z = 16.95;
-      assert.equal(d().cover.turn, 'Walk forward');
-      b.z = 15.35;
-      assert.equal(d().cover.turn, 'Step left');
-      b.x = .95;
-      assert.equal(d().cover.turn, 'Walk forward');
+      for (const degrees of [0, 30, 45]) {
+        const onFoot = (x, z, text, leg) => {
+          Object.assign(b, { x, z, yaw: 0 });
+          const cue = directions(b, n, degrees).cover;
+          assert.equal(cue.turn, text, [degrees, x, z, cue.turn].join(' '));
+          assert.equal(cue.leg, leg);
+          if (leg === 'join') assert.equal(arrowAngle(cue.bearing), Math.PI / 2);
+          if (leg === 'cross') assert.equal(arrowAngle(cue.bearing), -Math.PI / 2);
+        };
+        for (const x of [.769, .95, .997, 1.17]) {
+          assert(!floor.walkable(x, 23.24, x, 15.44));
+          onFoot(x, 23.24, 'Step right of the armour', 'join');
+        }
+        for (const x of [1.369, 1.45, 1.9, 2.15]) {
+          assert(floor.walkable(x, 23.24, x, 15.1));
+          onFoot(x, 23.24, 'Straight up the aisle', 'aisle');
+          onFoot(x, 16.95, 'Walk forward, then left', 'aisle');
+          // One step can clear the last plinth without changing grid cell.
+          onFoot(x, 15.46, 'Walk forward, then left', 'aisle');
+          onFoot(x, 15.44, 'Step left', 'cross');
+          onFoot(x, 15.017, 'Step left', 'cross');
+        }
+        onFoot(1.069, 15.44, 'Walk forward', 'door');
+      }
       continue;
     }
     b.yaw -= r.cover.bearing;

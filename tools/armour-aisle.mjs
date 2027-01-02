@@ -90,7 +90,7 @@ const cases = map.furn.filter(f=>f.id.startsWith('case_a')||f.id==='cannon').map
 const niche = niches.find(f=>f.id==='wsuit0');
 cases.push(box(niche).expandByScalar(.02));
 const paths = trim.userData.parts.filter(o=>o.piece==='floor paint');
-assert.equal(paths.length,5);
+assert.equal(paths.length,10);
 let samples = 0, clearance = Infinity;
 const p = new Vector3(), from = new Vector3(), to = new Vector3();
 const vertex = (i,v) => v.fromBufferAttribute(position,i).applyMatrix4(trim.matrixWorld);
@@ -153,10 +153,24 @@ const gapStart = inlay.findIndex(p => Math.abs(p.z-18.64)<.001);
 const gapEnd = inlay.findIndex(p => Math.abs(p.z-22.35)<.001);
 assert(gapStart>0 && gapEnd>gapStart);
 assert(inlay.slice(gapStart,gapEnd+1).every(p=>Math.abs(p.x-5.9)<.001));
+const branch = paths[7];
+assert(centre(branch.start).distanceTo(new Vector3(1.9,.004,23.172))<.001);
+assert(centre(branch.end-2).distanceTo(new Vector3(.9,.004,15.1))<.001);
+for (let i=branch.start;i<branch.end;i+=2) {
+  const point = centre(i);
+  if (point.z>15.6) assert(Math.abs(point.x-1.9)<.001);
+  assert(body.ok(point.x,point.z,.2));
+}
 
 // Looking south from H11, the start of the lettering must be on
 // the east side of the panel. Both faces should highlight together.
-const {mesh:doors,show} = signFixture();
+const lettering = [], tips2D = [];
+let tip = false;
+const {mesh:doors,show} = signFixture({
+  fillText(text,x,y) { lettering.push({text,x,y}); },
+  beginPath() { tip = true; },
+  lineTo(x,y) { if (tip) tips2D.push({x,y}); tip=false; }
+});
 const {position:pos,uv} = doors.geometry.attributes;
 const face = (x,z) => {
   for (let i=0;i<pos.count;i+=24)
@@ -177,6 +191,26 @@ highlight('armour','D13',[1,1,0]);
 highlight(null,null,[0,0,0]);
 highlight('armour','D13',[1,1,0]);
 highlight('hall','D16',[0,0,0]);
+const join = face(.6,21.37), bend = face(2.35,13.225);
+const atlas = doors.material.map.image;
+for (const leg of ['join','aisle','cross','door',null]) {
+  const route = {room:'armour',cover:{code:leg?'H11':'H12',leg}};
+  show(route);
+  for (const i of [join,bend]) {
+    assert(pos.getX(i)<pos.getX(i+1) && uv.getX(i)<uv.getX(i+1));
+    const lit = i===join ? leg==='join' : leg==='aisle' || leg==='cross';
+    assert.equal(uv.getX(i)*2,Number(lit));
+    const inside = ({x,y}) => x>uv.getX(i)*atlas.width && x<uv.getX(i+1)*atlas.width &&
+      y>(1-uv.getY(i+2))*atlas.height && y<(1-uv.getY(i))*atlas.height;
+    const words = lettering.filter(inside), points = tips2D.filter(inside);
+    assert.deepEqual(words.map(w=>w.text), i===join ? (lit?['SENTRY','BOX']:['FOOT','GUARDS'])
+      : [lit?'SENTRY BOX':'ARMOUR HALL']);
+    assert.equal(points.length,Number(lit));
+    if (lit) assert.equal(points[0].x<words[0].x, i===bend);
+  }
+  show(signRoute(route,{stop:true}));
+  assert.deepEqual([join,bend].map(i=>uv.getX(i)),[0,0]);
+}
 // At the Lobby arch the amber exit used to compete with the first
 // "Stop" until the guard actually stopped. Exercise the real sign UVs.
 const lobby = face(30,29.767), toLobby = {code:'J12',room:'hall',door:'D16'};
@@ -304,6 +338,12 @@ const lamps = group.getObjectByName('Sentry box · lamps');
 const omitted = () => new Set(plate.index.array.slice(sentry.i*6,sentry.i*6+6)).size===1;
 solid.push(signs,things.boxes.all);
 group.getObjectByName(sentry.name).traverse(m=>{ if(m.isMesh) solid.push(m); });
+for (const eye of [1.5,1.62,1.74]) {
+  for (const x of [.769,.95,1.17]) for (const tx of [.34,.6,.86])
+    check([x,23.35],[tx,1.61,21.368],doors,'around the first suit',eye);
+  for (const view of [[1.9,18.55],[2.15,16.15],[2.15,15.017]]) for (const tx of [1.79,2.35,2.91])
+    check(view,[tx,1.54,13.223],doors,'left at the sentry box',eye);
+}
 for (const [seed,open] of [[1912,true],[1180,false],[1912,true]]) {
   const s = openSession({nav,map,rules,sim,body,seed,source:{}});
   assert.equal(s.night.hideOpen[sentry.i],Number(open));

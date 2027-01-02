@@ -6,7 +6,7 @@ import { clearIsland, form } from './pressed-metal.js';
 import { trimMaterial } from './small-room.js';
 import { pinstripes } from './service-turn.js';
 import { buildStandingGuard } from './armour-guard.js';
-import { KEYPAD_AISLE } from '../core/keypad-aisle.js';
+import { KEYPAD_AISLE, SENTRY_AISLE } from '../core/keypad-aisle.js';
 
 const sides = [-1,1], tau = 2*Math.PI;
 const black = 0x14191e, slate = 0x324349, jade = 0x36605c, bronze = 0x825032;
@@ -299,6 +299,16 @@ function aisle(p,furniture,metal) {
   }
   path.push([896,panel*1000,0,-1]);
   pinstripes(p,path);
+  // T into the north brass edge without laying coplanar strips on top
+  // of one another. Curl left only after passing the last standing suit.
+  const {x, bend, radius, end:door} = SENTRY_AISLE;
+  const branch = [[x*1000,panel*1000-128,1,0]];
+  for (let i=0; i<=12; i++) {
+    const a = i*Math.PI/24, s = Math.sin(a), c = Math.cos(a);
+    branch.push([(x-radius*(1-c))*1000,(bend+radius*(1-s))*1000,c,-s]);
+  }
+  branch.push([door*1000,bend*1000,0,-1]);
+  pinstripes(p,branch);
   // The first niche faces east. Dress its solid north return, visible
   // through the sentry slit, with the same sun as the mounted knight.
   const end = furniture.find(f => f.id === 'wsuit0');

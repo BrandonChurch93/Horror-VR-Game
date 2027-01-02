@@ -695,6 +695,41 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   }
   say(lights.every(p => p.inside && p.y === normal.y),
     'both eyes keep the trigger name on the turn through the Workshop door', JSON.stringify(lights));
+  // At the repaired keypad, look north and sidestep, then run to the
+  // far end of the row. Test the narrow snap line as well as the stripe.
+  // The high HIDE sign moves up and left as the player draws near.
+  for (const y of [1.4, 1.62, 1.8]) {
+    let inside = true, gap = Infinity, closest;
+    const read = (x, z, word) => {
+      const cue = view([x, y, z], 0, 0, 'Cover: Sentry box|' + word,
+        false, false, false, null, false, { cover: 'H11', coverLine: true });
+      inside = inside && cue.inside;
+    };
+    const clear = (x, z, name, px, py, pz, w, h) => {
+      const bottom = projectedY(px, py - h/2, pz), top = projectedY(px, py + h/2, pz);
+      for (const [i, eye] of eyes.entries()) {
+        const a = m.localToWorld(new THREE.Vector3(-width/2, -height/2, 0)).project(eye);
+        const b = m.localToWorld(new THREE.Vector3(width/2, height/2, 0)).project(eye);
+        const left = new THREE.Vector3(px-w/2, py, pz).project(eye).x;
+        const right = new THREE.Vector3(px+w/2, py, pz).project(eye).x;
+        const space = Math.max(a.x - right, left - b.x, a.y - top[i], bottom[i] - b.y);
+        if (space < gap) { gap = space; closest = { x, z, name, eye: i }; }
+      }
+    };
+    for (const x of [1.32, 1.9, 2.15]) {
+      w.hide();
+      read(.95, 23.35, 'Step right of the armour');
+      clear(.95, 23.35, 'right', .6, 1.61, 21.37, .64, .64 * 192/512);
+      for (let step = 0; step <= 166; step++) {
+        const z = 23.35 - step * .05;
+        read(x, z, z < 15.5 ? 'Step left' : z < 17.55 ? 'Walk forward, then left' : 'Straight up the aisle');
+        clear(x, z, 'HIDE', .9, 2.55, 14.622, .94, .94 * 144/512);
+        clear(x, z, 'left', 2.35, 1.54, 13.225, 1.38, 1.38 * 96/512);
+      }
+    }
+    say(inside && gap > 0, 'sentry box at ' + y + ' m: both arrows and HIDE clear in both eyes',
+      JSON.stringify({ inside, gap, closest }));
+  }
   // After the climate repair with the booth closed, read between D3
   // and TROLLEY 09. Check each lens separately: their FOVs differ.
   const arrowZ = map.doors.find(d => d.code === 'D11').y - map.wall - .07;

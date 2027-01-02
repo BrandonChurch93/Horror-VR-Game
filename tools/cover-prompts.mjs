@@ -81,7 +81,7 @@ for (const words of [WORDS.keys, WORDS['keys, drag']]) {
 function steer(walk, degrees) {
   let prior = 0;
   return word => {
-    const side = word.endsWith('left') ? -1 : 1;
+    const side = word.endsWith('left') || word.startsWith('Step left ') ? -1 : 1;
     if (/^Turn (back )?(left|right|around)$/.test(word)) {
       assert.notEqual(prior, -side, 'opposite snap without walking: ' + word);
       walk(1, { turn: [-side * degrees * Math.PI / 180, 0] });
@@ -90,7 +90,7 @@ function steer(walk, degrees) {
       return;
     }
     prior = 0;
-    assert.match(word, /^(Straight ahead|Straight to the sheet|Walk forward|Pass right of the table|Left before Storage|Through Service, then right|(Step|Forward) (left|right))$/);
+    assert.match(word, /^(Straight ahead|Straight to the sheet|Straight up the aisle|Walk forward(, then left)?|Step right of the armour|Step left to the stripe|Pass right of the table|Left before Storage|Through Service, then right|(Step|Forward) (left|right))$/);
     const move = word.startsWith('Step') ? [side, 0] : word.startsWith('Forward') ? [side, 1] : [0, 1];
     walk(12, { move });
   };
@@ -105,6 +105,13 @@ function readTurn(text, room, targets) {
     if (['Past rack, then left', 'Follow the stripe left', 'Between racks, then right',
       'Service door ahead on the left'].includes(line)) return 'Straight ahead';
     if (line === 'Forward right past rack, then left') return 'Forward right';
+  }
+  if (targets.includes('Reset keypad')) {
+    if (['Ahead, then right at the knight', 'To the gap, then left', 'Past the cannon, then right', 'Follow stripe to keypad'].includes(line))
+      return 'Straight ahead';
+    if (line === 'Step right at the knight') return 'Step right';
+    if (line === 'Turn left at the gap') return 'Turn left';
+    if (line === 'Turn right to the keypad') return 'Turn right';
   }
   if (line.includes(': ')) {
     const [turn, next] = line.split(': ');
@@ -394,6 +401,9 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
     fault.fixedAt = n.t;
     n.t += 1.25;
     walk(1);
+    // Turning away after holding four keys is not an oscillation on
+    // the approach. Still reject opposite snaps during the escape.
+    const leaveKeypad = steer(walk, degrees);
     for (let i = 0; !b.prompt && i < 45; i++) {
       const notice = dispatch(session, b, route(), key);
       const [name, word] = (notice?.text ?? '').split(DISPATCH_BREAK);
@@ -402,7 +412,9 @@ function followAlarm(W, key, degrees, code, fromPanel = false) {
       assert(clearForNotice(b, b.yaw, [behind], notice));
       assert(!clearForNotice(b, b.yaw + Math.PI, [behind], notice));
       assert(!clearForNotice(b, b.yaw, [behind], { route: true }));
-      move(word);
+      if (word === 'Straight up the aisle') assert(body.walkable(b.x, b.z, b.x, 15.1));
+      if (word === 'Step left') assert(body.walkable(b.x, b.z, sentry.ex, b.z));
+      leaveKeypad(word);
     }
     assert.equal(b.prompt, W.grab + ': pull to hide (Sentry box)');
     assert(distance(way.edgeOf(sentry, 'in').rest) <= XR.way.pullPrompt);
@@ -494,14 +506,17 @@ function followSentry(W, key) {
     seen.add(move);
     switch (move) {
       case 'Turn right': case 'Bear right': walk(20, { turn: [-Math.PI / 120, 0] }); break;
-      case 'Step right': walk(15, { move: [1, 0] }); break;
-      case 'Straight ahead': walk(12, { move: [0, 1], pace: 'run' }); break;
-      case 'Walk forward': walk(12, { move: [0, 1] }); break;
+      case 'Step right of the armour': walk(15, { move: [1, 0] }); break;
+      case 'Straight up the aisle':
+        assert(body.walkable(b.x, b.z, b.x, 15.1));
+        walk(12, { move: [0, 1], pace: 'run' }); break;
+      case 'Walk forward, then left': case 'Walk forward': walk(12, { move: [0, 1] }); break;
       case 'Step left': walk(15, { move: [-1, 0] }); break;
       default: assert.fail('Unexpected turn: ' + move);
     }
   }
-  assert.deepEqual([...seen], ['Turn right', 'Bear right', 'Step right', 'Straight ahead', 'Walk forward', 'Step left']);
+  assert.deepEqual([...seen], ['Turn right', 'Bear right', 'Step right of the armour', 'Straight up the aisle',
+    'Walk forward, then left', 'Step left', 'Walk forward']);
   assert.equal(b.prompt, W.grab + ': pull to hide (Sentry box)');
   assert.equal(b.focus.o, sentry);
   const [x,,z] = way.edgeOf(sentry, 'in').rest;

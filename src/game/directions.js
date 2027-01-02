@@ -1,6 +1,6 @@
 import { makeWalker } from './walk.js';
 import { COURT_AISLE } from '../core/court-aisle.js';
-import { KEYPAD_AISLE } from '../core/keypad-aisle.js';
+import { KEYPAD_AISLE, SENTRY_AISLE } from '../core/keypad-aisle.js';
 import { HALL_COVER, HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
 import { displayOffsets } from '../core/display-contact.js';
 import { RULES_DT, DAWN_CUE_MINUTE, shiftMinute } from '../core/time.js';
@@ -295,6 +295,25 @@ export function makeDirections(nav, sim, body, grips) {
     if (Math.abs(x - gap) < .65 && z >= crossing - .2 && z < panel - .32 &&
         lane.walkable(x, z, x, panel)) return [x, panel, true];
   }
+  // The standing suits face across the aisle. A diagonal can look
+  // almost straight and still clip the very first plinth on a snap.
+  // Face up the aisle, then use the other stick to clear the row.
+  function sentryApproach(x, z, door) {
+    const { x: stripe, bend } = SENTRY_AISLE;
+    if (x > door.x + 1.7 || z > KEYPAD_AISLE.panel + 1 || z < door.z - .35) return;
+    // Crossing is only useful if the next step can reach the entrance.
+    // In particular, don't cut the last corner by aiming at the handle.
+    if (Math.abs(x - door.x) > .27 && z < door.z + 1 &&
+        body.walkable(x, z, door.x, z) && body.walkable(door.x, z, door.x, door.z))
+      return [door.x, z, true, 'cross'];
+    if (z <= door.z) return;
+    if (z < door.z + 1 && Math.abs(x - door.x) <= .27 && body.walkable(x, z, x, door.z))
+      return [x, door.z, true, 'door'];
+    if (z <= bend) return;
+    if (body.walkable(x, z, x, bend)) return [x, bend, true, 'aisle'];
+    if (body.walkable(x, z, stripe, z) && body.walkable(stripe, z, stripe, bend))
+      return [stripe, z, true, 'join'];
+  }
   function approach(x, z, job, exit) {
     const tx = exit?.door.x ?? job.x, tz = exit?.door.y ?? job.z;
     if (job === trolley && workshopDoor) {
@@ -337,6 +356,10 @@ export function makeDirections(nav, sim, body, grips) {
     }
     if (!exit && job.code === 'J6') {
       const target = keypadApproach(x, z);
+      if (target) return target;
+    }
+    if (!exit && job.code === 'H11') {
+      const target = sentryApproach(x, z, job);
       if (target) return target;
     }
     // From the PA, a diagonal points straight through the cast on a
@@ -585,7 +608,7 @@ export function makeDirections(nav, sim, body, grips) {
     // While aiming at the sill, check for the turn through the opening
     // on that step, not a stride later when the guard has already turned.
     const atSill = exit && gap < doorTurnIn && aim[0] === exit.door.x && aim[1] === exit.door.y;
-    const moved = atSill ? x !== lastX || z !== lastZ
+    const moved = atSill || cover?.code === 'H11' ? x !== lastX || z !== lastZ
       : Math.hypot(x - lastX, z - lastZ) >= (gap < 2 * nav.res ? nav.res / 4 : nav.res);
     if (changed || reroute || moved) {
       aim = useHall ? pastPier(x, z) : job && (exit || job.room === here.id) ? approach(x, z, job, exit) : null;
@@ -661,15 +684,19 @@ export function makeDirections(nav, sim, body, grips) {
         const ahead = Math.min(2.5, Math.hypot(dx, dz));
         if (!body.walkable(x, z, x - sin * ahead, z - cos * ahead)) hint = 'Step ' + side;
       }
-      // The last suit overlaps the turn to the sentry box. Slow down
-      // facing the door and don't ask for a sidestep through its plinth.
-      if (cover.code === 'H11' && cos > .97 && Math.abs(x - cover.x) < 1.7 &&
-          z - cover.z < 2.5 && z > cover.z - .35) {
-        if (Math.abs(x - cover.x) > .27 && body.walkable(x, z, cover.x, z) &&
-            body.walkable(cover.x, z, cover.x, cover.z)) {
-          hint = x > cover.x ? 'Step left' : 'Step right';
-        } else if (z > cover.z && body.walkable(x, z, x, cover.z)) {
-          hint = 'Walk forward';
+      if (cover.code === 'H11' && aim[3]) {
+        // Keep looking north on both sidesteps. The arrow still shows
+        // the actual direction to move, not the direction of the gaze.
+        const north = Math.atan2(sin, cos);
+        const aligned = snapDegrees ? Math.abs(north) <= snapDegrees * Math.PI / 360 + 1e-6 : turnFor(north) === 'Ahead';
+        if (aligned) {
+          if (aim[3] === 'join') hint = dx > 0 ? 'Step right of the armour' : 'Step left to the stripe';
+          else if (aim[3] === 'cross') hint = dx < 0 ? 'Step left' : 'Step right';
+          else if (aim[3] === 'door') hint = 'Walk forward';
+          else if (hint === 'Straight ahead') hint = z - cover.z < 2.5 ? 'Walk forward, then left' : 'Straight up the aisle';
+        } else if (aim[3] !== 'cross') {
+          const face = turnFor(north);
+          hint = snapDegrees && Math.abs(north) < Math.PI / 2 ? (north < 0 ? 'Turn left' : 'Turn right') : turnText(face);
         }
       }
       // From Climate the straight stretch runs past the draped table
@@ -686,7 +713,9 @@ export function makeDirections(nav, sim, body, grips) {
             cos < -.97 && lane.walkable(x, z, aim[0], z)) hint = 'Step right';
         if (!aim[2] && hint === 'Straight ahead') hint = 'Through Service, then right';
       }
-      return { ...at, cover: { code: cover.code, name: cover.name, turn: hint, bearing: angle } };
+      const cue = { code: cover.code, name: cover.name, turn: hint, bearing: angle };
+      if (cover.code === 'H11' && aim[3]) cue.leg = aim[3];
+      return { ...at, cover: cue };
     }
     const target = job.code === 'J4' && aim[2] ? 'Valve aisle'
       : keyDue ? 'Case key' : CONTROL[job.code];

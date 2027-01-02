@@ -36,11 +36,14 @@ function makeAtlas(rooms) {
       g.font = 'bold 68px Georgia, "DejaVu Serif", serif';
       g.letterSpacing = '4px';
       const [top, bottom] = r.name.toUpperCase().split(' ');
-      g.fillText(top, x + 331, y + 64, 276);
-      g.fillText(bottom, x + 331, y + 134, 276);
+      const centre = r.plain ? W / 2 : r.right ? W - 331 : 331;
+      g.fillText(top, x + centre, y + 64, r.plain ? 392 : 276);
+      g.fillText(bottom, x + centre, y + 134, r.plain ? 392 : 276);
+      if (r.plain) continue;
+      if (r.cover) g.fillStyle = '#83ffc1';
       g.beginPath();
       for (const [u,v] of [[35,96],[108,34],[108,79],[174,79],[164,96],[174,113],[108,113],[108,158]])
-        g.lineTo(x + u, y + v);
+        g.lineTo(x + (r.right ? W - u : u), y + v);
       g.fill();
       continue;
     }
@@ -93,6 +96,11 @@ export function buildDoorSigns(map, nav) {
   const lobbyRow = labels.push({ name: 'Lobby', right: true }) - 1;
   const trolleyRow = labels.push({ name: 'Trolley 09', right: true, cover: true,
     idle: { name: 'Service corridor' } }) - 1;
+  const guardRow = labels.length;
+  labels.push({ name: 'Sentry box', right: true, stacked: true, cover: true,
+    idle: { name: 'Foot guards', stacked: true, plain: true } }, null);
+  const sentryRow = labels.push({ name: 'Sentry box', left: true, cover: true,
+    idle: { name: 'Armour hall' } }) - 1;
   const rows = labels.length;
   function plate(front, back, to, reverse) {
     const i = quad(...front);
@@ -188,6 +196,14 @@ export function buildDoorSigns(map, nav) {
     great.repeater = wallPlate((niche.x0 + niche.x1) / 2, 1.61, niche.y0,
       niche.x1 - niche.x0 - .06, -.02, greatRow);
   }
+  // Keep each cue against solid scenery, never across the pursuit.
+  // At the keys the first suit hides H11. At the bend the box itself
+  // can be outside the left edge of both lenses.
+  const guard = map.furn.find(f => f.id === 'wsuit2');
+  const box = map.furn.find(f => f.id === 'sentry');
+  const join = guard && wallPlate((guard.x0 + guard.x1) / 2, 1.61, guard.y1,
+    guard.x1 - guard.x0 - .06, .02, guardRow);
+  const sentry = box && armour && wallPlate(box.x1 + .85, 1.54, armour.y + map.wall, 1.38, .075, sentryRow);
   // The D19 lintel is hidden by the first partition from Antiquities.
   // Use the clear band above the shipwreck, not the painting or ropes.
   const lobby = faces.get('D19:paintings'), wreck = map.furn.find(f => f.id === 'part2');
@@ -221,6 +237,8 @@ export function buildDoorSigns(map, nav) {
   for (const face of valve) setFace(face, false);
   if (turn) setFace(turn, false);
   if (trolley) setFace(trolley, false);
+  if (join) setFace(join, false);
+  if (sentry) setFace(sentry, false);
   if (west) setFace(west, false);
   if (east) setFace(east, false);
   if (tree) setFace(tree, false);
@@ -241,7 +259,9 @@ export function buildDoorSigns(map, nav) {
     const fromStorage = route?.code === 'J6' && route.room === 'storage' && route.door === 'D2';
     const openCase = route?.code === 'J7' && (fromDock ||
       (route.room === 'corridor' && route.door === 'D12'));
-    const arrow = route?.cover?.code === 'H9' ? trolley
+    const leg = route?.cover?.code === 'H11' ? route.cover.leg : null;
+    const arrow = leg === 'join' ? join : leg === 'aisle' || leg === 'cross' ? sentry
+      : route?.cover?.code === 'H9' ? trolley
       : climate ? turn : (fromStorage || toArmour) ? west : undefined;
     const dockArrow = toArmour || (fromDock && route.code === 'J6') ? dockArmour : openCase ? east : undefined;
     if (active === next && pipeLit === leak && corner === arrow && dockFace === dockArrow) return;
