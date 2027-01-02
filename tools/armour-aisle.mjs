@@ -90,7 +90,7 @@ const cases = map.furn.filter(f=>f.id.startsWith('case_a')||f.id==='cannon').map
 const niche = niches.find(f=>f.id==='wsuit0');
 cases.push(box(niche).expandByScalar(.02));
 const paths = trim.userData.parts.filter(o=>o.piece==='floor paint');
-assert.equal(paths.length,10);
+assert.equal(paths.length,20);
 let samples = 0, clearance = Infinity;
 const p = new Vector3(), from = new Vector3(), to = new Vector3();
 const vertex = (i,v) => v.fromBufferAttribute(position,i).applyMatrix4(trim.matrixWorld);
@@ -160,6 +160,20 @@ for (let i=branch.start;i<branch.end;i+=2) {
   const point = centre(i);
   if (point.z>15.6) assert(Math.abs(point.x-1.9)<.001);
   assert(body.ok(point.x,point.z,.2));
+}
+// The new branch meets the edge of the sentry stripe and crosses the
+// Service stripe at the middle of its first arc, without painting over it.
+const before = paths[12], after = paths[17];
+assert(centre(before.start).distanceTo(new Vector3(2.028,.004,15.75))<.001);
+assert(centre(after.end-2).distanceTo(new Vector3(16.67,.004,21.5))<.001);
+const hub = new Vector3(7.86,.004,17.36);
+for (const edge of paths.slice(10,15)) for (const i of [edge.end-2,edge.end-1])
+  assert(vertex(i,p).distanceTo(hub)<.511);
+for (const edge of paths.slice(15,20)) for (const i of [edge.start,edge.start+1])
+  assert(vertex(i,p).distanceTo(hub)>.767);
+for (const leg of [before,after]) for (let i=leg.start;i<leg.end;i+=2) {
+  const point = centre(i);
+  assert(body.ok(point.x,point.z,.12));
 }
 
 // Looking south from H11, the start of the lettering must be on

@@ -1,6 +1,6 @@
 import { makeWalker } from './walk.js';
 import { COURT_AISLE } from '../core/court-aisle.js';
-import { KEYPAD_AISLE, SENTRY_AISLE } from '../core/keypad-aisle.js';
+import { HALL_AISLE, KEYPAD_AISLE, SENTRY_AISLE } from '../core/keypad-aisle.js';
 import { HALL_COVER, HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
 import { displayOffsets } from '../core/display-contact.js';
 import { RULES_DT, DAWN_CUE_MINUTE, shiftMinute } from '../core/time.js';
@@ -314,6 +314,30 @@ export function makeDirections(nav, sim, body, grips) {
     if (body.walkable(x, z, stripe, z) && body.walkable(stripe, z, stripe, bend))
       return [stripe, z, true, 'join'];
   }
+  // From the sentry box the far arch looks straight ahead, through
+  // glass. Keep the arrow north of the swords, then aim through the
+  // gap, not at the first suit. Fall back to the grid off the stripe.
+  function hallApproach(x, z, door) {
+    const { swords, near, far, arch } = HALL_AISLE;
+    if (x < swords + .3 && Math.abs(z - near) < 1.1) {
+      // Look a stride past the curve rather than at our own feet. If
+      // we're tight to the glass, that short chord can clear before
+      // the full diagonal does.
+      if (x >= swords - .5 && (x < swords - .18 || !lane.walkable(x, z, far, arch)) &&
+          lane.walkable(x, z, swords + .36, near + .36))
+        return [swords + .36, near + .36, true, 'swords'];
+      // Don't correct back to the centre of the stripe a step before
+      // the right turn. Only rejoin it from outside the clear lane.
+      const along = Math.abs(z - near) < .3 ? z : near;
+      if (x < swords - .18 && lane.walkable(x, z, swords, along))
+        return [swords, along, true, 'swords'];
+    }
+    if (x < swords - .18 || x >= far || Math.abs(z - x - (near - swords)) > .85) return;
+    // Release the diagonal as soon as the arch clears the first suit.
+    if (lane.walkable(x, z, door.x, door.y)) return [door.x, door.y, false, 'arch'];
+    if (x > far - 1.5 && lane.walkable(x, z, far + .9, arch)) return [far + .9, arch, true, 'knight'];
+    if (lane.walkable(x, z, far, arch)) return [far, arch, true, 'knight'];
+  }
   function approach(x, z, job, exit) {
     const tx = exit?.door.x ?? job.x, tz = exit?.door.y ?? job.z;
     if (job === trolley && workshopDoor) {
@@ -360,6 +384,10 @@ export function makeDirections(nav, sim, body, grips) {
     }
     if (!exit && job.code === 'H11') {
       const target = sentryApproach(x, z, job);
+      if (target) return target;
+    }
+    if (exit?.door.code === 'D13' && exit.there.id === 'hall') {
+      const target = hallApproach(x, z, exit.door);
       if (target) return target;
     }
     // From the PA, a diagonal points straight through the cast on a
@@ -568,6 +596,20 @@ export function makeDirections(nav, sim, body, grips) {
       return { first: 'Follow stripe', after: 'Reset keypad', cue: 'Follow stripe to keypad' };
   }
 
+  function hallBend(x, sin, cos, turn) {
+    if (aim[3] === 'swords' && sin < -.9 && turn === 'Ahead')
+      return { first: 'Past the swords', after: 'Then turn right', cue: 'Past the swords, then right' };
+    const action = turnText(turn);
+    if (aim[3] === 'arch' && sin < -.35 && cos < -.35 && (action === 'Bear left' || action === 'Turn left'))
+      return { first: action, after: 'Great Hall', cue: action + ' to Great Hall' };
+    if (x < KEYPAD_AISLE.knight && (aim[3] === 'swords' || aim[3] === 'knight') &&
+        sin < -.9 && (action === 'Bear right' || action === 'Turn right'))
+      return { first: action, after: 'Past the swords', cue: action + ' past the swords' };
+    if (aim[3] !== 'knight') return;
+    if (sin < -.35 && cos < -.35 && turn === 'Ahead')
+      return { first: 'Past the knight', after: 'Then turn left', cue: 'Past the knight, then left' };
+  }
+
   const switchReady = (b, night, room) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
     !night.F.dark && !night.roomLit[sim.R[room]] && night.t >= night.coolUntil[sim.R[room]];
   // The short way to the arch puts the stone pier between the guard
@@ -741,6 +783,10 @@ export function makeDirections(nav, sim, body, grips) {
     }
     if (b.phase === 'free' && here.id === 'armour' && job.code === 'J6') {
       const bend = keypadBend(x, z, sin, cos, turn);
+      if (bend) at.bend = bend;
+    }
+    if (b.phase === 'free' && here.id === 'armour' && exit?.door.code === 'D13') {
+      const bend = hallBend(x, sin, cos, turn);
       if (bend) at.bend = bend;
     }
     // Measure progress through the door we actually named. On the way

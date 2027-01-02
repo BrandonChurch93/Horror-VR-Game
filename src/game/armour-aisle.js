@@ -6,7 +6,7 @@ import { clearIsland, form } from './pressed-metal.js';
 import { trimMaterial } from './small-room.js';
 import { pinstripes } from './service-turn.js';
 import { buildStandingGuard } from './armour-guard.js';
-import { KEYPAD_AISLE, SENTRY_AISLE } from '../core/keypad-aisle.js';
+import { HALL_AISLE, KEYPAD_AISLE, SENTRY_AISLE } from '../core/keypad-aisle.js';
 
 const sides = [-1,1], tau = 2*Math.PI;
 const black = 0x14191e, slate = 0x324349, jade = 0x36605c, bronze = 0x825032;
@@ -279,6 +279,28 @@ function swordCase(p, x, z) {
   }
 }
 
+// Meet the sentry branch edge-on. Cross the Service stripe at right
+// angles, breaking the inlay at both brass edges so it can't flicker.
+function toGreatHall(p) {
+  const { swords, near, far, arch } = HALL_AISLE;
+  const { knight, crossing } = KEYPAD_AISLE;
+  const join = r => [(knight-.64)*1000+r*Math.SQRT1_2,(crossing-.64)*1000+r*Math.SQRT1_2,-Math.SQRT1_2,Math.SQRT1_2];
+  const start = [[SENTRY_AISLE.x*1000+128,near*1000,0,1]];
+  const finish = [join(640+128)];
+  const tangent = Math.SQRT2-1;
+  for (let i=0; i<=8; i++) {
+    const a = i*Math.PI/32, c = Math.cos(a), s = Math.sin(a);
+    start.push([swords*1000+640*(s-tangent),near*1000+640*(1-c),-s,c]);
+    const b = Math.PI/4-a;
+    finish.push([far*1000+1250*(tangent-Math.sin(b)),arch*1000-1250*(1-Math.cos(b)),-Math.sin(b),Math.cos(b)]);
+  }
+  // Leave room for both outer edges on the inside of the curve.
+  start.push(join(640-128-20));
+  finish.push([16670,arch*1000,0,1]);
+  pinstripes(p,start);
+  pinstripes(p,finish);
+}
+
 function aisle(p,furniture,metal) {
   const {bar,pin,add} = p;
   // Round the three compass bends with tangent quarter circles. Leave
@@ -309,6 +331,7 @@ function aisle(p,furniture,metal) {
   }
   branch.push([door*1000,bend*1000,0,-1]);
   pinstripes(p,branch);
+  toGreatHall(p);
   // The first niche faces east. Dress its solid north return, visible
   // through the sentry slit, with the same sun as the mounted knight.
   const end = furniture.find(f => f.id === 'wsuit0');

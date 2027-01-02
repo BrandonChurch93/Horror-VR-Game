@@ -113,6 +113,11 @@ function readTurn(text, room, targets) {
     if (line === 'Turn left at the gap') return 'Turn left';
     if (line === 'Turn right to the keypad') return 'Turn right';
   }
+  if (targets.includes('Great Hall')) {
+    if (['Past the swords, then right', 'Past the knight, then left'].includes(line)) return 'Straight ahead';
+    if (line === 'Turn right past the swords') return 'Turn right';
+    if (line === 'Turn left to Great Hall') return 'Turn left';
+  }
   if (line.includes(': ')) {
     const [turn, next] = line.split(': ');
     assert(targets.includes(next), text);

@@ -2648,9 +2648,52 @@ for (const m of pottery) {
   m.broken = false;
 }
 
+night.jobs = [{ code: 'J12', fixedAt: -1 }];
+// Leaving H11: the arch is beyond a glass case. Don't steer back
+// toward either corner on a running step just off the brass stripe.
+for (const snap of [0, 30, 45]) {
+  const way = makeDirections(nav, sim, floor);
+  const action = snap ? 'Turn' : 'Bear';
+  for (const [x, z, yaw, degrees, cue] of [
+    [3.5, 15.75, 270, 0, 'Past the swords, then right'],
+    [5.953, 15.935, 245, -10, 'Past the swords, then right'],
+    [6.4, 15.9, 270, 45, action + ' right past the swords'],
+    [8.4, 17.9, 225, 0, 'Past the knight, then left'],
+    [11.018, 20.218, 245, 10, 'Past the knight, then left'],
+    [11.5, 21, 225, -40, action + ' left to Great Hall'],
+    [14, 21.5, 270, 0, 'Ahead: Great Hall'],
+  ]) {
+    const guard = { ...body, x, z, yaw: yaw * Math.PI / 180, pace: 'run', torch: false };
+    const route = way(guard, night, snap);
+    assert.deepEqual([route.room, route.door, route.next], ['armour', 'D13', 'Great Hall']);
+    const guide = outageGuide(route, jobs[11], 'Restrooms', 'X');
+    assert(guide.angle === arrowAngle(route.bearing) && Math.round(guide.angle * 180 / Math.PI) === degrees, cue);
+    if (route.bend) {
+      assert.deepEqual([guide.caption, guide.next, route.bend.cue], [route.bend.first, route.bend.after, cue]);
+    } else assert.equal(cue, 'Ahead: Great Hall');
+    const current = { ...session, body: { ...body, state: guard }, night: { ...night, F: {}, P: { fixing: -1 } } };
+    const paused = pauseInfo(current, { night: 1, route }, null, { words: WORDS.keys });
+    const instruction = route.bend ? cue : 'Straight ahead: Great Hall';
+    assert.deepEqual([paused.keyAction, paused.handAction], [instruction, instruction]);
+    for (const key of ['Tab', 'A', 'X'])
+      assert.equal(dispatch(session, guard, route, key, true).text.split(DISPATCH_BREAK).at(-1), cue);
+    if (x === 8.4) {
+      const warning = makeFirstWarning()([{ what: 'music', near: [{ who: 'listener' }] }],
+        { ...guard, pace: 'sneak' }, 560, true, null, true, 'J12');
+      assert.equal(warning.text, 'The Listener is near' + DISPATCH_BREAK + 'Stop. Let it pass.');
+      assert.equal(signRoute(route, warning), null);
+      const danger = pausedWarning({ hunterCue: warning.hunter, said: warning.text }, warning);
+      const stopped = pauseInfo(current, { night: 1, route }, danger, { words: WORDS.keys });
+      assert.equal(stopped.handAction, 'Stop. Let it pass.');
+      const notice = dispatch(session, guard, route, 'X', true);
+      assert(!clearForNotice(guard, guard.yaw, [{ awake: true, x: x + 2, z: z + 2 }], notice));
+      assert(clearForNotice(guard, guard.yaw, [{ awake: true, x: x - 2, z: z - 2 }], notice));
+    }
+    assert(!way({ ...guard, yaw: guard.yaw + Math.PI }, night, snap).bend);
+  }
+}
 // A sprint from the sentry box used to follow the arrow straight into
 // the bottles. Check the five-degree compass every four movement steps.
-night.jobs = [{ code: 'J12', fixedAt: -1 }];
 const drinks = floor.makers.find(m => m.code === 'N21');
 for (const code of ['H11', 'H15']) {
   const hide = floor.hides.find(h => h.code === code);
