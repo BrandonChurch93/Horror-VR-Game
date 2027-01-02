@@ -525,10 +525,11 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
       return Math.abs(p.x) <= lim && Math.abs(p.y) <= lim && Math.abs(p.z) < 1;
     }));
     const vanView = about === 'H2' || about === 'H2 shut' ? { head, whole } : null;
+    const lidView = about === 'H17' ? { view: { head, whole }, spot: lid } : null;
     const repairView = XR.words.panelLine.jobs.includes(about) ? { head, whole } : null;
     const dawnView = dawn ? { head, whole } : null;
     const deskView = desk ? { head, whole } : null;
-    w.frame({ head, yaw, pitch, about, at, coverLine, vanView, repairView, dawnView, deskView, switchLine,
+    w.frame({ head, yaw, pitch, about, at, coverLine, vanView, repairView, dawnView, deskView, switchLine, aisle: lidView,
       prompt: { lines, raised, route: direction, cover }, lens: promptLens(eyes, pitch, raised, coverLine) });
     const pts = [];
     for (const eye of eyes) {
@@ -763,6 +764,29 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
     say(inside && clearance > 0 && far.y === back.y && front.y < back.y && warning.y > back.y,
       'H17: the cover turn clears the sign and pull in both eyes at ' + y + ' m, not lowered on a look back or warning',
       JSON.stringify({ inside, clearance, far: far.y, back: back.y, front: front.y, warning: warning.y }));
+  }
+  // The same entry offer can start while backing away from the Statue
+  // or looking at the mask. Only the latter uses the dark lining.
+  const atLid = (yaw, down, text) => view([46.83333, 1.62, 28.38333], yaw, -THREE.MathUtils.degToRad(down),
+    text, false, false, false, lid.code, false, { at: lid.code });
+  for (const hand of ['Left', 'Right']) {
+    const offer = hand + ' grip: pull to hide (Upright sarcophagus) · Opens loudly';
+    w.hide();
+    const poses = [atLid(Math.PI, 0, offer), atLid(Math.PI, 33, offer)];
+    const fixed = m.position.clone();
+    for (const cm of [20, 10, 1]) poses.push(atLid(Math.PI, 40, hand + ' grip held:|pull ' + cm + ' cm'));
+    let gap = Infinity;
+    for (const eye of eyes) {
+      const rim = new THREE.Vector3(lid.x, 1.51, lid.z - .48).project(eye).y;
+      const bottom = m.localToWorld(new THREE.Vector3(0, -height/2, 0)).project(eye).y;
+      gap = Math.min(gap, bottom - rim);
+    }
+    say(poses.every(p => p.inside && p.y === fixed.y) && fixed.equals(m.position) && gap > 0,
+      'H17: ' + hand + ' grip warning and pull hold above the mask in both eyes', JSON.stringify({ gap, poses }));
+    w.hide();
+    const retreat = [0, Math.PI/2, Math.PI].map(yaw => atLid(yaw, 0, offer));
+    say(retreat.every(p => p.inside && p.y < normal.y),
+      'H17: the retreat keeps the low line through the turn to the ' + hand + ' grip', JSON.stringify(retreat));
   }
   const toTap = (x, z, deg, next) => view([x, 1.62, z], THREE.MathUtils.degToRad(deg), 0,
     'Tap in Restrooms|Ahead: ' + next, false, false, true);

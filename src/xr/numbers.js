@@ -499,7 +499,7 @@ export const XR = {
       reach: { pitch: -63, up: .022, back: .074 },
       // Sweep open fingers across the near face of an upright push
       // bar. Keep the heel of the glove clear of the cupboard doors.
-      pushReach: { yaw: -45, up: .008, back: .079, releaseFrom: .05, releaseTo: .15, arc: .04 },
+      pushReach: { yaw: -45, up: .008, back: .079, releaseFrom: .05, releaseTo: .15, arc: .04, swingClearance: .02 },
     },
     inside: {          // the edge inside a spot, for getting out
       far: 0.35,       // m in front of the spot's place, the way the eyes look out
@@ -526,9 +526,12 @@ export const XR = {
     // little vertical slack (metres) as the player stands up with a load.
     // Inset is the clearance from the top of the tighter lens in degrees.
     raised: { up: 0.48, level: 0.18, inset: 7, turnAway: 16, walkAway: 0.22 },
-    // R727: metres below the normal anchor, for an initially outward entry
-    // at the upright sarcophagus. Require the full plane in both eyes.
-    aisle: { drop: 0.27, floor: 0.3, inside: 0.99 },
+    // At the sarcophagus, stay low on a retreat. Facing the pull, aim
+    // through the dark band between the mask and the crest instead.
+    aisle: {
+      drop: 0.27, floor: 0.3, inside: 0.99, turnAway: 14, walkAway: 0.15,
+      lid: { far: 1.2, left: 0, tilt: -4, height: 1.59, face: 0.48 },
+    },
     // H2: above the HIDE / CLOSED sign on the walk in, below the
     // half-metre grip when looking down. The sign tops out at 1.52 m.
     vanLine: {

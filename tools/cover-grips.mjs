@@ -161,7 +161,7 @@ function checkRail(h, inside, inverse) {
   assert.equal(way.state().inner, null, 'second handle over the view');
   return { rod, first, count, root: scene.getObjectByName(van ? 'H2 · delivery van' : 'H9 sheeted trolley') };
 }
-function fitted(h, inside, openPalm = false) {
+function fitted(h, inside, openPalm = false, withdrawing = false) {
   scene.updateMatrixWorld(true);
   // An axis-aligned box around a swinging plate includes the empty
   // wedge in front of it. Check in plate space, including the enamel.
@@ -277,7 +277,9 @@ function fitted(h, inside, openPalm = false) {
     if (openPalm) assert((v.x * outward[0] + v.z * outward[1]) * (inside ? -1 : 1) > 0,
       h.code + ' open finger behind bar');
     v.applyQuaternion(inverse);
-    assert(Math.abs(v.y) < .08, 'glove at end socket');
+    // A departing hand can rise beyond the pins. Still test every
+    // vertex against the actual mounts, ribs and lid during release.
+    if (!withdrawing) assert(Math.abs(v.y) < .08, 'glove at end socket');
     const gap = Math.hypot(v.x, v.z) - bar.scale.x * .508;
     const part = mesh.skeleton.bones[attributes.skinIndex.getX(i)].name.replace(/\d+$/, '');
     gaps[part] = Math.min(gaps[part], gap);
@@ -297,7 +299,8 @@ function fitted(h, inside, openPalm = false) {
   }
   if (openPalm) {
     const nearest = Math.min(...Object.values(gaps));
-    assert(nearest > .002 && nearest < .015, h.code + ' open palm clearance: ' + nearest);
+    assert(nearest > .002 && (withdrawing || nearest < .015), h.code + ' open palm clearance: ' + nearest);
+    if (withdrawing) return;
     closestPalm = Math.min(closestPalm, nearest);
     palms.add([h.code, inside, XR.hands.light].join(':'));
     return;
@@ -364,8 +367,8 @@ function exercise(h, door, light, inside) {
   rig.updateMatrixWorld(true);
   const rail = edge.kind === 'take';
   const push = inside && edge.kind === 'shut' && door.fittedPush;
-  const scaffold = !inside && h.code === 'H13';
-  const guide = rail || push || scaffold;
+  const entry = !inside && (h.code === 'H13' || h.code === 'H17');
+  const guide = rail || push || entry;
   function draw(fraction, grab, closed = false, lift = .03, index = 0, rest = +grab, dt = 1) {
     const pos = new Vector3(...edge.rest);
     if (edge.way) pos.addScaledVector(new Vector3(...edge.way), edge.need * fraction);
@@ -386,7 +389,16 @@ function exercise(h, door, light, inside) {
       fitted(h, inside);
     } else if (guide && !grab && way.state().cur.open && distance < XR.way.hold) {
       assert.deepEqual([...hands.curls().left, glove.state.thumb], [index, rest, rest]);
-      if (distance <= XR.way.grip) fitted(h, inside, true);
+      // The lid swings away from the player on release. Once the
+      // bar is behind the palm it should ease back to tracking, not
+      // stay centred on the returning fittings.
+      const back = (pos.x - bar.position.x) * edge.out2[0] + (pos.z - bar.position.z) * edge.out2[1];
+      const withdrawing = !!edge.pivot && back > XR.way.slide.pushReach.releaseFrom;
+      if (distance <= XR.way.grip) fitted(h, inside, true, withdrawing);
+      if (withdrawing && distance <= XR.way.grip) {
+        const wrist = glove.group.getWorldPosition(new Vector3());
+        assert(wrist.distanceTo(bar.position) > back, h.code + ' palm followed the lid instead of letting go');
+      }
     } else {
       assert.equal(glove.group.position.length(), 0);
       assert.equal(glove.group.quaternion.w, 1);
@@ -402,7 +414,7 @@ function exercise(h, door, light, inside) {
     assert.equal(b.prompt, pending);
     assert(green() && !amber(), h.code + ' lost green on release: ' + pending);
     assert.equal(b.entryQueued, inside ? -1 : h.i);
-    if (inside || rail || scaffold) assert(air().some(Boolean));
+    if (inside || rail || entry) assert(air().some(Boolean));
     if (!inside && h.code === 'H9') {
       // Another open rail must not inherit the trolley's pending entry.
       const van = body.hides.find(o => o.code === 'H2');
@@ -431,7 +443,7 @@ function exercise(h, door, light, inside) {
   draw(0, false);
   assert(way.state().near && amber() && !green(), h.code + ' missing amber reach');
   assert(!air(torchHand).some(Boolean));
-  if (inside || rail || scaffold) {
+  if (inside || rail || entry) {
     const top = air()[7];
     assert(top > air()[1] && air()[1] > air()[10] && air()[10] > 0);
     draw(0, false, false, (XR.way.grip + XR.way.hold) / 2);
@@ -447,7 +459,7 @@ function exercise(h, door, light, inside) {
   if (guide) {
     const skin = glove.group, tracked = hands.shapes.left;
     const neutral = new Quaternion(), near = skin.getWorldPosition(new Vector3()), angle = skin.quaternion.angleTo(neutral);
-    if (push || scaffold) withdraw(h, edge, inside);
+    if (push || entry) withdraw(h, edge, inside);
     // Lifting vertically still uses the rail's ordinary distance fade.
     const halfway = (XR.way.grip + XR.way.hold) / 2;
     assert(!draw(0, false, false, halfway));
@@ -481,6 +493,15 @@ function exercise(h, door, light, inside) {
       b.focus = { ...focus, o: tree }; unchanged();
       b.focus = { ...focus, open: false }; unchanged();
       b.focus = focus;
+      if (entry) {
+        // A seal can appear before the next input sample. The stale
+        // open offer must not pose or light the hand on locked hardware.
+        assert(door.fittedEntry);
+        door.block(true);
+        assert(!door.fittedEntry);
+        unchanged();
+        door.block(false);
+      }
       b.phase = 'entering'; unchanged(); b.phase = 'free';
     }
     assert(!draw(0, false) && !way.holds() && amber());
@@ -528,12 +549,19 @@ function exercise(h, door, light, inside) {
   }
   assert(!draw(0, true, true) && way.holds());
   for (const part of [.1, .25, .5]) assert(!draw(part, true) && way.holds());
-  if (push || scaffold) {
+  if (push || entry) {
     // The hand stays put as the released bar springs back.
     const dt = 5 / 60, d = edge.need * (.5 - dt / XR.way.back);
     assert(!draw(.5, false, false, .03, 0, 0, dt));
     assert(!way.holds() && Math.abs(way.state().cur.d - d) < 1e-8);
-    assert(bar.position.distanceTo(new Vector3(...edge.rest).addScaledVector(new Vector3(...edge.way), d)) < 1e-8);
+    // An outside pull swings back around the hinge; slides and
+    // inside pushes return in a straight line.
+    const home = new Vector3(...edge.rest).addScaledVector(new Vector3(...edge.way), d);
+    if (edge.pivot) {
+      const [x, z] = edge.left2;
+      home.addScaledVector(new Vector3(x, 0, z), Math.sqrt(edge.wide ** 2 - d ** 2) - edge.wide);
+    }
+    assert(bar.position.distanceTo(home) < 1e-8);
   }
   draw(.5, false);
   assert(!way.holds() && !door.state().opening);
@@ -579,9 +607,9 @@ for (const [code, key, build] of [['H2', 'deliveryVan', buildDeliveryVan], ['H9'
 assert.equal(entries.size, body.hides.length * 2);
 assert.equal(exits.size, body.hides.length * 2);
 const pushes = body.hides.filter(h => way.kindOf(h) === 'shut').length;
-assert.equal(palms.size, 8 + 2 * pushes + 2);
-assert.equal(retreats, 2 * pushes + 2);
+assert.equal(palms.size, 8 + 2 * pushes + 4);
+assert.equal(retreats, 2 * pushes + 4);
 console.log(retreats, 'open hand retreats: nearest sampled vertex', (closestRetreat * 1000).toFixed(2), 'mm clear of ribs.');
-console.log(palms.size, 'open poses on rails, scaffold slide and', pushes, 'inside pushes: nearest sampled glove vertex', (closestPalm * 1000).toFixed(2), 'mm clear of ribs.');
+console.log(palms.size, 'open poses on rails, scaffold slide, sarcophagus pull and', pushes, 'inside pushes: nearest sampled glove vertex', (closestPalm * 1000).toFixed(2), 'mm clear of ribs.');
 console.log(entries.size, 'entry and', exits.size, 'exit grips: green through release with open fingers, amber after a short stroke, reflected light confined to the free glove.');
 console.log('All hinged, sliding and squeeze-only hiding places: both gloves, palm and five fingers within 1 mm of ribs; release, spring, withdrawal and single use passed.');

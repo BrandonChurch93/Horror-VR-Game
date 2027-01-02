@@ -419,7 +419,7 @@ export function makeHands({ rig, game, holdsRepair = () => false, heldPart = () 
   // the front like the long push bars inside hiding places.
   const openHatch = new THREE.Matrix4().makeRotationY(-20 * RAD)
     .setPosition(.020, 0, .085).multiply(wrap);
-  function barFit({ point, yaw, horizontal, reach, open = horizontal ? openRail : openPush }) {
+  function barFit({ point, yaw, horizontal, reach, swing, open = horizontal ? openRail : openPush }) {
     const g = gloves.left;
     _cm.makeRotationY(yaw).scale(_cs.set(left.scale.x, 1, 1)).setPosition(...point);
     _cn.copy(left.matrixWorld).invert().multiply(_cm);
@@ -435,7 +435,10 @@ export function makeHands({ rig, game, holdsRepair = () => false, heldPart = () 
         const R = S.pushReach, away = THREE.MathUtils.smoothstep(back, R.releaseFrom, R.releaseTo);
         reach *= 1 - away;
         // Clear the ribs as the fingers turn, with no offset at either end.
-        arc = 4 * R.arc * reach * away;
+        const bend = 4 * reach * away;
+        // A released lid moves sideways as well as back. Give the
+        // uncurling fingers room mid-swing, not at contact or at rest.
+        arc = R.arc * bend + (swing ? R.swingClearance * bend * bend : 0);
       }
       _cn.multiply(open).decompose(_cp, _cq, _cs);
       g.group.position.copy(_cp).multiplyScalar(reach);

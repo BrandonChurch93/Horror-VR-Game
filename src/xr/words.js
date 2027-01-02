@@ -341,9 +341,8 @@ export function makeWords({ scene, hides = [] }) {
   // On the diagonal from the pots the entrance sign is in view before
   // the grip is offered. Leave room for both the sign and the brass pull.
   const LID_ROUTE = { ...COVER };
-  function facingLid(head, yaw) {
+  function facingLid(head, yaw, near = small.layout === LID_ROUTE) {
     const dx = head[0] - lid.x, dz = head[2] - lid.z, d = Math.hypot(dx, dz);
-    const near = small.layout === LID_ROUTE;
     return d < (near ? 3.2 : 3) &&
       dx * Math.sin(yaw) + dz * Math.cos(yaw) > d * (near ? .5 : Math.SQRT1_2);
   }
@@ -721,13 +720,13 @@ export function makeWords({ scene, hides = [] }) {
     if (!fit && slot === c.approach && c.fallback) return fixedShelf(view, yaw, c, c.fallback);
     return fit;
   }
-  function fixedShelf(view, yaw, c, slot) {
+  function fixedShelf(view, yaw, c, slot, up = slot.up) {
     const n = W.prompt, h = view.head;
     if (shelf && shelf.slot === slot && Math.hypot(h[0] - shelf.at[0], h[1] - shelf.at[1], h[2] - shelf.at[2]) <= (c.walkAway ?? n.walkAway) &&
         Math.abs(turnOf(yaw - shelf.yaw)) <= THREE.MathUtils.degToRad(c.turnAway ?? n.turnAway) && view.whole(shelf.corners, 1)) return shelf;
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
     const p = new THREE.Vector3(h[0] - slot.far * sin - slot.left * cos,
-      Math.max(c.floor, h[1] + slot.up), h[2] - slot.far * cos + slot.left * sin);
+      Math.max(c.floor, h[1] + up), h[2] - slot.far * cos + slot.left * sin);
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(slot.tilt), yaw, 0, 'YXZ'));
     const corners = [];
     for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5])
@@ -737,15 +736,23 @@ export function makeWords({ scene, hides = [] }) {
     return view.whole(corners, c.inside) ? { p, q, yaw, slot, at: h, corners } : null;
   }
 
-  // R727: choose the low or ordinary line on the first offer.
-  // Keep that choice while turning, including through the grip.
-  // If either eye loses a corner, retire this placement for this offer.
-  let aisleLow = null;
-  function aisleShelf(board, { view, spot }, pitch) {
+  // If the first offer comes on a retreat, stay low through the turn.
+  // Never lift a line across the hunter to follow a glance at the lid.
+  let aisleSide = null;
+  function aisleShelf(board, { view, spot }, pitch, yaw) {
     const n = W.prompt, c = W.aisle, s = Math.sin(board.yaw), t = Math.cos(board.yaw);
     const x = spot.x - spot.ex, z = spot.z - spot.ez;
-    aisleLow ??= n.far * (x * s + z * t) > n.width / 2 * Math.abs(x * t - z * s);
-    if (!aisleLow) return null;
+    aisleSide ??= n.far * (x * s + z * t) > n.width / 2 * Math.abs(x * t - z * s) ? 'retreat' : 'lid';
+    if (aisleSide === 'ordinary') return null;
+    if (aisleSide === 'lid') {
+      if (!lid || !facingLid(view.head, yaw, shelf?.slot === c.lid)) return null;
+      // Sight the lining at the player's height, but keep the words at
+      // normal reading distance. Neither a nod nor a moving lid should
+      // drag the text. Use the ordinary anchor if either eye crops it.
+      const [hx, eye, hz] = view.head;
+      const range = Math.max(.35, Math.hypot(hx - spot.x, hz - (spot.z - c.lid.face)));
+      return fixedShelf(view, yaw, c, c.lid, (c.lid.height - eye) * c.lid.far / range);
+    }
     const p = board.mesh.position.clone(), q = board.mesh.quaternion, corners = [];
     // Only when keep() sets a new world anchor, compensate the vertical
     // drop for looking down. Limit the extra travel to half a board even
@@ -755,7 +762,7 @@ export function makeWords({ scene, hides = [] }) {
     p.y = Math.max(c.floor, p.y - drop);
     for (const u of [-0.5, 0.5]) for (const v of [-0.5, 0.5])
       corners.push(new THREE.Vector3(n.width * u, n.height * v, 0).applyQuaternion(q).add(p).toArray());
-    if (!view.whole(corners, c.inside)) { aisleLow = false; return null; }
+    if (!view.whole(corners, c.inside)) { aisleSide = 'ordinary'; return null; }
     return { p, q, yaw: board.yaw, base: board.at, drop, corners };
   }
 
@@ -839,14 +846,15 @@ export function makeWords({ scene, hides = [] }) {
       }
     }
     if (!hadPrompt) shelf = null;
-    if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleLow = null;
+    if (!hadPrompt || shell || !small.mesh.visible || !aisle || dockIs || about !== 'H17') aisleSide = null;
     if (!shell && small.mesh.visible && deskView) shelf = panelShelf(deskView, pitch, yaw, W.deskLine);
     else if (!shell && small.mesh.visible && repairView) shelf = panelShelf(repairView, pitch, yaw, repairLines[about] ?? W.panelLine);
     // Only when facing the sill. COVER (a look down the lane) and
     // RAISED (a hunter warning) must leave an approaching face clear.
     else if (!shell && small.mesh.visible && vanView && !dockIs && small.layout === W.prompt)
       shelf = panelShelf(vanView, pitch, yaw, W.vanLine);
-    else if (!shell && small.mesh.visible && aisle && !dockIs && about === 'H17') shelf = aisleShelf(small, aisle, pitch);
+    else if (!shell && small.mesh.visible && aisle && !dockIs && about === 'H17' && small.layout === W.prompt)
+      shelf = aisleShelf(small, aisle, pitch, yaw);
     else shelf = null;
     if (!shell && small.mesh.visible && (dockIs || shelf)) {
       const was = (small.was ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() });

@@ -304,6 +304,7 @@ export function buildSarcophagus(group, mesh, h) {
   }
   set(0);
   return { code: h.code, i: h.i, show, follow, crown: 2, fittedPush: true,
+    get fittedEntry() { return !seal.visible; },
     block(locked) { seal.visible = locked; if (locked) set(0); },
     state: () => ({ opening, outside: outer, inside: -outer, sealed: seal.visible }) };
 }
