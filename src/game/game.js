@@ -120,7 +120,8 @@ export async function makeGame(o) {
   function beginAttempt(retry) {
     if (phase !== 'title' || (retry && (brain || !nightNo))) return;
     if (!retry) { nightNo++; knownJobs = []; }
-    session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain, retryJobs: knownJobs });
+    session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain,
+      nightNo, retry, retryJobs: knownJobs });
     route = directions(body.state, session.night, filler.snapDegrees?.());
     remind = reminder(body.state, session.night, route);
     signs.show(route, body.state.x);

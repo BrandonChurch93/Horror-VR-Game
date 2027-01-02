@@ -35,7 +35,7 @@ function minuteText(minutes) {
 export const topSpeeds = (cfg) => [Math.max(cfg.statue.chase, cfg.statue.patrol), Math.max(cfg.lamp.chase, cfg.lamp.patrol),
   Math.max(cfg.listener.charge, cfg.listener.investigate, cfg.listener.patrol, cfg.listener.searchSpeed)];
 
-export function openSession({ sim, nav, map, rules, seed, body, source, brain = null, retryJobs }) {
+export function openSession({ sim, nav, map, rules, seed, body, source, brain = null, nightNo = 1, retry = false, retryJobs }) {
   const cfg = structuredClone(rules); delete cfg._from;
   const night = sim.openNight(cfg, brain ? SKILLS[brain] : null, seed, { tell: true, wish: !!brain, retryJobs });
   const roomIds = nav.rooms.map((r) => r.id);
@@ -240,6 +240,8 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   const work = (j, alpha) => { const was = workWas[j.idx] ?? j.prog; return alpha === undefined ? j.prog : was + (j.prog - was) * between(alpha); };
 
   const session = {
+    // A retry before the first alarm still counts, even with no known jobs.
+    nightNo, retry,
     night, body, source, seed, brain, cfg, step, state, creature, work, ruledCreature: (i, alpha) => creature(i, alpha, ruled), R: sim.R, roomIds,
     roomName: (o) => map.rooms.find((r) => r.id === o.room)?.name ?? o.room,
     get sounds() { return sounds; }, get told() { return told; }, get inputs() { return inputs; }, get story() { return story; },

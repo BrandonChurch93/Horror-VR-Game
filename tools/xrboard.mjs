@@ -535,16 +535,22 @@ say(differ(base, late) > 0, 'WRONG on purpose (put back after words.frame) is ca
   };
   // A first-time player can change turn mode before the two-line
   // clock-in instruction expires. Neither button may leave either eye.
-  const office = (deg, buttons) => view([23, 1.62, 37.4], THREE.MathUtils.degToRad(deg), 0,
-    'Security office|' + buttons, false);
   for (const [sign, buttons] of [[-1, 'A for cameras, X to pause'], [1, 'X for cameras, A to pause']]) {
-    w.hide();
-    const start = office(92, buttons), anchor = m.position.clone();
-    office(92 + sign * 4, buttons);
-    const steady = m.position.equals(anchor);
-    const first = office(92 + sign * 30, buttons), second = office(92 + sign * 60, buttons);
-    say(steady && [start, first, second].every(p => p.inside && p.y === start.y),
-      buttons + ': steady on a glance and whole in both eyes after each snap', JSON.stringify({steady, first, second}));
+    for (const label of ['Night 1', 'Night 1 (retry)', 'Night 2']) {
+      const heading = label + ' · Security office';
+      const office = deg => view([23, 1.62, 37.4], THREE.MathUtils.degToRad(deg), 0,
+        heading + '|' + buttons, false);
+      w.hide();
+      const row = printed.length;
+      const start = office(92), anchor = m.position.clone();
+      office(92 + sign * 4);
+      const steady = m.position.equals(anchor);
+      const first = office(92 + sign * 30), second = office(92 + sign * 60);
+      const rows = printed.slice(row);
+      say(steady && rows.length === 2 && rows[0] === heading && rows[1] === buttons &&
+        [start, first, second].every(p => p.inside && p.y === start.y),
+        label + ', ' + buttons + ': two steady rows inside both eyes after each snap', JSON.stringify({rows, steady, first, second}));
+    }
   }
   // After leaving the middle stall the guard looks from the Lobby sign
   // up to the ceiling trim, then back to the light switch at 5:59.

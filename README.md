@@ -202,7 +202,9 @@ Otherwise the report shows which of your lights were on at contact, not necessar
 
 If the doors stay chained at 6 AM, the report pairs each missed repair with its room. Look for the same names on the tablet and follow the amber signs when each alarm sounds. Completed repairs don't appear in that list. A catch on a shorter attempt won't reveal later alarms.
 
-Retry puts you back in Security at midnight on the same night. The same hiding places are available, and alarms you reached ring again in the same rooms at the same times. You start with no repairs done. Patrols react to what you do this time. Choosing a new night advances the night number and draws another shift.
+Check the first line when you return to Security at midnight. **Retry night** shows “Night 1 (retry) · Security office” if you just played Night 1. **New night** shows “Night 2 · Security office” instead.
+
+On a retry, the same hiding places are available, and alarms you reached ring again in the same rooms at the same times. You start with no repairs done. Patrols react to what you do this time.
 
 ## The default night
 

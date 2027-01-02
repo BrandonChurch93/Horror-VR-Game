@@ -4,6 +4,7 @@ For VR hiding checks, green means the game accepted the move. You can let go as 
 
 ## Clock in
 - Open the private game in a fresh browser. Read the objective while the museum loads. The briefing should stay put as the status changes from rooms and lighting to opening Security. The start buttons take the place of the loading message. The clock and hunters must wait for you.
+- At midnight look for “Night 1 · Security office” with Tab for cameras and alarms and P to pause. In VR, look for the same heading above “X for cameras, A to pause” (A for cameras, X to pause with the flashlight on the left). Both rows should sit below the view into the court. Walk through the door before the hint clears and check that the room name changes.
 - On desktop, open Controls, press Escape, open Settings and change mouse speed. Close Settings and choose Play on desktop. Check for midnight in Security with the flashlight on. Walk straight through the Sculpture court door, switch the beam off and back on with F, then open and close the Lobby feed with Tab.
 - In Quest Browser, open a separate game tab if prompted and choose Enter VR. Release the triggers and wait for the green start message. Pull once, release and use the left stick to walk into the court. With the default hands, toggle the light twice with the right trigger and check Camera 1 with X. The start pull should not turn off the light.
 - For an automated cloud GPU run, use `?warm=1&pace=1` to exercise graphics preparation and frame pacing. WebDriver normally skips both. Time from navigation until the loading screen disappears, not until the title first exists behind it. Keep the browser's frame interval, the immersive refresh target and measured device performance separate.
@@ -512,6 +513,7 @@ For VR hiding checks, green means the game accepted the move. You can let go as 
 
 ## Get caught and retry
 - Start: let the Statue approach in the Sculpture court, the Lamplighter in the Loading dock or the Listener in Storage.
+- After a Night 1 catch, retry and check for “Night 1 (retry) · Security office” at midnight. At the next report choose New night instead. Check for “Night 2 · Security office” with no retry label and no repairs carried over.
 - Steps: face the creature as it closes in. Keep the tablet button down through the catch. On the report, expect an amber release instruction for retry and, with both triggers up, a separate green new-night prompt. Release the tablet button. Once retry turns green, press it again (X, or A with the flashlight on the left). On desktop choose Retry night or press R.
 - Expect: a bronze face and reaching hands, a hanging bulb and open jaws, or broad ears and split jaws. Only the matching escape tip appears. Neither a win nor a fresh night keeps the previous tip.
 - For the Statue, switch the flashlight off before contact. Look for “Your flashlight was off” and a reminder to aim at its chest. The in-play control is F on desktop or the trigger on the flashlight hand. Swap hands on the report. The trigger label should change, not the observation or the night number.

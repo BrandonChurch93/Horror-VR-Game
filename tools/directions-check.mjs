@@ -113,12 +113,17 @@ const route = () => directions(body, night);
 assert.deepEqual(route(), { room: 'office', here: 'Security office' });
 const drag = WORDS['keys, drag'].look;
 {
-  const intro = (t, hint, key = 'Tab', change = {}) =>
-    dispatch({ ...session, night: { jobs: [], t } }, { ...body, ...change }, route(), key, false, hint)?.text;
-  assert.match(intro(3.75, drag), /Tab for cameras and alarms.*P to pause/);
+  const intro = (t, hint, key = 'Tab', change = {}, nightNo = 1, retry = false) =>
+    dispatch({ ...session, nightNo, retry, night: { jobs: [], t } }, { ...body, ...change }, route(), key, false, hint)?.text;
+  for (const [n, retry, label] of [[1, false, 'Night 1'], [1, true, 'Night 1 (retry)'], [2, false, 'Night 2']]) {
+    const heading = label + ' · Security office';
+    assert.deepEqual(intro(3.75, drag, 'Tab', {}, n, retry).split(DISPATCH_BREAK),
+      [heading, 'Tab for cameras and alarms', 'P to pause']);
+    for (const [key, pause] of [['X', 'A'], ['A', 'X']])
+      assert.deepEqual(intro(3.75, null, key, {}, n, retry).split(DISPATCH_BREAK),
+        [heading, key + ' for cameras, ' + pause + ' to pause']);
+  }
   assert.match(intro(5, null), /P to pause/);
-  for (const [key, pause] of [['X', 'A'], ['A', 'X']])
-    assert.equal(intro(3.75, null, key), 'Security office   ·   ' + key + ' for cameras, ' + pause + ' to pause');
   assert.equal(intro(4, drag), drag);
   assert.equal(intro(5, ''), undefined);
   assert.equal(intro(8, drag), undefined);

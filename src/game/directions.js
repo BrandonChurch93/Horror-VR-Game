@@ -1394,10 +1394,12 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
     // Share the opening, not the timed action channel. The first real drag
     // clears the lesson immediately and can never mask a door or a warning.
     if (key === 'Tab' && night.t >= 4 && dragHint !== null) return dragHint ? { text: dragHint } : null;
-    // Two lines in the headset: keep both buttons in the same line.
+    // Only DISPATCH_BREAK starts a second row in VR. Keep the night
+    // and the current room together, leaving both buttons on that row.
+    const heading = 'Night ' + session.nightNo + (session.retry ? ' (retry)' : '') + ' · ' + directions.here;
     const actions = key === 'Tab' ? 'Tab for cameras and alarms' + DISPATCH_BREAK + 'P to pause'
       : key + ' for cameras, ' + (key === 'X' ? 'A' : 'X') + ' to pause';
-    return { text: directions.here + DISPATCH_BREAK + actions };
+    return { text: heading + DISPATCH_BREAK + actions, clockIn: true };
   }
   if (!hidden && lastFix && lastFix.fixedAt >= latest.brokeAt && night.t - lastFix.fixedAt < 4) {
     const count = fixed.length + ' of ' + cfg.jobs.count + ' fixed';
