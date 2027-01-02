@@ -88,6 +88,7 @@ export function makeDirections(nav, sim, body, grips) {
   const turnRack = body.furniture.find(f => f.id === 'rack_s3');
   const backRack = body.furniture.find(f => f.id === 'rack_s2');
   const storageEntry = nav.doors.find(d => d.code === 'D7');
+  const galleryArch = nav.doors.find(d => d.code === 'D17');
   // The Lobby plate is on the east face of the Security wall. Walk to
   // arm's length in front of it, not into the wall or the office door.
   const plate = body.switches.find(s => s.room === 'lobby');
@@ -191,6 +192,16 @@ export function makeDirections(nav, sim, body, grips) {
       const there = room(next);
       if (there !== here) {
         const door = nav.doors.find((d) => (d.a === here.id && d.b === there.id) || (d.b === here.id && d.a === there.id));
+        // From the sarcophagus the nearer arch is on the right. For the PA,
+        // accept a small detour rather than reversing the first turn as the
+        // guard steps out. Walking left still picks Great Hall straight away.
+        if (here.id === 'antiq' && job.code === 'J9' && there.id === 'hall' && door && galleryArch) {
+          const gallery = sim.dist(from, galleryArch.node), hall = sim.dist(from, door.node);
+          if (gallery < hall && gallery + sim.dist(galleryArch.node, job.node) <= hall + sim.dist(door.node, job.node) + 4) {
+            const across = room(galleryArch.na).id === 'paintings' ? galleryArch.na : galleryArch.nb;
+            return { door: galleryArch, there: room(across) };
+          }
+        }
         return door ? { door, there } : null;
       }
       n = next;
@@ -619,14 +630,19 @@ function routedFault(status, route) {
 }
 
 // Keep the original compact label for sills that only fit one line.
-export function coverDeparture(status, route) {
+export function coverDeparture(status, route, faded = false) {
   const fault = routedFault(status, route);
   if (!fault) return null;
   // A missed grip or an unfinished push needs its own feedback. On
   // green keep the turn in place while the exit changes to “Getting out”.
   if (status.exit !== GETTING_OUT && !status.exit.startsWith('Exit: ')) return null;
+  const turn = route.turn + ': ' + route.next;
+  // Report the change in the warning, not an all-clear. Keep the turn
+  // and the control on the same lines as the repair that follows it.
+  if (faded && status.exit !== GETTING_OUT)
+    return { ...status, heading: 'Warning faded', compact: 'Warning faded', turn };
   const heading = status.compact === fault + ' in ' + route.next ? fault : status.compact;
-  return { ...status, heading, turn: route.turn + ': ' + route.next };
+  return { ...status, heading, turn };
 }
 
 function pausedDanger({ heading, action }) {

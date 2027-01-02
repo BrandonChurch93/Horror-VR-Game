@@ -2,6 +2,7 @@ import { makeWorld, createSim, SKILLS } from '../sim/night.js';
 import { makePaths } from '../sim/paths.js';
 import { BODY_PER_RULE, RULES_DT, SHIFT_HOURS as HOURS, shiftMinute } from '../core/time.js';
 import { coverGoal, coverWait, waitingInCover } from './directions.js';
+import { N as AUDIO } from '../audio/numbers.js';
 
 // The night in the browser: the rules' world, one night of it, and what the drawing and the sound need from each step.
 
@@ -35,6 +36,27 @@ function minuteText(minutes) {
 export const topSpeeds = (cfg) => [Math.max(cfg.statue.chase, cfg.statue.patrol), Math.max(cfg.lamp.chase, cfg.lamp.patrol),
   Math.max(cfg.listener.charge, cfg.listener.investigate, cfg.listener.patrol, cfg.listener.searchSpeed)];
 
+// The warning track takes time to fade after the last nearby sound.
+// Bridge a beat of silence at the edge of the mix. Use game time so a
+// pause can't clear the warning, and forget it on leaving this hide.
+export function makeCoverSignal() {
+  let lastWait = '', quietAt = null;
+  return (sounds, hidden, found, t) => {
+    const active = hidden ? coverWait(sounds, found) : '';
+    if (!hidden || active) {
+      lastWait = active;
+      quietAt = null;
+    } else if (waitingInCover(lastWait)) {
+      quietAt ??= t;
+      const elapsed = t - quietAt - AUDIO.music.release;
+      if (elapsed < 0) return { wait: lastWait, faded: false };
+      if (elapsed < 2.5) return { wait: '', faded: true };
+      lastWait = '';
+    }
+    return { wait: active, faded: false };
+  };
+}
+
 export function openSession({ sim, nav, map, rules, seed, body, source, brain = null, nightNo = 1, retry = false, retryJobs }) {
   const cfg = structuredClone(rules); delete cfg._from;
   const night = sim.openNight(cfg, brain ? SKILLS[brain] : null, seed, { tell: true, wish: !!brain, retryJobs });
@@ -63,6 +85,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   let workWas = [];             // the count of the work on each fault (night.jobs: prog) before the last step of the rules
   let sub = 0, sounds = [], told = [], stingSeen = [-1, -1, -1], hourSeen = 0, crouched = false;
   let foundInCover = false;
+  const coverSignal = makeCoverSignal();
   let warnedExit = false, statueExitHunt = null;
   body.start(); source.start?.(seed);
 
@@ -164,7 +187,9 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
         statueExitHunt = statue.ep;
       warnedExit = false;
     }
-    nightView.coverWait = hidden ? coverWait(sounds, foundInCover) : '';
+    const signal = coverSignal(sounds, hidden, foundInCover, night.t);
+    nightView.coverWait = signal.wait;
+    nightView.coverFaded = signal.faded;
     for (const fn of listeners) fn(sounds, told, session);
     // The scripted player thinks now what it wants for the next step of the rules, so that its body does it in the quarter second
     // before that step, as the simulator's player acts in the step it thinks in. A real player's night has no such head.
@@ -181,6 +206,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   // what the body may read of the rules (it never writes)
   const nightView = {
     coverWait: '',
+    coverFaded: false,
     get coverGoal() { return coverGoal(session); },
     get P() { return night.P; }, get jobs() { return night.jobs; }, get hideOpen() { return night.hideOpen; }, get nmDone() { return night.nmDone; },
     get roomLit() { return night.roomLit; }, get coolUntil() { return night.coolUntil; }, get F() { return night.F; }, get t() { return night.t; }, R: sim.R,
@@ -253,6 +279,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     },
     get sounds() { return sounds; }, get told() { return told; }, get inputs() { return inputs; }, get story() { return story; },
     get coverWait() { return nightView.coverWait; },
+    get coverFaded() { return nightView.coverFaded; },
     get statueSawExit() { return !!statueExitHunt; },
     get over() { return night.done; }, get clock() { return clockNow(); }, get minute() { return minuteNow(); },
     // fn(sounds, told, session) is called after every step of the rules: the sound maker's way in

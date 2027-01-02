@@ -374,7 +374,7 @@ export async function makeGame(o) {
     const exitOnly = notice && inside?.exit;
     const promptShown = overMarker || overPickup ? '' : exitOnly || prompt;
     const departure = inside && promptShown && !notice && !saidNow && !session.coverWait &&
-      !b.tablet && !tablet.group.visible ? coverDeparture(inside, route) : null;
+      !b.tablet && !tablet.group.visible ? coverDeparture(inside, route, session.coverFaded) : null;
     // Keep the clock and alarm glass clear. A hand action, hunter warning,
     // repair confirmation or a view through a locker has its own placement.
     const byDesk = !!notice && !teaching && !notice.repair && b.phase === 'free' &&

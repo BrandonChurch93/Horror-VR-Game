@@ -6,7 +6,7 @@ import { outageGuide } from '../src/game/tablet.js';
 import { pauseInfo } from '../src/game/pause.js';
 import { makeBody } from '../src/game/body.js';
 import { blankIntent, WORDS } from '../src/game/input.js';
-import { clockText } from '../src/game/session.js';
+import { clockText, makeCoverSignal } from '../src/game/session.js';
 import { BODY_DT } from '../src/core/time.js';
 import { brushDistance } from '../src/core/display-contact.js';
 import { makeWorld, createSim } from '../src/sim/night.js';
@@ -272,6 +272,39 @@ const covered = { ...body, phase: 'hidden', prompt: 'Left grip: push to get out'
   assert.equal(coverWait([music(), pulse, { what: 'creature', who: 'listener', mode: 'search', far: 1 }]), '');
   assert.equal(coverWait([{ ...pulse, hunted: true }]), wait);
   assert.equal(coverWait([{ what: 'sting', who: 'listener' }, pulse]), wait);
+  // No instant reversal at the edge of the music. The renewed warning,
+  // a discovery and the end of this stay each cancel a pending fade.
+  const signal = makeCoverSignal();
+  const hear = (t, tracks = [], hidden = true, found = false) =>
+    signal([music(...tracks), pulse], hidden, found, t);
+  const idle = { wait: '', faded: false }, watching = { wait, faded: false };
+  assert.deepEqual(hear(0), idle);
+  assert.deepEqual(hear(.25, ['statue']), watching);
+  assert.deepEqual(hear(.5), watching);
+  assert.deepEqual(hear(1), watching);
+  assert.deepEqual(hear(1.25, ['lamp']), watching);
+  assert.deepEqual(hear(1.5), watching);
+  const faded = hear(2.25);
+  assert.deepEqual(faded, { wait: '', faded: true });
+  const pa = { code: 'J9', turn: 'Right', next: 'Paintings' };
+  const cue = line => coverDeparture(coverStatus('Repair: PA in Sculpture court' + DISPATCH_BREAK + line), pa, faded.faded);
+  const push = 'Exit: left grip + push';
+  assert.deepEqual(cue(push), { heading: 'Warning faded', compact: 'Warning faded',
+    turn: 'Right: Paintings', exit: push, danger: false });
+  assert.equal(cue('Getting out').heading, 'PA in Sculpture court');
+  assert.equal(cue('Left grip held: push 7 cm'), null);
+  assert.equal(cue('Release left grip'), null);
+  assert.deepEqual(hear(4.75), idle);
+  assert.deepEqual(hear(5, ['listener']), watching);
+  assert.deepEqual(hear(5.25), watching);
+  assert.deepEqual(hear(6), faded);
+  assert.deepEqual(hear(6.25, ['statue']), watching);
+  assert.deepEqual(hear(6.5, [], true, true), { wait: 'Spotted · Get out', faded: false });
+  assert.deepEqual(hear(6.75, [], false), idle);
+  assert.deepEqual(hear(7), idle);
+  assert.deepEqual(hear(7.25, ['lamp']), watching);
+  assert.deepEqual(hear(7.5, [], false), idle);
+  assert.deepEqual(hear(8.5), idle);
   for (const track of [music('listener'), music('lamp'), music('statue'), music('listener', 'lamp')]) {
     const cue = coverWait([track, pulse]);
     assert.equal(cue, wait);
@@ -2186,6 +2219,27 @@ function follow(job, x, z, source, stride = 0.08, checkStep) {
   assert.equal(directions(b, night).next, controls[job.i], label);
 }
 follow(jobs[5], 40.2, 1, 'Workshop climate panel');
+
+// The alarm, first free stride and east turn must name the same arch.
+// Keep the alternate route when the player actually walks west.
+{
+  const lid = floor.hides.find(h => h.code === 'H17');
+  const guard = { ...body, yaw: 0, x: lid.ex, z: lid.ez };
+  const pa = jobs.find(j => j.code === 'J9');
+  night.jobs = [{ code: pa.code, fixedAt: -1 }];
+  for (const pose of [{ ...guard, phase: 'hidden', hidden: lid.i, x: lid.x, z: lid.z },
+    guard, { ...guard, z: lid.ez - .5 }, { ...guard, x: lid.ex + 1.5, z: lid.ez - .5 }]) {
+    const r = directions(pose, night);
+    assert.deepEqual([r.door, r.next, r.turn], ['D17', 'Paintings', 'Right']);
+    const door = nav.doors.find(d => d.code === r.door);
+    const from = sim.nodeAt(pose.hidden == null ? pose.x : lid.ex, pose.hidden == null ? pose.z : lid.ez);
+    assert.equal(r.remaining, sim.dist(door.node, from) + sim.dist(pa.node, door.node));
+  }
+  assert.equal(directions({ ...guard, x: lid.ex - 1 }, night).door, 'D14');
+  follow(pa, lid.ex, lid.ez, 'sarcophagus', rules.player.run * 4 * BODY_DT, clearOfNoise);
+  night.jobs = [{ code: 'J4', fixedAt: -1 }];
+  assert.equal(directions(guard, night).door, 'D14', 'burst pipe still goes via Great Hall');
+}
 
 // Night 1 can call the player out of the Sculpture court from either
 // side of the casts. Test the actual rounded bearings back to each job.
