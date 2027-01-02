@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { floorLit } from '../core/play.js';
+import { mulberry32 } from '../core/random.js';
 import { hardware } from './repair-hardware.js';
 
 const bronze = '#92673b', gilt = '#e4b76a', lip = '#ffe0a1', blue = '#244969', blueBlack = '#19252e';
@@ -30,9 +31,49 @@ function removeShell(g, h) {
   return true;
 }
 
-function finish(p, name, metalness = .26) {
+// Broken leaf and rubbed streaks on the outside of the case. Share one
+// small mipmapped field across the brow, moving mask and fittings.
+function patina() {
+  const random = mulberry32(0x1717), data = new Uint8Array(128*128);
+  for (let i = 0; i < data.length; i++) data[i] = random()*256;
+  const grain = new THREE.DataTexture(data, 128, 128, THREE.RedFormat);
+  grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+  grain.magFilter = THREE.LinearFilter;
+  grain.minFilter = THREE.LinearMipmapLinearFilter;
+  grain.generateMipmaps = grain.needsUpdate = true;
+  return grain;
+}
+
+// Local -Z faces the pottery aisle. Rake the relief from high on one
+// side, not from the eye. Recesses, the back of the leaf and the lining
+// keep their old light. Neither a room light nor an extra pass per eye.
+function gilding(material, { grain, front, gain = 1, lift = 0 }) {
+  material.customProgramCacheKey = () => 'antiq-gilding';
+  material.onBeforeCompile = shader => {
+    shader.uniforms.uPatina = { value: grain };
+    shader.uniforms.uRelief = { value: new THREE.Vector3(front, gain, lift) };
+    shader.vertexShader = 'varying vec4 vRelief; uniform vec3 uRelief;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float rake = max(0., dot(normal, vec3(.54, .62, -.57)));
+        float sheen = (.019 + .093 * rake + .047 * pow(rake, 8.)) * uRelief.y;
+        vRelief = vec4(position.x + .24 * position.z, position.y + uRelief.z,
+          uRelief.x - position.z, sheen * (1. - smoothstep(.0, .6, normal.z)));`);
+    shader.fragmentShader = 'varying vec4 vRelief; uniform sampler2D uPatina;\n' + shader.fragmentShader
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float worn = texture2D(uPatina, vRelief.xy * .44).r;
+        float streak = texture2D(uPatina, vRelief.xy * vec2(2.2, .16)).r;
+        float flake = texture2D(uPatina, vRelief.xy * 3.7).r;
+        float leaf = .49 + .42 * worn + .25 * streak + .33 * flake;
+        float falloff = .24 + .76 * smoothstep(.21, 1.38, vRelief.y + .08 * worn);
+        float outside = smoothstep(.003, .028, vRelief.z) * vRelief.w;
+        totalEmissiveRadiance += diffuseColor.rgb * (outside * falloff * leaf);`);
+  };
+}
+
+function finish(p, name, metalness = .26, exterior = null) {
   const m = p.finish(name, { metalness, roughness: .52, emissive: '#100d09' });
   m.receiveShadow = true;
+  if (exterior) gilding(m.material, exterior);
   floorLit(m.material);
   return m;
 }
@@ -42,7 +83,7 @@ function line(p, color, points, radius) {
   p.add(new THREE.TubeGeometry(path, 13, radius, 6, false), color, 0,0,0);
 }
 
-function casework(root, name) {
+function casework(root, name, grain) {
   const p = hardware(root);
   // End both side rails where the canopy starts to taper. The old
   // square corner cut diagonally across the face of a passing hunter.
@@ -97,11 +138,12 @@ function casework(root, name) {
     line(p,blueBlack, [[s*.02,1.791,face-.095],[s*.102,1.819,face-.103],
       [s*.18,1.816,face-.089],[s*.237,1.853,face-.063]],.009);
   }
-  finish(p, name + ' · lined case', .09);
+  const shell = finish(p, name + ' · lined case', .09, { grain, front: face, gain: .73 });
+  shell.material.addEventListener('dispose', () => grain.dispose());
 }
 
 // The dark eye band is open geometry, not a see-through shader.
-function paintedLid(parent, name) {
+function paintedLid(parent, name, grain) {
   const p = hardware(parent);
   const oval = (color, x,y,z, w,h,d) => p.add(new THREE.SphereGeometry(1, 20, 12).scale(w,h,d), color,x,y,z);
   const stripe = (color, x,y,z, w,h,angle,depth = .012) =>
@@ -153,20 +195,35 @@ function paintedLid(parent, name) {
   }
   // Gold death mask, cheekbones and lower lids; the bridge stops
   // beneath the opening so the player can see straight down the aisle.
-  oval(gilt, 0,1.362,-.061, .205,.142,.077);
-  oval(bronze, 0,1.284,-.127, .076,.017,.021);
-  oval(lip, 0,1.279,-.13, .06,.008,.02);
-  oval(gilt, 0,1.42,-.13, .038,.088,.036);
+  const mask = new THREE.SphereGeometry(1, 40, 24);
+  const v = mask.attributes.position;
+  for (let i = 0; i < v.count; i++) {
+    const x = v.getX(i), y = v.getY(i), z = v.getZ(i);
+    const jaw = 1 - .36 * ease(-y);
+    const cheek = Math.exp(-14*((Math.abs(x)-.53)**2 + (y-.17)**2));
+    v.setXYZ(i, x*.205*jaw, y*.142, z*(.077 + .023*cheek));
+  }
+  mask.computeVertexNormals();
+  p.add(mask, gilt, 0,1.362,-.061);
+  // Recessed mouth seam, raised lip and a narrow bridge below the slit.
+  oval(bronze, 0,1.293,-.121, .069,.015,.018);
+  oval(lip, 0,1.286,-.124, .053,.008,.016);
+  line(p, dark, [[-.064,1.296,-.123],[-.03,1.293,-.138],[0,1.292,-.14],
+    [.03,1.293,-.138],[.064,1.296,-.123]], .003);
+  oval(gilt, 0,1.423,-.13, .023,.084,.031);
+  oval(gilt, 0,1.358,-.145, .032,.02,.022);
   p.box(blue, 0,1.225,-.111, .068,.082,.062);
   for (let j = 0; j < 5; j++) p.box(gilt, 0,1.19 + j*.017,-.142, .072,.007,.007);
   for (const s of sides) {
     oval(bronze, s*.196,1.428,-.042, .045,.068,.027);
+    oval(bronze, s*.023,1.347,-.151, .01,.004,.008);
     line(p,blueBlack, [[s*.018,1.493,-.093],[s*.102,1.449,-.124],[s*.177,1.465,-.108],[s*.262,1.51,-.064]],.012);
+    line(p,blue, [[s*.113,1.445,-.124],[s*.122,1.416,-.14],[s*.14,1.396,-.128]],.005);
   }
-  finish(p, name + ' · painted mask');
+  finish(p, name + ' · painted mask', .26, { grain, front: 0 });
 }
 
-function grip(parent, name, direction) {
+function grip(parent, name, direction, grain) {
   const p = hardware(parent), socket = hardware(parent);
   // Match the live ribbed bar, leaving room for a closed fist between
   // the pins. The shaft swaps out on approach, the mounts stay put.
@@ -176,7 +233,9 @@ function grip(parent, name, direction) {
     socket.barrel(bronze, 0,s*.104, -direction*.029, .014,.073);
     socket.barrel(gilt, 0,s*.104, -direction*.056, .021,.018);
   }
-  const bar = finish(p, name + ' grip'), mount = finish(socket, name + ' pins');
+  const outside = direction < 0 ? { grain, front: .1, lift: 1.05, gain: 2.5 } : null;
+  const bar = finish(p, name + ' grip', .26, outside);
+  const mount = finish(socket, name + ' pins', .26, outside);
   return (where, live) => {
     mount.position.copy(where);
     bar.position.copy(where);
@@ -192,16 +251,19 @@ export function buildSarcophagus(group, mesh, h) {
   group.add(root);
   root.add(hinge);
   hinge.add(leaf);
-  casework(root, h.name);
-  paintedLid(leaf, h.name);
-  const pull = grip(leaf, h.name + ' · pull', -1), push = grip(leaf, h.name + ' · push', 1);
+  const grain = patina();
+  casework(root, h.name, grain);
+  paintedLid(leaf, h.name, grain);
+  const pull = grip(leaf, h.name + ' · pull', -1, grain), push = grip(leaf, h.name + ' · push', 1);
   const lock = hardware(root);
   for (const s of sides) {
     lock.add(new THREE.BoxGeometry(1.31,.082,.036).rotateZ(s*.528), dark, 0,1.03,-.608);
-    lock.add(new THREE.BoxGeometry(1.29,.023,.014).rotateZ(s*.528), bronze, 0,1.03,-.631);
+    lock.add(new THREE.BoxGeometry(1.29,.023,.014).rotateZ(s*.528), '#cf8562', 0,1.03,-.631);
   }
-  lock.barrel(vermilion, 0,1.03,-.65,.091,.034);
-  const seal = finish(lock, h.name + ' · seal');
+  lock.barrel(bronze, 0,1.03,-.65,.096,.034);
+  lock.barrel('#b72c20', 0,1.03,-.669,.085,.018);
+  for (const s of sides) lock.add(new THREE.BoxGeometry(.131,.019,.01).rotateZ(s*.785), lip, 0,1.03,-.68);
+  const seal = finish(lock, h.name + ' · seal', .16, { grain, front: face, gain: 2.4 });
   seal.visible = false;
   const point = new THREE.Vector3(), pad = new THREE.Vector3();
   let outer = 1, opening = 0, previous = 'free', held = 0;
