@@ -6,6 +6,8 @@ import { Euler, Group, Quaternion, Ray, Scene, Vector3 } from 'three';
 import { RULES_DT } from '../src/core/time.js';
 import { makeBody } from '../src/game/body.js';
 import { buildCaseKey, buildCasePull, casePull } from '../src/game/case-hardware.js';
+import { ampLayout, ampPull } from '../src/game/amp-layout.js';
+import { buildAmpHatch } from '../src/game/amp.js';
 import { openSession } from '../src/game/session.js';
 import { ownThings } from '../src/game/own.js';
 import { XR } from '../src/xr/numbers.js';
@@ -29,7 +31,7 @@ const things = api.buildThings({ body, map, nav, rules, own, finished });
 const game = { body, session, things, tablet, live: rules, phase: 'night' };
 const fix = api.makeFix({ game, scene });
 const hands = api.makeHands({ game, rig, holdsRepair: fix.holds, heldPart: fix.heldPart,
-  buttonReach: fix.buttonReach, plugReach: fix.plugReach });
+  buttonReach: fix.buttonReach, ampReach: fix.ampReach });
 const b = body.state, jobs = session.night.jobs, turn = [0, 0, 0, 1];
 
 // Advance only the repair clock between stages. The room supplies the
@@ -553,8 +555,46 @@ for (const light of ['right', 'left']) {
     'wrist cloth, fresh grip, tracking gap, green and withdrawal passed.');
 }
 
-// Seed 9, facing the PA in the west wall. The controller can move ahead
-// of the animated plug. Measure the pinch against the slide, not the grip.
+// Seed 9, facing the PA in the west wall. The controller can lead either
+// animated part. Check the glove in the moving door's own frame.
+const panel = new Group(), hatch = buildAmpHatch(panel, null);
+const [leaf] = ampLayout.parts;
+function checkHatch(part, closed, label) {
+  hatch.rotation.y = -part.angle * Math.PI / 180;
+  panel.updateMatrixWorld(true);
+  scene.updateMatrixWorld(true);
+  const grip = hatch.localToWorld(new Vector3(leaf.grip, 0, 0));
+  assert(grip.distanceTo(new Vector3(...part.handle)) < 1e-8);
+  const toHatch = hatch.matrixWorld.clone().invert();
+  const closest = { index3: Infinity, middle3: Infinity, ring3: Infinity, little3: Infinity };
+  const sleeve = hands.shapes.left.getObjectByName('uniform sleeve');
+  for (const shape of [mesh, sleeve, hatch, ...hatch.children]) {
+    const local = toHatch.clone().multiply(shape.matrixWorld), vertices = [];
+    for (let i = 0; i < shape.geometry.attributes.position.count; i++) {
+      const v = shape.getVertexPosition(i, new Vector3()).applyMatrix4(local);
+      vertices.push(v);
+      if (shape !== mesh) continue;
+      const gap = Math.hypot(v.x - leaf.grip, v.z - ampPull.z) - ampPull.radius;
+      assert(v.z >= .008 && gap >= 0, label + ': glove inside backplate or shaft');
+      const bone = mesh.skeleton.bones[attributes.skinIndex.getX(i)].name;
+      if (bone in closest && Math.abs(v.y) < .060) closest[bone] = Math.min(closest[bone], gap);
+    }
+    // Lower edge of each of the eight lamps on the fixed 81% enamel sign.
+    for (const dx of [-.032, .032]) {
+      const eye = new Vector3(dx, 1.62, 0).applyMatrix4(rig.matrixWorld).applyMatrix4(toHatch);
+      for (let lamp = 0; lamp < 8; lamp++) {
+        const x = .034 + .81 * (lamp - 3.5) * .0515;
+        const target = new Vector3(x, .302 - .81 * .071, .283 - ampLayout.off)
+          .applyMatrix4(panel.matrixWorld).applyMatrix4(toHatch);
+        checkSightline(vertices, shape.geometry.index, eye, target, label + ': lamp ' + lamp + ' behind ' + shape.name);
+      }
+    }
+  }
+  if (closed) for (const [bone, gap] of Object.entries(closest)) assert(gap < .001, label + ': ' + bone + ' off shaft by ' + gap);
+  checkWrist(label);
+}
+
+// Measure the pinch against the slide, not the grip.
 function checkPlug(held, slide, label) {
   if (held) {
     assert.equal(held.body, 'amp_plug@J9');
@@ -594,27 +634,28 @@ function checkPlug(held, slide, label) {
 for (const light of ['right', 'left']) {
   XR.hands.light = light;
   const o = body.jobs.find(p => p.code === 'J9');
-  const job = jobs[0] = { idx: 0, code: o.code, secs: o.secs, prog: o.secs / 2, fixedAt: -1 };
+  const job = jobs[0] = { idx: 0, code: o.code, secs: o.secs, prog: 0, fixedAt: -1 };
   b.focus = { kind: 'job', job: 0, o };
   rig.position.set(56 / 60, 0, 36 + 56 / 60);
   rig.rotation.y = Math.PI / 2;
   rig.updateMatrixWorld(true);
   const head = { x: 0, y: 1.62, z: 0, q: new Quaternion().setFromEuler(new Euler(-13 * Math.PI / 180, 0, 0)) };
-  const start = stage(job, 1, job.prog).handle;
+  panel.position.set(o.wx + ampLayout.off, ampLayout.height, o.wz);
+  panel.rotation.y = rig.rotation.y;
+  const arc = stage(job, 0).way;
   let down = false, held;
-  function pull(mm, grab, counts, { gap = false, index = 0, rest = +grab, clear = false } = {}) {
-    const at = [start[0] + mm / 1000, start[1], start[2]];
+  function pose(at, grab, counts, { gap = false, index = 0, rest = +grab, clear = false, door = false } = {}) {
     const hand = { grip: rig.worldToLocal(new Vector3(...at)).toArray(), turn };
     const wish = { hands: { left: hand }, grab, fresh: { gap }, curl: { left: { index, rest } } };
     const before = structuredClone(wish);
     const use = fix.step(b, { left: { grip: at, tip: at, rot: rig.quaternion.toArray() } },
       { closed: grab && !down, grab, gap, full: false });
     down = grab;
-    assert.equal(use, counts, light + ' flashlight at ' + mm + ' mm');
+    assert.equal(use, counts, light + ' flashlight at ' + at);
     if (job.fixedAt < 0) held = fix.heldPart(b);
     if (use) job.prog += RULES_DT;
     if (job.prog === job.secs) { job.fixedAt = job.prog; b.focus = null; }
-    // Two pictures per 30 mm increment, including the last one at green.
+    // Draw between counts, including the last swing and the pull at green.
     for (let i = 0; i < 2; i++) {
       const repair = hands.repairGrip(wish, true);
       things.show(session, job.prog, 0, [], job.prog, undefined, repair);
@@ -624,10 +665,15 @@ for (const light of ['right', 'left']) {
       assert.deepEqual(hands.shapes.left.position.toArray(), hand.grip);
       assert.deepEqual(hands.shapes.left.quaternion.toArray(), turn);
       assert(new Vector3(...hands.state.hand).distanceTo(new Vector3(...at)) < 1e-8);
-      const slide = fix.state().pieces.J9.parts[1];
+      const [leaf, slide] = fix.state().pieces.J9.parts;
       if (gap || clear) {
         assert.equal(glove.group.position.length(), 0);
         assert.equal(glove.group.quaternion.w, 1);
+      } else if (door) {
+        assert(!slide.held);
+        if (held) assert.equal(held.body, 'amp_hatch@J9');
+        assert.deepEqual(hands.curls().left, grab ? XR.way.slide.curl.slice(0, 2) : [index, rest]);
+        checkHatch(leaf, grab, light + ' flashlight at ' + leaf.angle + ' degrees ' + (grab ? 'held' : 'open'));
       } else {
         if (grab) assert(held);
         else {
@@ -639,6 +685,31 @@ for (const light of ['right', 'left']) {
     }
     return new Vector3(...hands.drawnAt().end);
   }
+  const swing = (i, grab, counts, options) => pose(arc[i], grab, counts, { door: true, ...options });
+  const reach = swing(0, false, false);
+  swing(0, false, false, { index: .21, rest: .22 });
+  const take = swing(0, true, false);
+  assert(reach.distanceTo(take) < .05, 'hatch jumps on squeeze');
+  swing(4, true, true);
+  swing(8, true, true);
+  swing(8, false, false);
+  swing(8, true, false);
+  swing(8, true, false, { gap: true });
+  swing(8, true, false, { clear: true });
+  swing(8, false, false);
+  swing(8, true, false);
+  swing(12, true, true);
+  swing(16, true, true);
+  const stop = swing(16, true, false); // Still squeezed after the ring changes.
+  assert(!held);
+  const letGo = swing(16, false, false);
+  assert(stop.distanceTo(letGo) < .05, 'hatch jumps on release');
+  assert.equal(job.prog, job.secs / 2);
+  const start = stage(job, 1, job.prog).handle;
+  const pull = (mm, ...args) => pose([start[0] + mm / 1000, start[1], start[2]], ...args);
+  console.log(light, 'flashlight: four fingers within 1 mm of hatch, eight lamps clear in both eyes;',
+    'regrip, lost tracking and separate plug grip passed. Fingertip shift (mm) on squeeze/release:',
+    [reach.distanceTo(take), stop.distanceTo(letGo)].map(d => (d * 1000).toFixed(1)));
   const open = pull(0, false, false);
   pull(0, false, false, { index: .21, rest: .22 });
   const close = pull(0, true, false);

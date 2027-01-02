@@ -738,6 +738,10 @@ export function makeFix({ scene, game }) {
       pane.position.set((s.dir * s.w) / 2, s.up ?? 0, 0);
       const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.07), t.m); bar.position.set(s.dir * s.grip, 0, 0);      // the handle: it stands out on both faces
       swing.add(pane, bar); p.root.add(swing); t.swing = swing; t.angle = s.from;
+      // The visible shaft follows the eased door, not the controller
+      // (which can already be several degrees farther around the hinge).
+      if (p.code === 'J9') t.fit = { body: 'amp_hatch@J9',
+        get at() { return t.handle; }, get yaw() { return p.root.rotation.y + swing.rotation.y; } };
     },
     at(p, t, share) { const s = t.s, a = rad(s.from + (s.to - s.from) * share); return p.point(s.hinge + s.dir * s.grip * Math.cos(a), 0, s.grip * Math.sin(a)); },
     place(p, t) { const s = t.s; t.angle = s.from + (s.to - s.from) * t.local; t.swing.rotation.y = -s.dir * rad(t.angle); },
@@ -952,15 +956,24 @@ export function makeFix({ scene, game }) {
     return t?.real ?? t?.fit ?? null;
   }
 
-  // Only guide an open glove once the hatch is open. After green the
-  // ring and focus disappear, but the same hand can still be withdrawing.
-  function plugReach(b, grip, previous) {
-    const p = claims(b) ?? (!b.focus && previous?.fixedAt >= 0 && pieces[previous.code]);
+  // Drawing only. The ring moves to the plug before the hand lets go
+  // of the hatch. Stay with that shaft until the glove moves away.
+  function ampReach(b, grip, previous, grab) {
+    const p = claims(b) ?? (!b.focus && previous?.job.fixedAt >= 0 && pieces.J9);
     if (p?.code !== 'J9') return null;
     const job = nightJob(p.code);
-    if (!job || (job.fixedAt >= 0 && job !== previous)) return null;
-    const part = (job.fixedAt >= 0 ? p.parts.at(-1) : p.parts[p.turn])?.fit;
+    if (!job) return null;
+    const prior = previous?.job === job ? previous.part : null;
+    const hatch = p.parts[0].fit, plug = p.parts[1].fit;
+    // After green only a glove already on the plug may withdraw from it.
+    if (job.fixedAt >= 0 && prior !== plug) return null;
+    let part = job.fixedAt >= 0 ? plug : p.parts[p.turn]?.fit;
     if (!part) return null;
+    if (prior === hatch && part === plug && far3(grip, hatch.at) < far3(grip, plug.at)) {
+      if (grab && previous.mix == null && far3(grip, hatch.at) <= F.grip) return previous;
+      part = hatch;
+    }
+    if (grab) return null;
     const distance = far3(grip, part.at);
     // Fade linearly: a faster turn halfway back sends the extended
     // fingertip toward the cabinet even while the wrist is retreating.
@@ -1285,5 +1298,5 @@ export function makeFix({ scene, game }) {
     }
     return dial ? 'closerDial' : 'closer';
   }
-  return { claims, step, holds, heldPart, buttonReach, plugReach, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
+  return { claims, step, holds, heldPart, buttonReach, ampReach, frame, hide, state, group, byHand: (code) => !!pieces[code], handPart, handStageEnd, approach };
 }

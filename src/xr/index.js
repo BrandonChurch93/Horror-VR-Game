@@ -61,7 +61,7 @@ export function installXR(o) {
     return { dim: Number.isFinite(v.dim) ? v.dim : XR.hide.dim, band, upright: !!v.upright, fov: Number.isFinite(live.hand?.fov) ? live.hand.fov : 75 };
   } });
   const way = makeWay({ scene, game: G, lookOut: (h) => hide.lookOut(h) });           // hiding by hand: the edge a hand takes at a spot, outside and inside
-  const hands = makeHands({ rig: session.rig, game: G, holdsRepair: fix.holds, heldPart: fix.heldPart, buttonReach: fix.buttonReach, plugReach: fix.plugReach,
+  const hands = makeHands({ rig: session.rig, game: G, holdsRepair: fix.holds, heldPart: fix.heldPart, buttonReach: fix.buttonReach, ampReach: fix.ampReach,
     holdsCover: way.holds, barGrip: way.barGrip, barBounce: way.barBounce });
   hands.noThingAt((f) => f.kind === 'hide' && way.absent(f.o, !!f.open));              // (R396) the coats or the curtain away on a shut night: the hand is near no thing there
   const tune = makeTune({ scene, tuning: () => G.tuning });                          // the game's tuning panel on a board (A and B held together)
