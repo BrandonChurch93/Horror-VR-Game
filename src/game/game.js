@@ -253,8 +253,10 @@ export async function makeGame(o) {
       things.looseGrate?.step(session.night.nmDone);
       at = [0, 1, 2].map((i) => standing(session.creature(i, 1), i));
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
-      creatures.step(at, h, body.state.phase === 'free' ? [body.state.x, body.state.eye, body.state.z] : null);   // R586: where the eyes are at this step, for the Statue's rear (none while hidden)
       const b = body.state;
+      // The late patrol follows the museum clock, even after a long light hold.
+      // Only a pursuit needs the guard's eye position. Never supply it in cover.
+      creatures.step(at, h, b.phase === 'free' ? [b.x, b.eye, b.z] : null, session.minute);
       const escaping = tabletWarning.escaping;
       const escape = escaping ? tabletWarning.onFoot(b, tabletKey) : listen.onFoot(b, tabletKey);
       if (escape !== undefined) warning = escape ?? { waiting: true };

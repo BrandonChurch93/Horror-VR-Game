@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BODY_DT } from '../core/time.js';
+import { BODY_DT, DAWN_CUE_MINUTE } from '../core/time.js';
 import { floorLit } from '../core/play.js';
 import { CASE_SIGN } from '../core/service-sign.js';
 import { ARMOUR_STOP } from '../core/armour-patrol.js';
@@ -33,7 +33,7 @@ export function buildCreatures(map, rules) {
   // how each one faces before it has taken a step: on its plinth the Statue faces into the court (R95), from the moment it is
   // built or set back, so that a picture taken before the game's first body step has it facing as every later one does
   const faces0 = (i) => (i === 0 ? yawTo(...rules.stage.plinthFaces) : 0);
-  const rest = i => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, rise: 0, fold: 0, brace: 0, glance: 0, watch: 0, bow: 0, has: false });
+  const rest = i => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, rise: 0, fold: 0, brace: 0, glance: 0, peek: 0, watch: 0, bow: 0, has: false });
   const st = rigs.map((_, i) => rest(i));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
   // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
@@ -193,24 +193,48 @@ export function buildCreatures(map, rules) {
     r.arms[1].rotation.x = mix(r.arms[1].rotation.x, -.82 - pitch + .08 * sway);
     return fold;
   }
-  // The walk towards Paintings shows a profile above the partition. Coming
-  // back, double over and glance through the opening without breaking stride.
-  // Aim at the door, occupied or not. The feet, senses and patrol never change.
-  function inspectStall(r, s, c, sway) {
+  // The first walk towards Paintings stays upright. Near dawn rock back
+  // over the heels so the mask hangs in the gap while the feet walk on.
+  // Roll the mask sideways there, then let it follow the rest of the body.
+  function lastLook(r, s, x, gap, sway) {
+    const mix = (from, to) => from + (to - from) * s.peek;
+    const turn = THREE.MathUtils.smoothstep(x, -.49, -.02);
+    const brace = .55 + .096 * turn, pitch = -1.464 + .118 * turn;
+    s.brace = s.peek * brace;
+    for (const leg of r.legs) leg.rotation.x *= 1 - s.brace;
+    r.body.rotation.x = mix(r.body.rotation.x, pitch - brace);
+    r.body.rotation.z = mix(r.body.rotation.z, -.335);
+    // The head starts ahead of the ankles. Its lead shortens as it tips.
+    const lead = .33 - .295 * turn;
+    r.neck.rotation.x = mix(r.neck.rotation.x, .1 - pitch);
+    r.neck.rotation.y = mix(r.neck.rotation.y, -1.247 - Math.atan2(x + lead, gap - .37));
+    r.neck.rotation.z = mix(r.neck.rotation.z, .28 - .79 * turn);
+    // Trail the fingertips clear of the tile, outside the passing knees.
+    r.arms[0].rotation.x = mix(r.arms[0].rotation.x, -.9 - pitch - .07 * sway);
+    r.arms[1].rotation.x = mix(r.arms[1].rotation.x, -.98 - pitch + .06 * sway);
+    r.arms[1].rotation.z = .23 * s.peek;
+    return s.peek;
+  }
+  // Both gestures aim at the stall, occupied or not. The return from
+  // Paintings still leads with the mask, more than a stride ahead.
+  function inspectStall(r, s, c, sway, minute) {
     if (!aisle) return 0;
-    // When folded, the mask leads the feet by almost the whole spine.
-    const ahead = c.x - stall.x - r.neck.position.y;
+    const x = c.x - stall.x, ahead = x - r.neck.position.y;
     const side = Math.abs(c.z - aisle.y);
-    let want = 0;
-    if (c.mode === 'patrol' && Math.abs(ahead) < 1.8 && side < .24) {
-      const smooth = THREE.MathUtils.smoothstep;
-      want = (1 - smooth(Math.abs(ahead), .46, 1.8)) * (1 - smooth(side, .08, .24))
-        * smooth(Math.sin(s.yaw), .98, 1) * s.moving;
+    const smooth = THREE.MathUtils.smoothstep;
+    let want = 0, outbound = 0;
+    if (c.mode === 'patrol' && side < .24 && x > -1.65 && ahead < 1.8) {
+      const along = Math.sin(s.yaw), walk = (1 - smooth(side, .08, .24)) * s.moving;
+      want = (1 - smooth(Math.abs(ahead), .46, 1.8)) * smooth(along, .98, 1) * walk;
+      if (minute >= DAWN_CUE_MINUTE)
+        outbound = smooth(x, -1.65, -.72) * (1 - smooth(x, .4, 1.45)) * smooth(-along, .98, 1) * walk;
     }
     // Ease back up if the patrol breaks into a hunt. The light hold skips
     // this step entirely, and a catch inherits the last pose via contactPose.
     const reach = 4 * BODY_DT;
+    s.peek += THREE.MathUtils.clamp(outbound - s.peek, -reach, reach);
     const k = s.glance += THREE.MathUtils.clamp(want - s.glance, -reach, reach);
+    if (s.peek) return lastLook(r, s, x, stall.y - c.z, sway);
     if (!k) return 0;
     const mix = (from, to) => from + (to - from) * k;
     const pitch = -1.60 + .023 * sway;
@@ -301,7 +325,7 @@ export function buildCreatures(map, rules) {
     if (fore > 0) craned(r, fore, side, eye[1]);
   }
   // One body step. `at` is the three creatures as the night gives them: { awake, mode, lit, x, z, vx, vz }; hear: where the Listener's ears turn (x, z) or null.
-  function step(at, hear, eye = null) {
+  function step(at, hear, eye = null, minute = 0) {
     at.forEach((c, i) => {
       const r = rigs[i], s = st[i], speed = Math.hypot(c.vx, c.vz);
       if (!s.has) { s.has = true; s.yaw = faces0(i); }                // read again at the first step, so the tuning panel's number holds
@@ -354,12 +378,13 @@ export function buildCreatures(map, rules) {
         r.legs[0].rotation.x = w * 0.55 * m; r.legs[1].rotation.x = -w * 0.55 * m;
         r.arms[0].rotation.x = -w * 0.3 * m + Math.sin(t * 0.9) * 0.05 * idle + hunting * 0.43 * m;
         r.arms[1].rotation.x = w * 0.3 * m + Math.sin(t * 0.9 + 1.3) * 0.05 * idle + hunting * 0.43 * m;
+        r.arms[1].rotation.z = 0;
         r.body.rotation.x = -0.08 * m - hunting * 0.12 + Math.sin(t * 0.7) * 0.025 * idle; r.body.rotation.z = Math.sin(t * 0.45) * 0.03 * idle + w * 0.03 * m;
         r.neck.rotation.y = Math.sin(t * 0.6) * 0.5 * idle; r.neck.rotation.z = Math.sin(t * 0.37 + 0.6) * 0.16 * idle + 0.1 * hunting; r.neck.rotation.x = 0.1 + w2 * 0.03 * m;
         if (eye && (c.mode === 'chase' || c.mode === 'hunt')) rear(r, s, c, eye);                 // R586: it rears as it closes
         s.brace = 0;
         s.fold = duck(r, s, c, door, w * m, eye) || stoop(r, s, c, w * m, eye)
-          || inspectStall(r, s, c, w * m) || inspectBox(r, s, byBox);
+          || inspectStall(r, s, c, w * m, minute) || inspectBox(r, s, byBox);
         r.plant(s.brace);
       } else if (i === 1) {
         r.legs[0].rotation.x = w * 0.6 * m; r.legs[1].rotation.x = -w * 0.6 * m;
@@ -552,6 +577,7 @@ export function buildCreatures(map, rules) {
   const DOWN = new THREE.Vector3(0, -1, 0), palm = new THREE.Vector3(), angles = new THREE.Euler(0, 0, 0, 'YXZ');
   const headIn = new THREE.Vector3(), wristAt = new THREE.Vector3(), hangs = new THREE.Vector3(), toFigure = new THREE.Matrix4(), toBody = new THREE.Matrix4();
   const turned = new THREE.Quaternion(), ends = new THREE.Quaternion(), sleeveTurn = new THREE.Quaternion();
+  const untwisted = new THREE.Quaternion();
   function reachOut(r, e, t, pose) {
     const shape = r.shapes.find((s) => s.name === 'hands 0'), long = shape.box[1], wrist = shape.at[1] + long / 2;   // wrist: where the hand starts, below the shoulder (negative)
     r.root.updateWorldMatrix(true, true);
@@ -573,6 +599,12 @@ export function buildCreatures(map, rules) {
       wristAt.sub(hangs).multiplyScalar(e).add(hangs);                                           // from where it hangs, in a straight line
       const far = wristAt.length();
       arm.quaternion.setFromUnitVectors(DOWN, wristAt.divideScalar(far || 1));
+      // A wrist direction alone loses the sleeve's twist when the arm
+      // swings out to the side at the stall. Unwind it during the reach.
+      if (pose && pose.arms[k].y) {
+        sleeveTurn.setFromUnitVectors(DOWN, hangs.normalize()).invert().multiply(pose.arms[k]);
+        arm.quaternion.multiply(sleeveTurn.slerp(untwisted, e));
+      }
       // The wrist almost meets the shoulder mid-lunge. Compress the cloth
       // along its length only; a uniform scale turns the sleeve into a wire.
       r.sleeves[k].scale.y = far / -wrist;

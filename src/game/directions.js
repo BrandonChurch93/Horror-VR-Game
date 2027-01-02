@@ -1,7 +1,7 @@
 import { makeWalker } from './walk.js';
 import { HALL_COVER, HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
 import { displayOffsets } from '../core/display-contact.js';
-import { RULES_DT, SHIFT_HOURS, shiftMinute } from '../core/time.js';
+import { RULES_DT, DAWN_CUE_MINUTE, shiftMinute } from '../core/time.js';
 
 // The guard and the camera being watched can be in different rooms.
 // Read only faults that have already sounded, in the same order as the tablet.
@@ -546,7 +546,6 @@ const SPOTTED_LEAVING = danger(GETTING_OUT, SPOTTED.heading);
 // The raised tablet hides the keyboard prompt. In VR the grip stays visible.
 const SPOTTED_KEYS = danger('E to get out', SPOTTED.heading);
 export const DAWN_GOAL = 'Survive until 6 AM';
-const FINAL_MINUTES = 5;
 const dawnClock = session => session.clock + ' · ' + DAWN_GOAL;
 const DAWN_SUFFIX = ' AM · ' + DAWN_GOAL;
 const compactDawn = heading => heading.replace(DAWN_SUFFIX, ' / 6 AM');
@@ -1417,7 +1416,7 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
   if (!hidden && !b.prompt && !fresh && !directions.code && !night.done && !cfg.exit &&
       cfg.jobs.count > 0 && fixed.length === cfg.jobs.count && fixed.length === night.jobs.length &&
       night.result?.jobsFixed === fixed.length && night.t < cfg.night &&
-      shiftMinute(night.t, cfg.night) >= SHIFT_HOURS * 60 - FINAL_MINUTES)
+      shiftMinute(night.t, cfg.night) >= DAWN_CUE_MINUTE)
     return { text: dawnClock(session), dawnCue: true };
   if (!fresh && (!remind || hidden || !directions.code)) return null;
   if (confirmed) return { text: beamOff ? 'Lights hold it · ' + turn + DISPATCH_BREAK + beamOff

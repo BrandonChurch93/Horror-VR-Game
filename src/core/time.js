@@ -9,6 +9,7 @@ export const RULES_DT = 1 / RULES_HZ;
 // The museum clock runs from midnight to 6 AM. Count whole minutes
 // before splitting off the hour so every display changes on the same tick.
 export const SHIFT_HOURS = 6;
+export const DAWN_CUE_MINUTE = SHIFT_HOURS * 60 - 5;
 export const shiftMinute = (t, nightSeconds) => Math.floor((t * SHIFT_HOURS * 60) / nightSeconds);
 
 export class Clock {
