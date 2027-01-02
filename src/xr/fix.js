@@ -753,6 +753,9 @@ export function makeFix({ scene, game }) {
     build(p, t) {
       const s = t.s; t.body = new THREE.Mesh(new THREE.BoxGeometry(...s.size), t.m); p.root.add(t.body);
       if (s.plate) { const plate = new THREE.Mesh(new THREE.BoxGeometry(...s.plate.size), mat(0x1c1c1e, 0.02)); plate.position.set(...s.plate.at); p.root.add(plate); }
+      // The mounted PA follows this slide, not a separate room grip.
+      // place() replaces handle as the last bit of travel settles at green.
+      if (p.code === 'J9') t.fit = { body: 'amp_plug@J9', yaw: p.root.rotation.y, get at() { return t.handle; } };
     },
     mid: (t, k) => t.s.a.map((v, i) => v + (t.s.b[i] - v) * k),
     at(p, t, share) { return p.point(...slideWay.mid(t, share)); },
@@ -944,7 +947,10 @@ export function makeFix({ scene, game }) {
   const holds = (b) => !!heldPiece(b);
   // The displayed stage can advance before the old grip opens. Never
   // infer that the hand has taken the next part from the ring alone.
-  const heldPart = (b) => heldPiece(b)?.real ?? null;
+  function heldPart(b) {
+    const t = heldPiece(b);
+    return t?.real ?? t?.fit ?? null;
+  }
 
   // Picture only. Follow the whole keypad between keys, not the ring or
   // the last step's press. At green let this same hand withdraw naturally.

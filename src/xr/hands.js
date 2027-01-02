@@ -387,7 +387,7 @@ export function makeHands({ rig, game, holdsRepair = () => false, heldPart = () 
   const pinchPose = p => new THREE.Matrix4()
     .makeRotationFromEuler(_ce.set(p.pitch * RAD, p.yaw * RAD, p.roll * RAD, 'ZYX'))
     .setPosition(...p.offset);
-  const D = XR.dial, pinch = pinchPose(D), keyPinch = pinchPose(XR.caseKey);
+  const D = XR.dial, pinch = pinchPose(D), keyPinch = pinchPose(XR.caseKey), plugPinch = pinchPose(XR.ampPlug);
   function dialFit() {
     const dial = game.things.grips().find(p => p.body === 'climate_dial@J3');
     if (!dial) return;
@@ -440,30 +440,33 @@ export function makeHands({ rig, game, holdsRepair = () => false, heldPart = () 
       _cn.multiply(horizontal ? overhand : wrap).decompose(g.group.position, g.group.quaternion, _cs);
     }
   }
-  // The door follows a swept arc, but the lock stays on the post. Both
-  // grips are in world space and their +Z faces west when the case is shut.
-  function caseFit(part) {
-    const [x, y, z] = part.at, angle = part.value * RAD;
+  // The case swings, the key turns in place and the PA plug slides straight
+  // out. Mirror the fingers in the part's frame, not across the room.
+  function repairFit(part) {
+    const [x, y, z] = part.at;
     if (part.body === 'case_door@J7') {
-      const yaw = angle - Math.PI / 2, c = Math.cos(yaw), t = Math.sin(yaw);
+      const yaw = part.value * RAD - Math.PI / 2, c = Math.cos(yaw), t = Math.sin(yaw);
       barFit({ yaw, point: [x + c * casePull.x + t * casePull.z, y, z + c * casePull.z - t * casePull.x] });
-    } else if (part.body === 'case_key@J7') {
-      if (Math.hypot(s.hand[0] - x, s.hand[1] - y, s.hand[2] - z) > XR.fix.hold) {
-        heldCasePart = null;
-        return;
-      }
-      const g = gloves.left;
-      g.curl(...XR.caseKey.curl);
-      _cm.makeRotationY(-Math.PI / 2).multiply(_cn.makeRotationZ(angle))
-        .scale(_cs.set(left.scale.x, 1, 1)).setPosition(x, y, z);
-      _cn.copy(left.matrixWorld).invert().multiply(_cm).multiply(keyPinch)
-        .decompose(g.group.position, g.group.quaternion, _cs);
+      return;
     }
+    const plug = part.body === 'amp_plug@J9';
+    if (!plug && part.body !== 'case_key@J7') return;
+    if (Math.hypot(s.hand[0] - x, s.hand[1] - y, s.hand[2] - z) > XR.fix.hold) {
+      fittedPart = null;
+      return;
+    }
+    const g = gloves.left;
+    g.curl(...(plug ? XR.ampPlug : XR.caseKey).curl);
+    if (plug) _cm.makeRotationY(part.yaw);
+    else _cm.makeRotationY(-Math.PI / 2).multiply(_cn.makeRotationZ(part.value * RAD));
+    _cm.scale(_cs.set(left.scale.x, 1, 1)).setPosition(x, y, z);
+    _cn.copy(left.matrixWorld).invert().multiply(_cm).multiply(plug ? plugPinch : keyPinch)
+      .decompose(g.group.position, g.group.quaternion, _cs);
   }
   // A button press can advance a job but never counts as a grip. Use the
   // repair's own hold, including the free hand on the valve rim. At green
   // the job leaves focus first; keep that pose only for this job and grip.
-  let heldRepair = null, heldCasePart = null, pointedJob = null;
+  let heldRepair = null, fittedPart = null, pointedJob = null;
   function repairPose(b) {
     const jobs = game.session.night.jobs;
     if (b.focus?.kind === 'job') {
@@ -489,11 +492,11 @@ export function makeHands({ rig, game, holdsRepair = () => false, heldPart = () 
   // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }
   function frame(wish, presenting, head, repair = repairGrip(wish, presenting)) {
     const L = wish.hands.left, Rr = wish.hands.right, b = body.state;
-    // Keep only the key actually taken by this hand through the green
-    // signal. A new ring, a lost grip or another night isn't a handoff.
-    if (repair?.code !== 'J7') heldCasePart = null;
-    else if (repair.fixedAt < 0) heldCasePart = heldPart(b);
-    else if (heldRepair !== repair || heldCasePart?.body !== 'case_key@J7') heldCasePart = null;
+    // Keep only the key or plug actually taken through the green signal.
+    // A new ring, a lost grip or another night isn't a handoff.
+    if (repair?.code !== 'J7' && repair?.code !== 'J9') fittedPart = null;
+    else if (repair.fixedAt < 0) fittedPart = heldPart(b);
+    else if (heldRepair !== repair || fittedPart?.body === 'case_door@J7') fittedPart = null;
     heldRepair = repair;
     const onHandle = heldRepair || (gripping(wish, presenting) && holdsCover());
     // Left always means the free hand here, including the mirrored layout.
@@ -639,7 +642,7 @@ export function makeHands({ rig, game, holdsRepair = () => false, heldPart = () 
     }
     cupFit(wish, presenting ? L : null, b);
     if (heldRepair?.code === 'J3' && gloves && s.hand) dialFit();
-    else if (heldCasePart && gloves && s.hand) caseFit(heldCasePart);
+    else if (fittedPart && gloves && s.hand) repairFit(fittedPart);
     else if (!heldRepair && gloves && free && (onHandle || (!wish.grab && !cup.u))) {
       const pose = barGrip?.(b, s.hand, !wish.grab);
       if (pose) barFit(pose);
@@ -669,7 +672,7 @@ export function makeHands({ rig, game, holdsRepair = () => false, heldPart = () 
     } else { if (s.torch) showCopy('torch', false); s.torch = null; }
     head.visible = grip.visible = !real;
   }
-  function reset() { heldRepair = heldCasePart = pointedJob = null; readInCover(false); torch(null); cupRest(); gloves?.left.setBounce(0); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  function reset() { heldRepair = fittedPart = pointedJob = null; readInCover(false); torch(null); cupRest(); gloves?.left.setBounce(0); s.hand = s.near = s.heldAt = s.heldFootAt = s.heldKept = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; inBeam = !!game.beamHoldingStatue; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, rest, under, reset, load, prepareCover, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     repairGrip, shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check

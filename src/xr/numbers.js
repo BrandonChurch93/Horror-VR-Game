@@ -87,6 +87,11 @@ export const XR = {
     offset: [-.022668, .003561, .101403],  // m from the key grip in the lock's frame
     pitch: 3.8796, yaw: 47.2163, roll: -105.9389, // degrees, ZYX, before mirroring
   },
+  ampPlug: {           // Take the red rim from the side, clear of the lead and the open hatch.
+    curl: [.22, .80, .96],
+    offset: [-.041384, -.063920, .075852], // m from the moving plug centre, in the wall frame
+    pitch: 44.8314, yaw: 31.7716, roll: 6.2671, // degrees, ZYX, before mirroring
+  },
   cups: {              // (R597, a TRIAL) the mugs of the office shelf in the glove of the hand that takes (hands.js, cupFit). The glove is
                        // drawn level, palm down, in one gesture, and the lowest point of that gesture stands `gap` over the crest of the
                        // top mug; the rest of it is over the crest's plane, beside the stack. The controller's frame, the thing and the

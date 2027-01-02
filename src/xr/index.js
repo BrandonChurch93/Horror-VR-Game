@@ -599,10 +599,10 @@ export function installXR(o) {
       const openLid = lid(physicalLid ? null : recess, XR.hands.light === 'right' ? 'left' : 'right') || physicalLid;
       if (ph === 'caught') catchOnHead(v, clock.alpha, openLid ? recess : null); else catchAim = null;
       hands.rest(wish, handFloor());                         // (a step of this picture may have moved the rig)
-      // Advance a released push bar before fitting the open glove to it.
+      // Pose the push bar and moving PA plug before fitting the glove.
       way.frame({ presenting: ph === 'night', dt, head: [body.state.hx, body.state.hz], b: gb.state });
-      hands.frame(wish, true, { x: body.state.head.x, y: body.state.head.y, z: body.state.head.z, q: _hq }, repair);
       fix.frame({ presenting: true, dt, at: [body.state.hx, body.state.hz] });                   // the piece a hand moves, as far as the game has counted
+      hands.frame(wish, true, { x: body.state.head.x, y: body.state.head.y, z: body.state.head.z, q: _hq }, repair);
       flashlight(v);
       const b = body.state;
       // the tuning panel: while it is up it has the left hand (input.js), and the other boards make way for it

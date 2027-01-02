@@ -299,6 +299,16 @@ for (const light of ['right', 'left']) {
     (1000 * clearance).toFixed(2), 'mm clear.');
 }
 
+// Test the actual triangles, including the reverse face of mirrored cloth.
+function checkSightline(vertices, triangles, eye, target, label) {
+  const ray = new Ray(eye, target.clone().sub(eye).normalize()), hit = new Vector3();
+  const distance = eye.distanceToSquared(target);
+  for (let i = 0; i < triangles.count; i += 3) {
+    const a = vertices[triangles.getX(i)], b = vertices[triangles.getX(i + 1)], c = vertices[triangles.getX(i + 2)];
+    if (ray.intersectTriangle(a, b, c, false, hit)) assert(eye.distanceToSquared(hit) >= distance, label);
+  }
+}
+
 // A correct controller pose alone doesn't tell us if the glove hides
 // the 9 x 31 mm coloured pointer on the front of the dial.
 function checkRim(dial) {
@@ -315,18 +325,11 @@ function checkRim(dial) {
     if (bone in nearest && v.z <= -.002 && v.z >= -.028) nearest[bone] = Math.min(nearest[bone], gap);
   }
   for (const finger in nearest) assert(nearest[finger] < .001, finger + ' off rim');
-  const ray = new Ray(), hit = new Vector3();
   for (const dx of [-.032, .032]) {
-    ray.origin.set(40.20 + dx, 1.62, 1).sub(centre);
+    const eye = new Vector3(40.20 + dx, 1.62, 1).sub(centre);
     for (const x of [-.0045, 0, .0045]) for (const y of [.0005, .016, .0315]) {
       const point = new Vector3(x, y, .009).applyAxisAngle(zAxis, dial.value * Math.PI / 180);
-      ray.direction.subVectors(point, ray.origin).normalize();
-      const distance = ray.origin.distanceToSquared(point);
-      for (let i = 0; i < index.count; i += 3) {
-        const a = vertices[index.getX(i)], b = vertices[index.getX(i + 1)], c = vertices[index.getX(i + 2)];
-        if (ray.intersectTriangle(a, b, c, false, hit))
-          assert(ray.origin.distanceToSquared(hit) >= distance, 'glove blocks pointer at ' + dial.value);
-      }
+      checkSightline(vertices, index, eye, point, 'glove blocks pointer at ' + dial.value);
     }
   }
 }
@@ -547,4 +550,92 @@ for (const light of ['right', 'left']) {
   assert.deepEqual(hands.curls().left, [0, 0]);
   console.log(light, 'flashlight: four fingers on the moving case pull, opposite pads on the key within 1 mm;',
     'wrist cloth, fresh grip, tracking gap, green and withdrawal passed.');
+}
+
+// Seed 9, facing the PA in the west wall. The controller can move ahead
+// of the animated plug. Measure the pinch against the slide, not the grip.
+function checkPlug(held, slide, label) {
+  assert.equal(held.body, 'amp_plug@J9');
+  assert.deepEqual(held.at, slide.handle);
+  scene.updateMatrixWorld(true);
+  const toPlug = rig.matrixWorld.clone().setPosition(...slide.handle).invert();
+  const sleeve = hands.shapes.left.getObjectByName('uniform sleeve');
+  const closest = { index3: Infinity, thumb3: Infinity };
+  for (const shape of [mesh, sleeve]) {
+    const local = toPlug.clone().multiply(shape.matrixWorld), vertices = [];
+    for (let i = 0; i < shape.geometry.attributes.position.count; i++) {
+      const v = shape.getVertexPosition(i, new Vector3()).applyMatrix4(local);
+      vertices.push(v);
+      if (shape !== mesh) continue;
+      const { x, y, z } = v, gap = Math.hypot(x, y) - .035;
+      const depth = z + .12 * slide.local;
+      assert(x > -.082 && depth > -.001, 'glove through hatch or cabinet');
+      assert((gap >= .027 || depth >= .008) && (gap >= .014 || depth >= .012), 'glove in socket');
+      assert(gap >= 0 || z >= .025, 'glove inside red plug');
+      assert(Math.abs(x) > .012 || y > -.022 || y < -.108 || z > .020, 'glove through lead');
+      const bone = mesh.skeleton.bones[attributes.skinIndex.getX(i)].name;
+      if (bone in closest && z >= .012 && z <= .025 && (bone === 'index3' ? y > 0 : y < 0))
+        closest[bone] = Math.min(closest[bone], gap);
+    }
+    // Centre, edges and corners of the 8 x 28 mm stripe on the plug face.
+    for (const dx of [-.032, .032]) {
+      const eye = new Vector3(dx, 1.62, 0).applyMatrix4(rig.matrixWorld).applyMatrix4(toPlug);
+      for (const x of [-.004, 0, .004]) for (const y of [-.014, 0, .014])
+        checkSightline(vertices, shape.geometry.index, eye, new Vector3(x, y, .0325), label + ': blocked plug');
+    }
+  }
+  for (const [bone, gap] of Object.entries(closest)) assert(gap < .001, label + ': ' + bone + ' off plug by ' + gap);
+  checkWrist(label);
+}
+
+for (const light of ['right', 'left']) {
+  XR.hands.light = light;
+  const o = body.jobs.find(p => p.code === 'J9');
+  const job = jobs[0] = { idx: 0, code: o.code, secs: o.secs, prog: o.secs / 2, fixedAt: -1 };
+  b.focus = { kind: 'job', job: 0, o };
+  rig.position.set(56 / 60, 0, 36 + 56 / 60);
+  rig.rotation.y = Math.PI / 2;
+  rig.updateMatrixWorld(true);
+  const head = { x: 0, y: 1.62, z: 0, q: new Quaternion().setFromEuler(new Euler(-13 * Math.PI / 180, 0, 0)) };
+  const start = stage(job, 1, job.prog).handle;
+  let down = false, held;
+  function pull(mm, grab, counts) {
+    const at = [start[0] + mm / 1000, start[1], start[2]];
+    const hand = { grip: rig.worldToLocal(new Vector3(...at)).toArray(), turn };
+    const wish = { hands: { left: hand }, grab, curl: { left: { index: 0, rest: +grab } } };
+    const use = fix.step(b, { left: { grip: at, tip: at, rot: rig.quaternion.toArray() } },
+      { closed: grab && !down, grab, full: false });
+    down = grab;
+    assert.equal(use, counts, light + ' flashlight at ' + mm + ' mm');
+    if (job.fixedAt < 0) held = fix.heldPart(b);
+    if (use) job.prog += RULES_DT;
+    if (job.prog === job.secs) { job.fixedAt = job.prog; b.focus = null; }
+    // Two pictures per 30 mm increment, including the last one at green.
+    for (let i = 0; i < 2; i++) {
+      const repair = hands.repairGrip(wish, true);
+      things.show(session, job.prog, 0, [], job.prog, undefined, repair);
+      fix.frame({ presenting: true, dt: RULES_DT / 3, at: [o.x, o.z] });
+      hands.frame(wish, true, head, repair);
+      assert.deepEqual(hands.shapes.left.position.toArray(), hand.grip);
+      assert.deepEqual(hands.shapes.left.quaternion.toArray(), turn);
+      assert(new Vector3(...hands.state.hand).distanceTo(new Vector3(...at)) < 1e-8);
+      const slide = fix.state().pieces.J9.parts[1];
+      if (grab) checkPlug(held, slide, light + ' flashlight at ' + slide.local);
+      else assert.equal(glove.group.position.length(), 0);
+    }
+  }
+  pull(0, true, false);
+  pull(30, true, true);
+  pull(60, true, true);
+  pull(60, false, false);
+  pull(60, true, false);
+  pull(90, true, true);
+  pull(104, true, false);
+  pull(105, true, true);
+  assert.equal(job.fixedAt, job.secs);
+  assert.equal(fix.state().pieces.J9.parts[1].local, 1);
+  pull(105, false, false);
+  assert.deepEqual(hands.curls().left, [0, 0]);
+  console.log(light, 'flashlight: PA rim contact within 1 mm, both eyes clear of glove and sleeve;',
+    'halfway regrip, 105 mm pull, green and release passed.');
 }
