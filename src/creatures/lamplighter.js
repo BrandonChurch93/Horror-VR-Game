@@ -470,7 +470,15 @@ function lure(head,root,lampR,L) {
   b.build().castShadow=false;
   const glow=new THREE.SpotLight(0xffb54a,L.candela,lampR*2,L.hood,L.soft,2);
   tip.add(glow); glow.target.position.set(0,0,-L.ahead); root.add(glow.target);
-  return {lean,stalk,glow};
+  // World X, Z and strength of the spill on the two loose panels.
+  const crateSweep=new THREE.Vector3();
+  const home=glow.position.clone();
+  function restLure() {
+    glow.position.copy(home);
+    glow.target.position.set(0,0,-L.ahead);
+    crateSweep.set(0,0,0);
+  }
+  return {lean,stalk,glow,crateSweep,restLure};
 }
 
 export function lamplighter(H,lampR,L) {
@@ -495,6 +503,27 @@ export function lamplighter(H,lampR,L) {
     arms[1].rotation.set(right*(1-reach)+.64*hook,0,.34*hook);
   }
   const aim=new THREE.Quaternion(), bend=new THREE.Quaternion();
+  const look=new THREE.Euler(), skullRest=head.quaternion.clone().invert();
+  function inspect(yaw,glance,sweep,across,t) {
+    // Dip the light into the gap first. Let it swing clear of the teeth
+    // as the head follows, then withdraw it before the stare breaks.
+    lamp.stalk.rotation.y=sweep*(.22-.54*across);
+    lamp.stalk.rotation.z+=sweep*(.32-.16*across);
+    lamp.glow.position.y-=.68*sweep;
+    if (!glance) return;
+    // Leave the feet pointing down the aisle. Distribute the twist
+    // through the ribs and both links of the throat, then solve the
+    // last joint in root space so the normal weave can't turn the face away.
+    const turn=yaw*glance;
+    body.rotation.y=.23*turn;
+    neck.rotation.y=neck.rotation.y*(1-glance)+.45*turn;
+    neck.rotation.z=.21*turn;
+    n2.rotation.y=n2.rotation.y*(1-glance)+.19*turn;
+    n2.rotation.z=.12*turn;
+    aim.setFromEuler(look.set(.045,yaw,.18+.045*Math.sin(t*3),'YXZ')).multiply(skullRest);
+    bend.copy(body.quaternion).multiply(neck.quaternion).multiply(n2.quaternion).invert().multiply(aim);
+    n3.quaternion.slerp(bend,glance);
+  }
   function coil(bite,t,step) {
     const hook=bite*(1+.075*Math.sin(7*t));
     // Blend from the last stride, never from the preceding display frame.
@@ -516,5 +545,5 @@ export function lamplighter(H,lampR,L) {
     maw.scale.set(1+.065*bite,.87+.018*Math.sin(t*2.3)+(.187+.062*open)*bite,1);
   }
   expression();
-  return {root,body,neck,n2,n3,head,jaw,maw,...lamp,arms,legs,expression,swing,coil,stride:.95};
+  return {root,body,neck,n2,n3,head,jaw,maw,...lamp,arms,legs,expression,swing,coil,inspect,stride:.95};
 }

@@ -270,7 +270,7 @@ function handle(s, inside, y) {
 const smooth = (k) => THREE.MathUtils.smoothstep(k, 0, 1);
 const full = Math.PI * 0.49;
 
-export function buildCoverDoor(group, mesh, h, oak = null) {
+export function buildCoverDoor(group, mesh, h, oak = null, crateSweep = null) {
   if (h?.code === 'H21') return buildCloakroom(group, mesh, h);
   if (h?.code === 'H12') return buildCampaignTent(group, mesh, h);
   if (h?.code === 'H16') return buildKeeperDoor(group, mesh, h, oak);
@@ -300,7 +300,7 @@ export function buildCoverDoor(group, mesh, h, oak = null) {
   const light = box && watchLamps(root);
   const paint = s === stall ? buildStallFront(root) : null;
   const bank = shrine ? buildGildedShrine(root) : court ? buildCourtCrate(root, mesh, cut, h, oak)
-    : crate ? buildLooseCrate(root, oak) : cabinet ? buildWardrobe(root, oak) : lattice ? buildConfessional(root, oak)
+    : crate ? buildLooseCrate(root, oak, crateSweep) : cabinet ? buildWardrobe(root, oak) : lattice ? buildConfessional(root, oak)
     : staff ? staffFront(root) : isLocker ? lockerFront(root) : null;
   const leaves = bank?.leaves ?? sides.map(side => makeLeaf(root, s, side, oak, paint));
   const leaf = side => leaves[side > 0 ? 1 : 0];

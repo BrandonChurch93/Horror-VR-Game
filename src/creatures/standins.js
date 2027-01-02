@@ -30,12 +30,13 @@ export function buildCreatures(map, rules) {
   const stall = map.hides?.find(h => h.obj === 'stalls');
   const sentry = map.hides?.find(h => h.obj === 'sentry');
   const van = map.hides?.find(h => h.obj === 'van');
-  let vanOpen = true;
+  const crate = map.hides?.find(h => h.obj === 'crate_hide');
+  let vanOpen = true, crateOpen = false;
   const aisle = stall && map.doors?.find(d => d.wall === 'v' && d.x > stall.x && (d.a === stall.room || d.b === stall.room));
   // how each one faces before it has taken a step: on its plinth the Statue faces into the court (R95), from the moment it is
   // built or set back, so that a picture taken before the game's first body step has it facing as every later one does
   const faces0 = (i) => (i === 0 ? yawTo(...rules.stage.plinthFaces) : 0);
-  const rest = i => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, rise: 0, listen: 0, fold: 0, brace: 0, glance: 0, peek: 0, watch: 0, bow: 0, has: false });
+  const rest = i => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, rise: 0, listen: 0, fold: 0, brace: 0, glance: 0, sweep: 0, peek: 0, watch: 0, bow: 0, has: false });
   const st = rigs.map((_, i) => rest(i));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
   // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
@@ -326,6 +327,29 @@ export function buildCreatures(map, rules) {
     const ex = eye[0] - c.x, ez = eye[2] - c.z, fore = -ex * Math.sin(s.yaw) - ez * Math.cos(s.yaw), side = ex * Math.cos(s.yaw) - ez * Math.sin(s.yaw);   // the eyes from its feet: ahead of it, and to its side
     if (fore > 0) craned(r, fore, side, eye[1]);
   }
+  // Eastbound across the dock: the lure checks the boards, then the
+  // face holds on the gap for another stride. This uses the crate, not
+  // the guard's position, and never changes the feet or the hunt.
+  function inspectCrate(r, s, c) {
+    if (!crateOpen || !crate || !c.awake) return;
+    const x = c.x - crate.x, z = c.z - crate.y, smooth = THREE.MathUtils.smoothstep;
+    const lane = c.mode === 'patrol' ? smooth(c.vx, .15, .85)
+      * smooth(z, 1.75, 2.55) * (1 - smooth(z, 3.85, 4.6)) : 0;
+    const lamp = lane * smooth(x, -3.92, -2.89) * (1 - smooth(x, -.31, 1.13));
+    const face = lane * smooth(x, -2.48, -.86) * (1 - smooth(x, .28, 1.79));
+    // Let a new pursuit interrupt the glance without snapping upright.
+    const ease = (from, to) => from + THREE.MathUtils.clamp(to - from, -4 * BODY_DT, 3 * BODY_DT);
+    s.sweep = ease(s.sweep, lamp);
+    s.glance = ease(s.glance, face);
+    if (!s.sweep && !s.glance) return;
+    const across = smooth(x, -3.56, .82) * 1.58 - .79;
+    const yaw = turnTo(s.yaw, yawTo(-x, .60 - z), 2.04) - s.yaw;
+    r.inspect(yaw, s.glance, s.sweep, across, s.t);
+    // The target is a child of the root, which place() turns only at draw time.
+    craneAt.set(across - x, 1.30, .60 - z).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -s.yaw);
+    r.glow.target.position.lerp(craneAt, s.sweep);
+    r.crateSweep.set(crate.x + across, crate.y + .60, s.sweep * r.glow.intensity);
+  }
   // One body step. `at` is the three creatures as the night gives them: { awake, mode, lit, x, z, vx, vz }; hear: where the Listener's ears turn (x, z) or null.
   function step(at, hear, eye = null, minute = 0) {
     at.forEach((c, i) => {
@@ -401,15 +425,19 @@ export function buildCreatures(map, rules) {
       } else if (i === 1) {
         r.legs[0].rotation.x = w * 0.6 * m; r.legs[1].rotation.x = -w * 0.6 * m;
         r.swing(w * m, t);
-        r.body.rotation.x = -0.12 - 0.1 * hunting + Math.sin(t * 1.1) * 0.03; r.body.position.y = r.legs[0].position.y + Math.abs(w) * 0.03 * m + Math.sin(t * 1.6) * 0.012;
+        r.body.rotation.set(-0.12 - 0.1 * hunting + Math.sin(t * 1.1) * 0.03, 0, 0);
+        r.body.position.y = r.legs[0].position.y + Math.abs(w) * 0.03 * m + Math.sin(t * 1.6) * 0.012;
         // Stalk with a sideways weave, then steady the jaws for the bite.
         const weave = 1 - focus;
-        r.neck.rotation.x = -0.5 - 0.25 * hunting + Math.sin(t * 0.9) * 0.1; r.neck.rotation.y = Math.sin(t * 0.55) * (0.45 - 0.2 * hunting) * weave;
-        r.n2.rotation.x = -0.55 + Math.sin(t * 0.9 + 0.8) * 0.12; r.n2.rotation.y = Math.sin(t * 0.55 + 0.7) * 0.3 * weave;
-        r.n3.rotation.x = -0.35 + Math.sin(t * 1.4) * 0.12; r.stalk.rotation.x = Math.sin(t * 2.1) * 0.25 + w2 * 0.1 * m; r.stalk.rotation.z = Math.sin(t * 1.7) * 0.2;
+        r.neck.rotation.set(-0.5 - 0.25 * hunting + Math.sin(t * 0.9) * 0.1, Math.sin(t * 0.55) * (0.45 - 0.2 * hunting) * weave, 0);
+        r.n2.rotation.set(-0.55 + Math.sin(t * 0.9 + 0.8) * 0.12, Math.sin(t * 0.55 + 0.7) * 0.3 * weave, 0);
+        r.n3.rotation.set(-0.35 + Math.sin(t * 1.4) * 0.12, 0, 0);
+        r.stalk.rotation.set(Math.sin(t * 2.1) * 0.25 + w2 * 0.1 * m, 0, Math.sin(t * 1.7) * 0.2);
+        r.restLure();
         r.glow.intensity = rules.stage.lantern.candela * (1 + Math.sin(t * 5.3) * 0.11 + Math.sin(t * 13.1) * 0.055);
         r.jaw.scale.setScalar(1);
-        r.expression(0,t);
+        inspectCrate(r, s, c);
+        r.expression(.37 * s.glance,t);
         if (eye && (c.mode === 'chase' || c.mode === 'hunt')) crane(r, s, c, eye);                // R625B: its neck lifts as it closes
       } else {
         const rise = THREE.MathUtils.smoothstep(s.rise, 0, 1);
@@ -522,6 +550,9 @@ export function buildCreatures(map, rules) {
       r.plant(r.root.rotation.x);
     }
     if (i === 1) {
+      r.restLure();
+      r.body.rotation.y = r.body.rotation.z = 0;
+      r.stalk.rotation.y = 0;
       r.neck.rotation.set(-.9, 0, 0);
       r.n2.rotation.set(-.3, 0, Math.sin(t * 40) * .08 * e);
       r.n3.rotation.set(-.1, Math.sin(t * 6.1) * .18 * e, 0);
@@ -691,8 +722,9 @@ export function buildCreatures(map, rules) {
   }
   const headAt = new THREE.Vector3(), headTrue = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset({ vanOpen: open = true } = {}) {
+  function reset({ vanOpen: open = true, crateOpen: loose = false } = {}) {
     vanOpen = open;
+    crateOpen = loose;
     rigs[0].heldByBeam(false);
     st.forEach((s, i) => Object.assign(s, rest(i)));
     for (const r of rigs) {
@@ -710,7 +742,8 @@ export function buildCreatures(map, rules) {
     for (const leg of rigs[0].legs) leg.rotation.x = 0;
     rigs[0].expression();
     const lamp = rigs[1];
-    for (const joint of [lamp.neck, lamp.n2, lamp.n3, ...lamp.arms]) joint.rotation.set(0, 0, 0);
+    for (const joint of [lamp.neck, lamp.n2, lamp.n3, lamp.stalk, ...lamp.arms]) joint.rotation.set(0, 0, 0);
+    lamp.restLure();
     lamp.expression();
     rigs[2].resetPose();
     dark();

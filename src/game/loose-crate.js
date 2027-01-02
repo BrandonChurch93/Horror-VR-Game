@@ -28,7 +28,26 @@ export function cutLooseCrate(g, h) {
 
 const sides = [-1,1], timber = ['#986239','#b17d4e','#916041','#bd8752','#a66f44','#ac794d','#98683f'];
 const end = '#64412d', batten = '#bb8a53', iron = '#393835', zinc = '#968978', rust = '#85412d';
-function finish(parts, name, grain) {
+// The outer faces take the real spotlight. Only the wood around the
+// opening picks up reflected amber inside. Use world coordinates so
+// both eyes and both moving leaves see the same patch of light.
+function reflectedLure(material, sweep) {
+  material.customProgramCacheKey = () => 'loose-crate-spill';
+  material.onBeforeCompile = shader => {
+    shader.uniforms.crateSweep = { value: sweep };
+    shader.vertexShader = 'varying vec3 cratePoint;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        cratePoint = (modelMatrix * vec4(transformed, 1.)).xyz;`);
+    shader.fragmentShader = 'varying vec3 cratePoint; uniform vec3 crateSweep;\n' + shader.fragmentShader
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        vec2 offset = (cratePoint.xz - crateSweep.xy) * vec2(2.7, 5.);
+        float lip = 4.8 * (abs(cratePoint.y - 1.61) - .305);
+        float spill = crateSweep.z * exp(-dot(offset, offset) - lip * lip);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(.078, .036, .009) * spill;`);
+  };
+}
+
+function finish(parts, name, grain, sweep) {
   const mesh = parts.finish('Loose crate · '+name, {
     map: grain ?? null, roughness: grain ? .86 : .54, metalness: grain ? 0 : .32, emissive: '#0c0907',
   });
@@ -36,12 +55,13 @@ function finish(parts, name, grain) {
     const { position:p, uv } = mesh.geometry.attributes;
     for (let i=0; i<p.count; i++) uv.setXY(i,p.getX(i)+p.getZ(i),p.getY(i));
   }
+  if (sweep) reflectedLure(mesh.material, sweep);
   floorLit(mesh.material);
   mesh.receiveShadow = true;
   return mesh;
 }
 
-function half(root, side, grain) {
+function half(root, side, grain, sweep) {
   const { hinge, depth } = looseCrate;
   const pivot = new THREE.Group(), x = u => side*(u-hinge);
   pivot.position.set(side*hinge,0,depth);
@@ -76,12 +96,12 @@ function half(root, side, grain) {
       trim.add(new THREE.BoxGeometry(.056,.019,.004).rotateZ(-s*.94),rust,x(u)+s*.016,1.094,.025);
   }
   trim.box(rust,x(.44),.956,.024,.172,.016,.004);
-  finish(wood,'loose boards',grain);
+  finish(wood,'loose boards',grain,sweep);
   finish(trim,'hinges and shipping marks');
   return pivot;
 }
 
-export function buildLooseCrate(root, grain) {
+export function buildLooseCrate(root, grain, sweep) {
   const wood = hardware(root), trim = hardware(root);
   for (let i=0; i<11; i++)
     wood.box(timber[(i+3)%7],0,.121+i*.181,-.651,1.298,.178,.049);
@@ -107,7 +127,7 @@ export function buildLooseCrate(root, grain) {
       for (const u of [.493,.646]) trim.barrel(zinc,side*u,y,.709,.013,.013);
     }
   }
-  finish(wood,'packing case',grain);
+  finish(wood,'packing case',grain,sweep);
   finish(trim,'corner irons');
   // Cross-nail the two uprights together, not a loose panel floating
   // on the approach marker. Leave the red refusal grip reachable.
@@ -123,5 +143,5 @@ export function buildLooseCrate(root, grain) {
   }
   const bolt = finish(nails,'cross-nailed braces',grain);
   bolt.visible = false;
-  return { leaves: sides.map(side=>half(root,side,grain)), bolt };
+  return { leaves: sides.map(side=>half(root,side,grain,sweep)), bolt };
 }

@@ -175,7 +175,7 @@ export function buildThings({ map, nav, rules, body, oak = null, wood = null, co
     ['paintings', 'H20', 'confessional'], ['storage', 'H3'], ['storage', 'H4', 'sheets'], ['sculpture', 'H13'],
     ['sculpture', 'H14', 'courtCrate'], ['hall', 'H16']]) {
     if (!finished.has(room)) continue;
-    const door = buildCoverDoor(group, coverMeshes[shell], body.hides.find(h => h.code === code), oak);
+    const door = buildCoverDoor(group, coverMeshes[shell], body.hides.find(h => h.code === code), oak, rigs?.[1]?.crateSweep);
     if (door) coverDoors.set(door.i, door);
   }
   const dress = body.hides.map(h => coverDoors.has(h.i) ? null : dressOf(h));
