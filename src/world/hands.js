@@ -91,6 +91,7 @@ function handLit(material, grime, six = { value: new Float32Array(18) }) {
 export function sleeveCloth(glove) {
   const source = glove.mesh.material, material = source.clone();
   material.name = 'uniform ' + source.name;
+  material.defines.HV_SLEEVE = 1;
   material.vertexColors = true;
   material.normalScale.multiplyScalar(.75);
   return handLit(material, null, source.userData.air);

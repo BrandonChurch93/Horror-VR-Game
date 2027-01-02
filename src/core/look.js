@@ -62,6 +62,12 @@ const LAMP_GLSL = /* glsl */ `
 float hvSpotFalloff( const in float d, const in float cutoff, const in float decay ) {
 	if ( decay <= 2.0 ) return getDistanceAttenuation( d, cutoff, decay );
 	float f = 1.0 / ( d * d + ( decay - 2.0 ) );
+	#ifdef HV_SLEEVE
+		// The forearm can cross the near plane of the flashlight projection
+		// at the end of a wrist turn. Fade in past that plane and its bias
+		// so the cloth never catches a patch of unfiltered light.
+		f *= smoothstep( 0.115, 0.18, d );
+	#endif
 	if ( cutoff > 0.0 ) f *= pow2( saturate( 1.0 - pow4( d / cutoff ) ) );
 	return f;
 }

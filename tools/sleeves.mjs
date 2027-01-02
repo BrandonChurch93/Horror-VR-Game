@@ -35,6 +35,8 @@ function check(k, sign, floor) {
   assert(m.visible && m.matrixWorld.equals(glove.group.matrixWorld));
   assert.equal(m.material.normalMap, glove.mesh.material.normalMap);
   assert.equal(m.material.userData.air, glove.mesh.material.userData.air);
+  assert.equal(m.material.defines.HV_SLEEVE, 1);
+  assert.equal(glove.mesh.material.defines.HV_SLEEVE, undefined);
   const toRig = rig.matrixWorld.clone().invert().multiply(m.matrixWorld);
   for (let j = 0; j < p.count; j += step) {
     near(point(p, j), point(p, j + sides));
