@@ -90,7 +90,7 @@ function steer(walk, degrees) {
       return;
     }
     prior = 0;
-    assert.match(word, /^(Straight ahead|Walk forward|Pass right of the table|Left before Storage|(Step|Forward) (left|right))$/);
+    assert.match(word, /^(Straight ahead|Straight to the sheet|Walk forward|Pass right of the table|Left before Storage|(Step|Forward) (left|right))$/);
     const move = word.startsWith('Step') ? [side, 0] : word.startsWith('Forward') ? [side, 1] : [0, 1];
     walk(12, { move });
   };
@@ -544,6 +544,39 @@ function followStall(W, key, crouch, degrees) {
   way.step(b, { left: { grip } }, { grab: false });
   assert.equal(coverPrompt(W, edge, stall, false, false), pull);
   assert.equal(coverPrompt(W, edge, stall, true, false), W.grab + ': push to get out');
+}
+// Start looking at the silenced cupboard. Use the instructions alone
+// until the grip takes over, not the desired route or the arrow angle.
+function followScaffold(W, key, degrees) {
+  const n = { ...boarded, jobs: [{ code: 'J9', brokeAt: 21, fixedAt: 30 }], t: 31.25 };
+  const directions = makeDirections(nav, sim, body);
+  const b = body.state, turns = [];
+  const walk = (steps, input = {}) => {
+    for (let i = 0; i < steps; i++) {
+      way.step(b, null, { grab: false });
+      body.step({ ...blank, flashlight: false, ...input }, n);
+      n.t += BODY_DT;
+      directions(b, n, degrees);
+    }
+  };
+  const cue = () => dispatch({ night: n, cfg: rules }, b, directions(b, n, degrees), key);
+  const move = steer(walk, degrees);
+  body.start(); body.words(W, null, edge); way.hide();
+  assert(body.put(.933, 36.933, .15, 36.933));
+  walk(1);
+  for (let i = 0; !b.prompt && i < 45; i++) {
+    const [name, word] = (cue()?.text ?? '').split(DISPATCH_BREAK);
+    assert.equal(name, 'Cover: Sheeted scaffold', [b.x, b.z, b.yaw, turns].join(' '));
+    if (turns.at(-1) !== word) turns.push(word);
+    move(word);
+  }
+  assert.deepEqual(turns.slice(0, 3), ['Turn right', 'Straight to the sheet', 'Turn right']);
+  assert(turns.includes('Turn left'));
+  assert.equal(b.focus?.o, scaffold);
+  assert.equal(b.prompt, W.grab + ': slide ' + (key === 'X' ? 'left' : 'right') + ' to hide (Sheeted scaffold)');
+  const [x,,z] = way.edgeOf(scaffold, 'in').rest;
+  assert(Math.hypot(b.x - x, b.z - z) <= XR.way.pullPrompt);
+  assert.equal(cue(), null);
 }
 // Stop on the actual exit marker and turn back across the sheet. It
 // should stay usable throughout the turn, even before walking a step.
@@ -1291,6 +1324,7 @@ for (const light of ['left', 'right']) {
   followSentry(W, light === 'right' ? 'X' : 'A');
   for (const degrees of [30, 45]) {
     const key = light === 'right' ? 'X' : 'A';
+    followScaffold(W, key, degrees);
     followWorkshop(W, key, degrees);
     followWorkshop(W, key, degrees, true);
     followAlarm(W, key, degrees, 'J6', true);
@@ -1370,4 +1404,4 @@ for (const light of ['left', 'right']) {
     assert.equal(text(false), W.grab + (inside ? ' held: push 15 cm' : ' held: pull 20 cm'));
   }
 }
-console.log('Cover prompts: keyboard, both hands, word-only routes to the Staff phone and locker, Reset, booth, keypad and sentry box, tap and stall, 30°/45° snap, trolley and cupboard grips, crouch, sidesteps, backing away, early reach, closed cover, slides, regrip and queued exits through pause passed.');
+console.log('Cover prompts: keyboard, both hands, word-only routes to the Staff phone and locker, Reset, booth, keypad and sentry box, tap and stall, PA to scaffold, 30°/45° snap, trolley and cupboard grips, crouch, sidesteps, backing away, early reach, closed cover, slides, regrip and queued exits through pause passed.');

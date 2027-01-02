@@ -57,7 +57,7 @@ function runner(root, h, inside, width, offset, halfHeight = .104, inset = .45) 
 // H4 and H12 supply centre grips. The cloakroom has a single off-centre
 // grip: changing flashlight hands swaps only the inside slide.
 export function trackedSlide(root, h, curtain, width, crown, {
-  shutter, braces, offset = .18, insideStay, inset, outsideSide, outsideMarker, removable = false,
+  shutter, braces, offset = .18, insideStay, inset, outsideSide, outsideMarker, approachMarker, removable = false,
 } = {}) {
   const slide = slidingCover(h, curtain.morphTargetInfluences);
   const inside = runner(root, h, true, width, offset, insideStay), outside = runner(root, h, false, width, offset, undefined, inset);
@@ -66,6 +66,7 @@ export function trackedSlide(root, h, curtain, width, crown, {
   function block(shut) {
     locked = shut;
     if (marker) marker.visible = !locked;
+    if (approachMarker) approachMarker.visible = !locked;
     if (shutter) { shutter.visible = shut; curtain.visible = !shut; }
     if (removable) {
       curtain.visible = !shut;
@@ -82,6 +83,7 @@ export function trackedSlide(root, h, curtain, width, crown, {
     const side = light === 'left' ? -1 : 1;
     inside.frame.visible = outside.frame.visible = false;
     if (marker) marker.visible = !locked && !here;
+    if (approachMarker) approachMarker.visible = !locked && !here;
     if (locked && removable) return;
     if (!here) outside.place(outsideSide ?? side);
     else if (!caught && b.phase === 'hidden') inside.place(side);

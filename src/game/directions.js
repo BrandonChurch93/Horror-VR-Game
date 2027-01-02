@@ -97,6 +97,9 @@ export function makeDirections(nav, sim, body, grips) {
   const courtTurn = seat && courtArch && [seat.cx - 2.8, courtArch.y, true];
   const angelTurn = [COURT_AISLE.angel, COURT_AISLE.entry, true];
   const lastCast = [COURT_AISLE.lastCast, COURT_AISLE.aisle, true];
+  const sheet = body.furniture.find(f => f.id === 'scaffold');
+  const plinth = body.furniture.find(f => f.id === 'plinth0');
+  const sheetTurn = sheet && plinth && (sheet.y1 + plinth.y0) / 2;
   // The Lobby plate is on the east face of the Security wall. Walk to
   // arm's length in front of it, not into the wall or the office door.
   const plate = body.switches.find(s => s.room === 'lobby');
@@ -284,6 +287,15 @@ export function makeDirections(nav, sim, body, grips) {
     if (!exit && job.code === 'J9' && courtArch) {
       const target = ampApproach(x, z);
       if (target) return target;
+    }
+    // From the PA, a diagonal points straight through the cast on a
+    // snap turn. Walk to the marked sheet, cross the gap at its foot,
+    // then round the corner before aiming at the grip on the east face.
+    if (!exit && job.code === 'H13' && sheetTurn && x < tx - .12) {
+      if (x < plinth.x0 && z > sheetTurn + .12 && z <= jobByCode.get('J9').z + 1 &&
+          lane.walkable(x, z, x, sheetTurn)) return [x, sheetTurn, true];
+      if (z <= sheetTurn + .12 && z > sheet.y1 && lane.walkable(x, z, tx, z))
+        return [tx, z, true];
     }
     // Between the boilers the opening is narrower than a control panel's
     // turn-in distance. Line up with its centre before facing the grip.
@@ -563,6 +575,8 @@ export function makeDirections(nav, sim, body, grips) {
       // Name the side on an oblique turn back.
       const side = angle < 0 ? 'left' : 'right';
       let hint = turn === 'Behind you' && Math.abs(compassTick(angle)) < 34 ? 'Turn back ' + side : turnText(turn);
+      if (cover.code === 'H13' && aim[2] && aim[1] === sheetTurn && cos > .9 && hint === 'Straight ahead')
+        hint = 'Straight to the sheet';
       // The clear crossing to the stall also works with 45° snap turns.
       // Accept the closest heading instead of alternating left and right.
       if (!snapDegrees && cover.code === 'H23' && !aim[2] && Math.abs(angle) <= Math.PI / 8) hint = 'Straight ahead';

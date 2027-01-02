@@ -609,6 +609,8 @@ assert.equal(route().bearing, undefined);
   const sink = { ...body, x: 37.9, z: 36.05, yaw: 0 };
   const breaker = { ...body, x: 59, z: 2.6, yaw: -Math.PI / 2 };
   const phone = { ...body, x: 42.9, z: 2.2, yaw: Math.PI / 2 };
+  const amp = { ...body, x: .933, z: 36.933, yaw: Math.PI / 2 };
+  assert.equal(directions(amp, after('J9')).cover.code, 'H14', 'boarded scaffold offered after PA repair');
   for (const [start, repair, destination, turn, seed] of [
     [breaker, 'J1', 'H7', 'Turn back right'],
     [phone, 'J2', 'H6', 'Turn around'],
@@ -616,6 +618,7 @@ assert.equal(route().bearing, undefined);
     [valve, 'J4', 'H3', 'Turn around', 1],
     [valve, 'J4', 'H4', 'Turn right', 2],
     [keypad, 'J6', 'H11', 'Turn right'],
+    [amp, 'J9', 'H13', 'Turn right', 9],
     [sink, 'J12', 'H23', 'Turn back left'],
   ]) {
     const b = { ...start }, n = after(repair, seed);
@@ -656,7 +659,8 @@ assert.equal(route().bearing, undefined);
       continue;
     }
     b.yaw -= r.cover.bearing;
-    assert.equal(d().cover.turn, repair === 'J3' ? 'Pass right of the table' : 'Straight ahead');
+    assert.equal(d().cover.turn, repair === 'J3' ? 'Pass right of the table' :
+      repair === 'J9' ? 'Straight to the sheet' : 'Straight ahead');
     b.yaw = 0;
     let steps = 0;
     while (Math.hypot(spot.ex - b.x, spot.ez - b.z) > 0.44) {

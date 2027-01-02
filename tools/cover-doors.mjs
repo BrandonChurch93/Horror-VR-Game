@@ -211,6 +211,16 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     }
     door.show(null);
   } else if (scaffold) {
+    const plate = group.getObjectByName('Scaffold · turn chevrons');
+    assert(plate.visible && plate.material.depthTest && plate.material.depthWrite);
+    assert.equal(plate.parent, tab.parent.parent, 'turn plate must not slide with the grip');
+    plate.updateWorldMatrix(true, false);
+    const target = plate.getWorldPosition(new Vector3());
+    for (const z of [36.933, 33.533]) for (const eye of [-.032, .032]) {
+      const origin = new Vector3(.933 + eye, 1.62, z);
+      const ray = new Raycaster(origin, target.clone().sub(origin).normalize());
+      assert.equal(ray.intersectObjects([plate, shell])[0]?.object, plate, 'cloth across turn marker');
+    }
     assert.deepEqual(way.edgeOf(h, 'in').rest, [2.8,1.05,31.32]);
     assert(new Vector3(...way.edgeOf(h, 'in').way).equals(new Vector3(0,0,1)));
     assert(tab.material.isMeshBasicMaterial && tab.material.vertexColors && tab.material.depthTest && tab.material.depthWrite);
@@ -235,7 +245,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
       const ray = new Raycaster(origin, target.clone().sub(origin).normalize());
       assert.equal(ray.intersectObjects([tab, shell])[0]?.object, tab, 'cloth across scaffold grip tab');
       door.show(hidden, 1, false, light);
-      assert(!tab.parent.visible && !tab.visible);
+      assert(!plate.visible && !tab.parent.visible && !tab.visible);
       assert.equal(door.state().peeking, 1);
       for (const [x,y,z] of [[6.45,1.62,31.55],[8.106,1.62,31.925],[7.885,1.62,30.767],
         [3.45,.76,31.25],[3.45,.76,31.625],[3.354,.76,31.981],[3.21,.76,32.327],[h.lx,1.62,h.lz]]) {
@@ -246,7 +256,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     }
     door.show(null);
     door.block(true);
-    assert(!tab.visible && !door.fittedEntry);
+    assert(!plate.visible && !tab.visible && !door.fittedEntry);
     const grip = way.edgeOf(h, 'in').rest;
     const b = { phase:'free', focus:{ kind:'hide', o:h, open:false } };
     way.step(b, { left:{ grip } }, { grab:true, closed:true, at:grip });
@@ -258,6 +268,7 @@ for (const [code, removed] of [['H1', 314], ['H3', 64], ['H4', 72], ['H5', 72], 
     assert(!door.state().opening && shell.visible, 'blocked sheet moved');
     door.block(false);
     door.show(null);
+    assert(plate.visible && plate.getWorldPosition(point).equals(target));
     checkTab(grip);
     assert(!door.state().locked && !blocked(1.57, 0, 1, 0), 'boards stayed up after reset');
     way.hide();

@@ -92,6 +92,29 @@ function gripTab(frame) {
   return tab.finish('Scaffold · grip chevrons', new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
 }
 
+// The seam and the HIDE sign are edge-on from the amp cupboard. Bolt
+// the matching right arrows to the fixed return, not the sliding grip.
+function turnPlate(root) {
+  const plate = hardware(root);
+  plate.box(0x493725, 0, 0, 0, .396, .218, .023);
+  plate.box(0xad8d54, 0, 0, .012, .388, .210, .008);
+  plate.box(0x0c3a30, 0, 0, .017, .372, .194, .004);
+  for (const x of [-.16, .16]) {
+    plate.barrel(0x382b1f, x, 0, -.056, .022, .102);
+    plate.barrel(0xbda16e, x, 0, .02, .011, .006);
+    plate.box(0x483523, x, 0, .023, .014, .003, .001);
+  }
+  for (const x of [-.098, .024]) {
+    const arrow = new T.PlaneGeometry(.048, .148, 1, 2);
+    const p = arrow.attributes.position;
+    for (const i of [2, 3]) p.setX(i, p.getX(i) + .074);
+    plate.add(arrow, 0x73dca8, x, 0, .02);
+  }
+  const sign = plate.finish('Scaffold · turn chevrons', new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  sign.position.set(-.36, 1.67, 1.286);
+  return sign;
+}
+
 export function buildScaffoldSheets(group, cloth, h, oak) {
   const g = cloth?.geometry;
   // Two skins of 146 columns by 22 rows. Fall back to the ordinary
@@ -108,6 +131,6 @@ export function buildScaffoldSheets(group, cloth, h, oak) {
   // The exit faces across the search path. A full-height upper rail
   // crosses the Listener's head at the near end of its pass.
   return trackedSlide(root, h, cloth, span, 1.948, {
-    braces: fittings(root, oak), insideStay: lowSlideStay, outsideMarker: gripTab,
+    braces: fittings(root, oak), insideStay: lowSlideStay, outsideMarker: gripTab, approachMarker: turnPlate(root),
   });
 }
