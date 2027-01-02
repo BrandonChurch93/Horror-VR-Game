@@ -609,7 +609,8 @@ For VR hiding checks, green means the game accepted the move. You can let go as 
 - Start: an active night.
 - Steps: hide or try a repair, reach dawn or get caught, then start again at the report.
 - Expect: the report describes the outcome. The next shift begins with no old repair, route or tablet left up.
-- Compare two dawns: after three repairs, both pins retract, the chain lands on the Lobby floor and daylight comes through the open doors. After a missed repair, the doors stay shut with the chain hanging between them. In VR the message is above the doors. On desktop it is below them. Returning for another shift should restore the dark park and the chain.
+- Compare two dawns: after three repairs, both pins retract. The brass lock hits the Lobby tile while the ends of the chain are still up. Watch the links settle outwards as the doors open to daylight. The impact should not shake the view.
+- After a missed repair, the doors stay shut with the chain hanging between them. In VR the message is above the doors. On desktop it is below them. Returning for another shift should restore the dark park, the pins and the hanging chain.
 
 ## Hear the Listener
 - Start: a Storage repair on seed 666.
