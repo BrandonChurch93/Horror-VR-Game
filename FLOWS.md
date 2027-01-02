@@ -639,6 +639,8 @@ For VR hiding checks, green means the game accepted the move. You can let go as 
 - Expect: a pale, eyeless four-legged creature turns its ears, searches and lunges. The jaws open and the claws reach towards the guard, without moving the headset camera. Both eyes stay clear. Start a new night with a fresh trigger.
 
 ## Survive a full night in VR
-- Start: the title on seed 19. Use the right flashlight, left grip and continuous sticks.
-- Steps: take cover in the scaffold. Reset the Workshop climate control and turn the dial. Leave the trolley hiding spot for the Armour hall keypad (1, 5, 9, Enter). Hide in the sentry box. Restart the recorder in Security, check the cameras and pull open the office locker.
-- Expect: three repairs, the cameras working again, the front doors unchained at 6 AM and a successful night report. A fresh trigger starts Night 2 in Security at midnight.
+- Start: the title on seed 19. Use the right flashlight, left grip and continuous sticks. If the Listener catches you getting into the scaffold, press X at the report to retry the same night from midnight.
+- Knock the mop bucket and sprint to the [sheeted scaffold](#hide-in-the-sheeted-scaffold). Watch the Listener through the tear. Wait for “Warning faded · Bear left: Armour hall” before sliding the inside grip left. Turn the flashlight back on outside. Slow to a sneak at the mounted knight.
+- Turn right into the Service corridor. With the green cleaning cart on your left, centre the stick. Watch the Listener come down the stripe and turn back. Resume at half tilt as it moves away. On the [controller route](README.md#one-full-night-with-controllers), the guard stopped at 1:33 and moved again at 1:38. Continuing at half tilt without stopping led to a catch at 1:36.
+- Turn left into the Workshop, hold Reset and turn the climate dial counterclockwise. Hide under the sheeted trolley. After the motion sensor alert, head west to the Armour hall keypad (1, 5, 9, Enter). Hide in the sentry box. Restart the recorder in Security, check the cameras and pull open the office locker.
+- Expect: three repairs, four hides, the cameras working again, the front doors unchained at 6 AM and a successful night report. A fresh trigger starts Night 2 in Security at midnight.
