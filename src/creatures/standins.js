@@ -29,11 +29,13 @@ export function buildCreatures(map, rules) {
   const hasSign = lowDoors.some(d => d.code === 'D12');
   const stall = map.hides?.find(h => h.obj === 'stalls');
   const sentry = map.hides?.find(h => h.obj === 'sentry');
+  const van = map.hides?.find(h => h.obj === 'van');
+  let vanOpen = true;
   const aisle = stall && map.doors?.find(d => d.wall === 'v' && d.x > stall.x && (d.a === stall.room || d.b === stall.room));
   // how each one faces before it has taken a step: on its plinth the Statue faces into the court (R95), from the moment it is
   // built or set back, so that a picture taken before the game's first body step has it facing as every later one does
   const faces0 = (i) => (i === 0 ? yawTo(...rules.stage.plinthFaces) : 0);
-  const rest = i => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, rise: 0, fold: 0, brace: 0, glance: 0, peek: 0, watch: 0, bow: 0, has: false });
+  const rest = i => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, rise: 0, listen: 0, fold: 0, brace: 0, glance: 0, peek: 0, watch: 0, bow: 0, has: false });
   const st = rigs.map((_, i) => rest(i));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
   // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
@@ -356,19 +358,29 @@ export function buildCreatures(map, rules) {
           facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * focus;
         }
       }
-      // N27 rings above the Listener's normal crawl. It rounds on the
-      // sound, rears over the counter and folds back into its search.
       if (i === 2) {
-        let rise = 0;
+        let rise = 0, listen = 0;
         if (c.bell) {
+          // N27 rings above the Listener's normal crawl.
           const dx = c.bell.x - c.x, dz = c.bell.z - c.z, d = Math.hypot(dx, dz);
           // Let it turn away before its muzzle drops below the worktop.
           focus = 1 - THREE.MathUtils.smoothstep(d, 1.02, 1.3);
           const turn = yawTo(dx, dz) - facing;
           facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * focus;
           rise = 1 - THREE.MathUtils.smoothstep(d, 1.55, 2.25);
+        } else if (vanOpen && van && c.awake && c.mode === 'search' && c.z > van.y) {
+          // Check the gap even if the van is empty. Turn only partway
+          // off the path and let the head finish the turn. Don't spin
+          // around to check it again on the outbound stride.
+          const d = Math.hypot(c.x - van.ex, c.z - van.ey);
+          const towardGap = yawTo(van.x - c.x, van.y - c.z);
+          listen = (1 - THREE.MathUtils.smoothstep(d, .46, 1.26))
+            * THREE.MathUtils.smoothstep(Math.cos(towardGap - facing), -.36, .15);
+          focus = listen;
+          facing = turnTo(facing, towardGap, .86 * listen);
         }
         s.rise += THREE.MathUtils.clamp(rise - s.rise, -2.6 * BODY_DT, 3.3 * BODY_DT);
+        s.listen += THREE.MathUtils.clamp(listen - s.listen, -1.95 * BODY_DT, 2.65 * BODY_DT);
       }
       if (walking || focus) s.yaw = turnTo(s.yaw, facing, 6 * BODY_DT);
       if (walking) s.phase += (speed * BODY_DT / r.stride) * TAU;
@@ -401,7 +413,8 @@ export function buildCreatures(map, rules) {
         if (eye && (c.mode === 'chase' || c.mode === 'hunt')) crane(r, s, c, eye);                // R625B: its neck lifts as it closes
       } else {
         const rise = THREE.MathUtils.smoothstep(s.rise, 0, 1);
-        r.animate(s.phase, t, m, hunting, c.mode === 'search' ? 1 : 0, 0, rise);
+        const low = THREE.MathUtils.smoothstep(s.listen, 0, 1);
+        r.animate(s.phase, t, m, hunting, c.mode === 'search' ? 1 : 0, 0, rise, low);
         // the ears turn to a sound before the body does; with nothing to hear they sweep
         let want = Math.sin(t * 0.8) * 0.9;
         if (hear) { let d = yawTo(hear[0] - c.x, hear[1] - c.z) - s.yaw; d = ((d + Math.PI) % TAU + TAU) % TAU - Math.PI; want = Math.max(-1.4, Math.min(1.4, d)); }
@@ -409,8 +422,21 @@ export function buildCreatures(map, rules) {
         const nod = Math.sin(t * 1.3) * .08 + .13 * hunting;
         r.neck.rotation.set(THREE.MathUtils.lerp(nod, -1.09 + .085 * Math.sin(t*6), rise),
           s.ear * .6 + Math.sin(t * 1.9) * .06, .055 * Math.sin(t*1.7) + .26 * rise);
-        r.ears[0].rotation.y = s.ear * 0.5 + Math.sin(t * 3.1) * 0.15; r.ears[1].rotation.y = s.ear * 0.5 + Math.sin(t * 2.7 + 1) * 0.15;
-        r.ears[0].rotation.x = Math.sin(t * 4.3) * 0.08; r.ears[1].rotation.x = Math.sin(t * 3.9 + 0.5) * 0.08;
+        r.ears[0].rotation.set(Math.sin(t * 4.3) * .08, s.ear * .5 + Math.sin(t * 3.1) * .15, 0);
+        r.ears[1].rotation.set(Math.sin(t * 3.9 + .5) * .08, s.ear * .5 + Math.sin(t * 2.7 + 1) * .15, 0);
+        if (low) {
+          // On the way out the opening can cross directly behind the
+          // skull. Fade through centre instead of flipping from ear to ear.
+          const aim = THREE.MathUtils.clamp(1.15 * Math.sin(yawTo(van.x - c.x, van.y - c.z) - s.yaw), -.84, .84);
+          r.neck.rotation.x = THREE.MathUtils.lerp(r.neck.rotation.x, -.66, low);
+          r.neck.rotation.y = THREE.MathUtils.lerp(r.neck.rotation.y, .36 * aim, low);
+          r.head.rotation.y = .64 * aim * low;
+          // Cup the low ear forward and fold the high one below the sill.
+          r.ears[0].rotation.y -= .47 * low;
+          r.ears[0].rotation.z = .19 * low;
+          r.ears[1].rotation.x += .72 * low;
+          r.ears[1].rotation.z = -1.12 * low;
+        }
       }
     });
   }
@@ -665,7 +691,8 @@ export function buildCreatures(map, rules) {
   }
   const headAt = new THREE.Vector3(), headTrue = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset() {
+  function reset({ vanOpen: open = true } = {}) {
+    vanOpen = open;
     rigs[0].heldByBeam(false);
     st.forEach((s, i) => Object.assign(s, rest(i)));
     for (const r of rigs) {

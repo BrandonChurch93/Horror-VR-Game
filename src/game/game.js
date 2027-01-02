@@ -148,7 +148,8 @@ export async function makeGame(o) {
       tabletWarning.hear(s, ses.coverWait, lamp.ep?.firstLight === 'room');
       for (const fn of soundListeners) fn(s, t, ses);
     });
-    creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
+    creatures.reset({ vanOpen: dockCover === van });
+    stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
     desk?.show(session, tabletKey(), route);
     things.chair?.reset();
     things.guideRack?.reset();

@@ -573,16 +573,22 @@ export function listener(height) {
   const limbs = [true,false].flatMap(front=>sides.map(s=>limb(body,s,front,mat)));
   const legs = limbs.map(l=>l.shoulder);
   const shapes = [{name:'head',joint:head.name,on:head,at:[0,.034,0],ball:[.127,.147,.152]}];
-  function animate(phase,t,moving,hunt,search,bite=0,rise=0) {
+  function animate(phase,t,moving,hunt,search,bite=0,rise=0,low=0) {
     const w = Math.sin(phase), breath = Math.sin(t*2.2);
     moving *= 1-rise;
     body.position.y = rest + .013 * breath + .027 * Math.sin(phase*2)*moving - .052*search*(1-rise) + .47*rise;
     body.rotation.set(.024*Math.sin(t*1.1)+.49*bite+1.04*rise,0,w*.055*moving + Math.sin(t*.8)*.023*(1-moving));
-    const gape = .14 + .063*breath + .12*hunt + (.375+.09*Math.sin(t*13))*bite + .18*rise;
+    // Sink between the planted claws before solving the limbs. Counter
+    // the neck dip so the mouth stays level and the tongue clears the floor.
+    body.position.y = mix(body.position.y, .36 + .006 * breath, low);
+    body.rotation.x *= 1 - .8 * low;
+    body.rotation.z *= 1 - .8 * low;
+    head.rotation.set(.68*low, 0, (.51 + .045*Math.sin(t*6))*low);
+    const gape = .14 + .063*breath + .12*hunt + (.375+.09*Math.sin(t*13))*bite + .18*rise + .14*low;
     jaw.rotation.x = -gape;
     jaw.scale.setScalar(1);
     halves.forEach((j,i)=> { j.rotation.y = (i? -1:1) * (.16+.32*bite+.037*bite*Math.sin(t*13+i*.6)); });
-    tongue.rotation.set(-.25 + .29*bite + .1*Math.sin(t*7),.084*Math.sin(t*4.7),.12*Math.sin(t*5.2));
+    tongue.rotation.set(-.25 + .29*bite + .1*Math.sin(t*7) + .64*low,.084*Math.sin(t*4.7),.12*Math.sin(t*5.2));
     for (const {shoulder,hand,s,fore,reach} of limbs) {
       const sign = s * (fore?1:-1), lift = Math.max(0,Math.cos(phase)*sign) * moving;
       const down = body.position.y + shoulder.position.y - .08
