@@ -157,10 +157,11 @@ try {
       row.tried.push(h.code);
       if (!(await at(h))) continue;
       const p0 = await prompt(); if (!p0.includes('hide in here')) continue;          // shut for this night: the game says its own line
-      Object.assign(row, { code: h.code, name: h.name, outside: p0, wantOutside: `${AT_EDGE(R, kind, false, false)}: hide in here (${h.name})` });
+      const entry = `hide in here (${h.name})` + (h.entry === 'noisy' ? ' · Opens loudly' : '');
+      Object.assign(row, { code: h.code, name: h.name, outside: p0, wantOutside: `${AT_EDGE(R, kind, false, false)}: ${entry}` });
       // the prompt is written by the body's next step and shown by the next picture: a little game time goes by after each change
-      await source('right', 'none'); await P.pass(0.2); row.notAtEdge = await prompt(); row.wantNotAtEdge = `${R.use}: hide in here (${h.name})`;
-      await source('left', h.code); await P.pass(0.2); row.otherWay = await prompt(); row.wantOtherWay = `${AT_EDGE(L, kind, false, false)}: hide in here (${h.name})`;
+      await source('right', 'none'); await P.pass(0.2); row.notAtEdge = await prompt(); row.wantNotAtEdge = `${R.use}: ${entry}`;
+      await source('left', h.code); await P.pass(0.2); row.otherWay = await prompt(); row.wantOtherWay = `${AT_EDGE(L, kind, false, false)}: ${entry}`;
       await source('right', 'all'); await P.pass(0.2);
       await G(() => { window.__w.use = true; });
       row.gotIn = await until(code => window.__game.night().player.hidden === code &&
