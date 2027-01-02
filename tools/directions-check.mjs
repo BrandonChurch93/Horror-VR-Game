@@ -2304,7 +2304,50 @@ follow(jobs[5], 40.2, 1, 'Workshop climate panel');
       }
       assert(!way({ ...guard, x: 27.53, z: 32.53, yaw: Math.PI / 2 }, night, snap).bend);
     }
+    // At the angel, the cabinet light can be seen through the casts.
+    // The first safe right turn is farther on. The recorded running
+    // stride ends just beyond the stripe; don't turn back at the plinth.
+    for (const [x, z, yaw, cue] of [
+      [19.5, 32.53, 90, 'Ahead, then left at the angel'],
+      [14.53, 32.53, 90, 'Turn left at the angel'],
+      [14.53, 33.5, 180, 'Follow stripe, then turn right'],
+      [14.53, 35.8, 180, 'Follow stripe, then turn right'],
+      [14.53, 36.4, 180, 'Turn right to the amp cupboard'],
+      [14.53, 36.53, 180, 'Turn right to the amp cupboard'],
+      [13.3, 36.53, 90, 'Follow stripe to amp cupboard'],
+      [8.6, 36.4, 90, 'Follow stripe to amp cupboard'],
+    ]) {
+      const b = { ...guard, x, z, yaw: yaw * Math.PI / 180, pace: 'run' };
+      const d = way(b, night, snap);
+      assert.deepEqual([d.door, d.next, d.bend?.cue], [null, 'Amp cupboard', cue]);
+      assert(!d.sculptureAhead);
+      for (const key of ['Tab', 'X', 'A']) {
+        assert.equal(dispatch(session, b, d, key, true).text.split(DISPATCH_BREAK).at(-1), cue);
+        assert(!dispatch(session, { ...b, tablet: true }, d, key, true));
+        const guide = outageGuide(d, pa, 'Sculpture court', key);
+        assert.deepEqual([guide.caption, guide.next, guide.angle], [d.bend.first, d.bend.after, arrowAngle(d.bearing)]);
+      }
+      const current = { ...session, body: { ...body, state: b }, night: { ...night, F: {}, P: { fixing: -1 } } };
+      const paused = pauseInfo(current, { night: 1, route: d }, null, { words: WORDS.keys });
+      assert.deepEqual([paused.keyAction, paused.handAction], [cue, cue]);
+      assert(!way({ ...b, yaw: b.yaw + Math.PI }, night, snap).bend);
+    }
+    for (const [x, z, yaw, what, cue] of [
+      [18.4, 32.53, Math.PI / 2, 'Plaster bust', 'Ahead, then left at the angel'],
+      [10.9, 33.1, 0, 'Mop bucket', snap ? 'Turn left: Amp cupboard' : 'Left: Amp cupboard'],
+    ]) {
+      const b = { ...guard, x, z, yaw, px: x, pz: z + (yaw ? -.05 : .05), pace: 'run' };
+      const d = way(b, night, snap);
+      for (const key of ['Tab', 'A', 'X']) {
+        const action = key === 'Tab' ? 'Hold Z to sneak' : 'Half tilt to sneak';
+        assert.deepEqual(dispatch(session, b, d, key, true).text.split(DISPATCH_BREAK), [what + ' · ' + action, cue]);
+      }
+      assert(!way({ ...b, pace: 'sneak' }, night, snap).sculptureAhead);
+    }
+    assert(!way({ ...guard, x: 3, z: 36.7, yaw: Math.PI / 2 }, night, snap).bend);
   }
+  for (const z of [32.3, 32.53, 32.7])
+    follow(pa, 19.75, z, 'court entry ' + z, rules.player.walk * 4 * BODY_DT, clearOfNoise);
   const back = { ...guard, x: 47, z: 31.13, px: 47.06, pz: 31.13, yaw: -Math.PI / 2 };
   assert.match(dispatch(session, back, directions(back, night), 'X').text, /Easel .*Behind you: Lobby/);
   const noAlarm = { ...night, jobs: [] };

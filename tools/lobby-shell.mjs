@@ -11,7 +11,9 @@ import { brushDistance } from '../src/core/display-contact.js';
 import { ownThings } from '../src/game/own.js';
 
 const { api, room } = await prepare('N29', true);
-const finished = room.ids;
+// The court floor trim is built from the map and the live PA stand.
+// The Lobby sightline fixture alone stops at the arch.
+const finished = [...room.ids, 'sculpture'];
 const own = ownThings(JSON.parse(read('data/rooms.json')), finished, map, rules.stage.switchAt);
 const body = makeBody({ nav, map, rules, sight:world.sight, free:new Uint8Array(read('data/free.u8')) });
 const things = api.buildThings({ body, map, nav, rules, own, finished });
@@ -37,36 +39,54 @@ for (const part of parts) {
 }
 assert.equal(parts.filter(o => o.piece === 'diamond').length, 5);
 assert.equal(parts.filter(o => o.piece === 'bell surround').length, 3);
-// Test both edges of every painted band, including the two cross bars.
-// The north branch passes the desk, the south branch the rack and coins.
-const inlay = things.group.getObjectByName('Lobby · court inlay');
-assert(inlay && !inlay.castShadow && inlay.userData.room === 'lobby');
-const { position, normal } = inlay.geometry.attributes;
-const obstacles = body.makers.filter(m => m.code === 'N28' || m.code === 'N29');
-assert.equal(obstacles.length, 2);
-const point = i => new Vector3().fromBufferAttribute(position, i).add(inlay.position);
-const lanes = new Set();
-let edges = 0;
-for (const { start, end } of inlay.userData.parts) {
-  for (let i = start; i < end; i++) {
-    const v = point(i);
-    assert(Math.abs(v.y - .004) < 1e-6 && normal.getY(i) > .999);
-    if (i < start + 2) continue;
-    const a = point(i - 2), n = Math.ceil(a.distanceTo(v) / nav.res);
-    assert(n && body.walkable(a.x, a.z, v.x, v.z), 'blocked edge ' + i);
-    edges++;
-    for (let j = 0; j <= n; j++) {
-      const { x, z } = p.lerpVectors(a, v, j / n);
-      for (const m of obstacles) assert(brushDistance(m, x, z) > m.knock + nav.res, m.name + ' on stripe');
-      if (Math.abs(x - 30) < nav.res) lanes.add(z < 32.6 ? 'north' : 'south');
-      if (x < 20.2 || x > 39.8) {
-        assert(Math.abs(z - 32.5) < .13);
-        lanes.add(x < 30 ? 'D18' : 'D19');
+// Test both edges of every band of the actual floor mesh. Sample
+// along each edge too, including the long spans between the casts.
+function checkInlay(name, roomId, noises, sample) {
+  const inlay = things.group.getObjectByName(name);
+  assert(inlay && !inlay.castShadow && inlay.userData.room === roomId);
+  const { position, normal } = inlay.geometry.attributes;
+  const obstacles = body.makers.filter(m => noises.includes(m.code));
+  assert.equal(obstacles.length, 2);
+  const point = i => new Vector3().fromBufferAttribute(position, i).add(inlay.position);
+  let edges = 0;
+  for (const { start, end } of inlay.userData.parts) {
+    for (let i = start; i < end; i++) {
+      const v = point(i);
+      assert(Math.abs(v.y - .004) < 1e-6 && normal.getY(i) > .999);
+      if (i < start + 2) continue;
+      const a = point(i - 2), n = Math.ceil(a.distanceTo(v) / nav.res);
+      assert(n && body.walkable(a.x, a.z, v.x, v.z), name + ' blocked edge ' + i);
+      edges++;
+      for (let j = 0; j <= n; j++) {
+        const { x, z } = p.lerpVectors(a, v, j / n);
+        for (const m of obstacles) assert(brushDistance(m, x, z) > m.knock + nav.res, m.name + ' on stripe');
+        sample(x, z);
       }
     }
   }
+  return edges;
 }
+const lanes = new Set();
+const edges = checkInlay('Lobby · court inlay', 'lobby', ['N28','N29'], (x,z) => {
+  if (Math.abs(x - 30) < nav.res) lanes.add(z < 32.6 ? 'north' : 'south');
+  if (x < 20.2 || x > 39.8) {
+    assert(Math.abs(z - 32.5) < .13);
+    lanes.add(x < 30 ? 'D18' : 'D19');
+  }
+});
 assert.deepEqual(lanes, new Set(['north', 'south', 'D18', 'D19']));
+const court = new Set();
+const paEdges = checkInlay('Sculpture court · PA inlay', 'sculpture', ['N18','N19'], (x,z) => {
+  if (x > 19.8) {
+    assert(Math.abs(z - 32.5) < .13);
+    court.add('D18');
+  }
+  if (Math.abs(z - 34.5) < nav.res && Math.abs(x - 14.5) < .13) court.add('angel');
+  if (Math.abs(x - 9.6) < nav.res && Math.abs(z - 36.4) < .13) court.add('pedestals');
+  if (Math.hypot(x - .9, z - 36.9) < .13) court.add('PA');
+});
+assert.deepEqual(court, new Set(['D18', 'angel', 'pedestals', 'PA']));
+console.log('Sculpture court:', paEdges, 'walkable stripe edges from the arch to the PA');
 const office = [23,37.4], entry = [27.3,37.5], aisle = [28.3,34.25];
 const corner = [28.55,32.34], arch = [29.15,30.88], front = [24.5,32.15];
 let rays=0;

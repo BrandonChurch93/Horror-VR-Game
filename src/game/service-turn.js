@@ -2,6 +2,7 @@
 // from the wall opposite D11. One draw for the whole turn, no colliders.
 import * as T from 'three';
 import { CASE_SIGN } from '../core/service-sign.js';
+import { COURT_AISLE } from '../core/court-aisle.js';
 import { form } from './pressed-metal.js';
 import { trimMaterial } from './small-room.js';
 
@@ -57,6 +58,36 @@ export function pinstripes({ add }, sections) {
     g.computeVertexNormals();
     add(g,tint,'floor paint');
   }
+}
+
+// Continue the Lobby inlay from D18. Two opposite quarter circles keep
+// both brass edges clear of the casts. Drift to the PA only after the
+// last pedestal, finishing at a cross band under the cupboard handle.
+export function buildCourtAisle(parent, room, pa) {
+  const { arch, entry, angel, aisle, lastCast } = COURT_AISLE;
+  const x = angel*1000, z = aisle*1000, end = pa.x*1000, wall = pa.z*1000;
+  const inlay = form('Sculpture court · PA inlay', trimMaterial(room), [10000,0,35000], p => {
+    const path = [[arch*1000,entry*1000,0,-1]];
+    for (let i=0; i<=12; i++) {
+      const a = i*Math.PI/24, s = Math.sin(a), c = Math.cos(a);
+      path.push([x+820*(1-s),entry*1000+820*(1-c),-s,-c]);
+    }
+    for (let i=0; i<=12; i++) {
+      const a = i*Math.PI/24, s = Math.sin(a), c = Math.cos(a);
+      path.push([x-660*(1-c),z-660*(1-s),-c,-s]);
+    }
+    const from = lastCast*1000, length = end+128-from;
+    for (let i=0; i<=16; i++) {
+      const u = i/16, slope = (wall-z)*6*u*(1-u)/length;
+      const scale = 1/Math.hypot(1,slope);
+      path.push([from+length*u,z+(wall-z)*u*u*(3-2*u),slope*scale,-scale]);
+    }
+    pinstripes(p, path);
+    pinstripes(p, [[end,wall+300,1,0],[end,wall-300,1,0]]);
+  });
+  inlay.userData.room = room.id;
+  inlay.castShadow = false;
+  parent.add(inlay);
 }
 
 // Coming out of D7, take the aisle between the second and third rack

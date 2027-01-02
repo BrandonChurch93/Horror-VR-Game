@@ -1,4 +1,5 @@
 import { makeWalker } from './walk.js';
+import { COURT_AISLE } from '../core/court-aisle.js';
 import { HALL_COVER, HALL_RUNNER, TROLLEY_INSET } from '../core/hall-runner.js';
 import { displayOffsets } from '../core/display-contact.js';
 import { RULES_DT, DAWN_CUE_MINUTE, shiftMinute } from '../core/time.js';
@@ -94,6 +95,8 @@ export function makeDirections(nav, sim, body, grips) {
   const seat = body.furniture.find(f => f.id === 'settee');
   const courtArch = nav.doors.find(d => d.code === 'D18');
   const courtTurn = seat && courtArch && [seat.cx - 2.8, courtArch.y, true];
+  const angelTurn = [COURT_AISLE.angel, COURT_AISLE.entry, true];
+  const lastCast = [COURT_AISLE.lastCast, COURT_AISLE.aisle, true];
   // The Lobby plate is on the east face of the Security wall. Walk to
   // arm's length in front of it, not into the wall or the office door.
   const plate = body.switches.find(s => s.room === 'lobby');
@@ -246,6 +249,24 @@ export function makeDirections(nav, sim, body, grips) {
   const walker = makeWalker(lane, nav);
   const doorTurnIn = .8;
   let narrow;
+  // The PA light is visible through the exhibits long before a straight
+  // turn reaches it. Walk to the angel, then keep the player's line
+  // between the casts until a square right turn clears both pedestals.
+  function ampApproach(x, z) {
+    const { entry, angel, aisle } = COURT_AISLE;
+    if (x > angel + .32 && x <= courtArch.x && Math.abs(z - entry) < .85 &&
+        lane.walkable(x, z, angel, entry)) return angelTurn;
+    if (Math.abs(x - angel) < .7 && z >= entry - .85 && z < aisle - .13) {
+      const along = Math.max(angel - .35, Math.min(x, angel + .35));
+      if (lane.walkable(x, z, along, aisle)) return [along, aisle, true];
+    }
+    if (x <= lastCast[0] + .3 || x > angel + 1.5 || Math.abs(z - aisle) > .65) return;
+    // One running step can put a shoulder inside the extra steering
+    // margin. Don't turn back to a grid cell if the actual aisle is clear.
+    if (lane.walkable(x, z, lastCast[0], aisle) ||
+        (Math.abs(z - aisle) < .16 && pastHazards(x, z, lastCast[0], aisle) &&
+          body.walkable(x, z, lastCast[0], aisle))) return lastCast;
+  }
   function approach(x, z, job, exit) {
     const tx = exit?.door.x ?? job.x, tz = exit?.door.y ?? job.z;
     // At the end of the wall, the diagonal just misses the easel, but
@@ -260,6 +281,10 @@ export function makeDirections(nav, sim, body, grips) {
     if (courtTurn && exit?.door === courtArch && exit.there.id === 'sculpture' &&
         x >= courtTurn[0] && x < seat.cx && Math.abs(z - tz) > .42 && Math.abs(z - tz) < 2.4 &&
         lane.walkable(x, z, courtTurn[0], tz)) return courtTurn;
+    if (!exit && job.code === 'J9' && courtArch) {
+      const target = ampApproach(x, z);
+      if (target) return target;
+    }
     // Between the boilers the opening is narrower than a control panel's
     // turn-in distance. Line up with its centre before facing the grip.
     // In the open aisle from the tap, face the stall before crossing
@@ -414,6 +439,25 @@ export function makeDirections(nav, sim, body, grips) {
     }
   }
 
+  // Face back toward a hunter and the ordinary bearings take over.
+  // Only name a bend when the arrow agrees with the forward route.
+  function courtBend(x, z, sin, cos, turn) {
+    const { entry, angel, aisle } = COURT_AISLE;
+    if (aim === angelTurn && sin > .9 && turn === 'Ahead')
+      return { first: 'Follow stripe', after: 'Left at angel', cue: 'Ahead, then left at the angel' };
+    if (aim === lastCast) {
+      if (x > angel - .7 && cos < -.9 && turnText(turn) === 'Turn right')
+        return { first: 'Turn right', after: 'Amp cupboard', cue: 'Turn right to the amp cupboard' };
+      if (sin > .9 && turn === 'Ahead')
+        return { first: 'Follow stripe', after: 'Amp cupboard', cue: 'Follow stripe to amp cupboard' };
+    }
+    if (aim[1] !== aisle || aim[0] < angel - .35 || aim[0] > angel + .35) return;
+    if (Math.abs(z - entry) < .85 && sin > .9 && turnText(turn) === 'Turn left')
+      return { first: 'Turn left', after: 'At the angel', cue: 'Turn left at the angel' };
+    if (cos < -.9 && turn === 'Ahead')
+      return { first: 'Follow stripe', after: 'Then turn right', cue: 'Follow stripe, then turn right' };
+  }
+
   const switchReady = (b, night, room) => b.phase === 'free' && !(b.holding >= 0 || b.loadMoving) &&
     !night.F.dark && !night.roomLit[sim.R[room]] && night.t >= night.coolUntil[sim.R[room]];
   // The short way to the arch puts the stone pier between the guard
@@ -564,6 +608,10 @@ export function makeDirections(nav, sim, body, grips) {
     }
     if (b.phase === 'free' && here.id === 'lobby' && exit?.door.code === 'D18') {
       const bend = lobbyBend(x, z, sin, cos, turn);
+      if (bend) at.bend = bend;
+    }
+    if (b.phase === 'free' && here.id === 'sculpture' && job.code === 'J9') {
+      const bend = courtBend(x, z, sin, cos, turn);
       if (bend) at.bend = bend;
     }
     // Measure progress through the door we actually named. On the way
@@ -1485,8 +1533,9 @@ export function dispatch(session, b, directions, key, remind = false, dragHint =
         [directions.dockAhead ?? directions.storageAhead ?? directions.sculptureAhead ?? directions.potteryAhead ?? directions.galleryAhead];
     // Keep the amber row for steering. Use the current bearing rather
     // than a fixed right/left: the player may be strafing or backing up.
-    if (directions.door === 'D19' && directions.room === 'paintings' &&
-        (directions.galleryAhead === 'N25' || directions.galleryAhead === 'N24'))
+    if ((directions.door === 'D19' && directions.room === 'paintings' &&
+        (directions.galleryAhead === 'N25' || directions.galleryAhead === 'N24')) ||
+        (directions.room === 'sculpture' && directions.code === 'J9' && directions.sculptureAhead))
       return { text: what + ' · ' + action + DISPATCH_BREAK + turn };
     return { text: what + ' ahead' + DISPATCH_BREAK + action };
   }
