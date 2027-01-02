@@ -18,7 +18,6 @@ const rings = [
 ];
 const sides = 20, stride = sides + 1, count = rings.length * stride;
 const wrist = new THREE.Vector3(0, -.002, .12), axis = new THREE.Vector3(0, 0, 1);
-const straight = new THREE.Quaternion();
 const curve = x => Math.sign(x) * Math.abs(x) ** (2 / 2.4);   // pipeline/blender/hands.py
 
 function cut() {
@@ -64,6 +63,7 @@ export function makeSleeve(controller, glove, side) {
   const toRig = new THREE.Matrix4(), inverse = new THREE.Matrix4();
   const across = new THREE.Vector3(), elbow = new THREE.Vector3(), shoulder = new THREE.Vector3();
   const centre = new THREE.Vector3(), fore = new THREE.Vector3(), upper = new THREE.Vector3();
+  const radial = new THREE.Vector3();
   const point = new THREE.Vector3(), along = new THREE.Vector3(), turn = new THREE.Quaternion();
   const a = new THREE.Vector3(), b = new THREE.Vector3();
   return function fit(head, floor) {
@@ -94,7 +94,24 @@ export function makeSleeve(controller, glove, side) {
     }
     elbow.applyMatrix4(inverse);
     shoulder.applyMatrix4(inverse);
-    fore.subVectors(elbow, wrist).normalize();
+    // The glove can point across the forearm when turning a key. Bending
+    // just the rings on a straight centreline folds their inner edges back
+    // through the cuff. Run a round bend out of the cuff along +Z, then
+    // the tangent from that circle to the elbow, all in glove space.
+    fore.subVectors(elbow, wrist);
+    radial.set(fore.x, fore.y, 0);
+    const width = radial.length(), reach = fore.length();
+    // Leave room for the straight section even on a tucked arm. Behind
+    // the wrist, keep the circle's diameter inside the lateral reach.
+    const radius = Math.min(.075, .4 * (fore.z < 0 ? width : reach));
+    const run = Math.sqrt(reach * reach - 2 * radius * width);
+    const sweep = width ? 2 * Math.atan2(width, fore.z + run) : 0;
+    const arc = radius * sweep, length = arc + run;
+    if (width) {
+      radial.divideScalar(width);
+      fore.copy(radial).multiplyScalar(Math.sin(sweep));
+      fore.z = Math.cos(sweep);
+    } else fore.normalize();
     upper.subVectors(shoulder, elbow).normalize();
     const e = toRig.elements;
     for (let j = 0; j < rings.length; j++) {
@@ -102,12 +119,18 @@ export function makeSleeve(controller, glove, side) {
       if (u <= 0) {
         centre.copy(wrist).addScaledVector(axis, u);
         turn.identity();
+      } else if (u * length < arc) {
+        const angle = u * length / radius, sin = Math.sin(angle), cos = Math.cos(angle);
+        centre.copy(wrist).addScaledVector(radial, radius * (1 - cos));
+        centre.z += radius * sin;
+        along.copy(radial).multiplyScalar(sin);
+        along.z = cos;
+        turn.setFromUnitVectors(axis, along);
       } else {
-        if (u <= 1) centre.lerpVectors(wrist, elbow, u);
+        if (u <= 1) centre.copy(elbow).addScaledVector(fore, (u - 1) * length);
         else centre.lerpVectors(elbow, shoulder, u - 1);
         along.lerpVectors(fore, upper, THREE.MathUtils.smoothstep(u, .78, 1.28)).normalize();
         turn.setFromUnitVectors(axis, along);
-        if (u < .3) turn.slerp(straight, 1 - u / .3);
       }
       for (let i = j * stride; i < (j + 1) * stride; i++) {
         point.fromArray(cloth, i * 3).applyQuaternion(turn).add(centre);

@@ -2,7 +2,7 @@
 // controller, then check what gets drawn without changing the input pose.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Group, Quaternion, Ray, Scene, Vector3 } from 'three';
+import { Euler, Group, Quaternion, Ray, Scene, Vector3 } from 'three';
 import { RULES_DT } from '../src/core/time.js';
 import { makeBody } from '../src/game/body.js';
 import { buildCaseKey, buildCasePull, casePull } from '../src/game/case-hardware.js';
@@ -448,13 +448,40 @@ function checkContact(part, mirror) {
     assert(gap < .001, finger + ' off ' + part.body + ': ' + gap);
 }
 
+// A correct pinch can still fold the sleeve inside out. Check each actual
+// triangle from the cuff to the straight forearm in the fitted glove frame.
+function checkWrist(label) {
+  const sleeve = hands.shapes.left.getObjectByName('uniform sleeve');
+  assert(sleeve.visible && sleeve.matrixWorld.equals(glove.group.matrixWorld));
+  const { index, attributes: { position } } = sleeve.geometry;
+  const sides = 20, stride = sides + 1, cuff = 9, forearm = 17;
+  const point = i => new Vector3().fromBufferAttribute(position, i);
+  const centres = [];
+  for (let j = cuff; j <= forearm; j++) {
+    const centre = centres[j] = new Vector3();
+    for (let i = 0; i < sides; i++) centre.add(point(j * stride + i));
+    centre.divideScalar(sides);
+  }
+  assert(centres[cuff].distanceTo(new Vector3(0, -.002, .12)) < 1e-6);
+  let reversed = 0;
+  for (let i = cuff * sides * 6; i < forearm * sides * 6; i += 3) {
+    const a = index.getX(i), p = point(a);
+    const normal = point(index.getX(i + 1)).sub(p).cross(point(index.getX(i + 2)).sub(p));
+    if (!(normal.dot(p.sub(centres[Math.floor(a / stride)])) > 0)) reversed++;
+  }
+  assert.equal(reversed, 0, label + ': inward triangles behind the cuff');
+}
+
 for (const light of ['right', 'left']) {
   XR.hands.light = light;
   const mirror = light === 'right' ? 1 : -1, o = body.jobs.find(p => p.code === 'J7');
   const job = jobs[0] = { idx: 0, code: o.code, secs: o.secs, prog: 0, fixedAt: -1 };
   b.focus = { kind: 'job', job: 0, o };
-  rig.position.set(o.x, .04, o.z);
-  rig.rotation.y = -1.84;
+  // Seed 9, looking down at the post after lowering Camera 2.
+  const rad = Math.PI / 180;
+  const head = { x: 0, y: 1.62, z: 0, q: new Quaternion().setFromEuler(new Euler(-33 * rad, -16 * rad, 0, 'YXZ')) };
+  rig.position.set(58 + 32 / 60, 0, 23 + 17 / 60);
+  rig.rotation.y = -Math.PI / 2;
   rig.updateMatrixWorld(true);
   let down = false;
   function draw(at, grab, gap = false) {
@@ -465,7 +492,7 @@ for (const light of ['right', 'left']) {
     const before = structuredClone(wish);
     fix.step(b, { left: { grip: at, tip: at, rot: wrist.toArray() } }, { closed: grab && !down, grab, gap, full: false });
     down = grab;
-    hands.frame(wish, true, null);
+    hands.frame(wish, true, head);
     assert.deepEqual(wish, before);
     assert.deepEqual(hands.shapes.left.position.toArray(), hand.grip);
     assert.deepEqual(hands.shapes.left.quaternion.toArray(), hand.turn);
@@ -496,6 +523,7 @@ for (const light of ['right', 'left']) {
     held = draw(grip, true);
     assert.equal(held.body, 'case_key@J7');
     checkContact(held, mirror);
+    checkWrist(light + ' flashlight at ' + held.value + ' degrees');
     if (job.prog === 2) {
       assert.equal(draw(grip, true, true), null);
       unfitted();
@@ -510,6 +538,7 @@ for (const light of ['right', 'left']) {
   assert.equal(draw(grip, true), null);
   assert.equal(held.value, 90);
   checkContact(held, mirror);
+  checkWrist(light + ' flashlight at green');
   draw([at[0] - XR.fix.hold - .01, at[1], at[2]], true);
   unfitted();
   draw(grip, true);
@@ -517,5 +546,5 @@ for (const light of ['right', 'left']) {
   draw(grip, false);
   assert.deepEqual(hands.curls().left, [0, 0]);
   console.log(light, 'flashlight: four fingers on the moving case pull, opposite pads on the key within 1 mm;',
-    'fresh grip, tracking gap, green and withdrawal passed.');
+    'wrist cloth, fresh grip, tracking gap, green and withdrawal passed.');
 }
